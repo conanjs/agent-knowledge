@@ -2,9 +2,9 @@
 schema: deep-dive/v1
 topic: ai-agents/harness-lab
 status: verified
-applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-28"]
+applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29"]
 last-verified: 2026-11-27
-last-updated: 2026-11-28
+last-updated: 2026-11-29
 synthesized-into: []
 tags: [lab-notebook, claude-code, subagents, plugins, hooks, orchestrator, evaluator, token-cost, experiments]
 ---
@@ -28,13 +28,14 @@ What the experiments showed:
 - With five path-scoped rules installed, Claude Code attached them when a worker read a file in their area with Read, with exceptions. The cards still passed without a file their tasks named, and without one requirement: the cards carried no task text, and the gate did not yet check the named files (2.1.332, headless, Sonnet, one run; E39).
 - Two prompt fixes passed their evals both before and after the change, so the evals showed neither the faults nor a need for the fixes (2.1.332, headless, Sonnet, 2 runs per arm; E40).
 - With the task text and the named files in the card, the implementers of one real feature changed every file their tasks named, without the named-file check ever having to stop them, and building a missing requirement exposed invalid test data an earlier feature had hidden (2.1.332, headless, Sonnet, one run of 3 implementer sessions; E41).
+- A service of 1,838 lines of product code was rebuilt from behaviour briefs extracted from its code, and the original's own tests passed on the rebuild (27 of 27 unit, 21 of 21 integration, and its typecheck after one fix the parity check found), for $8.42 plus an uncounted baseline (2.1.332, headless; Sonnet orchestrator and workers, an Opus baseline; approvals by the lab's agent; one run; E42).
 
 **Use this when:**
 - you build or change an agent harness on Claude Code (subagents, plugin agents, hooks, headless runs);
 - you need a tested fact rather than a docs summary;
 - you want to repeat an experiment: the commands are given.
 
-**Depth:** forty-one experiments (E1–E41; E10 is a 3-arm, 21-run trial), each with question, setup, command, result and conclusion; four ways to orchestrate, compared with measured costs; the lessons drawn; how to repeat the runs.
+**Depth:** forty-two experiments (E1–E42; E10 is a 3-arm, 21-run trial), each with question, setup, command, result and conclusion; four ways to orchestrate, compared with measured costs; the lessons drawn; how to repeat the runs.
 
 ---
 
@@ -1209,6 +1210,79 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
 
 ---
 
+### E42. Rebuilding an existing repository from behaviour briefs extracted from its code (2026-11-29)
+- **Question:** can archkit rebuild an existing repository's product code from behaviour briefs extracted from that code, so that the original repository's own tests pass on the rebuild?
+- **Setup:**
+  - **The reference:** `agentic-sdlc-references/typescript-node` at commit `bfa1706` (tag v4.2.0). It is an Express 5 and TypeScript service with a documents module, a comments module and a shared module: 52 source files of 1,838 lines, 11 unit-test files and 3 integration-test files (2,620 lines in `src/` and `test/` together). Its `specs/001` to `specs/005` hold only `research.md` (decision records) and `tasks.md`; none has a `spec.md`.
+  - **The new repository** (`typescript-node-rebuild`, local only), set up by the lab's agent in commit `0d73b69`:
+    - copied: the CI workflow, the npm, node and Prettier settings, `docs/`, the eslint config with its local plugin, `package.json` (name and description changed), the pnpm files, `scripts/` with their Cucumber tests, the TypeScript and vitest configs, and the constitution;
+    - not copied: `src/`, `test/` and `specs/`;
+    - changed for archkit: the vitest configs get `passWithNoTests`, the integration config also runs `test/acceptance/`, the ignore files list archkit's state, and an empty `src/modules/` exists because the eslint config scans it;
+    - Spec Kit 1.4.5, and an `.archkit/repo.json`, written by the lab's agent, whose `test` check is `test:integration` (the command that runs the acceptance tests), with `smoke` among the gate checks and `prettier --write .` as the format fixer.
+  - **The baseline:** a built-in `general-purpose` subagent of the lab's own session, on Opus (`claude-opus-5-5`), ran in the background from a brief the lab's agent wrote for this run; no skill and no dedicated tool. It was read-only by instruction, and wrote only to `/tmp`. Its brief asked for one brief per feature, with:
+    - observed behaviour as Given/When/Then scenarios, each citing a reference test or `file:line`, or marked "(no test)";
+    - the contracts the reference's tests use (paths, exported names, signatures);
+    - the files of the feature, and the decisions from `research.md` that still hold.
+
+    It read every file in `src/`, every test and test helper, `docs/`, the constitution, every `specs/*/research.md` and `tasks.md`, the eslint config and the first part of its local plugin, the smoke script, and library code in `node_modules` (Express, body-parser, http-status-codes) to confirm behaviour such as the default `ETag`. It only searched `check-doc-links.mjs`. It ran 20 read-only shell commands and executed no test or build. Result: 57 scenarios, 41 of them covered by a reference test, committed as `docs/baseline/`. The lab's agent spot-checked three cited values.
+  - **Features:**
+    - F001: revise a document, with the shared plumbing and the composition root;
+    - F002: the document lifecycle;
+    - F003: comments and `/healthz`.
+
+    The reference's 004 (tests for its scripts) came with the copied tooling. Its 005 (module composers) was built straight into the final layout.
+  - **Per feature:**
+    - **Planning:** `claude -p '<request>' --plugin-dir ~/workspace/archkit/build --agent archkit-build:orchestrator --allowedTools Read Grep Glob Write Edit Bash --output-format json`, continued with `--resume <session id>` after each stop. The lab's agent gave the approvals, under the user's delegation.
+    - **Build:** a fresh session prompted "Build specs/<NNN>." that calls `build-feature.mjs --next`.
+    - **Patterns:** every request said not to propose any. The constitution sets the paradigm `class-modeled@1`, and `eslint.config.mjs` enforces its rules (PDM-class-modeled-R1 "Domain state is readonly", R7 and R9) beside the stack's other rule ids, so `lint` checked the conventions at every gate.
+    - **Harness:** archkit at commit `38cbbc3`. Another session's uncommitted changes sat in the same tree, under `build/calibration/`, `build/skills/perf-patterns/` and `build/tests/perf-rules.test.mjs`, all last changed before the runs; none was in the agents, scripts or hooks the runs used. Claude Code 2.1.332, headless, Sonnet (`claude-sonnet-5-5`) for the orchestrator and the workers; workers in `default` mode with `--setting-sources project,local`.
+  - **What else reached the orchestrator, beside the briefs:**
+    - after F001's planning reported "the brief doesn't give the fields of `RunningApp`", the lab's agent handed it the reference's `RunningApp { readonly baseUrl; close() }`, `startApp` (with `listen(0)`) and `expectProblem` in a resumed call. F002's request repeated that shape;
+    - the F002 and F003 requests also said that acceptance tests await every server close (T018's fix, below);
+    - the prompts that added T018 and T016 carried the lab's agent's diagnosis and fix: for T018 the flaky close and `closeAllConnections` before an awaited close; for T016 the brief's signature and the reference test's call `store.list(undefined, 10)`, taken from the parity run;
+    - and it read the copied `docs/problem-types.md` and `docs/glossary.md`.
+  - **Parity check:** in a clone of the rebuild, `test/support/` was replaced with the reference's, the reference's 3 integration-test files were added, its 11 unit-test files were copied into the same folders, and `test/acceptance/` was removed. Then `pnpm run typecheck`, `lint`, `test` and `test:integration` ran.
+- **Result** ✅[^lab]:
+
+| Feature | Cards (passed at the first gate attempt) | Planning | Build session | Workers | Total |
+|---|---|---|---|---|---|
+| F001 | 5 stories + T018 (6 of 6 after 2 failed starts) | $1.16 | $0.19 | $2.22 | $3.57 |
+| F002 | 7 stories + T016 (8 of 8) | $0.89 | $0.23 | $1.47 | $2.59 |
+| F003 | 7 stories (7 of 7) | $0.76 | $0.14 | $1.36 | $2.26 |
+| All | 21 cards | $2.81 | $0.56 | $5.05 | $8.42 |
+
+| Feature | Requests | New input | Cache write | Cache read | Output |
+|---|---|---|---|---|---|
+| F001 | 189 | 382 | 466,642 | 4,953,401 | 120,889 |
+| F002 | 141 | 282 | 353,242 | 3,141,613 | 86,501 |
+| F003 | 130 | 260 | 313,947 | 2,560,022 | 74,293 |
+| All | 460 | 924 | 1,133,831 | 10,655,036 | 281,683 |
+
+  - The token table counts each request once, from the transcripts of the planning, build and worker sessions; F001's workers include the 4 sessions of its two failed starts. It leaves out the baseline subagent (22 requests, 199,471 cache write, 2,926,444 cache read, 63,396 output; the CLI gives no cost for it) and the lab's agent's own work.
+  - **Incidents:** the collector and hand notes recorded 22: 15 `permission-denial` entries holding 24 denied calls (mostly chained commands such as `prettier --write …; pnpm run lint …`, and one `git checkout -- test/acceptance/001-US2/us2.test.ts`), 2 `gate-failed`, 2 `gate-retry` and 3 `human-correction`. **Five problems stopped a card or a check.** The first four are among those incidents (the first two share one hand note); the fifth, the signature, was recorded in no incident:
+    - **`smoke` in the gate:** card `001-US1` failed its gate 3 times. `smoke` imports `dist/CompositionRoot.js`, which card `001-US4` creates. The lab's agent moved it out of the gate into the full check run after each feature.
+    - **`.DS_Store`:** files that macOS writes counted as out-of-scope changes; they were added to `.gitignore`.
+    - **Prettier and a protected test:** card `001-US2` failed its gate 3 times. archkit commits the test-author's acceptance test as written, unformatted, and protects it. The format check then failed on it, and the implementer's fixer `prettier --write .` rewrote the protected file. The workaround added `test/acceptance/` to `.prettierignore`, which takes those tests out of the format check.
+    - **A flaky test:** after every F001 card had passed its gate, the first full `pnpm run check` failed (2 acceptance tests answered 404 where 400 was expected), and `test:integration` then failed 1 of 3 more runs: 2 failing runs of 4. The gates of `001-US4` and `001-US5` had run the same suite and passed. The acceptance tests closed their servers without awaiting it. *(The author's reading, not traced:)* `fetch` kept connections alive, so a request on a reused port could reach another test file's server. Polish task T018 awaited every close; 6 of 6 runs then passed.
+    - **A signature off the contract:** found only by the parity check. The brief gave `list(after: string | undefined, …)`, and the plan, the data model and the spec's scenarios said that `undefined` means from the start (`list(undefined, 2)`, `store.list(undefined, 10)`). FR-001 and task T001, which card `002-US1` carried, wrote only `list(after, limit)`. That card's test-author called `store.list("", 2)` before its implementer declared `list(after: string, …)`. The `002-US2` test-author then wrote `list("", 10)` although its card said `undefined`, and an implementer used `""` in a unit test. The tests ran, because vitest does not type-check, and the rebuild's own typecheck passed, because none of its code passed `undefined`. Polish task T016 fixed it.
+  - **Parity, first run** (before T016): the reference's unit tests passed 27 of 27, its integration tests 21 of 21, and `lint` passed. `typecheck` had one error, on the reference test's `store.list(undefined, 10)`.
+  - **Parity, after T016:** `typecheck`, `lint`, unit (27 of 27) and integration (21 of 21) all passed.
+  - **The rebuild's own `pnpm run check`:** it passed after F001 once T018 was in, and after F002 and F003, `smoke` included. At the end it ran 28 unit tests and 128 acceptance tests. After T018, `test:integration` passed 6 of 6 runs after F001, and 3 of 3 runs after each of F002 and F003.
+  - **Source files:** the rebuild's `src/` has the same 52 paths as the reference, with 1,891 lines against 1,838.
+  - The orchestrator and the workers made no tool call that touched the reference repository.
+- **Conclusion** (one repository of 1,838 lines of product code, one run; Claude Code 2.1.332, headless; Sonnet for the orchestrator and workers, Opus for the baseline; approvals by the lab's agent):
+  - Under these conditions, yes: the rebuild passed the reference's own tests (27 of 27 unit, 21 of 21 integration), with `typecheck` and `lint`, after one fix that the parity check found. It cost $8.42 for 21 cards, plus the uncounted baseline.
+  - This was a rebuild from a detailed spec extracted from the full source, not a clean-room rebuild from requirements. The briefs carried file paths and signatures, and the lab's agent added the test helper's contract and the close-await rule in prompts. How much the contracts, as against the behaviour scenarios, drove the parity was not measured. The clean runs of F002 and F003 also had T018's rule in their requests.
+  - **Where the five stopping problems came from:**
+    - `smoke` in the gate: the lab's agent's own setup of the target repository;
+    - `.DS_Store`: the machine;
+    - Prettier and the protected test: the lab's agent's repository-wide fixer, together with archkit committing the test-author's file unformatted and protected;
+    - the flaky close: the test-author's tests;
+    - the signature: the card's FR and task line left the type out, and the test-authors' calls with `""` matched the weaker type (partly lesson 16's case). No gate check compares a declared signature with the brief.
+  - *(The author's reading:)* repeated full runs caught the flaky test that per-card gates had passed, and the original repository's tests caught the signature, which no number of runs would have found.
+  - The baseline came from one brief written for this run. No dedicated tool or skill was tried, and none was compared with it.
+---
+
 ## 4. Four ways to orchestrate, compared
 
 | Way | What the orchestrator is | Cost of orchestration | Measured |
@@ -1240,6 +1314,7 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
 14. **Measure a prompt fix with repeated runs, and count the behaviour it targets.** A failure that happens once in several runs needs more than two runs to show up: E35 saw it in 0 of 2 runs, E36's arm without the fix in 1 of 5. At five runs per arm the pass rates could not separate the prompts (4 of 5 against 5 of 5), while whole-file assertions after a write went from 5 of 5 runs to 1 of 5 (E36). An eval that does not fail before the fix can neither prove the fix nor catch its removal: in E40 neither prompt eval reproduced its fault.
 15. **Check what the permission mode allows beyond `--allowedTools`.** Claude Code's read-only commands run in every mode, apart from the cases its docs list. `acceptEdits` also approves `mkdir`, `touch`, `rm`, `cp`, `mv` and `sed` inside the working folder, and redirects into it, whose targets are checked like file edits. A path guard that watches only Edit and Write misses those writes. Run workers in `default` mode, or guard the shell too (E37).
 16. **A gate proves only what it checks, and a worker builds only what its card carries.** Six tracker cards in a row changed `tracker.mjs` but not `tracker.feature`, which their tasks named, and the first four also left out the schema doc (E34 and E38, found in E39, and E39's own two cards). In E39 one requirement, FR-008, was not built either, and every card passed. Three things let this happen: the card held the task ids but not the task text, and only the requirements that its story or tasks cited; the gate ran tests, lint and format; and a rule naming both files reached the implementers, who changed the schema and not `tracker.feature`. Put each task's text into the card, cite each requirement in a task, and turn each file a task names into a check (E39). Since E40 archkit puts the task text and the named files into the card, warns about a requirement no task cites, and checks the named files; a named file that needs no change is listed with its reason (archkit `722bc72`). In E41's one real feature the implementers changed every file their tasks named, and the check never had to stop them.
+17. **Check a rebuild against the original's own tests, and run the full suite more than once.** In E42 every card passed its gate, yet repeated full runs found a flaky test that the per-card gates had passed, and the original repository's tests found a signature that broke its contract, which no number of runs would have found (E42).
 
 ---
 
@@ -1256,7 +1331,7 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
 
 ## 7. Verification
 
-- **Measured on 2026-11-24 to 2026-11-28 (E24–E41 on 2026-11-26 to 2026-11-28):** every ✅[^lab] result, on one machine with Claude Code 2.1.330 to 2.1.332 (the CLI updated itself during the work; E11 onward ran on 2.1.332). Each arm and test ran once unless stated, so the numbers show size, not run-to-run spread.
+- **Measured on 2026-11-24 to 2026-11-29 (E24–E42 on 2026-11-26 to 2026-11-29):** every ✅[^lab] result, on one machine with Claude Code 2.1.330 to 2.1.332 (the CLI updated itself during the work; E11 onward ran on 2.1.332). Each arm and test ran once unless stated, so the numbers show size, not run-to-run spread.
 - **Checked against the Claude Code docs on 2026-11-24 to 2026-11-27:**
   - plugin-agent frontmatter limits;
   - `omitClaudeMd` in main-session mode;
@@ -1276,12 +1351,14 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
   - whether the rule or the card's examples made E39's implementers update the schema doc;
   - whether the named-file check makes an implementer change a file it skipped (in E41 no implementer skipped one, so the check never stopped a card);
   - how often, on real features, a task names a file it only reads (none in E41's feature; the reason file was tried in an eval built for it);
+  - a clean-room rebuild, from briefs without file paths and signatures, and how close its parity would come to E42's;
+  - how a dedicated brownfield tool or skill compares with E42's one-off baseline brief;
   - whether E38's skipped pattern step needs the resumed, step-by-step planning, and whether E38's shell edit comes back on its own card, `002-US1` (E40 tried neither);
   - whether P1's prompt lines made one implementer run in E40 edit `tracker.schema.md`, a file its task names and its card allows (two runs per arm cannot show it).
 
 ## References
 
-- Local experiments: the `archkit-build` plugin and its trial projects, run with Claude Code 2.1.330 to 2.1.332 on one machine, 2026-11-24 to 2026-11-28; results read from the CLI's JSON output, the session transcripts and recorded requests (§6 counting rules), `/context`, hook inputs saved by debug hooks, and start-up screens recorded under `expect`. Backs: §2 trial project; §3 E2–E41 results. [^lab]
+- Local experiments: the `archkit-build` plugin and its trial projects, run with Claude Code 2.1.330 to 2.1.332 on one machine, 2026-11-24 to 2026-11-29; results read from the CLI's JSON output, the session transcripts and recorded requests (§6 counting rules), `/context`, hook inputs saved by debug hooks, and start-up screens recorded under `expect`. Backs: §2 trial project; §3 E2–E42 results. [^lab]
 - [Create custom subagents](https://code.claude.com/docs/en/sub-agents) — Anthropic, living, read 2026-11-25. Backs: §2 plugin-agent frontmatter limits; E7 `omitClaudeMd` ignored in main-session mode; E19 the fields the page names for session mode. [^cc_sub]
 - [Hooks reference](https://code.claude.com/docs/en/hooks) — Anthropic, living, read 2026-11-25. Backs: §2 hooks inside subagents, `agent_type`. [^cc_hooks]
 - [Plugins reference](https://code.claude.com/docs/en/plugins-reference) — Anthropic, living, read 2026-11-24. Backs: §2 plugin layout. [^cc_plugins]
