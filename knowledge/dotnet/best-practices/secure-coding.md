@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: dotnet/best-practices
 status: verified
-applies-to: [".NET 10 (runtime 10.0.12, SDK 10.0.401), macOS 26.1 arm64", "C# 14", "Microsoft.Data.Sqlite 10.0.12 for the SQL check", "security analyzer rules as shipped in SDK 10.0.401"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: [".NET 10 (runtime 10.0.12, SDK 10.0.401), macOS 26.1 arm64", "C# 14", "Microsoft.Data.Sqlite 10.0.12 for the SQL check", "security analyzer rules as shipped in SDK 10.0.401", "re-run 2026-12-02: SDK 10.0.404 (runtime 10.0.15) on macOS 26.1 arm64, with Microsoft.Data.Sqlite 10.0.15"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [dotnet, csharp, best-practices, security, cryptography, randomness, pbkdf2, binaryformatter, sql-injection, path-traversal, zip-slip, xxe, tls, process, aes-gcm, analyzers]
 ranked-sources: true
 ---
@@ -13,7 +13,7 @@ ranked-sources: true
 # C# best practices: secure coding
 
 ## Summary
-**TL;DR:** Thirteen practices, `CS-S1` to `CS-S13`, for the security mistakes C# code makes most often; twelve were shown in the lab on .NET 10, and `CS-S12` rests on Microsoft's documentation. Unsafe inputs did what attackers want: a concatenated SQL (Structured Query Language) query with `nobody' OR '1'='1` matched all 3 rows where a parameter matched 0 ✅[^lab]; `Path.Combine("/srv/files", "/etc/passwd")` returned `/etc/passwd` ✅[^lab]; a hand-written zip loop wrote `../evil.txt` outside its folder ✅[^lab]; and an `XmlReader` allowed to parse DTDs (document type definitions) with a resolver read a local secret file into the document ✅[^lab]. The safe defaults held: `ZipFile.ExtractToDirectory` refused the same entry, `XmlReader` refused the DTD, and `BinaryFormatter` no longer compiles without suppression and throws at run time ✅[^lab]. All twelve security analyzers used here are off by default; with `AnalysisMode=All` nine reported their samples, and three did not (SQL text, DTD processing, a trust-all certificate callback) ✅[^lab].
+**TL;DR:** Thirteen practices, `CS-S1` to `CS-S13`, for the security mistakes C# code makes most often; twelve were shown in the lab on .NET 10, and `CS-S12` rests on Microsoft's documentation. Unsafe inputs did what attackers want: a concatenated SQL (Structured Query Language) query with `nobody' OR '1'='1` matched all 3 rows where a parameter matched 0 ✅[^lab]; `Path.Combine("/srv/files", "/etc/passwd")` returned `/etc/passwd` ✅[^lab]; a hand-written zip loop wrote `../evil.txt` outside its folder ✅[^lab]; and an `XmlReader` allowed to parse DTDs (document type definitions) with a resolver read a local secret file into the document ✅[^lab]. The safe defaults held: `ZipFile.ExtractToDirectory` refused the same entry, `XmlReader` refused the DTD, and `BinaryFormatter` no longer compiles without suppression and throws at run time ✅[^lab]. All twelve security analyzers used here are off by default; with `AnalysisMode=All` nine reported their samples, and three did not (SQL text set through the `IDbCommand` interface, DTD processing, a trust-all certificate callback) ✅[^lab].
 **Use this when:** you generate tokens or keys, store passwords, compare secrets, deserialize data, build SQL, handle file paths or archives from users, parse XML (Extensible Markup Language), configure TLS (Transport Layer Security), start processes, or encrypt data.
 **Not this doc:** safe polymorphic JSON (JavaScript Object Notation) and strict input options → `dotnet/app-model/system-text-json.md`; culture-safe comparisons in security checks → `dotnet/fundamentals/strings-and-text.md`; regular-expression denial of service and match timeouts → `dotnet/fundamentals/regular-expressions.md`; how `Path` APIs (application programming interfaces) treat separators and roots → `dotnet/io/streams-files-and-encodings.md`; token storage in browser apps → `security/`.
 
@@ -44,7 +44,7 @@ Already covered elsewhere, not repeated here: never letting JSON choose a .NET t
 | `CS-S2` | `if (providedMac == expectedMac)` or `SequenceEqual` on secrets | `CryptographicOperations.FixedTimeEquals` | always | — | Its time depends on length, not values ✅[^fixedtime] |
 | `CS-S3` | Passwords stored as plain hashes, or with `new Rfc2898DeriveBytes(pw, salt)` | A slow, salted password hash: Argon2id first in OWASP's order; with PBKDF2, `Rfc2898DeriveBytes.Pbkdf2` with SHA-256, a random 16-byte salt and at least 600,000 iterations | always | `SYSLIB0060` (warning); `CA5379`, `CA5387`, off | The old constructors warn SYSLIB0060 on .NET 10; 600,000 iterations took 93 ms ✅[^lab] |
 | `CS-S4` | `BinaryFormatter`, or a plan to suppress SYSLIB0011 | Use `System.Text.Json` or another safe serializer | always | `SYSLIB0011` (error); `CA2300`, `CA2301`, off | Error SYSLIB0011 at build; `PlatformNotSupportedException` at run time ✅[^lab] |
-| `CS-S5` | `"… WHERE Name = '" + name + "'"` | Parameters (`$name`, `@name`) for every value | untrusted input | `CA2100`, off, and silent in the lab | 3 rows with concatenation, 0 with a parameter ✅[^lab] |
+| `CS-S5` | `"… WHERE Name = '" + name + "'"` | Parameters (`$name`, `@name`) for every value | untrusted input | `CA2100`, off; silent for `IDbCommand`, reported for `DbCommand` | 3 rows with concatenation, 0 with a parameter ✅[^lab] |
 | `CS-S6` | `Path.Combine(root, userPath)` then open the file | Resolve with `Path.GetFullPath`, check the result is under the root, and open the checked path | untrusted input | — | `Path.Combine` returned `/etc/passwd`; the check rejected `../` inputs, but not a symbolic link inside the root ✅[^lab] |
 | `CS-S7` | A loop that extracts `entry.FullName` with `Path.Combine` | A new, empty folder; entry-count and size limits; then `ZipFile.ExtractToDirectory`, or extraction to the path the `CS-S6` check returned | untrusted input | — | The loop wrote outside the folder; `ExtractToDirectory` threw `IOException` ✅[^lab] |
 | `CS-S8` | `DtdProcessing.Parse` with an `XmlResolver` | Keep the default `DtdProcessing.Prohibit` and no resolver | untrusted input | `CA3075`, off, and silent in the lab | The default threw `XmlException`; `Parse` plus a resolver read a local file ✅[^lab] |
@@ -107,7 +107,7 @@ cmd.Parameters.AddWithValue("$name", name);
 **Why:** parameters make the database treat the input as a literal value, never as part of the statement ✅[^sqlite-params].
 **Evidence:** an in-memory SQLite table with 3 users and the input `nobody' OR '1'='1`: the concatenated query became `… WHERE Name = 'nobody' OR '1'='1'` and counted 3 rows; the parameterized query counted 0 ✅[^lab].
 **Exceptions:** identifiers (table or column names) cannot be parameters; choose them from a fixed list in code.
-**Check it:** `CA2100` is off by default in .NET 10 ✅[^ca2100], and under `AnalysisMode=All` it did not report the lab's `IDbCommand` sample ✅[^lab]: search for `CommandText =` with `+` or `$"`.
+**Check it:** `CA2100` is off by default in .NET 10 ✅[^ca2100]. Under `AnalysisMode=All` it did not report the concatenation assigned through the `IDbCommand` interface ✅[^lab], but it did report the same concatenation assigned to a `DbCommand`, the base class of provider commands such as `SqliteCommand` ("Review if the query string passed to 'string DbCommand.CommandText' in 'B', accepts any user input") ✅[^rerun]. Enable it, and also search for `CommandText =` with `+` or `$"`.
 
 ### `CS-S6` User paths are resolved, then checked against the root
 **Seen in code as:** `File.ReadAllBytes(Path.Combine(uploadRoot, request.FileName))`.
@@ -124,7 +124,7 @@ static string? ResolveUnderRoot(string root, string relative)
 ```
 **Why:** when a later argument to `Path.Combine` is an absolute path, the result restarts from it and discards the earlier parts; `Path.Join` does not root the result that way ✅[^path]. How the `Path` APIs normalize separators and `..` is in `dotnet/io/streams-files-and-encodings.md`.
 **Evidence:** `Path.Combine("/srv/files", "/etc/passwd")` returned `/etc/passwd`, `Path.Join` returned `/srv/files/etc/passwd`. The same check returned `True` for `report.pdf`, `sub/ok.txt` and `/etc/passwd` (resolved to `/srv/files/etc/passwd`, inside the root) and `False` for `../etc/passwd` and `sub/../../etc/passwd` ✅[^lab]. The check is lexical: with a symbolic link `link` inside the root pointing to another folder, it accepted `link/secret.txt`, and reading the returned path printed the outside file's content ✅[^lab].
-**Exceptions:** paths that never come from outside the program. Trees where users can create symbolic links, or replace them between the check and the open, need more than this check: keep uploads in a folder no link can be created in, or check the final target with `FileSystemInfo.ResolveLinkTarget(returnFinalTarget: true)` ✅[^resolvelink].
+**Exceptions:** paths that never come from outside the program. Trees where users can create symbolic links need more than this check: keep uploads in a folder no link can be created in, or resolve links component by component with `FileSystemInfo.ResolveLinkTarget(returnFinalTarget: true)` ✅[^resolvelink]. Calling it on the returned path is not enough: for `root/link/secret.txt` it returned null, because only the `link` folder is a link, while the same call on the `link` folder returned the outside target ✅[^rerun]; call it on every directory of the path below the root. Any check that runs before the open leaves a gap: a resource can change between the check and its use, which invalidates the check ✅[^cwe367], so where users can replace a link in that gap, only the folder in which no link can be created removes the risk.
 **Check it:** search for `Path.Combine` calls whose later arguments come from requests, messages or files.
 
 ### `CS-S7` Archives are extracted with a guard
@@ -196,7 +196,7 @@ psi.ArgumentList.Add(outputPath);
 **Seen in code as:** a project with default analyzer settings, treated as "scanned".
 **Prefer:** `<AnalysisModeSecurity>All</AnalysisModeSecurity>`, an `AnalysisMode<Category>` property ✅[^msbuild-analysis], or `AnalysisMode=All` in CI (continuous integration), plus code review for the patterns no rule caught (`CS-S5`, `CS-S8`, `CS-S9`). How to set categories and severities is in `dotnet/tooling/analyzers-and-code-quality.md`.
 **Why:** every security rule used here is off by default in .NET 10, according to its rule page ✅[^ca5394] ✅[^ca2100] ✅[^ca3075] ✅[^ca5359].
-**Evidence:** one class with twelve samples: the default build reported only SYSLIB0060; `AnalysisMode=All` reported CA5394, CA5351, CA5350, CA5358, CA5398, CA5379, CA5387, CA2300 and CA2301, and nothing for the concatenated `IDbCommand.CommandText`, the `XmlDocument` with an `XmlUrlResolver`, or the trust-all `HttpClientHandler` callback ✅[^lab].
+**Evidence:** one class with twelve samples: the default build reported only SYSLIB0060; `AnalysisMode=All` reported CA5394, CA5351, CA5350, CA5358, CA5398, CA5379, CA5387, CA2300 and CA2301, and nothing for the concatenated `IDbCommand.CommandText`, the `XmlDocument` with an `XmlUrlResolver`, or the trust-all `HttpClientHandler` callback ✅[^lab]. CA2100's silence depends on the type: it did report the same concatenation on a `DbCommand` ✅[^rerun].
 **Exceptions:** none.
 **Check it:** keep a small file of known-bad samples in a test project and confirm the rules still fire after SDK upgrades.
 
@@ -205,13 +205,14 @@ psi.ArgumentList.Add(outputPath);
 - Hash passwords with a slow, salted function: Argon2id first in OWASP's order, or PBKDF2 through `Rfc2898DeriveBytes.Pbkdf2` with SHA-256, a random salt and at least 600,000 iterations ✅[^owasp-pw]. [rule-candidate]
 - Treat every path, archive entry, SQL value, XML document and process argument from outside as hostile: resolve and check paths, extract with `ExtractToDirectory`, parameterize SQL, keep DTDs prohibited, pass `ArgumentList`. [rule-candidate]
 - Never disable certificate validation; no default or `All` analyzer caught the `HttpClientHandler` callback in the lab ✅[^lab].
-- Turn the security rules on: all twelve used here are off by default, and three of them still missed their samples ✅[^lab].
+- Turn the security rules on: all twelve used here are off by default, and three of them still missed their samples (CA2100 only in its `IDbCommand` form) ✅[^lab] ✅[^rerun].
 
 ## Verification status
-- Verified: 73 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 78 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64, Apple M2) where every behaviour marked with this note ran on 2026-12-01: the file-based apps `behaviours.cs`, `sql.cs` (`Microsoft.Data.Sqlite` 10.0.12 restored into a lab `NUGET_PACKAGES` folder), `binfmt.cs`, `binfmt-nopragma.cs` and `review-sec.cs` (symbolic link, guarded zip extraction, `ls` with `ArgumentList`), and a `dotnet new classlib` sample built with default settings and with `-p:AnalysisMode=All`; outputs are quoted in each note. [^lab]
+- `dotnet/lab-setup.md` — review re-run on 2026-12-02 on .NET SDK 10.0.404 (runtime 10.0.15, macOS 26.1 arm64, Apple M2, outbound network blocked): the same `behaviours.cs`, `review-sec.cs`, `binfmt.cs`, `binfmt-nopragma.cs` and `sql.cs` (with `Microsoft.Data.Sqlite` 10.0.15 from a local package folder) reproduced every quoted output, including `Pbkdf2` with 600,000 iterations in 92 ms; the analyzer sample reproduced exactly (default build: SYSLIB0060 only; `-p:AnalysisMode=All`: CA5394, CA5351, CA5350, CA5358, CA5398, CA5379, CA5387, CA2300, CA2301). Two new checks: (1) a class library with `A(IDbCommand cmd, string name) { cmd.CommandText = "… WHERE Name = '" + name + "'"; }`, the same body in `B(DbCommand cmd, string name)`, and `C(IDbConnection c, string name)` setting an interpolated string on `c.CreateCommand()`, built with `-p:AnalysisMode=All`: CA2100 reported `B` only; (2) a file-based app that created `root/link` as a symbolic link to a folder outside `root`: `new FileInfo(root/link/secret.txt).ResolveLinkTarget(true)` and its `LinkTarget` returned null, `new DirectoryInfo(root/link).ResolveLinkTarget(true)` returned the outside folder. [^rerun]
 - [FileSystemInfo.ResolveLinkTarget(Boolean) Method](https://learn.microsoft.com/en-us/dotnet/api/system.io.filesysteminfo.resolvelinktarget) — Microsoft, living. Rank 1. Backs: gets a link's target; `returnFinalTarget: true` follows links to the final target. [^resolvelink]
 - [Random Class](https://learn.microsoft.com/en-us/dotnet/api/system.random) — Microsoft, living. Rank 1. Backs: use `RandomNumberGenerator` for cryptographically secure numbers. [^random]
 - [CryptographicOperations.FixedTimeEquals Method](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.cryptographicoperations.fixedtimeequals) — Microsoft, living. Rank 1. Backs: time depends on length, not values. [^fixedtime]
@@ -238,6 +239,7 @@ psi.ArgumentList.Add(outputPath);
 - [CA5350: Do Not Use Weak Cryptographic Algorithms](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca5350) — Microsoft, living. Rank 1. Backs: the rule. [^ca5350]
 - [MSBuild reference for .NET SDK projects: AnalysisMode&lt;Category&gt;](https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props#analysismodecategory) — Microsoft, living. Rank 1. Backs: `AnalysisModeSecurity` turns on the security rules category. [^msbuild-analysis]
 - [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) — OWASP, living. Rank 3. Backs: 600,000 iterations for PBKDF2-HMAC-SHA256. [^owasp-pw]
+- [CWE-367: Time-of-check Time-of-use (TOCTOU) Race Condition](https://cwe.mitre.org/data/definitions/367.html) — MITRE, living. Rank 3. Backs: Lookup notes `CS-S6` (a resource's state can change between the check and the use, invalidating the check). [^cwe367]
 
 ## Related
 - `dotnet/app-model/system-text-json.md` — safe deserialization of JSON.

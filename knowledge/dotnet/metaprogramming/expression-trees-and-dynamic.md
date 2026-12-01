@@ -5,7 +5,7 @@ topic: dotnet/metaprogramming
 status: verified
 applies-to: [".NET 10 (runtime 10.0.12), macOS 26.1 arm64", "C# 14"]
 last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-updated: 2026-12-02
 tags: [dotnet, csharp, expression-trees, expressionvisitor, lambdaexpression, compile, preferinterpretation, native-aot, isdynamiccodesupported, createdelegate, dynamic, dlr, runtimebinderexception, expandoobject, dynamicobject]
 ranked-sources: true
 ---
@@ -110,7 +110,7 @@ A product search lets the user combine "minimum age" with "city" into one tree f
 |---|---|---|
 | `Compile()` on every request | 13.7–20.3 µs each in the lab ✅[^lab] | Nothing caches the result: each call compiled the tree again ✅[^lab]; compile once and cache the delegate per shape |
 | Combined lambdas share parameter names | Names do not matter; objects do ✅[^lab] | Each lambda owns its `ParameterExpression` objects, and a tree may use only the parameters in its scope ✅[^lab]; rebind with a visitor ✅[^translating] |
-| Native AOT build of expression-heavy code | Runs interpreted, tens of times slower per call in the lab ✅[^aot] ✅[^lab] | No code can be generated at run time there, so `System.Linq.Expressions` interprets ✅[^aot]; prefer source generators or `CreateDelegate` |
+| Native AOT build of expression-heavy code | Runs interpreted ✅[^aot]; the lab built no Native AOT app, but the interpreter it measured on the JIT (`Compile(true)`) was 50–100 times slower per call than compiled code ✅[^lab] | No code can be generated at run time there, so `System.Linq.Expressions` interprets ✅[^aot]; prefer source generators or `CreateDelegate` |
 | `dynamic` with a lambda argument | CS1977 at compile time ✅[^dyn-errors] ✅[^lab] | A lambda must first become a delegate or expression-tree type, which a dynamically dispatched call cannot supply ✅[^dyn-errors]; cast it to a delegate type first |
 | LINQ (Language-Integrated Query) extension method on `dynamic` | `RuntimeBinderException` ✅[^lab] | The runtime binder did not find the extension method ✅[^lab]; call it as a static method, or cast to the static type |
 | `dynamic` used in a library meant for AOT | IL2026 and IL3050 warnings ✅[^lab] | "The 'dynamic' feature requires runtime-code generation, which is incompatible with AOT" ✅[^lab]; use interfaces, generics or source generators |

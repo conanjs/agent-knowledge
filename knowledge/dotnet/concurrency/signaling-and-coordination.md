@@ -5,7 +5,7 @@ topic: dotnet/concurrency
 status: verified
 applies-to: [".NET 10 (runtime 10.0.12, SDK 10.0.401), macOS 26.1 arm64", "C# 14", ".NET 11.0.0 (SDK 11.0.100) in the official linux/arm64 SDK container, for the named-primitive checks"]
 last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-updated: 2026-12-02
 tags: [dotnet, csharp, synchronization, signaling, condition-variable, monitor-wait, monitor-pulse, autoresetevent, manualreseteventslim, semaphoreslim, spinwait, countdownevent, barrier, taskcompletionsource]
 ranked-sources: true
 ---
@@ -104,7 +104,7 @@ Round-trip times: two threads (or tasks) signal each other 100,000 times, Releas
 
 | Option | Gains | Costs |
 |---|---|---|
-| `Monitor.Wait`/`PulseAll` | Waits on any condition over state the lock already protects; no extra object | Easy to misuse (no pulse memory, needs the `while` loop); 8.91 µs per round trip ✅[^lab] |
+| `Monitor.Wait`/`Pulse` (or `PulseAll`) | Waits on any condition over state the lock already protects; no extra object | Easy to misuse (no pulse memory, needs the `while` loop); 8.91 µs per round trip, measured with `Pulse` and a turn flag ✅[^lab] |
 | `ManualResetEventSlim` | Stays set; releases all waiters; 0.43 µs per round trip including `Reset` ✅[^lab] | One process only; a "door", not a counter |
 | `AutoResetEvent` | One waiter per `Set`; usable with `WaitAny`/`WaitAll` | Merges quick signals; 6.81 µs per round trip ✅[^lab]; a named `EventWaitHandle` with `EventResetMode.AutoReset` threw `PlatformNotSupportedException` on macOS and Linux ✅[^lab] ✅[^lab11] |
 | `SemaphoreSlim` | Counts signals; `WaitAsync` for tasks; 1.02 µs (threads) and 0.76 µs (tasks) per round trip ✅[^lab] | No owner; a mismatched `Release` goes unnoticed until the count passes the maximum, when `Release` throws `SemaphoreFullException` ✅[^semslim-release] (see the locks doc) |

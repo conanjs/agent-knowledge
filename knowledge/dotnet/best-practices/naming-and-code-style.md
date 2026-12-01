@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: dotnet/best-practices
 status: verified
-applies-to: [".NET 10 (SDK 10.0.401, runtime 10.0.12), macOS 26.1 arm64", "C# 14", "the `dotnet new editorconfig` template and the IDE/CA naming and style rules as shipped in SDK 10.0.401", "ASP.NET Core 10.0.12 MVC for the Async-suffix check"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: [".NET 10 (SDK 10.0.401, runtime 10.0.12), macOS 26.1 arm64", "C# 14", "the `dotnet new editorconfig` template and the IDE/CA naming and style rules as shipped in SDK 10.0.401", "ASP.NET Core 10.0.12 MVC for the Async-suffix check", "re-run 2026-12-02: SDK 10.0.404 (runtime 10.0.15) on macOS 26.1 arm64 and SDK 11.0.100 (runtime 11.0.0) on linux-arm64"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [dotnet, csharp, best-practices, naming, conventions, code-style, editorconfig, ide1006, analyzers, async-suffix]
 ranked-sources: true
 ---
@@ -38,13 +38,13 @@ Already covered elsewhere, not repeated here: turning style rules on in builds a
 | `CS-N1` | `class orderService`, `interface Repository`, `getName()`, parameter `MaxItems`, project folder `lab` | PascalCase for types, namespaces, methods, properties, events and constants; camelCase for parameters and locals; `I` and `T` prefixes; acronyms of three or more letters as words | always | `IDE1006` (naming rules), `CA1715` | IDE1006 reported `Repository`, `orderService`, `getName` and `MaxItems` once escalated, plus `namespace lab;` from the lowercase project name ✅[^lab] |
 | `CS-N2` | `private int Count;`, `private static int total;` | `_camelCase` for private and internal fields, `s_` for static, `t_` for thread-static | always | `IDE1006` | "Missing prefix: '_'" and "Missing prefix: 's_'" ✅[^lab] |
 | `CS-N3` | `Task<Order> GetOrder()`; an MVC action `GetOrderAsync` used in `CreatedAtAction(nameof(…))` | `Async` suffix on methods that return awaitables; in MVC, keep the suffix in link generation working | always | a custom naming rule | MVC trimmed the suffix: HTTP 500, "No route matches the supplied values"; with `SuppressAsyncSuffixInActionNames = false`, 201 ✅[^lab] |
-| `CS-N4` | `enum Colors` (not flags), `[Flags] enum Permission`, `enum StatusEnum` | Singular names for normal enums, plural for flags; no `Enum`/`Flags` suffix; no reserved suffixes | always | `CA1711`, `CA1714`, `CA1717`, off by default | CA1711 reported `Permission`; CA1714 and CA1717 reported nothing ✅[^lab] |
+| `CS-N4` | `enum Colors` (not flags), `[Flags] enum Permission`, `enum StatusEnum` | Singular names for normal enums, plural for flags; no `Enum`/`Flags` suffix; no reserved suffixes | always | `CA1711`, off by default; `CA1714` and `CA1717` are documented but not shipped in the .NET SDK | CA1711 reported `Permission`; CA1714 and CA1717 reported nothing ✅[^lab], because the SDK does not ship them ✅[^shipped] |
 | `CS-N5` | `namespace X { … }` blocks; unused `using` lines | File-scoped namespaces; `System` usings first; no unused usings | always | `IDE0161`, `IDE0005`; using order through `dotnet_sort_system_directives_first` and the formatter | IDE0005 appeared in the build only with `GenerateDocumentationFile=true` ✅[^lab] |
 | `CS-N6` | `var x = GetThing();` where the type is not visible | `var` only when the right side shows the type; the explicit type otherwise | always | `IDE0007`, `IDE0008` | Microsoft's conventions ✅[^conventions]; the template prefers explicit types, silently ✅[^lab] |
 | `CS-N7` | `if (x == null)` on a type that overloads `==` | `x is null` / `x is not null` | always | — | `t == null` was `True`, `t is null` was `False` for the same object ✅[^lab] |
 | `CS-N8` | `var x = o as T; if (x != null)`, `new List<int>()`, `new int[] { 1, 2 }` | Pattern matching, collection expressions and target-typed `new` | always | `IDE0019`, `IDE0028`, `IDE0300`, `IDE0090` | IDE0019 and IDE0028 reported the samples once their options were set to `:warning` ✅[^lab] |
 | `CS-N9` | A private field assigned only in its declaration or constructor | Mark it `readonly` | always | `IDE0044` | The template sets it to `:warning`, so it reported in the first enforced build ✅[^lab] |
-| `CS-N10` | `dotnet_diagnostic.IDE0161.severity = warning` added to a file that already says `file_scoped:suggestion` | Change the severity suffix on the option itself (or drop it) | always | the build | With the `:suggestion` suffix present, 0 IDE0161 warnings in either order; without it, reported ✅[^lab] |
+| `CS-N10` | `dotnet_diagnostic.IDE0161.severity = warning` added to a file that already says `file_scoped:suggestion` | Change the severity suffix on the option itself (or drop it) | always | the build | With the `:suggestion` suffix present, 0 IDE0161 warnings in either order; without it, reported ✅[^lab]; IDE0028's `dotnet_diagnostic` line did win over its suffix ✅[^rerun] |
 | `CS-N11` | Review comments asking for `string.Empty` instead of `""` | Either is fine; pick one for consistency | no gain | — | `ReferenceEquals("", string.Empty)` was `True` ✅[^lab] |
 
 ## Lookup notes
@@ -82,7 +82,7 @@ builder.Services.AddControllers(o => o.SuppressAsyncSuffixInActionNames = false)
 **Seen in code as:** `enum Colors { Red, Green }`, `[Flags] enum Permission { … }`, `enum StatusEnum`, `[Flags] enum AccessFlags`.
 **Prefer:** `enum Color { … }`, `[Flags] enum Permissions { … }`, `enum Status`.
 **Why:** the Framework Design Guidelines use a singular name for an enum unless its values are bit fields, a plural name for a flags enum, and no `Enum`, `Flag` or `Flags` suffix ✅[^fdg-names].
-**Evidence:** under `AnalysisMode=All`, CA1711 reported "Rename type name Permission so that it does not end in 'Permission'" (a suffix reserved for other base types), while CA1714 and CA1717 reported neither the singular flags enum `Permission` nor the plural ordinary enum `Colors`; CA1711, CA1714 and CA1717 are all off by default in .NET 10 ✅[^lab] ✅[^ca1711] ✅[^ca1714] ✅[^ca1717]. A clean analyzer run does not prove the enum names are right.
+**Evidence:** under `AnalysisMode=All`, CA1711 reported "Rename type name Permission so that it does not end in 'Permission'" (a suffix reserved for other base types), while CA1714 and CA1717 reported neither the singular flags enum `Permission` nor the plural ordinary enum `Colors` ✅[^lab]. They cannot: the .NET SDK does not ship these two rules, which are missing from the analyzers' list of shipped rules ✅[^shipped] and from the SDK's `analysislevel_10_all.globalconfig` and `analysislevel_11_all.globalconfig` ✅[^rerun], although Microsoft Learn documents them as off by default ✅[^ca1714] ✅[^ca1717]; their code is in Roslyn's separate Text.Analyzers, which lists both as unshipped ✅[^text-analyzers]. CA1711 is off by default in .NET 10 ✅[^ca1711]. A clean analyzer run does not prove the enum names are right.
 **Exceptions:** enums generated from external schemas.
 **Check it:** review enum declarations by hand; enable `CA1711` to catch reserved suffixes.
 
@@ -114,7 +114,7 @@ builder.Services.AddControllers(o => o.SuppressAsyncSuffixInActionNames = false)
 **Seen in code as:** `var x = o as Order; if (x != null) { … }`, `List<int> list = new List<int>();`, `int[] a = new int[] { 1, 2 };`.
 **Prefer:** `if (o is Order x) { … }`, `List<int> list = [];` or `List<int> list = new();`, `int[] a = [1, 2];`.
 **Why:** IDE0019 replaces `as` plus a null check with pattern matching ✅[^ide0019]; IDE0028 prefers collection initializers or expressions ✅[^ide0028]. What a collection expression builds for each target type is in `dotnet/collections-and-linq/collections.md`.
-**Evidence:** once the template's options were switched from `:suggestion` to `:warning`, IDE0019 reported the `as` sample and IDE0028 the `new List<int>()` line ✅[^lab].
+**Evidence:** once the template's options were switched from `:suggestion` to `:warning`, IDE0019 reported the `as` sample and IDE0028 the `new List<int>()` line ✅[^lab]. IDE0028 did not need the switch: with the template's `:suggestion` options left as generated, its `dotnet_diagnostic.IDE0028.severity = warning` line already reported the same line ✅[^rerun].
 **Exceptions:** code that must compile with an older C# version.
 **Check it:** the options `csharp_style_pattern_matching_over_as_with_null_check` and `dotnet_style_prefer_collection_expression` (the template writes `when_types_loosely_match:suggestion` for the second).
 
@@ -138,8 +138,8 @@ csharp_style_namespace_declarations = file_scoped:suggestion
 dotnet_diagnostic.IDE0161.severity = warning                   # ignored on SDK 10.0.401
 ```
 **Why:** code-style rules on build need `EnforceCodeStyleInBuild` plus a warning or error severity, set either with `dotnet_diagnostic.<id>.severity` or, from .NET 9, with the option's own severity suffix ✅[^ca-overview]; the docs do not say which wins when both are present.
-**Evidence:** a two-line `.editorconfig` in a fresh project: option with `:suggestion` then `dotnet_diagnostic.IDE0161.severity = warning`: 0 warnings; the same two lines in the other order: 0 warnings; the option without a suffix plus the `dotnet_diagnostic` line: IDE0161 reported. In the full template the same happened to IDE0019; naming rules, whose severity is a separate key, were raised by `dotnet_diagnostic.IDE1006.severity` ✅[^lab].
-**Exceptions:** options written without a suffix, where the `dotnet_diagnostic` line works.
+**Evidence:** a two-line `.editorconfig` in a fresh project: option with `:suggestion` then `dotnet_diagnostic.IDE0161.severity = warning`: 0 warnings; the same two lines in the other order: 0 warnings; the option without a suffix plus the `dotnet_diagnostic` line: IDE0161 reported. In the full template the same happened to IDE0019; naming rules, whose severity is a separate key, were raised by `dotnet_diagnostic.IDE1006.severity` ✅[^lab]. IDE0028 behaved the other way: with `:suggestion` on both of its options (`dotnet_style_collection_initializer` and `dotnet_style_prefer_collection_expression`), `dotnet_diagnostic.IDE0028.severity = warning` raised it to a warning in either order on SDK 10.0.404, and also on 11.0.100, while IDE0161 and IDE0019 stayed silent in the same file ✅[^rerun]. Which form wins therefore depends on the rule.
+**Exceptions:** options written without a suffix, where the `dotnet_diagnostic` line works; and rules such as IDE0028, whose `dotnet_diagnostic` line won over the suffix in the re-run.
 **Check it:** after editing `.editorconfig`, build with `--no-incremental` and `-p:EnforceCodeStyleInBuild=true` and confirm the warning appears.
 
 ### `CS-N11` `string.Empty` versus `""` is a matter of taste
@@ -152,16 +152,17 @@ dotnet_diagnostic.IDE0161.severity = warning                   # ignored on SDK 
 
 ## Takeaways
 - Generate `.editorconfig` with `dotnet new editorconfig`, then raise the naming rules and the options you care about from `suggestion` to `warning`: as generated, a command-line build reports none of them ✅[^lab]. [rule-candidate]
-- Raise an option's severity by editing its own `:suggestion` suffix; a `dotnet_diagnostic` line did not override it on SDK 10.0.401 ✅[^lab]. [rule-candidate]
+- Raise an option's severity by editing its own `:suggestion` suffix: with the suffix present, a `dotnet_diagnostic` line was ignored for IDE0161 and IDE0019 but honoured for IDE0028, so only the suffix edit worked for every rule tested ✅[^lab] ✅[^rerun]. [rule-candidate]
 - Name methods that return awaitables with `Async`, and in MVC either keep the suffix in action names or drop it from those actions. [rule-candidate]
 - Use `is null`: it cannot be redirected by an overloaded `==` ✅[^is-operator]. [rule-candidate]
 - Set `GenerateDocumentationFile` when IDE0005 (unused usings) must hold in CI ✅[^ide0005].
 
 ## Verification status
-- Verified: 60 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 68 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64) where every behaviour marked with this note ran on 2026-12-01: `dotnet new editorconfig` (389 lines), a `dotnet new classlib` style sample built four ways, a two-line precedence project, `AnalysisMode=All` for the CA naming rules, and the file-based apps `isnull.cs`, `emptyconst.cs` and `asyncsuffix.cs` (web SDK, controllers on `127.0.0.1:0`); outputs are quoted in each note. [^lab]
+- `dotnet/lab-setup.md` — review re-run on 2026-12-02, on .NET SDK 10.0.404 (runtime 10.0.15, macOS 26.1 arm64, Apple M2, outbound network blocked) and, where stated, on SDK 11.0.100 (runtime 11.0.0, linux-arm64, in the `mcr.microsoft.com/dotnet/sdk:11.0` container with `--network none`): (1) a fresh `dotnet new classlib` built with `dotnet build --no-incremental -p:EnforceCodeStyleInBuild=true` and an `.editorconfig` holding `dotnet_style_collection_initializer = true:suggestion`, `dotnet_style_prefer_collection_expression = when_types_loosely_match:suggestion`, `csharp_style_pattern_matching_over_as_with_null_check = true:suggestion`, `csharp_style_namespace_declarations = file_scoped:suggestion` and a `dotnet_diagnostic.<id>.severity = warning` line for IDE0028, IDE0019 and IDE0161, in both orders on SDK 10.0.404 and in one order on SDK 11.0.100: IDE0028 reported each time, IDE0019 and IDE0161 never; the two-line IDE0161 project gave 0, 0 and 2 warnings on SDK 10.0.404, as in the first lab; (2) on SDK 10.0.404, the style sample with the unchanged template plus the `dotnet_diagnostic` lines: IDE0028, IDE0044 and the IDE1006 messages reported, IDE0019 and IDE0161 not; (3) a search of the SDK's `analyzers/build/config/analysislevel_10_all.globalconfig` (SDK 10.0.404) and `analysislevel_11_all.globalconfig` (SDK 11.0.100), which list every shipped rule: entries for CA1711 and CA1715, none for CA1714 or CA1717. [^rerun]
 - [C# identifier naming rules and conventions](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/identifier-names) — Microsoft, living. Rank 1. Backs: PascalCase and camelCase use, `I` prefix, `_`, `s_` and `t_` prefixes, PascalCase constants, the note on `s_`. [^identifier-names]
 - [Common C# code conventions](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/coding-conventions) — Microsoft, living. Rank 1. Backs: when to use `var`; implicit typing in LINQ queries. [^conventions]
 - [Capitalization Conventions](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/capitalization-conventions) — Microsoft, living. Rank 1. Backs: acronyms in PascalCase (`HtmlTag`, `IOStream`). [^capitalization]
@@ -178,6 +179,8 @@ dotnet_diagnostic.IDE0161.severity = warning                   # ignored on SDK 
 - [IDE0028: Use collection initializers or expressions](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/ide0028) — Microsoft, living. Rank 1. Backs: the rule. [^ide0028]
 - [IDE0044: Add readonly modifier](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/ide0044) — Microsoft, living. Rank 1. Backs: the rule. [^ide0044]
 - [Code analysis in .NET](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/overview) — Microsoft, living. Rank 1. Backs: `EnforceCodeStyleInBuild` plus a severity; the option severity format respected on build from .NET 9. [^ca-overview]
+- [AnalyzerReleases.Shipped.md (Microsoft.CodeAnalysis.NetAnalyzers)](https://github.com/dotnet/sdk/blob/main/src/Microsoft.CodeAnalysis.NetAnalyzers/src/Microsoft.CodeAnalysis.NetAnalyzers/AnalyzerReleases.Shipped.md) — .NET team, living. Rank 1. Backs: Catalog and Lookup notes `CS-N4` (the shipped rules list CA1711 but no CA1714 or CA1717 row). [^shipped]
+- [AnalyzerReleases.Unshipped.md (Text.Analyzers)](https://github.com/dotnet/roslyn/blob/main/src/RoslynAnalyzers/Text.Analyzers/Core/AnalyzerReleases.Unshipped.md) — .NET team, living. Rank 1. Backs: Lookup notes `CS-N4` (CA1714 and CA1717 listed under new, unshipped rules, both `Disabled`). [^text-analyzers]
 - [CA1711: Identifiers should not have incorrect suffix](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1711) — Microsoft, living. Rank 1. Backs: not enabled by default in .NET 10. [^ca1711]
 - [CA1714: Flags enums should have plural names](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1714) — Microsoft, living. Rank 1. Backs: not enabled by default in .NET 10. [^ca1714]
 - [CA1717: Only FlagsAttribute enums should have plural names](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1717) — Microsoft, living. Rank 1. Backs: not enabled by default in .NET 10. [^ca1717]

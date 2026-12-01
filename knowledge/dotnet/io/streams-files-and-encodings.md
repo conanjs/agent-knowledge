@@ -4,8 +4,8 @@ type: concept
 topic: dotnet/io
 status: verified
 applies-to: [".NET 10 (runtime 10.0.12), macOS 26.1 arm64 on APFS", "C# 14", ".NET 11.0.0 in the official linux/arm64 SDK container for the case-sensitivity and FileShare checks"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [dotnet, csharp, io, stream, readexactly, filestream, file, encoding, utf8, bom, path, enumerationoptions, randomaccess, memorystream]
 ranked-sources: true
 ---
@@ -13,7 +13,7 @@ ranked-sources: true
 # Streams, files and encodings in .NET
 
 ## Summary
-**TL;DR:** `Stream.Read` returns the bytes that are available, which can be fewer than asked for, and 0 only at the end of the stream or when asked for zero bytes ✅[^stream]: on a stream that delivered 3 bytes at a time, `Read` of 10 returned 3, while `ReadExactly` (.NET 7) filled all 10 and threw `EndOfStreamException` when fewer remained ✅[^lab]. Text is bytes plus an encoding: `File.WriteAllText(path, text)`, the overload without an encoding, writes UTF-8 (the 8-bit Unicode encoding) without a byte-order mark (BOM) ✅[^file], but a `StreamWriter` given `Encoding.UTF8` wrote the bytes `EF BB BF` (hexadecimal) first ✅[^lab]; invalid UTF-8 bytes become U+FFFD, the Unicode replacement character `�`, unless the encoding is told to throw ✅[^lab]. Paths follow the operating system: the same `File.Exists` call with a different letter case was `True` on macOS and `False` in a Linux container ✅[^lab] ✅[^lab11]. Disposing a `StreamReader` disposes its stream unless `leaveOpen: true` ✅[^lab].
+**TL;DR:** `Stream.Read` returns the bytes that are available, which can be fewer than asked for, and 0 only at the end of the stream or when asked for zero bytes ✅[^stream]: on a stream that delivered 3 bytes at a time, `Read` of 10 returned 3, while `ReadExactly` (.NET 7) filled all 10 and threw `EndOfStreamException` when fewer remained ✅[^lab]. Text is bytes plus an encoding: `File.WriteAllText(path, text)`, the overload without an encoding, writes UTF-8 (the 8-bit Unicode encoding) without a byte-order mark (BOM) ✅[^file], but a `StreamWriter` given `Encoding.UTF8` wrote the bytes `EF BB BF` (hexadecimal) first ✅[^lab]; invalid UTF-8 bytes become U+FFFD, the Unicode replacement character `�`, unless the encoding is told to throw ✅[^lab]. File-name case sensitivity follows the file system: the same `File.Exists` call with a different letter case was `True` on the Mac's case-insensitive APFS volume and `False` in the Linux container ✅[^lab] ✅[^lab11]. Disposing a `StreamReader` disposes its stream unless `leaveOpen: true` ✅[^lab].
 **Use this when:** you read binary formats or network data, write or read text files that other programs consume, see `ï»¿` or `�` in text, compare paths or file names, create temporary files, enumerate directories, or read and write at file offsets.
 **Not this doc:** how path traversal is validated → `dotnet/best-practices/secure-coding.md`; disposing streams and `using` → `dotnet/errors-and-resources/disposal-and-finalization.md`; `Span<T>` and `Memory<T>` → `dotnet/performance/span-and-memory.md`; high-throughput parsing with `PipeReader` → `dotnet/io/pipelines-and-buffers.md`; JSON (JavaScript Object Notation) over streams → `dotnet/app-model/system-text-json.md`; strings and UTF-16 → `dotnet/fundamentals/strings-and-text.md`.
 
@@ -46,7 +46,7 @@ Four kinds of actor take part:
 - **Handles and offsets** — `File.OpenHandle` and `RandomAccess`; their job: read and write at a position without a shared cursor.
 
 1. **The read contract.** `Read` returns the number of bytes read, which can be less than requested if that many are not currently available, and 0 when the end of the stream has been reached ✅[^stream]. `ReadExactly` keeps reading until the buffer is filled ✅[^stream]; in the lab it threw `EndOfStreamException` when only 4 of 10 bytes remained, and `ReadAtLeast(buffer, 5)` returned 6 ✅[^lab].
-2. **Copying.** `Stream.CopyTo`/`CopyToAsync` use an 81,920-byte buffer when none is given (`DefaultCopyBufferSize` in the runtime source) ✅[^stream-src].
+2. **Copying.** Without a buffer size, `Stream.CopyTo`/`CopyToAsync` ask `ArrayPool<byte>.Shared` for 81,920 bytes (`DefaultCopyBufferSize`, or fewer when a seekable stream has fewer bytes left) and read into the whole rented array, which the pool may return larger ✅[^stream-src]. On a non-seekable source both read 131,072 bytes per call, the size the pool returned ✅[^rerun].
 3. **BOMs.** `File.WriteAllText` without an encoding argument writes UTF-8 without a BOM ✅[^file]. `Encoding.GetPreamble()` returns the bytes of an encoding's BOM ✅[^encoding]; in the lab `Encoding.UTF8.GetPreamble()` had 3 bytes and `new UTF8Encoding(false)` none, and `File.ReadAllText` returned the same text for both files ✅[^lab].
 4. **Invalid bytes.** By default, decoding replaced the invalid sequence `C3 28` with U+FFFD; `new UTF8Encoding(false, throwOnInvalidBytes: true)` threw `DecoderFallbackException` instead ✅[^lab].
 5. **Code pages.** `Encoding.GetEncoding(1252)` threw `NotSupportedException` until `CodePagesEncodingProvider.Instance` was registered with `Encoding.RegisterProvider`; after that it returned `windows-1252`, which encodes `é` as the single byte `E9` ✅[^lab] ✅[^codepages].
@@ -92,13 +92,14 @@ A protocol message starts with a 10-byte header. The lab's stream delivers at mo
 - Pass `leaveOpen: true` when a reader or writer must not dispose the caller's stream.
 
 ## Verification status
-- Verified: 51 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 52 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK (software development kit) 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64, APFS) where every behaviour marked with this note ran on 2026-12-01: the file-based app `io.cs`, working in a folder from `Directory.CreateTempSubdirectory`; outputs are quoted in each section. [^lab]
 - `dotnet/lab-setup.md` Step 13 — the `mcr.microsoft.com/dotnet/sdk:11.0` container (SDK 11.0.100, runtime 11.0.0, linux arm64), where `io.cs` ran on 2026-12-01 for the case and `FileShare` checks. [^lab11]
+- `dotnet/lab-setup.md` — re-run on 2026-12-02 on .NET SDK 10.0.404 (runtime 10.0.15, macOS 26.1 arm64): a `Stream` subclass that records the `count` of each `Read` call wrapped a `MemoryStream`. Non-seekable over 1,000,000 bytes, `CopyTo(Stream.Null)` and `CopyToAsync(Stream.Null)` both asked for 131,072 bytes per read; seekable over 1,000 bytes, `CopyTo` asked for 1,024 (the pool's size for a 1,000-byte request). The same day `io.cs` re-ran unchanged on this runtime and in `mcr.microsoft.com/dotnet/sdk:11.0` (runtime 11.0.0, linux/arm64) with the outputs quoted here. [^rerun]
 - [Stream Class](https://learn.microsoft.com/en-us/dotnet/api/system.io.stream) — Microsoft, living. Rank 1. Backs: `Read` may return fewer bytes, 0 at the end; `ReadExactly` reads until the buffer is filled. [^stream]
-- [Stream.cs, release/10.0](https://github.com/dotnet/runtime/blob/release/10.0/src/libraries/System.Private.CoreLib/src/System/IO/Stream.cs) — .NET runtime team, 2025. Rank 1. Backs: `DefaultCopyBufferSize = 81920`. [^stream-src]
+- [Stream.cs, release/10.0](https://github.com/dotnet/runtime/blob/release/10.0/src/libraries/System.Private.CoreLib/src/System/IO/Stream.cs) — .NET runtime team, 2025. Rank 1. Backs: `DefaultCopyBufferSize = 81920`, capped at the remaining length when `CanSeek`; `CopyTo` rents the buffer from `ArrayPool<byte>.Shared` and reads `buffer.Length` bytes at a time. [^stream-src]
 - [File.WriteAllText Method](https://learn.microsoft.com/en-us/dotnet/api/system.io.file.writealltext) — Microsoft, living. Rank 1. Backs: UTF-8 without a BOM. [^file]
 - [Encoding.GetPreamble Method](https://learn.microsoft.com/en-us/dotnet/api/system.text.encoding.getpreamble) — Microsoft, living. Rank 1. Backs: the preamble is the BOM. [^encoding]
 - [CodePagesEncodingProvider Class](https://learn.microsoft.com/en-us/dotnet/api/system.text.codepagesencodingprovider) — Microsoft, living. Rank 1. Backs: register with `Encoding.RegisterProvider` to make its encodings available to `GetEncoding`. [^codepages]

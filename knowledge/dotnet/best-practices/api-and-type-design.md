@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: dotnet/best-practices
 status: verified
-applies-to: [".NET 10 (runtime 10.0.12, SDK 10.0.401), macOS 26.1 arm64", "C# 14", "code analysis rules and package validation as shipped in SDK 10.0.401"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: [".NET 10 (runtime 10.0.12, SDK 10.0.401), macOS 26.1 arm64", "C# 14", "code analysis rules and package validation as shipped in SDK 10.0.401", "re-run 2026-12-02: SDK 10.0.404 (runtime 10.0.15) on macOS 26.1 arm64 and SDK 11.0.100 (runtime 11.0.0) on linux-arm64"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [dotnet, csharp, best-practices, api-design, framework-design-guidelines, collections, enums, obsolete, package-validation, breaking-changes, analyzers]
 ranked-sources: true
 ---
@@ -36,7 +36,7 @@ Already covered elsewhere, not repeated here: the rules of `dotnet/type-design/`
 | Id | Situation in the code | Practice | Applies | Check | Evidence |
 |---|---|---|---|---|---|
 | `CS-D1` | `return null;` from a member typed as a collection | Return an empty collection or array | always | — | FDG: never return null from collection properties or methods ✅[^fdg-collections] |
-| `CS-D2` | `public List<T> Items { get; set; }`, `List<T>` parameters and returns | Get-only collection properties; `Collection<T>`, `ReadOnlyCollection<T>` or `IReadOnlyList<T>` in public signatures | public API | `CA2227`, `CA1002`, off by default | CA2227 reported the setter; CA1002 the method and the parameter, not the property ✅[^lab] |
+| `CS-D2` | `public List<T> Items { get; set; }`, `List<T>` parameters and returns | Get-only collection properties; `Collection<T>`, `ReadOnlyCollection<T>` or `IReadOnlyList<T>` in public signatures | public API | `CA2227`, `CA1002`, off by default | CA2227 reported the setter ✅[^lab]; CA1002 reported the property, the method's return type and the parameter ✅[^rerun] |
 | `CS-D3` | `public string[] Tags { get; }`, `public static readonly int[] Primes` | Return a read-only collection or a copy from a method | public API | `CA1819`, off by default | CA1819 reported the property ✅[^lab]; read-only array fields keep their elements writable ✅[^fdg-arrays] |
 | `CS-D4` | `GetCount()` that just reads state; a property that is slow, converts or returns a copy; a set-only property | A property for cheap reads of state; a method for work, conversions, copies and arrays; no set-only properties | public API | `CA1024`, `CA1044`, off by default | Both reported under `AnalysisMode=All` ✅[^lab] |
 | `CS-D5` | An enum with no zero value, flag values that are not powers of two, or no validation of enum arguments | Zero for "none" or the most common default; powers of two for `[Flags]`; validate arguments | always | `CA1008`, `CA1027`, `CA2217`, off by default | `(Color)42` compiled and ran; `Enum.IsDefined` was `false` for it and for the flags combination `Read | Write` ✅[^lab] |
@@ -64,7 +64,7 @@ public ReadOnlyCollection<string> View { get; }                    // callers ma
 public IReadOnlyList<Order> GetOrders() => _orders.AsReadOnly();    // a method, so it may create a wrapper per call
 ```
 **Why:** the FDG say not to use `ArrayList` or `List<T>` in public APIs and not to provide settable collection properties, and recommend `Collection<T>` for read/write and `ReadOnlyCollection<T>` for read-only collections ✅[^fdg-collections]. A settable property lets a caller replace the whole collection; `Collection<T>` lets the library later override `InsertItem` and its siblings to react to changes ✅[^collection-t], which a `List<T>` in the signature rules out.
-**Evidence:** under `AnalysisMode=All`, CA2227 reported `Items` ("Change 'Items' to be read-only by removing the property setter"), and CA1002 reported `List<int>` in a method's return type and in a parameter; it did not report the `List<string>` property, so a clean build does not prove the property is fine ✅[^lab].
+**Evidence:** under `AnalysisMode=All`, CA2227 reported `Items` ("Change 'Items' to be read-only by removing the property setter") ✅[^lab]. CA1002 reported `List<T>` in all three places of the same sample: "Change 'List<string>' in 'Catalog.Items' to use 'Collection<T>', 'ReadOnlyCollection<T>' or 'KeyedCollection<K,V>'" for the property, and the same message for a method's `List<int>` return type and for a `List<int>` parameter, on SDK 10.0.404 and on SDK 11.0.100 ✅[^rerun].
 **Exceptions:** data-transfer objects that serializers fill through setters; internal code.
 **Check it:** `CA2227` and `CA1002`, both off by default in .NET 10 ✅[^ca2227] ✅[^ca1002].
 
@@ -112,9 +112,9 @@ public void Grant(Access a)
 public Task<Page> LoadAsync(string id, CancellationToken ct = default) => LoadAsync(id, 0, ct);
 public virtual Task<Page> LoadAsync(string id, int page, CancellationToken ct = default) { … }
 ```
-**Why:** the FDG ask that parameters with the same name sit in the same position in every overload, and that only the longest overload be virtual while the shorter ones call it ✅[^fdg-overloading]. CA1068 asks for `CancellationToken` parameters to come last ✅[^ca1068].
+**Why:** the FDG ask that parameters with the same name sit in the same position in every overload, and that only the longest overload be virtual while the shorter ones call it ✅[^fdg-overloading]. CA1068 asks for `CancellationToken` parameters to come last ✅[^ca1068]. The same FDG page (from the 2008 second edition, which it marks as possibly out of date) also prefers overloads to default arguments, which are not CLS-compliant ✅[^fdg-overloading]; the sample keeps a default only for the token.
 **Evidence:** CA1068 reported `LoadAsync(CancellationToken ct, int page)` under `AnalysisMode=All`; the default build did not ✅[^lab].
-**Exceptions:** CA1068 does not fire for methods with optional parameters or with `ref` or `out` parameters ✅[^ca1068].
+**Exceptions:** CA1068 does not fire when everything after the `CancellationToken` is optional, or is `ref` or `out` parameters ✅[^ca1068]. The analyzer also skips a trailing `params` array, trailing caller-information parameters and one trailing `IProgress<T>` ✅[^ca1068-src]. Under `AnalysisMode=All`, `(CancellationToken, params int[])`, `(CancellationToken, IProgress<int>)` and `(CancellationToken, [CallerMemberName] string m = "")` were not reported, while `(CancellationToken, int)`, `(CancellationToken, int, out int)` and `(CancellationToken, IProgress<int>, int)` were ✅[^rerun]. A token followed by a plain required parameter is still reported.
 **Check it:** `CA1068` is a suggestion by default (IDE only) in .NET 10 ✅[^ca1068].
 
 ### `CS-D7` Fields stay private
@@ -173,10 +173,11 @@ public static void Load() { … }
 - Enable package validation for every published package, and set a baseline version from the second release on, when there is a previous version to compare with. [rule-candidate]
 
 ## Verification status
-- Verified: 58 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 63 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64, Apple M2, 8 cores) where every behaviour marked with this note ran on 2026-12-01: a `dotnet new classlib` project with one sample per guideline (default build and `-p:AnalysisMode=All`), a consumer file-based app with `#:project`, the probe `enums.cs`, a console app run against a library DLL swapped from a field to a property, and a library packed as 1.0.0 and 2.0.0 into a local folder feed with `NUGET_PACKAGES` in the lab folder; outputs are quoted in each note. [^lab]
+- `dotnet/lab-setup.md` — review re-run on 2026-12-02 of the same `dotnet new classlib` sample (a `Catalog` class with a settable `List<string> Items` property, plus a `ListUser` class with a `List<int>` return type and a `List<int>` parameter): `dotnet build --no-incremental -p:AnalysisMode=All` on .NET SDK 10.0.404 (runtime 10.0.15, macOS 26.1 arm64, Apple M2, outbound network blocked) and on SDK 11.0.100 (runtime 11.0.0, linux-arm64, in the `mcr.microsoft.com/dotnet/sdk:11.0` container with `--network none`); both printed three CA1002 warnings, one each for `Catalog.Items`, `ListUser.GetIds()` and `ListUser.Use(List<int>)`; the other eleven rules, the enum probe, `APID001`, the `MissingFieldException` after the field-to-property swap and `CP0002` reproduced on SDK 10.0.404. A second class library held CA1068 cases, built with `-p:AnalysisMode=All` on SDK 10.0.404 and on SDK 11.0.100: reported `(CancellationToken, int)`, `(int, CancellationToken, int, int = 0)` and `(CancellationToken, int, out int)`; not reported `(CancellationToken, int = 0)`, `(CancellationToken, out int)`, `(CancellationToken, ref int)` and `(CancellationToken, params int[])`. Three more cases ran on SDK 10.0.404 only: `(CancellationToken, IProgress<int>, int)` reported; `(CancellationToken, IProgress<int>)` and `(CancellationToken, [CallerMemberName] string m = "")` not reported. [^rerun]
 - [Guidelines for Collections](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/guidelines-for-collections) — Microsoft, living. Rank 1. Backs: no null collections; no `List<T>` or `ArrayList` in public APIs; no settable collection properties; `Collection<T>` and `ReadOnlyCollection<T>`. [^fdg-collections]
 - [Arrays (design guidelines)](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/arrays) — Microsoft, living. Rank 1. Backs: read-only array fields keep their elements writable. [^fdg-arrays]
 - [Property Design](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/property) — Microsoft, living. Rank 1. Backs: no set-only properties; no setter broader than its getter. [^fdg-property]
@@ -184,6 +185,7 @@ public static void Load() { … }
 - [Enum Design](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/enum) — Microsoft, living. Rank 1. Backs: a zero value on simple enums; powers of two for flags; no invalid combinations; no enums for open sets. [^fdg-enum]
 - [Member Overloading](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/member-overloading) — Microsoft, living. Rank 1. Backs: consistent parameter order; only the longest overload virtual. [^fdg-overloading]
 - [CA1068: CancellationToken parameters must come last](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1068) — Microsoft, living. Rank 1. Backs: the rule and its special cases (optional, `ref` and `out` parameters); a suggestion by default in .NET 10. [^ca1068]
+- [CancellationTokenParametersMustComeLast.cs (Microsoft.CodeAnalysis.NetAnalyzers)](https://github.com/dotnet/sdk/blob/main/src/Microsoft.CodeAnalysis.NetAnalyzers/src/Microsoft.CodeAnalysis.NetAnalyzers/Microsoft.CodeQuality.Analyzers/ApiDesignGuidelines/CancellationTokenParametersMustComeLast.cs) — .NET team, living. Rank 1. Backs: Lookup notes `CS-D6` (CA1068 skips a trailing `params` array, caller-information parameters, optional parameters, further tokens, `ref`/`out` parameters and one trailing `IProgress<T>` before checking the token's position). [^ca1068-src]
 - [Field Design](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/field) — Microsoft, living. Rank 1. Backs: no public or protected instance fields. [^fdg-field]
 - [Static Class Design](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/static-class) — Microsoft, living. Rank 1. Backs: static classes sparingly; not a miscellaneous bucket. [^fdg-static]
 - [Interface Design](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/interface) — Microsoft, living. Rank 1. Backs: avoid marker interfaces. [^fdg-interface]

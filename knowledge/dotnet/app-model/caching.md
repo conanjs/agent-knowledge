@@ -4,8 +4,8 @@ type: concept
 topic: dotnet/app-model
 status: verified
 applies-to: [".NET 10 (runtime 10.0.12) with the Microsoft.AspNetCore.App shared framework", "C# 14", "Microsoft.Extensions.Caching.Hybrid 10.11.1"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [dotnet, csharp, caching, imemorycache, memorycache, hybridcache, idistributedcache, output-caching, cache-stampede, sizelimit, sliding-expiration, cache-invalidation, tags]
 ranked-sources: true
 ---
@@ -52,7 +52,7 @@ Four kinds of actor take part:
 - **The backing store**: process memory, Redis, SQL Server and so on, or the HTTP pipeline for output caching.
 
 1. **`IMemoryCache` stores references.** Changing an object read from the cache changes it for every reader ✅[^memory]. In the lab, a `List<int>` with one item had `Count` 2 for the next reader after one caller called `Add` ✅[^lab].
-2. **`GetOrCreate` is not atomic.** When several requests miss the same key together, each runs the factory, and the last value written stays ✅[^memory]. In the lab, the factory ran 8 times for 8 concurrent callers, with both `GetOrCreate` and `GetOrCreateAsync`. Storing a `Lazy<Task<int>>` through `GetOrCreate` also ran 8 times, because each racing caller created its own `Lazy` ✅[^lab]. The documented fix is `HybridCache` ✅[^memory].
+2. **`GetOrCreate` is not atomic.** When several requests miss the same key together, each runs the factory, and the last value written stays ✅[^memory]. In the lab, the factory ran 8 times for 8 concurrent callers, with both `GetOrCreate` and `GetOrCreateAsync` ✅[^lab]. Storing a `Lazy<Task<int>>` through `GetOrCreate` does not make the factory run once either: `GetOrCreate` returns the `Lazy` that its own caller's factory created, so every caller that misses before the first entry is stored runs its own ✅[^cache-ext-src]. How many do is a race and varies by run: 8 in the first lab run ✅[^lab], and between 1 and 8 over ten repeats of the same race ✅[^rerun]. The documented fix is `HybridCache` ✅[^memory].
 3. **Size limits.**
    - **No automatic limit.** The runtime does not limit or trim the cache under memory pressure ✅[^memory].
    - **`SizeLimit` has no unit, and every entry must then set `Size`** ✅[^memory]. In the lab, an entry without a size threw `InvalidOperationException: Cache entry must specify a value for Size when SizeLimit is set.` ✅[^lab]
@@ -97,7 +97,7 @@ A product page loads a 200 ms query, and eight requests miss the key at the same
 |---|---|---|
 | `IMemoryCache.GetOrCreate` | 8 | Check-then-create is not atomic ✅[^memory] |
 | `IMemoryCache.GetOrCreateAsync` | 8 | Same; the `await` does not add a lock |
-| `GetOrCreate` storing `Lazy<Task<T>>` | 8 | Each racing caller built and ran its own `Lazy` before any was stored |
+| `GetOrCreate` storing `Lazy<Task<T>>` | 8 in this run; 1–8 over ten repeats, varying by run ✅[^rerun] | Every caller that missed before an entry was stored got back, and ran, its own `Lazy` |
 | `HybridCache.GetOrCreateAsync` | 1 | Concurrent callers for a key wait for one factory call ✅[^hybrid] |
 
 ## Edge cases
@@ -125,11 +125,13 @@ A product page loads a 200 ms query, and eight requests miss the key at the same
 - Check the output cache's default policy before expecting `.CacheOutput()` to cache authenticated or non-GET traffic.
 
 ## Verification status
-- Verified: 65 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 69 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK (software development kit) 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64). Every behaviour marked with this note ran there on 2026-12-01: the file-based app `cache.cs` (web SDK, with `Microsoft.Extensions.Caching.Hybrid` 10.11.1 restored into the lab's `NUGET_PACKAGES` folder, Step 11) and its Kestrel endpoint on a loopback port. Outputs are quoted in each section. [^lab]
+- `dotnet/lab-setup.md` — re-run on 2026-12-02 of the `Lazy<Task<int>>` race: 8 `Task.Run` callers call `GetOrCreate` on one new `MemoryCache` key, each factory returns a `Lazy` whose task waits 200 ms, repeated 10 times per runtime. On .NET SDK 10.0.404 (runtime 10.0.15, macOS 26.1 arm64) the `Lazy` ran 8, 1, 1, 1, 2, 1, 2, 1, 1 and 4 times; in `mcr.microsoft.com/dotnet/sdk:11.0` (runtime 11.0.0, linux/arm64, `--network none`) 1, 1, 1, 1, 1, 1, 2, 1, 2 and 1 times. A plain `GetOrCreate` factory ran 8 times in every round on both. [^rerun]
 - [Cache in-memory in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/performance/caching/memory) — Microsoft, updated 2026-10-28. Rank 1. Backs: no memory-pressure limit; `SizeLimit` rules; sliding plus absolute expiration; no expiration timer; `GetOrCreate` not atomic and the `HybridCache` fix; references, not copies. [^memory]
+- [MemoryCacheExtensions.cs, release/10.0](https://github.com/dotnet/runtime/blob/release/10.0/src/libraries/Microsoft.Extensions.Caching.Abstractions/src/MemoryCacheExtensions.cs) — .NET runtime team, 2025. Rank 1. Backs: How it works 2 (`GetOrCreate` calls its own factory on a miss, stores the result and returns that same result, not the stored entry). [^cache-ext-src]
 - [HybridCache library in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/performance/caching/hybrid) — Microsoft, updated 2026-10-06. Rank 1. Backs: stampede protection per instance; L1 and L2 and the `AddDistributedMemoryCache` exclusion; tags as logical invalidation; payload and key limits; instance reuse for sealed immutable types; other servers' L1. [^hybrid]
 - [Output caching middleware in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/performance/caching/output) — Microsoft, living. Rank 1. Backs: default policy, cache key, one-minute default, resource locking, revalidation. [^output]
 - [Distributed caching in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/performance/caching/distributed) — Microsoft, living. Rank 1. Backs: `byte[]` values and serialization. [^distributed]

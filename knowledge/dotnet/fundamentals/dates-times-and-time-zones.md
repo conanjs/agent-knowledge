@@ -4,8 +4,8 @@ type: concept
 topic: dotnet/fundamentals
 status: verified
 applies-to: [".NET 10 (runtime 10.0.12), macOS 26.1 arm64, local zone Asia/Saigon (UTC+7), culture en-VN", "C# 14", ".NET 11.0.0 in the official linux/arm64 SDK container for the container time-zone check", "Microsoft.Extensions.TimeProvider.Testing 10.11.1"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [dotnet, csharp, datetime, datetimeoffset, dateonly, timeonly, timezoneinfo, iana, daylight-saving-time, parsing, timeprovider, stopwatch, timespan]
 ranked-sources: true
 ---
@@ -52,8 +52,8 @@ Five kinds of actor take part:
 2. **Conversions guess from the label.** `ToUniversalTime()` on an `Unspecified` value assumes it is local time ✅[^dt-touniversal]. In UTC+7, `Unspecified` midnight of 2026-12-01 became `2026-11-30T17:00:00Z`, and `ToLocalTime()` of the same value, which treats it as UTC, gave 07:00+07:00 ✅[^lab].
 3. **`DateTimeOffset`: a moment with its offset.** Its equality tests whether two values represent the same point in time ✅[^dto-equals], and `EqualsExact` also requires the same offset ✅[^dto-equalsexact]. Microsoft's comparison of the date and time types suggests `DateTimeOffset` as the default for application development ✅[^choosing].
 4. **`DateOnly` and `TimeOnly`.** They hold a calendar date or a time of day with no zone ✅[^dateonly]. `DateOnly.ToDateTime(TimeOnly)` produced a `DateTime` with `Kind` `Unspecified` ✅[^lab].
-5. **Zone identifiers.** On macOS with .NET 10, `FindSystemTimeZoneById` accepted the IANA ID `Asia/Ho_Chi_Minh` and the Windows ID `SE Asia Standard Time`, and `TryConvertIanaIdToWindowsId` mapped `America/New_York` to `Eastern Standard Time` ✅[^lab] ✅[^tzi]. The machine's own `TimeZoneInfo.Local.Id` was the older alias `Asia/Saigon` ✅[^lab].
-6. **Skipped and repeated hours.** When a local time does not exist (clocks jump forward), conversion with `ConvertTimeToUtc` throws `ArgumentException`; when it exists twice (clocks go back), it is interpreted as standard time ✅[^tzi]. `IsInvalidTime` and `IsAmbiguousTime` test this beforehand ✅[^lab].
+5. **Zone identifiers.** On macOS with .NET 10, `FindSystemTimeZoneById` accepted the IANA ID `Asia/Ho_Chi_Minh` and the Windows ID `SE Asia Standard Time`, and `TryConvertIanaIdToWindowsId` mapped `America/New_York` to `Eastern Standard Time` ✅[^lab] ✅[^tzi]. The machine's own `TimeZoneInfo.Local.Id` was the older alias `Asia/Saigon` ✅[^lab]. Accepting the other kind of ID depends on the platform and the globalization mode. On Windows, IANA IDs work from .NET 6, and only when neither NLS nor globalization invariant mode is on ✅[^findbyid]. In the Linux container with `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`, `FindSystemTimeZoneById("SE Asia Standard Time")` threw `TimeZoneNotFoundException` and `TryConvertIanaIdToWindowsId` returned `false`, while the IANA ID still worked (.NET 11.0.0) ✅[^rerun].
+6. **Skipped and repeated hours.** When a local time does not exist (clocks jump forward), conversion with `ConvertTimeToUtc` throws `ArgumentException`; when it exists twice (clocks go back), it is interpreted as standard time ✅[^tz-toutc]. `IsInvalidTime` and `IsAmbiguousTime` test this beforehand ✅[^lab].
 7. **Text.** The `"o"` round-trip format keeps time-zone information and follows ISO 8601, the International Organization for Standardization's date and time format ✅[^formats]. `DateTime.Parse` converts a string that contains zone information to the time in the local time zone and returns `Kind` `Local` ✅[^dt-parse]; `DateTimeStyles.RoundtripKind` keeps the original `Kind` instead ✅[^lab]. Without an explicit culture, parsing and formatting follow the current culture ✅[^lab].
 8. **`TimeProvider` (.NET 8).** It is the abstraction for "now", time stamps and timers; its documentation points to `FakeTimeProvider` for tests ✅[^timeprovider]. `Task.Delay` and `CancellationTokenSource` have overloads that take one ✅[^delay-tp] ✅[^lab].
 9. **Elapsed time.** `Stopwatch` measures elapsed time by counting ticks of the underlying timer mechanism, and `Stopwatch.GetElapsedTime(start)` returns the time since a `GetTimestamp()` value ✅[^stopwatch]; neither reads the date and time of day, which `DateTime.Now` does.
@@ -78,7 +78,7 @@ Storing the reminder as a `DateTimeOffset` after step 4, or as UTC plus the IANA
 | `DateTime.Parse("01/12/2026")` | 1 December under `en-VN`, 12 January under the invariant culture ✅[^lab] | The current culture decides the field order |
 | `DateTime.ToString()` with no culture | `1/12/2026 13:45:30` under `en-VN`, `12/01/2026 13:45:30` invariant ✅[^lab] | Same reason; use `"o"` and `CultureInfo.InvariantCulture` for machines |
 | A Linux container without the `TZ` environment variable | `TimeZoneInfo.Local.Id` was `Etc/UTC`; with `-e TZ=Asia/Ho_Chi_Minh` it was `Asia/Ho_Chi_Minh` (.NET 11.0.0) ✅[^lab11] | The image's `/etc/localtime` links to `Etc/UTC` ✅[^lab11] |
-| Windows ID on macOS | `FindSystemTimeZoneById("SE Asia Standard Time")` worked; it maps to IANA `Asia/Bangkok` ✅[^lab] | .NET converts between the two ID kinds ✅[^tzi] |
+| Windows ID on macOS | `FindSystemTimeZoneById("SE Asia Standard Time")` worked; it maps to IANA `Asia/Bangkok` ✅[^lab] | .NET converts between the two ID kinds ✅[^tzi]; in globalization invariant mode it did not, on macOS (.NET 10.0.15) and in the Linux container (.NET 11.0.0) ✅[^rerun] |
 | `TimeZoneInfo.Local.Id` on macOS | `Asia/Saigon`, not `Asia/Ho_Chi_Minh` ✅[^lab] | The ID comes from the system's link; compare zones by rules, not by ID strings |
 | Measuring with `Stopwatch` | 1,000 pairs of `GetTimestamp`/`GetElapsedTime` allocated 0 bytes; frequency 1,000,000,000 per second on this Mac ✅[^lab] | Both work on a `long` counter |
 
@@ -98,11 +98,12 @@ Storing the reminder as a `DateTimeOffset` after step 4, or as UTC plus the IANA
 - Set `TZ` explicitly in containers that print or compute local times.
 
 ## Verification status
-- Verified: 48 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 51 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK (software development kit) 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64, local zone `Asia/Saigon`, culture `en-VN`) where every behaviour marked with this note ran on 2026-12-01: the file-based app `dates.cs` with `Microsoft.Extensions.TimeProvider.Testing` 10.11.1; outputs are quoted in each section. [^lab]
 - `dotnet/lab-setup.md` Step 13 — the `mcr.microsoft.com/dotnet/sdk:11.0` container (SDK 11.0.100, runtime 11.0.0, linux arm64), where `tz.cs` ran with and without `-e TZ=Asia/Ho_Chi_Minh` on 2026-12-01. [^lab11]
+- `dotnet/lab-setup.md` Step 13 — re-run on 2026-12-02 in `mcr.microsoft.com/dotnet/sdk:11.0` (SDK 11.0.100, runtime 11.0.0, linux/arm64, `--network none`): a file-based app called `FindSystemTimeZoneById` with `Asia/Ho_Chi_Minh` and `SE Asia Standard Time` and `TryConvertIanaIdToWindowsId("America/New_York")`, once normally and once with `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`. Normally both IDs were found and the conversion gave `Eastern Standard Time`; in invariant mode the IANA ID was found, the Windows ID threw `TimeZoneNotFoundException` and the conversion returned `false`. The same app, with `TryConvertWindowsIdToIanaId("SE Asia Standard Time")` added, ran the same day on .NET SDK 10.0.404 (runtime 10.0.15, macOS 26.1 arm64, outbound network blocked): normally both IDs were found and the conversions gave `Eastern Standard Time` and `Asia/Bangkok`; with `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1` the IANA ID was found, the Windows ID threw `TimeZoneNotFoundException` and both conversions returned `false`. [^rerun]
 - [DateTime.Equals Method](https://learn.microsoft.com/en-us/dotnet/api/system.datetime.equals) — Microsoft, living. Rank 1. Backs: equal when ticks are equal; `Kind` not considered. [^dt-equals]
 - [DateTime.ToUniversalTime Method](https://learn.microsoft.com/en-us/dotnet/api/system.datetime.touniversaltime) — Microsoft, living. Rank 1. Backs: an `Unspecified` value is assumed to be local. [^dt-touniversal]
 - [DateTime.Parse Method](https://learn.microsoft.com/en-us/dotnet/api/system.datetime.parse) — Microsoft, living. Rank 1. Backs: strings with zone information are converted to local time, `Kind` `Local`. [^dt-parse]
@@ -110,7 +111,9 @@ Storing the reminder as a `DateTimeOffset` after step 4, or as UTC plus the IANA
 - [DateTimeOffset.EqualsExact Method](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset.equalsexact) — Microsoft, living. Rank 1. Backs: same time and same offset. [^dto-equalsexact]
 - [Compare types related to date and time](https://learn.microsoft.com/en-us/dotnet/standard/datetime/choosing-between-datetime) — Microsoft, living. Rank 1. Backs: `DateTimeOffset` as the default date and time type for application development. [^choosing]
 - [How to use the DateOnly and TimeOnly structures](https://learn.microsoft.com/en-us/dotnet/standard/datetime/how-to-use-dateonly-timeonly) — Microsoft, living. Rank 1. Backs: date-only and time-only values. [^dateonly]
-- [TimeZoneInfo Class](https://learn.microsoft.com/en-us/dotnet/api/system.timezoneinfo) — Microsoft, living. Rank 1. Backs: `TryConvertIanaIdToWindowsId`; ambiguous times interpreted as standard time and invalid times rejected with `ArgumentException` by `ConvertTimeToUtc`. [^tzi]
+- [TimeZoneInfo Class](https://learn.microsoft.com/en-us/dotnet/api/system.timezoneinfo) — Microsoft, living. Rank 1. Backs: `TryConvertIanaIdToWindowsId` and `TryConvertWindowsIdToIanaId` convert between the two ID kinds. [^tzi]
+- [TimeZoneInfo.ConvertTimeToUtc Method](https://learn.microsoft.com/en-us/dotnet/api/system.timezoneinfo.converttimetoutc) — Microsoft, living. Rank 1. Backs: an ambiguous time is taken as the source zone's standard time; an invalid time throws `ArgumentException`. [^tz-toutc]
+- [TimeZoneInfo.FindSystemTimeZoneById Method](https://learn.microsoft.com/en-us/dotnet/api/system.timezoneinfo.findsystemtimezonebyid) — Microsoft, living. Rank 1. Backs: IANA IDs on Windows from .NET 6, only when NLS and globalization invariant mode are off. [^findbyid]
 - [Standard date and time format strings](https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-date-and-time-format-strings) — Microsoft, living. Rank 1. Backs: `"o"` preserves time-zone information and complies with ISO 8601. [^formats]
 - [TimeProvider Class](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider) — Microsoft, living. Rank 1. Backs: an abstraction for time; `FakeTimeProvider` for tests. [^timeprovider]
 - [Task.Delay Method](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.delay) — Microsoft, living. Rank 1. Backs: the `Delay(TimeSpan, TimeProvider)` overload. [^delay-tp]

@@ -5,7 +5,7 @@ topic: dotnet
 status: verified
 applies-to: ["the docs under knowledge/dotnet/ as of 2026-12-01", ".NET 10 (runtime 10.0.12)", "C# 14"]
 last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-updated: 2026-12-02
 tags: [dotnet, csharp, learning-path, curriculum]
 ranked-sources: true
 ---
@@ -55,9 +55,9 @@ The 63 `knowledge-doc/v1` docs in the 16 subtopics under `knowledge/dotnet/`, pl
 | C# guide: exceptions; .NET fundamentals: `Dispose` and garbage collection | `errors-and-resources/` (2 docs), `runtime/garbage-collection.md` |
 | C# guide: asynchronous programming; .NET: task-based asynchronous pattern | `async/` (3 docs) |
 | .NET: managed threading, synchronization primitives, thread-safe collections, channels | `concurrency/` (5 docs) |
-| .NET runtime: compilation config, garbage collector config, native AOT deployment | `runtime/` (3 docs) |
-| .NET: memory and span usage guidelines; C# reference: `ref` safety | `performance/` (3 docs) |
-| .NET: reflection, attributes, source generators, native interop; C# reference: unsafe code | `metaprogramming/` (3 docs) |
+| .NET runtime: compilation config, garbage collector config, native AOT deployment | `runtime/` (first 3 docs) |
+| .NET: memory and span usage guidelines; C# reference: `ref` safety | `performance/` (first 3 docs) |
+| .NET: reflection, attributes, source generators, native interop; C# reference: unsafe code | `metaprogramming/` (first 3 docs) |
 | .NET extensions: DI (dependency injection), generic host, configuration, options, logging; `System.Text.Json`; `HttpClient` | `app-model/` (first 4 docs) |
 | ASP.NET Core fundamentals: middleware, routing, minimal APIs, error handling | `app-model/aspnet-core-pipeline.md` |
 | .NET testing; code analysis and `dotnet format` | `tooling/` (2 docs) |

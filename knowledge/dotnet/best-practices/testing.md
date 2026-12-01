@@ -4,8 +4,8 @@ type: reference
 topic: dotnet/best-practices
 status: verified
 applies-to: [".NET 10 (SDK 10.0.401, runtime 10.0.12), macOS 26.1 arm64", "C# 14", "xunit.v3 4.0.3 with its bundled analyzers", "Microsoft.Extensions.TimeProvider.Testing 10.11.1"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [dotnet, csharp, best-practices, testing, unit-tests, xunit, faketimeprovider, timeprovider, analyzers, internalsvisibleto, integration-tests]
 ranked-sources: true
 ---
@@ -129,7 +129,7 @@ int seed = Environment.TickCount;                  // or a fixed value
 var rng = new Random(seed);
 Assert.True(Check(rng.Next()), $"failed with seed {seed}");
 ```
-**Why:** a `Random` created with the same seed produced the same sequence in the lab (Evidence), so a printed seed replays a failing input.
+**Why:** a `Random` created with the same seed produced the same sequence in the lab (Evidence), so a printed seed replays a failing input on the same .NET version; Microsoft notes that a seeded `Random` may produce a different sequence on a different version of .NET ✅[^random-seed].
 **Evidence:** two instances of `new Random(42)` produced the same values, 1434747710 and 302596119 ✅[^lab].
 **Exceptions:** property-based testing libraries that manage seeds for you.
 **Check it:** search tests for `new Random()` without an argument and for `Random.Shared`.
@@ -156,12 +156,13 @@ var response = await client.GetAsync("/orders/7", TestContext.Current.Cancellati
 - Seed random test data and print the seed with the failure.
 
 ## Verification status
-- Verified: 42 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 43 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64) where every behaviour marked with this note ran on 2026-12-01: an `App` class library (`public` and `internal` code, `InternalsVisibleTo` item switchable with `-p:NoIvt=true`) and an xUnit.net v3 4.0.3 `Tests` executable with `Microsoft.Extensions.TimeProvider.Testing` 10.11.1, built with `dotnet build` and run with `dotnet run -- -diagnostics`; the seeded-`Random` output comes from the secure-coding probe of the same day. [^lab]
 - [Unit testing best practices for .NET](https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices) — Microsoft, living. Rank 1. Backs: three-part names; Arrange, Act, Assert; one Act; no logic; helpers over setup; private methods through public ones; seams for static references such as `DateTime.Now`. [^ms-bp]
 - [FakeTimeProvider Class](https://learn.microsoft.com/en-us/dotnet/api/microsoft.extensions.time.testing.faketimeprovider) — Microsoft, living. Rank 1. Backs: a synthetic time provider for deterministic tests. [^fake-time]
+- [Random Class](https://learn.microsoft.com/en-us/dotnet/api/system.random) — Microsoft, living. Rank 1. Backs: Lookup notes `CS-Q9` (the same seed may give a different sequence on a different .NET version). [^random-seed]
 - [MSBuild reference for .NET SDK projects: InternalsVisibleTo](https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props#internalsvisibleto) — Microsoft, living. Rank 1. Backs: the item generates `InternalsVisibleToAttribute`. [^ivt-item]
 - [Friend assemblies](https://learn.microsoft.com/en-us/dotnet/standard/assembly/friend) — Microsoft, living. Rank 1. Backs: a strong-named assembly's friend must be strong-named and named with its full public key. [^friend]
 - [What's new in ASP.NET Core in .NET 10](https://learn.microsoft.com/en-us/aspnet/core/release-notes/aspnetcore-10.0) — Microsoft, 2025. Rank 1. Backs: the source generator for `public partial class Program`. [^aspnetcore10]

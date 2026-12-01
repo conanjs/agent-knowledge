@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: subtopic
 topic: dotnet/io
-last-updated: 2026-12-01
+last-updated: 2026-12-02
 ---
 
 # Input and output in .NET
@@ -12,7 +12,7 @@ How .NET 10 code reads and writes bytes and text: the `Stream` contract and its 
 ## Docs
 | Doc | Type | Summary | Status |
 |---|---|---|---|
-| [streams-files-and-encodings.md](streams-files-and-encodings.md) | concept | Partial reads and `ReadExactly`, the 81,920-byte copy buffer, BOMs (`File.WriteAllText` versus `Encoding.UTF8`), invalid bytes and code pages, `leaveOpen`, `MemoryStream` buffers, `Path.Combine`/`Join`, case sensitivity on macOS versus Linux, temp files, `EnumerationOptions`, `FileShare.None`, `RandomAccess` | verified |
+| [streams-files-and-encodings.md](streams-files-and-encodings.md) | concept | Partial reads and `ReadExactly`, the pooled `CopyTo` buffer, BOMs (`File.WriteAllText` versus `Encoding.UTF8`), invalid bytes and code pages, `leaveOpen`, `MemoryStream` buffers, `Path.Combine`/`Join`, case sensitivity on macOS versus Linux, temp files, `EnumerationOptions`, `FileShare.None`, `RandomAccess` | verified |
 | [pipelines-and-buffers.md](pipelines-and-buffers.md) | concept | `PipeReader`/`PipeWriter` and the two-position `AdvanceTo` (the busy-loop and out-of-memory traps), back-pressure thresholds, `ReadOnlySequence<T>` segments and `SequenceReader<T>`, `PipeReader.Create` and `LeaveOpen`, `IBufferWriter<T>`/`ArrayBufferWriter<T>` with `Utf8JsonWriter`, and allocations against `StreamReader.ReadLine` | verified |
 
 ## References

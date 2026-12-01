@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: dotnet/best-practices
 status: verified
-applies-to: [".NET 10 (runtime 10.0.12, SDK 10.0.401), macOS 26.1 arm64, Apple M2", "C# 14", "BenchmarkDotNet 0.15.8, two runs on 2026-12-01 on a shared machine", "performance analyzer rules as shipped in SDK 10.0.401"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: [".NET 10 (runtime 10.0.12, SDK 10.0.401), macOS 26.1 arm64, Apple M2", "C# 14", "BenchmarkDotNet 0.15.8, two runs on 2026-12-01 on a shared machine", "performance analyzer rules as shipped in SDK 10.0.401", "re-run 2026-12-02: SDK 10.0.404 (runtime 10.0.15) on macOS 26.1 arm64, without BenchmarkDotNet"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [dotnet, csharp, best-practices, performance, strings, stringbuilder, dictionary, hashset, linq, analyzers, benchmarkdotnet, allocations]
 ranked-sources: true
 ---
@@ -35,7 +35,7 @@ Already covered elsewhere, not repeated here: benchmarking method, `ArrayPool<T>
 ## Catalog
 | Id | Situation in the code | Practice | Applies | Check | Evidence |
 |---|---|---|---|---|---|
-| `CS-P1` | `a.ToLower() == b.ToLower()` | `string.Equals(a, b, StringComparison.OrdinalIgnoreCase)` | always | `CA1862`, IDE suggestion | 43.0–44.6 ns, 96 B → 7.9–8.6 ns, 0 B ✅[^lab] |
+| `CS-P1` | `a.ToLower() == b.ToLower()` | `string.Equals(a, b, StringComparison.OrdinalIgnoreCase)` for identifiers and protocol text; a culture-aware `IgnoreCase` comparison where culture rules matter | always | `CA1862`, IDE suggestion | 43.0–44.6 ns, 96 B → 7.9–8.6 ns, 0 B ✅[^lab] |
 | `CS-P2` | `s.IndexOf(prefix, StringComparison.Ordinal) == 0` | `s.StartsWith(prefix, StringComparison.Ordinal)`, keeping the same comparison | always | `CA1858`, IDE suggestion | 1,000-char string without the prefix: 90–92 ns → 0.1–0.2 ns ✅[^lab] |
 | `CS-P3` | `s += part` inside a loop | `StringBuilder` | always | — | 10,000 appends: 8.0–15.3 ms and 191 MB → 11–15 µs and 87 KB ✅[^lab] |
 | `CS-P4` | `string.Format(fmt, …)` repeated with the same run-time `fmt` | Parse once: `CompositeFormat.Parse(fmt)` | hot path | `CA1863`, off | 56–57 ns, 136 B → 36–37 ns, 88 B ✅[^lab] |
@@ -54,10 +54,10 @@ Already covered elsewhere, not repeated here: benchmarking method, `ArrayPool<T>
 ## Lookup notes
 ### `CS-P1` Case-insensitive comparison without new strings
 **Seen in code as:** `a.ToLower() == b.ToLower()`, `header.ToUpperInvariant() == "CONTENT-TYPE"`, `list.Any(x => x.ToLower() == key)`.
-**Prefer:** `string.Equals(a, b, StringComparison.OrdinalIgnoreCase)`; `StringComparer.OrdinalIgnoreCase` for dictionaries and sets.
-**Why:** `ToLower`, `ToLowerInvariant`, `ToUpper` and `ToUpperInvariant` allocate a new string, which is unnecessary when the only purpose is a case-insensitive comparison ✅[^ca1862]. Which comparison is correct for which text is in `dotnet/fundamentals/strings-and-text.md`.
+**Prefer:** `string.Equals(a, b, StringComparison.OrdinalIgnoreCase)` for identifiers, keys and protocol text; `StringComparer.OrdinalIgnoreCase` for dictionaries and sets.
+**Why:** `ToLower`, `ToLowerInvariant`, `ToUpper` and `ToUpperInvariant` allocate a new string, which is unnecessary when the only purpose is a case-insensitive comparison ✅[^ca1862]. `ToLower()` uses the casing rules of the current culture ✅[^tolower], so the rewrite to an ordinal comparison can change results: CA1862 warns of subtle behaviour changes and suggests `OrdinalIgnoreCase` only when the strings need no culture-sensitive comparison ✅[^ca1862]. Which comparison is correct for which text is in `dotnet/fundamentals/strings-and-text.md`.
 **Evidence:** two 37-character strings differing only in case: 43.0 ns and 96 B (run 1), 44.6 ns and 96 B (run 2) with `ToLower()`; 8.6 ns and 7.9 ns, 0 B, with `OrdinalIgnoreCase` ✅[^lab].
-**Exceptions:** text shown to people and compared with culture rules on purpose.
+**Exceptions:** text shown to people and compared with culture rules on purpose, where a culture-aware comparison such as `StringComparer.CurrentCultureIgnoreCase` (CA1862's own fix, there for a `ToUpper()` comparison) avoids the allocation ✅[^ca1862]. It is not identical to `ToLower() ==` either: under `en-VN`, `"A\u030A"` (A followed by a combining ring) and `"\u00E5"` (å) were different after `ToLower()` but equal under `CurrentCultureIgnoreCase` ✅[^rerun], so test the change, as CA1862's note asks ✅[^ca1862]. Also LINQ queries that EF Core translates to SQL, where `string.Equals` with a `StringComparison` throws instead of being translated, so CA1862 should be suppressed there ✅[^ca1862].
 **Check it:** `CA1862` is enabled only as an IDE suggestion in .NET 10 ✅[^ca1862].
 
 ### `CS-P2` Prefix tests use `StartsWith`
@@ -168,7 +168,7 @@ string text = string.Format(CultureInfo.InvariantCulture, s_template, id, city, 
 **Seen in code as:** `if (orders.Count() > 0)` or `orders.Any()` where `orders` is a `List<T>` or an array, flagged for replacement by `Count`/`Length`.
 **Prefer:** either on a `List<T>` or array; on a lazy `IEnumerable<T>`, the rules in `dotnet/collections-and-linq/linq.md` apply.
 **Why:** when the source implements `ICollection<T>`, `Enumerable.Count` uses that implementation to get the count instead of enumerating ✅[^enumerable-count].
-**Evidence:** on a 10,000-element `List<int>`: `Count()` 0.00–0.14 ns, `Count` 0.00 ns, `Any()` 0.10–0.40 ns, `Count > 0` 0.00–0.01 ns, all with 0 B allocated ✅[^lab].
+**Evidence:** on a 10,000-element `List<int>`: `Count()` 0.00–0.14 ns, `Count` 0.00 ns, `Any()` 0.10–0.40 ns, `Count > 0` 0.00–0.01 ns, all with 0 B allocated ✅[^lab]. These sub-nanosecond values are not per-call costs: a Stopwatch loop that called each form through a non-inlined method 200 million times measured, after a warm-up round, `Count()` 1.22–1.23 ns, `Count` 0.96–0.97 ns, `Any()` 1.44–1.59 ns and `Count > 0` 1.11–1.13 ns including the call, so the forms differed by at most about 0.6 ns per call (`Any()` against `Count`), and `Count()` from `Count` by about 0.26 ns ✅[^rerun].
 **Exceptions:** sequences that are not collections, where `Count()` enumerates everything.
 **Check it:** `CA1829` and `CA1860` are IDE suggestions in .NET 10 ✅[^ca1829] ✅[^ca1860]; treat them as style.
 
@@ -194,11 +194,13 @@ string text = string.Format(CultureInfo.InvariantCulture, s_template, id, city, 
 - Do not rewrite for speed alone: `Contains(char)`, `Count` versus `Count()`/`Any()` on lists, `MinBy` for `OrderBy().First()` (they differ on empty input) and CA1859 on local variables measured no useful difference on .NET 10 ✅[^lab].
 
 ## Verification status
-- Verified: 72 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 79 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64, Apple M2, 8 cores) where every measurement marked with this note ran on 2026-12-01: a BenchmarkDotNet 0.15.8 project (restored into a lab `NUGET_PACKAGES` folder) with the classes `Strings`, `Concat`, `Lookups` and `Sequences`, plus the file-based probe `review-probe.cs` for the culture, empty-input and null checks, job warm-up 3, iterations 10, launch 1, `[MemoryDiagnoser]`; the suite ran twice, with load averages 4.6–5.8 and 5.3–3.2; both runs' values are quoted in each note. [^lab]
-- [CA1862: Use the 'StringComparison' method overloads to perform case-insensitive string comparisons](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1862) — Microsoft, living. Rank 1. Backs: `ToLower`/`ToUpper` allocate; an IDE suggestion by default in .NET 10. [^ca1862]
+- `dotnet/lab-setup.md` — review re-run on 2026-12-02 on .NET SDK 10.0.404 (runtime 10.0.15, macOS 26.1 arm64, Apple M2, outbound network blocked, load average 4–9): `review-probe.cs` reproduced the culture, empty-input and null results; a file-based app built with `dotnet run -c Release` timed `l.Count()`, `l.Count`, `l.Any()` and `l.Count > 0` on 64 `List<int>` instances of about 10,000 items, each form called through a `[MethodImpl(MethodImplOptions.NoInlining)]` method 200,000,000 times per round with `Stopwatch`, three rounds (the first one warm-up). The BenchmarkDotNet suite itself was not re-run. A file-based app on the same runtime compared `"A\u030A"` with `"\u00E5"` under the machine's `en-VN` culture: `ToLower() ==` `False`, `CurrentCultureIgnoreCase` `True`, `OrdinalIgnoreCase` `False`; and `"I"` with `"i"` under `tr-TR`: `ToLower() ==` `False`, `CurrentCultureIgnoreCase` `False`, `OrdinalIgnoreCase` `True`. [^rerun]
+- [CA1862: Use the 'StringComparison' method overloads to perform case-insensitive string comparisons](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1862) — Microsoft, living. Rank 1. Backs: `ToLower`/`ToUpper` allocate; an IDE suggestion by default in .NET 10; `StringComparison` overloads may change behaviour subtly, `OrdinalIgnoreCase` when no culture-sensitive comparison is needed; the `StringComparer.CurrentCultureIgnoreCase` example; suppress for EF Core queries. [^ca1862]
+- [String.ToLower Method](https://learn.microsoft.com/en-us/dotnet/api/system.string.tolower) — Microsoft, living. Rank 1. Backs: Lookup notes `CS-P1` (`ToLower()` takes into account the casing rules of the current culture). [^tolower]
 - [CA1858: Use StartsWith instead of IndexOf](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1858) — Microsoft, living. Rank 1. Backs: `IndexOf` searches the whole string; an IDE suggestion by default. [^ca1858]
 - [CA1863: Use 'CompositeFormat'](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1863) — Microsoft, living. Rank 1. Backs: parsing format strings at run time is expensive; not enabled by default. [^ca1863]
 - [CA1872: Prefer 'Convert.ToHexString' and 'Convert.ToHexStringLower' over call chains based on 'BitConverter.ToString'](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/quality-rules/ca1872) — Microsoft, living. Rank 1. Backs: more efficient and allocation-friendly; an IDE suggestion by default. [^ca1872]
