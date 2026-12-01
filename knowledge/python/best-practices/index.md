@@ -2,12 +2,12 @@
 schema: topic-index/v1
 kind: subtopic
 topic: python/best-practices
-last-updated: 2026-12-01
+last-updated: 2026-12-02
 ---
 
 # Python best practices
 
-Practices for writing Python, in small catalogs: idioms and style, functions and application programming interface (API) design, classes and data modeling, errors and exceptions, type hints, performance, memory, concurrency and synchronization, security, text and data formats, project structure and packaging, and testing, logging and debugging. Each practice names the situation in the code, what to prefer, when it matters (the Applies value: `always`, `hot path`, `large data`, `startup`, `untrusted input`, `library code`, `min version`, `free-threaded`, or `no gain` when the advice was measured to make no useful difference), and its evidence: a run in the CPython 3.15.2 lab of this knowledge base, on the default build and the free-threaded build, or a statement of an official source (the Python documentation, Python Enhancement Proposals (PEPs), the typing and packaging guides). The lab notebook, `python-best-practices-lab-deep-dive.md`, holds every script and output; the concurrency catalog's evidence is in `python/concurrency/synchronization-deep-dive.md`. These are documents for readers, not installed agent skills or rules that a check enforces. Not covered: how the language works (the other `python/` subtopics explain it, and the catalogs link to them) and third-party tools and frameworks.
+Practices for writing Python, in small catalogs: idioms and style, functions and application programming interface (API) design, classes and data modeling, errors and exceptions, type hints, performance, memory, concurrency and synchronization, security, text and data formats, project structure and packaging, and testing, logging and debugging. Each practice names the situation in the code, what to prefer, when it matters (the Applies value: `always`, `hot path`, `large data`, `startup`, `untrusted input`, `library code`, `min version`, `free-threaded`, or `no gain` when the advice was measured to make no useful difference), and its evidence: a run in the CPython 3.15.2 lab of this knowledge base (on the default build; the performance and memory evidence and the thread examples of the concurrency evidence also on the free-threaded build), or a statement of an official source (the Python documentation, Python Enhancement Proposals (PEPs), the typing and packaging guides). The lab notebook, `python-best-practices-lab-deep-dive.md`, holds every script and output; the concurrency catalog's evidence is in `python/concurrency/synchronization-deep-dive.md`. These are documents for readers, not installed agent skills or rules that a check enforces. Not covered: how the language works (the other `python/` subtopics explain it, and the catalogs link to them) and third-party tools and frameworks.
 
 ## Docs
 | Doc | Type | Summary | Status |

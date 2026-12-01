@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 (python3.15), macOS 26.1 arm64, lab of 2026-12-01", "python:3.15.2-slim container (Expat 2.9.0) for the XML rows", "Python 3.15 documentation, PEP 578 and PEP 706 as served on 2026-12-01; OWASP Password Storage Cheat Sheet for work factors"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["CPython 3.15.2 (python3.15), macOS 26.1 arm64, lab of 2026-12-01", "python:3.15.2-slim container (Expat 2.9.0) for the XML rows, and its re-run of 2026-12-02 for the JSON depth and symbolic-link checks", "Python 3.15 documentation, PEP 578 and PEP 706 as served on 2026-12-01; OWASP Password Storage Cheat Sheet for work factors"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [python, best-practices, security, secrets, hmac, password-hashing, scrypt, pbkdf2, pickle, eval, literal-eval, subprocess, shell-injection, tarfile, zipfile, path-traversal, xml, expat, tempfile, permissions, sql-injection, sqlite3, tls, ssl, format-string, dos, int-max-str-digits, safe-path, audit-hooks]
 derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** cross-language token storage and revocation → `security/`; regular-expression denial of service → `python/standard-library/regular-expressions.md`; dependency pinning and hashes → `python/best-practices/modules-packaging-and-projects.md`; `random` versus `secrets` in one line → `python/standard-library/standard-library-tour.md`.
 
 ## Scope
-Practices `PY-S1` to `PY-S19`, run in CPython 3.15.2 on the host on 2026-12-01, except the XML rows, which ran in the `python:3.15.2-slim` container because the host's `pyexpat` does not load; the password-hash timings come from 3 runs of a separate benchmark. Scripts and outputs are in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.8 ✅[^lab] ✅[^lab-container]. Every exploit in the lab was harmless and stayed inside a temporary folder. Windows-specific behaviour (`shell=True` and `COMSPEC`, file modes) and a real TLS handshake were not run. Applies values are defined in that deep dive, §2.3: `always` (default choice) · `hot path` · `large data` · `startup` · `untrusted input` · `library code` · `min version` · `free-threaded` · `no gain`.
+Practices `PY-S1` to `PY-S19`, run in CPython 3.15.2 on the host on 2026-12-01, except the XML rows, which ran in the `python:3.15.2-slim` container because the host's `pyexpat` does not load; the password-hash timings come from 3 runs of a separate benchmark. Scripts and outputs are in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.8, and the timing lines of all three password-hash runs in §4.3 ✅[^lab] ✅[^lab-container]. Every exploit in the lab was harmless and stayed inside a temporary folder. Windows-specific behaviour (`shell=True` and `COMSPEC`, file modes) and a real TLS handshake were not run. Applies values are defined in that deep dive, §2.3: `always` (default choice) · `hot path` · `large data` · `startup` · `untrusted input` · `library code` · `min version` · `free-threaded` · `no gain`.
 
 | Term | Plain meaning | Everyday comparison |
 |---|---|---|
@@ -46,7 +46,7 @@ Practices `PY-S1` to `PY-S19`, run in CPython 3.15.2 on the host on 2026-12-01, 
 | `PY-S12` | `cur.execute(f"select … where name = '{name}'")` | Placeholders: `cur.execute("select … where name = ?", (name,))` | untrusted input | The `sqlite3` docs show the same injection ✅[^sqlite3]; the f-string query returned every user, the placeholder query none ✅[^lab] |
 | `PY-S13` | `ssl._create_unverified_context()`; `verify=False`; `check_hostname = False` | `ssl.create_default_context()` and its defaults; add your private certificate authority (CA) with `load_verify_locations` | always | A client context requires a certificate and checks the host name ✅[^ssl]; the defaults were `CERT_REQUIRED`, `check_hostname: True`, minimum TLS 1.2 ✅[^lab] |
 | `PY-S14` | `user_template.format(obj=…)` with a template from users or configuration | `string.Template(...).safe_substitute(...)` with plain values; never pass objects to an untrusted `str.format` template | untrusted input | Format fields may contain attribute access and indexing ✅[^string]; `"{event.__init__.__globals__[SECRET_KEY]}"` printed the secret ✅[^lab] |
-| `PY-S15` | `int(text)`, `json.loads(body)` or a regex run on input of any size | Cap the input size first; keep `sys.set_int_max_str_digits` at its default | untrusted input | Integer conversion is limited to 4,300 digits by default ✅[^stdtypes]; 5,000 digits raised `ValueError`; JSON nested 1,000,000 deep raised `RecursionError` ✅[^lab] |
+| `PY-S15` | `int(text)`, `json.loads(body)` or a regex run on input of any size | Cap the input size first; keep `sys.set_int_max_str_digits` at its default | untrusted input | Integer conversion is limited to 4,300 digits by default ✅[^stdtypes]; 5,000 digits raised `ValueError`; JSON nested 1,000,000 deep raised `RecursionError` on the macOS host ✅[^lab], and 100,000 deep already did in the Linux container ✅[^rerun] |
 | `PY-S16` | `python tool.py` run in a folder others can write to; scripts next to user-writable files | Run with `-I` (isolated) or `-P` / `PYTHONSAFEPATH`; never name a module after a standard one | always | The docs recommend `-I`, or `-P` when `-I` cannot be used ✅[^security]; a `random.py` next to the script was imported without a flag and ignored with `-P` and `-I` ✅[^lab] |
 | `PY-S17` | Auditing which files, processes or sockets a program opens | `sys.addaudithook` for monitoring and logging; never as a sandbox | always | PEP 578 states the hooks are not a sandbox ✅[^pep578]; the hook saw `open` and `subprocess.Popen` events ✅[^lab] |
 | `PY-S18` | Configuration objects with passwords printed, logged, or captured with a traceback's local variables | `field(repr=False)` on secret fields; a custom `__repr__` that masks them | always | Fields with `repr=False` are left out of the generated `__repr__` ✅[^dataclasses]; the lab's `DbConfig` printed without its password ✅[^lab] |
@@ -92,7 +92,7 @@ Practices `PY-S1` to `PY-S19`, run in CPython 3.15.2 on the host on 2026-12-01, 
 ### `PY-S8` Check paths after resolving them
 **Prefer:** `target = (BASE / name).resolve()` then `if not target.is_relative_to(BASE.resolve()): raise PermissionError(name)`
 **Avoid:** `os.path.join(BASE, name)` with a name from a request; checking `".." in name`
-**Why:** if a segment is absolute, `os.path.join` drops everything before it ✅[^os-path], and `Path` does the same: `Path('/srv/files') / '/etc/passwd'` is `/etc/passwd` ✅[^lab]. Resolving first also collapses `..` and symbolic links, so the containment check sees the real target ✅[^lab].
+**Why:** if a segment is absolute, `os.path.join` drops everything before it ✅[^os-path], and `Path` does the same: `Path('/srv/files') / '/etc/passwd'` is `/etc/passwd` ✅[^lab]. Resolving first also collapses `..` ✅[^lab] and symbolic links ✅[^pathlib], so the containment check sees the real target: a link inside the base folder that pointed outside it resolved to its target and failed the check ✅[^rerun].
 **Exceptions:** the check holds only while nobody can change the folder tree between the check and the open: a symbolic link swapped in after `resolve()` still redirects the open. Where untrusted users can write inside the base folder, open the path one component at a time relative to a directory descriptor (`os.open` accepts `dir_fd`, and `os.O_NOFOLLOW` refuses a final symbolic link where the C library defines it ✅[^os]), or keep such files in a separate, isolated location.
 
 ### `PY-S9` XML needs a current Expat
@@ -128,7 +128,7 @@ Practices `PY-S1` to `PY-S19`, run in CPython 3.15.2 on the host on 2026-12-01, 
 ### `PY-S15` Limit sizes before parsing
 **Prefer:** reject bodies above a fixed byte limit before `json.loads`; keep the integer digit limit at 4,300
 **Avoid:** `sys.set_int_max_str_digits(0)` in a service; parsing whatever arrives
-**Why:** no known algorithm converts a decimal string to a Python `int` in linear time, so a very long number can take seconds; CPython therefore limits conversions to 4,300 digits by default to mitigate denial of service ✅[^stdtypes]: `int("9" * 5000)` raised `ValueError` ✅[^lab]. JSON nested 100,000 levels deep parsed, and 1,000,000 levels raised `RecursionError` after using 16,352 kilobytes (kB) of C stack ✅[^lab]: depth costs memory and time long before it fails. Regular expressions need the same care (`python/standard-library/regular-expressions.md`).
+**Why:** no known algorithm converts a decimal string to a Python `int` in linear time, so a very long number can take seconds; CPython therefore limits conversions to 4,300 digits by default to mitigate denial of service ✅[^stdtypes]: `int("9" * 5000)` raised `ValueError` ✅[^lab]. On the macOS lab host JSON nested 100,000 levels deep parsed, and 1,000,000 levels raised `RecursionError` after using 16,352 kilobytes (kB) of C stack ✅[^lab]; in the Linux `python:3.15.2-slim` container 100,000 levels, and even 50,000, already raised it after about 8,160 kB ✅[^rerun]. The depth that fails depends on the platform's C stack, so cap the input size instead of relying on it; depth costs memory and time long before it fails. Regular expressions need the same care (`python/standard-library/regular-expressions.md`).
 
 ### `PY-S16` The safe import path
 **Prefer:** `python3.15 -I tool.py`, or `-P` / `PYTHONSAFEPATH=1` when isolated mode is too strict
@@ -159,11 +159,12 @@ Practices `PY-S1` to `PY-S19`, run in CPython 3.15.2 on the host on 2026-12-01, 
 - Run tools with `-I` or `-P` in folders others can write to.
 
 ## Verification status
-- Verified: 104 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 108 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
-- Lab: CPython 3.15.2 (`python3.15 -I`), macOS 26.1 arm64 (Apple M2), 2026-12-01; scripts `probe_security.py` and `bench_passwords.py` (3 runs) and their outputs in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.8; every payload harmless and confined to a temporary folder. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
+- Lab: CPython 3.15.2 (`python3.15 -I`), macOS 26.1 arm64 (Apple M2), 2026-12-01; scripts `probe_security.py` and `bench_passwords.py` (3 runs) and their outputs in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.8, with the timing lines of all three `bench_passwords.py` runs in §4.3; every payload harmless and confined to a temporary folder. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
 - Lab container: `python:3.15.2-slim` (CPython 3.15.2, Expat 2.9.0), `--network none`, 2026-12-01; script `probe_xml.py` and its output in the same deep dive, §4.8. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog `PY-S9`, Lookup notes `PY-S9`. [^lab-container]
+- Re-run: `python:3.15.2-slim` (CPython 3.15.2, Expat 2.9.0, OpenSSL 3.5.9), `--network none`, 2026-12-02: `probe_security.py` and `probe_xml.py` from the deep dive §4.8 showed the same behaviour as the lab, except that `json.loads("[" * 100_000 + "]" * 100_000)` raised `RecursionError: Stack overflow (used 8160 kB) while decoding a JSON array from a unicode string`, as did 50,000 levels in the main thread and in a worker thread (stack limit 8 MiB); the reported use varies with the call site and run between 8,156 and 8,160 kB (a second run of `probe_security.py` printed 8156 kB for both 100,000 and 1,000,000 levels, a direct call 8160 kB and a worker thread 8156 kB); a symbolic link `base/link.txt` pointing to a file outside `base` resolved to that file, and `is_relative_to(base.resolve())` was `False`. Rank 1 (primary measurement). Backs: Catalog `PY-S15`; Lookup notes `PY-S8`, `PY-S15`. [^rerun]
 - [secrets — Generate secure random numbers for managing secrets](https://docs.python.org/3/library/secrets.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S1`. [^secrets]
 - [hmac — Keyed-Hashing for Message Authentication](https://docs.python.org/3/library/hmac.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S2`. [^hmac]
 - [hashlib — Secure hashes and message digests](https://docs.python.org/3/library/hashlib.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S3`. [^hashlib]
@@ -176,6 +177,7 @@ Practices `PY-S1` to `PY-S19`, run in CPython 3.15.2 on the host on 2026-12-01, 
 - [PEP 706 – Filter for tarfile.extractall](https://peps.python.org/pep-0706/) — Petr Viktorin, 2023. Rank 1. Backs: Catalog `PY-S7`. [^pep706]
 - [zipfile — Work with ZIP archives](https://docs.python.org/3/library/zipfile.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S7`. [^zipfile]
 - [os.path — Common pathname manipulations](https://docs.python.org/3/library/os.path.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S8` (`join`). [^os-path]
+- [pathlib — Object-oriented filesystem paths](https://docs.python.org/3/library/pathlib.html#pathlib.Path.resolve) — Python Software Foundation, living. Rank 1. Backs: Lookup notes `PY-S8` (`resolve()` resolves symbolic links). [^pathlib]
 - [XML Processing Modules](https://docs.python.org/3/library/xml.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S9` (XML security). [^xml]
 - [xml.parsers.expat — Fast XML parsing using Expat](https://docs.python.org/3/library/pyexpat.html) — Python Software Foundation, living. Rank 1. Backs: Lookup notes `PY-S9` (activation threshold). [^pyexpat]
 - [tempfile — Generate temporary files and directories](https://docs.python.org/3/library/tempfile.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S10`. [^tempfile]

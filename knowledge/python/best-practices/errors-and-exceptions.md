@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "Python 3.15 documentation, PEP 8, PEP 654 and PEP 765 as served on 2026-12-01"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "CPython 3.15.2 in the python:3.15.2-slim container (linux arm64), re-run of 2026-12-02", "Python 3.15 documentation, PEP 8, PEP 654 and PEP 765 as served on 2026-12-01"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [python, best-practices, exceptions, try-except, bare-except, exception-chaining, raise-from, assert, finally, pep-765, contextlib-suppress, add-note, exceptiongroup, except-star, sys-exit, cancellederror, warnings]
 derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -60,7 +60,7 @@ Practices `PY-E1` to `PY-E13`, run in CPython 3.15.2 on 2026-12-01; the script a
 
 ### `PY-E3` Re-raise and chain deliberately
 **Prefer:** `raise` (re-raise unchanged) · `raise ConfigError(f"bad id {raw!r}") from err` · `from None` when the original is an implementation detail
-**Avoid:** `raise err` (adds a misleading frame); a new exception inside `except` with no `from`
+**Avoid:** `raise err` (adds a traceback entry for the `raise err` line on top of the original one ✅[^rerun]); a new exception inside `except` with no `from`
 **Why:** `from err` records the cause and prints "The above exception was the direct cause of the following exception"; without it Python prints "During handling of the above exception, another exception occurred", which reads like a second bug; `from None` prints neither ✅[^tut-errors] ✅[^lab]. Mechanics of `__cause__` and `__context__`: `python/errors-and-resources/exceptions-and-exception-groups.md`.
 
 ### `PY-E4` One exception hierarchy per package
@@ -91,7 +91,7 @@ Practices `PY-E1` to `PY-E13`, run in CPython 3.15.2 on 2026-12-01; the script a
 ### `PY-E9` Handle concurrent failures with `except*`
 **Prefer:** `except* ValueError as eg:` and `except* KeyError as eg:` after `async with asyncio.TaskGroup() as tg:`
 **Avoid:** `except ValueError:` around a task group: it never matches the `ExceptionGroup`
-**Why:** when several tasks fail, the group raises one `ExceptionGroup` carrying all of them, and each `except*` clause receives the matching subset ✅[^pep654] ✅[^lab]. Semantics: `python/errors-and-resources/exceptions-and-exception-groups.md`.
+**Why:** when one or more tasks fail, the group raises one `ExceptionGroup` carrying all of them, even for a single failure ✅[^asyncio-task] ✅[^rerun] (a task that fails with `KeyboardInterrupt` or `SystemExit` makes the group re-raise that exception on its own instead ✅[^asyncio-task]), and each `except*` clause receives the matching subset ✅[^pep654] ✅[^lab]. Semantics: `python/errors-and-resources/exceptions-and-exception-groups.md`.
 
 ### `PY-E10` Exit deliberately
 **Prefer:** `def main() -> int: … return 0` and `if __name__ == "__main__": sys.exit(main())`; `sys.exit("config file not found")` for a fatal message
@@ -123,10 +123,11 @@ Practices `PY-E1` to `PY-E13`, run in CPython 3.15.2 on 2026-12-01; the script a
 - Re-raise `asyncio.CancelledError` after cleanup; suppress it only deliberately, together with `uncancel()`. [rule-candidate]
 
 ## Verification status
-- Verified: 61 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 65 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`; child interpreters with `-I` and `-I -O`), macOS 26.1 arm64 (Apple M2), 2026-12-01; script `probe_errors.py` and its output in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.4. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
+- Review re-run: CPython 3.15.2 in the `python:3.15.2-slim` container (linux arm64, `python -I`, no network), 2026-12-02: `raise e` inside `except ZeroDivisionError as e` gave the traceback entries `raise e` then `1/0` in the same function, a bare `raise` only `1/0`; a `TaskGroup` with one task raising `ValueError` raised `ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)`, which `except ValueError` did not catch. Rank 1 (primary measurement). Backs: Lookup notes `PY-E3`, `PY-E9`. [^rerun]
 - [PEP 8 – Style Guide for Python Code](https://peps.python.org/pep-0008/) — Guido van Rossum, Barry Warsaw, Alyssa Coghlan, 2001. Rank 1. Backs: Catalog `PY-E1`, `PY-E2`, `PY-E4`. [^pep8]
 - [Built-in Exceptions](https://docs.python.org/3/library/exceptions.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-E2` (`BaseException` subclasses), `PY-E8` (`add_note`). [^exceptions]
 - [8. Errors and Exceptions](https://docs.python.org/3/tutorial/errors.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-E3`, `PY-E4`. [^tut-errors]
@@ -136,7 +137,7 @@ Practices `PY-E1` to `PY-E13`, run in CPython 3.15.2 on 2026-12-01; the script a
 - [contextlib — Utilities for with-statement contexts](https://docs.python.org/3/library/contextlib.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-E7`. [^contextlib]
 - [PEP 654 – Exception Groups and except*](https://peps.python.org/pep-0654/) — Irit Katriel, Yury Selivanov, Guido van Rossum, 2021. Rank 1. Backs: Catalog `PY-E9`. [^pep654]
 - [sys — System-specific parameters and functions](https://docs.python.org/3/library/sys.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-E10` (`sys.exit`). [^sys]
-- [Coroutines and tasks](https://docs.python.org/3/library/asyncio-task.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-E11`. [^asyncio-task]
+- [Coroutines and tasks](https://docs.python.org/3/library/asyncio-task.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-E11`; Lookup notes `PY-E9` (failures combined in an `ExceptionGroup`; `KeyboardInterrupt` and `SystemExit` re-raised alone). [^asyncio-task]
 - [warnings — Warning control](https://docs.python.org/3/library/warnings.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-E13`. [^warnings]
 
 ## Related

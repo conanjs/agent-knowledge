@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "Python 3.15 documentation and PEP 487 as served on 2026-12-01"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "CPython 3.15.2 in the python:3.15.2-slim container (linux arm64), re-run of 2026-12-02", "Python 3.15 documentation and PEP 487 as served on 2026-12-01"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [python, best-practices, classes, dataclasses, frozen, slots, hash, eq, property, classmethod, enum, strenum, init-subclass, abc, notimplemented, total-ordering, context-manager, namedtuple]
 derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -42,7 +42,7 @@ Practices `PY-C1` to `PY-C14`, run in CPython 3.15.2 on 2026-12-01; the script a
 | `PY-C8` | String or integer constants for a closed set of choices | `enum.Enum`, `StrEnum` (3.11) or `IntFlag`; `@enum.unique` to forbid aliases | always; `StrEnum` min version 3.11 | `StrEnum` members are strings ✅[^enum]; `Status("activ")` raised `ValueError`, and `@unique` rejected a duplicate value ✅[^lab] |
 | `PY-C9` | A metaclass written only to register or check subclasses | `__init_subclass__` (or a class decorator) | always | PEP 487 (Python Enhancement Proposal 487) added the hook to avoid custom metaclasses and their conflicts ✅[^pep487]; subclasses registered themselves while `type(Plugin)` stayed `type` ✅[^lab] |
 | `PY-C10` | A base class whose methods raise `NotImplementedError` only when called | `abc.ABC` with `@abstractmethod` when subclasses must implement; a `Protocol` when callers only need the shape | always | An ABC cannot be instantiated until every abstract method is overridden ✅[^abc]; `HalfStorage()` raised `TypeError` at creation ✅[^lab] |
-| `PY-C11` | `__add__` that raises `TypeError` for unknown types | Return `NotImplemented` so Python can try the other operand's reflected method | always | Returning `NotImplemented` is the documented signal ✅[^datamodel]; `Meters(1) + Feet(10)` worked through `Feet.__radd__`, and the raising version blocked it ✅[^lab] |
+| `PY-C11` | `__add__` that raises `TypeError` for unknown types | Return `NotImplemented` so Python can try the other operand's reflected method | always | Returning `NotImplemented` is the documented signal, and for operands of different types the reflected method runs only when the left operand's method is missing or returns it, or first when the right operand's class is a subclass of the left's ✅[^datamodel]; `Meters(1) + Feet(10)` gave 4.048 through `Feet.__radd__` ✅[^lab]; a raising `__add__` blocked a `__radd__` that would have accepted the operand ✅[^rerun] |
 | `PY-C12` | `@functools.total_ordering` or `order=True` on objects compared in a hot loop or a large sort | Write the comparison methods the code uses, or sort with `key=` | hot path | The docs warn that `total_ordering` is slower ✅[^functools]; over three runs `>=` took 1.62–1.69 times as long, and comparisons through `dataclass(order=True)` 1.82–2.10 times ✅[^lab] |
 | `PY-C13` | Cleanup in `__del__`; resources released "when the object is collected" | Implement `__enter__`/`__exit__` (and `close()`) and use `with` | always | `__del__` may never run for objects alive at exit ✅[^datamodel]; a cycle's `__del__` ran only at `gc.collect()`, another only at exit ✅[^lab] |
 | `PY-C14` | A `NamedTuple` used where tuple behaviour is unwanted, or a dataclass where it is wanted | `NamedTuple` for records that should unpack, index and compare like tuples; a dataclass otherwise | always | Named tuples work wherever tuples do ✅[^collections]; `PointNT(1, 2) == (1, 2)` was `True`, `PointDC(1, 2) == (1, 2)` was `False` ✅[^lab] |
@@ -119,7 +119,7 @@ def from_fahrenheit(cls, f):
 ### `PY-C11` `NotImplemented` from binary operators
 **Prefer:** `if not isinstance(o, Meters): return NotImplemented`
 **Avoid:** `raise TypeError("only Meters")` inside `__add__`
-**Why:** returning `NotImplemented` tells Python to try the other operand's reflected method ✅[^datamodel]. `Meters(1) + Feet(10)` gave 4.048 through `Feet.__radd__`; the raising version stopped that, and `Meters(1) + 5` still got Python's standard `TypeError` ✅[^lab]. Operator dispatch: `python/classes/data-model-special-methods.md`.
+**Why:** returning `NotImplemented` tells Python to try the other operand's reflected method ✅[^datamodel]. `Meters(1) + Feet(10)` gave 4.048 through `Feet.__radd__`, and `Meters(1) + 5` still got Python's standard `TypeError` ✅[^lab]. An `__add__` that raises blocks that fallback, because for operands of unrelated types the reflected method is called only when the left operand's method is missing or returns `NotImplemented` ✅[^datamodel]: in a re-run, with a `FeetAny.__radd__` that accepts any left operand holding a value `v`, the raising `__add__` still ended in `TypeError: only RaisingMeters`, while the version returning `NotImplemented` gave 4.048 ✅[^rerun]. The exception is a right operand whose class is a subclass of the left operand's class and provides its own reflected method: that method is called first ✅[^datamodel], and in the re-run it answered although the left operand's `__add__` raises ✅[^rerun]. Operator dispatch: `python/classes/data-model-special-methods.md`.
 
 ### `PY-C12` The cost of derived comparisons
 **Prefer:** write the operators the code uses when instances are compared in a hot loop; sort with `key=` (`python/best-practices/performance.md`)
@@ -130,7 +130,7 @@ def from_fahrenheit(cls, f):
 ### `PY-C13` Release resources with `with`, not `__del__`
 **Prefer:** `def __enter__(self): return self` / `def __exit__(self, *exc): self.close()`, used as `with Handle(...) as h:`
 **Avoid:** closing files, sockets or locks in `__del__`
-**Why:** `__del__` may never run for objects that are still alive when the interpreter exits ✅[^datamodel], and objects in a reference cycle wait for the garbage collector. In the lab, `with` called `close()` at the end of the block, the cycle's `__del__` ran only at `gc.collect()`, and the other object's `__del__` only at exit ✅[^lab]. Mechanisms: `python/errors-and-resources/context-managers-and-file-io.md`, `python/runtime/memory-management-and-garbage-collection.md`.
+**Why:** `__del__` may never run for objects that are still alive when the interpreter exits ✅[^datamodel]; in CPython, objects in a reference cycle wait for the cyclic garbage collector, and other implementations may delay finalizing any object, so the data model says not to depend on immediate finalization ✅[^datamodel]. In the lab, `with` called `close()` at the end of the block, the cycle's `__del__` ran only at `gc.collect()`, and the other object's `__del__` only at exit ✅[^lab]. Mechanisms: `python/errors-and-resources/context-managers-and-file-io.md`, `python/runtime/memory-management-and-garbage-collection.md`.
 
 ### `PY-C14` `NamedTuple` or dataclass
 **Prefer:** `NamedTuple` when callers unpack, index or compare with plain tuples; a dataclass for everything else
@@ -146,14 +146,15 @@ def from_fahrenheit(cls, f):
 - Avoid `total_ordering` and `order=True` on types compared in hot loops; measure first.
 
 ## Verification status
-- Verified: 67 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 73 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`), macOS 26.1 arm64 (Apple M2), 2026-12-01; scripts `probe_classes.py` (comparison timings run three times, 1-minute load average 4.54 to 4.64) and `probe_frozen.py`, with their outputs, in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.3. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
+- Review re-run: `probe_radd.py` from `python/best-practices/python-best-practices-lab-deep-dive.md` §4.3, run with `python -I` in the `python:3.15.2-slim` container (CPython 3.15.2, linux arm64, no network), 2026-12-02, printed the output recorded there: `PoliteMeters(1) + FeetAny(10) -> 4.048` and `RaisingMeters(1) + FeetAny(10) -> TypeError: only RaisingMeters`. The same script with an added `class Sub(RaisingMeters)` that defines its own `__radd__` gave, for `RaisingMeters(1) + Sub(2)`, the value returned by `Sub.__radd__`. Rank 1 (primary measurement). Backs: Catalog `PY-C11`; Lookup notes `PY-C11`. [^rerun]
 - [dataclasses — Data Classes](https://docs.python.org/3/library/dataclasses.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-C2`, `PY-C4`; Lookup notes `PY-C2` (`frozen`), `PY-C4`, `PY-C12` (`order=True`). [^dataclasses]
 - [copy — Shallow and deep copy operations](https://docs.python.org/3/library/copy.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-C2` (`copy.replace`, 3.13). [^copy]
 - [9. Classes](https://docs.python.org/3/tutorial/classes.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-C3` (shared class variables). [^tut-classes]
-- [3. Data model](https://docs.python.org/3/reference/datamodel.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-C4`, `PY-C7`, `PY-C11`, `PY-C13`; Lookup notes `PY-C4` (default identity hash). [^datamodel]
+- [3. Data model](https://docs.python.org/3/reference/datamodel.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-C4`, `PY-C7`, `PY-C11`, `PY-C13`; Lookup notes `PY-C4` (default identity hash), `PY-C11` (when the reflected method runs, including the subclass case), `PY-C13` (no immediate finalization outside CPython's reference counting). [^datamodel]
 - [Built-in functions](https://docs.python.org/3/library/functions.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-C5` (`property`), `PY-C6` (`classmethod`). [^functions]
 - [enum — Support for enumerations](https://docs.python.org/3/library/enum.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-C8`. [^enum]
 - [PEP 487 – Simpler customisation of class creation](https://peps.python.org/pep-0487/) — Martin Teichmann, 2015. Rank 1. Backs: Catalog `PY-C9`. [^pep487]

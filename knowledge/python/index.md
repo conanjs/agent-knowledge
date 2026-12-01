@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: python
-last-updated: 2026-12-01
+last-updated: 2026-12-02
 ---
 
 # Python, the language
@@ -30,10 +30,10 @@ The Python language and its standard library, from the basics to the internals, 
 | [concurrency/](concurrency/index.md) | Threads, processes and the GIL; `asyncio` coroutines and tasks; synchronization primitives for threads, processes and tasks, with their lab evidence |
 | [typing/](typing/index.md) | Type hints, generics and annotations; protocols, `TypedDict` and narrowing |
 | [tooling/](tooling/index.md) | Testing, debugging, logging and profiling tools in the standard library |
-| [best-practices/](best-practices/index.md) | Practices for writing Python in twelve catalogs (idioms and style, functions, classes, errors, type hints, performance, memory, concurrency, security, text and data formats, projects, testing and logging), each backed by the CPython 3.15.2 lab on both builds, an official source, or both |
+| [best-practices/](best-practices/index.md) | Practices for writing Python in twelve catalogs (idioms and style, functions, classes, errors, type hints, performance, memory, concurrency, security, text and data formats, projects, testing and logging), each backed by the CPython 3.15.2 lab (on both builds where threads, memory or speed are involved), an official source, or both |
 
 ## References
-- [Python 3.15.2 documentation](https://docs.python.org/3/) — Python Software Foundation, living. Backs: topic scope.
+- [Python 3 documentation](https://docs.python.org/3/) (3.15.2 when these docs were written) — Python Software Foundation, living. Backs: topic scope.
 - [The Python Tutorial](https://docs.python.org/3/tutorial/index.html) — Python Software Foundation, living. Backs: topic structure and the chapter map.
 
 ## Related
