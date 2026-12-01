@@ -47,7 +47,7 @@ New docs follow `../frameworks/knowledge/schemas/_system.md`. Topics marked *leg
 | [datadog/](datadog/) | *legacy* — error-rate SLOs | 1 |
 | [dead-code/](dead-code/) | *legacy* — dead-code detection rules | 1 |
 | [documentation/](documentation/index.md) | Learning Explanation Framework, team doc conventions, and format guides (Markdown, HTML, Word, PDF, Excel) | 1 how-to + 7 legacy |
-| [gcp/](gcp/index.md) | Google Cloud: Apigee limits, GKE access | 1 concept + 2 legacy |
+| [gcp/](gcp/index.md) | Google Cloud: Apigee limits, GKE access, Cloud Storage copy preconditions | 2 concepts + 2 legacy |
 | [git/](git/index.md) | Merging stacked pull requests; *legacy:* multi-account SSH, shallow clones with SonarQube | 1 how-to + 2 legacy |
 | [github-copilot/](github-copilot/index.md) | Which VS Code harness reads which instruction, skill and agent files; *legacy:* Copilot CLI internals and setup notes | 1 reference + 2 legacy |
 | [grpc/](grpc/) | *legacy* — stale-connection keepalive deep dive (a candidate synthesis source) | 1 |
