@@ -1,0 +1,13 @@
+
+### twoCreateIndex [PostgreSQL 18]
+[0.024] S1 connected pid=668 db=postgres
+[0.026] S2 connected pid=669 db=postgres
+[0.026→0.026] S1 BEGIN -> BEGIN   (0.000s)
+[0.026→0.029] S1 CREATE INDEX ci_a ON ci (a) -> CREATE   (0.003s)
+[0.029→0.029] S2 BEGIN -> BEGIN   (0.000s)
+[0.029→0.030] S2 SET LOCAL lock_timeout = '1s' -> SET   (0.001s)
+[0.030→0.033] S2 CREATE INDEX ci_b ON ci (b) -> CREATE   (0.003s)
+[0.033→0.034] admin SELECT a.application_name AS app, l.locktype, l.mode, l.granted FROM pg_locks l JOIN pg_stat_activity a USING (pid) WHERE l.relation = 'ci'::regclass  -> SELECT 2 [{"app":"S1","locktype":"relation","mode":"ShareLock","granted":true},{"app":"S2","locktype":"relation","mode":"ShareLock","granted":true}] (0.001s)
+[0.034→0.037] S2 COMMIT -> COMMIT   (0.003s)
+[0.037→0.040] S1 COMMIT -> COMMIT   (0.003s)
+[0.040→0.047] admin SELECT string_agg(indexname, ',' ORDER BY indexname) FROM pg_indexes WHERE tablename = 'ci' -> SELECT 1 [{"string_agg":"ci_a,ci_b"}] (0.007s)
