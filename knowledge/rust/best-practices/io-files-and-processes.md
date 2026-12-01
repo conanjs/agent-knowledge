@@ -4,8 +4,8 @@ type: reference
 topic: rust/best-practices
 status: verified
 applies-to: ["Rust 1.100.0, edition 2024, std on Linux aarch64 (lab of 2026-12-01)", "Linux file systems with POSIX rename; the lab ran on overlay in a virtual machine"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [rust, best-practices, io, stdout, bufwriter, bufreader, fsync, durability, rename, atomic-write, create_new, toctou, io-copy, copy_file_range, command, exit-status, zombie]
 derived-from: [rust/best-practices/best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -38,7 +38,7 @@ How to read **Applies**: `always` (use by default), `hot path` (many small opera
 | `RB-I4` | A whole file read through `BufReader` plus `read_to_end` | `fs::read` or `fs::read_to_string` | always | One exact allocation and 6 counted reads; `BufReader` added an 8 KiB buffer and saved no reads ✅[^lab] |
 | `RB-I5` | `writeln!(file, "…{x}…")` on an unbuffered `File` | Write through `BufWriter`, or build the line first | hot path | 200 lines: 600 `write` calls for the records, one per piece of the format string (601 under `strace`, with the program's final `println!`) ✅[^lab] |
 | `RB-I6` | `file.flush()` used to make data safe | `sync_data()` or `sync_all()` where a crash must not lose data; nothing where it may | durability | `flush`: no `fsync`; `sync_all`: one `fsync` each, 246 ms for 200 against 0.6 ms ✅[^lab]; `File::flush` is a no-op ✅[^file] |
-| `RB-I7` | `fs::write(path, data)` on a file others read, or that must not be half-written | Write a temporary file in the same folder, sync it, `rename` it over the target | always | 18,930 of 22,909 reads torn in place, 0 of 20,328 with `rename` ✅[^lab]; `rename` replaces atomically on Linux ✅[^man-rename] |
+| `RB-I7` | `fs::write(path, data)` on a file others read, or that must not be half-written | Write a temporary file in the same folder (one name per writer), sync it, `rename` it over the target | always | 18,930 of 22,909 reads torn in place, 0 of 20,328 with `rename` ✅[^lab]; `rename` replaces atomically on Linux ✅[^man-rename] |
 | `RB-I8` | `if !path.exists() { File::create(path) }` | `OpenOptions::new().write(true).create_new(true)` | always | 2,627 of 5,000 races had two winners, 0 with `create_new` ✅[^lab]; the check and the creation are one atomic step ✅[^create-new] |
 | `RB-I9` | A hand-written read/write loop that copies a file or socket | `io::copy` | large data | 64 MiB: 2 `copy_file_range` calls against 16,390 `read` and `write` calls ✅[^lab] ✅[^io-copy] |
 | `RB-I10` | `Command::status()?` or `output()?` treated as success | Check `status.success()` (or `code()`) as well | always | `false` returned `Ok` with `success() == false` ✅[^lab]; `Ok` is returned when the child runs and fails ✅[^command] |
@@ -72,13 +72,13 @@ out.flush()?;
 ### `RB-I7` Replace files atomically
 **Prefer:**
 ```rust
-let tmp = dir.join(".config.toml.tmp");          // same folder, same file system
+let tmp = dir.join(format!(".config.toml.{}.tmp", std::process::id())); // same folder; one name per writer
 fs::write(&tmp, bytes)?;
 File::open(&tmp)?.sync_all()?;                   // only where crashes matter
 fs::rename(&tmp, dir.join("config.toml"))?;      // readers see old or new
 File::open(dir)?.sync_all()?;                    // makes the rename itself durable
 ```
-**Why:** `fs::write` truncates and then writes, so a reader in between sees an empty or partial file ✅[^lab]. `rename` over an existing file is atomic on Linux ✅[^man-rename], and the new directory entry is durable only after an `fsync` of the directory ✅[^man-fsync]. **Evidence:** 2,000 updates of a 64 KiB file with a reader in a loop: 18,930 of 22,909 reads torn in place; 0 of 20,328 with `rename` ✅[^lab]. The crash part (the two `sync_all` lines) was not tested by cutting power. **Exceptions:** a temporary file on another file system makes `rename` fail; Windows semantics are listed in the std docs ✅[^rename].
+**Why:** `fs::write` truncates and then writes, so a reader in between sees an empty or partial file ✅[^lab]. `rename` over an existing file is atomic on Linux ✅[^man-rename], and the new directory entry is durable only after an `fsync` of the directory ✅[^man-fsync]. **Evidence:** 2,000 updates of a 64 KiB file with a reader in a loop: 18,930 of 22,909 reads torn in place; 0 of 20,328 with `rename` ✅[^lab]. The crash part (the two `sync_all` lines) was not tested by cutting power. **Exceptions:** the temporary name must be unique per writer (per process, and per thread when threads write too): with two writer threads sharing one fixed temporary name, 59 to 508 reads per run saw a partial or mixed file, because one writer renamed the other's half-written file into place; with one name per writer, 0 ✅[^rerun]. A temporary file on another file system makes `rename` fail; Windows semantics are listed in the std docs ✅[^rename].
 
 ### `RB-I8` Create-if-absent is one call
 **Why:** between `exists()` and `create()` another thread or process can create the file; `create_new` does both in one atomic step and fails with `AlreadyExists` otherwise ✅[^create-new]. **Evidence:** 5,000 races of two threads: 2,627 with two "winners" for `exists` plus `create`, 0 for `create_new` ✅[^lab].
@@ -102,10 +102,11 @@ if !status.success() { return Err(format!("tar failed: {status}").into()); }
 - Check `ExitStatus::success()` and `wait()` every child ✅[^command]. [rule-candidate]
 
 ## Verification status
-- Verified: 59 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 60 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - Lab: experiments I1 to I11 in [best-practices-lab-deep-dive.md](best-practices-lab-deep-dive.md) §4.2, run on 2026-12-01 in `rustlab-bp:1` (Rust 1.100.0, Linux 7.2.12 aarch64, overlay file system), with `/proc/self/io` and `strace -c`; scripts and raw output there. [^lab]
+- Re-run: on 2026-12-02 in `rustlab-bp:1` (Rust 1.100.0), the lab's `run_io.sh` again (every count as in the lab), and a new program in which two threads each replace a 64 KiB file 1,000 times with `fs::write` to a temporary file plus `fs::rename` while a third reads it: three runs with one fixed temporary name, 338 of 8,057, 508 of 6,930 and 59 of 4,592 reads saw a partial or mixed file; with one temporary name per thread, 0 of 12,052, 10,320 and 9,852. [^rerun]
 - [Stdout](https://doc.rust-lang.org/std/io/struct.Stdout.html) — Rust standard library 1.100.1, living. Rank 1. Backs: Lookup notes `RB-I1`. [^stdout]
 - [BufWriter](https://doc.rust-lang.org/std/io/struct.BufWriter.html) — Rust standard library 1.100.1, living. Rank 1. Backs: Catalog `RB-I2`, Lookup notes. [^bufwriter]
 - [BufReader](https://doc.rust-lang.org/std/io/struct.BufReader.html) — Rust standard library 1.100.1, living. Rank 1. Backs: Lookup notes `RB-I3`. [^bufreader]

@@ -3,15 +3,15 @@ schema: deep-dive/v1
 topic: rust/best-practices
 status: verified
 applies-to: ["Rust 1.100.0, edition 2024 (stable 1.100.1 of 2026-11-27 changes only Iterator type inference)", "Linux 7.2 aarch64 in an OrbStack virtual machine on an Apple M2: 8 CPUs, 8 GiB, vm.overcommit_memory = 1", "serde_json 1.0.154, tokio 1.54.1, cargo-deny 0.22.2"]
-last-updated: 2026-12-01
-last-verified: 2026-12-01
+last-updated: 2026-12-02
+last-verified: 2026-12-02
 synthesized-into:
-  - { path: rust/best-practices/memory-and-allocation.md, on: 2026-12-01 }
-  - { path: rust/best-practices/io-files-and-processes.md, on: 2026-12-01 }
-  - { path: rust/best-practices/untrusted-input-and-secrets.md, on: 2026-12-01 }
-  - { path: rust/best-practices/lints-formatting-and-ci.md, on: 2026-12-01 }
-  - { path: rust/best-practices/dependencies-and-releases.md, on: 2026-12-01 }
-  - { path: rust/best-practices/tests-and-documentation.md, on: 2026-12-01 }
+  - { path: rust/best-practices/memory-and-allocation.md, on: 2026-12-02 }
+  - { path: rust/best-practices/io-files-and-processes.md, on: 2026-12-02 }
+  - { path: rust/best-practices/untrusted-input-and-secrets.md, on: 2026-12-02 }
+  - { path: rust/best-practices/lints-formatting-and-ci.md, on: 2026-12-02 }
+  - { path: rust/best-practices/dependencies-and-releases.md, on: 2026-12-02 }
+  - { path: rust/best-practices/tests-and-documentation.md, on: 2026-12-02 }
 ranked-sources: true
 tags: [rust, best-practices, lab, allocation, clone_from, collect, sort, bufwriter, fsync, rename, create_new, command, overcommit, try_reserve, serde_json, path-traversal, clippy, lints, rustfmt, rustdoc, cargo-deny, rust-version, doctests, coverage]
 ---
@@ -19,7 +19,7 @@ tags: [rust, best-practices, lab, allocation, clone_from, collect, sort, bufwrit
 # Rust best practices lab: memory, I/O, untrusted input, lints, dependencies and tests
 
 ## Summary
-**TL;DR:** Fifty-two experiments run in one Rust 1.100.0 lab, each a small program whose output decides whether a common piece of Rust advice holds, and under which conditions. Most advice held and now carries numbers: `clone_from` cut 100,100 allocations to 1,001, a `BufWriter` cut 100,000 `write` calls to 193, and a temporary file plus `rename` stopped 18,930 torn reads. Some advice did not hold on this version: `to_string` on `&&str` is no longer slower, and `try_reserve` did not stop an out-of-memory kill under memory overcommit. Others hold on nightly only: `compile_fail` error codes in doctests are checked only there.
+**TL;DR:** Fifty-two experiments run in one Rust 1.100.0 lab, each a small program whose output decides whether a common piece of Rust advice holds, and under which conditions. Most advice held and now carries numbers: `clone_from` cut 100,100 allocations to 1,001, a `BufWriter` cut 100,000 `write` calls to 193, and a temporary file plus `rename` stopped 18,930 torn reads. Some advice no longer holds: `to_string` on `&&str` has not been slower since Rust 1.82 ✅[^clippy-lints], and `try_reserve` did not stop an out-of-memory kill in a memory-limited container ✅[^lab]. Others hold on nightly only: `compile_fail` error codes in doctests are checked only there.
 **Use this when:** you want the evidence behind a practice in the `rust/best-practices/` catalogs, want to re-run one of its experiments, or meet advice that the lab found outdated (§6).
 **Depth:** the lab set-up and its measuring tools; every script, command and raw output; memory and allocation (9 experiments), files, I/O and processes (11), untrusted input and secrets (10), lints, formatting and documentation builds (10), dependencies (4), tests and documentation (8); the official statement behind each mechanism; the advice the lab overturned or narrowed.
 
@@ -55,8 +55,8 @@ Terms used throughout:
 | Linux | 7.2.12, aarch64, 8 CPUs, 8 GiB, `vm.overcommit_memory = 1`, container root on an `overlay` file system ✅[^lab] |
 | Image | `rustlab-bp:1`: the Rust 1.100.0 lab image `rustlab:1` (described in `linux/lab-setup.md`) plus `strace`, `procps`, `git` and `ca-certificates` ✅[^lab] |
 | Toolchains | rustc and cargo 1.100.0, clippy 0.1.100, rustfmt 1.11.0, rustc 1.102.0-nightly (2026-11-23) ✅[^lab] |
-| Crates | serde_json 1.0.154, tokio 1.54.1 with `test-util`, smallvec 1.6.0 (deliberately vulnerable), itoa 1, cargo-deny 0.22.2 built with `cargo install --locked` ✅[^lab] |
-| Dates and load | Run on 2026-12-01 (UTC+7) between 01:00 and 07:11; the host's one-minute load average, printed at the start and end of the memory, I/O and untrusted-input outputs, was 6.3 to 11.7, because other containers ran; timings are therefore quoted as ranges and none of the conclusions rests on a single timing ✅[^lab] |
+| Crates | serde_json 1.0.154, tokio 1.54.1 with `test-util`, smallvec 1.6.0 (deliberately vulnerable), itoa 1, cargo-deny 0.22.2 built with `cargo install --locked` ✅[^lab]; cargo-deny is not part of the `rustlab-bp:1` image ✅[^rerun] |
+| Dates and load | Run on 2026-12-01 (UTC+7) between 00:58 and 07:11; the host's one-minute load average, printed at the start and end of the memory, I/O and untrusted-input outputs, was 5.9 to 11.7, because other containers ran; timings are therefore quoted as ranges and none of the conclusions rests on a single timing ✅[^lab] |
 | Current stable | 1.100.1 was released on 2026-11-27 to fix a regression in `Iterator` type inference; none of the experiments touch it ✅[^rel-1001] |
 
 `image/Dockerfile`:
@@ -124,12 +124,12 @@ The mechanisms behind the findings, as their official sources state them; §4 sh
 |---|---|---|
 | Memory | `a.clone_from(&b)` behaves like `a = b.clone()` but "can be overridden to reuse the resources of `a`" | ✅[^clone] |
 | Memory | `Vec`'s `FromIterator` may run "in-place on the original allocation backing the iterator"; the section says it covers implementation details exempt from stability guarantees | ✅[^vec-collect] |
-| Memory | Stable `sort` allocates nothing for short slices, `self.len()` elements for medium ones and clamps at `self.len() / 2`; in the 1.100.0 source the buffer length is `max(len - len / 2, min(len, 8_000_000 / size_of::<T>()))`, served from a 4 KiB stack buffer when it fits; `sort_unstable` does not allocate | ✅[^slice] ✅[^sort-src] |
-| Memory | `ToString` is specialized for `str`, `String`, `Cow<str>` and `&str` up to twelve `&` levels: each builds the `String` from the `&str` directly | ✅[^string-src] |
+| Memory | Stable `sort` allocates nothing for short slices, `self.len()` elements for medium ones and clamps at `self.len() / 2`; in the 1.100.0 source slices of up to 20 elements use insertion sort with no buffer, and longer ones get `max(len - len / 2, min(len, 8_000_000 / size_of::<T>()), 48)` elements (48 is `SMALL_SORT_GENERAL_SCRATCH_LEN`), served from a 4 KiB stack buffer when it fits; `sort_unstable` does not allocate | ✅[^slice] ✅[^sort-src] ✅[^smallsort-src] |
+| Memory | `ToString` is specialized for `str`, `String`, `Cow<str>` and `&str` up to twelve `&` levels: each builds the `String` from the `&str` directly; `str` has been specialized since Rust 1.9, `String` and `Cow<str>` since 1.17 | ✅[^string-src] ✅[^rel-notes] |
 | Memory | `Arc<str>` comes from `String`; cloning an `Arc` points at the same allocation and only increases a count | ✅[^arc] |
 | I/O | `BufWriter` turns many small writes into few system calls; errors while it flushes on drop are ignored, so flush it first | ✅[^bufwriter] |
 | I/O | `BufReader` helps programs that make small, repeated reads | ✅[^bufreader] |
-| I/O | Stdout is a shared buffer behind a mutex, line-buffered when connected to a terminal; the page says nothing about other targets | ✅[^stdout] |
+| I/O | Stdout is a shared buffer behind a mutex, line-buffered when connected to a terminal; the page says nothing about other targets; the 1.100.0 source wraps stdout in a `LineWriter` for every target, with a FIXME saying it should depend on whether stdout is a terminal | ✅[^stdout] ✅[^stdio-src] |
 | I/O | `File` has no buffer, so `flush` is a no-op on Unix and Windows; `sync_all` and `sync_data` reach the disk | ✅[^file] |
 | I/O | `rename` replaces the target if it exists; on Linux the replacement is atomic, and making a new directory entry durable needs an `fsync` of the directory | ✅[^rename] ✅[^man-rename] ✅[^man-fsync] |
 | I/O | `create_new` is atomic, closing the gap between "check that it does not exist" and "create" | ✅[^create-new] |
@@ -139,7 +139,7 @@ The mechanisms behind the findings, as their official sources state them; §4 sh
 | Untrusted input | `with_capacity` panics above `isize::MAX` bytes; `try_reserve` returns an error for an overflow or an allocator failure; `handle_alloc_error`'s default prints a message and aborts, which is the message the lab's allocation failures printed | ✅[^vec] ✅[^alloc-err] |
 | Untrusted input | `Path::join` with an absolute path replaces the base | ✅[^path] |
 | Untrusted input | `Read::take(n)` reads at most `n` bytes | ✅[^take] |
-| Untrusted input | serde_json starts each parse with `remaining_depth: 128`; `disable_recursion_limit` removes it and leaves stack overflow to the caller | ✅[^serde-json-src] ✅[^serde-json] |
+| Untrusted input | serde_json starts each parse with `remaining_depth: 128`; `disable_recursion_limit` (behind the `unbounded_depth` feature) removes it and leaves stack overflow to the caller | ✅[^serde-json-src] ✅[^serde-json] |
 | Untrusted input | Derived `Debug` prints every field's name and value | ✅[^debug] |
 | Untrusted input | `overflow-checks` is `true` in the `dev` profile and `false` in `release` | ✅[^profiles] |
 | Untrusted input | `forbid` cannot be lowered by a later attribute; `unsafe_code` flags `unsafe` blocks and similar | ✅[^levels] ✅[^unsafe-code] |
@@ -152,16 +152,16 @@ The mechanisms behind the findings, as their official sources state them; §4 sh
 | Lints | Clippy's MSRV-aware lints default their `msrv` to `rust-version` in `Cargo.toml` | ✅[^clippy-lints] |
 | Formatting | `rustfmt --check` exits 1 when it would change something; `cargo fmt` takes the style edition from the `edition` key | ✅[^rustfmt] ✅[^rustfmt-config] |
 | Docs | `rustdoc::broken_intra_doc_links` warns by default | ✅[^rustdoc-lints] |
-| Dependencies | `--locked` fails when the lock file is missing or would change; `cargo install` uses the package's `Cargo.lock` by default | ✅[^cargo-build] ✅[^cargo-install] |
+| Dependencies | `--locked` fails when the lock file is missing or would change; since Cargo 1.100.0 `cargo install` uses the package's `Cargo.lock` by default and `--locked` is a no-op for it | ✅[^cargo-build] ✅[^cargo-install] ✅[^rel-notes] |
 | Dependencies | A toolchain older than `rust-version` is an error unless `--ignore-rust-version`; resolver `"3"` (the edition 2024 default) changes `incompatible-rust-versions` to `fallback` | ✅[^rust-version] ✅[^resolver] |
 | Dependencies | An optional dependency defines an implicit feature of the same name unless `dep:` names it in `[features]` | ✅[^features] |
 | Dependencies | cargo-deny checks advisories, bans, licenses and sources; RustSec is the advisory database | ✅[^cargo-deny] ✅[^rustsec] |
-| Dependencies | Adding a public field to an all-public struct, or a variant to an exhaustive enum, is a major change; adding `#[non_exhaustive]` to an existing item is major too | ✅[^semver] |
+| Dependencies | Adding a public field to an all-public struct, or a variant to an exhaustive enum, is a major change; adding `#[non_exhaustive]` to an existing enum, variant, or struct with no private fields is major too | ✅[^semver] |
 | Tests | `#[track_caller]` lets code inside a function see the location of the topmost tracked call | ✅[^track-caller] |
-| Tests | Doctests can use `?` when they end with `Ok::<(), E>(())`; `compile_fail` blocks pass when compilation fails | ✅[^doctests] |
+| Tests | Doctests can use `?` when they end with `Ok::<(), E>(())`; `compile_fail` blocks pass when compilation fails; an error code after `compile_fail` is a nightly-only feature | ✅[^doctests] ✅[^rustdoc-unstable] |
 | Tests | `#[doc = include_str!(…)]` includes an external file as documentation | ✅[^doc-attr] |
 | Tests | With paused time, the runtime advances the clock to the next timer when it has no work; `start_paused` needs `test-util` | ✅[^tokio-pause] ✅[^tokio-test] |
-| Tests | `-C instrument-coverage`, `LLVM_PROFILE_FILE`, `llvm-profdata merge`, `llvm-cov report`; Cargo's new build-directory layout was stabilized in 1.100.0 | ✅[^coverage] ✅[^stabilized] |
+| Tests | `-C instrument-coverage`, `LLVM_PROFILE_FILE`, `llvm-profdata merge`, `llvm-cov report`; Cargo's new build-directory layout was stabilized in 1.100.0, and its release notes say the layout is not a stable interface | ✅[^coverage] ✅[^stabilized] ✅[^rel-notes] |
 
 ## 4. Worked examples
 
@@ -180,11 +180,11 @@ Every program was compiled with `rustc --edition 2024 -O` (single files) or `car
 | M6 | Shared and frozen strings | `String` 24 bytes; `Box<str>`, `Arc<str>`, `Rc<str>`, `Option<Arc<str>>` 16; 1,000 clones of a `String`: 1,001 allocations; of an `Arc<str>`: 1 (the `Vec`) and a strong count of 1,001; `into_boxed_str` on a `String` of length 3 and capacity 100: one `realloc` |
 | M7 | An enum with one large variant | `enum Msg { Ping, Ack(u32), Frame([u8; 1024]) }`: 1,028 bytes; with `Frame(Box<[u8; 1024]>)`: 16; 1,000 `Ack` messages: 1,028,000 versus 16,000 bytes; Clippy's `large_enum_variant` warned by default |
 | M8 | Stable versus unstable sort of `u64` | `sort`: 0 heap allocations at 20 and 21 elements, `n × 8` bytes at 1,000, 100,000 and 1,000,000 elements, 8,000,000 bytes at 2,000,000 and 40,000,000 (= `n / 2 × 8`) at 10,000,000, as the source's formula gives (up to 512 `u64` fit the 4 KiB stack buffer; sizes between 21 and 1,000 were not run); `sort_unstable`: 0 at every size; `sort_by_cached_key` with a `to_string` key: 1,000,001 allocations |
-| M9 | `to_string`, `to_owned`, `String::from`, `format!` on `&str` | One allocation each; the assembly defines `via_to_string = via_to_owned` (one function under two names); on `&&str` and `&&&str` the code calls `malloc` and `memcpy` directly, with no formatting machinery; `format!("{s}")` calls `alloc::fmt::format::format_inner` and took about twice as long (21 against 10 to 14 ns per call on the quieter run) |
+| M9 | `to_string` (on `&str`, `&&str` and `&&&str`), `to_owned` and `format!` on `&str` | One allocation each; the assembly defines `via_to_string = via_to_owned` (one function under two names); on `&&str` and `&&&str` the code calls `malloc` and `memcpy` directly, with no formatting machinery; `format!("{s}")` calls `alloc::fmt::format::format_inner` and took about twice as long (20 to 21 against 9.7 to 14 ns per call on the quieter run) |
 
 M5's spread is load, not method: in the second run (host load 5.9 at its end, the last line of its output below) `vec![1u8; n]` took 36 to 54 ms, and in the final run (load 6 to 12) 270 ms to 1.1 s; `vec![0u8; n]` stayed below 160 µs in both, because a zeroed request is served with fresh pages that the kernel fills on first touch, which is why the first read paid 33 to 191 ms. The Rust docs do not document the zeroed fast path (the `vec!` page only says it clones the element ✅[^vec-macro]), so it is a measured property of this build.
 
-Clippy (`clippy-driver` with `pedantic` and `restriction` enabled on purpose) named the forms of M1, M2, M7 and M9: `assigning_clones` and `format_push_string` (both `pedantic`), `large_enum_variant` and `useless_format` (on by default), `str_to_string` (`restriction`) ✅[^lab]. `#![warn(clippy::inefficient_to_string)]` did not fire on `.to_string()` of a `&&str` ✅[^lab], consistent with the specialization in the source ✅[^string-src].
+Clippy (`clippy-driver` with `pedantic` and `restriction` enabled on purpose) named the forms of M1, M2, M7 and M9: `assigning_clones` and `format_push_string` (both `pedantic`), `large_enum_variant` and `useless_format` (on by default), `str_to_string` (`restriction`) ✅[^lab]. `#![warn(clippy::inefficient_to_string)]` did not fire on `.to_string()` of a `&&str` ✅[^lab], consistent with the specialization in the source ✅[^string-src]. The lint follows the crate's minimum supported Rust version: Clippy says the slow path exists "before Rust 1.82.0" and that its `msrv` defaults to `rust-version` ✅[^clippy-lints], and in the re-run the same code warned "calling `to_string` on `&&str`" with `rust-version = "1.81"` and stayed silent with `"1.82"` ✅[^rerun].
 
 <details><summary>Memory programs</summary>
 
@@ -471,6 +471,8 @@ echo "=== clippy-driver its.rs with #![warn(clippy::inefficient_to_string)]"; cl
 
 <details><summary>Memory output, final run (`docker run --rm -v "$PWD:/lab" -w /lab rustlab-bp:1 sh run_mem_final.sh`)</summary>
 
+Compiled as listed, `m1`, `m2`, `m3`, `m4` and `m6` (which use `report`, not `measure!`) also print `warning: unused macro definition: measure` and `warning: 1 warning emitted`, and `run_mem_final.sh` keeps those lines; they are not in the output below. A re-run of the files as listed matched every other count, message and assembly line ✅[^rerun].
+
 ```text
  7:10  up 2 days, 22:06, 1 user, load averages: 6.29 5.06 4.02
 === m1_clone_from
@@ -676,9 +678,11 @@ The two `via_` symbols in the assembly of `m9b_to_string.rs` (`grep -n` on the `
 | I10 | Exit codes and missing programs | `Command::new("false").status()`: `Ok(ExitStatus(unix_wait_status(256)))`, `success()` false; a missing program: `Err(NotFound)`; `output()` of `exit 3`: `Ok` with `code() == Some(3)` and both streams captured |
 | I11 | Dropping a `Child` without waiting | After 300 ms the child was in state `Z` (zombie); after `wait()` its `/proc` entry was gone |
 
-The I1 result goes past the docs: the `Stdout` page promises line buffering for a terminal and is silent about other targets ✅[^stdout], and in this build stdout stayed line-buffered for a file and a pipe too ✅[^lab]. Locking stdout once did not reduce the system calls (113.2 against 112.8 ms to a file, 36.3 against 27.9 ms to a pipe); the Performance Book notes that `println!` locks stdout on every call and recommends both locking and buffering ✅[^perf-io].
+The I1 result goes past the docs: the `Stdout` page promises line buffering for a terminal and is silent about other targets ✅[^stdout], and in this build stdout stayed line-buffered for a file and a pipe too ✅[^lab], as the source predicts: it wraps stdout in a `LineWriter` for every target, under a FIXME saying the choice should depend on whether stdout is a terminal ✅[^stdio-src]. Locking stdout once did not reduce the system calls (113.2 against 112.8 ms to a file, 36.3 against 27.9 ms to a pipe); the Performance Book notes that `println!` locks stdout on every call and recommends both locking and buffering ✅[^perf-io].
 
 <details><summary>I/O and process programs</summary>
+
+`io/` also holds a copy of `mem/count_alloc.rs`, which `i4_read_whole.rs` includes.
 
 `io/i1_stdout.rs`:
 ```rust
@@ -986,12 +990,12 @@ overlay        overlay  210G   28G  182G  14% /
 | S4 | `Path::join` with names from users | `"/var/lib/app/secret.key"` replaced the base; `"../../var/lib/app/secret.key"` and `"a/../../x"` were kept and climb out of `/srv/uploads`; a check that allows only `Component::Normal` and `CurDir` rejected all three; `PathBuf::push("/tmp/x")` replaced the path |
 | S5 | A file name containing `; echo second-command-ran` | As one `Command::arg`: printed literally; pasted into `sh -c "echo {input}"`: the second command ran; passed to `sh -c 'echo "$1"' sh <input>`: printed literally |
 | S6 | `#[derive(Debug)]` on a login struct | Printed `password: "s3cr3t-value"`; with the field wrapped in a `Secret<T>` whose `Debug` writes `[REDACTED]`: `password: [REDACTED]`, while the code could still read the value |
-| S7 | Overflow checks in release | `255u8 + 1` with `-O`: printed 0; with `-C overflow-checks=on` or `overflow-checks = true` in `[profile.release]`: panic "attempt to add with overflow", exit 101. A loop summing 50,000,000 `u32` into a `u64`: 5.0 to 15.6 ms without checks, 16.6 to 20.2 ms with them (final run; 9.4 to 22.9 against 27.7 to 32.7 ms in the first run, whose output follows the final one) |
+| S7 | Overflow checks in release | `255u8 + 1` with `-O`: printed 0; with `-C overflow-checks=on` or `overflow-checks = true` in `[profile.release]`: panic "attempt to add with overflow", exit 101. A loop summing 50,000,000 `u32` into a `u64`: 5.0 to 15.6 ms without checks, 16.6 to 20.2 ms with them (final run, host load 9.5; 9.4 to 22.9 against 27.7 to 32.7 ms in the first run, whose output follows the final one). A quieter re-run on 2026-12-02 (host load 4.5 to 5.2, four passes of three rounds) gave 3.7 to 4.1 ms without checks against 16.0 to 19.0 ms with them, after one slow first round in each form (24.1 and 90.3 ms) ✅[^rerun]. These times vary with load; under load the unchecked loop varied most (5.0 to 15.6 ms in the final run, against 16.6 to 20.2 ms with checks) |
 | S8 | `#![forbid(unsafe_code)]` | An `unsafe` block: "error: usage of an `unsafe` block"; an inner `#[allow(unsafe_code)]`: `error[E0453]: allow(unsafe_code) incompatible with previous forbid` |
 | S9 | `std::random::random` on stable 1.100 | `error[E0658]: use of unstable library feature random` (tracking issue 130703) |
 | S10 | `read_to_end` through `take(1 MiB + 1)` | An endless source (`io::repeat`): `Err(InvalidData, "body larger than 1048576 bytes")`; a 12-byte source: `Ok(12)` |
 
-The S2 result depends on the kernel setting: with `vm.overcommit_memory = 1` the kernel grants any amount of address space, so the allocator reported no failure for any size it could map, and the process was killed only when the pages were touched ✅[^lab]. The other overcommit modes (`0`, heuristic, the Linux default; `2`, strict) were not run here.
+The S2 results have two causes. The 1 TiB results depend on the kernel setting: with `vm.overcommit_memory = 1` the kernel grants any amount of address space, so the allocator reported no failure for any size it could map ✅[^lab], while the heuristic mode `0` refuses "obvious overcommits" ✅[^overcommit]. The 256 MiB container result does not come from that setting, which is system-wide: mode `2` caps the whole system's commit at swap plus 50% of RAM, and mode `0` refuses only obvious overcommits ✅[^overcommit] (here 7.8 GiB of RAM, 8.8 GiB of swap and a mode-`2` `CommitLimit` of 12.7 GiB ✅[^rerun]), whereas a container's memory limit acts on memory usage and invokes the OOM killer when usage reaches it ✅[^cgroup-v2]; reserving 1 GiB was not usage, so `try_reserve` returned `Ok` and the process was killed only when the pages were touched ✅[^lab]. The other overcommit modes (`0`, heuristic, the Linux default; `2`, strict) were not run here.
 
 <details><summary>Untrusted-input programs</summary>
 
@@ -1499,13 +1503,15 @@ exit=0
 | L3 | `#![warn(clippy::restriction)]` | `clippy::blanket_clippy_restriction_lints` warned, then lints such as `missing_inline_in_public_items` and `implicit_return` fired on a one-line function |
 | L4 | `#[expect(clippy::cast_possible_truncation, reason = …)]` on code that no longer casts | "this lint expectation is unfulfilled" (warning); an expectation that matched stayed silent |
 | L5 | Clippy with and without `--all-targets` | Lints in `#[cfg(test)]` code (`len_zero`, `useless_vec`) appeared only with `--all-targets`; with `-- -D warnings` the run failed with exit 101 |
-| L6 | Failing a build on warnings | Setting `RUSTFLAGS="-D warnings"` recompiled the crate (switching back reused the earlier build); `--config 'build.warnings="deny"'` failed the build ("warnings are denied by `build.warnings` configuration") without recompiling |
+| L6 | Failing a build on warnings | Setting `RUSTFLAGS="-D warnings"` recompiled the crate (switching back reused the earlier build); `--config 'build.warnings="deny"'` failed the build ("warnings are denied by `build.warnings` configuration") without recompiling. The warning it denied was Cargo's own `missing_lints_inheritance`, which `RUSTFLAGS="-D warnings"` did not turn into an error: that build of `lib_b` succeeded ✅[^rerun]. On a crate with an unused variable, `build.warnings="deny"` also failed without recompiling ✅[^rerun] |
 | L7 | `rust-version` and Clippy | Edition 2024 with `rust-version = "1.70"`: manifest error, edition 2024 needs 1.85; edition 2021: `(a + b - 1) / b` was not flagged at 1.70, `manual_div_ceil` fired at 1.80, and `manual_is_multiple_of` joined at 1.87 |
 | L8 | `cargo fmt --check` | Exit 1 with a diff; under edition 2024 `use` lists sort `x1, x2, x10`, and with `style_edition = "2021"` in `rustfmt.toml` they sort `x1, x10, x2` |
 | L9 | A broken intra-doc link (`[`Missing`]`) | `cargo doc`: a warning and exit 0; `RUSTDOCFLAGS="-D warnings" cargo doc`: exit 101 |
-| L10 | An unused dependency (`itoa`) | Cargo itself warned "unused dependency `itoa`" (`cargo::unused_dependencies`, warn by default); `[lints.cargo] unused_dependencies = "allow"` silenced it |
+| L10 | An unused dependency (`itoa`) | Cargo itself warned "unused dependency `itoa`" (`cargo::unused_dependencies`, warn by default); `[lints.cargo] unused_dependencies = "allow"` silenced it. The source's `#![warn(unused_crate_dependencies)]` added nothing of its own: Cargo ran rustc with `--force-warn=unused_crate_dependencies` and `--json=…,unused-externs-silent` and reported the result as its own lint, so with that lint allowed nothing was printed ✅[^rerun] |
 
 <details><summary>Lint projects and scripts</summary>
+
+Not listed below: `lint/ws/lib_b/src/lib.rs`, a copy of `lib_a/src/lib.rs` (the L1 and L5 output points into it at the same lines); the manifests of `prio`, `blanket`, `fmt` and `docs` (package `docslab`) and `prio/src/lib.rs`, on which no result depends. The re-run used a copy of `lib_a/src/lib.rs` and minimal versions of the others, and reproduced the output line for line ✅[^rerun].
 
 `lint/ws/Cargo.toml`:
 ```toml
@@ -1827,6 +1833,8 @@ help: to clarify your intent to not inherit, add:
 
 <details><summary>Dependency projects and scripts</summary>
 
+Each project also has a `src/lib.rs`; only `feat`'s matters and is listed. D4 ran `cargo deny check advisories` in `vuln/` with the cargo-deny 0.22.2 binary, which is not part of `rustlab-bp:1` ✅[^rerun]; its script is not kept.
+
 `deps/locked/Cargo.toml`:
 ```toml
 [package]
@@ -1845,7 +1853,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.101"
 ```
-`deps/feat/Cargo.toml`:
+`deps/feat/Cargo.toml`, as it is before `run_deps.sh` runs (the script appends `[features] fast-format = ["dep:itoa"]` itself for the second half of D3):
 ```toml
 [package]
 name = "feat"
@@ -1854,9 +1862,6 @@ edition = "2024"
 
 [dependencies]
 itoa = { version = "1", optional = true }
-
-[features]
-fast-format = ["dep:itoa"]
 ```
 `deps/feat/src/lib.rs`:
 ```rust
@@ -1929,7 +1934,7 @@ error[vulnerability]: Buffer overflow in SmallVec::insert_many
      
     The flaw was corrected in smallvec 0.6.14 and 1.6.1, by ensuring that additional space is always reserved for each item inserted.  The fix also simplified the implementation of `insert_many` to use less unsafe code, so it is easier to verify its correctness.
     
-    Thank you to Yechan Bae ([@Qwaz](https://github.com/Qwaz)) and the Rust group at Georgia Tech’s SSLab for finding and reporting this bug.
+    [credit line omitted]
   ├ Announcement: https://github.com/servo/rust-smallvec/issues/252
   ├ 1 dependent has version requirements that preclude updating:
   ├ vuln = 0.1.0
@@ -1960,9 +1965,9 @@ exit=1
 | T5 | `#![doc = include_str!("../README.md")]` | A README example asserting `2 + 2 == 5` failed `cargo test --doc` |
 | T6 | Clippy `missing_errors_doc` and `missing_panics_doc` | Both fired on public functions that return `Result` or call `unwrap` without `# Errors` or `# Panics` sections |
 | T7 | Tokio's paused clock | `#[tokio::test(start_paused = true)]`: a 3,600 s `timeout` fired after 35 µs of wall time; a real 2 s sleep took 2.0055 s |
-| T8 | Coverage | `RUSTFLAGS="-C instrument-coverage"` with `LLVM_PROFILE_FILE`, `llvm-profdata merge -sparse` and `llvm-cov report`: 12.66% of regions for one test of `classify`. The first attempt looked for the test binary in `<target>/debug/deps/` and found nothing ("cannot access …/debug/deps/testlab-*"); Cargo 1.100, whose new build-directory layout is stable since 1.100.0 ✅[^stabilized], put it in `<target>/debug/build/testlab/<hash>/out/`, so the second attempt took the path from Cargo's `Running unittests …` line |
+| T8 | Coverage | `RUSTFLAGS="-C instrument-coverage"` with `LLVM_PROFILE_FILE`, `llvm-profdata merge -sparse` and `llvm-cov report`: 12.66% of regions for one test of `classify`. The first attempt looked for the test binary in `<target>/debug/deps/` and found nothing ("cannot access …/debug/deps/testlab-*"); Cargo 1.100, which made a new build-directory layout the default ✅[^stabilized] (its release notes say the layout is not a stable interface ✅[^rel-notes]), put it in `<target>/debug/build/testlab/<hash>/out/`, so the second attempt took the path from Cargo's `Running unittests …` line |
 
-The rustdoc book documents `compile_fail` but not the error-code suffix ✅[^doctests]; T3 is therefore measured behaviour only. cargo-nextest does not run doctests; its home page says to run `cargo test --doc` separately ✅[^nextest].
+The rustdoc book documents `compile_fail` in its chapter on documentation tests ✅[^doctests], and the error-code suffix only as a nightly feature, adding that on stable such a block is "interpreted as plain text" ✅[^rustdoc-unstable]. On stable 1.100.0 the blocks, whose error codes follow `compile_fail` (`compile_fail,E0599` and `compile_fail,E0308`), still ran as `compile_fail` and the error codes were ignored: `cargo test --doc -- Conn` passed all four on stable, and nightly failed the `E0308` one ✅[^lab] ✅[^rerun]. With the error code first (`E0308,compile_fail`), stable did not run the block at all, which is the book's "plain text" case, and nightly ran and failed it ✅[^rerun]. cargo-nextest does not run doctests; its home page says to run `cargo test --doc` separately ✅[^nextest].
 
 <details><summary>Test project and scripts</summary>
 
@@ -2295,14 +2300,14 @@ What each finding depends on, so it can be re-checked on another set-up:
 |---|---|---|
 | Allocation counts (M1–M9, I4) | The std implementation of 1.100.0 ✅[^lab]; in-place `collect` and sort buffer sizes are documented as implementation details ✅[^vec-collect] ✅[^slice] | A later std changes the algorithm; re-run the counting allocator |
 | `to_string` specialization (M9) | `to_string_str!` in `alloc/src/string.rs` ✅[^string-src] | A type outside that list (for example a user type with `Display`) goes through `format_inner` |
-| Stdout line buffering on pipes and files (I1) | Measured only; the docs speak of terminals ✅[^stdout] | Another std version or platform |
+| Stdout line buffering on pipes and files (I1) | The `LineWriter` that the 1.100.0 source uses for every target ✅[^stdio-src]; the docs speak only of terminals ✅[^stdout] | A std version that resolves the source's FIXME and picks the buffer by whether stdout is a terminal |
 | `fsync` timings (I6) | The `overlay` file system in a virtual machine ✅[^lab] | Other storage gives other times; measure on the target disk |
 | Atomic replace (I7) | POSIX `rename` on one file system ✅[^man-rename] | Temporary file on another file system: `rename` fails instead (`EXDEV`) |
-| Allocation failure behaviour (S1, S2) | `vm.overcommit_memory = 1`, the container's memory limit ✅[^lab] | Overcommit mode `0` or `2`, `ulimit -v`, or a custom allocator (none run here) |
+| Allocation failure behaviour (S1, S2) | The 1 TiB results: `vm.overcommit_memory = 1` ✅[^lab]; the kill in the 256 MiB container: its memory limit, which acts on usage, not on reservations ✅[^cgroup-v2] ✅[^lab] | For the 1 TiB results, overcommit mode `0` or `2` ✅[^overcommit]; for both, `ulimit -v` or a custom allocator (none run here) |
 | serde_json depth (S3) | `remaining_depth: 128` in serde_json 1.0.154 ✅[^serde-json-src] | `disable_recursion_limit`, or another JSON crate |
 | Lint names and levels (L1–L10, T6) | Clippy 0.1.100 and Cargo 1.100.0 ✅[^lab] | Lints move between groups across releases ✅[^clippy-lints] |
-| `compile_fail` error codes (T3) | Checked by nightly rustdoc only, measured ✅[^lab] | A future stable rustdoc |
-| Test binary location (T8) | Cargo 1.100.0's build-directory layout ✅[^lab] ✅[^stabilized] | Read the path from Cargo's output instead of guessing it |
+| `compile_fail` error codes (T3) | Checked by nightly rustdoc only, a nightly-only feature in the rustdoc book ✅[^rustdoc-unstable], measured ✅[^lab]; on stable a block with the code before `compile_fail` is not run at all ✅[^rerun] | A future stable rustdoc |
+| Test binary location (T8) | Cargo 1.100.0's build-directory layout ✅[^lab] ✅[^stabilized], which the release notes call not a stable interface ✅[^rel-notes] | Read the path from Cargo's output instead of guessing it |
 
 ## 6. Trade-offs, pitfalls & misconceptions
 
@@ -2310,18 +2315,18 @@ Advice that the lab overturned, narrowed or found outdated:
 
 | Common advice | What the lab and the sources show | Evidence |
 |---|---|---|
-| "Use `to_owned()` instead of `to_string()` on `&str`; `to_string()` goes through the formatting machinery" | No longer true: std specializes `ToString` for `str` and for `&str` up to twelve references; `to_string` compiled to the same function as `to_owned`. Only `format!("{s}")` still formats (2× the time) | ✅[^string-src] ✅[^lab] |
-| "Clippy's `inefficient_to_string` catches `&&str`" | It did not fire in Clippy 0.1.100 | ✅[^lab] |
+| "Use `to_owned()` instead of `to_string()` on `&str`; `to_string()` goes through the formatting machinery" | No longer true: `ToString` has been specialized for `str` since Rust 1.9 ✅[^rel-notes] and for `&&str` since 1.82 ✅[^clippy-lints]; std 1.100.0 specializes `str` and `&str` up to twelve references; `to_string` compiled to the same function as `to_owned`. Only `format!("{s}")` still formats (2× the time) | ✅[^string-src] ✅[^lab] |
+| "Clippy's `inefficient_to_string` catches `&&str`" | Only when `rust-version` is below 1.82: the lint follows the crate's minimum supported Rust version, so Clippy 0.1.100 stayed silent with no `rust-version` or with 1.82, and warned with 1.81 | ✅[^clippy-lints] ✅[^lab] ✅[^rerun] |
 | "Stdout is block-buffered when piped, so `println!` is fine in pipelines" | 100,000 `println!` calls made 100,000 `write` calls into a pipe and into a file | ✅[^lab] |
 | "Locking stdout makes printing fast" | Locking alone made the same number of `write` calls; the gain came from `BufWriter` (193 calls) | ✅[^lab] ✅[^perf-io] |
 | "`flush()` makes data safe on disk" | On a `File`, `flush` is a no-op; only `sync_all` and `sync_data` issued `fsync` and `fdatasync` | ✅[^file] ✅[^lab] |
-| "`try_reserve` protects a server from huge allocations" | Under overcommit it returned `Ok` for 1 GiB in a 256 MiB container, and the process was killed when it filled the buffer; cap sizes and read through `take` instead | ✅[^lab] |
+| "`try_reserve` protects a server from huge allocations" | In a 256 MiB container it returned `Ok` for 1 GiB, and the process was killed when it filled the buffer, because the container's limit acts on usage, not on reservations; under `vm.overcommit_memory = 1` it also returned `Ok` for 1 TiB; cap sizes and read through `take` instead | ✅[^lab] ✅[^cgroup-v2] |
 | "`catch_unwind` around an allocation makes it safe" | Capacity overflow panics and is caught; an allocator failure aborts the process (exit 134) | ✅[^alloc-err] ✅[^lab] |
-| "`cargo install` ignores `Cargo.lock` unless `--locked`" | Outdated: the Cargo Book now says the package's `Cargo.lock` is used by default, and `--locked` does not change resolution | ✅[^cargo-install] |
-| "`compile_fail,E0xxx` checks the error code" | Only on nightly; on stable 1.100 a block that fails for any reason passes | ✅[^lab] |
-| "Stable `sort` allocates half the slice" | The wording of older docs; in 1.100.0 the buffer is `max(len - len / 2, min(len, 8 MB / element size))` elements, on the stack when it fits in 4 KiB: the whole slice up to 8 MB of data, exactly 8 MB between 8 and 16 MB, half above that | ✅[^slice] ✅[^sort-src] ✅[^lab] |
+| "`cargo install` ignores `Cargo.lock` unless `--locked`" | Outdated since Cargo 1.100.0, whose release notes say `cargo install` now uses the packaged lock file by default and `--locked` becomes a no-op for it; the Cargo Book says the same. On Cargo 1.99 and earlier, keep `--locked` | ✅[^rel-notes] ✅[^cargo-install] |
+| "`compile_fail,E0xxx` checks the error code" | Only on nightly, where the rustdoc book places the feature; on stable 1.100 a block tagged `compile_fail,E0xxx` passes when it fails for any reason, and one tagged `E0xxx,compile_fail` is not run at all | ✅[^rustdoc-unstable] ✅[^lab] ✅[^rerun] |
+| "Stable `sort` allocates half the slice" | The wording of older docs; in 1.100.0 a slice of more than 20 elements gets `max(len - len / 2, min(len, 8 MB / element size), 48)` elements, on the stack when they fit in 4 KiB: the whole slice up to 8 MB of data, exactly 8 MB between 8 and 16 MB, half above that | ✅[^slice] ✅[^sort-src] ✅[^smallsort-src] ✅[^lab] |
 | "`std::random` replaces the `rand` crate" | Nightly-only in 1.100 (`E0658`) | ✅[^random] ✅[^lab] |
-| "Overflow checks are too slow for release" | On a loop that only sums 50,000,000 numbers, each round took 1.3× to 3.3× as long with them (six rounds over two runs); no other code was timed, so the cost elsewhere is unknown, and the `checked_*` methods give the same safety only where they are written | ✅[^lab] |
+| "Overflow checks are too slow for release" | On a loop that only sums 50,000,000 numbers, each round took 1.3× to 3.3× as long with them in the lab's two loaded runs (six rounds; the final run at host load 9.5), and 3.9× to 4.9× in a quieter re-run (host load 4.5 to 5.2; ten rounds, two slow first rounds left out); the times vary with load, and under load the unchecked loop slowed most (5.0 to 15.6 ms against 16.6 to 20.2 ms in the final run), so the loaded ratios understate the cost; no other code was timed, so the cost elsewhere is unknown, and the `checked_*` methods give the same safety only where they are written | ✅[^lab] ✅[^rerun] |
 | "`fs::read` reads the size first" | True in the lab (one exact allocation), but the docs do not promise it | ✅[^fsread] ✅[^lab] |
 
 **Pitfalls met while building the lab itself**, each a practice in miniature:
@@ -2350,6 +2355,7 @@ reserved
 ## References
 - Lab: the programs, run scripts and raw outputs in §2 and §4, run on 2026-12-01 (UTC+7) in `rustlab-bp:1` (Rust 1.100.0, Linux 7.2.12 aarch64 in OrbStack on an Apple M2, 8 CPUs, 8 GiB) as shown in each output block; the host's load average is printed at the start and end of each output. [^lab]
 - Companion lab: `synchronization-patterns-deep-dive.md` §4, the note above its raw output and the doubled `=== y09_lock_props` heading in it; the first `y09` hung and its container was stopped, on 2026-12-01 in the same image. [^sync-lab]
+- Re-run: the §4 programs and scripts as listed (`run_mem_final.sh`, `run_io.sh`, `run_sec_final.sh`, `run_sec3.sh` with `--memory=256m --memory-swap=256m`, `run_lint.sh`, `run_lint2.sh`, `run_deps.sh`, `run_test.sh`, `run_test2.sh`, `run_cov.sh`), re-run on 2026-12-02 in `rustlab-bp:1` (rustc and cargo 1.100.0, clippy 0.1.100, nightly 1.102.0 of 2026-11-23; Linux 7.2.12 aarch64, `/proc/meminfo` `MemTotal` 8,196,284 kB, `SwapTotal` 9,244,852 kB, `CommitLimit` 13,342,992 kB, `vm.overcommit_memory = 1`) as `docker run --rm --network none -e CARGO_NET_OFFLINE=true -v <copy of the rustlab-cargo volume>:/usr/local/cargo/registry -v "$PWD:/lab" -w /lab rustlab-bp:1 sh <script>`. Result: every count, message, exit code and assembly line matched, except the timings (which varied as §4 states) and the unused-macro warnings noted in §4.1; `ls /usr/local/cargo/bin` in the image lists no `cargo-deny`, so D4 was not re-run; `run_deps.sh` with `deps/feat/Cargo.toml` as listed reproduced the D1 to D3 output line for line. Extra runs on the same day: `s6_overflow` in three more passes; `inefficient_to_string` under `cargo clippy` with `rust-version = "1.81"` and `"1.82"`; `cargo build -p lib_b` with `RUSTFLAGS="-D warnings"` (exit 0) and `--config 'build.warnings="deny"'` on a crate with an unused variable (exit 101, nothing recompiled); `cargo test --doc -- Conn` on stable (4 passed) and nightly (`E0308` failed); `cargo build -v` in `lint/unused` (rustc got `--force-warn=unused_crate_dependencies`); a crate with two doctests on code that fails with `E0599`, one tagged `compile_fail,E0308` and one `E0308,compile_fail`: `cargo test --doc` on stable ran only the first ("running 1 test", 1 passed), nightly ran both and failed both ("Some expected error codes were not found: [\"E0308\"]"). [^rerun]
 - [Announcing Rust 1.100.1](https://blog.rust-lang.org/2026/11/27/Rust-1.100.1/) — The Rust Release Team, 2026. Rank 1. Backs: §2, 1.100.1 changes only `Iterator` inference. [^rel-1001]
 - [Clone::clone_from](https://doc.rust-lang.org/std/clone/trait.Clone.html#method.clone_from) — Rust standard library 1.100.1, living. Rank 1. Backs: §3. [^clone]
 - [impl FromIterator for Vec: Allocation behavior](https://doc.rust-lang.org/std/vec/struct.Vec.html#impl-FromIterator%3CT%3E-for-Vec%3CT%3E) — Rust standard library 1.100.1, living. Rank 1. Backs: §3, §5. [^vec-collect]
@@ -2388,7 +2394,7 @@ reserved
 - [Diagnostic attributes: expect](https://doc.rust-lang.org/reference/attributes/diagnostics.html#the-expect-attribute) — The Rust Reference, living. Rank 1. Backs: §3. [^expect]
 - [Announcing Rust 1.81.0](https://blog.rust-lang.org/2024/09/05/Rust-1.81.0/) — The Rust Release Team, 2024. Rank 1. Backs: §3, `expect` stabilized. [^rel-181]
 - [Clippy documentation](https://doc.rust-lang.org/clippy/) — Rust project, living. Rank 1. Backs: §3, lint groups and default levels. [^clippy]
-- [Clippy lints, Rust 1.100.0](https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html) — Clippy project, 2026. Rank 1. Backs: §3, §5, groups and the `msrv` default. [^clippy-lints]
+- [Clippy lints, Rust 1.100.0](https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html) — Clippy project, 2026. Rank 1. Backs: Summary, §3, §4.1, §5, §6, groups, the `msrv` default, and `inefficient_to_string` describing the slow path as "before Rust 1.82.0". [^clippy-lints]
 - [Configuration: build.warnings](https://doc.rust-lang.org/cargo/reference/config.html#buildwarnings) — The Cargo Book, living. Rank 1. Backs: §3. [^build-warnings]
 - [Rust version](https://doc.rust-lang.org/cargo/reference/rust-version.html) — The Cargo Book, living. Rank 1. Backs: §3. [^rust-version]
 - [Dependency resolution: resolver versions](https://doc.rust-lang.org/cargo/reference/resolver.html#resolver-versions) — The Cargo Book, living. Rank 1. Backs: §3. [^resolver]
@@ -2408,6 +2414,12 @@ reserved
 - [tokio::test](https://docs.rs/tokio/1.54.1/tokio/attr.test.html) — Tokio 1.54.1 docs, 2026. Rank 1. Backs: §3, `start_paused` needs `test-util`. [^tokio-test]
 - [Instrumentation-based code coverage](https://doc.rust-lang.org/rustc/instrument-coverage.html) — The rustc book, living. Rank 1. Backs: §3. [^coverage]
 - [cargo-nextest](https://nexte.st/) — nextest project, living. Rank 1. Backs: §4.6, doctests are not run. [^nextest]
+- [Unstable features: error numbers for compile-fail doctests](https://doc.rust-lang.org/rustdoc/unstable-features.html#error-numbers-for-compile-fail-doctests) — The rustdoc book, living. Rank 1. Backs: §3, §4.6, §5, §6, the error-code suffix is nightly-only. [^rustdoc-unstable]
+- [RELEASES.md at 1.100.0](https://github.com/rust-lang/rust/blob/1.100.0/RELEASES.md) — Rust project, 2026. Rank 1. Backs: §3, §4.6, §5, §6, `ToString` specialized for `str` in 1.9.0 and for `String` and `Cow<str>` in 1.17.0; in 1.100.0 `cargo install` uses the packaged lock file and `--locked` is a no-op for it, and the new build-directory layout "is not a stable interface". [^rel-notes]
+- [library/std/src/io/stdio.rs at 1.100.0](https://github.com/rust-lang/rust/blob/1.100.0/library/std/src/io/stdio.rs) — Rust project, 2026. Rank 1. Backs: §3, §4.2, §5, `Stdout` holds a `LineWriter` for every target, with a FIXME. [^stdio-src]
+- [library/core/src/slice/sort/shared/smallsort.rs at 1.100.0](https://github.com/rust-lang/rust/blob/1.100.0/library/core/src/slice/sort/shared/smallsort.rs) — Rust project, 2026. Rank 1. Backs: §3, §6, `SMALL_SORT_GENERAL_SCRATCH_LEN` = 32 + 16. [^smallsort-src]
+- [Overcommit accounting](https://docs.kernel.org/mm/overcommit-accounting.html) — The Linux kernel documentation, living. Rank 1. Backs: §4.3, §5, the three modes and what they compare a request with. [^overcommit]
+- [Control Group v2: memory.max](https://docs.kernel.org/admin-guide/cgroup-v2.html) — The Linux kernel documentation, living. Rank 1. Backs: §4.3, §5, §6, the OOM killer runs when a cgroup's usage reaches its limit. [^cgroup-v2]
 - [I/O](https://nnethercote.github.io/perf-book/io.html) — Nicholas Nethercote and others, The Rust Performance Book, living. Rank 3. Backs: §4.2, §6, lock and buffer stdout. [^perf-io]
 - [#[deny(warnings)]](https://rust-unofficial.github.io/patterns/anti_patterns/deny-warnings.html) — Rust Design Patterns, living. Rank 3. Backs: §3. [^deny-warnings]
 

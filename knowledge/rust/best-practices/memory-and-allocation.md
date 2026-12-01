@@ -4,8 +4,8 @@ type: reference
 topic: rust/best-practices
 status: verified
 applies-to: ["Rust 1.100.0, edition 2024, std on Linux aarch64 (lab of 2026-12-01)", "Clippy 0.1.100"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [rust, best-practices, memory, allocation, clone_from, collect, size_hint, retain, vec-macro, arc-str, box-str, large-enum-variant, sort, to_string]
 derived-from: [rust/best-practices/best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -60,7 +60,7 @@ name_str.clone_into(&mut name); // &str into an existing String
 **Prefer:**
 ```rust
 v.retain(|x| keep(x));                                    // same buffer
-let kept: Vec<_> = v.into_iter().filter(keep).collect();  // reuses v's buffer here
+let mut kept: Vec<_> = v.into_iter().filter(keep).collect();  // reuses v's buffer here
 kept.shrink_to_fit();                                     // only if kept is small and long-lived
 ```
 **Why:** `retain` works in place; collecting from `vec::IntoIter` into the same element type may reuse the source allocation, which std documents as an implementation detail ✅[^vec-collect]. **Evidence:** both forms made 0 allocations, and the result kept capacity 100,000 for 33,334 items; collecting from `iter()` made 1 allocation and 14 reallocations; keeping 100 of 100,000 items held 800,000 bytes until `shrink_to_fit` released them (one `realloc`) ✅[^lab]. Changing the element type (`u64` to `u32`) got a fresh allocation ✅[^lab]. **Exceptions:** a borrowed source must be collected from `iter()`.
@@ -82,10 +82,10 @@ kept.shrink_to_fit();                                     // only if kept is sma
 **Why:** an enum is as large as its largest variant, so every `Ping` and `Ack` in a `Vec<Msg>` pays for a `Frame` ✅[^lab]; the Performance Book gives the same advice ✅[^perf-types]. **Evidence:** 1,028 against 16 bytes; 1,000 `Ack`s: 1,028,000 against 16,000 bytes of buffer ✅[^lab]. Clippy's `large_enum_variant` (perf group, warn by default, threshold 200 bytes) flagged it ✅[^clippy-lints] ✅[^lab]. **Exceptions:** when almost every value is the large variant, boxing adds an allocation each.
 
 ### `RB-M8` Pick the sort by what it allocates
-**Why:** stable `sort` allocates nothing for short slices, the slice's length for medium ones and half the length beyond that ✅[^slice]. In 1.100.0 the buffer holds `max(len - len / 2, min(len, 8_000_000 / size_of::<T>()))` elements and comes from a 4 KiB stack buffer when it fits, which is up to 512 `u64`: the whole slice up to 8 MB of data, exactly 8 MB between 8 and 16 MB, half the slice above that ✅[^sort-src]. `sort_unstable` is in place ✅[^slice]. **Evidence:** `u64`: `sort` 0 heap bytes for 20 and 21 elements (sizes from 22 to 999 were not run), 8,000 for 1,000, 8,000,000 for 1,000,000 and 2,000,000, 40,000,000 for 10,000,000; `sort_unstable` 0 everywhere; `sort_by_cached_key` with a `to_string` key 1,000,001 allocations ✅[^lab]. **Exceptions:** keep `sort` when equal elements must keep their order (records sorted by one field after another).
+**Why:** stable `sort` allocates nothing for short slices, the slice's length for medium ones and half the length beyond that ✅[^slice]. In 1.100.0, slices of up to 20 elements are sorted by insertion with no buffer; longer ones get a buffer of `max(len - len / 2, min(len, 8_000_000 / size_of::<T>()), 48)` elements, which comes from a 4 KiB stack buffer when it fits, which is up to 512 `u64`: the whole slice up to 8 MB of data, exactly 8 MB between 8 and 16 MB, half the slice above that ✅[^sort-src]; the floor of 48 is `SMALL_SORT_GENERAL_SCRATCH_LEN` (32 + 16) ✅[^smallsort-src]. `sort_unstable` is in place ✅[^slice]. **Evidence:** `u64`: `sort` 0 heap bytes for 20 and 21 elements (sizes from 22 to 999 were not run), 8,000 for 1,000, 8,000,000 for 1,000,000 and 2,000,000, 40,000,000 for 10,000,000; `sort_unstable` 0 everywhere; `sort_by_cached_key` with a `to_string` key 1,000,001 allocations ✅[^lab]. **Exceptions:** keep `sort` when equal elements must keep their order (records sorted by one field after another).
 
 ### `RB-M9` `to_string()` on `&str` is not slower than `to_owned()`
-**Why:** std 1.100.0 specializes `ToString` for `str`, `String`, `Cow<str>` and `&str` with up to twelve `&`, building the `String` directly ✅[^string-src]. **Evidence:** the assembly defines `via_to_string = via_to_owned`, one function under two names; `&&str` and `&&&str` called `malloc` and `memcpy` directly; `format!("{s}")` went through `format_inner` and took about twice as long ✅[^lab]. Clippy's `inefficient_to_string` stayed silent on `&&str` ✅[^lab]. **Exceptions:** a user type with only `Display` still formats; write `String::from` or `to_owned` when that reads better, not for speed.
+**Why:** std 1.100.0 specializes `ToString` for `str`, `String`, `Cow<str>` and `&str` with up to twelve `&`, building the `String` directly ✅[^string-src]. **Evidence:** the assembly defines `via_to_string = via_to_owned`, one function under two names; `&&str` and `&&&str` called `malloc` and `memcpy` directly; `format!("{s}")` went through `format_inner` and took about twice as long ✅[^lab]. Clippy's `inefficient_to_string` stayed silent on `&&str` ✅[^lab]; once enabled (it is in `pedantic`, allowed by default), the lint follows `rust-version` and warns only when it is below 1.82, the version before which `&&str` still went through formatting ✅[^lab] ✅[^clippy-lints]. **Exceptions:** a user type with only `Display` still formats; write `String::from` or `to_owned` when that reads better, not for speed.
 
 ## Takeaways
 - Reuse buffers in loops: `clone_from`, `write!`, `retain` and a pre-sized `extend` each removed one allocation per iteration ✅[^lab]. [rule-candidate]
@@ -94,7 +94,7 @@ kept.shrink_to_fit();                                     // only if kept is sma
 - Do not spend review time on `to_string` against `to_owned` for strings ✅[^string-src].
 
 ## Verification status
-- Verified: 57 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 60 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - Lab: experiments M1 to M9 in [best-practices-lab-deep-dive.md](best-practices-lab-deep-dive.md) §4.1, run on 2026-12-01 in `rustlab-bp:1` (Rust 1.100.0, Linux 7.2.12 aarch64, Apple M2), with a counting global allocator; scripts and raw output there. [^lab]
@@ -104,8 +104,9 @@ kept.shrink_to_fit();                                     // only if kept is sma
 - [Arc](https://doc.rust-lang.org/std/sync/struct.Arc.html) — Rust standard library 1.100.1, living. Rank 1. Backs: Catalog `RB-M6`, Lookup notes. [^arc]
 - [Primitive type slice: sort, sort_unstable](https://doc.rust-lang.org/std/primitive.slice.html#method.sort) — Rust standard library 1.100.1, living. Rank 1. Backs: Scope, Catalog `RB-M8`, Lookup notes, Takeaways. [^slice]
 - [library/core/src/slice/sort/stable/mod.rs at 1.100.0](https://github.com/rust-lang/rust/blob/1.100.0/library/core/src/slice/sort/stable/mod.rs) — Rust project, 2026. Rank 1. Backs: Lookup notes `RB-M8`. [^sort-src]
+- [library/core/src/slice/sort/shared/smallsort.rs at 1.100.0](https://github.com/rust-lang/rust/blob/1.100.0/library/core/src/slice/sort/shared/smallsort.rs) — Rust project, 2026. Rank 1. Backs: Lookup notes `RB-M8`, the 48-element floor. [^smallsort-src]
 - [library/alloc/src/string.rs at 1.100.0](https://github.com/rust-lang/rust/blob/1.100.0/library/alloc/src/string.rs) — Rust project, 2026. Rank 1. Backs: Summary, Catalog `RB-M9`, Lookup notes, Takeaways. [^string-src]
-- [Clippy lints, Rust 1.100.0](https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html) — Clippy project, 2026. Rank 1. Backs: Catalog `RB-M2`, `RB-M7`, Lookup notes. [^clippy-lints]
+- [Clippy lints, Rust 1.100.0](https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html) — Clippy project, 2026. Rank 1. Backs: Catalog `RB-M2`, `RB-M7`, Lookup notes, `inefficient_to_string` describing the slow path as "before Rust 1.82.0" and listing it as `pedantic`, allowed by default. [^clippy-lints]
 - [Type sizes](https://nnethercote.github.io/perf-book/type-sizes.html) — Nicholas Nethercote and others, The Rust Performance Book, living. Rank 3. Backs: Lookup notes `RB-M7`. [^perf-types]
 
 ## Related

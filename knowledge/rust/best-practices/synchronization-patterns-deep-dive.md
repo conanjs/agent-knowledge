@@ -2,12 +2,12 @@
 schema: deep-dive/v1
 topic: rust/best-practices
 status: verified
-applies-to: ["Rust 1.100.0, edition 2024", "Linux 7.2 aarch64 in an OrbStack virtual machine on an Apple M2: 8 CPUs, 8 GiB", "tokio 1.54.1, tokio-util 0.7.20, futures 0.3.34, rayon 1.12.0, crossbeam-channel 0.5.17, crossbeam-utils 0.8.23, parking_lot 0.13.0, arc-swap 1.9.5, dashmap 6.2.1, tracing 0.1.44"]
-last-updated: 2026-12-01
-last-verified: 2026-12-01
+applies-to: ["Rust 1.100.0, edition 2024", "Linux 7.2 aarch64 in an OrbStack virtual machine on an Apple M2: 8 CPUs, 8 GiB", "tokio 1.54.1, tokio-util 0.7.20, futures 0.3.34, rayon 1.12.0, crossbeam-channel 0.5.17, crossbeam-utils 0.8.23, parking_lot 0.13.0, arc-swap 1.9.5, dashmap 6.2.1, tracing 0.1.44, tracing-subscriber 0.3.23"]
+last-updated: 2026-12-02
+last-verified: 2026-12-02
 synthesized-into:
-  - { path: rust/best-practices/threads-and-locks.md, on: 2026-12-01 }
-  - { path: rust/best-practices/async-tasks-and-coordination.md, on: 2026-12-01 }
+  - { path: rust/best-practices/threads-and-locks.md, on: 2026-12-02 }
+  - { path: rust/best-practices/async-tasks-and-coordination.md, on: 2026-12-02 }
 ranked-sources: true
 tags: [rust, synchronization, concurrency, channels, backpressure, mpmc, crossbeam, barrier, condvar, rwlock, arc-swap, false-sharing, cachepadded, dashmap, sharding, parking_lot, rayon, available-parallelism, spin-loop, deadlock, tokio, semaphore, notify, cancellation-token, task-tracker, graceful-shutdown, actor, interval, block_in_place, tracing]
 ---
@@ -17,7 +17,7 @@ tags: [rust, synchronization, concurrency, channels, backpressure, mpmc, crossbe
 ## Summary
 **TL;DR:** Twenty-one programs, one per coordination problem, each run in the same Rust 1.100.0 lab: bounded hand-off between threads, worker queues, phases, read-mostly configuration, counters, maps under contention, data parallelism, waiting, and, for async code, concurrency limits, wake-ups, shutdown, state ownership, lock order, timers and tracing. Each pattern comes with the code that ran, its output and the official statement of the semantics it relies on. The strongest effects were structural, not micro-optimizations: an unbounded channel queued 195,010 messages (201,000 KiB more resident memory) where a bounded one held 66; per-thread counters merged at the end took a median 10.4 ms against 338 ms for one shared atomic; a spinning waiter burned a full CPU-second per second where a blocking one used at most 10 ms (the resolution of the CPU clock).
 **Use this when:** you must pick a synchronization tool for a concrete shape of problem, want a working pattern to copy, or need the evidence behind a practice in `threads-and-locks.md` or `async-tasks-and-coordination.md`.
-**Depth:** the six coordination shapes and a decision map; the documented semantics of each tool (std, tokio, tokio-util, futures, rayon, crossbeam, parking_lot, arc-swap, dashmap, tracing); 21 runnable programs with raw outputs; eight timing programs (nine workloads, counting the two of `y07`) run in nine rounds each, with minimum, median, maximum and the number of rounds each variant won; a step-by-step graceful-shutdown timeline; the misconceptions the runs contradicted.
+**Depth:** the six coordination shapes and a decision map; the documented semantics of each tool (std, tokio, tokio-util, futures, rayon, crossbeam, parking_lot, arc-swap, dashmap, tracing); 21 runnable programs with raw outputs; eight timing programs (nine workloads, counting the two of `y07`), seven of them run in nine rounds and `y11` in three, with minimum, median, maximum and the number of rounds each variant won; a step-by-step graceful-shutdown timeline; the misconceptions the runs contradicted.
 
 ## 1. Mental model
 
@@ -61,7 +61,7 @@ A decision map from the shape to a first choice; §5 gives the full table with c
  sync_channel(n)  crossbeam bounded(n)     RwLock<Arc<T>>  shard by key /      per-thread, then
  tokio mpsc(n)    (std mpmc: nightly)      or ArcSwap      DashMap             merge; else atomic
             │                                                   │
-            └──────────── waits longer than a moment? block (channel, Condvar, park) — never spin
+            └──────────── waits longer than a moment? block (channel, Condvar, park); spin only briefly, before blocking
 ```
 
 **Actors** that appear in the programs:
@@ -135,10 +135,10 @@ The documented semantics each pattern relies on:
 | crossbeam-channel | Multi-producer multi-consumer; bounded, unbounded and zero-capacity channels; `select!` | ✅[^crossbeam] |
 | `Barrier::wait` | Blocks until all threads have arrived; exactly one receives `is_leader() == true` | ✅[^barrier] |
 | `Condvar::wait_while` | Waits while the condition holds, re-checking after each wakeup | ✅[^condvar] |
-| std `RwLock` | The priority policy depends on the operating system; a waiting writer may or may not block new readers | ✅[^rwlock] |
+| std `RwLock` | The priority policy depends on the operating system; a waiting writer may or may not block new readers. The Linux (futex) implementation in 1.100.0 refuses new readers while a writer waits | ✅[^rwlock] ✅[^rwlock-futex] |
 | std `Mutex::new`, `RwLock::new`, `Condvar::new` | `const` since 1.63, so usable in a `static` | ✅[^mutex] ✅[^rwlock] ✅[^condvar] |
 | `LazyLock` | Stable since 1.80; runs its initializer on first access | ✅[^lazylock] |
-| parking_lot `Mutex` | No poisoning; 1 byte of lock state; unfair unlocking by default, `unlock_fair` on request | ✅[^pl-mutex] |
+| parking_lot `Mutex` | No poisoning; 1 byte of lock state; unfair unlocking by default, `unlock_fair` on request; 0.13.0 removed the automatic eventual fairness of 0.12.x | ✅[^pl-mutex] ✅[^pl-changelog] |
 | arc-swap | Optimized for read-mostly data; `RwLock<Arc<T>>` suffers contention on the lock and on the count, and, depending on the implementation, a steady inflow of readers can block an update | ✅[^arcswap] |
 | dashmap | A concurrent map; most methods "may deadlock if called when holding any sort of reference into the map" | ✅[^dashmap] |
 | `CachePadded` | Pads to 128 bytes on x86-64 and aarch64 | ✅[^cachepadded] |
@@ -165,13 +165,13 @@ The documented semantics each pattern relies on:
 
 Program numbers follow the file names in `src/bin/`; there is no `y14`.
 
-### 4.1 Threads: results that print no time
+### 4.1 Threads: counts, sizes and single runs
 
 | Program | Pattern | Result ✅[^lab] |
 |---|---|---|
-| `y01` | Bounded versus unbounded `std::sync::mpsc` between a fast producer and a consumer that spends 2 µs per 1 KiB message | Unbounded: up to 195,010 messages queued, peak resident memory +201,000 KiB; `sync_channel(64)`: at most 66, +292 KiB, and the run took 1.95 s instead of 1.01 s because the producer waited |
+| `y01` | Bounded versus unbounded `std::sync::mpsc` between a fast producer and a consumer that spends 2 µs per 1 KiB message | Unbounded: up to 195,010 messages queued, peak resident memory +201,000 KiB; `sync_channel(64)`: at most 66, +292 KiB. Total time: bounded 1.95 s against unbounded 1.01 s in this run, whose load was not recorded; in ten re-runs on a lightly loaded machine the bounded run took 0.98 to 1.25 times as long as the unbounded one (times vary) ✅[^rerun] |
 | `y03` | `Barrier` across 4 threads and 3 phases of uneven work | No thread started a phase before the last one had finished the previous phase (0 violations); one leader per phase |
-| `y04` | A bounded blocking queue: one `Mutex<VecDeque>`, two `Condvar`s, `wait_while` | 2 producers × 50,000 items, 2 consumers: all 100,000 received, sum correct, the length never exceeded 4, producers waited 22,811 times |
+| `y04` | A bounded blocking queue: one `Mutex<VecDeque>`, two `Condvar`s, `wait_while` | 2 producers × 50,000 items, 2 consumers: all 100,000 received, sum correct, the length never exceeded 4, producers waited 22,811 times (14,459 in a re-run: the count depends on scheduling ✅[^rerun]) |
 | `y09` | Lock sizes, statics and poisoning | std `Mutex<()>` 8 bytes, `RwLock<()>` 12, `Condvar` 4; parking_lot `Mutex<()>` 1, `RwLock<()>` 8, `Condvar` 8; both `Mutex::new` worked in a `static`; after a panic inside the lock, std's `lock()` returned `Err` (data `[1, 2, 3, 4]` through `into_inner`), parking_lot's returned the data |
 | `static_init_*` | Locks and maps in statics | `static … Mutex<Vec<String>> = Mutex::new(Vec::new())` compiled; `Mutex::new(HashMap::new())` in a static failed with `E0015` and rustc suggested `LazyLock::new(|| …)` |
 | `y11` | Waiting 1 s for a flag, three runs | `spin_loop` and `yield_now` loops used 1,000 to 1,010 ms of CPU; a blocking `recv` used 0 to 10 ms. Wake-up delays: run 1, `spin_loop` 273 µs, `yield_now` 3.2 ms, blocking 183 µs; runs 2 and 3, spinning 0.5 to 1.4 µs, blocking 145 to 222 µs |
@@ -216,10 +216,10 @@ Minimum / median / maximum in milliseconds, 8 threads unless stated ✅[^lab]:
 
 How to read the timing rows (win counts from `paired_wins.py`, nine rounds):
 - **Real in all nine rounds:** per-thread counting beat the shared atomic, which beat one `Mutex<u64>`; padded slots beat adjacent ones (medians 47.8 against 266.7 ms), the false-sharing effect; for one-key lookups parking_lot's `Mutex` beat parking_lot's `RwLock`.
-- **Real in 8 of 9:** for long read sections the `RwLock` beat the `Mutex` (std and parking_lot); crossbeam's multi-consumer channel beat the shared receiver (40.6 against 63.8 ms), and spread jobs more evenly (each worker took 43,089 to 289,598 of 1,000,000 jobs; the shared receiver 12,815 to 381,410); rayon and `thread::scope` beat sequential code (about 4× and 2.3× in medians) and rayon beat `thread::scope`; 64 shards and `DashMap` each beat one lock, and `DashMap` beat the 64 shards; cloning the `Arc` out of the lock gave a lower slowest writer wait than holding the read guard (medians 3.0 against 21.0 ms) and about twice the updates.
-- **Noise (6 or 7 of 9):** std `Mutex` against std `RwLock` for one-key lookups; parking_lot's `Mutex` against std's; `ArcSwap`'s read rate against the two `RwLock` variants; `ArcSwap`'s slowest writer wait against the read guard's (7 of 9); `ArcSwap`'s maximum, 126.3 ms, is one round of the first pass, under host load 12.7 to 15.7.
+- **Real in 8 of 9:** for long read sections the `RwLock` beat the `Mutex` (std and parking_lot); crossbeam's multi-consumer channel beat the shared receiver (40.6 against 63.8 ms); rayon and `thread::scope` beat sequential code (about 4× and 2.3× in medians) and rayon beat `thread::scope`; 64 shards and `DashMap` each beat one lock, and `DashMap` beat the 64 shards; cloning the `Arc` out of the lock gave a lower slowest writer wait than holding the read guard (medians 3.0 against 21.0 ms) and about twice the updates (931 against 450; more in 9 of 9 rounds). In re-runs on a lightly loaded machine the wait kept its direction (lower in 9 of 12 rounds) but both were small (medians 0.14 against 0.99 ms), and the update ratio (cloning ÷ holding the guard) varied from 0.88 to 2.75 between rounds, so the size of both gaps depends on load ✅[^rerun].
+- **Noise (6 or 7 of 9):** std `Mutex` against std `RwLock` for one-key lookups; parking_lot's `Mutex` against std's; how evenly the jobs were spread (each worker took 43,089 to 289,598 of 1,000,000 jobs with crossbeam, 12,815 to 381,410 with the shared receiver, but crossbeam's spread was more even, by coefficient of variation, in only 6 of 9 rounds ✅[^lab]); `ArcSwap`'s read rate against the two `RwLock` variants (in two re-runs on a lightly loaded machine `ArcSwap` read 1.25 to 1.63 times faster than both in all 6 rounds ✅[^rerun]); `ArcSwap`'s slowest writer wait against the read guard's (7 of 9); `ArcSwap`'s maximum, 126.3 ms, is one round of the first pass, under host load 12.7 to 15.7.
 
-### 4.3 Async: results that print no time
+### 4.3 Async: counts, orders and single runs
 
 | Program | Pattern | Result ✅[^lab] |
 |---|---|---|
@@ -262,7 +262,7 @@ How to read the timing rows (win counts from `paired_wins.py`, nine rounds):
 2. **Shell → kernel → tokio:** `SIGINT` reaches tokio's handler, which replaced the default "terminate" action when `ctrl_c()` was first called ✅[^ctrl-c].
 3. **`main`:** `token.cancel()` wakes every `cancelled()` future of the token and its child tokens ✅[^cancel].
 4. **Workers:** each leaves its loop at its next poll and runs its clean-up; a worker in the middle of a timer wait is woken at once, because `select!` waits on both ✅[^lab].
-5. **`main`:** `wait()` returns 159 ms after the signal. Most of that is the program's own simulated clean-up: the token, the wake-ups and the tracker added 11, 5 and 9 ms beyond each worker's clean-up (61 − 50, 105 − 100 and 159 − 150 ms), in one run. The timeout keeps a stuck worker from holding the process forever.
+5. **`main`:** `wait()` returns 159 ms after the signal. Most of that is the program's own simulated clean-up: each worker stopped 11, 5 and 9 ms later than its clean-up alone explains (61 − 50, 105 − 100 and 159 − 150 ms), in one run. That excess is timer and scheduling delay that differs per worker, not a cost of the token or the tracker: all three were woken by the same `cancel()`, `wait()` returned in the same millisecond as the last worker, and a re-run gave 3, 9 and 2 ms ✅[^rerun]. The timeout keeps a stuck worker from holding the process forever.
 
 <details><summary>Synchronization programs</summary>
 
@@ -942,7 +942,7 @@ done
 ```
 </details>
 
-<details><summary>Output of the programs that print no time (`run_sync_det.sh`; `y03` and `y04` from its first pass; `y12` with the `docker run` limits shown; `y17` through `run_y17.sh`)</summary>
+<details><summary>Output of the programs not timed in rounds (`run_sync_det.sh`; `y03` and `y04` from its first pass; `y12` with the `docker run` limits shown; `y17` through `run_y17.sh`)</summary>
 
 How this output was put together:
 - The first pass of `run_sync_det.sh` began with `y03`, `y04` and `y09`. Its `y09` hung (two `lock()` calls in one statement), so the container was stopped after `=== y09_lock_props`; `y09` was fixed (the version shown above) and the script edited to start at `y09`, which is why that heading appears twice.
@@ -1454,11 +1454,11 @@ std mutex better than actor: 9 of 9 rounds
 | Hand-off, many consumers | crossbeam `bounded(n)` | `std::sync::mpmc` once it is stable | no (std mpmc is nightly) | ✅[^mpmc] ✅[^crossbeam] |
 | Phases | `Barrier` | — | yes | ✅[^barrier] |
 | Custom blocking queue (peek, priority) | `Mutex` + two `Condvar`s + `wait_while` | A channel already fits | yes | ✅[^condvar] |
-| Read-mostly value, replaced whole | `RwLock<Arc<T>>`, cloned out | `ArcSwap` when reads dominate and writer latency matters less | yes / no | ✅[^lab] ✅[^arcswap] |
+| Read-mostly value, replaced whole | `RwLock<Arc<T>>`, cloned out | `ArcSwap` when reads dominate: on a lightly loaded machine it read 1.25 to 1.63 times faster (noise under the lab's load), and no writer-wait difference beyond noise was measured | yes / no | ✅[^lab] ✅[^rerun] ✅[^arcswap] |
 | Counters | Per-thread value, merged once | A shared `AtomicU64` when a live total is needed | yes | ✅[^lab] |
 | Per-thread slots in one array | `CachePadded` each slot | — | no (pad by hand with `#[repr(align(128))]`) | ✅[^cachepadded] |
 | Map under write contention | Shard by key, or `DashMap` | One `Mutex<HashMap>` when contention is low | yes / no | ✅[^lab] ✅[^dashmap] |
-| Default lock | std `Mutex` | `RwLock` only for long read sections | yes | ✅[^lab] |
+| Default lock | std `Mutex` | `RwLock` when read sections are long enough to overlap (here: summing 1,024 values, not one lookup; measured with readers only) | yes | ✅[^lab] |
 | CPU-bound data parallelism | rayon | `thread::scope` for a few fixed chunks without a dependency | no / yes | ✅[^lab] ✅[^rayon-join] |
 | Thread count | `available_parallelism()` | An explicit setting from configuration | yes | ✅[^avail] |
 | Waiting | A blocking primitive | Bounded spinning before blocking, inside a lock implementation | yes | ✅[^spin] |
@@ -1471,18 +1471,18 @@ std mutex better than actor: 9 of 9 rounds
 
 | Belief | What the runs and sources show | Evidence |
 |---|---|---|
-| "parking_lot locks are fair, or eventually fair" | parking_lot 0.13 unlocks unfairly by default; fairness needs `unlock_fair` | ✅[^pl-mutex] |
-| "parking_lot is much faster than std" | The lab's one-lookup benchmark was noise: parking_lot won 6 of 9 rounds (medians 227.6 against 269.7 ms); its real differences are size (1 byte against 8), no poisoning and the API | ✅[^lab] ✅[^pl-mutex] |
+| "parking_lot locks are fair, or eventually fair" | True up to 0.12.x, which forced a fair unlock on average every 0.5 ms; 0.13.0 removed that automatic eventual fairness, so parking_lot 0.13 unlocks unfairly by default and fairness needs `unlock_fair` | ✅[^pl-mutex-012] ✅[^pl-changelog] ✅[^pl-mutex] |
+| "parking_lot is much faster than std" | Under the lab's load the one-lookup benchmark was noise: parking_lot won 6 of 9 rounds (medians 227.6 against 269.7 ms); in a re-run on a lightly loaded machine it was 1.6 to 1.9 times faster in 3 of 3 rounds, so the gain depends on load. Its other differences are size (1 byte against 8), no poisoning and the API | ✅[^lab] ✅[^rerun] ✅[^pl-mutex] |
 | "An `RwLock` is always better for reads" | For one-key lookups it gained nothing: std `RwLock` against std `Mutex` was noise (the `Mutex` won 6 of 9), and parking_lot's `Mutex` beat parking_lot's `RwLock` in 9 of 9; for long read sections the `RwLock` won 8 of 9 | ✅[^lab] |
-| "Readers never wait for an `RwLock` while it is read-locked" | A queued writer blocked new readers in tokio (documented) and on Linux std (measured, not promised) | ✅[^tokio-rwlock] ✅[^rwlock] ✅[^lab] |
+| "Readers never wait for an `RwLock` while it is read-locked" | A queued writer blocked new readers in tokio (documented) and on Linux std (measured; the futex implementation in 1.100.0 refuses new readers while a writer waits, but the docs promise no policy) | ✅[^tokio-rwlock] ✅[^rwlock] ✅[^rwlock-futex] ✅[^lab] |
 | "`DashMap` is lock-free" | It is a map of locked shards; holding a reference into it while calling another method may deadlock | ✅[^dashmap] |
 | "One atomic counter is cheap enough" | 32× the per-thread time in medians (338.3 against 10.4 ms) | ✅[^lab] |
 | "Separate atomics per thread avoid contention" | Not when they share a cache line: 266.7 against 47.8 ms padded | ✅[^lab] ✅[^cachepadded] |
 | "Spinning is free when the wait is short" | In runs 2 and 3 spinning woke faster (0.5 to 1.4 µs against 145 to 222 µs for a blocking `recv`), in run 1 slower (273 µs against 183 µs); in every run it used a full CPU for the whole 1 s wait. The std docs advise bounding the spin and then blocking | ✅[^lab] ✅[^spin] |
-| "`available_parallelism` returns the core count" | It followed the container's quota: `--cpus=1.5` gave 1 | ✅[^lab] ✅[^avail] |
+| "`available_parallelism` returns the core count" | It followed the container's quota, rounded down: `--cpus=1.5` gave 1, and in a re-run `--cpus=2.9` gave 2 | ✅[^lab] ✅[^rerun] ✅[^avail] |
 | "`std::sync::mpsc` is slow; use crossbeam for speed" | Since 1.67 it is crossbeam inside; the reason to switch is multiple consumers | ✅[^rel-167] |
-| "An actor is the async way to share state" | For in-memory updates it was the slowest variant (median 22.4 ms against 4.1 ms for a std `Mutex`); it fits a resource that needs its own I/O | ✅[^lab] ✅[^tokio-channels] |
-| "A `Condvar` remembers a notification" | It does not; a stored flag checked by `wait_while` does, and tokio's `Notify` stores one permit | ✅[^lab] ✅[^notify] |
+| "An actor is the async way to share state" | For in-memory updates it was slower than a std `Mutex` in every round, lab and re-run (median 22.4 ms against 4.1 ms), and slower than tokio's `Mutex` in 9 of 9 lab rounds; under light load the order of the actor and tokio's `Mutex` was noise (the actor was slower in 2 of 3 rounds of one re-run and in 0 of 3 of another); it fits a resource that needs its own I/O | ✅[^lab] ✅[^rerun] ✅[^tokio-channels] |
+| "A `Condvar` remembers a notification" | It does not; a stored flag checked by `wait_while` does, and tokio's `Notify` stores one permit | ✅[^lab] ✅[^condvar] ✅[^notify] |
 | "An `interval` skips ticks it missed" | The default `Burst` fired three ticks at once after a stall | ✅[^lab] ✅[^missed-tick] |
 | "Spawned tasks inherit the current tracing span" | They did not; the span was attached with `.instrument` | ✅[^lab] ✅[^tracing-span] |
 
@@ -1490,6 +1490,7 @@ Timing limits: each timing comes from one machine with 8 CPUs, under a load aver
 
 ## References
 - Lab: the `synclab` Cargo project, its run scripts and raw outputs in §2 and §4, run on 2026-12-01 (UTC+7) in `rustlab-bp:1` (Rust 1.100.0, Linux 7.2.12 aarch64 in OrbStack on an Apple M2, 8 CPUs, 8 GiB), crate versions as in the front-matter; load averages printed in the outputs. [^lab]
+- Re-run: on 2026-12-02 the same `synclab` sources were rebuilt offline (`cargo build --release --offline`; its `Cargo.lock` resolved the front-matter's crate versions and tracing-subscriber 0.3.23) in `rustlab-bp:1` (Rust 1.100.0) with `--network none`, on the same machine under a load average of 0.6 to 4.0 inside the virtual machine. `run_sync_det.sh`, `run_y17.sh` and `y12` under the four limits of §4.1 ran once, and every output matched §4 except the timings and `y04`'s wait count (14,459). Also run: `y01` seven times per mode; `y12` with `--cpus=2.9` (2) and `--cpus=0.5` (1); one pass of `y02`, `y07`, `y08`, `y10` and `y18`; two passes of `y05`, plus two passes of a std-only copy of `y05` (without `ArcSwap`, one extra variant). A second offline build of the same sources on the same day (same crate versions; load average 0.03 to 1.7 inside the virtual machine during `y01` and `y18`) ran `y01` three times per mode: unbounded 495 to 503 ms, bounded 620 to 622 ms (1.24 to 1.25 times as long), at most 66 queued and +304 KiB bounded; `y18` once: actor 8.4 to 9.6 ms, tokio `Mutex` 8.6 to 11.5 ms, std `Mutex` 4.5 to 4.8 ms, the actor faster than tokio's `Mutex` in 3 of 3 rounds; and `y05` once: updates 674, 676 and 613 holding the guard against 1,821, 671 and 1,594 cloning the `Arc` (ratios 2.70, 0.99 and 2.60). Timings vary between runs; the ranges quoted are what was observed. [^rerun]
 - [Announcing Rust 1.67.0](https://blog.rust-lang.org/2023/01/26/Rust-1.67.0/) — The Rust Release Team, 2023. Rank 1. Backs: §3, §6, `mpsc` based on crossbeam-channel. [^rel-167]
 - [std::sync::mpmc](https://doc.rust-lang.org/std/sync/mpmc/index.html) — Rust standard library 1.100.1, living. Rank 1. Backs: §3, §5, nightly-only. [^mpmc]
 - [Barrier](https://doc.rust-lang.org/std/sync/struct.Barrier.html) — Rust standard library 1.100.1, living. Rank 1. Backs: §3, §5. [^barrier]
@@ -1502,6 +1503,9 @@ Timing limits: each timing comes from one machine with 8 CPUs, under a load aver
 - [crossbeam_channel](https://docs.rs/crossbeam-channel/0.5.17/crossbeam_channel/) — crossbeam-channel 0.5.17 docs, 2026. Rank 1. Backs: §3, §5. [^crossbeam]
 - [CachePadded](https://docs.rs/crossbeam-utils/0.8.23/crossbeam_utils/struct.CachePadded.html) — crossbeam-utils 0.8.23 docs, 2026. Rank 1. Backs: §3, §5, §6. [^cachepadded]
 - [parking_lot::Mutex](https://docs.rs/parking_lot/0.13.0/parking_lot/type.Mutex.html) — parking_lot 0.13.0 docs, 2026. Rank 1. Backs: §3, §6. [^pl-mutex]
+- [parking_lot CHANGELOG](https://docs.rs/crate/parking_lot/0.13.0/source/CHANGELOG.md) — parking_lot 0.13.0 docs, 2026. Rank 1. Backs: §3, §6, "Removed automatic eventual fairness" in 0.13.0. [^pl-changelog]
+- [parking_lot::Mutex 0.12.3](https://docs.rs/parking_lot/0.12.3/parking_lot/type.Mutex.html) — parking_lot 0.12.3 docs, 2024. Rank 1. Backs: §6, eventual fairness in 0.12.x, a fair unlock on average every 0.5 ms. [^pl-mutex-012]
+- [std RwLock, futex implementation](https://github.com/rust-lang/rust/blob/1.100.0/library/std/src/sys/sync/rwlock/futex.rs) — Rust project, 1.100.0 source, 2026. Rank 1. Backs: §3, §6, `is_read_lockable` refuses readers while writers wait. [^rwlock-futex]
 - [arc_swap](https://docs.rs/arc-swap/1.9.5/arc_swap/) — arc-swap 1.9.5 docs, 2026. Rank 1. Backs: §3, §5. [^arcswap]
 - [DashMap](https://docs.rs/dashmap/6.2.1/dashmap/struct.DashMap.html) — dashmap 6.2.1 docs, 2026. Rank 1. Backs: §3, §5, §6, the deadlock warning. [^dashmap]
 - [rayon::join](https://docs.rs/rayon/1.12.0/rayon/fn.join.html) — rayon 1.12.0 docs, 2026. Rank 1. Backs: §3, §5, work stealing. [^rayon-join]

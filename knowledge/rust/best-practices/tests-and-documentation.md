@@ -4,8 +4,8 @@ type: reference
 topic: rust/best-practices
 status: verified
 applies-to: ["Rust and Cargo 1.100.0, rustc 1.102.0-nightly of 2026-11-23 for the nightly doctest check (lab of 2026-12-01)", "tokio 1.54.1 with the test-util feature", "Clippy 0.1.100"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [rust, best-practices, testing, track_caller, static-assertions, send-sync, doctests, compile_fail, readme, errors-section, panics-section, tokio-test, paused-time, coverage, instrument-coverage, nextest]
 derived-from: [rust/best-practices/best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -62,7 +62,7 @@ fn handle_is_send_sync() { fn check<T: Send + Sync>() {} check::<Handle>(); }
 **Why:** both run at compile time, so a change that breaks the property fails `cargo build`, not a test someone may skip ✅[^lab]. The Rust API Guidelines propose the `Send`/`Sync` form to catch regressions ✅[^api-interop]. **Evidence:** a feature adding a field: `error[E0080]: evaluation panicked: Id must stay 8 bytes`; a feature adding `Rc<String>`: `error[E0277]: Rc<String> cannot be sent between threads safely` with "required by this field" ✅[^lab]. **Exceptions:** sizes differ between targets (32-bit, 64-bit); write the assertion per target with `#[cfg(target_pointer_width = "64")]`.
 
 ### `RB-T3` `compile_fail` checks the error code only on nightly
-**Why:** the rustdoc book documents `compile_fail` as "the compilation should fail" ✅[^doctests] and says nothing about the `E0xxx` suffix. **Evidence:** four `compile_fail` blocks on stable 1.100.0 all passed: the intended one, one that failed only because of a typo (`Conn::neww`), and two with error codes, one of them wrong (`E0308` on an `E0599` error); nightly reported "Some expected error codes were not found: [\"E0308\"]" ✅[^lab]. **Exceptions:** none; a block that fails for the wrong reason documents nothing, and nightly notices it only when the block declares an error code.
+**Why:** the rustdoc book documents `compile_fail` as "the compilation should fail" ✅[^doctests], and documents the `E0xxx` suffix only as a nightly feature, saying that on stable such a block is "interpreted as plain text" ✅[^rustdoc-unstable]; on stable 1.100.0 blocks tagged `compile_fail,E0xxx` still ran as `compile_fail` and their error code was ignored ✅[^lab], while a block tagged `E0308,compile_fail` (code first) was not run at all, the "plain text" case ✅[^lab]. **Evidence:** four `compile_fail` blocks on stable 1.100.0 all passed: the intended one, one that failed only because of a typo (`Conn::neww`), and two with error codes, one of them wrong (`E0308` on an `E0599` error); nightly reported "Some expected error codes were not found: [\"E0308\"]" ✅[^lab]. **Exceptions:** none; a block that fails for the wrong reason documents nothing, and nightly notices it only when the block declares an error code.
 
 ### `RB-T4` `?` in doctests
 **Prefer:**
@@ -91,7 +91,7 @@ RUSTFLAGS="-C instrument-coverage" LLVM_PROFILE_FILE="cov/%p-%m.profraw" cargo t
 llvm-profdata merge -sparse cov/*.profraw -o cov/merged.profdata
 llvm-cov report --instr-profile=cov/merged.profdata --object "$(sed -n 's/.*Running unittests .* (\(.*\))/\1/p' run.txt)"
 ```
-**Why:** the rustc book documents this workflow ✅[^coverage]; the location of the test binary is Cargo's choice, and Cargo prints it ✅[^lab]; Cargo's new build-directory layout was stabilized in 1.100.0 ✅[^stabilized]. **Evidence:** with `CARGO_TARGET_DIR=/tmp/covtarget`, Cargo 1.100.0 put the binary at `/tmp/covtarget/debug/build/testlab/3156b88c88870ab1/out/testlab-3156b88c88870ab1`; a glob on `/tmp/covtarget/debug/deps/` found nothing; the report gave 12.66% of regions for one test ✅[^lab]. cargo-nextest does not run doctests and says to run `cargo test --doc` separately ✅[^nextest].
+**Why:** the rustc book documents this workflow ✅[^coverage]; the location of the test binary is Cargo's choice, and Cargo prints it ✅[^lab]; Cargo's new build-directory layout became the default in 1.100.0 ✅[^stabilized], and the release notes call it "not a stable interface" ✅[^rel-notes]. **Evidence:** with `CARGO_TARGET_DIR=/tmp/covtarget`, Cargo 1.100.0 put the binary at `/tmp/covtarget/debug/build/testlab/3156b88c88870ab1/out/testlab-3156b88c88870ab1`; a glob on `/tmp/covtarget/debug/deps/` found nothing; the report gave 12.66% of regions for one test ✅[^lab]. cargo-nextest does not run doctests and says to run `cargo test --doc` separately ✅[^nextest].
 
 ## Takeaways
 - Mark every assertion helper `#[track_caller]` ✅[^lab]. [rule-candidate]
@@ -102,12 +102,13 @@ llvm-cov report --instr-profile=cov/merged.profdata --object "$(sed -n 's/.*Runn
 - Use Tokio's paused clock instead of real sleeps in tests ✅[^tokio-pause]. [rule-candidate]
 
 ## Verification status
-- Verified: 51 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 55 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
-- Lab: experiments T1 to T8 in [best-practices-lab-deep-dive.md](best-practices-lab-deep-dive.md) §4.6, run on 2026-12-01 in `rustlab-bp:1` (Rust and Cargo 1.100.0, nightly 1.102.0 of 2026-11-23, tokio 1.54.1, LLVM tools of 1.100.0); project, scripts and raw output there. [^lab]
+- Lab: experiments T1 to T8 in [best-practices-lab-deep-dive.md](best-practices-lab-deep-dive.md) §4.6, run on 2026-12-01 in `rustlab-bp:1` (Rust and Cargo 1.100.0, nightly 1.102.0 of 2026-11-23, tokio 1.54.1, LLVM tools of 1.100.0); project, scripts and raw output there, with the re-runs of 2026-12-02 recorded in its references. [^lab]
 - [The track_caller attribute](https://doc.rust-lang.org/reference/attributes/codegen.html#the-track_caller-attribute) — The Rust Reference, living. Rank 1. Backs: Catalog `RB-T1`, Lookup notes. [^track-caller]
 - [Documentation tests](https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html) — The rustdoc book, living. Rank 1. Backs: Catalog `RB-T4`, Lookup notes, Takeaways. [^doctests]
+- [Unstable features: error numbers for compile-fail doctests](https://doc.rust-lang.org/rustdoc/unstable-features.html#error-numbers-for-compile-fail-doctests) — The rustdoc book, living. Rank 1. Backs: Lookup notes `RB-T3`. [^rustdoc-unstable]
 - [The #[doc] attribute](https://doc.rust-lang.org/rustdoc/write-documentation/the-doc-attribute.html) — The rustdoc book, living. Rank 1. Backs: Catalog `RB-T5`, Lookup notes. [^doc-attr]
 - [Interoperability: C-SEND-SYNC](https://rust-lang.github.io/api-guidelines/interoperability.html#c-send-sync) — Rust API Guidelines, Rust project, living. Rank 1. Backs: Catalog `RB-T2`, Lookup notes. [^api-interop]
 - [Documentation: C-FAILURE](https://rust-lang.github.io/api-guidelines/documentation.html#c-failure) — Rust API Guidelines, Rust project, living. Rank 1. Backs: Catalog `RB-T6`, Lookup notes. [^api-docs]
@@ -115,6 +116,7 @@ llvm-cov report --instr-profile=cov/merged.profdata --object "$(sed -n 's/.*Runn
 - [tokio::test](https://docs.rs/tokio/1.54.1/tokio/attr.test.html) — Tokio 1.54.1 docs, 2026. Rank 1. Backs: Lookup notes `RB-T7`. [^tokio-test]
 - [Instrumentation-based code coverage](https://doc.rust-lang.org/rustc/instrument-coverage.html) — The rustc book, living. Rank 1. Backs: Lookup notes `RB-T8`. [^coverage]
 - [Unstable features: stabilized and removed features](https://doc.rust-lang.org/cargo/reference/unstable.html#stabilized-and-removed-features) — The Cargo Book, living. Rank 1. Backs: Lookup notes `RB-T8`, the new build-directory layout. [^stabilized]
+- [RELEASES.md: Version 1.100.0 (2026-11-12)](https://github.com/rust-lang/rust/blob/1.100.0/RELEASES.md) — Rust project, 2026. Rank 1. Backs: Lookup notes `RB-T8`, the new build-directory layout is "not a stable interface". [^rel-notes]
 - [cargo-nextest](https://nexte.st/) — nextest project, living. Rank 1. Backs: Catalog `RB-T8`, Lookup notes. [^nextest]
 
 ## Related
