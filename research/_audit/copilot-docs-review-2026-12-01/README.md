@@ -72,3 +72,30 @@ Checks after the second pass: `pnpm run verify-before-commit` passes (validator 
 topics; 128 scenarios, 797 steps passed); `pnpm run validate-docs-urls` reports no warning in the changed docs; the
 8 URLs added in the second pass return 2xx; all 319 relative links in the committed files resolve; no removed line
 lacks a replacement or a stated reason (KB-13).
+
+## Third pass (2026-12-02): Python, .NET and Rust best practices, and the other session's new changes
+
+Scope: the Copilot-drafted work committed elsewhere — Python best practices (merged as PR #46), .NET best
+practices and ten concept docs (branch `kb/dotnet-best-practices`), Rust best practices (PR #45, branch
+`kb/rust-best-practices`) — and the changes the Copilot session made after the second pass
+(`knowledge/gcp/storage-copy-preconditions.md`, a paragraph in `knowledge/postgresql/advisory-locks.md`).
+Ten reviewers (`third-pass/reviews/`), fixes by the same reviewers (`third-pass/fixes/`), then four
+independent verifiers that saw only the final docs and the diff (`third-pass/verify/`), whose findings were
+also fixed. Instructions: `third-pass/BRIEF3.md`, `third-pass/FIX-BRIEF3.md`.
+
+| Area | Commit | Branch |
+|---|---|---|
+| Python | `Python best practices: corrections from a three-pass review of PR #46` | `kb/python-bp-review` (new, off `origin/main`) |
+| .NET | `dotnet best practices and concept docs: corrections from a three-pass review` | `kb/dotnet-best-practices` |
+| Rust | `Rust best practices: corrections from a three-pass review` | `kb/rust-best-practices` |
+| Cloud Storage, advisory locks | two commits on this branch | `kb/java-postgresql-batch-review` |
+
+The lead re-ran before any edit: lost updates on the GIL build with the lab's `counts.get` increment at
+1,000,000 per thread (1,181,449 to 2,824,497 of 4,000,000 kept) against none with `d[k] = d[k] + 1`;
+`gc.is_tracked({})` True in 3.15.2; `import asyncio` adding 115 modules; parking_lot 0.13.0 removing eventual
+fairness; `@google-cloud/storage` `copy()` ignoring `preconditionOpts` until 6.4.0; `NamedWaitHandleOptions`
+having only `CurrentUserOnly` and `CurrentSessionOnly` in the .NET 11 reference pack. Each verifier round
+found errors the fix round had introduced (for example `NamedWaitHandleOptions.None`, a "cannot run pip"
+sentence the deep dive had already corrected, an overstated channel-timing range), all fixed before commit.
+Checks per branch before commit: validator PASS (5 old warnings in other topics), no review or personal paths,
+every new URL 2xx, every relative link resolves, no removed line without a reason.
