@@ -33,7 +33,7 @@ Practices `PY-M1` to `PY-M13`; all except `PY-M6` and `PY-M13`, which rest on th
 | Id | Situation in the code | Practice | Applies | Evidence |
 |---|---|---|---|---|
 | `PY-M1` | `sum([f(x) for x in big])`; building a list only to iterate it once | Pass a generator expression, or iterate a generator | large data | Peak 40.45 MB for the list version against 0.00 MB for the generator, at 1,000,000 items (61.02 MB on the free-threaded build) ✅[^lab] |
-| `PY-M2` | Hundreds of thousands of small instances of a plain class or dataclass | `__slots__`, or `@dataclass(slots=True)` | large data | `__slots__` removes the per-instance `__dict__` ✅[^datamodel]; 48 bytes per instance instead of 88, on both builds; a `NamedTuple` took 72, a tuple 64, a dict 184 ✅[^lab] |
+| `PY-M2` | Hundreds of thousands of small instances of a plain class or dataclass | `__slots__`, or `@dataclass(slots=True)` | large data | `__slots__` removes the per-instance `__dict__` ✅[^datamodel]; 48 bytes per instance instead of 88 (48.1 and 88.1 on the free-threaded build); a `NamedTuple` took 72, a tuple 64, a dict 184 ✅[^lab] |
 | `PY-M3` | A list of millions of numbers | `array.array` with a fixed type code, or `bytes` / `bytearray` for values 0–255 | large data | `array` stores basic values compactly ✅[^array]; a million integers: 40.4 MB as a list (56.4 MB free-threaded), 8.2 MB as `array('q')`, 1.0 MB as `bytes` ✅[^lab] |
 | `PY-M4` | `data[offset:offset + n]` on large `bytes` in a parser or protocol loop | Slice a `memoryview(data)`; copy out only what must outlive the buffer | large data | A memoryview reads the data without copying ✅[^stdtypes]; a 40 MB `bytes` slice copied 40.0 MB, the view cost 0.4 kilobytes (kB) but kept the 50 MB buffer alive ✅[^lab] |
 | `PY-M5` | `@functools.cache` or `@lru_cache(maxsize=None)` on an instance method | `@functools.cached_property` for argument-less methods; a bounded `lru_cache(maxsize=N)` only where keeping up to N instances alive is acceptable; or a cache owned by the instance | always | The FAQ: `lru_cache` keeps instances alive until they age out of the cache, `cached_property` does not reference the instance ✅[^faq-programming]; with `maxsize=None` the lab's instance survived `del`, with `cached_property` it was freed ✅[^lab] |
@@ -53,9 +53,15 @@ Practices `PY-M1` to `PY-M13`; all except `PY-M6` and `PY-M13`, which rest on th
 **Why:** the brackets build every item before `sum` sees the first one: the peak was 40.45 MB for a million squares on the default build and 61.02 MB on the free-threaded build, against effectively nothing for the generator ✅[^lab]. Generators are one-pass (`python/best-practices/functions-and-api-design.md`).
 
 ### `PY-M2` `__slots__` for many small objects
-**Prefer:** `@dataclass(slots=True) class Point: x: int; y: int` · `class Point: __slots__ = ("x", "y")`
+**Prefer:** `class Point: __slots__ = ("x", "y")`, or the dataclass form:
+```python
+@dataclass(slots=True)
+class Point:
+    x: int
+    y: int
+```
 **Avoid:** a plain class when 100,000+ instances live at once
-**Why:** a slotted instance has no `__dict__`, unless `'__dict__'` is listed in `__slots__` or a parent class without `__slots__` provides one; a subclass gets a `__dict__` back unless it defines `__slots__` too ✅[^datamodel]. The slotted instance took 48 bytes against 88 for a plain class or dataclass, on both builds ✅[^lab].
+**Why:** a slotted instance has no `__dict__`, unless `'__dict__'` is listed in `__slots__` or a parent class without `__slots__` provides one; a subclass gets a `__dict__` back unless it defines `__slots__` too ✅[^datamodel]. The slotted instance took 48 bytes against 88 for a plain class or dataclass (48.1 against 88.1 on the free-threaded build) ✅[^lab].
 **Exceptions:** slotted instances cannot take new attributes, and `__weakref__` must be listed in `__slots__` if weak references are needed ✅[^datamodel]. For a few hundred objects the saving is irrelevant.
 
 ### `PY-M3` Compact numeric storage
@@ -69,7 +75,7 @@ Practices `PY-M1` to `PY-M13`; all except `PY-M6` and `PY-M13`, which rest on th
 **Why:** a memoryview reads the underlying buffer without copying it ✅[^stdtypes]; the `bytes` slice copied 40.0 MB, the view cost 0.4 kB ✅[^lab]. The other side: a view keeps the whole buffer alive. After `del blob` the 10-byte view still held all 50,000,000 bytes, so copy small results out with `bytes(view)` before keeping them ✅[^lab]. `str` and `bytes` slices are copies, so slicing a large string does not pin it.
 
 ### `PY-M5` No unbounded `lru_cache` on instance methods
-**Prefer:** `@functools.cached_property def total(self):` · a dictionary attribute on the instance for methods with arguments
+**Prefer:** `@functools.cached_property` above `def total(self):` · a dictionary attribute on the instance for methods with arguments
 **Avoid:** `@functools.cache` or `@functools.lru_cache(maxsize=None)` above `def total(self):`
 **Why:** the method's cache lives on the class and holds `self` as part of every key; the FAQ says it keeps instances alive until they age out or the cache is cleared, while `cached_property` stores the value on the instance and holds no reference to it ✅[^faq-programming]. In the lab, with `maxsize=None`, the instance stayed alive after `del`, and `cache_info()` still showed it in the cache ✅[^lab].
 **Exceptions:** a bounded `@lru_cache(maxsize=N)` on a method with arguments is the FAQ's own example; it keeps at most N entries, and the instances in them, alive until they age out ✅[^faq-programming]. Use it when that retention is acceptable.
@@ -108,7 +114,7 @@ Practices `PY-M1` to `PY-M13`; all except `PY-M6` and `PY-M13`, which rest on th
 ### `PY-M12` The free-threaded build uses more memory
 **Prefer:** measuring memory again before moving a service to `python3.15t`
 **Avoid:** reusing the default build's memory limits unchanged
-**Why:** the free-threaded build typically uses more memory, by design ✅[^free-threading]. In the lab its `int`, `float` and `str` objects reported 16 bytes more each (`sys.getsizeof(10**6)`: 44 against 28), a million-integer list took 56.4 MB instead of 40.4 MB, and a list comprehension of a million squares peaked at 61.02 MB instead of 40.45 MB; class instances, tuples, lists and dicts measured the same on both builds ✅[^lab].
+**Why:** the free-threaded build typically uses more memory, by design ✅[^free-threading]. In the lab its `int`, `float`, `str` and plain `object()` instances reported 16 bytes more each (`sys.getsizeof(10**6)`: 44 against 28; `object()`: 32 against 16), a million-integer list took 56.4 MB instead of 40.4 MB, and a list comprehension of a million squares peaked at 61.02 MB instead of 40.45 MB ✅[^lab]. Empty tuples, lists and dicts reported the same `getsizeof` on both builds (48, 56 and 64 bytes), and the per-instance sizes of `PY-M2` differed by at most 0.1 byte (88.0 against 88.1 for a plain class) ✅[^lab].
 
 ### `PY-M13` `gc.freeze()` before forking
 **Prefer:** `gc.disable()` at the start of the parent; load code and data; `gc.freeze()` right before forking; `gc.enable()` first thing in each child
@@ -124,7 +130,7 @@ Practices `PY-M1` to `PY-M13`; all except `PY-M6` and `PY-M13`, which rest on th
 - Re-measure memory before adopting the free-threaded build.
 
 ## Verification status
-- Verified: 56 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 57 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
 
 ## References
 - Lab: CPython 3.15.2, `python3.15 -I` and `python3.15t -I`, macOS 26.1 arm64 (Apple M2), 2026-12-01; script `probe_memory.py` and both outputs in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.7. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]

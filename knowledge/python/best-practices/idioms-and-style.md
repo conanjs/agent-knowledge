@@ -52,7 +52,7 @@ Practices `PY-I1` to `PY-I19`: idioms (`PY-I1`–`PY-I13`) and style, naming and
 | `PY-I16` | `from module import *`; several modules on one `import` line; imports in random order | One import per line; standard library, third-party, then local groups, separated by a blank line; absolute imports, or explicit relative imports in complex packages; no wildcard imports | always | PEP 8 import rules ✅[^pep8]; `from os import *` replaced the built-in `open` with `os.open` ✅[^lab] |
 | `PY-I17` | `area = lambda r: 3.14159 * r * r` | `def area(r): ...` | always | PEP 8 rule ✅[^pep8]; the lambda reports itself as `<lambda>` in tracebacks ✅[^lab] |
 | `PY-I18` | No docstring, a docstring that repeats the signature, code that reads `__doc__` at run time; comments that restate the code | PEP 257 docstrings: triple double quotes, a one-line summary written as a command ("Return …") ending in a period, a blank line, then details; comments that say why, kept current | always | PEP 257 form ✅[^pep257]; PEP 8 on stale comments ✅[^pep8]; `-OO` sets `__doc__` to `None` ✅[^cmdline] ✅[^lab] |
-| `PY-I19` | Helpers without a leading underscore in a library; no `__all__` | Prefix internal names with `_`; list the public API in `__all__`; `__name` only to avoid clashes with subclasses | library code | PEP 8 public and internal interfaces ✅[^pep8]; `import *` skipped `_helper`; `self.__token` became `_Base__token` ✅[^lab] |
+| `PY-I19` | Helpers without a leading underscore in a library; no `__all__` | Prefix internal names with `_`; list the public application programming interface (API) in `__all__`; `__name` only to avoid clashes with subclasses | library code | PEP 8 public and internal interfaces ✅[^pep8]; `import *` skipped `_helper`; `self.__token` became `_Base__token` ✅[^lab] |
 
 ## Lookup notes
 ### `PY-I1` Iterate over items, not indexes
@@ -107,6 +107,7 @@ Practices `PY-I1` to `PY-I19`: idioms (`PY-I1`–`PY-I13`) and style, naming and
 **Prefer:** `any(order.total > limit for order in orders)`
 **Avoid:** `any([order.total > limit for order in orders])`
 **Why:** `any()` stops at the first true element ✅[^functions], but the brackets build the whole list first: 1,000,002 predicate calls instead of 2 when the second item decided ✅[^lab].
+**Exceptions:** this is a clarity rule. In a loop a profile flags, an explicit `for` loop with an early `return` was about twice as fast as `any()` over a generator expression (`python/best-practices/performance.md`, `PY-P6`).
 
 ### `PY-I11` Use the `itertools` helpers
 **Prefer:** `for prev, cur in pairwise(readings):` · `for batch in batched(rows, 500):`

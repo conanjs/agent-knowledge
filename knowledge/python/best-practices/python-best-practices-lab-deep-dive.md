@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), Homebrew, macOS 26.1 arm64 (Apple M2), lab of 2026-12-01", "python:3.15.2-slim container (Debian 13, arm64, Expat 2.9.0) for the XML probe", "Python 3.15 documentation and PEPs as served on 2026-12-01"]
+applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), Homebrew, macOS 26.1 arm64 (Apple M2), lab of 2026-12-01", "python:3.15.2-slim container (Debian 13, arm64, Expat 2.9.0, pip 26.2.2) for the XML probe and the pip and metadata checks of PY-D1 and PY-D9", "Python 3.15 documentation and PEPs as served on 2026-12-01"]
 last-updated: 2026-12-01
 last-verified: 2026-12-01
 synthesized-into:
@@ -24,7 +24,7 @@ ranked-sources: true
 # Python best practices, measured: the lab notebook behind the catalogs
 
 ## Summary
-**TL;DR:** Fifteen probe scripts and two timing suites checked the Python coding practices of eleven catalogs in CPython 3.15.2, on the default build and on the free-threaded build; each practice rests on a lab run, on an official source (the Python documentation, Python Enhancement Proposals (PEPs), the typing and packaging guides), or on both. Most advice held, some needed a condition, and a few well-known tips are now wrong: aliasing `append = out.append` made a loop 1.16–1.20 times slower because 3.15 turns `out.append(x)` into a dedicated instruction; a `try` block costs nothing until it raises, so `try`/`except KeyError` beat `dict.get` at a 0% miss rate (0.77–0.79 of its time) and lost at 50% (2.36–2.41 times); `functools.total_ordering` made `>=` 1.62–1.69 times slower than a written method ✅[^lab]. The free-threaded build ran the same single-threaded benchmarks in a median 1.15 times the default build's time (0.48 to 2.06) ✅[^lab].
+**TL;DR:** Sixteen probe scripts and three timing suites checked the Python coding practices of eleven catalogs in CPython 3.15.2, on the default build and on the free-threaded build; each practice rests on a lab run, on an official source (the Python documentation, Python Enhancement Proposals (PEPs), the typing and packaging guides), or on both. Most advice held, some needed a condition, and a few well-known tips are now wrong: aliasing `append = out.append` made a loop 1.16–1.20 times slower because 3.15 turns `out.append(x)` into a dedicated instruction; a `try` block costs nothing until it raises, so `try`/`except KeyError` beat `dict.get` at a 0% miss rate (0.77–0.79 of its time) and lost at 50% (2.36–2.41 times); `functools.total_ordering` made `>=` 1.62–1.69 times slower than a written method; and built-ins are not automatically faster, since a plain loop took 0.83–0.84 of the time of `max()` and `min()` on the default build and 0.46–0.53 of the time of `any()` or `all()` over a generator expression on both builds ✅[^lab]. The free-threaded build ran the same single-threaded benchmarks in a median 1.15 times the default build's time (0.48 to 2.06) ✅[^lab].
 **Use this when:** you want the evidence behind a practice in `python/best-practices/` (each catalog row points to a part of §4), you want to re-run a check on a newer CPython, or you want to know which popular advice the lab found outdated (§6).
 **Not this doc:** the practices themselves, one row each → the catalogs listed in §2.1; synchronization and concurrency evidence → `python/concurrency/synchronization-deep-dive.md`; how the language works → the other `python/` subtopics (`python/learning-path.md`).
 **Depth:** the properties of Python the practices follow from; the catalog map and the lab method; the mechanisms behind them (specialization, zero-cost exceptions, container costs, object layout, the trust boundaries of the standard library, import paths, warning filters), each with its source; every probe script in full with its verbatim output on both builds; a timing suite run three times per build, and the other timed probes three times each, with the load recorded; the misconceptions the lab overturned, and the limits of the lab.
@@ -58,17 +58,17 @@ The practices are not arbitrary taste. They follow from a few properties of Pyth
 | `python/best-practices/type-hints.md` | `PY-Y` | What to annotate, modern syntax, lazy annotations, narrowing, run-time effects | §4.5 |
 | `python/best-practices/performance.md` | `PY-P` | Measured speed of common forms on both builds, including outdated tips | §4.6 |
 | `python/best-practices/memory.md` | `PY-M` | Measured memory of objects, containers, caches and cycles on both builds | §4.7 |
-| `python/best-practices/security.md` | `PY-S` | Secrets, password hashing, untrusted data, shells, archives, paths, XML, file modes, SQL, TLS, size limits | §4.8 |
-| `python/best-practices/text-files-and-data-formats.md` | `PY-T` | Encodings, CSV, streaming, atomic writes, TOML, JSON, `Decimal`, dates, `struct`, text comparison | §4.9 |
+| `python/best-practices/security.md` | `PY-S` | Secrets, password hashing, untrusted data, shells, archives, paths, XML (Extensible Markup Language), file modes, SQL (Structured Query Language), TLS (Transport Layer Security), size limits | §4.8 |
+| `python/best-practices/text-files-and-data-formats.md` | `PY-T` | Encodings, CSV (comma-separated values), streaming, atomic writes, TOML (Tom's Obvious, Minimal Language), JSON (JavaScript Object Notation), `Decimal`, dates, `struct`, text comparison | §4.9 |
 | `python/best-practices/modules-packaging-and-projects.md` | `PY-D` | Project layout, import side effects, `-m`, import cycles, package data, import time | §4.10 |
 | `python/best-practices/testing-logging-and-debugging.md` | `PY-Q` | Warnings in tests, mocks, subtests, cleanups, logging cost and queues, hang dumps, doctest | §4.11 |
 | `python/best-practices/concurrency-and-synchronization.md` | `PY-K` | Threads, processes, `asyncio`, locks and queues | `python/concurrency/synchronization-deep-dive.md` |
 
 ### 2.2 Lab method
 
-- **Machine and builds.** One Apple M2 laptop (8 logical central processing units (CPUs), 16 gigabytes (GB) of memory) on macOS 26.1. `python3.15` is the Homebrew CPython 3.15.2 default build, which has the GIL (global interpreter lock); `python3.15t` is the free-threaded build of the same release ✅[^lab]. The setup is in `python/python-lab-setup.md`. The host's `pyexpat` does not load (a known defect of that setup), so the XML probe ran in the `python:3.15.2-slim` container, whose Expat is 2.9.0 ✅[^lab-container].
-- **Runner.** Every probe was copied to `/tmp/pylab` and run in isolated mode, `python3.15 -I probe.py`, so environment variables, user site-packages and the script's folder could not change a result; probes that start other interpreters show the flags those use ✅[^lab].
-- **Timings.** `bench_perf.py` runs each group's variants interleaved in 5 rounds; a round keeps the best of 3 `timeit` repeats, and the printed value is the median of the rounds. The `timeit` documentation explains why the lowest of several repeats is the number to trust: higher values come from other processes interfering ✅[^timeit]. The suite ran 3 times on each build, one run at a time, and `summarize_perf.py` reports each ratio's range across the 3 runs ✅[^lab]. The other timed probes (`bench_passwords.py`, `probe_classes.py`, `probe_testing.py`) also ran 3 times each, and `summarize_timed.py` prints their timing lines from every run (§4.3) ✅[^lab]. Other work ran on the machine: the 1-minute load average was 3.16 to 4.46 at the start of the 6 suite runs and 4.08 to 4.64 around the other timed runs, so the claims are the direction and size of ratios, not absolute times ✅[^lab]. A difference that one run shows and another reverses is reported as no stable difference.
+- **Machine and builds.** One Apple M2 laptop (8 logical central processing units (CPUs), 16 gigabytes (GB) of memory) on macOS 26.1. `python3.15` is the Homebrew CPython 3.15.2 default build, which has the GIL (global interpreter lock); `python3.15t` is the free-threaded build of the same release ✅[^lab]. The setup is in `python/python-lab-setup.md`. The host's `pyexpat` does not load (a known defect of that setup), so the XML probe ran in the `python:3.15.2-slim` container, whose Expat is 2.9.0, and so did the two checks that need pip (`PY-D1`, `PY-D9`), because the host interpreter cannot bootstrap pip (`python/python-lab-setup.md`) ✅[^lab-container].
+- **Runner.** Every probe was copied to `/tmp/pylab` and run in isolated mode: `python3.15 -I probe.py` and `python3.15t -I probe.py` on the host, `python -I probe.py` in the container. Isolated mode keeps the script's folder and the user's site-packages off `sys.path` and ignores all `PYTHON*` environment variables ✅[^cmdline], so none of them could change the probe's own interpreter; probes that start other interpreters, or create folders to import from, show the flags and folders those use ✅[^lab].
+- **Timings.** `bench_perf.py` runs each group's variants interleaved in 5 rounds; a round keeps the best of 3 `timeit` repeats, and the printed value is the median of the rounds. The `timeit` documentation explains why the lowest of several repeats is the number to trust: higher values come from other processes interfering ✅[^timeit]. The suite ran 3 times on each build, one run at a time, and `summarize_perf.py` reports each ratio's range across the 3 runs ✅[^lab]. `bench_builtins.py` uses the same method and also ran 3 times on each build, summarized by the same script ✅[^lab]. The other timed probes (`bench_passwords.py`, `probe_classes.py`, `probe_testing.py`) also ran 3 times each, and `summarize_timed.py` prints their timing lines from every run (§4.3) ✅[^lab]. Other work ran on the machine: the 1-minute load average was 3.16 to 4.46 at the start of the 6 `bench_perf.py` runs, 3.30 to 3.63 around the 6 `bench_builtins.py` runs and 4.08 to 4.64 around the other timed runs, so the claims are the direction and size of ratios, not absolute times ✅[^lab]. A difference that one run shows and another reverses is reported as no stable difference.
 - **Memory.** `tracemalloc` counts the bytes Python allocates; `sys.getsizeof()` gives an object's own size only ✅[^sys]. Per-instance sizes subtract the size of a list of `None` built the same way.
 - **Behaviour.** Every other claim is a printed value, error, warning or exit code, quoted from the output below without editing.
 
@@ -83,19 +83,19 @@ Every catalog row has one Applies value (two only when both are needed). The cat
 | `large data` | Only above the size the row gives |
 | `startup` | Only when start-up time matters (command-line tools, short-lived processes) |
 | `untrusted input` | Where data comes from outside the program's trust boundary (users, files, the network) |
-| `library code` | Code that other projects import: its public API and its behaviour as a dependency |
+| `library code` | Code that other projects import: its public application programming interface (API) and its behaviour as a dependency |
 | `min version` | Depends on the oldest Python the code must run on; the row names the version |
 | `free-threaded` | Matters on the free-threaded build, or for code that must run on it |
 | `no gain` | Measured or documented to make no useful difference: no reason to rewrite code for it |
 
 ## 3. How it works
 
-### 3.1 Why built-ins, comprehensions and plain method calls are fast in 3.15
+### 3.1 Why built-ins, comprehensions and plain method calls are often fast in 3.15
 
 1. **Specialization.** Since 3.11 the interpreter watches which types each instruction sees and replaces it with a form specialized for those types ✅[^pep659]. In the lab, after warm-up, `out.append(x)` ran as `CALL_LIST_APPEND`, a dedicated list-append instruction, while the same call through an alias, `append(x)`, ran as the generic `CALL_BUILTIN_O`, on both builds ✅[^lab]. That is why an old tip, binding the method to a local name, now loses (§4.6).
 2. **Zero-cost exceptions.** Since 3.11 a `try` statement costs nothing when no exception is raised ✅[^whatsnew311]; raising and catching still costs, so the cheaper form depends on how often the exception fires ✅[^lab].
 3. **Inlined comprehensions.** Since 3.12 list, dict and set comprehensions run inline instead of in a hidden function, which made a comprehension-only microbenchmark up to twice as fast ✅[^pep709].
-4. **Compiled loops.** `sum()`, `min()` and `str.join()` are compiled built-ins, so their loop runs in C rather than as Python bytecode, while `heapq.nsmallest()` is a Python function in `heapq.py` ✅[^lab]. The `heapq` documentation says that `nsmallest()` is best for small n and that `min()` is better when n is 1 ✅[^heapq].
+4. **Compiled loops.** `sum()`, `min()` and `str.join()` are compiled built-ins, so their loop runs in C rather than as Python bytecode, while `heapq.nsmallest()` is a Python function in `heapq.py` ✅[^lab]. Compiled does not mean faster in every case: `sum()` beat a `for` loop about 6 times and `str.count` about 40 times, but on the default build a plain loop beat `max()` and `min()` over a list of integers, and on both builds an explicit loop beat `any()` and `all()` over a generator expression (§4.6) ✅[^lab]. The `heapq` documentation says that `nsmallest()` is best for small n and that `min()` is better when n is 1 ✅[^heapq].
 5. **Accurate float sums.** Since 3.12 `sum()` of floats uses Neumaier summation, a compensated algorithm ✅[^whatsnew312].
 
 ### 3.2 What containers cost
@@ -108,7 +108,7 @@ Every catalog row has one Applies value (two only when both are needed). The cat
 
 - `__slots__` declares the fields and denies the per-instance `__dict__` and `__weakref__`, unless they are listed in `__slots__` or a parent class provides them; a subclass gets both back unless it also defines `__slots__` ✅[^datamodel]. Instances of one class can share their attribute keys (PEP 412, key-sharing dictionaries) ✅[^pep412].
 - `sys.getsizeof()` counts only the memory directly attributed to the object, not what it refers to ✅[^sys]; `tracemalloc` takes snapshots that can be compared to find the source line that allocated the growth ✅[^tracemalloc].
-- As a general rule, instances of atomic types such as `int`, `float` and `str` are not tracked by the cyclic garbage collector, while containers and user-defined objects are; some types skip tracking for simple instances, such as dicts that hold only atomic keys and values ✅[^gc]. On the free-threaded build those untracked objects reported 16 bytes more each (`sys.getsizeof(10**6)`: 44 against 28), while tuples, lists, dicts and class instances measured the same bytes on both builds ✅[^lab].
+- As a general rule, instances of atomic types such as `int`, `float` and `str` are not tracked by the cyclic garbage collector, while containers and user-defined objects are; some types skip tracking for simple instances, such as dicts that hold only atomic keys and values ✅[^gc]. On the free-threaded build `int`, `float`, `str` and plain `object()` instances reported 16 bytes more each (`sys.getsizeof(10**6)`: 44 against 28; `object()`: 32 against 16), while empty tuples, lists and dicts reported the same sizes on both builds, and class instances measured within 0.1 byte of each other per instance ✅[^lab].
 
 ### 3.4 Where the standard library protects you, and where it does not
 
@@ -380,7 +380,22 @@ in <lambda>
 ['_Base__token']
 ```
 
-The `-OO` check ran separately, `python3.15 -I -OO -c '…'` with the same `area` function, and printed `None | sys.flags.optimize: 2` ✅[^lab].
+The `-OO` check, with the same `area` function, `python3.15 -I -OO probe_oo.py`:
+
+```python
+"""PY-I18: -OO strips docstrings. Run: run.sh python3.15 probe_oo.py _OO -OO   (that is, python3.15 -I -OO probe_oo.py)"""
+import sys
+
+def area(r):
+    """Return the area of a circle of radius r."""
+    return 3.14159 * r * r
+
+print(repr(area.__doc__), "| sys.flags.optimize:", sys.flags.optimize)
+```
+
+```text
+None | sys.flags.optimize: 2
+```
 
 What it shows ✅[^lab]:
 - `zip` dropped the third name silently; `strict=True` raised `ValueError: zip() argument 2 is shorter than argument 1` (`PY-I1`).
@@ -1626,15 +1641,16 @@ loadavg at end: (4.45849609375, 4.17578125, 4.71728515625)
 All six runs, summarized by `python3.15 -I summarize_perf.py`:
 
 ```python
-"""Summarize bench_perf runs: ratio range per variant on each build, and free-threaded/default time ratio.
-Run: python3.15 -I summarize_perf.py  (reads bench_perf_run{1,2,3}.out and bench_perf_ft_run{1,2,3}.out)"""
-import os, re, statistics
+"""Summarize timing runs: ratio range per variant on each build, and free-threaded/default time ratio.
+Run: python3.15 -I summarize_perf.py [stem]   (stem defaults to bench_perf; reads <stem>_run{1,2,3}.out and <stem>_ft_run{1,2,3}.out)"""
+import os, re, statistics, sys
 here = os.path.dirname(os.path.abspath(__file__))
+stem = sys.argv[1] if len(sys.argv) > 1 else "bench_perf"
 pat = re.compile(r"^RESULT (.+?) \| (.+?) \| ([0-9.]+) \| ratio ([0-9.]+)")
 def load(prefix):
     data = {}
     for r in (1, 2, 3):
-        for line in open(os.path.join(here, f"bench_perf_{prefix}{r}.out")):
+        for line in open(os.path.join(here, f"{stem}_{prefix}{r}.out")):
             m = pat.match(line)
             if m:
                 key = (m[1], m[2])
@@ -1648,8 +1664,9 @@ for key in default:
     rf = f"{min(r for _, r in f):.2f}-{max(r for _, r in f):.2f}"
     slow = statistics.median(t for t, _ in f) / statistics.median(t for t, _ in d)
     print(f"{key[0] + ' | ' + key[1]:62s} {rd:24s} {rf:22s} {slow:15.2f}")
-allslow = [statistics.median(t for t, _ in ft[k]) / statistics.median(t for t, _ in default[k]) for k in default]
-print(f"PY-P17 free-threaded/default time over {len(allslow)} variants: median {statistics.median(allslow):.2f}, min {min(allslow):.2f}, max {max(allslow):.2f}")
+if stem == "bench_perf":
+    allslow = [statistics.median(t for t, _ in ft[k]) / statistics.median(t for t, _ in default[k]) for k in default]
+    print(f"PY-P17 free-threaded/default time over {len(allslow)} variants: median {statistics.median(allslow):.2f}, min {min(allslow):.2f}, max {max(allslow):.2f}")
 ```
 
 ```text
@@ -1806,6 +1823,115 @@ operator.itemgetter is _operator.itemgetter (the C accelerator module): True
 _operator is compiled into the interpreter or an extension: True
 ```
 
+Built-ins against the loops they replace, `python3.15 -I bench_builtins.py` and `python3.15t -I bench_builtins.py`, three runs each, the third default-build run:
+
+```python
+"""Timing probes for python/best-practices/performance.md PY-P6: built-ins against the Python loops they replace.
+Same method as bench_perf.py: each group's variants run interleaved in ROUNDS rounds; a round keeps the best of 3 repeats.
+Printed: median of the round values per variant, and its ratio to the group's first variant (the built-in form).
+Run: run.sh python3.15 bench_builtins.py _run1   (and python3.15t, suffix _ft_run1)"""
+import os, random, statistics, sys, timeit
+
+ROUNDS = 5
+random.seed(1)
+print(sys.version.split("\n")[0], "| GIL enabled:", sys._is_gil_enabled(), "| loadavg at start:", os.getloadavg())
+
+def group(name, number, variants):
+    """variants: list of (label, zero-argument callable doing the whole workload once)."""
+    timers = [(label, timeit.Timer(fn)) for label, fn in variants]
+    samples = {label: [] for label, _ in variants}
+    for _ in range(ROUNDS):
+        for label, t in timers:
+            samples[label].append(min(t.repeat(repeat=3, number=number)) / number)
+    base = statistics.median(samples[variants[0][0]])
+    for label, _ in variants:
+        med = statistics.median(samples[label])
+        print(f"RESULT {name} | {label} | {med:.9f} | ratio {med / base:.2f}", flush=True)
+
+big = [random.randrange(1_000_000) for _ in range(100_000)]
+def loop_max():
+    best = big[0]
+    for x in big:
+        if x > best: best = x
+    return best
+def loop_min():
+    best = big[0]
+    for x in big:
+        if x < best: best = x
+    return best
+group("PY-P6 max n=100000", 10, [("max()", lambda: max(big)), ("for loop", loop_max)])
+group("PY-P6 min n=100000", 10, [("min()", lambda: min(big)), ("for loop", loop_min)])
+
+# no item matches, so every form visits all 100,000 items
+def loop_any():
+    for x in big:
+        if x < 0: return True
+    return False
+def loop_all():
+    for x in big:
+        if not x >= 0: return False
+    return True
+group("PY-P6 any, no match n=100000", 10,
+      [("any(generator)", lambda: any(x < 0 for x in big)), ("for loop with return", loop_any)])
+group("PY-P6 all, all match n=100000", 10,
+      [("all(generator)", lambda: all(x >= 0 for x in big)), ("for loop with return", loop_all)])
+
+text = "".join(random.choice("abcdefg\n") for _ in range(100_000))
+def loop_count():
+    n = 0
+    for ch in text:
+        if ch == "\n": n += 1
+    return n
+group("PY-P6 count newlines in 100000 characters", 10, [("str.count", lambda: text.count("\n")), ("for loop", loop_count)])
+print("loadavg at end:", os.getloadavg())
+```
+
+```text
+3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)] | GIL enabled: True | loadavg at start: (3.49755859375, 5.38525390625, 7.46240234375)
+RESULT PY-P6 max n=100000 | max() | 0.000821308 | ratio 1.00
+RESULT PY-P6 max n=100000 | for loop | 0.000691463 | ratio 0.84
+RESULT PY-P6 min n=100000 | min() | 0.000821679 | ratio 1.00
+RESULT PY-P6 min n=100000 | for loop | 0.000690438 | ratio 0.84
+RESULT PY-P6 any, no match n=100000 | any(generator) | 0.001393183 | ratio 1.00
+RESULT PY-P6 any, no match n=100000 | for loop with return | 0.000734017 | ratio 0.53
+RESULT PY-P6 all, all match n=100000 | all(generator) | 0.001427767 | ratio 1.00
+RESULT PY-P6 all, all match n=100000 | for loop with return | 0.000750912 | ratio 0.53
+RESULT PY-P6 count newlines in 100000 characters | str.count | 0.000034337 | ratio 1.00
+RESULT PY-P6 count newlines in 100000 characters | for loop | 0.001415975 | ratio 41.24
+loadavg at end: (3.49755859375, 5.38525390625, 7.46240234375)
+```
+
+All six runs, summarized by `python3.15 -I summarize_perf.py bench_builtins`, then the load averages logged before and after each run:
+
+```text
+group | variant                                                ratio, default (3 runs)  ratio, free-threaded   ft/default time
+PY-P6 max n=100000 | max()                                     1.00-1.00                1.00-1.00                         1.11
+PY-P6 max n=100000 | for loop                                  0.84-0.84                1.05-1.17                         1.42
+PY-P6 min n=100000 | min()                                     1.00-1.00                1.00-1.00                         1.11
+PY-P6 min n=100000 | for loop                                  0.83-0.84                1.03-1.06                         1.35
+PY-P6 any, no match n=100000 | any(generator)                  1.00-1.00                1.00-1.00                         1.46
+PY-P6 any, no match n=100000 | for loop with return            0.53-0.53                0.46-0.47                         1.29
+PY-P6 all, all match n=100000 | all(generator)                 1.00-1.00                1.00-1.00                         1.43
+PY-P6 all, all match n=100000 | for loop with return           0.53-0.53                0.47-0.48                         1.28
+PY-P6 count newlines in 100000 characters | str.count          1.00-1.00                1.00-1.00                         0.98
+PY-P6 count newlines in 100000 characters | for loop           40.15-41.24              41.21-41.37                       1.00
+```
+
+```text
+run1 start 09:45:46 load averages: 3.63 5.44 7.49
+run1 end   09:45:47 load averages: 3.63 5.44 7.49
+run2 start 09:45:47 load averages: 3.63 5.44 7.49
+run2 end   09:45:49 load averages: 3.50 5.39 7.46
+run3 start 09:45:49 load averages: 3.50 5.39 7.46
+run3 end   09:45:50 load averages: 3.50 5.39 7.46
+ft_run1 start 09:45:50 load averages: 3.50 5.39 7.46
+ft_run1 end   09:45:52 load averages: 3.50 5.39 7.46
+ft_run2 start 09:45:52 load averages: 3.50 5.39 7.46
+ft_run2 end   09:45:54 load averages: 3.30 5.31 7.42
+ft_run3 start 09:45:54 load averages: 3.30 5.31 7.42
+ft_run3 end   09:45:56 load averages: 3.30 5.31 7.42
+```
+
 What it shows ✅[^lab]:
 - Membership in a list of 100,000 took 17,951 to 19,051 times as long as in a set; even with 10 items the list took 3.10 to 3.17 times as long for the last item (`PY-P2`).
 - Draining 100,000 items with `list.pop(0)` took 277 to 289 times as long as with `deque.popleft()` (`PY-P3`).
@@ -1815,6 +1941,7 @@ What it shows ✅[^lab]:
 - `sum(lists, [])` grew from 9.1–10.2 times `chain.from_iterable` at 100 lists to 95–100 times at 1,000 lists: quadratic (`PY-P14`).
 - `''.join(generator)` was 1.23 to 1.26 times slower than `''.join([list comprehension])` (`PY-P16`).
 - The free-threaded build took a median 1.15 times the default build's time over the 64 variants (0.48 to 2.06) (`PY-P17`).
+- `str.count` was 40.15 to 41.37 times faster than a character loop on both builds. A plain `for` loop took 0.83 to 0.84 of the time of `max()` and `min()` on the default build (1.03 to 1.17 on the free-threaded build), and an explicit loop with an early `return` took 0.46 to 0.53 of the time of `any()` and `all()` over a generator expression on both builds (`PY-P6`).
 - `sum`, `min`, `str.join`, `heapq.heappush` and `operator.itemgetter` are compiled built-ins; `heapq.nsmallest` is a Python function from `heapq.py`; `operator.itemgetter` is the type from the C accelerator module `_operator` (§3.1, `PY-P10`, `PY-I9`).
 
 ### 4.7 Memory (`PY-M`)
@@ -2073,7 +2200,7 @@ set in __init__, then vars(o)   160.1 bytes per instance
 
 What it shows ✅[^lab]:
 - Summing a list comprehension of 1,000,000 squares peaked at 40.45 MB (61.02 MB free-threaded); the generator version peaked at 0.00 MB (`PY-M1`).
-- 100,000 instances with two fields: 88 bytes each for a plain class or a dataclass, 48 with `__slots__`, 72 for a `NamedTuple`, 64 for a tuple, 184 for a dict, on both builds (`PY-M2`).
+- 100,000 instances with two fields: 88 bytes each for a plain class or a dataclass, 48 with `__slots__`, 72 for a `NamedTuple`, 64 for a tuple, 184 for a dict; the free-threaded build measured the same to within 0.1 byte (`PY-M2`).
 - A million integers: 40.4 MB as a list (56.4 MB free-threaded), 8.2 MB as `array('q')` (`PY-M3`).
 - A `bytes` slice copied 40.0 MB; a `memoryview` slice cost 0.4 kB and kept the 50 MB buffer alive (`PY-M4`).
 - `lru_cache` on a method kept the instance alive; `cached_property` did not (`PY-M5`).
@@ -2328,7 +2455,7 @@ events: ['open', 'subprocess.Popen']
 DbConfig(host='db.internal')
 ```
 
-The XML probe, in the container: `docker run --rm --network none -v /private/tmp/pylab:/work -w /work python:3.15.2-slim python probe_xml.py`:
+The XML probe, in the container: `docker run --rm --network none -v /private/tmp/pylab:/work -w /work python:3.15.2-slim python -I probe_xml.py`:
 
 ```python
 """XML probes for python/best-practices/security.md (PY-S), run in the python:3.15.2-slim container:
@@ -2377,7 +2504,7 @@ except pyexpat.ExpatError as e:
 
 == PY-S9 billion laughs: nested entities
 document size: 771 bytes; full expansion would be 3000000000 bytes
-ParseError after 0.087 s: limit on input amplification factor (from DTD and entities) breached: line 1, column 758
+ParseError after 0.105 s: limit on input amplification factor (from DTD and entities) breached: line 1, column 758
 
 == PY-S9 external entity: Expat does not fetch it
 ParseError: undefined entity &ext;: line 1, column 61
@@ -2436,7 +2563,7 @@ What it shows ✅[^lab] ✅[^lab-container]:
 - `open()` created `-rw-r--r--` under umask 022; `mkstemp`, `NamedTemporaryFile` and `os.open(…, 0o600)` created `-rw-------` (`PY-S10`, `PY-S11`).
 - The f-string query returned every user; the placeholder query returned none (`PY-S12`).
 - A user-supplied `str.format` template read a module global through `__init__.__globals__` (`PY-S14`).
-- A 771-byte billion-laughs document stopped after 0.087 s with "limit on input amplification factor … breached" on Expat 2.9.0, and an external entity was not fetched (`PY-S9`).
+- A 771-byte billion-laughs document stopped after 0.105 s with "limit on input amplification factor … breached" on Expat 2.9.0, and an external entity was not fetched (`PY-S9`).
 
 ### 4.9 Text, files and data formats (`PY-T`)
 
@@ -2762,7 +2889,7 @@ python -I -c 'import json': (0, 'True')
 
 What it shows ✅[^lab]: the flat layout imported `shop` from the working tree and the `src` layout did not (`PY-D3`); importing a module ran its top-level `print` (`PY-D5`); `python billing/invoice.py` failed with "attempted relative import with no known parent package" and `python -m billing.invoice` worked (`PY-D6`); a from-import cycle failed with "partially initialized module" while plain module imports worked (`PY-D7`); `importlib.resources` read a file inside a zip where a `__file__`-based path raised `NotADirectoryError` (`PY-D8`); `import asyncio` imported 146 modules, and `lazy import` deferred all of them until first use (`PY-D10`); `python -c` imported a local `json.py` (`PY-D11`); `python -m exporter --dry-run` ran the package's `__main__.py` with its argument (`PY-D13`).
 
-The checks that need pip ran in the container, because the host interpreter cannot run pip (`python/python-lab-setup.md`): `docker run --rm --network none -v /private/tmp/pylab:/work -w /work python:3.15.2-slim python probe_projects_container.py`:
+The checks that need pip ran in the container, because the host interpreter cannot run pip (`python/python-lab-setup.md`): `docker run --rm --network none -v /private/tmp/pylab:/work -w /work python:3.15.2-slim python -I probe_projects_container.py`:
 
 ```python
 """PY-D1 and PY-D9, run in the python:3.15.2-slim container: the lab host's Homebrew interpreter cannot run pip (python/python-lab-setup.md).
@@ -3056,6 +3183,7 @@ Rules that hold across all catalogs, with the evidence behind them:
 | "`''.join(generator)` saves time" | 1.23–1.26 times slower than a list comprehension | §4.6, `PY-P16` |
 | "`s += piece` in a loop is always quadratic" | Linear in CPython while the string has one reference, quadratic as soon as another reference exists; PEP 8 says not to rely on the shortcut, which other implementations lack | §4.6, `PY-P4` |
 | "`total_ordering` and `order=True` are free" | `>=` took 1.62–1.69 times as long through `total_ordering`, and comparisons through `order=True` 1.82–2.10 times | §4.3, `PY-C12` |
+| "A built-in is always faster than the loop it replaces" | True for `sum()` (about 6 times) and `str.count` (about 40 times); false for `max()` and `min()` on the default build (the loop took 0.83–0.84 of their time) and for `any()` and `all()` over a generator expression (the loop took 0.46–0.53) | §4.6, `PY-P6` |
 | "Setting attributes in varying order breaks key sharing and costs memory" | No difference with three attributes in 3.15; reading `vars(o)` cost 64 bytes per instance | §4.7 |
 | "`ast.literal_eval` is the safe `eval` for untrusted input" | Its documentation now says it is not hardened and should not be called on untrusted data | §3.4 |
 | "Nested JSON is limited by `sys.getrecursionlimit()`" | 100,000 levels parsed; 1,000,000 failed with a C-stack `RecursionError` ("Stack overflow (used 16352 kB)") | §4.8 |
@@ -3068,10 +3196,10 @@ Limits of this lab:
 - TLS was checked through the default context's settings, without a network handshake.
 
 ## Verification status
-- Verified: 74 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 76 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
 
 ## References
-- Lab: CPython 3.15.2 (`python3.15 -I`, default build, and `python3.15t -I`, free-threaded build), Homebrew, macOS 26.1 arm64 (Apple M2, 8 logical CPUs), runs of 2026-12-01 between 07:10 and 08:45 local time (the relabelled probes and every timing re-ran from 08:27), with the 1-minute load average between 3.10 and 18.40; setup as in `python/python-lab-setup.md`; every script and output in §4. Rank 1 (primary measurement). Backs: Summary, §1–§6. [^lab]
+- Lab: CPython 3.15.2 (`python3.15 -I`, default build, and `python3.15t -I`, free-threaded build), Homebrew, macOS 26.1 arm64 (Apple M2, 8 logical CPUs), runs of 2026-12-01; every timed run logged its load, a 1-minute load average between 3.10 and 4.64 (`bench_perf_loadlog.txt`, `bench_builtins_loadlog.txt` and `timing_loadlog.txt`, embedded in §4.3 and §4.6); setup as in `python/python-lab-setup.md`; every script and output in §4. Rank 1 (primary measurement). Backs: Summary, §1–§6. [^lab]
 - Lab container: `python:3.15.2-slim` (index digest `sha256:63bb298d2b7b88f176f51b5189f54ce6535c997682ea70885d2132f5d473a8a5`, CPython 3.15.2, Expat 2.9.0), run with `--network none` on 2026-12-01; scripts and outputs in §4.8 and §4.10. Rank 1 (primary measurement). Backs: §2.2, §4.8, §4.10. [^lab-container]
 - [PEP 20 – The Zen of Python](https://peps.python.org/pep-0020/) — Tim Peters, 2004. Rank 1. Backs: §1. [^pep20]
 - [PEP 8 – Style Guide for Python Code](https://peps.python.org/pep-0008/) — Guido van Rossum, Barry Warsaw, Alyssa Coghlan, 2001. Rank 1. Backs: §1. [^pep8]

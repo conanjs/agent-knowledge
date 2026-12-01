@@ -118,7 +118,7 @@ Practices `PY-Q1` to `PY-Q14`, run in CPython 3.15.2 on 2026-12-01; the script a
 ### `PY-Q14` Find slow tests
 **Prefer:** `python -m unittest --durations 10` (3.12); `python -m unittest -k parse` to run matching tests
 **Avoid:** guessing which tests slow the suite down
-**Why:** `--durations` prints the slowest test cases ✅[^unittest]; the lab listed `0.300s test_slow (test_speed.T.test_slow)` ✅[^lab]. The run must be able to import the test module: under `-I` the current folder is not on `sys.path` (the lab used `-E -s` instead) ✅[^lab].
+**Why:** `--durations` prints the slowest test cases ✅[^unittest]; the lab listed `0.300s test_slow (test_speed.T.test_slow)` ✅[^lab]. The run must be able to import the test module: `-I` does not put the current folder on `sys.path` ✅[^cmdline], so the lab ran this child interpreter with `-E -s` instead ✅[^lab].
 
 ## Takeaways
 - Run tests with `-X dev -W error` so deprecations and resource leaks fail the build. [rule-candidate]
@@ -129,7 +129,7 @@ Practices `PY-Q1` to `PY-Q14`, run in CPython 3.15.2 on 2026-12-01; the script a
 - Keep `faulthandler` on in services, and `PYTHONBREAKPOINT=0` in production.
 
 ## Verification status
-- Verified: 72 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 73 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`; child interpreters with `-W error::DeprecationWarning`, `-E -s`, `PYTHONHASHSEED` and `PYTHONBREAKPOINT` as shown in the script), macOS 26.1 arm64 (Apple M2), 2026-12-01; script `probe_testing.py` and its output in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.11. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]

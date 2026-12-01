@@ -35,7 +35,7 @@ Practices `PY-F1` to `PY-F11`, run in CPython 3.15.2 on 2026-12-01; the script a
 | `PY-F1` | `connect(host, 10, False)` with positional flags and options | Put options after `*` so callers must name them: `def connect(host, *, timeout=10.0, verify=True)` | always | The tutorial advises keyword-only parameters when names carry meaning ✅[^tut-controlflow]; `connect("db", 2.5, False)` raised `TypeError` ✅[^lab] |
 | `PY-F2` | A library function whose parameter names have no meaning (`value`, `obj`) | Put them before `/` so they can be renamed later and do not clash with `**kwargs` | library code | Once callers pass a parameter by keyword, it cannot be renamed without breaking them ✅[^pep570]; `scale(value=3)` raised `TypeError`, and `render("…", template="report")` worked ✅[^lab] |
 | `PY-F3` | `def add(item, bucket=[])`; `None` passed on purpose cannot be told from "not passed" | Default to `None`, or to a private `_MISSING = object()` when `None` is a valid value | always | Defaults are evaluated once ✅[^tut-controlflow]; three calls shared one list, and the sentinel told the two cases apart ✅[^lab] |
-| `PY-F4` | Returning `-1`, `None` or `False` to signal failure; some paths returning a value and others falling off the end | Raise an exception for failure; return one type; make every `return` explicit when any returns a value | always | PEP 8 rule on return statements ✅[^pep8]; `str.find` returns −1 when not found ✅[^stdtypes], and `s[s.find("#"):]` silently returned `'v'` ✅[^lab] |
+| `PY-F4` | Returning `-1`, `None` or `False` to signal failure; some paths returning a value and others falling off the end | Raise an exception for failure; return one type; make every `return` explicit when any returns a value | always | The rule on return statements in PEP 8 (Python Enhancement Proposal 8, the style guide) ✅[^pep8]; `str.find` returns −1 when not found ✅[^stdtypes], and `s[s.find("#"):]` silently returned `'v'` ✅[^lab] |
 | `PY-F5` | A function that sorts, extends or pops its list argument as a side effect | Work on a copy or return a new value (`sorted(xs)`), unless changing the argument is the documented purpose | always | `list.sort()` sorts in place and returns `None` ✅[^sorting]; `top2_inplace(mine)` reordered the caller's list ✅[^lab] |
 | `PY-F6` | Returning a generator that callers iterate twice or call `len()` on | Return a list (or another collection) for small results used more than once; a generator for large or streaming results, documented as one-pass | large data | An exhausted iterator looks like an empty container ✅[^glossary]; the same generator summed to 12, then to 0 ✅[^lab] |
 | `PY-F7` | `[lambda: i for i in range(3)]`; callbacks created in a loop | Bind the value: `lambda i=i: i`, or `functools.partial(f, i)` | always | The FAQ explains why such lambdas all return the last value ✅[^faq-programming]; `[2, 2, 2]` became `[0, 1, 2]` ✅[^lab] |
@@ -98,7 +98,13 @@ Practices `PY-F1` to `PY-F11`, run in CPython 3.15.2 on 2026-12-01; the script a
 **Why:** the decorator (3.13, PEP 702) warns at run time, tells type checkers, and stores the message in `__deprecated__` ✅[^warnings] ✅[^pep702]. Default filters show `DeprecationWarning` only when the code that triggered it is in `__main__` ✅[^pep565]: in the lab, calls from the script showed both warnings, and the same calls from an imported module showed none ✅[^lab]. So users see the warning only when `stacklevel` points at their code, and their test suites should run with warnings enabled (`python/best-practices/testing-logging-and-debugging.md`). How long to keep the old name is a project policy, not a language rule: CPython's backwards-compatibility policy, PEP 387, waits for the warning to appear in at least two minor versions (a warning added in 3.10 allows removal in 3.12 at the earliest) and prefers five years ✅[^pep387].
 
 ### `PY-F11` Dispatch on type with `singledispatch`
-**Prefer:** `@functools.singledispatch def describe(x): …`, then `@describe.register def _(x: int): …`
+**Prefer:**
+```python
+@functools.singledispatch
+def describe(x): ...
+@describe.register
+def _(x: int): ...
+```
 **Avoid:** one function with a growing `isinstance` chain that every new type must edit
 **Why:** dispatch happens on the type of the first argument ✅[^functools], and new types register from anywhere without editing the original function: the lab's `Celsius` subclass of `float` got its own implementation ✅[^lab].
 **Exceptions:** two or three fixed cases are clearer as an `if`/`match`.

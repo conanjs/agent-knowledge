@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: reference
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 (python3.15), macOS 26.1 arm64, lab of 2026-12-01", "python:3.15.2-slim container (pip 26.2.2) for the importlib.metadata row", "Python 3.15 documentation, the Python Packaging User Guide and PEPs 338, 561, 668, 751 and 810 as served on 2026-12-01"]
+applies-to: ["CPython 3.15.2 (python3.15), macOS 26.1 arm64, lab of 2026-12-01", "python:3.15.2-slim container (pip 26.2.2) for the pip and metadata rows, PY-D1 and PY-D9", "Python 3.15 documentation, the Python Packaging User Guide and PEPs 338, 561, 668, 751 and 810 as served on 2026-12-01"]
 last-verified: 2026-12-01
 last-updated: 2026-12-01
 tags: [python, best-practices, modules, packages, imports, src-layout, pyproject-toml, venv, pep-668, lock-files, pylock, pep-751, main-guard, python-m, circular-imports, importlib-resources, importlib-metadata, importtime, lazy-imports, pep-810, py-typed]
