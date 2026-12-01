@@ -30,6 +30,7 @@ The Go programming language from the basics to the runtime, written in our own w
 | [tooling/](tooling/index.md) | Testing, benchmarks and benchstat, fuzzing, debugging with Delve, govulncheck, `go vet`, `go fix`, build constraints and the `go` command |
 | [runtime/](runtime/index.md) | The scheduler and goroutine stacks, allocation, size classes, escape analysis and the garbage collector, compiler optimizations, profiling, `runtime/metrics` and diagnostics |
 | [low-level/](low-level/index.md) | Reflection, `unsafe`, cgo and WebAssembly |
+| [best-practices/](best-practices/index.md) | Practices for production Go in catalogs, each with its evidence from the Go 1.27.4 lab or an official source |
 
 ## References
 - [The Go Programming Language Specification](https://go.dev/ref/spec) — Go team, living. Backs: topic scope.
