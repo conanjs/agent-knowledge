@@ -3,21 +3,21 @@ schema: knowledge-doc/v1
 type: reference
 topic: rust
 status: verified
-applies-to: ["the docs under knowledge/rust/ as of 2026-11-24", "The Rust Programming Language, version for Rust 1.98.0 or later and edition 2024", "Rust 1.100.0"]
+applies-to: ["the docs under knowledge/rust/ as of 2026-12-01", "The Rust Programming Language, version for Rust 1.98.0 or later and edition 2024", "Rust 1.100.0"]
 last-verified: 2026-11-24
-last-updated: 2026-11-24
+last-updated: 2026-12-02
 tags: [rust, learning-path, curriculum, rust-book]
 ---
 
 # Rust learning path
 
 ## Summary
-**TL;DR:** Nine stages from installing the toolchain to writing `unsafe` code, macros and `no_std` firmware. Stages 1–6 follow the 21 chapters of The Rust Programming Language (the Rust Book); stages 7–9 go past it, into the type system, low-level concurrency and unsafe code, macros, performance and the wider ecosystem. Each stage lists the docs to read in order, an exercise to run in the Rust lab, and a self-check. A second table maps every Book chapter and section to the doc that covers it; a third lists the advanced docs and the sources they are built on.
+**TL;DR:** Ten stages from installing the toolchain to writing `unsafe` code, macros and `no_std` firmware, then applying best practices backed by lab runs or official sources. Stages 1–6 follow the 21 chapters of The Rust Programming Language (the Rust Book); stages 7–10 go past it, into the type system, low-level concurrency and unsafe code, macros, performance, the wider ecosystem and best practices. Each stage lists the docs to read in order, an exercise to run in the Rust lab, and a self-check. A second table maps every Book chapter and section to the doc that covers it; a third lists the advanced docs and the sources they are built on.
 **Use this when:** you start learning Rust, want to know which doc covers a Book chapter, or want to know what to read after the Book.
 **Not this doc:** the lab itself → `linux/lab-setup.md`; cross-language concurrency and error design → `concurrency/` and `error-handling/`.
 
 ## Scope
-The v1 docs under `knowledge/rust/` (16 subtopics, 43 docs) and the current online Rust Book, which says it assumes Rust 1.98.0 or later with edition 2024 ✅[^2]. Chapter and section numbers are the ones in the Book's table of contents on 2026-11-24 ✅[^3]. Every exercise runs in `rustlab:1` (Rust 1.100.0) as described in `linux/lab-setup.md`.
+The v1 docs under `knowledge/rust/` (17 subtopics, 53 docs) and the current online Rust Book, which says it assumes Rust 1.98.0 or later with edition 2024 ✅[^2]. Chapter and section numbers are the ones in the Book's table of contents on 2026-11-24 ✅[^3]. Every exercise runs in `rustlab:1` (Rust 1.100.0) as described in `linux/lab-setup.md`, except stage 10, which needs `rustlab-bp:1` (`rustlab:1` plus `strace`, described in `best-practices/best-practices-lab-deep-dive.md` §2).
 
 ## Catalog
 
@@ -34,6 +34,7 @@ The v1 docs under `knowledge/rust/` (16 subtopics, 43 docs) and the current onli
 | 7 | Type system and design | `traits-and-generics/advanced-traits-and-type-system.md` → `design-patterns/idioms-and-api-guidelines.md` → `design-patterns/type-driven-design.md` | Write a typestate builder whose `build()` does not compile before every required field is set | … associated types versus generic parameters, and what a higher-ranked trait bound (`for<'a>`) promises |
 | 8 | Atomics and unsafe code | `concurrency/atomics-and-memory-ordering.md` → `concurrency/building-a-spinlock-channel-and-arc.md` → `unsafe/unsafe-rust-and-undefined-behavior.md` → `unsafe/memory-layout-and-repr.md` → `unsafe/variance-phantomdata-and-drop-check.md` → `unsafe/ffi-and-c-interop.md` | Build the spin lock and run its tests under Miri, then weaken one ordering to `Relaxed` and watch Miri report the data race | … what `Acquire`/`Release` order and what they do not, and what the author of an `unsafe` block promises |
 | 9 | Macros, performance, ecosystem | `macros/declarative-macros.md` → `macros/procedural-macros.md` → `performance/zero-cost-abstractions-and-optimization.md` → `performance/compiler-pipeline-and-compile-times.md` → `ecosystem/serde-data-model.md` → `ecosystem/no-std-embedded-and-webassembly.md` | Write a `macro_rules!` with a repetition and view its expansion; benchmark an iterator chain against an index loop; build a `#![no_std]` library for `thumbv7em-none-eabihf` | … macro hygiene, why `cargo check` is faster than `cargo build`, and what `core` offers without `alloc` |
+| 10 | Best practices | `best-practices/memory-and-allocation.md` → `best-practices/io-files-and-processes.md` → `best-practices/untrusted-input-and-secrets.md` → `best-practices/threads-and-locks.md` → `best-practices/async-tasks-and-coordination.md` → `best-practices/tests-and-documentation.md` → `best-practices/lints-formatting-and-ci.md` → `best-practices/dependencies-and-releases.md`; the labs in `best-practices/best-practices-lab-deep-dive.md` and `best-practices/synchronization-patterns-deep-dive.md` | In `rustlab-bp:1` (the lab image of `best-practices/best-practices-lab-deep-dive.md` §2, which adds `strace` to `rustlab:1`), take the stage 4 command-line tool: buffer its output, read input through `take`, set `[lints]` with `pedantic` at priority -1, build it with `--locked`, run `cargo deny init` and `cargo deny check advisories` (installed with `cargo install --locked cargo-deny`; a full `cargo deny check` also needs the accepted licenses listed in `deny.toml`, as `best-practices/dependencies-and-releases.md` `RB-D4` explains with its source), and count its `write` calls with `strace -c` (`docker run --cap-add=SYS_PTRACE`) before and after | … why `flush()` on a `File` is not durable, why `try_reserve` did not prevent an out-of-memory kill, and why a bounded channel beats an unbounded one when the producer is faster |
 
 ### Rust Book chapter-to-doc map
 
@@ -87,6 +88,7 @@ The v1 docs under `knowledge/rust/` (16 subtopics, 43 docs) and the current onli
 | `performance/compiler-pipeline-and-compile-times.md` | The rustc dev guide, The Cargo Book |
 | `ecosystem/serde-data-model.md` | serde.rs |
 | `ecosystem/no-std-embedded-and-webassembly.md` | The Embedded Rust Book, the Embedonomicon, The rustc book (platform support) |
+| `best-practices/` (eight catalogs, two lab deep dives) | The std, Cargo, Clippy, rustdoc and rustc books; the docs of tokio, tokio-util, rayon, crossbeam, parking_lot, arc-swap, dashmap, serde_json and cargo-deny; the Linux man pages; The Rust Performance Book |
 
 ### Free, authoritative resources
 
