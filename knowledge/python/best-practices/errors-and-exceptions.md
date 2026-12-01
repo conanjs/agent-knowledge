@@ -14,9 +14,9 @@ ranked-sources: true
 # Python best practices: errors and exceptions
 
 ## Summary
-**TL;DR:** Thirteen practices for raising, catching and reporting errors: catch the narrowest exception around the one statement that can fail, never use a bare `except`, chain with `raise … from err`, give each package one base exception class, keep `assert` for internal invariants, never `return` from `finally`, ignore errors only through `contextlib.suppress`, add context with `add_note`, handle concurrent failures with `except*`, exit with a deliberate status, never swallow `CancelledError`, do not keep exception objects alive, and warn with a `stacklevel`. In the lab a broad `try` turned a typo into a silent fallback value, `-O` removed an `assert` and let a −50 balance through, and a coroutine that caught `CancelledError` made `asyncio.timeout()` return a result instead of raising ✅[^lab].
+**TL;DR:** Thirteen practices for raising, catching and reporting errors: catch the narrowest exception around the one statement that can fail, never use a bare `except`, chain with `raise … from err`, give each package one base exception class, keep `assert` for internal invariants, never `return` from `finally`, ignore errors only through `contextlib.suppress`, add context with `add_note`, handle concurrent failures with `except*`, exit with a deliberate status, let `CancelledError` propagate unless you also call `uncancel()`, do not keep exception objects alive, and warn with a `stacklevel`. In the lab a broad `try` turned a typo into a silent fallback value, `-O` removed an `assert` and let a −50 balance through, and a coroutine that caught `CancelledError` made `asyncio.timeout()` return a result instead of raising ✅[^lab].
 **Use this when:** you write `try`/`except`, design exception classes for a package, decide how a program exits, or review error handling.
-**Not this doc:** how `try`, chaining and exception groups work → `python/errors-and-resources/exceptions-and-exception-groups.md`; language-neutral error design → `error-handling/handle-errors-once.md` and `error-handling/library-vs-application-errors.md`; the speed cost of raising → `python/best-practices/performance.md`; deprecation warnings for an API → `python/best-practices/functions-and-api-design.md`; logging the error → `python/best-practices/testing-logging-and-debugging.md`.
+**Not this doc:** how `try`, chaining and exception groups work → `python/errors-and-resources/exceptions-and-exception-groups.md`; language-neutral error design → `error-handling/handle-errors-once.md` and `error-handling/library-vs-application-errors.md`; the speed cost of raising → `python/best-practices/performance.md`; deprecation warnings for an application programming interface (API) → `python/best-practices/functions-and-api-design.md`; logging the error → `python/best-practices/testing-logging-and-debugging.md`.
 
 ## Scope
 Practices `PY-E1` to `PY-E13`, run in CPython 3.15.2 on 2026-12-01; the script and its full output are in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.4 ✅[^lab]. Applies values are defined in that deep dive, §2.3: `always` (default choice) · `hot path` · `large data` · `startup` · `untrusted input` · `library code` · `min version` · `free-threaded` · `no gain`.
@@ -32,7 +32,7 @@ Practices `PY-E1` to `PY-E13`, run in CPython 3.15.2 on 2026-12-01; the script a
 ## Catalog
 | Id | Situation in the code | Practice | Applies | Evidence |
 |---|---|---|---|---|
-| `PY-E1` | `try:` around many lines with `except Exception:` returning a default | Catch the narrowest class, around only the statement that can raise it | always | PEP 8 asks for a minimal `try` clause ✅[^pep8]; the broad version returned 8080 for the valid input "80", hiding a typo, the narrow one raised `AttributeError` ✅[^lab] |
+| `PY-E1` | `try:` around many lines with `except Exception:` returning a default | Catch the narrowest class, around only the statement that can raise it | always | PEP 8 (Python Enhancement Proposal 8, the style guide) asks for a minimal `try` clause ✅[^pep8]; the broad version returned 8080 for the valid input "80", hiding a typo, the narrow one raised `AttributeError` ✅[^lab] |
 | `PY-E2` | `except:` or `except BaseException:` that does not re-raise; `except Exception: pass` deep in a library | No bare `except`; `except Exception` only at a boundary, where it logs the traceback and decides what to do | always | A bare `except` also catches `SystemExit` and `KeyboardInterrupt` ✅[^pep8], which derive from `BaseException` so that `except Exception` misses them ✅[^exceptions]; the lab caught both only with the bare form ✅[^lab] |
 | `PY-E3` | `except ValueError: raise ConfigError("bad")` (implicit chaining); `raise e` to re-raise | Re-raise with a bare `raise`; translate with `raise New(...) from err`; hide the cause only on purpose with `from None` | always | Chaining and `from None` per the tutorial ✅[^tut-errors]; the three forms printed "direct cause", "During handling …" and no header ✅[^lab] |
 | `PY-E4` | Every error raised as `Exception` or `ValueError`; a package's own errors with no common base | One base class per package (`class StoreError(Exception)`), specific subclasses named `…Error`, messages carrying the bad value with `!r` | library code | PEP 8: derive from `Exception`, name with `Error` ✅[^pep8]; most exceptions end in "Error" ✅[^tut-errors]; one `except StoreError` caught both subclasses ✅[^lab] |
@@ -42,9 +42,9 @@ Practices `PY-E1` to `PY-E13`, run in CPython 3.15.2 on 2026-12-01; the script a
 | `PY-E8` | Catching and raising a new exception only to add context ("while reading row 17") | `err.add_note("…")`, then a bare `raise` | min version 3.11 | `add_note` added in 3.11; notes print after the message ✅[^exceptions]; the traceback ended with the note, type unchanged ✅[^lab] |
 | `PY-E9` | `except ValueError:` around an `asyncio.TaskGroup` or other concurrent work | `except* ValueError:` and `except* KeyError:` for each kind | min version 3.11 | Exception groups and `except*` per PEP 654 ✅[^pep654]; two failing tasks reached their own `except*` clauses ✅[^lab] |
 | `PY-E10` | `print(error); exit()`; `os._exit()` in normal code; scripts that always exit 0 | `sys.exit(main())` with `main()` returning a status; `sys.exit("message")` for a fatal message | always | `sys.exit` semantics ✅[^sys]; an uncaught error exited 1, `sys.exit('bad config')` printed to stderr and exited 1, `sys.exit(None)` exited 0 ✅[^lab] |
-| `PY-E11` | `except asyncio.CancelledError: pass` or `return` in a coroutine; `except BaseException` around `await` | Clean up and re-raise `CancelledError`; never turn it into a normal return | always | `TaskGroup` and `timeout()` rely on cancellation and may misbehave if a coroutine swallows it ✅[^asyncio-task]; the swallowing coroutine made `timeout(0.05)` return a value ✅[^lab] |
+| `PY-E11` | `except asyncio.CancelledError: pass` or `return` in a coroutine; `except BaseException` around `await` | Clean up and re-raise `CancelledError`; suppress it only on purpose, and then call `uncancel()` too | always | `TaskGroup` and `timeout()` rely on cancellation and may misbehave if a coroutine swallows it ✅[^asyncio-task]; the swallowing coroutine made `timeout(0.05)` return a value ✅[^lab] |
 | `PY-E12` | `self.last_error = err`; a list that collects caught exceptions in a long-running process | Keep the message, type or formatted traceback, not the exception object; remember the `as` name is deleted after the block | always | A stored exception keeps its frame and the frame's locals alive ✅[^compound]; the lab's `Big` object stayed alive until the list was cleared ✅[^lab] |
-| `PY-E13` | `print("warning: …")`; `warnings.warn` without a category or with the default `stacklevel` | `warnings.warn(msg, UserWarning or a specific category, stacklevel=2)` for recoverable problems | library code | `warn` takes a category and a `stacklevel` ✅[^warnings]; the reported line was the caller's ✅[^lab] |
+| `PY-E13` | `print("warning: …")`; `warnings.warn` without a category or with the default `stacklevel` | `warnings.warn(msg, UserWarning or a specific category, stacklevel=2)` for recoverable problems; `skip_file_prefixes=(package_dir,)` (3.12) when the call depth inside the package varies | library code | `warn` takes a category and a `stacklevel`, and `skip_file_prefixes` attributes the warning to the first caller outside the package ✅[^warnings]; the reported line was the caller's ✅[^lab] |
 
 ## Lookup notes
 ### `PY-E1` Narrow `try`, narrow `except`
@@ -98,10 +98,11 @@ Practices `PY-E1` to `PY-E13`, run in CPython 3.15.2 on 2026-12-01; the script a
 **Avoid:** `print(e)` followed by falling off the end, which exits 0
 **Why:** `sys.exit` raises `SystemExit`; an integer is the status, `None` means 0, and any other object is printed to stderr with status 1 ✅[^sys]. Uncaught exceptions also exit 1 ✅[^lab]. Shells, schedulers and continuous integration (CI) jobs read only the status.
 
-### `PY-E11` Never swallow `CancelledError`
+### `PY-E11` Let `CancelledError` propagate
 **Prefer:** `except asyncio.CancelledError: await cleanup(); raise`
 **Avoid:** `except asyncio.CancelledError: return None`; `except BaseException: pass` around an `await`
 **Why:** `TaskGroup` and `timeout()` are built on cancellation and may misbehave when a coroutine swallows it ✅[^asyncio-task]. In the lab, `asyncio.timeout(0.05)` around such a coroutine returned `'pretended to finish'` after 0.05 s, with no `TimeoutError` ✅[^lab]. More in `python/concurrency/asyncio-coroutines-and-tasks.md`.
+**Exceptions:** when suppressing cancellation is truly intended, the docs require calling `uncancel()` as well, to remove the cancellation state ✅[^asyncio-task]; the structured-concurrency risk above still applies, so keep such code rare and commented.
 
 ### `PY-E12` Do not keep exception objects alive
 **Prefer:** `self.last_error = f"{type(e).__name__}: {e}"`, or `traceback.format_exception(e)` when the stack is needed
@@ -111,7 +112,7 @@ Practices `PY-E1` to `PY-E13`, run in CPython 3.15.2 on 2026-12-01; the script a
 ### `PY-E13` Warn with a category and the caller's line
 **Prefer:** `warnings.warn("parse(): pass strict= explicitly", UserWarning, stacklevel=2)`
 **Avoid:** `print("WARNING …")`; `warnings.warn(msg)` from inside a helper, which points at the helper
-**Why:** a warning goes through filters that users and test runners control, and `stacklevel=2` reports the caller's line ✅[^warnings]; the lab's warning named line 177, the call site ✅[^lab]. Turning warnings into errors in tests: `python/best-practices/testing-logging-and-debugging.md`.
+**Why:** a warning goes through filters that users and test runners control, and `stacklevel=2` reports the caller's line ✅[^warnings]; the lab's warning named line 177, the call site ✅[^lab]. A fixed `stacklevel` fits one call depth only: when public functions reach `warn` through different numbers of internal helpers, pass `skip_file_prefixes` with the package's folder (3.12), which skips the package's own frames and blames the first caller outside it ✅[^warnings]. Turning warnings into errors in tests: `python/best-practices/testing-logging-and-debugging.md`.
 
 ## Takeaways
 - Catch the narrowest exception around the one statement that raises it; never write a bare `except:`. [rule-candidate]
@@ -119,10 +120,10 @@ Practices `PY-E1` to `PY-E13`, run in CPython 3.15.2 on 2026-12-01; the script a
 - Translate exceptions with `raise … from err`; re-raise with a bare `raise`. [rule-candidate]
 - Never use `assert` for input validation or permission checks. [rule-candidate]
 - No `return`, `break` or `continue` in `finally`.
-- Always re-raise `asyncio.CancelledError` after cleanup. [rule-candidate]
+- Re-raise `asyncio.CancelledError` after cleanup; suppress it only deliberately, together with `uncancel()`. [rule-candidate]
 
 ## Verification status
-- Verified: 59 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 61 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`; child interpreters with `-I` and `-I -O`), macOS 26.1 arm64 (Apple M2), 2026-12-01; script `probe_errors.py` and its output in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.4. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]

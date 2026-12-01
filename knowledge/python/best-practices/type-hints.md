@@ -14,7 +14,7 @@ ranked-sources: true
 # Python best practices: type hints
 
 ## Summary
-**TL;DR:** Thirteen practices for annotating Python code: annotate every public interface, write modern syntax (`list[int]`, `X | None`, `def f[T]`, `type` aliases), accept abstract types and return concrete ones, prefer `object` to `Any`, rely on lazy annotations instead of `from __future__ import annotations` on 3.14 and later, validate untrusted data yourself because annotations are never enforced, and use the narrowing, override and distinct-type tools for what they are: promises to a type checker that change nothing at run time. In the lab an `int`-annotated function happily doubled a string, and `Final`, `cast()` and `@override` had no run-time effect, while a function annotated with three undefined names was defined without error ✅[^lab].
+**TL;DR:** Thirteen practices for annotating Python code: annotate every public interface, write modern syntax (`list[int]`, `X | None`, `def f[T]`, `type` aliases), accept abstract types and return concrete ones, prefer `object` to `Any`, rely on lazy annotations instead of `from __future__ import annotations` on 3.14 and later, validate untrusted data yourself because annotations are never enforced, and use the narrowing, override and distinct-type tools for what they are: promises to a type checker that change nothing at run time. In the lab an `int`-annotated function happily doubled a string, and `Final`, `cast()` and `@override` checked nothing at run time (`@override` only set a `__override__` marker), while a function annotated with three undefined names was defined without error ✅[^lab].
 **Use this when:** you add or review type hints, choose between `Any`, `object`, a protocol and a concrete type, or decide which typing feature a minimum Python version allows.
 **Not this doc:** how annotations, generics, protocols and narrowing work → `python/typing/type-hints-and-generics.md` and `python/typing/protocols-typeddict-and-narrowing.md`; shipping `py.typed` → `python/best-practices/modules-packaging-and-projects.md`; signature design itself → `python/best-practices/functions-and-api-design.md`.
 
@@ -32,11 +32,11 @@ Practices `PY-Y1` to `PY-Y13`. Run-time behaviour was checked in CPython 3.15.2 
 ## Catalog
 | Id | Situation in the code | Practice | Applies | Evidence |
 |---|---|---|---|---|
-| `PY-Y1` | A library with unannotated public functions; every local variable annotated | Annotate every public function, method, class attribute and module constant; leave obvious locals to inference | library code | The typing guide defines a "type complete" library as one whose public symbols are all annotated, private ones exempt ✅[^typing-libraries] |
-| `PY-Y2` | `List[int]`, `Dict[str, Any]`, `Optional[str]`, `Union[a, b]` | `list[int]`, `dict[str, object]`, `str \| None` (with `None` last), `a \| b` | min version 3.9 (generics), 3.10 (`\|`) | The typing best-practices guide recommends both ✅[^typing-bp]; `typing.List` is a deprecated alias since 3.9 ✅[^typing]; both forms worked at run time in the lab ✅[^lab] |
-| `PY-Y3` | `def total(items: list[float]) -> Iterable[float]` | Parameters: `Iterable`, `Sequence`, `Mapping` or a protocol; return values: concrete types; avoid union return types | always | The guide's "Arguments and Return Types" rules ✅[^typing-bp] |
+| `PY-Y1` | A library with unannotated public functions; every local variable annotated | Annotate every public function, method and class attribute, and module constants whose value is not a simple literal; leave obvious locals to inference | library code | The typing guide calls a library "type complete" when all public symbols carry annotations; it exempts private symbols, constants assigned simple literals, enum members, type aliases, `self` and `cls`, and names such as `__all__` and `__version__` ✅[^typing-libraries] |
+| `PY-Y2` | `List[int]`, `Dict[str, Any]`, `Optional[str]`, `Union[a, b]` | `list[int]`, `dict[str, Any]`, `str \| None` (with `None` last), `a \| b`; whether `Any` should become `object` is `PY-Y4`'s question | min version 3.9 (generics), 3.10 (`\|`) | The typing best-practices guide recommends both ✅[^typing-bp]; `typing.List` is a deprecated alias since 3.9 ✅[^typing]; both forms worked at run time in the lab ✅[^lab] |
+| `PY-Y3` | `def total(items: list[float]) -> Iterable[float]` | Parameters: `Iterable`, `Sequence`, `Mapping` or a protocol; return values of concrete implementations: concrete types (for protocols and abstract base classes, case by case); avoid union return types | always | The guide's "Arguments and Return Types" rules ✅[^typing-bp] |
 | `PY-Y4` | `def log(value: Any)` when any object is accepted; `Any` returned from helpers | `object` for "accepts anything"; `Any` only when a type cannot be expressed | always | The guide's "Using Any and object" rule ✅[^typing-bp] |
-| `PY-Y5` | `T = TypeVar("T")` and `Alias: TypeAlias = ...` in code that requires 3.12 or later | `def first[T](xs: list[T]) -> T`, `class Box[T]:`, `type Pair[T] = tuple[T, T]` | min version 3.12 | PEP 695 syntax ✅[^pep695]; `TypeAlias` is deprecated since 3.12 in favour of the `type` statement ✅[^typing]; the lab's alias was a `TypeAliasType` with lazy `__value__` ✅[^lab] |
+| `PY-Y5` | `T = TypeVar("T")` and `Alias: TypeAlias = ...` in code that requires 3.12 or later | `def first[T](xs: list[T]) -> T`, `class Box[T]:`, `type Pair[T] = tuple[T, T]` | min version 3.12 | PEP 695 (Python Enhancement Proposal 695) syntax ✅[^pep695]; `TypeAlias` is deprecated since 3.12 in favour of the `type` statement ✅[^typing]; the lab's alias was a `TypeAliasType` with lazy `__value__` ✅[^lab] |
 | `PY-Y6` | `from __future__ import annotations` in new code for 3.14+; quoted forward references | Write the annotations unquoted; put annotation-only imports under `if TYPE_CHECKING:` | min version 3.14 | Annotations are evaluated lazily since 3.14, and PEP 749 plans to deprecate the future import ✅[^pep749]; the lab defined a function annotated with undefined names, and `TYPE_CHECKING` was `False` ✅[^lab] |
 | `PY-Y7` | Annotated parameters trusted as validated input | Validate data at trust boundaries in code; run a type checker in continuous integration (CI) | untrusted input | The runtime does not enforce annotations ✅[^typing]; `double("ab")` returned `'abab'` ✅[^lab] |
 | `PY-Y8` | String constants for a closed set; a `match` that silently ignores new cases | `Literal[...]` or an `Enum`, and `case _: assert_never(x)` | always; `assert_never` min version 3.11 | `assert_never` added in 3.11 ✅[^typing]; an unhandled `"c"` raised `AssertionError: Expected code to be unreachable` ✅[^lab] |
@@ -50,7 +50,7 @@ Practices `PY-Y1` to `PY-Y13`. Run-time behaviour was checked in CPython 3.15.2 
 ### `PY-Y1` Annotate the public interface
 **Prefer:** `def load_orders(path: Path, *, limit: int | None = None) -> list[Order]:` · `TIMEOUT: Final = 30`
 **Avoid:** `def load_orders(path, limit=None):` in a library; `count: int = 0` on every local
-**Why:** callers, documentation tools and type checkers read the signature, not the body. The typing guide calls a library "type complete" when every public symbol's annotations refer to known types, and exempts private symbols ✅[^typing-libraries].
+**Why:** callers, documentation tools and type checkers read the signature, not the body. The typing guide calls a library "type complete" when every public symbol's annotations refer to known types, and exempts private symbols ✅[^typing-libraries]. It also lets a few public symbols go unannotated because their type is obvious: constants assigned a simple literal (`MAX_TIMEOUT = 50`), enum members, type aliases, `self` and `cls`, the return type of `__init__`, and module metadata such as `__all__` and `__version__` ✅[^typing-libraries].
 
 ### `PY-Y2` Built-in generics and `|`
 **Prefer:** `def f(x: str | None) -> dict[str, list[int]]:` · `from collections.abc import Iterable`
@@ -61,6 +61,7 @@ Practices `PY-Y1` to `PY-Y13`. Run-time behaviour was checked in CPython 3.15.2 
 **Prefer:** `def map_it(items: Iterable[str]) -> list[int]:`
 **Avoid:** `def map_it(items: list[str]) -> Iterable[int]:` · `-> int | str` that forces every caller to test the type
 **Why:** an abstract parameter type accepts more callers' data; a concrete return type gives callers every method of the real object ✅[^typing-bp]. Union return types push `isinstance()` checks onto every caller, which the guide advises against ✅[^typing-bp].
+**Exceptions:** for the methods of protocols and abstract base classes the guide judges return types case by case ✅[^typing-bp]: a concrete type there binds every implementation to it.
 
 ### `PY-Y4` `object` before `Any`
 **Prefer:** `def to_text(o: object) -> str: return str(o)` · `cb: Callable[[int], object]` when the callback's result is ignored
@@ -89,9 +90,9 @@ Practices `PY-Y1` to `PY-Y13`. Run-time behaviour was checked in CPython 3.15.2 
 **Why:** a checker reports the `assert_never` line when a new member is not handled, and at run time `assert_never` raises ✅[^typing]: `label("c")` raised `AssertionError: Expected code to be unreachable, but got: 'c'` ✅[^lab]. Narrowing rules: `python/typing/protocols-typeddict-and-narrowing.md`.
 
 ### `PY-Y9` `TypeIs` for narrowing helpers
-**Prefer:** `def is_str_list(val: list[object]) -> TypeIs[list[str]]:` when `list[str]` is what the caller should see
+**Prefer:** `def is_str_list(val: object) -> TypeIs[list[str]]:` returning `isinstance(val, list) and all(isinstance(x, str) for x in val)`, when `list[str]` is what the caller should see
 **Avoid:** `TypeGuard` for ordinary subtype checks
-**Why:** `TypeIs` (3.13, PEP 742) requires the narrowed type to be a subtype of the input and narrows both branches, while `TypeGuard` narrows only when it returns `True` and allows non-subtypes such as `list[object]` to `list[str]` ✅[^typing] ✅[^pep742]. At run time both are ordinary `bool` functions ✅[^lab].
+**Why:** `TypeIs` (3.13, PEP 742) requires the narrowed type to be a subtype of the input and narrows both branches, while `TypeGuard` narrows only when it returns `True` and allows non-subtypes such as `list[object]` to `list[str]` ✅[^typing] ✅[^pep742]. The type inside `TypeIs` must be consistent with the parameter's type, or checkers report an error ✅[^typing]; because `list` is invariant, `list[str]` is not a subtype of `list[object]` ✅[^typing], so a `TypeIs[list[str]]` helper takes `object` (or a covariant type such as `Sequence[object]`). At run time both are ordinary `bool` functions ✅[^lab].
 
 ### `PY-Y10` Mark overrides and constants
 **Prefer:** `@override def save(self) -> None:` · `RATE: Final = 0.2` · `registry: ClassVar[dict[str, type]] = {}`
@@ -122,7 +123,7 @@ Practices `PY-Y1` to `PY-Y13`. Run-time behaviour was checked in CPython 3.15.2 
 - Use `cast` and `# type: ignore[code]` rarely, always with the narrowest form.
 
 ## Verification status
-- Verified: 58 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 62 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`), macOS 26.1 arm64 (Apple M2), 2026-12-01; script `probe_typing.py` and its output in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.5. No type checker was run. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]

@@ -24,10 +24,10 @@ ranked-sources: true
 # Python best practices, measured: the lab notebook behind the catalogs
 
 ## Summary
-**TL;DR:** Eleven probe scripts and one timing suite checked the Python coding practices of eleven catalogs in CPython 3.15.2, on the default build and on the free-threaded build, and each practice was traced to an official source (the Python documentation, PEPs, the typing and packaging guides). Most advice held, some needed a condition, and a few well-known tips are now wrong: aliasing `append = out.append` made a loop 1.17–1.20 times slower because 3.15 turns `out.append(x)` into a dedicated instruction; a `try` block costs nothing until it raises, so `try`/`except KeyError` beat `dict.get` at a 0% miss rate (0.81–0.83 of its time) and lost at 50% (2.40–2.55 times); `functools.total_ordering` made `>=` 1.65–1.70 times slower than a written method ✅[^lab]. The free-threaded build ran the same single-threaded benchmarks in a median 1.15 times the default build's time (0.51 to 2.22) ✅[^lab].
+**TL;DR:** Fifteen probe scripts and two timing suites checked the Python coding practices of eleven catalogs in CPython 3.15.2, on the default build and on the free-threaded build; each practice rests on a lab run, on an official source (the Python documentation, Python Enhancement Proposals (PEPs), the typing and packaging guides), or on both. Most advice held, some needed a condition, and a few well-known tips are now wrong: aliasing `append = out.append` made a loop 1.16–1.20 times slower because 3.15 turns `out.append(x)` into a dedicated instruction; a `try` block costs nothing until it raises, so `try`/`except KeyError` beat `dict.get` at a 0% miss rate (0.77–0.79 of its time) and lost at 50% (2.36–2.41 times); `functools.total_ordering` made `>=` 1.62–1.69 times slower than a written method ✅[^lab]. The free-threaded build ran the same single-threaded benchmarks in a median 1.15 times the default build's time (0.48 to 2.06) ✅[^lab].
 **Use this when:** you want the evidence behind a practice in `python/best-practices/` (each catalog row points to a part of §4), you want to re-run a check on a newer CPython, or you want to know which popular advice the lab found outdated (§6).
 **Not this doc:** the practices themselves, one row each → the catalogs listed in §2.1; synchronization and concurrency evidence → `python/concurrency/synchronization-deep-dive.md`; how the language works → the other `python/` subtopics (`python/learning-path.md`).
-**Depth:** the properties of Python the practices follow from; the catalog map and the lab method; the mechanisms behind them (specialization, zero-cost exceptions, container costs, object layout, the trust boundaries of the standard library, import paths, warning filters), each with its source; every probe script in full with its verbatim output on both builds; a timing suite run three times per build with the load recorded; the misconceptions the lab overturned, and the limits of the lab.
+**Depth:** the properties of Python the practices follow from; the catalog map and the lab method; the mechanisms behind them (specialization, zero-cost exceptions, container costs, object layout, the trust boundaries of the standard library, import paths, warning filters), each with its source; every probe script in full with its verbatim output on both builds; a timing suite run three times per build, and the other timed probes three times each, with the load recorded; the misconceptions the lab overturned, and the limits of the lab.
 
 ## 1. Mental model
 
@@ -42,7 +42,7 @@ The practices are not arbitrary taste. They follow from a few properties of Pyth
 | Annotations are not enforced | The runtime does not enforce function and variable type annotations; tools such as type checkers use them ✅[^typing] | `type-hints.md` |
 | The interpreter specializes hot code | Since 3.11 CPython rewrites frequently run bytecode into faster, type-specific instructions (PEP 659) ✅[^pep659] | `performance.md` |
 | `try` is free until it raises | 3.11 removed the cost of `try` statements when no exception is raised ✅[^whatsnew311] | `performance.md`, `errors-and-exceptions.md` |
-| Objects carry their own bookkeeping | An instance normally has a `__dict__`; `__slots__` declares fixed fields and removes it ✅[^datamodel] | `memory.md`, `classes-and-data-modeling.md` |
+| Objects carry their own bookkeeping | An instance normally has a `__dict__`; `__slots__` declares fixed fields and removes it, unless `'__dict__'` is itself listed or a parent class without `__slots__` provides one ✅[^datamodel] | `memory.md`, `classes-and-data-modeling.md` |
 | Some modules trust their input | The documentation keeps a list of modules with security considerations, among them `pickle`, `shelve`, `random`, `subprocess`, `tempfile`, `xml` and `zipfile` ✅[^security] | `security.md` |
 
 ## 2. Concept architecture
@@ -66,9 +66,9 @@ The practices are not arbitrary taste. They follow from a few properties of Pyth
 
 ### 2.2 Lab method
 
-- **Machine and builds.** One Apple M2 laptop (8 logical CPUs, 16 GB of memory) on macOS 26.1. `python3.15` is the Homebrew CPython 3.15.2 default build, which has the GIL (global interpreter lock); `python3.15t` is the free-threaded build of the same release ✅[^lab]. The setup is in `python/python-lab-setup.md`. The host's `pyexpat` does not load (a known defect of that setup), so the XML probe ran in the `python:3.15.2-slim` container, whose Expat is 2.9.0 ✅[^lab-container].
+- **Machine and builds.** One Apple M2 laptop (8 logical central processing units (CPUs), 16 gigabytes (GB) of memory) on macOS 26.1. `python3.15` is the Homebrew CPython 3.15.2 default build, which has the GIL (global interpreter lock); `python3.15t` is the free-threaded build of the same release ✅[^lab]. The setup is in `python/python-lab-setup.md`. The host's `pyexpat` does not load (a known defect of that setup), so the XML probe ran in the `python:3.15.2-slim` container, whose Expat is 2.9.0 ✅[^lab-container].
 - **Runner.** Every probe was copied to `/tmp/pylab` and run in isolated mode, `python3.15 -I probe.py`, so environment variables, user site-packages and the script's folder could not change a result; probes that start other interpreters show the flags those use ✅[^lab].
-- **Timings.** `bench_perf.py` runs each group's variants interleaved in 5 rounds; a round keeps the best of 3 `timeit` repeats, and the printed value is the median of the rounds. The `timeit` documentation explains why the lowest of several repeats is the number to trust: higher values come from other processes interfering ✅[^timeit]. The suite ran 3 times on each build, one run at a time, and `summarize_perf.py` reports each ratio's range across the 3 runs ✅[^lab]. Other work ran on the machine: the 1-minute load average was 3.59 to 7.59 at the start of the 6 runs, so the claims are the direction and size of ratios, not absolute times ✅[^lab].
+- **Timings.** `bench_perf.py` runs each group's variants interleaved in 5 rounds; a round keeps the best of 3 `timeit` repeats, and the printed value is the median of the rounds. The `timeit` documentation explains why the lowest of several repeats is the number to trust: higher values come from other processes interfering ✅[^timeit]. The suite ran 3 times on each build, one run at a time, and `summarize_perf.py` reports each ratio's range across the 3 runs ✅[^lab]. The other timed probes (`bench_passwords.py`, `probe_classes.py`, `probe_testing.py`) also ran 3 times each, and `summarize_timed.py` prints their timing lines from every run (§4.3) ✅[^lab]. Other work ran on the machine: the 1-minute load average was 3.16 to 4.46 at the start of the 6 suite runs and 4.08 to 4.64 around the other timed runs, so the claims are the direction and size of ratios, not absolute times ✅[^lab]. A difference that one run shows and another reverses is reported as no stable difference.
 - **Memory.** `tracemalloc` counts the bytes Python allocates; `sys.getsizeof()` gives an object's own size only ✅[^sys]. Per-instance sizes subtract the size of a list of `None` built the same way.
 - **Behaviour.** Every other claim is a printed value, error, warning or exit code, quoted from the output below without editing.
 
@@ -95,7 +95,7 @@ Every catalog row has one Applies value (two only when both are needed). The cat
 1. **Specialization.** Since 3.11 the interpreter watches which types each instruction sees and replaces it with a form specialized for those types ✅[^pep659]. In the lab, after warm-up, `out.append(x)` ran as `CALL_LIST_APPEND`, a dedicated list-append instruction, while the same call through an alias, `append(x)`, ran as the generic `CALL_BUILTIN_O`, on both builds ✅[^lab]. That is why an old tip, binding the method to a local name, now loses (§4.6).
 2. **Zero-cost exceptions.** Since 3.11 a `try` statement costs nothing when no exception is raised ✅[^whatsnew311]; raising and catching still costs, so the cheaper form depends on how often the exception fires ✅[^lab].
 3. **Inlined comprehensions.** Since 3.12 list, dict and set comprehensions run inline instead of in a hidden function, which made a comprehension-only microbenchmark up to twice as fast ✅[^pep709].
-4. **C loops.** `sum()`, `min()`, `heapq.nsmallest()` and `str.join()` run their loop in C. The `heapq` documentation itself says that `nsmallest()` is best for small n and that `min()` is better when n is 1 ✅[^heapq].
+4. **Compiled loops.** `sum()`, `min()` and `str.join()` are compiled built-ins, so their loop runs in C rather than as Python bytecode, while `heapq.nsmallest()` is a Python function in `heapq.py` ✅[^lab]. The `heapq` documentation says that `nsmallest()` is best for small n and that `min()` is better when n is 1 ✅[^heapq].
 5. **Accurate float sums.** Since 3.12 `sum()` of floats uses Neumaier summation, a compensated algorithm ✅[^whatsnew312].
 
 ### 3.2 What containers cost
@@ -106,9 +106,9 @@ Every catalog row has one Applies value (two only when both are needed). The cat
 
 ### 3.3 What objects cost in memory
 
-- `__slots__` declares the fields and denies the per-instance `__dict__` and `__weakref__` ✅[^datamodel]. Instances of one class can share their attribute keys (PEP 412, key-sharing dictionaries) ✅[^pep412].
+- `__slots__` declares the fields and denies the per-instance `__dict__` and `__weakref__`, unless they are listed in `__slots__` or a parent class provides them; a subclass gets both back unless it also defines `__slots__` ✅[^datamodel]. Instances of one class can share their attribute keys (PEP 412, key-sharing dictionaries) ✅[^pep412].
 - `sys.getsizeof()` counts only the memory directly attributed to the object, not what it refers to ✅[^sys]; `tracemalloc` takes snapshots that can be compared to find the source line that allocated the growth ✅[^tracemalloc].
-- Instances of atomic types such as `int`, `float` and `str` are not tracked by the cyclic garbage collector, unlike containers and user-defined objects ✅[^gc]. On the free-threaded build those untracked objects reported 16 bytes more each (`sys.getsizeof(10**6)`: 44 against 28), while tuples, lists, dicts and class instances measured the same bytes on both builds ✅[^lab].
+- As a general rule, instances of atomic types such as `int`, `float` and `str` are not tracked by the cyclic garbage collector, while containers and user-defined objects are; some types skip tracking for simple instances, such as dicts that hold only atomic keys and values ✅[^gc]. On the free-threaded build those untracked objects reported 16 bytes more each (`sys.getsizeof(10**6)`: 44 against 28), while tuples, lists, dicts and class instances measured the same bytes on both builds ✅[^lab].
 
 ### 3.4 Where the standard library protects you, and where it does not
 
@@ -120,7 +120,7 @@ Every catalog row has one Applies value (two only when both are needed). The cat
 | TLS | `ssl.create_default_context()` returns a client context that requires a certificate and checks the host name ✅[^ssl] | Never turn verification off |
 | `pickle` | None: unpickling can run arbitrary code ✅[^pickle] | Never unpickle untrusted data |
 | `ast.literal_eval` | It does not execute code, but a small input can exhaust memory or the C stack; its documentation advises against calling it on untrusted data ✅[^ast] | Parse untrusted data with a data-format parser and a size limit |
-| Shell commands | `subprocess` starts no shell unless `shell=True` ✅[^subprocess] | Pass a list of arguments; quote with `shlex.quote` when a shell is unavoidable ✅[^shlex] |
+| Shell commands | `subprocess` starts no shell unless `shell=True` ✅[^subprocess] | Pass a list of arguments; where a POSIX (Portable Operating System Interface) shell is unavoidable, quote with `shlex.quote`, which is designed for Unix shells only and can let injection through on Windows and other shells ✅[^shlex] |
 
 ### 3.5 Which folder Python puts first on the import path
 
@@ -128,7 +128,7 @@ When Python starts, it adds a folder to the start of `sys.path`: the script's fo
 
 ### 3.6 Which warnings are shown
 
-`DeprecationWarning` is ignored by the default filters unless the code that triggered it is in `__main__` ✅[^warnings], a rule PEP 565 introduced ✅[^pep565]. `-W error` turns warnings into exceptions, and development mode (`-X dev`) shows `ResourceWarning` and other checks that are off by default ✅[^devmode]. So a library's deprecation warnings reach an application only when `stacklevel` points at the application's own code in `__main__`, and reach its tests only when the tests run with warnings turned on.
+`DeprecationWarning` is ignored by the default filters unless the code that triggered it is in `__main__` ✅[^warnings], a rule PEP 565 introduced ✅[^pep565]. `-W error` turns warnings into exceptions, and development mode (`-X dev`) shows `ResourceWarning` and other checks that are off by default ✅[^devmode]. So a library's deprecation warnings reach an application's users only when `stacklevel` attributes them to code in `__main__`; a test run shows them only when its runner or `-W` enables them, and `-W error` turns them into failures (§4.11).
 
 ## 4. Worked examples
 
@@ -258,18 +258,18 @@ try:
 except TypeError as e:
     print("TypeError:", e)
 
-head("PY-I14 mixing tabs and spaces")
+head("PY-I15 mixing tabs and spaces")
 try:
     compile("if True:\n\tx = 1\n        y = 2\n", "<mixed>", "exec")
 except TabError as e:
     print("TabError:", e)
 
-head("PY-I15 a wildcard import replaces names silently")
+head("PY-I16 a wildcard import replaces names silently")
 ns = {}
 exec("from os import *", ns)
 print("open after 'from os import *' is os.open:", ns["open"] is os.open)
 
-head("PY-I16 a lambda bound to a name keeps the name <lambda>")
+head("PY-I17 a lambda bound to a name keeps the name <lambda>")
 ratio = lambda a, b: a / b
 def ratio2(a, b): return a / b
 print(ratio.__name__, ratio2.__name__)
@@ -278,13 +278,13 @@ try:
 except ZeroDivisionError:
     print([l.strip() for l in traceback.format_exc().splitlines() if "in <lambda>" in l][0].split(", ")[-1])
 
-head("PY-I17 docstrings: what help() reads, and -OO removes them")
+head("PY-I18 docstrings: what help() reads, and -OO removes them")
 def area(r):
     """Return the area of a circle of radius r."""
     return 3.14159 * r * r
 print(repr(area.__doc__), "| sys.flags.optimize:", sys.flags.optimize)
 
-head("PY-I18 leading underscore and __all__")
+head("PY-I19 leading underscore and __all__")
 ns_mod = {}
 exec("import types, sys\n"
      "m = types.ModuleType('shapes')\n"
@@ -362,20 +362,20 @@ ValueError: batched(): incomplete batch
 [1, 2, 3]
 TypeError: 'list' object is not callable
 
-== PY-I14 mixing tabs and spaces
+== PY-I15 mixing tabs and spaces
 TabError: inconsistent use of tabs and spaces in indentation (<mixed>, line 3)
 
-== PY-I15 a wildcard import replaces names silently
+== PY-I16 a wildcard import replaces names silently
 open after 'from os import *' is os.open: True
 
-== PY-I16 a lambda bound to a name keeps the name <lambda>
+== PY-I17 a lambda bound to a name keeps the name <lambda>
 <lambda> ratio2
 in <lambda>
 
-== PY-I17 docstrings: what help() reads, and -OO removes them
+== PY-I18 docstrings: what help() reads, and -OO removes them
 'Return the area of a circle of radius r.' | sys.flags.optimize: 0
 
-== PY-I18 leading underscore and __all__
+== PY-I19 leading underscore and __all__
 ['area']
 ['_Base__token']
 ```
@@ -388,7 +388,8 @@ What it shows ✅[^lab]:
 - A mistyped slice length made a prefix test false; `startswith` cannot get the length wrong (`PY-I5`).
 - `os.path.exists()` followed by `open()` still failed when the file disappeared in between (`PY-I7`).
 - `any()` over a generator stopped after 2 calls; over a list it made 1,000,002 (`PY-I10`).
-- `from os import *` replaced the built-in `open` with `os.open` (`PY-I15`); a lambda bound to a name reports `<lambda>` in tracebacks (`PY-I16`); `-OO` removed the docstring (`PY-I17`); `import *` skipped `_helper` and `_Cache` (`PY-I18`).
+- Mixing a tab and spaces in one block raised `TabError` (`PY-I15`); `from os import *` replaced the built-in `open` with `os.open` (`PY-I16`); a lambda bound to a name reports `<lambda>` in tracebacks (`PY-I17`); `-OO` removed the docstring (`PY-I18`); `import *` skipped `_helper` and `_Cache` (`PY-I19`).
+- `PY-I14` (PEP 8 naming) has no probe: a naming convention cannot be observed at run time, so that row rests on PEP 8 alone.
 
 ### 4.2 Functions and API design (`PY-F`)
 
@@ -674,7 +675,7 @@ class RoomTemperature(Temperature): pass
 r = RoomTemperature.from_fahrenheit(212)
 print(type(r).__name__, r.celsius)
 
-head("PY-C7 enums reject unknown values")
+head("PY-C8 enums reject unknown values")
 class Status(enum.StrEnum):
     ACTIVE = enum.auto()
     SUSPENDED = enum.auto()
@@ -691,7 +692,7 @@ try:
 except ValueError as e:
     print("ValueError:", e)
 
-head("PY-C8 __init_subclass__ registers subclasses without a metaclass")
+head("PY-C9 __init_subclass__ registers subclasses without a metaclass")
 class Plugin:
     registry = {}
     def __init_subclass__(cls, /, name, **kwargs):
@@ -701,7 +702,7 @@ class CsvExport(Plugin, name="csv"): pass
 class JsonExport(Plugin, name="json"): pass
 print({k: v.__name__ for k, v in Plugin.registry.items()}, "| type(Plugin):", type(Plugin).__name__)
 
-head("PY-C9 an ABC refuses incomplete subclasses")
+head("PY-C10 an ABC refuses incomplete subclasses")
 class Storage(abc.ABC):
     @abc.abstractmethod
     def save(self, key, data): ...
@@ -714,7 +715,7 @@ try:
 except TypeError as e:
     print("TypeError:", e)
 
-head("PY-C10 NotImplemented lets the other operand answer")
+head("PY-C11 NotImplemented lets the other operand answer")
 class Meters:
     def __init__(self, v): self.v = v
     def __add__(self, o):
@@ -742,7 +743,7 @@ try:
 except TypeError as e:
     print("Meters(1) + 5: TypeError:", e)
 
-head("PY-C11 total_ordering costs time on the derived operators")
+head("PY-C12 total_ordering costs time on the derived operators")
 @functools.total_ordering
 class VersionTO:
     __slots__ = ("n",)
@@ -772,7 +773,7 @@ for op in (">=", "<"):
         v = res[(k, op)]
         print(f"{k:24s} a {op:2s} b: median {statistics.median(v) / 200_000 * 1e9:6.1f} ns, ratio {statistics.median(v) / base:.2f}")
 
-head("PY-C12 __del__ timing is not a cleanup contract; with is")
+head("PY-C13 __del__ timing is not a cleanup contract; with is")
 class Handle:
     def __init__(self, name): self.name = name; self.peer = None
     def close(self): print(f"  close {self.name}")
@@ -787,7 +788,7 @@ del a, b
 print("after del of a reference cycle (nothing printed yet)")
 print("gc.collect() found", gc.collect(), "unreachable objects")
 
-head("PY-C13 a NamedTuple is still a tuple")
+head("PY-C14 a NamedTuple is still a tuple")
 class PointNT(NamedTuple):
     x: int
     y: int
@@ -827,31 +828,31 @@ Thermostat 22 | CheckedThermostat 22 | ValueError: celsius out of range: 99
 == PY-C6 classmethod constructors build the subclass
 RoomTemperature 100.0
 
-== PY-C7 enums reject unknown values
+== PY-C8 enums reject unknown values
 [<Status.ACTIVE: 'active'>, <Status.SUSPENDED: 'suspended'>] True True
 ValueError: 'activ' is not a valid Status
 ValueError: duplicate values found in <enum 'Level'>: MINOR -> LOW
 
-== PY-C8 __init_subclass__ registers subclasses without a metaclass
+== PY-C9 __init_subclass__ registers subclasses without a metaclass
 {'csv': 'CsvExport', 'json': 'JsonExport'} | type(Plugin): type
 
-== PY-C9 an ABC refuses incomplete subclasses
+== PY-C10 an ABC refuses incomplete subclasses
 TypeError: Can't instantiate abstract class HalfStorage without an implementation for abstract method 'load'
 
-== PY-C10 NotImplemented lets the other operand answer
+== PY-C11 NotImplemented lets the other operand answer
 Meters(1) + Feet(10) -> 4.048
 raising instead: TypeError: only RaisingMeters
 Meters(1) + 5: TypeError: unsupported operand type(s) for +: 'Meters' and 'int'
 
-== PY-C11 total_ordering costs time on the derived operators
-total_ordering           a >= b: median   73.0 ns, ratio 1.65
-all five written         a >= b: median   44.4 ns, ratio 1.00
-dataclass(order=True)    a >= b: median   85.3 ns, ratio 1.92
-total_ordering           a <  b: median   43.7 ns, ratio 0.98
-all five written         a <  b: median   44.8 ns, ratio 1.00
-dataclass(order=True)    a <  b: median   84.6 ns, ratio 1.89
+== PY-C12 total_ordering costs time on the derived operators
+total_ordering           a >= b: median   74.6 ns, ratio 1.62
+all five written         a >= b: median   46.0 ns, ratio 1.00
+dataclass(order=True)    a >= b: median   96.6 ns, ratio 2.10
+total_ordering           a <  b: median   44.9 ns, ratio 0.98
+all five written         a <  b: median   45.9 ns, ratio 1.00
+dataclass(order=True)    a <  b: median   84.8 ns, ratio 1.85
 
-== PY-C12 __del__ timing is not a cleanup contract; with is
+== PY-C13 __del__ timing is not a cleanup contract; with is
   inside with
   close A
 after with
@@ -860,17 +861,167 @@ after del of a reference cycle (nothing printed yet)
   __del__ B2
 gc.collect() found 29 unreachable objects
 
-== PY-C13 a NamedTuple is still a tuple
+== PY-C14 a NamedTuple is still a tuple
 PointNT(1, 2) == (1, 2): True | PointDC(1, 2) == (1, 2): False | p[0]: 1 | len: 2
   __del__ A
 ```
 
+What `frozen=True` guarantees, `python3.15 -I probe_frozen.py`:
+
+```python
+"""PY-C2 and PY-C4: frozen=True stops rebinding a field, not changes inside a mutable field value; a hash needs hashable
+field values; an object hashed by identity stays a valid key when it changes.
+Run: run.sh python3.15 probe_frozen.py"""
+import dataclasses, sys
+print(sys.version.split()[0])
+
+@dataclasses.dataclass(frozen=True)
+class Box:
+    items: list
+
+b = Box([])
+try:
+    b.items = [1]
+except dataclasses.FrozenInstanceError as e:
+    print("rebinding a field:", type(e).__name__, e)
+b.items.append(1)
+print("appending to the list inside the frozen object worked:", b)
+try:
+    hash(b)
+except TypeError as e:
+    print("hash(Box([1])):", type(e).__name__, e)
+
+@dataclasses.dataclass(frozen=True)
+class Tag:
+    names: tuple
+print("a frozen dataclass with a tuple field is hashable:", isinstance(hash(Tag(("a", "b"))), int))
+
+class Session:                       # no __eq__: equality and hash are by identity
+    def __init__(self): self.hits = 0
+s = Session(); cache = {s: "kept"}; s.hits += 1
+print("an object hashed by identity is still found after it changed:", cache[s])
+```
+
+```text
+3.15.2
+rebinding a field: FrozenInstanceError cannot assign to field 'items'
+appending to the list inside the frozen object worked: Box(items=[1])
+hash(Box([1])): TypeError unhashable type: 'list'
+a frozen dataclass with a tuple field is hashable: True
+an object hashed by identity is still found after it changed: kept
+```
+
+The timing lines of all three runs of `probe_classes.py`, of `probe_testing.py` (§4.11) and of the password-hash benchmark (§4.8), printed by `python3.15 -I summarize_timed.py`, then the load averages logged before and after each of those runs:
+
+```python
+"""Print, verbatim, the timing lines of the probes that were run three times (outputs *_run1.out to *_run3.out).
+Run: python3.15 -I summarize_timed.py"""
+import os
+here = os.path.dirname(os.path.abspath(__file__))
+plan = (("bench_passwords", ("ms per call", "times the sha256 median", "load average")),
+        ("probe_classes", ("median",)),
+        ("probe_testing", ("ns per disabled call", "log calls took")))
+for probe, markers in plan:
+    for r in (1, 2, 3):
+        name = f"{probe}_run{r}.out"
+        print(f"== {name}")
+        for line in open(os.path.join(here, name), encoding="utf-8"):
+            if any(m in line for m in markers):
+                print(line.rstrip())
+```
+
+```text
+== bench_passwords_run1.out
+3.15.2 | load average at start: 4.27 4.10 4.73
+sha256(salt + password)                  min    0.00034 ms | median    0.00036 ms per call (100,000 calls x 7 rounds)
+pbkdf2_hmac sha256, 600,000 iterations   min   63.87287 ms | median   66.78871 ms per call (1 calls x 7 rounds)
+scrypt n=2**17 r=8 p=1                   min  274.20258 ms | median  288.61446 ms per call (1 calls x 7 rounds)
+pbkdf2_hmac sha256, 600,000 iterations   median is 183,603 times the sha256 median
+scrypt n=2**17 r=8 p=1                   median is 793,406 times the sha256 median
+load average at end: 4.08 4.07 4.71
+== bench_passwords_run2.out
+3.15.2 | load average at start: 4.08 4.07 4.71
+sha256(salt + password)                  min    0.00035 ms | median    0.00038 ms per call (100,000 calls x 7 rounds)
+pbkdf2_hmac sha256, 600,000 iterations   min   62.77263 ms | median   70.21104 ms per call (1 calls x 7 rounds)
+scrypt n=2**17 r=8 p=1                   min  270.99892 ms | median  383.20146 ms per call (1 calls x 7 rounds)
+pbkdf2_hmac sha256, 600,000 iterations   median is 185,356 times the sha256 median
+scrypt n=2**17 r=8 p=1                   median is 1,011,644 times the sha256 median
+load average at end: 4.64 4.18 4.75
+== bench_passwords_run3.out
+3.15.2 | load average at start: 4.64 4.18 4.75
+sha256(salt + password)                  min    0.00034 ms | median    0.00039 ms per call (100,000 calls x 7 rounds)
+pbkdf2_hmac sha256, 600,000 iterations   min   63.19729 ms | median   67.89529 ms per call (1 calls x 7 rounds)
+scrypt n=2**17 r=8 p=1                   min  273.87788 ms | median  300.53975 ms per call (1 calls x 7 rounds)
+pbkdf2_hmac sha256, 600,000 iterations   median is 175,811 times the sha256 median
+scrypt n=2**17 r=8 p=1                   median is 778,232 times the sha256 median
+load average at end: 4.64 4.18 4.75
+== probe_classes_run1.out
+total_ordering           a >= b: median   80.5 ns, ratio 1.66
+all five written         a >= b: median   48.4 ns, ratio 1.00
+dataclass(order=True)    a >= b: median   92.1 ns, ratio 1.90
+total_ordering           a <  b: median   46.2 ns, ratio 0.95
+all five written         a <  b: median   48.6 ns, ratio 1.00
+dataclass(order=True)    a <  b: median   88.4 ns, ratio 1.82
+== probe_classes_run2.out
+total_ordering           a >= b: median   78.1 ns, ratio 1.69
+all five written         a >= b: median   46.1 ns, ratio 1.00
+dataclass(order=True)    a >= b: median   85.1 ns, ratio 1.85
+total_ordering           a <  b: median   45.8 ns, ratio 1.00
+all five written         a <  b: median   45.8 ns, ratio 1.00
+dataclass(order=True)    a <  b: median   86.6 ns, ratio 1.89
+== probe_classes_run3.out
+total_ordering           a >= b: median   74.6 ns, ratio 1.62
+all five written         a >= b: median   46.0 ns, ratio 1.00
+dataclass(order=True)    a >= b: median   96.6 ns, ratio 2.10
+total_ordering           a <  b: median   44.9 ns, ratio 0.98
+all five written         a <  b: median   45.9 ns, ratio 1.00
+dataclass(order=True)    a <  b: median   84.8 ns, ratio 1.85
+== probe_testing_run1.out
+f-string        283 ns per disabled call, __str__ called 300000 times
+%-arguments      99 ns per disabled call, __str__ called 0 times
+direct  100 log calls took   606.8 ms in the caller
+queued  100 log calls took     1.5 ms in the caller
+== probe_testing_run2.out
+f-string        259 ns per disabled call, __str__ called 300000 times
+%-arguments      97 ns per disabled call, __str__ called 0 times
+direct  100 log calls took   611.1 ms in the caller
+queued  100 log calls took     0.8 ms in the caller
+== probe_testing_run3.out
+f-string        274 ns per disabled call, __str__ called 300000 times
+%-arguments     107 ns per disabled call, __str__ called 0 times
+direct  100 log calls took   605.8 ms in the caller
+queued  100 log calls took     1.0 ms in the caller
+```
+
+```text
+bench_passwords.py _run1 start 08:32:19 load averages: 4.27 4.10 4.73
+bench_passwords.py _run1 end   08:32:22 load averages: 4.08 4.07 4.71
+bench_passwords.py _run2 start 08:32:22 load averages: 4.08 4.07 4.71
+bench_passwords.py _run2 end   08:32:25 load averages: 4.64 4.18 4.75
+bench_passwords.py _run3 start 08:32:25 load averages: 4.64 4.18 4.75
+bench_passwords.py _run3 end   08:32:29 load averages: 4.64 4.18 4.75
+probe_classes.py _run1 start 08:32:29 load averages: 4.64 4.18 4.75
+probe_classes.py _run1 end   08:32:31 load averages: 4.59 4.18 4.74
+probe_classes.py _run2 start 08:32:31 load averages: 4.59 4.18 4.74
+probe_classes.py _run2 end   08:32:34 load averages: 4.59 4.18 4.74
+probe_classes.py _run3 start 08:32:34 load averages: 4.59 4.18 4.74
+probe_classes.py _run3 end   08:32:36 load averages: 4.54 4.17 4.74
+probe_testing.py _run1 start 08:32:36 load averages: 4.54 4.17 4.74
+probe_testing.py _run1 end   08:32:39 load averages: 4.54 4.17 4.74
+probe_testing.py _run2 start 08:32:39 load averages: 4.54 4.17 4.74
+probe_testing.py _run2 end   08:32:41 load averages: 4.34 4.14 4.72
+probe_testing.py _run3 start 08:32:41 load averages: 4.34 4.14 4.72
+probe_testing.py _run3 end   08:32:44 load averages: 4.34 4.14 4.72
+```
+
 What it shows ✅[^lab]:
+- `Point(x=1, y=2)` is the generated `repr`, against `<__main__.PlainPoint object …>` for a plain class (`PY-C1`, `PY-C7`).
+- A frozen dataclass refused `b.items = [1]` but let `b.items.append(1)` change its list, and `hash()` then raised `TypeError: unhashable type: 'list'`; with a tuple field it hashed; an object hashed by identity was still found after it changed (`PY-C2`, `PY-C4`).
 - A class-attribute list was shared by two instances; a dataclass refused a list default and pointed to `default_factory` (`PY-C3`).
 - A key mutated after insertion into a set could no longer be found, not even by an equal object (`PY-C4`).
 - The property version kept `t.celsius = 22` working and rejected 99 (`PY-C5`).
-- In the three runs (load average 6.12), `>=` through `total_ordering` took 1.65 to 1.70 times as long as a written method, while the control `<`, written by hand in both classes, stayed at 0.98 to 0.99; `dataclass(order=True)` took 1.85 to 1.92 times as long for both operators (`PY-C11`).
-- `__del__` of a reference cycle ran only at `gc.collect()`, and the `with` object's `__del__` only at interpreter exit, long after its `close()` (`PY-C12`).
+- In the three runs, `>=` through `total_ordering` took 1.62 to 1.69 times as long as a written method; the control `<`, the same hand-written method in both classes, measured 0.95 to 1.00, no stable difference; `dataclass(order=True)` took 1.85 to 2.10 times as long for `>=` and 1.82 to 1.89 for `<` (`PY-C12`).
+- `__del__` of a reference cycle ran only at `gc.collect()`, and the `with` object's `__del__` only at interpreter exit, long after its `close()` (`PY-C13`).
 
 ### 4.4 Errors and exceptions (`PY-E`)
 
@@ -1136,7 +1287,7 @@ from typing import Final, NewType, TypeIs, assert_never, cast, override
 def head(tag): print(f"\n== {tag}", flush=True)
 print(sys.version)
 
-head("PY-Y1 annotations are not enforced at run time")
+head("PY-Y7 annotations are not enforced at run time")
 def double(x: int) -> int:
     return x * 2
 print(repr(double("ab")), double.__annotations__)
@@ -1145,7 +1296,7 @@ head("PY-Y2 built-in generics and | work at run time")
 print(list[int], dict[str, list[int]], int | None, isinstance(3, int | str))
 print("typing.List[int] still works:", typing.List[int], "| is a deprecated alias of list:", typing.List.__origin__ is list)
 
-head("PY-Y3 annotations are lazy since 3.14")
+head("PY-Y6 annotations are lazy since 3.14")
 def ship(order: Order, carrier: Carrier) -> Receipt:   # none of these names exist yet
     return None
 print("def succeeded without quotes or a __future__ import")
@@ -1160,7 +1311,7 @@ class Carrier: pass
 class Receipt: pass
 print("after the classes exist:", ship.__annotations__)
 
-head("PY-Y4 TYPE_CHECKING is False at run time")
+head("PY-Y6 TYPE_CHECKING is False at run time")
 print(typing.TYPE_CHECKING)
 
 head("PY-Y5 PEP 695 generics and the type statement")
@@ -1171,12 +1322,12 @@ type Json = dict[str, Json] | list[Json] | str | int | float | bool | None
 print(first.__type_params__, Pair.__type_params__, Pair.__value__, type(Pair).__name__)
 print("recursive alias value:", Json.__value__)
 
-head("PY-Y6 NewType costs nothing at run time")
+head("PY-Y12 NewType costs nothing at run time")
 UserId = NewType("UserId", int)
 uid = UserId(42)
 print(type(uid).__name__, uid == 42, UserId.__supertype__)
 
-head("PY-Y7 assert_never fails loudly when a case is missed")
+head("PY-Y8 assert_never fails loudly when a case is missed")
 def label(kind: typing.Literal["a", "b"]) -> str:
     match kind:
         case "a": return "alpha"
@@ -1188,7 +1339,7 @@ try:
 except AssertionError as e:
     print("AssertionError:", e)
 
-head("PY-Y8 override, Final and cast change nothing at run time")
+head("PY-Y10 and PY-Y11 override only sets a marker; Final and cast check nothing at run time")
 class Base:
     def save(self) -> None: ...
 class Child(Base):
@@ -1201,52 +1352,52 @@ print("Final reassigned at run time:", RATE)
 print("cast(int, 'x') ->", repr(cast(int, "x")))
 
 head("PY-Y9 a TypeIs function is an ordinary bool function at run time")
-def is_str_list(val: list[object]) -> TypeIs[list[str]]:
-    return all(isinstance(x, str) for x in val)
-print(is_str_list(["a", "b"]), is_str_list(["a", 1]), is_str_list.__annotations__["return"])
+def is_str_list(val: object) -> TypeIs[list[str]]:     # list[str] must be assignable to the parameter type
+    return isinstance(val, list) and all(isinstance(x, str) for x in val)
+print(is_str_list(["a", "b"]), is_str_list(["a", 1]), is_str_list("ab"), is_str_list.__annotations__["return"])
 ```
 
 ```text
 3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)]
 
-== PY-Y1 annotations are not enforced at run time
+== PY-Y7 annotations are not enforced at run time
 'abab' {'x': <class 'int'>, 'return': <class 'int'>}
 
 == PY-Y2 built-in generics and | work at run time
 list[int] dict[str, list[int]] int | None True
 typing.List[int] still works: typing.List[int] | is a deprecated alias of list: True
 
-== PY-Y3 annotations are lazy since 3.14
+== PY-Y6 annotations are lazy since 3.14
 def succeeded without quotes or a __future__ import
 reading __annotations__ now: NameError: name 'Order' is not defined
-{'order': ForwardRef('Order', owner=<function ship at 0x105409380>), 'carrier': ForwardRef('Carrier', owner=<function ship at 0x105409380>), 'return': ForwardRef('Receipt', owner=<function ship at 0x105409380>)}
+{'order': ForwardRef('Order', owner=<function ship at 0x10a15d380>), 'carrier': ForwardRef('Carrier', owner=<function ship at 0x10a15d380>), 'return': ForwardRef('Receipt', owner=<function ship at 0x10a15d380>)}
 {'order': 'Order', 'carrier': 'Carrier', 'return': 'Receipt'}
 after the classes exist: {'order': <class '__main__.Order'>, 'carrier': <class '__main__.Carrier'>, 'return': <class '__main__.Receipt'>}
 
-== PY-Y4 TYPE_CHECKING is False at run time
+== PY-Y6 TYPE_CHECKING is False at run time
 False
 
 == PY-Y5 PEP 695 generics and the type statement
 (T,) (T,) tuple[T, T] TypeAliasType
 recursive alias value: dict[str, __main__.Json] | list[__main__.Json] | str | int | float | bool | None
 
-== PY-Y6 NewType costs nothing at run time
+== PY-Y12 NewType costs nothing at run time
 int True <class 'int'>
 
-== PY-Y7 assert_never fails loudly when a case is missed
+== PY-Y8 assert_never fails loudly when a case is missed
 alpha
 AssertionError: Expected code to be unreachable, but got: 'c'
 
-== PY-Y8 override, Final and cast change nothing at run time
+== PY-Y10 and PY-Y11 override only sets a marker; Final and cast check nothing at run time
 Child.save.__override__: True
 Final reassigned at run time: 0.5
 cast(int, 'x') -> 'x'
 
 == PY-Y9 a TypeIs function is an ordinary bool function at run time
-True False typing.TypeIs[list[str]]
+True False False typing.TypeIs[list[str]]
 ```
 
-What it shows ✅[^lab]: an `int`-annotated function doubled a string; a function annotated with three undefined names was defined without error, `__annotations__` raised `NameError` until the classes existed, and `annotationlib` returned forward references or strings on request; `TYPE_CHECKING` was `False`; `NewType` returned a plain `int`; `assert_never` raised `AssertionError` for an unhandled value; `Final`, `cast` and `@override` changed nothing at run time.
+What it shows ✅[^lab]: an `int`-annotated function doubled a string (`PY-Y7`); a function annotated with three undefined names was defined without error, `__annotations__` raised `NameError` until the classes existed, and `annotationlib` returned forward references or strings on request (`PY-Y6`); `TYPE_CHECKING` was `False` (`PY-Y6`); `NewType` returned a plain `int` (`PY-Y12`); `assert_never` raised `AssertionError` for an unhandled value (`PY-Y8`); `@override` only set `Child.save.__override__` to `True`, and neither it, `Final` nor `cast` checked anything at run time (`PY-Y10`, `PY-Y11`); the `TypeIs` helper, written with an `object` parameter so that `list[str]` is assignable to its input type, returned plain booleans (`PY-Y9`).
 
 ### 4.6 Performance (`PY-P`)
 
@@ -1277,12 +1428,12 @@ def group(name, number, variants):
         med = statistics.median(samples[label])
         print(f"RESULT {name} | {label} | {med:.9f} | ratio {med / base:.2f}", flush=True)
 
-# P2 membership: last element (found) and a missing value
+# PY-P2 membership: last element (found) and a missing value
 for n in (10, 1_000, 100_000):
     items = list(range(n)); as_set = set(items); last = n - 1
-    group(f"P2 membership n={n} hit", 2000 if n < 100_000 else 20,
+    group(f"PY-P2 membership n={n} hit", 2000 if n < 100_000 else 20,
           [("set", lambda: last in as_set), ("list", lambda: last in items)])
-# P3 queue ends
+# PY-P3 queue ends
 def drain_list(n):
     q = list(range(n))
     while q: q.pop(0)
@@ -1290,9 +1441,9 @@ def drain_deque(n):
     q = collections.deque(range(n))
     while q: q.popleft()
 for n in (1_000, 100_000):
-    group(f"P3 drain FIFO n={n}", 5 if n == 1_000 else 1,
+    group(f"PY-P3 drain FIFO n={n}", 5 if n == 1_000 else 1,
           [("deque.popleft", lambda: drain_deque(n)), ("list.pop(0)", lambda: drain_list(n))])
-# P4 string building
+# PY-P4 string building
 def join_parts(parts): return "".join(parts)
 def plus_equal(parts):
     s = ""
@@ -1306,27 +1457,27 @@ def plus_equal_aliased(parts):
     return s
 for n in (1_000, 10_000):
     parts = [f"{i:09d};" for i in range(n)]
-    group(f"P4 build string n={n}", 3,
+    group(f"PY-P4 build string n={n}", 3,
           [("''.join", lambda: join_parts(parts)), ("s += p", lambda: plus_equal(parts)), ("s += p, aliased", lambda: plus_equal_aliased(parts))])
-# P5 comprehension vs loop vs map
+# PY-P5 comprehension vs loop vs map
 data = list(range(10_000))
 def loop_append():
     out = []
     for x in data: out.append(x * 2)
     return out
-group("P5 transform n=10000", 20,
+group("PY-P5 transform n=10000", 20,
       [("comprehension", lambda: [x * 2 for x in data]), ("for + append", loop_append),
        ("map(lambda)", lambda: list(map(lambda x: x * 2, data)))])
-group("P5 builtin transform n=10000", 20,
+group("PY-P5 builtin transform n=10000", 20,
       [("map(str)", lambda: list(map(str, data))), ("[str(x) for x]", lambda: [str(x) for x in data])])
-# P6 built-ins vs a Python loop
+# PY-P6 built-ins vs a Python loop
 big = list(range(100_000))
 def loop_sum():
     t = 0
     for x in big: t += x
     return t
-group("P6 sum n=100000", 10, [("sum()", lambda: sum(big)), ("for loop", loop_sum)])
-# P7 old tips: aliasing a bound method, local copy of a global
+group("PY-P6 sum n=100000", 10, [("sum()", lambda: sum(big)), ("for loop", loop_sum)])
+# PY-P7 and PY-P8 old tips: aliasing a bound method, local copy of a global
 SCALE = 3
 def plain_append():
     out = []
@@ -1344,9 +1495,9 @@ def read_local(scale=SCALE):
     t = 0
     for x in data: t += x * scale
     return t
-group("P7 method alias n=10000", 20, [("out.append(x)", plain_append), ("append = out.append", aliased_append)])
-group("P7 global vs local n=10000", 20, [("global SCALE", read_global), ("local scale", read_local)])
-# P8 exceptions: miss rates
+group("PY-P7 method alias n=10000", 20, [("out.append(x)", plain_append), ("append = out.append", aliased_append)])
+group("PY-P8 global vs local n=10000", 20, [("global SCALE", read_global), ("local scale", read_local)])
+# PY-P9 exceptions: miss rates
 table = {i: i for i in range(10_000)}
 for miss in (0.0, 0.01, 0.1, 0.5):
     keys = [i if random.random() >= miss else -i - 1 for i in range(10_000)]
@@ -1358,45 +1509,45 @@ for miss in (0.0, 0.01, 0.1, 0.5):
         for k in keys: v = table.get(k)
     def lbyl():
         for k in keys: v = table[k] if k in table else None
-    group(f"P8 lookup 10000 keys, miss={miss:.0%}", 5, [("dict.get", get), ("try/except KeyError", eafp), ("if k in d", lbyl)])
-# P9 top-k and sort keys
+    group(f"PY-P9 lookup 10000 keys, miss={miss:.0%}", 5, [("dict.get", get), ("try/except KeyError", eafp), ("if k in d", lbyl)])
+# PY-P10 top-k and PY-P11 sort keys
 nums = [random.random() for _ in range(100_000)]
-group("P9 smallest 10 of 100000", 3, [("heapq.nsmallest", lambda: heapq.nsmallest(10, nums)), ("sorted()[:10]", lambda: sorted(nums)[:10])])
-group("P9 smallest 1 of 100000", 3, [("min()", lambda: min(nums)), ("sorted()[0]", lambda: sorted(nums)[0])])
+group("PY-P10 smallest 10 of 100000", 3, [("heapq.nsmallest", lambda: heapq.nsmallest(10, nums)), ("sorted()[:10]", lambda: sorted(nums)[:10])])
+group("PY-P10 smallest 1 of 100000", 3, [("min()", lambda: min(nums)), ("sorted()[0]", lambda: sorted(nums)[0])])
 rows = [(i, random.random()) for i in range(10_000)]
 cmp = functools.cmp_to_key(lambda a, b: (a[1] > b[1]) - (a[1] < b[1]))
-group("P9 sort 10000 rows by field 1", 5,
+group("PY-P11 sort 10000 rows by field 1", 5,
       [("key=itemgetter(1)", lambda: sorted(rows, key=operator.itemgetter(1))), ("key=lambda", lambda: sorted(rows, key=lambda r: r[1])),
        ("cmp_to_key", lambda: sorted(rows, key=cmp))])
-# P10 caching a pure function
+# PY-P12 caching a pure function
 def fib(n): return n if n < 2 else fib(n - 1) + fib(n - 2)
 @functools.cache
 def fib_cached(n): return n if n < 2 else fib_cached(n - 1) + fib_cached(n - 2)
 def fib_cold():
     fib_cached.cache_clear(); return fib_cached(24)
-group("P10 fib(24)", 3, [("@cache, cold each run", fib_cold), ("plain recursion", lambda: fib(24))])
-# P11 regex: compiled pattern vs module-level function with the internal cache
+group("PY-P12 fib(24)", 3, [("@cache, cold each run", fib_cold), ("plain recursion", lambda: fib(24))])
+# PY-P13 regex: compiled pattern vs module-level function with the internal cache
 pat_text = r"(\d{4})-(\d{2})-(\d{2})"
 pat = re.compile(pat_text)
 lines = [f"2026-{m:02d}-{d:02d} ok" for m in range(1, 13) for d in range(1, 29)] * 30
-group("P11 regex 10080 matches", 5,
+group("PY-P13 regex 10080 matches", 5,
       [("compiled.match", lambda: [pat.match(s) for s in lines]), ("re.match(text, s)", lambda: [re.match(pat_text, s) for s in lines])])
-# P12 flattening
+# PY-P14 flattening
 for n in (100, 1_000):
     lists = [list(range(10)) for _ in range(n)]
-    group(f"P12 flatten {n} lists of 10", 5 if n == 100 else 1,
+    group(f"PY-P14 flatten {n} lists of 10", 5 if n == 100 else 1,
           [("chain.from_iterable", lambda: list(itertools.chain.from_iterable(lists))),
            ("nested comprehension", lambda: [x for sub in lists for x in sub]), ("sum(lists, [])", lambda: sum(lists, []))])
-# P13 formatting and call overhead
+# PY-P15 formatting and PY-P16 call overhead
 name, count = "orders", 1234
-group("P13 format one line", 20_000,
+group("PY-P15 format one line", 20_000,
       [("f-string", lambda: f"{name}: {count}"), ("str.format", lambda: "{}: {}".format(name, count)),
        ("% operator", lambda: "%s: %s" % (name, count)), ("+ and str()", lambda: name + ": " + str(count))])
 def sq(x): return x * x
-group("P13 square 10000 numbers", 20,
+group("PY-P16 square 10000 numbers", 20,
       [("inline x * x", lambda: [x * x for x in data]), ("helper sq(x)", lambda: [sq(x) for x in data])])
 words = [f"w{i}" for i in range(100_000)]
-group("P13 join 100000 strings", 5,
+group("PY-P16 join 100000 strings", 5,
       [("join(list comprehension)", lambda: ",".join([w.upper() for w in words])), ("join(generator)", lambda: ",".join(w.upper() for w in words))])
 print("loadavg at end:", os.getloadavg())
 ```
@@ -1404,72 +1555,72 @@ print("loadavg at end:", os.getloadavg())
 The first default-build run:
 
 ```text
-3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)] | GIL enabled: True | loadavg at start: (3.970703125, 5.73291015625, 4.9609375)
-RESULT P2 membership n=10 hit | set | 0.000000026 | ratio 1.00
-RESULT P2 membership n=10 hit | list | 0.000000081 | ratio 3.14
-RESULT P2 membership n=1000 hit | set | 0.000000025 | ratio 1.00
-RESULT P2 membership n=1000 hit | list | 0.000006224 | ratio 250.43
-RESULT P2 membership n=100000 hit | set | 0.000000040 | ratio 1.00
-RESULT P2 membership n=100000 hit | list | 0.000705227 | ratio 17808.71
-RESULT P3 drain FIFO n=1000 | deque.popleft | 0.000016275 | ratio 1.00
-RESULT P3 drain FIFO n=1000 | list.pop(0) | 0.000069525 | ratio 4.27
-RESULT P3 drain FIFO n=100000 | deque.popleft | 0.002698917 | ratio 1.00
-RESULT P3 drain FIFO n=100000 | list.pop(0) | 0.777728792 | ratio 288.16
-RESULT P4 build string n=1000 | ''.join | 0.000004125 | ratio 1.00
-RESULT P4 build string n=1000 | s += p | 0.000034194 | ratio 8.29
-RESULT P4 build string n=1000 | s += p, aliased | 0.000123472 | ratio 29.93
-RESULT P4 build string n=10000 | ''.join | 0.000040736 | ratio 1.00
-RESULT P4 build string n=10000 | s += p | 0.000350139 | ratio 8.60
-RESULT P4 build string n=10000 | s += p, aliased | 0.025959431 | ratio 637.26
-RESULT P5 transform n=10000 | comprehension | 0.000302804 | ratio 1.00
-RESULT P5 transform n=10000 | for + append | 0.000367477 | ratio 1.21
-RESULT P5 transform n=10000 | map(lambda) | 0.000577954 | ratio 1.91
-RESULT P5 builtin transform n=10000 | map(str) | 0.000453783 | ratio 1.00
-RESULT P5 builtin transform n=10000 | [str(x) for x] | 0.000494504 | ratio 1.09
-RESULT P6 sum n=100000 | sum() | 0.000290750 | ratio 1.00
-RESULT P6 sum n=100000 | for loop | 0.001800017 | ratio 6.19
-RESULT P7 method alias n=10000 | out.append(x) | 0.000105290 | ratio 1.00
-RESULT P7 method alias n=10000 | append = out.append | 0.000126869 | ratio 1.20
-RESULT P7 global vs local n=10000 | global SCALE | 0.000192885 | ratio 1.00
-RESULT P7 global vs local n=10000 | local scale | 0.000179329 | ratio 0.93
-RESULT P8 lookup 10000 keys, miss=0% | dict.get | 0.000255250 | ratio 1.00
-RESULT P8 lookup 10000 keys, miss=0% | try/except KeyError | 0.000208583 | ratio 0.82
-RESULT P8 lookup 10000 keys, miss=0% | if k in d | 0.000388467 | ratio 1.52
-RESULT P8 lookup 10000 keys, miss=1% | dict.get | 0.000249242 | ratio 1.00
-RESULT P8 lookup 10000 keys, miss=1% | try/except KeyError | 0.000227850 | ratio 0.91
-RESULT P8 lookup 10000 keys, miss=1% | if k in d | 0.000379808 | ratio 1.52
-RESULT P8 lookup 10000 keys, miss=10% | dict.get | 0.000265883 | ratio 1.00
-RESULT P8 lookup 10000 keys, miss=10% | try/except KeyError | 0.000324908 | ratio 1.22
-RESULT P8 lookup 10000 keys, miss=10% | if k in d | 0.000379400 | ratio 1.43
-RESULT P8 lookup 10000 keys, miss=50% | dict.get | 0.000292600 | ratio 1.00
-RESULT P8 lookup 10000 keys, miss=50% | try/except KeyError | 0.000746150 | ratio 2.55
-RESULT P8 lookup 10000 keys, miss=50% | if k in d | 0.000348450 | ratio 1.19
-RESULT P9 smallest 10 of 100000 | heapq.nsmallest | 0.000871472 | ratio 1.00
-RESULT P9 smallest 10 of 100000 | sorted()[:10] | 0.011414236 | ratio 13.10
-RESULT P9 smallest 1 of 100000 | min() | 0.000742292 | ratio 1.00
-RESULT P9 smallest 1 of 100000 | sorted()[0] | 0.010653889 | ratio 14.35
-RESULT P9 sort 10000 rows by field 1 | key=itemgetter(1) | 0.000967300 | ratio 1.00
-RESULT P9 sort 10000 rows by field 1 | key=lambda | 0.001126183 | ratio 1.16
-RESULT P9 sort 10000 rows by field 1 | cmp_to_key | 0.007902750 | ratio 8.17
-RESULT P10 fib(24) | @cache, cold each run | 0.000003097 | ratio 1.00
-RESULT P10 fib(24) | plain recursion | 0.003568320 | ratio 1152.06
-RESULT P11 regex 10080 matches | compiled.match | 0.001381017 | ratio 1.00
-RESULT P11 regex 10080 matches | re.match(text, s) | 0.002803917 | ratio 2.03
-RESULT P12 flatten 100 lists of 10 | chain.from_iterable | 0.000007267 | ratio 1.00
-RESULT P12 flatten 100 lists of 10 | nested comprehension | 0.000007942 | ratio 1.09
-RESULT P12 flatten 100 lists of 10 | sum(lists, []) | 0.000066050 | ratio 9.09
-RESULT P12 flatten 1000 lists of 10 | chain.from_iterable | 0.000060208 | ratio 1.00
-RESULT P12 flatten 1000 lists of 10 | nested comprehension | 0.000065917 | ratio 1.09
-RESULT P12 flatten 1000 lists of 10 | sum(lists, []) | 0.006319166 | ratio 104.96
-RESULT P13 format one line | f-string | 0.000000089 | ratio 1.00
-RESULT P13 format one line | str.format | 0.000000130 | ratio 1.46
-RESULT P13 format one line | % operator | 0.000000094 | ratio 1.06
-RESULT P13 format one line | + and str() | 0.000000095 | ratio 1.08
-RESULT P13 square 10000 numbers | inline x * x | 0.000168275 | ratio 1.00
-RESULT P13 square 10000 numbers | helper sq(x) | 0.000282585 | ratio 1.68
-RESULT P13 join 100000 strings | join(list comprehension) | 0.003541233 | ratio 1.00
-RESULT P13 join 100000 strings | join(generator) | 0.004617858 | ratio 1.30
-loadavg at end: (3.79052734375, 5.57275390625, 4.919921875)
+3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)] | GIL enabled: True | loadavg at start: (4.3359375, 4.13818359375, 4.7216796875)
+RESULT PY-P2 membership n=10 hit | set | 0.000000024 | ratio 1.00
+RESULT PY-P2 membership n=10 hit | list | 0.000000075 | ratio 3.17
+RESULT PY-P2 membership n=1000 hit | set | 0.000000024 | ratio 1.00
+RESULT PY-P2 membership n=1000 hit | list | 0.000006120 | ratio 259.49
+RESULT PY-P2 membership n=100000 hit | set | 0.000000035 | ratio 1.00
+RESULT PY-P2 membership n=100000 hit | list | 0.000674408 | ratio 19050.84
+RESULT PY-P3 drain FIFO n=1000 | deque.popleft | 0.000015750 | ratio 1.00
+RESULT PY-P3 drain FIFO n=1000 | list.pop(0) | 0.000067542 | ratio 4.29
+RESULT PY-P3 drain FIFO n=100000 | deque.popleft | 0.002698375 | ratio 1.00
+RESULT PY-P3 drain FIFO n=100000 | list.pop(0) | 0.780792375 | ratio 289.36
+RESULT PY-P4 build string n=1000 | ''.join | 0.000004431 | ratio 1.00
+RESULT PY-P4 build string n=1000 | s += p | 0.000038208 | ratio 8.62
+RESULT PY-P4 build string n=1000 | s += p, aliased | 0.000130889 | ratio 29.54
+RESULT PY-P4 build string n=10000 | ''.join | 0.000043861 | ratio 1.00
+RESULT PY-P4 build string n=10000 | s += p | 0.000369958 | ratio 8.43
+RESULT PY-P4 build string n=10000 | s += p, aliased | 0.037850000 | ratio 862.95
+RESULT PY-P5 transform n=10000 | comprehension | 0.000199163 | ratio 1.00
+RESULT PY-P5 transform n=10000 | for + append | 0.000233910 | ratio 1.17
+RESULT PY-P5 transform n=10000 | map(lambda) | 0.000429306 | ratio 2.16
+RESULT PY-P5 builtin transform n=10000 | map(str) | 0.000422504 | ratio 1.00
+RESULT PY-P5 builtin transform n=10000 | [str(x) for x] | 0.000418635 | ratio 0.99
+RESULT PY-P6 sum n=100000 | sum() | 0.000291467 | ratio 1.00
+RESULT PY-P6 sum n=100000 | for loop | 0.001783308 | ratio 6.12
+RESULT PY-P7 method alias n=10000 | out.append(x) | 0.000110600 | ratio 1.00
+RESULT PY-P7 method alias n=10000 | append = out.append | 0.000129483 | ratio 1.17
+RESULT PY-P8 global vs local n=10000 | global SCALE | 0.000181750 | ratio 1.00
+RESULT PY-P8 global vs local n=10000 | local scale | 0.000171777 | ratio 0.95
+RESULT PY-P9 lookup 10000 keys, miss=0% | dict.get | 0.000292075 | ratio 1.00
+RESULT PY-P9 lookup 10000 keys, miss=0% | try/except KeyError | 0.000225817 | ratio 0.77
+RESULT PY-P9 lookup 10000 keys, miss=0% | if k in d | 0.000396650 | ratio 1.36
+RESULT PY-P9 lookup 10000 keys, miss=1% | dict.get | 0.000271967 | ratio 1.00
+RESULT PY-P9 lookup 10000 keys, miss=1% | try/except KeyError | 0.000227208 | ratio 0.84
+RESULT PY-P9 lookup 10000 keys, miss=1% | if k in d | 0.000393917 | ratio 1.45
+RESULT PY-P9 lookup 10000 keys, miss=10% | dict.get | 0.000276217 | ratio 1.00
+RESULT PY-P9 lookup 10000 keys, miss=10% | try/except KeyError | 0.000316775 | ratio 1.15
+RESULT PY-P9 lookup 10000 keys, miss=10% | if k in d | 0.000415700 | ratio 1.50
+RESULT PY-P9 lookup 10000 keys, miss=50% | dict.get | 0.000292275 | ratio 1.00
+RESULT PY-P9 lookup 10000 keys, miss=50% | try/except KeyError | 0.000703258 | ratio 2.41
+RESULT PY-P9 lookup 10000 keys, miss=50% | if k in d | 0.000340133 | ratio 1.16
+RESULT PY-P10 smallest 10 of 100000 | heapq.nsmallest | 0.000795236 | ratio 1.00
+RESULT PY-P10 smallest 10 of 100000 | sorted()[:10] | 0.010676319 | ratio 13.43
+RESULT PY-P10 smallest 1 of 100000 | min() | 0.000744597 | ratio 1.00
+RESULT PY-P10 smallest 1 of 100000 | sorted()[0] | 0.010690667 | ratio 14.36
+RESULT PY-P11 sort 10000 rows by field 1 | key=itemgetter(1) | 0.000958450 | ratio 1.00
+RESULT PY-P11 sort 10000 rows by field 1 | key=lambda | 0.001134550 | ratio 1.18
+RESULT PY-P11 sort 10000 rows by field 1 | cmp_to_key | 0.008031017 | ratio 8.38
+RESULT PY-P12 fib(24) | @cache, cold each run | 0.000002903 | ratio 1.00
+RESULT PY-P12 fib(24) | plain recursion | 0.003377125 | ratio 1163.46
+RESULT PY-P13 regex 10080 matches | compiled.match | 0.001397300 | ratio 1.00
+RESULT PY-P13 regex 10080 matches | re.match(text, s) | 0.002884567 | ratio 2.06
+RESULT PY-P14 flatten 100 lists of 10 | chain.from_iterable | 0.000007883 | ratio 1.00
+RESULT PY-P14 flatten 100 lists of 10 | nested comprehension | 0.000008667 | ratio 1.10
+RESULT PY-P14 flatten 100 lists of 10 | sum(lists, []) | 0.000074008 | ratio 9.39
+RESULT PY-P14 flatten 1000 lists of 10 | chain.from_iterable | 0.000067208 | ratio 1.00
+RESULT PY-P14 flatten 1000 lists of 10 | nested comprehension | 0.000070458 | ratio 1.05
+RESULT PY-P14 flatten 1000 lists of 10 | sum(lists, []) | 0.006613083 | ratio 98.40
+RESULT PY-P15 format one line | f-string | 0.000000086 | ratio 1.00
+RESULT PY-P15 format one line | str.format | 0.000000132 | ratio 1.53
+RESULT PY-P15 format one line | % operator | 0.000000092 | ratio 1.07
+RESULT PY-P15 format one line | + and str() | 0.000000093 | ratio 1.08
+RESULT PY-P16 square 10000 numbers | inline x * x | 0.000168490 | ratio 1.00
+RESULT PY-P16 square 10000 numbers | helper sq(x) | 0.000285696 | ratio 1.70
+RESULT PY-P16 join 100000 strings | join(list comprehension) | 0.003630683 | ratio 1.00
+RESULT PY-P16 join 100000 strings | join(generator) | 0.004515692 | ratio 1.24
+loadavg at end: (4.45849609375, 4.17578125, 4.71728515625)
 ```
 
 All six runs, summarized by `python3.15 -I summarize_perf.py`:
@@ -1490,94 +1641,101 @@ def load(prefix):
                 data.setdefault(key, []).append((float(m[3]), float(m[4])))
     return data
 default, ft = load("run"), load("ft_run")
-print(f"{'group | variant':58s} {'ratio, default (3 runs)':24s} {'ratio, free-threaded':22s} {'ft/default time':>15s}")
+print(f"{'group | variant':62s} {'ratio, default (3 runs)':24s} {'ratio, free-threaded':22s} {'ft/default time':>15s}")
 for key in default:
     d, f = default[key], ft[key]
     rd = f"{min(r for _, r in d):.2f}-{max(r for _, r in d):.2f}"
     rf = f"{min(r for _, r in f):.2f}-{max(r for _, r in f):.2f}"
     slow = statistics.median(t for t, _ in f) / statistics.median(t for t, _ in d)
-    print(f"{key[0] + ' | ' + key[1]:58s} {rd:24s} {rf:22s} {slow:15.2f}")
+    print(f"{key[0] + ' | ' + key[1]:62s} {rd:24s} {rf:22s} {slow:15.2f}")
 allslow = [statistics.median(t for t, _ in ft[k]) / statistics.median(t for t, _ in default[k]) for k in default]
-print(f"free-threaded/default time over {len(allslow)} variants: median {statistics.median(allslow):.2f}, min {min(allslow):.2f}, max {max(allslow):.2f}")
+print(f"PY-P17 free-threaded/default time over {len(allslow)} variants: median {statistics.median(allslow):.2f}, min {min(allslow):.2f}, max {max(allslow):.2f}")
 ```
 
 ```text
-group | variant                                            ratio, default (3 runs)  ratio, free-threaded   ft/default time
-P2 membership n=10 hit | set                               1.00-1.00                1.00-1.00                         1.23
-P2 membership n=10 hit | list                              3.08-3.20                3.18-3.35                         1.23
-P2 membership n=1000 hit | set                             1.00-1.00                1.00-1.00                         1.20
-P2 membership n=1000 hit | list                            250.43-340.99            233.56-244.27                     1.10
-P2 membership n=100000 hit | set                           1.00-1.00                1.00-1.00                         1.10
-P2 membership n=100000 hit | list                          17730.40-18806.92        17798.39-18720.44                 1.15
-P3 drain FIFO n=1000 | deque.popleft                       1.00-1.00                1.00-1.00                         1.81
-P3 drain FIFO n=1000 | list.pop(0)                         4.23-4.75                2.70-2.84                         1.21
-P3 drain FIFO n=100000 | deque.popleft                     1.00-1.00                1.00-1.00                         1.19
-P3 drain FIFO n=100000 | list.pop(0)                       249.76-288.16            205.30-235.03                     0.90
-P4 build string n=1000 | ''.join                           1.00-1.00                1.00-1.00                         1.04
-P4 build string n=1000 | s += p                            8.29-8.68                6.43-6.58                         0.80
-P4 build string n=1000 | s += p, aliased                   28.01-29.93              26.52-26.88                       0.94
-P4 build string n=10000 | ''.join                          1.00-1.00                1.00-1.00                         1.05
-P4 build string n=10000 | s += p                           5.42-8.60                6.48-6.52                         0.80
-P4 build string n=10000 | s += p, aliased                  466.69-644.20            307.03-391.15                     0.51
-P5 transform n=10000 | comprehension                       1.00-1.00                1.00-1.00                         1.26
-P5 transform n=10000 | for + append                        1.19-1.22                1.26-1.54                         1.33
-P5 transform n=10000 | map(lambda)                         1.91-2.08                1.82-2.72                         1.13
-P5 builtin transform n=10000 | map(str)                    1.00-1.00                1.00-1.00                         1.12
-P5 builtin transform n=10000 | [str(x) for x]              0.98-1.09                1.11-1.13                         1.29
-P6 sum n=100000 | sum()                                    1.00-1.00                1.00-1.00                         1.53
-P6 sum n=100000 | for loop                                 5.88-6.19                4.17-6.73                         1.24
-P7 method alias n=10000 | out.append(x)                    1.00-1.00                1.00-1.00                         1.88
-P7 method alias n=10000 | append = out.append              1.17-1.20                1.18-1.22                         1.90
-P7 global vs local n=10000 | global SCALE                  1.00-1.00                1.00-1.00                         1.21
-P7 global vs local n=10000 | local scale                   0.91-0.93                0.95-0.97                         1.29
-P8 lookup 10000 keys, miss=0% | dict.get                   1.00-1.00                1.00-1.00                         1.25
-P8 lookup 10000 keys, miss=0% | try/except KeyError        0.81-0.83                0.90-0.91                         1.36
-P8 lookup 10000 keys, miss=0% | if k in d                  1.50-1.52                1.62-1.66                         1.37
-P8 lookup 10000 keys, miss=1% | dict.get                   1.00-1.00                1.00-1.00                         1.26
-P8 lookup 10000 keys, miss=1% | try/except KeyError        0.87-0.91                0.93-0.95                         1.38
-P8 lookup 10000 keys, miss=1% | if k in d                  1.51-1.52                1.61-1.62                         1.35
-P8 lookup 10000 keys, miss=10% | dict.get                  1.00-1.00                1.00-1.00                         1.24
-P8 lookup 10000 keys, miss=10% | try/except KeyError       1.15-1.22                1.19-1.23                         1.30
-P8 lookup 10000 keys, miss=10% | if k in d                 1.41-1.45                1.47-1.54                         1.32
-P8 lookup 10000 keys, miss=50% | dict.get                  1.00-1.00                1.00-1.00                         1.15
-P8 lookup 10000 keys, miss=50% | try/except KeyError       2.40-2.55                2.19-2.26                         1.00
-P8 lookup 10000 keys, miss=50% | if k in d                 1.15-1.19                1.22-1.27                         1.21
-P9 smallest 10 of 100000 | heapq.nsmallest                 1.00-1.00                1.00-1.00                         1.11
-P9 smallest 10 of 100000 | sorted()[:10]                   12.84-13.29              11.34-11.93                       1.01
-P9 smallest 1 of 100000 | min()                            1.00-1.00                1.00-1.00                         1.06
-P9 smallest 1 of 100000 | sorted()[0]                      14.19-14.61              14.05-15.17                       1.08
-P9 sort 10000 rows by field 1 | key=itemgetter(1)          1.00-1.00                1.00-1.00                         1.04
-P9 sort 10000 rows by field 1 | key=lambda                 1.16-1.18                1.16-1.19                         1.07
-P9 sort 10000 rows by field 1 | cmp_to_key                 8.17-8.46                7.95-9.39                         1.05
-P10 fib(24) | @cache, cold each run                        1.00-1.00                1.00-1.00                         1.11
-P10 fib(24) | plain recursion                              1143.23-1157.90          1186.10-1269.10                   1.15
-P11 regex 10080 matches | compiled.match                   1.00-1.00                1.00-1.00                         0.92
-P11 regex 10080 matches | re.match(text, s)                2.01-2.07                2.01-2.05                         0.93
-P12 flatten 100 lists of 10 | chain.from_iterable          1.00-1.00                1.00-1.00                         1.85
-P12 flatten 100 lists of 10 | nested comprehension         1.05-1.09                0.86-0.88                         1.46
-P12 flatten 100 lists of 10 | sum(lists, [])               9.09-9.30                3.68-4.14                         0.83
-P12 flatten 1000 lists of 10 | chain.from_iterable         1.00-1.00                1.00-1.00                         2.22
-P12 flatten 1000 lists of 10 | nested comprehension        1.07-1.09                0.87-0.94                         1.86
-P12 flatten 1000 lists of 10 | sum(lists, [])              101.71-104.96            34.93-40.57                       0.78
-P13 format one line | f-string                             1.00-1.00                1.00-1.00                         0.96
-P13 format one line | str.format                           1.46-1.64                1.51-1.61                         0.94
-P13 format one line | % operator                           1.06-1.19                1.06-1.07                         0.94
-P13 format one line | + and str()                          1.08-1.16                1.08-1.12                         0.92
-P13 square 10000 numbers | inline x * x                    1.00-1.00                1.00-1.00                         1.19
-P13 square 10000 numbers | helper sq(x)                    1.68-1.75                1.47-1.55                         1.09
-P13 join 100000 strings | join(list comprehension)         1.00-1.00                1.00-1.00                         0.98
-P13 join 100000 strings | join(generator)                  1.23-1.30                1.34-1.36                         1.04
-free-threaded/default time over 64 variants: median 1.15, min 0.51, max 2.22
+group | variant                                                ratio, default (3 runs)  ratio, free-threaded   ft/default time
+PY-P2 membership n=10 hit | set                                1.00-1.00                1.00-1.00                         1.29
+PY-P2 membership n=10 hit | list                               3.10-3.17                3.26-3.32                         1.32
+PY-P2 membership n=1000 hit | set                              1.00-1.00                1.00-1.00                         1.25
+PY-P2 membership n=1000 hit | list                             256.97-261.54            232.28-235.66                     1.15
+PY-P2 membership n=100000 hit | set                            1.00-1.00                1.00-1.00                         1.21
+PY-P2 membership n=100000 hit | list                           17951.25-19050.84        17193.74-18439.41                 1.17
+PY-P3 drain FIFO n=1000 | deque.popleft                        1.00-1.00                1.00-1.00                         2.03
+PY-P3 drain FIFO n=1000 | list.pop(0)                          4.29-4.43                2.76-2.79                         1.31
+PY-P3 drain FIFO n=100000 | deque.popleft                      1.00-1.00                1.00-1.00                         1.33
+PY-P3 drain FIFO n=100000 | list.pop(0)                        276.95-289.36            203.95-219.82                     0.99
+PY-P4 build string n=1000 | ''.join                            1.00-1.00                1.00-1.00                         0.98
+PY-P4 build string n=1000 | s += p                             8.19-8.62                6.41-6.50                         0.77
+PY-P4 build string n=1000 | s += p, aliased                    28.31-29.54              26.15-26.65                       0.90
+PY-P4 build string n=10000 | ''.join                           1.00-1.00                1.00-1.00                         1.02
+PY-P4 build string n=10000 | s += p                            8.24-8.57                6.42-6.50                         0.77
+PY-P4 build string n=10000 | s += p, aliased                   640.77-862.95            304.14-311.02                     0.48
+PY-P5 transform n=10000 | comprehension                        1.00-1.00                1.00-1.00                         1.10
+PY-P5 transform n=10000 | for + append                         1.17-1.22                1.30-1.31                         1.18
+PY-P5 transform n=10000 | map(lambda)                          2.06-2.21                1.82-1.84                         0.91
+PY-P5 builtin transform n=10000 | map(str)                     1.00-1.00                1.00-1.00                         1.07
+PY-P5 builtin transform n=10000 | [str(x) for x]               0.99-1.19                1.10-1.14                         1.23
+PY-P6 sum n=100000 | sum()                                     1.00-1.00                1.00-1.00                         1.30
+PY-P6 sum n=100000 | for loop                                  5.94-6.25                5.22-5.24                         1.11
+PY-P7 method alias n=10000 | out.append(x)                     1.00-1.00                1.00-1.00                         1.80
+PY-P7 method alias n=10000 | append = out.append               1.16-1.20                1.21-1.22                         1.86
+PY-P8 global vs local n=10000 | global SCALE                   1.00-1.00                1.00-1.00                         1.31
+PY-P8 global vs local n=10000 | local scale                    0.92-0.95                0.94-0.95                         1.35
+PY-P9 lookup 10000 keys, miss=0% | dict.get                    1.00-1.00                1.00-1.00                         1.10
+PY-P9 lookup 10000 keys, miss=0% | try/except KeyError         0.77-0.79                0.90-0.91                         1.29
+PY-P9 lookup 10000 keys, miss=0% | if k in d                   1.36-1.45                1.62-1.65                         1.26
+PY-P9 lookup 10000 keys, miss=1% | dict.get                    1.00-1.00                1.00-1.00                         1.14
+PY-P9 lookup 10000 keys, miss=1% | try/except KeyError         0.84-0.85                0.93-0.97                         1.27
+PY-P9 lookup 10000 keys, miss=1% | if k in d                   1.45-1.47                1.57-1.61                         1.24
+PY-P9 lookup 10000 keys, miss=10% | dict.get                   1.00-1.00                1.00-1.00                         1.15
+PY-P9 lookup 10000 keys, miss=10% | try/except KeyError        1.14-1.15                1.19-1.22                         1.23
+PY-P9 lookup 10000 keys, miss=10% | if k in d                  1.40-1.50                1.45-1.54                         1.25
+PY-P9 lookup 10000 keys, miss=50% | dict.get                   1.00-1.00                1.00-1.00                         1.17
+PY-P9 lookup 10000 keys, miss=50% | try/except KeyError        2.36-2.41                2.19-2.30                         1.07
+PY-P9 lookup 10000 keys, miss=50% | if k in d                  1.13-1.16                1.22-1.24                         1.23
+PY-P10 smallest 10 of 100000 | heapq.nsmallest                 1.00-1.00                1.00-1.00                         1.11
+PY-P10 smallest 10 of 100000 | sorted()[:10]                   13.38-13.67              11.15-12.25                       1.01
+PY-P10 smallest 1 of 100000 | min()                            1.00-1.00                1.00-1.00                         0.98
+PY-P10 smallest 1 of 100000 | sorted()[0]                      13.63-14.36              14.32-14.52                       1.01
+PY-P11 sort 10000 rows by field 1 | key=itemgetter(1)          1.00-1.00                1.00-1.00                         1.01
+PY-P11 sort 10000 rows by field 1 | key=lambda                 1.16-1.18                1.16-1.22                         1.06
+PY-P11 sort 10000 rows by field 1 | cmp_to_key                 8.08-8.38                7.93-8.66                         1.05
+PY-P12 fib(24) | @cache, cold each run                         1.00-1.00                1.00-1.00                         1.13
+PY-P12 fib(24) | plain recursion                               1157.83-1179.32          1171.78-1332.69                   1.17
+PY-P13 regex 10080 matches | compiled.match                    1.00-1.00                1.00-1.00                         0.96
+PY-P13 regex 10080 matches | re.match(text, s)                 2.05-2.13                1.95-2.06                         0.96
+PY-P14 flatten 100 lists of 10 | chain.from_iterable           1.00-1.00                1.00-1.00                         1.82
+PY-P14 flatten 100 lists of 10 | nested comprehension          1.08-1.13                0.83-0.87                         1.37
+PY-P14 flatten 100 lists of 10 | sum(lists, [])                9.05-10.19               3.91-4.11                         0.75
+PY-P14 flatten 1000 lists of 10 | chain.from_iterable          1.00-1.00                1.00-1.00                         2.06
+PY-P14 flatten 1000 lists of 10 | nested comprehension         1.01-1.05                0.90-1.04                         1.77
+PY-P14 flatten 1000 lists of 10 | sum(lists, [])               95.06-99.62              36.52-40.43                       0.76
+PY-P15 format one line | f-string                              1.00-1.00                1.00-1.00                         1.07
+PY-P15 format one line | str.format                            1.49-1.53                1.53-1.61                         1.09
+PY-P15 format one line | % operator                            1.07-1.09                1.06-1.15                         1.05
+PY-P15 format one line | + and str()                           1.08-1.12                1.08-1.09                         1.03
+PY-P16 square 10000 numbers | inline x * x                     1.00-1.00                1.00-1.00                         1.27
+PY-P16 square 10000 numbers | helper sq(x)                     1.66-1.70                1.54-1.62                         1.17
+PY-P16 join 100000 strings | join(list comprehension)          1.00-1.00                1.00-1.00                         1.11
+PY-P16 join 100000 strings | join(generator)                   1.23-1.26                1.33-1.40                         1.22
+PY-P17 free-threaded/default time over 64 variants: median 1.15, min 0.48, max 2.06
 ```
 
-The load averages logged before runs 2 to 6 (run 1 started at 3.97):
+The load averages logged before and after each of the six runs:
 
 ```text
-run2 load averages: 3.59 5.44 4.89
-run3 load averages: 6.51 6.02 5.11
-ft_run1 load averages: 6.75 6.13 5.18
-ft_run2 load averages: 7.59 6.36 5.28
-ft_run3 load averages: 6.61 6.22 5.26
+run1 start 08:32:44 load averages: 4.34 4.14 4.72
+run1 end   08:33:04 load averages: 4.46 4.18 4.72
+run2 start 08:33:04 load averages: 4.46 4.18 4.72
+run2 end   08:33:24 load averages: 4.33 4.17 4.70
+run3 start 08:33:24 load averages: 4.33 4.17 4.70
+run3 end   08:33:43 load averages: 3.98 4.09 4.66
+ft_run1 start 08:33:43 load averages: 3.98 4.09 4.66
+ft_run1 end   08:34:03 load averages: 3.73 4.03 4.63
+ft_run2 start 08:34:03 load averages: 3.73 4.03 4.63
+ft_run2 end   08:34:22 load averages: 3.16 3.88 4.56
+ft_run3 start 08:34:22 load averages: 3.16 3.88 4.56
+ft_run3 end   08:34:41 load averages: 3.10 3.82 4.52
 ```
 
 Why the alias lost, `python3.15 -I probe_specialize.py`, then the same on `python3.15t`:
@@ -1619,15 +1777,45 @@ plain    call instructions after warm-up: ['CALL_LIST_APPEND']
 aliased  call instructions after warm-up: ['CALL_BUILTIN_O']
 ```
 
+Which helpers are compiled built-ins, `python3.15 -I probe_builtins.py`:
+
+```python
+"""Which of the helpers named in the catalogs are compiled built-ins and which are Python functions (CPython 3.15).
+Supports python-best-practices-lab-deep-dive.md §3.1 (C loops) and idioms-and-style.md PY-I9 (itemgetter).
+Run: run.sh python3.15 probe_builtins.py"""
+import _operator, heapq, inspect, operator, sys
+print(sys.version.split()[0])
+for name, obj in (("sum", sum), ("min", min), ("str.join", str.join), ("heapq.heappush", heapq.heappush),
+                  ("heapq.nsmallest", heapq.nsmallest), ("operator.itemgetter", operator.itemgetter)):
+    code = getattr(obj, "__code__", None)
+    kind = f"Python function from {code.co_filename.rsplit('/', 1)[-1]}" if code else f"built-in ({type(obj).__name__})"
+    print(f"{name:20s} {kind}")
+print("operator.itemgetter is _operator.itemgetter (the C accelerator module):", operator.itemgetter is _operator.itemgetter)
+print("_operator is compiled into the interpreter or an extension:", not hasattr(_operator, "__file__") or _operator.__file__.endswith((".so", ".pyd")))
+```
+
+```text
+3.15.2
+sum                  built-in (builtin_function_or_method)
+min                  built-in (builtin_function_or_method)
+str.join             built-in (method_descriptor)
+heapq.heappush       built-in (builtin_function_or_method)
+heapq.nsmallest      Python function from heapq.py
+operator.itemgetter  built-in (type)
+operator.itemgetter is _operator.itemgetter (the C accelerator module): True
+_operator is compiled into the interpreter or an extension: True
+```
+
 What it shows ✅[^lab]:
-- Membership in a list of 100,000 took 17,730 to 18,807 times as long as in a set; even with 10 items the list took 3.08 to 3.20 times as long for the last item (`PY-P2`).
-- Draining 100,000 items with `list.pop(0)` took 250 to 288 times as long as with `deque.popleft()` (`PY-P3`).
-- `s += p` stayed linear (8.29 to 8.68 times `''.join` at 1,000 parts, 5.42 to 8.60 at 10,000) until a second reference to `s` existed; then it went quadratic (28 to 30 times at 1,000 parts, 467 to 644 times at 10,000) (`PY-P4`).
-- Aliasing `append` was 1.17 to 1.20 times slower; a local instead of a global name took 0.91 to 0.93 of the time (`PY-P7`).
-- `try`/`except KeyError` against `dict.get`: 0.81–0.83 at 0% misses, 0.87–0.91 at 1%, 1.15–1.22 at 10%, 2.40–2.55 at 50% (`PY-P8`).
-- `sum(lists, [])` grew from 9.1–9.3 times `chain.from_iterable` at 100 lists to 102–105 times at 1,000 lists: quadratic (`PY-P12`).
-- `''.join(generator)` was 1.23 to 1.30 times slower than `''.join([list comprehension])` (`PY-P13`).
-- The free-threaded build took a median 1.15 times the default build's time over the 64 variants (0.51 to 2.22) (`PY-P14`).
+- Membership in a list of 100,000 took 17,951 to 19,051 times as long as in a set; even with 10 items the list took 3.10 to 3.17 times as long for the last item (`PY-P2`).
+- Draining 100,000 items with `list.pop(0)` took 277 to 289 times as long as with `deque.popleft()` (`PY-P3`).
+- `s += p` stayed linear (8.19 to 8.62 times `''.join` at 1,000 parts, 8.24 to 8.57 at 10,000) until a second reference to `s` existed; then it went quadratic (28 to 30 times at 1,000 parts, 641 to 863 times at 10,000) (`PY-P4`).
+- Aliasing `append` was 1.16 to 1.20 times slower (`PY-P7`); a local instead of a global name took 0.92 to 0.95 of the time (`PY-P8`).
+- `try`/`except KeyError` against `dict.get`: 0.77–0.79 at 0% misses, 0.84–0.85 at 1%, 1.14–1.15 at 10%, 2.36–2.41 at 50% (`PY-P9`).
+- `sum(lists, [])` grew from 9.1–10.2 times `chain.from_iterable` at 100 lists to 95–100 times at 1,000 lists: quadratic (`PY-P14`).
+- `''.join(generator)` was 1.23 to 1.26 times slower than `''.join([list comprehension])` (`PY-P16`).
+- The free-threaded build took a median 1.15 times the default build's time over the 64 variants (0.48 to 2.06) (`PY-P17`).
+- `sum`, `min`, `str.join`, `heapq.heappush` and `operator.itemgetter` are compiled built-ins; `heapq.nsmallest` is a Python function from `heapq.py`; `operator.itemgetter` is the type from the C accelerator module `_operator` (§3.1, `PY-P10`, `PY-I9`).
 
 ### 4.7 Memory (`PY-M`)
 
@@ -1689,6 +1877,8 @@ cur_list, _ = traced(lambda: [v + 1 for v in vals])
 cur_arr, _ = traced(lambda: array.array("q", (v + 1 for v in vals)))
 cur_b, _ = traced(lambda: bytes(v % 256 for v in vals))
 print(f"list[int] {cur_list / 1e6:.1f} MB | array('q') {cur_arr / 1e6:.1f} MB | bytes (0-255 only) {cur_b / 1e6:.1f} MB")
+shared = [int(s) is int(s) for s in ("256", "1024", "1025")]
+print("the same int object returned for 256, 1024, 1025:", shared, "(values above the shared range were used above)")
 
 head("PY-M4 slicing bytes copies; slicing a memoryview does not")
 blob = bytes(50_000_000)
@@ -1713,7 +1903,7 @@ for cls in (Report, Report2):
     print(f"{cls.__name__} with {'lru_cache' if cls is Report else 'cached_property'}: instance alive after del: {ref() is not None}")
 print("Report.total cache_info:", Report.total.cache_info())
 
-head("PY-M6 a parent/child cycle waits for the collector; a weak back-reference does not")
+head("PY-M7 a parent/child cycle waits for the collector; a weak back-reference does not")
 class Node:
     def __init__(self, parent=None, weak=False):
         self.children = []
@@ -1728,7 +1918,7 @@ for weak in (False, True):
     print(f" | after gc.collect(): {probe() is None} (collector found {found} objects)")
 gc.enable()
 
-head("PY-M7 tracemalloc snapshot diff points at the growing line")
+head("PY-M8 tracemalloc snapshot diff points at the growing line")
 leak = []
 def handle(i): leak.append("x" * 100 + str(i))
 tracemalloc.start()
@@ -1739,11 +1929,11 @@ top = s2.compare_to(s1, "lineno")[0]
 print(f"top growth: {top.traceback[0].filename.split('/')[-1]}:{top.traceback[0].lineno} +{top.size_diff / 1e6:.2f} MB in {top.count_diff} blocks")
 tracemalloc.stop(); leak.clear()
 
-head("PY-M8 getsizeof is shallow")
+head("PY-M9 getsizeof is shallow")
 names = [f"customer-{i:06d}" for i in range(1_000)]
 print("sys.getsizeof(list of 1000 strings):", sys.getsizeof(names), "| with its strings:", sys.getsizeof(names) + sum(map(sys.getsizeof, names)))
 
-head("PY-M9 object header sizes on this build")
+head("PY-M12 object header sizes on this build")
 print({k: sys.getsizeof(v) for k, v in {"int 10**6": 10**6, "float": 1.5, "empty str": "", "tuple()": (), "[]": [], "{}": {}, "object()": object()}.items()})
 
 head("PY-M10 interning repeated strings")
@@ -1793,6 +1983,7 @@ dict                      184.0 bytes per instance
 
 == PY-M3 a million integers: list vs array vs bytes
 list[int] 40.4 MB | array('q') 8.2 MB | bytes (0-255 only) 1.0 MB
+the same int object returned for 256, 1024, 1025: [True, True, False] (values above the shared range were used above)
 
 == PY-M4 slicing bytes copies; slicing a memoryview does not
 bytes slice 40.0 MB | memoryview slice 0.4 kB
@@ -1803,17 +1994,17 @@ Report with lru_cache: instance alive after del: True
 Report2 with cached_property: instance alive after del: False
 Report.total cache_info: CacheInfo(hits=0, misses=1, maxsize=None, currsize=1)
 
-== PY-M6 a parent/child cycle waits for the collector; a weak back-reference does not
+== PY-M7 a parent/child cycle waits for the collector; a weak back-reference does not
 weak back-reference=False: root freed at once: False | after gc.collect(): True (collector found 4 objects)
 weak back-reference=True: root freed at once: True | after gc.collect(): True (collector found 0 objects)
 
-== PY-M7 tracemalloc snapshot diff points at the growing line
-top growth: probe_memory.py:97 +3.08 MB in 20001 blocks
+== PY-M8 tracemalloc snapshot diff points at the growing line
+top growth: probe_memory.py:99 +3.08 MB in 20001 blocks
 
-== PY-M8 getsizeof is shallow
+== PY-M9 getsizeof is shallow
 sys.getsizeof(list of 1000 strings): 8856 | with its strings: 64856
 
-== PY-M9 object header sizes on this build
+== PY-M12 object header sizes on this build
 {'int 10**6': 28, 'float': 24, 'empty str': 41, 'tuple()': 48, '[]': 56, '{}': 64, 'object()': 16}
 
 == PY-M10 interning repeated strings
@@ -1846,6 +2037,7 @@ dict                      184.1 bytes per instance
 
 == PY-M3 a million integers: list vs array vs bytes
 list[int] 56.4 MB | array('q') 8.2 MB | bytes (0-255 only) 1.0 MB
+the same int object returned for 256, 1024, 1025: [True, True, False] (values above the shared range were used above)
 
 == PY-M4 slicing bytes copies; slicing a memoryview does not
 bytes slice 40.0 MB | memoryview slice 0.4 kB
@@ -1856,17 +2048,17 @@ Report with lru_cache: instance alive after del: True
 Report2 with cached_property: instance alive after del: False
 Report.total cache_info: CacheInfo(hits=0, misses=1, maxsize=None, currsize=1)
 
-== PY-M6 a parent/child cycle waits for the collector; a weak back-reference does not
+== PY-M7 a parent/child cycle waits for the collector; a weak back-reference does not
 weak back-reference=False: root freed at once: False | after gc.collect(): True (collector found 5 objects)
 weak back-reference=True: root freed at once: True | after gc.collect(): True (collector found 0 objects)
 
-== PY-M7 tracemalloc snapshot diff points at the growing line
-top growth: probe_memory.py:97 +3.40 MB in 20001 blocks
+== PY-M8 tracemalloc snapshot diff points at the growing line
+top growth: probe_memory.py:99 +3.40 MB in 20001 blocks
 
-== PY-M8 getsizeof is shallow
+== PY-M9 getsizeof is shallow
 sys.getsizeof(list of 1000 strings): 8856 | with its strings: 80856
 
-== PY-M9 object header sizes on this build
+== PY-M12 object header sizes on this build
 {'int 10**6': 44, 'float': 40, 'empty str': 57, 'tuple()': 48, '[]': 56, '{}': 64, 'object()': 32}
 
 == PY-M10 interning repeated strings
@@ -1908,17 +2100,20 @@ print(len(secrets.token_urlsafe(32)), len(secrets.token_hex(16)), type(secrets.S
 random.seed(2026); a = [random.randrange(10**6) for _ in range(3)]
 random.seed(2026); b = [random.randrange(10**6) for _ in range(3)]
 print("same seed, same 'random' tokens:", a == b)
+
+head("PY-S2 compare secrets with hmac.compare_digest")
 print("compare_digest:", hmac.compare_digest(b"expected-mac", b"expected-mac"), hmac.compare_digest("abc", "abd"))
 
-head("PY-S2 a password hash must be slow; a plain hash is not")
-pw, salt = b"correct horse battery staple", os.urandom(16)
-for label, fn in (("sha256 (plain)", lambda: hashlib.sha256(salt + pw).digest()),
-                  ("pbkdf2_hmac sha256, 600000 iterations", lambda: hashlib.pbkdf2_hmac("sha256", pw, salt, 600_000)),
-                  ("scrypt n=2**17 r=8 p=1", lambda: hashlib.scrypt(pw, salt=salt, n=2**17, r=8, p=1, maxmem=256 * 2**20))):
-    t0 = time.perf_counter(); fn(); dt = time.perf_counter() - t0
-    print(f"{label:40s} {dt * 1000:10.3f} ms")
+# PY-S3 (password hashing cost) is timed separately, with repetitions: bench_passwords.py
+head("PY-S3 scrypt memory: n=2**17, r=8 is above the default maxmem")
+try:
+    hashlib.scrypt(b"pw", salt=b"s" * 16, n=2**17, r=8, p=1)
+    print("default maxmem: derived a key")
+except ValueError as e:
+    print("default maxmem: ValueError:", e)
+print("maxmem=256 MiB: derived a key of", len(hashlib.scrypt(b"pw", salt=b"s" * 16, n=2**17, r=8, p=1, maxmem=256 * 2**20)), "bytes")
 
-head("PY-S3 unpickling runs code chosen by the data")
+head("PY-S4 unpickling runs code chosen by the data")
 class Payload:
     def __reduce__(self):
         return (print, ("  >>> this ran inside pickle.loads <<<",))
@@ -1927,7 +2122,7 @@ print("loading...")
 pickle.loads(blob)
 print("json cannot carry code:", json.loads('{"__reduce__": "print"}'))
 
-head("PY-S4 eval runs code; literal_eval refuses it but is not hardened")
+head("PY-S5 eval runs code; literal_eval refuses it but is not hardened")
 try:
     ast.literal_eval("__import__('os').getpid()")
 except ValueError as e:
@@ -1940,7 +2135,7 @@ for depth in (1_000, 100_000):
     except (RecursionError, MemoryError, SyntaxError, ValueError) as e:
         print(f"depth {depth}: {type(e).__name__}: {str(e)[:60]}")
 
-head("PY-S5 shell=True with untrusted text")
+head("PY-S6 shell=True with untrusted text")
 (work / "report.txt").write_text("quarterly numbers\n")
 name = "report.txt; echo INJECTED"
 r = subprocess.run(f"cat {name}", shell=True, cwd=work, capture_output=True, text=True)
@@ -1950,7 +2145,7 @@ print("list args stdout:", r.stdout.split(), "| stderr:", r.stderr.strip())
 r = subprocess.run(f"cat {shlex.quote(name)}", shell=True, cwd=work, capture_output=True, text=True)
 print("shlex.quote stdout:", r.stdout.split(), "| stderr:", r.stderr.strip())
 
-head("PY-S6 archive extraction")
+head("PY-S7 archive extraction")
 def make_tar(path):
     with tarfile.open(path, "w") as tf:
         for member_name in ("ok.txt", "../escape.txt", "/abs.txt"):
@@ -1975,14 +2170,14 @@ with zipfile.ZipFile(zp) as zf:
 print("zip extractall wrote:", sorted(str(p.relative_to(work)) for p in zdest.rglob("*")))
 print("anything written outside the destinations:", sorted(p.name for p in work.iterdir() if p.name in ("escape.txt", "abs.txt", "outside")))
 
-head("PY-S7 path traversal")
+head("PY-S8 path traversal")
 base = Path("/srv/files")
 for user in ("reports/q3.pdf", "../etc/passwd", "/etc/passwd"):
     target = (base / user).resolve()
     print(f"{user!r:18s} base / user = {str(base / user):26s} resolved inside base: {target.is_relative_to(base)}")
 print("os.path.join('/srv/files', '/etc/passwd') =", os.path.join("/srv/files", "/etc/passwd"))
 
-head("PY-S8 file modes of temporary and secret files (umask 022)")
+head("PY-S10 and PY-S11 file modes of temporary and secret files (umask 022)")
 fd, p1 = tempfile.mkstemp(dir=work); os.close(fd)
 with tempfile.NamedTemporaryFile(dir=work, delete=False) as nt: p2 = nt.name
 p3 = tempfile.mkdtemp(dir=work)
@@ -1991,7 +2186,7 @@ fd = os.open(work / "secret.key", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600); 
 for label, p in (("mkstemp", p1), ("NamedTemporaryFile", p2), ("mkdtemp", p3), ("open('w')", p4), ("os.open(..., 0o600)", work / "secret.key")):
     print(f"{label:22s} {stat.filemode(os.stat(p).st_mode)}")
 
-head("PY-S9 SQL placeholders")
+head("PY-S12 SQL placeholders")
 db = sqlite3.connect(":memory:")
 db.execute("create table users(name text, role text)")
 db.executemany("insert into users values (?, ?)", [("ana", "admin"), ("bo", "user")])
@@ -1999,12 +2194,12 @@ evil = "nobody' OR '1'='1"
 print("f-string query rows:", db.execute(f"select name from users where name = '{evil}'").fetchall())
 print("placeholder query rows:", db.execute("select name from users where name = ?", (evil,)).fetchall())
 
-head("PY-S10 TLS defaults")
+head("PY-S13 TLS defaults")
 ctx = ssl.create_default_context()
 print(ctx.verify_mode.name, "| check_hostname:", ctx.check_hostname, "| minimum_version:", ctx.minimum_version.name, "|", ssl.OPENSSL_VERSION)
 print("unverified context:", ssl._create_unverified_context().verify_mode.name)
 
-head("PY-S11 untrusted format strings")
+head("PY-S14 untrusted format strings")
 SECRET_KEY = "s3cr3t-signing-key"
 class Event:
     def __init__(self): self.name = "launch"
@@ -2013,7 +2208,7 @@ print("str.format leaks:", template_from_user.format(event=Event()))
 print("Template:", string.Template("Event: $name").safe_substitute(name=Event().name),
       "|", string.Template("${event.__init__}").safe_substitute(event=Event()))
 
-head("PY-S12 limits against oversized input")
+head("PY-S15 limits against oversized input")
 print("int max str digits:", sys.get_int_max_str_digits())
 try:
     int("9" * 5_000)
@@ -2026,7 +2221,7 @@ for depth in (100_000, 1_000_000):
     except RecursionError as e:
         print(f"json.loads nesting {depth}: RecursionError: {e}")
 
-head("PY-S13 safe path: a file next to the script can shadow a standard module")
+head("PY-S16 safe path: a file next to the script can shadow a standard module")
 app = work / "app"; app.mkdir()
 (app / "random.py").write_text("print('  shadow random.py imported!')\n")
 (app / "main.py").write_text("import random\nprint('  random from:', 'stdlib' if 'lib/python' in random.__file__ else random.__file__)\n")
@@ -2034,7 +2229,7 @@ for flags in ([], ["-P"], ["-I"]):
     r = subprocess.run([sys.executable, *flags, str(app / "main.py")], capture_output=True, text=True, env={})
     print(f"python3.15 {' '.join(flags) or '(no flag)':4s}:", r.stdout.strip().replace("\n", " "))
 
-head("PY-S14 audit hooks see sensitive operations")
+head("PY-S17 audit hooks see sensitive operations")
 seen = []
 def hook(event, args):
     if event in ("open", "subprocess.Popen", "os.system"): seen.append(event)
@@ -2043,7 +2238,7 @@ open(work / "report.txt").close()
 subprocess.run(["true"])
 print("events:", seen)
 
-head("PY-S15 keep secrets out of repr")
+head("PY-S18 keep secrets out of repr")
 @dataclasses.dataclass
 class DbConfig:
     host: str
@@ -2057,78 +2252,79 @@ print(DbConfig("db.internal", "hunter2"))
 == PY-S1 secrets for tokens; a seeded random repeats
 43 32 Random
 same seed, same 'random' tokens: True
+
+== PY-S2 compare secrets with hmac.compare_digest
 compare_digest: True False
 
-== PY-S2 a password hash must be slow; a plain hash is not
-sha256 (plain)                                0.016 ms
-pbkdf2_hmac sha256, 600000 iterations        62.905 ms
-scrypt n=2**17 r=8 p=1                      311.983 ms
+== PY-S3 scrypt memory: n=2**17, r=8 is above the default maxmem
+default maxmem: ValueError: [digital envelope routines] memory limit exceeded
+maxmem=256 MiB: derived a key of 64 bytes
 
-== PY-S3 unpickling runs code chosen by the data
+== PY-S4 unpickling runs code chosen by the data
 loading...
   >>> this ran inside pickle.loads <<<
 json cannot carry code: {'__reduce__': 'print'}
 
-== PY-S4 eval runs code; literal_eval refuses it but is not hardened
+== PY-S5 eval runs code; literal_eval refuses it but is not hardened
 literal_eval: ValueError: malformed node or string on line 1: Call(func=Attribute(value=Call(func=Name(...), args=[Constant(...)], keywords=[]), attr='getpid', ctx=Load()), args=[], keywords=[])
 eval would have run it: True
 depth 1000: SyntaxError: too many nested parentheses (<unknown>, line 1)
 depth 100000: SyntaxError: too many nested parentheses (<unknown>, line 1)
 
-== PY-S5 shell=True with untrusted text
+== PY-S6 shell=True with untrusted text
 shell=True stdout: ['quarterly', 'numbers', 'INJECTED'] | stderr: 
 list args stdout: [] | stderr: cat: report.txt; echo INJECTED: No such file or directory
 shlex.quote stdout: [] | stderr: cat: report.txt; echo INJECTED: No such file or directory
 
-== PY-S6 archive extraction
+== PY-S7 archive extraction
 TarFile.extraction_filter default: None
 tar 'ok.txt'         -> ['out-ok.txt/ok.txt']
-tar '../escape.txt'  -> OutsideDestinationError: '../escape.txt' would be extracted to '/private/tmp/pylab/seclab-1l848f9m/escape.txt', which is outside the destination
+tar '../escape.txt'  -> OutsideDestinationError: '../escape.txt' would be extracted to '/private/tmp/pylab/seclab-4blgxidd/escape.txt', which is outside the destination
 tar '/abs.txt'       -> ['out-abs.txt/abs.txt']
 tar 'link'           -> LinkOutsideDestinationError: 'link' would link to '/private/tmp/pylab/outside', which is outside the destination
 zip extractall wrote: ['zip-out/abs.txt', 'zip-out/escape.txt']
 anything written outside the destinations: []
 
-== PY-S7 path traversal
+== PY-S8 path traversal
 'reports/q3.pdf'   base / user = /srv/files/reports/q3.pdf  resolved inside base: True
 '../etc/passwd'    base / user = /srv/files/../etc/passwd   resolved inside base: False
 '/etc/passwd'      base / user = /etc/passwd                resolved inside base: False
 os.path.join('/srv/files', '/etc/passwd') = /etc/passwd
 
-== PY-S8 file modes of temporary and secret files (umask 022)
+== PY-S10 and PY-S11 file modes of temporary and secret files (umask 022)
 mkstemp                -rw-------
 NamedTemporaryFile     -rw-------
 mkdtemp                drwx------
 open('w')              -rw-r--r--
 os.open(..., 0o600)    -rw-------
 
-== PY-S9 SQL placeholders
+== PY-S12 SQL placeholders
 f-string query rows: [('ana',), ('bo',)]
 placeholder query rows: []
 
-== PY-S10 TLS defaults
+== PY-S13 TLS defaults
 CERT_REQUIRED | check_hostname: True | minimum_version: TLSv1_2 | OpenSSL 4.1.0 23 Oct 2026
 unverified context: CERT_NONE
 
-== PY-S11 untrusted format strings
+== PY-S14 untrusted format strings
 str.format leaks: s3cr3t-signing-key
 Template: Event: launch | ${event.__init__}
 
-== PY-S12 limits against oversized input
+== PY-S15 limits against oversized input
 int max str digits: 4300
 ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.s
 json.loads nesting 100000: parsed
 json.loads nesting 1000000: RecursionError: Stack overflow (used 16352 kB) while decoding a JSON array from a unicode string
 
-== PY-S13 safe path: a file next to the script can shadow a standard module
-python3.15 (no flag): shadow random.py imported!   random from: /private/tmp/pylab/seclab-1l848f9m/app/random.py
+== PY-S16 safe path: a file next to the script can shadow a standard module
+python3.15 (no flag): shadow random.py imported!   random from: /private/tmp/pylab/seclab-4blgxidd/app/random.py
 python3.15 -P  : random from: stdlib
 python3.15 -I  : random from: stdlib
 
-== PY-S14 audit hooks see sensitive operations
+== PY-S17 audit hooks see sensitive operations
 events: ['open', 'subprocess.Popen']
 
-== PY-S15 keep secrets out of repr
+== PY-S18 keep secrets out of repr
 DbConfig(host='db.internal')
 ```
 
@@ -2143,7 +2339,7 @@ print(sys.version.split()[0], "|", pyexpat.EXPAT_VERSION)
 
 def head(tag): print(f"\n== {tag}", flush=True)
 
-head("PY-S16 billion laughs: nested entities")
+head("PY-S9 billion laughs: nested entities")
 ents = ['<!ENTITY lol0 "lol">'] + [f'<!ENTITY lol{i} "' + f"&lol{i-1};" * 10 + '">' for i in range(1, 10)]
 bomb = "<?xml version='1.0'?><!DOCTYPE lolz [" + "".join(ents) + "]><lolz>&lol9;</lolz>"
 print("document size:", len(bomb), "bytes; full expansion would be", 3 * 10**9, "bytes")
@@ -2154,7 +2350,7 @@ try:
 except ET.ParseError as e:
     print(f"ParseError after {time.perf_counter() - t0:.3f} s: {e}")
 
-head("PY-S16 external entity: Expat does not fetch it")
+head("PY-S9 external entity: Expat does not fetch it")
 ext = "<!DOCTYPE r [<!ENTITY ext SYSTEM 'file:///etc/hostname'>]><r>&ext;</r>"
 try:
     root = ET.fromstring(ext)
@@ -2162,7 +2358,7 @@ try:
 except ET.ParseError as e:
     print("ParseError:", e)
 
-head("PY-S16 the amplification limit applies above an activation threshold (8 MiB by default)")
+head("PY-S9 the amplification limit applies above an activation threshold (8 MiB by default)")
 small = "<!DOCTYPE r [<!ENTITY a '" + "x" * 50 + "'>]><r>" + "&a;" * 2000 + "</r>"
 p = pyexpat.ParserCreate()
 p.SetBillionLaughsAttackProtectionMaximumAmplification(2.0)
@@ -2179,27 +2375,68 @@ except pyexpat.ExpatError as e:
 ```text
 3.15.2 | expat_2.9.0
 
-== PY-S16 billion laughs: nested entities
+== PY-S9 billion laughs: nested entities
 document size: 771 bytes; full expansion would be 3000000000 bytes
-ParseError after 0.649 s: limit on input amplification factor (from DTD and entities) breached: line 1, column 758
+ParseError after 0.087 s: limit on input amplification factor (from DTD and entities) breached: line 1, column 758
 
-== PY-S16 external entity: Expat does not fetch it
+== PY-S9 external entity: Expat does not fetch it
 ParseError: undefined entity &ext;: line 1, column 61
 
-== PY-S16 the amplification limit applies above an activation threshold (8 MiB by default)
+== PY-S9 the amplification limit applies above an activation threshold (8 MiB by default)
 factor 2.0, default threshold: parsed 6086 bytes (expansion stays below the threshold)
 factor 2.0, threshold 10000 bytes: ExpatError: limit on input amplification factor (from DTD and entities) breached: line 1, column 643
 ```
 
+The password-hash cost, `python3.15 -I bench_passwords.py`, run three times; the third run is below, and the timing lines of all three are in §4.3:
+
+```python
+"""PY-S3 cost of a plain hash versus password hashes, for python/best-practices/security.md.
+Run 3 times: run.sh python3.15 bench_passwords.py _run1   (then _run2, _run3)
+7 interleaved rounds: each round times every hash once (timeit, `number` calls); printed per call: min and median of the rounds."""
+import hashlib, os, statistics, sys, timeit
+
+pw, salt = b"correct horse battery staple", bytes(range(16))
+cases = (
+    ("sha256(salt + password)", lambda: hashlib.sha256(salt + pw).digest(), 100_000),
+    ("pbkdf2_hmac sha256, 600,000 iterations", lambda: hashlib.pbkdf2_hmac("sha256", pw, salt, 600_000), 1),
+    ("scrypt n=2**17 r=8 p=1", lambda: hashlib.scrypt(pw, salt=salt, n=2**17, r=8, p=1, maxmem=256 * 2**20), 1),
+)
+print(sys.version.split()[0], "| load average at start:", " ".join(f"{x:.2f}" for x in os.getloadavg()))
+samples = {label: [] for label, _, _ in cases}
+for _ in range(7):
+    for label, fn, number in cases:
+        samples[label].append(timeit.timeit(fn, number=number) / number)
+for label, _, number in cases:
+    xs = samples[label]
+    print(f"{label:40s} min {min(xs) * 1e3:10.5f} ms | median {statistics.median(xs) * 1e3:10.5f} ms per call ({number:,} calls x 7 rounds)")
+base = statistics.median(samples[cases[0][0]])
+for label, _, _ in cases[1:]:
+    print(f"{label:40s} median is {statistics.median(samples[label]) / base:,.0f} times the sha256 median")
+print("load average at end:", " ".join(f"{x:.2f}" for x in os.getloadavg()))
+```
+
+```text
+3.15.2 | load average at start: 4.64 4.18 4.75
+sha256(salt + password)                  min    0.00034 ms | median    0.00039 ms per call (100,000 calls x 7 rounds)
+pbkdf2_hmac sha256, 600,000 iterations   min   63.19729 ms | median   67.89529 ms per call (1 calls x 7 rounds)
+scrypt n=2**17 r=8 p=1                   min  273.87788 ms | median  300.53975 ms per call (1 calls x 7 rounds)
+pbkdf2_hmac sha256, 600,000 iterations   median is 175,811 times the sha256 median
+scrypt n=2**17 r=8 p=1                   median is 778,232 times the sha256 median
+load average at end: 4.64 4.18 4.75
+```
+
 What it shows ✅[^lab] ✅[^lab-container]:
-- The pickled payload printed its message during `pickle.loads` (`PY-S3`).
-- `shell=True` ran the injected `echo INJECTED`; a list of arguments and `shlex.quote` both treated the whole string as one file name (`PY-S5`).
-- With no `filter` argument, `tarfile` refused `../escape.txt` and a link pointing outside, and wrote `/abs.txt` inside the destination; `zipfile` wrote both crafted names inside its destination (`PY-S6`).
-- `Path('/srv/files') / '/etc/passwd'` is `/etc/passwd`; after `resolve()`, `is_relative_to()` caught both escapes (`PY-S7`).
-- `open()` created `-rw-r--r--` under umask 022; `mkstemp`, `NamedTemporaryFile` and `os.open(…, 0o600)` created `-rw-------` (`PY-S8`).
-- The f-string query returned every user; the placeholder query returned none (`PY-S9`).
-- A user-supplied `str.format` template read a module global through `__init__.__globals__` (`PY-S11`).
-- A 771-byte billion-laughs document stopped after 0.42 s with "limit on input amplification factor … breached" on Expat 2.9.0, and an external entity was not fetched (`PY-S16`).
+- With the same seed, `random` produced the same "tokens" again (`PY-S1`).
+- One salted SHA-256 took a median 0.36–0.39 microseconds (µs) across the three runs, PBKDF2 with 600,000 iterations 66.8–70.2 milliseconds (ms) and scrypt with N = 2^17 288.6–383.2 ms: 175,811–185,356 and 778,232–1,011,644 times the plain hash; scrypt with N = 2^17 and r = 8 failed under the default `maxmem` ("memory limit exceeded") and worked with 256 MiB (mebibytes) (`PY-S3`).
+- The pickled payload printed its message during `pickle.loads` (`PY-S4`).
+- `literal_eval` refused a function call that `eval` ran (`PY-S5`).
+- `shell=True` ran the injected `echo INJECTED`; a list of arguments and `shlex.quote` both treated the whole string as one file name (`PY-S6`).
+- With no `filter` argument, `tarfile` refused `../escape.txt` and a link pointing outside, and wrote `/abs.txt` inside the destination; `zipfile` wrote both crafted names inside its destination (`PY-S7`).
+- `Path('/srv/files') / '/etc/passwd'` is `/etc/passwd`; after `resolve()`, `is_relative_to()` caught both escapes (`PY-S8`).
+- `open()` created `-rw-r--r--` under umask 022; `mkstemp`, `NamedTemporaryFile` and `os.open(…, 0o600)` created `-rw-------` (`PY-S10`, `PY-S11`).
+- The f-string query returned every user; the placeholder query returned none (`PY-S12`).
+- A user-supplied `str.format` template read a module global through `__init__.__globals__` (`PY-S14`).
+- A 771-byte billion-laughs document stopped after 0.087 s with "limit on input amplification factor … breached" on Expat 2.9.0, and an external entity was not fetched (`PY-S9`).
 
 ### 4.9 Text, files and data formats (`PY-T`)
 
@@ -2480,7 +2717,7 @@ write(work / "shadow/json.py", "print('local json.py imported')\n")
 print("python -c 'import json':", run(["-c", "import json; print(hasattr(json, 'dumps'))"], work / "shadow"))
 print("python -I -c 'import json':", run(["-I", "-c", "import json; print(hasattr(json, 'dumps'))"], work / "shadow"))
 
-head("PY-D12 a package with __main__.py runs with -m")
+head("PY-D13 a package with __main__.py runs with -m")
 write(work / "runner/exporter/__init__.py", "")
 write(work / "runner/exporter/__main__.py", "import sys\nprint('exporter main, argv:', sys.argv[1:])\n")
 print(run(["-m", "exporter", "--dry-run"], work / "runner"))
@@ -2503,7 +2740,7 @@ python billing/invoice.py : (1, 'ImportError: attempted relative import with no 
 python -m billing.invoice : (0, 'total with VAT: 120.0')
 
 == PY-D7 a circular from-import fails; a module import does not
-from-import cycle: (1, "ImportError: cannot import name 'DEFAULT_STATUS' from partially initialized module 'orders' (most likely due to a circular import) (/private/tmp/pylab/projlab-g1atulqj/cyc/orders.py)")
+from-import cycle: (1, "ImportError: cannot import name 'DEFAULT_STATUS' from partially initialized module 'orders' (most likely due to a circular import) (/private/tmp/pylab/projlab-m1yxmmok/cyc/orders.py)")
 module-import cycle: (0, 'basic new')
 
 == PY-D8 package data from a zip: importlib.resources works, __file__ paths do not
@@ -2511,7 +2748,7 @@ importlib.resources: {"currency": "EUR"}
 __file__ path: NotADirectoryError
 
 == PY-D10 import cost and lazy imports
-modules imported for 'import asyncio': 146; asyncio cumulative: 51270 us
+modules imported for 'import asyncio': 146; asyncio cumulative: 38019 us
 asyncio loaded before use: False
 asyncio loaded before use: False | asyncio loaded after use: True
 
@@ -2519,11 +2756,53 @@ asyncio loaded before use: False | asyncio loaded after use: True
 python -c 'import json': (0, 'False')
 python -I -c 'import json': (0, 'True')
 
-== PY-D12 a package with __main__.py runs with -m
+== PY-D13 a package with __main__.py runs with -m
 (0, "exporter main, argv: ['--dry-run']")
 ```
 
-What it shows ✅[^lab]: the flat layout imported `shop` from the working tree and the `src` layout did not; importing a module ran its top-level `print`; `python billing/invoice.py` failed with "attempted relative import with no known parent package" and `python -m billing.invoice` worked; a from-import cycle failed with "partially initialized module" while plain module imports worked; `importlib.resources` read a file inside a zip where a `__file__`-based path raised `NotADirectoryError`; `import asyncio` imported 146 modules, and `lazy import` deferred all of them until first use; `python -c` imported a local `json.py`.
+What it shows ✅[^lab]: the flat layout imported `shop` from the working tree and the `src` layout did not (`PY-D3`); importing a module ran its top-level `print` (`PY-D5`); `python billing/invoice.py` failed with "attempted relative import with no known parent package" and `python -m billing.invoice` worked (`PY-D6`); a from-import cycle failed with "partially initialized module" while plain module imports worked (`PY-D7`); `importlib.resources` read a file inside a zip where a `__file__`-based path raised `NotADirectoryError` (`PY-D8`); `import asyncio` imported 146 modules, and `lazy import` deferred all of them until first use (`PY-D10`); `python -c` imported a local `json.py` (`PY-D11`); `python -m exporter --dry-run` ran the package's `__main__.py` with its argument (`PY-D13`).
+
+The checks that need pip ran in the container, because the host interpreter cannot run pip (`python/python-lab-setup.md`): `docker run --rm --network none -v /private/tmp/pylab:/work -w /work python:3.15.2-slim python probe_projects_container.py`:
+
+```python
+"""PY-D1 and PY-D9, run in the python:3.15.2-slim container: the lab host's Homebrew interpreter cannot run pip (python/python-lab-setup.md).
+Run: docker run --rm --network none -v /private/tmp/pylab:/work -w /work python:3.15.2-slim python probe_projects_container.py"""
+import subprocess, sys, tempfile
+from importlib.metadata import PackageNotFoundError, version
+
+def head(tag): print(f"\n== {tag}", flush=True)
+print(sys.version.split()[0])
+
+head("PY-D1 one environment per project: python -m venv, then python -m pip inside it")
+env = tempfile.mkdtemp(prefix="venv-")
+subprocess.run([sys.executable, "-m", "venv", env], check=True)
+py = f"{env}/bin/python"
+print(subprocess.run([py, "-c", "import sys; print('inside the venv:', sys.prefix != sys.base_prefix)"],
+                     capture_output=True, text=True).stdout.strip())
+r = subprocess.run([py, "-m", "pip", "--version"], capture_output=True, text=True)
+print("python -m pip in the venv:", r.stdout.split()[1], "| installs into the venv:", env in r.stdout)
+
+head("PY-D9 the version comes from installed metadata")
+print('version("pip") =', version("pip"))
+try:
+    version("not-installed-dist")
+except PackageNotFoundError as e:
+    print("missing:", type(e).__name__, e)
+```
+
+```text
+3.15.2
+
+== PY-D1 one environment per project: python -m venv, then python -m pip inside it
+inside the venv: True
+python -m pip in the venv: 26.2.2 | installs into the venv: True
+
+== PY-D9 the version comes from installed metadata
+version("pip") = 26.2.2
+missing: PackageNotFoundError No package metadata was found for not-installed-dist
+```
+
+What it shows ✅[^lab-container]: `python -m venv` created an environment whose interpreter reported `sys.prefix != sys.base_prefix`, and `python -m pip` run from it was pip 26.2.2 installed inside the environment (`PY-D1`); `importlib.metadata.version("pip")` returned `26.2.2`, and a missing distribution raised `PackageNotFoundError` (`PY-D9`).
 
 ### 4.11 Testing, logging and debugging (`PY-Q`)
 
@@ -2702,7 +2981,7 @@ print([l for l in out if "Slowest" in l or "test_slow" in l])
 3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)]
 
 == PY-Q1 warnings in tests: default vs -W error
-(default)                    exit=0 | ['/private/tmp/pylab/testlab-ww3v54id/test_legacy.py:4: DeprecationWarning: parse() is deprecated', 'OK']
+(default)                    exit=0 | ['/private/tmp/pylab/testlab-jm2tvtrl/test_legacy.py:4: DeprecationWarning: parse() is deprecated', 'OK']
 -W error::DeprecationWarning exit=1 | ['    warnings.warn("parse() is deprecated", DeprecationWarning, stacklevel=2)', 'DeprecationWarning: parse() is deprecated', 'FAILED (errors=1)']
 
 == PY-Q2 patch the name where it is looked up
@@ -2726,19 +3005,19 @@ PYTHONHASHSEED=2: ['apple', 'banana', 'date', 'cherry']
 random.Random(7) twice: True
 
 == PY-Q8 the cost of an f-string in a disabled debug call
-f-string        276 ns per disabled call, __str__ called 300000 times
-%-arguments     101 ns per disabled call, __str__ called 0 times
+f-string        274 ns per disabled call, __str__ called 300000 times
+%-arguments     107 ns per disabled call, __str__ called 0 times
 isEnabledFor(DEBUG): False
 
 == PY-Q9 logger.exception records the traceback
 ['ERROR order lookup failed', 'Traceback (most recent call last):', "KeyError: 'missing'"]
 
 == PY-Q10 a slow handler blocks the caller; QueueHandler does not
-direct  100 log calls took   734.3 ms in the caller
-queued  100 log calls took     1.3 ms in the caller
+direct  100 log calls took   605.8 ms in the caller
+queued  100 log calls took     1.0 ms in the caller
 
 == PY-Q11 faulthandler dumps a hung program's stack
-exit: 1 | ['Timeout (0:00:00.300000)!', 'Thread 0x00000001ff19e080 (most recent call first):', 'File "/private/tmp/pylab/testlab-ww3v54id/hang.py", line 4 in wait_for_lock', 'File "/private/tmp/pylab/testlab-ww3v54id/hang.py", line 5 in <module>']
+exit: 1 | ['Timeout (0:00:00.300000)!', 'Thread 0x00000001ff19e080 (most recent call first):', 'File "/private/tmp/pylab/testlab-jm2tvtrl/hang.py", line 4 in wait_for_lock', 'File "/private/tmp/pylab/testlab-jm2tvtrl/hang.py", line 5 in <module>']
 
 == PY-Q12 PYTHONBREAKPOINT=0 turns breakpoint() into a no-op
 0 ['continued past breakpoint()']
@@ -2747,10 +3026,10 @@ exit: 1 | ['Timeout (0:00:00.300000)!', 'Thread 0x00000001ff19e080 (most recent 
 exit: 1 | ['Expected:', '    115', 'Got:', '    114', '***Test Failed*** 1 failure.'] 114
 
 == PY-Q14 unittest --durations lists the slowest tests
-['Slowest test durations', '0.305s     test_slow (test_speed.T.test_slow)']
+['Slowest test durations', '0.300s     test_slow (test_speed.T.test_slow)']
 ```
 
-What it shows ✅[^lab]: `-W error::DeprecationWarning` turned a printed warning into a test error; patching `rates.fetch_rate` did not affect `pricing`, which had imported the name; `autospec` rejected a call with too many arguments; a misspelled `assret_called_once` raised `AttributeError`; all four subtests ran although two failed; a cleanup ran although `setUp` failed; the set order changed with `PYTHONHASHSEED`; a disabled `logger.debug(f"…")` called `__str__` 300,000 times while `%s` arguments called it 0 times; a queue cut 100 slow log calls from 734 ms to 1.3 ms in the caller; `faulthandler` printed the hung function's stack after 0.3 s.
+What it shows ✅[^lab]: `-W error::DeprecationWarning` turned a printed warning into a test error; patching `rates.fetch_rate` did not affect `pricing`, which had imported the name; `autospec` rejected a call with too many arguments; a misspelled `assret_called_once` raised `AttributeError`; all four subtests ran although two failed; a cleanup ran although `setUp` failed; the set order changed with `PYTHONHASHSEED`; a disabled `logger.debug(f"…")` called `__str__` 300,000 times while `%s` arguments called it 0 times, and cost 259–283 ns (nanoseconds) per call against 97–107 ns over the three runs; a queue cut 100 calls to a 5 ms handler from 606–611 ms to 0.8–1.5 ms in the caller; `faulthandler` printed the hung function's stack after 0.3 s.
 
 ## 5. Reference & invariants
 
@@ -2765,18 +3044,18 @@ Rules that hold across all catalogs, with the evidence behind them:
 | Untrusted input needs a parser that cannot run code, and a size limit | §3.4 ✅[^pickle] ✅[^ast] |
 | Annotations, `Final`, `cast` and `@override` are promises to a type checker, not run-time checks | §4.5 ✅[^typing] |
 | The folder Python adds to the start of `sys.path` decides what a bare `import` finds | §3.5 ✅[^cmdline] |
-| Warnings and resource leaks stay invisible unless tests turn them on | §3.6 ✅[^devmode] |
+| The default filters hide many warnings (`DeprecationWarning` outside `__main__`, `ResourceWarning`); turn them on in tests and diagnostic runs with `-W error` or `-X dev` | §3.6 ✅[^warnings] ✅[^devmode] |
 
 ## 6. Trade-offs, pitfalls & misconceptions
 
 | Popular belief | What the lab or the docs showed | Where |
 |---|---|---|
-| "Bind `append = out.append` before a loop to save the lookup" | 1.17–1.20 times slower on 3.15: the alias turns the specialized `CALL_LIST_APPEND` into a generic call | §4.6, `PY-P7` |
-| "Copy globals into locals for speed" | 7–9% faster in a tight loop: real, but only worth a less clear form in a hot path | §4.6, `PY-P7` |
-| "`try`/`except` is slow" | Cheapest at 0–1% misses, already 1.15–1.22 times slower than `dict.get` at 10%, 2.40–2.55 times at 50% | §4.6, `PY-P8` |
-| "`''.join(generator)` saves time" | 1.23–1.30 times slower than a list comprehension | §4.6, `PY-P13` |
+| "Bind `append = out.append` before a loop to save the lookup" | 1.16–1.20 times slower on 3.15: the alias turns the specialized `CALL_LIST_APPEND` into a generic call | §4.6, `PY-P7` |
+| "Copy globals into locals for speed" | 5–8% faster in a tight loop: real, but only worth a less clear form in a hot path | §4.6, `PY-P8` |
+| "`try`/`except` is slow" | Cheapest at 0–1% misses, already 1.14–1.15 times slower than `dict.get` at 10%, 2.36–2.41 times at 50% | §4.6, `PY-P9` |
+| "`''.join(generator)` saves time" | 1.23–1.26 times slower than a list comprehension | §4.6, `PY-P16` |
 | "`s += piece` in a loop is always quadratic" | Linear in CPython while the string has one reference, quadratic as soon as another reference exists; PEP 8 says not to rely on the shortcut, which other implementations lack | §4.6, `PY-P4` |
-| "`total_ordering` and `order=True` are free" | 1.65–1.70 times and 1.85–1.92 times slower comparisons | §4.3 |
+| "`total_ordering` and `order=True` are free" | `>=` took 1.62–1.69 times as long through `total_ordering`, and comparisons through `order=True` 1.82–2.10 times | §4.3, `PY-C12` |
 | "Setting attributes in varying order breaks key sharing and costs memory" | No difference with three attributes in 3.15; reading `vars(o)` cost 64 bytes per instance | §4.7 |
 | "`ast.literal_eval` is the safe `eval` for untrusted input" | Its documentation now says it is not hardened and should not be called on untrusted data | §3.4 |
 | "Nested JSON is limited by `sys.getrecursionlimit()`" | 100,000 levels parsed; 1,000,000 failed with a C-stack `RecursionError` ("Stack overflow (used 16352 kB)") | §4.8 |
@@ -2789,18 +3068,18 @@ Limits of this lab:
 - TLS was checked through the default context's settings, without a network handshake.
 
 ## Verification status
-- Verified: 70 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 74 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
 
 ## References
-- Lab: CPython 3.15.2 (`python3.15 -I`, default build, and `python3.15t -I`, free-threaded build), Homebrew, macOS 26.1 arm64 (Apple M2, 8 logical CPUs), runs of 2026-12-01 between 07:10 and 07:35 local time, with the 1-minute load average between 3.59 and 18.40; setup as in `python/python-lab-setup.md`; every script and output in §4. Rank 1 (primary measurement). Backs: Summary, §1–§6. [^lab]
-- Lab container: `python:3.15.2-slim` (index digest `sha256:63bb298d2b7b88f176f51b5189f54ce6535c997682ea70885d2132f5d473a8a5`, CPython 3.15.2, Expat 2.9.0), run with `--network none` on 2026-12-01; script and output in §4.8. Rank 1 (primary measurement). Backs: §2.2, §4.8. [^lab-container]
+- Lab: CPython 3.15.2 (`python3.15 -I`, default build, and `python3.15t -I`, free-threaded build), Homebrew, macOS 26.1 arm64 (Apple M2, 8 logical CPUs), runs of 2026-12-01 between 07:10 and 08:45 local time (the relabelled probes and every timing re-ran from 08:27), with the 1-minute load average between 3.10 and 18.40; setup as in `python/python-lab-setup.md`; every script and output in §4. Rank 1 (primary measurement). Backs: Summary, §1–§6. [^lab]
+- Lab container: `python:3.15.2-slim` (index digest `sha256:63bb298d2b7b88f176f51b5189f54ce6535c997682ea70885d2132f5d473a8a5`, CPython 3.15.2, Expat 2.9.0), run with `--network none` on 2026-12-01; scripts and outputs in §4.8 and §4.10. Rank 1 (primary measurement). Backs: §2.2, §4.8, §4.10. [^lab-container]
 - [PEP 20 – The Zen of Python](https://peps.python.org/pep-0020/) — Tim Peters, 2004. Rank 1. Backs: §1. [^pep20]
 - [PEP 8 – Style Guide for Python Code](https://peps.python.org/pep-0008/) — Guido van Rossum, Barry Warsaw, Alyssa Coghlan, 2001. Rank 1. Backs: §1. [^pep8]
 - [Glossary](https://docs.python.org/3/glossary.html) — Python Software Foundation, living. Rank 1. Backs: §1 (EAFP, LBYL). [^glossary]
 - [typing — Support for type hints](https://docs.python.org/3/library/typing.html) — Python Software Foundation, living. Rank 1. Backs: §1, §5. [^typing]
 - [PEP 659 – Specializing Adaptive Interpreter](https://peps.python.org/pep-0659/) — Mark Shannon, 2021. Rank 1. Backs: §1, §3.1. [^pep659]
-- [What's New In Python 3.11](https://docs.python.org/3/whatsnew/3.11.html) — Python Software Foundation, 2022. Rank 1. Backs: §1, §3.1, §5 (zero-cost exceptions). [^whatsnew311]
-- [What's New In Python 3.12](https://docs.python.org/3/whatsnew/3.12.html) — Python Software Foundation, 2023. Rank 1. Backs: §3.1 (Neumaier summation in `sum()`). [^whatsnew312]
+- [What’s New In Python 3.11](https://docs.python.org/3/whatsnew/3.11.html) — Python Software Foundation, 2022. Rank 1. Backs: §1, §3.1, §5 (zero-cost exceptions). [^whatsnew311]
+- [What’s New In Python 3.12](https://docs.python.org/3/whatsnew/3.12.html) — Python Software Foundation, 2023. Rank 1. Backs: §3.1 (Neumaier summation in `sum()`). [^whatsnew312]
 - [PEP 709 – Inlined comprehensions](https://peps.python.org/pep-0709/) — Carl Meyer, 2023. Rank 1. Backs: §3.1. [^pep709]
 - [heapq — Heap queue algorithm](https://docs.python.org/3/library/heapq.html) — Python Software Foundation, living. Rank 1. Backs: §3.1. [^heapq]
 - [Time complexity of operations on built-in types](https://docs.python.org/3/library/time-complexity.html) — Python Software Foundation, living. Rank 1. Backs: §3.2, §5. [^time-complexity]

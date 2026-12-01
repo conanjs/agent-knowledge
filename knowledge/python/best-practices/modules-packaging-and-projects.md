@@ -16,10 +16,10 @@ ranked-sources: true
 ## Summary
 **TL;DR:** Thirteen practices for structuring a Python project so it imports, installs and starts the same way everywhere: one virtual environment per project, metadata in `pyproject.toml`, a `src/` layout for libraries, locked dependencies for applications and ranges for libraries, no work at import time, modules run with `-m`, import cycles broken by importing modules, package data read through `importlib.resources`, the version read from installed metadata, import time measured and deferred with 3.15's `lazy import`, no module named after a standard one, `py.typed` for typed libraries, and `__main__.py` for runnable packages. In the lab a flat layout imported the package from the working tree without installing it, `import asyncio` loaded 146 modules, and `lazy import asyncio` deferred all of them until first use ✅[^lab].
 **Use this when:** you lay out a new project, add a command-line tool, ship data files or type information, or chase an `ImportError`, a circular import or slow start-up.
-**Not this doc:** how `import`, `sys.path`, packages and 3.15 lazy imports work → `python/modules-and-packaging/modules-packages-and-imports.md`; how virtual environments, wheels, specifiers and lock files work → `python/modules-and-packaging/virtual-environments-and-packaging.md`; the PEP 8 rules for laying out `import` lines → `python/best-practices/idioms-and-style.md`.
+**Not this doc:** how `import`, `sys.path`, packages and 3.15 lazy imports work → `python/modules-and-packaging/modules-packages-and-imports.md`; how virtual environments, wheels, specifiers and lock files work → `python/modules-and-packaging/virtual-environments-and-packaging.md`; the PEP 8 (Python Enhancement Proposal 8) rules for laying out `import` lines → `python/best-practices/idioms-and-style.md`.
 
 ## Scope
-Practices `PY-D1` to `PY-D13`, run in CPython 3.15.2 on 2026-12-01 (the metadata row in the `python:3.15.2-slim` container); scripts and outputs are in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.10 ✅[^lab]. The `import asyncio` time was measured once on a loaded machine; use it as a count of modules, not as a timing. Applies values are defined in that deep dive, §2.3: `always` (default choice) · `hot path` · `large data` · `startup` · `untrusted input` · `library code` · `min version` · `free-threaded` · `no gain`.
+Practices `PY-D1` to `PY-D13`, run in CPython 3.15.2 on 2026-12-01 (the rows that need pip, `PY-D1` and `PY-D9`, in the `python:3.15.2-slim` container, because the lab host's interpreter cannot run pip); scripts and outputs are in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.10 ✅[^lab]. The `import asyncio` time was measured once on a loaded machine; use it as a count of modules, not as a timing. Applies values are defined in that deep dive, §2.3: `always` (default choice) · `hot path` · `large data` · `startup` · `untrusted input` · `library code` · `min version` · `free-threaded` · `no gain`.
 
 | Term | Plain meaning | Everyday comparison |
 |---|---|---|
@@ -27,22 +27,22 @@ Practices `PY-D1` to `PY-D13`, run in CPython 3.15.2 on 2026-12-01 (the metadata
 | `src` layout | The import package lives in `src/<name>/` instead of at the project root | Keeping the cake in its tin until it is served, so nobody tastes the raw batter by mistake |
 | Lock file | A file recording the exact version (and hash) of every installed dependency | A shopping receipt, as opposed to a shopping list |
 | Import-time side effect | Work done by a module's top-level code when it is first imported | A doorbell that also turns on the oven |
-| Package data | Non-code files shipped inside a package (templates, JSON defaults) | The manual packed in the product's box |
+| Package data | Non-code files shipped inside a package (templates, JSON (JavaScript Object Notation) defaults) | The manual packed in the product's box |
 
 ## Catalog
 | Id | Situation in the code | Practice | Applies | Evidence |
 |---|---|---|---|---|
-| `PY-D1` | `pip install` into the system or Homebrew interpreter; one environment shared by several projects | One virtual environment per project; run tools as `python -m pip`, `python -m venv` with the interpreter you mean | always | PEP 668 marks distribution-managed interpreters so installers refuse to change them ✅[^pep668]; the Packaging Guide installs with `-m pip` inside a venv ✅[^pypug-venv] |
+| `PY-D1` | `pip install` into the system or Homebrew interpreter; one environment shared by several projects | One virtual environment per project; run tools as `python -m pip`, `python -m venv` with the interpreter you mean | always | PEP 668 marks distribution-managed interpreters so installers refuse to change them ✅[^pep668]; the Packaging Guide installs with `-m pip` inside a venv ✅[^pypug-venv]; in the container, `-m pip` from a new venv was the venv's own pip ✅[^lab-container] |
 | `PY-D2` | `setup.py` with metadata in code; no stated minimum Python | `pyproject.toml` with `[build-system]` and `[project]`, including `requires-python` | always | The guide's `pyproject.toml` layout ✅[^pypug-pyproject] |
 | `PY-D3` | A library's package at the repository root next to its tests | `src/<package>/`, so tests run against the installed package | library code | The guide: the src layout prevents accidental use of the in-development copy ✅[^pypug-src]; the flat layout imported `shop` from the working tree, the src layout raised `ModuleNotFoundError` ✅[^lab] |
 | `PY-D4` | An application deployed from unpinned ranges; a library that pins exact versions | Applications: lock exact versions and hashes (`pylock.toml`, PEP 751, or hashed requirements); libraries: declare compatible ranges | always | Library requirements are abstract, requirements files concrete ✅[^pypug-requires]; PEP 751 defines a lock file format for reproducible installs ✅[^pep751] |
-| `PY-D5` | Database connections, logging set-up or argument parsing at module level | Definitions only at top level; work in `main()` under `if __name__ == "__main__":`; command-line tools through `[project.scripts]` | always | The idiom per the `__main__` docs ✅[^main]; importing `report` printed "connecting to the database...", the guarded module ran nothing ✅[^lab] |
+| `PY-D5` | Database connections, logging set-up or argument parsing at module level | At top level, only definitions and cheap set-up (constants, decorators, registrations); no I/O, argument parsing or irreversible work, which goes in `main()` under `if __name__ == "__main__":`; command-line tools through `[project.scripts]` | always | The idiom per the `__main__` docs ✅[^main]; importing `report` printed "connecting to the database...", the guarded module ran nothing ✅[^lab] |
 | `PY-D6` | `python pkg/tool.py` for a module inside a package; `sys.path.insert(0, "..")` | `python -m pkg.tool` from the project root (or an installed entry point) | always | `-m` runs a module found on `sys.path` as `__main__` ✅[^cmdline]; the file form failed with "attempted relative import with no known parent package", `-m` worked ✅[^lab] |
 | `PY-D7` | `from a import X` in `b` and `from b import Y` in `a` | Move shared code to a third module, import modules instead of names (`import a` … `a.X` at call time), or import inside the function | always | The from-import cycle failed with "partially initialized module"; module imports with late attribute access worked ✅[^lab] |
 | `PY-D8` | `open(os.path.join(os.path.dirname(__file__), "defaults.json"))` | `importlib.resources.files(__package__) / "defaults.json"` | library code | `files()` returns a traversable container of a package's resources ✅[^resources]; it read the file from a zip where the `__file__` path raised `NotADirectoryError` ✅[^lab] |
 | `PY-D9` | A version string kept in `__init__.py` and in `pyproject.toml` | Keep it in `pyproject.toml`; read it at run time with `importlib.metadata.version("dist-name")` | library code | The function returns an installed distribution's version ✅[^metadata]; `version("pip")` returned `26.2.2`, an unknown name raised `PackageNotFoundError` ✅[^lab-container] |
 | `PY-D10` | A command-line tool that imports heavy modules it rarely uses | Measure with `-X importtime`; defer rarely used modules with `lazy import` (3.15) or an import inside the function | startup | `-X importtime` shows cumulative and self time per import ✅[^cmdline]; PEP 810 adds `lazy import` ✅[^pep810]; `import asyncio` loaded 146 modules, and `lazy import asyncio` loaded none until used ✅[^lab] |
-| `PY-D11` | Local modules named `json.py`, `random.py`, `email.py`, `test.py` | Never name a module after a standard-library module | always | `-c`, `-m` and scripts put a folder before the standard library on `sys.path` ✅[^cmdline]; `python -c 'import json'` imported a local `json.py`, `-I` did not ✅[^lab] |
+| `PY-D11` | Top-level local modules named `json.py`, `random.py`, `email.py`, `test.py` | Never give a top-level module or package (one that sits in a folder on `sys.path`) the name of a standard-library module; inside your own package (`shop/json.py`) the name is safe | always | `-c`, `-m` and scripts put a folder before the standard library on `sys.path` ✅[^cmdline]; `python -c 'import json'` imported a local `json.py`, `-I` did not ✅[^lab] |
 | `PY-D12` | A typed library that users' type checkers treat as untyped | Ship an empty `py.typed` file inside the package | library code | PEP 561 defines the `py.typed` marker ✅[^pep561] |
 | `PY-D13` | A package that users can only run through a deep path | Add `__main__.py`, so `python -m package` runs it | always | A package's `__main__.py` runs under `-m` ✅[^main]; `python -m exporter --dry-run` ran it with its arguments ✅[^lab] |
 
@@ -50,7 +50,7 @@ Practices `PY-D1` to `PY-D13`, run in CPython 3.15.2 on 2026-12-01 (the metadata
 ### `PY-D1` One environment per project
 **Prefer:** `python3.15 -m venv .venv` · `.venv/bin/python -m pip install -e .`
 **Avoid:** `pip install` (which `pip`?) · `sudo pip install` · `--break-system-packages`
-**Why:** `python -m pip` installs into exactly the interpreter you named, and the Packaging Guide's steps install with `-m pip` inside a virtual environment ✅[^pypug-venv]. PEP 668 lets a distribution mark its interpreter as externally managed so that installers refuse to change it ✅[^pep668]; the lab's Homebrew interpreter has that marker (`python/python-lab-setup.md`). How environments work: `python/modules-and-packaging/virtual-environments-and-packaging.md`.
+**Why:** `python -m pip` installs into exactly the interpreter you named, and the Packaging Guide's steps install with `-m pip` inside a virtual environment ✅[^pypug-venv]. In the container, the new environment's interpreter reported `sys.prefix != sys.base_prefix`, and its `-m pip` was pip 26.2.2 installed inside the environment ✅[^lab-container]. On this knowledge base's lab host the Homebrew `python3.15` cannot run pip at all, because its `pyexpat` does not load; there, create environments with `python3.15 -m venv --without-pip .venv` or work in the container (`python/python-lab-setup.md`). PEP 668 lets a distribution mark its interpreter as externally managed so that installers refuse to change it ✅[^pep668]; the lab's Homebrew interpreter has that marker (`python/python-lab-setup.md`). How environments work: `python/modules-and-packaging/virtual-environments-and-packaging.md`.
 
 ### `PY-D2` `pyproject.toml` with `requires-python`
 **Prefer:** `[build-system]` naming the backend, and `[project]` with `name`, `version` (or `dynamic`), `requires-python = ">=3.12"`, `dependencies` and `scripts`
@@ -64,13 +64,13 @@ Practices `PY-D1` to `PY-D13`, run in CPython 3.15.2 on 2026-12-01 (the metadata
 **Exceptions:** applications and scripts that are never installed can stay flat.
 
 ### `PY-D4` Lock applications, range libraries
-**Prefer:** for an application, a lock file with exact versions and hashes (`pylock.toml`, or `pip install --require-hashes -r requirements.txt`); for a library, `dependencies = ["httpx>=0.27,<1"]`
-**Avoid:** deploying an application from `>=` ranges; pinning `==` in a library, which then conflicts with every other library
+**Prefer:** for an application, a lock file with exact versions and hashes (`pylock.toml`, or `pip install --require-hashes -r requirements.txt`); for a library, `dependencies = ["somelib>=2.3,<3"]`
+**Avoid:** deploying an application from `>=` ranges; pinning `==` in a library, which over-constrains every application that installs it: two libraries pinning different versions of a shared dependency cannot be installed together, and users cannot take a fixed release without a new release of yours
 **Why:** library requirements are abstract (names and ranges), while requirements files and lock files are concrete installs ✅[^pypug-requires]; PEP 751 defines `pylock.toml` for reproducible installs ✅[^pep751]. Hashes also stop a replaced package from being installed silently.
 
 ### `PY-D5` No work at import time
 **Prefer:** `def main() -> int: …` and `if __name__ == "__main__": sys.exit(main())`; `[project.scripts] report = "report.cli:main"`
-**Avoid:** connecting, reading configuration or parsing `sys.argv` at module level
+**Avoid:** connecting, reading configuration, parsing `sys.argv` or other irreversible work at module level; constants, decorators and registrations at top level are fine
 **Why:** a module's top level runs on its first import, from any importer, including test discovery and documentation tools: importing `report` printed "connecting to the database..." ✅[^lab]. The `__name__ == "__main__"` check is the documented way to run code only when the file is executed directly ✅[^main]. Exit codes: `python/best-practices/errors-and-exceptions.md`.
 
 ### `PY-D6` Run package modules with `-m`
@@ -101,8 +101,8 @@ Practices `PY-D1` to `PY-D13`, run in CPython 3.15.2 on 2026-12-01 (the metadata
 
 ### `PY-D11` Do not shadow standard modules
 **Prefer:** project-specific names (`shop_json.py`, `test_orders.py`)
-**Avoid:** `json.py`, `random.py`, `email.py`, `logging.py` in your own folders
-**Why:** `python -c`, `python -m` and `python script.py` put the current or script folder before the standard library on `sys.path` ✅[^cmdline]; in the lab `python -c 'import json'` in a folder containing `json.py` imported the local file (`hasattr(json, 'dumps')` was `False`), while `-I` imported the real one ✅[^lab]. The security side: `python/best-practices/security.md`.
+**Avoid:** `json.py`, `random.py`, `email.py`, `logging.py` as scripts or top-level modules in folders that end up first on `sys.path`
+**Why:** `python -c`, `python -m` and `python script.py` put the current or script folder before the standard library on `sys.path` ✅[^cmdline]; in the lab `python -c 'import json'` in a folder containing `json.py` imported the local file (`hasattr(json, 'dumps')` was `False`), while `-I` imported the real one ✅[^lab]. A module inside your own package, such as `shop/json.py`, is imported as `shop.json` and does not shadow the top-level `json`; and `-I` or `-P` stop Python from adding the script's folder in the first place (`python/best-practices/security.md`). The security side: `python/best-practices/security.md`.
 
 ### `PY-D12` Ship `py.typed`
 **Prefer:** an empty `src/shop/py.typed`, included in the package data
@@ -123,11 +123,11 @@ Practices `PY-D1` to `PY-D13`, run in CPython 3.15.2 on 2026-12-01 (the metadata
 - Read package data with `importlib.resources` and the version with `importlib.metadata`.
 
 ## Verification status
-- Verified: 52 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 54 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`; child interpreters with the flags in the script), macOS 26.1 arm64 (Apple M2), 2026-12-01; script `probe_projects.py` and its output in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.10. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
-- Lab container: `python:3.15.2-slim` (CPython 3.15.2, pip 26.2.2), `--network none`, 2026-12-01: `importlib.metadata.version("pip")` returned `26.2.2`; a missing name raised `PackageNotFoundError: No package metadata was found for not-installed-dist`. Rank 1 (primary measurement). Backs: Catalog `PY-D9`; Lookup notes `PY-D9`. [^lab-container]
+- Lab container: `python:3.15.2-slim` (CPython 3.15.2, pip 26.2.2), `--network none`, 2026-12-01; script `probe_projects_container.py` and its output in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.10. Rank 1 (primary measurement). Backs: Scope, Catalog `PY-D1`, `PY-D9`; Lookup notes `PY-D1`, `PY-D9`. [^lab-container]
 - [PEP 668 – Marking Python base environments as "externally managed"](https://peps.python.org/pep-0668/) — Geoffrey Thomas, Matthias Klose, Filipe Laíns, Donald Stufft, Tzu-ping Chung, Stefano Rivera, Elana Hashman, Pradyun Gedam, 2021. Rank 1. Backs: Catalog `PY-D1`. [^pep668]
 - [Install packages in a virtual environment using pip and venv](https://packaging.python.org/en/latest/guides/installing-using-pip-and-virtual-environments/) — Python Packaging Authority, living. Rank 1. Backs: Catalog `PY-D1`. [^pypug-venv]
 - [Writing your pyproject.toml](https://packaging.python.org/en/latest/guides/writing-pyproject-toml/) — Python Packaging Authority, living. Rank 1. Backs: Catalog `PY-D2`. [^pypug-pyproject]

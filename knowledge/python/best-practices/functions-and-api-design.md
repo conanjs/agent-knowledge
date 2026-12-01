@@ -15,7 +15,7 @@ ranked-sources: true
 
 ## Summary
 **TL;DR:** Eleven practices for function signatures and the contract a function offers its callers: make options keyword-only and meaningless names positional-only, use `None` or a private sentinel for defaults that must not be shared, raise on failure instead of returning a code, leave the caller's arguments unchanged, return a generator only for one-pass data, bind loop values into closures, keep decorated functions' metadata, and deprecate with a warning that points at the caller. The costliest mistakes in the lab were silent: one default list collected the items of three separate calls, and `str.find` returned −1, which a slice then used as "the last character" ✅[^lab].
-**Use this when:** you design or review a function's parameters, defaults, return values or decorators, or retire part of an API.
+**Use this when:** you design or review a function's parameters, defaults, return values or decorators, or retire part of an application programming interface (API).
 **Not this doc:** how parameters, scopes and closures work → `python/fundamentals/functions-scopes-and-closures.md`; decorators and `functools` in depth → `python/iteration-and-functional/decorators-and-functools.md`; annotating signatures → `python/best-practices/type-hints.md`; exception classes and messages → `python/best-practices/errors-and-exceptions.md`; classes → `python/best-practices/classes-and-data-modeling.md`.
 
 ## Scope
@@ -41,7 +41,7 @@ Practices `PY-F1` to `PY-F11`, run in CPython 3.15.2 on 2026-12-01; the script a
 | `PY-F7` | `[lambda: i for i in range(3)]`; callbacks created in a loop | Bind the value: `lambda i=i: i`, or `functools.partial(f, i)` | always | The FAQ explains why such lambdas all return the last value ✅[^faq-programming]; `[2, 2, 2]` became `[0, 1, 2]` ✅[^lab] |
 | `PY-F8` | A lambda passed to a process pool or stored in a pickled object | Pass a module-level function or a `functools.partial` of one | always | Lambdas cannot be pickled because they all share the name `<lambda>` ✅[^pickle]; `pickle.dumps(lambda x: x * 2)` raised `PicklingError`, `partial(pow, exp=2)` pickled in 78 bytes ✅[^lab] |
 | `PY-F9` | A decorator whose wrapper hides the wrapped function's name, docstring and signature | Decorate the wrapper with `@functools.wraps(fn)` | always | `wraps` copies the metadata and sets `__wrapped__` ✅[^functools], which `inspect.signature` follows by default ✅[^inspect]; without it the signature became `(*args, **kwargs)` ✅[^lab] |
-| `PY-F10` | Removing or renaming a public function without notice | Mark it with `@warnings.deprecated(...)` (3.13) or `warnings.warn(..., DeprecationWarning, stacklevel=2)`, and keep it for at least one release | library code | `deprecated` is new in 3.13 ✅[^warnings]; `DeprecationWarning` is hidden unless triggered by code in `__main__` ✅[^pep565]; the lab's warnings showed for calls from `__main__` and stayed silent for calls from another module ✅[^lab] |
+| `PY-F10` | Removing or renaming a public function without notice | Mark it with `@warnings.deprecated(...)` (3.13) or `warnings.warn(..., DeprecationWarning, stacklevel=2)`, and keep it working for the deprecation period your project's compatibility policy promises | library code | `deprecated` is new in 3.13 ✅[^warnings]; CPython's own policy waits until the warning has appeared in at least two minor versions ✅[^pep387]; `DeprecationWarning` is hidden unless triggered by code in `__main__` ✅[^pep565]; the lab's warnings showed for calls from `__main__` and stayed silent for calls from another module ✅[^lab] |
 | `PY-F11` | `if isinstance(x, int): … elif isinstance(x, list): …` spread across a codebase | `functools.singledispatch`, with one `register` per type | always | Dispatch happens on the type of the first argument ✅[^functools]; a `float` subclass registered later was dispatched to its own implementation ✅[^lab] |
 
 ## Lookup notes
@@ -94,8 +94,8 @@ Practices `PY-F1` to `PY-F11`, run in CPython 3.15.2 on 2026-12-01; the script a
 
 ### `PY-F10` Deprecate before removing
 **Prefer:** `@warnings.deprecated("use total() instead")` on 3.13 and later; `warnings.warn("old() is deprecated", DeprecationWarning, stacklevel=2)` on older versions
-**Avoid:** deleting the function in a minor release; `stacklevel=1`, which blames the library's own line
-**Why:** the decorator (3.13, PEP 702) warns at run time, tells type checkers, and stores the message in `__deprecated__` ✅[^warnings] ✅[^pep702]. Default filters show `DeprecationWarning` only when the code that triggered it is in `__main__` ✅[^pep565]: in the lab, calls from the script showed both warnings, and the same calls from an imported module showed none ✅[^lab]. So users see the warning only when `stacklevel` points at their code, and their test suites should run with warnings enabled (`python/best-practices/testing-logging-and-debugging.md`).
+**Avoid:** deleting the function without a deprecation period; `stacklevel=1`, which blames the library's own line
+**Why:** the decorator (3.13, PEP 702) warns at run time, tells type checkers, and stores the message in `__deprecated__` ✅[^warnings] ✅[^pep702]. Default filters show `DeprecationWarning` only when the code that triggered it is in `__main__` ✅[^pep565]: in the lab, calls from the script showed both warnings, and the same calls from an imported module showed none ✅[^lab]. So users see the warning only when `stacklevel` points at their code, and their test suites should run with warnings enabled (`python/best-practices/testing-logging-and-debugging.md`). How long to keep the old name is a project policy, not a language rule: CPython's backwards-compatibility policy, PEP 387, waits for the warning to appear in at least two minor versions (a warning added in 3.10 allows removal in 3.12 at the earliest) and prefers five years ✅[^pep387].
 
 ### `PY-F11` Dispatch on type with `singledispatch`
 **Prefer:** `@functools.singledispatch def describe(x): …`, then `@describe.register def _(x: int): …`
@@ -105,14 +105,14 @@ Practices `PY-F1` to `PY-F11`, run in CPython 3.15.2 on 2026-12-01; the script a
 
 ## Takeaways
 - Options after `*`; meaningless library parameter names before `/`. [rule-candidate]
-- Never use a mutable default; default to `None` or a private sentinel. [rule-candidate]
+- Never use a mutable default for state that must not be shared between calls; default to `None` or a private sentinel. [rule-candidate]
 - Raise exceptions for failures instead of returning sentinel codes such as −1 or `None`.
 - Do not change arguments in place unless the function exists to do that.
-- Use `functools.wraps` in every decorator. [rule-candidate]
+- Use `functools.wraps` in every decorator meant to keep the wrapped function's name, docstring and signature. [rule-candidate]
 - Deprecate with `warnings.deprecated` (3.13+) or `DeprecationWarning` and `stacklevel=2` before removing anything public.
 
 ## Verification status
-- Verified: 52 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 54 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`), macOS 26.1 arm64 (Apple M2), 2026-12-01; script `probe_functions.py` and its output in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.2. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
@@ -130,6 +130,7 @@ Practices `PY-F1` to `PY-F11`, run in CPython 3.15.2 on 2026-12-01; the script a
 - [warnings — Warning control](https://docs.python.org/3/library/warnings.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-F10` (`deprecated`). [^warnings]
 - [PEP 702 – Marking deprecations using the type system](https://peps.python.org/pep-0702/) — Jelle Zijlstra, 2022. Rank 1. Backs: Lookup notes `PY-F10`. [^pep702]
 - [PEP 565 – Show DeprecationWarning in __main__](https://peps.python.org/pep-0565/) — Alyssa Coghlan, 2017. Rank 1. Backs: Catalog `PY-F10`. [^pep565]
+- [PEP 387 – Backwards Compatibility Policy](https://peps.python.org/pep-0387/) — Benjamin Peterson, 2009. Rank 1. Backs: Catalog `PY-F10`; Lookup notes `PY-F10` (deprecation period). [^pep387]
 
 ## Related
 - `python/best-practices/index.md` — all catalogs.
