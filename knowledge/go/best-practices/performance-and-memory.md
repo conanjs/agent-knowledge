@@ -202,7 +202,7 @@ for _, name := range names {
 **Evidence:** matching `"order-12345"` and `"bad id"`: 0 allocations per call with a package-level regexp, 56 when compiling per call ✅[^lab].
 **Exceptions:** patterns built from user input at run time: compile once per pattern and cache.
 **Check it:** search for `regexp.MustCompile(`, `regexp.Compile(` and `regexp.MatchString(` inside function bodies.
-**Mechanism:** `go/standard-library/regexp-containers-hashing-and-compression.md`.
+**Mechanism:** `go/standard-library/regexp.md`.
 
 ### `GB-P14` Stream large JSON arrays
 **Prefer:**
