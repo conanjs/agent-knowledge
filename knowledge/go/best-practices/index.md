@@ -13,6 +13,7 @@ Practices for writing production Go, in small catalogs. Each practice names the 
 | Doc | Type | Summary | Status |
 |---|---|---|---|
 | [concurrency-and-synchronization.md](concurrency-and-synchronization.md) | reference | Sixteen practices for shared state and coordination: primitive by problem, atomics and local or padded counters, `atomic.Pointer` for read-mostly data, when `RWMutex` and `sync.Map` pay off, no locks across I/O, one lock order, `close` and `Cond` loops, batching tiny tasks, buffer sizes, `rate.Limiter`, contention profiles (`GB-C`) | verified |
+| [performance-and-memory.md](performance-and-memory.md) | reference | Sixteen practices measured as exact allocation counts and retained heap: capacity and size hints, string building and `strconv`, free and costly `[]byte`/`string` conversions, boxing, inlined constructors, `sync.Pool` done right, `bufio`, maps and slices that keep memory, `defer` in loops, compiled regexps, streamed JSON, Go 1.27 `encoding/json`; three rewrites that gain nothing (`GB-P`) | verified |
 
 ## References
 - [Effective Go](https://go.dev/doc/effective_go) — Go team, living. Backs: subtopic scope.
