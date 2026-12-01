@@ -15,7 +15,7 @@ ranked-sources: true
 # Synchronization in Python, measured: threads, processes and asyncio
 
 ## Summary
-**TL;DR:** Synchronization is how concurrent code agrees on who may touch shared state when. Python has three families of tools, one per way of running things at once (threads, processes, `asyncio` tasks), with nearly the same names and different rules, and the lab ran 29 small examples of them on CPython 3.15.2 (14 with threads, 6 with processes, 9 with `asyncio`). Without the right primitive, work was lost or delayed: a compound dictionary update from 4 threads lost increments on both builds (28,628 of 400,000 in one of three trials on the default build, 68.2% to 73.9% in every trial on the free-threaded build); `v.value += 1` from 4 processes kept 22,737 to 25,970 of 80,000; a future resolved from another thread woke its waiting task 1.951 s late, where `call_soon_threadsafe` woke it at once; and a plain `Condition.wait()` called after the `notify()` waited its full 0.5 s timeout ✅[^lab].
+**TL;DR:** Synchronization is how concurrent code agrees on who may touch shared state when. Python has three families of tools, one per way of running things at once (threads, processes, `asyncio` tasks), with nearly the same names and different rules, and the lab ran 30 small examples of them on CPython 3.15.2 (15 with threads, 6 with processes, 9 with `asyncio`). Without the right primitive, work was lost or delayed: a compound dictionary update from 4 threads lost 68.5% to 72.2% of 400,000 increments in every trial on the free-threaded build, and on the default build none in five trials but 58.8% to 60.1% once threads were switched every microsecond; `v.value += 1` from 4 processes kept 22,737 to 25,970 of 80,000; a future resolved from another thread woke its waiting task 1.951 s late, where `call_soon_threadsafe` woke it at once; and a plain `Condition.wait()` called after the `notify()` waited its full 0.5 s timeout ✅[^lab].
 **Use this when:** you share data between threads, processes or tasks; choose between a lock, a condition, a semaphore, an event, a barrier or a queue; connect threads to an event loop; or move threaded code to the free-threaded build.
 **Not this doc:** the global interpreter lock (GIL), `Thread`, `join`, daemon threads, start methods, executors and subinterpreters → `python/concurrency/threads-processes-and-the-gil.md`; coroutines, tasks, `TaskGroup`, timeouts and `to_thread` basics → `python/concurrency/asyncio-coroutines-and-tasks.md`; data races in any language → `concurrency/shared-state-and-data-races.md`.
 **Depth:** the three families side by side; how each primitive works and what it guarantees, with its source; a check-then-act race, lost updates on both builds, a bounded buffer, a lost wake-up, connection pools, shutdown with an event, barriers that break, a deadlock caught by a timeout, re-entrant locks, thread-local data, priority queues and queue shutdown, futures and `excepthook`, a readers–writer lock, caches under threads, shared values, manager proxies, shared memory, the queue-join deadlock, a cross-process barrier, pipes, every `asyncio` primitive, waking a loop from a thread, context variables, cancellation of a waiter, and signals; with every script and its output on both builds where threads are involved.
@@ -58,8 +58,8 @@ The names match, but each family works only inside its own world: `asyncio` prim
 
 - Machine and builds: an Apple M2 (8 logical CPUs) on macOS 26.1; `python3.15` (the default build, with the GIL, the global interpreter lock) and `python3.15t` (the free-threaded build) of CPython 3.15.2 ✅[^lab].
 - `sync_threads.py` ran on both builds; `sync_processes.py`, `bench_manager.py` and `sync_asyncio.py` ran on the default build only. All ran in isolated mode (`-I`) from `/tmp/pylab`, one at a time; macOS uses the `spawn` start method ✅[^lab].
-- In the thread and process scripts, lock acquires, condition waits, queue gets and joins of threads and processes carry timeouts, and a condition wait that times out raises `TimeoutError` instead of going on; `queue.Queue.join()` takes no timeout. In the `asyncio` script, `gather()` and `Condition.wait_for()` have none either, so a broken example there could hang instead of reporting ✅[^lab].
-- The race examples TH1b and PR1 ran three trials each, and `bench_manager.py` three times, because a race loses a different number of updates in every run. The 1-minute load average was 3.63 to 5.20, logged before and after each run (§4.4); the other results are counts, orders and outcomes ✅[^lab].
+- Timeouts guard most waits, and a condition wait that times out raises `TimeoutError` instead of going on. In the thread script every condition wait, TH5's barrier waits, the second acquire in TH6 and TH7, the workers' queue gets and every thread join have a timeout; acquires written as `with` blocks, the start barriers of TH1 and TH12, gets from the queues TH9 fills beforehand, and `queue.Queue.join()` have none. In the process script every join, queue get and barrier wait has a timeout, but PR1's `with v.get_lock():` acquires and PR6's `recv()` do not. In the `asyncio` script only AS6, AS8 and AS9 wait with a timeout, so a broken example there could hang instead of reporting ✅[^lab].
+- The race examples ran several trials, because a race loses a different number of updates every time: TH1b five, TH1c and PR1 three each; `bench_manager.py` ran three times. The 1-minute load average was 3.63 to 10.10, logged before and after each run (§4.4); the other results are counts, orders and outcomes ✅[^lab].
 
 ### 2.3 Where the findings went
 
@@ -69,8 +69,9 @@ This notebook is synthesized into `python/concurrency/synchronization-primitives
 
 ### 3.1 The GIL does not make compound operations atomic
 1. Under the GIL a single operation on a built-in type, such as `L.append(x)`, is atomic, while `i = i+1` and `D[x] = D[x] + 1` are not; the documentation's advice is "When in doubt, use a mutex!" ✅[^faq-library]. On the free-threaded build single operations on built-in types stay safe through internal locks and read-modify-write sequences are still not atomic ✅[^threadsafety], and its guide recommends `threading.Lock` over relying on those internal locks ✅[^free-threading].
-2. In three trials, `list.append` from 4 threads kept all 400,000 items every time on both builds. `d[k] = d.get(k, 0) + 1` lost 28,628 increments in one trial on the default build and none in the other two, and lost 272,702 to 295,781 in every trial on the free-threaded build ✅[^lab]: 400,000 − 371,372 = 28,628; 400,000 − 127,298 = 272,702, which is 68.2% of 400,000; 400,000 − 104,219 = 295,781, which is 73.9%. A clean trial is luck of scheduling, not a guarantee.
-3. Sharing one iterator between threads is not thread-safe on the free-threaded build: threads may see items twice or not at all ✅[^free-threading].
+2. In five trials, `list.append` from 4 threads kept all 400,000 items every time on both builds. `d[k] = d.get(k, 0) + 1` lost nothing on the default build, and 274,019 to 288,969 of 400,000 in every trial on the free-threaded build ✅[^lab]: 400,000 − 125,981 = 274,019, which is 68.5%; 400,000 − 111,031 = 288,969, which is 72.2%.
+3. Python switches threads only between bytecode instructions, and `sys.setswitchinterval()` sets how often it offers to switch ✅[^faq-library]. With the interval cut from 5 ms to 1 microsecond (TH1c), the same update lost 235,316 to 240,260 of 400,000 on the default build in three trials, 58.8% to 60.1% ✅[^lab]. The clean default-build trials were luck of scheduling, not a guarantee.
+4. Sharing one iterator between threads is not thread-safe on the free-threaded build: threads may see items twice or not at all ✅[^free-threading].
 
 ### 3.2 `Condition`: a lock plus a waiting room
 1. A thread must hold the condition's lock to call `wait()`; otherwise `RuntimeError` ✅[^threading].
@@ -89,7 +90,7 @@ This notebook is synthesized into `python/concurrency/synchronization-primitives
 An exception in a `Thread`'s target goes to `threading.excepthook`, which prints it by default; the thread does not report it to the code that started it ✅[^threading]. A `concurrent.futures` future stores the exception and raises it again from `result()` ✅[^futures].
 
 ### 3.6 Processes share nothing unless asked
-- `multiprocessing.Value` and `Array` put data in shared memory, guarded by an associated lock that the code must take: the documentation's increment is `with counter.get_lock(): counter.value += 1` ✅[^multiprocessing].
+- `multiprocessing.Value` and `Array` put data in shared memory, guarded by an associated lock that synchronizes each read and each write; `+=` is a read and a write and is not atomic, so the documentation's increment is `with counter.get_lock(): counter.value += 1` ✅[^multiprocessing].
 - A `Manager` runs a server process that holds the real objects; other processes manipulate them through proxies, whose methods invoke the corresponding methods of the object in that process, and the documentation notes that this is slower than shared memory ✅[^multiprocessing].
 - `shared_memory.SharedMemory` blocks may outlive the process that created them: every process calls `close()` when done, and exactly one calls `unlink()` to free the block ✅[^shared-memory]. On POSIX (Portable Operating System Interface) systems a resource tracker process also cleans up blocks that every process left behind, unless `track=False`; on Windows a block is deleted once all its handles are closed, and `unlink()` has no effect ✅[^shared-memory].
 - A process that has put items on a `multiprocessing.Queue` waits, before exiting, until a feeder thread has flushed them into the pipe; joining it before the items are read can deadlock ✅[^multiprocessing].
@@ -110,8 +111,9 @@ Python runs signal handlers only in the main thread of the main interpreter, and
 ```python
 """Thread synchronization probes for python/concurrency/synchronization-deep-dive.md.
 Run on both builds: run.sh python3.15 sync_threads.py "" ; run.sh python3.15t sync_threads.py _ft
-Lock acquires, condition waits, queue gets and thread joins carry timeouts, and a timed-out wait raises
-instead of going on; Queue.join() takes no timeout."""
+With a timeout: every condition wait (one that times out raises TimeoutError), TH5's barrier waits, the second
+acquire in TH6 and TH7, the workers' queue gets and every thread join. Without one: acquires written as `with`
+blocks, the start barriers of TH1 and TH12, gets from the queues TH9 fills beforehand, and Queue.join()."""
 import concurrent.futures as cf, functools, queue, sys, threading, time
 
 def head(tag): print(f"\n== {tag}", flush=True)
@@ -138,8 +140,8 @@ for locked in (False, True):
     run_all([get_client] * 8)
     print(f"lock={locked!s:5s} create() ran {len(created)} times for 8 threads")
 
-head("TH1b single operations vs a compound update, 4 threads x 100,000, three trials")
-for trial in (1, 2, 3):
+head("TH1b single operations vs a compound update, 4 threads x 100,000, five trials")
+for trial in (1, 2, 3, 4, 5):
     items, counts = [], {"n": 0}
     def appender():
         for i in range(100_000): items.append(i)
@@ -147,6 +149,15 @@ for trial in (1, 2, 3):
         for i in range(100_000): counts["n"] = counts.get("n", 0) + 1
     run_all([appender] * 4); run_all([incrementer] * 4)
     print(f"trial {trial}: list.append: {len(items)} of 400000 | d[k] = d.get(k, 0) + 1: {counts['n']} of 400000")
+
+head("TH1c the same compound update with the switch interval cut from 5 ms to 1 microsecond, three trials")
+old_interval = sys.getswitchinterval(); sys.setswitchinterval(1e-6)
+for trial in (1, 2, 3):
+    counts = {"n": 0}
+    run_all([incrementer] * 4)
+    print(f"trial {trial}: d[k] = d.get(k, 0) + 1: {counts['n']} of 400000")
+sys.setswitchinterval(old_interval)
+print("switch interval restored to", sys.getswitchinterval(), "s")
 
 head("TH2 Condition: a bounded buffer, and the lost wake-up")
 buf, cv, CAP, seen_max, got = [], threading.Condition(), 3, [0], []
@@ -366,14 +377,22 @@ Default build:
 lock=False create() ran 8 times for 8 threads
 lock=True  create() ran 1 times for 8 threads
 
-== TH1b single operations vs a compound update, 4 threads x 100,000, three trials
-trial 1: list.append: 400000 of 400000 | d[k] = d.get(k, 0) + 1: 371372 of 400000
+== TH1b single operations vs a compound update, 4 threads x 100,000, five trials
+trial 1: list.append: 400000 of 400000 | d[k] = d.get(k, 0) + 1: 400000 of 400000
 trial 2: list.append: 400000 of 400000 | d[k] = d.get(k, 0) + 1: 400000 of 400000
 trial 3: list.append: 400000 of 400000 | d[k] = d.get(k, 0) + 1: 400000 of 400000
+trial 4: list.append: 400000 of 400000 | d[k] = d.get(k, 0) + 1: 400000 of 400000
+trial 5: list.append: 400000 of 400000 | d[k] = d.get(k, 0) + 1: 400000 of 400000
+
+== TH1c the same compound update with the switch interval cut from 5 ms to 1 microsecond, three trials
+trial 1: d[k] = d.get(k, 0) + 1: 161106 of 400000
+trial 2: d[k] = d.get(k, 0) + 1: 164684 of 400000
+trial 3: d[k] = d.get(k, 0) + 1: 159740 of 400000
+switch interval restored to 0.005 s
 
 == TH2 Condition: a bounded buffer, and the lost wake-up
 consumed in order: True | largest buffer seen: 3
-plain wait() after the notify: returned False after 0.51 s | wait_for(predicate): True after 0.00 s
+plain wait() after the notify: returned False after 0.50 s | wait_for(predicate): True after 0.00 s
 
 == TH3 Semaphore caps concurrency; BoundedSemaphore catches an extra release
 most connections in use at once: 3
@@ -388,7 +407,7 @@ worker ticked 5 times; joined 0.000 s after stop.set(); alive: False
 2 of 3 parties: ['BrokenBarrierError', 'BrokenBarrierError'] | broken: True
 
 == TH6 deadlock: opposite lock order, detected with acquire(timeout=)
-opposite order: ['T1 ok', 'T2 timed out']
+opposite order: ['T1 timed out', 'T2 timed out']
 same order    : ['T1 ok', 'T2 ok']
 
 == TH7 Lock vs RLock on re-entry; RLock release by another thread
@@ -427,14 +446,22 @@ Free-threaded build:
 lock=False create() ran 8 times for 8 threads
 lock=True  create() ran 1 times for 8 threads
 
-== TH1b single operations vs a compound update, 4 threads x 100,000, three trials
-trial 1: list.append: 400000 of 400000 | d[k] = d.get(k, 0) + 1: 104219 of 400000
-trial 2: list.append: 400000 of 400000 | d[k] = d.get(k, 0) + 1: 123473 of 400000
-trial 3: list.append: 400000 of 400000 | d[k] = d.get(k, 0) + 1: 127298 of 400000
+== TH1b single operations vs a compound update, 4 threads x 100,000, five trials
+trial 1: list.append: 400000 of 400000 | d[k] = d.get(k, 0) + 1: 111031 of 400000
+trial 2: list.append: 400000 of 400000 | d[k] = d.get(k, 0) + 1: 125981 of 400000
+trial 3: list.append: 400000 of 400000 | d[k] = d.get(k, 0) + 1: 120950 of 400000
+trial 4: list.append: 400000 of 400000 | d[k] = d.get(k, 0) + 1: 120447 of 400000
+trial 5: list.append: 400000 of 400000 | d[k] = d.get(k, 0) + 1: 124459 of 400000
+
+== TH1c the same compound update with the switch interval cut from 5 ms to 1 microsecond, three trials
+trial 1: d[k] = d.get(k, 0) + 1: 102683 of 400000
+trial 2: d[k] = d.get(k, 0) + 1: 122246 of 400000
+trial 3: d[k] = d.get(k, 0) + 1: 117571 of 400000
+switch interval restored to 0.005 s
 
 == TH2 Condition: a bounded buffer, and the lost wake-up
 consumed in order: True | largest buffer seen: 3
-plain wait() after the notify: returned False after 0.51 s | wait_for(predicate): True after 0.00 s
+plain wait() after the notify: returned False after 0.50 s | wait_for(predicate): True after 0.00 s
 
 == TH3 Semaphore caps concurrency; BoundedSemaphore catches an extra release
 most connections in use at once: 3
@@ -442,7 +469,7 @@ Semaphore(3) after an extra release: value 4
 BoundedSemaphore(3).release(): ValueError: Semaphore released too many times
 
 == TH4 stop a worker with an Event
-worker ticked 5 times; joined 0.003 s after stop.set(); alive: False
+worker ticked 5 times; joined 0.002 s after stop.set(); alive: False
 
 == TH5 Barrier: phases, an action per phase, and a broken barrier
 2 actions; all phase-1 steps before the first action: True
@@ -481,12 +508,13 @@ timer fired: False
 
 What it shows ✅[^lab]:
 - **TH1** Eight threads that each checked `if "db" not in cache` before creating the client created it 8 times; the same check under a lock created it once.
-- **TH1b** In three trials, `list.append` lost nothing on either build. The compound `d[k] = d.get(k, 0) + 1` kept 371,372, 400,000 and 400,000 of 400,000 on the default build, and 104,219, 123,473 and 127,298 on the free-threaded build.
-- **TH2** The bounded buffer never held more than 3 items and delivered all 10 in order; no `wait_for` timed out, so no `TimeoutError` was raised. A plain `wait()` that started after the `notify()` returned `False` after 0.51 s, its full 0.5 s timeout; `wait_for` checked the predicate first and returned at once.
+- **TH1b** In five trials, `list.append` lost nothing on either build. The compound `d[k] = d.get(k, 0) + 1` kept all 400,000 in every trial on the default build, and 111,031 to 125,981 of 400,000 on the free-threaded build.
+- **TH1c** With the switch interval at 1 microsecond, the default build kept 161,106, 164,684 and 159,740 of 400,000, and the free-threaded build 102,683, 122,246 and 117,571; the script then restored the interval to 0.005 s.
+- **TH2** The bounded buffer never held more than 3 items and delivered all 10 in order; no `wait_for` timed out, so no `TimeoutError` was raised. A plain `wait()` that started after the `notify()` returned `False` after 0.50 s, its full timeout; `wait_for` checked the predicate first and returned at once.
 - **TH3** The pool never had more than 3 users; an extra `release()` raised the plain semaphore's value to 4 silently, and `BoundedSemaphore` raised `ValueError: Semaphore released too many times`.
-- **TH4** The worker stopped 0.000 s (default build) and 0.003 s (free-threaded build) after `stop.set()`, because it waited on the event instead of sleeping.
+- **TH4** The worker stopped 0.000 s (default build) and 0.002 s (free-threaded build) after `stop.set()`, because it waited on the event instead of sleeping.
 - **TH5** The barrier action ran once per phase, after all phase-1 steps; with only 2 of 3 parties, both got `BrokenBarrierError` after the timeout.
-- **TH6** With opposite lock orders, `acquire(timeout=0.5)` gave up in one thread (T2 on the default build, T1 on the free-threaded build), which let the other finish; with the same order both completed.
+- **TH6** With opposite lock orders, `acquire(timeout=0.5)` gave up in both threads on the default build, and in T1 on the free-threaded build, which let T2 finish; with the same order both completed.
 - **TH7** A `Lock` could not be re-acquired by its holder, an `RLock` could; releasing an `RLock` from another thread raised `RuntimeError: cannot release un-acquired lock`.
 - **TH9** `Queue.shutdown()` ended both workers with `ShutDown` after the four items were processed.
 - **TH10** `as_completed` yielded 0.05, 0.1, 0.15 (completion order); `result()` re-raised the job's `ValueError`; a custom `excepthook` received the raw thread's `ZeroDivisionError`.
@@ -856,10 +884,6 @@ What it shows ✅[^lab]:
 The 1-minute, 5-minute and 15-minute load averages, logged before and after each run:
 
 ```text
-sync_threads.py python3.15 start 09:45:32 load averages: 4.26 5.65 7.60
-sync_threads.py python3.15 end   09:45:35 load averages: 3.92 5.56 7.56
-sync_threads.py python3.15t start 09:45:35 load averages: 3.92 5.56 7.56
-sync_threads.py python3.15t end   09:45:38 load averages: 3.92 5.56 7.56
 sync_processes.py python3.15 start 09:45:38 load averages: 3.92 5.56 7.56
 sync_processes.py python3.15 end   09:45:44 load averages: 3.63 5.44 7.49
 bench_manager.py python3.15 start 09:45:44 load averages: 3.63 5.44 7.49
@@ -870,13 +894,17 @@ bench_manager.py python3.15 start 09:45:45 load averages: 3.63 5.44 7.49
 bench_manager.py python3.15 end   09:45:46 load averages: 3.63 5.44 7.49
 sync_asyncio.py python3.15 start 09:48:42 load averages: 5.20 5.10 6.94
 sync_asyncio.py python3.15 end   09:48:46 load averages: 5.02 5.07 6.92
+sync_threads.py python3.15 start 10:15:44 load averages: 10.10 7.19 6.47
+sync_threads.py python3.15 end   10:15:47 load averages: 9.85 7.18 6.47
+sync_threads.py python3.15t start 10:15:47 load averages: 9.85 7.18 6.47
+sync_threads.py python3.15t end   10:15:50 load averages: 9.22 7.10 6.44
 ```
 
 ## 5. Reference & invariants
 
 | Invariant | Evidence |
 |---|---|
-| Every read-modify-write or check-then-act on shared state needs one lock held across all its steps, on both builds | §3.1 ✅[^faq-library] ✅[^threadsafety], §4.1 TH1, TH1b ✅[^lab] |
+| Every read-modify-write or check-then-act on shared state needs one lock held across all its steps, on both builds | §3.1 ✅[^faq-library] ✅[^threadsafety], §4.1 TH1, TH1b, TH1c ✅[^lab] |
 | A condition wait always re-checks its predicate (`wait_for`), because a notify is not stored | §3.2 ✅[^threading], §4.1 TH2 ✅[^lab] |
 | Locks taken together are always taken in one global order; blocking acquisitions in risky code carry a timeout | §4.1 TH6 ✅[^lab] |
 | A queue makes its own `put` and `get` safe, not the objects passed through it or other shared state; `shutdown()` ends consumers cleanly (3.13) | §3.4 ✅[^queue] |
@@ -890,8 +918,8 @@ sync_asyncio.py python3.15 end   09:48:46 load averages: 5.02 5.07 6.92
 
 | Belief | What happens instead | Where |
 |---|---|---|
-| "The GIL makes my code thread-safe" | Only single operations are atomic; check-then-act raced on both builds (8 creations), and compound updates lost increments on both builds | §4.1 TH1, TH1b |
-| "No test ever failed, so the counter is fine" | Two of three default-build trials lost nothing and the third lost 28,628 increments; every free-threaded trial lost 68.2% to 73.9% of them: a race that does not show up is still a race | §4.1 TH1b |
+| "The GIL makes my code thread-safe" | Only single operations are atomic; check-then-act raced on both builds (8 creations), and compound updates lost increments in every free-threaded trial, and on the default build once threads switched more often | §4.1 TH1, TH1b, TH1c |
+| "No test ever failed, so the counter is fine" | Five default-build trials lost nothing, yet the same code lost 58.8% to 60.1% once the switch interval was cut to 1 microsecond, and every free-threaded trial lost 68.5% to 72.2%: a race that does not show up is still a race | §4.1 TH1b, TH1c |
 | "`notify()` before `wait()` is harmless" | The notify is lost; a plain `wait()` sleeps until its timeout or forever | §4.1 TH2 |
 | "An extra `release()` is harmless" | A plain semaphore grows silently and admits more users than the resource has; only `BoundedSemaphore` notices | §4.1 TH3 |
 | "`lru_cache` and `cached_property` compute once" | Under concurrent first calls both computed 8 times; since 3.12 `cached_property` has no lock | §4.1 TH12; `python/iteration-and-functional/decorators-and-functools.md` |
@@ -900,13 +928,13 @@ sync_asyncio.py python3.15 end   09:48:46 load averages: 5.02 5.07 6.92
 | "`asyncio.Lock` or a future can be used from a thread" | Calls from other threads are not thread-safe; the loop may not wake (1.951 s late in the lab) | §4.3 AS6 |
 | "`threading.local` is fine in async code" | All tasks of a loop share the thread, so they share its locals | §4.3 AS7 |
 
-Limits of this lab: one machine; three trials for the two race examples and three runs of the `Manager` timing, one run for every other example. Races are probabilistic: the exact lost counts will differ between runs and machines, and a trial can lose nothing, so the probes establish that updates can be lost, not how many. Windows was not tested (its default start method is also `spawn`); signal behaviour on Windows differs and is documented separately in the `signal` module.
+Limits of this lab: one machine; five trials for TH1b, three for TH1c and PR1, three runs of the `Manager` timing, and one run for every other example. Races are probabilistic: the exact lost counts will differ between runs and machines, and a trial can lose nothing, so the probes establish that updates can be lost, not how many. Windows was not tested (its default start method is also `spawn`); signal behaviour on Windows differs and is documented separately in the `signal` module.
 
 ## Verification status
-- Verified: 65 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 67 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
 
 ## References
-- Lab: CPython 3.15.2, `python3.15 -I` and `python3.15t -I`, macOS 26.1 arm64 (Apple M2, 8 logical CPUs), 2026-12-01, one run at a time at 1-minute load averages of 3.63 to 5.20 (§4.4); scripts `sync_threads.py` (both builds), `sync_processes.py`, `bench_manager.py` (three runs) and `sync_asyncio.py` with their outputs in §4. Rank 1 (primary measurement). Backs: Summary, §2–§5. [^lab]
+- Lab: CPython 3.15.2, `python3.15 -I` and `python3.15t -I`, macOS 26.1 arm64 (Apple M2, 8 logical CPUs), 2026-12-01, one run at a time at 1-minute load averages of 3.63 to 10.10 (§4.4); scripts `sync_threads.py` (both builds), `sync_processes.py`, `bench_manager.py` (three runs) and `sync_asyncio.py` with their outputs in §4. Rank 1 (primary measurement). Backs: Summary, §2–§5. [^lab]
 - [threading — Thread-based parallelism](https://docs.python.org/3/library/threading.html) — Python Software Foundation, living. Rank 1. Backs: §2.1, §3.2, §3.3, §3.5, §5. [^threading]
 - [Library and Extension FAQ](https://docs.python.org/3/faq/library.html) — Python Software Foundation, living. Rank 1. Backs: §3.1 (which operations are atomic under the GIL), §5. [^faq-library]
 - [queue — A synchronized queue class](https://docs.python.org/3/library/queue.html) — Python Software Foundation, living. Rank 1. Backs: §2.1, §3.4, §5. [^queue]

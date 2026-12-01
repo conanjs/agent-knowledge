@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** every primitive demonstrated with its output → `python/concurrency/synchronization-deep-dive.md`; the global interpreter lock (GIL), threads, processes and executors → `python/concurrency/threads-processes-and-the-gil.md`; tasks, cancellation and timeouts → `python/concurrency/asyncio-coroutines-and-tasks.md`; the practices in one table → `python/best-practices/concurrency-and-synchronization.md`.
 
 ## Problem
-Concurrent code fails in ways tests rarely show. Eight threads that each check "is the client created yet?" create it eight times; a counter updated from four threads kept only 26% to 32% of its increments on the free-threaded build (104,219 to 127,298 of 400,000), and sometimes lost some on the default build too; a consumer that starts waiting just after the producer's signal sleeps until its timeout, or forever without one; two threads that take the same two locks in opposite order block each other; and an `asyncio` future completed from a worker thread may not wake its task until something unrelated wakes the loop ✅[^lab]. Each failure has a matching primitive, but only if the code first decides which kind of coordination it needs.
+Concurrent code fails in ways tests rarely show. Eight threads that each check "is the client created yet?" create it eight times; a counter updated from four threads kept only 27.8% to 31.5% of its increments on the free-threaded build (111,031 to 125,981 of 400,000), and lost about 60% of them on the default build once threads were switched every microsecond; a consumer that starts waiting just after the producer's signal sleeps until its timeout, or forever without one; two threads that take the same two locks in opposite order block each other; and an `asyncio` future completed from a worker thread may not wake its task until something unrelated wakes the loop ✅[^lab]. Each failure has a matching primitive, but only if the code first decides which kind of coordination it needs.
 
 ## Mental model
 **Analogy:** a restaurant kitchen. The single knife sharpener is a `Lock` (one cook at a time). The pass, where cooks wait until the waiter shouts "order up", is a `Condition`; the lights going on at opening time are an `Event`. Four burners are a `Semaphore(4)`. "Nobody serves the main course until every table has finished its starter" is a `Barrier`. The ticket rail between waiters and cooks is a queue: waiters do not walk into the kitchen to cook, they hang a ticket, and the rail's length limits how far ahead they can get.
@@ -51,7 +51,7 @@ Tasks use the same shape with `asyncio.Queue`, which has the same `shutdown()` s
 - **One lock per invariant, held for all its steps.** Checking and acting under separate lock acquisitions is the check-then-act race ✅[^lab].
 - **Condition waits re-check a predicate.** A notify reaches only threads already waiting, so `wait_for(pred)` checks first ✅[^threading].
 - **One global lock order.** Two locks taken in opposite orders deadlock; `acquire(timeout=...)` turns a silent hang into an error you can see ✅[^lab].
-- **No unknown code under a lock.** A callback that tries to take the same `Lock` again blocks for good (in the lab a `Lock` refused its own holder), and one that takes another lock can create the opposite-order deadlock above ✅[^lab]. A short call known to take no locks and not to block, such as appending to a list, is safe to make under the lock.
+- **No unknown code under a lock.** A callback that tries to take the same `Lock` again blocks for good (in the lab a `Lock` refused its own holder), and one that takes another lock can create the opposite-order deadlock above ✅[^lab]. Code you control that takes no other lock and does not block, such as arithmetic on local values, is safe to run under the lock.
 
 ## Worked example
 A pipeline of 20 jobs through a queue of at most 4 items, 3 worker threads, one shared total under a lock, and a clean stop with `shutdown()`:
@@ -99,7 +99,7 @@ sum 210 (expected 210) | queue never held more than 4 items | 0.09 s for 20 jobs
 sum 210 (expected 210) | queue never held more than 4 items | 0.09 s for 20 jobs of 10 ms on 3 workers | workers alive: 0
 ```
 
-Reading it ✅[^lab]: on both builds the total was 210, the sum of 1 to 20, so no update was lost; the queue never held more than its 4 slots, so the producer was held back; the 20 jobs of 10 ms took 0.09 s on 3 workers, close to the 0.07 s that 20 × 10 ms ÷ 3 allows; and after `shutdown()` no worker was left alive. Without `totals_lock`, `totals["done"] += n` from three workers would be a read-modify-write, which is not atomic on either build ✅[^faq-library] ✅[^threadsafety]: the deep dive's TH1b lost such updates on both builds ✅[^lab]. That variant of the pipeline was not run; with only 20 updates a race might not show at all.
+Reading it ✅[^lab]: on both builds the total was 210, the sum of 1 to 20, so no update was lost; the queue never held more than its 4 slots, so the producer was held back; the 20 jobs of 10 ms took 0.09 s on 3 workers, close to the 0.07 s that 20 × 10 ms ÷ 3 allows; and after `shutdown()` no worker was left alive. Without `totals_lock`, `totals["done"] += n` from three workers would be a read-modify-write, which is not atomic on either build ✅[^faq-library] ✅[^threadsafety]: the deep dive's TH1b lost such updates in every free-threaded trial, and TH1c on the default build once threads were switched every microsecond ✅[^lab]. That variant of the pipeline was not run; with only 20 updates a race might not show at all.
 
 ## Edge cases
 | Case | What happens | Why |
@@ -109,16 +109,16 @@ Reading it ✅[^lab]: on both builds the total was 210, the sum of 1 to 20, so n
 | One party never reaches a `Barrier` with a timeout | Every waiter gets `BrokenBarrierError` ✅[^lab] | A timeout breaks the barrier for all parties ✅[^threading] |
 | The holder of a `Lock` acquires it again | It blocks forever (the lab's `acquire(timeout=0.2)` returned `False`) ✅[^lab] | Use `RLock` for code that re-enters ✅[^threading] |
 | A process is joined before its queue items are read | `join()` waits: the child was still alive after a 2 s timeout ✅[^lab] | The child's feeder thread must flush the items first ✅[^multiprocessing] |
-| `v.value += 1` on a `multiprocessing.Value` from 4 processes | 22,737 to 25,970 of 80,000 increments kept in three trials ✅[^lab] | The value has a lock, but `+=` does not take it; use `get_lock()` ✅[^multiprocessing] |
+| `v.value += 1` on a `multiprocessing.Value` from 4 processes | 22,737 to 25,970 of 80,000 increments kept in three trials ✅[^lab] | Each read and each write takes the value's lock, but `+=` is a read then a write and is not atomic; hold `get_lock()` across both ✅[^multiprocessing] |
 | An `asyncio` future completed from a worker thread | Its task woke 1.951 s late in the lab ✅[^lab] | `asyncio` objects are not thread-safe; use `call_soon_threadsafe` ✅[^asyncio-eventloop] |
 | `threading.local` in `asyncio` code | Two tasks on one thread overwrote each other's value ✅[^lab] | Tasks share the thread; a `ContextVar` is copied per task ✅[^asyncio-task] |
-| Code tested only on the default build | Compound updates lost nothing in two of three default-build trials, and 68.2% to 73.9% of them in every free-threaded trial ✅[^lab] | Without the GIL, threads really run Python at the same time ✅[^free-threading] |
+| Code tested only on the default build | Compound updates lost nothing in five default-build trials, and 68.5% to 72.2% of them in every free-threaded trial ✅[^lab] | Without the GIL, threads really run Python at the same time ✅[^free-threading] |
 
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
 | Shared state + locks | Lowest overhead per operation; easy to add to existing code | Every new access must remember the lock; deadlocks and races appear later |
-| Message passing (queues) | Each item has one owner at a time, as long as the producer stops using it after `put()`; backpressure and shutdown built in ✅[^queue] | One hand-off per item; a different program shape; the queue protects neither the items nor other shared state |
+| Message passing (queues) | Each item has one owner at a time, as long as the producer stops using it after `put()`; a thread or `asyncio` queue created with a positive `maxsize` adds backpressure, and `shutdown()` (3.13) ends its consumers ✅[^queue] ✅[^asyncio-queue] | One hand-off per item; a different program shape; the queue protects neither the items nor other shared state; process queues have no `shutdown()`, so their consumers stop on sentinel values or a known item count ✅[^multiprocessing] |
 | Processes (`Value`, shared memory) | True parallelism with the GIL; crashes stay isolated | Explicit locks and cleanup (`close()` everywhere, `unlink()` once) ✅[^shared-memory]; pickling for everything else |
 | `Manager` proxies | Share dicts and lists across processes with familiar syntax | Every operation is a call into the manager's process, slower than shared memory ✅[^multiprocessing]: 29 to 52 times a locked `Value` update in the lab ✅[^lab] |
 | `asyncio` primitives | No locks needed between `await` points; cheap tasks | Only within one loop and one thread; blocking calls freeze everything |
@@ -131,7 +131,7 @@ Reading it ✅[^lab]: on both builds the total was 210, the sum of 1 to 20, so n
 - Test threaded code on the free-threaded build.
 
 ## Verification status
-- Verified: 42 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 44 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
 
 ## References
 - Lab: CPython 3.15.2, `python3.15 -I` and `python3.15t -I`, macOS 26.1 arm64 (Apple M2), 2026-12-01; the pipeline script and both outputs above, and the scripts and outputs of `python/concurrency/synchronization-deep-dive.md` §4. Rank 1 (primary measurement). Backs: Summary, Problem, How it works, Worked example, Edge cases, Trade-offs. [^lab]
