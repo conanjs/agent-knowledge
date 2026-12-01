@@ -1,0 +1,75 @@
+
+### rowMatrix [PostgreSQL 19]
+[3.092] -- requested (row) x held by S1 (column: FOR KEY SHARE | FOR SHARE | FOR NO KEY UPDATE | FOR UPDATE); X = blocked
+[3.092] -- FOR KEY SHARE        . . . X
+[3.092] -- FOR SHARE            . . X X
+[3.092] -- FOR NO KEY UPDATE    . X X X
+[3.092] -- FOR UPDATE           X X X X
+[3.092] -- UPDATE v (non-key)   . X X X
+[3.092] -- UPDATE id = same value . X X X
+[3.092] -- UPDATE id = new value X X X X
+[3.092] -- DELETE               X X X X
+[3.092] -- cells that differ from Table 13.3: 0 of 16
+
+### statementModes [PostgreSQL 19]
+[0.002] admin NOTICE table "t" does not exist, skipping
+[0.003] admin NOTICE table "p" does not exist, skipping
+[0.003] admin NOTICE materialized view "mv" does not exist, skipping
+[0.032] -- SELECT * FROM t                                                                  => t:AccessShareLock
+[0.034] -- SELECT * FROM t FOR KEY SHARE                                                    => t:RowShareLock
+[0.036] -- SELECT * FROM t FOR UPDATE                                                       => t:RowShareLock
+[0.038] -- INSERT INTO t VALUES (2, 0, 1)                                                   => t:RowExclusiveLock
+[0.041] -- UPDATE t SET v = 1                                                               => t:RowExclusiveLock
+[0.042] -- DELETE FROM t WHERE id = 1                                                       => t:RowExclusiveLock
+[0.046] -- MERGE INTO t USING (SELECT 1 AS id) s ON t.id = s.id WHEN MATCHED THEN UPDATE SE => t:RowExclusiveLock
+[0.047] -- ANALYZE t                                                                        => t:ShareUpdateExclusiveLock
+[0.050] -- COMMENT ON TABLE t IS $$x$$                                                      => t:ShareUpdateExclusiveLock
+[0.053] -- CREATE INDEX ON t (v)                                                            => t:ShareLock
+[0.055] -- CREATE TRIGGER tr BEFORE INSERT ON t FOR EACH ROW EXECUTE FUNCTION trg()         => t:ShareRowExclusiveLock
+[0.058] -- ALTER TABLE t ADD CONSTRAINT fk FOREIGN KEY (pid) REFERENCES p (id) NOT VALID    => p:AccessShareLock,ShareRowExclusiveLock  t:AccessShareLock,ShareRowExclusiveLock
+[0.061] -- ALTER TABLE t ADD CONSTRAINT ck CHECK (v >= 0) NOT VALID                         => t:AccessExclusiveLock
+[0.063] -- ALTER TABLE t ADD COLUMN c int                                                   => t:AccessExclusiveLock
+[0.064] -- ALTER TABLE t ALTER COLUMN v SET DEFAULT 5                                       => t:AccessExclusiveLock
+[0.065] -- TRUNCATE t                                                                       => t:AccessExclusiveLock,ShareLock
+[0.067] -- LOCK TABLE t                                                                     => t:AccessExclusiveLock
+[0.071] -- REFRESH MATERIALIZED VIEW CONCURRENTLY mv                                        => mv:AccessShareLock,ExclusiveLock,RowExclusiveLock  t:AccessShareLock
+[0.074] -- REFRESH MATERIALIZED VIEW mv                                                     => mv:AccessExclusiveLock,ExclusiveLock,ShareLock  t:AccessShareLock
+[0.488] -- VACUUM t                                                                         => requests on t: ShareUpdateExclusiveLock(waiting); result ok
+[0.900] -- VACUUM FULL t                                                                    => requests on t: AccessExclusiveLock(waiting); result ok
+[1.311] -- CREATE INDEX CONCURRENTLY t_v_cc ON t (v)                                        => requests on t: ShareUpdateExclusiveLock(waiting); result ok
+[1.732] -- REINDEX TABLE CONCURRENTLY t                                                     => requests on t: ShareUpdateExclusiveLock(waiting); result ok
+[2.140] -- REPACK t                                                                         => requests on t: AccessExclusiveLock(waiting); result ok
+[2.341] -- LOCK TABLE outside a transaction block => ERROR 25P01 LOCK TABLE can only be used in transaction blocks
+
+### savepointReleasesLocks [PostgreSQL 19]
+[0.000] admin NOTICE table "t" does not exist, skipping
+[0.010] S1 connected pid=200 db=postgres
+[0.013] S2 connected pid=201 db=postgres
+[0.013→0.013] S2 SET lock_timeout = '300ms' -> SET   (0.000s)
+[0.013→0.013] S1 BEGIN -> BEGIN   (0.000s)
+[0.013→0.014] S1 SAVEPOINT a -> SAVEPOINT   (0.001s)
+[0.014→0.015] S1 LOCK TABLE t IN ACCESS EXCLUSIVE MODE -> LOCK   (0.001s)
+[0.015→0.016] S1 SELECT * FROM t WHERE id = 1 FOR UPDATE -> SELECT 1 [{"id":1,"v":0}] (0.001s)
+[0.016→0.318] S2 S2 SELECT count(*) FROM t (before ROLLBACK TO) -> ERROR 55P03 canceling statement due to lock timeout (0.302s)
+[0.318→0.318] S1 ROLLBACK TO SAVEPOINT a -> ROLLBACK   (0.000s)
+[0.318→0.319] S2 S2 SELECT count(*) FROM t (after ROLLBACK TO) -> SELECT 1 [{"count":"1"}] (0.001s)
+[0.319→0.325] S2 UPDATE t SET v = 1 WHERE id = 1 -> UPDATE 1  (0.006s)
+[0.325→0.328] S1 COMMIT -> COMMIT   (0.003s)
+
+### logLockWaits [PostgreSQL 19]
+[0.011] S1 connected pid=203 db=postgres
+[0.014] S2 connected pid=204 db=postgres
+[0.014→0.015] S2 SHOW log_lock_waits -> SHOW  [{"log_lock_waits":"on"}] (0.001s)
+[0.015→0.016] S2 SET log_lock_waits = on -> SET   (0.001s)
+[0.016→0.016] S2 SET deadlock_timeout = '300ms' -> SET   (0.000s)
+[0.016→0.017] S1 BEGIN -> BEGIN   (0.001s)
+[0.017→0.017] S1 SELECT * FROM t WHERE id = 1 FOR UPDATE -> SELECT 1 [{"id":1}] (0.000s)
+[0.017] -- marker pid S2=204
+[0.818→0.822] S1 COMMIT -> COMMIT   (0.004s)
+[0.017→0.825] S2 UPDATE t SET id = 1 WHERE id = 1 -> UPDATE 1  (0.808s)
+[0.825→0.826] S2 SELECT count(*) FROM pg_settings WHERE name = 'log_lock_failures' -> SELECT 1 [{"count":"1"}] (0.001s)
+[0.826→0.826] S2 SET log_lock_failures = on -> SET   (0.000s)
+[0.826→0.827] S1 BEGIN -> BEGIN   (0.001s)
+[0.827→0.827] S1 SELECT * FROM t WHERE id = 1 FOR UPDATE -> SELECT 1 [{"id":1}] (0.000s)
+[0.827→0.828] S2 SELECT * FROM t WHERE id = 1 FOR UPDATE NOWAIT -> ERROR 55P03 could not obtain lock on row in relation "t" (0.001s)
+[0.828→0.829] S1 ROLLBACK -> ROLLBACK   (0.001s)

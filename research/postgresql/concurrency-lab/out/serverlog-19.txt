@@ -1,0 +1,123 @@
+[156] LOG:  process 156 still waiting for AccessExclusiveLock on relation 16585 of database 5 after 1005.104 ms
+[156] DETAIL:  Process holding the lock: 155. Wait queue: 156, 157.
+[156] CONTEXT:  waiting for AccessExclusiveLock on relation 16585 of database 5
+[156] STATEMENT:  ALTER TABLE q ADD COLUMN c int
+[157] LOG:  process 157 still waiting for AccessShareLock on relation 16585 of database 5 after 1002.731 ms at character 22
+[157] DETAIL:  Process holding the lock: 155. Wait queue: 156, 157.
+[157] CONTEXT:  waiting for AccessShareLock on relation 16585 of database 5
+[157] STATEMENT:  SELECT count(*) FROM q
+[156] LOG:  process 156 acquired AccessExclusiveLock on relation 16585 of database 5 after 2006.433 ms
+[156] CONTEXT:  waiting for AccessExclusiveLock on relation 16585 of database 5
+[156] STATEMENT:  ALTER TABLE q ADD COLUMN c int
+[157] LOG:  process 157 acquired AccessShareLock on relation 16585 of database 5 after 1708.222 ms at character 22
+[157] CONTEXT:  waiting for AccessShareLock on relation 16585 of database 5
+[157] STATEMENT:  SELECT count(*) FROM q
+[156] ERROR:  canceling statement due to lock timeout
+[161] ERROR:  deadlock detected
+[161] DETAIL:  Process 161 waits for ShareLock on transaction 810; blocked by process 160.
+	Process 160 waits for ShareLock on transaction 811; blocked by process 161.
+	Process 161: UPDATE accounts SET balance = balance - 100.00 WHERE acctnum = 11111
+[161] LOG:  process 161 still waiting for ShareLock on transaction 812 after 1002.031 ms
+[161] DETAIL:  Process holding the lock: 160. Wait queue: 161.
+[161] CONTEXT:  waiting for ShareLock on transaction 812
+	while updating tuple (0,3) in relation "accounts"
+[161] LOG:  process 161 acquired ShareLock on transaction 812 after 1503.903 ms
+[161] CONTEXT:  waiting for ShareLock on transaction 812
+	while updating tuple (0,3) in relation "accounts"
+[161] STATEMENT:  UPDATE accounts SET balance = balance + 100.00 WHERE acctnum = 11111
+[183] LOG:  process 183 still waiting for ShareLock on transaction 842 after 301.584 ms
+[183] DETAIL:  Process holding the lock: 182. Wait queue: 183.
+[183] CONTEXT:  waiting for ShareLock on transaction 842
+	while updating tuple (0,2) in relation "t"
+[183] LOG:  process 183 acquired ShareLock on transaction 842 after 802.777 ms
+[183] CONTEXT:  waiting for ShareLock on transaction 842
+	while updating tuple (0,2) in relation "t"
+[183] STATEMENT:  UPDATE t SET id = 1 WHERE id = 1
+[183] LOG:  process 183 could not obtain ShareLock on transaction 844
+[183] DETAIL:  Process holding the lock: 182, Wait queue: .
+[183] STATEMENT:  SELECT * FROM t WHERE id = 1 FOR UPDATE NOWAIT
+[183] ERROR:  could not obtain lock on row in relation "t"
+[204] LOG:  process 204 still waiting for ShareLock on transaction 911 after 301.077 ms
+[204] DETAIL:  Process holding the lock: 203. Wait queue: 204.
+[204] CONTEXT:  waiting for ShareLock on transaction 911
+	while updating tuple (0,1) in relation "t"
+[204] LOG:  process 204 acquired ShareLock on transaction 911 after 803.927 ms
+[204] CONTEXT:  waiting for ShareLock on transaction 911
+	while updating tuple (0,1) in relation "t"
+[204] STATEMENT:  UPDATE t SET id = 1 WHERE id = 1
+[204] LOG:  process 204 could not obtain ShareLock on transaction 913
+[204] DETAIL:  Process holding the lock: 203, Wait queue: .
+[204] STATEMENT:  SELECT * FROM t WHERE id = 1 FOR UPDATE NOWAIT
+[204] ERROR:  could not obtain lock on row in relation "t"
+[236] LOG:  process 236 still waiting for ExclusiveLock on advisory lock [5,80259,1214360990,2] after 1005.125 ms
+[236] DETAIL:  Process holding the lock: 235. Wait queue: 236.
+[236] CONTEXT:  waiting for ExclusiveLock on advisory lock [5,80259,1214360990,2]
+[236] STATEMENT:  SELECT pg_advisory_xact_lock($1, hashtext(key)) FROM (SELECT UNNEST($2::text[]) AS key ORDER BY 1) sorted_keys
+[236] LOG:  process 236 acquired ExclusiveLock on advisory lock [5,80259,1214360990,2] after 2309.725 ms
+[236] CONTEXT:  waiting for ExclusiveLock on advisory lock [5,80259,1214360990,2]
+[236] STATEMENT:  SELECT pg_advisory_xact_lock($1, hashtext(key)) FROM (SELECT UNNEST($2::text[]) AS key ORDER BY 1) sorted_keys
+[241] LOG:  process 241 still waiting for ExclusiveLock on advisory lock [5,80259,1214360990,2] after 1004.124 ms
+[241] DETAIL:  Process holding the lock: 239. Wait queue: 241.
+[241] CONTEXT:  waiting for ExclusiveLock on advisory lock [5,80259,1214360990,2]
+[241] STATEMENT:  SELECT pg_advisory_xact_lock($1, hashtext(key)) FROM (SELECT UNNEST($2::text[]) AS key ORDER BY 1) sorted_keys
+[241] LOG:  process 241 acquired ExclusiveLock on advisory lock [5,80259,1214360990,2] after 2000.725 ms
+[241] CONTEXT:  waiting for ExclusiveLock on advisory lock [5,80259,1214360990,2]
+[241] STATEMENT:  SELECT pg_advisory_xact_lock($1, hashtext(key)) FROM (SELECT UNNEST($2::text[]) AS key ORDER BY 1) sorted_keys
+[241] LOG:  process 241 still waiting for ExclusiveLock on advisory lock [5,80259,448166193,2] after 1002.826 ms
+[241] DETAIL:  Process holding the lock: 240. Wait queue: 241.
+[241] CONTEXT:  waiting for ExclusiveLock on advisory lock [5,80259,448166193,2]
+[241] STATEMENT:  SELECT pg_advisory_xact_lock($1, hashtext(key)) FROM (SELECT UNNEST($2::text[]) AS key ORDER BY 1) sorted_keys
+[241] LOG:  process 241 acquired ExclusiveLock on advisory lock [5,80259,448166193,2] after 2002.106 ms
+[241] CONTEXT:  waiting for ExclusiveLock on advisory lock [5,80259,448166193,2]
+[241] STATEMENT:  SELECT pg_advisory_xact_lock($1, hashtext(key)) FROM (SELECT UNNEST($2::text[]) AS key ORDER BY 1) sorted_keys
+[241] LOG:  process 241 still waiting for ExclusiveLock on advisory lock [5,80259,1214360990,2] after 1000.587 ms
+[241] DETAIL:  Process holding the lock: 239. Wait queue: 241.
+[241] CONTEXT:  waiting for ExclusiveLock on advisory lock [5,80259,1214360990,2]
+[241] STATEMENT:  SELECT pg_advisory_xact_lock($1, hashtext(key)) FROM (SELECT UNNEST($2::text[]) AS key ORDER BY 1) sorted_keys
+[245] LOG:  process 245 still waiting for ExclusiveLock on advisory lock [5,80259,1214360990,2] after 1003.176 ms
+[245] DETAIL:  Process holding the lock: 243. Wait queue: 245.
+[245] CONTEXT:  waiting for ExclusiveLock on advisory lock [5,80259,1214360990,2]
+[245] STATEMENT:  SELECT pg_advisory_xact_lock($1, hashtext($2))
+[245] LOG:  process 245 acquired ExclusiveLock on advisory lock [5,80259,1214360990,2] after 2515.588 ms
+[245] CONTEXT:  waiting for ExclusiveLock on advisory lock [5,80259,1214360990,2]
+[245] STATEMENT:  SELECT pg_advisory_xact_lock($1, hashtext($2))
+[248] ERROR:  canceling statement due to lock timeout
+[268] ERROR:  deadlock detected
+[268] DETAIL:  Process 268 waits for ExclusiveLock on advisory lock [5,80259,3702732912,2]; blocked by process 269.
+	Process 269 waits for ExclusiveLock on advisory lock [5,80259,2222917837,2]; blocked by process 268.
+	Process 268: SELECT pg_advisory_xact_lock($1, hashtext($2))
+[268] ERROR:  deadlock detected
+[268] DETAIL:  Process 268 waits for ExclusiveLock on advisory lock [5,80259,3702732912,2]; blocked by process 269.
+	Process 269 waits for ExclusiveLock on advisory lock [5,80259,2222917837,2]; blocked by process 268.
+	Process 268: SELECT pg_advisory_xact_lock($1, hashtext(key)) FROM (SELECT UNNEST($2::text[]) AS key ORDER BY 1) sorted_keys
+[269] LOG:  process 269 acquired ExclusiveLock on advisory lock [5,80259,2222917837,2] after 50.138 ms
+[269] CONTEXT:  waiting for ExclusiveLock on advisory lock [5,80259,2222917837,2]
+[269] STATEMENT:  SELECT pg_advisory_xact_lock($1, hashtext(key)) FROM (SELECT UNNEST($2::text[]) AS key ORDER BY 1) sorted_keys
+[268] LOG:  process 268 detected deadlock while waiting for ExclusiveLock on advisory lock [5,80259,3702732912,2] after 50.029 ms
+[268] ERROR:  deadlock detected
+[268] DETAIL:  Process 268 waits for ExclusiveLock on advisory lock [5,80259,3702732912,2]; blocked by process 269.
+	Process 269 waits for ExclusiveLock on advisory lock [5,80259,2222917837,2]; blocked by process 268.
+	Process 268: SELECT pg_advisory_xact_lock($1, hashtext(key)) FROM (SELECT UNNEST($2::text[]) AS key ORDER BY 1) sorted_keys
+[269] LOG:  process 269 acquired ExclusiveLock on advisory lock [5,80259,2222917837,2] after 50.115 ms
+[269] CONTEXT:  waiting for ExclusiveLock on advisory lock [5,80259,2222917837,2]
+[269] STATEMENT:  SELECT pg_advisory_xact_lock($1, hashtext(key)) FROM (SELECT UNNEST($2::text[]) AS key ORDER BY 1) sorted_keys
+[278] ERROR:  canceling statement due to lock timeout
+[299] LOG:  process 299 still waiting for ExclusiveLock on advisory lock [5,0,7,1] after 1001.604 ms
+[299] DETAIL:  Process holding the lock: 298. Wait queue: 299, 300.
+[299] CONTEXT:  waiting for ExclusiveLock on advisory lock [5,0,7,1]
+[299] STATEMENT:  SELECT pg_advisory_xact_lock(7)
+[299] LOG:  process 299 acquired ExclusiveLock on advisory lock [5,0,7,1] after 1007.827 ms
+[299] CONTEXT:  waiting for ExclusiveLock on advisory lock [5,0,7,1]
+[299] STATEMENT:  SELECT pg_advisory_xact_lock(7)
+[300] LOG:  process 300 still waiting for ShareLock on advisory lock [5,0,7,1] after 1002.910 ms
+[300] DETAIL:  Process holding the lock: 299. Wait queue: 300.
+[300] CONTEXT:  waiting for ShareLock on advisory lock [5,0,7,1]
+[300] STATEMENT:  SELECT pg_advisory_xact_lock_shared(7)
+[300] LOG:  process 300 acquired ShareLock on advisory lock [5,0,7,1] after 1007.912 ms
+[300] CONTEXT:  waiting for ShareLock on advisory lock [5,0,7,1]
+[300] STATEMENT:  SELECT pg_advisory_xact_lock_shared(7)
+[306] WARNING:  SET LOCAL can only be used in transaction blocks
+[324] ERROR:  deadlock detected
+[324] DETAIL:  Process 324 waits for ShareLock on transaction 2570; blocked by process 325.
+	Process 325 waits for ShareLock on transaction 2569; blocked by process 324.
+	Process 324: UPDATE acc SET bal = bal + 1 WHERE id = 1
