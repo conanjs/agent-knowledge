@@ -149,7 +149,7 @@ func Old() int
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-12-01: packages `lib`, `client`, `emb` and `opts` in one module, `lib` edited to "version 2" and rebuilt, staticcheck 2026.2.2. [^lab]
 - [Go Doc Comments](https://go.dev/doc/comment) — Go team, living. Rank 1. Backs: `GB-A6`. [^doc-comment]
-- [Staticcheck checks](https://staticcheck.dev/docs/checks/) — Staticcheck project, living. Rank 1. Backs: `GB-A6` (SA1019). [^staticcheck]
+- [Checks](https://staticcheck.dev/docs/checks/) — Staticcheck project, living. Rank 1. Backs: `GB-A6` (SA1019). [^staticcheck]
 - [Keeping Your Modules Compatible](https://go.dev/blog/module-compatibility) — Jean Barkhuysen and Jonathan Amsterdam, Go blog, 2020. Rank 4. Backs: `GB-A1`, `GB-A2`, `GB-A3`. [^blog-compat]
 - [Go Style Decisions](https://google.github.io/styleguide/go/decisions) — Google, living. Rank 4. Backs: `GB-A1` (interfaces belong to the consumer; accept interfaces, return concrete types). [^google-decisions]
 

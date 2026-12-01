@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: subtopic
 topic: go/tooling
-last-updated: 2026-11-24
+last-updated: 2026-12-01
 ---
 
 # Go tooling: testing, debugging, vulnerability scanning and the go command

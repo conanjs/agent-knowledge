@@ -262,7 +262,7 @@ _, err := dec.Token() // ]
 - [Go 1.22 Release Notes](https://go.dev/doc/go1.22) — Go team, 2024. Rank 1. Backs: `GB-P11` (shrinking `slices` functions zero the tail). [^go122]
 - [Go 1.26 Release Notes](https://go.dev/doc/go1.26) — Go team, 2026. Rank 1. Backs: `GB-P1` (more slice backing stores on the stack, `variablemakehash`). [^go126]
 - [Go 1.27 Release Notes](https://go.dev/doc/go1.27) — Go team, 2026. Rank 1. Backs: `GB-P15` (`encoding/json` on the v2 implementation, `GOEXPERIMENT=nojsonv2`). [^go127]
-- [Staticcheck checks](https://staticcheck.dev/docs/checks/) — Staticcheck project, living. Rank 1. Backs: `GB-P7` (SA6002). [^staticcheck]
+- [Checks](https://staticcheck.dev/docs/checks/) — Staticcheck project, living. Rank 1. Backs: `GB-P7` (SA6002). [^staticcheck]
 
 ## Related
 - `go/runtime/memory-allocation-and-gc.md` — escape analysis, size classes, the collector.

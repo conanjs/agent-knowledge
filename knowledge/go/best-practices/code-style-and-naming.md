@@ -63,6 +63,7 @@ How to read the **Applies** column: `always` (use it by default; the better form
 ### `GB-S2` One receiver name per type, never `this` or `self`
 **Prefer:** `func (c *Client) Do()`, `func (c *Client) Close()`.
 **Avoid:** `func (this *Client) Do()`, `func (self *Client) Close()`, a third method using `cl`.
+**Why:** staticcheck's ST1006 asks that a receiver name reflect the type's identity rather than a generic `this` or `self`, and ST1016 asks that methods on one type use the same receiver name ✅[^staticcheck-checks]; one short name reads the same in every method.
 **Evidence:** default checks: `receiver name should be a reflection of its identity; don't use generic names such as "this" or "self" (ST1006)` on two methods; with ST1016: `methods on the same type should have the same receiver name (seen 1x "c", 1x "self", 1x "this")` ✅[^lab].
 **Exceptions:** none.
 **Check it:** ST1006 (default) and ST1016 (opt-in).
@@ -124,11 +125,12 @@ defer f.Close()
 - Avoid `util`/`common`/`misc` packages, and keep the success path unindented.
 
 ## Verification status
-- Verified: 23 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 24 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-11-30, with staticcheck 2026.2.2, revive v1.17.1 and goimports from `golang.org/x/tools` v0.53.0 installed through the module proxy. [^lab]
 - [Effective Go](https://go.dev/doc/effective_go) — Go team, living. Rank 1. Backs: `GB-S6`. [^effective-go]
+- [Checks](https://staticcheck.dev/docs/checks/) — Staticcheck project, living. Rank 1. Backs: `GB-S2` (ST1006, ST1016). [^staticcheck-checks]
 - [Configuration](https://staticcheck.dev/docs/configuration/) — Staticcheck project, living. Rank 1. Backs: Summary, `GB-S1` (default checks, initialisms list). [^staticcheck-config]
 - [Package names](https://go.dev/blog/package-names) — Sameer Ajmani, Go blog, 2015. Rank 4. Backs: `GB-S5`. [^blog-package-names]
 

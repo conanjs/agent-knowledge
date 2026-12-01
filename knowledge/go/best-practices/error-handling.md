@@ -185,8 +185,8 @@ if qe, ok := errors.AsType[*QueryError](err); ok { … }
 - [Package context](https://pkg.go.dev/context) — Go team, Go 1.27. Rank 1. Backs: `GB-E5`. [^context-pkg]
 - [Package regexp](https://pkg.go.dev/regexp) — Go team, Go 1.27. Rank 1. Backs: `GB-E6`. [^regexp-pkg]
 - [Package runtime/debug](https://pkg.go.dev/runtime/debug) — Go team, Go 1.27. Rank 1. Backs: `GB-E7`. [^debug-pkg]
-- [errcheck README](https://github.com/kisielk/errcheck/blob/v1.30.0/README.md) — errcheck project, v1.30.0. Rank 1. Backs: `GB-E1`. [^errcheck]
-- [Staticcheck checks](https://staticcheck.dev/docs/checks/) — Staticcheck project, living. Rank 1. Backs: `GB-E1` (SA4006), `GB-E2` (ST1005). [^staticcheck]
+- [errcheck README.md at v1.30.0](https://github.com/kisielk/errcheck/blob/v1.30.0/README.md) — errcheck project, v1.30.0. Rank 1. Backs: `GB-E1`. [^errcheck]
+- [Checks](https://staticcheck.dev/docs/checks/) — Staticcheck project, living. Rank 1. Backs: `GB-E1` (SA4006), `GB-E2` (ST1005). [^staticcheck]
 
 ## Related
 - `go/errors/errors-and-wrapping.md` — the mechanics.

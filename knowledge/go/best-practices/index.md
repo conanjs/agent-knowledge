@@ -7,7 +7,7 @@ last-updated: 2026-12-01
 
 # Go best practices
 
-Practices for writing production Go, in small catalogs. Each practice names the situation in the code, what to prefer, when it matters and its evidence: a run in the Go 1.27.4 lab of this knowledge base, or a statement of an official source. Not covered: how the language and runtime work (the other `go/` subtopics explain that, and these catalogs link to them).
+93 practices for writing production Go, in nine catalogs with practice ids (`GB-C` concurrency, `GB-E` errors, `GB-T` testing, `GB-P` performance, `GB-O` services, `GB-X` security, `GB-L` tooling and CI, `GB-S` style, `GB-A` API design). Each practice names the situation in the code, what to prefer, when it matters and its evidence: a run in the Go 1.27.4 lab of this knowledge base, or a statement of an official source. Each catalog also lists the practices that existing `go/` docs already state, with a link, instead of repeating them. Most lab evidence is exact (allocation counts, compiler and tool output, connection counts); the timings come from one busy Apple M2 laptop and are quoted as ratios. Not covered: how the language and runtime work (the other `go/` subtopics explain that, and these catalogs link to them).
 
 ## Docs
 | Doc | Type | Summary | Status |
@@ -26,4 +26,5 @@ Practices for writing production Go, in small catalogs. Each practice names the 
 - [Effective Go](https://go.dev/doc/effective_go) — Go team, living. Backs: subtopic scope.
 
 ## Related
-- `go/learning-path.md` — where the language itself is taught, before these practices.
+- `go/learning-path.md` — where the language itself is taught, before these practices (stage 14 reads these catalogs).
+- `javascript/best-practices/` — the same kind of catalogs for JavaScript and TypeScript.

@@ -169,6 +169,7 @@ srv.Shutdown(shutdownCtx) // 1. stop taking work, drain requests
 db.Close()                // 2. then close what requests used
 ```
 **Avoid:** `defer db.Close()` in `main` above a `Shutdown` that runs later, or closing pools from a signal handler.
+**Why:** `Shutdown` waits for active connections to return to idle ✅[^http-pkg], so handlers still use the database until it returns; a dependency closed earlier fails those requests.
 **Evidence:** with a request in flight: database closed first — at 60 ms `db.Close: <nil>`, at 210 ms the handler logged `query failed: sql: database is closed` and the client got `500 "internal error"`; server first — `Shutdown` returned after the request, then `db.Close`, and the client got `200 "order total 42"`. Three runs, same results ✅[^lab].
 **Exceptions:** none.
 **Check it:** read `main`: deferred closes run in reverse order of their `defer` lines, so `defer db.Close()` must come before (above) the code that waits for `Shutdown`.
@@ -252,7 +253,7 @@ if err := rc.Flush(); err != nil { … }
 - Give `ResponseWriter` wrappers an `Unwrap` method, and bound handler work with context deadlines, not `WriteTimeout` alone.
 
 ## Verification status
-- Verified: 47 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 48 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-12-01, most programs three times; servers and clients ran in one container, with Docker `--cpus`/`--memory` for the container-limit runs. [^lab]
@@ -263,7 +264,7 @@ if err := rc.Flush(); err != nil { … }
 - [Package expvar](https://pkg.go.dev/expvar) — Go team, Go 1.27. Rank 1. Backs: `GB-O5` (`cmdline`, `memstats`). [^expvar-pkg]
 - [Package runtime/debug](https://pkg.go.dev/runtime/debug) — Go team, Go 1.27. Rank 1. Backs: `GB-O9`, `GB-O10`. [^debug-pkg]
 - [Go 1.24 Release Notes](https://go.dev/doc/go1.24) — Go team, 2025. Rank 1. Backs: `GB-O9` (VCS version, `+dirty`, `-buildvcs=false`). [^go124]
-- [Exponential Backoff And Jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/) — Marc Brooker, AWS Architecture Blog, 2015. Rank 4. Backs: `GB-O8` ("full jitter"). [^aws-jitter]
+- [Exponential Backoff and Jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/) — Marc Brooker, AWS Architecture Blog, 2015. Rank 4. Backs: `GB-O8` ("full jitter"). [^aws-jitter]
 
 ## Related
 - `go/standard-library/net-http.md` — handlers, timeouts, bodies and `Shutdown`.

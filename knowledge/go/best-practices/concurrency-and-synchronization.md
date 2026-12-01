@@ -70,6 +70,7 @@ How to read the **Applies** column: `always` (the better form is as clear as the
 ### `GB-C1` Pick the primitive by the problem
 **Prefer:** the table in `go/concurrency/synchronization-deep-dive.md` §1.2: an invariant over several fields → `Mutex`; one counter or flag → atomic; ownership transfer and cancellation → channel and `select`; "it happened" once → `close(ch)`; rare replacement of read-mostly data → `atomic.Pointer`; capped parallelism → worker pool; capped rate → `rate.Limiter`.
 **Why:** the package documentation says most `sync` types are for low-level code and higher-level synchronization is better done with channels ✅[^sync-pkg], while Effective Go adds that a reference count may be best done with a mutex around an integer ✅[^effective-go]. Neither is a universal default; the measured costs in this catalog differ by up to 40× for the same job ✅[^lab].
+**Evidence:** on the same problem the measured designs differed by up to 40×: 250 to 279 ns per task with one goroutine each against 6.5 ns in batches (`GB-C11`), and 0.16 ns against 52.8 ns per configuration read (`GB-C5`) ✅[^lab].
 **Exceptions:** code that is not hot: choose the primitive that makes the invariant easiest to read.
 **Check it:** for each shared variable, name the primitive that guards it in a comment next to it.
 **Mechanism:** `go/concurrency/synchronization-deep-dive.md` §2–§3.
@@ -279,7 +280,7 @@ o.Total += 1 // the receiver may be writing o.Total now
 - Look at the mutex and block profiles before redesigning around a lock.
 
 ## Verification status
-- Verified: 67 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 68 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-12-01, with `golang.org/x/sync` v0.25.0, `golang.org/x/time` v0.16.0 and benchstat `v0.0.0-20261117185222-4febdb082b2c`; the programs and outputs are described in `go/concurrency/synchronization-deep-dive.md` §4. [^lab]

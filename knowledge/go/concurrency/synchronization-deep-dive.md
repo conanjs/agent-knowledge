@@ -14,7 +14,7 @@ ranked-sources: true
 # Go synchronization deep dive: inside the primitives, what they cost, and a recipe per problem
 
 ## Summary
-**TL;DR:** Every Go synchronization primitive ends in the same few mechanisms: an atomic instruction for the fast path, a short spin, and a runtime semaphore that parks the goroutine when it must wait ✅[^mutex-src] ✅[^sema-src]. What a primitive costs depends far more on how many goroutines touch the same memory than on the primitive: in the lab one shared atomic counter took 4.4 ns per increment on 1 CPU and 19 ns on 8, while per-goroutine counters merged at the end stayed near 1 ns, and a channel-owned counter took 128 to 164 ns ✅[^lab]. The cheapest correct design shares nothing on the hot path (sharding, read-copy-update with `atomic.Pointer`, batching), and the right primitive is chosen by problem, not by habit.
+**TL;DR:** Go's synchronization primitives are built from the same few mechanisms: an atomic instruction for the fast path, a short spin (in `Mutex` only), and parking the goroutine when it must wait, through a runtime semaphore keyed by address for `Mutex`, `RWMutex` and `WaitGroup`, or through the wait queues inside each channel ✅[^mutex-src] ✅[^sema-src] ✅[^chan-src]. What a primitive costs depends far more on how many goroutines touch the same memory than on the primitive: in the lab one shared atomic counter took 4.4 ns per increment on 1 CPU and 19 ns on 8, while per-goroutine counters merged at the end stayed near 1 ns, and a channel-owned counter took 128 to 164 ns ✅[^lab]. The cheapest correct design shares nothing on the hot path (sharding, read-copy-update with `atomic.Pointer`, batching), and the right primitive is chosen by problem, not by habit.
 **Use this when:** you choose between a mutex, a read-write lock, an atomic, a channel, `sync.Map`, sharding or a worker pool; a profile shows lock contention; you debug a deadlock, a lost wake-up or tail latency on a lock; you want to know what `sync.Mutex` does under contention.
 **Depth:** the layers from user code to the scheduler; `Mutex` normal and starvation modes with the constants of the Go 1.27.4 source; `RWMutex`, `WaitGroup`, `Once`, `Cond`, channels and `select`, `sync.Map`, `sync.Pool`, atomics down to arm64 instructions; twelve measured examples (counters, read-mostly maps, a read-write crossover, lock wait under contention, locks across I/O, lock-order deadlocks, broadcast and condition loops, tiny tasks, channel buffers, rate limiting, contention profiles, configuration swaps); a reference table per primitive; popular beliefs checked against the measurements.
 
@@ -31,7 +31,7 @@ ranked-sources: true
 | Handoff | The goroutine that releases a lock gives it directly to a chosen waiter | A cashier calling the next ticket number, so nobody can cut in |
 | Barging | A newly arriving goroutine takes a free lock ahead of a goroutine that was already waiting | Someone walking in and grabbing the room while the ticket holder stands up |
 | Starvation | A waiter loses to bargers again and again and waits far longer than everyone else | The ticket holder who never gets called |
-| Runtime semaphore | The runtime's sleep-and-wake-up service, keyed by a memory address, that every blocking `sync` type uses | A pager system: you sleep until the restaurant buzzes your pager |
+| Runtime semaphore | The runtime's sleep-and-wake-up service, keyed by a memory address, that `Mutex`, `RWMutex` and `WaitGroup` park on | A pager system: you sleep until the restaurant buzzes your pager |
 | Compare-and-swap (CAS) | One instruction that writes a new value only if the memory still holds the expected old value | "Change the price to 12 only if it still says 10" |
 | Read-copy-update (RCU) | Readers use the current version through one pointer; a writer builds a new copy and swaps the pointer | Printing a new menu and swapping it on the stand; diners keep reading their old copy |
 | Sharding | Splitting one hot value or map into many pieces that different goroutines use | Several checkout lanes instead of one |
@@ -115,7 +115,7 @@ The source states the trade-off: normal mode is "considerably better" for throug
 
 ### 3.4 `sync.Cond`
 
-- `Wait` unlocks `c.L`, parks, and locks `c.L` again before it returns; it returns only after `Broadcast` or `Signal` ✅[^sync-pkg].
+- `Wait` unlocks `c.L`, parks, and locks `c.L` again before it returns; it returns only after `Broadcast` or `Signal` ✅[^sync-pkg]. `Cond` parks on its own ticket list (`notifyList`, also in `runtime/sema.go`), not on the address-keyed semaphore ✅[^sema-src].
 - Because `c.L` is not held while the goroutine waits, the condition may be false again when `Wait` returns, so the documentation tells callers to wait in a `for !condition() { c.Wait() }` loop ✅[^sync-pkg].
 - A `Broadcast` that happens before a goroutine calls `Wait` is not remembered: the waiter blocks until the next one (§4.7).
 - The package documentation says that for many simple cases channels are better: `Broadcast` corresponds to closing a channel and `Signal` to a send ✅[^sync-pkg].
@@ -176,7 +176,7 @@ local++ /* then one n.Add(local) at the end */    // local count, merged once
 Medians of 10 runs ✅[^lab]. What it shows:
 - Every design that writes one shared word got slower as CPUs were added; the atomic stayed about 2 to 2.7 times cheaper than the mutex at every CPU count ✅[^lab].
 - The CAS loop retried 0.14 times per increment on 2 CPUs and 0.78 on 8 ✅[^lab]: hand-written CAS loops are slower than the built-in `Add` and get worse with contention.
-- Shards 8 bytes apart were no better than one atomic: neighbours share cache lines, so the writes still collide (false sharing, explained in `performance/hardware/false-sharing.md`). The same shards 128 bytes apart were 6 to 10 times cheaper than one atomic on 2 to 8 CPUs ✅[^lab].
+- Shards 8 bytes apart were no better than one atomic: neighbours share cache lines, so the writes still collide (false sharing, explained in `performance/hardware/false-sharing.md`). The same shards 128 bytes apart were 4.7 to 9.8 times cheaper than one atomic on 2 to 8 CPUs (11.5 ÷ 2.5, 16.8 ÷ 1.7, 19.2 ÷ 3.2) ✅[^lab].
 - The channel-owned counter was the slowest at every CPU count, with a spread of up to ±137% ✅[^lab]: each increment is a full handoff between goroutines.
 - No design allocated ✅[^lab].
 
@@ -419,7 +419,7 @@ The copying rules and the `go vet` checks for them are in `go/concurrency/sync-a
 - [sync/pool.go at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/sync/pool.go) — Go team, 2026. Rank 1. Backs: §3.7, §5.1 (per-P private and shared items, victim cache). [^pool-src]
 - [internal/runtime/atomic/atomic_arm64.s at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/internal/runtime/atomic/atomic_arm64.s) — Go team, 2026. Rank 1. Backs: §2 (the `ARM64HasATOMICS` check before the exclusive-load loop). [^atomic-asm-src]
 - [Package sync](https://pkg.go.dev/sync) — Go team, Go 1.27. Rank 1. Backs: §3.4, §3.6, §4.2, §4.7, §6.1, §6.2 (`Cond.Wait` loop, channels as `Cond` replacements, `sync.Map` cases). [^sync-pkg]
-- [Package pprof](https://pkg.go.dev/runtime/pprof) — Go team, Go 1.27. Rank 1. Backs: §4.11 (mutex-profile stacks are the end of the critical section). [^pprof]
+- [Package runtime/pprof](https://pkg.go.dev/runtime/pprof) — Go team, Go 1.27. Rank 1. Backs: §4.11 (mutex-profile stacks are the end of the critical section). [^pprof]
 - [Package time](https://pkg.go.dev/time) — Go team, Go 1.27. Rank 1. Backs: §4.10 (a ticker drops ticks for slow receivers). [^time-pkg]
 - [Package rate](https://pkg.go.dev/golang.org/x/time/rate) — Go team, v0.16.0. Rank 1. Backs: §4.10 (token bucket, initially full; `WaitN` errors when the wait would exceed the deadline). [^rate-pkg]
 - [The Go Memory Model](https://go.dev/ref/mem) — Go team, 2022. Rank 1. Backs: §3.8, §5.1, §6.1 (sequentially consistent atomics; what a send orders). [^mem]
