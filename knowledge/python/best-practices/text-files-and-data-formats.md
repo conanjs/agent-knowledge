@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 (python3.15), macOS 26.1 arm64 (APFS), lab of 2026-12-01", "Python 3.15 documentation and PEP 686 as served on 2026-12-01"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["CPython 3.15.2 (python3.15), macOS 26.1 arm64 (APFS), lab of 2026-12-01", "python:3.15.2-slim container re-run of 2026-12-02 for PY-T5 and PY-T11", "Python 3.15 documentation and PEP 686 as served on 2026-12-01 and 2026-12-02"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [python, best-practices, text, encoding, utf-8, pep-686, encodingwarning, unicode, csv, streaming, atomic-write, os-replace, tomllib, json, decimal, datetime, struct, casefold, normalization, resourcewarning, shutil]
 derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -42,9 +42,9 @@ Practices `PY-T1` to `PY-T13`, run in CPython 3.15.2 on 2026-12-01 on APFS (Appl
 | `PY-T8` | `Decimal(0.1)`; money held in floats; `round(x, 2)` on prices | `Decimal("0.10")` from strings; `quantize()` with an explicit rounding mode | always | A float converts to `Decimal` exactly, error included ✅[^decimal]; `Decimal(0.1)` showed 55 digits; `round(2.675, 2)` gave 2.67, `Decimal("2.675").quantize(…)` 2.68 ✅[^lab] |
 | `PY-T9` | `datetime.utcnow()`, `datetime.now()` stored as timestamps | `datetime.now(UTC)` and aware values everywhere; convert to local time only for display | always | `utcnow()` is deprecated since 3.12 ✅[^datetime]; it warned in the lab, and comparing naive with aware raised `TypeError` ✅[^lab] |
 | `PY-T10` | `struct.pack("ih", …)` for files or network messages | An explicit byte order: `"<ih"` (little-endian) or `">ih"` / `"!ih"` (network order) | always | Native mode uses the C compiler's sizes and alignment ✅[^struct]; `calcsize('@bi')` was 8, `calcsize('<bi')` 5 ✅[^lab] |
-| `PY-T11` | `a.lower() == b.lower()` on names, e-mail domains or search terms typed by people | `unicodedata.normalize("NFC", s).casefold()` on both sides; never on the part of an e-mail address before `@` | always | `casefold` is more aggressive than `lower` (`ß` matches `ss`) ✅[^stdtypes]; `lower()` failed and `casefold()` matched `Straße`/`STRASSE`; the NFC (composed) and NFD (decomposed) forms of `é` were unequal until normalized ✅[^lab]; the local part of a mailbox must be treated as case-sensitive ✅[^rfc5321] |
+| `PY-T11` | `a.lower() == b.lower()` on names, e-mail domains or search terms typed by people | `unicodedata.normalize("NFD", unicodedata.normalize("NFD", s).casefold())` on both sides, the Unicode HOWTO's recipe; never on the part of an e-mail address before `@` | always | `casefold` is more aggressive than `lower` (`ß` matches `ss`) ✅[^stdtypes], and can return a non-normalized string, so the HOWTO normalizes again ✅[^unicode-howto]; `lower()` failed and `casefold()` matched `Straße`/`STRASSE`; the NFC (composed) and NFD (decomposed) forms of `é` were unequal until normalized ✅[^lab]; the local part of a mailbox must be treated as case-sensitive ✅[^rfc5321] |
 | `PY-T12` | `data = open(path).read()` with no `with` | `with open(path, encoding="utf-8") as f:` or `Path.read_text(encoding=...)`; run tests with `-X dev` | always | Development mode shows `ResourceWarning` ✅[^devmode]; the unclosed file warned only under `-X dev` ✅[^lab] |
-| `PY-T13` | Copying files by reading them into memory and writing them back | `shutil.copyfile`, `copy2` or `copyfileobj` | large data | Since 3.8 these may use efficient, platform-specific copy operations ✅[^shutil]; documentation only, not timed in the lab |
+| `PY-T13` | Copying files by reading them into memory and writing them back | `shutil.copyfile`, `copy2` or `copyfileobj` | large data | Since 3.8 `copyfile`, `copy` and `copy2` may use efficient, platform-specific copy operations, and `copyfileobj` reads in chunks ✅[^shutil]; documentation only, not timed in the lab |
 
 ## Lookup notes
 ### `PY-T1` Name the encoding
@@ -75,7 +75,7 @@ with os.fdopen(fd, "w", encoding="utf-8") as f: f.write(data); f.flush(); os.fsy
 os.replace(tmp, target)
 ```
 **Avoid:** `open(target, "w").write(data)` for a file other processes read
-**Why:** opening with `"w"` empties the file first, so a reader can see an empty or half-written file; `os.replace` renames the finished file over the old one, which is atomic on POSIX systems ✅[^os]. A reader thread saw 325 torn files in 370 reads during in-place overwrites, and 0 in 81 with `os.replace` ✅[^lab]. The temporary file must be in the same folder (the same file system), or the rename is not atomic. `fsync` makes the new content durable before the switch.
+**Why:** opening with `"w"` empties the file first, so a reader can see an empty or half-written file; `os.replace` renames the finished file over the old one, which is atomic on POSIX systems ✅[^os]. A reader thread saw 325 torn files in 370 reads during in-place overwrites, and 0 in 81 with `os.replace` ✅[^lab]. The temporary file must be in the same folder (the same file system): across file systems `os.replace` may fail ✅[^os], and in the container it raised `OSError: [Errno 18] Invalid cross-device link` and left the target unchanged ✅[^rerun]. `fsync` makes the new content durable before the switch.
 **Exceptions:** `mkstemp` creates the file readable and writable only by its creator ✅[^tempfile], so the replaced file loses the old one's permission bits unless you copy them first with `shutil.copymode(target, tmp)` ✅[^shutil]. The lab checked what concurrent readers see, not what survives a power cut.
 
 ### `PY-T6` TOML in binary mode
@@ -104,9 +104,9 @@ os.replace(tmp, target)
 **Why:** native mode uses the C compiler's sizes and alignment and the machine's byte order ✅[^struct]: `"@bi"` packed into 8 bytes with padding, `"<bi"` into 5, and `">I"` and `"<I"` put the same 1 at opposite ends ✅[^lab]. The same file read on another architecture could be misread.
 
 ### `PY-T11` Compare people's text after normalization
-**Prefer:** `def key(s): return unicodedata.normalize("NFC", s).casefold()` and compare `key(a) == key(b)`
+**Prefer:** `def key(s): return unicodedata.normalize("NFD", unicodedata.normalize("NFD", s).casefold())` and compare `key(a) == key(b)`
 **Avoid:** `a.lower() == b.lower()`; raw `==` on text typed on different devices
-**Why:** `casefold()` removes more case distinctions than `lower()`, for example `ß` against `ss` ✅[^stdtypes]; `"Straße"` and `"STRASSE"` matched only after `casefold()` ✅[^lab]. An `é` typed as one code point (NFC) and as `e` plus a combining accent (NFD) looked identical but compared unequal until normalized ✅[^lab]. Details: `python/data-structures/strings-bytes-and-formatting.md`.
+**Why:** `casefold()` removes more case distinctions than `lower()`, for example `ß` against `ss` ✅[^stdtypes]; `"Straße"` and `"STRASSE"` matched only after `casefold()` ✅[^lab]. An `é` typed as one code point (NFC) and as `e` plus a combining accent (NFD) looked identical but compared unequal until normalized ✅[^lab]. Decompose before folding and normalize again after it, as the HOWTO does, because `casefold()` can return a non-normalized string ✅[^unicode-howto]. The order matters: `"\u03b1\u0342\u0345"` (`ᾷ`) and `"\u0391\u0342\u0345"` gave different keys with `normalize("NFC", s).casefold()`, still different with a second NFC after `casefold()`, and equal keys with the recipe above ✅[^rerun]. Details: `python/data-structures/strings-bytes-and-formatting.md`.
 **Exceptions:** an e-mail address is not one piece of text: its domain is case-insensitive, but RFC 5321 says the local part before `@` must be treated as case-sensitive (some hosts deliver `smith` and `Smith` to different people) ✅[^rfc5321]. Casefold the domain only, unless your own system defines its user names as case-insensitive.
 
 ### `PY-T12` Close files with `with`
@@ -117,7 +117,7 @@ os.replace(tmp, target)
 ### `PY-T13` Copy with `shutil`
 **Prefer:** `shutil.copy2(src, dst)` (with metadata) · `shutil.copyfileobj(fsrc, fdst)` between open files
 **Avoid:** `dst.write_bytes(src.read_bytes())` for large files
-**Why:** since 3.8 the `shutil` copy functions may use efficient, platform-specific system calls, and they copy in chunks instead of holding the whole file ✅[^shutil]. Not timed in this lab.
+**Why:** since 3.8 `copyfile`, `copy` and `copy2` may use efficient, platform-specific system calls, and `copyfileobj` copies in chunks instead of holding the whole file ✅[^shutil]. Not timed in this lab.
 
 ## Takeaways
 - Pass `encoding="utf-8"` to every text-mode `open()` in code that supports Python before 3.15 (binary mode takes no encoding); find the gaps with `-X warn_default_encoding`. [rule-candidate]
@@ -128,15 +128,16 @@ os.replace(tmp, target)
 - Give `struct` formats an explicit byte order.
 
 ## Verification status
-- Verified: 60 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 65 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`; child interpreters with `-X warn_default_encoding`, `-X utf8=0` and `-X dev`), macOS 26.1 arm64 (Apple M2, APFS), 2026-12-01; script `probe_text.py` and its output in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.9. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
+- Re-run: `python:3.15.2-slim` (CPython 3.15.2), `--network none`, 2026-12-02: `probe_text.py` from the deep dive §4.9 gave the same output except the torn-read counts (20,046 torn in 20,071 reads in place, 0 in 140 with `os.replace`); `os.replace()` from a file on the container's `/dev/shm` (tmpfs) to a file on its root file system raised `OSError: [Errno 18] Invalid cross-device link` and the target kept its old content; for `"\u03b1\u0342\u0345"` and `"\u0391\u0342\u0345"`, `normalize("NFC", s).casefold()` gave `[3b1, 342, 3b9]` and `[3b1, 3b9, 342]`, `normalize("NFC", normalize("NFC", s).casefold())` gave `[1fb6, 3b9]` and `[3b1, 1fd6]`, while `normalize("NFD", normalize("NFD", s).casefold())` gave equal keys. Rank 1 (primary measurement). Backs: Lookup notes `PY-T5`, `PY-T11`. [^rerun]
 - [PEP 686 – Make UTF-8 mode default](https://peps.python.org/pep-0686/) — Inada Naoki, 2022. Rank 1. Backs: Catalog `PY-T1`. [^pep686]
 - [io — Core tools for working with streams](https://docs.python.org/3/library/io.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-T1` (`EncodingWarning`). [^io]
-- [Unicode HOWTO](https://docs.python.org/3/howto/unicode.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-T2`. [^unicode-howto]
+- [Unicode HOWTO](https://docs.python.org/3/howto/unicode.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-T2`, `PY-T11` (normalize again after `casefold()`); Lookup notes `PY-T11`. [^unicode-howto]
 - [csv — CSV file reading and writing](https://docs.python.org/3/library/csv.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-T3`. [^csv]
-- [os — Miscellaneous operating system interfaces](https://docs.python.org/3/library/os.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-T5` (`os.replace`). [^os]
+- [os — Miscellaneous operating system interfaces](https://docs.python.org/3/library/os.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-T5` (`os.replace`); Lookup notes `PY-T5` (may fail across file systems). [^os]
 - [tomllib — Parse TOML files](https://docs.python.org/3/library/tomllib.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-T6`. [^tomllib]
 - [json — JSON encoder and decoder](https://docs.python.org/3/library/json.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-T7`. [^json]
 - [decimal — Decimal fixed-point and floating-point arithmetic](https://docs.python.org/3/library/decimal.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-T8`. [^decimal]

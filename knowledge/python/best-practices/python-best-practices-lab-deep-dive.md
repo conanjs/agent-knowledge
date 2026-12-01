@@ -2,21 +2,21 @@
 schema: deep-dive/v1
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), Homebrew, macOS 26.1 arm64 (Apple M2), lab of 2026-12-01", "python:3.15.2-slim container (Debian 13, arm64, Expat 2.9.0, pip 26.2.2) for the XML probe and the pip and metadata checks of PY-D1 and PY-D9", "Python 3.15 documentation and PEPs as served on 2026-12-01"]
-last-updated: 2026-12-01
-last-verified: 2026-12-01
+applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), Homebrew, macOS 26.1 arm64 (Apple M2), lab of 2026-12-01", "python:3.15.2-slim container (Debian 13, arm64, Expat 2.9.0, pip 26.2.2) for the XML probe and the pip and metadata checks of PY-D1 and PY-D9, and for the review re-run of 2026-12-02", "CPython 3.13.7 (python.org installer), 3.13.13 and 3.14.5 (Homebrew), same host, for the version comparisons of the 2026-12-02 re-run", "Python 3.15 documentation and PEPs as served on 2026-12-01, with the gc and ast pages and the CPython v3.15.2 source re-read on 2026-12-02"]
+last-updated: 2026-12-02
+last-verified: 2026-12-02
 synthesized-into:
-  - { path: python/best-practices/idioms-and-style.md, on: 2026-12-01 }
-  - { path: python/best-practices/functions-and-api-design.md, on: 2026-12-01 }
-  - { path: python/best-practices/classes-and-data-modeling.md, on: 2026-12-01 }
-  - { path: python/best-practices/errors-and-exceptions.md, on: 2026-12-01 }
-  - { path: python/best-practices/type-hints.md, on: 2026-12-01 }
-  - { path: python/best-practices/performance.md, on: 2026-12-01 }
-  - { path: python/best-practices/memory.md, on: 2026-12-01 }
-  - { path: python/best-practices/security.md, on: 2026-12-01 }
-  - { path: python/best-practices/text-files-and-data-formats.md, on: 2026-12-01 }
-  - { path: python/best-practices/modules-packaging-and-projects.md, on: 2026-12-01 }
-  - { path: python/best-practices/testing-logging-and-debugging.md, on: 2026-12-01 }
+  - { path: python/best-practices/idioms-and-style.md, on: 2026-12-02 }
+  - { path: python/best-practices/functions-and-api-design.md, on: 2026-12-02 }
+  - { path: python/best-practices/classes-and-data-modeling.md, on: 2026-12-02 }
+  - { path: python/best-practices/errors-and-exceptions.md, on: 2026-12-02 }
+  - { path: python/best-practices/type-hints.md, on: 2026-12-02 }
+  - { path: python/best-practices/performance.md, on: 2026-12-02 }
+  - { path: python/best-practices/memory.md, on: 2026-12-02 }
+  - { path: python/best-practices/security.md, on: 2026-12-02 }
+  - { path: python/best-practices/text-files-and-data-formats.md, on: 2026-12-02 }
+  - { path: python/best-practices/modules-packaging-and-projects.md, on: 2026-12-02 }
+  - { path: python/best-practices/testing-logging-and-debugging.md, on: 2026-12-02 }
 tags: [python, best-practices, lab, cpython, free-threading, performance, memory, security, idioms, pep-8, typing, testing, logging, packaging]
 ranked-sources: true
 ---
@@ -24,10 +24,10 @@ ranked-sources: true
 # Python best practices, measured: the lab notebook behind the catalogs
 
 ## Summary
-**TL;DR:** Sixteen probe scripts and three timing suites checked the Python coding practices of eleven catalogs in CPython 3.15.2, on the default build and on the free-threaded build; each practice rests on a lab run, on an official source (the Python documentation, Python Enhancement Proposals (PEPs), the typing and packaging guides), or on both. Most advice held, some needed a condition, and a few well-known tips are now wrong: aliasing `append = out.append` made a loop 1.16–1.20 times slower because 3.15 turns `out.append(x)` into a dedicated instruction; a `try` block costs nothing until it raises, so `try`/`except KeyError` beat `dict.get` at a 0% miss rate (0.77–0.79 of its time) and lost at 50% (2.36–2.41 times); `functools.total_ordering` made `>=` 1.62–1.69 times slower than a written method; and built-ins are not automatically faster, since a plain loop took 0.83–0.84 of the time of `max()` and `min()` on the default build and 0.46–0.53 of the time of `any()` or `all()` over a generator expression on both builds ✅[^lab]. The free-threaded build ran the same single-threaded benchmarks in a median 1.15 times the default build's time (0.48 to 2.06) ✅[^lab].
+**TL;DR:** Sixteen probe scripts and three timing suites (plus one probe and a re-run from a review on 2026-12-02) checked the Python coding practices of eleven catalogs in CPython 3.15.2, on the default build and on the free-threaded build; each practice rests on a lab run, on an official source (the Python documentation, Python Enhancement Proposals (PEPs), the typing and packaging guides), or on both. Most advice held, some needed a condition, and a few well-known tips are now wrong: aliasing `append = out.append` made a loop 1.16–1.20 times slower because the specializing interpreter runs `out.append(x)` as a dedicated list-append instruction that the alias cannot use, as 3.13 and 3.14 did too ✅[^rerun], and 3.11 already had such an instruction (`PRECALL_NO_KW_LIST_APPEND`) ✅[^opcode311]; a `try` block costs nothing until it raises, so `try`/`except KeyError` beat `dict.get` at a 0% miss rate (0.77–0.79 of its time) and lost at 50% (2.36–2.41 times); `functools.total_ordering` made `>=` 1.62–1.69 times slower than a written method; and built-ins are not automatically faster, since a plain loop took 0.83–0.84 of the time of `max()` and `min()` on the default build and 0.46–0.53 of the time of `any()` or `all()` over a generator expression on both builds ✅[^lab]. The free-threaded build ran the same single-threaded benchmarks in a median 1.15 times the default build's time (0.48 to 2.06) ✅[^lab].
 **Use this when:** you want the evidence behind a practice in `python/best-practices/` (each catalog row points to a part of §4), you want to re-run a check on a newer CPython, or you want to know which popular advice the lab found outdated (§6).
 **Not this doc:** the practices themselves, one row each → the catalogs listed in §2.1; synchronization and concurrency evidence → `python/concurrency/synchronization-deep-dive.md`; how the language works → the other `python/` subtopics (`python/learning-path.md`).
-**Depth:** the properties of Python the practices follow from; the catalog map and the lab method; the mechanisms behind them (specialization, zero-cost exceptions, container costs, object layout, the trust boundaries of the standard library, import paths, warning filters), each with its source; every probe script in full with its verbatim output on both builds; a timing suite run three times per build, and the other timed probes three times each, with the load recorded; the misconceptions the lab overturned, and the limits of the lab.
+**Depth:** the properties of Python the practices follow from; the catalog map and the lab method; the mechanisms behind them (specialization, zero-cost exceptions, container costs, object layout, the trust boundaries of the standard library, import paths, warning filters), each with its source; every probe script in full with its verbatim default-build output, plus the free-threaded output of the timing, specialization and memory probes; a timing suite run three times per build, and the other timed probes three times each, with the load recorded; the misconceptions the lab overturned, and the limits of the lab.
 
 ## 1. Mental model
 
@@ -67,7 +67,7 @@ The practices are not arbitrary taste. They follow from a few properties of Pyth
 ### 2.2 Lab method
 
 - **Machine and builds.** One Apple M2 laptop (8 logical central processing units (CPUs), 16 gigabytes (GB) of memory) on macOS 26.1. `python3.15` is the Homebrew CPython 3.15.2 default build, which has the GIL (global interpreter lock); `python3.15t` is the free-threaded build of the same release ✅[^lab]. The setup is in `python/python-lab-setup.md`. The host's `pyexpat` does not load (a known defect of that setup), so the XML probe ran in the `python:3.15.2-slim` container, whose Expat is 2.9.0, and so did the two checks that need pip (`PY-D1`, `PY-D9`), because the host interpreter cannot bootstrap pip (`python/python-lab-setup.md`) ✅[^lab-container].
-- **Runner.** Every probe was copied to `/tmp/pylab` and run in isolated mode: `python3.15 -I probe.py` and `python3.15t -I probe.py` on the host, `python -I probe.py` in the container. Isolated mode keeps the script's folder and the user's site-packages off `sys.path` and ignores all `PYTHON*` environment variables ✅[^cmdline], so none of them could change the probe's own interpreter; probes that start other interpreters, or create folders to import from, show the flags and folders those use ✅[^lab].
+- **Runner.** Every probe was copied to `/tmp/pylab` and run in isolated mode: `python3.15 -I probe.py` and `python3.15t -I probe.py` on the host, `python -I probe.py` in the container (the `run.sh` named in the scripts' docstrings is the lab's wrapper for these commands; it is not reproduced here). Isolated mode keeps the script's folder and the user's site-packages off `sys.path` and ignores all `PYTHON*` environment variables ✅[^cmdline], so none of them could change the probe's own interpreter; probes that start other interpreters, or create folders to import from, show the flags and folders those use ✅[^lab].
 - **Timings.** `bench_perf.py` runs each group's variants interleaved in 5 rounds; a round keeps the best of 3 `timeit` repeats, and the printed value is the median of the rounds. The `timeit` documentation explains why the lowest of several repeats is the number to trust: higher values come from other processes interfering ✅[^timeit]. The suite ran 3 times on each build, one run at a time, and `summarize_perf.py` reports each ratio's range across the 3 runs ✅[^lab]. `bench_builtins.py` uses the same method and also ran 3 times on each build, summarized by the same script ✅[^lab]. The other timed probes (`bench_passwords.py`, `probe_classes.py`, `probe_testing.py`) also ran 3 times each, and `summarize_timed.py` prints their timing lines from every run (§4.3) ✅[^lab]. Other work ran on the machine: the 1-minute load average was 3.16 to 4.46 at the start of the 6 `bench_perf.py` runs, 3.30 to 3.63 around the 6 `bench_builtins.py` runs and 4.08 to 4.64 around the other timed runs, so the claims are the direction and size of ratios, not absolute times ✅[^lab]. A difference that one run shows and another reverses is reported as no stable difference.
 - **Memory.** `tracemalloc` counts the bytes Python allocates; `sys.getsizeof()` gives an object's own size only ✅[^sys]. Per-instance sizes subtract the size of a list of `None` built the same way.
 - **Behaviour.** Every other claim is a printed value, error, warning or exit code, quoted from the output below without editing.
@@ -92,7 +92,7 @@ Every catalog row has one Applies value (two only when both are needed). The cat
 
 ### 3.1 Why built-ins, comprehensions and plain method calls are often fast in 3.15
 
-1. **Specialization.** Since 3.11 the interpreter watches which types each instruction sees and replaces it with a form specialized for those types ✅[^pep659]. In the lab, after warm-up, `out.append(x)` ran as `CALL_LIST_APPEND`, a dedicated list-append instruction, while the same call through an alias, `append(x)`, ran as the generic `CALL_BUILTIN_O`, on both builds ✅[^lab]. That is why an old tip, binding the method to a local name, now loses (§4.6).
+1. **Specialization.** Since 3.11 the interpreter watches which types each instruction sees and replaces it with a form specialized for those types ✅[^pep659]. In the lab, after warm-up, `out.append(x)` ran as `CALL_LIST_APPEND`, a dedicated list-append instruction, while the same call through an alias, `append(x)`, ran as `CALL_BUILTIN_O`, on both builds ✅[^lab]. Both are specialized forms of `CALL`: `CALL_LIST_APPEND` appends to the list directly, while `CALL_BUILTIN_O`, the form for built-in C functions declared to take exactly one argument (`METH_O`), calls that function through its pointer ✅[^bytecodes]. That is why an old tip, binding the method to a local name, now loses (§4.6).
 2. **Zero-cost exceptions.** Since 3.11 a `try` statement costs nothing when no exception is raised ✅[^whatsnew311]; raising and catching still costs, so the cheaper form depends on how often the exception fires ✅[^lab].
 3. **Inlined comprehensions.** Since 3.12 list, dict and set comprehensions run inline instead of in a hidden function, which made a comprehension-only microbenchmark up to twice as fast ✅[^pep709].
 4. **Compiled loops.** `sum()`, `min()` and `str.join()` are compiled built-ins, so their loop runs in C rather than as Python bytecode, while `heapq.nsmallest()` is a Python function in `heapq.py` ✅[^lab]. Compiled does not mean faster in every case: `sum()` beat a `for` loop about 6 times and `str.count` about 40 times, but on the default build a plain loop beat `max()` and `min()` over a list of integers, and on both builds an explicit loop beat `any()` and `all()` over a generator expression (§4.6) ✅[^lab]. The `heapq` documentation says that `nsmallest()` is best for small n and that `min()` is better when n is 1 ✅[^heapq].
@@ -108,7 +108,7 @@ Every catalog row has one Applies value (two only when both are needed). The cat
 
 - `__slots__` declares the fields and denies the per-instance `__dict__` and `__weakref__`, unless they are listed in `__slots__` or a parent class provides them; a subclass gets both back unless it also defines `__slots__` ✅[^datamodel]. Instances of one class can share their attribute keys (PEP 412, key-sharing dictionaries) ✅[^pep412].
 - `sys.getsizeof()` counts only the memory directly attributed to the object, not what it refers to ✅[^sys]; `tracemalloc` takes snapshots that can be compared to find the source line that allocated the growth ✅[^tracemalloc].
-- As a general rule, instances of atomic types such as `int`, `float` and `str` are not tracked by the cyclic garbage collector, while containers and user-defined objects are; some types skip tracking for simple instances, such as dicts that hold only atomic keys and values ✅[^gc]. On the free-threaded build `int`, `float`, `str` and plain `object()` instances reported 16 bytes more each (`sys.getsizeof(10**6)`: 44 against 28; `object()`: 32 against 16), while empty tuples, lists and dicts reported the same sizes on both builds, and class instances measured within 0.1 byte of each other per instance ✅[^lab].
+- As a general rule, instances of atomic types such as `int`, `float` and `str` are not tracked by the cyclic garbage collector, while containers and user-defined objects are, and some types skip tracking for simple instances ✅[^gc]. In 3.15.2 `tuple([1, 2])` was untracked as soon as it was built, while every dict was tracked, even an empty one; a tuple of atomic values built in other ways, such as `tuple(range(3))`, stayed tracked until a collection untracked it; and the dict example the `gc` page still gives stopped holding in 3.14 (§6) ✅[^rerun]. On the free-threaded build `int`, `float`, `str` and plain `object()` instances reported 16 bytes more each (`sys.getsizeof(10**6)`: 44 against 28; `object()`: 32 against 16), while empty tuples, lists and dicts reported the same sizes on both builds, and class instances measured within 0.1 byte of each other per instance ✅[^lab].
 
 ### 3.4 Where the standard library protects you, and where it does not
 
@@ -124,7 +124,7 @@ Every catalog row has one Applies value (two only when both are needed). The cat
 
 ### 3.5 Which folder Python puts first on the import path
 
-When Python starts, it adds a folder to the start of `sys.path`: the script's folder for `python script.py`, and the current folder for `-c` and `-m` ✅[^cmdline]. `-P` (or `PYTHONSAFEPATH`) stops that, and `-I` (isolated mode) does not add it either and also ignores `PYTHON*` variables and the user's site-packages ✅[^cmdline]. That one rule explains two practices: a file named like a standard module next to a script hijacks the import (`security.md`), and a package in a flat layout is importable from its own folder without being installed (`modules-packaging-and-projects.md`).
+When Python starts, it adds a folder to the start of `sys.path`: the script's folder for `python script.py`, and the current folder for `-c` and `-m` ✅[^cmdline]. `-P` (or `PYTHONSAFEPATH`) stops that, and `-I` (isolated mode) does not add it either and also ignores `PYTHON*` variables and the user's site-packages ✅[^cmdline]. That one rule explains two practices: a file next to a script that is named like a standard module which is neither built in, frozen, nor already imported at start-up (`random.py` or `json.py`, but not `os.py`, `time.py` or `runpy.py`) hijacks the import (`security.md`) ✅[^rerun], and a package in a flat layout is importable from its own folder without being installed (`modules-packaging-and-projects.md`).
 
 ### 3.6 Which warnings are shown
 
@@ -926,6 +926,44 @@ a frozen dataclass with a tuple field is hashable: True
 an object hashed by identity is still found after it changed: kept
 ```
 
+Whether an `__add__` that raises blocks the other operand's `__radd__`, `python3.15 -I probe_radd.py`, added in the review re-run of 2026-12-02 (same output on the host and in the container) ✅[^rerun]. The `PY-C11` lines of `probe_classes.py` cannot show it: their `Feet.__radd__` returns `NotImplemented` for any left operand that is not a `Meters`, so `RaisingMeters(1) + Feet(10)` would fail even if `RaisingMeters.__add__` returned `NotImplemented`.
+
+```python
+"""PY-C11: an __add__ that raises stops Python before it tries the other operand's __radd__; NotImplemented lets __radd__ answer.
+Run: python3.15 -I probe_radd.py"""
+import sys
+print(sys.version.split()[0])
+
+class FeetAny:                        # adds itself to any left operand that has a value v in metres
+    def __init__(self, v): self.v = v
+    def __radd__(self, o):
+        return type(o)(o.v + self.v * 0.3048) if hasattr(o, "v") else NotImplemented
+
+class PoliteMeters:                   # returns NotImplemented for operands it does not know
+    def __init__(self, v): self.v = v
+    def __add__(self, o):
+        if not isinstance(o, PoliteMeters): return NotImplemented
+        return PoliteMeters(self.v + o.v)
+
+class RaisingMeters:                  # raises instead
+    def __init__(self, v): self.v = v
+    def __add__(self, o):
+        if not isinstance(o, RaisingMeters): raise TypeError("only RaisingMeters")
+        return RaisingMeters(self.v + o.v)
+
+for cls in (PoliteMeters, RaisingMeters):
+    try:
+        print(f"{cls.__name__}(1) + FeetAny(10) ->", round((cls(1) + FeetAny(10)).v, 3))
+    except TypeError as e:
+        print(f"{cls.__name__}(1) + FeetAny(10) -> TypeError: {e}")
+```
+
+```text
+3.15.2
+PoliteMeters(1) + FeetAny(10) -> 4.048
+RaisingMeters(1) + FeetAny(10) -> TypeError: only RaisingMeters
+```
+
 The timing lines of all three runs of `probe_classes.py`, of `probe_testing.py` (§4.11) and of the password-hash benchmark (§4.8), printed by `python3.15 -I summarize_timed.py`, then the load averages logged before and after each of those runs:
 
 ```python
@@ -1035,6 +1073,7 @@ What it shows ✅[^lab]:
 - A class-attribute list was shared by two instances; a dataclass refused a list default and pointed to `default_factory` (`PY-C3`).
 - A key mutated after insertion into a set could no longer be found, not even by an equal object (`PY-C4`).
 - The property version kept `t.celsius = 22` working and rejected 99 (`PY-C5`).
+- `Meters(1) + Feet(10)` gave 4.048 through `Feet.__radd__`, and `Meters(1) + 5` got Python's standard `TypeError` (`PY-C11`). With a `__radd__` that accepts any operand, an `__add__` returning `NotImplemented` let it answer (4.048), while an `__add__` that raised stopped the sum with its own `TypeError` (`probe_radd.py`, `PY-C11`) ✅[^rerun].
 - In the three runs, `>=` through `total_ordering` took 1.62 to 1.69 times as long as a written method; the control `<`, the same hand-written method in both classes, measured 0.95 to 1.00, no stable difference; `dataclass(order=True)` took 1.85 to 2.10 times as long for `>=` and 1.82 to 1.89 for `<` (`PY-C12`).
 - `__del__` of a reference cycle ran only at `gc.collect()`, and the `with` object's `__del__` only at interpreter exit, long after its `close()` (`PY-C13`).
 
@@ -1284,7 +1323,7 @@ Big alive after clearing it: False
 
 What it shows ✅[^lab]:
 - The broad `try` returned the fallback 8080 for the valid input "80", hiding the typo; the narrow one raised `AttributeError` (`PY-E1`).
-- A bare `except` caught `KeyboardInterrupt` and `SystemExit`; `except Exception` did not (`PY-E2`).
+- `except BaseException`, the handler the probe labels "bare", caught `KeyboardInterrupt` and `SystemExit`; `except Exception` did not (`PY-E2`).
 - `assert` stopped the bad withdrawal by default and let it through (−50) under `-O` (`PY-E5`).
 - `return` in `finally` produced a `SyntaxWarning` at compile time and swallowed the `ValueError` (`PY-E6`).
 - A coroutine that caught `CancelledError` made `asyncio.timeout()` return a result instead of raising `TimeoutError` (`PY-E11`).
@@ -1412,7 +1451,7 @@ cast(int, 'x') -> 'x'
 True False False typing.TypeIs[list[str]]
 ```
 
-What it shows ✅[^lab]: an `int`-annotated function doubled a string (`PY-Y7`); a function annotated with three undefined names was defined without error, `__annotations__` raised `NameError` until the classes existed, and `annotationlib` returned forward references or strings on request (`PY-Y6`); `TYPE_CHECKING` was `False` (`PY-Y6`); `NewType` returned a plain `int` (`PY-Y12`); `assert_never` raised `AssertionError` for an unhandled value (`PY-Y8`); `@override` only set `Child.save.__override__` to `True`, and neither it, `Final` nor `cast` checked anything at run time (`PY-Y10`, `PY-Y11`); the `TypeIs` helper, written with an `object` parameter so that `list[str]` is assignable to its input type, returned plain booleans (`PY-Y9`).
+What it shows ✅[^lab]: an `int`-annotated function doubled a string (`PY-Y7`); a function annotated with three undefined names was defined without error, `__annotations__` raised `NameError` until the classes existed, and `annotationlib` returned forward references or strings on request (`PY-Y6`); `TYPE_CHECKING` was `False` (`PY-Y6`); `NewType` returned a plain `int`, with no wrapper object (`PY-Y12`), although the probe's label "costs nothing at run time" overstates: each `UserId(42)` is still a call, 31–43 ns against 15–22 ns for a plain Python function returning its argument (about twice as long) in two re-runs whose timings vary ✅[^rerun]; `assert_never` raised `AssertionError` for an unhandled value (`PY-Y8`); `@override` only set `Child.save.__override__` to `True`, and neither it, `Final` nor `cast` checked anything at run time (`PY-Y10`, `PY-Y11`); the `TypeIs` helper, written with an `object` parameter so that `list[str]` is assignable to its input type, returned plain booleans (`PY-Y9`).
 
 ### 4.6 Performance (`PY-P`)
 
@@ -2887,12 +2926,12 @@ python -I -c 'import json': (0, 'True')
 (0, "exporter main, argv: ['--dry-run']")
 ```
 
-What it shows ✅[^lab]: the flat layout imported `shop` from the working tree and the `src` layout did not (`PY-D3`); importing a module ran its top-level `print` (`PY-D5`); `python billing/invoice.py` failed with "attempted relative import with no known parent package" and `python -m billing.invoice` worked (`PY-D6`); a from-import cycle failed with "partially initialized module" while plain module imports worked (`PY-D7`); `importlib.resources` read a file inside a zip where a `__file__`-based path raised `NotADirectoryError` (`PY-D8`); `import asyncio` imported 146 modules, and `lazy import` deferred all of them until first use (`PY-D10`); `python -c` imported a local `json.py` (`PY-D11`); `python -m exporter --dry-run` ran the package's `__main__.py` with its argument (`PY-D13`).
+What it shows ✅[^lab]: the flat layout imported `shop` from the working tree and the `src` layout did not (`PY-D3`); importing a module ran its top-level `print` (`PY-D5`); `python billing/invoice.py` failed with "attempted relative import with no known parent package" and `python -m billing.invoice` worked (`PY-D6`); a from-import cycle failed with "partially initialized module" while plain module imports worked (`PY-D7`); `importlib.resources` read a file inside a zip where a `__file__`-based path raised `NotADirectoryError` (`PY-D8`); `import asyncio` printed 146 `-X importtime` lines and `lazy import asyncio` left `asyncio` unloaded until first use (`PY-D10`); the 146 lines include the 25 modules that start-up imports anyway and lines for modules that were not loaded, such as the Windows-only `nt` and `msvcrt`: in a re-run, `import asyncio` itself added 115 modules to `sys.modules`, and with `lazy import asyncio` the count stayed at its start-up value until first use ✅[^rerun]; `python -c` imported a local `json.py` (`PY-D11`); `python -m exporter --dry-run` ran the package's `__main__.py` with its argument (`PY-D13`).
 
-The checks that need pip ran in the container, because the host interpreter cannot run pip (`python/python-lab-setup.md`): `docker run --rm --network none -v /private/tmp/pylab:/work -w /work python:3.15.2-slim python -I probe_projects_container.py`:
+The checks that need pip ran in the container, because on the host `python3.15 -m venv` cannot bootstrap pip into a new environment (`python/python-lab-setup.md`): `docker run --rm --network none -v /private/tmp/pylab:/work -w /work python:3.15.2-slim python -I probe_projects_container.py`:
 
 ```python
-"""PY-D1 and PY-D9, run in the python:3.15.2-slim container: the lab host's Homebrew interpreter cannot run pip (python/python-lab-setup.md).
+"""PY-D1 and PY-D9, run in the python:3.15.2-slim container: on the lab host, venv cannot bootstrap pip (python/python-lab-setup.md).
 Run: docker run --rm --network none -v /private/tmp/pylab:/work -w /work python:3.15.2-slim python probe_projects_container.py"""
 import subprocess, sys, tempfile
 from importlib.metadata import PackageNotFoundError, version
@@ -3156,7 +3195,7 @@ exit: 1 | ['Expected:', '    115', 'Got:', '    114', '***Test Failed*** 1 failu
 ['Slowest test durations', '0.300s     test_slow (test_speed.T.test_slow)']
 ```
 
-What it shows ✅[^lab]: `-W error::DeprecationWarning` turned a printed warning into a test error; patching `rates.fetch_rate` did not affect `pricing`, which had imported the name; `autospec` rejected a call with too many arguments; a misspelled `assret_called_once` raised `AttributeError`; all four subtests ran although two failed; a cleanup ran although `setUp` failed; the set order changed with `PYTHONHASHSEED`; a disabled `logger.debug(f"…")` called `__str__` 300,000 times while `%s` arguments called it 0 times, and cost 259–283 ns (nanoseconds) per call against 97–107 ns over the three runs; a queue cut 100 calls to a 5 ms handler from 606–611 ms to 0.8–1.5 ms in the caller; `faulthandler` printed the hung function's stack after 0.3 s.
+What it shows ✅[^lab]: `-W error::DeprecationWarning` turned a printed warning into a test error; patching `rates.fetch_rate` did not affect `pricing`, which had imported the name; `autospec` rejected a call with too many arguments; a misspelled `assret_called_once` raised `AttributeError`; all four subtests ran although two raised `ValueError` (counted as errors, not failures); a cleanup ran although `setUp` failed; the set order changed with `PYTHONHASHSEED`; a disabled `logger.debug(f"…")` called `__str__` 300,000 times while `%s` arguments called it 0 times, and cost 259–283 ns (nanoseconds) per call against 97–107 ns over the three runs; a queue cut 100 calls to a 5 ms handler from 606–611 ms to 0.8–1.5 ms in the caller; `faulthandler` printed the hung function's stack after 0.3 s.
 
 ## 5. Reference & invariants
 
@@ -3164,7 +3203,8 @@ Rules that hold across all catalogs, with the evidence behind them:
 
 | Invariant | Evidence |
 |---|---|
-| Measure in the same process, interleaved, and compare ratios; the lowest of several repeats is the estimate to trust | §2.2 ✅[^timeit] |
+| Measure the variants interleaved in one process and compare ratios across runs (the lab's method) | §2.2 ✅[^lab] |
+| Within one timing, the lowest of several repeats is the estimate to trust | §2.2 ✅[^timeit] |
 | On 3.15 the plain, common form is often the fast one, because the interpreter specializes it | §3.1, §4.6 ✅[^lab] |
 | A `try` statement is free; a raised exception is not | §3.1 ✅[^whatsnew311] |
 | A container's cost model (O(1) average for sets and dicts, O(n) for list search and front removal) decides more than micro-tuning does | §3.2 ✅[^time-complexity] |
@@ -3177,7 +3217,7 @@ Rules that hold across all catalogs, with the evidence behind them:
 
 | Popular belief | What the lab or the docs showed | Where |
 |---|---|---|
-| "Bind `append = out.append` before a loop to save the lookup" | 1.16–1.20 times slower on 3.15: the alias turns the specialized `CALL_LIST_APPEND` into a generic call | §4.6, `PY-P7` |
+| "Bind `append = out.append` before a loop to save the lookup" | 1.16–1.20 times slower on 3.15: the direct call runs as the list-specific `CALL_LIST_APPEND`, the alias as `CALL_BUILTIN_O`, the specialized form for built-in C functions declared to take exactly one argument (`METH_O`) ✅[^bytecodes] | §4.6, `PY-P7` |
 | "Copy globals into locals for speed" | 5–8% faster in a tight loop: real, but only worth a less clear form in a hot path | §4.6, `PY-P8` |
 | "`try`/`except` is slow" | Cheapest at 0–1% misses, already 1.14–1.15 times slower than `dict.get` at 10%, 2.36–2.41 times at 50% | §4.6, `PY-P9` |
 | "`''.join(generator)` saves time" | 1.23–1.26 times slower than a list comprehension | §4.6, `PY-P16` |
@@ -3185,27 +3225,41 @@ Rules that hold across all catalogs, with the evidence behind them:
 | "`total_ordering` and `order=True` are free" | `>=` took 1.62–1.69 times as long through `total_ordering`, and comparisons through `order=True` 1.82–2.10 times | §4.3, `PY-C12` |
 | "A built-in is always faster than the loop it replaces" | True for `sum()` (about 6 times) and `str.count` (about 40 times); false for `max()` and `min()` on the default build (the loop took 0.83–0.84 of their time) and for `any()` and `all()` over a generator expression (the loop took 0.46–0.53) | §4.6, `PY-P6` |
 | "Setting attributes in varying order breaks key sharing and costs memory" | No difference with three attributes in 3.15; reading `vars(o)` cost 64 bytes per instance | §4.7 |
-| "`ast.literal_eval` is the safe `eval` for untrusted input" | Its documentation now says it is not hardened and should not be called on untrusted data | §3.4 |
-| "Nested JSON is limited by `sys.getrecursionlimit()`" | 100,000 levels parsed; 1,000,000 failed with a C-stack `RecursionError` ("Stack overflow (used 16352 kB)") | §4.8 |
+| "`ast.literal_eval` is the safe `eval` for untrusted input" | Its documentation says it is "not free from attack" (a small input can exhaust memory or the C stack) and that calling it on untrusted data is not recommended ✅[^ast] | §3.4 |
+| "Nested JSON is limited by `sys.getrecursionlimit()`" | The C stack decides, so the depth depends on the platform: on the macOS lab host, whose CPython links a 16 MiB main-thread stack ✅[^rerun], 100,000 levels parsed and 1,000,000 failed with a C-stack `RecursionError` ("Stack overflow (used 16352 kB)") ✅[^lab]; in the Linux container (8 MiB stack) 100,000 levels already failed ("used 8160 kB"), and about 47,400 was the deepest that parsed ✅[^rerun]. Cap the input size instead of relying on a depth | §4.8 |
+| "Dicts that hold only atomic keys and values are not tracked by the garbage collector" | True up to 3.13: 3.13.7 left `{}` and `{'a': 1}` untracked, while 3.14.5 and 3.15.2 tracked both ✅[^rerun]. The `gc` page still names such dicts as its example of skipped tracking, while its own example shows `gc.is_tracked({"a": 1})` returning `True` ✅[^gc] | §3.3 |
 | "With UTF-8 as the default, `encoding=` is pointless" | Still needed for code that runs before 3.15, and `-X warn_default_encoding` still flags calls without it | §4.9 |
 | "The typing guide says to use `TypeAlias`" | The guide's best-practices page still shows `TypeAlias`, while the `typing` module documentation deprecates it since 3.12 in favour of the `type` statement; on 3.12 and later follow the module documentation | `type-hints.md` |
 
 Limits of this lab:
-- One machine (arm64 macOS) with other work running; the timings are ratios with their ranges, and x86-64 or Linux may shift them. The free-threaded build was measured single-threaded here; its multi-threaded behaviour is in `python/concurrency/`.
+- One machine (arm64) with other work running: macOS for the lab, and a Linux container on the same machine for the 2026-12-02 re-run, which kept every ratio's direction ✅[^rerun]; the timings are ratios with their ranges, and x86-64 may shift them. The free-threaded build was measured single-threaded here; its multi-threaded behaviour is in `python/concurrency/`.
 - Windows-only behaviour (for example `subprocess` with `shell=True` and `COMSPEC`, and file permissions) was not run; the catalogs mark such rows as documentation only.
 - TLS was checked through the default context's settings, without a network handshake.
 
 ## Verification status
-- Verified: 76 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 94 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`, default build, and `python3.15t -I`, free-threaded build), Homebrew, macOS 26.1 arm64 (Apple M2, 8 logical CPUs), runs of 2026-12-01; every timed run logged its load, a 1-minute load average between 3.10 and 4.64 (`bench_perf_loadlog.txt`, `bench_builtins_loadlog.txt` and `timing_loadlog.txt`, embedded in §4.3 and §4.6); setup as in `python/python-lab-setup.md`; every script and output in §4. Rank 1 (primary measurement). Backs: Summary, §1–§6. [^lab]
 - Lab container: `python:3.15.2-slim` (index digest `sha256:63bb298d2b7b88f176f51b5189f54ce6535c997682ea70885d2132f5d473a8a5`, CPython 3.15.2, Expat 2.9.0), run with `--network none` on 2026-12-01; scripts and outputs in §4.8 and §4.10. Rank 1 (primary measurement). Backs: §2.2, §4.8, §4.10. [^lab-container]
+- Review re-run, 2026-12-02: every §4 script re-run unchanged in `python:3.15.2-slim` (the same index digest; CPython 3.15.2, GCC 14.2.0, Linux arm64, Expat 2.9.0, OpenSSL 3.5.9) with `--network none`, and the timing, specialization and memory probes again with the lab host's Homebrew `python3.15` and `python3.15t`; behaviour matched §4, and timings kept every ratio's direction (sizes differ on Linux, timings vary). Added checks, each on 3.15.2 unless a version is named:
+  - `python -I -X importtime -c pass` printed 25 module lines, and `-c 'import asyncio'` 146, including never-loaded `nt` and `msvcrt`. `import asyncio` grew `sys.modules` by 115. With `lazy import asyncio`, `len(sys.modules)` stayed at 32 until first use and reached 148 after.
+  - `gc.is_tracked({})` and `gc.is_tracked({'a': 1})` gave `False False` on 3.13.7 (python.org build) and Homebrew 3.13.13, and `True True` on 3.14.5 and 3.15.2. `gc.is_tracked(tuple([1, 2]))` gave `True` on 3.13 and `False` on 3.14.5 and 3.15.2. A later check the same day, on both 3.15.2 builds and in the container: `dict()`, `dict(a=1)` and a dict comprehension were also tracked; with `a, b = 1, 2`, `(a, b)` was untracked, while `tuple(range(3))` and `(a,) + (b,)` were tracked, and `tuple(range(3))` became untracked after `gc.collect()`.
+  - `probe_specialize.py` on 3.13.7 (python.org build), Homebrew 3.13.13 and Homebrew 3.14.5 printed the same `CALL_LIST_APPEND` and `CALL_BUILTIN_O` pair as on 3.15.2. The aliased loop took 1.14–1.16 (3.13.7, two runs), 1.22 (3.13.13) and 1.07–1.09 (3.14.5, two runs) times as long as the direct one (median of 5 rounds, best of 3; timings vary).
+  - `json.loads` of 100,000 nested arrays in the container raised `RecursionError: Stack overflow (used 8160 kB)` (`ulimit -s` 8192), and a bisection found about 47,400 levels as the deepest that parsed. On the host, `sysconfig.get_config_var('LINKFORSHARED')` contains `-Wl,-stack_size,1000000` (16 MiB), and 100,000 levels parsed again.
+  - Files `os.py`, `time.py`, `json.py` and `math.py` next to a `main.py` that imports them, run as `python main.py` in the container: `json` and `math` were shadowed; `os` (imported at start-up) and `time` (built in) were not. A later check the same day added `random.py`, `runpy.py`, `ntpath.py` and `__hello__.py`, on the host and in the container: `random` was shadowed too, while `runpy`, `ntpath` and `__hello__` were not; `_imp.is_frozen()` was `True` for all three, and none was loaded at start-up.
+  - `probe_radd.py` (§4.3) printed the quoted output on the host and in the container.
+  - `timeit` of `42`, `ident(42)` (a Python function returning its argument) and `UserId(42)` (a `NewType` of `int`), 1,000,000 calls, best of 3, median of 5 rounds, 3 runs each: `UserId(42)` 33.9–34.2 ns on the host and 40.4–42.9 ns in the container, `ident(42)` 16.1–21.6 ns; `type(UserId(42))` was `int`. A second run the same day: `UserId(42)` 30.7–30.8 ns on the host and 33.2–33.3 ns in the container, `ident(42)` 15.1–16.0 ns.
+  - On the host, `python3.15 -I -m pip list` listed pip 26.2.2, while `python3.15 -I -m venv` failed at its `ensurepip` step.
+
+  Rank 1 (primary measurement). Backs: Summary, §3.3, §3.5, §4.3, §4.5, §4.10, §6. [^rerun]
 - [PEP 20 – The Zen of Python](https://peps.python.org/pep-0020/) — Tim Peters, 2004. Rank 1. Backs: §1. [^pep20]
 - [PEP 8 – Style Guide for Python Code](https://peps.python.org/pep-0008/) — Guido van Rossum, Barry Warsaw, Alyssa Coghlan, 2001. Rank 1. Backs: §1. [^pep8]
 - [Glossary](https://docs.python.org/3/glossary.html) — Python Software Foundation, living. Rank 1. Backs: §1 (EAFP, LBYL). [^glossary]
 - [typing — Support for type hints](https://docs.python.org/3/library/typing.html) — Python Software Foundation, living. Rank 1. Backs: §1, §5. [^typing]
 - [PEP 659 – Specializing Adaptive Interpreter](https://peps.python.org/pep-0659/) — Mark Shannon, 2021. Rank 1. Backs: §1, §3.1. [^pep659]
+- [Python/bytecodes.c at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Python/bytecodes.c) — CPython source, 2026. Rank 1. Backs: §3.1, §6 (`CALL_LIST_APPEND` calls `_PyList_AppendTakeRef` on the list; `_CALL_BUILTIN_O`, commented "Builtin METH_O functions", calls the C function through its pointer; both are members of the `CALL` family). [^bytecodes]
+- [CPython source: Lib/opcode.py at v3.11.0](https://github.com/python/cpython/blob/v3.11.0/Lib/opcode.py) — CPython core developers, 2022. Rank 1. Backs: Summary (`PRECALL_NO_KW_LIST_APPEND` among 3.11's specialized instructions). [^opcode311]
 - [What’s New In Python 3.11](https://docs.python.org/3/whatsnew/3.11.html) — Python Software Foundation, 2022. Rank 1. Backs: §1, §3.1, §5 (zero-cost exceptions). [^whatsnew311]
 - [What’s New In Python 3.12](https://docs.python.org/3/whatsnew/3.12.html) — Python Software Foundation, 2023. Rank 1. Backs: §3.1 (Neumaier summation in `sum()`). [^whatsnew312]
 - [PEP 709 – Inlined comprehensions](https://peps.python.org/pep-0709/) — Carl Meyer, 2023. Rank 1. Backs: §3.1. [^pep709]
@@ -3217,7 +3271,7 @@ Limits of this lab:
 - [PEP 412 – Key-Sharing Dictionary](https://peps.python.org/pep-0412/) — Mark Shannon, 2012. Rank 1. Backs: §3.3. [^pep412]
 - [sys — System-specific parameters and functions](https://docs.python.org/3/library/sys.html) — Python Software Foundation, living. Rank 1. Backs: §2.2, §3.3 (`getsizeof`). [^sys]
 - [tracemalloc — Trace memory allocations](https://docs.python.org/3/library/tracemalloc.html) — Python Software Foundation, living. Rank 1. Backs: §3.3. [^tracemalloc]
-- [gc — Garbage Collector interface](https://docs.python.org/3/library/gc.html) — Python Software Foundation, living. Rank 1. Backs: §3.3 (which objects are tracked). [^gc]
+- [gc — Garbage Collector interface](https://docs.python.org/3/library/gc.html) — Python Software Foundation, living. Rank 1. Backs: §3.3 (which objects are tracked), §6. [^gc]
 - [timeit — Measure execution time of small code snippets](https://docs.python.org/3/library/timeit.html) — Python Software Foundation, living. Rank 1. Backs: §2.2, §5. [^timeit]
 - [Security Considerations](https://docs.python.org/3/library/security_warnings.html) — Python Software Foundation, living. Rank 1. Backs: §1. [^security]
 - [tarfile — Read and write tar archive files](https://docs.python.org/3/library/tarfile.html) — Python Software Foundation, living. Rank 1. Backs: §3.4. [^tarfile]
@@ -3226,7 +3280,7 @@ Limits of this lab:
 - [Built-in Types](https://docs.python.org/3/library/stdtypes.html) — Python Software Foundation, living. Rank 1. Backs: §3.4 (integer string conversion length limitation). [^stdtypes]
 - [ssl — TLS/SSL wrapper for socket objects](https://docs.python.org/3/library/ssl.html) — Python Software Foundation, living. Rank 1. Backs: §3.4. [^ssl]
 - [pickle — Python object serialization](https://docs.python.org/3/library/pickle.html) — Python Software Foundation, living. Rank 1. Backs: §3.4, §5. [^pickle]
-- [ast — Abstract syntax trees](https://docs.python.org/3/library/ast.html) — Python Software Foundation, living. Rank 1. Backs: §3.4, §5 (`literal_eval`). [^ast]
+- [ast — Abstract syntax trees](https://docs.python.org/3/library/ast.html) — Python Software Foundation, living. Rank 1. Backs: §3.4, §5, §6 (`literal_eval`). [^ast]
 - [subprocess — Subprocess management](https://docs.python.org/3/library/subprocess.html) — Python Software Foundation, living. Rank 1. Backs: §3.4. [^subprocess]
 - [shlex — Simple lexical analysis](https://docs.python.org/3/library/shlex.html) — Python Software Foundation, living. Rank 1. Backs: §3.4. [^shlex]
 - [1. Command line and environment](https://docs.python.org/3/using/cmdline.html) — Python Software Foundation, living. Rank 1. Backs: §3.5, §5. [^cmdline]

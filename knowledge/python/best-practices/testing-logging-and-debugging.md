@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 (python3.15), macOS 26.1 arm64, lab of 2026-12-01", "Python 3.15 documentation (unittest, unittest.mock, logging HOWTO and cookbook, faulthandler, doctest, devmode) as served on 2026-12-01"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["CPython 3.15.2 (python3.15), macOS 26.1 arm64, lab of 2026-12-01", "CPython 3.15.2 in the python:3.15.2-slim container (linux arm64), re-run of 2026-12-02 for PY-Q3", "Python 3.15 documentation (unittest, unittest.mock, logging HOWTO and cookbook, faulthandler, doctest, devmode) as served on 2026-12-01"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [python, best-practices, testing, unittest, mock, autospec, subtest, addcleanup, warnings, dev-mode, determinism, pythonhashseed, logging, lazy-formatting, queuehandler, faulthandler, breakpoint, doctest, durations]
 derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -34,7 +34,7 @@ Practices `PY-Q1` to `PY-Q14`, run in CPython 3.15.2 on 2026-12-01; the script a
 |---|---|---|---|---|
 | `PY-Q1` | Tests that pass while printing `DeprecationWarning` or `ResourceWarning` | Run tests with `-X dev` and `-W error` (at least `-W error::DeprecationWarning`) | always | Development mode shows warnings that are off by default ✅[^devmode]; warning filters turn them into exceptions ✅[^warnings]; the same test passed by default and failed with `-W error::DeprecationWarning` ✅[^lab] |
 | `PY-Q2` | `mock.patch("rates.fetch_rate")` while the code under test did `from rates import fetch_rate` | Patch the name where it is looked up: `mock.patch("pricing.fetch_rate")` | always | The mock docs' rule ✅[^mock]; patching `rates.fetch_rate` left the real function running, patching `pricing.fetch_rate` worked ✅[^lab] |
-| `PY-Q3` | Plain `Mock()` or `patch()` for objects with a known interface | `autospec=True` or `create_autospec(obj)` | always | An autospec mock takes its spec from the replaced object ✅[^mock]; the plain mock accepted a call with wrong arguments, the autospec one raised `TypeError`; a misspelled `assret_called_once` raised `AttributeError` ✅[^lab] |
+| `PY-Q3` | Plain `Mock()` or `patch()` for objects with a known interface | `autospec=True` or `create_autospec(obj)` | always | An autospec mock takes its spec from the replaced object ✅[^mock]; the plain mock accepted a call with wrong arguments, the autospec one raised `TypeError` ✅[^lab]; misspelled assertion names such as `assret_called_once` raise `AttributeError` by default on every mock, with or without a spec, unless it was created with `unsafe=True` ✅[^mock] or its spec lists that name ✅[^rerun] |
 | `PY-Q4` | A loop of `assertEqual` calls that stops at the first failure; `try`/`except` around code expected to raise | `with self.subTest(case=…):` per case; `with self.assertRaises(Error):` (or `assertRaisesRegex`) around only the raising call | always | `subTest` reports each case ✅[^unittest]; four cases ran and two were reported separately ✅[^lab] |
 | `PY-Q5` | Clean-up in `tearDown` that is skipped when `setUp` fails half-way | `self.addCleanup(...)` right after acquiring each resource, or `self.enterContext(cm)` (3.11) | always | `enterContext` enters a context manager and registers its exit as a clean-up ✅[^unittest]; a clean-up ran although `setUp` raised, and `tearDown` did not ✅[^lab] |
 | `PY-Q6` | Tests that depend on the module-level `random`, the clock, or the order of a `set` of strings | A private `random.Random(seed)`; an injected clock; sort before comparing | always | Separate `Random` instances do not share state ✅[^random]; string hashes are salted per process ✅[^cmdline]; the same set printed in two orders under two hash seeds ✅[^lab] |
@@ -61,18 +61,18 @@ Practices `PY-Q1` to `PY-Q14`, run in CPython 3.15.2 on 2026-12-01; the script a
 ### `PY-Q3` Mocks with a spec
 **Prefer:** `mock.patch("pricing.fetch_rate", autospec=True)` · `mock.create_autospec(Client, instance=True)`
 **Avoid:** bare `Mock()` objects standing in for real interfaces
-**Why:** a plain mock accepts any call, so a test keeps passing after the real signature changes: `fetch_rate("EUR", "USD", retry=3)` returned 2.0 ✅[^lab]. With `autospec` the mock takes its spec from the replaced object ✅[^mock] and raised `TypeError: too many positional arguments` ✅[^lab]. Misspelled assertion methods such as `assret_called_once` raise `AttributeError` instead of silently passing ✅[^mock] ✅[^lab].
+**Why:** a plain mock accepts any call, so a test keeps passing after the real signature changes: `fetch_rate("EUR", "USD", retry=3)` returned 2.0 ✅[^lab]. With `autospec` the mock takes its spec from the replaced object ✅[^mock] and raised `TypeError: too many positional arguments` ✅[^lab]. By default every mock, specced or not, raises `AttributeError` for misspelled assertion methods such as `assret_called_once` instead of silently passing, and `unsafe=True` turns that check off ✅[^mock]; a spec that lists the name also lets it through ✅[^rerun]. The lab's plain `Mock()` raised it ✅[^lab]. Only a spec also rejects other attributes the real object lacks ✅[^mock].
 **Exceptions:** autospec introspects the real object, so properties or descriptors that run code may execute, and attributes created in `__init__` are unknown to it ✅[^mock]; for such classes pass an explicit `spec`, or set the missing attributes on the mock.
 
 ### `PY-Q4` Subtests and narrow `assertRaises`
 **Prefer:** `for text, expected in cases:` / `with self.subTest(text=text): self.assertEqual(parse(text), expected)` · `with self.assertRaisesRegex(ValueError, "invalid literal"): int("x")`
 **Avoid:** a loop that stops at the first failing case; `assertRaises` around a whole block in which several lines could raise
-**Why:** each subtest is reported on its own with its parameters ✅[^unittest]: the lab's four cases all ran, and the two failures were reported as `(text='x')` and `(text='')` ✅[^lab].
+**Why:** each subtest is reported on its own with its parameters ✅[^unittest]: the lab's four cases all ran, and the two that raised `ValueError` were reported as errors, `(text='x')` and `(text='')` ✅[^lab].
 
 ### `PY-Q5` Cleanups that always run
 **Prefer:** `self.tmp = self.enterContext(tempfile.TemporaryDirectory())` · `self.addCleanup(conn.close)` right after `connect()`
 **Avoid:** releasing resources in `tearDown`
-**Why:** `tearDown` runs only if `setUp` succeeded, while clean-ups registered so far run anyway; `enterContext` (3.11) enters a context manager and registers its exit as a clean-up ✅[^unittest]. In the lab `setUp` raised after registering two clean-ups: both ran, `tearDown` did not ✅[^lab].
+**Why:** `tearDown` runs only if `setUp` succeeded, while clean-ups registered so far run anyway; `enterContext` (3.11) enters a context manager and registers its exit as a clean-up ✅[^unittest]. In the lab `setUp` raised after registering two clean-ups: the one that logs ran, and `tearDown` did not ✅[^lab].
 
 ### `PY-Q6` Deterministic tests
 **Prefer:** `rng = random.Random(1234)` passed to the code under test · a `now` parameter or clock object · `assertEqual(sorted(result), [...])`
@@ -129,13 +129,14 @@ Practices `PY-Q1` to `PY-Q14`, run in CPython 3.15.2 on 2026-12-01; the script a
 - Keep `faulthandler` on in services, and `PYTHONBREAKPOINT=0` in production.
 
 ## Verification status
-- Verified: 73 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 77 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`; child interpreters with `-W error::DeprecationWarning`, `-E -s`, `PYTHONHASHSEED` and `PYTHONBREAKPOINT` as shown in the script), macOS 26.1 arm64 (Apple M2), 2026-12-01; script `probe_testing.py` and its output in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.11. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
+- Review re-run: CPython 3.15.2 in the `python:3.15.2-slim` container (linux arm64, `python -I`, no network), 2026-12-02: `m.assret_called_once()` raised `AttributeError` for `Mock()`, `MagicMock()`, `Mock(spec=Real)` and `create_autospec(Real)` (where `Real` has no such attribute), and raised nothing for `Mock(unsafe=True)` and `Mock(spec=["assret_called_once"])`. Rank 1 (primary measurement). Backs: Catalog `PY-Q3`; Lookup notes `PY-Q3`. [^rerun]
 - [Python Development Mode](https://docs.python.org/3/library/devmode.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-Q1`. [^devmode]
 - [warnings — Warning control](https://docs.python.org/3/library/warnings.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-Q1`. [^warnings]
-- [unittest.mock — mock object library](https://docs.python.org/3/library/unittest.mock.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-Q2`, `PY-Q3`. [^mock]
+- [unittest.mock — mock object library](https://docs.python.org/3/library/unittest.mock.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-Q2`, `PY-Q3`; Lookup notes `PY-Q3` (`unsafe`, `spec`). [^mock]
 - [unittest — Unit testing framework](https://docs.python.org/3/library/unittest.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-Q4`, `PY-Q5`, `PY-Q14`. [^unittest]
 - [random — Generate pseudo-random numbers](https://docs.python.org/3/library/random.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-Q6`. [^random]
 - [1. Command line and environment](https://docs.python.org/3/using/cmdline.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-Q6` (`PYTHONHASHSEED`), `PY-Q12` (`PYTHONBREAKPOINT`). [^cmdline]

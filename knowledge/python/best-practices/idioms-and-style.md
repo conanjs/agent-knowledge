@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "PEP 8, PEP 257, PEP 572 and the Python 3.15 documentation as served on 2026-12-01"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "CPython 3.15.2 in the python:3.15.2-slim container (linux arm64), re-run of 2026-12-02", "PEP 8, PEP 257, PEP 572 and the Python 3.15 documentation as served on 2026-12-01"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [python, best-practices, idioms, pythonic, pep-8, pep-257, naming, imports, docstrings, eafp, zip-strict, truthiness]
 derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -36,10 +36,10 @@ Practices `PY-I1` to `PY-I19`: idioms (`PY-I1`–`PY-I13`) and style, naming and
 |---|---|---|---|---|
 | `PY-I1` | `for i in range(len(xs)): x = xs[i]`; parallel lists walked by index | Iterate over the items; `enumerate(xs, start=1)` when the index is needed; `zip(a, b, strict=True)` when the lengths must match | always; `strict` min version 3.10 | `zip` dropped the third item silently; `strict=True` raised `ValueError` ✅[^lab]; `strict` added in 3.10 ✅[^functions] |
 | `PY-I2` | `row[0]`, `row[1]`, `row[2]` on a fixed-shape record; a temporary variable to swap | Unpack: `name, age = row`, `first, *rest = items`, `a, b = b, a` | always | A wrong length raised `ValueError: too many values to unpack (expected 2, got 3)` instead of reading a wrong field ✅[^lab] |
-| `PY-I3` | A comprehension used only for its side effects; a loop that only appends | Comprehensions build a value; a loop performs actions; pass a generator expression straight to `sum`, `any`, `max` or `''.join` | always | `[print(n) for n in range(3)]` built `[None, None, None]` as waste ✅[^lab] |
+| `PY-I3` | A comprehension used only for its side effects; a loop that only appends | Comprehensions build a value; a loop performs actions; pass a generator expression straight to `sum`, `any`, `all` or `max`, and a list comprehension to `''.join` | always | `[print(n) for n in range(3)]` built `[None, None, None]` as waste; `''.join(generator)` took 1.23–1.26 times as long as `''.join([...])` ✅[^lab] |
 | `PY-I4` | `x == None`, `if len(items) == 0`, `if flag == True`, `if x:` where `0` or `''` is a valid value | `x is None`; `if not items:`; `if flag:`; `if x is not None:` when false-y values are valid | always | PEP 8 rules ✅[^pep8]; an object with a permissive `__eq__` equalled `None`, and `if not t` treated `0` as missing ✅[^lab] |
 | `PY-I5` | `type(x) == str`; `name[:4] == 'tmp_'` | `isinstance(x, str)` (or a `collections.abc` class); `name.startswith('tmp_')`, with a tuple for several prefixes | always | PEP 8 rules ✅[^pep8]; `type(u) == str` was `False` for a `str` subclass, and a mistyped slice length failed a true prefix ✅[^lab] |
-| `PY-I6` | `if k in d: d[k] += 1 else: d[k] = 1`; grouping with `if k not in d: d[k] = []` | `Counter`, `defaultdict(list)`, `d.get(k, default)`, `d.setdefault(k, [])`, `d1 \| d2` | always | `dict.get` returns the default instead of raising `KeyError` for a missing key; `\|` merges two dicts, right side winning ✅[^stdtypes]; `Counter` and `defaultdict` ✅[^collections] |
+| `PY-I6` | `if k in d: d[k] += 1 else: d[k] = 1`; grouping with `if k not in d: d[k] = []` | `Counter`, `defaultdict(list)`, `d.get(k, default)`, `d.setdefault(k, [])`, `d1 \| d2` | always; `\|` min version 3.9 | `dict.get` returns the default instead of raising `KeyError` for a missing key; `\|` merges two dicts, right side winning, added in 3.9 ✅[^stdtypes]; `Counter` and `defaultdict` ✅[^collections] |
 | `PY-I7` | `if os.path.exists(p): open(p)`; `if key in d: d[key]` in shared code | Try the action and handle its exception (EAFP); check first (LBYL) only when failure is common or the check is the point | always | The glossary names EAFP the common style and warns that LBYL can race ✅[^glossary]; the file vanished between the check and `open()` ✅[^lab] |
 | `PY-I8` | `"bad port " + str(port)`; `print("total", total)` while debugging | f-strings; `{value!r}` in error messages; `{expr=}` for debugging output | always; `=` min version 3.8 | `f"{port!r}"` printed `'80'`, showing the string's quotes; `f"{total=}"` printed `total=17` ✅[^lab]; `=` added in 3.8 ✅[^whatsnew38] |
 | `PY-I9` | A `cmp` function; sorting by several fields with a hand-written comparison | `key=` with `operator.itemgetter` / `attrgetter` or a tuple key; for mixed directions, sort twice, relying on stability | always | Python's sort is stable ✅[^sorting]; `itemgetter(2, 0)` sorted by age, then name ✅[^lab] |
@@ -49,7 +49,7 @@ Practices `PY-I1` to `PY-I19`: idioms (`PY-I1`–`PY-I13`) and style, naming and
 | `PY-I13` | Variables named `list`, `dict`, `id`, `type`, `input`, `sum` | Pick another name (`items`, `user_id`) | always | After `list = [3, 1, 2]`, `list((1, 2))` raised `TypeError: 'list' object is not callable` ✅[^lab] |
 | `PY-I14` | `CamelCase` functions, `lowercase` classes, `l` / `O` / `I` as names | PEP 8 names: `snake_case` functions and variables, `CapWords` classes, `UPPER_CASE` constants, short lowercase modules, `Error` suffix on exception classes, `trailing_` to avoid a keyword | always | Naming conventions ✅[^pep8] |
 | `PY-I15` | Tabs mixed with spaces; 120-column lines; operators at line ends | 4 spaces; lines of at most 79 characters (72 for docstrings and comments; a team may agree on up to 99); break before binary operators; continue lines inside brackets | always | PEP 8 layout rules ✅[^pep8]; mixed indentation raised `TabError` ✅[^lab] |
-| `PY-I16` | `from module import *`; several modules on one `import` line; imports in random order | One import per line; standard library, third-party, then local groups, separated by a blank line; absolute imports, or explicit relative imports in complex packages; no wildcard imports | always | PEP 8 import rules ✅[^pep8]; `from os import *` replaced the built-in `open` with `os.open` ✅[^lab] |
+| `PY-I16` | `from module import *`; several modules on one `import` line; imports in random order | One module per `import` line (`from module import a, b` is fine); standard library, third-party, then local groups, separated by a blank line; absolute imports, or explicit relative imports in complex packages; no wildcard imports, except to republish an internal interface as part of a public API | always | PEP 8 import rules ✅[^pep8]; `from os import *` replaced the built-in `open` with `os.open` ✅[^lab] |
 | `PY-I17` | `area = lambda r: 3.14159 * r * r` | `def area(r): ...` | always | PEP 8 rule ✅[^pep8]; the lambda reports itself as `<lambda>` in tracebacks ✅[^lab] |
 | `PY-I18` | No docstring, a docstring that repeats the signature, code that reads `__doc__` at run time; comments that restate the code | PEP 257 docstrings: triple double quotes, a one-line summary written as a command ("Return …") ending in a period, a blank line, then details; comments that say why, kept current | always | PEP 257 form ✅[^pep257]; PEP 8 on stale comments ✅[^pep8]; `-OO` sets `__doc__` to `None` ✅[^cmdline] ✅[^lab] |
 | `PY-I19` | Helpers without a leading underscore in a library; no `__all__` | Prefix internal names with `_`; list the public application programming interface (API) in `__all__`; `__name` only to avoid clashes with subclasses | library code | PEP 8 public and internal interfaces ✅[^pep8]; `import *` skipped `_helper`; `self.__token` became `_Base__token` ✅[^lab] |
@@ -67,9 +67,9 @@ Practices `PY-I1` to `PY-I19`: idioms (`PY-I1`–`PY-I13`) and style, naming and
 **Why:** unpacking checks the length, so a three-field record assigned to two names fails at that line instead of feeding a wrong field onward ✅[^lab]. Use it only for small, fixed shapes; a record with many fields wants a dataclass (`python/best-practices/classes-and-data-modeling.md`).
 
 ### `PY-I3` Comprehensions build values; loops perform actions
-**Prefer:** `squares = [n * n for n in nums]` · `total = sum(n * n for n in nums)` · `for user in users: notify(user)`
-**Avoid:** `[notify(user) for user in users]`
-**Why:** a comprehension is an expression that creates a list; used for its side effects it allocates a list of `None` values that nobody reads ✅[^lab]. Comprehensions are also the faster way to build a list (`python/best-practices/performance.md`). How their scope works: `python/data-structures/lists-tuples-and-sequences.md`.
+**Prefer:** `squares = [n * n for n in nums]` · `total = sum(n * n for n in nums)` · `", ".join([w.upper() for w in words])` · `for user in users: notify(user)`
+**Avoid:** `[notify(user) for user in users]` · `", ".join(w.upper() for w in words)`
+**Why:** a comprehension is an expression that creates a list; used for its side effects it allocates a list of `None` values that nobody reads ✅[^lab]. Comprehensions are also the faster way to build a list (`python/best-practices/performance.md`). `''.join` is the exception to "pass a generator": in the lab `join(generator)` took 1.23–1.26 times as long as `join` over a list comprehension (1.33–1.40 on the free-threaded build) ✅[^lab] (`python/best-practices/performance.md`, `PY-P16`). How their scope works: `python/data-structures/lists-tuples-and-sequences.md`.
 **Exceptions:** a comprehension with several nested `for` and `if` clauses is often clearer as a loop.
 
 ### `PY-I4` Compare with `None` by identity; test emptiness by truthiness
@@ -94,7 +94,7 @@ Practices `PY-I1` to `PY-I19`: idioms (`PY-I1`–`PY-I13`) and style, naming and
 **Exceptions:** when the failure is the common case, a check is cheaper than a raised exception (`python/best-practices/performance.md`, the miss-rate row); when the check is the business rule ("refuse if the account is closed"), write the check.
 
 ### `PY-I8` f-strings, `!r` and `=`
-**Prefer:** `raise ValueError(f"bad port {port!r}")` · `log.debug(f"{retries=}")` while debugging
+**Prefer:** `raise ValueError(f"bad port {port!r}")` · `print(f"{retries=}")` while debugging; in logging calls `log.debug("retries=%r", retries)`
 **Avoid:** `"bad port " + str(port)`
 **Why:** `!r` shows the value's `repr`, so `'80'` (a string) and `80` (a number) look different in the message ✅[^lab]; `=` (3.8) prints the expression with its value ✅[^whatsnew38]. In logging calls, pass arguments instead of an f-string (`python/best-practices/testing-logging-and-debugging.md`).
 
@@ -116,13 +116,13 @@ Practices `PY-I1` to `PY-I19`: idioms (`PY-I1`–`PY-I13`) and style, naming and
 
 ### `PY-I12` Use `:=` only to remove duplication
 **Prefer:** `while chunk := stream.read(4096): process(chunk)` · `[y for x in data if (y := parse(x)) is not None]`
-**Avoid:** `if (n := len(items)) > 10:` when `n` is not used again; `x := 5` as a statement
+**Avoid:** `if (n := len(items)) > 10:` when `n` is not used again; `(x := 5)` as a statement (without the parentheses it is a `SyntaxError`) ✅[^pep572]
 **Why:** PEP 572 recommends a plain assignment statement whenever either form works, and restructuring when the expression would blur the order of execution ✅[^pep572].
 
 ### `PY-I13` Do not shadow built-in names
 **Prefer:** `items = [3, 1, 2]` · `user_id = ...`
 **Avoid:** `list = [3, 1, 2]` · `id = ...` · `input = ...`
-**Why:** a local or module name hides the built-in for the rest of that scope (name lookup is local, enclosing, global, then built-in: `python/fundamentals/functions-scopes-and-closures.md`). The failure shows up later, far from the assignment: `TypeError: 'list' object is not callable` ✅[^lab].
+**Why:** a module-level name hides the built-in from its assignment on, and a local name hides it in the whole function, so even a use before the assignment raises `UnboundLocalError` ✅[^rerun] (name lookup is local, enclosing, global, then built-in: `python/fundamentals/functions-scopes-and-closures.md`). The failure shows up later, far from the assignment: `TypeError: 'list' object is not callable` ✅[^lab].
 
 ### `PY-I14` Name things the PEP 8 way
 **Prefer:** `def load_orders():` · `class OrderBook:` · `MAX_RETRIES = 3` · `class PaymentError(Exception):` · `class_=` as a parameter name
@@ -137,7 +137,7 @@ Practices `PY-I1` to `PY-I19`: idioms (`PY-I1`–`PY-I13`) and style, naming and
 ### `PY-I16` Lay out imports the PEP 8 way
 **Prefer:** `import os` / `import sys` (one per line); groups for the standard library, third-party packages and local modules; absolute imports, or explicit relative imports (`from . import sibling`) inside a complex package
 **Avoid:** `from module import *`; `import os, sys`
-**Why:** PEP 8 asks for one import per line, three groups separated by blank lines, and no wildcard imports because they hide which names exist; it recommends absolute imports and accepts explicit relative imports where a complex package layout would make absolute ones needlessly long ✅[^pep8]. In the lab, `from os import *` silently replaced the built-in `open` with `os.open`, whose arguments differ ✅[^lab]. Package structure, relative imports and `-m`: `python/best-practices/modules-packaging-and-projects.md`.
+**Why:** PEP 8 asks for imports on separate lines (`from subprocess import Popen, PIPE` is fine), three groups separated by blank lines, and no wildcard imports because they hide which names exist, with one defensible exception: republishing an internal interface as part of a public API; it recommends absolute imports and accepts explicit relative imports where a complex package layout would make absolute ones needlessly long ✅[^pep8]. In the lab, `from os import *` silently replaced the built-in `open` with `os.open`, whose arguments differ ✅[^lab]. Package structure, relative imports and `-m`: `python/best-practices/modules-packaging-and-projects.md`.
 
 ### `PY-I17` Use `def`, not a named lambda
 **Prefer:** `def area(r): return 3.14159 * r * r`
@@ -163,16 +163,17 @@ Practices `PY-I1` to `PY-I19`: idioms (`PY-I1`–`PY-I13`) and style, naming and
 - Never let code depend on docstrings at run time: `-OO` removes them.
 
 ## Verification status
-- Verified: 76 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 79 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
-- Lab: CPython 3.15.2 (`python3.15 -I`), macOS 26.1 arm64 (Apple M2), 2026-12-01; scripts `probe_idioms.py` (§4.1) and `probe_builtins.py` (§4.6) and their outputs in `python/best-practices/python-best-practices-lab-deep-dive.md`. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
+- Lab: CPython 3.15.2 (`python3.15 -I`), macOS 26.1 arm64 (Apple M2), 2026-12-01; scripts `probe_idioms.py` (§4.1), `probe_builtins.py` (§4.6) and `bench_perf.py` (§4.6, `PY-P16` join timings, three runs per build) and their outputs in `python/best-practices/python-best-practices-lab-deep-dive.md`. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
+- Review re-run: CPython 3.15.2 in the `python:3.15.2-slim` container (linux arm64, `python -I`, no network), 2026-12-02: a function that called `len("ab")` before a later `len = 3` in its own body raised `UnboundLocalError: cannot access local variable 'len' where it is not associated with a value`. Rank 1 (primary measurement). Backs: Lookup notes `PY-I13`. [^rerun]
 - [PEP 8 – Style Guide for Python Code](https://peps.python.org/pep-0008/) — Guido van Rossum, Barry Warsaw, Alyssa Coghlan, 2001. Rank 1. Backs: Scope (consistency), Catalog `PY-I4`, `PY-I5`, `PY-I14`–`PY-I19`. [^pep8]
 - [PEP 257 – Docstring Conventions](https://peps.python.org/pep-0257/) — David Goodger, Guido van Rossum, 2001. Rank 1. Backs: Catalog `PY-I18`. [^pep257]
-- [PEP 572 – Assignment Expressions](https://peps.python.org/pep-0572/) — Chris Angelico, Tim Peters, Guido van Rossum, 2018. Rank 1. Backs: Catalog `PY-I12` (style guide recommendations). [^pep572]
+- [PEP 572 – Assignment Expressions](https://peps.python.org/pep-0572/) — Chris Angelico, Tim Peters, Guido van Rossum, 2018. Rank 1. Backs: Catalog `PY-I12` (style guide recommendations); Lookup notes `PY-I12` (unparenthesized `:=` statement invalid). [^pep572]
 - [Glossary](https://docs.python.org/3/glossary.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-I7` (EAFP, LBYL). [^glossary]
 - [Built-in functions](https://docs.python.org/3/library/functions.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-I1` (`zip` `strict`), `PY-I10` (`any`). [^functions]
-- [Built-in Types](https://docs.python.org/3/library/stdtypes.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-I6` (`dict.get`, `|`). [^stdtypes]
+- [Built-in Types](https://docs.python.org/3/library/stdtypes.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-I6` (`dict.get`, `|` and its version). [^stdtypes]
 - [collections — Container datatypes](https://docs.python.org/3/library/collections.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-I6`. [^collections]
 - [Sorting Techniques](https://docs.python.org/3/howto/sorting.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-I9` (stability). [^sorting]
 - [operator — Standard operators as functions](https://docs.python.org/3/library/operator.html) — Python Software Foundation, living. Rank 1. Backs: Lookup notes `PY-I9`. [^operator]

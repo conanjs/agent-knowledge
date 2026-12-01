@@ -4,8 +4,8 @@ type: reference
 topic: python/best-practices
 status: verified
 applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "Python 3.15 documentation, PEP 3102, PEP 570, PEP 565 and PEP 702 as served on 2026-12-01"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [python, best-practices, functions, api-design, keyword-only, positional-only, defaults, sentinel, closures, decorators, functools, deprecation, pickle]
 derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -70,7 +70,7 @@ Practices `PY-F1` to `PY-F11`, run in CPython 3.15.2 on 2026-12-01; the script a
 ### `PY-F5` Leave the caller's arguments alone
 **Prefer:** `def top2(scores): return sorted(scores, reverse=True)[:2]`
 **Avoid:** `def top2(scores): scores.sort(reverse=True); return scores[:2]`
-**Why:** a name is a reference to the caller's object, so changing the object changes it for the caller ✅[^lab] (`python/fundamentals/objects-names-and-types.md`). Methods that change a list in place return `None` precisely to make that visible ✅[^sorting].
+**Why:** a name is a reference to the caller's object, so changing the object changes it for the caller ✅[^lab] (`python/fundamentals/objects-names-and-types.md`). `list.sort()` changes the list in place and returns `None` to remind users that it works by side effect ✅[^stdtypes] ✅[^sorting].
 
 ### `PY-F6` One-pass results and reusable results
 **Prefer:** `def read_events(path): yield from …` for a large log, documented as one-pass · `def active_users(): return [u for u in users if u.active]` for a small result used twice
@@ -118,7 +118,7 @@ def _(x: int): ...
 - Deprecate with `warnings.deprecated` (3.13+) or `DeprecationWarning` and `stacklevel=2` before removing anything public.
 
 ## Verification status
-- Verified: 54 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 55 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`), macOS 26.1 arm64 (Apple M2), 2026-12-01; script `probe_functions.py` and its output in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.2. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
@@ -126,7 +126,7 @@ def _(x: int): ...
 - [PEP 3102 – Keyword-Only Arguments](https://peps.python.org/pep-3102/) — Talin, 2006. Rank 1. Backs: Lookup notes `PY-F1`. [^pep3102]
 - [PEP 570 – Python Positional-Only Parameters](https://peps.python.org/pep-0570/) — Larry Hastings, Pablo Galindo Salgado, Mario Corchero, Eric N. Vander Weele, 2018. Rank 1. Backs: Catalog `PY-F2`. [^pep570]
 - [PEP 8 – Style Guide for Python Code](https://peps.python.org/pep-0008/) — Guido van Rossum, Barry Warsaw, Alyssa Coghlan, 2001. Rank 1. Backs: Catalog `PY-F4`. [^pep8]
-- [Built-in Types](https://docs.python.org/3/library/stdtypes.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-F4` (`str.find`). [^stdtypes]
+- [Built-in Types](https://docs.python.org/3/library/stdtypes.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-F4` (`str.find`); Lookup notes `PY-F5` (`list.sort` returns `None` to show it works by side effect). [^stdtypes]
 - [Sorting Techniques](https://docs.python.org/3/howto/sorting.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-F5`. [^sorting]
 - [Glossary](https://docs.python.org/3/glossary.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-F6` (iterator). [^glossary]
 - [Programming FAQ](https://docs.python.org/3/faq/programming.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-F7`; Lookup notes `PY-F3`. [^faq-programming]

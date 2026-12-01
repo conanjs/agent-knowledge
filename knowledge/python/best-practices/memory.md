@@ -4,8 +4,8 @@ type: reference
 topic: python/best-practices
 status: verified
 applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), macOS 26.1 arm64 (Apple M2), lab of 2026-12-01", "Python 3.15 documentation as served on 2026-12-01"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [python, best-practices, memory, tracemalloc, generators, slots, dataclass-slots, array, memoryview, lru-cache, cached-property, weakref, reference-cycles, getsizeof, intern, free-threading, gc-freeze]
 derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -48,7 +48,7 @@ Practices `PY-M1` to `PY-M13`; all except `PY-M6` and `PY-M13`, which rest on th
 
 ## Lookup notes
 ### `PY-M1` Stream instead of materializing
-**Prefer:** `total = sum(price(x) for x in rows)` · `for line in open(path, encoding="utf-8"):`
+**Prefer:** `total = sum(price(x) for x in rows)` · `with open(path, encoding="utf-8") as f:` then `for line in f:`
 **Avoid:** `total = sum([price(x) for x in rows])` · `lines = f.readlines()` for a large file
 **Why:** the brackets build every item before `sum` sees the first one: the peak was 40.45 MB for a million squares on the default build and 61.02 MB on the free-threaded build, against effectively nothing for the generator ✅[^lab]. Generators are one-pass (`python/best-practices/functions-and-api-design.md`).
 
@@ -119,7 +119,7 @@ class Point:
 ### `PY-M13` `gc.freeze()` before forking
 **Prefer:** `gc.disable()` at the start of the parent; load code and data; `gc.freeze()` right before forking; `gc.enable()` first thing in each child
 **Avoid:** forking a large parent and letting each child's collector touch the inherited objects
-**Why:** the collector writes to every object it examines, which makes the operating system copy the shared memory page into each child; `gc.freeze()` moves the existing objects out of the collector's view to keep the pages shared. The docs pair it with `gc.disable()` early in the parent, so that collections do not leave freed holes in pages before the fork, and `gc.enable()` early in each child ✅[^gc]. This applies to the `fork` start method only; `forkserver` is the POSIX default since 3.14 and `spawn` the macOS default (`python/concurrency/threads-processes-and-the-gil.md`). Documentation only: not measured in this lab.
+**Why:** the collector writes to every object it examines, which makes the operating system copy the shared memory page into each child; `gc.freeze()` moves the existing objects out of the collector's view to keep the pages shared. The docs pair it with `gc.disable()` early in the parent, so that collections do not leave freed holes in pages before the fork, and `gc.enable()` early in each child ✅[^gc]. This applies wherever a process will `fork()` without `exec()` ✅[^gc]: pre-fork servers that call `os.fork()` themselves, or `multiprocessing` with the `fork` start method; `forkserver` is the POSIX default since 3.14 and `spawn` the macOS default (`python/concurrency/threads-processes-and-the-gil.md`). Documentation only: not measured in this lab.
 
 ## Takeaways
 - Pass generator expressions to `sum()`, `any()` and friends, and iterate files instead of reading them whole. [rule-candidate]
@@ -130,7 +130,7 @@ class Point:
 - Re-measure memory before adopting the free-threaded build.
 
 ## Verification status
-- Verified: 57 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 58 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - Lab: CPython 3.15.2, `python3.15 -I` and `python3.15t -I`, macOS 26.1 arm64 (Apple M2), 2026-12-01; script `probe_memory.py` and both outputs in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.7. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
@@ -144,7 +144,7 @@ class Point:
 - [sys — System-specific parameters and functions](https://docs.python.org/3/library/sys.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-M9` (`getsizeof`), `PY-M10` (`intern`); Lookup notes `PY-M10`. [^sys]
 - [PEP 412 – Key-Sharing Dictionary](https://peps.python.org/pep-0412/) — Mark Shannon, 2012. Rank 1. Backs: Catalog `PY-M11`. [^pep412]
 - [Python support for free threading](https://docs.python.org/3/howto/free-threading-python.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-M12`; Lookup notes `PY-M10` (immortal interned strings). [^free-threading]
-- [gc — Garbage Collector interface](https://docs.python.org/3/library/gc.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-M13` (`freeze`). [^gc]
+- [gc — Garbage Collector interface](https://docs.python.org/3/library/gc.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-M13` (`freeze`); Lookup notes `PY-M13`. [^gc]
 
 ## Related
 - `python/best-practices/index.md` — all catalogs.
