@@ -1,0 +1,171 @@
+---
+schema: knowledge-doc/v1
+type: reference
+topic: python/best-practices
+status: verified
+applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), macOS 26.1 arm64 (Apple M2), three timing runs per build on 2026-12-01 with the 1-minute load average between 3.59 and 7.59", "Python 3.15 documentation as served on 2026-12-01"]
+last-verified: 2026-12-01
+last-updated: 2026-12-01
+tags: [python, best-practices, performance, cpython, timeit, profiling, set, deque, join, comprehension, specialization, exceptions, heapq, lru-cache, regex, free-threading]
+derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
+ranked-sources: true
+---
+
+# Python best practices: performance
+
+## Summary
+**TL;DR:** Seventeen practices for CPU time in CPython 3.15, each measured on the default and the free-threaded build: pick the container with the right cost (a `set` lookup beat a list scan 17,730–18,807 times at 100,000 items; `deque.popleft()` beat `list.pop(0)` 250–288 times), let built-ins and comprehensions do the looping, build strings with `''.join`, choose `try`/`except` or `dict.get` by how often the key is missing, and use `heapq`, `key=` and caches for the work they were made for ✅[^lab]. Some well-known tips are outdated: aliasing `append = out.append` made a loop 1.17–1.20 times slower on 3.15, and `''.join()` over a generator was 1.23–1.30 times slower than over a list comprehension ✅[^lab]. The free-threaded build took a median 1.15 times as long single-threaded ✅[^lab].
+**Use this when:** a profile points at Python code, you choose between two equally clear forms in code that runs per element or per request, or someone proposes a rewrite "for speed".
+**Not this doc:** memory use → `python/best-practices/memory.md`; threads, processes and parallel speed-ups → `python/best-practices/concurrency-and-synchronization.md` and `python/concurrency/threads-processes-and-the-gil.md`; import and start-up time → `python/best-practices/modules-packaging-and-projects.md`; logging overhead → `python/best-practices/testing-logging-and-debugging.md`; how the interpreter specializes bytecode → `python/runtime/bytecode-and-the-interpreter.md`; language-neutral problem classes → `performance/code-review/problem-classes.md`.
+
+## Scope
+Practices `PY-P1` to `PY-P17`. The timing suite `bench_perf.py` ran 3 times on each build on 2026-12-01: 5 interleaved rounds per group, the best of 3 repeats per round, and the median of the rounds; every ratio below is the range across the 3 runs, against the group's first variant ✅[^lab]. Scripts, outputs and the load log are in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.6. Other work ran on the machine (load average 3.59 to 7.59), so read the ratios, not the absolute times. Correct and clear code comes first: a practice here chooses between two equally clear forms, and justifies a less clear one only where its Applies value holds. Applies values are defined in that deep dive, §2.3: `always` (default choice) · `hot path` · `large data` · `startup` · `untrusted input` · `library code` · `min version` · `free-threaded` · `no gain`.
+
+| Term | Plain meaning | Everyday comparison |
+|---|---|---|
+| Hot path | Code that runs per element, per request or per frame, so its cost is multiplied | The till at a supermarket, not the manager's office |
+| Specialization | CPython replacing a general bytecode instruction with a faster one for the types it keeps seeing | A worker who learns that every parcel on this belt is the same size and stops measuring each one |
+| O(n) / O(1) | Cost growing with the number of items / staying flat | Searching a stack of papers one by one / opening the right drawer of a filing cabinet |
+| Quadratic | Cost growing with the square of the size: 10 times more data, about 100 times more time | Re-reading a whole book from page one every time you add a page |
+| Ratio | The variant's median time divided by the first variant's median in the same group and run | "1.20" means 20% slower; "0.83" means 17% faster |
+
+## Catalog
+| Id | Situation in the code | Practice | Applies | Evidence |
+|---|---|---|---|---|
+| `PY-P1` | A rewrite "for speed" with no measurement; a profiler's numbers used to compare two snippets | Profile the program to find the hot spot (`profiling.sampling` or `profiling.tracing`, 3.15); compare forms with `timeit` | always | The profilers are for execution profiles, `timeit` for benchmarks ✅[^profiling]; `timeit` advises the lowest of several repeats ✅[^timeit] |
+| `PY-P2` | `x in some_list` inside a loop; a list of allowed values checked per request | Build a `set` (or `frozenset`, `dict`) once and test membership against it | hot path | List search is O(n), set lookup O(1) on average ✅[^time-complexity]; 3.08–3.20 times slower for the list at 10 items, 250–341 at 1,000, 17,730–18,807 at 100,000 ✅[^lab] |
+| `PY-P3` | `queue.pop(0)` or `queue.insert(0, x)` on a list | `collections.deque` with `popleft()` / `appendleft()` | large data | A list pays O(n) memory movement for `pop(0)` ✅[^collections]; 4.23–4.75 times slower at 1,000 items, 250–288 at 100,000 ✅[^lab] |
+| `PY-P4` | `s += part` in a loop over many parts | Collect the parts and `''.join(parts)` once | large data | PEP 8 says not to rely on CPython's in-place concatenation ✅[^pep8]; `+=` took 5.4–8.7 times as long as `join`, and 467–644 times at 10,000 parts once a second reference to the string existed ✅[^lab] |
+| `PY-P5` | `for x in data: out.append(f(x))`; `list(map(lambda x: …, data))` | A list comprehension; `map` only with an existing function such as `str` | hot path | Comprehensions run inline since 3.12 ✅[^pep709]; the loop took 1.19–1.22 times as long, `map(lambda)` 1.91–2.08; `[str(x) for x in data]` took 0.98–1.09 times as long as `map(str, data)` ✅[^lab] |
+| `PY-P6` | A Python loop that sums, finds a maximum, or tests every item | `sum()`, `min()`, `max()`, `any()`, `all()`, `str` and `bytes` methods | always | `sum()` was 5.88–6.19 times faster than a `for` loop over 100,000 integers ✅[^lab] |
+| `PY-P7` | `append = out.append` (or another bound method) cached before a loop "to save the lookup" | Call `out.append(x)` directly | no gain | 1.17–1.20 times slower when aliased, on both builds: the direct call ran as the specialized `CALL_LIST_APPEND`, the alias as the generic `CALL_BUILTIN_O` ✅[^lab] |
+| `PY-P8` | A module-level constant read in a tight loop | Leave it as a global unless a profile shows the loop is hot; then bind it to a local or default parameter | hot path | The local version took 0.91–0.93 of the time (0.95–0.97 free-threaded): a real but small gain ✅[^lab] |
+| `PY-P9` | `try: v = d[k]` / `except KeyError` versus `d.get(k)` versus `if k in d` in a hot loop | `try`/`except` when misses are rare (about 1% or less); `dict.get` when misses are common; avoid `if k in d: d[k]`, which looks the key up twice | hot path | `try` costs nothing until it raises ✅[^whatsnew311]; against `get`: 0.81–0.83 at 0% misses, 0.87–0.91 at 1%, 1.15–1.22 at 10%, 2.40–2.55 at 50%; `if k in d` 1.15–1.52 ✅[^lab] |
+| `PY-P10` | `sorted(data)[:k]` for the k smallest; `sorted(data)[0]` for the minimum | `heapq.nsmallest(k, data)` for small k; `min()` / `max()` for one item; `sorted()` when k approaches n | large data | The `heapq` docs give the same guidance ✅[^heapq]; 12.8–13.3 times slower to sort for k = 10 of 100,000, 14.2–14.6 for k = 1 ✅[^lab] |
+| `PY-P11` | `sorted(rows, key=cmp_to_key(cmp))` or `key=lambda r: r[1]` for a field | `key=operator.itemgetter(1)` (or `attrgetter`) | large data | A key function runs once per element ✅[^sorting]; `cmp_to_key` took 8.17–8.46 times as long, a lambda key 1.16–1.18 ✅[^lab] |
+| `PY-P12` | A pure function recomputed with the same arguments (recursion, parsing, lookups) | `@functools.cache` or `@lru_cache(maxsize=N)` | hot path | Plain recursion for `fib(24)` took 1,143–1,158 times as long as the cached version, even with the cache cleared before each run ✅[^lab]; memory caveats in `python/best-practices/memory.md` |
+| `PY-P13` | `re.match(pattern_text, s)` for every line in a large loop | `pattern = re.compile(...)` once, then `pattern.match(s)` | hot path | Module-level functions look patterns up in a cache ✅[^re]; still 2.01–2.07 times slower than a compiled pattern over 10,080 lines ✅[^lab] |
+| `PY-P14` | `sum(list_of_lists, [])` to flatten | `list(itertools.chain.from_iterable(lists))` or a nested comprehension | large data | `sum()`'s docs point to `itertools.chain()` ✅[^functions]; 9.1–9.3 times slower at 100 lists, 102–105 times at 1,000: quadratic ✅[^lab] |
+| `PY-P15` | A rewrite between f-strings, `str.format`, `%` and `+` "for speed" | Choose for readability: f-strings; `str.format` only for templates kept apart from the code | no gain | `str.format` took 1.46–1.64 times as long, `%` 1.06–1.19, `+` 1.08–1.16; tens of nanoseconds per call ✅[^lab] |
+| `PY-P16` | A tiny helper called per element of a large loop; `''.join(x for x in …)` | Inline the expression or use a comprehension in the loop a profile flagged; pass `join` a list comprehension | hot path | The helper took 1.68–1.75 times as long; `join(generator)` 1.23–1.30 times as long as `join([...])` ✅[^lab] |
+| `PY-P17` | Moving single-threaded code to the free-threaded build "to make it faster" | Choose the free-threaded build for parallel threads, not for single-threaded speed; measure your own workload | free-threaded | Over 64 single-threaded variants it took a median 1.15 times the default build's time, from 0.51 to 2.22 ✅[^lab] |
+
+## Lookup notes
+### `PY-P1` Measure first, then compare
+**Prefer:** `python3.15 -m profiling.sampling run app.py` (or `-m profiling.tracing`) to find where the time goes, then `python3.15 -m timeit` or `timeit.repeat` for the two candidate forms, in one process, interleaved
+**Avoid:** comparing two forms with a profiler; trusting one run; trusting the mean of repeats
+**Why:** the 3.15 `profiling` package offers a sampling profiler with very low overhead and a tracing profiler with exact call counts, and states that profilers are not for benchmarking ✅[^profiling]; `timeit` explains that the lowest repeat is the meaningful number, higher ones coming from other processes ✅[^timeit]. Tool options: `python/tooling/testing-debugging-and-profiling.md`.
+
+### `PY-P2` Sets for repeated membership tests
+**Prefer:** `allowed = frozenset(config["roles"])` once, then `if role in allowed:`
+**Avoid:** `if role in config["roles"]:` per request when the list is long
+**Why:** a list is searched from the start; a set hashes the value ✅[^time-complexity]. The gap grows with the size: 3.08–3.20 times at 10 items, 17,730–18,807 times at 100,000 ✅[^lab].
+**Exceptions:** a one-off lookup does not pay for building the set; tiny constant tuples are fine (`x in ('a', 'b')`).
+
+### `PY-P3` `deque` for queues
+**Prefer:** `jobs = deque()` · `jobs.append(j)` · `jobs.popleft()`
+**Avoid:** `jobs.pop(0)` on a list that grows past a few hundred items
+**Why:** removing the first list item moves every other item ✅[^collections]; draining 100,000 items took 250–288 times as long ✅[^lab]. On the free-threaded build the ratio was 205–235.
+
+### `PY-P4` Build strings with `join`
+**Prefer:** `parts.append(f"{i:09d};")` in the loop, `"".join(parts)` after it
+**Avoid:** `s += piece` over thousands of pieces
+**Why:** CPython can extend a string in place when nothing else refers to it, so `+=` stayed linear in the lab (5.4–8.7 times slower than `join`, not worse); one extra reference to the string, such as `keep = s`, makes every step copy the whole string, and 10,000 pieces took 467–644 times as long as `join` ✅[^lab]. PEP 8 says not to rely on the in-place shortcut, which other Python implementations lack ✅[^pep8].
+
+### `PY-P5` Comprehensions over loops and `map(lambda)`
+**Prefer:** `[x * 2 for x in data]` · `list(map(str, data))`
+**Avoid:** `out = []` / `for x in data: out.append(x * 2)` in a hot path; `list(map(lambda x: x * 2, data))`
+**Why:** since 3.12 comprehensions run inline instead of in a hidden function ✅[^pep709]; the loop took 1.19–1.22 times as long and `map` with a lambda 1.91–2.08 times, because the lambda is a Python call per item ✅[^lab]. `map` with a built-in such as `str` is as fast as the comprehension.
+
+### `PY-P6` Let built-ins loop
+**Prefer:** `total = sum(values)` · `largest = max(values)` · `any(v < 0 for v in values)`
+**Avoid:** `total = 0` / `for v in values: total += v`
+**Why:** the built-in runs its loop in C: 5.88–6.19 times faster for `sum()` over 100,000 integers ✅[^lab]. Since 3.12 `sum()` of floats is also more accurate (`python/best-practices/text-files-and-data-formats.md`).
+
+### `PY-P7` Do not alias bound methods
+**Prefer:** `out.append(x)`
+**Avoid:** `append = out.append` before the loop
+**Why:** the tip predates the specializing interpreter. In 3.15, after warm-up, `out.append(x)` runs as `CALL_LIST_APPEND`, an instruction for exactly this call, while the alias runs as the generic `CALL_BUILTIN_O`; the alias was 1.17–1.20 times slower on the default build and 1.18–1.22 on the free-threaded build ✅[^lab]. Remove the alias when you touch such code.
+
+### `PY-P8` Local names in hot loops only
+**Prefer:** plain module constants; in a loop a profile flagged, `def f(data, scale=SCALE):` or `scale = SCALE` before the loop
+**Avoid:** copying every global and built-in into locals by habit
+**Why:** the local version took 0.91–0.93 of the time on the default build and 0.95–0.97 on the free-threaded build ✅[^lab]: a 3–9% gain that matters only in the hottest loops.
+
+### `PY-P9` Choose by miss rate
+**Prefer:** `try: v = d[k]` / `except KeyError:` when nearly every key exists; `v = d.get(k)` when misses are common
+**Avoid:** `if k in d: v = d[k]` (two lookups); `try`/`except` in a loop where a third of the keys are missing
+**Why:** since 3.11 a `try` costs nothing until it raises ✅[^whatsnew311], but raising and catching does. Against `dict.get`, `try` was faster at 0% and 1% misses (0.81–0.91), slower at 10% (1.15–1.22), and 2.40–2.55 times slower at 50% ✅[^lab]. Readability usually decides first (`python/best-practices/idioms-and-style.md`); this row decides only in a hot loop.
+
+### `PY-P10` `heapq` and `min` for top-k
+**Prefer:** `heapq.nsmallest(10, prices)` · `min(prices)` · `heapq.nlargest(5, rows, key=itemgetter(2))`
+**Avoid:** `sorted(prices)[:10]` on a large list
+**Why:** the `heapq` documentation recommends `nsmallest` for small k, `min()` for k = 1, and `sorted()` when k is large ✅[^heapq]; sorting 100,000 floats to take 10 was 12.8–13.3 times slower ✅[^lab].
+
+### `PY-P11` Key functions, not comparisons
+**Prefer:** `sorted(rows, key=itemgetter(1))`
+**Avoid:** `sorted(rows, key=cmp_to_key(compare))` for a field order; a lambda key in a large, frequent sort
+**Why:** a key function is called once per element ✅[^sorting], a comparison many times per element: `cmp_to_key` took 8.17–8.46 times as long, a lambda key 1.16–1.18 times ✅[^lab].
+
+### `PY-P12` Cache pure, repeated work
+**Prefer:** `@functools.cache` on a pure function with hashable arguments; `@lru_cache(maxsize=1024)` when the set of arguments is unbounded
+**Avoid:** caching functions with side effects or unhashable arguments; `lru_cache` on instance methods (memory leak, `python/best-practices/memory.md`)
+**Why:** recursion with overlapping subproblems becomes linear: `fib(24)` took 1,143–1,158 times as long without the cache ✅[^lab]. How the caches behave, including under threads: `python/iteration-and-functional/decorators-and-functools.md`.
+
+### `PY-P13` Compile patterns used in loops
+**Prefer:** `DATE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")` at module level, `DATE.match(line)` in the loop
+**Avoid:** `re.match(r"…", line)` per line of a large file
+**Why:** the module-level functions do cache compiled patterns, so compiling is not about correctness ✅[^re]; but each call still looks the pattern up, which made it 2.01–2.07 times slower over 10,080 lines ✅[^lab]. Outside loops, either form is fine.
+
+### `PY-P14` Flatten in linear time
+**Prefer:** `list(itertools.chain.from_iterable(lists))` · `[x for sub in lists for x in sub]`
+**Avoid:** `sum(lists, [])`
+**Why:** `sum()` builds a new list for every addition, so the work grows with the square of the input: 9.1–9.3 times slower at 100 lists of 10, 102–105 times at 1,000 ✅[^lab]. `sum()`'s own documentation points to `itertools.chain()` for concatenating iterables ✅[^functions].
+
+### `PY-P15` String formatting is not a speed choice
+**Prefer:** f-strings for readability
+**Avoid:** rewriting between f-strings, `%` and `str.format` to save time
+**Why:** the whole spread was tens of nanoseconds per call: `%` took 1.06–1.19 times as long as an f-string, `+` with `str()` 1.08–1.16, `str.format` 1.46–1.64 ✅[^lab]. Logging calls are the exception: there the formatting can be skipped entirely (`python/best-practices/testing-logging-and-debugging.md`).
+
+### `PY-P16` Small overheads in hot loops
+**Prefer:** `[x * x for x in data]` in a loop a profile flagged; `",".join([w.upper() for w in words])`
+**Avoid:** a one-line helper called per element there; `",".join(w.upper() for w in words)`
+**Why:** each Python-level call costs: the helper version took 1.68–1.75 times as long (1.47–1.55 free-threaded) ✅[^lab]. `join` needs the whole sequence before it can size the result, so a generator only adds work: 1.23–1.30 times as long ✅[^lab].
+**Exceptions:** outside hot paths, keep the helper: a named function is clearer and testable.
+
+### `PY-P17` The free-threaded build is for parallelism
+**Prefer:** the free-threaded build when threads must run Python code in parallel, measured on your workload
+**Avoid:** switching builds to speed up single-threaded code
+**Why:** across the 64 single-threaded variants the free-threaded build took a median 1.15 times the default build's time, ranging from 0.51 (the quadratic string case ran faster) to 2.22 (`chain.from_iterable`) ✅[^lab]. Its parallel speed-ups and the thread-safety rules: `python/concurrency/threads-processes-and-the-gil.md` and `python/best-practices/concurrency-and-synchronization.md`.
+
+## Takeaways
+- Profile first; compare candidate forms with `timeit`, interleaved, and trust ratios over absolute times. [rule-candidate]
+- Use a `set` or `dict` for repeated membership tests and a `deque` for queues. [rule-candidate]
+- Build strings with `''.join()` and flatten with `itertools.chain.from_iterable()`; never `sum(lists, [])`. [rule-candidate]
+- Remove `append = out.append`-style aliases: on 3.15 they are slower.
+- Pick `try`/`except` or `dict.get` by miss rate in hot loops only.
+- Do not move code to the free-threaded build for single-threaded speed.
+
+## Verification status
+- Verified: 59 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+
+## References
+- Lab: CPython 3.15.2, `python3.15 -I` and `python3.15t -I`, macOS 26.1 arm64 (Apple M2, 8 logical CPUs), 2026-12-01; `bench_perf.py` run 3 times per build (1-minute load average 3.59–7.59), `summarize_perf.py` and `probe_specialize.py`, with all scripts and outputs in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.6. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
+- [profiling — Python profilers](https://docs.python.org/3/library/profiling.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-P1`. [^profiling]
+- [timeit — Measure execution time of small code snippets](https://docs.python.org/3/library/timeit.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-P1`. [^timeit]
+- [Time complexity of operations on built-in types](https://docs.python.org/3/library/time-complexity.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-P2`. [^time-complexity]
+- [collections — Container datatypes](https://docs.python.org/3/library/collections.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-P3` (`deque`). [^collections]
+- [PEP 8 – Style Guide for Python Code](https://peps.python.org/pep-0008/) — Guido van Rossum, Barry Warsaw, Alyssa Coghlan, 2001. Rank 1. Backs: Catalog `PY-P4`. [^pep8]
+- [PEP 709 – Inlined comprehensions](https://peps.python.org/pep-0709/) — Carl Meyer, 2023. Rank 1. Backs: Catalog `PY-P5`. [^pep709]
+- [What's New In Python 3.11](https://docs.python.org/3/whatsnew/3.11.html) — Python Software Foundation, 2022. Rank 1. Backs: Catalog `PY-P9` (zero-cost exceptions). [^whatsnew311]
+- [heapq — Heap queue algorithm](https://docs.python.org/3/library/heapq.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-P10`. [^heapq]
+- [Sorting Techniques](https://docs.python.org/3/howto/sorting.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-P11`. [^sorting]
+- [re — Regular expression operations](https://docs.python.org/3/library/re.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-P13` (pattern cache). [^re]
+- [Built-in Functions](https://docs.python.org/3/library/functions.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-P14` (`sum`). [^functions]
+
+## Related
+- `python/best-practices/index.md` — all catalogs.
+- `python/best-practices/python-best-practices-lab-deep-dive.md` — the suite, its six outputs and the specialization check (§4.6).
+- `python/best-practices/memory.md` — the memory side of the same choices.
+- `python/runtime/bytecode-and-the-interpreter.md` — the specializing interpreter behind `PY-P7`.
+- `performance/code-review/problem-classes.md` — the language-neutral problem classes these practices instantiate.

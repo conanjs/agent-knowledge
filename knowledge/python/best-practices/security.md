@@ -1,0 +1,194 @@
+---
+schema: knowledge-doc/v1
+type: reference
+topic: python/best-practices
+status: verified
+applies-to: ["CPython 3.15.2 (python3.15), macOS 26.1 arm64, lab of 2026-12-01", "python:3.15.2-slim container (Expat 2.9.0) for the XML rows", "Python 3.15 documentation, PEP 578 and PEP 706 as served on 2026-12-01; OWASP Password Storage Cheat Sheet for work factors"]
+last-verified: 2026-12-01
+last-updated: 2026-12-01
+tags: [python, best-practices, security, secrets, hmac, password-hashing, scrypt, pbkdf2, pickle, eval, literal-eval, subprocess, shell-injection, tarfile, zipfile, path-traversal, xml, expat, tempfile, permissions, sql-injection, sqlite3, tls, ssl, format-string, dos, int-max-str-digits, safe-path, audit-hooks]
+derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
+ranked-sources: true
+---
+
+# Python best practices: security
+
+## Summary
+**TL;DR:** Nineteen practices for code that handles secrets or untrusted input, each shown with a harmless local exploit or a documented default: tokens from `secrets`, password hashes from `scrypt` or `pbkdf2_hmac`, no `pickle`, `eval` or `literal_eval` on untrusted data, argument lists instead of `shell=True`, archive extraction with the `'data'` filter, paths checked after `resolve()`, current Expat for XML, private temporary and secret files, SQL placeholders, verified TLS, no user-supplied `str.format` templates, size limits, the safe import path, audit hooks for monitoring, and secrets kept out of `repr`. In the lab an f-string SQL query returned every user while the placeholder query returned none, `shell=True` ran an injected `echo`, and a 771-byte XML document that would expand to 3 GB was stopped by Expat 2.9.0 in 0.42 s ✅[^lab] ✅[^lab-container].
+**Use this when:** code handles passwords, tokens or keys; reads files, archives, XML, JSON or other data from outside; builds shell commands, SQL or file paths from input; or opens TLS connections.
+**Not this doc:** cross-language token storage and revocation → `security/`; regular-expression denial of service → `python/standard-library/regular-expressions.md`; dependency pinning and hashes → `python/best-practices/modules-packaging-and-projects.md`; `random` versus `secrets` in one line → `python/standard-library/standard-library-tour.md`.
+
+## Scope
+Practices `PY-S1` to `PY-S19`, run in CPython 3.15.2 on the host on 2026-12-01, except the XML rows, which ran in the `python:3.15.2-slim` container because the host's `pyexpat` does not load; scripts and outputs are in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.8 ✅[^lab] ✅[^lab-container]. Every exploit in the lab was harmless and stayed inside a temporary folder. Windows-specific behaviour (`shell=True` and `COMSPEC`, file modes) and a real TLS handshake were not run. Applies values are defined in that deep dive, §2.3: `always` (default choice) · `hot path` · `large data` · `startup` · `untrusted input` · `library code` · `min version` · `free-threaded` · `no gain`.
+
+| Term | Plain meaning | Everyday comparison |
+|---|---|---|
+| Trust boundary | The line where data from outside (users, files, the network) enters code that assumes it is well-formed | The door where a building's visitors are checked |
+| Injection | Input that the program pastes into a command, query or template and that is then run as code | A form field reading "and also give me the keys", which the clerk reads out loud as an order |
+| Key derivation function | A hash made deliberately slow and salted, so guessing passwords costs an attacker real time | A safe with a time lock: you can open it, but not a million times a second |
+| Path traversal | A file name such as `../etc/passwd` that escapes the folder it was meant to stay in | A delivery address that says "the house next door" |
+| Billion laughs | A tiny XML document whose nested entities expand to gigabytes | A letter that says "copy this page ten times", nine levels deep |
+
+## Catalog
+| Id | Situation in the code | Practice | Applies | Evidence |
+|---|---|---|---|---|
+| `PY-S1` | Tokens, session ids, reset codes or passwords from `random` | `secrets.token_urlsafe(32)`, `secrets.token_hex`, `secrets.choice` | always | `secrets` should be used in preference to `random`, which is for simulation ✅[^secrets]; with the same seed, `random` repeated the same "tokens" ✅[^lab] |
+| `PY-S2` | `if token == expected:` or `if mac == computed:` | `hmac.compare_digest(token, expected)` | always | It avoids content-based short-circuiting, which leaks timing ✅[^hmac] |
+| `PY-S3` | `sha256(password)` or `md5(password)` stored as the password hash | `hashlib.scrypt(pw, salt=os.urandom(16), n=2**17, r=8, p=1, maxmem=…)` or `pbkdf2_hmac("sha256", pw, salt, 600_000)`; store salt and parameters | always | The docs suggest hundreds of thousands of SHA-256 iterations ✅[^hashlib]; OWASP gives 600,000 for PBKDF2-HMAC-SHA256 and N = 2^17, r = 8, p = 1 for scrypt ✅[^owasp-passwords]; 0.03 ms for SHA-256, 77 ms for PBKDF2, 290 ms for scrypt in the lab ✅[^lab] |
+| `PY-S4` | `pickle.loads`, `shelve`, `marshal` or a `multiprocessing` connection reading data from outside | Never unpickle untrusted data; exchange JSON or another data-only format, and sign data that must round-trip | untrusted input | Unpickling can run arbitrary code ✅[^pickle]; the docs list `shelve` and `Connection.recv()` as pickle-based ✅[^security]; the payload ran during `pickle.loads` ✅[^lab] |
+| `PY-S5` | `eval(text)`, `exec(text)` or `ast.literal_eval(text)` on input | Parse with a data-format parser (`json`, `tomllib`, `csv`) plus a size limit | untrusted input | `literal_eval` runs no code but is not hardened, and its docs advise against untrusted data ✅[^ast]; it refused a function call that `eval` would have run ✅[^lab] |
+| `PY-S6` | `subprocess.run(f"convert {name}", shell=True)`; `os.system(...)` | `subprocess.run(["convert", name], check=True)`; `shlex.quote()` only when a POSIX shell is unavoidable | untrusted input | Without a shell, metacharacters pass through safely; with `shell=True` quoting is the application's job ✅[^subprocess]; `shlex.quote` is for Unix shells only ✅[^shlex]; the injected `echo INJECTED` ran only with `shell=True` ✅[^lab] |
+| `PY-S7` | `tar.extractall(dest)` or `zip.extractall(dest)` on uploaded or downloaded archives | Pass `filter="data"` (the default since 3.14); limit total size and file count; reject links | untrusted input | The `'data'` filter is the default since 3.14 ✅[^tarfile], added by PEP 706 ✅[^pep706]; `zipfile` strips `..` and leading slashes ✅[^zipfile]; `../escape.txt` and an outside link were refused, nothing was written outside ✅[^lab] |
+| `PY-S8` | `open(os.path.join(base, user_path))`; `base / user_path` | `target = (base / user_path).resolve()`, then refuse unless `target.is_relative_to(base.resolve())` | untrusted input | An absolute segment discards everything before it ✅[^os-path]; `Path('/srv/files') / '/etc/passwd'` was `/etc/passwd`, and `is_relative_to` caught both escapes ✅[^lab] |
+| `PY-S9` | Parsing XML from users or partners | Use an interpreter whose Expat is at least 2.7.2 (check `pyexpat.EXPAT_VERSION`) and keep the parser's protection limits at their defaults | untrusted input | Older Expat may be vulnerable to billion-laughs and quadratic-blowup attacks ✅[^xml]; on Expat 2.9.0 the bomb failed with "limit on input amplification factor … breached", and an external entity was not fetched ✅[^lab-container] |
+| `PY-S10` | `tempfile.mktemp()`; `/tmp/myapp.lock` built by hand | `tempfile.mkstemp`, `NamedTemporaryFile` or `TemporaryDirectory` | always | `mktemp` is deprecated because of races ✅[^tempfile]; `mkstemp` files are readable and writable only by their creator ✅[^tempfile]; the lab files were `-rw-------` and the folder `drwx------` ✅[^lab] |
+| `PY-S11` | Keys or credentials written with `open(path, "w")` | `os.open(path, os.O_WRONLY \| os.O_CREAT \| os.O_EXCL, 0o600)` (or `Path.touch(mode=0o600)` before writing) | always | The mode passes through the umask ✅[^os]; `open()` produced `-rw-r--r--`, `os.open(…, 0o600)` produced `-rw-------` ✅[^lab] |
+| `PY-S12` | `cur.execute(f"select … where name = '{name}'")` | Placeholders: `cur.execute("select … where name = ?", (name,))` | untrusted input | The `sqlite3` docs show the same injection ✅[^sqlite3]; the f-string query returned every user, the placeholder query none ✅[^lab] |
+| `PY-S13` | `ssl._create_unverified_context()`; `verify=False`; `check_hostname = False` | `ssl.create_default_context()` and its defaults; add your private CA with `load_verify_locations` | always | A client context requires a certificate and checks the host name ✅[^ssl]; the defaults were `CERT_REQUIRED`, `check_hostname: True`, minimum TLS 1.2 ✅[^lab] |
+| `PY-S14` | `user_template.format(obj=…)` with a template from users or configuration | `string.Template(...).safe_substitute(...)` with plain values; never pass objects to an untrusted `str.format` template | untrusted input | Format fields may contain attribute access and indexing ✅[^string]; `"{event.__init__.__globals__[SECRET_KEY]}"` printed the secret ✅[^lab] |
+| `PY-S15` | `int(text)`, `json.loads(body)` or a regex run on input of any size | Cap the input size first; keep `sys.set_int_max_str_digits` at its default | untrusted input | Integer conversion is limited to 4,300 digits by default ✅[^stdtypes]; 5,000 digits raised `ValueError`; JSON nested 1,000,000 deep raised `RecursionError` ✅[^lab] |
+| `PY-S16` | `python tool.py` run in a folder others can write to; scripts next to user-writable files | Run with `-I` (isolated) or `-P` / `PYTHONSAFEPATH`; never name a module after a standard one | always | The docs recommend `-I`, or `-P` when `-I` cannot be used ✅[^security]; a `random.py` next to the script was imported without a flag and ignored with `-P` and `-I` ✅[^lab] |
+| `PY-S17` | Auditing which files, processes or sockets a program opens | `sys.addaudithook` for monitoring and logging; never as a sandbox | always | PEP 578 states the hooks are not a sandbox ✅[^pep578]; the hook saw `open` and `subprocess.Popen` events ✅[^lab] |
+| `PY-S18` | Configuration objects with passwords printed in logs or tracebacks | `field(repr=False)` on secret fields; a custom `__repr__` that masks them | always | Fields with `repr=False` are left out of the generated `__repr__` ✅[^dataclasses]; the lab's `DbConfig` printed without its password ✅[^lab] |
+| `PY-S19` | Using a module without reading its security note | Check the documentation's Security Considerations list: `hashlib` `usedforsecurity`, `http.server` (not for production), `logging.config` `eval`, `random`, `shelve`, `zipfile` bombs and others | untrusted input | The list itself ✅[^security] |
+
+## Lookup notes
+### `PY-S1` `secrets`, not `random`
+**Prefer:** `secrets.token_urlsafe(32)` (43 characters) · `secrets.token_hex(16)` (32 characters)
+**Avoid:** `random.choice`, `random.getrandbits` or `uuid1` for anything an attacker must not guess
+**Why:** `random` is a seeded simulation generator; with the same seed it repeated the same "tokens" in the lab ✅[^lab], and its docs send security uses to `secrets` ✅[^secrets].
+
+### `PY-S2` Compare secrets in constant time
+**Prefer:** `if not hmac.compare_digest(received_sig, expected_sig): reject()`
+**Avoid:** `received_sig == expected_sig`
+**Why:** `==` on strings stops at the first differing character, so response times leak how much of a guess was right; `compare_digest` avoids that content-based short-circuiting ✅[^hmac]. Both arguments must be `str` (ASCII) or both bytes-like.
+
+### `PY-S3` Slow, salted password hashes
+**Prefer:** `hashlib.scrypt(password, salt=salt, n=2**17, r=8, p=1, maxmem=256 * 2**20)` with a 16-byte random salt per password; store algorithm, parameters and salt beside the hash
+**Avoid:** `hashlib.sha256(password).hexdigest()`; one salt for all users
+**Why:** a fast hash lets an attacker test billions of guesses; the docs suggest hundreds of thousands of PBKDF2 iterations of SHA-256 as of 2022 ✅[^hashlib], and OWASP gives 600,000 iterations for PBKDF2-HMAC-SHA256 and N = 2^17, r = 8, p = 1 for scrypt ✅[^owasp-passwords]. In the lab one SHA-256 took 0.029 ms, PBKDF2 with 600,000 iterations 77 ms, and scrypt at N = 2^17 290 ms ✅[^lab]: about 2,700 and 10,000 times the attacker's cost per guess. scrypt at N = 2^17 needs about 128 MiB of memory, so raise `maxmem` above that.
+
+### `PY-S4` No `pickle` across a trust boundary
+**Prefer:** `json.dumps(data)` / `json.loads(text)` for data that crosses a process, network or storage boundary; an HMAC over pickles that only your own services produce
+**Avoid:** `pickle.loads(request.body)`, `shelve` files users can replace, `multiprocessing` listeners reachable by others
+**Why:** `pickle.loads` calls whatever callable the data names; the lab's payload printed its message during loading ✅[^lab]. The docs warn never to unpickle untrusted data ✅[^pickle] and list `shelve` and `multiprocessing` `Connection.recv()` as pickle-based ✅[^security].
+
+### `PY-S5` No `eval`, and `literal_eval` is not the safe version
+**Prefer:** `json.loads(text)` after checking `len(text)`
+**Avoid:** `eval(text)`; `ast.literal_eval(text)` on request bodies
+**Why:** `eval` runs any expression ✅[^lab]. `literal_eval` runs no code, but its documentation says a small input can exhaust memory or the C stack and that calling it on untrusted data is not recommended ✅[^ast]. In the lab it refused a function call, and deep nesting stopped with `SyntaxError: too many nested parentheses` ✅[^lab].
+
+### `PY-S6` Argument lists, not shell strings
+**Prefer:** `subprocess.run(["cat", name], check=True, capture_output=True)`
+**Avoid:** `subprocess.run(f"cat {name}", shell=True)` · `os.system(f"cat {name}")`
+**Why:** without a shell, every character reaches the program as data; with `shell=True`, quoting is the application's responsibility ✅[^subprocess]. With `name = "report.txt; echo INJECTED"`, only the `shell=True` version printed `INJECTED`; the list and the `shlex.quote` versions looked for a file of that whole name ✅[^lab]. `shlex.quote` is designed for POSIX shells and is not reliable on Windows ✅[^shlex].
+
+### `PY-S7` Extract archives with filters
+**Prefer:** `tar.extractall(dest, filter="data")` written explicitly, so the behaviour is the same on 3.12 and 3.13; a check of member count and total size before extracting
+**Avoid:** `filter="fully_trusted"` for archives from outside; extracting without size limits
+**Why:** PEP 706 added extraction filters ✅[^pep706], and since 3.14 `'data'` is the default ✅[^tarfile]. It refused `../escape.txt` with `OutsideDestinationError` and a link to `../../outside` with `LinkOutsideDestinationError`, and wrote `/abs.txt` inside the destination ✅[^lab]. `zipfile` removes `..` components and leading slashes from member names ✅[^zipfile]; both crafted names landed inside the destination ✅[^lab]. Neither protects against decompression bombs: the docs flag `zipfile` for disk exhaustion ✅[^security].
+
+### `PY-S8` Check paths after resolving them
+**Prefer:** `target = (BASE / name).resolve()` then `if not target.is_relative_to(BASE.resolve()): raise PermissionError(name)`
+**Avoid:** `os.path.join(BASE, name)` with a name from a request; checking `".." in name`
+**Why:** if a segment is absolute, `os.path.join` drops everything before it ✅[^os-path], and `Path` does the same: `Path('/srv/files') / '/etc/passwd'` is `/etc/passwd` ✅[^lab]. Resolving first also collapses `..` and symbolic links, so the containment check sees the real target ✅[^lab].
+
+### `PY-S9` XML needs a current Expat
+**Prefer:** checking `pyexpat.EXPAT_VERSION` on the interpreters you deploy (the container had `expat_2.9.0`); the default amplification limits
+**Avoid:** interpreters built against old system Expat libraries; turning the protections down
+**Why:** the docs warn that Expat before 2.7.2 may be vulnerable to billion-laughs, quadratic-blowup and large-token attacks ✅[^xml]. With Expat 2.9.0, a 771-byte bomb stopped after 0.42 s, and an external entity was reported as undefined instead of being fetched ✅[^lab-container]. The 3.15 per-parser limits apply only above an activation threshold (8 MiB by default), which the docs advise not to lower below 4 MiB ✅[^pyexpat]; the lab showed the limit firing only once the threshold was lowered ✅[^lab-container].
+
+### `PY-S10` Temporary files from `tempfile`
+**Prefer:** `with tempfile.NamedTemporaryFile(dir=workdir, delete=False) as f:` · `with tempfile.TemporaryDirectory() as d:`
+**Avoid:** `tempfile.mktemp()`; a fixed name in `/tmp`
+**Why:** `mktemp` returns a name that another process can create first; it has been deprecated since 2.3 ✅[^tempfile]. `mkstemp` creates the file atomically and only its creator can read it ✅[^tempfile]; the lab's files were `-rw-------` ✅[^lab].
+
+### `PY-S11` Create secret files private
+**Prefer:** `fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)` then `os.fdopen(fd, "w")`
+**Avoid:** `open(path, "w")` followed by `os.chmod(path, 0o600)`: the file is readable by others between the two calls
+**Why:** `open()` creates files with the process umask, `-rw-r--r--` under umask 022 in the lab ✅[^lab]; `os.open` applies the given mode, masked by the umask, at creation ✅[^os].
+
+### `PY-S12` SQL placeholders
+**Prefer:** `db.execute("select name from users where name = ?", (name,))` · named placeholders `:name` with a dict
+**Avoid:** f-strings, `%` or `+` to put values into SQL
+**Why:** the `sqlite3` docs warn that string-built queries are open to injection ✅[^sqlite3]; with `name = "nobody' OR '1'='1"` the f-string query returned every user and the placeholder query returned none ✅[^lab]. Placeholders work for values only, not for table or column names: choose those from a fixed list.
+
+### `PY-S13` Keep TLS verification on
+**Prefer:** `ctx = ssl.create_default_context()` · `ctx.load_verify_locations(cafile="internal-ca.pem")` for a private certificate authority
+**Avoid:** `ssl._create_unverified_context()`; `ctx.check_hostname = False`; `ctx.verify_mode = ssl.CERT_NONE`
+**Why:** the default client context requires a valid certificate and checks the host name ✅[^ssl]; the lab printed `CERT_REQUIRED`, `check_hostname: True` and a minimum of TLS 1.2, while the unverified context printed `CERT_NONE` ✅[^lab].
+
+### `PY-S14` No untrusted `str.format` templates
+**Prefer:** `string.Template("Hello $name").safe_substitute(name=user.name)`
+**Avoid:** `template_from_user.format(user=user)`
+**Why:** format fields can contain attribute access and indexing ✅[^string], so a template reached a module global through `__init__.__globals__` and printed `s3cr3t-signing-key` ✅[^lab]. `Template` substitutes names only: `${event.__init__}` stayed literal text ✅[^lab].
+
+### `PY-S15` Limit sizes before parsing
+**Prefer:** reject bodies above a fixed byte limit before `json.loads`; keep the integer digit limit at 4,300
+**Avoid:** `sys.set_int_max_str_digits(0)` in a service; parsing whatever arrives
+**Why:** no known algorithm converts a decimal string to a Python `int` in linear time, so a very long number can take seconds; CPython therefore limits conversions to 4,300 digits by default to mitigate denial of service ✅[^stdtypes]: `int("9" * 5000)` raised `ValueError` ✅[^lab]. JSON nested 100,000 levels deep parsed, and 1,000,000 levels raised `RecursionError` after using 16 MB of C stack ✅[^lab]: depth costs memory and time long before it fails. Regular expressions need the same care (`python/standard-library/regular-expressions.md`).
+
+### `PY-S16` The safe import path
+**Prefer:** `python3.15 -I tool.py`, or `-P` / `PYTHONSAFEPATH=1` when isolated mode is too strict
+**Avoid:** running a script from a folder that untrusted users can write to; local modules named `random.py`, `json.py` or `email.py`
+**Why:** without these flags Python adds the script's folder (or the current folder) to the start of `sys.path`, so a file there shadows the standard library; the docs recommend `-I`, or `-P` when `-I` cannot be used ✅[^security]. The lab's `random.py` was imported without a flag and ignored with `-P` and `-I` ✅[^lab].
+
+### `PY-S17` Audit hooks watch; they do not guard
+**Prefer:** `sys.addaudithook(hook)` early in start-up, logging events such as `open`, `subprocess.Popen` and `socket.connect`
+**Avoid:** relying on a hook to block an attacker who can already run Python code in the process
+**Why:** PEP 578 says the hooks are not a sandbox: they do not try to prevent malicious behaviour ✅[^pep578]. They are good at visibility: the lab's hook recorded `open` and `subprocess.Popen` ✅[^lab].
+
+### `PY-S18` Keep secrets out of `repr`
+**Prefer:** `password: str = field(repr=False)` · a `__repr__` that prints `password='***'`
+**Avoid:** logging configuration objects whose default `repr` includes credentials
+**Why:** fields marked `repr=False` are left out of the generated `__repr__` ✅[^dataclasses]: the lab printed `DbConfig(host='db.internal')` ✅[^lab]. Tracebacks and debug logs print `repr`s, so this is where secrets usually leak.
+
+### `PY-S19` Read the module's security note
+**Prefer:** checking the Security Considerations list before using a module that appears on it
+**Avoid:** `http.server` as a production server; `logging.config.listen()` on an open port; MD5 or SHA-1 for security
+**Why:** the documentation keeps one page listing the modules with security considerations: among them `hashlib` (`usedforsecurity`), `http.server` (not for production), `logging` (configuration uses `eval()`), `multiprocessing` and `shelve` (pickle), `random`, `ssl`, `subprocess`, `tempfile`, `xml` and `zipfile` ✅[^security].
+
+## Takeaways
+- Generate tokens with `secrets`, compare them with `hmac.compare_digest`, and hash passwords with `scrypt` or 600,000-iteration PBKDF2. [rule-candidate]
+- Never call `pickle.loads`, `eval` or `ast.literal_eval` on data from outside the program. [rule-candidate]
+- Never build shell commands or SQL from input: argument lists and placeholders only. [rule-candidate]
+- Extract archives with `filter="data"`, and resolve paths before checking that they stay inside the base folder. [rule-candidate]
+- Never disable TLS verification; add a private CA instead.
+- Run tools with `-I` or `-P` in folders others can write to.
+
+## Verification status
+- Verified: 96 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+
+## References
+- Lab: CPython 3.15.2 (`python3.15 -I`), macOS 26.1 arm64 (Apple M2), 2026-12-01; script `probe_security.py` and its output in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.8; every payload harmless and confined to a temporary folder. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
+- Lab container: `python:3.15.2-slim` (CPython 3.15.2, Expat 2.9.0), `--network none`, 2026-12-01; script `probe_xml.py` and its output in the same deep dive, §4.8. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog `PY-S9`, Lookup notes `PY-S9`. [^lab-container]
+- [secrets — Generate secure random numbers for managing secrets](https://docs.python.org/3/library/secrets.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S1`. [^secrets]
+- [hmac — Keyed-Hashing for Message Authentication](https://docs.python.org/3/library/hmac.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S2`. [^hmac]
+- [hashlib — Secure hashes and message digests](https://docs.python.org/3/library/hashlib.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S3`. [^hashlib]
+- [pickle — Python object serialization](https://docs.python.org/3/library/pickle.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S4`. [^pickle]
+- [Security Considerations](https://docs.python.org/3/library/security_warnings.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S4`, `PY-S16`, `PY-S19`; Lookup notes `PY-S7`. [^security]
+- [ast — Abstract syntax trees](https://docs.python.org/3/library/ast.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S5` (`literal_eval`). [^ast]
+- [subprocess — Subprocess management](https://docs.python.org/3/library/subprocess.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S6` (security considerations). [^subprocess]
+- [shlex — Simple lexical analysis](https://docs.python.org/3/library/shlex.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S6`. [^shlex]
+- [tarfile — Read and write tar archive files](https://docs.python.org/3/library/tarfile.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S7`. [^tarfile]
+- [PEP 706 – Filter for tarfile.extractall](https://peps.python.org/pep-0706/) — Petr Viktorin, 2023. Rank 1. Backs: Catalog `PY-S7`. [^pep706]
+- [zipfile — Work with ZIP archives](https://docs.python.org/3/library/zipfile.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S7`. [^zipfile]
+- [os.path — Common pathname manipulations](https://docs.python.org/3/library/os.path.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S8` (`join`). [^os-path]
+- [XML Processing Modules](https://docs.python.org/3/library/xml.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S9` (XML security). [^xml]
+- [xml.parsers.expat — Fast XML parsing using Expat](https://docs.python.org/3/library/pyexpat.html) — Python Software Foundation, living. Rank 1. Backs: Lookup notes `PY-S9` (activation threshold). [^pyexpat]
+- [tempfile — Generate temporary files and directories](https://docs.python.org/3/library/tempfile.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S10`. [^tempfile]
+- [os — Miscellaneous operating system interfaces](https://docs.python.org/3/library/os.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S11` (`os.open` mode and umask). [^os]
+- [sqlite3 — DB-API 2.0 interface for SQLite databases](https://docs.python.org/3/library/sqlite3.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S12`. [^sqlite3]
+- [ssl — TLS/SSL wrapper for socket objects](https://docs.python.org/3/library/ssl.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S13`. [^ssl]
+- [string — Common string operations](https://docs.python.org/3/library/string.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S14` (format string syntax). [^string]
+- [Built-in Types](https://docs.python.org/3/library/stdtypes.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S15` (integer string conversion length limitation). [^stdtypes]
+- [PEP 578 – Python Runtime Audit Hooks](https://peps.python.org/pep-0578/) — Steve Dower, 2018. Rank 1. Backs: Catalog `PY-S17`. [^pep578]
+- [dataclasses — Data Classes](https://docs.python.org/3/library/dataclasses.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-S18` (`repr=False`). [^dataclasses]
+- [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) — OWASP Cheat Sheet Series, living. Rank 3. Backs: Catalog `PY-S3` (work factors). [^owasp-passwords]
+
+## Related
+- `python/best-practices/index.md` — all catalogs.
+- `python/best-practices/python-best-practices-lab-deep-dive.md` — the scripts and outputs behind every row (§4.8).
+- `security/` — token storage and revocation across languages.
+- `python/best-practices/text-files-and-data-formats.md` — parsing the same data formats correctly.
+- `python/standard-library/regular-expressions.md` — avoiding catastrophic backtracking on input.

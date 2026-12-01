@@ -30,6 +30,7 @@ The Python language and its standard library, from the basics to the internals, 
 | [concurrency/](concurrency/index.md) | Threads, processes and the GIL; `asyncio` coroutines and tasks |
 | [typing/](typing/index.md) | Type hints, generics and annotations; protocols, `TypedDict` and narrowing |
 | [tooling/](tooling/index.md) | Testing, debugging, logging and profiling tools in the standard library |
+| [best-practices/](best-practices/index.md) | Measured practices for writing Python in catalogs (idioms and style, functions, classes, errors, type hints, performance, memory, concurrency, security, text and data formats, projects, testing and logging), each with its evidence from the CPython 3.15.2 lab on both builds or an official source |
 
 ## References
 - [Python 3.15 documentation](https://docs.python.org/3/) — Python Software Foundation, living. Backs: topic scope.
