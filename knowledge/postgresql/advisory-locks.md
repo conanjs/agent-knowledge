@@ -4,8 +4,8 @@ type: concept
 topic: postgresql
 status: verified
 applies-to: ["PostgreSQL 16.13, 17.12, 18.3 and 19.0 (measured 2026-11-30 UTC, re-run 2026-12-01)", "Outer hash-order SELECT: PostgreSQL 17.12 and 18.7, re-run on 16.13, 17.12 and 19.0 (measured 2026-12-01)", "PostgreSQL 17 SELECT evaluation documentation (read 2026-12-01)", "PostgreSQL 19 documentation and source tag REL_19_0 (read 2026-11-30)", "Lock-then-check pattern: explicit transaction at READ COMMITTED, the default isolation level", "Error surface: node-postgres 8.22.0, TypeORM 0.3.31"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [postgresql, advisory-lock, locking, deadlock, lock_timeout, pg_locks, unnest, savepoint, isolation]
 ---
 
@@ -112,6 +112,17 @@ for rows; the Sort child prepares ordered integer keys before the parent
 evaluates the lock expression for each returned key. In the measured plan,
 the data path is unnest/hash -> Sort -> Unique -> lock expression, preserving
 the documented output-evaluation condition above.
+`Subquery Scan` is the name `EXPLAIN` prints for the `SubqueryScan` plan
+node, which scans the rows of a subquery in `FROM`; PostgreSQL often needs
+such a node above the subquery's plan to evaluate expressions it cannot push
+into the subquery without risking a change in its meaning, and drops the
+node when it would only pass rows through ✅[^36]. Here the subquery is
+`lock_keys`, and the node evaluates `pg_advisory_xact_lock($1, lock_key)` for
+each returned row: `EXPLAIN (VERBOSE)` shows it in that node's `Output:`
+line, as `pg_advisory_xact_lock(80259, lock_keys.lock_key)` with `$1` already
+bound, while plain `EXPLAIN` prints no `Output:` lines ✅[^30][^36][^37].
+Selecting only `lock_key` from the same subquery planned as `Unique` above
+`Sort`, with no `Subquery Scan` ✅[^37].
 
 On PostgreSQL 17.12 and 18.7, the plan was Subquery Scan (lock expression)
 above Unique above Sort (hash), and controlled interleavings confirmed the
@@ -244,7 +255,7 @@ count varies ✅[^33].
 - Set `lock_timeout` with `SET LOCAL` inside the transaction: it limits every lock wait in the rest of the transaction, one acquisition at a time, so N identifiers can wait up to N × the limit. Map `55P03` to a "busy, try again" response and roll back.
 
 ## Verification status
-- Verified: 137 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 140 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - [PostgreSQL: Documentation: 19: 13.3. Explicit Locking](https://www.postgresql.org/docs/19/explicit-locking.html) — PostgreSQL Global Development Group, version 19. Backs: §13.3.1 locks and savepoints, §13.3.2 row-level `FOR UPDATE`, §13.3.4 deadlocks, §13.3.5 advisory locks (application-defined meaning, transaction and session level, re-entry in one session, the caution about `LIMIT` and evaluation order) and the shared-memory lock pool. [^1]
@@ -282,6 +293,8 @@ count varies ✅[^33].
 - Local review re-run, 2026-12-01, Docker images `postgres:16` (16.13), `postgres:17` (17.12), `postgres:latest` (18.3) and `postgres:19` (19.0), default settings unless noted, Node.js 24.22.1 with node-postgres 8.22.0 and TypeORM 0.3.31. The lab's `advisory.mjs`, `verify2.mjs` and `driver.mjs` re-run unchanged on all four versions: same outcomes as [^24]; two keys under a 3 s limit 4.05–4.19 s; the session without the `SET` 2.53–2.56 s; driver errors after 1,002–1,007 ms; 300-round collision deadlocks 3, 10, 6 and 10 on 16.13, 17.12, 18.3 and 19.0. `advisory-order-proof.cjs` re-run on 16.13, 17.12 and 19.0 with `deadlock_timeout` 100 ms: controlled schedule `40P01` on all three; natural stress 1, 8 and 1 victims/400 with the original SQL and none with the three corrections; plan Subquery Scan, Unique, Sort. The artifact's two-flow sequence on all four versions (flow A `{ABC1}` holding its lock 2 s before `COMMIT`, flow B `{MNO5, ABC1}` starting 0.55 s later, client-side timings, a `pg_locks` snapshot while B waited). On 19.0, a 100,000-row table `foo(id int)`: `SELECT pg_advisory_xact_lock(id) FROM foo WHERE id > 12345 LIMIT 100`, the same with `ORDER BY id DESC`, and `... ORDER BY id LIMIT 100` with parallel costs set to 0 (plan: Limit over Gather Merge), each followed by a count of the session's advisory rows in `pg_locks`. On 16.13 and 19.0, `pg_advisory_lock(99)` taken twice in one transaction, then `ROLLBACK`, then one and two `pg_advisory_unlock(99)` calls, with another session's `pg_try_advisory_lock(99)` after each step. Backs: How it works §8 and §9, Worked example, Edge cases. [^33]
 - [PgBouncer features](https://www.pgbouncer.org/features.html) — PgBouncer project, living. Backs: Edge cases (session-level advisory locks are not supported in transaction pooling mode). [^34]
 - Local second review re-run, 2026-12-01, Docker images `postgres:16` (16.13), `postgres:17` (17.12), `postgres:latest` (18.3) and `postgres:19` (19.0), default settings unless noted, Node.js 24.22.1 with node-postgres 8.22.0 and TypeORM 0.3.31, and `psql`. The lab's `advisory.mjs` and `driver.mjs` re-run unchanged on all four versions: same outcomes as [^24]; 300-round collision deadlocks (`deadlock_timeout` 50 ms) 9, 4, 3 and 4 on 16.13, 17.12, 18.3 and 19.0. On 16.13 and 19.0: two sessions each holding `pg_advisory_lock_shared(5)`, then the first asking for `pg_advisory_lock(5)` under a 500 ms `lock_timeout` (`55P03` after 505 ms) and for `pg_advisory_lock_shared(5)` again (granted in 1–2 ms); over a 100,000-row table `foo(id int)`, `SELECT pg_advisory_lock(id) FROM foo WHERE id > 12345 LIMIT 100`, the same with `ORDER BY id DESC`, and `... ORDER BY id LIMIT 100` with parallel costs set to 0 (plan: Limit over Gather Merge), each followed by a count of the session's advisory rows in `pg_locks` (100 each). Backs: How it works §2, Edge cases. [^35]
+- [src/include/nodes/plannodes.h at REL_19_0](https://github.com/postgres/postgres/blob/REL_19_0/src/include/nodes/plannodes.h), [src/backend/commands/explain.c at REL_19_0](https://github.com/postgres/postgres/blob/REL_19_0/src/backend/commands/explain.c) and [src/backend/optimizer/plan/setrefs.c at REL_19_0](https://github.com/postgres/postgres/blob/REL_19_0/src/backend/optimizer/plan/setrefs.c) — PostgreSQL source, tag REL_19_0, 2026; the `SubqueryScan` comment and the `Subquery Scan` name are the same in REL_17_12. Backs: One client query with ordered lock calls (what a `Subquery Scan` node is for, `explain.c` mapping `T_SubqueryScan` to `Subquery Scan` and printing `Output:` only under `VERBOSE`, `setrefs.c` removing a trivial `SubqueryScan`). [^36]
+- Local review re-run, 2026-12-02, Docker image `postgres:19` (19.0), default settings, `psql`: `PREPARE q(int, text[])` of the outer hash-order SELECT above, then `EXPLAIN (COSTS OFF) EXECUTE q(80259, '{XYZ9,ABC1,MNO5}')` (plan: Subquery Scan on lock_keys, Unique, Sort, Function Scan on unnest; no `Output:` lines) and the same with `VERBOSE` (`Output: pg_advisory_xact_lock(80259, lock_keys.lock_key), lock_keys.lock_key` on the Subquery Scan); and `EXPLAIN (VERBOSE, COSTS OFF) SELECT lock_key FROM (SELECT DISTINCT hashtext(k) AS lock_key FROM unnest('{a,b}'::text[]) AS k) lock_keys ORDER BY lock_key` (plan: Unique, Sort, Function Scan; no Subquery Scan). Backs: One client query with ordered lock calls. [^37]
 
 ## Related
 - [locking-deep-dive.md](locking-deep-dive.md) — every table and row lock mode, the wait queue, deadlocks and lock monitoring
