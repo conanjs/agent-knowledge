@@ -82,7 +82,7 @@ Totals: 5 applied, 6 extended, 3 unchanged.
   - Natively, `-race` gave `go: -race requires cgo; enable cgo by setting CGO_ENABLED=1`.
   - The `switch` of constant results is a counter-case to a plain reading of returns × defers > 15. The compiler most
     likely rewrites that `switch` before it counts the returns. That cause was not confirmed, so the doc states only
-    what was seen.
+    what was seen. (Verify pass: confirmed, see "Verify pass" below.)
 - **Change:**
   - Why: the extra conditions ✅`[^walkstmt-src]` ✅`[^ssa-src]` (new Rank 1 references), and the fact that a defer that
     is not open-coded is stack-allocated and allocated nothing ✅`[^followup]`.
@@ -299,7 +299,7 @@ Totals: 5 applied, 6 extended, 3 unchanged.
   `-s` implies `-w`. That file is not part of PR #51, so it was not edited. Natively, `go tool fix help` lists 26
   fixers, among them `buildtag`, `hostport`, `inline` and `plusbuild`, which are not modernizers.
 - `tooling-and-ci.md:76` (`GB-L2` Prefer) still shows a bare `goimports … -l .` "in CI"; the verify pass added the
-  gate form to Check it. Not changed here.
+  gate form to Check it. Not changed here. (Fixed in the verify pass of this follow-up, below.)
 - The cross-item for `go/standard-library/net-http.md` is pre-existing and outside PR #51.
 
 ## Counts and front matter
@@ -340,3 +340,40 @@ go test -run '^$' -bench . -count 10 -benchtime 1s | Tee-Object p6-bench.txt
 - `node frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs`: PASS, with the same 5 warnings as before
   (KD-6 and 4 × DD-4 in unrelated docs).
 - `pnpm run verify-before-commit`: see the commit message.
+
+## Verify pass (2026-12-03)
+A fresh agent checked only what commit `a658cea` changed, plus the `GB-L2` Prefer line.
+
+- **Re-run, all matched:** natively (Go 1.27.4) `p6`, `p6b`, `p6c`, `f14`, `n13`, `n14`, `f6`, `f6vet`; in containers
+  `f15`, and `n5` on the first lab's digest for linux/amd64 and linux/arm64. The one difference: the `-s` and `-s -w`
+  binaries of `f14` differed in 603 bytes when built in another folder, not 605.
+- **Sources opened, all matched:** the go1.27.4 compiler source (`ssagen/ssa.go`, `walk/stmt.go`, `walk/walk.go`,
+  `walk/assign.go`), `go doc` for `cmd/link`, `net`, `os/user`, `crypto/mldsa` and `crypto/tls`, `go tool vet help`,
+  `go help test`, go.dev/doc/go1.27, NIST SP 800-63B-4 Sec. 3.1.2.2 (and its CSRC page, "Date Published: July 2025"),
+  the Kubernetes probes page, `regexp/syntax/doc.go` at go1.21.13 and go1.22.0, and `crypto/tls/common.go` at go1.26.0
+  (no pure `MLKEM1024` there).
+- **F19 (KB-13):** a true duplicate. The reference doc's "`go vet` analyzers" table has the same 35 names, each with its
+  purpose, under "all run by default".
+- **Fixed:**
+  - `performance-and-memory.md` `GB-P12`:
+    - Evidence said `-N` and `-race` made "every `defer`" stack-allocated. The loop's `defer` stayed heap-allocated
+      (`out/p6-native.txt`, `out/p6-linux-race.txt`), so it now says "every `defer` outside the loop".
+    - The counter-case cause is confirmed: `walk/switch.go` `tryLookupTable` replaces the cases of an integer `switch`
+      whose bodies are a single `return <int constant>` with a lookup table and one `return`, so fewer returns are
+      counted ✅`[^switch-src]`.
+    - "A `defer` not open-coded and not in a loop is stack-allocated" now cites `escape/call.go`, which marks a
+      top-level `defer` `EscNever` to "force stack allocation of defer record" ✅`[^escape-src]`.
+    - Count 76 → 79.
+  - `tooling-and-ci.md`:
+    - `GB-L2` Prefer: `out=$(go tool goimports -local <module path> -l .) && test -z "$out"`, with the reason it keeps
+      standard error out of `$out` ✅`[^rerun]` ✅`[^followup]`. The run (`gl2/gl2.sh`, `out/gl2-linux.txt`) showed
+      that the `GB-L1` form with `2>&1` fails a clean tree on an empty module cache, because `go run` and `go tool`
+      print `go: downloading` lines.
+    - `GB-L9`: `-tags netgo,osusergo` gives a static binary only when `net` and `os/user` are the program's only cgo
+      users; the catalog row and the takeaway now say so.
+    - The `[^followup]` entry records the 603-byte rebuild and the goimports gate run (4).
+    - Count 57 → 59.
+  - `security.md` `[^followup]` entry: the creation date 2026-11-10 belongs to the image's linux/amd64 and linux/arm64
+    manifests, not to the index, which has no annotations.
+- **Personal data:** none in the diff or the lab outputs. The lab folder holds only sources, `go.mod` files, configs and
+  text outputs.

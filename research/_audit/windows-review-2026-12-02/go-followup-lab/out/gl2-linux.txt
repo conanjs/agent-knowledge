@@ -1,0 +1,42 @@
+## golang@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5, linux/amd64, network on (module downloads), 2026-12-03
+go version go1.27.4 linux/amd64
+## 1 clean tree, empty module cache, form A (go run downloads x/tools)
+  A out=$(... 2>&1) && test -z: exit 1 out=[go: downloading golang.org/x/tools v0.53.0
+go: downloading golang.org/x/telemetry v0.0.0-20261116191925-e77a43154acb
+go: downloading golang.org/x/mod v0.43.0
+go: downloading golang.org/x/sync v0.25.0]
+## 2 clean tree, empty module cache again (GOMODCACHE=/w/mc2), form B
+go: downloading golang.org/x/tools v0.53.0
+go: downloading golang.org/x/telemetry v0.0.0-20261116191925-e77a43154acb
+go: downloading golang.org/x/mod v0.43.0
+go: downloading golang.org/x/sync v0.25.0
+  B out=$(...) && test -z: exit 0 out=[]
+## 3 clean tree, cached
+  A out=$(... 2>&1) && test -z: exit 0 out=[]
+  B out=$(...) && test -z: exit 0 out=[]
+  bare goimports -l: exit 0
+## 4 unsorted imports, cached
+  A out=$(... 2>&1) && test -z: exit 1 out=[internal/greet/greet.go]
+  B out=$(...) && test -z: exit 1 out=[internal/greet/greet.go]
+  bare goimports -l: exit 0
+## 5 syntax error, cached
+  A out=$(... 2>&1) && test -z: exit 1 out=[internal/greet/bad.go:3:11: expected ')', found '{'
+exit status 2]
+internal/greet/bad.go:3:11: expected ')', found '{'
+exit status 2
+  B out=$(...) && test -z: exit 1 out=[]
+  bare goimports -l: exit 1
+## 6 tool directive: go get -tool, then go tool goimports with an empty module cache
+  go get -tool exit 0
+tool golang.org/x/tools/cmd/goimports
+  A with go tool, empty cache: exit 1 out=[go: downloading golang.org/x/tools v0.53.0
+go: downloading golang.org/x/telemetry v0.0.0-20261116191925-e77a43154acb
+go: downloading golang.org/x/mod v0.43.0]
+go: downloading golang.org/x/tools v0.53.0
+go: downloading golang.org/x/telemetry v0.0.0-20261116191925-e77a43154acb
+go: downloading golang.org/x/mod v0.43.0
+go: downloading golang.org/x/sync v0.25.0
+  B with go tool, empty cache: exit 0 out=[]
+  B with go tool, unsorted: exit 1 out=[internal/greet/greet.go]
+internal/greet/bad.go:3:11: expected ')', found '{'
+  B with go tool, syntax error: exit 2 out=[]
