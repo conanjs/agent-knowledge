@@ -1,0 +1,19 @@
+## GOTOOLCHAIN=go1.21.13
+go: downloading go1.21.13 (windows/amd64)
+go1.21.13
+(?P<year>\d{4})  ok, SubexpNames ["" "year"]
+(?<year>\d{4})   error: error parsing regexp: invalid or unsupported Perl syntax: `(?<`
+(?<!a)b          error: error parsing regexp: invalid or unsupported Perl syntax: `(?<`
+## GOTOOLCHAIN=go1.22.0
+go: downloading go1.22.0 (windows/amd64)
+go1.22.0
+(?P<year>\d{4})  ok, SubexpNames ["" "year"]
+(?<year>\d{4})   ok, SubexpNames ["" "year"]
+(?<!a)b          error: error parsing regexp: invalid named capture: `(?<!a)b`
+## GOTOOLCHAIN=local
+go1.27.4
+(?P<year>\d{4})  ok, SubexpNames ["" "year"]
+(?<year>\d{4})   ok, SubexpNames ["" "year"]
+(?<!a)b          error: error parsing regexp: invalid named capture: `(?<!a)b`
+
+[exited with code 0]

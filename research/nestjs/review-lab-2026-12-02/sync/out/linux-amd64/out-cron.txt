@@ -1,0 +1,19 @@
+node v24.22.1 core 12.6.3 schedule 12.0.4 typeorm 1.1.3 pg 8.23.1 nestjs-cls 7.1.0 transactional 4.0.4 adapter-typeorm 2.0.4 cron 4.4.0
+plain: replicas 2, ~5 s, runs 10 (by r1 and r2), distinct seconds 5, max concurrent per process [0,0], close ms [13,13]
+claimed: replicas 3, ~8 s, runs 8 (by r1 and r2 and r3), distinct seconds 8, max concurrent per process [0,0,0], close ms [53,53,37]
+slow: replicas 1, ~6 s, runs 7 (by r1), distinct seconds 7, max concurrent per process [3], close ms [15]
+slow-wfc: replicas 1, ~6 s, runs 2 (by r1), distinct seconds 2, max concurrent per process [1], close ms [6]
+throws: replicas 1, ~2.5 s, runs 3 (by r1), distinct seconds 3, max concurrent per process [0], close ms [7]
+   child output:
+     [Cron] Missed execution deadline by 1ms for job "throws" with cron expression '* * * * * *'. Executing immediately.
+     [31m[Nest] 374  - [39m12/02/2026, 9:12:30 AM [31m  ERROR[39m [38;5;3m[Scheduler] [39mError: job failed on run 1
+         at ThrowJob.throws [90m(/lab/[39mdist/probe-cron-replicas.js:96:65[90m)[39m
+     [90m    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)[39m
+         at async CronJob.<anonymous> [90m(file:///lab/[39mnode_modules/[4m@nestjs/schedule[24m/dist/schedule.explorer.js:121:17[90m)[39m
+     [31m[Nest] 374  - [39m12/02/2026, 9:12:31 AM [31m  ERROR[39m [38;5;3m[Scheduler] [39mError: job failed on run 2
+         at ThrowJob.throws [90m(/lab/[39mdist/probe-cron-replicas.js:96:65[90m)[39m
+     [90m    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)[39m
+shutdown {"WFC":"0"}: replicas 1, ~1.5 s, runs 1 (by r1), distinct seconds 1, max concurrent per process [0], close ms [4]
+   rows: ["shutdown-start@09:12:34"]
+shutdown {"WFC":"1"}: replicas 1, ~1.5 s, runs 1 (by r1), distinct seconds 1, max concurrent per process [0], close ms [1306]
+   rows: ["shutdown-start@09:12:36","shutdown-end@09:12:38"]

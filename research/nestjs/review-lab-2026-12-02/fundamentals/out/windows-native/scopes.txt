@@ -1,0 +1,9 @@
+# Windows 11 x64 native, Node 24.22.1; 2026-12-02T16:45:50Z;  node dist/scopes/probe-scopes.js
+constructed at startup: {"Bystander":1,"InvoiceService":1,"PaymentService":1}
+A: constructed during 5 concurrent POST /submit/:ref: {"Bystander":0,"InvoiceService":0,"PaymentService":0,"UnitOfWork":5,"DocRepository":5,"SubmitService":5,"SubmitController":5}
+B: InvoiceService logger id=1 owner=InvoiceService; PaymentService logger id=2 owner=PaymentService; InvoiceService singleton: true
+C: ScopedWithInit constructed 3 times for 3 requests; onModuleInit ran 0 times
+D: app.get(UnitOfWork) -> InvalidClassScopeException: UnitOfWork is marked as a scoped provider. Request and transient-scoped providers can't be used in combination with "get()" method. Please, use "resolve()" instead.
+D: moduleRef.resolve(UnitOfWork, contextId) twice -> same instance: true, instance of UnitOfWork: true
+D: NeedsRequest.req with a manual context id: undefined
+exit=0

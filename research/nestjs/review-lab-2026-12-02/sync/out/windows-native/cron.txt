@@ -1,0 +1,23 @@
+# Windows 11 x64 native, Node 24.22.1; 2026-12-02T16:35:12Z;  node dist/probe-cron-replicas.js
+node v24.22.1 core 12.6.3 schedule 12.0.4 typeorm 1.1.3 pg 8.23.1 nestjs-cls 7.1.0 transactional 4.0.4 adapter-typeorm 2.0.4 cron 4.4.0
+plain: replicas 2, ~5 s, runs 10 (by r1 and r2), distinct seconds 5, max concurrent per process [0,0], close ms [3,3]
+   runs per replica: {"r2":5,"r1":5}
+claimed: replicas 3, ~8 s, runs 8 (by r1 and r2 and r3), distinct seconds 8, max concurrent per process [0,0,0], close ms [4,3,4]
+   runs per replica: {"r2":3,"r1":2,"r3":3}
+slow: replicas 1, ~6 s, runs 6 (by r1), distinct seconds 6, max concurrent per process [3], close ms [3]
+slow-wfc: replicas 1, ~6 s, runs 2 (by r1), distinct seconds 2, max concurrent per process [1], close ms [4]
+throws: replicas 1, ~2.5 s, runs 2 (by r1), distinct seconds 2, max concurrent per process [0], close ms [3]
+   child output:
+     [Nest] 16216  - 02/12/2026, 11:35:54 pm   ERROR [Scheduler] Error: job failed on run 1
+         at ThrowJob.throws (<lab>\sync\dist\probe-cron-replicas.js:102:65)
+         at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+         at async CronJob.<anonymous> (file:///<lab>/sync/node_modules/@nestjs/schedule/dist/schedule.explorer.js:121:17)
+     [Nest] 16216  - 02/12/2026, 11:35:55 pm   ERROR [Scheduler] Error: job failed on run 2
+         at ThrowJob.throws (<lab>\sync\dist\probe-cron-replicas.js:102:65)
+         at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+         at async CronJob.<anonymous> (file:///<lab>/sync/node_modules/@nestjs/schedule/dist/schedule.explorer.js:121:17)
+shutdown {"WFC":"0"}: replicas 1, ~1.5 s, runs 2 (by r1), distinct seconds 2, max concurrent per process [0], close ms [4]
+   rows: ["shutdown-start@16:35:58","shutdown-start@16:35:59"]
+shutdown {"WFC":"1"}: replicas 1, ~1.5 s, runs 1 (by r1), distinct seconds 1, max concurrent per process [0], close ms [1992]
+   rows: ["shutdown-start@16:36:04","shutdown-end@16:36:06"]
+exit=0

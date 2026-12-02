@@ -1,0 +1,11 @@
+# Windows 11 x64 native, Node 24.22.1; 2026-12-02T16:37:24Z;  node dist/probe-db-guards.js
+node v24.22.1 core 12.6.3 schedule 12.0.4 typeorm 1.1.3 pg 8.23.1 nestjs-cls 7.1.0 transactional 4.0.4 adapter-typeorm 2.0.4 cron 4.4.0
+hashtext type: integer; PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+check then insert, one transaction, no lock: rounds with K2 stored twice = 20 of 20; round 1: S1 inserted, S2 inserted
+advisory lock in autocommit, then check and insert in a transaction: rounds with K2 stored twice = 20 of 20; round 1: S1 inserted, S2 inserted
+lock keys sorted by hash, check, insert, one transaction: rounds with K2 stored twice = 0 of 20; round 1: S1 rejected (K2), S2 inserted
+unique constraint, 20 concurrent inserts of K2: inserted 1, errors {"23505":19}
+lock_timeout: after 346 ms: QueryFailedError code=55P03 message="canceling statement due to lock timeout"
+colliding pairs: doc-259810 & doc-73795 -> -1662012332; doc-365120 & doc-392150 -> -1627036650
+text-sorted writers ["doc-73795","doc-392150"] vs ["doc-259810","doc-365120"]: ["40P01 deadlock detected","committed"]
+exit=0

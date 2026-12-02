@@ -1,0 +1,24 @@
+# Windows 11 x64 native, Node 24.22.1; 2026-12-02T16:38:00Z;  node dist/probe-uow-request-scoped.js
+node v24.22.1 core 12.6.3 schedule 12.0.4 typeorm 1.1.3 pg 8.23.1 nestjs-cls 7.1.0 transactional 4.0.4 adapter-typeorm 2.0.4 cron 4.4.0
+5 concurrent requests: rows r1(r1), r2(r2), r3(r3), r4(r4), r5(r5); constructed per 5 requests: uow 5, repo 5, service 5
+staggered, A throws run 1: rows A(B), B(B)
+   timeline: 31: A starts, field = A | 31: B starts, field = B | 82: A inserts through B | 99: A rolls back | 99: B inserts through B | 136: B commits
+together, B throws run 1: rows B(autocommit)
+   timeline: 8: A starts, field = A | 8: B starts, field = B | 44: A inserts through B | 62: A commits | 81: B inserts through autocommit | 98: B rolls back
+together, B throws run 2: rows none
+   timeline: 22: A starts, field = A | 22: B starts, field = B | 69: A inserts through B | 78: A commits | 78: B inserts through B | 81: B rolls back
+together, B throws run 3: rows none
+   timeline: 24: A starts, field = A | 24: B starts, field = B | 62: A inserts through B | 72: A commits | 85: B inserts through B | 92: B rolls back
+nested, outer throws run 1: rows inner(inner), outer-2(autocommit)
+   timeline: 21: outer starts, field = outer | 33: outer-1 inserts through outer | 47: inner starts, field = inner | 69: inner inserts through inner | 85: inner commits | 99: outer-2 inserts through autocommit | 103: outer rolls back
+unmapped QueryFailedError 55P03: HTTP 500 {"statusCode":500,"message":"Internal server error"}
+<lab>\sync\node_modules\typeorm\driver\postgres\PostgresQueryRunner.js:188
+            throw new QueryRunnerAlreadyReleasedError_1.QueryRunnerAlreadyReleasedError();
+                  ^
+
+QueryRunnerAlreadyReleasedError: Query runner already released. Cannot run queries anymore.
+    at PostgresQueryRunner.query (<lab>\sync\node_modules\typeorm\driver\postgres\PostgresQueryRunner.js:188:19)
+    at PostgresQueryRunner.commitTransaction (<lab>\sync\node_modules\typeorm\driver\postgres\PostgresQueryRunner.js:155:24)
+
+Node.js v24.22.1
+exit=1
