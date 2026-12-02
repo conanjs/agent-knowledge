@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-105 Knowledge tools: evaluate-research scenarios fail on Windows
+- status: done
+- next: Fix the backslash paths
+- from: 2026-12-02
+- closed: 2026-12-02 · Fixed 2026-12-02 on Windows 11 x64 (Node 24.22.1): evaluate-research prints its output folder with forward slashes; the shared steps read both root forms as {root}; run-code-harness.mjs uses fileURLToPath (it crashed every validator run in a fresh Windows checkout with ENOENT lstat 'D:\D:'). verify-before-commit: 128 of 128 scenarios pass on Windows
+
 ### T-89 dotnet best practices: push kb/dotnet-best-practices and open its PR
 - status: done
 - priority: high
