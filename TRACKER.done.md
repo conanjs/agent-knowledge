@@ -4,6 +4,18 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-99 Fix the PostgreSQL concurrency-lab README: run window and image
+- status: done
+- next: research/postgresql/concurrency-lab/README.md says the runs were at 18:20 and its run command starts postgres:18 (18.7), while locking-deep-dive.md and transactions-and-isolation-deep-dive.md say 18:35 and 18.3; find the real window from the out/*.txt timestamps and make README and docs agree (review finding pg-tx F14)
+- from: 2026-12-01
+- closed: 2026-12-02 · 2026-12-02 · out/*.txt hold no clock times (scenario-relative times, server-log excerpts without timestamps, one commit), so the window stays the session's record: the README and both deep dives now give 17:46-18:35 UTC and say why; the README pins postgres:16.13, 17.12, 18.3 and 19.0 on loopback. An x86-64 re-run (2026-12-02 08:14-08:23 UTC, out-amd64/) matched every scenario except timing-dependent counts
+
+### T-98 Re-run the Java JDBC lab the 2026-12-01 review could not run
+- status: done
+- next: With V's OK to download postgresql-42.7.8.jar from Maven Central, run 'bash research/java/service-practices/run.sh jdbc' and compare every printed value with knowledge/java/jdbc-transactions-and-paging.md (the review only replayed its SQL in psql); the JMH half is T-64
+- from: 2026-12-01
+- closed: 2026-12-02 · 2026-12-02 · run.sh jdbc ran twice on Linux x86-64 (Windows 11 x64, Docker Desktop linux/amd64; Bash in a docker:29-cli container with the Docker socket): 9 PASS each, pgJDBC 42.7.8, PostgreSQL 18.7, Temurin 21.0.13.1+2 (the amd64 build of the pinned image); the jar's SHA-1 matched Maven Central's .sha1 and its SHA-256 the script's pin; every printed value matches jdbc-transactions-and-paging.md; recorded there and in service-lab.md and decision-map.md
+
 ### T-89 dotnet best practices: push kb/dotnet-best-practices and open its PR
 - status: done
 - priority: high

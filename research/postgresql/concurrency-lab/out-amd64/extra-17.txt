@@ -1,0 +1,33 @@
+
+### upgradeDeadlock [PostgreSQL 17]
+[0.018] admin NOTICE table "acc" does not exist, skipping
+[0.119] T1 connected pid=277 db=postgres
+[0.172] T2 connected pid=278 db=postgres
+[0.172→0.231] T1 BEGIN -> BEGIN   (0.059s)
+[0.231→0.279] T2 BEGIN -> BEGIN   (0.048s)
+[0.279→0.302] T1 SELECT bal FROM acc WHERE id = 1 FOR SHARE -> SELECT 1 [{"bal":100}] (0.023s)
+[0.302→0.318] T2 SELECT bal FROM acc WHERE id = 1 FOR SHARE -> SELECT 1 [{"bal":100}] (0.016s)
+[0.318→1.334] T1 UPDATE acc SET bal = bal + 1 WHERE id = 1 -> ERROR 40P01 deadlock detected | DETAIL Process 277 waits for ShareLock on transaction 2570; blocked by process 278. Process 278 waits for ShareLock on transaction 2569; blocked by process 277. (1.016s)
+[0.623→1.335] T2 UPDATE acc SET bal = bal + 1 WHERE id = 1 -> UPDATE 1  (0.712s)
+[1.335→1.356] T1 COMMIT -> ROLLBACK   (0.021s)
+[1.356→1.407] T2 COMMIT -> COMMIT   (0.051s)
+[1.407] -- same, but both take FOR UPDATE first (the most restrictive mode they will need)
+[1.407→1.410] T1 BEGIN -> BEGIN   (0.003s)
+[1.410→1.412] T2 BEGIN -> BEGIN   (0.002s)
+[1.412→1.415] T1 SELECT bal FROM acc WHERE id = 1 FOR UPDATE -> SELECT 1 [{"bal":101}] (0.004s)
+[1.723→1.726] T1 UPDATE acc SET bal = bal + 1 WHERE id = 1 -> UPDATE 1  (0.003s)
+[1.726→1.749] T1 COMMIT -> COMMIT   (0.023s)
+[1.416→1.750] T2 SELECT bal FROM acc WHERE id = 1 FOR UPDATE -> SELECT 1 [{"bal":102}] (0.334s)
+[1.750→1.758] T2 UPDATE acc SET bal = bal + 1 WHERE id = 1 -> UPDATE 1  (0.008s)
+[1.758→1.764] T2 COMMIT -> COMMIT   (0.006s)
+[1.764→1.773] admin SELECT bal FROM acc WHERE id = 1 -> SELECT 1 [{"bal":103}] (0.009s)
+
+### claimUpdateReturning [PostgreSQL 17]
+[0.172] -- W2 claimed job 1
+[0.172] -- W1 claimed job 2
+[0.172] -- W3 claimed job 3
+[0.598] -- W3 claimed job 4
+[0.613] -- W1 claimed job 5
+[0.614] -- W2 claimed job 6
+[0.966] -- 6 jobs of 300 ms, 3 workers: 0.829 s
+[0.966→0.972] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"2,5"},{"worker":"W2","jobs":"1,6"},{"worker":"W3","jobs":"3,4"}] (0.006s)

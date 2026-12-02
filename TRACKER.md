@@ -139,8 +139,10 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-64 java: tighten the JMH lookup benchmark
 - status: open
-- next: Re-run research/java/service-practices/bench.sh with longer warm-up/measurement (e.g. 5x1s, 3 forks), add a miss-rate parameter, and replace the table in knowledge/java/measuring-java-work.md if the error bars shrink
+- next: Quiet pass on the Windows lab (Linux x86-64, load average below 3): run the prepared LookupBench (missPercent 0 and 50, 3 forks, 5 x 1 s warm-up and measurement; its tiny-count check passed on 2026-12-02), then commit LookupBench.java and bench.sh (JMH options passed through) and replace the table in knowledge/java/measuring-java-work.md if the error bars shrink
 - from: 2026-12-01
+- updated: 2026-12-02
+- note: 2026-12-02: phase 1 done on Linux x86-64; the same container limits give the Serial collector on amd64 as on arm64
 
 ### T-65 java: cover the lookup-only Java branches with labs
 - status: open
@@ -228,10 +230,12 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-01
 
 ### T-80 Go best practices: re-run the timing labs on a quiet machine
-- status: open
+- status: waiting
 - priority: low
-- next: Re-run the timed benchmarks of knowledge/go/concurrency/synchronization-deep-dive.md §4 (counters, read-mostly map, RWMutex crossover, config swap, broadcast queue, tiny tasks, channel buffers, defer) and GB-P15 (encoding/json, one run only) with -count 10 while the one-minute load average is below 3; update the ratios in the deep dive, concurrency-and-synchronization.md and performance-and-memory.md if any order changes
+- next: Copy the lab programs into the repo and build them in golang:1.27.4 (the linux/amd64 image is pulled on the Windows lab); check each benchmark starts with -count 1; then, while the one-minute load average is below 3, re-run the timed benchmarks of knowledge/go/concurrency/synchronization-deep-dive.md §4 (counters, read-mostly map, RWMutex crossover, config swap, broadcast queue, tiny tasks, channel buffers, defer) and GB-P15 (encoding/json, one run only) with -count 10, and update the ratios in the deep dive, concurrency-and-synchronization.md and performance-and-memory.md if any order changes
+- waiting-on: The Go best-practices docs and their lab programs (go-lab/sync-deep-dive, go-lab/performance): on 2026-12-02 neither was in any branch of origin or on the Windows lab machine
 - from: 2026-12-01 · 2026-12-01 Go best-practices session; the first runs had load averages of 4.7 to 15.7
+- updated: 2026-12-02
 - note: Lab programs are in the session folder go-lab/sync-deep-dive and go-lab/performance (copy them into the repo lab before the session folder is gone)
 
 ### T-81 Go standard library: containers, hashing and compression reference
@@ -241,10 +245,13 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-01 · 2026-12-01 Go best-practices session: planned with regexp, only the regexp part had lab evidence
 
 ### T-82 Go API design: check staticcheck SA1019 and apidiff across modules
-- status: open
+- status: waiting
 - priority: low
-- next: In two modules (library and importer) mark a function Deprecated: and confirm staticcheck 2026.2.2 reports SA1019 in the importer; run golang.org/x/exp/cmd/apidiff on the GB-A2/GB-A3 breaking changes; add the results to knowledge/go/best-practices/package-and-api-design.md
+- next: Add the results of research/go/api-compat-lab/README.md to knowledge/go/best-practices/package-and-api-design.md and map GB-A2/GB-A3 to its apidiff rows: SA1019 is silent only inside the deprecated object's own package (and its tests) and fires from another package of the same module, through replace and through go.work; apidiff exits 0 even when it prints incompatible changes
+- waiting-on: The Go best-practices docs (knowledge/go/best-practices/) reaching this repo: on 2026-12-02 they were in no branch of origin
 - from: 2026-12-01 · 2026-12-01: SA1019 did not fire within one module; apidiff not run
+- updated: 2026-12-02
+- note: 2026-12-02: lab ran on linux/amd64 with golang:1.27.4, staticcheck 2026.2.2 and apidiff golang.org/x/exp v0.0.0-20261201173642-769317750722
 
 ### T-83 Python KB: interactive shell (PyREPL) doc
 - status: open
@@ -333,16 +340,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-97 Decide on the scope additions the 2026-12-01 doc review did not apply
 - status: open
 - next: Read the 'Not applied' lists in research/_audit/copilot-docs-review-2026-12-01/fixes/*.md (e.g. PostgreSQL 18 WITHOUT OVERLAPS, NOT NULL NOT VALID, failover slots and incremental backup, pg_upgrade statistics step, transaction_timeout not covering prepared transactions, virtual-thread pinning flags); ask V which to add, then add them with sources or a lab run and run the review-knowledge-doc skill
-- from: 2026-12-01
-
-### T-98 Re-run the Java JDBC lab the 2026-12-01 review could not run
-- status: open
-- next: With V's OK to download postgresql-42.7.8.jar from Maven Central, run 'bash research/java/service-practices/run.sh jdbc' and compare every printed value with knowledge/java/jdbc-transactions-and-paging.md (the review only replayed its SQL in psql); the JMH half is T-64
-- from: 2026-12-01
-
-### T-99 Fix the PostgreSQL concurrency-lab README: run window and image
-- status: open
-- next: research/postgresql/concurrency-lab/README.md says the runs were at 18:20 and its run command starts postgres:18 (18.7), while locking-deep-dive.md and transactions-and-isolation-deep-dive.md say 18:35 and 18.3; find the real window from the out/*.txt timestamps and make README and docs agree (review finding pg-tx F14)
 - from: 2026-12-01
 
 ### T-101 dotnet: re-run the labs that need NuGet packages
