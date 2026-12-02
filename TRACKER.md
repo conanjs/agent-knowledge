@@ -32,13 +32,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - updated: 2026-11-24
 - note: Requires: BenchmarkDotNet 0.15.8 re-restored into a lab NUGET_PACKAGES folder (the 2026-11-24 copy is in a session scratchpad and will not persist); a project, not a file-based app (BenchmarkDotNet 0.15.8 cannot run from a file-based app); a quiet machine.
 
-### T-27 Bun docs: run the Windows-only checks
-- status: open
-- priority: low
-- next: Windows lab of 2026-12-02 (Windows 11 build 26300, i7-10750H, Bun 1.4.5 via Scoop) ran every check and recorded it in the eight knowledge/bun docs; still blocked: (1) register an OS-level Bun.cron job from an elevated shell, since Bun's S4U task gave 'Access is denied' without elevation, and watch a scheduled run; (2) run the bun build --compile .exe files (native and cross-compiled) on a Windows machine where Smart App Control is off, since it blocked all six unsigned ones. Both need admin rights or V changing a security setting
-- from: 2026-11-25
-- updated: 2026-12-02
-
 ### T-28 Bun docs: sign and notarize a compiled executable with V's Developer ID
 - status: open
 - priority: low
@@ -78,9 +71,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-34 Bun docs: checks that need special hardware or system settings
 - status: open
 - priority: low
-- next: Windows parts done 2026-12-02 (fundamentals/configuration-and-environment.md: Windows crash upload via powershell Invoke-RestMethod, stopped by DO_NOT_TRACK=1, BUN_ENABLE_CRASH_REPORTING=0 or telemetry=false). The 'x64 CPU without SSE4.2' check cannot run on the Windows lab either: its Intel Core i7-10750H has SSE4.2 (and AVX2), so it still needs an older x64 CPU (fundamentals/what-bun-is.md). Still open as before: trace clonefile/fcopyfile and kevent64 on macOS with dtruss, which needs System Integrity Protection off (system-apis/file-io.md, internals/event-loop-and-scheduling.md); observe DO_NOT_TRACK on macOS. Leave 'natively implemented dlopen' and 'you free native memory' docs-only
+- next: Windows parts done and rerun natively on 2026-12-02 evening with Smart App Control off (fundamentals/configuration-and-environment.md Lookup notes: crash upload tried by default for bun and for a compiled .exe; stopped by DO_NOT_TRACK=1 or true, BUN_ENABLE_CRASH_REPORTING=0, bunfig telemetry=false, an empty BUN_CRASH_REPORT_URL; not by DO_NOT_TRACK=0; BUN_ENABLE_CRASH_REPORTING=1 beats DO_NOT_TRACK). The 'x64 CPU without SSE4.2' check still needs an older x64 CPU (the i7-10750H has SSE4.2). Still open as before: trace clonefile/fcopyfile and kevent64 on macOS with dtruss, which needs System Integrity Protection off (system-apis/file-io.md, internals/event-loop-and-scheduling.md); observe DO_NOT_TRACK on macOS. Leave 'natively implemented dlopen' and 'you free native memory' docs-only
 - from: 2026-11-25
-- updated: 2026-12-02
+- updated: 2026-12-03
 
 ### T-35 Bun docs: the 24-hour default of Bun.CSRF
 - status: open

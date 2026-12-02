@@ -17,6 +17,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: V decides on Smart App Control on the Windows lab machine. Then natively rerun the blocked checks: the xUnit lab and the probes, the GC Windows row, `dotnet test` / `dotnet watch` in MTP mode, the netstandard2.0 library on .NET Framework 4.8.1, the net48 MTP app, and the C# WPF WeakEventManager probe. Also run D:\Company\labs-windows\dotnet-timing\run-phase2.ps1 natively, and add native Windows x64 rows next to the container rows.
 - from: 2026-12-02
 - closed: 2026-12-03 · Done 2026-12-02/03, Windows 11 x64 native (Smart App Control off), SDK 10.0.401 / runtime 10.0.12: xUnit lab and probes, HybridCache, TensorPrimitives (simd.cs), FakeTimeProvider, GC DATAS on/off (12 CPUs and DOTNET_PROCESSOR_COUNT=8), dotnet test and dotnet watch test in MTP mode, netstandard2.0 C# 15 statics on .NET Framework 4.8.1, net48 MTP app, C# WPF probe; all matched the container/PowerShell runs; recorded in the dotnet docs with [^winnative]. Native timing run prepared as run-phase2-native.ps1 (T-90/T-91)
+### T-27 Bun docs: run the Windows-only checks
+- status: done
+- priority: low
+- next: Windows lab of 2026-12-02 (Windows 11 build 26300, i7-10750H, Bun 1.4.5 via Scoop) ran every check and recorded it in the eight knowledge/bun docs; still blocked: (1) register an OS-level Bun.cron job from an elevated shell, since Bun's S4U task gave 'Access is denied' without elevation, and watch a scheduled run; (2) run the bun build --compile .exe files (native and cross-compiled) on a Windows machine where Smart App Control is off, since it blocked all six unsigned ones. Both need admin rights or V changing a security setting
+- from: 2026-11-25
+- updated: 2026-12-02
+- closed: 2026-12-03 · Native rerun 2026-12-02 evening, Windows 11 x64 with Smart App Control off: every x64 bun build --compile .exe ran (built on Windows and cross-compiled in oven/bun:1.4.5), embedded root B:/~BUN/root/, --windows-hide-console has no console window, --windows-* metadata and icon shown in Explorer's Details; elevated Bun.cron registered Bun's own S4U task, which ran every minute with the full administrator token, IgnoreNew refused an overlapping start, the 48-trigger cap held against the real schtasks, every task removed. Recorded in knowledge/bun/bundler/single-file-executables.md and system-apis/builtin-utilities-reference.md. Not run: the bun-windows-arm64 .exe (x64 Windows cannot run it; needs an arm64 Windows machine)
 
 ### T-105 Knowledge tools: evaluate-research scenarios fail on Windows
 - status: done
