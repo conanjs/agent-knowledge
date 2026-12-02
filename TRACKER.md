@@ -572,9 +572,3 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - priority: low
 - next: Decide whether to keep D:\Company\labs-windows\chrome's browser-run.mjs and win32.ps1 in the repo; run the navigation case, a hidden tab shown again, workers, Energy Saver, and battery power or a loaded machine; re-run the 12 runs that started at 15% CPU or more, now with the fixed wait.
 - from: 2026-12-02
-
-### T-79 Rust best practices: re-run the synchronization timings on a quiet machine
-- status: open
-- next: Wave B, Windows 11 x64 native, on a quiet machine: pwsh -NoProfile -File D:\Company\labs-windows\rust\native\sync\run_wave_b_native.ps1 (binaries prebuilt; waits for Windows CPU < 15%; about 3 to 4 min); then record the native x86-64 results next to the arm64 and Docker x86-64 ranges in synchronization-patterns-deep-dive.md §4.2 and §4.3 (y10 uses 12 threads natively; y11 CPU time has 15.6 ms steps)
-- from: 2026-12-01
-- updated: 2026-12-03

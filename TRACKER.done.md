@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-79 Rust best practices: re-run the synchronization timings on a quiet machine
+- status: done
+- next: Wave B, Windows 11 x64 native, on a quiet machine: pwsh -NoProfile -File D:\Company\labs-windows\rust\native\sync\run_wave_b_native.ps1 (binaries prebuilt; waits for Windows CPU < 15%; about 3 to 4 min); then record the native x86-64 results next to the arm64 and Docker x86-64 ranges in synchronization-patterns-deep-dive.md §4.2 and §4.3 (y10 uses 12 threads natively; y11 CPU time has 15.6 ms steps)
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · Docker quiet pass of 2026-12-02 (WSL 2 VM, 8 CPUs, 217 s): every arm64 real difference held; parking_lot Mutex vs std became real; tokio Mutex vs actor noise. Windows 11 x64 native quiet pass (Smart App Control off) of 2026-12-03 00:24-00:28, 247 s, rustc 1.100.0 MSVC, no CPU limit (rayon and y10 12 threads), y11 CPU times in 15.6 ms steps: every structural order held 9/9; reversed one-key lookup orders (parking_lot RwLock beat its Mutex 9/9, std Mutex beat parking_lot 9/9); read guard out-read ArcSwap 9/9; tokio Mutex beat the actor 9/9 again. Recorded in synchronization-patterns-deep-dive.md §4.2, §4.3, §6, threads-and-locks.md RB-C5 to RB-C10, RB-C12 and async-tasks-and-coordination.md RB-A4.
+
 ### T-102 Rust best practices: re-run the cargo-deny experiment D4
 - status: done
 - next: Record the Windows 11 x64 native runs of 2026-12-02/03
