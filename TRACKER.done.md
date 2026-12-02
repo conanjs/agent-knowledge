@@ -4,6 +4,15 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-64 java: tighten the JMH lookup benchmark
+- status: done
+- next: Wave B on the quiet machine (nothing else running): run natively 'pwsh -File D:\Company\labs-windows\native-java\scripts\t64-native.ps1 current D:\Company\labs-windows\native-java\t64\quiet-current.txt' (current LookupBench, about 6.5 min), then '... t64-native.ps1 baseline D:\Company\labs-windows\native-java\t64\quiet-baseline.txt' (LookupBench of commit f55223b, about 30 s); add Windows 11 x64 native rows next to the x86-64 rows of knowledge/java/measuring-java-work.md and commit the outputs under research/java/service-practices/out/
+- waiting-on: Wave B: a quiet machine with no other lab jobs
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · 2026-12-02: native Windows x64 wave B (quiet machine, run alone; CPU 6-18 %, queue 0): Temurin 21.0.13.1+2 Windows x64, JMH 1.37, forks with -Xms256m -Xmx256m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 and no CPU quota; current settings 17:28-17:34 UTC (6 min 13 s), first settings 17:34-17:35 UTC (22 s); reuse < scan < build with no overlap in every row; 10 of 12 cells overlap the x86-64 container run; rows added to measuring-java-work.md, output in research/java/service-practices/out/jmh-win64-*. Earlier: phase 1 and the x86-64 quiet pass of 2026-12-02 (error bars 1.7 to 10.9 times smaller with the longer settings)
+- note: 2026-12-02: phase 1 done on Linux x86-64; the same container limits give the Serial collector on amd64 as on arm64. Closed 2026-12-02 after the quiet pass on Linux x86-64 (Windows 11 x64, Docker Desktop amd64; WSL 2 VM load average 0.10 at the start, 1.00 at the end): 3 forks, 5 x 1 s warm-up and measurement, missPercent 0 and 50; error bars 1.7 to 10.9 times smaller than with the first settings, so LookupBench.java and bench.sh use the longer settings; x86-64 rows added next to the arm64 table in measuring-java-work.md. Reopened 2026-12-02 for the native Windows run. Native prep: Temurin 21.0.13.1+2 Windows x64 zip, JMH 1.37 JARs (pinned SHA-256 OK); both LookupBench versions compiled; tiny-count smoke (-f 1 -wi 0 -i 1 -r 100ms) passed for both (24 s and 17 s, loaded machine); the forks get -Xms256m -Xmx256m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 because natively JDK 21 picks G1 even with -XX:MaxRAM=1g
+
 ### T-98 Re-run the Java JDBC lab the 2026-12-01 review could not run
 - status: done
 - next: With V's OK to download postgresql-42.7.8.jar from Maven Central, run 'bash research/java/service-practices/run.sh jdbc' and compare every printed value with knowledge/java/jdbc-transactions-and-paging.md (the review only replayed its SQL in psql); the JMH half is T-64
