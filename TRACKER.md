@@ -260,12 +260,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - done-when: exists knowledge/python/python-versions-and-support.md
 - from: 2026-12-01
 
-### T-88 Python best practices: Windows and x86-64 checks
-- status: open
-- priority: low
-- next: Run probe_security.py (shell=True, file modes) on Windows and bench_perf.py on x86-64 Linux; add the results as ranges to security.md and performance.md
-- from: 2026-12-01
-
 ### T-90 dotnet SIMD: measure AVX-512 on an x64 CPU that has it
 - status: open
 - priority: low
@@ -322,11 +316,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-102 Rust best practices: re-run the cargo-deny experiment D4
 - status: open
 - next: With V's OK to install cargo-deny and fetch the RustSec advisory database: run D4 of knowledge/rust/best-practices/best-practices-lab-deep-dive.md (cargo deny init, then cargo deny check advisories and licenses) in rustlab-bp:1; compare with the doc and RB-D4 in dependencies-and-releases.md
-- from: 2026-12-02
-
-### T-103 Python best practices: run the free-threaded probes in a Linux container
-- status: open
-- next: Build or obtain a CPython 3.15.2 free-threaded (python3.15t) Linux image with V's OK, re-run the free-threaded probes of knowledge/python/best-practices/python-best-practices-lab-deep-dive.md and concurrency/synchronization-deep-dive.md §4.5 (so far run only on the macOS host), and record the results
 - from: 2026-12-02
 
 ### T-104 Cloud Storage copy preconditions: re-run the live test

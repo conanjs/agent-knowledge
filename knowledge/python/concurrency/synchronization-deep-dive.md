@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: python/concurrency
 status: verified
-applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), Homebrew, macOS 26.1 arm64 (Apple M2, 8 logical CPUs), lab of 2026-12-01 and re-runs of 2026-12-02", "CPython 3.15.2 default build in the python:3.15.2-slim container (Linux aarch64, start method forkserver), re-runs of 2026-12-02", "Python 3.15 documentation (threading, queue, concurrent.futures, multiprocessing, asyncio, contextvars, signal, thread safety, free threading) as served on 2026-12-01"]
+applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), Homebrew, macOS 26.1 arm64 (Apple M2, 8 logical CPUs), lab of 2026-12-01 and re-runs of 2026-12-02", "CPython 3.15.2 default build in the python:3.15.2-slim container (Linux aarch64, start method forkserver), re-runs of 2026-12-02", "CPython 3.15.2 free-threaded build (python3.15t, built from source) in a python:3.15.2-slim based container, Linux x86-64 (Intel Core i7-10750H, Docker Desktop on Windows 11), re-run of 2026-12-02", "Both builds of CPython 3.15.2 in Linux x86-64 containers pinned to 8 virtual CPUs on the same laptop, quiet-pass timings of 2026-12-02", "Python 3.15 documentation (threading, queue, concurrent.futures, multiprocessing, asyncio, contextvars, signal, thread safety, free threading) as served on 2026-12-01"]
 last-updated: 2026-12-02
 last-verified: 2026-12-02
 synthesized-into:
@@ -18,7 +18,7 @@ ranked-sources: true
 **TL;DR:** Synchronization is how concurrent code agrees on who may touch shared state when. Python has three families of tools, one per way of running things at once (threads, processes, `asyncio` tasks), with nearly the same names and different rules, and the lab ran 30 small examples of them on CPython 3.15.2 (15 with threads, 6 with processes, 9 with `asyncio`). Without the right primitive, work was lost or delayed: a compound dictionary update from 4 threads lost 68.5% to 72.2% of 400,000 increments in every trial on the free-threaded build, and on the default build none in five trials but 58.8% to 60.1% once threads were switched every microsecond ✅[^lab]. The clean default-build trials were too short to show the race, not protected by the GIL: with 1,000,000 updates per thread at the default switch interval every re-run trial lost 29% to 70% ✅[^rerun]. In the first lab, `v.value += 1` from 4 processes kept 22,737 to 25,970 of 80,000; a future resolved from another thread woke its waiting task 1.951 s late, where `call_soon_threadsafe` woke it at once; and a plain `Condition.wait()` called after the `notify()` waited its full 0.5 s timeout ✅[^lab].
 **Use this when:** you share data between threads, processes or tasks; choose between a lock, a condition, a semaphore, an event, a barrier or a queue; connect threads to an event loop; or move threaded code to the free-threaded build.
 **Not this doc:** the global interpreter lock (GIL), `Thread`, `join`, daemon threads, start methods, executors and subinterpreters → `python/concurrency/threads-processes-and-the-gil.md`; coroutines, tasks, `TaskGroup`, timeouts and `to_thread` basics → `python/concurrency/asyncio-coroutines-and-tasks.md`; data races in any language → `concurrency/shared-state-and-data-races.md`.
-**Depth:** the three families side by side; why a short test hides lost updates on the default build; how each primitive works and what it guarantees, with its source; a check-then-act race, lost updates on both builds, a bounded buffer, a lost wake-up, connection pools, shutdown with an event, barriers that break, a deadlock caught by a timeout, re-entrant locks, thread-local data, priority queues and queue shutdown, futures and `excepthook`, a readers–writer lock, caches under threads, shared values, manager proxies, shared memory, the queue-join deadlock, a cross-process barrier, pipes, every `asyncio` primitive, waking a loop from a thread, context variables, cancellation of a waiter, and signals; with every script and its output on both builds where threads are involved, and the re-runs of 2026-12-02 (§4.5).
+**Depth:** the three families side by side; why a short test hides lost updates on the default build; how each primitive works and what it guarantees, with its source; a check-then-act race, lost updates on both builds, a bounded buffer, a lost wake-up, connection pools, shutdown with an event, barriers that break, a deadlock caught by a timeout, re-entrant locks, thread-local data, priority queues and queue shutdown, futures and `excepthook`, a readers–writer lock, caches under threads, shared values, manager proxies, shared memory, the queue-join deadlock, a cross-process barrier, pipes, every `asyncio` primitive, waking a loop from a thread, context variables, cancellation of a waiter, and signals; with every script and its output on both builds where threads are involved, and the re-runs of 2026-12-02 (§4.5), including a free-threaded run on Linux x86-64.
 
 ## 1. Mental model
 
@@ -61,6 +61,8 @@ The names match, but each family works only inside its own world: `asyncio` prim
 - Timeouts guard most waits, and a condition wait that times out raises `TimeoutError` instead of going on. In the thread script every condition wait, TH5's barrier waits, the second acquire in TH6 and TH7, the workers' queue gets and every thread join have a timeout; acquires written as `with` blocks, the start barriers of TH1 and TH12, gets from the queues TH9 fills beforehand, and `queue.Queue.join()` have none. In the process script every join, queue get and barrier wait has a timeout, but PR1's `with v.get_lock():` acquires and PR6's `recv()` do not. In the `asyncio` script only AS6, AS8 and AS9 wait with a timeout, so a broken example there could hang instead of reporting ✅[^lab].
 - The race examples ran several trials, because a race loses a different number of updates every time: TH1b five, TH1c and PR1 three each; `bench_manager.py` ran three times. The 1-minute load average was 3.63 to 10.10, logged before and after each run (§4.4); the other results are counts, orders and outcomes ✅[^lab].
 - On 2026-12-02 a review re-ran every script, on the same Mac with the same two builds and in the `python:3.15.2-slim` container (Linux, default build only, start method `forkserver`), and added the probes RR1 to RR8 in §4.5: longer and repeated race trials, statements with and without a call between their read and their write, context variables in threads, writer starvation, the `AS6` timeout, and `multiprocessing.BoundedSemaphore` on macOS. A later check the same day added RR6b to RR8b: a writer-preferring lock, a wake-up with no timer pending, and `BoundedSemaphore` start values 1 to 3 ✅[^rerun].
+- Also on 2026-12-02, the free-threaded runs (`sync_threads.py`, RR1 to RR7b except RR7, RR8b and the pipeline of `python/concurrency/synchronization-primitives.md`) were repeated with a free-threaded `python3.15t` built from the 3.15.2 source in a container based on `python:3.15.2-slim`, on Linux x86-64: an Intel Core i7-10750H laptop under Docker Desktop on Windows 11, while the Mac is arm64. The image recipe and the runner are in `python/best-practices/python-best-practices-lab-deep-dive.md` §2.2; the results are at the end of §4.5 ✅[^lab-ft-linux].
+- A quiet pass on the same laptop later that day timed the thread examples whose output carries a time (TH4, RR6, RR6b, RR7b and the pipeline) on both builds, 3 runs each, with nothing else running and each container pinned to 8 virtual CPUs; it also repeated TH1b, TH1c and TH6 on the default build there. Method and runner in the same §2.2, results at the end of §4.5 ✅[^quiet-x86].
 
 ### 2.3 Where the findings went
 
@@ -72,7 +74,7 @@ This notebook is synthesized into `python/concurrency/synchronization-primitives
 1. Under the GIL a single operation on a built-in type, such as `L.append(x)`, is atomic, while `i = i+1` and `D[x] = D[x] + 1` are not; the documentation's advice is "When in doubt, use a mutex!" ✅[^faq-library]. On the free-threaded build single operations on built-in types stay safe through internal locks and read-modify-write sequences are still not atomic ✅[^threadsafety], and its guide recommends `threading.Lock` over relying on those internal locks ✅[^free-threading].
 2. In five trials, `list.append` from 4 threads kept all 400,000 items every time on both builds. `d[k] = d.get(k, 0) + 1` lost nothing on the default build, and 274,019 to 288,969 of 400,000 in every trial on the free-threaded build ✅[^lab]: 400,000 − 125,981 = 274,019, which is 68.5%; 400,000 − 111,031 = 288,969, which is 72.2%.
 3. Python switches threads only between bytecode instructions, and `sys.setswitchinterval()` sets how often it offers to switch ✅[^faq-library]. In 3.15 the default build checks for a pending switch only at some instructions: function entry (`RESUME`, except when resuming after `await` or `yield from`), loop back-edges (`JUMP_BACKWARD`) and the end of most calls to C functions (`CALL`); `CALL_LIST_APPEND`, `CALL_LEN` and `CALL_ISINSTANCE` do not check, and a call to a Python function checks at that function's `RESUME` ✅[^bytecodes]. With the interval cut from 5 ms to 1 microsecond (TH1c), the same update lost 235,316 to 240,260 of 400,000 on the default build in three trials, 58.8% to 60.1% ✅[^lab].
-4. The clean default-build trials of TH1b do not show that the GIL protects the update; the test was too short to show the race. One thread's 100,000 updates took 4.5 to 5.5 ms, about one 5 ms switch interval, so the threads barely overlapped; a re-run of the same script on the same interpreter lost updates in 2 of 5 trials (305,843 and 379,531 kept), and none in 40 further trials (4 more runs of the script, and 20 trials of the same loop in RR4). With 1,000,000 updates per thread at the default interval, all 15 trials (one run on the Mac, two in the container) lost 29% to 70%: they kept 1,181,449 to 2,824,497 of 4,000,000 ✅[^rerun].
+4. The clean default-build trials of TH1b do not show that the GIL protects the update; the test was too short to show the race. One thread's 100,000 updates took 4.5 to 5.5 ms, about one 5 ms switch interval, so the threads barely overlapped; a re-run of the same script on the same interpreter lost updates in 2 of 5 trials (305,843 and 379,531 kept), and none in 40 further trials (4 more runs of the script, and 20 trials of the same loop in RR4). With 1,000,000 updates per thread at the default interval, all 15 trials (one run on the Mac, two in the container) lost 29% to 70%: they kept 1,181,449 to 2,824,497 of 4,000,000 ✅[^rerun]. On an x86-64 laptop, where one thread's 100,000 updates took 9.7 to 15.1 ms, two to three switch intervals, the unchanged TH1b test lost updates on the default build in 10 of 15 trials ✅[^quiet-x86].
 5. Whether a given statement loses updates on the default build depends on where the interpreter can switch, not on a guarantee. `d[k] = d[k] + 1` and `d[k] += 1` have no call between their read and their write, and on the default build kept every update in the re-runs: both at a 1-microsecond interval (RR3), and the first form, as `box["n"] = box["n"] + 1`, also with 100,000 and 1,000,000 updates per thread at the default interval (RR2). `d[k] = d.get(k, 0) + 1`, whose `get()` call ends just before the write, lost updates in the same tests ✅[^rerun]. All of these are read-modify-write sequences that the documentation says are not atomic ✅[^faq-library] ✅[^threadsafety], so they need a lock. The free-threaded build, not a shorter switch interval, made all three forms lose updates in every trial ✅[^rerun].
 6. Sharing one iterator between threads is not thread-safe on the free-threaded build: threads may see items twice or not at all ✅[^free-threading].
 
@@ -911,7 +913,7 @@ A review re-ran §4.1 to §4.3 and the pipeline of `python/concurrency/synchroni
 |---|---|---|---|
 | TH1b default build, `d.get` update, kept of 400,000 | 400,000 in 5 of 5 trials | 400,000, 305,843, 400,000, 379,531, 400,000; then 400,000 in 20 trials of 4 more runs | 400,000 in 5 of 5 trials |
 | TH1c default build, 1 microsecond | 159,740 to 164,684 | 161,922 to 203,209 | 160,405, 277,701, 266,960 |
-| TH1b / TH1c free-threaded build | 111,031 to 125,981 / 102,683 to 122,246 | 116,465 to 134,536 / 117,786 to 125,460 | no free-threaded build in the image |
+| TH1b / TH1c free-threaded build | 111,031 to 125,981 / 102,683 to 122,246 | 116,465 to 134,536 / 117,786 to 125,460 | no free-threaded build in the image (an x86-64 free-threaded run is at the end of §4.5) |
 | TH6 opposite order, default build | both timed out | both timed out | T1 timed out, T2 ok |
 | PR1 unlocked, kept of 80,000 | 22,737 to 25,970 | 25,514 to 26,833 | 32,428 to 37,192 (`forkserver`); 34,908 to 44,922 (`spawn`) |
 | PR2 median `Manager` update ÷ median locked `Value` increment | 29 to 52 | 32 to 43 (28.30 to 37.83 µs against 0.88 to 0.90 µs) | 91 to 128 (31.29 to 66.96 µs against 0.34 to 0.53 µs) |
@@ -1322,6 +1324,134 @@ What it shows ✅[^rerun]:
 - **RR7** The late wake-up tracked the `wait_for` timeout: each lag was the timeout minus the thread's 0.05 s sleep. **RR7b** With no timer pending, the task woke only when another thread called `call_soon_threadsafe` 4 s later, 3.95 s after the future was resolved, on both builds.
 - **RR8** On macOS an extra release of `multiprocessing.BoundedSemaphore(2)` raised nothing, while on Linux it raised `ValueError`. Neither `multiprocessing.Queue` nor `JoinableQueue` has `shutdown()`. **RR8b** On macOS a start value of 1 still raised `ValueError`, while 2 and 3 did not; on Linux all three raised.
 
+**The free-threaded build on Linux x86-64 (2026-12-02).** The free-threaded probes ran twice more, one script at a time, with `python3.15t -I` in the `pylab-ft:3.15.2` image: CPython 3.15.2, free-threaded build compiled with GCC 14.2.0 (`thread_inherit_context` 1), Linux x86-64 on an Intel Core i7-10750H with 12 CPUs. The recipe and the runner are in `python/best-practices/python-best-practices-lab-deep-dive.md` §2.2; RR6 and RR6b were assembled as described above, and RR7, which ran on the default build only, was left out. The 1-minute load average inside the engine's virtual machine was 1.96 to 7.04. Apart from the version line, `sync_threads.py` printed the macOS free-threaded output of §4.1 except for the TH1b and TH1c counts and TH4's join delay (0.001 s), and both runs printed the same lines apart from the lost counts. The lines that carry counts or outcomes ✅[^lab-ft-linux]:
+
+| Example | Mac, free-threaded build (first lab; re-run) | Linux x86-64, free-threaded build (two runs) |
+|---|---|---|
+| TH1b `d.get` update, kept of 400,000 | 111,031 to 125,981; 116,465 to 134,536 | 131,715 to 148,170 in 10 of 10 trials |
+| TH1c, 1-microsecond interval, kept of 400,000 | 102,683 to 122,246; 117,786 to 125,460 | 129,702 to 145,763 in 6 of 6 trials |
+| TH6 opposite order, one trial per run | T1 timed out, T2 ok (first lab) | T1 timed out, T2 ok in both runs |
+| RR1, 4 threads × 1,000,000, kept of 4,000,000 | not run on this build | 1,296,657 to 1,415,184 in 10 of 10 trials |
+| RR2 `box["n"] = box["n"] + 1`, 4 × 100,000 / 4 × 1,000,000 | 98,881 to 312,751 / 1,298,974 to 1,480,736 | 129,381 to 163,534 / 1,364,222 to 1,596,562 |
+| RR3 at 1 microsecond: `d[k] += 1` / `d[k] = d[k] + 1` / `d.get` form, kept of 400,000 | 138,588 to 198,386 / 108,447 to 138,590 / 97,640 to 109,389 | 121,177 to 160,890 / 134,274 to 185,363 / 128,932 to 138,283 |
+| RR4 TH1b × 20 | 20 of 20 trials lost updates (98,781 to 129,948 kept) | 20 of 20 in each run (127,105 to 169,056 kept) |
+| RR4 TH6 opposite order × 20 | both timed out 10, only T1 9, only T2 1 | only T1 timed out, in 20 of 20 trials of each run |
+| RR5 `ContextVar` in threads | `to_thread`, `run_in_executor` and `Thread` all saw `req1`; the reused pool worker kept `req1` for `req2` | the same |
+| RR6 TH11's lock under overlapping readers | writer: `TimeoutError` after 2.01 s | writer: `TimeoutError` after 2.00 s in both runs |
+| RR6b writer-preferring lock | writer in after 0.03 s | writer in after 0.02 s in both runs |
+| RR7b future resolved directly, no timer pending | woke 3.951 s after `set_result`, at the 4 s watchdog | the same, 3.951 s in both runs |
+| RR8b `multiprocessing.BoundedSemaphore(1)` to `(3)`, extra release | macOS: only a start value of 1 raised | all three raised `ValueError`, as on Linux with the default build |
+| Pipeline (`sync_pipeline.py`) | sum 210, queue peak 4, no worker left | the same |
+
+What it shows ✅[^lab-ft-linux]:
+- On Linux x86-64 the free-threaded build lost updates in every trial of every compound form, as on the arm64 Mac: TH1b kept 131,715 to 148,170 of 400,000, so it lost 63.0% to 67.1%, and the forms with no call between the read and the write (RR2, RR3), which kept every update on the default build, lost updates here too. How many were lost varied with the run and the machine: the x86-64 counts are near the Mac's, not equal to them.
+- TH6's opposite-order trial ended with only T1 timed out in all 42 trials of these two loaded, unpinned runs, while on the Mac every split occurred. Which thread gives up depends on timing, and the timing of those runs favoured T2 each time; in the quiet pass below, pinned to 8 CPUs, the three free-threaded runs gave all three splits. A timeout ended every deadlock.
+- RR5, RR6, RR6b, RR7b, RR8b and the pipeline behaved as on the Mac, and RR8b as on Linux with the default build. The times printed by TH4, RR6, RR6b, RR7b and the pipeline (0.07 s here) are not compared from these runs, because other work loaded the machine; the quiet pass below timed them, along with RR6's read count (413 in both runs here).
+
+**Quiet pass on x86-64 (2026-12-02), both builds.** Later the same day, with nothing else running on the laptop, `sync_threads.py`, `probe_rwlock_starve.py` (RR6), `rw_writer_pref.py` (RR6b), `as6_nowake.py` (RR7b) and `sync_pipeline.py` ran 3 times on each build, one container per run, pinned with `--cpuset-cpus=0-7` to 8 of the virtual machine's 12 virtual CPUs, so that each run saw 8 CPUs like the M2: the default build in the `python:3.15.2-slim` linux/amd64 image, the free-threaded build in `pylab-ft:3.15.2`. Before and after each run, the WSL 2 virtual machine's 1-minute load average was 0.13 to 0.82 and the Windows CPU use 5.0% to 15.0%. The runner and the method are in `python/best-practices/python-best-practices-lab-deep-dive.md` §2.2 ✅[^quiet-x86]:
+
+| Line | Mac: default / free-threaded build (first lab) | x86-64 quiet, default build (3 runs) | x86-64 quiet, free-threaded build (3 runs) |
+|---|---|---|---|
+| TH1b `d.get` update, kept of 400,000, 5 trials per run | 400,000 in 5 of 5 / 111,031 to 125,981 | lost updates in 10 of 15 trials: 151,511 to 398,782 kept, 400,000 in the other 5 | 127,824 to 142,644 in 15 of 15 |
+| TH1c, 1-microsecond interval, 3 trials per run | 159,740 to 164,684 / 102,683 to 122,246 | 147,038 to 170,139 | 128,035 to 146,669 |
+| TH4 join after `stop.set()` | 0.000 s / 0.002 s | 0.000 s | 0.000 s |
+| TH6 opposite order, one trial per run | both timed out / T1 timed out, T2 ok | T1 timed out, T2 ok in 3 of 3 | T1 only, both, T2 only (one run each) |
+| RR6 TH11's writer under overlapping readers | `TimeoutError` after 2.01 s, 320 / 321 reads | `TimeoutError` after 2.00 s, 414 reads | `TimeoutError` after 2.00 s, 413 to 414 reads |
+| RR6b writer-preferring lock: writer in after | 0.02 s / 0.03 s | 0.02 s | 0.02 s |
+| RR7b woke after the direct `set_result` | 3.952 s / 3.951 s | 3.950 to 3.951 s | 3.951 s |
+| Pipeline: 20 jobs of 10 ms on 3 workers | 0.09 s / 0.09 s (re-run 0.09 / 0.08 s) | 0.07 s | 0.07 s |
+
+Every pipeline run printed the sum 210, a queue peak of 4 and no worker left alive. The default build's lost updates in TH1b fit the explanation of §3.1: one thread's 100,000 updates took 9.70 to 15.07 ms on this machine, two to three 5 ms switch intervals, so the threads overlapped, where the M2 took 4.5 to 5.5 ms. That figure comes from `rr1_one_thread.py`, RR1's single-thread timing, run 3 times on the default build with the same pinning (load average 0.19 before and after):
+
+```python
+"""RR1's first part: one thread's loop of 100,000 TH1b updates, timed five times after a warm-up call."""
+import sys, time
+counts = {'n': 0}
+def inc():
+    for i in range(100_000): counts['n'] = counts.get('n', 0) + 1
+inc()
+times = []
+for _ in range(5):
+    t0 = time.perf_counter(); inc(); times.append(round((time.perf_counter() - t0) * 1e3, 2))
+print(sys.version.split()[0], "| GIL:", sys._is_gil_enabled(), "| one thread, 100,000 updates: ms", sorted(times))
+```
+
+```text
+3.15.2 | GIL: True | one thread, 100,000 updates: ms [9.95, 10.27, 10.28, 11.61, 12.02]
+3.15.2 | GIL: True | one thread, 100,000 updates: ms [10.31, 11.17, 12.08, 13.22, 15.07]
+3.15.2 | GIL: True | one thread, 100,000 updates: ms [9.7, 9.81, 9.86, 9.9, 9.92]
+```
+
+The load log of the quiet-pass thread runs:
+
+```text
+sync_threads run1 start 18:14:32 WSL VM load averages: 0.66 0.49 0.23 | Windows CPU (2 s): 8.7%
+sync_threads run1 end   18:14:38 WSL VM load averages: 0.77 0.52 0.24 | Windows CPU (2 s): 8.0%
+sync_threads run2 start 18:14:40 WSL VM load averages: 0.70 0.51 0.24 | Windows CPU (2 s): 8.9%
+sync_threads run2 end   18:14:46 WSL VM load averages: 0.65 0.50 0.23 | Windows CPU (2 s): 10.3%
+sync_threads run3 start 18:14:48 WSL VM load averages: 0.65 0.50 0.23 | Windows CPU (2 s): 6.0%
+sync_threads run3 end   18:14:54 WSL VM load averages: 0.59 0.49 0.23 | Windows CPU (2 s): 11.2%
+sync_threads ft_run1 start 18:14:56 WSL VM load averages: 0.55 0.48 0.23 | Windows CPU (2 s): 6.2%
+sync_threads ft_run1 end   18:15:02 WSL VM load averages: 0.82 0.54 0.25 | Windows CPU (2 s): 10.0%
+sync_threads ft_run2 start 18:15:04 WSL VM load averages: 0.76 0.53 0.25 | Windows CPU (2 s): 10.6%
+sync_threads ft_run2 end   18:15:11 WSL VM load averages: 0.70 0.52 0.25 | Windows CPU (2 s): 11.1%
+sync_threads ft_run3 start 18:15:13 WSL VM load averages: 0.70 0.52 0.25 | Windows CPU (2 s): 13.4%
+sync_threads ft_run3 end   18:15:19 WSL VM load averages: 0.64 0.51 0.25 | Windows CPU (2 s): 14.6%
+probe_rwlock_starve run1 start 18:15:21 WSL VM load averages: 0.59 0.50 0.25 | Windows CPU (2 s): 12.9%
+probe_rwlock_starve run1 end   18:15:26 WSL VM load averages: 0.54 0.50 0.24 | Windows CPU (2 s): 7.5%
+probe_rwlock_starve run2 start 18:15:28 WSL VM load averages: 0.54 0.50 0.24 | Windows CPU (2 s): 8.7%
+probe_rwlock_starve run2 end   18:15:32 WSL VM load averages: 0.50 0.49 0.24 | Windows CPU (2 s): 5.2%
+probe_rwlock_starve run3 start 18:15:35 WSL VM load averages: 0.54 0.50 0.25 | Windows CPU (2 s): 12.4%
+probe_rwlock_starve run3 end   18:15:39 WSL VM load averages: 0.50 0.49 0.25 | Windows CPU (2 s): 7.3%
+probe_rwlock_starve ft_run1 start 18:15:41 WSL VM load averages: 0.50 0.49 0.25 | Windows CPU (2 s): 9.0%
+probe_rwlock_starve ft_run1 end   18:15:46 WSL VM load averages: 0.45 0.48 0.24 | Windows CPU (2 s): 5.0%
+probe_rwlock_starve ft_run2 start 18:15:48 WSL VM load averages: 0.45 0.48 0.24 | Windows CPU (2 s): 8.6%
+probe_rwlock_starve ft_run2 end   18:15:53 WSL VM load averages: 0.42 0.47 0.24 | Windows CPU (2 s): 9.1%
+probe_rwlock_starve ft_run3 start 18:15:55 WSL VM load averages: 0.38 0.46 0.24 | Windows CPU (2 s): 7.4%
+probe_rwlock_starve ft_run3 end   18:16:00 WSL VM load averages: 0.35 0.46 0.24 | Windows CPU (2 s): 6.7%
+rw_writer_pref run1 start 18:16:02 WSL VM load averages: 0.35 0.46 0.24 | Windows CPU (2 s): 8.9%
+rw_writer_pref run1 end   18:16:04 WSL VM load averages: 0.49 0.48 0.25 | Windows CPU (2 s): 7.9%
+rw_writer_pref run2 start 18:16:06 WSL VM load averages: 0.49 0.48 0.25 | Windows CPU (2 s): 7.8%
+rw_writer_pref run2 end   18:16:09 WSL VM load averages: 0.49 0.48 0.25 | Windows CPU (2 s): 13.3%
+rw_writer_pref run3 start 18:16:11 WSL VM load averages: 0.53 0.49 0.25 | Windows CPU (2 s): 10.3%
+rw_writer_pref run3 end   18:16:14 WSL VM load averages: 0.53 0.49 0.25 | Windows CPU (2 s): 10.9%
+rw_writer_pref ft_run1 start 18:16:16 WSL VM load averages: 0.48 0.48 0.25 | Windows CPU (2 s): 12.7%
+rw_writer_pref ft_run1 end   18:16:19 WSL VM load averages: 0.48 0.48 0.25 | Windows CPU (2 s): 11.1%
+rw_writer_pref ft_run2 start 18:16:21 WSL VM load averages: 0.45 0.47 0.25 | Windows CPU (2 s): 8.7%
+rw_writer_pref ft_run2 end   18:16:24 WSL VM load averages: 0.45 0.47 0.25 | Windows CPU (2 s): 12.4%
+rw_writer_pref ft_run3 start 18:16:26 WSL VM load averages: 0.41 0.47 0.25 | Windows CPU (2 s): 7.7%
+rw_writer_pref ft_run3 end   18:16:28 WSL VM load averages: 0.41 0.47 0.25 | Windows CPU (2 s): 10.6%
+as6_nowake run1 start 18:16:30 WSL VM load averages: 0.38 0.46 0.25 | Windows CPU (2 s): 9.1%
+as6_nowake run1 end   18:16:37 WSL VM load averages: 0.35 0.45 0.25 | Windows CPU (2 s): 9.4%
+as6_nowake run2 start 18:16:40 WSL VM load averages: 0.32 0.44 0.25 | Windows CPU (2 s): 7.3%
+as6_nowake run2 end   18:16:47 WSL VM load averages: 0.29 0.43 0.24 | Windows CPU (2 s): 9.7%
+as6_nowake run3 start 18:16:49 WSL VM load averages: 0.29 0.43 0.24 | Windows CPU (2 s): 6.1%
+as6_nowake run3 end   18:16:56 WSL VM load averages: 0.25 0.42 0.24 | Windows CPU (2 s): 12.4%
+as6_nowake ft_run1 start 18:16:58 WSL VM load averages: 0.25 0.42 0.24 | Windows CPU (2 s): 9.6%
+as6_nowake ft_run1 end   18:17:04 WSL VM load averages: 0.29 0.42 0.24 | Windows CPU (2 s): 10.3%
+as6_nowake ft_run2 start 18:17:07 WSL VM load averages: 0.29 0.42 0.24 | Windows CPU (2 s): 8.1%
+as6_nowake ft_run2 end   18:17:13 WSL VM load averages: 0.27 0.41 0.24 | Windows CPU (2 s): 15.0%
+as6_nowake ft_run3 start 18:17:15 WSL VM load averages: 0.24 0.41 0.24 | Windows CPU (2 s): 10.4%
+as6_nowake ft_run3 end   18:17:22 WSL VM load averages: 0.22 0.40 0.24 | Windows CPU (2 s): 11.1%
+sync_pipeline run1 start 18:17:24 WSL VM load averages: 0.22 0.40 0.24 | Windows CPU (2 s): 10.7%
+sync_pipeline run1 end   18:17:27 WSL VM load averages: 0.21 0.39 0.24 | Windows CPU (2 s): 12.8%
+sync_pipeline run2 start 18:17:29 WSL VM load averages: 0.21 0.39 0.24 | Windows CPU (2 s): 8.3%
+sync_pipeline run2 end   18:17:31 WSL VM load averages: 0.19 0.39 0.24 | Windows CPU (2 s): 10.1%
+sync_pipeline run3 start 18:17:33 WSL VM load averages: 0.19 0.39 0.24 | Windows CPU (2 s): 9.4%
+sync_pipeline run3 end   18:17:36 WSL VM load averages: 0.17 0.38 0.23 | Windows CPU (2 s): 8.8%
+sync_pipeline ft_run1 start 18:17:38 WSL VM load averages: 0.17 0.38 0.23 | Windows CPU (2 s): 8.5%
+sync_pipeline ft_run1 end   18:17:41 WSL VM load averages: 0.16 0.37 0.23 | Windows CPU (2 s): 11.4%
+sync_pipeline ft_run2 start 18:17:43 WSL VM load averages: 0.16 0.37 0.23 | Windows CPU (2 s): 8.1%
+sync_pipeline ft_run2 end   18:17:46 WSL VM load averages: 0.15 0.37 0.23 | Windows CPU (2 s): 9.4%
+sync_pipeline ft_run3 start 18:17:48 WSL VM load averages: 0.15 0.37 0.23 | Windows CPU (2 s): 8.0%
+sync_pipeline ft_run3 end   18:17:50 WSL VM load averages: 0.13 0.36 0.23 | Windows CPU (2 s): 7.8%
+```
+
+What the quiet pass shows ✅[^quiet-x86]:
+- The default build lost updates in TH1b's short test on this machine in 10 of 15 trials, where the M2 lost none in its first 5: the same test, with each thread's loop now two to three switch intervals long. A short test that passes on one machine can fail on another; the update needs a lock on both builds.
+- The free-threaded build lost updates in every trial, as before. TH6's split varied between runs on the free-threaded build and stayed at "T1 timed out, T2 ok" on the default build.
+- The waits behaved as on the Mac on both builds: TH11's writer starved until its 2.00 s timeout, the writer-preferring lock let it in after 0.02 s, the directly resolved future woke only at the 4 s watchdog (3.950 to 3.951 s after `set_result`), and the pipeline finished its 20 jobs of 10 ms on 3 workers in 0.07 s, close to the 0.07 s that 20 × 10 ms ÷ 3 allows.
+
 ## 5. Reference & invariants
 
 | Invariant | Evidence |
@@ -1341,7 +1471,7 @@ What it shows ✅[^rerun]:
 | Belief | What happens instead | Where |
 |---|---|---|
 | "The GIL makes my code thread-safe" | Only single operations are atomic; check-then-act raced on both builds (8 creations), and compound updates lost increments in every free-threaded trial, and on the default build once threads switched more often or each ran longer than a switch interval | §4.1 TH1, TH1b, TH1c; §4.5 RR1 |
-| "No test ever failed, so the counter is fine" | Five default-build trials lost nothing, yet the same code lost 58.8% to 60.1% once the switch interval was cut to 1 microsecond, 29% to 70% with 1,000,000 updates per thread at the default interval, and every free-threaded trial lost 68.5% to 72.2%. On the default build, forms with no call between the read and the write lost nothing even then, and are still not atomic: a race that does not show up is still a race | §4.1 TH1b, TH1c; §4.5 RR1 to RR3 |
+| "No test ever failed, so the counter is fine" | Five default-build trials lost nothing, yet the same code lost 58.8% to 60.1% once the switch interval was cut to 1 microsecond, 29% to 70% with 1,000,000 updates per thread at the default interval, and every free-threaded trial lost 68.5% to 72.2%. On an x86-64 laptop the unchanged default-build test lost updates in 10 of 15 trials. On the default build, forms with no call between the read and the write lost nothing even then, and are still not atomic: a race that does not show up is still a race | §4.1 TH1b, TH1c; §4.5 RR1 to RR3 |
 | "`notify()` before `wait()` is harmless" | The notify is lost; a plain `wait()` sleeps until its timeout or forever | §4.1 TH2 |
 | "An extra `release()` is harmless" | A plain semaphore grows silently and admits more users than the resource has; only `BoundedSemaphore` notices | §4.1 TH3 |
 | "`lru_cache` and `cached_property` compute once" | Under concurrent first calls both computed 8 times; since 3.12 `cached_property` has no lock | §4.1 TH12; `python/iteration-and-functional/decorators-and-functools.md` |
@@ -1352,14 +1482,16 @@ What it shows ✅[^rerun]:
 | "A `ContextVar` follows the request into any thread" | Only `asyncio.to_thread` copied it on the default build; `run_in_executor` and a plain `Thread` saw the default, and on the free-threaded build a reused pool worker kept the first request's value | §4.5 RR5 |
 | "`threading.local` is fine in async code" | All tasks of a loop share the thread, so they share its locals | §4.3 AS7 |
 
-Limits of this lab: one machine for the first lab; five trials for TH1b, three for TH1c and PR1, three runs of the `Manager` timing, and one run for every other example. The re-runs of 2026-12-02 (§4.5) added a second run of every example on the Mac, a run of the default build on Linux in the `python:3.15.2-slim` container, and repeated trials for TH1b and TH6. Races are probabilistic: the exact lost counts will differ between runs and machines, and a trial can lose nothing, so the probes establish that updates can be lost, not how many. Windows was not tested (its default start method is also `spawn`); signal behaviour on Windows differs and is documented separately in the `signal` module.
+Limits of this lab: one machine for the first lab; five trials for TH1b, three for TH1c and PR1, three runs of the `Manager` timing, and one run for every other example. The re-runs of 2026-12-02 (§4.5) added a second run of every example on the Mac, a run of the default build on Linux in the `python:3.15.2-slim` container, and repeated trials for TH1b and TH6. A free-threaded run on Linux x86-64 the same day (end of §4.5) added a second architecture and operating system for the free-threaded thread examples; its timings are not compared, because other work loaded the machine ✅[^lab-ft-linux]. A quiet pass on that laptop, pinned to 8 virtual CPUs, then timed TH4, RR6, RR6b, RR7b and the pipeline on both builds ✅[^quiet-x86]. Races are probabilistic: the exact lost counts will differ between runs and machines, and a trial can lose nothing, so the probes establish that updates can be lost, not how many. Windows was not tested (its default start method is also `spawn`); signal behaviour on Windows differs and is documented separately in the `signal` module.
 
 ## Verification status
-- Verified: 94 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 103 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - Lab: CPython 3.15.2, `python3.15 -I` and `python3.15t -I`, macOS 26.1 arm64 (Apple M2, 8 logical CPUs), 2026-12-01, one run at a time at 1-minute load averages of 3.63 to 10.10 (§4.4); scripts `sync_threads.py` (both builds), `sync_processes.py`, `bench_manager.py` (three runs) and `sync_asyncio.py` with their outputs in §4.1 to §4.4. Rank 1 (primary measurement). Backs: Summary, §2–§5. [^lab]
 - Re-runs: 2026-12-02. All §4 scripts and the pipeline of `python/concurrency/synchronization-primitives.md` ran again with `python3.15 -I` and `python3.15t -I` (CPython 3.15.2, Homebrew) on the same Mac, and with `python3 -I` in the `python:3.15.2-slim` container (CPython 3.15.2, GCC 14.2.0, Linux aarch64, default build, `forkserver`; once with `spawn`); probes RR1 to RR8, and the follow-ups RR6b, RR7b and RR8b run later the same day (on the Mac with both builds; RR8b also in the container), are in §4.5 with their code and output. Results: the qualitative outputs matched; TH1b's update lost updates on the default build in 2 of 45 trials on the Mac and none of 25 in the container at 100,000 updates per thread, and in all 15 trials (29% to 70%) at 1,000,000; forms with no call between read and write kept every update on the default build and lost updates on the free-threaded build; TH6's split varied on both builds; `ContextVar` reached threads only through `to_thread` on the default build; TH11's writer starved, and a writer-preferring variant let the writer in after 0.02 to 0.03 s; AS6's lag tracked the `wait_for` timeout, and with no timer pending the task woke only at another thread's `call_soon_threadsafe` 4 s later; an extra release of `multiprocessing.BoundedSemaphore(2)` or `(3)` raised nothing on macOS, while `BoundedSemaphore(1)` there and every start value on Linux raised `ValueError`. Counts and timings vary between runs. Rank 1 (primary measurement). Backs: Summary, §2.2, §3.1, §3.3, §3.7, §4.1, §4.3, §4.5, §5, §6. [^rerun]
+- Free-threaded re-run on Linux x86-64: 2026-12-02, `python3.15t -I` (CPython 3.15.2 free-threaded build, compiled from the 3.15.2 source tarball with GCC 14.2.0) in the image `pylab-ft:3.15.2`, based on the linux/amd64 variant of `python:3.15.2-slim`, `--network none`, Docker Desktop 29.9.2 on Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H, 12 CPUs in the container); the recipe and the runner are in `python/best-practices/python-best-practices-lab-deep-dive.md` §2.2. Scripts: `sync_threads.py`, RR1 to RR6b, RR7b, RR8b and `sync_pipeline.py`, as printed in §4.1, §4.5 and `python/concurrency/synchronization-primitives.md`; results at the end of §4.5. Other agents' work ran on the machine at the same time (1-minute load average 1.96 to 7.04 inside the engine's virtual machine), so timings are not compared. Two runs. Results: every compound update lost updates in every trial (TH1b kept 131,715 to 148,170 of 400,000); TH6's opposite order timed out only T1 in all 42 trials; the other outcomes matched the Mac's free-threaded runs, and RR8b matched Linux. Rank 1 (primary measurement). Backs: §2.2, §4.5, §6. [^lab-ft-linux]
+- Quiet pass on x86-64: 2026-12-02, 18:14–18:18 local time, the same laptop with nothing else running; `sync_threads.py`, `probe_rwlock_starve.py`, `rw_writer_pref.py`, `as6_nowake.py` and `sync_pipeline.py`, 3 runs per build, the default build (`python3 -I`) in the `python:3.15.2-slim` linux/amd64 image and the free-threaded build (`python3.15t -I`) in `pylab-ft:3.15.2`, one container per run, `--network none`, `--cpuset-cpus=0-7` (8 of the virtual machine's 12 virtual CPUs); `rr1_one_thread.py` 3 times on the default build with the same pinning; 1-minute load average of the WSL 2 virtual machine 0.13 to 0.82 and Windows CPU use 5.0% to 15.0% around the runs. Results, script and load log at the end of §4.5; runner in `python/best-practices/python-best-practices-lab-deep-dive.md` §2.2. Rank 1 (primary measurement). Backs: §2.2, §3.1, §4.5, §6. [^quiet-x86]
 - [threading — Thread-based parallelism](https://docs.python.org/3/library/threading.html) — Python Software Foundation, living. Rank 1. Backs: §2.1, §3.2, §3.3, §3.5, §5. [^threading]
 - [Library and Extension FAQ](https://docs.python.org/3/faq/library.html) — Python Software Foundation, living. Rank 1. Backs: §3.1 (which operations are atomic under the GIL), §5. [^faq-library]
 - [queue — A synchronized queue class](https://docs.python.org/3/library/queue.html) — Python Software Foundation, living. Rank 1. Backs: §2.1, §3.4, §5. [^queue]
