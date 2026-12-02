@@ -9,14 +9,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Add each new misreading to research/_notes/agent-message-errors.md after every run (words, read as, expected, fix); after Phase 4, move the tested ones into instruction-wording-findings.md as IW rows and settle the open entries E8, E19, E20
 - from: 2026-11-22
 
-### T-19 dotnet: run the Windows-only checks
-- status: open
-- priority: low
-- next: Native run 2026-12-02/03 with Smart App Control off done (net48 MTP app passed, C# WPF WeakEventManager probe matched the PowerShell one, VSTest + Chutzpah 4.4.13 ran with the Phantom engine; see dotnet/tooling/testing.md). Left: Microsoft Fakes needs a licensed Visual Studio Enterprise (machine has Build Tools 2026 only); the Microsoft.JavaScript.UnitTest adapter needs V to accept its licence; Chutzpah's JsDom engine fails under VSTest only ('Received exit code of 2'), cause not found
-- from: 2026-11-24
-- updated: 2026-12-03
-- note: Requires: Windows 11 (machine or VM), .NET SDK 10, .NET Framework 4.8 developer pack, Visual Studio Enterprise 17.11 or later for Fakes; a Windows section in dotnet/lab-setup.md; V's OK for those installs. Not possible on the macOS lab.
-
 ### T-21 dotnet: HttpClient behind a slow DNS server, and the resilience rate limiter under load
 - status: open
 - priority: low

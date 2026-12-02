@@ -4,6 +4,15 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-19 dotnet: run the Windows-only checks
+- status: done
+- priority: low
+- next: Native run 2026-12-02/03 with Smart App Control off done (net48 MTP app passed, C# WPF WeakEventManager probe matched the PowerShell one, VSTest + Chutzpah 4.4.13 ran with the Phantom engine; see dotnet/tooling/testing.md). Left: Microsoft Fakes needs a licensed Visual Studio Enterprise (machine has Build Tools 2026 only); the Microsoft.JavaScript.UnitTest adapter needs V to accept its licence; Chutzpah's JsDom engine fails under VSTest only ('Received exit code of 2'), cause not found
+- from: 2026-11-24
+- updated: 2026-12-03
+- closed: 2026-12-03 · Windows checks done natively on 2026-12-03 with Smart App Control off (net48 MTP app, C# WPF probe, VSTest with Chutzpah's Phantom engine; see dotnet/tooling/testing.md and lab-setup.md). The three remaining points are split out: T-162 (Chutzpah JsDom under VSTest), T-163 (Microsoft Fakes needs a licensed Visual Studio Enterprise), T-164 (Microsoft's JavaScript adapter licence)
+- note: Requires: Windows 11 (machine or VM), .NET SDK 10, .NET Framework 4.8 developer pack, Visual Studio Enterprise 17.11 or later for Fakes; a Windows section in dotnet/lab-setup.md; V's OK for those installs. Not possible on the macOS lab.
+
 ### T-149 dotnet: Native AOT test executables on Windows
 - status: done
 - priority: low
