@@ -3,8 +3,8 @@ schema: knowledge-doc/v1
 type: concept
 topic: dotnet/metaprogramming
 status: verified
-applies-to: [".NET 10 (runtime 10.0.12), macOS 26.1 arm64", "C# 14"]
-last-verified: 2026-12-01
+applies-to: [".NET 10 (runtime 10.0.12), macOS 26.1 arm64", "C# 14", ".NET 10 (runtime 10.0.12) on an Intel Core i7-10750H x64, in the mcr.microsoft.com/dotnet/sdk:10.0.401 linux/amd64 container on Windows 11 (Docker Desktop WSL2 VM), for the timings"]
+last-verified: 2026-12-02
 last-updated: 2026-12-02
 tags: [dotnet, csharp, expression-trees, expressionvisitor, lambdaexpression, compile, preferinterpretation, native-aot, isdynamiccodesupported, createdelegate, dynamic, dlr, runtimebinderexception, expandoobject, dynamicobject]
 ranked-sources: true
@@ -15,7 +15,7 @@ ranked-sources: true
 ## Summary
 **TL;DR:** An expression tree can be built by hand from strings and types, and the factory methods check types as each node is built ✅[^lab]. Trees are immutable, so changing one means building a copy with an `ExpressionVisitor` ✅[^building] ✅[^translating]. Joining two lambdas' bodies without rebinding their parameters builds a tree that fails at `Compile()` ✅[^lab].
 
-`Compile()` emits IL (intermediate language): it took 13.7–20.3 µs (microseconds) per compilation of a small predicate in the lab, and the resulting delegate ran at the speed of a normal lambda (about 1 ns, a nanosecond) ✅[^lab]. `Compile(preferInterpretation: true)` was 6–25 times cheaper to build and 50–100 times slower to call ✅[^lab]. Native AOT (ahead-of-time compilation), or any app with `DynamicCodeSupport=false`, always interprets ✅[^aot] ✅[^lab]. For a property getter, `MethodInfo.CreateDelegate` was about 100 times cheaper to build than an expression and nearly as fast to call ✅[^lab].
+`Compile()` emits IL (intermediate language): it took 13.7–20.3 µs (microseconds) per compilation of a small predicate in the lab, and the resulting delegate ran at the speed of a normal lambda (about 1 ns, a nanosecond) ✅[^lab]. `Compile(preferInterpretation: true)` was 6–25 times cheaper to build and 50–100 times slower to call ✅[^lab]. Native AOT (ahead-of-time compilation), or any app with `DynamicCodeSupport=false`, always interprets ✅[^aot] ✅[^lab]. For a property getter, `MethodInfo.CreateDelegate` was about 100 times cheaper to build than an expression and nearly as fast to call ✅[^lab]. An x64 rerun of a rebuilt probe (an Intel i7-10750H, in a Linux container on Windows) kept these directions with other sizes: `Compile()` took 137–163 µs, `Compile(true)` was 25–57 times cheaper to build and 37–131 times slower to call, and `CreateDelegate` was 112–151 times cheaper to build than the expression getter ✅[^x64].
 
 `dynamic` is `object` at run time with binding deferred to run time ✅[^dynamic-ref]. The first call bound in 301 µs, and later calls through the cached call site took 4–6 ns against 0.33 ns for a static call ✅[^lab] ✅[^dlr]. Under the trimming and AOT analyzers, `dynamic` warns IL2026 and IL3050 ✅[^lab].
 **Use this when:** you build filters or projections from user input for `IQueryable`, combine predicates, generate fast accessors at run time, decide between compiled, interpreted and reflection-based code, port such code to Native AOT, or meet `RuntimeBinderException`.
@@ -57,38 +57,38 @@ Five kinds of actor take part:
 5. **Compiled versus interpreted.**
    - **The flag is a request.** `preferInterpretation: true` asks for the interpreted form when one is available ✅[^compile-api].
    - **The runtime can decide for you.** `Compile()` emits IL only when `RuntimeFeature.IsDynamicCodeSupported` is true, and otherwise uses the interpreter (`LightCompiler`) ✅[^lambda-src].
-   - **Measured cost.** Release build, five rounds, load average 9–10 on a shared 8-core machine, so ranges ✅[^lab]:
+   - **Measured cost.** Release build, five rounds, load average 9–10 on a shared 8-core machine, so ranges ✅[^lab]. The x64 column comes from two runs of a probe rebuilt from this description, rounds 2–5, each run started only when the Windows host's mean processor time was below 10% and its processor queue length below 2; Smart App Control on that host blocked locally built .NET code (a probe's apphost `.exe`, and its `.dll` with `UseAppHost=false`), so no native Windows timings were taken ✅[^x64]. The rebuilt predicate may differ from the macOS one, so compare rows within a column ✅[^x64]:
 
-     | Operation | Cost |
-     |---|---|
-     | `Compile()` | 13.7–20.3 µs to build |
-     | `Compile(true)` | 0.8–2.4 µs to build |
-     | Call, compiled delegate | 0.95–1.34 ns |
-     | Call, interpreted delegate | 63–101 ns |
-     | Call, ordinary lambda | 1.28–1.46 ns |
+     | Operation | Cost, M2 (arm64), macOS | Cost, x64 (i7-10750H), Linux container on Windows 11, Docker Desktop WSL2 VM |
+     |---|---|---|
+     | `Compile()` | 13.7–20.3 µs to build | 137–163 µs to build |
+     | `Compile(true)` | 0.8–2.4 µs to build | 2.9–5.6 µs to build |
+     | Call, compiled delegate | 0.95–1.34 ns | 2.3–3.7 ns |
+     | Call, interpreted delegate | 63–101 ns | 134–307 ns |
+     | Call, ordinary lambda | 1.28–1.46 ns | 1.35–1.72 ns |
 
-     The first round, still warming up, was slower on most rows (`Compile()` 96.7 µs, interpreted call 158.7 ns) ✅[^lab].
-   - **Telling them apart.** The compiled delegate's `Target` was a `System.Runtime.CompilerServices.Closure`; the interpreted one's was not ✅[^lab].
+     The first round, still warming up, was slower on most rows (`Compile()` 96.7 µs, interpreted call 158.7 ns) ✅[^lab]; on x64, `Compile()` took 206–216 µs and the interpreted call 228–240 ns in round 1 ✅[^x64]. On the M2 the compiled delegate was about as fast to call as the ordinary lambda or faster; on x64 it was slower ✅[^lab] ✅[^x64].
+   - **Telling them apart.** The compiled delegate's `Target` was a `System.Runtime.CompilerServices.Closure`; the interpreted one's was not ✅[^lab]. On x64 the interpreted delegate's `Target` was a `Func<object[], object>` ✅[^x64].
 6. **Native AOT and `DynamicCodeSupport`.**
    - **Native AOT always interprets.** `System.Linq.Expressions` always uses its interpreted form under Native AOT, which is slower than compiled code ✅[^aot].
    - **You can force the same in a normal app.** The SDK (software development kit) maps the `DynamicCodeSupport` MSBuild property to the `RuntimeFeature.IsDynamicCodeSupported` switch ✅[^sdk-targets]. With `#:property DynamicCodeSupport=false`, the lab printed `IsDynamicCodeSupported=False`, and both `Compile()` and `Compile(false)` returned interpreted delegates ✅[^lab].
    - **What the analyzers flag.** With `IsAotCompatible=true`, `Expression.Property(Expression, string)` raised IL2026: "Creating Expressions requires unreferenced code because the members being referenced by the Expression may be trimmed". Compiling a compiler-built `Expression<Func<int,int>>` raised no warning ✅[^lab].
 7. **Faster accessors without trees.** `MethodInfo.CreateDelegate<T>()` creates a typed delegate for a method ✅[^createdelegate], for example a property's getter. Per call, in the lab ✅[^lab]:
 
-   | Getter | Cost per call |
-   |---|---|
-   | `PropertyInfo.GetValue` | 8.5–9.2 ns |
-   | Compiled expression | about 1.9 ns |
-   | `CreateDelegate` | 2.5–2.8 ns |
-   | Direct lambda | about 1.6 ns |
+   | Getter | Cost per call, M2 (arm64), macOS | Cost per call, x64 (i7-10750H), Linux container on Windows 11, Docker Desktop WSL2 VM |
+   |---|---|---|
+   | `PropertyInfo.GetValue` | 8.5–9.2 ns | 17.1–27.6 ns |
+   | Compiled expression | about 1.9 ns | 1.7–2.0 ns |
+   | `CreateDelegate` | 2.5–2.8 ns | 2.6–3.4 ns |
+   | Direct lambda | about 1.6 ns | 1.26–1.36 ns |
 
-   Building the getter took 23.8 µs as an expression and 0.24 µs with `CreateDelegate` ✅[^lab].
+   Building the getter took 23.8 µs as an expression and 0.24 µs with `CreateDelegate` ✅[^lab]; on x64, 44–53 µs and 0.35–0.39 µs ✅[^x64].
 8. **`dynamic` is `object` plus a runtime binder.**
    - **No compile-time checking.** Operations on `dynamic` skip compile-time checking ✅[^dynamic-use]. Variables of type `dynamic` compile to `object`, so `dynamic` exists only at compile time ✅[^dynamic-ref].
    - **Results stay `dynamic`.** The result of most dynamic operations is itself `dynamic` ✅[^dynamic-use]. `var sum = n + 1; sum.NoSuchMethod();` compiled, then threw `RuntimeBinderException: 'int' does not contain a definition for 'NoSuchMethod'` ✅[^lab].
    - **Overloads are chosen at run time.** With a `dynamic` argument or receiver, overload resolution happens at run time ✅[^dynamic-use]. `It((dynamic)o)` for `object o = "text"` picked `It(string)`, where the static call picked `It(object)` ✅[^lab].
    - **Errors arrive at run time.** A missing member threw `RuntimeBinderException: 'Person' does not contain a definition for 'Missing'` ✅[^lab].
-9. **The DLR caches each call site.** The DLR caches the operand types and the operation at each dynamic call site, so repeated operations dispatch fast ✅[^dlr]. In the lab, the first `dc.Inc()` took 301 µs (it includes loading the binder), and later calls took 4.2–5.6 ns against 0.33 ns statically ✅[^lab].
+9. **The DLR caches each call site.** The DLR caches the operand types and the operation at each dynamic call site, so repeated operations dispatch fast ✅[^dlr]. In the lab, the first `dc.Inc()` took 301 µs (it includes loading the binder), and later calls took 4.2–5.6 ns against 0.33 ns statically ✅[^lab]. The rebuilt x64 probe measured 58–62 ms for the first call and 3.1–3.5 ns for later calls, against 1.45–1.59 ns for its static loop ✅[^x64]; how the macOS probe timed its first call was not recorded, so the two first-call figures may not measure the same thing.
 10. **What `dynamic` cannot do.**
     - **Lambdas.** A lambda as an argument to a dynamically dispatched call is error CS1977 ✅[^dyn-errors]. The lab's `d.ForEach(x => …)` stopped there ✅[^lab].
     - **Extension methods.** `list.First()` on a `dynamic` `List<int>` threw `RuntimeBinderException: 'System.Collections.Generic.List<int>' does not contain a definition for 'First'`, while `Enumerable.First(list)` worked ✅[^lab].
@@ -108,22 +108,24 @@ A product search lets the user combine "minimum age" with "city" into one tree f
 ## Edge cases
 | Case | What happens | Why |
 |---|---|---|
-| `Compile()` on every request | 13.7–20.3 µs each in the lab ✅[^lab] | Nothing caches the result: each call compiled the tree again ✅[^lab]; compile once and cache the delegate per shape |
+| `Compile()` on every request | 13.7–20.3 µs each in the lab ✅[^lab], 137–163 µs in the rebuilt x64 probe ✅[^x64] | Nothing caches the result: each call compiled the tree again ✅[^lab]; compile once and cache the delegate per shape |
 | Combined lambdas share parameter names | Names do not matter; objects do ✅[^lab] | Each lambda owns its `ParameterExpression` objects, and a tree may use only the parameters in its scope ✅[^lab]; rebind with a visitor ✅[^translating] |
-| Native AOT build of expression-heavy code | Runs interpreted ✅[^aot]; the lab built no Native AOT app, but the interpreter it measured on the JIT (`Compile(true)`) was 50–100 times slower per call than compiled code ✅[^lab] | No code can be generated at run time there, so `System.Linq.Expressions` interprets ✅[^aot]; prefer source generators or `CreateDelegate` |
+| Native AOT build of expression-heavy code | Runs interpreted ✅[^aot]; the lab built no Native AOT app, but the interpreter it measured on the JIT (`Compile(true)`) was 50–100 times slower per call than compiled code ✅[^lab], 37–131 times on x64 ✅[^x64] | No code can be generated at run time there, so `System.Linq.Expressions` interprets ✅[^aot]; prefer source generators or `CreateDelegate` |
 | `dynamic` with a lambda argument | CS1977 at compile time ✅[^dyn-errors] ✅[^lab] | A lambda must first become a delegate or expression-tree type, which a dynamically dispatched call cannot supply ✅[^dyn-errors]; cast it to a delegate type first |
 | LINQ (Language-Integrated Query) extension method on `dynamic` | `RuntimeBinderException` ✅[^lab] | The runtime binder did not find the extension method ✅[^lab]; call it as a static method, or cast to the static type |
 | `dynamic` used in a library meant for AOT | IL2026 and IL3050 warnings ✅[^lab] | "The 'dynamic' feature requires runtime-code generation, which is incompatible with AOT" ✅[^lab]; use interfaces, generics or source generators |
 
 ## Trade-offs
-| Option | Build cost | Call cost (lab) | AOT |
-|---|---|---|---|
-| Ordinary code or a source generator | None at run time | About 1.3–1.6 ns | Yes |
-| `CreateDelegate` | 0.24 µs | 2.5–2.8 ns | Yes, if the method is not trimmed away |
-| Expression `Compile()` | 13.7–20.3 µs (a property getter: 23.8 µs) | About 1–1.9 ns | Interpreted |
-| Interpreted expression | 0.8–2.4 µs | 63–101 ns | Yes |
-| `PropertyInfo.GetValue` | None | 8.5–9.2 ns | Needs trimming annotations |
-| `dynamic` | 301 µs first call | 4.2–5.6 ns | No (IL3050) |
+The build and call costs come from the M2 lab; the last column comes from the rebuilt x64 probe ✅[^x64].
+
+| Option | Build cost | Call cost (lab) | AOT | Build and call cost, x64 (i7-10750H), Linux container on Windows 11, Docker Desktop WSL2 VM |
+|---|---|---|---|---|
+| Ordinary code or a source generator | None at run time | About 1.3–1.6 ns | Yes | None; about 1.3–1.7 ns |
+| `CreateDelegate` | 0.24 µs | 2.5–2.8 ns | Yes, if the method is not trimmed away | 0.35–0.39 µs; 2.6–3.4 ns |
+| Expression `Compile()` | 13.7–20.3 µs (a property getter: 23.8 µs) | About 1–1.9 ns | Interpreted | 137–163 µs (a property getter: 44–53 µs); 1.7–3.7 ns |
+| Interpreted expression | 0.8–2.4 µs | 63–101 ns | Yes | 2.9–5.6 µs; 134–307 ns |
+| `PropertyInfo.GetValue` | None | 8.5–9.2 ns | Needs trimming annotations | None; 17.1–27.6 ns |
+| `dynamic` | 301 µs first call | 4.2–5.6 ns | No (IL3050) | 58–62 ms first call; 3.1–3.5 ns |
 
 ## Takeaways
 - Build trees for query providers, not for speed. For speed, cache the compiled delegate per expression shape. [rule-candidate]
@@ -133,7 +135,7 @@ A product search lets the user combine "minimum age" with "city" into one tree f
 - Keep `dynamic` at the edges (COM (Component Object Model) interop, dynamic languages, bags of JSON (JavaScript Object Notation)-like data). Do not call extension methods or pass lambdas through it, and avoid it in AOT-compatible libraries. [rule-candidate]
 
 ## Verification status
-- Verified: 68 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 80 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64, 8 cores). Every behaviour marked with this note ran there on 2026-12-01:
@@ -143,6 +145,7 @@ A product search lets the user combine "minimum age" with "city" into one tree f
   - `interp.cs`, with `DynamicCodeSupport=false`
 
   Outputs are quoted in each section. [^lab]
+- `dotnet/lab-setup.md` Step 13 method — x64 re-run of the timings on 2026-12-02 on an Intel Core i7-10750H laptop (6 cores and 12 threads) on AC power, Windows 11 Pro build 26300, power plan "Performance". Smart App Control blocked the locally built probe natively there, both its apphost `.exe` and, with `UseAppHost=false`, its `.dll` (`FileLoadException`, 0x800711C7), so native Windows timings were not taken. The macOS `expr.cs` was not kept, so its timing part was rebuilt from this doc: the predicate `p => p.Age > 30 && p.City == "Hanoi"` compiled 2,000 times per round each way; 20,000,000 calls per round for compiled delegates, lambdas and getters, 1,000,000 for the interpreted delegate, 5,000,000 for `PropertyInfo.GetValue`; the `Age` getter built 1,000 times as an expression and 100,000 times with `CreateDelegate`; the first `dc.Inc()` timed once before the rounds, then 20,000,000 `dc.Inc()` statements against a static `Inc()` loop whose receiver lives in a closure. Five rounds; the ranges quote rounds 2–5 of two runs, in the `mcr.microsoft.com/dotnet/sdk:10.0.401` linux/amd64 container (.NET 10.0.12, Ubuntu 24.04.5, Release) in Docker Desktop 29.9.2's WSL2 VM (12 virtual CPUs), with `--network none`. Each run started only when the host's mean `\Processor(_Total)\% Processor Time` was below 10% and its mean `\System\Processor Queue Length` below 2 over 10 one-second `Get-Counter` samples (6.5% and 8.5%, queue 0). Two follow-up pairs of runs, with and without `DOTNET_EnableWriteXorExecute=0`, measured `Compile()` at 126–156 µs and 133–161 µs, so that switch does not explain the x64 `Compile()` cost. [^x64]
 - [Build expression trees](https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/expression-trees/expression-trees-building) — Microsoft, living. Rank 1. Backs: trees are immutable and built from the leaves up. [^building]
 - [Translate expression trees](https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/expression-trees/expression-trees-translating) — Microsoft, living. Rank 1. Backs: `ExpressionVisitor` builds a modified copy and reuses nodes. [^translating]
 - [Execute expression trees](https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/expression-trees/expression-trees-execution) — Microsoft, living. Rank 1. Backs: lambda expressions create closures over referenced locals. [^execution]
