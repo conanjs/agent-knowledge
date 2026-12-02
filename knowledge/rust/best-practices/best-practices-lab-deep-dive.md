@@ -2,26 +2,26 @@
 schema: deep-dive/v1
 topic: rust/best-practices
 status: verified
-applies-to: ["Rust 1.100.0, edition 2024 (stable 1.100.1 of 2026-11-27 changes only Iterator type inference)", "Linux 7.2 aarch64 in an OrbStack virtual machine on an Apple M2: 8 CPUs, 8 GiB, vm.overcommit_memory = 1", "serde_json 1.0.154, tokio 1.54.1, cargo-deny 0.22.2", "x86-64 runs of 2026-12-02 (I12, S1 and S2 under overcommit modes 0, 1 and 2, D4 to D7): Linux 6.18 in the WSL 2 VM of Docker Desktop 29.9.2 on Windows 11, Intel Core i7-10750H, 12 CPUs, 15.5 GiB; QEMU 8.2.2 with an Ubuntu 6.8 guest kernel; Cargo 1.99.0, cargo-semver-checks 0.52.0"]
-last-updated: 2026-12-02
+applies-to: ["Rust 1.100.0, edition 2024 (stable 1.100.1 of 2026-11-27 changes only Iterator type inference)", "Linux 7.2 aarch64 in an OrbStack virtual machine on an Apple M2: 8 CPUs, 8 GiB, vm.overcommit_memory = 1", "serde_json 1.0.154, tokio 1.54.1, cargo-deny 0.22.2", "x86-64 runs of 2026-12-02 (I12, S1 and S2 under overcommit modes 0, 1 and 2, D4 to D7): Linux 6.18 in the WSL 2 VM of Docker Desktop 29.9.2 on Windows 11, Intel Core i7-10750H, 12 CPUs, 15.5 GiB; QEMU 8.2.2 with an Ubuntu 6.8 guest kernel; Cargo 1.99.0, cargo-semver-checks 0.52.0", "Windows 11 x64 native runs of 2026-12-02 and 2026-12-03 (I7, the recipe's Windows steps, S1, S2, D4 to D7), Smart App Control off: Windows 11 Pro 10.0.26300, NTFS, x86_64-pc-windows-msvc with rustc and cargo 1.100.0, 1.99.0 and nightly-2026-12-02, MSVC 14.52 (Build Tools 2026)"]
+last-updated: 2026-12-03
 last-verified: 2026-12-02
 synthesized-into:
-  - { path: rust/best-practices/memory-and-allocation.md, on: 2026-12-02 }
-  - { path: rust/best-practices/io-files-and-processes.md, on: 2026-12-02 }
-  - { path: rust/best-practices/untrusted-input-and-secrets.md, on: 2026-12-02 }
-  - { path: rust/best-practices/lints-formatting-and-ci.md, on: 2026-12-02 }
-  - { path: rust/best-practices/dependencies-and-releases.md, on: 2026-12-02 }
-  - { path: rust/best-practices/tests-and-documentation.md, on: 2026-12-02 }
+  - { path: rust/best-practices/memory-and-allocation.md, on: 2026-12-03 }
+  - { path: rust/best-practices/io-files-and-processes.md, on: 2026-12-03 }
+  - { path: rust/best-practices/untrusted-input-and-secrets.md, on: 2026-12-03 }
+  - { path: rust/best-practices/lints-formatting-and-ci.md, on: 2026-12-03 }
+  - { path: rust/best-practices/dependencies-and-releases.md, on: 2026-12-03 }
+  - { path: rust/best-practices/tests-and-documentation.md, on: 2026-12-03 }
 ranked-sources: true
-tags: [rust, best-practices, lab, allocation, clone_from, collect, sort, bufwriter, fsync, rename, create_new, command, overcommit, try_reserve, serde_json, path-traversal, clippy, lints, rustfmt, rustdoc, cargo-deny, rust-version, doctests, coverage, crash-test, qemu, wsl, minimal-versions, cargo-semver-checks, x86-64]
+tags: [rust, best-practices, lab, allocation, clone_from, collect, sort, bufwriter, fsync, rename, create_new, command, overcommit, try_reserve, serde_json, path-traversal, clippy, lints, rustfmt, rustdoc, cargo-deny, rust-version, doctests, coverage, crash-test, qemu, wsl, minimal-versions, cargo-semver-checks, x86-64, windows, ntfs, commit-limit, page-file, job-object]
 ---
 
 # Rust best practices lab: memory, I/O, untrusted input, lints, dependencies and tests
 
 ## Summary
-**TL;DR:** Fifty-six experiments run in one Rust 1.100.0 lab, most on arm64 and a few added on x86-64, each a small program whose output decides whether a common piece of Rust advice holds, and under which conditions. Most advice held and now carries numbers: `clone_from` cut 100,100 allocations to 1,001, a `BufWriter` cut 100,000 `write` calls to 193, and a temporary file plus `rename` stopped 18,930 torn reads. Some advice no longer holds: `to_string` on `&&str` has not been slower since Rust 1.82 ✅[^clippy-lints], and `try_reserve` did not stop an out-of-memory kill in a memory-limited container ✅[^lab]. Others hold on nightly only: `compile_fail` error codes in doctests are checked only there. A crash test that killed a whole virtual machine (x86-64) found the full atomic-replace recipe (temporary file, `sync_all`, `rename`, then `sync_all` on the folder) the only form that never came back torn, and it always kept the last version it had reported as saved ✅[^x64].
+**TL;DR:** Fifty-six experiments run in one Rust 1.100.0 lab, most on arm64 and a few added on x86-64, each a small program whose output decides whether a common piece of Rust advice holds, and under which conditions. Most advice held and now carries numbers: `clone_from` cut 100,100 allocations to 1,001, a `BufWriter` cut 100,000 `write` calls to 193, and a temporary file plus `rename` stopped 18,930 torn reads. Some advice no longer holds: `to_string` on `&&str` has not been slower since Rust 1.82 ✅[^clippy-lints], and `try_reserve` did not stop an out-of-memory kill in a memory-limited container ✅[^lab]. Others hold on nightly only: `compile_fail` error codes in doctests are checked only there. A crash test that killed a whole virtual machine (x86-64) found the full atomic-replace recipe (temporary file, `sync_all`, `rename`, then `sync_all` on the folder) the only form that never came back torn, and it always kept the last version it had reported as saved ✅[^x64]. Natively on Windows (x86-64), where memory is charged against the commit limit when it is reserved, `try_reserve` refused 1 TiB and, under a 256 MiB Job Object limit, 1 GiB; the recipe's folder sync failed as written there, because `File::open` cannot open a folder on Windows ✅[^win].
 **Use this when:** you want the evidence behind a practice in the `rust/best-practices/` catalogs, want to re-run one of its experiments, or meet advice that the lab found outdated (§6).
-**Depth:** the lab set-up and its measuring tools; every script, command and raw output; memory and allocation (9 experiments), files, I/O and processes (12), untrusted input and secrets (10, with S1 and S2 also under overcommit modes 0 and 2), lints, formatting and documentation builds (10), dependencies (7), tests and documentation (8); the official statement behind each mechanism; the advice the lab overturned or narrowed.
+**Depth:** the lab set-up and its measuring tools; every script, command and raw output; memory and allocation (9 experiments), files, I/O and processes (12), untrusted input and secrets (10, with S1 and S2 also under overcommit modes 0 and 2, and natively on Windows), I7 and D4 to D7 also natively on Windows, lints, formatting and documentation builds (10), dependencies (7), tests and documentation (8); the official statement behind each mechanism; the advice the lab overturned or narrowed.
 
 ## 1. Mental model
 
@@ -77,6 +77,16 @@ RUN apt-get update \
 | Linux | The WSL 2 virtual machine: kernel 6.18.58.1-microsoft-standard-WSL2, x86_64, 12 CPUs, `MemTotal` 16,268,040 kB, `SwapTotal` 4,194,304 kB, `vm.overcommit_memory = 1` by default ✅[^x64]. WSL 2 runs its Linux distributions as containers inside one managed VM ✅[^wsl-arch], and Docker Desktop 29.9.2's engine (linux/amd64) runs in the same VM: a Docker container and the `Ubuntu-24.04` distribution reported the same kernel boot ID ✅[^x64] |
 | Image | `rustlab-bp:1` rebuilt for linux/amd64 from the two Dockerfiles (`rustlab:1` as `linux/lab-setup.md` lists it, then the one above): rustc and cargo 1.100.0, clippy 0.1.100, rustfmt 1.11.0 as on arm64, but rustc 1.102.0-nightly (852931e6d 2026-12-01), because the Dockerfile installs whatever nightly is current; strace 6.13, git 2.47.3, Debian 13.8 ✅[^x64] |
 | Load | Other agents ran builds on the same machine; the VM's one-minute load average was 4.9 to 36 during these runs, so none of them is timed ✅[^x64] |
+
+**The native Windows runs.** Later on 2026-12-02 and just after midnight (UTC+7) the same machine ran I7 and the recipe's Windows-specific steps (§4.2), S1 and S2 (§4.3) and D4 to D7 (§4.5) again, as Windows programs. They are labelled "Windows 11 x64 native (Smart App Control off)" wherever they are cited ✅[^win].
+
+| Part | Value |
+|---|---|
+| Windows | Windows 11 Pro 10.0.26300 (build 26300), x64; Smart App Control off (earlier that day it was on and blocked locally built programs); PowerShell 7.6.9, unelevated ✅[^win] |
+| Toolchains | rustup 1.29.3 installed for the user with the `stable-x86_64-pc-windows-msvc` host (`rustup-init.exe`'s SHA-256 matched the one published next to it; the file carries no Authenticode signature); rustc and cargo 1.100.0 (0ef1bc386, 3acc79c0c), 1.99.0 (b940084d7), and `nightly-2026-12-02`: rustc 1.102.0-nightly (852931e6d 2026-12-01) with cargo 39eba940b of 2026-11-27, the same nightly as the x86-64 Linux image; linker from Visual Studio Build Tools 2026 18.12 (MSVC 14.52) ✅[^win] |
+| Tools | cargo-deny 0.22.2 and cargo-semver-checks 0.52.0, built natively with `cargo +1.100.0 install --locked`; Git Bash 5.3 from Git for Windows 2.56.0 for the D scripts, which need `sed`, `grep`, `tar` and `diff` ✅[^win] |
+| Storage and memory | Lab files on an NTFS volume (D:); 31.79 GiB of RAM; a system-managed page file on the 475.75 GiB C: volume ✅[^win] |
+| Load | Other agents built on the machine at the same time (Windows CPU use up to 100%), so none of these runs is timed ✅[^win] |
 
 **The measuring tools,** each a channel the programs read:
 
@@ -700,6 +710,24 @@ ext4 commits its journal at least every 5 s by default ✅[^ext4], and the in-pl
 What the kill models: it ends the guest's kernel and loses its page cache, as a kernel panic or a hard reset would. The disk image is a file on a host that keeps running, so whatever QEMU had already written to it survives, and a disk that loses its own volatile write cache in a power cut is not modelled.
 
 **`wsl --terminate` is not a VM kill.** WSL 2 runs its distributions as containers inside one managed VM ✅[^wsl-arch]; `wsl --terminate <name>` stops one distribution, and only `wsl --shutdown` stops the VM, with every distribution in it ✅[^wsl-cmd], which here would also have stopped Docker Desktop's engine and the other work on the machine. As a comparison, it was run on a dedicated distribution imported from `debian:trixie-slim` (ext4 on its own virtual disk; 5 terminations per form, 1 to 4 s after the writer started), the kernel log showed `EXT4-fs (sdg): unmounting filesystem` and a later mount with no journal recovery in each of the 9 trials where it was captured: a clean unmount, which writes the page cache out ✅[^x64]. The results are those of a killed process: in place, 4 of 5 files empty and 1 intact; plain `rename` 5 of 5 intact at a recent version; the recipe 5 of 5 intact at the last version it reported durable or the one after ✅[^x64]. `--terminate` therefore tests what a killed process leaves behind, not what a crash loses.
+
+**I7 and the RB-I7 recipe natively on Windows (NTFS).** The same x86-64 machine, later on 2026-12-02, ran the programs as Windows programs (`x86_64-pc-windows-msvc`, rustc 1.100.0) on an NTFS volume, labelled "Windows 11 x64 native (Smart App Control off)" ✅[^win]. Earlier that day only the Linux runs above were made, because Smart App Control was on and blocked locally built programs; it was off for these runs.
+
+What the recipe's calls map to. The `rename` docs say it corresponds to `MoveFileExW` with a fallback to `SetFileInformationByHandle` on Windows ✅[^rename]. In the 1.100.0 source, `rename` calls `MoveFileExW` with `MOVEFILE_REPLACE_EXISTING` only (no `MOVEFILE_WRITE_THROUGH`); only when that fails with `ERROR_ACCESS_DENIED` does it open the source with `DELETE` access and call `SetFileInformationByHandle` with `FileRenameInfoEx` and the flags `FILE_RENAME_FLAG_REPLACE_IF_EXISTS | FILE_RENAME_FLAG_POSIX_SEMANTICS` ✅[^win-fs-src]. `MOVEFILE_REPLACE_EXISTING` replaces the target's contents with the source's, and the guarantee stated for `MOVEFILE_WRITE_THROUGH` is worded for a move done as a copy and delete ✅[^movefileex]. `sync_all` and `sync_data` both call `FlushFileBuffers` ✅[^win-fs-src], which needs a handle with `GENERIC_WRITE` access ✅[^flushfilebuffers]; opening a folder needs `FILE_FLAG_BACKUP_SEMANTICS` ✅[^createfile], which `File::open` does not add, and std opens files with `FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE` by default ✅[^win-fs-src].
+
+| Check (Windows 11 x64 native, Smart App Control off) | Result ✅[^win] |
+|---|---|
+| I7: 2,000 replacements of a 64 KiB file while another thread reads it, three runs per form | `fs::write` in place: 61 of 210, 162 of 473 and 118 of 241 reads torn; temporary file plus `rename`: 0 of 154, 0 of 271 and 0 of 150; no read failed to open the file in either form. The reader finished about 100 times fewer reads than on arm64 Linux (20,328 to 22,909); the cause was not measured |
+| The recipe's last step as written, `File::open(dir)?.sync_all()` (`i12_crash_replace init`) | `File::open` on the folder: `Err`, "Access is denied. (os error 5)", kind `PermissionDenied`; the program panicked there (exit 101) after the `rename` had completed, and `check` found `INTACT gen=0` |
+| The folder opened with `OpenOptionsExt::custom_flags(FILE_FLAG_BACKUP_SEMANTICS)` | Read access: opened, then `sync_all` returned `Err` "Access is denied. (os error 5)"; read and write access: opened, and `sync_all` returned `Ok` |
+| Replacing a file that another handle (opened by `File::open`) still holds | `MoveFileExW(tmp, target, MOVEFILE_REPLACE_EXISTING)` called directly: failed, "Access is denied. (os error 5)"; `std::fs::rename`: `Ok`, through the fallback; the target then read the new version, and the handle opened before the replacement still read the old one |
+
+So the recipe needs one change on Windows: the folder sync must open the folder with `FILE_FLAG_BACKUP_SEMANTICS` and write access, or skip that step. Whether flushing a folder handle makes a rename durable on NTFS is not documented: the `FlushFileBuffers` page covers files and volume handles (a volume flush needs administrator rights) and says nothing about folders ✅[^flushfilebuffers].
+
+**No crash test on Windows.** Killing the host was ruled out. Hyper-V is enabled on the machine (`Microsoft-Hyper-V-All` enabled, the `vmms` service running), and `Stop-VM -TurnOff` is equivalent to disconnecting a virtual machine's power ✅[^stop-vm], so a Windows guest with an NTFS disk could be killed the way the QEMU guest was. It was not run, for three reasons ✅[^win]:
+- No Windows guest image is on the machine. Making one means downloading a Windows installation image and accepting its licence terms, which the machine's owner decides.
+- Creating, starting and turning off virtual machines needs administrator rights: `Get-VM` in the unelevated shell failed with "You do not have the required permission to complete this task", and the user is not in the Hyper-V Administrators group.
+- A Linux guest reading an NTFS disk would test Linux's NTFS driver, not Windows'.
 
 <details><summary>I/O and process programs</summary>
 
@@ -1367,6 +1395,155 @@ trial 5 mode=atomic: terminated 2 s after the writer started; last writer line: 
 ```
 </details>
 
+<details><summary>I7 and the recipe natively on Windows: programs, script and output (`native/io/run_native_io.ps1`)</summary>
+
+`native/io/i6_atomic_write.rs` is `io/i6_atomic_write.rs` (listed above) with two changes: the folder is the second argument instead of the hard-coded `/tmp/atomic`, and the reader counts the reads whose open or read failed and keeps the first error, which the last line prints (`…; {failed} reads failed (first error: {first_err:?})`). `native/io/i12_crash_replace.rs` is a copy of `io/i12_crash_replace.rs`.
+
+`native/io/i13_windows_replace.rs`:
+```rust
+// The two Windows-specific steps of the RB-I7 recipe, natively on NTFS:
+//   dir_sync <dir>      the recipe's last step, File::open(dir)?.sync_all(), then the same with FILE_FLAG_BACKUP_SEMANTICS
+//                       (read access, then write access), which is how a directory handle is opened on Windows
+//   open_target <dir>   replace a file that another handle still has open (std opens with FILE_SHARE_DELETE):
+//                       first MoveFileExW(MOVEFILE_REPLACE_EXISTING) called directly, then std::fs::rename,
+//                       which falls back to SetFileInformationByHandle(FileRenameInfoEx, POSIX semantics) on ACCESS_DENIED
+use std::fs::{self, File, OpenOptions};
+use std::io::Read;
+use std::os::windows::ffi::OsStrExt;
+use std::os::windows::fs::OpenOptionsExt;
+use std::path::Path;
+
+const FILE_FLAG_BACKUP_SEMANTICS: u32 = 0x0200_0000;
+const MOVEFILE_REPLACE_EXISTING: u32 = 0x1;
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn MoveFileExW(existing: *const u16, new: *const u16, flags: u32) -> i32;
+}
+fn wide(p: &Path) -> Vec<u16> { p.as_os_str().encode_wide().chain([0]).collect() }
+fn show<T>(label: &str, r: std::io::Result<T>) -> Option<T> {
+    match r { Ok(v) => { println!("{label}: Ok"); Some(v) } Err(e) => { println!("{label}: Err({e}) kind={:?}", e.kind()); None } }
+}
+
+fn main() {
+    let mode = std::env::args().nth(1).unwrap();
+    let dir = std::env::args().nth(2).unwrap();
+    let dir = Path::new(&dir);
+    let _ = fs::remove_dir_all(dir);
+    fs::create_dir_all(dir).unwrap();
+    match mode.as_str() {
+        "dir_sync" => {
+            fs::write(dir.join("config.bin"), b"v1").unwrap();
+            if let Some(f) = show("File::open(dir)", File::open(dir)) { show("  sync_all on it", f.sync_all()); }
+            let ro = OpenOptions::new().read(true).custom_flags(FILE_FLAG_BACKUP_SEMANTICS).open(dir);
+            if let Some(f) = show("open(dir) read + FILE_FLAG_BACKUP_SEMANTICS", ro) { show("  sync_all on it", f.sync_all()); }
+            let rw = OpenOptions::new().read(true).write(true).custom_flags(FILE_FLAG_BACKUP_SEMANTICS).open(dir);
+            if let Some(f) = show("open(dir) read + write + FILE_FLAG_BACKUP_SEMANTICS", rw) { show("  sync_all on it", f.sync_all()); }
+        }
+        "open_target" => {
+            let target = dir.join("config.bin");
+            fs::write(&target, b"old version").unwrap();
+            let mut held = File::open(&target).unwrap(); // a reader that keeps the old file open
+            let tmp1 = dir.join("tmp1");
+            fs::write(&tmp1, b"new version 1").unwrap();
+            let ok = unsafe { MoveFileExW(wide(&tmp1).as_ptr(), wide(&target).as_ptr(), MOVEFILE_REPLACE_EXISTING) };
+            println!("MoveFileExW(tmp1, target, MOVEFILE_REPLACE_EXISTING) with target open: {}", if ok != 0 { "succeeded".to_string() } else { format!("failed: {}", std::io::Error::last_os_error()) });
+            let tmp2 = dir.join("tmp2");
+            fs::write(&tmp2, b"new version 2").unwrap();
+            show("std::fs::rename(tmp2, target) with target open", fs::rename(&tmp2, &target));
+            println!("target now reads: {:?}", fs::read_to_string(&target).map_err(|e| e.to_string()));
+            let mut s = String::new(); held.read_to_string(&mut s).unwrap();
+            println!("the handle opened before the replace reads: {s:?}");
+            drop(held);
+            let names: Vec<String> = fs::read_dir(dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+            println!("folder after the handle closed: {names:?}");
+        }
+        _ => unreachable!(),
+    }
+}
+```
+`native/io/run_native_io.ps1` (PowerShell 7, unelevated):
+```powershell
+# T-77 natively on Windows: I7 (concurrent reader), the recipe's Windows-specific steps (i13), and i12_crash_replace's
+# init step (the recipe as written, with File::open(dir).sync_all()). No crash test: this host is not killed.
+$io = $PSScriptRoot; $out = Join-Path $io 'out_native_io.txt'; $bin = Join-Path $io 'bin'; $data = Join-Path $io 'data'
+$env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
+New-Item -ItemType Directory -Force $bin, $data | Out-Null
+function Run([string]$exe, [string[]]$a) {
+  "--- $exe $($a -join ' ')"
+  $o = & (Join-Path $bin "$exe.exe") @a 2>&1 | ForEach-Object { "$_" }
+  "exit=$LASTEXITCODE"; $o | Where-Object { $_ -ne '' }
+}
+$vol = Get-Volume -DriveLetter ($io.Substring(0, 1))
+$log = @("######## Windows 11 x64 native (Smart App Control off), $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz')",
+  "$(rustc +1.100.0 -V); volume $($vol.DriveLetter): $($vol.FileSystemType), $($vol.DriveType)")
+Copy-Item (Join-Path (Split-Path (Split-Path $io)) 'io\i12_crash_replace.rs') $io -Force
+foreach ($f in 'i6_atomic_write', 'i12_crash_replace', 'i13_windows_replace') {
+  $b = rustc +1.100.0 --edition 2024 -O -o (Join-Path $bin "$f.exe") (Join-Path $io "$f.rs") 2>&1 | Select-String '^error' -Context 0, 5
+  if ($b) { $log += "build $f failed:"; $log += $b }
+}
+$log += '=== I7: 2,000 replacements of a 64 KiB file while another thread reads it (three runs per form)'
+foreach ($i in 1..3) { foreach ($m in 'fs_write', 'rename') { $log += Run i6_atomic_write $m, (Join-Path $data 'atomic') } }
+$log += '=== i13: the folder sync, and replacing a file that is still open'
+$log += Run i13_windows_replace dir_sync, (Join-Path $data 'dirsync')
+$log += Run i13_windows_replace open_target, (Join-Path $data 'opentarget')
+$log += '=== i12_crash_replace init (the RB-I7 recipe as written, then the parent folder synced the same way)'
+$log += Run i12_crash_replace init, (Join-Path $data 'crash')
+$log += Run i12_crash_replace check, (Join-Path $data 'crash')
+$log += "######## end $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz')"
+$log | Set-Content -Encoding utf8NoBOM $out
+$log
+```
+Output, with the lab folder `D:\Company\labs-windows\rust\native` shortened to `<native>`:
+```text
+######## Windows 11 x64 native (Smart App Control off), 2026-12-02 23:39:19 +07:00
+rustc 1.100.0 (0ef1bc386 2026-11-09); volume D: NTFS, Fixed
+=== I7: 2,000 replacements of a 64 KiB file while another thread reads it (three runs per form)
+--- i6_atomic_write fs_write <native>\io\data\atomic
+exit=0
+fs_write: 2000 updates, 210 reads, 61 reads saw a partial or empty file; 0 reads failed (first error: None)
+--- i6_atomic_write rename <native>\io\data\atomic
+exit=0
+rename  : 2000 updates, 154 reads, 0 reads saw a partial or empty file; 0 reads failed (first error: None)
+--- i6_atomic_write fs_write <native>\io\data\atomic
+exit=0
+fs_write: 2000 updates, 473 reads, 162 reads saw a partial or empty file; 0 reads failed (first error: None)
+--- i6_atomic_write rename <native>\io\data\atomic
+exit=0
+rename  : 2000 updates, 271 reads, 0 reads saw a partial or empty file; 0 reads failed (first error: None)
+--- i6_atomic_write fs_write <native>\io\data\atomic
+exit=0
+fs_write: 2000 updates, 241 reads, 118 reads saw a partial or empty file; 0 reads failed (first error: None)
+--- i6_atomic_write rename <native>\io\data\atomic
+exit=0
+rename  : 2000 updates, 150 reads, 0 reads saw a partial or empty file; 0 reads failed (first error: None)
+=== i13: the folder sync, and replacing a file that is still open
+--- i13_windows_replace dir_sync <native>\io\data\dirsync
+exit=0
+File::open(dir): Err(Access is denied. (os error 5)) kind=PermissionDenied
+open(dir) read + FILE_FLAG_BACKUP_SEMANTICS: Ok
+  sync_all on it: Err(Access is denied. (os error 5)) kind=PermissionDenied
+open(dir) read + write + FILE_FLAG_BACKUP_SEMANTICS: Ok
+  sync_all on it: Ok
+--- i13_windows_replace open_target <native>\io\data\opentarget
+exit=0
+MoveFileExW(tmp1, target, MOVEFILE_REPLACE_EXISTING) with target open: failed: Access is denied. (os error 5)
+std::fs::rename(tmp2, target) with target open: Ok
+target now reads: Ok("new version 2")
+the handle opened before the replace reads: "old version"
+folder after the handle closed: ["config.bin", "tmp1"]
+=== i12_crash_replace init (the RB-I7 recipe as written, then the parent folder synced the same way)
+--- i12_crash_replace init <native>\io\data\crash
+exit=101
+thread 'main' (26540) panicked at <native>\io\i12_crash_replace.rs:42:31:
+called `Result::unwrap()` on an `Err` value: Os { code: 5, kind: PermissionDenied, message: "Access is denied." }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+--- i12_crash_replace check <native>\io\data\crash
+exit=0
+check: INTACT gen=0; other files in the folder: []
+######## end 2026-12-02 23:39:49 +07:00
+```
+</details>
+
 ### 4.3 Untrusted input and secrets
 
 | # | Question | Result ✅[^lab] |
@@ -1397,6 +1574,30 @@ Every other S1 result was the same in all three modes and the same as on arm64: 
 The limits match the two checks the kernel makes. Mode `0` compares a single request with RAM plus swap ✅[^util-c]: 15.5 GiB plus 4 GiB is 19.5 GiB, between the 16 GiB granted and the 20 GiB refused ✅[^x64]. Mode `2` compares the whole system's committed memory with swap plus 50% of RAM ✅[^overcommit]: `CommitLimit` was 12,328,324 kB (11.8 GiB) and `Committed_AS` 3,506,552 kB (3.3 GiB) when mode `2` was on, which left 8.4 GiB, between the 8 GiB granted and the 12 GiB refused ✅[^x64]. Neither check reaches the 256 MiB container: 1 GiB fits under both, and the container's limit acts only when pages are used ✅[^cgroup-v2], so `try_reserve` said `Ok` and filling the buffer was killed in every mode ✅[^x64].
 
 How the mode was changed: `vm.overcommit_memory` is one setting for the whole kernel, and the WSL distributions and Docker's containers share that kernel (§2), so `wsl -d Ubuntu-24.04 -u root -- sysctl -w vm.overcommit_memory=<n>` changed it for the lab containers too, which printed the new value. Two long-lived containers built the programs first, under mode `1`; then each mode was set, the programs ran (about two seconds), and the setting went back to `1` in a `finally` block ✅[^x64].
+
+**S1 and S2 natively on Windows.** Windows has no overcommit modes, so `vm.overcommit_memory` has no Windows counterpart; the nearest one is the commit limit. Memory a process commits is charged at once against the system commit limit, "the sum of physical memory and all page files combined" ✅[^pagefile-intro]; `VirtualAlloc` with `MEM_COMMIT` allocates memory charges from the overall size of memory and the paging files, and physical pages are used only when the memory is first touched ✅[^virtualalloc]. Rust's `System` allocator on Windows calls `HeapAlloc` on the process heap (`GetProcessHeap`) ✅[^win-alloc-src], a growable heap that commits pages as it grows ✅[^heapcreate]. A system-managed page file grows on its own when the commit charge reaches 90% of the commit limit, up to 3 × RAM or 4 GB, whichever is larger, and no more than one-eighth of the volume ✅[^pagefile-intro] ✅[^pagefile-size]. The commit limit and the committed bytes were read with `Get-Counter '\Memory\Commit Limit','\Memory\Committed Bytes'` ✅[^get-counter] before and after each probe.
+
+The S1 programs and `s1d` ran unchanged as Windows programs; `s1e_commit_probe` added finer sizes and one held reservation, and `s1w_job` ran `s1b`'s S2 modes inside a Job Object, a Windows object that manages processes as a unit ✅[^job-objects], with `ProcessMemoryLimit`, "the limit for the virtual memory that can be committed by a process" ✅[^job-limit], set to 256 MiB: the nearest counterpart of the 256 MiB container. Machine state at the start: 31.79 GiB of RAM, a system-managed page file of 2,176 MB on a 475.75 GiB C: volume, a commit limit of 33.92 GiB, 17.6 GiB committed; other agents were building on the machine ✅[^win].
+
+| Check | Windows 11 x64 native, Smart App Control off ✅[^win] | Linux x86-64, modes `0` and `2` (table above) |
+|---|---|---|
+| `with_capacity(2^40)` (1 TiB) | "memory allocation of 1099511627776 bytes failed", exit `-1073740791` (`0xC0000409`) | the same message, abort, exit 134 |
+| `try_reserve(2^40)` | `Err(AllocError)` | `Err(AllocError)` |
+| `s1d`, `try_reserve` of 1 to 1,024 GiB (two runs) | 1 to 32 GiB: `Ok` (32 GiB is more than the 16.1 GiB of commit left); 1,024 GiB: `Err` | up to 16 GiB (mode `0`) and 8 GiB (mode `2`) |
+| `s1e`, 32 to 512 GiB, then 72 to 79 GiB one at a time | 72 GiB: `Ok`; 73 GiB and more: `Err`, with 18.0 to 18.4 GiB committed before each request | — |
+| `s1e hold 32 4`: 32 GiB granted and held for 4 s | While held: commit limit 51.3 GiB, 50.35 GiB committed, page file 19,971 MB; after exit: 33.92 GiB and 2,176 MB again | — |
+| 256 MiB limit: `try_reserve(1 GiB)` | Job Object: `Err(AllocError)` with the size and pointer passed through `black_box`; `Ok` in the same program without `black_box` | container: `Ok` |
+| 256 MiB limit: `try_reserve(1 GiB)`, then fill it through `read_to_end` | `try_reserve`: `Err`; `read_to_end` then returned `Err(Kind(OutOfMemory))`, and only the program's `unwrap` turned it into a panic (exit 101); no kill | `Ok`, then killed (exit 137) |
+| 256 MiB limit: capped read through `take(64 MiB + 1)` | 67,108,865 bytes read, then rejected | the same |
+
+Every other S1 result was the same as on Linux: `with_capacity(usize::MAX)` panicked with "capacity overflow" (exit 101, caught by `catch_unwind`), `2^62` aborted and `catch_unwind` did not help, `try_reserve(2^62)` returned `Err`, and the capped pre-allocation reserved 1,048,576 bytes ✅[^win]. Without a Job Object, `try_reserve(1 GiB)` and filling it succeeded ✅[^win].
+
+What the numbers show:
+- **Windows refuses at reservation time,** like modes `0` and `2`, but its line moves: a request larger than the commit left is granted when the page file can grow to cover it. The ceiling is RAM plus the page file's maximum: 31.79 GiB + 475.75 GiB / 8 = 91.26 GiB (3 × RAM, 95.4 GiB, is larger, so the volume cap applies), and with about 18.3 GiB committed that leaves about 72.9 GiB, between the 72 GiB granted and the 73 GiB refused ✅[^win] ✅[^pagefile-size].
+- **A granted reservation costs disk space while it is held.** Holding 32 GiB grew the page file by 17.4 GiB on disk, and it shrank back after the process exited ✅[^win].
+- **The exit code of an abort differs.** `0xC0000409` is the Windows code of a fast-fail request ✅[^fastfail], and std's `abort_internal` on x86-64 Windows raises one (`int 0x29` with `FAST_FAIL_FATAL_APP_EXIT`) ✅[^win-abort-src].
+- **A per-process limit acts at reservation time, unlike the container.** Under the Job Object, `try_reserve` returned `Err` for 1 GiB, and `read_to_end` returned an error the program could handle instead of the process being killed. The default `read_to_end` reserves each step with `try_reserve` ✅[^read-src], while the trait's docs say other readers are not guaranteed to handle out-of-memory gracefully ✅[^read-src].
+- **The optimizer can remove an unused reservation.** `try_reserve_claimed` (no `black_box`) printed `Ok(())` inside the same 256 MiB Job Object where the `black_box` form got `Err`, the constant-folding pitfall of §6 again; on Linux the container returned `Ok` for both reasons at once ✅[^win].
 
 <details><summary>Untrusted-input programs</summary>
 
@@ -2174,6 +2375,301 @@ read 67108865 bytes, then rejected: over the 67108864 byte limit = true
 ```
 </details>
 
+<details><summary>S1 and S2 natively on Windows: programs, script and output (`native/sec/run_native_s1.ps1`)</summary>
+
+`native/sec/` holds copies of `s1_alloc_limits.rs`, `s1c_alloc_limits.rs` and `s1d_alloc_sizes.rs` (listed above) and these files.
+
+`native/sec/s1e_commit_probe.rs`:
+```rust
+// T-76 follow-up on Windows: where between 32 GiB and 1 TiB does try_reserve start to fail, and is a granted
+// reservation charged against the commit limit while it is held?
+// probe <GiB>...   try_reserve each size in a fresh Vec (size and pointer through black_box), print Ok or Err
+// hold <GiB> <s>   try_reserve that size, print the result, keep the Vec for <s> seconds, then exit
+use std::hint::black_box;
+fn main() {
+    let a: Vec<String> = std::env::args().skip(1).collect();
+    match a[0].as_str() {
+        "probe" => for g in &a[1..] {
+            let gib: u64 = g.parse().unwrap();
+            let mut v: Vec<u8> = Vec::new();
+            let r = v.try_reserve(black_box((gib << 30) as usize));
+            black_box(v.as_ptr());
+            println!("try_reserve({gib:>4} GiB) -> {}", if r.is_ok() { "Ok" } else { "Err" });
+        },
+        "hold" => {
+            let gib: u64 = a[1].parse().unwrap();
+            let secs: u64 = a[2].parse().unwrap();
+            let mut v: Vec<u8> = Vec::new();
+            let r = v.try_reserve(black_box((gib << 30) as usize));
+            black_box(v.as_ptr());
+            println!("hold: try_reserve({gib} GiB) -> {}", if r.is_ok() { "Ok" } else { "Err" });
+            std::thread::sleep(std::time::Duration::from_secs(secs));
+            black_box(&v);
+        }
+        _ => unreachable!(),
+    }
+}
+```
+`native/sec/s1w_job.rs`:
+```rust
+// S2 natively on Windows: the s1b modes, run inside a Job Object that limits the memory this process may commit.
+// A Job Object with JOB_OBJECT_LIMIT_PROCESS_MEMORY is the nearest Windows counterpart of a 256 MiB container.
+// No crates: the four kernel32 functions and the two structs are declared here.
+use std::ffi::c_void;
+use std::io::Read;
+
+#[repr(C)]
+#[derive(Default)]
+struct BasicLimit { per_process_user_time: i64, per_job_user_time: i64, limit_flags: u32, min_ws: usize, max_ws: usize, active_process_limit: u32, affinity: usize, priority_class: u32, scheduling_class: u32 }
+#[repr(C)]
+#[derive(Default)]
+struct IoCounters { r: u64, w: u64, o: u64, rb: u64, wb: u64, ob: u64 }
+#[repr(C)]
+#[derive(Default)]
+struct ExtendedLimit { basic: BasicLimit, io: IoCounters, process_memory_limit: usize, job_memory_limit: usize, peak_process_memory_used: usize, peak_job_memory_used: usize }
+
+const JOB_OBJECT_LIMIT_PROCESS_MEMORY: u32 = 0x0000_0100;
+const JOB_OBJECT_EXTENDED_LIMIT_INFORMATION: i32 = 9;
+
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn CreateJobObjectW(attrs: *const c_void, name: *const u16) -> *mut c_void;
+    fn SetInformationJobObject(job: *mut c_void, class: i32, info: *const c_void, len: u32) -> i32;
+    fn AssignProcessToJobObject(job: *mut c_void, process: *mut c_void) -> i32;
+    fn GetCurrentProcess() -> *mut c_void;
+}
+
+fn enter_job(limit_bytes: usize) {
+    unsafe {
+        let job = CreateJobObjectW(std::ptr::null(), std::ptr::null());
+        assert!(!job.is_null(), "CreateJobObjectW: {}", std::io::Error::last_os_error());
+        let mut info = ExtendedLimit::default();
+        info.basic.limit_flags = JOB_OBJECT_LIMIT_PROCESS_MEMORY;
+        info.process_memory_limit = limit_bytes;
+        let ok = SetInformationJobObject(job, JOB_OBJECT_EXTENDED_LIMIT_INFORMATION, &info as *const _ as *const c_void, std::mem::size_of::<ExtendedLimit>() as u32);
+        assert!(ok != 0, "SetInformationJobObject: {}", std::io::Error::last_os_error());
+        let ok = AssignProcessToJobObject(job, GetCurrentProcess());
+        assert!(ok != 0, "AssignProcessToJobObject: {}", std::io::Error::last_os_error());
+    }
+    println!("in a Job Object with ProcessMemoryLimit = {} MiB", limit_bytes >> 20);
+}
+
+fn main() {
+    let mut args = std::env::args().skip(1);
+    let limit_mib: usize = args.next().unwrap().parse().unwrap();
+    let mode = args.next().unwrap();
+    if limit_mib > 0 { enter_job(limit_mib << 20); } else { println!("no Job Object limit"); }
+    let claimed: usize = 1 << 30; // a length prefix that claims 1 GiB
+    match mode.as_str() {
+        "try_reserve_claimed" => { let mut v: Vec<u8> = Vec::new(); println!("try_reserve(1 GiB) -> {:?}", v.try_reserve(claimed)); }
+        // The same call with the size and the pointer passed through black_box, so the optimizer cannot drop the unused allocation.
+        "try_reserve_claimed_bb" => { let mut v: Vec<u8> = Vec::new(); let r = v.try_reserve(std::hint::black_box(claimed)); std::hint::black_box(v.as_ptr()); println!("try_reserve(black_box(1 GiB)) -> {r:?}"); }
+        "fill_claimed" => {
+            // Trust the claim: reserve 1 GiB, then fill it from the (attacker-controlled) stream.
+            let mut v: Vec<u8> = Vec::new();
+            println!("try_reserve(1 GiB) -> {:?}", v.try_reserve(claimed));
+            std::io::repeat(7).take(claimed as u64).read_to_end(&mut v).unwrap();
+            println!("filled {} bytes", v.len());
+        }
+        "fill_capped" => {
+            // Pre-allocate at most 1 MiB, and stop reading at a fixed body limit.
+            const MAX_BODY: u64 = 64 << 20;
+            let mut v: Vec<u8> = Vec::with_capacity(claimed.min(1 << 20));
+            std::io::repeat(7).take(claimed as u64).take(MAX_BODY + 1).read_to_end(&mut v).unwrap();
+            println!("read {} bytes, then rejected: over the {} byte limit = {}", v.len(), MAX_BODY, v.len() as u64 > MAX_BODY);
+        }
+        _ => unreachable!(),
+    }
+}
+```
+`native/sec/run_native_s1.ps1` (PowerShell 7, unelevated):
+```powershell
+# T-76 natively on Windows: the S1 programs, the s1d size probe and S2 (s1b's modes) under a Job Object memory limit.
+# Windows has no overcommit modes: every committed page counts against the commit limit (RAM plus page files).
+# The commit counters are read before and after each probe, to see whether a refused request grew the page file.
+$ErrorActionPreference = 'Continue'
+$sec = $PSScriptRoot; $out = Join-Path $sec 'out_native_s1.txt'; $bin = Join-Path $sec 'bin'
+$env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
+New-Item -ItemType Directory -Force $bin | Out-Null
+function Commit { $c = (Get-Counter '\Memory\Commit Limit', '\Memory\Committed Bytes').CounterSamples
+  "commit limit $([math]::Round($c[0].CookedValue / 1GB, 2)) GiB, committed $([math]::Round($c[1].CookedValue / 1GB, 2)) GiB, page file $((Get-CimInstance Win32_PageFileUsage | ForEach-Object { "$($_.AllocatedBaseSize) MB allocated" }) -join ', ')" }
+function Run([string]$exe, [string[]]$a) {
+  "--- $exe $($a -join ' ')"
+  $o = & (Join-Path $bin "$exe.exe") @a 2>&1 | ForEach-Object { "$_" }
+  $rc = $LASTEXITCODE
+  "exit=$rc (0x$('{0:X8}' -f $rc))"
+  $o | Where-Object { $_ -ne '' }
+}
+$log = @()
+$log += "######## Windows 11 x64 native (Smart App Control off), $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz')"
+$log += "$(rustc +1.100.0 -V); host $((rustc +1.100.0 -vV | Select-String '^host:').ToString())"
+$os = Get-CimInstance Win32_OperatingSystem
+$log += "RAM $([math]::Round($os.TotalVisibleMemorySize / 1MB, 2)) GiB; $(Commit)"
+foreach ($f in 's1_alloc_limits', 's1c_alloc_limits', 's1d_alloc_sizes', 's1e_commit_probe', 's1w_job') {
+  $b = rustc +1.100.0 --edition 2024 -O -o (Join-Path $bin "$f.exe") (Join-Path $sec "$f.rs") 2>&1 | Select-String '^error' -Context 0, 5
+  if ($b) { $log += "build $f failed:"; $log += $b }
+}
+$log += '=== S1 allocation size limits'
+$log += Run s1_alloc_limits with_capacity_max
+$log += Run s1_alloc_limits catch_unwind_overflow
+foreach ($m in 'with_capacity_1tib', 'with_capacity_2pow62', 'catch_unwind_2pow62', 'try_reserve_1tib', 'try_reserve_2pow62') { $log += Run s1c_alloc_limits $m }
+$log += Run s1_alloc_limits capped
+$log += '=== s1d try_reserve sizes (twice: a refused request may grow a system-managed page file)'
+foreach ($i in 1, 2) { $log += Commit; $log += Run s1d_alloc_sizes @() }
+$log += Commit
+$log += '=== s1e: finer sizes between 32 GiB and 1 TiB, then one 32 GiB reservation held for 4 s while the counters are read'
+$vol = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'"
+$log += "page file settings: automatic = $((Get-CimInstance Win32_ComputerSystem).AutomaticManagedPagefile); C: size $([math]::Round($vol.Size / 1GB)) GiB, free $([math]::Round($vol.FreeSpace / 1GB)) GiB"
+$log += Run s1e_commit_probe (@('probe') + @(32, 40, 48, 56, 64, 72, 80, 96, 128, 256, 512) | ForEach-Object { "$_" })
+$log += Commit
+$p = Start-Process -FilePath (Join-Path $bin 's1e_commit_probe.exe') -ArgumentList 'hold', '32', '4' -NoNewWindow -PassThru -RedirectStandardOutput (Join-Path $sec 'hold.txt')
+Start-Sleep -Milliseconds 2000
+$log += "while holding 32 GiB: $(Commit)"
+$p.WaitForExit(); $log += Get-Content (Join-Path $sec 'hold.txt'); $log += "after exit: $(Commit)"
+$log += '######## S2 without a limit, then in a Job Object with ProcessMemoryLimit = 256 MiB'
+foreach ($lim in 0, 256) { foreach ($m in 'try_reserve_claimed', 'try_reserve_claimed_bb', 'fill_claimed', 'fill_capped') { $log += Run s1w_job "$lim", $m } }
+$log += "######## end $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz'); $(Commit)"
+$log | Set-Content -Encoding utf8NoBOM $out
+$log
+```
+The finer probe after it, run once in the same shell:
+```powershell
+$bin='<native>\sec\bin'; $out='<native>\sec\out_native_s1e_fine.txt'; $log=@("######## s1e fine probe, Windows 11 x64 native (Smart App Control off), $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz')"); $vol = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'"; $log += "C: size $($vol.Size) bytes ($([math]::Round($vol.Size/1GB,2)) GiB), / 8 = $([math]::Round($vol.Size/8/1GB,2)) GiB; RAM $((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory) bytes"; foreach ($g in 72,73,74,75,76,77,78,79) { $c=(Get-Counter '\Memory\Committed Bytes').CounterSamples[0].CookedValue; $r = & "$bin\s1e_commit_probe.exe" probe $g; $log += "committed before $([math]::Round($c/1GB,2)) GiB: $r" }; $log | Set-Content -Encoding utf8NoBOM $out; $log
+```
+Output of both, with the lab folder `D:\Company\labs-windows\rust\native` shortened to `<native>`:
+```text
+######## Windows 11 x64 native (Smart App Control off), 2026-12-02 23:36:07 +07:00
+rustc 1.100.0 (0ef1bc386 2026-11-09); host host: x86_64-pc-windows-msvc
+RAM 31.79 GiB; commit limit 33.92 GiB, committed 18.14 GiB, page file 2176 MB allocated
+=== S1 allocation size limits
+--- s1_alloc_limits with_capacity_max
+exit=101 (0x00000065)
+thread 'main' (20320) panicked at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/alloc\src\raw_vec\mod.rs:29:5:
+capacity overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+--- s1_alloc_limits catch_unwind_overflow
+exit=0 (0x00000000)
+thread 'main' (22716) panicked at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/alloc\src\raw_vec\mod.rs:29:5:
+capacity overflow
+catch_unwind(with_capacity(usize::MAX)) -> is_err = true
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+--- s1c_alloc_limits with_capacity_1tib
+exit=-1073740791 (0xC0000409)
+memory allocation of 1099511627776 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+--- s1c_alloc_limits with_capacity_2pow62
+exit=-1073740791 (0xC0000409)
+memory allocation of 4611686018427387904 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+--- s1c_alloc_limits catch_unwind_2pow62
+exit=-1073740791 (0xC0000409)
+memory allocation of 4611686018427387904 bytes failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+--- s1c_alloc_limits try_reserve_1tib
+exit=0 (0x00000000)
+try_reserve(2^40) -> Err(TryReserveError { kind: AllocError { layout: Layout { size: 1099511627776, align: 1 (1 << 0) }, non_exhaustive: () } })
+--- s1c_alloc_limits try_reserve_2pow62
+exit=0 (0x00000000)
+try_reserve(2^62) -> Err: memory allocation failed because the memory allocator returned an error | TryReserveError { kind: AllocError { layout: Layout { size: 4611686018427387904, align: 1 (1 << 0) }, non_exhaustive: () } }
+--- s1_alloc_limits capped
+exit=0 (0x00000000)
+claimed length 4294967295, pre-allocated 1048576
+=== s1d try_reserve sizes (twice: a refused request may grow a system-managed page file)
+commit limit 33.92 GiB, committed 17.97 GiB, page file 2176 MB allocated
+--- s1d_alloc_sizes 
+exit=0 (0x00000000)
+try_reserve(   1 GiB) -> Ok
+try_reserve(   4 GiB) -> Ok
+try_reserve(   8 GiB) -> Ok
+try_reserve(  12 GiB) -> Ok
+try_reserve(  16 GiB) -> Ok
+try_reserve(  20 GiB) -> Ok
+try_reserve(  24 GiB) -> Ok
+try_reserve(  32 GiB) -> Ok
+try_reserve(1024 GiB) -> Err (memory allocation failed because the memory allocator returned an error)
+commit limit 33.92 GiB, committed 18.27 GiB, page file 2176 MB allocated
+--- s1d_alloc_sizes 
+exit=0 (0x00000000)
+try_reserve(   1 GiB) -> Ok
+try_reserve(   4 GiB) -> Ok
+try_reserve(   8 GiB) -> Ok
+try_reserve(  12 GiB) -> Ok
+try_reserve(  16 GiB) -> Ok
+try_reserve(  20 GiB) -> Ok
+try_reserve(  24 GiB) -> Ok
+try_reserve(  32 GiB) -> Ok
+try_reserve(1024 GiB) -> Err (memory allocation failed because the memory allocator returned an error)
+commit limit 33.92 GiB, committed 18.28 GiB, page file 2176 MB allocated
+=== s1e: finer sizes between 32 GiB and 1 TiB, then one 32 GiB reservation held for 4 s while the counters are read
+page file settings: automatic = True; C: size 476 GiB, free 308 GiB
+--- s1e_commit_probe probe 32 40 48 56 64 72 80 96 128 256 512
+exit=0 (0x00000000)
+try_reserve(  32 GiB) -> Ok
+try_reserve(  40 GiB) -> Ok
+try_reserve(  48 GiB) -> Ok
+try_reserve(  56 GiB) -> Ok
+try_reserve(  64 GiB) -> Ok
+try_reserve(  72 GiB) -> Ok
+try_reserve(  80 GiB) -> Err
+try_reserve(  96 GiB) -> Err
+try_reserve( 128 GiB) -> Err
+try_reserve( 256 GiB) -> Err
+try_reserve( 512 GiB) -> Err
+commit limit 33.92 GiB, committed 18.15 GiB, page file 2176 MB allocated
+while holding 32 GiB: commit limit 51.3 GiB, committed 50.35 GiB, page file 19971 MB allocated
+hold: try_reserve(32 GiB) -> Ok
+after exit: commit limit 33.92 GiB, committed 18.24 GiB, page file 2176 MB allocated
+######## S2 without a limit, then in a Job Object with ProcessMemoryLimit = 256 MiB
+--- s1w_job 0 try_reserve_claimed
+exit=0 (0x00000000)
+no Job Object limit
+try_reserve(1 GiB) -> Ok(())
+--- s1w_job 0 try_reserve_claimed_bb
+exit=0 (0x00000000)
+no Job Object limit
+try_reserve(black_box(1 GiB)) -> Ok(())
+--- s1w_job 0 fill_claimed
+exit=0 (0x00000000)
+no Job Object limit
+try_reserve(1 GiB) -> Ok(())
+filled 1073741824 bytes
+--- s1w_job 0 fill_capped
+exit=0 (0x00000000)
+no Job Object limit
+read 67108865 bytes, then rejected: over the 67108864 byte limit = true
+--- s1w_job 256 try_reserve_claimed
+exit=0 (0x00000000)
+in a Job Object with ProcessMemoryLimit = 256 MiB
+try_reserve(1 GiB) -> Ok(())
+--- s1w_job 256 try_reserve_claimed_bb
+exit=0 (0x00000000)
+in a Job Object with ProcessMemoryLimit = 256 MiB
+try_reserve(black_box(1 GiB)) -> Err(TryReserveError { kind: AllocError { layout: Layout { size: 1073741824, align: 1 (1 << 0) }, non_exhaustive: () } })
+--- s1w_job 256 fill_claimed
+exit=101 (0x00000065)
+in a Job Object with ProcessMemoryLimit = 256 MiB
+try_reserve(1 GiB) -> Err(TryReserveError { kind: AllocError { layout: Layout { size: 1073741824, align: 1 (1 << 0) }, non_exhaustive: () } })
+thread 'main' (6324) panicked at <native>\sec\s1w_job.rs:57:73:
+called `Result::unwrap()` on an `Err` value: Kind(OutOfMemory)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+--- s1w_job 256 fill_capped
+exit=0 (0x00000000)
+in a Job Object with ProcessMemoryLimit = 256 MiB
+read 67108865 bytes, then rejected: over the 67108864 byte limit = true
+######## end 2026-12-02 23:36:32 +07:00; commit limit 33.92 GiB, committed 19.07 GiB, page file 2176 MB allocated
+######## s1e fine probe, Windows 11 x64 native (Smart App Control off), 2026-12-02 23:36:59 +07:00
+C: size 510835101696 bytes (475.75 GiB), / 8 = 59.47 GiB; RAM 34136264704 bytes
+committed before 18.34 GiB: try_reserve(  72 GiB) -> Ok
+committed before 18.38 GiB: try_reserve(  73 GiB) -> Err
+committed before 18.23 GiB: try_reserve(  74 GiB) -> Err
+committed before 18.24 GiB: try_reserve(  75 GiB) -> Err
+committed before 18.25 GiB: try_reserve(  76 GiB) -> Err
+committed before 18.33 GiB: try_reserve(  77 GiB) -> Err
+committed before 18.37 GiB: try_reserve(  78 GiB) -> Err
+committed before 18 GiB: try_reserve(  79 GiB) -> Err
+```
+</details>
+
 ### 4.4 Lints, formatting and documentation builds
 
 | # | Question | Result ✅[^lab] |
@@ -2513,6 +3009,12 @@ help: to clarify your intent to not inherit, add:
 | D5 | `cargo install hexyl@0.16.0` (published on 2024-12-27 with a `Cargo.lock`), with and without `--locked`, on Cargo 1.100.0 and 1.99.0 (x86-64) | Cargo 1.100.0: the same 32 packages with and without `--locked`, at the lock file's versions (`clap` 4.5.20, `anyhow` 1.0.91, `libc` 0.2.161); Cargo 1.99.0 without `--locked`: 35 packages at newer versions (`clap` 4.6.10, `anyhow` 1.0.105, `libc` 0.2.191); with it, the lock file's 32 ✅[^x64] |
 | D6 | `-Z direct-minimal-versions` and `-Z minimal-versions` on nightly Cargo 1.102.0 of 2026-11-27 (x86-64) | `serde_json = "1"` and `itoa = "1"`: direct-minimal set both to 1.0.0 and left `serde_json`'s own dependencies at the newest versions its 1.0.0 allows (`serde` 1.0.229, `itoa` 0.3.4, `dtoa` 0.4.8); minimal set those to `serde` 1.0.0, `itoa` 0.3.0 and `dtoa` 0.4.0; all three resolutions built. `serde_json = "1"` in code that calls `Value::sort_all_objects`: built by default, `error[E0599]` under direct-minimal; 1.0.129 was the lowest version that built ✅[^x64] |
 | D7 | cargo-semver-checks 0.52.0 on four pairs of a 1.0.0 and a 1.1.0 (x86-64) | A `pub` field added to an all-`pub` struct: `constructible_struct_adds_field`; a variant added to an exhaustive enum: `enum_variant_added`; `#[non_exhaustive]` added later to that struct: `struct_marked_non_exhaustive`; each "semver requires new major version", exit 100. The same field and variant added to types that were `#[non_exhaustive]` from 1.0.0: "no semver update required", exit 0 ✅[^x64] |
+
+**D4 to D7 natively on Windows.** The same projects and scripts ran on 2026-12-02 and 2026-12-03 (UTC+7) as "Windows 11 x64 native (Smart App Control off)": Git Bash 5.3 drove the Windows MSVC toolchains (Cargo 1.100.0, 1.99.0 and nightly-2026-12-02, the same nightly Cargo as the x86-64 Linux run), and cargo-deny 0.22.2 and cargo-semver-checks 0.52.0 were built natively with `cargo +1.100.0 install --locked` ✅[^win]. Only the paths in the scripts changed. Every result matched the x86-64 Linux run ✅[^win]:
+- **D4:** the same output line for line, apart from paths: `RUSTSEC-2021-0003`, exit 1; `check licenses` exit 4; `check` exit 5.
+- **D5:** the same versions and the same conclusion; Cargo 1.100.0 used the lock file with or without `--locked`, and Cargo 1.99.0 compiled newer versions without it. Only the counts differ, by one, because the platform-specific dependencies differ: on Windows `windows-sys` 0.59.0, `windows-targets` 0.52.6 and `windows_x86_64_msvc` 0.52.6 (`terminal_size` and the `anstyle` crates ask for `windows-sys` on Windows), on Linux `rustix` and `linux-raw-sys` (`terminal_size` asks for `rustix` elsewhere): 33 packages with the lock file (32 on Linux), and 36 newer ones (35) on Cargo 1.99.0 without it.
+- **D6:** the same output line for line.
+- **D7:** the same output apart from paths and check times: exit 100 for the field, the variant and the late `#[non_exhaustive]`, exit 0 for `ne_v2`, 208 checks each.
 
 <details><summary>Dependency projects and scripts</summary>
 
@@ -3022,6 +3524,89 @@ Failed in:
 ```
 </details>
 
+<details><summary>Dependency scripts and D5 output, Windows 11 x64 native (`native/deps/run_d4_native.sh` to `run_d7_native.sh`)</summary>
+
+Each native script is the x86-64 script above with this header in place of its first line and four substitutions made with `sed`: `/lab` to `$LAB`, `/tmp` to `$T`, `/usr/local/cargo/registry` to `$HOME/.cargo/registry`, and `+nightly` to `+nightly-2026-12-02` (only that nightly was installed); the line `export PATH=/opt/tools/bin:$PATH` became a no-op, because the header puts the native tool folder on `PATH`, and `run_d7_native.sh` keeps `export CARGO_TARGET_DIR=$T/target`. They ran from Git Bash as `bash run_d<n>_native.sh > out_d<n>_native.txt 2>&1`. The header of `run_d4_native.sh`:
+```sh
+set -u
+# Native Windows copy of deps/run_d4.sh (Git Bash 5.3 driving the Windows MSVC toolchains): only the paths changed;
+# /lab -> $LAB, /tmp -> $T, /opt/tools -> the native tool root, +nightly -> +nightly-2026-12-02, plain cargo = 1.100.0.
+export PATH="$HOME/.cargo/bin:/d/Company/labs-windows/rust/native/tools/bin:$PATH" RUSTUP_TOOLCHAIN=1.100.0
+LAB=/d/Company/labs-windows/rust/native/deps; T=$LAB/tmp; mkdir -p $T
+# D4 again (T-102): cargo deny init, then the advisories and licenses checks, then all checks, in vuln/.
+```
+The D4, D6 and D7 outputs are those of the x86-64 block above, apart from the paths (a Windows path to `vuln/Cargo.lock` for `/lab/vuln/Cargo.lock`, and the Cargo registry under `%USERPROFILE%` for `/usr/local/cargo/registry`), the cargo-semver-checks check times and the nightly name. The D5 output, with the lab folder shortened to `<native>`:
+```text
+######## D5 native, 2026-12-02 23:48:29 +0700
+  1.99.0-x86_64-pc-windows-msvc unchanged - rustc 1.99.0 (b940084d7 2026-09-28)
+=== cargo 1.100.0 install hexyl@0.16.0 (no --locked): exit=0
+warning: be sure to add `<native>\deps\tmp\root-1.100.0\bin` to your PATH to be able to run the installed binaries
+compiled 33 packages; anyhow v1.0.91,clap v4.5.20,clap_builder v4.5.20,libc v0.2.161,owo-colors v4.1.0,terminal_size v0.4.0,thiserror v1.0.65,
+=== cargo 1.100.0 install hexyl@0.16.0 --locked: exit=0
+warning: be sure to add `<native>\deps\tmp\root-1.100.0-locked\bin` to your PATH to be able to run the installed binaries
+compiled 33 packages; anyhow v1.0.91,clap v4.5.20,clap_builder v4.5.20,libc v0.2.161,owo-colors v4.1.0,terminal_size v0.4.0,thiserror v1.0.65,
+=== cargo 1.99.0 install hexyl@0.16.0 (no --locked): exit=0
+warning: be sure to add `<native>\deps\tmp\root-1.99.0\bin` to your PATH to be able to run the installed binaries
+compiled 36 packages; anyhow v1.0.105,clap v4.6.10,clap_builder v4.6.10,libc v0.2.191,owo-colors v4.4.2,terminal_size v0.4.4,thiserror v1.0.69,
+=== cargo 1.99.0 install hexyl@0.16.0 --locked: exit=0
+warning: be sure to add `<native>\deps\tmp\root-1.99.0-locked\bin` to your PATH to be able to run the installed binaries
+compiled 33 packages; anyhow v1.0.91,clap v4.5.20,clap_builder v4.5.20,libc v0.2.161,owo-colors v4.1.0,terminal_size v0.4.0,thiserror v1.0.65,
+=== the Cargo.lock inside the published hexyl-0.16.0.crate
+"anyhow"	"1.0.91"
+"clap"	"4.5.20"
+"clap_builder"	"4.5.20"
+"libc"	"0.2.161"
+"owo-colors"	"4.1.0"
+"terminal_size"	"0.4.0"
+"thiserror"	"1.0.65"
+=== package lists that differ (diff of the sorted 'Compiling' lines)
+1.100.0 vs 1.100.0-locked: 0 differing lines
+1.99.0 vs 1.99.0-locked: 57 differing lines
+1.100.0 vs 1.99.0-locked: 0 differing lines
+< anstream v1.0.0
+< anstyle v1.0.14
+< anstyle-parse v1.0.0
+< anstyle-query v1.1.5
+< anstyle-wincon v3.0.11
+< anyhow v1.0.105
+< clap v4.6.10
+< clap_builder v4.6.10
+< clap_derive v4.6.9
+< clap_lex v1.1.2
+< colorchoice v1.0.5
+< const_format v0.2.37
+< const_format_proc_macros v0.2.37
+> anstream v0.6.17
+> anstyle v1.0.9
+> anstyle-parse v0.2.6
+> anstyle-query v1.1.2
+> anstyle-wincon v3.0.6
+> anyhow v1.0.91
+> clap v4.5.20
+> clap_builder v4.5.20
+> clap_derive v4.5.18
+> clap_lex v0.7.2
+> colorchoice v1.0.3
+> const_format v0.2.33
+> const_format_proc_macros v0.2.33
+< is_terminal_polyfill v1.70.2
+< konst v0.2.20
+< konst_macro_rules v0.2.19
+< libc v0.2.191
+< once_cell_polyfill v1.70.2
+< owo-colors v4.4.2
+< proc-macro2 v1.0.107
+< quote v1.0.47
+> is_terminal_polyfill v1.70.1
+> libc v0.2.161
+> owo-colors v4.1.0
+> proc-macro2 v1.0.89
+> quote v1.0.37
+< supports-color v3.0.2
+######## end 2026-12-02 23:54:46 +0700
+```
+</details>
+
 ### 4.6 Tests and documentation
 
 | # | Question | Result ✅[^lab] |
@@ -3370,9 +3955,9 @@ What each finding depends on, so it can be re-checked on another set-up:
 | `to_string` specialization (M9) | `to_string_str!` in `alloc/src/string.rs` ✅[^string-src] | A type outside that list (for example a user type with `Display`) goes through `format_inner` |
 | Stdout line buffering on pipes and files (I1) | The `LineWriter` that the 1.100.0 source uses for every target ✅[^stdio-src]; the docs speak only of terminals ✅[^stdout] | A std version that resolves the source's FIXME and picks the buffer by whether stdout is a terminal |
 | `fsync` timings (I6) | The `overlay` file system in a virtual machine ✅[^lab] | Other storage gives other times; measure on the target disk |
-| Atomic replace (I7) | POSIX `rename` on one file system ✅[^man-rename] | Temporary file on another file system: `rename` fails instead (`EXDEV`) |
+| Atomic replace (I7) | POSIX `rename` on one file system ✅[^man-rename]; on Windows, `MoveFileExW` with `MOVEFILE_REPLACE_EXISTING` and, on access denied, `SetFileInformationByHandle` with POSIX semantics ✅[^win-fs-src] | Temporary file on another file system: `rename` fails instead (`EXDEV`); on Windows the recipe's folder sync fails as written (`File::open` on a folder: access denied) and works only with a handle opened with `FILE_FLAG_BACKUP_SEMANTICS` and write access ✅[^win] |
 | Crash results (I12) | ext4 with its defaults, `data=ordered` and `auto_da_alloc` ✅[^ext4], in a QEMU guest whose disk writes reach the host's cache ✅[^x64] | Other file systems or mount options (`noauto_da_alloc`, `data=writeback`), or a disk that loses its volatile cache: none run here |
-| Allocation failure behaviour (S1, S2) | The 1 TiB results: `vm.overcommit_memory = 1` ✅[^lab]; the kill in the 256 MiB container: its memory limit, which acts on usage, not on reservations ✅[^cgroup-v2] ✅[^lab] | For the 1 TiB results, overcommit mode `0` or `2` ✅[^overcommit]: on x86-64 both refused 1 TiB, while the 256 MiB container result stayed the same ✅[^x64]; for both, `ulimit -v` or a custom allocator (neither run here) |
+| Allocation failure behaviour (S1, S2) | The 1 TiB results: `vm.overcommit_memory = 1` ✅[^lab]; the kill in the 256 MiB container: its memory limit, which acts on usage, not on reservations ✅[^cgroup-v2] ✅[^lab] | For the 1 TiB results, overcommit mode `0` or `2` ✅[^overcommit]: on x86-64 both refused 1 TiB, while the 256 MiB container result stayed the same ✅[^x64]; for both, `ulimit -v` or a custom allocator (neither run here); on Windows, which has no overcommit modes, the commit limit (RAM plus page files, raised by a system-managed page file as it grows) ✅[^pagefile-intro]; natively, 1 TiB and 73 GiB were refused, and a 256 MiB Job Object limit made `try_reserve(1 GiB)` return `Err` where the container killed the process ✅[^win] |
 | serde_json depth (S3) | `remaining_depth: 128` in serde_json 1.0.154 ✅[^serde-json-src] | `disable_recursion_limit`, or another JSON crate |
 | Lint names and levels (L1–L10, T6) | Clippy 0.1.100 and Cargo 1.100.0 ✅[^lab] | Lints move between groups across releases ✅[^clippy-lints] |
 | `compile_fail` error codes (T3) | Checked by nightly rustdoc only, a nightly-only feature in the rustdoc book ✅[^rustdoc-unstable], measured ✅[^lab]; on stable a block with the code before `compile_fail` is not run at all ✅[^rerun] | A future stable rustdoc |
@@ -3390,7 +3975,8 @@ Advice that the lab overturned, narrowed or found outdated:
 | "Locking stdout makes printing fast" | Locking alone made the same number of `write` calls; the gain came from `BufWriter` (193 calls) | ✅[^lab] ✅[^perf-io] |
 | "`flush()` makes data safe on disk" | On a `File`, `flush` is a no-op; only `sync_all` and `sync_data` issued `fsync` and `fdatasync` | ✅[^file] ✅[^lab] |
 | "`rename` alone makes a file replacement crash-safe" | Against a concurrent reader, yes (I7). Against a crash of the machine (I12, ext4 defaults), 14 of 15 plain renames came back intact but one came back as 65,536 zero bytes, and 6 of 15 lost every update since the writer started; with `sync_all` on the file and on the folder, 15 of 15 were intact at the last version reported saved or the one after | ✅[^ext4] ✅[^x64] |
-| "`try_reserve` protects a server from huge allocations" | In a 256 MiB container it returned `Ok` for 1 GiB, and the process was killed when it filled the buffer, because the container's limit acts on usage, not on reservations; under `vm.overcommit_memory = 1` it also returned `Ok` for 1 TiB; under modes `0` and `2` (x86-64) it returned `Err` for 1 TiB, but still `Ok` for 1 GiB in the 256 MiB container, which was killed in every mode; cap sizes and read through `take` instead | ✅[^lab] ✅[^cgroup-v2] ✅[^x64] |
+| "`try_reserve` protects a server from huge allocations" | In a 256 MiB container it returned `Ok` for 1 GiB, and the process was killed when it filled the buffer, because the container's limit acts on usage, not on reservations; under `vm.overcommit_memory = 1` it also returned `Ok` for 1 TiB; under modes `0` and `2` (x86-64) it returned `Err` for 1 TiB, but still `Ok` for 1 GiB in the 256 MiB container, which was killed in every mode; natively on Windows it returned `Err` for 1 TiB and, under a 256 MiB Job Object limit, for 1 GiB, but it granted 72 GiB on a machine with 31.8 GiB of RAM by growing the page file; cap sizes and read through `take` instead | ✅[^lab] ✅[^cgroup-v2] ✅[^x64] ✅[^win] |
+| "The atomic-replace recipe (temporary file, `sync_all`, `rename`, folder `sync_all`) is portable as written" | Not on Windows: `File::open` on a folder failed with "Access is denied", because a folder handle needs `FILE_FLAG_BACKUP_SEMANTICS`, and `sync_all` on a read-only folder handle failed too, because `FlushFileBuffers` needs write access; a handle opened with the flag and write access flushed. `rename` itself worked, also over a file another handle still held, through std's fallback after `MoveFileExW` was refused | ✅[^createfile] ✅[^flushfilebuffers] ✅[^win-fs-src] ✅[^win] |
 | "`catch_unwind` around an allocation makes it safe" | Capacity overflow panics and is caught; an allocator failure aborts the process (exit 134) | ✅[^alloc-err] ✅[^lab] |
 | "`cargo install` ignores `Cargo.lock` unless `--locked`" | Outdated since Cargo 1.100.0, whose release notes say `cargo install` now uses the packaged lock file by default and `--locked` becomes a no-op for it; the Cargo Book says the same. On Cargo 1.99 and earlier, keep `--locked`: installing `hexyl` 0.16.0 without it, Cargo 1.99.0 compiled newer versions than the packaged lock file, while Cargo 1.100.0 used the lock file's with or without it (x86-64) | ✅[^rel-notes] ✅[^cargo-install] ✅[^x64] |
 | "`compile_fail,E0xxx` checks the error code" | Only on nightly, where the rustdoc book places the feature; on stable 1.100 a block tagged `compile_fail,E0xxx` passes when it fails for any reason, and one tagged `E0xxx,compile_fail` is not run at all | ✅[^rustdoc-unstable] ✅[^lab] ✅[^rerun] |
@@ -3428,6 +4014,7 @@ reserved
 - Companion lab: `synchronization-patterns-deep-dive.md` §4, the note above its raw output and the doubled `=== y09_lock_props` heading in it; the first `y09` hung and its container was stopped, on 2026-12-01 in the same image. [^sync-lab]
 - Re-run: the §4 programs and scripts as listed (`run_mem_final.sh`, `run_io.sh`, `run_sec_final.sh`, `run_sec3.sh` with `--memory=256m --memory-swap=256m`, `run_lint.sh`, `run_lint2.sh`, `run_deps.sh`, `run_test.sh`, `run_test2.sh`, `run_cov.sh`), re-run on 2026-12-02 in `rustlab-bp:1` (rustc and cargo 1.100.0, clippy 0.1.100, nightly 1.102.0 of 2026-11-23; Linux 7.2.12 aarch64, `/proc/meminfo` `MemTotal` 8,196,284 kB, `SwapTotal` 9,244,852 kB, `CommitLimit` 13,342,992 kB, `vm.overcommit_memory = 1`) as `docker run --rm --network none -e CARGO_NET_OFFLINE=true -v <copy of the rustlab-cargo volume>:/usr/local/cargo/registry -v "$PWD:/lab" -w /lab rustlab-bp:1 sh <script>`. Result: every count, message, exit code and assembly line matched, except the timings (which varied as §4 states) and the unused-macro warnings noted in §4.1; `ls /usr/local/cargo/bin` in the image lists no `cargo-deny`, so D4 was not re-run; `run_deps.sh` with `deps/feat/Cargo.toml` as listed reproduced the D1 to D3 output line for line. Extra runs on the same day: `s6_overflow` in three more passes; `inefficient_to_string` under `cargo clippy` with `rust-version = "1.81"` and `"1.82"`; `cargo build -p lib_b` with `RUSTFLAGS="-D warnings"` (exit 0) and `--config 'build.warnings="deny"'` on a crate with an unused variable (exit 101, nothing recompiled); `cargo test --doc -- Conn` on stable (4 passed) and nightly (`E0308` failed); `cargo build -v` in `lint/unused` (rustc got `--force-warn=unused_crate_dependencies`); a crate with two doctests on code that fails with `E0599`, one tagged `compile_fail,E0308` and one `E0308,compile_fail`: `cargo test --doc` on stable ran only the first ("running 1 test", 1 passed), nightly ran both and failed both ("Some expected error codes were not found: [\"E0308\"]"). [^rerun]
 - x86-64 runs: the programs, scripts and raw outputs of I12 (§4.2), S1 and S2 under three overcommit modes (§4.3) and D4 to D7 (§4.5), run on 2026-12-02 (UTC+7) on the machine described in §2 (Windows 11 Pro 10.0.26300, Intel Core i7-10750H, WSL 2 kernel 6.18.58.1-microsoft-standard-WSL2, Docker Desktop 29.9.2 with a linux/amd64 engine), in `rustlab-bp:1` rebuilt there, in `crashvm:1` (Ubuntu 24.04, QEMU 8.2.2, guest kernel 6.8.0-151-generic) and in a WSL 2 distribution imported from `debian:trixie-slim`; the kernel boot ID compared across a container and the `Ubuntu-24.04` distribution; versions as printed in each output. [^x64]
+- Native Windows runs: the programs, scripts and outputs of §4.2 (I7, `i13_windows_replace`, `i12_crash_replace init`), §4.3 (the S1 programs, `s1d_alloc_sizes`, `s1e_commit_probe`, `s1w_job`) and §4.5 (D4 to D7), run on 2026-12-02 and 2026-12-03 (UTC+7) on the machine of §2 as Windows programs (`x86_64-pc-windows-msvc`; versions in §2 and in each output), labelled "Windows 11 x64 native (Smart App Control off)"; the commit counters read with `Get-Counter`, the page file with `Win32_PageFileUsage`; Hyper-V's state read with `Get-CimInstance Win32_OptionalFeature`, `Get-Service vmms` and `Get-VM` in an unelevated shell. [^win]
 - [Announcing Rust 1.100.1](https://blog.rust-lang.org/2026/11/27/Rust-1.100.1/) — The Rust Release Team, 2026. Rank 1. Backs: §2, 1.100.1 changes only `Iterator` inference. [^rel-1001]
 - [Clone::clone_from](https://doc.rust-lang.org/std/clone/trait.Clone.html#method.clone_from) — Rust standard library 1.100.1, living. Rank 1. Backs: §3. [^clone]
 - [impl FromIterator for Vec: Allocation behavior](https://doc.rust-lang.org/std/vec/struct.Vec.html#impl-FromIterator%3CT%3E-for-Vec%3CT%3E) — Rust standard library 1.100.1, living. Rank 1. Backs: §3, §5. [^vec-collect]
@@ -3443,7 +4030,7 @@ reserved
 - [Stdout](https://doc.rust-lang.org/std/io/struct.Stdout.html) — Rust standard library 1.100.1, living. Rank 1. Backs: §3, §4.2, §5. [^stdout]
 - [File: sync_all, sync_data, flush](https://doc.rust-lang.org/std/fs/struct.File.html#method.sync_all) — Rust standard library 1.100.1, living. Rank 1. Backs: §3, §6. [^file]
 - [fs::read](https://doc.rust-lang.org/std/fs/fn.read.html) — Rust standard library 1.100.1, living. Rank 1. Backs: §6, no statement about pre-allocation. [^fsread]
-- [fs::rename](https://doc.rust-lang.org/std/fs/fn.rename.html) — Rust standard library 1.100.1, living. Rank 1. Backs: §3. [^rename]
+- [fs::rename](https://doc.rust-lang.org/std/fs/fn.rename.html) — Rust standard library 1.100.1, living. Rank 1. Backs: §3, §4.2, `MoveFileExW` with a fallback to `SetFileInformationByHandle` on Windows. [^rename]
 - [rename(2)](https://man7.org/linux/man-pages/man2/rename.2.html) — Linux man-pages project, living. Rank 1. Backs: §3, §5, atomic replacement. [^man-rename]
 - [fsync(2)](https://man7.org/linux/man-pages/man2/fsync.2.html) — Linux man-pages project, living. Rank 1. Backs: §3, directory `fsync`. [^man-fsync]
 - [OpenOptions::create_new](https://doc.rust-lang.org/std/fs/struct.OpenOptions.html#method.create_new) — Rust standard library 1.100.1, living. Rank 1. Backs: §3. [^create-new]
@@ -3498,6 +4085,22 @@ reserved
 - [ext4 General Information](https://docs.kernel.org/admin-guide/ext4.html) — The Linux kernel documentation, living. Rank 1. Backs: §3, §4.2, §5, §6, the 5 s commit interval, `auto_da_alloc` and `data=ordered`. [^ext4]
 - [check - cargo-deny](https://embarkstudios.github.io/cargo-deny/cli/check.html) — cargo-deny project, living. Rank 1. Backs: §3, §4.5, the exit code is a bitset of the failed checks. [^deny-check]
 - [cargo-semver-checks: Scan your Rust crate for semver violations](https://github.com/obi1kenobi/cargo-semver-checks) — cargo-semver-checks project, living. Rank 1. Backs: §3, the baseline options and exit code 100. [^semver-checks]
+- [library/std/src/sys/fs/windows.rs at 1.100.0](https://github.com/rust-lang/rust/blob/1.100.0/library/std/src/sys/fs/windows.rs) — Rust project, 2026. Rank 1. Backs: §4.2, §5, §6, `rename` calls `MoveFileExW(MOVEFILE_REPLACE_EXISTING)` and on `ERROR_ACCESS_DENIED` falls back to `SetFileInformationByHandle(FileRenameInfoEx)` with `FILE_RENAME_FLAG_REPLACE_IF_EXISTS | FILE_RENAME_FLAG_POSIX_SEMANTICS`; `fsync` and `datasync` call `FlushFileBuffers`; the default share mode includes `FILE_SHARE_DELETE`. [^win-fs-src]
+- [library/std/src/sys/alloc/windows.rs at 1.100.0](https://github.com/rust-lang/rust/blob/1.100.0/library/std/src/sys/alloc/windows.rs) — Rust project, 2026. Rank 1. Backs: §4.3, the `System` allocator calls `HeapAlloc` on `GetProcessHeap()`. [^win-alloc-src]
+- [library/std/src/sys/pal/windows/mod.rs at 1.100.0](https://github.com/rust-lang/rust/blob/1.100.0/library/std/src/sys/pal/windows/mod.rs) — Rust project, 2026. Rank 1. Backs: §4.3, `abort_internal` uses `__fastfail` (`int 0x29` with `FAST_FAIL_FATAL_APP_EXIT` on x86-64). [^win-abort-src]
+- [library/alloc/src/io/read.rs at 1.100.0](https://github.com/rust-lang/rust/blob/1.100.0/library/alloc/src/io/read.rs) — Rust project, 2026. Rank 1. Backs: §4.3, `default_read_to_end` reserves with `try_reserve(PROBE_SIZE)?`, and the `read_to_end` docs say other implementations may not handle out-of-memory gracefully. [^read-src]
+- [Introduction to the page file](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/introduction-to-the-page-file) — Microsoft, living. Rank 1. Backs: §4.3, §5, the commit limit is RAM plus all page files; a system-managed page file grows at 90% of the commit limit, up to 3 × RAM or 4 GB and no more than one-eighth of the volume. [^pagefile-intro]
+- [How to determine the appropriate page file size for 64-bit versions of Windows](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/how-to-determine-the-appropriate-page-file-size-for-64-bit-versions-of-windows) — Microsoft, living. Rank 1. Backs: §4.3, a system-managed page file's maximum is 3 × RAM or 4 GB, limited to the volume size ÷ 8. [^pagefile-size]
+- [VirtualAlloc function](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualalloc) — Microsoft, living. Rank 1. Backs: §4.3, `MEM_COMMIT` allocates memory charges from memory and the paging files; physical pages only on first access. [^virtualalloc]
+- [HeapCreate function](https://learn.microsoft.com/en-us/windows/win32/api/heapapi/nf-heapapi-heapcreate) — Microsoft, living. Rank 1. Backs: §4.3, a growable heap commits pages from its reserved space as it grows. [^heapcreate]
+- [JOBOBJECT_EXTENDED_LIMIT_INFORMATION](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information) — Microsoft, living. Rank 1. Backs: §4.3, `ProcessMemoryLimit` limits the virtual memory a process can commit, with `JOB_OBJECT_LIMIT_PROCESS_MEMORY`. [^job-limit]
+- [Job Objects](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects) — Microsoft, living. Rank 1. Backs: §4.3, a job object manages a group of processes as a unit. [^job-objects]
+- [__fastfail](https://learn.microsoft.com/en-us/cpp/intrinsics/fastfail) — Microsoft, living. Rank 1. Backs: §4.3, a user-mode fast fail appears with exception code `0xC0000409`. [^fastfail]
+- [Get-Counter](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-counter) — Microsoft, living. Rank 1. Backs: §4.3, reads performance counter data. [^get-counter]
+- [MoveFileExW function](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw) — Microsoft, living. Rank 1. Backs: §4.2, `MOVEFILE_REPLACE_EXISTING` and the guarantee of `MOVEFILE_WRITE_THROUGH`. [^movefileex]
+- [FlushFileBuffers function](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-flushfilebuffers) — Microsoft, living. Rank 1. Backs: §4.2, §6, the handle needs `GENERIC_WRITE`; files and volume handles are described, folders are not. [^flushfilebuffers]
+- [CreateFileW function: Directories](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew) — Microsoft, living. Rank 1. Backs: §4.2, §6, a folder is opened with `FILE_FLAG_BACKUP_SEMANTICS`. [^createfile]
+- [Stop-VM](https://learn.microsoft.com/en-us/powershell/module/hyper-v/stop-vm) — Microsoft, living. Rank 1. Backs: §4.2, `-TurnOff` is equivalent to disconnecting the virtual machine's power. [^stop-vm]
 - [I/O](https://nnethercote.github.io/perf-book/io.html) — Nicholas Nethercote and others, The Rust Performance Book, living. Rank 3. Backs: §4.2, §6, lock and buffer stdout. [^perf-io]
 - [#[deny(warnings)]](https://rust-unofficial.github.io/patterns/anti_patterns/deny-warnings.html) — Rust Design Patterns, living. Rank 3. Backs: §3. [^deny-warnings]
 
