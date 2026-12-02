@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-98 Re-run the Java JDBC lab the 2026-12-01 review could not run
+- status: done
+- next: With V's OK to download postgresql-42.7.8.jar from Maven Central, run 'bash research/java/service-practices/run.sh jdbc' and compare every printed value with knowledge/java/jdbc-transactions-and-paging.md (the review only replayed its SQL in psql); the JMH half is T-64
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · 2026-12-02 · run.sh jdbc ran twice on Linux x86-64 (Windows 11 x64, Docker Desktop linux/amd64; Bash in a docker:29-cli container with the Docker socket): 9 PASS each, pgJDBC 42.7.8, PostgreSQL 18.7, Temurin 21.0.13.1+2 (the amd64 build of the pinned image); the jar's SHA-1 matched Maven Central's .sha1 and its SHA-256 the script's pin; every printed value matches jdbc-transactions-and-paging.md; recorded there and in service-lab.md and decision-map.md. Native Windows re-run 2026-12-02 (Windows 11 x64, Smart App Control off): run.sh core and jdbc commands by hand with the Temurin 21.0.13.1+2 Windows x64 zip and PostgreSQL 18.7 from EDB's Windows x64 zip on 127.0.0.1:5432: core printed the same 42 lines as the container run, jdbc 9 PASS twice (only the version string lacks the Debian suffix); under Git Bash 2.56.0 run.sh as written fails (path conversion); with MSYS_NO_PATHCONV=1 core passes and jdbc fails at curl; recorded in jdbc-transactions-and-paging.md and service-lab.md
+
 ### T-105 Knowledge tools: evaluate-research scenarios fail on Windows
 - status: done
 - next: Fix the backslash paths
@@ -94,25 +101,11 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-01
 - closed: 2026-12-02 · Run on x86-64 on 2026-12-02 (WSL 2 VM of Docker Desktop, Windows 11): S1 programs and run_sec3.sh in rustlab-bp:1 under vm.overcommit_memory 1, 0 and 2 (set with wsl sysctl for about 2 s each, restored to 1). Modes 0 and 2 refused 1 TiB (abort 134, try_reserve Err); try_reserve granted up to 16 GiB (mode 0) and 8 GiB (mode 2); the 256 MiB container killed the filler in every mode. Recorded in best-practices-lab-deep-dive.md §4.3 and untrusted-input-and-secrets.md RB-S1/RB-S2.
 
-### T-64 java: tighten the JMH lookup benchmark
-- status: done
-- next: Quiet pass on the Windows lab (Linux x86-64, load average below 3): run the prepared LookupBench (missPercent 0 and 50, 3 forks, 5 x 1 s warm-up and measurement; its tiny-count check passed on 2026-12-02), then commit LookupBench.java and bench.sh (JMH options passed through) and replace the table in knowledge/java/measuring-java-work.md if the error bars shrink
-- from: 2026-12-01
-- updated: 2026-12-02
-- closed: 2026-12-02 · 2026-12-02 · quiet pass on Linux x86-64 (Windows 11 x64, Docker Desktop amd64; WSL 2 VM load average 0.10 at the start, 1.00 at the end): 3 forks, 5 x 1 s warm-up and measurement, missPercent 0 and 50; the error bars were 1.7 to 10.9 times smaller than with the first settings on the same machine, so LookupBench.java and bench.sh now use the longer settings; x86-64 rows added next to the unchanged arm64 table in measuring-java-work.md
-- note: 2026-12-02: phase 1 done on Linux x86-64; the same container limits give the Serial collector on amd64 as on arm64
-
 ### T-99 Fix the PostgreSQL concurrency-lab README: run window and image
 - status: done
 - next: research/postgresql/concurrency-lab/README.md says the runs were at 18:20 and its run command starts postgres:18 (18.7), while locking-deep-dive.md and transactions-and-isolation-deep-dive.md say 18:35 and 18.3; find the real window from the out/*.txt timestamps and make README and docs agree (review finding pg-tx F14)
 - from: 2026-12-01
 - closed: 2026-12-02 · 2026-12-02 · out/*.txt hold no clock times (scenario-relative times, server-log excerpts without timestamps, one commit), so the window stays the session's record: the README and both deep dives now give 17:46-18:35 UTC and say why; the README pins postgres:16.13, 17.12, 18.3 and 19.0 on loopback. An x86-64 re-run (2026-12-02 08:14-08:23 UTC, out-amd64/) matched every scenario except timing-dependent counts
-
-### T-98 Re-run the Java JDBC lab the 2026-12-01 review could not run
-- status: done
-- next: With V's OK to download postgresql-42.7.8.jar from Maven Central, run 'bash research/java/service-practices/run.sh jdbc' and compare every printed value with knowledge/java/jdbc-transactions-and-paging.md (the review only replayed its SQL in psql); the JMH half is T-64
-- from: 2026-12-01
-- closed: 2026-12-02 · 2026-12-02 · run.sh jdbc ran twice on Linux x86-64 (Windows 11 x64, Docker Desktop linux/amd64; Bash in a docker:29-cli container with the Docker socket): 9 PASS each, pgJDBC 42.7.8, PostgreSQL 18.7, Temurin 21.0.13.1+2 (the amd64 build of the pinned image); the jar's SHA-1 matched Maven Central's .sha1 and its SHA-256 the script's pin; every printed value matches jdbc-transactions-and-paging.md; recorded there and in service-lab.md and decision-map.md
 
 ### T-55 V8 and Node.js labs: timings on real x64 hardware
 - status: done

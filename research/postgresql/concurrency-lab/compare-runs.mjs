@@ -1,15 +1,18 @@
-// Compares the macOS arm64 output of the concurrency lab with the Windows x64 re-run, scenario by scenario,
-// after removing what is expected to differ: times, durations, pids, transaction ids, version build strings.
+// Compares two output folders of the concurrency lab, scenario by scenario, after removing what is expected to
+// differ: times, durations, pids, transaction ids, version build strings (Debian and Windows builds).
 // usage: node compare-runs.mjs out out-amd64 > out-amd64/compare-with-arm64.txt
-// For locks-<v>.txt the arm64 side takes the four scenarios of locks2-<v>.txt (the re-run after a script fix).
+//        node compare-runs.mjs out-amd64 out-win64 > out-win64/compare-with-amd64.txt
+// For locks-<v>.txt the first folder takes the four scenarios of locks2-<v>.txt when it has them (the arm64
+// re-run after a script fix). Difference lines are labelled with the two folder names.
 import fs from 'node:fs';
 import path from 'node:path';
 
 const [macDir, winDir] = process.argv.slice(2);
+const [left, right] = [path.basename(macDir), path.basename(winDir)];
 const norm = (l) => l
   .replace(/^\[\d+\.\d+(→\d+\.\d+)?\]/, '[t]')
   .replace(/\(\d+\.\d+s\)\s*$/, '(Ns)')
-  .replace(/PostgreSQL \d+\.\d+ \(Debian [^)]*\) on [^,]+, compiled by [^"]*/g, 'PostgreSQL V')
+  .replace(/PostgreSQL \d+\.\d+( \(Debian [^)]*\))?( on [^,]+)?, compiled by [^"]*/g, 'PostgreSQL V')
   .replace(/\bpid=\d+/g, 'pid=P')
   .replace(/\b(S\d|T\d|A|B|C|H|W)=\d+/g, '$1=P')
   .replace(/"(pid|w_pid|backend_pid|pg_backend_pid|blocked_pid|blocking_pid|waiter|holder)":\d+/g, '"$1":P')
@@ -44,8 +47,8 @@ for (const f of files) {
   }
   const win = blocks(path.join(winDir, f));
   for (const name of new Set([...mac.keys(), ...win.keys()])) {
-    const a = mac.get(name) ?? ['(missing on macOS)'];
-    const b = win.get(name) ?? ['(missing on x64)'];
+    const a = mac.get(name) ?? [`(missing in ${left})`];
+    const b = win.get(name) ?? [`(missing in ${right})`];
     if (a.join('\n') === b.join('\n')) { same++; continue; }
     const drop = (xs) => xs.filter((l) => !/NOTICE (table|index) "[^"]+" does not exist, skipping/.test(l));
     if (drop(a).join('\n') === drop(b).join('\n')) { noticeOnly++; console.log(`\n=== ${f} :: ${name} (only a DROP ... IF EXISTS notice differs)`); continue; }
@@ -54,7 +57,7 @@ for (const f of files) {
     console.log(`\n=== ${f} :: ${name}`);
     const n = Math.max(a.length, b.length);
     for (let i = 0; i < n; i++) {
-      if (a[i] !== b[i]) { console.log(`  mac[${i}] ${a[i] ?? '(none)'}`); console.log(`  x64[${i}] ${b[i] ?? '(none)'}`); }
+      if (a[i] !== b[i]) { console.log(`  ${left}[${i}] ${a[i] ?? '(none)'}`); console.log(`  ${right}[${i}] ${b[i] ?? '(none)'}`); }
     }
   }
 }

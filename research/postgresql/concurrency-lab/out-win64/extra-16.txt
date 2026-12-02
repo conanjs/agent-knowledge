@@ -1,0 +1,33 @@
+
+### upgradeDeadlock [PostgreSQL 16]
+[0.003] admin NOTICE table "acc" does not exist, skipping
+[0.205] T1 connected pid=16840 db=postgres
+[0.372] T2 connected pid=13244 db=postgres
+[0.372→0.372] T1 BEGIN -> BEGIN   (0.000s)
+[0.372→0.373] T2 BEGIN -> BEGIN   (0.001s)
+[0.373→0.378] T1 SELECT bal FROM acc WHERE id = 1 FOR SHARE -> SELECT 1 [{"bal":100}] (0.005s)
+[0.378→0.383] T2 SELECT bal FROM acc WHERE id = 1 FOR SHARE -> SELECT 1 [{"bal":100}] (0.005s)
+[0.383→1.401] T1 UPDATE acc SET bal = bal + 1 WHERE id = 1 -> ERROR 40P01 deadlock detected | DETAIL Process 16840 waits for ShareLock on transaction 2561; blocked by process 13244. Process 13244 waits for ShareLock on transaction 2560; blocked by process 16840. (1.018s)
+[0.688→1.401] T2 UPDATE acc SET bal = bal + 1 WHERE id = 1 -> UPDATE 1  (0.713s)
+[1.401→1.402] T1 COMMIT -> ROLLBACK   (0.001s)
+[1.402→1.404] T2 COMMIT -> COMMIT   (0.002s)
+[1.404] -- same, but both take FOR UPDATE first (the most restrictive mode they will need)
+[1.404→1.404] T1 BEGIN -> BEGIN   (0.000s)
+[1.404→1.405] T2 BEGIN -> BEGIN   (0.001s)
+[1.405→1.406] T1 SELECT bal FROM acc WHERE id = 1 FOR UPDATE -> SELECT 1 [{"bal":101}] (0.001s)
+[1.715→1.716] T1 UPDATE acc SET bal = bal + 1 WHERE id = 1 -> UPDATE 1  (0.001s)
+[1.716→1.718] T1 COMMIT -> COMMIT   (0.002s)
+[1.406→1.718] T2 SELECT bal FROM acc WHERE id = 1 FOR UPDATE -> SELECT 1 [{"bal":102}] (0.312s)
+[1.718→1.719] T2 UPDATE acc SET bal = bal + 1 WHERE id = 1 -> UPDATE 1  (0.001s)
+[1.719→1.720] T2 COMMIT -> COMMIT   (0.001s)
+[1.720→1.724] admin SELECT bal FROM acc WHERE id = 1 -> SELECT 1 [{"bal":103}] (0.004s)
+
+### claimUpdateReturning [PostgreSQL 16]
+[0.435] -- W2 claimed job 1
+[0.435] -- W1 claimed job 2
+[0.436] -- W3 claimed job 3
+[0.750] -- W2 claimed job 4
+[0.751] -- W3 claimed job 5
+[0.751] -- W1 claimed job 6
+[1.059] -- 6 jobs of 300 ms, 3 workers: 0.632 s
+[1.059→1.064] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"2,6"},{"worker":"W2","jobs":"1,4"},{"worker":"W3","jobs":"3,5"}] (0.005s)

@@ -1,0 +1,240 @@
+
+### catalog [PostgreSQL 18]
+[0.001→0.005] admin SELECT k, hashtext(k) FROM unnest(ARRAY['ABC1','MNO5','XYZ9','EFG2','FGH3','BL0270589','BL0333387','BL0300000']) k -> SELECT 8 [{"k":"ABC1","hashtext":1214360990},{"k":"MNO5","hashtext":448166193},{"k":"XYZ9","hashtext":-311865738},{"k":"EFG2","hashtext":1873964476},{"k":"FGH3","hashtext":-927050856},{"k":"BL0270589","hashtext":-2072049459},{"k":"BL0333387","hashtext":-2072049459},{"k":"BL0300000","hashtext":-592234384}] (0.005s)
+[0.006→0.011] admin SELECT p.oid::regprocedure AS fn, p.provolatile, p.proparallel, p.prorettype::regtype AS returns FROM pg_proc p WHERE proname IN ('pg_advisory_xact_lo -> SELECT 3 [{"fn":"hashtext(text)","provolatile":"i","proparallel":"s","returns":"integer"},{"fn":"pg_advisory_xact_lock(bigint)","provolatile":"v","proparallel":"r","returns":"void"},{"fn":"pg_advisory_xact_lock(integer,integer)","provolatile":"v","proparallel":"r","returns":"void"}] (0.005s)
+[0.011→0.017] admin SELECT relkind FROM pg_class WHERE oid = 'pg_catalog.pg_locks'::regclass -> SELECT 1 [{"relkind":"v"}] (0.006s)
+[0.017→0.023] admin SELECT position('pg_lock_status' in pg_get_viewdef('pg_locks')) > 0 AS uses_pg_lock_status -> SELECT 1 [{"uses_pg_lock_status":true}] (0.006s)
+[0.023→0.024] admin SHOW max_locks_per_transaction -> SHOW  [{"max_locks_per_transaction":"64"}] (0.001s)
+[0.024→0.025] admin SHOW max_connections -> SHOW  [{"max_connections":"100"}] (0.001s)
+[0.025→0.025] admin SHOW max_prepared_transactions -> SHOW  [{"max_prepared_transactions":"0"}] (0.000s)
+[0.025→0.027] admin EXPLAIN (COSTS OFF) SELECT pg_advisory_xact_lock(80259, hashtext(key)) FROM (SELECT UNNEST('{XYZ9,ABC1,MNO5}'::text[]) AS key ORDER BY 1) sorted_keys -> EXPLAIN  [{"QUERY PLAN":"Subquery Scan on sorted_keys"},{"QUERY PLAN":"  ->  Sort"},{"QUERY PLAN":"        Sort Key: (unnest('{XYZ9,ABC1,MNO5}'::text[]))"},{"QUERY PLAN":"        ->  ProjectSet"},{"QUERY PLAN":"              ->  Result"}] (0.002s)
+
+### objsubid [PostgreSQL 18]
+[0.159] S1 connected pid=25204 db=postgres
+[0.159→0.160] S1 BEGIN -> BEGIN   (0.001s)
+[0.160→0.160] S1 SELECT pg_advisory_xact_lock(80259, 1214360990) -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.001s)
+[0.161→0.161] S1 SELECT pg_advisory_xact_lock(42::bigint) -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.000s)
+[0.161→0.162] S1 pg_advisory_xact_lock(-311865738, -1) -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.001s)
+[0.162→0.168] admin SELECT classid, objid, objsubid, mode, granted FROM pg_locks WHERE locktype = 'advisory' AND pid = $1 ORDER BY objsubid, classid, objid -> SELECT 3 [{"classid":0,"objid":42,"objsubid":1,"mode":"ExclusiveLock","granted":true},{"classid":80259,"objid":1214360990,"objsubid":2,"mode":"ExclusiveLock","granted":true},{"classid":3983101558,"objid":4294967295,"objsubid":2,"mode":"ExclusiveLock","granted":true}] (0.006s)
+[0.168→0.168] S1 COMMIT -> COMMIT   (0.000s)
+
+### workedExample [PostgreSQL 18]
+[0.138] T1 connected pid=19656 db=postgres
+[0.388] T2 connected pid=8836 db=postgres
+[0.665] T3 connected pid=16072 db=postgres
+[0.665→0.665] T1 BEGIN -> BEGIN   (0.000s)
+[0.665→0.668] T1 lock [XYZ9,ABC1,MNO5] -> SELECT 3 [{"pg_advisory_xact_lock":""},{"pg_advisory_xact_lock":""},{"pg_advisory_xact_lock":""}] (0.003s)
+[1.378→1.379] T2 BEGIN -> BEGIN   (0.001s)
+[1.908→1.909] T3 BEGIN -> BEGIN   (0.001s)
+[1.909→1.911] T3 lock [EFG2] -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.002s)
+[1.911→1.912] T3 COMMIT -> COMMIT   (0.001s)
+[1.912→1.919] admin SELECT a.application_name AS app, l.classid, l.objid, l.objsubid, l.granted FROM pg_locks l JOIN pg_stat_activity a USING (pid) WHERE l.locktype = 'ad -> SELECT 4 [{"app":"T1","classid":80259,"objid":448166193,"objsubid":2,"granted":true},{"app":"T1","classid":80259,"objid":1214360990,"objsubid":2,"granted":true},{"app":"T1","classid":80259,"objid":3983101558,"objsubid":2,"granted":true},{"app":"T2","classid":80259,"objid":1214360990,"objsubid":2,"granted":false}] (0.007s)
+[3.725→3.726] T1 COMMIT -> COMMIT   (0.001s)
+[1.379→3.726] T2 lock [ABC1,EFG2,FGH3] -> SELECT 3 [{"pg_advisory_xact_lock":""},{"pg_advisory_xact_lock":""},{"pg_advisory_xact_lock":""}] (2.347s)
+[3.726→3.729] admin SELECT a.application_name AS app, count(*) FROM pg_locks l JOIN pg_stat_activity a USING (pid) WHERE l.locktype = 'advisory' GROUP BY 1 -> SELECT 1 [{"app":"T2","count":"3"}] (0.003s)
+[3.729→3.730] T2 COMMIT -> COMMIT   (0.001s)
+
+### perAcquisition [PostgreSQL 18]
+[0.213] H1 connected pid=25796 db=postgres
+[0.419] H2 connected pid=3016 db=postgres
+[0.586] W connected pid=19976 db=postgres
+[0.586→0.586] H1 BEGIN -> BEGIN   (0.000s)
+[0.586→0.588] H1 lock ABC1 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.002s)
+[0.588→0.588] H2 BEGIN -> BEGIN   (0.000s)
+[0.588→0.589] H2 lock MNO5 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.001s)
+[0.589→0.589] W BEGIN -> BEGIN   (0.000s)
+[0.589→0.589] W SET LOCAL lock_timeout = '3s' -> SET   (0.000s)
+[2.591→2.592] H1 COMMIT -> COMMIT   (0.001s)
+[4.641→4.642] H2 COMMIT -> COMMIT   (0.001s)
+[0.589→4.642] W W lock [MNO5,ABC1] (ABC1 first in sorted order) -> SELECT 2 [{"pg_advisory_xact_lock":""},{"pg_advisory_xact_lock":""}] (4.053s)
+[4.642→4.642] W COMMIT -> COMMIT   (0.000s)
+[4.643] -- second case: one key held 7 s, limit 5 s
+[4.643→4.643] H1 BEGIN -> BEGIN   (0.000s)
+[4.643→4.644] H1 lock ABC1 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.001s)
+[4.644→4.644] W BEGIN -> BEGIN   (0.000s)
+[4.644→4.644] W SET LOCAL lock_timeout = '5s' -> SET   (0.000s)
+[4.644→9.688] W lock [ABC1] -> ERROR 55P03 canceling statement due to lock timeout (5.044s)
+[9.688→9.689] W SELECT 1 -> ERROR 25P02 current transaction is aborted, commands ignored until end of transaction block (0.001s)
+[9.689→9.689] W ROLLBACK -> ROLLBACK   (0.000s)
+[9.689→9.690] H1 COMMIT -> COMMIT   (0.001s)
+
+### timeoutScope [PostgreSQL 18]
+[0.303] H connected pid=22880 db=postgres
+[0.542] S connected pid=16840 db=postgres
+[0.855] O-no-SET connected pid=20832 db=postgres
+[0.855→0.855] H BEGIN -> BEGIN   (0.000s)
+[0.855→0.859] H SELECT * FROM t WHERE id = 1 FOR UPDATE -> SELECT 1 [{"id":1}] (0.004s)
+[0.859→0.860] H lock ABC1 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.001s)
+[0.860→0.860] S BEGIN -> BEGIN   (0.000s)
+[0.860→0.861] S SET LOCAL lock_timeout = '1s' -> SET   (0.001s)
+[0.861→2.369] S SELECT pg_sleep(1.5) -> SELECT 1 [{"pg_sleep":""}] (1.508s)
+[2.369→3.398] S SELECT * FROM t WHERE id = 1 FOR UPDATE -> ERROR 55P03 canceling statement due to lock timeout (1.029s)
+[3.398→3.398] S ROLLBACK -> ROLLBACK   (0.000s)
+[3.398→3.399] S S SHOW lock_timeout after ROLLBACK -> SHOW  [{"lock_timeout":"0"}] (0.001s)
+[3.399→3.399] S BEGIN -> BEGIN   (0.000s)
+[3.399→3.399] S SET LOCAL lock_timeout = '1s' -> SET   (0.000s)
+[3.399→3.400] S COMMIT -> COMMIT   (0.001s)
+[3.400→3.400] S S SHOW lock_timeout after COMMIT -> SHOW  [{"lock_timeout":"0"}] (0.000s)
+[3.400→5.917] O-no-SET O lock ABC1 (no lock_timeout set) -> SELECT 1 [{"pg_advisory_xact_lock":""}] (2.517s)
+[5.904→5.917] H COMMIT -> COMMIT   (0.013s)
+
+### releaseOnError [PostgreSQL 18]
+[0.207] H connected pid=27076 db=postgres
+[0.453] S connected pid=2180 db=postgres
+[0.835] O connected pid=26812 db=postgres
+[0.835→0.836] H BEGIN -> BEGIN   (0.001s)
+[0.836→0.837] H lock MNO5 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.001s)
+[0.837→0.837] S BEGIN -> BEGIN   (0.000s)
+[0.837→0.838] S SET LOCAL lock_timeout = '1s' -> SET   (0.001s)
+[0.838→0.839] S lock ABC1 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.001s)
+[0.839→1.871] S lock MNO5 -> ERROR 55P03 canceling statement due to lock timeout (1.032s)
+[1.871→1.879] admin state of S -> SELECT 1 [{"state":"idle in transaction (aborted)"}] (0.008s)
+[1.879→1.882] admin SELECT count(*) AS s_advisory_locks FROM pg_locks WHERE pid = $1 AND locktype = 'advisory' -> SELECT 1 [{"s_advisory_locks":"0"}] (0.003s)
+[1.882→1.885] O O try ABC1 while S is aborted, before ROLLBACK -> SELECT 1 [{"pg_try_advisory_xact_lock":true}] (0.003s)
+[1.885→1.888] S ROLLBACK -> ROLLBACK   (0.003s)
+[1.888→1.888] H COMMIT -> COMMIT   (0.000s)
+
+### savepoints [PostgreSQL 18]
+[0.154] S connected pid=14832 db=postgres
+[0.332] O connected pid=8584 db=postgres
+[0.332→0.332] S BEGIN -> BEGIN   (0.000s)
+[0.332→0.333] S lock ABC1 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.001s)
+[0.333→0.334] S SAVEPOINT sp -> SAVEPOINT   (0.001s)
+[0.334→0.335] S lock MNO5 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.001s)
+[0.335→0.335] S ROLLBACK TO SAVEPOINT sp -> ROLLBACK   (0.000s)
+[0.335→0.336] O O session-try MNO5 (taken after the savepoint) -> SELECT 1 [{"pg_try_advisory_lock":true}] (0.001s)
+[0.336→0.337] O O session-try ABC1 (taken before the savepoint) -> SELECT 1 [{"pg_try_advisory_lock":false}] (0.001s)
+[0.337→0.337] S SAVEPOINT sp2 -> SAVEPOINT   (0.000s)
+[0.337→0.338] S SET LOCAL lock_timeout = '500ms' -> SET   (0.001s)
+[0.338→0.849] S lock MNO5 -> ERROR 55P03 canceling statement due to lock timeout (0.511s)
+[0.849→0.849] S ROLLBACK TO SAVEPOINT sp2 -> ROLLBACK   (0.000s)
+[0.849→0.850] S S SELECT 1 after ROLLBACK TO SAVEPOINT sp2 -> SELECT 1 [{"?column?":1}] (0.001s)
+[0.850→0.850] S COMMIT -> COMMIT   (0.000s)
+[0.850→0.852] O SELECT pg_advisory_unlock_all() -> SELECT 1 [{"pg_advisory_unlock_all":""}] (0.002s)
+
+### secondDatabase [PostgreSQL 18]
+[0.001] admin NOTICE database "otherdb" does not exist, skipping
+[1.139] S-postgres connected pid=17156 db=postgres
+[1.609] O-otherdb connected pid=1664 db=otherdb
+[1.609→1.609] S-postgres BEGIN -> BEGIN   (0.000s)
+[1.609→1.610] S-postgres lock ABC1 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.001s)
+[1.610→1.611] O-otherdb O (otherdb) try ABC1 -> SELECT 1 [{"pg_try_advisory_xact_lock":true}] (0.001s)
+[1.611→1.615] O-otherdb O reads pg_locks -> SELECT 1 [{"datname":"postgres","objid":1214360990,"granted":true,"is_s":true}] (0.004s)
+[1.615→1.616] S-postgres COMMIT -> COMMIT   (0.001s)
+
+### twoFlows [PostgreSQL 18]
+[0.001] admin NOTICE table "login_req" does not exist, skipping
+[0.001] admin NOTICE table "nonlogin_req" does not exist, skipping
+[0.031] -- case 1: A has no lock, B locks (READ COMMITTED)
+[0.424] A1 connected pid=20080 db=postgres
+[0.647] B1 connected pid=17384 db=postgres
+[0.647→0.647] A1 BEGIN ISOLATION LEVEL READ COMMITTED -> BEGIN   (0.000s)
+[0.647→0.650] A1 SELECT (SELECT count(*) FROM login_req WHERE bl = 'ABC1') + (SELECT count(*) FROM nonlogin_req WHERE bl = 'ABC1') AS existing -> SELECT 1 [{"existing":"0"}] (0.003s)
+[0.650→0.651] A1 INSERT INTO login_req VALUES ('ABC1') -> INSERT 1  (0.001s)
+[0.993→0.993] B1 BEGIN ISOLATION LEVEL READ COMMITTED -> BEGIN   (0.000s)
+[0.993→0.994] B1 SET LOCAL lock_timeout = '5s' -> SET   (0.001s)
+[0.994→0.996] B1 lock [ABC1] -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.002s)
+[0.996→1.000] B1 SELECT (SELECT count(*) FROM login_req WHERE bl = 'ABC1') + (SELECT count(*) FROM nonlogin_req WHERE bl = 'ABC1') AS existing -> SELECT 1 [{"existing":"0"}] (0.004s)
+[1.000→1.001] B1 INSERT INTO nonlogin_req VALUES ('ABC1') -> INSERT 1  (0.001s)
+[1.001→1.003] B1 COMMIT -> COMMIT   (0.002s)
+[1.662→1.676] A1 COMMIT -> COMMIT   (0.014s)
+[1.676→1.680] admin SELECT (SELECT count(*) FROM login_req) AS login_rows, (SELECT count(*) FROM nonlogin_req) AS nonlogin_rows -> SELECT 1 [{"login_rows":"1","nonlogin_rows":"1"}] (0.004s)
+[1.697] -- case 2: both lock (READ COMMITTED)
+[1.882] A2 connected pid=10300 db=postgres
+[2.147] B2 connected pid=17204 db=postgres
+[2.148→2.148] A2 BEGIN ISOLATION LEVEL READ COMMITTED -> BEGIN   (0.000s)
+[2.148→2.148] A2 SET LOCAL lock_timeout = '5s' -> SET   (0.000s)
+[2.148→2.150] A2 lock [ABC1] -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.002s)
+[2.150→2.152] A2 SELECT (SELECT count(*) FROM login_req WHERE bl = 'ABC1') + (SELECT count(*) FROM nonlogin_req WHERE bl = 'ABC1') AS existing -> SELECT 1 [{"existing":"0"}] (0.002s)
+[2.152→2.155] A2 INSERT INTO login_req VALUES ('ABC1') -> INSERT 1  (0.003s)
+[2.455→2.456] B2 BEGIN ISOLATION LEVEL READ COMMITTED -> BEGIN   (0.001s)
+[2.456→2.458] B2 SET LOCAL lock_timeout = '5s' -> SET   (0.002s)
+[3.163→3.165] A2 COMMIT -> COMMIT   (0.002s)
+[2.458→3.165] B2 lock [ABC1] -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.707s)
+[3.165→3.170] B2 SELECT (SELECT count(*) FROM login_req WHERE bl = 'ABC1') + (SELECT count(*) FROM nonlogin_req WHERE bl = 'ABC1') AS existing -> SELECT 1 [{"existing":"1"}] (0.005s)
+[3.170→3.170] B2 COMMIT -> COMMIT   (0.000s)
+[3.170→3.173] admin SELECT (SELECT count(*) FROM login_req) AS login_rows, (SELECT count(*) FROM nonlogin_req) AS nonlogin_rows -> SELECT 1 [{"login_rows":"1","nonlogin_rows":"0"}] (0.003s)
+[3.189] -- case 3: both lock, B at REPEATABLE READ
+[3.532] A3 connected pid=26556 db=postgres
+[3.830] B3 connected pid=24636 db=postgres
+[3.830→3.831] A3 BEGIN ISOLATION LEVEL READ COMMITTED -> BEGIN   (0.001s)
+[3.831→3.831] A3 SET LOCAL lock_timeout = '5s' -> SET   (0.000s)
+[3.832→3.833] A3 lock [ABC1] -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.001s)
+[3.833→3.835] A3 SELECT (SELECT count(*) FROM login_req WHERE bl = 'ABC1') + (SELECT count(*) FROM nonlogin_req WHERE bl = 'ABC1') AS existing -> SELECT 1 [{"existing":"0"}] (0.002s)
+[3.835→3.836] A3 INSERT INTO login_req VALUES ('ABC1') -> INSERT 1  (0.001s)
+[4.136→4.137] B3 BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.001s)
+[4.137→4.137] B3 SET LOCAL lock_timeout = '5s' -> SET   (0.000s)
+[4.844→4.857] A3 COMMIT -> COMMIT   (0.013s)
+[4.137→4.857] B3 lock [ABC1] -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.720s)
+[4.857→4.860] B3 SELECT (SELECT count(*) FROM login_req WHERE bl = 'ABC1') + (SELECT count(*) FROM nonlogin_req WHERE bl = 'ABC1') AS existing -> SELECT 1 [{"existing":"0"}] (0.003s)
+[4.860→4.861] B3 INSERT INTO nonlogin_req VALUES ('ABC1') -> INSERT 1  (0.001s)
+[4.861→4.863] B3 COMMIT -> COMMIT   (0.002s)
+[4.863→4.866] admin SELECT (SELECT count(*) FROM login_req) AS login_rows, (SELECT count(*) FROM nonlogin_req) AS nonlogin_rows -> SELECT 1 [{"login_rows":"1","nonlogin_rows":"1"}] (0.003s)
+[4.884] -- case 4: both lock, both SERIALIZABLE
+[5.305] A4 connected pid=18608 db=postgres
+[5.724] B4 connected pid=2312 db=postgres
+[5.724→5.725] A4 BEGIN ISOLATION LEVEL SERIALIZABLE -> BEGIN   (0.001s)
+[5.725→5.725] A4 SET LOCAL lock_timeout = '5s' -> SET   (0.000s)
+[5.725→5.727] A4 lock [ABC1] -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.002s)
+[5.727→5.729] A4 SELECT (SELECT count(*) FROM login_req WHERE bl = 'ABC1') + (SELECT count(*) FROM nonlogin_req WHERE bl = 'ABC1') AS existing -> SELECT 1 [{"existing":"0"}] (0.002s)
+[5.729→5.730] A4 INSERT INTO login_req VALUES ('ABC1') -> INSERT 1  (0.001s)
+[6.028→6.028] B4 BEGIN ISOLATION LEVEL SERIALIZABLE -> BEGIN   (0.000s)
+[6.028→6.029] B4 SET LOCAL lock_timeout = '5s' -> SET   (0.001s)
+[6.740→6.753] A4 COMMIT -> COMMIT   (0.013s)
+[6.029→6.753] B4 lock [ABC1] -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.724s)
+[6.753→6.756] B4 SELECT (SELECT count(*) FROM login_req WHERE bl = 'ABC1') + (SELECT count(*) FROM nonlogin_req WHERE bl = 'ABC1') AS existing -> SELECT 1 [{"existing":"0"}] (0.003s)
+[6.756→6.758] B4 INSERT INTO nonlogin_req VALUES ('ABC1') -> ERROR 40001 could not serialize access due to read/write dependencies among transactions | DETAIL Reason code: Canceled on identification as a pivot, during write. (0.002s)
+[6.758→6.759] B4 COMMIT -> ROLLBACK   (0.001s)
+[6.759→6.762] admin SELECT (SELECT count(*) FROM login_req) AS login_rows, (SELECT count(*) FROM nonlogin_req) AS nonlogin_rows -> SELECT 1 [{"login_rows":"1","nonlogin_rows":"0"}] (0.003s)
+[6.780] -- case 5: both lock, A READ COMMITTED, B SERIALIZABLE
+[7.018] A5 connected pid=25648 db=postgres
+[7.195] B5 connected pid=16080 db=postgres
+[7.196→7.196] A5 BEGIN ISOLATION LEVEL READ COMMITTED -> BEGIN   (0.000s)
+[7.196→7.196] A5 SET LOCAL lock_timeout = '5s' -> SET   (0.000s)
+[7.196→7.198] A5 lock [ABC1] -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.002s)
+[7.198→7.199] A5 SELECT (SELECT count(*) FROM login_req WHERE bl = 'ABC1') + (SELECT count(*) FROM nonlogin_req WHERE bl = 'ABC1') AS existing -> SELECT 1 [{"existing":"0"}] (0.001s)
+[7.200→7.200] A5 INSERT INTO login_req VALUES ('ABC1') -> INSERT 1  (0.000s)
+[7.501→7.501] B5 BEGIN ISOLATION LEVEL SERIALIZABLE -> BEGIN   (0.000s)
+[7.501→7.502] B5 SET LOCAL lock_timeout = '5s' -> SET   (0.001s)
+[8.208→8.220] A5 COMMIT -> COMMIT   (0.012s)
+[7.502→8.220] B5 lock [ABC1] -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.718s)
+[8.220→8.223] B5 SELECT (SELECT count(*) FROM login_req WHERE bl = 'ABC1') + (SELECT count(*) FROM nonlogin_req WHERE bl = 'ABC1') AS existing -> SELECT 1 [{"existing":"0"}] (0.003s)
+[8.223→8.224] B5 INSERT INTO nonlogin_req VALUES ('ABC1') -> INSERT 1  (0.001s)
+[8.224→8.226] B5 COMMIT -> COMMIT   (0.002s)
+[8.226→8.229] admin SELECT (SELECT count(*) FROM login_req) AS login_rows, (SELECT count(*) FROM nonlogin_req) AS nonlogin_rows -> SELECT 1 [{"login_rows":"1","nonlogin_rows":"1"}] (0.003s)
+
+### collisionDeadlock [PostgreSQL 18]
+[0.000→0.003] admin SELECT k, hashtext(k) AS h FROM unnest(ARRAY['BL0270589','BL0300000','BL0333387']) k ORDER BY k -> SELECT 3 [{"k":"BL0270589","h":-2072049459},{"k":"BL0300000","h":-592234384},{"k":"BL0333387","h":-2072049459}] (0.003s)
+[0.003] -- case 1: keys sorted by text, locked one statement per key with a pause (application loop)
+[0.728] T1 connected pid=19120 db=postgres
+[1.088] T2 connected pid=10880 db=postgres
+[1.088→1.089] T1 BEGIN -> BEGIN   (0.001s)
+[1.089→1.090] T1 lock BL0270589 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.001s)
+[1.203→1.204] T2 BEGIN -> BEGIN   (0.001s)
+[1.204→1.205] T2 lock BL0300000 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.001s)
+[1.403→2.414] T1 lock BL0300000 -> ERROR 40P01 deadlock detected | DETAIL Process 19120 waits for ExclusiveLock on advisory lock [5,80259,3702732912,2]; blocked by process 10880. Process 10880 waits for ExclusiveLock on advisory lock [5,80259,2222917837,2]; blocked by process 19120. (1.011s)
+[1.545→2.414] T2 lock BL0333387 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.869s)
+[2.414→2.414] T1 ROLLBACK -> ROLLBACK   (0.000s)
+[2.721→2.721] T2 COMMIT -> COMMIT   (0.000s)
+[2.721] -- case 2: the same keys, sorted by hash value and de-duplicated
+[2.725→2.725] T1 BEGIN -> BEGIN   (0.000s)
+[2.725→2.726] T1 lock hash -2072049459 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.001s)
+[2.831→2.831] T2 BEGIN -> BEGIN   (0.000s)
+[3.034→3.035] T1 lock hash -592234384 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.001s)
+[2.831→3.464] T2 lock hash -2072049459 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.633s)
+[3.464→3.465] T1 COMMIT -> COMMIT   (0.001s)
+[3.767→3.767] T2 lock hash -592234384 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.000s)
+[4.073→4.073] T2 COMMIT -> COMMIT   (0.000s)
+[4.073] -- case 3: the single-statement query (text order), 300 rounds of two simultaneous statements, deadlock_timeout 50ms
+[4.869] -- statement outcomes over 600 statements: {"ok":595,"40P01":5}
+
+### sameKeyTwice [PostgreSQL 18]
+[0.472] S connected pid=23100 db=postgres
+[0.636] W connected pid=14368 db=postgres
+[0.636→0.637] S BEGIN -> BEGIN   (0.001s)
+[0.637→0.637] S lock ABC1 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.000s)
+[0.637→0.637] W BEGIN -> BEGIN   (0.000s)
+[0.944→0.944] S lock ABC1 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.000s)
+[0.944→0.945] S COMMIT -> COMMIT   (0.001s)
+[0.637→0.945] W lock ABC1 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.308s)
+[0.945→0.946] W COMMIT -> COMMIT   (0.001s)

@@ -1,0 +1,434 @@
+
+=== advisory-16.txt :: timeoutScope (same lines, order of lines differs)
+
+=== advisory-16.txt :: twoFlows (same lines, order of lines differs)
+
+=== advisory-16.txt :: collisionDeadlock
+  out-amd64[22] [t] -- statement outcomes over 600 statements: {"ok":560,"40P01":40}
+  out-win64[22] [t] -- statement outcomes over 600 statements: {"ok":594,"40P01":6}
+
+=== advisory-16.txt :: sameKeyTwice (same lines, order of lines differs)
+
+=== advisory-17.txt :: perAcquisition (same lines, order of lines differs)
+
+=== advisory-17.txt :: twoFlows (same lines, order of lines differs)
+
+=== advisory-17.txt :: collisionDeadlock
+  out-amd64[22] [t] -- statement outcomes over 600 statements: {"ok":516,"40P01":84}
+  out-win64[22] [t] -- statement outcomes over 600 statements: {"ok":599,"40P01":1}
+
+=== advisory-18.txt :: workedExample (same lines, order of lines differs)
+
+=== advisory-18.txt :: timeoutScope (same lines, order of lines differs)
+
+=== advisory-18.txt :: twoFlows (same lines, order of lines differs)
+
+=== advisory-18.txt :: collisionDeadlock
+  out-amd64[17] [t] T1 COMMIT -> COMMIT   (Ns)
+  out-win64[17] [t] T2 lock hash -2072049459 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (Ns)
+  out-amd64[18] [t] T2 lock hash -2072049459 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (Ns)
+  out-win64[18] [t] T1 COMMIT -> COMMIT   (Ns)
+  out-amd64[22] [t] -- statement outcomes over 600 statements: {"ok":537,"40P01":63}
+  out-win64[22] [t] -- statement outcomes over 600 statements: {"ok":595,"40P01":5}
+
+=== advisory-18.txt :: sameKeyTwice (same lines, order of lines differs)
+
+=== advisory-19.txt :: twoFlows (same lines, order of lines differs)
+
+=== advisory-19.txt :: collisionDeadlock
+  out-amd64[22] [t] -- statement outcomes over 600 statements: {"ok":577,"40P01":23}
+  out-win64[22] [t] -- statement outcomes over 600 statements: {"ok":598,"40P01":2}
+
+=== artifact-16.txt :: monitoringQueries
+  out-amd64[5] [t] admin WHO-IS-WAITING query -> SELECT 3 [{"pid":P,"app":"reader-1","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","blocked_by":[],"query":"SELECT count(*) FROM q"},{"pid":P,"app":"migration","state":"active","wait_event_type":"Lock","wait_event":"relation","blocked_by":[P],"query":"ALTER TABLE q ADD COLUMN c int"},{"pid":P,"app":"reader-2","state":"active","wait_event_type":"Lock","wait_event":"relation","blocked_by":[P],"query":"SELECT count(*) FROM q"}] (Ns)
+  out-win64[5] [t] admin WHO-IS-WAITING query -> SELECT 3 [{"pid":P,"app":"reader-2","state":"active","wait_event_type":"Lock","wait_event":"relation","blocked_by":[P],"query":"SELECT count(*) FROM q"},{"pid":P,"app":"migration","state":"active","wait_event_type":"Lock","wait_event":"relation","blocked_by":[P],"query":"ALTER TABLE q ADD COLUMN c int"},{"pid":P,"app":"reader-1","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","blocked_by":[],"query":"SELECT count(*) FROM q"}] (Ns)
+  out-amd64[6] [t] admin pg_locks on q -> SELECT 3 [{"pid":P,"locktype":"relation","rel":"q","mode":"AccessShareLock","granted":true,"has_waitstart":false},{"pid":P,"locktype":"relation","rel":"q","mode":"AccessExclusiveLock","granted":false,"has_waitstart":true},{"pid":P,"locktype":"relation","rel":"q","mode":"AccessShareLock","granted":false,"has_waitstart":true}] (Ns)
+  out-win64[6] [t] admin pg_locks on q -> SELECT 3 [{"pid":P,"locktype":"relation","rel":"q","mode":"AccessShareLock","granted":false,"has_waitstart":true},{"pid":P,"locktype":"relation","rel":"q","mode":"AccessExclusiveLock","granted":false,"has_waitstart":true},{"pid":P,"locktype":"relation","rel":"q","mode":"AccessShareLock","granted":true,"has_waitstart":false}] (Ns)
+
+=== artifact-18.txt :: monitoringQueries
+  out-amd64[5] [t] admin WHO-IS-WAITING query -> SELECT 3 [{"pid":P,"app":"reader-1","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","blocked_by":[],"query":"SELECT count(*) FROM q"},{"pid":P,"app":"migration","state":"active","wait_event_type":"Lock","wait_event":"relation","blocked_by":[P],"query":"ALTER TABLE q ADD COLUMN c int"},{"pid":P,"app":"reader-2","state":"active","wait_event_type":"Lock","wait_event":"relation","blocked_by":[P],"query":"SELECT count(*) FROM q"}] (Ns)
+  out-win64[5] [t] admin WHO-IS-WAITING query -> SELECT 3 [{"pid":P,"app":"reader-2","state":"active","wait_event_type":"Lock","wait_event":"relation","blocked_by":[P],"query":"SELECT count(*) FROM q"},{"pid":P,"app":"reader-1","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","blocked_by":[],"query":"SELECT count(*) FROM q"},{"pid":P,"app":"migration","state":"active","wait_event_type":"Lock","wait_event":"relation","blocked_by":[P],"query":"ALTER TABLE q ADD COLUMN c int"}] (Ns)
+  out-amd64[6] [t] admin pg_locks on q -> SELECT 3 [{"pid":P,"locktype":"relation","rel":"q","mode":"AccessShareLock","granted":true,"has_waitstart":false},{"pid":P,"locktype":"relation","rel":"q","mode":"AccessExclusiveLock","granted":false,"has_waitstart":true},{"pid":P,"locktype":"relation","rel":"q","mode":"AccessShareLock","granted":false,"has_waitstart":true}] (Ns)
+  out-win64[6] [t] admin pg_locks on q -> SELECT 3 [{"pid":P,"locktype":"relation","rel":"q","mode":"AccessShareLock","granted":false,"has_waitstart":true},{"pid":P,"locktype":"relation","rel":"q","mode":"AccessShareLock","granted":true,"has_waitstart":false},{"pid":P,"locktype":"relation","rel":"q","mode":"AccessExclusiveLock","granted":false,"has_waitstart":true}] (Ns)
+
+=== artifact-19.txt :: monitoringQueries
+  out-amd64[5] [t] admin WHO-IS-WAITING query -> SELECT 3 [{"pid":P,"app":"reader-1","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","blocked_by":[],"query":"SELECT count(*) FROM q"},{"pid":P,"app":"migration","state":"active","wait_event_type":"Lock","wait_event":"relation","blocked_by":[P],"query":"ALTER TABLE q ADD COLUMN c int"},{"pid":P,"app":"reader-2","state":"active","wait_event_type":"Lock","wait_event":"relation","blocked_by":[P],"query":"SELECT count(*) FROM q"}] (Ns)
+  out-win64[5] [t] admin WHO-IS-WAITING query -> SELECT 3 [{"pid":P,"app":"migration","state":"active","wait_event_type":"Lock","wait_event":"relation","blocked_by":[P],"query":"ALTER TABLE q ADD COLUMN c int"},{"pid":P,"app":"reader-2","state":"active","wait_event_type":"Lock","wait_event":"relation","blocked_by":[P],"query":"SELECT count(*) FROM q"},{"pid":P,"app":"reader-1","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","blocked_by":[],"query":"SELECT count(*) FROM q"}] (Ns)
+  out-amd64[6] [t] admin pg_locks on q -> SELECT 3 [{"pid":P,"locktype":"relation","rel":"q","mode":"AccessShareLock","granted":true,"has_waitstart":false},{"pid":P,"locktype":"relation","rel":"q","mode":"AccessExclusiveLock","granted":false,"has_waitstart":true},{"pid":P,"locktype":"relation","rel":"q","mode":"AccessShareLock","granted":false,"has_waitstart":true}] (Ns)
+  out-win64[6] [t] admin pg_locks on q -> SELECT 3 [{"pid":P,"locktype":"relation","rel":"q","mode":"AccessExclusiveLock","granted":false,"has_waitstart":true},{"pid":P,"locktype":"relation","rel":"q","mode":"AccessShareLock","granted":false,"has_waitstart":true},{"pid":P,"locktype":"relation","rel":"q","mode":"AccessShareLock","granted":true,"has_waitstart":false}] (Ns)
+
+=== extra-16.txt :: claimUpdateReturning
+  out-amd64[0] [t] -- W1 claimed job 1
+  out-win64[0] [t] -- W2 claimed job 1
+  out-amd64[1] [t] -- W3 claimed job 2
+  out-win64[1] [t] -- W1 claimed job 2
+  out-amd64[2] [t] -- W2 claimed job 3
+  out-win64[2] [t] -- W3 claimed job 3
+  out-amd64[3] [t] -- W1 claimed job 4
+  out-win64[3] [t] -- W2 claimed job 4
+  out-amd64[5] [t] -- W2 claimed job 6
+  out-win64[5] [t] -- W1 claimed job 6
+  out-amd64[7] [t] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"1,4"},{"worker":"W2","jobs":"3,6"},{"worker":"W3","jobs":"2,5"}] (Ns)
+  out-win64[7] [t] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"2,6"},{"worker":"W2","jobs":"1,4"},{"worker":"W3","jobs":"3,5"}] (Ns)
+
+=== extra-17.txt :: claimUpdateReturning
+  out-amd64[1] [t] -- W1 claimed job 2
+  out-win64[1] [t] -- W3 claimed job 2
+  out-amd64[2] [t] -- W3 claimed job 3
+  out-win64[2] [t] -- W1 claimed job 3
+  out-amd64[3] [t] -- W3 claimed job 4
+  out-win64[3] [t] -- W2 claimed job 4
+  out-amd64[4] [t] -- W1 claimed job 5
+  out-win64[4] [t] -- W3 claimed job 5
+  out-amd64[5] [t] -- W2 claimed job 6
+  out-win64[5] [t] -- W1 claimed job 6
+  out-amd64[7] [t] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"2,5"},{"worker":"W2","jobs":"1,6"},{"worker":"W3","jobs":"3,4"}] (Ns)
+  out-win64[7] [t] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"3,6"},{"worker":"W2","jobs":"1,4"},{"worker":"W3","jobs":"2,5"}] (Ns)
+
+=== extra-18.txt :: claimUpdateReturning
+  out-amd64[0] [t] -- W1 claimed job 1
+  out-win64[0] [t] -- W2 claimed job 1
+  out-amd64[1] [t] -- W2 claimed job 2
+  out-win64[1] [t] -- W1 claimed job 2
+  out-amd64[4] [t] -- W1 claimed job 5
+  out-win64[4] [t] -- W3 claimed job 5
+  out-amd64[5] [t] -- W3 claimed job 6
+  out-win64[5] [t] -- W1 claimed job 6
+  out-amd64[7] [t] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"1,5"},{"worker":"W2","jobs":"2,4"},{"worker":"W3","jobs":"3,6"}] (Ns)
+  out-win64[7] [t] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"2,6"},{"worker":"W2","jobs":"1,4"},{"worker":"W3","jobs":"3,5"}] (Ns)
+
+=== extra-19.txt :: upgradeDeadlock (same lines, order of lines differs)
+
+=== extra-19.txt :: claimUpdateReturning
+  out-amd64[0] [t] -- W2 claimed job 2
+  out-win64[0] [t] -- W1 claimed job 1
+  out-amd64[1] [t] -- W1 claimed job 1
+  out-win64[1] [t] -- W3 claimed job 2
+  out-amd64[2] [t] -- W3 claimed job 3
+  out-win64[2] [t] -- W2 claimed job 3
+  out-amd64[4] [t] -- W3 claimed job 5
+  out-win64[4] [t] -- W2 claimed job 5
+  out-amd64[5] [t] -- W2 claimed job 6
+  out-win64[5] [t] -- W3 claimed job 6
+  out-amd64[7] [t] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"1,4"},{"worker":"W2","jobs":"2,6"},{"worker":"W3","jobs":"3,5"}] (Ns)
+  out-win64[7] [t] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"1,4"},{"worker":"W2","jobs":"3,5"},{"worker":"W3","jobs":"2,6"}] (Ns)
+
+=== locks-16.txt :: rowLocksStorage
+  out-amd64[7] [t] admin pg_locks snapshot -> SELECT 5 [{"pid":P,"app":"S2","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S2","locktype":"transactionid","mode":"ShareLock","granted":false,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S2","locktype":"tuple","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":null,"page":0,"tuple":5,"fastpath":false},{"pid":P,"app":"S3","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S3","locktype":"tuple","mode":"ExclusiveLock","granted":false,"rel":null,"classid":null,"objid":null,"objsubid"… (Ns)
+  out-win64[7] [t] admin pg_locks snapshot -> SELECT 5 [{"pid":P,"app":"S2","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S2","locktype":"transactionid","mode":"ShareLock","granted":false,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S2","locktype":"tuple","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":null,"page":0,"tuple":5,"fastpath":false},{"pid":P,"app":"S3","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S3","locktype":"tuple","mode":"ExclusiveLock","granted":false,"rel":null,"classid":null,"objid":null,… (Ns)
+
+=== locks-16.txt :: lockQueue (same lines, order of lines differs)
+
+=== locks-16.txt :: deadlock (same lines, order of lines differs)
+
+=== locks-17.txt :: rowLocksStorage
+  out-amd64[7] [t] admin pg_locks snapshot -> SELECT 5 [{"pid":P,"app":"S2","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S2","locktype":"transactionid","mode":"ShareLock","granted":false,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S2","locktype":"tuple","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":null,"page":0,"tuple":5,"fastpath":false},{"pid":P,"app":"S3","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S3","locktype":"tuple","mode":"ExclusiveLock","granted":false,"rel":null,"classid":null,"objid":null,"objsubid"… (Ns)
+  out-win64[7] [t] admin pg_locks snapshot -> SELECT 5 [{"pid":P,"app":"S2","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S2","locktype":"transactionid","mode":"ShareLock","granted":false,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S2","locktype":"tuple","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":null,"page":0,"tuple":5,"fastpath":false},{"pid":P,"app":"S3","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S3","locktype":"tuple","mode":"ExclusiveLock","granted":false,"rel":null,"classid":null,"objid":null,… (Ns)
+
+=== locks-17.txt :: lockQueue (same lines, order of lines differs)
+
+=== locks-17.txt :: deadlock (same lines, order of lines differs)
+
+=== locks-18.txt :: rowLocksStorage
+  out-amd64[7] [t] admin pg_locks snapshot -> SELECT 5 [{"pid":P,"app":"S2","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S2","locktype":"transactionid","mode":"ShareLock","granted":false,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S2","locktype":"tuple","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":null,"page":0,"tuple":5,"fastpath":false},{"pid":P,"app":"S3","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S3","locktype":"tuple","mode":"ExclusiveLock","granted":false,"rel":null,"classid":null,"objid":null,"objsubid"… (Ns)
+  out-win64[7] [t] admin pg_locks snapshot -> SELECT 5 [{"pid":P,"app":"S2","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S2","locktype":"transactionid","mode":"ShareLock","granted":false,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S2","locktype":"tuple","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":null,"page":0,"tuple":5,"fastpath":false},{"pid":P,"app":"S3","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S3","locktype":"tuple","mode":"ExclusiveLock","granted":false,"rel":null,"classid":null,"objid":null,… (Ns)
+
+=== locks-18.txt :: lockQueue (same lines, order of lines differs)
+
+=== locks-19.txt :: rowLocksStorage
+  out-amd64[7] [t] admin pg_locks snapshot -> SELECT 5 [{"pid":P,"app":"S2","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S2","locktype":"transactionid","mode":"ShareLock","granted":false,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S2","locktype":"tuple","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":null,"page":0,"tuple":5,"fastpath":false},{"pid":P,"app":"S3","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S3","locktype":"tuple","mode":"ExclusiveLock","granted":false,"rel":null,"classid":null,"objid":null,"objsubid"… (Ns)
+  out-win64[7] [t] admin pg_locks snapshot -> SELECT 5 [{"pid":P,"app":"S2","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S2","locktype":"transactionid","mode":"ShareLock","granted":false,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S2","locktype":"tuple","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":null,"page":0,"tuple":5,"fastpath":false},{"pid":P,"app":"S3","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"X","page":null,"tuple":null,"fastpath":false},{"pid":P,"app":"S3","locktype":"tuple","mode":"ExclusiveLock","granted":false,"rel":null,"classid":null,"objid":null,… (Ns)
+
+=== locks-19.txt :: lockQueue (same lines, order of lines differs)
+
+=== locks-19.txt :: forUpdateRecheck (same lines, order of lines differs)
+
+=== patterns-16.txt :: queueSkipLocked
+  out-amd64[1] [t] -- W1-skip claimed job 1 (claim waited 0.005s)
+  out-win64[1] [t] -- W1-skip claimed job 1 (claim waited 0.004s)
+  out-amd64[2] [t] -- W3-skip claimed job 2 (claim waited 0.020s)
+  out-win64[2] [t] -- W2-skip claimed job 2 (claim waited 0.005s)
+  out-amd64[3] [t] -- W2-skip claimed job 3 (claim waited 0.028s)
+  out-win64[3] [t] -- W3-skip claimed job 3 (claim waited 0.006s)
+  out-amd64[4] [t] -- W2-skip claimed job 4 (claim waited 0.011s)
+  out-win64[4] [t] -- W1-skip claimed job 4 (claim waited 0.001s)
+  out-amd64[5] [t] -- W1-skip claimed job 5 (claim waited 0.019s)
+  out-win64[5] [t] -- W3-skip claimed job 5 (claim waited 0.001s)
+  out-amd64[6] [t] -- W3-skip claimed job 6 (claim waited 0.019s)
+  out-win64[6] [t] -- W2-skip claimed job 6 (claim waited 0.000s)
+  out-amd64[7] [t] -- W2-skip claim returned 0 rows after waiting 0.008s -> stops
+  out-win64[7] [t] -- W3-skip claim returned 0 rows after waiting 0.001s -> stops
+  out-amd64[8] [t] -- W1-skip claim returned 0 rows after waiting 0.012s -> stops
+  out-win64[8] [t] -- W1-skip claim returned 0 rows after waiting 0.000s -> stops
+  out-amd64[9] [t] -- W3-skip claim returned 0 rows after waiting 0.011s -> stops
+  out-win64[9] [t] -- W2-skip claim returned 0 rows after waiting 0.001s -> stops
+  out-amd64[10] [t] -- all workers stopped after 1.163s
+  out-win64[10] [t] -- all workers stopped after 1.048s
+  out-amd64[13] [t] -- W3-plain claimed job 1 (claim waited 0.003s)
+  out-win64[13] [t] -- W2-plain claimed job 1 (claim waited 0.003s)
+  out-amd64[14] [t] -- W2-plain claimed job 2 (claim waited 0.562s)
+  out-win64[14] [t] -- W2-plain claimed job 2 (claim waited 0.000s)
+  out-amd64[15] [t] -- W1-plain claimed job 3 (claim waited 1.089s)
+  out-win64[15] [t] -- W3-plain claimed job 3 (claim waited 1.041s)
+  out-amd64[16] [t] -- W3-plain claimed job 4 (claim waited 1.037s)
+  out-win64[16] [t] -- W1-plain claimed job 4 (claim waited 1.567s)
+  out-amd64[17] [t] -- W1-plain claimed job 5 (claim waited 0.514s)
+  out-win64[17] [t] -- W2-plain claimed job 5 (claim waited 1.049s)
+  out-amd64[18] [t] -- W2-plain claimed job 6 (claim waited 1.549s)
+  out-win64[18] [t] -- W2-plain claimed job 6 (claim waited 0.001s)
+  out-amd64[19] [t] -- W3-plain claim returned 0 rows after waiting 1.061s -> stops
+  out-win64[19] [t] -- W2-plain claim returned 0 rows after waiting 0.000s -> stops
+  out-amd64[20] [t] -- W2-plain claim returned 0 rows after waiting 0.039s -> stops
+  out-win64[20] [t] -- W1-plain claim returned 0 rows after waiting 1.013s -> stops
+  out-amd64[21] [t] -- W1-plain claim returned 0 rows after waiting 0.574s -> stops
+  out-win64[21] [t] -- W3-plain claim returned 0 rows after waiting 1.538s -> stops
+  out-amd64[22] [t] -- all workers stopped after 3.263s
+  out-win64[22] [t] -- all workers stopped after 3.106s
+
+=== patterns-16.txt :: upsertCounter
+  out-amd64[3] [t] -- naive SELECT then INSERT or UPDATE n = read + 1: 4 sessions x 200 attempts, errors {"23505":3}
+  out-win64[3] [t] -- naive SELECT then INSERT or UPDATE n = read + 1: 4 sessions x 200 attempts, errors {}
+  out-amd64[4] [t] admin SELECT n FROM counters WHERE k = 'naive' -> SELECT 1 [{"n":243}] (Ns)
+  out-win64[4] [t] admin SELECT n FROM counters WHERE k = 'naive' -> SELECT 1 [{"n":279}] (Ns)
+
+=== patterns-17.txt :: queueSkipLocked
+  out-amd64[1] [t] -- W3-skip claimed job 1 (claim waited 0.004s)
+  out-win64[1] [t] -- W1-skip claimed job 1 (claim waited 0.004s)
+  out-amd64[2] [t] -- W2-skip claimed job 2 (claim waited 0.014s)
+  out-win64[2] [t] -- W3-skip claimed job 2 (claim waited 0.004s)
+  out-amd64[3] [t] -- W1-skip claimed job 3 (claim waited 0.016s)
+  out-win64[3] [t] -- W2-skip claimed job 3 (claim waited 0.006s)
+  out-amd64[4] [t] -- W3-skip claimed job 4 (claim waited 0.002s)
+  out-win64[4] [t] -- W1-skip claimed job 4 (claim waited 0.001s)
+  out-amd64[5] [t] -- W1-skip claimed job 5 (claim waited 0.002s)
+  out-win64[5] [t] -- W2-skip claimed job 5 (claim waited 0.000s)
+  out-amd64[6] [t] -- W2-skip claimed job 6 (claim waited 0.005s)
+  out-win64[6] [t] -- W3-skip claimed job 6 (claim waited 0.000s)
+  out-amd64[7] [t] -- W2-skip claim returned 0 rows after waiting 0.002s -> stops
+  out-win64[7] [t] -- W1-skip claim returned 0 rows after waiting 0.001s -> stops
+  out-amd64[8] [t] -- W3-skip claim returned 0 rows after waiting 0.002s -> stops
+  out-win64[8] [t] -- W2-skip claim returned 0 rows after waiting 0.000s -> stops
+  out-amd64[9] [t] -- W1-skip claim returned 0 rows after waiting 0.002s -> stops
+  out-win64[9] [t] -- W3-skip claim returned 0 rows after waiting 0.001s -> stops
+  out-amd64[10] [t] -- all workers stopped after 1.119s
+  out-win64[10] [t] -- all workers stopped after 1.042s
+  out-amd64[13] [t] -- W3-plain claimed job 1 (claim waited 0.004s)
+  out-win64[13] [t] -- W1-plain claimed job 1 (claim waited 0.004s)
+  out-amd64[14] [t] -- W3-plain claimed job 2 (claim waited 0.002s)
+  out-win64[14] [t] -- W1-plain claimed job 2 (claim waited 0.001s)
+  out-amd64[15] [t] -- W2-plain claimed job 3 (claim waited 1.103s)
+  out-win64[15] [t] -- W2-plain claimed job 3 (claim waited 1.050s)
+  out-amd64[16] [t] -- W3-plain claimed job 4 (claim waited 0.503s)
+  out-win64[16] [t] -- W1-plain claimed job 4 (claim waited 0.523s)
+  out-amd64[17] [t] -- W2-plain claimed job 5 (claim waited 0.537s)
+  out-win64[17] [t] -- W3-plain claimed job 5 (claim waited 2.096s)
+  out-amd64[18] [t] -- W1-plain claimed job 6 (claim waited 2.705s)
+  out-win64[18] [t] -- W1-plain claimed job 6 (claim waited 0.525s)
+  out-amd64[19] [t] -- W3-plain claim returned 0 rows after waiting 1.063s -> stops
+  out-win64[19] [t] -- W1-plain claim returned 0 rows after waiting 0.000s -> stops
+  out-amd64[20] [t] -- W1-plain claim returned 0 rows after waiting 0.003s -> stops
+  out-win64[20] [t] -- W2-plain claim returned 0 rows after waiting 1.561s -> stops
+  out-amd64[21] [t] -- W2-plain claim returned 0 rows after waiting 0.508s -> stops
+  out-win64[21] [t] -- W3-plain claim returned 0 rows after waiting 0.516s -> stops
+  out-amd64[22] [t] -- all workers stopped after 3.245s
+  out-win64[22] [t] -- all workers stopped after 3.138s
+
+=== patterns-17.txt :: upsertCounter
+  out-amd64[3] [t] -- naive SELECT then INSERT or UPDATE n = read + 1: 4 sessions x 200 attempts, errors {"23505":2}
+  out-win64[3] [t] -- naive SELECT then INSERT or UPDATE n = read + 1: 4 sessions x 200 attempts, errors {}
+  out-amd64[4] [t] admin SELECT n FROM counters WHERE k = 'naive' -> SELECT 1 [{"n":248}] (Ns)
+  out-win64[4] [t] admin SELECT n FROM counters WHERE k = 'naive' -> SELECT 1 [{"n":267}] (Ns)
+
+=== patterns-17.txt :: listenNotify (same lines, order of lines differs)
+
+=== patterns-18.txt :: queueSkipLocked
+  out-amd64[1] [t] -- W3-skip claimed job 1 (claim waited 0.008s)
+  out-win64[1] [t] -- W1-skip claimed job 1 (claim waited 0.005s)
+  out-amd64[2] [t] -- W2-skip claimed job 2 (claim waited 0.008s)
+  out-win64[2] [t] -- W2-skip claimed job 2 (claim waited 0.005s)
+  out-amd64[3] [t] -- W1-skip claimed job 3 (claim waited 0.011s)
+  out-win64[3] [t] -- W3-skip claimed job 3 (claim waited 0.005s)
+  out-amd64[4] [t] -- W1-skip claimed job 4 (claim waited 0.006s)
+  out-win64[4] [t] -- W1-skip claimed job 4 (claim waited 0.001s)
+  out-amd64[5] [t] -- W3-skip claimed job 5 (claim waited 0.004s)
+  out-win64[5] [t] -- W3-skip claimed job 5 (claim waited 0.000s)
+  out-amd64[6] [t] -- W2-skip claimed job 6 (claim waited 0.005s)
+  out-win64[6] [t] -- W2-skip claimed job 6 (claim waited 0.001s)
+  out-amd64[7] [t] -- W1-skip claim returned 0 rows after waiting 0.002s -> stops
+  out-win64[7] [t] -- W1-skip claim returned 0 rows after waiting 0.001s -> stops
+  out-amd64[8] [t] -- W2-skip claim returned 0 rows after waiting 0.002s -> stops
+  out-win64[8] [t] -- W2-skip claim returned 0 rows after waiting 0.001s -> stops
+  out-amd64[9] [t] -- W3-skip claim returned 0 rows after waiting 0.007s -> stops
+  out-win64[9] [t] -- W3-skip claim returned 0 rows after waiting 0.001s -> stops
+  out-amd64[10] [t] -- all workers stopped after 1.092s
+  out-win64[10] [t] -- all workers stopped after 1.050s
+  out-amd64[13] [t] -- W3-plain claimed job 1 (claim waited 0.015s)
+  out-win64[13] [t] -- W1-plain claimed job 1 (claim waited 0.004s)
+  out-amd64[14] [t] -- W1-plain claimed job 2 (claim waited 0.555s)
+  out-win64[14] [t] -- W1-plain claimed job 2 (claim waited 0.000s)
+  out-amd64[15] [t] -- W3-plain claimed job 3 (claim waited 0.542s)
+  out-win64[15] [t] -- W2-plain claimed job 3 (claim waited 1.036s)
+  out-amd64[16] [t] -- W2-plain claimed job 4 (claim waited 1.625s)
+  out-win64[16] [t] -- W3-plain claimed job 4 (claim waited 1.557s)
+  out-amd64[17] [t] -- W1-plain claimed job 5 (claim waited 1.091s)
+  out-win64[17] [t] -- W1-plain claimed job 5 (claim waited 1.029s)
+  out-amd64[18] [t] -- W3-plain claimed job 6 (claim waited 1.097s)
+  out-win64[18] [t] -- W1-plain claimed job 6 (claim waited 0.001s)
+  out-amd64[19] [t] -- W2-plain claim returned 0 rows after waiting 1.088s -> stops
+  out-win64[19] [t] -- W1-plain claim returned 0 rows after waiting 0.000s -> stops
+  out-amd64[20] [t] -- W1-plain claim returned 0 rows after waiting 0.545s -> stops
+  out-win64[20] [t] -- W3-plain claim returned 0 rows after waiting 1.015s -> stops
+  out-amd64[21] [t] -- W3-plain claim returned 0 rows after waiting 0.007s -> stops
+  out-win64[21] [t] -- W2-plain claim returned 0 rows after waiting 1.525s -> stops
+  out-amd64[22] [t] -- all workers stopped after 3.313s
+  out-win64[22] [t] -- all workers stopped after 3.082s
+
+=== patterns-18.txt :: upsertCounter
+  out-amd64[3] [t] -- naive SELECT then INSERT or UPDATE n = read + 1: 4 sessions x 200 attempts, errors {"23505":3}
+  out-win64[3] [t] -- naive SELECT then INSERT or UPDATE n = read + 1: 4 sessions x 200 attempts, errors {"23505":1}
+  out-amd64[4] [t] admin SELECT n FROM counters WHERE k = 'naive' -> SELECT 1 [{"n":244}] (Ns)
+  out-win64[4] [t] admin SELECT n FROM counters WHERE k = 'naive' -> SELECT 1 [{"n":259}] (Ns)
+
+=== patterns-18.txt :: listenNotify (same lines, order of lines differs)
+
+=== patterns-19.txt :: queueSkipLocked
+  out-amd64[1] [t] -- W1-skip claimed job 1 (claim waited 0.008s)
+  out-win64[1] [t] -- W1-skip claimed job 1 (claim waited 0.010s)
+  out-amd64[3] [t] -- W3-skip claimed job 3 (claim waited 0.012s)
+  out-win64[3] [t] -- W3-skip claimed job 3 (claim waited 0.013s)
+  out-amd64[4] [t] -- W3-skip claimed job 5 (claim waited 0.008s)
+  out-win64[4] [t] -- W2-skip claimed job 4 (claim waited 0.001s)
+  out-amd64[5] [t] -- W1-skip claimed job 4 (claim waited 0.017s)
+  out-win64[5] [t] -- W1-skip claimed job 5 (claim waited 0.001s)
+  out-amd64[6] [t] -- W2-skip claimed job 6 (claim waited 0.005s)
+  out-win64[6] [t] -- W3-skip claimed job 6 (claim waited 0.000s)
+  out-amd64[7] [t] -- W1-skip claim returned 0 rows after waiting 0.004s -> stops
+  out-win64[7] [t] -- W2-skip claim returned 0 rows after waiting 0.000s -> stops
+  out-amd64[8] [t] -- W3-skip claim returned 0 rows after waiting 0.011s -> stops
+  out-win64[8] [t] -- W1-skip claim returned 0 rows after waiting 0.001s -> stops
+  out-amd64[9] [t] -- W2-skip claim returned 0 rows after waiting 0.003s -> stops
+  out-win64[9] [t] -- W3-skip claim returned 0 rows after waiting 0.001s -> stops
+  out-amd64[10] [t] -- all workers stopped after 1.120s
+  out-win64[10] [t] -- all workers stopped after 1.054s
+  out-amd64[13] [t] -- W1-plain claimed job 1 (claim waited 0.004s)
+  out-win64[13] [t] -- W2-plain claimed job 1 (claim waited 0.008s)
+  out-amd64[14] [t] -- W2-plain claimed job 2 (claim waited 0.532s)
+  out-win64[14] [t] -- W2-plain claimed job 2 (claim waited 0.001s)
+  out-amd64[15] [t] -- W3-plain claimed job 3 (claim waited 1.068s)
+  out-win64[15] [t] -- W3-plain claimed job 3 (claim waited 1.028s)
+  out-amd64[16] [t] -- W1-plain claimed job 4 (claim waited 1.074s)
+  out-win64[16] [t] -- W1-plain claimed job 4 (claim waited 1.540s)
+  out-amd64[17] [t] -- W3-plain claimed job 5 (claim waited 0.539s)
+  out-win64[17] [t] -- W1-plain claimed job 5 (claim waited 0.001s)
+  out-amd64[18] [t] -- W1-plain claimed job 6 (claim waited 0.517s)
+  out-win64[18] [t] -- W2-plain claimed job 6 (claim waited 1.554s)
+  out-amd64[19] [t] -- W1-plain claim returned 0 rows after waiting 0.002s -> stops
+  out-win64[19] [t] -- W2-plain claim returned 0 rows after waiting 0.001s -> stops
+  out-amd64[20] [t] -- W2-plain claim returned 0 rows after waiting 2.136s -> stops
+  out-win64[20] [t] -- W3-plain claim returned 0 rows after waiting 1.552s -> stops
+  out-amd64[21] [t] -- W3-plain claim returned 0 rows after waiting 0.539s -> stops
+  out-win64[21] [t] -- W1-plain claim returned 0 rows after waiting 0.511s -> stops
+  out-amd64[22] [t] -- all workers stopped after 3.233s
+  out-win64[22] [t] -- all workers stopped after 3.093s
+
+=== patterns-19.txt :: upsertCounter
+  out-amd64[3] [t] -- naive SELECT then INSERT or UPDATE n = read + 1: 4 sessions x 200 attempts, errors {"23505":3}
+  out-win64[3] [t] -- naive SELECT then INSERT or UPDATE n = read + 1: 4 sessions x 200 attempts, errors {"23505":1}
+  out-amd64[4] [t] admin SELECT n FROM counters WHERE k = 'naive' -> SELECT 1 [{"n":237}] (Ns)
+  out-win64[4] [t] admin SELECT n FROM counters WHERE k = 'naive' -> SELECT 1 [{"n":255}] (Ns)
+
+=== patterns-19.txt :: listenNotify (same lines, order of lines differs)
+
+=== tx-16.txt :: lostUpdate (same lines, order of lines differs)
+
+=== tx-16.txt :: idleInTxnTimeout
+  out-amd64[4] [t] S1 CLIENT-ERROR 25P03 terminating connection due to idle-in-transaction timeout
+  out-win64[4] [t] S1 CLIENT-ERROR ECONNRESET read ECONNRESET
+
+=== tx-17.txt :: idleInTxnTimeout
+  out-amd64[5] [t] S1 CLIENT-ERROR  Connection terminated unexpectedly
+  out-win64[5] [t] S1 CLIENT-ERROR ECONNRESET read ECONNRESET
+  out-amd64[6] [t] S1 SELECT 2 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+  out-win64[6] [t] S1 CLIENT-ERROR  Connection terminated unexpectedly
+  out-amd64[7] (none)
+  out-win64[7] [t] S1 SELECT 2 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+
+=== tx-17.txt :: transactionTimeout
+  out-amd64[5] [t] S1 CLIENT-ERROR  Connection terminated unexpectedly
+  out-win64[5] [t] S1 CLIENT-ERROR ECONNRESET read ECONNRESET
+  out-amd64[6] [t] S1 SELECT 2 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+  out-win64[6] [t] S1 CLIENT-ERROR  Connection terminated unexpectedly
+  out-amd64[7] [t] S2 connected pid=P db=postgres
+  out-win64[7] [t] S1 SELECT 2 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+  out-amd64[8] [t] S2 SET transaction_timeout = 'N ms' -> SET   (Ns)
+  out-win64[8] [t] S2 connected pid=P db=postgres
+  out-amd64[9] [t] S2 single-statement (implicit) transaction: SELECT pg_sleep(1) -> ERROR 25P04 terminating connection due to transaction timeout (Ns)
+  out-win64[9] [t] S2 SET transaction_timeout = 'N ms' -> SET   (Ns)
+  out-amd64[10] [t] S2 CLIENT-ERROR  Connection terminated unexpectedly
+  out-win64[10] [t] S2 single-statement (implicit) transaction: SELECT pg_sleep(1) -> ERROR 25P04 terminating connection due to transaction timeout (Ns)
+  out-amd64[11] [t] S2 SELECT 3 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+  out-win64[11] [t] S2 CLIENT-ERROR ECONNRESET read ECONNRESET
+  out-amd64[12] (none)
+  out-win64[12] [t] S2 CLIENT-ERROR  Connection terminated unexpectedly
+  out-amd64[13] (none)
+  out-win64[13] [t] S2 SELECT 3 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+
+=== tx-18.txt :: idleInTxnTimeout
+  out-amd64[5] [t] S1 CLIENT-ERROR  Connection terminated unexpectedly
+  out-win64[5] [t] S1 CLIENT-ERROR ECONNRESET read ECONNRESET
+  out-amd64[6] [t] S1 SELECT 2 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+  out-win64[6] [t] S1 CLIENT-ERROR  Connection terminated unexpectedly
+  out-amd64[7] (none)
+  out-win64[7] [t] S1 SELECT 2 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+
+=== tx-18.txt :: transactionTimeout
+  out-amd64[5] [t] S1 CLIENT-ERROR  Connection terminated unexpectedly
+  out-win64[5] [t] S1 CLIENT-ERROR ECONNRESET read ECONNRESET
+  out-amd64[6] [t] S1 SELECT 2 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+  out-win64[6] [t] S1 CLIENT-ERROR  Connection terminated unexpectedly
+  out-amd64[7] [t] S2 connected pid=P db=postgres
+  out-win64[7] [t] S1 SELECT 2 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+  out-amd64[8] [t] S2 SET transaction_timeout = 'N ms' -> SET   (Ns)
+  out-win64[8] [t] S2 connected pid=P db=postgres
+  out-amd64[9] [t] S2 single-statement (implicit) transaction: SELECT pg_sleep(1) -> ERROR 25P04 terminating connection due to transaction timeout (Ns)
+  out-win64[9] [t] S2 SET transaction_timeout = 'N ms' -> SET   (Ns)
+  out-amd64[10] [t] S2 CLIENT-ERROR  Connection terminated unexpectedly
+  out-win64[10] [t] S2 single-statement (implicit) transaction: SELECT pg_sleep(1) -> ERROR 25P04 terminating connection due to transaction timeout (Ns)
+  out-amd64[11] [t] S2 SELECT 3 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+  out-win64[11] [t] S2 CLIENT-ERROR ECONNRESET read ECONNRESET
+  out-amd64[12] (none)
+  out-win64[12] [t] S2 CLIENT-ERROR  Connection terminated unexpectedly
+  out-amd64[13] (none)
+  out-win64[13] [t] S2 SELECT 3 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+
+=== tx-19.txt :: idleInTxnTimeout
+  out-amd64[5] [t] S1 CLIENT-ERROR  Connection terminated unexpectedly
+  out-win64[5] [t] S1 CLIENT-ERROR ECONNRESET read ECONNRESET
+  out-amd64[6] [t] S1 SELECT 2 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+  out-win64[6] [t] S1 CLIENT-ERROR  Connection terminated unexpectedly
+  out-amd64[7] (none)
+  out-win64[7] [t] S1 SELECT 2 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+
+=== tx-19.txt :: transactionTimeout
+  out-amd64[5] [t] S1 CLIENT-ERROR  Connection terminated unexpectedly
+  out-win64[5] [t] S1 CLIENT-ERROR ECONNRESET read ECONNRESET
+  out-amd64[6] [t] S1 SELECT 2 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+  out-win64[6] [t] S1 CLIENT-ERROR  Connection terminated unexpectedly
+  out-amd64[7] [t] S2 connected pid=P db=postgres
+  out-win64[7] [t] S1 SELECT 2 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+  out-amd64[8] [t] S2 SET transaction_timeout = 'N ms' -> SET   (Ns)
+  out-win64[8] [t] S2 connected pid=P db=postgres
+  out-amd64[9] [t] S2 single-statement (implicit) transaction: SELECT pg_sleep(1) -> ERROR 25P04 terminating connection due to transaction timeout (Ns)
+  out-win64[9] [t] S2 SET transaction_timeout = 'N ms' -> SET   (Ns)
+  out-amd64[10] [t] S2 CLIENT-ERROR  Connection terminated unexpectedly
+  out-win64[10] [t] S2 single-statement (implicit) transaction: SELECT pg_sleep(1) -> ERROR 25P04 terminating connection due to transaction timeout (Ns)
+  out-amd64[11] [t] S2 SELECT 3 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+  out-win64[11] [t] S2 CLIENT-ERROR ECONNRESET read ECONNRESET
+  out-amd64[12] (none)
+  out-win64[12] [t] S2 CLIENT-ERROR  Connection terminated unexpectedly
+  out-amd64[13] (none)
+  out-win64[13] [t] S2 SELECT 3 -> ERROR - Client has encountered a connection error and is not queryable (Ns)
+
+=== verify2-17.txt :: sharedQueue (same lines, order of lines differs)
+
+scenario blocks identical after normalisation: 215; only a DROP IF EXISTS notice differs: 0; same lines in another order: 23; content differs: 30
