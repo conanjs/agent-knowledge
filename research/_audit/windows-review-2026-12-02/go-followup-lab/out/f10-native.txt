@@ -1,0 +1,56 @@
+## go vet
+exit 0
+## errcheck
+lint.go:17:15:	defer f.Close()
+lint.go:19:27:	json.NewEncoder(w).Encode(r)
+lint.go:20:9:	w.Flush()
+exit 1
+## staticcheck
+lint.go:23:2: this value of err is never used (SA4006)
+lint.go:24:2: TrimSpace doesn't have side effects and its return value is ignored (SA4017)
+exit 1
+## golangci-lint run (default)
+lint.go:17:15: Error return value of `f.Close` is not checked (errcheck)
+	defer f.Close()
+	             ^
+lint.go:19:27: Error return value of `(*encoding/json.Encoder).Encode` is not checked (errcheck)
+	json.NewEncoder(w).Encode(r)
+	                         ^
+lint.go:20:9: Error return value of `w.Flush` is not checked (errcheck)
+	w.Flush()
+	       ^
+lint.go:23:2: ineffectual assignment to err (ineffassign)
+	err = os.Chmod(path, 0o600)
+	^
+lint.go:24:2: SA4017: TrimSpace doesn't have side effects and its return value is ignored (staticcheck)
+	strings.TrimSpace(path)
+	^
+5 issues:
+* errcheck: 3
+* ineffassign: 1
+* staticcheck: 1
+exit 1
+## golangci-lint run (uniq-by-line: false)
+lint.go:17:15: Error return value of `f.Close` is not checked (errcheck)
+	defer f.Close()
+	             ^
+lint.go:19:27: Error return value of `(*encoding/json.Encoder).Encode` is not checked (errcheck)
+	json.NewEncoder(w).Encode(r)
+	                         ^
+lint.go:20:9: Error return value of `w.Flush` is not checked (errcheck)
+	w.Flush()
+	       ^
+lint.go:23:2: ineffectual assignment to err (ineffassign)
+	err = os.Chmod(path, 0o600)
+	^
+lint.go:23:2: SA4006: this value of err is never used (staticcheck)
+	err = os.Chmod(path, 0o600)
+	^
+lint.go:24:2: SA4017: TrimSpace doesn't have side effects and its return value is ignored (staticcheck)
+	strings.TrimSpace(path)
+	^
+6 issues:
+* errcheck: 3
+* ineffassign: 1
+* staticcheck: 2
+exit 1
