@@ -1,0 +1,24 @@
+---
+schema: topic-index/v1
+kind: subtopic
+topic: nestjs/fundamentals
+last-updated: 2026-12-02
+---
+
+# NestJS fundamentals
+
+How a NestJS 12 application is put together: modules and their exports, how the container resolves providers, what each injection scope costs, and in which order lifecycle hooks run at startup and shutdown. Not covered yet: dynamic modules, async providers, module reference and lazy loading, discovery, execution context and testing (see `nestjs/learning-path.md` for the official pages).
+
+## Docs
+| Doc | Type | Summary | Status |
+|---|---|---|---|
+| [modules-and-dependency-injection.md](modules-and-dependency-injection.md) | concept | Encapsulation and exports, shared instances, tokens, duplicate tokens, cycles and `forwardRef`, with the exact startup errors | verified |
+| [injection-scopes.md](injection-scopes.md) | concept | Default, request and transient scopes, bubbling, `INQUIRER`, durable providers, no hooks on request-scoped classes, measured CPU cost | verified |
+| [lifecycle-events.md](lifecycle-events.md) | concept | v12 hook order by module distance and hierarchy level, parallel levels, shutdown sequence, signals and `enableShutdownHooks()` | verified |
+
+## References
+- [Custom providers](https://docs.nestjs.com/fundamentals/custom-providers) — NestJS, living. Backs: subtopic scope (the first page of the documentation's Fundamentals section).
+
+## Related
+- `nestjs/request-pipeline/` — what happens to a request once the app runs.
+- `nestjs/concurrency/` — what shared singletons mean under load.
