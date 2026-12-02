@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: concept
 topic: dotnet/app-model
 status: verified
-applies-to: [".NET 10 (runtime 10.0.12) with the Microsoft.AspNetCore.App shared framework", "C# 14", "Microsoft.Extensions.Caching.Hybrid 10.11.1"]
+applies-to: [".NET 10 (runtime 10.0.12) with the Microsoft.AspNetCore.App shared framework", "macOS 26.1 arm64; HybridCache also on x64, Linux container on Windows 11", "C# 14", "Microsoft.Extensions.Caching.Hybrid 10.11.1"]
 last-verified: 2026-12-02
 last-updated: 2026-12-02
 tags: [dotnet, csharp, caching, imemorycache, memorycache, hybridcache, idistributedcache, output-caching, cache-stampede, sizelimit, sliding-expiration, cache-invalidation, tags]
@@ -16,7 +16,7 @@ ranked-sources: true
 **TL;DR:** .NET has four caches for four jobs:
 - **`IMemoryCache`** keeps object references in the process. It has no stampede protection: 8 concurrent `GetOrCreate` calls for one missing key ran the factory 8 times in the lab ✅[^lab] ✅[^memory]. It never trims itself when memory runs low; `SizeLimit` is an optional, unit-less capacity that you define and every entry must then fill in ✅[^memory].
 - **`IDistributedCache`** stores `byte[]` values ✅[^distributed]; an out-of-process implementation (Redis, SQL (Structured Query Language) Server and others) lets several servers share them, while `AddDistributedMemoryCache` keeps them in one process ✅[^overview] ✅[^hybrid].
-- **`HybridCache`** puts a memory cache (L1, the first level) in front of an optional distributed cache (L2, the second level). It runs the factory once per key for concurrent callers (once for 8 in the lab) ✅[^hybrid] ✅[^lab]. It returns a fresh copy of mutable types, invalidates by tag, and skips keys over 1,024 characters ✅[^hybrid] ✅[^lab].
+- **`HybridCache`** puts a memory cache (L1, the first level) in front of an optional distributed cache (L2, the second level). It runs the factory once per key for concurrent callers (once for 8 in the lab, on arm64 and on x64) ✅[^hybrid] ✅[^lab] ✅[^x64]. It returns a fresh copy of mutable types, invalidates by tag, and skips keys over 1,024 characters ✅[^hybrid] ✅[^lab] ✅[^x64].
 - **Output caching** stores whole HTTP (Hypertext Transfer Protocol) responses under server-side policies. By default it caches only `GET`/`HEAD` requests with 200 responses, and skips responses to authenticated requests and responses that set cookies ✅[^output]. The lab confirmed the `GET`, `POST`, `Authorization`-header and cookie cases; it did not try `HEAD` or a non-200 response ✅[^lab].
 
 **Use this when:** you choose a cache for a service, see a database spike when a hot key expires, get `InvalidOperationException` about `Size`, see stale or shared-mutated cached objects, or want to know why an endpoint is not being cached.
@@ -66,13 +66,14 @@ Four kinds of actor take part:
 6. **Statistics.** With `TrackStatistics = true`, `GetCurrentStatistics()` returned hits 1, misses 1 and entries 1. Without it, the method returned `null` ✅[^lab].
 7. **`IDistributedCache`** reads and writes `byte[]` values, so other types must be serialized first ✅[^distributed]. A memory cache suits one server, or several servers with session affinity ("sticky sessions"). A distributed cache with an out-of-process store is shared by the servers that use it ✅[^overview].
 8. **`HybridCache`.**
-   - **Stampede protection.** For a given key only one concurrent caller runs the factory, and the others wait for its result. This does not extend across `HybridCache` instances ✅[^hybrid].
-   - **Second level (L2).** L1 is `MemoryCache`. The configured `IDistributedCache` is L2, except the in-process one from `AddDistributedMemoryCache`, which would only duplicate L1 ✅[^hybrid]. The lab's `AddDistributedMemoryCache` store stayed empty after `HybridCache` cached a value ✅[^lab].
-   - **Tags.** `RemoveByTagAsync` is a logical invalidation: older entries with that tag become misses but remain stored until they expire ✅[^hybrid]. In the lab, the factory ran again after `RemoveByTagAsync("product")` ✅[^lab].
-   - **Limits.** `MaximumPayloadBytes` defaults to 1 MB and `MaximumKeyLength` to 1,024 characters. Over-limit values are logged and not stored ✅[^hybrid]. The lab printed `1048576` and `1024`, and a 2,000-character key ran its factory on both reads ✅[^lab].
+   - **Stampede protection.** For a given key only one concurrent caller runs the factory, and the others wait for its result. This does not extend across `HybridCache` instances ✅[^hybrid]. The x64 re-run gave the Worked example's counts: 8 factory runs for `GetOrCreate` and for `GetOrCreateAsync`, 1 for `HybridCache`, with all 8 callers receiving 7 ✅[^x64].
+   - **Second level (L2).** L1 is `MemoryCache`. The configured `IDistributedCache` is L2, except the in-process one from `AddDistributedMemoryCache`, which would only duplicate L1 ✅[^hybrid]. The lab's `AddDistributedMemoryCache` store stayed empty after `HybridCache` cached a value ✅[^lab]; on x64 its entry count was 0 and `Get` of the key returned `null` ✅[^x64].
+   - **Tags.** `RemoveByTagAsync` is a logical invalidation: older entries with that tag become misses but remain stored until they expire ✅[^hybrid]. In the lab, the factory ran again after `RemoveByTagAsync("product")` ✅[^lab]: once for two reads before it, twice in total after it, on x64 ✅[^x64].
+   - **Limits.** `MaximumPayloadBytes` defaults to 1 MB and `MaximumKeyLength` to 1,024 characters. Over-limit values are logged and not stored ✅[^hybrid]. The lab printed `1048576` and `1024`, and a 2,000-character key ran its factory on both reads ✅[^lab]. The x64 run printed the same limits; a 2,000-character key again ran its factory twice, while a key of exactly 1,024 characters ran it once ✅[^x64].
    - **Copies by default.** `HybridCache` deserializes a new instance per call, as `IDistributedCache` code always did, unless the type is `sealed` and marked `[ImmutableObject(true)]` ✅[^hybrid]. In the lab:
      - A mutable class came back as a different instance on each read, and a change to one copy (`N = 500`) did not reach the next read (`N = 1`).
      - A sealed `[ImmutableObject(true)]` class came back as the same instance ✅[^lab].
+     - The x64 run gave both results again ✅[^x64].
 9. **Output caching.**
    - **Default policy.** Only 200 responses to `GET` or `HEAD` are cached. Responses that set cookies and responses to authenticated requests are not ✅[^output].
    - **Key and expiry.** The key includes the scheme, host, port, path and query string, and the default expiry is one minute ✅[^output].
@@ -98,7 +99,7 @@ A product page loads a 200 ms query, and eight requests miss the key at the same
 | `IMemoryCache.GetOrCreate` | 8 | Check-then-create is not atomic ✅[^memory] |
 | `IMemoryCache.GetOrCreateAsync` | 8 | Same; the `await` does not add a lock |
 | `GetOrCreate` storing `Lazy<Task<T>>` | 8 in this run; 1–8 over ten repeats, varying by run ✅[^rerun] | Every caller that missed before an entry was stored got back, and ran, its own `Lazy` |
-| `HybridCache.GetOrCreateAsync` | 1 | Concurrent callers for a key wait for one factory call ✅[^hybrid] |
+| `HybridCache.GetOrCreateAsync` | 1, also on x64 ✅[^x64] | Concurrent callers for a key wait for one factory call ✅[^hybrid] |
 
 ## Edge cases
 | Case | What happens | Why |
@@ -125,11 +126,12 @@ A product page loads a 200 ms query, and eight requests miss the key at the same
 - Check the output cache's default policy before expecting `.CacheOutput()` to cache authenticated or non-GET traffic.
 
 ## Verification status
-- Verified: 69 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 77 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK (software development kit) 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64). Every behaviour marked with this note ran there on 2026-12-01: the file-based app `cache.cs` (web SDK, with `Microsoft.Extensions.Caching.Hybrid` 10.11.1 restored into the lab's `NUGET_PACKAGES` folder, Step 11) and its Kestrel endpoint on a loopback port. Outputs are quoted in each section. [^lab]
 - `dotnet/lab-setup.md` — re-run on 2026-12-02 of the `Lazy<Task<int>>` race: 8 `Task.Run` callers call `GetOrCreate` on one new `MemoryCache` key, each factory returns a `Lazy` whose task waits 200 ms, repeated 10 times per runtime. On .NET SDK 10.0.404 (runtime 10.0.15, macOS 26.1 arm64) the `Lazy` ran 8, 1, 1, 1, 2, 1, 2, 1, 1 and 4 times; in `mcr.microsoft.com/dotnet/sdk:11.0` (runtime 11.0.0, linux/arm64, `--network none`) 1, 1, 1, 1, 1, 1, 2, 1, 2 and 1 times. A plain `GetOrCreate` factory ran 8 times in every round on both. [^rerun]
+- `dotnet/lab-setup.md` (Step 13's container method), x64 re-run on 2026-12-02 of the `HybridCache` part of the lab — a new file-based app `hybrid.cs` (web SDK, `Microsoft.Extensions.Caching.Hybrid` 10.11.1, `AddMemoryCache`, `AddDistributedMemoryCache` and `AddHybridCache` in one service collection), built with `-c Release` in `mcr.microsoft.com/dotnet/sdk:10.0.401` (SDK 10.0.401, runtime 10.0.12, Ubuntu 24.04.5, linux/amd64): x64, Linux container on Windows 11 Pro 10.0.26300 (Docker Desktop 29.9.2) on an Intel Core i7-10750H, where the macOS lab ran arm64. Output: `IMemoryCache.GetOrCreate: factory ran 8 times`, `GetOrCreateAsync: factory ran 8 times`, `HybridCache.GetOrCreateAsync: factory ran 1 times, results 7,7,7,7,7,7,7,7`; `IDistributedCache.Get("h") is null: True; distributed store entry count: 0`; tag factory runs 1 before and 2 after `RemoveByTagAsync("product")`; `MaximumPayloadBytes=1048576 MaximumKeyLength=1024`; 2,000-character key: 2 factory runs, 1,024-character key: 1; mutable class: `same instance=False, second read N=1`; sealed `[ImmutableObject(true)]` class: `same instance=True`. The output-caching endpoint and the other `IMemoryCache` checks were not re-run. [^x64]
 - [Cache in-memory in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/performance/caching/memory) — Microsoft, updated 2026-10-28. Rank 1. Backs: no memory-pressure limit; `SizeLimit` rules; sliding plus absolute expiration; no expiration timer; `GetOrCreate` not atomic and the `HybridCache` fix; references, not copies. [^memory]
 - [MemoryCacheExtensions.cs, release/10.0](https://github.com/dotnet/runtime/blob/release/10.0/src/libraries/Microsoft.Extensions.Caching.Abstractions/src/MemoryCacheExtensions.cs) — .NET runtime team, 2025. Rank 1. Backs: How it works 2 (`GetOrCreate` calls its own factory on a miss, stores the result and returns that same result, not the stored entry). [^cache-ext-src]
 - [HybridCache library in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/performance/caching/hybrid) — Microsoft, updated 2026-10-06. Rank 1. Backs: stampede protection per instance; L1 and L2 and the `AddDistributedMemoryCache` exclusion; tags as logical invalidation; payload and key limits; instance reuse for sealed immutable types; other servers' L1. [^hybrid]

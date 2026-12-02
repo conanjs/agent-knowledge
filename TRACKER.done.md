@@ -16,6 +16,36 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-01 · 2026-12-01 · f4a6c0b
 - closed: 2026-12-02 · Done 2026-12-02 on the Windows lab (Windows 11 Pro 10.0.26300 x64, Smart App Control on, no admin): named EventWaitHandle/Semaphore/Mutex shared by two pwsh 7.6.9 processes (.NET 10.0.14) with Local\, Global\ and no prefix, plus namespace/case/type checks (signaling-and-coordination.md); dotnet-trace 10.0.750501 collected without admin, logman ETW user-mode and NT Kernel Logger sessions got Access is denied, PerfView 4.0.2 (Microsoft-signed) converted the .nettrace without admin; PerfView collect not run because it relaunches itself elevated via UAC (tracing-metrics-and-diagnostic-tools.md)
 - note: Complements T-19, which covers the 2026-11-24 docs
+### T-20 dotnet: Native AOT test runs and dotnet watch
+- status: done
+- priority: low
+- next: Publish an MTP test project and a TUnit project with PublishAot=true, run the native test executables, and run dotnet watch test; record results in knowledge/dotnet/tooling/testing.md
+- from: 2026-11-24
+- updated: 2026-11-24
+- closed: 2026-12-02 · Ran 2026-12-02 on x64 in sdk:10.0.401 with clang 18.1.3: MSTest.Sdk 4.5.3 and TUnit 1.87.12 native test executables match dotnet test; dotnet watch test reruns in MTP mode; recorded in tooling/testing.md. Windows: AOT publish fails without the C++ linker, test runs blocked by Smart App Control.
+- note: Requires: the pinned test packages re-restored into a lab NUGET_PACKAGES folder (the 2026-11-24 lab folder is in a session scratchpad and will not persist: MSTest/MSTest.Sdk 4.5.3, TUnit 1.87.12, xunit.v3 4.0.3); the ILCompiler runtime pack, which the Homebrew SDK ships under packs/runtime.osx-arm64.Microsoft.DotNet.ILCompiler/10.0.12 (check before downloading); LIBRARY_PATH=/opt/homebrew/opt/openssl@3/lib:/opt/homebrew/lib for the native link; V's OK for any new download.
+
+### T-23 dotnet: measure DATAS on Linux
+- status: done
+- priority: low
+- next: Rerun the Server GC probes from knowledge/dotnet/runtime/garbage-collection.md with DATAS on and off (DOTNET_GCDynamicAdaptationMode=1/0) in a Linux container, where GC regions are enabled, and add the heap-count and memory numbers next to the macOS result (DATAS has no effect on macOS because regions are off there)
+- from: 2026-11-24
+- closed: 2026-12-02 · Ran 2026-12-02 in linux/amd64 sdk:10.0.401 and sdk:11.0 (--cpus 8), DATAS on/off, two repetitions; heap counts, gen0 counts and peak committed memory recorded in runtime/garbage-collection.md. Windows host row blocked by Smart App Control.
+- note: Requires: the already-pulled mcr.microsoft.com/dotnet/sdk:11.0 image for .NET 11 (offline); for .NET 10 numbers, the sdk:10.0 image (about 900 MB download, V's OK). Give the container several CPUs (docker run --cpus 8).
+
+### T-22 dotnet: C# 15 static interface members on an older runtime
+- status: done
+- priority: low
+- next: Compile a C# 15 interface with non-virtual static members against net9.0 or net8.0 in the sdk:11.0 container and run it on that runtime; add the result to knowledge/dotnet/platform/csharp-and-dotnet-versions.md (the seventh C# 15 feature) and the generics docs
+- from: 2026-11-24
+- closed: 2026-12-02 · Ran 2026-12-02 in linux/amd64 sdk:11.0: net9.0/net8.0 compile at C# 13/12 and 15 and run on runtime 9.0.23/8.0.34; netstandard2.0 needs C# 15 (CS9327 at 14), static abstract/virtual still CS8919; recorded in csharp-and-dotnet-versions.md and generic-math.md. .NET Framework run blocked by Smart App Control.
+- note: Requires: an older runtime and its targeting pack inside the container (for example net8.0 via dotnet-install or the sdk:8.0 image; a download, V's OK). The sdk:11.0 image (digest sha256:2794448a…) is already pulled.
+
+### T-101 dotnet: re-run the labs that need NuGet packages
+- status: done
+- next: With V's OK to download from nuget.org: run the xUnit lab of knowledge/dotnet/best-practices/testing.md (xunit.v3 4.0.3, Microsoft.Extensions.TimeProvider.Testing 10.11.1), and the HybridCache (caching.md), TensorPrimitives (performance/simd-and-vectorization.md) and FakeTimeProvider probes the 2026-12-02 review cut out; compare with each doc and record the run in its References
+- from: 2026-12-02
+- closed: 2026-12-02 · Ran 2026-12-02 on x64: xUnit lab, HybridCache, TensorPrimitives and FakeTimeProvider probes in mcr.microsoft.com/dotnet/sdk:10.0.401 (Linux container on Windows 11); all matched the docs; recorded in best-practices/testing.md, caching.md, simd-and-vectorization.md, dates-times-and-time-zones.md. Windows host: builds only, runs blocked by Smart App Control. x64 SIMD timings wait for a quiet machine.
 
 ### T-89 dotnet best practices: push kb/dotnet-best-practices and open its PR
 - status: done

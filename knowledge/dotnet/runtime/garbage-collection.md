@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: dotnet/runtime
 status: verified
-applies-to: [".NET 10 (runtime 10.0.12)", "C# 14"]
-last-verified: 2026-11-24
-last-updated: 2026-11-24
+applies-to: [".NET 10 (runtime 10.0.12)", "C# 14", "macOS 26.1 arm64 lab", "DATAS: .NET 10.0.12 and 11.0.0 on x64, Linux containers on Windows 11"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [dotnet, gc, garbage-collector, generations, large-object-heap, pinned-object-heap, server-gc, background-gc, datas, latency-mode, no-gc-region, weak-reference, write-barrier]
 ranked-sources: true
 ---
@@ -13,7 +13,7 @@ ranked-sources: true
 # The .NET garbage collector
 
 ## Summary
-**TL;DR:** The GC (garbage collector) hands out memory by bumping a pointer inside a per-thread chunk, and reclaims it by finding everything still reachable from roots (statics, stack variables, registers, handles) and compacting the survivors. Objects start in generation 0; survivors move to 1 and then 2, and collecting a generation also collects the younger ones, so short-lived objects are cheap and long-lived ones are scanned rarely. Objects of 85,000 bytes or more go to the large object heap, which is collected only with generation 2: one extra byte per buffer turned 0 full collections into 540 in the lab. Workstation GC (the default) uses one heap; Server GC uses one heap per core and a much larger allocation budget; DATAS (dynamic adaptation to application sizes), on by default for Server GC since .NET 9, shrinks that heap to fit the app, but not on macOS.
+**TL;DR:** The GC (garbage collector) hands out memory by bumping a pointer inside a per-thread chunk, and reclaims it by finding everything still reachable from roots (statics, stack variables, registers, handles) and compacting the survivors. Objects start in generation 0; survivors move to 1 and then 2, and collecting a generation also collects the younger ones, so short-lived objects are cheap and long-lived ones are scanned rarely. Objects of 85,000 bytes or more go to the large object heap, which is collected only with generation 2: one extra byte per buffer turned 0 full collections into 540 in the lab. Workstation GC (the default) uses one heap; Server GC uses one heap per core and a much larger allocation budget; DATAS (dynamic adaptation to application sizes), on by default for Server GC since .NET 9, shrinks that heap to fit the app, but not on macOS. In an x64 Linux container it did: with one thread allocating, Server GC committed at most 4–33 MB with DATAS and 62–134 MB without it ✅[^lab-x64].
 **Use this when:** a process collects too often or uses more memory than expected, you see generation-2 collections in counters, you choose between workstation and server GC or tune `runtimeconfig` knobs, or you consider `GC.Collect`, latency modes, no-GC regions or weak references.
 **Not this doc:** finalizers, `IDisposable` and `SafeHandle` → `dotnet/errors-and-resources/disposal-and-finalization.md`; what one object costs in bytes and when boxing allocates → `dotnet/runtime/object-layout-and-boxing.md`; finding and removing allocations → `dotnet/performance/measuring-and-reducing-allocations.md`; the JIT (just-in-time compiler) → `dotnet/runtime/jit-tiering-and-aot.md`.
 
@@ -63,7 +63,21 @@ Console.WriteLine($" {GC.GetGeneration(new byte[84_975])} {GC.GetGeneration(new 
 7. **Large and pinned objects.** An object of 85,000 bytes or more goes to the large object heap (LOH), which is logically part of generation 2 and is swept rather than compacted unless you set `GCSettings.LargeObjectHeapCompactionMode` or run under a hard memory limit ✅[^gc-fund]. Allocating there consumes the LOH's own budget, and exceeding either the LOH or the generation-2 budget triggers a generation-2 collection ✅[^gc-loh]. The threshold is `System.GC.LOHThreshold` (only values above 85,000 are allowed) ✅[^rc-gc]. `GC.AllocateArray<T>(length, pinned: true)` allocates an array that the GC will not move ✅[^api-gc]; it lives in the pinned object heap (POH), the third heap next to the small object heap and the LOH ✅[^rc-gc], and the lab reported generation 2 for it ✅[^lab].
 8. **Physical layout: regions, except on macOS.** Since .NET 7 the 64-bit GC on Windows and Linux manages memory in regions (4 MB each for small objects) instead of segments ✅[^rc-gc]; the .NET 10 GC source turns regions off for macOS builds ✅[^src-gcpriv].
 9. **Flavours.** Workstation GC is the default for standalone apps and collects on the thread that triggered it; Server GC gives each logical CPU its own heap and dedicated GC thread, collects in parallel, and can be resource-heavy when many processes use it on one machine; for hosted apps, such as those hosted by ASP.NET, the host chooses the default ✅[^gc-ws]. Background GC is on by default: generation-2 collections run on a dedicated thread while generation-0 and -1 (foreground) collections can still happen ✅[^gc-bg]. The switches are `System.GC.Server` / `ServerGarbageCollection` / `DOTNET_gcServer` and `System.GC.Concurrent` / `ConcurrentGarbageCollection` / `DOTNET_gcConcurrent` ✅[^rc-gc].
-10. **DATAS.** Dynamic adaptation to application sizes keeps the heap roughly proportional to the long-lived data: it starts Server GC with one heap and adds or removes heaps as needed; it was opt-in in .NET 8 and is on by default since .NET 9 ✅[^gc-datas]. Without a `ConserveMemory` setting it uses 5 ✅[^rc-gc]. In the .NET 10 source, changing the heap count exists only with regions and multiple heaps ✅[^src-gcpriv], so on macOS the setting has no effect (Edge cases).
+10. **DATAS.** Dynamic adaptation to application sizes keeps the heap roughly proportional to the long-lived data: it starts Server GC with one heap and adds or removes heaps as needed; it was opt-in in .NET 8 and is on by default since .NET 9 ✅[^gc-datas]. Without a `ConserveMemory` setting it uses 5 ✅[^rc-gc]. In the .NET 10 source, changing the heap count exists only with regions and multiple heaps ✅[^src-gcpriv], so on macOS the setting has no effect (Edge cases). In x64 Linux containers, where regions are on ✅[^rc-gc], the setting changed the heap count, the collection count and the committed memory. A probe ran three allocation phases, each twice per configuration, with 8 CPUs given to the container; per phase it counted generation-0 collections, sampled `GC.GetGCMemoryInfo().TotalCommittedBytes` for the peak, and read the heap count from the runtime's `GCGlobalHeapHistory` events ✅[^lab-x64]:
+
+    | Phase | GC | .NET 10.0.12: gen0 GCs · peak committed · heaps | .NET 11.0.0: gen0 GCs · peak committed · heaps |
+    |---|---|---|---|
+    | A: 200 MB of 32-byte objects, 1 thread | Workstation | 33 · 7 MB · 1 | 33 · 7 MB · 1 |
+    | A | Server, DATAS on | 29–51 · 7–15 MB · 1, growing to 2–5 | 79 · 4 MB · 1 |
+    | A | Server, DATAS off | 3 · 62 MB · 8 | 3 · 62 MB · 8 |
+    | B: 2 GiB of 32-byte objects, 1 thread, the last 100,000 kept alive | Workstation | 343 · 11 MB · 1 | 343 · 11 MB · 1 |
+    | B | Server, DATAS on | 99–133 · 28–33 MB · up to 8 | 426–429 · 10 MB · 1 |
+    | B | Server, DATAS off | 19–20 · 126–134 MB · 8 | 19 · 134 MB · 8 |
+    | C: 8 threads, 256 MiB each, the same window per thread | Workstation | 354–355 · 285–540 MB · 1 | 350–351 · 459–720 MB · 1 |
+    | C | Server, DATAS on | 57–70 · 130–176 MB · 8 | 48–81 · 210–339 MB · 1, growing to 8 |
+    | C | Server, DATAS off | 4 · 739–757 MB · 8 | 4 · 735–748 MB · 8 |
+
+    "DATAS on" covers both the default and `DOTNET_GCDynamicAdaptationMode=1`, which gave the same picture; `0` turned it off. With DATAS, Server GC started with one heap and collected far more often in a smaller heap; .NET 11 kept one heap while a single thread allocated, where .NET 10 added heaps. Without DATAS it used one heap per CPU from the start ✅[^lab-x64].
 11. **Latency modes.** `GCSettings.LatencyMode` is `Interactive` by default, `Batch` when background GC is off; `LowLatency` (workstation only) and `SustainedLowLatency` (needs background GC) suppress blocking generation-2 collections for a while ✅[^gc-latency]. `GC.TryStartNoGCRegion(size)` asks for a stretch with no collection at all: it may first run a full blocking collection to make room, calls cannot nest, and `GC.EndNoGCRegion` ends it ✅[^api-nogc].
 12. **Induced collections and weak references.** `GC.Collect` is meant for rare cases such as just after a large amount of memory stopped being used; `GCCollectionMode.Optimized` lets the GC skip an unproductive collection ✅[^gc-induced]. A `WeakReference<T>` lets the GC collect its target while code can still try to get it back; short weak references clear at collection, long ones survive finalization, and they are not worth it for small objects ✅[^gc-weak]. Finalizable objects are kept alive through the finalization queue ✅[^gc-fund]; their lifecycle is in `dotnet/errors-and-resources/disposal-and-finalization.md`.
 
@@ -76,12 +90,14 @@ Twenty thousand temporary byte buffers, about 1.7 GB in total, allocated in a lo
 | 2 | `new byte[84_976]` | 85,000 bytes | 2 (LOH) | 540 | 540 | 540 | 70–96 ms |
 | 3 | `ArrayPool<byte>.Shared.Rent(84_976)` and `Return` | the pool hands out a 131,072-byte array, reused | — | 0 | 0 | 0 | under 1 ms |
 
-Step 2 crossed the LOH threshold by one byte: every allocation now consumed the LOH budget, each exhausted budget triggered a generation-2 collection, and `CollectionCount(0)` and `(1)` rose with it because a full collection also collects the younger generations (How it works 3, 7). Step 3 allocated once and reused the array. The same probe's other numbers: 200 MB of 32-byte objects caused 23 generation-0 collections under workstation GC and 2 under `DOTNET_gcServer=1`, whose generation-0 budget (`GCGen0MaxBudget` in `GC.GetConfigurationVariables()`) was 209,715,200 bytes (200 MiB) instead of 8 MiB ✅[^lab].
+Step 2 crossed the LOH threshold by one byte: every allocation now consumed the LOH budget, each exhausted budget triggered a generation-2 collection, and `CollectionCount(0)` and `(1)` rose with it because a full collection also collects the younger generations (How it works 3, 7). Step 3 allocated once and reused the array. The same probe's other numbers: 200 MB of 32-byte objects caused 23 generation-0 collections under workstation GC and 2 under `DOTNET_gcServer=1`, whose generation-0 budget (`GCGen0MaxBudget` in `GC.GetConfigurationVariables()`) was 209,715,200 bytes (200 MiB) instead of 8 MiB ✅[^lab]. On the x64 Intel Core i7-10750H, in a Linux container, the same 200 MB took 33 generation-0 collections under workstation GC, whose `GCGen0MaxBudget` there was 6,291,456 bytes (6 MiB), and 3 under Server GC with DATAS off, with the same 200 MiB budget ✅[^lab-x64].
 
 ## Edge cases
 | Case | What happens | Why |
 |---|---|---|
 | Server GC with DATAS on or off, on macOS | Identical results in the lab: 20 generation-0 collections and about 830 MB peak committed memory either way, against 36 MB under workstation GC; `GetConfigurationVariables()` still reported `GCDynamicAdaptationMode=1` ✅[^lab] | DATAS needs a dynamic heap count, which the GC builds only with regions, and regions are off for macOS ✅[^src-gcpriv]; the DATAS page does not mention the platform limit ✅[^gc-datas] |
+| Server GC with DATAS on or off, in an x64 Linux container | Different results: with one allocating thread, DATAS kept 1–8 heaps, 29–429 generation-0 collections and at most 4–33 MB committed, against 8 heaps, 3–20 collections and 62–134 MB without it (How it works 10) ✅[^lab-x64] | Regions are on for 64-bit Linux ✅[^rc-gc], so the heap count can change ✅[^src-gcpriv] |
+| The same probe on the Windows 11 host | Not run: with `DOTNET_gcServer=1`, `dotnet gcdatas.dll` failed with `FileLoadException` 0x800711C7, "An Application Control policy has blocked this file" ✅[^lab-x64] | Smart App Control blocks unknown, unsigned code ✅[^sac], and a locally built probe is both |
 | `GC.Collect()` with a big live heap | 0.1 ms with an empty heap, about 7 ms with 1 million live arrays, about 15 ms with 2 million ✅[^lab] | A full blocking collection marks every live object ✅[^gc-fund] |
 | `TryStartNoGCRegion(16 MB)` | Returned `true`, ran 1 collection itself, then 12 MB of allocations caused 0 collections; a second `EndNoGCRegion()` threw `InvalidOperationException`; `TryStartNoGCRegion(long.MaxValue)` threw `ArgumentOutOfRangeException` ✅[^lab] | It may collect first to commit the memory, and the size must fit the ephemeral space ✅[^api-nogc] |
 | `SustainedLowLatency` with `DOTNET_gcConcurrent=0` | The mode stayed `Batch` ✅[^lab] | The mode needs background GC ✅[^gc-latency] |
@@ -94,7 +110,7 @@ Step 2 crossed the LOH threshold by one byte: every allocation now consumed the 
 |---|---|---|
 | Workstation GC (default) | Small heap, one GC thread; 36 MB peak in the DATAS probe ✅[^lab] | Collections run on the allocating thread and more often |
 | Server GC | Parallel collections, fewer of them, high throughput ✅[^gc-ws] | Heaps and threads per core; 830 MB peak in the same probe ✅[^lab]; heavy when many processes share a machine ✅[^gc-ws] |
-| Server GC + DATAS (Windows, Linux) | Heap follows the live data size ✅[^gc-datas] | More generation-0 and -1 collections, slightly lower peak throughput ✅[^gc-datas] |
+| Server GC + DATAS (Windows, Linux) | Heap follows the live data size ✅[^gc-datas]; 130–339 MB peak instead of 735–757 MB for eight allocating threads in the x64 Linux probe ✅[^lab-x64] | More generation-0 and -1 collections, slightly lower peak throughput ✅[^gc-datas]; 48–81 generation-0 collections instead of 4 in the same phase ✅[^lab-x64] |
 | `System.GC.ConserveMemory` 1–9 | Smaller heap; the LOH is compacted when fragmented ✅[^rc-gc] | More frequent collections, possibly longer pauses ✅[^rc-gc] |
 | `GC.Collect()` by hand | Memory back right after a known peak ✅[^gc-induced] | A full blocking pause that grows with the live heap |
 
@@ -105,10 +121,11 @@ Step 2 crossed the LOH threshold by one byte: every allocation now consumed the 
 - Test weak-reference and "object is collected" logic in a separate non-inlined method on a Release build.
 
 ## Verification status
-- Verified: 62 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-24
+- Verified: 74 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64) where every behaviour marked with this note ran on 2026-11-24. [^lab]
+- `dotnet/lab-setup.md` (Step 13's container method), x64 runs on 2026-12-02 — a new file-based app `gcdatas.cs` (three allocation phases of `new byte[8]`, 32-byte objects; an in-process `EventListener` on `Microsoft-Windows-DotNETRuntime` with the GC keyword reading `NumHeaps` from each `GCGlobalHeapHistory` event; a thread sampling `GC.GetGCMemoryInfo().TotalCommittedBytes` every millisecond), built with `-c Release` and run with `dotnet gcdatas.dll` under no setting (workstation GC), `DOTNET_gcServer=1`, `DOTNET_gcServer=1 DOTNET_GCDynamicAdaptationMode=1` and `DOTNET_gcServer=1 DOTNET_GCDynamicAdaptationMode=0`, twice each, with `docker run --cpus 8 --memory 8g --network none`, in `mcr.microsoft.com/dotnet/sdk:10.0.401` (runtime 10.0.12, Ubuntu 24.04.5) and `mcr.microsoft.com/dotnet/sdk:11.0` (SDK 11.0.100, runtime 11.0.0, Ubuntu 26.04.1), both linux/amd64. Machine: x64, Linux containers on Windows 11 Pro 10.0.26300 (Docker Desktop 29.9.2, 12 CPUs and 15.5 GB given to its Linux virtual machine) on an ASUS ROG Strix G512LI with an Intel Core i7-10750H (6 cores, 12 threads) and 31.8 GB of RAM; the macOS lab ran arm64. Other jobs shared the machine, and DATAS adapts to the GC cost it measures, so heap counts under DATAS varied between repetitions; ranges cover both runs. The same app, built on the Windows 11 host with SDK 10.0.401, could not run there (Smart App Control). [^lab-x64]
 - [Fundamentals of garbage collection](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/fundamentals) — Microsoft, living. Rank 1. Backs: pointer-bump allocation; triggers; generations and promotion; roots; JIT-dependent stack reporting; phases; thread suspension; LOH threshold and compaction. [^gc-fund]
 - [Workstation and server garbage collection](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/workstation-server-gc) — Microsoft, living. Rank 1. Backs: the two flavours, threads and heaps per CPU, the single-CPU rule, many-process contention. [^gc-ws]
 - [Background garbage collection](https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/background-gc) — Microsoft, living. Rank 1. Backs: generation-2 collections in the background with foreground ephemeral collections. [^gc-bg]
@@ -123,6 +140,7 @@ Step 2 crossed the LOH threshold by one byte: every allocation now consumed the 
 - [What's new in the .NET 10 runtime](https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/runtime) — Microsoft, 2025. Rank 1. Backs: write barriers; the new Arm64 write-barrier default and its pause gains. [^wn10]
 - [Garbage Collection Design (Book of the Runtime)](https://github.com/dotnet/runtime/blob/main/docs/design/coreclr/botr/garbage-collection.md) — Maoni Stephens, .NET runtime team, 2015. Rank 1. Backs: allocation contexts and quantum; zeroing; budgets; cards; plan phase. [^botr-gc]
 - [gcpriv.h (release/10.0)](https://github.com/dotnet/runtime/blob/release/10.0/src/coreclr/gc/gcpriv.h) — .NET runtime team, 2025. Rank 1. Backs: regions disabled for macOS builds; dynamic heap count only with regions and multiple heaps. [^src-gcpriv]
+- [Smart App Control](https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/overview) — Microsoft, updated 2026-09-30. Rank 1. Backs: Edge cases (unknown, unsigned code is blocked). [^sac]
 
 ## Related
 - `dotnet/errors-and-resources/disposal-and-finalization.md` — finalizers, the finalization queue and `SafeHandle`.
