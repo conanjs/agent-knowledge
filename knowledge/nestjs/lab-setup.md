@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: how-to
 topic: nestjs
 status: verified
-applies-to: ["NestJS 12.6.3 (@nestjs/core, @nestjs/common, @nestjs/platform-express, @nestjs/platform-fastify)", "Node.js 24.22.1", "TypeScript 6.0.3, CommonJS output", "macOS 26.1 arm64; Docker Engine 29.8.2", "PostgreSQL 17.12 and Redis 7.4.12 containers", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["NestJS 12.6.3 (@nestjs/core, @nestjs/common, @nestjs/platform-express, @nestjs/platform-fastify)", "Node.js 24.22.1", "TypeScript 6.0.3, CommonJS output", "macOS 26.1 arm64; Docker Engine 29.8.2", "PostgreSQL 17.12 container", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [nestjs, lab, typescript, commonjs, esm, require-esm, postgresql, docker, practice]
 ranked-sources: true
 ---
@@ -13,16 +13,16 @@ ranked-sources: true
 # Run NestJS 12 examples in a local lab
 
 ## Summary
-**TL;DR:** The `nestjs/` docs run their examples as small TypeScript programs ("probes") compiled with `tsc` to CommonJS and run with `node`. NestJS 12 ships its packages as ES modules only, and a CommonJS program loads them through Node.js's `require(esm)`, which needs Node.js 20.19+, 22.12+ or later ✅[^migration]. Each probe starts a Nest application on a random port, sends requests with `fetch`, prints what it saw, and closes the application; database probes use a PostgreSQL container.
+**TL;DR:** The `nestjs/` docs run their examples as small TypeScript programs ("probes") compiled with `tsc` to CommonJS and run with `node`. NestJS 12 ships its packages as ES modules only, and a CommonJS program loads them through Node.js's `require(esm)`, which needs Node.js 20.19+, 22.12+ or later ✅[^migration]. Most probes start a Nest application on a random port, send requests with `fetch`, print what they saw, and close the application; the dependency-injection probe builds an application context without HTTP, the scheduled-job probes let timers fire instead of sending requests, and database probes use a PostgreSQL container.
 **Use this when:** you want to reproduce a result quoted in a `nestjs/` doc, or check a NestJS behaviour yourself before you rely on it.
 **Not this doc:** what changed between NestJS 11 and 12 → `nestjs/versions-and-migration.md`; the order to read the docs in → `nestjs/learning-path.md`.
 
 ## Goal & prerequisites
-**End state:** `node dist/<area>/probe-smoke.js` prints the Node.js, NestJS and TypeScript versions and `200 {"msg":"hello"}`.
+**End state:** `node dist/probe-smoke.js` prints `200 {"msg":"hello"}`, and `dist/probe-smoke.js` is CommonJS output.
 
 **Needs:**
 - Node.js 24.22.1 (any 24.x from 24.9 also loads the ESM-only packages under Jest; see Troubleshooting) and npm.
-- Docker, only for the probes that use PostgreSQL or Redis.
+- Docker, only for the probes that use PostgreSQL.
 - Network access once, for `npm install`.
 
 Terms used below:
@@ -35,7 +35,7 @@ Terms used below:
    $ npm install --save-exact @nestjs/core@12.6.3 @nestjs/common@12.6.3 @nestjs/platform-express@12.6.3 reflect-metadata@0.2.2 rxjs@7.8.2
    $ npm install --save-exact --save-dev typescript@6.0.3 @types/node@24.19.4
    ```
-2. **Compile to CommonJS with decorator metadata.** The lab uses the `compilerOptions` of the ESM project that `nest new` generates ✅[^migration], with `"types": ["node"]` and no `"type": "module"` in `package.json`, so `"module": "nodenext"` emits CommonJS ✅[^lab]. `experimentalDecorators` and `emitDecoratorMetadata` must stay on: Nest reads constructor parameter types from the metadata TypeScript emits ✅[^docs-providers].
+2. **Compile to CommonJS with decorator metadata.** The lab uses a subset of the `compilerOptions` of the ESM project that `nest new` generates ✅[^migration], with `rootDir` set to `./src`, `"types": ["node"]` and no `"type": "module"` in `package.json`, so `"module": "nodenext"` emits CommonJS ✅[^lab]. `experimentalDecorators` and `emitDecoratorMetadata` must stay on: Nest reads constructor parameter types from the metadata TypeScript emits ✅[^docs-providers].
    ```json
    {
      "compilerOptions": {
@@ -75,7 +75,7 @@ Terms used below:
    ```
 5. **Start a database for the database probes.** One PostgreSQL 17 container on its own port, one database per probe area ✅[^lab].
    ```console
-   $ docker run -d --name nestlab-pg -e POSTGRES_PASSWORD=lab -e POSTGRES_DB=lab -p 55491:5432 postgres:17
+   $ docker run -d --name nestlab-pg -e POSTGRES_PASSWORD=lab -e POSTGRES_DB=lab -p 55491:5432 postgres:17.12
    $ docker exec nestlab-pg psql -U postgres -d lab -c 'CREATE DATABASE lab_concurrency'
    ```
 6. **Run probes that need a second process with `fork`.** A replica (a second copy of the same application) is a second Node.js process; probes start two children with `child_process.fork` and compare what each did. Timing probes also put the server in a child process, so the client's own work does not run on the server's event loop ✅[^lab].
@@ -83,11 +83,11 @@ Terms used below:
 ## Verify
 | Check | Command | Expected output |
 |---|---|---|
-| Versions and module format | `node dist/probe-smoke.js` | `node v24.22.1 core 12.6.3 common 12.6.3 typescript 6.0.3`, then `module format of this file: CommonJS` ✅[^lab] |
-| The application answers | same run | `200 {"msg":"hello"}` ✅[^lab] |
-| PostgreSQL is up | `docker exec nestlab-pg psql -U postgres -d lab -tAc 'select version()'` | `PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on aarch64-unknown-linux-gnu, …` ✅[^lab] |
+| Module format | `grep -n -e '^"use strict"' -e 'exports, "__esModule"' dist/probe-smoke.js` | `1:"use strict";` and `11:Object.defineProperty(exports, "__esModule", { value: true });` (after the `__decorate` and `__metadata` helpers): CommonJS output ✅[^rerun] |
+| The application answers | `node dist/probe-smoke.js` | `200 {"msg":"hello"}` ✅[^lab] |
+| PostgreSQL is up | `docker exec nestlab-pg psql -U postgres -d lab -tAc 'select version()'` | `PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on <arch>-…`: `aarch64-unknown-linux-gnu` on the arm64 lab host ✅[^lab], `x86_64-pc-linux-gnu` on x86-64 ✅[^rerun] |
 
-The probes behind each `nestjs/` doc, all run on 2026-12-01 ✅[^lab]:
+The probes behind each `nestjs/` doc, all run on 2026-12-01 ✅[^lab]; only `probe-smoke` (Step 3) is published, and each doc below describes its own probe's setup and output:
 
 | Probe | What it shows | Used by |
 |---|---|---|
@@ -104,14 +104,14 @@ The probes behind each `nestjs/` doc, all run on 2026-12-01 ✅[^lab]:
 ## Troubleshooting
 | Symptom | Cause | Fix |
 |---|---|---|
-| `Error: Cannot find module '…/node_modules/typeorm/package.json.js'` when a probe reads `require('typeorm/package.json')` | TypeORM 1.1.3 lists only some paths in its package `exports`, and `package.json` is not one of them ✅[^lab] | Read the file by path: `JSON.parse(readFileSync(join('node_modules', 'typeorm', 'package.json'), 'utf8')).version` |
+| `Error: Cannot find module '…/node_modules/typeorm/package.json.js'` when a probe reads `require('typeorm/package.json')` | TypeORM 1.1.3's package `exports` maps every subpath it does not list through `"./*": { "require": "./*.js" }`, so `require('typeorm/package.json')` resolves to a `package.json.js` that does not exist ✅[^rerun] | Read the file by path: `JSON.parse(readFileSync(join('node_modules', 'typeorm', 'package.json'), 'utf8')).version` |
 | `ReferenceError: Cannot access 'BService' before initialization` while the file loads, before Nest prints anything | Two classes in one file name each other as constructor parameter types; with `emitDecoratorMetadata` and `target: ES2023`, the first class's metadata reads the second class before its declaration has run ✅[^lab] | Break the cycle, or move the classes to separate files and use `forwardRef()` (`nestjs/fundamentals/modules-and-dependency-injection.md`) |
 | `error TS7016: Could not find a declaration file for module 'pg'` | `pg` 8 ships no types ✅[^lab] | `npm install --save-dev --save-exact @types/pg@8.23.1` |
 | Jest fails with `ERR_REQUIRE_ASYNC_MODULE` on Nest 12 packages | Jest loads the ESM-only v12 packages only on Node.js 24.9 or later ✅[^migration] | Run tests on Node.js 24.9+, or use Vitest ✅[^migration] |
 | Throughput numbers jump between runs | The load generator shares the machine (and, unless the server is forked, the event loop) with the server | Fork the server, interleave the variants, repeat rounds and report the median; or measure server CPU time per request (`process.cpuUsage()` deltas) as `probe-request-context` does ✅[^lab] |
 
 ## Rollback
-Stop and remove the containers: `docker rm -f nestlab-pg nestlab-redis`. The lab folder holds nothing else outside `node_modules`.
+Stop and remove the container: `docker rm -f nestlab-pg`. The lab folder holds nothing else outside `node_modules`.
 
 ## Takeaways
 - Pin exact package versions in a lab, and print them at the start of every probe output.
@@ -119,10 +119,11 @@ Stop and remove the containers: `docker rm -f nestlab-pg nestlab-redis`. The lab
 - Measure timing with the server in its own process, several interleaved rounds, and a median.
 
 ## Verification status
-- Verified: 17 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 18 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
-- The NestJS lab of 2026-12-01: Node.js 24.22.1, TypeScript 6.0.3 emitting CommonJS, NestJS 12.6.3, macOS 26.1 arm64, PostgreSQL 17.12 and Redis 7.4.12 in Docker 29.8.2; probes and outputs described in this doc. [^lab]
+- The NestJS lab of 2026-12-01: Node.js 24.22.1, TypeScript 6.0.3 emitting CommonJS, NestJS 12.6.3, macOS 26.1 arm64, PostgreSQL 17.12 in Docker 29.8.2; probes and outputs described in this doc. The probe sources and raw outputs are not published, except `probe-smoke` (Step 3); each doc that cites a run describes the setup needed to rebuild it. [^lab]
+- The review re-run of 2026-12-02 on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H: Steps 1 to 5 as written, in `node:24.22.1-alpine` (sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53) and `postgres:17.12` (sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9). Results: `tsc` exit 0 and `dist/probe-smoke.js`; output `200 {"msg":"hello"}` and nothing else; the emitted file's line 1 is `"use strict";`, lines 2 to 10 hold the `__decorate` and `__metadata` helpers, and line 11 is `Object.defineProperty(exports, "__esModule", { value: true });` (so `head -c 120` shows only the first and the helpers); after `npm install --save-exact typeorm@1.1.3`, `node -e "require('typeorm/package.json')"` → `Cannot find module '/lab/node_modules/typeorm/package.json.js'`, with TypeORM 1.1.3's `exports` holding `"./*": { "import": "./*", "require": "./*.js" }`; `select version()` → `PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit`. [^rerun]
 - [Migration guide](https://docs.nestjs.com/migration-guide) — NestJS, living. Rank 1. Backs: ESM-only packages and `require(esm)` from Node.js 20.19 and 22.12; the ESM project's `compilerOptions`; Jest on Node.js 24.9+. [^migration]
 - [Providers](https://docs.nestjs.com/providers) — NestJS, living. Rank 1. Backs: constructor injection resolved from TypeScript type information. [^docs-providers]
 

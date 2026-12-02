@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: subtopic
 topic: nestjs/fundamentals
-last-updated: 2026-12-01
+last-updated: 2026-12-02
 ---
 
 # NestJS fundamentals
@@ -17,7 +17,7 @@ How a NestJS 12 application is put together: modules and their exports, how the 
 | [lifecycle-events.md](lifecycle-events.md) | concept | v12 hook order by module distance and hierarchy level, parallel levels, shutdown sequence, signals and `enableShutdownHooks()` | verified |
 
 ## References
-- [NestJS documentation: Fundamentals](https://docs.nestjs.com/fundamentals/custom-providers) — NestJS, living. Backs: subtopic scope.
+- [Custom providers](https://docs.nestjs.com/fundamentals/custom-providers) — NestJS, living. Backs: subtopic scope (the first page of the documentation's Fundamentals section).
 
 ## Related
 - `nestjs/request-pipeline/` — what happens to a request once the app runs.

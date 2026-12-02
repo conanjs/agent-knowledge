@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: nestjs
-last-updated: 2026-12-01
+last-updated: 2026-12-02
 ---
 
 # NestJS
@@ -12,7 +12,7 @@ NestJS 12, the Node.js server-side framework, written from the official document
 ## Docs
 | Doc | Type | Summary | Status |
 |---|---|---|---|
-| [learning-path.md](learning-path.md) | reference | Six reading stages, and a map of the 26 sections (190 entries) of the official documentation to these docs, with what is not covered yet | verified |
+| [learning-path.md](learning-path.md) | reference | Six reading stages, and a map of the 26 sections (192 entries) of the official documentation to these docs, with what is not covered yet | verified |
 | [lab-setup.md](lab-setup.md) | how-to | Run NestJS 12 probes compiled to CommonJS on Node.js 24 (`require(esm)`), with PostgreSQL in Docker; the list of probes behind every doc | verified |
 | [versions-and-migration.md](versions-and-migration.md) | reference | Release lines, Node.js floors for running and for the CLI, and every v11 → v12 change with what to do and whether the lab checked it | verified |
 | [best-practices.md](best-practices.md) | reference | Twenty-four practices (`NB-1` to `NB-24`) for modules, the pipeline, validation, lifecycle, concurrency and data, each with its evidence | verified |

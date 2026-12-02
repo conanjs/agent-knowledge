@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: nestjs/fundamentals
 status: verified
-applies-to: ["NestJS 12.6.3 (@nestjs/core, @nestjs/common, @nestjs/platform-express)", "Node.js 24.22.1 on macOS 26.1 (POSIX signals)", "TypeScript 6.0.3, CommonJS output", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["NestJS 12.6.3 (@nestjs/core, @nestjs/common, @nestjs/platform-express)", "Node.js 24.22.1 on macOS 26.1 (POSIX signals)", "Node.js 24.22.1 on Linux (node:24.22.1-alpine, linux/amd64; re-run 2026-12-02)", "TypeScript 6.0.3, CommonJS output", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [nestjs, lifecycle, onModuleInit, onApplicationBootstrap, shutdown, enableShutdownHooks, sigterm, graceful-shutdown]
 ranked-sources: true
 ---
@@ -27,13 +27,17 @@ Startup and shutdown work is ordered work: a repository must not run a query bef
 ```ts
 @Injectable()
 class DbPool implements OnModuleInit, OnApplicationShutdown {
-  async onModuleInit() { await this.connect(); }                 // awaited before dependents init
-  async onApplicationShutdown(signal?: string) { await this.end(); } // after the HTTP server closed
+  private readonly pool = new Pool();                                  // for example pg's Pool
+  async onModuleInit() { await this.pool.query('SELECT 1'); }         // awaited before dependents init
+  async onApplicationShutdown(signal?: string) { await this.pool.end(); } // after the HTTP server closed
 }
 // main.ts
-const app = await NestFactory.create(AppModule);
-app.enableShutdownHooks();   // without this, SIGTERM runs no hook
-await app.listen(3000);
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  app.enableShutdownHooks();   // without this, SIGTERM runs no hook
+  await app.listen(3000);
+}
+bootstrap();
 ```
 
 ## How it works
@@ -45,8 +49,8 @@ Three actors take part:
 1. **Order of modules.** Nest calls `onModuleInit()` and `onApplicationBootstrap()` module by module, ordered by distance from the root module in the import graph: the most deeply imported modules (and global modules) first, the root module last; each module's hooks are awaited before the next module, and shutdown hooks run in reverse ✅[^docs-lifecycle].
 2. **Order inside a module (v12).** Hooks are called by component hierarchy level ✅[^migration]. The injector gives each instance a level one higher than its deepest constructor or property dependency ✅[^src-injector]; `onModuleInit` runs level by level in ascending order with `Promise.all` inside a level, then the module class itself ✅[^src-init]. `onModuleDestroy` runs the levels in descending order with `Promise.allSettled` and logs rejected hooks instead of stopping ✅[^src-destroy].
 3. **Init then bootstrap.** All `onModuleInit()` hooks of all modules finish before the first `onApplicationBootstrap()` runs ✅[^src-context][^lab].
-4. **Shutdown sequence.** On `close()` or a signal, the context waits for a still-running initialization, then runs `onModuleDestroy()` for all modules, `beforeApplicationShutdown(signal)`, closes the servers (`dispose()`), and runs `onApplicationShutdown(signal)`; a second signal during shutdown waits for the same sequence instead of starting another ✅[^src-context]. In an HTTP application `dispose()` closes the WebSocket, microservice and HTTP servers ✅[^src-app].
-5. **Signals.** `enableShutdownHooks()` listens to the signals you pass, or to all values of `ShutdownSignal` when you pass none ✅[^src-context]. After the sequence, Nest re-sends the same signal to its own process (`process.kill(process.pid, signal)`), or calls `process.exit(0)` when you pass `{ useProcessExit: true }` ✅[^src-context]. The re-sent signal finds no listener (Nest removed them), so Node.js's default handling ends the process; on non-Windows platforms the default for `SIGTERM` and `SIGINT` exits with code 128 + signal number, and installing a listener removes that default ✅[^node-signals].
+4. **Shutdown sequence.** On `close()` or a signal, the context waits for a still-running initialization, calls the HTTP adapter's `beforeClose()`, then runs `onModuleDestroy()` for all modules, `beforeApplicationShutdown(signal)`, closes the servers (`dispose()`), and runs `onApplicationShutdown(signal)` ✅[^src-context][^src-app]. With the application option `return503OnClosing: true`, new requests get `503 Service Unavailable` from `beforeClose()` on while requests in flight finish; without it (the default) the server keeps answering new requests normally during `onModuleDestroy()` and `beforeApplicationShutdown()` ✅[^src-options][^src-express][^src-context][^rerun]. A second signal during a signal-triggered shutdown is ignored, and a signal that arrives during an explicit `close()` (or a `close()` during a signal shutdown) awaits the same sequence instead of starting another ✅[^src-context]. In an HTTP application `dispose()` closes the WebSocket, microservice and HTTP servers ✅[^src-app].
+5. **Signals.** `enableShutdownHooks()` listens to the signals you pass, or to all values of `ShutdownSignal` when you pass none ✅[^src-context]. After the sequence, Nest removes its own listeners and re-sends the same signal to its own process (`process.kill(process.pid, signal)`), or calls `process.exit(0)` when you pass `{ useProcessExit: true }` ✅[^src-context]. When no other listener for that signal is left, the re-sent signal ends the process through Node.js's default handling; installing a listener removes that default ✅[^node-signals]. So if another library still listens to the signal and something keeps the event loop alive, the process keeps running after the hooks ✅[^node-signals][^rerun]. Node.js documents the default for `SIGTERM` and `SIGINT` on non-Windows platforms as exiting with code 128 + signal number ✅[^node-signals]; a parent process sees exit code `null` and signal `SIGTERM` (ended by the signal), and a shell reports 143, which is 128 + 15 ✅[^lab][^rerun].
 6. **What is excluded.** Request-scoped classes get no lifecycle hooks ✅[^docs-lifecycle]. On Windows, `SIGTERM` never works, `SIGINT` does ✅[^docs-lifecycle].
 
 ## Worked example
@@ -56,7 +60,7 @@ Three modules: `CoreModule` (providers `DbPool`, `Clock`), `OrdersModule` (impor
 |---|---|---|
 | 155 ms | `DbPool.onModuleInit start`, `Clock.onModuleInit start` | Deepest module first; both on level 1, run together |
 | 176 ms | both end; `CoreModule(class).onModuleInit` starts | Module class after its providers |
-| 198 → 261 ms | `OrderRepo`, then `OrderService`, then `OrderController`, 21 ms apart | Levels 1, 2, 3 of `OrdersModule`, one after another |
+| 198 → 261 ms | `OrderRepo`, then `OrderService`, then `OrderController`, 21 ms apart | Levels 2, 3, 4, one after another: a level counts dependencies in any module, and `OrderRepo` sits one above `DbPool` (level 1) ✅[^src-injector][^rerun] |
 | 261 → 304 ms | `OrdersModule(class)`, then `AppModule(class)` | Root module last |
 | 304 ms | eight `onApplicationBootstrap` calls, same module and level order | Bootstrap starts only after every init finished |
 | 308 ms | `app.close()`: `onModuleDestroy` on `AppModule(class)`, `OrderController`, `OrderService`, `OrderRepo`, `OrdersModule(class)`, `DbPool`, `Clock`, `CoreModule(class)` | Modules reversed; levels descending; module class last |
@@ -78,21 +82,24 @@ The same application with `enableShutdownHooks()` and `process.kill(process.pid,
 ## Takeaways
 - Call `app.enableShutdownHooks()` in every service that runs under a process manager or container platform. [rule-candidate]
 - Express a start order as a constructor dependency; never rely on registration order inside a module. [rule-candidate]
-- Release resources in `onApplicationShutdown()`, which runs after the HTTP server is closed; stop accepting work in `beforeApplicationShutdown()`.
+- Release resources in `onApplicationShutdown()`, which runs after the HTTP server is closed; stop accepting other work (queue consumers, timers) in `beforeApplicationShutdown()`. The HTTP server keeps answering new requests during the earlier hooks unless the app is created with `return503OnClosing: true`.
 - Keep hooks idempotent and bounded in time: a hook that never resolves stops the sequence.
 
 ## Verification status
-- Verified: 34 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 40 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `nestjs/lab-setup.md` — the NestJS 12.6.3 lab (Node.js 24.22.1, TypeScript 6.0.3, CommonJS output, macOS arm64) where every behaviour marked with this note ran on 2026-12-01; probe `probe-lifecycle`. [^lab]
+- `nestjs/lab-setup.md` — re-run on 2026-12-02 of `probe-lifecycle` plus three new probes, NestJS 12.6.3 in `node:24.22.1-alpine` (digest `sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53`) on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H. The container reported levels `DbPool=L1 Clock=L1` and `OrderRepo=L2 OrderService=L3 OrderController=L4`. A request sent 100 ms into `close()`, during a 500 ms `onModuleDestroy()`, got `200 {"ok":true}` by default and `503 Service Unavailable` with `return503OnClosing: true`. A child with one more `SIGTERM` listener and a `setInterval` ran its shutdown hooks and was still running 3 s after `SIGTERM`. A child without `enableShutdownHooks()` that sent itself `SIGTERM`: its parent saw exit code `null` and signal `SIGTERM`, and run from `sh` its exit status was 143. Timings not compared (shared machine). [^rerun]
 - [Lifecycle Events](https://docs.nestjs.com/fundamentals/lifecycle-events) — NestJS, living. Rank 1. Backs: module order by distance, awaited hooks, reverse shutdown, `enableShutdownHooks()`, request-scoped exclusion, Windows signals, listener warning. [^docs-lifecycle]
 - [Migration guide](https://docs.nestjs.com/migration-guide) — NestJS, living. Rank 1. Backs: hooks called by component hierarchy level in v12. [^migration]
 - [on-module-init.hook.ts (v12.6.3)](https://github.com/nestjs/nest/blob/v12.6.3/packages/core/hooks/on-module-init.hook.ts) — NestJS, 2026. Rank 1. Backs: ascending levels, `Promise.all` per level, module class last. [^src-init]
 - [on-module-destroy.hook.ts (v12.6.3)](https://github.com/nestjs/nest/blob/v12.6.3/packages/core/hooks/on-module-destroy.hook.ts) — NestJS, 2026. Rank 1. Backs: descending levels, `Promise.allSettled`, logged errors. [^src-destroy]
 - [injector.ts (v12.6.3)](https://github.com/nestjs/nest/blob/v12.6.3/packages/core/injector/injector.ts) — NestJS, 2026. Rank 1. Backs: hierarchy level = deepest dependency + 1. [^src-injector]
-- [nest-application-context.ts (v12.6.3)](https://github.com/nestjs/nest/blob/v12.6.3/packages/core/nest-application-context.ts) — NestJS, 2026. Rank 1. Backs: init before bootstrap, the shutdown sequence, signal listeners, re-sent signal, `useProcessExit`. [^src-context]
-- [nest-application.ts (v12.6.3)](https://github.com/nestjs/nest/blob/v12.6.3/packages/core/nest-application.ts) — NestJS, 2026. Rank 1. Backs: `dispose()` closes the socket, microservice and HTTP servers. [^src-app]
+- [nest-application-context.ts (v12.6.3)](https://github.com/nestjs/nest/blob/v12.6.3/packages/core/nest-application-context.ts) — NestJS, 2026. Rank 1. Backs: init before bootstrap, the shutdown sequence (the wait for a running initialization, then `prepareClose()` before the destroy hooks), a second signal ignored, `close()` and a signal sharing one sequence, signal listeners and their removal, re-sent signal, `useProcessExit`. [^src-context]
+- [nest-application.ts (v12.6.3)](https://github.com/nestjs/nest/blob/v12.6.3/packages/core/nest-application.ts) — NestJS, 2026. Rank 1. Backs: `prepareClose()` calls the HTTP adapter's `beforeClose()`; `dispose()` closes the socket, microservice and HTTP servers. [^src-app]
+- [nest-application-options.interface.ts (v12.6.3)](https://github.com/nestjs/nest/blob/v12.6.3/packages/common/interfaces/nest-application-options.interface.ts) — NestJS, 2026. Rank 1. Backs: `return503OnClosing` answers new requests with `503` during shutdown while in-flight requests complete; default `false`. [^src-options]
+- [express-adapter.ts (v12.6.3)](https://github.com/nestjs/nest/blob/v12.6.3/packages/platform-express/adapters/express-adapter.ts) — NestJS, 2026. Rank 1. Backs: `beforeClose()` sets the adapter's shutting-down flag, and with `return503OnClosing` a middleware answers `503 Service Unavailable` once that flag is set. [^src-express]
 - [Process: signal events (Node.js v24)](https://nodejs.org/docs/latest-v24.x/api/process.html#signal-events) — Node.js project, living. Rank 1. Backs: default `SIGTERM`/`SIGINT` handling and its removal by a listener. [^node-signals]
 
 ## Related

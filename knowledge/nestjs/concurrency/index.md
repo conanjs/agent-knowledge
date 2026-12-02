@@ -2,12 +2,12 @@
 schema: topic-index/v1
 kind: subtopic
 topic: nestjs/concurrency
-last-updated: 2026-12-01
+last-updated: 2026-12-02
 ---
 
 # NestJS concurrency and synchronization
 
-How to keep a NestJS 12 service correct when requests run concurrently and the service runs on several replicas: the event loop and shared singletons, per-request context with `AsyncLocalStorage`, getting one transaction to every repository, the database guards that settle races (constraints, atomic and conditional updates, row, version and advisory locks), and scheduled jobs on replicas. The deep dive follows one write operation through all layers; the five typed docs are distilled from it. `@nestjs/locks`, `@nestjs/idempotency` and `@nestjs/outbox` are covered from their official docs only, not run in the lab.
+How to keep a NestJS 12 service correct when requests run concurrently and the service runs on several replicas: the event loop and shared singletons, per-request context with `AsyncLocalStorage`, getting one transaction to every repository, the database guards that settle races (constraints, atomic and conditional updates, row, version and advisory locks), and scheduled jobs on replicas. The deep dive follows one write operation through all layers; the five typed docs are distilled from it. `@nestjs/locks`, `@nestjs/idempotency` and `@nestjs/outbox` are covered from their official docs only, not run in the lab. Not covered: concurrency concepts shared by every language (`concurrency/`) and PostgreSQL advisory locks in depth (`postgresql/advisory-locks.md`).
 
 ## Docs
 | Doc | Type | Summary | Status |
@@ -21,7 +21,7 @@ How to keep a NestJS 12 service correct when requests run concurrently and the s
 
 ## References
 - [Async Local Storage](https://docs.nestjs.com/recipes/async-local-storage) — NestJS, living. Backs: subtopic scope.
-- [PostgreSQL Documentation: Concurrency Control](https://www.postgresql.org/docs/17/mvcc.html) — PostgreSQL Global Development Group, living. Backs: subtopic scope.
+- [Chapter 13. Concurrency Control (PostgreSQL 17)](https://www.postgresql.org/docs/17/mvcc.html) — PostgreSQL Global Development Group, living. Backs: subtopic scope.
 
 ## Related
 - `concurrency/` — cross-language concurrency concepts.

@@ -4,8 +4,8 @@ type: concept
 topic: nestjs/concurrency
 status: verified
 applies-to: ["NestJS 12.6.3 (@nestjs/core, @nestjs/platform-express)", "Node.js 24.22.1", "TypeScript 6.0.3, CommonJS output", "PostgreSQL 17.12 via pg 8.23.1", "async-mutex 0.5.0", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [nestjs, concurrency, event-loop, singleton, race-condition, lost-update, mutex, replicas]
 derived-from: [nestjs/concurrency/synchronization-deep-dive.md]
 ranked-sources: true
@@ -14,7 +14,7 @@ ranked-sources: true
 # The NestJS concurrency model: one event loop, shared singletons, many replicas
 
 ## Summary
-**TL;DR:** A NestJS process runs all request handlers on one JavaScript thread, so two requests never execute JavaScript at the same instant, but they interleave at every `await` ✅[^node-loop][^lab]. Singletons are shared by every concurrent request ✅[^docs-scopes], so a read, an `await`, then a write on a singleton's field loses updates (100 concurrent increments left the counter at 1), and a per-request value in a field leaks to other requests (195 of 200 answers wrong) ✅[^lab]. A mutex inside the process fixes that process only: two processes guarded by their own mutex still lost 99 of 200 database increments ✅[^lab].
+**TL;DR:** A NestJS process runs all request handlers on one JavaScript thread, so two requests never execute JavaScript at the same instant, but they interleave at every `await` that waits for I/O or a timer ✅[^node-loop][^lab][^review-rerun]. Singletons are shared by every concurrent request ✅[^docs-scopes], so a read, an `await`, then a write on a singleton's field loses updates (100 concurrent increments left the counter at 1), and a per-request value in a field leaks to other requests (195 of 200 answers wrong) ✅[^lab]. A mutex inside the process fixes that process only: two processes guarded by their own mutex still lost about half of 200 database increments (101 of 200 survived in the lab run; the count varies from run to run) ✅[^lab][^review-rerun].
 **Use this when:** you write state into a provider, debug results that are wrong only under load, add a lock, or plan to run more than one instance of a service.
 **Not this doc:** per-request data without fields → `nestjs/concurrency/request-context-and-async-local-storage.md`; which database guard to use → `nestjs/concurrency/choosing-a-concurrency-guard.md`; the end-to-end story → `nestjs/concurrency/synchronization-deep-dive.md`; data races between threads in other languages → `concurrency/shared-state-and-data-races.md`.
 
@@ -50,7 +50,7 @@ Three actors decide what runs when:
 
 1. **One thread runs JavaScript.** Node.js runs JavaScript in the event loop, and uses a worker pool for some expensive tasks such as file I/O; while the event loop runs one callback, it cannot serve other clients ✅[^node-loop].
 2. **Nest shares almost everything.** Connection pools and singleton services are shared across incoming requests; Node.js does not use the thread-per-request model ✅[^docs-scopes].
-3. **Interleaving happens at `await`.** An async handler runs until its first `await`; the event loop then runs other ready callbacks, including other requests' handlers, before resuming it ✅[^lab]. Code with no `await` between a read and a write cannot be interleaved: the synchronous `count += 1` gave 100 of 100 ✅[^lab].
+3. **Interleaving happens at `await`s that wait.** An async handler runs until its first `await`; if the awaited promise is still pending (a query, a network call, a timer), the event loop runs other ready callbacks, including other requests' handlers, before resuming it ✅[^lab]. An `await` on an already-settled promise does not return to the event loop: read, `await Promise.resolve()`, write kept 100 of 100 increments, while awaiting `setImmediate` or a 0 ms timer kept 1 of 100 ✅[^review-rerun]. Code with no `await` between a read and a write cannot be interleaved: the synchronous `count += 1` gave 100 of 100 ✅[^lab].
 4. **An in-process mutex serializes one process.** `async-mutex`'s `runExclusive()` makes the second caller wait until the first callback's promise settles; 100 concurrent locked increments gave 100 ✅[^lab].
 5. **Replicas share only external state.** Two processes have two heaps and two mutexes. Anything both must agree on has to be decided by a shared system, usually the database: a single atomic `UPDATE`, a row lock, a unique constraint or an advisory lock ✅[^lab].
 
@@ -74,7 +74,7 @@ Three probes on NestJS 12.6.3: HTTP rows on the Express adapter, the two-process
 | Same value kept in a local variable | 200 concurrent `GET /local/userN` | 0 wrong | 0 wrong |
 | Same field, but the service is `Scope.REQUEST` | 200 concurrent requests | 0 wrong | 0 wrong; 200 controllers and 200 services constructed |
 | A 300 ms busy loop in one handler | `GET /fast` sent 30 ms after `GET /cpu`, server in its own process, 5 runs | `GET /fast` alone: median 1.5 ms | median 274.1 ms (271–277 ms) |
-| Two processes, each with its own `async-mutex`, 100 read-then-write increments each on one PostgreSQL row | 2 × 100 | 200 | 101 |
+| Two processes, each with its own `async-mutex`, 100 read-then-write increments each on one PostgreSQL row | 2 × 100 | 200 | 101 (one run; 100 to 120 in nine review re-runs ✅[^review-rerun]) |
 | Two processes, one atomic `UPDATE counters SET n = n + 1` | 2 × 100 | 200 | 200 |
 | Two processes, `SELECT … FOR UPDATE` then `UPDATE` in a transaction | 2 × 100 | 200 | 200 |
 
@@ -85,9 +85,9 @@ The blocked request waited about 270 ms, the rest of the 300 ms loop after it ar
 |---|---|---|
 | The docs call singletons "fully safe" | True for memory safety: two threads never touch one object ✅[^docs-scopes]. Not true for a read–`await`–write sequence: 1 of 100 increments survived ✅[^lab] | "Safe" there means no thread-level data race; interleaving at `await` is still possible ✅[^lab] |
 | A field set and read with no `await` in between | Correct ✅[^lab] | Synchronous code runs to completion ✅[^node-loop] |
-| A `Map` cache or counter in a singleton, several replicas | One independent copy per replica. Caches were not measured; the same separation showed in the two-process probe, where each process's mutex guarded only its own 100 increments (101 of 200) ✅[^lab] | Each process has its own memory |
+| A `Map` cache or counter in a singleton, several replicas | One independent copy per replica. Caches were not measured; the same separation showed in the two-process probe, where each process's mutex guarded only its own 100 increments (101 of 200 in the lab run) ✅[^lab] | Each process has its own memory |
 | CPU-heavy work in a handler (measured with a 300 ms busy loop) | Every request on that process waits ✅[^lab] | The event loop is blocked ✅[^node-loop] |
-| An in-process mutex as the guard for shared data | Serializes the callers of one process (100 of 100 on an in-memory counter) ✅[^lab]; stops protecting a database row as soon as a second process writes it (101 of 200) ✅[^lab] | A second process has its own mutex |
+| An in-process mutex as the guard for shared data | Serializes the callers of one process (100 of 100 on an in-memory counter) ✅[^lab]; stops protecting a database row as soon as a second process writes it (101 of 200 in the lab run) ✅[^lab] | A second process has its own mutex |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -95,7 +95,7 @@ The blocked request waited about 270 ms, the rest of the 300 ms loop after it ar
 | Stateless singletons, state in the database | Correct with any number of replicas | Every guarantee must be expressed in SQL or another shared store |
 | In-process mutex (`async-mutex`) | Simple; serializes one process ✅[^lab] | Useless across replicas ✅[^lab]; a slow holder delays every waiter |
 | Request scope for per-request fields | Correct per request ✅[^lab] | About 2.3× server CPU per request in the lab (`nestjs/fundamentals/injection-scopes.md`) |
-| Move CPU work to worker threads or a queue | Keeps the event loop responsive ✅[^node-loop] | Message passing and pool sizing |
+| Move CPU work off the event loop, to `worker_threads` ✅[^node-workers], a pool of child processes ✅[^node-loop] or a queue whose jobs run in other processes ✅[^docs-queues] | Keeps the event loop responsive ✅[^node-loop] | Message passing (objects are serialized) and pool sizing ✅[^node-loop] |
 
 ## Takeaways
 - Never keep per-request data in a singleton's fields; pass it as arguments or use `AsyncLocalStorage`. [rule-candidate]
@@ -104,13 +104,16 @@ The blocked request waited about 270 ms, the rest of the 300 ms loop after it ar
 - Keep CPU-heavy work off request handlers.
 
 ## Verification status
-- Verified: 25 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 31 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `nestjs/lab-setup.md` — the NestJS 12.6.3 lab (Node.js 24.22.1, TypeScript 6.0.3, CommonJS output, macOS arm64, PostgreSQL 17.12) where every behaviour marked with this note ran on 2026-12-01; probes `probe-singleton-races`, `probe-blocking`, `probe-two-processes`. [^lab]
+- Local review re-run, 2026-12-02, on a shared Windows 11 x64 host (Docker linux/amd64, Intel i7-10750H): probes rebuilt from this doc's descriptions, compiled with TypeScript 6.0.3 under the lab's `tsconfig.json` and run in `node:24.22.1-bookworm-slim` (digest `sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c`) with NestJS 12.6.3 on Express, against `postgres:17.12` (digest `sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9`) through pg 8.23.1, with async-mutex 0.5.0. A singleton's counter read, then `await` X, then written back, 100 concurrent `POST`s, 3 runs per X, in three sessions: `await Promise.resolve()` and an `async` function with no I/O kept 100, 100, 100; `setImmediate`, a 0 ms timer and a 1 ms timer kept 1, 1, 1. Two forked application contexts, each with its own `async-mutex`, 100 read-then-write increments each on one row: 111, 112 and 101 of 200 in one session, 100, 100 and 100 in another, 105, 100 and 120 in a third; one atomic `UPDATE`, and `SELECT … FOR UPDATE` then `UPDATE`, gave 200 in every run. Counts only; no timing from this machine is used. [^review-rerun]
 - `nestjs/concurrency/synchronization-deep-dive.md` — the deep dive this doc was distilled from.
 - [Injection scopes](https://docs.nestjs.com/fundamentals/injection-scopes) — NestJS, living. Rank 1. Backs: almost everything shared across requests; no thread-per-request model; singletons "fully safe". [^docs-scopes]
-- [Don't Block the Event Loop (or the Worker Pool)](https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop) — Node.js project, living. Rank 1. Backs: JavaScript runs in the event loop; a blocked thread cannot serve other clients; the worker pool. [^node-loop]
+- [Don't Block the Event Loop (or the Worker Pool)](https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop) — Node.js project, living. Rank 1. Backs: JavaScript runs in the event loop; a blocked thread cannot serve other clients; the worker pool; offloading to your own pool of child processes, its serialization cost and pool sizing. [^node-loop]
+- [Worker threads (Node.js v24)](https://nodejs.org/docs/latest-v24.x/api/worker_threads.html) — Node.js project, living. Rank 1. Backs: workers (threads) for CPU-intensive JavaScript operations. [^node-workers]
+- [Queues](https://docs.nestjs.com/techniques/queues) — NestJS, living. Rank 1. Backs: queues break up monolithic tasks that may otherwise block the Node.js event loop, by delegating CPU-intensive work to other processes. [^docs-queues]
 
 ## Related
 - `nestjs/concurrency/choosing-a-concurrency-guard.md` — database-side guards for the cases above.

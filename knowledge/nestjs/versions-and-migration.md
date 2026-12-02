@@ -4,8 +4,8 @@ type: reference
 topic: nestjs
 status: verified
 applies-to: ["NestJS 12.0.0 to 12.6.3 (latest on 2026-12-01), and 11.x for comparison", "Node.js 24.22.1 in the lab", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)", "npm registry and GitHub releases read 2026-12-01"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [nestjs, versions, migration, nestjs-12, esm, require-esm, standard-schema, node-requirements]
 ranked-sources: true
 ---
@@ -13,7 +13,7 @@ ranked-sources: true
 # NestJS versions and the v11 to v12 migration
 
 ## Summary
-**TL;DR:** NestJS 12 was released on 2026-08-27 and reached 12.6.3 on 2026-11-26; 11.x still gets patch releases (11.2.12 on 2026-11-25) ✅[^releases]. Version 12 ships ESM-only packages that CommonJS applications load through Node.js's `require(esm)`, so it needs Node.js 20.19+ or 22.12+ to run and 22.22.3+, 24.15+ or 26+ for the CLI generators ✅[^migration][^docs-versions]. Its other changes are mostly additions (Standard Schema validation and serialization, `errorCode`, `errorFormat`, route conflict diagnostics, structured log params, native observability) plus a few behaviour changes worth testing: lifecycle hook order, `@Optional()` inheritance, NATS v3 and the Terminus API ✅[^migration].
+**TL;DR:** NestJS 12 was released on 2026-08-27 and reached 12.6.3 on 2026-11-26; 11.x still gets patch releases (11.2.12 on 2026-11-25) ✅[^releases]. Version 12 ships ESM-only packages that CommonJS applications load through Node.js's `require(esm)`, so it needs Node.js 20.19+ or 22.12+ to run and 22.22.3+, 24.15+ or 26+ for the CLI generators ✅[^migration][^docs-versions]. Its other changes are mostly additions (Standard Schema validation and serialization, `errorCode`, `errorFormat`, route conflict diagnostics, native observability) plus behaviour changes worth testing: lifecycle hook order, `@Optional()` inheritance, structured log params (on by default), HTTP adapter error mapping, Express draining in-flight requests on shutdown, NATS v3 and the Terminus API ✅[^migration].
 **Use this when:** you plan or review an upgrade to NestJS 12, check whether a Node.js version can run it, or wonder why a v12 project behaves differently from a v11 one.
 **Not this doc:** how to run the lab used to check these items → `nestjs/lab-setup.md`.
 
@@ -44,7 +44,7 @@ Release lines and requirements of NestJS 8 to 12, and every change the official 
 
 | Area | Change | What to do | Checked in this lab |
 |---|---|---|---|
-| Upgrade tooling | `nest upgrade` moves every `@nestjs/*` package to its v12 major, bumps TypeScript to 6, applies mechanical edits; `--dry-run` prints the report only ✅[^migration] | Upgrade the global CLI first, run with `--dry-run`, then for real ✅[^migration] | No |
+| Upgrade tooling | `nest upgrade` moves every recognized `@nestjs/*` package to its v12-compatible major at once, bumps TypeScript to 6 (and Jest to 30 in projects that stay on Jest), applies mechanical edits; `--dry-run` prints the report only ✅[^migration]. Companion packages follow their own release lines, so a v12-compatible one can keep its own major: `@nestjs/throttler` 6.8.0 accepts `@nestjs/core` `^12.0.0` ✅[^docs-versions][^rerun] | Upgrade the global CLI first, run with `--dry-run`, then for real ✅[^migration] | No |
 | Packages | Core packages are ESM-only; a CommonJS app may stay CommonJS ✅[^migration] | Nothing, if Node.js meets the table above | Yes: a CommonJS build loaded 12.6.3 on Node.js 24.22.1 ✅[^lab] |
 | New projects | `nest new` asks CommonJS or ESM; ESM projects use Vitest, CommonJS ones Jest; all use oxlint ✅[^migration] | Optional for existing projects | No |
 | TypeScript | `@nestjs/schematics` 12 requires TypeScript 6 ✅[^migration] | Update `ts-jest` and `typescript-eslint` if npm reports a peer conflict ✅[^migration] | TypeScript 6.0.3 compiled every probe ✅[^lab] |
@@ -60,11 +60,12 @@ Release lines and requirements of NestJS 8 to 12, and every change the official 
 | Observability | `@nestjs/observe` SDK via the `instrument` application option ✅[^migration] | Optional | No |
 | Config | `@nestjs/config` `validationSchema` takes any Standard Schema; Joi needs v18+, Joi options move under `validationOptions.libraryOptions` ✅[^migration] | Upgrade Joi or switch to Zod | No |
 | Terminus | Legacy `HealthIndicator` / `HealthCheckError` removed; use `HealthIndicatorService`; per-indicator `timeout` deprecated in favour of `.withTimeout()` ✅[^migration] | Rewrite custom indicators | No |
-| Microservices | NATS v3 (`@nats-io/transport-node`); `GrpcExceptionFilter` and status-specific gRPC exceptions; Kafka `RegExp` patterns; pre-request hook ✅[^migration] | Replace `nats`; review custom NATS deserializers | No |
+| Microservices | NATS v3 (`@nats-io/transport-node`); `GrpcExceptionFilter` and status-specific gRPC exceptions; Kafka `RegExp` patterns; pre-request hook ✅[^migration]; NATS v3 drops the `StringCodec` and `JSONCodec` helpers, Nest serializes NATS packets as JSON strings, and custom NATS deserializers get the full message (`msg.json()`) ✅[^migration] | Replace `nats`; review custom NATS deserializers | No |
 | WebSockets | Request-scoped gateways; disconnect reason ✅[^migration] | Optional | No |
 | GraphQL | GraphiQL by default; `subscriptions-transport-ws` removed ✅[^migration] | Move to `graphql-ws` | No |
-| CLI | Rspack default for monorepos; webpack flags deprecated; `bun` package manager; `nest deploy`; new build flags ✅[^migration] | Plan a move off webpack | No |
+| CLI | Rspack default for monorepos; webpack flags deprecated; `bun` package manager; `nest deploy`; new build flags ✅[^migration]; the `angular` schematic removed; the `decorator` schematic generates the `Reflector.createDecorator()` form ✅[^migration] | Plan a move off webpack | No |
 | Express adapter | Drains in-flight requests on shutdown ✅[^migration] | Re-check shutdown tests | No |
+| HTTP adapters | Error mapping reworked across the core, Express and Fastify adapters ✅[^migration] | Re-run error-path tests ✅[^migration] | No |
 
 ## Lookup notes
 - **One major at a time.** Each guide covers one step; upgrade a project several majors behind one major at a time, with a green build and tests between steps ✅[^docs-versions]. `nest upgrade` refuses projects older than v11 ✅[^docs-versions].
@@ -77,10 +78,11 @@ Release lines and requirements of NestJS 8 to 12, and every change the official 
 - After the upgrade, test hook order, logs and shutdown explicitly; they changed without a compile error.
 
 ## Verification status
-- Verified: 62 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 67 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `nestjs/lab-setup.md` — the NestJS 12.6.3 lab (Node.js 24.22.1, TypeScript 6.0.3, CommonJS output, macOS arm64) where the items marked with this note were checked on 2026-12-01, and npm registry versions were read the same day. [^lab]
+- The review read of 2026-12-02 (Windows 11 x64 host): the npm registry entry of `@nestjs/throttler` 6.8.0 (`npm view @nestjs/throttler@6.8.0 peerDependencies`) gave `"@nestjs/core": "^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0"`. [^rerun]
 - [Migration guide](https://docs.nestjs.com/migration-guide) — NestJS, living. Rank 1. Backs: every v11 → v12 change, the Node.js requirements, `nest upgrade`, ESM notes. [^migration]
 - [Version compatibility](https://docs.nestjs.com/faq/versions) — NestJS, living. Rank 1. Backs: the release table, one major at a time, companion packages. [^docs-versions]
 - [Releases · nestjs/nest](https://github.com/nestjs/nest/releases) — NestJS, living. Rank 1. Backs: release dates of 12.0.0, 12.6.3 and 11.2.12. [^releases]

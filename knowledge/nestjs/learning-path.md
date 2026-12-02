@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: nestjs
 status: verified
-applies-to: ["NestJS 12.6.3", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1, 190 menu entries plus one unlisted page)"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["NestJS 12.6.3", "docs.nestjs.com menu and routes at docs repo commit e040060 (2026-12-01), 192 menu entries that open a docs page"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [nestjs, learning-path, map, documentation, coverage]
 ranked-sources: true
 ---
@@ -13,12 +13,12 @@ ranked-sources: true
 # NestJS learning path and map of the official documentation
 
 ## Summary
-**TL;DR:** A reading order for NestJS 12 in six stages, and a map of all 26 sections (190 menu entries) of the official documentation to the docs in this knowledge base that explain or test the same ground ✅[^nav]. Where no doc exists here yet, the map says so; read the official page.
+**TL;DR:** A reading order for NestJS 12 in six stages, and a map of all 26 sections (192 menu entries) of the official documentation to the docs in this knowledge base that explain or test the same ground ✅[^nav]. Where no doc exists here yet, the map says so; read the official page.
 **Use this when:** you start learning NestJS, look for the doc that covers a topic, or check what this knowledge base has not covered yet.
 **Not this doc:** version requirements and v12 changes → `nestjs/versions-and-migration.md`; running the examples → `nestjs/lab-setup.md`.
 
 ## Scope
-The official site's sidebar on 2026-12-01 had 190 entries in 26 sections, defined in the docs repository's `nav-items.ts`; one more page (`/enterprise`, consulting) is outside the menu ✅[^nav]. "Covered" below means a doc here explains the topic with its own sources and lab runs; it does not replace the official page's tutorials and API details.
+At docs repository commit e040060 (2026-12-01), the sidebar defined in `nav-items.ts` had 192 entries that open a docs page, in 26 sections; the four links to other sites (API Reference, Official courses, FAQ → Examples, Discover → Jobs board) are not counted ✅[^nav]. The map below follows that commit; its two entries newer than commit ec4a9e1, which other `nestjs/` docs cite, are FAQ → Batteries included and Coming to Nest → From Laravel ✅[^nav-diff]. One route outside the menu, `/enterprise`, is not a docs page: it redirects to `/consulting`, which sends the browser to the external consulting site ✅[^routes]. "Covered" below means a doc here explains the topic with its own sources and lab runs; it does not replace the official page's tutorials and API details.
 
 ## Catalog
 ### Reading order
@@ -28,7 +28,7 @@ The official site's sidebar on 2026-12-01 had 190 entries in 26 sections, define
 | 1. Shape of an app | Modules, providers, controllers, how the container wires them | `nestjs/fundamentals/modules-and-dependency-injection.md` | First steps, Controllers, Providers, Modules, Custom providers | Explain the `UnknownDependenciesException` message for a missing export |
 | 2. A request's path | Middleware, guards, interceptors, pipes, filters, validation | `nestjs/request-pipeline/request-lifecycle.md`, `nestjs/request-pipeline/validation-and-errors.md` | Middleware, Guards, Interceptors, Pipes, Exception filters, Validation, Execution context | Predict which filter handles an error thrown in middleware |
 | 3. Lifetimes | Scopes, lifecycle hooks, shutdown | `nestjs/fundamentals/injection-scopes.md`, `nestjs/fundamentals/lifecycle-events.md` | Injection scopes, Lifecycle events, Module reference | Name every class that becomes request-scoped in a given chain |
-| 4. Concurrency and data | The event loop, request context, transactions, guards, jobs on replicas | `nestjs/concurrency/synchronization-deep-dive.md`, then the five `nestjs/concurrency/` docs | Async local storage, TypeORM, Task scheduling, Distributed locks, Idempotency keys, Outbox | Show why "check, then insert" in one transaction still duplicates |
+| 4. Concurrency and data | The event loop, request context, transactions, guards, jobs on replicas | `nestjs/concurrency/synchronization-deep-dive.md`, then the five `nestjs/concurrency/` docs | Async local storage, TypeORM, Task scheduling, Distributed locks, Idempotency keys, Transactional outbox | Show why "check, then insert" in one transaction still duplicates |
 | 5. Upgrading and running | v12 requirements, the lab | `nestjs/versions-and-migration.md`, `nestjs/lab-setup.md` | Migration guide, Version compatibility, Deployment | Name the minimum Node.js to run v12 and to run its CLI |
 | 6. Breadth | Pick the areas your service uses | the map below | the matching section | — |
 
@@ -52,12 +52,12 @@ The official site's sidebar on 2026-12-01 had 190 entries in 26 sections, define
 | AI (6) | Overview, Models, Tools, Agents, Embeddings, Testing | not yet |
 | Microservices (13) | Overview, Redis, MQTT, NATS, RabbitMQ, Kafka, gRPC, Custom transporters, Exception filters, Pipes, Pre-request hooks, Guards, Interceptors | v12 changes only: `versions-and-migration.md`; others not yet |
 | Deployment (1) | Deployment | not yet |
-| Standalone apps (1) | Standalone apps | used by the lab's database probes (`lab-setup.md`); not explained yet |
+| Standalone apps (1) | Standalone apps | used by the dependency-injection probe (`fundamentals/modules-and-dependency-injection.md`, `NestFactory.createApplicationContext()`); not explained yet |
 | CLI (5) | Overview, Workspaces, Libraries, Usage, Scripts | `nest upgrade` and Node.js floors: `versions-and-migration.md`; others not yet |
 | OpenAPI (8) | Introduction to Other features | not yet |
 | Recipes (13) | REPL, CRUD generator, SWC, Passport, Hot reload, Router module, CQRS, Serve static, Next.js, Supabase, Commander, Async local storage, Socket activation | Async local storage: `concurrency/request-context-and-async-local-storage.md`; others not yet |
-| Coming to Nest (6) | From Express, Fastify, Spring Boot, ASP.NET Core, Django, FastAPI | not yet |
-| FAQ (12) | Nest vs Fastify/Express/Hono, Serverless, Cloudflare Workers, HTTP adapter, Keep-Alive connections, Global path prefix, Raw body, Hybrid application, HTTPS & multiple servers, Request lifecycle, Common errors, Version compatibility | Request lifecycle: `request-pipeline/request-lifecycle.md`; Version compatibility: `versions-and-migration.md`; Common errors (dependency errors): `fundamentals/modules-and-dependency-injection.md`; others not yet |
+| Coming to Nest (7) | From Express, Fastify, Spring Boot, ASP.NET Core, Django, FastAPI, Laravel | not yet |
+| FAQ (13) | Batteries included, Nest vs Fastify/Express/Hono, Serverless, Cloudflare Workers, HTTP adapter, Keep-Alive connections, Global path prefix, Raw body, Hybrid application, HTTPS & multiple servers, Request lifecycle, Common errors, Version compatibility | Request lifecycle: `request-pipeline/request-lifecycle.md`; Version compatibility: `versions-and-migration.md`; Common errors (dependency errors): `fundamentals/modules-and-dependency-injection.md`; others not yet |
 | Devtools (2) | Overview, CI/CD integration | not yet |
 | Migration guide (1) | Migration guide | `versions-and-migration.md` |
 | Discover (1) | Who is using Nest? | — |
@@ -66,20 +66,23 @@ The official site's sidebar on 2026-12-01 had 190 entries in 26 sections, define
 All paths in the last column are relative to `knowledge/nestjs/`.
 
 ## Lookup notes
-- The section sizes add up to 190: 1 + 10 + 12 + 11 + 8 + 7 + 10 + 10 + 6 + 16 + 18 + 6 + 5 + 6 + 13 + 1 + 1 + 5 + 8 + 13 + 6 + 12 + 2 + 1 + 1 + 1 ✅[^nav].
-- docs.nestjs.com answered HTTP 200 for `/fundamentals/this-page-does-not-exist` ✅[^lab], so a link checker cannot catch a wrong docs URL; the menu file is the reliable list ✅[^nav].
-- Several page files have different names from their URLs (for example `components.md` is `/providers`, `provider-scopes.md` is `/fundamentals/injection-scopes`), so cite the URL from the menu, not the file name ✅[^nav].
+- The section sizes add up to 192: 1 + 10 + 12 + 11 + 8 + 7 + 10 + 10 + 6 + 16 + 18 + 6 + 5 + 6 + 13 + 1 + 1 + 5 + 8 + 13 + 7 + 13 + 2 + 1 + 1 + 1 ✅[^nav].
+- docs.nestjs.com answered HTTP 200 for `/fundamentals/this-page-does-not-exist` ✅[^lab], so a link checker that reads only status codes cannot catch a wrong docs URL; the menu file is the reliable list ✅[^nav].
+- Several page files have different names from their URLs (for example `components.md` is served at `/providers`, `provider-scopes.md` at `/fundamentals/injection-scopes`) ✅[^routes][^routes-fund], so cite the URL from the menu, not the file name.
 
 ## Takeaways
 - Learn stages 1 to 4 before writing services that write data concurrently.
 - When a topic shows "not yet", read the official page; do not infer behaviour from a neighbouring topic.
 
 ## Verification status
-- Verified: 6 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 8 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `nestjs/lab-setup.md` — the lab of 2026-12-01; here, `curl -s -o /dev/null -w '%{http_code}'` against docs.nestjs.com paths. [^lab]
-- [nav-items.ts (docs.nestjs.com, commit ec4a9e1)](https://github.com/nestjs/docs.nestjs.com/blob/ec4a9e1cd35e2f5fb46cd86f4851eaffd1f66fdb/src/app/shared/nav/nav-items.ts) — NestJS, 2026. Rank 1. Backs: the 26 sections and 190 entries; the page-file names and their URLs; the unlisted page. [^nav]
+- [nav-items.ts (docs.nestjs.com, commit e040060)](https://github.com/nestjs/docs.nestjs.com/blob/e04006092409624ca9e8931757a616932af82e01/src/app/shared/nav/nav-items.ts) — NestJS, 2026. Rank 1. Backs: the 26 sections and 192 entries that open a docs page; the four external links. [^nav]
+- [Comparing ec4a9e1...e040060 (docs.nestjs.com)](https://github.com/nestjs/docs.nestjs.com/compare/ec4a9e1cd35e2f5fb46cd86f4851eaffd1f66fdb...e04006092409624ca9e8931757a616932af82e01) — NestJS, 2026. Rank 1. Backs: the two menu entries added to `nav-items.ts` between the two commits. [^nav-diff]
+- [app.routes.ts (docs.nestjs.com, commit e040060)](https://github.com/nestjs/docs.nestjs.com/blob/e04006092409624ca9e8931757a616932af82e01/src/app/app.routes.ts) — NestJS, 2026. Rank 1. Backs: the `/enterprise` redirect to `/consulting` and its external URL; `components.md` (`ComponentsComponent`) served at `/providers`. [^routes]
+- [fundamentals.routes.ts (docs.nestjs.com, commit e040060)](https://github.com/nestjs/docs.nestjs.com/blob/e04006092409624ca9e8931757a616932af82e01/src/app/homepage/pages/fundamentals/fundamentals.routes.ts) — NestJS, 2026. Rank 1. Backs: `provider-scopes.md` (`ProviderScopesComponent`) served at `/fundamentals/injection-scopes`. [^routes-fund]
 
 ## Related
 - `nestjs/lab-setup.md` — running the examples.

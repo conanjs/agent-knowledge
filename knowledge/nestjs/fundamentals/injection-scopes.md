@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: nestjs/fundamentals
 status: verified
-applies-to: ["NestJS 12.6.3 (@nestjs/core, @nestjs/common, @nestjs/platform-express)", "Node.js 24.22.1", "TypeScript 6.0.3, CommonJS output", "macOS 26.1 arm64 (CPU measurements)", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["NestJS 12.6.3 (@nestjs/core, @nestjs/common, @nestjs/platform-express)", "Node.js 24.22.1", "TypeScript 6.0.3, CommonJS output", "macOS 26.1 arm64 (CPU measurements)", "@nestjs/schedule 12.0.4 (source read 2026-12-02)", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [nestjs, injection-scopes, request-scope, transient, durable-providers, inquirer, performance]
 ranked-sources: true
 ---
@@ -38,7 +38,7 @@ class SubmitController { constructor(private readonly repo: DocRepository) {} }
 ## How it works
 1. **The three scopes.** `DEFAULT`: one instance shared by the whole application. `REQUEST`: a new instance for each incoming request, garbage-collected after the request. `TRANSIENT`: not shared; each consumer that injects it gets its own instance ✅[^docs-scopes].
 2. **Scope bubbles up the chain.** A controller that depends on a request-scoped provider is request-scoped itself, and so is everything between them; classes that do not depend on the scoped provider stay singletons ✅[^docs-scopes]. Transient dependencies do not bubble: a singleton that injects a transient provider stays a singleton ✅[^docs-scopes].
-3. **`REQUEST` and `INQUIRER`.** Injecting the `REQUEST` token gives the incoming request object, and makes the injecting provider request-scoped ✅[^docs-scopes]. Injecting `INQUIRER` into a transient provider gives the class it is being built for, for example to name a logger after its owner ✅[^docs-scopes]. In the lab, `InvoiceService` and `PaymentService` each got their own transient logger, with ids 1 and 2 and owners `InvoiceService` and `PaymentService` ✅[^lab].
+3. **`REQUEST` and `INQUIRER`.** Injecting the `REQUEST` token gives the incoming request object, and makes the injecting provider request-scoped ✅[^docs-scopes]. Injecting `INQUIRER` into a transient provider gives an object of the class it is being built for, not the class itself; its `constructor.name` names that class ✅[^src-injector][^rerun], for example to name a logger after its owner ✅[^docs-scopes]. In the re-run that object was an instance of `InvoiceService` but not the same object that `app.get(InvoiceService)` returned ✅[^rerun]. In the lab, `InvoiceService` and `PaymentService` each got their own transient logger, with ids 1 and 2 and owners `InvoiceService` and `PaymentService` ✅[^lab].
 4. **No lifecycle hooks on request-scoped instances.** The hooks in the lifecycle chapter are not triggered for request-scoped classes ✅[^docs-lifecycle]. In the lab, a request-scoped provider with `onModuleInit()` was constructed 3 times for 3 requests and `onModuleInit` ran 0 times ✅[^lab]. The source skips any instance whose dependency tree is not static when it groups instances for the hooks ✅[^src-hooks].
 5. **Durable providers.** For multi-tenant applications, a `ContextIdStrategy` can map many requests to one shared sub-tree per tenant; a provider declared `{ scope: Scope.REQUEST, durable: true }` is then built once per tenant instead of once per request, and durability bubbles up like request scope ✅[^docs-scopes].
 6. **Cost.** Nest still creates every request-scoped instance on each request, and the docs strongly recommend the default singleton scope unless a provider must be request-scoped ✅[^docs-scopes].
@@ -68,9 +68,9 @@ class SubmitController { constructor(private readonly repo: DocRepository) {} }
 |---|---|---|
 | A request-scoped provider deep in a shared module | Every controller that reaches it, through any chain, becomes request-scoped ✅[^docs-scopes] | Scope bubbles and cannot be turned off for `REQUEST` ✅[^docs-scopes] |
 | `onModuleInit()` on a request-scoped provider | Never called ✅[^lab] | Hooks are not triggered for request-scoped classes ✅[^docs-lifecycle] |
-| Request-scoped provider used by a cron job, queue worker or `app.get()` | No HTTP request exists to build it from; `app.get()` cannot return it, `ModuleRef.resolve()` with a context id can ✅[^docs-moduleref] | Request scope is tied to an incoming request or a context id ✅[^docs-moduleref] |
+| Request-scoped provider used by a cron job, queue worker or `app.get()` | No HTTP request exists to build it from. A `@Cron()`, `@Interval()` or `@Timeout()` method on a provider that injects it is not registered at all: `@nestjs/schedule` logs `Cannot register cron job "…" because it is defined in a non static provider.` (`interval` or `timeout` for the other two) and the job never runs ✅[^src-schedule]. `app.get()` throws `InvalidClassScopeException`, and with the default `abortOnError: true` Nest exits the process with code 1 instead of letting a `try/catch` around the call run ✅[^rerun]. `ModuleRef.resolve()` with a context id returns an instance, in which `REQUEST` is `undefined` unless you register one with `registerRequestByContextId()` ✅[^docs-moduleref][^rerun] | Request scope is tied to an incoming request or a context id ✅[^docs-moduleref]; the scheduler registers jobs only on providers whose dependency tree is static ✅[^src-schedule] |
 | The docs' "~5% latency" hint | The lab measured +127% server CPU for a three-provider chain on a trivial handler ✅[^lab] | The docs say a properly designed application should not see latency rise by more than about 5% ✅[^docs-scopes]; latency includes network and handler time that the lab's trivial handler does not have, so both can hold. Measure your own handler |
-| Microservice or GraphQL handlers | Inject `CONTEXT` instead of `REQUEST` in GraphQL ✅[^docs-scopes] | Different transport objects ✅[^docs-scopes] |
+| Microservice or GraphQL handlers | In GraphQL, inject `CONTEXT` instead of `REQUEST` ✅[^docs-scopes]; for microservices the page says the request is accessed differently but names no token ✅[^docs-scopes] | Different transport objects ✅[^docs-scopes] |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -87,15 +87,18 @@ class SubmitController { constructor(private readonly repo: DocRepository) {} }
 - Measure scope costs on your own handler with server CPU time, not with one client-side throughput run.
 
 ## Verification status
-- Verified: 32 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 38 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `nestjs/lab-setup.md` — the NestJS 12.6.3 lab (Node.js 24.22.1, TypeScript 6.0.3, CommonJS output, macOS arm64) where every behaviour marked with this note ran on 2026-12-01; probes `probe-uow-request-scoped`, `probe-di`, `probe-request-context`. [^lab]
+- `nestjs/lab-setup.md` — re-run on 2026-12-02 of the scope probes, NestJS 12.6.3 in `node:24.22.1-alpine` (digest `sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53`) on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H. A transient logger with `@Inject(INQUIRER) parent: object` built for the singleton `InvoiceService`: `typeof` `object`, not the class, `instanceof InvoiceService` true, not the object `app.get(InvoiceService)` returned, `constructor.name` `InvoiceService`. `app.get()` on a request-scoped provider inside `try/catch`: with default options the process exited with code 1 and the `catch` never ran; with `abortOnError: false` it threw `InvalidClassScopeException: UnitOfWork is marked as a scoped provider. …`. `moduleRef.resolve(UnitOfWork, contextId)` twice gave the same instance, and an injected `REQUEST` in that sub-tree was `undefined`. [^rerun]
 - [Injection scopes](https://docs.nestjs.com/fundamentals/injection-scopes) — NestJS, living. Rank 1. Backs: the three scopes, bubbling, transient not bubbling, `REQUEST`, `INQUIRER`, `CONTEXT`, the performance note and ~5% hint, durable providers. [^docs-scopes]
 - [Lifecycle Events](https://docs.nestjs.com/fundamentals/lifecycle-events) — NestJS, living. Rank 1. Backs: hooks not triggered for request-scoped classes. [^docs-lifecycle]
-- [Module reference](https://docs.nestjs.com/fundamentals/module-ref) — NestJS, living. Rank 1. Backs: `get()` versus `resolve()` with a context id for scoped providers. [^docs-moduleref]
+- [Module reference](https://docs.nestjs.com/fundamentals/module-ref) — NestJS, living. Rank 1. Backs: `get()` versus `resolve()` with a context id for scoped providers; `REQUEST` is `undefined` in a sub-tree from `ContextIdFactory.create()` unless set with `registerRequestByContextId()`. [^docs-moduleref]
 - [Async Local Storage](https://docs.nestjs.com/recipes/async-local-storage) — NestJS, living. Rank 1. Backs: the warning that implicit context obscures code flow. [^docs-als]
 - [get-instances-grouped-by-hierarchy-level.ts (v12.6.3)](https://github.com/nestjs/nest/blob/v12.6.3/packages/core/hooks/utils/get-instances-grouped-by-hierarchy-level.ts) — NestJS, 2026. Rank 1. Backs: instances with a non-static dependency tree are skipped for hooks. [^src-hooks]
+- [injector.ts (v12.6.3)](https://github.com/nestjs/nest/blob/v12.6.3/packages/core/injector/injector.ts) — NestJS, 2026. Rank 1. Backs: an `INQUIRER` parameter resolves to `parentInquirer.instance`, an object, not the class. [^src-injector]
+- [schedule.explorer.ts (@nestjs/schedule 12.0.4)](https://github.com/nestjs/schedule/blob/12.0.4/lib/schedule.explorer.ts) — NestJS, 2026. Rank 1. Backs: cron, interval and timeout methods on a provider whose dependency tree is not static are only warned about, never registered. [^src-schedule]
 
 ## Related
 - `nestjs/concurrency/request-context-and-async-local-storage.md` — the alternative to request scope.
