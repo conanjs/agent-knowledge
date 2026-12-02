@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: reference
 topic: go/best-practices
 status: verified
-applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-11-30 and 2026-12-01, linux/arm64 in the golang:1.27.4 image", "cipher.NewGCMWithRandomNonce and FIPS 140-3 mode: Go ≥ 1.24; http.CrossOriginProtection and os.Root.MkdirAll: Go ≥ 1.25; Server.MaxHeaderValueCount: Go ≥ 1.27", "golang.org/x/crypto v0.59.0, golang.org/x/crypto/x509roots/fallback v0.0.0-20261123192653-4dc4fb521066", "review re-run 2026-12-02: golang:1.27.4, linux/amd64 container on an Intel i7-10750H, shared host; request-body limits and archive extraction only"]
+applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-11-30 and 2026-12-01, linux/arm64 in the golang:1.27.4 image", "cipher.NewGCMWithRandomNonce and FIPS 140-3 mode: Go ≥ 1.24; http.CrossOriginProtection and os.Root.MkdirAll: Go ≥ 1.25; Server.MaxHeaderValueCount: Go ≥ 1.27", "golang.org/x/crypto v0.59.0, golang.org/x/crypto/x509roots/fallback v0.0.0-20261123192653-4dc4fb521066", "review re-run 2026-12-02: golang:1.27.4, linux/amd64 container on an Intel i7-10750H, shared host; request-body limits and archive extraction only", "follow-up run of 2026-12-02: the first lab's image by digest, linux/amd64 and linux/arm64; root-certificate counts only"]
 last-verified: 2026-12-02
 last-updated: 2026-12-02
 tags: [go, golang, best-practices, security, aes-gcm, nonce, argon2id, constant-time, tls, insecureskipverify, root-certificates, maxbytesreader, csrf, crossoriginprotection, zip-slip, path-traversal, integer-overflow, fips-140-3]
@@ -83,7 +83,7 @@ key := argon2.IDKey(pw, salt, 2, 19*1024, 1, 32)  // t=2, m=19 MiB, p=1, OWASP m
 ```
 **Why:** OWASP asks for Argon2id with at least 19 MiB, 2 iterations and 1 degree of parallelism; scrypt (cost N at least 2^17, block size 8, parallelism 1) when Argon2id is not available; bcrypt (work factor 10 or more, 72-byte password limit) only in legacy systems; and PBKDF2 with 600,000 or more iterations of HMAC-SHA-256 when FIPS 140 compliance is required ✅[^owasp-pw].
 **Evidence:** `golang.org/x/crypto` v0.59.0: the stored string was 97 characters; hashing the same password again gave another string (new salt); verification returned `true` for the right password and `false` for a wrong one ✅[^lab].
-**Exceptions:** passwords you must send onward (store them in a secrets manager, encrypted, not hashed); machine-generated API tokens with 128+ random bits can use a fast hash such as SHA-256 because they cannot be guessed.
+**Exceptions:** passwords you must send onward (store them in a secrets manager, encrypted, not hashed); machine-generated API tokens with 128+ random bits can use a fast hash such as SHA-256 because they cannot be guessed. NIST SP 800-63B-4 sets the same split for look-up secrets: all are stored hashed with an approved hash function, and only those shorter than 112 bits must be salted and hashed with a password hashing scheme ✅[^nist-63b].
 **Check it:** search for `sha256.Sum256(` or `md5.Sum(` near the word "password".
 **Mechanism:** `go/standard-library/crypto-and-tls.md`.
 
@@ -120,7 +120,7 @@ tr.TLSClientConfig = &tls.Config{RootCAs: pool}
 ### `GB-X6` Ship root certificates with static binaries
 **Prefer:** in a multi-stage Dockerfile, `COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/`; or `import _ "golang.org/x/crypto/x509roots/fallback"` in `main`.
 **Why:** a nil `RootCAs` uses the host's root set ✅[^tls-pkg]; the fallback package embeds a root set and installs it with `x509.SetFallbackRoots` for systems that provide none ✅[^fallback-pkg].
-**Evidence:** with the bundle: `SystemCertPool` 153 certificates, verification of a public root succeeded; bundle removed: 0 certificates, `x509: certificate signed by unknown authority`; bundle removed but built with the fallback package: 111 certificates, success, binary 4,934,068 bytes against 4,799,510 ✅[^lab].
+**Evidence:** with the bundle: `SystemCertPool` 153 certificates, verification of a public root succeeded; bundle removed: 0 certificates, `x509: certificate signed by unknown authority`; bundle removed but built with the fallback package: 111 certificates, success, binary 4,934,068 bytes against 4,799,510 ✅[^lab]. The 153 is not the image's own count: a follow-up run of the same image digest gave 148 certificates on both linux/amd64 and linux/arm64 (`ca-certificates 20250419+deb13u1`, 148 PEM blocks in `/etc/ssl/certs/ca-certificates.crt`), as did the later build of the tag ✅[^followup]. What caused the 5 extra certificates in the lab was not found, so check the count in the image you ship.
 **Exceptions:** binaries that never make outbound TLS calls.
 **Check it:** run the image and call an HTTPS endpoint in a start-up check or smoke test.
 **Mechanism:** `go/standard-library/crypto-and-tls.md`; image building in `go/best-practices/tooling-and-ci.md`.
@@ -204,11 +204,12 @@ for _, f := range zr.File {
 - Parse numbers straight into the target width with `ParseInt(s, 10, bits)`.
 
 ## Verification status
-- Verified: 54 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 56 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-11-30 and 2026-12-01, with `golang.org/x/crypto` v0.59.0 and `golang.org/x/crypto/x509roots/fallback` `v0.0.0-20261123192653-4dc4fb521066` from a local module proxy. [^lab]
 - Review re-run, 2026-12-02 — new programs (an `httptest` server with `MaxBytesReader` handlers that map or ignore the error and a `ParseForm` handler; a zip extraction through `os.Root` with and without `Root.MkdirAll`) run in `golang:1.27.4` (digest `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, linux/amd64) on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H, shared machine. Result: 4,008-byte body with a 1 KiB limit → `413 Close=true` when the handler maps the error, `200 Close=true` when it ignores it; `ParseForm` → `<nil>` for 9,437,184, 10,000,001 and 10,485,760 bytes, `http: POST too large` for 11,534,336; `root.Create("sub/file.txt")` → `openat sub/file.txt: no such file or directory`; with `MkdirAll` → nested file written, `unsafe path "../escape.txt"`. [^rerun]
+- Follow-up run on 2026-12-02 — the first lab's image pulled by its digest, `golang@sha256:205c7636d74e0ffbe3d007162df7d74f859f5a8c8322dfb9f907977686c126cf` (index created 2026-11-10, `org.opencontainers.image.version` `1.27.4-trixie`), run as linux/amd64 and as linux/arm64 (emulated) on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H, plus the later build `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, all with `--network none`. Program and output: `research/_audit/windows-review-2026-12-02/go-followup-lab/` (`n5`). Result: `dpkg-query -W ca-certificates` → `20250419+deb13u1` on both architectures; `grep -c "BEGIN CERTIFICATE" /etc/ssl/certs/ca-certificates.crt` → 148 on both architectures; `x509.SystemCertPool()` in a Go 1.27.4 program → 148 in both image builds (linux/amd64). [^followup]
 - [The Go Programming Language Specification](https://go.dev/ref/spec) — Go team, Go 1.27. Rank 1. Backs: `GB-X10` (integer conversions truncate without an overflow indication). [^go-spec]
 - [Package crypto/cipher](https://pkg.go.dev/crypto/cipher) — Go team, Go 1.27. Rank 1. Backs: `GB-X1` (including the 2^32-messages limit). [^cipher-pkg]
 - [Package crypto/subtle](https://pkg.go.dev/crypto/subtle) — Go team, Go 1.27. Rank 1. Backs: `GB-X3`. [^subtle-pkg]
@@ -221,6 +222,7 @@ for _, f := range zr.File {
 - [Go 1.24 Release Notes](https://go.dev/doc/go1.24) — Go team, 2025. Rank 1. Backs: `GB-X5` (`X25519MLKEM768` by default). [^go124]
 - [Go 1.25 Release Notes](https://go.dev/doc/go1.25) — Go team, 2025. Rank 1. Backs: `GB-X8`; `GB-X9` (`Root.MkdirAll`). [^go125]
 - [Go 1.27 Release Notes](https://go.dev/doc/go1.27) — Go team, 2026. Rank 1. Backs: `GB-X11` (`Server.MaxHeaderValueCount`). [^go127]
+- [Digital Identity Guidelines: Authentication and Authenticator Management (SP 800-63B-4)](https://pages.nist.gov/800-63-4/sp800-63b.html) — NIST, July 2025. Rank 1. Backs: `GB-X2` Exceptions (Sec. 3.1.2.2: look-up secrets stored hashed with an approved hashing function; those shorter than 112 bits salted and hashed with a password hashing scheme). [^nist-63b]
 - [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) — OWASP, living. Rank 3. Backs: `GB-X2`. [^owasp-pw]
 
 ## Related

@@ -153,7 +153,7 @@ mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
 })
 // on SIGTERM: ready.Store(false); time.Sleep(grace); srv.Shutdown(ctx)
 ```
-**Why:** a failing readiness probe removes the pod from load balancing without a restart, while a failing liveness probe restarts it (`kubernetes/workloads/pod-lifecycle-and-probes.md`); `Shutdown` closes the listeners first, then idle connections, then waits for active ones ✅[^http-pkg].
+**Why:** a failing readiness probe removes the pod from load balancing without a restart, while a failing liveness probe restarts it (`kubernetes/workloads/pod-lifecycle-and-probes.md`): the EndpointSlice controller removes a pod that fails readiness from the EndpointSlices of its Services, and the kubelet restarts a container that fails liveness more times than the configured tolerance ✅[^k8s-probes]; `Shutdown` closes the listeners first, then idle connections, then waits for active ones ✅[^http-pkg].
 **Evidence:** one run of three: 120 ms both probes 200; 410 ms a slow request starts; 490 ms `SIGTERM`; 530 ms readiness false; 570 ms probes `livez=200 readyz=503`; 930 ms `Shutdown` called; 1,020 ms the slow request gets 200; 1,030 ms probes refused; 1,090 ms `Shutdown` returns `nil` and a new request is refused. The other two runs had the same order ✅[^lab].
 **Exceptions:** programs not behind a load balancer that reads readiness: skip the grace period.
 **Check it:** send `SIGTERM` during a slow request in a test; readiness must turn 503 before the listener closes, and the request must complete.
@@ -253,7 +253,7 @@ if err := rc.Flush(); err != nil { … }
 - Give `ResponseWriter` wrappers an `Unwrap` method, and bound handler work with context deadlines, not `WriteTimeout` alone.
 
 ## Verification status
-- Verified: 58 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 59 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-12-01, most programs three times; servers and clients ran in one container, with Docker `--cpus`/`--memory` for the container-limit runs. [^lab]
@@ -267,6 +267,7 @@ if err := rc.Flush(); err != nil { … }
 - [Package runtime/debug](https://pkg.go.dev/runtime/debug) — Go team, Go 1.27. Rank 1. Backs: `GB-O9`, `GB-O10`. [^debug-pkg]
 - [Go 1.24 Release Notes](https://go.dev/doc/go1.24) — Go team, 2025. Rank 1. Backs: `GB-O9` (VCS version, `+dirty`, `-buildvcs=false`). [^go124]
 - [Go 1.27 Release Notes](https://go.dev/doc/go1.27) — Go team, 2026. Rank 1. Backs: `GB-O2` (HTTP/1 `Response.Body` now drains unread content on close, up to a conservative limit). [^go127]
+- [Liveness, Readiness, and Startup Probes](https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/) — Kubernetes project, living. Rank 1. Backs: `GB-O6` (a failed readiness probe removes the pod's IP address from the EndpointSlices; a failed liveness probe makes the kubelet restart the container). [^k8s-probes]
 - [Exponential Backoff and Jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/) — Marc Brooker, AWS Architecture Blog, 2015. Rank 4. Backs: `GB-O8` ("full jitter"). [^aws-jitter]
 
 ## Related

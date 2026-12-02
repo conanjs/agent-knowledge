@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: concept
 topic: go/standard-library
 status: verified
-applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-12-01, linux/arm64 in the golang:1.27.4 image", "crypto/mlkem, crypto/hkdf, crypto/pbkdf2, crypto/sha3, cipher.NewGCMWithRandomNonce, GOFIPS140 and the fips140 GODEBUG: Go ≥ 1.24", "X25519MLKEM768 on by default: Go ≥ 1.24; SecP256r1MLKEM768 and SecP384r1MLKEM1024 on by default: Go ≥ 1.26", "golang.org/x/crypto v0.59.0", "review re-run 2026-12-02: golang:1.27.4, linux/amd64 container on an Intel i7-10750H, shared host; ClientHello contents only"]
+applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-12-01, linux/arm64 in the golang:1.27.4 image", "crypto/mlkem, crypto/hkdf, crypto/pbkdf2, crypto/sha3, cipher.NewGCMWithRandomNonce, GOFIPS140 and the fips140 GODEBUG: Go ≥ 1.24", "X25519MLKEM768 on by default: Go ≥ 1.24; SecP256r1MLKEM768 and SecP384r1MLKEM1024 on by default: Go ≥ 1.26; tls.MLKEM1024 (opt-in only) and crypto/mldsa: Go ≥ 1.27", "golang.org/x/crypto v0.59.0", "review re-run 2026-12-02: golang:1.27.4, linux/amd64 container on an Intel i7-10750H, shared host; ClientHello contents only", "follow-up run of 2026-12-02: Windows 11 x64 native, Go 1.27.4; ML-KEM-1024 handshakes and ML-DSA only"]
 last-verified: 2026-12-02
 last-updated: 2026-12-02
 tags: [go, golang, crypto, tls, aes-gcm, aead, nonce, argon2id, password-hashing, hkdf, pbkdf2, sha3, ml-kem, post-quantum, x509, root-certificates, fips-140-3]
@@ -33,7 +33,7 @@ Cryptographic code fails silently. Encrypting two messages with AES-GCM under th
 | Derive keys from a key | `crypto/hkdf` (Go 1.24) | HKDF-SHA-256 |
 | Store passwords | `golang.org/x/crypto/argon2` (or `bcrypt`, `scrypt`); `crypto/pbkdf2` (Go 1.24) where FIPS is required | Argon2id |
 | Agree on a key | `crypto/ecdh`, `crypto/mlkem` (Go 1.24) | X25519; ML-KEM-768 for post-quantum |
-| Sign | `crypto/ed25519`, `crypto/ecdsa`, `crypto/rsa` | Ed25519 |
+| Sign | `crypto/ed25519`, `crypto/ecdsa`, `crypto/rsa`; `crypto/mldsa` (Go 1.27) | Ed25519; ML-DSA for post-quantum |
 | Secure a connection | `crypto/tls`, `crypto/x509` | the zero `tls.Config` |
 
 ## How it works
@@ -56,6 +56,8 @@ Cryptographic code fails silently. Encrypting two messages with AES-GCM under th
 1. `crypto/mlkem` (Go 1.24) implements ML-KEM-768 and ML-KEM-1024 (FIPS 203), the post-quantum key exchange formerly known as Kyber ✅[^go124].
 2. `crypto/tls` enables the hybrid `X25519MLKEM768` by default when `Config.CurvePreferences` is nil since Go 1.24 (GODEBUG `tlsmlkem=0` reverts) ✅[^go124], and `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` since Go 1.26 (`tlssecpmlkem=0`) ✅[^go126].
 3. Go 1.26 added `crypto/hpke`, Hybrid Public Key Encryption (RFC 9180) with post-quantum hybrid KEMs ✅[^go126].
+4. Go 1.27 added the pure `MLKEM1024` key exchange to `crypto/tls`, enabled only by adding it to `Config.CurvePreferences` ✅[^go127]. Natively, a client listing only `MLKEM1024` failed against a default server with `remote error: tls: handshake failure`, and so did a default client against a server listing only `MLKEM1024`; with `MLKEM1024` in both lists, the connection used TLS 1.3 and `MLKEM1024` ✅[^followup].
+5. Go 1.27 also added `crypto/mldsa`, the post-quantum ML-DSA signature scheme of FIPS 204, and ML-DSA signatures in TLS 1.3 ✅[^go127]. Natively, an ML-DSA-65 key signed a message into 3,309 bytes, `mldsa.Verify` returned `nil`, and after one flipped bit in the message it returned `mldsa: invalid signature` ✅[^followup].
 
 ### TLS defaults
 1. The default minimum version is TLS 1.2; TLS 1.0 is the lowest the package supports; TLS 1.3 cipher suites are not configurable, and a nil `CipherSuites` means a safe default list that may change over time ✅[^tls-pkg].
@@ -111,7 +113,7 @@ cs := resp.TLS                                       // *tls.ConnectionState
 | No CA bundle in the image | `x509: certificate signed by unknown authority` ✅[^lab] | `SystemCertPool` is empty |
 | Client limited to TLS 1.0–1.1 against a default server | `tls: protocol version not supported` ✅[^lab] | Default minimum is TLS 1.2 ✅[^tls-pkg] |
 | Server sets `CipherSuites` to one AES-256 suite | TLS 1.3 still negotiated `TLS_AES_128_GCM_SHA256`; only TLS 1.2 used the chosen suite ✅[^lab] | TLS 1.3 suites are not configurable ✅[^tls-pkg] |
-| Client sets `CurvePreferences` to `MLKEM1024` only, default server | `tls: handshake failure` (`no key exchanges supported by both client and server`) ✅[^lab] | The default server does not offer pure ML-KEM-1024 |
+| Client sets `CurvePreferences` to `MLKEM1024` only, default server | `tls: handshake failure` (`no key exchanges supported by both client and server`) ✅[^lab] | The default server does not offer pure ML-KEM-1024: since Go 1.27 it is used only when listed in `CurvePreferences` ✅[^go127], on both sides ✅[^followup] |
 | `GODEBUG=fips140=only` | MD5 and SHA-1 panic; `NewGCM` with own nonces, RSA under 2,048 bits, X25519 and PBKDF2 salts under 128 bits return errors ✅[^lab] | Non-approved algorithms are refused ✅[^fips-doc] |
 | SHA-256 of a password | Fast to brute-force | Use a password hash ✅[^owasp-pw] |
 
@@ -133,11 +135,12 @@ cs := resp.TLS                                       // *tls.ConnectionState
 - Use `GODEBUG=fips140=only` in tests to find non-approved algorithms, not in production.
 
 ## Verification status
-- Verified: 49 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 55 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-11-30 and 2026-12-01, with `golang.org/x/crypto` v0.59.0 and `golang.org/x/crypto/x509roots/fallback` `v0.0.0-20261123192653-4dc4fb521066` from a local module proxy. [^lab]
 - Review re-run, 2026-12-02 — a new program (a TLS server recording each `ClientHelloInfo`, default client, then `GODEBUG=fips140=on`) run in `golang:1.27.4` (digest `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, linux/amd64) on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H, shared machine. Result: default ClientHello 13 suites, 10 of them TLS 1.2, curves `[X25519MLKEM768 SecP256r1MLKEM768 SecP384r1MLKEM1024 X25519 CurveP256 CurveP384 CurveP521]`; with `fips140=on` 6 suites (4 TLS 1.2 ECDHE AES-GCM, `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384`), no `X25519`, connection on `X25519MLKEM768`. [^rerun]
+- Follow-up run on 2026-12-02 — Windows 11 x64 native, Go 1.27.4 (official `go1.27.4.windows-amd64.zip`, SHA-256 `178ab98950ac69ab25069307dc6ade79f3816e414cce95b4da166a115cde1e7e`, `go version go1.27.4 windows/amd64`), Intel i7-10750H, shared machine. Programs and outputs: `research/_audit/windows-review-2026-12-02/go-followup-lab/` (`n13`, `n14`). (1) `httptest` TLS server and its client, `CurvePreferences` set per case: default and default → TLS 1.3, `X25519MLKEM768`; default server, client `[MLKEM1024]` → `remote error: tls: handshake failure`; server `[MLKEM1024 X25519]`, client `[MLKEM1024]` → TLS 1.3, `MLKEM1024`; server `[MLKEM1024]`, default client → `remote error: tls: handshake failure`; `uint16(tls.MLKEM1024)` = 514. (2) `mldsa.GenerateKey(mldsa.MLDSA65())`, `Sign(nil, msg, nil)` → 3,309-byte signature, `err <nil>`; `mldsa.Verify` → `<nil>`; after flipping one bit of the message → `mldsa: invalid signature`. [^followup]
 - [Package crypto/cipher](https://pkg.go.dev/crypto/cipher) — Go team, Go 1.27. Rank 1. Backs: How it works (GCM nonces, `NewGCMWithRandomNonce`); Edge cases. [^cipher-pkg]
 - [Package crypto/subtle](https://pkg.go.dev/crypto/subtle) — Go team, Go 1.27. Rank 1. Backs: How it works (`ConstantTimeCompare`). [^subtle-pkg]
 - [Package crypto/tls](https://pkg.go.dev/crypto/tls) — Go team, Go 1.27. Rank 1. Backs: How it works (defaults, `RootCAs`, `InsecureSkipVerify`, TLS 1.3 suites); Edge cases. [^tls-pkg]
@@ -146,6 +149,7 @@ cs := resp.TLS                                       // *tls.ConnectionState
 - [FIPS 140-3 Compliance](https://go.dev/doc/security/fips140) — Go team, living. Rank 1. Backs: How it works (FIPS mode, `fips140=only`); Edge cases. [^fips-doc]
 - [Go 1.24 Release Notes](https://go.dev/doc/go1.24) — Go team, 2025. Rank 1. Backs: Summary; How it works (new crypto packages, `NewGCMWithRandomNonce`, `X25519MLKEM768`, FIPS mechanisms). [^go124]
 - [Go 1.26 Release Notes](https://go.dev/doc/go1.26) — Go team, 2026. Rank 1. Backs: How it works (`crypto/hpke`, SecP hybrid key exchanges on by default). [^go126]
+- [Go 1.27 Release Notes](https://go.dev/doc/go1.27) — Go team, 2026. Rank 1. Backs: How it works (`MLKEM1024` enabled by adding it to `Config.CurvePreferences`; new `crypto/mldsa` package; ML-DSA signatures in TLS 1.3); Edge cases. [^go127]
 - [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) — OWASP, living. Rank 3. Backs: Problem (fast hashes allow many guesses quickly); How it works (password hashing parameters); Edge cases; Trade-offs. [^owasp-pw]
 
 ## Related

@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: concept
 topic: go/tooling
 status: verified
-applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-11-30 and 2026-12-01, linux/arm64 in the golang:1.27.4 image; review re-run of 2026-12-02, linux/amd64", "golang.org/x/tools v0.53.0 (go/analysis), staticcheck 2026.2.2 (v0.8.2), golangci-lint v2.15.0, errcheck v1.30.0", "go fix with modernizers: Go ≥ 1.26"]
+applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-11-30 and 2026-12-01, linux/arm64 in the golang:1.27.4 image; review re-run of 2026-12-02, linux/amd64; follow-up run of 2026-12-02, Windows 11 x64 native, Go 1.27.4", "golang.org/x/tools v0.53.0 (go/analysis), staticcheck 2026.2.2 (v0.8.2), golangci-lint v2.15.0, errcheck v1.30.0", "go fix with modernizers: Go ≥ 1.26"]
 last-verified: 2026-12-02
 last-updated: 2026-12-02
 tags: [go, golang, static-analysis, go-vet, go-analysis, analyzer, unitchecker, singlechecker, analysistest, suggested-fixes, go-fix, staticcheck, golangci-lint, errcheck, linters, generated-code]
@@ -47,7 +47,7 @@ var Analyzer = &analysis.Analyzer{
 ### What `go vet`, `go test` and `go fix` run in Go 1.27.4
 | Command | Analyzers | Source |
 |---|---|---|
-| `go vet` | 35: appends, asmdecl, assign, atomic, bools, buildtag, cgocall, composites, copylocks, defers, directive, errorsas, framepointer, hostport, httpresponse, ifaceassert, loopclosure, lostcancel, nilfunc, printf, shift, sigchanyzer, slog, stdmethods, stdversion, stringintconv, structtag, testinggoroutine, tests, timeformat, unmarshal, unreachable, unsafeptr, unusedresult, waitgroup | `go tool vet help` ✅[^lab] |
+| `go vet` | 35, all run by default; their names and one-line purposes are in `go/tooling/go-command-and-build-reference.md` (table "`go vet` analyzers") | `go tool vet help` ✅[^lab]; the same 35 names on Windows 11 x64 native ✅[^followup] |
 | `go test` (before the tests) | 11: atomic, bools, buildtag, directive, errorsas, ifaceassert, nilfunc, printf, stdversion, stringintconv, tests; `-vet=off` disables, `-vet=all` runs all | `go help test` ✅[^lab] |
 | `go fix` | 26 analyzers, mostly modernizers such as any, minmax, rangeint, stringsbuilder, stringscut, testingcontext and waitgroupgo, plus the source-level inliner `inline` | `go tool fix help` ✅[^lab] |
 
@@ -94,7 +94,7 @@ The `isnotexist` analyzer (100 lines) reports `os.IsNotExist(x)` and suggests `e
 | staticcheck 2026.2.2 | SA4006 (`this value of err is never used`) and SA4017; not the dropped errors |
 | golangci-lint v2.15.0, default set | the three dropped errors (errcheck) and the overwritten `err` (ineffassign), 4 issues, exit 1 |
 
-On a rebuilt file with the same findings, where the `TrimSpace` call stood on its own line, golangci-lint also reported SA4017 through its staticcheck linter (5 issues: `errcheck: 3`, `ineffassign: 1`, `staticcheck: 1`); the SA4006 on the `err` line appeared only with `issues.uniq-by-line: false` ✅[^rerun], because golangci-lint keeps one issue per line by default ✅[^golangci-config].
+On a rebuilt file with the same findings, where the `TrimSpace` call stood on its own line, golangci-lint also reported SA4017 through its staticcheck linter (5 issues: `errcheck: 3`, `ineffassign: 1`, `staticcheck: 1`); the SA4006 on the `err` line appeared only with `issues.uniq-by-line: false` ✅[^rerun], because golangci-lint keeps one issue per line by default ✅[^golangci-config]. The same tool versions built natively on Windows 11 x64 with Go 1.27.4 gave the same findings on that file, 5 issues and 6 with `uniq-by-line: false` ✅[^followup].
 
 ## Edge cases
 | Case | What happens | Why |
@@ -121,11 +121,12 @@ On a rebuilt file with the same findings, where the `TrimSpace` call stood on it
 - Turn a review comment that keeps coming back into a `go/analysis` analyzer with a suggested fix, tested with `analysistest`.
 
 ## Verification status
-- Verified: 43 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 45 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-11-30 and 2026-12-01: the `isnotexist` analyzer on `golang.org/x/tools` v0.53.0, errcheck v1.30.0, staticcheck 2026.2.2 and golangci-lint v2.15.0 installed through the module proxy; `go tool vet help`, `go help test`, `go tool fix help` and `go help generate` read in the same image. [^lab]
 - `go/lab-setup.md` — review re-run on 2026-12-02 in `golang:1.27.4` (Go 1.27.4 linux/amd64; image index `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, linux/amd64 manifest `sha256:e65b9442d27a8cbb2fde9128832d75154664528d8ab6b5b6e951800d613cc12a`; the tag no longer resolves to the digest of the first lab, so pull by digest to reproduce), on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H, with staticcheck 2026.2.2, errcheck v1.30.0 and golangci-lint v2.15.0: the lint file rebuilt from this doc (`defer f.Close()`, `json.NewEncoder(w).Encode(r)` and `w.Flush()` dropped, `err = os.Chmod(...)` overwritten, `strings.TrimSpace(path)` discarded on its own line): `go vet` silent; errcheck the three dropped errors; staticcheck only `SA4006` and `SA4017`; golangci-lint with the default set `5 issues: errcheck: 3, ineffassign: 1, staticcheck: 1` (SA4017), exit 1; with `issues.uniq-by-line: false`, 6 issues, adding `SA4006: this value of err is never used (staticcheck)` on the line of the ineffassign issue. [^rerun]
+- Follow-up run on 2026-12-02 — Windows 11 x64 native, Go 1.27.4 (official `go1.27.4.windows-amd64.zip`, SHA-256 `178ab98950ac69ab25069307dc6ade79f3816e414cce95b4da166a115cde1e7e`, `go version go1.27.4 windows/amd64`), Intel i7-10750H, shared machine; golangci-lint v2.15.0, staticcheck 2026.2.2 and errcheck v1.30.0 built with `go install`. Programs and outputs: `research/_audit/windows-review-2026-12-02/go-followup-lab/` (`out/f19-native.txt`, `f10`). `go tool vet help` listed the same 35 analyzers as `go/tooling/go-command-and-build-reference.md`, in the same order; `go help test` named the same 11; `go tool fix help` listed 26 fixers. On the rebuilt lint file of `[^rerun]`: `go vet` exit 0; errcheck the three dropped errors; staticcheck `SA4006` and `SA4017`; golangci-lint `5 issues: errcheck: 3, ineffassign: 1, staticcheck: 1`, exit 1, and with `issues.uniq-by-line: false` 6 issues, adding `SA4006` on the ineffassign line. [^followup]
 - [Package analysis](https://pkg.go.dev/golang.org/x/tools/go/analysis@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: How it works (Analyzer, Pass, Requires, Fact, SuggestedFix, serializable facts). [^analysis-pkg]
 - [Package unitchecker](https://pkg.go.dev/golang.org/x/tools/go/analysis/unitchecker@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: How it works (driver for `go vet -vettool`, facts written with the export data to files the importing units read). [^unitchecker-pkg]
 - [Package singlechecker](https://pkg.go.dev/golang.org/x/tools/go/analysis/singlechecker@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: How it works. [^singlechecker-pkg]
