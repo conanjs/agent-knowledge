@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), macOS 26.1 arm64 (Apple M2), lab of 2026-12-01", "Both builds of CPython 3.15.2 on Linux x86-64 in a container, 2026-12-02, for the cross-architecture check of PY-M12", "Python 3.15 documentation as served on 2026-12-01"]
+applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), macOS 26.1 arm64 (Apple M2), lab of 2026-12-01", "Both builds of CPython 3.15.2 on Linux x86-64 in a container, 2026-12-02, for the cross-architecture check of PY-M12", "Both python.org builds of CPython 3.15.2 natively on Windows 11 x64, 2026-12-02, for the same check", "Python 3.15 documentation as served on 2026-12-01"]
 last-verified: 2026-12-02
-last-updated: 2026-12-02
+last-updated: 2026-12-03
 tags: [python, best-practices, memory, tracemalloc, generators, slots, dataclass-slots, array, memoryview, lru-cache, cached-property, weakref, reference-cycles, getsizeof, intern, free-threading, gc-freeze]
 derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -114,7 +114,7 @@ class Point:
 ### `PY-M12` The free-threaded build uses more memory
 **Prefer:** measuring memory again before moving a service to `python3.15t`
 **Avoid:** reusing the default build's memory limits unchanged
-**Why:** the free-threaded build typically uses more memory, by design ✅[^free-threading]. In the lab its `int`, `float`, `str` and plain `object()` instances reported 16 bytes more each (`sys.getsizeof(10**6)`: 44 against 28; `object()`: 32 against 16), a million-integer list took 56.4 MB instead of 40.4 MB, and a list comprehension of a million squares peaked at 61.02 MB instead of 40.45 MB ✅[^lab]. Empty tuples, lists and dicts reported the same `getsizeof` on both builds (48, 56 and 64 bytes), and the per-instance sizes of `PY-M2` differed by at most 0.1 byte (88.0 against 88.1 for a plain class) ✅[^lab]. The same probe on Linux x86-64, in a container with both builds of 3.15.2, printed the same numbers as on macOS arm64 ✅[^lab-ft-linux].
+**Why:** the free-threaded build typically uses more memory, by design ✅[^free-threading]. In the lab its `int`, `float`, `str` and plain `object()` instances reported 16 bytes more each (`sys.getsizeof(10**6)`: 44 against 28; `object()`: 32 against 16), a million-integer list took 56.4 MB instead of 40.4 MB, and a list comprehension of a million squares peaked at 61.02 MB instead of 40.45 MB ✅[^lab]. Empty tuples, lists and dicts reported the same `getsizeof` on both builds (48, 56 and 64 bytes), and the per-instance sizes of `PY-M2` differed by at most 0.1 byte (88.0 against 88.1 for a plain class) ✅[^lab]. The same probe on Linux x86-64, in a container with both builds of 3.15.2, printed the same numbers as on macOS arm64 ✅[^lab-ft-linux]. So did the python.org builds natively on Windows 11 x64, in two runs each ✅[^lab-win-native].
 
 ### `PY-M13` `gc.freeze()` before forking
 **Prefer:** `gc.disable()` at the start of the parent; load code and data; `gc.freeze()` right before forking; `gc.enable()` first thing in each child
@@ -130,11 +130,12 @@ class Point:
 - Re-measure memory before adopting the free-threaded build.
 
 ## Verification status
-- Verified: 59 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 60 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - Lab: CPython 3.15.2, `python3.15 -I` and `python3.15t -I`, macOS 26.1 arm64 (Apple M2), 2026-12-01; script `probe_memory.py` and both outputs in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.7. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
 - Lab on Linux x86-64: CPython 3.15.2, the default build of the `python:3.15.2-slim` image (linux/amd64) and a free-threaded `python3.15t` built from source in the same image, `-I`, Docker Desktop on Windows 11 x64 (Intel Core i7-10750H), 2026-12-02, two runs; `probe_memory.py` printed every line of the macOS outputs apart from the version line (`python/best-practices/python-best-practices-lab-deep-dive.md` §2.2, §4.7). Rank 1 (primary measurement). Backs: Lookup notes `PY-M12`. [^lab-ft-linux]
+- Lab on Windows 11 x64, native: CPython 3.15.2 from python.org, the default build (`python` NuGet package) and the free-threaded build (`python-freethreaded` NuGet package, `python3.15t.exe`), `-I`, Intel Core i7-10750H, Smart App Control off, 2026-12-02, two runs; `probe_memory.py` printed every line of the macOS outputs apart from the version line and the script path in `PY-M8` (`python/best-practices/python-best-practices-lab-deep-dive.md` §4.7, §4.12). Rank 1 (primary measurement). Backs: Lookup notes `PY-M12`. [^lab-win-native]
 - [3. Data model](https://docs.python.org/3/reference/datamodel.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-M2` (`__slots__`). [^datamodel]
 - [array — Efficient arrays of numeric values](https://docs.python.org/3/library/array.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-M3`. [^array]
 - [Built-in Types](https://docs.python.org/3/library/stdtypes.html#memory-views) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-M4`. [^stdtypes]

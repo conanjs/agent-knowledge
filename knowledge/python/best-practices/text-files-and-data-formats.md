@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 (python3.15), macOS 26.1 arm64 (APFS), lab of 2026-12-01", "python:3.15.2-slim container re-run of 2026-12-02 for PY-T5 and PY-T11", "Python 3.15 documentation and PEP 686 as served on 2026-12-01 and 2026-12-02"]
+applies-to: ["CPython 3.15.2 (python3.15), macOS 26.1 arm64 (APFS), lab of 2026-12-01", "python:3.15.2-slim container re-run of 2026-12-02 for PY-T5 and PY-T11", "CPython 3.15.2 (python.org builds) natively on Windows 11 x64, 2026-12-02, for PY-T5 on Windows", "Python 3.15 documentation and PEP 686 as served on 2026-12-01 and 2026-12-02"]
 last-verified: 2026-12-02
-last-updated: 2026-12-02
+last-updated: 2026-12-03
 tags: [python, best-practices, text, encoding, utf-8, pep-686, encodingwarning, unicode, csv, streaming, atomic-write, os-replace, tomllib, json, decimal, datetime, struct, casefold, normalization, resourcewarning, shutil]
 derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -76,7 +76,7 @@ os.replace(tmp, target)
 ```
 **Avoid:** `open(target, "w").write(data)` for a file other processes read
 **Why:** opening with `"w"` empties the file first, so a reader can see an empty or half-written file; `os.replace` renames the finished file over the old one, which is atomic on POSIX systems ✅[^os]. A reader thread saw 325 torn files in 370 reads during in-place overwrites, and 0 in 81 with `os.replace` ✅[^lab]. The temporary file must be in the same folder (the same file system): across file systems `os.replace` may fail ✅[^os], and in the container it raised `OSError: [Errno 18] Invalid cross-device link` and left the target unchanged ✅[^rerun]. `fsync` makes the new content durable before the switch.
-**Exceptions:** `mkstemp` creates the file readable and writable only by its creator ✅[^tempfile], so the replaced file loses the old one's permission bits unless you copy them first with `shutil.copymode(target, tmp)` ✅[^shutil]. The lab checked what concurrent readers see, not what survives a power cut.
+**Exceptions:** `mkstemp` creates the file readable and writable only by its creator ✅[^tempfile], so the replaced file loses the old one's permission bits unless you copy them first with `shutil.copymode(target, tmp)` ✅[^shutil]. The lab checked what concurrent readers see, not what survives a power cut. **On Windows** `os.replace` fails with `PermissionError [WinError 5]` while any other handle has the target open, because it calls `MoveFileExW` with `MOVEFILE_REPLACE_EXISTING` ✅[^posixmodule]. Natively on Windows 11, with a reader thread re-reading the file, 19 of 19 replacements failed in one run and 1 of 50 in another, and once the reader itself got `PermissionError [Errno 13]` opening the file; no read was torn ✅[^lab-win-native]. There, retry the replace for a short time, and let readers retry an open that fails.
 
 ### `PY-T6` TOML in binary mode
 **Prefer:** `with open("app.toml", "rb") as f: cfg = tomllib.load(f)` · `tomllib.loads(text)` for a string
@@ -128,11 +128,13 @@ os.replace(tmp, target)
 - Give `struct` formats an explicit byte order.
 
 ## Verification status
-- Verified: 65 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 67 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`; child interpreters with `-X warn_default_encoding`, `-X utf8=0` and `-X dev`), macOS 26.1 arm64 (Apple M2, APFS), 2026-12-01; script `probe_text.py` and its output in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.9. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
 - Re-run: `python:3.15.2-slim` (CPython 3.15.2), `--network none`, 2026-12-02: `probe_text.py` from the deep dive §4.9 gave the same output except the torn-read counts (20,046 torn in 20,071 reads in place, 0 in 140 with `os.replace`); `os.replace()` from a file on the container's `/dev/shm` (tmpfs) to a file on its root file system raised `OSError: [Errno 18] Invalid cross-device link` and the target kept its old content; for `"\u03b1\u0342\u0345"` and `"\u0391\u0342\u0345"`, `normalize("NFC", s).casefold()` gave `[3b1, 342, 3b9]` and `[3b1, 3b9, 342]`, `normalize("NFC", normalize("NFC", s).casefold())` gave `[1fb6, 3b9]` and `[3b1, 1fd6]`, while `normalize("NFD", normalize("NFD", s).casefold())` gave equal keys. Rank 1 (primary measurement). Backs: Lookup notes `PY-T5`, `PY-T11`. [^rerun]
+- Lab on Windows 11 x64, native: CPython 3.15.2 from python.org (`python` and `python-freethreaded` NuGet packages), `-I`, Smart App Control off, 2026-12-02, two runs of the Windows copy of `probe_text.py` and of `replace_open_win.py` (`python/best-practices/python-best-practices-lab-deep-dive.md` §2.2, §4.12): `os.replace` failed while a handle on the target was open and worked once it was closed, on both builds; the other lines of `probe_text.py` differed from macOS only in `PY-T1` (`cp1252` with `-X utf8=0`) and `PY-T4` (24.0 MB, because text mode writes `\r\n`). Rank 1 (primary measurement). Backs: Lookup notes `PY-T5`. [^lab-win-native]
+- [CPython source: Modules/posixmodule.c at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Modules/posixmodule.c) — CPython core developers, 2026. Rank 1. Backs: Lookup notes `PY-T5` (`internal_rename` calls `MoveFileExW` on Windows, with `MOVEFILE_REPLACE_EXISTING` for `os.replace`; read on 2026-12-02). [^posixmodule]
 - [PEP 686 – Make UTF-8 mode default](https://peps.python.org/pep-0686/) — Inada Naoki, 2022. Rank 1. Backs: Catalog `PY-T1`. [^pep686]
 - [io — Core tools for working with streams](https://docs.python.org/3/library/io.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-T1` (`EncodingWarning`). [^io]
 - [Unicode HOWTO](https://docs.python.org/3/howto/unicode.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-T2`, `PY-T11` (normalize again after `casefold()`); Lookup notes `PY-T11`. [^unicode-howto]
