@@ -17,6 +17,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: V decides on Smart App Control on the Windows lab machine. Then natively rerun the blocked checks: the xUnit lab and the probes, the GC Windows row, `dotnet test` / `dotnet watch` in MTP mode, the netstandard2.0 library on .NET Framework 4.8.1, the net48 MTP app, and the C# WPF WeakEventManager probe. Also run D:\Company\labs-windows\dotnet-timing\run-phase2.ps1 natively, and add native Windows x64 rows next to the container rows.
 - from: 2026-12-02
 - closed: 2026-12-03 · Done 2026-12-02/03, Windows 11 x64 native (Smart App Control off), SDK 10.0.401 / runtime 10.0.12: xUnit lab and probes, HybridCache, TensorPrimitives (simd.cs), FakeTimeProvider, GC DATAS on/off (12 CPUs and DOTNET_PROCESSOR_COUNT=8), dotnet test and dotnet watch test in MTP mode, netstandard2.0 C# 15 statics on .NET Framework 4.8.1, net48 MTP app, C# WPF probe; all matched the container/PowerShell runs; recorded in the dotnet docs with [^winnative]. Native timing run prepared as run-phase2-native.ps1 (T-90/T-91)
+
 ### T-27 Bun docs: run the Windows-only checks
 - status: done
 - priority: low
@@ -24,6 +25,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-11-25
 - updated: 2026-12-02
 - closed: 2026-12-03 · Native rerun 2026-12-02 evening, Windows 11 x64 with Smart App Control off: every x64 bun build --compile .exe ran (built on Windows and cross-compiled in oven/bun:1.4.5), embedded root B:/~BUN/root/, --windows-hide-console has no console window, --windows-* metadata and icon shown in Explorer's Details; elevated Bun.cron registered Bun's own S4U task, which ran every minute with the full administrator token, IgnoreNew refused an overlapping start, the 48-trigger cap held against the real schtasks, every task removed. Recorded in knowledge/bun/bundler/single-file-executables.md and system-apis/builtin-utilities-reference.md. Not run: the bun-windows-arm64 .exe (x64 Windows cannot run it; needs an arm64 Windows machine)
+
 ### T-88 Python best practices: Windows and x86-64 checks
 - status: done
 - priority: low
@@ -39,12 +41,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-02
 - updated: 2026-12-03
 - closed: 2026-12-03 · Linux run: Done 2026-12-02: image pylab-ft:3.15.2 (linux/amd64 variant of the lab's python:3.15.2-slim digest plus python3.15t built from the SHA-256-checked 3.15.2 tarball with the base CONFIG_ARGS and --disable-gil), Linux x86-64 on the i7-10750H under Docker Desktop, two runs; behaviour and memory recorded in python-best-practices-lab-deep-dive.md sections 2.2, 4.6, 4.7 (memory identical to macOS on both builds) and synchronization-deep-dive.md section 4.5 (every compound update lost updates; TH6 only T1 timed out in 42 of 42); memory.md PY-M12 notes the match. Free-threaded x86-64 timings moved to T-88 (quiet pass). Native Windows run, 2026-12-02 late (Smart App Control off): python.org python-freethreaded NuGet 3.15.2 (SHA-512 matches the nuget.org catalog, repository signature verified, PSF Authenticode), two runs on a loaded machine; probe_specialize and probe_memory identical to macOS and Linux on both builds (lab deep dive 2.2, 4.6, 4.7, 4.12); thread probes at the end of synchronization-deep-dive.md 4.5 (free-threaded trials kept every update in 22 of 96 under 100% CPU load; early RR7b wake-ups explained by a 1 s variant; BoundedSemaphore checked for every start value on Windows). Native Windows timings: T-88 wave B
+
 ### T-79 Rust best practices: re-run the synchronization timings on a quiet machine
 - status: done
 - next: Wave B, Windows 11 x64 native, on a quiet machine: pwsh -NoProfile -File D:\Company\labs-windows\rust\native\sync\run_wave_b_native.ps1 (binaries prebuilt; waits for Windows CPU < 15%; about 3 to 4 min); then record the native x86-64 results next to the arm64 and Docker x86-64 ranges in synchronization-patterns-deep-dive.md §4.2 and §4.3 (y10 uses 12 threads natively; y11 CPU time has 15.6 ms steps)
 - from: 2026-12-01
 - updated: 2026-12-03
 - closed: 2026-12-03 · Docker quiet pass of 2026-12-02 (WSL 2 VM, 8 CPUs, 217 s): every arm64 real difference held; parking_lot Mutex vs std became real; tokio Mutex vs actor noise. Windows 11 x64 native quiet pass (Smart App Control off) of 2026-12-03 00:24-00:28, 247 s, rustc 1.100.0 MSVC, no CPU limit (rayon and y10 12 threads), y11 CPU times in 15.6 ms steps: every structural order held 9/9; reversed one-key lookup orders (parking_lot RwLock beat its Mutex 9/9, std Mutex beat parking_lot 9/9); read guard out-read ArcSwap 9/9; tokio Mutex beat the actor 9/9 again. Recorded in synchronization-patterns-deep-dive.md §4.2, §4.3, §6, threads-and-locks.md RB-C5 to RB-C10, RB-C12 and async-tasks-and-coordination.md RB-A4.
+- note: Closed once on 2026-12-02: Quiet pass run on 2026-12-02 on the Windows x86-64 machine (i7-10750H, Docker Desktop WSL 2 VM, container --cpuset-cpus=0-7): each script started below VM load 3.0 and 15% Windows CPU, nothing else running; 217 s. Every arm64 real difference held (all 9 of 9); parking_lot Mutex vs std became real (1.5x, 9/9); tokio Mutex vs actor became noise (3/9); ArcSwap read rate stayed noise. Recorded next to the arm64 ranges in synchronization-patterns-deep-dive.md §4.2 and §4.3, threads-and-locks.md and async-tasks-and-coordination.md; the y18 parsers in the listings now accept µs. The macOS (arm64) quiet re-run is not done.
 
 ### T-102 Rust best practices: re-run the cargo-deny experiment D4
 - status: done
@@ -52,6 +56,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-02
 - updated: 2026-12-03
 - closed: 2026-12-03 · Linux x86-64 run of 2026-12-02: cargo-deny 0.22.2, cargo deny init; check advisories exit 1 (RUSTSEC-2021-0003), check licenses exit 4, check exit 5. Windows 11 x64 native (Smart App Control off), 2026-12-02: cargo-deny 0.22.2 built natively with cargo install --locked, the same output apart from paths (exit 1, 4, 5). Recorded in best-practices-lab-deep-dive.md §4.5 D4 and dependencies-and-releases.md RB-D4.
+- note: Closed once on 2026-12-02: Run on x86-64 on 2026-12-02: cargo-deny 0.22.2 (cargo install --locked), RustSec database of 2026-12-02, in vuln/: init (allow = []), check advisories exit 1 (RUSTSEC-2021-0003, as on arm64), check licenses exit 4 (MIT/Apache-2.0 not allowed, root crate unlicensed), check exit 5 (bitset). Recorded in best-practices-lab-deep-dive.md §4.5 D4 and dependencies-and-releases.md RB-D4.
 
 ### T-78 Rust best practices: run RB-D5 to RB-D7 in the lab
 - status: done
@@ -59,6 +64,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-01
 - updated: 2026-12-03
 - closed: 2026-12-03 · Linux x86-64 run of 2026-12-02 in rustlab-bp:1: D5 hexyl@0.16.0 on Cargo 1.100.0 (lock used with or without --locked) and 1.99.0 (newer versions without it); D6 -Z direct-minimal-versions on nightly 1.102.0 (E0599, lowest working serde_json 1.0.129); D7 cargo-semver-checks 0.52.0 (exit 100 for field, variant, late non_exhaustive). Windows 11 x64 native (Smart App Control off), 2026-12-02/03, MSVC toolchains via Git Bash: the same results; D5 counts 33 and 36 (one more platform package than Linux). Recorded in best-practices-lab-deep-dive.md §4.5 and dependencies-and-releases.md RB-D5 to RB-D7.
+- note: Closed once on 2026-12-02: Run on x86-64 on 2026-12-02 in rustlab-bp:1: D5 cargo install hexyl@0.16.0 on Cargo 1.100.0 (lock used with or without --locked) and 1.99.0 (newer versions without it); D6 -Z direct-minimal-versions and -Z minimal-versions on nightly 1.102.0, a too-low serde_json requirement caught (E0599, lowest working 1.0.129); D7 cargo-semver-checks 0.52.0: field, variant and late non_exhaustive flagged major, exit 100; non_exhaustive from 1.0.0 accepted. Recorded in best-practices-lab-deep-dive.md §4.5 and dependencies-and-releases.md RB-D5 to RB-D7.
 
 ### T-77 Rust best practices: crash test of the atomic-replace recipe
 - status: done
@@ -66,6 +72,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-01
 - updated: 2026-12-03
 - closed: 2026-12-03 · Linux x86-64 crash test of 2026-12-02: i12_crash_replace in a QEMU guest (TCG, ext4 defaults), 15 kills per form: the RB-I7 recipe 15/15 intact; rename without sync_all 1/15 torn, 6/15 at version 0; in place 6/15 torn; wsl --terminate is a clean unmount. Windows 11 x64 native (Smart App Control off), 2026-12-02, NTFS: fs::rename = MoveFileExW(MOVEFILE_REPLACE_EXISTING) with a FileRenameInfoEx POSIX-semantics fallback on access denied (std 1.100.0 source); I7 rename 0 torn reads in 3 runs; the recipe's File::open(dir).sync_all() fails (access denied), works with FILE_FLAG_BACKUP_SEMANTICS and write access. No Windows crash test: Hyper-V is enabled but needs admin, and no Windows guest image exists (licence acceptance is the owner's call); the host was not killed. Recorded in best-practices-lab-deep-dive.md §4.2, §5, §6 and io-files-and-processes.md RB-I7.
+- note: Closed once on 2026-12-02: Crash test on x86-64 on 2026-12-02: i12_crash_replace in a QEMU guest (TCG, ext4 defaults), the QEMU process killed 15 times per form: the RB-I7 recipe 15/15 intact at the last durable version or the next; rename without sync_all 1/15 torn, 6/15 back at version 0; in place 6/15 torn. wsl --terminate measured as a clean unmount, not a VM kill (5 runs per form on a dedicated distro). Recorded in best-practices-lab-deep-dive.md §4.2 (I12) and io-files-and-processes.md RB-I7.
 
 ### T-76 Rust best practices: allocation limits under other overcommit modes
 - status: done
@@ -73,6 +80,8 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-01
 - updated: 2026-12-03
 - closed: 2026-12-03 · Linux x86-64 run of 2026-12-02 (WSL 2 VM of Docker Desktop): S1 programs and run_sec3.sh under vm.overcommit_memory 1, 0 and 2; modes 0 and 2 refused 1 TiB (abort 134, try_reserve Err); try_reserve granted up to 16 GiB (mode 0) and 8 GiB (mode 2); the 256 MiB container killed the filler in every mode. Windows 11 x64 native (Smart App Control off), 2026-12-02, rustc 1.100.0 MSVC: no overcommit modes, commit limit 33.92 GiB (Get-Counter); 1 TiB refused (abort 0xC0000409, try_reserve Err); try_reserve granted up to 72 GiB and refused 73 GiB by growing the system-managed page file (cap RAM + volume/8); a 256 MiB Job Object limit made try_reserve(1 GiB) Err and read_to_end OutOfMemory instead of a kill. Recorded in best-practices-lab-deep-dive.md §2, §4.3, §5, §6 and untrusted-input-and-secrets.md RB-S1/RB-S2.
+- note: Closed once on 2026-12-02: Run on x86-64 on 2026-12-02 (WSL 2 VM of Docker Desktop, Windows 11): S1 programs and run_sec3.sh in rustlab-bp:1 under vm.overcommit_memory 1, 0 and 2 (set with wsl sysctl for about 2 s each, restored to 1). Modes 0 and 2 refused 1 TiB (abort 134, try_reserve Err); try_reserve granted up to 16 GiB (mode 0) and 8 GiB (mode 2); the 256 MiB container killed the filler in every mode. Recorded in best-practices-lab-deep-dive.md §4.3 and untrusted-input-and-secrets.md RB-S1/RB-S2.
+
 ### T-64 java: tighten the JMH lookup benchmark
 - status: done
 - next: Wave B on the quiet machine (nothing else running): run natively 'pwsh -File D:\Company\labs-windows\native-java\scripts\t64-native.ps1 current D:\Company\labs-windows\native-java\t64\quiet-current.txt' (current LookupBench, about 6.5 min), then '... t64-native.ps1 baseline D:\Company\labs-windows\native-java\t64\quiet-baseline.txt' (LookupBench of commit f55223b, about 30 s); add Windows 11 x64 native rows next to the x86-64 rows of knowledge/java/measuring-java-work.md and commit the outputs under research/java/service-practices/out/
@@ -134,50 +143,6 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-02
 - closed: 2026-12-02 · Ran 2026-12-02 on x64: xUnit lab, HybridCache, TensorPrimitives and FakeTimeProvider probes in mcr.microsoft.com/dotnet/sdk:10.0.401 (Linux container on Windows 11); all matched the docs; recorded in best-practices/testing.md, caching.md, simd-and-vectorization.md, dates-times-and-time-zones.md. Windows host: builds only, runs blocked by Smart App Control. x64 SIMD timings wait for a quiet machine.
 
-### T-79 Rust best practices: re-run the synchronization timings on a quiet machine
-- status: done
-- next: Phase 1 done on the Windows x86-64 lab machine (2026-12-02): synclab built in rustlab-bp:1 (linux/amd64) with the crate versions of the front-matter pinned, and a tiny-count copy ran run_sync_time.sh, run_sync_repeat.sh, aggregate.py and paired_wins.py end to end. Next: on a quiet machine run labs-windows/rust/sync/run_quiet_pass.ps1, which waits for VM load average < 3.0 and Windows CPU < 15% before each pass, runs the scripts with --cpuset-cpus=0-7 (8 CPUs, as on the M2), then the parsers; record the x86-64 results next to the arm64 ones in §4.2, together with the parser fix (y18 rounds below 1 ms print µs, which the listed regexes dropped)
-- from: 2026-12-01
-- updated: 2026-12-02
-- closed: 2026-12-02 · Quiet pass run on 2026-12-02 on the Windows x86-64 machine (i7-10750H, Docker Desktop WSL 2 VM, container --cpuset-cpus=0-7): each script started below VM load 3.0 and 15% Windows CPU, nothing else running; 217 s. Every arm64 real difference held (all 9 of 9); parking_lot Mutex vs std became real (1.5x, 9/9); tokio Mutex vs actor became noise (3/9); ArcSwap read rate stayed noise. Recorded next to the arm64 ranges in synchronization-patterns-deep-dive.md §4.2 and §4.3, threads-and-locks.md and async-tasks-and-coordination.md; the y18 parsers in the listings now accept µs. The macOS (arm64) quiet re-run is not done.
-
-### T-102 Rust best practices: re-run the cargo-deny experiment D4
-- status: done
-- next: With V's OK to install cargo-deny and fetch the RustSec advisory database: run D4 of knowledge/rust/best-practices/best-practices-lab-deep-dive.md (cargo deny init, then cargo deny check advisories and licenses) in rustlab-bp:1; compare with the doc and RB-D4 in dependencies-and-releases.md
-- from: 2026-12-02
-- closed: 2026-12-02 · Run on x86-64 on 2026-12-02: cargo-deny 0.22.2 (cargo install --locked), RustSec database of 2026-12-02, in vuln/: init (allow = []), check advisories exit 1 (RUSTSEC-2021-0003, as on arm64), check licenses exit 4 (MIT/Apache-2.0 not allowed, root crate unlicensed), check exit 5 (bitset). Recorded in best-practices-lab-deep-dive.md §4.5 D4 and dependencies-and-releases.md RB-D4.
-
-### T-78 Rust best practices: run RB-D5 to RB-D7 in the lab
-- status: done
-- next: In rustlab-bp:1 (knowledge/rust/best-practices/best-practices-lab-deep-dive.md §2): cargo install a crate with and without --locked and compare the versions; cargo +nightly update -Z direct-minimal-versions on a sample crate; cargo-semver-checks on a struct field addition; add rows to §4.5 and replace 'Not run in the lab' in dependencies-and-releases.md
-- from: 2026-12-01
-- closed: 2026-12-02 · Run on x86-64 on 2026-12-02 in rustlab-bp:1: D5 cargo install hexyl@0.16.0 on Cargo 1.100.0 (lock used with or without --locked) and 1.99.0 (newer versions without it); D6 -Z direct-minimal-versions and -Z minimal-versions on nightly 1.102.0, a too-low serde_json requirement caught (E0599, lowest working 1.0.129); D7 cargo-semver-checks 0.52.0: field, variant and late non_exhaustive flagged major, exit 100; non_exhaustive from 1.0.0 accepted. Recorded in best-practices-lab-deep-dive.md §4.5 and dependencies-and-releases.md RB-D5 to RB-D7.
-
-### T-77 Rust best practices: crash test of the atomic-replace recipe
-- status: done
-- next: Write the temp-file + sync_all + rename + directory sync recipe of RB-I7 (knowledge/rust/best-practices/io-files-and-processes.md) into a program, kill the VM (not the container) during writes, and check the file after reboot; record it in best-practices-lab-deep-dive.md §4.2
-- from: 2026-12-01
-- closed: 2026-12-02 · Crash test on x86-64 on 2026-12-02: i12_crash_replace in a QEMU guest (TCG, ext4 defaults), the QEMU process killed 15 times per form: the RB-I7 recipe 15/15 intact at the last durable version or the next; rename without sync_all 1/15 torn, 6/15 back at version 0; in place 6/15 torn. wsl --terminate measured as a clean unmount, not a VM kill (5 runs per form on a dedicated distro). Recorded in best-practices-lab-deep-dive.md §4.2 (I12) and io-files-and-processes.md RB-I7.
-
-### T-76 Rust best practices: allocation limits under other overcommit modes
-- status: done
-- next: In a Linux VM where vm.overcommit_memory can be set, run sec/s1c_alloc_limits.rs and run_sec3.sh (knowledge/rust/best-practices/best-practices-lab-deep-dive.md §4.3) with modes 0 and 2; add the results to S1/S2 there and to RB-S1/RB-S2 in untrusted-input-and-secrets.md
-- from: 2026-12-01
-- closed: 2026-12-02 · Run on x86-64 on 2026-12-02 (WSL 2 VM of Docker Desktop, Windows 11): S1 programs and run_sec3.sh in rustlab-bp:1 under vm.overcommit_memory 1, 0 and 2 (set with wsl sysctl for about 2 s each, restored to 1). Modes 0 and 2 refused 1 TiB (abort 134, try_reserve Err); try_reserve granted up to 16 GiB (mode 0) and 8 GiB (mode 2); the 256 MiB container killed the filler in every mode. Recorded in best-practices-lab-deep-dive.md §4.3 and untrusted-input-and-secrets.md RB-S1/RB-S2.
-### T-88 Python best practices: Windows and x86-64 checks
-- status: done
-- priority: low
-- next: Quiet pass only: run bench_perf.py on x86-64 Linux (WSL Ubuntu 24.04 on the i7-10750H Windows machine is set up) and add the ranges to performance.md; also time the free-threaded build on x86-64 (bench_perf.py and bench_builtins.py with python3.15t in the pylab-ft:3.15.2 image of python-best-practices-lab-deep-dive.md section 2.2, and the timed lines of the thread probes). Recorded on 2026-12-02: the Windows security probes in the official CPython 3.15.2 build, which starts under Smart App Control (probe_security_windows.py and the whole probe_security.py, lab deep dive section 4.8 and security.md), and the free-threaded behaviour and memory probes on x86-64 Linux (T-103)
-- from: 2026-12-01
-- updated: 2026-12-02
-- closed: 2026-12-02 · Done 2026-12-02 (quiet pass, 18:09-18:18): bench_perf.py and bench_builtins.py 3 runs per build on x86-64 Linux (python:3.15.2-slim amd64 for the default build, pylab-ft:3.15.2 for python3.15t, one container per run, --cpuset-cpus=0-7, WSL VM 1-min load 0.05-0.87, Windows CPU 4.9-19.4%), plus the timed probes of lab deep dive section 4.3 and the timed thread probes (TH4, RR6, RR6b, RR7b, pipeline) on both builds; ranges recorded next to the arm64 ones in performance.md, the lab deep dive sections 2.2, 4.3 and 4.6, security.md, classes-and-data-modeling.md, testing-logging-and-debugging.md and synchronization-deep-dive.md section 4.5. Windows security probes recorded earlier the same day
-
-### T-103 Python best practices: run the free-threaded probes in a Linux container
-- status: done
-- next: Build or obtain a CPython 3.15.2 free-threaded (python3.15t) Linux image with V's OK, re-run the free-threaded probes of knowledge/python/best-practices/python-best-practices-lab-deep-dive.md and concurrency/synchronization-deep-dive.md §4.5 (so far run only on the macOS host), and record the results
-- from: 2026-12-02
-- closed: 2026-12-02 · Done 2026-12-02: image pylab-ft:3.15.2 (linux/amd64 variant of the lab's python:3.15.2-slim digest plus python3.15t built from the SHA-256-checked 3.15.2 tarball with the base CONFIG_ARGS and --disable-gil), Linux x86-64 on the i7-10750H under Docker Desktop, two runs; behaviour and memory recorded in python-best-practices-lab-deep-dive.md sections 2.2, 4.6, 4.7 (memory identical to macOS on both builds) and synchronization-deep-dive.md section 4.5 (every compound update lost updates; TH6 only T1 timed out in 42 of 42); memory.md PY-M12 notes the match. Free-threaded x86-64 timings moved to T-88 (quiet pass)
-
 ### T-99 Fix the PostgreSQL concurrency-lab README: run window and image
 - status: done
 - next: research/postgresql/concurrency-lab/README.md says the runs were at 18:20 and its run command starts postgres:18 (18.7), while locking-deep-dive.md and transactions-and-isolation-deep-dive.md say 18:35 and 18.3; find the real window from the out/*.txt timestamps and make README and docs agree (review finding pg-tx F14)
@@ -189,6 +154,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: This Mac is arm64 (Apple M2): x64 Node.js runs only under emulation, where V8 starts with --no-turbofan and timings mean nothing. On an Intel or AMD machine (Linux, an Intel Mac, or the Windows x64 machine of T-53): (1) confirm the top compiler is on by default (node --v8-options | grep turbofan); (2) run the timing scripts marked 'not run' in the E2 and E9 columns of the 'Other builds and versions' parts of knowledge/js-runtime/v8-compiler-pipeline-deep-dive.md, v8-object-and-value-representation-deep-dive.md, v8-memory-and-startup-deep-dive.md and of the three JavaScript and Node.js catalogs under knowledge/performance/code-review/; (3) on Linux x64 also run them on the unofficial build node-v24.22.3-linux-x64-pointer-compression (same V8 13.6) to get the compute cost of pointer compression, which the emulated runs could not measure; record per doc as the E9 pass did.
 - from: 2026-11-27
 - closed: 2026-12-02 · Done on 2026-12-02 on the Windows x64 laptop (Intel i7-10750H): (1) TurboFan on by default on native x64 (Windows Node.js 22/24/25 and Linux x64 in WSL 2: 24.22.1, 24.22.3, 24.22.3 with pointer compression), so E2/E9's --no-turbofan came from the emulation; (2) the timing scripts of the six docs on Windows x64 and native Linux x64, 3 runs each, CPU below 15 % at each start; (3) node-v24.22.3-linux-x64-pointer-compression (SHA-256 checked) against the official 24.22.3: compute cost per doc in the sections 6.5 and Lookup notes
+
 ### T-80 Go best practices: re-run the timing labs on a quiet machine
 - status: done
 - priority: low
