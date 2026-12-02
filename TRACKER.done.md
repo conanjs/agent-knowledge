@@ -9,6 +9,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: Fix the backslash paths
 - from: 2026-12-02
 - closed: 2026-12-02 · Fixed 2026-12-02 on Windows 11 x64 (Node 24.22.1): evaluate-research prints its output folder with forward slashes; the shared steps read both root forms as {root}; run-code-harness.mjs uses fileURLToPath (it crashed every validator run in a fresh Windows checkout with ENOENT lstat 'D:\D:'). verify-before-commit: 128 of 128 scenarios pass on Windows
+
 ### T-96 dotnet: Windows checks for the 2026-12-01 docs
 - status: done
 - priority: low
@@ -16,6 +17,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-01 · 2026-12-01 · f4a6c0b
 - closed: 2026-12-02 · Done 2026-12-02 on the Windows lab (Windows 11 Pro 10.0.26300 x64, Smart App Control on, no admin): named EventWaitHandle/Semaphore/Mutex shared by two pwsh 7.6.9 processes (.NET 10.0.14) with Local\, Global\ and no prefix, plus namespace/case/type checks (signaling-and-coordination.md); dotnet-trace 10.0.750501 collected without admin, logman ETW user-mode and NT Kernel Logger sessions got Access is denied, PerfView 4.0.2 (Microsoft-signed) converted the .nettrace without admin; PerfView collect not run because it relaunches itself elevated via UAC (tracing-metrics-and-diagnostic-tools.md)
 - note: Complements T-19, which covers the 2026-11-24 docs
+
 ### T-20 dotnet: Native AOT test runs and dotnet watch
 - status: done
 - priority: low
@@ -46,6 +48,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: With V's OK to download from nuget.org: run the xUnit lab of knowledge/dotnet/best-practices/testing.md (xunit.v3 4.0.3, Microsoft.Extensions.TimeProvider.Testing 10.11.1), and the HybridCache (caching.md), TensorPrimitives (performance/simd-and-vectorization.md) and FakeTimeProvider probes the 2026-12-02 review cut out; compare with each doc and record the run in its References
 - from: 2026-12-02
 - closed: 2026-12-02 · Ran 2026-12-02 on x64: xUnit lab, HybridCache, TensorPrimitives and FakeTimeProvider probes in mcr.microsoft.com/dotnet/sdk:10.0.401 (Linux container on Windows 11); all matched the docs; recorded in best-practices/testing.md, caching.md, simd-and-vectorization.md, dates-times-and-time-zones.md. Windows host: builds only, runs blocked by Smart App Control. x64 SIMD timings wait for a quiet machine.
+
 ### T-88 Python best practices: Windows and x86-64 checks
 - status: done
 - priority: low
@@ -59,6 +62,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: Build or obtain a CPython 3.15.2 free-threaded (python3.15t) Linux image with V's OK, re-run the free-threaded probes of knowledge/python/best-practices/python-best-practices-lab-deep-dive.md and concurrency/synchronization-deep-dive.md §4.5 (so far run only on the macOS host), and record the results
 - from: 2026-12-02
 - closed: 2026-12-02 · Done 2026-12-02: image pylab-ft:3.15.2 (linux/amd64 variant of the lab's python:3.15.2-slim digest plus python3.15t built from the SHA-256-checked 3.15.2 tarball with the base CONFIG_ARGS and --disable-gil), Linux x86-64 on the i7-10750H under Docker Desktop, two runs; behaviour and memory recorded in python-best-practices-lab-deep-dive.md sections 2.2, 4.6, 4.7 (memory identical to macOS on both builds) and synchronization-deep-dive.md section 4.5 (every compound update lost updates; TH6 only T1 timed out in 42 of 42); memory.md PY-M12 notes the match. Free-threaded x86-64 timings moved to T-88 (quiet pass)
+
 ### T-79 Rust best practices: re-run the synchronization timings on a quiet machine
 - status: done
 - next: Phase 1 done on the Windows x86-64 lab machine (2026-12-02): synclab built in rustlab-bp:1 (linux/amd64) with the crate versions of the front-matter pinned, and a tiny-count copy ran run_sync_time.sh, run_sync_repeat.sh, aggregate.py and paired_wins.py end to end. Next: on a quiet machine run labs-windows/rust/sync/run_quiet_pass.ps1, which waits for VM load average < 3.0 and Windows CPU < 15% before each pass, runs the scripts with --cpuset-cpus=0-7 (8 CPUs, as on the M2), then the parsers; record the x86-64 results next to the arm64 ones in §4.2, together with the parser fix (y18 rounds below 1 ms print µs, which the listed regexes dropped)
@@ -89,6 +93,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: In a Linux VM where vm.overcommit_memory can be set, run sec/s1c_alloc_limits.rs and run_sec3.sh (knowledge/rust/best-practices/best-practices-lab-deep-dive.md §4.3) with modes 0 and 2; add the results to S1/S2 there and to RB-S1/RB-S2 in untrusted-input-and-secrets.md
 - from: 2026-12-01
 - closed: 2026-12-02 · Run on x86-64 on 2026-12-02 (WSL 2 VM of Docker Desktop, Windows 11): S1 programs and run_sec3.sh in rustlab-bp:1 under vm.overcommit_memory 1, 0 and 2 (set with wsl sysctl for about 2 s each, restored to 1). Modes 0 and 2 refused 1 TiB (abort 134, try_reserve Err); try_reserve granted up to 16 GiB (mode 0) and 8 GiB (mode 2); the 256 MiB container killed the filler in every mode. Recorded in best-practices-lab-deep-dive.md §4.3 and untrusted-input-and-secrets.md RB-S1/RB-S2.
+
 ### T-64 java: tighten the JMH lookup benchmark
 - status: done
 - next: Quiet pass on the Windows lab (Linux x86-64, load average below 3): run the prepared LookupBench (missPercent 0 and 50, 3 forks, 5 x 1 s warm-up and measurement; its tiny-count check passed on 2026-12-02), then commit LookupBench.java and bench.sh (JMH options passed through) and replace the table in knowledge/java/measuring-java-work.md if the error bars shrink
@@ -108,6 +113,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: With V's OK to download postgresql-42.7.8.jar from Maven Central, run 'bash research/java/service-practices/run.sh jdbc' and compare every printed value with knowledge/java/jdbc-transactions-and-paging.md (the review only replayed its SQL in psql); the JMH half is T-64
 - from: 2026-12-01
 - closed: 2026-12-02 · 2026-12-02 · run.sh jdbc ran twice on Linux x86-64 (Windows 11 x64, Docker Desktop linux/amd64; Bash in a docker:29-cli container with the Docker socket): 9 PASS each, pgJDBC 42.7.8, PostgreSQL 18.7, Temurin 21.0.13.1+2 (the amd64 build of the pinned image); the jar's SHA-1 matched Maven Central's .sha1 and its SHA-256 the script's pin; every printed value matches jdbc-transactions-and-paging.md; recorded there and in service-lab.md and decision-map.md
+
 ### T-55 V8 and Node.js labs: timings on real x64 hardware
 - status: done
 - next: This Mac is arm64 (Apple M2): x64 Node.js runs only under emulation, where V8 starts with --no-turbofan and timings mean nothing. On an Intel or AMD machine (Linux, an Intel Mac, or the Windows x64 machine of T-53): (1) confirm the top compiler is on by default (node --v8-options | grep turbofan); (2) run the timing scripts marked 'not run' in the E2 and E9 columns of the 'Other builds and versions' parts of knowledge/js-runtime/v8-compiler-pipeline-deep-dive.md, v8-object-and-value-representation-deep-dive.md, v8-memory-and-startup-deep-dive.md and of the three JavaScript and Node.js catalogs under knowledge/performance/code-review/; (3) on Linux x64 also run them on the unofficial build node-v24.22.3-linux-x64-pointer-compression (same V8 13.6) to get the compute cost of pointer compression, which the emulated runs could not measure; record per doc as the E9 pass did.

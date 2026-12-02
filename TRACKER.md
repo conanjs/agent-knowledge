@@ -536,3 +536,39 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - priority: low
 - next: Write knowledge/go/tooling/integration-test-coverage.md (how-to). Gap: Today one row in go-command-and-build-reference.md mentions GOCOVERDIR. Teams that test the real binary (CLI or e2e tests) need the three-step flow: go build -cover with -coverpkg, run with GOCOVERDIR, then go tool covdata percent/textfmt/merge. They also need the trap that data is lost on unrecovered panics and fatal signals. Next: Read go.dev/doc/build-cover and go help testflag/buildflag. Lab in golang:1.27.4: build a two-package CLI with -cover and -coverpkg, run it 3 times with different flags into one GOCOVERDIR, check that one covmeta and 3 covcounters files exist, then run covdata percent, textfmt into go tool cover -func, and merge two directories. Show that a run ending in panic writes no counters, that os.Exit(1) does write them, and that GOCOVERDIR unset prints a warning. Sources opened in the 2026-12-02 topic survey: https://go.dev/doc/build-cover
 - from: 2026-12-02
+
+### T-148 dotnet: native Windows runs once Smart App Control allows locally built code
+- status: open
+- priority: normal
+- next: V decides on Smart App Control on the Windows lab machine. Then natively rerun the blocked checks: the xUnit lab and the probes, the GC Windows row, `dotnet test` / `dotnet watch` in MTP mode, the netstandard2.0 library on .NET Framework 4.8.1, the net48 MTP app, and the C# WPF WeakEventManager probe. Also run D:\Company\labs-windows\dotnet-timing\run-phase2.ps1 natively, and add native Windows x64 rows next to the container rows.
+- from: 2026-12-02
+
+### T-149 dotnet: Native AOT test executables on Windows
+- status: open
+- priority: low
+- next: With V's OK, an administrator installs Visual Studio Build Tools with the Desktop development with C++ workload. Then publish the MsAot and TUnitAot projects with `-r win-x64`, run them, and record the results in dotnet/tooling/testing.md.
+- from: 2026-12-02
+
+### T-150 JS/V8: re-synthesize the best-practice docs derived from the updated V8 deep dives
+- status: open
+- priority: normal
+- next: Clear the DD-4 warnings, for example javascript/best-practices/browser-rendering-and-interaction.md, measuring-performance.md and functions-and-optimization.md. One example to fix: "a hidden tab's code ran slower from the script's fourth task on" holds on macOS only.
+- from: 2026-12-02
+
+### T-151 JS/V8: make the deep dives' lab scripts portable to Windows
+- status: open
+- priority: low
+- next: Use `fileURLToPath(import.meta.url)` and `os.tmpdir()`, accept CR-LF and addresses with or without `0x`, and widen the `.sh` address masks.
+- from: 2026-12-02
+
+### T-152 JS/V8: why pointer compression slows the odd-squares loops and __proto__ literals on x64
+- status: open
+- priority: low
+- next: Profile E9n against E9c (the WSL Linux x64 builds) for those cases.
+- from: 2026-12-02
+
+### T-153 Chrome background tabs: keep the Windows runner and extend the cases
+- status: open
+- priority: low
+- next: Decide whether to keep D:\Company\labs-windows\chrome's browser-run.mjs and win32.ps1 in the repo; run the navigation case, a hidden tab shown again, workers, Energy Saver, and battery power or a loaded machine; re-run the 12 runs that started at 15% CPU or more, now with the fixed wait.
+- from: 2026-12-02
