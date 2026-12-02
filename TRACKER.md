@@ -287,17 +287,19 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Run probe_security.py (shell=True, file modes) on Windows and bench_perf.py on x86-64 Linux; add the results as ranges to security.md and performance.md
 - from: 2026-12-01
 
-### T-90 dotnet SIMD: measure x64 (AVX2, AVX-512)
+### T-90 dotnet SIMD: measure AVX-512 on an x64 CPU that has it
 - status: open
 - priority: low
-- next: Run the SIMD probes (simd.cs, count.cs, pnse.cs as described in performance/simd-and-vectorization.md) on an x64 machine, also with DOTNET_EnableAVX2=0 and DOTNET_EnableHWIntrinsic=0; add the x64 results to that doc
+- next: The AVX2 half ran on 2026-12-02 (Intel i7-10750H, which has no AVX-512, in a Linux container; see performance/simd-and-vectorization.md, reference x64). Rebuild simd.cs, count.cs and pnse.cs from that reference entry, run them on a CPU with AVX-512 with and without its .NET 10 disable switch, and add the rows next to the x64 AVX2 ones
 - from: 2026-12-01 · 2026-12-01 · f4a6c0b
+- updated: 2026-12-02
 
-### T-91 dotnet: re-run timing claims on a quiet machine
+### T-91 dotnet: re-run timing claims on a quiet macOS arm64 machine
 - status: open
 - priority: low
-- next: Re-run the BenchmarkDotNet suite of best-practices/performance-strings-and-collections.md and the timing probes of the signaling, expression-trees and SIMD docs at a load average below 2; update the ranges
+- next: The quiet x64 run is recorded next to the M2 values (2026-12-02, Linux container on Windows 11). Re-run the BenchmarkDotNet suite of best-practices/performance-strings-and-collections.md and the timing probes of the signaling, expression-trees and SIMD docs on the M2 at a load average below 2, and update the M2 ranges
 - from: 2026-12-01 · 2026-12-01 · f4a6c0b
+- updated: 2026-12-02
 
 ### T-92 dotnet KB: ADO.NET and data access doc
 - status: open

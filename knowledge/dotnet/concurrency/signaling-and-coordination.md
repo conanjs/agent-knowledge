@@ -3,8 +3,8 @@ schema: knowledge-doc/v1
 type: concept
 topic: dotnet/concurrency
 status: verified
-applies-to: [".NET 10 (runtime 10.0.12, SDK 10.0.401), macOS 26.1 arm64", "C# 14", ".NET 11.0.0 (SDK 11.0.100) in the official linux/arm64 SDK container, for the named-primitive checks"]
-last-verified: 2026-12-01
+applies-to: [".NET 10 (runtime 10.0.12, SDK 10.0.401), macOS 26.1 arm64", "C# 14", ".NET 11.0.0 (SDK 11.0.100) in the official linux/arm64 SDK container, for the named-primitive checks", ".NET 10 (runtime 10.0.12) on an Intel Core i7-10750H x64, in the mcr.microsoft.com/dotnet/sdk:10.0.401 linux/amd64 container on Windows 11 (Docker Desktop WSL2 VM), for the round-trip timings"]
+last-verified: 2026-12-02
 last-updated: 2026-12-02
 tags: [dotnet, csharp, synchronization, signaling, condition-variable, monitor-wait, monitor-pulse, autoresetevent, manualreseteventslim, semaphoreslim, spinwait, countdownevent, barrier, taskcompletionsource]
 ranked-sources: true
@@ -13,7 +13,7 @@ ranked-sources: true
 # Signaling and coordination between threads and tasks
 
 ## Summary
-**TL;DR:** A lock answers "one at a time"; a signal answers "wait until something has happened". `Monitor.Wait` and `Monitor.Pulse` form a condition variable: `Wait` gives the lock up and parks the thread, a pulse is not remembered, and a woken thread must test its condition again in a `while` loop (in the lab, the `if` version dequeued from an empty queue). Events remember signals in different ways: `ManualResetEventSlim` stays set and lets everyone through, `AutoResetEvent` lets one waiter through and merges two quick `Set` calls into one, and `SemaphoreSlim` counts every `Release` up to its maximum count. In a two-thread ping-pong on .NET 10, the types that spin before blocking took 0.43–1.02 µs (microseconds) per round trip, and `AutoResetEvent` and `Monitor.Wait` 6.81–8.91 µs ✅[^lab]. Tasks get the same signals without blocking a thread from `SemaphoreSlim.WaitAsync` and `TaskCompletionSource`.
+**TL;DR:** A lock answers "one at a time"; a signal answers "wait until something has happened". `Monitor.Wait` and `Monitor.Pulse` form a condition variable: `Wait` gives the lock up and parks the thread, a pulse is not remembered, and a woken thread must test its condition again in a `while` loop (in the lab, the `if` version dequeued from an empty queue). Events remember signals in different ways: `ManualResetEventSlim` stays set and lets everyone through, `AutoResetEvent` lets one waiter through and merges two quick `Set` calls into one, and `SemaphoreSlim` counts every `Release` up to its maximum count. In a two-thread ping-pong on .NET 10, the types that spin before blocking took 0.43–1.02 µs (microseconds) per round trip, and `AutoResetEvent` and `Monitor.Wait` 6.81–8.91 µs ✅[^lab]. On an x64 Intel i7-10750H, in a Linux container on Windows, the spinning types took 0.27–0.47 µs and the other two 54.8–57.2 µs ✅[^x64]. Tasks get the same signals without blocking a thread from `SemaphoreSlim.WaitAsync` and `TaskCompletionSource`.
 **Use this when:** one thread or task must wait until another has produced data, finished a phase or set a flag; you are choosing between `Monitor.Wait`/`Pulse`, an event, a semaphore, a countdown and a barrier; or a waiter hangs, wakes with nothing to do, or misses a signal.
 **Not this doc:** mutual exclusion (`lock`, `Interlocked`, `SemaphoreSlim` as a lock, `ReaderWriterLockSlim`, named `Mutex`), and the first introduction of `ManualResetEventSlim`, `CountdownEvent` and `Barrier` → `dotnet/concurrency/locks-and-interlocked.md`; visibility, `volatile` and `Lazy<T>` → `dotnet/concurrency/memory-model.md`; queues between producers and consumers (`BlockingCollection<T>`, `Channel<T>`) → `dotnet/concurrency/concurrent-collections-and-channels.md`; `TaskCompletionSource` options → `dotnet/async/tasks-and-async-await.md`; the practices that follow from this doc → `dotnet/best-practices/threads-and-synchronization.md`.
 
@@ -69,7 +69,7 @@ Four actors take part:
 
 ### Signals for tasks
 14. **One-shot:** a `TaskCompletionSource` completes once; `TrySetResult` returns `false` when the task is already in a final state ✅[^tcs-tryset] (lab: `True`, then `False`) ✅[^lab]. It is the async form of "the door opened and stays open". Its continuation options are covered in `dotnet/async/tasks-and-async-await.md`.
-15. **Counting, async:** `await semaphore.WaitAsync()` waits for a `Release` without holding a thread ✅[^semslim]. In the async ping-pong (two tasks, 100,000 round trips) a round trip took 0.59–1.31 µs, close to the thread version ✅[^lab].
+15. **Counting, async:** `await semaphore.WaitAsync()` waits for a `Release` without holding a thread ✅[^semslim]. In the async ping-pong (two tasks, 100,000 round trips) a round trip took 0.59–1.31 µs, close to the thread version ✅[^lab]. On the x64 machine it took 1.57–1.60 µs, about three times the thread version's 0.47 µs ✅[^x64].
 
 ## Worked example
 A bounded buffer with capacity 2, built on `Monitor.Wait`/`PulseAll`: one producer puts items 1–4, one consumer starts 100 ms later and takes one item every 50 ms. Both methods hold the lock while they test `Count` in a `while` loop and pulse after every change (lab trace, Debug build, load average 6.3 ✅[^lab]):
@@ -100,14 +100,14 @@ The producer blocked twice and never spun; every item arrived once and in order.
 | A `Barrier` participant never arrives | With the parameterless `SignalAndWait`, no cancellation token and no change in the participant count, the others wait forever; `SignalAndWait(300)` returned `false` ✅[^lab] | The phase ends only when every participant signals ✅[^barrier-saw] |
 
 ## Trade-offs
-Round-trip times: two threads (or tasks) signal each other 100,000 times, Release build, median of rounds 2–4, load average 10.5–10.9 on the shared 8-core machine; compare the ratios, not the absolute values ✅[^lab].
+Round-trip times: two threads (or tasks) signal each other 100,000 times, Release build, median of rounds 2–4, load average 10.5–10.9 on the shared 8-core machine; compare the ratios, not the absolute values ✅[^lab]. The x64 values (an Intel i7-10750H, Linux container on Windows 11, Docker Desktop WSL2 VM) come from two runs of a probe rebuilt with the same method, each started only when the Windows host's mean processor time was below 10% and its processor queue length below 2; Smart App Control on that host blocked locally built .NET code (a probe's apphost `.exe`, and its `.dll` with `UseAppHost=false`), so no native Windows timings were taken ✅[^x64]. There the gap between the thread versions of the spinning types and the other two was far wider: 117–212 times, against 7–21 times on the M2 ✅[^lab] ✅[^x64].
 
 | Option | Gains | Costs |
 |---|---|---|
-| `Monitor.Wait`/`Pulse` (or `PulseAll`) | Waits on any condition over state the lock already protects; no extra object | Easy to misuse (no pulse memory, needs the `while` loop); 8.91 µs per round trip, measured with `Pulse` and a turn flag ✅[^lab] |
-| `ManualResetEventSlim` | Stays set; releases all waiters; 0.43 µs per round trip including `Reset` ✅[^lab] | One process only; a "door", not a counter |
-| `AutoResetEvent` | One waiter per `Set`; usable with `WaitAny`/`WaitAll` | Merges quick signals; 6.81 µs per round trip ✅[^lab]; a named `EventWaitHandle` with `EventResetMode.AutoReset` threw `PlatformNotSupportedException` on macOS and Linux ✅[^lab] ✅[^lab11] |
-| `SemaphoreSlim` | Counts signals; `WaitAsync` for tasks; 1.02 µs (threads) and 0.76 µs (tasks) per round trip ✅[^lab] | No owner; a mismatched `Release` goes unnoticed until the count passes the maximum, when `Release` throws `SemaphoreFullException` ✅[^semslim-release] (see the locks doc) |
+| `Monitor.Wait`/`Pulse` (or `PulseAll`) | Waits on any condition over state the lock already protects; no extra object | Easy to misuse (no pulse memory, needs the `while` loop); 8.91 µs per round trip, measured with `Pulse` and a turn flag ✅[^lab]; 56.3–57.2 µs on x64 ✅[^x64] |
+| `ManualResetEventSlim` | Stays set; releases all waiters; 0.43 µs per round trip including `Reset` ✅[^lab]; 0.27–0.33 µs on x64 ✅[^x64] | One process only; a "door", not a counter |
+| `AutoResetEvent` | One waiter per `Set`; usable with `WaitAny`/`WaitAll` | Merges quick signals; 6.81 µs per round trip ✅[^lab], 54.8–55.9 µs on x64 ✅[^x64]; a named `EventWaitHandle` with `EventResetMode.AutoReset` threw `PlatformNotSupportedException` on macOS and Linux ✅[^lab] ✅[^lab11] |
+| `SemaphoreSlim` | Counts signals; `WaitAsync` for tasks; 1.02 µs (threads) and 0.76 µs (tasks) per round trip ✅[^lab]; 0.47 µs (threads) and 1.57–1.60 µs (tasks) on x64 ✅[^x64] | No owner; a mismatched `Release` goes unnoticed until the count passes the maximum, when `Release` throws `SemaphoreFullException` ✅[^semslim-release] (see the locks doc) |
 | `TaskCompletionSource` | One-shot signal for any number of awaiting tasks | Cannot be reset; create a new one per event |
 
 ## Takeaways
@@ -118,11 +118,12 @@ Round-trip times: two threads (or tasks) signal each other 100,000 times, Releas
 - Give every wait in code that might never be signaled a timeout or a cancellation token, and handle each outcome its API documents: a timed `Wait` returns `false`, a canceled wait throws `OperationCanceledException`.
 
 ## Verification status
-- Verified: 68 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 77 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK (software development kit) 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64, Apple M2, 8 cores) where every behaviour marked with this note ran on 2026-12-01 (the `Lock` check in the probe `lockwait.cs`); the round-trip timings come from Release builds on a machine shared with other jobs, with load averages noted where quoted. [^lab]
 - `dotnet/lab-setup.md` Step 13 — the `mcr.microsoft.com/dotnet/sdk:11.0` container (SDK 11.0.100, runtime 11.0.0, linux arm64) where the named-primitive probe ran on 2026-12-01. [^lab11]
+- `dotnet/lab-setup.md` Step 13 method — x64 re-run of the round-trip timings on 2026-12-02 on an Intel Core i7-10750H laptop (6 cores and 12 threads) on AC power, Windows 11 Pro build 26300, power plan "Performance". Smart App Control blocked the locally built probe natively there, both its apphost `.exe` and, with `UseAppHost=false`, its `.dll` (`FileLoadException`, 0x800711C7), so native Windows timings were not taken. The macOS probe was not kept, so `pingpong.cs` was rebuilt from this doc: 100,000 round trips per type, two threads (or two tasks for `SemaphoreSlim.WaitAsync`), `ManualResetEventSlim` with `Reset`, `Monitor` with `Pulse` and a turn flag, 4 rounds, median of rounds 2–4. It ran as a Release build in the `mcr.microsoft.com/dotnet/sdk:10.0.401` linux/amd64 container (.NET 10.0.12, Ubuntu 24.04.5) in Docker Desktop 29.9.2's WSL2 VM (12 virtual CPUs), with `--network none`, twice; each run started only when the host's mean `\Processor(_Total)\% Processor Time` was below 10% and its mean `\System\Processor Queue Length` below 2 over 10 one-second `Get-Counter` samples (6.9% and 7.6%, queue 0), and the container's 1-minute load average was 0.14–0.33. Per-run medians: `ManualResetEventSlim` 0.27 and 0.33 µs, `AutoResetEvent` 54.83 and 55.89 µs, `SemaphoreSlim` threads 0.47 and 0.47 µs, tasks 1.57 and 1.60 µs, `Monitor` 56.34 and 57.24 µs. [^x64]
 - [The lock statement - synchronize access to shared resources](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/lock) — Microsoft, living. Rank 1. Backs: `lock` on a `System.Threading.Lock` is `using (x.EnterScope())`, on other types `Monitor.Enter`/`Exit`. [^lock-stmt]
 - [Monitor.Wait Method](https://learn.microsoft.com/en-us/dotnet/api/system.threading.monitor.wait) — Microsoft, living. Rank 1. Backs: Wait releases the lock and enters the waiting queue; returns after re-acquiring; `SynchronizationLockException` outside a synchronized block. [^mon-wait]
 - [Monitor.Pulse(Object) Method](https://learn.microsoft.com/en-us/dotnet/api/system.threading.monitor.pulse) — Microsoft, living. Rank 1. Backs: the pulsed thread moves to the ready queue; the next lock holder is not necessarily the pulsed thread; no pulse state is kept. [^mon-pulse]
