@@ -281,13 +281,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - done-when: exists knowledge/python/python-versions-and-support.md
 - from: 2026-12-01
 
-### T-88 Python best practices: Windows and x86-64 checks
-- status: open
-- priority: low
-- next: Quiet pass only: run bench_perf.py on x86-64 Linux (WSL Ubuntu 24.04 on the i7-10750H Windows machine is set up) and add the ranges to performance.md; also time the free-threaded build on x86-64 (bench_perf.py and bench_builtins.py with python3.15t in the pylab-ft:3.15.2 image of python-best-practices-lab-deep-dive.md section 2.2, and the timed lines of the thread probes). Recorded on 2026-12-02: the Windows security probes in the official CPython 3.15.2 build, which starts under Smart App Control (probe_security_windows.py and the whole probe_security.py, lab deep dive section 4.8 and security.md), and the free-threaded behaviour and memory probes on x86-64 Linux (T-103)
-- from: 2026-12-01
-- updated: 2026-12-02
-
 ### T-90 dotnet SIMD: measure x64 (AVX2, AVX-512)
 - status: open
 - priority: low

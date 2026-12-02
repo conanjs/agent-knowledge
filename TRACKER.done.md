@@ -4,6 +4,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-88 Python best practices: Windows and x86-64 checks
+- status: done
+- priority: low
+- next: Quiet pass only: run bench_perf.py on x86-64 Linux (WSL Ubuntu 24.04 on the i7-10750H Windows machine is set up) and add the ranges to performance.md; also time the free-threaded build on x86-64 (bench_perf.py and bench_builtins.py with python3.15t in the pylab-ft:3.15.2 image of python-best-practices-lab-deep-dive.md section 2.2, and the timed lines of the thread probes). Recorded on 2026-12-02: the Windows security probes in the official CPython 3.15.2 build, which starts under Smart App Control (probe_security_windows.py and the whole probe_security.py, lab deep dive section 4.8 and security.md), and the free-threaded behaviour and memory probes on x86-64 Linux (T-103)
+- from: 2026-12-01
+- updated: 2026-12-02
+- closed: 2026-12-02 · Done 2026-12-02 (quiet pass, 18:09-18:18): bench_perf.py and bench_builtins.py 3 runs per build on x86-64 Linux (python:3.15.2-slim amd64 for the default build, pylab-ft:3.15.2 for python3.15t, one container per run, --cpuset-cpus=0-7, WSL VM 1-min load 0.05-0.87, Windows CPU 4.9-19.4%), plus the timed probes of lab deep dive section 4.3 and the timed thread probes (TH4, RR6, RR6b, RR7b, pipeline) on both builds; ranges recorded next to the arm64 ones in performance.md, the lab deep dive sections 2.2, 4.3 and 4.6, security.md, classes-and-data-modeling.md, testing-logging-and-debugging.md and synchronization-deep-dive.md section 4.5. Windows security probes recorded earlier the same day
+
 ### T-103 Python best practices: run the free-threaded probes in a Linux container
 - status: done
 - next: Build or obtain a CPython 3.15.2 free-threaded (python3.15t) Linux image with V's OK, re-run the free-threaded probes of knowledge/python/best-practices/python-best-practices-lab-deep-dive.md and concurrency/synchronization-deep-dive.md §4.5 (so far run only on the macOS host), and record the results
