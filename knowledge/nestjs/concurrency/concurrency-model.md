@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: nestjs/concurrency
 status: verified
-applies-to: ["NestJS 12.6.3 (@nestjs/core, @nestjs/platform-express)", "Node.js 24.22.1", "TypeScript 6.0.3, CommonJS output", "PostgreSQL 17.12 via pg 8.23.1", "async-mutex 0.5.0", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)"]
-last-verified: 2026-12-02
-last-updated: 2026-12-02
+applies-to: ["NestJS 12.6.3 (@nestjs/core, @nestjs/platform-express)", "Node.js 24.22.1", "TypeScript 6.0.3, CommonJS output", "PostgreSQL 17.12 via pg 8.23.1", "async-mutex 0.5.0", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)", "timings: macOS arm64 lab of 2026-12-01, and Windows 11 x64 native (Smart App Control off), Node.js 24.22.1, Express 5.3.0, on a quiet machine on 2026-12-03"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [nestjs, concurrency, event-loop, singleton, race-condition, lost-update, mutex, replicas]
 derived-from: [nestjs/concurrency/synchronization-deep-dive.md]
 ranked-sources: true
@@ -74,11 +74,12 @@ Three probes on NestJS 12.6.3: HTTP rows on the Express adapter, the two-process
 | Same value kept in a local variable | 200 concurrent `GET /local/userN` | 0 wrong | 0 wrong |
 | Same field, but the service is `Scope.REQUEST` | 200 concurrent requests | 0 wrong | 0 wrong; 200 controllers and 200 services constructed |
 | A 300 ms busy loop in one handler | `GET /fast` sent 30 ms after `GET /cpu`, server in its own process, 5 runs | `GET /fast` alone: median 1.5 ms | median 274.1 ms (271–277 ms) |
+| Same, Windows 11 x64 native, run alone on a quiet machine | `GET /fast` sent 30 ms after `GET /cpu`, server in its own process, 5 runs | `GET /fast` alone: median 1.0 ms (0.9–1.4 ms) | median 269.7 ms (269.2–271.0 ms) ✅[^quiet] |
 | Two processes, each with its own `async-mutex`, 100 read-then-write increments each on one PostgreSQL row | 2 × 100 | 200 | 101 (one run; 100 to 120 in nine review re-runs ✅[^review-rerun]) |
 | Two processes, one atomic `UPDATE counters SET n = n + 1` | 2 × 100 | 200 | 200 |
 | Two processes, `SELECT … FOR UPDATE` then `UPDATE` in a transaction | 2 × 100 | 200 | 200 |
 
-The blocked request waited about 270 ms, the rest of the 300 ms loop after it arrived: it could not even be parsed until the loop ended.
+The blocked request waited about 270 ms, the rest of the 300 ms loop after it arrived: it could not even be parsed until the loop ended. The native Windows run gave the same wait, 269.2 to 271.0 ms ✅[^quiet], so the delay comes from the loop's length, not from the machine.
 
 ## Edge cases
 | Case | What happens | Why |
@@ -94,7 +95,7 @@ The blocked request waited about 270 ms, the rest of the 300 ms loop after it ar
 |---|---|---|
 | Stateless singletons, state in the database | Correct with any number of replicas | Every guarantee must be expressed in SQL or another shared store |
 | In-process mutex (`async-mutex`) | Simple; serializes one process ✅[^lab] | Useless across replicas ✅[^lab]; a slow holder delays every waiter |
-| Request scope for per-request fields | Correct per request ✅[^lab] | About 2.3× server CPU per request in the lab (`nestjs/fundamentals/injection-scopes.md`) |
+| Request scope for per-request fields | Correct per request ✅[^lab] | About 2.3× server CPU per request in the macOS lab, 1.7× to 1.8× natively on Windows (`nestjs/fundamentals/injection-scopes.md`) |
 | Move CPU work off the event loop, to `worker_threads` ✅[^node-workers], a pool of child processes ✅[^node-loop] or a queue whose jobs run in other processes ✅[^docs-queues] | Keeps the event loop responsive ✅[^node-loop] | Message passing (objects are serialized) and pool sizing ✅[^node-loop] |
 
 ## Takeaways
@@ -104,11 +105,12 @@ The blocked request waited about 270 ms, the rest of the 300 ms loop after it ar
 - Keep CPU-heavy work off request handlers.
 
 ## Verification status
-- Verified: 31 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 33 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - `nestjs/lab-setup.md` — the NestJS 12.6.3 lab (Node.js 24.22.1, TypeScript 6.0.3, CommonJS output, macOS arm64, PostgreSQL 17.12) where every behaviour marked with this note ran on 2026-12-01; probes `probe-singleton-races`, `probe-blocking`, `probe-two-processes`. [^lab]
 - Local review re-run, 2026-12-02, on a shared Windows 11 x64 host (Docker linux/amd64, Intel i7-10750H): probes rebuilt from this doc's descriptions, compiled with TypeScript 6.0.3 under the lab's `tsconfig.json` and run in `node:24.22.1-bookworm-slim` (digest `sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c`) with NestJS 12.6.3 on Express, against `postgres:17.12` (digest `sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9`) through pg 8.23.1, with async-mutex 0.5.0. A singleton's counter read, then `await` X, then written back, 100 concurrent `POST`s, 3 runs per X, in three sessions: `await Promise.resolve()` and an `async` function with no I/O kept 100, 100, 100; `setImmediate`, a 0 ms timer and a 1 ms timer kept 1, 1, 1. Two forked application contexts, each with its own `async-mutex`, 100 read-then-write increments each on one row: 111, 112 and 101 of 200 in one session, 100, 100 and 100 in another, 105, 100 and 120 in a third; one atomic `UPDATE`, and `SELECT … FOR UPDATE` then `UPDATE`, gave 200 in every run. Counts only; no timing from this machine is used. [^review-rerun]
+- `research/nestjs/review-lab-2026-12-02/timing-windows-native-2026-12-03.txt` — quiet-machine timing run on 2026-12-03 (2026-12-02 17:35 UTC), Windows 11 Pro 10.0.26300 x64 native (Smart App Control off), Intel i7-10750H, the official Node.js 24.22.1 Windows x64 build, NestJS 12.6.3 on Express 5.3.0, TypeScript 6.0.3, run alone with no other lab job: `node dist/probe-blocking.js` from `concurrency/` of that lab (a probe rebuilt from this doc's description: a 300 ms `Date.now()` busy loop in `GET /cpu`, `GET /fast` sent 30 ms later, 20 warm-up requests, 5 runs each). `GET /fast` alone 1.0, 1.0, 0.9, 1.2, 1.4 ms; 30 ms after `GET /cpu` 271.0, 270.0, 269.7, 269.2, 269.7 ms. [^quiet]
 - `nestjs/concurrency/synchronization-deep-dive.md` — the deep dive this doc was distilled from.
 - [Injection scopes](https://docs.nestjs.com/fundamentals/injection-scopes) — NestJS, living. Rank 1. Backs: almost everything shared across requests; no thread-per-request model; singletons "fully safe". [^docs-scopes]
 - [Don't Block the Event Loop (or the Worker Pool)](https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop) — Node.js project, living. Rank 1. Backs: JavaScript runs in the event loop; a blocked thread cannot serve other clients; the worker pool; offloading to your own pool of child processes, its serialization cost and pool sizing. [^node-loop]

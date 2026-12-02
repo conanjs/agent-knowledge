@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-82 Go API design: check staticcheck SA1019 and apidiff across modules
+- status: done
+- priority: low
+- next: In two modules (library and importer) mark a function Deprecated: and confirm staticcheck 2026.2.2 reports SA1019 in the importer; run golang.org/x/exp/cmd/apidiff on the GB-A2/GB-A3 breaking changes; add the results to knowledge/go/best-practices/package-and-api-design.md
+- from: 2026-12-01 · 2026-12-01: SA1019 did not fire within one module; apidiff not run
+- closed: 2026-12-03 · research/go/api-compat-lab (from PR #52's branch) plus a GB-A3 case (nocompare), re-run in golang:1.27.4 linux/amd64 and natively on Windows 11 x64 (Go 1.27.4, staticcheck 2026.2.2, apidiff x/exp 769317750722): same reports and exit codes; recorded in knowledge/go/best-practices/package-and-api-design.md (GB-A2, GB-A3, GB-A6, [^compat])
+
 ### T-89 dotnet best practices: push kb/dotnet-best-practices and open its PR
 - status: done
 - priority: high

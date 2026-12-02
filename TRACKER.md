@@ -228,23 +228,19 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-01
 
 ### T-80 Go best practices: re-run the timing labs on a quiet machine
-- status: open
+- status: waiting
 - priority: low
-- next: Re-run the timed benchmarks of knowledge/go/concurrency/synchronization-deep-dive.md §4 (counters, read-mostly map, RWMutex crossover, config swap, broadcast queue, tiny tasks, channel buffers, defer) and GB-P15 (encoding/json, one run only) with -count 10 while the one-minute load average is below 3; update the ratios in the deep dive, concurrency-and-synchronization.md and performance-and-memory.md if any order changes
+- next: Run the quiet pass of research/go/sync-lab-windows (rebuilt §4 and GB-P15 benchmarks, native Windows 11 x64, Go 1.27.4): pwsh -File research/go/sync-lab-windows/run-quiet.ps1 -Go <go.exe>, about 25 minutes; then compare with benchstat and update the ratios in the deep dive, concurrency-and-synchronization.md and performance-and-memory.md if any order changes
+- waiting-on: V's signal that the machine is quiet (no other agent running)
 - from: 2026-12-01 · 2026-12-01 Go best-practices session; the first runs had load averages of 4.7 to 15.7
-- note: Lab programs are in the session folder go-lab/sync-deep-dive and go-lab/performance (copy them into the repo lab before the session folder is gone)
+- updated: 2026-12-03
+- note: Original lab programs stayed on the Mac; rebuilt from the docs' descriptions on 2026-12-03, smoke-tested with -benchtime 1x (all 120 configurations exit 0)
 
 ### T-81 Go standard library: containers, hashing and compression reference
 - status: open
 - priority: low
 - next: Write knowledge/go/standard-library/containers-hashing-and-compression.md (container/heap, list, ring; hash/maphash, fnv, crc32/crc64; math/big and math/bits; compress/gzip Close and footer, multistream; archive basics linking GB-X9) with each row run in golang:1.27.4
 - from: 2026-12-01 · 2026-12-01 Go best-practices session: planned with regexp, only the regexp part had lab evidence
-
-### T-82 Go API design: check staticcheck SA1019 and apidiff across modules
-- status: open
-- priority: low
-- next: In two modules (library and importer) mark a function Deprecated: and confirm staticcheck 2026.2.2 reports SA1019 in the importer; run golang.org/x/exp/cmd/apidiff on the GB-A2/GB-A3 breaking changes; add the results to knowledge/go/best-practices/package-and-api-design.md
-- from: 2026-12-01 · 2026-12-01: SA1019 did not fire within one module; apidiff not run
 
 ### T-83 Python KB: interactive shell (PyREPL) doc
 - status: open

@@ -71,9 +71,18 @@ Different on Windows, as Node.js documents for signals there:
 
 In `console-ctrl.txt`, `sender-exit=-1073741510` for Ctrl+Break is the sending PowerShell process, which ignores only Ctrl+C and so is ended by the Ctrl+Break it generates; the child's result is the line after it.
 
-## Timing probes (not run on this machine)
+## Timing probes
 
-The machine was shared while these outputs were made, so no timing probe ran natively; `scopes/probe-cost` ran once as a smoke test with `N=40 ROUNDS=1` (5 s, numbers meaningless). For a quiet machine, after `npm install` and `npx tsc -p tsconfig.json` in each folder:
+**Quiet run, 2026-12-03.** The three probes below ran natively, alone on a quiet machine, with the official Node.js 24.22.1 build, from a copy of these sources built with `npm install` and `npx tsc -p tsconfig.json`. All three together took 29 s. Output: `timing-windows-native-2026-12-03.txt`.
+
+| Probe | Windows 11 x64 native | macOS arm64 lab of 2026-12-01, as the docs record it |
+|---|---|---|
+| `probe-blocking`: `GET /fast` alone, 5 runs | 0.9–1.4 ms, median 1.0 | median 1.5 ms |
+| `probe-blocking`: `GET /fast` 30 ms after `GET /cpu` | 269.2–271.0 ms, median 269.7 | 271–277 ms, median 274.1 |
+| `scopes/probe-cost`: singleton / request-scoped / `AsyncLocalStorage`, server CPU per request, median of 7 | 82.3 / 148.5 / 101.5 µs (ratios 1.81 and 1.23) | 25.4 / 57.6 / 30.2 µs (2.27 and 1.19) |
+| `probe-scope-cost`: the same three chains | 97.8 / 164.0 / 109.5 µs (ratios 1.68 and 1.12) | the row above is the only macOS measurement |
+
+**Before that run** the machine was shared while these outputs were made, so no timing probe ran natively; `scopes/probe-cost` ran once as a smoke test with `N=40 ROUNDS=1` (5 s, numbers meaningless). For a quiet machine, after `npm install` and `npx tsc -p tsconfig.json` in each folder:
 
 ```powershell
 cd concurrency;  node dist/probe-blocking.js      # 300 ms busy loop against an unrelated request; about 30 requests
@@ -81,7 +90,7 @@ cd concurrency;  node dist/probe-scope-cost.js    # server CPU per request, 3 ch
 cd fundamentals; node dist/scopes/probe-cost.js   # same measurement, N=4000 ROUNDS=7 by default (env N, ROUNDS)
 ```
 
-Run times were not measured; from the request counts, expect a few seconds for `probe-blocking` and under two minutes for each CPU probe.
+Before the quiet run, run times were estimated from the request counts as a few seconds for `probe-blocking` and under two minutes for each CPU probe; the three took 29 s together.
 
 ## Reading the output
 

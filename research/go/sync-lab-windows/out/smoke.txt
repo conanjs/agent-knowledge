@@ -1,0 +1,187 @@
+# smoke test: -test.count 1 -test.benchtime 1x; not a timing
+# counter: synclab.test -test.run ^$ -test.bench ^BenchmarkCounter$ -test.cpu 1,2,4,8 -test.count 1 -test.benchtime 1x -test.benchmem (exe=default); exit=0
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+BenchmarkCounter/Mutex           	       1	     17000 ns/op	    4664 B/op	      30 allocs/op
+BenchmarkCounter/Mutex-2         	       1	     37600 ns/op	    1304 B/op	      12 allocs/op
+BenchmarkCounter/Mutex-4         	       1	     25000 ns/op	    2424 B/op	      18 allocs/op
+BenchmarkCounter/Mutex-8         	       1	     39300 ns/op	    5176 B/op	      31 allocs/op
+BenchmarkCounter/Atomic          	       1	     10300 ns/op	    1296 B/op	      23 allocs/op
+BenchmarkCounter/Atomic-2        	       1	      3400 ns/op	     336 B/op	      10 allocs/op
+BenchmarkCounter/Atomic-4        	       1	     10300 ns/op	     496 B/op	      14 allocs/op
+BenchmarkCounter/Atomic-8        	       1	     12100 ns/op	    4656 B/op	      30 allocs/op
+BenchmarkCounter/CAS             	       1	      6400 ns/op	         0 retries/op	    1304 B/op	      23 allocs/op
+BenchmarkCounter/CAS-2           	       1	      3500 ns/op	         0 retries/op	     344 B/op	      10 allocs/op
+BenchmarkCounter/CAS-4           	       1	      4800 ns/op	         0 retries/op	     504 B/op	      14 allocs/op
+BenchmarkCounter/CAS-8           	       1	     22900 ns/op	         0 retries/op	    4664 B/op	      30 allocs/op
+BenchmarkCounter/Channel         	       1	     26700 ns/op	    2232 B/op	      28 allocs/op
+BenchmarkCounter/Channel-2       	       1	     30300 ns/op	     792 B/op	      14 allocs/op
+BenchmarkCounter/Channel-4       	       1	     17400 ns/op	     952 B/op	      18 allocs/op
+BenchmarkCounter/Channel-8       	       1	     16200 ns/op	    3672 B/op	      31 allocs/op
+BenchmarkCounter/Shards8         	       1	     10900 ns/op	    2856 B/op	      24 allocs/op
+BenchmarkCounter/Shards8-2       	       1	      3500 ns/op	     744 B/op	      10 allocs/op
+BenchmarkCounter/Shards8-4       	       1	     18500 ns/op	    1016 B/op	      15 allocs/op
+BenchmarkCounter/Shards8-8       	       1	     14800 ns/op	    1224 B/op	      22 allocs/op
+BenchmarkCounter/Shards128       	       1	     12900 ns/op	   10344 B/op	      25 allocs/op
+BenchmarkCounter/Shards128-2     	       1	     13000 ns/op	    8536 B/op	      11 allocs/op
+BenchmarkCounter/Shards128-4     	       1	      5300 ns/op	    8696 B/op	      15 allocs/op
+BenchmarkCounter/Shards128-8     	       1	     12900 ns/op	    9016 B/op	      23 allocs/op
+BenchmarkCounter/Local           	       1	     25900 ns/op	    4064 B/op	      28 allocs/op
+BenchmarkCounter/Local-2         	       1	      5100 ns/op	     336 B/op	      10 allocs/op
+BenchmarkCounter/Local-4         	       1	      5000 ns/op	     496 B/op	      14 allocs/op
+BenchmarkCounter/Local-8         	       1	     20800 ns/op	    4656 B/op	      30 allocs/op
+PASS
+# mapmix: synclab.test -test.run ^$ -test.bench ^BenchmarkMapMix$ -test.cpu 1,8 -test.count 1 -test.benchtime 1x -test.benchmem (exe=default); exit=0
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+BenchmarkMapMix/reads=50/Mutex           	       1	     52700 ns/op	    4672 B/op	      29 allocs/op
+BenchmarkMapMix/reads=50/Mutex-8         	       1	     16600 ns/op	    5184 B/op	      30 allocs/op
+BenchmarkMapMix/reads=50/RWMutex         	       1	     11100 ns/op	    4192 B/op	      28 allocs/op
+BenchmarkMapMix/reads=50/RWMutex-8       	       1	     11800 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=50/SyncMap         	       1	     10300 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=50/SyncMap-8       	       1	     11200 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=50/Shards64        	       1	     12600 ns/op	    4080 B/op	      27 allocs/op
+BenchmarkMapMix/reads=50/Shards64-8      	       1	     16800 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=90/Mutex           	       1	      6200 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=90/Mutex-8         	       1	      6200 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=90/RWMutex         	       1	     14500 ns/op	     720 B/op	      20 allocs/op
+BenchmarkMapMix/reads=90/RWMutex-8       	       1	     14900 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=90/SyncMap         	       1	      6700 ns/op	    4672 B/op	      29 allocs/op
+BenchmarkMapMix/reads=90/SyncMap-8       	       1	     13200 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=90/Shards64        	       1	      9200 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=90/Shards64-8      	       1	     26000 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=99/Mutex           	       1	     13400 ns/op	    4672 B/op	      29 allocs/op
+BenchmarkMapMix/reads=99/Mutex-8         	       1	     10900 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=99/RWMutex         	       1	      9300 ns/op	    5232 B/op	      28 allocs/op
+BenchmarkMapMix/reads=99/RWMutex-8       	       1	     19000 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=99/SyncMap         	       1	      9200 ns/op	    4672 B/op	      29 allocs/op
+BenchmarkMapMix/reads=99/SyncMap-8       	       1	     12100 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=99/Shards64        	       1	     24600 ns/op	    1808 B/op	      24 allocs/op
+BenchmarkMapMix/reads=99/Shards64-8      	       1	     14900 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=100/Mutex          	       1	     10300 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=100/Mutex-8        	       1	     15800 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=100/RWMutex        	       1	     10400 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=100/RWMutex-8      	       1	     10000 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=100/SyncMap        	       1	      5800 ns/op	     720 B/op	      20 allocs/op
+BenchmarkMapMix/reads=100/SyncMap-8      	       1	     15100 ns/op	     832 B/op	      21 allocs/op
+BenchmarkMapMix/reads=100/Shards64       	       1	     21400 ns/op	     720 B/op	      20 allocs/op
+BenchmarkMapMix/reads=100/Shards64-8     	       1	     12100 ns/op	     832 B/op	      21 allocs/op
+PASS
+# readsection: synclab.test -test.run ^$ -test.bench ^BenchmarkReadSection$ -test.cpu 1,8 -test.count 1 -test.benchtime 1x -test.benchmem (exe=default); exit=0
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+BenchmarkReadSection/cs=1/Mutex           	       1	     55600 ns/op	    4688 B/op	      30 allocs/op
+BenchmarkReadSection/cs=1/Mutex-8         	       1	     13800 ns/op	     848 B/op	      22 allocs/op
+BenchmarkReadSection/cs=1/RWMutex         	       1	     20000 ns/op	    4120 B/op	      29 allocs/op
+BenchmarkReadSection/cs=1/RWMutex-8       	       1	     14700 ns/op	     872 B/op	      23 allocs/op
+BenchmarkReadSection/cs=16/Mutex          	       1	     36400 ns/op	    4608 B/op	      29 allocs/op
+BenchmarkReadSection/cs=16/Mutex-8        	       1	     21200 ns/op	     848 B/op	      22 allocs/op
+BenchmarkReadSection/cs=16/RWMutex        	       1	      9500 ns/op	    1832 B/op	      25 allocs/op
+BenchmarkReadSection/cs=16/RWMutex-8      	       1	     11700 ns/op	     872 B/op	      23 allocs/op
+BenchmarkReadSection/cs=256/Mutex         	       1	      7600 ns/op	    2768 B/op	      26 allocs/op
+BenchmarkReadSection/cs=256/Mutex-8       	       1	     10200 ns/op	     848 B/op	      22 allocs/op
+BenchmarkReadSection/cs=256/RWMutex       	       1	      4900 ns/op	     872 B/op	      23 allocs/op
+BenchmarkReadSection/cs=256/RWMutex-8     	       1	     13900 ns/op	     872 B/op	      23 allocs/op
+BenchmarkReadSection/cs=4096/Mutex        	       1	     10700 ns/op	     736 B/op	      21 allocs/op
+BenchmarkReadSection/cs=4096/Mutex-8      	       1	     18700 ns/op	     848 B/op	      22 allocs/op
+BenchmarkReadSection/cs=4096/RWMutex      	       1	      9500 ns/op	     872 B/op	      23 allocs/op
+BenchmarkReadSection/cs=4096/RWMutex-8    	       1	     12700 ns/op	     872 B/op	      23 allocs/op
+PASS
+# queue: synclab.test -test.run ^$ -test.bench ^BenchmarkQueue$ -test.cpu 8 -test.count 1 -test.benchtime 1x -test.benchmem (exe=default); exit=0
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+BenchmarkQueue/pairs=1/Cond-8         	       1	     31500 ns/op	    1960 B/op	      12 allocs/op
+BenchmarkQueue/pairs=1/Channel-8      	       1	     14200 ns/op	    1960 B/op	      11 allocs/op
+BenchmarkQueue/pairs=4/Cond-8         	       1	     24200 ns/op	    3968 B/op	      26 allocs/op
+BenchmarkQueue/pairs=4/Channel-8      	       1	     26200 ns/op	    3488 B/op	      24 allocs/op
+PASS
+# tinytasks: synclab.test -test.run ^$ -test.bench ^BenchmarkTinyTasks$ -test.cpu 1,8 -test.count 1 -test.benchtime 1x -test.benchmem (exe=default); exit=0
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+BenchmarkTinyTasks/Sequential           	       1	    630100 ns/op	        62.92 ns/task	       0 B/op	       0 allocs/op
+BenchmarkTinyTasks/Sequential-8         	       1	    149800 ns/op	        14.91 ns/task	       0 B/op	       0 allocs/op
+BenchmarkTinyTasks/GoroutinePerTask     	       1	   3435600 ns/op	       343.5 ns/task	  559200 B/op	   20319 allocs/op
+BenchmarkTinyTasks/GoroutinePerTask-8   	       1	   2735300 ns/op	       273.5 ns/task	  405408 B/op	   20013 allocs/op
+BenchmarkTinyTasks/ErrgroupSetLimit     	       1	   5276100 ns/op	       527.5 ns/task	  423328 B/op	   20051 allocs/op
+BenchmarkTinyTasks/ErrgroupSetLimit-8   	       1	   4892900 ns/op	       489.2 ns/task	  400288 B/op	   20003 allocs/op
+BenchmarkTinyTasks/WorkersOneIndex      	       1	   2210800 ns/op	       221.0 ns/task	    1536 B/op	      28 allocs/op
+BenchmarkTinyTasks/WorkersOneIndex-8    	       1	   2275700 ns/op	       227.5 ns/task	    1536 B/op	      28 allocs/op
+BenchmarkTinyTasks/WorkersBatch256      	       1	     51200 ns/op	         5.060 ns/task	    1136 B/op	      23 allocs/op
+BenchmarkTinyTasks/WorkersBatch256-8    	       1	     98900 ns/op	         9.850 ns/task	    1584 B/op	      27 allocs/op
+PASS
+# chanbuffer: synclab.test -test.run ^$ -test.bench ^BenchmarkChanBuffer$ -test.cpu 1,8 -test.count 1 -test.benchtime 1x -test.benchmem (exe=default); exit=0
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+BenchmarkChanBuffer/cap=0           	       1	     13900 ns/op	     952 B/op	       6 allocs/op
+BenchmarkChanBuffer/cap=0-8         	       1	      7300 ns/op	     952 B/op	       6 allocs/op
+BenchmarkChanBuffer/cap=1           	       1	      3600 ns/op	     264 B/op	       3 allocs/op
+BenchmarkChanBuffer/cap=1-8         	       1	      2600 ns/op	     376 B/op	       4 allocs/op
+BenchmarkChanBuffer/cap=64          	       1	      5000 ns/op	    1368 B/op	       5 allocs/op
+BenchmarkChanBuffer/cap=64-8        	       1	     10000 ns/op	    1368 B/op	       5 allocs/op
+BenchmarkChanBuffer/cap=1024        	       1	     11600 ns/op	   10200 B/op	       5 allocs/op
+BenchmarkChanBuffer/cap=1024-8      	       1	      8100 ns/op	    9720 B/op	       4 allocs/op
+PASS
+# configread: synclab.test -test.run ^$ -test.bench ^BenchmarkConfigRead$ -test.cpu 1,2,4,8 -test.count 1 -test.benchtime 1x -test.benchmem (exe=default); exit=0
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+BenchmarkConfigRead/AtomicPointer           	       1	     39800 ns/op	   13520 B/op	     164 allocs/op
+BenchmarkConfigRead/AtomicPointer-2         	       1	      5600 ns/op	     656 B/op	      17 allocs/op
+BenchmarkConfigRead/AtomicPointer-4         	       1	     24300 ns/op	    3216 B/op	      26 allocs/op
+BenchmarkConfigRead/AtomicPointer-8         	       1	     45300 ns/op	   14032 B/op	     165 allocs/op
+BenchmarkConfigRead/RWMutex                 	       1	     32600 ns/op	    4832 B/op	      35 allocs/op
+BenchmarkConfigRead/RWMutex-2               	       1	      6800 ns/op	     624 B/op	      16 allocs/op
+BenchmarkConfigRead/RWMutex-4               	       1	     13400 ns/op	     784 B/op	      20 allocs/op
+BenchmarkConfigRead/RWMutex-8               	       1	     10300 ns/op	    4832 B/op	      35 allocs/op
+BenchmarkConfigRead/Mutex                   	       1	     21700 ns/op	    6552 B/op	      37 allocs/op
+BenchmarkConfigRead/Mutex-2                 	       1	     10200 ns/op	     600 B/op	      15 allocs/op
+BenchmarkConfigRead/Mutex-4                 	       1	     12500 ns/op	     760 B/op	      19 allocs/op
+BenchmarkConfigRead/Mutex-8                 	       1	     19100 ns/op	     968 B/op	      26 allocs/op
+PASS
+# configwrite: synclab.test -test.run ^$ -test.bench ^BenchmarkConfigWrite$ -test.cpu 8 -test.count 1 -test.benchtime 1x -test.benchmem (exe=default); exit=0
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+BenchmarkConfigWrite/CopyOnWrite-8         	       1	      3800 ns/op	     136 B/op	       3 allocs/op
+BenchmarkConfigWrite/InPlaceRWMutex-8      	       1	       600.0 ns/op	      24 B/op	       1 allocs/op
+PASS
+# deferunlock: synclab.test -test.run ^$ -test.bench ^BenchmarkDeferUnlock$ -test.cpu 8 -test.count 1 -test.benchtime 1x -test.benchmem (exe=default); exit=0
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+BenchmarkDeferUnlock/Defer-8         	       1	      3700 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDeferUnlock/Direct-8        	       1	       300.0 ns/op	       0 B/op	       0 allocs/op
+PASS
+# json: synclab.test -test.run ^$ -test.bench ^BenchmarkJSON(v2)?$ -test.cpu 8 -test.count 1 -test.benchtime 1x -test.benchmem (exe=default); exit=0
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+BenchmarkJSON/v1API/Marshal-8         	       1	     49000 ns/op	    3352 B/op	      15 allocs/op
+BenchmarkJSON/v1API/Unmarshal-8       	       1	     87000 ns/op	    7192 B/op	      30 allocs/op
+BenchmarkJSONv2/Marshal-8             	       1	     21500 ns/op	    3528 B/op	      17 allocs/op
+BenchmarkJSONv2/Unmarshal-8           	       1	     26800 ns/op	    7368 B/op	      32 allocs/op
+PASS
+# json-nojsonv2: synclab.test -test.run ^$ -test.bench ^BenchmarkJSON$ -test.cpu 8 -test.count 1 -test.benchtime 1x -test.benchmem (exe=nojsonv2); exit=0
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+BenchmarkJSON/v1API/Marshal-8         	       1	     39800 ns/op	    2952 B/op	      13 allocs/op
+BenchmarkJSON/v1API/Unmarshal-8       	       1	     70500 ns/op	    1056 B/op	      28 allocs/op
+PASS
