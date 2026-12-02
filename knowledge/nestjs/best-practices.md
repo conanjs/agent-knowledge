@@ -48,7 +48,7 @@ Practices `NB-1` to `NB-24`, grouped by area. **Applies:** `always` (no reason t
 
 | Id | Situation | Practice | Applies | Evidence |
 |---|---|---|---|---|
-| NB-14 | A service under a process manager or container platform | Call `app.enableShutdownHooks()` | always | Without it, `SIGTERM` runs no shutdown hook ✅[^docs-lifecycle]; `fundamentals/lifecycle-events.md` |
+| NB-14 | A service under a process manager or container platform | Call `app.enableShutdownHooks()` once, in `main.ts`, not in every test application | always | Without it, `SIGTERM` runs no shutdown hook ✅[^docs-lifecycle]; on Windows `SIGTERM` never runs them and Ctrl+C (`SIGINT`) does ✅[^docs-lifecycle][^native]; the listeners are why it is off by default, and 11 applications with it in one process made Node.js warn about too many listeners ✅[^docs-lifecycle][^native]; `fundamentals/lifecycle-events.md` |
 | NB-15 | One provider must start before another | Make it a constructor dependency | always | Same-level hooks ran in parallel; levels follow dependencies ✅[^lab]; `fundamentals/lifecycle-events.md` |
 | NB-16 | Setup in a request-scoped provider | Do not put it in `onModuleInit()` | always | 3 instances, 0 `onModuleInit` calls ✅[^lab]; `fundamentals/injection-scopes.md` |
 
@@ -67,16 +67,17 @@ Practices `NB-1` to `NB-24`, grouped by area. **Applies:** `always` (no reason t
 
 ## Lookup notes
 - Upgrading to NestJS 12 is its own checklist (Node.js floors, ESM-only packages, hook order, `@Optional()`): `versions-and-migration.md`.
-- Lab results hold for the versions in `applies-to`. The probe sources behind these practices are not published, so after upgrading NestJS, TypeORM or Node.js, repeat the run that the doc in a practice's Evidence column describes (`lab-setup.md` lists the probes).
+- Lab results hold for the versions in `applies-to`. The original probe sources behind these practices are not published; the probes rebuilt by the review of 2026-12-02, with their outputs, are in `research/nestjs/review-lab-2026-12-02/`. After upgrading NestJS, TypeORM or Node.js, re-run them, or repeat the run that the doc in a practice's Evidence column describes (`lab-setup.md` lists the probes).
 
 ## Takeaways
 - Review new NestJS code against `NB-10`, `NB-17`, `NB-18` and `NB-21` first: in their lab scenarios, a handler accepted unvalidated input (`NB-10`), requests read each other's data (`NB-17`), updates were lost (`NB-18`) and duplicates were written (`NB-21`).
 
 ## Verification status
-- Verified: 31 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 33 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `nestjs/lab-setup.md` — the NestJS 12.6.3 lab (Node.js 24.22.1, TypeScript 6.0.3, CommonJS output, macOS arm64, PostgreSQL 17.12) where every behaviour marked with this note ran on 2026-12-01; each row names the doc that holds the run. [^lab]
+- `research/nestjs/review-lab-2026-12-02/` — native re-run on 2026-12-02, Windows 11 x64 native, Node 24.22.1, NestJS 12.6.3: an application with `enableShutdownHooks()` ended by `subprocess.kill('SIGTERM')` ran no hook; Ctrl+C sent to its console ran `onModuleDestroy`, `beforeApplicationShutdown(SIGINT)` and `onApplicationShutdown(SIGINT)`; 12 application contexts with `enableShutdownHooks()` in one process gave a `MaxListenersExceededWarning` for each of the 11 default signals after the 11th. Details in `fundamentals/lifecycle-events.md`. [^native]
 - [Circular dependency](https://docs.nestjs.com/fundamentals/circular-dependency) — NestJS, living. Rank 1. Backs: indeterminate order with `forwardRef`, barrel files. [^docs-circular]
 - [Common errors](https://docs.nestjs.com/faq/common-errors) — NestJS, living. Rank 1. Backs: causes of the "can't resolve dependencies" error (missing export or import, interface or `import type` parameter, circular file import, self-injection). [^docs-errors]
 - [Migration guide](https://docs.nestjs.com/migration-guide) — NestJS, living. Rank 1. Backs: v12 `UnknownDependenciesException` for a redeclared constructor without `@Optional()`. [^migration]

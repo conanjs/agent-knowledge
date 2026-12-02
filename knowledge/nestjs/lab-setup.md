@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: how-to
 topic: nestjs
 status: verified
-applies-to: ["NestJS 12.6.3 (@nestjs/core, @nestjs/common, @nestjs/platform-express, @nestjs/platform-fastify)", "Node.js 24.22.1", "TypeScript 6.0.3, CommonJS output", "macOS 26.1 arm64; Docker Engine 29.8.2", "PostgreSQL 17.12 container", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)"]
+applies-to: ["NestJS 12.6.3 (@nestjs/core, @nestjs/common, @nestjs/platform-express, @nestjs/platform-fastify)", "Node.js 24.22.1", "TypeScript 6.0.3, CommonJS output", "macOS 26.1 arm64; Docker Engine 29.8.2", "Windows 11 x64 native, PowerShell 7.6 (re-run 2026-12-02)", "PostgreSQL 17.12 container", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)"]
 last-verified: 2026-12-02
 last-updated: 2026-12-02
 tags: [nestjs, lab, typescript, commonjs, esm, require-esm, postgresql, docker, practice]
@@ -24,6 +24,7 @@ ranked-sources: true
 - Node.js 24.22.1 (any 24.x from 24.9 also loads the ESM-only packages under Jest; see Troubleshooting) and npm.
 - Docker, only for the probes that use PostgreSQL.
 - Network access once, for `npm install`.
+- Windows: Steps 1 to 4 run unchanged in PowerShell on Windows 11 x64 with the official Node.js 24.22.1 build, and Step 4 prints `200 {"msg":"hello"}` ✅[^native].
 
 Terms used below:
 - **ESM** (ECMAScript modules) and **CommonJS** are the two module systems of Node.js. Analogy: two plug shapes; `require(esm)` is the adapter that lets a CommonJS program plug in an ES module.
@@ -87,7 +88,7 @@ Terms used below:
 | The application answers | `node dist/probe-smoke.js` | `200 {"msg":"hello"}` ✅[^lab] |
 | PostgreSQL is up | `docker exec nestlab-pg psql -U postgres -d lab -tAc 'select version()'` | `PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on <arch>-…`: `aarch64-unknown-linux-gnu` on the arm64 lab host ✅[^lab], `x86_64-pc-linux-gnu` on x86-64 ✅[^rerun] |
 
-The probes behind each `nestjs/` doc, all run on 2026-12-01 ✅[^lab]; only `probe-smoke` (Step 3) is published, and each doc below describes its own probe's setup and output:
+The probes behind each `nestjs/` doc, all run on 2026-12-01 ✅[^lab]; only `probe-smoke` (Step 3) is published, and each doc below describes its own probe's setup and output. The review of 2026-12-02 rebuilt these probes from those descriptions; the rebuilds, their outputs from Linux containers and from a native Windows run, and a script that runs them are in `research/nestjs/review-lab-2026-12-02/` ✅[^native]:
 
 | Probe | What it shows | Used by |
 |---|---|---|
@@ -119,11 +120,12 @@ Stop and remove the container: `docker rm -f nestlab-pg`. The lab folder holds n
 - Measure timing with the server in its own process, several interleaved rounds, and a median.
 
 ## Verification status
-- Verified: 18 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 20 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - The NestJS lab of 2026-12-01: Node.js 24.22.1, TypeScript 6.0.3 emitting CommonJS, NestJS 12.6.3, macOS 26.1 arm64, PostgreSQL 17.12 in Docker 29.8.2; probes and outputs described in this doc. The probe sources and raw outputs are not published, except `probe-smoke` (Step 3); each doc that cites a run describes the setup needed to rebuild it. [^lab]
 - The review re-run of 2026-12-02 on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H: Steps 1 to 5 as written, in `node:24.22.1-alpine` (sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53) and `postgres:17.12` (sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9). Results: `tsc` exit 0 and `dist/probe-smoke.js`; output `200 {"msg":"hello"}` and nothing else; the emitted file's line 1 is `"use strict";`, lines 2 to 10 hold the `__decorate` and `__metadata` helpers, and line 11 is `Object.defineProperty(exports, "__esModule", { value: true });` (so `head -c 120` shows only the first and the helpers); after `npm install --save-exact typeorm@1.1.3`, `node -e "require('typeorm/package.json')"` → `Cannot find module '/lab/node_modules/typeorm/package.json.js'`, with TypeORM 1.1.3's `exports` holding `"./*": { "import": "./*", "require": "./*.js" }`; `select version()` → `PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit`. [^rerun]
+- `research/nestjs/review-lab-2026-12-02/` — the probes rebuilt by the review of 2026-12-02 from the `nestjs/` docs' descriptions (the original 2026-12-01 sources were not kept), grouped by doc folder, with their outputs from `node:24.22.1-alpine` and `node:24.22.1-bookworm-slim` containers and from a native run on 2026-12-02: Windows 11 x64 native, Node 24.22.1 (official Windows x64 build), PowerShell 7.6, PostgreSQL 17.12 in Docker on a loopback port. Natively, Steps 1 to 4 as written (both `npm install --save-exact` commands in an empty folder, the Step 2 `tsconfig.json`, the Step 3 probe, then `npx tsc -p tsconfig.json && node dist/probe-smoke.js`) printed `200 {"msg":"hello"}` (`overview/out/windows-native/lab-setup-steps-1-4.txt`), and `Select-String -Path dist\probe-smoke.js -Pattern '^"use strict"','exports, "__esModule"'` found lines 1 and 11 as in the Verify table; every non-timing probe gave the container's behaviour except signal handling, which Windows does not have (`nestjs/fundamentals/lifecycle-events.md`). [^native]
 - [Migration guide](https://docs.nestjs.com/migration-guide) — NestJS, living. Rank 1. Backs: ESM-only packages and `require(esm)` from Node.js 20.19 and 22.12; the ESM project's `compilerOptions`; Jest on Node.js 24.9+. [^migration]
 - [Providers](https://docs.nestjs.com/providers) — NestJS, living. Rank 1. Backs: constructor injection resolved from TypeScript type information. [^docs-providers]
 

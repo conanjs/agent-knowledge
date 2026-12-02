@@ -1,0 +1,51 @@
+=== probe-singleton-races
+counter sync run 1: expected 100, observed 100
+counter sync run 2: expected 100, observed 100
+counter sync run 3: expected 100, observed 100
+counter unsafe run 1: expected 100, observed 1
+counter unsafe run 2: expected 100, observed 1
+counter unsafe run 3: expected 100, observed 1
+counter locked run 1: expected 100, observed 100
+counter locked run 2: expected 100, observed 100
+counter locked run 3: expected 100, observed 100
+per-request field run 1: 200 requests, wrong 194
+per-request field run 2: 200 requests, wrong 199
+per-request field run 3: 200 requests, wrong 193
+per-request local run 1: 200 requests, wrong 0
+per-request local run 2: 200 requests, wrong 0
+per-request local run 3: 200 requests, wrong 0
+per-request scoped run 1: 200 requests, wrong 0; controllers constructed 200, services constructed 200
+per-request scoped run 2: 200 requests, wrong 0; controllers constructed 200, services constructed 200
+per-request scoped run 3: 200 requests, wrong 0; controllers constructed 200, services constructed 200
+=== probe-two-processes
+two processes, mutex, run 1: expected 200, observed 111
+two processes, mutex, run 2: expected 200, observed 112
+two processes, mutex, run 3: expected 200, observed 101
+two processes, atomic, run 1: expected 200, observed 200
+two processes, atomic, run 2: expected 200, observed 200
+two processes, atomic, run 3: expected 200, observed 200
+two processes, forupdate, run 1: expected 200, observed 200
+two processes, forupdate, run 2: expected 200, observed 200
+two processes, forupdate, run 3: expected 200, observed 200
+=== probe-await-kinds
+read, await Promise.resolve(), write; 100 concurrent POSTs, 3 runs: 100, 100, 100
+read, await async fn with no I/O, write; 100 concurrent POSTs, 3 runs: 100, 100, 100
+read, await setImmediate, write; 100 concurrent POSTs, 3 runs: 1, 1, 1
+read, await setTimeout 0, write; 100 concurrent POSTs, 3 runs: 1, 1, 1
+read, await setTimeout 1, write; 100 concurrent POSTs, 3 runs: 1, 1, 1
+=== probe-middleware-root
+express forRoutes('*path'): GET / -> {"id":null}; GET /a/b -> {"id":"n"}
+express forRoutes('{*path}'): GET / -> {"id":"r"}; GET /a/b -> {"id":"n"}
+express forRoutes('*'): GET / -> {"id":"r"}; GET /a/b -> {"id":"n"}
+express forRoutes('/'): GET / -> {"id":"r"}; GET /a/b -> {"id":"n"}
+fastify forRoutes('*path'): GET / -> {"id":"r"}; GET /a/b -> {"id":"n"}
+fastify forRoutes('{*path}'): GET / -> {"id":"r"}; GET /a/b -> {"id":"n"}
+fastify forRoutes('*'): GET / -> {"id":"r"}; GET /a/b -> {"id":"n"}
+fastify forRoutes('/'): GET / -> {"id":"r"}; GET /a/b -> {"id":null}
+=== probe-request-context
+express GET /ctx (req-1) 200: guard=req-1 interceptor-before=req-1 pipe=req-1 handler=req-1 service-after-await=req-1 setTimeout=req-1 emitter-listener=req-1 interceptor-tap=req-1
+express GET /boom (req-2) 500 {"caught":true}: guard=req-2 interceptor-before=req-2 handler-boom=req-2 filter=req-2
+express GET / (req-3, root path, middleware forRoutes('*path')) 200: guard=undefined interceptor-before=undefined root-handler=undefined interceptor-tap=undefined
+fastify GET /ctx (req-1) 200: guard=req-1 interceptor-before=req-1 pipe=req-1 handler=req-1 service-after-await=req-1 setTimeout=req-1 emitter-listener=req-1 interceptor-tap=req-1
+fastify GET /boom (req-2) 500 {"caught":true}: guard=req-2 interceptor-before=req-2 handler-boom=req-2 filter=req-2
+fastify GET / (req-3, root path, middleware forRoutes('*path')) 200: guard=req-3 interceptor-before=req-3 root-handler=req-3 interceptor-tap=req-3

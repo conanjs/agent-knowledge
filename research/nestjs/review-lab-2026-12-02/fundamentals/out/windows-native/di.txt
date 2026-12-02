@@ -1,0 +1,40 @@
+# Windows 11 x64 native, Node 24.22.1; 2026-12-02T16:45:48Z;  node dist/di/probe-di.js
+node v24.22.1 core 12.6.3 common 12.6.3 typescript 6.0.3
+[1 missing export] UnknownDependenciesException: Nest can't resolve dependencies of the CheckoutService (?). Please make sure that the argument PriceCalculator at index [0] is available in the CheckoutModule module.
+
+Potential solutions:
+- Is CheckoutModule a valid NestJS module?
+- If PriceCalculator is a provider, is it part of the current CheckoutModule?
+- If PriceCalculator is exported from a separate @Module, is that module imported within CheckoutModule?
+  @Module({
+    imports: [ /* the Module containing PriceCalculator */ ]
+  })
+
+For more common dependency resolution issues, see: https://docs.nestjs.com/faq/common-errors
+[2 shared] created
+same PriceCalculator in CartService and QuoteService: true
+[3 duplicate token (logger warn+error)] created
+TAX_RATE resolves to 0.2
+[4 factory cycle] CircularDependencyException: A circular dependency has been detected inside "AService". Please, make sure that each side of a bidirectional relationships are decorated with "forwardRef()". Note that circular relationships between custom providers (e.g., factories) are not supported since functions cannot be called more than once.
+[4b factory cycle with forwardRef] created
+A2Service.b keys=[] typeof object; B2_SERVICE keys=["a"]; A2Service.b === B2_SERVICE: false; B2_SERVICE.a === A2Service: true
+[5 forwardRef both sides] created
+CService.d.c is the same CService: true
+[6] ReferenceError: Cannot access 'BService' before initialization
+ReferenceError: Cannot access 'BService' before initialization
+    at Object.<anonymous> (<lab>\fundamentals\dist\di\case6.js:23:38)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+[7 subclass with own ctor, parent @Optional()] UnknownDependenciesException: Nest can't resolve dependencies of the SubOwnCtor (?). Please make sure that the argument Missing at index [0] is available in the OptOwnModule module.
+
+Potential solutions:
+- Is OptOwnModule a valid NestJS module?
+- If Missing is a provider, is it part of the current OptOwnModule?
+- If Missing is exported from a separate @Module, is that module imported within OptOwnModule?
+  @Module({
+    imports: [ /* the Module containing Missing */ ]
+  })
+
+For more common dependency resolution issues, see: https://docs.nestjs.com/faq/common-errors
+[8 subclass without ctor, parent @Optional()] created
+SubNoCtor.dep = undefined
+exit=0

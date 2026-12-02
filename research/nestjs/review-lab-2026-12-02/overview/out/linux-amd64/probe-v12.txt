@@ -1,0 +1,31 @@
+node v24.22.1 core 12.6.3 zod 4.6.7 format CommonJS
+--- no pipe
+POST /dto 201 {"isInstance":false,"body":{"customer":7,"qty":0}}
+POST /dto 201 {"isInstance":false,"body":{"customer":"c1","qty":2,"isAdmin":true}}
+GET /tok 200 {"tax":0.2}
+GET /weak 400 {"message":"Password is too weak","error":"Bad Request","statusCode":400,"errorCode":"WEAK_PASSWORD"}
+GET /plain 500 {"statusCode":500,"message":"Internal server error"}
+logger warnings/errors: 1 error: Error: secret detail
+hook order (first app):
+    266 ms Pool start
+    266 ms Clock start
+    316 ms Pool end
+    317 ms Clock end
+    317 ms Repo start (depends on Pool)
+--- ValidationPipe whitelist+transform
+POST /dto 201 {"isInstance":true,"body":{"customer":"c1","qty":2}}
+GET /page?page=2 400 {"message":["page must be an integer number"],"error":"Bad Request","statusCode":400}
+--- ValidationPipe default errorFormat
+POST /dto 400 {"message":["customer must be a string"],"error":"Bad Request","statusCode":400}
+--- ValidationPipe errorFormat 'list'
+POST /dto 400 {"message":["customer must be a string"],"error":"Bad Request","statusCode":400}
+--- ValidationPipe errorFormat 'grouped'
+POST /dto 400 {"message":{"customer":["customer must be a string"]},"error":"Bad Request","statusCode":400}
+--- StandardSchemaValidationPipe + zod
+POST /zod 201 {"body":{"customer":"c1","qty":2}}
+POST /zod 400 {"message":["customer: Invalid input: expected string, received number","qty: Too small: expected number to be >0"],"error":"Bad Request","statusCode":400}
+--- request-scoped onModuleInit
+GET /rs 200 ok
+GET /rs 200 ok
+GET /rs 200 ok
+request-scoped instances 3 onModuleInit calls 0
