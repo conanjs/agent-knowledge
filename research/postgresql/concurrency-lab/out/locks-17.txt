@@ -1,0 +1,283 @@
+
+### tableMatrix [PostgreSQL 17]
+[0.196] -- requested (row) x existing (column); X = 55P03 with NOWAIT
+[0.196] -- ACCESS SHARE             . . . . . . . X
+[0.196] -- ROW SHARE                . . . . . . X X
+[0.196] -- ROW EXCLUSIVE            . . . . X X X X
+[0.196] -- SHARE UPDATE EXCLUSIVE   . . . X X X X X
+[0.196] -- SHARE                    . . X X . X X X
+[0.196] -- SHARE ROW EXCLUSIVE      . . X X X X X X
+[0.196] -- EXCLUSIVE                . X X X X X X X
+[0.196] -- ACCESS EXCLUSIVE         X X X X X X X X
+[0.196] -- cells that differ from Table 13.2: 0 of 64
+
+### rowMatrix [PostgreSQL 17]
+[0.000] admin NOTICE table "r" does not exist, skipping
+[2.079] -- requested (row) x held by S1 (column: FOR KEY SHARE | FOR SHARE | FOR NO KEY UPDATE | FOR UPDATE); X = blocked
+[2.079] -- FOR KEY SHARE        . . . X
+[2.079] -- FOR SHARE            . . X X
+[2.079] -- FOR NO KEY UPDATE    . X X X
+[2.079] -- FOR UPDATE           X X X X
+[2.079] -- UPDATE v (non-key)   . X X X
+[2.079] -- UPDATE id (key)      . X X X
+[2.079] -- DELETE               X X X X
+[2.079] -- cells that differ from Table 13.3: 0 of 16
+
+### statementModes [PostgreSQL 17]
+[0.001] admin NOTICE table "p" does not exist, skipping
+[0.001] admin NOTICE materialized view "mv" does not exist, skipping
+[0.027] -- SELECT * FROM t                                                                  => t:AccessShareLock
+[0.028] -- SELECT * FROM t FOR KEY SHARE                                                    => t:RowShareLock
+[0.030] -- SELECT * FROM t FOR UPDATE                                                       => t:RowShareLock
+[0.032] -- INSERT INTO t VALUES (2, 0, 1)                                                   => t:RowExclusiveLock
+[0.034] -- UPDATE t SET v = 1                                                               => t:RowExclusiveLock
+[0.037] -- DELETE FROM t WHERE id = 1                                                       => t:RowExclusiveLock
+[0.038] -- MERGE INTO t USING (SELECT 1 AS id) s ON t.id = s.id WHEN MATCHED THEN UPDATE SE => t:RowExclusiveLock
+[0.041] -- ANALYZE t                                                                        => t:ShareUpdateExclusiveLock
+[0.044] -- COMMENT ON TABLE t IS $$x$$                                                      => t:ShareUpdateExclusiveLock
+[0.046] -- CREATE INDEX ON t (v)                                                            => t:ShareLock
+[0.050] -- CREATE TRIGGER tr BEFORE INSERT ON t FOR EACH ROW EXECUTE FUNCTION trg()         => t:ShareRowExclusiveLock
+[0.052] -- ALTER TABLE t ADD CONSTRAINT fk FOREIGN KEY (pid) REFERENCES p (id) NOT VALID    => p:AccessShareLock,ShareRowExclusiveLock  t:AccessShareLock,ShareRowExclusiveLock
+[0.053] -- ALTER TABLE t ADD CONSTRAINT ck CHECK (v >= 0) NOT VALID                         => t:AccessExclusiveLock
+[0.054] -- ALTER TABLE t ADD COLUMN c int                                                   => t:AccessExclusiveLock
+[0.057] -- ALTER TABLE t ALTER COLUMN v SET DEFAULT 5                                       => t:AccessExclusiveLock
+[0.059] -- TRUNCATE t                                                                       => t:AccessExclusiveLock,ShareLock
+[0.060] -- LOCK TABLE t                                                                     => t:AccessExclusiveLock
+[0.068] -- REFRESH MATERIALIZED VIEW CONCURRENTLY mv                                        => mv:AccessShareLock,ExclusiveLock,RowExclusiveLock  t:AccessShareLock
+[0.072] -- REFRESH MATERIALIZED VIEW mv                                                     => mv:AccessExclusiveLock,ExclusiveLock,ShareLock  t:AccessShareLock
+[0.485] -- VACUUM t                                                                         => requests on t: ShareUpdateExclusiveLock(waiting); result ok
+[0.892] -- VACUUM FULL t                                                                    => requests on t: AccessExclusiveLock(waiting); result ok
+[1.301] -- CREATE INDEX CONCURRENTLY t_v_cc ON t (v)                                        => requests on t: ShareUpdateExclusiveLock(waiting); result ok
+[1.718] -- REINDEX TABLE CONCURRENTLY t                                                     => requests on t: ShareUpdateExclusiveLock(waiting); result ok
+[2.122] -- REPACK t                                                                         => requests on t: (none seen); result ERROR 42601 syntax error at or near "REPACK"
+[2.323] -- LOCK TABLE outside a transaction block => ERROR 25P01 LOCK TABLE can only be used in transaction blocks
+
+### rowLocksStorage [PostgreSQL 17]
+[0.001] admin NOTICE table "big" does not exist, skipping
+[0.021] S1 connected pid=149 db=postgres
+[0.026] S2 connected pid=150 db=postgres
+[0.028] S3 connected pid=151 db=postgres
+[0.028→0.028] S1 BEGIN -> BEGIN   (0.001s)
+[0.029→0.033] S1 lock 10000 rows FOR UPDATE -> SELECT 1 [{"count":"10000"}] (0.005s)
+[0.034→0.035] admin SELECT locktype, mode, count(*) FROM pg_locks WHERE pid = $1 GROUP BY 1, 2 ORDER BY 1, 2 -> SELECT 3 [{"locktype":"relation","mode":"RowShareLock","count":"2"},{"locktype":"transactionid","mode":"ExclusiveLock","count":"1"},{"locktype":"virtualxid","mode":"ExclusiveLock","count":"1"}] (0.001s)
+[0.638→0.641] admin pg_locks snapshot -> SELECT 5 [{"pid":150,"app":"S2","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"868","page":null,"tuple":null,"fastpath":false},{"pid":150,"app":"S2","locktype":"transactionid","mode":"ShareLock","granted":false,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"867","page":null,"tuple":null,"fastpath":false},{"pid":150,"app":"S2","locktype":"tuple","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":null,"page":0,"tuple":5,"fastpath":false},{"pid":151,"app":"S3","locktype":"transactionid","mode":"ExclusiveLock","granted":true,"rel":null,"classid":null,"objid":null,"objsubid":null,"xid":"869","page":null,"tuple":null,"fastpath":false},{"pid":151,"app":"S3","locktype":"tuple","mode":"ExclusiveLock","granted":false,"rel":null,"classid":null,"objid":null,"objsubid"… (0.003s)
+[0.641→0.642] admin SELECT application_name AS app, pg_blocking_pids(pid) AS blocked_by, wait_event_type, wait_event FROM pg_stat_activity WHERE pid = ANY($1) ORDER BY 1 -> SELECT 2 [{"app":"S2","blocked_by":[149],"wait_event_type":"Lock","wait_event":"transactionid"},{"app":"S3","blocked_by":[150],"wait_event_type":"Lock","wait_event":"tuple"}] (0.001s)
+[0.642] -- pids: S1=149 S2=150 S3=151
+[0.642→0.645] S1 COMMIT -> COMMIT   (0.003s)
+[0.035→0.648] S2 UPDATE big SET v = 2 WHERE id = 5 -> UPDATE 1  (0.613s)
+[0.337→0.649] S3 UPDATE big SET v = 3 WHERE id = 5 -> UPDATE 1  (0.312s)
+
+### fkKeyShare [PostgreSQL 17]
+[0.000] admin NOTICE table "child" does not exist, skipping
+[0.000] admin NOTICE table "parent" does not exist, skipping
+[0.007] S1 connected pid=153 db=postgres
+[0.012] S2 connected pid=154 db=postgres
+[0.012→0.012] S1 BEGIN -> BEGIN   (0.000s)
+[0.012→0.013] S1 INSERT INTO child VALUES (1, 1) -> INSERT 1  (0.001s)
+[0.013→0.013] S2 SET lock_timeout = '300ms' -> SET   (0.000s)
+[0.013→0.016] S2 UPDATE parent SET name = 'b' WHERE id = 1 -> UPDATE 1  (0.003s)
+[0.016→0.318] S2 DELETE FROM parent WHERE id = 1 -> ERROR 55P03 canceling statement due to lock timeout (0.302s)
+[0.318→0.624] S2 UPDATE parent SET id = 2 WHERE id = 1 -> ERROR 55P03 canceling statement due to lock timeout (0.306s)
+[0.624→0.625] S2 SELECT * FROM parent WHERE id = 1 FOR UPDATE NOWAIT -> ERROR 55P03 could not obtain lock on row in relation "parent" (0.001s)
+[0.625→0.627] S2 SELECT * FROM parent WHERE id = 1 FOR NO KEY UPDATE NOWAIT -> SELECT 1 [{"id":1,"name":"b"}] (0.002s)
+[0.627→0.627] S1 ROLLBACK -> ROLLBACK   (0.000s)
+
+### lockQueue [PostgreSQL 17]
+[0.001] admin NOTICE table "q" does not exist, skipping
+[0.004] -- case 1: ALTER TABLE waits behind an open reader; a later SELECT waits behind the ALTER
+[0.006] S1-reader connected pid=156 db=postgres
+[0.008] S2-alter connected pid=157 db=postgres
+[0.010] S3-reader connected pid=158 db=postgres
+[0.010→0.010] S1-reader BEGIN -> BEGIN   (0.000s)
+[0.010→0.010] S1-reader SELECT count(*) FROM q -> SELECT 1 [{"count":"1"}] (0.000s)
+[0.815→0.817] admin pg_locks snapshot -> SELECT 3 [{"pid":156,"app":"S1-reader","locktype":"relation","mode":"AccessShareLock","granted":true,"rel":"q","classid":null,"objid":null,"objsubid":null,"xid":null,"page":null,"tuple":null,"fastpath":false},{"pid":157,"app":"S2-alter","locktype":"relation","mode":"AccessExclusiveLock","granted":false,"rel":"q","classid":null,"objid":null,"objsubid":null,"xid":null,"page":null,"tuple":null,"fastpath":false},{"pid":158,"app":"S3-reader","locktype":"relation","mode":"AccessShareLock","granted":false,"rel":"q","classid":null,"objid":null,"objsubid":null,"xid":null,"page":null,"tuple":null,"fastpath":false}] (0.002s)
+[0.817→0.818] admin SELECT application_name AS app, pg_blocking_pids(pid) AS blocked_by, wait_event_type, wait_event, state FROM pg_stat_activity WHERE pid = ANY($1) ORDE -> SELECT 3 [{"app":"S1-reader","blocked_by":[],"wait_event_type":"Client","wait_event":"ClientRead","state":"idle in transaction"},{"app":"S2-alter","blocked_by":[156],"wait_event_type":"Lock","wait_event":"relation","state":"active"},{"app":"S3-reader","blocked_by":[157],"wait_event_type":"Lock","wait_event":"relation","state":"active"}] (0.001s)
+[0.818] -- pids: S1=156 S2=157 S3=158
+[2.022→2.023] S1-reader COMMIT -> COMMIT   (0.001s)
+[0.010→2.029] S2-alter ALTER TABLE q ADD COLUMN c int -> ALTER   (2.019s)
+[0.312→2.029] S3-reader SELECT count(*) FROM q -> SELECT 1 [{"count":"1"}] (1.717s)
+[2.029] -- case 2: the same, but the ALTER runs with lock_timeout = 1s
+[2.029→2.030] S1-reader BEGIN -> BEGIN   (0.001s)
+[2.030→2.030] S1-reader SELECT count(*) FROM q -> SELECT 1 [{"count":"1"}] (0.000s)
+[2.030→2.031] S2-alter SET lock_timeout = '1s' -> SET   (0.001s)
+[2.332→3.038] S3-reader SELECT count(*) FROM q -> SELECT 1 [{"count":"1"}] (0.706s)
+[2.031→3.038] S2-alter ALTER TABLE q ADD COLUMN d int -> ERROR 55P03 canceling statement due to lock timeout (1.007s)
+[3.340→3.341] S1-reader COMMIT -> COMMIT   (0.001s)
+
+### deadlock [PostgreSQL 17]
+[0.001] admin NOTICE table "accounts" does not exist, skipping
+[0.006] -- case 1: opposite order (the manual example)
+[0.009] T1 connected pid=161 db=postgres
+[0.012] T2 connected pid=162 db=postgres
+[0.012→0.012] T1 BEGIN -> BEGIN   (0.000s)
+[0.012→0.013] T1 UPDATE accounts SET balance = balance + 100.00 WHERE acctnum = 11111 -> UPDATE 1  (0.001s)
+[0.013→0.013] T2 BEGIN -> BEGIN   (0.000s)
+[0.013→0.014] T2 UPDATE accounts SET balance = balance + 100.00 WHERE acctnum = 22222 -> UPDATE 1  (0.001s)
+[0.014→1.022] T2 UPDATE accounts SET balance = balance - 100.00 WHERE acctnum = 11111 -> ERROR 40P01 deadlock detected | DETAIL Process 162 waits for ShareLock on transaction 884; blocked by process 161. Process 161 waits for ShareLock on transaction 885; blocked by process 162. (1.008s)
+[0.315→1.023] T1 UPDATE accounts SET balance = balance - 100.00 WHERE acctnum = 22222 -> UPDATE 1  (0.708s)
+[1.023→1.028] T1 COMMIT -> COMMIT   (0.005s)
+[1.028→1.029] T2 COMMIT -> ROLLBACK   (0.001s)
+[1.029] -- pids: T1=161 T2=162
+[1.029] -- case 2: same order in both transactions
+[1.029→1.029] T1 BEGIN -> BEGIN   (0.000s)
+[1.029→1.029] T1 UPDATE accounts SET balance = balance + 100.00 WHERE acctnum = 11111 -> UPDATE 1  (0.000s)
+[1.029→1.030] T2 BEGIN -> BEGIN   (0.001s)
+[1.331→1.331] T1 UPDATE accounts SET balance = balance - 100.00 WHERE acctnum = 22222 -> UPDATE 1  (0.000s)
+[2.535→2.542] T1 COMMIT -> COMMIT   (0.007s)
+[1.030→2.542] T2 UPDATE accounts SET balance = balance + 100.00 WHERE acctnum = 11111 -> UPDATE 1  (1.512s)
+[2.542→2.542] T2 UPDATE accounts SET balance = balance - 100.00 WHERE acctnum = 22222 -> UPDATE 1  (0.000s)
+[2.542→2.545] T2 COMMIT -> COMMIT   (0.003s)
+
+### nowaitSkipLocked [PostgreSQL 17]
+[0.000] admin NOTICE table "jobs" does not exist, skipping
+[0.007] S1 connected pid=164 db=postgres
+[0.010] S2 connected pid=165 db=postgres
+[0.010→0.010] S1 BEGIN -> BEGIN   (0.000s)
+[0.010→0.011] S1 SELECT id FROM jobs WHERE id IN (1, 2) FOR UPDATE -> SELECT 2 [{"id":1},{"id":2}] (0.001s)
+[0.011→0.011] S2 SELECT id FROM jobs ORDER BY id FOR UPDATE NOWAIT -> ERROR 55P03 could not obtain lock on row in relation "jobs" (0.000s)
+[0.011→0.012] S2 SELECT id FROM jobs ORDER BY id FOR UPDATE SKIP LOCKED -> SELECT 3 [{"id":3},{"id":4},{"id":5}] (0.001s)
+[0.012→0.014] S2 SELECT id FROM jobs ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED -> SELECT 1 [{"id":3}] (0.002s)
+[0.014→0.014] S2 SELECT id FROM jobs ORDER BY id -> SELECT 5 [{"id":1},{"id":2},{"id":3},{"id":4},{"id":5}] (0.000s)
+[0.014→0.015] S1 ROLLBACK -> ROLLBACK   (0.001s)
+
+### uniqueInsertWait [PostgreSQL 17]
+[0.001] admin NOTICE table "u" does not exist, skipping
+[0.009] S1 connected pid=167 db=postgres
+[0.012] S2 connected pid=168 db=postgres
+[0.012] -- first inserter ends with COMMIT
+[0.012→0.012] S1 BEGIN -> BEGIN   (0.000s)
+[0.012→0.013] S1 INSERT INTO u VALUES ('A') -> INSERT 1  (0.001s)
+[0.415→0.417] admin SELECT l.locktype, l.mode, l.granted, l.transactionid::text AS xid, a.wait_event_type, a.wait_event FROM pg_locks l JOIN pg_stat_activity a USING (pid -> SELECT 1 [{"locktype":"transactionid","mode":"ShareLock","granted":false,"xid":"893","wait_event_type":"Lock","wait_event":"transactionid"}] (0.002s)
+[0.417→0.426] S1 COMMIT -> COMMIT   (0.009s)
+[0.013→0.426] S2 INSERT INTO u VALUES ('A') -> ERROR 23505 duplicate key value violates unique constraint "u_pkey" | DETAIL Key (k)=(A) already exists. (0.413s)
+[0.426] -- first inserter ends with ROLLBACK
+[0.426→0.426] S1 BEGIN -> BEGIN   (0.000s)
+[0.426→0.426] S1 INSERT INTO u VALUES ('B') -> INSERT 1  (0.000s)
+[0.828→0.829] admin SELECT l.locktype, l.mode, l.granted, l.transactionid::text AS xid, a.wait_event_type, a.wait_event FROM pg_locks l JOIN pg_stat_activity a USING (pid -> SELECT 1 [{"locktype":"transactionid","mode":"ShareLock","granted":false,"xid":"895","wait_event_type":"Lock","wait_event":"transactionid"}] (0.001s)
+[0.829→0.830] S1 ROLLBACK -> ROLLBACK   (0.001s)
+[0.426→0.833] S2 INSERT INTO u VALUES ('B') -> INSERT 1  (0.407s)
+
+### onConflict [PostgreSQL 17]
+[0.007] S1 connected pid=170 db=postgres
+[0.009] S2 connected pid=171 db=postgres
+[0.009] -- READ COMMITTED, DO NOTHING while the same key is uncommitted
+[0.009→0.009] S1 BEGIN -> BEGIN   (0.000s)
+[0.009→0.009] S1 INSERT INTO u VALUES ('A') -> INSERT 1  (0.000s)
+[0.411→0.416] S1 COMMIT -> COMMIT   (0.005s)
+[0.009→0.416] S2 INSERT INTO u VALUES ('A') ON CONFLICT (k) DO NOTHING -> INSERT 0  (0.407s)
+[0.416] -- READ COMMITTED, DO UPDATE while the same key is uncommitted
+[0.416→0.417] S1 BEGIN -> BEGIN   (0.001s)
+[0.417→0.417] S1 INSERT INTO u VALUES ('C') -> INSERT 1  (0.000s)
+[0.819→0.822] S1 COMMIT -> COMMIT   (0.003s)
+[0.417→0.823] S2 INSERT INTO u VALUES ('C') ON CONFLICT (k) DO UPDATE SET n = u.n + 1 RETURNING n -> INSERT 1 [{"n":2}] (0.406s)
+[0.823] -- REPEATABLE READ: conflicting row committed after the snapshot
+[0.823→0.823] S2 BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.000s)
+[0.823→0.823] S2 SELECT 1 -> SELECT 1 [{"?column?":1}] (0.000s)
+[0.823→0.825] S1 INSERT INTO u VALUES ('D') -> INSERT 1  (0.002s)
+[0.825→0.826] S2 INSERT INTO u VALUES ('D') ON CONFLICT (k) DO NOTHING -> ERROR 40001 could not serialize access due to concurrent update (0.001s)
+[0.826→0.826] S2 ROLLBACK -> ROLLBACK   (0.000s)
+[0.826→0.826] S2 BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.000s)
+[0.826→0.826] S2 SELECT 1 -> SELECT 1 [{"?column?":1}] (0.000s)
+[0.826→0.828] S1 INSERT INTO u VALUES ('E') -> INSERT 1  (0.002s)
+[0.828→0.828] S2 INSERT INTO u VALUES ('E') ON CONFLICT (k) DO UPDATE SET n = u.n + 1 -> ERROR 40001 could not serialize access due to concurrent update (0.000s)
+[0.828→0.828] S2 ROLLBACK -> ROLLBACK   (0.000s)
+[0.828] -- ON CONFLICT DO SELECT (PostgreSQL 19)
+[0.828→0.828] S2 INSERT INTO u VALUES ('A', 50) ON CONFLICT (k) DO SELECT RETURNING k, n -> ERROR 42601 syntax error at or near "SELECT" (0.000s)
+
+### savepointReleasesLocks [PostgreSQL 17]
+[0.001→0.001] admin DROP TABLE IF EXISTS t; CREATE TABLE t (id int PRIMARY KEY, v int); INSERT INTO t VALUES (1, 0) -> ERROR 2BP01 cannot drop table t because other objects depend on it | DETAIL materialized view mv depends on table t (0.000s)
+[0.003] S1 connected pid=173 db=postgres
+[0.005] S2 connected pid=174 db=postgres
+[0.005→0.005] S2 SET lock_timeout = '300ms' -> SET   (0.000s)
+[0.005→0.005] S1 BEGIN -> BEGIN   (0.000s)
+[0.005→0.005] S1 SAVEPOINT a -> SAVEPOINT   (0.000s)
+[0.005→0.005] S1 LOCK TABLE t IN ACCESS EXCLUSIVE MODE -> LOCK   (0.000s)
+[0.005→0.006] S1 SELECT * FROM t WHERE id = 1 FOR UPDATE -> SELECT 1 [{"id":1,"v":0,"pid":1}] (0.001s)
+[0.006→0.309] S2 S2 SELECT count(*) FROM t (before ROLLBACK TO) -> ERROR 55P03 canceling statement due to lock timeout (0.303s)
+[0.309→0.309] S1 ROLLBACK TO SAVEPOINT a -> ROLLBACK   (0.000s)
+[0.309→0.310] S2 S2 SELECT count(*) FROM t (after ROLLBACK TO) -> SELECT 1 [{"count":"1"}] (0.001s)
+[0.310→0.313] S2 UPDATE t SET v = 1 WHERE id = 1 -> UPDATE 1  (0.003s)
+[0.313→0.318] S1 COMMIT -> COMMIT   (0.005s)
+
+### forUpdateRecheck [PostgreSQL 17]
+[0.015] -- waiter at READ COMMITTED
+[0.023] S1-rc connected pid=176 db=postgres
+[0.029] S2-rc connected pid=177 db=postgres
+[0.029→0.030] S1-rc BEGIN -> BEGIN   (0.001s)
+[0.030→0.032] S1-rc UPDATE jobs SET status = 'done' WHERE id = 1 -> UPDATE 1  (0.002s)
+[0.032→0.032] S2-rc BEGIN ISOLATION LEVEL READ COMMITTED -> BEGIN   (0.000s)
+[0.032→0.033] S2-rc SELECT 1 -> SELECT 1 [{"?column?":1}] (0.001s)
+[0.436→0.441] S1-rc COMMIT -> COMMIT   (0.005s)
+[0.033→0.441] S2-rc SELECT id, status FROM jobs WHERE status = 'new' ORDER BY id LIMIT 1 FOR UPDATE -> SELECT 1 [{"id":2,"status":"new"}] (0.408s)
+[0.441→0.441] S2-rc ROLLBACK -> ROLLBACK   (0.000s)
+[0.445] -- waiter at REPEATABLE READ
+[0.448] S1-rr connected pid=178 db=postgres
+[0.450] S2-rr connected pid=179 db=postgres
+[0.450→0.450] S1-rr BEGIN -> BEGIN   (0.000s)
+[0.450→0.450] S1-rr UPDATE jobs SET status = 'done' WHERE id = 1 -> UPDATE 1  (0.000s)
+[0.450→0.451] S2-rr BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.001s)
+[0.451→0.451] S2-rr SELECT 1 -> SELECT 1 [{"?column?":1}] (0.000s)
+[0.852→0.856] S1-rr COMMIT -> COMMIT   (0.004s)
+[0.451→0.856] S2-rr SELECT id, status FROM jobs WHERE status = 'new' ORDER BY id LIMIT 1 FOR UPDATE -> ERROR 40001 could not serialize access due to concurrent update (0.405s)
+[0.856→0.857] S2-rr ROLLBACK -> ROLLBACK   (0.001s)
+
+### fastpath [PostgreSQL 17]
+[0.004] admin NOTICE table "fp1" does not exist, skipping
+[0.004] admin NOTICE table "fp2" does not exist, skipping
+[0.004] admin NOTICE table "fp3" does not exist, skipping
+[0.004] admin NOTICE table "fp4" does not exist, skipping
+[0.004] admin NOTICE table "fp5" does not exist, skipping
+[0.006] admin NOTICE table "fp6" does not exist, skipping
+[0.006] admin NOTICE table "fp7" does not exist, skipping
+[0.006] admin NOTICE table "fp8" does not exist, skipping
+[0.006] admin NOTICE table "fp9" does not exist, skipping
+[0.006] admin NOTICE table "fp10" does not exist, skipping
+[0.008] admin NOTICE table "fp11" does not exist, skipping
+[0.008] admin NOTICE table "fp12" does not exist, skipping
+[0.008] admin NOTICE table "fp13" does not exist, skipping
+[0.008] admin NOTICE table "fp14" does not exist, skipping
+[0.008] admin NOTICE table "fp15" does not exist, skipping
+[0.008] admin NOTICE table "fp16" does not exist, skipping
+[0.008] admin NOTICE table "fp17" does not exist, skipping
+[0.008] admin NOTICE table "fp18" does not exist, skipping
+[0.008] admin NOTICE table "fp19" does not exist, skipping
+[0.008] admin NOTICE table "fp20" does not exist, skipping
+[0.008] admin NOTICE table "fp21" does not exist, skipping
+[0.008] admin NOTICE table "fp22" does not exist, skipping
+[0.010] admin NOTICE table "fp23" does not exist, skipping
+[0.010] admin NOTICE table "fp24" does not exist, skipping
+[0.010] admin NOTICE table "fp25" does not exist, skipping
+[0.010] admin NOTICE table "fp26" does not exist, skipping
+[0.010] admin NOTICE table "fp27" does not exist, skipping
+[0.011] admin NOTICE table "fp28" does not exist, skipping
+[0.011] admin NOTICE table "fp29" does not exist, skipping
+[0.011] admin NOTICE table "fp30" does not exist, skipping
+[0.011] admin NOTICE table "fp31" does not exist, skipping
+[0.011] admin NOTICE table "fp32" does not exist, skipping
+[0.014] admin NOTICE table "fp33" does not exist, skipping
+[0.014] admin NOTICE table "fp34" does not exist, skipping
+[0.014] admin NOTICE table "fp35" does not exist, skipping
+[0.014] admin NOTICE table "fp36" does not exist, skipping
+[0.014] admin NOTICE table "fp37" does not exist, skipping
+[0.014] admin NOTICE table "fp38" does not exist, skipping
+[0.014] admin NOTICE table "fp39" does not exist, skipping
+[0.014] admin NOTICE table "fp40" does not exist, skipping
+[0.024] S1 connected pid=181 db=postgres
+[0.024→0.025] S1 BEGIN -> BEGIN   (0.001s)
+[0.047→0.051] S1 AccessShare locks on 40 tables, by fastpath -> SELECT 1 [{"fastpath_true":"16","fastpath_false":"24"}] (0.004s)
+[0.051→0.053] S1 SHOW max_locks_per_transaction -> SHOW  [{"max_locks_per_transaction":"64"}] (0.002s)
+[0.053→0.053] S1 ROLLBACK -> ROLLBACK   (0.000s)
+
+### logLockWaits [PostgreSQL 17]
+[0.000→0.002] admin DROP TABLE IF EXISTS t; CREATE TABLE t (id int PRIMARY KEY); INSERT INTO t VALUES (1) -> ERROR 2BP01 cannot drop table t because other objects depend on it | DETAIL materialized view mv depends on table t (0.002s)
+[0.010] S1 connected pid=183 db=postgres
+[0.018] S2 connected pid=184 db=postgres
+[0.018→0.019] S2 SHOW log_lock_waits -> SHOW  [{"log_lock_waits":"off"}] (0.001s)
+[0.019→0.019] S2 SET log_lock_waits = on -> SET   (0.000s)
+[0.019→0.020] S2 SET deadlock_timeout = '300ms' -> SET   (0.001s)
+[0.020→0.021] S1 BEGIN -> BEGIN   (0.001s)
+[0.021→0.023] S1 SELECT * FROM t WHERE id = 1 FOR UPDATE -> SELECT 1 [{"id":1,"v":1,"pid":1}] (0.002s)
+[0.023] -- marker pid S2=184
+[0.826→0.831] S1 COMMIT -> COMMIT   (0.005s)
+[0.023→0.833] S2 UPDATE t SET id = 1 WHERE id = 1 -> UPDATE 1  (0.810s)
+[0.833→0.835] S2 SELECT count(*) FROM pg_settings WHERE name = 'log_lock_failures' -> SELECT 1 [{"count":"0"}] (0.002s)

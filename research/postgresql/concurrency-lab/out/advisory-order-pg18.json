@@ -1,0 +1,812 @@
+{
+  "date": "2026-12-01T09:14:46.738Z",
+  "config": {
+    "port": 32769,
+    "namespace": 80259
+  },
+  "original": "SELECT pg_advisory_xact_lock($1, hashtext(bl_no))\n  FROM (SELECT UNNEST($2::text[]) AS bl_no ORDER BY 1) sorted_bl_nos",
+  "ordered": "SELECT pg_advisory_xact_lock($1, lock_key)\n  FROM (SELECT DISTINCT hashtext(bl_no) AS lock_key\n        FROM unnest($2::text[]) AS bl_no) lock_keys\n  ORDER BY lock_key",
+  "environment": {
+    "version": "PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+    "isolation": "read committed",
+    "deadlock_timeout": "100ms",
+    "max_connections": "100"
+  },
+  "plan": [
+    {
+      "QUERY PLAN": "Subquery Scan on lock_keys"
+    },
+    {
+      "QUERY PLAN": "  Output: pg_advisory_xact_lock(80259, lock_keys.lock_key), lock_keys.lock_key"
+    },
+    {
+      "QUERY PLAN": "  ->  Unique"
+    },
+    {
+      "QUERY PLAN": "        Output: (hashtext(bl_no.bl_no))"
+    },
+    {
+      "QUERY PLAN": "        ->  Sort"
+    },
+    {
+      "QUERY PLAN": "              Output: (hashtext(bl_no.bl_no))"
+    },
+    {
+      "QUERY PLAN": "              Sort Key: (hashtext(bl_no.bl_no))"
+    },
+    {
+      "QUERY PLAN": "              ->  Function Scan on pg_catalog.unnest bl_no"
+    },
+    {
+      "QUERY PLAN": "                    Output: hashtext(bl_no.bl_no)"
+    },
+    {
+      "QUERY PLAN": "                    Function Call: unnest('{BL0270589,BL0300000,BL0333387}'::text[])"
+    }
+  ],
+  "hashes": [
+    {
+      "bl": "BL0270589",
+      "hash": -2072049459
+    },
+    {
+      "bl": "BL0300000",
+      "hash": -592234384
+    },
+    {
+      "bl": "BL0333387",
+      "hash": -2072049459
+    }
+  ],
+  "beforeRelease": [
+    {
+      "pid": 81,
+      "objid": "3702732912",
+      "granted": true
+    },
+    {
+      "pid": 82,
+      "objid": "3702732912",
+      "granted": false
+    },
+    {
+      "pid": 83,
+      "objid": "2222917837",
+      "granted": true
+    },
+    {
+      "pid": 83,
+      "objid": "3702732912",
+      "granted": false
+    }
+  ],
+  "deterministicProof": {
+    "method": "Exact unmodified repository SQL; two temporary blocker transactions coordinate arrival only",
+    "a": [
+      "BL0270589",
+      "BL0300000"
+    ],
+    "b": [
+      "BL0300000",
+      "BL0333387"
+    ],
+    "pids": {
+      "a": 83,
+      "b": 82
+    },
+    "outcomes": [
+      {
+        "result": "error",
+        "code": "40P01",
+        "message": "deadlock detected",
+        "detail": "Process 83 waits for ExclusiveLock on advisory lock [5,80259,3702732912,2]; blocked by process 82.\nProcess 82 waits for ExclusiveLock on advisory lock [5,80259,2222917837,2]; blocked by process 83."
+      },
+      {
+        "result": "success"
+      }
+    ]
+  },
+  "orderedInterleaving": [
+    {
+      "method": "ordered_sql",
+      "locks": [
+        {
+          "pid": 84,
+          "objid": "2222917837",
+          "granted": true
+        },
+        {
+          "pid": 84,
+          "objid": "3702732912",
+          "granted": false
+        },
+        {
+          "pid": 86,
+          "objid": "2222917837",
+          "granted": false
+        },
+        {
+          "pid": 88,
+          "objid": "3702732912",
+          "granted": true
+        }
+      ],
+      "outcomes": [
+        "ok",
+        "ok"
+      ]
+    },
+    {
+      "method": "client_loop",
+      "locks": [
+        {
+          "pid": 84,
+          "objid": "2222917837",
+          "granted": true
+        },
+        {
+          "pid": 84,
+          "objid": "3702732912",
+          "granted": false
+        },
+        {
+          "pid": 86,
+          "objid": "2222917837",
+          "granted": false
+        },
+        {
+          "pid": 88,
+          "objid": "3702732912",
+          "granted": true
+        }
+      ],
+      "outcomes": [
+        "ok",
+        "ok"
+      ]
+    },
+    {
+      "method": "server_loop",
+      "locks": [
+        {
+          "pid": 84,
+          "objid": "2222917837",
+          "granted": true
+        },
+        {
+          "pid": 84,
+          "objid": "3702732912",
+          "granted": false
+        },
+        {
+          "pid": 86,
+          "objid": "2222917837",
+          "granted": false
+        },
+        {
+          "pid": 88,
+          "objid": "3702732912",
+          "granted": true
+        }
+      ],
+      "outcomes": [
+        "ok",
+        "ok"
+      ]
+    }
+  ],
+  "stress": [
+    {
+      "method": "original",
+      "transactions": 400,
+      "ok": 398,
+      "errors": {
+        "40P01": 2
+      }
+    },
+    {
+      "method": "ordered_sql",
+      "transactions": 400,
+      "ok": 400,
+      "errors": {}
+    },
+    {
+      "method": "client_loop",
+      "transactions": 400,
+      "ok": 400,
+      "errors": {}
+    },
+    {
+      "method": "server_loop",
+      "transactions": 400,
+      "ok": 400,
+      "errors": {}
+    }
+  ],
+  "remainingLocks": 0,
+  "benchmark": [
+    {
+      "method": "original",
+      "count": 1,
+      "shared": false,
+      "delay": 0,
+      "round": 1,
+      "transactions": 1024,
+      "elapsedMs": 179.609,
+      "tps": 5701.3,
+      "p50Ms": 0.598,
+      "p95Ms": 1.262
+    },
+    {
+      "method": "ordered_sql",
+      "count": 1,
+      "shared": false,
+      "delay": 0,
+      "round": 1,
+      "transactions": 1024,
+      "elapsedMs": 163.706,
+      "tps": 6255.1,
+      "p50Ms": 0.597,
+      "p95Ms": 0.92
+    },
+    {
+      "method": "client_loop",
+      "count": 1,
+      "shared": false,
+      "delay": 0,
+      "round": 1,
+      "transactions": 1024,
+      "elapsedMs": 198.978,
+      "tps": 5146.3,
+      "p50Ms": 0.731,
+      "p95Ms": 1.087
+    },
+    {
+      "method": "server_loop",
+      "count": 1,
+      "shared": false,
+      "delay": 0,
+      "round": 1,
+      "transactions": 1024,
+      "elapsedMs": 157.969,
+      "tps": 6482.3,
+      "p50Ms": 0.574,
+      "p95Ms": 0.829
+    },
+    {
+      "method": "ordered_sql",
+      "count": 1,
+      "shared": false,
+      "delay": 0,
+      "round": 2,
+      "transactions": 1024,
+      "elapsedMs": 182.367,
+      "tps": 5615.1,
+      "p50Ms": 0.605,
+      "p95Ms": 1.041
+    },
+    {
+      "method": "client_loop",
+      "count": 1,
+      "shared": false,
+      "delay": 0,
+      "round": 2,
+      "transactions": 1024,
+      "elapsedMs": 231.708,
+      "tps": 4419.4,
+      "p50Ms": 0.755,
+      "p95Ms": 1.669
+    },
+    {
+      "method": "server_loop",
+      "count": 1,
+      "shared": false,
+      "delay": 0,
+      "round": 2,
+      "transactions": 1024,
+      "elapsedMs": 175.063,
+      "tps": 5849.3,
+      "p50Ms": 0.563,
+      "p95Ms": 1.288
+    },
+    {
+      "method": "original",
+      "count": 1,
+      "shared": false,
+      "delay": 0,
+      "round": 2,
+      "transactions": 1024,
+      "elapsedMs": 153.099,
+      "tps": 6688.5,
+      "p50Ms": 0.566,
+      "p95Ms": 0.868
+    },
+    {
+      "method": "client_loop",
+      "count": 1,
+      "shared": false,
+      "delay": 0,
+      "round": 3,
+      "transactions": 1024,
+      "elapsedMs": 195.755,
+      "tps": 5231,
+      "p50Ms": 0.729,
+      "p95Ms": 1.06
+    },
+    {
+      "method": "server_loop",
+      "count": 1,
+      "shared": false,
+      "delay": 0,
+      "round": 3,
+      "transactions": 1024,
+      "elapsedMs": 158.211,
+      "tps": 6472.4,
+      "p50Ms": 0.571,
+      "p95Ms": 0.899
+    },
+    {
+      "method": "original",
+      "count": 1,
+      "shared": false,
+      "delay": 0,
+      "round": 3,
+      "transactions": 1024,
+      "elapsedMs": 150.262,
+      "tps": 6814.8,
+      "p50Ms": 0.571,
+      "p95Ms": 0.759
+    },
+    {
+      "method": "ordered_sql",
+      "count": 1,
+      "shared": false,
+      "delay": 0,
+      "round": 3,
+      "transactions": 1024,
+      "elapsedMs": 181.374,
+      "tps": 5645.8,
+      "p50Ms": 0.615,
+      "p95Ms": 1.355
+    },
+    {
+      "method": "original",
+      "count": 10,
+      "shared": false,
+      "delay": 0,
+      "round": 1,
+      "transactions": 1024,
+      "elapsedMs": 154.597,
+      "tps": 6623.7,
+      "p50Ms": 0.579,
+      "p95Ms": 0.788
+    },
+    {
+      "method": "ordered_sql",
+      "count": 10,
+      "shared": false,
+      "delay": 0,
+      "round": 1,
+      "transactions": 1024,
+      "elapsedMs": 156.596,
+      "tps": 6539.1,
+      "p50Ms": 0.589,
+      "p95Ms": 0.803
+    },
+    {
+      "method": "client_loop",
+      "count": 10,
+      "shared": false,
+      "delay": 0,
+      "round": 1,
+      "transactions": 1024,
+      "elapsedMs": 576.861,
+      "tps": 1775.1,
+      "p50Ms": 2.101,
+      "p95Ms": 2.954
+    },
+    {
+      "method": "server_loop",
+      "count": 10,
+      "shared": false,
+      "delay": 0,
+      "round": 1,
+      "transactions": 1024,
+      "elapsedMs": 162.762,
+      "tps": 6291.4,
+      "p50Ms": 0.592,
+      "p95Ms": 0.919
+    },
+    {
+      "method": "ordered_sql",
+      "count": 10,
+      "shared": false,
+      "delay": 0,
+      "round": 2,
+      "transactions": 1024,
+      "elapsedMs": 171.419,
+      "tps": 5973.7,
+      "p50Ms": 0.594,
+      "p95Ms": 0.907
+    },
+    {
+      "method": "client_loop",
+      "count": 10,
+      "shared": false,
+      "delay": 0,
+      "round": 2,
+      "transactions": 1024,
+      "elapsedMs": 559.27,
+      "tps": 1831,
+      "p50Ms": 2.104,
+      "p95Ms": 2.769
+    },
+    {
+      "method": "server_loop",
+      "count": 10,
+      "shared": false,
+      "delay": 0,
+      "round": 2,
+      "transactions": 1024,
+      "elapsedMs": 152.626,
+      "tps": 6709.2,
+      "p50Ms": 0.575,
+      "p95Ms": 0.758
+    },
+    {
+      "method": "original",
+      "count": 10,
+      "shared": false,
+      "delay": 0,
+      "round": 2,
+      "transactions": 1024,
+      "elapsedMs": 201.334,
+      "tps": 5086.1,
+      "p50Ms": 0.633,
+      "p95Ms": 1.69
+    },
+    {
+      "method": "client_loop",
+      "count": 10,
+      "shared": false,
+      "delay": 0,
+      "round": 3,
+      "transactions": 1024,
+      "elapsedMs": 606.346,
+      "tps": 1688.8,
+      "p50Ms": 2.134,
+      "p95Ms": 3.552
+    },
+    {
+      "method": "server_loop",
+      "count": 10,
+      "shared": false,
+      "delay": 0,
+      "round": 3,
+      "transactions": 1024,
+      "elapsedMs": 158.153,
+      "tps": 6474.7,
+      "p50Ms": 0.581,
+      "p95Ms": 0.842
+    },
+    {
+      "method": "original",
+      "count": 10,
+      "shared": false,
+      "delay": 0,
+      "round": 3,
+      "transactions": 1024,
+      "elapsedMs": 167.717,
+      "tps": 6105.5,
+      "p50Ms": 0.596,
+      "p95Ms": 1.044
+    },
+    {
+      "method": "ordered_sql",
+      "count": 10,
+      "shared": false,
+      "delay": 0,
+      "round": 3,
+      "transactions": 1024,
+      "elapsedMs": 158.607,
+      "tps": 6456.2,
+      "p50Ms": 0.586,
+      "p95Ms": 0.816
+    },
+    {
+      "method": "original",
+      "count": 10,
+      "shared": true,
+      "delay": 0,
+      "round": 1,
+      "transactions": 1024,
+      "elapsedMs": 166.658,
+      "tps": 6144.3,
+      "p50Ms": 0.626,
+      "p95Ms": 0.854
+    },
+    {
+      "method": "ordered_sql",
+      "count": 10,
+      "shared": true,
+      "delay": 0,
+      "round": 1,
+      "transactions": 1024,
+      "elapsedMs": 168.956,
+      "tps": 6060.8,
+      "p50Ms": 0.638,
+      "p95Ms": 0.846
+    },
+    {
+      "method": "client_loop",
+      "count": 10,
+      "shared": true,
+      "delay": 0,
+      "round": 1,
+      "transactions": 1024,
+      "elapsedMs": 1298.563,
+      "tps": 788.6,
+      "p50Ms": 4.939,
+      "p95Ms": 6.047
+    },
+    {
+      "method": "server_loop",
+      "count": 10,
+      "shared": true,
+      "delay": 0,
+      "round": 1,
+      "transactions": 1024,
+      "elapsedMs": 171.539,
+      "tps": 5969.5,
+      "p50Ms": 0.647,
+      "p95Ms": 0.886
+    },
+    {
+      "method": "ordered_sql",
+      "count": 10,
+      "shared": true,
+      "delay": 0,
+      "round": 2,
+      "transactions": 1024,
+      "elapsedMs": 168.535,
+      "tps": 6075.9,
+      "p50Ms": 0.639,
+      "p95Ms": 0.872
+    },
+    {
+      "method": "client_loop",
+      "count": 10,
+      "shared": true,
+      "delay": 0,
+      "round": 2,
+      "transactions": 1024,
+      "elapsedMs": 1183.059,
+      "tps": 865.6,
+      "p50Ms": 4.477,
+      "p95Ms": 5.487
+    },
+    {
+      "method": "server_loop",
+      "count": 10,
+      "shared": true,
+      "delay": 0,
+      "round": 2,
+      "transactions": 1024,
+      "elapsedMs": 185.133,
+      "tps": 5531.2,
+      "p50Ms": 0.681,
+      "p95Ms": 1.039
+    },
+    {
+      "method": "original",
+      "count": 10,
+      "shared": true,
+      "delay": 0,
+      "round": 2,
+      "transactions": 1024,
+      "elapsedMs": 167.56,
+      "tps": 6111.2,
+      "p50Ms": 0.63,
+      "p95Ms": 0.878
+    },
+    {
+      "method": "client_loop",
+      "count": 10,
+      "shared": true,
+      "delay": 0,
+      "round": 3,
+      "transactions": 1024,
+      "elapsedMs": 1097.648,
+      "tps": 932.9,
+      "p50Ms": 4.073,
+      "p95Ms": 5.166
+    },
+    {
+      "method": "server_loop",
+      "count": 10,
+      "shared": true,
+      "delay": 0,
+      "round": 3,
+      "transactions": 1024,
+      "elapsedMs": 194.366,
+      "tps": 5268.4,
+      "p50Ms": 0.71,
+      "p95Ms": 1.097
+    },
+    {
+      "method": "original",
+      "count": 10,
+      "shared": true,
+      "delay": 0,
+      "round": 3,
+      "transactions": 1024,
+      "elapsedMs": 184.816,
+      "tps": 5540.6,
+      "p50Ms": 0.66,
+      "p95Ms": 1.176
+    },
+    {
+      "method": "ordered_sql",
+      "count": 10,
+      "shared": true,
+      "delay": 0,
+      "round": 3,
+      "transactions": 1024,
+      "elapsedMs": 189.162,
+      "tps": 5413.4,
+      "p50Ms": 0.661,
+      "p95Ms": 1.24
+    },
+    {
+      "method": "original",
+      "count": 10,
+      "shared": false,
+      "delay": 2,
+      "round": 1,
+      "transactions": 1024,
+      "elapsedMs": 852.969,
+      "tps": 1200.5,
+      "p50Ms": 3.113,
+      "p95Ms": 3.872
+    },
+    {
+      "method": "ordered_sql",
+      "count": 10,
+      "shared": false,
+      "delay": 2,
+      "round": 1,
+      "transactions": 1024,
+      "elapsedMs": 809.531,
+      "tps": 1264.9,
+      "p50Ms": 3.132,
+      "p95Ms": 3.956
+    },
+    {
+      "method": "client_loop",
+      "count": 10,
+      "shared": false,
+      "delay": 2,
+      "round": 1,
+      "transactions": 1024,
+      "elapsedMs": 7363.535,
+      "tps": 139.1,
+      "p50Ms": 28.317,
+      "p95Ms": 31.434
+    },
+    {
+      "method": "server_loop",
+      "count": 10,
+      "shared": false,
+      "delay": 2,
+      "round": 1,
+      "transactions": 1024,
+      "elapsedMs": 809.314,
+      "tps": 1265.3,
+      "p50Ms": 3.141,
+      "p95Ms": 3.704
+    },
+    {
+      "method": "ordered_sql",
+      "count": 10,
+      "shared": false,
+      "delay": 2,
+      "round": 2,
+      "transactions": 1024,
+      "elapsedMs": 808.557,
+      "tps": 1266.5,
+      "p50Ms": 3.122,
+      "p95Ms": 3.852
+    },
+    {
+      "method": "client_loop",
+      "count": 10,
+      "shared": false,
+      "delay": 2,
+      "round": 2,
+      "transactions": 1024,
+      "elapsedMs": 7303.11,
+      "tps": 140.2,
+      "p50Ms": 28.383,
+      "p95Ms": 31.987
+    },
+    {
+      "method": "server_loop",
+      "count": 10,
+      "shared": false,
+      "delay": 2,
+      "round": 2,
+      "transactions": 1024,
+      "elapsedMs": 931.288,
+      "tps": 1099.6,
+      "p50Ms": 3.092,
+      "p95Ms": 6.224
+    },
+    {
+      "method": "original",
+      "count": 10,
+      "shared": false,
+      "delay": 2,
+      "round": 2,
+      "transactions": 1024,
+      "elapsedMs": 787.65,
+      "tps": 1300.1,
+      "p50Ms": 3.129,
+      "p95Ms": 3.593
+    },
+    {
+      "method": "client_loop",
+      "count": 10,
+      "shared": false,
+      "delay": 2,
+      "round": 3,
+      "transactions": 1024,
+      "elapsedMs": 7253.219,
+      "tps": 141.2,
+      "p50Ms": 28.078,
+      "p95Ms": 31.063
+    },
+    {
+      "method": "server_loop",
+      "count": 10,
+      "shared": false,
+      "delay": 2,
+      "round": 3,
+      "transactions": 1024,
+      "elapsedMs": 816.018,
+      "tps": 1254.9,
+      "p50Ms": 3.113,
+      "p95Ms": 3.921
+    },
+    {
+      "method": "original",
+      "count": 10,
+      "shared": false,
+      "delay": 2,
+      "round": 3,
+      "transactions": 1024,
+      "elapsedMs": 808.575,
+      "tps": 1266.4,
+      "p50Ms": 3.171,
+      "p95Ms": 3.638
+    },
+    {
+      "method": "ordered_sql",
+      "count": 10,
+      "shared": false,
+      "delay": 2,
+      "round": 3,
+      "transactions": 1024,
+      "elapsedMs": 804.5,
+      "tps": 1272.8,
+      "p50Ms": 3.153,
+      "p95Ms": 3.825
+    }
+  ],
+  "benchmarkSettings": {
+    "clients": 4,
+    "rounds": 3,
+    "transactionsPerClientPerRound": 256,
+    "transaction": "BEGIN; SET LOCAL lock_timeout=5s; lock stage; COMMIT",
+    "artificialDelay": "delay=2 adds a timer wait before each lock-stage client query only; not a measured network RTT"
+  }
+}

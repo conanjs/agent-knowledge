@@ -1,0 +1,149 @@
+---
+schema: knowledge-doc/v1
+type: concept
+topic: dotnet/concurrency
+status: verified
+applies-to: [".NET 10 (runtime 10.0.12, SDK 10.0.401), macOS 26.1 arm64", "C# 14", ".NET 11.0.0 (SDK 11.0.100) in the official linux/arm64 SDK container, for the named-primitive checks"]
+last-verified: 2026-12-01
+last-updated: 2026-12-02
+tags: [dotnet, csharp, synchronization, signaling, condition-variable, monitor-wait, monitor-pulse, autoresetevent, manualreseteventslim, semaphoreslim, spinwait, countdownevent, barrier, taskcompletionsource]
+ranked-sources: true
+---
+
+# Signaling and coordination between threads and tasks
+
+## Summary
+**TL;DR:** A lock answers "one at a time"; a signal answers "wait until something has happened". `Monitor.Wait` and `Monitor.Pulse` form a condition variable: `Wait` gives the lock up and parks the thread, a pulse is not remembered, and a woken thread must test its condition again in a `while` loop (in the lab, the `if` version dequeued from an empty queue). Events remember signals in different ways: `ManualResetEventSlim` stays set and lets everyone through, `AutoResetEvent` lets one waiter through and merges two quick `Set` calls into one, and `SemaphoreSlim` counts every `Release` up to its maximum count. In a two-thread ping-pong on .NET 10, the types that spin before blocking took 0.43–1.02 µs (microseconds) per round trip, and `AutoResetEvent` and `Monitor.Wait` 6.81–8.91 µs ✅[^lab]. Tasks get the same signals without blocking a thread from `SemaphoreSlim.WaitAsync` and `TaskCompletionSource`.
+**Use this when:** one thread or task must wait until another has produced data, finished a phase or set a flag; you are choosing between `Monitor.Wait`/`Pulse`, an event, a semaphore, a countdown and a barrier; or a waiter hangs, wakes with nothing to do, or misses a signal.
+**Not this doc:** mutual exclusion (`lock`, `Interlocked`, `SemaphoreSlim` as a lock, `ReaderWriterLockSlim`, named `Mutex`), and the first introduction of `ManualResetEventSlim`, `CountdownEvent` and `Barrier` → `dotnet/concurrency/locks-and-interlocked.md`; visibility, `volatile` and `Lazy<T>` → `dotnet/concurrency/memory-model.md`; queues between producers and consumers (`BlockingCollection<T>`, `Channel<T>`) → `dotnet/concurrency/concurrent-collections-and-channels.md`; `TaskCompletionSource` options → `dotnet/async/tasks-and-async-await.md`; the practices that follow from this doc → `dotnet/best-practices/threads-and-synchronization.md`.
+
+## Problem
+- A consumer polls a queue with `Thread.Sleep` in a loop: it burns processor time when the sleep is short and adds latency when it is long.
+- A thread calls `Monitor.Pulse` before the other thread reached `Monitor.Wait`; the waiter then sleeps until its timeout, or forever.
+- Two consumers wait for one item, both wake up, and the second one throws `InvalidOperationException` on an empty queue.
+- A producer calls `Set` twice on an `AutoResetEvent` for two work items, and only one item is ever processed.
+- Code that worked on Windows throws `PlatformNotSupportedException` on Linux or macOS, because it uses a named event to signal another process.
+- A `Barrier` whose end-of-phase action throws makes every participant fail at once.
+
+## Mental model
+**Analogy:** a doctor's practice. The consulting room is the lock: one patient inside at a time. A patient who must wait for test results (`Monitor.Wait`) leaves the room and sits in the waiting area, so the next patient can go in. The nurse's call "results are in" (`Pulse`) reaches only people already sitting in the waiting area: a call made to an empty waiting area is forgotten. A called patient queues for the room again and, once inside, must check that the results are really theirs, because someone called at the same time may have taken them. The events are entrance devices: `ManualResetEventSlim` is a door that stays open until someone shuts it; `AutoResetEvent` is a turnstile that lets one person through per coin and holds at most one coin; `SemaphoreSlim` is a ticket counter where every ticket sold admits one person and tickets add up.
+
+**Artifact** (lab, .NET 10.0.12 ✅[^lab]): what each type remembers when the signal comes first and the waits come after.
+```csharp
+object gate = new();                       // a plain object: Monitor does not work with System.Threading.Lock
+lock (gate) Monitor.Pulse(gate);           // nobody waiting yet
+lock (gate) Monitor.Wait(gate, 300);       // → False after 300 ms (milliseconds): the pulse was not kept
+are.Set(); are.Set();                      // AutoResetEvent
+are.WaitOne(100); are.WaitOne(100);        // → True, False: the second Set was merged
+mres.Set();                                // ManualResetEventSlim
+mres.Wait(100); mres.Wait(100);            // → True, True: stays set until Reset
+sem.Release(); sem.Release();              // SemaphoreSlim(0)
+sem.Wait(100); sem.Wait(100); sem.Wait(100); // → True, True, False: counts each Release
+```
+
+## How it works
+### `Monitor.Wait` and `Pulse`: a condition variable on any object except a `Lock`
+Four actors take part:
+- **The owner** — the thread that holds the object's lock; its job: change the shared state and announce the change.
+- **The waiting queue** — threads that called `Wait`; their job: sleep until announced.
+- **The ready queue** — threads that want the lock; their job: take it, one at a time.
+- **The runtime's `Monitor`** — its job: move threads between the queues and hand the lock over.
+
+1. **Wait:** the owner calls `Monitor.Wait(obj)`; it releases the lock and enters the waiting queue, and the next thread in the ready queue may take the lock ✅[^mon-wait]. `Wait` called by a thread that does not hold the lock throws `SynchronizationLockException` ✅[^mon-wait]; so does `Pulse` ✅[^lab]. A `System.Threading.Lock` is the exception: `lock` on that type compiles to `EnterScope()` instead of `Monitor.Enter` ✅[^lock-stmt], so the thread never holds the object's monitor; in the lab, `Monitor.Wait(gate, 10)` inside `lock (gate)` on a `Lock` threw `SynchronizationLockException`, after the compiler had warned CS9216 about the conversion to `object` ✅[^lab].
+2. **Pulse:** a thread that holds the lock calls `Pulse(obj)`; the next waiting thread moves to the ready queue ✅[^mon-pulse]. `PulseAll` moves every waiting thread there ✅[^mon-pulseall]. Nobody takes the lock from the pulsing thread: the ready queue moves on only when that thread releases it ✅[^mon-pulse].
+3. **Re-acquire:** when the lock is released, the next thread in the ready queue takes it, and that is not necessarily the thread that was pulsed ✅[^mon-pulse]. A woken thread returns from `Wait` only once it holds the lock again ✅[^mon-wait].
+4. **No memory:** the `Monitor` keeps no state saying that `Pulse` was called, so a pulse with nobody waiting is lost, and the next `Wait` blocks as if it never happened ✅[^mon-pulse]. In the lab, `Wait(gate, 300)` after an unanswered pulse returned `false` after the timeout ✅[^lab].
+5. **Why the condition is tested in a loop:** between the pulse and the moment a woken thread gets the lock back, other threads in the ready queue may run and change the state (step 3). In the lab, two consumers waited, one item arrived and `PulseAll` woke both: with `if (q.Count == 0) Monitor.Wait(q)` one consumer got the item and the other threw `InvalidOperationException` on the empty queue; with `while (q.Count == 0)` the second consumer went back to waiting and timed out cleanly ✅[^lab].
+
+### Events: signals with memory
+6. **The `WaitHandle` family** (`EventWaitHandle`, `AutoResetEvent`, `ManualResetEvent`, `Semaphore`, `Mutex`) wraps an operating-system synchronization handle ✅[^sync-overview]. `WaitHandle.WaitAny` waits on an array of these ✅[^waitany]; a `ManualResetEventSlim` exposes one through its `WaitHandle` property when needed ✅[^mres-waithandle], which in the lab was a `ManualResetEvent` that `WaitAny` saw as signaled after `Set` ✅[^lab].
+7. **Auto reset:** `AutoResetEvent.Set` releases one waiting thread and the event resets itself; if two `Set` calls come before a thread is released, only one thread is released, and a `Set` on an event that is already signaled has no effect ✅[^are]. Lab: two `Set` calls then two `WaitOne(100)` gave `True`, `False`; one `Set` with three waiting threads let exactly 1 through ✅[^lab].
+8. **Manual reset, slim:** `ManualResetEventSlim` (introduced in `dotnet/concurrency/locks-and-interlocked.md`, How it works 10) remembers a `Set` for everyone: after one `Set`, every later `Wait` passed until `Reset` ✅[^lab]. Its spin-then-block wait, documented as a short busy spin before a kernel-based wait ✅[^mres], is why it won the ping-pong in Trade-offs.
+9. **Counting:** `SemaphoreSlim` keeps a count that each `Wait` or `WaitAsync` takes from and each `Release` adds to ✅[^semslim], so two `Release` calls let exactly two waits through ✅[^lab]. Its `Wait` spins first before it blocks ✅[^semslim-src]. With a maximum count, a `Release` past the maximum throws `SemaphoreFullException` ✅[^semslim-release]: `new SemaphoreSlim(0, 1)` is a signal that holds at most one pending release ✅[^lab].
+10. **Named events across processes:** on macOS (.NET 10.0.12) and in the Linux container (.NET 11.0.0), creating a named `EventWaitHandle` or a named `Semaphore` threw `PlatformNotSupportedException` ("The named version of this synchronization primitive is not supported on this platform"), while a named `Mutex` was created ✅[^lab] ✅[^lab11].
+
+### Spinning, counting down and phases
+11. **`SpinWait`** mixes busy spinning with real yielding, and on a single-processor machine always yields ✅[^spinwait]. On the 8-core lab machine, `NextSpinWillYield` turned `true` after 10 `SpinOnce` calls; `SpinWait.SpinUntil(() => false, 50)` returned `false` after 50 ms ✅[^lab].
+12. **`CountdownEvent`** misuse throws: `AddCount` on an event that has already reached zero throws `InvalidOperationException` ✅[^countdown-add] ("The event is already signaled and cannot be incremented." in the lab), `Signal(2)` with a count of 1 throws the same type, and `TryAddCount` returns `false` instead ✅[^lab].
+13. **`Barrier`** phase actions: if the action run after all participants arrive throws, the exception is wrapped in `BarrierPostPhaseException` and thrown on every participant ✅[^barrier-saw]; in the lab both threads got `BarrierPostPhaseException` with the `InvalidOperationException` inside ✅[^lab]. `SignalAndWait(timeout)` returns `false` when not all participants arrive in time ✅[^barrier-saw]: a 3-party barrier reached by 2 tasks returned `false` on both after 300 ms ✅[^lab].
+
+### Signals for tasks
+14. **One-shot:** a `TaskCompletionSource` completes once; `TrySetResult` returns `false` when the task is already in a final state ✅[^tcs-tryset] (lab: `True`, then `False`) ✅[^lab]. It is the async form of "the door opened and stays open". Its continuation options are covered in `dotnet/async/tasks-and-async-await.md`.
+15. **Counting, async:** `await semaphore.WaitAsync()` waits for a `Release` without holding a thread ✅[^semslim]. In the async ping-pong (two tasks, 100,000 round trips) a round trip took 0.59–1.31 µs, close to the thread version ✅[^lab].
+
+## Worked example
+A bounded buffer with capacity 2, built on `Monitor.Wait`/`PulseAll`: one producer puts items 1–4, one consumer starts 100 ms later and takes one item every 50 ms. Both methods hold the lock while they test `Count` in a `while` loop and pulse after every change (lab trace, Debug build, load average 6.3 ✅[^lab]):
+
+| ms | Producer | Consumer | Items after the step |
+|---|---|---|---|
+| 2 | puts 1, `PulseAll` | sleeping | 1 |
+| 7 | puts 2, `PulseAll`; sees the buffer full, `Wait` releases the lock | sleeping | 2 |
+| 101 | — | takes 1, `PulseAll` | 1 |
+| 101 | wakes with the lock, tests `Count` again (1 < 2), puts 3, `PulseAll`; full again, `Wait` | — | 2 |
+| 152 | — | takes 2, `PulseAll` | 1 |
+| 153 | wakes, tests again, puts 4; done | — | 2 |
+| 203, 255 | — | takes 3, then 4 | 1, then 0 |
+
+The producer blocked twice and never spun; every item arrived once and in order. The same structure without the `while` re-test is the `if` failure in How it works 5. `BlockingCollection<T>` and `Channel<T>` package this pattern for production code (`dotnet/concurrency/concurrent-collections-and-channels.md`).
+
+## Edge cases
+| Case | What happens | Why |
+|---|---|---|
+| `Pulse` before anyone waits | The pulse is lost; the later `Wait(300)` returned `false` ✅[^lab] | The `Monitor` keeps no pulse state ✅[^mon-pulse] |
+| `Wait` or `Pulse` outside `lock` | `SynchronizationLockException` ✅[^lab] | Both require the caller to own the lock ✅[^mon-wait] |
+| `if` instead of `while` around `Wait`, two consumers, `PulseAll` | The second consumer dequeued from an empty queue: `InvalidOperationException` ✅[^lab] | Another ready thread ran first (How it works 3, 5) |
+| Two quick `Set` calls on `AutoResetEvent` | One waiter released; the second `WaitOne(100)` returned `false` ✅[^lab] | Sets that come before a release merge ✅[^are] |
+| `SemaphoreSlim(0, 1)` released twice | `SemaphoreFullException` ✅[^lab] | The count may not pass the maximum ✅[^semslim-release] |
+| Named `EventWaitHandle` or `Semaphore` on macOS or Linux | `PlatformNotSupportedException` on .NET 10.0.12 (macOS) and 11.0.0 (Linux); named `Mutex` works ✅[^lab] ✅[^lab11] | The named versions of these two are not supported on those platforms (exception text) |
+| `CountdownEvent.AddCount` after the count reached zero | `InvalidOperationException`; `TryAddCount` returns `false` ✅[^lab] | A set countdown cannot be re-armed by adding ✅[^countdown-add] |
+| `Barrier` post-phase action throws | Every participant gets `BarrierPostPhaseException` ✅[^lab] | The exception is wrapped and thrown on all ✅[^barrier-saw] |
+| A `Barrier` participant never arrives | With the parameterless `SignalAndWait`, no cancellation token and no change in the participant count, the others wait forever; `SignalAndWait(300)` returned `false` ✅[^lab] | The phase ends only when every participant signals ✅[^barrier-saw] |
+
+## Trade-offs
+Round-trip times: two threads (or tasks) signal each other 100,000 times, Release build, median of rounds 2–4, load average 10.5–10.9 on the shared 8-core machine; compare the ratios, not the absolute values ✅[^lab].
+
+| Option | Gains | Costs |
+|---|---|---|
+| `Monitor.Wait`/`Pulse` (or `PulseAll`) | Waits on any condition over state the lock already protects; no extra object | Easy to misuse (no pulse memory, needs the `while` loop); 8.91 µs per round trip, measured with `Pulse` and a turn flag ✅[^lab] |
+| `ManualResetEventSlim` | Stays set; releases all waiters; 0.43 µs per round trip including `Reset` ✅[^lab] | One process only; a "door", not a counter |
+| `AutoResetEvent` | One waiter per `Set`; usable with `WaitAny`/`WaitAll` | Merges quick signals; 6.81 µs per round trip ✅[^lab]; a named `EventWaitHandle` with `EventResetMode.AutoReset` threw `PlatformNotSupportedException` on macOS and Linux ✅[^lab] ✅[^lab11] |
+| `SemaphoreSlim` | Counts signals; `WaitAsync` for tasks; 1.02 µs (threads) and 0.76 µs (tasks) per round trip ✅[^lab] | No owner; a mismatched `Release` goes unnoticed until the count passes the maximum, when `Release` throws `SemaphoreFullException` ✅[^semslim-release] (see the locks doc) |
+| `TaskCompletionSource` | One-shot signal for any number of awaiting tasks | Cannot be reset; create a new one per event |
+
+## Takeaways
+- Change the shared state and pulse inside the same `lock`, and wait in a `while` loop that tests the condition again after every wake-up. [rule-candidate]
+- When every signal must be handled, count signals with `SemaphoreSlim`; `AutoResetEvent` merges them. [rule-candidate]
+- Inside one process, signal with `ManualResetEventSlim` or `SemaphoreSlim`; keep the `WaitHandle` types for `WaitAny`/`WaitAll`, and do not rely on named events or semaphores in code that runs on macOS or Linux, where the lab got `PlatformNotSupportedException`. [rule-candidate]
+- In async code, signal with `TaskCompletionSource` (once) or `SemaphoreSlim.WaitAsync` (counted) instead of blocking a thread; a dedicated thread that wraps a synchronous-only API (application programming interface) is the exception.
+- Give every wait in code that might never be signaled a timeout or a cancellation token, and handle each outcome its API documents: a timed `Wait` returns `false`, a canceled wait throws `OperationCanceledException`.
+
+## Verification status
+- Verified: 68 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+
+## References
+- `dotnet/lab-setup.md` — the .NET SDK (software development kit) 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64, Apple M2, 8 cores) where every behaviour marked with this note ran on 2026-12-01 (the `Lock` check in the probe `lockwait.cs`); the round-trip timings come from Release builds on a machine shared with other jobs, with load averages noted where quoted. [^lab]
+- `dotnet/lab-setup.md` Step 13 — the `mcr.microsoft.com/dotnet/sdk:11.0` container (SDK 11.0.100, runtime 11.0.0, linux arm64) where the named-primitive probe ran on 2026-12-01. [^lab11]
+- [The lock statement - synchronize access to shared resources](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/lock) — Microsoft, living. Rank 1. Backs: `lock` on a `System.Threading.Lock` is `using (x.EnterScope())`, on other types `Monitor.Enter`/`Exit`. [^lock-stmt]
+- [Monitor.Wait Method](https://learn.microsoft.com/en-us/dotnet/api/system.threading.monitor.wait) — Microsoft, living. Rank 1. Backs: Wait releases the lock and enters the waiting queue; returns after re-acquiring; `SynchronizationLockException` outside a synchronized block. [^mon-wait]
+- [Monitor.Pulse(Object) Method](https://learn.microsoft.com/en-us/dotnet/api/system.threading.monitor.pulse) — Microsoft, living. Rank 1. Backs: the pulsed thread moves to the ready queue; the next lock holder is not necessarily the pulsed thread; no pulse state is kept. [^mon-pulse]
+- [Monitor.PulseAll(Object) Method](https://learn.microsoft.com/en-us/dotnet/api/system.threading.monitor.pulseall) — Microsoft, living. Rank 1. Backs: all waiting threads move to the ready queue. [^mon-pulseall]
+- [Overview of synchronization primitives](https://learn.microsoft.com/en-us/dotnet/standard/threading/overview-of-synchronization-primitives) — Microsoft, living. Rank 1. Backs: the `WaitHandle` classes wrap an operating-system synchronization handle. [^sync-overview]
+- [WaitHandle.WaitAny Method](https://learn.microsoft.com/en-us/dotnet/api/system.threading.waithandle.waitany) — Microsoft, living. Rank 1. Backs: waits for any element of a `WaitHandle` array. [^waitany]
+- [ManualResetEventSlim.WaitHandle Property](https://learn.microsoft.com/en-us/dotnet/api/system.threading.manualreseteventslim.waithandle) — Microsoft, living. Rank 1. Backs: the underlying `WaitHandle`. [^mres-waithandle]
+- [AutoResetEvent Class](https://learn.microsoft.com/en-us/dotnet/api/system.threading.autoresetevent) — Microsoft, living. Rank 1. Backs: one waiter per `Set`, automatic reset, merged `Set` calls, `Set` on a signaled event has no effect. [^are]
+- [ManualResetEventSlim Class](https://learn.microsoft.com/en-us/dotnet/api/system.threading.manualreseteventslim) — Microsoft, living. Rank 1. Backs: short busy spinning, then a kernel-based wait; for short waits within one process. [^mres]
+- [SemaphoreSlim Class](https://learn.microsoft.com/en-us/dotnet/api/system.threading.semaphoreslim) — Microsoft, living. Rank 1. Backs: the count taken by `Wait`/`WaitAsync` and given back by `Release`. [^semslim]
+- [SemaphoreSlim.Release Method](https://learn.microsoft.com/en-us/dotnet/api/system.threading.semaphoreslim.release) — Microsoft, living. Rank 1. Backs: `SemaphoreFullException` past the maximum. [^semslim-release]
+- [SemaphoreSlim.cs, release/10.0](https://github.com/dotnet/runtime/blob/release/10.0/src/libraries/System.Private.CoreLib/src/System/Threading/SemaphoreSlim.cs) — .NET runtime team, 2025. Rank 1. Backs: `Wait` spins with `SpinWait` before it blocks. [^semslim-src]
+- [SpinWait Struct](https://learn.microsoft.com/en-us/dotnet/api/system.threading.spinwait) — Microsoft, living. Rank 1. Backs: a mixture of spinning and yielding; always yields on a single processor. [^spinwait]
+- [CountdownEvent.AddCount Method](https://learn.microsoft.com/en-us/dotnet/api/system.threading.countdownevent.addcount) — Microsoft, living. Rank 1. Backs: `InvalidOperationException` when the instance is already set. [^countdown-add]
+- [Barrier.SignalAndWait Method](https://learn.microsoft.com/en-us/dotnet/api/system.threading.barrier.signalandwait) — Microsoft, living. Rank 1. Backs: `BarrierPostPhaseException` on all participants; `false` when participants do not arrive in time. [^barrier-saw]
+- [TaskCompletionSource.TrySetResult Method](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.taskcompletionsource.trysetresult) — Microsoft, living. Rank 1. Backs: `false` when the task is already in a final state. [^tcs-tryset]
+
+## Related
+- `dotnet/concurrency/locks-and-interlocked.md` — mutual exclusion, and the first introduction of the event, countdown and barrier types.
+- `dotnet/concurrency/concurrent-collections-and-channels.md` — producer–consumer queues that package Wait/Pulse for you.
+- `dotnet/concurrency/memory-model.md` — what a lock or a signal guarantees about the data other threads see.
+- `dotnet/async/tasks-and-async-await.md` — `TaskCompletionSource` and continuation options.
+- `dotnet/best-practices/threads-and-synchronization.md` — the practices for choosing and using these types.
+- `concurrency/shared-state-and-data-races.md` — data races across languages.

@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: software-design
-last-updated: 2026-11-14
+last-updated: 2026-12-01
 ---
 
 # Software design
@@ -22,6 +22,7 @@ Software design covers design principles, model structure, boundaries, and depen
 | [ddd/](ddd/) | Domain-Driven Design tactical and strategic patterns for business-model boundaries. |
 | [architecture-styles/](architecture-styles/) | Hexagonal (ports and adapters), clean architecture's dependency rule, onion, and how they combine with DDD. |
 | [functional-modeling/](functional-modeling/) | Functional modeling practices for immutable data, pipelines, and effects at the edge. |
+| [batch-commands/](batch-commands/index.md) | Learning path: batch validation and error contracts, synchronization, atomic writes and retries, measured ordering costs, and reproducible tests. |
 
 ## References
 - `copilot/frameworks/knowledge/schemas/topic-index.schema.md` — defines the topic index shape.

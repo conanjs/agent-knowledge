@@ -1,0 +1,74 @@
+---
+schema: knowledge-doc/v1
+type: reference
+topic: java
+status: verified
+applies-to: ["Java SE and JDK 21", "pgJDBC 42.7.8 with PostgreSQL 18.7 for the JDBC lab"]
+last-updated: 2026-12-01
+last-verified: 2026-12-01
+derived-from: [java/values-and-errors.md, java/types-and-pipelines.md, java/synchronization-and-virtual-threads.md, java/async-timeouts-and-cancellation.md, java/pagination-in-java.md, java/measuring-java-work.md, java/jdbc-transactions-and-paging.md]
+tags: [learning-path, best-practices, code-review, coverage]
+---
+
+# Java decision map for writing and reviewing services
+
+## Summary
+**TL;DR:** Start from the decision you face. Each row names a case that would disprove "this code is correct"; try that case before switching syntax or reaching for a faster tool.
+
+**Use this when:** learning Java for service work, reviewing a change that touches paging, concurrency or performance, or separating what the specification promises from what one run showed.
+
+## Scope
+Lab runs use Java 21 without preview features on Temurin 21.0.13+9; the JDBC lab adds pgJDBC 42.7.8 and PostgreSQL 18.7 in disposable containers. The JLS (*Java Language Specification*) defines the language and the Java SE API defines library contracts; both differ from numbers measured on one machine. This map covers service development, not every framework or JDK release. ✅[^jls][^api][^harness]
+
+## Catalog
+| Step / review question | Decision to pin down | Case to try, and where it is explained |
+|---|---|---|
+| 1. Can the type represent a meaningless state? | Separate "absent", "rejected with a reason" and "could not read"; seal the hierarchy when the set of results is closed. ✅[^switch] | Add a result subtype and recompile the consumer. [Types and pipelines](types-and-pipelines.md) |
+| 2. Is this a snapshot or a view? | Who owns the collection and its elements when the value is returned; a `record` is only shallowly immutable. ✅[^record] | Change the source list and a mutable element after construction. [Value contracts](values-and-errors.md) |
+| 3. Equal by amount or by representation? | Unit, scale, rounding, and which fields define `equals` for keys. ✅[^decimal] | Pass `2.0`, `2.00`, `2.005`; mutate a field of a set element. [Value contracts](values-and-errors.md) |
+| 4. Does the loop modify what it iterates? | Use `removeIf` or `Iterator.remove`; fail-fast is best effort. ✅[^arraylist] | Remove the second-to-last element in a for-each loop. [Types and pipelines](types-and-pipelines.md) |
+| 5. Can two callers both check before either writes? | Name the state, the writers, the scope of the lock or constraint, and the atomic operation. ✅[^jmm][^insert] | Force both reads before either write; repeat with two database connections. [Synchronization](synchronization-and-virtual-threads.md) |
+| 6. Does a timeout stop the work? | Who stops the worker, and what a timed-out write means for data. ✅[^cf] | `orTimeout` on a task that keeps running; `cancel(true)` on a `CompletableFuture`, a `FutureTask` and a `ForkJoinPool.submit` task. [Async timeouts](async-timeouts-and-cancellation.md) |
+| 7. What limits throughput? | Separate I/O wait, CPU, quotas and pool waits; virtual threads add neither connections nor cores. ✅[^vt] | Change the number of tasks while keeping the downstream limit fixed. [Synchronization](synchronization-and-virtual-threads.md) |
+| 8. "Faster" in which unit? | Same result first, then work counts, then latency and throughput as separate numbers. ✅[^jmh][^plan] | Include the index build if each request pays for it. [Measuring work](measuring-java-work.md) |
+| 9. Next page or next batch of the same query? | Keyset token = boundary in a total order; fetch size = delivery of one result set; isolation = snapshot. ✅[^query][^iso][^navset] | Insert a newer row between two requests; keep fetch size but switch auto-commit on. [Java paging](pagination-in-java.md), [JDBC](jdbc-transactions-and-paging.md) |
+| 10. Where is a failure in a chain of writes handled? | Commit and roll back on one connection; retry the whole transaction on serialization failure; reconcile an unknown commit. ✅[^retry] | Insert one row, make the second violate a constraint, confirm the first is gone. [Lab](service-lab.md) |
+
+| Further branch | Official starting point | Depth in this topic |
+|---|---|---|
+| Primitive and reference types, boxing, arrays, conversions, operators; classes, interfaces, overloading and overriding, annotations, packages and modules, exceptions | [JLS for Java SE 21](https://docs.oracle.com/javase/specs/jls/se21/html/index.html) | Some type and error contracts have lab runs; look up syntax chapter by chapter in the JLS. |
+| Standard library: text and Unicode, time, money, collections and streams, files and NIO; HTTP client, logging, reflection, service loading, JDBC | [Java SE 21 API](https://docs.oracle.com/en/java/javase/21/docs/api/index.html) | Data handling and JDBC have examples; HTTP, reflection, module graphs and logging setup are lookup only. |
+| Toolchain and runtime: `javac`, JARs, module path, `jlink`, `jcmd`, JFR, GC, bytecode, class loading, JIT | [JDK 21 documentation](https://docs.oracle.com/en/java/javase/21/) | Compiling, JFR, one JMH run and one GC-ergonomics check (Serial chosen under a 1 GiB container limit, in [measuring Java work](measuring-java-work.md)) are exercised; GC behaviour and NMT are from documentation only. No collector benchmark, packaging matrix or bytecode study. |
+| Deployment reality: boundary tests, many writers, missing or duplicate data, timeouts, rollback; database operations | [PostgreSQL map](../postgresql/field-map.md) | Fixtures with exact expected output. Spring, JPA and other ORMs, production load and multi-region networks need their own tests. |
+
+## Lookup notes
+"Documentation" means checked against the official specification or API. "Lab" means input, command, environment and output were recorded and asserted. "Choose" or "consider" is conditional design advice. Do not read a lookup row as a lab claim, and do not treat the lab's pinned versions as an upgrade recommendation.
+
+## Takeaways
+- In review, ask for one passing example **and one counter-example**. A single passing run does not cover every thread schedule, input size or JDK release.
+
+## Verification status
+- Verified: 11 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+
+## References
+- [The Java Language Specification, Java SE 21 Edition](https://docs.oracle.com/javase/specs/jls/se21/html/index.html) — Oracle, 2023. Backs: language scope. [^jls]
+- [Java SE 21 & JDK 21 API Specification](https://docs.oracle.com/en/java/javase/21/docs/api/index.html) — Oracle, Java SE 21. Backs: library scope. [^api]
+- [JEP 441: Pattern Matching for switch](https://openjdk.org/jeps/441) — OpenJDK, 2023. Backs: exhaustive type switches. [^switch]
+- [Record](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html) — Oracle, Java SE 21. Backs: shallow immutability. [^record]
+- [BigDecimal](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html) — Oracle, Java SE 21. Backs: scale and equality. [^decimal]
+- [ArrayList](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html) — Oracle, Java SE 21. Backs: fail-fast iterators are best effort. [^arraylist]
+- [JLS Chapter 17: Threads and Locks](https://docs.oracle.com/javase/specs/jls/se21/html/jls-17.html) — Oracle, 2023. Backs: monitors and visibility. [^jmm]
+- [INSERT](https://www.postgresql.org/docs/18/sql-insert.html) — PostgreSQL Global Development Group, living. Backs: uniqueness enforced at the write. [^insert]
+- [CompletableFuture](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/CompletableFuture.html) — Oracle, Java SE 21. Backs: timeouts and cancellation. [^cf]
+- [JEP 444: Virtual Threads](https://openjdk.org/jeps/444) — OpenJDK, 2023. Backs: resources and throughput. [^vt]
+- [Code Tools: jmh](https://openjdk.org/projects/code-tools/jmh/) — OpenJDK, living. Backs: benchmark scope. [^jmh]
+- [Using EXPLAIN](https://www.postgresql.org/docs/18/using-explain.html) — PostgreSQL Global Development Group, living. Backs: rows per plan node. [^plan]
+- [Issuing a Query and Processing the Result](https://jdbc.postgresql.org/documentation/query/) — pgJDBC, living. Backs: cursor fetching. [^query]
+- [Transaction Isolation](https://www.postgresql.org/docs/18/transaction-iso.html) — PostgreSQL Global Development Group, living. Backs: snapshots. [^iso]
+- [NavigableSet](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/NavigableSet.html) — Oracle, Java SE 21. Backs: `tailSet` for in-memory keyset paging. [^navset]
+- [Serialization Failure Handling](https://www.postgresql.org/docs/18/mvcc-serialization-failure-handling.html) — PostgreSQL Global Development Group, living. Backs: what to retry. [^retry]
+- [run.sh](../../research/java/service-practices/run.sh) — images, driver checksum and lab commands. [^harness]
+
+## Related
+- [Java topic index](index.md)
+- [Running the lab](service-lab.md)

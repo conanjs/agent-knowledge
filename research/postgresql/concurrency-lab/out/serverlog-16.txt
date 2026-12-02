@@ -1,0 +1,28 @@
+[151] ERROR:  deadlock detected
+[151] DETAIL:  Process 151 waits for ShareLock on transaction 873; blocked by process 150.
+	Process 150 waits for ShareLock on transaction 874; blocked by process 151.
+	Process 151: UPDATE accounts SET balance = balance - 100.00 WHERE acctnum = 11111
+[173] LOG:  process 173 still waiting for ShareLock on transaction 905 after 300.697 ms
+[173] DETAIL:  Process holding the lock: 172. Wait queue: 173.
+[173] CONTEXT:  while updating tuple (0,2) in relation "t"
+[173] STATEMENT:  UPDATE t SET id = 1 WHERE id = 1
+[173] LOG:  process 173 acquired ShareLock on transaction 905 after 803.461 ms
+[173] CONTEXT:  while updating tuple (0,2) in relation "t"
+[173] STATEMENT:  UPDATE t SET id = 1 WHERE id = 1
+[184] ERROR:  could not obtain lock on row in relation "r"
+[194] LOG:  process 194 still waiting for ShareLock on transaction 975 after 301.389 ms
+[194] DETAIL:  Process holding the lock: 193. Wait queue: 194.
+[194] CONTEXT:  while updating tuple (0,1) in relation "t"
+[194] STATEMENT:  UPDATE t SET id = 1 WHERE id = 1
+[194] LOG:  process 194 acquired ShareLock on transaction 975 after 802.642 ms
+[194] CONTEXT:  while updating tuple (0,1) in relation "t"
+[194] STATEMENT:  UPDATE t SET id = 1 WHERE id = 1
+[206] ERROR:  duplicate key value violates unique constraint "counters_pkey"
+[259] ERROR:  deadlock detected
+[259] DETAIL:  Process 259 waits for ExclusiveLock on advisory lock [5,80259,3702732912,2]; blocked by process 260.
+	Process 260 waits for ExclusiveLock on advisory lock [5,80259,2222917837,2]; blocked by process 259.
+	Process 259: SELECT pg_advisory_xact_lock($1, hashtext($2))
+[314] ERROR:  deadlock detected
+[314] DETAIL:  Process 314 waits for ShareLock on transaction 2633; blocked by process 315.
+	Process 315 waits for ShareLock on transaction 2632; blocked by process 314.
+	Process 314: UPDATE acc SET bal = bal + 1 WHERE id = 1
