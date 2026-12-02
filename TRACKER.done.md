@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-103 Python best practices: run the free-threaded probes in a Linux container
+- status: done
+- next: Build or obtain a CPython 3.15.2 free-threaded (python3.15t) Linux image with V's OK, re-run the free-threaded probes of knowledge/python/best-practices/python-best-practices-lab-deep-dive.md and concurrency/synchronization-deep-dive.md §4.5 (so far run only on the macOS host), and record the results
+- from: 2026-12-02
+- updated: 2026-12-03
+- closed: 2026-12-03 · Linux run: Done 2026-12-02: image pylab-ft:3.15.2 (linux/amd64 variant of the lab's python:3.15.2-slim digest plus python3.15t built from the SHA-256-checked 3.15.2 tarball with the base CONFIG_ARGS and --disable-gil), Linux x86-64 on the i7-10750H under Docker Desktop, two runs; behaviour and memory recorded in python-best-practices-lab-deep-dive.md sections 2.2, 4.6, 4.7 (memory identical to macOS on both builds) and synchronization-deep-dive.md section 4.5 (every compound update lost updates; TH6 only T1 timed out in 42 of 42); memory.md PY-M12 notes the match. Free-threaded x86-64 timings moved to T-88 (quiet pass). Native Windows run, 2026-12-02 late (Smart App Control off): python.org python-freethreaded NuGet 3.15.2 (SHA-512 matches the nuget.org catalog, repository signature verified, PSF Authenticode), two runs on a loaded machine; probe_specialize and probe_memory identical to macOS and Linux on both builds (lab deep dive 2.2, 4.6, 4.7, 4.12); thread probes at the end of synchronization-deep-dive.md 4.5 (free-threaded trials kept every update in 22 of 96 under 100% CPU load; early RR7b wake-ups explained by a 1 s variant; BoundedSemaphore checked for every start value on Windows). Native Windows timings: T-88 wave B
+
 ### T-105 Knowledge tools: evaluate-research scenarios fail on Windows
 - status: done
 - next: Fix the backslash paths
@@ -48,20 +55,6 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: With V's OK to download from nuget.org: run the xUnit lab of knowledge/dotnet/best-practices/testing.md (xunit.v3 4.0.3, Microsoft.Extensions.TimeProvider.Testing 10.11.1), and the HybridCache (caching.md), TensorPrimitives (performance/simd-and-vectorization.md) and FakeTimeProvider probes the 2026-12-02 review cut out; compare with each doc and record the run in its References
 - from: 2026-12-02
 - closed: 2026-12-02 · Ran 2026-12-02 on x64: xUnit lab, HybridCache, TensorPrimitives and FakeTimeProvider probes in mcr.microsoft.com/dotnet/sdk:10.0.401 (Linux container on Windows 11); all matched the docs; recorded in best-practices/testing.md, caching.md, simd-and-vectorization.md, dates-times-and-time-zones.md. Windows host: builds only, runs blocked by Smart App Control. x64 SIMD timings wait for a quiet machine.
-
-### T-88 Python best practices: Windows and x86-64 checks
-- status: done
-- priority: low
-- next: Quiet pass only: run bench_perf.py on x86-64 Linux (WSL Ubuntu 24.04 on the i7-10750H Windows machine is set up) and add the ranges to performance.md; also time the free-threaded build on x86-64 (bench_perf.py and bench_builtins.py with python3.15t in the pylab-ft:3.15.2 image of python-best-practices-lab-deep-dive.md section 2.2, and the timed lines of the thread probes). Recorded on 2026-12-02: the Windows security probes in the official CPython 3.15.2 build, which starts under Smart App Control (probe_security_windows.py and the whole probe_security.py, lab deep dive section 4.8 and security.md), and the free-threaded behaviour and memory probes on x86-64 Linux (T-103)
-- from: 2026-12-01
-- updated: 2026-12-02
-- closed: 2026-12-02 · Done 2026-12-02 (quiet pass, 18:09-18:18): bench_perf.py and bench_builtins.py 3 runs per build on x86-64 Linux (python:3.15.2-slim amd64 for the default build, pylab-ft:3.15.2 for python3.15t, one container per run, --cpuset-cpus=0-7, WSL VM 1-min load 0.05-0.87, Windows CPU 4.9-19.4%), plus the timed probes of lab deep dive section 4.3 and the timed thread probes (TH4, RR6, RR6b, RR7b, pipeline) on both builds; ranges recorded next to the arm64 ones in performance.md, the lab deep dive sections 2.2, 4.3 and 4.6, security.md, classes-and-data-modeling.md, testing-logging-and-debugging.md and synchronization-deep-dive.md section 4.5. Windows security probes recorded earlier the same day
-
-### T-103 Python best practices: run the free-threaded probes in a Linux container
-- status: done
-- next: Build or obtain a CPython 3.15.2 free-threaded (python3.15t) Linux image with V's OK, re-run the free-threaded probes of knowledge/python/best-practices/python-best-practices-lab-deep-dive.md and concurrency/synchronization-deep-dive.md §4.5 (so far run only on the macOS host), and record the results
-- from: 2026-12-02
-- closed: 2026-12-02 · Done 2026-12-02: image pylab-ft:3.15.2 (linux/amd64 variant of the lab's python:3.15.2-slim digest plus python3.15t built from the SHA-256-checked 3.15.2 tarball with the base CONFIG_ARGS and --disable-gil), Linux x86-64 on the i7-10750H under Docker Desktop, two runs; behaviour and memory recorded in python-best-practices-lab-deep-dive.md sections 2.2, 4.6, 4.7 (memory identical to macOS on both builds) and synchronization-deep-dive.md section 4.5 (every compound update lost updates; TH6 only T1 timed out in 42 of 42); memory.md PY-M12 notes the match. Free-threaded x86-64 timings moved to T-88 (quiet pass)
 
 ### T-79 Rust best practices: re-run the synchronization timings on a quiet machine
 - status: done

@@ -572,3 +572,11 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - priority: low
 - next: Decide whether to keep D:\Company\labs-windows\chrome's browser-run.mjs and win32.ps1 in the repo; run the navigation case, a hidden tab shown again, workers, Energy Saver, and battery power or a loaded machine; re-run the 12 runs that started at 15% CPU or more, now with the fixed wait.
 - from: 2026-12-02
+
+### T-88 Python best practices: Windows and x86-64 checks
+- status: open
+- priority: low
+- next: Wave B, native Windows timings on a quiet machine (nothing else running): pwsh -NoProfile -File D:\Company\labs-windows\python\quiet_native.ps1 (57 runs, both python.org builds: bench_perf.py and bench_builtins.py 3 per build; bench_passwords, probe_classes, probe_testing, bench_manager and rr1_one_thread 3 on the default build; sync_threads, probe_rwlock_starve, rw_writer_pref, as6_nowake and sync_pipeline 3 per build; affinity 0xFF; waits for CPU below 15%); expect about 13 to 16 min. Then add the Windows ranges from out-quiet\sum_perf.txt, sum_builtins.txt, sum_timed.txt and the thread outputs next to the arm64 and x86-64 Linux ones (performance.md, lab deep dive 2.2, 4.3, 4.6, synchronization-deep-dive.md 4.5). Smoke test with tiny counts passed on 2026-12-02 (57 of 57 runs exit 0, 413 s on a loaded machine)
+- from: 2026-12-01
+- updated: 2026-12-03
+- note: Closed once on 2026-12-02: Done 2026-12-02 (quiet pass, 18:09-18:18): bench_perf.py and bench_builtins.py 3 runs per build on x86-64 Linux (python:3.15.2-slim amd64 for the default build, pylab-ft:3.15.2 for python3.15t, one container per run, --cpuset-cpus=0-7, WSL VM 1-min load 0.05-0.87, Windows CPU 4.9-19.4%), plus the timed probes of lab deep dive section 4.3 and the timed thread probes (TH4, RR6, RR6b, RR7b, pipeline) on both builds; ranges recorded next to the arm64 ones in performance.md, the lab deep dive sections 2.2, 4.3 and 4.6, security.md, classes-and-data-modeling.md, testing-logging-and-debugging.md and synchronization-deep-dive.md section 4.5. Windows security probes recorded earlier the same day. Reopened on 2026-12-03 for the native Windows timings (wave B), now that Smart App Control is off; the native behaviour and memory runs are recorded under T-103

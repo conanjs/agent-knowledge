@@ -2,8 +2,8 @@
 schema: deep-dive/v1
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), Homebrew, macOS 26.1 arm64 (Apple M2), lab of 2026-12-01", "python:3.15.2-slim container (Debian 13, arm64, Expat 2.9.0, pip 26.2.2) for the XML probe and the pip and metadata checks of PY-D1 and PY-D9, and for the review re-run of 2026-12-02", "CPython 3.13.7 (python.org installer), 3.13.13 and 3.14.5 (Homebrew), same host, for the version comparisons of the 2026-12-02 re-run", "CPython 3.15.2 free-threaded build (python3.15t, built from source) and default build in a python:3.15.2-slim based container, Linux x86-64 (Intel Core i7-10750H, Docker Desktop on Windows 11), 2026-12-02, for the free-threaded specialization and memory probes, and for the x86-64 quiet-pass timings of both builds (pinned to 8 virtual CPUs, 1-minute load average 0.05 to 0.87)", "CPython 3.15.2 (python.org build) on Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H), 2026-12-02, for the Windows security probes of §4.8, with a first run of the shell and file-mode probe in CPython 3.12.7", "Python 3.15 documentation and PEPs as served on 2026-12-01, with the gc and ast pages and the CPython v3.15.2 source re-read on 2026-12-02"]
-last-updated: 2026-12-02
+applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), Homebrew, macOS 26.1 arm64 (Apple M2), lab of 2026-12-01", "python:3.15.2-slim container (Debian 13, arm64, Expat 2.9.0, pip 26.2.2) for the XML probe and the pip and metadata checks of PY-D1 and PY-D9, and for the review re-run of 2026-12-02", "CPython 3.13.7 (python.org installer), 3.13.13 and 3.14.5 (Homebrew), same host, for the version comparisons of the 2026-12-02 re-run", "CPython 3.15.2 free-threaded build (python3.15t, built from source) and default build in a python:3.15.2-slim based container, Linux x86-64 (Intel Core i7-10750H, Docker Desktop on Windows 11), 2026-12-02, for the free-threaded specialization and memory probes, and for the x86-64 quiet-pass timings of both builds (pinned to 8 virtual CPUs, 1-minute load average 0.05 to 0.87)", "CPython 3.15.2 (python.org build) on Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H), 2026-12-02, for the Windows security probes of §4.8, with a first run of the shell and file-mode probe in CPython 3.12.7", "CPython 3.15.2 default build (python.org `python` NuGet package) and free-threaded build (python.org `python-freethreaded` NuGet package), Windows 11 x64 native (Smart App Control off), same laptop, 2026-12-02 evening, two runs, for the behaviour and memory probes of §4 (§4.12)", "Python 3.15 documentation and PEPs as served on 2026-12-01, with the gc and ast pages and the CPython v3.15.2 source re-read on 2026-12-02"]
+last-updated: 2026-12-03
 last-verified: 2026-12-02
 synthesized-into:
   - { path: python/best-practices/idioms-and-style.md, on: 2026-12-02 }
@@ -12,9 +12,9 @@ synthesized-into:
   - { path: python/best-practices/errors-and-exceptions.md, on: 2026-12-02 }
   - { path: python/best-practices/type-hints.md, on: 2026-12-02 }
   - { path: python/best-practices/performance.md, on: 2026-12-02 }
-  - { path: python/best-practices/memory.md, on: 2026-12-02 }
+  - { path: python/best-practices/memory.md, on: 2026-12-03 }
   - { path: python/best-practices/security.md, on: 2026-12-02 }
-  - { path: python/best-practices/text-files-and-data-formats.md, on: 2026-12-02 }
+  - { path: python/best-practices/text-files-and-data-formats.md, on: 2026-12-03 }
   - { path: python/best-practices/modules-packaging-and-projects.md, on: 2026-12-02 }
   - { path: python/best-practices/testing-logging-and-debugging.md, on: 2026-12-02 }
 tags: [python, best-practices, lab, cpython, free-threading, performance, memory, security, idioms, pep-8, typing, testing, logging, packaging]
@@ -27,7 +27,7 @@ ranked-sources: true
 **TL;DR:** Sixteen probe scripts and three timing suites (plus one probe and a re-run from a review on 2026-12-02) checked the Python coding practices of eleven catalogs in CPython 3.15.2, on the default build and on the free-threaded build; each practice rests on a lab run, on an official source (the Python documentation, Python Enhancement Proposals (PEPs), the typing and packaging guides), or on both. Most advice held, some needed a condition, and a few well-known tips are now wrong: aliasing `append = out.append` made a loop 1.16–1.20 times slower because the specializing interpreter runs `out.append(x)` as a dedicated list-append instruction that the alias cannot use, as 3.13 and 3.14 did too ✅[^rerun], and 3.11 already had such an instruction (`PRECALL_NO_KW_LIST_APPEND`) ✅[^opcode311]; a `try` block costs nothing until it raises, so `try`/`except KeyError` beat `dict.get` at a 0% miss rate (0.77–0.79 of its time) and lost at 50% (2.36–2.41 times); `functools.total_ordering` made `>=` 1.62–1.69 times slower than a written method; and built-ins are not automatically faster, since a plain loop took 0.83–0.84 of the time of `max()` and `min()` on the default build and 0.46–0.53 of the time of `any()` or `all()` over a generator expression on both builds ✅[^lab]. The free-threaded build ran the same single-threaded benchmarks in a median 1.15 times the default build's time (0.48 to 2.06) ✅[^lab]. A quiet pass on an x86-64 laptop, in Linux containers pinned to 8 virtual CPUs, kept every direction of the default build while some sizes moved: the alias was 1.33–1.34 times slower, and the free-threaded build's median was 1.12 (0.78 to 3.04) ✅[^quiet-x86].
 **Use this when:** you want the evidence behind a practice in `python/best-practices/` (each catalog row points to a part of §4), you want to re-run a check on a newer CPython, or you want to know which popular advice the lab found outdated (§6).
 **Not this doc:** the practices themselves, one row each → the catalogs listed in §2.1; synchronization and concurrency evidence → `python/concurrency/synchronization-deep-dive.md`; how the language works → the other `python/` subtopics (`python/learning-path.md`).
-**Depth:** the properties of Python the practices follow from; the catalog map and the lab method; the mechanisms behind them (specialization, zero-cost exceptions, container costs, object layout, the trust boundaries of the standard library, import paths, warning filters), each with its source; every probe script in full with its verbatim default-build output, plus the free-threaded output of the timing, specialization and memory probes; a timing suite run three times per build, and the other timed probes three times each, with the load recorded; Windows runs of the security probes in CPython 3.15.2 on x86-64 (§4.8) and a Linux x86-64 run of the free-threaded behaviour and memory probes (§2.2, §4.6, §4.7); the misconceptions the lab overturned, and the limits of the lab.
+**Depth:** the properties of Python the practices follow from; the catalog map and the lab method; the mechanisms behind them (specialization, zero-cost exceptions, container costs, object layout, the trust boundaries of the standard library, import paths, warning filters), each with its source; every probe script in full with its verbatim default-build output, plus the free-threaded output of the timing, specialization and memory probes; a timing suite run three times per build, and the other timed probes three times each, with the load recorded; Windows runs of the security probes in CPython 3.15.2 on x86-64 (§4.8) and a Linux x86-64 run of the free-threaded behaviour and memory probes (§2.2, §4.6, §4.7); native Windows runs of the behaviour and memory probes on both builds, with the places where Windows behaves differently (§4.12); the misconceptions the lab overturned, and the limits of the lab.
 
 ## 1. Mental model
 
@@ -178,6 +178,118 @@ The practices are not arbitrary taste. They follow from a few properties of Pyth
   ```
 
   Every run exited with 0. The scripts are the ones this deep dive and the synchronization deep dive print; `probe_testing.py` writes under `/tmp/pylab`, which the runner creates inside each container.
+- **Native Windows runs (2026-12-02, evening).** On the same laptop, with Smart App Control turned off (registry value `VerifiedAndReputablePolicyState` = 0), the behaviour and memory probes of §4 ran natively on Windows 11 Pro 10.0.26300 x64, on both builds of CPython 3.15.2 from python.org ✅[^lab-win-native]:
+  - **Default build:** the `python` NuGet package already used for the Windows security runs of §4.8, `%LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe` (`[MSC v.1951 64 bit (AMD64)]`, Expat 2.9.0, OpenSSL 3.5.9).
+  - **Free-threaded build:** the `python-freethreaded` NuGet package 3.15.2, which the Windows guide names as the package of free-threaded binaries and which holds `python3.15t.exe` and a `python.exe`, both free-threaded ✅[^using-windows]. Its SHA-512 hash matched the one nuget.org's catalog publishes, `dotnet nuget verify --all` (.NET SDK 10.0.401) accepted its nuget.org repository signature (owners `CPython` and `steve.dower`; the package carries no author signature), and its `python3.15t.exe`, `python.exe` and DLLs carry valid Authenticode signatures of the Python Software Foundation. Its contents went to `%LOCALAPPDATA%\Programs\python-lab\3.15.2-freethreaded\`; `python3.15t.exe -I` printed `3.15.2 free-threading build (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:19:11) [MSC v.1951 64 bit (AMD64)]`, `sys._is_gil_enabled()` `False` and `thread_inherit_context` 1.
+  - **uv's launcher:** with Smart App Control off, uv's unsigned `python3.15.exe` in `%USERPROFILE%\.local\bin`, blocked earlier the same day (§4.8), started. It runs uv's own CPython 3.15.1 (`3.15.1 (main, Oct 21 2026, 17:51:31) [MSC v.1951 64 bit (AMD64)]`, uv 0.13.5), whose `python.exe` is not signed either, so no probe used it.
+  - **Runner:** `run_native.ps1` (below) ran every probe with `-I`, one at a time, from one folder holding the scripts, and logged the Windows CPU use before and after each. The default build ran every §4 probe except the security probes, which ran natively earlier (§4.8), and the timing suites (`bench_*.py`); both builds ran `probe_specialize.py`, `probe_memory.py` and the thread probes of the synchronization deep dive. The whole set ran twice. Other agents' work kept the Windows CPU use at 34.8% to 100% (mostly 100%) around the runs, so no timing from these runs is reported.
+  - **Windows copies:** four scripts needed a change. Three create their working folder under `/tmp/pylab`, a POSIX path; the copies create it in `%TEMP%`. The pip check uses a virtual environment's `bin/python`, which is `Scripts\python.exe` on Windows. `probe_text.py` also needed `PY-T5` changed: on Windows `os.replace` raised `PermissionError` in the main thread, which ended the main thread while the reader thread kept running, so the first run hung until it was stopped; the copy counts the failed writes instead (§4.12). The diff:
+
+  ```diff
+  --- probe_projects.py
+  +++ probe_projects.py (Windows copy)
+  @@ -14 +14 @@
+  -work = Path(tempfile.mkdtemp(prefix="projlab-", dir="/tmp/pylab"))
+  +work = Path(tempfile.mkdtemp(prefix="projlab-"))
+  --- probe_testing.py
+  +++ probe_testing.py (Windows copy)
+  @@ -14 +14 @@
+  -work = Path(tempfile.mkdtemp(prefix="testlab-", dir="/tmp/pylab"))
+  +work = Path(tempfile.mkdtemp(prefix="testlab-"))
+  --- probe_text.py
+  +++ probe_text.py (Windows copy)
+  @@ -11 +11 @@
+  -work = Path(tempfile.mkdtemp(prefix="textlab-", dir="/tmp/pylab"))
+  +work = Path(tempfile.mkdtemp(prefix="textlab-"))
+  @@ -64 +64 @@
+  -    end = time.perf_counter() + 1.5; k = 0
+  +    end = time.perf_counter() + 1.5; k = 0; failed = []
+  @@ -66 +66,3 @@
+  -        writer("AB"[k % 2]); k += 1
+  +        try: writer("AB"[k % 2])
+  +        except PermissionError as e: failed.append(f"{type(e).__name__} [WinError {e.winerror}]")
+  +        k += 1
+  @@ -68,0 +71 @@
+  +    print(f"{writer.__name__:12s} writes that raised: {len(failed)} {sorted(set(failed))}")
+  --- probe_projects_container.py
+  +++ probe_projects_container.py (Windows copy)
+  @@ -12 +12 @@
+  -py = f"{env}/bin/python"
+  +py = f"{env}/Scripts/python.exe"
+  ```
+
+  The runner, in PowerShell 7, started as `pwsh -File run_native.ps1 r1` and then `r2`:
+
+  ```powershell
+  # Native Windows behaviour runs of the Python lab probes (wave A, 2026-12-02): both CPython 3.15.2 builds from python.org.
+  # Each probe runs with -I, one at a time, from the run folder; the Windows CPU use (2 s average) is logged before and after.
+  # Usage: pwsh -File run_native.ps1 <label>      Outputs: out\<label>\<build>__<script>.txt, out\<label>\loadlog.txt
+  param([string]$Label = 'r1')
+  $ErrorActionPreference = 'Stop'
+  $here = Split-Path -Parent $MyInvocation.MyCommand.Path
+  $run = Join-Path $here 'run'
+  $out = Join-Path $here "out\$Label"
+  New-Item -ItemType Directory -Force $out | Out-Null
+  $log = Join-Path $out 'loadlog.txt'
+  $py = @{
+      default = Join-Path $env:LOCALAPPDATA 'Programs\python-lab\3.15.2\python.exe'
+      ft      = Join-Path $env:LOCALAPPDATA 'Programs\python-lab\3.15.2-freethreaded\python3.15t.exe'
+  }
+  function Get-Cpu {
+      try {
+          (Get-Counter '\Processor(_Total)\% Processor Time' -SampleInterval 1 -MaxSamples 2).CounterSamples.CookedValue |
+              Measure-Object -Average | ForEach-Object { '{0:N1}%' -f $_.Average }
+      } catch { '{0}% (Win32_Processor)' -f (Get-CimInstance Win32_Processor).LoadPercentage }
+  }
+  function Invoke-Probe([string]$build, [string]$script, [string[]]$extra = @(), [string[]]$flags = @(), [string]$tag = '') {
+      $name = "${build}__$([IO.Path]::GetFileNameWithoutExtension($script))$tag.txt"
+      $t0 = Get-Date
+      Add-Content $log ("{0,-45} start {1} Windows CPU (2 s): {2}" -f $name, $t0.ToString('HH:mm:ss'), (Get-Cpu))
+      Push-Location $run
+      try {
+          $p = Start-Process -FilePath $py[$build] -ArgumentList (@('-I') + $flags + @($script) + $extra) -NoNewWindow -Wait -PassThru `
+              -RedirectStandardOutput "$out\$name" -RedirectStandardError "$out\$name.err"
+          $code = $p.ExitCode
+      } finally { Pop-Location }
+      $err = Get-Content "$out\$name.err" -Raw
+      if ($err) { Add-Content "$out\$name" $err }
+      Remove-Item "$out\$name.err"
+      Add-Content "$out\$name" "exit=$code"
+      Add-Content $log ("{0,-45} end   {1} Windows CPU (2 s): {2} | exit {3} | {4:N1} s" -f $name, (Get-Date).ToString('HH:mm:ss'), (Get-Cpu), $code, ((Get-Date) - $t0).TotalSeconds)
+  }
+
+  Add-Content $log ("== native run {0} {1}" -f $Label, (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
+  foreach ($b in 'default', 'ft') {
+      $v = & $py[$b] -I -c "import sys, sysconfig; print(sys.version, '| GIL enabled:', sys._is_gil_enabled(), '| Py_GIL_DISABLED:', sysconfig.get_config_var('Py_GIL_DISABLED'), '| thread_inherit_context:', sys.flags.thread_inherit_context)"
+      Add-Content $log "$b : $($py[$b] -replace [regex]::Escape($env:LOCALAPPDATA), '%LOCALAPPDATA%') : $v"
+  }
+  # Best-practices behaviour probes, default build (the security probes ran natively earlier; bench_* are timing: wave B)
+  foreach ($s in 'probe_idioms.py', 'probe_functions.py', 'probe_classes.py', 'probe_frozen.py', 'probe_radd.py',
+                 'probe_errors.py', 'probe_typing.py', 'probe_builtins.py', 'probe_xml.py', 'probe_text.py',
+                 'probe_projects.py', 'probe_projects_container.py', 'probe_testing.py') {
+      Invoke-Probe default $s
+  }
+  Invoke-Probe default probe_oo.py -flags @('-OO') -tag '_OO'
+  foreach ($s in 'probe_specialize.py', 'probe_memory.py') { Invoke-Probe default $s; Invoke-Probe ft $s }
+  # Synchronization deep dive: section 4.1 to 4.3 on the default build, the thread probes on both builds
+  Invoke-Probe default sync_processes.py
+  Invoke-Probe default sync_asyncio.py
+  foreach ($b in 'default', 'ft') {
+      foreach ($s in 'sync_threads.py', 'probe_longer.py', 'probe_nocall.py', 'probe_switch.py', 'probe_ctx_threads.py',
+                     'probe_ctx_pool.py', 'probe_rwlock_starve.py', 'rw_writer_pref.py', 'as6_nowake.py', 'bsem1.py',
+                     'probe_mp_bsem.py', 'sync_pipeline.py') {
+          Invoke-Probe $b $s
+      }
+      Invoke-Probe $b probe_repeat.py -extra @('20')
+  }
+  Invoke-Probe default probe_as6.py
+  # Windows follow-ups: PY-T5's os.replace onto an open file, PY-Q13's empty environment, AS9 without SIGUSR1
+  foreach ($s in 'replace_open_win.py', 'empty_env_win.py', 'as9_win.py') { Invoke-Probe default $s }
+  Invoke-Probe ft replace_open_win.py
+  Add-Content $log ("== done {0}" -f (Get-Date -Format 'HH:mm:ss'))
+  ```
+
+  The follow-up scripts at its end were added after the first run: they ran once by hand with the same interpreters, then again in the second run. Every probe exited with 0 in both runs except `probe_text.py` in the first run (stopped while hung, before the change above) and `sync_asyncio.py` in both (its last example uses `SIGUSR1`, which Windows lacks; synchronization deep dive §4.5). The timed lines in the outputs (for example `probe_classes.py`'s `total_ordering` medians) are left for the quiet pass.
 
 ### 2.3 How to read the Applies column
 
@@ -2126,6 +2238,8 @@ plain    call instructions after warm-up: ['CALL_LIST_APPEND']
 aliased  call instructions after warm-up: ['CALL_BUILTIN_O']
 ```
 
+Natively on Windows 11 x64, both python.org builds printed the same two instruction lines in both runs (§4.12) ✅[^lab-win-native].
+
 Which helpers are compiled built-ins, `python3.15 -I probe_builtins.py`:
 
 ```python
@@ -2568,6 +2682,8 @@ set in __init__, then vars(o)   160.1 bytes per instance
 ```
 
 In the Linux x86-64 container of §2.2, `probe_memory.py` printed every line of the two macOS outputs above except the first, in two runs on each build: the image's default build (`3.15.2 (main, Nov 24 2026, 04:57:38) [GCC 14.2.0] | GIL enabled: True`) matched the default-build output, and `python3.15t` (`3.15.2 free-threading build (main, Dec  2 2026, 08:47:00) [GCC 14.2.0] | GIL enabled: False`) the free-threaded one, down to the peak megabytes, the per-instance bytes and the collector's object counts ✅[^lab-ft-linux]. The free-threaded build's extra 16 bytes per `int`, `float`, `str` and `object()`, its 56.4 MB million-integer list and its 61.02 MB peak are therefore the same on Linux x86-64 as on macOS arm64.
+
+Natively on Windows 11 x64, in two runs per build, the python.org default build and `python3.15t.exe` printed every line of the matching macOS output again apart from the version line and the file path that `tracemalloc` prints in `PY-M8` (the full path of the script instead of `probe_memory.py`): the same peaks, per-instance bytes, `getsizeof` values (`int 10**6` 28 and 44 bytes) and collector counts (§4.12) ✅[^lab-win-native].
 
 What it shows ✅[^lab]:
 - Summing a list comprehension of 1,000,000 squares peaked at 40.45 MB (61.02 MB free-threaded); the generator version peaked at 0.00 MB (`PY-M1`).
@@ -3868,6 +3984,145 @@ exit: 1 | ['Expected:', '    115', 'Got:', '    114', '***Test Failed*** 1 failu
 
 What it shows ✅[^lab]: `-W error::DeprecationWarning` turned a printed warning into a test error; patching `rates.fetch_rate` did not affect `pricing`, which had imported the name; `autospec` rejected a call with too many arguments; a misspelled `assret_called_once` raised `AttributeError`; all four subtests ran although two raised `ValueError` (counted as errors, not failures); a cleanup ran although `setUp` failed; the set order changed with `PYTHONHASHSEED`; a disabled `logger.debug(f"…")` called `__str__` 300,000 times while `%s` arguments called it 0 times, and cost 259–283 ns (nanoseconds) per call against 97–107 ns over the three runs; a queue cut 100 calls to a 5 ms handler from 606–611 ms to 0.8–1.5 ms in the caller; `faulthandler` printed the hung function's stack after 0.3 s.
 
+### 4.12 Native Windows runs (2026-12-02)
+
+The behaviour probes of §4.1 to §4.11 ran natively on Windows 11 x64 on 2026-12-02, twice each, with the python.org builds of CPython 3.15.2: the default build for every probe, and the free-threaded `python3.15t.exe` as well for `probe_specialize.py` and `probe_memory.py`. Method, Windows copies and runner are in §2.2. Each output was compared line by line with the macOS output printed for the same probe above ✅[^lab-win-native]:
+
+| Probe | Windows against macOS (both runs) |
+|---|---|
+| `probe_idioms.py`, `probe_oo.py` with `-OO` (§4.1), `probe_functions.py` (§4.2), `probe_classes.py`, `probe_frozen.py`, `probe_radd.py` (§4.3), `probe_errors.py` (§4.4), `probe_typing.py` (§4.5), `probe_builtins.py`, `probe_specialize.py` on both builds (§4.6), `probe_memory.py` on both builds (§4.7) | The same lines, apart from the version line, file paths (full Windows paths where macOS printed `/private/tmp/pylab/…` or a bare file name), object addresses and printed times. `probe_functions.py` cuts its `PicklingError` line at a fixed length, so the longer Windows address pushed the final `>` off the line |
+| `probe_xml.py` (§4.8) | The same lines apart from the time: the billion-laughs document stopped at the amplification limit and the external entity was not fetched, natively on the python.org build's Expat 2.9.0, where macOS needed the container |
+| `probe_text.py` (§4.9) | Three differences, below: `PY-T1`, `PY-T4` and `PY-T5`. Every other section printed the macOS lines |
+| `probe_projects.py` (§4.10) | `PY-D8`'s `__file__` path inside the zip raised `FileNotFoundError` instead of `NotADirectoryError`. `PY-D10` printed 148 `-X importtime` lines instead of 146 |
+| `probe_projects_container.py` (§4.10) | The macOS host could not run it (its `venv` cannot bootstrap pip); natively on Windows it printed the container's lines: the environment's interpreter reported `sys.prefix != sys.base_prefix`, and pip 26.2.2 ran from inside it |
+| `probe_testing.py` (§4.11) | The same lines apart from paths, times and the thread id format of `faulthandler` (`Thread 0x00003e6c` against `Thread 0x00000001ff19e080`), except `PY-Q13`, whose doctest printed nothing: `exit: 1 | []` (below) |
+
+The three `probe_text.py` differences: the lines from a run of the Windows copy by hand, then the `PY-T5` lines of the second runner pass (its `PY-T1` and `PY-T4` lines were the same as in the first block):
+
+```text
+-X utf8=0 -X warn_default_encoding: ['cp1252', "<string>:1: EncodingWarning: 'encoding' argument not specified"]
+file size: 24.0 MB
+f.read().splitlines()    500000 lines, peak   72.1 MB
+for line in f            500000 lines, peak    0.2 MB
+write_direct writes=  78 reads=   94 torn reads=83
+write_direct writes that raised: 0 []
+write_atomic writes=  19 reads=   18 torn reads=0
+write_atomic writes that raised: 19 ['PermissionError [WinError 5]']
+```
+
+```text
+write_direct writes=  61 reads=  246 torn reads=237
+write_direct writes that raised: 0 []
+write_atomic writes=  50 reads=    4 torn reads=0
+write_atomic writes that raised: 1 ['PermissionError [WinError 5]']
+Exception in thread Thread-6 (reader):
+PermissionError: [Errno 13] Permission denied: '%TEMP%\\textlab-v82wh9og\\state.json'
+```
+
+The second block keeps only the `PY-T5` lines and the last line of the reader thread's traceback, with the user's temporary folder shortened to `%TEMP%`. The first runner pass ran the original script, which printed `write_direct writes=  98 reads=  437 torn reads=426` and then hung at `write_atomic` (§2.2).
+
+Why `os.replace` failed, `python -I replace_open_win.py`:
+
+```python
+"""PY-T5 on Windows: os.replace onto a file that another handle holds open, and the same after it is closed.
+Payloads are small files in a temporary folder. Run: python -I replace_open_win.py"""
+import os, sys, tempfile
+from pathlib import Path
+
+print(sys.version.split()[0], "|", sys.platform)
+work = Path(tempfile.mkdtemp(prefix="replacelab-"))
+target = work / "state.json"
+target.write_text("old", encoding="ascii")
+
+
+def attempt(label):
+    fd, tmp = tempfile.mkstemp(dir=work, prefix=".state-")
+    with os.fdopen(fd, "w", encoding="ascii") as f:
+        f.write("new")
+    try:
+        os.replace(tmp, target)
+        print(f"{label:44s} os.replace: ok, target now {target.read_text(encoding='ascii')!r}")
+    except OSError as e:
+        print(f"{label:44s} os.replace: {type(e).__name__} [WinError {e.winerror}] {e.strerror}; temp file left: {os.path.exists(tmp)}")
+        os.remove(tmp)
+
+
+with open(target, encoding="ascii") as reader:
+    attempt("target open for reading (open(), 'r')")
+with open(target, "rb") as reader:
+    attempt("target open for reading (open(), 'rb')")
+fd = os.open(target, os.O_RDONLY)
+attempt("target open for reading (os.open)")
+os.close(fd)
+attempt("no other handle open")
+target.write_text("old", encoding="ascii")
+with open(target, encoding="ascii") as reader:
+    try:
+        os.remove(target); print("os.remove while open: ok")
+    except OSError as e:
+        print(f"os.remove while open: {type(e).__name__} [WinError {e.winerror}] {e.strerror}")
+```
+
+The same output on both builds, in both runs:
+
+```text
+3.15.2 | win32
+target open for reading (open(), 'r')        os.replace: PermissionError [WinError 5] Access is denied; temp file left: True
+target open for reading (open(), 'rb')       os.replace: PermissionError [WinError 5] Access is denied; temp file left: True
+target open for reading (os.open)            os.replace: PermissionError [WinError 5] Access is denied; temp file left: True
+no other handle open                         os.replace: ok, target now 'new'
+os.remove while open: PermissionError [WinError 32] The process cannot access the file because it is being used by another process
+```
+
+Why `PY-Q13`'s doctest printed nothing: `probe_testing.py` starts its child interpreters with an empty environment (`env={}`), and on Windows that child failed before running the doctest. `python -I empty_env_win.py`:
+
+```python
+"""Why PY-Q13's doctest printed nothing on Windows: the probe starts its child interpreters with env={}.
+Runs the same doctest with an empty environment and with SYSTEMROOT only. Run: python -I empty_env_win.py"""
+import os, subprocess, sys, tempfile, textwrap
+from pathlib import Path
+
+print(sys.version.split()[0], "|", sys.platform)
+work = Path(tempfile.mkdtemp(prefix="envlab-"))
+(work / "money.py").write_text(textwrap.dedent('''\
+    def cents(amount):
+        """Convert an amount in euros to cents.
+
+        >>> cents(1.15)
+        115
+        """
+        return int(amount * 100)
+    '''), encoding="utf-8")
+for label, env in (("env={}", {}), ("env={'SYSTEMROOT': ...}", {"SYSTEMROOT": os.environ["SYSTEMROOT"]})):
+    r = subprocess.run([sys.executable, "-I", "-m", "doctest", "money.py"], cwd=work, capture_output=True, text=True, env=env)
+    lines = [l for l in (r.stdout + r.stderr).splitlines() if l.strip()]
+    print(f"{label:26s} exit {r.returncode} | first lines: {lines[:3]} | last: {lines[-1:] }")
+for label, env in (("env={}", {}), ("env={'SYSTEMROOT': ...}", {"SYSTEMROOT": os.environ["SYSTEMROOT"]})):
+    r = subprocess.run([sys.executable, "-I", "-c", "import random; print('random ok', random.random() < 1)"], capture_output=True, text=True, env=env)
+    print(f"{label:26s} import random: exit {r.returncode} | {(r.stdout + r.stderr).strip().splitlines()[-1:]}")
+```
+
+Output (the temporary folder shortened to `%TEMP%`), the same in both runs:
+
+```text
+3.15.2 | win32
+env={}                     exit 1 | first lines: ['Traceback (most recent call last):', '  File "<frozen runpy>", line 201, in _run_module_as_main', '  File "<frozen runpy>", line 87, in _run_code'] | last: ['OSError: [WinError 10106] The requested service provider could not be loaded or initialized']
+env={'SYSTEMROOT': ...}    exit 1 | first lines: ['**********************************************************************', 'File "%TEMP%\\envlab-c1bu1hya\\money.py", line 4, in money.cents', 'Failed example:'] | last: ['***Test Failed*** 1 failure.']
+env={}                     import random: exit 0 | ['random ok True']
+env={'SYSTEMROOT': ...}    import random: exit 0 | ['random ok True']
+```
+
+The traceback of `python -I -c "import doctest"` with `env={}` names the chain: `doctest.py` line 101 imports `pdb`, `pdb.py` line 87 imports `asyncio`, and `asyncio/__init__.py` line 45 imports `asyncio/windows_events.py`, whose line 8 raised the `OSError` ✅[^lab-win-native].
+
+What it shows ✅[^lab-win-native]:
+- **Most behaviour is the same on Windows.** Every probe of the idioms, functions, classes, errors and type-hints catalogs, the specialization probe and the memory probe printed the macOS lines natively on Windows; the memory sizes match macOS arm64 and Linux x86-64 on both builds, so the free-threaded build's extra 16 bytes per `int`, `float`, `str` and `object()` hold on Windows too (`PY-M12`).
+- **`PY-T1`:** with UTF-8 mode turned off (`-X utf8=0`), the default encoding was `cp1252` on this Windows machine where macOS printed `UTF-8`. `locale.getencoding()` returns the ANSI code page on Windows ✅[^locale], so code that runs with UTF-8 mode off, or on Python before 3.15, still needs `encoding=` there.
+- **`PY-T4`:** the same 500,000 lines made a 24.0 MB file instead of 23.5 MB, because text mode on Windows writes each `\n` as `\r\n`: with `newline=None`, the default, `\n` is translated to `os.linesep` when writing ✅[^open-func]. Each 47-byte line became 48 bytes (500,000 × 47 = 23.5 MB; 500,000 × 48 = 24.0 MB). Reading still peaked at about three times the file size, and iterating at 0.2 MB.
+- **`PY-T5`:** writing in place still tore reads (83 of 94, 237 of 246), and the `os.replace` pattern produced no torn read, but on Windows it failed while a reader had the target open: 19 of 19 replacements raised `PermissionError [WinError 5]` in one run, 1 of 50 in the other, and in that run the reader itself got `PermissionError [Errno 13]` opening the file once and its thread died. `replace_open_win.py` isolates the cause: `os.replace` failed whenever any handle on the target was open (`open()` in text or binary mode, or `os.open`), on both builds, and worked once the handle was closed; `os.remove` failed the same way with `[WinError 32]`. On Windows, `os.replace` calls `MoveFileExW` with `MOVEFILE_REPLACE_EXISTING` ✅[^posixmodule]. The `os` documentation promises that `os.replace` replaces an existing file "silently if the user has permission" and says nothing about open files, while it does say that removing a file in use on Windows raises an exception ✅[^os]. So on Windows an atomic replace needs a retry loop (or readers that keep the file open only briefly), and readers must expect a short `PermissionError` while the file is being replaced.
+- **`PY-D8`, `PY-D10`:** opening a path built from `__file__` inside a zip raised `FileNotFoundError` on Windows and `NotADirectoryError` on macOS; either way, `importlib.resources` was the form that worked. The 148 `-X importtime` lines of `import asyncio` include the Windows modules (`_overlapped`, `_winapi`, `msvcrt`, `asyncio.windows_events`) and lines for POSIX-only modules that Windows does not have (`posix`, `pwd`, `grp`, `fcntl`); `import asyncio` added 116 modules to `sys.modules` (115 in the macOS re-run).
+- **`PY-D1`:** `python -m venv` with pip works on the python.org Windows build, whose environments keep the interpreter in `Scripts\python.exe` rather than `bin/python`.
+- **`PY-Q13` and child environments:** a child interpreter started with `env={}` could not import `asyncio` on Windows (`OSError: [WinError 10106]` from `asyncio.windows_events`), so `doctest`, which imports `pdb` and through it `asyncio`, failed before testing anything; with only `SYSTEMROOT` set, the doctest reported the same failed example as on macOS. The `subprocess` documentation warns that on Windows an `env` must include a valid `%SystemRoot%` to run a side-by-side assembly ✅[^subprocess]. On Windows, pass `env={**os.environ, ...}` or at least `SYSTEMROOT` when a test isolates a child's environment. A plain `import random` worked with `env={}`, so the failure depends on which modules the child imports.
+
 ## 5. Reference & invariants
 
 Rules that hold across all catalogs, with the evidence behind them:
@@ -3905,15 +4160,16 @@ Rules that hold across all catalogs, with the evidence behind them:
 Limits of this lab:
 - One machine (arm64) with other work running: macOS for the lab, and a Linux container on the same machine for the 2026-12-02 re-run, which kept every ratio's direction ✅[^rerun]; the timings are ratios with their ranges, and x86-64 may shift them. The free-threaded build was measured single-threaded here; its multi-threaded behaviour is in `python/concurrency/`.
 - On x86-64, the specialization and memory probes ran on both builds in a Linux container on 2026-12-02 and matched the macOS output (§4.6, §4.7) ✅[^lab-ft-linux]. The timings ran later that day in a quiet pass on the same machine, pinned to 8 virtual CPUs (§2.2, §4.3, §4.6) ✅[^quiet-x86]: one x86-64 laptop, inside a Linux virtual machine on Windows, so they show which results hold on a second architecture, not how every x86-64 machine behaves.
-- Windows behaviour was run only for the security probes of §4.8, on 2026-12-02, in CPython 3.15.2 (the python.org build) on an x86-64 laptop, after a first run of the shell and file-mode probe in CPython 3.12.7 ✅[^lab-windows]. The Windows-only rows of the other catalogs stay documentation only, and no timing ran on Windows.
+- Windows behaviour was first run only for the security probes of §4.8, on 2026-12-02, in CPython 3.15.2 (the python.org build) on an x86-64 laptop, after a first run of the shell and file-mode probe in CPython 3.12.7 ✅[^lab-windows]. Later that day the other behaviour probes and the memory probe ran natively on the same laptop, on both python.org builds, twice (§4.12) ✅[^lab-win-native]. Those runs found Windows differences in `PY-T1`, `PY-T4`, `PY-T5`, `PY-D8`, `PY-D10` and in child processes started with an empty environment; the Windows-only rows of the catalogs that no probe covers stay documentation only. No timing has run natively on Windows yet: the native runs shared the machine with other work.
 - TLS was checked through the default context's settings, without a network handshake.
 
 ## Verification status
-- Verified: 119 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 132 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`, default build, and `python3.15t -I`, free-threaded build), Homebrew, macOS 26.1 arm64 (Apple M2, 8 logical CPUs), runs of 2026-12-01; every timed run logged its load, a 1-minute load average between 3.10 and 4.64 (`bench_perf_loadlog.txt`, `bench_builtins_loadlog.txt` and `timing_loadlog.txt`, embedded in §4.3 and §4.6); setup as in `python/python-lab-setup.md`; every script and output in §4. Rank 1 (primary measurement). Backs: Summary, §1–§6. [^lab]
 - Windows lab: CPython 3.15.2 (python.org build from the `python` NuGet package, Authenticode-signed by the Python Software Foundation; `python -I`), Windows 11 Pro 10.0.26300 x64 (ASUS ROG Strix G512LI, Intel Core i7-10750H, 31.8 GB of memory, on AC power, power plan "Performance", Smart App Control on), 2026-12-02; scripts `probe_security_windows.py`, `probe_security_win.py` (the changes to `probe_security.py`), `json_depth_win.py` and `tar_drive_win.py` with their outputs in §4.8. A first run of `probe_security_windows.py` in CPython 3.12.7 (python.org build, through pyenv-win) printed the same lines apart from the version line, and `tar_drive_win.py` also ran in 3.12.7. uv's unsigned `python3.15.exe` launcher was blocked by Smart App Control on that machine. Rank 1 (primary measurement). Backs: §4.8 (Windows runs), §6. [^lab-windows]
+- Native Windows lab: 2026-12-02, 23:33–23:55 local time, the same laptop (ASUS ROG Strix G512LI, Intel Core i7-10750H, 6 cores and 12 threads, 31.8 GB of memory, on AC power, power plan "Performance"), Windows 11 Pro 10.0.26300 x64, Smart App Control off (`VerifiedAndReputablePolicyState` = 0). CPython 3.15.2 default build from the python.org `python` NuGet package (`python -I`) and free-threaded build from the python.org `python-freethreaded` NuGet package 3.15.2 (`python3.15t.exe -I`; SHA-512 matched nuget.org's catalog, nuget.org repository signature verified with `dotnet nuget verify --all`, binaries Authenticode-signed by the Python Software Foundation). Two runs through `run_native.ps1` (§2.2) with the Windows copies shown there, plus `replace_open_win.py` and `empty_env_win.py` (§4.12); outputs compared line by line with the macOS outputs of §4. Other agents' work kept the Windows CPU use at 34.8% to 100% around the runs, so no timing is reported. uv's unsigned `python3.15.exe` launcher, blocked earlier the same day, started (uv's CPython 3.15.1). Results in §4.6, §4.7 and §4.12. Rank 1 (primary measurement). Backs: §2.2, §4.6, §4.7, §4.12, §6. [^lab-win-native]
 - Free-threaded lab on Linux x86-64: image `pylab-ft:3.15.2`, the linux/amd64 variant of the `python:3.15.2-slim` index digest below (Debian 13.8) plus `python3.15t` built from the 3.15.2 source tarball (SHA-256 checked) as §2.2 shows; Docker Desktop 29.9.2 on Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H, 6 cores and 12 threads, 12 CPUs in the container), `--network none`, `-I`, 2026-12-02, two runs; the results of `probe_specialize.py` and `probe_memory.py` on the image's `python3` and on `python3.15t` are in §4.6 and §4.7. Other agents' work ran on the machine at the same time (1-minute load average 1.96 to 7.04 inside the engine's virtual machine), so no timing is reported. The build left out only the optional modules `_dbm` and `_tkinter`. Docker Hub's `python` tag list, read through its API on 2026-12-02, had no free-threaded 3.15.2 tag. Rank 1 (primary measurement). Backs: §2.2, §4.6, §4.7, §6. [^lab-ft-linux]
 - Quiet pass on x86-64: 2026-12-02, 18:09–18:18 local time, the same laptop with nothing else running (AC power, power plan "Performance"); `bench_perf.py` and `bench_builtins.py` 3 times per build, `bench_passwords.py`, `probe_classes.py` and `probe_testing.py` 3 times on the default build, and the timed thread probes of `python/concurrency/synchronization-deep-dive.md` 3 times per build; the default build in the `python:3.15.2-slim` linux/amd64 image of the digest below, the free-threaded build in `pylab-ft:3.15.2`, one container per run, `--network none`, `--cpuset-cpus=0-7` (8 of the WSL 2 virtual machine's 12 virtual CPUs), `-I`; before and after each run, the virtual machine's 1-minute load average was 0.05 to 0.87 and the Windows CPU use 4.9% to 19.4%; runner, summaries and load logs in §2.2, §4.3 and §4.6. Every run exited with 0. Rank 1 (primary measurement). Backs: §2.2, §4.3, §4.6, §6. [^quiet-x86]
 - Lab container: `python:3.15.2-slim` (index digest `sha256:63bb298d2b7b88f176f51b5189f54ce6535c997682ea70885d2132f5d473a8a5`, CPython 3.15.2, Expat 2.9.0), run with `--network none` on 2026-12-01; scripts and outputs in §4.8 and §4.10. Rank 1 (primary measurement). Backs: §2.2, §4.8, §4.10. [^lab-container]
@@ -3962,7 +4218,12 @@ Limits of this lab:
 - [ssl — TLS/SSL wrapper for socket objects](https://docs.python.org/3/library/ssl.html) — Python Software Foundation, living. Rank 1. Backs: §3.4. [^ssl]
 - [pickle — Python object serialization](https://docs.python.org/3/library/pickle.html) — Python Software Foundation, living. Rank 1. Backs: §3.4, §5. [^pickle]
 - [ast — Abstract syntax trees](https://docs.python.org/3/library/ast.html) — Python Software Foundation, living. Rank 1. Backs: §3.4, §5, §6 (`literal_eval`). [^ast]
-- [subprocess — Subprocess management](https://docs.python.org/3/library/subprocess.html) — Python Software Foundation, living. Rank 1. Backs: §3.4. [^subprocess]
+- [subprocess — Subprocess management](https://docs.python.org/3/library/subprocess.html) — Python Software Foundation, living. Rank 1. Backs: §3.4; §4.12 (on Windows, `env` must include a valid `%SystemRoot%` to run a side-by-side assembly). [^subprocess]
+- [os — Miscellaneous operating system interfaces](https://docs.python.org/3/library/os.html) — Python Software Foundation, living. Rank 1. Backs: §4.12 (`os.replace` replaces an existing file "silently if the user has permission"; removing a file in use on Windows raises an exception). [^os]
+- [CPython source: Modules/posixmodule.c at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Modules/posixmodule.c) — CPython core developers, 2026. Rank 1. Backs: §4.12 (`internal_rename` calls `MoveFileExW` on Windows, with `MOVEFILE_REPLACE_EXISTING` for `os.replace`; read on 2026-12-02). [^posixmodule]
+- [locale — Internationalization services](https://docs.python.org/3/library/locale.html) — Python Software Foundation, living. Rank 1. Backs: §4.12 (`getencoding()` returns the ANSI code page on Windows). [^locale]
+- [Built-in Functions: open()](https://docs.python.org/3/library/functions.html#open) — Python Software Foundation, living. Rank 1. Backs: §4.12 (with `newline=None`, written `\n` characters become `os.linesep`). [^open-func]
+- [Using Python on Windows](https://docs.python.org/3/using/windows.html) — Python Software Foundation, living. Rank 1. Backs: §2.2 (the `python-freethreaded` NuGet package holds `python3.15t.exe` and `python.exe`, both free-threaded). [^using-windows]
 - [shlex — Simple lexical analysis](https://docs.python.org/3/library/shlex.html) — Python Software Foundation, living. Rank 1. Backs: §3.4. [^shlex]
 - [1. Command line and environment](https://docs.python.org/3/using/cmdline.html) — Python Software Foundation, living. Rank 1. Backs: §3.5, §5. [^cmdline]
 - [warnings — Warning control](https://docs.python.org/3/library/warnings.html) — Python Software Foundation, living. Rank 1. Backs: §3.6. [^warnings]
