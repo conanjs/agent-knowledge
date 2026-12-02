@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-79 Rust best practices: re-run the synchronization timings on a quiet machine
+- status: done
+- next: Phase 1 done on the Windows x86-64 lab machine (2026-12-02): synclab built in rustlab-bp:1 (linux/amd64) with the crate versions of the front-matter pinned, and a tiny-count copy ran run_sync_time.sh, run_sync_repeat.sh, aggregate.py and paired_wins.py end to end. Next: on a quiet machine run labs-windows/rust/sync/run_quiet_pass.ps1, which waits for VM load average < 3.0 and Windows CPU < 15% before each pass, runs the scripts with --cpuset-cpus=0-7 (8 CPUs, as on the M2), then the parsers; record the x86-64 results next to the arm64 ones in §4.2, together with the parser fix (y18 rounds below 1 ms print µs, which the listed regexes dropped)
+- from: 2026-12-01
+- updated: 2026-12-02
+- closed: 2026-12-02 · Quiet pass run on 2026-12-02 on the Windows x86-64 machine (i7-10750H, Docker Desktop WSL 2 VM, container --cpuset-cpus=0-7): each script started below VM load 3.0 and 15% Windows CPU, nothing else running; 217 s. Every arm64 real difference held (all 9 of 9); parking_lot Mutex vs std became real (1.5x, 9/9); tokio Mutex vs actor became noise (3/9); ArcSwap read rate stayed noise. Recorded next to the arm64 ranges in synchronization-patterns-deep-dive.md §4.2 and §4.3, threads-and-locks.md and async-tasks-and-coordination.md; the y18 parsers in the listings now accept µs. The macOS (arm64) quiet re-run is not done.
+
 ### T-102 Rust best practices: re-run the cargo-deny experiment D4
 - status: done
 - next: With V's OK to install cargo-deny and fetch the RustSec advisory database: run D4 of knowledge/rust/best-practices/best-practices-lab-deep-dive.md (cargo deny init, then cargo deny check advisories and licenses) in rustlab-bp:1; compare with the doc and RB-D4 in dependencies-and-releases.md

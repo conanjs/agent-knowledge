@@ -207,12 +207,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
 - note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
 
-### T-79 Rust best practices: re-run the synchronization timings on a quiet machine
-- status: open
-- next: Phase 1 done on the Windows x86-64 lab machine (2026-12-02): synclab built in rustlab-bp:1 (linux/amd64) with the crate versions of the front-matter pinned, and a tiny-count copy ran run_sync_time.sh, run_sync_repeat.sh, aggregate.py and paired_wins.py end to end. Next: on a quiet machine run labs-windows/rust/sync/run_quiet_pass.ps1, which waits for VM load average < 3.0 and Windows CPU < 15% before each pass, runs the scripts with --cpuset-cpus=0-7 (8 CPUs, as on the M2), then the parsers; record the x86-64 results next to the arm64 ones in §4.2, together with the parser fix (y18 rounds below 1 ms print µs, which the listed regexes dropped)
-- from: 2026-12-01
-- updated: 2026-12-02
-
 ### T-80 Go best practices: re-run the timing labs on a quiet machine
 - status: open
 - priority: low
