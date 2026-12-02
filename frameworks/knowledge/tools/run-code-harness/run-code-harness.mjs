@@ -24,6 +24,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const RUNTIMES = {
   node24: { image: 'node:24.22.1-alpine', ext: 'js', verify: (f) => `node ${f}`, syntax: (f) => `node --check ${f}` },
@@ -180,7 +181,7 @@ function run(runDir, n) {
 }
 
 const [cmd, ...rest] = process.argv.slice(2);
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   if (cmd === 'extract' && rest.length === 2) { for (const p of extract(rest[0], rest[1])) console.log(`${p.probe_id} | ${p.runtime} | ${p.mode} | ${p.file}`); }
   else if (cmd === 'run') run(rest[0], rest[1]);
   else { console.log('usage: node run-code-harness.mjs extract <doc.md> <probes-dir> | run <run> <n>'); process.exit(2); }
