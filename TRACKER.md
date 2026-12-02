@@ -12,8 +12,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-19 dotnet: run the Windows-only checks
 - status: open
 - priority: low
-- next: On a Windows machine, run the WPF WeakEventManager example (delegates-and-events/events.md), Microsoft Fakes, Microsoft.Testing.Platform on .NET Framework and VSTest with a non-.NET adapter (tooling/testing.md); switch their ✅ from docs-only to a Windows lab note
+- next: Windows run 2026-12-02 done what it could (WPF WeakEventManager via pwsh 7.6.9, net48 MTP build, Windows section in lab-setup.md). Still blocked: on a Windows machine where Smart App Control is off (V decides) run the net48 MTP test app, a VSTest run with a JavaScript adapter (Chutzpah 4.4.13 is unsigned; Microsoft.JavaScript.UnitTest needs V to accept its licence) and the C# WPF WeakEventManager probe; Microsoft Fakes needs a licensed Visual Studio Enterprise installed by an admin
 - from: 2026-11-24
+- updated: 2026-12-02
 - note: Requires: Windows 11 (machine or VM), .NET SDK 10, .NET Framework 4.8 developer pack, Visual Studio Enterprise 17.11 or later for Fakes; a Windows section in dotnet/lab-setup.md; V's OK for those installs. Not possible on the macOS lab.
 
 ### T-20 dotnet: Native AOT test runs and dotnet watch
@@ -322,13 +323,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - priority: low
 - next: Write an io doc on System.Diagnostics.Process (ArgumentList, redirection, exit codes) and PosixSignalRegistration, run on macOS and in the Linux container
 - from: 2026-12-01 · 2026-12-01 · learning-path not-yet-covered
-
-### T-96 dotnet: Windows checks for the 2026-12-01 docs
-- status: open
-- priority: low
-- next: On Windows: named EventWaitHandle and Semaphore (signaling-and-coordination.md), PerfView/ETW next to dotnet-trace (tracing-metrics-and-diagnostic-tools.md); record results in those docs
-- from: 2026-12-01 · 2026-12-01 · f4a6c0b
-- note: Complements T-19, which covers the 2026-11-24 docs
 
 ### T-97 Decide on the scope additions the 2026-12-01 doc review did not apply
 - status: open

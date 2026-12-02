@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: dotnet/delegates-and-events
 status: verified
-applies-to: [".NET 10 (runtime 10.0.12)", "C# 14"]
-last-verified: 2026-11-24
-last-updated: 2026-11-24
+applies-to: [".NET 10 (runtime 10.0.12)", "C# 14", "Windows 11 Pro 10.0.26300 x64, PowerShell 7.6.9 on .NET 10.0.14 with WPF's WindowsBase, for the WeakEventManager check"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [dotnet, csharp, events, EventHandler, field-like-events, add-remove-accessors, thread-safety, memory-leak, weak-events, IObservable, channels]
 ranked-sources: true
 ---
@@ -68,7 +68,12 @@ Publisher.Tick():                                                       ▼
 5. **Publisher — the standard pattern.** Use `EventHandler` for events without data and `EventHandler<TEventArgs>` for events with data; both return `void` and take the sender and the data ✅[^handle-raise]. Raise from a `protected virtual` method named `On<EventName>` so derived classes can hook in ✅[^handle-raise]; pass `EventArgs.Empty` rather than `null`, never `null` as the sender of an instance event, and `null` as the sender of a static event ✅[^event-design]. In .NET Core `TEventArgs` no longer has to derive from `EventArgs` ✅[^modern-events]; the lab raised an `EventHandler<MeterReading>` whose argument is a `readonly record struct` ✅[^lab].
 6. **Publisher — handlers run in line.** Delegate invocation calls each handler synchronously, in order, and an uncaught exception skips the remaining handlers ✅[^spec-delegates]. In the lab, a 200 ms handler made `Raise` return after 201 ms on the raising thread, and a throwing second handler kept the third from running until the raise looped over `GetInvocationList()` with a `try` per handler ✅[^lab]. An `async void` handler cannot report a failure through a task, so it must catch its own exceptions ✅[^modern-events]. In the lab, an `async void` handler that threw, before or after its first `await`, let `Raise` return normally, so a `try` around the raise caught nothing, and the process then crashed with exit code 134 (the mechanism is in `dotnet/async/tasks-and-async-await.md`); with its own `try`/`catch` the handler caught the exception and the program finished ✅[^lab].
 7. **Subscriber and GC — the lifetime link.** Until a subscriber unsubscribes, the publisher's multicast delegate references the subscriber's handler, and as long as the publisher holds that reference the subscriber is not collected; unsubscribe before disposing a subscriber ✅[^subscribe]. A handler added as an anonymous function cannot easily be removed: store it in a variable first ✅[^subscribe], because `-=` with a new lambda tries to remove a handler that was never attached and does nothing ✅[^events-overview].
-8. **Subscriber — weak subscriptions.** A weak reference lets the GC collect an object while the program can still reach it if it survives ✅[^weak-refs]. WPF's (Windows Presentation Foundation's) *weak event pattern* uses this idea with a `WeakEventManager`, for listeners that do not know when to unsubscribe ✅[^weak-events] (WPF is Windows-only and was not run here). The same idea without WPF is a small forwarding handler that holds the listener through `WeakReference<T>` and removes itself once the listener is gone; the lab version is in the Worked example ✅[^lab].
+8. **Subscriber — weak subscriptions.** A weak reference lets the GC collect an object while the program can still reach it if it survives ✅[^weak-refs]. WPF's (Windows Presentation Foundation's) *weak event pattern* uses this idea with a `WeakEventManager`, for listeners that do not know when to unsubscribe ✅[^weak-events]. Its generic `WeakEventManager<TEventSource,TEventArgs>` finds the event from its name through reflection, which makes it less efficient than an existing or a custom manager ✅[^weak-events]. The macOS lab could not run WPF. On the Windows lab machine, a C# file-based version (`#:property TargetFramework=net10.0-windows`, `#:property UseWPF=true`) built, but `dotnet run weakwpf.cs` failed with `An error occurred trying to start process '…\weakwpf.exe' … An Application Control policy has blocked this file.`: Smart App Control blocks every program built there ✅[^winlab]. So the Windows lab called the generic manager from PowerShell 7.6.9 (.NET 10.0.14) instead; each listener was an object holding a 1 MB array, subscribed with a delegate to its own `OnChanged` method, as `view.OnTick` is in the Worked example ✅[^winlab]:
+   - One listener subscribed with `+=`, and two through `WeakEventManager<MenuCommand, EventArgs>.AddHandler(cmd, "CommandChanged", handler)`. The source's invocation list then held 2 entries: the first listener and one handler whose target was the manager (`` WeakEventManager`2 ``) ✅[^winlab].
+   - After `GC.Collect()`, the `+=` listener was alive and both weak listeners had been collected, although neither had unsubscribed. The next raise called only the `+=` listener, and the manager's handler stayed on the source ✅[^winlab].
+   - A listener kept in a variable still received the event after a collection, and `RemoveHandler` stopped it. An unknown event name made `AddHandler` throw `ArgumentException` ("'NoSuchEvent' event not found on type 'System.ComponentModel.Design.MenuCommand'.") ✅[^winlab].
+
+   The same idea without WPF is a small forwarding handler that holds the listener through `WeakReference<T>` and removes itself once the listener is gone; the lab version is in the Worked example ✅[^lab].
 
 ## Worked example
 A long-lived `Clock` publisher and four `View` subscribers (each holding a 1 MB array), created in helper methods and then dropped; Release build, after `GC.Collect()` ✅[^lab].
@@ -109,6 +114,7 @@ static void Subscribe<TListener>(Clock source, TListener listener,
 | Event arguments as a mutable `struct` with a `Cancel` flag | The publisher never sees a handler's `Cancel = true` | Each handler gets its own copy; keep cancellable arguments a class ✅[^modern-events] |
 | `EventHandler<EventArgs>` handler attached to an `EventHandler<CancelEventArgs>` event | Compiles on .NET 10 ✅[^lab] | `EventHandler<in TEventArgs>` is contravariant from .NET 10 ✅[^api-eventhandler] |
 | Raising from the base class's `protected virtual OnChanged(e)` in an override that skips `base.OnChanged(e)` | Subscribers are never called | The override must call the base method to reach the registered delegates ✅[^handle-raise] |
+| Listener subscribed through WPF's `WeakEventManager` and never removed | Collected by `GC.Collect()` on Windows; the source kept only the manager's handler ✅[^winlab] | The source's reference to the listener is a weak one, so it does not keep the listener alive ✅[^weak-events] |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -118,6 +124,7 @@ static void Subscribe<TListener>(Clock source, TListener listener,
 | `IObservable<T>` / `IObserver<T>` | `Subscribe` returns an `IDisposable` to unsubscribe; `OnError` and `OnCompleted` signals ✅[^observer] (lab: 0 observers after `Dispose` ✅[^lab]) | More types to write; for simple in-app notifications events are more idiomatic ✅[^observer] |
 | `Channel<T>` | Producer and consumer decoupled ✅[^channels], with back-pressure when bounded ✅[^observer]; two writes returned in 6 ms while the consumer took 405 ms in the lab ✅[^lab] | One consumer gets each item (no fan-out); see `dotnet/concurrency/concurrent-collections-and-channels.md` |
 | `IAsyncEnumerable<T>` | Pull-based: the consumer sets the pace ✅[^observer] | The consumer must be iterating to receive anything |
+| WPF `WeakEventManager` | The listener can be collected without unsubscribing ✅[^weak-events] (two weak listeners collected in the Windows lab ✅[^winlab]) | Needs WPF's `WindowsBase`; the generic manager finds the event by name through reflection and is less efficient than an existing or custom manager ✅[^weak-events] |
 
 ## Takeaways
 - Raise events with `Handler?.Invoke(this, e)`; never test the field and then invoke it in a second read. [rule-candidate]
@@ -127,10 +134,11 @@ static void Subscribe<TListener>(Clock source, TListener listener,
 - Use `GetInvocationList()` with a `try` per handler when one subscriber's failure must not silence the others.
 
 ## Verification status
-- Verified: 52 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-24
+- Verified: 63 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64) where every behaviour marked with this note ran on 2026-11-24. [^lab]
+- `dotnet/lab-setup.md` Windows section — Windows lab, 2026-12-02: ASUS ROG Strix G512LI laptop, Windows 11 Pro 10.0.26300 x64, Intel Core i7-10750H, Smart App Control on. The probe `weak.ps1` ran in PowerShell 7.6.9 (runtime .NET 10.0.14, single-threaded apartment), loaded the `WindowsBase.dll` shipped with PowerShell, used a `System.ComponentModel.Design.MenuCommand` as the source (each change of its `Enabled` property raises `CommandChanged`, an `EventHandler`), declared the listener as a PowerShell `class` with a `byte[]` field and an `OnChanged(object, EventArgs)` method, bound handlers with `Delegate.CreateDelegate`, and counted the source's handlers by reading its `CommandChanged` field through reflection. [^winlab]
 - [Introduction to events](https://learn.microsoft.com/en-us/dotnet/csharp/events-overview) — Microsoft, living. Rank 1. Backs: the event type is a delegate type; allow for no subscribers and use `?.`; removing with a new lambda does nothing. [^events-overview]
 - [Standard .NET event patterns](https://learn.microsoft.com/en-us/dotnet/csharp/event-pattern) — Microsoft, living. Rank 1. Backs: partial events in C# 14; field-like defining part, accessors in the implementing part. [^event-pattern]
 - [The updated .NET event pattern](https://learn.microsoft.com/en-us/dotnet/csharp/modern-events) — Microsoft, living. Rank 1. Backs: `TEventArgs` no longer needs `EventArgs`; struct arguments break cancellation; `async void` handlers must catch. [^modern-events]
