@@ -3,10 +3,10 @@ schema: knowledge-doc/v1
 type: concept
 topic: bun/fundamentals
 status: verified
-applies-to: ["Bun 1.4.5", "Node.js 24.22.1"]
-last-verified: 2026-11-25
-last-updated: 2026-11-25
-tags: [bun, bun-run, package-json-scripts, pre-post-scripts, shebang, bun-flag, transpiler, typescript, jsx, tsconfig, decorators, auto-install, eval, repl, stdin]
+applies-to: ["Bun 1.4.5", "Node.js 24.22.1", "Windows 11 x64"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
+tags: [bun, bun-run, package-json-scripts, pre-post-scripts, shebang, bun-flag, transpiler, typescript, jsx, tsconfig, decorators, auto-install, eval, repl, stdin, windows, cmd-exe]
 ---
 
 # Running code with Bun: `bun run`, scripts, binaries and the per-file transpiler
@@ -62,8 +62,8 @@ file ─▶ Transpiler (per file: strip/convert TS + JSX, no type check) ─▶ 
 2. **Bun CLI: resolve the name.** Absolute paths and paths starting with `./` are always files. Otherwise `bun run` tries, in order, `package.json` scripts, source files, binaries of installed packages and, for `bun run` only, system commands ✅[^1]. In the lab `bun run ls -d /w` ran `/bin/ls`, while `bun ls` failed with `error: Script not found "ls"` ✅[^lab]. The naked form `bun <name>` behaves like `bun run`, except that a built-in command of the same name (`build`, `test`, `install`) wins, and a name with a known extension resolves to the file first ✅[^1] ✅[^lab].
 3. **Script runner: run the script.**
    - It prints the command with a `$` prefix (suppressed by `--silent` or `[run] silent = true`) ✅[^lab] ✅[^2].
-   - It runs the command in a subshell, using the first of `bash`, `sh`, `zsh` it finds on Linux and macOS, and the Bun Shell on Windows ✅[^1]. Lab, a script printing `$0` and `$BASH_VERSION`: `/usr/bin/bash` and `5.2.37(1)-release` by default; `PATH` holding only `sh` → `/tmp/onlysh/sh` and no `BASH_VERSION`; `PATH` holding no shell at all → `/bin/bash`, so Bun also looks outside `PATH`; `--shell=bun` → the Bun Shell, which left `${BASH_VERSION:-none}` unexpanded ✅[^lab]. The Windows default was not run: the lab has no Windows machine.
-   - It runs `pre<name>` first and `post<name>` after; if `pre<name>` fails, the script does not run ✅[^1]. In the lab, `prefail` exiting with 3 printed `error: script "prefail" exited with code 3`, `fail` never ran, and `bun` itself exited 3 ✅[^lab].
+   - It runs the command in a subshell, using the first of `bash`, `sh`, `zsh` it finds on Linux and macOS, and the Bun Shell on Windows ✅[^1]. Lab, a script printing `$0` and `$BASH_VERSION`: `/usr/bin/bash` and `5.2.37(1)-release` by default; `PATH` holding only `sh` → `/tmp/onlysh/sh` and no `BASH_VERSION`; `PATH` holding no shell at all → `/bin/bash`, so Bun also looks outside `PATH`; `--shell=bun` → the Bun Shell, which left `${BASH_VERSION:-none}` unexpanded ✅[^lab]. On Windows 11 (x64) the script `echo [%COMSPEC%] [$0] [${BASH_VERSION:-none}]` printed `[%COMSPEC%] [sh] [${BASH_VERSION:-none}]` by default and with `--shell=bun`, so the Bun Shell ran it; with `--shell=system` or `[run] shell = "system"` it printed `[C:\WINDOWS\system32\cmd.exe] [$0] [${BASH_VERSION:-none}]`, and it did so with `PATH` empty too ✅[^winlab], because the source hard-codes `C:\Windows\System32\cmd.exe` as the system shell on Windows instead of searching `PATH` ✅[^12]. Under `--shell=system`, an argument after the script name that holds a `cmd.exe` special character is refused ✅[^12]: `bun run --shell=system args "a&b"` printed `error: Failed to run script args: argument "a&b" contains a cmd.exe special character and cannot be passed to the system shell` and exited 1, while the default Bun Shell ran it (`args: a&b`) ✅[^winlab].
+   - It runs `pre<name>` first and `post<name>` after; if `pre<name>` fails, the script does not run ✅[^1]. In the lab, `prefail` exiting with 3 printed `error: script "prefail" exited with code 3`, `fail` never ran, and `bun` itself exited 3 ✅[^lab]; the same on Windows 11 under the Bun Shell ✅[^winlab].
    - `bun run` with no name prints the flags and then every script with its command ✅[^lab].
 4. **Kernel and `PATH`: run a package binary.** A file in `node_modules/.bin` with `#!/usr/bin/env node` runs in the first `node` on `PATH`; Bun respects that shebang ✅[^1]. `--bun` (or `-b`) makes it run in Bun "via symlinking node" ✅[^10]: in the lab, `which node` inside a script printed `/tmp/bun-node-0-a7733435c/node` with `--bun` and the real `node` without it ✅[^lab]. `[run] bun = true` in `bunfig.toml` has the same effect for every `bun run`, and is on by default when no `node` is on `PATH` ✅[^2] ✅[^lab].
 5. **Transpiler: convert the file.** Each file is transpiled on the fly before it runs ✅[^1]. The extension picks the loader: `.ts`/`.mts`/`.cts` → `ts`, `.tsx` → `tsx`, `.js` and `.jsx` → `jsx` (JSX allowed, TypeScript not), `.mjs`/`.cjs` → `js` ✅[^3]. Lab: the same line `const el = <b>hi</b>` parsed in `.js` and `.jsx` (the run then only lacked React) and failed with `error: Unexpected <` in `.mjs` and `.cjs` ✅[^lab]. The `ts` loader removes TypeScript syntax and does not check types ✅[^3]. It also rewrites the syntax that has runtime meaning: in the lab `enum Color { Red, Green = 5 }` gave `0 5 Green`, a `namespace` exported `42`, `constructor(private a: number, public readonly b = 2)` created own fields `a` and `b`, and `<number>(<unknown>"7")` gave `7` ✅[^lab]. Node.js 24 refuses all four in its strip-only mode (see `js-runtime/node-type-stripping.md`).
@@ -153,7 +153,7 @@ Without the fake `node`, `bun run mycli` printed `mycli runs on bun 1.4.5` in th
 - In throwaway folders, know that a bare import may download from npm; pass `--no-install` to forbid it.
 
 ## Verification status
-- Verified: 94 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-25
+- Verified: 99 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `linux/lab-setup.md` — the Bun 1.4.5 lab (`oven/bun:1.4.5` image, arm64) where every ✅[^lab] behaviour ran on 2026-11-24; the Node.js comparison ran in `node:24.22.1-alpine`. The auto-install safeguards ran against a stand-in npm registry (a `Bun.serve` script in its own container serving one package, `lab-ok@1.0.0`, and 404 for every other name). A later session (around midnight, 2026-11-24 to 25) ran the decorator, class-field and JSX probes unchanged in `oven/bun:1.1.45` (`1.1.45+196621f25`) and `oven/bun:1.3.14` (`1.3.14+0d9b296af`). [^lab]
@@ -168,6 +168,8 @@ Without the fake `node`, `bun run mycli` printed `mycli runs on bun 1.4.5` in th
 - [REPL: docs/runtime/repl.mdx at bun-v1.4.5](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/runtime/repl.mdx) — Bun documentation as released with 1.4.5 (Oven), 2026. Backs: `bun repl` features, `_`/`_error`, `-e`/`-p` with REPL semantics. [^8]
 - [Bun v1.4.3](https://bun.com/blog/bun-v1.4.3) — Oven, 2026. Backs: `bun check` and `bun run --check` (type check, then run; nothing runs on an error). [^9]
 - [src/bundler/transpiler.rs at bun-v1.4.5](https://github.com/oven-sh/bun/blob/bun-v1.4.5/src/bundler/transpiler.rs) — Bun source (Oven), 2026. Backs: the runtime transpiler passes `preserve_unused_imports_ts: false` to the parser, whatever `importsNotUsedAsValues` says. [^11]
+- [src/runtime/cli/run_command.rs at bun-v1.4.5](https://github.com/oven-sh/bun/blob/bun-v1.4.5/src/runtime/cli/run_command.rs) — Bun source (Oven), 2026. Backs: on Windows the system shell is `C:\Windows\System32\cmd.exe`, not looked up on `PATH`; arguments with `cmd.exe` special characters are refused under the system shell. [^12]
+- Windows lab, 2026-12-02 — an ASUS ROG Strix G512LI laptop (Intel Core i7-10750H, x64; 31.8 GB RAM; on AC power, power plan "Performance") running Windows 11 Pro build 26300 with Smart App Control on; Bun 1.4.5 (`1.4.5+a7733435c`) installed with Scoop 0.6.0, run from a non-elevated PowerShell 7.6 shell in a scratch project with a `package.json` of four scripts. [^winlab]
 
 ## Related
 - `bun/fundamentals/module-resolution-and-loaders.md` — how imports resolve, `tsconfig.json` `paths`, the loaders table.

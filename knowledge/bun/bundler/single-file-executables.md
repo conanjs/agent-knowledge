@@ -3,10 +3,10 @@ schema: knowledge-doc/v1
 type: concept
 topic: bun/bundler
 status: verified
-applies-to: ["Bun 1.4.5"]
-last-verified: 2026-11-25
-last-updated: 2026-11-25
-tags: [bun, bundler, compile, single-file-executable, cross-compile, bytecode, embedded-files, bunfs, sqlite, codesign]
+applies-to: ["Bun 1.4.5", "Windows 11 x64 (Smart App Control on)"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
+tags: [bun, bundler, compile, single-file-executable, cross-compile, bytecode, embedded-files, bunfs, sqlite, codesign, windows, smart-app-control, authenticode]
 ---
 
 # Bun single-file executables (`bun build --compile`)
@@ -115,7 +115,10 @@ The earlier session's values are in round order too ✅[^lab]. A first earlier s
     - the Homebrew `bun` → `accepted`, `source=Notarized Developer ID`;
     - a binary compiled with `bun build --compile` on the Mac itself, which is also `adhoc,linker-signed` → `rejected`.
     The Homebrew binary shows the signature the guide aims at ✅[^3] ✅[^lab]: `Authority=Developer ID Application` (Team ID `7FRXF46ZSN`), the hardened runtime (`flags=0x10000(runtime)`), and exactly the guide's five entitlements. Signing your own executable with a Developer ID was not tested: it needs the user's own Apple Developer ID certificate.
-- **Windows:** `--windows-icon`, `--windows-hide-console`, and through the API `title`, `publisher`, `version`, `description` and `copyright`; all except `hideConsole` need a Windows build machine ✅[^1]. Cross-compiling with `--windows-title=Lab` printed `error: Using --windows-title is only available when compiling on Windows`, and `--windows-icon`, `--windows-publisher`, `--windows-version`, `--windows-description` and `--windows-copyright` gave the same error with their own names, while `--windows-hide-console` built `hidden.exe` ✅[^lab]. That flag set the PE (Portable Executable) header's subsystem field to 2, which `file` reports as `PE32+ executable (GUI)`; without it the field was 3, `(console)` ✅[^lab]. The `.exe` files were not run: that needs a Windows machine, which the lab does not have.
+- **Windows:** `--windows-icon`, `--windows-hide-console`, and through the API `title`, `publisher`, `version`, `description` and `copyright`; all except `hideConsole` need a Windows build machine ✅[^1]. Cross-compiling with `--windows-title=Lab` printed `error: Using --windows-title is only available when compiling on Windows`, and `--windows-icon`, `--windows-publisher`, `--windows-version`, `--windows-description` and `--windows-copyright` gave the same error with their own names, while `--windows-hide-console` built `hidden.exe` ✅[^lab]. That flag set the PE (Portable Executable) header's subsystem field to 2, which `file` reports as `PE32+ executable (GUI)`; without it the field was 3, `(console)` ✅[^lab]. On a Windows 11 machine (x64, build 26300, Smart App Control on) ✅[^winlab]:
+  - **Metadata flags, built on Windows.** `--windows-title=Lab --windows-publisher="KB Lab" --windows-version=1.2.3.4 --windows-description="Lab description" --windows-copyright="(c) KB Lab" --windows-icon=./lab.ico` (a 32×32 icon) built `meta.exe`, whose version resource read `ProductName` `Lab`, `CompanyName` `KB Lab`, `FileVersion` and `ProductVersion` `1.2.3.4`, `FileDescription` `Lab description`, `LegalCopyright` `(c) KB Lab` and an empty `OriginalFilename`. Without the flags, an executable keeps `bun.exe`'s own resource (`ProductName` `Bun`, `CompanyName` `Oven`, version `1.4.5`, `OriginalFilename` `bun.exe`), also when cross-compiled from Linux. `--windows-hide-console` gave subsystem 2 there too, and the plain build 3.
+  - **Smart App Control blocked every compiled `.exe`.** `bun.exe` carries a valid Authenticode signature, but the compiled files do not (`Get-AuthenticodeSignature` → `NotSigned`); a plain build was 115,368,960 bytes against the runtime's 115,378,776. Started from PowerShell, all six failed with `An Application Control policy has blocked this file.`: three built on Windows (plain, with metadata, with `--windows-hide-console`) and three cross-compiled in `oven/bun:1.4.5` on linux/amd64 (`bun-windows-x64`, the same with `--windows-hide-console`, and `bun-windows-arm64`). The Code Integrity event log recorded events 3033 and 3077, `did not meet the Enterprise signing level requirements`. So the cross-compiled `.exe` files could not be run here; their behaviour on a machine without Smart App Control is untested.
+  - **Cross-compiling from Windows.** `--target=bun-linux-x64` downloaded the runtime into `.bun-cache\bun-linux-x64-v1.4.5` (107,394,952 bytes) inside the folder the build ran in, although `BUN_INSTALL` pointed elsewhere: the target cache is `BUN_INSTALL_CACHE_DIR`, else `$HOME/.bun/install/cache`, else `.bun-cache` ✅[^8] ✅[^9], and this Windows session had no `HOME` variable. The binary printed `Hello world!` in `debian:trixie-slim` (linux/amd64) with `argv` `["bun", "/$bunfs/root/hello-linux-x64", "a", "b"]`.
 
 ## Worked example
 Cross-compiling one hello world to four targets from the arm64 Linux container ✅[^lab]:
@@ -164,6 +167,8 @@ Emulation made start-up 40–97× slower than native (medians, same session). Th
 | Bun upgraded on the target but `.jsc` files not rebuilt | Start-up falls back to parsing, with no error ✅[^2]; a damaged, truncated or missing `.jsc` did the same in the lab (`Cache miss`, exit 0), and so did a `.jsc` from 1.3.14 or `1.4.6-canary.1` under 1.4.5, and a 1.4.5 one under those two, with nothing on stderr ✅[^lab] | The bytecode check fails open, so a stale `.jsc` costs only the start-up gain; rebuild it with the Bun that runs it |
 | Embedded SQLite written at run time | Writes visible during the run, gone at the next start ✅[^1] ✅[^lab] | The database is a copy in memory |
 | `--minify` to shrink the binary | No change in file size for small programs ✅[^lab] | The runtime is over 98% of the file (107,405,304 / 109,300,728) |
+| A compiled `.exe` started on Windows 11 with Smart App Control on | `An Application Control policy has blocked this file.`, for builds made on Windows and cross-compiled from Linux alike (6 of 6) ✅[^winlab] | The output is not Authenticode-signed (`NotSigned`), although the `bun.exe` it is built from is |
+| `--target=…` cross-compile run on Windows | The downloaded runtime lands in `.bun-cache\` inside the current folder ✅[^winlab] | With no `BUN_INSTALL_CACHE_DIR` and no `HOME`, that is the source's last fallback ✅[^9]; set `BUN_INSTALL_CACHE_DIR` to keep build folders clean |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -179,9 +184,11 @@ Emulation made start-up 40–97× slower than native (medians, same session). Th
 - Pass `--no-compile-autoload-dotenv --no-compile-autoload-bunfig` unless the binary should read per-folder config. [rule-candidate]
 - Embed every file the program reads (`with { type: "file" }`, `--asset`), and read it through the import path, not a hand-written relative path.
 - Treat an embedded SQLite database as read-only seed data: writes do not persist.
+- Expect an unsigned `bun build --compile` executable to be blocked on Windows machines where Smart App Control is on; test the release `.exe` on such a machine before shipping it. [rule-candidate]
+- Build Windows executables on Windows when they need a title, publisher, version, description, copyright or icon: only `--windows-hide-console` works from Linux or macOS.
 
 ## Verification status
-- Verified: 99 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-25
+- Verified: 105 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `linux/lab-setup.md` — the Bun 1.4.5 lab (`oven/bun:1.4.5` image, arm64; the macOS signing runs used the cross-compiled binary on a macOS 26.1 arm64 host (and, on 2026-11-25, the Homebrew-installed `bun` 1.4.5 and a binary compiled on that Mac, both removed afterwards)) where every ✅[^lab] behaviour ran on 2026-11-24. The cross-compiled Linux binaries also ran in `bunlab-amd64/debian:trixie-slim` and `bunlab-amd64/alpine:3.20` (`--platform linux/amd64`, Rosetta emulation under OrbStack) and in `linlab:1` (Alpine 3.20 arm64); `readelf` ran in `bunlab:1`; `file` 5.41 ran on the macOS host; the offline build used `--network none`; the bytecode re-run installed zod 3.25.76 inside the container; `oven/bun:1.3.14` (`1.3.14+0d9b296af`) and `oven/bun:canary` (`1.4.6-canary.1+bd92f9bef`) built and loaded the cross-version `.jsc` files. [^lab]
@@ -192,6 +199,9 @@ Emulation made start-up 40–97× slower than native (medians, same session). Th
 - [macOS Big Sur 11.0.1 Universal Apps Release Notes](https://developer.apple.com/documentation/macos-release-notes/macos-big-sur-11_0_1-universal-apps-release-notes) — Apple, 2020. Backs: Apple silicon Macs run only signed executables. [^6]
 - [Allow execution of JIT-compiled code entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.cs.allow-jit) — Apple, living. Backs: the hardened runtime blocks JIT memory without `allow-jit`; JIT frameworks may fall back to an interpreter. [^7]
 - [packages/bun-types/bun.d.ts at bun-v1.4.5](https://github.com/oven-sh/bun/blob/bun-v1.4.5/packages/bun-types/bun.d.ts) — Bun source, 2026. Backs: the `CompileTarget` union (OS, `x64`/`arm64`, `glibc`/`musl`, `baseline`/`modern`), `CompileBuildOptions` fields such as `executablePath`. [^5]
+- [src/options_types/compile_target.rs at bun-v1.4.5](https://github.com/oven-sh/bun/blob/bun-v1.4.5/src/options_types/compile_target.rs) — Bun source, 2026. Backs: a foreign target's runtime is stored in the folder `fetch_cache_directory_path()` returns. [^8]
+- [src/sys/lib.rs at bun-v1.4.5](https://github.com/oven-sh/bun/blob/bun-v1.4.5/src/sys/lib.rs) — Bun source, 2026. Backs: `fetch_cache_directory_path()` returns `BUN_INSTALL_CACHE_DIR`, else `$HOME/.bun/install/cache`, else `.bun-cache`. [^9]
+- Windows lab, 2026-12-02 — an ASUS ROG Strix G512LI laptop (Intel Core i7-10750H, x64; 31.8 GB RAM; on AC power, power plan "Performance") running Windows 11 Pro build 26300 with Smart App Control on; Bun 1.4.5 (`1.4.5+a7733435c`) installed with Scoop 0.6.0, run from a non-elevated PowerShell 7.6 shell with `BUN_INSTALL` pointing at a scratch folder. The cross-compiled `.exe` files were built in `oven/bun:1.4.5` (linux/amd64) under Docker Desktop 29.9.2 on that machine; the Windows-built Linux binary ran in `debian:trixie-slim` there. The version resources were read with PowerShell's `VersionInfo`, the signatures with `Get-AuthenticodeSignature`, the blocks in the `Microsoft-Windows-CodeIntegrity/Operational` log. [^winlab]
 
 ## Related
 - `bun/bundler/bun-build.md` — the bundling options `--compile` reuses.
