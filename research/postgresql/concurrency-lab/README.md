@@ -16,6 +16,7 @@ Each script opens several connections ("sessions") to one PostgreSQL server and 
 | Client libraries | node-postgres (`pg`) 8.22.0; TypeORM 0.3.31 and `reflect-metadata` only for `driver.mjs` (`package.json`) |
 | Run | 2026-11-30 17:46–18:35 UTC (see "Run window" below); `artifact.mjs` and `cidx.mjs` on 17.12 and 18.3 also 2026-12-01 00:10 UTC |
 | Re-run on x86-64 | 2026-12-02 08:14–08:23 UTC, the same versions on linux/amd64 (see "x86-64 re-run" below) |
+| Re-run on Windows x64 native | 2026-12-02 16:48–16:59 UTC, the same versions as Windows builds, no container (see "Windows x64 native re-run" below) |
 
 ### Run window
 
@@ -70,7 +71,7 @@ The lock-table exhaustion check ran in `psql` inside each container; the exact `
 | `cidx.mjs` | Two uncommitted `CREATE INDEX` builds on one table |
 | `driver.mjs` | How node-postgres and TypeORM report `55P03` and `25P02` |
 | `advisory-order-proof.cjs` | Unmodified text-sorted advisory-lock SQL under a controlled deadlock schedule; forced ordering of three corrections; collision stress; four-client rotated benchmarks |
-| `compare-runs.mjs` | Not a scenario: compares two output folders scenario by scenario (see "x86-64 re-run") |
+| `compare-runs.mjs` | Not a scenario: compares two output folders scenario by scenario (see "x86-64 re-run" and "Windows x64 native re-run") |
 
 ### Single-statement advisory-order proof (2026-12-01)
 
@@ -130,9 +131,43 @@ These counts depend on scheduling, and the machine was loaded, so they are recor
 
 The server logs, cut to each version's `locks.mjs` run, are `out-amd64/serverlog-locks-<version>.txt`. As on arm64, the `log_lock_failures` line (`LOG: process ... could not obtain ShareLock on transaction ...`) appears on 18.3 and 19.0 and not on 16.13 or 17.12.
 
+## Windows x64 native re-run (2026-12-02)
+
+The same scripts, unchanged, against PostgreSQL servers running natively on Windows instead of in Linux containers. Smart App Control was off on the machine at the time. Earlier that day it was on; it did not block this lab, because the x86-64 run's servers were in Linux containers.
+
+| Item | Value |
+|---|---|
+| Machine | The machine of the x86-64 re-run: Windows 11 Pro 10.0.26300 x64, Intel Core i7-10750H (6 cores, 12 threads), 31.8 GB RAM |
+| PostgreSQL | 16.13, 17.12, 18.3 and 19.0 from EDB's Windows x64 binary zips (`postgresql-<version>-<build>-windows-x64-binaries.zip` on `get.enterprisedb.com`, builds 16.13-3, 17.12-2, 18.3-3, 19.0-2). For 17.12 and 19.0 the zip's SHA-256 matched EDB's `.sha256` file and `postgres.exe` is Authenticode-signed by EnterpriseDB. For 16.13 and 18.3, EDB serves no `.sha256` file and no signed binaries for any build (1, 2 or 3; checked on 2026-12-02), so those two were used on the strength of the HTTPS download alone; their SHA-256 values are `cc80253219c9893f…` (16.13-3) and `d5e16a9317216731…` (18.3-3). `SELECT version()` printed `PostgreSQL 16.13, compiled by Visual C++ build 1944, 64-bit` and, from 17 on, `PostgreSQL 17.12 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit` (18.3: `msvc-19.44.35225`) |
+| Servers | Run as the user, not as a service. Each cluster made with `initdb -U postgres -A trust -E UTF8 --locale=en-US` with `TZ=UTC` set for `initdb`, so that `timezone` and `log_timezone` are `UTC` as in the Docker image (`Etc/UTC`); otherwise default settings (`dynamic_shared_memory_type = windows`). Started with `pg_ctl -D <data> -l <log> -o "-c listen_addresses=127.0.0.1 -p <port>" -w start` on ports 55416–55419, plus four clusters with `-c max_prepared_transactions=5` on 55516–55519; all eight stopped with `pg_ctl -m fast stop` after the run. The `defaults` scenario printed the same settings as in the containers |
+| Client | Node.js 24.22.1 (Windows x64), the same `node_modules` as the x86-64 re-run: pg 8.22.0, TypeORM 0.3.31, reflect-metadata 0.2.2 |
+| Run | 2026-12-02 16:48:19–16:59:18 UTC, the order and commands of the x86-64 re-run; each script's start and end time is in `out-win64/run-window.txt` |
+| Load | Other lab jobs shared the machine (wave A). Windows has no load average, so `run-window.txt` records the CPU use and processor queue length at each step: 100 % CPU and queue lengths of 10–133 until the `driver.mjs` runs, then 21–88 % |
+| Not re-run | The lock-table exhaustion `DO` block and `advisory-order-proof.cjs`, as on x86-64 |
+
+`node compare-runs.mjs out-amd64 out-win64` compares this run with the x86-64 one (`out-win64/compare-with-amd64.txt`), and `node compare-runs.mjs out out-win64` with the arm64 one (`out-win64/compare-with-arm64.txt`). `compare-runs.mjs` now also removes the Windows version strings; on `out` against `out-amd64` it still gives the counts above. Of the 268 blocks, against x86-64:
+- 215 were identical;
+- 23 had the same lines in another order (statements that ended at the same moment);
+- 30 differed in content:
+
+| Scenario | x86-64 containers, 2026-12-02 | Windows x64 native, 2026-12-02 |
+|---|---|---|
+| `advisory.mjs` `collisionDeadlock`: deadlocks among 600 statements, on 16 / 17 / 18 / 19 | 40 / 84 / 63 / 23 | 6 / 1 / 5 / 2 |
+| `patterns.mjs` `upsertCounter`: the naive counter after 4 × 200 read-then-write increments, on 16 / 17 / 18 / 19 | `n` = 243 / 248 / 244 / 237, with 3 / 2 / 3 / 3 `23505` errors | `n` = 279 / 267 / 259 / 255, with 0 / 0 / 1 / 1 `23505` errors. `ON CONFLICT DO UPDATE` reached 800 on every version |
+| `patterns.mjs` `queueSkipLocked` and `extra.mjs` `claimUpdateReturning` | Which worker claimed which job, and how long each claim waited | Other assignments and waits; every one of the six jobs was again claimed exactly once, in each variant |
+| `tx.mjs` `idleInTxnTimeout` (all four) and `transactionTimeout` (17–19) | The client received the server's `FATAL` (`25P03` or `25P04`), then `Connection terminated unexpectedly` | After the `FATAL`, node-postgres also reported `ECONNRESET read ECONNRESET` on every version. On 16.13, `idleInTxnTimeout` received only `ECONNRESET`, without the `25P03` message. Repeated five times each on 16.13 and 17.12 after the run, `idleInTxnTimeout` received `25P03`, then `ECONNRESET`, every time (`out-win64/idle-repeat.txt`) |
+| `artifact.mjs` `monitoringQueries` on 16 / 18 / 19 | Rows in one order | The same rows in another order: the queries sort by process id, and Windows process ids do not grow with start order as they did in the containers |
+| `locks.mjs` `rowLocksStorage` (all four) | Five `pg_locks` rows | The same five rows up to the 900-character cut of `lib.mjs`'s output; the cut falls at another place because Windows process ids have more digits |
+
+Apart from these rows, every result, SQLSTATE, deadlock victim and `pg_locks` row matched. Against arm64, the same eight scenarios differ (29 blocks: 19.0's deadlock count, 2, is the same as on arm64), plus the 12 `DROP ... IF EXISTS` notices described above.
+
+The counts in the first two rows depend on scheduling, and the machine was loaded, so they are observations, not measurements, and are not compared with the ranges the docs give. The `ECONNRESET` lines are not timing counts, but they were seen only on one machine, with one client library; why the `25P03` message was lost once on 16.13 was not investigated.
+
+The server logs, cut to each version's `locks.mjs` run, are `out-win64/serverlog-locks-<version>.txt`. As in both container runs, the `log_lock_failures` line (`LOG: process ... could not obtain ShareLock on transaction ...`) appears on 18.3 and 19.0 and not on 16.13 or 17.12, and each version logged the same number of `could not obtain lock`, `deadlock detected` and `still waiting` lines as on x86-64.
+
 ## Reading the output
 
-`out/<script>-<version>.txt` (`locks2-*` is a re-run of four `locks.mjs` scenarios after a script fix and supersedes them; `2pc-*` is the two-phase-commit run). `out-amd64/` has the same files from the x86-64 re-run, without `locks2-*` (its `locks.mjs` already had the fix). Each line is
+`out/<script>-<version>.txt` (`locks2-*` is a re-run of four `locks.mjs` scenarios after a script fix and supersedes them; `2pc-*` is the two-phase-commit run). `out-amd64/` has the same files from the x86-64 re-run, without `locks2-*` (its `locks.mjs` already had the fix), and `out-win64/` from the Windows x64 native re-run. Each line is
 
 ```
 [start→end] session statement -> command-tag row-count rows (duration)

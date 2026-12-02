@@ -73,6 +73,21 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-01
 - updated: 2026-12-03
 - closed: 2026-12-03 · Linux x86-64 run of 2026-12-02 (WSL 2 VM of Docker Desktop): S1 programs and run_sec3.sh under vm.overcommit_memory 1, 0 and 2; modes 0 and 2 refused 1 TiB (abort 134, try_reserve Err); try_reserve granted up to 16 GiB (mode 0) and 8 GiB (mode 2); the 256 MiB container killed the filler in every mode. Windows 11 x64 native (Smart App Control off), 2026-12-02, rustc 1.100.0 MSVC: no overcommit modes, commit limit 33.92 GiB (Get-Counter); 1 TiB refused (abort 0xC0000409, try_reserve Err); try_reserve granted up to 72 GiB and refused 73 GiB by growing the system-managed page file (cap RAM + volume/8); a 256 MiB Job Object limit made try_reserve(1 GiB) Err and read_to_end OutOfMemory instead of a kill. Recorded in best-practices-lab-deep-dive.md §2, §4.3, §5, §6 and untrusted-input-and-secrets.md RB-S1/RB-S2.
+### T-64 java: tighten the JMH lookup benchmark
+- status: done
+- next: Wave B on the quiet machine (nothing else running): run natively 'pwsh -File D:\Company\labs-windows\native-java\scripts\t64-native.ps1 current D:\Company\labs-windows\native-java\t64\quiet-current.txt' (current LookupBench, about 6.5 min), then '... t64-native.ps1 baseline D:\Company\labs-windows\native-java\t64\quiet-baseline.txt' (LookupBench of commit f55223b, about 30 s); add Windows 11 x64 native rows next to the x86-64 rows of knowledge/java/measuring-java-work.md and commit the outputs under research/java/service-practices/out/
+- waiting-on: Wave B: a quiet machine with no other lab jobs
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · 2026-12-02: native Windows x64 wave B (quiet machine, run alone; CPU 6-18 %, queue 0): Temurin 21.0.13.1+2 Windows x64, JMH 1.37, forks with -Xms256m -Xmx256m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 and no CPU quota; current settings 17:28-17:34 UTC (6 min 13 s), first settings 17:34-17:35 UTC (22 s); reuse < scan < build with no overlap in every row; 10 of 12 cells overlap the x86-64 container run; rows added to measuring-java-work.md, output in research/java/service-practices/out/jmh-win64-*. Earlier: phase 1 and the x86-64 quiet pass of 2026-12-02 (error bars 1.7 to 10.9 times smaller with the longer settings)
+- note: 2026-12-02: phase 1 done on Linux x86-64; the same container limits give the Serial collector on amd64 as on arm64. Closed 2026-12-02 after the quiet pass on Linux x86-64 (Windows 11 x64, Docker Desktop amd64; WSL 2 VM load average 0.10 at the start, 1.00 at the end): 3 forks, 5 x 1 s warm-up and measurement, missPercent 0 and 50; error bars 1.7 to 10.9 times smaller than with the first settings, so LookupBench.java and bench.sh use the longer settings; x86-64 rows added next to the arm64 table in measuring-java-work.md. Reopened 2026-12-02 for the native Windows run. Native prep: Temurin 21.0.13.1+2 Windows x64 zip, JMH 1.37 JARs (pinned SHA-256 OK); both LookupBench versions compiled; tiny-count smoke (-f 1 -wi 0 -i 1 -r 100ms) passed for both (24 s and 17 s, loaded machine); the forks get -Xms256m -Xmx256m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 because natively JDK 21 picks G1 even with -XX:MaxRAM=1g
+
+### T-98 Re-run the Java JDBC lab the 2026-12-01 review could not run
+- status: done
+- next: With V's OK to download postgresql-42.7.8.jar from Maven Central, run 'bash research/java/service-practices/run.sh jdbc' and compare every printed value with knowledge/java/jdbc-transactions-and-paging.md (the review only replayed its SQL in psql); the JMH half is T-64
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · 2026-12-02 · run.sh jdbc ran twice on Linux x86-64 (Windows 11 x64, Docker Desktop linux/amd64; Bash in a docker:29-cli container with the Docker socket): 9 PASS each, pgJDBC 42.7.8, PostgreSQL 18.7, Temurin 21.0.13.1+2 (the amd64 build of the pinned image); the jar's SHA-1 matched Maven Central's .sha1 and its SHA-256 the script's pin; every printed value matches jdbc-transactions-and-paging.md; recorded there and in service-lab.md and decision-map.md. Native Windows re-run 2026-12-02 (Windows 11 x64, Smart App Control off): run.sh core and jdbc commands by hand with the Temurin 21.0.13.1+2 Windows x64 zip and PostgreSQL 18.7 from EDB's Windows x64 zip on 127.0.0.1:5432: core printed the same 42 lines as the container run, jdbc 9 PASS twice (only the version string lacks the Debian suffix); under Git Bash 2.56.0 run.sh as written fails (path conversion); with MSYS_NO_PATHCONV=1 core passes and jdbc fails at curl; recorded in jdbc-transactions-and-paging.md and service-lab.md
 
 ### T-105 Knowledge tools: evaluate-research scenarios fail on Windows
 - status: done
@@ -163,25 +178,11 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-02
 - closed: 2026-12-02 · Done 2026-12-02: image pylab-ft:3.15.2 (linux/amd64 variant of the lab's python:3.15.2-slim digest plus python3.15t built from the SHA-256-checked 3.15.2 tarball with the base CONFIG_ARGS and --disable-gil), Linux x86-64 on the i7-10750H under Docker Desktop, two runs; behaviour and memory recorded in python-best-practices-lab-deep-dive.md sections 2.2, 4.6, 4.7 (memory identical to macOS on both builds) and synchronization-deep-dive.md section 4.5 (every compound update lost updates; TH6 only T1 timed out in 42 of 42); memory.md PY-M12 notes the match. Free-threaded x86-64 timings moved to T-88 (quiet pass)
 
-### T-64 java: tighten the JMH lookup benchmark
-- status: done
-- next: Quiet pass on the Windows lab (Linux x86-64, load average below 3): run the prepared LookupBench (missPercent 0 and 50, 3 forks, 5 x 1 s warm-up and measurement; its tiny-count check passed on 2026-12-02), then commit LookupBench.java and bench.sh (JMH options passed through) and replace the table in knowledge/java/measuring-java-work.md if the error bars shrink
-- from: 2026-12-01
-- updated: 2026-12-02
-- closed: 2026-12-02 · 2026-12-02 · quiet pass on Linux x86-64 (Windows 11 x64, Docker Desktop amd64; WSL 2 VM load average 0.10 at the start, 1.00 at the end): 3 forks, 5 x 1 s warm-up and measurement, missPercent 0 and 50; the error bars were 1.7 to 10.9 times smaller than with the first settings on the same machine, so LookupBench.java and bench.sh now use the longer settings; x86-64 rows added next to the unchanged arm64 table in measuring-java-work.md
-- note: 2026-12-02: phase 1 done on Linux x86-64; the same container limits give the Serial collector on amd64 as on arm64
-
 ### T-99 Fix the PostgreSQL concurrency-lab README: run window and image
 - status: done
 - next: research/postgresql/concurrency-lab/README.md says the runs were at 18:20 and its run command starts postgres:18 (18.7), while locking-deep-dive.md and transactions-and-isolation-deep-dive.md say 18:35 and 18.3; find the real window from the out/*.txt timestamps and make README and docs agree (review finding pg-tx F14)
 - from: 2026-12-01
 - closed: 2026-12-02 · 2026-12-02 · out/*.txt hold no clock times (scenario-relative times, server-log excerpts without timestamps, one commit), so the window stays the session's record: the README and both deep dives now give 17:46-18:35 UTC and say why; the README pins postgres:16.13, 17.12, 18.3 and 19.0 on loopback. An x86-64 re-run (2026-12-02 08:14-08:23 UTC, out-amd64/) matched every scenario except timing-dependent counts
-
-### T-98 Re-run the Java JDBC lab the 2026-12-01 review could not run
-- status: done
-- next: With V's OK to download postgresql-42.7.8.jar from Maven Central, run 'bash research/java/service-practices/run.sh jdbc' and compare every printed value with knowledge/java/jdbc-transactions-and-paging.md (the review only replayed its SQL in psql); the JMH half is T-64
-- from: 2026-12-01
-- closed: 2026-12-02 · 2026-12-02 · run.sh jdbc ran twice on Linux x86-64 (Windows 11 x64, Docker Desktop linux/amd64; Bash in a docker:29-cli container with the Docker socket): 9 PASS each, pgJDBC 42.7.8, PostgreSQL 18.7, Temurin 21.0.13.1+2 (the amd64 build of the pinned image); the jar's SHA-1 matched Maven Central's .sha1 and its SHA-256 the script's pin; every printed value matches jdbc-transactions-and-paging.md; recorded there and in service-lab.md and decision-map.md
 
 ### T-55 V8 and Node.js labs: timings on real x64 hardware
 - status: done

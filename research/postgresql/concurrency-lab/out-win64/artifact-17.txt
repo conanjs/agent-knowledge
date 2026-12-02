@@ -1,0 +1,12 @@
+
+### monitoringQueries [PostgreSQL 17]
+[0.511] reader-1 connected pid=14840 db=postgres
+[0.891] migration connected pid=18932 db=postgres
+[1.238] reader-2 connected pid=19304 db=postgres
+[1.238→1.238] reader-1 BEGIN -> BEGIN   (0.001s)
+[1.239→1.242] reader-1 SELECT count(*) FROM q -> SELECT 1 [{"count":"1"}] (0.003s)
+[2.063→2.078] admin WHO-IS-WAITING query -> SELECT 3 [{"pid":14840,"app":"reader-1","state":"idle in transaction","wait_event_type":"Client","wait_event":"ClientRead","blocked_by":[],"query":"SELECT count(*) FROM q"},{"pid":18932,"app":"migration","state":"active","wait_event_type":"Lock","wait_event":"relation","blocked_by":[14840],"query":"ALTER TABLE q ADD COLUMN c int"},{"pid":19304,"app":"reader-2","state":"active","wait_event_type":"Lock","wait_event":"relation","blocked_by":[18932],"query":"SELECT count(*) FROM q"}] (0.015s)
+[2.078→2.081] admin pg_locks on q -> SELECT 3 [{"pid":14840,"locktype":"relation","rel":"q","mode":"AccessShareLock","granted":true,"has_waitstart":false},{"pid":18932,"locktype":"relation","rel":"q","mode":"AccessExclusiveLock","granted":false,"has_waitstart":true},{"pid":19304,"locktype":"relation","rel":"q","mode":"AccessShareLock","granted":false,"has_waitstart":true}] (0.003s)
+[2.081→2.082] reader-1 COMMIT -> COMMIT   (0.001s)
+[1.242→2.087] migration ALTER TABLE q ADD COLUMN c int -> ALTER   (0.845s)
+[1.544→2.091] reader-2 SELECT count(*) FROM q -> SELECT 1 [{"count":"1"}] (0.547s)

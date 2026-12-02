@@ -1,0 +1,51 @@
+
+### divByZeroRelease [PostgreSQL 19]
+[0.005] admin NOTICE table "tl" does not exist, skipping
+[0.291] S connected pid=22888 db=postgres
+[0.553] O connected pid=22220 db=postgres
+[0.553→0.554] S BEGIN -> BEGIN   (0.001s)
+[0.554→0.558] S S lock ABC1 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.004s)
+[0.558→0.559] S LOCK TABLE tl IN ACCESS EXCLUSIVE MODE -> LOCK   (0.001s)
+[0.559→0.563] S SELECT * FROM tl WHERE id = 1 FOR UPDATE -> SELECT 1 [{"id":1}] (0.005s)
+[0.564→0.568] S SELECT 1/0 -> ERROR 22012 division by zero (0.004s)
+[0.568→0.577] admin state and lock count of S -> SELECT 1 [{"state":"idle in transaction (aborted)","locks_held":"0"}] (0.009s)
+[0.577→0.578] O SET lock_timeout = '300ms' -> SET   (0.001s)
+[0.578→0.579] O O try ABC1 before S ROLLBACK -> SELECT 1 [{"pg_try_advisory_xact_lock":true}] (0.001s)
+[0.579→0.584] O O SELECT count(*) FROM tl before S ROLLBACK -> SELECT 1 [{"count":"1"}] (0.005s)
+[0.584→0.587] O O UPDATE the row S had locked, before S ROLLBACK -> UPDATE 1  (0.003s)
+[0.587→0.587] S ROLLBACK -> ROLLBACK   (0.000s)
+
+### autocommit [PostgreSQL 19]
+[0.232] S connected pid=18776 db=postgres
+[0.736] O connected pid=22136 db=postgres
+[0.739] S NOTICE SET LOCAL can only be used in transaction blocks
+[0.736→0.740] S S SET LOCAL outside a transaction block -> SET   (0.004s)
+[0.740→0.740] S SHOW lock_timeout -> SHOW  [{"lock_timeout":"0"}] (0.000s)
+[0.740→0.742] S S lock ABC1 in autocommit -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.002s)
+[0.742→0.745] admin SELECT count(*) AS s_advisory FROM pg_locks WHERE pid = $1 AND locktype = 'advisory' -> SELECT 1 [{"s_advisory":"0"}] (0.003s)
+[0.745→0.746] O O try ABC1 after the S statement -> SELECT 1 [{"pg_try_advisory_xact_lock":true}] (0.001s)
+
+### keyForms [PostgreSQL 19]
+[0.523] S connected pid=19220 db=postgres
+[0.871] O connected pid=23888 db=postgres
+[0.871→0.871] S BEGIN -> BEGIN   (0.000s)
+[0.871→0.872] S S lock int pair (80259, hashtext(ABC1)) -> SELECT 1 [{"pg_advisory_xact_lock":""}] (0.001s)
+[0.872→0.874] O O try bigint (80259 << 32) | hash -> SELECT 1 [{"pg_try_advisory_xact_lock":true}] (0.002s)
+[0.874→0.877] admin SELECT pid = $1 AS is_s, classid, objid, objsubid FROM pg_locks WHERE locktype = 'advisory' ORDER BY objsubid -> SELECT 1 [{"is_s":true,"classid":80259,"objid":1214360990,"objsubid":2}] (0.003s)
+[0.877→0.878] S COMMIT -> COMMIT   (0.001s)
+
+### sharedQueue [PostgreSQL 19]
+[0.217] S1-shared connected pid=2796 db=postgres
+[0.418] S2-exclusive connected pid=15836 db=postgres
+[0.654] S3-shared connected pid=3664 db=postgres
+[0.654→0.655] S1-shared BEGIN -> BEGIN   (0.001s)
+[0.655→0.656] S1-shared SELECT pg_advisory_xact_lock_shared(7) -> SELECT 1 [{"pg_advisory_xact_lock_shared":""}] (0.001s)
+[0.656→0.656] S2-exclusive BEGIN -> BEGIN   (0.000s)
+[0.961→0.962] S3-shared BEGIN -> BEGIN   (0.001s)
+[1.273→1.284] admin SELECT a.application_name AS app, l.mode, l.granted, pg_blocking_pids(l.pid) AS blocked_by FROM pg_locks l JOIN pg_stat_activity a USING (pid) WHERE l -> SELECT 3 [{"app":"S1-shared","mode":"ShareLock","granted":true,"blocked_by":[]},{"app":"S2-exclusive","mode":"ExclusiveLock","granted":false,"blocked_by":[2796]},{"app":"S3-shared","mode":"ShareLock","granted":false,"blocked_by":[15836]}] (0.011s)
+[1.284] -- pids: S1=2796 S2=15836 S3=3664
+[1.690→1.690] S1-shared COMMIT -> COMMIT   (0.000s)
+[0.656→1.691] S2-exclusive SELECT pg_advisory_xact_lock(7) -> SELECT 1 [{"pg_advisory_xact_lock":""}] (1.035s)
+[1.996→1.997] S2-exclusive COMMIT -> COMMIT   (0.001s)
+[0.962→1.997] S3-shared SELECT pg_advisory_xact_lock_shared(7) -> SELECT 1 [{"pg_advisory_xact_lock_shared":""}] (1.035s)
+[1.997→1.998] S3-shared COMMIT -> COMMIT   (0.001s)
