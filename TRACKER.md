@@ -16,34 +16,12 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-11-24
 - note: Requires: Windows 11 (machine or VM), .NET SDK 10, .NET Framework 4.8 developer pack, Visual Studio Enterprise 17.11 or later for Fakes; a Windows section in dotnet/lab-setup.md; V's OK for those installs. Not possible on the macOS lab.
 
-### T-20 dotnet: Native AOT test runs and dotnet watch
-- status: open
-- priority: low
-- next: Publish an MTP test project and a TUnit project with PublishAot=true, run the native test executables, and run dotnet watch test; record results in knowledge/dotnet/tooling/testing.md
-- from: 2026-11-24
-- updated: 2026-11-24
-- note: Requires: the pinned test packages re-restored into a lab NUGET_PACKAGES folder (the 2026-11-24 lab folder is in a session scratchpad and will not persist: MSTest/MSTest.Sdk 4.5.3, TUnit 1.87.12, xunit.v3 4.0.3); the ILCompiler runtime pack, which the Homebrew SDK ships under packs/runtime.osx-arm64.Microsoft.DotNet.ILCompiler/10.0.12 (check before downloading); LIBRARY_PATH=/opt/homebrew/opt/openssl@3/lib:/opt/homebrew/lib for the native link; V's OK for any new download.
-
 ### T-21 dotnet: HttpClient behind a slow DNS server, and the resilience rate limiter under load
 - status: open
 - priority: low
 - next: Run a local DNS server that delays answers, resolve a test host through it from a probe in a container, and measure the documented DNS caveats in knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md; then load the standard resilience pipeline until its rate limiter rejects and record where it sits in the order
 - from: 2026-11-24
 - note: Requires: a DNS server image that can add latency (for example CoreDNS or dnsmasq, a new Docker image download, V's OK), run on a private Docker network so the macOS resolver is untouched; Microsoft.Extensions.Http.Resilience 11.0.1 re-restored into a lab NUGET_PACKAGES folder.
-
-### T-22 dotnet: C# 15 static interface members on an older runtime
-- status: open
-- priority: low
-- next: Compile a C# 15 interface with non-virtual static members against net9.0 or net8.0 in the sdk:11.0 container and run it on that runtime; add the result to knowledge/dotnet/platform/csharp-and-dotnet-versions.md (the seventh C# 15 feature) and the generics docs
-- from: 2026-11-24
-- note: Requires: an older runtime and its targeting pack inside the container (for example net8.0 via dotnet-install or the sdk:8.0 image; a download, V's OK). The sdk:11.0 image (digest sha256:2794448a…) is already pulled.
-
-### T-23 dotnet: measure DATAS on Linux
-- status: open
-- priority: low
-- next: Rerun the Server GC probes from knowledge/dotnet/runtime/garbage-collection.md with DATAS on and off (DOTNET_GCDynamicAdaptationMode=1/0) in a Linux container, where GC regions are enabled, and add the heap-count and memory numbers next to the macOS result (DATAS has no effect on macOS because regions are off there)
-- from: 2026-11-24
-- note: Requires: the already-pulled mcr.microsoft.com/dotnet/sdk:11.0 image for .NET 11 (offline); for .NET 10 numbers, the sdk:10.0 image (about 900 MB download, V's OK). Give the container several CPUs (docker run --cpus 8).
 
 ### T-24 dotnet: measure Microsoft's headline performance figures
 - status: open
@@ -344,11 +322,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: research/postgresql/concurrency-lab/README.md says the runs were at 18:20 and its run command starts postgres:18 (18.7), while locking-deep-dive.md and transactions-and-isolation-deep-dive.md say 18:35 and 18.3; find the real window from the out/*.txt timestamps and make README and docs agree (review finding pg-tx F14)
 - from: 2026-12-01
-
-### T-101 dotnet: re-run the labs that need NuGet packages
-- status: open
-- next: With V's OK to download from nuget.org: run the xUnit lab of knowledge/dotnet/best-practices/testing.md (xunit.v3 4.0.3, Microsoft.Extensions.TimeProvider.Testing 10.11.1), and the HybridCache (caching.md), TensorPrimitives (performance/simd-and-vectorization.md) and FakeTimeProvider probes the 2026-12-02 review cut out; compare with each doc and record the run in its References
-- from: 2026-12-02
 
 ### T-102 Rust best practices: re-run the cargo-deny experiment D4
 - status: open

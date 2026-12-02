@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: dotnet/platform
 status: verified
-applies-to: ["C# 1.0 to C# 15", ".NET Core 1.0 to .NET 11", "release data as of 2026-11-24", "lab compiler Roslyn 5.9.0 (C# 14)", ".NET 11.0.0 / C# 15 (container lab, SDK 11.0.100, Roslyn 5.12.0)"]
-last-verified: 2026-11-24
-last-updated: 2026-11-24
+applies-to: ["C# 1.0 to C# 15", ".NET Core 1.0 to .NET 11", "release data as of 2026-11-24", "lab compiler Roslyn 5.9.0 (C# 14)", ".NET 11.0.0 / C# 15 (container lab, SDK 11.0.100, Roslyn 5.12.0)", ".NET 8.0.34 and 9.0.23 runtimes (linux/amd64 runtime images) for the static interface member check"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [dotnet, csharp, versions, langversion, lts, sts, end-of-support, release-history, catalog]
 ranked-sources: true
 ---
@@ -18,7 +18,7 @@ ranked-sources: true
 **Not this doc:** why SDK (software development kit) and runtime versions differ and how roll-forward works → `dotnet/platform/runtime-and-versions.md`; where `LangVersion` is set → `dotnet/platform/projects-and-msbuild.md`.
 
 ## Scope
-C# 1.0 (2002) to C# 15 (November 2026) from the C# language history page; .NET Core 1.0 (2016) to .NET 11 from the .NET release metadata (`releases-index.json` and each version's `releases.json`) and the support policy page, read on 2026-11-24 ✅[^history] ✅[^relindex] ✅[^policy]. .NET Framework appears only as a target with a default C# version. The lab compilers are Roslyn 5.9.0 in SDK 10.0.401, which reports `Language version: 14.0` ✅[^lab], and Roslyn 5.12.0 in SDK 11.0.100, the .NET 11 container, which reports `15.0` ✅[^lab11]; six of the seven C# 15 features were compiled and run there once.
+C# 1.0 (2002) to C# 15 (November 2026) from the C# language history page; .NET Core 1.0 (2016) to .NET 11 from the .NET release metadata (`releases-index.json` and each version's `releases.json`) and the support policy page, read on 2026-11-24 ✅[^history] ✅[^relindex] ✅[^policy]. .NET Framework appears only as a target with a default C# version. The lab compilers are Roslyn 5.9.0 in SDK 10.0.401, which reports `Language version: 14.0` ✅[^lab], and Roslyn 5.12.0 in SDK 11.0.100, the .NET 11 container, which reports `15.0` ✅[^lab11]; six of the seven C# 15 features were compiled and run there once on 2026-11-24, and the seventh on 2026-12-02, in the linux/amd64 image of the same SDK, against .NET Standard 2.0, .NET 8 and .NET 9 ✅[^lab11-x64].
 
 ## Catalog
 
@@ -43,7 +43,7 @@ C# 1.0 (2002) to C# 15 (November 2026) from the C# language history page; .NET C
 | 12 | November 2023, with the .NET 8 SDK ✅[^history] | .NET 8 ✅[^defaults] | primary constructors, collection expressions, inline arrays, `ref readonly` parameters, alias any type, optional lambda parameters ✅[^history] |
 | 13 | November 2024 ✅[^history] | .NET 9 ✅[^defaults] | `params` collections, `System.Threading.Lock` in `lock`, `\e` escape, `ref`/`unsafe` in iterators and async, `allows ref struct`, partial properties ✅[^history] |
 | 14 | November 2025 ✅[^history] | .NET 10 ✅[^defaults] | extension members, `field` keyword, null-conditional assignment, implicit span conversions, user-defined compound assignment, partial events and constructors ✅[^history] |
-| 15 | November 2026 ✅[^history] | .NET 11 ✅[^defaults] ✅[^lab11] | union types, closed hierarchies, collection expression arguments `with(...)`, extension indexers, labeled `break`/`continue`, memory safety (preview) ✅[^csharp15]; all six ran in the container (next table) ✅[^lab11]. The seventh, non-virtual static interface members on runtimes without default interface implementations ✅[^csharp15], was not run |
+| 15 | November 2026 ✅[^history] | .NET 11 ✅[^defaults] ✅[^lab11] | union types, closed hierarchies, collection expression arguments `with(...)`, extension indexers, labeled `break`/`continue`, memory safety (preview) ✅[^csharp15]; all six ran in the container (next table) ✅[^lab11]. The seventh, non-virtual static interface members on runtimes without default interface implementations ✅[^csharp15], ran later (next table) ✅[^lab11-x64] |
 
 ### C# 15 features in the container lab
 | Feature | What ran (SDK 11.0.100, runtime 11.0.0, default `LangVersion` 15.0 unless the row says otherwise) | Result |
@@ -53,6 +53,7 @@ C# 1.0 (2002) to C# 15 (November 2026) from the C# language history page; .NET C
 | Closed hierarchies | `public closed record class GateState;` with `Closed` and `Open(float Percent)` deriving from it, a switch expression with no `_` | `closed`, `40% open`, no warning; `typeof(GateState).IsAbstract` is `True`; without the `Open` arm: `CS8509` ✅[^lab11] |
 | Extension indexers | `extension(IEnumerable<int> sequence) { public int this[int index] => sequence.ElementAt(index); }` | `Enumerable.Range(1, 10)[2]` is `3` ✅[^lab11] |
 | Labeled `break` and `continue` | `continue outer;` and `break grid;` inside nested `for` loops | `(0,0)(1,0)(2,0)` and `[0,0][0,1][0,2][1,0]`; `continue sw;` on a labeled `switch`: `error CS9394: No enclosing loop with the label 'sw' out of which to continue` ✅[^lab11] |
+| Non-virtual static interface members on older runtimes (linux/amd64 image, 2026-12-02) | `public interface IMeasurement { public static double ToMeters(double centimeters) => centimeters / 100; public static string Unit => "m"; }` in a library for `net9.0`, `net8.0` or `netstandard2.0`, called from a `net9.0` or `net8.0` console app; the apps ran in the `mcr.microsoft.com/dotnet/runtime:9.0` (9.0.23) and `runtime:8.0` (8.0.34) images | `net9.0` and `net8.0` compiled at their default C# 13 and 12 as well as at `LangVersion=15`, and printed `IMeasurement.ToMeters(250) = 2.5 m` on runtimes that report `DefaultImplementationsOfInterfaces` as supported: there the feature changes nothing. `netstandard2.0` at `LangVersion=14`: `error CS9327: Feature 'static members in interfaces' is not available in C# 14.0. Please use language version 15.0 or greater.`; at its default C# 7.3, CS8370 for the same feature; at `LangVersion=15` it compiled, with a static field too, and printed `2.5 m` on 8.0.34. Still refused for `netstandard2.0` at 15: an instance default method, `CS8701: Target runtime doesn't support default interface implementation.`; `static abstract` or `static virtual`, `CS8919: Target runtime doesn't support static abstract members in interfaces.`; a `protected static` member, `CS8707` ✅[^lab11-x64] |
 | Memory safety (preview) | `LangVersion=preview`, which only this C# 15 feature needs ✅[^csharp15], and `AllowUnsafeBlocks=true`: `int* pointer = &number;` and `fixed` outside any `unsafe` context; `static readonly int Signature = unsafe(ReadSignature());` | compiled and printed `0x1234`; the same pointer line at C# 15 is `CS0214`, `*pointer` outside `unsafe` is `CS9360`; with `Features=$(Features);updated-memory-safety-rules`, calling an `unsafe` method from safe code is `CS9362: … must be used in an unsafe context because it is marked as 'unsafe'` ✅[^lab11] |
 
 ### .NET (Core) releases
@@ -109,11 +110,12 @@ C# 1.0 (2002) to C# 15 (November 2026) from the C# language history page; .NET C
 - To date a feature, look it up in the C# table, then read the default-target column to know the minimum .NET version.
 
 ## Verification status
-- Verified: 139 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-24
+- Verified: 142 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64) where every behaviour marked with this note ran on 2026-11-24. [^lab]
 - `dotnet/lab-setup.md` (Step 13) — the .NET 11 container lab (SDK 11.0.100, runtime 11.0.0, C# 15, Ubuntu 26.04.1 arm64) where every behaviour marked with this note ran on 2026-11-24. [^lab11]
+- `dotnet/lab-setup.md` (Step 13), run on 2026-12-02 — the same SDK (11.0.100, Roslyn 5.12.0) in the linux/amd64 `mcr.microsoft.com/dotnet/sdk:11.0` image (digest `sha256:df45bb83…`, Ubuntu 26.04.1), building a `Lib` library and an `App` console project with `-p:TF=…`, `-p:LibTF=…`, `-p:LV=…` and `-p:ExtraConstants=…` for the variants; targeting packs and `NETStandard.Library` restored from nuget.org into a Docker volume. The built apps ran in `mcr.microsoft.com/dotnet/runtime:9.0` (9.0.23, Debian 12) and `runtime:8.0` (8.0.34, Debian 12) with `--network none`. Machine: x64, Linux containers on Windows 11 Pro 10.0.26300 (Docker Desktop 29.9.2), Intel Core i7-10750H; the 2026-11-24 container lab ran arm64. A .NET Framework run, the one target without default interface implementations that this machine has, was blocked: Windows PowerShell 5.1 (CLR 4.0.30319.42000) could not load the `netstandard2.0` `Lib.dll`, because Smart App Control refused it ("An Application Control policy has blocked this file", 0x800711C7). [^lab11-x64]
 - [The history of C#](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-version-history) — Microsoft, living. Rank 1. Backs: release month and companion product of each C# version; headline features. [^history]
 - [What's new in C# 15](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15) — Microsoft, 2026. Rank 1. Backs: C# 15 features. [^csharp15]
 - [C# language versioning](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-versioning) — Microsoft, living. Rank 1. Backs: default C# version per target framework; `default` versus unset. [^defaults]
