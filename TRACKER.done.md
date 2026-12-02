@@ -39,6 +39,40 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-02
 - updated: 2026-12-03
 - closed: 2026-12-03 · Linux run: Done 2026-12-02: image pylab-ft:3.15.2 (linux/amd64 variant of the lab's python:3.15.2-slim digest plus python3.15t built from the SHA-256-checked 3.15.2 tarball with the base CONFIG_ARGS and --disable-gil), Linux x86-64 on the i7-10750H under Docker Desktop, two runs; behaviour and memory recorded in python-best-practices-lab-deep-dive.md sections 2.2, 4.6, 4.7 (memory identical to macOS on both builds) and synchronization-deep-dive.md section 4.5 (every compound update lost updates; TH6 only T1 timed out in 42 of 42); memory.md PY-M12 notes the match. Free-threaded x86-64 timings moved to T-88 (quiet pass). Native Windows run, 2026-12-02 late (Smart App Control off): python.org python-freethreaded NuGet 3.15.2 (SHA-512 matches the nuget.org catalog, repository signature verified, PSF Authenticode), two runs on a loaded machine; probe_specialize and probe_memory identical to macOS and Linux on both builds (lab deep dive 2.2, 4.6, 4.7, 4.12); thread probes at the end of synchronization-deep-dive.md 4.5 (free-threaded trials kept every update in 22 of 96 under 100% CPU load; early RR7b wake-ups explained by a 1 s variant; BoundedSemaphore checked for every start value on Windows). Native Windows timings: T-88 wave B
+### T-79 Rust best practices: re-run the synchronization timings on a quiet machine
+- status: done
+- next: Wave B, Windows 11 x64 native, on a quiet machine: pwsh -NoProfile -File D:\Company\labs-windows\rust\native\sync\run_wave_b_native.ps1 (binaries prebuilt; waits for Windows CPU < 15%; about 3 to 4 min); then record the native x86-64 results next to the arm64 and Docker x86-64 ranges in synchronization-patterns-deep-dive.md §4.2 and §4.3 (y10 uses 12 threads natively; y11 CPU time has 15.6 ms steps)
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · Docker quiet pass of 2026-12-02 (WSL 2 VM, 8 CPUs, 217 s): every arm64 real difference held; parking_lot Mutex vs std became real; tokio Mutex vs actor noise. Windows 11 x64 native quiet pass (Smart App Control off) of 2026-12-03 00:24-00:28, 247 s, rustc 1.100.0 MSVC, no CPU limit (rayon and y10 12 threads), y11 CPU times in 15.6 ms steps: every structural order held 9/9; reversed one-key lookup orders (parking_lot RwLock beat its Mutex 9/9, std Mutex beat parking_lot 9/9); read guard out-read ArcSwap 9/9; tokio Mutex beat the actor 9/9 again. Recorded in synchronization-patterns-deep-dive.md §4.2, §4.3, §6, threads-and-locks.md RB-C5 to RB-C10, RB-C12 and async-tasks-and-coordination.md RB-A4.
+
+### T-102 Rust best practices: re-run the cargo-deny experiment D4
+- status: done
+- next: Record the Windows 11 x64 native runs of 2026-12-02/03
+- from: 2026-12-02
+- updated: 2026-12-03
+- closed: 2026-12-03 · Linux x86-64 run of 2026-12-02: cargo-deny 0.22.2, cargo deny init; check advisories exit 1 (RUSTSEC-2021-0003), check licenses exit 4, check exit 5. Windows 11 x64 native (Smart App Control off), 2026-12-02: cargo-deny 0.22.2 built natively with cargo install --locked, the same output apart from paths (exit 1, 4, 5). Recorded in best-practices-lab-deep-dive.md §4.5 D4 and dependencies-and-releases.md RB-D4.
+
+### T-78 Rust best practices: run RB-D5 to RB-D7 in the lab
+- status: done
+- next: Record the Windows 11 x64 native runs of 2026-12-02/03
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · Linux x86-64 run of 2026-12-02 in rustlab-bp:1: D5 hexyl@0.16.0 on Cargo 1.100.0 (lock used with or without --locked) and 1.99.0 (newer versions without it); D6 -Z direct-minimal-versions on nightly 1.102.0 (E0599, lowest working serde_json 1.0.129); D7 cargo-semver-checks 0.52.0 (exit 100 for field, variant, late non_exhaustive). Windows 11 x64 native (Smart App Control off), 2026-12-02/03, MSVC toolchains via Git Bash: the same results; D5 counts 33 and 36 (one more platform package than Linux). Recorded in best-practices-lab-deep-dive.md §4.5 and dependencies-and-releases.md RB-D5 to RB-D7.
+
+### T-77 Rust best practices: crash test of the atomic-replace recipe
+- status: done
+- next: Record the Windows 11 x64 native runs of 2026-12-02/03
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · Linux x86-64 crash test of 2026-12-02: i12_crash_replace in a QEMU guest (TCG, ext4 defaults), 15 kills per form: the RB-I7 recipe 15/15 intact; rename without sync_all 1/15 torn, 6/15 at version 0; in place 6/15 torn; wsl --terminate is a clean unmount. Windows 11 x64 native (Smart App Control off), 2026-12-02, NTFS: fs::rename = MoveFileExW(MOVEFILE_REPLACE_EXISTING) with a FileRenameInfoEx POSIX-semantics fallback on access denied (std 1.100.0 source); I7 rename 0 torn reads in 3 runs; the recipe's File::open(dir).sync_all() fails (access denied), works with FILE_FLAG_BACKUP_SEMANTICS and write access. No Windows crash test: Hyper-V is enabled but needs admin, and no Windows guest image exists (licence acceptance is the owner's call); the host was not killed. Recorded in best-practices-lab-deep-dive.md §4.2, §5, §6 and io-files-and-processes.md RB-I7.
+
+### T-76 Rust best practices: allocation limits under other overcommit modes
+- status: done
+- next: Record the Windows 11 x64 native runs of 2026-12-02/03
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · Linux x86-64 run of 2026-12-02 (WSL 2 VM of Docker Desktop): S1 programs and run_sec3.sh under vm.overcommit_memory 1, 0 and 2; modes 0 and 2 refused 1 TiB (abort 134, try_reserve Err); try_reserve granted up to 16 GiB (mode 0) and 8 GiB (mode 2); the 256 MiB container killed the filler in every mode. Windows 11 x64 native (Smart App Control off), 2026-12-02, rustc 1.100.0 MSVC: no overcommit modes, commit limit 33.92 GiB (Get-Counter); 1 TiB refused (abort 0xC0000409, try_reserve Err); try_reserve granted up to 72 GiB and refused 73 GiB by growing the system-managed page file (cap RAM + volume/8); a 256 MiB Job Object limit made try_reserve(1 GiB) Err and read_to_end OutOfMemory instead of a kill. Recorded in best-practices-lab-deep-dive.md §2, §4.3, §5, §6 and untrusted-input-and-secrets.md RB-S1/RB-S2.
 
 ### T-105 Knowledge tools: evaluate-research scenarios fail on Windows
 - status: done
@@ -115,6 +149,19 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: In a Linux VM where vm.overcommit_memory can be set, run sec/s1c_alloc_limits.rs and run_sec3.sh (knowledge/rust/best-practices/best-practices-lab-deep-dive.md §4.3) with modes 0 and 2; add the results to S1/S2 there and to RB-S1/RB-S2 in untrusted-input-and-secrets.md
 - from: 2026-12-01
 - closed: 2026-12-02 · Run on x86-64 on 2026-12-02 (WSL 2 VM of Docker Desktop, Windows 11): S1 programs and run_sec3.sh in rustlab-bp:1 under vm.overcommit_memory 1, 0 and 2 (set with wsl sysctl for about 2 s each, restored to 1). Modes 0 and 2 refused 1 TiB (abort 134, try_reserve Err); try_reserve granted up to 16 GiB (mode 0) and 8 GiB (mode 2); the 256 MiB container killed the filler in every mode. Recorded in best-practices-lab-deep-dive.md §4.3 and untrusted-input-and-secrets.md RB-S1/RB-S2.
+### T-88 Python best practices: Windows and x86-64 checks
+- status: done
+- priority: low
+- next: Quiet pass only: run bench_perf.py on x86-64 Linux (WSL Ubuntu 24.04 on the i7-10750H Windows machine is set up) and add the ranges to performance.md; also time the free-threaded build on x86-64 (bench_perf.py and bench_builtins.py with python3.15t in the pylab-ft:3.15.2 image of python-best-practices-lab-deep-dive.md section 2.2, and the timed lines of the thread probes). Recorded on 2026-12-02: the Windows security probes in the official CPython 3.15.2 build, which starts under Smart App Control (probe_security_windows.py and the whole probe_security.py, lab deep dive section 4.8 and security.md), and the free-threaded behaviour and memory probes on x86-64 Linux (T-103)
+- from: 2026-12-01
+- updated: 2026-12-02
+- closed: 2026-12-02 · Done 2026-12-02 (quiet pass, 18:09-18:18): bench_perf.py and bench_builtins.py 3 runs per build on x86-64 Linux (python:3.15.2-slim amd64 for the default build, pylab-ft:3.15.2 for python3.15t, one container per run, --cpuset-cpus=0-7, WSL VM 1-min load 0.05-0.87, Windows CPU 4.9-19.4%), plus the timed probes of lab deep dive section 4.3 and the timed thread probes (TH4, RR6, RR6b, RR7b, pipeline) on both builds; ranges recorded next to the arm64 ones in performance.md, the lab deep dive sections 2.2, 4.3 and 4.6, security.md, classes-and-data-modeling.md, testing-logging-and-debugging.md and synchronization-deep-dive.md section 4.5. Windows security probes recorded earlier the same day
+
+### T-103 Python best practices: run the free-threaded probes in a Linux container
+- status: done
+- next: Build or obtain a CPython 3.15.2 free-threaded (python3.15t) Linux image with V's OK, re-run the free-threaded probes of knowledge/python/best-practices/python-best-practices-lab-deep-dive.md and concurrency/synchronization-deep-dive.md §4.5 (so far run only on the macOS host), and record the results
+- from: 2026-12-02
+- closed: 2026-12-02 · Done 2026-12-02: image pylab-ft:3.15.2 (linux/amd64 variant of the lab's python:3.15.2-slim digest plus python3.15t built from the SHA-256-checked 3.15.2 tarball with the base CONFIG_ARGS and --disable-gil), Linux x86-64 on the i7-10750H under Docker Desktop, two runs; behaviour and memory recorded in python-best-practices-lab-deep-dive.md sections 2.2, 4.6, 4.7 (memory identical to macOS on both builds) and synchronization-deep-dive.md section 4.5 (every compound update lost updates; TH6 only T1 timed out in 42 of 42); memory.md PY-M12 notes the match. Free-threaded x86-64 timings moved to T-88 (quiet pass)
 
 ### T-64 java: tighten the JMH lookup benchmark
 - status: done
