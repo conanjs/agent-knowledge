@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: dotnet/delegates-and-events
 status: verified
-applies-to: [".NET 10 (runtime 10.0.12)", "C# 14", "Windows 11 Pro 10.0.26300 x64, PowerShell 7.6.9 on .NET 10.0.14 with WPF's WindowsBase, for the WeakEventManager check"]
+applies-to: [".NET 10 (runtime 10.0.12)", "C# 14", "Windows 11 Pro 10.0.26300 x64, PowerShell 7.6.9 on .NET 10.0.14 with WPF's WindowsBase, for the WeakEventManager check", "Windows 11 x64 native (Smart App Control off): C# file-based app, net10.0-windows, runtime 10.0.12 with WindowsDesktop 10.0.12"]
 last-verified: 2026-12-02
-last-updated: 2026-12-02
+last-updated: 2026-12-03
 tags: [dotnet, csharp, events, EventHandler, field-like-events, add-remove-accessors, thread-safety, memory-leak, weak-events, IObservable, channels]
 ranked-sources: true
 ---
@@ -72,6 +72,7 @@ Publisher.Tick():                                                       ▼
    - One listener subscribed with `+=`, and two through `WeakEventManager<MenuCommand, EventArgs>.AddHandler(cmd, "CommandChanged", handler)`. The source's invocation list then held 2 entries: the first listener and one handler whose target was the manager (`` WeakEventManager`2 ``) ✅[^winlab].
    - After `GC.Collect()`, the `+=` listener was alive and both weak listeners had been collected, although neither had unsubscribed. The next raise called only the `+=` listener, and the manager's handler stayed on the source ✅[^winlab].
    - A listener kept in a variable still received the event after a collection, and `RemoveHandler` stopped it. An unknown event name made `AddHandler` throw `ArgumentException` ("'NoSuchEvent' event not found on type 'System.ComponentModel.Design.MenuCommand'.") ✅[^winlab].
+   - With Smart App Control turned off later, `dotnet run weakwpf.cs` printed `tick`, and a C# port of the PowerShell probe (`weakwpf2.cs`: the same source, listeners and steps, `net10.0-windows` with `UseWPF`, runtime 10.0.12 and the SDK's WindowsDesktop 10.0.12 `WindowsBase.dll`, a multithreaded-apartment main thread) gave the same results in Debug and Release builds: 2 handlers on the source with targets `View` and `` WeakEventManager`2 ``, 3 calls before the collection, the `+=` listener alive and both weak ones collected, 1 call after it, `RemoveHandler` stopping the live listener, and the same `ArgumentException` ✅[^winnative].
 
    The same idea without WPF is a small forwarding handler that holds the listener through `WeakReference<T>` and removes itself once the listener is gone; the lab version is in the Worked example ✅[^lab].
 
@@ -114,7 +115,7 @@ static void Subscribe<TListener>(Clock source, TListener listener,
 | Event arguments as a mutable `struct` with a `Cancel` flag | The publisher never sees a handler's `Cancel = true` | Each handler gets its own copy; keep cancellable arguments a class ✅[^modern-events] |
 | `EventHandler<EventArgs>` handler attached to an `EventHandler<CancelEventArgs>` event | Compiles on .NET 10 ✅[^lab] | `EventHandler<in TEventArgs>` is contravariant from .NET 10 ✅[^api-eventhandler] |
 | Raising from the base class's `protected virtual OnChanged(e)` in an override that skips `base.OnChanged(e)` | Subscribers are never called | The override must call the base method to reach the registered delegates ✅[^handle-raise] |
-| Listener subscribed through WPF's `WeakEventManager` and never removed | Collected by `GC.Collect()` on Windows; the source kept only the manager's handler ✅[^winlab] | The source's reference to the listener is a weak one, so it does not keep the listener alive ✅[^weak-events] |
+| Listener subscribed through WPF's `WeakEventManager` and never removed | Collected by `GC.Collect()` on Windows, from PowerShell and from C#; the source kept only the manager's handler ✅[^winlab] ✅[^winnative] | The source's reference to the listener is a weak one, so it does not keep the listener alive ✅[^weak-events] |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -134,11 +135,12 @@ static void Subscribe<TListener>(Clock source, TListener listener,
 - Use `GetInvocationList()` with a `try` per handler when one subscriber's failure must not silence the others.
 
 ## Verification status
-- Verified: 63 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 65 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64) where every behaviour marked with this note ran on 2026-11-24. [^lab]
 - `dotnet/lab-setup.md` Windows section — Windows lab, 2026-12-02: ASUS ROG Strix G512LI laptop, Windows 11 Pro 10.0.26300 x64, Intel Core i7-10750H, Smart App Control on. The probe `weak.ps1` ran in PowerShell 7.6.9 (runtime .NET 10.0.14, single-threaded apartment), loaded the `WindowsBase.dll` shipped with PowerShell, used a `System.ComponentModel.Design.MenuCommand` as the source (each change of its `Enabled` property raises `CommandChanged`, an `EventHandler`), declared the listener as a PowerShell `class` with a `byte[]` field and an `OnChanged(object, EventArgs)` method, bound handlers with `Delegate.CreateDelegate`, and counted the source's handlers by reading its `CommandChanged` field through reflection. [^winlab]
+- `dotnet/lab-setup.md` Windows section (Steps 20–22), native rerun on 2026-12-02 to 2026-12-03 (around midnight, UTC+7): the same machine after Smart App Control was turned off, labelled "Windows 11 x64 native (Smart App Control off)"; .NET SDK 10.0.401, runtime 10.0.12, WindowsDesktop 10.0.12. `weakwpf.cs` (the earlier blocked probe) and `weakwpf2.cs`, a C# port of `weak.ps1` with `MenuCommand` as the source, a `View` class with a `byte[1 << 20]` field and `OnChanged(object?, EventArgs)`, the subscribe helpers in `[MethodImpl(MethodImplOptions.NoInlining)]` methods, and the handler count read from the `CommandChanged` field through reflection; run with `dotnet run weakwpf2.cs` and `dotnet run -c Release weakwpf2.cs`. [^winnative]
 - [Introduction to events](https://learn.microsoft.com/en-us/dotnet/csharp/events-overview) — Microsoft, living. Rank 1. Backs: the event type is a delegate type; allow for no subscribers and use `?.`; removing with a new lambda does nothing. [^events-overview]
 - [Standard .NET event patterns](https://learn.microsoft.com/en-us/dotnet/csharp/event-pattern) — Microsoft, living. Rank 1. Backs: partial events in C# 14; field-like defining part, accessors in the implementing part. [^event-pattern]
 - [The updated .NET event pattern](https://learn.microsoft.com/en-us/dotnet/csharp/modern-events) — Microsoft, living. Rank 1. Backs: `TEventArgs` no longer needs `EventArgs`; struct arguments break cancellation; `async void` handlers must catch. [^modern-events]

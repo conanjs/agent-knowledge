@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: how-to
 topic: dotnet
 status: verified
-applies-to: [".NET SDK 10.0.401 (runtime 10.0.12, Roslyn 5.9.0, C# 14)", "macOS 26.1 arm64, Homebrew dotnet formula", "any OS with a .NET 10 SDK", ".NET SDK 11.0.100 (runtime 11.0.0, Roslyn 5.12.0, C# 15) in the mcr.microsoft.com/dotnet/sdk:11.0 container, Docker Engine 29.8.2", "Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H), .NET SDK 10.0.401 installed per user (LOCALAPPDATA), Smart App Control on, PowerShell 7.6.9 on .NET 10.0.14"]
+applies-to: [".NET SDK 10.0.401 (runtime 10.0.12, Roslyn 5.9.0, C# 14)", "macOS 26.1 arm64, Homebrew dotnet formula", "any OS with a .NET 10 SDK", ".NET SDK 11.0.100 (runtime 11.0.0, Roslyn 5.12.0, C# 15) in the mcr.microsoft.com/dotnet/sdk:11.0 container, Docker Engine 29.8.2", "Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H), .NET SDK 10.0.401 installed per user (LOCALAPPDATA), Smart App Control on, PowerShell 7.6.9 on .NET 10.0.14", "Windows 11 x64 native (Smart App Control off), the same machine and SDK, Visual Studio Build Tools 2026 18.12.1 (MSVC 14.52.37025)"]
 last-verified: 2026-12-02
-last-updated: 2026-12-02
+last-updated: 2026-12-03
 tags: [dotnet, csharp, lab, file-based-apps, dotnet-run, offline, nuget, dotnet-tool, docker, dotnet-11, practice, windows, smart-app-control, powershell, net-framework]
 ranked-sources: true
 ---
@@ -13,7 +13,7 @@ ranked-sources: true
 # Run C# and .NET examples as file-based apps
 
 ## Summary
-**TL;DR:** With a .NET 10 SDK (software development kit), one `.cs` file is a whole program: `dotnet run probe.cs` builds a hidden project for it and runs it, with no `.csproj`. Put `#:property PublishAot=false` on the first line so the run restores no NuGet package at all, and `#:sdk Microsoft.NET.Sdk.Web` when the example uses ASP.NET Core. Examples that need a NuGet package or a .NET tool keep the downloads in a lab folder (`NUGET_PACKAGES`, `--tool-path`), and .NET 11 / C# 15 examples run in the official `mcr.microsoft.com/dotnet/sdk:11.0` container. Every captured output in the `dotnet/` docs comes from this lab. On Windows 11 with Smart App Control on, the same SDK builds file-based apps and projects, but Smart App Control blocks running anything built on the machine, so `dotnet run probe.cs` fails there; the Windows checks call .NET APIs from PowerShell 7 instead (Steps 14–19).
+**TL;DR:** With a .NET 10 SDK (software development kit), one `.cs` file is a whole program: `dotnet run probe.cs` builds a hidden project for it and runs it, with no `.csproj`. Put `#:property PublishAot=false` on the first line so the run restores no NuGet package at all, and `#:sdk Microsoft.NET.Sdk.Web` when the example uses ASP.NET Core. Examples that need a NuGet package or a .NET tool keep the downloads in a lab folder (`NUGET_PACKAGES`, `--tool-path`), and .NET 11 / C# 15 examples run in the official `mcr.microsoft.com/dotnet/sdk:11.0` container. Every captured output in the `dotnet/` docs comes from this lab. On Windows 11 with Smart App Control on, the same SDK builds file-based apps and projects, but Smart App Control blocks running anything built on the machine, so `dotnet run probe.cs` fails there; the Windows checks call .NET APIs from PowerShell 7 instead (Steps 14–19). With Smart App Control off, the same machine runs what it builds, and Native AOT publishing works once the Visual Studio C++ build tools are installed (Steps 20–22).
 **Use this when:** you want to reproduce an example from the `dotnet/` docs, try a language rule yourself, check which SDK, runtime and C# version a machine actually has, or set up the lab on Windows.
 **Not this doc:** what each example shows → the concept doc that quotes it; SDK-style project files and MSBuild → `dotnet/platform/projects-and-msbuild.md`; the order to read the docs in → `dotnet/learning-path.md`.
 
@@ -124,11 +124,34 @@ The Windows reference machine is an ASUS ROG Strix G512LI laptop: Windows 11 Pro
     .NET 10.0.14
     ```
 17. **Keep the lab's package folder path short.** MAX_PATH is 260 characters, including the terminating null, and lifting it needs both the `LongPathsEnabled` registry value and an app that declares itself long-path aware ✅[^maxpath]. With `LongPathsEnabled` = 0, a build failed with `MSB3030: Could not copy the file "…\zh-Hans\Microsoft.Testing.Extensions.CodeCoverage.resources.dll" because it was not found.` while the file existed: its path under the lab's `NUGET_PACKAGES` folder was exactly 260 characters long. A shorter `NUGET_PACKAGES` path fixed it ✅[^winlab].
-18. **Build .NET Framework targets without the Developer Pack.** Where the matching Developer Pack cannot be installed, the reference assemblies come as the NuGet package `Microsoft.NETFramework.ReferenceAssemblies`, which SDK-style projects reference by default ✅[^netfx-refasm]. The lab machine had the .NET Framework 4.8 runtime (registry `Release` 534296, `Version` 4.8.10008) and no `%ProgramFiles(x86)%\Reference Assemblies\Microsoft\Framework\.NETFramework` folder; a project with `<TargetFramework>net48</TargetFramework>` restored `Microsoft.NETFramework.ReferenceAssemblies.net48` 1.0.3 by itself and built `bin\Debug\net48\FxMtp.exe` ✅[^winlab]. Running it falls under Step 15.
+18. **Build .NET Framework targets without the Developer Pack.** Where the matching Developer Pack cannot be installed, the reference assemblies come as the NuGet package `Microsoft.NETFramework.ReferenceAssemblies`, which SDK-style projects reference by default ✅[^netfx-refasm]. The lab machine had the .NET Framework runtime with registry `Release` 534296 and `Version` 4.8.10008, which is 4.8.1 or later: Microsoft's minimum-version table starts 4.8.1 at 533320 ✅[^netfx-ver]; programs report it as `.NET Framework 4.8.10008.0` ✅[^winnative]. It had no `%ProgramFiles(x86)%\Reference Assemblies\Microsoft\Framework\.NETFramework` folder; a project with `<TargetFramework>net48</TargetFramework>` restored `Microsoft.NETFramework.ReferenceAssemblies.net48` 1.0.3 by itself and built `bin\Debug\net48\FxMtp.exe` ✅[^winlab]. Running it falls under Step 15, or under Step 20 once Smart App Control is off.
 19. **Check a tool's signature before you plan a run on it.** `Get-AuthenticodeSignature <file>` reports `Valid` with the signer, or `NotSigned`. In the lab, the shim and DLL of the `dotnet-trace` global tool (`dotnet tool install -g dotnet-trace --version 10.0.750501`), `PerfView.exe` 4.0.2, `vstest.console.exe` 18.12.0 and `pwsh.exe` were `Valid` and started; the apps built on the machine and the Chutzpah 4.4.13 test adapter were `NotSigned` and blocked ✅[^winlab].
     ```console
     PS> (Get-AuthenticodeSignature "$env:USERPROFILE\.dotnet\tools\dotnet-trace.exe").Status
     Valid
+    ```
+
+### Windows x64 with Smart App Control off
+Later on 2026-12-02 the machine's owner turned Smart App Control off in Windows Security, and the checks of Steps 15–19 ran natively on the same machine and SDK ✅[^winnative]. The docs that cite this lab label those rows "Windows 11 x64 native (Smart App Control off)".
+
+20. **Check that Smart App Control is off, then run probes as on macOS.** The lab read `VerifiedAndReputablePolicyState` 0 under `HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy` after the change. The Step 15 probes then ran: the app host `.exe` and, with `UseAppHost=false`, the DLL through `dotnet.exe`; the files were still `NotSigned` ✅[^winnative].
+    ```console
+    PS> (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy').VerifiedAndReputablePolicyState
+    0
+    PS> dotnet run info.cs
+    .NET 10.0.12 X64 Microsoft Windows 10.0.26300
+    ProcessPath=%TEMP%\dotnet\runfile\info-06414f16…\bin\debug\info.exe
+    ```
+21. **Install the C++ build tools for Native AOT, and check them with `vswhere`.** Native AOT on Windows needs Visual Studio's Desktop development with C++ workload ✅[^native-aot]. The lab used Visual Studio Build Tools 2026 18.12.1, installed by an administrator, with MSVC 14.52.37025 ✅[^winnative].
+    ```console
+    PS> & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+    C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools
+    ```
+22. **Publish from a shell without `NoDefaultCurrentDirectoryInExePath`.** When that variable exists, `cmd.exe` does not search the current folder for a command ✅[^nocwd], and the Native AOT targets' call to Visual Studio's `vcvarsall.bat` then fails (Troubleshooting) ✅[^winnative]. Remove it for the publish shell; it is a process environment variable, so nothing else changes.
+    ```console
+    PS> Remove-Item env:NoDefaultCurrentDirectoryInExePath -ErrorAction SilentlyContinue
+    PS> dotnet publish MsAot -c Release -r win-x64 -o native\MsAot
+      MsAot -> …\native\MsAot\
     ```
 
 ## Verify
@@ -148,6 +171,8 @@ The Windows reference machine is an ASUS ROG Strix G512LI laptop: Windows 11 Pro
 | Windows build folder and Smart App Control | Step 15 | `%TEMP%\dotnet\runfile\<name>-<sha256>\bin\debug\`, the folder the docs give ✅[^2], then `An Application Control policy has blocked this file.` ✅[^winlab] |
 | PowerShell host | Step 16 | `.NET 10.0.14` ✅[^winlab] |
 | .NET Framework build | Step 18 | `bin\Debug\net48\<name>.exe`; `obj\project.assets.json` lists `Microsoft.NETFramework.ReferenceAssemblies.net48/1.0.3` ✅[^winlab] |
+| Smart App Control off | Step 20 | `0`, then `dotnet run info.cs` prints `.NET 10.0.12 X64 Microsoft Windows 10.0.26300` ✅[^winnative] |
+| C++ tools for Native AOT | Step 21 | the Build Tools installation path; `dotnet publish -r win-x64` then writes a native `.exe` (Step 22) ✅[^winnative] |
 
 ## Troubleshooting
 | Symptom | Cause | Fix |
@@ -158,7 +183,8 @@ The Windows reference machine is an ASUS ROG Strix G512LI laptop: Windows 11 Pro
 | The output folder is not under `$TMPDIR` | The docs give `<temp>/dotnet/runfile/<appname>-<appfilesha>/bin/<configuration>/` ✅[^2], but SDK 10.0.401 on macOS used `~/Library/Application Support/dotnet/runfile/` ✅[^1]; on Windows the same SDK used `%TEMP%\dotnet\runfile\`, as documented ✅[^winlab] | Print `AppContext.BaseDirectory` to find it; `dotnet clean file-based-apps` deletes cached outputs unused for 30 days (`--days` changes that) ✅[^2] |
 | Two runs of the same file at once fail on locked files | Concurrent invocations contend for the same build outputs ✅[^2] | `dotnet build file.cs` once, then start each copy with `dotnet run file.cs --no-build` ✅[^2] |
 | JIT diagnostics such as `DOTNET_JitStdOutFile` also contain methods the probe never calls | `dotnet run` passes the `DOTNET_*` variables to the SDK process too, which is itself a .NET program, so both write to the same output ✅[^1] | Build first, then run the built assembly directly: `dotnet "<output folder>/<name>.dll"` |
-| `An Application Control policy has blocked this file.` when `dotnet run`, a test app or a tool starts on Windows | Smart App Control blocks an unsigned app it cannot predict as safe ✅[^sac]; it blocked the app host `.exe` of every probe built on the machine, and with `UseAppHost=false` the runtime refused the probe's DLL (`FileLoadException`, `0x800711C7`) ✅[^winlab] | Keep that machine to build-only checks, signed tools and PowerShell calls (Steps 15–16). Turning Smart App Control off is a Windows Security setting ✅[^sac] for the machine's owner to decide |
+| `An Application Control policy has blocked this file.` when `dotnet run`, a test app or a tool starts on Windows | Smart App Control blocks an unsigned app it cannot predict as safe ✅[^sac]; it blocked the app host `.exe` of every probe built on the machine, and with `UseAppHost=false` the runtime refused the probe's DLL (`FileLoadException`, `0x800711C7`) ✅[^winlab] | Keep that machine to build-only checks, signed tools and PowerShell calls (Steps 15–16). Turning Smart App Control off is a Windows Security setting ✅[^sac] for the machine's owner to decide; once it was off, the same builds ran (Step 20) ✅[^winnative] |
+| `error MSB3073: The command ""'vswhere.exe' is not recognized as an internal or external command,;operable program or batch file.;…\link.exe" @"…\link.rsp"" exited with code 3.` from `dotnet publish -r win-x64` with the C++ tools installed | The Native AOT targets run the ILCompiler package's `findvcvarsall.bat`, which calls Visual Studio's `vcvarsall.bat` and reads the linker folder from its console output ✅[^winnative]. Visual Studio's `VsDevCmd.bat` changes to the installer folder and runs `vswhere.exe` by name; with `NoDefaultCurrentDirectoryInExePath` set, `cmd.exe` does not search the current folder ✅[^nocwd], so the script prints the error, and the targets take that text as part of the linker path ✅[^winnative] | Remove the variable from the publish shell (Step 22). `cmd /c 'set "NoDefaultCurrentDirectoryInExePath=" && "<BuildTools>\VC\Auxiliary\Build\vcvarsall.bat" amd64 > NUL && where link'` shows the fix: it prints only the `link.exe` path ✅[^winnative] |
 | `MSB3030: Could not copy the file "…" because it was not found.` for a file that exists, on Windows | Its path is 260 characters or longer, and long paths are off ✅[^winlab] ✅[^maxpath] | Use a shorter `NUGET_PACKAGES` or project path (Step 17) |
 | A published app's own executable (`./Hello`) fails with `.NET location: Not found`, or a tool from Step 12 prints `You must install .NET to run this application.` ✅[^1] | Homebrew's `/opt/homebrew/bin/dotnet` is a Bash wrapper that sets `DOTNET_ROOT` only for the `dotnet` process it starts ✅[^1]; apps look for that variable to find the installed runtime ✅[^9] | Export `DOTNET_ROOT=/opt/homebrew/Cellar/dotnet/10.0.401/libexec` in the shell, or start the app with `dotnet Hello.dll` |
 
@@ -171,13 +197,15 @@ Delete the probe folders and run `dotnet clean file-based-apps` to remove cached
 - Record the SDK, runtime and language versions next to every captured output (Step 7 prints the last two in one line), because C# features are tied to the target framework.
 - Keep probe folders free of `.csproj` files, or always pass `--file`.
 - On a Windows machine with Smart App Control on, plan for build-only checks: programs and test apps built there, and unsigned downloaded tools, do not start, so record such a check as blocked and quote the error.
+- Before a Native AOT publish on Windows, run the `vswhere` check of Step 21 and make sure the shell does not set `NoDefaultCurrentDirectoryInExePath` (Step 22).
 
 ## Verification status
-- Verified: 82 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 97 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - Lab run, 2026-11-24: macOS 26.1 (arm64), .NET SDK 10.0.401 from the Homebrew `dotnet` formula, runtime 10.0.12, Roslyn 5.9.0; BenchmarkDotNet 0.15.8 and dotnet-counters 10.0.750501 restored into lab folders; Docker Engine 29.8.2 with `mcr.microsoft.com/dotnet/sdk:11.0` (SDK 11.0.100, runtime 11.0.0, Roslyn 5.12.0); the commands and outputs above. [^1]
 - Windows lab run, 2026-12-02: ASUS ROG Strix G512LI laptop, Windows 11 Pro 10.0.26300 x64, Intel Core i7-10750H (6 cores, 12 threads), 31.8 GB of RAM, Smart App Control on; .NET SDK 10.0.401 (runtime 10.0.12, WindowsDesktop 10.0.12, Roslyn 5.9.0) under `%LOCALAPPDATA%\Microsoft\dotnet`; PowerShell 7.6.9 (.NET 10.0.14) from the Microsoft Store; a shell without administrator rights. Packages restored into a lab `NUGET_PACKAGES` folder under `%TEMP%`; `dotnet-trace` 10.0.750501 installed as a global tool; PerfView 4.0.2, Microsoft.TestPlatform 18.12.0 and Chutzpah 4.4.13 downloaded from their official GitHub release or nuget.org; the commands and outputs of Steps 14–19. [^winlab]
+- Windows native rerun, 2026-12-02 to 2026-12-03 (around midnight, UTC+7): the machine of the Windows lab run above after Smart App Control was turned off; the same SDK; Visual Studio Build Tools 2026 18.12.1 with MSVC 14.52.37025, installed by an administrator; the commands and outputs of Steps 18 and 20–22 and the Troubleshooting rows that cite this note. The lab shell had `NoDefaultCurrentDirectoryInExePath` set to `1` in its process environment; neither the user nor the machine environment defines it. [^winnative]
 - [File-based apps](https://learn.microsoft.com/en-us/dotnet/core/sdk/file-based-apps) — Microsoft, living. Rank 1. Backs: available from the .NET 10 SDK; `#:` directives; `dotnet run file.cs -- args`; a project in the folder wins; native AOT on by default and `PublishAot=false`; output and cache folders; `dotnet clean file-based-apps`; concurrent runs; `dotnet project convert`. [^2]
 - [C# language versioning](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-versioning) — Microsoft, living. Rank 1. Backs: C# 14 needs .NET 10, C# 15 needs .NET 11; the default follows the target framework. [^3]
 - [.NET releases index](https://github.com/dotnet/core/blob/main/release-notes/releases-index.json) — .NET team, living. Rank 1. Backs: .NET 11.0.0 released 2026-11-10; .NET 10 latest patch 10.0.15 with SDK 10.0.404; 10.0.12 released 2026-09-08 as a security release, followed by 10.0.13, 10.0.14 and 10.0.15. [^4]
@@ -192,6 +220,9 @@ Delete the probe folders and run `dotnet clean file-based-apps` to remove cached
 - [MSBuild properties for Microsoft.NET.Sdk](https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props) — Microsoft, living. Rank 1. Backs: `UseAppHost=false` turns off the generated executable. [^msbuild-props]
 - [Maximum Path Length Limitation](https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation) — Microsoft, living. Rank 1. Backs: MAX_PATH is 260 characters including the terminating null; long paths need the `LongPathsEnabled` registry value and a long-path-aware app manifest. [^maxpath]
 - [Build apps against Microsoft.NETFramework.ReferenceAssemblies](https://learn.microsoft.com/en-us/dotnet/framework/migration-guide/reference-assemblies) — Microsoft, 2024. Rank 1. Backs: the package replaces a Developer Pack that cannot be installed; SDK-style projects include the reference by default. [^netfx-refasm]
+- [Determine which .NET Framework versions are installed](https://learn.microsoft.com/en-us/dotnet/framework/install/how-to-determine-which-versions-are-installed) — Microsoft, living. Rank 1. Backs: the `Release` value; 533320 is the minimum for .NET Framework 4.8.1. [^netfx-ver]
+- [Native AOT deployment overview](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/) — Microsoft, updated 2026-11-03. Rank 1. Backs: Native AOT on Windows needs Visual Studio's Desktop development with C++ workload. [^native-aot]
+- [NeedCurrentDirectoryForExePathW function](https://learn.microsoft.com/en-us/windows/win32/api/processenv/nf-processenv-needcurrentdirectoryforexepathw) — Microsoft, living. Rank 1. Backs: when `NoDefaultCurrentDirectoryInExePath` exists, `cmd.exe` searches `%PATH%` only instead of `.;%PATH%` for a command without a backslash. [^nocwd]
 - [Auditing package dependencies for security vulnerabilities](https://learn.microsoft.com/en-us/nuget/concepts/auditing-packages) — Microsoft, living. Rank 1. Backs: restore downloads the `VulnerabilityInfo` resource from the audit sources, which default to the package sources. [^7]
 
 ## Related

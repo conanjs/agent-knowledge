@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: dotnet/generics
 status: verified
-applies-to: [".NET 10 (runtime 10.0.12)", "C# 14", "C# 15 (SDK 11.0.100) for the .NET Standard 2.0 case"]
+applies-to: [".NET 10 (runtime 10.0.12)", "C# 14", "C# 15 (SDK 11.0.100) for the .NET Standard 2.0 case", ".NET Framework 4.8.1 on Windows 11 x64 native (Smart App Control off) for the same case"]
 last-verified: 2026-12-02
-last-updated: 2026-12-02
+last-updated: 2026-12-03
 tags: [dotnet, csharp, generics, generic-math, static-abstract, INumber, IAdditionOperators, TSelf, checked-operators, CreateChecked, CreateSaturating, CreateTruncating]
 ranked-sources: true
 ---
@@ -114,7 +114,7 @@ Summing and averaging `int` readings that approach `int.MaxValue`, every value m
 | `int.CreateTruncating(1e20)` | `2147483647`, not wrapped bits ✅[^lab] | The .NET 10 source converts a `double` with a plain `(int)` cast ✅[^src-int32], and floating point-to-integer casts saturate (`NaN` gives 0) since .NET 9 on x86 and x64 too ✅[^fp-to-int]. .NET 8 already clamped values outside the `int` range in its own library code, so `1e20` gave `2147483647` there as well; a `NaN` input fell through to the plain cast ✅[^src-int32-8], whose x86 and x64 result before .NET 9 the breaking-change page calls non-deterministic, with `NaN` giving 0 only from .NET 9 ✅[^fp-to-int] |
 | `Kind<Shape>()` on a `Square` object | `shape` ✅[^lab] | Static dispatch follows the type argument ✅[^interface-kw] |
 | `G.Sum(new object[] { 1, 2 })` | CS0311: `object` is not `INumber<object>` ✅[^lab] | Boxed numbers have no static arithmetic; constraint checking happens at compile time ✅[^constraints] |
-| A `static abstract` or `static virtual` interface member in a library for `netstandard2.0`, compiled as C# 15 | `error CS8919: Target runtime doesn't support static abstract members in interfaces.`, while a non-virtual `public static` method in the same interface compiled and ran on .NET 8.0.34; for `net9.0` the `static abstract` member compiled ✅[^lab11-x64] | C# 15 lifts the runtime requirement for non-virtual static interface members only; `static abstract` and `static virtual` members still need a runtime that supports them ✅[^interface-kw] |
+| A `static abstract` or `static virtual` interface member in a library for `netstandard2.0`, compiled as C# 15 | `error CS8919: Target runtime doesn't support static abstract members in interfaces.`, while a non-virtual `public static` method in the same interface compiled and ran on .NET 8.0.34; for `net9.0` the `static abstract` member compiled ✅[^lab11-x64]. The non-virtual method also ran on .NET Framework 4.8.1, whose runtime reports no default interface implementations, natively on Windows 11 x64 ✅[^winnative] | C# 15 lifts the runtime requirement for non-virtual static interface members only; `static abstract` and `static virtual` members still need a runtime that supports them ✅[^interface-kw] |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -131,11 +131,12 @@ Summing and averaging `int` readings that approach `int.MaxValue`, every value m
 - Remember that static interface members follow the type argument, never the object's run-time type.
 
 ## Verification status
-- Verified: 47 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 48 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64) where every behaviour marked with this note ran on 2026-11-24. [^lab]
 - `dotnet/platform/csharp-and-dotnet-versions.md` (C# 15 features table) — the 2026-12-02 run of SDK 11.0.100 (Roslyn 5.12.0) in the linux/amd64 `mcr.microsoft.com/dotnet/sdk:11.0` image: an `IMeasurement` interface in a library for `netstandard2.0` or `net9.0` at `LangVersion=15`, with `static abstract` and `static virtual` variants, the apps run in `mcr.microsoft.com/dotnet/runtime:8.0` (8.0.34); x64, Linux containers on Windows 11 (Intel Core i7-10750H), where the macOS lab ran arm64. [^lab11-x64]
+- `dotnet/platform/csharp-and-dotnet-versions.md` (C# 15 features table, .NET Framework row) — the same `netstandard2.0` library at `LangVersion=15` with a `net48` app, both built in that image on 2026-12-02 and run natively on the Windows 11 x64 host after Smart App Control was turned off, labelled "Windows 11 x64 native (Smart App Control off)": .NET Framework 4.8.1 (`.NET Framework 4.8.10008.0`), `RuntimeFeature.IsSupported("DefaultImplementationsOfInterfaces")` `False`, output `IMeasurement.ToMeters(250) = 2.5 m`. [^winnative]
 - [Generic math](https://learn.microsoft.com/en-us/dotnet/standard/generics/math) — Microsoft, living. Rank 1. Backs: the `System.Numerics` interfaces and their members; built-in types implement `INumber<T>`; `Create*` semantics and the floating-point case; operator interfaces; checked operators in the interfaces. [^math]
 - [Explore static virtual members in interfaces](https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/interface-implementation/static-virtual-interface-members) — Microsoft, living. Rank 1. Backs: `static abstract` versus `static virtual`; a `Point<T>` that needs only the addition interfaces. [^svim]
 - [interface (C# reference): static abstract and virtual members](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/interface) — Microsoft, living. Rank 1. Backs: all member kinds except fields; compile-time resolution; the self-referencing constraint on `INumber<T>`; the compile-time type decides; from C# 15, non-virtual static members no longer need runtime support for default interface implementations, while `static abstract` and `static virtual` members still do. [^interface-kw]

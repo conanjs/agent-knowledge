@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: dotnet/app-model
 status: verified
-applies-to: [".NET 10 (runtime 10.0.12) with the Microsoft.AspNetCore.App shared framework", "macOS 26.1 arm64; HybridCache also on x64, Linux container on Windows 11", "C# 14", "Microsoft.Extensions.Caching.Hybrid 10.11.1"]
+applies-to: [".NET 10 (runtime 10.0.12) with the Microsoft.AspNetCore.App shared framework", "macOS 26.1 arm64; HybridCache also on x64, Linux container on Windows 11", "HybridCache: Windows 11 x64 native (Smart App Control off)", "C# 14", "Microsoft.Extensions.Caching.Hybrid 10.11.1"]
 last-verified: 2026-12-02
-last-updated: 2026-12-02
+last-updated: 2026-12-03
 tags: [dotnet, csharp, caching, imemorycache, memorycache, hybridcache, idistributedcache, output-caching, cache-stampede, sizelimit, sliding-expiration, cache-invalidation, tags]
 ranked-sources: true
 ---
@@ -74,6 +74,7 @@ Four kinds of actor take part:
      - A mutable class came back as a different instance on each read, and a change to one copy (`N = 500`) did not reach the next read (`N = 1`).
      - A sealed `[ImmutableObject(true)]` class came back as the same instance ✅[^lab].
      - The x64 run gave both results again ✅[^x64].
+   - **Windows native.** The same `hybrid.cs`, run natively on the Windows 11 host with Smart App Control off, printed every line of the x64 container run unchanged: 8, 8 and 1 factory runs, an empty distributed store, 1 then 2 runs around `RemoveByTagAsync`, the same limits and key results, and the same copy behaviour ✅[^winnative].
 9. **Output caching.**
    - **Default policy.** Only 200 responses to `GET` or `HEAD` are cached. Responses that set cookies and responses to authenticated requests are not ✅[^output].
    - **Key and expiry.** The key includes the scheme, host, port, path and query string, and the default expiry is one minute ✅[^output].
@@ -126,12 +127,13 @@ A product page loads a 200 ms query, and eight requests miss the key at the same
 - Check the output cache's default policy before expecting `.CacheOutput()` to cache authenticated or non-GET traffic.
 
 ## Verification status
-- Verified: 77 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 78 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK (software development kit) 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64). Every behaviour marked with this note ran there on 2026-12-01: the file-based app `cache.cs` (web SDK, with `Microsoft.Extensions.Caching.Hybrid` 10.11.1 restored into the lab's `NUGET_PACKAGES` folder, Step 11) and its Kestrel endpoint on a loopback port. Outputs are quoted in each section. [^lab]
 - `dotnet/lab-setup.md` — re-run on 2026-12-02 of the `Lazy<Task<int>>` race: 8 `Task.Run` callers call `GetOrCreate` on one new `MemoryCache` key, each factory returns a `Lazy` whose task waits 200 ms, repeated 10 times per runtime. On .NET SDK 10.0.404 (runtime 10.0.15, macOS 26.1 arm64) the `Lazy` ran 8, 1, 1, 1, 2, 1, 2, 1, 1 and 4 times; in `mcr.microsoft.com/dotnet/sdk:11.0` (runtime 11.0.0, linux/arm64, `--network none`) 1, 1, 1, 1, 1, 1, 2, 1, 2 and 1 times. A plain `GetOrCreate` factory ran 8 times in every round on both. [^rerun]
 - `dotnet/lab-setup.md` (Step 13's container method), x64 re-run on 2026-12-02 of the `HybridCache` part of the lab — a new file-based app `hybrid.cs` (web SDK, `Microsoft.Extensions.Caching.Hybrid` 10.11.1, `AddMemoryCache`, `AddDistributedMemoryCache` and `AddHybridCache` in one service collection), built with `-c Release` in `mcr.microsoft.com/dotnet/sdk:10.0.401` (SDK 10.0.401, runtime 10.0.12, Ubuntu 24.04.5, linux/amd64): x64, Linux container on Windows 11 Pro 10.0.26300 (Docker Desktop 29.9.2) on an Intel Core i7-10750H, where the macOS lab ran arm64. Output: `IMemoryCache.GetOrCreate: factory ran 8 times`, `GetOrCreateAsync: factory ran 8 times`, `HybridCache.GetOrCreateAsync: factory ran 1 times, results 7,7,7,7,7,7,7,7`; `IDistributedCache.Get("h") is null: True; distributed store entry count: 0`; tag factory runs 1 before and 2 after `RemoveByTagAsync("product")`; `MaximumPayloadBytes=1048576 MaximumKeyLength=1024`; 2,000-character key: 2 factory runs, 1,024-character key: 1; mutable class: `same instance=False, second read N=1`; sealed `[ImmutableObject(true)]` class: `same instance=True`. The output-caching endpoint and the other `IMemoryCache` checks were not re-run. [^x64]
+- `dotnet/lab-setup.md` Windows section (Steps 20–22), native rerun on 2026-12-02 to 2026-12-03 (around midnight, UTC+7): the same `hybrid.cs`, run with `dotnet run -c Release hybrid.cs` on the Windows 11 Pro 10.0.26300 x64 host (Intel Core i7-10750H) after Smart App Control was turned off, labelled "Windows 11 x64 native (Smart App Control off)"; SDK 10.0.401, runtime 10.0.12, `Microsoft.Extensions.Caching.Hybrid` 10.11.1 from nuget.org. Its output matched the x64 entry above line for line, apart from the OS name. [^winnative]
 - [Cache in-memory in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/performance/caching/memory) — Microsoft, updated 2026-10-28. Rank 1. Backs: no memory-pressure limit; `SizeLimit` rules; sliding plus absolute expiration; no expiration timer; `GetOrCreate` not atomic and the `HybridCache` fix; references, not copies. [^memory]
 - [MemoryCacheExtensions.cs, release/10.0](https://github.com/dotnet/runtime/blob/release/10.0/src/libraries/Microsoft.Extensions.Caching.Abstractions/src/MemoryCacheExtensions.cs) — .NET runtime team, 2025. Rank 1. Backs: How it works 2 (`GetOrCreate` calls its own factory on a miss, stores the result and returns that same result, not the stored entry). [^cache-ext-src]
 - [HybridCache library in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/performance/caching/hybrid) — Microsoft, updated 2026-10-06. Rank 1. Backs: stampede protection per instance; L1 and L2 and the `AddDistributedMemoryCache` exclusion; tags as logical invalidation; payload and key limits; instance reuse for sealed immutable types; other servers' L1. [^hybrid]

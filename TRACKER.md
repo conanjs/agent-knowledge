@@ -12,9 +12,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-19 dotnet: run the Windows-only checks
 - status: open
 - priority: low
-- next: Windows run 2026-12-02 done what it could (WPF WeakEventManager via pwsh 7.6.9, net48 MTP build, Windows section in lab-setup.md). Still blocked: on a Windows machine where Smart App Control is off (V decides) run the net48 MTP test app, a VSTest run with a JavaScript adapter (Chutzpah 4.4.13 is unsigned; Microsoft.JavaScript.UnitTest needs V to accept its licence) and the C# WPF WeakEventManager probe; Microsoft Fakes needs a licensed Visual Studio Enterprise installed by an admin
+- next: Native run 2026-12-02/03 with Smart App Control off done (net48 MTP app passed, C# WPF WeakEventManager probe matched the PowerShell one, VSTest + Chutzpah 4.4.13 ran with the Phantom engine; see dotnet/tooling/testing.md). Left: Microsoft Fakes needs a licensed Visual Studio Enterprise (machine has Build Tools 2026 only); the Microsoft.JavaScript.UnitTest adapter needs V to accept its licence; Chutzpah's JsDom engine fails under VSTest only ('Received exit code of 2'), cause not found
 - from: 2026-11-24
-- updated: 2026-12-02
+- updated: 2026-12-03
 - note: Requires: Windows 11 (machine or VM), .NET SDK 10, .NET Framework 4.8 developer pack, Visual Studio Enterprise 17.11 or later for Fakes; a Windows section in dotnet/lab-setup.md; V's OK for those installs. Not possible on the macOS lab.
 
 ### T-21 dotnet: HttpClient behind a slow DNS server, and the resilience rate limiter under load
@@ -240,16 +240,16 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-90 dotnet SIMD: measure AVX-512 on an x64 CPU that has it
 - status: open
 - priority: low
-- next: The AVX2 half ran on 2026-12-02 (Intel i7-10750H, which has no AVX-512, in a Linux container; see performance/simd-and-vectorization.md, reference x64). Rebuild simd.cs, count.cs and pnse.cs from that reference entry, run them on a CPU with AVX-512 with and without its .NET 10 disable switch, and add the rows next to the x64 AVX2 ones
+- next: Native Windows x64 timings recorded 2026-12-03 (wave B, run-phase2-native.ps1 alone on a quiet machine) next to the container x64 and M2 rows in performance/simd-and-vectorization.md. Still open: the AVX-512 half; the i7-10750H has no AVX-512, so rebuild simd.cs, count.cs and pnse.cs on a CPU with AVX-512, run with and without its .NET 10 disable switch, and add those rows
 - from: 2026-12-01 · 2026-12-01 · f4a6c0b
-- updated: 2026-12-02
+- updated: 2026-12-03
 
 ### T-91 dotnet: re-run timing claims on a quiet macOS arm64 machine
 - status: open
 - priority: low
-- next: The quiet x64 run is recorded next to the M2 values (2026-12-02, Linux container on Windows 11). Re-run the BenchmarkDotNet suite of best-practices/performance-strings-and-collections.md and the timing probes of the signaling, expression-trees and SIMD docs on the M2 at a load average below 2, and update the M2 ranges
+- next: Native Windows x64 rows recorded 2026-12-03 for the BenchmarkDotNet suite (best-practices/performance-strings-and-collections.md) and the signaling, expression-trees and SIMD probes. Still open: re-run the same suite and probes on the M2 at a load average below 2 and update the M2 ranges
 - from: 2026-12-01 · 2026-12-01 · f4a6c0b
-- updated: 2026-12-02
+- updated: 2026-12-03
 
 ### T-92 dotnet KB: ADO.NET and data access doc
 - status: open
@@ -535,18 +535,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - priority: low
 - next: Write knowledge/go/tooling/integration-test-coverage.md (how-to). Gap: Today one row in go-command-and-build-reference.md mentions GOCOVERDIR. Teams that test the real binary (CLI or e2e tests) need the three-step flow: go build -cover with -coverpkg, run with GOCOVERDIR, then go tool covdata percent/textfmt/merge. They also need the trap that data is lost on unrecovered panics and fatal signals. Next: Read go.dev/doc/build-cover and go help testflag/buildflag. Lab in golang:1.27.4: build a two-package CLI with -cover and -coverpkg, run it 3 times with different flags into one GOCOVERDIR, check that one covmeta and 3 covcounters files exist, then run covdata percent, textfmt into go tool cover -func, and merge two directories. Show that a run ending in panic writes no counters, that os.Exit(1) does write them, and that GOCOVERDIR unset prints a warning. Sources opened in the 2026-12-02 topic survey: https://go.dev/doc/build-cover
-- from: 2026-12-02
-
-### T-148 dotnet: native Windows runs once Smart App Control allows locally built code
-- status: open
-- priority: normal
-- next: V decides on Smart App Control on the Windows lab machine. Then natively rerun the blocked checks: the xUnit lab and the probes, the GC Windows row, `dotnet test` / `dotnet watch` in MTP mode, the netstandard2.0 library on .NET Framework 4.8.1, the net48 MTP app, and the C# WPF WeakEventManager probe. Also run D:\Company\labs-windows\dotnet-timing\run-phase2.ps1 natively, and add native Windows x64 rows next to the container rows.
-- from: 2026-12-02
-
-### T-149 dotnet: Native AOT test executables on Windows
-- status: open
-- priority: low
-- next: With V's OK, an administrator installs Visual Studio Build Tools with the Desktop development with C++ workload. Then publish the MsAot and TUnitAot projects with `-r win-x64`, run them, and record the results in dotnet/tooling/testing.md.
 - from: 2026-12-02
 
 ### T-150 JS/V8: re-synthesize the best-practice docs derived from the updated V8 deep dives
