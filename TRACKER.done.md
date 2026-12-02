@@ -4,6 +4,20 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-149 dotnet: Native AOT test executables on Windows
+- status: done
+- priority: low
+- next: With V's OK, an administrator installs Visual Studio Build Tools with the Desktop development with C++ workload. Then publish the MsAot and TUnitAot projects with `-r win-x64`, run them, and record the results in dotnet/tooling/testing.md.
+- from: 2026-12-02
+- closed: 2026-12-03 · Done 2026-12-03: Visual Studio Build Tools 2026 18.12.1 (MSVC 14.52.37025); MsAot.exe (19,160,064 bytes) and TUnitAot.exe (21,511,680 bytes) published with -r win-x64 ran 5 tests, 1 failed, exit 2, as on Linux; publish needed NoDefaultCurrentDirectoryInExePath removed from the shell (MSB3073 otherwise); recorded in dotnet/tooling/testing.md and lab-setup.md Steps 20-22
+
+### T-148 dotnet: native Windows runs once Smart App Control allows locally built code
+- status: done
+- priority: normal
+- next: V decides on Smart App Control on the Windows lab machine. Then natively rerun the blocked checks: the xUnit lab and the probes, the GC Windows row, `dotnet test` / `dotnet watch` in MTP mode, the netstandard2.0 library on .NET Framework 4.8.1, the net48 MTP app, and the C# WPF WeakEventManager probe. Also run D:\Company\labs-windows\dotnet-timing\run-phase2.ps1 natively, and add native Windows x64 rows next to the container rows.
+- from: 2026-12-02
+- closed: 2026-12-03 · Done 2026-12-02/03, Windows 11 x64 native (Smart App Control off), SDK 10.0.401 / runtime 10.0.12: xUnit lab and probes, HybridCache, TensorPrimitives (simd.cs), FakeTimeProvider, GC DATAS on/off (12 CPUs and DOTNET_PROCESSOR_COUNT=8), dotnet test and dotnet watch test in MTP mode, netstandard2.0 C# 15 statics on .NET Framework 4.8.1, net48 MTP app, C# WPF probe; all matched the container/PowerShell runs; recorded in the dotnet docs with [^winnative]. Native timing run prepared as run-phase2-native.ps1 (T-90/T-91)
+
 ### T-105 Knowledge tools: evaluate-research scenarios fail on Windows
 - status: done
 - next: Fix the backslash paths
