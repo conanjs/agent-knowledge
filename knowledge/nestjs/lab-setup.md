@@ -88,7 +88,7 @@ Terms used below:
 | The application answers | `node dist/probe-smoke.js` | `200 {"msg":"hello"}` ✅[^lab] |
 | PostgreSQL is up | `docker exec nestlab-pg psql -U postgres -d lab -tAc 'select version()'` | `PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on <arch>-…`: `aarch64-unknown-linux-gnu` on the arm64 lab host ✅[^lab], `x86_64-pc-linux-gnu` on x86-64 ✅[^rerun] |
 
-The probes behind each `nestjs/` doc, all run on 2026-12-01 ✅[^lab]; only `probe-smoke` (Step 3) is published, and each doc below describes its own probe's setup and output. The review of 2026-12-02 rebuilt these probes from those descriptions; the rebuilds, their outputs from Linux containers and from a native Windows run, and a script that runs them are in `research/nestjs/review-lab-2026-12-02/` ✅[^native]:
+The probes behind each `nestjs/` doc, all run on 2026-12-01 ✅[^lab]; only `probe-smoke` (Step 3) is published, and each doc below describes its own probe's setup and output. The review of 2026-12-02 rebuilt these probes from those descriptions (the `probe-version-column` checks are in `probe-db-guards` and `sync/probe-version-sql`); the rebuilds, their outputs from Linux containers and from a native Windows run, and a script that runs them are in `research/nestjs/review-lab-2026-12-02/` ✅[^native]:
 
 | Probe | What it shows | Used by |
 |---|---|---|

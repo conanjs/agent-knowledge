@@ -54,7 +54,7 @@ Counts: 6 applied (two of them also extended), 2 extended, 2 unchanged.
 - **Finding:** every `[^lab]` in `knowledge/nestjs/` points at `lab-setup.md`, but no probe source or output was committed. The fix passes could not edit `research/`, so they added a text fallback that names this gap.
 - **Fact:** the original 2026-12-01 macOS probes were not kept, so they cannot be published.
 - **Done:** the four review groups' rebuilds, plus this pass's new probes, are now in `research/nestjs/review-lab-2026-12-02/`:
-  - `sync/`, `concurrency/`, `fundamentals/`, `overview/` and `followup/`, each with its pinned `package.json` and `tsconfig.json`, `src/`, `out/linux-amd64/` (the review, fix and verify container outputs) and `out/windows-native/` (this pass);
+  - `sync/`, `concurrency/`, `fundamentals/`, `overview/` and `followup/`, each with its pinned `package.json` and `tsconfig.json`, `src/`, `out/linux-amd64/` (the review, fix and verify container outputs; `followup/` has none, because its probes are new in this pass) and `out/windows-native/` (this pass);
   - a `run-probes.ps1` that runs every non-timing probe of a group;
   - a README with the versions, the probe → doc map, how to run, the native-vs-container comparison and the timing commands.
 - **Changes to the copies:**
@@ -194,3 +194,16 @@ Run times are not measured. From the request counts, expect a few seconds for th
   - i: the Windows results are scoped to "a native Windows run", Node.js 24.22.1, NestJS 12.6.3, and the default or the passed signal list.
   - j: the "`SIGINT` does" sentence is narrowed in the same item (Ctrl+C runs the hooks, while `subprocess.kill('SIGINT')` does not).
   - `--urls` was not run over the whole knowledge base; the new and changed URLs were checked one by one.
+
+## Verify pass (2026-12-02)
+
+A fresh check of this pass's commit, on the same machine:
+- **Sources** re-read at the pinned refs: `nest-application-context.ts` v12.6.3 (lines 307–319 and 405–442), `shutdown-signal.enum.ts` v12.6.3, `schedule.explorer.ts` and `scheduler.orchestrator.ts` 12.0.4, the Lifecycle Events page at ec4a9e1 and master (identical), Node.js v24.22.1 `process.md` (and the live v24 page), PostgreSQL 17 `transaction-iso.html`. Each says what the docs cite it for.
+- **Probes** re-run natively from a fresh `npm install` of the committed lab (Node 24.22.1, `postgres:17.12` with the digest above): `followup/` (all three), the five `send-console-ctrl.ps1` cases, `fundamentals/` `lifecycle`, `nohooks`, `extra-listener` and `v-cron`, `sync/probe-cron-scoped`, `concurrency/probe-db-guards`, and `lab-setup.md` Steps 1–4 in an empty folder. Every result the docs state was reproduced.
+- **Fixed:**
+  - `lifecycle-events.md` How it works 6: under `useProcessExit: true` Nest calls `process.exit(0)` instead of re-sending `SIGBREAK`; the sentence read as if it re-sent in both cases. It now cites `[^src-context]` too.
+  - `lifecycle-events.md` listener row: the probe counted only `SIGTERM` listeners after `close()`, so "removed every listener" now cites `[^src-context]` (which removes every signal listener it added) and gives the measured 12 → 0.
+  - `replicas-and-scheduled-jobs.md` `[^native]`: "the same results as the container re-run" was not true of the counts tied to a time window (throwing job 2 runs against 3; +1,400 ms skew 9 runs against 10); it now says so.
+  - `lab-setup.md`: no `probe-version-column` was rebuilt under that name; the sentence now names where its checks are.
+  - This record, finding 2: `followup/` has no `out/linux-amd64/`.
+- Claim counts unchanged: the fixes changed wording and footnotes, not the number of ✅.
