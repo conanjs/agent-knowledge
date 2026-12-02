@@ -2,11 +2,11 @@
 schema: deep-dive/v1
 topic: go/concurrency
 status: verified
-applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), linux/arm64 in the golang:1.27.4 image on an Apple M2 (8 cores), GOMAXPROCS 8", "golang.org/x/sync v0.25.0, golang.org/x/time v0.16.0", "timings: one shared, busy machine; ratios hold for this setup only", "review re-run 2026-12-02: golang:1.27.4, linux/amd64 container on an Intel i7-10750H (6 cores), shared host; directions only"]
-last-updated: 2026-12-02
-last-verified: 2026-12-02
+applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), linux/arm64 in the golang:1.27.4 image on an Apple M2 (8 cores), GOMAXPROCS 8", "golang.org/x/sync v0.25.0, golang.org/x/time v0.16.0", "timings: one shared, busy machine; ratios hold for this setup only", "review re-run 2026-12-02: golang:1.27.4, linux/amd64 container on an Intel i7-10750H (6 cores), shared host; directions only", "native re-run 2026-12-03: Windows 11 x64 native (Smart App Control off), Go 1.27.4 windows/amd64, Intel i7-10750H, quiet machine; §4.1, §4.2, §4.3, §4.7 queue, §4.8, §4.9, §4.12 and the §6.1 defer row"]
+last-updated: 2026-12-03
+last-verified: 2026-12-03
 synthesized-into:
-  - { path: go/best-practices/concurrency-and-synchronization.md, on: 2026-12-02 }
+  - { path: go/best-practices/concurrency-and-synchronization.md, on: 2026-12-03 }
 tags: [go, golang, synchronization, mutex, rwmutex, starvation, semaphore, channels, hchan, select, sync-map, sync-pool, atomic, read-copy-update, sharding, false-sharing, deadlock, cond, rate-limiting, worker-pool]
 ranked-sources: true
 ---
@@ -14,7 +14,7 @@ ranked-sources: true
 # Go synchronization deep dive: inside the primitives, what they cost, and a recipe per problem
 
 ## Summary
-**TL;DR:** Go's `sync` primitives are built from the same few mechanisms: an atomic instruction for the fast path, a short spin (in `Mutex`), and parking the goroutine when it must wait, through a runtime semaphore keyed by address for `Mutex`, `RWMutex` and `WaitGroup` ✅[^mutex-src] ✅[^sema-src]; a channel send or receive is always a runtime call, and a blocking one takes the channel's own lock (which also spins briefly) and, when it must wait, parks on the wait queues inside the channel ✅[^chan-src] ✅[^spinbit-src]. What a primitive costs depends far more on how many goroutines touch the same memory than on the primitive: in the lab one shared atomic counter took 4.4 ns per increment on 1 CPU and 19 ns on 8, while per-goroutine counters merged at the end stayed near 1 ns, and a channel-owned counter took 128 to 164 ns ✅[^lab]. The cheapest correct design shares nothing on the hot path (sharding, read-copy-update with `atomic.Pointer`, batching), and the right primitive is chosen by problem, not by habit.
+**TL;DR:** Go's `sync` primitives are built from the same few mechanisms: an atomic instruction for the fast path, a short spin (in `Mutex`), and parking the goroutine when it must wait, through a runtime semaphore keyed by address for `Mutex`, `RWMutex` and `WaitGroup` ✅[^mutex-src] ✅[^sema-src]; a channel send or receive is always a runtime call, and a blocking one takes the channel's own lock (which also spins briefly) and, when it must wait, parks on the wait queues inside the channel ✅[^chan-src] ✅[^spinbit-src]. What a primitive costs depends far more on how many goroutines touch the same memory than on the primitive: in the lab one shared atomic counter took 4.4 ns per increment on 1 CPU and 19 ns on 8, while per-goroutine counters merged at the end stayed near 1 ns, and a channel-owned counter took 128 to 164 ns ✅[^lab]. A quiet native Windows run on an Intel CPU kept those directions but changed the order of designs in several examples (read-write locks, `sync.Map`, CAS loops, batching), so the order, too, belongs to the machine ✅[^native]. The cheapest correct design shares nothing on the hot path (sharding, read-copy-update with `atomic.Pointer`, batching), and the right primitive is chosen by problem, not by habit.
 **Use this when:** you choose between a mutex, a read-write lock, an atomic, a channel, `sync.Map`, sharding or a worker pool; a profile shows lock contention; you debug a deadlock, a lost wake-up or tail latency on a lock; you want to know what `sync.Mutex` does under contention.
 **Depth:** the layers from user code to the scheduler; `Mutex` normal and starvation modes with the constants of the Go 1.27.4 source; `RWMutex`, `WaitGroup`, `Once`, `Cond`, channels and `select`, `sync.Map`, `sync.Pool`, atomics down to arm64 instructions; twelve measured examples (counters, read-mostly maps, a read-write crossover, lock wait under contention, locks across I/O, lock-order deadlocks, broadcast and condition loops, tiny tasks, channel buffers, rate limiting, contention profiles, configuration swaps); a reference table per primitive; popular beliefs checked against the measurements.
 
@@ -153,6 +153,8 @@ The source states the trade-off: normal mode is "considerably better" for throug
 
 Every example ran on 2026-12-01 in the `golang:1.27.4` image (linux/arm64, GOMAXPROCS 8, `go 1.27.4` in `go.mod`) on an Apple M2 laptop with 8 cores that was running other jobs; the one-minute load average was 4.7 to 15.7 during the runs ✅[^lab]. Benchmarks ran with `-count 10` and were compared with benchstat (`golang.org/x/perf` `v0.0.0-20261117185222-4febdb082b2c`), whose `±` is the spread of the 10 runs ✅[^lab]. The lab programs and raw outputs are not published; each example below gives the core lines of its program and the measured results. Read the ratios, not the absolute nanoseconds: on another machine the numbers move, and even the order of two designs can change with the machine: on an x86-64 re-run `RWMutex` beat `Mutex` for one-integer reads on 8 CPUs, and `sync.Map` beat a single `Mutex` at 50% reads ✅[^rerun]. With `b.RunParallel`, ns/op is wall time divided by all operations of all goroutines, so with 8 goroutines a perfect design gets 8 times cheaper.
 
+**Native Windows re-run on a quiet machine.** On 2026-12-03 the timed examples §4.1, §4.2, §4.3, §4.7 (queue throughput), §4.8, §4.9 and §4.12, and the `defer` row of §6.1, ran again on Windows 11 x64 native (Smart App Control off), Go 1.27.4 `windows/amd64`, Intel i7-10750H (6 cores, 12 threads), with nothing else running: processor time was 9 to 13% and the processor queue 0 to 0.2 before each group (Windows has no load average) ✅[^native]. The programs were rebuilt from this section's descriptions, so a design the section does not fully describe (the queue of §4.7, the writer of §4.12) may differ from the original. Each subsection below gives those medians of 10 runs after the Apple M2 ones and lists where the order of the designs changed.
+
 ### 4.1 One shared counter, seven designs
 
 Each design counts `b.N` increments made by GOMAXPROCS goroutines, and the benchmark fails if an update is lost ✅[^lab].
@@ -184,6 +186,20 @@ Medians of 10 runs ✅[^lab]. What it shows:
 - The channel-owned counter was the slowest at every CPU count, with a spread of up to ±137% ✅[^lab]: each increment is a full handoff between goroutines.
 - No design allocated ✅[^lab].
 
+Windows 11 x64 native, quiet machine, medians of 10 runs ✅[^native]:
+
+| Design | 1 CPU | 2 CPUs | 4 CPUs | 8 CPUs |
+|---|---|---|---|---|
+| `Mutex` | 12.3 ns | 15.8 ns | 26.9 ns | 40.8 ns |
+| `atomic.Int64.Add` | 6.07 ns | 13.8 ns | 17.0 ns | 18.8 ns |
+| CAS loop | 7.96 ns | 33.5 ns | 62.6 ns | 92.7 ns |
+| Channel to an owner goroutine | 210 ns | 289 ns | 327 ns | 403 ns |
+| Shards 8 bytes apart | 6.32 ns | 15.2 ns | 17.7 ns | 18.7 ns |
+| Shards 128 bytes apart | 6.31 ns | 3.46 ns | 1.88 ns | 1.24 ns |
+| Local count, merged once | 1.47 ns | 0.77 ns | 0.41 ns | 0.24 ns |
+
+Same on Windows: every design that writes one shared word got slower with each CPU added, the atomic stayed cheaper than the mutex (1.1 to 2.2 times), shards 8 bytes apart were no better than one atomic, and the channel was the slowest at every CPU count, 10 to 18 times the mutex ✅[^native]. Different on Windows: the CAS loop was cheaper than the mutex only on 1 CPU and retried far more (0.80, 1.56 and 2.69 times per increment on 2, 4 and 8 CPUs, against 0.14, 0.31 and 0.78); padded shards gained more, 4.0 to 15.2 times cheaper than one atomic on 2 to 8 CPUs; and local counts kept getting cheaper up to 8 CPUs ✅[^native].
+
 ### 4.2 A read-mostly map at 50, 90, 99 and 100% reads
 
 1,024 integer keys; writes overwrite existing keys. Designs: one `Mutex` around a map, one `RWMutex` around a map, `sync.Map`, and 64 shards of mutex plus map, each shard padded to 128 bytes ✅[^lab].
@@ -200,6 +216,20 @@ Medians of 10 runs ✅[^lab]. What it shows:
 - `sync.Map` won only when writes were rare or absent (99% and 100% reads) — its documented "written once, read many times" case ✅[^lab] ✅[^sync-pkg].
 - On the Apple M2 lab, `RWMutex` with 100% reads (69.7 ns) was slower than with 99% reads (12.2 ns) and slower than a plain `Mutex` ✅[^lab]. Each `RLock`/`RUnlock` writes the shared reader count (§3.2), so with a one-line critical section the readers fight over that one cache line; this one result is noisy and is a reason to measure, not a rule.
 
+Windows 11 x64 native, quiet machine, 8 CPUs, medians of 10 runs ✅[^native]:
+
+| Reads | `Mutex` | `RWMutex` | `sync.Map` | 64 shards |
+|---|---|---|---|---|
+| 50% | 71.4 ns | 72.9 ns | 32.3 ns | 19.2 ns |
+| 90% | 64.3 ns | 113.5 ns | 12.8 ns | 16.0 ns |
+| 99% | 59.1 ns | 96.3 ns | 8.1 ns | 15.2 ns |
+| 100% | 58.1 ns | 50.8 ns | 6.8 ns | 14.1 ns |
+
+On 1 CPU the plain `Mutex` map was again among the fastest (22.8 to 24.5 ns) and `sync.Map` the slowest (30.6 to 88.7 ns) ✅[^native]. The order changed in three places on Windows ✅[^native]:
+- At 50% reads `sync.Map` was the second fastest, 2.2 times cheaper than one `Mutex`, as in the x86-64 container re-run; the shards stayed the fastest, 3.7 times cheaper than one mutex.
+- `sync.Map` already won at 90% reads, not only at 99 and 100%.
+- `RWMutex` was the slowest design at 90% and 99% reads (113.5 and 96.3 ns), slower than at 100% (50.8 ns), where it beat the plain `Mutex`. On the M2 it was the opposite: fast at 90 and 99%, slow at 100%. Which mix hurts `RWMutex` depends on the machine.
+
 ### 4.3 Where `RWMutex` starts to beat `Mutex`
 
 100% reads; the read critical section sums `cs` integers ✅[^lab].
@@ -212,6 +242,17 @@ Medians of 10 runs ✅[^lab]. What it shows:
 | 4,096 integers | 1,499 ns | 314 ns | `RWMutex` 4.8× faster |
 
 On 1 CPU the two were equal within 4% ✅[^lab]. On the Apple M2 lab, `RWMutex` paid for itself only when readers really overlapped: several CPUs and a read section long enough (here between 16 and 256 integer additions) that holding it outweighed the shared reader-count write. On an x86-64 re-run (Intel i7-10750H, shared machine, so directions only) `RWMutex` was faster than `Mutex` on 8 CPUs at 1, 16 and 256 integers, about 2.6 times for one integer ✅[^rerun]: the crossover depends on the CPU, so measure it on the hardware that runs the code.
+
+The quiet native Windows run on the same Intel CPU confirmed the x86-64 direction ✅[^native]:
+
+| Critical section | `Mutex`, 8 CPUs | `RWMutex`, 8 CPUs | Ratio |
+|---|---|---|---|
+| 1 integer | 46.3 ns | 39.0 ns | `RWMutex` 1.2× faster |
+| 16 integers | 54.7 ns | 39.0 ns | `RWMutex` 1.4× faster |
+| 256 integers | 150 ns | 41.9 ns | `RWMutex` 3.6× faster |
+| 4,096 integers | 1,694 ns | 312 ns | `RWMutex` 5.4× faster |
+
+On 1 CPU the two were within 2% up to 16 integers, and `RWMutex` was 7 to 9% slower at 256 and 4,096 ✅[^native]. So on 8 CPUs `RWMutex` already won at one integer on this Intel CPU, while on the Apple M2 the crossover was between 16 and 256.
 
 ### 4.4 Lock wait under contention: starvation mode bounds the tail
 
@@ -265,7 +306,7 @@ Two goroutines take locks `a` then `b` and `b` then `a` in loops ✅[^lab].
 
 **A bounded queue with `Cond`, consumers using `if` instead of `for`.** `Put` calls `Broadcast`, so several consumers wake for one item. Over five trials of 20,000 items, consumers written `if empty { Wait() }` woke up to an empty queue 25, 4, 3, 31 and 9 times; with `for empty { Wait() }` the count was 0 in every trial ✅[^lab]. In real code the next line, `items[0]`, would panic with an index out of range.
 
-**Throughput of the same bounded queue (capacity 64), `Cond` against a buffered channel, 8 CPUs:** with 1 producer and 1 consumer `Cond` took 21.3 ns per item and the channel 30.8 ns; with 4 pairs `Cond` took 110.6 ns and the channel 35.4 ns ✅[^lab]. The channel scaled better as goroutines were added.
+**Throughput of the same bounded queue (capacity 64), `Cond` against a buffered channel, 8 CPUs:** with 1 producer and 1 consumer `Cond` took 21.3 ns per item and the channel 30.8 ns; with 4 pairs `Cond` took 110.6 ns and the channel 35.4 ns ✅[^lab]. The channel scaled better as goroutines were added. On Windows 11 x64 native (quiet machine, 8 CPUs), a rebuilt queue whose `Put` and `Get` both call `Broadcast` on one `Cond` was faster than the channel in both cases: 69.7 against 85.1 ns per item with 1 pair, 152.4 against 168.0 ns with 4 pairs ✅[^native]. The 4-pair order is reversed from the M2 run; since the original queue is not published, this may come from the queue's design as much as from the machine, so measure your own queue.
 
 ### 4.8 10,000 tiny tasks
 
@@ -281,6 +322,18 @@ Each task sums 16 integers ✅[^lab].
 
 ✅[^lab]. For work this small, starting a goroutine cost about 40 times the work itself, and `SetLimit` did not help because it still starts one goroutine per task. Batching brought the cost back to the sequential level; with this little work per task, 8 CPUs could not beat one CPU.
 
+Windows 11 x64 native, quiet machine, medians of 10 runs ✅[^native]:
+
+| Design | Per task, 1 CPU | Per task, 8 CPUs | Allocations per 10,000 tasks |
+|---|---|---|---|
+| Sequential loop | 8.05 ns | 7.62 ns | 0 |
+| One goroutine per task (`wg.Go`) | 593.4 ns | 289.4 ns | 20,001 (391 KiB) |
+| `errgroup` with `SetLimit(GOMAXPROCS)` | 529.5 ns | 564.8 ns | 20,002 (391 KiB) |
+| GOMAXPROCS workers reading indexes from a channel | 171.0 ns | 250.6 ns | 4 on 1 CPU, 18 on 8 |
+| Workers taking batches of 256 indexes | 8.70 ns | 5.28 ns | 4 on 1 CPU, 18 on 8 |
+
+On 1 CPU the order is the M2's ✅[^native]. Different on Windows: a goroutine per task cost 74 times the task on 1 CPU and 38 times on 8; workers fed one index at a time were close to a goroutine per task on 8 CPUs (250.6 against 289.4 ns), not 7 times cheaper; and batches on 8 CPUs beat the sequential loop, 5.28 against 7.62 ns, so here 8 CPUs did help once the work was batched ✅[^native].
+
 ### 4.9 Channel buffer size for a producer/consumer pair
 
 One producer sends integers to one consumer ✅[^lab].
@@ -293,6 +346,8 @@ One producer sends integers to one consumer ✅[^lab].
 | 1,024 | 29.0 ns | 29.4 ns |
 
 ✅[^lab]. A buffer lets the pair work in bursts instead of switching on every value: capacity 64 was about 3 times cheaper per message than unbuffered, and 1,024 added almost nothing over 64.
+
+Windows 11 x64 native, quiet machine, medians of 10 runs ✅[^native]: unbuffered 210.9 ns (1 CPU) and 273.3 ns (8 CPUs), capacity 1 159.9 and 214.2 ns, 64 54.3 and 89.1 ns, 1,024 49.8 and 65.8 ns. The order is the same, and 64 was 3.9 and 3.1 times cheaper than unbuffered ✅[^native]. Different on Windows: every size was slower on 8 CPUs than on 1, and on 8 CPUs 1,024 still saved 26% over 64 ✅[^native].
 
 ### 4.10 Rate limiting: `time.Ticker` against `x/time/rate`
 
@@ -336,6 +391,17 @@ Readers load a configuration struct on every operation while one background goro
 
 Write side, one goroutine: a copy-on-write `Store` took 34 to 75 ns and allocated 64 B per write, an in-place write under `RWMutex` 17 ns with no allocation ✅[^lab]. Readers that only load a pointer never write shared memory, so they scaled with CPUs, while both locks got slower; the price moves to the writer.
 
+Windows 11 x64 native, quiet machine, medians of 10 runs ✅[^native]:
+
+| Readers' CPUs | `atomic.Pointer.Load` | `RWMutex` | `Mutex` |
+|---|---|---|---|
+| 1 | 1.53 ns | 12.6 ns | 15.4 ns |
+| 2 | 1.23 ns | 26.0 ns | 34.1 ns |
+| 4 | 0.45 ns | 31.4 ns | 44.5 ns |
+| 8 | 0.28 ns | 36.9 ns | 69.4 ns |
+
+Same on Windows: the pointer load scaled with CPUs and both locks got slower ✅[^native]. Different: `RWMutex` beat `Mutex` at every CPU count, also on 8 CPUs where the M2 had them the other way, and the write side was closer, a copy-on-write `Store` 28.3 ns (64 B, 1 allocation) against 23.1 ns in place under `RWMutex` ✅[^native].
+
 ## 5. Reference & invariants
 
 ### 5.1 Primitives at a glance
@@ -375,12 +441,12 @@ The copying rules and the `go vet` checks for them are in `go/concurrency/sync-a
 
 | Belief | Verdict in this lab | Conditions |
 |---|---|---|
-| "Channels are always the Go way" | False for shared counters and queues of tiny items: the channel counter was 3 to 18 times slower than a mutex (§4.1) ✅[^lab] | Channels fit handing over ownership; Effective Go itself suggests a mutex around an integer for a reference count ✅[^effective-go] |
-| "`RWMutex` is faster for reads" | On the Apple M2 lab, only with long read sections on several CPUs; 1.4 to 1.5 times slower than `Mutex` for short ones (§4.3) ✅[^lab]. On an x86-64 re-run it was faster even for one-integer reads on 8 CPUs ✅[^rerun] | Crossover between 16 and 256 integer additions on the M2; it depends on the CPU |
-| "Atomics are always faster" | `Add` was 2 to 2.7 times cheaper than a mutex; a CAS retry loop was cheaper than the mutex on 2 and 4 CPUs but dearer on 1 and 8, and on 2 to 8 CPUs both lost to padded shards (§4.1) ✅[^lab] | One word only |
-| "`sync.Map` is a general concurrent map" | On the Apple M2 lab, slowest design at 50% reads, fastest at 99 to 100% (§4.2) ✅[^lab]; on an x86-64 re-run it beat one `Mutex` at 50% reads but lost to 64 shards ✅[^rerun] | Its documented cases ✅[^sync-pkg] |
+| "Channels are always the Go way" | False for shared counters and queues of tiny items: the channel counter was 3 to 18 times slower than a mutex (§4.1) ✅[^lab], 10 to 18 times in the native Windows run ✅[^native] | Channels fit handing over ownership; Effective Go itself suggests a mutex around an integer for a reference count ✅[^effective-go] |
+| "`RWMutex` is faster for reads" | On the Apple M2 lab, only with long read sections on several CPUs; 1.4 to 1.5 times slower than `Mutex` for short ones (§4.3) ✅[^lab]. On an x86-64 re-run it was faster even for one-integer reads on 8 CPUs ✅[^rerun], and the quiet native Windows run confirmed it: 1.2 times faster at one integer, 5.4 times at 4,096 ✅[^native] | Crossover between 16 and 256 integer additions on the M2; it depends on the CPU |
+| "Atomics are always faster" | `Add` was 2 to 2.7 times cheaper than a mutex; a CAS retry loop was cheaper than the mutex on 2 and 4 CPUs but dearer on 1 and 8, and on 2 to 8 CPUs both lost to padded shards (§4.1) ✅[^lab]. Natively on Windows `Add` was 1.1 to 2.2 times cheaper, and the CAS loop was cheaper than the mutex only on 1 CPU ✅[^native] | One word only |
+| "`sync.Map` is a general concurrent map" | On the Apple M2 lab, slowest design at 50% reads, fastest at 99 to 100% (§4.2) ✅[^lab]; on an x86-64 re-run it beat one `Mutex` at 50% reads but lost to 64 shards ✅[^rerun]; natively on Windows the same at 50%, and fastest from 90% reads ✅[^native] | Its documented cases ✅[^sync-pkg] |
 | "Go's `Mutex` is fair" | Not in normal mode: a hog took the lock tens of thousands of times past a waiter; starvation mode caps the wait at a few ms (§4.4) ✅[^lab] | Go 1.27.4 |
-| "`defer mu.Unlock()` is slow" | 12.1 ns against 7.8 ns per lock/unlock pair, about 4 ns ✅[^lab] | Matters only in loops of tiny critical sections; `defer` keeps the unlock on every return and panic path |
+| "`defer mu.Unlock()` is slow" | 12.1 ns against 7.8 ns per lock/unlock pair, about 4 ns ✅[^lab]; natively on Windows 13.9 ns against 12.8 ns, about 1 ns ✅[^native] | Matters only in loops of tiny critical sections; `defer` keeps the unlock on every return and panic path |
 | "Sending a pointer on an unbuffered channel makes the data race-free" | False: the sender kept writing through the pointer after the send, and `-race` reported `WARNING: DATA RACE`, exit status 66; stopping writes after the send fixed it ✅[^lab] | The send orders only what happened before it ✅[^mem] |
 | "A deadlock always crashes with a clear error" | Not in a service: a ticker or listener hides it (§4.6) ✅[^lab], and so does linking with cgo ✅[^rerun] | — |
 | "Shards remove contention" | Not when they share cache lines: 8-byte shards were as slow as one atomic (§4.1) ✅[^lab] | Pad each shard or keep per-goroutine state |
@@ -390,7 +456,7 @@ The copying rules and the `go vet` checks for them are in `go/concurrency/sync-a
 | Pitfall | What happens | Fix |
 |---|---|---|
 | Copy-on-write with several writers | Two writers load the same old version, and one update is lost | One writer goroutine, a writer mutex, or a `CompareAndSwap` retry on the pointer |
-| Read-copy-update when writes are frequent | Each write allocates a copy: 64 B and 1 allocation per write, 34 to 75 ns against 17 ns for an in-place write under `RWMutex` ✅[^lab] | Keep RCU for data replaced rarely |
+| Read-copy-update when writes are frequent | Each write allocates a copy: 64 B and 1 allocation per write, 34 to 75 ns against 17 ns for an in-place write under `RWMutex` ✅[^lab]; natively on Windows 28.3 ns against 23.1 ns ✅[^native] | Keep RCU for data replaced rarely |
 | `Cond.Wait` with `if` | Wake-ups to a false condition (§4.7) ✅[^lab] | `for !cond { c.Wait() }` ✅[^sync-pkg] |
 | Recursive `RLock` | Deadlock as soon as a writer queues between the two calls (§3.2) | Pass "already locked" down, or split locked and unlocked helpers |
 | A lock held during I/O, a channel send or a callback | Throughput collapses to one call at a time (§4.5); a callback that takes the same lock deadlocks | Copy what you need, unlock, then call |
@@ -412,6 +478,7 @@ The copying rules and the `go vet` checks for them are in `go/concurrency/sync-a
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-12-01, with `golang.org/x/sync` v0.25.0, `golang.org/x/time` v0.16.0 and benchstat `v0.0.0-20261117185222-4febdb082b2c`; the programs, raw benchmark files and outputs are not published, and §4 shows one-line excerpts of the programs. [^lab]
 - `go/lab-setup.md` — review re-run on 2026-12-02 on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H (6 cores, 12 threads), shared with other jobs (load average 4.7 to 7.3), in `golang:1.27.4` (`golang@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, Go 1.27.4, linux/amd64, `--network none`), with `golang.org/x/time` v0.16.0 and `golang.org/x/sync` v0.25.0; the programs were written for the review from this doc's descriptions, because the original ones are not published. Timings are directions only (shared machine, x86-64). Results: (1) `-bench "ReadSection/cs=(1|16|256)/|MapMix/reads=50/" -cpu 1,2,4,8 -count 5`, medians on 8 CPUs: `RWMutex` faster than `Mutex` for 1, 16 and 256 integers (about 2.6×, 2.7× and 4.6×); at 50% reads the 64 shards fastest and `sync.Map` about 2.5× faster than one `Mutex`; on 1 CPU `sync.Map` the slowest map. A second program written for the verification pass, on the same machine and image, reproduced these directions in three batches of `-count 2`; in one earlier batch, run while the load average rose to 15, `sync.Map` was instead slower than one `Mutex` at 50% reads on 8 CPUs, so that order also moved with the load. (2) `sync.Map.Store` to an existing key: 48 B and 1 allocation per operation with a key and value already boxed, 56 B and 2 allocations with an `int` value above 255, 48 B and 1 allocation with an `int` value below 256, 0 for a map under a `Mutex`; the 50%-read mix 30 to 31 B and 1 allocation. (3) `sync.Pool`, one `Put`, then n × `runtime.GC()`, then `Get`, GOMAXPROCS 1, 100 trials each: the item came back after 0 and 1 collections in 100 of 100 trials, after 2 and 3 collections in 0 of 100. (4) ABBA deadlock, one program with plain, ticker, HTTP and ordered modes: plain built with `CGO_ENABLED=0` printed `fatal error: all goroutines are asleep - deadlock!` (exit status 2), goroutines in `[sync.WaitGroup.Wait]` and twice `[sync.Mutex.Lock]`; plain with the default `CGO_ENABLED=1` (the program imports `net`) gave no error and hung until `timeout -s QUIT 3` (exit status 124), with the same three states in the dump; ticker and HTTP hung with and without cgo, and so did plain plus a goroutine receiving from a `signal.Notify` channel (verification pass; the dump showed one goroutine in `[syscall]`); ordered printed `done: 200000 a-then-b acquisitions, no deadlock`. (5) `pprof.Lookup("goroutineleak")` after 0.5 to 1 s: `total 1` for a receiver on an unreachable channel; `total 0` for a goroutine blocked on an unreachable locked `Mutex` and for the ABBA deadlock in every variant tried (5 runs). (6) `go tool objdump -s main.send` of `func send(v int) { ch <- v }` showed `CALL runtime.chansend1(SB)`. (7) `GOEXPERIMENT=nospinbitmutex` with a `go` command printed `go: unknown GOEXPERIMENT spinbitmutex`. [^rerun]
+- `research/go/sync-lab-windows/` — quiet-machine native run on 2026-12-03 (2026-12-02 18:47 to 19:14 UTC), Windows 11 Pro 10.0.26300 x64 native (Smart App Control off), power plan "Performance", Intel Core i7-10750H (6 cores, 12 threads), official Go 1.27.4 `windows/amd64`, `golang.org/x/sync` v0.25.0, nothing else running (processor time 9 to 13% and processor queue 0 to 0.2, 5-second averages before each group; Windows has no load average). Benchmarks rebuilt from §4's descriptions on 2026-12-03, because the original programs are not published; `run-quiet.ps1` built the test binary once and ran each group with `-test.count 10 -test.benchtime 1s -test.benchmem` and the `-test.cpu` list of the matching table (1,2,4,8 for §4.1 and §4.12 reads; 1,8 for §4.2, §4.3, §4.8, §4.9; 8 for the §4.7 queue, the §4.12 writes and the single-goroutine `defer` benchmark, which ran with GOMAXPROCS 8 where the M2 row says 1 CPU). Raw outputs `out/quiet-*.txt`, benchstat medians and spreads `out/benchstat.txt` (benchstat `v0.0.0-20261117185222-4febdb082b2c`), load log `out/quiet-run.log`; 1,664 s in all. [^native]
 - [internal/sync/mutex.go at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/internal/sync/mutex.go) — Go team, 2026. Rank 1. Backs: §2, §3.1, §5.1, §5.2, §6.2 (state bits, fast path, normal and starvation modes, the 1 ms threshold). [^mutex-src]
 - [runtime/proc.go at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/runtime/proc.go) — Go team, 2026. Rank 1. Backs: §3.1 (the conditions under which `sync.Mutex` may spin), §4.6 (`checkdead` returns while a thread runs or a timer is pending). [^proc-src]
 - [runtime/lock_spinbit.go at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/runtime/lock_spinbit.go) — Go team, 2026. Rank 1. Backs: Summary, §2, §3.1, §5.2 (`active_spin`, `active_spin_cnt`; the runtime-internal lock spins on a multiprocessor before it sleeps). [^spinbit-src]

@@ -41,8 +41,12 @@ pwsh -File research/go/sync-lab-windows/run-quiet.ps1 -Go $go          # quiet p
 
 `run-quiet.ps1` builds two test binaries into `%TEMP%\sync-lab-windows-bin` (the default build and a `GOEXPERIMENT=nojsonv2` build), then runs eleven groups, one after another, with `-test.benchmem`. Before each group it logs the processor load (`\Processor(_Total)\% Processor Time` and `\System\Processor Queue Length`, 5 one-second samples) to `out/quiet-run.log`: Windows has no load average. The quiet pass writes `out/quiet-<group>.txt`; compare them with the doc's medians using benchstat (`golang.org/x/perf/cmd/benchstat`, the doc used `v0.0.0-20261117185222-4febdb082b2c`).
 
-The quiet pass runs 120 benchmark configurations × 10 counts at about 1.2 s each (the native defer benchmark of 2026-12-03 took 60.95 s for 50), so expect about 25 minutes, plus about 1 minute of load sampling and building.
+The quiet pass runs 120 benchmark configurations × 10 counts at about 1.2 s each (the native defer benchmark of 2026-12-03 took 60.95 s for 50), so expect about 25 minutes, plus about 1 minute of load sampling and building; the quiet pass below took 1,664 s (28 minutes).
 
 ## Smoke test (2026-12-03, not a timing)
 
 `out/smoke.txt`: all 120 configurations ran once with `-benchtime 1x` and exit code 0, on both binaries, in 57 s including 55 s of load sampling. A run with `-benchtime 2000x` of the counter, queue, configuration and tiny-task benchmarks on 1 and 8 CPUs also passed: no lost update or item. `go vet ./...` passed with and without `GOEXPERIMENT=nojsonv2`; `TestOrderSize` and `TestV2SameBytes` passed: v1 and v2 marshal the order to the same 453 bytes, and the `nojsonv2` build printed the same SHA-256 (`574a2995…`) as the default build. benchstat at the doc's version is installed natively for the comparison (`go install golang.org/x/perf/cmd/benchstat@v0.0.0-20261117185222-4febdb082b2c`).
+
+## Quiet pass (2026-12-03)
+
+Run alone on a quiet machine, 2026-12-02 18:47:07 to 19:14:51 UTC (2026-12-03 local time): 1,664 s in all, every group exit 0, processor time 9.4 to 13.3% and processor queue 0 to 0.2 before each group (`out/quiet-run.log`). Raw outputs: `out/quiet-<group>.txt`; benchstat medians with their spread over the 10 runs: `out/benchstat.txt`. The results, next to the Apple M2 ones, are recorded in `knowledge/go/concurrency/synchronization-deep-dive.md` §4 and §6, `knowledge/go/best-practices/concurrency-and-synchronization.md` and `knowledge/go/best-practices/performance-and-memory.md` (`GB-P15`).

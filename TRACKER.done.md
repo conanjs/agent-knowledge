@@ -4,6 +4,16 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-80 Go best practices: re-run the timing labs on a quiet machine
+- status: done
+- priority: low
+- next: Run the quiet pass of research/go/sync-lab-windows (rebuilt §4 and GB-P15 benchmarks, native Windows 11 x64, Go 1.27.4): pwsh -File research/go/sync-lab-windows/run-quiet.ps1 -Go <go.exe>, about 25 minutes; then compare with benchstat and update the ratios in the deep dive, concurrency-and-synchronization.md and performance-and-memory.md if any order changes
+- waiting-on: V's signal that the machine is quiet (no other agent running)
+- from: 2026-12-01 · 2026-12-01 Go best-practices session; the first runs had load averages of 4.7 to 15.7
+- updated: 2026-12-03
+- closed: 2026-12-03 · Quiet pass of research/go/sync-lab-windows on 2026-12-03, Windows 11 x64 native, Go 1.27.4 (1,664 s): results next to the Apple M2 ones in synchronization-deep-dive.md §4 and §6, concurrency-and-synchronization.md and performance-and-memory.md GB-P15; orders changed for CAS vs mutex, RWMutex vs Mutex (reads, config), sync.Map from 90% reads, Cond vs channel queue, batches vs sequential on 8 CPUs; no practice changed
+- note: Original lab programs stayed on the Mac; rebuilt from the docs' descriptions on 2026-12-03, smoke-tested with -benchtime 1x (all 120 configurations exit 0)
+
 ### T-82 Go API design: check staticcheck SA1019 and apidiff across modules
 - status: done
 - priority: low
