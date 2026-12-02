@@ -4,6 +4,30 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-102 Rust best practices: re-run the cargo-deny experiment D4
+- status: done
+- next: With V's OK to install cargo-deny and fetch the RustSec advisory database: run D4 of knowledge/rust/best-practices/best-practices-lab-deep-dive.md (cargo deny init, then cargo deny check advisories and licenses) in rustlab-bp:1; compare with the doc and RB-D4 in dependencies-and-releases.md
+- from: 2026-12-02
+- closed: 2026-12-02 · Run on x86-64 on 2026-12-02: cargo-deny 0.22.2 (cargo install --locked), RustSec database of 2026-12-02, in vuln/: init (allow = []), check advisories exit 1 (RUSTSEC-2021-0003, as on arm64), check licenses exit 4 (MIT/Apache-2.0 not allowed, root crate unlicensed), check exit 5 (bitset). Recorded in best-practices-lab-deep-dive.md §4.5 D4 and dependencies-and-releases.md RB-D4.
+
+### T-78 Rust best practices: run RB-D5 to RB-D7 in the lab
+- status: done
+- next: In rustlab-bp:1 (knowledge/rust/best-practices/best-practices-lab-deep-dive.md §2): cargo install a crate with and without --locked and compare the versions; cargo +nightly update -Z direct-minimal-versions on a sample crate; cargo-semver-checks on a struct field addition; add rows to §4.5 and replace 'Not run in the lab' in dependencies-and-releases.md
+- from: 2026-12-01
+- closed: 2026-12-02 · Run on x86-64 on 2026-12-02 in rustlab-bp:1: D5 cargo install hexyl@0.16.0 on Cargo 1.100.0 (lock used with or without --locked) and 1.99.0 (newer versions without it); D6 -Z direct-minimal-versions and -Z minimal-versions on nightly 1.102.0, a too-low serde_json requirement caught (E0599, lowest working 1.0.129); D7 cargo-semver-checks 0.52.0: field, variant and late non_exhaustive flagged major, exit 100; non_exhaustive from 1.0.0 accepted. Recorded in best-practices-lab-deep-dive.md §4.5 and dependencies-and-releases.md RB-D5 to RB-D7.
+
+### T-77 Rust best practices: crash test of the atomic-replace recipe
+- status: done
+- next: Write the temp-file + sync_all + rename + directory sync recipe of RB-I7 (knowledge/rust/best-practices/io-files-and-processes.md) into a program, kill the VM (not the container) during writes, and check the file after reboot; record it in best-practices-lab-deep-dive.md §4.2
+- from: 2026-12-01
+- closed: 2026-12-02 · Crash test on x86-64 on 2026-12-02: i12_crash_replace in a QEMU guest (TCG, ext4 defaults), the QEMU process killed 15 times per form: the RB-I7 recipe 15/15 intact at the last durable version or the next; rename without sync_all 1/15 torn, 6/15 back at version 0; in place 6/15 torn. wsl --terminate measured as a clean unmount, not a VM kill (5 runs per form on a dedicated distro). Recorded in best-practices-lab-deep-dive.md §4.2 (I12) and io-files-and-processes.md RB-I7.
+
+### T-76 Rust best practices: allocation limits under other overcommit modes
+- status: done
+- next: In a Linux VM where vm.overcommit_memory can be set, run sec/s1c_alloc_limits.rs and run_sec3.sh (knowledge/rust/best-practices/best-practices-lab-deep-dive.md §4.3) with modes 0 and 2; add the results to S1/S2 there and to RB-S1/RB-S2 in untrusted-input-and-secrets.md
+- from: 2026-12-01
+- closed: 2026-12-02 · Run on x86-64 on 2026-12-02 (WSL 2 VM of Docker Desktop, Windows 11): S1 programs and run_sec3.sh in rustlab-bp:1 under vm.overcommit_memory 1, 0 and 2 (set with wsl sysctl for about 2 s each, restored to 1). Modes 0 and 2 refused 1 TiB (abort 134, try_reserve Err); try_reserve granted up to 16 GiB (mode 0) and 8 GiB (mode 2); the 256 MiB container killed the filler in every mode. Recorded in best-practices-lab-deep-dive.md §4.3 and untrusted-input-and-secrets.md RB-S1/RB-S2.
+
 ### T-89 dotnet best practices: push kb/dotnet-best-practices and open its PR
 - status: done
 - priority: high

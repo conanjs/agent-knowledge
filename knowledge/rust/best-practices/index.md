@@ -2,12 +2,12 @@
 schema: topic-index/v1
 kind: subtopic
 topic: rust/best-practices
-last-updated: 2026-12-01
+last-updated: 2026-12-02
 ---
 
 # Rust best practices
 
-77 practices for writing Rust, in eight small catalogs, each practice with the situation it applies to, what to prefer, when it matters, and its evidence: a run in this knowledge base's Rust 1.100.0 lab, a statement of the official docs or the project's source, or both. Two deep dives hold the labs behind them: 52 experiments on memory, I/O, untrusted input, lints, dependencies and tests, and 21 synchronization programs for threads and Tokio tasks. These docs assume the language itself (taught in the other `rust/` subtopics, in the order of `rust/learning-path.md`) and link to those docs instead of repeating them. Not covered: web frameworks, GUI toolkits, embedded hardware access, and unsafe-code guidelines beyond `forbid(unsafe_code)` (see `rust/unsafe/`).
+77 practices for writing Rust, in eight small catalogs, each practice with the situation it applies to, what to prefer, when it matters, and its evidence: a run in this knowledge base's Rust 1.100.0 lab, a statement of the official docs or the project's source, or both. Two deep dives hold the labs behind them: 56 experiments on memory, I/O, untrusted input, lints, dependencies and tests, and 21 synchronization programs for threads and Tokio tasks. These docs assume the language itself (taught in the other `rust/` subtopics, in the order of `rust/learning-path.md`) and link to those docs instead of repeating them. Not covered: web frameworks, GUI toolkits, embedded hardware access, and unsafe-code guidelines beyond `forbid(unsafe_code)` (see `rust/unsafe/`).
 
 ## Docs
 | Doc | Type | Summary | Status |
@@ -20,7 +20,7 @@ last-updated: 2026-12-01
 | [tests-and-documentation.md](tests-and-documentation.md) | reference | Eight practices: `#[track_caller]` helpers, compile-time size and `Send`/`Sync` checks, `compile_fail` codes checked only on nightly, `?` in doctests, tested READMEs, `# Errors`/`# Panics`, paused Tokio time, coverage (`RB-T`) | verified |
 | [threads-and-locks.md](threads-and-locks.md) | reference | Thirteen practices for OS threads: bounded channels, multi-consumer queues, `Barrier`, `Condvar` queues, read-mostly configuration, per-thread counters and false sharing, `Mutex` against `RwLock`, sharded maps, parking_lot, rayon, `available_parallelism`, blocking instead of spinning, no callbacks under a lock (`RB-C`) | verified |
 | [async-tasks-and-coordination.md](async-tasks-and-coordination.md) | reference | Nine practices for Tokio: concurrency caps, `Notify`, graceful shutdown with `CancellationToken` and `TaskTracker`, std `Mutex` against tokio `Mutex` against actors, `RwLock` order, `MissedTickBehavior`, `block_in_place`, tracing spans, bounded channels (`RB-A`) | verified |
-| [best-practices-lab-deep-dive.md](best-practices-lab-deep-dive.md) | deep-dive | The 52 experiments behind the first six catalogs, with every script, command and raw output, the mechanism and source of each, and the advice the lab overturned; synthesized into the six catalogs above | verified |
+| [best-practices-lab-deep-dive.md](best-practices-lab-deep-dive.md) | deep-dive | The 56 experiments behind the first six catalogs (most on arm64, a crash test, overcommit modes and dependency tools on x86-64), with every script, command and raw output, the mechanism and source of each, and the advice the lab overturned; synthesized into the six catalogs above | verified |
 | [synchronization-patterns-deep-dive.md](synchronization-patterns-deep-dive.md) | deep-dive | The 21 synchronization programs behind the thread and async catalogs: six coordination shapes, a decision map, documented semantics, nine-round timings with paired win counts, a graceful-shutdown timeline; synthesized into `threads-and-locks.md` and `async-tasks-and-coordination.md` | verified |
 
 ## References
