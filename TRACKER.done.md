@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-103 Python best practices: run the free-threaded probes in a Linux container
+- status: done
+- next: Build or obtain a CPython 3.15.2 free-threaded (python3.15t) Linux image with V's OK, re-run the free-threaded probes of knowledge/python/best-practices/python-best-practices-lab-deep-dive.md and concurrency/synchronization-deep-dive.md §4.5 (so far run only on the macOS host), and record the results
+- from: 2026-12-02
+- closed: 2026-12-02 · Done 2026-12-02: image pylab-ft:3.15.2 (linux/amd64 variant of the lab's python:3.15.2-slim digest plus python3.15t built from the SHA-256-checked 3.15.2 tarball with the base CONFIG_ARGS and --disable-gil), Linux x86-64 on the i7-10750H under Docker Desktop, two runs; behaviour and memory recorded in python-best-practices-lab-deep-dive.md sections 2.2, 4.6, 4.7 (memory identical to macOS on both builds) and synchronization-deep-dive.md section 4.5 (every compound update lost updates; TH6 only T1 timed out in 42 of 42); memory.md PY-M12 notes the match. Free-threaded x86-64 timings moved to T-88 (quiet pass)
+
 ### T-89 dotnet best practices: push kb/dotnet-best-practices and open its PR
 - status: done
 - priority: high

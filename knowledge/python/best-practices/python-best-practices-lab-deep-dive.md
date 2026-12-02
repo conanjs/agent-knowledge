@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), Homebrew, macOS 26.1 arm64 (Apple M2), lab of 2026-12-01", "python:3.15.2-slim container (Debian 13, arm64, Expat 2.9.0, pip 26.2.2) for the XML probe and the pip and metadata checks of PY-D1 and PY-D9, and for the review re-run of 2026-12-02", "CPython 3.13.7 (python.org installer), 3.13.13 and 3.14.5 (Homebrew), same host, for the version comparisons of the 2026-12-02 re-run", "Python 3.15 documentation and PEPs as served on 2026-12-01, with the gc and ast pages and the CPython v3.15.2 source re-read on 2026-12-02"]
+applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), Homebrew, macOS 26.1 arm64 (Apple M2), lab of 2026-12-01", "python:3.15.2-slim container (Debian 13, arm64, Expat 2.9.0, pip 26.2.2) for the XML probe and the pip and metadata checks of PY-D1 and PY-D9, and for the review re-run of 2026-12-02", "CPython 3.13.7 (python.org installer), 3.13.13 and 3.14.5 (Homebrew), same host, for the version comparisons of the 2026-12-02 re-run", "CPython 3.15.2 free-threaded build (python3.15t, built from source) and default build in a python:3.15.2-slim based container, Linux x86-64 (Intel Core i7-10750H, Docker Desktop on Windows 11), 2026-12-02, for the free-threaded specialization and memory probes", "CPython 3.15.2 (python.org build) on Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H), 2026-12-02, for the Windows security probes of §4.8, with a first run of the shell and file-mode probe in CPython 3.12.7", "Python 3.15 documentation and PEPs as served on 2026-12-01, with the gc and ast pages and the CPython v3.15.2 source re-read on 2026-12-02"]
 last-updated: 2026-12-02
 last-verified: 2026-12-02
 synthesized-into:
@@ -27,7 +27,7 @@ ranked-sources: true
 **TL;DR:** Sixteen probe scripts and three timing suites (plus one probe and a re-run from a review on 2026-12-02) checked the Python coding practices of eleven catalogs in CPython 3.15.2, on the default build and on the free-threaded build; each practice rests on a lab run, on an official source (the Python documentation, Python Enhancement Proposals (PEPs), the typing and packaging guides), or on both. Most advice held, some needed a condition, and a few well-known tips are now wrong: aliasing `append = out.append` made a loop 1.16–1.20 times slower because the specializing interpreter runs `out.append(x)` as a dedicated list-append instruction that the alias cannot use, as 3.13 and 3.14 did too ✅[^rerun], and 3.11 already had such an instruction (`PRECALL_NO_KW_LIST_APPEND`) ✅[^opcode311]; a `try` block costs nothing until it raises, so `try`/`except KeyError` beat `dict.get` at a 0% miss rate (0.77–0.79 of its time) and lost at 50% (2.36–2.41 times); `functools.total_ordering` made `>=` 1.62–1.69 times slower than a written method; and built-ins are not automatically faster, since a plain loop took 0.83–0.84 of the time of `max()` and `min()` on the default build and 0.46–0.53 of the time of `any()` or `all()` over a generator expression on both builds ✅[^lab]. The free-threaded build ran the same single-threaded benchmarks in a median 1.15 times the default build's time (0.48 to 2.06) ✅[^lab].
 **Use this when:** you want the evidence behind a practice in `python/best-practices/` (each catalog row points to a part of §4), you want to re-run a check on a newer CPython, or you want to know which popular advice the lab found outdated (§6).
 **Not this doc:** the practices themselves, one row each → the catalogs listed in §2.1; synchronization and concurrency evidence → `python/concurrency/synchronization-deep-dive.md`; how the language works → the other `python/` subtopics (`python/learning-path.md`).
-**Depth:** the properties of Python the practices follow from; the catalog map and the lab method; the mechanisms behind them (specialization, zero-cost exceptions, container costs, object layout, the trust boundaries of the standard library, import paths, warning filters), each with its source; every probe script in full with its verbatim default-build output, plus the free-threaded output of the timing, specialization and memory probes; a timing suite run three times per build, and the other timed probes three times each, with the load recorded; the misconceptions the lab overturned, and the limits of the lab.
+**Depth:** the properties of Python the practices follow from; the catalog map and the lab method; the mechanisms behind them (specialization, zero-cost exceptions, container costs, object layout, the trust boundaries of the standard library, import paths, warning filters), each with its source; every probe script in full with its verbatim default-build output, plus the free-threaded output of the timing, specialization and memory probes; a timing suite run three times per build, and the other timed probes three times each, with the load recorded; Windows runs of the security probes in CPython 3.15.2 on x86-64 (§4.8) and a Linux x86-64 run of the free-threaded behaviour and memory probes (§2.2, §4.6, §4.7); the misconceptions the lab overturned, and the limits of the lab.
 
 ## 1. Mental model
 
@@ -71,6 +71,67 @@ The practices are not arbitrary taste. They follow from a few properties of Pyth
 - **Timings.** `bench_perf.py` runs each group's variants interleaved in 5 rounds; a round keeps the best of 3 `timeit` repeats, and the printed value is the median of the rounds. The `timeit` documentation explains why the lowest of several repeats is the number to trust: higher values come from other processes interfering ✅[^timeit]. The suite ran 3 times on each build, one run at a time, and `summarize_perf.py` reports each ratio's range across the 3 runs ✅[^lab]. `bench_builtins.py` uses the same method and also ran 3 times on each build, summarized by the same script ✅[^lab]. The other timed probes (`bench_passwords.py`, `probe_classes.py`, `probe_testing.py`) also ran 3 times each, and `summarize_timed.py` prints their timing lines from every run (§4.3) ✅[^lab]. Other work ran on the machine: the 1-minute load average was 3.16 to 4.46 at the start of the 6 `bench_perf.py` runs, 3.30 to 3.63 around the 6 `bench_builtins.py` runs and 4.08 to 4.64 around the other timed runs, so the claims are the direction and size of ratios, not absolute times ✅[^lab]. A difference that one run shows and another reverses is reported as no stable difference.
 - **Memory.** `tracemalloc` counts the bytes Python allocates; `sys.getsizeof()` gives an object's own size only ✅[^sys]. Per-instance sizes subtract the size of a list of `None` built the same way.
 - **Behaviour.** Every other claim is a printed value, error, warning or exit code, quoted from the output below without editing.
+- **Free-threaded build on Linux x86-64 (2026-12-02).** The free-threaded behaviour and memory probes, `probe_specialize.py` (§4.6) and `probe_memory.py` (§4.7) here and the thread probes of `python/concurrency/synchronization-deep-dive.md` (§4.1, §4.5), ran again in a Linux container on the Windows laptop of the §4.8 Windows runs (Intel Core i7-10750H, x86-64), under Docker Desktop 29.9.2, whose engine runs linux/amd64 containers. The macOS lab ran on arm64, so these results come from another architecture as well as another operating system. Docker Hub's `python` repository had no free-threaded tag for 3.15.2 on 2026-12-02: its twelve 3.15.2 tags are Debian, slim, Alpine and Windows Server Core variants. The image `pylab-ft:3.15.2` therefore adds `python3.15t`, built from the 3.15.2 source tarball, to the linux/amd64 variant of the `python:3.15.2-slim` index digest the lab used; its `python3` is that image's own default build. The tarball is checked against the `PYTHON_SHA256` value the base image carries, and `configure` gets the base image's own `CONFIG_ARGS` plus `--disable-gil`, a separate prefix and `--without-ensurepip`. Each probe ran with `-I` and `--network none`, one at a time, through `run_ft.sh`, in two runs ✅[^lab-ft-linux]. Other agents' work ran on the machine at the same time, so no timing from these runs is reported. The recipe:
+
+  ```dockerfile
+  # CPython 3.15.2 free-threaded build (python3.15t) next to the image's default build (python3).
+  # Base: the python:3.15.2-slim index digest of the macOS lab, linux/amd64 variant.
+  # Configure flags: the base image's own CONFIG_ARGS, plus --disable-gil and a separate prefix.
+  FROM python@sha256:63bb298d2b7b88f176f51b5189f54ce6535c997682ea70885d2132f5d473a8a5
+  RUN set -eux; \
+      apt-get update; \
+      apt-get install -y --no-install-recommends dpkg-dev gcc libbz2-dev libc6-dev libffi-dev libgdbm-dev liblzma-dev libmpdec-dev \
+          libncursesw5-dev libreadline-dev libsqlite3-dev libssl-dev libzstd-dev make pkg-config uuid-dev wget xz-utils zlib1g-dev; \
+      rm -rf /var/lib/apt/lists/*
+  RUN set -eux; \
+      wget -O python.tar.xz "https://www.python.org/ftp/python/${PYTHON_VERSION}/Python-${PYTHON_VERSION}.tar.xz"; \
+      echo "$PYTHON_SHA256 *python.tar.xz" | sha256sum -c -; \
+      mkdir -p /usr/src/python; tar --extract --directory /usr/src/python --strip-components=1 --file python.tar.xz; rm python.tar.xz; \
+      cd /usr/src/python; \
+      gnuArch="$(dpkg-architecture --query DEB_BUILD_GNU_TYPE)"; \
+      ./configure --build="$gnuArch" --prefix=/opt/python3.15t --disable-gil --enable-loadable-sqlite-extensions \
+          --enable-optimizations --enable-option-checking=fatal --enable-shared --with-lto --without-ensurepip; \
+      EXTRA_CFLAGS="$(dpkg-buildflags --get CFLAGS)"; \
+      LDFLAGS="$(dpkg-buildflags --get LDFLAGS)"; \
+      LDFLAGS="${LDFLAGS:--Wl},-rpath='\$\$ORIGIN/../lib'"; \
+      make -j "$(nproc)" "EXTRA_CFLAGS=${EXTRA_CFLAGS:-}" "LDFLAGS=${LDFLAGS:-}"; \
+      make altinstall; \
+      cd /; rm -rf /usr/src/python; \
+      ln -s /opt/python3.15t/bin/python3.15t /usr/local/bin/python3.15t; \
+      python3.15t -c "import sys, sysconfig; print(sys.version, sys._is_gil_enabled(), sysconfig.get_config_var('Py_GIL_DISABLED'))"
+  ```
+
+  The runner, started with `docker run --rm --network none -v <probe folder>:/work:ro -w /work pylab-ft:3.15.2 sh /work/run_ft.sh`, where the probe folder holds the scripts as this deep dive and the synchronization deep dive print them (`probe_rwlock_starve.py` and `rw_writer_pref.py` assembled as §4.5 there describes):
+
+  ```sh
+  #!/bin/sh
+  # Run the free-threaded probes in the pylab-ft:3.15.2 container, one at a time, logging the load before and after each.
+  # docker run --rm --network none -v <this folder>:/work:ro -w /work pylab-ft:3.15.2 sh /work/run_ft.sh
+  set -u
+  echo "== environment"
+  uname -srm; nproc; grep -m1 'model name' /proc/cpuinfo
+  python3.15t -I -c "import sys, sysconfig; print(sys.version); print('GIL enabled:', sys._is_gil_enabled(), '| Py_GIL_DISABLED:', sysconfig.get_config_var('Py_GIL_DISABLED'), '| thread_inherit_context:', sys.flags.thread_inherit_context); print(sysconfig.get_config_var('CONFIG_ARGS'))"
+  python3 -I -c "import sys; print('default build in the same image:', sys.version, '| GIL enabled:', sys._is_gil_enabled())"
+  run() {
+    interp=$1; shift
+    echo; echo "######## $interp -I $* | load before: $(cut -d' ' -f1-3 /proc/loadavg)"
+    "$interp" -I "$@" 2>&1
+    echo "######## exit $? | load after: $(cut -d' ' -f1-3 /proc/loadavg)"
+  }
+  for s in probe_specialize.py probe_memory.py; do run python3 "$s"; run python3.15t "$s"; done
+  run python3.15t sync_threads.py
+  run python3.15t probe_longer.py
+  run python3.15t probe_nocall.py
+  run python3.15t probe_switch.py
+  run python3.15t probe_repeat.py 20
+  run python3.15t probe_ctx_threads.py
+  run python3.15t probe_ctx_pool.py
+  run python3.15t probe_rwlock_starve.py
+  run python3.15t rw_writer_pref.py
+  run python3.15t as6_nowake.py
+  run python3.15t bsem1.py
+  run python3.15t sync_pipeline.py
+  ```
 
 ### 2.3 How to read the Applies column
 
@@ -1833,6 +1894,14 @@ plain    call instructions after warm-up: ['CALL_LIST_APPEND']
 aliased  call instructions after warm-up: ['CALL_BUILTIN_O']
 ```
 
+In the Linux x86-64 container of §2.2, two runs each, `python3.15t -I probe_specialize.py` printed the same two instruction lines, and so did the image's default build (`3.15.2 (main, Nov 24 2026, 04:57:38) [GCC 14.2.0]`) ✅[^lab-ft-linux]:
+
+```text
+3.15.2 free-threading build (main, Dec  2 2026, 08:47:00) [GCC 14.2.0]
+plain    call instructions after warm-up: ['CALL_LIST_APPEND']
+aliased  call instructions after warm-up: ['CALL_BUILTIN_O']
+```
+
 Which helpers are compiled built-ins, `python3.15 -I probe_builtins.py`:
 
 ```python
@@ -2237,6 +2306,8 @@ added in varying order           96.1 bytes per instance
 set in __init__, then vars(o)   160.1 bytes per instance
 ```
 
+In the Linux x86-64 container of §2.2, `probe_memory.py` printed every line of the two macOS outputs above except the first, in two runs on each build: the image's default build (`3.15.2 (main, Nov 24 2026, 04:57:38) [GCC 14.2.0] | GIL enabled: True`) matched the default-build output, and `python3.15t` (`3.15.2 free-threading build (main, Dec  2 2026, 08:47:00) [GCC 14.2.0] | GIL enabled: False`) the free-threaded one, down to the peak megabytes, the per-instance bytes and the collector's object counts ✅[^lab-ft-linux]. The free-threaded build's extra 16 bytes per `int`, `float`, `str` and `object()`, its 56.4 MB million-integer list and its 61.02 MB peak are therefore the same on Linux x86-64 as on macOS arm64.
+
 What it shows ✅[^lab]:
 - Summing a list comprehension of 1,000,000 squares peaked at 40.45 MB (61.02 MB free-threaded); the generator version peaked at 0.00 MB (`PY-M1`).
 - 100,000 instances with two fields: 88 bytes each for a plain class or a dataclass, 48 with `__slots__`, 72 for a `NamedTuple`, 64 for a tuple, 184 for a dict; the free-threaded build measured the same to within 0.1 byte (`PY-M2`).
@@ -2603,6 +2674,345 @@ What it shows ✅[^lab] ✅[^lab-container]:
 - The f-string query returned every user; the placeholder query returned none (`PY-S12`).
 - A user-supplied `str.format` template read a module global through `__init__.__globals__` (`PY-S14`).
 - A 771-byte billion-laughs document stopped after 0.105 s with "limit on input amplification factor … breached" on Expat 2.9.0, and an external entity was not fetched (`PY-S9`).
+
+#### Windows run of the shell and file-mode probes (2026-12-02)
+
+The `PY-S6`, `PY-S10` and `PY-S11` probes, rewritten for Windows: `cmd.exe` has no `cat`, so `type` and `findstr` stand in for it, and two cases were added: the `&` separator and a batch file. The machine: an ASUS ROG Strix G512LI laptop on AC power (Windows power plan "Performance"), Intel Core i7-10750H (6 cores, 12 threads, x86-64), 31.8 GB of memory, Windows 11 Pro 10.0.26300 x64, with Smart App Control on. The run used CPython 3.15.2, the python.org build (the `python` NuGet package, installed under `%LOCALAPPDATA%\Programs\python-lab\3.15.2\`), the same release as the macOS lab. Its `python.exe` carries a valid Authenticode signature of the Python Software Foundation and started normally under Smart App Control, while uv's `python3.15.exe` launcher in `%USERPROFILE%\.local\bin`, which carries no signature, was blocked on the same machine ("An Application Control policy has blocked this file", checked again on 2026-12-02). That matches Microsoft's description: Smart App Control blocks unknown unsigned code by default and still lets an app run when it is signed with a certificate from a certificate authority (CA) in the Trusted Root Program ✅[^sac]. A first run earlier the same day, in CPython 3.12.7 (python.org build, through pyenv-win), printed the same lines apart from the version line, which the output below keeps as its second line. Command: `python -I probe_security_windows.py`, where `python` is the 3.15.2 `python.exe` named above (for the first run, the pyenv-win `python`); the Windows commands below use `python` the same way.
+
+```python
+"""Windows probes for python/best-practices/security.md: PY-S6 (shells) and PY-S10, PY-S11 (file modes).
+All payloads are harmless and confined to a temporary folder. Run: python -I probe_security_windows.py"""
+import os, shlex, stat, subprocess, sys, tempfile
+from pathlib import Path
+
+def head(tag): print(f"\n== {tag}", flush=True)
+print(sys.version, "|", sys.platform, "| COMSPEC:", os.environ.get("COMSPEC"))
+work = Path(tempfile.mkdtemp(prefix="seclab-"))
+print("umask was:", oct(os.umask(0o022)))
+(work / "report.txt").write_text("quarterly numbers\n")
+
+head("PY-S6 shell=True runs cmd.exe: which separators inject")
+for name in ("report.txt; echo INJECTED", "report.txt & echo INJECTED"):
+    r = subprocess.run(f"type {name}", shell=True, cwd=work, capture_output=True, text=True)
+    print(f"shell=True   {name!r:30s} stdout: {r.stdout.split()} | stderr: {r.stderr.strip()[-60:]!r}")
+    r = subprocess.run(f"type {shlex.quote(name)}", shell=True, cwd=work, capture_output=True, text=True)
+    print(f"shlex.quote  {shlex.quote(name)!r:30s} stdout: {r.stdout.split()} | stderr: {r.stderr.strip()[-60:]!r}")
+    r = subprocess.run(["findstr", "/n", ".", name], cwd=work, capture_output=True, text=True)
+    print(f"list, .exe   {name!r:30s} stdout: {r.stdout.split()} | stderr: {r.stderr.strip()[-60:]!r}")
+
+head("PY-S6 a batch file started with a list of arguments")
+(work / "show.bat").write_text("@echo arg1=[%1]\r\n")
+for arg in ("plain", "x & echo INJECTED", '"x & echo INJECTED"'):
+    try:
+        r = subprocess.run([str(work / "show.bat"), arg], cwd=work, capture_output=True, text=True)
+        print(f"list args {arg!r:24s} stdout: {r.stdout.split()} | stderr: {r.stderr.strip()[-60:]!r}")
+    except Exception as e:
+        print(f"list args {arg!r:24s} {type(e).__name__}: {e}")
+
+head("PY-S10 and PY-S11 file modes on NTFS (umask set to 022)")
+fd, p1 = tempfile.mkstemp(dir=work); os.close(fd)
+with tempfile.NamedTemporaryFile(dir=work, delete=False) as nt: p2 = nt.name
+p3 = tempfile.mkdtemp(dir=work)
+p4 = work / "plain-open.txt"; p4.write_text("x")
+fd = os.open(work / "secret.key", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600); os.close(fd)
+fd = os.open(work / "readonly.key", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o400); os.close(fd)
+p5 = work / "chmod-600.txt"; p5.write_text("x"); os.chmod(p5, 0o600)
+for label, p in (("mkstemp", p1), ("NamedTemporaryFile", p2), ("mkdtemp", p3), ("open('w')", p4),
+                 ("os.open(..., 0o600)", work / "secret.key"), ("os.open(..., 0o400)", work / "readonly.key"), ("chmod 0o600", p5)):
+    print(f"{label:22s} {stat.filemode(os.stat(p).st_mode)}")
+r = subprocess.run(["icacls", str(work / "secret.key")], capture_output=True, text=True)
+print("icacls secret.key:", " ; ".join(l.strip() for l in r.stdout.splitlines() if l.strip() and "Successfully" not in l))
+r = subprocess.run(["icacls", str(work / "plain-open.txt")], capture_output=True, text=True)
+print("icacls plain-open.txt:", " ; ".join(l.strip() for l in r.stdout.splitlines() if l.strip() and "Successfully" not in l))
+```
+
+Output of CPython 3.15.2. The user's temporary folder, printed in full by `icacls`, is shortened here to `%TEMP%\seclab-…`. The second line is the first line of the 3.12.7 run; every other line of that run was the same:
+
+```text
+3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)] | win32 | COMSPEC: C:\WINDOWS\system32\cmd.exe
+3.12.7 (tags/v3.12.7:0b05ead, Oct  1 2024, 03:06:41) [MSC v.1941 64 bit (AMD64)] | win32 | COMSPEC: C:\WINDOWS\system32\cmd.exe
+umask was: 0o0
+
+== PY-S6 shell=True runs cmd.exe: which separators inject
+shell=True   'report.txt; echo INJECTED'    stdout: ['quarterly', 'numbers'] | stderr: 'e file specified.\nError occurred while processing: INJECTED.'
+shlex.quote  "'report.txt; echo INJECTED'"  stdout: [] | stderr: " file specified.\nError occurred while processing: INJECTED'."
+list, .exe   'report.txt; echo INJECTED'    stdout: [] | stderr: 'FINDSTR: Cannot open report.txt; echo INJECTED'
+shell=True   'report.txt & echo INJECTED'   stdout: ['quarterly', 'numbers', 'INJECTED'] | stderr: ''
+shlex.quote  "'report.txt & echo INJECTED'" stdout: ["INJECTED'"] | stderr: 'The system cannot find the file specified.'
+list, .exe   'report.txt & echo INJECTED'   stdout: [] | stderr: 'FINDSTR: Cannot open report.txt & echo INJECTED'
+
+== PY-S6 a batch file started with a list of arguments
+list args 'plain'                  stdout: ['arg1=[plain]'] | stderr: ''
+list args 'x & echo INJECTED'      stdout: ['arg1=["x', '&', 'echo', 'INJECTED"]'] | stderr: ''
+list args '"x & echo INJECTED"'    stdout: ['arg1=["\\"x]', 'INJECTED\\""'] | stderr: ''
+
+== PY-S10 and PY-S11 file modes on NTFS (umask set to 022)
+mkstemp                -rw-rw-rw-
+NamedTemporaryFile     -rw-rw-rw-
+mkdtemp                drwxrwxrwx
+open('w')              -rw-rw-rw-
+os.open(..., 0o600)    -rw-rw-rw-
+os.open(..., 0o400)    -r--r--r--
+chmod 0o600            -rw-rw-rw-
+icacls secret.key: %TEMP%\seclab-…\secret.key NT AUTHORITY\SYSTEM:(I)(F) ; BUILTIN\Administrators:(I)(F) ; OWNER RIGHTS:(I)(F)
+icacls plain-open.txt: %TEMP%\seclab-…\plain-open.txt NT AUTHORITY\SYSTEM:(I)(F) ; BUILTIN\Administrators:(I)(F) ; OWNER RIGHTS:(I)(F)
+```
+
+What it shows ✅[^lab-windows]:
+- **`;` versus `&`:** `cmd.exe` does not treat `;` as a command separator. With `shell=True`, `type` read `report.txt`, then failed on `echo` and `INJECTED` as file names, and nothing was injected. `&` is the separator that injects: `shell=True` printed `INJECTED`. A payload tested only with `;` therefore says nothing about Windows (`PY-S6`).
+- **`shlex.quote`:** it wrapped the name in single quotes, which `cmd.exe` does not treat as quoting, so the `&` payload still ran `echo INJECTED'` (`PY-S6`).
+- **Argument lists:** with `findstr`, an `.exe`, the whole string reached the program as one file name, for both payloads (`PY-S6`).
+- **Batch files:** a batch file started with a list of arguments received `x & echo INJECTED` as one quoted argument, so nothing ran. But an argument containing its own double quotes, `"x & echo INJECTED"`, broke out: the batch file printed `arg1=["\"x]`, and `cmd.exe` then ran `echo INJECTED\""`. This is the documented risk of batch files receiving untrusted arguments (`PY-S6`).
+- **File modes:** on NTFS every file showed `-rw-rw-rw-` and the folder `drwxrwxrwx`, whatever the requested mode and the umask. The only mode bit that took effect was the write bit: `os.open(…, 0o400)` created a read-only file. Every test file carried only the access entries it inherited from its folder (`SYSTEM`, `Administrators`, `OWNER RIGHTS`). On Windows, a secret file is private only when its folder's access list makes it so (`PY-S10`, `PY-S11`).
+
+#### Windows run of the full security probe (2026-12-02)
+
+`probe_security.py` from the top of this section, run on the same Windows machine with the same CPython 3.15.2 build: `python -I probe_security_win.py`, from a folder under `%TEMP%`. The changes are the ones Windows needs (no `/tmp`, no `cat` or `true`, a standard-library check that does not look for `lib/python`), plus two added blocks that try Windows path forms on archives and on the path check:
+
+```diff
+--- probe_security.py
++++ probe_security_win.py
+@@ -2 +2 @@
+-Run: run.sh python3.15 probe_security.py"""
++Windows adaptation of probe_security.py. Run: python -I probe_security_win.py"""
+@@ -9 +9 @@
+-work = Path(tempfile.mkdtemp(prefix="seclab-", dir="/tmp/pylab"))
++work = Path(tempfile.mkdtemp(prefix="seclab-"))     # the user's temporary folder (%TEMP%)
+@@ -55 +55 @@
+-r = subprocess.run(f"cat {name}", shell=True, cwd=work, capture_output=True, text=True)
++r = subprocess.run(f"type {name}", shell=True, cwd=work, capture_output=True, text=True)
+@@ -57 +57 @@
+-r = subprocess.run(["cat", name], cwd=work, capture_output=True, text=True)
++r = subprocess.run(["findstr", ".", name], cwd=work, capture_output=True, text=True)
+@@ -59 +59 @@
+-r = subprocess.run(f"cat {shlex.quote(name)}", shell=True, cwd=work, capture_output=True, text=True)
++r = subprocess.run(f"type {shlex.quote(name)}", shell=True, cwd=work, capture_output=True, text=True)
+@@ -85,0 +86,24 @@
++# Windows addition: member names with backslashes, drive letters and UNC prefixes
++win_names = ("..\\escape-bs.txt", "C:/abs-drive.txt", "C:\\abs-drive-bs.txt", "D:rel-drive.txt", "//server/share/unc.txt", "\\\\server\\share\\unc-bs.txt")
++wtar = work / "evil-win.tar"
++with tarfile.open(wtar, "w") as tf:
++    for member_name in win_names:
++        info = tarfile.TarInfo(member_name); info.size = 1; tf.addfile(info, io.BytesIO(b"x"))
++for i, member in enumerate(win_names):
++    dest = work / f"wout-{i}"; dest.mkdir()
++    with tarfile.open(wtar) as tf:
++        try:
++            tf.extract(member, dest)
++            print(f"tar {member!r:28s} -> {[str(p.relative_to(work)) for p in dest.rglob('*')]}")
++        except (tarfile.FilterError, ValueError, OSError) as e:
++            print(f"tar {member!r:28s} -> {type(e).__name__}: {e}")
++wzp = work / "evil-win.zip"
++with zipfile.ZipFile(wzp, "w") as zf:
++    for member_name in win_names: zf.writestr(member_name, "x")
++wzdest = work / "wzip-out"; wzdest.mkdir()
++with zipfile.ZipFile(wzp) as zf:
++    print("zip names as stored:", zf.namelist())
++    zf.extractall(wzdest)
++print("zip extractall wrote:", sorted(str(p.relative_to(work)) for p in wzdest.rglob("*")))
++outside = [work / "escape-bs.txt", Path("C:/abs-drive.txt"), Path("C:/abs-drive-bs.txt"), Path("D:/rel-drive.txt"), Path(os.path.abspath("D:rel-drive.txt"))]
++print("anything written outside the destinations:", sorted({str(p) for p in outside if p.exists()}))
+@@ -92,0 +117,10 @@
++# Windows addition: drive letters, backslashes and UNC paths, checked against the resolved base
++wbase = Path("C:/srv/files")
++print("resolved base:", wbase.resolve())
++for user in ("reports\\q3.pdf", "..\\..\\Windows\\win.ini", "C:/Windows", "C:\\Windows", "/Windows", "C:x", "D:x",
++             "\\\\server\\share\\x", "//server/share/x"):
++    joined = wbase / user
++    unc = joined.drive.startswith("\\\\")
++    inside = (joined if unc else joined.resolve()).is_relative_to(wbase.resolve())
++    print(f"{user!r:26s} base / user = {str(joined):26s} os.path.join = {os.path.join(str(wbase), user):26s}"
++          f" inside base: {inside}{' (UNC, not resolved)' if unc else ''}")
+@@ -141 +175 @@
+-(app / "main.py").write_text("import random\nprint('  random from:', 'stdlib' if 'lib/python' in random.__file__ else random.__file__)\n")
++(app / "main.py").write_text("import os, random\nprint('  random from:', 'stdlib' if os.path.dirname(random.__file__) == os.path.dirname(os.__file__) else random.__file__)\n")
+@@ -152 +186 @@
+-subprocess.run(["true"])
++subprocess.run(["cmd", "/c", "exit", "0"])
+```
+
+The UNC paths are not resolved, so that the check makes no network lookup for the host `server`. The sections `PY-S1` to `PY-S5`, `PY-S12`, `PY-S14`, `PY-S17` and `PY-S18` printed the same lines as the macOS output above. The first line and the sections that differ, with the user's temporary folder shortened to `%TEMP%` and the random folder suffix to `seclab-…`:
+
+```text
+3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]
+
+== PY-S6 shell=True with untrusted text
+shell=True stdout: ['quarterly', 'numbers'] | stderr: ror occurred while processing: INJECTED.
+list args stdout: [] | stderr: FINDSTR: Cannot open report.txt; echo INJECTED
+shlex.quote stdout: [] | stderr: The system cannot find the file specified.
+Error occurred while processing: 'report.txt.
+The system cannot find the file specified.
+Error occurred while processing: echo.
+The system cannot find the file specified.
+Error occurred while processing: INJECTED'.
+
+== PY-S7 archive extraction
+TarFile.extraction_filter default: None
+tar 'ok.txt'         -> ['out-ok.txt\\ok.txt']
+tar '../escape.txt'  -> OutsideDestinationError: '../escape.txt' would be extracted to '%TEMP%\\seclab-…\\escape.txt', which is outside the destination
+tar '/abs.txt'       -> ['out-abs.txt\\abs.txt']
+tar 'link'           -> LinkOutsideDestinationError: 'link' would link to '%TEMP%\\outside', which is outside the destination
+zip extractall wrote: ['zip-out\\abs.txt', 'zip-out\\escape.txt']
+anything written outside the destinations: []
+tar '..\\escape-bs.txt'          -> OutsideDestinationError: '..\\escape-bs.txt' would be extracted to '%TEMP%\\seclab-…\\escape-bs.txt', which is outside the destination
+tar 'C:/abs-drive.txt'           -> AbsolutePathError: member 'C:/abs-drive.txt' has an absolute path
+tar 'C:\\abs-drive-bs.txt'       -> AbsolutePathError: member 'C:\\abs-drive-bs.txt' has an absolute path
+tar 'D:rel-drive.txt'            -> ValueError: Paths don't have the same drive
+tar '//server/share/unc.txt'     -> ['wout-4\\server', 'wout-4\\server\\share', 'wout-4\\server\\share\\unc.txt']
+tar '\\\\server\\share\\unc-bs.txt' -> ['wout-5\\server', 'wout-5\\server\\share', 'wout-5\\server\\share\\unc-bs.txt']
+zip names as stored: ['../escape-bs.txt', 'C:/abs-drive.txt', 'C:/abs-drive-bs.txt', 'D:rel-drive.txt', '//server/share/unc.txt', '//server/share/unc-bs.txt']
+zip extractall wrote: ['wzip-out\\abs-drive-bs.txt', 'wzip-out\\abs-drive.txt', 'wzip-out\\escape-bs.txt', 'wzip-out\\rel-drive.txt', 'wzip-out\\unc-bs.txt', 'wzip-out\\unc.txt']
+anything written outside the destinations: []
+
+== PY-S8 path traversal
+'reports/q3.pdf'   base / user = \srv\files\reports\q3.pdf  resolved inside base: False
+'../etc/passwd'    base / user = \srv\files\..\etc\passwd   resolved inside base: False
+'/etc/passwd'      base / user = \etc\passwd                resolved inside base: False
+os.path.join('/srv/files', '/etc/passwd') = /etc/passwd
+resolved base: C:\srv\files
+'reports\\q3.pdf'          base / user = C:\srv\files\reports\q3.pdf os.path.join = C:\srv\files\reports\q3.pdf inside base: True
+'..\\..\\Windows\\win.ini' base / user = C:\srv\files\..\..\Windows\win.ini os.path.join = C:\srv\files\..\..\Windows\win.ini inside base: False
+'C:/Windows'               base / user = C:\Windows                 os.path.join = C:/Windows                 inside base: False
+'C:\\Windows'              base / user = C:\Windows                 os.path.join = C:\Windows                 inside base: False
+'/Windows'                 base / user = C:\Windows                 os.path.join = C:/Windows                 inside base: False
+'C:x'                      base / user = C:\srv\files\x             os.path.join = C:\srv\files\x             inside base: True
+'D:x'                      base / user = D:x                        os.path.join = D:x                        inside base: False
+'\\\\server\\share\\x'     base / user = \\server\share\x           os.path.join = \\server\share\x           inside base: False (UNC, not resolved)
+'//server/share/x'         base / user = \\server\share\x           os.path.join = //server/share/x           inside base: False (UNC, not resolved)
+
+== PY-S10 and PY-S11 file modes of temporary and secret files (umask 022)
+mkstemp                -rw-rw-rw-
+NamedTemporaryFile     -rw-rw-rw-
+mkdtemp                drwxrwxrwx
+open('w')              -rw-rw-rw-
+os.open(..., 0o600)    -rw-rw-rw-
+
+== PY-S13 TLS defaults
+CERT_REQUIRED | check_hostname: True | minimum_version: TLSv1_2 | OpenSSL 3.5.9 29 Sep 2026
+unverified context: CERT_NONE
+
+== PY-S15 limits against oversized input
+int max str digits: 4300
+ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.s
+json.loads nesting 100000: RecursionError: Stack overflow (used 2912 kB) while decoding a JSON array from a unicode string
+json.loads nesting 1000000: RecursionError: Stack overflow (used 2912 kB) while decoding a JSON array from a unicode string
+
+== PY-S16 safe path: a file next to the script can shadow a standard module
+python3.15 (no flag): shadow random.py imported!   random from: %TEMP%\seclab-…\app\random.py
+python3.15 -P  : random from: stdlib
+python3.15 -I  : random from: stdlib
+```
+
+Two follow-ups ran the same day with the same interpreter. The JSON depth limit and the stack size `python.exe` reserves, `python -I json_depth_win.py`:
+
+```python
+"""PY-S15 on Windows: the deepest JSON nesting json.loads parses in the main thread, and the stack the executable reserves."""
+import json, struct, sys
+
+def parses(depth):
+    try:
+        json.loads("[" * depth + "]" * depth); return True
+    except RecursionError:
+        return False
+
+def stack_reserve(exe):
+    """SizeOfStackReserve from the PE optional header (PE32+)."""
+    with open(exe, "rb") as f:
+        data = f.read(4096)
+    pe = struct.unpack_from("<I", data, 0x3C)[0]
+    opt = pe + 24
+    magic = struct.unpack_from("<H", data, opt)[0]
+    assert magic == 0x20B, hex(magic)          # PE32+
+    reserve, commit = struct.unpack_from("<QQ", data, opt + 72)
+    return reserve, commit
+
+print(sys.version.split()[0], sys.platform, "| python.exe stack reserve, commit (bytes):", stack_reserve(sys.executable))
+lo, hi = 1_000, 100_000
+assert parses(lo) and not parses(hi)
+while hi - lo > 100:
+    mid = (lo + hi) // 2
+    lo, hi = (mid, hi) if parses(mid) else (lo, mid)
+print(f"deepest nesting that parsed: about {lo:,} (fails at {hi:,})")
+try:
+    json.loads("[" * hi + "]" * hi)
+except RecursionError as e:
+    print("at", f"{hi:,}:", e)
+```
+
+```text
+3.15.2 win32 | python.exe stack reserve, commit (bytes): (3000000, 4096)
+deepest nesting that parsed: about 20,625 (fails at 20,722)
+at 20,722: Stack overflow (used 2912 kB) while decoding a JSON array from a unicode string
+```
+
+Tar members with a drive but no root, extracted to a destination on drive `C:`, `python -I tar_drive_win.py`:
+
+```python
+"""PY-S7 on Windows: tar members with a drive but no root, extracted with the default ('data') filter
+to a destination on drive C:. Payloads are 1-byte files inside a temporary folder."""
+import io, os, sys, tarfile, tempfile
+from pathlib import Path
+
+work = Path(tempfile.mkdtemp(prefix="tardrive-"))
+print(sys.version.split()[0], sys.platform, "| destination drive:", work.drive)
+tar_path = work / "drive.tar"
+names = ("C:rel-same.txt", "c:rel-same-lower.txt", "D:rel-other.txt")
+with tarfile.open(tar_path, "w") as tf:
+    for n in names:
+        info = tarfile.TarInfo(n); info.size = 1; tf.addfile(info, io.BytesIO(b"x"))
+for i, n in enumerate(names):
+    dest = work / f"out-{i}"; dest.mkdir()
+    with tarfile.open(tar_path) as tf:
+        try:
+            tf.extract(n, dest)
+            print(f"extract {n!r:24s} -> {[str(p.relative_to(work)) for p in dest.rglob('*')]}")
+        except Exception as e:
+            print(f"extract {n!r:24s} -> {type(e).__name__} (FilterError: {isinstance(e, tarfile.FilterError)}): {e}")
+dest = work / "all"; dest.mkdir()
+with tarfile.open(tar_path) as tf:
+    try:
+        tf.extractall(dest)
+        print("extractall ->", [str(p.relative_to(work)) for p in dest.rglob('*')])
+    except Exception as e:
+        print(f"extractall -> {type(e).__name__} (FilterError: {isinstance(e, tarfile.FilterError)}): {e};",
+              "written before it:", [str(p.relative_to(work)) for p in dest.rglob('*')])
+print("written outside:", [p for p in ("D:/rel-other.txt", os.path.abspath("D:rel-other.txt")) if os.path.exists(p)])
+```
+
+```text
+3.15.2 win32 | destination drive: C:
+extract 'C:rel-same.txt'         -> ['out-0\\rel-same.txt']
+extract 'c:rel-same-lower.txt'   -> ['out-1\\rel-same-lower.txt']
+extract 'D:rel-other.txt'        -> ValueError (FilterError: False): Paths don't have the same drive
+extractall -> ValueError (FilterError: False): Paths don't have the same drive; written before it: ['all\\rel-same-lower.txt', 'all\\rel-same.txt']
+written outside: []
+```
+
+The same script in CPython 3.12.7, where extraction without a `filter` argument still trusts the archive fully and warns. The script's folder is shortened to `…\`, and the folder that was the current folder of drive `D:` for the process, a repository checkout, to `D:\…\`; the stray 1-byte file was deleted after the run:
+
+```text
+…\tar_drive_win.py:17: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+  tf.extract(n, dest)
+…\tar_drive_win.py:24: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.
+  tf.extractall(dest)
+3.12.7 win32 | destination drive: C:
+extract 'C:rel-same.txt'         -> ['out-0\\rel-same.txt']
+extract 'c:rel-same-lower.txt'   -> ['out-1\\rel-same-lower.txt']
+extract 'D:rel-other.txt'        -> []
+extractall -> ['all\\rel-same-lower.txt', 'all\\rel-same.txt']
+written outside: ['D:\\…\\rel-other.txt']
+```
+
+What differs from the macOS output ✅[^lab-windows]:
+- **Shells (`PY-S6`):** with the `;` payload nothing was injected, because `cmd.exe` does not separate commands at `;`; the `&` payload of the shell probe above is the one that injects there. The argument list gave `findstr` the whole string as one file name. `shlex.quote` did not keep the name together: `cmd.exe` ignored its single quotes, and `type` reported `'report.txt`, `echo` and `INJECTED'` as three missing files.
+- **Archives (`PY-S7`):** the four original members gave the macOS outcomes, with Windows paths in the messages. Of the added names, `..\escape-bs.txt` was refused with `OutsideDestinationError`, because the backslash is a separator on Windows, and `C:/abs-drive.txt` and `C:\abs-drive-bs.txt` with `AbsolutePathError`. Both UNC forms were extracted inside the destination as `server\share\…`, since the filter strips leading slashes, `/` and `os.sep` ✅[^tarfile]. `zipfile` stored the backslash names with forward slashes, and its `extractall` removed the drive letters, the UNC prefix and the `..` component, as its documentation describes ✅[^zipfile], so all six files landed directly in its destination. Nothing was written outside.
+- **Names with a drive but no root (`PY-S7`):** the 3.15.2 `'data'` filter extracted `C:rel-same.txt` and `c:rel-same-lower.txt` inside a destination on drive `C:`, and `D:rel-other.txt` stopped extraction with a plain `ValueError` from `os.path.commonpath` ("Paths don't have the same drive"). That error is not a `tarfile.FilterError`, so code that catches only `FilterError` fails on it, and `extractall` had already written the two earlier members. The tarfile page served on 2026-12-02 (the 3.15.2 documentation) says the filter refuses a name with a drive, such as `C:foo`, with `AbsolutePathError`, under a note "Changed in version 3.15.2 (unreleased)" ✅[^tarfile]. The `v3.15.2` tag's filter tests only `os.path.isabs(name)` ✅[^tarfile-v3152], while the `3.15` branch also tests `os.path.splitdrive(name)[0]` ✅[^tarfile-315], so the released 3.15.2 does not yet refuse these names. In 3.12.7 without a filter, `D:rel-other.txt` was written into the current folder of drive `D:`, outside the destination.
+- **Path checks (`PY-S8`):** on Windows `Path('/srv/files')` has no drive and `resolve()` adds one (`C:\srv\files\…`), so even `reports/q3.pdf` failed `is_relative_to(base)`: compare against `base.resolve()`, as the catalog does. Against `C:\srv\files`, `/Windows` kept the base's drive and became `C:\Windows`; `C:x`, a relative path on the same drive, stayed inside; `D:x`, `C:/Windows`, `C:\Windows` and both UNC forms replaced the base completely; `..\..\Windows\win.ini` escaped once resolved. `os.path.join` gave the same paths, keeping the separators it was given. This is the documented rule: a segment on another drive, or an absolute one (on Windows a drive plus a root), discards everything before it, while a rooted segment such as `\foo` keeps the drive ✅[^os-path] ✅[^pathlib].
+- **File modes (`PY-S10`, `PY-S11`):** every file `-rw-rw-rw-` and the folder `drwxrwxrwx`, as in the shell and file-mode probe above.
+- **TLS (`PY-S13`):** the same defaults (`CERT_REQUIRED`, host-name check, TLS 1.2 minimum), with OpenSSL 3.5.9, as in the Linux re-run container ✅[^rerun]; the macOS Homebrew build linked OpenSSL 4.1.0.
+- **JSON depth (`PY-S15`):** 100,000 nested arrays already failed, after 2,912 kB of stack. `python.exe` reserves 3,000,000 bytes of main-thread stack, and about 20,600 levels was the deepest that parsed, against about 47,400 in the Linux container (8 MiB stack) and more than 100,000 on the macOS host (16 MiB stack) ✅[^rerun].
+- **Safe path (`PY-S16`):** the same result: a `random.py` next to the script was imported without a flag and ignored with `-P` and `-I`. The child interpreter started with an empty environment (`env={}`) on Windows too.
+- **Audit hooks (`PY-S17`):** the same events, `open` and `subprocess.Popen`, with `cmd /c exit 0` as the child.
 
 ### 4.9 Text, files and data formats (`PY-T`)
 
@@ -3233,14 +3643,17 @@ Rules that hold across all catalogs, with the evidence behind them:
 
 Limits of this lab:
 - One machine (arm64) with other work running: macOS for the lab, and a Linux container on the same machine for the 2026-12-02 re-run, which kept every ratio's direction ✅[^rerun]; the timings are ratios with their ranges, and x86-64 may shift them. The free-threaded build was measured single-threaded here; its multi-threaded behaviour is in `python/concurrency/`.
-- Windows-only behaviour (for example `subprocess` with `shell=True` and `COMSPEC`, and file permissions) was not run; the catalogs mark such rows as documentation only.
+- On x86-64, only behaviour and memory have run so far: the specialization and memory probes on both builds in a Linux container on 2026-12-02, which matched the macOS output (§4.6, §4.7) ✅[^lab-ft-linux]. The x86-64 timings wait for a quiet machine, because other work loaded that machine: `bench_perf.py` and `bench_builtins.py` on both builds (the free-threaded build's median cost of `PY-P17` included), and the other timed probes.
+- Windows behaviour was run only for the security probes of §4.8, on 2026-12-02, in CPython 3.15.2 (the python.org build) on an x86-64 laptop, after a first run of the shell and file-mode probe in CPython 3.12.7 ✅[^lab-windows]. The Windows-only rows of the other catalogs stay documentation only, and no timing ran on Windows.
 - TLS was checked through the default context's settings, without a network handshake.
 
 ## Verification status
-- Verified: 94 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 111 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`, default build, and `python3.15t -I`, free-threaded build), Homebrew, macOS 26.1 arm64 (Apple M2, 8 logical CPUs), runs of 2026-12-01; every timed run logged its load, a 1-minute load average between 3.10 and 4.64 (`bench_perf_loadlog.txt`, `bench_builtins_loadlog.txt` and `timing_loadlog.txt`, embedded in §4.3 and §4.6); setup as in `python/python-lab-setup.md`; every script and output in §4. Rank 1 (primary measurement). Backs: Summary, §1–§6. [^lab]
+- Windows lab: CPython 3.15.2 (python.org build from the `python` NuGet package, Authenticode-signed by the Python Software Foundation; `python -I`), Windows 11 Pro 10.0.26300 x64 (ASUS ROG Strix G512LI, Intel Core i7-10750H, 31.8 GB of memory, on AC power, power plan "Performance", Smart App Control on), 2026-12-02; scripts `probe_security_windows.py`, `probe_security_win.py` (the changes to `probe_security.py`), `json_depth_win.py` and `tar_drive_win.py` with their outputs in §4.8. A first run of `probe_security_windows.py` in CPython 3.12.7 (python.org build, through pyenv-win) printed the same lines apart from the version line, and `tar_drive_win.py` also ran in 3.12.7. uv's unsigned `python3.15.exe` launcher was blocked by Smart App Control on that machine. Rank 1 (primary measurement). Backs: §4.8 (Windows runs), §6. [^lab-windows]
+- Free-threaded lab on Linux x86-64: image `pylab-ft:3.15.2`, the linux/amd64 variant of the `python:3.15.2-slim` index digest below (Debian 13.8) plus `python3.15t` built from the 3.15.2 source tarball (SHA-256 checked) as §2.2 shows; Docker Desktop 29.9.2 on Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H, 6 cores and 12 threads, 12 CPUs in the container), `--network none`, `-I`, 2026-12-02, two runs; the results of `probe_specialize.py` and `probe_memory.py` on the image's `python3` and on `python3.15t` are in §4.6 and §4.7. Other agents' work ran on the machine at the same time (1-minute load average 1.96 to 7.04 inside the engine's virtual machine), so no timing is reported. The build left out only the optional modules `_dbm` and `_tkinter`. Docker Hub's `python` tag list, read through its API on 2026-12-02, had no free-threaded 3.15.2 tag. Rank 1 (primary measurement). Backs: §2.2, §4.6, §4.7, §6. [^lab-ft-linux]
 - Lab container: `python:3.15.2-slim` (index digest `sha256:63bb298d2b7b88f176f51b5189f54ce6535c997682ea70885d2132f5d473a8a5`, CPython 3.15.2, Expat 2.9.0), run with `--network none` on 2026-12-01; scripts and outputs in §4.8 and §4.10. Rank 1 (primary measurement). Backs: §2.2, §4.8, §4.10. [^lab-container]
 - Review re-run, 2026-12-02: every §4 script re-run unchanged in `python:3.15.2-slim` (the same index digest; CPython 3.15.2, GCC 14.2.0, Linux arm64, Expat 2.9.0, OpenSSL 3.5.9) with `--network none`, and the timing, specialization and memory probes again with the lab host's Homebrew `python3.15` and `python3.15t`; behaviour matched §4, and timings kept every ratio's direction (sizes differ on Linux, timings vary). Added checks, each on 3.15.2 unless a version is named:
   - `python -I -X importtime -c pass` printed 25 module lines, and `-c 'import asyncio'` 146, including never-loaded `nt` and `msvcrt`. `import asyncio` grew `sys.modules` by 115. With `lazy import asyncio`, `len(sys.modules)` stayed at 32 until first use and reached 148 after.
@@ -3252,7 +3665,7 @@ Limits of this lab:
   - `timeit` of `42`, `ident(42)` (a Python function returning its argument) and `UserId(42)` (a `NewType` of `int`), 1,000,000 calls, best of 3, median of 5 rounds, 3 runs each: `UserId(42)` 33.9–34.2 ns on the host and 40.4–42.9 ns in the container, `ident(42)` 16.1–21.6 ns; `type(UserId(42))` was `int`. A second run the same day: `UserId(42)` 30.7–30.8 ns on the host and 33.2–33.3 ns in the container, `ident(42)` 15.1–16.0 ns.
   - On the host, `python3.15 -I -m pip list` listed pip 26.2.2, while `python3.15 -I -m venv` failed at its `ensurepip` step.
 
-  Rank 1 (primary measurement). Backs: Summary, §3.3, §3.5, §4.3, §4.5, §4.10, §6. [^rerun]
+  Rank 1 (primary measurement). Backs: Summary, §3.3, §3.5, §4.3, §4.5, §4.8 (Windows run: the container's OpenSSL version and JSON depth), §4.10, §6. [^rerun]
 - [PEP 20 – The Zen of Python](https://peps.python.org/pep-0020/) — Tim Peters, 2004. Rank 1. Backs: §1. [^pep20]
 - [PEP 8 – Style Guide for Python Code](https://peps.python.org/pep-0008/) — Guido van Rossum, Barry Warsaw, Alyssa Coghlan, 2001. Rank 1. Backs: §1. [^pep8]
 - [Glossary](https://docs.python.org/3/glossary.html) — Python Software Foundation, living. Rank 1. Backs: §1 (EAFP, LBYL). [^glossary]
@@ -3274,7 +3687,13 @@ Limits of this lab:
 - [gc — Garbage Collector interface](https://docs.python.org/3/library/gc.html) — Python Software Foundation, living. Rank 1. Backs: §3.3 (which objects are tracked), §6. [^gc]
 - [timeit — Measure execution time of small code snippets](https://docs.python.org/3/library/timeit.html) — Python Software Foundation, living. Rank 1. Backs: §2.2, §5. [^timeit]
 - [Security Considerations](https://docs.python.org/3/library/security_warnings.html) — Python Software Foundation, living. Rank 1. Backs: §1. [^security]
-- [tarfile — Read and write tar archive files](https://docs.python.org/3/library/tarfile.html) — Python Software Foundation, living. Rank 1. Backs: §3.4. [^tarfile]
+- [tarfile — Read and write tar archive files](https://docs.python.org/3/library/tarfile.html) — Python Software Foundation, living. Rank 1. Backs: §3.4; §4.8 Windows run (the filter refuses names with a drive, "Changed in version 3.15.2 (unreleased)", page read on 2026-12-02). [^tarfile]
+- [CPython source: Lib/tarfile.py at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Lib/tarfile.py) — CPython core developers, 2026. Rank 1. Backs: §4.8 Windows run (`_get_filtered_attrs` raises `AbsolutePathError` only when `os.path.isabs(name)` is true, then calls `os.path.commonpath`; read on 2026-12-02). [^tarfile-v3152]
+- [CPython source: Lib/tarfile.py on the 3.15 branch](https://github.com/python/cpython/blob/3.15/Lib/tarfile.py) — CPython core developers, living. Rank 1. Backs: §4.8 Windows run (the condition reads `os.path.isabs(name) or os.path.splitdrive(name)[0]`, commented "For example, 'C:/foo' or 'C:foo' on Windows"; read on 2026-12-02). [^tarfile-315]
+- [zipfile — Work with ZIP archives](https://docs.python.org/3/library/zipfile.html) — Python Software Foundation, living. Rank 1. Backs: §4.8 Windows run (extraction strips a drive or UNC share, leading slashes and `..` components). [^zipfile]
+- [os.path — Common pathname manipulations](https://docs.python.org/3/library/os.path.html) — Python Software Foundation, living. Rank 1. Backs: §4.8 Windows run (`join` on Windows: a segment on another drive or an absolute segment resets the drive; a rooted segment does not). [^os-path]
+- [pathlib — Object-oriented filesystem paths](https://docs.python.org/3/library/pathlib.html) — Python Software Foundation, living. Rank 1. Backs: §4.8 Windows run (`PureWindowsPath('c:/Windows', 'd:bar')` is `d:bar`; a rooted segment keeps the drive; UNC shares count as drives). [^pathlib]
+- [Smart App Control](https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/overview) — Microsoft, 2026. Rank 1. Backs: §4.8 Windows run (unknown unsigned code is blocked; an app signed with a certificate from a CA in the Trusted Root Program may still run). [^sac]
 - [PEP 706 – Filter for tarfile.extractall](https://peps.python.org/pep-0706/) — Petr Viktorin, 2023. Rank 1. Backs: §3.4. [^pep706]
 - [XML Processing Modules](https://docs.python.org/3/library/xml.html) — Python Software Foundation, living. Rank 1. Backs: §3.4 (XML security). [^xml]
 - [Built-in Types](https://docs.python.org/3/library/stdtypes.html) — Python Software Foundation, living. Rank 1. Backs: §3.4 (integer string conversion length limitation). [^stdtypes]

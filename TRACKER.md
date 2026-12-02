@@ -284,8 +284,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-88 Python best practices: Windows and x86-64 checks
 - status: open
 - priority: low
-- next: Run probe_security.py (shell=True, file modes) on Windows and bench_perf.py on x86-64 Linux; add the results as ranges to security.md and performance.md
+- next: Quiet pass only: run bench_perf.py on x86-64 Linux (WSL Ubuntu 24.04 on the i7-10750H Windows machine is set up) and add the ranges to performance.md; also time the free-threaded build on x86-64 (bench_perf.py and bench_builtins.py with python3.15t in the pylab-ft:3.15.2 image of python-best-practices-lab-deep-dive.md section 2.2, and the timed lines of the thread probes). Recorded on 2026-12-02: the Windows security probes in the official CPython 3.15.2 build, which starts under Smart App Control (probe_security_windows.py and the whole probe_security.py, lab deep dive section 4.8 and security.md), and the free-threaded behaviour and memory probes on x86-64 Linux (T-103)
 - from: 2026-12-01
+- updated: 2026-12-02
 
 ### T-90 dotnet SIMD: measure x64 (AVX2, AVX-512)
 - status: open
@@ -353,11 +354,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-102 Rust best practices: re-run the cargo-deny experiment D4
 - status: open
 - next: With V's OK to install cargo-deny and fetch the RustSec advisory database: run D4 of knowledge/rust/best-practices/best-practices-lab-deep-dive.md (cargo deny init, then cargo deny check advisories and licenses) in rustlab-bp:1; compare with the doc and RB-D4 in dependencies-and-releases.md
-- from: 2026-12-02
-
-### T-103 Python best practices: run the free-threaded probes in a Linux container
-- status: open
-- next: Build or obtain a CPython 3.15.2 free-threaded (python3.15t) Linux image with V's OK, re-run the free-threaded probes of knowledge/python/best-practices/python-best-practices-lab-deep-dive.md and concurrency/synchronization-deep-dive.md §4.5 (so far run only on the macOS host), and record the results
 - from: 2026-12-02
 
 ### T-104 Cloud Storage copy preconditions: re-run the live test
