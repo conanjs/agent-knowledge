@@ -4,6 +4,15 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-88 Python best practices: Windows and x86-64 checks
+- status: done
+- priority: low
+- next: Wave B, native Windows timings on a quiet machine (nothing else running): pwsh -NoProfile -File D:\Company\labs-windows\python\quiet_native.ps1 (57 runs, both python.org builds: bench_perf.py and bench_builtins.py 3 per build; bench_passwords, probe_classes, probe_testing, bench_manager and rr1_one_thread 3 on the default build; sync_threads, probe_rwlock_starve, rw_writer_pref, as6_nowake and sync_pipeline 3 per build; affinity 0xFF; waits for CPU below 15%); expect about 13 to 16 min. Then add the Windows ranges from out-quiet\sum_perf.txt, sum_builtins.txt, sum_timed.txt and the thread outputs next to the arm64 and x86-64 Linux ones (performance.md, lab deep dive 2.2, 4.3, 4.6, synchronization-deep-dive.md 4.5). Smoke test with tiny counts passed on 2026-12-02 (57 of 57 runs exit 0, 413 s on a loaded machine)
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · Native Windows wave B done 2026-12-03 00:35-00:46 (quiet_native.ps1, both python.org builds, affinity 0xFF, every start below 15% Windows CPU, 57 runs exit 0, 627 s): ranges recorded as Windows x64 next to arm64 and x86-64 Linux in performance.md, lab deep dive 2.2, 4.3, 4.6, classes-and-data-modeling.md, testing-logging-and-debugging.md, security.md, synchronization-deep-dive.md 4.5. Windows differs: max()/min() beat a plain loop (loop 1.69-1.79x), s += p 24x join on the default build, str.count only 15x its loop, scrypt 1.3-1.5x Linux; Manager/Value 105-111. Quiet re-check: free-threaded races lost updates in 64 of 64 trials and RR7b woke at the watchdog in 12 of 12, so the wave-A exceptions came from load
+- note: Closed once on 2026-12-02: Done 2026-12-02 (quiet pass, 18:09-18:18): bench_perf.py and bench_builtins.py 3 runs per build on x86-64 Linux (python:3.15.2-slim amd64 for the default build, pylab-ft:3.15.2 for python3.15t, one container per run, --cpuset-cpus=0-7, WSL VM 1-min load 0.05-0.87, Windows CPU 4.9-19.4%), plus the timed probes of lab deep dive section 4.3 and the timed thread probes (TH4, RR6, RR6b, RR7b, pipeline) on both builds; ranges recorded next to the arm64 ones in performance.md, the lab deep dive sections 2.2, 4.3 and 4.6, security.md, classes-and-data-modeling.md, testing-logging-and-debugging.md and synchronization-deep-dive.md section 4.5. Windows security probes recorded earlier the same day. Reopened on 2026-12-03 for the native Windows timings (wave B), now that Smart App Control is off; the native behaviour and memory runs are recorded under T-103
+
 ### T-103 Python best practices: run the free-threaded probes in a Linux container
 - status: done
 - next: Build or obtain a CPython 3.15.2 free-threaded (python3.15t) Linux image with V's OK, re-run the free-threaded probes of knowledge/python/best-practices/python-best-practices-lab-deep-dive.md and concurrency/synchronization-deep-dive.md §4.5 (so far run only on the macOS host), and record the results

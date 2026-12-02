@@ -2,21 +2,21 @@
 schema: deep-dive/v1
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), Homebrew, macOS 26.1 arm64 (Apple M2), lab of 2026-12-01", "python:3.15.2-slim container (Debian 13, arm64, Expat 2.9.0, pip 26.2.2) for the XML probe and the pip and metadata checks of PY-D1 and PY-D9, and for the review re-run of 2026-12-02", "CPython 3.13.7 (python.org installer), 3.13.13 and 3.14.5 (Homebrew), same host, for the version comparisons of the 2026-12-02 re-run", "CPython 3.15.2 free-threaded build (python3.15t, built from source) and default build in a python:3.15.2-slim based container, Linux x86-64 (Intel Core i7-10750H, Docker Desktop on Windows 11), 2026-12-02, for the free-threaded specialization and memory probes, and for the x86-64 quiet-pass timings of both builds (pinned to 8 virtual CPUs, 1-minute load average 0.05 to 0.87)", "CPython 3.15.2 (python.org build) on Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H), 2026-12-02, for the Windows security probes of §4.8, with a first run of the shell and file-mode probe in CPython 3.12.7", "CPython 3.15.2 default build (python.org `python` NuGet package) and free-threaded build (python.org `python-freethreaded` NuGet package), Windows 11 x64 native (Smart App Control off), same laptop, 2026-12-02 evening, two runs, for the behaviour and memory probes of §4 (§4.12)", "Python 3.15 documentation and PEPs as served on 2026-12-01, with the gc and ast pages and the CPython v3.15.2 source re-read on 2026-12-02"]
+applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), Homebrew, macOS 26.1 arm64 (Apple M2), lab of 2026-12-01", "python:3.15.2-slim container (Debian 13, arm64, Expat 2.9.0, pip 26.2.2) for the XML probe and the pip and metadata checks of PY-D1 and PY-D9, and for the review re-run of 2026-12-02", "CPython 3.13.7 (python.org installer), 3.13.13 and 3.14.5 (Homebrew), same host, for the version comparisons of the 2026-12-02 re-run", "CPython 3.15.2 free-threaded build (python3.15t, built from source) and default build in a python:3.15.2-slim based container, Linux x86-64 (Intel Core i7-10750H, Docker Desktop on Windows 11), 2026-12-02, for the free-threaded specialization and memory probes, and for the x86-64 quiet-pass timings of both builds (pinned to 8 virtual CPUs, 1-minute load average 0.05 to 0.87)", "CPython 3.15.2 (python.org build) on Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H), 2026-12-02, for the Windows security probes of §4.8, with a first run of the shell and file-mode probe in CPython 3.12.7", "CPython 3.15.2 default build (python.org `python` NuGet package) and free-threaded build (python.org `python-freethreaded` NuGet package), Windows 11 x64 native (Smart App Control off), same laptop, 2026-12-02 evening, two runs, for the behaviour and memory probes of §4 (§4.12)", "Both python.org builds of CPython 3.15.2 natively on Windows 11 x64, same laptop, quiet pass of 2026-12-03 (affinity on 8 logical CPUs, Windows CPU use below 15% at each start), for the timings of §4.3 and §4.6", "Python 3.15 documentation and PEPs as served on 2026-12-01, with the gc and ast pages and the CPython v3.15.2 source re-read on 2026-12-02"]
 last-updated: 2026-12-03
-last-verified: 2026-12-02
+last-verified: 2026-12-03
 synthesized-into:
   - { path: python/best-practices/idioms-and-style.md, on: 2026-12-02 }
   - { path: python/best-practices/functions-and-api-design.md, on: 2026-12-02 }
-  - { path: python/best-practices/classes-and-data-modeling.md, on: 2026-12-02 }
+  - { path: python/best-practices/classes-and-data-modeling.md, on: 2026-12-03 }
   - { path: python/best-practices/errors-and-exceptions.md, on: 2026-12-02 }
   - { path: python/best-practices/type-hints.md, on: 2026-12-02 }
-  - { path: python/best-practices/performance.md, on: 2026-12-02 }
+  - { path: python/best-practices/performance.md, on: 2026-12-03 }
   - { path: python/best-practices/memory.md, on: 2026-12-03 }
-  - { path: python/best-practices/security.md, on: 2026-12-02 }
+  - { path: python/best-practices/security.md, on: 2026-12-03 }
   - { path: python/best-practices/text-files-and-data-formats.md, on: 2026-12-03 }
   - { path: python/best-practices/modules-packaging-and-projects.md, on: 2026-12-02 }
-  - { path: python/best-practices/testing-logging-and-debugging.md, on: 2026-12-02 }
+  - { path: python/best-practices/testing-logging-and-debugging.md, on: 2026-12-03 }
 tags: [python, best-practices, lab, cpython, free-threading, performance, memory, security, idioms, pep-8, typing, testing, logging, packaging]
 ranked-sources: true
 ---
@@ -24,10 +24,10 @@ ranked-sources: true
 # Python best practices, measured: the lab notebook behind the catalogs
 
 ## Summary
-**TL;DR:** Sixteen probe scripts and three timing suites (plus one probe and a re-run from a review on 2026-12-02) checked the Python coding practices of eleven catalogs in CPython 3.15.2, on the default build and on the free-threaded build; each practice rests on a lab run, on an official source (the Python documentation, Python Enhancement Proposals (PEPs), the typing and packaging guides), or on both. Most advice held, some needed a condition, and a few well-known tips are now wrong: aliasing `append = out.append` made a loop 1.16–1.20 times slower because the specializing interpreter runs `out.append(x)` as a dedicated list-append instruction that the alias cannot use, as 3.13 and 3.14 did too ✅[^rerun], and 3.11 already had such an instruction (`PRECALL_NO_KW_LIST_APPEND`) ✅[^opcode311]; a `try` block costs nothing until it raises, so `try`/`except KeyError` beat `dict.get` at a 0% miss rate (0.77–0.79 of its time) and lost at 50% (2.36–2.41 times); `functools.total_ordering` made `>=` 1.62–1.69 times slower than a written method; and built-ins are not automatically faster, since a plain loop took 0.83–0.84 of the time of `max()` and `min()` on the default build and 0.46–0.53 of the time of `any()` or `all()` over a generator expression on both builds ✅[^lab]. The free-threaded build ran the same single-threaded benchmarks in a median 1.15 times the default build's time (0.48 to 2.06) ✅[^lab]. A quiet pass on an x86-64 laptop, in Linux containers pinned to 8 virtual CPUs, kept every direction of the default build while some sizes moved: the alias was 1.33–1.34 times slower, and the free-threaded build's median was 1.12 (0.78 to 3.04) ✅[^quiet-x86].
+**TL;DR:** Sixteen probe scripts and three timing suites (plus one probe and a re-run from a review on 2026-12-02) checked the Python coding practices of eleven catalogs in CPython 3.15.2, on the default build and on the free-threaded build; each practice rests on a lab run, on an official source (the Python documentation, Python Enhancement Proposals (PEPs), the typing and packaging guides), or on both. Most advice held, some needed a condition, and a few well-known tips are now wrong: aliasing `append = out.append` made a loop 1.16–1.20 times slower because the specializing interpreter runs `out.append(x)` as a dedicated list-append instruction that the alias cannot use, as 3.13 and 3.14 did too ✅[^rerun], and 3.11 already had such an instruction (`PRECALL_NO_KW_LIST_APPEND`) ✅[^opcode311]; a `try` block costs nothing until it raises, so `try`/`except KeyError` beat `dict.get` at a 0% miss rate (0.77–0.79 of its time) and lost at 50% (2.36–2.41 times); `functools.total_ordering` made `>=` 1.62–1.69 times slower than a written method; and built-ins are not automatically faster, since a plain loop took 0.83–0.84 of the time of `max()` and `min()` on the default build and 0.46–0.53 of the time of `any()` or `all()` over a generator expression on both builds ✅[^lab]. The free-threaded build ran the same single-threaded benchmarks in a median 1.15 times the default build's time (0.48 to 2.06) ✅[^lab]. A quiet pass on an x86-64 laptop, in Linux containers pinned to 8 virtual CPUs, kept every direction of the default build while some sizes moved: the alias was 1.33–1.34 times slower, and the free-threaded build's median was 1.12 (0.78 to 3.04) ✅[^quiet-x86]. A native quiet pass on Windows on the same laptop kept most directions but reversed one: there `max()` and `min()` beat a plain loop (the loop took 1.69–1.79 times as long), and `s += p` took about 24 times as long as `join` instead of 8 ✅[^quiet-win].
 **Use this when:** you want the evidence behind a practice in `python/best-practices/` (each catalog row points to a part of §4), you want to re-run a check on a newer CPython, or you want to know which popular advice the lab found outdated (§6).
 **Not this doc:** the practices themselves, one row each → the catalogs listed in §2.1; synchronization and concurrency evidence → `python/concurrency/synchronization-deep-dive.md`; how the language works → the other `python/` subtopics (`python/learning-path.md`).
-**Depth:** the properties of Python the practices follow from; the catalog map and the lab method; the mechanisms behind them (specialization, zero-cost exceptions, container costs, object layout, the trust boundaries of the standard library, import paths, warning filters), each with its source; every probe script in full with its verbatim default-build output, plus the free-threaded output of the timing, specialization and memory probes; a timing suite run three times per build, and the other timed probes three times each, with the load recorded; Windows runs of the security probes in CPython 3.15.2 on x86-64 (§4.8) and a Linux x86-64 run of the free-threaded behaviour and memory probes (§2.2, §4.6, §4.7); native Windows runs of the behaviour and memory probes on both builds, with the places where Windows behaves differently (§4.12); the misconceptions the lab overturned, and the limits of the lab.
+**Depth:** the properties of Python the practices follow from; the catalog map and the lab method; the mechanisms behind them (specialization, zero-cost exceptions, container costs, object layout, the trust boundaries of the standard library, import paths, warning filters), each with its source; every probe script in full with its verbatim default-build output, plus the free-threaded output of the timing, specialization and memory probes; a timing suite run three times per build, and the other timed probes three times each, with the load recorded; Windows runs of the security probes in CPython 3.15.2 on x86-64 (§4.8) and a Linux x86-64 run of the free-threaded behaviour and memory probes (§2.2, §4.6, §4.7); native Windows runs of the behaviour and memory probes on both builds, with the places where Windows behaves differently (§4.12), and a native Windows quiet pass of the timings (§2.2, §4.3, §4.6); the misconceptions the lab overturned, and the limits of the lab.
 
 ## 1. Mental model
 
@@ -290,6 +290,92 @@ The practices are not arbitrary taste. They follow from a few properties of Pyth
   ```
 
   The follow-up scripts at its end were added after the first run: they ran once by hand with the same interpreters, then again in the second run. Every probe exited with 0 in both runs except `probe_text.py` in the first run (stopped while hung, before the change above) and `sync_asyncio.py` in both (its last example uses `SIGUSR1`, which Windows lacks; synchronization deep dive §4.5). The timed lines in the outputs (for example `probe_classes.py`'s `total_ordering` medians) are left for the quiet pass.
+- **Native quiet pass on Windows (2026-12-03, 00:35:30 to 00:45:56 local time).** The timings then ran natively on the same laptop with nothing else running (AC power, power plan "Performance"), on both python.org builds of §4.12. The same 57 runs as the Linux quiet pass, plus `bench_manager.py` and `rr1_one_thread.py` of the synchronization deep dive (3 runs each on the default build): `bench_perf.py` and `bench_builtins.py` 3 times per build, `bench_passwords.py`, `probe_classes.py` and `probe_testing.py` 3 times on the default build, and the timed thread probes 3 times per build. Every run was its own process with `-I`, started from one folder holding the scripts. The runner set its own CPU affinity to logical CPUs 0 to 7 (mask `0xFF`), which each child process inherited, so each run had 8 logical CPUs like the M2 and the Linux pass; those are 4 cores with 2 hardware threads each, not 8 cores. `os.process_cpu_count()` still printed 12 under that affinity. Before each run the runner waited until the Windows CPU use averaged over 2 seconds was below 15%; every run started below it (4.6% to 15.0% at the starts as printed with one decimal, 5.1% to 23.5% at the ends), and every run exited with 0 ✅[^quiet-win]. The scripts are the ones this deep dive and the synchronization deep dive print, with one Windows change in the four timing scripts that log the load average: `os.getloadavg()` exists only on Unix ✅[^os], so the Windows copies print `nan` instead, for example in `bench_perf.py`:
+
+  ```diff
+  -print(sys.version.split("\n")[0], "| GIL enabled:", sys._is_gil_enabled(), "| loadavg at start:", os.getloadavg())
+  +print(sys.version.split("\n")[0], "| GIL enabled:", sys._is_gil_enabled(), "| loadavg at start:", (os.getloadavg() if hasattr(os, "getloadavg") else (float("nan"),) * 3))
+  ```
+
+  The same replacement went into `bench_builtins.py`, `bench_passwords.py` and `bench_manager.py`, at the start and at the end of each. The runner, `quiet_native.ps1`, in PowerShell 7 (a `-Smoke` run with smaller counts tested it first):
+
+  ```powershell
+  # Wave B: native Windows timings of the Python best-practices lab, both CPython 3.15.2 builds (python.org NuGet packages).
+  # Run it alone on a quiet machine, from a normal (not elevated) PowerShell 7:
+  #   pwsh -NoProfile -File D:\Company\labs-windows\python\quiet_native.ps1            # the real pass (3 runs per build)
+  #   pwsh -NoProfile -File D:\Company\labs-windows\python\quiet_native.ps1 -Smoke -WaitSeconds 0   # tiny counts, runner test
+  # Each run is its own process, started with -I from the scripts' folder, with the runner's CPU affinity (logical CPUs 0-7,
+  # inherited by the child, so each run sees 8 logical CPUs like the M2 and the Linux quiet pass). Before each run the
+  # runner waits until the Windows CPU use (2 s average) is below -MaxCpu (15%), for at most -WaitSeconds (120 s); a run
+  # that starts above it is marked BUSY in the log.
+  # Outputs: out-quiet\<name>.out (out-smoke\ with -Smoke), the log loadlog.txt there, and the summaries sum_perf.txt,
+  # sum_builtins.txt and sum_timed.txt. The scripts come from quiet\ (smoke\), built by make_quiet.py.
+  param([switch]$Smoke, [int]$Runs = 3, [double]$MaxCpu = 15, [int]$WaitSeconds = 120)
+  $ErrorActionPreference = 'Stop'
+  $here = Split-Path -Parent $MyInvocation.MyCommand.Path
+  $src = Join-Path $here ($Smoke ? 'smoke' : 'quiet')
+  $out = Join-Path $here ($Smoke ? 'out-smoke' : 'out-quiet')
+  New-Item -ItemType Directory -Force $out | Out-Null
+  $log = Join-Path $out 'loadlog.txt'
+  $py = @{
+      default = Join-Path $env:LOCALAPPDATA 'Programs\python-lab\3.15.2\python.exe'
+      ft      = Join-Path $env:LOCALAPPDATA 'Programs\python-lab\3.15.2-freethreaded\python3.15t.exe'
+  }
+  [Diagnostics.Process]::GetCurrentProcess().ProcessorAffinity = [IntPtr]0xFF
+
+  function Get-Cpu {
+      (Get-Counter '\Processor(_Total)\% Processor Time' -SampleInterval 1 -MaxSamples 2).CounterSamples.CookedValue |
+          Measure-Object -Average | ForEach-Object Average
+  }
+  function Wait-Quiet {
+      $deadline = (Get-Date).AddSeconds($WaitSeconds)
+      do { $c = Get-Cpu; if ($c -lt $MaxCpu) { return ('{0:N1}%' -f $c) } } while ((Get-Date) -lt $deadline)
+      return ('{0:N1}% BUSY' -f $c)
+  }
+  function Invoke-Run([string]$label, [string]$build, [string]$script, [string]$name, [string[]]$extra = @()) {
+      $before = Wait-Quiet
+      $t0 = Get-Date
+      Add-Content $log ('{0,-30} start {1} Windows CPU (2 s): {2}' -f $label, $t0.ToString('HH:mm:ss'), $before)
+      Push-Location $src
+      try {
+          $p = Start-Process -FilePath $py[$build] -ArgumentList (@('-I', $script) + $extra) -NoNewWindow -Wait -PassThru `
+              -RedirectStandardOutput "$out\$name.out" -RedirectStandardError "$out\$name.err"
+      } finally { Pop-Location }
+      $err = Get-Content "$out\$name.err" -Raw
+      if ($err) { Add-Content "$out\$name.out" $err }
+      Remove-Item "$out\$name.err"
+      Add-Content "$out\$name.out" "exit=$($p.ExitCode)"
+      Add-Content $log ('{0,-30} end   {1} Windows CPU (2 s): {2:N1}% | exit {3} | {4:N1} s' -f $label, (Get-Date).ToString('HH:mm:ss'), (Get-Cpu), $p.ExitCode, ((Get-Date) - $t0).TotalSeconds)
+  }
+
+  $start = Get-Date
+  Add-Content $log ('== {0} pass {1} | affinity 0x{2:X} | power plan: {3}' -f ($Smoke ? 'smoke' : 'quiet'), $start.ToString('yyyy-MM-dd HH:mm:ss'),
+      [int][Diagnostics.Process]::GetCurrentProcess().ProcessorAffinity, ((powercfg /getactivescheme) -replace '^.*\(|\)$', ''))
+  foreach ($b in 'default', 'ft') {
+      Add-Content $log ("$b : " + (& $py[$b] -I -c "import os, sys; print(sys.version.splitlines()[0], '| GIL enabled:', sys._is_gil_enabled(), '| os.process_cpu_count():', os.process_cpu_count())"))
+  }
+  foreach ($stem in 'bench_perf', 'bench_builtins') {
+      foreach ($r in 1..$Runs) { Invoke-Run "$stem run$r" default "$stem.py" "${stem}_run$r" }
+      foreach ($r in 1..$Runs) { Invoke-Run "$stem ft_run$r" ft "$stem.py" "${stem}_ft_run$r" }
+  }
+  foreach ($stem in 'bench_passwords', 'probe_classes', 'probe_testing', 'bench_manager', 'rr1_one_thread') {
+      foreach ($r in 1..$Runs) { Invoke-Run "$stem run$r" default "$stem.py" "${stem}_run$r" }
+  }
+  foreach ($stem in 'sync_threads', 'probe_rwlock_starve', 'rw_writer_pref', 'as6_nowake', 'sync_pipeline') {
+      foreach ($r in 1..$Runs) { Invoke-Run "$stem run$r" default "$stem.py" "${stem}_run$r" }
+      foreach ($r in 1..$Runs) { Invoke-Run "$stem ft_run$r" ft "$stem.py" "${stem}_ft_run$r" }
+  }
+  Add-Content $log ('== done {0} | {1:N0} s in all' -f (Get-Date).ToString('HH:mm:ss'), ((Get-Date) - $start).TotalSeconds)
+
+  # Summaries: the summarizers read their inputs from their own folder, so they run from a copy in the output folder.
+  if ($Runs -eq 3) {
+      Copy-Item "$src\summarize_perf.py", "$src\summarize_timed.py" $out
+      & $py.default -I "$out\summarize_perf.py" bench_perf > "$out\sum_perf.txt"
+      & $py.default -I "$out\summarize_perf.py" bench_builtins > "$out\sum_builtins.txt"
+      & $py.default -I "$out\summarize_timed.py" > "$out\sum_timed.txt"
+  }
+  Get-Content $log | Select-Object -Last 3
+  ```
 
 ### 2.3 How to read the Applies column
 
@@ -1376,6 +1462,73 @@ probe_testing run3 end   18:14:30 WSL VM load averages: 0.66 0.49 0.23 | Windows
 
 On x86-64 ✅[^quiet-x86]: one salted SHA-256 took a median 0.76–0.81 µs, PBKDF2 with 600,000 iterations 293.6–306.0 ms and scrypt with N = 2^17 347.6–374.4 ms, 361,186–392,391 and 427,653–467,470 times the plain hash. PBKDF2 took 4.2 to 4.6 times as long as on the M2 (66.8–70.2 ms), while scrypt's range overlapped the M2's (288.6–383.2 ms); this CPU's `/proc/cpuinfo` flags list `aes`, `avx2` and `sse4_2` but no `sha_ni`. `>=` through `total_ordering` took 1.54–1.64 times as long as a written method, `dataclass(order=True)` 2.00–2.09 times for `>=` and 2.04–2.14 for `<`, and the `<` control showed no stable difference (0.99–1.04). A disabled `logger.debug(f"…")` took 557–576 ns per call against 178–188 ns with `%s` arguments, and the queue cut 100 calls to the 5 ms handler from 519.6–521.8 ms to 1.7–1.8 ms in the caller. Every direction matched the M2.
 
+The same three probes natively on Windows, in the native quiet pass of §2.2 (python.org default build, `python -I`, three runs each), printed by the same `summarize_timed.py`; `nan` is the Windows copies' placeholder for the load average ✅[^quiet-win]:
+
+```text
+== bench_passwords_run1.out
+3.15.2 | load average at start: nan nan nan
+sha256(salt + password)                  min    0.00085 ms | median    0.00090 ms per call (100,000 calls x 7 rounds)
+pbkdf2_hmac sha256, 600,000 iterations   min  280.18950 ms | median  295.05830 ms per call (1 calls x 7 rounds)
+scrypt n=2**17 r=8 p=1                   min  500.79700 ms | median  523.98130 ms per call (1 calls x 7 rounds)
+pbkdf2_hmac sha256, 600,000 iterations   median is 327,132 times the sha256 median
+scrypt n=2**17 r=8 p=1                   median is 580,940 times the sha256 median
+load average at end: nan nan nan
+== bench_passwords_run2.out
+3.15.2 | load average at start: nan nan nan
+sha256(salt + password)                  min    0.00080 ms | median    0.00087 ms per call (100,000 calls x 7 rounds)
+pbkdf2_hmac sha256, 600,000 iterations   min  274.53700 ms | median  278.15010 ms per call (1 calls x 7 rounds)
+scrypt n=2**17 r=8 p=1                   min  490.86170 ms | median  499.14600 ms per call (1 calls x 7 rounds)
+pbkdf2_hmac sha256, 600,000 iterations   median is 319,477 times the sha256 median
+scrypt n=2**17 r=8 p=1                   median is 573,309 times the sha256 median
+load average at end: nan nan nan
+== bench_passwords_run3.out
+3.15.2 | load average at start: nan nan nan
+sha256(salt + password)                  min    0.00076 ms | median    0.00089 ms per call (100,000 calls x 7 rounds)
+pbkdf2_hmac sha256, 600,000 iterations   min  263.06360 ms | median  285.74570 ms per call (1 calls x 7 rounds)
+scrypt n=2**17 r=8 p=1                   min  494.57620 ms | median  506.89910 ms per call (1 calls x 7 rounds)
+pbkdf2_hmac sha256, 600,000 iterations   median is 322,338 times the sha256 median
+scrypt n=2**17 r=8 p=1                   median is 571,812 times the sha256 median
+load average at end: nan nan nan
+== probe_classes_run1.out
+total_ordering           a >= b: median  127.6 ns, ratio 1.61
+all five written         a >= b: median   79.1 ns, ratio 1.00
+dataclass(order=True)    a >= b: median  141.0 ns, ratio 1.78
+total_ordering           a <  b: median   78.3 ns, ratio 1.00
+all five written         a <  b: median   78.0 ns, ratio 1.00
+dataclass(order=True)    a <  b: median  142.1 ns, ratio 1.82
+== probe_classes_run2.out
+total_ordering           a >= b: median  125.5 ns, ratio 1.64
+all five written         a >= b: median   76.4 ns, ratio 1.00
+dataclass(order=True)    a >= b: median  138.1 ns, ratio 1.81
+total_ordering           a <  b: median   75.8 ns, ratio 0.98
+all five written         a <  b: median   77.2 ns, ratio 1.00
+dataclass(order=True)    a <  b: median  138.7 ns, ratio 1.80
+== probe_classes_run3.out
+total_ordering           a >= b: median  129.0 ns, ratio 1.59
+all five written         a >= b: median   81.3 ns, ratio 1.00
+dataclass(order=True)    a >= b: median  142.3 ns, ratio 1.75
+total_ordering           a <  b: median   79.4 ns, ratio 1.01
+all five written         a <  b: median   78.7 ns, ratio 1.00
+dataclass(order=True)    a <  b: median  142.0 ns, ratio 1.80
+== probe_testing_run1.out
+f-string        508 ns per disabled call, __str__ called 300000 times
+%-arguments     149 ns per disabled call, __str__ called 0 times
+direct  100 log calls took   549.0 ms in the caller
+queued  100 log calls took     2.0 ms in the caller
+== probe_testing_run2.out
+f-string        491 ns per disabled call, __str__ called 300000 times
+%-arguments     136 ns per disabled call, __str__ called 0 times
+direct  100 log calls took   550.8 ms in the caller
+queued  100 log calls took     2.5 ms in the caller
+== probe_testing_run3.out
+f-string        494 ns per disabled call, __str__ called 300000 times
+%-arguments     146 ns per disabled call, __str__ called 0 times
+direct  100 log calls took   552.5 ms in the caller
+queued  100 log calls took     3.0 ms in the caller
+```
+
+Natively on Windows ✅[^quiet-win]: one salted SHA-256 took a median 0.87–0.90 µs, PBKDF2 with 600,000 iterations 278.2–295.1 ms and scrypt with N = 2^17 499.1–524.0 ms, 319,477–327,132 and 571,812–580,940 times the plain hash. PBKDF2 took about as long as in the Linux container on the same CPU (293.6–306.0 ms), while scrypt took 1.3 to 1.5 times as long (347.6–374.4 ms there). `>=` through `total_ordering` took 1.59–1.64 times as long as a written method, `dataclass(order=True)` 1.75–1.81 times for `>=` and 1.80–1.82 for `<`, and the `<` control showed no stable difference (0.98–1.01). A disabled `logger.debug(f"…")` took 491–508 ns per call against 136–149 ns with `%s` arguments, and the queue cut 100 calls to the 5 ms handler from 549.0–552.5 ms to 2.0–3.0 ms in the caller. Every direction matched the M2 and Linux.
+
 What it shows ✅[^lab]:
 - `Point(x=1, y=2)` is the generated `repr`, against `<__main__.PlainPoint object …>` for a plain class (`PY-C1`, `PY-C7`).
 - A frozen dataclass refused `b.items = [1]` but let `b.items.append(1)` change its list, and `hash()` then raised `TypeError: unhashable type: 'list'`; with a tuple field it hashed; an object hashed by identity was still found after it changed (`PY-C2`, `PY-C4`).
@@ -2414,6 +2567,98 @@ What the x86-64 quiet pass shows, next to the M2 numbers below ✅[^quiet-x86]:
 - Several sizes moved. Aliasing `append` cost more on x86-64: 1.33–1.34 times on the default build, 1.15–1.18 free-threaded (`PY-P7`). The local name saved only 1–2% on the default build (0.98–0.99) and showed no stable difference free-threaded (0.96–1.02) (`PY-P8`). `try`/`except` against `dict.get` was 0.77–0.83 at 0% misses, 0.81–0.85 at 1%, 1.18–1.20 at 10% and 2.76–2.95 at 50% (`PY-P9`). `sum()` beat its loop 7.41–7.79 times and `str.count` 77.29–81.62 times (`PY-P6`). The quadratic `+=` with a second reference reached 99–103 times `join` at 10,000 parts, against 641–863 on the M2 (`PY-P4`).
 - Built-ins: a plain loop took 0.83–0.87 of the time of `max()` and `min()` on the default build, as on the M2; on the free-threaded build the `max()` loop took 0.84–0.89 and the `min()` loop 0.86 in two runs and 1.08 in one, where the M2 showed 1.03–1.17. An explicit loop took 0.53–0.57 of the time of `any()` and `all()` over a generator expression on both builds (`PY-P6`).
 - The free-threaded build took a median 1.12 times the default build's time over the 64 variants, from 0.78 (`s += p` at 10,000 parts) to 3.04 (`chain.from_iterable` over 1,000 lists); on the free-threaded build the nested comprehension took 0.53–0.56 of the time of `chain.from_iterable` (`PY-P14`, `PY-P17`). On the free-threaded build the list search at 10 items took 3.26 times the set in one run and 5.83–5.97 in the other two, at 0.16–0.34 µs per search: a ratio that small in absolute time is not stable between runs, which is why every ratio here is a range.
+
+The same two suites natively on Windows, in the native quiet pass of §2.2: `python -I bench_perf.py` and `python3.15t -I bench_perf.py` (python.org builds), then `bench_builtins.py`, three runs each, affinity on 8 logical CPUs, summarized by `summarize_perf.py` and `summarize_perf.py bench_builtins` ✅[^quiet-win]:
+
+```text
+group | variant                                                ratio, default (3 runs)  ratio, free-threaded   ft/default time
+PY-P2 membership n=10 hit | set                                1.00-1.00                1.00-1.00                         1.13
+PY-P2 membership n=10 hit | list                               3.12-3.21                3.36-3.52                         1.18
+PY-P2 membership n=1000 hit | set                              1.00-1.00                1.00-1.00                         1.07
+PY-P2 membership n=1000 hit | list                             170.09-264.74            217.66-239.38                     0.96
+PY-P2 membership n=100000 hit | set                            1.00-1.00                1.00-1.00                         1.20
+PY-P2 membership n=100000 hit | list                           18733.62-21224.89        18030.50-19812.62                 1.05
+PY-P3 drain FIFO n=1000 | deque.popleft                        1.00-1.00                1.00-1.00                         2.16
+PY-P3 drain FIFO n=1000 | list.pop(0)                          2.58-2.65                1.80-1.85                         1.51
+PY-P3 drain FIFO n=100000 | deque.popleft                      1.00-1.00                1.00-1.00                         1.40
+PY-P3 drain FIFO n=100000 | list.pop(0)                        179.71-189.50            129.25-132.04                     0.99
+PY-P4 build string n=1000 | ''.join                            1.00-1.00                1.00-1.00                         1.00
+PY-P4 build string n=1000 | s += p                             23.57-24.25              8.43-8.56                         0.36
+PY-P4 build string n=1000 | s += p, aliased                    79.41-82.44              26.78-27.34                       0.34
+PY-P4 build string n=10000 | ''.join                           1.00-1.00                1.00-1.00                         1.00
+PY-P4 build string n=10000 | s += p                            24.28-24.46              8.65-8.92                         0.37
+PY-P4 build string n=10000 | s += p, aliased                   294.58-311.93            268.82-281.12                     0.91
+PY-P5 transform n=10000 | comprehension                        1.00-1.00                1.00-1.00                         1.14
+PY-P5 transform n=10000 | for + append                         1.19-1.22                1.45-1.48                         1.39
+PY-P5 transform n=10000 | map(lambda)                          2.14-2.21                1.88-1.95                         1.00
+PY-P5 builtin transform n=10000 | map(str)                     1.00-1.00                1.00-1.00                         1.09
+PY-P5 builtin transform n=10000 | [str(x) for x]               1.02-1.04                1.06-1.08                         1.15
+PY-P6 sum n=100000 | sum()                                     1.00-1.00                1.00-1.00                         1.46
+PY-P6 sum n=100000 | for loop                                  5.32-5.63                4.00-4.49                         1.15
+PY-P7 method alias n=10000 | out.append(x)                     1.00-1.00                1.00-1.00                         1.81
+PY-P7 method alias n=10000 | append = out.append               1.19-1.22                1.10-1.11                         1.65
+PY-P8 global vs local n=10000 | global SCALE                   1.00-1.00                1.00-1.00                         1.33
+PY-P8 global vs local n=10000 | local scale                    0.93-0.94                0.94-0.98                         1.35
+PY-P9 lookup 10000 keys, miss=0% | dict.get                    1.00-1.00                1.00-1.00                         1.25
+PY-P9 lookup 10000 keys, miss=0% | try/except KeyError         0.68-0.74                0.70-0.72                         1.20
+PY-P9 lookup 10000 keys, miss=0% | if k in d                   1.35-1.43                1.29-1.31                         1.14
+PY-P9 lookup 10000 keys, miss=1% | dict.get                    1.00-1.00                1.00-1.00                         1.19
+PY-P9 lookup 10000 keys, miss=1% | try/except KeyError         0.73-0.79                0.76-0.78                         1.17
+PY-P9 lookup 10000 keys, miss=1% | if k in d                   1.33-1.44                1.29-1.30                         1.08
+PY-P9 lookup 10000 keys, miss=10% | dict.get                   1.00-1.00                1.00-1.00                         1.25
+PY-P9 lookup 10000 keys, miss=10% | try/except KeyError        1.02-1.13                1.08-1.09                         1.26
+PY-P9 lookup 10000 keys, miss=10% | if k in d                  1.31-1.45                1.23-1.27                         1.13
+PY-P9 lookup 10000 keys, miss=50% | dict.get                   1.00-1.00                1.00-1.00                         1.20
+PY-P9 lookup 10000 keys, miss=50% | try/except KeyError        2.24-2.48                2.42-2.45                         1.23
+PY-P9 lookup 10000 keys, miss=50% | if k in d                  1.08-1.19                1.07-1.09                         1.13
+PY-P10 smallest 10 of 100000 | heapq.nsmallest                 1.00-1.00                1.00-1.00                         1.12
+PY-P10 smallest 10 of 100000 | sorted()[:10]                   8.49-8.64                8.05-8.10                         1.05
+PY-P10 smallest 1 of 100000 | min()                            1.00-1.00                1.00-1.00                         1.37
+PY-P10 smallest 1 of 100000 | sorted()[0]                      15.33-15.51              11.44-11.90                       1.04
+PY-P11 sort 10000 rows by field 1 | key=itemgetter(1)          1.00-1.00                1.00-1.00                         1.03
+PY-P11 sort 10000 rows by field 1 | key=lambda                 1.26-1.30                1.20-1.24                         1.00
+PY-P11 sort 10000 rows by field 1 | cmp_to_key                 12.07-13.23              11.96-12.45                       1.03
+PY-P12 fib(24) | @cache, cold each run                         1.00-1.00                1.00-1.00                         1.16
+PY-P12 fib(24) | plain recursion                               923.51-953.54            785.47-828.02                     1.04
+PY-P13 regex 10080 matches | compiled.match                    1.00-1.00                1.00-1.00                         0.90
+PY-P13 regex 10080 matches | re.match(text, s)                 1.84-1.86                1.86-2.01                         0.96
+PY-P14 flatten 100 lists of 10 | chain.from_iterable           1.00-1.00                1.00-1.00                         2.02
+PY-P14 flatten 100 lists of 10 | nested comprehension          1.20-1.25                0.58-0.59                         0.97
+PY-P14 flatten 100 lists of 10 | sum(lists, [])                6.54-6.76                3.06-3.11                         0.94
+PY-P14 flatten 1000 lists of 10 | chain.from_iterable          1.00-1.00                1.00-1.00                         2.76
+PY-P14 flatten 1000 lists of 10 | nested comprehension         1.22-1.35                0.58-0.59                         1.22
+PY-P14 flatten 1000 lists of 10 | sum(lists, [])               68.23-74.05              27.37-28.33                       1.06
+PY-P15 format one line | f-string                              1.00-1.00                1.00-1.00                         1.12
+PY-P15 format one line | str.format                            1.93-1.93                1.72-1.75                         1.01
+PY-P15 format one line | % operator                            1.06-1.06                1.05-1.07                         1.12
+PY-P15 format one line | + and str()                           1.10-1.12                1.11-1.14                         1.16
+PY-P16 square 10000 numbers | inline x * x                     1.00-1.00                1.00-1.00                         1.25
+PY-P16 square 10000 numbers | helper sq(x)                     1.60-1.67                1.47-1.50                         1.15
+PY-P16 join 100000 strings | join(list comprehension)          1.00-1.00                1.00-1.00                         0.91
+PY-P16 join 100000 strings | join(generator)                   1.19-1.23                1.31-1.38                         0.99
+PY-P17 free-threaded/default time over 64 variants: median 1.13, min 0.34, max 2.76
+```
+
+```text
+group | variant                                                ratio, default (3 runs)  ratio, free-threaded   ft/default time
+PY-P6 max n=100000 | max()                                     1.00-1.00                1.00-1.00                         1.39
+PY-P6 max n=100000 | for loop                                  1.72-1.79                1.43-1.43                         1.13
+PY-P6 min n=100000 | min()                                     1.00-1.00                1.00-1.00                         1.38
+PY-P6 min n=100000 | for loop                                  1.69-1.73                1.40-1.42                         1.14
+PY-P6 any, no match n=100000 | any(generator)                  1.00-1.00                1.00-1.00                         1.15
+PY-P6 any, no match n=100000 | for loop with return            0.54-0.59                0.54-0.55                         1.14
+PY-P6 all, all match n=100000 | all(generator)                 1.00-1.00                1.00-1.00                         1.12
+PY-P6 all, all match n=100000 | for loop with return           0.55-0.56                0.55-0.57                         1.15
+PY-P6 count newlines in 100000 characters | str.count          1.00-1.00                1.00-1.00                         1.00
+PY-P6 count newlines in 100000 characters | for loop           15.22-15.58              15.18-15.58                       1.00
+```
+
+What the native Windows quiet pass shows, next to the M2 and Linux x86-64 numbers ✅[^quiet-win]:
+- Most directions held on the default build: sets beat lists (3.12–3.21 times at 10 items, 18,734–21,225 at 100,000), `deque` beat `list.pop(0)` (180–190 times at 100,000), comprehensions beat loops (1.19–1.22) and `map(lambda)` (2.14–2.21), `heapq` and `min` beat sorting (8.49–8.64 and 15.33–15.51 times), key functions beat `cmp_to_key` (12.07–13.23 times) and lambdas (1.26–1.30), the cache beat recursion (924–954 times), compiled patterns beat module functions (1.84–1.86 times), `chain.from_iterable` beat `sum(lists, [])` (6.54–6.76 times at 100 lists, 68.23–74.05 at 1,000), and the formatting, helper and `join` costs repeated (`str.format` 1.93, the helper 1.60–1.67, `join(generator)` 1.19–1.23) (`PY-P2`, `PY-P3`, `PY-P5`, `PY-P10` to `PY-P16`). Aliasing `append` was 1.19–1.22 times slower (1.10–1.11 free-threaded), the local name took 0.93–0.94 of the time (0.94–0.98 free-threaded), and `try`/`except` against `dict.get` was 0.68–0.74 at 0% misses, 0.73–0.79 at 1%, 1.02–1.13 at 10% and 2.24–2.48 at 50% (`PY-P7` to `PY-P9`).
+- **`max()` and `min()` won on Windows.** A plain loop took 1.72–1.79 times as long as `max()` and 1.69–1.73 times as long as `min()` on the default build (1.40–1.43 free-threaded), where it took 0.83–0.87 of their time on the M2 and in Linux on the same CPU. The explicit loop still took 0.54–0.59 of the time of `any()` and `all()` over a generator expression on both builds, as elsewhere. `sum()` beat its loop 5.32–5.63 times (4.00–4.49 free-threaded), and `str.count` beat its loop 15.22–15.58 times on both builds, against 40.15–41.24 on the M2 and 77.29–81.62 in Linux (`PY-P6`).
+- **`s += p` cost more on the default build.** Without a second reference it took 23.57–24.46 times as long as `''.join` at both 1,000 and 10,000 parts, so it stayed linear, but at about three times the M2's ratio (8.2–8.6) and four times Linux's (5.69–6.58); the free-threaded build stayed at 8.43–8.92. With a second reference it took 294.6–311.9 times `join` at 10,000 parts (268.8–281.1 free-threaded) (`PY-P4`).
+- The free-threaded build took a median 1.13 times the default build's time over the 64 variants, from 0.34 (`s += p` with a second reference, 1,000 parts) to 2.76 (`chain.from_iterable` over 1,000 lists); the nested comprehension took 0.58–0.59 of the time of `chain.from_iterable` there (`PY-P14`, `PY-P17`).
+- These are ratios between forms in one build; the lab did not look for the cause of the Windows differences. The two Windows builds come from the same release as the other runs but from another compiler (`MSC v.1951` against Clang on macOS and GCC in Linux), so measure on the platform that runs the code.
 
 What it shows ✅[^lab]:
 - Membership in a list of 100,000 took 17,951 to 19,051 times as long as in a set; even with 10 items the list took 3.10 to 3.17 times as long for the last item (`PY-P2`).
@@ -4149,7 +4394,7 @@ Rules that hold across all catalogs, with the evidence behind them:
 | "`''.join(generator)` saves time" | 1.23–1.26 times slower than a list comprehension | §4.6, `PY-P16` |
 | "`s += piece` in a loop is always quadratic" | Linear in CPython while the string has one reference, quadratic as soon as another reference exists; PEP 8 says not to rely on the shortcut, which other implementations lack | §4.6, `PY-P4` |
 | "`total_ordering` and `order=True` are free" | `>=` took 1.62–1.69 times as long through `total_ordering`, and comparisons through `order=True` 1.82–2.10 times | §4.3, `PY-C12` |
-| "A built-in is always faster than the loop it replaces" | True for `sum()` (about 6 times) and `str.count` (about 40 times); false for `max()` and `min()` on the default build (the loop took 0.83–0.84 of their time) and for `any()` and `all()` over a generator expression (the loop took 0.46–0.53) | §4.6, `PY-P6` |
+| "A built-in is always faster than the loop it replaces" | True for `sum()` (about 6 times) and `str.count` (about 40 times); false for `max()` and `min()` on the default build on macOS and Linux (the loop took 0.83–0.84 of their time on the M2), but true on Windows (the loop took 1.69–1.79 times as long), and false for `any()` and `all()` over a generator expression everywhere (the loop took 0.46–0.53 on the M2, 0.54–0.59 on Windows) | §4.6, `PY-P6` |
 | "Setting attributes in varying order breaks key sharing and costs memory" | No difference with three attributes in 3.15; reading `vars(o)` cost 64 bytes per instance | §4.7 |
 | "`ast.literal_eval` is the safe `eval` for untrusted input" | Its documentation says it is "not free from attack" (a small input can exhaust memory or the C stack) and that calling it on untrusted data is not recommended ✅[^ast] | §3.4 |
 | "Nested JSON is limited by `sys.getrecursionlimit()`" | The C stack decides, so the depth depends on the platform: on the macOS lab host, whose CPython links a 16 MiB main-thread stack ✅[^rerun], 100,000 levels parsed and 1,000,000 failed with a C-stack `RecursionError` ("Stack overflow (used 16352 kB)") ✅[^lab]; in the Linux container (8 MiB stack) 100,000 levels already failed ("used 8160 kB"), and about 47,400 was the deepest that parsed ✅[^rerun]. Cap the input size instead of relying on a depth | §4.8 |
@@ -4160,16 +4405,17 @@ Rules that hold across all catalogs, with the evidence behind them:
 Limits of this lab:
 - One machine (arm64) with other work running: macOS for the lab, and a Linux container on the same machine for the 2026-12-02 re-run, which kept every ratio's direction ✅[^rerun]; the timings are ratios with their ranges, and x86-64 may shift them. The free-threaded build was measured single-threaded here; its multi-threaded behaviour is in `python/concurrency/`.
 - On x86-64, the specialization and memory probes ran on both builds in a Linux container on 2026-12-02 and matched the macOS output (§4.6, §4.7) ✅[^lab-ft-linux]. The timings ran later that day in a quiet pass on the same machine, pinned to 8 virtual CPUs (§2.2, §4.3, §4.6) ✅[^quiet-x86]: one x86-64 laptop, inside a Linux virtual machine on Windows, so they show which results hold on a second architecture, not how every x86-64 machine behaves.
-- Windows behaviour was first run only for the security probes of §4.8, on 2026-12-02, in CPython 3.15.2 (the python.org build) on an x86-64 laptop, after a first run of the shell and file-mode probe in CPython 3.12.7 ✅[^lab-windows]. Later that day the other behaviour probes and the memory probe ran natively on the same laptop, on both python.org builds, twice (§4.12) ✅[^lab-win-native]. Those runs found Windows differences in `PY-T1`, `PY-T4`, `PY-T5`, `PY-D8`, `PY-D10` and in child processes started with an empty environment; the Windows-only rows of the catalogs that no probe covers stay documentation only. No timing has run natively on Windows yet: the native runs shared the machine with other work.
+- Windows behaviour was first run only for the security probes of §4.8, on 2026-12-02, in CPython 3.15.2 (the python.org build) on an x86-64 laptop, after a first run of the shell and file-mode probe in CPython 3.12.7 ✅[^lab-windows]. Later that day the other behaviour probes and the memory probe ran natively on the same laptop, on both python.org builds, twice (§4.12) ✅[^lab-win-native]. Those runs found Windows differences in `PY-T1`, `PY-T4`, `PY-T5`, `PY-D8`, `PY-D10` and in child processes started with an empty environment; the Windows-only rows of the catalogs that no probe covers stay documentation only. Those behaviour runs shared the machine with other work, so the timings ran natively in a separate quiet pass on 2026-12-03 (§2.2, §4.3, §4.6) ✅[^quiet-win]: one laptop and one Windows build each, so they show which results hold on Windows, not how every Windows machine behaves.
 - TLS was checked through the default context's settings, without a network handshake.
 
 ## Verification status
-- Verified: 132 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 140 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`, default build, and `python3.15t -I`, free-threaded build), Homebrew, macOS 26.1 arm64 (Apple M2, 8 logical CPUs), runs of 2026-12-01; every timed run logged its load, a 1-minute load average between 3.10 and 4.64 (`bench_perf_loadlog.txt`, `bench_builtins_loadlog.txt` and `timing_loadlog.txt`, embedded in §4.3 and §4.6); setup as in `python/python-lab-setup.md`; every script and output in §4. Rank 1 (primary measurement). Backs: Summary, §1–§6. [^lab]
 - Windows lab: CPython 3.15.2 (python.org build from the `python` NuGet package, Authenticode-signed by the Python Software Foundation; `python -I`), Windows 11 Pro 10.0.26300 x64 (ASUS ROG Strix G512LI, Intel Core i7-10750H, 31.8 GB of memory, on AC power, power plan "Performance", Smart App Control on), 2026-12-02; scripts `probe_security_windows.py`, `probe_security_win.py` (the changes to `probe_security.py`), `json_depth_win.py` and `tar_drive_win.py` with their outputs in §4.8. A first run of `probe_security_windows.py` in CPython 3.12.7 (python.org build, through pyenv-win) printed the same lines apart from the version line, and `tar_drive_win.py` also ran in 3.12.7. uv's unsigned `python3.15.exe` launcher was blocked by Smart App Control on that machine. Rank 1 (primary measurement). Backs: §4.8 (Windows runs), §6. [^lab-windows]
 - Native Windows lab: 2026-12-02, 23:33–23:55 local time, the same laptop (ASUS ROG Strix G512LI, Intel Core i7-10750H, 6 cores and 12 threads, 31.8 GB of memory, on AC power, power plan "Performance"), Windows 11 Pro 10.0.26300 x64, Smart App Control off (`VerifiedAndReputablePolicyState` = 0). CPython 3.15.2 default build from the python.org `python` NuGet package (`python -I`) and free-threaded build from the python.org `python-freethreaded` NuGet package 3.15.2 (`python3.15t.exe -I`; SHA-512 matched nuget.org's catalog, nuget.org repository signature verified with `dotnet nuget verify --all`, binaries Authenticode-signed by the Python Software Foundation). Two runs through `run_native.ps1` (§2.2) with the Windows copies shown there, plus `replace_open_win.py` and `empty_env_win.py` (§4.12); outputs compared line by line with the macOS outputs of §4. Other agents' work kept the Windows CPU use at 34.8% to 100% around the runs, so no timing is reported. uv's unsigned `python3.15.exe` launcher, blocked earlier the same day, started (uv's CPython 3.15.1). Results in §4.6, §4.7 and §4.12. Rank 1 (primary measurement). Backs: §2.2, §4.6, §4.7, §4.12, §6. [^lab-win-native]
+- Native quiet pass on Windows: 2026-12-03, 00:35:30–00:45:56 local time, the same laptop with nothing else running (AC power, power plan "Performance"), Windows 11 Pro 10.0.26300 x64; CPython 3.15.2 python.org default build (`python -I`) and free-threaded build (`python3.15t.exe -I`) of §4.12; runner `quiet_native.ps1` (§2.2) with CPU affinity `0xFF` (8 logical CPUs) inherited by each run and a wait for Windows CPU use below 15% before each start (4.6% to 15.0% at the starts as printed, 5.1% to 23.5% at the ends); `bench_perf.py` and `bench_builtins.py` 3 times per build, `bench_passwords.py`, `probe_classes.py` and `probe_testing.py` 3 times on the default build, and the timed thread probes of `python/concurrency/synchronization-deep-dive.md`; 57 runs, every one exit 0, 627 s in all; summaries in §4.3 and §4.6. Rank 1 (primary measurement). Backs: Summary, §2.2, §4.3, §4.6, §6. [^quiet-win]
 - Free-threaded lab on Linux x86-64: image `pylab-ft:3.15.2`, the linux/amd64 variant of the `python:3.15.2-slim` index digest below (Debian 13.8) plus `python3.15t` built from the 3.15.2 source tarball (SHA-256 checked) as §2.2 shows; Docker Desktop 29.9.2 on Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H, 6 cores and 12 threads, 12 CPUs in the container), `--network none`, `-I`, 2026-12-02, two runs; the results of `probe_specialize.py` and `probe_memory.py` on the image's `python3` and on `python3.15t` are in §4.6 and §4.7. Other agents' work ran on the machine at the same time (1-minute load average 1.96 to 7.04 inside the engine's virtual machine), so no timing is reported. The build left out only the optional modules `_dbm` and `_tkinter`. Docker Hub's `python` tag list, read through its API on 2026-12-02, had no free-threaded 3.15.2 tag. Rank 1 (primary measurement). Backs: §2.2, §4.6, §4.7, §6. [^lab-ft-linux]
 - Quiet pass on x86-64: 2026-12-02, 18:09–18:18 local time, the same laptop with nothing else running (AC power, power plan "Performance"); `bench_perf.py` and `bench_builtins.py` 3 times per build, `bench_passwords.py`, `probe_classes.py` and `probe_testing.py` 3 times on the default build, and the timed thread probes of `python/concurrency/synchronization-deep-dive.md` 3 times per build; the default build in the `python:3.15.2-slim` linux/amd64 image of the digest below, the free-threaded build in `pylab-ft:3.15.2`, one container per run, `--network none`, `--cpuset-cpus=0-7` (8 of the WSL 2 virtual machine's 12 virtual CPUs), `-I`; before and after each run, the virtual machine's 1-minute load average was 0.05 to 0.87 and the Windows CPU use 4.9% to 19.4%; runner, summaries and load logs in §2.2, §4.3 and §4.6. Every run exited with 0. Rank 1 (primary measurement). Backs: §2.2, §4.3, §4.6, §6. [^quiet-x86]
 - Lab container: `python:3.15.2-slim` (index digest `sha256:63bb298d2b7b88f176f51b5189f54ce6535c997682ea70885d2132f5d473a8a5`, CPython 3.15.2, Expat 2.9.0), run with `--network none` on 2026-12-01; scripts and outputs in §4.8 and §4.10. Rank 1 (primary measurement). Backs: §2.2, §4.8, §4.10. [^lab-container]
@@ -4219,7 +4465,7 @@ Limits of this lab:
 - [pickle — Python object serialization](https://docs.python.org/3/library/pickle.html) — Python Software Foundation, living. Rank 1. Backs: §3.4, §5. [^pickle]
 - [ast — Abstract syntax trees](https://docs.python.org/3/library/ast.html) — Python Software Foundation, living. Rank 1. Backs: §3.4, §5, §6 (`literal_eval`). [^ast]
 - [subprocess — Subprocess management](https://docs.python.org/3/library/subprocess.html) — Python Software Foundation, living. Rank 1. Backs: §3.4; §4.12 (on Windows, `env` must include a valid `%SystemRoot%` to run a side-by-side assembly). [^subprocess]
-- [os — Miscellaneous operating system interfaces](https://docs.python.org/3/library/os.html) — Python Software Foundation, living. Rank 1. Backs: §4.12 (`os.replace` replaces an existing file "silently if the user has permission"; removing a file in use on Windows raises an exception). [^os]
+- [os — Miscellaneous operating system interfaces](https://docs.python.org/3/library/os.html) — Python Software Foundation, living. Rank 1. Backs: §2.2 (`os.getloadavg()`: "Availability: Unix."), §4.12 (`os.replace` replaces an existing file "silently if the user has permission"; removing a file in use on Windows raises an exception). [^os]
 - [CPython source: Modules/posixmodule.c at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Modules/posixmodule.c) — CPython core developers, 2026. Rank 1. Backs: §4.12 (`internal_rename` calls `MoveFileExW` on Windows, with `MOVEFILE_REPLACE_EXISTING` for `os.replace`; read on 2026-12-02). [^posixmodule]
 - [locale — Internationalization services](https://docs.python.org/3/library/locale.html) — Python Software Foundation, living. Rank 1. Backs: §4.12 (`getencoding()` returns the ANSI code page on Windows). [^locale]
 - [Built-in Functions: open()](https://docs.python.org/3/library/functions.html#open) — Python Software Foundation, living. Rank 1. Backs: §4.12 (with `newline=None`, written `\n` characters become `os.linesep`). [^open-func]
