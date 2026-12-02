@@ -240,14 +240,14 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-90 dotnet SIMD: measure AVX-512 on an x64 CPU that has it
 - status: open
 - priority: low
-- next: No AVX-512 on the lab's i7-10750H, so the AVX-512 rows still need another CPU. Native Windows x64 timing pass is ready for a quiet machine: pwsh -NoProfile -File D:\Company\labs-windows\dotnet-timing\run-phase2-native.ps1 (build already done by build-native.ps1; smoke run -Smoke passed in 45 s); about 37 min plus quiet waits; add the native rows next to the container x64 rows in performance/simd-and-vectorization.md
+- next: Native Windows x64 timings recorded 2026-12-03 (wave B, run-phase2-native.ps1 alone on a quiet machine) next to the container x64 and M2 rows in performance/simd-and-vectorization.md. Still open: the AVX-512 half; the i7-10750H has no AVX-512, so rebuild simd.cs, count.cs and pnse.cs on a CPU with AVX-512, run with and without its .NET 10 disable switch, and add those rows
 - from: 2026-12-01 · 2026-12-01 · f4a6c0b
 - updated: 2026-12-03
 
 ### T-91 dotnet: re-run timing claims on a quiet macOS arm64 machine
 - status: open
 - priority: low
-- next: M2 quiet re-run still open. On Windows, the native x64 pass (run-phase2-native.ps1, wave B, about 37 min) gives native rows for the BenchmarkDotNet suite and the signaling, expression-trees and SIMD probes; then re-run the same suite on the M2 at a load average below 2 and update the M2 ranges
+- next: Native Windows x64 rows recorded 2026-12-03 for the BenchmarkDotNet suite (best-practices/performance-strings-and-collections.md) and the signaling, expression-trees and SIMD probes. Still open: re-run the same suite and probes on the M2 at a load average below 2 and update the M2 ranges
 - from: 2026-12-01 · 2026-12-01 · f4a6c0b
 - updated: 2026-12-03
 
