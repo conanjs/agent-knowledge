@@ -1,0 +1,8 @@
+platform=express scopedAppGuard=false filterStyle=express
+
+--- fail=plain handler -> 403 {"filter":"filter (global, useGlobalFilters)","message":"failed at plain handler"}
+middleware (global, app.use) | guard (APP_GUARD) | guard (useGlobalGuards) | interceptor (APP_INTERCEPTOR) in | interceptor (useGlobalInterceptors) in | plain handler | filter (global, useGlobalFilters)
+
+--- fail=middleware (module-bound) -> 403 {"filter":"filter (global, useGlobalFilters)","message":"failed at middleware (module-bound)"}
+middleware (global, app.use) | middleware (module-bound) | filter (global, useGlobalFilters)
+exit=0

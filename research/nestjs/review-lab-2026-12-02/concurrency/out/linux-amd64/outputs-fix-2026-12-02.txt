@@ -1,0 +1,62 @@
+=== versions
+v24.22.1
+@nestjs/core 12.6.3
+@nestjs/common 12.6.3
+@nestjs/platform-express 12.6.3
+@nestjs/platform-fastify 12.6.3
+@nestjs/schedule 12.0.4
+typescript 6.0.3
+pg 8.23.1
+async-mutex 0.5.0
+express 5.3.0
+fastify 5.12.8
+=== Cron typing
+63:export declare function Cron(cronTime: CronJobParams['cronTime'], options?: CronOptions): MethodDecorator;
+=== MiddlewareConsumer.apply typing
+17:    apply(...middleware: (Type<any> | Function)[]): MiddlewareConfigProxy;
+=== build
+build OK
+=== tsc --noEmit check/artifact-old.ts (lab tsconfig options)
+check/artifact-old.ts(11,21): error TS7006: Parameter 'req' implicitly has an 'any' type.
+check/artifact-old.ts(11,26): error TS7006: Parameter '_res' implicitly has an 'any' type.
+check/artifact-old.ts(11,32): error TS7006: Parameter 'next' implicitly has an 'any' type.
+tsc exit 2
+=== tsc --noEmit check/artifact-new.ts (lab tsconfig options)
+compiled OK
+=== tsc --noEmit check/cron-old.ts (lab tsconfig options)
+check/cron-old.ts(7,11): error TS2353: Object literal may only specify known properties, and 'waitForCompletion' does not exist in type 'Date | DateTime<boolean>'.
+tsc exit 2
+=== tsc --noEmit check/cron-new.ts (lab tsconfig options)
+compiled OK
+=== emitter-context.cjs
+listener registered in run(), emitted inside run(): req-1
+listener registered in run(), emitted outside run(): undefined
+same, wrapped in AsyncResource.bind: req-1
+=== probe-await-kinds
+read, await Promise.resolve(), write; 100 concurrent POSTs, 3 runs: 100, 100, 100
+read, await async fn with no I/O, write; 100 concurrent POSTs, 3 runs: 100, 100, 100
+read, await setImmediate, write; 100 concurrent POSTs, 3 runs: 1, 1, 1
+read, await setTimeout 0, write; 100 concurrent POSTs, 3 runs: 1, 1, 1
+read, await setTimeout 1, write; 100 concurrent POSTs, 3 runs: 1, 1, 1
+=== probe-middleware-root
+express forRoutes('*path'): GET / -> {"id":null}; GET /a/b -> {"id":"n"}
+express forRoutes('{*path}'): GET / -> {"id":"r"}; GET /a/b -> {"id":"n"}
+express forRoutes('*'): GET / -> {"id":"r"}; GET /a/b -> {"id":"n"}
+express forRoutes('/'): GET / -> {"id":"r"}; GET /a/b -> {"id":"n"}
+fastify forRoutes('*path'): GET / -> {"id":"r"}; GET /a/b -> {"id":"n"}
+fastify forRoutes('{*path}'): GET / -> {"id":"r"}; GET /a/b -> {"id":"n"}
+fastify forRoutes('*'): GET / -> {"id":"r"}; GET /a/b -> {"id":"n"}
+fastify forRoutes('/'): GET / -> {"id":"r"}; GET /a/b -> {"id":null}
+=== probe-artifact-new
+express corrected artifact forRoutes('{*path}'): GET / -> {"id":"r"}; GET /a/b -> {"id":"n"}; middleware saw: req IncomingMessage=true res ServerResponse=true
+fastify corrected artifact forRoutes('{*path}'): GET / -> {"id":"r"}; GET /a/b -> {"id":"n"}; middleware saw: req IncomingMessage=true res ServerResponse=true
+=== probe-two-processes
+two processes, mutex, run 1: expected 200, observed 100
+two processes, mutex, run 2: expected 200, observed 100
+two processes, mutex, run 3: expected 200, observed 100
+two processes, atomic, run 1: expected 200, observed 200
+two processes, atomic, run 2: expected 200, observed 200
+two processes, atomic, run 3: expected 200, observed 200
+two processes, forupdate, run 1: expected 200, observed 200
+two processes, forupdate, run 2: expected 200, observed 200
+two processes, forupdate, run 3: expected 200, observed 200

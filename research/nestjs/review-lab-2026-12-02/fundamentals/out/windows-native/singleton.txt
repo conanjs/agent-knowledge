@@ -1,0 +1,21 @@
+# Windows 11 x64 native, Node 24.22.1; 2026-12-02T16:46:32Z;  node dist/pipeline/probe-pipeline-order.js express
+platform=express scopedAppGuard=false filterStyle=express
+
+--- fail=none -> 200 {"ok":true}
+middleware (global, app.use) | middleware (module-bound) | guard (APP_GUARD) | guard (useGlobalGuards) | guard (controller) | guard (route) | interceptor (APP_INTERCEPTOR) in | interceptor (useGlobalInterceptors) in | interceptor (controller) in | interceptor (route) in | pipe (APP_PIPE) | pipe (useGlobalPipes) | pipe (controller) | pipe (route) | pipe (param) | handler | interceptor (route) out | interceptor (controller) out | interceptor (useGlobalInterceptors) out | interceptor (APP_INTERCEPTOR) out
+
+--- fail=guard (route) false -> 403 {"filter":"filter (route)","message":"Forbidden resource"}
+middleware (global, app.use) | middleware (module-bound) | guard (APP_GUARD) | guard (useGlobalGuards) | guard (controller) | guard (route) | filter (route)
+
+--- fail=pipe (param) -> 403 {"filter":"filter (route)","message":"failed at pipe (param)"}
+middleware (global, app.use) | middleware (module-bound) | guard (APP_GUARD) | guard (useGlobalGuards) | guard (controller) | guard (route) | interceptor (APP_INTERCEPTOR) in | interceptor (useGlobalInterceptors) in | interceptor (controller) in | interceptor (route) in | pipe (APP_PIPE) | pipe (useGlobalPipes) | pipe (controller) | pipe (route) | pipe (param) | filter (route)
+
+--- fail=handler -> 403 {"filter":"filter (route)","message":"failed at handler"}
+middleware (global, app.use) | middleware (module-bound) | guard (APP_GUARD) | guard (useGlobalGuards) | guard (controller) | guard (route) | interceptor (APP_INTERCEPTOR) in | interceptor (useGlobalInterceptors) in | interceptor (controller) in | interceptor (route) in | pipe (APP_PIPE) | pipe (useGlobalPipes) | pipe (controller) | pipe (route) | pipe (param) | handler | filter (route)
+
+--- fail=interceptor (route) in -> 403 {"filter":"filter (route)","message":"failed at interceptor (route) in"}
+middleware (global, app.use) | middleware (module-bound) | guard (APP_GUARD) | guard (useGlobalGuards) | guard (controller) | guard (route) | interceptor (APP_INTERCEPTOR) in | interceptor (useGlobalInterceptors) in | interceptor (controller) in | interceptor (route) in | filter (route)
+
+--- fail=middleware (module-bound) -> 403 {"filter":"filter (global, useGlobalFilters)","message":"failed at middleware (module-bound)"}
+middleware (global, app.use) | middleware (module-bound) | filter (global, useGlobalFilters)
+exit=0

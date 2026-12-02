@@ -1,0 +1,35 @@
+node v24.22.1 common 12.6.3 class-validator 0.15.1 class-transformer 0.5.1 zod 4.6.7
+
+=== pipe: none
+POST /orders {"customer":7,"lines":[{"sku":"A","qty":0}]} -> 201 {"isDto":false,"dto":{"customer":7,"lines":[{"sku":"A","qty":0}]}}
+GET /primitive/7 -> 200 {"id":"7","type":"string"}
+GET /parse/abc -> 400 {"message":"Validation failed (numeric string is expected)","error":"Bad Request","statusCode":400}
+POST /conflict -> 409 {"message":"Order already submitted","error":"Conflict","statusCode":409,"errorCode":"ORDER_ALREADY_SUBMITTED"}
+POST /boom -> 500 {"statusCode":500,"message":"Internal server error"}
+
+=== pipe: ValidationPipe()
+POST /orders {"customer":7,"lines":[{"sku":"A","qty":0}]} -> 400 {"message":["customer must be a string","lines.0.qty must not be less than 1"],"error":"Bad Request","statusCode":400}
+POST /orders {"customer":"c1","lines":[{"sku":"A","qty":2}],"isAdmin":true} -> 201 {"isDto":false,"dto":{"customer":"c1","lines":[{"sku":"A","qty":2}],"isAdmin":true}}
+POST /iface {"customer":7,"x":1} -> 201 {"body":{"customer":7,"x":1}}
+
+=== pipe: { whitelist: true, transform: true }
+POST /orders {"customer":"c1","lines":[{"sku":"A","qty":2}],"isAdmin":true} -> 201 {"isDto":true,"dto":{"customer":"c1","lines":[{"sku":"A","qty":2}]}}
+GET /primitive/7 -> 200 {"id":7,"type":"number"}
+GET /orders?page=2 -> 400 {"message":["page must not be less than 1","page must be an integer number"],"error":"Bad Request","statusCode":400}
+POST /iface {"customer":7,"x":1} -> 201 {"body":{"customer":7,"x":1}}
+POST /nonested {"customer":7,"lines":[{"sku":"A","qty":0}]} -> 400 {"message":["customer must be a string"],"error":"Bad Request","statusCode":400}
+
+=== pipe: { transform: true, transformOptions: { enableImplicitConversion: true } }
+GET /orders?page=2 -> 200 {"page":2,"type":"number"}
+GET /orders?page=abc -> 400 {"message":["page must not be less than 1","page must be an integer number"],"error":"Bad Request","statusCode":400}
+
+=== pipe: { whitelist: true, forbidNonWhitelisted: true }
+POST /orders {"customer":"c1","lines":[{"sku":"A","qty":2}],"isAdmin":true} -> 400 {"message":["property isAdmin should not exist"],"error":"Bad Request","statusCode":400}
+
+=== pipe: { errorFormat: 'grouped' }
+POST /orders {"customer":7,"lines":[{"sku":"A","qty":0}]} -> 400 {"message":{"customer":["customer must be a string"],"lines.0.qty":["qty must not be less than 1"]},"error":"Bad Request","statusCode":400}
+
+=== pipe: StandardSchemaValidationPipe()
+POST /zod {"customer":"c1","lines":[{"sku":"A","qty":2}],"isAdmin":true} -> 201 {"body":{"customer":"c1","lines":[{"sku":"A","qty":2}]}}
+POST /zod {"customer":7,"lines":[{"sku":"A","qty":0}]} -> 400 {"message":["customer: Invalid input: expected string, received number","lines.0.qty: Too small: expected number to be >0"],"error":"Bad Request","statusCode":400}
+exit=0
