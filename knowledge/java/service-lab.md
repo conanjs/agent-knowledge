@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: how-to
 topic: java
 status: verified
-applies-to: ["Temurin 21.0.13+9", "pgJDBC 42.7.8", "PostgreSQL 18.7", "JMH 1.37", "Docker Linux containers, Bash on the host"]
-last-updated: 2026-12-01
-last-verified: 2026-12-01
+applies-to: ["Temurin 21.0.13+9 (linux/arm64) and 21.0.13.1+2 (linux/amd64), one pinned image", "pgJDBC 42.7.8", "PostgreSQL 18.7", "JMH 1.37", "Docker Linux containers, Bash on the host or in a container"]
+last-updated: 2026-12-02
+last-verified: 2026-12-02
 tags: [lab, reproducibility, java, jdbc, jfr, jmh]
 ---
 
@@ -40,6 +40,8 @@ Work from the repository root that contains `research/java/service-practices/`. 
 ## Verify
 Run on **2026-12-01**, Linux arm64: Temurin **21.0.13+9**, pgJDBC **42.7.8**, PostgreSQL **18.7**. `core` printed **36** lines starting with `PASS`, two `OBSERVED` lines, and one `jfr summary` line showing `lab.LookupWork` with **1** event; `jdbc` printed **9** `PASS` lines. A line count does not replace reading what each line checks. ✅[^core][^jdbc][^run]
 
+Run again on **2026-12-02**, Linux x86-64 (Windows 11 x64 host, Docker Desktop linux/amd64 engine): the same image digests gave Temurin **21.0.13.1+2**, not 21.0.13+9, because the pinned digest is a multi-platform index whose amd64 and arm64 entries hold different builds (their `org.opencontainers.image.version` labels are `21.0.13.1_2-jdk-resolute` and `21.0.13_9-jdk-resolute`). `core` printed **36** `PASS` lines, two `OBSERVED` lines (the first exactly as in the table below) and one `lab.LookupWork` event; `jdbc` printed **9** `PASS` lines in each of two runs, with PostgreSQL **18.7**. Every line in the table below matched. ✅[^x64run]
+
 | Line to look for | What it actually checks |
 |---|---|
 | `OBSERVED get() calls: stream skip/limit=990010, subList copy=10` | Work done for one offset page in memory; the first number is JDK behaviour, not an API promise |
@@ -56,6 +58,7 @@ Run on **2026-12-01**, Linux arm64: Temurin **21.0.13+9**, pgJDBC **42.7.8**, Po
 | `core` or `all` printed no Java version (`jdbc` never prints one) | Docker not running, wrong (remote) context, or the pinned image cannot be pulled | Check `docker version` on a local context; never point the lab at a live database |
 | Driver or JMH JAR checksum mismatch | Corrupt download or a different artifact | Stop, compare with the publisher's release, download again; do not remove the check |
 | `BrokenBarrierException`, timeout, wrong portal count | A task never reached the barrier, the server did not answer, or a version or mode differs | Read the first error, the versions, and the auto-commit / result-set type / fetch-size settings; do not raise timeouts without limit or delete assertions |
+| No usable Bash on a Windows host: Smart App Control blocked Git Bash (Code Integrity event 3077: `bash.exe` could not load `msys-2.0.dll`), and the WSL distro had no `docker` because Docker Desktop's WSL integration was off | The scripts need Bash, `curl` and a Docker CLI on one host | Run the script in a container that has all three (`docker:29-cli` plus `apk add bash curl coreutils`) with `-v /var/run/docker.sock:/var/run/docker.sock`. Mount the repository, and a writable folder that `TMPDIR` names, at the paths Docker Desktop's VM uses for them (`D:\x` → `/run/desktop/mnt/host/d/x`, checked on Docker Desktop 29.9.2 with the WSL 2 engine), because the script's own `docker run -v` mounts are resolved in that VM. ✅[^x64run] |
 
 ## Rollback
 Each run removes its containers and their data, and deletes downloaded JARs. Pulled images stay in the Docker cache for later runs. If the host crashes before cleanup, remove only the lab containers you can identify; do not run a machine-wide prune. ✅[^run][^docker]
@@ -64,7 +67,7 @@ Each run removes its containers and their data, and deletes downloaded JARs. Pul
 - Check data and race outcomes before comparing speed. The labs do not measure production latency, network failover, or the defaults of other pools and ORMs.
 
 ## Verification status
-- Verified: 8 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 10 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - [The javac Command](https://docs.oracle.com/en/java/javase/21/docs/specs/man/javac.html) — Oracle, JDK 21. Backs: `--release`. [^javac]
@@ -75,6 +78,7 @@ Each run removes its containers and their data, and deletes downloaded JARs. Pul
 - [bench.sh](../../research/java/service-practices/bench.sh) — JMH runner, separate from functional checks. [^benchr]
 - [PracticesLab.java](../../research/java/service-practices/PracticesLab.java), [LanguageLab.java](../../research/java/service-practices/LanguageLab.java), [PagingLab.java](../../research/java/service-practices/PagingLab.java), [AsyncLab.java](../../research/java/service-practices/AsyncLab.java) — plain-Java assertions. [^core]
 - [JdbcBoundaryLab.java](../../research/java/service-practices/JdbcBoundaryLab.java) — SQL fixture, two connections, row counts. [^jdbc]
+- Lab run, 2026-12-02, Linux x86-64 — Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H), Docker Desktop 29.9.2 linux/amd64 engine, Smart App Control on. Bash 5.3.9 in a `docker:29-cli` container (Docker CLI 29.10.1) with `bash curl coreutils` added, mounted as in Troubleshooting. `run.sh jdbc` twice (08:05–08:07 UTC), `run.sh core` once (08:33 UTC); the outputs listed under Verify. The Temurin builds per platform were read from the pinned index with `docker buildx imagetools inspect` and from `java --version` in the amd64 container. [^x64run]
 
 ## Related
 - [Java decision map](decision-map.md)
