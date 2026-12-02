@@ -171,29 +171,11 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
 - note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
 
-### T-80 Go best practices: re-run the timing labs on a quiet machine
-- status: waiting
-- priority: low
-- next: After PR #51 (kb/go-best-practices) is merged, or from that branch: copy the lab programs into the repo and build them in golang:1.27.4 (the linux/amd64 image is pulled on the Windows lab); check each benchmark starts with -count 1; then, while the one-minute load average is below 3, re-run the timed benchmarks of knowledge/go/concurrency/synchronization-deep-dive.md §4 (counters, read-mostly map, RWMutex crossover, config swap, broadcast queue, tiny tasks, channel buffers, defer) and GB-P15 (encoding/json, one run only) with -count 10, and update the ratios in the deep dive, concurrency-and-synchronization.md and performance-and-memory.md if any order changes
-- waiting-on: PR #51 (branch kb/go-best-practices, pushed 2026-12-02) being merged: it holds the Go best-practices docs; the lab programs go-lab/sync-deep-dive and go-lab/performance were not on the Windows lab machine
-- from: 2026-12-01 · 2026-12-01 Go best-practices session; the first runs had load averages of 4.7 to 15.7
-- updated: 2026-12-02
-- note: Lab programs are in the session folder go-lab/sync-deep-dive and go-lab/performance (copy them into the repo lab before the session folder is gone)
-
 ### T-81 Go standard library: containers, hashing and compression reference
 - status: open
 - priority: low
 - next: Write knowledge/go/standard-library/containers-hashing-and-compression.md (container/heap, list, ring; hash/maphash, fnv, crc32/crc64; math/big and math/bits; compress/gzip Close and footer, multistream; archive basics linking GB-X9) with each row run in golang:1.27.4
 - from: 2026-12-01 · 2026-12-01 Go best-practices session: planned with regexp, only the regexp part had lab evidence
-
-### T-82 Go API design: check staticcheck SA1019 and apidiff across modules
-- status: waiting
-- priority: low
-- next: Add the results of research/go/api-compat-lab/README.md to knowledge/go/best-practices/package-and-api-design.md and map GB-A2/GB-A3 to its apidiff rows: SA1019 is silent only inside the deprecated object's own package (and its tests) and fires from another package of the same module, through replace and through go.work; apidiff exits 0 even when it prints incompatible changes
-- waiting-on: PR #51 (branch kb/go-best-practices, pushed 2026-12-02) being merged: it holds knowledge/go/best-practices/package-and-api-design.md
-- from: 2026-12-01 · 2026-12-01: SA1019 did not fire within one module; apidiff not run
-- updated: 2026-12-02
-- note: 2026-12-02: lab ran on linux/amd64 with golang:1.27.4, staticcheck 2026.2.2 and apidiff golang.org/x/exp v0.0.0-20261201173642-769317750722
 
 ### T-83 Python KB: interactive shell (PyREPL) doc
 - status: open

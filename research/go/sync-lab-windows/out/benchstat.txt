@@ -1,0 +1,577 @@
+### quiet-counter.txt
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+                    │ quiet-counter.txt │
+                    │                 sec/op                  │
+Counter/Mutex                                    12.29n ±  1%
+Counter/Mutex-2                                  15.79n ±  2%
+Counter/Mutex-4                                  26.85n ±  2%
+Counter/Mutex-8                                  40.85n ±  2%
+Counter/Atomic                                   6.066n ±  0%
+Counter/Atomic-2                                 13.82n ± 12%
+Counter/Atomic-4                                 16.96n ±  2%
+Counter/Atomic-8                                 18.79n ±  2%
+Counter/CAS                                      7.958n ±  1%
+Counter/CAS-2                                    33.52n ± 13%
+Counter/CAS-4                                    62.57n ±  3%
+Counter/CAS-8                                    92.70n ±  2%
+Counter/Channel                                  210.4n ±  2%
+Counter/Channel-2                                289.4n ±  4%
+Counter/Channel-4                                326.9n ±  2%
+Counter/Channel-8                                402.6n ±  3%
+Counter/Shards8                                  6.316n ±  1%
+Counter/Shards8-2                                15.20n ± 11%
+Counter/Shards8-4                                17.69n ±  2%
+Counter/Shards8-8                                18.74n ±  2%
+Counter/Shards128                                6.309n ±  1%
+Counter/Shards128-2                              3.460n ±  4%
+Counter/Shards128-4                              1.875n ±  2%
+Counter/Shards128-8                              1.237n ±  2%
+Counter/Local                                    1.465n ±  1%
+Counter/Local-2                                 0.7711n ±  1%
+Counter/Local-4                                 0.4149n ±  2%
+Counter/Local-8                                 0.2375n ±  1%
+geomean                                          12.91n
+
+                    │ quiet-counter.txt │
+                    │                  B/op                   │
+Counter/Mutex                                    0.000 ± 0%
+Counter/Mutex-2                                  0.000 ± 0%
+Counter/Mutex-4                                  0.000 ± 0%
+Counter/Mutex-8                                  0.000 ± 0%
+Counter/Atomic                                   0.000 ± 0%
+Counter/Atomic-2                                 0.000 ± 0%
+Counter/Atomic-4                                 0.000 ± 0%
+Counter/Atomic-8                                 0.000 ± 0%
+Counter/CAS                                      0.000 ± 0%
+Counter/CAS-2                                    0.000 ± 0%
+Counter/CAS-4                                    0.000 ± 0%
+Counter/CAS-8                                    0.000 ± 0%
+Counter/Channel                                  0.000 ± 0%
+Counter/Channel-2                                0.000 ± 0%
+Counter/Channel-4                                0.000 ± 0%
+Counter/Channel-8                                0.000 ± 0%
+Counter/Shards8                                  0.000 ± 0%
+Counter/Shards8-2                                0.000 ± 0%
+Counter/Shards8-4                                0.000 ± 0%
+Counter/Shards8-8                                0.000 ± 0%
+Counter/Shards128                                0.000 ± 0%
+Counter/Shards128-2                              0.000 ± 0%
+Counter/Shards128-4                              0.000 ± 0%
+Counter/Shards128-8                              0.000 ± 0%
+Counter/Local                                    0.000 ± 0%
+Counter/Local-2                                  0.000 ± 0%
+Counter/Local-4                                  0.000 ± 0%
+Counter/Local-8                                  0.000 ± 0%
+geomean                                                     ¹
+¹ summaries must be >0 to compute geomean
+
+                    │ quiet-counter.txt │
+                    │                allocs/op                │
+Counter/Mutex                                    0.000 ± 0%
+Counter/Mutex-2                                  0.000 ± 0%
+Counter/Mutex-4                                  0.000 ± 0%
+Counter/Mutex-8                                  0.000 ± 0%
+Counter/Atomic                                   0.000 ± 0%
+Counter/Atomic-2                                 0.000 ± 0%
+Counter/Atomic-4                                 0.000 ± 0%
+Counter/Atomic-8                                 0.000 ± 0%
+Counter/CAS                                      0.000 ± 0%
+Counter/CAS-2                                    0.000 ± 0%
+Counter/CAS-4                                    0.000 ± 0%
+Counter/CAS-8                                    0.000 ± 0%
+Counter/Channel                                  0.000 ± 0%
+Counter/Channel-2                                0.000 ± 0%
+Counter/Channel-4                                0.000 ± 0%
+Counter/Channel-8                                0.000 ± 0%
+Counter/Shards8                                  0.000 ± 0%
+Counter/Shards8-2                                0.000 ± 0%
+Counter/Shards8-4                                0.000 ± 0%
+Counter/Shards8-8                                0.000 ± 0%
+Counter/Shards128                                0.000 ± 0%
+Counter/Shards128-2                              0.000 ± 0%
+Counter/Shards128-4                              0.000 ± 0%
+Counter/Shards128-8                              0.000 ± 0%
+Counter/Local                                    0.000 ± 0%
+Counter/Local-2                                  0.000 ± 0%
+Counter/Local-4                                  0.000 ± 0%
+Counter/Local-8                                  0.000 ± 0%
+geomean                                                     ¹
+¹ summaries must be >0 to compute geomean
+
+              │ quiet-counter.txt │
+              │               retries/op                │
+Counter/CAS                                0.000 ± 0%
+Counter/CAS-2                             801.5m ± 3%
+Counter/CAS-4                              1.564 ± 4%
+Counter/CAS-8                              2.694 ± 1%
+geomean                                               ¹
+¹ summaries must be >0 to compute geomean
+### quiet-mapmix.txt
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+                            │ quiet-mapmix.txt │
+                            │                 sec/op                  │
+MapMix/reads=50/Mutex                                    24.50n ±  1%
+MapMix/reads=50/Mutex-8                                  71.36n ±  4%
+MapMix/reads=50/RWMutex                                  30.53n ±  2%
+MapMix/reads=50/RWMutex-8                                72.87n ±  5%
+MapMix/reads=50/SyncMap                                  88.65n ±  4%
+MapMix/reads=50/SyncMap-8                                32.32n ±  1%
+MapMix/reads=50/Shards64                                 25.31n ±  3%
+MapMix/reads=50/Shards64-8                               19.19n ±  3%
+MapMix/reads=90/Mutex                                    23.14n ±  2%
+MapMix/reads=90/Mutex-8                                  64.25n ±  4%
+MapMix/reads=90/RWMutex                                  24.53n ±  2%
+MapMix/reads=90/RWMutex-8                                113.4n ±  2%
+MapMix/reads=90/SyncMap                                  45.18n ±  3%
+MapMix/reads=90/SyncMap-8                                12.82n ±  5%
+MapMix/reads=90/Shards64                                 23.27n ±  3%
+MapMix/reads=90/Shards64-8                               15.96n ±  2%
+MapMix/reads=99/Mutex                                    22.97n ±  3%
+MapMix/reads=99/Mutex-8                                  59.08n ±  1%
+MapMix/reads=99/RWMutex                                  23.16n ±  2%
+MapMix/reads=99/RWMutex-8                                96.27n ±  2%
+MapMix/reads=99/SyncMap                                  33.56n ±  2%
+MapMix/reads=99/SyncMap-8                                8.097n ±  2%
+MapMix/reads=99/Shards64                                 23.12n ±  3%
+MapMix/reads=99/Shards64-8                               15.20n ±  2%
+MapMix/reads=100/Mutex                                   22.79n ±  2%
+MapMix/reads=100/Mutex-8                                 58.09n ±  3%
+MapMix/reads=100/RWMutex                                 22.71n ±  2%
+MapMix/reads=100/RWMutex-8                               50.75n ± 10%
+MapMix/reads=100/SyncMap                                 30.64n ±  3%
+MapMix/reads=100/SyncMap-8                               6.808n ±  2%
+MapMix/reads=100/Shards64                                22.77n ±  2%
+MapMix/reads=100/Shards64-8                              14.12n ±  2%
+geomean                                                  29.76n
+
+                            │ quiet-mapmix.txt │
+                            │                  B/op                   │
+MapMix/reads=50/Mutex                                    0.000 ± 0%
+MapMix/reads=50/Mutex-8                                  0.000 ± 0%
+MapMix/reads=50/RWMutex                                  0.000 ± 0%
+MapMix/reads=50/RWMutex-8                                0.000 ± 0%
+MapMix/reads=50/SyncMap                                  30.00 ± 0%
+MapMix/reads=50/SyncMap-8                                30.00 ± 0%
+MapMix/reads=50/Shards64                                 0.000 ± 0%
+MapMix/reads=50/Shards64-8                               0.000 ± 0%
+MapMix/reads=90/Mutex                                    0.000 ± 0%
+MapMix/reads=90/Mutex-8                                  0.000 ± 0%
+MapMix/reads=90/RWMutex                                  0.000 ± 0%
+MapMix/reads=90/RWMutex-8                                0.000 ± 0%
+MapMix/reads=90/SyncMap                                  6.000 ± 0%
+MapMix/reads=90/SyncMap-8                                6.000 ± 0%
+MapMix/reads=90/Shards64                                 0.000 ± 0%
+MapMix/reads=90/Shards64-8                               0.000 ± 0%
+MapMix/reads=99/Mutex                                    0.000 ± 0%
+MapMix/reads=99/Mutex-8                                  0.000 ± 0%
+MapMix/reads=99/RWMutex                                  0.000 ± 0%
+MapMix/reads=99/RWMutex-8                                0.000 ± 0%
+MapMix/reads=99/SyncMap                                  0.000 ± 0%
+MapMix/reads=99/SyncMap-8                                0.000 ± 0%
+MapMix/reads=99/Shards64                                 0.000 ± 0%
+MapMix/reads=99/Shards64-8                               0.000 ± 0%
+MapMix/reads=100/Mutex                                   0.000 ± 0%
+MapMix/reads=100/Mutex-8                                 0.000 ± 0%
+MapMix/reads=100/RWMutex                                 0.000 ± 0%
+MapMix/reads=100/RWMutex-8                               0.000 ± 0%
+MapMix/reads=100/SyncMap                                 0.000 ± 0%
+MapMix/reads=100/SyncMap-8                               0.000 ± 0%
+MapMix/reads=100/Shards64                                0.000 ± 0%
+MapMix/reads=100/Shards64-8                              0.000 ± 0%
+geomean                                                             ¹
+¹ summaries must be >0 to compute geomean
+
+                            │ quiet-mapmix.txt │
+                            │                allocs/op                │
+MapMix/reads=50/Mutex                                    0.000 ± 0%
+MapMix/reads=50/Mutex-8                                  0.000 ± 0%
+MapMix/reads=50/RWMutex                                  0.000 ± 0%
+MapMix/reads=50/RWMutex-8                                0.000 ± 0%
+MapMix/reads=50/SyncMap                                  1.000 ± 0%
+MapMix/reads=50/SyncMap-8                                1.000 ± 0%
+MapMix/reads=50/Shards64                                 0.000 ± 0%
+MapMix/reads=50/Shards64-8                               0.000 ± 0%
+MapMix/reads=90/Mutex                                    0.000 ± 0%
+MapMix/reads=90/Mutex-8                                  0.000 ± 0%
+MapMix/reads=90/RWMutex                                  0.000 ± 0%
+MapMix/reads=90/RWMutex-8                                0.000 ± 0%
+MapMix/reads=90/SyncMap                                  0.000 ± 0%
+MapMix/reads=90/SyncMap-8                                0.000 ± 0%
+MapMix/reads=90/Shards64                                 0.000 ± 0%
+MapMix/reads=90/Shards64-8                               0.000 ± 0%
+MapMix/reads=99/Mutex                                    0.000 ± 0%
+MapMix/reads=99/Mutex-8                                  0.000 ± 0%
+MapMix/reads=99/RWMutex                                  0.000 ± 0%
+MapMix/reads=99/RWMutex-8                                0.000 ± 0%
+MapMix/reads=99/SyncMap                                  0.000 ± 0%
+MapMix/reads=99/SyncMap-8                                0.000 ± 0%
+MapMix/reads=99/Shards64                                 0.000 ± 0%
+MapMix/reads=99/Shards64-8                               0.000 ± 0%
+MapMix/reads=100/Mutex                                   0.000 ± 0%
+MapMix/reads=100/Mutex-8                                 0.000 ± 0%
+MapMix/reads=100/RWMutex                                 0.000 ± 0%
+MapMix/reads=100/RWMutex-8                               0.000 ± 0%
+MapMix/reads=100/SyncMap                                 0.000 ± 0%
+MapMix/reads=100/SyncMap-8                               0.000 ± 0%
+MapMix/reads=100/Shards64                                0.000 ± 0%
+MapMix/reads=100/Shards64-8                              0.000 ± 0%
+geomean                                                             ¹
+¹ summaries must be >0 to compute geomean
+### quiet-readsection.txt
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+                              │ quiet-readsection.txt │
+                              │                 sec/op                  │
+ReadSection/cs=1/Mutex                                      12.69n ± 1%
+ReadSection/cs=1/Mutex-8                                    46.26n ± 1%
+ReadSection/cs=1/RWMutex                                    12.91n ± 3%
+ReadSection/cs=1/RWMutex-8                                  39.00n ± 2%
+ReadSection/cs=16/Mutex                                     16.42n ± 3%
+ReadSection/cs=16/Mutex-8                                   54.70n ± 1%
+ReadSection/cs=16/RWMutex                                   16.34n ± 1%
+ReadSection/cs=16/RWMutex-8                                 38.95n ± 1%
+ReadSection/cs=256/Mutex                                    105.3n ± 2%
+ReadSection/cs=256/Mutex-8                                  149.9n ± 2%
+ReadSection/cs=256/RWMutex                                  112.4n ± 2%
+ReadSection/cs=256/RWMutex-8                                41.92n ± 2%
+ReadSection/cs=4096/Mutex                                   1.476µ ± 3%
+ReadSection/cs=4096/Mutex-8                                 1.694µ ± 1%
+ReadSection/cs=4096/RWMutex                                 1.601µ ± 2%
+ReadSection/cs=4096/RWMutex-8                               311.9n ± 1%
+geomean                                                     89.07n
+
+                              │ quiet-readsection.txt │
+                              │                  B/op                   │
+ReadSection/cs=1/Mutex                                     0.000 ± 0%
+ReadSection/cs=1/Mutex-8                                   0.000 ± 0%
+ReadSection/cs=1/RWMutex                                   0.000 ± 0%
+ReadSection/cs=1/RWMutex-8                                 0.000 ± 0%
+ReadSection/cs=16/Mutex                                    0.000 ± 0%
+ReadSection/cs=16/Mutex-8                                  0.000 ± 0%
+ReadSection/cs=16/RWMutex                                  0.000 ± 0%
+ReadSection/cs=16/RWMutex-8                                0.000 ± 0%
+ReadSection/cs=256/Mutex                                   0.000 ± 0%
+ReadSection/cs=256/Mutex-8                                 0.000 ± 0%
+ReadSection/cs=256/RWMutex                                 0.000 ± 0%
+ReadSection/cs=256/RWMutex-8                               0.000 ± 0%
+ReadSection/cs=4096/Mutex                                  0.000 ± 0%
+ReadSection/cs=4096/Mutex-8                                0.000 ± 0%
+ReadSection/cs=4096/RWMutex                                0.000 ± 0%
+ReadSection/cs=4096/RWMutex-8                              0.000 ± 0%
+geomean                                                               ¹
+¹ summaries must be >0 to compute geomean
+
+                              │ quiet-readsection.txt │
+                              │                allocs/op                │
+ReadSection/cs=1/Mutex                                     0.000 ± 0%
+ReadSection/cs=1/Mutex-8                                   0.000 ± 0%
+ReadSection/cs=1/RWMutex                                   0.000 ± 0%
+ReadSection/cs=1/RWMutex-8                                 0.000 ± 0%
+ReadSection/cs=16/Mutex                                    0.000 ± 0%
+ReadSection/cs=16/Mutex-8                                  0.000 ± 0%
+ReadSection/cs=16/RWMutex                                  0.000 ± 0%
+ReadSection/cs=16/RWMutex-8                                0.000 ± 0%
+ReadSection/cs=256/Mutex                                   0.000 ± 0%
+ReadSection/cs=256/Mutex-8                                 0.000 ± 0%
+ReadSection/cs=256/RWMutex                                 0.000 ± 0%
+ReadSection/cs=256/RWMutex-8                               0.000 ± 0%
+ReadSection/cs=4096/Mutex                                  0.000 ± 0%
+ReadSection/cs=4096/Mutex-8                                0.000 ± 0%
+ReadSection/cs=4096/RWMutex                                0.000 ± 0%
+ReadSection/cs=4096/RWMutex-8                              0.000 ± 0%
+geomean                                                               ¹
+¹ summaries must be >0 to compute geomean
+### quiet-queue.txt
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+                        │ quiet-queue.txt │
+                        │                 sec/op                  │
+Queue/pairs=1/Cond-8                                  69.70n ± 2%
+Queue/pairs=1/Channel-8                               85.06n ± 4%
+Queue/pairs=4/Cond-8                                  152.5n ± 1%
+Queue/pairs=4/Channel-8                               168.0n ± 3%
+geomean                                               111.0n
+
+                        │ quiet-queue.txt │
+                        │                  B/op                   │
+Queue/pairs=1/Cond-8                                 0.000 ± 0%
+Queue/pairs=1/Channel-8                              0.000 ± 0%
+Queue/pairs=4/Cond-8                                 0.000 ± 0%
+Queue/pairs=4/Channel-8                              0.000 ± 0%
+geomean                                                         ¹
+¹ summaries must be >0 to compute geomean
+
+                        │ quiet-queue.txt │
+                        │                allocs/op                │
+Queue/pairs=1/Cond-8                                 0.000 ± 0%
+Queue/pairs=1/Channel-8                              0.000 ± 0%
+Queue/pairs=4/Cond-8                                 0.000 ± 0%
+Queue/pairs=4/Channel-8                              0.000 ± 0%
+geomean                                                         ¹
+¹ summaries must be >0 to compute geomean
+### quiet-tinytasks.txt
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+                             │ quiet-tinytasks.txt │
+                             │                 sec/op                  │
+TinyTasks/Sequential                                       80.51µ ± 3%
+TinyTasks/Sequential-8                                     76.16µ ± 3%
+TinyTasks/GoroutinePerTask                                 5.934m ± 3%
+TinyTasks/GoroutinePerTask-8                               2.894m ± 2%
+TinyTasks/ErrgroupSetLimit                                 5.296m ± 2%
+TinyTasks/ErrgroupSetLimit-8                               5.648m ± 3%
+TinyTasks/WorkersOneIndex                                  1.710m ± 2%
+TinyTasks/WorkersOneIndex-8                                2.506m ± 2%
+TinyTasks/WorkersBatch256                                  87.02µ ± 2%
+TinyTasks/WorkersBatch256-8                                52.78µ ± 2%
+geomean                                                    757.2µ
+
+                             │ quiet-tinytasks.txt │
+                             │                sec/task                 │
+TinyTasks/Sequential                                       8.051n ± 3%
+TinyTasks/Sequential-8                                     7.616n ± 3%
+TinyTasks/GoroutinePerTask                                 593.4n ± 3%
+TinyTasks/GoroutinePerTask-8                               289.4n ± 2%
+TinyTasks/ErrgroupSetLimit                                 529.6n ± 2%
+TinyTasks/ErrgroupSetLimit-8                               564.7n ± 3%
+TinyTasks/WorkersOneIndex                                  171.0n ± 2%
+TinyTasks/WorkersOneIndex-8                                250.6n ± 2%
+TinyTasks/WorkersBatch256                                  8.702n ± 2%
+TinyTasks/WorkersBatch256-8                                5.277n ± 2%
+geomean                                                    75.72n
+
+                             │ quiet-tinytasks.txt │
+                             │                  B/op                   │
+TinyTasks/Sequential                                      0.000 ± 0%
+TinyTasks/Sequential-8                                    0.000 ± 0%
+TinyTasks/GoroutinePerTask                              390.6Ki ± 0%
+TinyTasks/GoroutinePerTask-8                            390.6Ki ± 0%
+TinyTasks/ErrgroupSetLimit                              390.8Ki ± 0%
+TinyTasks/ErrgroupSetLimit-8                            390.8Ki ± 0%
+TinyTasks/WorkersOneIndex                                 184.0 ± 0%
+TinyTasks/WorkersOneIndex-8                               519.0 ± 4%
+TinyTasks/WorkersBatch256                                 184.0 ± 0%
+TinyTasks/WorkersBatch256-8                               576.5 ± 0%
+geomean                                                              ¹
+¹ summaries must be >0 to compute geomean
+
+                             │ quiet-tinytasks.txt │
+                             │                allocs/op                │
+TinyTasks/Sequential                                      0.000 ± 0%
+TinyTasks/Sequential-8                                    0.000 ± 0%
+TinyTasks/GoroutinePerTask                               20.00k ± 0%
+TinyTasks/GoroutinePerTask-8                             20.00k ± 0%
+TinyTasks/ErrgroupSetLimit                               20.00k ± 0%
+TinyTasks/ErrgroupSetLimit-8                             20.00k ± 0%
+TinyTasks/WorkersOneIndex                                 4.000 ± 0%
+TinyTasks/WorkersOneIndex-8                               18.00 ± 0%
+TinyTasks/WorkersBatch256                                 4.000 ± 0%
+TinyTasks/WorkersBatch256-8                               18.00 ± 0%
+geomean                                                              ¹
+¹ summaries must be >0 to compute geomean
+### quiet-chanbuffer.txt
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+                      │ quiet-chanbuffer.txt │
+                      │                 sec/op                  │
+ChanBuffer/cap=0                                    210.9n ± 2%
+ChanBuffer/cap=0-8                                  273.2n ± 5%
+ChanBuffer/cap=1                                    159.9n ± 1%
+ChanBuffer/cap=1-8                                  214.2n ± 2%
+ChanBuffer/cap=64                                   54.29n ± 4%
+ChanBuffer/cap=64-8                                 89.07n ± 3%
+ChanBuffer/cap=1024                                 49.83n ± 2%
+ChanBuffer/cap=1024-8                               65.78n ± 4%
+geomean                                             115.3n
+
+                      │ quiet-chanbuffer.txt │
+                      │                  B/op                   │
+ChanBuffer/cap=0                                   0.000 ± 0%
+ChanBuffer/cap=0-8                                 0.000 ± 0%
+ChanBuffer/cap=1                                   0.000 ± 0%
+ChanBuffer/cap=1-8                                 0.000 ± 0%
+ChanBuffer/cap=64                                  0.000 ± 0%
+ChanBuffer/cap=64-8                                0.000 ± 0%
+ChanBuffer/cap=1024                                0.000 ± 0%
+ChanBuffer/cap=1024-8                              0.000 ± 0%
+geomean                                                       ¹
+¹ summaries must be >0 to compute geomean
+
+                      │ quiet-chanbuffer.txt │
+                      │                allocs/op                │
+ChanBuffer/cap=0                                   0.000 ± 0%
+ChanBuffer/cap=0-8                                 0.000 ± 0%
+ChanBuffer/cap=1                                   0.000 ± 0%
+ChanBuffer/cap=1-8                                 0.000 ± 0%
+ChanBuffer/cap=64                                  0.000 ± 0%
+ChanBuffer/cap=64-8                                0.000 ± 0%
+ChanBuffer/cap=1024                                0.000 ± 0%
+ChanBuffer/cap=1024-8                              0.000 ± 0%
+geomean                                                       ¹
+¹ summaries must be >0 to compute geomean
+### quiet-configread.txt
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+                           │ quiet-configread.txt │
+                           │                 sec/op                  │
+ConfigRead/AtomicPointer                                1.530n ±  1%
+ConfigRead/AtomicPointer-2                              1.228n ±  4%
+ConfigRead/AtomicPointer-4                             0.4522n ± 25%
+ConfigRead/AtomicPointer-8                             0.2806n ±  7%
+ConfigRead/RWMutex                                      12.62n ±  2%
+ConfigRead/RWMutex-2                                    26.02n ± 30%
+ConfigRead/RWMutex-4                                    31.41n ±  6%
+ConfigRead/RWMutex-8                                    36.93n ±  3%
+ConfigRead/Mutex                                        15.41n ±  3%
+ConfigRead/Mutex-2                                      34.12n ±  5%
+ConfigRead/Mutex-4                                      44.50n ±  2%
+ConfigRead/Mutex-8                                      69.36n ±  1%
+geomean                                                 8.524n
+
+                           │ quiet-configread.txt │
+                           │                  B/op                   │
+ConfigRead/AtomicPointer                                0.000 ± 0%
+ConfigRead/AtomicPointer-2                              0.000 ± 0%
+ConfigRead/AtomicPointer-4                              0.000 ± 0%
+ConfigRead/AtomicPointer-8                              0.000 ± 0%
+ConfigRead/RWMutex                                      0.000 ± 0%
+ConfigRead/RWMutex-2                                    0.000 ± 0%
+ConfigRead/RWMutex-4                                    0.000 ± 0%
+ConfigRead/RWMutex-8                                    0.000 ± 0%
+ConfigRead/Mutex                                        0.000 ± 0%
+ConfigRead/Mutex-2                                      0.000 ± 0%
+ConfigRead/Mutex-4                                      0.000 ± 0%
+ConfigRead/Mutex-8                                      0.000 ± 0%
+geomean                                                            ¹
+¹ summaries must be >0 to compute geomean
+
+                           │ quiet-configread.txt │
+                           │                allocs/op                │
+ConfigRead/AtomicPointer                                0.000 ± 0%
+ConfigRead/AtomicPointer-2                              0.000 ± 0%
+ConfigRead/AtomicPointer-4                              0.000 ± 0%
+ConfigRead/AtomicPointer-8                              0.000 ± 0%
+ConfigRead/RWMutex                                      0.000 ± 0%
+ConfigRead/RWMutex-2                                    0.000 ± 0%
+ConfigRead/RWMutex-4                                    0.000 ± 0%
+ConfigRead/RWMutex-8                                    0.000 ± 0%
+ConfigRead/Mutex                                        0.000 ± 0%
+ConfigRead/Mutex-2                                      0.000 ± 0%
+ConfigRead/Mutex-4                                      0.000 ± 0%
+ConfigRead/Mutex-8                                      0.000 ± 0%
+geomean                                                            ¹
+¹ summaries must be >0 to compute geomean
+### quiet-configwrite.txt
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+                             │ quiet-configwrite.txt │
+                             │                 sec/op                  │
+ConfigWrite/CopyOnWrite-8                                 28.31n ± 17%
+ConfigWrite/InPlaceRWMutex-8                              23.07n ±  1%
+geomean                                                   25.56n
+
+                             │ quiet-configwrite.txt │
+                             │                  B/op                   │
+ConfigWrite/CopyOnWrite-8                                 64.00 ± 0%
+ConfigWrite/InPlaceRWMutex-8                              0.000 ± 0%
+geomean                                                              ¹
+¹ summaries must be >0 to compute geomean
+
+                             │ quiet-configwrite.txt │
+                             │                allocs/op                │
+ConfigWrite/CopyOnWrite-8                                 1.000 ± 0%
+ConfigWrite/InPlaceRWMutex-8                              0.000 ± 0%
+geomean                                                              ¹
+¹ summaries must be >0 to compute geomean
+### quiet-deferunlock.txt
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+                     │ quiet-deferunlock.txt │
+                     │                 sec/op                  │
+DeferUnlock/Defer-8                                13.88n ± 2%
+DeferUnlock/Direct-8                               12.84n ± 1%
+geomean                                            13.35n
+
+                     │ quiet-deferunlock.txt │
+                     │                  B/op                   │
+DeferUnlock/Defer-8                               0.000 ± 0%
+DeferUnlock/Direct-8                              0.000 ± 0%
+geomean                                                      ¹
+¹ summaries must be >0 to compute geomean
+
+                     │ quiet-deferunlock.txt │
+                     │                allocs/op                │
+DeferUnlock/Defer-8                               0.000 ± 0%
+DeferUnlock/Direct-8                              0.000 ± 0%
+geomean                                                      ¹
+¹ summaries must be >0 to compute geomean
+### quiet-json.txt
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+                       │ quiet-json.txt │
+                       │                 sec/op                  │
+JSON/v1API/Marshal-8                                 2.311µ ± 1%
+JSON/v1API/Unmarshal-8                               4.559µ ± 1%
+JSONv2/Marshal-8                                     2.336µ ± 1%
+JSONv2/Unmarshal-8                                   3.795µ ± 2%
+geomean                                              3.109µ
+
+                       │ quiet-json.txt │
+                       │                  B/op                   │
+JSON/v1API/Marshal-8                                  832.0 ± 0%
+JSON/v1API/Unmarshal-8                                640.0 ± 0%
+JSONv2/Marshal-8                                      832.0 ± 0%
+JSONv2/Unmarshal-8                                    640.0 ± 0%
+geomean                                               729.7
+
+                       │ quiet-json.txt │
+                       │                allocs/op                │
+JSON/v1API/Marshal-8                                  3.000 ± 0%
+JSON/v1API/Unmarshal-8                                13.00 ± 0%
+JSONv2/Marshal-8                                      3.000 ± 0%
+JSONv2/Unmarshal-8                                    13.00 ± 0%
+geomean                                               6.245
+### quiet-json-nojsonv2.txt
+goos: windows
+goarch: amd64
+pkg: synclab
+cpu: Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+                       │ quiet-json-nojsonv2.txt │
+                       │                 sec/op                  │
+JSON/v1API/Marshal-8                                 1.597µ ± 5%
+JSON/v1API/Unmarshal-8                               7.427µ ± 1%
+geomean                                              3.443µ
+
+                       │ quiet-json-nojsonv2.txt │
+                       │                  B/op                   │
+JSON/v1API/Marshal-8                                  656.0 ± 0%
+JSON/v1API/Unmarshal-8                              1.031Ki ± 0%
+geomean                                               832.3
+
+                       │ quiet-json-nojsonv2.txt │
+                       │                allocs/op                │
+JSON/v1API/Marshal-8                                  2.000 ± 0%
+JSON/v1API/Unmarshal-8                                28.00 ± 0%
+geomean                                               7.483

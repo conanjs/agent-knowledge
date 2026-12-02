@@ -335,6 +335,10 @@ go test -run '^$' -bench . -count 10 -benchtime 1s | Tee-Object p6-bench.txt
   they are no open-coded against stack-allocated pair. To measure the return-count rule, first add a variant with an
   `if` chain, like `ifs8` in `p6b`.
 - Smoke test today (`-benchtime=1x`, not a timing): all five ran.
+- **Ran on 2026-12-03**, alone on a quiet machine, Windows 11 x64 native (Smart App Control off), Go 1.27.4: output
+  `go-followup-lab/out/p6-bench-native.txt` (60.951 s). `BenchmarkEight` 19.90–20.83 ns/op, `BenchmarkNine`
+  140.9–147.8 ns/op; `BenchmarkReturns7` 5.926–6.319 and `BenchmarkReturns8` 6.175–6.408 (both open-coded, as above).
+  Recorded in `performance-and-memory.md` `GB-P12` as `[^quiet]`.
 
 ## Checks
 - `node frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs`: PASS, with the same 5 warnings as before

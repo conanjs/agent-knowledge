@@ -189,6 +189,23 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: This Mac is arm64 (Apple M2): x64 Node.js runs only under emulation, where V8 starts with --no-turbofan and timings mean nothing. On an Intel or AMD machine (Linux, an Intel Mac, or the Windows x64 machine of T-53): (1) confirm the top compiler is on by default (node --v8-options | grep turbofan); (2) run the timing scripts marked 'not run' in the E2 and E9 columns of the 'Other builds and versions' parts of knowledge/js-runtime/v8-compiler-pipeline-deep-dive.md, v8-object-and-value-representation-deep-dive.md, v8-memory-and-startup-deep-dive.md and of the three JavaScript and Node.js catalogs under knowledge/performance/code-review/; (3) on Linux x64 also run them on the unofficial build node-v24.22.3-linux-x64-pointer-compression (same V8 13.6) to get the compute cost of pointer compression, which the emulated runs could not measure; record per doc as the E9 pass did.
 - from: 2026-11-27
 - closed: 2026-12-02 · Done on 2026-12-02 on the Windows x64 laptop (Intel i7-10750H): (1) TurboFan on by default on native x64 (Windows Node.js 22/24/25 and Linux x64 in WSL 2: 24.22.1, 24.22.3, 24.22.3 with pointer compression), so E2/E9's --no-turbofan came from the emulation; (2) the timing scripts of the six docs on Windows x64 and native Linux x64, 3 runs each, CPU below 15 % at each start; (3) node-v24.22.3-linux-x64-pointer-compression (SHA-256 checked) against the official 24.22.3: compute cost per doc in the sections 6.5 and Lookup notes
+### T-80 Go best practices: re-run the timing labs on a quiet machine
+- status: done
+- priority: low
+- next: Run the quiet pass of research/go/sync-lab-windows (rebuilt §4 and GB-P15 benchmarks, native Windows 11 x64, Go 1.27.4): pwsh -File research/go/sync-lab-windows/run-quiet.ps1 -Go <go.exe>, about 25 minutes; then compare with benchstat and update the ratios in the deep dive, concurrency-and-synchronization.md and performance-and-memory.md if any order changes
+- waiting-on: V's signal that the machine is quiet (no other agent running)
+- from: 2026-12-01 · 2026-12-01 Go best-practices session; the first runs had load averages of 4.7 to 15.7
+- updated: 2026-12-03
+- closed: 2026-12-03 · Quiet pass of research/go/sync-lab-windows on 2026-12-03, Windows 11 x64 native, Go 1.27.4 (1,664 s): results next to the Apple M2 ones in synchronization-deep-dive.md §4 and §6, concurrency-and-synchronization.md and performance-and-memory.md GB-P15; orders changed for CAS vs mutex, RWMutex vs Mutex (reads, config), sync.Map from 90% reads, Cond vs channel queue, batches vs sequential on 8 CPUs; no practice changed
+- note: Original lab programs stayed on the Mac; rebuilt from the docs' descriptions on 2026-12-03, smoke-tested with -benchtime 1x (all 120 configurations exit 0). Update of 2026-12-02 on PR #52's branch: waited on PR #51 (branch kb/go-best-practices) being merged, since it holds the Go best-practices docs and the lab programs go-lab/sync-deep-dive and go-lab/performance were not on the Windows lab machine; plan then was to build them in golang:1.27.4 (linux/amd64 image pulled on the Windows lab) and check each benchmark starts with -count 1
+
+### T-82 Go API design: check staticcheck SA1019 and apidiff across modules
+- status: done
+- priority: low
+- next: In two modules (library and importer) mark a function Deprecated: and confirm staticcheck 2026.2.2 reports SA1019 in the importer; run golang.org/x/exp/cmd/apidiff on the GB-A2/GB-A3 breaking changes; add the results to knowledge/go/best-practices/package-and-api-design.md
+- from: 2026-12-01 · 2026-12-01: SA1019 did not fire within one module; apidiff not run
+- closed: 2026-12-03 · research/go/api-compat-lab (from PR #52's branch) plus a GB-A3 case (nocompare), re-run in golang:1.27.4 linux/amd64 and natively on Windows 11 x64 (Go 1.27.4, staticcheck 2026.2.2, apidiff x/exp 769317750722): same reports and exit codes; recorded in knowledge/go/best-practices/package-and-api-design.md (GB-A2, GB-A3, GB-A6, [^compat])
+- note: 2026-12-02 on PR #52's branch: lab ran on linux/amd64 with golang:1.27.4, staticcheck 2026.2.2 and apidiff golang.org/x/exp v0.0.0-20261201173642-769317750722 (SA1019 is silent only inside the deprecated object's own package and its tests, and fires from another package of the same module, through replace and through go.work; apidiff exits 0 even when it prints incompatible changes); the item then waited on PR #51 being merged, since that holds package-and-api-design.md
 
 ### T-89 dotnet best practices: push kb/dotnet-best-practices and open its PR
 - status: done

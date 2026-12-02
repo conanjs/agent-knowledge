@@ -12,7 +12,8 @@ Two checks for tracker item T-82 (Go API design):
 | staticcheck | 2026.2.2 (module `honnef.co/go/tools` v0.8.2), installed with `go install honnef.co/go/tools/cmd/staticcheck@2026.2.2` |
 | apidiff | `golang.org/x/exp/cmd/apidiff` at `v0.0.0-20261201173642-769317750722` (the module's `latest` on 2026-12-02) |
 | Machine | Windows 11 Pro 10.0.26300 x64, Intel Core i7-10750H (6 cores, 12 threads), Docker Desktop 29.9.2 linux/amd64 engine: x86-64 Linux containers, not the arm64 macOS lab of the other Go docs |
-| Run | 2026-12-02 08:18:37–08:19:28 UTC, with no network (`--network none`) |
+| Run | 2026-12-02 08:18:37–08:19:28 UTC, with no network (`--network none`); again on 2026-12-02 18:29:24–18:29:41 UTC (2026-12-03 local time) with the `nocompare` case added, same local image (`lab-go-tools:1`, `sha256:40e47c08ba8d…`) |
+| Native run | Windows 11 Pro 10.0.26300 x64 native, Smart App Control off, 2026-12-02 18:29:06–18:29:17 UTC: the official `go1.27.4.windows-amd64` toolchain (`go version go1.27.4 windows/amd64`), staticcheck and apidiff built from the same module versions with `go install` (section "Native Windows run") |
 
 ## How to run
 
@@ -37,7 +38,10 @@ On Windows PowerShell, give the mount as `-v "${PWD}\research\go\api-compat-lab:
 | `apidiff/client` | Module `example.com/client`: one package per change that uses the API the way a caller would; `run.sh` points its `replace` at `old`, then at `new`, and builds each package |
 | `Dockerfile` | `golang:1.27.4` pinned by digest, plus staticcheck and apidiff at the versions above |
 | `run.sh` | Every check below, in order, inside the container |
-| `out/run-amd64.txt` | Full output of the run above, with its UTC start and end added by the host |
+| `run-native.ps1` | The same checks in the same order, in PowerShell, with a native Go toolchain and native tools |
+| `out/run-amd64.txt` | Full output of the first container run, with its UTC start and end added by the host |
+| `out/run-amd64-2026-12-03.txt` | The container run with the `nocompare` case |
+| `out/run-windows-native.txt` | The native Windows run, with a header line (OS, PowerShell version) and its UTC start and end |
 
 ## Results (2026-12-02, linux/amd64)
 
@@ -63,18 +67,35 @@ So the boundary is the **package**, not the module. The SA1019 source at tag 202
 | `Dial(addr string)` gains `opts ...Option` | Incompatible: `Dial: changed from func(string) error to func(string, ...Option) error`; compatible: `Option: added` | The call `Dial("localhost:1")` still compiles; storing `Dial` in a `func(string) error` variable fails: `cannot use variadic.Dial (value of type func(addr string, opts ...Option) error) as func(string) error value` |
 | Function `Legacy` removed | Incompatible: `Legacy: removed` | Fails: `undefined: removefunc.Legacy` |
 | Struct `Config` gains `Timeout time.Duration` | Compatible: `Config.Timeout: added` | The keyed literal `Config{Addr: ...}` compiles; the unkeyed `Config{"localhost:1"}` fails: `too few values in struct literal` |
+| Comparable struct `Point{X, Y int}` gains `Tags []string` (`nocompare`, added 2026-12-03) | Incompatible: `Point: old is comparable, new is not`; compatible: `Point.Tags: added` | Fails: `invalid operation: a == b (struct containing []string cannot be compared)` |
 | Struct type `Client` gains method `Close` | Compatible: `Client.Close: added` | Compiles |
 | `Old` marked `Deprecated:`, `New` added | Compatible: `New: added` (nothing about the deprecation) | Compiles; staticcheck reports SA1019 (table above) |
 
-Every client package built against `old` (exit 0). With `-incompatible`, apidiff printed only the incompatible lines, and nothing for the three compatible cases.
+Every client package built against `old` (exit 0). With `-incompatible`, apidiff printed only the incompatible lines, and nothing for the three compatible cases; for `nocompare` it printed only the comparability line.
 
 apidiff **exited 0 in every case**, also when it printed incompatible changes. Its `main.go` at the pinned version writes the report and returns; it exits 1 only through `die` (an error) and 2 on a usage error. A CI step therefore has to test the output, for example fail when `apidiff -incompatible OLD NEW` prints anything. The struct-field row is a documented exception: the apidiff README lists unkeyed struct literals among five ways client code can stop compiling that apidiff deliberately does not report.
+
+## Native Windows run (2026-12-03)
+
+The same checks on Windows 11 x64 native (Smart App Control off), with Go 1.27.4 `windows/amd64` and tools built natively:
+
+```powershell
+$go = "$env:LOCALAPPDATA\Programs\go-lab\1.27.4\go\bin\go.exe"   # the official go1.27.4.windows-amd64.zip
+$env:GOTOOLCHAIN = 'local'; $env:GOBIN = '<tool folder>'
+& $go install honnef.co/go/tools/cmd/staticcheck@2026.2.2
+& $go install golang.org/x/exp/cmd/apidiff@v0.0.0-20261201173642-769317750722
+pwsh -File research/go/api-compat-lab/run-native.ps1 -Go $go -ToolBin '<tool folder>'
+```
+
+`go version -m` on the two binaries showed `honnef.co/go/tools v0.8.2` and `golang.org/x/exp v0.0.0-20261201173642-769317750722`, each built with go1.27.4. `run-native.ps1` works in a copy under `%TEMP%` and prints that path as `<work>`.
+
+**Result:** every report, message and exit code matched the container run of the same day (`out/run-amd64-2026-12-03.txt`) line for line. The only differences: file paths in staticcheck and compiler messages use `\` (`internalcaller\caller.go:7:33`), `staticcheck -version` names itself `staticcheck.exe`, and `go version` prints `windows/amd64`. To compare, replace `\` with `/` in the native output.
 
 ## Not covered
 
 - `apidiff -m` (whole-module mode), and changes to generic types or methods.
 - A library fetched from a module proxy instead of a `replace` or `go.work`; both local forms already make the library a separate module from the caller's.
-- The same run on arm64: these results come from linux/amd64 only and were not re-checked on the arm64 macOS lab.
+- The same run on arm64: these results come from linux/amd64 and windows/amd64 only and were not re-checked on the arm64 macOS lab.
 
 ## References
 

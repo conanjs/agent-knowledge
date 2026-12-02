@@ -27,7 +27,7 @@ echo
 echo "== go vet, second module through a replace directive: importer (vet has no deprecation check)"
 (cd deprecation/importer && go vet ./...; echo "exit=$?")
 
-cases="ifacemethod addparam variadic removefunc structfield addmethod deprecated"
+cases="ifacemethod addparam variadic removefunc structfield nocompare addmethod deprecated"
 echo
 echo "== apidiff: old export data written from apidiff/old, compared with apidiff/new"
 for c in $cases; do
