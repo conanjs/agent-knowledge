@@ -535,3 +535,82 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - priority: low
 - next: Decide whether to keep D:\Company\labs-windows\chrome's browser-run.mjs and win32.ps1 in the repo; run the navigation case, a hidden tab shown again, workers, Energy Saver, and battery power or a loaded machine; re-run the 12 runs that started at 15% CPU or more, now with the fixed wait.
 - from: 2026-12-02
+
+### T-154 Bun: run the bun-windows-arm64 compiled executable on arm64 Windows
+- status: open
+- priority: low
+- next: On an arm64 Windows machine, run the bun-windows-arm64 .exe made by bun build --compile and record the result in knowledge/bun/bundler/single-file-executables.md
+- from: 2026-12-03
+
+### T-155 Bun: check that a Bun.cron task does not start on battery power
+- status: open
+- priority: low
+- next: Unplug the laptop and register a task with one UAC prompt. Task Scheduler's battery defaults were true.
+- from: 2026-12-03
+
+### T-156 Java lab scripts: make run.sh and bench.sh work under Git Bash on Windows
+- status: open
+- priority: low
+- next: Convert paths with `cygpath -m`, or pass the Docker mounts unconverted with `MSYS_NO_PATHCONV=1`; Git Bash's curl cannot write to the mktemp `/tmp` path.
+- from: 2026-12-03
+
+### T-157 PostgreSQL on Windows: node-postgres reports ECONNRESET after server-side timeouts
+- status: open
+- priority: normal
+- next: Find why, and why once 25P03 never arrived on 16.13. Check how Windows PostgreSQL closes the socket.
+- from: 2026-12-03
+
+### T-158 Python KB: re-synthesize the catalogs flagged DD-4 after the Windows runs
+- status: open
+- priority: normal
+- next: modules-packaging-and-projects.md: PY-D1, PY-D8, PY-D10; synchronization-primitives.md and concurrency-and-synchronization.md: BoundedSemaphore and signals on Windows, plus the load caveat; a date bump for idioms-and-style.md, functions-and-api-design.md, errors-and-exceptions.md and type-hints.md
+- from: 2026-12-03
+
+### T-159 Python on Windows: why max()/min(), s += p and str.count perform differently in the python.org build
+- status: open
+- priority: low
+- next: Compare with a MinGW or Clang build, or read the CPython sources for those paths.
+- from: 2026-12-03
+
+### T-160 Python on Windows: os.process_cpu_count() ignores CPU affinity in 3.15.2
+- status: open
+- priority: low
+- next: Confirm in the CPython source and record it.
+- from: 2026-12-03
+
+### T-161 Rust: Windows crash test of the RB-I7 recipe in a Hyper-V guest
+- status: open
+- priority: low
+- next: With V's OK for a Windows image and its licence, kill the guest with `Stop-VM -TurnOff` during writes. On NTFS the recipe's folder `sync_all` is refused; test the `FILE_FLAG_BACKUP_SEMANTICS` variant.
+- from: 2026-12-03
+
+### T-162 dotnet: find why Chutzpah's JsDom engine fails only under VSTest
+- status: open
+- priority: low
+- next: Run the JsDom case of dotnet/tooling/testing.md under vstest.console with /Diag logging and compare it with Chutzpah's own console runner; the Phantom engine runs under VSTest
+- from: 2026-12-03
+- updated: 2026-12-03
+
+### T-163 dotnet: Microsoft Fakes needs a licensed Visual Studio Enterprise
+- status: open
+- priority: low
+- next: V decides on a licence or trial, then runs the Fakes example of tooling/testing.md. Split out of T-19.
+- from: 2026-12-03
+
+### T-164 dotnet: VSTest with Microsoft's JavaScript adapter (licence acceptance)
+- status: open
+- priority: low
+- next: V decides on the Microsoft.JavaScript.UnitTest licence.
+- from: 2026-12-03
+
+### T-165 Go: commit the first lab's Go programs and outputs from the Mac
+- status: open
+- priority: normal
+- next: G5 and the F10 lint.go, from the PR #51 review.
+- from: 2026-12-03
+
+### T-166 Go KB: fix go-command-and-build-reference.md
+- status: open
+- priority: low
+- next: Line 16 says "26 go fix modernizers"; line 53 should say that `-s` implies `-w`.
+- from: 2026-12-03
