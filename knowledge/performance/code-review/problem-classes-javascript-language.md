@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: performance/code-review
 status: verified
-applies-to: ["ECMAScript 2025 as described by MDN (pages modified 2025-07 to 2026-11)", "Node.js 24 (docs v24.22.3; lab on Node.js 24.22.1, V8 13.6.233.17)", "TypeScript 5.9.3 (lab) and the TypeScript 6.0 release notes", "all read 2026-11-26", "lab re-run 2026-11-27 on Node.js 22.23.4, 24.22.1 (macOS arm64, linux x64 emulated), 25.7.0 and Electron 43.7.7 (V8 12.4 to 15.0)", "and on Node.js 24.22.3 linux x64 with pointer compression (emulated)", "and in Google Chrome 158.0.8127.89 (V8 15.8, headless page); sort counts also on Deno 2.9.8 (V8 15.0) and Electron 38.8.6 (V8 14.0)"]
-last-verified: 2026-11-28
-last-updated: 2026-11-28
+applies-to: ["ECMAScript 2025 as described by MDN (pages modified 2025-07 to 2026-11)", "Node.js 24 (docs v24.22.3; lab on Node.js 24.22.1, V8 13.6.233.17)", "TypeScript 5.9.3 (lab) and the TypeScript 6.0 release notes", "all read 2026-11-26", "lab re-run 2026-11-27 on Node.js 22.23.4, 24.22.1 (macOS arm64, linux x64 emulated), 25.7.0 and Electron 43.7.7 (V8 12.4 to 15.0)", "and on Node.js 24.22.3 linux x64 with pointer compression (emulated)", "and in Google Chrome 158.0.8127.89 (V8 15.8, headless page); sort counts also on Deno 2.9.8 (V8 15.0) and Electron 38.8.6 (V8 14.0)", "run of 2026-12-02 on Windows 11 x64 (Intel Core i7-10750H) with Node.js 22.23.4, 24.22.1 and 25.7.0"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [performance, code-review, javascript, typescript, array-methods, iterator-helpers, async, microtasks, errors, stack-traces, sort, spread, tsconfig]
 ranked-sources: true
 ---
@@ -321,15 +321,15 @@ ES2022 | microtask turns for 1000 awaits: 1001 | private-field helper calls for 
 | E8 | Electron 38.8.6 run as Node (Node.js 22.22.0 API, V8 14.0.365.10), macOS arm64, pointer compression and V8 sandbox on | narrowing run only (`sortkey.mjs`): another Electron build, older V8 |
 | E10 | Google Chrome 158.0.8127.89, V8 15.8.62.31, macOS 26.1 arm64, headless, the script inlined in a `file://` page as a module script | Chrome itself: V8 15.8, pointer compression on, no Node.js API |
 
-| Script (claim) | E1 | E2 | E3 | E4 | E7 | E9 | E10 |
-|---|---|---|---|---|---|---|---|
-| `chain.mjs` (arrays made and heap growth per variant) | same | same | same | same | differs | differs | differs (page variant) |
-| `first.mjs` (predicate calls, n against i + 1) | same | same | same | same | same | same | same |
-| `sortkey.mjs` (comparator calls, key computations) | same | same | same | same | differs | same | differs |
-| `spreadargs.mjs` (spread works at 120,000, fails at 200,000) | same | same | differs | same | same | same | same |
-| `hops.mjs` (microtask turns per loop and `return` form) | same | same | same | same | same | same | same |
-| `stack.mjs` (frames per `Error.stackTraceLimit`) | same | same | same | same | same | same | differs |
-| `ts.mjs` (helpers per target, turns, helper calls) | same | same | same | same | same | same | same (page variant) |
+| Script (claim) | E1 | E2 | E3 | E4 | E7 | E9 | E10 | W (Windows x64: 24 · 22 · 25) |
+|---|---|---|---|---|---|---|---|---|
+| `chain.mjs` (arrays made and heap growth per variant) | same | same | same | same | differs | differs | differs (page variant) | same · same · same |
+| `first.mjs` (predicate calls, n against i + 1) | same | same | same | same | same | same | same | same · same · same |
+| `sortkey.mjs` (comparator calls, key computations) | same | same | same | same | differs | same | differs | same · same · same |
+| `spreadargs.mjs` (spread works at 120,000, fails at 200,000) | same | same | differs | same | same | same | same | same · differs: works at 120,000 · same |
+| `hops.mjs` (microtask turns per loop and `return` form) | same | same | same | same | same | same | same | same · same · same |
+| `stack.mjs` (frames per `Error.stackTraceLimit`) | same | same | same | same | same | same | differs | same · same · same |
+| `ts.mjs` (helpers per target, turns, helper calls) | same | same | same | same | same | same | same (page variant) | same · same · same |
 
 What differs:
 - `chain.mjs`, E7 and E9: heap growth per run of 20 MB (chain) and 80 MB (iterator helpers) on E0 became 10 MB and 40 MB; the arrays made (2, 0, 0), the result and the order are unchanged. E9 gave 10 and 40 MB and E2 20 and 80 MB, same V8 13.6, so pointer compression is the cause ✅[^lab-matrix].
@@ -373,6 +373,8 @@ E10, stack.mjs: limit Infinity | frames captured: 202
 Page variants: `chain.mjs` line 13, `process.memoryUsage().heapUsed` (twice) → `performance.memory.usedJSHeapSize`, run with `--js-flags="--expose-gc --max-semi-space-size=256 --min-semi-space-size=256"`; `ts.mjs` lines 3 and 4 (`import { createRequire } …` and `const ts = …('/ts')`) → `const ts = { version: '5.9.3' }, EMITTED = { … }`, the `transpileModule` output of TypeScript 5.9.3 for the four targets, produced beforehand with the local package, and line 15 → `const emit = (target) => EMITTED[target];`.
 </details>
 
+**Windows x64 (2026-12-02).** The seven scripts ran again on 2026-12-02 on Windows 11 x64 with the official Node.js 24.22.1, 22.23.4 and 25.7.0 zips, on an Intel Core i7-10750H laptop with 31.8 GB, on AC power (column W of the matrix: 24.22.1 against the baseline, 22.23.4 against E3, 25.7.0 against E4; method in [v8-compiler-pipeline-deep-dive.md](../../js-runtime/v8-compiler-pipeline-deep-dive.md) §6.5) ✅[^lab-windows]. `ts.mjs` loaded a local TypeScript 5.9.3 package installed with npm; as printed, it stops on Windows, because it loads TypeScript from `/ts`, which there means `\ts` on the current drive. Every result held on all three versions: the heap growth of `chain.mjs` (20, 0 and 80 MB per run, pointer compression off), 119,955 comparator calls in `sortkey.mjs`, 205 frames with `Infinity` in `stack.mjs`, and the turns and helper calls of `ts.mjs`. One differs from E3: on Node.js 22.23.4 both spread calls of `spreadargs.mjs` worked at 120,000 elements on Windows x64 and failed at 200,000, as on 24.22.1, where E3 (macOS arm64) threw at 120,000; cause not examined.
+
 **Calibration state (2026-11-26).** Each class of this catalog has one known-bad sample in round 3 of the review-agent calibration, and some of its "Not a problem when" rows have a trap sample. In that round (one run per arm) the agent with the skill filed all 96 planted problems of the thirteen domain catalogs under the right class id, and without the skill 86 of them. Results per catalog, and the limits of the round: [perf-reviewer-calibration.md](perf-reviewer-calibration.md) §6.5.
 
 ## Takeaways
@@ -382,13 +384,15 @@ Page variants: `chain.mjs` line 13, `process.memoryUsage().heapUsed` (twice) →
 - A `tsconfig.json` `target` older than the runtime turns native syntax into helper calls in every file; set it to the oldest runtime the code really runs on.
 
 ## Verification status
-- Verified: 71 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-28
+- Verified: 72 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 - Re-run on 2026-11-28, after a restart of the lab machine: the seven scripts were extracted from this doc and run again (screen unlocked, one browser window at a time; no script prints a time). Results re-run: 7 baseline results (E0), 42 cells on E1, E2, E3, E4, E7 and E9 (once each; E0 and E1 and E3 to E7 also in the pass that found the E0 output equal to the doc line by line), 7 on E10 (page variants; `chain.mjs`, `sortkey.mjs` and `stack.mjs` also three times with `--disable-renderer-backgrounding`), and `sortkey.mjs` on E6 and E8: 58 results, all 58 matching the doc (the 7 differing cells differ as stated, the others are the same). `ts.mjs` ran with a TypeScript 5.9.3 package found on the machine (no download), mounted or loaded read-only; its page variant uses the `transpileModule` output of that package. Nothing in this doc changed except this bullet and the dates.
-- Matrix re-run on 2026-11-27: 7 scripts on 6 more builds, 44 runs (35, then 7 on E9 and 2 on E2 to compare): of 42 script-and-build cells 38 same, 4 differ, 0 could not run. Then 7 runs in Chrome 158 (E10; two page variants, checked on E1): 4 same, 3 differ, 0 could not run; and `sortkey.mjs` once each on E6 and E8. Totals: 49 cells, 42 same, 7 differ. Not run: Windows; native x64 hardware (E2 and E9 are emulated, and both default to `--no-turbofan` there); a pointer-compression build on arm64 other than Chrome and Electron; Firefox and Safari themselves, and this doc's own scripts on their engines (an engine-neutral cross-check of the rules on SpiderMonkey and JavaScriptCore, run on 2026-11-28, is in `../../js-runtime/v8-rules-on-spidermonkey-and-javascriptcore-deep-dive.md`); V8 versions outside 12.4 to 15.8.
+- Matrix re-run on 2026-11-27: 7 scripts on 6 more builds, 44 runs (35, then 7 on E9 and 2 on E2 to compare): of 42 script-and-build cells 38 same, 4 differ, 0 could not run. Then 7 runs in Chrome 158 (E10; two page variants, checked on E1): 4 same, 3 differ, 0 could not run; and `sortkey.mjs` once each on E6 and E8. Totals: 49 cells, 42 same, 7 differ. Not run on 2026-11-28: Windows; native x64 hardware (E2 and E9 are emulated, and both default to `--no-turbofan` there) (Windows x64 run on 2026-12-02: Lookup notes and the bullet below); a pointer-compression build on arm64 other than Chrome and Electron; Firefox and Safari themselves, and this doc's own scripts on their engines (an engine-neutral cross-check of the rules on SpiderMonkey and JavaScriptCore, run on 2026-11-28, is in `../../js-runtime/v8-rules-on-spidermonkey-and-javascriptcore-deep-dive.md`); V8 versions outside 12.4 to 15.8.
+- Windows x64, run of 2026-12-02 (tracker item T-53, Node.js part; Lookup notes): the seven scripts on Windows 11 x64 with Node.js 22.23.4, 24.22.1 and 25.7.0, each once per version. Column W: every cell gave the baseline's result on 24.22.1 and E3's or E4's on 22.23.4 and 25.7.0, except `spreadargs.mjs` on 22.23.4, which worked at 120,000 elements where E3 threw. No timing script, so no native Linux x64 run. Not run here: arm64 Windows.
 
 ## References
 - Lab: `node:24.22.1-alpine` image (Node.js v24.22.1, V8 13.6.233.17-node.58, linux arm64, pointer compression off, Apple M2 under Docker), TypeScript 5.9.3 for the TypeScript script, run 2026-11-26; scripts and output in Lookup notes. Rank 1 (primary measurement). Backs: Catalog, all classes; Lookup notes. [^lab]
 - Lab matrix: the seven scripts re-run on 2026-11-27 in six environments (E0 above; Node.js 24.22.1 on macOS 26.1 arm64 and on linux x64 emulated; Node.js 22.23.4 with V8 12.4.254.21; Node.js 25.7.0 with V8 14.1.146.11; Electron 43.7.7 as Node with V8 15.0.245.31 and pointer compression on), then E9 (Node.js 24.22.3, V8 13.6.233.17-node.63, linux x64 emulated, pointer compression on, sandbox off) beside E2, then E10 (Google Chrome 158.0.8127.89, V8 15.8.62.31, headless page, macOS arm64) and, for `sortkey.mjs`, E6 (Deno 2.9.8, V8 15.0.245.2) and E8 (Electron 38.8.6 as Node, V8 14.0.365.10), with a local TypeScript 5.9.3 package; table and differing output in Lookup notes. Rank 1 (primary measurement). Backs: Catalog, chained-array-passes and sort-key-recompute; Lookup notes. [^lab-matrix]
+- Lab, Windows x64, 2026-12-02: the seven scripts on Windows 11 Pro 10.0.26300 x64 (ASUS ROG Strix G512LI, Intel Core i7-10750H, 31.8 GB, AC power, power plan "Performance") with the official Node.js 22.23.4, 24.22.1 and 25.7.0 `win-x64` zips (SHA-256 checked), called directly, as Windows copies of the scripts; method in `../../js-runtime/v8-compiler-pipeline-deep-dive.md` §6.5; outputs and run log kept with the lab, outside this repository. [^lab-windows]
 - [Stack trace API](https://v8.dev/docs/stack-trace-api) — V8, living. Rank 1. Backs: Catalog, stack-capture-per-call. [^v8-stack]
 - [Errors: Error.stackTraceLimit and new Error()](https://nodejs.org/docs/latest-v24.x/api/errors.html) — Node.js, v24.22.3 docs. Rank 1. Backs: Catalog, stack-capture-per-call. [^node-errors]
 - [TSConfig Reference: target](https://www.typescriptlang.org/tsconfig/target.html) — TypeScript, living. Rank 1. Backs: Catalog, ts-downlevel-emit. [^ts-target]

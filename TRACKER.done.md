@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-55 V8 and Node.js labs: timings on real x64 hardware
+- status: done
+- next: This Mac is arm64 (Apple M2): x64 Node.js runs only under emulation, where V8 starts with --no-turbofan and timings mean nothing. On an Intel or AMD machine (Linux, an Intel Mac, or the Windows x64 machine of T-53): (1) confirm the top compiler is on by default (node --v8-options | grep turbofan); (2) run the timing scripts marked 'not run' in the E2 and E9 columns of the 'Other builds and versions' parts of knowledge/js-runtime/v8-compiler-pipeline-deep-dive.md, v8-object-and-value-representation-deep-dive.md, v8-memory-and-startup-deep-dive.md and of the three JavaScript and Node.js catalogs under knowledge/performance/code-review/; (3) on Linux x64 also run them on the unofficial build node-v24.22.3-linux-x64-pointer-compression (same V8 13.6) to get the compute cost of pointer compression, which the emulated runs could not measure; record per doc as the E9 pass did.
+- from: 2026-11-27
+- closed: 2026-12-02 · Done on 2026-12-02 on the Windows x64 laptop (Intel i7-10750H): (1) TurboFan on by default on native x64 (Windows Node.js 22/24/25 and Linux x64 in WSL 2: 24.22.1, 24.22.3, 24.22.3 with pointer compression), so E2/E9's --no-turbofan came from the emulation; (2) the timing scripts of the six docs on Windows x64 and native Linux x64, 3 runs each, CPU below 15 % at each start; (3) node-v24.22.3-linux-x64-pointer-compression (SHA-256 checked) against the official 24.22.3: compute cost per doc in the sections 6.5 and Lookup notes
+
 ### T-89 dotnet best practices: push kb/dotnet-best-practices and open its PR
 - status: done
 - priority: high
