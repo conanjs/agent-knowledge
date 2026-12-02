@@ -2,12 +2,12 @@
 schema: topic-index/v1
 kind: topic
 topic: rust
-last-updated: 2026-11-24
+last-updated: 2026-12-01
 ---
 
 # Rust, the language
 
-The Rust language from the basics to advanced use, written in our own words. The backbone is the 21 chapters of The Rust Programming Language (the Rust Book), one subtopic per group of chapters: toolchain and syntax, ownership and borrowing, structs and enums, collections and strings, errors, traits and generics, closures and iterators, project structure and testing, smart pointers, threads, async. Advanced subtopics go past the Book: atomics and memory ordering, `Pin` and the Tokio runtime, unsafe code and the Rustonomicon, macros, performance and the compiler pipeline, API design and type-driven design, serde, `no_std` and WebAssembly. Every behaviour was run in Rust 1.100.0 (edition 2024) in the lab described in `linux/lab-setup.md`. Not covered: specific web frameworks, GUI toolkits, or crates beyond the ones each doc names.
+The Rust language from the basics to advanced use, written in our own words. The backbone is the 21 chapters of The Rust Programming Language (the Rust Book), one subtopic per group of chapters: toolchain and syntax, ownership and borrowing, structs and enums, collections and strings, errors, traits and generics, closures and iterators, project structure and testing, smart pointers, threads, async. Advanced subtopics go past the Book: atomics and memory ordering, `Pin` and the Tokio runtime, unsafe code and the Rustonomicon, macros, performance and the compiler pipeline, API design and type-driven design, serde, `no_std` and WebAssembly. A best-practices subtopic collects 77 practices, each backed by a lab run or an official source, for memory, I/O, untrusted input, lints, dependencies, tests, threads and async coordination. Every behaviour was run in Rust 1.100.0 (edition 2024) in the lab described in `linux/lab-setup.md`. Not covered: specific web frameworks, GUI toolkits, or crates beyond the ones each doc names.
 
 ## Docs
 | Doc | Type | Summary | Status |
@@ -33,6 +33,7 @@ The Rust language from the basics to advanced use, written in our own words. The
 | [performance/](performance/index.md) | Zero-cost abstractions, measuring and optimizing, profile-guided optimization measured; the compiler pipeline and compile times |
 | [design-patterns/](design-patterns/index.md) | Idioms and the Rust API Guidelines; type-driven design (newtype, typestate, builder) |
 | [ecosystem/](ecosystem/index.md) | The serde data model; `no_std`, embedded targets and WebAssembly |
+| [best-practices/](best-practices/index.md) | 77 practices in eight catalogs, each with lab evidence or an official source: allocation, files and processes, untrusted input and secrets, lints and CI, dependencies, tests and docs, threads and locks, Tokio coordination; two lab deep dives |
 
 ## References
 - [The Rust Programming Language](https://doc.rust-lang.org/book/) — Steve Klabnik, Carol Nichols, Chris Krycho and the Rust community, living. Backs: topic scope and structure.

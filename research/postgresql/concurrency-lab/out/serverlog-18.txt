@@ -1,0 +1,46 @@
+[161] ERROR:  deadlock detected
+[161] DETAIL:  Process 161 waits for ShareLock on transaction 894; blocked by process 160.
+	Process 160 waits for ShareLock on transaction 895; blocked by process 161.
+	Process 161: UPDATE accounts SET balance = balance - 100.00 WHERE acctnum = 11111
+[183] LOG:  process 183 still waiting for ShareLock on transaction 926 after 301.038 ms
+[183] DETAIL:  Process holding the lock: 182. Wait queue: 183.
+[183] CONTEXT:  while updating tuple (0,2) in relation "t"
+[183] STATEMENT:  UPDATE t SET id = 1 WHERE id = 1
+[183] LOG:  process 183 acquired ShareLock on transaction 926 after 803.579 ms
+[183] CONTEXT:  while updating tuple (0,2) in relation "t"
+[183] STATEMENT:  UPDATE t SET id = 1 WHERE id = 1
+[183] LOG:  process 183 could not obtain ShareLock on transaction 928
+[183] DETAIL:  Process holding the lock: 182, Wait queue: .
+[183] STATEMENT:  SELECT * FROM t WHERE id = 1 FOR UPDATE NOWAIT
+[183] ERROR:  could not obtain lock on row in relation "t"
+[204] LOG:  process 204 still waiting for ShareLock on transaction 998 after 301.450 ms
+[204] DETAIL:  Process holding the lock: 203. Wait queue: 204.
+[204] CONTEXT:  while updating tuple (0,1) in relation "t"
+[204] STATEMENT:  UPDATE t SET id = 1 WHERE id = 1
+[204] LOG:  process 204 acquired ShareLock on transaction 998 after 804.187 ms
+[204] CONTEXT:  while updating tuple (0,1) in relation "t"
+[204] STATEMENT:  UPDATE t SET id = 1 WHERE id = 1
+[204] LOG:  process 204 could not obtain ShareLock on transaction 1000
+[204] DETAIL:  Process holding the lock: 203, Wait queue: .
+[204] STATEMENT:  SELECT * FROM t WHERE id = 1 FOR UPDATE NOWAIT
+[204] ERROR:  could not obtain lock on row in relation "t"
+[268] ERROR:  deadlock detected
+[268] DETAIL:  Process 268 waits for ExclusiveLock on advisory lock [5,80259,3702732912,2]; blocked by process 269.
+	Process 269 waits for ExclusiveLock on advisory lock [5,80259,2222917837,2]; blocked by process 268.
+	Process 268: SELECT pg_advisory_xact_lock($1, hashtext($2))
+[269] ERROR:  deadlock detected
+[269] DETAIL:  Process 269 waits for ExclusiveLock on advisory lock [5,80259,2222917837,2]; blocked by process 268.
+	Process 268 waits for ExclusiveLock on advisory lock [5,80259,3702732912,2]; blocked by process 269.
+	Process 269: SELECT pg_advisory_xact_lock($1, hashtext(key)) FROM (SELECT UNNEST($2::text[]) AS key ORDER BY 1) sorted_keys
+[269] ERROR:  deadlock detected
+[269] DETAIL:  Process 269 waits for ExclusiveLock on advisory lock [5,80259,2222917837,2]; blocked by process 268.
+	Process 268 waits for ExclusiveLock on advisory lock [5,80259,3702732912,2]; blocked by process 269.
+	Process 269: SELECT pg_advisory_xact_lock($1, hashtext(key)) FROM (SELECT UNNEST($2::text[]) AS key ORDER BY 1) sorted_keys
+[268] ERROR:  deadlock detected
+[268] DETAIL:  Process 268 waits for ExclusiveLock on advisory lock [5,80259,3702732912,2]; blocked by process 269.
+	Process 269 waits for ExclusiveLock on advisory lock [5,80259,2222917837,2]; blocked by process 268.
+	Process 268: SELECT pg_advisory_xact_lock($1, hashtext(key)) FROM (SELECT UNNEST($2::text[]) AS key ORDER BY 1) sorted_keys
+[318] ERROR:  deadlock detected
+[318] DETAIL:  Process 318 waits for ShareLock on transaction 2657; blocked by process 319.
+	Process 319 waits for ShareLock on transaction 2656; blocked by process 318.
+	Process 318: UPDATE acc SET bal = bal + 1 WHERE id = 1

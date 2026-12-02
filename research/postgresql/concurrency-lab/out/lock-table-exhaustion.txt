@@ -1,0 +1,9 @@
+Lock table exhaustion, measured 2026-11-30 ~18:05 UTC with psql inside each container (default settings), one DO block:
+  DO $$DECLARE n int := 0; h text; BEGIN BEGIN FOR i IN 1..60000 LOOP EXECUTE format('CREATE TABLE lt_%s (id int)', i); n := n + 1; END LOOP;
+  EXCEPTION WHEN OTHERS THEN GET STACKED DIAGNOSTICS h = PG_EXCEPTION_HINT; RAISE NOTICE 'created % tables, then: % (SQLSTATE %) HINT: %', n, SQLERRM, SQLSTATE, h; END; END$$;
+Results:
+== pglab16 max_locks=64: NOTICE:  created 12872 tables, then: out of shared memory (SQLSTATE 53200) HINT: You might need to increase max_locks_per_transaction.
+== pglab17 max_locks=64: NOTICE:  created 6500 tables, then: out of shared memory (SQLSTATE 53200) HINT: You might need to increase "max_locks_per_transaction".
+== pglab18 max_locks=64: NOTICE:  created 14904 tables, then: out of shared memory (SQLSTATE 53200) HINT: You might need to increase "max_locks_per_transaction".
+== pglab19 max_locks=128: NOTICE:  created 8700 tables, then: out of shared memory (SQLSTATE 53200) HINT: You might need to increase "max_locks_per_transaction".
+Also: SET LOCAL outside a transaction block printed "WARNING:  SET LOCAL can only be used in transaction blocks" via psql on 16 and 19.
