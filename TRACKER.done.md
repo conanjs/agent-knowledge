@@ -4,6 +4,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-64 java: tighten the JMH lookup benchmark
+- status: done
+- next: Quiet pass on the Windows lab (Linux x86-64, load average below 3): run the prepared LookupBench (missPercent 0 and 50, 3 forks, 5 x 1 s warm-up and measurement; its tiny-count check passed on 2026-12-02), then commit LookupBench.java and bench.sh (JMH options passed through) and replace the table in knowledge/java/measuring-java-work.md if the error bars shrink
+- from: 2026-12-01
+- updated: 2026-12-02
+- closed: 2026-12-02 · 2026-12-02 · quiet pass on Linux x86-64 (Windows 11 x64, Docker Desktop amd64; WSL 2 VM load average 0.10 at the start, 1.00 at the end): 3 forks, 5 x 1 s warm-up and measurement, missPercent 0 and 50; the error bars were 1.7 to 10.9 times smaller than with the first settings on the same machine, so LookupBench.java and bench.sh now use the longer settings; x86-64 rows added next to the unchanged arm64 table in measuring-java-work.md
+- note: 2026-12-02: phase 1 done on Linux x86-64; the same container limits give the Serial collector on amd64 as on arm64
+
 ### T-99 Fix the PostgreSQL concurrency-lab README: run window and image
 - status: done
 - next: research/postgresql/concurrency-lab/README.md says the runs were at 18:20 and its run command starts postgres:18 (18.7), while locking-deep-dive.md and transactions-and-isolation-deep-dive.md say 18:35 and 18.3; find the real window from the out/*.txt timestamps and make README and docs agree (review finding pg-tx F14)

@@ -137,13 +137,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-11-28
 - updated: 2026-11-28
 
-### T-64 java: tighten the JMH lookup benchmark
-- status: open
-- next: Quiet pass on the Windows lab (Linux x86-64, load average below 3): run the prepared LookupBench (missPercent 0 and 50, 3 forks, 5 x 1 s warm-up and measurement; its tiny-count check passed on 2026-12-02), then commit LookupBench.java and bench.sh (JMH options passed through) and replace the table in knowledge/java/measuring-java-work.md if the error bars shrink
-- from: 2026-12-01
-- updated: 2026-12-02
-- note: 2026-12-02: phase 1 done on Linux x86-64; the same container limits give the Serial collector on amd64 as on arm64
-
 ### T-65 java: cover the lookup-only Java branches with labs
 - status: open
 - next: Add lab-backed deep dives for java.net.http.HttpClient timeouts, System.Logger/JUL, modules and jlink, reflection limits, and a G1 vs ZGC pause comparison; then move those rows in knowledge/java/decision-map.md from lookup-only to lab
@@ -232,8 +225,8 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-80 Go best practices: re-run the timing labs on a quiet machine
 - status: waiting
 - priority: low
-- next: Copy the lab programs into the repo and build them in golang:1.27.4 (the linux/amd64 image is pulled on the Windows lab); check each benchmark starts with -count 1; then, while the one-minute load average is below 3, re-run the timed benchmarks of knowledge/go/concurrency/synchronization-deep-dive.md §4 (counters, read-mostly map, RWMutex crossover, config swap, broadcast queue, tiny tasks, channel buffers, defer) and GB-P15 (encoding/json, one run only) with -count 10, and update the ratios in the deep dive, concurrency-and-synchronization.md and performance-and-memory.md if any order changes
-- waiting-on: The Go best-practices docs and their lab programs (go-lab/sync-deep-dive, go-lab/performance): on 2026-12-02 neither was in any branch of origin or on the Windows lab machine
+- next: After PR #51 (kb/go-best-practices) is merged, or from that branch: copy the lab programs into the repo and build them in golang:1.27.4 (the linux/amd64 image is pulled on the Windows lab); check each benchmark starts with -count 1; then, while the one-minute load average is below 3, re-run the timed benchmarks of knowledge/go/concurrency/synchronization-deep-dive.md §4 (counters, read-mostly map, RWMutex crossover, config swap, broadcast queue, tiny tasks, channel buffers, defer) and GB-P15 (encoding/json, one run only) with -count 10, and update the ratios in the deep dive, concurrency-and-synchronization.md and performance-and-memory.md if any order changes
+- waiting-on: PR #51 (branch kb/go-best-practices, pushed 2026-12-02) being merged: it holds the Go best-practices docs; the lab programs go-lab/sync-deep-dive and go-lab/performance were not on the Windows lab machine
 - from: 2026-12-01 · 2026-12-01 Go best-practices session; the first runs had load averages of 4.7 to 15.7
 - updated: 2026-12-02
 - note: Lab programs are in the session folder go-lab/sync-deep-dive and go-lab/performance (copy them into the repo lab before the session folder is gone)
@@ -248,7 +241,7 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: waiting
 - priority: low
 - next: Add the results of research/go/api-compat-lab/README.md to knowledge/go/best-practices/package-and-api-design.md and map GB-A2/GB-A3 to its apidiff rows: SA1019 is silent only inside the deprecated object's own package (and its tests) and fires from another package of the same module, through replace and through go.work; apidiff exits 0 even when it prints incompatible changes
-- waiting-on: The Go best-practices docs (knowledge/go/best-practices/) reaching this repo: on 2026-12-02 they were in no branch of origin
+- waiting-on: PR #51 (branch kb/go-best-practices, pushed 2026-12-02) being merged: it holds knowledge/go/best-practices/package-and-api-design.md
 - from: 2026-12-01 · 2026-12-01: SA1019 did not fire within one module; apidiff not run
 - updated: 2026-12-02
 - note: 2026-12-02: lab ran on linux/amd64 with golang:1.27.4, staticcheck 2026.2.2 and apidiff golang.org/x/exp v0.0.0-20261201173642-769317750722
