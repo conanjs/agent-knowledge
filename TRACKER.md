@@ -188,26 +188,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
 - note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
 
-### T-76 Rust best practices: allocation limits under other overcommit modes
-- status: open
-- next: In a Linux VM where vm.overcommit_memory can be set, run sec/s1c_alloc_limits.rs and run_sec3.sh (knowledge/rust/best-practices/best-practices-lab-deep-dive.md §4.3) with modes 0 and 2; add the results to S1/S2 there and to RB-S1/RB-S2 in untrusted-input-and-secrets.md
-- from: 2026-12-01
-
-### T-77 Rust best practices: crash test of the atomic-replace recipe
-- status: open
-- next: Write the temp-file + sync_all + rename + directory sync recipe of RB-I7 (knowledge/rust/best-practices/io-files-and-processes.md) into a program, kill the VM (not the container) during writes, and check the file after reboot; record it in best-practices-lab-deep-dive.md §4.2
-- from: 2026-12-01
-
-### T-78 Rust best practices: run RB-D5 to RB-D7 in the lab
-- status: open
-- next: In rustlab-bp:1 (knowledge/rust/best-practices/best-practices-lab-deep-dive.md §2): cargo install a crate with and without --locked and compare the versions; cargo +nightly update -Z direct-minimal-versions on a sample crate; cargo-semver-checks on a struct field addition; add rows to §4.5 and replace 'Not run in the lab' in dependencies-and-releases.md
-- from: 2026-12-01
-
-### T-79 Rust best practices: re-run the synchronization timings on a quiet machine
-- status: open
-- next: Run sync/run_sync_time.sh and run_sync_repeat.sh (knowledge/rust/best-practices/synchronization-patterns-deep-dive.md §4.2) with each pass started below load average 3.0, rerun aggregate.py and paired_wins.py, and update §4.2, threads-and-locks.md and async-tasks-and-coordination.md where a verdict changes
-- from: 2026-12-01
-
 ### T-80 Go best practices: re-run the timing labs on a quiet machine
 - status: open
 - priority: low
@@ -314,11 +294,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: research/postgresql/concurrency-lab/README.md says the runs were at 18:20 and its run command starts postgres:18 (18.7), while locking-deep-dive.md and transactions-and-isolation-deep-dive.md say 18:35 and 18.3; find the real window from the out/*.txt timestamps and make README and docs agree (review finding pg-tx F14)
 - from: 2026-12-01
-
-### T-102 Rust best practices: re-run the cargo-deny experiment D4
-- status: open
-- next: With V's OK to install cargo-deny and fetch the RustSec advisory database: run D4 of knowledge/rust/best-practices/best-practices-lab-deep-dive.md (cargo deny init, then cargo deny check advisories and licenses) in rustlab-bp:1; compare with the doc and RB-D4 in dependencies-and-releases.md
-- from: 2026-12-02
 
 ### T-104 Cloud Storage copy preconditions: re-run the live test
 - status: open
