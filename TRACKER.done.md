@@ -9,6 +9,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: Fix the backslash paths
 - from: 2026-12-02
 - closed: 2026-12-02 · Fixed 2026-12-02 on Windows 11 x64 (Node 24.22.1): evaluate-research prints its output folder with forward slashes; the shared steps read both root forms as {root}; run-code-harness.mjs uses fileURLToPath (it crashed every validator run in a fresh Windows checkout with ENOENT lstat 'D:\D:'). verify-before-commit: 128 of 128 scenarios pass on Windows
+### T-96 dotnet: Windows checks for the 2026-12-01 docs
+- status: done
+- priority: low
+- next: On Windows: named EventWaitHandle and Semaphore (signaling-and-coordination.md), PerfView/ETW next to dotnet-trace (tracing-metrics-and-diagnostic-tools.md); record results in those docs
+- from: 2026-12-01 · 2026-12-01 · f4a6c0b
+- closed: 2026-12-02 · Done 2026-12-02 on the Windows lab (Windows 11 Pro 10.0.26300 x64, Smart App Control on, no admin): named EventWaitHandle/Semaphore/Mutex shared by two pwsh 7.6.9 processes (.NET 10.0.14) with Local\, Global\ and no prefix, plus namespace/case/type checks (signaling-and-coordination.md); dotnet-trace 10.0.750501 collected without admin, logman ETW user-mode and NT Kernel Logger sessions got Access is denied, PerfView 4.0.2 (Microsoft-signed) converted the .nettrace without admin; PerfView collect not run because it relaunches itself elevated via UAC (tracing-metrics-and-diagnostic-tools.md)
+- note: Complements T-19, which covers the 2026-11-24 docs
 
 ### T-89 dotnet best practices: push kb/dotnet-best-practices and open its PR
 - status: done
