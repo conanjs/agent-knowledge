@@ -1,0 +1,291 @@
+# Done items
+
+Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1 (agent-config, home/hooks/tracker/runtime/).
+
+## Done
+
+### T-89 dotnet best practices: push kb/dotnet-best-practices and open its PR
+- status: done
+- priority: high
+- next: From the conanjs account: git -C /Users/vinh.doq/workspace/agent-knowledge-dotnet-bp push -u origin kb/dotnet-best-practices, then gh pr create; after the merge, git worktree remove /Users/vinh.doq/workspace/agent-knowledge-dotnet-bp
+- waiting-on: V (push permission: vinh-doq-otsv got 403 on conanjs/agent-knowledge)
+- done-when: merged kb/dotnet-best-practices into main
+- from: 2026-12-01 · 2026-12-01 · f4a6c0b
+- closed: 2026-12-02 · Pushed, PR #48 merged 2026-12-02; worktree removed
+
+### T-66 Commit the PostgreSQL lock and transaction docs
+- status: done
+- next: Commit knowledge/postgresql/advisory-locks.md, locking-deep-dive.md, transactions-and-isolation-deep-dive.md, their rows in knowledge/postgresql/index.md and knowledge/index.md, and research/postgresql/concurrency-lab/; the other files in knowledge/postgresql/ belong to another session
+- waiting-on: V's review and approval
+- from: 2026-12-01 · 2026-12-01 · session 0f188909
+- closed: 2026-12-02 · All listed files merged to main in PR #49 (2026-12-02)
+
+### T-100 Push the four reviewed branches and open or update their pull requests
+- status: done
+- next: With V's go-ahead: push kb/python-bp-review (new; fixes to the merged PR #46) and open a PR against main; push kb/rust-best-practices (updates open PR #45); push kb/dotnet-best-practices and open its PR; push kb/java-postgresql-batch-review and open its PR (Java, PostgreSQL, batch commands, Cloud Storage, audit). The review record is research/_audit/copilot-docs-review-2026-12-01/README.md on the last branch
+- from: 2026-12-02
+- closed: 2026-12-02 · PRs #47 (Python), #48 (.NET), #45 (Rust), #49 (Java, PostgreSQL, batch commands, Cloud Storage, audit) merged 2026-12-02; verify-before-commit passed locally on each merged state
+
+### T-60 Chrome background tabs on phones (everything else is done or moved)
+- status: done
+- next: DONE (compiler deep dive section 6.2; agent-knowledge PR 41 and PR 42): hidden tab, minimized and covered window; a hidden tab shown again; workers; Energy Saver; a front tab that is then hidden; a window without the focus; the cause of the slowdown that --disable-renderer-backgrounding leaves (1-second timer spacing); headless Chromium on Linux; a second set of runs for the three macOS cases (2026-11-29); and the finding that a page reached by a same-site navigation can run its first script as Maglev code in the front tab (9 of 10 runs), with the control showing that hiding alone still keeps code in Maglev (15 of 15 and 6 of 6). DECIDED by V on 2026-11-29: battery power not needed; Linux done with the headless case; Chrome on Windows moved to T-53. LEFT: phones only (Chrome on Android; Chrome on iOS uses WebKit, so it is a JavaScriptCore case). No phone or emulator is set up on the lab machine. V has not said whether phones are wanted: drop this item if not.
+- from: 2026-11-28
+- updated: 2026-11-29
+- closed: 2026-11-29 · Closed on 2026-11-29 by V's decision: every case that can run on the lab machine is done and reviewed (agent-knowledge PR 41 and PR 42); battery power and a Linux desktop are not needed; Chrome on Windows moved to T-53; phones dropped.
+- note: Needs the Mac's screen UNLOCKED: on 2026-11-28, with the screen locked, a tab put behind another tab or a minimized window kept document.visibilityState at 'visible' (the page never saw 'hidden' in 20 s) while the probe still stayed in Maglev code, so the runner's wait-for-hidden step does not work then. A mode hidden-then-visible (--show-after=ms) and the scripts tier-long.js and worker-probe.js are ready next to the runner (session notes folder, v8-lab-tools).
+
+### T-63 Two cited URLs return 404 (found by the validator's --urls run on 2026-11-28)
+- status: done
+- priority: low
+- next: knowledge/ai-agents/graph-engineering-vs-sdd-ai-dlc-spec-kit.md cites https://github.github.com/spec-kit/concepts/complex-features.html and knowledge/deno/std-and-jsr/jsr-and-publishing.md cites https://github.com/jsr-io/jsr/blob/main/crates/jsr_types/src/ids.rs; both answered HTTP 404. Find the page's new address (or an archived copy), check that it still backs the claim, and update the reference; run the review-knowledge-doc skill before committing. Neither doc belongs to the JavaScript best-practice work; check that no other session is editing them first.
+- from: 2026-11-28
+- closed: 2026-11-29 · Fixed on 2026-11-28 in agent-knowledge PR 41: Spec Kit's guide moved from concepts/ to how-to/ (the sentence now cites the command reference and the guide each for its own wording); the JSR registry's ids.rs moved to shared/src/ (permanent link at commit 96d8bd4, limits unchanged: scope 2 to 20, package 2 to 58 characters). Both old addresses answered 404 and the new ones 200; validator --urls passes.
+
+### T-62 Two sourced statements to correct in older docs (found while reviewing the JavaScript best practices)
+- status: done
+- priority: low
+- next: (1) knowledge/js-runtime/barrel-files.md attributes a tree-shaking statement to a personal blog post that, opened on 2026-11-28, never mentions tree shaking (it says test runners and linters rebuild the module graph through a barrel and that a flat bundle ran faster): open the page, reword or unmark the sentence. (2) knowledge/performance/code-review/problem-classes.md says a long task is '50 ms or more' citing the W3C Long Tasks draft; the draft's definition says 'exceeds 50ms' (its introduction says '50ms or more') and web.dev says 'longer than 50 ms': make the sentence say which wording it quotes. Both are one-sentence fixes; run the review-knowledge-doc skill before committing.
+- from: 2026-11-28
+- closed: 2026-11-28 · Fixed on 2026-11-28 in agent-knowledge PR 39: barrel-files.md cites a source for each part of the tree-shaking row (the unsourced step is marked as analysis); problem-classes.md and problem-classes-web-and-mobile-clients.md cite web.dev, the W3C draft and MDN for the 50 ms long-task threshold, each for its own wording.
+
+### T-58 JavaScript practice skills: measure triggering and effect (needs V's OK for the API cost)
+- status: dropped
+- next: The four js-* skills in agent-config (skills/plugin/skills/js-language-and-memory, js-engine-performance, js-nodejs-runtime, js-browser-performance; 157 rules checked against the knowledge base) were not run in an agent. Plan: (1) triggering: 12 prompts (3 per skill that should load it, plus prompts that should not), 2 runs each headless with Sonnet, read from the transcript which skills loaded; (2) effect: 8 coding tasks with a planted situation (for example a delete on a hot record, await in a loop, a barrel import, a no-gain rewrite request), each with and without the skills, scored on whether the code follows the row and whether a no-gain rewrite is refused. About 40 headless sessions; estimate 2 to 4 USD at the cost seen in the perf-reviewer calibration (0.02 to 0.08 USD per session), to confirm with V before running. Record wording results in knowledge/ai-agents/instruction-wording-findings.md and the numbers in a calibration doc.
+- from: 2026-11-28
+- closed: 2026-11-28
+- why: V, 2026-11-28: the JavaScript best practices are knowledge-base documents, not installable skills, so there is nothing to measure in an agent. The agent-config-next PR 1 was closed without merging.
+
+### T-56 JavaScript engine rules: check them on Firefox and Safari engines
+- status: done
+- next: The V8 deep dives and the js-* skills rest on V8 only (Node.js, Electron, Chrome, Deno). Firefox (SpiderMonkey) and Safari (JavaScriptCore) are installed on this Mac and can run headless or from their shell, but the labs use V8-only natives (%HaveSameMap, %GetOptimizationStatus). Decide with V which rules are worth re-measuring by timing and memory alone (object shapes, array kinds, megamorphic sites, chained array passes), write engine-neutral versions of those scripts, run them, and mark each rule in the skills as V8-only or cross-engine.
+- from: 2026-11-27
+- closed: 2026-11-28 · 2026-11-28: 33 engine-neutral checks of the rules run on SpiderMonkey (Firefox 161) and JavaScriptCore (macOS 26.1 framework shell, Bun 1.4.5, a WebKit page) beside V8: knowledge/js-runtime/v8-rules-on-spidermonkey-and-javascriptcore-deep-dive.md (21 hold on all three engines, 8 weaker on one or two, 2 engine-specific numbers, 2 not measurable on SpiderMonkey); 46 skill rules carry an Other engines line. Safari itself was not run (it cannot be opened on this Mac and does not exist for Linux containers). Merged as PR 36. Left: T-59.
+
+### T-57 Chrome labs: hidden or minimized tab, and which signal turns V8 efficiency mode on
+- status: done
+- next: Measured 2026-11-27 (knowledge/js-runtime/v8-compiler-pipeline-deep-dive.md section 6.2): in default headless Chrome 158 the page's V8 ran in efficiency mode in some runs (functions stayed in Maglev); with --disable-renderer-backgrounding, with --js-flags=--no-efficiency-mode and in a visible window the probe reached TurboFan in every run. Not run: (1) a hidden tab (another tab in front), a minimized window and an occluded window of a visible Chrome, each 5 runs of the probe; this needs the Chrome DevTools Protocol over WebSocket (Target.createTarget, Browser.setWindowBounds with windowState minimized) instead of reading document.title; (2) the doc scripts other than the probe and the loop-timing script in a visible window; (3) the Chromium source for what sets the isolate's priority (search for SetPriority and efficiency mode in the V8 and Blink sources) to name the signal. Record in section 6.2 and in rule JE-M13 of the js-engine-performance skill.
+- from: 2026-11-28
+- closed: 2026-11-28 · 2026-11-28: probe run in Chrome 158 in a hidden tab, a minimized window and a covered window (15 runs, 12 more by a reviewer): Maglev code in every run, also after 5.46 million calls over 19.9 s; the front tab reached TurboFan; both flags give TurboFan in a hidden tab; more scripts run in a visible window; mechanism read in V8 15.8 and Chromium main sources (renderer hidden sets the isolate priority; efficiency mode below user-blocking). In knowledge/js-runtime/v8-compiler-pipeline-deep-dive.md sections 6.2 and 6.4 and skill rule JE-M13. Merged as PR 36. Left: T-60.
+
+### T-54 V8 labs: run on a Node.js build with pointer compression (needs V's OK for one download)
+- status: done
+- next: With V's OK, download node-v24.22.3-linux-x64-pointer-compression.tar.xz (36.2 MB) and SHASUMS256.txt from https://unofficial-builds.nodejs.org/download/release/v24.22.3/, check the SHA-256, unpack it, and run it in the local amd64 Debian container without network; re-run the scripts whose result differed on Electron (lists in /tmp/perf-reviewer/v8-lab/matrix/*/RESULTS.md, or the docs' parts 'Other builds and versions'). It has the baseline's V8 13.6, so it separates pointer compression from the V8 version and the sandbox; then replace 'cause not isolated' in the six docs where a run settles it. On 2026-11-27 the download was refused by the permission system
+- from: 2026-11-27
+- closed: 2026-11-28 · 2026-11-27: with V's OK the unofficial build node-v24.22.3-linux-x64-pointer-compression was downloaded (SHA-256 checked), run in a network-less amd64 Debian container, and the labs of all six docs re-run on it beside the official 24.22.1 x64 build; each Electron-only difference now says whether pointer compression is the cause; then run in Chrome 158, Deno 2.9.8 and Electron 38.8.6 too. Merged as conanjs/agent-knowledge PR 34 (a493fb6). Left: timings on real x64 hardware (T-55).
+
+### T-49 perf-reviewer calibration: repair two flawed traps and one sample, then re-run them
+- status: done
+- next: In ~/workspace/archkit/build/calibration/perf-reviewer/samples: G41-lexicon (src/tagWorker.ts:10 scans the whole lexicon per word: make that lookup cheap), G23-payment-capture (one serial consumer at 400 ms per record cannot keep up with 15 records per second: lower the rate or the work), B128-shard-router (the overflowing hash also sends every key to shard 0: remove that second problem). Drop the flaw and note fields from expected.json, run arms S and N on the three samples, update perf-reviewer-calibration.md 6.5
+- from: 2026-11-26
+- closed: 2026-11-27 · G41, G23 and B128 repaired; both arms re-run on them (results/2026-11-27-repaired, 0.35 USD); recorded in perf-reviewer-calibration.md 6.5, PR 30
+
+### T-41 Review and commit the remaining uncommitted ai-agents and js-runtime KB work from 2026-11-23/24
+- status: done
+- next: Reviewed 2026-11-27 (not committed; changes kept staged on top of main b725e92, backup in ~/.agent-config-backups/20261127-t41-shared-checkout/). Fix first: eslint-custom-rules.md (status verified but Lookup notes and the Version limits table lack ✅ sources; oxlint/dependency-cruiser versions in applies-to only; versions now stale: typescript-eslint 8.74.0, oxlint 1.95.0); spec-driven deep dive (converge claim cites [^2], which lacks the phrase; CodeSpec row needs the model DeepSeek-V4-Pro; Context-files row numbers not on the abstract page; the 'licensed copy' clause; ✅ tags in the failure matrix); Spec Kit page title is 'How to adopt Spec Kit in an existing project' in both docs; prompt-engineering front matter last-verified/applies-to for the Gemini row. Then run review-knowledge-doc and commit from a worktree off origin/main
+- from: 2026-11-25
+- updated: 2026-11-27
+- closed: 2026-11-27 · Reviewed twice and fixed 2026-11-27; PR #29 merged (13b8b10)
+
+### T-52 Commit harness lab E34 (first real-repository run)
+- status: done
+- next: Run the review-knowledge-doc skill on knowledge/ai-agents/harness-lab/lab-notebook.md (E34, the Depth, Verification and applies-to lines) and harness-lab/index.md; diff against origin/main (the shared checkout is behind it); commit from a worktree off origin/main and open a PR once V agrees
+- from: 2026-11-27
+- closed: 2026-11-27 · PR #28 merged (b725e92)
+
+### T-51 Commit harness deep dive §6.6 (improving agents across runs)
+- status: done
+- next: Run the review-knowledge-doc skill on knowledge/ai-agents/harness-engineering-deep-dive.md (§6.6, the Depth line, applies-to and the reference lines that now back §6.6); commit it from a worktree off origin/main and open a PR once V agrees
+- from: 2026-11-26
+- closed: 2026-11-27 · PR #28 merged (b725e92)
+
+### T-48 Commit harness lab E30 and E31
+- status: done
+- next: Run the review-knowledge-doc skill on knowledge/ai-agents/harness-lab/lab-notebook.md (E30, E31 and E32, and the Depth and Verification lines) and harness-lab/index.md; commit only those paths from a worktree off origin/main and open a PR once V agrees
+- from: 2026-11-26
+- updated: 2026-11-26
+- closed: 2026-11-26 · Committed E30–E33 as 8dafd3d on kb/harness-lab-e30-e33; PR #27 open, not merged
+
+### T-47 perf-patterns skill: decide whether the 57 domain classes go into the agent, then calibrate them
+- status: done
+- next: V approved on 2026-11-26 (night): merge PRs; write the 57 reference files and index rows; research more topics (V8 internals, JavaScript and Node.js, ORM and migrations, API and RPC, containers); record them the same way; then ONE calibration run for all new classes. State and remaining steps are in the hand-over note 'perf-reviewer-handover.md', section 'Pipeline of 2026-11-26 night'
+- from: 2026-11-26
+- updated: 2026-11-26
+- closed: 2026-11-26 · 57 + 39 classes added to the skill (135 rows, 127 new reference files), six more catalogs and three V8 deep dives merged (PR 25), calibration round 3 run and recorded (calibration doc 6.5, PR 26)
+
+### T-45 Commit harness lab E24 and harness-engineering deep dive §6.4
+- status: done
+- next: Run the review-knowledge-doc skill on knowledge/ai-agents/harness-lab/lab-notebook.md (E24–E29, §4 four ways, lessons 11–12, the [^lab]/[^cc_settings] references), harness-lab/index.md and harness-engineering-deep-dive.md (§6.4, §6.5 and their reference lines); commit only those paths from a worktree off origin/main and open a PR once V agrees
+- from: 2026-11-26
+- updated: 2026-11-26
+- closed: 2026-11-26 · PR #23 merged (2856529)
+
+### T-46 performance/code-review: seven more problem-class docs (datastores, messaging and jobs, clients, runtimes, data pipelines, ML and LLM, network)
+- status: done
+- next: Seven writer agents are writing knowledge/performance/code-review/problem-classes-<domain>.md from /tmp/perf-reviewer/classes-brief.md; when they finish: add index rows, run one independent reviewer per doc with /tmp/perf-reviewer/classes-review-brief.md, run pnpm run verify-before-commit, commit on a branch in the worktree /tmp/perf-reviewer/ak, copy the ledgers /tmp/perf-reviewer/research/H*.md into ~/workspace/archkit/build/skills/perf-patterns/research-ledgers/
+- from: 2026-11-26
+- closed: 2026-11-26 · seven catalogs with 57 classes written, each reviewed by an independent agent; commit fc1c6b9 on branch kb/perf-reviewer-index-only-arm (not pushed)
+
+### T-44 perf-patterns skill: review the 40 reference files against their sources, and keep them in step with the KB catalog
+- status: dropped
+- next: Have an independent agent re-open the Sources of each file in ~/workspace/archkit/build/skills/perf-patterns/references/ (34 were never compared with the reviewed catalog knowledge/performance/code-review/problem-classes.md) and fix every claim that says more than its page; then add a script that fails when a class id or a cited URL differs between SKILL.md, references/ and the catalog
+- from: 2026-11-26
+- closed: 2026-11-26
+- why: V judged it not needed (2026-11-26). The index-only arm (T-43) showed the reference files change no verdict and no fix on 58 samples; review them only if they are kept for facts newer than the model or published as documentation. Class ids match in SKILL.md, references/ and the catalog (39, checked 2026-11-26).
+
+### T-43 perf-reviewer: test an index-only arm
+- status: done
+- next: Add a third arm to archkit build/calibration/perf-reviewer/run.mjs: the agent reads SKILL.md (class ids and signals) but no reference file; run it on all 57 samples and compare label accuracy and cost with arms S and N in perf-reviewer-calibration.md
+- from: 2026-11-25
+- closed: 2026-11-26 · arm I run on 58 samples, results in perf-reviewer-calibration.md §6.4, commit 0841098 on branch kb/perf-reviewer-index-only-arm (not pushed)
+
+### T-42 Review and commit the seven complexity docs in algorithms/fundamentals
+- status: done
+- next: Run the review-knowledge-doc skill on knowledge/algorithms/fundamentals/ (asymptotic-notation-and-cases, calculating-complexity-from-code, recurrences-and-the-master-theorem, space-complexity, growth-classes-and-feasible-input-sizes, measuring-complexity-empirically, intractable-problems-and-np-hardness), its index.md, the fundamentals row in algorithms/index.md and stage 1 of algorithms/learning-path.md; commit only those paths from a worktree off origin/main once V agrees
+- from: 2026-11-25
+- closed: 2026-11-26
+
+### T-38 Review and commit the performance/code-review subtopic and IW-22
+- status: done
+- next: Run the review-knowledge-doc skill on knowledge/performance/code-review/ (index.md, problem-classes.md, perf-reviewer-calibration.md), the code-review row in performance/index.md, the performance row in knowledge/index.md and the IW-22 row in ai-agents/instruction-wording-findings.md; commit only those paths from a worktree off origin/main once V agrees
+- from: 2026-11-25
+- closed: 2026-11-26
+
+### T-40 perf-reviewer: calibrate the 18 classes added on 2026-11-25
+- status: done
+- next: Write one known-bad and, where a trap exists, one known-good sample per new class (sequence-shift-in-loop … hot-path-constants) under archkit build/calibration/perf-reviewer/samples with expected.json entries; run S:2,N:1; record detection, false positives and cost in perf-reviewer-calibration.md, and remove or rewrite any reference file that causes false positives
+- from: 2026-11-25
+- closed: 2026-11-26
+
+### T-39 perf-reviewer round 2: harder calibration samples
+- status: done
+- next: Add trap samples where the reference files hold facts a model may not know (Prisma findUnique batching in one tick, React Compiler on, PostgreSQL skip scan, nearly sorted Array.sort) and multi-problem flows across several files; rerun S:2,N:1 with archkit-build calibration/perf-reviewer/run.mjs and record whether the skill closes a gap in perf-reviewer-calibration.md
+- from: 2026-11-25
+- closed: 2026-11-26
+
+### T-37 Review and commit the new ai-agents/harness-lab subtopic and its linked edits
+- status: done
+- next: Run the review-knowledge-doc skill on knowledge/ai-agents/harness-lab/ (index.md, lab-notebook.md), the ai-agents/index.md Subtopics row, the shortened §4.1 of efficient-coding-agents-deep-dive.md and the two new rows in claude-code-agents-and-skills.md; commit with T-18's files from a worktree off origin/main once V agrees
+- from: 2026-11-25
+- closed: 2026-11-25
+
+### T-18 Review and commit the efficient-coding-agents deep dive and its 3 companion edits
+- status: done
+- next: Run the review-knowledge-doc skill on knowledge/ai-agents/efficient-coding-agents-deep-dive.md, the edited rows in context-engineering-deep-dive.md, harness-engineering-deep-dive.md, session-start-context-by-agent.md and ai-agents/index.md, then commit only those paths from a worktree off origin/main once V agrees
+- from: 2026-11-24
+- closed: 2026-11-25
+
+### T-36 ML docs: give two Worked examples a single end-to-end run (KD-8)
+- status: done
+- next: In knowledge/machine-learning/recommender-systems/retrieval-and-ranking-pipelines.md and ml-systems/model-compression-and-quantization.md, keep one run in Worked example and move the second (feedback loop; pruning and distillation) into its own doc or section, then re-run the embedded scripts and the review skill; do it after PRs #14 and #16 merge
+- from: 2026-11-25
+- closed: 2026-11-25
+
+### T-25 Sync the shared checkout's main with origin/main after the topic PRs merge
+- status: done
+- next: git fetch; for each untracked folder or modified file that origin/main now holds, compare it with origin/main (diff -r against git archive origin/main <path>); delete or restore the identical ones, keep and report any that differ; then git merge --ff-only origin/main
+- waiting-on: V: merge the remaining topic PRs (go, python, bun, deno, machine-learning, plus the ai-agents and linux edits) and say so
+- from: 2026-11-24
+- closed: 2026-11-25
+- note: State on 2026-11-24 after PR #9: local main at 87cbc42, origin/main at 42ce141. knowledge/dotnet/ and knowledge/rust/ are untracked but identical to origin/main; source-ranks.json is modified but identical; knowledge/index.md differs only by the rows of unmerged topics (go, python, bun, deno, machine-learning); knowledge/linux/lab-setup.md differs by 65 lines (another session's edits). Until then a pull stops with 'untracked working tree files would be overwritten' or 'local changes would be overwritten' and changes nothing. Do not edit knowledge/dotnet/ in this checkout before the sync: change it through a branch made from origin/main.
+
+### T-26 Review and commit the 13 new deep-learning docs
+- status: done
+- next: Run the review-knowledge-doc skill on the 10 new docs in knowledge/machine-learning/deep-learning/ and the 3 in transformers/ (vision-transformers, mixture-of-experts, efficient-attention-and-state-space-models) plus the edited deep-learning, transformers, machine-learning and root indexes and learning-path.md; commit them with the machine-learning topic PR once V agrees
+- from: 2026-11-25
+- closed: 2026-11-25 · merged in conanjs/agent-knowledge#14 (5cd0372)
+
+### T-17 Bun docs: run the remaining docs-only checks
+- status: done
+- next: In bunlab:1 (linux/lab-setup.md step 12), run what knowledge/bun/ still marks as docs only or not run: Bun.redis and S3Client against redis:7-alpine and a local S3 server, fetch protocol http2/http3, TCP drain/timeout/handshake and upgradeTLS, UDP multicast, --inspect-brk pause, x64 and musl compiled binaries under --platform linux/amd64, Bun.cron, Bun.WebView; ask V before any new download
+- from: 2026-11-24
+- closed: 2026-11-25 · every docs-only Bun check that can run on Linux, the Mac or other Bun images now has a lab result; what cannot run moved to T-27 to T-35
+
+### T-10 Python lab: third-party installs blocked by the 3.15.2 bottle's pyexpat on macOS 26.1
+- status: done
+- next: Re-check 'python3.15 -I -c "import pyexpat"' after a new python@3.15 bottle or a macOS update; once it loads, measure pip install, console scripts and pip install -e in knowledge/python/modules-and-packaging/virtual-environments-and-packaging.md and update python-lab-setup.md Troubleshooting
+- from: 2026-11-24
+- closed: 2026-11-25
+
+### T-9 Python lab: measure the free-threaded build
+- status: done
+- next: Get a python3.15t interpreter (Homebrew python-freethreading or the python.org installer, with V's OK to download), rerun the CPU-bound timing from knowledge/python/concurrency/threads-processes-and-the-gil.md, add the measured thread scaling there
+- from: 2026-11-24
+- closed: 2026-11-25
+
+### T-16 Decide a source-ranks rule for github.com/dotnet/
+- status: done
+- next: Ask V whether to add an org rule github.com/dotnet/ → Rank 1 (like golang, rust-lang) to frameworks/knowledge/tools/classify-source/source-ranks.json; the dotnet docs rated it tier B Rank 1
+- from: 2026-11-24
+- closed: 2026-11-24
+
+### T-15 Verify the docs-only parts of knowledge/dotnet/ in a lab
+- status: done
+- next: With V's approval for the downloads, run the test frameworks, BenchmarkDotNet, dotnet-counters, ReadyToRun (Crossgen2 pack) and the .NET 11 / C# 15 claims, then switch their ✅ from docs-only to [^lab] where they match
+- from: 2026-11-24
+- closed: 2026-11-24
+
+### T-14 Review and commit the new knowledge/dotnet/ topic
+- status: done
+- next: Run the review-knowledge-doc skill over all 47 files in knowledge/dotnet/ plus the dotnet row in knowledge/index.md, then commit on a branch once V agrees
+- from: 2026-11-24
+- closed: 2026-11-24
+
+### T-13 Run profile-guided optimization (PGO) in the Rust lab
+- status: done
+- next: With V's OK to download llvm-tools, add the component to rustlab:1, follow the rustc book PGO steps, and record the measured gain in rust/performance/zero-cost-abstractions-and-optimization.md
+- from: 2026-11-24
+- closed: 2026-11-24
+
+### T-12 Cover Rust Book 21.1: a single-threaded TCP/HTTP server
+- status: done
+- next: Write a how-to under knowledge/rust/ for a std::net::TcpListener server that reads the request line and answers; run it in rustlab:1 and link it from rust/learning-path.md (ch 21 row)
+- from: 2026-11-24
+- closed: 2026-11-24
+
+### T-11 Review and commit the Deno topic (knowledge/deno/, 30 docs)
+- status: done
+- next: Run review-knowledge-doc steps 2-3 (read every Deno doc in full) with fresh reviewers, fix findings, then commit on a branch after V's yes
+- from: 2026-11-24
+- closed: 2026-11-24
+
+### T-8 Judge v10: search every cited page before an 'absent' finding
+- status: done
+- next: Add to the knowledge-judge body: before calling a name, number or version absent, search every page the claim cites and read past the first matching passage (notes E28); bundle with the next judge change and recalibrate once (about 0.55M tokens)
+- from: 2026-11-23
+- closed: 2026-11-23 · judge v10 (af565c2) merged in #6; the semantic-exception miss is kept in research/_notes/ai-limitations.md
+
+### T-6 Move the SE-01 PostgreSQL MVCC and wraparound deep dive into knowledge/
+- status: done
+- next: V picks the folder (performance, or a new databases folder with its topic index); move the two ⚠️ points of §6.2 to a note, add the ACCESS EXCLUSIVE lock to misconception 8, re-check, review-knowledge-doc, commit
+- from: 2026-11-23
+- closed: 2026-11-23 · done in main via #3 (fec5c0e)
+
+### T-5 Move the LS-03 JWT storage and revocation deep dive into knowledge/web-apis
+- status: done
+- next: Run review-knowledge-doc on research/_phase4/ls03-e2e/doc.md (status verified, PASS 4.75 on the baseline's method), place it in web-apis or a new security folder as V decides, commit with V's yes
+- from: 2026-11-23
+- closed: 2026-11-23 · done in main via #3 (fec5c0e)
+
+### T-4 Move the SE-02 HTTP/2 vs HTTP/3 HOL deep dive into knowledge/web-apis
+- status: done
+- next: Run review-knowledge-doc on research/_phase4/se02-e2e/doc.md, add the transport-versions line to web-apis/index.md's scope, link the related docs the plan named, commit with V's yes
+- from: 2026-11-23
+- closed: 2026-11-23 · done in main via #3 (fec5c0e)
+
+### T-2 Fix private-fields.md How it works item 5 (scope wider than MDN)
+- status: done
+- next: With V's yes: reword knowledge/js-runtime/private-fields.md line 39 to the MDN rule (an object that does not have the field; the class-declared wording is V8's error message, and a field can be stamped onto a plain object), re-check it, run review-knowledge-doc, commit
+- from: 2026-11-22
+- closed: 2026-11-23 · done in main via #3 (fec5c0e)
+
+### T-1 Move the SE-04 EPOLLET deep dive into knowledge/linux/networking
+- status: done
+- next: After Phase 4: run review-knowledge-doc on research/_phase3/se04-e2e/doc.md, decide with V how it joins io-multiplexing-epoll-io-uring.md (merge or link, no duplicate), mark its §6.7 open conflicts ⚖️ open conflict, then commit
+- from: 2026-11-22
+- closed: 2026-11-23 · done in main via #3 (fec5c0e)
+
+### T-7 Judge v9: reader-comment boundary and multi-section criteria, one recalibration
+- status: done
+- next: Teach the judge the READER COMMENTS line (Rank 6 below it) and one reading for criteria that name several sections (notes E8); recalibrate once (about 0.5M tokens); then promote percona.com/blog/ and lwn.net/Articles/ to rules
+- from: 2026-11-23
+- closed: 2026-11-23 · judge v9 (450720c) recalibrated; percona and lwn rules; merged in #4 (05466f5)
