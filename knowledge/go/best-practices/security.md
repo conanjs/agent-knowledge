@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: go/best-practices
 status: verified
-applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-11-30 and 2026-12-01, linux/arm64 in the golang:1.27.4 image", "cipher.NewGCMWithRandomNonce and FIPS 140-3 mode: Go ≥ 1.24; http.CrossOriginProtection: Go ≥ 1.25; Server.MaxHeaderValueCount: Go ≥ 1.27", "golang.org/x/crypto v0.59.0"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-11-30 and 2026-12-01, linux/arm64 in the golang:1.27.4 image", "cipher.NewGCMWithRandomNonce and FIPS 140-3 mode: Go ≥ 1.24; http.CrossOriginProtection and os.Root.MkdirAll: Go ≥ 1.25; Server.MaxHeaderValueCount: Go ≥ 1.27", "golang.org/x/crypto v0.59.0, golang.org/x/crypto/x509roots/fallback v0.0.0-20261123192653-4dc4fb521066", "review re-run 2026-12-02: golang:1.27.4, linux/amd64 container on an Intel i7-10750H, shared host; request-body limits and archive extraction only"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [go, golang, best-practices, security, aes-gcm, nonce, argon2id, constant-time, tls, insecureskipverify, root-certificates, maxbytesreader, csrf, crossoriginprotection, zip-slip, path-traversal, integer-overflow, fips-140-3]
 ranked-sources: true
 ---
@@ -13,7 +13,7 @@ ranked-sources: true
 # Go best practices: security
 
 ## Summary
-**TL;DR:** Twelve practices for Go code that handles secrets, untrusted input and network trust, each checked in Go 1.27.4. Two defaults are unsafe on purpose, for compatibility: `archive/zip` accepted an entry named `../escape.txt` unless `GODEBUG=zipinsecurepath=0` was set ✅[^lab], and `io.LimitReader` on a request body silently cut a JSON document in half where `http.MaxBytesReader` returned a 413 ✅[^lab]. Most other failures come from overriding safe defaults: reusing a GCM nonce let the lab recover a second message from the first ✅[^lab].
+**TL;DR:** Twelve practices for Go code that handles secrets, untrusted input and network trust, eleven of them run in Go 1.27.4 and one (`GB-X3`) checked against the documentation only. Two defaults are unsafe on purpose, for compatibility: `archive/zip` accepted an entry named `../escape.txt` unless `GODEBUG=zipinsecurepath=0` was set ✅[^lab], and `io.LimitReader` on a request body silently cut a JSON document in half, where `http.MaxBytesReader` returned a `*http.MaxBytesError` that the handler turned into a 413 ✅[^lab]. Most other failures come from overriding safe defaults: reusing a GCM nonce let the lab recover a second message from the first ✅[^lab].
 **Use this when:** you write or review Go code that encrypts, stores passwords, compares tokens, configures TLS, accepts request bodies or form posts from browsers, extracts archives, or parses numbers from input.
 **Not this doc:** how the crypto packages and TLS work → `go/standard-library/crypto-and-tls.md`; `crypto/rand` → `go/standard-library/random-numbers-and-uuids.md`; `os.Root` → `go/standard-library/files-and-filesystems.md`; SQL injection → `go/standard-library/database-sql.md`; HTML escaping → `go/standard-library/text-and-html-templates.md`; vulnerability scanning → `go/tooling/vulnerability-scanning-with-govulncheck.md`.
 
@@ -50,16 +50,16 @@ How to read the **Applies** column: `always` (use it by default), `service` (onl
 | Id | Situation in the code | Practice | Applies | Evidence |
 |---|---|---|---|---|
 | `GB-X1` | `cipher.NewGCM` with a nonce from a counter, a constant or a hand-rolled random | `cipher.NewGCMWithRandomNonce`; XChaCha20-Poly1305 for very many messages per key | always | One reused nonce: `c1 XOR c2 == p1 XOR p2` and the second message recovered ✅[^lab] |
-| `GB-X2` | Passwords stored as SHA-256, SHA-512 or MD5, salted or not | Argon2id with at least 19 MiB, 2 iterations, 1 thread; scrypt or bcrypt otherwise; PBKDF2 where FIPS is required | always | Argon2id string `$argon2id$v=19$m=19456,t=2,p=1$…` verified right and wrong passwords ✅[^lab]; parameters from OWASP ✅[^owasp-pw] |
+| `GB-X2` | Passwords stored as SHA-256, SHA-512 or MD5, salted or not | Argon2id with at least 19 MiB, 2 iterations, 1 thread; scrypt if Argon2id is unavailable; bcrypt only in legacy systems; PBKDF2 where FIPS is required | always | Argon2id string `$argon2id$v=19$m=19456,t=2,p=1$…` verified right and wrong passwords ✅[^lab]; parameters from OWASP ✅[^owasp-pw] |
 | `GB-X3` | `token == expected`, `bytes.Equal(mac, want)` for secrets | `subtle.ConstantTimeCompare` or `hmac.Equal` | always | `ConstantTimeCompare` takes time independent of the contents ✅[^subtle-pkg] |
 | `GB-X4` | `InsecureSkipVerify: true` to reach an internal service | Add the internal CA to `RootCAs`, keep host-name checking | always | Own CA pool: 200; wrong `ServerName` with the pool: rejected; `InsecureSkipVerify` with the wrong name: 200 ✅[^lab] |
 | `GB-X5` | `MinVersion: tls.VersionTLS10`, a hand-picked `CipherSuites` list, a narrowed `CurvePreferences` | Leave them nil; set only what a known peer forces | always | Defaults negotiated TLS 1.3 with `X25519MLKEM768`; a server `CipherSuites` list did not affect TLS 1.3; a narrowed curve list broke the handshake ✅[^lab] |
 | `GB-X6` | A static Go binary in a `scratch` or distroless image calling HTTPS | Copy a CA bundle into the image, or import `golang.org/x/crypto/x509roots/fallback` | always | No bundle: 0 roots and `x509: certificate signed by unknown authority`; with the fallback package: 111 roots and success ✅[^lab] |
-| `GB-X7` | `io.ReadAll(r.Body)`, `json.NewDecoder(r.Body)` or `io.LimitReader(r.Body, n)` in a handler | `r.Body = http.MaxBytesReader(w, r.Body, n)` before reading; answer 413 on `*http.MaxBytesError` | service | 1 KiB limit: `MaxBytesReader` gave 413 and closed the connection; `LimitReader` returned 1,024 bytes and no error, then `unexpected end of JSON input` ✅[^lab] |
+| `GB-X7` | `io.ReadAll(r.Body)`, `json.NewDecoder(r.Body)` or `io.LimitReader(r.Body, n)` in a handler | `r.Body = http.MaxBytesReader(w, r.Body, n)` before reading; answer 413 on `*http.MaxBytesError` | service | 1 KiB limit: `MaxBytesReader` returned `*MaxBytesError`, the handler answered 413 and the connection was closed; `LimitReader` returned 1,024 bytes and no error, then `unexpected end of JSON input` ✅[^lab] |
 | `GB-X8` | Cookie-authenticated `POST`/`PUT`/`DELETE` endpoints with no CSRF check | Wrap the handler in `http.NewCrossOriginProtection()`; add trusted origins and bypass patterns explicitly | check version | Cross-site and same-site form posts got 403; same-origin and user-initiated posts got 200 ✅[^lab] |
 | `GB-X9` | `filepath.Join(dest, f.Name)` while extracting a zip or tar archive | Check `filepath.IsLocal(f.Name)` and write through `os.Root`; set `GODEBUG=zipinsecurepath=0` and `tarinsecurepath=0` | check version | Default Go 1.27.4 opened an archive with `../escape.txt`; `Join` pointed outside; `os.Root` refused with `path escapes from parent` ✅[^lab] |
 | `GB-X10` | `strconv.Atoi(s)` then `int32(n)`, `uint16(n)` | `strconv.ParseInt(s, 10, 32)` (or `ParseUint` with the target bit size) | always | `"3000000000"` became `int32` −1,294,967,296 with no error; `ParseInt(…, 32)` returned `value out of range` ✅[^lab] |
-| `GB-X11` | Request headers accepted without a size or count limit tuned to the API | Keep the defaults (1 MB of headers, 500 header values in Go 1.27) or lower them for APIs | service | 1.2 MB of headers or 501 header lines: 431; 900 KB or 499 lines: 200 ✅[^lab] |
+| `GB-X11` | Request headers accepted without a size or count limit tuned to the API | Keep the defaults (1 MB of headers, 500 header values in Go 1.27) or lower them for APIs | check version | 1.2 MB of headers or 501 header lines: 431; 900 KB or 499 lines: 200 ✅[^lab] |
 | `GB-X12` | A program that must use only FIPS 140-3 approved algorithms | Build with `GOFIPS140`, run tests with `GODEBUG=fips140=only` to find non-approved calls | check version | `fips140=only` made MD5 and SHA-1 panic and refused X25519, RSA-1024, own-nonce GCM and 8-byte PBKDF2 salts ✅[^lab] |
 
 ## Lookup notes
@@ -69,7 +69,7 @@ How to read the **Applies** column: `always` (use it by default), `service` (onl
 **Avoid:** a nonce from a counter that resets on restart, a constant, or `make([]byte, 12)` left at zero.
 **Why:** `NewGCMWithRandomNonce` generates a random 96-bit nonce in `Seal` and prepends it to the ciphertext ✅[^cipher-pkg]; with `NewGCM` the caller must never repeat a nonce under one key, and the package example caps random nonces at 2^32 per key ✅[^cipher-pkg].
 **Evidence:** two messages sealed with `cipher.NewGCM` and one nonce: `c1 XOR c2 == p1 XOR p2: true`, and knowing the first message gave `"pay 999 EUR to mallo"` ✅[^lab]. With `NewGCMWithRandomNonce`: `NonceSize()=0`, `Overhead()=28`, and the XOR relation was false ✅[^lab].
-**Exceptions:** a protocol that fixes the nonce layout (TLS does this internally); then follow the protocol. More than about 2^32 messages per key: rotate keys or use XChaCha20-Poly1305 (24-byte nonce) ✅[^lab].
+**Exceptions:** a protocol that fixes the nonce layout (TLS does this internally); then follow the protocol. More than 2^32 messages per key ✅[^cipher-pkg]: rotate keys or use XChaCha20-Poly1305 (24-byte nonce ✅[^lab]).
 **Check it:** search for `cipher.NewGCM(`; every hit needs a written nonce argument.
 **Mechanism:** `go/standard-library/crypto-and-tls.md`.
 
@@ -81,7 +81,7 @@ rand.Read(salt)                                   // crypto/rand
 key := argon2.IDKey(pw, salt, 2, 19*1024, 1, 32)  // t=2, m=19 MiB, p=1, OWASP minimum
 // store "$argon2id$v=19$m=19456,t=2,p=1$<salt>$<key>"; verify with subtle.ConstantTimeCompare
 ```
-**Why:** OWASP asks for Argon2id with at least 19 MiB, 2 iterations and 1 degree of parallelism; scrypt or bcrypt (work factor 10 or more, 72-byte limit) otherwise; PBKDF2 when FIPS 140 is required ✅[^owasp-pw].
+**Why:** OWASP asks for Argon2id with at least 19 MiB, 2 iterations and 1 degree of parallelism; scrypt (cost N at least 2^17, block size 8, parallelism 1) when Argon2id is not available; bcrypt (work factor 10 or more, 72-byte password limit) only in legacy systems; and PBKDF2 with 600,000 or more iterations of HMAC-SHA-256 when FIPS 140 compliance is required ✅[^owasp-pw].
 **Evidence:** `golang.org/x/crypto` v0.59.0: the stored string was 97 characters; hashing the same password again gave another string (new salt); verification returned `true` for the right password and `false` for a wrong one ✅[^lab].
 **Exceptions:** passwords you must send onward (store them in a secrets manager, encrypted, not hashed); machine-generated API tokens with 128+ random bits can use a fast hash such as SHA-256 because they cannot be guessed.
 **Check it:** search for `sha256.Sum256(` or `md5.Sum(` near the word "password".
@@ -136,7 +136,7 @@ if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 }
 ```
 **Why:** unlike `io.LimitReader`, `MaxBytesReader` returns a `*MaxBytesError` when the limit is passed and is meant for request bodies ✅[^http-pkg].
-**Evidence:** limit 1 KiB: a small body decoded with 200; a larger one gave `http: request body too large`, `Limit=1024`, the client saw `413` and `resp.Close=true`. With `io.LimitReader` the handler got exactly 1,024 bytes and no error, then `json.Unmarshal` failed with `unexpected end of JSON input` and the client got `200`. `ParseForm` without a limit read a 9 MiB field; above its 10 MB cap it returned `http: POST too large` ✅[^lab].
+**Evidence:** limit 1 KiB: a small body decoded with 200; a larger one gave `http: request body too large`, `Limit=1024`, the handler above answered `413`, and the client saw `resp.Close=true`. With `io.LimitReader` the handler got exactly 1,024 bytes and no error, then `json.Unmarshal` failed with `unexpected end of JSON input` and the client got `200`. `ParseForm` without a limit read a 9 MiB field; above its 10 MiB (10,485,760-byte) cap it returned `http: POST too large` ✅[^lab]. `MaxBytesReader` writes no status itself: a handler that ignored its error answered `200`, with the connection still closed; `ParseForm` accepted a 10,000,001-byte and a 10,485,760-byte body and refused an 11 MiB one ✅[^rerun].
 **Exceptions:** streaming uploads that are meant to be large: set a high limit and a deadline instead of none.
 **Check it:** every handler that reads `r.Body` or calls `ParseForm`/`ParseMultipartForm` sets a limit first.
 **Mechanism:** `go/standard-library/net-http.md`.
@@ -161,12 +161,13 @@ srv := &http.Server{Handler: cop.Handler(mux)}
 root, err := os.OpenRoot(dest)
 for _, f := range zr.File {
 	if !filepath.IsLocal(f.Name) { return fmt.Errorf("unsafe path %q", f.Name) }
+	if err := root.MkdirAll(filepath.Dir(f.Name), 0o755); err != nil { return err } // Go ≥ 1.25
 	out, err := root.Create(f.Name)
 	…
 }
 ```
 **Why:** `tarinsecurepath` and `zipinsecurepath` default to 1, which keeps the pre-Go-1.20 behaviour of accepting unsafe names; a future version may change the defaults ✅[^godebug]. If `filepath.IsLocal(p)` is true, `Join(base, p)` stays inside `base`; the check is purely lexical ✅[^filepath-pkg].
-**Evidence:** an archive with `ok.txt`, `../escape.txt`, `/abs.txt` and `a/../../up.txt`: by default `zip.NewReader` returned no error and `filepath.Join("/tmp/out", name)` gave `/tmp/escape.txt` and `/tmp/up.txt`; with `GODEBUG=zipinsecurepath=0` it returned `zip: insecure file path` (`errors.Is(err, zip.ErrInsecurePath)` true); `IsLocal` was false for the three unsafe names; `os.Root.Create` refused `../escape.txt` and `/abs.txt` with `path escapes from parent` ✅[^lab].
+**Evidence:** an archive with `ok.txt`, `../escape.txt`, `/abs.txt` and `a/../../up.txt`: by default `zip.NewReader` returned no error and `filepath.Join("/tmp/out", name)` gave `/tmp/escape.txt` and `/tmp/up.txt`; with `GODEBUG=zipinsecurepath=0` it returned `zip: insecure file path` (`errors.Is(err, zip.ErrInsecurePath)` true); `IsLocal` was false for the three unsafe names; `os.Root.Create` refused `../escape.txt` and `/abs.txt` with `path escapes from parent` ✅[^lab]. `Root.Create` does not create parent directories: `root.Create("sub/file.txt")` failed with `no such file or directory`, while the loop above, with `Root.MkdirAll` (added in Go 1.25 ✅[^go125]), extracted `sub/dir/file.txt` and stopped at `../escape.txt` ✅[^rerun].
 **Exceptions:** none for archives from outside; `IsLocal` does not follow symbolic links, which is why the write goes through `os.Root`.
 **Check it:** a test archive with `../` entries must fail extraction.
 **Mechanism:** `go/standard-library/files-and-filesystems.md` (`os.Root`).
@@ -203,12 +204,13 @@ for _, f := range zr.File {
 - Parse numbers straight into the target width with `ParseInt(s, 10, bits)`.
 
 ## Verification status
-- Verified: 50 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 54 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
-- `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-11-30 and 2026-12-01, with `golang.org/x/crypto` v0.59.0 from a local module proxy. [^lab]
+- `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-11-30 and 2026-12-01, with `golang.org/x/crypto` v0.59.0 and `golang.org/x/crypto/x509roots/fallback` `v0.0.0-20261123192653-4dc4fb521066` from a local module proxy. [^lab]
+- Review re-run, 2026-12-02 — new programs (an `httptest` server with `MaxBytesReader` handlers that map or ignore the error and a `ParseForm` handler; a zip extraction through `os.Root` with and without `Root.MkdirAll`) run in `golang:1.27.4` (digest `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, linux/amd64) on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H, shared machine. Result: 4,008-byte body with a 1 KiB limit → `413 Close=true` when the handler maps the error, `200 Close=true` when it ignores it; `ParseForm` → `<nil>` for 9,437,184, 10,000,001 and 10,485,760 bytes, `http: POST too large` for 11,534,336; `root.Create("sub/file.txt")` → `openat sub/file.txt: no such file or directory`; with `MkdirAll` → nested file written, `unsafe path "../escape.txt"`. [^rerun]
 - [The Go Programming Language Specification](https://go.dev/ref/spec) — Go team, Go 1.27. Rank 1. Backs: `GB-X10` (integer conversions truncate without an overflow indication). [^go-spec]
-- [Package crypto/cipher](https://pkg.go.dev/crypto/cipher) — Go team, Go 1.27. Rank 1. Backs: `GB-X1`. [^cipher-pkg]
+- [Package crypto/cipher](https://pkg.go.dev/crypto/cipher) — Go team, Go 1.27. Rank 1. Backs: `GB-X1` (including the 2^32-messages limit). [^cipher-pkg]
 - [Package crypto/subtle](https://pkg.go.dev/crypto/subtle) — Go team, Go 1.27. Rank 1. Backs: `GB-X3`. [^subtle-pkg]
 - [Package crypto/tls](https://pkg.go.dev/crypto/tls) — Go team, Go 1.27. Rank 1. Backs: `GB-X4`, `GB-X5`, `GB-X6`. [^tls-pkg]
 - [Package fallback](https://pkg.go.dev/golang.org/x/crypto/x509roots/fallback) — Go team, living. Rank 1. Backs: `GB-X6`. [^fallback-pkg]
@@ -217,7 +219,7 @@ for _, f := range zr.File {
 - [Go, Backwards Compatibility, and GODEBUG](https://go.dev/doc/godebug) — Go team, living. Rank 1. Backs: `GB-X9` (`zipinsecurepath`, `tarinsecurepath` defaults). [^godebug]
 - [FIPS 140-3 Compliance](https://go.dev/doc/security/fips140) — Go team, living. Rank 1. Backs: `GB-X12`. [^fips-doc]
 - [Go 1.24 Release Notes](https://go.dev/doc/go1.24) — Go team, 2025. Rank 1. Backs: `GB-X5` (`X25519MLKEM768` by default). [^go124]
-- [Go 1.25 Release Notes](https://go.dev/doc/go1.25) — Go team, 2025. Rank 1. Backs: `GB-X8`. [^go125]
+- [Go 1.25 Release Notes](https://go.dev/doc/go1.25) — Go team, 2025. Rank 1. Backs: `GB-X8`; `GB-X9` (`Root.MkdirAll`). [^go125]
 - [Go 1.27 Release Notes](https://go.dev/doc/go1.27) — Go team, 2026. Rank 1. Backs: `GB-X11` (`Server.MaxHeaderValueCount`). [^go127]
 - [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) — OWASP, living. Rank 3. Backs: `GB-X2`. [^owasp-pw]
 

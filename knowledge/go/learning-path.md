@@ -4,8 +4,8 @@ type: reference
 topic: go
 status: verified
 applies-to: ["the docs under knowledge/go/ as of 2026-12-01", "Go 1.27 (go1.27.4)", "A Tour of Go", "Effective Go"]
-last-verified: 2026-11-24
-last-updated: 2026-12-01
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [go, golang, learning-path, curriculum, tour-of-go, effective-go, release-notes]
 ranked-sources: true
 ---
@@ -110,24 +110,29 @@ Section names are Effective Go's own ✅[^8].
 | Go 1.22 | New `math/rand/v2` package ✅[^2] | `go/standard-library/random-numbers-and-uuids.md` |
 | Go 1.23 | `range` over functions and the `iter` package; the `unique` package ✅[^3] | `go/standard-library/iterators.md`, `go/runtime/memory-allocation-and-gc.md` |
 | Go 1.23 | Timer channels become unbuffered ✅[^3] | `go/concurrency/goroutines-and-channels.md` |
+| Go 1.23 | `go mod tidy -diff` ✅[^3] | `go/best-practices/tooling-and-ci.md` |
 | Go 1.24 | `os.Root` for access confined to one directory; `crypto/rand.Text`; the `go:wasmexport` directive ✅[^4] | `go/standard-library/files-and-filesystems.md`, `go/standard-library/random-numbers-and-uuids.md`, `go/low-level/webassembly.md` |
 | Go 1.24 | Generic type aliases ✅[^4] | `go/generics/generic-types-methods-and-inference.md` |
 | Go 1.24 | Maps built on Swiss tables ✅[^4] | `go/data-types/maps.md` |
 | Go 1.24 | `tool` directive in `go.mod`; `T.Context` and `B.Loop` in `testing` ✅[^4] | `go/packages-modules/modules-and-dependencies.md`, `go/tooling/testing-benchmarks-and-fuzzing.md` |
 | Go 1.24 | `omitzero` JSON option; `weak` package and `runtime.AddCleanup`; `strings.SplitSeq` and friends ✅[^4] | `go/standard-library/io-and-encoding-json.md`, `go/runtime/memory-allocation-and-gc.md`, `go/standard-library/iterators.md` |
+| Go 1.24 | `cipher.NewGCMWithRandomNonce`; FIPS 140-3 mode (`GOFIPS140` at build time, `GODEBUG=fips140` at run time); new `crypto/mlkem`, `crypto/hkdf`, `crypto/pbkdf2` and `crypto/sha3`; `X25519MLKEM768` on by default in `crypto/tls` when `CurvePreferences` is nil ✅[^4] | `go/standard-library/crypto-and-tls.md`, `go/best-practices/security.md` |
 | Go 1.25 | Core types removed from the specification ✅[^5] | `go/generics/type-parameters-and-constraints.md` |
 | Go 1.25 | `GOMAXPROCS` follows the cgroup CPU bandwidth limit on Linux ✅[^5] | `go/runtime/scheduler-and-goroutine-stacks.md` |
 | Go 1.25 | `sync.WaitGroup.Go`; `testing/synctest`; trace flight recorder; `ignore` directive ✅[^5] | `go/concurrency/sync-and-atomics.md`, `go/tooling/testing-benchmarks-and-fuzzing.md`, `go/runtime/profiling-and-diagnostics.md`, `go/packages-modules/modules-and-dependencies.md` |
 | Go 1.25 | Green Tea garbage collector as an experiment (`GOEXPERIMENT=greenteagc`) ✅[^5] | `go/runtime/memory-allocation-and-gc.md` |
+| Go 1.25 | `http.CrossOriginProtection` against cross-site request forgery (CSRF) ✅[^5] | `go/best-practices/security.md` |
 | Go 1.26 | `new(expr)`; a generic type may refer to itself in its type parameter list ✅[^6] | `go/data-types/structs-and-pointers.md`, `go/generics/generic-types-methods-and-inference.md` |
 | Go 1.26 | `errors.AsType`; `slog.NewMultiHandler` ✅[^6] | `go/errors/errors-and-wrapping.md`, `go/standard-library/log-and-slog.md` |
 | Go 1.26 | `go fix` rebuilt around modernizers ✅[^6] | `go/tooling/go-command-and-build-reference.md` |
 | Go 1.26 | Green Tea garbage collector on by default; cgo calls about 30% cheaper ✅[^6] | `go/runtime/memory-allocation-and-gc.md`, `go/low-level/unsafe-and-cgo.md` |
+| Go 1.26 | `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` on by default in `crypto/tls` ✅[^6] | `go/standard-library/crypto-and-tls.md` |
 | Go 1.27 | Generic methods; struct literal keys may be any field selector; function type inference in more assignments ✅[^7] | `go/generics/generic-types-methods-and-inference.md`, `go/data-types/structs-and-pointers.md` |
 | Go 1.27 | New `uuid` package; generic method `(*Rand).N` in `math/rand/v2` ✅[^7] | `go/standard-library/random-numbers-and-uuids.md` |
 | Go 1.27 | `encoding/json/v2` and `encoding/json/jsontext`; `encoding/json` backed by the v2 implementation ✅[^7] | `go/standard-library/io-and-encoding-json.md` |
 | Go 1.27 | `goroutineleak` profile generally available; `asynctimerchan` setting removed ✅[^7] | `go/concurrency/patterns-and-goroutine-leaks.md`, `go/runtime/profiling-and-diagnostics.md`, `go/concurrency/goroutines-and-channels.md` |
 | Go 1.27 | `go test` runs the `stdversion` vet check; size-specialized small allocations ✅[^7] | `go/tooling/testing-benchmarks-and-fuzzing.md`, `go/runtime/memory-allocation-and-gc.md` |
+| Go 1.27 | In `net/http`: `Server.MaxHeaderValueCount`; HTTP/1 response bodies drained on `Close`, up to a conservative limit ✅[^7] | `go/best-practices/security.md`, `go/best-practices/services-and-operations.md` |
 
 ### Free, authoritative resources
 
@@ -154,7 +159,7 @@ Section names are Effective Go's own ✅[^8].
 - Read Effective Go for idioms, but take anything about generics, modules or newer libraries from the release notes and the docs here, since Effective Go predates them ✅[^8].
 
 ## Verification status
-- Verified: 34 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-24
+- Verified: 39 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `go/lab-setup.md` — the Docker lab every exercise runs in.

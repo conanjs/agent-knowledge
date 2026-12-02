@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: go/best-practices
 status: verified
-applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-12-01, linux/arm64 in the golang:1.27.4 image", "staticcheck 2026.2.2 (v0.8.2)"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-12-01, linux/arm64 in the golang:1.27.4 image; review re-run of 2026-12-02, linux/amd64", "staticcheck 2026.2.2 (v0.8.2)"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [go, golang, best-practices, api-design, compatibility, interfaces, embedding, functional-options, zero-value, deprecation, packages]
 ranked-sources: true
 ---
@@ -69,7 +69,7 @@ func New(db *sql.DB) *Store { … } // concrete type with many methods
 ```
 **Why:** the Google Go Style Guide says the consumer of an interface should define it, with only the methods it uses, and that functions should take interfaces and return concrete types ✅[^google-decisions]; the Go blog adds that concrete return types let a module add methods later without breaking users ✅[^blog-compat].
 **Evidence:** documentation; `GB-A2` shows the break that a producer-side interface invites.
-**Exceptions:** the interface is the product: a protocol many packages implement (`io.Reader`, `http.Handler`), which the producer exports ✅[^google-decisions].
+**Exceptions:** the interface is the product: a protocol many packages implement (`io.Reader`, `http.Handler`), which the producer exports ✅[^google-decisions]; an interface returned for encapsulation, such as `error`, or by command, chaining, factory and strategy patterns, which the same guide accepts; it calls the rule an adage ✅[^google-decisions]; a type that exists only to implement an interface, kept unexported behind a constructor that returns the interface (`go/methods-interfaces/interfaces.md`).
 **Check it:** an exported interface with one implementation in the same package is a candidate for removal.
 **Mechanism:** `go/methods-interfaces/interfaces.md`.
 
@@ -87,7 +87,7 @@ if d, ok := s.(Deleter); ok { d.Delete(k) }     // use it when available
 **Mechanism:** `go/methods-interfaces/interfaces.md`.
 
 ### `GB-A3` Do not make a comparable struct non-comparable
-**Prefer:** keep fields of value types (`Point{X, Y int}`) comparable; for a struct you want free to grow, add `_ [0]func()` (or a named `doNotCompare` type) from version 1.
+**Prefer:** keep fields of value types (`Point{X, Y int}`) comparable; for a struct you want free to grow, add `_ [0]func()` (or a named `doNotCompare` type) as its first field from version 1; as the last field it adds padding: `struct{X, Y int}` grew from 16 to 24 bytes on amd64 ✅[^rerun].
 **Why:** a struct whose fields are all comparable is comparable; adding a field of a non-comparable type makes it non-comparable and breaks code that compares values; the zero-length `[0]func()` field takes no space and prevents comparison from the start ✅[^blog-compat].
 **Evidence:** `client.Same(a, b lib.Point) bool { return a == b }` compiled against version 1; with `Tags []string` added it failed: `invalid operation: a == b (struct containing []string cannot be compared)` ✅[^lab].
 **Exceptions:** structs that already hold a slice, map or function; a non-comparable struct also cannot be a map key ✅[^blog-compat].
@@ -106,7 +106,7 @@ type Cache struct {
 **Why:** embedding promotes the embedded type's methods into the outer type's method set (`go/methods-interfaces/methods-and-embedding.md`), so callers can lock your cache from outside and you can never remove the methods.
 **Evidence:** `reflect` listed `*emb.Cache` exported methods `[Lock TryLock Unlock]` and `*emb.SafeCache` `[Get]` ✅[^lab]. staticcheck reported the embedding version's unused field `m` (U1000) but said nothing about the promoted lock ✅[^lab].
 **Exceptions:** a wrapper that is meant to be the embedded type plus a little (`bufio.ReadWriter` embeds `*Reader` and `*Writer` on purpose).
-**Check it:** `go doc <pkg>.<Type>` lists promoted methods; review every embedded field in an exported struct.
+**Check it:** review every embedded field in an exported struct. `go doc <pkg>.<Type>` shows the embedded field in the struct declaration but does not list the methods it promotes, and `go doc ./emb Cache.Lock` failed with `no method or field Cache.Lock` ✅[^rerun]; a `reflect` listing of the method set, as in the lab, shows them.
 **Mechanism:** `go/methods-interfaces/methods-and-embedding.md`.
 
 ### `GB-A5` Options when zero is a real setting
@@ -131,25 +131,27 @@ srv := NewServer(":8080", WithRetries(0)) // 0 means 0
 func Old() int
 ```
 **Why:** paragraphs starting with `Deprecated: ` are deprecation notices; some tools warn when deprecated identifiers are used and pkg.go.dev hides their documentation by default ✅[^doc-comment]; staticcheck SA1019 reports uses of deprecated functions, variables, constants and fields ✅[^staticcheck].
-**Evidence:** in the lab, a call to a deprecated function from another package of the same module produced no SA1019 finding ✅[^lab]; check the warning from an importing module, not from the package's own module.
+**Evidence:** in the first lab, a call to a deprecated function from another package of the same module produced no SA1019 finding ✅[^lab]. The module path decides this, not the module boundary. With module path `lab.example/apilab`, the same call from a package `user` was reported: `lab.example/apilab/depr.Old is deprecated: use New, which handles negative inputs.  (SA1019)`, exit 1; with the dot-less module path `apilab`, staticcheck reported nothing, from the same module and from a second module `example.com/other` that imported `apilab/depr` ✅[^rerun]. Of the packages that use a deprecated object, staticcheck skips only the declaring package and its test packages; it also skips a use inside a function that is itself deprecated. It treats an import path with no dot as standard library, which it flags only when its own standard-library table lists the object ✅[^sa1019-src].
 **Exceptions:** a new major version (`/v2`) may delete what `v1` deprecated.
-**Check it:** staticcheck SA1019 in importing modules; `go doc` shows the notice.
+**Check it:** staticcheck SA1019 on the packages that use the deprecated one, in the same module or another; it reports nothing for a module path without a dot ✅[^rerun]. `go doc` shows the notice.
 **Mechanism:** `code-documentation/doc-comments.md`.
 
 ## Takeaways
-- Return concrete types; let consumers define small interfaces. [rule-candidate]
+- Return concrete types unless the interface is the product, encapsulates (`error`, a factory), or the type exists only to implement it; let consumers define small interfaces. [rule-candidate]
 - Never add a method to an exported interface that others implement; add a new interface. [rule-candidate]
 - Never add a slice, map or function field to an exported comparable struct. [rule-candidate]
 - Do not embed types in exported structs unless their whole method set belongs to your API. [rule-candidate]
 - Use options or explicit fields when zero is a valid setting; mark old APIs `Deprecated:` instead of deleting them.
 
 ## Verification status
-- Verified: 26 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 32 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-12-01: packages `lib`, `client`, `emb` and `opts` in one module, `lib` edited to "version 2" and rebuilt, staticcheck 2026.2.2. [^lab]
+- `go/lab-setup.md` — review re-run on 2026-12-02 in `golang:1.27.4` (Go 1.27.4 linux/amd64; image index `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, linux/amd64 manifest `sha256:e65b9442d27a8cbb2fde9128832d75154664528d8ab6b5b6e951800d613cc12a`; the tag no longer resolves to the digest of the first lab, so pull by digest to reproduce), on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H, with staticcheck 2026.2.2 (v0.8.2): (1) `staticcheck -checks SA1019 ./...` on a package `user` calling the deprecated `depr.Old`: with module path `lab.example/apilab` it printed `lab.example/apilab/depr.Old is deprecated: use New, which handles negative inputs.  (SA1019)`, exit 1; with module path `apilab` it printed nothing, exit 0, and so did a second module `example.com/other` that imported `apilab/depr` through a `go.work` file; (2) for `type Cache struct { sync.Mutex; m map[string]string }`, `go doc ./emb Cache` printed the struct with `sync.Mutex` and no methods, `go doc -all ./emb` had no line naming `Lock`, and `go doc ./emb Cache.Lock` failed with `doc: no method or field Cache.Lock in package lab.example/apilab/emb`, exit 1; (3) `unsafe.Sizeof` gave 16 bytes for `struct{X, Y int}`, 16 with `_ [0]func()` as the first field, and 24 with it as the last field. [^rerun]
 - [Go Doc Comments](https://go.dev/doc/comment) — Go team, living. Rank 1. Backs: `GB-A6`. [^doc-comment]
 - [Checks](https://staticcheck.dev/docs/checks/) — Staticcheck project, living. Rank 1. Backs: `GB-A6` (SA1019). [^staticcheck]
+- [staticcheck/sa1019/sa1019.go at v0.8.2](https://github.com/dominikh/go-tools/blob/v0.8.2/staticcheck/sa1019/sa1019.go) — Staticcheck project, 2026. Rank 1. Backs: `GB-A6` (SA1019 skips the declaring package, its tests, uses inside deprecated functions, and dot-less import paths missing from its standard-library table). [^sa1019-src]
 - [Keeping Your Modules Compatible](https://go.dev/blog/module-compatibility) — Jean Barkhuysen and Jonathan Amsterdam, Go blog, 2020. Rank 4. Backs: `GB-A1`, `GB-A2`, `GB-A3`. [^blog-compat]
 - [Go Style Decisions](https://google.github.io/styleguide/go/decisions) — Google, living. Rank 4. Backs: `GB-A1` (interfaces belong to the consumer; accept interfaces, return concrete types). [^google-decisions]
 

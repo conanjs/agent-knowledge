@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: go/tooling
 status: verified
-applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-11-30 and 2026-12-01, linux/arm64 in the golang:1.27.4 image", "golang.org/x/tools v0.53.0 (go/analysis), staticcheck 2026.2.2 (v0.8.2), golangci-lint v2.15.0, errcheck v1.30.0", "go fix with modernizers: Go ≥ 1.26"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-11-30 and 2026-12-01, linux/arm64 in the golang:1.27.4 image; review re-run of 2026-12-02, linux/amd64", "golang.org/x/tools v0.53.0 (go/analysis), staticcheck 2026.2.2 (v0.8.2), golangci-lint v2.15.0, errcheck v1.30.0", "go fix with modernizers: Go ≥ 1.26"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [go, golang, static-analysis, go-vet, go-analysis, analyzer, unitchecker, singlechecker, analysistest, suggested-fixes, go-fix, staticcheck, golangci-lint, errcheck, linters, generated-code]
 ranked-sources: true
 ---
@@ -13,7 +13,7 @@ ranked-sources: true
 # Static analysis in Go: vet, analyzers, staticcheck and golangci-lint
 
 ## Summary
-**TL;DR:** Go's static-analysis tools share one framework, `golang.org/x/tools/go/analysis`: an *analyzer* inspects one package at a time with full type information and reports diagnostics, optionally with suggested fixes. `go vet` runs 35 analyzers in Go 1.27.4, `go test` runs a high-confidence subset of 11, and `go fix` runs 26 fixers, mostly modernizers, built on the same framework ✅[^lab]. staticcheck and golangci-lint add many more checks; in the lab they found three dropped errors that `go vet` did not report ✅[^lab]. A project can write its own analyzer in about 100 lines and run it through `go vet -vettool` and `go fix -fixtool` ✅[^lab].
+**TL;DR:** Go's static-analysis tools share one framework, `golang.org/x/tools/go/analysis`: an *analyzer* inspects one package at a time with full type information and reports diagnostics, optionally with suggested fixes. `go vet` runs 35 analyzers in Go 1.27.4, `go test` runs a high-confidence subset of 11, and `go fix` runs 26 fixers, mostly modernizers, built on the same framework ✅[^lab]. staticcheck and golangci-lint add many more checks; in the lab, golangci-lint's default set (through errcheck) and errcheck itself found three dropped errors that `go vet` did not report, and staticcheck alone did not ✅[^lab]. A project can write its own analyzer in about 100 lines and run it through `go vet -vettool` and `go fix -fixtool` ✅[^lab].
 **Use this when:** you choose linters for a Go project, wonder why `go vet` passed but a linter did not, suppress a finding, analyze code for several operating systems, or want to turn a recurring review comment into an automatic check.
 **Not this doc:** the `go` command's flags in general → `go/tooling/go-command-and-build-reference.md`; what to run in CI and how → `go/best-practices/tooling-and-ci.md`; `gofmt` → `go/introduction/toolchain-and-compatibility.md`; vulnerability scanning → `go/tooling/vulnerability-scanning-with-govulncheck.md`.
 
@@ -41,7 +41,7 @@ var Analyzer = &analysis.Analyzer{
 2. A `Pass` gives the `Run` function one Go package with its syntax trees and type information, and collects its diagnostics ✅[^analysis-pkg]. `Requires` lists analyzers that must run first on the same package; their results are available to this one ✅[^analysis-pkg].
 3. A `Fact` is an intermediate result attached to a declaration or a package (such as "never returns") that carries information from a dependency to the packages that import it ✅[^analysis-pkg].
 4. A `SuggestedFix` is a set of non-overlapping text edits attached to a diagnostic ✅[^analysis-pkg].
-5. Drivers run analyzers. `singlechecker` builds a command for one analyzer ✅[^singlechecker-pkg]; `unitchecker` analyzes one compilation unit for a build system and is what `go vet -vettool=./my.exe` calls ✅[^unitchecker-pkg]. Because analysis runs one package at a time, facts must be serializable so they can travel between processes and the build cache ✅[^unitchecker-pkg].
+5. Drivers run analyzers. `singlechecker` builds a command for one analyzer ✅[^singlechecker-pkg]; `unitchecker` analyzes one compilation unit for a build system and is what `go vet -vettool=./my.exe` calls ✅[^unitchecker-pkg]. A driver may analyze each package in a separate process, so facts must be serializable ✅[^analysis-pkg]; `unitchecker` writes them, with the export data, to a file that the units importing the package read ✅[^unitchecker-pkg].
 6. `analysistest.Run` checks an analyzer against packages under `testdata`, matching `// want "…"` comments in the source ✅[^analysistest-pkg].
 
 ### What `go vet`, `go test` and `go fix` run in Go 1.27.4
@@ -94,13 +94,15 @@ The `isnotexist` analyzer (100 lines) reports `os.IsNotExist(x)` and suggests `e
 | staticcheck 2026.2.2 | SA4006 (`this value of err is never used`) and SA4017; not the dropped errors |
 | golangci-lint v2.15.0, default set | the three dropped errors (errcheck) and the overwritten `err` (ineffassign), 4 issues, exit 1 |
 
+On a rebuilt file with the same findings, where the `TrimSpace` call stood on its own line, golangci-lint also reported SA4017 through its staticcheck linter (5 issues: `errcheck: 3`, `ineffassign: 1`, `staticcheck: 1`); the SA4006 on the `err` line appeared only with `issues.uniq-by-line: false` ✅[^rerun], because golangci-lint keeps one issue per line by default ✅[^golangci-config].
+
 ## Edge cases
 | Case | What happens | Why |
 |---|---|---|
 | A team runs only `go test` | Only 11 of 35 vet analyzers run ✅[^lab] | `go test` uses a high-confidence subset |
 | A finding in a generated file | Reported, but `go fix` does not edit the file ✅[^lab] | Fixes touching generated files are skipped ✅[^driverutil-src] |
 | Code behind `//go:build windows` | Not analyzed on Linux ✅[^lab] | Analysis follows the build configuration |
-| Same problem, different tools | staticcheck said SA4006, golangci-lint said ineffassign ✅[^lab] | Different linters overlap |
+| Same problem, different tools | staticcheck said SA4006, and golangci-lint showed only ineffassign on that line ✅[^lab] | Different linters overlap; golangci-lint also runs staticcheck, but by default (`issues.uniq-by-line: true`) it keeps one issue per line ✅[^golangci-config] |
 | `//lint:ignore` without a reason | Not a valid directive ✅[^staticcheck-config] | The reason is required |
 | A custom analyzer matches by name only | False positives on a local package called `os` | Use type information (`typeutil.StaticCallee`) |
 
@@ -119,12 +121,13 @@ The `isnotexist` analyzer (100 lines) reports `os.IsNotExist(x)` and suggests `e
 - Turn a review comment that keeps coming back into a `go/analysis` analyzer with a suggested fix, tested with `analysistest`.
 
 ## Verification status
-- Verified: 39 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 43 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-11-30 and 2026-12-01: the `isnotexist` analyzer on `golang.org/x/tools` v0.53.0, errcheck v1.30.0, staticcheck 2026.2.2 and golangci-lint v2.15.0 installed through the module proxy; `go tool vet help`, `go help test`, `go tool fix help` and `go help generate` read in the same image. [^lab]
-- [Package analysis](https://pkg.go.dev/golang.org/x/tools/go/analysis@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: How it works (Analyzer, Pass, Requires, Fact, SuggestedFix). [^analysis-pkg]
-- [Package unitchecker](https://pkg.go.dev/golang.org/x/tools/go/analysis/unitchecker@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: How it works (driver for `go vet -vettool`, serializable facts). [^unitchecker-pkg]
+- `go/lab-setup.md` — review re-run on 2026-12-02 in `golang:1.27.4` (Go 1.27.4 linux/amd64; image index `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, linux/amd64 manifest `sha256:e65b9442d27a8cbb2fde9128832d75154664528d8ab6b5b6e951800d613cc12a`; the tag no longer resolves to the digest of the first lab, so pull by digest to reproduce), on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H, with staticcheck 2026.2.2, errcheck v1.30.0 and golangci-lint v2.15.0: the lint file rebuilt from this doc (`defer f.Close()`, `json.NewEncoder(w).Encode(r)` and `w.Flush()` dropped, `err = os.Chmod(...)` overwritten, `strings.TrimSpace(path)` discarded on its own line): `go vet` silent; errcheck the three dropped errors; staticcheck only `SA4006` and `SA4017`; golangci-lint with the default set `5 issues: errcheck: 3, ineffassign: 1, staticcheck: 1` (SA4017), exit 1; with `issues.uniq-by-line: false`, 6 issues, adding `SA4006: this value of err is never used (staticcheck)` on the line of the ineffassign issue. [^rerun]
+- [Package analysis](https://pkg.go.dev/golang.org/x/tools/go/analysis@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: How it works (Analyzer, Pass, Requires, Fact, SuggestedFix, serializable facts). [^analysis-pkg]
+- [Package unitchecker](https://pkg.go.dev/golang.org/x/tools/go/analysis/unitchecker@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: How it works (driver for `go vet -vettool`, facts written with the export data to files the importing units read). [^unitchecker-pkg]
 - [Package singlechecker](https://pkg.go.dev/golang.org/x/tools/go/analysis/singlechecker@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: How it works. [^singlechecker-pkg]
 - [Package analysistest](https://pkg.go.dev/golang.org/x/tools/go/analysis/analysistest@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: How it works (`// want` comments). [^analysistest-pkg]
 - [internal/analysis/driverutil/fix.go at v0.53.0](https://github.com/golang/tools/blob/v0.53.0/internal/analysis/driverutil/fix.go) — Go team, 2026. Rank 1. Backs: How it works, Edge cases (fixes that edit generated files are skipped). [^driverutil-src]
@@ -132,7 +135,7 @@ The `isnotexist` analyzer (100 lines) reports `os.IsNotExist(x)` and suggests `e
 - [Go 1.27 Release Notes](https://go.dev/doc/go1.27) — Go team, 2026. Rank 1. Backs: How it works (`stdversion` in `go test`, new modernizers). [^go127]
 - [Checks](https://staticcheck.dev/docs/checks/) — Staticcheck project, living. Rank 1. Backs: How it works (check groups). [^staticcheck-checks]
 - [Configuration](https://staticcheck.dev/docs/configuration/) — Staticcheck project, living. Rank 1. Backs: How it works (default checks, `//lint:ignore`); Edge cases. [^staticcheck-config]
-- [Configuration File](https://golangci-lint.run/docs/configuration/file/) — golangci-lint project, v2. Rank 1. Backs: How it works (`version: "2"`, `linters.default`). [^golangci-config]
+- [Configuration File](https://golangci-lint.run/docs/configuration/file/) — golangci-lint project, v2. Rank 1. Backs: How it works (`version: "2"`, `linters.default`); Worked example and Edge cases (`issues.uniq-by-line`, default `true`). [^golangci-config]
 - [False Positives](https://golangci-lint.run/docs/linters/false-positives/) — golangci-lint project, v2. Rank 1. Backs: How it works (`//nolint`). [^golangci-nolint]
 
 ## Related

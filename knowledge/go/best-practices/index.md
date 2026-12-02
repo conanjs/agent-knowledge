@@ -2,12 +2,12 @@
 schema: topic-index/v1
 kind: subtopic
 topic: go/best-practices
-last-updated: 2026-12-01
+last-updated: 2026-12-02
 ---
 
 # Go best practices
 
-93 practices for writing production Go, in nine catalogs with practice ids (`GB-C` concurrency, `GB-E` errors, `GB-T` testing, `GB-P` performance, `GB-O` services, `GB-X` security, `GB-L` tooling and CI, `GB-S` style, `GB-A` API design). Each practice names the situation in the code, what to prefer, when it matters and its evidence: a run in the Go 1.27.4 lab of this knowledge base, or a statement of an official source. Each catalog also lists the practices that existing `go/` docs already state, with a link, instead of repeating them. Most lab evidence is exact (allocation counts, compiler and tool output, connection counts); the timings come from one busy Apple M2 laptop and are quoted as ratios. Not covered: how the language and runtime work (the other `go/` subtopics explain that, and these catalogs link to them).
+93 practices for writing production Go, in nine catalogs with practice ids (`GB-C` concurrency, `GB-E` errors, `GB-T` testing, `GB-P` performance, `GB-O` services, `GB-X` security, `GB-L` tooling and CI, `GB-S` style, `GB-A` API design). Each practice names the situation in the code, what to prefer, when it matters and its evidence: a run in the Go 1.27.4 lab of this knowledge base, or a statement of an official source. Each catalog also lists the practices that existing `go/` docs already state, with a link, instead of repeating them. Most lab evidence is exact (allocation counts, compiler and tool output, connection counts); the timings come from one busy Apple M2 laptop: the catalogs quote the times measured there, but their conclusions are the order of the designs (of events, in the services timelines) and the ratios between them on that machine; absolute times change with the machine and its load, and an x86-64 re-run reversed two of the concurrency orders (`GB-C6`, `GB-C7`). Not covered: how the language and runtime work (the other `go/` subtopics explain that, and these catalogs link to them).
 
 ## Docs
 | Doc | Type | Summary | Status |

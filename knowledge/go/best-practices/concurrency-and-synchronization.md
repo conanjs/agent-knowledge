@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: go/best-practices
 status: verified
-applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-12-01, linux/arm64 container on an Apple M2 (8 cores), GOMAXPROCS 8", "golang.org/x/sync v0.25.0, golang.org/x/time v0.16.0", "WaitGroup.Go: Go ≥ 1.25; atomic.Pointer[T]: Go ≥ 1.19; sync.Map on a hash-trie: Go ≥ 1.24"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-12-01, linux/arm64 container on an Apple M2 (8 cores), GOMAXPROCS 8", "golang.org/x/sync v0.25.0, golang.org/x/time v0.16.0", "WaitGroup.Go: Go ≥ 1.25; atomic.Pointer[T]: Go ≥ 1.19; sync.Map on a hash-trie: Go ≥ 1.24", "review re-run 2026-12-02: golang:1.27.4, linux/amd64 container on an Intel i7-10750H (6 cores), shared host; directions only"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [go, golang, best-practices, concurrency, synchronization, mutex, rwmutex, atomic, sync-map, sharding, false-sharing, read-copy-update, deadlock, cond, worker-pool, rate-limiting, profiling]
 derived-from: [go/concurrency/synchronization-deep-dive.md]
 ranked-sources: true
@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** the API of the `sync` types → `go/concurrency/sync-and-atomics.md`; channel rules → `go/concurrency/goroutines-and-channels.md`; the memory model and the race detector → `go/concurrency/memory-model-and-data-races.md`; pipelines, leaks and `errgroup` → `go/concurrency/patterns-and-goroutine-leaks.md` and `go/concurrency/errgroup-semaphore-and-singleflight.md`; how the primitives work inside and every measurement in full → `go/concurrency/synchronization-deep-dive.md`.
 
 ## Scope
-The catalog covers sixteen practices, `GB-C1` to `GB-C16`. Every measurement ran on 2026-12-01 in the `golang:1.27.4` image (Go 1.27.4, linux/arm64, GOMAXPROCS 8, `go 1.27.4` in `go.mod`) on an Apple M2 laptop with 8 cores that ran other jobs at the same time (one-minute load average 4.7 to 15.7) ✅[^lab]. Benchmarks ran 10 times each and were compared with benchstat ✅[^lab]. The conclusions are the order of the designs and the ratios between them; absolute nanoseconds change with the machine and its load.
+The catalog covers sixteen practices, `GB-C1` to `GB-C16`. Every measurement ran on 2026-12-01 in the `golang:1.27.4` image (Go 1.27.4, linux/arm64, GOMAXPROCS 8, `go 1.27.4` in `go.mod`) on an Apple M2 laptop with 8 cores that ran other jobs at the same time (one-minute load average 4.7 to 15.7) ✅[^lab]. Benchmarks ran 10 times each and were compared with benchstat ✅[^lab]. The conclusions are the order of the designs and the ratios between them on that machine; absolute nanoseconds change with the machine and its load, and even the order can change with the machine: an x86-64 re-run reversed two orders (`GB-C6`, `GB-C7`) ✅[^rerun].
 
 How to read the **Applies** column: `always` (the better form is as clear as the other: use it by default), `hot path` (only in code that runs per request, per element of a large collection, or that a profile points at), `large data` (only above the size the note gives), `service` (only in long-running programs), `check version` (the answer depends on the Go version), `no gain` (measured: no useful difference, so no reason to rewrite code for it). Correct and clear code comes first; a practice here picks between correct designs.
 
@@ -48,15 +48,15 @@ How to read the **Applies** column: `always` (the better form is as clear as the
 ## Catalog
 | Id | Situation in the code | Practice | Applies | Evidence |
 |---|---|---|---|---|
-| `GB-C1` | A new piece of shared state, or a design that reaches for one primitive by habit | Pick the primitive by the problem: mutex for an invariant over several fields, atomic for one word, channel for handing over ownership, `close` for a one-shot event, `atomic.Pointer` for data replaced rarely | always | The designs of `GB-C2` to `GB-C13` differed by up to 40× on the same problem ✅[^lab] |
+| `GB-C1` | A new piece of shared state, or a design that reaches for one primitive by habit | Pick the primitive by the problem: mutex for an invariant over several fields, atomic for one word, channel for handing over ownership, `close` for a one-shot event, `atomic.Pointer` for data replaced rarely | always | The designs of `GB-C2` to `GB-C13` differed by up to about 330× on the same problem (0.16 against 52.8 ns per configuration read, `GB-C5`) ✅[^lab] |
 | `GB-C2` | `mu.Lock(); n++; mu.Unlock()` or a channel to an owner goroutine, only to count | `atomic.Int64` (`Add`, `Load`) | hot path | Atomic 2.0× to 2.7× cheaper than a mutex on 1 to 8 CPUs; the channel design 3× to 18× slower than the mutex ✅[^lab] |
 | `GB-C3` | One counter or statistic bumped by every goroutine in a hot loop | Count in a local variable and add once at the end, or one shard per goroutine padded to 128 bytes | hot path | 8 CPUs: one atomic 19.2 ns, padded shards 3.2 ns, local counts 1.3 ns; shards 8 bytes apart 22.5 ns ✅[^lab] |
 | `GB-C4` | `for { old := v.Load(); if v.CompareAndSwap(old, old+1) { break } }` for arithmetic | `Add` (and `And`/`Or`); keep CAS loops for updates that have no single atomic operation | always | CAS loop 54.1 ns and 0.78 retries per increment on 8 CPUs, `Add` 19.2 ns ✅[^lab] |
 | `GB-C5` | Configuration or routing tables read on every request, replaced every few seconds, under an `RWMutex` | `atomic.Pointer[T]`: readers `Load`; one writer copies, edits and `Store`s | hot path | Reads 0.16 to 0.65 ns against 8.4 to 52.8 ns with `RWMutex`; writes 34 to 75 ns and 64 B against 17 ns in place ✅[^lab] |
-| `GB-C6` | `RWMutex` chosen "because reads dominate" around a map lookup or a few field reads | `Mutex` for short read sections; `RWMutex` only for long reads on several CPUs, after measuring | check version | 8 CPUs: `RWMutex` 1.4× to 1.5× slower for 1 to 16 integer reads, 1.8× to 4.8× faster for 256 to 4,096 ✅[^lab] |
-| `GB-C7` | A map shared by many goroutines with a real share of writes | 64 padded shards of mutex plus map; `sync.Map` only for keys written once and read many times, or disjoint key sets | hot path | 50% reads, 8 CPUs: shards 16.3 ns, `Mutex` 73.7 ns, `sync.Map` 116.3 ns; 100% reads: `sync.Map` 4.4 ns ✅[^lab] |
+| `GB-C6` | `RWMutex` chosen "because reads dominate" around a map lookup or a few field reads | Measure `Mutex` against `RWMutex` with `-cpu 1,N` on the target hardware; `RWMutex` wins for long read sections on several CPUs | hot path | Apple M2, 8 CPUs: `RWMutex` 1.4× to 1.5× slower for 1 to 16 integer reads, 1.8× to 4.8× faster for 256 to 4,096 ✅[^lab]; on an x86-64 re-run (shared machine) `RWMutex` was instead about 2.6× faster for 1-integer reads on 8 CPUs ✅[^rerun] |
+| `GB-C7` | A map shared by many goroutines with a real share of writes | 64 padded shards of mutex plus map; `sync.Map` only for keys written once and read many times, or disjoint key sets | hot path | Apple M2, 50% reads, 8 CPUs: shards 16.3 ns, `Mutex` 73.7 ns, `sync.Map` 116.3 ns; 100% reads: `sync.Map` 4.4 ns ✅[^lab]; on an x86-64 re-run (shared machine) the shards were again fastest at 50% reads, but `sync.Map` beat the single `Mutex` ✅[^rerun] |
 | `GB-C8` | A lock held while calling the network, the disk, a callback, or sending on a channel | Copy what you need, unlock, then call | always | 2 ms calls, 8 goroutines: 7.2× to 8.6× more throughput with the lock released ✅[^lab] |
-| `GB-C9` | Two locks taken in different orders in different functions | One documented global lock order; treat a hang as a deadlock even without a runtime error | always | ABBA deadlock reported by the runtime only when nothing else ran; with a ticker or HTTP listener alive, it hung silently ✅[^lab] |
+| `GB-C9` | Two locks taken in different orders in different functions | One documented global lock order; treat a hang as a deadlock even without a runtime error | always | ABBA deadlock reported by the runtime only with no pending timer, network wait or cgo; with a ticker or HTTP listener alive, or in a binary linked with cgo, it hung silently ✅[^lab] ✅[^rerun] |
 | `GB-C10` | `sync.Cond` for a one-shot "ready" event, or `if !cond { c.Wait() }` | `close(ch)` for one-shot events; `Cond` only for conditions that turn true and false again, always `for !cond { c.Wait() }` | always | `close` woke 1,000 of 1,000 and a late waiter; a bare `Wait` after the broadcast still blocked after 200 ms; `if` consumers woke to an empty queue 3 to 31 times in 20,000 items, `for` 0 ✅[^lab] |
 | `GB-C11` | `go f(item)`, `wg.Go` or `errgroup` with `SetLimit` per element, where each element takes nanoseconds | A fixed pool of GOMAXPROCS workers taking batches; plain sequential code when the work is this small | hot path | 10,000 tasks of 16 additions: 250 to 279 ns per task with a goroutine each, 6.5 to 6.8 ns in batches of 256, 6.3 to 6.4 ns sequential ✅[^lab] |
 | `GB-C12` | A producer/consumer pair passing many small values through an unbuffered channel | Unbuffered or capacity 1 by default; a measured buffer (tens of items) where throughput between two goroutines matters | hot path | Per message: 90 to 105 ns unbuffered, 31 ns at capacity 64, 29 ns at 1,024 ✅[^lab] |
@@ -69,8 +69,8 @@ How to read the **Applies** column: `always` (the better form is as clear as the
 
 ### `GB-C1` Pick the primitive by the problem
 **Prefer:** the table in `go/concurrency/synchronization-deep-dive.md` §1.2: an invariant over several fields → `Mutex`; one counter or flag → atomic; ownership transfer and cancellation → channel and `select`; "it happened" once → `close(ch)`; rare replacement of read-mostly data → `atomic.Pointer`; capped parallelism → worker pool; capped rate → `rate.Limiter`.
-**Why:** the package documentation says most `sync` types are for low-level code and higher-level synchronization is better done with channels ✅[^sync-pkg], while Effective Go adds that a reference count may be best done with a mutex around an integer ✅[^effective-go]. Neither is a universal default; the measured costs in this catalog differ by up to 40× for the same job ✅[^lab].
-**Evidence:** on the same problem the measured designs differed by up to 40×: 250 to 279 ns per task with one goroutine each against 6.5 ns in batches (`GB-C11`), and 0.16 ns against 52.8 ns per configuration read (`GB-C5`) ✅[^lab].
+**Why:** the package documentation says most `sync` types are for low-level code and higher-level synchronization is better done with channels ✅[^sync-pkg], while Effective Go adds that a reference count may be best done with a mutex around an integer ✅[^effective-go]. Neither is a universal default; the measured costs in this catalog differ by up to about 330× for the same job ✅[^lab].
+**Evidence:** on the same problem the measured designs differed by about 40× for tiny tasks (250 to 279 ns per task with one goroutine each against 6.5 ns in batches, `GB-C11`) and by about 330× for configuration reads (0.16 ns against 52.8 ns, `GB-C5`) ✅[^lab].
 **Exceptions:** code that is not hot: choose the primitive that makes the invariant easiest to read.
 **Check it:** for each shared variable, name the primitive that guards it in a comment next to it.
 **Mechanism:** `go/concurrency/synchronization-deep-dive.md` §2–§3.
@@ -130,14 +130,14 @@ func update(f func(*Config)) {                       // one writer goroutine
 **Avoid:** an `RWMutex` taken by every request to read fields that change once a minute.
 **Why:** `Load` is a plain acquire load (`LDAR` on arm64) ✅[^lab]; `RLock` writes a shared reader count ✅[^rw-src].
 **Evidence:** reads 0.65 / 0.34 / 0.19 / 0.16 ns with `atomic.Pointer` against 8.4 / 26.3 / 37.5 / 52.8 ns with `RWMutex` on 1 / 2 / 4 / 8 CPUs; each write allocated 64 B and took 34 to 75 ns against 17 ns for an in-place write under `RWMutex` ✅[^lab].
-**Exceptions:** frequent writes (the copy dominates); several writers (two may copy the same old version: use one writer, a mutex around `update`, or a `CompareAndSwap` retry); readers that must see two pointers change together. Never mutate a published value.
+**Exceptions:** frequent writes (the copy dominates); several writers (two may copy the same old version: use one writer, a mutex around `update`, or a `CompareAndSwap` retry); readers that must see two pointers change together. Never mutate a published value. The copy is shallow: clone maps, slices and pointed-to values before `f` changes them; with a `Config` holding a map that `f` wrote to while a reader looped, `go test -race` reported `WARNING: DATA RACE` ✅[^rerun].
 **Check it:** `go test -race` on a test that runs `update` while readers loop.
 **Mechanism:** `go/concurrency/synchronization-deep-dive.md` §4.12 and §6.2.
 
-### `GB-C6` `RWMutex` only for long reads on several CPUs
-**Why:** every `RLock` and `RUnlock` is an atomic add on one shared reader count ✅[^rw-src], so with a short read section the readers contend as much as with a `Mutex`; and once a writer waits, new readers block ✅[^rw-src].
-**Evidence:** 100% reads, 8 CPUs, read section summing 1 / 16 / 256 / 4,096 integers: `Mutex` 43.1 / 46.4 / 154 / 1,499 ns, `RWMutex` 63.6 / 64.4 / 83.7 / 314 ns; equal within 4% on 1 CPU ✅[^lab]. A reader arriving behind a waiting writer waited 84 to 86 ms instead of under 1 µs ✅[^lab].
-**Exceptions:** long scans under the lock on a multicore machine; then measure the crossover for your section.
+### `GB-C6` Measure `Mutex` against `RWMutex` on the target CPU
+**Why:** every `RLock` and `RUnlock` is an atomic add on one shared reader count ✅[^rw-src], so with a short read section the readers still contend on that one word, and whether that costs more than a `Mutex` depended on the CPU (Evidence); once a writer waits, new readers block ✅[^rw-src].
+**Evidence:** on the Apple M2 lab, 100% reads, 8 CPUs, read section summing 1 / 16 / 256 / 4,096 integers: `Mutex` 43.1 / 46.4 / 154 / 1,499 ns, `RWMutex` 63.6 / 64.4 / 83.7 / 314 ns; equal within 4% on 1 CPU ✅[^lab]. On an x86-64 re-run (Intel i7-10750H, shared machine, so directions only), `RWMutex` was faster than `Mutex` on 8 CPUs at every section length tried, about 2.6× to 2.7× for 1 and 16 integers ✅[^rerun]. A reader arriving behind a waiting writer waited 84 to 86 ms instead of under 1 µs ✅[^lab].
+**Exceptions:** long scans under the lock on a multicore machine favoured `RWMutex` on both CPUs ✅[^lab] ✅[^rerun]; for short sections, measure the crossover for your section on the hardware that runs it.
 **Check it:** a benchmark with `b.RunParallel` and `-cpu 1,8` on the real critical section.
 **Mechanism:** `go/concurrency/synchronization-deep-dive.md` §3.2, §4.3.
 
@@ -150,15 +150,23 @@ type shard struct {
 	_  [112]byte // keep each shard on its own 128 bytes
 }
 type Sharded struct{ shards [64]shard }
+
+var seed = maphash.MakeSeed()
+
+func NewSharded() *Sharded {
+	s := &Sharded{}
+	for i := range s.shards { s.shards[i].m = map[string]int{} }
+	return s
+}
 func (s *Sharded) at(k string) *shard { return &s.shards[maphash.String(seed, k)&63] }
 ```
-**Why:** the documentation names two cases where `sync.Map` beats a map with a lock: keys written once and read many times, and goroutines working on disjoint keys ✅[^sync-pkg]. Its keys and values are `any`, so storing an `int` allocates ✅[^lab].
-**Evidence:** 1,024 keys, 8 CPUs: at 50% reads shards 16.3 ns, `Mutex` 73.7 ns, `RWMutex` 62.7 ns, `sync.Map` 116.3 ns (31 B and 1 allocation per operation); at 99% reads `sync.Map` 6.1 ns and shards 10.9 ns; at 100% `sync.Map` 4.4 ns ✅[^lab].
+**Why:** the documentation names two cases where `sync.Map` beats a map with a lock: keys written once and read many times, and goroutines working on disjoint keys ✅[^sync-pkg]. Its keys and values are `any`, and a `Store` allocates even for an existing key: it builds a new trie entry ✅[^hashtrie-src], and an `int` value outside 0 to 255 is also boxed ✅[^iface-src] ✅[^rerun].
+**Evidence:** on the Apple M2 lab, 1,024 keys, 8 CPUs: at 50% reads shards 16.3 ns, `Mutex` 73.7 ns, `RWMutex` 62.7 ns, `sync.Map` 116.3 ns (31 B and 1 allocation per operation); at 99% reads `sync.Map` 6.1 ns and shards 10.9 ns; at 100% `sync.Map` 4.4 ns ✅[^lab]. On an x86-64 re-run (shared machine, so directions only) at 50% reads on 8 CPUs the shards were again fastest, but `sync.Map` was about 2.5× faster than the single `Mutex`; on 1 CPU `sync.Map` was the slowest, as on the M2 ✅[^rerun].
 **Exceptions:** one CPU or low traffic: a plain `Mutex` map was among the fastest (10 to 22 ns) ✅[^lab]. Whole-map operations (length, iteration) must visit every shard.
 **Check it:** count writes and reads in production metrics before choosing; benchmark with the real mix.
 **Mechanism:** `go/concurrency/synchronization-deep-dive.md` §3.6, §4.2.
 
-### `GB-C8` Never hold a lock across a slow or foreign call
+### `GB-C8` Do not hold a lock across a slow or foreign call
 **Prefer:**
 ```go
 mu.Lock()
@@ -175,10 +183,10 @@ resp, err := client.Do(req(v))
 
 ### `GB-C9` One documented lock order; do not count on deadlock detection
 **Prefer:** a comment next to the locks stating the order (`// Lock order: accounts.mu before ledger.mu`), and helper functions that take both in that order.
-**Why:** the runtime's `fatal error: all goroutines are asleep - deadlock!` needs every goroutine to be blocked ✅[^lab]; a service always has a live goroutine.
-**Evidence:** an ABBA deadlock crashed with that error when it was the only work; with a goroutine reading a ticker, or an HTTP listener, it hung until `timeout` killed it after 3 s; taking both locks in one order ran 200,000 acquisitions without a hang ✅[^lab].
+**Why:** the runtime's `fatal error: all goroutines are asleep - deadlock!` needs every goroutine blocked, no pending timer, no network wait and no cgo ✅[^lab] ✅[^rerun]; a service normally has at least one of these.
+**Evidence:** an ABBA deadlock crashed with that error when it was the only work; with a goroutine reading a ticker, or an HTTP listener, it hung until `timeout` killed it after 3 s; taking both locks in one order ran 200,000 acquisitions without a hang ✅[^lab]. In a linux/amd64 re-run the deadlock with nothing else running crashed only when built with `CGO_ENABLED=0`; the same program linked with cgo (it imports `net`, and the image builds with `CGO_ENABLED=1`) hung too ✅[^rerun].
 **Exceptions:** none for nested locks; a design with one lock at a time needs no order.
-**Check it:** a goroutine dump (`SIGQUIT`, or `/debug/pprof/goroutine?debug=2`) shows two goroutines in `[sync.Mutex.Lock]` each holding the other's lock ✅[^lab]; the `goroutineleak` profile of Go 1.27 reports goroutines blocked on primitives no runnable goroutine can reach ✅[^go127].
+**Check it:** a goroutine dump (`SIGQUIT`, or `/debug/pprof/goroutine?debug=2`) shows two goroutines in `[sync.Mutex.Lock]`, each stack stopped at its second `Lock` ✅[^lab] ✅[^rerun]; which lock each one holds follows from the code. The `goroutineleak` profile of Go 1.27 is documented to report goroutines blocked on primitives (channels, `sync.Mutex`, `sync.Cond`) that no runnable goroutine can reach ✅[^go127], but in a Go 1.27.4 re-run it reported a leaked channel receiver and not this deadlock (`total 0`) ✅[^rerun].
 **Mechanism:** `go/concurrency/synchronization-deep-dive.md` §4.6.
 
 ### `GB-C10` `close(ch)` for one-shot events; `Cond` only in a `for` loop
@@ -273,21 +281,24 @@ o.Total += 1 // the receiver may be writing o.Total now
 ## Takeaways
 - Choose the primitive by the problem, and expect shared writes to get slower as CPUs are added. [rule-candidate]
 - Count with atomics; keep hot counters local or padded per goroutine. [rule-candidate]
-- Never hold a lock across I/O, a channel operation or a callback. [rule-candidate]
+- Do not hold a lock across I/O, a channel operation or a callback unless the call must be atomic with the state change; then document it. [rule-candidate]
 - Document one lock order; a live service hides deadlocks from the runtime. [rule-candidate]
 - Broadcast one-shot events with `close`; call `Cond.Wait` only inside a `for` loop. [rule-candidate]
 - Batch tiny tasks; use `rate.Limiter`, not a ticker, to cap a rate.
 - Look at the mutex and block profiles before redesigning around a lock.
 
 ## Verification status
-- Verified: 68 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 83 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
-- `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-12-01, with `golang.org/x/sync` v0.25.0, `golang.org/x/time` v0.16.0 and benchstat `v0.0.0-20261117185222-4febdb082b2c`; the programs and outputs are described in `go/concurrency/synchronization-deep-dive.md` §4. [^lab]
+- `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-12-01, with `golang.org/x/sync` v0.25.0, `golang.org/x/time` v0.16.0 and benchstat `v0.0.0-20261117185222-4febdb082b2c`; the programs and raw outputs are not published, and `go/concurrency/synchronization-deep-dive.md` §4 describes them with one-line excerpts. [^lab]
+- `go/lab-setup.md` — review re-run on 2026-12-02 on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H (6 cores, 12 threads), shared with other jobs (load average 4.7 to 7.3), in `golang:1.27.4` (`golang@sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, Go 1.27.4, linux/amd64, `--network none`), with `golang.org/x/time` v0.16.0 and `golang.org/x/sync` v0.25.0; the programs were written for the review from the deep dive's descriptions, because the original ones are not published. Timings are directions only (shared machine, x86-64). Results: (1) `-bench "ReadSection/cs=(1|16|256)/|MapMix/reads=50/" -cpu 1,2,4,8 -count 5`, medians on 8 CPUs: `RWMutex` faster than `Mutex` for 1, 16 and 256 integers (about 2.6×, 2.7× and 4.6×); at 50% reads the 64 shards fastest and `sync.Map` about 2.5× faster than one `Mutex`; on 1 CPU `sync.Map` the slowest map. A second program written for the verification pass, on the same machine and image, reproduced these directions in three batches of `-count 2`; in one earlier batch, run while the load average rose to 15, `sync.Map` was instead slower than one `Mutex` at 50% reads on 8 CPUs, so that order also moved with the load. (2) `sync.Map.Store` to an existing key: 48 B and 1 allocation per operation with a key and value already boxed, 56 B and 2 allocations with an `int` value above 255, 48 B and 1 allocation with an `int` value below 256, 0 for a map under a `Mutex`; the 50%-read mix 30 to 31 B and 1 allocation. (3) ABBA deadlock with nothing else running: built with `CGO_ENABLED=0`, `fatal error: all goroutines are asleep - deadlock!` (exit status 2), goroutines in `[sync.WaitGroup.Wait]` and twice `[sync.Mutex.Lock]`, each stopped at its second `Lock`; with the default `CGO_ENABLED=1` (the program imports `net`), no error, hung until `timeout -s QUIT 3` (exit status 124); with a ticker or an HTTP listener, hung with and without cgo. (4) `pprof.Lookup("goroutineleak")` after 0.5 to 1 s: `total 1` for a receiver on an unreachable channel; `total 0` for a goroutine blocked on an unreachable locked `Mutex` and for the ABBA deadlock in every variant tried (5 runs). (5) The `GB-C5` `update` code with a `Config` holding a map, an `f` that writes to it and a reader looping: `go test -race` printed `WARNING: DATA RACE` and failed. [^rerun]
 - `go/concurrency/synchronization-deep-dive.md` — the deep dive this catalog was distilled from (local artifact, not a source of facts).
 - [internal/sync/mutex.go at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/internal/sync/mutex.go) — Go team, 2026. Rank 1. Backs: `GB-C2` (spinning and parking). [^mutex-src]
 - [sync/rwmutex.go at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/sync/rwmutex.go) — Go team, 2026. Rank 1. Backs: `GB-C5`, `GB-C6` (shared reader count, writer preference). [^rw-src]
 - [runtime/chan.go at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/runtime/chan.go) — Go team, 2026. Rank 1. Backs: `GB-C2`, `GB-C12` (handoff, buffer). [^chan-src]
+- [internal/sync/hashtriemap.go at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/internal/sync/hashtriemap.go) — Go team, 2026. Rank 1. Backs: `GB-C7` (`entry.swap` builds a new entry node on every overwrite). [^hashtrie-src]
+- [runtime/iface.go at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/runtime/iface.go) — Go team, 2026. Rank 1. Backs: `GB-C7` (`convT64` returns a static pointer for values below 256 and allocates 8 bytes otherwise). [^iface-src]
 - [Package sync](https://pkg.go.dev/sync) — Go team, Go 1.27. Rank 1. Backs: `GB-C1`, `GB-C7`, `GB-C8`, `GB-C10`. [^sync-pkg]
 - [Package sync/atomic](https://pkg.go.dev/sync/atomic) — Go team, Go 1.27. Rank 1. Backs: `GB-C4` (`And`, `Or` since Go 1.23). [^atomic-pkg]
 - [Package runtime/pprof](https://pkg.go.dev/runtime/pprof) — Go team, Go 1.27. Rank 1. Backs: `GB-C14`. [^pprof]

@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: go/standard-library
 status: verified
-applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-12-01, linux/arm64 in the golang:1.27.4 image", "crypto/mlkem, crypto/hkdf, crypto/pbkdf2, crypto/sha3, cipher.NewGCMWithRandomNonce, GOFIPS140 and the fips140 GODEBUG: Go ≥ 1.24", "X25519MLKEM768 on by default: Go ≥ 1.24; SecP256r1MLKEM768 and SecP384r1MLKEM1024 on by default: Go ≥ 1.26", "golang.org/x/crypto v0.59.0"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-12-01, linux/arm64 in the golang:1.27.4 image", "crypto/mlkem, crypto/hkdf, crypto/pbkdf2, crypto/sha3, cipher.NewGCMWithRandomNonce, GOFIPS140 and the fips140 GODEBUG: Go ≥ 1.24", "X25519MLKEM768 on by default: Go ≥ 1.24; SecP256r1MLKEM768 and SecP384r1MLKEM1024 on by default: Go ≥ 1.26", "golang.org/x/crypto v0.59.0", "review re-run 2026-12-02: golang:1.27.4, linux/amd64 container on an Intel i7-10750H, shared host; ClientHello contents only"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [go, golang, crypto, tls, aes-gcm, aead, nonce, argon2id, password-hashing, hkdf, pbkdf2, sha3, ml-kem, post-quantum, x509, root-certificates, fips-140-3]
 ranked-sources: true
 ---
@@ -18,7 +18,7 @@ ranked-sources: true
 **Not this doc:** random numbers and UUIDs (`crypto/rand`) → `go/standard-library/random-numbers-and-uuids.md`; HTTP server and client settings → `go/standard-library/net-http.md`; the practices with their checks → `go/best-practices/security.md`; token storage in browsers → `security/jwt-storage-and-revocation-deep-dive.md`.
 
 ## Problem
-Cryptographic code fails silently. Encrypting two messages with AES-GCM under the same key and nonce looks fine in every test, yet anyone who knows one message can read the other. A client with `InsecureSkipVerify: true` connects to the right server and to an attacker's server equally well. A SHA-256 of a password verifies correctly and can be brute-forced at billions of guesses per second. A static binary in a `scratch` image fails every HTTPS call with `x509: certificate signed by unknown authority`, because the image has no root certificates. None of these break a unit test.
+Cryptographic code fails silently. Encrypting two messages with AES-GCM under the same key and nonce looks fine in every test, yet anyone who knows one message can read the other. A client with `InsecureSkipVerify: true` connects to the right server and to an attacker's server equally well. A SHA-256 of a password verifies correctly, yet a fast hash lets an attacker test large numbers of guesses quickly ✅[^owasp-pw]. A static binary in a `scratch` image fails every HTTPS call with `x509: certificate signed by unknown authority`, because the image has no root certificates. None of these break a unit test.
 
 ## Mental model
 **Analogy:** the packages are tools in a locksmith's case, each for one job. A hash is a fingerprint (anyone can take it, nobody can rebuild the finger from it); a MAC is a wax seal only the holder of the stamp can make; AEAD is a locked envelope with a tamper seal; a password hash is a deliberately slow fingerprint machine; a key exchange is two people mixing paint colours so that an onlooker cannot unmix them; TLS is a courier service that uses all of these and checks the recipient's identity card (the certificate) against a list of trusted issuers (the root certificates).
@@ -49,7 +49,7 @@ Cryptographic code fails silently. Encrypting two messages with AES-GCM under th
 
 ### Password hashing
 1. A password hash is slow and salted on purpose. Argon2id, implemented by `argon2.IDKey`, combines data-independent and data-dependent memory access ✅[^argon2-pkg].
-2. The OWASP Password Storage Cheat Sheet asks for Argon2id with at least 19 MiB of memory, 2 iterations and 1 degree of parallelism; scrypt or bcrypt (work factor 10 or more, 72-byte password limit) when Argon2id is not available; and PBKDF2 when FIPS 140 compliance is required ✅[^owasp-pw].
+2. The OWASP Password Storage Cheat Sheet asks for Argon2id with at least 19 MiB of memory, 2 iterations and 1 degree of parallelism; scrypt (cost N at least 2^17, block size 8, parallelism 1) when Argon2id is not available; bcrypt (work factor 10 or more, 72-byte password limit) only in legacy systems; and PBKDF2 with 600,000 or more iterations of HMAC-SHA-256 when FIPS 140 compliance is required ✅[^owasp-pw].
 3. The `argon2` package documentation quotes RFC 9106's options: 1 iteration with 2 GiB of memory and 4 threads, or 3 iterations with 64 MiB and 4 threads when memory is short ✅[^argon2-pkg]. Pick the strongest setting your login latency and memory allow.
 
 ### Key exchange and post-quantum TLS
@@ -59,7 +59,7 @@ Cryptographic code fails silently. Encrypting two messages with AES-GCM under th
 
 ### TLS defaults
 1. The default minimum version is TLS 1.2; TLS 1.0 is the lowest the package supports; TLS 1.3 cipher suites are not configurable, and a nil `CipherSuites` means a safe default list that may change over time ✅[^tls-pkg].
-2. A default Go 1.27.4 client offered TLS 1.3 and 1.2, 13 TLS 1.2 cipher suites, and the key exchanges `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `X25519`, `CurveP256`, `CurveP384`, `CurveP521`, in that order ✅[^lab].
+2. A default Go 1.27.4 client offered TLS 1.3 and 1.2, 13 cipher suites (10 for TLS 1.2 and the 3 TLS 1.3 suites), and the key exchanges `X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `X25519`, `CurveP256`, `CurveP384`, `CurveP521`, in that order ✅[^lab] ✅[^rerun].
 3. Certificates are verified against `RootCAs`; when it is nil, TLS uses the host's root set ✅[^tls-pkg]. `InsecureSkipVerify` accepts any certificate and any host name, which leaves the connection open to a machine in the middle unless custom verification is added ✅[^tls-pkg].
 4. With a `ClientSessionCache`, a second connection resumed the session; without one, neither did ✅[^lab].
 
@@ -69,7 +69,7 @@ On Linux, the host's root set comes from the system's CA bundle. With the bundle
 ### FIPS 140-3 mode
 1. Go 1.24 introduced the Go Cryptographic Module, the `GOFIPS140` build setting that selects its version, and the `fips140` GODEBUG that turns on FIPS 140-3 mode at run time ✅[^go124].
 2. `GODEBUG=fips140=only` makes non-compliant algorithms return an error or panic; the Go documentation describes it as a best-effort mode for testing, assessment and debugging, not for production ✅[^fips-doc].
-3. In FIPS 140-3 mode, `crypto/tls` does not negotiate protocol versions, cipher suites, signature algorithms or key exchanges that are not FIPS 140-3 approved ✅[^fips-doc]. In the lab, `fips140=on` dropped `X25519` from the offered key exchanges and the offered cipher suites from 13 to 6, and the connection still used `X25519MLKEM768` ✅[^lab].
+3. In FIPS 140-3 mode, `crypto/tls` does not negotiate protocol versions, cipher suites, signature algorithms or key exchanges that are not FIPS 140-3 approved ✅[^fips-doc]. In the lab, `fips140=on` dropped `X25519` from the offered key exchanges and the offered cipher suites from 13 to 6 (4 for TLS 1.2 and 2 for TLS 1.3), and the connection still used `X25519MLKEM768` ✅[^lab] ✅[^rerun].
 
 ## Worked example
 One program, Go 1.27.4, `golang.org/x/crypto` v0.59.0 ✅[^lab]:
@@ -133,10 +133,11 @@ cs := resp.TLS                                       // *tls.ConnectionState
 - Use `GODEBUG=fips140=only` in tests to find non-approved algorithms, not in production.
 
 ## Verification status
-- Verified: 46 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 49 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-11-30 and 2026-12-01, with `golang.org/x/crypto` v0.59.0 and `golang.org/x/crypto/x509roots/fallback` `v0.0.0-20261123192653-4dc4fb521066` from a local module proxy. [^lab]
+- Review re-run, 2026-12-02 — a new program (a TLS server recording each `ClientHelloInfo`, default client, then `GODEBUG=fips140=on`) run in `golang:1.27.4` (digest `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, linux/amd64) on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H, shared machine. Result: default ClientHello 13 suites, 10 of them TLS 1.2, curves `[X25519MLKEM768 SecP256r1MLKEM768 SecP384r1MLKEM1024 X25519 CurveP256 CurveP384 CurveP521]`; with `fips140=on` 6 suites (4 TLS 1.2 ECDHE AES-GCM, `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384`), no `X25519`, connection on `X25519MLKEM768`. [^rerun]
 - [Package crypto/cipher](https://pkg.go.dev/crypto/cipher) — Go team, Go 1.27. Rank 1. Backs: How it works (GCM nonces, `NewGCMWithRandomNonce`); Edge cases. [^cipher-pkg]
 - [Package crypto/subtle](https://pkg.go.dev/crypto/subtle) — Go team, Go 1.27. Rank 1. Backs: How it works (`ConstantTimeCompare`). [^subtle-pkg]
 - [Package crypto/tls](https://pkg.go.dev/crypto/tls) — Go team, Go 1.27. Rank 1. Backs: How it works (defaults, `RootCAs`, `InsecureSkipVerify`, TLS 1.3 suites); Edge cases. [^tls-pkg]
@@ -145,7 +146,7 @@ cs := resp.TLS                                       // *tls.ConnectionState
 - [FIPS 140-3 Compliance](https://go.dev/doc/security/fips140) — Go team, living. Rank 1. Backs: How it works (FIPS mode, `fips140=only`); Edge cases. [^fips-doc]
 - [Go 1.24 Release Notes](https://go.dev/doc/go1.24) — Go team, 2025. Rank 1. Backs: Summary; How it works (new crypto packages, `NewGCMWithRandomNonce`, `X25519MLKEM768`, FIPS mechanisms). [^go124]
 - [Go 1.26 Release Notes](https://go.dev/doc/go1.26) — Go team, 2026. Rank 1. Backs: How it works (`crypto/hpke`, SecP hybrid key exchanges on by default). [^go126]
-- [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) — OWASP, living. Rank 3. Backs: How it works (password hashing parameters); Edge cases; Trade-offs. [^owasp-pw]
+- [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) — OWASP, living. Rank 3. Backs: Problem (fast hashes allow many guesses quickly); How it works (password hashing parameters); Edge cases; Trade-offs. [^owasp-pw]
 
 ## Related
 - `go/best-practices/security.md` — the practices, with checks.

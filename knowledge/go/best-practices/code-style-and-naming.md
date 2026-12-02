@@ -4,8 +4,8 @@ type: reference
 topic: go/best-practices
 status: verified
 applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-11-30, linux/arm64 in the golang:1.27.4 image", "staticcheck 2026.2.2 (v0.8.2), revive v1.17.1, goimports from golang.org/x/tools v0.53.0"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [go, golang, best-practices, style, naming, initialisms, receiver-names, error-names, imports, goimports, package-names, staticcheck, revive, error-flow]
 ranked-sources: true
 ---
@@ -73,7 +73,7 @@ How to read the **Applies** column: `always` (use it by default; the better form
 **Evidence:** `var NotFound = errors.New("Not found.")` produced ST1012 (`error var NotFound should have name of the form ErrFoo`) and two ST1005 findings for the message ✅[^lab].
 **Why:** the prefix and suffix tell a reader at the call site that `errors.Is(err, ErrNotFound)` compares a sentinel and `errors.AsType[*ParseError]` matches a type.
 **Exceptions:** unexported sentinels use `errNotFound`.
-**Check it:** ST1012 is in the default set.
+**Check it:** ST1012 (in the default set) checks the names of error variables; no staticcheck check covers the names of error types, so review those by hand ✅[^staticcheck-checks].
 **Mechanism:** `go/errors/errors-and-wrapping.md`.
 
 ### `GB-S4` Three import groups, with `-local` for your module
@@ -90,7 +90,7 @@ import (
 ```
 **Why:** `goimports -local` puts imports that begin with the given string after third-party packages ✅[^lab]; `gofmt` sorts imports only inside each group separated by blank lines ✅[^lab].
 **Evidence:** module `lab`, imports `lab/greet`, `golang.org/x/sync/errgroup`, `strings`, `fmt`, `os` in one block: `gofmt` sorted them into one block with `golang.org/x/sync/errgroup` between `fmt` and `lab/greet`; `goimports` made two groups and kept `lab/greet` among `fmt`, `os` and `strings`; `goimports -local lab` made three groups, and the program still printed `HELLO, LAB` ✅[^lab].
-**Exceptions:** a module path with a dot in its first element: in the lab `goimports` gave `lab.example/fmtlab/internal/greet/words` its own group without `-local` ✅[^lab].
+**Exceptions:** none. A module path with a dot in its first element (`lab.example/fmtlab`) does not get a group of its own either: without `-local`, `goimports` puts every import whose first path element contains a dot in the third-party group, next to `golang.org/x/sync/errgroup` ✅[^goimports-src]. It looked like a group of its own only in a file with no other third-party import.
 **Check it:** `goimports -local <module> -l .` prints nothing (wiring in `go/best-practices/tooling-and-ci.md`, `GB-L2`).
 **Mechanism:** `go/packages-modules/packages-and-initialization.md`.
 
@@ -114,7 +114,7 @@ defer f.Close()
 **Why:** Effective Go notes that error cases tend to end in `return`, so the resulting code needs no `else`, and the normal path runs down the page ✅[^effective-go].
 **Evidence:** documentation only.
 **Exceptions:** a short symmetric choice between two values.
-**Check it:** golangci-lint and revive offer checks for `else` after `return` (revive's `indent-error-flow`); enable one if reviews keep raising it.
+**Check it:** revive's `early-return` rule reports this shape, `if c { … } else { … return }` ✅[^revive-rules]; it is not in revive's default rule set ✅[^revive-config], so enable it in the revive configuration (directly or through golangci-lint) if reviews keep raising it. revive's default `indent-error-flow` reports the other shape, an `if` block that ends in `return` followed by `else` ✅[^revive-rules].
 **Mechanism:** `go/fundamentals/control-flow-and-functions.md`.
 
 ## Takeaways
@@ -125,13 +125,16 @@ defer f.Close()
 - Avoid `util`/`common`/`misc` packages, and keep the success path unindented.
 
 ## Verification status
-- Verified: 24 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 28 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-11-30, with staticcheck 2026.2.2, revive v1.17.1 and goimports from `golang.org/x/tools` v0.53.0 installed through the module proxy. [^lab]
 - [Effective Go](https://go.dev/doc/effective_go) — Go team, living. Rank 1. Backs: `GB-S6`. [^effective-go]
-- [Checks](https://staticcheck.dev/docs/checks/) — Staticcheck project, living. Rank 1. Backs: `GB-S2` (ST1006, ST1016). [^staticcheck-checks]
+- [Checks](https://staticcheck.dev/docs/checks/) — Staticcheck project, living. Rank 1. Backs: `GB-S2` (ST1006, ST1016), `GB-S3` (ST1012 is about error variables; no check names error types). [^staticcheck-checks]
 - [Configuration](https://staticcheck.dev/docs/configuration/) — Staticcheck project, living. Rank 1. Backs: Summary, `GB-S1` (default checks, initialisms list). [^staticcheck-config]
+- [internal/imports/fix.go at v0.53.0](https://github.com/golang/tools/blob/v0.53.0/internal/imports/fix.go) — Go team, golang.org/x/tools v0.53.0. Rank 1. Backs: `GB-S4` (`importToGroup`: a `-local` prefix gives group 3, a dot in the first path element group 1, the third-party group). [^goimports-src]
+- [revive rule descriptions at v1.17.1](https://github.com/mgechev/revive/blob/v1.17.1/RULES_DESCRIPTIONS.md) — revive project, v1.17.1. Rank 1. Backs: `GB-S6` (`early-return`, `indent-error-flow`). [^revive-rules]
+- [revive config/config.go at v1.17.1](https://github.com/mgechev/revive/blob/v1.17.1/config/config.go) — revive project, v1.17.1. Rank 1. Backs: `GB-S6` (`defaultRules` holds `IndentErrorFlowRule`, not `EarlyReturnRule`). [^revive-config]
 - [Package names](https://go.dev/blog/package-names) — Sameer Ajmani, Go blog, 2015. Rank 4. Backs: `GB-S5`. [^blog-package-names]
 
 ## Related

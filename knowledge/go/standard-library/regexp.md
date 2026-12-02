@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: go/standard-library
 status: verified
-applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-11-30, linux/arm64 in the golang:1.27.4 image", "Regexp as a TextMarshaler/TextUnmarshaler (JSON): Go ≥ 1.21"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-11-30, linux/arm64 in the golang:1.27.4 image", "Regexp as a TextMarshaler/TextUnmarshaler (JSON): Go ≥ 1.21", "review re-run 2026-12-02: golang:1.27.4, linux/amd64 container on an Intel i7-10750H, shared host; error texts only"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [go, golang, regexp, re2, regular-expressions, linear-time, submatch, replace, leftmost-first, longest, flags, unicode]
 ranked-sources: true
 ---
@@ -24,14 +24,16 @@ The catalog covers the `regexp` and `regexp/syntax` behaviour a Go programmer me
 
 ### What compiles
 
+Error texts below drop Go's `error parsing regexp: ` prefix and the backticks Go puts around the offending text; for the two 3,000-level patterns they also leave out that text, which is the whole pattern ✅[^rerun].
+
 | Pattern | Result in Go 1.27.4 | Why |
 |---|---|---|
 | `(a)\1` | `invalid escape sequence: \1` ✅[^lab] | No backreferences in RE2 ✅[^regexp-pkg] |
 | `a(?=b)` | `invalid or unsupported Perl syntax: (?=` ✅[^lab] | No lookahead |
 | `(?<!a)b` | `invalid named capture: (?<!a)b` ✅[^lab] | No lookbehind; `(?<name>re)` is a named group ✅[^syntax-pkg] |
 | `a{1001}` | `invalid repeat count: {1001}` ✅[^lab] | Counted repetitions above 1,000 are rejected ✅[^syntax-pkg] |
-| Thousands of nested `(` | `expression nests too deeply` ✅[^lab] | Nesting limit |
-| `(` with `Compile` / `MustCompile` | error `missing closing ): (` / panic with the same text ✅[^lab] | `MustCompile` panics on a parse error ✅[^regexp-pkg] |
+| Thousands of nested, balanced `(…)` | `expression nests too deeply` ✅[^lab] ✅[^rerun] | Nesting limit; 3,000 `(` with no `)` give `missing closing )` instead ✅[^rerun] |
+| `(` with `Compile` / `MustCompile` | error `missing closing ): (` / panic whose message ends with the same text ✅[^lab] ✅[^rerun] | `MustCompile` panics on a parse error ✅[^regexp-pkg] |
 
 ### Finding
 
@@ -104,10 +106,11 @@ The catalog covers the `regexp` and `regexp/syntax` behaviour a Go programmer me
 - Call configuration methods such as `Longest` before the `*Regexp` is shared.
 
 ## Verification status
-- Verified: 33 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 37 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-11-30. [^lab]
+- Review re-run, 2026-12-02 — a new program compiling the "What compiles" patterns, run in `golang:1.27.4` (digest `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, linux/amd64) on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H, shared machine. Result: `regexp.Compile("(")` returned `` error parsing regexp: missing closing ): `(` ``; `MustCompile("(")` panicked with `` regexp: Compile(`(`): error parsing regexp: missing closing ): `(` ``; 3,000 balanced `(…)` around `a` gave `expression nests too deeply: ` followed by the whole pattern in backticks; 3,000 `(` alone gave `missing closing ): ` followed by the whole pattern in backticks. [^rerun]
 - [Package regexp](https://pkg.go.dev/regexp) — Go team, Go 1.27. Rank 1. Backs: Summary; Catalog (RE2 syntax, linear time, `$1x`, `$$`, leftmost-first, `Longest`, concurrency, UTF-8). [^regexp-pkg]
 - [Package regexp/syntax](https://pkg.go.dev/regexp/syntax) — Go team, Go 1.27. Rank 1. Backs: Summary; Catalog (repeat limit, named groups, flags, ASCII classes, `\b`). [^syntax-pkg]
 

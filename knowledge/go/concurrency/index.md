@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: subtopic
 topic: go/concurrency
-last-updated: 2026-12-01
+last-updated: 2026-12-02
 ---
 
 # Go concurrency
@@ -18,7 +18,7 @@ Goroutines, channels and `select`; the `sync` and `sync/atomic` packages; `conte
 | [memory-model-and-data-races.md](memory-model-and-data-races.md) | concept | Happens-before, every synchronization edge, data races and DRF-SC (data-race-free programs are sequentially consistent), what racy programs and compilers may do, idioms that break, the race detector's use, options and cost | verified |
 | [patterns-and-goroutine-leaks.md](patterns-and-goroutine-leaks.md) | concept | Pipelines, fan-out/fan-in, bounded parallelism, semaphores, `errgroup` and a standard-library equivalent, finding leaks with the `goroutineleak` profile, `testing/synctest` | verified |
 | [errgroup-semaphore-and-singleflight.md](errgroup-semaphore-and-singleflight.md) | concept | `golang.org/x/sync` v0.25.0: `errgroup` (first error, `WithContext` cancel and cause, `SetLimit`/`TryGo`, panics not recovered), `semaphore.Weighted` (weights, first-in-first-out queue, context-aware `Acquire`), `singleflight` (`Do`/`DoChan`/`Forget`, the slow-call risk), and when the standard library is enough | verified |
-| [synchronization-deep-dive.md](synchronization-deep-dive.md) | deep-dive | Inside `Mutex` (normal and starvation modes, 1 ms threshold), `RWMutex`, `WaitGroup`, `Once`, `Cond`, channels and `select`, `sync.Map` and `sync.Pool`, atomics down to arm64 instructions; twelve measured examples (counters, read-mostly maps, lock wait, locks across I/O, lock-order deadlocks, broadcast, tiny tasks, buffers, rate limits, profiles, configuration swaps); a recipe per problem; synthesized into `go/best-practices/concurrency-and-synchronization.md` | verified |
+| [synchronization-deep-dive.md](synchronization-deep-dive.md) | deep-dive | Inside `Mutex` (normal and starvation modes, 1 ms threshold), `RWMutex`, `WaitGroup`, `Once`, `Cond`, channels and `select`, `sync.Map` and `sync.Pool`, atomics down to arm64 instructions; twelve measured examples (counters, read-mostly maps, a read-write crossover, lock wait, locks across I/O, lock-order deadlocks, broadcast, tiny tasks, buffers, rate limits, profiles, configuration swaps); a recipe per problem; synthesized into `go/best-practices/concurrency-and-synchronization.md` | verified |
 
 ## References
 - [Effective Go: Concurrency](https://go.dev/doc/effective_go#concurrency) — Go team, living. Backs: subtopic scope.

@@ -2,12 +2,12 @@
 schema: topic-index/v1
 kind: subtopic
 topic: go/standard-library
-last-updated: 2026-12-01
+last-updated: 2026-12-02
 ---
 
 # Go standard library essentials
 
-The standard-library APIs (application programming interfaces) most Go code touches, beyond the built-in types: iterators and range over functions (`iter`, and the iterator functions in `slices`, `maps`, `strings` and `bytes`), streams (`io`, `bufio`) and JSON, JavaScript Object Notation (`encoding/json`, and since Go 1.27 `encoding/json/v2` and `jsontext`), HTTP (Hypertext Transfer Protocol) servers and clients (`net/http`, `net/http/httptest`), formatted printing (`fmt`), logging (`log`, `log/slog`), random numbers and UUIDs, universally unique identifiers (`math/rand/v2`, `crypto/rand`, `uuid`), time and clocks (`time`), files and file systems (`os`, `io/fs`, `os.Root`), command-line programs (`flag`, `os/exec`, `os/signal`), templates (`text/template`, `html/template`), images (`image` and its sub-packages), CSV, XML and binary encodings, SQL databases (`database/sql`) and TCP and UDP sockets with deadlines (`net`). Behaviours marked with each doc's lab footnote were run on Go 1.27.4 in `go/lab-setup.md`; the rest are checked against the official docs. Not covered: `context` (see `go/concurrency/`), `testing` (see `go/tooling/`), cryptography beyond random numbers, third-party database drivers beyond the one used in the lab, and the many smaller packages.
+The standard-library APIs (application programming interfaces) most Go code touches, beyond the built-in types: iterators and range over functions (`iter`, and the iterator functions in `slices`, `maps`, `strings` and `bytes`), streams (`io`, `bufio`) and JSON, JavaScript Object Notation (`encoding/json`, and since Go 1.27 `encoding/json/v2` and `jsontext`), HTTP (Hypertext Transfer Protocol) servers and clients (`net/http`, `net/http/httptest`), formatted printing (`fmt`), logging (`log`, `log/slog`), random numbers and UUIDs, universally unique identifiers (`math/rand/v2`, `crypto/rand`, `uuid`), time and clocks (`time`), files and file systems (`os`, `io/fs`, `os.Root`), command-line programs (`flag`, `os/exec`, `os/signal`), templates (`text/template`, `html/template`), images (`image` and its sub-packages), CSV, XML and binary encodings, SQL databases (`database/sql`), TCP and UDP sockets with deadlines (`net`), regular expressions (`regexp`), and cryptography and TLS (`crypto/...`, `crypto/tls`, `crypto/x509`). Behaviours marked with each doc's lab footnote were run on Go 1.27.4 in `go/lab-setup.md`; the rest are checked against the official docs. Not covered: `context` (see `go/concurrency/`), `testing` (see `go/tooling/`), third-party database drivers beyond the one used in the lab, and the many smaller packages.
 
 ## Docs
 | Doc | Type | Summary | Status |

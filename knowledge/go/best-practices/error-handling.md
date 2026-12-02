@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: go/best-practices
 status: verified
-applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-11-30 and 2026-12-01, linux/arm64 in the golang:1.27.4 image", "errors.AsType: Go ≥ 1.26", "errcheck v1.30.0, staticcheck 2026.2.2 (v0.8.2)"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-11-30 and 2026-12-01, linux/arm64 in the golang:1.27.4 image; review re-run of 2026-12-02 on linux/amd64", "errors.AsType: Go ≥ 1.26", "errcheck v1.30.0, staticcheck 2026.2.2 (v0.8.2)"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [go, golang, best-practices, errors, error-wrapping, errcheck, staticcheck, io-eof, sentinel-errors, context, cancellation, panic, recover, regexp, custom-error-types]
 ranked-sources: true
 ---
@@ -44,9 +44,9 @@ How to read the **Applies** column: `always` (use it by default), `library` (onl
 ## Catalog
 | Id | Situation in the code | Practice | Applies | Evidence |
 |---|---|---|---|---|
-| `GB-E1` | Calls whose error result is ignored: `w.Flush()`, `enc.Encode(v)`, `defer f.Close()` on a written file, `err` reassigned before it is read | Check every error; run errcheck and staticcheck in CI (continuous integration) | always | Writing to `/dev/full` returned `nil` with the errors dropped and `no space left on device` when checked; errcheck and staticcheck named each line, `go vet` did not ✅[^lab] |
-| `GB-E2` | `fmt.Errorf("failed to …: %w", err)` at every layer, the same path repeated | Add only what the caller does not know, once per layer; `%w` at the end; lower-case, no final punctuation | always | Repetitive chain 182 bytes with the path three times; one fact per layer 101 bytes; both still matched `fs.ErrNotExist` ✅[^lab] |
-| `GB-E3` | `defer zw.Close()` on a gzip, zip, `bufio` or file writer you produced output with | Return the `Close` error (named result and a deferred check, or `errors.Join`) | always | With a 10-byte quota, the deferred-close version returned `nil` and left an unreadable file; the checked versions returned `quota exceeded` ✅[^lab] |
+| `GB-E1` | Calls whose error result is ignored: `w.Flush()`, `enc.Encode(v)`, `defer f.Close()` on a written file, `err` reassigned before it is read | Check every error; run errcheck and staticcheck in CI (continuous integration) | always | Writing to `/dev/full` returned `nil` with the errors dropped and `no space left on device` when checked; errcheck named the three dropped errors, staticcheck only the overwritten `err` (SA4006), `go vet` nothing ✅[^lab] |
+| `GB-E2` | `fmt.Errorf("failed to …: %w", err)` at every layer, the same path repeated | Add only what the caller does not know, once per layer; `%w` at the end; lower-case, no final punctuation | always | Repetitive chain 175 bytes with the path three times; one fact per layer 101 bytes; both still matched `fs.ErrNotExist` ✅[^lab] ✅[^rerun] |
+| `GB-E3` | `defer zw.Close()` on a gzip, zip or file writer you produced output with, or a dropped `Flush` error on a `bufio.Writer` | Return the `Close` (or `Flush`) error (named result and a deferred check, or `errors.Join`) | always | With a 10-byte quota, the deferred-close version returned `nil` and left an unreadable file; the checked versions returned `quota exceeded` ✅[^lab] |
 | `GB-E4` | An `io.Reader` or `fs.WalkDirFunc` that wraps `io.EOF`, `fs.SkipDir` or `fs.SkipAll` | Return control sentinels unwrapped | library | Wrapped `io.EOF`: `io.ReadAll` and `io.Copy` returned an error and `Scanner.Err()` was non-nil; wrapped `fs.SkipDir` aborted the walk ✅[^lab] |
 | `GB-E5` | Every error from an outbound call logged as a failure and alerted on | Classify with `errors.Is(err, context.Canceled)` and `context.DeadlineExceeded` before logging | service | Errors arrived wrapped in `*url.Error`: `==` was false, `errors.Is` true, for a deadline, a cancel and `Client.Timeout` ✅[^lab] |
 | `GB-E6` | `regexp.MustCompile`, `template.Must` and other `Must…` helpers on input that arrives at run time | `Must…` only for constants at package level; `Compile` and return the error for anything else | always | `MustCompile` on user input panicked the program; a bad constant pattern was reported by staticcheck SA1000 and failed `go test` at package initialization ✅[^lab] |
@@ -63,7 +63,7 @@ if err := w.Flush(); err != nil { return fmt.Errorf("flush report: %w", err) }
 _ = os.Remove(tmp) // best effort: the file may already be gone
 ```
 **Avoid:** `json.NewEncoder(w).Encode(r)`, `w.Flush()`, `return nil`.
-**Why:** errcheck reports every call whose returned error is neither assigned nor explicitly discarded with `_` ✅[^errcheck]; staticcheck SA4006 reports a value assigned to a variable that is overwritten before it is read ✅[^staticcheck].
+**Why:** errcheck reports calls whose returned error is neither assigned nor explicitly discarded with `_`, except a built-in list of standard-library calls that almost never fail, such as `fmt.Println` and `bytes.Buffer` writes (`-excludeonly` turns that list off) ✅[^errcheck] ✅[^errcheck-excludes]; staticcheck SA4006 reports a value assigned to a variable that is overwritten before it is read ✅[^staticcheck].
 **Evidence:** saving a report to `/dev/full` through `bufio` and `json`: the unchecked version returned `<nil>`; the checked one returned `flush report: write /dev/full: no space left on device`. `go vet ./...` reported nothing; `errcheck ./...` listed `defer f.Close()`, `json.NewEncoder(w).Encode(r)` and `w.Flush()` (exit 1); `errcheck -blank` also listed the deliberate `_ = os.Remove(tmp)`; staticcheck reported `this value of err is never used (SA4006)` and SA4017 for a discarded call without side effects ✅[^lab].
 **Exceptions:** an explicit `_ =` with a comment saying why the error does not matter; `Close` on a file you only read (see `go/standard-library/files-and-filesystems.md`).
 **Check it:** errcheck (pinned) or golangci-lint's `errcheck` linter in CI; wiring is in `go/best-practices/tooling-and-ci.md`.
@@ -76,7 +76,7 @@ return fmt.Errorf("load settings for tenant %q: %w", tenant, err) // the path is
 ```
 **Avoid:** `fmt.Errorf("failed to load settings from %s: %w", path, err)` above a layer that also says `failed to read file %s`.
 **Why:** each layer prefixes its own context, so a message that repeats what the wrapped error says grows with every layer; staticcheck ST1005 follows the Go Code Review Comments rule that error strings are not capitalized and do not end with punctuation, because they are usually printed after other context ✅[^staticcheck].
-**Evidence:** the repetitive chain was `failed to start server: failed to load settings from /etc/app/settings.json: failed to read file /etc/app/settings.json: open /etc/app/settings.json: no such file or directory` (182 bytes, the path three times); one fact per layer gave `start server: load settings for tenant "t-42": open /etc/app/settings.json: no such file or directory` (101 bytes); both matched `fs.ErrNotExist`. With `%w` at the front, the message read backwards: `open settings.json: no such file or directory: load settings: start server`. staticcheck flagged `errors.New("Config file missing.")` twice under ST1005 (capital letter, final period) and `fmt.Errorf("Failed to load config: %w", err)` once ✅[^lab].
+**Evidence:** the repetitive chain was `failed to start server: failed to load settings from /etc/app/settings.json: failed to read file /etc/app/settings.json: open /etc/app/settings.json: no such file or directory` (175 bytes in a re-run ✅[^rerun], the path three times); one fact per layer gave `start server: load settings for tenant "t-42": open /etc/app/settings.json: no such file or directory` (101 bytes); both matched `fs.ErrNotExist`. With `%w` at the front, the message read backwards: `open settings.json: no such file or directory: load settings: start server`. staticcheck flagged `errors.New("Config file missing.")` twice under ST1005 (capital letter, final period) and `fmt.Errorf("Failed to load config: %w", err)` once ✅[^lab].
 **Exceptions:** an error that leaves your process (an API response) needs a message written for that audience, not the wrapped chain.
 **Check it:** staticcheck ST1005; read one full error from a log and count repeats.
 **Mechanism:** `go/errors/errors-and-wrapping.md`.
@@ -95,7 +95,7 @@ func writeGzip(w io.Writer, data []byte) (err error) {
 	return err
 }
 ```
-**Why:** for compressors and buffered writers, `Close` writes the last block and the footer; a dropped `Close` error means the output may be incomplete while the function says it succeeded.
+**Why:** for compressors, `Close` writes the last block and the footer; a `bufio.Writer` has no `Close`, and its buffered bytes reach the underlying writer only through `Flush` ✅[^bufio-pkg]. A dropped `Close` or `Flush` error means the output may be incomplete while the function says it succeeded.
 **Evidence:** 1,000 bytes gzipped into a sink with a 10-byte quota: `defer zw.Close()` returned `<nil>`, the sink held 10 bytes, and reading back failed with `unexpected EOF`; the named-result version returned `close gzip: sink: quota exceeded`; the `errors.Join(write, close)` version returned `sink: quota exceeded`. With a 1 MiB quota all three wrote 50 bytes that read back as 1,000. errcheck flagged the `defer zw.Close()` line; staticcheck did not ✅[^lab].
 **Exceptions:** readers: their `Close` error rarely matters.
 **Check it:** errcheck reports `defer x.Close()`; review every deferred `Close` on a writer.
@@ -117,7 +117,7 @@ switch {
 case errors.Is(err, context.Canceled):
 	return err // the caller gave up: not a failure, do not alert
 case errors.Is(err, context.DeadlineExceeded):
-	metrics.Timeouts.Inc(); return err // maybe retry, see GB-O8
+	metrics.Timeouts.Inc(); return err // maybe retry: GB-O8 in go/best-practices/services-and-operations.md
 default:
 	logger.Error("fetch price", "err", err); return err
 }
@@ -131,7 +131,7 @@ default:
 ### `GB-E6` `Must…` only for constants at package level
 **Prefer:** `var orderRE = regexp.MustCompile(`^ord-[0-9]{6}$`)` at package level; `re, err := regexp.Compile(userFilter)` with the error returned for run-time patterns.
 **Why:** `MustCompile` panics if the expression cannot be parsed, and exists to simplify the safe initialization of global variables ✅[^regexp-pkg]; a bad constant then fails at start-up, where it is cheap to find.
-**Evidence:** `Compile` on the user pattern `ord-(` returned `missing closing ): ``ord-(```; `MustCompile` on it panicked and the program exited with status 2. A package-level constant with a missing parenthesis was reported by staticcheck as `SA1000` before running, and `go test ./bad` failed with the panic in `lab/bad.init()` ✅[^lab].
+**Evidence:** `Compile` on the user pattern `ord-(` returned `` error parsing regexp: missing closing ): `ord-(` `` ✅[^rerun]; `MustCompile` on it panicked and the program exited with status 2. A package-level constant with a missing parenthesis was reported by staticcheck as `SA1000` before running, and `go test ./bad` failed with the panic in `lab/bad.init()` ✅[^lab].
 **Exceptions:** tests, where a panic is a test failure.
 **Check it:** staticcheck SA1000 (invalid regular expressions); search for `Must` calls inside functions.
 **Mechanism:** `go/errors/panic-and-recover.md`.
@@ -160,7 +160,7 @@ func (e *QueryError) Unwrap() error { return e.Err }
 
 if qe, ok := errors.AsType[*QueryError](err); ok { … }
 ```
-**Why:** `errors.Is` and `errors.As` follow the chain only through `Unwrap` methods ✅[^errors-pkg]; `As` matches the exact type in the chain, so a value-receiver type stored as a pointer (or the reverse) is missed.
+**Why:** `errors.Is` and `errors.As` follow the chain only through `Unwrap` methods ✅[^errors-pkg]; `As` matches an error whose concrete value is assignable to the target's type ✅[^errors-pkg], which for a struct or pointer target means the identical type, so a value-receiver type stored as a pointer (or the reverse) is missed.
 **Evidence:** a type holding a cause without `Unwrap`: `errors.Is(err, fs.ErrNotExist)` false; with `Unwrap`: true. Value receiver, `error` holding `*RangeError`, target `RangeError`: `errors.As` false; the reverse also false. A function returning `*QuotaError` assigned to `error` with no problem: `err != nil` was true, and staticcheck reported `this comparison is always true (SA4023)`. Passing a non-pointer to `errors.As` failed `go vet` (`errorsas`) and therefore `go test`. `errors.AsType[QuotaError]` with a pointer-receiver `Error` did not compile: `QuotaError does not satisfy error (method Error has pointer receiver)` ✅[^lab].
 **Exceptions:** small comparable error values used as sentinels (`errors.New`) need no type at all.
 **Check it:** `go vet` (`errorsas`) and staticcheck SA4023 in CI.
@@ -169,23 +169,26 @@ if qe, ok := errors.AsType[*QueryError](err); ok { … }
 ## Takeaways
 - Check every error, and run errcheck and staticcheck in CI: `go vet` does not report dropped errors. [rule-candidate]
 - Return the `Close` error of every writer you produced output with. [rule-candidate]
-- Never wrap `io.EOF`, `fs.SkipDir`, `fs.SkipAll` or `http.ErrAbortHandler`. [rule-candidate]
+- Return `io.EOF` from `Read` methods and `fs.SkipDir` or `fs.SkipAll` from `WalkDir` callbacks unwrapped, and panic with `http.ErrAbortHandler` itself. [rule-candidate]
 - Classify `context.Canceled` and `DeadlineExceeded` with `errors.Is` before logging an error as a failure. [rule-candidate]
 - Add one fact per wrapping layer; keep `Must…` for package-level constants; log `debug.Stack()` when recovering.
 - Give wrapping error types `Unwrap` and pointer receivers, and match them with `errors.AsType[*T]`.
 
 ## Verification status
-- Verified: 32 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 38 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-11-30 and 2026-12-01, with errcheck v1.30.0 and staticcheck 2026.2.2 (v0.8.2) installed through the module proxy; the `==` comparisons were read with `grep` in `/usr/local/go/src/io/io.go`, `bufio/scan.go` and `io/fs/walk.go` of that image. [^lab]
-- [Package errors](https://pkg.go.dev/errors) — Go team, Go 1.27. Rank 1. Backs: `GB-E8`. [^errors-pkg]
+- Review re-run on 2026-12-02 — Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H, image `golang:1.27.4` (digest `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, `go version go1.27.4 linux/amd64`), `--network none`: (1) the three wrapping layers of `GB-E2` printed `failed to start server: failed to load settings from /etc/app/settings.json: failed to read file /etc/app/settings.json: open /etc/app/settings.json: no such file or directory (175 bytes, ErrNotExist=true)`, and the one-fact chain 101 bytes with `ErrNotExist=true`; `wc -c` on the two strings as quoted in `GB-E2` gave 175 and 101; (2) `regexp.Compile("ord-(")` returned `` error parsing regexp: missing closing ): `ord-(` ``; (3) `grep '^func (b \*Writer)' bufio/bufio.go` in the image listed `Size`, `Reset`, `Flush`, `Available`, `AvailableBuffer`, `Buffered`, `Write`, `WriteByte`, `WriteRune`, `WriteString` and `ReadFrom`, and no `Close`. [^rerun]
+- [Package errors](https://pkg.go.dev/errors) — Go team, Go 1.27. Rank 1. Backs: `GB-E8` (chain through `Unwrap`; `As` matches a concrete value assignable to the target). [^errors-pkg]
 - [Package io](https://pkg.go.dev/io) — Go team, Go 1.27. Rank 1. Backs: Summary, `GB-E4` (`Read` must return `EOF` itself). [^io-pkg]
+- [Package bufio](https://pkg.go.dev/bufio) — Go team, Go 1.27. Rank 1. Backs: `GB-E3` (`Writer.Flush` forwards buffered data; `Writer` has no `Close`). [^bufio-pkg]
 - [Package net/http](https://pkg.go.dev/net/http) — Go team, Go 1.27. Rank 1. Backs: `GB-E4` (`ErrAbortHandler`). [^http-pkg]
 - [Package context](https://pkg.go.dev/context) — Go team, Go 1.27. Rank 1. Backs: `GB-E5`. [^context-pkg]
 - [Package regexp](https://pkg.go.dev/regexp) — Go team, Go 1.27. Rank 1. Backs: `GB-E6`. [^regexp-pkg]
 - [Package runtime/debug](https://pkg.go.dev/runtime/debug) — Go team, Go 1.27. Rank 1. Backs: `GB-E7`. [^debug-pkg]
-- [errcheck README.md at v1.30.0](https://github.com/kisielk/errcheck/blob/v1.30.0/README.md) — errcheck project, v1.30.0. Rank 1. Backs: `GB-E1`. [^errcheck]
+- [errcheck README.md at v1.30.0](https://github.com/kisielk/errcheck/blob/v1.30.0/README.md) — errcheck project, v1.30.0. Rank 1. Backs: `GB-E1` (checked calls, the built-in exclude list, `-excludeonly`). [^errcheck]
+- [errcheck/excludes.go at v1.30.0](https://github.com/kisielk/errcheck/blob/v1.30.0/errcheck/excludes.go) — errcheck project, v1.30.0. Rank 1. Backs: `GB-E1` (`DefaultExcludedSymbols` lists `fmt.Println` and the `Write` methods of `bytes.Buffer`). [^errcheck-excludes]
 - [Checks](https://staticcheck.dev/docs/checks/) — Staticcheck project, living. Rank 1. Backs: `GB-E1` (SA4006), `GB-E2` (ST1005). [^staticcheck]
 
 ## Related

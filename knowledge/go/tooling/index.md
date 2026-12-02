@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: subtopic
 topic: go/tooling
-last-updated: 2026-12-01
+last-updated: 2026-12-02
 ---
 
 # Go tooling: testing, debugging, vulnerability scanning and the go command
@@ -15,7 +15,7 @@ Testing Go code with `go test` and the `testing` package — table-driven tests 
 | [testing-benchmarks-and-fuzzing.md](testing-benchmarks-and-fuzzing.md) | concept | `go test` end to end in Go 1.27.4: `t.Error` vs `t.Fatal`, subtests and `t.Parallel`, cleanup order and `t.Context`, examples, `b.Loop` vs `b.N` (dead-code elimination measured), a fuzz run that finds a UTF-8 (Unicode byte encoding) bug, coverage, caching and vet, and comparing benchmark runs with benchstat | verified |
 | [debugging-with-delve.md](debugging-with-delve.md) | how-to | Install Delve v1.27.2, script `dlv debug` and `dlv test` sessions, attach through ptrace in Docker, and read `GOTRACEBACK=crash` core dumps with `dlv core` | verified |
 | [vulnerability-scanning-with-govulncheck.md](vulnerability-scanning-with-govulncheck.md) | how-to | Find known vulnerabilities with govulncheck v1.10.0: database entries, symbol, package and module levels, JSON and binary modes, exit codes, and fixing by upgrading | verified |
-| [go-command-and-build-reference.md](go-command-and-build-reference.md) | reference | Subcommands, shared build flags, environment variables, build constraints and file suffixes, `//go:embed`/`generate`/`debug`/`fix inline` and compiler directives, the 35 vet analyzers and 26 fix modernizers of Go 1.27.4 | verified |
+| [go-command-and-build-reference.md](go-command-and-build-reference.md) | reference | Subcommands, shared build flags, environment variables, build constraints and file suffixes, `//go:embed`/`generate`/`debug`/`fix inline` and compiler directives, the 35 vet analyzers and the 26 `go fix` fixers (mostly modernizers) of Go 1.27.4 | verified |
 | [static-analysis-and-linters.md](static-analysis-and-linters.md) | concept | The `go/analysis` framework (Analyzer, Pass, Facts, suggested fixes, drivers), the 35 `go vet` analyzers against the 11 `go test` runs and the 26 `go fix` fixers in Go 1.27.4, staticcheck and golangci-lint v2 defaults and suppressions, generated files and build tags, and a custom analyzer run through `go vet -vettool` and `go fix -fixtool` | verified |
 
 ## References

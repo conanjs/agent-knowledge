@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: go/best-practices
 status: verified
-applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-12-01, linux/arm64 in the golang:1.27.4 image", "VCS (version control system) version stamping in go build: Go ≥ 1.24; container-aware GOMAXPROCS: Go ≥ 1.25 with go line ≥ 1.25", "Docker CPU and memory limits through cgroup v2"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-12-01, linux/arm64 in the golang:1.27.4 image", "VCS (version control system) version stamping in go build: Go ≥ 1.24; container-aware GOMAXPROCS: Go ≥ 1.25 with go line ≥ 1.25; client drain of unread HTTP/1 response bodies on Close: Go ≥ 1.27", "Docker CPU and memory limits through cgroup v2", "review re-run 2026-12-02: golang:1.27.4, linux/amd64 container on an Intel i7-10750H, shared host; goroutine counts and shutdown order only"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [go, golang, best-practices, services, net-http, http-client, transport, connection-reuse, pprof, expvar, readiness, graceful-shutdown, retries, backoff, buildinfo, gomemlimit, gomaxprocs, responsecontroller, timeouts]
 ranked-sources: true
 ---
@@ -13,7 +13,7 @@ ranked-sources: true
 # Go best practices: services and operations
 
 ## Summary
-**TL;DR:** Twelve practices for Go programs that run as long-lived network services, each run in Go 1.27.4. A new `http.Transport` per request opened 100 connections and left 300 goroutines behind for 100 requests, where one shared client used 1 connection ✅[^lab]; importing `net/http/pprof` and `expvar` on the public `DefaultServeMux` served the process's command line, secret included, to anyone ✅[^lab]; and closing the database before `Server.Shutdown` turned an in-flight request into a 500 ✅[^lab].
+**TL;DR:** Twelve practices for Go programs that run as long-lived network services, each run in Go 1.27.4. A new `http.Transport` per request opened 100 connections and left 300 goroutines behind for 100 requests (200 in the client, 100 in the in-process test server), where one shared client used 1 connection ✅[^lab] ✅[^rerun]; importing `net/http/pprof` and `expvar` on the public `DefaultServeMux` served the process's command line, secret included, to anyone ✅[^lab]; and closing the database before `Server.Shutdown` turned an in-flight request into a 500 ✅[^lab].
 **Use this when:** you write or review an HTTP service or client in Go: connection reuse, debug endpoints, health checks, shutdown, retries, version reporting, container limits, middleware and handler time limits.
 **Not this doc:** server timeouts, `http.DefaultClient`, closing bodies, request contexts and the `Shutdown` API → `go/standard-library/net-http.md`; signals and `NotifyContext` → `go/standard-library/command-line-programs.md`; logging → `go/standard-library/log-and-slog.md`; container-aware `GOMAXPROCS` and `GOMEMLIMIT` measured → `go/runtime/scheduler-and-goroutine-stacks.md` and `go/runtime/memory-allocation-and-gc.md`; probe semantics → `kubernetes/workloads/pod-lifecycle-and-probes.md`; request-size limits and cross-origin protection → `go/best-practices/security.md`.
 
@@ -49,12 +49,12 @@ How to read the **Applies** column: `always` (the better form is as clear as the
 ## Catalog
 | Id | Situation in the code | Practice | Applies | Evidence |
 |---|---|---|---|---|
-| `GB-O1` | `&http.Transport{}` or `DefaultTransport.Clone()` created inside a request function | One `http.Client` with one `Transport` per process (or per upstream), shared by all goroutines | always | 100 requests: 1 connection with a shared client; 100 connections and 300 extra goroutines with a Transport per request ✅[^lab] |
-| `GB-O2` | `resp.Body.Close()` without reading, or a capped drain, on large or streamed responses | Read to EOF (or `io.Copy(io.Discard, …)`) before `Close` when you want the connection back | hot path | 1 MiB body closed unread or drained to 64 KiB: 20 new connections in 20 requests; fully drained: 1 ✅[^lab] |
+| `GB-O1` | `&http.Transport{}` or `DefaultTransport.Clone()` created inside a request function | One `http.Client` with one `Transport` per process (or per upstream), shared by all goroutines | always | 100 requests: 1 connection with a shared client; 100 connections and 300 extra goroutines (200 client, 100 in-process test server) with a Transport per request ✅[^lab] ✅[^rerun] |
+| `GB-O2` | `resp.Body.Close()` without reading, or a capped drain, on large or streamed responses | Read to EOF (or `io.Copy(io.Discard, …)`) before `Close` when you want the connection back | check version | 1 MiB body closed unread or drained to 64 KiB: 20 new connections in 20 requests; fully drained: 1 ✅[^lab] |
 | `GB-O3` | A custom transport written as `&http.Transport{…}` | Start from `http.DefaultTransport.(*http.Transport).Clone()` and change fields | always | `&http.Transport{}` had no proxy, no dial or TLS timeouts and no HTTP/2 attempt; the clone kept all of them and reached a host only the proxy could ✅[^lab] |
 | `GB-O4` | Fan-out of many concurrent requests to one host with the default Transport | Raise `MaxIdleConnsPerHost` to the expected concurrency | service | 50 concurrent requests × 5 rounds: 242 connections and 240 TIME-WAIT sockets with the default of 2; 50 and 0 with 50 ✅[^lab] |
 | `GB-O5` | `import _ "net/http/pprof"` or `_ "expvar"` in a server that listens on `DefaultServeMux` | Serve the public API on your own `ServeMux`; mount pprof and expvar on a separate listener bound to `127.0.0.1` | always | On `DefaultServeMux`, `/debug/pprof/cmdline` and `/debug/vars` returned the command line with its secret; on an own mux both returned 404 ✅[^lab] |
-| `GB-O6` | One `/health` endpoint, and shutdown that stops listening at once on `SIGTERM` | Separate liveness and readiness; on `SIGTERM` turn readiness to 503, keep serving for a grace period, then `Shutdown` | service | Readiness answered 503 within 40 to 70 ms of `SIGTERM` while liveness stayed 200; the in-flight request finished with 200 and new ones were refused after `Shutdown` ✅[^lab] |
+| `GB-O6` | One `/health` endpoint, and shutdown that stops listening at once on `SIGTERM` | Separate liveness and readiness; on `SIGTERM` turn readiness to 503, keep serving for a grace period, then `Shutdown` | service | Readiness answered 503 from the first probe after `SIGTERM` while liveness stayed 200; the in-flight request finished with 200 and new ones were refused after `Shutdown` ✅[^lab] |
 | `GB-O7` | Deferred `db.Close()` that runs before the server has drained | Shut down in reverse order of start-up: server first, then its dependencies | service | Closing the database first: the in-flight request failed with `sql: database is closed` and a 500; server first: 200 ✅[^lab] |
 | `GB-O8` | A retry loop around any request, with fixed sleeps | Retry only idempotent requests or requests the server can deduplicate, with capped exponential backoff and full jitter, inside the caller's deadline | service | A `POST` without a deduplication key was sent once; `GET`, `PUT` and a keyed `POST` succeeded on the third attempt; a retry that would pass the deadline was not started ✅[^lab] |
 | `GB-O9` | A hand-maintained version string, or none, in logs and `/version` | Read `runtime/debug.ReadBuildInfo()` at start-up and log the module version, `vcs.revision` and `vcs.modified` | check version | `go build` at tag `v1.2.3` reported `v1.2.3`, an edit `v1.2.3+dirty`, one commit later a pseudo-version; `go run` reported `(devel)` ✅[^lab] |
@@ -74,7 +74,7 @@ var api = &http.Client{
 ```
 **Avoid:** `client := &http.Client{Transport: &http.Transport{}}` inside a handler or a call helper.
 **Why:** the Transport caches connections, so Transports and Clients should be reused instead of created as needed; both are safe for concurrent use ✅[^http-pkg].
-**Evidence:** 100 sequential GETs, three runs each: a shared client opened 1 connection; a new `http.Client{}` per request also 1, because a nil `Transport` means the shared `DefaultTransport`; a new `&http.Transport{}` or `DefaultTransport.Clone()` per request opened 100 connections, all still open after the loop, and added 300 goroutines ✅[^lab].
+**Evidence:** 100 sequential GETs, three runs each: a shared client opened 1 connection; a new `http.Client{}` per request also 1, because a nil `Transport` means the shared `DefaultTransport`; a new `&http.Transport{}` or `DefaultTransport.Clone()` per request opened 100 connections, all still open after the loop, and added 300 goroutines ✅[^lab]: 200 of them in the client, a read and a write goroutine per open connection ✅[^transport-src], and 100 in the `httptest` server running in the same process; a client-only process added 200 ✅[^rerun].
 **Exceptions:** a few calls in a short-lived command; clients for different upstreams with different settings (one each, still created once).
 **Check it:** `runtime.NumGoroutine()` or the goroutine profile grows with request count; search for `http.Transport{` and `.Clone()` outside initialization code.
 **Mechanism:** `go/standard-library/net-http.md`.
@@ -87,7 +87,7 @@ defer func() {
 	resp.Body.Close()
 }()
 ```
-**Why:** if the body is not both read to EOF and closed, the Transport may not be able to reuse the connection; when a body is closed, the Transport itself tries to read the rest asynchronously, up to a conservative limit ✅[^http-pkg].
+**Why:** if the body is not both read to EOF and closed, the Transport may not be able to reuse the connection; since Go 1.27, closing an HTTP/1 body makes the Transport read the rest itself, asynchronously, up to a conservative limit ✅[^http-pkg] ✅[^go127]. In the go1.27.4 source that limit is 256 KiB read within 50 ms, and a body whose `Content-Length` is above 256 KiB is not drained at all ✅[^transport-src]; the Go 1.27 release notes list the drain as new, so before Go 1.27 `Close` did not drain ✅[^go127]; in the go1.26.11 source a body closed before `EOF` takes its connection out of reuse, so only a body read to EOF gave its connection back ✅[^transport-src-126]. The table below ran on Go 1.27.4.
 **Evidence:** 20 sequential GETs per row, three runs ✅[^lab]:
 
 | Body | Close unread | Drain to EOF | Drain at most 64 KiB |
@@ -121,7 +121,7 @@ func newTransport() *http.Transport {
 **Evidence:** 50 concurrent requests to one host, 5 rounds, three runs: default — connections per round 50, 48, 48, 48, 48 (242 in total) and 240 sockets left in TIME-WAIT; `MaxIdleConnsPerHost = 50` — 50, then 0 per round, and no TIME-WAIT sockets ✅[^lab].
 **Exceptions:** many hosts with low traffic each; a server that limits connections per client (then set `MaxConnsPerHost` too).
 **Check it:** connection counts on the server, or `ss -tan state time-wait` on the client.
-**Mechanism:** `go/standard-library/tcp-udp-and-deadlines.md`.
+**Mechanism:** `go/standard-library/net-http.md` (connection reuse by the Transport); `linux/networking/tcp-connection-lifecycle.md` (`TIME-WAIT`).
 
 ### `GB-O5` Keep debug handlers off the public listener
 **Prefer:**
@@ -168,11 +168,11 @@ srv := newServer(db)
 srv.Shutdown(shutdownCtx) // 1. stop taking work, drain requests
 db.Close()                // 2. then close what requests used
 ```
-**Avoid:** `defer db.Close()` in `main` above a `Shutdown` that runs later, or closing pools from a signal handler.
+**Avoid:** returning from `main` when `ListenAndServe` returns, or closing pools from a signal handler: `ListenAndServe` returns `ErrServerClosed` as soon as `Shutdown` starts, so a deferred `db.Close()` then runs while requests are still in flight ✅[^http-pkg]. In a re-run on a shared machine, `Serve` returned `http: Server closed` before the in-flight request got its 200, and `Shutdown` returned only after that ✅[^rerun].
 **Why:** `Shutdown` waits for active connections to return to idle ✅[^http-pkg], so handlers still use the database until it returns; a dependency closed earlier fails those requests.
 **Evidence:** with a request in flight: database closed first — at 60 ms `db.Close: <nil>`, at 210 ms the handler logged `query failed: sql: database is closed` and the client got `500 "internal error"`; server first — `Shutdown` returned after the request, then `db.Close`, and the client got `200 "order total 42"`. Three runs, same results ✅[^lab].
 **Exceptions:** none.
-**Check it:** read `main`: deferred closes run in reverse order of their `defer` lines, so `defer db.Close()` must come before (above) the code that waits for `Shutdown`.
+**Check it:** read `main`: it must block until `Shutdown` has returned (call it synchronously, or wait on a channel the shutdown goroutine closes) before any `db.Close()`, deferred or not, can run; deferred calls run in reverse order of their `defer` lines, so when that wait is itself deferred, `defer db.Close()` must come before (above) it.
 **Mechanism:** `go/fundamentals/control-flow-and-functions.md` (`defer` order).
 
 ### `GB-O8` Retry only what is safe to repeat, with jitter, within the deadline
@@ -253,17 +253,20 @@ if err := rc.Flush(); err != nil { … }
 - Give `ResponseWriter` wrappers an `Unwrap` method, and bound handler work with context deadlines, not `WriteTimeout` alone.
 
 ## Verification status
-- Verified: 48 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 58 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-12-01, most programs three times; servers and clients ran in one container, with Docker `--cpus`/`--memory` for the container-limit runs. [^lab]
+- Review re-run, 2026-12-02 — new programs (100 GETs with a new `&http.Transport{}` per request, once with the `httptest` server in the same process and once against a server in a separate process; `Server.Serve` with a 300 ms handler and `Shutdown` called after 50 ms) run in `golang:1.27.4` (digest `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, linux/amd64) on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H, shared machine; order of events only, timings not compared. Result: server in-process `server conns=100 goroutines +299` and `+300` (two Transport kinds), client-only process `goroutines +200`; `Serve returned http: Server closed`, then `client got 200`, then `Shutdown returned <nil>`. A verification re-run the same day, same image and machine, gave `+300` for both Transport kinds in two runs, `+200` client-only, and the same shutdown order. [^rerun]
 - [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110) — IETF, 2022. Rank 1. Backs: `GB-O8` (idempotent methods; automatic repetition after a communication failure). [^rfc9110]
-- [Package net/http](https://pkg.go.dev/net/http) — Go team, Go 1.27. Rank 1. Backs: `GB-O1` to `GB-O6`, `GB-O11`, `GB-O12`. [^http-pkg]
-- [net/http/transport.go at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/net/http/transport.go) — Go team, 2026. Rank 1. Backs: `GB-O4` (`DefaultMaxIdleConnsPerHost = 2`). [^transport-src]
+- [Package net/http](https://pkg.go.dev/net/http) — Go team, Go 1.27. Rank 1. Backs: `GB-O1` to `GB-O7`, `GB-O11`, `GB-O12`. [^http-pkg]
+- [net/http/transport.go at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/net/http/transport.go) — Go team, 2026. Rank 1. Backs: `GB-O1` (`go pconn.readLoop()` and `go pconn.writeLoop()` per connection); `GB-O2` (`maxPostCloseReadBytes = 256 << 10`, `maxPostCloseReadTime = 50 * time.Millisecond`, no drain when `ContentLength` is larger); `GB-O4` (`DefaultMaxIdleConnsPerHost = 2`). [^transport-src]
+- [net/http/transport.go at go1.26.11](https://github.com/golang/go/blob/go1.26.11/src/net/http/transport.go) — Go team, 2026. Rank 1. Backs: `GB-O2` (before Go 1.27: `Close` before `EOF` calls `earlyCloseFn`, which sends `false` on `waitForBodyRead`, so `alive` becomes false and the connection is not put back as idle). [^transport-src-126]
 - [Package net/http/pprof](https://pkg.go.dev/net/http/pprof) — Go team, Go 1.27. Rank 1. Backs: `GB-O5`. [^pprof-pkg]
 - [Package expvar](https://pkg.go.dev/expvar) — Go team, Go 1.27. Rank 1. Backs: `GB-O5` (`cmdline`, `memstats`). [^expvar-pkg]
 - [Package runtime/debug](https://pkg.go.dev/runtime/debug) — Go team, Go 1.27. Rank 1. Backs: `GB-O9`, `GB-O10`. [^debug-pkg]
 - [Go 1.24 Release Notes](https://go.dev/doc/go1.24) — Go team, 2025. Rank 1. Backs: `GB-O9` (VCS version, `+dirty`, `-buildvcs=false`). [^go124]
+- [Go 1.27 Release Notes](https://go.dev/doc/go1.27) — Go team, 2026. Rank 1. Backs: `GB-O2` (HTTP/1 `Response.Body` now drains unread content on close, up to a conservative limit). [^go127]
 - [Exponential Backoff and Jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/) — Marc Brooker, AWS Architecture Blog, 2015. Rank 4. Backs: `GB-O8` ("full jitter"). [^aws-jitter]
 
 ## Related

@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: go/best-practices
 status: verified
-applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-12-01, linux/arm64 in the golang:1.27.4 image", "go build -cover for programs: Go ≥ 1.20; -shuffle: Go ≥ 1.17; iotest.ErrReader and TestReader: Go ≥ 1.16", "github.com/google/go-cmp v0.7.0"]
-last-verified: 2026-12-01
-last-updated: 2026-12-01
+applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-12-01, linux/arm64 in the golang:1.27.4 image; review re-run of 2026-12-02, linux/amd64", "go build -cover for programs: Go ≥ 1.20; -shuffle: Go ≥ 1.17; iotest.ErrReader and TestReader: Go ≥ 1.16", "github.com/google/go-cmp v0.7.0"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [go, golang, best-practices, testing, t-helper, go-cmp, deepequal, golden-files, testdata, shuffle, coverage, gocoverdir, iotest, testing-short]
 ranked-sources: true
 ---
@@ -66,7 +66,7 @@ func checkTotal(t *testing.T, got, want int) {
 **Why:** `Helper` marks the calling function as a test helper, and that function is skipped when file and line information is printed ✅[^testing-pkg].
 **Evidence:** the same failing check called from two tests: without `t.Helper()` the report was `helper_test.go:7: got 2, want 3`, the line inside the helper; with it, `helper_test.go:25: got 2, want 3`, the failing call in the test ✅[^lab].
 **Exceptions:** none.
-**Check it:** every function that takes `*testing.T` and calls `Error`/`Fatal` starts with `t.Helper()`.
+**Check it:** every helper (any function other than a `TestXxx` function or a `t.Run` body) that takes `*testing.T` and calls `Error`/`Fatal` starts with `t.Helper()`.
 **Mechanism:** `go/tooling/testing-benchmarks-and-fuzzing.md`.
 
 ### `GB-T2` Compare with `cmp.Diff`, not `reflect.DeepEqual`
@@ -76,8 +76,8 @@ if diff := cmp.Diff(want, got, cmpopts.EquateEmpty()); diff != "" {
 	t.Errorf("Load() mismatch (-want +got):\n%s", diff)
 }
 ```
-**Why:** `cmp` uses a type's `Equal` method when it has one (so `time.Time` values compare by instant), and it panics on unexported fields unless an option says how to treat them ✅[^cmp-pkg]; `reflect.DeepEqual` compares fields byte by byte and reports only true or false.
-**Evidence:** go-cmp v0.7.0: a nil slice against an empty one — `DeepEqual` false, `cmp.Equal` false, with `cmpopts.EquateEmpty()` true; an `Order` with `time.Now()` against the same order after a JSON round trip — `DeepEqual` false (the round trip drops the monotonic reading), `cmp.Equal` true, `time.Equal` true; a one-element difference — `DeepEqual` printed only `false`, `cmp.Diff` printed the struct with `- "pen"` and `+ "pencil"`; a struct with an unexported field — `cmp.Equal` panicked, and with `cmp.AllowUnexported` compared it ✅[^lab].
+**Why:** `cmp` uses a type's `Equal` method when it has one (so `time.Time` values compare by instant), and it panics on unexported fields unless an option says how to treat them ✅[^cmp-pkg]; `reflect.DeepEqual` compares values recursively by fixed rules for each kind (pointers by the values they point to, numbers with `==`, so a floating-point `NaN` is not equal to itself) ✅[^reflect-pkg] and reports only true or false.
+**Evidence:** go-cmp v0.7.0: a nil slice against an empty one — `DeepEqual` false, `cmp.Equal` false, with `cmpopts.EquateEmpty()` true; an `Order` with `time.Now()` against the same order after a JSON round trip — `DeepEqual` false (the round trip drops the monotonic reading; with the container's local time zone UTC, it also turned the `Local` location into `UTC`, so removing only the monotonic reading with `Round(0)` still gave false, and `Round(0).UTC()` gave true ✅[^rerun]; with `TZ=Europe/Berlin` the location stayed `time.Local`, `Round(0)` alone gave true and `Round(0).UTC()` false ✅[^rerun]), `cmp.Equal` true, `time.Equal` true; a one-element difference — `DeepEqual` printed only `false`, `cmp.Diff` printed the struct with `- "pen"` and `+ "pencil"`; a struct with an unexported field — `cmp.Equal` panicked, and with `cmp.AllowUnexported` compared it ✅[^lab].
 **Exceptions:** packages that may not import third-party modules: write a small field-by-field comparison with a clear message instead.
 **Check it:** search tests for `reflect.DeepEqual`.
 **Mechanism:** `go/standard-library/time-and-clocks.md` (`==` versus `Equal` for times).
@@ -88,8 +88,15 @@ if diff := cmp.Diff(want, got, cmpopts.EquateEmpty()); diff != "" {
 var update = flag.Bool("update", false, "rewrite testdata/*.golden")
 
 path := filepath.Join("testdata", t.Name()+".golden")
-if *update { os.WriteFile(path, []byte(got), 0o644) }
-want, _ := os.ReadFile(path)
+if *update {
+	if err := os.WriteFile(path, []byte(got), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+want, err := os.ReadFile(path)
+if err != nil {
+	t.Fatal(err)
+}
 ```
 **Why:** the `go` command ignores directories named `testdata` when matching package patterns, so `./...` does not match `./testdata/foo` ✅[^lab]; test data there is never compiled.
 **Evidence:** a `golden/testdata/notapkg/x.go` holding invalid Go: `go list ./...` listed seven packages without it and `go vet ./...` passed. The first run failed with `open testdata/TestRender.golden: no such file or directory`; `go test ./golden -update` wrote the file; the next run passed; changing a format width from `%3d` to `%4d` failed with `-"BOOK-1     2\nPEN-22    10\n"` and `+"BOOK-1      2\nPEN-22     10\n"` ✅[^lab].
@@ -109,12 +116,13 @@ want, _ := os.ReadFile(path)
 **Prefer:**
 ```console
 $ go build -cover -o app ./cmd/app
+$ mkdir -p covdata
 $ GOCOVERDIR=covdata ./app …            # run the end-to-end suite
 $ go tool covdata percent -i=covdata
 $ go tool covdata func -i=covdata
 ```
 **Why:** since Go 1.20, `go build -cover` builds an instrumented program that writes coverage data to `GOCOVERDIR`, for integration tests that run the binary ✅[^build-cover].
-**Evidence:** a program with three branches run as `app 5 -3` wrote 2 files and reported `coverage: 87.5% of statements` (`classify` 75.0%); a second run with `app 0` into the same directory raised it to 100.0%; running without `GOCOVERDIR` printed `warning: GOCOVERDIR not set, no coverage data emitted` ✅[^lab].
+**Evidence:** a program with three branches run as `app 5 -3` wrote 2 files and reported `coverage: 87.5% of statements` (`classify` 75.0%); a second run with `app 0` into the same directory raised it to 100.0%; running without `GOCOVERDIR` printed `warning: GOCOVERDIR not set, no coverage data emitted` ✅[^lab]. Create the `GOCOVERDIR` directory first: the binary does not create it, and with no `covdata` directory a run printed `error: coverage meta-data emit failed: output directory "covdata" inaccessible (err: stat covdata: no such file or directory); no coverage data written`, wrote nothing and still exited 0 ✅[^rerun].
 **Exceptions:** release builds: keep `-cover` for test builds only.
 **Check it:** `go tool covdata percent` in the end-to-end job.
 **Mechanism:** `go/tooling/go-command-and-build-reference.md` (`-cover`, `GOCOVERDIR`).
@@ -143,13 +151,15 @@ $ go tool covdata func -i=covdata
 - Measure end-to-end coverage with `go build -cover` and `GOCOVERDIR`; skip slow tests under `-short`.
 
 ## Verification status
-- Verified: 26 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 30 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-12-01 in one module with seven packages, `github.com/google/go-cmp` v0.7.0 downloaded through the module proxy; `go help testflag` and `go help packages` were read in the same image. [^lab]
+- `go/lab-setup.md` — review re-run on 2026-12-02 in `golang:1.27.4` (Go 1.27.4 linux/amd64; image index `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, linux/amd64 manifest `sha256:e65b9442d27a8cbb2fde9128832d75154664528d8ab6b5b6e951800d613cc12a`; the tag no longer resolves to the digest of the first lab, so pull by digest to reproduce), on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H, with `github.com/google/go-cmp` v0.7.0: (1) the lab rebuilt from this doc's descriptions, container time zone UTC: after the JSON round trip of an `Order` holding `time.Now()`, `DeepEqual=false cmp.Equal=true time.Equal=true`, the location went from `Local` to `UTC`, `DeepEqual` after `Round(0)` was still false and after `Round(0).UTC()` true; the golden test with both errors checked failed first with `render_test.go:22: open testdata/TestRender.golden: no such file or directory`, and its `-update` run and the `%3d` to `%4d` diff matched `GB-T3`; (2) a `go build -cover` binary run as `GOCOVERDIR=covdata ./app 5` in a folder with no `covdata` printed `5 positive` and `error: coverage meta-data emit failed: output directory "covdata" inaccessible (err: stat covdata: no such file or directory); no coverage data written` (and the same for counter data), exit 0, and created no directory; after `mkdir -p covdata` the same run wrote 2 files; (3) a second re-run the same day, same image and machine: a program that round-trips `struct{ At time.Time }` holding `time.Now()` through JSON, with `time/tzdata` imported, printed with `TZ` unset (`/etc/localtime` is `Etc/UTC`) `json={"At":"…Z"} loc before=Local after=UTC`, `DeepEqual false`, `Round(0) false`, `Round(0).UTC() true`, and with `TZ=Europe/Berlin` `json={"At":"…+01:00"} loc before=Europe/Berlin after=Europe/Berlin`, `DeepEqual false`, `Round(0) true`, `Round(0).UTC() false`. Timings were not compared (shared machine, x86-64). [^rerun]
 - [Package testing](https://pkg.go.dev/testing) — Go team, Go 1.27. Rank 1. Backs: `GB-T1` (`Helper`), `GB-T7` (`Short`). [^testing-pkg]
 - [Package testing/iotest](https://pkg.go.dev/testing/iotest) — Go team, Go 1.27. Rank 1. Backs: `GB-T6`. [^iotest-pkg]
 - [Package io](https://pkg.go.dev/io) — Go team, Go 1.27. Rank 1. Backs: `GB-T6` (`Read` reads up to `len(p)` bytes). [^io-pkg]
+- [Package reflect, DeepEqual](https://pkg.go.dev/reflect#DeepEqual) — Go team, Go 1.27. Rank 1. Backs: `GB-T2` (the rules `DeepEqual` follows; a `NaN` is not equal to itself). [^reflect-pkg]
 - [Coverage profiling support for integration tests](https://go.dev/doc/build-cover) — Go team, living. Rank 1. Backs: `GB-T5`. [^build-cover]
 - [Package cmp](https://pkg.go.dev/github.com/google/go-cmp/cmp) — go-cmp project, v0.7.0. Rank 1. Backs: `GB-T2` (`Equal` methods, unexported fields). [^cmp-pkg]
 
