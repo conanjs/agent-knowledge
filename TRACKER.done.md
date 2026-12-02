@@ -4,6 +4,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-27 Bun docs: run the Windows-only checks
+- status: done
+- priority: low
+- next: Windows lab of 2026-12-02 (Windows 11 build 26300, i7-10750H, Bun 1.4.5 via Scoop) ran every check and recorded it in the eight knowledge/bun docs; still blocked: (1) register an OS-level Bun.cron job from an elevated shell, since Bun's S4U task gave 'Access is denied' without elevation, and watch a scheduled run; (2) run the bun build --compile .exe files (native and cross-compiled) on a Windows machine where Smart App Control is off, since it blocked all six unsigned ones. Both need admin rights or V changing a security setting
+- from: 2026-11-25
+- updated: 2026-12-02
+- closed: 2026-12-03 · Native rerun 2026-12-02 evening, Windows 11 x64 with Smart App Control off: every x64 bun build --compile .exe ran (built on Windows and cross-compiled in oven/bun:1.4.5), embedded root B:/~BUN/root/, --windows-hide-console has no console window, --windows-* metadata and icon shown in Explorer's Details; elevated Bun.cron registered Bun's own S4U task, which ran every minute with the full administrator token, IgnoreNew refused an overlapping start, the 48-trigger cap held against the real schtasks, every task removed. Recorded in knowledge/bun/bundler/single-file-executables.md and system-apis/builtin-utilities-reference.md. Not run: the bun-windows-arm64 .exe (x64 Windows cannot run it; needs an arm64 Windows machine)
+
 ### T-105 Knowledge tools: evaluate-research scenarios fail on Windows
 - status: done
 - next: Fix the backslash paths
