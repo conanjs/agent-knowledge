@@ -1,0 +1,399 @@
+10:45:04 run-native-elevated.ps1: elevated=True DryRun=False Passes=2 lab DNS 127.203.21.53 web1 127.203.21.11 web2 127.203.21.12
+10:45:04 OS: Microsoft Windows NT 10.0.26300.0; PowerShell 7.6.9
+10:45:04 dotnet: %LOCALAPPDATA%\Microsoft\dotnet\dotnet.exe; runtimes: Microsoft.AspNetCore.App 10.0.12 [%LOCALAPPDATA%\Microsoft\dotnet\shared\Microsoft.AspNetCore.App] | Microsoft.NETCore.App 10.0.12 [%LOCALAPPDATA%\Microsoft\dotnet\shared\Microsoft.NETCore.App] | Microsoft.WindowsDesktop.App 10.0.12 [%LOCALAPPDATA%\Microsoft\dotnet\shared\Microsoft.WindowsDesktop.App]
+10:45:06 UDP port 53 listeners before: 0.0.0.0 pid 4208
+10:45:06 Dnscache\Parameters values present (defaults apply to the others): extension, ServiceDll, ServiceDllUnloadOnStop
+10:45:06 --- Get-DnsClientNrptRule before
+(none)
+10:45:06 --- Get-DnsClientNrptPolicy before
+(none)
+10:45:07 --- Added NRPT rule {C852C3CC-5F3F-436E-8520-D7BD3680BF20}
+Name                             : {C852C3CC-5F3F-436E-8520-D7BD3680BF20}
+Version                          : 2
+Namespace                        : {.lab.test}
+IPsecCARestriction               : 
+DirectAccessDnsServers           : 
+DirectAccessEnabled              : False
+DirectAccessProxyType            : 
+DirectAccessProxyName            : 
+DirectAccessQueryIPsecEncryption : 
+DirectAccessQueryIPsecRequired   : 
+NameServers                      : 127.203.21.53
+DnsSecEnabled                    : False
+DnsSecQueryIPsecEncryption       : 
+DnsSecQueryIPsecRequired         : 
+DnsSecValidationRequired         : 
+NameEncoding                     : Disable
+DisplayName                      : 
+Comment                          : T-171 lab run, removed by the same script
+10:45:07 --- Get-DnsClientNrptPolicy after the add
+Namespace                        : .lab.test
+QueryPolicy                      : 
+SecureNameQueryFallback          : 
+DirectAccessIPsecCARestriction   : 
+DirectAccessProxyName            : 
+DirectAccessDnsServers           : 
+DirectAccessEnabled              : 
+DirectAccessProxyType            : NoProxy
+DirectAccessQueryIPsecEncryption : 
+DirectAccessQueryIPsecRequired   : False
+NameServers                      : 127.203.21.53
+DnsSecIPsecCARestriction         : 
+DnsSecQueryIPsecEncryption       : 
+DnsSecQueryIPsecRequired         : False
+DnsSecValidationRequired         : False
+NameEncoding                     : Utf8WithoutMapping
+10:45:07 Clear-DnsClientCache
+10:45:07 started dnsd (pid 15656)
+10:45:07 started web1 (pid 11196)
+10:45:07 started web2 (pid 21304)
+10:45:08 dnsd: 
+10:45:08 web1: server=web1 connections=0 requests=0
+10:45:08 web2: server=web2 connections=0 requests=0
+10:45:08 dnsd: ok check.lab.test -> 127.203.21.11
+10:45:08 direct query: Resolve-DnsName check.lab.test -Server 127.203.21.53 -DnsOnly -> 127.203.21.11
+10:45:08 preflight: [System.Net.Dns]::GetHostAddresses('check.lab.test') -> 127.203.21.11
+10:45:08 dnsd stats after the preflight: check.lab.test A=2 AAAA=1 other=0 answered=3 pending=0
+10:45:08 DNS Client cache entries for *lab.test after the preflight: 3
+10:45:08   check.lab.test name=check.lab.test type=1 status=0 section=1 ttl=1 data=127.203.21.11
+10:45:08   check.lab.test name=check.lab.test type=28 status=0 section=1 ttl=5 data=::
+10:45:08   check.lab.test name=check.lab.test type=1 status=0 section=1 ttl=1 data=127.203.21.11
+10:45:08 ##### pass 1 of 2
+10:45:08 Clear-DnsClientCache
+10:45:08 === probe  -> out\dnsprobe-windows-pass1.txt LAB_DNS_IP=127.203.21.53 LAB_WEB2_IP=127.203.21.12 DOTNET_CLI_TELEMETRY_OPTOUT=1 DNSPROBE_SCENARIO_PAUSE_MS=2000 LAB_WEB1_IP=127.203.21.11
+10:46:13   | runtime: .NET 10.0.12 X64 Microsoft Windows 10.0.26300
+10:46:13   | resolver: Windows DNS Client; ws2_32.dll exports GetAddrInfoExCancel: True; lab DNS server 127.203.21.53, web1 127.203.21.11, web2 127.203.21.12
+10:46:13   | default proxy for http://api.lab.test/who: none (direct)
+10:46:13   | fixed pause before each scenario: 2000 ms
+10:46:13   | proxy env: HTTP_PROXY=(unset) http_proxy=(unset)
+10:46:13   | DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=(unset, default 5000)
+10:46:13   | SocketsHttpHandler defaults: ConnectTimeout=-00:00:00.0010000 PooledConnectionLifetime=-00:00:00.0010000 PooledConnectionIdleTimeout=00:01:00
+10:46:13   | == stale
+10:46:13   | stale: request 1 -> server=web1 clientPort=49985; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+10:46:13   | stale: DNS now answers 127.203.21.12 (TTL 1 s), 3 s later the same client -> server=web1 clientPort=49985; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+10:46:13   | stale: a new HttpClient -> server=web2 clientPort=49986; dns api.lab.test A=2 AAAA=1 other=0 answered=3 pending=0
+10:46:13   | stale: servers: server=web1 connections=1 requests=2; server=web2 connections=1 requests=1
+10:46:13   | == lifetime
+10:46:13   | lifetime: PooledConnectionLifetime=2 s, request 1 -> server=web1 clientPort=49991; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+10:46:13   | lifetime: DNS now answers 127.203.21.12, 3 s later the same client -> server=web2 clientPort=49998; dns api.lab.test A=2 AAAA=1 other=0 answered=3 pending=0
+10:46:13   | lifetime: servers: server=web1 connections=1 requests=1; server=web2 connections=1 requests=1
+10:46:13   | == factory
+10:46:14   | factory: primary handler System.Net.Http.SocketsHttpHandler PooledConnectionLifetime=00:00:02
+10:46:14   | factory: HandlerLifetime=2 s, client 1 -> server=web1 clientPort=49999; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+10:46:14   | factory: DNS now answers 127.203.21.12, 3 s later a new CreateClient -> server=web2 clientPort=50060; dns api.lab.test A=2 AAAA=1 other=0 answered=3 pending=0
+10:46:14   | factory: the old client 1 again -> server=web2 clientPort=50061; dns api.lab.test A=2 AAAA=1 other=0 answered=3 pending=0
+10:46:14   | factory: servers: server=web1 connections=1 requests=1; server=web2 connections=2 requests=2
+10:46:14   | == factory-custom-primary
+10:46:14   | factory-custom-primary: primary handler System.Net.Http.SocketsHttpHandler PooledConnectionLifetime=-00:00:00.0010000
+10:46:14   | factory-custom-primary: HandlerLifetime=2 s, client 1 -> server=web1 clientPort=50062; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+10:46:14   | factory-custom-primary: DNS now answers 127.203.21.12, 3 s later a new CreateClient -> server=web2 clientPort=50063; dns api.lab.test A=2 AAAA=1 other=0 answered=3 pending=0
+10:46:14   | factory-custom-primary: the old client 1 again -> server=web1 clientPort=50062; dns api.lab.test A=2 AAAA=1 other=0 answered=3 pending=0
+10:46:14   | factory-custom-primary: servers: server=web1 connections=1 requests=2; server=web2 connections=1 requests=1
+10:46:14   | == timeout
+10:46:14   | timeout: HttpClient.Timeout=1 s, DNS answer held -> System.Threading.Tasks.TaskCanceledException: The request was canceled due to the configured HttpClient.Timeout of 1 seconds elapsing. --> System.TimeoutException: A task was canceled. --> System.Threading.Tasks.TaskCanceledException: A task was canceled.
+10:46:14   | timeout: dns at the exception: slow.lab.test A=2 AAAA=2 other=0 answered=0 pending=4
+10:46:14   | timeout: released 4
+10:46:14   | timeout: after release: dns slow.lab.test A=2 AAAA=2 other=0 answered=4 pending=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+10:46:14   | == token
+10:46:14   | token: token cancelled after 1 s, DNS answer held -> System.Threading.Tasks.TaskCanceledException: A task was canceled. --> System.Threading.Tasks.TaskCanceledException: A task was canceled.
+10:46:14   | token: dns at the exception: slow.lab.test A=2 AAAA=0 other=0 answered=0 pending=2
+10:46:14   | token: released 2
+10:46:14   | token: after release: dns slow.lab.test A=2 AAAA=1 other=0 answered=3 pending=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+10:46:14   | == connect-timeout
+10:46:14   | connect-timeout: ConnectTimeout=1 s, HttpClient.Timeout infinite, DNS answer held; 6 s later the call has ended: True; dns slow.lab.test A=4 AAAA=0 other=0 answered=0 pending=4
+10:46:14   | connect-timeout: released 4
+10:46:14   | connect-timeout: ended before release -> System.Threading.Tasks.TaskCanceledException: The operation was canceled. --> System.TimeoutException: A connection could not be established within the configured ConnectTimeout.
+10:46:14   | connect-timeout: dns slow.lab.test A=4 AAAA=1 other=0 answered=5 pending=0; servers: server=web1 connections=0 requests=0; server=web2 connections=0 requests=0
+10:46:14   | == pending-release-1s
+10:46:14   | pending-release-1s: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=1 AAAA=0 other=0 answered=0 pending=1
+10:46:14   | pending-release-1s: 1000 ms after the cancellation: released 2
+10:46:14   | pending-release-1s: 2 s after release: dns slow.lab.test A=3 AAAA=1 other=0 answered=4 pending=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+10:46:14   | pending-release-1s: request 2, same client -> server=web1 clientPort=59298; dns slow.lab.test A=3 AAAA=1 other=0 answered=4 pending=0; servers: server=web1 connections=1 requests=1; server=web2 connections=0 requests=0
+10:46:14   | == pending-release-8s
+10:46:14   | pending-release-8s: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=2 AAAA=0 other=0 answered=0 pending=2
+10:46:14   | pending-release-8s: 8000 ms after the cancellation: released 5
+10:46:14   | pending-release-8s: 2 s after release: dns slow.lab.test A=5 AAAA=1 other=0 answered=6 pending=0; servers: server=web1 connections=0 requests=0; server=web2 connections=0 requests=0
+10:46:14   | pending-release-8s: request 2, same client -> server=web1 clientPort=59300; dns slow.lab.test A=6 AAAA=1 other=0 answered=7 pending=0; servers: server=web1 connections=1 requests=1; server=web2 connections=0 requests=0
+10:46:14   | == serialized
+10:46:14   | serialized: client X, slow.lab.test, token 1 s -> System.Threading.Tasks.TaskCanceledException
+10:46:14   | serialized: dns after X: slow.lab.test A=2 AAAA=0 other=0 answered=0 pending=2
+10:46:14   | serialized: client Z (own handler), api.lab.test meanwhile -> server=web2 clientPort=59301; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+10:46:14   | serialized: client Y (own handler), slow.lab.test, 3 s after it started: ended=False; dns slow.lab.test A=4 AAAA=3 other=0 answered=0 pending=7
+10:46:14   | serialized: released 7
+10:46:14   | serialized: client Y after release -> server=web1 clientPort=59303; dns slow.lab.test A=4 AAAA=3 other=0 answered=7 pending=0
+10:46:14   | serialized: dns log:
+10:46:14   | set slow.lab.test -> 127.203.21.11 ttl=1 hold=True delayMs=0
+10:46:14   | set api.lab.test -> 127.203.21.12 ttl=1 hold=False delayMs=0
+10:46:14   | #39 recv slow.lab.test A id=fa40 from 127.0.0.1:56012
+10:46:14   | #39 held slow.lab.test A
+10:46:14   | #40 recv slow.lab.test A id=fa40 from 127.0.0.1:56012
+10:46:14   | #40 held slow.lab.test A
+10:46:14   | #42 recv slow.lab.test AAAA id=8296 from 127.0.0.1:56661
+10:46:14   | #41 recv api.lab.test A id=5864 from 127.0.0.1:59035
+10:46:14   | #43 recv api.lab.test AAAA id=2d5d from 127.0.0.1:63995
+10:46:14   | #42 held slow.lab.test AAAA
+10:46:14   | #41 answer api.lab.test A -> 127.203.21.12
+10:46:14   | #43 answer api.lab.test AAAA -> no data
+10:46:14   | #44 recv slow.lab.test A id=fa40 from 127.0.0.1:56012
+10:46:14   | #44 held slow.lab.test A
+10:46:14   | #45 recv slow.lab.test AAAA id=8296 from 127.0.0.1:56661
+10:46:14   | #45 held slow.lab.test AAAA
+10:46:14   | #46 recv slow.lab.test AAAA id=8296 from 127.0.0.1:56661
+10:46:14   | #46 held slow.lab.test AAAA
+10:46:14   | #47 recv slow.lab.test A id=fa40 from 127.0.0.1:56012
+10:46:14   | #47 held slow.lab.test A
+10:46:14   | #39 answer slow.lab.test A -> 127.203.21.11
+10:46:14   | #40 answer slow.lab.test A -> 127.203.21.11
+10:46:14   | #42 answer slow.lab.test AAAA -> no data
+10:46:15   | #44 answer slow.lab.test A -> 127.203.21.11
+10:46:15   | #45 answer slow.lab.test AAAA -> no data
+10:46:15   | #46 answer slow.lab.test AAAA -> no data
+10:46:15   | #47 answer slow.lab.test A -> 127.203.21.11
+10:46:15   | release slow.lab.test: answered 7 held queries
+10:46:15 DNS Client cache entries for *lab.test after this probe run: 1
+10:46:15   slow.lab.test name=slow.lab.test type=28 status=0 section=1 ttl=3 data=::
+10:46:15 dnsd direct check after this probe run: answered 127.203.21.11
+10:46:15 Clear-DnsClientCache
+10:46:15 === probe pending-infinite -> out\dnsprobe-windows-pending-infinite-pass1.txt LAB_DNS_IP=127.203.21.53 DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=-1 DNSPROBE_SCENARIO_PAUSE_MS=2000 DOTNET_CLI_TELEMETRY_OPTOUT=1 LAB_WEB2_IP=127.203.21.12 LAB_WEB1_IP=127.203.21.11
+10:46:28   | runtime: .NET 10.0.12 X64 Microsoft Windows 10.0.26300
+10:46:28   | resolver: Windows DNS Client; ws2_32.dll exports GetAddrInfoExCancel: True; lab DNS server 127.203.21.53, web1 127.203.21.11, web2 127.203.21.12
+10:46:28   | default proxy for http://api.lab.test/who: none (direct)
+10:46:28   | fixed pause before each scenario: 2000 ms
+10:46:28   | proxy env: HTTP_PROXY=(unset) http_proxy=(unset)
+10:46:28   | DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=-1
+10:46:28   | SocketsHttpHandler defaults: ConnectTimeout=-00:00:00.0010000 PooledConnectionLifetime=-00:00:00.0010000 PooledConnectionIdleTimeout=00:01:00
+10:46:28   | == pending-infinite
+10:46:28   | pending-infinite: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=1 AAAA=1 other=0 answered=0 pending=2
+10:46:28   | pending-infinite: 8000 ms after the cancellation: released 10
+10:46:28   | pending-infinite: 2 s after release: dns slow.lab.test A=5 AAAA=5 other=0 answered=10 pending=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+10:46:28   | pending-infinite: request 2, same client -> server=web1 clientPort=61770; dns slow.lab.test A=5 AAAA=5 other=0 answered=10 pending=0; servers: server=web1 connections=1 requests=1; server=web2 connections=0 requests=0
+10:46:28 DNS Client cache entries for *lab.test after this probe run: 1
+10:46:28   slow.lab.test name=slow.lab.test type=28 status=0 section=1 ttl=3 data=::
+10:46:28 dnsd direct check after this probe run: answered 127.203.21.11
+10:46:28 Clear-DnsClientCache
+10:46:28 === probe dns-direct -> out\dnsprobe-windows-dns-direct-pass1.txt LAB_DNS_IP=127.203.21.53 LAB_WEB2_IP=127.203.21.12 DOTNET_CLI_TELEMETRY_OPTOUT=1 DNSPROBE_SCENARIO_PAUSE_MS=2000 LAB_WEB1_IP=127.203.21.11
+10:46:37   | runtime: .NET 10.0.12 X64 Microsoft Windows 10.0.26300
+10:46:37   | resolver: Windows DNS Client; ws2_32.dll exports GetAddrInfoExCancel: True; lab DNS server 127.203.21.53, web1 127.203.21.11, web2 127.203.21.12
+10:46:37   | default proxy for http://api.lab.test/who: none (direct)
+10:46:37   | fixed pause before each scenario: 2000 ms
+10:46:37   | proxy env: HTTP_PROXY=(unset) http_proxy=(unset)
+10:46:37   | DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=(unset, default 5000)
+10:46:37   | SocketsHttpHandler defaults: ConnectTimeout=-00:00:00.0010000 PooledConnectionLifetime=-00:00:00.0010000 PooledConnectionIdleTimeout=00:01:00
+10:46:37   | == dns-direct
+10:46:37   | dns-direct: lookup X of slow.lab.test, token cancelled after 1 s; 3 s after it started: ended=True status=Canceled -> System.Threading.Tasks.TaskCanceledException: A task was canceled.; dns slow.lab.test A=3 AAAA=3 other=0 answered=0 pending=6
+10:46:37   | dns-direct: lookup Z of api.lab.test meanwhile: ended=True -> 127.203.21.12; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+10:46:37   | dns-direct: lookup Y of slow.lab.test, no token, 3 s after it started: ended=False ; dns slow.lab.test A=4 AAAA=4 other=0 answered=0 pending=8
+10:46:37   | dns-direct: released 8
+10:46:37   | dns-direct: lookup Y after release: ended=True -> 127.203.21.11; dns slow.lab.test A=4 AAAA=4 other=0 answered=8 pending=0
+10:46:37   | dns-direct: dns log:
+10:46:37   | set slow.lab.test -> 127.203.21.11 ttl=1 hold=True delayMs=0
+10:46:37   | set api.lab.test -> 127.203.21.12 ttl=1 hold=False delayMs=0
+10:46:37   | #60 recv slow.lab.test A id=0a82 from 127.0.0.1:59035
+10:46:37   | #60 held slow.lab.test A
+10:46:37   | #61 recv slow.lab.test AAAA id=ec2b from 127.0.0.1:51268
+10:46:37   | #61 held slow.lab.test AAAA
+10:46:37   | #63 recv slow.lab.test AAAA id=ec2b from 127.0.0.1:51268
+10:46:37   | #62 recv slow.lab.test A id=0a82 from 127.0.0.1:59035
+10:46:37   | #63 held slow.lab.test AAAA
+10:46:37   | #62 held slow.lab.test A
+10:46:37   | #64 recv slow.lab.test A id=0a82 from 127.0.0.1:59035
+10:46:37   | #65 recv slow.lab.test AAAA id=ec2b from 127.0.0.1:51268
+10:46:37   | #64 held slow.lab.test A
+10:46:37   | #65 held slow.lab.test AAAA
+10:46:37   | #66 recv api.lab.test A id=41e1 from 127.0.0.1:50289
+10:46:37   | #66 answer api.lab.test A -> 127.203.21.12
+10:46:37   | #67 recv api.lab.test AAAA id=c924 from 127.0.0.1:64349
+10:46:37   | #67 answer api.lab.test AAAA -> no data
+10:46:37   | #68 recv slow.lab.test AAAA id=ec2b from 127.0.0.1:51268
+10:46:37   | #69 recv slow.lab.test A id=0a82 from 127.0.0.1:59035
+10:46:37   | #68 held slow.lab.test AAAA
+10:46:37   | #69 held slow.lab.test A
+10:46:37   | #60 answer slow.lab.test A -> 127.203.21.11
+10:46:37   | #61 answer slow.lab.test AAAA -> no data
+10:46:37   | #63 answer slow.lab.test AAAA -> no data
+10:46:37   | #62 answer slow.lab.test A -> 127.203.21.11
+10:46:37   | #64 answer slow.lab.test A -> 127.203.21.11
+10:46:37   | #65 answer slow.lab.test AAAA -> no data
+10:46:37   | #68 answer slow.lab.test AAAA -> no data
+10:46:37   | #69 answer slow.lab.test A -> 127.203.21.11
+10:46:37   | release slow.lab.test: answered 8 held queries
+10:46:37 DNS Client cache entries for *lab.test after this probe run: 2
+10:46:37   slow.lab.test name=slow.lab.test type=28 status=0 section=1 ttl=4 data=::
+10:46:37   api.lab.test name=api.lab.test type=28 status=0 section=1 ttl=1 data=::
+10:46:37 dnsd direct check after this probe run: answered 127.203.21.11
+10:46:37 ##### pass 2 of 2
+10:46:37 Clear-DnsClientCache
+10:46:37 === probe  -> out\dnsprobe-windows-pass2.txt LAB_DNS_IP=127.203.21.53 LAB_WEB2_IP=127.203.21.12 DOTNET_CLI_TELEMETRY_OPTOUT=1 DNSPROBE_SCENARIO_PAUSE_MS=2000 LAB_WEB1_IP=127.203.21.11
+10:47:43   | runtime: .NET 10.0.12 X64 Microsoft Windows 10.0.26300
+10:47:43   | resolver: Windows DNS Client; ws2_32.dll exports GetAddrInfoExCancel: True; lab DNS server 127.203.21.53, web1 127.203.21.11, web2 127.203.21.12
+10:47:43   | default proxy for http://api.lab.test/who: none (direct)
+10:47:43   | fixed pause before each scenario: 2000 ms
+10:47:43   | proxy env: HTTP_PROXY=(unset) http_proxy=(unset)
+10:47:43   | DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=(unset, default 5000)
+10:47:43   | SocketsHttpHandler defaults: ConnectTimeout=-00:00:00.0010000 PooledConnectionLifetime=-00:00:00.0010000 PooledConnectionIdleTimeout=00:01:00
+10:47:43   | == stale
+10:47:43   | stale: request 1 -> server=web1 clientPort=49976; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+10:47:43   | stale: DNS now answers 127.203.21.12 (TTL 1 s), 3 s later the same client -> server=web1 clientPort=49976; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+10:47:43   | stale: a new HttpClient -> server=web2 clientPort=49982; dns api.lab.test A=2 AAAA=1 other=0 answered=3 pending=0
+10:47:44   | stale: servers: server=web1 connections=1 requests=2; server=web2 connections=1 requests=1
+10:47:44   | == lifetime
+10:47:44   | lifetime: PooledConnectionLifetime=2 s, request 1 -> server=web1 clientPort=49983; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+10:47:44   | lifetime: DNS now answers 127.203.21.12, 3 s later the same client -> server=web2 clientPort=49984; dns api.lab.test A=2 AAAA=1 other=0 answered=3 pending=0
+10:47:44   | lifetime: servers: server=web1 connections=1 requests=1; server=web2 connections=1 requests=1
+10:47:44   | == factory
+10:47:44   | factory: primary handler System.Net.Http.SocketsHttpHandler PooledConnectionLifetime=00:00:02
+10:47:44   | factory: HandlerLifetime=2 s, client 1 -> server=web1 clientPort=49985; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+10:47:44   | factory: DNS now answers 127.203.21.12, 3 s later a new CreateClient -> server=web2 clientPort=49986; dns api.lab.test A=2 AAAA=1 other=0 answered=3 pending=0
+10:47:44   | factory: the old client 1 again -> server=web2 clientPort=49987; dns api.lab.test A=2 AAAA=1 other=0 answered=3 pending=0
+10:47:44   | factory: servers: server=web1 connections=1 requests=1; server=web2 connections=2 requests=2
+10:47:44   | == factory-custom-primary
+10:47:44   | factory-custom-primary: primary handler System.Net.Http.SocketsHttpHandler PooledConnectionLifetime=-00:00:00.0010000
+10:47:44   | factory-custom-primary: HandlerLifetime=2 s, client 1 -> server=web1 clientPort=49988; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+10:47:44   | factory-custom-primary: DNS now answers 127.203.21.12, 3 s later a new CreateClient -> server=web2 clientPort=49989; dns api.lab.test A=2 AAAA=1 other=0 answered=3 pending=0
+10:47:44   | factory-custom-primary: the old client 1 again -> server=web1 clientPort=49988; dns api.lab.test A=2 AAAA=1 other=0 answered=3 pending=0
+10:47:44   | factory-custom-primary: servers: server=web1 connections=1 requests=2; server=web2 connections=1 requests=1
+10:47:44   | == timeout
+10:47:44   | timeout: HttpClient.Timeout=1 s, DNS answer held -> System.Threading.Tasks.TaskCanceledException: The request was canceled due to the configured HttpClient.Timeout of 1 seconds elapsing. --> System.TimeoutException: A task was canceled. --> System.Threading.Tasks.TaskCanceledException: A task was canceled.
+10:47:44   | timeout: dns at the exception: slow.lab.test A=2 AAAA=2 other=0 answered=0 pending=4
+10:47:44   | timeout: released 4
+10:47:44   | timeout: after release: dns slow.lab.test A=2 AAAA=2 other=0 answered=4 pending=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+10:47:44   | == token
+10:47:44   | token: token cancelled after 1 s, DNS answer held -> System.Threading.Tasks.TaskCanceledException: A task was canceled. --> System.Threading.Tasks.TaskCanceledException: A task was canceled.
+10:47:44   | token: dns at the exception: slow.lab.test A=1 AAAA=0 other=0 answered=0 pending=1
+10:47:44   | token: released 1
+10:47:44   | token: after release: dns slow.lab.test A=1 AAAA=1 other=0 answered=2 pending=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+10:47:44   | == connect-timeout
+10:47:44   | connect-timeout: ConnectTimeout=1 s, HttpClient.Timeout infinite, DNS answer held; 6 s later the call has ended: True; dns slow.lab.test A=4 AAAA=0 other=0 answered=0 pending=4
+10:47:44   | connect-timeout: released 4
+10:47:44   | connect-timeout: ended before release -> System.Threading.Tasks.TaskCanceledException: The operation was canceled. --> System.TimeoutException: A connection could not be established within the configured ConnectTimeout.
+10:47:44   | connect-timeout: dns slow.lab.test A=4 AAAA=1 other=0 answered=5 pending=0; servers: server=web1 connections=0 requests=0; server=web2 connections=0 requests=0
+10:47:44   | == pending-release-1s
+10:47:44   | pending-release-1s: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=2 AAAA=0 other=0 answered=0 pending=2
+10:47:44   | pending-release-1s: 1000 ms after the cancellation: released 3
+10:47:44   | pending-release-1s: 2 s after release: dns slow.lab.test A=3 AAAA=1 other=0 answered=4 pending=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+10:47:44   | pending-release-1s: request 2, same client -> server=web1 clientPort=50073; dns slow.lab.test A=3 AAAA=1 other=0 answered=4 pending=0; servers: server=web1 connections=1 requests=1; server=web2 connections=0 requests=0
+10:47:44   | == pending-release-8s
+10:47:44   | pending-release-8s: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=1 AAAA=0 other=0 answered=0 pending=1
+10:47:44   | pending-release-8s: 8000 ms after the cancellation: released 5
+10:47:44   | pending-release-8s: 2 s after release: dns slow.lab.test A=5 AAAA=1 other=0 answered=6 pending=0; servers: server=web1 connections=0 requests=0; server=web2 connections=0 requests=0
+10:47:44   | pending-release-8s: request 2, same client -> server=web1 clientPort=50080; dns slow.lab.test A=6 AAAA=1 other=0 answered=7 pending=0; servers: server=web1 connections=1 requests=1; server=web2 connections=0 requests=0
+10:47:44   | == serialized
+10:47:44   | serialized: client X, slow.lab.test, token 1 s -> System.Threading.Tasks.TaskCanceledException
+10:47:44   | serialized: dns after X: slow.lab.test A=2 AAAA=0 other=0 answered=0 pending=2
+10:47:44   | serialized: client Z (own handler), api.lab.test meanwhile -> server=web2 clientPort=50081; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+10:47:44   | serialized: client Y (own handler), slow.lab.test, 3 s after it started: ended=False; dns slow.lab.test A=4 AAAA=3 other=0 answered=0 pending=7
+10:47:44   | serialized: released 7
+10:47:44   | serialized: client Y after release -> server=web1 clientPort=50083; dns slow.lab.test A=4 AAAA=3 other=0 answered=7 pending=0
+10:47:44   | serialized: dns log:
+10:47:44   | set slow.lab.test -> 127.203.21.11 ttl=1 hold=True delayMs=0
+10:47:44   | set api.lab.test -> 127.203.21.12 ttl=1 hold=False delayMs=0
+10:47:44   | #105 recv slow.lab.test A id=1a4d from 127.0.0.1:54411
+10:47:44   | #105 held slow.lab.test A
+10:47:44   | #106 recv slow.lab.test A id=1a4d from 127.0.0.1:54411
+10:47:44   | #106 held slow.lab.test A
+10:47:44   | #107 recv api.lab.test A id=d017 from 127.0.0.1:59036
+10:47:44   | #108 recv slow.lab.test AAAA id=bd3e from 127.0.0.1:50392
+10:47:44   | #109 recv api.lab.test AAAA id=a274 from 127.0.0.1:52506
+10:47:44   | #107 answer api.lab.test A -> 127.203.21.12
+10:47:44   | #108 held slow.lab.test AAAA
+10:47:44   | #109 answer api.lab.test AAAA -> no data
+10:47:44   | #110 recv slow.lab.test A id=1a4d from 127.0.0.1:54411
+10:47:44   | #110 held slow.lab.test A
+10:47:44   | #111 recv slow.lab.test AAAA id=bd3e from 127.0.0.1:50392
+10:47:44   | #111 held slow.lab.test AAAA
+10:47:45   | #112 recv slow.lab.test AAAA id=bd3e from 127.0.0.1:50392
+10:47:45   | #112 held slow.lab.test AAAA
+10:47:45   | #113 recv slow.lab.test A id=1a4d from 127.0.0.1:54411
+10:47:45   | #113 held slow.lab.test A
+10:47:45   | #105 answer slow.lab.test A -> 127.203.21.11
+10:47:45   | #106 answer slow.lab.test A -> 127.203.21.11
+10:47:45   | #108 answer slow.lab.test AAAA -> no data
+10:47:45   | #110 answer slow.lab.test A -> 127.203.21.11
+10:47:45   | #111 answer slow.lab.test AAAA -> no data
+10:47:45   | #112 answer slow.lab.test AAAA -> no data
+10:47:45   | #113 answer slow.lab.test A -> 127.203.21.11
+10:47:45   | release slow.lab.test: answered 7 held queries
+10:47:45 DNS Client cache entries for *lab.test after this probe run: 1
+10:47:45   slow.lab.test name=slow.lab.test type=28 status=0 section=1 ttl=3 data=::
+10:47:45 dnsd direct check after this probe run: answered 127.203.21.11
+10:47:45 Clear-DnsClientCache
+10:47:45 === probe pending-infinite -> out\dnsprobe-windows-pending-infinite-pass2.txt LAB_DNS_IP=127.203.21.53 DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=-1 DNSPROBE_SCENARIO_PAUSE_MS=2000 DOTNET_CLI_TELEMETRY_OPTOUT=1 LAB_WEB2_IP=127.203.21.12 LAB_WEB1_IP=127.203.21.11
+10:47:58   | runtime: .NET 10.0.12 X64 Microsoft Windows 10.0.26300
+10:47:58   | resolver: Windows DNS Client; ws2_32.dll exports GetAddrInfoExCancel: True; lab DNS server 127.203.21.53, web1 127.203.21.11, web2 127.203.21.12
+10:47:58   | default proxy for http://api.lab.test/who: none (direct)
+10:47:58   | fixed pause before each scenario: 2000 ms
+10:47:58   | proxy env: HTTP_PROXY=(unset) http_proxy=(unset)
+10:47:58   | DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=-1
+10:47:58   | SocketsHttpHandler defaults: ConnectTimeout=-00:00:00.0010000 PooledConnectionLifetime=-00:00:00.0010000 PooledConnectionIdleTimeout=00:01:00
+10:47:58   | == pending-infinite
+10:47:58   | pending-infinite: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=1 AAAA=1 other=0 answered=0 pending=2
+10:47:58   | pending-infinite: 8000 ms after the cancellation: released 10
+10:47:58   | pending-infinite: 2 s after release: dns slow.lab.test A=5 AAAA=5 other=0 answered=10 pending=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+10:47:58   | pending-infinite: request 2, same client -> server=web1 clientPort=50088; dns slow.lab.test A=5 AAAA=5 other=0 answered=10 pending=0; servers: server=web1 connections=1 requests=1; server=web2 connections=0 requests=0
+10:47:58 DNS Client cache entries for *lab.test after this probe run: 1
+10:47:58   slow.lab.test name=slow.lab.test type=28 status=0 section=1 ttl=3 data=::
+10:47:58 dnsd direct check after this probe run: answered 127.203.21.11
+10:47:58 Clear-DnsClientCache
+10:47:58 === probe dns-direct -> out\dnsprobe-windows-dns-direct-pass2.txt LAB_DNS_IP=127.203.21.53 LAB_WEB2_IP=127.203.21.12 DOTNET_CLI_TELEMETRY_OPTOUT=1 DNSPROBE_SCENARIO_PAUSE_MS=2000 LAB_WEB1_IP=127.203.21.11
+10:48:07   | runtime: .NET 10.0.12 X64 Microsoft Windows 10.0.26300
+10:48:07   | resolver: Windows DNS Client; ws2_32.dll exports GetAddrInfoExCancel: True; lab DNS server 127.203.21.53, web1 127.203.21.11, web2 127.203.21.12
+10:48:07   | default proxy for http://api.lab.test/who: none (direct)
+10:48:07   | fixed pause before each scenario: 2000 ms
+10:48:07   | proxy env: HTTP_PROXY=(unset) http_proxy=(unset)
+10:48:07   | DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=(unset, default 5000)
+10:48:07   | SocketsHttpHandler defaults: ConnectTimeout=-00:00:00.0010000 PooledConnectionLifetime=-00:00:00.0010000 PooledConnectionIdleTimeout=00:01:00
+10:48:07   | == dns-direct
+10:48:07   | dns-direct: lookup X of slow.lab.test, token cancelled after 1 s; 3 s after it started: ended=True status=Canceled -> System.Threading.Tasks.TaskCanceledException: A task was canceled.; dns slow.lab.test A=3 AAAA=3 other=0 answered=0 pending=6
+10:48:07   | dns-direct: lookup Z of api.lab.test meanwhile: ended=True -> 127.203.21.12; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+10:48:07   | dns-direct: lookup Y of slow.lab.test, no token, 3 s after it started: ended=False ; dns slow.lab.test A=4 AAAA=4 other=0 answered=0 pending=8
+10:48:07   | dns-direct: released 8
+10:48:07   | dns-direct: lookup Y after release: ended=True -> 127.203.21.11; dns slow.lab.test A=4 AAAA=4 other=0 answered=8 pending=0
+10:48:07   | dns-direct: dns log:
+10:48:07   | set slow.lab.test -> 127.203.21.11 ttl=1 hold=True delayMs=0
+10:48:07   | set api.lab.test -> 127.203.21.12 ttl=1 hold=False delayMs=0
+10:48:07   | #126 recv slow.lab.test A id=1c8f from 127.0.0.1:64782
+10:48:07   | #127 recv slow.lab.test AAAA id=acd3 from 127.0.0.1:61039
+10:48:07   | #126 held slow.lab.test A
+10:48:07   | #127 held slow.lab.test AAAA
+10:48:07   | #128 recv slow.lab.test A id=1c8f from 127.0.0.1:64782
+10:48:07   | #129 recv slow.lab.test AAAA id=acd3 from 127.0.0.1:61039
+10:48:07   | #128 held slow.lab.test A
+10:48:07   | #129 held slow.lab.test AAAA
+10:48:07   | #130 recv slow.lab.test AAAA id=acd3 from 127.0.0.1:61039
+10:48:07   | #131 recv slow.lab.test A id=1c8f from 127.0.0.1:64782
+10:48:07   | #130 held slow.lab.test AAAA
+10:48:07   | #131 held slow.lab.test A
+10:48:07   | #132 recv api.lab.test A id=618f from 127.0.0.1:59220
+10:48:07   | #133 recv api.lab.test AAAA id=aa40 from 127.0.0.1:52355
+10:48:07   | #132 answer api.lab.test A -> 127.203.21.12
+10:48:07   | #133 answer api.lab.test AAAA -> no data
+10:48:07   | #134 recv slow.lab.test AAAA id=acd3 from 127.0.0.1:61039
+10:48:07   | #135 recv slow.lab.test A id=1c8f from 127.0.0.1:64782
+10:48:07   | #134 held slow.lab.test AAAA
+10:48:07   | #135 held slow.lab.test A
+10:48:07   | #126 answer slow.lab.test A -> 127.203.21.11
+10:48:07   | #127 answer slow.lab.test AAAA -> no data
+10:48:07   | #128 answer slow.lab.test A -> 127.203.21.11
+10:48:07   | #129 answer slow.lab.test AAAA -> no data
+10:48:07   | #130 answer slow.lab.test AAAA -> no data
+10:48:07   | #131 answer slow.lab.test A -> 127.203.21.11
+10:48:07   | #134 answer slow.lab.test AAAA -> no data
+10:48:07   | #135 answer slow.lab.test A -> 127.203.21.11
+10:48:07   | release slow.lab.test: answered 8 held queries
+10:48:07 DNS Client cache entries for *lab.test after this probe run: 3
+10:48:07   slow.lab.test name=slow.lab.test type=28 status=0 section=1 ttl=5 data=::
+10:48:07   slow.lab.test name=slow.lab.test type=1 status=0 section=1 ttl=1 data=127.203.21.11
+10:48:07   api.lab.test name=api.lab.test type=28 status=0 section=1 ttl=2 data=::
+10:48:07 dnsd direct check after this probe run: answered 127.203.21.11
+10:48:07 probe runs finished
+10:48:07 stopped pid 15656
+10:48:07 stopped pid 11196
+10:48:07 stopped pid 21304
+10:48:08 Remove-DnsClientNrptRule -Name {C852C3CC-5F3F-436E-8520-D7BD3680BF20} -Force
+10:48:08 Clear-DnsClientCache
+10:48:08 --- Get-DnsClientNrptRule after
+(none)
+10:48:08 --- Get-DnsClientNrptPolicy after
+(none)
+10:48:08 NRPT rules for .lab.test left: 0
+10:48:08 log: D:\Company\labs-windows\round-1203\w3-t171\run-native-20261203-104504.log

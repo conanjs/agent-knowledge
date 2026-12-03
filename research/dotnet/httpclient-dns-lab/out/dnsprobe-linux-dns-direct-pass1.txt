@@ -1,0 +1,29 @@
+runtime: .NET 10.0.15 X64 Ubuntu 24.04.5 LTS
+resolv.conf: nameserver 10.203.21.53 | options timeout:30 attempts:1
+proxy env: HTTP_PROXY=(unset) http_proxy=(unset)
+DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=(unset, default 5000)
+SocketsHttpHandler defaults: ConnectTimeout=-00:00:00.0010000 PooledConnectionLifetime=-00:00:00.0010000 PooledConnectionIdleTimeout=00:01:00
+== dns-direct
+dns-direct: lookup X of slow.lab.test, token cancelled after 1 s; 3 s after it started: ended=False ; dns slow.lab.test A=1 AAAA=1 other=0 answered=0 pending=2
+dns-direct: lookup Z of api.lab.test meanwhile: ended=True -> 10.203.21.12; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+dns-direct: lookup Y of slow.lab.test, no token, 3 s after it started: ended=False ; dns slow.lab.test A=1 AAAA=1 other=0 answered=0 pending=2
+dns-direct: released 2
+dns-direct: lookup Y after release: ended=True -> 10.203.21.11; dns slow.lab.test A=2 AAAA=2 other=0 answered=4 pending=0
+dns-direct: dns log:
+set slow.lab.test -> 10.203.21.11 ttl=1 hold=True delayMs=0
+set api.lab.test -> 10.203.21.12 ttl=1 hold=False delayMs=0
+#1 recv slow.lab.test A id=79bc from 10.203.21.100:56951
+#2 recv slow.lab.test AAAA id=ebbe from 10.203.21.100:56951
+#1 held slow.lab.test A
+#2 held slow.lab.test AAAA
+#3 recv api.lab.test AAAA id=5b14 from 10.203.21.100:39424
+#4 recv api.lab.test A id=490a from 10.203.21.100:39424
+#3 answer api.lab.test AAAA -> no data
+#4 answer api.lab.test A -> 10.203.21.12
+#1 answer slow.lab.test A -> 10.203.21.11
+#2 answer slow.lab.test AAAA -> no data
+release slow.lab.test: answered 2 held queries
+#5 recv slow.lab.test AAAA id=6e0a from 10.203.21.100:36034
+#6 recv slow.lab.test A id=3408 from 10.203.21.100:36034
+#5 answer slow.lab.test AAAA -> no data
+#6 answer slow.lab.test A -> 10.203.21.11
