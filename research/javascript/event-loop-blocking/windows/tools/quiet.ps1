@@ -57,7 +57,9 @@ function Invoke-Quiet {
     & $Exe @ArgList > "$Base.out" 2> "$Base.err"
     $rc = $LASTEXITCODE
     $sw.Stop()
-    foreach ($k in $Env.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) }
+    # a variable that was unset before is removed again (passing $null to SetEnvironmentVariable from PowerShell 7.6 leaves it set
+    # to an empty string, which made Deno 2.9.8 panic on DENO_TOKIO_EVENT_INTERVAL=""; fixed 2026-12-03, T-168 the rest)
+    foreach ($k in $Env.Keys) { if ($null -eq $saved[$k]) { Remove-Item -Path "Env:$k" -ErrorAction SilentlyContinue } else { [Environment]::SetEnvironmentVariable($k, $saved[$k]) } }
     $after = Get-Cpu2s
     $lines.Add("after:  $(Get-Date -Format 'HH:mm:ss') cpu $after % (attempt $attempt, exit $rc, run $([math]::Round($sw.Elapsed.TotalSeconds, 2)) s)")
     if ($rc -ne 4 -or $attempt -ge 3) { break }
