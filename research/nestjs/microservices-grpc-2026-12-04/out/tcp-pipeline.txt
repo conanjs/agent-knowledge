@@ -1,0 +1,27 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | nats nats:2.15.3@sha256:4b83414183aa5fb87cd164962c47eaffd214e84668dc4fa4f1d4c44a3e765ee8 | 2026-12-03T21:45:42Z
+# probe tcp-pipeline | node v24.22.1 | @nestjs/microservices 12.6.3 | rxjs 7.8.2
+[logger.warn] Cannot apply global preRequest hooks: registration must occur before initialization. NestMicroservice
+
+## case: send() is cold, emit() is hot
+sum handler calls without subscribe: 0; event handler calls without subscribe: 1
+send sum [1,2,3]: ok 6
+send stream, all values: [1,2,3]
+
+## case: errors
+unknown pattern: error String "There is no matching message handler defined in the remote service."
+RpcException(string): error Object {"status":"error","message":"Invalid credentials."}
+RpcException(object): error Object {"code":"E_RATE","retryAfter":5}
+ForbiddenException (an HttpException): error Object {"status":"error","message":"Internal server error"}
+handler never answers, timeout(300): error TimeoutErrorImpl "Timeout has occurred"
+
+## case: metadata from setOnDispatchHook
+meta: ok {"metadata":{"x-correlation-id":"corr-42"}}
+
+## case: pipeline order with pre-request hooks
+allowed: ok {"ok":true,"data":{"n":1}}
+  order: pre-request hook 1 (pattern data={"n":1}) -> pre-request hook 2 -> guard (type=rpc) -> interceptor before -> pipe -> handler -> interceptor after
+guard returns false: error Object {"status":"error","message":"Forbidden resource"}
+  order: pre-request hook 1 (pattern data={"deny":true}) -> pre-request hook 2 -> guard (type=rpc)
+hook does not call next(): ok {"blockedByHook":true}
+  order: pre-request hook 1 (pattern data={"block":true}) -> pre-request hook 2 -> hook 2 did not call next()
+exit=0

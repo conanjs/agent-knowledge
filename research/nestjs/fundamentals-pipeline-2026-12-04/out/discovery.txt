@@ -1,0 +1,15 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-03T21:18:22Z
+# probe discovery | node v24.22.1 | @nestjs/core 12.6.3
+
+## case: getProviders() over the whole app
+providers: 28
+flagged: name=SearchV2 flag=experimental isDependencyTreeStatic=true instance=SearchV2
+flagged: name=Billing flag=stable isDependencyTreeStatic=true instance=Billing
+flagged: name=PerRequest flag=experimental isDependencyTreeStatic=false instance=PerRequest
+
+## case: getProviders({ include: [FeatureModule] })
+providers: FeatureModule, ModuleRef, ApplicationConfig, SearchV2, Billing, Plain, PerRequest
+
+## case: getControllers() with the flag
+controller XController flag=experimental
+exit=0

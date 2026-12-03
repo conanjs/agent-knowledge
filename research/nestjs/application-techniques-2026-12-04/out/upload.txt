@@ -1,0 +1,17 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-03T21:34:31Z | docker run  node dist/upload.js
+# probe upload | node v24.22.1 | @nestjs/platform-express 12.6.3 | multer 2.5.0
+
+## case: FileInterceptor, no validation
+POST /upload/raw file=pixel.png (image/png, 69 B) -> 201 {"originalname":"pixel.png","mimetype":"image/png","size":69,"inMemory":true}
+POST /upload/raw file=none -> 201 {"file":null}
+
+## case: ParseFilePipe: MaxFileSizeValidator(1000) + FileTypeValidator(image/png)
+POST /upload/checked file=pixel.png (image/png, 69 B) -> 201 {"accepted":"pixel.png","size":69}
+POST /upload/checked file=fake.png (image/png, 29 B) -> 400 {"message":"Validation failed (file type could not be detected from its content; expected type is image/png)","error":"Bad Request","statusCode":400}
+POST /upload/checked file=big.png (image/png, 2069 B) -> 400 {"message":"Validation failed (current file size is 2069, expected size is less than 1000)","error":"Bad Request","statusCode":400}
+POST /upload/checked file=none -> 400 {"message":"File is required","error":"Bad Request","statusCode":400}
+
+## case: multer limits.fileSize 2000
+POST /upload/limited file=small.bin (application/octet-stream, 100 B) -> 201 {"accepted":"small.bin","size":100}
+POST /upload/limited file=big.bin (application/octet-stream, 5000 B) -> 413 {"message":"File too large","error":"Payload Too Large","statusCode":413}
+exit=0

@@ -1,0 +1,23 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-03T21:34:47Z | docker run  node dist/i18n.js
+# probe i18n | node v24.22.1 | @nestjs/i18n 0.0.3
+
+## case: Polish plural forms (count 1, 2, 5, 22, 25, 1.5)
+GET /orders/confirm/7?count=1 {"accept-language":"pl"} -> 200 content-language=pl vary=x-lang, Accept-Language {"message":"Zamówienie #7 zostało przyjęte: 1 produkt."}
+GET /orders/confirm/7?count=2 {"accept-language":"pl"} -> 200 content-language=pl vary=x-lang, Accept-Language {"message":"Zamówienie #7 zostało przyjęte: 2 produkty."}
+GET /orders/confirm/7?count=5 {"accept-language":"pl"} -> 200 content-language=pl vary=x-lang, Accept-Language {"message":"Zamówienie #7 zostało przyjęte: 5 produktów."}
+GET /orders/confirm/7?count=22 {"accept-language":"pl"} -> 200 content-language=pl vary=x-lang, Accept-Language {"message":"Zamówienie #7 zostało przyjęte: 22 produkty."}
+GET /orders/confirm/7?count=25 {"accept-language":"pl"} -> 200 content-language=pl vary=x-lang, Accept-Language {"message":"Zamówienie #7 zostało przyjęte: 25 produktów."}
+GET /orders/confirm/7?count=1.5 {"accept-language":"pl"} -> 200 content-language=pl vary=x-lang, Accept-Language {"message":"Zamówienie #7 zostało przyjęte: 1.5 produktu."}
+
+## case: Accept-Language with q values and unsupported languages
+GET /orders/confirm/7?count=2 {"accept-language":"fr-CH, fr;q=0.9, de;q=0.8"} -> 200 content-language=de vary=x-lang, Accept-Language {"message":"Bestellung #7 ist bestätigt: 2 Artikel."}
+GET /orders/confirm/7?count=2 {"accept-language":"fr-CH, fr;q=0.9"} -> 200 content-language=en vary=x-lang, Accept-Language {"message":"Order #7 is confirmed: 2 items."}
+GET /orders/confirm/7?count=2 {"accept-language":"de-AT"} -> 200 content-language=de-AT vary=x-lang, Accept-Language {"message":"Bestellung #7 ist bestätigt: 2 Artikel."}
+
+## case: resolver order: ?lang beats x-lang beats Accept-Language
+GET /orders/confirm/7?count=1&lang=pl {"x-lang":"de","accept-language":"en"} -> 200 content-language=pl vary=x-lang, Accept-Language {"message":"Zamówienie #7 zostało przyjęte: 1 produkt."}
+GET /orders/confirm/7?count=1 {"x-lang":"de","accept-language":"pl"} -> 200 content-language=de vary=x-lang, Accept-Language {"message":"Bestellung #7 ist bestätigt: 1 Artikel."}
+
+## case: translated exception
+GET /orders/missing/9 {"accept-language":"de"} -> 404 content-language=de vary=x-lang, Accept-Language {"message":"Bestellung #9 wurde nicht gefunden.","error":"Not Found","statusCode":404}
+exit=0

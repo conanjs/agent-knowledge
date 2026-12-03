@@ -1,0 +1,84 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-03T21:32:52Z | docker run  node dist/logger.js
+# probe logger | node v24.22.1 | @nestjs/common 12.6.3
+
+## case: text, defaults (colors: false, context 'UserService')
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [UserService] User created { userId: 1, email: 'foo@example.test' }
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [UserService] Request handled { method: 'GET', path: '/api', duration: 42 }
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [UserService] Class instance param
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [UserService] Money {
+  amount: 5
+}
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [UserService] Array param
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [UserService] Array(2) [
+  1,
+  2
+]
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [OrdersService] With context { orderId: 'o1' }
+[Nest] 1  - 12/03/2026, 9:32:59 PM    WARN [UserService] Signed in { userId: 1, password: 'secret', headers: { authorization: 'Bearer abc' } }
+
+## case: text, structuredParams: false
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [UserService] User created
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [UserService] Object(2) {
+  userId: 1,
+  email: 'foo@example.test'
+}
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [UserService] Request handled
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [UserService] Object(1) {
+  method: 'GET'
+}
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [UserService] Object(2) {
+  path: '/api',
+  duration: 42
+}
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [UserService] Class instance param
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [UserService] Money {
+  amount: 5
+}
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [UserService] Array param
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [UserService] Array(2) [
+  1,
+  2
+]
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [OrdersService] With context
+[Nest] 1  - 12/03/2026, 9:32:59 PM     LOG [OrdersService] Object(1) {
+  orderId: 'o1'
+}
+[Nest] 1  - 12/03/2026, 9:32:59 PM    WARN [UserService] Signed in
+[Nest] 1  - 12/03/2026, 9:32:59 PM    WARN [UserService] Object(3) {
+  userId: 1,
+  password: 'secret',
+  headers: {
+    authorization: 'Bearer abc'
+  }
+}
+
+## case: json: true
+{"level":"log","pid":1,"timestamp":1796333579036,"message":"User created","context":"UserService","params":{"userId":1,"email":"foo@example.test"}}
+{"level":"log","pid":1,"timestamp":1796333579036,"message":"Request handled","context":"UserService","params":{"method":"GET","path":"/api","duration":42}}
+{"level":"log","pid":1,"timestamp":1796333579037,"message":"Class instance param","context":"UserService"}
+{"level":"log","pid":1,"timestamp":1796333579037,"message":{"amount":5},"context":"UserService"}
+{"level":"log","pid":1,"timestamp":1796333579037,"message":"Array param","context":"UserService"}
+{"level":"log","pid":1,"timestamp":1796333579037,"message":[1,2],"context":"UserService"}
+{"level":"log","pid":1,"timestamp":1796333579037,"message":"With context","context":"OrdersService","params":{"orderId":"o1"}}
+{"level":"warn","pid":1,"timestamp":1796333579037,"message":"Signed in","context":"UserService","params":{"userId":1,"password":"secret","headers":{"authorization":"Bearer abc"}}}
+
+## case: json: true, flattenParams: true
+{"level":"log","pid":1,"timestamp":1796333579037,"message":"User created","context":"UserService","userId":1,"email":"foo@example.test"}
+{"level":"log","pid":1,"timestamp":1796333579037,"message":"Request handled","context":"UserService","method":"GET","path":"/api","duration":42}
+{"level":"log","pid":1,"timestamp":1796333579038,"message":"Class instance param","context":"UserService"}
+{"level":"log","pid":1,"timestamp":1796333579038,"message":{"amount":5},"context":"UserService"}
+{"level":"log","pid":1,"timestamp":1796333579038,"message":"Array param","context":"UserService"}
+{"level":"log","pid":1,"timestamp":1796333579038,"message":[1,2],"context":"UserService"}
+{"level":"log","pid":1,"timestamp":1796333579038,"message":"With context","context":"OrdersService","orderId":"o1"}
+{"level":"warn","pid":1,"timestamp":1796333579038,"message":"Signed in","context":"UserService","userId":1,"password":"secret","headers":{"authorization":"Bearer abc"}}
+
+## case: json: true, redact: ['password', 'authorization']
+{"level":"log","pid":1,"timestamp":1796333579039,"message":"User created","context":"UserService","params":{"userId":1,"email":"foo@example.test"}}
+{"level":"log","pid":1,"timestamp":1796333579039,"message":"Request handled","context":"UserService","params":{"method":"GET","path":"/api","duration":42}}
+{"level":"log","pid":1,"timestamp":1796333579039,"message":"Class instance param","context":"UserService"}
+{"level":"log","pid":1,"timestamp":1796333579039,"message":{"amount":5},"context":"UserService"}
+{"level":"log","pid":1,"timestamp":1796333579039,"message":"Array param","context":"UserService"}
+{"level":"log","pid":1,"timestamp":1796333579040,"message":[1,2],"context":"UserService"}
+{"level":"log","pid":1,"timestamp":1796333579040,"message":"With context","context":"OrdersService","params":{"orderId":"o1"}}
+{"level":"warn","pid":1,"timestamp":1796333579040,"message":"Signed in","context":"UserService","params":{"userId":1,"password":"[REDACTED]","headers":{"authorization":"[REDACTED]"}}}
+exit=0
