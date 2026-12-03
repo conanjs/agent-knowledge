@@ -4,6 +4,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-93 dotnet KB: gRPC and SignalR doc
+- status: done
+- priority: low
+- next: Write app-model docs for gRPC services and clients and for SignalR hubs, each run in the .NET 10 lab
+- from: 2026-12-01 · 2026-12-01 · learning-path not-yet-covered
+- updated: 2026-12-04
+- closed: 2026-12-04
+
 ### T-133 PostgreSQL KB: testing database code (pgTAP, Testcontainers, transactional rollback fixtures)
 - status: done
 - priority: low

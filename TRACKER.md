@@ -81,8 +81,10 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-140 Bun KB: S3 and Redis clients against real servers doc
 - status: open
 - priority: high
-- next: Write knowledge/bun/system-apis/s3-and-redis-clients.md (how-to). Gap: S3 and Redis appear only as one row each in builtin-utilities-reference.md, and those rows were tested without a server. Still unverified: lazy S3File reads and writes, list pagination, multipart and streaming writers, presigned-URL redirects from Response, s3:// in fetch, S3_* versus AWS_* credential precedence, and Redis commands, pub/sub and reconnect behaviour against a live Valkey. Teams use these clients for production storage and caching. Next: Read bun.com/docs/runtime/s3 and bun.com/docs/runtime/redis. In oven/bun:1.4.5, with V's OK to pull minio/minio and valkey/valkey containers on a docker network, run: write and read an S3File; list with prefix and pagination; a multipart writer with a small partSize on a 50 MB stream; a presigned PUT used from curl; returning an S3File from Bun.serve (expect a 302 to the presigned URL); S3_* overriding AWS_*; the missing-region trap with a custom endpoint. For Redis: get, set and expire, hash commands, pub/sub, a server restart mid-session showing reconnect timing, and the maxRetries and connectionTimeout effects. Measure against node with @aws-sdk/client-s3 and ioredis only if useful. Sources opened in the 2026-12-02 topic survey: https://bun.com/docs/runtime/s3, https://bun.com/docs
+- next: Redis part and offline S3 checks done 2026-12-04 (research/bun/s3-redis-2026-12-04/). Left: run the S3 cases (put, get, list and paging, multipart, presigned PUT) against a real S3-compatible server; minio/minio is gone from Docker Hub (404), so V picks another server image first
 - from: 2026-12-02
+- updated: 2026-12-04
+- note: 2026-12-04: S3 server cases not run
 
 ### T-184 EF Core on PostgreSQL: recheck the concurrent Migrate() race after an upstream fix
 - status: waiting
@@ -106,10 +108,3 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
 - updated: 2026-12-04
 - note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
-
-### T-93 dotnet KB: gRPC and SignalR doc
-- status: open
-- priority: low
-- next: Write app-model docs for gRPC services and clients and for SignalR hubs, each run in the .NET 10 lab
-- from: 2026-12-01 · 2026-12-01 · learning-path not-yet-covered
-- updated: 2026-12-04
