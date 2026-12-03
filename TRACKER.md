@@ -405,3 +405,13 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: The EF Core 9 breaking-change page says Migrate() in a user transaction throws; on 10.0.15 it only logged MigrationsUserTransactionWarning[20412] and applied the migrations (knowledge/ef-core/applying-migrations.md shows both). Run the migr project's migrate-in-tx mode against Microsoft.EntityFrameworkCore.Sqlite 9.0.x and record which it does
 - from: 2026-12-03
+
+### T-177 Java: JDK 21 against 25 startup and heap timing (quiet wave)
+- status: open
+- next: Quiet machine, alone, in Git Bash from the repo: bash research/java/upgrade-21-to-25/timing/timing.sh <Temurin 21.0.13.1 bin> <Temurin 25.0.5.1 bin> <output dir> 21 (startup for 21, 25 and 25 with an AOT cache; heap of 2,000,000 records for 21, 25 and 25 with -XX:+UseCompactObjectHeaders); record the results in section 13 of knowledge/java/upgrading-21-to-25.md. Temurin 25 is unpacked under D:\Company\labs-windows\round-1203\b2-t115\jdk\
+- from: 2026-12-03
+
+### T-178 Java: synthesize the JDK 21 to 25 upgrade deep dive into typed docs
+- status: open
+- next: Synthesize knowledge/java/upgrading-21-to-25.md (deep-dive/v1) per frameworks/knowledge/schemas/_system.md: for example a reference for the launch-option table and a how-to checklist for the upgrade; record synthesized-into in the deep dive
+- from: 2026-12-03
