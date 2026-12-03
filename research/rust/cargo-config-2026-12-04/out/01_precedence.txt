@@ -1,0 +1,34 @@
+$ tdir   [cwd: build/prec]
+"target_directory":"D:\\Company\\ak-wt\\docs-a2\\research\\rust\\cargo-config-2026-12-04\\build\\td-home"
+[exit code: 0]
+$ tdir   [cwd: build/prec]
+"target_directory":"D:\\Company\\ak-wt\\docs-a2\\research\\rust\\cargo-config-2026-12-04\\build\\prec\\td-ws"
+[exit code: 0]
+$ tdir   [cwd: build/prec/sub]
+"target_directory":"D:\\Company\\ak-wt\\docs-a2\\research\\rust\\cargo-config-2026-12-04\\build\\prec\\sub\\td-sub"
+[exit code: 0]
+# exported CARGO_BUILD_TARGET_DIR=td-env
+$ tdir   [cwd: build/prec]
+"target_directory":"D:\\Company\\ak-wt\\docs-a2\\research\\rust\\cargo-config-2026-12-04\\build\\prec\\td-env"
+[exit code: 0]
+$ tdir --config build.target-dir="td-cli"   [cwd: build/prec]
+"target_directory":"D:\\Company\\ak-wt\\docs-a2\\research\\rust\\cargo-config-2026-12-04\\build\\prec\\td-cli"
+[exit code: 0]
+$ cargo build --offline --config build.target-dir="td-cli" --target-dir td-flag   [cwd: build/prec]
+   Compiling cfglab v0.3.1 (D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\prec)
+warning: cfglab@0.3.1: TARGET=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: HOST=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: PROFILE=debug
+warning: cfglab@0.3.1: OPT_LEVEL=0
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_OS=windows
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_POINTER_WIDTH=64
+warning: cfglab@0.3.1: OUT_DIR ends with: flag/debug/build/cfglab/e9763ad7057e0f50/out
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.06s
+[exit code: 0]
+# exported CARGO_TARGET_DIR=td-env2 as well
+$ tdir   [cwd: build/prec]
+"target_directory":"D:\\Company\\ak-wt\\docs-a2\\research\\rust\\cargo-config-2026-12-04\\build\\prec\\td-env2"
+[exit code: 0]
+$ bash -c ls -d td-*   [cwd: build/prec]
+td-flag
+[exit code: 0]

@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: subtopic
 topic: rust/project-structure
-last-updated: 2026-11-24
+last-updated: 2026-12-04
 ---
 
 # Project structure, Cargo and testing
@@ -14,6 +14,8 @@ How a Rust project is organised and built: packages, library and binary crates, 
 |---|---|---|---|
 | [packages-crates-and-modules.md](packages-crates-and-modules.md) | concept | Packages and crates, the declared module tree and its files, paths, the two privacy rules, `pub(crate)`/`pub(super)`/`pub(in path)`, `use` scope, `pub use` re-exports, `#[path]`; E0603, E0616, E0451, E0364, E0583, E0761 reproduced | verified |
 | [cargo-workspaces-features-and-profiles.md](cargo-workspaces-features-and-profiles.md) | concept | Caret requirements and resolution, workspaces sharing one lock file and `target/`, feature unification shown failing with `-p`, `build.rs`, profile defaults and a nine-profile size/speed table, `cargo install`, publishing | verified |
+| [cargo-config-and-cross-compilation.md](cargo-config-and-cross-compilation.md) | reference | Where Cargo settings come from and which wins (six levels checked), merge and path rules, build keys, the four `rustflags` sources, `[env]` and `force`, `[target.<triple>]` linker and runner, variables for crates and build scripts, the 1.100 build-cache layout, offline builds, directory sources and `cargo vendor` | verified |
+| [cargo-config-build-cache-deep-dive.md](cargo-config-build-cache-deep-dive.md) | deep-dive | The Windows lab behind the reference: a private `CARGO_HOME`, Cargo kept offline, precedence read back with `cargo metadata`, fingerprints including an always-Dirty case, the target-dir tree, a hand-made directory source vendored and tampered with, musl builds stopping at the missing target `std` (actual cross-builds not run); synthesized into `cargo-config-and-cross-compilation.md` | draft |
 | [testing.md](testing.md) | concept | Unit, integration and doc tests, `should_panic`, `Result` tests, `#[ignore]`, filters, parallel threads and output capture flags, proptest shrinking an overflow to its boundary | verified |
 | [build-a-command-line-tool.md](build-a-command-line-tool.md) | how-to | A grep-like `seek` tool: `Config`, `search`, `run`, stderr errors, an env var switch, exit codes 0/1/2, broken-pipe handling, unit and end-to-end tests, install and uninstall | verified |
 | [build-a-single-threaded-web-server.md](build-a-single-threaded-web-server.md) | how-to | A `TcpListener` server answering HTTP/1.1 with 200/404/405/400/505, request heads read to the empty line with a timeout and a 16 KiB cap, checked with `curl` from the host; why a slow page blocks the next client | verified |

@@ -1,0 +1,17 @@
+$ rustc --edition 2024 -O src/c09_const_block_zst.rs -o build/c09_const_block_zst.release.exe
+error[E0080]: evaluation panicked: zero-sized type not allowed
+ --> src/c09_const_block_zst.rs:3:13
+  |
+3 |     const { assert!(std::mem::size_of::<T>() > 0, "zero-sized type not allowed") };
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `checked_size::<()>::{constant#0}` failed here
+
+note: erroneous constant encountered
+ --> src/c09_const_block_zst.rs:3:5
+  |
+3 |     const { assert!(std::mem::size_of::<T>() > 0, "zero-sized type not allowed") };
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0080`.
+[rustc exit code: 1]

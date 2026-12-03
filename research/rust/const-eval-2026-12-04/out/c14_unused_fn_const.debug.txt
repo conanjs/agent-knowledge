@@ -1,0 +1,11 @@
+$ rustc --edition 2024  src/c14_unused_fn_const.rs -o build/c14_unused_fn_const.debug.exe
+error[E0080]: evaluation panicked: this target is not 16-bit
+ --> src/c14_unused_fn_const.rs:4:19
+  |
+4 |     const _: () = assert!(usize::BITS == 16, "this target is not 16-bit");
+  |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `never_called::_` failed here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0080`.
+[rustc exit code: 1]

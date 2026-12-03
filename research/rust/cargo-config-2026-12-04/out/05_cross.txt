@@ -1,0 +1,128 @@
+$ bash -c rustc --print target-list | wc -l   [cwd: build/ws]
+332
+[exit code: 0]
+$ bash -c rustc --print target-list | grep -E '^(x86_64|aarch64)-unknown-linux-musl$'   [cwd: build/ws]
+aarch64-unknown-linux-musl
+x86_64-unknown-linux-musl
+[exit code: 0]
+$ rustup target list --installed   [cwd: build/ws]
+x86_64-pc-windows-msvc
+[exit code: 0]
+$ bash -c rustc --print cfg --target aarch64-unknown-linux-musl | grep -E 'target_(arch|os|env|pointer_width)='   [cwd: build/ws]
+target_arch="aarch64"
+target_env="musl"
+target_os="linux"
+target_pointer_width="64"
+[exit code: 0]
+$ cargo build --offline -v --target x86_64-unknown-linux-musl   [cwd: build/ws]
+   Compiling cfglab v0.3.1 (D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws)
+     Running `D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\debug\build\cfglab/2408e20089afdb96\out\build_script_build`
+warning: cfglab@0.3.1: TARGET=x86_64-unknown-linux-musl
+warning: cfglab@0.3.1: HOST=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: PROFILE=debug
+warning: cfglab@0.3.1: OPT_LEVEL=0
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_OS=linux
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_POINTER_WIDTH=64
+warning: cfglab@0.3.1: OUT_DIR ends with: ws/x86_64-unknown-linux-musl/debug/build/cfglab/7c2405b2f1c6775d/out
+     Running `C:\Users\doqua\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name cfglab --edition=2024 'src\main.rs' --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=c231d617dddb2b44 --out-dir 'D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\x86_64-unknown-linux-musl\debug\build\cfglab/96405f690474746f\out' --target x86_64-unknown-linux-musl -C linker=rust-lld -C 'incremental=D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\x86_64-unknown-linux-musl\debug\incremental' -L 'dependency=D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\debug\build\cfglab/96405f690474746f\out' --cfg from_build --force-warn=unused_crate_dependencies --check-cfg 'cfg(from_env, from_target, from_build)'`
+error[E0463]: can't find crate for `std`
+  |
+  = note: the `x86_64-unknown-linux-musl` target may not be installed
+  = help: consider downloading the target with `rustup target add x86_64-unknown-linux-musl`
+
+For more information about this error, try `rustc --explain E0463`.
+warning: cfglab@0.3.1: TARGET=x86_64-unknown-linux-musl
+warning: cfglab@0.3.1: HOST=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: PROFILE=debug
+warning: cfglab@0.3.1: OPT_LEVEL=0
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_OS=linux
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_POINTER_WIDTH=64
+warning: cfglab@0.3.1: OUT_DIR ends with: ws/x86_64-unknown-linux-musl/debug/build/cfglab/7c2405b2f1c6775d/out
+error: could not compile `cfglab` (bin "cfglab") due to 1 previous error
+
+Caused by:
+  process didn't exit successfully: `C:\Users\doqua\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name cfglab --edition=2024 'src\main.rs' --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=c231d617dddb2b44 --out-dir 'D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\x86_64-unknown-linux-musl\debug\build\cfglab/96405f690474746f\out' --target x86_64-unknown-linux-musl -C linker=rust-lld -C 'incremental=D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\x86_64-unknown-linux-musl\debug\incremental' -L 'dependency=D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\debug\build\cfglab/96405f690474746f\out' --cfg from_build --force-warn=unused_crate_dependencies --check-cfg 'cfg(from_env, from_target, from_build)'` (exit code: 1)
+[exit code: 101]
+$ env CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=lab-linker cargo build --offline -v --target x86_64-unknown-linux-musl   [cwd: build/ws]
+       Dirty cfglab v0.3.1 (D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws): the precalculated components changed
+   Compiling cfglab v0.3.1 (D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws)
+     Running `D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\debug\build\cfglab/2408e20089afdb96\out\build_script_build`
+warning: cfglab@0.3.1: TARGET=x86_64-unknown-linux-musl
+warning: cfglab@0.3.1: HOST=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: PROFILE=debug
+warning: cfglab@0.3.1: OPT_LEVEL=0
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_OS=linux
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_POINTER_WIDTH=64
+warning: cfglab@0.3.1: OUT_DIR ends with: ws/x86_64-unknown-linux-musl/debug/build/cfglab/7c2405b2f1c6775d/out
+     Running `C:\Users\doqua\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name cfglab --edition=2024 'src\main.rs' --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=c231d617dddb2b44 --out-dir 'D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\x86_64-unknown-linux-musl\debug\build\cfglab/96405f690474746f\out' --target x86_64-unknown-linux-musl -C linker=lab-linker -C 'incremental=D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\x86_64-unknown-linux-musl\debug\incremental' -L 'dependency=D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\debug\build\cfglab/96405f690474746f\out' --cfg from_build --force-warn=unused_crate_dependencies --check-cfg 'cfg(from_env, from_target, from_build)'`
+error[E0463]: can't find crate for `std`
+  |
+  = note: the `x86_64-unknown-linux-musl` target may not be installed
+  = help: consider downloading the target with `rustup target add x86_64-unknown-linux-musl`
+
+For more information about this error, try `rustc --explain E0463`.
+warning: cfglab@0.3.1: TARGET=x86_64-unknown-linux-musl
+warning: cfglab@0.3.1: HOST=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: PROFILE=debug
+warning: cfglab@0.3.1: OPT_LEVEL=0
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_OS=linux
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_POINTER_WIDTH=64
+warning: cfglab@0.3.1: OUT_DIR ends with: ws/x86_64-unknown-linux-musl/debug/build/cfglab/7c2405b2f1c6775d/out
+error: could not compile `cfglab` (bin "cfglab") due to 1 previous error
+
+Caused by:
+  process didn't exit successfully: `C:\Users\doqua\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name cfglab --edition=2024 'src\main.rs' --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=c231d617dddb2b44 --out-dir 'D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\x86_64-unknown-linux-musl\debug\build\cfglab/96405f690474746f\out' --target x86_64-unknown-linux-musl -C linker=lab-linker -C 'incremental=D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\x86_64-unknown-linux-musl\debug\incremental' -L 'dependency=D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\debug\build\cfglab/96405f690474746f\out' --cfg from_build --force-warn=unused_crate_dependencies --check-cfg 'cfg(from_env, from_target, from_build)'` (exit code: 1)
+[exit code: 101]
+$ cargo build --offline -v --target aarch64-unknown-linux-musl   [cwd: build/ws]
+   Compiling cfglab v0.3.1 (D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws)
+     Running `D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\debug\build\cfglab/2408e20089afdb96\out\build_script_build`
+warning: cfglab@0.3.1: TARGET=aarch64-unknown-linux-musl
+warning: cfglab@0.3.1: HOST=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: PROFILE=debug
+warning: cfglab@0.3.1: OPT_LEVEL=0
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_OS=linux
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_POINTER_WIDTH=64
+warning: cfglab@0.3.1: OUT_DIR ends with: ws/aarch64-unknown-linux-musl/debug/build/cfglab/ddad7ed26ff543e4/out
+     Running `C:\Users\doqua\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name cfglab --edition=2024 'src\main.rs' --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=52147e6ac54f720b --out-dir 'D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\aarch64-unknown-linux-musl\debug\build\cfglab/6b83cf829d7858ca\out' --target aarch64-unknown-linux-musl -C linker=rust-lld -C 'incremental=D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\aarch64-unknown-linux-musl\debug\incremental' -L 'dependency=D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\debug\build\cfglab/6b83cf829d7858ca\out' --cfg from_build --force-warn=unused_crate_dependencies --check-cfg 'cfg(from_env, from_target, from_build)'`
+error[E0463]: can't find crate for `std`
+  |
+  = note: the `aarch64-unknown-linux-musl` target may not be installed
+  = help: consider downloading the target with `rustup target add aarch64-unknown-linux-musl`
+
+For more information about this error, try `rustc --explain E0463`.
+warning: cfglab@0.3.1: TARGET=aarch64-unknown-linux-musl
+warning: cfglab@0.3.1: HOST=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: PROFILE=debug
+warning: cfglab@0.3.1: OPT_LEVEL=0
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_OS=linux
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_POINTER_WIDTH=64
+warning: cfglab@0.3.1: OUT_DIR ends with: ws/aarch64-unknown-linux-musl/debug/build/cfglab/ddad7ed26ff543e4/out
+error: could not compile `cfglab` (bin "cfglab") due to 1 previous error
+
+Caused by:
+  process didn't exit successfully: `C:\Users\doqua\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name cfglab --edition=2024 'src\main.rs' --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=52147e6ac54f720b --out-dir 'D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\aarch64-unknown-linux-musl\debug\build\cfglab/6b83cf829d7858ca\out' --target aarch64-unknown-linux-musl -C linker=rust-lld -C 'incremental=D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\aarch64-unknown-linux-musl\debug\incremental' -L 'dependency=D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\td-ws\debug\build\cfglab/6b83cf829d7858ca\out' --cfg from_build --force-warn=unused_crate_dependencies --check-cfg 'cfg(from_env, from_target, from_build)'` (exit code: 1)
+[exit code: 101]
+$ cargo build --offline --config build.target="aarch64-unknown-linux-musl"   [cwd: build/ws]
+   Compiling cfglab v0.3.1 (D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws)
+warning: cfglab@0.3.1: TARGET=aarch64-unknown-linux-musl
+warning: cfglab@0.3.1: HOST=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: PROFILE=debug
+warning: cfglab@0.3.1: OPT_LEVEL=0
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_OS=linux
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_POINTER_WIDTH=64
+warning: cfglab@0.3.1: OUT_DIR ends with: ws/aarch64-unknown-linux-musl/debug/build/cfglab/ddad7ed26ff543e4/out
+error[E0463]: can't find crate for `std`
+  |
+  = note: the `aarch64-unknown-linux-musl` target may not be installed
+  = help: consider downloading the target with `rustup target add aarch64-unknown-linux-musl`
+
+For more information about this error, try `rustc --explain E0463`.
+warning: cfglab@0.3.1: TARGET=aarch64-unknown-linux-musl
+warning: cfglab@0.3.1: HOST=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: PROFILE=debug
+warning: cfglab@0.3.1: OPT_LEVEL=0
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_OS=linux
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_POINTER_WIDTH=64
+warning: cfglab@0.3.1: OUT_DIR ends with: ws/aarch64-unknown-linux-musl/debug/build/cfglab/ddad7ed26ff543e4/out
+error: could not compile `cfglab` (bin "cfglab") due to 1 previous error
+[exit code: 101]
