@@ -18,9 +18,9 @@ The lab behind `knowledge/rust/async/building-an-async-http-service.md` (tracker
 | PostgreSQL | 18.3, `postgres:18.3` (`postgres@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db`), container `r1203-b2-t121-pg` on network `r1203-b2-t121-net`, published on `127.0.0.1:55421` |
 | curl | 8.22.0 (Windows, Schannel); 8.14.1 in the image |
 | Machine | Windows 11 Pro 10.0.26300 x64, Intel Core i7-10750H (6 cores, 12 threads), 31.8 GB, Docker Desktop 29.9.2 (linux/amd64 engine), PowerShell 7.6.9, Git Bash 2.56.0 |
-| Runs | 2026-12-03 UTC: `out/run-windows-native.txt` 03:10:54–03:11:37, `out/compile-checks-windows-native.txt` 03:11:38–03:12:40, `out/run-linux-amd64.txt` 03:19:43–03:21:38 |
+| Runs | 2026-12-03 UTC: `out/run-windows-native.txt` 03:10:54–03:11:37, `out/compile-checks-windows-native.txt` 03:11:38–03:12:40, `out/run-linux-amd64.txt` 03:19:43–03:21:38, `out/quiet-wave-windows-native.txt` 06:39:07–06:39:18 |
 
-Native results are labelled "Windows 11 x64 native (Smart App Control off)"; container results name the image and digest above. Other jobs shared the machine, so no timing or load number is recorded here (see "Not covered").
+Native results are labelled "Windows 11 x64 native (Smart App Control off)"; container results name the image and digest above. Other jobs shared the machine during those first three runs, so they record no timing or load number; the load numbers come from a later run alone on the machine ("Quiet-wave load run").
 
 ## How to run
 
@@ -60,8 +60,8 @@ Clean-up: `docker rm -f r1203-b2-t121-pg`, `docker network rm r1203-b2-t121-net`
 | `.sqlx/` | Query data written by `cargo sqlx prepare` (one file: the `query_as!` in `user_checked`) |
 | `setup.sql` | The `users` table (nullable `email`) and two rows |
 | `run-windows.ps1`, `run-linux.sh`, `compile-checks.ps1` | The checks above |
-| `quiet-wave.ps1` | Load matrix for a quiet machine (see "Not covered") |
-| `out/` | The three outputs the doc cites |
+| `quiet-wave.ps1` | Load matrix for a quiet machine (see "Quiet-wave load run") |
+| `out/` | The outputs the doc cites: the three runs above, and the quiet-wave output, its CPU line and its four server logs (`quiet-wave-server/`) |
 
 Routes: `/health`; `/slow/{ms}` (`tokio::time::sleep`); `/block/{ms}` (`std::thread::sleep` in the handler); `/spawn-blocking/{ms}`; `POST /upload` (`Bytes` extractor); `/db/sleep/{secs}` (`SELECT pg_sleep($1)` through the pool); `/db/stats` (`pool.size()`, `pool.num_idle()`); `/users/{id}` (`query_as!`); `/runtime/users/{id}`, `/runtime/bad-column`, `/runtime/bad-type/{id}` (`query_as` checked only at run time).
 
@@ -91,9 +91,26 @@ The responses and server logs were the same natively on Windows and in the conta
 
 `at line 3829` and `at line 3443` are lines of PostgreSQL's own source files (`parse_relation.c`, `postgres.c`), which sqlx's `Display` for a database error appends.
 
+## Quiet-wave load run (tracker item T-173)
+
+Run on 2026-12-03 from 06:39:07 to 06:39:18 UTC, natively on Windows, alone on the machine: no other lab job ran, and Windows reported 16.2% CPU use just before (`out/quiet-wave-cpu.txt`).
+
+- **Database:** PostgreSQL recreated per step 1 of "How to run" (`postgres@sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db`, 18.3, network `r1203-b2-t121-net`, `127.0.0.1:55421`, `setup.sql`).
+- **Binaries:** the debug build of step 2, from the runs above (`async-http-lab.exe`, `load.exe` and `send-ctrl-c.exe` built at 03:10:52 UTC), not rebuilt. The lab copy's `src/`, `Cargo.toml`, `Cargo.lock`, `setup.sql` and `quiet-wave.ps1` are identical to this folder's. The copy's `src` files show a later modification time, 03:12:38 UTC, inside the compile-checks run: `cargo sqlx prepare` updates the modification time of the crate's source files to force the macros to run again (`touch_paths` in sqlx-cli 0.9.1's `src/prepare.rs`). Strings sampled from the source, such as `handler future dropped before it finished`, `, pool max=` and ` p99=`, are present in the server and load binaries.
+- **Command:** `pwsh -NoProfile -File quiet-wave.ps1 -Bin <debug dir>`; output `out/quiet-wave-windows-native.txt`. The script writes each server's log to `%TEMP%\async-http-lab-quiet\server-<POOL_MAX>-<ACQUIRE_TIMEOUT_MS>.log` and prints only its first line; the four logs of this run are kept in `out/quiet-wave-server/`.
+
+| `POOL_MAX` | `ACQUIRE_TIMEOUT_MS` | `200 OK` | `500 PoolTimedOut` | wall | p50 | p99 | max |
+|---|---|---|---|---|---|---|---|
+| 5 | 1000 | 71 | 129 | 1.6209836 s | 1.0173135 s | 1.6106535 s | 1.6120707 s |
+| 5 | 5000 | 200 | 0 | 4.3433927 s | 2.2462403 s | 4.3331255 s | 4.3339822 s |
+| 20 | 1000 | 162 | 38 | 1.2878432 s | 925.1721 ms | 1.2605303 s | 1.2768725 s |
+| 20 | 5000 | 200 | 0 | 1.4729857 s | 942.698 ms | 1.4623241 s | 1.4627313 s |
+
+Each setting ran once. The doc's Verify 7 reads the server logs (the order of handler starts, finished queries and timeouts, and the pool size each handler saw) and explains the numbers.
+
 ## Not covered
 
-- **Load and latency.** How pool size and `acquire_timeout` change the share of `PoolTimedOut` answers and the latency under 200 concurrent requests needs a quiet machine. `quiet-wave.ps1` runs 200 concurrent `GET /db/sleep/0.1` for `POOL_MAX` 5 and 20 against `ACQUIRE_TIMEOUT_MS` 1000 and 5000; it was run once for correctness only, and its numbers are not recorded.
+- **Load and latency beyond one burst.** `quiet-wave.ps1` runs 200 concurrent `GET /db/sleep/0.1` for `POOL_MAX` 5 and 20 against `ACQUIRE_TIMEOUT_MS` 1000 and 5000. Its first run, next to other jobs, checked only that it works; the quiet-wave run above gives one result per setting. Repeated runs, a release build, other burst sizes and query times were not measured.
 - HTTP/2, TLS (the lab connects to PostgreSQL without TLS), and connection poolers such as PgBouncer.
 - Other databases, and sqlx migrations.
 - arm64: the runs are x86-64 only.

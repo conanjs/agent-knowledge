@@ -13,8 +13,8 @@ tags: [rust, async, tokio, axum, hyper, tower, tower-http, sqlx, postgresql, htt
 
 ## Summary
 **TL;DR:** Bind a `tokio::net::TcpListener`, pass it with an axum `Router` to `axum::serve(...).with_graceful_shutdown(signal)`, keep a sqlx `PgPool` in the router's state, and bound every wait: tower-http's `TimeoutLayer` (408) and `RequestBodyLimitLayer` (413) for requests, `acquire_timeout` for the pool (`pool timed out while waiting for an open connection`), and PostgreSQL's own `statement_timeout` for queries. The last one matters because dropping a request future does not stop its query: in the lab the pooled connection stayed busy until PostgreSQL finished the query, on Windows and on Linux. Listen for SIGTERM as well as Ctrl+C, or `docker stop` kills the server with requests in flight (exit code 137). Check SQL at build time with `query!`/`query_as!` and commit the `.sqlx` query data, so builds need no database.
-**Use this when:** you build or review a Rust HTTP service on Tokio with a PostgreSQL pool; requests hang or end in 408, 413 or `PoolTimedOut`; a shutdown cuts requests off; or a CI or Docker build fails inside a `query!` macro.
-**Not this doc:** futures, `spawn`, `select!` and cancellation in general → `rust/async/tokio-runtime-tasks-and-cancellation.md`; why blocking stalls any async runtime → `concurrency/blocking-in-async-runtimes.md`; stopping background tasks with `CancellationToken` and `TaskTracker` → `rust/best-practices/async-tasks-and-coordination.md` (RB-A3); a protocol other than HTTP on `tokio::net`, with an accept loop and framing → the Tokio tutorial's I/O and framing chapters ✅[^io] ✅[^framing]; PostgreSQL timeouts and locks in depth → `postgresql/locking-deep-dive.md`; load and latency numbers → not measured yet (Verify, last paragraph).
+**Use this when:** you build or review a Rust HTTP service on Tokio with a PostgreSQL pool; requests hang or end in 408, 413 or `PoolTimedOut`; you choose `max_connections` and `acquire_timeout` for a burst of requests; a shutdown cuts requests off; or a CI or Docker build fails inside a `query!` macro.
+**Not this doc:** futures, `spawn`, `select!` and cancellation in general → `rust/async/tokio-runtime-tasks-and-cancellation.md`; why blocking stalls any async runtime → `concurrency/blocking-in-async-runtimes.md`; stopping background tasks with `CancellationToken` and `TaskTracker` → `rust/best-practices/async-tasks-and-coordination.md` (RB-A3); a protocol other than HTTP on `tokio::net`, with an accept loop and framing → the Tokio tutorial's I/O and framing chapters ✅[^io] ✅[^framing]; PostgreSQL timeouts and locks in depth → `postgresql/locking-deep-dive.md`. Load and latency are covered only for one burst of 200 requests against the pool (Verify 7).
 
 ## Goal & prerequisites
 **End state:** one binary that serves HTTP on Tokio with these properties, each shown in Verify with the lab's exact output:
@@ -286,7 +286,41 @@ Every output below is from the lab in `research/rust/async-http-service-lab/`, r
 
    `cargo sqlx prepare --check` passed (exit 0), and with the extra feature-gated query compiled in (`-- --features new-query`) failed with `error: prepare check failed: .sqlx is missing one or more queries; you should re-run sqlx prepare` (exit 1) ✅[^cc]. On linux/amd64, `cargo build --offline --locked` with `SQLX_OFFLINE=true` in a container started with `--network none` built the crate from the `.sqlx` written on Windows, and the feature-gated query failed there with the same message ✅[^linux].
 
-**Load under 200 concurrent requests** (how pool size and `acquire_timeout` change the share of `PoolTimedOut` answers and the latency) was not measured: other jobs shared the machine. The script is ready, `quiet-wave.ps1` in the lab, and was run once for correctness only.
+7. **Load: pool size against `acquire_timeout`.** How pool size and `acquire_timeout` change the share of `PoolTimedOut` answers and the latency under 200 concurrent requests could not be measured during the runs above, because other jobs shared the machine; the lab's `quiet-wave.ps1` was run once then for correctness only. It ran again later, alone on the machine, with Windows reporting 16.2% CPU use just before ✅[^load]. For each setting it started the server with `REQUEST_TIMEOUT_MS=30000`, so the request timeout never fired, and the lab's `load` client sent 200 concurrent `GET /db/sleep/0.1`, one TCP connection each; every request holds a pooled connection for at least the 0.1 s of `pg_sleep(0.1)`. The client times each request from just before its TCP connect to the end of the response ✅[^lab] ✅[^load]:
+
+   | `POOL_MAX` | `ACQUIRE_TIMEOUT_MS` | `200 OK` | `500`, `PoolTimedOut` | Wall time | p50 | p99 |
+   |---|---|---|---|---|---|---|
+   | 5 | 1000 | 71 | 129 | 1.62 s | 1.017 s | 1.611 s |
+   | 5 | 5000 | 200 | 0 | 4.34 s | 2.246 s | 4.333 s |
+   | 20 | 1000 | 162 | 38 | 1.29 s | 925 ms | 1.261 s |
+   | 20 | 5000 | 200 | 0 | 1.47 s | 943 ms | 1.462 s |
+
+   p50 and p99 are the latencies that 50% and 99% of the 200 requests stayed within; wall time runs from just before the first request to the end of the last response ✅[^lab].
+
+   **Conditions.** One laptop (Intel Core i7-10750H, 12 logical CPUs, AC power), Windows 11 x64 native (Smart App Control off), one run per setting on 2026-12-03 at 06:39 UTC, so the spread between runs is unknown ✅[^load]. The server and the load client were the binaries of the runs above, a debug build: `cargo build` uses the `dev` profile, `opt-level = 0`, no optimizations ✅[^cargo-profiles]. The server ran one Tokio worker per CPU (`workers=default`), and PostgreSQL 18.3 ran in Docker Desktop, reached through `127.0.0.1:55421` ✅[^lab]. This check ran natively on Windows only; Linux, a release build, another machine or a database on another host was not measured.
+
+   **What the server log shows.** The server numbers its events, so their order is known, though not their times ✅[^load]:
+
+   | Setting | Events in order (handlers started, queries finished, `PoolTimedOut` answers) |
+   |---|---|
+   | 5 connections, 1000 ms | 166 started · 16 finished · 34 started · 25 finished · 120 timed out · 25 finished · 9 timed out · 5 finished |
+   | 5 connections, 5000 ms | 168 started · 16 finished · 32 started · 184 finished |
+   | 20 connections, 1000 ms | 177 started · 21 finished · 23 started · 98 finished · 38 timed out, with 2 finished among them · 41 finished |
+   | 20 connections, 5000 ms | 165 started · 6 finished · 35 started · 194 finished |
+
+   - The pool grew on demand from the one connection that `connect_with` opened (step 3): the first handlers logged `pool size=1`, and with `POOL_MAX=20` and 1000 ms the size went 1, 2, 3, 4, 5, 6, 13, 14, 20 over the first 22 handler starts ✅[^load]. While the pool is below `max_connections`, `acquire()` opens a new connection instead of waiting, and the default `min_connections` is 0 ✅[^pool-inner] ✅[^pool-src].
+   - Most requests reached a handler at once, but not all: 165 to 177 handlers started before the first query finished, and the other 23 to 35 only after 6 to 21 queries had finished ✅[^load]. The lab does not show where the late ones waited.
+
+   **Why these numbers.** The mechanism comes from the sqlx source; the per-turn times are averages derived from the table, not measured parts:
+   1. **Each wait has its own deadline.** A handler calls `acquire()` when it starts, and its deadline is that moment plus `acquire_timeout` ✅[^pool-inner]. Waiters get connections first come, first served: `fair` is on by default ✅[^pool-src].
+   2. **A turn costs more than the query.** Each request takes a connection with a ping (`test_before_acquire`, step 3), runs its query, and the connection goes back to the pool only after another ping (Verify 4) ✅[^pool-inner] ✅[^conn-src].
+   3. **The floor and the measured drain time.** 200 requests over P connections need at least 200 ÷ P × 0.1 s: 4.0 s with 5 connections and 1.0 s with 20. With 5000 ms, where nothing timed out, they took 4.34 s and 1.47 s: on average 4.34 ÷ 40 = 0.109 s per turn of 5 connections, and 1.47 ÷ 10 = 0.147 s per turn of 20; both averages include opening the pool's other 4 or 19 connections at the start. Which part of the extra time went to pings, connection opening or the debug build was not measured.
+   4. **The timeouts follow from the drain time.** The 166 (5 connections) or 177 (20 connections) requests whose handlers started before the first query finished reach their deadlines together, about 1.0 s later. By then a pool turning at those rates has served about 1.0 ÷ 0.109 × 5 = 46 of them with 5 connections and 1.0 ÷ 0.147 × 20 = 136 with 20, which leaves 166 − 46 = 120 and 177 − 136 = 41 to time out. The log shows 120 and 38. This is an estimate from averages, not a measurement.
+   5. **Why 20 connections still lost 38 requests**, although 20 connections × 0.1 s fit 200 requests into 1.0 s: that floor assumes every connection exists from the first moment and starts its next query the instant the last one ends. The pool started with one connection, a turn took 0.147 s on average, and the deadline was exactly the floor, so the last turns came too late.
+   6. **Why 5 connections served 71, more than 10 turns × 5 = 50 in 1 s.** The 34 handlers that started late had later deadlines, and the pool went on serving them until about 1.6 s, the wall time. The log fits this: 41 queries had finished when the 120 timed out, and with all 5 connections busy at that point that makes 46 early requests served (166 − 120 = 46); the other 71 − 46 = 25 successes were late requests, and the 9 late requests left over timed out at the end (25 + 9 = 34).
+   7. **Latency is the place in the queue.** With 5000 ms nothing failed, and a request's latency was mostly its wait: the median waited about half the drain time (p50 2.246 s of 4.34 s) and the slowest nearly all of it (p99 4.333 s). With 5 connections and 1000 ms, 129 of 200 requests (65%) failed after waiting their full second, so the median request (1.017 s) was a failure. A shorter `acquire_timeout` turns waiting into errors and adds no capacity: the pool served 71 requests in 1.62 s instead of 200 in 4.34 s.
+
+   To size `acquire_timeout` for a burst, compare it with the drain time: at least burst ÷ `max_connections` × the time each request holds a connection, plus what each turn adds. In this lab the drain took 1.09 times the floor with 5 connections (4.34 ÷ 4.0) and 1.47 times with 20 (1.47 ÷ 1.0).
 
 ## Troubleshooting
 | Symptom | Cause | Fix |
@@ -295,7 +329,7 @@ Every output below is from the lab in `research/rust/async-http-service-lab/`, r
 | `408 Request Timeout` with an empty body | The `TimeoutLayer` limit passed; the handler future was dropped ✅[^timeout] ✅[^win] | Raise the limit for that route, or make the handler faster; database work it started may still run (next rows) |
 | 413 `length limit exceeded` | `Content-Length` above `RequestBodyLimitLayer` ✅[^limit] ✅[^win] | Raise the limit, or send less |
 | 413 `Failed to buffer the request body: length limit exceeded` | A body without `Content-Length` (chunked) passed the limit while the extractor read it ✅[^limit] ✅[^win] | The same; `DefaultBodyLimit` (2 MB) also applies to `Bytes`, `String`, `Json` and `Form` ✅[^dbl] |
-| `pool timed out while waiting for an open connection` (`PoolTimedOut`) | Every connection stayed checked out for longer than `acquire_timeout` ✅[^pool-opts] ✅[^win] | Shorter transactions, `statement_timeout`, a larger `max_connections` within the server's connection limit, or fewer concurrent requests |
+| `pool timed out while waiting for an open connection` (`PoolTimedOut`) | Every connection stayed checked out for longer than `acquire_timeout` ✅[^pool-opts] ✅[^win]; under a burst, the queue takes longer to drain than `acquire_timeout` (Verify 7: 129 of 200 with 5 connections and 1 s) ✅[^load] | Shorter transactions, `statement_timeout`, a larger `max_connections` within the server's connection limit, fewer concurrent requests, or an `acquire_timeout` above the drain time (Verify 7) |
 | The pool stays busy after requests time out or clients disconnect; `pg_stat_activity` shows `active` queries nobody waits for | Dropping the future does not cancel the query; the connection returns to the pool only after the query ends ✅[^conn-src] ✅[^pg-src] ✅[^win] | Set `statement_timeout` through `PgConnectOptions::options` (Verify 4) |
 | `/health` and every other request stall while one handler runs | A blocking call (`std::thread::sleep`, blocking I/O, heavy CPU) on a worker thread ✅[^win] | Move it into `spawn_blocking` ✅[^spawn-blocking] |
 | `docker stop` takes the whole grace period, exit code 137, in-flight requests cut off | No SIGTERM handler, and PID 1 ignores signals it has no handler for ✅[^pidns] ✅[^linux] | Listen for `SignalKind::terminate()` as well as `ctrl_c` (step 7) |
@@ -309,19 +343,21 @@ Every output below is from the lab in `research/rust/async-http-service-lab/`, r
 ## Takeaways
 - Put a limit on every wait: a request timeout layer, a body limit layer, `acquire_timeout` on the pool and `statement_timeout` on the database. [rule-candidate]
 - Keep `statement_timeout` shorter than the request timeout: a dropped request future leaves its query running and its connection checked out. [rule-candidate]
+- Compare `acquire_timeout` with the time the pool needs to work through a burst, burst ÷ `max_connections` × hold time plus overhead; a shorter timeout turns the excess into `PoolTimedOut` errors and adds no capacity (Verify 7).
 - Listen for SIGTERM as well as Ctrl+C in any service that runs in a container. [rule-candidate]
 - Use tower-http's `TimeoutLayer::with_status_code`, not tower's `Timeout`, unless you also add `HandleErrorLayer`.
 - Move blocking calls into `spawn_blocking`; one blocked worker stalls every request scheduled on it.
 - Prefer `query!`/`query_as!` and commit `.sqlx`; run `cargo sqlx prepare --check` in CI and build with `SQLX_OFFLINE=true`. [rule-candidate]
 
 ## Verification status
-- Verified: 101 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 118 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - `research/rust/async-http-service-lab/` — the lab crate (`Cargo.toml`, `Cargo.lock`, `src/`, `.sqlx/`, `setup.sql`) and its scripts `run-windows.ps1`, `compile-checks.ps1`, `run-linux.sh` and `quiet-wave.ps1`; PostgreSQL 18.3 in the `postgres:18.3` image (`sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db`), Docker Desktop 29.9.2, Intel Core i7-10750H, 2026-12-03. [^lab]
 - `research/rust/async-http-service-lab/out/run-windows-native.txt` — runtime behaviours on Windows 11 x64 native (Smart App Control off), Rust 1.100.0 `x86_64-pc-windows-msvc`, curl 8.22.0, 2026-12-03 03:10–03:11 UTC. [^win]
 - `research/rust/async-http-service-lab/out/compile-checks-windows-native.txt` — `query!` compile errors, `cargo sqlx prepare`, offline builds and `--check`, Windows 11 x64 native, Rust 1.100.0, sqlx-cli 0.9.1, 2026-12-03. [^cc]
 - `research/rust/async-http-service-lab/out/run-linux-amd64.txt` — offline build with `--network none` and the runtime behaviours with SIGTERM and `docker stop`, linux/amd64 in `rust:1.100.0` (`rust@sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254`), 2026-12-03. [^linux]
+- `research/rust/async-http-service-lab/out/quiet-wave-windows-native.txt`, `out/quiet-wave-cpu.txt` and `out/quiet-wave-server/` (the four server logs) — `pwsh -NoProfile -File quiet-wave.ps1 -Bin <debug dir>` with the debug binaries of the runs above (their source is the committed `src/`), PostgreSQL 18.3 recreated per the lab README, alone on the machine; Windows 11 x64 native (Smart App Control off), Intel Core i7-10750H, AC power, pwsh 7.6.9, 2026-12-03 06:39:07–06:39:18 UTC. [^load]
 - [serve in axum](https://docs.rs/axum/0.8.9/axum/fn.serve.html) — axum 0.8.9 docs, 2026. Backs: takes a Tokio listener, HTTP/1 and HTTP/2, no configuration (hyper or hyper-util for that). [^serve]
 - [Serve in axum::serve](https://docs.rs/axum/0.8.9/axum/serve/struct.Serve.html) — axum 0.8.9 docs, 2026. Backs: `with_graceful_shutdown` returns `Ok(())` only after the signal future completes. [^graceful]
 - [axum src/serve/mod.rs](https://docs.rs/crate/axum/0.8.9/source/src/serve/mod.rs) — axum 0.8.9 source, 2026. Backs: on the signal the accept loop stops and the listener is dropped, each connection gets `graceful_shutdown`, and `serve` waits for every connection task. [^serve-src]
@@ -339,7 +375,8 @@ Every output below is from the lab in `research/rust/async-http-service-lab/`, r
 - [I/O](https://tokio.rs/tokio/tutorial/io) — Tokio tutorial, living. Backs: `TcpListener` accept loop with one spawned task per socket. [^io]
 - [Framing](https://tokio.rs/tokio/tutorial/framing) — Tokio tutorial, living. Backs: turning a byte stream into frames with a buffered connection. [^framing]
 - [PoolOptions in sqlx::pool](https://docs.rs/sqlx/0.9.1/sqlx/pool/struct.PoolOptions.html) — sqlx 0.9.1 docs, 2026. Backs: `max_connections`, the phases `acquire_timeout` covers, `test_before_acquire` on by default, `connect` versus `connect_lazy`. [^pool-opts]
-- [sqlx-core src/pool/options.rs](https://docs.rs/crate/sqlx-core/0.9.1/source/src/pool/options.rs) — sqlx-core 0.9.1 source, 2026. Backs: defaults `max_connections` 10 and `acquire_timeout` 30 s. [^pool-src]
+- [sqlx-core src/pool/options.rs](https://docs.rs/crate/sqlx-core/0.9.1/source/src/pool/options.rs) — sqlx-core 0.9.1 source, 2026. Backs: defaults `max_connections` 10 and `acquire_timeout` 30 s; `min_connections` 0; `fair` true, connections issued first come, first served (Verify 7). [^pool-src]
+- [sqlx-core src/pool/inner.rs](https://docs.rs/crate/sqlx-core/0.9.1/source/src/pool/inner.rs) — sqlx-core 0.9.1 source, 2026. Backs: the acquire deadline counts from the call to `acquire()`; an idle connection is pinged before it is handed out when `test_before_acquire` is on; below `max_connections`, `acquire()` opens a new connection (Verify 7). [^pool-inner]
 - [sqlx-core src/pool/connection.rs](https://docs.rs/crate/sqlx-core/0.9.1/source/src/pool/connection.rs) — sqlx-core 0.9.1 source, 2026. Backs: drop spawns the return to the pool, which pings first because a future dropped mid-`.await` can leave the connection inconsistent. [^conn-src]
 - [sqlx-core src/error.rs](https://docs.rs/crate/sqlx-core/0.9.1/source/src/error.rs) — sqlx-core 0.9.1 source, 2026. Backs: the `PoolTimedOut` and database error messages. [^error-src]
 - [sqlx-postgres src/connection/mod.rs](https://docs.rs/crate/sqlx-postgres/0.9.1/source/src/connection/mod.rs) — sqlx-postgres 0.9.1 source, 2026. Backs: `ping` writes `Sync` and waits for every pending `ReadyForQuery`; no cancel request is sent. [^pg-src]
@@ -349,6 +386,7 @@ Every output below is from the lab in `research/rust/async-http-service-lab/`, r
 - [sqlx-macros-core src/query/mod.rs](https://docs.rs/crate/sqlx-macros-core/0.9.1/source/src/query/mod.rs) — sqlx-macros-core 0.9.1 source, 2026. Backs: live database unless `SQLX_OFFLINE` is true; `.sqlx` looked up in `SQLX_OFFLINE_DIR`, the crate, then the workspace; the two error messages. [^macros-src]
 - [sqlx-cli 0.9.1](https://docs.rs/crate/sqlx-cli/0.9.1) — sqlx-cli README, 2026. Backs: `prepare` writes `.sqlx`, `--check` for CI, `DATABASE_URL` takes precedence, `SQLX_OFFLINE=true`, `-- --all-targets --all-features`. [^cli]
 - [sqlx Cargo.toml](https://docs.rs/crate/sqlx/0.9.1/source/Cargo.toml) — sqlx 0.9.1 manifest, 2026. Backs: default features, `macros`, `runtime-tokio`, the TLS features. [^sqlx-toml]
+- [Profiles - The Cargo Book](https://doc.rust-lang.org/cargo/reference/profiles.html) — Rust project, living. Backs: `cargo build` uses the `dev` profile, `opt-level = 0` (Verify 7). [^cargo-profiles]
 - [sqlx CHANGELOG](https://raw.githubusercontent.com/transact-rs/sqlx/main/CHANGELOG.md) — sqlx project, living. Backs: 0.9.0 and 0.9.1 release dates, the last 0.8.x, the 1.94.0 minimum. [^changelog]
 - [statement_timeout, Client Connection Defaults](https://www.postgresql.org/docs/18/runtime-config-client.html) — PostgreSQL Global Development Group, version 18. Backs: aborts longer statements, milliseconds without unit, 0 disables. [^st]
 - [The Cumulative Statistics System: pg_stat_activity](https://www.postgresql.org/docs/18/monitoring-stats.html) — PostgreSQL Global Development Group, version 18. Backs: `active` and `idle` states, the `query` column, the `PgSleep` and `ClientRead` wait events. [^activity]

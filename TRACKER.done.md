@@ -19,6 +19,23 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-03
 - updated: 2026-12-03
 - closed: 2026-12-03 · Quiet pass of 2026-12-03 13:26-13:31 recorded in lab deep dive 4.14 and performance.md (commit 0087bc3): on one CPU the loops cost the same on Windows and in Linux while the Windows build's max() took 0.53 of the Linux time and str.count 5.48 times; PYTHONMALLOC=mimalloc cut the Windows default build's s += p to 0.32-0.35 of pymalloc's, level with the free-threaded build, and =malloc did not. Causes behind max() and str.count (compiler, PGO, dispatch, C library, VM) still open.
+### T-173 Rust KB: sqlx pool load matrix for the async HTTP service (quiet wave)
+- status: done
+- next: Quiet machine, alone: recreate PostgreSQL per step 1 of research/rust/async-http-service-lab/README.md (network r1203-b2-t121-net, postgres:18.3 on 127.0.0.1:55421, setup.sql), build the lab with DATABASE_URL set, then run pwsh -NoProfile -File research/rust/async-http-service-lab/quiet-wave.ps1 -Bin <debug dir>: POOL_MAX 5 and 20 x acquire_timeout 1000 and 5000 ms, 200 concurrent GET /db/sleep/0.1; record the PoolTimedOut share and p50/p99 latency in the Verify section of knowledge/rust/async/building-an-async-http-service.md (its last paragraph says this is not measured yet)
+- from: 2026-12-03
+- closed: 2026-12-03 · Quiet-wave load matrix recorded in rust/async/building-an-async-http-service.md Verify 7 (be53bc9): 200 GET /db/sleep/0.1, debug build; 5x1000 ms 71 OK / 129 PoolTimedOut, 5x5000 200 OK, 20x1000 162 / 38, 20x5000 200 OK; outputs and server logs in research/rust/async-http-service-lab/out/
+
+### T-177 Java: JDK 21 against 25 startup and heap timing (quiet wave)
+- status: done
+- next: Quiet machine, alone, in Git Bash from the repo: bash research/java/upgrade-21-to-25/timing/timing.sh <Temurin 21.0.13.1 bin> <Temurin 25.0.5.1 bin> <output dir> 21 (startup for 21, 25 and 25 with an AOT cache; heap of 2,000,000 records for 21, 25 and 25 with -XX:+UseCompactObjectHeaders); record the results in section 13 of knowledge/java/upgrading-21-to-25.md. Temurin 25 is unpacked under D:\Company\labs-windows\round-1203\b2-t115\jdk\
+- from: 2026-12-03
+- closed: 2026-12-03 · Quiet-wave timing recorded in java/upgrading-21-to-25.md section 13 (be53bc9): start-up medians JDK 21 236 ms, JDK 25 201 ms, JDK 25 + AOT cache 161 ms; 2,000,000 records 53,138,560 / 53,138,600 / 37,138,472 bytes (compact headers save 8 bytes per record); outputs in research/java/upgrade-21-to-25/out/timing-win/
+
+### T-174 EF Core: tracking against no-tracking timing and allocations (quiet wave)
+- status: done
+- next: Quiet machine, alone: from a copy of research/dotnet/efcore-lab (run.sh makes one), in Git Bash run NUGET_PACKAGES=<lab>/nuget dotnet run src/efprobe.cs -c Release -- bench <lab>/work 50 (AsTracking, AsNoTracking, AsNoTrackingWithIdentityResolution over 20 blogs x 100 posts); add rows, allocated bytes and time per iteration to step 5 of knowledge/ef-core/dbcontext-and-change-tracking.md, which cites only Microsoft's benchmark now
+- from: 2026-12-03
+- closed: 2026-12-03 · Quiet-wave bench recorded in ef-core/dbcontext-and-change-tracking.md How it works 5 (be53bc9): round 2 medians AsTracking 16.500 ms / 2,657.8 KB, AsNoTracking 9.935 ms / 1,946.2 KB, AsNoTrackingWithIdentityResolution 19.044 ms / 3,378.4 KB per 2,000-post query; outputs in research/dotnet/efcore-lab/out/bench-quiet/
 
 ### T-182 EF Core on SQL Server: rowversion and the migration lock
 - status: done

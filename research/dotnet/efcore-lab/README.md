@@ -1,6 +1,6 @@
-# EF Core: DbContext, change tracking, loading, concurrency and migrations (tracker items T-107, T-175, T-176, T-181, T-182)
+# EF Core: DbContext, change tracking, loading, concurrency and migrations (tracker items T-107, T-174, T-175, T-176, T-181, T-182)
 
-Checks the behaviours described in `knowledge/ef-core/`. Run on 2026-12-03 natively on Windows 11 x64 (Smart App Control off), and the four probes again in a Linux container. Other jobs shared the machine, so no times are claimed: every result is a count, an outcome or the SQL text EF Core logged, and durations in the logs are replaced with `(_ms)`. The one wait in the lab (10 s in `held-lock.sh`) is a fixed pause chosen by the script, not a measurement.
+Checks the behaviours described in `knowledge/ef-core/`. Run on 2026-12-03 natively on Windows 11 x64 (Smart App Control off), and the four probes again in a Linux container. Other jobs shared the machine, so no times are claimed: every result is a count, an outcome or the SQL text EF Core logged, and durations in the logs are replaced with `(_ms)`. The one wait in the lab (10 s in `held-lock.sh`) is a fixed pause chosen by the script, not a measurement. The one exception is the quiet-wave timing pass (T-174, `out/bench-quiet/`, last section), which ran the `bench` scenario alone on the machine.
 
 Three later passes on the same day: the PostgreSQL pass (T-175, `postgres/`, results in `out/postgres/`) repeats the concurrency and migration-lock checks against PostgreSQL 18.7 with the Npgsql provider, the EF Core 9 pass (T-176, `ef9/`, results in `out/ef9/`) runs the `src/migr` probe against `Microsoft.EntityFrameworkCore.Sqlite` 9.0.23, and the Npgsql 11 pass (T-181, `postgres/npgsql11/`, results in `out/postgres-npgsql11/`) runs the PostgreSQL concurrency probe and the three-instance race again with `Npgsql.EntityFrameworkCore.PostgreSQL` 11.0.0 in the .NET 11 SDK container. Their sections are at the end. A fourth pass, the SQL Server pass (T-182, `sqlserver/`, results in `out/sqlserver/`), repeats the concurrency and migration-lock checks against SQL Server 2025 in a Linux container, with the probes running natively on Windows; it ran after V approved the image's and two packages' licences on 2026-12-03, and its section is the last. The waits in those passes (`pg_sleep`, `WAITFOR DELAY`, client-side sleeps, 2 s and 3 s pauses before a check, the 60 s lock hold in `sqlserver/held-lock.sh`) are fixed pauses chosen by the scripts, and the server log lines are kept without their timestamps.
 
@@ -203,3 +203,34 @@ Repeats the concurrency probe and the migration-lock checks against SQL Server w
 ### Downloads
 
 From nuget.org into the lab's own `NUGET_PACKAGES` folder on 2026-12-03, by the restores of `sqlserver/migr-ss` and `sqlserver/sqlprobe.cs`: `Microsoft.EntityFrameworkCore.SqlServer` 10.0.15 and `Microsoft.EntityFrameworkCore.Design` 10.0.15 with their dependencies, 70 packages in all (`out/sqlserver/nuget-licences.txt` lists each with its licence). From mcr.microsoft.com: the image `mcr.microsoft.com/mssql/server:2025-latest` at the digest above, which stays on the machine. Not downloaded: the `dotnet-ef` 10.0.15 tool (T-107's package file). Neither the packages nor the image are in the repository. Licences, approved by V for this lab on 2026-12-03 before the run: the SQL Server 2025 Developer edition licence of the image (development and test only, accepted with `ACCEPT_EULA=Y`), and the Microsoft Software License Terms of `Microsoft.Data.SqlClient.SNI.runtime` 6.0.3 and `Microsoft.Identity.Client.NativeInterop` 0.20.6, which are not open-source licences; every other package is under MIT.
+
+## Quiet-wave timing pass (tracker item T-174)
+
+Times and allocations of the `bench` scenario: `Posts.Include(p => p.Blog)` over 20 blogs with 100 posts each (2,000 posts per query) as `AsTracking`, `AsNoTracking` and `AsNoTrackingWithIdentityResolution`, a new context per iteration. Run on 2026-12-03 between 13:37:27 and 13:38:06 (UTC+7), natively on Windows 11 x64 (Smart App Control off), alone on the machine: no other lab job ran at the time.
+
+### Versions
+
+| Item | Value |
+|---|---|
+| Host | As above: Windows 11 Pro 10.0.26300 x64, Intel Core i7-10750H, 31.8 GB, AC power, .NET SDK 10.0.401 with runtime 10.0.12 |
+| Program | `src/efprobe.cs` of this folder, unchanged: the copy that ran is byte-for-byte the committed file (SHA-256 `5781ee35fc06aabb1f535fef1934e9a32233f4e59c4451c0e7c1a3bcba9e03cb`), with the packages of the T-107 restore (`Microsoft.EntityFrameworkCore.Sqlite` 10.0.15, SQLite 3.53.3) through `NUGET_PACKAGES`; no new download |
+
+### Set-up
+
+A PowerShell wrapper (not committed: it holds only machine paths and the steps below) ran, from the lab copy with `NUGET_PACKAGES` set to its package folder:
+
+1. `dotnet run src/efprobe.cs -c Release -- bench <lab>\work 5` once, to build the app before the measured runs; its output is `out/bench-quiet/warmup.txt`, and the doc uses it only to show that round 1's extra cost depends on the iteration count.
+2. Three times: wait until Windows' `\Processor(_Total)\% Processor Time`, averaged over 2 s, is below 20%, then `dotnet run src/efprobe.cs -c Release -- bench <lab>\work 50`. Outputs: `out/bench-quiet/run1.txt` to `run3.txt`; `out/bench-quiet/runlog.txt` holds the CPU use before each run (18.5%, 18.9%, 19.9%) and the result lines.
+
+`Scenarios.Bench` seeds the database, then runs the three modes in that order twice in the same process, 50 iterations each. Per mode and round it prints `alloc/iter`, the growth of `GC.GetAllocatedBytesForCurrentThread()` divided by the iterations, in KB of 1,024 bytes, and `time/iter`, a `Stopwatch` over the iterations divided by their number. The measured loop calls the synchronous `ToList()` and has no `await`.
+
+### Results
+
+| Mode | Round 1, run 1 / 2 / 3 | Round 2, run 1 / 2 / 3 | Output |
+|---|---|---|---|
+| `AsTracking` | 65.154 / 64.759 / 61.997 ms; 2,748.9 / 2,748.8 / 2,748.9 KB | 17.122 / 16.500 / 15.584 ms; 2,657.8 / 2,657.8 / 2,658.2 KB | `out/bench-quiet/run1.txt` … `run3.txt` |
+| `AsNoTracking` | 14.882 / 14.405 / 12.925 ms; 1,951.3 / 1,951.3 / 1,950.9 KB | 10.467 / 9.935 / 9.171 ms; 1,946.2 / 1,946.0 / 1,946.3 KB | same |
+| `AsNoTrackingWithIdentityResolution` | 21.328 / 21.833 / 20.419 ms; 3,381.9 / 3,382.0 / 3,382.1 KB | 19.400 / 17.608 / 19.044 ms; 3,378.4 / 3,378.4 / 3,378.3 KB | same |
+| Warm-up, 5 iterations | `AsTracking` 127.813 ms, 2,987.2 KB | `AsTracking` 62.371 ms, 2,722.1 KB | `out/bench-quiet/warmup.txt` |
+
+Every line reports `rows/iter=2000`. `knowledge/ef-core/dbcontext-and-change-tracking.md` (How it works 5) uses round 2, with the median of the three runs, and explains why round 1 is left out.

@@ -17,6 +17,7 @@ dotnet tool install dotnet-ef --version 10.0.15 --tool-path tools
 for s in loading tracking concurrency pooling; do dotnet run src/efprobe.cs -- $s "$LW\\work" > out/$s.txt 2>&1; done
 # Timing script for a quiet machine (run once for correctness only on 2026-12-03, numbers not recorded):
 #   dotnet run src/efprobe.cs -c Release -- bench "$LW\\work" 50
+# The quiet-wave pass (T-174, README) later ran it alone on the machine; its outputs are in out/bench-quiet/.
 
 # 3. The same probes on Linux in the .NET 10 SDK image, offline, with the packages from step 2.
 #    Run: mcr.microsoft.com/dotnet/sdk@sha256:046c6df62a10abcd536338aeefa0aba0faa63d028f35250e50ef62feb2a034db
