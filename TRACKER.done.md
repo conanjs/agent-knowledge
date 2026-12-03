@@ -11,6 +11,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-11-25
 - updated: 2026-12-03
 - closed: 2026-12-03 · Measured 2026-12-03 13:33-13:37 (UTC+7) on Windows 11 x64, Docker Desktop 4.96.3/WSL 2: oven/bun:1.4.5 amd64 (sha256:3aa040e5...) on CPU 2, oha 1.17.0 (sha256:9e8cd746...) on CPUs 6-11, 7 alternating 10 s runs per route at -c 64. Medians /s 45,665 vs /h 37,112 req/s, ratio 1.23; 6 of 7 pairs favour /s (run 6 the other way); server-limited (docker stats 101.32% vs client 140.85% of 600%). Recorded in knowledge/bun/http-and-networking/bun-serve.md, files in research/bun/windows-serve-oha-2026-12-03/ (commit f3ccbe7).
+### T-159 Python on Windows: why max()/min(), s += p and str.count perform differently in the python.org build
+- status: done
+- priority: low
+- next: Source part done (lab deep dive 4.14, commit e83cd0a). Quiet wave, alone on the machine: pwsh -NoProfile -File D:\Company\labs-windows\round-1203\w1-python\run_t159_quiet.ps1 (3 interleaved runs of win_default, win_default_mimalloc, win_default_malloc, win_ft, linux_default, linux_default_mimalloc; outputs in out-t159\). Then compare ns per item of Windows and Linux default builds for max()/loop, and whether PYTHONMALLOC=mimalloc brings the Windows default build's s += p near the free-threaded 38-45 ns per part; record in 4.14.
+- from: 2026-12-03
+- updated: 2026-12-03
+- closed: 2026-12-03 · Quiet pass of 2026-12-03 13:26-13:31 recorded in lab deep dive 4.14 and performance.md (commit 0087bc3): on one CPU the loops cost the same on Windows and in Linux while the Windows build's max() took 0.53 of the Linux time and str.count 5.48 times; PYTHONMALLOC=mimalloc cut the Windows default build's s += p to 0.32-0.35 of pymalloc's, level with the free-threaded build, and =malloc did not. Causes behind max() and str.count (compiler, PGO, dispatch, C library, VM) still open.
 
 ### T-182 EF Core on SQL Server: rowversion and the migration lock
 - status: done

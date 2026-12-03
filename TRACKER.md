@@ -345,13 +345,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-02
 - updated: 2026-12-03
 
-### T-159 Python on Windows: why max()/min(), s += p and str.count perform differently in the python.org build
-- status: open
-- priority: low
-- next: Source part done (lab deep dive 4.14, commit e83cd0a). Quiet wave, alone on the machine: pwsh -NoProfile -File D:\Company\labs-windows\round-1203\w1-python\run_t159_quiet.ps1 (3 interleaved runs of win_default, win_default_mimalloc, win_default_malloc, win_ft, linux_default, linux_default_mimalloc; outputs in out-t159\). Then compare ns per item of Windows and Linux default builds for max()/loop, and whether PYTHONMALLOC=mimalloc brings the Windows default build's s += p near the free-threaded 38-45 ns per part; record in 4.14.
-- from: 2026-12-03
-- updated: 2026-12-03
-
 ### T-172 NestJS docs: run the rest of @nestjs/locks and @nestjs/outbox in the reliability lab
 - status: open
 - next: Extend research/nestjs/reliability-lab-2026-12-03 (two instances, shared PostgreSQL and Redis, counts not timings): @WithoutOverlapping(), a fenced write that checks LocksContext.fencingToken after a lease is lost, the outbox local transport with @OnOutboxMessage(), and retry and dead-letter handling; add the results to knowledge/nestjs/concurrency/choosing-a-concurrency-guard.md and replicas-and-scheduled-jobs.md without erasing (the T-73 run of 2026-12-03 covered locks, idempotency and outbox publish only)
