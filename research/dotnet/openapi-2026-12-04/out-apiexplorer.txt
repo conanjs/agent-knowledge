@@ -1,3 +1,49 @@
 started before reading ApiExplorer: True
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:62517
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: D:\Company\ak-wt\docs-a3\research\dotnet\openapi-2026-12-04
+info: Microsoft.AspNetCore.Mvc.Infrastructure.DefaultActionDescriptorCollectionProvider[1]
+      No action descriptors found. This may indicate an incorrectly configured application or missing application parts. To learn more, visit https://aka.ms/aspnet/mvc/app-parts
 runtime 10.0.12; ApiDescriptionGroups version 0
 == GET /anon  group=(null)
+   response 200 type=<>f__AnonymousType0<Int32,String> formats=[application/json]
+== GET /iresult  group=(null)
+   response 200 type=Void formats=[]
+== GET /iresult-produces  group=(null)
+   response 200 type=Todo formats=[application/json]
+   response 404 type=Void formats=[]
+   response 500 type=ProblemDetails formats=[application/problem+json]
+== GET /poco  group=(null)
+   response 200 type=Todo formats=[application/json]
+== GET /poco-async  group=(null)
+   response 200 type=Todo formats=[application/json]
+== QUERY /query  group=(null)
+   response 200 type=String formats=[text/plain]
+== GET /search  group=(null)
+   param q: source=Query type=String required=True
+   param page: source=Query type=Nullable`1 required=False
+   param X-Trace: source=Header type=String required=False
+   response 200 type=Todo formats=[application/json]
+== GET /text  group=(null)
+   response 200 type=String formats=[text/plain]
+== POST /todos  group=(null)
+   name=CreateTodo summary=Create a todo description=Adds one item. tags=todos
+   param body: source=Body type=CreateTodo required=True
+   request-format application/json
+   response 201 type=Todo formats=[application/json]
+== GET /typed  group=(null)
+   response 200 type=Todo formats=[application/json]
+== GET /union/{id:int}  group=(null)
+   param id: source=Path type=Int32 required=True
+   response 200 type=Todo formats=[application/json]
+   response 404 type=Void formats=[]
+== GET /internal  group=internal
+   response 200 type=String formats=[text/plain]
+routing endpoints: /anon /excluded /internal /iresult /iresult-produces /poco /poco-async /query /search /text /todos /typed /union/{id:int}
+info: Microsoft.Hosting.Lifetime[0]
+      Application is shutting down...

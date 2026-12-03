@@ -18,6 +18,8 @@ document (its `OpenApiDocumentService` takes an `IApiDescriptionGroupCollectionP
 | (commands below) | Shared-framework assemblies named `*OpenApi*`, `*ApiExplorer*`, `*ApiDescription*`; the NuGet cache folder | `out-sharedfx.txt` |
 | (commands below) | What `dotnet new webapi` on SDK 10.0.401 references and generates, and an offline restore of it | `out-template-webapi.txt` |
 
+> Corrected on 2026-12-04 from a re-run: the first commit of `out-apiexplorer.txt` held only its first 3 lines (the header, the ApiDescriptionGroups line and `== GET /anon`), a truncated capture. It was replaced with the full output of the same `dotnet run apiexplorer.cs` command, captured with `Out-String` instead of `Tee-Object`; the Kestrel port differs per run. Every endpoint result the docs cite (`/iresult` 200 `Void`, `/typed` 200 `Todo`, `/union/{id:int}` 200 `Todo` and 404, `QUERY /query`) is in the new file.
+
 ## Commands (PowerShell 7, in this folder)
 
 ```powershell
