@@ -1,0 +1,727 @@
+# Excerpts of the 2026-12-03 runs of diagnose.sh (full PASS/FAIL logs: diagnose-*.log)
+
+### Windows 11 x64 native (Smart App Control off), Temurin 21.0.13.1+2
+
+--- 1-histogram/histo-1.txt (first 9 rows)
+17388:
+ num     #instances         #bytes  class name (module)
+-------------------------------------------------------
+   1:         21044       11162664  [B (java.base@21.0.13.1)
+   2:         12608         403456  java.util.HashMap$Node (java.base@21.0.13.1)
+   3:            53         290512  [Ljava.util.concurrent.ConcurrentHashMap$Node; (java.base@21.0.13.1)
+   4:         10292         247008  java.lang.Long (java.base@21.0.13.1)
+   5:         10106         242544  java.lang.String (java.base@21.0.13.1)
+   6:         10000         240000  LeakLab$Session
+   7:          1700         208600  java.lang.Class (java.base@21.0.13.1)
+   8:          1613         185544  [Ljava.util.HashMap$Node; (java.base@21.0.13.1)
+--- 1-histogram/histo-2.txt (first 9 rows)
+17388:
+ num     #instances         #bytes  class name (module)
+-------------------------------------------------------
+   1:         31045       21562696  [B (java.base@21.0.13.1)
+   2:         22608         723456  java.util.HashMap$Node (java.base@21.0.13.1)
+   3:         20292         487008  java.lang.Long (java.base@21.0.13.1)
+   4:         20000         480000  LeakLab$Session
+   5:            53         290512  [Ljava.util.concurrent.ConcurrentHashMap$Node; (java.base@21.0.13.1)
+   6:          1613         251080  [Ljava.util.HashMap$Node; (java.base@21.0.13.1)
+   7:         10107         242568  java.lang.String (java.base@21.0.13.1)
+   8:          1700         208600  java.lang.Class (java.base@21.0.13.1)
+--- 1-histogram/jfr-dump-singular.txt
+17388:
+Unknown argument 'path-to-gc-root' in diagnostic command.
+jcmd exit=0
+--- 1-histogram/old-object-samples.txt (first event whose path reaches LeakLab.SESSIONS)
+jdk.OldObjectSample {
+  startTime = 08:49:28.521 (2026-12-03)
+  duration = 22.2 ms
+  allocationTime = 08:49:25.557 (2026-12-03)
+  objectSize = 1.0 kB
+  objectAge = 2.96 s
+  lastKnownHeapUsage = 3.0 MB
+  object =  [
+    byte[1024]
+    payload : LeakLab$Session
+    value : java.util.HashMap$Node
+    [355] : java.util.HashMap$Node[32768]
+    table : java.util.HashMap Size: 20000
+    SESSIONS : java.lang.Class Class Name: LeakLab
+  ]
+  arrayElements = 1024
+  root = {
+    description = "Thread Name: main"
+    system = "Threads"
+    type = "Stack Variable"
+  }
+  eventThread = "main" (javaThreadId = 1)
+  stackTrace = [
+    LeakLab.main(String[]) line: 29
+  ]
+}
+
+
+--- 1-histogram/heap-dump.txt
+17388:
+Dumping heap to live.hprof ...
+Heap dump file created [31325715 bytes in 0.059 secs]
+--- 2-heap-oom/app.txt
+pid=11084 maxHeap=67108864
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to .\java_pid11084.hprof ...
+Heap dump file created [72363641 bytes in 0.058 secs]
+
+Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "main"
+app exit=1
+--- 3-exit-on-oom/app.txt
+pid=22884 maxHeap=67108864
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to .\java_pid22884.hprof ...
+Heap dump file created [72369757 bytes in 0.063 secs]
+Terminating due to java.lang.OutOfMemoryError: Java heap space
+app exit=3
+--- 4-jfr-after-oom/app.txt
+[0.920s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[0.920s][info][jfr,startup] Use jcmd 19656 JFR.dump name=1 to copy recording data to file.
+pid=19656 maxHeap=67108864
+
+Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "main"
+app exit=1
+--- 5-direct-oom/app.txt
+pid=3236 maxHeap=67108864
+Exception in thread "main" java.lang.OutOfMemoryError: Cannot reserve 1048576 bytes of direct buffer memory (allocated: 33554432, limit: 33554432)
+	at java.base/java.nio.Bits.reserveMemory(Bits.java:178)
+	at java.base/java.nio.DirectByteBuffer.<init>(DirectByteBuffer.java:111)
+	at java.base/java.nio.ByteBuffer.allocateDirect(ByteBuffer.java:360)
+	at NativeLab.main(NativeLab.java:28)
+app exit=1
+--- 4-jfr-after-oom/recordings (name and size)
+--- 6-nmt/app.txt (first line) and heap-info.txt (collector line)
+pid=21232 maxHeap=67108864
+ garbage-first heap   total 65536K, used 2519K [0x00000000fc000000, 0x0000000100000000)
+--- 6-nmt/summary-diff.txt (Total, Java Heap and Other)
+Total: reserved=1551MB +64MB, committed=208MB +64MB
+-                 Java Heap (reserved=64MB, committed=64MB)
+-                     Other (reserved=64MB +64MB, committed=64MB +64MB)
+--- 7-deadlock/thread-print.txt (from the first deadlock report)
+Found one Java-level deadlock:
+=============================
+"pay-orders-then-stock":
+  waiting to lock monitor 0x00000192581cf000 (object 0x000000062320a598, a HangLab$StockLock),
+  which is held by "pay-stock-then-orders"
+
+"pay-stock-then-orders":
+  waiting to lock monitor 0x00000192581cf380 (object 0x0000000623209c00, a HangLab$OrdersLock),
+  which is held by "pay-orders-then-stock"
+
+Java stack information for the threads listed above:
+===================================================
+"pay-orders-then-stock":
+	at HangLab.lambda$deadlocks$0(HangLab.java:47)
+	- waiting to lock <0x000000062320a598> (a HangLab$StockLock)
+	- locked <0x0000000623209c00> (a HangLab$OrdersLock)
+	at HangLab$$Lambda/0x0000019218001000.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.13.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13.1/Thread.java:1583)
+"pay-stock-then-orders":
+	at HangLab.lambda$deadlocks$1(HangLab.java:53)
+	- waiting to lock <0x0000000623209c00> (a HangLab$OrdersLock)
+	- locked <0x000000062320a598> (a HangLab$StockLock)
+	at HangLab$$Lambda/0x0000019218001228.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.13.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13.1/Thread.java:1583)
+
+Found one Java-level deadlock:
+=============================
+"ship-invoices-then-ledger":
+  waiting for ownable synchronizer 0x00000006232243a0, (a java.util.concurrent.locks.ReentrantLock$NonfairSync),
+  which is held by "ship-ledger-then-invoices"
+
+"ship-ledger-then-invoices":
+  waiting for ownable synchronizer 0x0000000623224370, (a java.util.concurrent.locks.ReentrantLock$NonfairSync),
+  which is held by "ship-invoices-then-ledger"
+
+Java stack information for the threads listed above:
+===================================================
+"ship-invoices-then-ledger":
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13.1/Native Method)
+	- parking to wait for  <0x00000006232243a0> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.13.1/LockSupport.java:221)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.13.1/AbstractQueuedSynchronizer.java:788)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.13.1/AbstractQueuedSynchronizer.java:1024)
+	at java.util.concurrent.locks.ReentrantLock$Sync.lock(java.base@21.0.13.1/ReentrantLock.java:153)
+	at java.util.concurrent.locks.ReentrantLock.lock(java.base@21.0.13.1/ReentrantLock.java:322)
+	at HangLab.lockBoth(HangLab.java:74)
+	at HangLab.lambda$deadlocks$2(HangLab.java:60)
+	at HangLab$$Lambda/0x0000019218001450.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.13.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13.1/Thread.java:1583)
+"ship-ledger-then-invoices":
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13.1/Native Method)
+	- parking to wait for  <0x0000000623224370> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.13.1/LockSupport.java:221)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.13.1/AbstractQueuedSynchronizer.java:788)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.13.1/AbstractQueuedSynchronizer.java:1024)
+	at java.util.concurrent.locks.ReentrantLock$Sync.lock(java.base@21.0.13.1/ReentrantLock.java:153)
+	at java.util.concurrent.locks.ReentrantLock.lock(java.base@21.0.13.1/ReentrantLock.java:322)
+	at HangLab.lockBoth(HangLab.java:74)
+	at HangLab.lambda$deadlocks$3(HangLab.java:61)
+	at HangLab$$Lambda/0x0000019218001678.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.13.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13.1/Thread.java:1583)
+
+Found 2 deadlocks.
+
+--- 7-deadlock/thread-print-l.txt (a ReentrantLock thread)
+"ship-invoices-then-ledger" #23 [24700] prio=5 os_prio=0 cpu=0.00ms elapsed=1.11s tid=0x00000192581cc8d0 nid=24700 waiting on condition  [0x000000283f1fe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13.1/Native Method)
+	- parking to wait for  <0x00000006232243a0> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.13.1/LockSupport.java:221)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.13.1/AbstractQueuedSynchronizer.java:788)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.13.1/AbstractQueuedSynchronizer.java:1024)
+	at java.util.concurrent.locks.ReentrantLock$Sync.lock(java.base@21.0.13.1/ReentrantLock.java:153)
+	at java.util.concurrent.locks.ReentrantLock.lock(java.base@21.0.13.1/ReentrantLock.java:322)
+	at HangLab.lockBoth(HangLab.java:74)
+	at HangLab.lambda$deadlocks$2(HangLab.java:60)
+	at HangLab$$Lambda/0x0000019218001450.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.13.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13.1/Thread.java:1583)
+
+   Locked ownable synchronizers:
+	- <0x0000000623224370> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)
+--- 8-starvation/app.txt
+READY pid=6160 outerTasks=2 done=0 queued=2
+--- 8-starvation/dump-1.txt (orders-pool-1)
+"orders-pool-1" #21 [25112] prio=5 os_prio=0   tid=0x000001f0581bf660 nid=25112 waiting on condition  [0x0000004c063fe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13.1/Native Method)
+	- parking to wait for  <0x00000006232e4df8> (a java.util.concurrent.FutureTask)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.13.1/LockSupport.java:221)
+	at java.util.concurrent.FutureTask.awaitDone(java.base@21.0.13.1/FutureTask.java:500)
+	at java.util.concurrent.FutureTask.get(java.base@21.0.13.1/FutureTask.java:190)
+	at HangLab.lambda$starvation$5(HangLab.java:88)
+	at HangLab$$Lambda/0x000001f018000a08.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@21.0.13.1/FutureTask.java:317)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.13.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.13.1/ThreadPoolExecutor.java:642)
+	at java.lang.Thread.runWith(java.base@21.0.13.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13.1/Thread.java:1583)
+
+--- 9-virtual: lines naming vt-request- in thread-print.txt and threads.json
+thread-print.txt: 0
+threads.json: 200
+--- 9-virtual/threads.json (entry of vt-request-0)
+           "name": "vt-request-0",
+           "stack": [
+              "java.base\/java.lang.VirtualThread.park(VirtualThread.java:596)",
+              "java.base\/java.lang.System$2.parkVirtualThread(System.java:2644)",
+              "java.base\/jdk.internal.misc.VirtualThreads.park(VirtualThreads.java:54)",
+              "java.base\/java.util.concurrent.locks.LockSupport.park(LockSupport.java:219)",
+              "java.base\/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:788)",
+              "java.base\/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(AbstractQueuedSynchronizer.java:1133)",
+              "java.base\/java.util.concurrent.CountDownLatch.await(CountDownLatch.java:230)",
+              "HangLab.lambda$virtualThreads$6(HangLab.java:101)",
+              "java.base\/java.lang.VirtualThread.run(VirtualThread.java:329)"
+           ]
+         },
+--- 9-virtual/help-dump-to-file.txt
+19716:
+Thread.dump_to_file
+Dump threads, with stack traces, to a file in plain text or JSON format.
+
+Impact: Medium: Depends on the number of threads.
+
+Syntax : Thread.dump_to_file [options] <filepath>
+
+Arguments:
+	filepath :  The file path to the output file (STRING, no default value)
+
+Options: (options must be specified using the <key> or <key>=<value> syntax)
+	-overwrite : [optional] May overwrite existing file (BOOLEAN, false)
+	-format : [optional] Output format ("plain" or "json") (STRING, plain)
+
+### Linux x86-64 container eclipse-temurin:21@sha256:c861c938f5ca89b5f2c22ac53d1dc270a1b029bace4fbccb6aa7966d569656d0, --memory=512m
+
+--- 1-histogram/histo-1.txt (first 9 rows)
+39:
+ num     #instances         #bytes  class name (module)
+-------------------------------------------------------
+   1:         26010       11393168  [B (java.base@21.0.13.1)
+   2:         12701         406432  java.util.HashMap$Node (java.base@21.0.13.1)
+   3:          1423         376992  [Ljdk.internal.vm.FillerElement; (java.base@21.0.13.1)
+   4:         15005         360120  java.lang.String (java.base@21.0.13.1)
+   5:            51         290224  [Ljava.util.concurrent.ConcurrentHashMap$Node; (java.base@21.0.13.1)
+   6:          2173         266464  java.lang.Class (java.base@21.0.13.1)
+   7:         10292         247008  java.lang.Long (java.base@21.0.13.1)
+   8:         10000         240000  LeakLab$Session
+--- 1-histogram/histo-2.txt (first 9 rows)
+39:
+ num     #instances         #bytes  class name (module)
+-------------------------------------------------------
+   1:         36010       21793168  [B (java.base@21.0.13.1)
+   2:         22701         726432  java.util.HashMap$Node (java.base@21.0.13.1)
+   3:         20292         487008  java.lang.Long (java.base@21.0.13.1)
+   4:         20000         480000  LeakLab$Session
+   5:         15005         360120  java.lang.String (java.base@21.0.13.1)
+   6:            51         290224  [Ljava.util.concurrent.ConcurrentHashMap$Node; (java.base@21.0.13.1)
+   7:          2173         266464  java.lang.Class (java.base@21.0.13.1)
+   8:          1612         251576  [Ljava.util.HashMap$Node; (java.base@21.0.13.1)
+--- 1-histogram/jfr-dump-singular.txt
+39:
+Unknown argument 'path-to-gc-root' in diagnostic command.
+jcmd exit=0
+--- 1-histogram/old-object-samples.txt (first event whose path reaches LeakLab.SESSIONS)
+jdk.OldObjectSample {
+  startTime = 01:49:58.393 (2026-12-03)
+  duration = 16.3 ms
+  allocationTime = 01:49:54.309 (2026-12-03)
+  objectSize = 1.0 kB
+  objectAge = 4.08 s
+  lastKnownHeapUsage = 4.0 MB
+  object =  [
+    byte[1024]
+    payload : LeakLab$Session
+    value : java.util.HashMap$Node
+    [2052] : java.util.HashMap$Node[32768]
+    table : java.util.HashMap Size: 20000
+    SESSIONS : java.lang.Class Class Name: LeakLab
+  ]
+  arrayElements = 1024
+  root = {
+    description = "Thread Name: main"
+    system = "Threads"
+    type = "Stack Variable"
+  }
+  eventThread = "main" (javaThreadId = 1)
+  stackTrace = [
+    LeakLab.main(String[]) line: 29
+  ]
+}
+
+
+--- 1-histogram/heap-dump.txt
+39:
+Dumping heap to live.hprof ...
+Heap dump file created [31733574 bytes in 0.323 secs]
+--- 2-heap-oom/app.txt
+pid=228 maxHeap=64880640
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to ./java_pid228.hprof ...
+Heap dump file created [70582095 bytes in 0.970 secs]
+Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
+	at LeakLab.main(LeakLab.java:29)
+app exit=1
+--- 3-exit-on-oom/app.txt
+pid=251 maxHeap=64880640
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to ./java_pid251.hprof ...
+Heap dump file created [70582101 bytes in 0.851 secs]
+Terminating due to java.lang.OutOfMemoryError: Java heap space
+app exit=3
+--- 4-jfr-after-oom/app.txt
+[1.072s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[1.072s][info][jfr,startup] Use jcmd 273 JFR.dump name=1 to copy recording data to file.
+pid=273 maxHeap=64880640
+Exception in thread "main" 
+Exception: java.lang.OutOfMemoryError thrown from the UncaughtExceptionHandler in thread "main"
+app exit=1
+--- 5-direct-oom/app.txt
+pid=315 maxHeap=64880640
+Exception in thread "main" java.lang.OutOfMemoryError: Cannot reserve 1048576 bytes of direct buffer memory (allocated: 33554432, limit: 33554432)
+	at java.base/java.nio.Bits.reserveMemory(Bits.java:178)
+	at java.base/java.nio.DirectByteBuffer.<init>(DirectByteBuffer.java:111)
+	at java.base/java.nio.ByteBuffer.allocateDirect(ByteBuffer.java:360)
+	at NativeLab.main(NativeLab.java:28)
+app exit=1
+--- 4-jfr-after-oom/recordings (name and size)
+hotspot-pid-273-id-1-2026_12_03_01_50_07.jfr 0 bytes
+--- 6-nmt/app.txt (first line) and heap-info.txt (collector line)
+pid=334 maxHeap=64880640
+ def new generation   total 2432K, used 756K [0x00000000fc000000, 0x00000000fc2a0000, 0x00000000fd550000)
+--- 6-nmt/summary-diff.txt (Total, Java Heap and Other)
+Total: reserved=1492MB +64MB, committed=98MB +64MB
+-                 Java Heap (reserved=64MB, committed=8MB)
+-                     Other (reserved=64MB +64MB, committed=64MB +64MB)
+--- 7-deadlock/thread-print.txt (from the first deadlock report)
+Found one Java-level deadlock:
+=============================
+"pay-orders-then-stock":
+  waiting to lock monitor 0x0000731020002dd0 (object 0x00000000f803ac50, a HangLab$StockLock),
+  which is held by "pay-stock-then-orders"
+
+"pay-stock-then-orders":
+  waiting to lock monitor 0x0000731024000f60 (object 0x00000000f802f470, a HangLab$OrdersLock),
+  which is held by "pay-orders-then-stock"
+
+Java stack information for the threads listed above:
+===================================================
+"pay-orders-then-stock":
+	at HangLab.lambda$deadlocks$0(HangLab.java:47)
+	- waiting to lock <0x00000000f803ac50> (a HangLab$StockLock)
+	- locked <0x00000000f802f470> (a HangLab$OrdersLock)
+	at HangLab$$Lambda/0x000073105c001000.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.13.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13.1/Thread.java:1583)
+"pay-stock-then-orders":
+	at HangLab.lambda$deadlocks$1(HangLab.java:53)
+	- waiting to lock <0x00000000f802f470> (a HangLab$OrdersLock)
+	- locked <0x00000000f803ac50> (a HangLab$StockLock)
+	at HangLab$$Lambda/0x000073105c001228.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.13.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13.1/Thread.java:1583)
+
+Found one Java-level deadlock:
+=============================
+"ship-invoices-then-ledger":
+  waiting for ownable synchronizer 0x00000000f804cba8, (a java.util.concurrent.locks.ReentrantLock$NonfairSync),
+  which is held by "ship-ledger-then-invoices"
+
+"ship-ledger-then-invoices":
+  waiting for ownable synchronizer 0x00000000f804cb78, (a java.util.concurrent.locks.ReentrantLock$NonfairSync),
+  which is held by "ship-invoices-then-ledger"
+
+Java stack information for the threads listed above:
+===================================================
+"ship-invoices-then-ledger":
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13.1/Native Method)
+	- parking to wait for  <0x00000000f804cba8> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.13.1/LockSupport.java:221)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.13.1/AbstractQueuedSynchronizer.java:788)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.13.1/AbstractQueuedSynchronizer.java:1024)
+	at java.util.concurrent.locks.ReentrantLock$Sync.lock(java.base@21.0.13.1/ReentrantLock.java:153)
+	at java.util.concurrent.locks.ReentrantLock.lock(java.base@21.0.13.1/ReentrantLock.java:322)
+	at HangLab.lockBoth(HangLab.java:74)
+	at HangLab.lambda$deadlocks$2(HangLab.java:60)
+	at HangLab$$Lambda/0x000073105c001450.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.13.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13.1/Thread.java:1583)
+"ship-ledger-then-invoices":
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13.1/Native Method)
+	- parking to wait for  <0x00000000f804cb78> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.13.1/LockSupport.java:221)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.13.1/AbstractQueuedSynchronizer.java:788)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.13.1/AbstractQueuedSynchronizer.java:1024)
+	at java.util.concurrent.locks.ReentrantLock$Sync.lock(java.base@21.0.13.1/ReentrantLock.java:153)
+	at java.util.concurrent.locks.ReentrantLock.lock(java.base@21.0.13.1/ReentrantLock.java:322)
+	at HangLab.lockBoth(HangLab.java:74)
+	at HangLab.lambda$deadlocks$3(HangLab.java:61)
+	at HangLab$$Lambda/0x000073105c001678.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.13.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13.1/Thread.java:1583)
+
+Found 2 deadlocks.
+
+--- 7-deadlock/thread-print-l.txt (a ReentrantLock thread)
+"ship-invoices-then-ledger" #17 [458] prio=5 os_prio=0 cpu=0.43ms elapsed=0.87s tid=0x00007310b4096fd0 nid=458 waiting on condition  [0x000073105a7e8000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13.1/Native Method)
+	- parking to wait for  <0x00000000f804cba8> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.13.1/LockSupport.java:221)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.13.1/AbstractQueuedSynchronizer.java:788)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@21.0.13.1/AbstractQueuedSynchronizer.java:1024)
+	at java.util.concurrent.locks.ReentrantLock$Sync.lock(java.base@21.0.13.1/ReentrantLock.java:153)
+	at java.util.concurrent.locks.ReentrantLock.lock(java.base@21.0.13.1/ReentrantLock.java:322)
+	at HangLab.lockBoth(HangLab.java:74)
+	at HangLab.lambda$deadlocks$2(HangLab.java:60)
+	at HangLab$$Lambda/0x000073105c001450.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@21.0.13.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13.1/Thread.java:1583)
+
+   Locked ownable synchronizers:
+	- <0x00000000f804cb78> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)
+--- 8-starvation/app.txt
+READY pid=518 outerTasks=2 done=0 queued=2
+--- 8-starvation/dump-1.txt (orders-pool-1)
+"orders-pool-1" #15 [532] prio=5 os_prio=0   tid=0x00007fc5380a40f0 nid=532 waiting on condition  [0x00007fc53c6dd000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@21.0.13.1/Native Method)
+	- parking to wait for  <0x00000000f80746d8> (a java.util.concurrent.FutureTask)
+	at java.util.concurrent.locks.LockSupport.park(java.base@21.0.13.1/LockSupport.java:221)
+	at java.util.concurrent.FutureTask.awaitDone(java.base@21.0.13.1/FutureTask.java:500)
+	at java.util.concurrent.FutureTask.get(java.base@21.0.13.1/FutureTask.java:190)
+	at HangLab.lambda$starvation$5(HangLab.java:88)
+	at HangLab$$Lambda/0x00007fc4e0000a08.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@21.0.13.1/FutureTask.java:317)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@21.0.13.1/ThreadPoolExecutor.java:1144)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@21.0.13.1/ThreadPoolExecutor.java:642)
+	at java.lang.Thread.runWith(java.base@21.0.13.1/Thread.java:1596)
+	at java.lang.Thread.run(java.base@21.0.13.1/Thread.java:1583)
+
+--- 9-virtual: lines naming vt-request- in thread-print.txt and threads.json
+thread-print.txt: 0
+threads.json: 200
+--- 9-virtual/threads.json (entry of vt-request-0)
+           "name": "vt-request-0",
+           "stack": [
+              "java.base\/java.lang.VirtualThread.park(VirtualThread.java:596)",
+              "java.base\/java.lang.System$2.parkVirtualThread(System.java:2644)",
+              "java.base\/jdk.internal.misc.VirtualThreads.park(VirtualThreads.java:54)",
+              "java.base\/java.util.concurrent.locks.LockSupport.park(LockSupport.java:219)",
+              "java.base\/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(AbstractQueuedSynchronizer.java:788)",
+              "java.base\/java.util.concurrent.locks.AbstractQueuedSynchronizer.acquireSharedInterruptibly(AbstractQueuedSynchronizer.java:1133)",
+              "java.base\/java.util.concurrent.CountDownLatch.await(CountDownLatch.java:230)",
+              "HangLab.lambda$virtualThreads$6(HangLab.java:101)",
+              "java.base\/java.lang.VirtualThread.run(VirtualThread.java:329)"
+           ]
+         },
+--- 9-virtual/help-dump-to-file.txt
+596:
+Thread.dump_to_file
+Dump threads, with stack traces, to a file in plain text or JSON format.
+
+Impact: Medium: Depends on the number of threads.
+
+Syntax : Thread.dump_to_file [options] <filepath>
+
+Arguments:
+	filepath :  The file path to the output file (STRING, no default value)
+
+Options: (options must be specified using the <key> or <key>=<value> syntax)
+	-overwrite : [optional] May overwrite existing file (BOOLEAN, false)
+	-format : [optional] Output format ("plain" or "json") (STRING, plain)
+
+### Linux x86-64 container eclipse-temurin:25@sha256:eb239215d8ac266fa3bee3a79b24274dcfb53ce7e762d24d2147685435b1aaec, --memory=512m
+
+--- 1-histogram/histo-1.txt (first 9 rows)
+45:
+ num     #instances         #bytes  class name (module)
+-------------------------------------------------------
+   1:         26965       11448224  [B (java.base@25.0.5.1)
+   2:          3169         710224  [Ljdk.internal.vm.FillerElement; (java.base@25.0.5.1)
+   3:         13080         418560  java.util.HashMap$Node (java.base@25.0.5.1)
+   4:         15977         383448  java.lang.String (java.base@25.0.5.1)
+   5:          2405         313920  java.lang.Class (java.base@25.0.5.1)
+   6:            51         289648  [Ljava.util.concurrent.ConcurrentHashMap$Node; (java.base@25.0.5.1)
+   7:         10311         247464  java.lang.Long (java.base@25.0.5.1)
+   8:         10000         240000  LeakLab$Session
+--- 1-histogram/histo-2.txt (first 9 rows)
+45:
+ num     #instances         #bytes  class name (module)
+-------------------------------------------------------
+   1:         36965       21848224  [B (java.base@25.0.5.1)
+   2:          3194         780976  [Ljdk.internal.vm.FillerElement; (java.base@25.0.5.1)
+   3:         23080         738560  java.util.HashMap$Node (java.base@25.0.5.1)
+   4:         20311         487464  java.lang.Long (java.base@25.0.5.1)
+   5:         20000         480000  LeakLab$Session
+   6:         15977         383448  java.lang.String (java.base@25.0.5.1)
+   7:          2372         309920  java.lang.Class (java.base@25.0.5.1)
+   8:            51         289648  [Ljava.util.concurrent.ConcurrentHashMap$Node; (java.base@25.0.5.1)
+--- 1-histogram/jfr-dump-singular.txt
+45:
+Unknown argument 'path-to-gc-root' in diagnostic command.
+jcmd exit=0
+--- 1-histogram/old-object-samples.txt (first event whose path reaches LeakLab.SESSIONS)
+jdk.OldObjectSample {
+  startTime = 01:50:27.385 (2026-12-03)
+  duration = 20.0 ms
+  allocationTime = 01:50:25.016 (2026-12-03)
+  objectSize = 1.0 kB
+  objectAge = 2.37 s
+  lastKnownHeapUsage = 15.0 MB
+  object =  [
+    byte[1024]
+    payload : LeakLab$Session
+    value : java.util.HashMap$Node
+    [19134] : java.util.HashMap$Node[32768]
+    table : java.util.HashMap Size: 20000
+    SESSIONS : java.lang.Class Class Name: LeakLab
+  ]
+  arrayElements = 1024
+  root = {
+    description = "Thread Name: main"
+    system = "Threads"
+    type = "Stack Variable"
+  }
+  eventThread = "main" (javaThreadId = 3)
+  stackTrace = [
+    LeakLab.main(String[]) line: 29
+  ]
+}
+
+
+--- 1-histogram/heap-dump.txt
+45:
+Dumping heap to live.hprof ...
+Heap dump file created [32300417 bytes in 1.477 secs]
+--- 2-heap-oom/app.txt
+pid=255 maxHeap=64880640
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to ./java_pid255.hprof ...
+Heap dump file created [68499833 bytes in 3.710 secs]
+Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
+	at LeakLab.main(LeakLab.java:29)
+app exit=1
+--- 3-exit-on-oom/app.txt
+pid=281 maxHeap=64880640
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to ./java_pid281.hprof ...
+Heap dump file created [68499839 bytes in 10.042 secs]
+Terminating due to java.lang.OutOfMemoryError: Java heap space
+app exit=3
+--- 4-jfr-after-oom/app.txt
+[1.125s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[1.125s][info][jfr,startup] Use jcmd 306 JFR.dump name=1 to copy recording data to file.
+pid=306 maxHeap=64880640
+Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
+	at LeakLab.main(LeakLab.java:29)
+app exit=1
+--- 5-direct-oom/app.txt
+pid=354 maxHeap=64880640
+Exception in thread "main" java.lang.OutOfMemoryError: Cannot reserve 1048576 bytes of direct buffer memory (allocated: 33554432, limit: 33554432)
+	at java.base/java.nio.Bits.reserveMemory(Bits.java:178)
+	at java.base/java.nio.DirectByteBuffer.<init>(DirectByteBuffer.java:108)
+	at java.base/java.nio.ByteBuffer.allocateDirect(ByteBuffer.java:367)
+	at NativeLab.main(NativeLab.java:28)
+app exit=1
+--- 4-jfr-after-oom/recordings (name and size)
+hotspot-pid-306-id-1-2026_12_03_01_50_49.jfr 0 bytes
+--- 6-nmt/app.txt (first line) and heap-info.txt (collector line)
+pid=376 maxHeap=64880640
+DefNew     total 2432K, used 583K [0x00000000fc000000, 0x00000000fc2a0000, 0x00000000fd550000)
+--- 6-nmt/summary-diff.txt (Total, Java Heap and Other)
+Total: reserved=1490MB +64MB, committed=98MB +64MB
+-                 Java Heap (reserved=64MB, committed=8MB)
+-                     Other (reserved=64MB +64MB, committed=64MB +64MB)
+--- 7-deadlock/thread-print.txt (from the first deadlock report)
+Found one Java-level deadlock:
+=============================
+"pay-orders-then-stock":
+  waiting to lock monitor 0x000077df08003e00 (object 0x00000000f8028760, a HangLab$StockLock),
+  which is held by "pay-stock-then-orders"
+
+"pay-stock-then-orders":
+  waiting to lock monitor 0x000077df0c000f40 (object 0x00000000f8027f20, a HangLab$OrdersLock),
+  which is held by "pay-orders-then-stock"
+
+Java stack information for the threads listed above:
+===================================================
+"pay-orders-then-stock":
+	at HangLab.lambda$deadlocks$0(HangLab.java:47)
+	- waiting to lock <0x00000000f8028760> (a HangLab$StockLock)
+	- locked <0x00000000f8027f20> (a HangLab$OrdersLock)
+	at HangLab$$Lambda/0x000000003e040c00.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@25.0.5.1/Thread.java:1487)
+	at java.lang.Thread.run(java.base@25.0.5.1/Thread.java:1474)
+"pay-stock-then-orders":
+	at HangLab.lambda$deadlocks$1(HangLab.java:53)
+	- waiting to lock <0x00000000f8027f20> (a HangLab$OrdersLock)
+	- locked <0x00000000f8028760> (a HangLab$StockLock)
+	at HangLab$$Lambda/0x000000003e041000.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@25.0.5.1/Thread.java:1487)
+	at java.lang.Thread.run(java.base@25.0.5.1/Thread.java:1474)
+
+Found one Java-level deadlock:
+=============================
+"ship-invoices-then-ledger":
+  waiting for ownable synchronizer 0x00000000f804c648, (a java.util.concurrent.locks.ReentrantLock$NonfairSync),
+  which is held by "ship-ledger-then-invoices"
+
+"ship-ledger-then-invoices":
+  waiting for ownable synchronizer 0x00000000f804c618, (a java.util.concurrent.locks.ReentrantLock$NonfairSync),
+  which is held by "ship-invoices-then-ledger"
+
+Java stack information for the threads listed above:
+===================================================
+"ship-invoices-then-ledger":
+	at jdk.internal.misc.Unsafe.park(java.base@25.0.5.1/Native Method)
+	- parking to wait for  <0x00000000f804c648> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)
+	at java.util.concurrent.locks.LockSupport.park(java.base@25.0.5.1/LockSupport.java:223)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@25.0.5.1/AbstractQueuedSynchronizer.java:790)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@25.0.5.1/AbstractQueuedSynchronizer.java:1030)
+	at java.util.concurrent.locks.ReentrantLock$Sync.lock(java.base@25.0.5.1/ReentrantLock.java:154)
+	at java.util.concurrent.locks.ReentrantLock.lock(java.base@25.0.5.1/ReentrantLock.java:323)
+	at HangLab.lockBoth(HangLab.java:74)
+	at HangLab.lambda$deadlocks$2(HangLab.java:60)
+	at HangLab$$Lambda/0x000000003e041230.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@25.0.5.1/Thread.java:1487)
+	at java.lang.Thread.run(java.base@25.0.5.1/Thread.java:1474)
+"ship-ledger-then-invoices":
+	at jdk.internal.misc.Unsafe.park(java.base@25.0.5.1/Native Method)
+	- parking to wait for  <0x00000000f804c618> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)
+	at java.util.concurrent.locks.LockSupport.park(java.base@25.0.5.1/LockSupport.java:223)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@25.0.5.1/AbstractQueuedSynchronizer.java:790)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@25.0.5.1/AbstractQueuedSynchronizer.java:1030)
+	at java.util.concurrent.locks.ReentrantLock$Sync.lock(java.base@25.0.5.1/ReentrantLock.java:154)
+	at java.util.concurrent.locks.ReentrantLock.lock(java.base@25.0.5.1/ReentrantLock.java:323)
+	at HangLab.lockBoth(HangLab.java:74)
+	at HangLab.lambda$deadlocks$3(HangLab.java:61)
+	at HangLab$$Lambda/0x000000003e041460.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@25.0.5.1/Thread.java:1487)
+	at java.lang.Thread.run(java.base@25.0.5.1/Thread.java:1474)
+
+Found 2 deadlocks.
+
+--- 7-deadlock/thread-print-l.txt (a ReentrantLock thread)
+"ship-invoices-then-ledger" #22 [514] prio=5 os_prio=0 cpu=2.66ms elapsed=1.16s tid=0x000077df58099180 nid=514 waiting on condition  [0x000077df5c263000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@25.0.5.1/Native Method)
+	- parking to wait for  <0x00000000f804c648> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)
+	at java.util.concurrent.locks.LockSupport.park(java.base@25.0.5.1/LockSupport.java:223)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@25.0.5.1/AbstractQueuedSynchronizer.java:790)
+	at java.util.concurrent.locks.AbstractQueuedSynchronizer.acquire(java.base@25.0.5.1/AbstractQueuedSynchronizer.java:1030)
+	at java.util.concurrent.locks.ReentrantLock$Sync.lock(java.base@25.0.5.1/ReentrantLock.java:154)
+	at java.util.concurrent.locks.ReentrantLock.lock(java.base@25.0.5.1/ReentrantLock.java:323)
+	at HangLab.lockBoth(HangLab.java:74)
+	at HangLab.lambda$deadlocks$2(HangLab.java:60)
+	at HangLab$$Lambda/0x000000003e041230.run(Unknown Source)
+	at java.lang.Thread.runWith(java.base@25.0.5.1/Thread.java:1487)
+	at java.lang.Thread.run(java.base@25.0.5.1/Thread.java:1474)
+
+   Locked ownable synchronizers:
+	- <0x00000000f804c618> (a java.util.concurrent.locks.ReentrantLock$NonfairSync)
+--- 8-starvation/app.txt
+READY pid=580 outerTasks=2 done=0 queued=2
+--- 8-starvation/dump-1.txt (orders-pool-1)
+"orders-pool-1" #20 [599] prio=5 os_prio=0   tid=0x00007117d809e300 nid=599 waiting on condition  [0x00007117dc550000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@25.0.5.1/Native Method)
+	- parking to wait for  <0x00000000f80916b0> (a java.util.concurrent.FutureTask)
+	at java.util.concurrent.locks.LockSupport.park(java.base@25.0.5.1/LockSupport.java:223)
+	at java.util.concurrent.FutureTask.awaitDone(java.base@25.0.5.1/FutureTask.java:511)
+	at java.util.concurrent.FutureTask.get(java.base@25.0.5.1/FutureTask.java:192)
+	at HangLab.lambda$starvation$0(HangLab.java:88)
+	at HangLab$$Lambda/0x000000009f040210.call(Unknown Source)
+	at java.util.concurrent.FutureTask.run(java.base@25.0.5.1/FutureTask.java:328)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@25.0.5.1/ThreadPoolExecutor.java:1090)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@25.0.5.1/ThreadPoolExecutor.java:614)
+	at java.lang.Thread.runWith(java.base@25.0.5.1/Thread.java:1487)
+	at java.lang.Thread.run(java.base@25.0.5.1/Thread.java:1474)
+
+--- 9-virtual: lines naming vt-request- in thread-print.txt and threads.json
+thread-print.txt: 0
+threads.json: 200
+--- 9-virtual/threads.json (entry of vt-request-0)
+            "name": "vt-request-0",
+            "state": "WAITING",
+            "parkBlocker": {
+              "object": "java.util.concurrent.CountDownLatch$Sync@cb00623"
+            },
+--- 9-virtual/help-dump-to-file.txt
+669:
+Thread.dump_to_file
+Dump threads, with stack traces, to a file in plain text or JSON format.
+
+Impact: Medium: Depends on the number of threads.
+
+Syntax : Thread.dump_to_file [options] <filepath>
+
+Arguments:
+	filepath :  The file path to the output file (FILE, no default value)
+
+Options: (options must be specified using the <key> or <key>=<value> syntax)
+	-overwrite : [optional] May overwrite existing file (BOOLEAN, false)
+	-format : [optional] Output format ("plain" or "json") (STRING, plain)
+
+
+### First Linux container run of diagnose.sh (JDK 21 image above, 2026-12-03), case 6 before -XX:MaxDirectMemorySize=128m was added
+--- 6-nmt/app.txt
+pid=307 maxHeap=64880640
+BEFORE direct=0
+Exception in thread "main" java.lang.OutOfMemoryError: Cannot reserve 1048576 bytes of direct buffer memory (allocated: 63963136, limit: 64880640)
+	at java.base/java.nio.Bits.reserveMemory(Bits.java:178)
+	at java.base/java.nio.DirectByteBuffer.<init>(DirectByteBuffer.java:111)
+	at java.base/java.nio.ByteBuffer.allocateDirect(ByteBuffer.java:360)
+	at NativeLab.main(NativeLab.java:28)
+app exit=1
+--- the same run's log right after the timeout (jcmd ran against the exited JVM)
+timeout waiting for 'ALLOCATED' in app.txt
+java.io.IOException: non existent JVM pid: 307

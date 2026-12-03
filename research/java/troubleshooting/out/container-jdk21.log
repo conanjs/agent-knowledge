@@ -1,0 +1,49 @@
+== environment
+Docker server 29.9.2 API 1.56
+Kernel 6.18.58.1-microsoft-standard-WSL2 cgroup v2 CPUs 12 MemTotal 16658481152
+eclipse-temurin@sha256:c861c938f5ca89b5f2c22ac53d1dc270a1b029bace4fbccb6aa7966d569656d0
+openjdk version "21.0.13.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
+== A what the JVM sees under --memory=512m
+PASS Provider: cgroupv2
+PASS Memory Limit: 512.00M
+PASS MaxHeapSize default = 134217728 (25% of 512 MiB), got 134217728
+PASS MaxHeapSize at 75% = 402653184, got 402653184
+PASS MaxHeapSize at 100% = 536870912, got 536870912
+PASS Serial collector chosen by ergonomics
+== B heap leak, default heap: a Java OutOfMemoryError inside the limit
+PASS Terminating due to java.lang.OutOfMemoryError: Java heap space
+PASS ExitCode 3
+PASS OOMKilled false
+PASS heap dump reached the host through the bind mount
+== C heap leak at -XX:MaxRAMPercentage=75 and =100 (no dump)
+PASS 75%: ExitCode 3, OOMKilled false
+INFO 100%: ExitCode 3, OOMKilled false, last line: Terminating due to java.lang.OutOfMemoryError: Java heap space
+== D heap leak with -Xmx1g above the 512 MiB limit
+PASS ExitCode 137
+PASS OOMKilled true
+PASS no OutOfMemoryError line
+PASS no heap dump file
+== E 768 MiB of direct buffers with a 64 MiB heap
+PASS ExitCode 137
+PASS OOMKilled true
+INFO last progress line: direct MiB=448
+== F docker kill -s KILL (no memory pressure)
+PASS ExitCode 137 with OOMKilled false
+== G java OOM-killed under a shell that survives
+PASS the shell saw java exit=137
+PASS memory.events oom_kill 1
+PASS container ExitCode 0 yet OOMKilled true
+== H jcmd inside a running container: heap vs direct memory
+PASS jcmd -l inside the container shows the app as pid 1
+PASS NMT Other grew by +256MB committed
+INFO Java Heap line: -                 Java Heap (reserved=64MB, committed=8MB)
+INFO memory.current bytes: 293867520; docker stats: 278.4MiB / 512MiB
+== I kernel log for the -Xmx1g container
+PASS container Id parsed (64 hex digits)
+PASS without CAP_SYSLOG: dmesg: read kernel buffer failed: Operation not permitted
+PASS exactly 2 kernel lines for this container
+PASS dmesg oom-kill line names the container's cgroup and task=java
+PASS dmesg says Memory cgroup out of memory: Killed process ... (java)
+== result: 0 failed check(s)
