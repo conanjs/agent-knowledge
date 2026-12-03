@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-185 dotnet processes doc: Windows run of proc.cs (arguments and redirection)
+- status: done
+- priority: low
+- next: On Windows 11 native, run research/dotnet/processes-2026-12-03/proc.cs's argument-quoting and redirection sections (the doc knowledge/dotnet/io/processes-and-signals.md documents signals and exit codes for macOS and Linux only); add the Windows rows and outputs next to the Unix ones
+- from: 2026-12-03
+- closed: 2026-12-03 · Ran on 2026-12-03 (7321a8c) natively on Windows 11 with .NET 10.0.401, three byte-identical outputs: ArgumentList quoting via one command line, cmd.exe expands %OS% and runs x&echo; stderr pipe 4096 bytes (a 4097-byte write blocks a sequential read); ExitCode 256/257/-1 kept in full; Kill() = TerminateProcess -1, entireProcessTree kills the grandchild; Environment keys case-insensitive. processes-and-signals.md gained Windows rows and a three-column output table (Verified 117 -> 178). Not run on Windows: the signal, pipe-size and .NET 11 programs
+
 ### T-178 Java: synthesize the JDK 21 to 25 upgrade deep dive into typed docs
 - status: done
 - next: Synthesize knowledge/java/upgrading-21-to-25.md (deep-dive/v1) per frameworks/knowledge/schemas/_system.md: for example a reference for the launch-option table and a how-to checklist for the upgrade; record synthesized-into in the deep dive
