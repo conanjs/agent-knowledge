@@ -1,0 +1,168 @@
+######## C0 versions: Docker Engine, and pypiserver and its Python in the index image
+Docker Engine server 29.9.2 (linux/amd64)
+pypiserver 2.4.3 on Python 3.14.10
+
+######## C1 Linux build (python:3.15.2-slim, python@sha256:63bb298d2b7b88f176f51b5189f54ce6535c997682ea70885d2132f5d473a8a5), then compare_archives.py with the container's zlib
+  - hatchling==1.33.0
+  - hatchling==1.33.0
+Successfully built lab_greet-0.1.0.tar.gz and lab_greet-0.1.0-py3-none-any.whl
+
+interpreter: 3.15.2 on linux
+zlib.ZLIB_VERSION: 1.3.1
+zlib.ZLIB_RUNTIME_VERSION: 1.3.1
+
+=== linux: lab_greet-0.1.0-py3-none-any.whl  size=2755  sha256=b73a5a52dd32465e6a1080e86d4f5d914a390c418987b2279d4ce7ce2310a025
+  lab_greet/__init__.py
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o100644', 3, 20, 20, 0, 8, 3129811133, 201, b'')
+    data sha256[:16]=5cb747dda5aec4bb  compress_size=146  stream sha256[:16]=c22e82070ba57d84  zlib levels here that reproduce it: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  lab_greet/cli.py
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o100644', 3, 20, 20, 0, 8, 4289241300, 292, b'')
+    data sha256[:16]=618e43970205e49c  compress_size=182  stream sha256[:16]=2200776564fcf7a7  zlib levels here that reproduce it: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  lab_greet-0.1.0.dist-info/METADATA
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 3, 20, 20, 0, 8, 2016856778, 545, b'')
+    data sha256[:16]=c7045d53c62c119a  compress_size=323  stream sha256[:16]=7011ccc9fb7e6ee8  zlib levels here that reproduce it: [4, 5, 6, 7, 8, 9]
+  lab_greet-0.1.0.dist-info/WHEEL
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 3, 20, 20, 0, 8, 731472774, 87, b'')
+    data sha256[:16]=da266b2640c891e0  compress_size=85  stream sha256[:16]=137d9b22eca2308e  zlib levels here that reproduce it: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  lab_greet-0.1.0.dist-info/entry_points.txt
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 3, 20, 20, 0, 8, 3510430864, 49, b'')
+    data sha256[:16]=1732f7f6c65ec45b  compress_size=46  stream sha256[:16]=cc1ee45554215ccb  zlib levels here that reproduce it: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  lab_greet-0.1.0.dist-info/licenses/LICENSE
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 3, 20, 20, 0, 8, 972949991, 1070, b'')
+    data sha256[:16]=e305e738c2e99ffc  compress_size=631  stream sha256[:16]=1f68821183d65086  zlib levels here that reproduce it: [5, 6, 7, 8, 9]
+  lab_greet-0.1.0.dist-info/RECORD
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 3, 20, 20, 0, 8, 782555629, 556, b'')
+    data sha256[:16]=f777d9e684bfdf2c  compress_size=352  stream sha256[:16]=1c6e413fba5a717b  zlib levels here that reproduce it: [4, 5, 6, 7, 8, 9]
+
+=== windows: lab_greet-0.1.0-py3-none-any.whl  size=2763  sha256=01866bb2085a0c00aae2f8e3c031f4700cd2fcded2d0fdbeec2c281e3254d9bb
+  lab_greet/__init__.py
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o100644', 0, 20, 20, 0, 8, 3129811133, 201, b'')
+    data sha256[:16]=5cb747dda5aec4bb  compress_size=145  stream sha256[:16]=7f673cfe4f49f95d  zlib levels here that reproduce it: ['none']
+  lab_greet/cli.py
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o100644', 0, 20, 20, 0, 8, 4289241300, 292, b'')
+    data sha256[:16]=618e43970205e49c  compress_size=182  stream sha256[:16]=26b5d6ede984c7ad  zlib levels here that reproduce it: ['none']
+  lab_greet-0.1.0.dist-info/METADATA
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 0, 20, 20, 0, 8, 2016856778, 545, b'')
+    data sha256[:16]=c7045d53c62c119a  compress_size=323  stream sha256[:16]=e6099d74f0c7e67c  zlib levels here that reproduce it: ['none']
+  lab_greet-0.1.0.dist-info/WHEEL
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 0, 20, 20, 0, 8, 731472774, 87, b'')
+    data sha256[:16]=da266b2640c891e0  compress_size=85  stream sha256[:16]=82b742aa588b5fa0  zlib levels here that reproduce it: ['none']
+  lab_greet-0.1.0.dist-info/entry_points.txt
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 0, 20, 20, 0, 8, 3510430864, 49, b'')
+    data sha256[:16]=1732f7f6c65ec45b  compress_size=47  stream sha256[:16]=a8cb3294538cba1d  zlib levels here that reproduce it: ['none']
+  lab_greet-0.1.0.dist-info/licenses/LICENSE
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 0, 20, 20, 0, 8, 972949991, 1070, b'')
+    data sha256[:16]=e305e738c2e99ffc  compress_size=639  stream sha256[:16]=d76f4345ec81cf5f  zlib levels here that reproduce it: ['none']
+  lab_greet-0.1.0.dist-info/RECORD
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 0, 20, 20, 0, 8, 782555629, 556, b'')
+    data sha256[:16]=f777d9e684bfdf2c  compress_size=352  stream sha256[:16]=1c6e413fba5a717b  zlib levels here that reproduce it: [4, 5, 6, 7, 8, 9]
+
+=== linux: lab_greet-0.1.0.tar.gz  size=1779  sha256=17058bdc1d9fdf2c67c05fddd070d5d24491ae72f9f8141543f9683e043def7c
+  gzip header (hex): 1f 8b 08 00 00 11 36 5e 00 ff
+  tar size: 10240
+  tar sha256: 01cb5b2643f4d865
+  deflate stream size: 1761
+  deflate stream sha256: 0c900849b657167f
+  zlib levels that reproduce the stream: [6, 7]
+
+=== windows: lab_greet-0.1.0.tar.gz  size=1779  sha256=2ec7a88e5f8e0b53cc69b7d758dfe7034f5f399ed2fe41f4288c46793e2bc0eb
+  gzip header (hex): 1f 8b 08 00 00 11 36 5e 00 ff
+  tar size: 10240
+  tar sha256: 01cb5b2643f4d865
+  deflate stream size: 1761
+  deflate stream sha256: a390c700368d4680
+  zlib levels that reproduce the stream: ['none']
+[exit 0]
+
+######## C2 compare_archives.py with the Windows interpreter's zlib
+interpreter: 3.15.2 on win32
+zlib.ZLIB_VERSION: 1.3.1.zlib-ng
+zlib.ZLIB_RUNTIME_VERSION: 1.3.1.zlib-ng
+
+=== windows: lab_greet-0.1.0-py3-none-any.whl  size=2763  sha256=01866bb2085a0c00aae2f8e3c031f4700cd2fcded2d0fdbeec2c281e3254d9bb
+  lab_greet/__init__.py
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o100644', 0, 20, 20, 0, 8, 3129811133, 201, b'')
+    data sha256[:16]=5cb747dda5aec4bb  compress_size=145  stream sha256[:16]=7f673cfe4f49f95d  zlib levels here that reproduce it: [2, 3, 4, 5, 6, 7, 8]
+  lab_greet/cli.py
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o100644', 0, 20, 20, 0, 8, 4289241300, 292, b'')
+    data sha256[:16]=618e43970205e49c  compress_size=182  stream sha256[:16]=26b5d6ede984c7ad  zlib levels here that reproduce it: [2, 3, 4, 5, 6, 7, 8]
+  lab_greet-0.1.0.dist-info/METADATA
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 0, 20, 20, 0, 8, 2016856778, 545, b'')
+    data sha256[:16]=c7045d53c62c119a  compress_size=323  stream sha256[:16]=e6099d74f0c7e67c  zlib levels here that reproduce it: [3, 4, 5, 6, 7, 8]
+  lab_greet-0.1.0.dist-info/WHEEL
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 0, 20, 20, 0, 8, 731472774, 87, b'')
+    data sha256[:16]=da266b2640c891e0  compress_size=85  stream sha256[:16]=82b742aa588b5fa0  zlib levels here that reproduce it: [2, 3, 4, 5, 6, 7, 8]
+  lab_greet-0.1.0.dist-info/entry_points.txt
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 0, 20, 20, 0, 8, 3510430864, 49, b'')
+    data sha256[:16]=1732f7f6c65ec45b  compress_size=47  stream sha256[:16]=a8cb3294538cba1d  zlib levels here that reproduce it: [1, 2, 3, 4, 5, 6, 7, 8]
+  lab_greet-0.1.0.dist-info/licenses/LICENSE
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 0, 20, 20, 0, 8, 972949991, 1070, b'')
+    data sha256[:16]=e305e738c2e99ffc  compress_size=639  stream sha256[:16]=d76f4345ec81cf5f  zlib levels here that reproduce it: [5, 6]
+  lab_greet-0.1.0.dist-info/RECORD
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 0, 20, 20, 0, 8, 782555629, 556, b'')
+    data sha256[:16]=f777d9e684bfdf2c  compress_size=352  stream sha256[:16]=1c6e413fba5a717b  zlib levels here that reproduce it: [3, 4, 5, 6, 7, 8, 9]
+
+=== linux: lab_greet-0.1.0-py3-none-any.whl  size=2755  sha256=b73a5a52dd32465e6a1080e86d4f5d914a390c418987b2279d4ce7ce2310a025
+  lab_greet/__init__.py
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o100644', 3, 20, 20, 0, 8, 3129811133, 201, b'')
+    data sha256[:16]=5cb747dda5aec4bb  compress_size=146  stream sha256[:16]=c22e82070ba57d84  zlib levels here that reproduce it: [9]
+  lab_greet/cli.py
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o100644', 3, 20, 20, 0, 8, 4289241300, 292, b'')
+    data sha256[:16]=618e43970205e49c  compress_size=182  stream sha256[:16]=2200776564fcf7a7  zlib levels here that reproduce it: [9]
+  lab_greet-0.1.0.dist-info/METADATA
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 3, 20, 20, 0, 8, 2016856778, 545, b'')
+    data sha256[:16]=c7045d53c62c119a  compress_size=323  stream sha256[:16]=7011ccc9fb7e6ee8  zlib levels here that reproduce it: [9]
+  lab_greet-0.1.0.dist-info/WHEEL
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 3, 20, 20, 0, 8, 731472774, 87, b'')
+    data sha256[:16]=da266b2640c891e0  compress_size=85  stream sha256[:16]=137d9b22eca2308e  zlib levels here that reproduce it: [9]
+  lab_greet-0.1.0.dist-info/entry_points.txt
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 3, 20, 20, 0, 8, 3510430864, 49, b'')
+    data sha256[:16]=1732f7f6c65ec45b  compress_size=46  stream sha256[:16]=cc1ee45554215ccb  zlib levels here that reproduce it: [9]
+  lab_greet-0.1.0.dist-info/licenses/LICENSE
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 3, 20, 20, 0, 8, 972949991, 1070, b'')
+    data sha256[:16]=e305e738c2e99ffc  compress_size=631  stream sha256[:16]=1f68821183d65086  zlib levels here that reproduce it: [9]
+  lab_greet-0.1.0.dist-info/RECORD
+    header fields: ((2020, 2, 2, 0, 0, 0), '0o644', 3, 20, 20, 0, 8, 782555629, 556, b'')
+    data sha256[:16]=f777d9e684bfdf2c  compress_size=352  stream sha256[:16]=1c6e413fba5a717b  zlib levels here that reproduce it: [3, 4, 5, 6, 7, 8, 9]
+
+=== windows: lab_greet-0.1.0.tar.gz  size=1779  sha256=2ec7a88e5f8e0b53cc69b7d758dfe7034f5f399ed2fe41f4288c46793e2bc0eb
+  gzip header (hex): 1f 8b 08 00 00 11 36 5e 00 ff
+  tar size: 10240
+  tar sha256: 01cb5b2643f4d865
+  deflate stream size: 1761
+  deflate stream sha256: a390c700368d4680
+  zlib levels that reproduce the stream: [6]
+
+=== linux: lab_greet-0.1.0.tar.gz  size=1779  sha256=17058bdc1d9fdf2c67c05fddd070d5d24491ae72f9f8141543f9683e043def7c
+  gzip header (hex): 1f 8b 08 00 00 11 36 5e 00 ff
+  tar size: 10240
+  tar sha256: 01cb5b2643f4d865
+  deflate stream size: 1761
+  deflate stream sha256: 0c900849b657167f
+  zlib levels that reproduce the stream: ['none']
+[exit 0]
+
+######## C3 the one-line metadata check from the doc's Verify table, on both wheels
+## windows: python -c "import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); m = next(n for n in z.namelist() if n.endswith('.dist-info/METADATA')); print([l for l in z.read(m).decode().splitlines() if l.startswith(('Requires-Dist', 'Provides-Extra'))])" lab_greet-0.1.0-py3-none-any.whl
+[]
+[exit 0]
+## linux: python -c "import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); m = next(n for n in z.namelist() if n.endswith('.dist-info/METADATA')); print([l for l in z.read(m).decode().splitlines() if l.startswith(('Requires-Dist', 'Provides-Extra'))])" lab_greet-0.1.0-py3-none-any.whl
+[]
+[exit 0]
+
+######## C4 the .exe launcher pip wrote into this run's testenv (step S11): its appended zip
+size 108380 sha256 bc931505ac3b4554daa515e60468dee5782d55244f5be3183c4044a58a9c5ba9
+__main__.py (2026, 12, 3, 10, 17, 46) 141
+[exit 0]
+
+######## C5 tools\launcher_check.py: the launcher installed twice without and twice with SOURCE_DATE_EPOCH
+pip in the venv: 26.2.2
+SOURCE_DATE_EPOCH=(unset)
+  size=108389  sha256=f5cd185c3e8fecb2  shebang='#!<W>\\launcher-venv\\Scripts\\python.exe\n'  __main__.py date_time=(2026, 12, 3, 10, 29, 18)
+  size=108389  sha256=0bc7be010a93999a  shebang='#!<W>\\launcher-venv\\Scripts\\python.exe\n'  __main__.py date_time=(2026, 12, 3, 10, 29, 22)
+  the two launchers are identical: False
+SOURCE_DATE_EPOCH=1580601600
+  size=108389  sha256=9c577998a2c00497  shebang='#!<W>\\launcher-venv\\Scripts\\python.exe\n'  __main__.py date_time=(2020, 2, 2, 0, 0, 0)
+  size=108389  sha256=9c577998a2c00497  shebang='#!<W>\\launcher-venv\\Scripts\\python.exe\n'  __main__.py date_time=(2020, 2, 2, 0, 0, 0)
+  the two launchers are identical: True
+[exit 0]

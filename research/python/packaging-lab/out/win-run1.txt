@@ -1,0 +1,646 @@
+
+######## S01 interpreter and source files
+python: 3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]
+platform: win32, os.name: nt, path separator: '\\'
+base interpreter: %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe
+
+## pip bundled with the base interpreter
+$ %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe -m pip --version
+pip 26.2.2 from %LOCALAPPDATA%\Programs\python-lab\3.15.2\Lib\site-packages\pip (python 3.15)
+[exit 0]
+permission bits of the demo files as copied from <LAB> (os.stat):
+  demo/LICENSE  0o666
+  demo/pyproject.toml  0o666
+  demo/README.md  0o666
+  demo/src/lab_greet/__init__.py  0o666
+  demo/src/lab_greet/cli.py  0o666
+  demo/tests/test_greet.py  0o666
+
+######## S02 tools venv; recent pip; dependency group 'release' plus uv
+
+## create the tools venv
+$ %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe -m venv <W>\tools
+[exit 0]
+
+## pip in a new venv (from ensurepip)
+$ <W>\tools\Scripts\python.exe -m pip --version
+pip 26.2.2 from <W>\tools\Lib\site-packages\pip (python 3.15)
+[exit 0]
+
+## upgrade pip
+$ <W>\tools\Scripts\python.exe -m pip install pip==26.3
+      Successfully uninstalled pip-26.2.2
+Successfully installed pip-26.3
+[exit 0]
+
+## what the 'dev' group would install (it includes 'test' and 'release')
+$ <W>\tools\Scripts\python.exe -m pip install --dry-run --group demo/pyproject.toml:dev
+Would install Pygments-2.21.0 build-1.6.1 certifi-2026.11.20 charset-normalizer-3.5.3 colorama-0.4.6 docutils-0.23.1 id-1.6.1 idna-3.20 iniconfig-2.3.1 jaraco.classes-3.4.0 jaraco.context-6.1.2 jaraco.functools-4.6.0 keyring-25.7.0 markdown-it-py-4.3.0 mdurl-0.1.2 more-itertools-11.2.1 nh3-0.3.8 packaging-26.4 pluggy-1.7.0 pyproject_hooks-1.3.3 pytest-9.2.0 pywin32-ctypes-0.2.3 readme_renderer-46.0 requests-2.34.2 requests-toolbelt-1.0.0 rfc3986-2.0.0 rich-15.0.0 twine-7.0.0 urllib3-2.8.0
+[exit 0]
+
+## install the 'release' group and uv
+$ <W>\tools\Scripts\python.exe -m pip install --group demo/pyproject.toml:release uv==0.13.12
+Collecting uv==0.13.12
+Collecting build>=1.3
+Collecting twine>=6.1
+Successfully installed Pygments-2.21.0 build-1.6.1 certifi-2026.11.20 charset_normalizer-3.5.3 colorama-0.4.6 docutils-0.23.1 id-1.6.1 idna-3.20 jaraco.classes-3.4.0 jaraco.context-6.1.2 jaraco.functools-4.6.0 keyring-25.7.0 markdown-it-py-4.3.0 mdurl-0.1.2 more-itertools-11.2.1 nh3-0.3.8 packaging-26.4 pyproject_hooks-1.3.3 pywin32-ctypes-0.2.3 readme-renderer-46.0 requests-2.34.2 requests-toolbelt-1.0.0 rfc3986-2.0.0 rich-15.0.0 twine-7.0.0 urllib3-2.8.0 uv-0.13.12
+[exit 0]
+
+## tool versions
+$ <W>\tools\Scripts\python.exe -m pip list
+build              1.6.1
+id                 1.6.1
+keyring            25.7.0
+packaging          26.4
+pip                26.3
+pyproject_hooks    1.3.3
+readme_renderer    46.0
+requests           2.34.2
+twine              7.0.0
+uv                 0.13.12
+[exit 0]
+
+## does the tools venv hold the demo project itself?
+$ <W>\tools\Scripts\python.exe -m pip show lab-greet
+WARNING: Package(s) not found: lab-greet
+[exit 1]
+
+######## S03 dependency-group edge cases (pip --dry-run)
+
+## a group name that does not exist
+$ <W>\tools\Scripts\python.exe -m pip install --dry-run --ignore-installed --group demo/pyproject.toml:docs
+ERROR: [dependency-groups] resolution failed for 'docs' from 'demo/pyproject.toml': Dependency group 'docs' not found
+[exit 1]
+
+## group names are normalized before lookup
+$ <W>\tools\Scripts\python.exe -m pip install --dry-run --ignore-installed --group demo/pyproject.toml:RELEASE
+Would install Pygments-2.21.0 build-1.6.1 certifi-2026.11.20 charset-normalizer-3.5.3 colorama-0.4.6 docutils-0.23.1 id-1.6.1 idna-3.20 jaraco.classes-3.4.0 jaraco.context-6.1.2 jaraco.functools-4.6.0 keyring-25.7.0 markdown-it-py-4.3.0 mdurl-0.1.2 more-itertools-11.2.1 nh3-0.3.8 packaging-26.4 pyproject_hooks-1.3.3 pywin32-ctypes-0.2.3 readme_renderer-46.0 requests-2.34.2 requests-toolbelt-1.0.0 rfc3986-2.0.0 rich-15.0.0 twine-7.0.0 urllib3-2.8.0
+[exit 0]
+
+## an include cycle
+$ <W>\tools\Scripts\python.exe -m pip install --dry-run --ignore-installed --group groups-bad/cycle/pyproject.toml:lint
+ERROR: [dependency-groups] resolution failed for 'lint' from 'groups-bad/cycle/pyproject.toml': Cyclic dependency group include while resolving lint: lint -> check, check -> lint
+[exit 1]
+
+## an item that is neither a string nor an include
+$ <W>\tools\Scripts\python.exe -m pip install --dry-run --ignore-installed --group groups-bad/cycle/pyproject.toml:odd
+ERROR: [dependency-groups] resolution failed for 'odd' from 'groups-bad/cycle/pyproject.toml': Invalid dependency group item: {'set-phasers-to': 'stun'}
+[exit 1]
+
+## a valid group in the same file
+$ <W>\tools\Scripts\python.exe -m pip install --dry-run --ignore-installed --group groups-bad/cycle/pyproject.toml:fine
+Would install Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pytest-9.2.0
+[exit 0]
+
+## two names that normalize to the same group
+$ <W>\tools\Scripts\python.exe -m pip install --dry-run --ignore-installed --group groups-bad/dupes/pyproject.toml:test-tools
+ERROR: [dependency-groups] data was invalid in groups-bad/dupes/pyproject.toml: Duplicate dependency group names: test-tools (Test_Tools, test-tools)
+[exit 1]
+
+## absolute path to pyproject.toml (on Windows it contains a drive colon)
+$ <W>\tools\Scripts\python.exe -m pip install --dry-run --ignore-installed --group <W>\demo\pyproject.toml:test
+Would install Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pytest-9.2.0
+[exit 0]
+
+######## S04 build the sdist and the wheel
+
+## python -m build
+$ <W>\tools\Scripts\python.exe -m build demo --outdir dist
+* Creating isolated environment: venv+pip...
+* Installing packages in isolated environment:
+  - hatchling >= 1.27
+* Getting build dependencies for sdist...
+* Installed build dependency versions:
+  - hatchling==1.33.0
+* Building sdist...
+* Building wheel from sdist
+* Creating isolated environment: venv+pip...
+* Installing packages in isolated environment:
+  - hatchling >= 1.27
+* Getting build dependencies for wheel...
+* Installed build dependency versions:
+  - hatchling==1.33.0
+* Building wheel...
+Successfully built lab_greet-0.1.0.tar.gz and lab_greet-0.1.0-py3-none-any.whl
+[exit 0]
+
+######## S05 inspect the sdist and the wheel
+
+## inspect_dist.py
+$ %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe -I <LAB>\tools\inspect_dist.py dist
+=== lab_greet-0.1.0-py3-none-any.whl  size=2763  sha256=01866bb2085a0c00aae2f8e3c031f4700cd2fcded2d0fdbeec2c281e3254d9bb
+members (name, size, date_time, external_attr>>16 as octal):
+  lab_greet/__init__.py  201  (2020, 2, 2, 0, 0, 0)  0o100644  LF=9 CRLF=0
+  lab_greet/cli.py  292  (2020, 2, 2, 0, 0, 0)  0o100644  LF=13 CRLF=0
+  lab_greet-0.1.0.dist-info/METADATA  545  (2020, 2, 2, 0, 0, 0)  0o644  LF=16 CRLF=0
+  lab_greet-0.1.0.dist-info/WHEEL  87  (2020, 2, 2, 0, 0, 0)  0o644  LF=4 CRLF=0
+  lab_greet-0.1.0.dist-info/entry_points.txt  49  (2020, 2, 2, 0, 0, 0)  0o644  LF=2 CRLF=0
+  lab_greet-0.1.0.dist-info/licenses/LICENSE  1070  (2020, 2, 2, 0, 0, 0)  0o644  LF=21 CRLF=0
+  lab_greet-0.1.0.dist-info/RECORD  556  (2020, 2, 2, 0, 0, 0)  0o644  LF=7 CRLF=0
+--- lab_greet-0.1.0.dist-info/METADATA (LF=16 CRLF=0) ---
+Metadata-Version: 2.5
+Name: lab-greet
+Version: 0.1.0
+Summary: Demo distribution for the packaging lab: one function and one command.
+Author: Packaging Lab
+License-Expression: MIT
+License-File: LICENSE
+Classifier: Operating System :: OS Independent
+Classifier: Programming Language :: Python :: 3
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+
+# lab-greet
+
+Demo distribution for the packaging lab. It holds one function, `lab_greet.greet()`,
+and one command, `lab-greet`, which prints a greeting and the interpreter it runs on.
+--- lab_greet-0.1.0.dist-info/WHEEL (LF=4 CRLF=0) ---
+Wheel-Version: 1.0
+Generator: hatchling 1.33.0
+Root-Is-Purelib: true
+Tag: py3-none-any
+--- lab_greet-0.1.0.dist-info/entry_points.txt (LF=2 CRLF=0) ---
+[console_scripts]
+lab-greet = lab_greet.cli:main
+--- lab_greet-0.1.0.dist-info/RECORD (LF=7 CRLF=0) ---
+lab_greet/__init__.py,sha256=XLdH3aWuxLuw9_PduNI2h47xU5RndC93doyHb-mFU70,201
+lab_greet/cli.py,sha256=YY5DlwIF5JxPWgZUru0DQmln3Z81uDn8s1wlt3Qqj2U,292
+lab_greet-0.1.0.dist-info/METADATA,sha256=xwRdU8YsEZrX_za9S7TaJ-HvlK9gZ8N7bX6j5yQOF-Y,545
+lab_greet-0.1.0.dist-info/WHEEL,sha256=2iZrJkDIkeDh0k9SikKMqFuRP-ua6mb4Ir1AsER4BEw,87
+lab_greet-0.1.0.dist-info/entry_points.txt,sha256=FzL39sZexFsXRLc9HclfN4BT2krFmwfhzNVmmj1Dd2M,49
+lab_greet-0.1.0.dist-info/licenses/LICENSE,sha256=4wXnOMLpn_wBPonUaTAfpvPXLYYWSTH0AXGirnGeGXs,1070
+lab_greet-0.1.0.dist-info/RECORD,,
+dependency fields in METADATA: none
+text 'pytest' or 'twine' anywhere in METADATA: False
+=== lab_greet-0.1.0.tar.gz  size=1779  sha256=2ec7a88e5f8e0b53cc69b7d758dfe7034f5f399ed2fe41f4288c46793e2bc0eb
+members (name, size, mode, uid/gid, uname/gname, mtime UTC):
+  lab_greet-0.1.0/src/lab_greet/__init__.py  201  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/src/lab_greet/cli.py  292  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/tests/test_greet.py  135  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/LICENSE  1070  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/README.md  184  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/pyproject.toml  674  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/PKG-INFO  545  0o644  0/0  ''/''  2020-02-02 00:00:00
+--- lab_greet-0.1.0/PKG-INFO (LF=16 CRLF=0) ---
+Metadata-Version: 2.5
+Name: lab-greet
+Version: 0.1.0
+Summary: Demo distribution for the packaging lab: one function and one command.
+Author: Packaging Lab
+License-Expression: MIT
+License-File: LICENSE
+Classifier: Operating System :: OS Independent
+Classifier: Programming Language :: Python :: 3
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+
+# lab-greet
+
+Demo distribution for the packaging lab. It holds one function, `lab_greet.greet()`,
+and one command, `lab-greet`, which prints a greeting and the interpreter it runs on.
+[dependency-groups] in the sdist's pyproject.toml: True
+'pytest' or 'twine' in PKG-INFO: False
+[exit 0]
+
+######## S06 twine check
+
+## twine check --strict
+$ <W>\tools\Scripts\python.exe -m twine check --strict <W>\dist\lab_greet-0.1.0-py3-none-any.whl <W>\dist\lab_greet-0.1.0.tar.gz
+Checking <W>\dist\lab_greet-0.1.0-py3-none-any.whl: PASSED
+Checking <W>\dist\lab_greet-0.1.0.tar.gz: PASSED
+[exit 0]
+
+## build a variant without 'readme'
+$ <W>\tools\Scripts\python.exe -m build demo-noreadme --wheel --outdir dist-noreadme
+Successfully built lab_greet-0.1.0-py3-none-any.whl
+[exit 0]
+
+## twine check (no --strict) on that variant
+$ <W>\tools\Scripts\python.exe -m twine check <W>\dist-noreadme\lab_greet-0.1.0-py3-none-any.whl
+Checking <W>\dist-noreadme\lab_greet-0.1.0-py3-none-any.whl: PASSED with warnings
+WARNING  `long_description_content_type` missing. defaulting to `text/x-rst`.                                                                                                                          
+WARNING  `long_description` missing.                                                                                                                                                                   
+[exit 0]
+
+## twine check --strict on that variant
+$ <W>\tools\Scripts\python.exe -m twine check --strict <W>\dist-noreadme\lab_greet-0.1.0-py3-none-any.whl
+Checking <W>\dist-noreadme\lab_greet-0.1.0-py3-none-any.whl: FAILED due to warnings
+WARNING  `long_description_content_type` missing. defaulting to `text/x-rst`.                                                                                                                          
+WARNING  `long_description` missing.                                                                                                                                                                   
+[exit 1]
+
+######## S07 upload to the local index A with twine
+
+## upload without credentials
+$ <W>\tools\Scripts\python.exe -m twine upload --non-interactive --disable-progress-bar --repository-url <A>/ <W>\dist\lab_greet-0.1.0-py3-none-any.whl <W>\dist\lab_greet-0.1.0.tar.gz
+Uploading distributions to <A>/
+ERROR    NonInteractive: Credential not found for username.                                                                                                                                            
+[exit 1]
+
+## upload with placeholder credentials (A runs with authentication off)
+$ <W>\tools\Scripts\python.exe -m twine upload --non-interactive --disable-progress-bar --repository-url <A>/ -u lab -p lab <W>\dist\lab_greet-0.1.0-py3-none-any.whl <W>\dist\lab_greet-0.1.0.tar.gz
+Uploading distributions to <A>/
+Uploading lab_greet-0.1.0-py3-none-any.whl
+Uploading lab_greet-0.1.0.tar.gz
+[exit 0]
+
+## upload the same files again
+$ <W>\tools\Scripts\python.exe -m twine upload --non-interactive --disable-progress-bar --repository-url <A>/ -u lab -p lab <W>\dist\lab_greet-0.1.0-py3-none-any.whl <W>\dist\lab_greet-0.1.0.tar.gz
+Uploading distributions to <A>/
+Uploading lab_greet-0.1.0-py3-none-any.whl
+WARNING  Error during upload. Retry with the --verbose option for more details.                                                                                                                        
+ERROR    HTTPError: 400 Bad Request from <A>/                                                                                                                                       
+         Bad Request                                                                                                                                                                                   
+[exit 1]
+
+## again with --verbose, for the server's reason
+$ <W>\tools\Scripts\python.exe -m twine upload --non-interactive --disable-progress-bar --repository-url <A>/ -u lab -p lab --verbose <W>\dist\lab_greet-0.1.0-py3-none-any.whl
+INFO     Response from <A>/:                                                                                                                                                        
+         400 Bad Request                                                                                                                                                                               
+                     <title>Error: 400 Bad Request</title>                                                                                                                                             
+                     <h1>Error: 400 Bad Request</h1>                                                                                                                                                   
+                     <p>Sorry, the requested URL <tt>&#039;<A>/&#039;</tt>                                                                                                          
+                        caused an error:</p>                                                                                                                                                           
+                     <pre>Package &#039;lab_greet-0.1.0-py3-none-any.whl&#039; already exists!                                                                                                         
+ERROR    HTTPError: 400 Bad Request from <A>/                                                                                                                                       
+         Bad Request                                                                                                                                                                                   
+[exit 1]
+
+## again with --skip-existing
+$ <W>\tools\Scripts\python.exe -m twine upload --non-interactive --disable-progress-bar --repository-url <A>/ -u lab -p lab --skip-existing <W>\dist\lab_greet-0.1.0-py3-none-any.whl <W>\dist\lab_greet-0.1.0.tar.gz
+ERROR    UnsupportedConfiguration: The configured repository '<A>/' does not have support for the following features: --skip-existing and is an unsupported configuration           
+[exit 1]
+
+######## S08 what the index serves
+GET <A>/simple/lab-greet/ -> 200
+  link /packages/lab_greet-0.1.0-py3-none-any.whl#sha256=01866bb2085a0c00aae2f8e3c031f4700cd2fcded2d0fdbeec2c281e3254d9bb
+    fragment matches the local file's sha256: True
+  link /packages/lab_greet-0.1.0.tar.gz#sha256=2ec7a88e5f8e0b53cc69b7d758dfe7034f5f399ed2fe41f4288c46793e2bc0eb
+    fragment matches the local file's sha256: True
+GET A (started with --disable-fallback) /simple/no-such-project-r1203/ -> 404 Location: None
+GET B (default fallback) /simple/no-such-project-r1203/ -> 303 Location: https://pypi.org/simple/no-such-project-r1203/
+
+######## S09 install from index A into a fresh venv, run the command, uninstall
+
+## create the app venv
+$ %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe -m venv <W>\app
+[exit 0]
+
+## install the way the TestPyPI guide does, from A, plain HTTP
+$ <W>\app\Scripts\python.exe -m pip install --index-url <A>/simple/ --no-deps --only-binary=:all: lab-greet
+Looking in indexes: <A>/simple/
+Collecting lab-greet
+  Downloading lab_greet-0.1.0-py3-none-any.whl (2.8 kB)
+Installing collected packages: lab-greet
+Successfully installed lab-greet-0.1.0
+[exit 0]
+
+## the same with --trusted-host for the index hosts
+$ <W>\app\Scripts\python.exe -m pip install --index-url <A>/simple/ --no-deps --only-binary=:all: lab-greet --trusted-host 127.0.0.1
+Looking in indexes: <A>/simple/
+Requirement already satisfied: lab-greet in .\app\Lib\site-packages (0.1.0)
+[exit 0]
+
+## run the console script
+$ <W>\app\Scripts\lab-greet.exe world
+hello, world, from lab-greet 0.1.0
+argv[0]: <W>\app\Scripts\lab-greet
+executable: <W>\app\Scripts\python.exe
+[exit 0]
+
+## inspect_install.py
+$ <W>\app\Scripts\python.exe -I <LAB>\tools\inspect_install.py
+distribution: lab-greet 0.1.0
+INSTALLER: pip
+--- installed RECORD (LF=12) ---
+../../Scripts/lab-greet.exe,sha256=oiiSbD0W2Xket_947S0kY6SybhWUrdT2QkjlQe0thYw,108376
+lab_greet-0.1.0.dist-info/INSTALLER,sha256=zuuue4knoyJ-UwPPXg8fezS7VCrXJQrAP7zeNuwvFQg,4
+lab_greet-0.1.0.dist-info/METADATA,sha256=xwRdU8YsEZrX_za9S7TaJ-HvlK9gZ8N7bX6j5yQOF-Y,545
+lab_greet-0.1.0.dist-info/RECORD,,
+lab_greet-0.1.0.dist-info/REQUESTED,sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU,0
+lab_greet-0.1.0.dist-info/WHEEL,sha256=2iZrJkDIkeDh0k9SikKMqFuRP-ua6mb4Ir1AsER4BEw,87
+lab_greet-0.1.0.dist-info/entry_points.txt,sha256=FzL39sZexFsXRLc9HclfN4BT2krFmwfhzNVmmj1Dd2M,49
+lab_greet-0.1.0.dist-info/licenses/LICENSE,sha256=4wXnOMLpn_wBPonUaTAfpvPXLYYWSTH0AXGirnGeGXs,1070
+lab_greet/__init__.py,sha256=XLdH3aWuxLuw9_PduNI2h47xU5RndC93doyHb-mFU70,201
+lab_greet/__pycache__/__init__.cpython-315.pyc,,
+lab_greet/__pycache__/cli.cpython-315.pyc,,
+lab_greet/cli.py,sha256=YY5DlwIF5JxPWgZUru0DQmln3Z81uDn8s1wlt3Qqj2U,292
+scripts folder relative to sys.prefix: Scripts
+--- wrapper lab-greet.exe: 108376 bytes, starts with b'MZ' ---
+appended zip members: ['__main__.py']
+import sys
+from lab_greet.cli import main
+if __name__ == '__main__':
+    sys.argv[0] = sys.argv[0].removesuffix('.exe')
+    sys.exit(main())
+[exit 0]
+
+## uninstall
+$ <W>\app\Scripts\python.exe -m pip uninstall -y lab-greet
+Found existing installation: lab-greet 0.1.0
+Uninstalling lab-greet-0.1.0:
+  Successfully uninstalled lab-greet-0.1.0
+[exit 0]
+lab-greet wrappers left in the scripts folder: []
+
+######## S10 the same name on two indexes (A has 0.1.0, B gets 9.0.0)
+
+## build 9.0.0
+$ <W>\tools\Scripts\python.exe -m build demo-other --wheel --outdir dist-other
+Successfully built lab_greet-9.0.0-py3-none-any.whl
+[exit 0]
+
+## upload 9.0.0 to B
+$ <W>\tools\Scripts\python.exe -m twine upload --non-interactive --disable-progress-bar --repository-url <B>/ -u lab -p lab <W>\dist-other\lab_greet-9.0.0-py3-none-any.whl
+Uploading distributions to <B>/
+Uploading lab_greet-9.0.0-py3-none-any.whl
+[exit 0]
+
+## create venv c-pip
+$ %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe -m venv <W>\c-pip
+[exit 0]
+
+## pip --index-url A --extra-index-url B
+$ <W>\c-pip\Scripts\python.exe -m pip install --index-url <A>/simple/ --extra-index-url <B>/simple/ --trusted-host 127.0.0.1 lab-greet
+Looking in indexes: <A>/simple/, <B>/simple/
+Collecting lab-greet
+  Downloading lab_greet-9.0.0-py3-none-any.whl (2.8 kB)
+Installing collected packages: lab-greet
+Successfully installed lab-greet-9.0.0
+[exit 0]
+
+## which version runs
+$ <W>\c-pip\Scripts\lab-greet.exe check
+hello, check, from lab-greet 9.0.0
+[exit 0]
+
+## create venv c-uv-pipstyle
+$ %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe -m venv --without-pip <W>\c-uv-pipstyle
+[exit 0]
+
+## uv pip install --index-url A --extra-index-url B (default strategy first-index)
+$ <W>\tools\Scripts\uv.exe pip install --no-config --python <W>\c-uv-pipstyle\Scripts\python.exe --index-url <A>/simple/ --extra-index-url <B>/simple/ lab-greet
+Using Python 3.15.2 environment at: c-uv-pipstyle
+Resolved 1 package in <t>
+Prepared 1 package in <t>
+Installed 1 package in <t>
+ + lab-greet==9.0.0
+[exit 0]
+
+## which version runs
+$ <W>\c-uv-pipstyle\Scripts\lab-greet.exe check
+hello, check, from lab-greet 9.0.0
+[exit 0]
+
+## create venv c-uv-index
+$ %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe -m venv --without-pip <W>\c-uv-index
+[exit 0]
+
+## uv pip install --index A --default-index B (default strategy first-index)
+$ <W>\tools\Scripts\uv.exe pip install --no-config --python <W>\c-uv-index\Scripts\python.exe --index <A>/simple/ --default-index <B>/simple/ lab-greet
+Using Python 3.15.2 environment at: c-uv-index
+Resolved 1 package in <t>
+Prepared 1 package in <t>
+Installed 1 package in <t>
+ + lab-greet==0.1.0
+[exit 0]
+
+## which version runs
+$ <W>\c-uv-index\Scripts\lab-greet.exe check
+hello, check, from lab-greet 0.1.0
+[exit 0]
+
+## create venv c-uv-best
+$ %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe -m venv --without-pip <W>\c-uv-best
+[exit 0]
+
+## uv pip install --index A --default-index B --index-strategy unsafe-best-match
+$ <W>\tools\Scripts\uv.exe pip install --no-config --python <W>\c-uv-best\Scripts\python.exe --index <A>/simple/ --default-index <B>/simple/ --index-strategy unsafe-best-match lab-greet
+Using Python 3.15.2 environment at: c-uv-best
+Resolved 1 package in <t>
+Installed 1 package in <t>
+ + lab-greet==9.0.0
+[exit 0]
+
+## which version runs
+$ <W>\c-uv-best\Scripts\lab-greet.exe check
+hello, check, from lab-greet 9.0.0
+[exit 0]
+
+######## S11 a test run: the 'test' group, then the built wheel
+
+## create the test venv
+$ %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe -m venv <W>\testenv
+[exit 0]
+
+## install only the 'test' group
+$ <W>\testenv\Scripts\python.exe -m pip install --group demo/pyproject.toml:test
+Successfully installed colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0
+[exit 0]
+
+## the group did not install the project
+$ <W>\testenv\Scripts\python.exe -m pip show lab-greet
+WARNING: Package(s) not found: lab-greet
+[exit 1]
+
+## install the wheel from dist/
+$ <W>\testenv\Scripts\python.exe -m pip install <W>\dist\lab_greet-0.1.0-py3-none-any.whl
+Successfully installed lab-greet-0.1.0
+[exit 0]
+
+## pytest
+$ <W>\testenv\Scripts\python.exe -m pytest demo/tests -q -p no:cacheprovider
+.                                                                                                                                                                                                [100%]
+1 passed in <t>
+[exit 0]
+
+######## S12 inline script metadata (PEP 723)
+
+## plain python ignores the block (it is a comment)
+$ %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe -I scripts/greet_report.py
+Traceback (most recent call last):
+  File "<W>\scripts\greet_report.py", line 10, in <module>
+    from lab_greet import greet
+ModuleNotFoundError: No module named 'lab_greet'
+[exit 1]
+
+## the specification's reference parser
+$ %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe -I <LAB>\tools\read_script_metadata.py scripts/greet_report.py
+text mode: {'requires-python': '>=3.12', 'dependencies': ['lab-greet >= 0.1, < 1']}
+bytes, no newline translation: {'requires-python': '>=3.12', 'dependencies': ['lab-greet >= 0.1, < 1']}
+[exit 0]
+
+## uv run (first run)
+$ <W>\tools\Scripts\uv.exe run --no-config --python %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe --default-index <A>/simple/ scripts/greet_report.py
+Installed 1 package in <t>
+hello, script, from lab-greet 0.1.0
+lab-greet version: 0.1.0
+runs in a venv: True
+prefix: <W>\cache\uv\environments-v2\greet-report-7fafeb537980f742
+[exit 0]
+
+## uv run (second run)
+$ <W>\tools\Scripts\uv.exe run --no-config --python %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe --default-index <A>/simple/ scripts/greet_report.py
+hello, script, from lab-greet 0.1.0
+lab-greet version: 0.1.0
+runs in a venv: True
+prefix: <W>\cache\uv\environments-v2\greet-report-7fafeb537980f742
+[exit 0]
+
+## uv run, requires-python >=3.16, --python given
+$ <W>\tools\Scripts\uv.exe run --no-config --python %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe --default-index <A>/simple/ scripts/needs_future.py
+warning: The requested interpreter resolved to Python 3.15.2, which is incompatible with the script's Python requirement: `>=3.16`
+this line needs Python 3.16 or later
+[exit 0]
+
+## uv run, requires-python >=3.16, no --python (downloads off)
+$ <W>\tools\Scripts\uv.exe run --no-config --default-index <A>/simple/ scripts/needs_future.py
+error: No interpreter found for Python >=3.16 in virtual environments, managed installations, search path, or registry
+[exit 2]
+
+## uv run, two script blocks
+$ <W>\tools\Scripts\uv.exe run --no-config --python %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe --default-index <A>/simple/ scripts/two_blocks.py
+error: The script contains multiple PEP 723 metadata blocks
+[exit 2]
+
+## reference parser, two script blocks
+$ %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe -I <LAB>\tools\read_script_metadata.py scripts/two_blocks.py
+text mode: ValueError: Multiple script blocks found
+bytes, no newline translation: ValueError: Multiple script blocks found
+[exit 0]
+
+## reference parser, CRLF copy
+$ %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe -I <LAB>\tools\read_script_metadata.py scripts/greet_report_crlf.py
+text mode: {'requires-python': '>=3.12', 'dependencies': ['lab-greet >= 0.1, < 1']}
+bytes, no newline translation: None
+[exit 0]
+
+## uv run, CRLF copy
+$ <W>\tools\Scripts\uv.exe run --no-config --python %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe --default-index <A>/simple/ scripts/greet_report_crlf.py
+Installed 1 package in <t>
+hello, script, from lab-greet 0.1.0
+lab-greet version: 0.1.0
+runs in a venv: True
+prefix: <W>\cache\uv\environments-v2\greet-report-crlf-0e1cf90c802745c9
+[exit 0]
+
+## create a venv for pip --requirements-from-script
+$ %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe -m venv <W>\scriptenv
+[exit 0]
+
+## pip install --requirements-from-script
+$ <W>\scriptenv\Scripts\python.exe -m pip install --index-url <A>/simple/ --trusted-host 127.0.0.1 --requirements-from-script scripts/greet_report.py
+Collecting lab-greet<1,>=0.1
+Successfully installed lab-greet-0.1.0
+[exit 0]
+
+## run the script with that venv's python
+$ <W>\scriptenv\Scripts\python.exe -I scripts/greet_report.py
+hello, script, from lab-greet 0.1.0
+lab-greet version: 0.1.0
+runs in a venv: True
+prefix: <W>\scriptenv
+[exit 0]
+
+## pip, requires-python >=3.16
+$ <W>\scriptenv\Scripts\python.exe -m pip install --index-url <A>/simple/ --trusted-host 127.0.0.1 --requirements-from-script scripts/needs_future.py
+ERROR: Script 'scripts/needs_future.py' requires a different Python: 3.15 not in '>=3.16'
+[exit 1]
+
+## pip, two script blocks
+$ <W>\scriptenv\Scripts\python.exe -m pip install --index-url <A>/simple/ --trusted-host 127.0.0.1 --requirements-from-script scripts/two_blocks.py
+ERROR: Multiple 'script' blocks found in 'scripts/two_blocks.py'
+[exit 1]
+
+## pip, CRLF copy (--dry-run)
+$ <W>\scriptenv\Scripts\python.exe -m pip install --index-url <A>/simple/ --trusted-host 127.0.0.1 --requirements-from-script scripts/greet_report_crlf.py --dry-run
+Looking in indexes: <A>/simple/
+Requirement already satisfied: lab-greet<1,>=0.1 in .\scriptenv\Lib\site-packages (0.1.0)
+[exit 0]
+
+######## S13 the same project with CRLF line endings
+
+## build from CRLF sources
+$ <W>\tools\Scripts\python.exe -m build demo-crlf --outdir dist-crlf
+Successfully built lab_greet-0.1.0.tar.gz and lab_greet-0.1.0-py3-none-any.whl
+[exit 0]
+
+## inspect_dist.py --short
+$ %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe -I <LAB>\tools\inspect_dist.py dist-crlf --short
+=== lab_greet-0.1.0-py3-none-any.whl  size=2790  sha256=b395c58441f6175f6c5a21aaddede26cfebbbb98804e6cfb3ad0737fee9f48b1
+members (name, size, date_time, external_attr>>16 as octal):
+  lab_greet/__init__.py  210  (2020, 2, 2, 0, 0, 0)  0o100644  LF=0 CRLF=9
+  lab_greet/cli.py  305  (2020, 2, 2, 0, 0, 0)  0o100644  LF=0 CRLF=13
+  lab_greet-0.1.0.dist-info/METADATA  545  (2020, 2, 2, 0, 0, 0)  0o644  LF=16 CRLF=0
+  lab_greet-0.1.0.dist-info/WHEEL  87  (2020, 2, 2, 0, 0, 0)  0o644  LF=4 CRLF=0
+  lab_greet-0.1.0.dist-info/entry_points.txt  49  (2020, 2, 2, 0, 0, 0)  0o644  LF=2 CRLF=0
+  lab_greet-0.1.0.dist-info/licenses/LICENSE  1091  (2020, 2, 2, 0, 0, 0)  0o644  LF=0 CRLF=21
+  lab_greet-0.1.0.dist-info/RECORD  556  (2020, 2, 2, 0, 0, 0)  0o644  LF=7 CRLF=0
+--- lab_greet-0.1.0.dist-info/WHEEL (LF=4 CRLF=0) ---
+Wheel-Version: 1.0
+Generator: hatchling 1.33.0
+Root-Is-Purelib: true
+Tag: py3-none-any
+--- lab_greet-0.1.0.dist-info/entry_points.txt (LF=2 CRLF=0) ---
+[console_scripts]
+lab-greet = lab_greet.cli:main
+--- lab_greet-0.1.0.dist-info/RECORD (LF=7 CRLF=0) ---
+lab_greet/__init__.py,sha256=G54Z331HTTGydeEevGNfPt1z7N_1zeOaR9V-YYGhP0Y,210
+lab_greet/cli.py,sha256=2Tdqyfguc_LAV8DCpPXt_xAKkjPW04cHWGJZEPG5csw,305
+lab_greet-0.1.0.dist-info/METADATA,sha256=xwRdU8YsEZrX_za9S7TaJ-HvlK9gZ8N7bX6j5yQOF-Y,545
+lab_greet-0.1.0.dist-info/WHEEL,sha256=2iZrJkDIkeDh0k9SikKMqFuRP-ua6mb4Ir1AsER4BEw,87
+lab_greet-0.1.0.dist-info/entry_points.txt,sha256=FzL39sZexFsXRLc9HclfN4BT2krFmwfhzNVmmj1Dd2M,49
+lab_greet-0.1.0.dist-info/licenses/LICENSE,sha256=P4-Vl9hufeD-n1p-GgKZgEWwEybuCZmPyWwS_5YHfpU,1091
+lab_greet-0.1.0.dist-info/RECORD,,
+dependency fields in METADATA: none
+text 'pytest' or 'twine' anywhere in METADATA: False
+=== lab_greet-0.1.0.tar.gz  size=1815  sha256=b16deb8aee94007cfae92c0db6f5061bcd9a15000d7a0757650efa5a7411c0a1
+members (name, size, mode, uid/gid, uname/gname, mtime UTC):
+  lab_greet-0.1.0/src/lab_greet/__init__.py  210  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/src/lab_greet/cli.py  305  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/tests/test_greet.py  140  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/LICENSE  1091  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/README.md  188  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/pyproject.toml  700  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/PKG-INFO  545  0o644  0/0  ''/''  2020-02-02 00:00:00
+[dependency-groups] in the sdist's pyproject.toml: True
+'pytest' or 'twine' in PKG-INFO: False
+[exit 0]
+
+######## S14 the same project with every file set to mode 0644
+permission bits after chmod 0644: ['0o666']
+
+## build
+$ <W>\tools\Scripts\python.exe -m build demo-0644 --outdir dist-0644
+Successfully built lab_greet-0.1.0.tar.gz and lab_greet-0.1.0-py3-none-any.whl
+[exit 0]
+
+## inspect_dist.py --short
+$ %LOCALAPPDATA%\Programs\python-lab\3.15.2\python.exe -I <LAB>\tools\inspect_dist.py dist-0644 --short
+=== lab_greet-0.1.0-py3-none-any.whl  size=2763  sha256=01866bb2085a0c00aae2f8e3c031f4700cd2fcded2d0fdbeec2c281e3254d9bb
+  lab_greet/__init__.py  201  (2020, 2, 2, 0, 0, 0)  0o100644  LF=9 CRLF=0
+  lab_greet/cli.py  292  (2020, 2, 2, 0, 0, 0)  0o100644  LF=13 CRLF=0
+  lab_greet-0.1.0.dist-info/METADATA  545  (2020, 2, 2, 0, 0, 0)  0o644  LF=16 CRLF=0
+  lab_greet-0.1.0.dist-info/WHEEL  87  (2020, 2, 2, 0, 0, 0)  0o644  LF=4 CRLF=0
+  lab_greet-0.1.0.dist-info/entry_points.txt  49  (2020, 2, 2, 0, 0, 0)  0o644  LF=2 CRLF=0
+  lab_greet-0.1.0.dist-info/licenses/LICENSE  1070  (2020, 2, 2, 0, 0, 0)  0o644  LF=21 CRLF=0
+  lab_greet-0.1.0.dist-info/RECORD  556  (2020, 2, 2, 0, 0, 0)  0o644  LF=7 CRLF=0
+=== lab_greet-0.1.0.tar.gz  size=1779  sha256=2ec7a88e5f8e0b53cc69b7d758dfe7034f5f399ed2fe41f4288c46793e2bc0eb
+  lab_greet-0.1.0/src/lab_greet/__init__.py  201  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/src/lab_greet/cli.py  292  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/tests/test_greet.py  135  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/LICENSE  1070  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/README.md  184  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/pyproject.toml  674  0o644  0/0  ''/''  2020-02-02 00:00:00
+  lab_greet-0.1.0/PKG-INFO  545  0o644  0/0  ''/''  2020-02-02 00:00:00
+[exit 0]
+
+######## S15 summary: SHA-256 of every built file
+dist/lab_greet-0.1.0-py3-none-any.whl  2763  01866bb2085a0c00aae2f8e3c031f4700cd2fcded2d0fdbeec2c281e3254d9bb
+dist/lab_greet-0.1.0.tar.gz  1779  2ec7a88e5f8e0b53cc69b7d758dfe7034f5f399ed2fe41f4288c46793e2bc0eb
+dist-0644/lab_greet-0.1.0-py3-none-any.whl  2763  01866bb2085a0c00aae2f8e3c031f4700cd2fcded2d0fdbeec2c281e3254d9bb
+dist-0644/lab_greet-0.1.0.tar.gz  1779  2ec7a88e5f8e0b53cc69b7d758dfe7034f5f399ed2fe41f4288c46793e2bc0eb
+dist-crlf/lab_greet-0.1.0-py3-none-any.whl  2790  b395c58441f6175f6c5a21aaddede26cfebbbb98804e6cfb3ad0737fee9f48b1
+dist-crlf/lab_greet-0.1.0.tar.gz  1815  b16deb8aee94007cfae92c0db6f5061bcd9a15000d7a0757650efa5a7411c0a1
+dist-other/lab_greet-9.0.0-py3-none-any.whl  2765  5f3afbb1b07c531edef088e5d8eeeadb73bfc5a2376cef3f5dee0e5442360805
+dist-noreadme/lab_greet-0.1.0-py3-none-any.whl  2665  799793889b99805970eeaebd634f5c6d70a6394bd8656f33d260ed80d5d5b85a
