@@ -4,6 +4,32 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-75 NestJS docs: testing, API styles, AI/MCP and tooling
+- status: done
+- priority: low
+- next: Cover unit and e2e testing (Jest on Node 24.9+, Vitest), OpenAPI, GraphQL, WebSockets, the AI and MCP modules, the CLI and monorepos, devtools, deployment and serverless, and coming from other frameworks
+- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
+- updated: 2026-12-04
+- closed: 2026-12-04
+- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
+
+### T-74 NestJS docs: security, reliability and observability
+- status: done
+- priority: low
+- next: Cover authentication and authorization, helmet, CORS, CSRF, rate limiting, encryption; resilience, durable workflows, health checks (Terminus v12), @nestjs/observe and OpenTelemetry
+- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
+- updated: 2026-12-04
+- closed: 2026-12-04
+- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
+
+### T-71 NestJS docs: data integrations and caching
+- status: done
+- priority: normal
+- next: Cover the TypeORM module in depth, Prisma, Drizzle, MikroORM, Mongoose, Sequelize side by side, and @nestjs/cache-manager
+- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
+- closed: 2026-12-04
+- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
+
 ### T-137 Kubernetes KB: ConfigMaps, ResourceQuota, LimitRange and PID limits doc
 - status: done
 - priority: normal

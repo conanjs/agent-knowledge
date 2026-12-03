@@ -21,13 +21,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - updated: 2026-12-04
 - note: 2026-12-04: 3 of 5 branches done
 
-### T-71 NestJS docs: data integrations and caching
-- status: open
-- priority: normal
-- next: Cover the TypeORM module in depth, Prisma, Drizzle, MikroORM, Mongoose, Sequelize side by side, and @nestjs/cache-manager
-- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
-- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
-
 ### T-97 Decide on the scope additions the 2026-12-01 doc review did not apply
 - status: open
 - next: Read the 'Not applied' lists in research/_audit/copilot-docs-review-2026-12-01/fixes/*.md (e.g. PostgreSQL 18 WITHOUT OVERLAPS, NOT NULL NOT VALID, failover slots and incremental backup, pg_upgrade statistics step, transaction_timeout not covering prepared transactions, virtual-thread pinning flags); ask V which to add, then add them with sources or a lab run and run the review-knowledge-doc skill
@@ -47,19 +40,3 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: When npgsql/efcore.pg#4163 or dotnet/efcore#39868 merges, or 11.0.1 ships, rerun research/dotnet/efcore-lab/postgres/npgsql11/run.sh with the fixed version (3 lock-race runs) and update the #4162 rows in knowledge/ef-core/applying-migrations.md; kill-lock.sh, startup-migrate and the idempotent-script checks were not rerun on 11.0.0
 - waiting-on: npgsql/efcore.pg#4163, dotnet/efcore#39868 or Npgsql EF 11.0.1
 - from: 2026-12-03
-
-### T-74 NestJS docs: security, reliability and observability
-- status: open
-- priority: low
-- next: Cover authentication and authorization, helmet, CORS, CSRF, rate limiting, encryption; resilience, durable workflows, health checks (Terminus v12), @nestjs/observe and OpenTelemetry
-- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
-- updated: 2026-12-04
-- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
-
-### T-75 NestJS docs: testing, API styles, AI/MCP and tooling
-- status: open
-- priority: low
-- next: Cover unit and e2e testing (Jest on Node 24.9+, Vitest), OpenAPI, GraphQL, WebSockets, the AI and MCP modules, the CLI and monorepos, devtools, deployment and serverless, and coming from other frameworks
-- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
-- updated: 2026-12-04
-- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
