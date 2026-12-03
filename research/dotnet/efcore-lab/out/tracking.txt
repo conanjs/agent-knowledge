@@ -1,0 +1,135 @@
+# efprobe tracking
+runtime 10.0.12 | EF Core 10.0.15.0 (10.0.15) | Microsoft.Data.Sqlite 10.0.15 | SQLite 3.53.3 | Microsoft Windows 10.0.26300
+  seeded: 5 blogs, 10 posts per blog
+
+== T1 tracking query (default): Posts.Include(p => p.Blog)
+    | warn: CoreEventId.SensitiveDataLoggingEnabledWarning[10400] 
+    |       Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "p"."Id", "p"."BlogId", "p"."Title", "b"."Id", "b"."Name"
+    |       FROM "Posts" AS "p"
+    |       INNER JOIN "Blogs" AS "b" ON "p"."BlogId" = "b"."Id"
+  posts = 50, tracked entries = 55 (Post 50, Blog 5), distinct Blog instances = 5
+
+== T2 AsNoTracking()
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "p"."Id", "p"."BlogId", "p"."Title", "b"."Id", "b"."Name"
+    |       FROM "Posts" AS "p"
+    |       INNER JOIN "Blogs" AS "b" ON "p"."BlogId" = "b"."Id"
+  posts = 50, tracked entries = 0, distinct Blog instances = 50
+
+== T3 AsNoTrackingWithIdentityResolution()
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "p"."Id", "p"."BlogId", "p"."Title", "b"."Id", "b"."Name"
+    |       FROM "Posts" AS "p"
+    |       INNER JOIN "Blogs" AS "b" ON "p"."BlogId" = "b"."Id"
+  posts = 50, tracked entries = 0, distinct Blog instances = 5
+
+== T4 projections
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "b"."Id", "b"."Name"
+    |       FROM "Blogs" AS "b"
+  Select(b => new { b.Id, b.Name }): rows = 5, tracked entries = 0
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "b"."Id", "b"."Name", (
+    |           SELECT COUNT(*)
+    |           FROM "Posts" AS "p"
+    |           WHERE "b"."Id" = "p"."BlogId") AS "PostCount"
+    |       FROM "Blogs" AS "b"
+  Select(b => new { Blog = b, PostCount = b.Posts.Count() }): rows = 5, tracked entries = 5
+
+== T5 a tracked entity is not refreshed by a later tracking query
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "b"."Id", "b"."Name"
+    |       FROM "Blogs" AS "b"
+    |       WHERE "b"."Id" = 1
+    |       LIMIT 2
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p='Blog 1 (renamed by context B)' (Size = 29)], CommandType='Text', CommandTimeout='30']
+    |       UPDATE "Blogs" AS "b"
+    |       SET "Name" = @p
+    |       WHERE "b"."Id" = 1
+  context B ExecuteUpdateAsync rows = 1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "b"."Id", "b"."Name"
+    |       FROM "Blogs" AS "b"
+    |       WHERE "b"."Id" = 1
+    |       LIMIT 2
+  context A tracking re-query: Name = 'Blog 1', same instance = True: commands executed = 1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "b"."Id", "b"."Name"
+    |       FROM "Blogs" AS "b"
+    |       WHERE "b"."Id" = 1
+    |       LIMIT 2
+  context A AsNoTracking re-query: Name = 'Blog 1 (renamed by context B)'
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p='1'], CommandType='Text', CommandTimeout='30']
+    |       SELECT "b"."Id", "b"."Name"
+    |       FROM "Blogs" AS "b"
+    |       WHERE "b"."Id" = @p
+    |       LIMIT 1
+  after Entry(blog).ReloadAsync(): Name = 'Blog 1 (renamed by context B)'
+
+== T6 snapshot change detection: change one property, then SaveChanges
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "p"."Id", "p"."BlogId", "p"."Title"
+    |       FROM "Posts" AS "p"
+    |       WHERE "p"."Id" = 2
+    |       LIMIT 2
+  after setting post.Title, DebugView.LongView before any change detection:
+    Post {Id: 2} Unchanged
+        Id: 2 PK
+        BlogId: 1 FK
+        Title: 'B1 post 2 (edited)' Originally 'B1 post 2'
+      Blog: <null>
+  ctx.Entry(post).State = Modified (Entry() detects changes for that one entity)
+  DebugView.LongView after that:
+    Post {Id: 2} Modified
+        Id: 2 PK
+        BlogId: 1 FK
+        Title: 'B1 post 2 (edited)' Modified Originally 'B1 post 2'
+      Blog: <null>
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='2', @p0='B1 post 2 (edited)' (Nullable = false) (Size = 18)], CommandType='Text', CommandTimeout='30']
+    |       UPDATE "Posts" SET "Title" = @p0
+    |       WHERE "Id" = @p1
+    |       RETURNING 1;
+  SaveChangesAsync returned 1, state now = Unchanged: commands executed = 1
+  HasChanges() after save = False
+  SaveChangesAsync with nothing changed returned 0
+  no-op save: commands executed = 0
+
+== T7 Added but unsaved entities are not in query results
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "b"."Id", "b"."Name"
+    |       FROM "Blogs" AS "b"
+  query returned 5 blogs; Blogs.Local holds 6; Added = 1
+
+== T8 an un-awaited ToListAsync on SQLite
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "b"."Id", "b"."Name"
+    |       FROM "Blogs" AS "b"
+  first ToListAsync task completed on return = True
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "b"."Id", "b"."Name"
+    |       FROM "Blogs" AS "b"
+  second call on the same context: no exception, rows = 5
+
+== T9 the same context used from two threads at once
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "p"."Id", "p"."BlogId", "p"."Title"
+    |       FROM "Posts" AS "p"
+  InvalidOperationException: An attempt was made to use the context instance while it is being configured. A DbContext instance cannot be used inside 'OnConfiguring' since it is still being configured at this point. This can happen if a second operation is started on this context instance before a previous operation completed. Any instance members are not guaranteed to be thread safe.

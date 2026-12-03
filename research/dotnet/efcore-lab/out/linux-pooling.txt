@@ -1,0 +1,84 @@
+# efprobe pooling
+runtime 10.0.15 | EF Core 10.0.15.0 (10.0.15) | Microsoft.Data.Sqlite 10.0.15 | SQLite 3.53.3 | Ubuntu 24.04.5 LTS
+
+== P1 AddDbContext<PoolCtx> (scoped): three scopes, one after another
+    | warn: CoreEventId.SensitiveDataLoggingEnabledWarning[10400] 
+    |       Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT COUNT(*)
+    |       FROM "Blogs" AS "b"
+  scope 1: instance=741e7338 lease=0 | at start: tracked = 0, TenantId = null, QueryTrackingBehavior = TrackAll, connection = Closed, transaction = none, CommandTimeout = null, blogs in database = 2 | same instance twice in scope = True
+    | warn: CoreEventId.FirstWithoutOrderByAndFilterWarning[10103] 
+    |       The query uses the 'First'/'FirstOrDefault' operator without 'OrderBy' and filter operators. This may lead to unpredictable results.
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "b"."Id", "b"."Name"
+    |       FROM "Blogs" AS "b"
+    |       LIMIT 1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p0='never committed' (Nullable = false) (Size = 15)], CommandType='Text', CommandTimeout='5']
+    |       INSERT INTO "Blogs" ("Name")
+    |       VALUES (@p0)
+    |       RETURNING "Id";
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='5']
+    |       SELECT COUNT(*)
+    |       FROM "Blogs" AS "b"
+  scope 1 sets TenantId = tenant-A, QueryTrackingBehavior = NoTracking, CommandTimeout = 5, tracks 2 blogs, opens the connection by hand, begins a transaction and saves a blog without committing (blogs seen inside = 3)
+    constructor calls so far = 1, OnConfiguring calls so far = 1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT COUNT(*)
+    |       FROM "Blogs" AS "b"
+  scope 2: instance=9ae17e95 lease=0 | at start: tracked = 0, TenantId = null, QueryTrackingBehavior = TrackAll, connection = Closed, transaction = none, CommandTimeout = null, blogs in database = 2 | same instance twice in scope = True
+    constructor calls so far = 2, OnConfiguring calls so far = 2
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT COUNT(*)
+    |       FROM "Blogs" AS "b"
+  scope 3: instance=43cacced lease=0 | at start: tracked = 0, TenantId = null, QueryTrackingBehavior = TrackAll, connection = Closed, transaction = none, CommandTimeout = null, blogs in database = 2 | same instance twice in scope = True
+    constructor calls so far = 3, OnConfiguring calls so far = 3
+
+== P2 AddDbContextPool<PoolCtx>: three scopes, one after another
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT COUNT(*)
+    |       FROM "Blogs" AS "b"
+  scope 1: instance=3f053241 lease=1 | at start: tracked = 0, TenantId = null, QueryTrackingBehavior = TrackAll, connection = Closed, transaction = none, CommandTimeout = null, blogs in database = 2 | same instance twice in scope = True
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "b"."Id", "b"."Name"
+    |       FROM "Blogs" AS "b"
+    |       LIMIT 1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p0='never committed' (Nullable = false) (Size = 15)], CommandType='Text', CommandTimeout='5']
+    |       INSERT INTO "Blogs" ("Name")
+    |       VALUES (@p0)
+    |       RETURNING "Id";
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='5']
+    |       SELECT COUNT(*)
+    |       FROM "Blogs" AS "b"
+  scope 1 sets TenantId = tenant-A, QueryTrackingBehavior = NoTracking, CommandTimeout = 5, tracks 2 blogs, opens the connection by hand, begins a transaction and saves a blog without committing (blogs seen inside = 3)
+    constructor calls so far = 1, OnConfiguring calls so far = 1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT COUNT(*)
+    |       FROM "Blogs" AS "b"
+  scope 2: instance=3f053241 lease=2 | at start: tracked = 0, TenantId = tenant-A, QueryTrackingBehavior = TrackAll, connection = Closed, transaction = none, CommandTimeout = null, blogs in database = 2 | same instance twice in scope = True
+    constructor calls so far = 1, OnConfiguring calls so far = 1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT COUNT(*)
+    |       FROM "Blogs" AS "b"
+  scope 3: instance=3f053241 lease=3 | at start: tracked = 0, TenantId = tenant-A, QueryTrackingBehavior = TrackAll, connection = Closed, transaction = none, CommandTimeout = null, blogs in database = 2 | same instance twice in scope = True
+    constructor calls so far = 1, OnConfiguring calls so far = 1
+
+== P3 AddDbContextPool<PoolCtx>(poolSize: 1): two scopes open at once, then two more
+  round 1: A instance=d44d8fa3 lease=1 | B instance=b7e86177 lease=1
+  round 2: A instance=d44d8fa3 lease=2 | B instance=833c4945 lease=1
+
+== P4 a pooled context used after its scope was disposed
+  ObjectDisposedException: Cannot access a disposed context instance. A common cause of this error is disposing a context instance that was resolved from dependency injection and then later trying to use the same context instance elsewhere in your application. This may occur if you are calling 'Dispose' on the context instance, or wrapping it in a using statement. If you are using dependency injection, you should let the dependency injection container take care of disposing context instances.
+Object name: 'PoolCtx'.

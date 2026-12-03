@@ -1,0 +1,59 @@
+1. create the lock table as EF Core does and leave one lock row in it
+[setup] CREATE TABLE IF NOT EXISTS "__EFMigrationsLock" ("Id" INTEGER NOT NULL CONSTRAINT "PK___EFMigrationsLock" PRIMARY KEY, "Timestamp" TEXT NOT NULL) -> rows affected: 0
+[setup] INSERT INTO "__EFMigrationsLock"("Id", "Timestamp") VALUES(1, '2026-12-03 00:00:00+00:00') -> rows affected: 1
+2. start three instances that each call Database.Migrate()
+3. after a fixed 10 s pause, with the lock row still present:
+   app1: running; its output so far: [app1] pending before: 20261203025251_Initial, 20261203025259_AddRating / dbug: RelationalEventId.MigrateUsingConnection[20400]  /       Migrating using database 'main' on server 'held.db'. / info: RelationalEventId.AcquiringMigrationLock[20411]  /       Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long. / 
+   app2: running; its output so far: [app2] pending before: 20261203025251_Initial, 20261203025259_AddRating / dbug: RelationalEventId.MigrateUsingConnection[20400]  /       Migrating using database 'main' on server 'held.db'. / info: RelationalEventId.AcquiringMigrationLock[20411]  /       Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long. / 
+   app3: running; its output so far: [app3] pending before: 20261203025251_Initial, 20261203025259_AddRating / dbug: RelationalEventId.MigrateUsingConnection[20400]  /       Migrating using database 'main' on server 'held.db'. / info: RelationalEventId.AcquiringMigrationLock[20411]  /       Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long. / 
+[check] tables: __EFMigrationsLock
+[check] __EFMigrationsLock rows: 1 | 2026-12-03 00:00:00+00:00
+4. delete the lock row
+[setup] DELETE FROM "__EFMigrationsLock" -> rows affected: 1
+   app1 exit code = 0
+   app2 exit code = 0
+   app3 exit code = 0
+5. what each instance printed
+   [app1] pending before: 20261203025251_Initial, 20261203025259_AddRating
+   dbug: RelationalEventId.MigrateUsingConnection[20400] 
+         Migrating using database 'main' on server 'held.db'.
+   info: RelationalEventId.AcquiringMigrationLock[20411] 
+         Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+   info: RelationalEventId.MigrationApplying[20402] 
+         Applying migration '20261203025251_Initial'.
+   info: RelationalEventId.MigrationApplying[20402] 
+         Applying migration '20261203025259_AddRating'.
+   [app1] Migrate() returned; applied: 20261203025251_Initial, 20261203025259_AddRating
+   [app1] tables: Blogs; __EFMigrationsHistory; __EFMigrationsLock; sqlite_sequence
+   [app1] __EFMigrationsHistory: 20261203025251_Initial | 10.0.15; 20261203025259_AddRating | 10.0.15
+   [app1] __EFMigrationsLock rows: (none)
+   [app1] Blogs columns: Id INTEGER; Name TEXT; Rating INTEGER
+   [app2] pending before: 20261203025251_Initial, 20261203025259_AddRating
+   dbug: RelationalEventId.MigrateUsingConnection[20400] 
+         Migrating using database 'main' on server 'held.db'.
+   info: RelationalEventId.AcquiringMigrationLock[20411] 
+         Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+   info: RelationalEventId.MigrationsNotApplied[20405] 
+         No migrations were applied. The database is already up to date.
+   [app2] Migrate() returned; applied: 20261203025251_Initial, 20261203025259_AddRating
+   [app2] tables: Blogs; __EFMigrationsHistory; __EFMigrationsLock; sqlite_sequence
+   [app2] __EFMigrationsHistory: 20261203025251_Initial | 10.0.15; 20261203025259_AddRating | 10.0.15
+   [app2] __EFMigrationsLock rows: (none)
+   [app2] Blogs columns: Id INTEGER; Name TEXT; Rating INTEGER
+   [app3] pending before: 20261203025251_Initial, 20261203025259_AddRating
+   dbug: RelationalEventId.MigrateUsingConnection[20400] 
+         Migrating using database 'main' on server 'held.db'.
+   info: RelationalEventId.AcquiringMigrationLock[20411] 
+         Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+   info: RelationalEventId.MigrationsNotApplied[20405] 
+         No migrations were applied. The database is already up to date.
+   [app3] Migrate() returned; applied: 20261203025251_Initial, 20261203025259_AddRating
+   [app3] tables: Blogs; __EFMigrationsHistory; __EFMigrationsLock; sqlite_sequence
+   [app3] __EFMigrationsHistory: 20261203025251_Initial | 10.0.15; 20261203025259_AddRating | 10.0.15
+   [app3] __EFMigrationsLock rows: (none)
+   [app3] Blogs columns: Id INTEGER; Name TEXT; Rating INTEGER
+6. migrations applied across the three logs: 2
+[check] tables: Blogs; __EFMigrationsHistory; __EFMigrationsLock; sqlite_sequence
+[check] __EFMigrationsHistory: 20261203025251_Initial | 10.0.15; 20261203025259_AddRating | 10.0.15
+[check] __EFMigrationsLock rows: (none)
+[check] Blogs columns: Id INTEGER; Name TEXT; Rating INTEGER

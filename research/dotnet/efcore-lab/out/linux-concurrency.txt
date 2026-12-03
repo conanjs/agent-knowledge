@@ -1,0 +1,190 @@
+# efprobe concurrency
+runtime 10.0.15 | EF Core 10.0.15.0 (10.0.15) | Microsoft.Data.Sqlite 10.0.15 | SQLite 3.53.3 | Ubuntu 24.04.5 LTS
+    | warn: CoreEventId.SensitiveDataLoggingEnabledWarning[10400] 
+    |       Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p0='spec v1' (Nullable = false) (Size = 7)], CommandType='Text', CommandTimeout='30']
+    |       INSERT INTO "Docs" ("Title")
+    |       VALUES (@p0)
+    |       RETURNING "Id", "RowVersion";
+
+== C0 the schema EnsureCreated made for the three tables
+    CREATE TABLE "Accounts" (
+        "Id" INTEGER NOT NULL CONSTRAINT "PK_Accounts" PRIMARY KEY AUTOINCREMENT,
+        "Owner" TEXT NOT NULL,
+        "Balance" INTEGER NOT NULL,
+        "Version" TEXT NOT NULL
+    )
+    CREATE TABLE "Docs" (
+        "Id" INTEGER NOT NULL CONSTRAINT "PK_Docs" PRIMARY KEY AUTOINCREMENT,
+        "Title" TEXT NOT NULL,
+        "RowVersion" BLOB NULL
+    )
+    CREATE TABLE "Notes" (
+        "Id" INTEGER NOT NULL CONSTRAINT "PK_Notes" PRIMARY KEY AUTOINCREMENT,
+        "Text" TEXT NOT NULL,
+        "Likes" INTEGER NOT NULL
+    )
+
+== C1 no concurrency token: two contexts read Note 1, both write Likes = read value + 1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "n"."Id", "n"."Likes", "n"."Text"
+    |       FROM "Notes" AS "n"
+    |       LIMIT 2
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "n"."Id", "n"."Likes", "n"."Text"
+    |       FROM "Notes" AS "n"
+    |       LIMIT 2
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p0='1'], CommandType='Text', CommandTimeout='30']
+    |       UPDATE "Notes" SET "Likes" = @p0
+    |       WHERE "Id" = @p1
+    |       RETURNING 1;
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p0='1'], CommandType='Text', CommandTimeout='30']
+    |       UPDATE "Notes" SET "Likes" = @p0
+    |       WHERE "Id" = @p1
+    |       RETURNING 1;
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "n"."Id", "n"."Likes", "n"."Text"
+    |       FROM "Notes" AS "n"
+    |       LIMIT 2
+  both saves succeeded; Likes in the database = 1 (two increments, one lost)
+
+== C2 application-managed token ([ConcurrencyCheck] Guid Version): two contexts edit Account 1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "a"."Id", "a"."Balance", "a"."Owner", "a"."Version"
+    |       FROM "Accounts" AS "a"
+    |       LIMIT 2
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "a"."Id", "a"."Balance", "a"."Owner", "a"."Version"
+    |       FROM "Accounts" AS "a"
+    |       LIMIT 2
+  both read Balance = 100, Version = e236bf54-d0b4-4b98-9441-e45016640460
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p2='1', @p0='150', @p1='4af5f8d0-3cfd-4e66-a5ba-c18ba9da7e64', @p3='e236bf54-d0b4-4b98-9441-e45016640460'], CommandType='Text', CommandTimeout='30']
+    |       UPDATE "Accounts" SET "Balance" = @p0, "Version" = @p1
+    |       WHERE "Id" = @p2 AND "Version" = @p3
+    |       RETURNING 1;
+  context A saved Balance + 50 with a new Version
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p2='1', @p0='70', @p1='e7809347-2598-4169-a5af-f8cce88005ff', @p3='e236bf54-d0b4-4b98-9441-e45016640460'], CommandType='Text', CommandTimeout='30']
+    |       UPDATE "Accounts" SET "Balance" = @p0, "Version" = @p1
+    |       WHERE "Id" = @p2 AND "Version" = @p3
+    |       RETURNING 1;
+  context B: DbUpdateConcurrencyException: The database operation was expected to affect 1 row(s), but actually affected 0 row(s); data may have been modified or deleted since entities were loaded. See https://go.microsoft.com/fwlink/?LinkId=527962 for information on understanding and handling optimistic concurrency exceptions.
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p='1'], CommandType='Text', CommandTimeout='30']
+    |       SELECT "a"."Id", "a"."Balance", "a"."Owner", "a"."Version"
+    |       FROM "Accounts" AS "a"
+    |       WHERE "a"."Id" = @p
+    |       LIMIT 1
+  entries = 1; current Balance = 70, original Balance = 100, database Balance = 150
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p2='1', @p0='120', @p1='6ad24e70-e403-4bec-8bf2-8a7a13555ea2', @p3='4af5f8d0-3cfd-4e66-a5ba-c18ba9da7e64'], CommandType='Text', CommandTimeout='30']
+    |       UPDATE "Accounts" SET "Balance" = @p0, "Version" = @p1
+    |       WHERE "Id" = @p2 AND "Version" = @p3
+    |       RETURNING 1;
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "a"."Id", "a"."Balance", "a"."Owner", "a"."Version"
+    |       FROM "Accounts" AS "a"
+    |       LIMIT 2
+  retry succeeded; Balance in the database = 120
+
+== C3 delete of a row another context changed
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "a"."Id", "a"."Balance", "a"."Owner", "a"."Version"
+    |       FROM "Accounts" AS "a"
+    |       LIMIT 2
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "a"."Id", "a"."Balance", "a"."Owner", "a"."Version"
+    |       FROM "Accounts" AS "a"
+    |       LIMIT 2
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p2='1', @p0='ana (renamed)' (Nullable = false) (Size = 13), @p1='004fc810-7f03-46b5-b47e-686927cf5e6c', @p3='6ad24e70-e403-4bec-8bf2-8a7a13555ea2'], CommandType='Text', CommandTimeout='30']
+    |       UPDATE "Accounts" SET "Owner" = @p0, "Version" = @p1
+    |       WHERE "Id" = @p2 AND "Version" = @p3
+    |       RETURNING 1;
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p0='1', @p1='6ad24e70-e403-4bec-8bf2-8a7a13555ea2'], CommandType='Text', CommandTimeout='30']
+    |       DELETE FROM "Accounts"
+    |       WHERE "Id" = @p0 AND "Version" = @p1
+    |       RETURNING 1;
+  DbUpdateConcurrencyException: The database operation was expected to affect 1 row(s), but actually affected 0 row(s); data may have been modified or deleted since entities were loaded. See https://go.microsoft.com/fwlink/?LinkId=527962 for information on understanding and handling optimistic concurrency exceptions.
+
+== C4 [Timestamp] byte[] RowVersion on SQLite, no trigger
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "d"."Id", "d"."RowVersion", "d"."Title"
+    |       FROM "Docs" AS "d"
+    |       LIMIT 2
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "d"."Id", "d"."RowVersion", "d"."Title"
+    |       FROM "Docs" AS "d"
+    |       LIMIT 2
+  RowVersion after insert = null
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p2=NULL (DbType = Binary), @p0='spec v2 (A)' (Nullable = false) (Size = 11)], CommandType='Text', CommandTimeout='30']
+    |       UPDATE "Docs" SET "Title" = @p0
+    |       WHERE "Id" = @p1 AND "RowVersion" IS NULL
+    |       RETURNING "RowVersion";
+  context A saved; its RowVersion now = null
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p2=NULL (DbType = Binary), @p0='spec v2 (B)' (Nullable = false) (Size = 11)], CommandType='Text', CommandTimeout='30']
+    |       UPDATE "Docs" SET "Title" = @p0
+    |       WHERE "Id" = @p1 AND "RowVersion" IS NULL
+    |       RETURNING "RowVersion";
+  context B saved too: last write wins
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "d"."Id", "d"."RowVersion", "d"."Title"
+    |       FROM "Docs" AS "d"
+    |       LIMIT 2
+  Title in the database = 'spec v2 (B)'
+
+== C5 the same with SQLite triggers that set RowVersion = randomblob(8) after insert and update
+  triggers created; Doc 1 touched once so it has a RowVersion
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "d"."Id", "d"."RowVersion", "d"."Title"
+    |       FROM "Docs" AS "d"
+    |       LIMIT 2
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "d"."Id", "d"."RowVersion", "d"."Title"
+    |       FROM "Docs" AS "d"
+    |       LIMIT 2
+  both read RowVersion = 6ED42C5C2BE3916B
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p2='0x6ED42C5C2BE3916B' (Size = 8), @p0='spec v4 (A)' (Nullable = false) (Size = 11)], CommandType='Text', CommandTimeout='30']
+    |       UPDATE "Docs" SET "Title" = @p0
+    |       WHERE "Id" = @p1 AND "RowVersion" = @p2
+    |       RETURNING "RowVersion";
+  context A saved; RowVersion it holds now = 6ED42C5C2BE3916B
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT "d"."Id", "d"."RowVersion", "d"."Title"
+    |       FROM "Docs" AS "d"
+    |       LIMIT 2
+  RowVersion in the database = 93EAB11350D298B1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p2='0x6ED42C5C2BE3916B' (Size = 8), @p0='spec v4 (B)' (Nullable = false) (Size = 11)], CommandType='Text', CommandTimeout='30']
+    |       UPDATE "Docs" SET "Title" = @p0
+    |       WHERE "Id" = @p1 AND "RowVersion" = @p2
+    |       RETURNING "RowVersion";
+  context B: DbUpdateConcurrencyException
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p2='0x6ED42C5C2BE3916B' (Size = 8), @p0='spec v5 (A again)' (Nullable = false) (Size = 17)], CommandType='Text', CommandTimeout='30']
+    |       UPDATE "Docs" SET "Title" = @p0
+    |       WHERE "Id" = @p1 AND "RowVersion" = @p2
+    |       RETURNING "RowVersion";
+  context A second save: DbUpdateConcurrencyException (its RowVersion is the pre-trigger value)
