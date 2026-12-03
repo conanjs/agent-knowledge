@@ -88,7 +88,6 @@ The v1 docs under `knowledge/python/` (43 docs in 13 subtopics, plus the lab how
 
 | Topic | Fits under | Start with |
 |---|---|---|
-| The C API (application programming interface) and writing extension modules | a new `python/` subtopic | `extending/index.html` and `c-api/index.html` |
 | Databases with `sqlite3` (connections, transactions, placeholders, adapters) | `python/standard-library/` | `library/sqlite3.html` |
 | Sockets and network clients (`socket`, `ssl`, `urllib.request`, `http.client`) | `python/standard-library/` | `howto/sockets.html` and `library/ssl.html` |
 | `pickle` in depth (protocols, `__reduce__`, `copyreg`, safe alternatives) | `python/standard-library/` | `library/pickle.html` |
