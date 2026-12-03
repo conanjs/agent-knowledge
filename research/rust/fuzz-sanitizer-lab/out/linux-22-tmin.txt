@@ -1,0 +1,536 @@
+$ cargo +nightly-2026-12-02 fuzz tmin --target-dir /work/fuzz-target decode fuzz/artifacts/decode/crash-fc9847dcc99e708ce77a85aa95896c79139e7dfe
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.09s
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.08s
+     Running `/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -minimize_crash=1 -runs=255 fuzz/artifacts/decode/crash-fc9847dcc99e708ce77a85aa95896c79139e7dfe`
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 3371459406
+INFO: Loaded 1 modules   (429 inline 8-bit counters): 429 [0x57601fc668f0, 0x57601fc66a9d), 
+INFO: Loaded 1 PC tables (429 PCs): 429 [0x57601fc66aa0,0x57601fc68570), 
+CRASH_MIN: minimizing crash input: 'fuzz/artifacts/decode/crash-fc9847dcc99e708ce77a85aa95896c79139e7dfe' (2 bytes)
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 fuzz/artifacts/decode/crash-fc9847dcc99e708ce77a85aa95896c79139e7dfe 2>&1
+CRASH_MIN: 'fuzz/artifacts/decode/crash-fc9847dcc99e708ce77a85aa95896c79139e7dfe' (2 bytes) caused a crash. Will try to minimize it further
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 fuzz/artifacts/decode/crash-fc9847dcc99e708ce77a85aa95896c79139e7dfe -minimize_crash_internal_step=1 -exact_artifact_path=/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-fc9847dcc99e708ce77a85aa95896c79139e7dfe 2>&1
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 3494406108
+INFO: Loaded 1 modules   (429 inline 8-bit counters): 429 [0x626aeb40b8f0, 0x626aeb40ba9d), 
+INFO: Loaded 1 PC tables (429 PCs): 429 [0x626aeb40baa0,0x626aeb40d570), 
+INFO: Starting MinimizeCrashInputInternalStep: 2
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 2 bytes
+INFO: Done MinimizeCrashInputInternalStep, no crashes found
+CRASH_MIN: failed to minimize beyond fuzz/artifacts/decode/crash-fc9847dcc99e708ce77a85aa95896c79139e7dfe (2 bytes), exiting
+exit=0
+--- a longer hand-made crashing input
+0000000   n   a   m   e   =   d   e   m   o   ;       p   a   t   h   =
+0000020   C   :  \t   e   m   p   ;       t   a   i   l   =   \   x   4
+0000040
+$ cargo +nightly-2026-12-02 fuzz tmin --target-dir /work/fuzz-target decode /tmp/long-crash
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.06s
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.07s
+     Running `/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -minimize_crash=1 -runs=255 /tmp/long-crash`
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 3830467806
+INFO: Loaded 1 modules   (429 inline 8-bit counters): 429 [0x60f085c468f0, 0x60f085c46a9d), 
+INFO: Loaded 1 PC tables (429 PCs): 429 [0x60f085c46aa0,0x60f085c48570), 
+CRASH_MIN: minimizing crash input: '/tmp/long-crash' (32 bytes)
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /tmp/long-crash 2>&1
+CRASH_MIN: '/tmp/long-crash' (32 bytes) caused a crash. Will try to minimize it further
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /tmp/long-crash -minimize_crash_internal_step=1 -exact_artifact_path=/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-1d953473222d19e9f21f45ff2bce90950c01d17e 2>&1
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 3899713033
+INFO: Loaded 1 modules   (429 inline 8-bit counters): 429 [0x583bad0418f0, 0x583bad041a9d), 
+INFO: Loaded 1 PC tables (429 PCs): 429 [0x583bad041aa0,0x583bad043570), 
+INFO: Starting MinimizeCrashInputInternalStep: 32
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 32 bytes
+
+thread '<unnamed>' (2332) panicked at /lab/fuzzlab/src/lib.rs:32:26:
+index out of bounds: the len is 22 but the index is 22
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+==2332== ERROR: libFuzzer: deadly signal
+    #0 0x583bace9ec01  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x125c01) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #1 0x583bacfeab8a  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x271b8a) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #2 0x583bacee0bf1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x167bf1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #3 0x7e18ae738d6f  (/lib/x86_64-linux-gnu/libc.so.6+0x3fd6f) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #4 0x7e18ae78d69b  (/lib/x86_64-linux-gnu/libc.so.6+0x9469b) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #5 0x7e18ae738c41  (/lib/x86_64-linux-gnu/libc.so.6+0x3fc41) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #6 0x7e18ae7214ab  (/lib/x86_64-linux-gnu/libc.so.6+0x284ab) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #7 0x583bad014c29  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29bc29) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #8 0x583bad0138a9  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29a8a9) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #9 0x583bacec99d4  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1509d4) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #10 0x583bad013b31  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29ab31) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #11 0x583bad002091  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x289091) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #12 0x583bacffb0b8  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2820b8) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #13 0x583bad00277c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x28977c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #14 0x583bad026a4b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ada4b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #15 0x583bad02687b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ad87b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #16 0x583bacec89b0  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14f9b0) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #17 0x583bacec61f5  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14d1f5) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #18 0x583bacec7d0c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14ed0c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #19 0x583bacec9564  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x150564) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #20 0x583baceca348  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x151348) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #21 0x583bacec8c5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14fc5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #22 0x583bacee1ab3  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x168ab3) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #23 0x583bacee3fcb  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x16afcb) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #24 0x583bacf12c5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x199c5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #25 0x583bacf388f1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1bf8f1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #26 0x583bacfe0ebd  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x267ebd) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #27 0x7e18ae722ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #28 0x7e18ae722d64  (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #29 0x583bacdfff20  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x86f20) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+
+NOTE: libFuzzer has rudimentary signal handlers.
+      Combine libFuzzer with AddressSanitizer or similar for better crash reports.
+SUMMARY: libFuzzer: deadly signal
+MS: 1 EraseBytes-; base unit: 0000000000000000000000000000000000000000
+0x6e,0x61,0x6d,0x65,0x3d,0x64,0x43,0x3a,0x9,0x65,0x6d,0x70,0x3b,0x20,0x74,0x61,0x69,0x6c,0x3d,0x5c,0x78,0x34,
+name=dC:\011emp; tail=\\x4
+artifact_prefix='/lab/fuzzlab/fuzz/artifacts/decode/'; Test unit written to /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-1d953473222d19e9f21f45ff2bce90950c01d17e
+Base64: bmFtZT1kQzoJZW1wOyB0YWlsPVx4NA==
+*********************************
+CRASH_MIN: minimizing crash input: '/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-1d953473222d19e9f21f45ff2bce90950c01d17e' (22 bytes)
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-1d953473222d19e9f21f45ff2bce90950c01d17e 2>&1
+CRASH_MIN: '/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-1d953473222d19e9f21f45ff2bce90950c01d17e' (22 bytes) caused a crash. Will try to minimize it further
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-1d953473222d19e9f21f45ff2bce90950c01d17e -minimize_crash_internal_step=1 -exact_artifact_path=/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-f8427642cc6617e73c273e399d8ad079954e31e9 2>&1
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 4005079526
+INFO: Loaded 1 modules   (429 inline 8-bit counters): 429 [0x5beaa46908f0, 0x5beaa4690a9d), 
+INFO: Loaded 1 PC tables (429 PCs): 429 [0x5beaa4690aa0,0x5beaa4692570), 
+INFO: Starting MinimizeCrashInputInternalStep: 22
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 22 bytes
+
+thread '<unnamed>' (2338) panicked at /lab/fuzzlab/src/lib.rs:32:26:
+index out of bounds: the len is 11 but the index is 11
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+==2338== ERROR: libFuzzer: deadly signal
+    #0 0x5beaa44edc01  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x125c01) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #1 0x5beaa4639b8a  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x271b8a) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #2 0x5beaa452fbf1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x167bf1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #3 0x779cee3e3d6f  (/lib/x86_64-linux-gnu/libc.so.6+0x3fd6f) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #4 0x779cee43869b  (/lib/x86_64-linux-gnu/libc.so.6+0x9469b) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #5 0x779cee3e3c41  (/lib/x86_64-linux-gnu/libc.so.6+0x3fc41) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #6 0x779cee3cc4ab  (/lib/x86_64-linux-gnu/libc.so.6+0x284ab) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #7 0x5beaa4663c29  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29bc29) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #8 0x5beaa46628a9  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29a8a9) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #9 0x5beaa45189d4  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1509d4) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #10 0x5beaa4662b31  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29ab31) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #11 0x5beaa4651091  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x289091) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #12 0x5beaa464a0b8  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2820b8) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #13 0x5beaa465177c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x28977c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #14 0x5beaa4675a4b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ada4b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #15 0x5beaa467587b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ad87b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #16 0x5beaa45179b0  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14f9b0) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #17 0x5beaa45151f5  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14d1f5) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #18 0x5beaa4516d0c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14ed0c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #19 0x5beaa4518564  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x150564) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #20 0x5beaa4519348  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x151348) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #21 0x5beaa4517c5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14fc5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #22 0x5beaa4530ab3  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x168ab3) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #23 0x5beaa4532fcb  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x16afcb) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #24 0x5beaa4561c5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x199c5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #25 0x5beaa45878f1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1bf8f1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #26 0x5beaa462febd  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x267ebd) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #27 0x779cee3cdca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #28 0x779cee3cdd64  (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #29 0x5beaa444ef20  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x86f20) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+
+NOTE: libFuzzer has rudimentary signal handlers.
+      Combine libFuzzer with AddressSanitizer or similar for better crash reports.
+SUMMARY: libFuzzer: deadly signal
+MS: 1 EraseBytes- DE: "\001\000\000\000"-; base unit: 0000000000000000000000000000000000000000
+0x6e,0x61,0x1,0x0,0x0,0x69,0x6c,0x3d,0x5c,0x78,0x34,
+na\001\000\000il=\\x4
+artifact_prefix='/lab/fuzzlab/fuzz/artifacts/decode/'; Test unit written to /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-f8427642cc6617e73c273e399d8ad079954e31e9
+Base64: bmEBAABpbD1ceDQ=
+*********************************
+CRASH_MIN: minimizing crash input: '/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-f8427642cc6617e73c273e399d8ad079954e31e9' (11 bytes)
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-f8427642cc6617e73c273e399d8ad079954e31e9 2>&1
+CRASH_MIN: '/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-f8427642cc6617e73c273e399d8ad079954e31e9' (11 bytes) caused a crash. Will try to minimize it further
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-f8427642cc6617e73c273e399d8ad079954e31e9 -minimize_crash_internal_step=1 -exact_artifact_path=/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-447b93c22e4c49e837f0400ddc0790dd7200a886 2>&1
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 4104264327
+INFO: Loaded 1 modules   (429 inline 8-bit counters): 429 [0x5c79812af8f0, 0x5c79812afa9d), 
+INFO: Loaded 1 PC tables (429 PCs): 429 [0x5c79812afaa0,0x5c79812b1570), 
+INFO: Starting MinimizeCrashInputInternalStep: 11
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 11 bytes
+
+thread '<unnamed>' (2344) panicked at /lab/fuzzlab/src/lib.rs:32:26:
+index out of bounds: the len is 10 but the index is 10
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+==2344== ERROR: libFuzzer: deadly signal
+    #0 0x5c798110cc01  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x125c01) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #1 0x5c7981258b8a  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x271b8a) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #2 0x5c798114ebf1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x167bf1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #3 0x71c441402d6f  (/lib/x86_64-linux-gnu/libc.so.6+0x3fd6f) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #4 0x71c44145769b  (/lib/x86_64-linux-gnu/libc.so.6+0x9469b) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #5 0x71c441402c41  (/lib/x86_64-linux-gnu/libc.so.6+0x3fc41) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #6 0x71c4413eb4ab  (/lib/x86_64-linux-gnu/libc.so.6+0x284ab) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #7 0x5c7981282c29  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29bc29) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #8 0x5c79812818a9  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29a8a9) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #9 0x5c79811379d4  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1509d4) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #10 0x5c7981281b31  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29ab31) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #11 0x5c7981270091  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x289091) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #12 0x5c79812690b8  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2820b8) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #13 0x5c798127077c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x28977c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #14 0x5c7981294a4b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ada4b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #15 0x5c798129487b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ad87b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #16 0x5c79811369b0  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14f9b0) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #17 0x5c79811341f5  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14d1f5) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #18 0x5c7981135d0c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14ed0c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #19 0x5c7981137564  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x150564) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #20 0x5c7981138348  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x151348) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #21 0x5c7981136c5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14fc5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #22 0x5c798114fab3  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x168ab3) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #23 0x5c7981151fcb  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x16afcb) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #24 0x5c7981180c5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x199c5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #25 0x5c79811a68f1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1bf8f1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #26 0x5c798124eebd  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x267ebd) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #27 0x71c4413ecca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #28 0x71c4413ecd64  (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #29 0x5c798106df20  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x86f20) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+
+NOTE: libFuzzer has rudimentary signal handlers.
+      Combine libFuzzer with AddressSanitizer or similar for better crash reports.
+SUMMARY: libFuzzer: deadly signal
+MS: 1 EraseBytes-; base unit: 0000000000000000000000000000000000000000
+0x6e,0x1,0x0,0x0,0x69,0x6c,0x3d,0x5c,0x78,0x34,
+n\001\000\000il=\\x4
+artifact_prefix='/lab/fuzzlab/fuzz/artifacts/decode/'; Test unit written to /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-447b93c22e4c49e837f0400ddc0790dd7200a886
+Base64: bgEAAGlsPVx4NA==
+*********************************
+CRASH_MIN: minimizing crash input: '/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-447b93c22e4c49e837f0400ddc0790dd7200a886' (10 bytes)
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-447b93c22e4c49e837f0400ddc0790dd7200a886 2>&1
+CRASH_MIN: '/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-447b93c22e4c49e837f0400ddc0790dd7200a886' (10 bytes) caused a crash. Will try to minimize it further
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-447b93c22e4c49e837f0400ddc0790dd7200a886 -minimize_crash_internal_step=1 -exact_artifact_path=/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-676edc1e6b24b2a6dc847ed858daa4262d025d50 2>&1
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 4212686764
+INFO: Loaded 1 modules   (429 inline 8-bit counters): 429 [0x5af31cd848f0, 0x5af31cd84a9d), 
+INFO: Loaded 1 PC tables (429 PCs): 429 [0x5af31cd84aa0,0x5af31cd86570), 
+INFO: Starting MinimizeCrashInputInternalStep: 10
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 10 bytes
+
+thread '<unnamed>' (2350) panicked at /lab/fuzzlab/src/lib.rs:32:26:
+index out of bounds: the len is 9 but the index is 9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+==2350== ERROR: libFuzzer: deadly signal
+    #0 0x5af31cbe1c01  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x125c01) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #1 0x5af31cd2db8a  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x271b8a) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #2 0x5af31cc23bf1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x167bf1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #3 0x7e07efa6ed6f  (/lib/x86_64-linux-gnu/libc.so.6+0x3fd6f) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #4 0x7e07efac369b  (/lib/x86_64-linux-gnu/libc.so.6+0x9469b) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #5 0x7e07efa6ec41  (/lib/x86_64-linux-gnu/libc.so.6+0x3fc41) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #6 0x7e07efa574ab  (/lib/x86_64-linux-gnu/libc.so.6+0x284ab) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #7 0x5af31cd57c29  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29bc29) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #8 0x5af31cd568a9  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29a8a9) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #9 0x5af31cc0c9d4  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1509d4) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #10 0x5af31cd56b31  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29ab31) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #11 0x5af31cd45091  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x289091) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #12 0x5af31cd3e0b8  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2820b8) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #13 0x5af31cd4577c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x28977c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #14 0x5af31cd69a4b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ada4b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #15 0x5af31cd6987b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ad87b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #16 0x5af31cc0b9b0  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14f9b0) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #17 0x5af31cc091f5  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14d1f5) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #18 0x5af31cc0ad0c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14ed0c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #19 0x5af31cc0c564  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x150564) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #20 0x5af31cc0d348  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x151348) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #21 0x5af31cc0bc5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14fc5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #22 0x5af31cc24ab3  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x168ab3) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #23 0x5af31cc26fcb  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x16afcb) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #24 0x5af31cc55c5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x199c5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #25 0x5af31cc7b8f1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1bf8f1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #26 0x5af31cd23ebd  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x267ebd) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #27 0x7e07efa58ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #28 0x7e07efa58d64  (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #29 0x5af31cb42f20  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x86f20) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+
+NOTE: libFuzzer has rudimentary signal handlers.
+      Combine libFuzzer with AddressSanitizer or similar for better crash reports.
+SUMMARY: libFuzzer: deadly signal
+MS: 1 EraseBytes-; base unit: 0000000000000000000000000000000000000000
+0x6e,0x1,0x0,0x0,0x6c,0x3d,0x5c,0x78,0x34,
+n\001\000\000l=\\x4
+artifact_prefix='/lab/fuzzlab/fuzz/artifacts/decode/'; Test unit written to /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-676edc1e6b24b2a6dc847ed858daa4262d025d50
+Base64: bgEAAGw9XHg0
+*********************************
+CRASH_MIN: minimizing crash input: '/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-676edc1e6b24b2a6dc847ed858daa4262d025d50' (9 bytes)
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-676edc1e6b24b2a6dc847ed858daa4262d025d50 2>&1
+CRASH_MIN: '/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-676edc1e6b24b2a6dc847ed858daa4262d025d50' (9 bytes) caused a crash. Will try to minimize it further
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-676edc1e6b24b2a6dc847ed858daa4262d025d50 -minimize_crash_internal_step=1 -exact_artifact_path=/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-9e36654740a21e3f0346fe8f0628c3ba6a925799 2>&1
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 29653283
+INFO: Loaded 1 modules   (429 inline 8-bit counters): 429 [0x579de75c98f0, 0x579de75c9a9d), 
+INFO: Loaded 1 PC tables (429 PCs): 429 [0x579de75c9aa0,0x579de75cb570), 
+INFO: Starting MinimizeCrashInputInternalStep: 9
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 9 bytes
+
+thread '<unnamed>' (2356) panicked at /lab/fuzzlab/src/lib.rs:32:26:
+index out of bounds: the len is 5 but the index is 5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+==2356== ERROR: libFuzzer: deadly signal
+    #0 0x579de7426c01  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x125c01) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #1 0x579de7572b8a  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x271b8a) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #2 0x579de7468bf1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x167bf1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #3 0x721369bdcd6f  (/lib/x86_64-linux-gnu/libc.so.6+0x3fd6f) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #4 0x721369c3169b  (/lib/x86_64-linux-gnu/libc.so.6+0x9469b) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #5 0x721369bdcc41  (/lib/x86_64-linux-gnu/libc.so.6+0x3fc41) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #6 0x721369bc54ab  (/lib/x86_64-linux-gnu/libc.so.6+0x284ab) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #7 0x579de759cc29  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29bc29) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #8 0x579de759b8a9  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29a8a9) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #9 0x579de74519d4  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1509d4) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #10 0x579de759bb31  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29ab31) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #11 0x579de758a091  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x289091) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #12 0x579de75830b8  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2820b8) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #13 0x579de758a77c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x28977c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #14 0x579de75aea4b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ada4b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #15 0x579de75ae87b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ad87b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #16 0x579de74509b0  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14f9b0) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #17 0x579de744e1f5  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14d1f5) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #18 0x579de744fd0c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14ed0c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #19 0x579de7451564  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x150564) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #20 0x579de7452348  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x151348) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #21 0x579de7450c5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14fc5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #22 0x579de7469ab3  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x168ab3) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #23 0x579de746bfcb  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x16afcb) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #24 0x579de749ac5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x199c5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #25 0x579de74c08f1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1bf8f1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #26 0x579de7568ebd  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x267ebd) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #27 0x721369bc6ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #28 0x721369bc6d64  (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #29 0x579de7387f20  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x86f20) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+
+NOTE: libFuzzer has rudimentary signal handlers.
+      Combine libFuzzer with AddressSanitizer or similar for better crash reports.
+SUMMARY: libFuzzer: deadly signal
+MS: 1 EraseBytes-; base unit: 0000000000000000000000000000000000000000
+0x6c,0x3d,0x5c,0x78,0x34,
+l=\\x4
+artifact_prefix='/lab/fuzzlab/fuzz/artifacts/decode/'; Test unit written to /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-9e36654740a21e3f0346fe8f0628c3ba6a925799
+Base64: bD1ceDQ=
+*********************************
+CRASH_MIN: minimizing crash input: '/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-9e36654740a21e3f0346fe8f0628c3ba6a925799' (5 bytes)
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-9e36654740a21e3f0346fe8f0628c3ba6a925799 2>&1
+CRASH_MIN: '/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-9e36654740a21e3f0346fe8f0628c3ba6a925799' (5 bytes) caused a crash. Will try to minimize it further
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-9e36654740a21e3f0346fe8f0628c3ba6a925799 -minimize_crash_internal_step=1 -exact_artifact_path=/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-6144d26075508ebb9489654c2c5127786b40d683 2>&1
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 147099938
+INFO: Loaded 1 modules   (429 inline 8-bit counters): 429 [0x575dd9ea48f0, 0x575dd9ea4a9d), 
+INFO: Loaded 1 PC tables (429 PCs): 429 [0x575dd9ea4aa0,0x575dd9ea6570), 
+INFO: Starting MinimizeCrashInputInternalStep: 5
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 5 bytes
+
+thread '<unnamed>' (2362) panicked at /lab/fuzzlab/src/lib.rs:32:26:
+index out of bounds: the len is 4 but the index is 4
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+==2362== ERROR: libFuzzer: deadly signal
+    #0 0x575dd9d01c01  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x125c01) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #1 0x575dd9e4db8a  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x271b8a) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #2 0x575dd9d43bf1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x167bf1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #3 0x77b47a0bed6f  (/lib/x86_64-linux-gnu/libc.so.6+0x3fd6f) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #4 0x77b47a11369b  (/lib/x86_64-linux-gnu/libc.so.6+0x9469b) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #5 0x77b47a0bec41  (/lib/x86_64-linux-gnu/libc.so.6+0x3fc41) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #6 0x77b47a0a74ab  (/lib/x86_64-linux-gnu/libc.so.6+0x284ab) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #7 0x575dd9e77c29  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29bc29) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #8 0x575dd9e768a9  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29a8a9) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #9 0x575dd9d2c9d4  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1509d4) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #10 0x575dd9e76b31  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29ab31) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #11 0x575dd9e65091  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x289091) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #12 0x575dd9e5e0b8  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2820b8) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #13 0x575dd9e6577c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x28977c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #14 0x575dd9e89a4b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ada4b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #15 0x575dd9e8987b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ad87b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #16 0x575dd9d2b9b0  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14f9b0) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #17 0x575dd9d291f5  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14d1f5) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #18 0x575dd9d2ad0c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14ed0c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #19 0x575dd9d2c564  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x150564) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #20 0x575dd9d2d348  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x151348) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #21 0x575dd9d2bc5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14fc5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #22 0x575dd9d44ab3  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x168ab3) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #23 0x575dd9d46fcb  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x16afcb) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #24 0x575dd9d75c5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x199c5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #25 0x575dd9d9b8f1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1bf8f1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #26 0x575dd9e43ebd  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x267ebd) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #27 0x77b47a0a8ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #28 0x77b47a0a8d64  (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #29 0x575dd9c62f20  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x86f20) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+
+NOTE: libFuzzer has rudimentary signal handlers.
+      Combine libFuzzer with AddressSanitizer or similar for better crash reports.
+SUMMARY: libFuzzer: deadly signal
+MS: 1 EraseBytes-; base unit: 0000000000000000000000000000000000000000
+0x6c,0x5c,0x78,0x34,
+l\\x4
+artifact_prefix='/lab/fuzzlab/fuzz/artifacts/decode/'; Test unit written to /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-6144d26075508ebb9489654c2c5127786b40d683
+Base64: bFx4NA==
+*********************************
+CRASH_MIN: minimizing crash input: '/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-6144d26075508ebb9489654c2c5127786b40d683' (4 bytes)
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-6144d26075508ebb9489654c2c5127786b40d683 2>&1
+CRASH_MIN: '/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-6144d26075508ebb9489654c2c5127786b40d683' (4 bytes) caused a crash. Will try to minimize it further
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-6144d26075508ebb9489654c2c5127786b40d683 -minimize_crash_internal_step=1 -exact_artifact_path=/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-d53f5339045321e5f9280f67c4e10d8b1a4b81b0 2>&1
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 244773619
+INFO: Loaded 1 modules   (429 inline 8-bit counters): 429 [0x5c82b99a68f0, 0x5c82b99a6a9d), 
+INFO: Loaded 1 PC tables (429 PCs): 429 [0x5c82b99a6aa0,0x5c82b99a8570), 
+INFO: Starting MinimizeCrashInputInternalStep: 4
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4 bytes
+
+thread '<unnamed>' (2368) panicked at /lab/fuzzlab/src/lib.rs:32:26:
+index out of bounds: the len is 3 but the index is 3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+==2368== ERROR: libFuzzer: deadly signal
+    #0 0x5c82b9803c01  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x125c01) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #1 0x5c82b994fb8a  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x271b8a) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #2 0x5c82b9845bf1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x167bf1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #3 0x7d8ecc173d6f  (/lib/x86_64-linux-gnu/libc.so.6+0x3fd6f) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #4 0x7d8ecc1c869b  (/lib/x86_64-linux-gnu/libc.so.6+0x9469b) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #5 0x7d8ecc173c41  (/lib/x86_64-linux-gnu/libc.so.6+0x3fc41) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #6 0x7d8ecc15c4ab  (/lib/x86_64-linux-gnu/libc.so.6+0x284ab) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #7 0x5c82b9979c29  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29bc29) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #8 0x5c82b99788a9  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29a8a9) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #9 0x5c82b982e9d4  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1509d4) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #10 0x5c82b9978b31  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29ab31) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #11 0x5c82b9967091  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x289091) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #12 0x5c82b99600b8  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2820b8) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #13 0x5c82b996777c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x28977c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #14 0x5c82b998ba4b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ada4b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #15 0x5c82b998b87b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ad87b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #16 0x5c82b982d9b0  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14f9b0) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #17 0x5c82b982b1f5  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14d1f5) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #18 0x5c82b982cd0c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14ed0c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #19 0x5c82b982e564  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x150564) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #20 0x5c82b982f348  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x151348) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #21 0x5c82b982dc5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14fc5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #22 0x5c82b9846ab3  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x168ab3) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #23 0x5c82b9848fcb  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x16afcb) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #24 0x5c82b9877c5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x199c5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #25 0x5c82b989d8f1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1bf8f1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #26 0x5c82b9945ebd  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x267ebd) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #27 0x7d8ecc15dca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #28 0x7d8ecc15dd64  (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #29 0x5c82b9764f20  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x86f20) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+
+NOTE: libFuzzer has rudimentary signal handlers.
+      Combine libFuzzer with AddressSanitizer or similar for better crash reports.
+SUMMARY: libFuzzer: deadly signal
+MS: 2 EraseBytes-EraseBytes-; base unit: 0000000000000000000000000000000000000000
+0x5c,0x78,0x34,
+\\x4
+artifact_prefix='/lab/fuzzlab/fuzz/artifacts/decode/'; Test unit written to /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-d53f5339045321e5f9280f67c4e10d8b1a4b81b0
+Base64: XHg0
+*********************************
+CRASH_MIN: minimizing crash input: '/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-d53f5339045321e5f9280f67c4e10d8b1a4b81b0' (3 bytes)
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-d53f5339045321e5f9280f67c4e10d8b1a4b81b0 2>&1
+CRASH_MIN: '/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-d53f5339045321e5f9280f67c4e10d8b1a4b81b0' (3 bytes) caused a crash. Will try to minimize it further
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-d53f5339045321e5f9280f67c4e10d8b1a4b81b0 -minimize_crash_internal_step=1 -exact_artifact_path=/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-236657ac9518d036387b68ac132d06e73c01c9f2 2>&1
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 339695180
+INFO: Loaded 1 modules   (429 inline 8-bit counters): 429 [0x62b5a90128f0, 0x62b5a9012a9d), 
+INFO: Loaded 1 PC tables (429 PCs): 429 [0x62b5a9012aa0,0x62b5a9014570), 
+INFO: Starting MinimizeCrashInputInternalStep: 3
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 3 bytes
+
+thread '<unnamed>' (2374) panicked at /lab/fuzzlab/src/lib.rs:31:26:
+index out of bounds: the len is 2 but the index is 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+==2374== ERROR: libFuzzer: deadly signal
+    #0 0x62b5a8e6fc01  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x125c01) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #1 0x62b5a8fbbb8a  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x271b8a) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #2 0x62b5a8eb1bf1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x167bf1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #3 0x75b7cb9aed6f  (/lib/x86_64-linux-gnu/libc.so.6+0x3fd6f) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #4 0x75b7cba0369b  (/lib/x86_64-linux-gnu/libc.so.6+0x9469b) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #5 0x75b7cb9aec41  (/lib/x86_64-linux-gnu/libc.so.6+0x3fc41) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #6 0x75b7cb9974ab  (/lib/x86_64-linux-gnu/libc.so.6+0x284ab) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #7 0x62b5a8fe5c29  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29bc29) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #8 0x62b5a8fe48a9  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29a8a9) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #9 0x62b5a8e9a9d4  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1509d4) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #10 0x62b5a8fe4b31  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29ab31) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #11 0x62b5a8fd3091  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x289091) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #12 0x62b5a8fcc0b8  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2820b8) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #13 0x62b5a8fd377c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x28977c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #14 0x62b5a8ff7a4b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ada4b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #15 0x62b5a8ff787b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ad87b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #16 0x62b5a8e999b0  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14f9b0) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #17 0x62b5a8e971f5  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14d1f5) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #18 0x62b5a8e98d0c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14ed0c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #19 0x62b5a8e9a564  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x150564) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #20 0x62b5a8e9b348  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x151348) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #21 0x62b5a8e99c5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14fc5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #22 0x62b5a8eb2ab3  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x168ab3) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #23 0x62b5a8eb4fcb  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x16afcb) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #24 0x62b5a8ee3c5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x199c5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #25 0x62b5a8f098f1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1bf8f1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #26 0x62b5a8fb1ebd  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x267ebd) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #27 0x75b7cb998ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #28 0x75b7cb998d64  (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #29 0x62b5a8dd0f20  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x86f20) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+
+NOTE: libFuzzer has rudimentary signal handlers.
+      Combine libFuzzer with AddressSanitizer or similar for better crash reports.
+SUMMARY: libFuzzer: deadly signal
+MS: 1 EraseBytes-; base unit: 0000000000000000000000000000000000000000
+0x5c,0x78,
+\\x
+artifact_prefix='/lab/fuzzlab/fuzz/artifacts/decode/'; Test unit written to /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-236657ac9518d036387b68ac132d06e73c01c9f2
+Base64: XHg=
+*********************************
+CRASH_MIN: minimizing crash input: '/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-236657ac9518d036387b68ac132d06e73c01c9f2' (2 bytes)
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-236657ac9518d036387b68ac132d06e73c01c9f2 2>&1
+CRASH_MIN: '/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-236657ac9518d036387b68ac132d06e73c01c9f2' (2 bytes) caused a crash. Will try to minimize it further
+CRASH_MIN: executing: /work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -runs=255 /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-236657ac9518d036387b68ac132d06e73c01c9f2 -minimize_crash_internal_step=1 -exact_artifact_path=/lab/fuzzlab/fuzz/artifacts/decode/minimized-from-fc9847dcc99e708ce77a85aa95896c79139e7dfe 2>&1
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 445543412
+INFO: Loaded 1 modules   (429 inline 8-bit counters): 429 [0x57d053bd68f0, 0x57d053bd6a9d), 
+INFO: Loaded 1 PC tables (429 PCs): 429 [0x57d053bd6aa0,0x57d053bd8570), 
+INFO: Starting MinimizeCrashInputInternalStep: 2
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 2 bytes
+INFO: Done MinimizeCrashInputInternalStep, no crashes found
+CRASH_MIN: failed to minimize beyond /lab/fuzzlab/fuzz/artifacts/decode/minimized-from-236657ac9518d036387b68ac132d06e73c01c9f2 (2 bytes), exiting
+
+────────────────────────────────────────────────────────────────────────────────
+
+Minimized artifact:
+
+	fuzz/artifacts/decode/minimized-from-236657ac9518d036387b68ac132d06e73c01c9f2
+
+Output of `std::fmt::Debug`:
+
+	[92, 120]
+
+Reproduce with:
+
+	cargo fuzz run --target-dir=/work/fuzz-target decode fuzz/artifacts/decode/minimized-from-236657ac9518d036387b68ac132d06e73c01c9f2
+
+exit=0
+total 0
+-rw-r--r-- 1 root root  2 Dec  3 02:49 crash-fc9847dcc99e708ce77a85aa95896c79139e7dfe
+-rw-r--r-- 1 root root 22 Dec  3 02:50 minimized-from-1d953473222d19e9f21f45ff2bce90950c01d17e
+-rw-r--r-- 1 root root  2 Dec  3 02:50 minimized-from-236657ac9518d036387b68ac132d06e73c01c9f2
+-rw-r--r-- 1 root root 10 Dec  3 02:50 minimized-from-447b93c22e4c49e837f0400ddc0790dd7200a886
+-rw-r--r-- 1 root root  4 Dec  3 02:50 minimized-from-6144d26075508ebb9489654c2c5127786b40d683
+-rw-r--r-- 1 root root  9 Dec  3 02:50 minimized-from-676edc1e6b24b2a6dc847ed858daa4262d025d50
+-rw-r--r-- 1 root root  5 Dec  3 02:50 minimized-from-9e36654740a21e3f0346fe8f0628c3ba6a925799
+-rw-r--r-- 1 root root  3 Dec  3 02:50 minimized-from-d53f5339045321e5f9280f67c4e10d8b1a4b81b0
+-rw-r--r-- 1 root root 11 Dec  3 02:50 minimized-from-f8427642cc6617e73c273e399d8ad079954e31e9
+fuzz/artifacts/decode/minimized-from-1d953473222d19e9f21f45ff2bce90950c01d17e:
+0000000   n   a   m   e   =   d   C   :  \t   e   m   p   ;       t   a
+0000020   i   l   =   \   x   4
+0000026
+fuzz/artifacts/decode/minimized-from-236657ac9518d036387b68ac132d06e73c01c9f2:
+0000000   \   x
+0000002
+fuzz/artifacts/decode/minimized-from-447b93c22e4c49e837f0400ddc0790dd7200a886:
+0000000   n 001  \0  \0   i   l   =   \   x   4
+0000012
+fuzz/artifacts/decode/minimized-from-6144d26075508ebb9489654c2c5127786b40d683:
+0000000   l   \   x   4
+0000004
+fuzz/artifacts/decode/minimized-from-676edc1e6b24b2a6dc847ed858daa4262d025d50:
+0000000   n 001  \0  \0   l   =   \   x   4
+0000011
+fuzz/artifacts/decode/minimized-from-9e36654740a21e3f0346fe8f0628c3ba6a925799:
+0000000   l   =   \   x   4
+0000005
+fuzz/artifacts/decode/minimized-from-d53f5339045321e5f9280f67c4e10d8b1a4b81b0:
+0000000   \   x   4
+0000003
+fuzz/artifacts/decode/minimized-from-f8427642cc6617e73c273e399d8ad079954e31e9:
+0000000   n   a 001  \0  \0   i   l   =   \   x   4
+0000013

@@ -1,0 +1,9 @@
+$ cargo +nightly-2026-12-02 run -q --bin heap_oob
+v[4] = 4653131
+exit=0
+$ cargo +nightly-2026-12-02 run -q --bin use_after_free
+value after free = 2027756463584
+exit=0
+$ cargo +nightly-2026-12-02 run -q --bin data_race
+racy counter = 13190 (expected 20000)
+exit=0

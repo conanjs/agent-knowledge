@@ -1,0 +1,144 @@
+$ cargo +nightly-2026-12-02 fuzz run --target-dir /work/fuzz-target decode -- -max_total_time=60 -seed=1
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.09s
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.07s
+     Running `/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -max_total_time=60 -seed=1 /lab/fuzzlab/fuzz/corpus/decode`
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (429 inline 8-bit counters): 429 [0x6237686ec8f0, 0x6237686eca9d), 
+INFO: Loaded 1 PC tables (429 PCs): 429 [0x6237686ecaa0,0x6237686ee570), 
+INFO:        0 files found in /lab/fuzzlab/fuzz/corpus/decode
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: A corpus is not provided, starting from an empty corpus
+#2	INITED cov: 28 ft: 29 corp: 1/1b exec/s: 0 rss: 33Mb
+#8	NEW    cov: 29 ft: 34 corp: 2/3b lim: 4 exec/s: 0 rss: 34Mb L: 2/2 MS: 1 CrossOver-
+#11	NEW    cov: 29 ft: 39 corp: 3/6b lim: 4 exec/s: 0 rss: 34Mb L: 3/3 MS: 3 CrossOver-ChangeByte-CrossOver-
+#24	NEW    cov: 29 ft: 44 corp: 4/10b lim: 4 exec/s: 0 rss: 34Mb L: 4/4 MS: 3 EraseBytes-CopyPart-CopyPart-
+#231	NEW    cov: 29 ft: 45 corp: 5/15b lim: 6 exec/s: 0 rss: 35Mb L: 5/5 MS: 2 InsertByte-InsertByte-
+#449	NEW    cov: 31 ft: 49 corp: 6/23b lim: 8 exec/s: 0 rss: 36Mb L: 8/8 MS: 3 ChangeBit-EraseBytes-InsertRepeatedBytes-
+#768	NEW    cov: 31 ft: 50 corp: 7/33b lim: 11 exec/s: 0 rss: 37Mb L: 10/10 MS: 4 ShuffleBytes-CopyPart-CMP-CMP- DE: "\000\000"-"\003\000\000\000\000\000\000\000"-
+#956	REDUCE cov: 31 ft: 50 corp: 7/32b lim: 11 exec/s: 0 rss: 38Mb L: 9/9 MS: 3 ChangeBit-EraseBytes-InsertByte-
+#1572	NEW    cov: 31 ft: 55 corp: 8/49b lim: 17 exec/s: 0 rss: 39Mb L: 17/17 MS: 1 InsertRepeatedBytes-
+#2516	NEW    cov: 32 ft: 56 corp: 9/50b lim: 25 exec/s: 0 rss: 40Mb L: 1/17 MS: 4 ShuffleBytes-ChangeByte-ShuffleBytes-ChangeByte-
+#2562	NEW    cov: 34 ft: 58 corp: 10/74b lim: 25 exec/s: 0 rss: 40Mb L: 24/24 MS: 1 InsertRepeatedBytes-
+#2579	NEW    cov: 35 ft: 59 corp: 11/79b lim: 25 exec/s: 0 rss: 40Mb L: 5/24 MS: 2 CopyPart-CrossOver-
+#2828	REDUCE cov: 35 ft: 59 corp: 11/68b lim: 25 exec/s: 0 rss: 40Mb L: 13/17 MS: 4 ChangeBit-CrossOver-InsertByte-EraseBytes-
+#2833	REDUCE cov: 35 ft: 61 corp: 12/82b lim: 25 exec/s: 0 rss: 40Mb L: 14/17 MS: 5 ChangeBinInt-ChangeBit-CMP-ChangeBinInt-InsertByte- DE: "\001\000\000\000\000\000\000\011"-
+#2996	REDUCE cov: 35 ft: 61 corp: 12/77b lim: 25 exec/s: 0 rss: 40Mb L: 9/17 MS: 3 ChangeBit-ChangeByte-EraseBytes-
+#3168	REDUCE cov: 35 ft: 61 corp: 12/75b lim: 25 exec/s: 0 rss: 40Mb L: 3/17 MS: 2 ChangeBinInt-EraseBytes-
+#3171	REDUCE cov: 35 ft: 61 corp: 12/74b lim: 25 exec/s: 0 rss: 40Mb L: 8/17 MS: 3 ShuffleBytes-ChangeByte-EraseBytes-
+#3172	REDUCE cov: 35 ft: 61 corp: 12/73b lim: 25 exec/s: 0 rss: 40Mb L: 12/17 MS: 1 EraseBytes-
+#3195	REDUCE cov: 35 ft: 61 corp: 12/69b lim: 25 exec/s: 0 rss: 40Mb L: 8/17 MS: 3 ChangeBinInt-EraseBytes-InsertByte-
+#3352	REDUCE cov: 35 ft: 61 corp: 12/68b lim: 25 exec/s: 0 rss: 40Mb L: 2/17 MS: 2 CopyPart-EraseBytes-
+#3426	REDUCE cov: 35 ft: 63 corp: 13/90b lim: 25 exec/s: 0 rss: 40Mb L: 22/22 MS: 4 InsertByte-InsertRepeatedBytes-ChangeByte-CopyPart-
+#3430	REDUCE cov: 35 ft: 64 corp: 14/96b lim: 25 exec/s: 0 rss: 40Mb L: 6/22 MS: 4 EraseBytes-CrossOver-CrossOver-CMP- DE: "\377\377\377\377"-
+#3482	NEW    cov: 35 ft: 66 corp: 15/121b lim: 25 exec/s: 0 rss: 40Mb L: 25/25 MS: 2 ShuffleBytes-CopyPart-
+#3566	REDUCE cov: 35 ft: 66 corp: 15/116b lim: 25 exec/s: 0 rss: 40Mb L: 20/22 MS: 4 ShuffleBytes-ShuffleBytes-EraseBytes-CopyPart-
+#4060	REDUCE cov: 35 ft: 66 corp: 15/108b lim: 29 exec/s: 0 rss: 41Mb L: 12/22 MS: 4 InsertRepeatedBytes-ChangeBit-CrossOver-EraseBytes-
+#4069	REDUCE cov: 35 ft: 66 corp: 15/101b lim: 29 exec/s: 0 rss: 41Mb L: 15/17 MS: 4 ChangeBinInt-ChangeByte-EraseBytes-ShuffleBytes-
+#4150	REDUCE cov: 35 ft: 66 corp: 15/99b lim: 29 exec/s: 0 rss: 41Mb L: 4/17 MS: 1 EraseBytes-
+#4215	REDUCE cov: 35 ft: 68 corp: 16/113b lim: 29 exec/s: 0 rss: 41Mb L: 14/17 MS: 5 CopyPart-InsertByte-CopyPart-ChangeByte-CopyPart-
+#4221	NEW    cov: 35 ft: 69 corp: 17/137b lim: 29 exec/s: 0 rss: 41Mb L: 24/24 MS: 1 InsertRepeatedBytes-
+#4225	REDUCE cov: 35 ft: 69 corp: 17/133b lim: 29 exec/s: 0 rss: 41Mb L: 8/24 MS: 4 ChangeBinInt-ChangeBit-ChangeByte-EraseBytes-
+#4226	NEW    cov: 35 ft: 70 corp: 18/152b lim: 29 exec/s: 0 rss: 41Mb L: 19/24 MS: 1 CopyPart-
+#4286	REDUCE cov: 35 ft: 70 corp: 18/147b lim: 29 exec/s: 0 rss: 41Mb L: 10/24 MS: 5 ChangeBinInt-ChangeBinInt-ChangeBinInt-CrossOver-CrossOver-
+#4371	REDUCE cov: 35 ft: 70 corp: 18/141b lim: 29 exec/s: 0 rss: 41Mb L: 13/24 MS: 5 EraseBytes-ShuffleBytes-ChangeByte-EraseBytes-CrossOver-
+#4629	REDUCE cov: 35 ft: 70 corp: 18/133b lim: 29 exec/s: 0 rss: 41Mb L: 5/24 MS: 3 ChangeBit-CrossOver-CrossOver-
+#5050	NEW    cov: 35 ft: 75 corp: 19/166b lim: 33 exec/s: 0 rss: 41Mb L: 33/33 MS: 1 InsertRepeatedBytes-
+#5861	REDUCE cov: 35 ft: 75 corp: 19/164b lim: 38 exec/s: 0 rss: 41Mb L: 12/33 MS: 1 EraseBytes-
+#6687	REDUCE cov: 35 ft: 76 corp: 20/187b lim: 43 exec/s: 0 rss: 41Mb L: 23/33 MS: 1 CopyPart-
+#6763	NEW    cov: 35 ft: 77 corp: 21/211b lim: 43 exec/s: 0 rss: 41Mb L: 24/33 MS: 1 InsertByte-
+#6896	REDUCE cov: 35 ft: 77 corp: 21/210b lim: 43 exec/s: 0 rss: 41Mb L: 22/33 MS: 3 CopyPart-ChangeByte-EraseBytes-
+#7359	REDUCE cov: 35 ft: 77 corp: 21/209b lim: 43 exec/s: 0 rss: 41Mb L: 3/33 MS: 3 ChangeByte-ChangeBit-EraseBytes-
+#8561	NEW    cov: 35 ft: 78 corp: 22/261b lim: 53 exec/s: 0 rss: 41Mb L: 52/52 MS: 2 CopyPart-CrossOver-
+#8655	REDUCE cov: 35 ft: 78 corp: 22/260b lim: 53 exec/s: 0 rss: 41Mb L: 51/51 MS: 4 ShuffleBytes-ShuffleBytes-ChangeByte-EraseBytes-
+#8957	REDUCE cov: 35 ft: 78 corp: 22/258b lim: 53 exec/s: 0 rss: 41Mb L: 8/51 MS: 2 InsertByte-EraseBytes-
+#9730	REDUCE cov: 35 ft: 79 corp: 23/307b lim: 58 exec/s: 0 rss: 42Mb L: 49/51 MS: 3 ChangeBit-CopyPart-EraseBytes-
+#11496	REDUCE cov: 35 ft: 79 corp: 23/306b lim: 74 exec/s: 0 rss: 42Mb L: 4/51 MS: 1 EraseBytes-
+#15734	REDUCE cov: 35 ft: 79 corp: 23/302b lim: 116 exec/s: 0 rss: 42Mb L: 20/51 MS: 3 CrossOver-ShuffleBytes-EraseBytes-
+#16971	NEW    cov: 35 ft: 82 corp: 24/430b lim: 128 exec/s: 0 rss: 43Mb L: 128/128 MS: 2 CrossOver-InsertRepeatedBytes-
+#17104	NEW    cov: 35 ft: 83 corp: 25/558b lim: 128 exec/s: 0 rss: 43Mb L: 128/128 MS: 3 CopyPart-ChangeBinInt-InsertRepeatedBytes-
+#17396	REDUCE cov: 35 ft: 83 corp: 25/556b lim: 128 exec/s: 0 rss: 43Mb L: 18/128 MS: 2 ShuffleBytes-EraseBytes-
+#17977	REDUCE cov: 35 ft: 83 corp: 25/555b lim: 128 exec/s: 0 rss: 43Mb L: 17/128 MS: 1 EraseBytes-
+#18690	NEW    cov: 35 ft: 84 corp: 26/689b lim: 135 exec/s: 0 rss: 43Mb L: 134/134 MS: 3 EraseBytes-InsertRepeatedBytes-CrossOver-
+#19541	REDUCE cov: 35 ft: 84 corp: 26/686b lim: 142 exec/s: 0 rss: 43Mb L: 131/131 MS: 1 EraseBytes-
+#22050	REDUCE cov: 35 ft: 84 corp: 26/684b lim: 163 exec/s: 0 rss: 44Mb L: 129/129 MS: 4 CopyPart-PersAutoDict-ChangeBinInt-CrossOver- DE: "\003\000\000\000\000\000\000\000"-
+#26144	REDUCE cov: 35 ft: 84 corp: 26/679b lim: 198 exec/s: 0 rss: 45Mb L: 46/129 MS: 4 ShuffleBytes-CopyPart-EraseBytes-CrossOver-
+#26261	REDUCE cov: 35 ft: 84 corp: 26/675b lim: 198 exec/s: 0 rss: 45Mb L: 42/129 MS: 2 CrossOver-EraseBytes-
+#27169	REDUCE cov: 35 ft: 84 corp: 26/674b lim: 205 exec/s: 0 rss: 45Mb L: 16/129 MS: 3 PersAutoDict-EraseBytes-InsertByte- DE: "\000\000"-
+#36625	REDUCE cov: 40 ft: 89 corp: 27/677b lim: 293 exec/s: 0 rss: 47Mb L: 3/129 MS: 1 ChangeByte-
+#36701	NEW    cov: 41 ft: 90 corp: 28/680b lim: 293 exec/s: 0 rss: 47Mb L: 3/129 MS: 1 ChangeByte-
+#36997	NEW    cov: 42 ft: 92 corp: 29/705b lim: 293 exec/s: 0 rss: 47Mb L: 25/129 MS: 1 CrossOver-
+#37203	REDUCE cov: 42 ft: 92 corp: 29/703b lim: 293 exec/s: 37203 rss: 47Mb L: 40/129 MS: 1 EraseBytes-
+#37219	REDUCE cov: 42 ft: 92 corp: 29/694b lim: 293 exec/s: 37219 rss: 48Mb L: 16/129 MS: 1 EraseBytes-
+#37246	REDUCE cov: 42 ft: 94 corp: 30/707b lim: 293 exec/s: 37246 rss: 48Mb L: 13/129 MS: 2 ChangeBit-CrossOver-
+#37297	NEW    cov: 43 ft: 95 corp: 31/710b lim: 293 exec/s: 37297 rss: 48Mb L: 3/129 MS: 1 ChangeByte-
+
+thread '<unnamed>' (2046) panicked at /lab/fuzzlab/src/lib.rs:31:26:
+index out of bounds: the len is 2 but the index is 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+==2046== ERROR: libFuzzer: deadly signal
+    #0 0x623768549c01  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x125c01) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #1 0x623768695b8a  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x271b8a) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #2 0x62376858bbf1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x167bf1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #3 0x7e7f56a08d6f  (/lib/x86_64-linux-gnu/libc.so.6+0x3fd6f) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #4 0x7e7f56a5d69b  (/lib/x86_64-linux-gnu/libc.so.6+0x9469b) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #5 0x7e7f56a08c41  (/lib/x86_64-linux-gnu/libc.so.6+0x3fc41) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #6 0x7e7f569f14ab  (/lib/x86_64-linux-gnu/libc.so.6+0x284ab) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #7 0x6237686bfc29  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29bc29) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #8 0x6237686be8a9  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29a8a9) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #9 0x6237685749d4  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1509d4) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #10 0x6237686beb31  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29ab31) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #11 0x6237686ad091  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x289091) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #12 0x6237686a60b8  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2820b8) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #13 0x6237686ad77c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x28977c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #14 0x6237686d1a4b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ada4b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #15 0x6237686d187b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ad87b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #16 0x6237685739b0  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14f9b0) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #17 0x6237685711f5  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14d1f5) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #18 0x623768572d0c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14ed0c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #19 0x623768574564  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x150564) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #20 0x623768575348  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x151348) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #21 0x623768573c5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14fc5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #22 0x62376858cab3  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x168ab3) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #23 0x6237685a6422  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x182422) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #24 0x6237685aa6ec  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1866ec) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #25 0x6237685aee67  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x18ae67) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #26 0x6237685e5812  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1c1812) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #27 0x62376868bebd  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x267ebd) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #28 0x7e7f569f2ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #29 0x7e7f569f2d64  (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #30 0x6237684aaf20  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x86f20) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+
+NOTE: libFuzzer has rudimentary signal handlers.
+      Combine libFuzzer with AddressSanitizer or similar for better crash reports.
+SUMMARY: libFuzzer: deadly signal
+MS: 1 EraseBytes-; base unit: 5f8f4ee8248fcc13b76346a9dc4c73bc5b578b22
+0x5c,0x78,
+\\x
+artifact_prefix='/lab/fuzzlab/fuzz/artifacts/decode/'; Test unit written to /lab/fuzzlab/fuzz/artifacts/decode/crash-fc9847dcc99e708ce77a85aa95896c79139e7dfe
+Base64: XHg=
+
+────────────────────────────────────────────────────────────────────────────────
+
+Failing input:
+
+	fuzz/artifacts/decode/crash-fc9847dcc99e708ce77a85aa95896c79139e7dfe
+
+Output of `std::fmt::Debug`:
+
+	[92, 120]
+
+Reproduce with:
+
+	cargo fuzz run --target-dir=/work/fuzz-target decode fuzz/artifacts/decode/crash-fc9847dcc99e708ce77a85aa95896c79139e7dfe
+
+Minimize test case with:
+
+	cargo fuzz tmin --target-dir=/work/fuzz-target decode fuzz/artifacts/decode/crash-fc9847dcc99e708ce77a85aa95896c79139e7dfe
+
+────────────────────────────────────────────────────────────────────────────────
+
+Error: Fuzz target exited with exit status: 77
+exit=1
+total 0
+-rw-r--r-- 1 root root 2 Dec  3 02:49 crash-fc9847dcc99e708ce77a85aa95896c79139e7dfe
