@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: java
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 ---
 
 # Java for service engineers
@@ -26,6 +26,15 @@ Start with the [decision map](decision-map.md) to pick a question, or [run the l
 | [upgrade-service-jdk-21-to-25.md](upgrade-service-jdk-21-to-25.md) | how-to | The JDK 21 to 25 move in seven steps: scan with the JDK 21 tools, remove the options that stop JDK 25, switch the runtime with `--release 21` class files, read the new warnings, re-test the silent changes, rebuild CDS archives, preview code and the AOT cache, switch the build JDK; with checks, troubleshooting by error message, and rollback. | verified |
 | [jdk-25-launch-options.md](jdk-25-launch-options.md) | reference | What Temurin 21.0.13.1 and 25.0.5.1 do with 31 `java` option sets (stop, warn, ignore, new in 25, unchanged), plus the options and properties that switch one behaviour: Unsafe and native access, read-only files, time-zone mapping, CDS, AOT cache, compact headers, JFR. | verified |
 | [jdk-21-to-25-behaviour-changes.md](jdk-21-to-25-behaviour-changes.md) | reference | Lookup tables of what changes on JDK 25 without an option: calls that throw, three new warnings, silent result changes, build changes, collectors and `jlink`, final 25 features, what stayed the same, Windows vs Linux, JDK 21 update backports, and one measured run of start-up time and heap. | verified |
+| [deserialization-filters.md](deserialization-filters.md) | deep-dive | Deserialization filters on Temurin 25: pattern syntax and first match, why an allow-list needs `!*`, the four limits each tripped by a crafted stream, JVM-wide vs per-stream filters, filter factories and a composition pitfall, late calls, the `java.io.serialization` log. | verified |
+| [configure-deserialization-filters.md](configure-deserialization-filters.md) | how-to | Set an allow-list with limits JVM-wide, per stream or through a filter factory, then prove it with a rejected stream and the log; troubleshooting by error message. | verified |
+| [tls-trust-and-handshakes.md](tls-trust-and-handshakes.md) | deep-dive | TLS trust on Temurin 25: JDK 25 defaults (PKCS12, unlimited policy, disabled TLS 1.0/1.1, enabled protocols), a throwaway CA with `keytool`, nine `HttpClient` cases (unknown issuer, truststore password and path, disabled protocol, name not in SAN) and three `ssl:handshake` logs. | verified |
+| [tls-and-crypto-defaults.md](tls-and-crypto-defaults.md) | how-to | Add a private CA to a service with a PKCS12 truststore, verify the negotiated protocol, and troubleshoot handshake failures by exception text. | verified |
+| [startup-and-footprint.md](startup-and-footprint.md) | deep-dive | Start-up and heap in a Linux container on Temurin 25: launch to first HTTP response with CDS off, default CDS and an AOT cache (medians of 3), class-load sources per configuration, compact object headers measured with `jcmd GC.heap_info`, and AOT cache pitfalls. | verified |
+| [add-aot-cache-to-a-service.md](add-aot-cache-to-a-service.md) | how-to | Train an AOT cache with the production command line, ship and open it, add compact object headers, verify with `-Xlog:aot`, class-load counts and `jcmd`, and fix class-path or module-option mismatches. | verified |
+| [httpclient-timeouts.md](httpclient-timeouts.md) | deep-dive | `HttpClient` on Temurin 25: no timeout by default, `connectTimeout` bounds only new connections, the request `timeout` fired before the headers but not during a slow body, and the server kept working after the client gave up. | verified |
+| [system-logger-and-jul.md](system-logger-and-jul.md) | deep-dive | Which backend `System.Logger` uses (JUL, a custom `LoggerFinder`, or a console logger in a `jlink` image without `java.logging`), level mapping, JUL configuration, lazy messages. | verified |
+| [modules-and-jlink.md](modules-and-jlink.md) | deep-dive | `jdeps --print-module-deps` and `jlink` for one modular app: image size and module count, the boot-layer error for a missing module, the logging change, the `--compress` warning on 25. | verified |
 
 ## References
 - [JDK 21 Documentation](https://docs.oracle.com/en/java/javase/21/) — Oracle, Java SE 21. Backs: version and scope.

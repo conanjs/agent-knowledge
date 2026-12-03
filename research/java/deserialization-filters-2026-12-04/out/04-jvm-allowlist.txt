@@ -1,0 +1,7 @@
+# JVM-wide allow-list com.example.*;!*
+$ sh -c java -cp cache/classes '-Djdk.serialFilter=com.example.*;!*' com.example.DeserLab read cache/streams/order.ser; java -cp cache/classes '-Djdk.serialFilter=com.example.*;!*' com.example.DeserLab read cache/streams/gadget.ser
+JVM-wide filter: com.example.*;!*
+RESULT order.ser: OK com.example.DeserLab$Order (stream filter calls=0)
+JVM-wide filter: com.example.*;!*
+RESULT gadget.ser: java.io.InvalidClassException: filter status: REJECTED
+exit=0

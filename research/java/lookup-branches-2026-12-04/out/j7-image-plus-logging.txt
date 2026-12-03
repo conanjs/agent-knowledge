@@ -1,0 +1,9 @@
+# jlink with java.logging added
+$ sh -c jlink --module-path cache/build/jlink/mods --add-modules lab.app,java.logging --strip-debug --no-header-files --no-man-pages --compress=2 --output cache/build/jlink/image-logging && cache/build/jlink/image-logging/bin/java -m lab.app; du -sk cache/build/jlink/image-logging
+Warning: The 2 argument for --compress is deprecated and may be removed in a future release
+logger class = sun.util.logging.internal.LoggingProviderImpl$JULWrapper
+Dec 03, 2026 9:02:29 PM lab.app.Main main
+INFO: started; HttpClient version = HTTP_2
+modules in boot layer: 4
+43808	cache/build/jlink/image-logging
+exit=0

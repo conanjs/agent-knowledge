@@ -1,0 +1,10 @@
+# per-stream filter, no JVM-wide filter
+$ sh -c java -cp cache/classes com.example.DeserLab stream 'com.example.*;!*' cache/streams/order.ser; java -cp cache/classes com.example.DeserLab stream 'com.example.*;!*' cache/streams/gadget.ser
+JVM-wide filter: null
+filter -> ALLOWED class=com.example.DeserLab$Order arrayLength=-1 depth=1 refs=1 bytes=77
+RESULT order.ser: OK com.example.DeserLab$Order (stream filter calls=1)
+JVM-wide filter: null
+filter -> REJECTED class=com.other.Gadget arrayLength=-1 depth=1 refs=1 bytes=66
+stream filter calls=1
+RESULT gadget.ser: java.io.InvalidClassException: filter status: REJECTED
+exit=0
