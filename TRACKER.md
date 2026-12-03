@@ -492,13 +492,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Confirm in the CPython source and record it.
 - from: 2026-12-03
 
-### T-162 dotnet: find why Chutzpah's JsDom engine fails only under VSTest
-- status: open
-- priority: low
-- next: Run the JsDom case of dotnet/tooling/testing.md under vstest.console with /Diag logging and compare it with Chutzpah's own console runner; the Phantom engine runs under VSTest
-- from: 2026-12-03
-- updated: 2026-12-03
-
 ### T-165 Go: commit the first lab's Go programs and outputs from the Mac
 - status: open
 - priority: normal

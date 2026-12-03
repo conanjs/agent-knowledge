@@ -133,6 +133,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - waiting-on: V: which session does it (session db752705 wrote them and is stopped)
 - from: 2026-12-01 · 2026-12-01 · V asked that KB docs be written in English
 - closed: 2026-12-03 · Translated field-map, data-model-and-sql, pagination, query-performance, transactions-and-locks, queues-and-events, replication-and-recovery, operations-and-migrations, specialist-sql, reproduce-lab and the postgresql/index.md intro to English with every claim, footnote, table row, code block and link kept (counts match per file); statement-transition-tables was already English; dropped the (in Vietnamese) notes in advisory-locks.md and transactions-and-isolation-deep-dive.md (locking-deep-dive had none); root index row updated
+### T-162 dotnet: find why Chutzpah's JsDom engine fails only under VSTest
+- status: done
+- priority: low
+- next: Run the JsDom case of dotnet/tooling/testing.md under vstest.console with /Diag logging and compare it with Chutzpah's own console runner; the Phantom engine runs under VSTest
+- from: 2026-12-03
+- updated: 2026-12-03
+- closed: 2026-12-03 · Root cause: Chutzpah's JsDom engine serves pages from in-process Kestrel 2.2, whose Kestrel.Core references System.Numerics.Vectors 4.1.3.0; chutzpah.console.exe.config redirects it to 4.1.4.0, but vstest.console.exe.config / testhost.exe.config (18.12.0) have no such redirect, so Kestrel throws FileLoadException, jsdom gets 'socket hang up', node exits 2. Adding the redirect to a VSTest config copy fixed it; removing it from Chutzpah's config reproduced it. Recorded in dotnet/tooling/testing.md Edge cases; lab in research/dotnet/chutzpah-jsdom-vstest-lab/.
 
 ### T-19 dotnet: run the Windows-only checks
 - status: done
