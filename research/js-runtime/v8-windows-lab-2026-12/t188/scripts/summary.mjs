@@ -119,6 +119,17 @@ for (const [cs, name] of CASES) {
   }
 }
 if (t152) {
+  const fx = `${dir}/t152-recheck/fixed`;
+  if (existsSync(`${fx}/literal-n.json`)) {
+    out('\n   T-152 recheck (t152-recheck/fixed/<case>-<build>.json: T-152\'s annotate.mjs with T-188\'s stub fix, on T-152\'s --prof logs):');
+    for (const [cs] of CASES) {
+      const o = JSON.parse(readFileSync(`${t152}/perf/ann/${cs}-n.json`, 'utf8')), c = JSON.parse(readFileSync(`${fx}/${cs}-c.json`, 'utf8')), n = JSON.parse(readFileSync(`${fx}/${cs}-n.json`, 'utf8')); const g = n.ticks.total - c.ticks.total;
+      out(`   ${cs}: cage shifted ${cage(n.shifted)} to exact ${cage(n.exact)} = ${pc(cage(n.shifted), g)} to ${pc(cage(n.exact), g)} % of the gap ${g} (was ${pc(cage(o.shifted), g)} to ${pc(cage(o.exact), g)} %), ${pc(cage(n.shifted), n.ticks.cxx)} to ${pc(cage(n.exact), n.ticks.cxx)} % of E9n C++ (was ${pc(cage(o.shifted), n.ticks.cxx)} to ${pc(cage(o.exact), n.ticks.cxx)} %); cage-stub exact ${n.exact['cage-stub']} (was ${o.exact['cage-stub']}), shifted ${n.shifted['cage-stub']} (was ${o.shifted['cage-stub']}); cage-add exact ${n.exact['cage-add']} (${pc(n.exact['cage-add'], g)} %), shifted ${n.shifted['cage-add']} (${pc(n.shifted['cage-add'], g)} %)`);
+      if (cs === 'literal') { const cm = new Map(c.functions.map((f) => [f.name, f])), om = new Map(o.functions.map((f) => [f.name, f]));
+        for (const f of [...n.functions].sort((a, b) => b.ticks - a.ticks).slice(0, 8)) { const cf = cm.get(f.name), of = om.get(f.name); const inc = f.ticks - (cf?.ticks ?? 0); if (!cf || inc <= 0) continue;
+          out(`      ${cf.ticks} -> ${f.ticks}  cage ${pc(Math.min(f.cageShifted, f.cageExact), inc)} to ${pc(Math.max(f.cageShifted, f.cageExact), inc)} % of +${inc} (was ${pc(Math.min(of.cageShifted, of.cageExact), inc)} to ${pc(Math.max(of.cageShifted, of.cageExact), inc)} %)  ${f.name.replace(/\(.*$/, '').slice(0, 70)}`); } }
+    }
+  }
   out('\n   T-152 (perf/ann/<case>-<build>.json, --prof ticks every 250 microseconds), re-derived the same way:');
   for (const [cs] of CASES) { const c = JSON.parse(readFileSync(`${t152}/perf/ann/${cs}-c.json`, 'utf8')), n = JSON.parse(readFileSync(`${t152}/perf/ann/${cs}-n.json`, 'utf8')); const g = n.ticks.total - c.ticks.total;
     out(`   ${cs}: ticks E9c ${c.ticks.total}, E9n ${n.ticks.total}, gap ${g}; cage shifted ${cage(n.shifted)} to exact ${cage(n.exact)} = ${pc(cage(n.shifted), g)} to ${pc(cage(n.exact), g)} % of the gap, ${pc(cage(n.shifted), n.ticks.cxx)} to ${pc(cage(n.exact), n.ticks.cxx)} % of E9n C++; cage-add exact ${n.exact['cage-add']} (${pc(n.exact['cage-add'], g)} %), shifted ${n.shifted['cage-add']} (${pc(n.shifted['cage-add'], g)} %)`);

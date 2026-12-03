@@ -1,6 +1,7 @@
 // annotate-perf.mjs (T-188): T-152's annotate.mjs with Linux perf input in place of V8 --prof ticks. The
-// classification (REG ... classify(), CLASSES) is T-152's text unchanged; what changed: this header, the input
-// reader (two modes, below) and the LBR attribution after the tick attribution. A "tick" below is one perf sample.
+// classification (REG ... classify(), CLASSES) is T-152's text except one added stub rule (marked "T-188 fix",
+// 2026-12-04: stub jumps that T-152's rule classed `rest`); what changed besides: this header, the input reader (two
+// modes, below) and the LBR attribution after the tick attribution. A "tick" below is one perf sample.
 // Run (in ~/t188): node annotate-perf.mjs <cyc|lbr> <build-label> <node-binary> <nm.txt> <cage-offsets|none> <out-prefix> <file>...
 //   cyc  files are `perf script -F ip,dso -G` exports of `perf record -e cycles:u -c 500009` runs: one sample per
 //        line, "<ip> (<dso>)". Selection, classes and the exact / shifted attribution are T-152's.
@@ -257,6 +258,21 @@ function classify(s) {
     for (let q = t; q < Math.min(ins.length, t + 4); q++) {
       if (isJmp(ins[q])) { if (q > t && near(t, q - t, cageUse) ) { cls[q] = 'cage-stub'; stubBack.set(t, target(ins[q])); } break; }
       if (!['cage-tls', 'cage-add', 'spill', 'other-tls'].includes(cls[q])) break;
+    }
+  }
+  // T-188 fix (2026-12-04): the rule above misses stubs that follow a call (a noreturn call, not a jump), that are
+  // the fall-through of a `jne` check, or that start with the offset setup. Added rule: a block reached from an init
+  // check's conditional jump, taken side or fall-through, made only of cage-base instructions (offset setup, spill
+  // or reload, TLS read, add) with a cage use, ending in a jmp, is a stub. A fall-through that holds `call 0` (the
+  // never-taken init call) stops at the call and is no stub.
+  for (const i of checks) {
+    const j = i + 1;
+    for (const t of [target(ins[j]), j + 1]) {
+      if (t === null || t >= ins.length || stubBack.has(t)) continue;
+      for (let q = t; q < Math.min(ins.length, t + 6); q++) {
+        if (isJmp(ins[q])) { if (q > t && near(t, q - t, cageUse)) { cls[q] = 'cage-stub'; stubBack.set(t, target(ins[q])); } break; }
+        if (!['cage-tls', 'cage-add', 'cage-setup', 'spill'].includes(cls[q])) break;
+      }
     }
   }
   const zeroRegsUsed = new Set();

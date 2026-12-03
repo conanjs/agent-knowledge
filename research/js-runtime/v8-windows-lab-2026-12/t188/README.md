@@ -44,6 +44,7 @@ The cases are T-152's single-case scripts: `proto-one.mjs literal` (the `__proto
 | `scripts/annotate-perf.mjs` | T-152's `annotate.mjs` (classification unchanged) with a `perf script` reader and the LBR block attribution; its header explains both modes |
 | `scripts/compare-perf.mjs` | T-152's `compare.mjs` for one pair of results |
 | `scripts/summary.mjs` | Re-derives every quoted number; with T-152's folder as second argument it also re-derives T-152's shares and counters |
+| `scripts/audit-stubs.mjs` | Lists the `jmp`s after cage-base instructions that are not classed `cage-stub` in annotate's full listings (`audit-v1.txt`, `audit-v2.txt`) |
 | `scripts/proto-one.mjs`, `scripts/protect-one.mjs` | The case scripts, copied unchanged from `../t152/scripts/` |
 
 ## Archives (unpack in this folder: `tar -xzf <archive>`; paths are relative to this folder)

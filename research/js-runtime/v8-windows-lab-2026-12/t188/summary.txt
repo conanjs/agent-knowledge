@@ -61,74 +61,86 @@ slice E9n vs E9c: cycles +152 (+34.2 %), instructions +435 (+35.4 %), branches +
 
 == 4. cycles:u samples on cage-base sequences (ann/<case>-<build>[-r<round>].json, from perf/rec-*.ip.txt)
 literal (`__proto__` literal): samples E9c 29767 (C++ 28039, 94.2 %), E9n 44633 (C++ 43263, 96.9 %), ratio 1.50 (rounds 1.48/1.49/1.53), gap 14866, C++ gap 15224 = 102.4 % of the gap (rounds 102.9/102.4/101.9)
-   E9n cage-base sequences: shifted 5568 to exact 5905 samples = 12.9 to 13.6 % of E9n's C++ samples, 12.5 to 13.2 % of all E9n samples, 37.5 to 39.7 % of the gap
-   per round, share of that round's gap: exact 43.2/39.0/37.2 (range 37.2 to 43.2), shifted 38.0/37.7/36.8 (range 36.8 to 38.0); of E9n C++: exact 13.2 to 14.4, shifted 12.7 to 13.2; E9c control cage samples per round 0/0/0
-   E9n by class, exact: cage-tls 1707, cage-check 1694, cage-stub 333, cage-add 1119, cage-setup 987, cage-spill 64, cage-call 1
-   E9n by class, shifted: cage-tls 747, cage-check 2119, cage-stub 1309, cage-add 680, cage-setup 526, cage-spill 140, cage-call 47
-   cage-add: exact 1119 (7.5 % of the gap), shifted 680 (4.6 %); check + stub + TLS read + setup + spill: exact 4785 (32.2 %), shifted 4841 (32.6 %); call path 0 samples on 819 instructions; E9c cage 0, E9c other-tls+other-check 0
+   E9n cage-base sequences: shifted 6083 to exact 6102 samples = 14.1 to 14.1 % of E9n's C++ samples, 13.6 to 13.7 % of all E9n samples, 40.9 to 41.0 % of the gap
+   per round, share of that round's gap: exact 44.6/40.4/38.4 (range 38.4 to 44.6), shifted 41.6/41.2/40.1 (range 40.1 to 41.6); of E9n C++: exact 13.7 to 14.9, shifted 13.8 to 14.4; E9c control cage samples per round 0/0/0
+   E9n by class, exact: cage-tls 1707, cage-check 1694, cage-stub 530, cage-add 1119, cage-setup 987, cage-spill 64, cage-call 1
+   E9n by class, shifted: cage-tls 747, cage-check 2119, cage-stub 1824, cage-add 680, cage-setup 526, cage-spill 140, cage-call 47
+   cage-add: exact 1119 (7.5 % of the gap), shifted 680 (4.6 %); check + stub + TLS read + setup + spill: exact 4982 (33.5 %), shifted 5356 (36.0 %); call path 0 samples on 819 instructions; E9c cage 0, E9c other-tls+other-check 0
    selected functions: E9c 30 cover 95.2 %, E9n 30 cover 95.3 %
-   rest of the gap: functions selected in both builds 26: E9c 25230, E9n 36749, difference 11519 (77.5 % of the gap), of which cage 5161 to 5383, other instructions 6136 to 6358 (41.3 to 42.8 % of the gap); E9n-only functions 4: 4470 (cage 522); E9c-only 4: 1454; net 3016 (20.3 %); C++ outside the selections 1355 -> 2044 (4.6 %); not C++ 1728 -> 1370 (-2.4 %)
+   rest of the gap: functions selected in both builds 26: E9c 25230, E9n 36749, difference 11519 (77.5 % of the gap), of which cage 5676 to 5580, other instructions 5939 to 5843 (40.0 to 39.3 % of the gap); E9n-only functions 4: 4470 (cage 522); E9c-only 4: 1454; net 3016 (20.3 %); C++ outside the selections 1355 -> 2044 (4.6 %); not C++ 1728 -> 1370 (-2.4 %)
    per function (E9c -> E9n samples, cage on E9n shifted to exact, as a share of the function's increase):
        3102 ->   4378  cage   320 to   393 = 25.1 to 30.8 % of +1276  v8::internal::MapUpdater::FindTargetMap
-       1928 ->   4225  cage  1705 to  1815 = 74.2 to 79.0 % of +2297  v8::internal::Map::EquivalentToForTransition
-       1766 ->   2943  cage   337 to   390 = 28.6 to 33.1 % of +1177  v8::internal::JSObject::SetPrototype
+       1928 ->   4225  cage  1797 to  1827 = 78.2 to 79.5 % of +2297  v8::internal::Map::EquivalentToForTransition
+       1766 ->   2943  cage   431 to   395 = 33.6 to 36.6 % of +1177  v8::internal::JSObject::SetPrototype
        1532 ->   2118  cage   142 to   102 = 17.4 to 24.2 % of +586  v8::internal::MapUpdater::FindRootMap
        1555 ->   2073  cage   295 to   279 = 53.9 to 56.9 % of +518  v8::internal::TransitionsAccessor::GetPrototypeTransition
           - ->   1848  cage   117 to     3  v8::internal::{anon}::MigrateFastToFast
-       1119 ->   1810  cage   464 to   369 = 53.4 to 67.1 % of +691  v8::internal::PrototypeIterator::Advance
-       1343 ->   1741  cage    54 to    58 = 13.6 to 14.6 % of +398  v8::internal::MapUpdater::MapUpdater
+       1119 ->   1810  cage   569 to   374 = 54.1 to 82.3 % of +691  v8::internal::PrototypeIterator::Advance
+       1343 ->   1741  cage    54 to    63 = 13.6 to 15.8 % of +398  v8::internal::MapUpdater::MapUpdater
        1197 ->   1485  cage   148 to   213 = 51.4 to 74.0 % of +288  v8::internal::MapUpdater::GeneralizeField
        1615 ->   1483  cage     0 to     0  absl::Mutex::Unlock
        1598 ->   1430  cage     0 to     0  absl::Mutex::Lock
-       1327 ->   1376  cage   115 to   124 = 234.7 to 253.1 % of +49  v8::internal::JSObject::MigrateToMap
-        863 ->   1321  cage    81 to    84 = 17.7 to 18.3 % of +458  v8::internal::Map::InstancesNeedRewriting
-        300 ->   1175  cage   190 to   259 = 21.7 to 29.6 % of +875  v8::internal::Isolate::UpdateStringWrapperToPrimitiveProtectorOnSetPrototype
+       1327 ->   1376  cage   115 to   174 = 234.7 to 355.1 % of +49  v8::internal::JSObject::MigrateToMap
+        863 ->   1321  cage    98 to    91 = 19.9 to 21.4 % of +458  v8::internal::Map::InstancesNeedRewriting
+        300 ->   1175  cage   230 to   260 = 26.3 to 29.7 % of +875  v8::internal::Isolate::UpdateStringWrapperToPrimitiveProtectorOnSetPrototype
 spo (`Object.setPrototypeOf`): samples E9c 34105 (C++ 31608, 92.7 %), E9n 48059 (C++ 45762, 95.2 %), ratio 1.41 (rounds 1.43/1.43/1.37), gap 13954, C++ gap 14154 = 101.4 % of the gap (rounds 103.5/99.8/100.9)
-   E9n cage-base sequences: shifted 5821 to exact 6219 samples = 12.7 to 13.6 % of E9n's C++ samples, 12.1 to 12.9 % of all E9n samples, 41.7 to 44.6 % of the gap
-   per round, share of that round's gap: exact 44.3/42.2/47.5 (range 42.2 to 47.5), shifted 41.1/41.1/43.1 (range 41.1 to 43.1); of E9n C++: exact 13.4 to 13.9, shifted 12.3 to 13.0; E9c control cage samples per round 0/0/0
-   E9n by class, exact: cage-tls 1841, cage-check 1879, cage-stub 304, cage-add 1134, cage-setup 988, cage-spill 70, cage-call 3
-   E9n by class, shifted: cage-tls 740, cage-check 2156, cage-stub 1394, cage-add 708, cage-setup 656, cage-spill 114, cage-call 53
-   cage-add: exact 1134 (8.1 % of the gap), shifted 708 (5.1 %); check + stub + TLS read + setup + spill: exact 5082 (36.4 %), shifted 5060 (36.3 %); call path 0 samples on 819 instructions; E9c cage 0, E9c other-tls+other-check 0
+   E9n cage-base sequences: shifted 6323 to exact 6410 samples = 13.8 to 14.0 % of E9n's C++ samples, 13.2 to 13.3 % of all E9n samples, 45.3 to 45.9 % of the gap
+   per round, share of that round's gap: exact 45.8/43.4/48.9 (range 43.4 to 48.9), shifted 44.6/44.4/47.1 (range 44.4 to 47.1); of E9n C++: exact 13.7 to 14.4, shifted 13.4 to 14.1; E9c control cage samples per round 0/0/0
+   E9n by class, exact: cage-tls 1841, cage-check 1879, cage-stub 495, cage-add 1134, cage-setup 988, cage-spill 70, cage-call 3
+   E9n by class, shifted: cage-tls 740, cage-check 2156, cage-stub 1896, cage-add 708, cage-setup 656, cage-spill 114, cage-call 53
+   cage-add: exact 1134 (8.1 % of the gap), shifted 708 (5.1 %); check + stub + TLS read + setup + spill: exact 5273 (37.8 %), shifted 5562 (39.9 %); call path 0 samples on 819 instructions; E9c cage 0, E9c other-tls+other-check 0
    selected functions: E9c 30 cover 95.3 %, E9n 30 cover 95.8 %
-   rest of the gap: functions selected in both builds 26: E9c 28550, E9n 39650, difference 11100 (79.5 % of the gap), of which cage 5416 to 5810, other instructions 5290 to 5684 (37.9 to 40.7 % of the gap); E9n-only functions 4: 4197 (cage 409); E9c-only 4: 1587; net 2610 (18.7 %); C++ outside the selections 1471 -> 1915 (3.2 %); not C++ 2497 -> 2297 (-1.4 %)
+   rest of the gap: functions selected in both builds 26: E9c 28550, E9n 39650, difference 11100 (79.5 % of the gap), of which cage 5918 to 6001, other instructions 5099 to 5182 (36.5 to 37.1 % of the gap); E9n-only functions 4: 4197 (cage 409); E9c-only 4: 1587; net 2610 (18.7 %); C++ outside the selections 1471 -> 1915 (3.2 %); not C++ 2497 -> 2297 (-1.4 %)
    per function (E9c -> E9n samples, cage on E9n shifted to exact, as a share of the function's increase):
-       1947 ->   4547  cage  1726 to  1967 = 66.4 to 75.7 % of +2600  v8::internal::Map::EquivalentToForTransition
+       1947 ->   4547  cage  1830 to  1981 = 70.4 to 76.2 % of +2600  v8::internal::Map::EquivalentToForTransition
        3254 ->   4484  cage   266 to   412 = 21.6 to 33.5 % of +1230  v8::internal::MapUpdater::FindTargetMap
-       2428 ->   3678  cage   516 to   314 = 25.1 to 41.3 % of +1250  v8::internal::JSObject::SetPrototype
-       2267 ->   3156  cage   607 to   834 = 68.3 to 93.8 % of +889  v8::internal::PrototypeIterator::Advance
+       2428 ->   3678  cage   605 to   319 = 25.5 to 48.4 % of +1250  v8::internal::JSObject::SetPrototype
+       2267 ->   3156  cage   705 to   843 = 79.3 to 94.8 % of +889  v8::internal::PrototypeIterator::Advance
        1573 ->   2121  cage   131 to    91 = 16.6 to 23.9 % of +548  v8::internal::MapUpdater::FindRootMap
        1617 ->   1954  cage   321 to   277 = 82.2 to 95.3 % of +337  v8::internal::TransitionsAccessor::GetPrototypeTransition
-       1202 ->   1868  cage    50 to    55 = 7.5 to 8.3 % of +666  v8::internal::MapUpdater::MapUpdater
+       1202 ->   1868  cage    52 to    55 = 7.8 to 8.3 % of +666  v8::internal::MapUpdater::MapUpdater
           - ->   1764  cage    88 to     7  v8::internal::{anon}::MigrateFastToFast
        1311 ->   1533  cage   135 to   183 = 60.8 to 82.4 % of +222  v8::internal::MapUpdater::GeneralizeField
-       1588 ->   1461  cage   115 to   116  v8::internal::JSObject::MigrateToMap
+       1588 ->   1461  cage   115 to   173  v8::internal::JSObject::MigrateToMap
        1773 ->   1423  cage     0 to     0  absl::Mutex::Unlock
        1801 ->   1417  cage     0 to     0  absl::Mutex::Lock
-        751 ->   1361  cage   130 to   144 = 21.3 to 23.6 % of +610  v8::internal::Map::NumberOfFields
-        970 ->   1276  cage    87 to   100 = 28.4 to 32.7 % of +306  v8::internal::Map::InstancesNeedRewriting
+        751 ->   1361  cage   158 to   165 = 25.9 to 27.0 % of +610  v8::internal::Map::NumberOfFields
+        970 ->   1276  cage    90 to   119 = 29.4 to 38.9 % of +306  v8::internal::Map::InstancesNeedRewriting
 slice (`a.slice()` with the patch): samples E9c 24611 (C++ 20201, 82.1 %), E9n 35560 (C++ 30222, 85.0 %), ratio 1.44 (rounds 1.46/1.42/1.46), gap 10949, C++ gap 10021 = 91.5 % of the gap (rounds 89.2/95.2/90.5)
-   E9n cage-base sequences: shifted 3100 to exact 3368 samples = 10.3 to 11.1 % of E9n's C++ samples, 8.7 to 9.5 % of all E9n samples, 28.3 to 30.8 % of the gap
-   per round, share of that round's gap: exact 30.6/31.7/30.0 (range 30.0 to 31.7), shifted 28.6/28.1/28.2 (range 28.1 to 28.6); of E9n C++: exact 11.0 to 11.3, shifted 9.8 to 10.6; E9c control cage samples per round 0/0/0
-   E9n by class, exact: cage-tls 623, cage-check 865, cage-stub 18, cage-add 288, cage-setup 1388, cage-call 186
-   E9n by class, shifted: cage-tls 340, cage-check 981, cage-stub 507, cage-add 219, cage-setup 697, cage-call 356
-   cage-add: exact 288 (2.6 % of the gap), shifted 219 (2.0 %); check + stub + TLS read + setup + spill: exact 2894 (26.4 %), shifted 2525 (23.1 %); call path 0 samples on 708 instructions; E9c cage 0, E9c other-tls+other-check 0
+   E9n cage-base sequences: shifted 3471 to exact 3528 samples = 11.5 to 11.7 % of E9n's C++ samples, 9.8 to 9.9 % of all E9n samples, 31.7 to 32.2 % of the gap
+   per round, share of that round's gap: exact 32.4/33.0/31.3 (range 31.3 to 33.0), shifted 32.1/31.2/31.8 (range 31.2 to 32.1); of E9n C++: exact 11.5 to 12.0, shifted 10.9 to 11.8; E9c control cage samples per round 0/0/0
+   E9n by class, exact: cage-tls 623, cage-check 865, cage-stub 178, cage-add 288, cage-setup 1388, cage-call 186
+   E9n by class, shifted: cage-tls 340, cage-check 981, cage-stub 878, cage-add 219, cage-setup 697, cage-call 356
+   cage-add: exact 288 (2.6 % of the gap), shifted 219 (2.0 %); check + stub + TLS read + setup + spill: exact 3054 (27.9 %), shifted 2896 (26.4 %); call path 0 samples on 708 instructions; E9c cage 0, E9c other-tls+other-check 0
    selected functions: E9c 26 cover 95.5 %, E9n 26 cover 96.0 %
-   rest of the gap: functions selected in both builds 23: E9c 18759, E9n 26338, difference 7579 (69.2 % of the gap), of which cage 2451 to 2693, other instructions 4886 to 5128 (44.6 to 46.8 % of the gap); E9n-only functions 3: 2666 (cage 675); E9c-only 3: 524; net 2142 (19.6 %); C++ outside the selections 918 -> 1218 (2.7 %); not C++ 4410 -> 5338 (8.5 %)
+   rest of the gap: functions selected in both builds 23: E9c 18759, E9n 26338, difference 7579 (69.2 % of the gap), of which cage 2822 to 2853, other instructions 4726 to 4757 (43.2 to 43.4 % of the gap); E9n-only functions 3: 2666 (cage 675); E9c-only 3: 524; net 2142 (19.6 %); C++ outside the selections 918 -> 1218 (2.7 %); not C++ 4410 -> 5338 (8.5 %)
    per function (E9c -> E9n samples, cage on E9n shifted to exact, as a share of the function's increase):
-       1895 ->   3324  cage   212 to   416 = 14.8 to 29.1 % of +1429  v8::internal::JSObject::AddDataElement
+       1895 ->   3324  cage   263 to   418 = 18.4 to 29.3 % of +1429  v8::internal::JSObject::AddDataElement
        2120 ->   2670  cage   216 to   272 = 39.3 to 49.5 % of +550  v8::internal::LookupIterator::State v8::internal::LookupIterator::LookupInRegularHolder<tr
        1455 ->   2174  cage   292 to   149 = 20.7 to 40.6 % of +719  v8::internal::Object::AddDataProperty
-       1572 ->   1892  cage   302 to   268 = 83.8 to 94.4 % of +320  void v8::internal::LookupIterator::Start<true>
+       1572 ->   1892  cage   378 to   298 = 93.1 to 118.1 % of +320  void v8::internal::LookupIterator::Start<true>
        1427 ->   1858  cage   489 to   315 = 73.1 to 113.5 % of +431  v8::internal::Runtime_GetProperty
-        648 ->   1532  cage     8 to   142 = 0.9 to 16.1 % of +884  v8::internal::LookupIterator::FetchValue
+        648 ->   1532  cage    59 to   142 = 6.7 to 16.1 % of +884  v8::internal::LookupIterator::FetchValue
           - ->   1394  cage     0 to     0  v8::internal::LookupIterator::LookupIterator
-        927 ->   1193  cage   273 to   232 = 87.2 to 102.6 % of +266  v8::internal::{anon}::ElementsAccessorBase<v8::internal::{anon}::FastHoleySmiElementsAcces
+        927 ->   1193  cage   340 to   237 = 89.1 to 127.8 % of +266  v8::internal::{anon}::ElementsAccessorBase<v8::internal::{anon}::FastHoleySmiElementsAcces
         426 ->    995  cage     1 to     1 = 0.2 to 0.2 % of +569  v8::internal::PropertyKey::PropertyKey<v8::internal::Object, v8::internal::DirectHandle>
        1307 ->    939  cage     0 to     0  v8::internal::JSObject::CreateDataProperty
         427 ->    925  cage    89 to   211 = 17.9 to 42.4 % of +498  v8::internal::{anon}::ElementsAccessorBase<v8::internal::{anon}::FastHoleyNonextensibleObj
-        487 ->    875  cage    96 to   190 = 24.7 to 49.0 % of +388  v8::internal::JSObject::IsExtensible
-        632 ->    843  cage    92 to   134 = 43.6 to 63.5 % of +211  v8::internal::JSObject::EnsureWritableFastElements
-        503 ->    839  cage   117 to     2 = 0.6 to 34.8 % of +336  v8::internal::{anon}::ElementsAccessorBase<v8::internal::{anon}::FastPackedNonextensibleOb
+        487 ->    875  cage   108 to   191 = 27.8 to 49.2 % of +388  v8::internal::JSObject::IsExtensible
+        632 ->    843  cage   143 to   154 = 67.8 to 73.0 % of +211  v8::internal::JSObject::EnsureWritableFastElements
+        503 ->    839  cage   118 to    60 = 17.9 to 35.1 % of +336  v8::internal::{anon}::ElementsAccessorBase<v8::internal::{anon}::FastPackedNonextensibleOb
+
+   T-152 recheck (t152-recheck/fixed/<case>-<build>.json: T-152's annotate.mjs with T-188's stub fix, on T-152's --prof logs):
+   literal: cage shifted 2714 to exact 2791 = 40.5 to 41.7 % of the gap 6699 (was 37.0 to 39.9 %), 14.2 to 14.6 % of E9n C++ (was 13.0 to 14.0 %); cage-stub exact 249 (was 133), shifted 808 (was 574); cage-add exact 448 (6.7 %), shifted 316 (4.7 %)
+      1337 -> 2061  cage 20.0 to 26.7 % of +724 (was 20.0 to 26.7 %)  v8::internal::MapUpdater::FindTargetMap
+      801 -> 1980  cage 61.7 to 76.5 % of +1179 (was 58.5 to 76.0 %)  v8::internal::Map::EquivalentToForTransition
+      769 -> 1290  cage 33.0 to 35.3 % of +521 (was 24.8 to 35.1 %)  v8::internal::JSObject::SetPrototype
+      675 -> 989  cage 16.2 to 24.2 % of +314 (was 16.2 to 24.2 %)  v8::internal::MapUpdater::FindRootMap
+      713 -> 898  cage 74.1 to 82.2 % of +185 (was 74.1 to 82.2 %)  v8::internal::TransitionsAccessor::GetPrototypeTransition
+      509 -> 826  cage 62.1 to 91.8 % of +317 (was 61.2 to 75.4 %)  v8::internal::PrototypeIterator::Advance
+      595 -> 685  cage 26.7 to 30.0 % of +90 (was 25.6 to 26.7 %)  v8::internal::MapUpdater::MapUpdater
+   spo: cage shifted 2768 to exact 2721 = 43.0 to 42.3 % of the gap 6433 (was 39.3 to 40.9 %), 13.6 to 13.4 % of E9n C++ (was 12.5 to 13.0 %); cage-stub exact 206 (was 114), shifted 891 (was 654); cage-add exact 507 (7.9 %), shifted 284 (4.4 %)
+   slice: cage shifted 1578 to exact 1585 = 31.1 to 31.3 % of the gap 5071 (was 27.7 to 29.4 %), 11.4 to 11.5 % of E9n C++ (was 10.2 to 10.8 %); cage-stub exact 98 (was 2), shifted 407 (was 233); cage-add exact 174 (3.4 %), shifted 84 (1.7 %)
 
    T-152 (perf/ann/<case>-<build>.json, --prof ticks every 250 microseconds), re-derived the same way:
    literal: ticks E9c 13251, E9n 19950, gap 6699; cage shifted 2480 to exact 2675 = 37.0 to 39.9 % of the gap, 13.0 to 14.0 % of E9n C++; cage-add exact 448 (6.7 %), shifted 316 (4.7 %)
@@ -146,76 +158,76 @@ slice (`a.slice()` with the patch): samples E9c 24611 (C++ 20201, 82.1 %), E9n 3
    (E9n - E9c cycles) per object from the counters (set a, section 3).
 literal (`__proto__` literal): E9c 7305 samples, 226451 blocks; E9n 11370 samples, 352456 blocks
    share of time (weighted): C++ E9c 94.2 %, E9n 96.9 %; selected functions E9c 90.0 %, E9n 92.4 %; left out as not one straight line E9c 0.1 %, E9n 0.3 %
-   E9n time on cage-base sequences: split 17.3 %, only (stub blocks) 5.1 %, any 48.3 %; E9c control: split 0.0 %, any 0.0 %
-   as a share of the gap (x 3.00, rec samples): split 51.8 %, only 15.2 %, any 144.9 %; (x 2.90, counters): split 50.1 %, only 14.7 %, any 139.9 %
-   per round (E9n): split 17.7/16.8/17.3 % of time, only 5.2/5.0/5.0, any 49.7/47.1/48.1; as a share of that round's gap (x the round's rec ratio 3.10/3.04/2.88): split 49.8 to 54.8 %, only 14.4 to 16.1 %, any 138.4 to 154.0 %
-   by class (split; share of the gap with the counters' ratio): cage-tls 10.2 %, cage-check 20.8 %, cage-stub 5.9 %, cage-add 6.3 %, cage-setup 5.8 %, cage-spill 1.0 %, cage-call 0.1 %; add 6.3 % against check + stub + TLS read 36.9 %
-   cycles per object (counters): E9c 530.4, E9n 809.6, extra 279.2; on cage-base sequences split 139.8, only 40.9, any 390.7
-   instructions per cycle in the selected functions' blocks: E9c 3.10, E9n 2.79 (counters, whole process: E9c 2.94, E9n 2.73); cage-base instructions 0.503 per cycle of all time (rounds 0.525/0.485/0.500) x 809.6 cycles = about 407 per object, against +653 instructions per object E9n - E9c (62.4 %); by class per object: cage-tls 68, cage-check 191, cage-stub 33, cage-add 60, cage-setup 46, cage-spill 8, cage-call 1
-   taken branches per cycle: LBR (weighted) E9c 0.333, E9n 0.402; counters (set c, per object) E9c 0.316, E9n 0.389; E9n taken branches ending in a cage-base instruction 38.9 % of all (rounds 39.2/38.7/38.8): cage-check 28.5 %, cage-stub 10.0 %, cage-call 0.4 %; x 313.1 taken branches per object = about 122 per object, against +147.1 taken branches E9n - E9c (82.8 %)
-   the cage-base instructions per object (407) at E9c's whole-process IPC (2.94) take 138.3 cycles = 49.5 % of the extra cycles; at E9n's (2.73) 148.9 = 53.3 %
-   raw block-cycle sums, for comparison (biased toward windows of slow blocks): split 11.5 %, only 3.0 %, any 34.9 % of E9n block cycles; stub blocks ran 36430 times, 1.10 cycles each; blocks holding call-path instructions ran 0 times; blocks left out as not one straight line 1048 runs
+   E9n time on cage-base sequences: split 18.1 %, only (stub blocks) 7.1 %, any 48.3 %; E9c control: split 0.0 %, any 0.0 %
+   as a share of the gap (x 3.00, rec samples): split 54.2 %, only 21.4 %, any 144.9 %; (x 2.90, counters): split 52.3 %, only 20.7 %, any 139.9 %
+   per round (E9n): split 18.5/17.6/18.1 % of time, only 7.3/7.0/7.1, any 49.7/47.1/48.1; as a share of that round's gap (x the round's rec ratio 3.10/3.04/2.88): split 52.1 to 57.3 %, only 20.3 to 22.6 %, any 138.4 to 154.0 %
+   by class (split; share of the gap with the counters' ratio): cage-tls 10.2 %, cage-check 20.8 %, cage-stub 8.2 %, cage-add 6.3 %, cage-setup 5.8 %, cage-spill 1.0 %, cage-call 0.1 %; add 6.3 % against check + stub + TLS read 39.2 %
+   cycles per object (counters): E9c 530.4, E9n 809.6, extra 279.2; on cage-base sequences split 146.1, only 57.7, any 390.7
+   instructions per cycle in the selected functions' blocks: E9c 3.10, E9n 2.79 (counters, whole process: E9c 2.94, E9n 2.73); cage-base instructions 0.526 per cycle of all time (rounds 0.549/0.507/0.523) x 809.6 cycles = about 426 per object, against +653 instructions per object E9n - E9c (65.2 %); by class per object: cage-tls 68, cage-check 191, cage-stub 51, cage-add 60, cage-setup 46, cage-spill 8, cage-call 1
+   taken branches per cycle: LBR (weighted) E9c 0.333, E9n 0.402; counters (set c, per object) E9c 0.316, E9n 0.389; E9n taken branches ending in a cage-base instruction 44.6 % of all (rounds 44.9/44.4/44.5): cage-check 28.5 %, cage-stub 15.7 %, cage-call 0.4 %; x 313.1 taken branches per object = about 140 per object, against +147.1 taken branches E9n - E9c (95.0 %)
+   the cage-base instructions per object (426) at E9c's whole-process IPC (2.94) take 144.6 cycles = 51.8 % of the extra cycles; at E9n's (2.73) 155.7 = 55.8 %
+   raw block-cycle sums, for comparison (biased toward windows of slow blocks): split 12.1 %, only 4.5 %, any 34.9 % of E9n block cycles; stub blocks ran 53612 times, 1.10 cycles each; blocks holding call-path instructions ran 0 times; blocks left out as not one straight line 1048 runs
    per function (rec-sample units: share of time x 29767 E9c and 44633 E9n rec samples; E9c -> E9n, cage split / only / any of the E9n time in the function, cage split as a share of the function's increase):
-       1887 ->   5790  cage 42.7 / 22.9 / 66.2 %; split 2471 of +3904 = 63.3 %  v8::internal::Map::EquivalentToForTransition
+       1887 ->   5790  cage 43.9 / 24.7 / 66.2 %; split 2541 of +3904 = 65.1 %  v8::internal::Map::EquivalentToForTransition
        2924 ->   4043  cage 10.5 / 4.4 / 61.0 %; split 426 of +1119 = 38.0 %  v8::internal::MapUpdater::FindTargetMap
-       1641 ->   2378  cage 13.2 / 4.5 / 27.8 %; split 315 of +737 = 42.7 %  v8::internal::JSObject::SetPrototype
+       1641 ->   2378  cage 14.5 / 7.5 / 27.8 %; split 345 of +737 = 46.8 %  v8::internal::JSObject::SetPrototype
        1434 ->   2238  cage 10.2 / 5.2 / 49.8 %; split 228 of +804 = 28.4 %  v8::internal::MapUpdater::FindRootMap
-       1428 ->   2058  cage 28.5 / 5.7 / 47.6 %; split 586 of +630 = 93.0 %  v8::internal::PrototypeIterator::Advance
+       1428 ->   2058  cage 30.4 / 11.6 / 47.6 %; split 626 of +630 = 99.4 %  v8::internal::PrototypeIterator::Advance
           - ->   1950  cage 5.8 / 0.0 / 25.3 %  v8::internal::{anon}::MigrateFastToFast
        1613 ->   1725  cage 15.7 / 0.0 / 48.0 %; split 271 of +112 = 241.7 %  v8::internal::TransitionsAccessor::GetPrototypeTransition
-       1156 ->   1514  cage 12.4 / 0.0 / 99.0 %; split 187 of +358 = 52.3 %  v8::internal::MapUpdater::MapUpdater
-        847 ->   1510  cage 9.0 / 0.0 / 31.5 %; split 136 of +663 = 20.6 %  v8::internal::Map::InstancesNeedRewriting
+       1156 ->   1514  cage 13.6 / 3.8 / 99.0 %; split 207 of +358 = 57.6 %  v8::internal::MapUpdater::MapUpdater
+        847 ->   1510  cage 10.6 / 4.7 / 31.5 %; split 160 of +663 = 24.1 %  v8::internal::Map::InstancesNeedRewriting
        1098 ->   1509  cage 16.7 / 0.0 / 65.5 %; split 252 of +411 = 61.2 %  v8::internal::MapUpdater::GeneralizeField
-        709 ->   1497  cage 15.8 / 0.0 / 99.5 %; split 237 of +788 = 30.1 %  v8::internal::Map::NumberOfFields
-       1539 ->   1354  cage 12.1 / 3.9 / 39.1 %  v8::internal::JSObject::MigrateToMap
-   the gap of 14866 rec samples: functions selected in both builds 26: +11653 (78.4 %), of which cage split 6916 (46.5 %) and other instructions 4736 (31.9 %); E9n-only functions 4: 4521 (cage 790), E9c-only 5: 1719, net 2802 (18.9 %); everything outside the selections 2972 -> 3383 (2.8 %)
+        709 ->   1497  cage 18.8 / 9.1 / 99.5 %; split 282 of +788 = 35.8 %  v8::internal::Map::NumberOfFields
+       1539 ->   1354  cage 13.3 / 7.7 / 39.1 %  v8::internal::JSObject::MigrateToMap
+   the gap of 14866 rec samples: functions selected in both builds 26: +11653 (78.4 %), of which cage split 7267 (48.9 %) and other instructions 4386 (29.5 %); E9n-only functions 4: 4521 (cage 790), E9c-only 5: 1719, net 2802 (18.9 %); everything outside the selections 2972 -> 3383 (2.8 %)
 spo (`Object.setPrototypeOf`): E9c 7815 samples, 242256 blocks; E9n 11942 samples, 370186 blocks
    share of time (weighted): C++ E9c 91.8 %, E9n 95.5 %; selected functions E9c 87.3 %, E9n 91.2 %; left out as not one straight line E9c 0.1 %, E9n 0.3 %
-   E9n time on cage-base sequences: split 17.6 %, only (stub blocks) 5.1 %, any 47.6 %; E9c control: split 0.0 %, any 0.0 %
-   as a share of the gap (x 3.44, rec samples): split 60.5 %, only 17.7 %, any 164.1 %; (x 2.84, counters): split 49.9 %, only 14.6 %, any 135.4 %
-   per round (E9n): split 17.6/17.4/17.8 % of time, only 5.1/5.1/5.2, any 47.4/47.7/47.9; as a share of that round's gap (x the round's rec ratio 3.33/3.34/3.68): split 58.1 to 65.4 %, only 16.9 to 19.2 %, any 157.8 to 176.4 %
-   by class (split; share of the gap with the counters' ratio): cage-tls 10.5 %, cage-check 20.6 %, cage-stub 5.9 %, cage-add 6.2 %, cage-setup 5.7 %, cage-spill 0.9 %, cage-call 0.1 %; add 6.2 % against check + stub + TLS read 37.0 %
-   cycles per object (counters): E9c 558.8, E9n 862.2, extra 303.4; on cage-base sequences split 151.5, only 44.3, any 410.8
-   instructions per cycle in the selected functions' blocks: E9c 3.09, E9n 2.80 (counters, whole process: E9c 3.00, E9n 2.74); cage-base instructions 0.511 per cycle of all time (rounds 0.507/0.507/0.518) x 862.2 cycles = about 440 per object, against +686 instructions per object E9n - E9c (64.2 %); by class per object: cage-tls 74, cage-check 208, cage-stub 36, cage-add 63, cage-setup 51, cage-spill 8, cage-call 1
-   taken branches per cycle: LBR (weighted) E9c 0.329, E9n 0.408; counters (set c, per object) E9c 0.314, E9n 0.387; E9n taken branches ending in a cage-base instruction 39.4 % of all (rounds 39.2/39.2/39.6): cage-check 28.8 %, cage-stub 10.2 %, cage-call 0.4 %; x 334.1 taken branches per object = about 132 per object, against +157.0 taken branches E9n - E9c (83.8 %)
-   the cage-base instructions per object (440) at E9c's whole-process IPC (3.00) take 147.0 cycles = 48.4 % of the extra cycles; at E9n's (2.74) 160.9 = 53.0 %
-   raw block-cycle sums, for comparison (biased toward windows of slow blocks): split 12.3 %, only 3.2 %, any 35.9 % of E9n block cycles; stub blocks ran 38602 times, 1.07 cycles each; blocks holding call-path instructions ran 0 times; blocks left out as not one straight line 1165 runs
+   E9n time on cage-base sequences: split 18.3 %, only (stub blocks) 7.2 %, any 47.6 %; E9c control: split 0.0 %, any 0.0 %
+   as a share of the gap (x 3.44, rec samples): split 63.2 %, only 24.7 %, any 164.1 %; (x 2.84, counters): split 52.1 %, only 20.4 %, any 135.4 %
+   per round (E9n): split 18.3/18.2/18.5 % of time, only 7.2/7.1/7.2, any 47.4/47.7/47.9; as a share of that round's gap (x the round's rec ratio 3.33/3.34/3.68): split 60.7 to 68.2 %, only 23.7 to 26.7 %, any 157.8 to 176.4 %
+   by class (split; share of the gap with the counters' ratio): cage-tls 10.5 %, cage-check 20.6 %, cage-stub 8.1 %, cage-add 6.2 %, cage-setup 5.7 %, cage-spill 0.9 %, cage-call 0.1 %; add 6.2 % against check + stub + TLS read 39.2 %
+   cycles per object (counters): E9c 558.8, E9n 862.2, extra 303.4; on cage-base sequences split 158.1, only 61.8, any 410.8
+   instructions per cycle in the selected functions' blocks: E9c 3.09, E9n 2.80 (counters, whole process: E9c 3.00, E9n 2.74); cage-base instructions 0.534 per cycle of all time (rounds 0.530/0.530/0.541) x 862.2 cycles = about 460 per object, against +686 instructions per object E9n - E9c (67.1 %); by class per object: cage-tls 74, cage-check 208, cage-stub 56, cage-add 63, cage-setup 51, cage-spill 8, cage-call 1
+   taken branches per cycle: LBR (weighted) E9c 0.329, E9n 0.408; counters (set c, per object) E9c 0.314, E9n 0.387; E9n taken branches ending in a cage-base instruction 44.9 % of all (rounds 44.8/44.8/45.2): cage-check 28.8 %, cage-stub 15.8 %, cage-call 0.4 %; x 334.1 taken branches per object = about 150 per object, against +157.0 taken branches E9n - E9c (95.6 %)
+   the cage-base instructions per object (460) at E9c's whole-process IPC (3.00) take 153.5 cycles = 50.6 % of the extra cycles; at E9n's (2.74) 168.0 = 55.4 %
+   raw block-cycle sums, for comparison (biased toward windows of slow blocks): split 12.9 %, only 4.7 %, any 35.9 % of E9n block cycles; stub blocks ran 56206 times, 1.08 cycles each; blocks holding call-path instructions ran 0 times; blocks left out as not one straight line 1165 runs
    per function (rec-sample units: share of time x 34105 E9c and 48059 E9n rec samples; E9c -> E9n, cage split / only / any of the E9n time in the function, cage split as a share of the function's increase):
-       2012 ->   5871  cage 43.3 / 23.7 / 66.4 %; split 2540 of +3858 = 65.8 %  v8::internal::Map::EquivalentToForTransition
+       2012 ->   5871  cage 44.6 / 25.6 / 66.4 %; split 2616 of +3858 = 67.8 %  v8::internal::Map::EquivalentToForTransition
        3293 ->   4031  cage 10.3 / 4.2 / 60.0 %; split 413 of +738 = 56.0 %  v8::internal::MapUpdater::FindTargetMap
-       2217 ->   3488  cage 17.7 / 5.5 / 36.9 %; split 618 of +1271 = 48.6 %  v8::internal::JSObject::SetPrototype
-       2171 ->   3151  cage 30.3 / 5.6 / 59.0 %; split 955 of +980 = 97.5 %  v8::internal::PrototypeIterator::Advance
+       2217 ->   3488  cage 18.9 / 8.3 / 36.9 %; split 658 of +1271 = 51.8 %  v8::internal::JSObject::SetPrototype
+       2171 ->   3151  cage 31.6 / 9.5 / 59.0 %; split 996 of +980 = 101.7 %  v8::internal::PrototypeIterator::Advance
        1528 ->   2358  cage 9.7 / 5.0 / 48.0 %; split 230 of +830 = 27.7 %  v8::internal::MapUpdater::FindRootMap
           - ->   2067  cage 5.5 / 0.0 / 23.9 %  v8::internal::{anon}::MigrateFastToFast
        1746 ->   1693  cage 15.6 / 0.0 / 48.0 %  v8::internal::TransitionsAccessor::GetPrototypeTransition
-        858 ->   1645  cage 8.3 / 0.0 / 29.0 %; split 136 of +787 = 17.3 %  v8::internal::Map::InstancesNeedRewriting
-        747 ->   1523  cage 15.5 / 0.0 / 99.4 %; split 236 of +776 = 30.4 %  v8::internal::Map::NumberOfFields
+        858 ->   1645  cage 9.8 / 4.5 / 29.0 %; split 161 of +787 = 20.4 %  v8::internal::Map::InstancesNeedRewriting
+        747 ->   1523  cage 18.6 / 9.3 / 99.4 %; split 283 of +776 = 36.5 %  v8::internal::Map::NumberOfFields
        1173 ->   1410  cage 17.0 / 0.0 / 65.2 %; split 239 of +236 = 101.2 %  v8::internal::MapUpdater::GeneralizeField
-       1248 ->   1385  cage 13.7 / 0.0 / 99.3 %; split 190 of +138 = 138.1 %  v8::internal::MapUpdater::MapUpdater
-       1611 ->   1375  cage 11.8 / 4.0 / 37.7 %  v8::internal::JSObject::MigrateToMap
-   the gap of 13954 rec samples: functions selected in both builds 26: +11224 (80.4 %), of which cage split 7677 (55.0 %) and other instructions 3547 (25.4 %); E9n-only functions 4: 4565 (cage 766), E9c-only 4: 1714, net 2851 (20.4 %); everything outside the selections 4327 -> 4207 (-0.9 %)
+       1248 ->   1385  cage 15.1 / 4.2 / 99.3 %; split 210 of +138 = 152.1 %  v8::internal::MapUpdater::MapUpdater
+       1611 ->   1375  cage 13.0 / 7.6 / 37.7 %  v8::internal::JSObject::MigrateToMap
+   the gap of 13954 rec samples: functions selected in both builds 26: +11224 (80.4 %), of which cage split 8048 (57.7 %) and other instructions 3176 (22.8 %); E9n-only functions 4: 4565 (cage 766), E9c-only 4: 1714, net 2851 (20.4 %); everything outside the selections 4327 -> 4207 (-0.9 %)
 slice (`a.slice()` with the patch): E9c 6118 samples, 189649 blocks; E9n 8877 samples, 275182 blocks
    share of time (weighted): C++ E9c 78.1 %, E9n 84.8 %; selected functions E9c 74.4 %, E9n 81.3 %; left out as not one straight line E9c 0.1 %, E9n 0.2 %
-   E9n time on cage-base sequences: split 13.0 %, only (stub blocks) 2.1 %, any 37.5 %; E9c control: split 0.0 %, any 0.0 %
-   as a share of the gap (x 3.25, rec samples): split 42.2 %, only 6.9 %, any 121.7 %; (x 3.93, counters): split 51.1 %, only 8.4 %, any 147.1 %
-   per round (E9n): split 12.9/13.4/12.8 % of time, only 2.1/2.2/2.1, any 37.1/38.4/36.9; as a share of that round's gap (x the round's rec ratio 3.20/3.38/3.17): split 40.6 to 45.2 %, only 6.8 to 7.3 %, any 117.2 to 129.8 %
-   by class (split; share of the gap with the counters' ratio): cage-tls 10.3 %, cage-check 20.9 %, cage-stub 3.0 %, cage-add 4.3 %, cage-setup 10.0 %, cage-call 2.7 %, cage-callpath 0.0 %; add 4.3 % against check + stub + TLS read 34.1 %
-   cycles per object (counters): E9c 443.5, E9n 595.0, extra 151.5; on cage-base sequences split 77.4, only 12.7, any 223.0
-   instructions per cycle in the selected functions' blocks: E9c 3.26, E9n 3.02 (counters, whole process: E9c 2.77, E9n 2.79); cage-base instructions 0.393 per cycle of all time (rounds 0.389/0.400/0.391) x 595.0 cycles = about 234 per object, against +435 instructions per object E9n - E9c (53.8 %); by class per object: cage-tls 41, cage-check 108, cage-stub 9, cage-add 19, cage-setup 50, cage-call 7, cage-callpath 0
-   taken branches per cycle: LBR (weighted) E9c 0.363, E9n 0.406; counters (set c, per object) E9c 0.330, E9n 0.396; E9n taken branches ending in a cage-base instruction 28.5 % of all (rounds 28.2/28.7/28.5): cage-check 22.0 %, cage-stub 3.7 %, cage-call 2.8 %; x 227.8 taken branches per object = about 65 per object, against +86.5 taken branches E9n - E9c (75.0 %)
-   the cage-base instructions per object (234) at E9c's whole-process IPC (2.77) take 84.6 cycles = 55.8 % of the extra cycles; at E9n's (2.79) 83.8 = 55.3 %
-   raw block-cycle sums, for comparison (biased toward windows of slow blocks): split 9.7 %, only 1.5 %, any 28.8 % of E9n block cycles; stub blocks ran 13178 times, 1.08 cycles each; blocks holding call-path instructions ran 2 times; blocks left out as not one straight line 592 runs
+   E9n time on cage-base sequences: split 13.7 %, only (stub blocks) 3.9 %, any 37.5 %; E9c control: split 0.0 %, any 0.0 %
+   as a share of the gap (x 3.25, rec samples): split 44.3 %, only 12.6 %, any 121.7 %; (x 3.93, counters): split 53.6 %, only 15.2 %, any 147.1 %
+   per round (E9n): split 13.5/14.0/13.4 % of time, only 3.8/3.9/3.8, any 37.1/38.4/36.9; as a share of that round's gap (x the round's rec ratio 3.20/3.38/3.17): split 42.6 to 47.4 %, only 12.2 to 13.3 %, any 117.2 to 129.8 %
+   by class (split; share of the gap with the counters' ratio): cage-tls 10.3 %, cage-check 20.9 %, cage-stub 5.5 %, cage-add 4.3 %, cage-setup 10.0 %, cage-call 2.7 %, cage-callpath 0.0 %; add 4.3 % against check + stub + TLS read 36.6 %
+   cycles per object (counters): E9c 443.5, E9n 595.0, extra 151.5; on cage-base sequences split 81.2, only 23.0, any 223.0
+   instructions per cycle in the selected functions' blocks: E9c 3.26, E9n 3.02 (counters, whole process: E9c 2.77, E9n 2.79); cage-base instructions 0.412 per cycle of all time (rounds 0.407/0.419/0.409) x 595.0 cycles = about 245 per object, against +435 instructions per object E9n - E9c (56.3 %); by class per object: cage-tls 41, cage-check 108, cage-stub 20, cage-add 19, cage-setup 50, cage-call 7, cage-callpath 0
+   taken branches per cycle: LBR (weighted) E9c 0.363, E9n 0.406; counters (set c, per object) E9c 0.330, E9n 0.396; E9n taken branches ending in a cage-base instruction 33.0 % of all (rounds 32.8/33.3/33.0): cage-check 22.0 %, cage-stub 8.3 %, cage-call 2.8 %; x 227.8 taken branches per object = about 75 per object, against +86.5 taken branches E9n - E9c (87.0 %)
+   the cage-base instructions per object (245) at E9c's whole-process IPC (2.77) take 88.6 cycles = 58.5 % of the extra cycles; at E9n's (2.79) 87.7 = 57.9 %
+   raw block-cycle sums, for comparison (biased toward windows of slow blocks): split 10.2 %, only 2.9 %, any 28.8 % of E9n block cycles; stub blocks ran 25392 times, 1.06 cycles each; blocks holding call-path instructions ran 2 times; blocks left out as not one straight line 592 runs
    per function (rec-sample units: share of time x 24611 E9c and 35560 E9n rec samples; E9c -> E9n, cage split / only / any of the E9n time in the function, cage split as a share of the function's increase):
-       2105 ->   3114  cage 14.9 / 0.0 / 68.7 %; split 465 of +1009 = 46.1 %  v8::internal::JSObject::AddDataElement
+       2105 ->   3114  cage 16.0 / 1.7 / 68.7 %; split 497 of +1009 = 49.3 %  v8::internal::JSObject::AddDataElement
        2047 ->   2935  cage 16.4 / 4.1 / 73.9 %; split 481 of +888 = 54.2 %  v8::internal::LookupIterator::State v8::internal::LookupIterator::LookupInRegula
        1349 ->   2316  cage 9.7 / 6.4 / 14.7 %; split 225 of +967 = 23.3 %  v8::internal::Object::AddDataProperty
        1555 ->   2139  cage 29.5 / 14.4 / 48.2 %; split 630 of +584 = 108.0 %  v8::internal::Runtime_GetProperty
-       1354 ->   2096  cage 18.3 / 0.0 / 39.1 %; split 384 of +742 = 51.7 %  void v8::internal::LookupIterator::Start<true>
-        778 ->   1793  cage 6.9 / 0.0 / 28.6 %; split 124 of +1014 = 12.3 %  v8::internal::LookupIterator::FetchValue
+       1354 ->   2096  cage 20.3 / 6.0 / 39.1 %; split 426 of +742 = 57.4 %  void v8::internal::LookupIterator::Start<true>
+        778 ->   1793  cage 9.0 / 4.1 / 28.6 %; split 161 of +1014 = 15.8 %  v8::internal::LookupIterator::FetchValue
           - ->   1453  cage 0.0 / 0.0 / 0.0 %  v8::internal::LookupIterator::LookupIterator
-        682 ->    965  cage 23.2 / 6.5 / 59.7 %; split 224 of +283 = 79.2 %  v8::internal::{anon}::ElementsAccessorBase<v8::internal::{anon}::FastHoleySmiEle
+        682 ->    965  cage 25.1 / 12.0 / 59.7 %; split 242 of +283 = 85.5 %  v8::internal::{anon}::ElementsAccessorBase<v8::internal::{anon}::FastHoleySmiEle
        1118 ->    954  cage 0.0 / 0.0 / 0.0 %  v8::internal::Runtime::GetObjectProperty
        1348 ->    938  cage 0.0 / 0.0 / 0.0 %  v8::internal::JSObject::CreateDataProperty
-        589 ->    903  cage 28.9 / 0.0 / 99.8 %; split 261 of +314 = 83.1 %  v8::internal::JSObject::IsExtensible
+        589 ->    903  cage 31.1 / 6.6 / 99.8 %; split 281 of +314 = 89.4 %  v8::internal::JSObject::IsExtensible
         352 ->    868  cage 0.0 / 0.0 / 0.0 %; split 0 of +516 = 0.0 %  v8::internal::PropertyKey::PropertyKey<v8::internal::Object, v8::internal::Direc
-   the gap of 10949 rec samples: functions selected in both builds 23: +8362 (76.4 %), of which cage split 3959 (36.2 %) and other instructions 4403 (40.2 %); E9n-only functions 3: 2751 (cage 664), E9c-only 3: 526, net 2225 (20.3 %); everything outside the selections 6301 -> 6662 (3.3 %)
+   the gap of 10949 rec samples: functions selected in both builds 23: +8362 (76.4 %), of which cage split 4190 (38.3 %) and other instructions 4173 (38.1 %); E9n-only functions 3: 2751 (cage 664), E9c-only 3: 526, net 2225 (20.3 %); everything outside the selections 6301 -> 6662 (3.3 %)
