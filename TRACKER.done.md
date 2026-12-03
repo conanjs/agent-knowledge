@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-150 JS/V8: re-synthesize the best-practice docs derived from the updated V8 deep dives
+- status: done
+- priority: normal
+- next: Clear the DD-4 warnings, for example javascript/best-practices/browser-rendering-and-interaction.md, measuring-performance.md and functions-and-optimization.md. One example to fix: "a hidden tab's code ran slower from the script's fourth task on" holds on macOS only.
+- from: 2026-12-02
+- closed: 2026-12-03 · Re-synthesized on 2026-12-03 against the deep dives at 3e0467e (Windows x64 2026-12-02, E7w 2026-12-03): browser-rendering-and-interaction, measuring-performance, functions-and-optimization, memory-and-garbage-collection, nodejs-heap-limits-and-containers, nodejs-startup, numbers-and-arrays, objects-and-shapes, strings-and-collections; the hidden-tab fourth-task claim now names macOS and gives the Windows Chrome 158 results. The 14 DD-4 warnings clear only when the deep dives' synthesized-into dates are bumped (T-167), which this run was not allowed to do.
+
 ### T-19 dotnet: run the Windows-only checks
 - status: done
 - priority: low
