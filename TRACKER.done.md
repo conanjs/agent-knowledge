@@ -4,6 +4,27 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-142 Deno KB: Docker images and continuous integration doc
+- status: done
+- priority: normal
+- next: Write knowledge/deno/advanced/docker-and-ci.md (how-to). Gap: The official Advanced section has Docker and Continuous integration pages, but the KB mentions Docker only as the lab container. Nothing tells a practitioner how to build a production image (deno cache or install layer, the non-root deno user, distroless versus alpine, compiled-binary images) or set up a CI pipeline (setup-deno, DENO_DIR caching, deno ci, fmt, lint, test and coverage gates). Next: Read docs.deno.com/runtime/reference/docker/ and docs.deno.com/runtime/reference/continuous_integration/, plus the denoland/deno_docker README. Locally with Docker, using Deno 2.9.8: build the same Deno.serve app as (a) a denoland/deno:alpine-2.9.8 image with a dependency-cache layer and USER deno, (b) a distroless image, and (c) a deno compile binary on a scratch or distroless base. Record image sizes, cold-start time and layer cache hits after a source-only change. Run the documented CI steps locally in the container (deno ci, fmt --check, lint, test --coverage). A real GitHub Actions run needs V's OK to push, as in T-29. Sources opened in the 2026-12-02 topic survey: https://docs.deno.com/runtime/
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-141 Deno KB: npm trust policy and publishing-trust levels doc
+- status: done
+- priority: normal
+- next: Write knowledge/deno/modules/supply-chain-trust-policy.md (how-to). Gap: The Supply chain guide adds trust-policy=no-downgrade in .npmrc and per-entry trust levels recorded in deno.lock: staged publishing ranks above trusted publishing (OIDC), which ranks above provenance. It also covers min-release-age in .npmrc and deno ci (2.8+). The KB covers frozen lockfiles, vendoring, provenance and the minimum package age, but has no mention of the trust policy or the trust-level ordering, which security reviewers need to stop a compromised-maintainer downgrade. Next: Read docs.deno.com/runtime/packages/supply_chain/ plus the CLI reference pages for deno ci and deno audit. In denoland/deno:alpine-2.9.8 with network access: install an npm package published with provenance and inspect the trust field in deno.lock. Set trust-policy=no-downgrade and pin a lower-trust older version, recording the error. Compare min-release-age in .npmrc with --minimum-dependency-age. Run deno ci on a lockfile with a missing entry and record the exit code and message. Sources opened in the 2026-12-02 topic survey: https://docs.deno.com/runtime/packages/supply_chain/, https://docs.deno.com/runtime/
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-139 Deno KB: loader hooks with module.registerHooks doc
+- status: done
+- priority: high
+- next: Write knowledge/deno/advanced/loader-hooks.md (how-to). Gap: The docs now have a Loader hooks page: synchronous resolve and load hooks through node:module registerHooks, preloaded with --import or --preload. The KB has no mention of registerHooks. Practitioners need it for module aliasing, virtual modules, custom file formats and test mocks, and they need to know its traps: no async module.register, LIFO chaining, and jsr:, npm: or https: specifiers in generated source not being resolved. Next: Read docs.deno.com/runtime/reference/loader_hooks/ and the Node.js module.registerHooks docs. In denoland/deno:alpine-2.9.8, run: (1) a resolve hook that aliases a bare name; (2) a load hook that serves a virtual module and a .txt-as-JSON module; (3) the same hooks under deno test --import; (4) a hook that emits an npm: import missing from deno.json, recording the 'Could not find constraint' error and the imports-map fix; (5) the two-loader LIFO order; (6) that module.register throws. Find the version that introduced the hooks in the release notes. Sources opened in the 2026-12-02 topic survey: https://docs.deno.com/runtime/reference/loader_hooks/, https://docs.deno.com/runtime/
+- from: 2026-12-02
+- closed: 2026-12-04
+
 ### T-168 Event-loop blocking: the cases left on Windows (windowed browsers, HTTPS/gzip/large bodies, traces)
 - status: done
 - next: Runners ready (phase 0 merged 2026-12-03, 36fef3b; smoke runs only). V deferred the measurement (about 120 min). Run alone on a quiet machine, windowed parts first while the screen is attended (about 55 min: w-browser, w-dl, webkit-trace), the rest can run unattended (about 60 min): pwsh -NoProfile -File research/javascript/event-loop-blocking/windows/pass-t168b.ps1 -Part w-browser,w-dl,webkit-trace,extra-chromium,extra-firefox,dl-extra,traces,server-native,server-container,server-gctrace,cleanup. Re-pull node:24.22.1-bookworm-slim, oven/bun:1.4.5, denoland/deno:alpine-2.9.8 and the tc image first if T-183's Docker reinstall removed them. Then write the results beside the macOS ones in windows/RESULTS.md and knowledge/js-runtime/event-loop-blocking/ (the macOS session stays out of those docs until the PR)
