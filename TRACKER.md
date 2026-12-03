@@ -364,3 +364,18 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: With credentials for a versioned development bucket, re-run the guarded and built-in copy sequence of knowledge/gcp/storage-copy-preconditions.md on @google-cloud/storage 5.20.5 and on 6.4.0 or later (the doc's 6.4.0 claim is from source only); record versions and results without bucket or identity identifiers
 - from: 2026-12-02
+
+### T-105 Event-loop blocking: re-run the Firefox download cases on a quiet machine
+- status: open
+- next: From research/javascript/event-loop-blocking, run the Firefox lines of download-browser/pass.sh (tools/resume-list.sh output filtered to firefox, or the 41 firefox-* lines) at night with the screen unlocked and LOAD_WAIT=120, into a separate out folder; then add the re-run values beside the first ones (29 of 41 first runs missed the load gate, load up to 15.3) in knowledge/js-runtime/event-loop-blocking/downloads-and-the-main-thread-deep-dive.md and its derived doc
+- from: 2026-12-03
+
+### T-106 Event-loop blocking: run the labs where this Mac cannot (Windows, x64, bare-metal Linux, real network)
+- status: open
+- next: Run research/javascript/event-loop-blocking/tools/run-pass.sh (README.md there) on a Windows machine (IOCP; Node.js, Bun, Deno, Chrome, Edge, Firefox), on native x64 hardware and on a bare-metal Linux host (to check whether the ~3 ms container timer floor is an OrbStack VM effect), and once with real network latency/loss (tc netem needs NET_ADMIN and iproute2, absent from the pinned images); add each run beside the 2026-12-03 values in knowledge/js-runtime/event-loop-blocking/ deep dives
+- from: 2026-12-03
+
+### T-107 Event-loop blocking: WebKit over HTTPS and a 1 GiB WebKit download
+- status: open
+- next: WebKit can trust the lab certificate only through the macOS keychain or Playwright's blanket ignoreHTTPSErrors (ruled out); with V's OK to add the throwaway cert to a test keychain, run download-browser/pass-extra-webkit.sh with --https for arrayBuffer and reader-discard 256M, plus the 1 GiB browser-saved download, then add the values to downloads-and-the-main-thread-deep-dive.md
+- from: 2026-12-03
