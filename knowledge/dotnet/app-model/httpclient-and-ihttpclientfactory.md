@@ -98,7 +98,7 @@ One `IHttpClientFactory` client named `api` with `SetHandlerLifetime(1 s)`, two 
 | 7 | freshly resolved `ApiClient`, t = 1.5 s | `59629` | transient typed client gets the current handler |
 | 8 | each `api` request | `OuterHandler: before` → `CorrelationHandler: adds header` → `OuterHandler: after (200)` | registration order, each wrapping the next |
 
-Steps 5 and 6 are why factory clients must be short-lived: the factory recycles handlers, but it cannot reach into a client you kept.
+Steps 5 and 6, if the re-run confirms them, show why factory clients must be short-lived: the factory recycles handlers, but it cannot reach into a client you kept.
 
 The same port in steps 5 and 6 needs a re-run: this probe's source was not committed, so it is not known whether it set its own primary handler, and with the default primary handler (.NET 9 and later) the next paragraph's container run reached the old client over a new connection after `HandlerLifetime`.
 

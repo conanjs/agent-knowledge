@@ -22,7 +22,7 @@ Each of these came out of the same few registration lines in the lab ✅[^lab]:
 - An API endpoint protected by cookies answered `302` to `/Account/Login?ReturnUrl=%2Fpage` for one route and `401` for the next, depending only on whether the handler returned a `string` or JSON.
 - A valid bearer token got `401` because the app's default scheme was `Cookies`, and an admin token got `403` from `RequireRole("admin")` once `MapInboundClaims` was turned off.
 - An endpoint with `RequireAuthorization("admin")` answered `200` to an anonymous caller because its route group had `AllowAnonymous()`.
-- `app.UseRouting()` added to a working .NET 10 app turned the protected endpoint `/secure` into a `500` (any endpoint with authorization metadata fails the same way).
+- `app.UseRouting()` added to a working .NET 10 app turned the protected endpoint `/secure` into a `500` (any endpoint with authorization metadata fails the same way, How it works step 8).
 - Moving `UseCors()` after `UseAuthorization()` removed `Access-Control-Allow-Origin` from the `401`, so a browser script sees a CORS error instead of the status; with a fallback policy, preflight requests got `401` too.
 - `AddProblemDetails()` plus `UseStatusCodePages()` still left `401` and `403` with no body.
 
