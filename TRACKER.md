@@ -103,12 +103,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Add lab-backed deep dives for java.net.http.HttpClient timeouts, System.Logger/JUL, modules and jlink, reflection limits, and a G1 vs ZGC pause comparison; then move those rows in knowledge/java/decision-map.md from lookup-only to lab
 - from: 2026-12-01
 
-### T-67 PostgreSQL topic: translate the Vietnamese docs to English
-- status: waiting
-- next: Translate field-map, data-model-and-sql, pagination, query-performance, transactions-and-locks, queues-and-events, replication-and-recovery, operations-and-migrations, specialist-sql, statement-transition-tables, reproduce-lab and the postgresql/index.md intro to English without dropping any unit (KB-13); then drop the '(in Vietnamese)' notes in advisory-locks.md and the two deep dives
-- waiting-on: V: which session does it (session db752705 wrote them and is stopped)
-- from: 2026-12-01 · 2026-12-01 · V asked that KB docs be written in English
-
 ### T-68 ORM and migration problem classes: update the queued ACCESS EXCLUSIVE note
 - status: open
 - next: knowledge/performance/code-review/problem-classes-orm-and-migrations.md Lookup notes says no PostgreSQL 19 page states that a waiting ACCESS EXCLUSIVE request blocks later readers; functions-info (pg_blocking_pids soft block) and src/backend/storage/lmgr/README do, and knowledge/postgresql/locking-deep-dive.md §3.4 and §4.1 measured it on 16.13–19.0. Rewrite that note with those sources and a link, then run review-knowledge-doc

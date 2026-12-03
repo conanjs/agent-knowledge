@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-67 PostgreSQL topic: translate the Vietnamese docs to English
+- status: done
+- next: Translate field-map, data-model-and-sql, pagination, query-performance, transactions-and-locks, queues-and-events, replication-and-recovery, operations-and-migrations, specialist-sql, statement-transition-tables, reproduce-lab and the postgresql/index.md intro to English without dropping any unit (KB-13); then drop the '(in Vietnamese)' notes in advisory-locks.md and the two deep dives
+- waiting-on: V: which session does it (session db752705 wrote them and is stopped)
+- from: 2026-12-01 · 2026-12-01 · V asked that KB docs be written in English
+- closed: 2026-12-03 · Translated field-map, data-model-and-sql, pagination, query-performance, transactions-and-locks, queues-and-events, replication-and-recovery, operations-and-migrations, specialist-sql, reproduce-lab and the postgresql/index.md intro to English with every claim, footnote, table row, code block and link kept (counts match per file); statement-transition-tables was already English; dropped the (in Vietnamese) notes in advisory-locks.md and transactions-and-isolation-deep-dive.md (locking-deep-dive had none); root index row updated
+
 ### T-19 dotnet: run the Windows-only checks
 - status: done
 - priority: low

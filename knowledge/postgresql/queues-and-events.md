@@ -3,43 +3,43 @@ schema: deep-dive/v1
 topic: postgresql
 status: verified
 applies-to: ["PostgreSQL 18 SQL", "Queue and inbox examples on 18.3 and 19.0"]
-last-updated: 2026-12-01
+last-updated: 2026-12-03
 last-verified: 2026-12-01
 synthesized-into:
-  - { path: postgresql/field-map.md, on: 2026-12-01 }
+  - { path: postgresql/field-map.md, on: 2026-12-03 }
 tags: [queue, outbox, inbox, idempotency, skip-locked, notify, synchronization]
 ---
 
-# Đồng bộ công việc và sự kiện giữa ứng dụng với hệ thống khác
+# Syncing work and events between the application and other systems
 
 ## Summary
-**TL;DR:** Ghi “việc cần gửi” cùng transaction với thay đổi nghiệp vụ để không mất việc giữa hai lần ghi. Bên gửi có thể phải giao **nhiều lần**; bên nhận xử lý như một lần bằng khóa sự kiện và một transaction cho cả việc ghi nhận lẫn cập nhật dữ liệu. Đây là mẫu thiết kế trên ngữ nghĩa commit, khóa và ràng buộc của PostgreSQL, không phải tùy chọn “exactly once” của server. ✅[^tran][^insert][^select][^lab]
+**TL;DR:** Write the "work to send" in the same transaction as the business change, so that no work is lost between two writes. The sender may have to deliver **more than once**; the receiver handles it as once by using an event key and one transaction that both records the event and updates the data. This is a design pattern built on PostgreSQL's commit, lock and constraint semantics, not an "exactly once" option of the server. ✅[^tran][^insert][^select][^lab]
 
-**Use this when:** sau khi nhận đơn phải gửi thông báo, nhiều worker cùng lấy việc, hoặc hệ thống đích nhận lại sự kiện sau timeout.
+**Use this when:** taking an order must be followed by a notification, several workers take jobs from the same place, or the target system receives an event again after a timeout.
 
-**Depth:** lỗ hổng giữa commit và gửi, outbox/inbox, lease và xác nhận, thông báo tức thời hay lưu bền, giới hạn thứ tự và phạm vi của tính không lặp.
+**Depth:** the gap between commit and send, outbox and inbox, leases and acknowledgements, an instant signal versus durable storage, the limits of ordering, and the scope of deduplication.
 
-## Điều phải được đồng bộ là gì?
+## What has to be kept in sync?
 
-| Hai bên cần thống nhất | Cơ chế | Điều cơ chế không làm |
+| The two sides that must agree | Mechanism | What the mechanism does not do |
 |---|---|---|
-| Hai session tranh một dòng công việc | Transaction, khóa dòng và `SKIP LOCKED` | Không bảo đảm thứ tự tuyệt đối; worker bỏ qua việc mà phiên khác đang khóa, không mở khóa thay cho phiên đó. ✅[^select][^lock] |
-| Database và dịch vụ nhận sự kiện | *Outbox* = hộp thư đi bền vững ở nguồn; *inbox* = sổ các sự kiện đã xử lý ở đích | Không biến hai hệ thống thành một transaction. Retry, khóa chống lặp và đối soát vẫn cần. ✅[^tran][^insert] |
-| Worker đang kết nối cần được đánh thức | `LISTEN`/`NOTIFY` sau commit, cộng quét bảng bền định kỳ | Không có lịch sử phát lại cho session không lắng nghe. ✅[^listen][^notify] |
-| Hai bản PostgreSQL cần hội tụ dữ liệu | Replication vật lý hoặc logic | Không mô tả nghiệp vụ “gửi email” hay thay thế nhật ký gửi nhận của ứng dụng. Xem [nhân bản](replication-and-recovery.md). ✅[^pub] |
+| Two sessions competing for one job row | Transactions, row locks and `SKIP LOCKED` | No guarantee of strict order; a worker skips jobs that another session has locked, and does not unlock them on that session's behalf. ✅[^select][^lock] |
+| The database and the service that receives events | *Outbox* = a durable outgoing mailbox at the source; *inbox* = a ledger of the events already processed at the target | Does not turn two systems into one transaction. Retries, deduplication keys and reconciliation are still needed. ✅[^tran][^insert] |
+| A connected worker that needs waking up | `LISTEN`/`NOTIFY` after commit, plus a periodic scan of the durable table | No replay history for a session that was not listening. ✅[^listen][^notify] |
+| Two PostgreSQL instances whose data must converge | Physical or logical replication | Does not describe a business action such as "send an email", and does not replace the application's send and receive log. See [replication](replication-and-recovery.md). ✅[^pub] |
 
-## Một đường đi từ yêu cầu tới hiệu ứng
+## One path from request to effect
 
-**Bốn tác nhân:** dịch vụ nhận yêu cầu; PostgreSQL nguồn giữ đơn và hộp thư đi; worker giao sự kiện; bên nhận lưu sổ chống lặp và thực hiện thay đổi. `dịch vụ → [đơn + outbox] → worker → [inbox + hiệu ứng] → xác nhận → worker`. Dấu ngoặc vuông là **một transaction tại đúng một database**.
+**Four actors:** the service receives the request; the source PostgreSQL holds the order and the outgoing mailbox; the worker delivers the event; the receiver keeps the deduplication ledger and applies the change. `service → [order + outbox] → worker → [inbox + effect] → acknowledgement → worker`. Square brackets mark **one transaction in exactly one database**.
 
-1. **Dịch vụ → nguồn:** trong một `BEGIN ... COMMIT`, ghi đơn số 42 và dòng `outbox(id=7, event_id='evt-7', state='ready')`. Mẫu tối thiểu kiểm cơ chế giao việc; hệ thống thật cần lưu thêm nội dung sự kiện hoặc tham chiếu ổn định, ví dụ `aggregate_id=42, version=1`. Trong lab, rollback xóa cả đơn lẫn ý định gửi. Lỗi unique khi request lặp cần đối chiếu nội dung/khóa yêu cầu thay vì coi mọi xung đột là thành công. ✅[^tran][^insert][^lease]
-2. **Worker → nguồn:** nhận một lô, đánh dấu `working`, đặt hạn giữ (*lease*) và một định danh lượt nhận mới; commit sớm. Worker gọi dịch vụ ngoài **sau** commit. Hai workers trong lab: một phiên giữ việc 1, phiên kia dùng `SKIP LOCKED` nhận việc 2; một màn hình “tất cả việc đang chờ” dùng cách đọc này sẽ thiếu việc 1. ✅[^select][^lab]
-3. **Worker → đích:** gửi `event_id` ổn định qua mọi lần thử. Nếu đích là database do mình điều khiển, ghi khóa duy nhất vào inbox và thực hiện thay đổi **cùng** transaction. Trong lab một lần rollback rồi hai lần nhận `evt-7` chỉ làm bộ đếm tăng từ 0 lên 1. ✅[^tran][^insert][^lab]
-4. **Worker → nguồn:** chỉ đánh dấu đã gửi khi thấy xác nhận và còn sở hữu đúng lượt nhận. Nếu chết sau khi đích nhận nhưng trước khi đánh dấu, worker khác sẽ gửi lại; đó là lý do phải thiết kế bước 3. Nếu đích là nhà cung cấp ngoài không hỗ trợ khóa chống lặp hoặc tra trạng thái, không thể hứa email/thanh toán chỉ xảy ra một lần bằng một khóa trong PostgreSQL nguồn. Đây là suy luận từ hai biên commit độc lập. ✅[^tran]
+1. **Service → source:** in one `BEGIN ... COMMIT`, write order 42 and the row `outbox(id=7, event_id='evt-7', state='ready')`. This minimal example tests the hand-off mechanism; a real system also has to store the event content or a stable reference to it, for example `aggregate_id=42, version=1`. In the lab, a rollback removes both the order and the intent to send. A unique-key error on a repeated request needs its content or request key compared, rather than every conflict being treated as success. ✅[^tran][^insert][^lease]
+2. **Worker → source:** take a batch, mark it `working`, set a holding deadline (*lease*) and a new claim identifier; commit early. The worker calls the outside service **after** that commit. Two workers in the lab: one session holds job 1, the other uses `SKIP LOCKED` and takes job 2; an "all pending jobs" screen that read this way would miss job 1. ✅[^select][^lab]
+3. **Worker → target:** send a stable `event_id` on every attempt. If the target is a database you control, write the unique key into the inbox and apply the change in the **same** transaction. In the lab, one rollback followed by two deliveries of `evt-7` moved the counter only from 0 to 1. ✅[^tran][^insert][^lab]
+4. **Worker → source:** mark the job sent only after seeing the acknowledgement, and only while it still owns the same claim. If the worker dies after the target received the event but before marking it, another worker sends it again; that is why step 3 must be designed. If the target is an outside provider with no deduplication key and no status lookup, one key in the source PostgreSQL cannot promise that an email or a payment happens only once. This is an inference from two independent commit boundaries. ✅[^tran]
 
-## Mẫu nhận việc nguyên tử
+## The atomic claim pattern
 
-Hợp đồng bảng: `outbox(id bigint PRIMARY KEY, event_id text UNIQUE NOT NULL, state text NOT NULL, lease_until timestamptz, claim_token uuid)`. `$1` là token mới cho lượt nhận, `$2` là cỡ lô dương có giới hạn. Thời hạn 30 giây **minh họa**, không phải mặc định PostgreSQL. `statement_timestamp()` lấy thời điểm bắt đầu câu lệnh, khác `now()` lấy đầu transaction. ✅[^clock][^select]
+Table contract: `outbox(id bigint PRIMARY KEY, event_id text UNIQUE NOT NULL, state text NOT NULL, lease_until timestamptz, claim_token uuid)`. `$1` is a new token for this claim, `$2` is a positive, bounded batch size. The 30-second lease is an **illustration**, not a PostgreSQL default. `statement_timestamp()` gives the time the statement started, unlike `now()`, which gives the start of the transaction. ✅[^clock][^select]
 
 ```sql
 WITH picked AS (
@@ -53,34 +53,34 @@ FROM picked WHERE o.id=picked.id
 RETURNING o.id,o.event_id,o.claim_token;
 ```
 
-Sau khi dịch vụ đích xác nhận, ví dụ `UPDATE outbox SET state='sent',lease_until=NULL WHERE id=$1 AND claim_token=$2 AND state='working' RETURNING id`. Lab cho lượt thứ nhất hết hạn rồi **gán lại** việc 7: token cũ cập nhật 0 dòng, token mới cập nhật 1. Hết hạn chỉ cho phép nhận lại; nếu chưa bị gán lại, token cũ vẫn khớp điều kiện SQL trên. Không kết quả nào chứng minh bên ngoài chưa nhận sự kiện. Nếu một lô mất nhiều thời gian hơn hạn giữ, gia hạn có điều kiện hoặc giảm lô. Giới hạn thử lại, lưu lỗi và theo dõi tuổi việc cũ nhất. Muốn đúng thứ tự cho từng đơn thì cần phiên bản theo **đơn** và quy tắc xử lý khoảng trống ở đích; `ORDER BY id SKIP LOCKED` một mình không làm được. ✅[^select][^upd][^seq][^lease]
+After the target service acknowledges, for example: `UPDATE outbox SET state='sent',lease_until=NULL WHERE id=$1 AND claim_token=$2 AND state='working' RETURNING id`. The lab let the first claim expire and then **reassigned** job 7: the old token updated 0 rows, the new token updated 1. Expiry only allows a new claim; if the job has not been reassigned yet, the old token still matches the SQL condition above. Neither result proves that the outside system has not received the event. If a batch takes longer than the lease, extend the lease conditionally or shrink the batch. Cap the retries, store the errors and monitor the age of the oldest job. If the events of each order must arrive in sequence, you need a version per **order** and a rule at the target for handling gaps; `ORDER BY id SKIP LOCKED` alone cannot do it. ✅[^select][^upd][^seq][^lease]
 
-| Điểm dừng | Sau khi khởi động lại | Dấu hiệu kiểm chứng |
+| Stop point | After a restart | Sign to check |
 |---|---|---|
-| Nguồn rollback | Không có đơn và cũng không có ý định gửi | Kiểm tra cả hai cùng transaction. ✅[^tran] |
-| Nguồn commit; worker chưa nhận | Việc vẫn `ready`, có thể lấy về sau | Tuổi dòng cũ nhất tăng nếu worker ngừng. ✅[^tran] |
-| Worker chết sau claim | Đến hạn, lượt khác có thể nhận; worker cũ có thể còn thực thi | So `claim_token` khi đánh dấu; chống lặp ở đích vẫn bắt buộc. ✅[^upd][^insert] |
-| Đã nhận rồi, mất xác nhận | Cùng `event_id` được gửi lại | Inbox unique trong phạm vi một consumer; nếu nhiều consumer độc lập, dùng khóa `(consumer,event_id)`. Thời gian lưu khóa phải phủ khoảng phát lại được chấp nhận. ✅[^insert][^lab] |
+| The source rolls back | No order and no intent to send | Check that both are written in the same transaction. ✅[^tran] |
+| The source committed; no worker has taken the job yet | The job is still `ready` and can be taken later | The age of the oldest row grows if the workers stop. ✅[^tran] |
+| A worker dies after its claim | Once the lease expires, another claim can take the job; the old worker may still be running | Compare `claim_token` when marking; deduplication at the target is still required. ✅[^upd][^insert] |
+| Received, but the acknowledgement was lost | The same `event_id` is sent again | The inbox key is unique within one consumer; with several independent consumers, use the key `(consumer,event_id)`. Keys must be kept for at least the replay window you accept. ✅[^insert][^lab] |
 
-**`NOTIFY` làm chuông cửa, không làm hộp thư:** khởi động listener bằng `LISTEN`, **commit trước**, rồi đọc trạng thái ban đầu trong transaction mới; sau đó xử lý tín hiệu và quét bù sau reconnect. Cùng channel và cùng payload gửi nhiều lần trong một transaction chỉ được giao **một** lần; payload khác nhau luôn được giao riêng. Giao thông báo khi transaction gửi commit; session nhận đang trong transaction chỉ giao tới client khi kết thúc transaction đó. Không nhét dữ liệu bí mật vào payload, chỉ dùng tín hiệu để tra bảng có kiểm soát quyền. ✅[^listen][^notify]
+**`NOTIFY` is a doorbell, not a mailbox:** start the listener with `LISTEN`, **commit first**, then read the initial state in a new transaction; after that, handle the signals, and scan to catch up after a reconnect. The same channel and the same payload sent several times in one transaction are delivered **once**; different payloads are always delivered separately. Notifications are delivered when the sending transaction commits; a receiving session that is inside a transaction passes them to its client only when that transaction ends. Do not put secret data in the payload; use the signal only as a cue to read a table that has access control. ✅[^listen][^notify]
 
-Chuông cửa cũng có giới hạn. Payload phải ngắn hơn 8000 byte ở cấu hình mặc định. Hàng đợi thông báo (8 GB ở cài đặt chuẩn) không được dọn khi một session đã `LISTEN` giữ transaction mở lâu; khi đầy, mọi transaction gọi `NOTIFY` **thất bại lúc commit**. Nếu `NOTIFY` nằm cùng transaction với dòng outbox thì chính giao dịch nghiệp vụ bị rollback. Đăng ký `LISTEN` gắn với session và mất khi session kết thúc, nên listener cần một kết nối giữ nguyên session và không được giữ transaction mở; theo dõi `pg_notification_queue_usage()`. ✅[^listen][^notify] Lab review 18.3/19.0: `a`, `a`, `b` gửi trong một transaction tới listener thành `a`, `b`, và chỉ sau commit; payload 7999 byte được nhận, 8000 byte lỗi `22023`. Với `max_notify_queue_pages=64` và listener đứng trong transaction, server cảnh báo hàng đợi đầy 50% kèm PID của session đang giữ, rồi `pg_notify` lỗi `54000` “too many notifications in the NOTIFY queue”; `BEGIN; INSERT` vào outbox, `pg_notify(...)`, `COMMIT` thất bại ở `COMMIT` và dòng outbox không còn. ✅[^rerun]
+The doorbell has limits too. The payload must be shorter than 8000 bytes in the default configuration. The notification queue (8 GB in a standard installation) is not cleaned up while a session that has run `LISTEN` keeps a transaction open for a long time; once the queue is full, every transaction that calls `NOTIFY` **fails at commit**. If `NOTIFY` is in the same transaction as the outbox row, the business transaction itself is rolled back. A `LISTEN` registration belongs to the session and is lost when the session ends, so the listener needs a connection that keeps its session, and it must not hold a transaction open; monitor `pg_notification_queue_usage()`. ✅[^listen][^notify] Review lab on 18.3/19.0: `a`, `a`, `b` sent in one transaction reached the listener as `a`, `b`, and only after the commit; a 7999-byte payload was received, an 8000-byte one failed with `22023`. With `max_notify_queue_pages=64` and the listener sitting inside a transaction, the server warned that the queue was 50% full, naming the PID of the session holding it back, then `pg_notify` failed with `54000` "too many notifications in the NOTIFY queue"; `BEGIN; INSERT` into the outbox, `pg_notify(...)`, `COMMIT` failed at `COMMIT`, and the outbox row was gone. ✅[^rerun]
 
 ## References
-- [Transactions](https://www.postgresql.org/docs/18/tutorial-transactions.html) — PostgreSQL Global Development Group, living. Backs: biên commit cục bộ; thiết kế outbox là suy luận của bài. [^tran]
-- [INSERT](https://www.postgresql.org/docs/18/sql-insert.html) — cùng tác giả, living. Backs: dedup bằng ràng buộc. [^insert]
-- [SELECT](https://www.postgresql.org/docs/18/sql-select.html) — cùng tác giả, living. Backs: SKIP LOCKED và tính không đầy đủ. [^select]
-- [Explicit Locking](https://www.postgresql.org/docs/18/explicit-locking.html) — cùng tác giả, living. Backs: vòng đời khóa. [^lock]
-- [UPDATE](https://www.postgresql.org/docs/18/sql-update.html) — cùng tác giả, living. Backs: claim/ack có điều kiện. [^upd]
-- [Date/Time Functions and Operators](https://www.postgresql.org/docs/18/functions-datetime.html) — cùng tác giả, living. Backs: đồng hồ transaction và statement. [^clock]
-- [Sequence Manipulation Functions](https://www.postgresql.org/docs/18/functions-sequence.html) — cùng tác giả, living. Backs: giới hạn về thứ tự cấp số. [^seq]
-- [LISTEN](https://www.postgresql.org/docs/18/sql-listen.html) — cùng tác giả, living. Backs: cách bắt đầu lắng nghe; đăng ký mất khi session kết thúc. [^listen]
-- [NOTIFY](https://www.postgresql.org/docs/18/sql-notify.html) — cùng tác giả, living. Backs: thời điểm, gộp thông báo, phạm vi, giới hạn payload, hàng đợi đầy. [^notify]
-- [Publication](https://www.postgresql.org/docs/18/logical-replication-publication.html) — cùng tác giả, living. Backs: nhân bản thay đổi bảng. [^pub]
-- [Lab hai worker và inbox](../../research/postgresql/application-lab/core.sql) — đo cạnh tranh và hiệu ứng đếm. [^lab]
-- [Lab hộp thư đi và quyền xác nhận](../../research/postgresql/application-lab/boundary-contracts.sql) — rollback cả cặp, hết hạn và gán lại trước khi xác nhận. [^lease]
-- Lab review ngày 2026-12-01 — image `postgres:latest` (18.3) và `postgres:19` (19.0): listener là kết nối `dblink` thứ hai (`LISTEN ch`, đọc bằng `dblink_get_notify`), gửi `NOTIFY` trong và ngoài transaction, payload 7999/8000 byte; một cụm riêng chạy với `max_notify_queue_pages=64`, listener giữ transaction mở trong khi gửi khoảng 300 `pg_notify` payload 7990 byte, rồi thử một transaction ghi outbox kèm `pg_notify`. Backs: gộp thông báo, giới hạn payload, hàng đợi đầy làm commit thất bại. [^rerun]
+- [Transactions](https://www.postgresql.org/docs/18/tutorial-transactions.html) — PostgreSQL Global Development Group, living. Backs: the local commit boundary; the outbox design is this doc's own inference. [^tran]
+- [INSERT](https://www.postgresql.org/docs/18/sql-insert.html) — same author, living. Backs: deduplication through a constraint. [^insert]
+- [SELECT](https://www.postgresql.org/docs/18/sql-select.html) — same author, living. Backs: SKIP LOCKED, and why it gives an incomplete view. [^select]
+- [Explicit Locking](https://www.postgresql.org/docs/18/explicit-locking.html) — same author, living. Backs: the lifetime of a lock. [^lock]
+- [UPDATE](https://www.postgresql.org/docs/18/sql-update.html) — same author, living. Backs: conditional claim and acknowledgement. [^upd]
+- [Date/Time Functions and Operators](https://www.postgresql.org/docs/18/functions-datetime.html) — same author, living. Backs: the transaction clock and the statement clock. [^clock]
+- [Sequence Manipulation Functions](https://www.postgresql.org/docs/18/functions-sequence.html) — same author, living. Backs: limits on the order in which numbers are handed out. [^seq]
+- [LISTEN](https://www.postgresql.org/docs/18/sql-listen.html) — same author, living. Backs: how to start listening; the registration is lost when the session ends. [^listen]
+- [NOTIFY](https://www.postgresql.org/docs/18/sql-notify.html) — same author, living. Backs: timing, folding duplicate notifications, scope, the payload limit, a full queue. [^notify]
+- [Publication](https://www.postgresql.org/docs/18/logical-replication-publication.html) — same author, living. Backs: replicating table changes. [^pub]
+- [Two-worker and inbox lab](../../research/postgresql/application-lab/core.sql) — measures contention and the effect on the counter. [^lab]
+- [Outbox and acknowledgement-ownership lab](../../research/postgresql/application-lab/boundary-contracts.sql) — rolling back both rows together, expiry, and reassignment before the acknowledgement. [^lease]
+- Review lab on 2026-12-01 — images `postgres:latest` (18.3) and `postgres:19` (19.0): the listener is a second `dblink` connection (`LISTEN ch`, read with `dblink_get_notify`); `NOTIFY` sent inside and outside a transaction, payloads of 7999/8000 bytes; a separate cluster ran with `max_notify_queue_pages=64`, the listener holding a transaction open while about 300 `pg_notify` calls with 7990-byte payloads were sent, then a transaction that writes the outbox together with `pg_notify` was tried. Backs: folding notifications, the payload limit, a full queue making the commit fail. [^rerun]
 
 ## Related
-- [Giao dịch và khóa](transactions-and-locks.md)
-- [Nhân bản và khôi phục](replication-and-recovery.md)
+- [Transactions and locks](transactions-and-locks.md)
+- [Replication and recovery](replication-and-recovery.md)
