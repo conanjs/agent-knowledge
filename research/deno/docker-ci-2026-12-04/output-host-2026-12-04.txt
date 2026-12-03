@@ -1,0 +1,1053 @@
+## docker version
+server 29.9.2
+github.com/docker/buildx v0.38.1 0dbe87f36ed472fe36b6796c3f70b4210a731fc5
+
+## base image config
+$ docker image inspect denoland/deno:alpine-2.9.8 --format {{json .Config.User}} {{json .Config.Env}} {{json .Config.Entrypoint}} {{json .Config.Cmd}}
+"" ["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","DENO_USE_CGROUPS=1","DENO_DIR=/deno-dir/","DENO_INSTALL_ROOT=/usr/local","DENO_VERSION=2.9.8"] ["/tini","--","docker-entrypoint.sh"] ["eval","console.log('Welcome to Deno!')"]
+[exit 0]
+
+## default user of the base image
+$ docker run --rm --network none denoland/deno:alpine-2.9.8 eval console.log(Deno.uid(), Deno.gid())
+0 0
+[exit 0]
+
+## entrypoint: subcommand names the entrypoint script knows
+$ docker run --rm --network none denoland/deno:alpine-2.9.8 --version
+deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+v8 15.0.245.2-rusty
+typescript 6.0.3
+[exit 0]
+
+$ docker run --rm --network none denoland/deno:alpine-2.9.8 ci --help
+/usr/local/bin/docker-entrypoint.sh: exec: line 15: ci: not found
+[exit 127]
+
+$ docker run --rm --network none denoland/deno:alpine-2.9.8 deno ci --help
+Install dependencies from a lockfile in a frozen state
+
+Usage: deno ci [OPTIONS]
+
+Options:
+      --prod              Only install production dependencies (excludes devDependencies)
+      --skip-types        Exclude @types/* packages from installation.
+                          Be careful, as it uses a name-based heuristic and may skip packages that ship runtime code.
+      --env-file[=<VALUE>]  Load environment variables from local file
+                            Only the first environment variable with a given key is used.
+                            Existing process environment variables are not overwritten, so if variables with the same names already exist in the environment, their values will be preserved.
+                            Where multiple declarations for the same environment variable exist in your .env file, the first one encountered is applied. This is determined by the order of the files you pass as arguments.
+[exit 0]
+
+## (a) alpine image with a dependency layer and USER deno
+$ docker build --pull=false --network none --progress=plain -f app/Dockerfile.alpine -t deno-lab/app:alpine app
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.alpine
+#1 transferring dockerfile: 593B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/denoland/deno:alpine-2.9.8
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 91B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/denoland/deno:alpine-2.9.8@sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01
+#5 resolve docker.io/denoland/deno:alpine-2.9.8@sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01 0.0s done
+#5 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 154B done
+#4 DONE 0.0s
+
+#6 [5/6] COPY . .
+#6 CACHED
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [3/6] COPY deno.json deno.lock* ./
+#8 CACHED
+
+#9 [4/6] RUN deno ci
+#9 CACHED
+
+#10 [6/6] RUN deno cache main.ts
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:280e18b5a460b5824e69bcfa8096ec777409bdd89ac950954406d82d6906c329 done
+#11 exporting config sha256:a7a6de1f08e82580142624b975319a22d6326cd0c4fcc1b45dead80901db2b40 done
+#11 exporting attestation manifest sha256:43f4e880f38b1307f8aa5f8e13a2c122f06ae9286f3093265c5b8b83228c9dae 0.0s done
+#11 exporting manifest list sha256:0ff687a13c49323a9fbd2e369e3c9f5f3ca4b3434ed2552ef20d4543eb938614 0.0s done
+#11 naming to docker.io/deno-lab/app:alpine done
+#11 unpacking to docker.io/deno-lab/app:alpine done
+#11 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/2ntz8jep7srdvi8spm6rh7rz7
+[exit 0]
+
+## (a) rebuild after a source-only change: look for CACHED on the deno ci step
+#1 [internal] load build definition from Dockerfile.alpine
+#1 DONE 0.0s
+#2 [internal] load metadata for docker.io/denoland/deno:alpine-2.9.8
+#2 DONE 0.0s
+#3 [internal] load .dockerignore
+#3 DONE 0.0s
+#4 [1/6] FROM docker.io/denoland/deno:alpine-2.9.8@sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01
+#4 DONE 0.0s
+#5 [internal] load build context
+#5 DONE 0.0s
+#6 [2/6] WORKDIR /app
+#6 CACHED
+#7 [3/6] COPY deno.json deno.lock* ./
+#7 CACHED
+#8 [4/6] RUN deno ci
+#8 CACHED
+#9 [5/6] COPY . .
+#9 DONE 0.0s
+#10 [6/6] RUN deno cache main.ts
+#10 DONE 0.1s
+#11 DONE 0.3s
+
+## (a) run it
+$ docker run -d --name lab-alpine --network none deno-lab/app:alpine
+172bc2281c7df9c96258586787e2d0479a9fa8195307027c31426e91757abd86
+[exit 0]
+
+health status: healthy
+
+$ docker exec lab-alpine deno eval const r = await fetch("http://localhost:8000/"); console.log(r.status, await r.text())
+200 {"hello":"docker"}
+[exit 0]
+
+$ docker exec lab-alpine id
+uid=1000(deno) gid=1000(deno) groups=1000(deno)
+[exit 0]
+
+$ docker exec lab-alpine sh -c ls -ld /app /deno-dir; touch /deno-dir/probe && echo "deno user can write DENO_DIR"
+drwxr-xr-x    1 root     root          4096 Dec  3 18:11 /app
+drwxr-xr-x    1 deno     deno          4096 Dec  3 18:13 /deno-dir
+deno user can write DENO_DIR
+[exit 0]
+
+$ docker logs lab-alpine
+Listening on http://0.0.0.0:8000/ (http://localhost:8000/)
+[exit 0]
+
+## (b') scratch runtime stage with the deno binary and glibc copied in
+$ docker build --pull=false --network none --progress=plain -f app/Dockerfile.scratch -t deno-lab/app:scratch app
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.scratch
+#1 transferring dockerfile: 840B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/denoland/deno:alpine-2.9.8
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 91B done
+#3 DONE 0.0s
+
+#4 [build 1/6] FROM docker.io/denoland/deno:alpine-2.9.8@sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01
+#4 resolve docker.io/denoland/deno:alpine-2.9.8@sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 154B done
+#5 DONE 0.0s
+
+#6 [stage-1 1/7] COPY --from=build /bin/deno /bin/deno
+#6 CACHED
+
+#7 [stage-1 4/7] COPY --from=build /out/tmp /tmp
+#7 CACHED
+
+#8 [build 4/6] RUN deno ci
+#8 CACHED
+
+#9 [stage-1 6/7] COPY --from=build /app /app
+#9 CACHED
+
+#10 [build 3/6] COPY deno.json deno.lock* ./
+#10 CACHED
+
+#11 [stage-1 5/7] COPY --from=build /deno-dir /deno-dir
+#11 CACHED
+
+#12 [stage-1 3/7] COPY --from=build /lib64 /lib64
+#12 CACHED
+
+#13 [build 5/6] COPY . .
+#13 CACHED
+
+#14 [build 6/6] RUN deno cache main.ts && mkdir -p /out/tmp && chmod 1777 /out/tmp
+#14 CACHED
+
+#15 [stage-1 2/7] COPY --from=build /usr/local/lib/glibc /usr/local/lib/glibc
+#15 CACHED
+
+#16 [build 2/6] WORKDIR /app
+#16 CACHED
+
+#17 [stage-1 7/7] WORKDIR /app
+#17 CACHED
+
+#18 exporting to image
+#18 exporting layers done
+#18 exporting manifest sha256:72184b83a8b364ee7e61db0b255c4f1cd5c222738e158d5d393b62e628641966 done
+#18 exporting config sha256:96061bf8b8f6a5077659b91a077cc44ad4e9d409c4112dd2f3cbb40f7c08a070 done
+#18 exporting attestation manifest sha256:e910783225a15b63daa20d72c6a0fa5c6f4d1032894a8a19a6793f81f08893cd 0.0s done
+#18 exporting manifest list sha256:f47fca15512d509d4894562d82733c971771ee5eb4926f7bc8e1e525c9d592d3
+#18 exporting manifest list sha256:f47fca15512d509d4894562d82733c971771ee5eb4926f7bc8e1e525c9d592d3 0.0s done
+#18 naming to docker.io/deno-lab/app:scratch done
+#18 unpacking to docker.io/deno-lab/app:scratch done
+#18 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/j1h8ep8v6bwgoex13gmembknr
+[exit 0]
+
+$ docker run -d --name lab-scratch --network none deno-lab/app:scratch
+3c0acb145e17101966e9382e1fa57254356453fc2e829c971a2e9590220c002d
+[exit 0]
+
+$ docker exec lab-scratch /bin/deno eval const r = await fetch("http://localhost:8000/"); console.log(r.status, await r.text())
+200 {"hello":"docker"}
+[exit 0]
+
+$ docker exec lab-scratch sh -c echo shell
+OCI runtime exec failed: exec failed: unable to start container process: exec: "sh": executable file not found in $PATH
+[exit 127]
+
+$ docker logs lab-scratch
+Listening on http://0.0.0.0:8000/ (http://localhost:8000/)
+[exit 0]
+
+## docs' non-root snippet on the official image
+$ docker build --pull=false --network none --progress=plain -f app/Dockerfile.docs-adduser -t deno-lab/app:docs-adduser app
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.docs-adduser
+#1 transferring dockerfile: 248B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/denoland/deno:alpine-2.9.8
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 91B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/denoland/deno:alpine-2.9.8@sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01
+#4 resolve docker.io/denoland/deno:alpine-2.9.8@sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01 0.0s done
+#4 CACHED
+
+#5 [2/2] RUN addgroup --system deno &&     adduser --system --ingroup deno deno
+#5 0.087 addgroup: group 'deno' in use
+#5 ERROR: process "/bin/sh -c addgroup --system deno &&     adduser --system --ingroup deno deno" did not complete successfully: exit code: 1
+------
+ > [2/2] RUN addgroup --system deno &&     adduser --system --ingroup deno deno:
+0.087 addgroup: group 'deno' in use
+------
+Dockerfile.docs-adduser:3
+--------------------
+   2 |     FROM denoland/deno:alpine-2.9.8
+   3 | >>> RUN addgroup --system deno && \
+   4 | >>>     adduser --system --ingroup deno deno
+   5 |     USER deno
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c addgroup --system deno &&     adduser --system --ingroup deno deno" did not complete successfully: exit code: 1
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/z8u3pypiyaev4c14wms7f5skb
+[exit 1]
+
+## image sizes
+deno-lab/app:alpine-v2 161MB
+deno-lab/app:scratch 146MB
+deno-lab/app:alpine 161MB
+denoland/deno:alpine-2.9.8 161MB
+
+deno-lab/app:alpine 161028648 bytes
+deno-lab/app:scratch 146392776 bytes
+denoland/deno:alpine-2.9.8 160750655 bytes
+
+## CI steps inside the container (ci-steps.sh)
+deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+v8 15.0.245.2-rusty
+typescript 6.0.3
+
+$ deno ci
+[exit 0]
+
+$ ls
+Dockerfile.alpine
+Dockerfile.compile
+Dockerfile.docs-adduser
+Dockerfile.scratch
+deno.json
+handler.ts
+handler_test.ts
+main.ts
+[exit 0]
+
+$ deno fmt --check
+Checked 4 files
+[exit 0]
+
+$ deno lint
+Checked 3 files
+[exit 0]
+
+$ deno test --allow-net --coverage=cov/
+Check handler_test.ts
+running 2 tests from ./handler_test.ts
+health returns ok ... ok (24ms)
+root returns json ... ok (438µs)
+
+ok | 2 passed | 0 failed (38ms)
+
+| File       | Branch % | Function % | Line % |
+| ---------- | -------- | ---------- | ------ |
+| handler.ts |    100.0 |      100.0 |  100.0 |
+| All files  |    100.0 |      100.0 |  100.0 |
+Lcov coverage report has been generated at file:///tmp/app/cov/lcov.info
+HTML coverage report has been generated at file:///tmp/app/cov/html/index.html
+[exit 0]
+
+$ deno coverage --lcov cov/ > cov.lcov
+[exit 0]
+SF:/tmp/app/handler.ts
+FN:1,handler
+FNDA:2,handler
+FNF:1
+FNH:1
+
+$ deno coverage cov/
+| File       | Branch % | Function % | Line % |
+| ---------- | -------- | ---------- | ------ |
+| handler.ts |    100.0 |      100.0 |  100.0 |
+| All files  |    100.0 |      100.0 |  100.0 |
+[exit 0]
+
+## deno fmt --check run AFTER the coverage step (cov/ now exists)
+$ deno fmt --check
+
+from /tmp/app/cov/d66a3e77-0e5c-4d0f-ad35-3cf2631067fa.json:
+33 | -}
+   | \ No newline at end of file
+33 | +}
+
+
+from /tmp/app/cov/dccae148-d93d-4bc7-9a29-e5421c70d2a4.json:
+49 | -}
+   | \ No newline at end of file
+49 | +}
+
+
+from /tmp/app/cov/html/index.html:
+  2 | -      <html lang='en-US'>
+  2 | +<html lang='en-US'>
+  3 | -        
+  3 | +  <head>
+  4 | -      <head>
+  4 | +    <meta charset='utf-8'>
+  5 | -        <meta charset='utf-8'>
+  5 | +    <title>Coverage report for all files</title>
+  6 | -        <title>Coverage report for all files</title>
+  6 | +    <meta name='description' content='Deno HTML coverage report'>
+  7 | -        <meta name='description' content='Deno HTML coverage report'>
+  7 | +    <link rel='icon' href='data:,'>
+  8 | -        <link rel='icon' href='data:,'>
+  8 | +    <style>/* Copyright 2015 the Istanbul contributors. All rights reserved. ISC license. */
+  9 | -        <style>/* Copyright 2015 the Istanbul contributors. All rights reserved. ISC license. */
+    | ...
+402 | -        <script>// Copyright 2018-2026 the Deno authors. MIT license.
+401 | +    <script>
+402 | +    // Copyright 2018-2026 the Deno authors. MIT license.
+    | ...
+404 | -const STORAGE_KEY = "deno-coverage-theme";
+404 | +    const STORAGE_KEY = "deno-coverage-theme";
+    | ...
+406 | -function getStoredTheme() {
+406 | +    function getStoredTheme() {
+407 | -  try {
+407 | +      try {
+408 | -    return localStorage.getItem(STORAGE_KEY);
+408 | +        return localStorage.getItem(STORAGE_KEY);
+409 | -  } catch {
+409 | +      } catch {
+410 | -    return null;
+410 | +        return null;
+411 | -  }
+411 | +      }
+412 | -}
+412 | +    }
+    | ...
+414 | -function setStoredTheme(theme) {
+414 | +    function setStoredTheme(theme) {
+415 | -  try {
+415 | +      try {
+416 | -    localStorage.setItem(STORAGE_KEY, theme);
+416 | +        localStorage.setItem(STORAGE_KEY, theme);
+417 | -  } catch {
+417 | +      } catch {
+418 | -    // Ignore storage failures so the report remains usable in restricted pages.
+418 | +        // Ignore storage failures so the report remains usable in restricted pages.
+419 | -  }
+419 | +      }
+420 | -}
+420 | +    }
+    | ...
+422 | -function getSystemTheme() {
+422 | +    function getSystemTheme() {
+423 | -  return window.matchMedia("(prefers-color-scheme: dark)").matches
+423 | +      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+424 | -    ? "dark"
+424 | +    }
+425 | -    : "light";
+426 | -}
+    | ...
+428 | -function setTheme(theme, themeToggle) {
+426 | +    function setTheme(theme, themeToggle) {
+429 | -  if (theme === "dark") {
+427 | +      if (theme === "dark") {
+430 | -    document.documentElement.classList.add("dark");
+428 | +        document.documentElement.classList.add("dark");
+431 | -    document.documentElement.classList.remove("light");
+429 | +        document.documentElement.classList.remove("light");
+432 | -    setStoredTheme("dark");
+430 | +        setStoredTheme("dark");
+433 | -  } else {
+431 | +      } else {
+434 | -    document.documentElement.classList.add("light");
+432 | +        document.documentElement.classList.add("light");
+435 | -    document.documentElement.classList.remove("dark");
+433 | +        document.documentElement.classList.remove("dark");
+436 | -    setStoredTheme("light");
+434 | +        setStoredTheme("light");
+437 | -  }
+435 | +      }
+    | ...
+439 | -  if (!themeToggle) {
+437 | +      if (!themeToggle) {
+440 | -    return;
+438 | +        return;
+441 | -  }
+439 | +      }
+    | ...
+443 | -  const darkIcon = themeToggle.children[0];
+441 | +      const darkIcon = themeToggle.children[0];
+444 | -  const lightIcon = themeToggle.children[1];
+442 | +      const lightIcon = themeToggle.children[1];
+    | ...
+446 | -  if (!darkIcon || !lightIcon) {
+444 | +      if (!darkIcon || !lightIcon) {
+447 | -    return;
+445 | +        return;
+448 | -  }
+446 | +      }
+    | ...
+450 | -  if (theme === "dark") {
+448 | +      if (theme === "dark") {
+451 | -    darkIcon.style.display = "none";
+449 | +        darkIcon.style.display = "none";
+452 | -    lightIcon.style.display = "block";
+450 | +        lightIcon.style.display = "block";
+453 | -  } else {
+451 | +      } else {
+454 | -    darkIcon.style.display = "block";
+452 | +        darkIcon.style.display = "block";
+455 | -    lightIcon.style.display = "none";
+453 | +        lightIcon.style.display = "none";
+456 | -  }
+454 | +      }
+457 | -}
+455 | +    }
+    | ...
+459 | -window.addEventListener("load", () => {
+457 | +    window.addEventListener("load", () => {
+460 | -  const themeToggle = document.getElementById("theme-toggle");
+458 | +      const themeToggle = document.getElementById("theme-toggle");
+461 | -  if (!themeToggle) {
+459 | +      if (!themeToggle) {
+462 | -    return;
+460 | +        return;
+463 | -  }
+461 | +      }
+    | ...
+465 | -  themeToggle.removeAttribute("style");
+463 | +      themeToggle.removeAttribute("style");
+    | ...
+467 | -  setTheme(getStoredTheme() || getSystemTheme(), themeToggle);
+465 | +      setTheme(getStoredTheme() || getSystemTheme(), themeToggle);
+    | ...
+469 | -  themeToggle.addEventListener("click", () => {
+467 | +      themeToggle.addEventListener("click", () => {
+470 | -    const isDark = document.documentElement.classList.contains("dark");
+468 | +        const isDark = document.documentElement.classList.contains("dark");
+471 | -    setTheme(isDark ? "light" : "dark", themeToggle);
+469 | +        setTheme(isDark ? "light" : "dark", themeToggle);
+472 | -  });
+470 | +      });
+473 | -});
+471 | +    });
+    | ...
+475 | -// prevent flash
+473 | +    // prevent flash
+476 | -document.documentElement.classList.add(getStoredTheme() || getSystemTheme());
+474 | +    document.documentElement.classList.add(getStoredTheme() || getSystemTheme());
+477 | -</script>
+475 | +    </script>
+478 | -        <meta name='viewport' content='width=device-width, initial-scale=1'>
+476 | +    <meta name='viewport' content='width=device-width, initial-scale=1'>
+479 | -      </head>
+477 | +  </head>
+480 | -        <body>
+478 | +  <body>
+481 | -          <div class='wrapper'>
+479 | +    <div class='wrapper'>
+482 | -            
+    | ...
+504 | -        <button id="theme-toggle" type="button" aria-label="Toggle dark mode" style="display: none;">
+501 | +        <button id="theme-toggle" type="button" aria-label="Toggle dark mode"
+502 | +          style="display: none;">
+    | ...
+506 | -  xmlns="http://www.w3.org/2000/svg"
+504 | +            xmlns="http://www.w3.org/2000/svg"
+507 | -  width="14"
+505 | +            width="14"
+508 | -  height="14"
+506 | +            height="14"
+509 | -  viewBox="0 0 24 24"
+507 | +            viewBox="0 0 24 24"
+510 | -  fill="currentColor"
+508 | +            fill="currentColor"
+511 | ->
+509 | +          >
+512 | -  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+510 | +            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+513 | -  <path
+511 | +            <path
+514 | -    d="M12 1.992a10 10 0 1 0 9.236 13.838c.341 -.82 -.476 -1.644 -1.298 -1.31a6.5 6.5 0 0 1 -6.864 -10.787l.077 -.08c.551 -.63 .113 -1.653 -.758 -1.653h-.266l-.068 -.006l-.06 -.002z"
+512 | +              d="M12 1.992a10 10 0 1 0 9.236 13.838c.341 -.82 -.476 -1.644 -1.298 -1.31a6.5 6.5 0 0 1 -6.864 -10.787l.077 -.08c.551 -.63 .113 -1.653 -.758 -1.653h-.266l-.068 -.006l-.06 -.002z"
+515 | -  />
+513 | +            />
+516 | -</svg>
+514 | +          </svg>
+    | ...
+519 | -  xmlns="http://www.w3.org/2000/svg"
+517 | +            xmlns="http://www.w3.org/2000/svg"
+520 | -  width="14"
+518 | +            width="14"
+521 | -  height="14"
+519 | +            height="14"
+522 | -  viewBox="0 0 24 24"
+520 | +            viewBox="0 0 24 24"
+523 | -  fill="currentColor"
+521 | +            fill="currentColor"
+524 | -  style="display: none;"
+522 | +            style="display: none;"
+525 | ->
+523 | +          >
+526 | -  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+524 | +            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+527 | -  <path
+525 | +            <path
+528 | -    d="M12 19a1 1 0 0 1 .993 .883l.007 .117v1a1 1 0 0 1 -1.993 .117l-.007 -.117v-1a1 1 0 0 1 1 -1z"
+526 | +              d="M12 19a1 1 0 0 1 .993 .883l.007 .117v1a1 1 0 0 1 -1.993 .117l-.007 -.117v-1a1 1 0 0 1 1 -1z"
+529 | -  />
+527 | +            />
+530 | -  <path
+528 | +            <path
+531 | -    d="M18.313 16.91l.094 .083l.7 .7a1 1 0 0 1 -1.32 1.497l-.094 -.083l-.7 -.7a1 1 0 0 1 1.218 -1.567l.102 .07z"
+529 | +              d="M18.313 16.91l.094 .083l.7 .7a1 1 0 0 1 -1.32 1.497l-.094 -.083l-.7 -.7a1 1 0 0 1 1.218 -1.567l.102 .07z"
+532 | -  />
+530 | +            />
+533 | -  <path
+531 | +            <path
+534 | -    d="M7.007 16.993a1 1 0 0 1 .083 1.32l-.083 .094l-.7 .7a1 1 0 0 1 -1.497 -1.32l.083 -.094l.7 -.7a1 1 0 0 1 1.414 0z"
+532 | +              d="M7.007 16.993a1 1 0 0 1 .083 1.32l-.083 .094l-.7 .7a1 1 0 0 1 -1.497 -1.32l.083 -.094l.7 -.7a1 1 0 0 1 1.414 0z"
+535 | -  />
+533 | +            />
+536 | -  <path
+534 | +            <path
+537 | -    d="M4 11a1 1 0 0 1 .117 1.993l-.117 .007h-1a1 1 0 0 1 -.117 -1.993l.117 -.007h1z"
+535 | +              d="M4 11a1 1 0 0 1 .117 1.993l-.117 .007h-1a1 1 0 0 1 -.117 -1.993l.117 -.007h1z"
+538 | -  />
+536 | +            />
+539 | -  <path
+537 | +            <path
+540 | -    d="M21 11a1 1 0 0 1 .117 1.993l-.117 .007h-1a1 1 0 0 1 -.117 -1.993l.117 -.007h1z"
+538 | +              d="M21 11a1 1 0 0 1 .117 1.993l-.117 .007h-1a1 1 0 0 1 -.117 -1.993l.117 -.007h1z"
+541 | -  />
+539 | +            />
+542 | -  <path
+540 | +            <path
+543 | -    d="M6.213 4.81l.094 .083l.7 .7a1 1 0 0 1 -1.32 1.497l-.094 -.083l-.7 -.7a1 1 0 0 1 1.217 -1.567l.102 .07z"
+541 | +              d="M6.213 4.81l.094 .083l.7 .7a1 1 0 0 1 -1.32 1.497l-.094 -.083l-.7 -.7a1 1 0 0 1 1.217 -1.567l.102 .07z"
+544 | -  />
+542 | +            />
+545 | -  <path
+543 | +            <path
+546 | -    d="M19.107 4.893a1 1 0 0 1 .083 1.32l-.083 .094l-.7 .7a1 1 0 0 1 -1.497 -1.32l.083 -.094l.7 -.7a1 1 0 0 1 1.414 0z"
+544 | +              d="M19.107 4.893a1 1 0 0 1 .083 1.32l-.083 .094l-.7 .7a1 1 0 0 1 -1.497 -1.32l.083 -.094l.7 -.7a1 1 0 0 1 1.414 0z"
+547 | -  />
+545 | +            />
+548 | -  <path
+546 | +            <path
+549 | -    d="M12 2a1 1 0 0 1 .993 .883l.007 .117v1a1 1 0 0 1 -1.993 .117l-.007 -.117v-1a1 1 0 0 1 1 -1z"
+547 | +              d="M12 2a1 1 0 0 1 .993 .883l.007 .117v1a1 1 0 0 1 -1.993 .117l-.007 -.117v-1a1 1 0 0 1 1 -1z"
+550 | -  />
+548 | +            />
+551 | -  <path
+549 | +            <path
+552 | -    d="M12 7a5 5 0 1 1 -4.995 5.217l-.005 -.217l.005 -.217a5 5 0 0 1 4.995 -4.783z"
+550 | +              d="M12 7a5 5 0 1 1 -4.995 5.217l-.005 -.217l.005 -.217a5 5 0 0 1 4.995 -4.783z"
+553 | -  />
+551 | +            />
+554 | -</svg>
+552 | +          </svg>
+555 | -
+    | ...
+559 | -            <main class='pad1 overflow-auto'>
+556 | +      <main class='pad1 overflow-auto'>
+560 | -              
+557 | +        <table class='coverage-summary'>
+561 | -      <table class='coverage-summary'>
+558 | +          <thead>
+562 | -        <thead>
+559 | +            <tr>
+563 | -          <tr>
+560 | +              <th class='file'>File</th>
+564 | -            <th class='file'>File</th>
+561 | +              <th class='pic'></th>
+565 | -            <th class='pic'></th>
+562 | +              <th class='pct'>Branches</th>
+566 | -            <th class='pct'>Branches</th>
+563 | +              <th class='abs'></th>
+567 | -            <th class='abs'></th>
+564 | +              <th class='pct'>Functions</th>
+568 | -            <th class='pct'>Functions</th>
+565 | +              <th class='abs'></th>
+569 | -            <th class='abs'></th>
+566 | +              <th class='pct'>Lines</th>
+570 | -            <th class='pct'>Lines</th>
+567 | +              <th class='abs'></th>
+571 | -            <th class='abs'></th>
+568 | +            </tr>
+572 | -          </tr>
+569 | +          </thead>
+573 | -        </thead>
+570 | +          <tbody>
+574 | -        <tbody>
+571 | +            <tr>
+575 | -          
+572 | +              <td class='file high'><a href='handler.ts.html'>handler.ts</a></td>
+576 | -      <tr>
+573 | +              <td class='pic high'>
+577 | -        <td class='file high'><a href='handler.ts.html'>handler.ts</a></td>
+574 | +                <div class='chart'>
+578 | -        <td class='pic high'>
+575 | +                  <div class='cover-fill' style='width: 100.0%'></div>
+579 | -          <div class='chart'>
+576 | +                  <div class='cover-empty' style='width: calc(100% - 100.0%)'></div>
+580 | -            <div class='cover-fill' style='width: 100.0%'></div><div class='cover-empty' style='width: calc(100% - 100.0%)'></div>
+577 | +                </div>
+581 | -          </div>
+578 | +              </td>
+582 | -        </td>
+579 | +              <td class='pct high'>100.00%</td>
+583 | -        <td class='pct high'>100.00%</td>
+580 | +              <td class='abs high'>2/2</td>
+584 | -        <td class='abs high'>2/2</td>
+581 | +              <td class='pct high'>100.00%</td>
+585 | -        <td class='pct high'>100.00%</td>
+582 | +              <td class='abs high'>1/1</td>
+586 | -        <td class='abs high'>1/1</td>
+583 | +              <td class='pct high'>100.00%</td>
+587 | -        <td class='pct high'>100.00%</td>
+584 | +              <td class='abs high'>5/5</td>
+588 | -        <td class='abs high'>5/5</td>
+585 | +            </tr>
+589 | -      </tr>
+586 | +          </tbody>
+590 | -        </tbody>
+587 | +        </table>
+591 | -      </table>
+588 | +      </main>
+592 | -            </main>
+589 | +      <div class='push'></div>
+593 | -            <div class='push'></div>
+590 | +    </div>
+594 | -          </div>
+591 | +
+595 | -          
+592 | +    <div class='footer quiet pad2 space-top1 center small'>
+596 | -      <div class='footer quiet pad2 space-top1 center small'>
+    | ...
+601 | -        </body>
+597 | +  </body>
+602 | -      </html>
+    | \ No newline at end of file
+598 | +</html>
+
+
+from /tmp/app/cov/html/handler.ts.html:
+  2 | -      <html lang='en-US'>
+  2 | +<html lang='en-US'>
+  3 | -        
+  3 | +  <head>
+  4 | -      <head>
+  4 | +    <meta charset='utf-8'>
+  5 | -        <meta charset='utf-8'>
+  5 | +    <title>Coverage report for handler.ts</title>
+  6 | -        <title>Coverage report for handler.ts</title>
+  6 | +    <meta name='description' content='Deno HTML coverage report'>
+  7 | -        <meta name='description' content='Deno HTML coverage report'>
+  7 | +    <link rel='icon' href='data:,'>
+  8 | -        <link rel='icon' href='data:,'>
+  8 | +    <style>/* Copyright 2015 the Istanbul contributors. All rights reserved. ISC license. */
+  9 | -        <style>/* Copyright 2015 the Istanbul contributors. All rights reserved. ISC license. */
+    | ...
+402 | -        <script>// Copyright 2018-2026 the Deno authors. MIT license.
+401 | +    <script>
+402 | +    // Copyright 2018-2026 the Deno authors. MIT license.
+    | ...
+404 | -const STORAGE_KEY = "deno-coverage-theme";
+404 | +    const STORAGE_KEY = "deno-coverage-theme";
+    | ...
+406 | -function getStoredTheme() {
+406 | +    function getStoredTheme() {
+407 | -  try {
+407 | +      try {
+408 | -    return localStorage.getItem(STORAGE_KEY);
+408 | +        return localStorage.getItem(STORAGE_KEY);
+409 | -  } catch {
+409 | +      } catch {
+410 | -    return null;
+410 | +        return null;
+411 | -  }
+411 | +      }
+412 | -}
+412 | +    }
+    | ...
+414 | -function setStoredTheme(theme) {
+414 | +    function setStoredTheme(theme) {
+415 | -  try {
+415 | +      try {
+416 | -    localStorage.setItem(STORAGE_KEY, theme);
+416 | +        localStorage.setItem(STORAGE_KEY, theme);
+417 | -  } catch {
+417 | +      } catch {
+418 | -    // Ignore storage failures so the report remains usable in restricted pages.
+418 | +        // Ignore storage failures so the report remains usable in restricted pages.
+419 | -  }
+419 | +      }
+420 | -}
+420 | +    }
+    | ...
+422 | -function getSystemTheme() {
+422 | +    function getSystemTheme() {
+423 | -  return window.matchMedia("(prefers-color-scheme: dark)").matches
+423 | +      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+424 | -    ? "dark"
+424 | +    }
+425 | -    : "light";
+426 | -}
+    | ...
+428 | -function setTheme(theme, themeToggle) {
+426 | +    function setTheme(theme, themeToggle) {
+429 | -  if (theme === "dark") {
+427 | +      if (theme === "dark") {
+430 | -    document.documentElement.classList.add("dark");
+428 | +        document.documentElement.classList.add("dark");
+431 | -    document.documentElement.classList.remove("light");
+429 | +        document.documentElement.classList.remove("light");
+432 | -    setStoredTheme("dark");
+430 | +        setStoredTheme("dark");
+433 | -  } else {
+431 | +      } else {
+434 | -    document.documentElement.classList.add("light");
+432 | +        document.documentElement.classList.add("light");
+435 | -    document.documentElement.classList.remove("dark");
+433 | +        document.documentElement.classList.remove("dark");
+436 | -    setStoredTheme("light");
+434 | +        setStoredTheme("light");
+437 | -  }
+435 | +      }
+    | ...
+439 | -  if (!themeToggle) {
+437 | +      if (!themeToggle) {
+440 | -    return;
+438 | +        return;
+441 | -  }
+439 | +      }
+    | ...
+443 | -  const darkIcon = themeToggle.children[0];
+441 | +      const darkIcon = themeToggle.children[0];
+444 | -  const lightIcon = themeToggle.children[1];
+442 | +      const lightIcon = themeToggle.children[1];
+    | ...
+446 | -  if (!darkIcon || !lightIcon) {
+444 | +      if (!darkIcon || !lightIcon) {
+447 | -    return;
+445 | +        return;
+448 | -  }
+446 | +      }
+    | ...
+450 | -  if (theme === "dark") {
+448 | +      if (theme === "dark") {
+451 | -    darkIcon.style.display = "none";
+449 | +        darkIcon.style.display = "none";
+452 | -    lightIcon.style.display = "block";
+450 | +        lightIcon.style.display = "block";
+453 | -  } else {
+451 | +      } else {
+454 | -    darkIcon.style.display = "block";
+452 | +        darkIcon.style.display = "block";
+455 | -    lightIcon.style.display = "none";
+453 | +        lightIcon.style.display = "none";
+456 | -  }
+454 | +      }
+457 | -}
+455 | +    }
+    | ...
+459 | -window.addEventListener("load", () => {
+457 | +    window.addEventListener("load", () => {
+460 | -  const themeToggle = document.getElementById("theme-toggle");
+458 | +      const themeToggle = document.getElementById("theme-toggle");
+461 | -  if (!themeToggle) {
+459 | +      if (!themeToggle) {
+462 | -    return;
+460 | +        return;
+463 | -  }
+461 | +      }
+    | ...
+465 | -  themeToggle.removeAttribute("style");
+463 | +      themeToggle.removeAttribute("style");
+    | ...
+467 | -  setTheme(getStoredTheme() || getSystemTheme(), themeToggle);
+465 | +      setTheme(getStoredTheme() || getSystemTheme(), themeToggle);
+    | ...
+469 | -  themeToggle.addEventListener("click", () => {
+467 | +      themeToggle.addEventListener("click", () => {
+470 | -    const isDark = document.documentElement.classList.contains("dark");
+468 | +        const isDark = document.documentElement.classList.contains("dark");
+471 | -    setTheme(isDark ? "light" : "dark", themeToggle);
+469 | +        setTheme(isDark ? "light" : "dark", themeToggle);
+472 | -  });
+470 | +      });
+473 | -});
+471 | +    });
+    | ...
+475 | -// prevent flash
+473 | +    // prevent flash
+476 | -document.documentElement.classList.add(getStoredTheme() || getSystemTheme());
+474 | +    document.documentElement.classList.add(getStoredTheme() || getSystemTheme());
+477 | -</script>
+475 | +    </script>
+478 | -        <meta name='viewport' content='width=device-width, initial-scale=1'>
+476 | +    <meta name='viewport' content='width=device-width, initial-scale=1'>
+479 | -      </head>
+477 | +  </head>
+480 | -        <body>
+478 | +  <body>
+481 | -          <div class='wrapper'>
+479 | +    <div class='wrapper'>
+482 | -            
+    | ...
+504 | -        <button id="theme-toggle" type="button" aria-label="Toggle dark mode" style="display: none;">
+501 | +        <button id="theme-toggle" type="button" aria-label="Toggle dark mode"
+502 | +          style="display: none;">
+    | ...
+506 | -  xmlns="http://www.w3.org/2000/svg"
+504 | +            xmlns="http://www.w3.org/2000/svg"
+507 | -  width="14"
+505 | +            width="14"
+508 | -  height="14"
+506 | +            height="14"
+509 | -  viewBox="0 0 24 24"
+507 | +            viewBox="0 0 24 24"
+510 | -  fill="currentColor"
+508 | +            fill="currentColor"
+511 | ->
+509 | +          >
+512 | -  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+510 | +            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+513 | -  <path
+511 | +            <path
+514 | -    d="M12 1.992a10 10 0 1 0 9.236 13.838c.341 -.82 -.476 -1.644 -1.298 -1.31a6.5 6.5 0 0 1 -6.864 -10.787l.077 -.08c.551 -.63 .113 -1.653 -.758 -1.653h-.266l-.068 -.006l-.06 -.002z"
+512 | +              d="M12 1.992a10 10 0 1 0 9.236 13.838c.341 -.82 -.476 -1.644 -1.298 -1.31a6.5 6.5 0 0 1 -6.864 -10.787l.077 -.08c.551 -.63 .113 -1.653 -.758 -1.653h-.266l-.068 -.006l-.06 -.002z"
+515 | -  />
+513 | +            />
+516 | -</svg>
+514 | +          </svg>
+    | ...
+519 | -  xmlns="http://www.w3.org/2000/svg"
+517 | +            xmlns="http://www.w3.org/2000/svg"
+520 | -  width="14"
+518 | +            width="14"
+521 | -  height="14"
+519 | +            height="14"
+522 | -  viewBox="0 0 24 24"
+520 | +            viewBox="0 0 24 24"
+523 | -  fill="currentColor"
+521 | +            fill="currentColor"
+524 | -  style="display: none;"
+522 | +            style="display: none;"
+525 | ->
+523 | +          >
+526 | -  <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+524 | +            <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+527 | -  <path
+525 | +            <path
+528 | -    d="M12 19a1 1 0 0 1 .993 .883l.007 .117v1a1 1 0 0 1 -1.993 .117l-.007 -.117v-1a1 1 0 0 1 1 -1z"
+526 | +              d="M12 19a1 1 0 0 1 .993 .883l.007 .117v1a1 1 0 0 1 -1.993 .117l-.007 -.117v-1a1 1 0 0 1 1 -1z"
+529 | -  />
+527 | +            />
+530 | -  <path
+528 | +            <path
+531 | -    d="M18.313 16.91l.094 .083l.7 .7a1 1 0 0 1 -1.32 1.497l-.094 -.083l-.7 -.7a1 1 0 0 1 1.218 -1.567l.102 .07z"
+529 | +              d="M18.313 16.91l.094 .083l.7 .7a1 1 0 0 1 -1.32 1.497l-.094 -.083l-.7 -.7a1 1 0 0 1 1.218 -1.567l.102 .07z"
+532 | -  />
+530 | +            />
+533 | -  <path
+531 | +            <path
+534 | -    d="M7.007 16.993a1 1 0 0 1 .083 1.32l-.083 .094l-.7 .7a1 1 0 0 1 -1.497 -1.32l.083 -.094l.7 -.7a1 1 0 0 1 1.414 0z"
+532 | +              d="M7.007 16.993a1 1 0 0 1 .083 1.32l-.083 .094l-.7 .7a1 1 0 0 1 -1.497 -1.32l.083 -.094l.7 -.7a1 1 0 0 1 1.414 0z"
+535 | -  />
+533 | +            />
+536 | -  <path
+534 | +            <path
+537 | -    d="M4 11a1 1 0 0 1 .117 1.993l-.117 .007h-1a1 1 0 0 1 -.117 -1.993l.117 -.007h1z"
+535 | +              d="M4 11a1 1 0 0 1 .117 1.993l-.117 .007h-1a1 1 0 0 1 -.117 -1.993l.117 -.007h1z"
+538 | -  />
+536 | +            />
+539 | -  <path
+537 | +            <path
+540 | -    d="M21 11a1 1 0 0 1 .117 1.993l-.117 .007h-1a1 1 0 0 1 -.117 -1.993l.117 -.007h1z"
+538 | +              d="M21 11a1 1 0 0 1 .117 1.993l-.117 .007h-1a1 1 0 0 1 -.117 -1.993l.117 -.007h1z"
+541 | -  />
+539 | +            />
+542 | -  <path
+540 | +            <path
+543 | -    d="M6.213 4.81l.094 .083l.7 .7a1 1 0 0 1 -1.32 1.497l-.094 -.083l-.7 -.7a1 1 0 0 1 1.217 -1.567l.102 .07z"
+541 | +              d="M6.213 4.81l.094 .083l.7 .7a1 1 0 0 1 -1.32 1.497l-.094 -.083l-.7 -.7a1 1 0 0 1 1.217 -1.567l.102 .07z"
+544 | -  />
+542 | +            />
+545 | -  <path
+543 | +            <path
+546 | -    d="M19.107 4.893a1 1 0 0 1 .083 1.32l-.083 .094l-.7 .7a1 1 0 0 1 -1.497 -1.32l.083 -.094l.7 -.7a1 1 0 0 1 1.414 0z"
+544 | +              d="M19.107 4.893a1 1 0 0 1 .083 1.32l-.083 .094l-.7 .7a1 1 0 0 1 -1.497 -1.32l.083 -.094l.7 -.7a1 1 0 0 1 1.414 0z"
+547 | -  />
+545 | +            />
+548 | -  <path
+546 | +            <path
+549 | -    d="M12 2a1 1 0 0 1 .993 .883l.007 .117v1a1 1 0 0 1 -1.993 .117l-.007 -.117v-1a1 1 0 0 1 1 -1z"
+547 | +              d="M12 2a1 1 0 0 1 .993 .883l.007 .117v1a1 1 0 0 1 -1.993 .117l-.007 -.117v-1a1 1 0 0 1 1 -1z"
+550 | -  />
+548 | +            />
+551 | -  <path
+549 | +            <path
+552 | -    d="M12 7a5 5 0 1 1 -4.995 5.217l-.005 -.217l.005 -.217a5 5 0 0 1 4.995 -4.783z"
+550 | +              d="M12 7a5 5 0 1 1 -4.995 5.217l-.005 -.217l.005 -.217a5 5 0 0 1 4.995 -4.783z"
+553 | -  />
+551 | +            />
+554 | -</svg>
+552 | +          </svg>
+555 | -
+    | ...
+559 | -            <main class='pad1 overflow-auto'>
+556 | +      <main class='pad1 overflow-auto'>
+560 | -              <table class='coverage'>
+557 | +        <table class='coverage'>
+561 | -        <tr>
+558 | +          <tr>
+562 | -          <td class='line-count quiet'><pre><a href='#L1' id='L1'>1</a>
+559 | +            <td class='line-count quiet'>
+560 | +              <pre><a href='#L1' id='L1'>1</a>
+    | ...
+566 | -<a href='#L5' id='L5'>5</a></pre></td>
+564 | +<a href='#L5' id='L5'>5</a></pre>
+567 | -          <td class='line-coverage quiet'><pre><span class='cline-any cline-yes' title='This line is covered 1 time'>x1</span>
+565 | +            </td>
+566 | +            <td class='line-coverage quiet'>
+567 | +              <pre><span class='cline-any cline-yes' title='This line is covered 1 time'>x1</span>
+    | ...
+571 | -<span class='cline-any cline-yes' title='This line is covered 2 times'>x2</span></pre></td>
+571 | +<span class='cline-any cline-yes' title='This line is covered 2 times'>x2</span></pre>
+572 | -          <td class='branch-coverage quiet'><pre>
+572 | +            </td>
+573 | +            <td class='branch-coverage quiet'>
+574 | +              <pre>
+    | ...
+576 | -</pre></td>
+578 | +</pre>
+577 | -          <td class='text'><pre class='prettyprint'>export function handler(req: Request): Response {
+579 | +            </td>
+580 | +            <td class='text'>
+581 | +              <pre class='prettyprint'>export function handler(req: Request): Response {
+    | ...
+582 | -</pre></td>
+586 | +</pre>
+583 | -        </tr>
+587 | +            </td>
+584 | -      </table>
+588 | +          </tr>
+585 | -            </main>
+589 | +        </table>
+586 | -            <div class='push'></div>
+590 | +      </main>
+587 | -          </div>
+591 | +      <div class='push'></div>
+588 | -          
+592 | +    </div>
+589 | -      <div class='footer quiet pad2 space-top1 center small'>
+593 | +
+594 | +    <div class='footer quiet pad2 space-top1 center small'>
+    | ...
+594 | -        </body>
+599 | +  </body>
+595 | -      </html>
+    | \ No newline at end of file
+600 | +</html>
+
+error: Found 4 not formatted files in 8 files
+[exit 1]
+
+## a formatting violation
+$ deno fmt --check
+
+from /tmp/app/bad.ts:
+1 | -export const x = {a:1}
+1 | +export const x = { a: 1 };
+
+error: Found 1 not formatted file in 5 files
+[exit 1]
+
+## a lint violation
+$ deno lint bad.ts
+error[no-var]: `var` keyword is not allowed.
+ --> /tmp/app/bad.ts:1:23
+  | 
+1 | export function f() { var y = 1; return y; }
+  |                       ^^^
+
+  docs: https://docs.deno.com/lint/rules/no-var
+
+
+Found 1 problem
+Checked 1 file
+[exit 1]
+
+## deno ci after adding a jsr dependency without refreshing the lockfile (offline)
+$ deno ci
+Download https://jsr.io/@std/assert/meta.json
+[exit 0]
+

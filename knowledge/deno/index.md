@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: deno
-last-updated: 2026-11-24
+last-updated: 2026-12-04
 ---
 
 # Deno, the runtime
@@ -21,7 +21,7 @@ The Deno JavaScript and TypeScript runtime from the basics to advanced use, writ
 |---|---|
 | [fundamentals/](fundamentals/index.md) | What Deno is (V8, Rust and Tokio in one executable, secure by default, web standards, TypeScript built in), installing, `deno run`/REPL/`eval`, type checking and JSX, web APIs and globals |
 | [security/](security/index.md) | The permission sandbox: deny by default, allow and deny lists and how they combine, prompts versus `NotCapable`, the `Deno.permissions` API; every flag and value, permission sets, audit and trace, the permission broker |
-| [modules/](modules/index.md) | Specifiers (`jsr:`, `npm:`, `node:`, `https:`, `file:`), import maps, import attributes, dynamic `import()`; `deno add/install/outdated/why/list`, `deno.lock`, the `DENO_DIR` cache, `node_modules` modes, the minimum package age guard, private registries |
+| [modules/](modules/index.md) | Specifiers (`jsr:`, `npm:`, `node:`, `https:`, `file:`), import maps, import attributes, dynamic `import()`; `deno add/install/outdated/why/list`, `deno.lock`, the `DENO_DIR` cache, `node_modules` modes, the minimum package age guard, the npm trust policy, private registries |
 | [configuration/](configuration/index.md) | Every `deno.json` key, how the file is found, `package.json` alongside it; workspaces and monorepos |
 | [toolchain/](toolchain/index.md) | All 48 entries of `deno --help` (47 subcommands plus `help`) and shared flags; `deno task` and its cross-platform shell; `deno fmt`, `deno lint` with plugins, `deno doc` |
 | [testing/](testing/index.md) | `deno test`, `Deno.test`, steps, sanitizers, per-test permissions, `@std/assert`, `@std/expect`, spies, stubs, fake time, snapshots; `deno coverage` and `deno bench` |
@@ -30,7 +30,7 @@ The Deno JavaScript and TypeScript runtime from the basics to advanced use, writ
 | [web/](web/index.md) | `Deno.serve` and `deno serve` (shutdown, streaming, TLS and HTTP/2, `--parallel`); WebSockets, server-sent events, `URLPattern` routing, static files |
 | [runtime-apis/](runtime-apis/index.md) | Files and `Deno.FsFile`, `Deno.Command`, environment, signals, `Deno.errors`, `import.meta`; Web Workers, local Deno KV, `Deno.cron` |
 | [internals/](internals/index.md) | How the executable is built and runs (`deno_core`, ops, resources, extensions, `rusty_v8`, the Tokio event loop, snapshots); module loading, transpiling and type checking |
-| [advanced/](advanced/index.md) | FFI and WebAssembly; `deno compile`, `deno install -g` and `deno desktop`; the inspector, V8 flags, CPU profiles and built-in OpenTelemetry |
+| [advanced/](advanced/index.md) | FFI and WebAssembly; `deno compile`, `deno install -g` and `deno desktop`; the inspector, V8 flags, CPU profiles and built-in OpenTelemetry; loader hooks with `registerHooks`; Docker images and CI pipelines |
 
 ## References
 - [Deno documentation](https://docs.deno.com/runtime/) — Deno project, living. Backs: topic scope.
