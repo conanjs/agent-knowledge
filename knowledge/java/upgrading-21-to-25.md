@@ -5,7 +5,11 @@ status: verified
 applies-to: ["Eclipse Temurin 21.0.13.1+2 and 25.0.5.1+2, Windows x64 zips and Linux amd64 images", "Windows 11 x64 native (Smart App Control off), Git for Windows 2.56.0", "eclipse-temurin:21@sha256:c861c938f5ca89b5f2c22ac53d1dc270a1b029bace4fbccb6aa7966d569656d0", "eclipse-temurin:25@sha256:eb239215d8ac266fa3bee3a79b24274dcfb53ce7e762d24d2147685435b1aaec", "Docker Desktop 29.9.2 (linux/amd64, cgroup v2)", "pgJDBC 42.7.8, PostgreSQL 18.7", "JDK 22 to 25 release notes and JEPs; JEP 523 (JDK 27) noted"]
 last-updated: 2026-12-03
 last-verified: 2026-12-03
-synthesized-into: []
+synthesized-into:
+  - { path: java/jdk-25-launch-options.md, on: 2026-12-03 }
+  - { path: java/jdk-21-to-25-behaviour-changes.md, on: 2026-12-03 }
+  - { path: java/upgrade-service-jdk-21-to-25.md, on: 2026-12-03 }
+  - { path: java/decision-map.md, on: 2026-12-03 }
 tags: [jdk-25, upgrade, migration, lts, security-manager, virtual-threads, jfr, aot-cache, cds, jlink, containers, windows]
 ---
 
@@ -344,6 +348,9 @@ Each run starts a new JVM with `java -cp app.jar UpgradeLab noop`, which prints 
 - Download record, 2026-12-03: `OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.zip` from `github.com/adoptium/temurin25-binaries`, release `jdk-25.0.5.1+2`; SHA-256 compared with `api.adoptium.net` and the release's `.sha256.txt`; `Get-AuthenticodeSignature` on `bin\java.exe` gave `Valid`, signer Eclipse Foundation; licence read from `legal/java.base/LICENSE`. pgJDBC 42.7.8 from Maven Central, SHA-256 and SHA-1 compared with the published values. [^dl]
 
 ## Related
+- [Upgrade a Java service from JDK 21 to JDK 25](upgrade-service-jdk-21-to-25.md): the steps of §2 as a checklist, with verification and troubleshooting (synthesized from this dive).
+- [JDK 25 launch options](jdk-25-launch-options.md): the option table of §3 and the options of §4 to §8, as lookup tables (synthesized from this dive).
+- [JDK 21 to 25: behaviour changes](jdk-21-to-25-behaviour-changes.md): §4 to §13 as lookup tables (synthesized from this dive).
 - [Java service lab](service-lab.md): the fixtures this doc re-ran on both JDKs.
 - [Synchronization and virtual threads](synchronization-and-virtual-threads.md): pinning and locks on JDK 21.
 - [Async timeouts and cancellation](async-timeouts-and-cancellation.md): `ForkJoinPool` and `CompletableFuture` on JDK 21 and 22.
