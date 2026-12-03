@@ -1,0 +1,5 @@
+From Git Bash on Windows 11, in this folder (WSL distribution Ubuntu-24.04):
+  MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- sh ./smoke.sh > smoke.out.txt 2>&1              # environment check (versions, perf wrapper)
+  MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- sh ./smoke-futex.sh > smoke-futex.out.txt 2>&1  # 1-minute smoke, section A
+  MSYS_NO_PATHCONV=1 wsl -d Ubuntu-24.04 -- sh ./run-all.sh > run-all.out.txt 2>&1          # full run, sections A-E + perf attempts
+contend.py is the workload of the perf attempts in run-all.sh.

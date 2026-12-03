@@ -1,0 +1,112 @@
+### date
+2026-12-03T18:23:33Z
+### uname -a
+Linux conanjs 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+### versions
+Python 3.12.3
+glibc 2.39
+NPTL 2.39
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.8) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+### perf_event_paranoid
+2
+### yama ptrace_scope
+1
+### futex_lab.py (sections a b c d e)
+== A: raw futex(2) ==
+A1 FUTEX_WAIT_PRIVATE val=1 while *uaddr=0: (-1, 'EAGAIN')
+A2 FUTEX_WAIT_PRIVATE val=0, timeout 0.2 s: (-1, 'ETIMEDOUT')
+A3 FUTEX_WAKE_PRIVATE n=1, no waiters: (0, '-')
+A4 uaddr: 0x76b7303d58a0
+A4 waiter tid 45 /proc syscall (nr uaddr op val): 202 0x76b7303d58a0 0x80 0x0
+A4 waiter tid 46 /proc syscall (nr uaddr op val): 202 0x76b7303d58a0 0x80 0x0
+A4 waiter tid 47 /proc syscall (nr uaddr op val): 202 0x76b7303d58a0 0x80 0x0
+A4 FUTEX_WAKE_PRIVATE n=1 with 3 waiters: (1, '-')
+A4 FUTEX_WAKE_PRIVATE n=INT_MAX with 2 left: (2, '-')
+A4 waiter results: [(0, '-'), (0, '-'), (0, '-')]
+A5 waiter PRIVATE; FUTEX_WAKE (shared) n=1: (0, '-')
+A5 then FUTEX_WAKE_PRIVATE n=1: (1, '-')
+A5 waiter result: (0, '-')
+A6 child (shared FUTEX_WAIT) /proc syscall: 202 0x76b7308f4000 0x0 0x0
+A6 parent FUTEX_WAKE_PRIVATE n=1: (0, '-')
+A6 parent FUTEX_WAKE (shared) n=1: (1, '-')
+A6 child exit code (0 = woken): 0
+== B: threads are tasks ==
+B1 os.getpid(): 44
+B1 main gettid(): 44
+B1 workers (threading.get_native_id, gettid): [(50, 50), (51, 51), (52, 52)]
+B2 /proc/<pid>/task: [44, 50, 51, 52]
+B3 task 44: Name=python3 Tgid=44 Pid=44 Threads=4
+B3 task 50: Name=python3 Tgid=44 Pid=50 Threads=4
+B3 task 51: Name=python3 Tgid=44 Pid=51 Threads=4
+B3 task 52: Name=python3 Tgid=44 Pid=52 Threads=4
+B4 /proc/<pid>/status: Tgid:	44
+B4 /proc/<pid>/status: Pid:	44
+B4 /proc/<pid>/status: Threads:	4
+== C: glibc pthread_mutex_t lock word ==
+C0 pthread_mutex_init: 0
+C1 word, unlocked: 0
+C1 word after uncontended lock: 1
+C1 word after unlock: 0
+C2 mutex address: 0x76b7303c03c0
+C2 contender 53 /proc syscall (nr uaddr op val): 202 0x76b7303c03c0 0x80 0x2
+C2 contender 53 wchan: futex_do_wait
+C2 contender 54 /proc syscall (nr uaddr op val): 202 0x76b7303c03c0 0x80 0x2
+C2 contender 54 wchan: futex_do_wait
+C2 contender 55 /proc syscall (nr uaddr op val): 202 0x76b7303c03c0 0x80 0x2
+C2 contender 55 wchan: futex_do_wait
+C2 word while main holds it and 3 threads wait: 2
+C3 word after all done: 0
+C3 contenders acquired: 3
+== D: CPython threading.Lock waiters ==
+D1 waiter 56 /proc syscall (nr uaddr op val): 202 0x22bdeb80 0x189 0x0
+D1 waiter 57 /proc syscall (nr uaddr op val): 202 0x22bdeb80 0x189 0x0
+D1 done: True
+== E: robust futexes ==
+E1 main get_robust_list(0) ret, head!=0, len: (0, True, 24)
+E1 new thread get_robust_list(0) ret, head!=0, len, head differs from main: (0, True, 24, True)
+E2 setpshared(PTHREAD_PROCESS_SHARED): 0
+E2 setrobust(PTHREAD_MUTEX_ROBUST): 0
+E2 pthread_mutex_init: 0
+E3 child lock rc, child tid: (0, 59)
+E3 word after child exited holding it: 0x40000000
+E3 word & FUTEX_TID_MASK == child tid: False
+E3 FUTEX_OWNER_DIED bit set: True
+E4 parent pthread_mutex_lock rc: 130 (EOWNERDEAD)
+E4 word after parent lock == parent tid: True
+E4 pthread_mutex_consistent: 0
+E4 pthread_mutex_unlock: 0
+E4 word after unlock: 0
+exit=0
+### perf attempt 1: /usr/bin/perf (Ubuntu wrapper)
+WARNING: perf not found for kernel 6.18.58.1-microsoft
+
+  You may need to install the following packages for this specific kernel:
+    linux-tools-6.18.58.1-microsoft-standard-WSL2
+    linux-cloud-tools-6.18.58.1-microsoft-standard-WSL2
+
+  You may also want to install one of the following packages to keep up to date:
+    linux-tools-standard-WSL2
+exit=0
+### perf attempt 2: installed 6.8 perf binary, tracepoint event, 1 thread
+event syntax error: 'syscalls:sys_enter_futex'
+                     \___ unknown tracepoint
+
+Error:	Unable to find debugfs/tracefs
+Hint:	Was your kernel compiled with debugfs/tracefs support?
+Hint:	Is the debugfs/tracefs filesystem mounted?
+Hint:	Try 'sudo mount -t debugfs nodev /sys/kernel/debug'
+Run 'perf list' for a list of valid events
+
+ Usage: perf stat [<options>] [<command>]
+
+    -e, --event <event>   event selector. use 'perf list' to list available events
+exit=0
+### perf attempt 3: installed 6.8 perf binary, perf trace -s, 4 threads
+Error:	Unable to find debugfs/tracefs
+Hint:	Was your kernel compiled with debugfs/tracefs support?
+Hint:	Is the debugfs/tracefs filesystem mounted?
+Hint:	Try 'sudo mount -t debugfs nodev /sys/kernel/debug'
+exit=0
+### tracefs listing (as user)
+exit=0
