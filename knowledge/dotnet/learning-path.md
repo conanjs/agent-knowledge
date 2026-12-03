@@ -85,7 +85,7 @@ The 63 `knowledge-doc/v1` docs in the 16 subtopics under `knowledge/dotnet/`, pl
 |---|---|---|
 | Windows-only pieces: the `WeakEventManager` of WPF (Windows Presentation Foundation), Microsoft Fakes (Visual Studio Enterprise) | `dotnet/delegates-and-events/`, `dotnet/tooling/` | a Windows lab |
 | Native AOT test runs (TUnit, Microsoft.Testing.Platform) and the C# 15 static interface members for older runtimes | `dotnet/tooling/`, `dotnet/generics/` | `tooling/testing.md`; "What's new in C# 15" |
-| `HttpClient` behaviour behind a slow DNS (Domain Name System) server | `dotnet/app-model/` | `app-model/httpclient-and-ihttpclientfactory.md` |
+| `HttpClient` behaviour behind a slow DNS (Domain Name System) server inside a Windows container (the Linux container and native Windows runs are in How it works 13-15 of `app-model/httpclient-and-ihttpclientfactory.md`) | `dotnet/app-model/` | `app-model/httpclient-and-ihttpclientfactory.md` |
 | Entity Framework Core (started in `ef-core/`: change tracking, loading related data, concurrency and migrations on SQLite), Blazor, .NET MAUI (Multi-platform App UI) and other app frameworks | a new topic each | their official docs |
 | ADO.NET (`DbConnection`, `Microsoft.Data.SqlClient`) and data access beyond the SQL (Structured Query Language) injection practice in `best-practices/secure-coding.md` | a new `dotnet/data/` subtopic | the ADO.NET overview |
 | gRPC and SignalR | `dotnet/app-model/` | their ASP.NET Core docs |
