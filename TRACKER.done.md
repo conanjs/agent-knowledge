@@ -270,6 +270,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-11-24
 - closed: 2026-12-03 · Run 2026-12-03 in mcr.microsoft.com/dotnet/sdk:10.0 (runtime 10.0.15) behind a lab DNS server that holds answers: long-lived handler kept the old address after a DNS change; PooledConnectionLifetime and the .NET 9+ default factory primary handler re-resolve; HttpClient.Timeout and a token end the call while the lookup runs, ConnectTimeout alone waits for it; late lookups still open a connection (PendingConnectionTimeoutOnRequestCompletion); same-name lookups queue. Standard resilience rate limiter (11.0.1): 1,050 calls -> 1,000 served, 50 RateLimiterRejectedException, outermost, not retried, per client name. Recorded in knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md; lab in research/dotnet/httpclient-dns-lab/.
 - note: Requires: a DNS server image that can add latency (for example CoreDNS or dnsmasq, a new Docker image download, V's OK), run on a private Docker network so the macOS resolver is untouched; Microsoft.Extensions.Http.Resilience 11.0.1 re-restored into a lab NUGET_PACKAGES folder.
+### T-73 NestJS docs: run @nestjs/locks, @nestjs/idempotency and @nestjs/outbox in the lab
+- status: done
+- priority: normal
+- next: Run two app instances against PostgreSQL and Redis for each package; replace the docs-only rows in nestjs/concurrency/choosing-a-concurrency-guard.md and replicas-and-scheduled-jobs.md with lab results
+- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
+- closed: 2026-12-03 · Lab run 2026-12-03 in research/nestjs/reliability-lab-2026-12-03/: @nestjs/locks 0.0.6, @nestjs/idempotency 0.0.4 and @nestjs/outbox 0.1.4 as two instances in node:24.22.1-bookworm-slim containers against postgres:18.3 and redis:8.12.0; docs-only rows replaced with the counts in nestjs/concurrency/choosing-a-concurrency-guard.md and replicas-and-scheduled-jobs.md; learning-path.md coverage, concurrency/index.md and best-practices.md NB-24 updated
+- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
 
 ### T-19 dotnet: run the Windows-only checks
 - status: done

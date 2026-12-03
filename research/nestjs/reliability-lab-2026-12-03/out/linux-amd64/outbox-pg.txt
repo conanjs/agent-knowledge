@@ -1,0 +1,53 @@
+# Windows 11 x64 host, Docker linux/amd64; node:24.22.1-bookworm-slim (sha256 be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c), postgres:18.3 (sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db), redis:8.12.0 (sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed); 2026-12-03T02:30:30Z
+# FEATURE=outbox STORE=pg; two app instances app-a and app-b: node dist/main.js; versions: @nestjs/core 12.6.3, @nestjs/locks 0.0.6, @nestjs/idempotency 0.0.4, @nestjs/outbox 0.1.4, @nestjs/schedule 12.0.4, @nestjs/typeorm 12.0.3, typeorm 1.1.3, pg 8.23.1, ioredis 5.11.1
+## driver: node dist/driver.js wait-up outbox
+both instances answer
+exit=0
+## driver: node dist/driver.js outbox-load 20
+orders placed: 40 (20 to a, 20 to b, concurrently), committed: 40, rows in lab_orders: 40
+stream entries: 40, distinct message ids: 40, ids with more than one entry: 0
+entries by publishing instance {"a":27,"b":13}
+messages added by instance {"a":20,"b":20}
+nest_outbox.messages rows: 0, nest_outbox.dead_letters rows: 0
+exit=0
+## driver: node dist/driver.js outbox-rollback 5
+transactions that added a message, then threw: 10; responses committed=false: 10
+rows in lab_orders for them: 0
+stream entries for them: 0, by instance {}
+stats {"instance":"a","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":0,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"published":27}}
+stats {"instance":"b","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":0,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"published":13}}
+exit=0
+MESSAGE=01a239be-0eb0-729c-b72d-a1f3bc1b49e7
+added through a: {"instance":"a","orderId":"d535edb7-cae7-4cea-aca6-a077d0a7a617","messageId":"01a239be-0eb0-729c-b72d-a1f3bc1b49e7","committed":true}
+## lab:hung:01a239be-0eb0-729c-b72d-a1f3bc1b49e7 = a:before; docker kill r1203-w3-t73-a (SIGKILL while its relay holds the lease)
+## driver: node dist/driver.js outbox-kill-check 01a239be-0eb0-729c-b72d-a1f3bc1b49e7 a
+message 01a239be-0eb0-729c-b72d-a1f3bc1b49e7, killed instance a (hung: a:before)
+stream entries for it: 1
+   entry 1796265092826-0: instance=b attempt=0
+nest_outbox.messages rows for it: 0, nest_outbox.dead_letters rows for it: 0
+exit=0
+## docker start r1203-w3-t73-a
+## driver: node dist/driver.js wait-one a outbox
+a answers
+exit=0
+MESSAGE=01a239be-beb6-7156-bea2-3187dacb0830
+added through a: {"instance":"a","orderId":"8d95282b-6221-4090-b7d8-d7c69364dbe2","messageId":"01a239be-beb6-7156-bea2-3187dacb0830","committed":true}
+## lab:hung:01a239be-beb6-7156-bea2-3187dacb0830 = a:after; docker kill r1203-w3-t73-a (SIGKILL while its relay holds the lease)
+## driver: node dist/driver.js outbox-kill-check 01a239be-beb6-7156-bea2-3187dacb0830 a
+message 01a239be-beb6-7156-bea2-3187dacb0830, killed instance a (hung: a:after)
+stream entries for it: 2
+   entry 1796265131716-0: instance=a attempt=0
+   entry 1796265138171-0: instance=b attempt=0
+nest_outbox.messages rows for it: 0, nest_outbox.dead_letters rows for it: 0
+exit=0
+## docker start r1203-w3-t73-a
+## driver: node dist/driver.js wait-one a outbox
+a answers
+exit=0
+## driver: node dist/driver.js outbox-consume b
+consumer with an inbox, through b: 201 {"instance":"b","entries":43,"processed":42,"duplicates":1}
+stream: 43 entries for 42 message ids; ids published more than once: 01a239be-beb6-7156-bea2-3187dacb0830 x2
+effect rows: 42 for 42 distinct message ids
+stats {"instance":"a","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":0,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{}}
+stats {"instance":"b","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":0,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"published":15}}
+exit=0

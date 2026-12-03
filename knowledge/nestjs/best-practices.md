@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: nestjs
 status: verified
-applies-to: ["NestJS 12.6.3 (with @nestjs/platform-express and @nestjs/platform-fastify)", "TypeORM 1.1.3 with pg 8.23.1 on PostgreSQL 17.12", "class-validator 0.15.1, class-transformer 0.5.1", "@nestjs/schedule 12.0.4", "nestjs-cls 7.1.0 with @nestjs-cls/transactional 4.0.4", "async-mutex 0.5.0", "Node.js 24.22.1", "TypeScript 6.0.3, CommonJS output", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)"]
-last-verified: 2026-12-02
-last-updated: 2026-12-02
+applies-to: ["NestJS 12.6.3 (with @nestjs/platform-express and @nestjs/platform-fastify)", "TypeORM 1.1.3 with pg 8.23.1 on PostgreSQL 17.12", "class-validator 0.15.1, class-transformer 0.5.1", "@nestjs/schedule 12.0.4", "nestjs-cls 7.1.0 with @nestjs-cls/transactional 4.0.4", "async-mutex 0.5.0", "@nestjs/locks 0.0.6 (two instances in containers, 2026-12-03)", "Node.js 24.22.1", "TypeScript 6.0.3, CommonJS output", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [nestjs, best-practices, catalog, concurrency, validation, dependency-injection, lifecycle, transactions]
 ranked-sources: true
 ---
@@ -63,7 +63,7 @@ Practices `NB-1` to `NB-24`, grouped by area. **Applies:** `always` (no reason t
 | NB-21 | Check-then-write across rows or tables | Advisory-lock the keys first, sorted by lock identifier, then check and write, in one transaction at READ COMMITTED, with `SET LOCAL lock_timeout` | concurrent writes | 0 of 20 duplicate rounds against 20 of 20 without it or with the lock in autocommit ✅[^lab]; `concurrency/synchronization-deep-dive.md` |
 | NB-22 | Optimistic locking with TypeORM | Put the version in the `UPDATE`'s `WHERE` and check the affected rows; `@VersionColumn` with `save()` is not a check | concurrent writes | A stale `save()` overwrote a newer row ✅[^lab]; `concurrency/choosing-a-concurrency-guard.md` |
 | NB-23 | Sharing a transaction between services | Every query through the transaction's manager; rethrow after rollback; release query runners; prefer an ALS-based transaction host to a field-based unit of work | always | Field-based unit of work misrouted writes with parallel or nested calls ✅[^lab]; `concurrency/transactions-and-unit-of-work.md` |
-| NB-24 | Scheduled jobs | Assume they run on every replica; claim each tick, or use `@OnOneInstance({ key })` from `@nestjs/locks` with a lock store all replicas share; add `waitForCompletion` to long jobs | replicas | 2 runs per second on 2 replicas; 1 per second with a claimed tick; overlap of 3 without `waitForCompletion` ✅[^lab]; `concurrency/replicas-and-scheduled-jobs.md`. `@OnOneInstance()` was not run in the lab: with no store registered, `@nestjs/locks` uses an in-memory store that excludes callers in one process only, and with `NODE_ENV=production` the application does not start unless `allowInMemoryStorage: true` is set ✅[^docs-locks] |
+| NB-24 | Scheduled jobs | Assume they run on every replica; claim each tick, or use `@OnOneInstance({ key })` from `@nestjs/locks` with a lock store all replicas share; add `waitForCompletion` to long jobs | replicas | 2 runs per second on 2 replicas; 1 per second with a claimed tick; overlap of 3 without `waitForCompletion` ✅[^lab]; `concurrency/replicas-and-scheduled-jobs.md`. With no store registered, `@nestjs/locks` uses an in-memory store that excludes callers in one process only, and with `NODE_ENV=production` the application does not start unless `allowInMemoryStorage: true` is set ✅[^docs-locks]; on two instances, `@OnOneInstance()` ran a once-a-second job twice per tick with that default and once per tick with the docs' PostgreSQL or Redis store, which also moved the job to the other instance when the owner was killed ✅[^reliability-lab] |
 
 ## Lookup notes
 - Upgrading to NestJS 12 is its own checklist (Node.js floors, ESM-only packages, hook order, `@Optional()`): `versions-and-migration.md`.
@@ -73,11 +73,12 @@ Practices `NB-1` to `NB-24`, grouped by area. **Applies:** `always` (no reason t
 - Review new NestJS code against `NB-10`, `NB-17`, `NB-18` and `NB-21` first: in their lab scenarios, a handler accepted unvalidated input (`NB-10`), requests read each other's data (`NB-17`), updates were lost (`NB-18`) and duplicates were written (`NB-21`).
 
 ## Verification status
-- Verified: 33 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 34 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - `nestjs/lab-setup.md` — the NestJS 12.6.3 lab (Node.js 24.22.1, TypeScript 6.0.3, CommonJS output, macOS arm64, PostgreSQL 17.12) where every behaviour marked with this note ran on 2026-12-01; each row names the doc that holds the run. [^lab]
 - `research/nestjs/review-lab-2026-12-02/` — native re-run on 2026-12-02, Windows 11 x64 native, Node 24.22.1, NestJS 12.6.3: an application with `enableShutdownHooks()` ended by `subprocess.kill('SIGTERM')` ran no hook; Ctrl+C sent to its console ran `onModuleDestroy`, `beforeApplicationShutdown(SIGINT)` and `onApplicationShutdown(SIGINT)`; 12 application contexts with `enableShutdownHooks()` in one process gave a `MaxListenersExceededWarning` for each of the 11 default signals after the 11th. Details in `fundamentals/lifecycle-events.md`. [^native]
+- `research/nestjs/reliability-lab-2026-12-03/` — lab run on 2026-12-03, Docker linux/amd64 on a Windows 11 x64 host: two containers of one NestJS 12.6.3 application (`node:24.22.1-bookworm-slim`) with `@nestjs/schedule` 12.0.4 and `@nestjs/locks` 0.0.6, against `postgres:18.3` and `redis:8.12.0`; an `@OnOneInstance()` job every second, counted per tick with the default store and with the docs' `TypeOrmLockStore` and `RedisLockStore`, then with the owner killed (`SIGKILL`) and restarted. Details and image digests in `concurrency/replicas-and-scheduled-jobs.md`. [^reliability-lab]
 - [Circular dependency](https://docs.nestjs.com/fundamentals/circular-dependency) — NestJS, living. Rank 1. Backs: indeterminate order with `forwardRef`, barrel files. [^docs-circular]
 - [Common errors](https://docs.nestjs.com/faq/common-errors) — NestJS, living. Rank 1. Backs: causes of the "can't resolve dependencies" error (missing export or import, interface or `import type` parameter, circular file import, self-injection). [^docs-errors]
 - [Migration guide](https://docs.nestjs.com/migration-guide) — NestJS, living. Rank 1. Backs: v12 `UnknownDependenciesException` for a redeclared constructor without `@Optional()`. [^migration]
