@@ -1,0 +1,62 @@
+== environment
+Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+openjdk version "21.0.13.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
+== 1 heap histogram twice, jmap, JFR old-object sample, live heap dump
+PASS histogram 1 counts 10000 LeakLab$Session (got 10000)
+PASS histogram 2 counts 20000 LeakLab$Session (got 20000)
+PASS histogram 2 rank 1 by bytes is [B
+PASS jmap -histo:live counts 20000 LeakLab$Session
+PASS jcmd help JFR.dump lists path-to-gc-roots
+PASS the singular path-to-gc-root is rejected
+PASS and no recording is written for it
+INFO jcmd exit code after the rejected option: 0
+PASS OldObjectSample events with a path through LeakLab.SESSIONS: 195 (>0)
+PASS OldObjectSample allocation stack names LeakLab.main
+PASS GC.heap_dump wrote an HPROF file
+INFO live heap dump bytes: 31733574
+== 2 heap OutOfMemoryError with -XX:+HeapDumpOnOutOfMemoryError
+PASS message names Java heap space
+PASS VM printed Dumping heap to
+PASS VM printed Heap dump file created
+PASS dump java_pid228.hprof exists and is HPROF
+PASS exit code 1 (uncaught error in main), got 1
+== 3 the same with -XX:+ExitOnOutOfMemoryError
+PASS VM printed Terminating due to java.lang.OutOfMemoryError: Java heap space
+PASS heap dump still written first
+PASS exit code 3, got 3
+== 4 JFR started at launch, then a heap OutOfMemoryError
+INFO recordings written after the OutOfMemoryError with dumponexit=true: 1, of which non-empty: 0
+INFO recordings/hotspot-pid-273-id-1-2026_12_03_01_50_07.jfr is 0 bytes; jfr summary says: jfr summary: file is empty '/work/run/4-jfr-after-oom/recordings/hotspot-pid-273-id-1-2026_12_03_01_50_07.jfr'
+== 5 direct-buffer OutOfMemoryError with the same flags
+PASS message names direct buffer memory and the limit
+PASS thrown from java.nio.Bits.reserveMemory
+PASS no heap dump
+PASS no Terminating due to line
+PASS exit code 1, got 1
+PASS no .hprof file
+== 6 Native Memory Tracking around 64 MiB of direct buffers
+PASS exactly one NMT category grew by +64MB committed: 'Other'
+PASS Java Heap reserved=64MB
+PASS NMT total committed grew by +64MB
+== 7 two deadlocks: monitors and ReentrantLocks
+PASS Thread.print reports Found 2 deadlocks.
+PASS two 'Found one Java-level deadlock' blocks
+PASS monitor cycle names the lock class
+PASS ReentrantLock cycle shown as ownable synchronizer
+PASS plain Thread.print has no 'Locked ownable synchronizers' sections
+PASS -l lists the ReentrantLock each thread holds
+PASS jstack -l reports the same Found 2 deadlocks.
+== 8 thread-pool starvation (no lock cycle)
+PASS app saw 0 of 2 outer tasks done and 2 queued
+PASS no deadlock reported
+PASS orders-pool-1 is WAITING (parking) in FutureTask.get
+PASS orders-pool-1 has the same stack in both dumps
+PASS orders-pool-2 is WAITING (parking) in FutureTask.get
+PASS orders-pool-2 has the same stack in both dumps
+== 9 virtual threads in the two thread dumps
+PASS Thread.print lists 0 of the 200 virtual threads
+PASS Thread.dump_to_file JSON lists all 200
+INFO JSON lines with a "state" field: 0, with "parkBlocker": 0
+== result: 0 failed check(s)

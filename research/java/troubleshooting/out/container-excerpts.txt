@@ -1,0 +1,111 @@
+# Excerpts of the 2026-12-03 run of container.sh on eclipse-temurin:21@sha256:c861c938f5ca89b5f2c22ac53d1dc270a1b029bace4fbccb6aa7966d569656d0 (full PASS/FAIL log: container-jdk21.log)
+
+--- A-limits/settings.txt
+Operating System Metrics:
+    Provider: cgroupv2
+    Effective CPU Count: 12
+    CPU Period: 100000us
+    CPU Quota: -1
+    CPU Shares: -1
+    List of Processors: N/A
+    List of Effective Processors, 12 total: 
+    0 1 2 3 4 5 6 7 8 9 10 11 
+    List of Memory Nodes: N/A
+    List of Available Memory Nodes, 1 total: 
+    0 
+    Memory Limit: 512.00M
+    Memory Soft Limit: 0.00K
+    Memory & Swap Limit: 512.00M
+    Maximum Processes Limit: Unlimited
+--- A-limits/flags-default.txt
+   size_t MaxHeapSize                              = 134217728                                 {product} {ergonomic}
+   double MaxRAMPercentage                         = 25.000000                                 {product} {default}
+     bool UseG1GC                                  = false                                     {product} {default}
+     bool UseSerialGC                              = true                                      {product} {ergonomic}
+--- A-limits/flags-75.txt
+   size_t MaxHeapSize                              = 402653184                                 {product} {ergonomic}
+   double MaxRAMPercentage                         = 75.000000                                 {product} {command line}
+     bool UseG1GC                                  = false                                     {product} {default}
+     bool UseSerialGC                              = true                                      {product} {ergonomic}
+--- A-limits/flags-100.txt
+   size_t MaxHeapSize                              = 536870912                                 {product} {ergonomic}
+   double MaxRAMPercentage                         = 100.000000                                {product} {command line}
+     bool UseG1GC                                  = false                                     {product} {default}
+     bool UseSerialGC                              = true                                      {product} {ergonomic}
+--- B-heap-default/out.txt (last 8 lines)
+pid=1 maxHeap=129761280
+java.lang.OutOfMemoryError: Java heap space
+Dumping heap to /work/java_pid1.hprof ...
+Heap dump file created [138803181 bytes in 1.173 secs]
+Terminating due to java.lang.OutOfMemoryError: Java heap space
+docker run exit=3
+--- B-heap-default/state.txt
+ExitCode=3 OOMKilled=false
+--- C-heap-75/out.txt (last 8 lines)
+pid=1 maxHeap=389283840
+Terminating due to java.lang.OutOfMemoryError: Java heap space
+docker run exit=3
+--- C-heap-75/state.txt
+ExitCode=3 OOMKilled=false
+--- C-heap-100/out.txt (last 8 lines)
+pid=1 maxHeap=518979584
+Terminating due to java.lang.OutOfMemoryError: Java heap space
+docker run exit=3
+--- C-heap-100/state.txt
+ExitCode=3 OOMKilled=false
+--- D-heap-1g/out.txt (last 8 lines)
+pid=1 maxHeap=1037959168
+docker run exit=137
+--- D-heap-1g/state.txt
+ExitCode=137 OOMKilled=true
+--- E-direct/out.txt (last 8 lines)
+direct MiB=64
+direct MiB=128
+direct MiB=192
+direct MiB=256
+direct MiB=320
+direct MiB=384
+direct MiB=448
+docker run exit=137
+--- E-direct/state.txt
+ExitCode=137 OOMKilled=true
+--- G-wrapper/out.txt (last 8 lines)
+java exit=137
+low 0
+high 0
+max 21
+oom 1
+oom_kill 1
+oom_group_kill 0
+docker run exit=0
+--- G-wrapper/state.txt
+ExitCode=0 OOMKilled=true
+--- F-kill/state.txt
+ExitCode=137 OOMKilled=false
+--- G-wrapper/java.txt (last 2 lines)
+direct MiB=448
+Killed
+--- H-exec/jcmd-l.txt
+1 NativeLab /tmp 256 true
+19 jdk.jcmd/sun.tools.jcmd.JCmd -l
+--- H-exec/summary-diff.txt (Total, Java Heap and Other)
+Total: reserved=1684MB +256MB, committed=290MB +256MB
+-                 Java Heap (reserved=64MB, committed=8MB)
+-                     Other (reserved=256MB +256MB, committed=256MB +256MB)
+--- H-exec/heap-info.txt
+1:
+ def new generation   total 2432K, used 800K [0x00000000fc000000, 0x00000000fc2a0000, 0x00000000fd550000)
+  eden space 2176K,  36% used [0x00000000fc000000, 0x00000000fc0c80a8, 0x00000000fc220000)
+  from space 256K,   0% used [0x00000000fc220000, 0x00000000fc220000, 0x00000000fc260000)
+  to   space 256K,   0% used [0x00000000fc260000, 0x00000000fc260000, 0x00000000fc2a0000)
+ tenured generation   total 5504K, used 1074K [0x00000000fd550000, 0x00000000fdab0000, 0x0000000100000000)
+   the space 5504K,  19% used [0x00000000fd550000, 0x00000000fd65c870, 0x00000000fd65ca00, 0x00000000fdab0000)
+ Metaspace       used 481K, committed 640K, reserved 1114112K
+  class space    used 35K, committed 128K, reserved 1048576K
+--- H-exec/memory-current.txt
+293867520
+--- H-exec/stats.txt
+278.4MiB / 512MiB
+--- I-dmesg/lines.txt (kernel log lines for the D-heap-1g container)
+[ 1886.663967] oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=365499d4f56b7d61bfdc6e08c9a089462537eb8028667ab1538812f860bde2df,mems_allowed=0,oom_memcg=/wsl-user/distro-172/docker/365499d4f56b7d61bfdc6e08c9a089462537eb8028667ab1538812f860bde2df,task_memcg=/wsl-user/distro-172/docker/365499d4f56b7d61bfdc6e08c9a089462537eb8028667ab1538812f860bde2df,task=java,pid=19703,uid=0
+[ 1886.669318] Memory cgroup out of memory: Killed process 19703 (java) total-vm:3466580kB, anon-rss:521728kB, file-rss:22044kB, shmem-rss:0kB, UID:0 pgtables:1248kB oom_score_adj:0
