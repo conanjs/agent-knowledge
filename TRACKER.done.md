@@ -4,6 +4,21 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-171 dotnet: HttpClient behind a slow DNS server on Windows
+- status: done
+- next: Windows container run blocked: Docker Desktop here is a per-user install, which has no Windows engine (docker desktop engine use windows -> engine is disabled; no com.docker.service); Docker docs say Windows containers need the all-users install, and switching mode means uninstall and reinstall, which destroys local images and volumes, and makes docker-users members admin-equivalent. V decides: close T-171 on the native Windows and Linux container runs, or reinstall Docker Desktop for all users (UAC) after the quiet-wave timings and re-pull the lab images; the lab plan for the container run is unchanged (build research/dotnet/httpclient-dns-lab/src on a .NET 10 Windows image, dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, update How it works 14-15)
+- waiting-on: V
+- from: 2026-12-03
+- updated: 2026-12-03
+- closed: 2026-12-03 · Native Windows run (NRPT rule, dnsd at 127.203.21.53) and Linux container run recorded in How it works 13-15 of knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md; the Windows container run moved to its own item because Docker Desktop here is a per-user install with no Windows engine
+
+### T-180 Python KB: upload to TestPyPI and a Trusted Publishing release (needs V)
+- status: dropped
+- next: Needs V: a TestPyPI account and V's OK. (1) Upload the packaging lab's demo (research/python/packaging-lab/demo) to TestPyPI with a test token typed by V, then pip install it from TestPyPI; (2) set up a pending Trusted Publisher and a testpypi environment, push a tag on a throwaway repo and let the GitHub Actions release publish to TestPyPI over OIDC. Record both in knowledge/python/modules-and-packaging/building-and-publishing-packages.md, which marks them as read from the docs only
+- from: 2026-12-03
+- closed: 2026-12-03
+- why: V, 2026-12-03: what the docs record is enough; no TestPyPI upload
+
 ### T-176 EF Core: does Migrate() inside an explicit transaction throw on EF Core 9?
 - status: done
 - next: The EF Core 9 breaking-change page says Migrate() in a user transaction throws; on 10.0.15 it only logged MigrationsUserTransactionWarning[20412] and applied the migrations (knowledge/ef-core/applying-migrations.md shows both). Run the migr project's migrate-in-tx mode against Microsoft.EntityFrameworkCore.Sqlite 9.0.x and record which it does

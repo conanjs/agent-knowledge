@@ -364,13 +364,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-03
 - updated: 2026-12-03
 
-### T-171 dotnet: HttpClient behind a slow DNS server on Windows
-- status: waiting
-- next: Windows container run blocked: Docker Desktop here is a per-user install, which has no Windows engine (docker desktop engine use windows -> engine is disabled; no com.docker.service); Docker docs say Windows containers need the all-users install, and switching mode means uninstall and reinstall, which destroys local images and volumes, and makes docker-users members admin-equivalent. V decides: close T-171 on the native Windows and Linux container runs, or reinstall Docker Desktop for all users (UAC) after the quiet-wave timings and re-pull the lab images; the lab plan for the container run is unchanged (build research/dotnet/httpclient-dns-lab/src on a .NET 10 Windows image, dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, update How it works 14-15)
-- waiting-on: V
-- from: 2026-12-03
-- updated: 2026-12-03
-
 ### T-172 NestJS docs: run the rest of @nestjs/locks and @nestjs/outbox in the reliability lab
 - status: open
 - next: Extend research/nestjs/reliability-lab-2026-12-03 (two instances, shared PostgreSQL and Redis, counts not timings): @WithoutOverlapping(), a fenced write that checks LocksContext.fencingToken after a lease is lost, the outbox local transport with @OnOutboxMessage(), and retry and dead-letter handling; add the results to knowledge/nestjs/concurrency/choosing-a-concurrency-guard.md and replicas-and-scheduled-jobs.md without erasing (the T-73 run of 2026-12-03 covered locks, idempotency and outbox publish only)
@@ -396,11 +389,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Synthesize knowledge/java/upgrading-21-to-25.md (deep-dive/v1) per frameworks/knowledge/schemas/_system.md: for example a reference for the launch-option table and a how-to checklist for the upgrade; record synthesized-into in the deep dive
 - from: 2026-12-03
 
-### T-180 Python KB: upload to TestPyPI and a Trusted Publishing release (needs V)
-- status: open
-- next: Needs V: a TestPyPI account and V's OK. (1) Upload the packaging lab's demo (research/python/packaging-lab/demo) to TestPyPI with a test token typed by V, then pip install it from TestPyPI; (2) set up a pending Trusted Publisher and a testpypi environment, push a tag on a throwaway repo and let the GitHub Actions release publish to TestPyPI over OIDC. Record both in knowledge/python/modules-and-packaging/building-and-publishing-packages.md, which marks them as read from the docs only
-- from: 2026-12-03
-
 ### T-181 EF Core on PostgreSQL: recheck npgsql/efcore.pg#4162 and try Npgsql 11
 - status: open
 - next: Check whether #4162 (concurrent Migrate() fails with 42701 column already exists) is fixed; rerun research/dotnet/efcore-lab/postgres/run.sh with Npgsql 11 and record how it maps concurrency errors and whether the race still happens, in knowledge/ef-core/
@@ -409,4 +397,10 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-182 EF Core on SQL Server: rowversion and the migration lock
 - status: open
 - next: Needs V's OK for the SQL Server container image licence first; then run the T-175 probes against SQL Server and add the results next to the PostgreSQL ones in knowledge/ef-core/
+- from: 2026-12-03
+
+### T-183 dotnet: HttpClient slow-DNS run in a Windows container, after reinstalling Docker Desktop for all users
+- status: waiting
+- next: V approved on 2026-12-03 reinstalling Docker Desktop in all-users mode after the wave 2 timings (V clicks UAC and Docker's licence). Before uninstalling, save the list of images and check volumes; reinstall, re-pull the lab images, switch to Windows containers, build research/dotnet/httpclient-dns-lab/src (dnsd.cs, web.cs, dnsprobe.cs) on a .NET 10 Windows image with dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, add the result to How it works 14-15 and the learning-path row, switch back to Linux containers
+- waiting-on: wave 2 timings
 - from: 2026-12-03
