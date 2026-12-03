@@ -115,7 +115,7 @@ Last, what Dynamic PGO buys once code is warm, measured with BenchmarkDotNet 0.1
 |---|---|---|---|
 | Interface call, every object the same class | 2,015.8 ± 40.0; 1,983.4 ± 37.9 | 548.4 ± 11.0; 546.8 ± 7.2 | 0.27; 0.28 |
 | Virtual call, 90% of the objects one class | 2,593.6 ± 39.4; 2,584.6 ± 49.0 | 1,114.8 ± 19.6; 1,136.8 ± 22.5 | 0.43; 0.44 |
-| Delegate call (`Func<int, int>`, one lambda) | 2,112.7 ± 33.0; 2,130.2 ± 30.2 | 410.4 ± 7.5; 416.7 ± 4.6 | 0.19; 0.20 |
+| Delegate call (`Func<int, int>`, one lambda) | 2,112.7 ± 33.0; 2,130.2 ± 30.2 | 410.3 ± 7.5; 416.7 ± 4.6 | 0.19; 0.20 |
 | LINQ `Where(…).Select(…).Sum()` over an `int[]` | 8,044.1 ± 143.4; 7,676.5 ± 123.6 | 1,813.0 ± 26.1; 1,831.6 ± 31.5 | 0.23; 0.24 |
 | `Dictionary<string, int>.TryGetValue`, 1,000 keys, all hits | 13,927.1 ± 209.5; 14,055.5 ± 264.9 | 6,832.4 ± 123.1; 6,851.9 ± 131.8 | 0.49; 0.49 |
 | Loop whose `x < 0` branch runs once per call | 1,029.7 ± 13.3; 1,022.6 ± 15.0 | 411.4 ± 7.2; 410.5 ± 7.2 | 0.40; 0.40 |
