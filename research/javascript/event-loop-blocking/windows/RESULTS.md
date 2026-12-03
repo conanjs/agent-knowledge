@@ -2,6 +2,7 @@
 
 Run on 2026-12-03 (timing runs 14:17 to 15:28 local time) by a Claude Code session on a Windows 11 x64 PC, following `../WINDOWS.md`.
 WebKit followed the same evening, 18:23 to 18:47, on the same PC (§9).
+Windowed Chrome, Edge and Firefox, page extras and native server extras followed on 2026-12-04, 00:33 to 00:51, one run per case (§10).
 The macOS run (Apple M2, same day) is the baseline: its values are quoted from the two deep dives in
 `knowledge/js-runtime/event-loop-blocking/` and stand beside the Windows values, never replaced by them. Native results are
 labelled "Windows 11 x64 native (Smart App Control off)"; container results name the image and its digest.
@@ -480,12 +481,20 @@ processes used 0.1–2.5 % each (`pass-conditions.txt`).
   §9.6.
 - **Visible-window browser runs** (Chrome focused window, visible-window Event Timing, Firefox visible window): this run was
   headless only by instruction; the screen-lock guard of `browser-run.mjs` was therefore not exercised. (Only WebKit later
-  ran in a visible window, §9.)
+  ran in a visible window, §9.) On 2026-12-04 Chrome and Edge in a focused window and Firefox in a visible window ran once
+  per case, with the screen guard on (§10).
 - **Not in `WINDOWS.md` §2, so not run:** HTTPS cases (servers and pages), browser-saved downloads, gzip, the 50 MB/s rate,
   1 GiB streaming, `node:http` to file, hashing per chunk, keep-and-join, XHR, `no-store`, `arrayBuffer-blocked-after-call`,
   worker clone and object-posting cases, Chrome traces (`trace-run.mjs`, `input-run.mjs --trace/--profile`); in `node/`:
   `eld-iteration-edge`, `gc-observe`, `watchdog`, `report-driver`, `--cpu-prof`, `probe-cost`; in `bun-deno/`: `eld-sources`,
-  `threads.mjs`, `gc-pause`, CPU profiles, `tokio-metrics`, `watchdog`, OpenTelemetry.
+  `threads.mjs`, `gc-pause`, CPU profiles, `tokio-metrics`, `watchdog`, OpenTelemetry. Of these, §10 (2026-12-04) ran the
+  native server HTTPS, gzip, 50 MB/s, 1 GiB, `node:http` to file and hashing cases, and the page gzip, 50 MB/s, 1 GiB,
+  `arrayBuffer-blocked-after-call` and worker clone cases, once each.
+- **Not run (shortened plan, V 2026-12-04):** the `pass-t168b.ps1` parts `extra-chromium` and `extra-firefox` (browser-saved
+  downloads, HTTPS against HTTP in pages), `traces` (Chrome traces, `input-run.mjs --trace --profile`), `server-container`
+  (the §10 server cases in WSL2), `server-gctrace` (garbage-collection logs) and `webkit-trace` (profiles for §9.5), and runs
+  2 and 3 of every case in §10. Their commands stay in `pass-t168b.ps1`; the smoke runs of 2026-12-03 (`smoke/`) only showed
+  that each mode works and are not measurements.
 - **Per named thread natively**: Windows has no `/proc`; natively only main thread versus the rest was measured.
 - **Iteration-mode `monitorEventLoopDelay` calibration** (`samplePerIteration`): only its support was checked (`api-matrix`).
 - **Bare-metal Linux**: not available (WSL2 is a VM).
@@ -506,6 +515,12 @@ processes used 0.1–2.5 % each (`pass-conditions.txt`).
 | `tools/tc.Dockerfile` | The `r1203-t106-tc:local` image (Alpine + `iproute2-tc`) |
 | `node/elu-calibrate.mjs`, `download-server/client.mjs` | Windows variants (see §2) |
 | `<area>/out.tar.gz` | Raw outputs of `node`, `bun-deno`, `browser`, `download-server`, `download-browser`; extract with `tar -xzf <area>/out.tar.gz -C <area>` (the `out/` folders are git-ignored). Since §9, `browser/out.tar.gz` also holds the 60 WebKit files (`win-w-*-webkit-*`) and `download-browser/out.tar.gz` the 375 (`win-webkit-visible-*`, `win-dl-webkit-*`, `win-tls-webkit-*`), each run with `.out`, `.err`, `.rc`, `.load` and `.screen`; both archives were repacked with owner and group 0 |
+| `pass-t168b.ps1`, `pass-t168b.log`, `pass-t168b-conditions.txt`, `pass-t168b-console.log` | §10: the commands of tracker T-168's remaining cases by part (`-Rounds N` sets the runs per case), every run with its CPU before and after, the machine state at each part's start, and the console of the 2026-12-04 pass |
+| `tools/trace-run.mjs`, `tools/ff-run.mjs`, `tools/wk-trace-run.mjs`, `tools/thread-sampler.ps1` | §10: Windows copies of the macOS Chrome/Edge and Firefox extra runners, a WebKit runner with Web Inspector instruments, and a per-thread CPU sampler (headers list the changes); prepared and smoke-tested, not used by the shortened pass |
+| `tools/compare-t168b.mjs`, `compare-t168b.txt` | §10: puts each Windows run beside the macOS runs of the same case name, from the raw files; `node windows/tools/compare-t168b.mjs --mac=<folder>` with the three macOS archives (`browser/`, `download-browser/`, `download-server/` `out.tar.gz` of the lab) extracted into `<folder>/<area>/` |
+| `<area>/out-t168b.tar.gz` | §10 raw outputs of `browser` (60 files), `download-browser` (243) and `download-server` (104): `.out`, `.err`, `.rc`, `.load`, and `.screen` and `.left` for browser runs; extract with `tar -xzf <area>/out-t168b.tar.gz -C <area>` |
+| `download-server/deno-https-check/` | §10: why native Deno `fetch` over HTTPS failed (the script, its output, the certificate's facts) |
+| `smoke/` | One short run of each new mode on 2026-12-03 (CPU gate skipped; not measurements), raw traces in `smoke/traces.tar.gz` |
 
 Re-running: from the repository root, `pwsh -NoProfile -File research/javascript/event-loop-blocking/windows/pass.ps1 -Part
 setup,server-native,containers,browser,dl-native,dl-container,dl-shaped,dl-browser,input,cleanup` (the `endcosts` part only
@@ -747,4 +762,97 @@ marked "analysis, ours" and are unconfirmed.
   changes WebKit's floor was not separated from the platform.
 - `performance.now()` with cross-origin isolation, the 50 MB/s rate, `no-store`, the 1 GiB body reader and `blob()` of
   1 GiB, and pages over the delayed-link proxy: none of them ran in WebKit on macOS either.
-- Chrome, Edge and Firefox in visible windows (by instruction).
+- Chrome, Edge and Firefox in visible windows (by instruction then; they ran on 2026-12-04, once per case, §10).
+- Profiles for §9.5: prepared (`pass-t168b.ps1` part `webkit-trace`) but not run (shortened plan, V 2026-12-04, §7).
+
+## 10. Windowed browsers, page extras and native server extras (2026-12-04, Windows, 1 run)
+
+Tracker T-168, the rest, in the shortened form V approved on 2026-12-04: **one run per case**, parts `w-browser`, `w-dl`,
+`dl-extra` and `server-native` of `pass-t168b.ps1` (`-Rounds 1`). Timing runs 00:33:32 to 00:51:02 local time; 78 runs. CPU
+before each run (2-second average) 5.3–19.1 %, after 4.7–32.9 %; every run passed the CPU gate (below 20 %) on its first try,
+none was BUSY. 77 runs valid; no run was INVALID (the windowed runs' visibility checks all passed). The one failed run is
+`win-deno-https-fetch-ab-256m-1` (below). V was not at the machine; the session stayed unlocked and the screen guard
+(`tools/screen.ps1`, before and after each windowed run) never had to wait. Builds: Chrome 158.0.8127.89, Edge
+158.0.4370.45, Firefox 161.0; Node.js 24.22.1, Bun 1.4.5, Deno 2.9.8 natively (§1). Chrome and Edge ran with
+`--mode=focused` (the test tab in front and focused), Firefox with `--mode=visible` (visible, not focused, at the start and
+the end of every run).
+
+Every number below is in `compare-t168b.txt`, printed by `tools/compare-t168b.mjs` from `<area>/out-t168b.tar.gz` and the
+lab's macOS archives. "Windows" is one run; macOS is the range over its runs, with the count in brackets (macOS ran the
+windowed Chrome cases once). The macOS server values come from linux arm64 containers on the Mac (§2), so the server rows
+compare platforms, not only operating systems.
+
+### 10.1 Windowed browsers (`browser/`)
+
+| Case (Windows, 1 run) | rAF gap p90 ms, Windows / macOS | rAF gap max ms | LoAF of a 100 ms timer block, ms | Idle timer heartbeat p50 ms |
+|---|---|---|---|---|
+| `w-calib-chrome-focused` | 7.1 / 17.5–17.6 (3) | 255 / 263.5–264.8 (3) | 104.6 / 100.1–113.5 (3) | 4.6 / 4.5 (3) |
+| `w-calib-edge-focused` | 7.3 / no macOS run | 253 | 100.1 | 4.6 |
+| `w-calib-firefox-visible` | 7.1 / 17.5 (1) | 255.3 / 260.9 (1) | Firefox has no LoAF (0 entries on both) | 4.5 / 4.1 (1) |
+
+- Trusted input in a visible window: INP (Interaction to Next Paint) estimate 256 ms in Chrome and Edge (macOS Chrome 288),
+  248 ms in Firefox (macOS 248); 12 interactions each, as on macOS.
+- Worker beside a blocked page (`w-worker`): main heartbeat largest gap 250.7 ms in Chrome, 250.6 ms in Edge (macOS Chrome
+  252.1); the worker's heartbeat 250.1 ms in both (macOS 250.1).
+- Support matrix: Chrome and Edge in a focused window list the same 15 entry types as macOS Chrome.
+- Analysis, ours: the frame interval of about 7 ms is the PC's 144 Hz display (§5.2), against 60 Hz on the Mac, as headless
+  Chrome, Edge and Firefox already showed here; blocks were reported the same way on both.
+
+### 10.2 Page downloads in windows and the page extras (`download-browser/`)
+
+| Case (Windows, 1 run) | Page MB/s, Windows / macOS | Largest heartbeat gap ms, Windows / macOS |
+|---|---|---|
+| Chrome focused `arrayBuffer` 256M | 281 / 1138 (1) | 88.5 / 136.5 (1) |
+| Chrome focused `text` 256M | 301 / 947 (1) | 88.2 / 97.6 (1) |
+| Chrome focused `json` 64M | 104 / 215 (1) | 418.3 / 242.3 (1) |
+| Chrome focused `reader-discard` 256M | 267 / 2324 (1) | 17.4 / 44.5 (1) |
+| Chrome focused `worker-json-clone` 64M | 43 / 87 (1) | 531.8 / 241.6 (1) |
+| Chrome focused `arrayBuffer-blocked-after-call` 256M | 137 / 230 (1) | 1003.3 / 1002.3 (1) |
+| Edge focused `json` 64M / `worker-json-clone` 64M | 102 / 39 (no macOS run) | 450.7 / 641.3 |
+| Firefox visible `text` 256M / `json` 64M / `worker-json-clone` 64M | 158 / 70 / 36 (no macOS run) | 460 / 414 / 575.5 |
+| Chrome headless `arrayBuffer` 256M at 50 MB/s | 49 / 48 (1) | 105.8 / 254.4 (1) |
+| Chrome headless `arrayBuffer` 256M gzip | 231 / 149 (1) | 100.6 / 182 (1) |
+| Chrome headless `arrayBuffer` 256M gzip + `RendererSideContentDecoding` | 243 / 273 (1) | 88.5 / 111.2 (1) |
+| Chrome headless `blob` 1G | 234 / 798 (1) | 15.6 / 5.5 (1) |
+| Chrome headless `reader-discard` 1G | 349 / 1972 (1) | 29.9 / 131.5 (1) |
+| Firefox headless `arrayBuffer` 256M at 50 MB/s / gzip / `blob` 1G | 50 / 232 / 325 (macOS 50 / 314 / 645, 1 run each) | 6.5 / 5 / 5.8 (macOS 11.9 / 4.6 / 7.3) |
+
+- The `blob()` and worker-transfer cases kept the page free on both (largest gap 5.1–7.3 ms in the three Windows browsers,
+  5.3–5.5 ms in macOS Chrome).
+- Analysis, ours: unlimited plain (not gzip) page downloads in Chrome were 2 to 9 times slower on this PC, and the server's
+  send time grew the same way (865.4 against 142.4 ms for `arrayBuffer()` 256M); with gzip, Windows was faster (231 against
+  149 MB/s), so which side set the pace was not examined. The end-of-body gaps of `arrayBuffer()`, `text()` and the 1 GiB reader were
+  smaller than on macOS, while parsing (`json()`, a parsed object posted from a worker) cost about twice as much, as the
+  native servers of §5.1 showed. At 50 MB/s the two platforms received at the same rate; Chrome's `arrayBuffer()` still ended
+  with a 105.8 ms gap here. One run each: these are single comparison points, not ranges.
+
+### 10.3 Native server extras (`download-server/`, Windows native against macOS containers)
+
+| Case (Windows, 1 run) | MB/s, Windows / macOS | Probe gap max ms | Cheap request (pinger) max ms during the download |
+|---|---|---|---|
+| Node.js `node:http` discard 1 GiB | 685 / 2114–2475 (3) | 38.3 / 6.9–13.1 (3) | 34.5 / 4–6.6 (3) |
+| Node.js `node:http` + SHA-256 per chunk 1 GiB | 271 / 1232–1268 (3) | 80.1 / 4.6–8.3 (3) | 81.3 / 5.7–9.5 (3) |
+| Node.js `node:http` to a file 1 GiB | 541 / 867–881 (3) | 15.7 / 5.2–6.1 (3) | 2.6 / 1.8–4.2 (3) |
+| Node.js HTTPS `fetch` `arrayBuffer()` 256 MiB | 263 / 632–786 (3) | 197.7 / 60.2–111.2 (3) | 190.7 / 60.2–111.4 (3) |
+| Node.js `fetch` `json()` at 50 MB/s | 37 / 40–41 (3) | 696.2 / 422.3–473.3 (3) | 695.4 / 414.3–473.8 (3) |
+| Node.js gzip `fetch` reader | 212 / 261–269 (3) | 10.9 / 15.2–16.6 (3) | 5.7 / 6.2–7.7 (3) |
+| Bun `fetch` reader 1 GiB | 309 / 2835–3606 (3) | 17.4 / 4.5–4.9 (3) | 9.1 / 0.8–3.4 (3) |
+| Bun HTTPS `node:http` discard 1 GiB | 634 / 2211–2335 (3) | 25.9 / 13–21.6 (3) | 14.2 / 6.9–16.1 (3) |
+| Deno `node:http` discard 1 GiB | 677 / 2719–2876 (3) | 54.6 / 5.4–5.8 (3) | 223.4 / 39–44 (3) |
+| Deno, same, `DENO_TOKIO_EVENT_INTERVAL=1` | 684 / 2561–2711 (3) | 53 / 5.2–8.7 (3) | 54 / 3.6–5.2 (3) |
+| Deno HTTPS `node:http` discard 1 GiB | 374 / 1384–1505 (3) | 66.5 / 39.8–44.6 (3) | 364.3 / 74.1–108.5 (3) |
+| Deno, same, `DENO_TOKIO_EVENT_INTERVAL=1` | 374 / 1461–1535 (3) | 77.5 / 38–61.4 (3) | 83.9 / 38.8–44.1 (3) |
+| Deno gzip `fetch` reader | 84 / 353–371 (3) | 30.7 / 12.3–16.1 (3) | 537.2 / 9.7–17.6 (3) |
+
+- At 50 MB/s the 256 MiB bodies arrived at 49–50 MB/s in every runtime on both platforms; the JSON body at 37 MB/s in Node.js
+  (macOS 40–41).
+- **Failed:** `win-deno-https-fetch-ab-256m-1`: Deno's `fetch` refused the lab certificate, `invalid peer certificate:
+  Other(OtherError(CaUsedAsEndEntity))` (`download-server/deno-https-check/cause.out`; 3 of 3 sizes in a re-check outside the
+  pass). `certs/cert.pem` on this PC is a CA (certificate authority) certificate (`ca=true`, `deno-https-check/cert-info.txt`):
+  `tools/make-cert.sh` ran `openssl req -x509` with Git Bash's OpenSSL 3.5.9. Node.js and Bun, and Deno's `node:https`, accepted
+  it. No Windows value exists for that case.
+- Analysis, ours: the native Windows heartbeat and cheap-request numbers include the 15.5 ms timer steps of §5.1, so values
+  under about 20 ms do not separate the platforms. Above that, the pattern of §5.1 holds on the extra cases: Deno's other
+  sockets waited far longer natively (223.4 ms plain, 364.3 ms over HTTPS, 537.2 ms with gzip) and `DENO_TOKIO_EVENT_INTERVAL=1`
+  cut the wait to 54 and 83.9 ms; Node.js's loop was held 80.1 ms in the SHA-256 case (4.6–8.3 ms in the Mac's containers)
+  and 197.7 ms at the end of HTTPS `arrayBuffer()` (60.2–111.2 ms).
