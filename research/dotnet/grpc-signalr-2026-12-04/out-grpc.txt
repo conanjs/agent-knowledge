@@ -1,0 +1,54 @@
+mode=grpc runtime=.NET 10.0.12 Grpc.Net.Client=2.85.0 Grpc.AspNetCore.Server=2.85.0 Google.Protobuf=3.36.2 SignalR.Client=10.0.12 SignalR.Server=10.0.12
+warn: Microsoft.AspNetCore.Server.Kestrel[64] HTTP/2 is not enabled for 127.0.0.1:61600. The endpoint is configured to use HTTP/1.1 and HTTP/2, but TLS is not enabled. HTTP/2 requires TLS application protocol negotiation. Connections to this endpoint will use HTTP/1.1.
+channel address=http://127.0.0.1:<h2c port> (HTTP/2-only endpoint, no TLS)
+
+== G1 unary, no deadline ==
+reply="Hello World" status=OK
+   server: SayHello name=World protocol=HTTP/2 method=/lab.Greeter/SayHello deadline=DateTime.MaxValue (no deadline)
+
+== G2 server streaming, 5 messages ==
+received [1,2,3,4,5] status=OK
+   server: Count: completed, sent 5
+
+== G3 deadline 300 ms, server waits 2000 ms and passes ServerCallContext.CancellationToken ==
+G3: RpcException StatusCode=DeadlineExceeded Detail=""
+   server: Slow start delayMs=2000 honorToken=True deadline=set (Utc)
+   server: Slow: ServerCallContext.CancellationToken fired; the delay was cancelled
+
+== G4 deadline 300 ms, server waits 1000 ms and ignores the token ==
+G4: RpcException StatusCode=DeadlineExceeded Detail=""
+   server: Slow start delayMs=1000 honorToken=False deadline=set (Utc)
+   server: Slow: the method ran to its end; CancellationToken.IsCancellationRequested=True
+
+== G5 deadline already in the past ==
+G5: RpcException StatusCode=DeadlineExceeded Detail=""
+G5: no server line above means the request never reached the service method
+
+== G6 deadline given as local time (DateTime.Now + 300 ms) ==
+G6: InvalidOperationException: Deadline must have a kind DateTimeKind.Utc or be equal to DateTime.MaxValue or DateTime.MinValue.
+
+== G7 cancellation: server streaming, client cancels its token after 3 messages ==
+G7 after [1,2,3]: RpcException StatusCode=Cancelled Detail="Call canceled by the client."
+   server: Count: cancelled after sending 3
+
+== G8 cancellation by disposing the call after 2 messages ==
+G8: read [1,2], then Dispose()
+G8 MoveNext after Dispose: ObjectDisposedException: Cannot access a disposed object.
+Object name: 'Grpc.Net.Client.Internal.GrpcCall`2[[GsLab.CountRequest, GsLab, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null],[GsLab.CountReply, GsLab, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]]'.
+   server: Count: cancelled after sending 2
+
+== G9 error statuses ==
+G9 RpcException(NotFound) thrown by the service: RpcException StatusCode=NotFound Detail="no such item" Trailers=date=Thu, 03 Dec 2026 21:15:16 GMT,server=Kestrel,lab-detail=item 42
+fail: Grpc.AspNetCore.Server.ServerCallHandler[6] Error when executing service method 'Fail'. System.InvalidOperationException: db-host=secret-server-01 refused the connection    at GreeterService.Fail(FailRequest r, ServerCallContext c) in D:\Company\ak-wt\docs-d2\research\dotnet\grpc-signalr-2026-12-04\GsLab\Program.cs:line 126    at Grpc.Shared.Server.UnaryServerMethodInvoker`3.Invoke(HttpContext httpContext, ServerCallContext serverCallContext, TRequest request) --- End of stack trace from previous location ---    at Grpc.AspNetCore.Server.Internal.CallHandlers.UnaryServerCallHandler`3.HandleCallAsyncCore(HttpContext httpContext, HttpContextServerCallContext serverCallContext)    at Grpc.AspNetCore.Server.Internal.CallHandlers.ServerCallHandlerBase`3.<HandleCallAsync>g__AwaitHandleCall|8_0(HttpContextServerCallContext serverCallContext, Method`2 method, Task handleCall)
+G9 InvalidOperationException thrown by the service: RpcException StatusCode=Unknown Detail="Exception was thrown by handler." Trailers=date=Thu, 03 Dec 2026 21:15:16 GMT,server=Kestrel
+
+== G10 channel reuse: 3 clients on one channel, concurrent calls ==
+G10: Hello c1 | Hello c2 | Hello c3
+   server: SayHello name=c1 protocol=HTTP/2 method=/lab.Greeter/SayHello deadline=DateTime.MaxValue (no deadline)
+   server: SayHello name=c2 protocol=HTTP/2 method=/lab.Greeter/SayHello deadline=DateTime.MaxValue (no deadline)
+   server: SayHello name=c3 protocol=HTTP/2 method=/lab.Greeter/SayHello deadline=DateTime.MaxValue (no deadline)
+
+== G11 h2c against an Http1AndHttp2 endpoint without TLS ==
+G11: RpcException StatusCode=Internal Detail="Error starting gRPC call. HttpRequestException: The HTTP/2 server closed the connection. HTTP/2 error code 'HTTP_1_1_REQUIRED' (0xd). (HttpProtocolError) HttpProtocolException: The HTTP/2 server closed the connection. HTTP/2 error code 'HTTP_1_1_REQUIRED' (0xd). (HttpProtocolError)"
+done
+exit 0
