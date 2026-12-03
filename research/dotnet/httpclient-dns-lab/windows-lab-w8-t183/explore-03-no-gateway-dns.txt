@@ -1,0 +1,97 @@
+# 2026-12-03T21:58:45+07:00 variant B: nat network with com.docker.network.windowsshim.disable_gatewaydns=true
+$ docker network create -d nat --subnet 10.203.21.0/24 --gateway 10.203.21.1 -o com.docker.network.windowsshim.disable_gatewaydns=true r1203-w8-t183-net
+e8bc245c4fd7d7aec6d4288f24e846047ef2995e2f0d3c33886ecb0e6afcbfae
+exit 0
+$ docker run --rm --name r1203-w8-t183-explore3 --network r1203-w8-t183-net --ip 10.203.21.100 --dns 10.203.21.53 mcr.microsoft.com/dotnet/aspnet:10.0.12-nanoserver-ltsc2025 cmd /c "ipconfig /all & netsh interface ipv4 show dnsservers & sc query dnscache"
+
+Windows IP Configuration
+
+   Host Name . . . . . . . . . . . . : e256d698ac20
+   Primary Dns Suffix  . . . . . . . : 
+   Node Type . . . . . . . . . . . . : Hybrid
+   IP Routing Enabled. . . . . . . . : No
+   WINS Proxy Enabled. . . . . . . . : No
+   DNS Suffix Search List. . . . . . : lan
+
+Ethernet adapter Ethernet:
+
+   Connection-specific DNS Suffix  . : lan
+   Description . . . . . . . . . . . : Microsoft Hyper-V Network Adapter
+   Physical Address. . . . . . . . . : 00-15-5D-A2-6B-01
+   DHCP Enabled. . . . . . . . . . . : Yes
+   Autoconfiguration Enabled . . . . : Yes
+   Link-local IPv6 Address . . . . . : fe80::11cc:dcdd:9a99:ee78%4(Preferred) 
+   IPv4 Address. . . . . . . . . . . : 10.203.21.100(Preferred) 
+   Subnet Mask . . . . . . . . . . . : 255.255.255.0
+   Default Gateway . . . . . . . . . : 10.203.21.1
+   DHCPv6 IAID . . . . . . . . . . . : 67114333
+   DHCPv6 Client DUID. . . . . . . . : 00-01-00-01-32-A3-3C-01-00-15-5D-A2-6B-01
+   DNS Servers . . . . . . . . . . . : 10.203.21.53
+   NetBIOS over Tcpip. . . . . . . . : Disabled
+
+Configuration for interface "Ethernet"
+    Statically Configured DNS Servers:    10.203.21.53
+    Register with which suffix:           Primary only
+
+Configuration for interface "Loopback Pseudo-Interface 2"
+    Statically Configured DNS Servers:    None
+    Register with which suffix:           None
+
+
+Configuration for interface "Ethernet"
+    DNS servers configured through DHCP:  None
+    Register with which suffix:           Primary only
+
+Configuration for interface "Loopback Pseudo-Interface 2"
+    Statically Configured DNS Servers:    None
+    Register with which suffix:           None
+
+
+SERVICE_NAME: dnscache 
+        TYPE               : 10  WIN32_OWN_PROCESS  
+        STATE              : 4  RUNNING 
+                                (NOT_STOPPABLE, NOT_PAUSABLE, IGNORES_SHUTDOWN)
+        WIN32_EXIT_CODE    : 0  (0x0)
+        SERVICE_EXIT_CODE  : 0  (0x0)
+        CHECKPOINT         : 0x0
+        WAIT_HINT          : 0x0
+exit 0
+$ docker network inspect r1203-w8-t183-net
+[
+    {
+        "Name": "r1203-w8-t183-net",
+        "Id": "e8bc245c4fd7d7aec6d4288f24e846047ef2995e2f0d3c33886ecb0e6afcbfae",
+        "Created": "2026-12-03T21:58:46.0640101+07:00",
+        "Scope": "local",
+        "Driver": "nat",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "windows",
+            "Options": {},
+            "Config": [
+                {
+                    "Subnet": "10.203.21.0/24",
+                    "Gateway": "10.203.21.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+            "com.docker.network.windowsshim.disable_gatewaydns": "true",
+            "com.docker.network.windowsshim.hnsid": "6DABA046-5E6F-47CE-A6AD-EB877991FA8B",
+            "com.docker.network.windowsshim.networkname": "e8bc245c4fd7d7aec6d4288f24e846047ef2995e2f0d3c33886ecb0e6afcbfae"
+        },
+        "Labels": {},
+        "Containers": {},
+        "Status": {
+            "IPAM": {}
+        }
+    }
+]

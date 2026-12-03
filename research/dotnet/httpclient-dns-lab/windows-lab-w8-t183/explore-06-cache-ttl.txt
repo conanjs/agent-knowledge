@@ -1,0 +1,263 @@
+# 2026-12-03T22:00:42+07:00 smoke test 3: the DNS Client cache TTL in the container for a 1-s answer, and the Dnscache parameters
+++ docker run -d --name r1203-w8-t183-smoke-dns --network r1203-w8-t183-net --ip 10.203.21.53 -v 'D:\Company\labs-windows\round-1203\w8-t183\wincontainer\bin:C:\lab\bin:ro' mcr.microsoft.com/dotnet/aspnet:10.0.12-nanoserver-ltsc2025 dotnet 'C:\lab\bin\dnsd\dnsd.dll'
+a411c87cf1006a336b38ff87b43b964e94761a0701cb56f29e6b7861d78dde60
+++ docker run -d --name r1203-w8-t183-smoke-probe --network r1203-w8-t183-net --ip 10.203.21.100 --dns 10.203.21.53 -v 'D:\Company\labs-windows\round-1203\w8-t183\wincontainer\bin:C:\lab\bin:ro' mcr.microsoft.com/dotnet/aspnet:10.0.12-nanoserver-ltsc2025 ping -t localhost
+0b8f0e4a303f2a9d3681402cb99ede86723925a1f1351cad1cb38c8589c41d9b
+++ sleep 8
+++ docker exec r1203-w8-t183-smoke-probe reg query 'HKLM\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters' /s
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters
+    ServerPriorityTimeLimit    REG_DWORD    0x0
+    ServiceDll    REG_EXPAND_SZ    %SystemRoot%\System32\dnsrslvr.dll
+    ServiceDllUnloadOnStop    REG_DWORD    0x1
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DnsActiveIfs
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DnsConnections
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DnsConnectionsProxies
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DnsPolicyConfig
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DohWellKnownServers
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DohWellKnownServers\1.0.0.1
+    Template    REG_SZ    https://cloudflare-dns.com/dns-query
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DohWellKnownServers\1.1.1.1
+    Template    REG_SZ    https://cloudflare-dns.com/dns-query
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DohWellKnownServers\149.112.112.112
+    Template    REG_SZ    https://dns.quad9.net/dns-query
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DohWellKnownServers\2001:4860:4860::8844
+    Template    REG_SZ    https://dns.google/dns-query
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DohWellKnownServers\2001:4860:4860::8888
+    Template    REG_SZ    https://dns.google/dns-query
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DohWellKnownServers\2606:4700:4700::1001
+    Template    REG_SZ    https://cloudflare-dns.com/dns-query
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DohWellKnownServers\2606:4700:4700::1111
+    Template    REG_SZ    https://cloudflare-dns.com/dns-query
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DohWellKnownServers\2620:fe::9
+    Template    REG_SZ    https://dns.quad9.net/dns-query
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DohWellKnownServers\2620:fe::fe
+    Template    REG_SZ    https://dns.quad9.net/dns-query
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DohWellKnownServers\8.8.4.4
+    Template    REG_SZ    https://dns.google/dns-query
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DohWellKnownServers\8.8.8.8
+    Template    REG_SZ    https://dns.google/dns-query
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\DohWellKnownServers\9.9.9.9
+    Template    REG_SZ    https://dns.quad9.net/dns-query
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\Probe
+
+HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Dnscache\Parameters\ZTDNS
+++ docker exec r1203-w8-t183-smoke-probe reg query 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient' /s
+ERROR: The system was unable to find the specified registry key or value.
+++ docker exec r1203-w8-t183-smoke-probe type 'C:\Windows\System32\drivers\etc\hosts'
+container 0b8f0e4a303f2a9d3681402cb99ede86723925a1f1351cad1cb38c8589c41d9b encountered an error during hcs::System::CreateProcess: type C:\Windows\System32\drivers\etc\hosts: failure in a Windows system call: The system cannot find the file specified. (0x2)
+[Event Detail:  Provider: 00000000-0000-0000-0000-000000000000]
+[Event Detail:  Provider: 00000000-0000-0000-0000-000000000000]
+[Event Detail: onecore\vm\compute\management\orchestration\vmhostedcontainer\processmanagement.cpp(174)\vmcomputeagent.exe!00007FF7826EAB3B: (caller: 00007FF782691F2A) Exception(4) tid(3f0) 80070002 The system cannot find the file specified.
+    CallContext:[\Bridge_ProcessMessage\VmHostedContainer_ExecuteProcess] 
+ Provider: 00000000-0000-0000-0000-000000000000]
+++ docker exec r1203-w8-t183-smoke-probe curl -s -m 5 'http://10.203.21.53:8053/set?name=ttl1.lab.test&ip=10.203.21.11&ttl=1'
+ok ttl1.lab.test -> 10.203.21.11
+++ docker exec r1203-w8-t183-smoke-probe ping -n 1 -w 200 ttl1.lab.test
+
+Pinging ttl1.lab.test [10.203.21.11] with 32 bytes of data:
+Request timed out.
+
+Ping statistics for 10.203.21.11:
+    Packets: Sent = 1, Received = 0, Lost = 1 (100% loss),
+++ docker exec r1203-w8-t183-smoke-probe ipconfig /displaydns
+
+Windows IP Configuration
+
+    
+    ----------------------------------------
+    Record Name . . . . . : 
+    Record Type . . . . . : 5
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 8
+    Section . . . . . . . : Answer
+    CNAME Record  . . . . : host.docker.internal
+
+
+    Record Name . . . . . : host.docker.internal
+    Record Type . . . . . : 1
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 4
+    Section . . . . . . . : Answer
+    A (Host) Record . . . : 192.168.1.212
+
+
+    212.1.168.192.in-addr.arpa.
+    ----------------------------------------
+    Record Name . . . . . : 212.1.168.192.in-addr.arpa.
+    Record Type . . . . . : 12
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 8
+    Section . . . . . . . : Answer
+    PTR Record  . . . . . : host.docker.internal
+
+
+    Record Name . . . . . : 212.1.168.192.in-addr.arpa.
+    Record Type . . . . . : 12
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 8
+    Section . . . . . . . : Answer
+    PTR Record  . . . . . : gateway.docker.internal
+
+
+    host.docker.internal
+    ----------------------------------------
+    No records of type AAAA
+
+
+    Record Name . . . . . : host.docker.internal
+    Record Type . . . . . : 1
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 4
+    Section . . . . . . . : Answer
+    A (Host) Record . . . : 192.168.1.212
+
+
+    gateway.docker.internal
+    ----------------------------------------
+    No records of type AAAA
+
+
+    Record Name . . . . . : gateway.docker.internal
+    Record Type . . . . . : 1
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 4
+    Section . . . . . . . : Answer
+    A (Host) Record . . . : 192.168.1.212
+
+
+    ttl1.lab.test
+    ----------------------------------------
+    Record Name . . . . . : ttl1.lab.test
+    Record Type . . . . . : 1
+    Time To Live  . . . . : 14
+    Data Length . . . . . : 4
+    Section . . . . . . . : Answer
+    A (Host) Record . . . : 10.203.21.11
+
+
+++ sleep 3
+++ docker exec r1203-w8-t183-smoke-probe curl -s -m 5 'http://10.203.21.53:8053/set?name=ttl1.lab.test&ip=10.203.21.12&ttl=1'
+ok ttl1.lab.test -> 10.203.21.12
+++ docker exec r1203-w8-t183-smoke-probe ping -n 1 -w 200 ttl1.lab.test
+
+Pinging ttl1.lab.test [10.203.21.12] with 32 bytes of data:
+Request timed out.
+
+Ping statistics for 10.203.21.12:
+    Packets: Sent = 1, Received = 0, Lost = 1 (100% loss),
+++ docker exec r1203-w8-t183-smoke-probe ipconfig /displaydns
+
+Windows IP Configuration
+
+    
+    ----------------------------------------
+    Record Name . . . . . : 
+    Record Type . . . . . : 5
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 8
+    Section . . . . . . . : Answer
+    CNAME Record  . . . . : host.docker.internal
+
+
+    Record Name . . . . . : host.docker.internal
+    Record Type . . . . . : 1
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 4
+    Section . . . . . . . : Answer
+    A (Host) Record . . . : 192.168.1.212
+
+
+    212.1.168.192.in-addr.arpa.
+    ----------------------------------------
+    Record Name . . . . . : 212.1.168.192.in-addr.arpa.
+    Record Type . . . . . : 12
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 8
+    Section . . . . . . . : Answer
+    PTR Record  . . . . . : host.docker.internal
+
+
+    Record Name . . . . . : 212.1.168.192.in-addr.arpa.
+    Record Type . . . . . : 12
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 8
+    Section . . . . . . . : Answer
+    PTR Record  . . . . . : gateway.docker.internal
+
+
+    host.docker.internal
+    ----------------------------------------
+    No records of type AAAA
+
+
+    Record Name . . . . . : host.docker.internal
+    Record Type . . . . . : 1
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 4
+    Section . . . . . . . : Answer
+    A (Host) Record . . . : 192.168.1.212
+
+
+    gateway.docker.internal
+    ----------------------------------------
+    No records of type AAAA
+
+
+    Record Name . . . . . : gateway.docker.internal
+    Record Type . . . . . : 1
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 4
+    Section . . . . . . . : Answer
+    A (Host) Record . . . : 192.168.1.212
+
+
+    ttl1.lab.test
+    ----------------------------------------
+    Record Name . . . . . : ttl1.lab.test
+    Record Type . . . . . : 1
+    Time To Live  . . . . : 18
+    Data Length . . . . . : 4
+    Section . . . . . . . : Answer
+    A (Host) Record . . . : 10.203.21.12
+
+
+++ docker exec r1203-w8-t183-smoke-probe curl -s -m 5 http://10.203.21.53:8053/log
+#1 recv wpad A id=3106 from 10.203.21.100:62536
+#1 answer wpad A -> NXDOMAIN
+#2 recv wpad.lan A id=b031 from 10.203.21.100:62536
+#2 answer wpad.lan A -> NXDOMAIN
+#3 recv settings-win.data.microsoft.com A id=c5fd from 10.203.21.100:62536
+#3 answer settings-win.data.microsoft.com A -> NXDOMAIN
+#4 recv settings-win.data.microsoft.com A id=abce from 10.203.21.100:62536
+#4 answer settings-win.data.microsoft.com A -> NXDOMAIN
+#5 recv settings-win.data.microsoft.com A id=e7fc from 10.203.21.100:62536
+#5 answer settings-win.data.microsoft.com A -> NXDOMAIN
+set ttl1.lab.test -> 10.203.21.11 ttl=1 hold=False delayMs=0
+#6 recv ttl1.lab.test A id=d082 from 10.203.21.100:62536
+#6 answer ttl1.lab.test A -> 10.203.21.11
+set ttl1.lab.test -> 10.203.21.12 ttl=1 hold=False delayMs=0
+#7 recv ttl1.lab.test A id=7eb1 from 10.203.21.100:62536
+#7 answer ttl1.lab.test A -> 10.203.21.12
+++ docker rm -f r1203-w8-t183-smoke-dns r1203-w8-t183-smoke-probe
+r1203-w8-t183-smoke-dns
+r1203-w8-t183-smoke-probe
+++ set +x
