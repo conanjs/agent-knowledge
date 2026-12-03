@@ -402,3 +402,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: When npgsql/efcore.pg#4163 or dotnet/efcore#39868 merges, or 11.0.1 ships, rerun research/dotnet/efcore-lab/postgres/npgsql11/run.sh with the fixed version (3 lock-race runs) and update the #4162 rows in knowledge/ef-core/applying-migrations.md; kill-lock.sh, startup-migrate and the idempotent-script checks were not rerun on 11.0.0
 - waiting-on: npgsql/efcore.pg#4163, dotnet/efcore#39868 or Npgsql EF 11.0.1
 - from: 2026-12-03
+
+### T-185 dotnet processes doc: Windows run of proc.cs (arguments and redirection)
+- status: open
+- priority: low
+- next: On Windows 11 native, run research/dotnet/processes-2026-12-03/proc.cs's argument-quoting and redirection sections (the doc knowledge/dotnet/io/processes-and-signals.md documents signals and exit codes for macOS and Linux only); add the Windows rows and outputs next to the Unix ones
+- from: 2026-12-03
