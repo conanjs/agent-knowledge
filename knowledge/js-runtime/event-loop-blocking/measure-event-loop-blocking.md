@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: how-to
 topic: js-runtime/event-loop-blocking
 status: verified
-applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1) in a linux arm64 container; Node.js 22.23.4, 24.22.1 and 25.7.0 on macOS 26.1 arm64", "Bun 1.4.5 (JavaScriptCore) and Deno 2.9.8 (V8 15.0, tokio 1.47.1) in linux arm64 containers", "Chrome 158.0.8127.108, Edge 158.0.4370.45, Firefox 161.0.1, WebKit 625.1.21 (Playwright build 2311)", "Lab 2026-12-03: Apple M2, containers in an OrbStack VM with 8 vCPUs, one timing run at a time"]
+applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1) in a linux arm64 container; Node.js 22.23.4, 24.22.1 and 25.7.0 on macOS 26.1 arm64", "Bun 1.4.5 (JavaScriptCore) and Deno 2.9.8 (V8 15.0, tokio 1.47.1) in linux arm64 containers", "Chrome 158.0.8127.108, Edge 158.0.4370.45, Firefox 161.0.1, WebKit 625.1.21 (Playwright build 2311)", "Lab 2026-12-03: Apple M2, containers in an OrbStack VM with 8 vCPUs, one timing run at a time", "Second lab 2026-12-03: Windows 11 x64 (Intel Core i7-10750H), Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8 natively and in WSL2 containers, Chrome, Edge and Firefox headless, each run started below 20 % total CPU"]
 last-verified: 2026-12-03
 last-updated: 2026-12-03
 tags: [event-loop, blocking, event-loop-delay, event-loop-utilization, monitorEventLoopDelay, heartbeat, cpu-profile, watchdog, inspector, nodejs, bun, deno, tokio, long-animation-frames, long-tasks, event-timing]
@@ -47,7 +47,11 @@ ranked-sources: true
 | Deno | 2.9.8 | `--cpu-prof*` work but `deno run --help` lists none of them ✅[^deno-cpuprof] ✅[^lab] |
 | A page | Chrome and Edge 158 for `longtask` and LoAF (Long Animation Frames); Firefox 161 and WebKit have neither | Event Timing needs trusted input ✅[^lab] ✅[^event-timing] |
 
-**Know your floor before you trust a number.** The idle heartbeat gap was 1.3 ms in Node.js on macOS. In every Linux container of the lab (all in one OrbStack virtual machine on the Mac) it was about 3 ms, for Node.js, Bun and Deno alike, and for `Atomics.wait` too, because an idle virtual CPU takes that long to wake there; a native Linux host was not measured. In pages it was 4.5 ms (Chrome), 4.06 ms (Firefox) and 8 ms (WebKit) ✅[^lab]. Pages clamp nested timers to 4 ms after five levels ✅[^html-timers]. Where the floor is 3 ms or more, treat blocks under about 20 ms as below the meter's resolution ✅[^lab].
+**Know your floor before you trust a number.** The idle heartbeat gap was 1.3 ms in Node.js on macOS. In every Linux container of the lab (all in one OrbStack virtual machine on the Mac) it was about 3 ms, for Node.js, Bun and Deno alike, and for `Atomics.wait` too, because an idle virtual CPU takes that long to wake there; a native Linux host was not measured. In pages it was 4.5 ms (Chrome), 4.06 ms (Firefox) and 8 ms (WebKit) ✅[^lab]. Pages clamp nested timers to 4 ms after five levels ✅[^html-timers]. Where the floor is 3 ms or more, treat blocks under about 20 ms as below the meter's resolution ✅[^lab]. A second lab on Windows 11 x64 found other floors there ✅[^lab-win].
+- **Native Node.js and Deno:** about 15.5 ms. Every sleep, a `setTimeout` of 1 or 10 ms and even `Atomics.wait`, lasted one 15.5 ms step, so a 1 ms heartbeat there is blind to blocks under about 16 ms: a 5 ms block read 15.8 to 20.6 ms, inside the idle ticks' own spread.
+- **Native Bun:** about 1.6 ms.
+- **Linux containers in WSL2** (Windows Subsystem for Linux 2, Docker Desktop's VM): about 1.1 ms, Deno's timers 2.1 ms.
+- **Pages:** 4.6 ms (Chrome, Edge) and 4.52 ms (Firefox), as on macOS.
 
 ## Steps
 
@@ -60,7 +64,7 @@ ranked-sources: true
    ```
    Run it with `node test.mjs`. It must print one line of about 100 ms (Verify, check 1). The same two lines ran unchanged in Bun and Deno ✅[^lab]; the complete file that ran, with the busy-wait added, is `bun-deno/snippets/howto-heartbeat.mjs`.
 
-2. **Measure the suspect operation with the heartbeat.** Start the probe, then run the operation. Each printed gap is one block. Its length is the gap minus up to one floor: at a 1 ms interval, blocks of 20 ms and more read 0 to 4 ms long ✅[^lab].
+2. **Measure the suspect operation with the heartbeat.** Start the probe, then run the operation. Each printed gap is one block. Its length is the gap minus up to one floor: at a 1 ms interval, blocks of 20 ms and more read 0 to 4 ms long ✅[^lab], and up to one 15.5 ms step long in native Node.js and Deno on Windows (a 20 ms block read 20.1 to 35.2 ms) ✅[^lab-win].
 
 3. **Add the delay histogram and ELU per window.** This compact form reports the histogram's `max` and ELU once a second:
    ```js
@@ -106,7 +110,7 @@ ranked-sources: true
 
 ### Deno: what changes
 
-9. **Measure.** The heartbeat works as is ✅[^lab]. Do not use `monitorEventLoopDelay`: it times one `yield_now()` round trip after each tick ✅[^tokio-eld] and caught 1 of 36 known blocks ✅[^lab]. Do not use ELU either: it is a stub that returns 0 ✅[^deno-perfhooks]. For a utilization figure, use tokio's own counters, which Deno prints when asked ✅[^deno-tokio]. The commands:
+9. **Measure.** The heartbeat works as is ✅[^lab]. Do not use `monitorEventLoopDelay`: it times one `yield_now()` round trip after each tick ✅[^tokio-eld] and caught 1 of 36 known blocks ✅[^lab] (16 of 36 natively on Windows x64, still not reliable ✅[^lab-win]). Do not use ELU either: it is a stub that returns 0 ✅[^deno-perfhooks]. For a utilization figure, use tokio's own counters, which Deno prints when asked ✅[^deno-tokio]. The commands:
    ```sh
    DENO_TOKIO_METRICS=1 DENO_TOKIO_METRICS_INTERVAL=500 deno run -A app.ts 2> metrics.txt
    grep -E "^ *(total_busy_duration|elapsed):" metrics.txt | paste - -
@@ -140,7 +144,7 @@ Expected results from the lab's Phase 2 pass (ranges over 3 runs unless noted). 
 
 | # | Check | Expected |
 |---|---|---|
-| 1 | Heartbeat (step 1) with a 100 ms busy-wait | Node.js 1 ms heartbeat: 100.0 to 100.1 ms (container), 100.0 to 101.3 ms (macOS). Bun 100.06 to 104.10 ms, Deno 100.19 to 100.31 ms ✅[^lab] |
+| 1 | Heartbeat (step 1) with a 100 ms busy-wait | Node.js 1 ms heartbeat: 100.0 to 100.1 ms (container), 100.0 to 101.3 ms (macOS). Bun 100.06 to 104.10 ms, Deno 100.19 to 100.31 ms ✅[^lab]. Also measured on Windows x64: 100.1 to 102.0 ms in all three, natively and in WSL2 ✅[^lab-win] |
 | 2 | Heartbeat with a 20 ms busy-wait | Node.js 20.1 to 20.4 ms. Bun 20.23 to 23.92 ms and Deno 20.20 to 23.52 ms, where the largest idle gap in the same window was 5.09 to 7.00 ms ✅[^lab] |
 | 3 | Node.js histogram, R = 10 ms, one 100 ms block | `max` 100.1 to 112.1 ms; idle p50 13.4 to 13.9 ms in the container (interval plus delay) ✅[^lab] |
 | 4 | Node.js ELU, one 100 ms block in a 1 s window | 0.114 to 0.119 ✅[^lab] |
@@ -157,6 +161,7 @@ Expected results from the lab's Phase 2 pass (ranges over 3 runs unless noted). 
 
 | Symptom | Cause | Fix |
 |---|---|---|
+| Idle heartbeat gaps of about 15.5 ms on Windows (Node.js, Deno) | natively, Windows woke every sleep of the lab's laptop in 15.5 ms steps, `Atomics.wait` included; Bun slept in 1.6 ms steps and WSL2 containers in 1.1 ms ✅[^lab-win] | report only gaps of about 20 ms and more, expect a block to read up to one step (about 16 ms) long, and do not compare these gaps with macOS or Linux values |
 | Idle heartbeat gaps of about 3 ms; small blocks never stand out | an idle virtual CPU takes about 3 ms to wake in the lab's VM; the floor moved to 1.053 ms only when the CPU never idled ✅[^lab] | accept blocks of about 20 ms and more as the resolution there; do not keep CPUs busy to hide it |
 | `--cpu-prof-interval=100` gives no more samples in a container | the sampler waits on a timer, so samples came 2.1 to 3.0 ms apart at both 100 and 1000 µs ✅[^lab] ✅[^node-cpu-profiler] | profile longer runs, or on a host with a finer timer (1250 µs spacing at 1000 µs on macOS, one run) ✅[^lab] |
 | Node.js histogram `max` about 12 ms although the process froze for 1 s | the block ran before the first tick after `enable()` or `reset()`; `spawnSync` and a 1 s batch read 11.2 to 12.0 ms ✅[^lab] | enable early, do not reset in the turn that blocks, and keep a heartbeat beside it |
@@ -178,7 +183,7 @@ Expected results from the lab's Phase 2 pass (ranges over 3 runs unless noted). 
 | Page: interactions look faster headless than in a window | a visible Chrome window added 20 to 48 ms of presentation ✅[^lab] ✅[^cr-winperf] | judge INP (Interaction to Next Paint) in a real window or in the field |
 | Page: a 250 ms heartbeat gap but no long task, under `scheduler.yield()` | yield continuations run before timer tasks ✅[^lab] | read it as "a timer had to wait", not "a task was long" |
 | Firefox or WebKit: no `longtask` or LoAF | not supported there ✅[^lab] | use the heartbeat, `requestAnimationFrame` gaps and Event Timing |
-| Not measured | bare-metal Linux, x64 hardware and Windows; a watchdog pause during a long native call; why Deno's busy-CPU timer floor is 2.058 ms ✅[^lab] | measure on your own platform before relying on the floor values |
+| Not measured | bare-metal Linux; on Windows, WebKit, visible browser windows, CPU profiles and the watchdog; a watchdog pause during a long native call; why Deno's busy-CPU timer floor is 2.058 ms ✅[^lab] ✅[^lab-win] | measure on your own platform before relying on the floor values |
 
 ## Rollback
 
@@ -200,7 +205,7 @@ Expected results from the lab's Phase 2 pass (ranges over 3 runs unless noted). 
 - In pages, use LoAF `scripts[]` for the entry point and a trace for the function; test Event Timing with trusted input only. [rule-candidate]
 
 ## Verification status
-- Verified: 113 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 119 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - [Performance measurement APIs (v24.22.1)](https://nodejs.org/docs/v24.22.1/api/perf_hooks.html) — Node.js project, 2026. Rank 1. Backs: Goal & prerequisites (ELU, `samplePerIteration`), Rollback. [^node-perfhooks]
@@ -239,6 +244,7 @@ Expected results from the lab's Phase 2 pass (ranges over 3 runs unless noted). 
   - **Snippet checks (correctness only, no timing quoted):** this doc's two snippets (`bun-deno/snippets/howto-heartbeat.mjs` in Node.js, Bun and Deno; `howto-meters.mjs` in Node.js) ran once on 2026-12-03 10:55, output in `bun-deno/snippets/check-howto.txt`.
 
   Backs: every ✅[^lab]. [^lab]
+- Lab, Windows: `research/javascript/event-loop-blocking/windows/` (`RESULTS.md`, `pass.ps1`, `pass.log`, ported tools in `tools/`, raw outputs in `node/`, `bun-deno/` and `browser/` as `out.tar.gz`), second lab of 2026-12-03 14:17 to 15:28 on Windows 11 Pro x64 (Intel Core i7-10750H, 12 logical CPUs): Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8 natively and in Docker Desktop's WSL2 VM (linux amd64); Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless. One run at a time, 3 runs per case, each started below 20 % total CPU; all runs exit 0. Rank 1. Primary measurement. Backs: every ✅[^lab-win]. [^lab-win]
 - `knowledge/js-runtime/event-loop-blocking/measuring-event-loop-blocking-deep-dive.md` — the deep dive this doc was synthesized from: every calibration table, source line and snippet, with Phase 1 values on record.
 
 ## Related

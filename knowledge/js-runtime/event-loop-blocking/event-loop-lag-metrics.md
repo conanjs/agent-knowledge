@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: reference
 topic: js-runtime/event-loop-blocking
 status: verified
-applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1) in node:24.22.1-bookworm-slim, linux arm64; Node.js 22.23.4, 24.22.1 and 25.7.0 on macOS 26.1 arm64", "Bun 1.4.5 (JavaScriptCore) and Deno 2.9.8 (V8 15.0, tokio 1.47.1) in Linux containers", "Chrome 158.0.8127.108 and Edge 158.0.4370.45 (headless and windowed), Firefox 161.0.1 (headless and windowed), WebKit 625.1.21 (Playwright build 2311, windowed)", "Lab: Phase 2 pass of 2026-12-03 on an Apple M2 (containers in an OrbStack VM with 8 vCPUs), one timing run at a time, one-minute load 1.65 to 4.31"]
+applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1) in node:24.22.1-bookworm-slim, linux arm64; Node.js 22.23.4, 24.22.1 and 25.7.0 on macOS 26.1 arm64", "Bun 1.4.5 (JavaScriptCore) and Deno 2.9.8 (V8 15.0, tokio 1.47.1) in Linux containers", "Chrome 158.0.8127.108 and Edge 158.0.4370.45 (headless and windowed), Firefox 161.0.1 (headless and windowed), WebKit 625.1.21 (Playwright build 2311, windowed)", "Lab: Phase 2 pass of 2026-12-03 on an Apple M2 (containers in an OrbStack VM with 8 vCPUs), one timing run at a time, one-minute load 1.65 to 4.31", "Second lab of 2026-12-03 on Windows 11 x64 (Intel Core i7-10750H): Node.js 24.22.1 (22.23.4 and 25.7.0 for API presence), Bun 1.4.5 and Deno 2.9.8 natively and in WSL2 containers; Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless; each run started below 20 % total CPU"]
 last-verified: 2026-12-03
 last-updated: 2026-12-03
 tags: [event-loop, event-loop-delay, event-loop-utilization, monitorEventLoopDelay, perf_hooks, heartbeat, long-tasks, long-animation-frames, event-timing, inp, opentelemetry, cpu-profile, nodejs, bun, deno, chrome, firefox, webkit]
@@ -18,7 +18,7 @@ ranked-sources: true
 - in server runtimes: Node.js's delay histogram and event-loop utilization, garbage-collection entries, CPU (central processing unit) profiles, trace events, OpenTelemetry names and a watchdog worker, each with its Bun and Deno behaviour;
 - in pages: `longtask`, Long Animation Frames, Event Timing and INP, frame gaps, heartbeats and clock resolution.
 
-Each row says what one value is, its unit and limits, what it misses, and where it worked in the lab. The meter that worked everywhere was a self-re-arming timer (a heartbeat): it read a 100 ms block as 100.0 to 104.1 ms in Node.js, Bun and Deno ✅[^lab]. Bun's and Deno's delay histograms and utilization did not report the same block correctly ✅[^lab].
+Each row says what one value is, its unit and limits, what it misses, and where it worked in the lab. The meter that worked everywhere was a self-re-arming timer (a heartbeat): it read a 100 ms block as 100.0 to 104.1 ms in Node.js, Bun and Deno ✅[^lab], and as 100.1 to 102.0 ms on Windows x64, natively and in WSL2 (Windows Subsystem for Linux 2) containers ✅[^lab-win]. Bun's and Deno's delay histograms and utilization did not report the same block correctly ✅[^lab].
 
 **Use this when:**
 - you pick or read an event-loop metric (`monitorEventLoopDelay`, `eventLoopUtilization`, `nodejs.eventloop.*`, `longtask`, `long-animation-frame`, `event` entries);
@@ -32,8 +32,8 @@ Each row says what one value is, its unit and limits, what it misses, and where 
 
 ## Scope
 **Covered.** Every meter the lab ran against known blocks: a busy loop of 5, 20, 50, 100 or 250 ms whose length is known.
-- **Server runtimes:** Node.js 24.22.1 in a linux arm64 container, Node.js 22.23.4, 24.22.1 and 25.7.0 on macOS, Bun 1.4.5 and Deno 2.9.8 in containers.
-- **Pages:** headless Chrome 158, Edge 158 and Firefox 161.0.1, a Chrome window with the focus, and WebKit in a visible window (WebKit runs only windowed here).
+- **Server runtimes:** Node.js 24.22.1 in a linux arm64 container, Node.js 22.23.4, 24.22.1 and 25.7.0 on macOS, Bun 1.4.5 and Deno 2.9.8 in containers. Also measured on Windows x64: the same three runtimes natively and in WSL2 containers (floors and calibration of Catalog 2, 6 and 7) ✅[^lab-win].
+- **Pages:** headless Chrome 158, Edge 158 and Firefox 161.0.1, a Chrome window with the focus, and WebKit in a visible window (WebKit runs only windowed here). Also measured on Windows x64: headless Chrome, Edge and Firefox ✅[^lab-win].
 
 **Lab conditions** (Phase 2 pass of 2026-12-03, one timing run at a time, 3 runs per timing case unless a cell says otherwise; loads below) ✅[^lab].
 
@@ -42,6 +42,8 @@ Each row says what one value is, its unit and limits, what it misses, and where 
 | Node.js | 1.79 to 2.98 |
 | Bun and Deno | 1.85 to 4.31 (the load gate, below 3.0, was missed in 1 of 109 runs) |
 | Browsers | 1.65 to 3.87 for timing runs |
+
+The Windows x64 runs used a CPU gate instead: each started only when total CPU use over 2 s was below 20 % (4.7 to 19.9 % at the start of the runs), 3 runs per case ✅[^lab-win].
 
 Firefox timing runs had the timer-precision reduction turned off (`privacy.reduceTimerPrecision=false`, a 20 µs clock); the clock-resolution row uses Firefox's defaults. Calibration values (Catalog 7 and 8) are Phase 2 ranges in ms over 3 runs (Node.js: 3 runs × 3 to 5 trials); a block runs in a timer callback unless the row names another placement.
 
@@ -58,7 +60,7 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 - **vCPU:** virtual CPU (central processing unit), a processor core as a virtual machine sees it.
 
 **Not covered:**
-- Not measured: bare-metal Linux, x64 hardware, Windows, Safari itself, phones.
+- Not measured: bare-metal Linux (the Linux runs were containers in two VMs, OrbStack on macOS and WSL2 on Windows), Safari itself, phones; on Windows: WebKit, visible browser windows, GC entries, CPU profiles and the watchdog.
 - How to fix a block: `JB-R7` and `JN-E6` (see Related).
 
 ## Catalog
@@ -86,11 +88,11 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 | Meter | Node.js 22.23.4 / 24.22.1 / 25.7.0 | Bun 1.4.5 | Deno 2.9.8 |
 |---|---|---|---|
 | Heartbeat | works ✅[^lab] | works ✅[^lab] | works ✅[^lab] |
-| `monitorEventLoopDelay`, one 100 ms block, R = 10 ms, `max` | 100.27 to 112.72 ms ✅[^lab] | 80.09 to 91.68 ms: records only the lateness beyond R ✅[^bun-timer] ✅[^lab] | 0.093 to 0.153 ms: samples a `yield_now()` round trip ✅[^tokio-eld] ✅[^lab] |
+| `monitorEventLoopDelay`, one 100 ms block, R = 10 ms, `max` | 100.27 to 112.72 ms ✅[^lab]; also measured on Windows x64: 115.8 to 116.2 ms ✅[^lab-win] | 80.09 to 91.68 ms: records only the lateness beyond R ✅[^bun-timer] ✅[^lab]; Windows x64: 97.4 to 99.2 ms ✅[^lab-win] | 0.093 to 0.153 ms: samples a `yield_now()` round trip ✅[^tokio-eld] ✅[^lab]; Windows x64: 0 to 100.2 ms ✅[^lab-win] |
 | — calls to `monitorEventLoopDelay()` | a new histogram each ✅[^eld-js] | one shared object; `enable()` resets it ✅[^bun-meld] ✅[^bun-hist] | a `tokio_eld` histogram each ✅[^deno-eldop] |
 | — `resolution: 0` | `ERR_OUT_OF_RANGE` (0.5 too) ✅[^lab] | `ERR_OUT_OF_RANGE` ✅[^lab] | accepted; `enable()` panics and exits 1 (one preliminary run) ✅[^lab] |
 | — `samplePerIteration: true` | ignored / honoured / ignored, without an error ✅[^lab] | not read ✅[^bun-meld] | not read ✅[^deno-perfhooks] |
-| ELU, window holding the 100 ms block | 0.313 to 0.319 (24.22.1) ✅[^lab] | always 0 ✅[^bun-compat] | always 0 ✅[^deno-perfhooks] ✅[^lab] |
+| ELU, window holding the 100 ms block | 0.313 to 0.319 (24.22.1) ✅[^lab]; Windows x64: 0.322 to 0.326 ✅[^lab-win] | always 0 ✅[^bun-compat]; also on Windows x64 ✅[^lab-win] | always 0 ✅[^deno-perfhooks] ✅[^lab]; also on Windows x64 ✅[^lab-win] |
 | Worker ELU, half-busy worker | 0.480 to 0.484 ✅[^lab] | 0, plus a `NotImplementedError` warning ✅[^lab] | 0 ✅[^lab] |
 | Loop busy time some other way | — | none | `DENO_TOKIO_METRICS=1` prints tokio's `total_busy_duration` (undocumented) ✅[^deno-tokio] |
 | GC pauses | `gc` entries; `NODE_PERFORMANCE_GC_MINOR_MARK_SWEEP` only in 24.22.1 ✅[^lab] | no `gc` entries ✅[^bun-compat]; `BUN_JSC_logGC=1` log ✅[^bun-jscopts] | `gc` listed, never emitted ✅[^deno-perfhooks] ✅[^lab]; `--v8-flags=--trace-gc` log ✅[^lab] |
@@ -108,7 +110,7 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 | `long-animation-frame` (LoAF) | one frame, or one task after which no frame is needed (`renderStart` 0) ✅[^loaf-spec] ✅[^loaf-chrome] | frame of 50 ms or more ✅[^cr-loaf-monitor] | 0.1 ms ✅[^lab] | scripts under 5 ms (counted, not listed) ✅[^cr-loaf-monitor]; workers in Chrome 158 ✅[^cr-features] |
 | `event` (Event Timing) | one trusted input event, from its timestamp to the next paint ✅[^event-timing] | `durationThreshold` at least 16 ms; 104 ms without one ✅[^event-timing] ✅[^cr-perfobs] ✅[^ff-perfmain] | rounded to the nearest 8 ms ✅[^event-timing]; Chrome filters the rounded value ✅[^cr-winperf], Firefox the raw one ✅[^ff-eventtiming] | script-dispatched events ✅[^event-timing] ✅[^ff-eventtiming]; continuous events such as `mousemove` and `wheel` ✅[^event-timing] |
 | INP | the page's slowest interaction, ignoring one per 50 interactions ✅[^inp] | — | from Event Timing | as Event Timing |
-| rAF gap | the time between two frame callbacks | one frame | p50 16.7 ms headless in Chrome, Edge and Firefox; 17 ms in WebKit ✅[^lab] | work that ends before the next frame is due |
+| rAF gap | the time between two frame callbacks | one frame | p50 16.7 ms headless in Chrome, Edge and Firefox; 17 ms in WebKit ✅[^lab]; 6.9 to 7.0 ms on a 144 Hz Windows display ✅[^lab-win] | work that ends before the next frame is due |
 | Timer heartbeat in a page | the gap between two timer callbacks | — | at least 4 ms after five nested timers ✅[^html-timers] | blocks under about 20 ms; it waits behind higher-priority continuations and input ✅[^cr-framesched] ✅[^cr-taskprio] |
 | `MessageChannel` heartbeat | the gap between two self-posted messages | — | floor 0 ms, p99 0.1 ms in Chrome and Edge ✅[^lab] | nothing, but it keeps the thread fully busy ✅[^lab] |
 | `performance.now()` | one timestamp | — | coarsened to 100 µs, or 5 µs with cross-origin isolation (spec minimum) ✅[^hrtime] | — |
@@ -124,6 +126,7 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 | `scheduler.yield`, `scheduler.postTask` ✅[^lab] | yes | yes | yes | no |
 | `performance.now()` step, without / with cross-origin isolation ✅[^lab] | 0.1 / 0.005 ms | 0.1 / 0.005 ms | 1 / 0.02 ms with default prefs ✅[^ff-prefs] ✅[^ff-rfp] | 1 ms / not run |
 | A GC entry type in `supportedEntryTypes` ✅[^lab] | none | none | none | none |
+| The rows above, also measured on Windows x64 (headless; Chrome 158.0.8127.89, Firefox 161.0) ✅[^lab-win] | same | same | same | not run |
 | Entry types inside a dedicated Worker ✅[^lab] | mark, measure, resource | mark, measure, resource | 8 listed, not exercised | mark, measure, navigation, resource |
 | Published support | LoAF since 123 ✅[^loaf-chrome] | LoAF since 123 ✅[^mdn-loaf] | no Long Tasks or LoAF ✅[^mdn-longtask] ✅[^mdn-loaf] | Safari: Event Timing since 26.2 ✅[^mdn-event]; no Long Tasks or LoAF ✅[^mdn-longtask] |
 
@@ -147,8 +150,12 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 | Node.js 24.22.1, Linux container | 2.98 to 3.00 ms ✅[^lab] | 13.42 to 13.65 ms ✅[^lab] | 20 ms and more; a 5 ms block hidden in 4 of 9 ✅[^lab] | an idle vCPU waking up: `Atomics.wait(1 ms)` took 2.98 to 2.99 ms too ✅[^lab] |
 | Bun 1.4.5, Linux container | 2.987 to 2.997 ms ✅[^lab] | 13.05 to 13.39 ms ✅[^lab] | 20 ms and more, read as block + 0.06 to 4.1 ms ✅[^lab] | the same; 1.053 ms with a spinning worker on the same CPU ✅[^lab] |
 | Deno 2.9.8, Linux container | 2.985 to 3.004 ms ✅[^lab] | 13.37 to 13.56 ms ✅[^lab] | 20 ms and more, read as block + 0.13 to 3.5 ms ✅[^lab] | the same; 2.058 ms with a busy CPU; tokio sleeps work at millisecond granularity ✅[^tokio-sleep] |
-| Chrome and Edge 158 pages | 4.5 to 4.6 ms ✅[^lab] | — | 20 ms and more, read as 20.3 to 24.0 ms; run p99 9.9 to 10.2 ms ✅[^lab] | the HTML nested-timer clamp of 4 ms ✅[^html-timers] |
-| Firefox 161.0.1 page | 4.06 ms ✅[^lab] | — | 20 ms and more, read as 20.02 to 23.98 ms; run p99 9.1 to 14.8 ms ✅[^lab] | the same clamp ✅[^html-timers] |
+| Node.js 24.22.1, Windows 11 x64 native | 15.514 to 15.539 ms ✅[^lab-win] | 15.535 to 15.568 ms ✅[^lab-win] | 20 ms and more, read as 20.1 to 35.2 ms; a 5 ms block (15.8 to 20.6 ms) is lost among idle ticks ✅[^lab-win] | the operating system's sleep step: `Atomics.wait(0.1 ms)` took 15.5 ms too ✅[^lab-win] |
+| Deno 2.9.8, Windows 11 x64 native | 15.492 to 15.548 ms ✅[^lab-win] | 15.533 to 15.569 ms ✅[^lab-win] | 20 ms and more, read as 20.2 to 35.2 ms; idle gaps reach 16 to 17 ms ✅[^lab-win] | the same step ✅[^lab-win] |
+| Bun 1.4.5, Windows 11 x64 native | 1.556 to 1.583 ms ✅[^lab-win] | 10.997 to 11.053 ms ✅[^lab-win] | 5 ms and more, read as 6.7 to 6.8 ms for 5 ms ✅[^lab-win] | not traced; `Atomics.wait(1 ms)` took 1.001 ms ✅[^lab-win] |
+| Node.js, Bun and Deno in WSL2 containers (Windows x64) | 1.086 to 1.143 ms; Deno 2.134 to 2.168 ms ✅[^lab-win] | 10.139 to 10.225 ms ✅[^lab-win] | 20 ms and more, read as 20.1 to 22.3 ms ✅[^lab-win] | a cheap idle-vCPU wake-up: `Atomics.wait(1 ms)` 1.08 to 1.11 ms ✅[^lab-win] |
+| Chrome and Edge 158 pages | 4.5 to 4.6 ms ✅[^lab]; also on Windows x64: 4.6 ms ✅[^lab-win] | — | 20 ms and more, read as 20.3 to 24.0 ms; run p99 9.9 to 10.2 ms ✅[^lab] | the HTML nested-timer clamp of 4 ms ✅[^html-timers] |
+| Firefox 161.0.1 page | 4.06 ms ✅[^lab]; Windows x64 (161.0): 4.52 ms ✅[^lab-win] | — | 20 ms and more, read as 20.02 to 23.98 ms; run p99 9.1 to 14.8 ms ✅[^lab] | the same clamp ✅[^html-timers] |
 | WebKit 625.1.21 page, visible window | 8 ms ✅[^lab] | — | 20 ms and more, read as 20 to 26 ms (1 ms clock) ✅[^lab] | not checked |
 
 ### 7. Calibration: what each meter reported for known blocks (ms)
@@ -158,13 +165,19 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 | Heartbeat 1 ms (Node.js, container) ✅[^lab] | 5.2–7.3, hidden 4 of 9 | 20.1–20.4 | 100.0–100.1 | 250.0–250.1 |
 | Heartbeat 1 ms (Bun) ✅[^lab] | 8.27–8.91 | 20.23–23.92 | 100.06–104.10 | 250.09–253.08 |
 | Heartbeat 1 ms (Deno) ✅[^lab] | 8.40–9.04 | 20.20–23.52 | 100.19–100.31 | 250.13–250.37 |
+| Heartbeat 1 ms (Node.js, Windows x64 native) ✅[^lab-win] | 15.8–20.6, lost among idle ticks | 20.1–35.2 | 100.1–100.2 | 250.1 |
+| Heartbeat 1 ms (Node.js, WSL2 container) ✅[^lab-win] | 6.1–6.5 | 20.1–21.4 | 100.1–101.3 | 250.1–251.3 |
+| Heartbeat 1 ms (Deno, Windows x64 native) ✅[^lab-win] | 5.4–6.0, hidden by 16–17 ms idle gaps | 20.2–35.2 | 100.2–100.4 | 250.2–250.3 |
 | Histogram `max`, R = 1 (Node.js, container) ✅[^lab] | 5.1–9.3 | 20.0–24.4 | 100.1–103.4 | 250.1–252.4 |
 | Histogram `max`, R = 10 (Node.js, container) ✅[^lab] | 14.1–16.3, hidden 10 of 15 | 20.1–33.7 | 100.1–112.1 | 250.1–262.7 |
 | Histogram `max`, R = 20 (Node.js, container) ✅[^lab] | 27.3–30.1, hidden 13 of 15 | 29.7–46.6, hidden 3 of 15 | 100.1–123.5 | 250.2–276.3 |
 | Histogram, `samplePerIteration` (Node.js, container) ✅[^lab] | 6.0–24.1 | 21.0–30.2 | 100.6–109.9 | 253.6–259.9 |
 | Histogram `max`, R = 10 (Bun) ✅[^lab] | 4.82–5.34 | 10.20–17.94 | 90.07–90.11 | 240.08–246.24 |
 | Histogram `max`, R = 10 (Deno) ✅[^lab] | 0.02–0.34 | 0.01–0.15 | 0.01–0.03 | 0.01 |
+| Histogram `max`, R = 10 (Node.js, Windows x64 native) ✅[^lab-win] | 19.7–24.8 | 35.1–36.2 | 115.2–116.7 | 264.8–266.2 |
+| Histogram `max`, R = 1 (Deno, Windows x64 native) ✅[^lab-win] | 5.3 | 20.2–20.4 | 100.2 | 250.2 |
 | Timer heartbeat (Chrome headless page) ✅[^lab] | — | 20.5–20.7 | 100.1–100.3 | 250.1–251 |
+| Timer heartbeat (Chrome headless page, Windows x64) ✅[^lab-win] | — | 20.1–20.3 | 100.2 | 250.2–251.3 |
 | Timer heartbeat (Firefox headless page) ✅[^lab] | — | 20.02–22.64 | 102.54–103.2 | 251.02–253.46 |
 | Timer heartbeat (WebKit page) ✅[^lab] | — | 20–21 | 102–103 | 252–253 |
 | rAF max gap (Chrome headless) ✅[^lab] | — | 24.6–27.5 | 100.2–114.7 | 255.8–258.1 |
@@ -203,7 +216,7 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
   - Any exporter that resets once per window loses a block that ran in the same timer turn as the reset.
 - **Bun records only the excess.** A block of B ms appears as a value between B − R and B: 90.07 to 90.11 ms for 100 ms at R = 10. An on-time tick records nothing ✅[^bun-timer] ✅[^bun-hist] ✅[^lab].
 - **Deno's histogram misses most blocks.**
-  - It caught 1 of 36 calibration blocks of 20 ms or more ✅[^lab].
+  - It caught 1 of 36 calibration blocks of 20 ms or more in the macOS containers ✅[^lab]. Natively on Windows it caught 16 of 36 (12 of 12 at R = 1, 0 of 12 at R = 20), in WSL2 2 of 36 ✅[^lab-win]. It is less blind at R = 1 there, but still not a meter to alert on.
   - For a 50 ms block, how often it was seen depended on where the block ran: 0 of 15 in a `setImmediate` callback and in a worker `message` handler, 8 of 15 in a `setTimeout` callback, 15 of 15 after `await fetch()` ✅[^lab].
   - The reason: one sample is a `yield_now()` round trip, timed after the tick ✅[^tokio-eld] ✅[^tokio-yield].
   - After a block, `interval` fires the missed ticks in a burst ✅[^tokio-interval], so `count` grows while `max` stays in microseconds.
@@ -214,6 +227,9 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 - **Per-iteration sampling misses blocks in I/O callbacks.** A 100 ms block in an `fs.readFile` callback read 3.5 to 10.1 ms. An idle 300 ms after opening a TCP (Transmission Control Protocol) listener read 316.7 to 325.1 ms (Node.js) ✅[^lab].
 - **Supported entry types are not evidence.** Deno lists `gc` and never emits an entry ✅[^lab]. WebKit lists `event`, but the lab never sent it trusted input.
 - **The container floor moves with machine load.** It is the VM's idle-vCPU wake-up, the same in Node.js, Bun, Deno and `Atomics.wait` ✅[^lab]. Do not compare idle and loaded heartbeat values. Treat blocks under about 20 ms as below a container probe's resolution.
+  - The 3 ms belongs to the OrbStack VM: the WSL2 VM on Windows idled at 1.08 to 1.14 ms (Deno's timers 2.13 to 2.17 ms) ✅[^lab-win].
+- **Native Windows sleeps in 15.5 ms steps (Node.js, Deno).** Any timer of 0 to 10 ms and `Atomics.wait` slept 15.39 to 15.58 ms; the histogram's idle p50 was 15.56 to 15.61 ms in Node.js 22, 24 and 25, R = 20 waited two steps (31.1 ms), and a 1 ms heartbeat there cannot see blocks under about 16 ms ✅[^lab-win]. Bun slept in 1.6 ms steps on the same machine ✅[^lab-win].
+- **The rAF step follows the display.** On a 144 Hz Windows laptop, headless frames came every 6.9 to 7.0 ms, not 16.7 ✅[^lab-win].
 - **`--cpu-prof-interval` cannot go below the wake-up grain.** In the container, both 100 µs and 1000 µs gave 2.1 to 3.0 ms between Node.js samples, and Bun's sampler ran at 3 ms ✅[^lab].
   - Read Bun's self time from deltas capped at twice the median: its Markdown report said 504.4 to 506.8 ms for a 300 ms block.
   - Read Deno's from the sum of deltas: its report multiplies samples by 1 ms ✅[^lab].
@@ -240,11 +256,11 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 - Do not alert on `monitorEventLoopDelay` or `eventLoopUtilization` in Bun or Deno: use a heartbeat. [rule-candidate]
 - Do not start a measured block in the same turn as `enable()` or `reset()`. [rule-candidate]
 - In a page, use LoAF `scripts[]` to name the entry point, Event Timing with trusted input for wait time, and judge INP in a real window.
-- Treat a heartbeat gap below about 20 ms as noise in containers and pages, below about 5 ms on macOS Node.js.
+- Treat a heartbeat gap below about 20 ms as noise in OrbStack containers, in pages and in native Windows Node.js and Deno (idle ticks of 15.5 ms), and below about 5 ms on macOS Node.js; check the floor of your own platform first (Catalog 6).
 - Do not leave a `MessageChannel` heartbeat running. [rule-candidate]
 
 ## Verification status
-- Verified: 260 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 301 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - [Performance measurement APIs (v24.22.1)](https://nodejs.org/docs/v24.22.1/api/perf_hooks.html) — Node.js project, 2026. Rank 1. Backs: Catalog 1 and 2 units, iteration mode, ELU windows, GC kinds; Lookup notes `exceeds`. [^perfhooks]
@@ -312,6 +328,7 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
   - **Browsers:** Chrome 158.0.8127.108 and Edge 158.0.4370.45 (headless and windowed), Firefox 161.0.1 (headless and windowed), WebKit 625.1.21 (Playwright build 2311, windowed); 03:42 to 10:04; load 1.65 to 3.87 for timing runs.
 
   Apple M2. Backs: every ✅[^lab]. [^lab]
+- Lab, Windows: `research/javascript/event-loop-blocking/windows/` (`RESULTS.md`, `pass.ps1`, `pass.log`, ported tools in `tools/`, raw outputs in `node/`, `bun-deno/` and `browser/` as `out.tar.gz`), second lab of 2026-12-03 14:17 to 15:28 on Windows 11 Pro x64 (Intel Core i7-10750H, 12 logical CPUs): Node.js 24.22.1 (22.23.4 and 25.7.0 for API presence), Bun 1.4.5 and Deno 2.9.8 natively and in Docker Desktop's WSL2 VM (linux amd64); Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless. One run at a time, 3 runs per case, each started below 20 % total CPU; all runs exit 0. Rank 1. Primary measurement. Backs: every ✅[^lab-win]. [^lab-win]
 - `knowledge/js-runtime/event-loop-blocking/measuring-event-loop-blocking-deep-dive.md` — deep dive A, the source this doc was synthesized from: mechanisms, source lines, full calibration tables, Phase 1 values on record.
 
 ## Related

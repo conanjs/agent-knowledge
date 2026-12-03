@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: js-runtime/event-loop-blocking
 status: verified
-applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1, OpenSSL 3.5.9, undici 7.30.1), linux arm64 container", "Bun 1.4.5 (revision a7733435), linux arm64 container", "Deno 2.9.8 (V8 15.0.245.2, Tokio 1.47.1, hyper-util 0.1.21, rustls 0.23.40), linux arm64 container", "Chrome 158.0.8127.108 and Edge 158.0.4370.45 headless; Chrome 158 in a focused window", "Firefox 161.0.1 headless", "WebKit (Playwright build 2311, WebKit 625.1.21+) in a visible window, and headless for the browser-saved download and HTTPS cases", "lab 2026-12-03 on one Apple M2 laptop, macOS 26.1, one run at a time; server runtimes at one-minute load 1.89–3.83 (the emulated-link pass 2.0–8.2), Chromium and WebKit 1.93–6.91, Firefox 2.06–17.04"]
+applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1, OpenSSL 3.5.9, undici 7.30.1), linux arm64 container", "Bun 1.4.5 (revision a7733435), linux arm64 container", "Deno 2.9.8 (V8 15.0.245.2, Tokio 1.47.1, hyper-util 0.1.21, rustls 0.23.40), linux arm64 container", "Chrome 158.0.8127.108 and Edge 158.0.4370.45 headless; Chrome 158 in a focused window", "Firefox 161.0.1 headless", "WebKit (Playwright build 2311, WebKit 625.1.21+) in a visible window, and headless for the browser-saved download and HTTPS cases", "lab 2026-12-03 on one Apple M2 laptop, macOS 26.1, one run at a time; server runtimes at one-minute load 1.89–3.83 (the emulated-link pass 2.0–8.2), Chromium and WebKit 1.93–6.91, Firefox 2.06–17.04", "second lab 2026-12-03 on a Windows 11 Pro x64 laptop (Intel Core i7-10750H, 12 logical CPUs): Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8 natively and in Docker Desktop's WSL2 VM (linux amd64), Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless; one run at a time, each started below 20 % total CPU"]
 last-updated: 2026-12-03
 last-verified: 2026-12-03
 synthesized-into:
@@ -15,11 +15,11 @@ ranked-sources: true
 # Downloads and the main thread: Node.js, Bun, Deno and browsers
 
 ## Summary
-**TL;DR:** The claim that a download needs no worker because background threads do the network work is half right. Sockets and TLS (Transport Layer Security) are handled off the JavaScript thread only in browsers and in Bun's `fetch`. Node.js, Deno, Chrome, Edge and WebKit still hand every chunk to the main thread. They do it in short slices, so a streamed download over loopback never held a server runtime's timers for long: the largest gap was 4.5–21.6 ms over 1 GiB (gibibyte), plus a one-off 40–45 ms at Deno's first HTTPS (encrypted HTTP) request, though Deno's other sockets waited up to 109 ms ✅[^ds-lab]. The long stalls come from turning the whole body into one value on the thread that asked: Node.js `arrayBuffer()` copies 256 MiB (mebibytes) in 88–108 ms, `json()` of 64–100 MB (megabytes) blocks for 234–452 ms, and deserializing a worker's posted object costs about one parse ✅[^ds-lab] ✅[^db-lab]. A worker removes these stalls only when its result comes back transferred or summarized.
+**TL;DR:** The claim that a download needs no worker because background threads do the network work is half right. Sockets and TLS (Transport Layer Security) are handled off the JavaScript thread only in browsers and in Bun's `fetch`. Node.js, Deno, Chrome, Edge and WebKit still hand every chunk to the main thread. They do it in short slices, so a streamed download over loopback never held a server runtime's timers for long: the largest gap was 4.5–21.6 ms over 1 GiB (gibibyte), plus a one-off 40–45 ms at Deno's first HTTPS (encrypted HTTP) request, though Deno's other sockets waited up to 109 ms ✅[^ds-lab]. The long stalls come from turning the whole body into one value on the thread that asked: Node.js `arrayBuffer()` copies 256 MiB (mebibytes) in 88–108 ms, `json()` of 64–100 MB (megabytes) blocks for 234–452 ms, and deserializing a worker's posted object costs about one parse ✅[^ds-lab] ✅[^db-lab]. A worker removes these stalls only when its result comes back transferred or summarized. A second lab on a Windows 11 x64 laptop (natively and in WSL2, Windows Subsystem for Linux 2, containers; headless Chrome, Edge and Firefox) found the same thread placement and the same end-of-body stalls, slower in milliseconds on its slower CPU; natively, though, Node.js's loop turned only about every 25 ms while streaming, and Deno's `arrayBuffer()` ended with a 58–63 ms gap ✅[^lab-win].
 
 **Use this when:** deciding whether a download in a server (Node.js, Bun, Deno) or a page (Chrome, Edge, Firefox, WebKit) needs a worker thread or Web Worker; explaining why a cheap endpoint or a page stutters while a large body arrives; choosing between `arrayBuffer()`, `text()`, `json()`, `blob()`, a body reader and streaming to a file; or reviewing code that posts large results between threads.
 
-**Depth:** which thread reads the socket, decrypts TLS, parses HTTP (Hypertext Transfer Protocol), decompresses, and builds the body value in each runtime and browser. This is taken from source at the pinned tags, then checked by measurement: a heartbeat, a cheap endpoint called from another process, CPU (central processing unit) time per thread, Chromium traces, and GC (garbage collection) logs. It covers five kinds of main-thread cost, worker variants with transfer and with structured clone, a page blocked for 1000 ms, a 50 MB/s (megabytes per second) rate, an emulated link with a 20 ms round trip, or 50 ms with 1% loss (servers), gzip, and runnable snippets. How to measure blocking in general is the companion [deep dive A](measuring-event-loop-blocking-deep-dive.md).
+**Depth:** which thread reads the socket, decrypts TLS, parses HTTP (Hypertext Transfer Protocol), decompresses, and builds the body value in each runtime and browser. This is taken from source at the pinned tags, then checked by measurement: a heartbeat, a cheap endpoint called from another process, CPU (central processing unit) time per thread, Chromium traces, and GC (garbage collection) logs. It covers five kinds of main-thread cost, worker variants with transfer and with structured clone, a page blocked for 1000 ms, a 50 MB/s (megabytes per second) rate, an emulated link with a 20 ms round trip, or 50 ms with 1% loss (servers), gzip, and runnable snippets. A second lab on Windows 11 x64 (2026-12-03, Intel Core i7-10750H, 162 server and 72 page download runs under a CPU gate) repeated the core cases natively, in WSL2 containers and over a shaped WSL2 loopback (§4, "A second machine: Windows 11 x64"); it ran no HTTPS, gzip, 50 MB/s, 1 GiB, WebKit or windowed case. How to measure blocking in general is the companion [deep dive A](measuring-event-loop-blocking-deep-dive.md).
 
 ## 1. Mental model
 
@@ -41,14 +41,19 @@ Two browser cases were added after Phase 2, on the same machine (2026-12-03 11:2
 
 Firefox caveat: 29 of the 41 Firefox runs started without reaching the load gate. The one-minute load was up to 15.3 when a run started (17.04 at most), median 4.0, while the owner used the machine, so Firefox ranges are wider than the others.
 
+**Also measured on Windows x64.** A second lab on the same day ran the core server and page cases on a Windows 11 x64 laptop: natively, in WSL2 containers, and over a shaped WSL2 loopback; pages headless in Chrome, Edge and Firefox (§4, "A second machine") ✅[^lab-win]. Every row of the table above that it could repeat held there (WebKit and HTTPS were not run): Bun's `fetch` kept the main thread almost idle, Deno and Node.js did the network work on it, the end-of-body steps blocked the thread that asked, Chrome and Edge paid `arrayBuffer()`'s final copy on the page while Firefox did not, and a blocked page stopped its own `fetch` download in all three browsers ✅[^lab-win]. Three conditions differ:
+- **Native Node.js streams in turns of about 25 ms**, not in slices of a few milliseconds: libuv's Windows loop runs timers once after several rounds of completed reads (§3) ✅[^lab-win] ✅[^ds-libuv-wincore].
+- **Native Deno's `arrayBuffer()` ends with a 58–63 ms gap**, which the containers did not show ✅[^lab-win].
+- **Milliseconds are not comparable:** the laptop's CPU took 1.8–2.6 times as long as the M2 to parse and clone, so compare orders and ratios between runtimes, not raw times ✅[^lab-win].
+
 **The answer in one paragraph.**
-- **What holds:** in every runtime and browser the bytes travel through the kernel without JavaScript. Browsers and Bun's `fetch` also move socket reads, TLS and HTTP parsing to other threads or processes. A streamed download never held a server runtime's timers for long (4.5–21.6 ms over 1 GiB, plus Deno's one-off 40–45 ms at its first HTTPS request) ✅[^ds-lab].
+- **What holds:** in every runtime and browser the bytes travel through the kernel without JavaScript. Browsers and Bun's `fetch` also move socket reads, TLS and HTTP parsing to other threads or processes. A streamed download never held a server runtime's timers for long (4.5–21.6 ms over 1 GiB, plus Deno's one-off 40–45 ms at its first HTTPS request) ✅[^ds-lab]. That holds for the Linux containers on both machines; natively on Windows, Node.js's timers waited about 25 ms per turn and up to 32–49 ms ✅[^lab-win].
 - **What does not hold:** "without occupying the main thread". Node.js, Deno, Bun's `node:http`, Chrome, Edge and WebKit deliver every chunk on the main thread: busy, though in short slices.
 - **Where the long stalls come from:** every runtime and browser turns a whole body into one value on the thread that asked (for `text()` and `json()` in all of them; a costly end of `arrayBuffer()` only in Node.js, Chrome, Edge and WebKit). The copies, the text decoding, the parse and the structured-clone deserialization are the long stalls. They do not shrink on a slower link: not at 50 MB/s, and not with an emulated RTT of 20 ms, or 50 ms with 1% loss (Node.js `arrayBuffer()`, §4) ✅[^ds-lab] ✅[^db-lab].
 - **What a worker changes:** it removes those stalls only when the result comes back transferred or summarized. In WebKit it does not even take the download off the page's main thread ✅[^db-wk-workerloader].
 - **Two surprises:**
   - Deno delays other sockets during a full-speed download, while its timers look healthy. On a delayed, lossy link its `node:http` delay fell to the level of the other runtimes (§4) ✅[^ds-lab].
-  - A blocked Chrome or Edge page stops its own download after about 5 MiB ✅[^ds-lab] ✅[^db-lab].
+  - A blocked Chrome or Edge page stops its own download after about 5 MiB ✅[^ds-lab] ✅[^db-lab]; on Windows, Chrome, Edge and Firefox all stopped at about 6 MiB ✅[^lab-win].
 
 ### The loading dock and the clerk
 
@@ -178,6 +183,16 @@ Server names come from `/proc/self/task/*/stat` on Linux; Chrome names from a De
 
 The Node.js docs list the APIs (application programming interfaces) that use the pool: "Node.js APIs that use the threadpool are:" all `fs` APIs except watchers and the synchronous ones, some crypto, `dns.lookup()` and the asynchronous `zlib` APIs ✅[^ds-node-cli]. Sockets are not in the list. In the lab, writing 1 GiB with `stream.pipeline(res, fs.createWriteStream(…))` put 520–580 ms on `libuv-worker` threads and lowered ELU to 0.668–0.694 ✅[^ds-lab]. The pool and its four-thread default are covered in [nodejs-event-loop-and-threads.md](../../javascript/best-practices/nodejs-event-loop-and-threads.md) (`JN-E1`).
 
+### Node.js on Windows: completion ports, and timers once per turn
+
+On Windows, libuv does not ask whether a socket is readable; it uses I/O completion ports (IOCP), from which the loop collects operations that have already completed. Its design notes name "IOCP on Windows" beside epoll and kqueue as the backends ✅[^ds-libuv-design]. Analogy: instead of walking to the dock to see whether a parcel came, the clerk is handed a stack of slips for parcels already put away. The network work still runs on the loop thread ✅[^ds-libuv-design]. Natively, Node.js's main thread used 328–423 ms of CPU for a 256 MiB `node:http` download ✅[^lab-win]. One loop turn in libuv 1.52.1, the version Node.js 24.22.1 ships:
+1. **Wait on the port** and take up to 128 finished operations at once: `OVERLAPPED_ENTRY overlappeds[128];` filled by `GetQueuedCompletionStatusEx(loop->iocp,` ✅[^ds-libuv-wincore].
+2. **Process the queued requests for up to 8 rounds:** `for (r = 0; r < 8 && loop->pending_reqs_tail != NULL; r++)`, a limit the comment above it explains as "a small fixed number of times to avoid loop starvation" ✅[^ds-libuv-wincore].
+3. **For each finished TCP read, keep reading** ("Do nonblocking reads until the buffer is empty"): up to `count = 32;` reads, each into a buffer asked for with `handle->alloc_cb((uv_handle_t*) handle, 65536, &buf);`, each handed to the read callback, which is JavaScript in Node.js ✅[^ds-libuv-wintcp].
+4. **Run the timers once,** at the end of the turn: `uv__run_timers(loop);` comes after the poll and the rounds ✅[^ds-libuv-wincore].
+
+So one turn may deliver up to 8 × 32 × 64 KiB = 16 MiB before a timer runs. At the 625–637 MB/s that native Node.js reached over loopback, 16 MiB take about 26 ms, close to the heartbeat's median gap of 23–26 ms during the stream (§4) ✅[^lab-win]. The match is arithmetic only: the batches themselves were not traced, and the Linux path, which also reads 32 × 64 KiB per event (step 2 of the epoll path above), was not compared in source to explain why its turns stayed short.
+
 ### Bun `fetch`: the HTTP Client thread
 
 1. The first `fetch()` starts a thread named "HTTP Client": `Output::Source::configure_named_thread(bun_core::zstr!("HTTP Client"));` ✅[^ds-bun-httpthread]. Its sockets live on that thread's own loop: `.init(http::http_thread().uws_loop(), None, owner_ptr);` ✅[^ds-bun-httpctx].
@@ -222,7 +237,7 @@ During a full-speed `node:http` download, the cheap endpoint of the same Deno pr
 
 1. **Who reads the pipe.** Blink's `DataPipeBytesConsumer` is woken by a `mojo::SimpleWatcher`, which runs on the task runner it was given: `watcher_(FROM_HERE, mojo::SimpleWatcher::ArmingPolicy::MANUAL, task_runner_)` ✅[^db-chr-pipeconsumer]. For a page, the fetch uses the document's networking task runner, which is the main thread: `GetExecutionContext()->GetTaskRunner(TaskType::kNetworking)` ✅[^db-chr-fetchmgr].
 2. **What the trace shows.** Every 256 MiB body produced hundreds to tens of thousands of `SimpleWatcher::OnHandleReady` tasks on `CrRendererMain`: 263 for `arrayBuffer()`, 502 for a body reader, 97,253 with gzip ✅[^db-lab].
-3. **Consequence.** While the main thread runs something else, nobody empties the pipe, and the download stops after about 5 MiB (§4) ✅[^db-lab].
+3. **Consequence.** While the main thread runs something else, nobody empties the pipe, and the download stops after about 5 MiB (§4) ✅[^db-lab]; about 6 MiB on Windows ✅[^lab-win].
 
 ### Chrome and Edge: the eager buffer and `Cache-Control: no-store`
 
@@ -647,6 +662,99 @@ Deno `node:http` 1 GiB, the cheap endpoint's wait, 3 runs each; one-minute load 
 | default, `node:https` | 39.7–54.9 | 74.1–108.5 | 39.8–44.6 (start) | 1,384–1,506 |
 | `=1`, `node:https` | 2.1–2.2 | 38.8–44.1 (the start) | 38.0–61.4 (start) | 1,461–1,535 |
 
+### A second machine: Windows 11 x64, natively and in WSL2
+
+**Set-up** (measured ✅[^lab-win]):
+- **Machine:** a Windows 11 Pro x64 laptop, Intel Core i7-10750H (6 cores, 12 logical CPUs), on mains power; the download parts ran on 2026-12-03 between 14:44 and 15:25.
+- **Gate:** Windows has no load average, so each run started only when total CPU use over 2 s was below 20 %; all 234 download runs (162 server, 72 page) passed on the first try.
+- **Servers natively:** the data server and the pinger are Node.js 24.22.1 processes on `127.0.0.1`; the measured client is Node.js 24.22.1, Bun 1.4.5 or Deno 2.9.8. Main-thread CPU comes from `process.threadCpuUsage()`, which reported the calling thread alone in all three runtimes; "other threads" is the process total minus that. Thread names exist only in the containers (`/proc`).
+- **Servers in WSL2:** the macOS layout, one container per case with `--network none`, linux amd64 images, in Docker Desktop's WSL2 VM. These rows are the like-for-like comparison with the macOS container rows.
+- **Sizes:** 256 MiB for bytes and the same 100 MB JSON; the macOS streaming table used 1 GiB, so compare MB/s and gaps, not totals.
+- **Speed:** this CPU took 1.8–2.1 times as long as the M2 for `json()` and 1.9–2.6 times for `JSON.parse` alone (ratios of range midpoints), so the orders and ratios between runtimes carry over, the milliseconds do not.
+
+**Servers, natively on Windows** (3 runs each; "endpoint" is the pinger's wait for `GET /ping` on the measured process ✅[^lab-win]):
+
+| Runtime, case | MB/s | Largest gap (ms) | Heartbeat p50 while streaming (ms) | Endpoint p50 / worst (ms) | Main thread / other threads CPU (ms) |
+|---|---|---|---|---|---|
+| Node.js `node:http`, chunks discarded | 625–637 | 32–33.9 | 23.1–26.3 | 24.8–27.6 / 30.3–32.4 | 328–423 / 77–173 |
+| Node.js `fetch` body reader | 493–527 | 41–49.4 | 24.3–32.4 | 31.3–33.5 / 38–54.1 | 469–516 / 203–282 |
+| Node.js `fetch` + `arrayBuffer()` | 427–446 | 126.7–134.3, ending with the body | 28.9–31.2 | 31.1–33.3 / 118.5–125.3 | 548–624 / 326–407 |
+| Node.js `fetch` + `json()`, 100 MB | 97–105 | 745.8–808.3 | 9.8–33.1 | 35–38.4 / 762–819.8 | 921–1,016 / 297–483 |
+| Node.js worker, `arrayBuffer()` transferred | 386–414 | 16–16.6 | 14–14.3 | 0.7 / 1.1–1.8 | 0–16 / 828–1,016 |
+| Bun `node:http` | 239–275 | 5.5–11.8 | 1.61–1.62 | 1.1–1.2 / 2.6–6.1 | 94–282 / 0–78 |
+| Bun `fetch` body reader | 251–398 | 3.5–6.8 | 1.6–1.61 | 0.9–1 / 1.9–3.5 | 171–281 / 234–250 |
+| Bun `fetch` + `arrayBuffer()` | 1,887–2,466 | 2.2–2.8 | 1.78–1.92 | 0.7–1 / 1.1–1.4 | 0–15 / 78–94 |
+| Bun `fetch` + `json()`, 100 MB | 156–175 | 527.6–584.5 | 1.92 | 0.7–1 / 515.4–583.4 | 515–562 / 266–313 |
+| Bun worker, transferred | 1,934–2,182 | 2.6–6.0 | — | 0.6–0.8 / 1–1.3 | 0 / 78–125 |
+| Deno `node:http` | 608–682 | 14.3–15.5 | 2.38–2.53 | 3.2–35.2 / **164–174.5** | 297–344 / 110–234 |
+| Deno `fetch` body reader | 298–365 | 15.8–16.3 | 1.29–1.3 | 1.3–1.5 / 10–15 | 328–359 / 31–64 |
+| Deno `fetch` + `arrayBuffer()` | 404–679 | 57.8–63.4, ending with the body | 2.02–2.04 | 1.1–1.3 / 49–55.5 | 219–234 / 0–16 |
+| Deno `fetch` + `json()`, 100 MB | 106–119 | 649.7–677.4 | 2.0–3.2 | 0.9–1.1 / 635.3–671 | 703–734 / 126–188 |
+| Deno worker, transferred | 813–873 | 38.5–47.2, at the worker's start | — | 0.8–0.9 / 1.3–2.0 | 0–78 / 250–313 |
+
+**Servers in WSL2 containers**, beside the macOS (OrbStack) container values of this section's tables (3 runs each ✅[^lab-win] ✅[^ds-lab]):
+
+| Runtime, case | MB/s | Largest gap (ms) | Endpoint worst (ms) | Main / other threads CPU (ms) | macOS container |
+|---|---|---|---|---|---|
+| Node.js `node:http` | 941–1,199 | 5–6.9 | 5.5–9.9 | 216–273 / 134–157 | 1 GiB: gap 6.9–13.1, endpoint 4.0–6.6 |
+| Node.js `fetch` reader | 846–857 | 10.6–10.7 | 7.4–13.5 | 309–312 / 225–250 | 1 GiB: gap 15.0–19.6, endpoint 4.1–7.7 |
+| Node.js `fetch` + `arrayBuffer()` | 263–297 | **424.5–488.5**, ending with the body | 422.9–487.1 | 898–1,013 / 273–288 | gap 88.1–107.5 at the end, main 270–300 |
+| Node.js `fetch` + `json()` | 84–95 | 855.4–944.1 | 850.3–943.6 | 1,048–1,189 / 437–513 | 407.2–452.3 |
+| Node.js worker, transferred | 257–300 | 4.6–6.2 | 1–3.1 | 68–73 / 1,155–1,327 | 6.6–13.7, main 10–20 |
+| Bun `fetch` reader | 1,241–1,281 | 3.6–3.8 | 2.2–2.8 | 100–107 / 139–155 | 1 GiB: gap 4.5–4.9 |
+| Bun `fetch` + `arrayBuffer()` | 952–1,563 | 1.6–1.7 | 1–1.3 | 17–22 / 158–272 | 4.4–4.8, main 0–20 |
+| Bun `fetch` + `json()` | 143–153 | 581.4–595.5 | 579–593.5 | 577–593 / 353–434 | 238.7–298.3 |
+| Deno `node:http` | 886–1,094 | 5.6–6.6 | 17.9–48.6 | 230–280 / 52–57 | 1 GiB: gap 5.4–5.8, endpoint 39.0–44.0 |
+| Deno `fetch` + `arrayBuffer()` | 974–1,056 | 16–20.1 | 16.1–21.9 | 240–260 / 4–21 | 8.5–11.6, main 80–100 |
+| Deno `fetch` + `json()` | 108–118 | 760.6–835.3 | 759.7–834.9 | 820–910 / 260–294 | 355.6–385.2 |
+| Deno worker, transferred | 1,096–1,246 | 34–39.3, at the worker's start | 33.1–36 | 20–30 / 217–255 | 40.7–45.7 at the start |
+
+In the containers, the "other threads" were the ones named in §2: Bun's `HTTP Client` (150–260 ms for a 256 MiB `arrayBuffer()`), Node.js's `V8Worker` (120–260 ms) and its `WorkerThread` (860–1,020 ms in the worker case) ✅[^lab-win].
+
+**End costs timed alone** (`end-costs.mjs`, no network, natively, 3 runs; ms ✅[^lab-win]):
+
+| Step after the last byte | Node.js | Bun | Deno | macOS container: Node.js / Bun / Deno |
+|---|---|---|---|---|
+| `Buffer.concat` of 4,096 × 64 KiB | 61.6–69.9 | 53.9–55.5 | 58.2–61.5 | 36.4–41.7 / 23.5–26.3 / 49.0–49.2 |
+| `new Uint8Array(joined).buffer` | 45.7–48.0 | 48.2–66.7 | 45.9–48.1 | 65.4–71.3 / 29.5–33.3 / 49.0–51.5 |
+| `TextDecoder` of 64 MiB random bytes | 889.0–925.6 | 938.4–952.8 | 911.3–938.7 | 720.7–739.3 / 574.2–590.9 / 688.2–699.5 |
+| `JSON.parse` of 100 MB | 718.8–777.0 | 544.8–569.4 | 618.6–638.3 | 365.4–406.5 / 205.8–215.4 / 293.1–336.6 |
+| `structuredClone` of the parsed array | 1,459.5–1,478.1 | 1,661.2–1,707.2 | 1,404.5–1,463.2 | 746.3–778.8 / 857.6–872.9 / 757.0–864.9 |
+
+**What held, and under which conditions** (measured ✅[^lab-win]):
+- **Which thread does the network work:** as on macOS, natively and in WSL2. Bun's `fetch` + `arrayBuffer()` cost the main thread 0–15 ms natively; Deno did the same download on its main thread (219–234 ms, other threads 0–16 ms); Node.js delivered every chunk on its main thread (ELU 0.89–0.98 while streaming natively).
+- **Streaming natively in Node.js is not short slices.** The heartbeat's median gap was 23–32 ms and the cheap endpoint's median wait 25–34 ms in every native Node.js streaming case; its worst wait was 30–54 ms, against 4.0–7.7 ms in the macOS containers and 5.5–13.5 ms in WSL2. The mechanism is libuv's Windows loop (§3, "Node.js on Windows") ✅[^ds-libuv-wincore].
+- **A timer heartbeat still misses Deno's socket delay, more so natively:** during a `node:http` download the heartbeat's largest gap was 14.3–15.5 ms while the cheap endpoint waited up to 164–174.5 ms (WSL2: 17.9–48.6; macOS: 39–44).
+- **The end of `arrayBuffer()`:** Node.js ended with 126.7–134.3 ms natively, its two copies alone taking 107–118 ms there (macOS: 88–108 ms gap, 102–113 ms copies). Bun showed no end gap anywhere. Deno showed none in either container set, but natively a 57.8–63.4 ms gap ended its body, close to its 58.2–61.5 ms `Buffer.concat` alone; whether Deno's Windows build joins the chunks on the main thread was not traced.
+- **`json()` of 100 MB** blocked in every runtime, in the same order as on macOS (Bun shortest, Node.js longest): 527.6–584.5, 649.7–677.4 and 745.8–808.3 ms natively for Bun, Deno and Node.js.
+- **A worker with a transferred result** left the main thread free: Node.js's largest gap was one 15.5 ms timer step (16–16.6 ms, deep dive A explains the step), Bun's 2.6–6.0 ms; Deno again paid 38.5–47.2 ms at the worker's start (macOS 40.7–45.7).
+- **Not explained:** in WSL2, Node.js's `fetch` + `arrayBuffer()` ended with a 424.5–488.5 ms gap, 3–4 times both the native and the macOS values, with 898–1,013 ms of main-thread CPU for the download; loopback throughput was also far below macOS's (Node.js `node:http` 625–637 MB/s natively and 941–1,199 MB/s in WSL2, against 2,114–2,475). Neither was examined.
+
+**Over a shaped loopback in WSL2** (netem `delay 25ms loss 1%` on `lo` of one shared network namespace; 3 runs per case, 45 runs; 0.70 % of packets dropped) ✅[^lab-win]. Unlike the macOS emulated link, which shaped only the data server's port, this shaped every loopback packet, the pinger's included, so each request and reply waits 25 ms and the cheap endpoint measures the link too.
+- **The link set the speed:** 16–32 MB/s, close to macOS's 15.9–33.3 MB/s at an RTT of 50 ms with 1% loss.
+- **Streaming slices thinned out:** Node.js ELU 0.039–0.063, and the largest streaming gaps stayed at 2.2–10.7 ms in all runtimes apart from Deno's 36 ms worker start. The 14–39 ms stray gaps of the macOS lossy link did not appear.
+- **The end work did not shrink:** Node.js `arrayBuffer()` still ended with 429.6–450 ms, and `json()` blocked 595.9–959.6 ms across the three runtimes.
+- **The cheap endpoint's median was the round trip** (50.7–50.9 ms), and its worst waits of 305–404 ms appeared in every runtime, also in Bun cases whose main thread stayed free: they came from lost packets on the link, not from the event loop. Their retransmission timing was not examined.
+
+**Pages on Windows, headless** (`download-browser/page.js`, 3 runs per browser; largest heartbeat gap in ms; macOS from the tables above ✅[^lab-win] ✅[^db-lab]):
+
+| Case | Chrome | Edge | Firefox | macOS Chrome / Edge / Firefox |
+|---|---|---|---|---|
+| page MB/s, 256 MiB `arrayBuffer()` | 250–325 | 264–285 | 216–236 | about 820–1,380 (Chrome) |
+| `blob()` | 6.6–6.8 | 6.6–7.0 | 5.0–5.5 | 5.4–8.9 / 5.5 / 4.4–5.8 |
+| `arrayBuffer()` | 85.3–96.3, at the end (long task 81–91) | 89.8–136, at the end (long task 86–131) | 5.1–5.9 | 101–179.9 / 81.7 / 4.2 in 2 of 3 runs |
+| body reader, chunks discarded | 16.7–22.9 | 17.4–22.7 | 5.3–6.7 | 18.1–31.8 / 68 / 4.5–7.8 |
+| `text()`, ASCII | 80.2–101.1 | 78.6–89.7 | 242.7–258.7 | 215.2–269.4 / 205.4 / 572.5–1,385.5 |
+| `json()`, 64 MiB | 476.4–549.6 | 510.1–578.4 | 389.1–415.2 | 234–250.9 / 238.1 / 233.5–266.6 |
+| worker `arrayBuffer()`, transferred: page gap / `deliverMs` | 6.5–7.1 / 0.4–0.5 | 6.4–6.5 / 0.3–0.5 | 5.2–5.8 / 1–1.3 | 5.4–8.3 / 1.3–2.5 (Chrome) |
+| page blocked 1000 ms after the headers: server timeline | `[1004,6291456]`, rest by 1,704–1,797 ms | `[1004,6291456]`, rest by 1,650–1,689 ms | `[1004–1005,6291456]`, rest by 1,807–1,887 ms | about 5 MiB, then nothing until the block ended |
+
+- **The page verdicts held:** Chrome and Edge copied the eagerly buffered body on the page's main thread at the end of `arrayBuffer()`, Firefox did not; `blob()` and a transferred worker result kept the page free; a page blocked after the headers stopped its own download until the block ended, after 6 MiB in all three browsers (3 of 3 runs each) ✅[^lab-win]. Why 6 MiB rather than macOS's 5 MiB was not examined.
+- **Memory** (`usedJSHeapSize` peak): 256.6–257.2 MiB for `arrayBuffer()` and `text()`, 0.6 MiB for `blob()`, 135.4–153.8 MiB for a discarding body reader, as on macOS ✅[^lab-win].
+- **Speed:** the loopback page downloads were 3 to 5 times slower than on macOS, and every write of the page server met back-pressure, so the streams spread over about a second. `text()` therefore left a shorter final gap than on macOS, while the 64 MiB `json()` parse took about twice as long, the CPU ratio of the servers ✅[^lab-win]. Whether the macOS server writes met back-pressure was not checked.
+
+**Not run on Windows:** HTTPS, gzip, the 50 MB/s rate, 1 GiB streaming, `node:http` to a file, hashing per chunk, keep-and-join, XHR, `no-store`, a page blocked right after calling `arrayBuffer()`, worker clone and object-posting cases, browser-saved downloads, traces, WebKit and windowed browsers ✅[^lab-win].
+
 ### Runnable: which thread did the work (servers)
 
 This snippet is Linux only, because it reads `/proc`, and runs unchanged in Node.js, Bun and `deno run -A`. It is trimmed from `client.mjs`, and this form ran once in each runtime on 2026-12-03 (`download-server/snippets/thread-cpu.mjs`):
@@ -756,7 +864,7 @@ self.onmessage = async (e) => {
 
 ### Largest main-thread gap per body reader
 
-Servers, 3 runs each, one-minute load 1.89–3.83 ✅[^ds-lab]. "Stream" means the code handles each chunk and keeps nothing.
+Servers, 3 runs each, one-minute load 1.89–3.83 ✅[^ds-lab]; the Windows values are in §4 ("A second machine"). "Stream" means the code handles each chunk and keeps nothing.
 
 | Body reader | Node.js | Bun | Deno | Cause of the gap |
 |---|---|---|---|---|
@@ -769,7 +877,7 @@ Servers, 3 runs each, one-minute load 1.89–3.83 ✅[^ds-lab]. "Stream" means t
 | Worker, parsed object posted back | 373.5–419.8 | 180.0–200.3 | 443.9–482.1 | deserializing the clone (kind e) |
 | Cheap endpoint during a 1 GiB stream (worst wait) | 4.0–6.6 (`node:http`); 4.1–7.7 (`fetch`) | 4.2–19.0 (`node:http`); 0.8–3.4 (`fetch`) | 39.0–44.0 (`node:http`); 5.2–6.0 (`fetch`) | Deno: Tokio event interval (§3) |
 
-Browsers, runs and load as in §4. Firefox: 29 of its 41 runs missed the load gate (per case in §4) ✅[^db-lab]:
+Browsers, runs and load as in §4. Firefox: 29 of its 41 runs missed the load gate (per case in §4) ✅[^db-lab]; the Windows values are in §4 ("A second machine"):
 
 | Body method | Chrome (3 runs unless 1) | Edge (1) | Firefox | WebKit (1) | Cause |
 |---|---|---|---|---|---|
@@ -825,13 +933,17 @@ Only for some work.
 - **Chrome and Edge:** the per-chunk work is C++, and it runs on `CrRendererMain`, 96% busy during a 256 MiB `arrayBuffer()` ✅[^db-chr-pipeconsumer] ✅[^db-lab]. "Done by the runtime" says which language does the work, not which thread.
 - **What really runs elsewhere:** file writes, `zlib`, Bun's `fetch`, the browsers' network processes, Firefox's chunk reading and Chrome's `blob()` ✅[^ds-node-cli] ✅[^ds-bun-httpthread] ✅[^db-ff-fetchdriver].
 
+### On native Windows, Node.js streams in turns of about 25 ms
+
+"Busy but never blocked for long" was measured in Linux containers. Natively on Windows, libuv's loop processes up to 8 rounds of finished reads before it runs timers once (§3) ✅[^ds-libuv-wincore], and during a 256 MiB loopback download the heartbeat's median gap was 23–32 ms, a cheap request waited 25–34 ms at the median and up to 54 ms ✅[^lab-win]. A Node.js service on Windows that downloads at full speed answers other requests only every few tens of milliseconds; measure it from another process, and do not carry the containers' millisecond figures over.
+
 ### ELU near 1 is not a block
 
 Node.js streaming 1 GiB reached an ELU of 0.967–0.983. The largest gap was 6.9–13.1 ms, and the cheap endpoint never waited more than 6.6 ms ✅[^ds-lab]. ELU says how busy the loop is, not how long anything waited. Report both, and add a latency taken from outside the process.
 
 ### A timer heartbeat can miss socket delays
 
-In Deno, the heartbeat showed 5.4–5.8 ms while a cheap HTTP request to the same process waited 39–44 ms ✅[^ds-lab]. Measure the latency of a real request too (§4, `ping.mjs`).
+In Deno, the heartbeat showed 5.4–5.8 ms while a cheap HTTP request to the same process waited 39–44 ms ✅[^ds-lab]. Natively on Windows the gap widened: 14.3–15.5 ms on the heartbeat against waits of up to 164–174.5 ms ✅[^lab-win]. Measure the latency of a real request too (§4, `ping.mjs`).
 
 ### A heartbeat gap is not one task
 
@@ -870,7 +982,8 @@ The first HTTPS request blocked the main thread for 39.8–44.6 ms (`node:https`
 At 50 MB/s the per-chunk slices nearly vanish (Node.js ELU 0.17). The end work stays:
 - Node.js `json()` still blocked for 422.3–473.3 ms, and `arrayBuffer()` for 111.2–127.3 ms at the end ✅[^ds-lab];
 - Chrome's `arrayBuffer()` showed no gap until the end, then 254.4 ms (1 run) ✅[^db-lab];
-- over an emulated link with an RTT of 20 ms, or 50 ms with 1% loss, Node.js `arrayBuffer()` still ended with 266–368 ms (225–335 ms on the same runner's plain loopback). Meanwhile the p99 gap of every case was 5.5–15.5 ms (RTT 20 ms) and 5–10 ms (RTT 50 ms with loss) (§4) ✅[^ds-lab].
+- over an emulated link with an RTT of 20 ms, or 50 ms with 1% loss, Node.js `arrayBuffer()` still ended with 266–368 ms (225–335 ms on the same runner's plain loopback). Meanwhile the p99 gap of every case was 5.5–15.5 ms (RTT 20 ms) and 5–10 ms (RTT 50 ms with loss) (§4) ✅[^ds-lab];
+- on the shaped WSL2 loopback of the Windows lab (25 ms per packet, 1% loss), Node.js ELU fell to 0.04–0.06, yet `arrayBuffer()` still ended with 429.6–450 ms and `json()` blocked 595.9–959.6 ms across the three runtimes (§4) ✅[^lab-win].
 
 ### `Cache-Control` changes how Chrome slices the work
 
@@ -884,7 +997,7 @@ With `no-cache`, or with no header, Chrome's eager buffer reads in bursts: the b
 
 ### A blocked page stops its own download in Chrome and Edge
 
-The pipe holds 2 MiB. After 4 to 5 MiB the server could not send more until a 1000 ms block ended, in all 6 Chromium runs (5 MiB in the five headless runs, 4 MiB in the focused Chrome window) ✅[^db-lab]. WebKit kept receiving during the block ✅[^db-lab]. Firefox stopped too when the page blocked right after calling `arrayBuffer()` (3 of 3 runs, at 5 MiB), because that call starts on the main thread ✅[^db-ff-bodyconsumer] ✅[^db-lab].
+The pipe holds 2 MiB. After 4 to 5 MiB the server could not send more until a 1000 ms block ended, in all 6 Chromium runs (5 MiB in the five headless runs, 4 MiB in the focused Chrome window) ✅[^db-lab]. WebKit kept receiving during the block ✅[^db-lab]. Firefox stopped too when the page blocked right after calling `arrayBuffer()` (3 of 3 runs, at 5 MiB), because that call starts on the main thread ✅[^db-ff-bodyconsumer] ✅[^db-lab]. On Windows a page blocked for 1000 ms right after the headers stopped its download at 6 MiB in Chrome, Edge and Firefox alike (3 of 3 runs each) ✅[^lab-win].
 
 ### In WebKit a worker does not isolate a download from the page
 
@@ -914,7 +1027,7 @@ The focused window gave the same pattern as headless, 1 run each ✅[^db-lab]:
 In the main pass WebKit ran only windowed, and Firefox only headless; the WebKit browser-saved download and HTTPS cases ran headless (§4).
 
 ## Verification status
-- Verified: 363 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 401 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 - **Measured, servers:**
   - Phase 2 pass of 2026-12-03 01:10–01:29 (`research/javascript/event-loop-blocking/download-server/out/`).
   - Builds: Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8, in linux arm64 containers (OrbStack virtual machine, 8 CPUs) on an Apple M2 laptop with macOS 26.1.
@@ -930,8 +1043,14 @@ In the main pass WebKit ran only windowed, and Firefox only headless; the WebKit
   - Added the same way for Firefox 161.0.1 (HTTPS and browser-saved downloads, `download-browser/pass-extra-firefox.sh`, 21 runs) and WebKit (browser-saved downloads, `download-browser/pass-extra-webkit.sh`, 6 runs), 11:44–11:56, all exit 0, one-minute load 2.44–6.74, load gate not reached in 7.
   - WebKit over HTTPS and the 1 GiB WebKit download (tracker T-107, approved by the owner; `download-browser/pass-extra-webkit2.sh`), 13:31–14:06, 19 runs, all exit 0 (one page error, not counted), one-minute load 2.38–5.96, load gate not reached in 7. Certificate errors were ignored for WebKit (`ignoreHTTPSErrors` on a loopback-only context); no keychain or trust setting was touched.
   - Firefox load: the load gate was not reached in 29 of the 41 runs. The one-minute load was up to 15.3 at the start of a run (17.04 at most, median 4.0) while the owner used the machine. A re-run on a quiet machine is open.
+- **Measured, Windows x64** (second lab, tracker T-106; `research/javascript/event-loop-blocking/windows/RESULTS.md` and its raw outputs):
+  - 2026-12-03, download parts 14:44–15:25, on Windows 11 Pro 10.0.26300 x64, Intel Core i7-10750H (6 cores, 12 logical CPUs), 31.8 GB, mains power.
+  - Builds: Node.js 24.22.1, Bun 1.4.5+a7733435c and Deno 2.9.8 natively; the same three in Docker Desktop 4.96.3's WSL2 VM (kernel 6.18.58.1-microsoft-standard-WSL2, 12 vCPUs, linux amd64 images pinned by digest); Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless.
+  - CPU gate instead of the load gate: a run started only when total CPU use over 2 s was below 20 %. 162 server runs (native, WSL2, shaped WSL2 loopback, end costs) and 72 page runs, 3 per case, all exit 0, every gate reached on the first try.
+  - Six end-cost runs first logged as exit 0 had not started (a script error); they were repeated, and only the repeats are quoted.
+  - Not measured there: HTTPS, gzip, the 50 MB/s rate, 1 GiB streaming, file writes, hashing, keep-and-join, XHR, `no-store`, worker clone and object-posting cases, browser-saved downloads, traces, WebKit, windowed browsers, thread names outside the containers; not examined: the WSL2 Node.js `arrayBuffer()` end gap of 424.5–488.5 ms, the slower loopback throughput, and where Deno's native 58–63 ms end gap is spent.
 - **Read:**
-  - source at the tags of the measured builds: libuv v1.52.1, Node.js v24.22.1 (with undici 7.30.1), bun-v1.4.5, Deno v2.9.8, hyper-util v0.1.21, tokio-1.47.1, Chromium 158.0.8127.108, WebKit-7625.1.29;
+  - source at the tags of the measured builds: libuv v1.52.1 (its Windows `src/win/core.c` and `src/win/tcp.c` on 2026-12-03), Node.js v24.22.1 (with undici 7.30.1), bun-v1.4.5, Deno v2.9.8, hyper-util v0.1.21, tokio-1.47.1, Chromium 158.0.8127.108, WebKit-7625.1.29;
   - Firefox at `FIREFOX_161_0_RELEASE`, while the runs used 161.0.1;
   - the WHATWG Fetch, Streams, XMLHttpRequest and HTML standards, read 2026-12-03.
 - **Open (not checked), stated without a claim in the text above:**
@@ -942,8 +1061,8 @@ In the main pass WebKit ran only windowed, and Firefox only headless; the WebKit
   - the cause of the first Firefox `arrayBuffer()` run's 69–77 ms gaps (§4);
   - how the kernel fills the receive buffer, which was not traced (§1).
 - **Not run:**
-  - macOS kqueue builds of the server runtimes, Windows, x64, Android;
-  - a real network with latency or loss (for the servers, netem on loopback emulated one, §4; browsers stayed on plain loopback);
+  - macOS kqueue builds of the server runtimes, bare-metal Linux, Android (Windows x64 was measured natively and in WSL2, see above);
+  - a real network with latency or loss (for the servers, netem on loopback emulated one, in OrbStack and in WSL2, §4; browsers stayed on plain loopback);
   - a 1 GiB `arrayBuffer()` in the server runtimes (memory cap);
   - Bun's HTTP/2 and HTTP/3 `fetch` paths;
   - the worker-summary case in Bun and Deno;
@@ -968,6 +1087,8 @@ In the main pass WebKit ran only windowed, and Firefox only headless; the WebKit
 ## References
 - [libuv design overview (v1.52.1)](https://github.com/libuv/libuv/blob/v1.52.1/docs/src/design.rst) — libuv project, 2026. Rank 1. Backs: §1, §2, §3, §5, §6: sockets polled with epoll/kqueue; network I/O on each loop's thread (L140–141); file I/O on the pool (L151–152). [^ds-libuv-design]
 - [libuv `src/unix/stream.c` (v1.52.1), `uv__read`](https://github.com/libuv/libuv/blob/v1.52.1/src/unix/stream.c#L1024-L1049) — libuv project, 2026. Rank 1. Backs: §2, §3, §5: `count = 32;`, 64 KiB suggested read size. [^ds-libuv-stream]
+- [libuv `src/win/core.c` (v1.52.1), `uv_run` and `uv__poll`](https://github.com/libuv/libuv/blob/v1.52.1/src/win/core.c#L705-L755) — libuv project, 2026. Rank 1. Backs: §1, §3, §4, §6: up to 128 completions per wait (L430, L466), up to 8 rounds of queued requests per turn (L733–737), timers once at the end of the turn (L749–750). [^ds-libuv-wincore]
+- [libuv `src/win/tcp.c` (v1.52.1), TCP read completion](https://github.com/libuv/libuv/blob/v1.52.1/src/win/tcp.c#L1096-L1100) — libuv project, 2026. Rank 1. Backs: §3: up to 32 non-blocking reads of 64 KiB after each finished read (L1096–1100). [^ds-libuv-wintcp]
 - [Node.js `src/env.cc` and `src/env.h` (v24.22.1), `StreamReadSlab`](https://github.com/nodejs/node/blob/v24.22.1/src/env.cc#L804-L872) — Node.js project, 2026. Rank 1. Backs: §3, §5: 64 KiB read slab (`env.h` L296). [^ds-node-slab]
 - [Node.js `src/stream_base.cc` (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/src/stream_base.cc#L720-L760) — Node.js project, 2026. Rank 1. Backs: §3: one JavaScript call per read. [^ds-node-streambase]
 - [Node.js `lib/_http_client.js` (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/lib/_http_client.js#L807-L814) — Node.js project, 2026. Rank 1. Backs: §2, §3: `parser.execute(d)` per socket chunk. [^ds-node-httpclient]
@@ -1034,6 +1155,7 @@ In the main pass WebKit ran only windowed, and Firefox only headless; the WebKit
   - Firefox 161.0.1 headless (`privacy.reduceTimerPrecision=false`).
 
   One run at a time; 3 runs for core Chrome and Firefox cases, 1 for the rest. Chromium and WebKit: 111 headless and 28 windowed runs, all exit 0, one-minute load 1.93–6.91. Firefox: 41 runs re-run at 10:03–10:34 after a failed first attempt, all exit 0; load gate not reached in 29; one-minute load up to 15.3 at the start of a run (17.04 at most, median 4.0). Backs: every ✅[^db-lab]. [^db-lab]
+- Lab, Windows: `research/javascript/event-loop-blocking/windows/` (`RESULTS.md`, `pass.ps1`, `pass.log`, `pass-conditions.txt`, the ported tools in `tools/` including `run-case.mjs` and `tc.Dockerfile`, the Windows `download-server/client.mjs`; raw outputs in `download-server/` and `download-browser/` as `out.tar.gz`). Second lab of 2026-12-03, download parts 14:44–15:25, on Windows 11 Pro x64 (Intel Core i7-10750H, 6 cores, 12 logical CPUs). Builds: Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8 natively (server and pinger in Node.js on `127.0.0.1`) and in Docker Desktop's WSL2 VM (linux amd64 images pinned by digest, `--network none`; the shaped cases share one namespace with `tc` netem `delay 25ms loss 1%` on `lo`); Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless. One run at a time, 3 runs per case, each started below 20 % total CPU: 162 server and 72 page runs, all exit 0, none above the gate. Rank 1. Primary measurement. Backs: every ✅[^lab-win]. [^lab-win]
 
 ## Related
 - [measuring-event-loop-blocking-deep-dive.md](measuring-event-loop-blocking-deep-dive.md): deep dive A, which covers how to detect and measure blocking in Node.js, Bun, Deno and browsers, the heartbeat, ELU and `monitorEventLoopDelay`, and the full thread layout of Bun and Deno.

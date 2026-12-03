@@ -372,11 +372,17 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-106 Event-loop blocking: run the labs where this Mac cannot (Windows, x64, bare-metal Linux, real network)
 - status: open
-- next: Run research/javascript/event-loop-blocking/tools/run-pass.sh (README.md there) on a Windows machine (IOCP; Node.js, Bun, Deno, Chrome, Edge, Firefox), on native x64 hardware and on a bare-metal Linux host (to check whether the ~3 ms container timer floor is an OrbStack VM effect), and once with real network latency/loss (tc netem needs NET_ADMIN and iproute2, absent from the pinned images); add each run beside the 2026-12-03 values in knowledge/js-runtime/event-loop-blocking/ deep dives
+- next: Windows x64 run done 2026-12-03 (research/javascript/event-loop-blocking/windows/RESULTS.md, merged). Left: WebKit on Windows (Playwright needs V's OK), windowed browser modes there, HTTPS/gzip/50 MB/s/1 GiB/trace cases on Windows, and a bare-metal Linux host for the container timer floor
 - from: 2026-12-03
+- updated: 2026-12-03
 
 ### T-108 Event-loop blocking: browser downloads over a delayed, lossy link
 - status: open
 - next: Attempt 1 on the Mac (2026-12-03) failed safely: dummynet rules in a pf sub-anchor had no effect because the active main ruleset has no dummynet-anchor, and reloading it could flush system rules (research/javascript/event-loop-blocking/download-browser/t108-attempt-1/README.md). Next: a user-level delay proxy (latency only, no admin) on the Mac, and on the Windows x64 PC clumsy (UAC) for latency plus loss; then add both runs beside the loopback values in downloads-and-the-main-thread-deep-dive.md
 - from: 2026-12-03
 - updated: 2026-12-03
+
+### T-109 validate-knowledge crashes on native Windows (run-code-harness.mjs URL pathname)
+- status: open
+- next: Reproduce on Windows: node frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs fails at frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs:183 (a URL pathname used as a file path, likely /C:/...); fix with fileURLToPath and add a scenario; reported by the Windows session on 2026-12-03
+- from: 2026-12-03
