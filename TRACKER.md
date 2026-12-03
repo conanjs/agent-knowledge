@@ -404,3 +404,13 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: Needs V: a TestPyPI account and V's OK. (1) Upload the packaging lab's demo (research/python/packaging-lab/demo) to TestPyPI with a test token typed by V, then pip install it from TestPyPI; (2) set up a pending Trusted Publisher and a testpypi environment, push a tag on a throwaway repo and let the GitHub Actions release publish to TestPyPI over OIDC. Record both in knowledge/python/modules-and-packaging/building-and-publishing-packages.md, which marks them as read from the docs only
 - from: 2026-12-03
+
+### T-181 EF Core on PostgreSQL: recheck npgsql/efcore.pg#4162 and try Npgsql 11
+- status: open
+- next: Check whether #4162 (concurrent Migrate() fails with 42701 column already exists) is fixed; rerun research/dotnet/efcore-lab/postgres/run.sh with Npgsql 11 and record how it maps concurrency errors and whether the race still happens, in knowledge/ef-core/
+- from: 2026-12-03
+
+### T-182 EF Core on SQL Server: rowversion and the migration lock
+- status: open
+- next: Needs V's OK for the SQL Server container image licence first; then run the T-175 probes against SQL Server and add the results next to the PostgreSQL ones in knowledge/ef-core/
+- from: 2026-12-03
