@@ -4,6 +4,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-73 NestJS docs: run @nestjs/locks, @nestjs/idempotency and @nestjs/outbox in the lab
+- status: done
+- priority: normal
+- next: Run two app instances against PostgreSQL and Redis for each package; replace the docs-only rows in nestjs/concurrency/choosing-a-concurrency-guard.md and replicas-and-scheduled-jobs.md with lab results
+- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
+- closed: 2026-12-03 · Lab run 2026-12-03 in research/nestjs/reliability-lab-2026-12-03/: @nestjs/locks 0.0.6, @nestjs/idempotency 0.0.4 and @nestjs/outbox 0.1.4 as two instances in node:24.22.1-bookworm-slim containers against postgres:18.3 and redis:8.12.0; docs-only rows replaced with the counts in nestjs/concurrency/choosing-a-concurrency-guard.md and replicas-and-scheduled-jobs.md; learning-path.md coverage, concurrency/index.md and best-practices.md NB-24 updated
+- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
+
 ### T-19 dotnet: run the Windows-only checks
 - status: done
 - priority: low

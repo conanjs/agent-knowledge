@@ -1,0 +1,29 @@
+# Windows 11 x64 host, Docker linux/amd64; node:24.22.1-bookworm-slim (sha256 be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c), postgres:18.3 (sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db), redis:8.12.0 (sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed); 2026-12-03T02:21:29Z
+# FEATURE=locks STORE=memory; two app instances app-a and app-b: node dist/main.js; versions: @nestjs/core 12.6.3, @nestjs/locks 0.0.6, @nestjs/idempotency 0.0.4, @nestjs/outbox 0.1.4, @nestjs/schedule 12.0.4, @nestjs/typeorm 12.0.3, typeorm 1.1.3, pg 8.23.1, ioredis 5.11.1
+## driver: node dist/driver.js wait-up locks
+both instances answer
+exit=0
+## driver: node dist/driver.js locks-cron 8
+window: 7 ticks (seconds 1796264519..1796264525)
+runs: job=one instance=a runs=7 distinct_ticks=7
+runs: job=one instance=b runs=7 distinct_ticks=7
+runs: job=plain instance=a runs=7 distinct_ticks=7
+runs: job=plain instance=b runs=7 distinct_ticks=7
+ticks by runs: job=one runs_in_tick=2 ticks=7
+ticks by runs: job=plain runs_in_tick=2 ticks=7
+stats {"instance":"a","skips":{},"events":{}}
+stats {"instance":"b","skips":{},"events":{}}
+exit=0
+## driver: node dist/driver.js locks-contend 5 10 500
+requests: 100 (5 rounds x 10 per instance x 2 instances, withLock() without wait, hold 500 ms)
+status by instance {"a:201":5,"a:409":45,"b:201":5,"b:409":45}
+sections run: 10, max holders at once: 2, distinct fencing tokens: 5
+example 409 body {"instance":"a","error":"LockNotAcquiredError","message":"Could not acquire the lock \"lab:critical\": another holder has it"}
+exit=0
+## driver: node dist/driver.js locks-wait 5 100
+requests: 10 (withLock() with wait 30s, hold 100 ms)
+status by instance {"a:201":5,"b:201":5}
+sections run: 10, max holders at once: 2
+fencing tokens in run order: a7 b7 a8 b8 a9 b9 a10 b10 a11 b11
+tokens strictly increasing in run order: false
+exit=0

@@ -5,7 +5,7 @@ topic: nestjs
 status: verified
 applies-to: ["NestJS 12.6.3", "docs.nestjs.com menu and routes at docs repo commit e040060 (2026-12-01), 192 menu entries that open a docs page"]
 last-verified: 2026-12-02
-last-updated: 2026-12-02
+last-updated: 2026-12-03
 tags: [nestjs, learning-path, map, documentation, coverage]
 ranked-sources: true
 ---
@@ -44,7 +44,7 @@ At docs repository commit e040060 (2026-12-01), the sidebar defined in `nav-item
 | Security (7) | Authentication, Authorization, Encryption and Hashing, Security headers, CORS, CSRF Protection, Rate limiting | not yet |
 | HTTP (10) | Versioning, Cookies, Session, File upload and streaming, Compression, Streaming responses, Server-Sent Events, Model-View-Controller, HTTP adapters, Webhooks | HTTP adapters (middleware on Fastify): `request-pipeline/request-lifecycle.md`; others not yet |
 | Observability (10) | Overview, SDK, Manual instrumentation, Distributed tracing, Error monitoring, Dashboard, Production rules, MCP server, OpenTelemetry, Choosing an APM | not yet |
-| Reliability (6) | Resilience, Idempotency keys, Transactional outbox, Durable workflows, Distributed locks, Health checks | Idempotency keys, Transactional outbox, Distributed locks (from the docs, not run): `concurrency/choosing-a-concurrency-guard.md`, `concurrency/replicas-and-scheduled-jobs.md`; others not yet |
+| Reliability (6) | Resilience, Idempotency keys, Transactional outbox, Durable workflows, Distributed locks, Health checks | Idempotency keys, Transactional outbox, Distributed locks (from the docs, then run as two instances in the lab on 2026-12-03): `concurrency/choosing-a-concurrency-guard.md`, `concurrency/replicas-and-scheduled-jobs.md`; others not yet |
 | Tutorials (16) | Overview and 15 step-by-step builds (JWT API, Google login, MongoDB CRUD, GraphQL, e-commerce, multi-tenant SaaS, project management, real-time chat, booking system, background jobs, file uploads, payments with webhooks, AI chat, MCP server, RabbitMQ microservices) | Not covered by design: this knowledge base explains, the tutorials teach by building |
 | GraphQL (18) | Quick start to Federation | not yet |
 | WebSockets (6) | Gateways, Exception filters, Pipes, Guards, Interceptors, Adapters | not yet |
