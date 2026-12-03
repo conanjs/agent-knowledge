@@ -7,7 +7,7 @@ last-updated: 2026-12-04
 
 # PostgreSQL
 
-PostgreSQL for people who write and run applications: from the shape of one SQL row to pagination, query tuning, locks, replication and recovery. Start at the [map by question](field-map.md) or the [rerunnable lab](reproduce-lab.md). The field-guide docs (the map, the application deep dives and the lab guide) use the PostgreSQL 18 manual and note the differences in 19 separately; the three docs on lock modes, isolation levels and advisory locks use the 19 manual and were measured on 16.13–19.0; the doc on transition tables was run on 18.7. Not covered: every cloud-service configuration, and concurrency inside one process (see `concurrency/`).
+PostgreSQL for people who write and run applications: from the shape of one SQL row to pagination, query tuning, locks, replication and recovery. Start at the [map by question](field-map.md) or the [rerunnable lab](reproduce-lab.md). The field-guide docs (the map, the application deep dives and the lab guide) use the PostgreSQL 18 manual and note the differences in 19 separately; the three docs on lock modes, isolation levels and advisory locks use the 19 manual and were measured on 16.13–19.0; the doc on transition tables was run on 18.7, and the docs on pipelining, JSONB indexing, client authentication and TLS, collations and testing database code on 18.7 from the `postgres:18` image. Not covered: every cloud-service configuration, and concurrency inside one process (see `concurrency/`).
 
 ## Docs
 | Doc | Type | Summary | Status |
@@ -33,6 +33,8 @@ PostgreSQL for people who write and run applications: from the shape of one SQL 
 | [jsonb-querying-and-indexing.md](jsonb-querying-and-indexing.md) | deep-dive | Containment and existence rules, jsonpath and error suppression, both GIN operator classes, expression indexes, seven query shapes under four index states, and subscripting edge cases; 18.7. | draft |
 | [pipelining-and-round-trips.md](pipelining-and-round-trips.md) | concept | Pipeline mode: one round trip for many statements, Sync points and implicit transactions, what commits after an error, and why a `COMMIT` counts only when its result arrives; measured on 18.7 with psycopg 3.2.6. | verified |
 | [pipelining-deep-dive.md](pipelining-deep-dive.md) | deep-dive | The extended query messages, eleven measured pipeline cases (implicit, explicit, mixed, `CREATE DATABASE`, an unread `COMMIT`, psycopg's API) and the restrictions of pipeline mode, on 18.7. | draft |
+| [testing-database-code.md](testing-database-code.md) | how-to | Test CHECK constraints, row-level security policies and triggers with pgTAP and `pg_prove`, force deferred constraints, and clone a template database per run; 18.7, pgTAP 1.3.4. | verified |
+| [testing-database-code-deep-dive.md](testing-database-code-deep-dive.md) | deep-dive | pgTAP and `pg_prove` output, what a rollback fixture hides (sequences, deferred keys, other connections), template cloning and its connection rule, Testcontainers from its docs (not run); 18.7. | draft |
 | [reproduce-lab.md](reproduce-lab.md) | how-to | Run the PostgreSQL 18.3/19.0 lab from pinned images, read the pass and fail results, and know the limits of what was measured. | verified |
 
 ## References
