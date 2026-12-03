@@ -238,12 +238,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Write knowledge/rust/best-practices/fuzzing-and-sanitizers.md (how-to). Gap: Parsers and unsafe or FFI code need bug-finding beyond unit tests, proptest and Miri, and the group mentions neither cargo-fuzz nor -Zsanitizer even once. Security and correctness work needs to know which sanitizer runs on which target, that the flag works only on nightly, and when Miri is the better tool. Next: Read the Unstable Book sanitizer page and the rust-fuzz book (cargo-fuzz, libFuzzer). Lab: in rustlab-bp:1 (Rust 1.100.0 plus nightly, aarch64-unknown-linux-gnu), run cargo +nightly fuzz on a small parser with a planted out-of-bounds bug and record the time to the first crash and the reproducer. Run the same unsafe bug under RUSTFLAGS=-Zsanitizer=address with -Zbuild-std, and a data race under -Zsanitizer=thread. Compare each result with Miri on the same code. Sources opened in the 2026-12-02 topic survey: https://doc.rust-lang.org/beta/unstable-book/compiler-flags/sanitizer.html
 - from: 2026-12-02
 
-### T-121 Rust KB: async network service with tokio::net, axum and sqlx doc
-- status: open
-- priority: high
-- next: Write knowledge/rust/async/building-an-async-http-service.md (how-to). Gap: The async docs teach futures, Pin and Tokio cancellation, and the only server example is the Book's single-threaded std server. No doc covers the stack people ship: a TCP or HTTP server on tokio::net or axum, a database pool, timeouts, and graceful shutdown under load. The Async Book's async I/O chapters are still TODO, so this gap is not covered upstream either. Next: Read the Tokio tutorial (I/O and framing), the axum docs (Router, State, graceful shutdown) and the sqlx docs (pools, compile-time checked queries). Lab: rustlab:1 (Rust 1.100.0) with tokio 1.54.x, axum 0.8.x and sqlx 0.8.x against a postgres:17 container. Measure the effect of the pool size and acquire_timeout under 200 concurrent requests (oha or wrk), check that in-flight requests finish when SIGTERM arrives, and show the compile error from sqlx::query! when a column name is wrong. Sources opened in the 2026-12-02 topic survey: https://rust-lang.github.io/async-book/
-- from: 2026-12-02
-
 ### T-122 Rust KB: Cargo configuration, build cache and cross-compilation doc
 - status: open
 - priority: normal
