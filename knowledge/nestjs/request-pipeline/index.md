@@ -7,7 +7,7 @@ last-updated: 2026-12-04
 
 # NestJS request pipeline
 
-What happens to an HTTP request in NestJS 12 between arrival and response: the order of middleware, guards, interceptors, pipes, the handler and exception filters at every binding level on Express and Fastify, and how validation pipes and the built-in exception filter shape requests and error responses; how a route is chosen and v12 route conflict checks, the execution context and custom decorators, and interceptors and response serialization. Not covered yet: the microservice and WebSocket pipelines.
+What happens to an HTTP request in NestJS 12 between arrival and response: the order of middleware, guards, interceptors, pipes, the handler and exception filters at every binding level on Express and Fastify, and how validation pipes and the built-in exception filter shape requests and error responses; how a route is chosen and v12 route conflict checks, the execution context and custom decorators, and interceptors and response serialization. Not covered yet: the WebSocket pipeline; the microservice pipeline is in `nestjs/microservices/`.
 
 ## Docs
 | Doc | Type | Summary | Status |

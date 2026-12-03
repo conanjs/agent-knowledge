@@ -50,14 +50,14 @@ At docs repository commit e040060 (2026-12-01), the sidebar defined in `nav-item
 | WebSockets (6) | Gateways, Exception filters, Pipes, Guards, Interceptors, Adapters | not yet |
 | MCP (5) | Overview, Primitives, Transports, Testing, Migration | not yet |
 | AI (6) | Overview, Models, Tools, Agents, Embeddings, Testing | not yet |
-| Microservices (13) | Overview, Redis, MQTT, NATS, RabbitMQ, Kafka, gRPC, Custom transporters, Exception filters, Pipes, Pre-request hooks, Guards, Interceptors | v12 changes only: `versions-and-migration.md`; others not yet |
+| Microservices (13) | Overview, Redis, MQTT, NATS, RabbitMQ, Kafka, gRPC, Custom transporters, Exception filters, Pipes, Pre-request hooks, Guards, Interceptors | Overview, NATS, gRPC, Exception filters, Pipes, Pre-request hooks, Guards, Interceptors: `microservices/transports-clients-and-pipeline.md`, `microservices/grpc-and-brokers.md`, both together in `microservices/microservices-deep-dive.md`; Kafka (`RegExp` patterns, docs only): `microservices/grpc-and-brokers.md`; v12 changes: `versions-and-migration.md`; Redis, MQTT, RabbitMQ, Custom transporters not yet |
 | Deployment (1) | Deployment | not yet |
 | Standalone apps (1) | Standalone apps | used by the dependency-injection probe (`fundamentals/modules-and-dependency-injection.md`, `NestFactory.createApplicationContext()`); not explained yet |
 | CLI (5) | Overview, Workspaces, Libraries, Usage, Scripts | `nest upgrade` and Node.js floors: `versions-and-migration.md`; others not yet |
 | OpenAPI (8) | Introduction to Other features | not yet |
 | Recipes (13) | REPL, CRUD generator, SWC, Passport, Hot reload, Router module, CQRS, Serve static, Next.js, Supabase, Commander, Async local storage, Socket activation | Async local storage: `concurrency/request-context-and-async-local-storage.md`; CQRS: `application/events-cqrs-and-queues.md`; others not yet |
 | Coming to Nest (7) | From Express, Fastify, Spring Boot, ASP.NET Core, Django, FastAPI, Laravel | not yet |
-| FAQ (13) | Batteries included, Nest vs Fastify/Express/Hono, Serverless, Cloudflare Workers, HTTP adapter, Keep-Alive connections, Global path prefix, Raw body, Hybrid application, HTTPS & multiple servers, Request lifecycle, Common errors, Version compatibility | Request lifecycle: `request-pipeline/request-lifecycle.md`; Version compatibility: `versions-and-migration.md`; Common errors (dependency errors): `fundamentals/modules-and-dependency-injection.md`; others not yet |
+| FAQ (13) | Batteries included, Nest vs Fastify/Express/Hono, Serverless, Cloudflare Workers, HTTP adapter, Keep-Alive connections, Global path prefix, Raw body, Hybrid application, HTTPS & multiple servers, Request lifecycle, Common errors, Version compatibility | Request lifecycle: `request-pipeline/request-lifecycle.md`; Hybrid application: `microservices/transports-clients-and-pipeline.md`; Version compatibility: `versions-and-migration.md`; Common errors (dependency errors): `fundamentals/modules-and-dependency-injection.md`; others not yet |
 | Devtools (2) | Overview, CI/CD integration | not yet |
 | Migration guide (1) | Migration guide | `versions-and-migration.md` |
 | Discover (1) | Who is using Nest? | — |

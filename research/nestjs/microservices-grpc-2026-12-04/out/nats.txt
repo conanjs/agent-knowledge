@@ -1,0 +1,16 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | nats nats:2.15.3@sha256:4b83414183aa5fb87cd164962c47eaffd214e84668dc4fa4f1d4c44a3e765ee8 | 2026-12-03T21:47:23Z
+# nats server: Version:  2.15.3
+# probe nats | node v24.22.1 | @nestjs/microservices 12.6.3 | @nats-io/transport-node 3.5.0 | @nats-io/nats-core 3.5.0
+
+## case: two servers without a queue group
+send math.sum: {"by":"B","subject":"math.sum","sum":6,"meta":{"x-correlation-id":"corr-7"}}
+send time.us.east (handler pattern time.us.*): {"by":"B","subject":"time.us.east"}
+events: 8 deliveries for 4 emits: A got order 1; A got order 2; A got order 3; A got order 4; B got order 1; B got order 2; B got order 3; B got order 4
+
+## case: two servers in queue group 'orders'
+events: 6 deliveries for 6 emits: A got order 1; A got order 3; A got order 4; B got order 2; B got order 5; B got order 6
+6 requests answered by: B,B,B,A,A,A
+
+## case: no server listening: send(), observed for 3 s with timeout(3000)
+error EmptyResponseException: Empty response. There are no subscribers listening to that message ("math.sum")
+exit=0
