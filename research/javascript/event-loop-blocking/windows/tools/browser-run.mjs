@@ -42,7 +42,7 @@
 // A script that finishes asynchronously sets globalThis.__manualFinish = true at its start and calls __finish() when done.
 //
 // WINDOWS COPY (tracker T-168, 2026-12-03): a copy of tools/browser-run.mjs for Windows 11 x64. Changes, all marked "Windows:":
-//   - BIN: the Windows installs of Chrome, Edge and Firefox; no WebKit (Playwright is not installed on this machine);
+//   - BIN: the Windows installs of Chrome, Edge and Firefox (WebKit: see "WebKit added" below);
 //   - screenLocked(): macOS ioreg replaced by "is LogonUI.exe running" (it runs while the Windows session is locked). Only the
 //     headless mode was run on Windows, so the guard is logged in the [run] line but does not refuse or invalidate a headless run;
 //   - paths: LAB_ROOT and the --routes import use fileURLToPath / pathToFileURL (a file URL's pathname is not a Windows path);
@@ -50,6 +50,17 @@
 //   - shutdown: the browser's whole process tree is ended (taskkill /T /F), then every process whose command line names this run's
 //     throwaway profile folder (Firefox's launcher process may have left the browser process running), then the folder is deleted
 //     with retries; Firefox gets -wait-for-browser so that its launcher process stays the parent of the browser process.
+// WebKit added 2026-12-03 (tracker T-168, WebKit part), all marked "Windows WebKit:":
+//   - BIN.webkit: Playwright's WebKit build 2311 for Windows, <browsers folder>\webkit-2311\Playwright.exe, where the browsers
+//     folder is the environment variable PLAYWRIGHT_BROWSERS_PATH (the variable Playwright itself reads), else Playwright's
+//     default %LOCALAPPDATA%\ms-playwright;
+//   - launch: like the macOS runner's pw_run.sh (the browser's own binary, the start URL as its last argument, no Playwright
+//     driver), plus --user-data-dir=<this run's throwaway folder>\wkprofile so that nothing is kept between runs. No
+//     --inspector-pipe, --headless or --disable-accelerated-compositing (Playwright adds those when it drives WebKit itself);
+//   - spawned without windowsHide (that flag asks Windows to start a GUI program's window hidden);
+//   - shutdown: after the tree kill, every process whose executable lies in the webkit-2311 folder (Playwright.exe,
+//     WebKitWebProcess.exe, WebKitNetworkProcess.exe, WebKitGPUProcess.exe) is ended, and the [run] line reports how many were
+//     left before and after that sweep ("webkit processes swept=N left=M").
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -66,6 +77,9 @@ function screenLocked() {
 const LOCK_DIR = path.join(os.tmpdir(), 'perf-reviewer', 'locks', 'lab.lock');   // Windows: %TEMP% instead of /tmp
 async function takeLabLock(maxMs) {
   if (process.env.LAB_LOCK_HELD) return false;
+  // Windows WebKit: the parent folder must exist, or mkdirSync fails with ENOENT and the loop below waits the full 20 minutes
+  // as if the lock were held (the first windowed smoke run on 2026-12-03 hung that way; macOS had /tmp/perf-reviewer/locks already)
+  fs.mkdirSync(path.dirname(LOCK_DIR), { recursive: true });
   const t0 = Date.now();
   for (;;) {
     try { fs.mkdirSync(LOCK_DIR); fs.writeFileSync(path.join(LOCK_DIR, 'pid'), String(process.pid)); return true; } catch { /* held */ }
@@ -77,10 +91,13 @@ async function takeLabLock(maxMs) {
 let holdsLock = false;
 process.on('exit', () => { if (holdsLock) { try { fs.rmSync(LOCK_DIR, { recursive: true, force: true }); } catch { /* ignore */ } } });
 
-const BIN = {   // Windows: the installed browsers; WebKit (Playwright) is not installed here
+// Windows WebKit: Playwright's browsers folder (PLAYWRIGHT_BROWSERS_PATH, else Playwright's default under %LOCALAPPDATA%)
+const WK_DIR = path.join(process.env.PLAYWRIGHT_BROWSERS_PATH || path.join(process.env.LOCALAPPDATA || os.homedir(), 'ms-playwright'), 'webkit-2311');
+const BIN = {   // Windows: the installed browsers; WebKit is Playwright's build 2311 (see the header)
   chrome: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   edge: 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
   firefox: 'C:\\Program Files\\Mozilla Firefox\\firefox.exe',
+  webkit: path.join(WK_DIR, 'Playwright.exe'),
 };
 const opt = { browser: 'chrome', mode: 'headless', module: false, jsFlags: '', settle: 3000, wait: 240000, browserFlags: '', showAfter: 6000, hideAfter: 5000, allowLocked: false, allowInvalid: false };
 let file = null;
@@ -233,23 +250,34 @@ if (chromium) {
   args = ['--no-remote', '-wait-for-browser', '--profile', prof, ...extra];   // Windows: -wait-for-browser (see the header)
   if (opt.mode === 'headless') args.push('--headless');
   args.push('--new-window', startUrl);
-} else { args = [...extra, startUrl]; }
+} else { args = [...extra, `--user-data-dir=${path.join(dir, 'wkprofile')}`, startUrl]; }   // Windows WebKit: throwaway profile
+if (opt.browser === 'webkit' && !fs.existsSync(BIN.webkit)) { console.error('[run] NOT RUN: no WebKit at ' + BIN.webkit + ' (set PLAYWRIGHT_BROWSERS_PATH)'); process.exit(2); }
 
 const lockedAtStart = screenLocked();
 // Windows: the lock guard refuses only windowed runs (headless pages do not depend on the screen)
 if (lockedAtStart && !opt.allowLocked && opt.mode !== 'headless') { console.error('[run] NOT RUN: the screen is locked'); process.exit(3); }
 if (opt.mode !== 'headless') holdsLock = await takeLabLock(20 * 60 * 1000);
-const child = spawn(BIN[opt.browser], args, { stdio: 'ignore', env, windowsHide: true });
+const child = spawn(BIN[opt.browser], args, { stdio: 'ignore', env, windowsHide: opt.browser !== 'webkit' });   // Windows WebKit: window shown
 // Windows: end the browser's process tree, then any process still naming this run's profile folder, then delete the folder.
+// Windows WebKit: then every process started from the webkit-2311 folder, and a count of those still alive afterwards.
 async function stopBrowser() {
   try { spawnSync('taskkill', ['/T', '/F', '/PID', String(child.pid)], { stdio: 'ignore', windowsHide: true }); } catch { /* already gone */ }
   const ps = `Get-CimInstance Win32_Process -Filter "Name='${path.basename(BIN[opt.browser])}'" | Where-Object { $_.CommandLine -like '*${path.basename(dir)}*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; $_.ProcessId }`;
   const r = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { encoding: 'utf8', windowsHide: true });
   const left = (r.stdout || '').trim().split(/\s+/).filter(Boolean);
+  let wkNote = '';
+  if (opt.browser === 'webkit') {
+    const sel = `Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith('${WK_DIR.replace(/'/g, "''")}\\', [StringComparison]::OrdinalIgnoreCase) }`;
+    const sweep = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `${sel} | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue; $_.Name }`], { encoding: 'utf8', windowsHide: true });
+    await new Promise((res) => setTimeout(res, 500));
+    const after = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `@(${sel}).Count`], { encoding: 'utf8', windowsHide: true });
+    const swept = (sweep.stdout || '').trim().split(/\s+/).filter(Boolean);
+    wkNote = `; webkit processes swept=${swept.length}${swept.length ? ' (' + swept.join(',') + ')' : ''} left=${(after.stdout || '').trim()}`;
+  }
   await new Promise((res) => setTimeout(res, 900));
   let removed = false;
   try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }); removed = !fs.existsSync(dir); } catch { /* reported below */ }
-  return `stragglers killed=${left.length} profile removed=${removed}`;
+  return `stragglers killed=${left.length} profile removed=${removed}${wkNote}`;
 }
 let cdpNote = ''; let readRenderers = null;
 if (cdpModes.includes(opt.mode)) {

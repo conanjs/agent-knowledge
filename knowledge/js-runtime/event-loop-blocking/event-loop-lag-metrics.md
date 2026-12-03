@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: reference
 topic: js-runtime/event-loop-blocking
 status: verified
-applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1) in node:24.22.1-bookworm-slim, linux arm64; Node.js 22.23.4, 24.22.1 and 25.7.0 on macOS 26.1 arm64", "Bun 1.4.5 (JavaScriptCore) and Deno 2.9.8 (V8 15.0, tokio 1.47.1) in Linux containers", "Chrome 158.0.8127.108 and Edge 158.0.4370.45 (headless and windowed), Firefox 161.0.1 (headless and windowed), WebKit 625.1.21 (Playwright build 2311, windowed)", "Lab: Phase 2 pass of 2026-12-03 on an Apple M2 (containers in an OrbStack VM with 8 vCPUs), one timing run at a time, one-minute load 1.65 to 4.31", "Second lab of 2026-12-03 on Windows 11 x64 (Intel Core i7-10750H): Node.js 24.22.1 (22.23.4 and 25.7.0 for API presence), Bun 1.4.5 and Deno 2.9.8 natively and in WSL2 containers; Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless; each run started below 20 % total CPU"]
+applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1) in node:24.22.1-bookworm-slim, linux arm64; Node.js 22.23.4, 24.22.1 and 25.7.0 on macOS 26.1 arm64", "Bun 1.4.5 (JavaScriptCore) and Deno 2.9.8 (V8 15.0, tokio 1.47.1) in Linux containers", "Chrome 158.0.8127.108 and Edge 158.0.4370.45 (headless and windowed), Firefox 161.0.1 (headless and windowed), WebKit 625.1.21 (Playwright build 2311, windowed)", "Lab: Phase 2 pass of 2026-12-03 on an Apple M2 (containers in an OrbStack VM with 8 vCPUs), one timing run at a time, one-minute load 1.65 to 4.31", "Second lab of 2026-12-03 on Windows 11 x64 (Intel Core i7-10750H): Node.js 24.22.1 (22.23.4 and 25.7.0 for API presence), Bun 1.4.5 and Deno 2.9.8 natively and in WSL2 containers; Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless; each run started below 20 % total CPU", "WebKit part of the second lab, 2026-12-03 18:23 to 18:47, on the same Windows 11 x64 PC: Playwright's WebKit build 2311 in a visible, focused window, each run started below 20 % total CPU"]
 last-verified: 2026-12-03
 last-updated: 2026-12-03
 tags: [event-loop, event-loop-delay, event-loop-utilization, monitorEventLoopDelay, perf_hooks, heartbeat, long-tasks, long-animation-frames, event-timing, inp, opentelemetry, cpu-profile, nodejs, bun, deno, chrome, firefox, webkit]
@@ -33,7 +33,7 @@ Each row says what one value is, its unit and limits, what it misses, and where 
 ## Scope
 **Covered.** Every meter the lab ran against known blocks: a busy loop of 5, 20, 50, 100 or 250 ms whose length is known.
 - **Server runtimes:** Node.js 24.22.1 in a linux arm64 container, Node.js 22.23.4, 24.22.1 and 25.7.0 on macOS, Bun 1.4.5 and Deno 2.9.8 in containers. Also measured on Windows x64: the same three runtimes natively and in WSL2 containers (floors and calibration of Catalog 2, 6 and 7) ✅[^lab-win].
-- **Pages:** headless Chrome 158, Edge 158 and Firefox 161.0.1, a Chrome window with the focus, and WebKit in a visible window (WebKit runs only windowed here). Also measured on Windows x64: headless Chrome, Edge and Firefox ✅[^lab-win].
+- **Pages:** headless Chrome 158, Edge 158 and Firefox 161.0.1, a Chrome window with the focus, and WebKit in a visible window (WebKit runs only windowed here). Also measured on Windows x64: headless Chrome, Edge and Firefox, and WebKit build 2311 in a visible, focused window ✅[^lab-win].
 
 **Lab conditions** (Phase 2 pass of 2026-12-03, one timing run at a time, 3 runs per timing case unless a cell says otherwise; loads below) ✅[^lab].
 
@@ -60,7 +60,7 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 - **vCPU:** virtual CPU (central processing unit), a processor core as a virtual machine sees it.
 
 **Not covered:**
-- Not measured: bare-metal Linux (the Linux runs were containers in two VMs, OrbStack on macOS and WSL2 on Windows), Safari itself, phones; on Windows: WebKit, visible browser windows, GC pause timing (only the count of `gc` entries was read: 6 in Node.js, 0 in Bun and Deno), CPU profiles and the watchdog.
+- Not measured: bare-metal Linux (the Linux runs were containers in two VMs, OrbStack on macOS and WSL2 on Windows), Safari itself, phones; on Windows: an unfocused WebKit window, visible Chrome, Edge and Firefox windows, GC pause timing (only the count of `gc` entries was read: 6 in Node.js, 0 in Bun and Deno), CPU profiles and the watchdog.
 - How to fix a block: `JB-R7` and `JN-E6` (see Related).
 
 ## Catalog
@@ -110,7 +110,7 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 | `long-animation-frame` (LoAF) | one frame, or one task after which no frame is needed (`renderStart` 0) ✅[^loaf-spec] ✅[^loaf-chrome] | frame of 50 ms or more ✅[^cr-loaf-monitor] | 0.1 ms ✅[^lab] | scripts under 5 ms (counted, not listed) ✅[^cr-loaf-monitor]; workers in Chrome 158 ✅[^cr-features] |
 | `event` (Event Timing) | one trusted input event, from its timestamp to the next paint ✅[^event-timing] | `durationThreshold` at least 16 ms; 104 ms without one ✅[^event-timing] ✅[^cr-perfobs] ✅[^ff-perfmain] | rounded to the nearest 8 ms ✅[^event-timing]; Chrome filters the rounded value ✅[^cr-winperf], Firefox the raw one ✅[^ff-eventtiming] | script-dispatched events ✅[^event-timing] ✅[^ff-eventtiming]; continuous events such as `mousemove` and `wheel` ✅[^event-timing] |
 | INP | the page's slowest interaction, ignoring one per 50 interactions ✅[^inp] | — | from Event Timing | as Event Timing |
-| rAF gap | the time between two frame callbacks | one frame | p50 16.7 ms headless in Chrome, Edge and Firefox; 17 ms in WebKit ✅[^lab]; 6.9 to 7.0 ms on a 144 Hz Windows display ✅[^lab-win] | work that ends before the next frame is due |
+| rAF gap | the time between two frame callbacks | one frame | p50 16.7 ms headless in Chrome, Edge and Firefox; 17 ms in WebKit ✅[^lab]; 6.9 to 7.0 ms on a 144 Hz Windows display in Chrome, Edge and Firefox, while WebKit there stayed at 16 ms (not explained) ✅[^lab-win] | work that ends before the next frame is due |
 | Timer heartbeat in a page | the gap between two timer callbacks | — | at least 4 ms after five nested timers ✅[^html-timers] | blocks under about 20 ms; it waits behind higher-priority continuations and input ✅[^cr-framesched] ✅[^cr-taskprio] |
 | `MessageChannel` heartbeat | the gap between two self-posted messages | — | floor 0 ms, p99 0.1 ms in Chrome and Edge ✅[^lab] | nothing, but it keeps the thread fully busy ✅[^lab] |
 | `performance.now()` | one timestamp | — | coarsened to 100 µs, or 5 µs with cross-origin isolation (spec minimum) ✅[^hrtime] | — |
@@ -126,7 +126,7 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 | `scheduler.yield`, `scheduler.postTask` ✅[^lab] | yes | yes | yes | no |
 | `performance.now()` step, without / with cross-origin isolation ✅[^lab] | 0.1 / 0.005 ms | 0.1 / 0.005 ms | 1 / 0.02 ms with default prefs ✅[^ff-prefs] ✅[^ff-rfp] | 1 ms / not run |
 | A GC entry type in `supportedEntryTypes` ✅[^lab] | none | none | none | none |
-| The rows above, also measured on Windows x64 (headless; Chrome 158.0.8127.89, Firefox 161.0) ✅[^lab-win] | same | same | same | not run |
+| The rows above, also measured on Windows x64 (headless Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0; WebKit build 2311 in a visible window) ✅[^lab-win] | same | same | same | same |
 | Entry types inside a dedicated Worker ✅[^lab] | mark, measure, resource | mark, measure, resource | 8 listed, not exercised | mark, measure, navigation, resource |
 | Published support | LoAF since 123 ✅[^loaf-chrome] | LoAF since 123 ✅[^mdn-loaf] | no Long Tasks or LoAF ✅[^mdn-longtask] ✅[^mdn-loaf] | Safari: Event Timing since 26.2 ✅[^mdn-event]; no Long Tasks or LoAF ✅[^mdn-longtask] |
 
@@ -156,7 +156,7 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 | Node.js, Bun and Deno in WSL2 containers (Windows x64) | 1.086 to 1.143 ms; Deno 2.134 to 2.168 ms ✅[^lab-win] | 10.139 to 10.225 ms ✅[^lab-win] | 20 ms and more, read as 20.1 to 22.3 ms ✅[^lab-win] | a cheap idle-vCPU wake-up: `Atomics.wait(1 ms)` 1.08 to 1.11 ms ✅[^lab-win] |
 | Chrome and Edge 158 pages | 4.5 to 4.6 ms ✅[^lab]; also on Windows x64: 4.6 ms ✅[^lab-win] | — | 20 ms and more, read as 20.3 to 24.0 ms; run p99 9.9 to 10.2 ms ✅[^lab] | the HTML nested-timer clamp of 4 ms ✅[^html-timers] |
 | Firefox 161.0.1 page | 4.06 ms ✅[^lab]; Windows x64 (161.0): 4.52 ms ✅[^lab-win] | — | 20 ms and more, read as 20.02 to 23.98 ms; run p99 9.1 to 14.8 ms ✅[^lab] | the same clamp ✅[^html-timers] |
-| WebKit 625.1.21 page, visible window | 8 ms ✅[^lab] | — | 20 ms and more, read as 20 to 26 ms (1 ms clock) ✅[^lab] | not checked |
+| WebKit 625.1.21 page, visible window | 8 ms ✅[^lab]; Windows 11 x64 (build 2311, focused window): 16 ms ✅[^lab-win] | — | 20 ms and more, read as 20 to 26 ms (1 ms clock) ✅[^lab]; on Windows 32 to 47 ms ✅[^lab-win] | not checked; on Windows the run loop waits in whole milliseconds and never calls `timeBeginPeriod` ✅[^wk-runloopwin] |
 
 ### 7. Calibration: what each meter reported for known blocks (ms)
 
@@ -180,6 +180,7 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 | Timer heartbeat (Chrome headless page, Windows x64) ✅[^lab-win] | — | 20.1–20.3 | 100.2 | 250.2–251.3 |
 | Timer heartbeat (Firefox headless page) ✅[^lab] | — | 20.02–22.64 | 102.54–103.2 | 251.02–253.46 |
 | Timer heartbeat (WebKit page) ✅[^lab] | — | 20–21 | 102–103 | 252–253 |
+| Timer heartbeat (WebKit page, Windows x64, build 2311) ✅[^lab-win] | — | 46–47 | 123–127 | 265–280 |
 | rAF max gap (Chrome headless) ✅[^lab] | — | 24.6–27.5 | 100.2–114.7 | 255.8–258.1 |
 | `longtask` `duration` (Chrome headless) ✅[^lab] | — | no entry | 100 | 250 |
 | LoAF `blockingDuration` (Chrome headless) ✅[^lab] | — | no entry | 50 | 200–200.9 |
@@ -246,8 +247,8 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
   - Rendering is raised only after 100 ms without a frame ✅[^cr-mtsched].
   - Read that gap as "a timer had to wait", not "a task was long".
 - **A `MessageChannel` heartbeat is a load generator.** It sent 3,908,842 messages in one ~11 s Chrome run. In Firefox it cut rendering to a rAF p50 of 66.72 ms (181 frames instead of 585 to 589) ✅[^lab].
-- **Default Firefox and WebKit time to the millisecond** without cross-origin isolation ✅[^lab] ✅[^ff-prefs].
-- **WebKit's 8 ms floor.** The window was visible but not focused. Not measured: whether focus or WebKit's timer policy causes it.
+- **Default Firefox and WebKit time to the millisecond** without cross-origin isolation ✅[^lab] ✅[^ff-prefs]; WebKit on Windows too ✅[^lab-win].
+- **WebKit's 8 ms floor.** The window was visible but not focused. Not measured: whether focus or WebKit's timer policy causes it. On Windows 11 x64 (WebKit build 2311, a visible and focused window) the floor was 16 ms, the step native Node.js and Deno slept in there too ✅[^lab-win]; WebKit's Windows run loop waits in whole milliseconds and never calls `timeBeginPeriod` ✅[^wk-runloopwin]. Not measured: an unfocused window on Windows.
 - **No official server threshold exists.** The Node.js guide asks only that callbacks "complete quickly" ✅[^dont-block], and the OpenTelemetry conventions give no number ✅[^otel-semconv]. The 50 ms long-task line is a browser rule (`JB-R7`).
 
 ## Takeaways
@@ -260,7 +261,7 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 - Do not leave a `MessageChannel` heartbeat running. [rule-candidate]
 
 ## Verification status
-- Verified: 301 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 308 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - [Performance measurement APIs (v24.22.1)](https://nodejs.org/docs/v24.22.1/api/perf_hooks.html) — Node.js project, 2026. Rank 1. Backs: Catalog 1 and 2 units, iteration mode, ELU windows, GC kinds; Lookup notes `exceeds`. [^perfhooks]
@@ -318,6 +319,7 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 - [PerformanceMainThread.h at FIREFOX_161_0_RELEASE](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/dom/performance/PerformanceMainThread.h#L139) — Mozilla, 2026. Rank 1. Backs: Catalog 3 Firefox's 104 and 16 ms. [^ff-perfmain]
 - [StaticPrefList.yaml at FIREFOX_161_0_RELEASE](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/modules/libpref/init/StaticPrefList.yaml#L18637) — Mozilla, 2026. Rank 1. Backs: Catalog 4 the 1000 µs default precision and the 20 µs clamp; Lookup notes. [^ff-prefs]
 - [nsRFPService.cpp at FIREFOX_161_0_RELEASE](https://github.com/mozilla-firefox/firefox/blob/FIREFOX_161_0_RELEASE/toolkit/components/resistfingerprinting/nsRFPService.cpp#L894) — Mozilla, 2026. Rank 1. Backs: Catalog 4 20 µs with cross-origin isolation. [^ff-rfp]
+- [`RunLoopWin.cpp` (WebKit-7625.1.29)](https://github.com/WebKit/WebKit/blob/WebKit-7625.1.29/Source/WTF/wtf/win/RunLoopWin.cpp#L76-L105) — WebKit project, 2026. Rank 1. Tier B: the project's own repository. Backs: Catalog 6 and Lookup notes, the WebKit floor on Windows: the run loop waits with `MsgWaitForMultipleObjectsEx` (L89) for a timeout in whole milliseconds (L93–105); the file has no `timeBeginPeriod` or `SetTimer` call. [^wk-runloopwin]
 - [PerformanceLongTaskTiming: browser compatibility](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceLongTaskTiming#browser_compatibility) — MDN (Mozilla), living. Rank 3. Backs: Catalog 4 published support. [^mdn-longtask]
 - [PerformanceLongAnimationFrameTiming: browser compatibility](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceLongAnimationFrameTiming#browser_compatibility) — MDN (Mozilla), living. Rank 3. Backs: Catalog 4 published support. [^mdn-loaf]
 - [PerformanceEventTiming: browser compatibility](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceEventTiming#browser_compatibility) — MDN (Mozilla), living. Rank 3. Backs: Catalog 4 Safari 26.2. [^mdn-event]
@@ -328,7 +330,7 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
   - **Browsers:** Chrome 158.0.8127.108 and Edge 158.0.4370.45 (headless and windowed), Firefox 161.0.1 (headless and windowed), WebKit 625.1.21 (Playwright build 2311, windowed); 03:42 to 10:04; load 1.65 to 3.87 for timing runs.
 
   Apple M2. Backs: every ✅[^lab]. [^lab]
-- Lab, Windows: `research/javascript/event-loop-blocking/windows/` (`RESULTS.md`, `pass.ps1`, `pass.log`, ported tools in `tools/`, raw outputs in `node/`, `bun-deno/` and `browser/` as `out.tar.gz`), second lab of 2026-12-03 14:17 to 15:28 on Windows 11 Pro x64 (Intel Core i7-10750H, 12 logical CPUs): Node.js 24.22.1 (22.23.4 and 25.7.0 for API presence), Bun 1.4.5 and Deno 2.9.8 natively and in Docker Desktop's WSL2 VM (linux amd64); Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless. One run at a time, 3 runs per case, each started below 20 % total CPU; all runs exit 0. Rank 1. Primary measurement. Backs: every ✅[^lab-win]. [^lab-win]
+- Lab, Windows: `research/javascript/event-loop-blocking/windows/` (`RESULTS.md`, `pass.ps1`, `pass.log`, ported tools in `tools/`, raw outputs in `node/`, `bun-deno/` and `browser/` as `out.tar.gz`), second lab of 2026-12-03 14:17 to 15:28 on Windows 11 Pro x64 (Intel Core i7-10750H, 12 logical CPUs): Node.js 24.22.1 (22.23.4 and 25.7.0 for API presence), Bun 1.4.5 and Deno 2.9.8 natively and in Docker Desktop's WSL2 VM (linux amd64); Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless. One run at a time, 3 runs per case, each started below 20 % total CPU; all runs exit 0. WebKit part, 18:23 to 18:47: Playwright's WebKit build 2311 (playwright-core 1.61.1) in a visible, focused window, 12 runs for this doc, all exit 0, each started below 20 % total CPU (§9 of `RESULTS.md`). Rank 1. Primary measurement. Backs: every ✅[^lab-win]. [^lab-win]
 - `knowledge/js-runtime/event-loop-blocking/measuring-event-loop-blocking-deep-dive.md` — deep dive A, the source this doc was synthesized from: mechanisms, source lines, full calibration tables, Phase 1 values on record.
 
 ## Related

@@ -13,6 +13,16 @@
 #   endcosts      the node and bun end-cost runs again (their dl-native runs had a broken command line; deno's were valid)
 #   input         trusted input in Chrome, Edge, Firefox headless (windows/tools/input-run.mjs): Event Timing, first-input, LoAF;
 #                 Firefox support.js with its default timer precision
+# Added later on 2026-12-03 (T-168, WebKit part; Playwright and its WebKit build 2311 installed with V's approval):
+#   webkit        Playwright's WebKit build 2311 in a visible window (windows/tools/browser-run.mjs --browser=webkit --mode=visible):
+#                 the cases the macOS run did in WebKit windows (browser/pass.sh and download-browser/pass.sh, # WINDOWED), 3 runs
+#                 each, interleaved; before each run windows/tools/screen.ps1 must report the session unlocked and the display on
+#                 (waits up to 30 minutes, then the part stops); outputs <case>.screen beside the others
+#   webkit-pw     headless WebKit through playwright-core (windows/tools/wk-run.mjs), as macOS download-browser/pass-extra-webkit.sh
+#                 and pass-extra-webkit2.sh: browser-saved downloads (256M and 1G, also with the page blocked) and HTTPS against HTTP
+#   Environment for both: PLAYWRIGHT_BROWSERS_PATH = the folder that holds webkit-2311 (else Playwright's default
+#   %LOCALAPPDATA%\ms-playwright); webkit-pw also PLAYWRIGHT_CORE = the playwright-core 1.61.1 package folder; HTTPS needs certs/
+#   (tools/make-cert.sh). After every WebKit run, any process still running from the webkit-2311 folder is ended and counted.
 # Every timing run goes through Invoke-Quiet (tools/quiet.ps1): CPU gate (2-second average of \Processor(_Total)\% Processor
 # Time below 20 %, up to 3 x 45 s, else BUSY), CPU before and after, one run at a time; 3 runs per timing case, interleaved
 # (run 1 of every case, then run 2, then run 3). Outputs: windows/<area>/out/<case>.{out,err,rc,load}; case names start with win-.
@@ -48,6 +58,36 @@ function Invoke-EndCosts([string]$O, [string]$rt, [int]$n) {
   $ec = @(switch ($rt) { 'node' { $H24 } 'bun' { $BUN } 'deno' { $DENO, 'run', '-A' } })
   $envs = @{ DLS_LAB = $LAB.Replace('\', '/') } + $(if ($rt -eq 'deno') { $DENV } else { @{} })
   Invoke-Quiet "$O\win-endcosts-$rt-$n" $envs $ec[0] (@($ec | Select-Object -Skip 1) + @('download-server\end-costs.mjs'))
+}
+
+# WebKit (parts webkit and webkit-pw): Playwright's browsers folder, the runners and the screen check
+$WKDIR = Join-Path $(if ($env:PLAYWRIGHT_BROWSERS_PATH) { $env:PLAYWRIGHT_BROWSERS_PATH } else { Join-Path $env:LOCALAPPDATA 'ms-playwright' }) 'webkit-2311'
+$WKRUN = Join-Path $W 'tools\wk-run.mjs'
+$SCREEN = Join-Path $W 'tools\screen.ps1'
+# Waits until the session is unlocked and the display on (a check every 20 s, up to 30 minutes); returns the state line, or
+# $null when the screen never became ready
+function Wait-Screen {
+  $t0 = Get-Date
+  while ($true) {
+    $s = (pwsh -NoProfile -File $SCREEN) -join ' '
+    $ok = try { [bool]($s | ConvertFrom-Json).ok } catch { $false }
+    if ($ok) { return $s }
+    if (((Get-Date) - $t0).TotalMinutes -ge 30) { Write-PassLog "screen not ready for 30 minutes, stopping: $s"; return $null }
+    Write-PassLog "waiting for the screen: $s"; Start-Sleep -Seconds 20
+  }
+}
+function Get-WebKitProcs { @(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith("$WKDIR\", [StringComparison]::OrdinalIgnoreCase) }) }
+# One WebKit run: the screen check (windowed runs), Invoke-Quiet, then the WebKit processes still alive (ended and logged);
+# <base>.screen holds the screen state before and after and that count. Returns $false when the screen never became ready.
+function Invoke-WebKit([string]$Base, [hashtable]$Envs, [string[]]$ArgList, [switch]$Windowed) {
+  $s0 = if ($Windowed) { Wait-Screen } else { 'not checked (headless)' }
+  if (-not $s0) { return $false }
+  Invoke-Quiet $Base $Envs $H24 $ArgList
+  $left = Get-WebKitProcs
+  if ($left.Count) { $left | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; Write-PassLog "WebKit processes left after $(Split-Path $Base -Leaf): $(($left | ForEach-Object Name) -join ', ') (ended)" }
+  $s1 = if ($Windowed) { (pwsh -NoProfile -File $SCREEN) -join ' ' } else { 'not checked (headless)' }
+  Set-Content -Path "$Base.screen" -Value @("before: $s0", "after:  $s1", "webkit processes alive after the run: $($left.Count)")
+  return $true
 }
 
 function Write-Conditions([string]$What) {
@@ -219,6 +259,48 @@ foreach ($p in $Part) {
             $case = '{"variant":"' + $c[0] + '","size":"' + $c[1] + '","rate":0,"extra":""}'
             Invoke-Quiet "$O\win-$b-$($c[0])-$($c[1])-$n" @{ DLB_CASE = $case } $H24 (@($RUN, "--browser=$b", '--mode=headless', '--module', '--routes=download-browser\routes.mjs', '--wait=60000') + $fl + @('download-browser\page.js'))
           }
+        }
+      }
+    }
+
+    'webkit' {
+      # the macOS WebKit window cases: browser/pass.sh (support, calib x3, calib-mc, worker) and download-browser/pass.sh
+      # (17 download cases), here 3 runs of each; no browser flags (the macOS runs passed none to WebKit)
+      $OB = Join-Path $W 'browser\out'; $OD = Join-Path $W 'download-browser\out'
+      Write-PassLog "WebKit: $(Join-Path $WKDIR 'Playwright.exe') (exists: $(Test-Path (Join-Path $WKDIR 'Playwright.exe')))"
+      $bcases = @(@('w-support', 'browser\support.js'), @('w-calib', 'browser\calib.js'), @('w-calib-mc', 'browser\calib-mc.js'), @('w-worker', 'browser\worker-main.js'))
+      $dcases = @(@('calib', '0', ''), @('arrayBuffer', '256M', ''), @('blob', '256M', ''), @('text', '256M', ''), @('json', '64M', ''),
+        @('reader-discard', '256M', ''), @('arrayBuffer-blocked-after-call', '256M', ''), @('worker-arrayBuffer-transfer', '256M', ''),
+        @('worker-arrayBuffer-clone', '256M', ''), @('worker-json-clone', '64M', ''), @('blob-late', '256M', ''), @('reader-keep-join', '256M', ''),
+        @('xhr-arraybuffer', '256M', ''), @('arrayBuffer-main-blocked', '256M', ''), @('worker-main-blocked', '256M', ''),
+        @('worker-start-main-blocked', '256M', ''), @('arrayBuffer', '256M', 'gzip'))
+      :rounds foreach ($n in 1..3) {
+        foreach ($c in $bcases) {
+          if (-not (Invoke-WebKit "$OB\win-$($c[0])-webkit-$n" @{} @($RUN, '--browser=webkit', '--mode=visible', '--module', $c[1]) -Windowed)) { break rounds }
+        }
+        foreach ($c in $dcases) {
+          # the same as MODE=visible download-browser/case.sh webkit <variant> <size> 0 <extra>, with the Windows runner
+          $case = '{"variant":"' + $c[0] + '","size":"' + $c[1] + '","rate":0,"extra":"' + $c[2] + '"}'
+          $name = "win-webkit-visible-$($c[0])-$($c[1])" + $(if ($c[2]) { "-$($c[2])" } else { '' }) + "-$n"
+          if (-not (Invoke-WebKit "$OD\$name" @{ DLB_CASE = $case } @($RUN, '--browser=webkit', '--mode=visible', '--module', '--routes=download-browser\routes.mjs', '--wait=60000', 'download-browser\page.js') -Windowed)) { break rounds }
+        }
+      }
+    }
+
+    'webkit-pw' {
+      # headless WebKit through playwright-core, as macOS download-browser/pass-extra-webkit.sh and pass-extra-webkit2.sh
+      $OD = Join-Path $W 'download-browser\out'
+      Write-PassLog "WebKit: $WKDIR; playwright-core: $env:PLAYWRIGHT_CORE"
+      foreach ($n in 1..3) {
+        foreach ($s in '256M', '1G') {
+          foreach ($v in 'download-attr', 'download-attr-blocked') {
+            [void](Invoke-WebKit "$OD\win-dl-webkit-$v-$s-$n" @{ DLB_CASE = '{"variant":"' + $v + '","size":"' + $s + '","rate":0,"extra":""}' } @($WKRUN))
+          }
+        }
+        foreach ($v in 'arrayBuffer', 'reader-discard') {
+          $case = '{"variant":"' + $v + '","size":"256M","rate":0,"extra":""}'
+          [void](Invoke-WebKit "$OD\win-tls-webkit-https-$v-256M-$n" @{ DLB_CASE = $case } @($WKRUN, '--https'))
+          [void](Invoke-WebKit "$OD\win-tls-webkit-http-$v-256M-$n" @{ DLB_CASE = $case } @($WKRUN))
         }
       }
     }

@@ -1,6 +1,7 @@
 # Windows x64 results of the event-loop-blocking lab (tracker T-168)
 
 Run on 2026-12-03 (timing runs 14:17 to 15:28 local time) by a Claude Code session on a Windows 11 x64 PC, following `../WINDOWS.md`.
+WebKit followed the same evening, 18:23 to 18:47, on the same PC (§9).
 The macOS run (Apple M2, same day) is the baseline: its values are quoted from the two deep dives in
 `knowledge/js-runtime/event-loop-blocking/` and stand beside the Windows values, never replaced by them. Native results are
 labelled "Windows 11 x64 native (Smart App Control off)"; container results name the image and its digest.
@@ -14,6 +15,7 @@ labelled "Windows 11 x64 native (Smart App Control off)"; container results name
 | Bun (native) | 1.4.5+a7733435c (Scoop; the real binary `%USERPROFILE%\scoop\apps\bun\1.4.5\bun.exe`, not the shim) | only in containers |
 | Deno (native) | 2.9.8 (V8 15.0.245.2), `%LOCALAPPDATA%\Programs\deno-lab\2.9.8\deno.exe`, downloaded for this run (§3); `DENO_NO_UPDATE_CHECK=1`, `DENO_DIR=%TEMP%\r1203-t106-deno-dir` | only in containers |
 | Browsers (headless) | Chrome 158.0.8127.89, Edge 158.0.4370.45, Firefox 161.0 | Chrome 158.0.8127.108, Edge 158.0.4370.45, Firefox 161.0.1, WebKit build 2311 |
+| WebKit (§9; visible window, and headless through Playwright) | Playwright's WebKit build 2311 for Windows (playwright-core 1.61.1's `browsers.json`: revision 2311, `browserVersion` 26.5); its executables carry no version resource, so no WebKit version number could be read | build 2311, WebKit 625.1.21 |
 | Containers | Docker Desktop 4.96.3 (244472), Engine 29.9.2, WSL 3.0.5.0, kernel 6.18.58.1-microsoft-standard-WSL2, 12 vCPUs, 16,658,472,960 bytes of memory, clocksource `hyperv_clocksource_tsc_page`, timerslack 50,000 ns, linux/amd64 | OrbStack Linux VM, 8 vCPUs, 8 GB, linux/arm64 |
 | Images (linux/amd64) | `node:24.22.1-bookworm-slim` `sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c`; `oven/bun:1.4.5` `sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18`; `denoland/deno:alpine-2.9.8` `sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01`; `r1203-t106-tc:local` `sha256:c0eca5720268577651464dd60b4c65e3fadb139cad87541c4716ce4ee32bd977` (from `alpine:latest` `sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf`) | same tags (arm64) |
 | Node.js internals | V8 13.6.233.17-node.58, libuv 1.52.1 (24.22.1); libuv 1.51.0 in 22.23.4 and 25.7.0 | same builds |
@@ -51,7 +53,7 @@ as the macOS container numbers came from the OrbStack VM.
   `--network container:r1203-t106-ns`. The delay applies per packet on loopback, so a request and its reply each wait 25 ms.
 - **Ported tools** (copies in `windows/tools/`, the shared tools are unchanged): `browser-run.mjs` (Windows browser paths;
   `screenLocked()` looks for `LogonUI.exe`, and the lock and invalid-run guard apply only to non-headless runs, which were
-  not run; Firefox gets `-wait-for-browser`; the browser is stopped with `taskkill /T /F` plus a sweep for processes whose
+  not run until the WebKit part of §9, whose visible windows exercised them; Firefox gets `-wait-for-browser`; the browser is stopped with `taskkill /T /F` plus a sweep for processes whose
   command line names the profile folder, then the profile is removed with retries), `input-run.mjs` (the same changes for
   the trusted-input runner), `run-case.mjs` (native counterpart of `download-server/run-case.sh`), `quiet.ps1` (the CPU
   gate), `thread-cpu-check.mjs`, `summarize.mjs`, `tc.Dockerfile`. `windows/node/elu-calibrate.mjs` replaces the macOS
@@ -60,6 +62,8 @@ as the macOS container numbers came from the OrbStack VM.
 - **Browsers:** headless only, throwaway profiles in `%TEMP%` (each removed after its run; `pass.log` counts leftovers), the
   same Chromium flags as macOS (`--disable-renderer-backgrounding --disable-background-timer-throttling
   --disable-backgrounding-occluded-windows`), Firefox with `privacy.reduceTimerPrecision` off as on macOS.
+- **WebKit** (§9) is the exception: it ran in a visible window, as on macOS, and headless through Playwright's launcher only
+  for the 8 cases macOS also ran that way; `pass.ps1` parts `webkit` and `webkit-pw`, the same CPU gate, plus a screen check.
 
 ## 3. Downloads (approved by V in chat on 2026-12-03)
 
@@ -69,7 +73,16 @@ as the macOS container numbers came from the OrbStack VM.
 | Image `denoland/deno:alpine-2.9.8` | Docker Hub, the vendor's official image | 2.9.8 | digest `sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01` |
 | `iproute2-tc` in the local image `r1203-t106-tc:local` (`tools/tc.Dockerfile`: `FROM alpine` + `apk add --no-cache iproute2-tc`; `alpine:latest` was already present) | Alpine package repository through `apk` | 7.0.0-r0 | no hash checked by hand (no per-package hash is published for comparison); `apk` ran with its default settings, so its own repository-signature check was not turned off |
 
-Nothing else was downloaded or installed (no Playwright, no other image, runtime or browser).
+Nothing else was downloaded or installed for the parts above, 14:17 to 15:28 (no Playwright, no other image, runtime or
+browser). For the WebKit part (§9), V approved installing Playwright on 2026-12-03, and these were in place, in a lab folder
+outside the repository, from 18:11–18:12 (file times), before that part started; the install commands are not recorded here:
+
+| What | Source | Version | Integrity |
+|---|---|---|---|
+| npm package `playwright-core` (no other package) | `https://registry.npmjs.org/playwright-core/-/playwright-core-1.61.1.tgz` (the npm registry) | 1.61.1 | `package-lock.json` records `sha512-h7Qlt6m4REp25qvIdvbDtVmD4LqVXfpRxhORv9L0jzETM05p4fuPJ3dKyuSXQxDSbXnmS79HAgi9589lGSpLkg==` |
+| Playwright's browser folder `ms-playwright\` with `webkit-2311\` (and the helpers `ffmpeg-1011\` and `winldd-1007\`) | Playwright's own browser builds | WebKit build 2311 | no hash checked by hand; the folder holds Playwright's `INSTALLATION_COMPLETE` marker |
+
+No certificate was installed: the HTTPS cases of §9 used the lab's throwaway self-signed loopback certificate (§9.1).
 
 ## 4. Summary
 
@@ -95,6 +108,14 @@ Nothing else was downloaded or installed (no Playwright, no other image, runtime
   596–960 ms), and the cheap endpoint's worst waits of about 300–400 ms come from the network: they appeared in every
   runtime, also when the main thread was free.
 - **No run was BUSY**: all 389 timing runs started below the 20 % CPU gate on the first try (before: 4.7–19.9 %).
+- **WebKit (§9, 87 more runs, all on the first try at 5.1–18.1 %) sees the page through a 15.6 ms tick, likely Windows'
+  default timer resolution (§9.4).** Its heartbeat idled at 16 ms (8 ms on macOS) and read every calibration block 1 to
+  31 ms longer than it was, a 20 ms block as 32–47 ms; its
+  `setTimeout(0)` chunks took 772–778 ms for 250 ms of work (macOS 599–600). The macOS WebKit verdicts held: a page blocked for 1000 ms
+  did not stop its own `fetch` download, a worker's download still waited for the page's main thread, and a busy worker
+  left the page's heartbeat at its floor. Not explained: gzip `arrayBuffer()` stalled the page for 12,975–13,450 ms (macOS
+  128), `text()` for 1,652–2,445 ms (macOS 413), `blob()` for 234–261 ms (macOS 65), MessageChannel sent 15,444–15,896
+  messages per run (macOS 181,317), and rAF ran at about 60 Hz on the 144 Hz display.
 
 ## 5. Results per question
 
@@ -273,6 +294,8 @@ Reading Q1:
 
 ### 5.2 Q2: browsers on Windows (headless)
 
+Chrome, Edge and Firefox. WebKit, in a visible window and headless through Playwright, is in §9.
+
 **Support** (`browser/support.js`, 1 run each): Chrome and Edge list 15 entry types (`element, event, first-input,
 interaction-contentful-paint, largest-contentful-paint, layout-shift, long-animation-frame, longtask, mark, measure,
 navigation, paint, resource, soft-navigation, visibility-state`) and delivered `longtask` (2) and LoAF (3–5) entries;
@@ -422,6 +445,13 @@ before and after each run; gate below 20 %. 389 timing runs, all exit 0, none BU
 | browser (calib, worker, support, input) | 35 | 5.7–16.3 | 6.1–13.6 |
 | download-server (native, WSL2, shaped, end costs) | 162 | 5.1–18.4 | 5–43.8 |
 | download-browser | 72 | 4.7–15.2 | 5.7–22.2 |
+| WebKit, visible window: browser area (§9) | 12 | 6.0–13.4 | 5.2–16.4 |
+| WebKit, visible window: page downloads (§9) | 51 | 5.7–18.1 | 4.8–12.5 |
+| WebKit, headless through Playwright (§9) | 24 | 5.1–14.4 | 5.7–13.5 |
+
+The three WebKit rows are 87 more runs (18:23–18:47), all exit 0, none BUSY, every gate reached on the first try; the 389
+above do not include them. At the start of parts `webkit` and `webkit-pw` total CPU was 17.2 % and 14.8 %, and the top
+processes were background apps at 0.1–2.5 % each (`pass-conditions.txt`).
 
 - `pass-conditions.txt` lists the top processes at each part's start. During `setup` and `server-native` a `find` process
   used 8.3–8.4 % of all CPUs (its origin was not established; it was gone by `containers`); otherwise the top processes were
@@ -434,8 +464,11 @@ before and after each run; gate below 20 %. 389 timing runs, all exit 0, none BU
 ## 7. What did not run, and why
 
 - **WebKit** (every WebKit cell of the macOS tables): Playwright is not installed, and installing it needs a new approval.
+  That held for the parts above; after V's approval WebKit ran later the same day (§9), and what it still did not run is in
+  §9.6.
 - **Visible-window browser runs** (Chrome focused window, visible-window Event Timing, Firefox visible window): this run was
-  headless only by instruction; the screen-lock guard of `browser-run.mjs` was therefore not exercised.
+  headless only by instruction; the screen-lock guard of `browser-run.mjs` was therefore not exercised. (Only WebKit later
+  ran in a visible window, §9.)
 - **Not in `WINDOWS.md` §2, so not run:** HTTPS cases (servers and pages), browser-saved downloads, gzip, the 50 MB/s rate,
   1 GiB streaming, `node:http` to file, hashing per chunk, keep-and-join, XHR, `no-store`, `arrayBuffer-blocked-after-call`,
   worker clone and object-posting cases, Chrome traces (`trace-run.mjs`, `input-run.mjs --trace/--profile`); in `node/`:
@@ -449,18 +482,257 @@ before and after each run; gate below 20 %. 389 timing runs, all exit 0, none BU
 
 | Path (under `research/javascript/event-loop-blocking/windows/`) | What it is |
 |---|---|
-| `pass.ps1` | The exact commands of this run, by part (`setup`, `server-native`, `containers`, `browser`, `dl-native`, `dl-container`, `dl-shaped`, `dl-browser`, `cleanup`, `endcosts`, `input`) |
+| `pass.ps1` | The exact commands of this run, by part (`setup`, `server-native`, `containers`, `browser`, `dl-native`, `dl-container`, `dl-shaped`, `dl-browser`, `cleanup`, `endcosts`, `input`, and for §9 `webkit`, `webkit-pw`) |
+| `tools/screen.ps1` | §9: prints the session's lock and display state as one JSON line (read-only); `pass.ps1` writes it before and after each visible WebKit run to `<case>.screen` |
+| `tools/wk-run.mjs` | §9: Windows copy of `download-browser/wk-run.mjs`, the headless WebKit runner through Playwright (changes listed in its header) |
 | `pass.log`, `pass-conditions.txt` | Every run with its CPU before and after; the machine state at each part's start |
 | `tools/quiet.ps1` | The CPU gate and run wrapper (`Invoke-Quiet`): `<case>.out`, `.err`, `.rc`, `.load` |
 | `tools/browser-run.mjs`, `tools/input-run.mjs` | Windows copies of the browser runners (changes listed in their headers) |
 | `tools/run-case.mjs` | Native download case: temporary folder in `%TEMP%`, server and pinger, the client, cleanup |
 | `tools/thread-cpu-check.mjs` | Checks that `process.threadCpuUsage()` is per thread |
-| `tools/summarize.mjs` | Prints the ranges used in this file: `node windows/tools/summarize.mjs [cpu node bun-deno browser input download-server download-browser]` |
+| `tools/summarize.mjs` | Prints the ranges used in this file: `node windows/tools/summarize.mjs [cpu node bun-deno browser input download-server download-browser webkit]`; the area `webkit` (§9) reads the WebKit files in `browser/out` and `download-browser/out`, which the other areas leave out |
 | `tools/tc.Dockerfile` | The `r1203-t106-tc:local` image (Alpine + `iproute2-tc`) |
 | `node/elu-calibrate.mjs`, `download-server/client.mjs` | Windows variants (see §2) |
-| `<area>/out.tar.gz` | Raw outputs of `node`, `bun-deno`, `browser`, `download-server`, `download-browser`; extract with `tar -xzf <area>/out.tar.gz -C <area>` (the `out/` folders are git-ignored) |
+| `<area>/out.tar.gz` | Raw outputs of `node`, `bun-deno`, `browser`, `download-server`, `download-browser`; extract with `tar -xzf <area>/out.tar.gz -C <area>` (the `out/` folders are git-ignored). Since §9, `browser/out.tar.gz` also holds the 60 WebKit files (`win-w-*-webkit-*`) and `download-browser/out.tar.gz` the 375 (`win-webkit-visible-*`, `win-dl-webkit-*`, `win-tls-webkit-*`), each run with `.out`, `.err`, `.rc`, `.load` and `.screen`; both archives were repacked with owner and group 0 |
 
 Re-running: from the repository root, `pwsh -NoProfile -File research/javascript/event-loop-blocking/windows/pass.ps1 -Part
 setup,server-native,containers,browser,dl-native,dl-container,dl-shaped,dl-browser,input,cleanup` (the `endcosts` part only
 repeats the end costs). Prerequisites: the builds of §1, the images of §1 (the `tc` image built from `tools/tc.Dockerfile`),
 the lab's `download-server/data/` (payloads and `node-bin/`) and `certs/` as described in `../README.md`.
+
+WebKit (§9): with `PLAYWRIGHT_BROWSERS_PATH` set to the folder that holds `webkit-2311\` and `PLAYWRIGHT_CORE` to the
+playwright-core 1.61.1 package folder, `pwsh -NoProfile -File research/javascript/event-loop-blocking/windows/pass.ps1 -Part
+webkit,webkit-pw`, with the screen unlocked and the display on, and `certs/` made by `tools/make-cert.sh` for the HTTPS cases.
+
+## 9. WebKit (Playwright build 2311), 18:23 to 18:47
+
+The WebKit cases of the macOS lab, on the same PC on 2026-12-03, after V approved installing Playwright (§3): 87 runs, 3 per
+case, interleaved as in §2. 63 ran in a visible window (part `webkit`), as on macOS; 24 ran headless through Playwright's
+launcher (part `webkit-pw`), as macOS ran the same 8 cases (`download-browser/pass-extra-webkit.sh` and
+`pass-extra-webkit2.sh`). macOS values are quoted from the deep dives and from the macOS raw outputs: 1 run per
+visible-window case there, except 3 for the timer calibration, and 3 per headless case. The numbers below come from
+`node windows/tools/summarize.mjs webkit` and the raw files.
+
+### 9.1 Build, launch and set-up
+
+- **Build:** Playwright's WebKit build 2311, the build number the macOS runs used. playwright-core 1.61.1's `browsers.json`
+  lists it as revision 2311 with `browserVersion` 26.5; `Playwright.exe` and the WebKit DLLs (dynamic-link libraries) carry
+  no version resource, so the WebKit version (625.1.21 on macOS) could not be read on Windows.
+- **User agent:** in the visible window `Mozilla/5.0 (Windows NT 6.2; Win64; x64) AppleWebKit/605.1.15 (KHTML, like
+  Gecko)`; headless through Playwright `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like
+  Gecko) Version/26.5 Safari/605.1.15`, a macOS string although the run was on Windows.
+- **Visible window:** `tools/browser-run.mjs --browser=webkit --mode=visible` starts
+  `Playwright.exe --user-data-dir=<run folder>\wkprofile http://127.0.0.1:<port>/<page>` directly, like the macOS runner's
+  `pw_run.sh`: the browser's own binary, no Playwright driver, no other flag. `--user-data-dir` puts the profile into the
+  run's throwaway folder under `%TEMP%`. The window is shown (spawned without `windowsHide`).
+- **Headless through Playwright:** `tools/wk-run.mjs` imports playwright-core from the package folder in `PLAYWRIGHT_CORE`
+  and calls `webkit.launch({ headless: true })`, then `newContext({ acceptDownloads: true, ignoreHTTPSErrors })` with
+  `ignoreHTTPSErrors` true only for the HTTPS cases. playwright-core 1.61.1's WebKit launch code adds `--inspector-pipe`, on
+  Windows `--disable-accelerated-compositing`, then `--headless` and `--no-startup-window` (read in the installed package's
+  `lib/coreBundle.js`). The headless and visible runs therefore differ in more than the window: accelerated compositing was
+  off only in the headless ones.
+- **Environment variables:** `PLAYWRIGHT_BROWSERS_PATH` names the folder that holds `webkit-2311\`; Playwright itself reads
+  it, and `browser-run.mjs` and `wk-run.mjs` look for `webkit-2311\Playwright.exe` there, else in Playwright's default
+  `%LOCALAPPDATA%\ms-playwright`. `PLAYWRIGHT_CORE` names the playwright-core package folder (the one holding `index.mjs`);
+  `wk-run.mjs` stops with exit code 2 without it. The pass set both to the lab folder of §3.
+- **Certificate:** the HTTPS cases used the lab's throwaway self-signed certificate for 127.0.0.1, made by
+  `tools/make-cert.sh` into the git-ignored `certs/` folder (in Git Bash with `MSYS_NO_PATHCONV=1`, so that `openssl -subj`
+  receives its argument unconverted). WebKit ignored certificate errors only inside the throwaway Playwright context; no
+  Windows certificate store or trust setting was changed. All 7 requests of each of the 24 headless runs went to the lab's
+  127.0.0.1 server (the runner's request log).
+- **Shutdown:** `browser-run.mjs` ends `Playwright.exe`'s process tree (`taskkill /T /F`) and removes the run folder, then
+  ends any process whose executable lies in the `webkit-2311` folder (`Playwright.exe`, `WebKitWebProcess.exe`,
+  `WebKitNetworkProcess.exe`, `WebKitGPUProcess.exe`) and logs `webkit processes swept=N left=M`; `wk-run.mjs` does the same
+  after `browser.close()`, and `pass.ps1` counts once more after each run (`<case>.screen`). Left: 0 after all 87 runs, and
+  the extra sweep found nothing to end.
+- **Runner bug found and fixed (the lab lock).** The first visible smoke run hung past its `--wait`. Before a windowed run
+  `browser-run.mjs` takes a lab-wide lock by creating the folder `%TEMP%\perf-reviewer\locks\lab.lock`. The parent folder
+  `locks` did not exist on this PC, so `mkdirSync` failed with ENOENT, and the loop took that failure for a lock held by
+  another run: it would have waited 20 minutes and then exited with code 5 ("the lab lock was busy"). The headless runs of
+  §5.2 never take the lock, so they never met it. Fix: `fs.mkdirSync(path.dirname(LOCK_DIR), { recursive: true })` before
+  the loop. The hung smoke run was ended by hand; it produced no kept output.
+
+### 9.2 Conditions
+
+| | Visible window: browser area | Visible window: page downloads | Headless through Playwright |
+|---|---|---|---|
+| Runs (3 per case) | 12 (`support`, `calib`, `calib-mc`, `worker`) | 51 (17 cases) | 24 (8 cases) |
+| Time | 18:23–18:41 (part `webkit`, rounds interleaved) | the same | 18:42–18:47 (part `webkit-pw`) |
+| CPU before / after (%) | 6.0–13.4 / 5.2–16.4 | 5.7–18.1 / 4.8–12.5 | 5.1–14.4 / 5.7–13.5 |
+| Exit code; gate | 0 in all; first try in all | the same | the same |
+| Screen (`tools/screen.ps1`, before and after each run) | unlocked and display on, 12 of 12 before and after | 51 of 51 | not checked (no window) |
+| Page state at start and end (`[run]` line) | visible and focused in 12 of 12 | visible and focused in 51 of 51 | — |
+
+- The screen check reads the input desktop (`Default` when unlocked), the session's lock flag, whether `LogonUI.exe` runs,
+  and the display's power state. It never had to wait. Nobody used the PC locally: its last keyboard or mouse input was
+  19,146 to 20,238 s (5.3 to 5.6 hours) before each check; the front window before each run was the remote-control
+  application's window.
+- On macOS the WebKit window was visible but not focused; here it was visible and focused.
+- The display ran at 144 Hz (§5.2).
+
+### 9.3 Results
+
+**Browser area** (visible window, 3 runs; macOS 3 runs for the timer calibration, 1 for the others; Windows Chrome, Edge
+and Firefox headless from §5.2):
+
+| Measure | WebKit, Windows | WebKit, macOS | Chrome / Edge / Firefox, Windows |
+|---|---|---|---|
+| Entry types listed (`support.js`) | 8: `event, first-input, largest-contentful-paint, mark, measure, navigation, paint, resource`; delivered: `largest-contentful-paint` 1, `mark` 1, `measure` 1, `navigation` 1, `paint` 1, `resource` 3, `event` 0; `PerformanceEventTiming`, `performance.interactionCount` and `performance.eventCounts` present; no `longtask`, no LoAF, no `scheduler` | the same 8, deliveries and features | 15 / 15 / 8 |
+| `performance.now()` step | 1 ms | 1 ms | 0.1 / 0.1 / 0.02 ms |
+| Timer heartbeat, idle gap p50 | 16 ms | 8 ms | 4.6 / 4.6 / 4.52 ms |
+| Timer heartbeat p99 over a calibration run | 124–127 ms | 50–52 ms | 11–11.4 / 10.6–10.9 / 9.72–9.76 ms |
+| rAF gap p50 (frames in a calibration run of about 11 s) | 16 ms (654–655) | 17 ms (625–630) | 7.0 / 6.9–7.0 / 6.94 ms |
+| MessageChannel heartbeat (`calib-mc.js`): messages per run; idle gap p50; gap p99 over the run | 15,444–15,896; 1 ms; 2 ms | 181,317; 0 ms; 1 ms | — |
+
+**Calibration** (`calib.js`: largest timer-heartbeat gap / largest rAF gap, ms; the block runs inside a timer callback, a
+rAF callback or a microtask chain, or is forced layout, whose length varies):
+
+| Block | WebKit, Windows | WebKit, macOS | Chrome, Windows: heartbeat |
+|---|---|---|---|
+| 20 ms, timer | 46–47 / 47–60 | 20–21 / 35–37 | 20.1–20.3 |
+| 50 ms, timer | 76–81 / 76–93 | 50–54 / 51–54 | 50.2–50.3 |
+| 100 ms, timer | 123–127 / 123–138 | 102–103 / 101–104 | 100.2 |
+| 250 ms, timer | 265–280 / 265–280 | 252–253 / 251–254 | 250.2–251.3 |
+| 20 ms, rAF | 32–46 / 30–31 | 21–26 / 20–21 | 21.4–23.3 |
+| 50 ms, rAF | 60–79 / 61–63 | 55–56 / 50 | 50.3–52.1 |
+| 100 ms, rAF | 125–127 / 110–111 | 100 / 100 | 100.4–104.3 |
+| 250 ms, rAF | 251–279 / 251–265 | 250–252 / 250 | 250.3–252.8 |
+| 20 ms, microtasks | 45–46 / 45–46 | 24–26 / 21–23 | 20.2–20.9 |
+| 50 ms, microtasks | 75–79 / 75–79 | 50–52 / 55–56 | 50.2–50.3 |
+| 100 ms, microtasks | 124–127 / 125–142 | 102–104 / 105–106 | 100.3–100.4 |
+| 250 ms, microtasks | 278–280 / 278–279 | 252–254 / 255–257 | 250.2 |
+| forced layout, about 20 ms (block: Windows 30–31, macOS 32–48, Chrome 23.6–23.7) | 47–62 / 46–62 | 35–49 / 37–54 | 33–33.7 |
+| forced layout, about 50 ms (block: 61–71 / 52–63 / 57.2–63.2) | 78–79 / 63–94 | 61–68 / 65–78 | 67.1–75.6 |
+| forced layout, about 100 ms (block: 124–133 / 102–104 / 102.1–106.7) | 126–156 / 140–156 | 106–108 / 107–112 | 111.8–115.9 |
+| forced layout, about 250 ms (block: 250–267 / 250–258 / 251.6–256.9) | 265–296 / 279–282 | 255–262 / 255–260 | 262.4–266.7 |
+| 250 ms of 5 ms chunks, `scheduler.yield()` requested (WebKit has none; the page fell back to `setTimeout(0)`): wall time; heartbeat / rAF | 775–778 ms; 17–20 / 26–29 | 599–600 ms; 13 / 22–23 | Chrome with `scheduler.yield()`: 250.8–251.2 ms; 250.8–252.5 / 100.5–101.8 |
+| the same with `setTimeout(0)` | 772–778 ms; 17 / 26 | 600 ms; 12–14 / 22–24 | 464.1–470.2 ms; 11–11.4 / 10.2–10.9 |
+
+- **Every block of 20 ms and more stood out, but the timer heartbeat read it 1 to 31 ms longer than it was** in the
+  timer-callback, rAF and microtask placements (B + 1 to B + 31 ms), against B + 0 to B + 6 ms on macOS: one or two
+  ticks of 15.6 ms (§9.4). The rAF gap read the same blocks 1 to 43 ms longer (macOS 0 to 17).
+- **The `setTimeout(0)` chunks:** 772–778 ms is 15.4 to 15.6 ms per chunk for 50 chunks of 5 ms, so each chunk ended on a
+  tick (analysis, ours). 3.1 times the work, against 2.4 times on macOS and 1.85 times in Windows Chrome.
+- **The MessageChannel heartbeat** (`calib-mc.js`, 3 runs; macOS 1 run) read the 20, 50, 100 and 250 ms timer blocks as
+  31–46, 77–78, 122–125 and 266–279 ms (macOS 20, 50, 100, 250), its rAF p50 was 16 ms (macOS 17), and its two chunked
+  cases took 775–778 and 777–789 ms (macOS 600 and 600).
+
+**A busy worker** (`worker-main.js`: a module Worker spins 3 × 250 ms, then the same on the page; 3 runs; macOS 1):
+
+| Measure | WebKit, Windows | WebKit, macOS | Chrome / Edge / Firefox, Windows |
+|---|---|---|---|
+| Worker's own heartbeat max | 252–254 ms | 255 ms | 250.1 / 250–250.2 / 251.6–253.2 ms |
+| Page heartbeat max (p50) while the worker spins | 17 ms (15–16) | 9 ms (8) | 6.4–8.1 / 6.4–6.5 / 5.9–6.9 ms |
+| Page rAF max while the worker spins | 26–30 ms | 18 ms | — |
+| The same spins on the page: heartbeat max (rAF max) | 279–280 ms (292–293) | 256 ms (265) | 250.8–250.9 / 250.7–250.8 / 252.3–252.7 ms |
+| `new Worker()` call | 0–1 ms | not recorded | 0.1–0.5 ms |
+
+**Downloads in pages, visible window** (`download-browser/page.js` through `tools/browser-run.mjs`; 256 MiB over HTTP
+unless noted; largest heartbeat gap in ms; WebKit Windows 3 runs, WebKit macOS 1 run, Windows Chrome / Edge / Firefox
+headless from §5.2):
+
+| Case | WebKit, Windows | WebKit, macOS | Chrome / Edge / Firefox, Windows |
+|---|---|---|---|
+| idle heartbeat p50; calibration 250 ms block | 15–16; 263–265 | 8; 256 | 4.6–4.8 / 4.7 / 4.5; 250.2–250.5 / 250.2–250.4 / 250.6–252.3 |
+| page MB/s, `arrayBuffer()` | 303–312 | 1,220 | 250–325 / 264–285 / 216–236 |
+| `blob()` | 234–261 | 65 | 6.6–6.8 / 6.6–7.0 / 5.0–5.5 |
+| `blob()` called late (gap; call made at) | 244–252; 632–906 ms | 76; 71 ms | not run |
+| `arrayBuffer()` | 161–169, ending with the body | 59 | 85.3–96.3 / 89.8–136 / 5.1–5.9 |
+| body reader, chunks discarded | 27–43 (10–12 chunks, median 17.8–22.3 MB) | 78 (1 chunk) | 16.7–22.9 / 17.4–22.7 / 5.3–6.7 |
+| reader keeping chunks, joined at the end | 62–65 (10–14 chunks; join 49–53 ms) | 74 (join 39 ms) | not run |
+| XHR `arraybuffer` | 125–138 | 56 | not run |
+| `text()`, ASCII | 1,652–2,445 (page 93–102 MB/s) | 413 | 80.2–101.1 / 78.6–89.7 / 242.7–258.7 |
+| `json()`, 64 MiB | 556–625 | 282 | 476.4–549.6 / 510.1–578.4 / 389.1–415.2 |
+| gzip `arrayBuffer()` (page MB/s, decoded) | 12,975–13,450 (18–19) | 128 (333) | not run |
+| worker `arrayBuffer()`, transferred: page gap / `deliverMs` | 17 / 1–8 | 9 / 1 | 6.5–7.1 / 0.4–0.5; 6.4–6.5 / 0.3–0.5; 5.2–5.8 / 1–1.3 |
+| the same, cloned | 46–64 / 144–154 | 110 / 222 | not run |
+| worker `json()` 64 MiB, the object posted back | 471–483 / 1,602–1,795 | 228 / 864 | not run |
+
+**A page blocked for 1000 ms** (server timeline: `[ms since its first write, bytes sent]` every 50 ms; 268,435,456 bytes):
+
+| Case | WebKit, Windows (3) | WebKit, macOS (1) | Chrome / Edge / Firefox, Windows (3 each) |
+|---|---|---|---|
+| block right after calling `arrayBuffer()` | everything sent by 464–545 ms, during the block; the body resolved 151–308 ms after it | everything by 51 ms; body 47 ms after the block | not run |
+| block right after the headers | everything sent by 422–674 ms, during the block; body 162–172 ms after it | 154 MB by 51 ms, the rest by 174 ms; body 65 ms after | about 6 MiB (`[1004,6291456]`), then nothing until the block ended |
+| a worker reads with a body reader; the page blocks after the headers | the server was done by 370–810 ms; the worker's first bytes came at 1,022–1,194 ms and the last at 1,167–1,302 ms, after the block (it ended at 1,022–1,024 ms) | worker timeline `[[1063,268435456]]`; the server was done by 50 ms | not run |
+| the page blocks right after the worker asks for `arrayBuffer()` | the worker's headers at 1,002–1,003 ms, then the body in 862–965 ms | headers after 1000 ms, body 231 ms | not run |
+
+**Headless through Playwright** (`tools/wk-run.mjs`, 3 runs each, as macOS; no Windows Chrome, Edge or Firefox equivalent):
+
+| Case | WebKit, Windows | WebKit, macOS |
+|---|---|---|
+| browser-saved download (`<a download>`), 256 MiB: page's largest gap / file complete at | 17 ms / 581–823 ms | 10–12 ms / 127–145 ms |
+| the same, 1 GiB | 17–18 ms / 2,999–3,233 ms | 9–12 ms / 469–886 ms |
+| 256 MiB, the page blocks 1000 ms from about 100 ms after the click: file complete at | 514–668 ms, during the block | 112–136 ms, during the block |
+| 1 GiB, the same block | 2,630–3,343 ms, after the block; 366–498 MB of 1,074 MB had been sent by the server's 1,100 ms, so it kept flowing during the block | 553–755 ms, during the block |
+| `arrayBuffer()`: largest gap, HTTPS / HTTP | 161–166 / 157–171 ms, at the end | 70–76 / 50–67 ms |
+| `arrayBuffer()`: page MB/s, HTTPS / HTTP | 92–93 / 216–309 | 593–720 / 1,021–1,667 |
+| body reader: largest gap, HTTPS / HTTP (chunks) | 17–23 ms (44–45) / 37–99 ms (3–9) | 22–35 ms (4–5) / 53–82 ms (2) |
+
+- **The macOS WebKit verdicts held.** A browser-saved download left the page at its heartbeat floor and kept flowing while
+  the page was blocked; a page blocked for 1000 ms did not stop its own `fetch` download (Chrome, Edge and Firefox stopped
+  at about 6 MiB, §5.2); a worker's download waited for the page's main thread; HTTPS added no new stall, the largest
+  `arrayBuffer()` gap staying the one at the end of the body.
+- **Scale:** this CPU took 1.8 to 2.6 times as long as the M2 for parsing and cloning (§4). `json()` (2.1 times, the ratio of
+  the range midpoint to the macOS value) and `arrayBuffer()` (2.8 times) are near that; `blob()` (3.8 times), XHR (2.3),
+  `text()` (5.0) and gzip (about 100 times) are not (§9.5).
+- **Body reader chunks:** a median chunk of 17.8–22.3 MB at 327–349 MB/s is 51 to 68 ms of data, close to WebKit's 50 ms
+  batch timer for `application/octet-stream` bodies over 1 MB (`NetworkResourceLoader.cpp`, `WebLoaderStrategy.h` at
+  WebKit-7625.1.29, cited in deep dive B) (analysis, ours); why macOS delivered the same body as one chunk was not examined.
+
+### 9.4 Why the WebKit heartbeat floor is 16 ms here
+
+- **Measured:** every WebKit heartbeat on this PC idled at 15–16 ms, and native Node.js and Deno on the same PC slept
+  15.4 to 15.6 ms for any request of 0.1 to 10 ms (§5.1), while Bun slept about 1.6 ms there: so the step is the Windows
+  wait granularity a process gets by default, not fixed for every process.
+- **Microsoft's documentation** (`timeBeginPeriod`, https://learn.microsoft.com/en-us/windows/win32/api/timeapi/nf-timeapi-timebeginperiod,
+  read 2026-12-03): since Windows 10 version 2004, "For processes which have not called this function, Windows does not
+  guarantee a higher resolution than the default system resolution." It does not state the default's value; 15.6 ms is this
+  lab's measurement. Its Windows 11 rule for fully occluded or minimized windows does not apply here: the windows were
+  visible and focused.
+- **WebKit's source, read at tag WebKit-7625.1.29** (the macOS lab's source tag; Playwright's patched build 2311 was not
+  read): `Source/WTF/wtf/win/RunLoopWin.cpp` waits for its next timer with
+  `::MsgWaitForMultipleObjectsEx(0, nullptr, timeout, QS_ALLINPUT, MWMO_INPUTAVAILABLE);` (line 89), where `timeout` comes
+  from `RunLoop::msTillNextTimer()`, which returns `timeout.milliseconds()` as a whole-millisecond `DWORD` (lines 93–105).
+  The file calls neither `timeBeginPeriod` nor `SetTimer`; it schedules its timers by posting window messages (line 255).
+  A 1 ms wait then ends on the next system tick (analysis, ours), which fits the 16 ms floor.
+- **Not read:** how WebCore's page timers (`setTimeout`) reach this run loop on Windows, any other WebKit or Playwright file
+  that could call `timeBeginPeriod`, and how rAF is scheduled. So "WebKit on Windows never asks for a finer tick" is
+  unconfirmed; the measurements are consistent with it.
+
+### 9.5 Not explained
+
+No profile or trace was taken (by instruction: other work shared the PC). Each item gives the evidence; the hypotheses are
+marked "analysis, ours" and are unconfirmed.
+
+1. **gzip stalls the page for about 13 s.** The server sent 146,994,452 bytes of gzip at 66–67 MB/s and finished at
+   2,189–2,216 ms. The page's heartbeat already had gaps of 58–558 ms between about 0.17 and 0.9 s, then stopped for
+   12,975–13,450 ms from 815–894 ms, and rAF stopped with it (largest rAF gap 14,284–14,678 ms); `arrayBuffer()` resolved
+   after 14,330–14,738 ms, so the page's main thread worked for about 12 s after the last byte had left the server. macOS:
+   a 128 ms gap at 333 MB/s. Analysis, ours: the lab sends this body as `text/plain`, so WebKit's 50 ms batching (only for
+   `application/octet-stream` and media bodies over 1 MB) does not apply, and the Windows port's network layer may hand
+   the decoded body to the page in many small messages, each a task on the main thread. `Playwright.exe` lists curl options
+   (`--curl-proxy=`, `--curl-noproxy=`), which suggests libcurl as that layer; neither point was checked in source.
+2. **`text()` of 256 MiB stalls 1,652–2,445 ms** (macOS 413 ms; Windows Chrome 80.2–101.1, Firefox 242.7–258.7), 5.0 times
+   macOS against the CPU's 1.8 to 2.6. Its body is `text/plain` too; analysis, ours: the same unbatched delivery as item 1,
+   plus decoding on the main thread.
+3. **`blob()` stalls 234–261 ms** (macOS 65 ms; Windows Chrome, Edge, Firefox 5.0–7.0 ms), and 244–252 ms when called
+   late (macOS 76). Its body is `application/octet-stream` and so batched; item 1's hypothesis does not cover it. Where
+   WebKit keeps a `Blob`'s bytes was not read (an open question on macOS too).
+4. **MessageChannel delivered about 11 to 12 times fewer messages** than on macOS (15,444–15,896 against 181,317 per run)
+   and read a 20 ms block as 31–46 ms (macOS 20), although its idle gap was 1 ms. Not examined.
+5. **rAF ran at 16 ms per frame (about 60 Hz) on the 144 Hz display**: rAF gap p50 16 ms in every WebKit case, visible
+   and headless (654–655 frames in a calibration run of about 11 s), while headless Chrome, Edge and Firefox followed 144 Hz (6.9–7.0 ms). Analysis, ours:
+   the Windows port may pace rendering with its own 60 Hz timer instead of the display; not read.
+6. **HTTPS at about 100 MB/s:** the headless HTTPS `arrayBuffer()` reached 92–93 MB/s on the page and 99–100 MB/s at the
+   server, against 216–309 / 379–642 MB/s over HTTP; which side set that pace was not examined.
+
+### 9.6 Not run in WebKit
+
+- Event Timing with trusted input (`input-run.mjs`): macOS never ran it in WebKit either.
+- Traces or profiles of any kind, so none of §9.5 is explained (by instruction, no profiles now).
+- A focused against an unfocused WebKit window: the window was focused here and unfocused on macOS, so whether focus
+  changes WebKit's floor was not separated from the platform.
+- `performance.now()` with cross-origin isolation, the 50 MB/s rate, `no-store`, the 1 GiB body reader and `blob()` of
+  1 GiB, and pages over the delayed-link proxy: none of them ran in WebKit on macOS either.
+- Chrome, Edge and Firefox in visible windows (by instruction).

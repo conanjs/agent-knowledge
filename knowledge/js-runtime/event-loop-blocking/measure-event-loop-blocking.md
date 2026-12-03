@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: how-to
 topic: js-runtime/event-loop-blocking
 status: verified
-applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1) in a linux arm64 container; Node.js 22.23.4, 24.22.1 and 25.7.0 on macOS 26.1 arm64", "Bun 1.4.5 (JavaScriptCore) and Deno 2.9.8 (V8 15.0, tokio 1.47.1) in linux arm64 containers", "Chrome 158.0.8127.108, Edge 158.0.4370.45, Firefox 161.0.1, WebKit 625.1.21 (Playwright build 2311)", "Lab 2026-12-03: Apple M2, containers in an OrbStack VM with 8 vCPUs, one timing run at a time", "Second lab 2026-12-03: Windows 11 x64 (Intel Core i7-10750H), Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8 natively and in WSL2 containers, Chrome, Edge and Firefox headless, each run started below 20 % total CPU"]
+applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1) in a linux arm64 container; Node.js 22.23.4, 24.22.1 and 25.7.0 on macOS 26.1 arm64", "Bun 1.4.5 (JavaScriptCore) and Deno 2.9.8 (V8 15.0, tokio 1.47.1) in linux arm64 containers", "Chrome 158.0.8127.108, Edge 158.0.4370.45, Firefox 161.0.1, WebKit 625.1.21 (Playwright build 2311)", "Lab 2026-12-03: Apple M2, containers in an OrbStack VM with 8 vCPUs, one timing run at a time", "Second lab 2026-12-03: Windows 11 x64 (Intel Core i7-10750H), Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8 natively and in WSL2 containers, Chrome, Edge and Firefox headless, each run started below 20 % total CPU", "WebKit part of the second lab, 2026-12-03 18:23 to 18:47, on the same Windows 11 x64 PC: Playwright's WebKit build 2311 in a visible, focused window, each run started below 20 % total CPU"]
 last-verified: 2026-12-03
 last-updated: 2026-12-03
 tags: [event-loop, blocking, event-loop-delay, event-loop-utilization, monitorEventLoopDelay, heartbeat, cpu-profile, watchdog, inspector, nodejs, bun, deno, tokio, long-animation-frames, long-tasks, event-timing]
@@ -51,7 +51,7 @@ ranked-sources: true
 - **Native Node.js and Deno:** about 15.5 ms. Every sleep, a `setTimeout` of 1 or 10 ms and even `Atomics.wait`, lasted one 15.5 ms step, so a 1 ms heartbeat there is blind to blocks under about 16 ms: a 5 ms block read 15.8 to 20.6 ms, inside the idle ticks' own spread.
 - **Native Bun:** about 1.6 ms.
 - **Linux containers in WSL2** (Windows Subsystem for Linux 2, Docker Desktop's VM): about 1.1 ms, Deno's timers 2.1 ms.
-- **Pages:** 4.6 ms (Chrome, Edge) and 4.52 ms (Firefox), close to macOS's 4.5 and 4.06 ms.
+- **Pages:** 4.6 ms (Chrome, Edge) and 4.52 ms (Firefox), close to macOS's 4.5 and 4.06 ms. WebKit (build 2311, a visible window, measured later that day): 16 ms against 8 ms on macOS, so a 20 ms block read 32 to 47 ms there.
 
 ## Steps
 
@@ -155,7 +155,7 @@ Expected results from the lab's Phase 2 pass (ranges over 3 runs unless noted). 
 | 9 | Bun and Deno `--cpu-prof` on a 300 ms block in `checksumAll` | `checksumAll` first in 3 of 3 runs. Bun capped deltas 300.9 to 304.4 ms; Deno sum of deltas 286.2 to 299.1 ms ✅[^lab] |
 | 10 | Node.js watchdog (100 ms threshold, 1000 ms block) | stall seen 100.4 to 111.5 ms after the block began; `Debugger.paused` 20.4 to 20.8 ms later with `slowCulprit` on top, in 3 of 3 runs ✅[^lab] |
 | 11 | Deno `--inspect`, `Debugger.pause` during a 3 s block | `Debugger.paused` 0 to 2 ms after the request; top frame `checksumAll` (3 of 3) ✅[^lab] |
-| 12 | Chrome, 100 ms block in a timer callback | `longtask` 100 ms (3 of 3); LoAF `blockingDuration` 50 with script `TimerHandler:setTimeout`; timer heartbeat 100.1 to 100.3 ms (Firefox 102.54 to 103.2, WebKit 102 to 103) ✅[^lab] |
+| 12 | Chrome, 100 ms block in a timer callback | `longtask` 100 ms (3 of 3); LoAF `blockingDuration` 50 with script `TimerHandler:setTimeout`; timer heartbeat 100.1 to 100.3 ms (Firefox 102.54 to 103.2, WebKit 102 to 103) ✅[^lab]; WebKit on Windows 11 x64 (build 2311): 123 to 127 ms ✅[^lab-win] |
 
 ## Troubleshooting
 
@@ -183,7 +183,7 @@ Expected results from the lab's Phase 2 pass (ranges over 3 runs unless noted). 
 | Page: interactions look faster headless than in a window | a visible Chrome window added 20 to 48 ms of presentation ✅[^lab] ✅[^cr-winperf] | judge INP (Interaction to Next Paint) in a real window or in the field |
 | Page: a 250 ms heartbeat gap but no long task, under `scheduler.yield()` | yield continuations run before timer tasks ✅[^lab] | read it as "a timer had to wait", not "a task was long" |
 | Firefox or WebKit: no `longtask` or LoAF | not supported there ✅[^lab] | use the heartbeat, `requestAnimationFrame` gaps and Event Timing |
-| Not measured | bare-metal Linux; on Windows, WebKit, visible browser windows, CPU profiles and the watchdog; a watchdog pause during a long native call; why Deno's busy-CPU timer floor is 2.058 ms ✅[^lab] ✅[^lab-win] | measure on your own platform before relying on the floor values |
+| Not measured | bare-metal Linux; on Windows, an unfocused WebKit window, visible Chrome, Edge and Firefox windows, CPU profiles and the watchdog; a watchdog pause during a long native call; why Deno's busy-CPU timer floor is 2.058 ms ✅[^lab] ✅[^lab-win] | measure on your own platform before relying on the floor values |
 
 ## Rollback
 
@@ -205,7 +205,7 @@ Expected results from the lab's Phase 2 pass (ranges over 3 runs unless noted). 
 - In pages, use LoAF `scripts[]` for the entry point and a trace for the function; test Event Timing with trusted input only. [rule-candidate]
 
 ## Verification status
-- Verified: 119 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 120 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - [Performance measurement APIs (v24.22.1)](https://nodejs.org/docs/v24.22.1/api/perf_hooks.html) — Node.js project, 2026. Rank 1. Backs: Goal & prerequisites (ELU, `samplePerIteration`), Rollback. [^node-perfhooks]
@@ -244,7 +244,7 @@ Expected results from the lab's Phase 2 pass (ranges over 3 runs unless noted). 
   - **Snippet checks (correctness only, no timing quoted):** this doc's two snippets (`bun-deno/snippets/howto-heartbeat.mjs` in Node.js, Bun and Deno; `howto-meters.mjs` in Node.js) ran once on 2026-12-03 10:55, output in `bun-deno/snippets/check-howto.txt`.
 
   Backs: every ✅[^lab]. [^lab]
-- Lab, Windows: `research/javascript/event-loop-blocking/windows/` (`RESULTS.md`, `pass.ps1`, `pass.log`, ported tools in `tools/`, raw outputs in `node/`, `bun-deno/` and `browser/` as `out.tar.gz`), second lab of 2026-12-03 14:17 to 15:28 on Windows 11 Pro x64 (Intel Core i7-10750H, 12 logical CPUs): Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8 natively and in Docker Desktop's WSL2 VM (linux amd64); Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless. One run at a time, 3 runs per case, each started below 20 % total CPU; all runs exit 0. Rank 1. Primary measurement. Backs: every ✅[^lab-win]. [^lab-win]
+- Lab, Windows: `research/javascript/event-loop-blocking/windows/` (`RESULTS.md`, `pass.ps1`, `pass.log`, ported tools in `tools/`, raw outputs in `node/`, `bun-deno/` and `browser/` as `out.tar.gz`), second lab of 2026-12-03 14:17 to 15:28 on Windows 11 Pro x64 (Intel Core i7-10750H, 12 logical CPUs): Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8 natively and in Docker Desktop's WSL2 VM (linux amd64); Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless. One run at a time, 3 runs per case, each started below 20 % total CPU; all runs exit 0. WebKit part, 18:23 to 18:47: Playwright's WebKit build 2311 (playwright-core 1.61.1) in a visible, focused window, 12 runs for this doc, all exit 0, each started below 20 % total CPU (§9 of `RESULTS.md`). Rank 1. Primary measurement. Backs: every ✅[^lab-win]. [^lab-win]
 - `knowledge/js-runtime/event-loop-blocking/measuring-event-loop-blocking-deep-dive.md` — the deep dive this doc was synthesized from: every calibration table, source line and snippet, with Phase 1 values on record.
 
 ## Related
