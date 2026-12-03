@@ -1,0 +1,161 @@
+$ java -version
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+exit=0
+
+$ javac -version
+javac 25.0.5.1
+exit=0
+
+$ javac --release 21 -Xlint:all -d classes <src>/UpgradeLab.java
+<src>\UpgradeLab.java:117: warning: [removal] getSecurityManager() in System has been deprecated and marked for removal
+    System.out.println("sm getSecurityManager()=" + (System.getSecurityManager() == null ? "null" : System.getSecurityManager().getClass().getName()));
+                                                           ^
+<src>\UpgradeLab.java:117: warning: [removal] getSecurityManager() in System has been deprecated and marked for removal
+    System.out.println("sm getSecurityManager()=" + (System.getSecurityManager() == null ? "null" : System.getSecurityManager().getClass().getName()));
+                                                                                                          ^
+<src>\UpgradeLab.java:119: warning: [removal] AccessController in java.security has been deprecated and marked for removal
+      String r = AccessController.doPrivileged((PrivilegedAction<String>) () -> "action ran");
+                 ^
+<src>\UpgradeLab.java:123: warning: [removal] SecurityManager in java.lang has been deprecated and marked for removal
+      System.setSecurityManager(new SecurityManager());
+                                    ^
+<src>\UpgradeLab.java:123: warning: [removal] setSecurityManager(SecurityManager) in System has been deprecated and marked for removal
+      System.setSecurityManager(new SecurityManager());
+            ^
+<src>\UpgradeLab.java:124: warning: [removal] getSecurityManager() in System has been deprecated and marked for removal
+      System.out.println("sm setSecurityManager installed " + System.getSecurityManager().getClass().getName());
+                                                                    ^
+<src>\UpgradeLab.java:144: warning: [removal] AccessController in java.security has been deprecated and marked for removal
+        Subject g = Subject.getSubject(AccessController.getContext());
+                                       ^
+<src>\UpgradeLab.java:144: warning: [removal] getSubject(AccessControlContext) in Subject has been deprecated and marked for removal
+        Subject g = Subject.getSubject(AccessController.getContext());
+                           ^
+<src>\UpgradeLab.java:143: warning: [removal] <T>doAs(Subject,PrivilegedAction<T>) in Subject has been deprecated and marked for removal
+      String viaGet = Subject.doAs(s, (PrivilegedAction<String>) () -> {
+                             ^
+  where T is a type-variable:
+    T extends Object declared in method <T>doAs(Subject,PrivilegedAction<T>)
+<src>\UpgradeLab.java:152: warning: Unsafe is internal proprietary API and may be removed in a future release
+    Field f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+                      ^
+<src>\UpgradeLab.java:154: warning: Unsafe is internal proprietary API and may be removed in a future release
+    sun.misc.Unsafe u = (sun.misc.Unsafe) f.get(null);
+            ^
+<src>\UpgradeLab.java:154: warning: Unsafe is internal proprietary API and may be removed in a future release
+    sun.misc.Unsafe u = (sun.misc.Unsafe) f.get(null);
+                                 ^
+<src>\UpgradeLab.java:322: warning: [serial] serializable class LabException has no definition of serialVersionUID
+  static class LabException extends Exception {
+         ^
+13 warnings
+exit=0
+
+$ javac --release 25 -Xlint:removal -d classes-own <src>/UpgradeLab.java
+<src>\UpgradeLab.java:117: warning: [removal] getSecurityManager() in System has been deprecated and marked for removal
+    System.out.println("sm getSecurityManager()=" + (System.getSecurityManager() == null ? "null" : System.getSecurityManager().getClass().getName()));
+                                                           ^
+<src>\UpgradeLab.java:117: warning: [removal] getSecurityManager() in System has been deprecated and marked for removal
+    System.out.println("sm getSecurityManager()=" + (System.getSecurityManager() == null ? "null" : System.getSecurityManager().getClass().getName()));
+                                                                                                          ^
+<src>\UpgradeLab.java:119: warning: [removal] AccessController in java.security has been deprecated and marked for removal
+      String r = AccessController.doPrivileged((PrivilegedAction<String>) () -> "action ran");
+                 ^
+<src>\UpgradeLab.java:123: warning: [removal] SecurityManager in java.lang has been deprecated and marked for removal
+      System.setSecurityManager(new SecurityManager());
+                                    ^
+<src>\UpgradeLab.java:123: warning: [removal] setSecurityManager(SecurityManager) in System has been deprecated and marked for removal
+      System.setSecurityManager(new SecurityManager());
+            ^
+<src>\UpgradeLab.java:124: warning: [removal] getSecurityManager() in System has been deprecated and marked for removal
+      System.out.println("sm setSecurityManager installed " + System.getSecurityManager().getClass().getName());
+                                                                    ^
+<src>\UpgradeLab.java:144: warning: [removal] AccessController in java.security has been deprecated and marked for removal
+        Subject g = Subject.getSubject(AccessController.getContext());
+                                       ^
+<src>\UpgradeLab.java:144: warning: [removal] getSubject(AccessControlContext) in Subject has been deprecated and marked for removal
+        Subject g = Subject.getSubject(AccessController.getContext());
+                           ^
+<src>\UpgradeLab.java:143: warning: [removal] <T>doAs(Subject,PrivilegedAction<T>) in Subject has been deprecated and marked for removal
+      String viaGet = Subject.doAs(s, (PrivilegedAction<String>) () -> {
+                             ^
+  where T is a type-variable:
+    T extends Object declared in method <T>doAs(Subject,PrivilegedAction<T>)
+<src>\UpgradeLab.java:152: warning: Unsafe is internal proprietary API and may be removed in a future release
+    Field f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+                      ^
+<src>\UpgradeLab.java:154: warning: Unsafe is internal proprietary API and may be removed in a future release
+    sun.misc.Unsafe u = (sun.misc.Unsafe) f.get(null);
+            ^
+<src>\UpgradeLab.java:154: warning: Unsafe is internal proprietary API and may be removed in a future release
+    sun.misc.Unsafe u = (sun.misc.Unsafe) f.get(null);
+                                 ^
+<src>\UpgradeLab.java:156: warning: [removal] allocateMemory(long) in Unsafe has been deprecated and marked for removal
+      long a = u.allocateMemory(8);
+                ^
+<src>\UpgradeLab.java:157: warning: [removal] putLong(long,long) in Unsafe has been deprecated and marked for removal
+      u.putLong(a, 42L);
+       ^
+<src>\UpgradeLab.java:158: warning: [removal] getLong(long) in Unsafe has been deprecated and marked for removal
+      System.out.println("unsafe allocateMemory/putLong/getLong read back " + u.getLong(a));
+                                                                               ^
+<src>\UpgradeLab.java:159: warning: [removal] freeMemory(long) in Unsafe has been deprecated and marked for removal
+      u.freeMemory(a);
+       ^
+<src>\UpgradeLab.java:272: error: cannot find symbol
+    try { th.suspend(); System.out.println("removed Thread.suspend() returned"); } catch (Throwable t) { System.out.println("removed Thread.suspend() threw " + err(t)); }
+            ^
+  symbol:   method suspend()
+  location: variable th of type Thread
+<src>\UpgradeLab.java:273: error: cannot find symbol
+    try { th.resume(); System.out.println("removed Thread.resume() returned"); } catch (Throwable t) { System.out.println("removed Thread.resume() threw " + err(t)); }
+            ^
+  symbol:   method resume()
+  location: variable th of type Thread
+<src>\UpgradeLab.java:274: error: cannot find symbol
+    try { System.out.println("removed Thread.countStackFrames() returned " + th.countStackFrames()); } catch (Throwable t) { System.out.println("removed Thread.countStackFrames() threw " + err(t)); }
+                                                                               ^
+  symbol:   method countStackFrames()
+  location: variable th of type Thread
+<src>\UpgradeLab.java:275: error: cannot find symbol
+    try { new ThreadGroup("empty").stop(); System.out.println("removed ThreadGroup.stop() on an empty group returned"); } catch (Throwable t) { System.out.println("removed ThreadGroup.stop() threw " + err(t)); }
+                                  ^
+  symbol:   method stop()
+  location: class ThreadGroup
+4 errors
+16 warnings
+exit=1
+
+$ java -cp classes UpgradeLab env
+env java.runtime.version=25.0.5.1+2-LTS
+env os=Windows 11 amd64
+env availableProcessors=12 maxMemory=8535408640 totalMemorySize=34136264704
+env gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+env file.encoding=UTF-8
+env native.encoding=Cp1252
+env stdout.encoding=Cp1252
+env stdin.encoding=cp437
+env sun.jnu.encoding=Cp1252
+env OperatingSystemMXBean.getCpuLoad() returned a value >= 0
+exit=0
+
+$ ls <jdk>
+NOTICE
+bin
+conf
+include
+legal
+lib
+release
+exit=0
+
+$ ls <jdk>/bin/server
+classes.jsa
+classes_coh.jsa
+classes_nocoops.jsa
+classes_nocoops_coh.jsa
+jvm.dll
+exit=0
+

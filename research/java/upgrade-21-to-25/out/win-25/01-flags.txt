@@ -1,0 +1,162 @@
+$ java -Xshare:auto -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -Djava.security.manager=allow -cp classes UpgradeLab noop
+Error occurred during initialization of VM
+java.lang.Error: A command line option has attempted to allow or enable the Security Manager. Enabling a Security Manager is not supported.
+	at java.lang.System.initPhase3(java.base@25.0.5.1/System.java:1970)
+
+exit=1
+
+$ java -Djava.security.manager -cp classes UpgradeLab noop
+Error occurred during initialization of VM
+java.lang.Error: A command line option has attempted to allow or enable the Security Manager. Enabling a Security Manager is not supported.
+	at java.lang.System.initPhase3(java.base@25.0.5.1/System.java:1970)
+
+exit=1
+
+$ java -Djava.security.manager=disallow -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:+UseZGC -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[ZGC Minor Cycles, ZGC Minor Pauses, ZGC Major Cycles, ZGC Major Pauses]
+exit=0
+
+$ java -XX:+UseZGC -XX:+ZGenerational -cp classes UpgradeLab noop
+OpenJDK 64-Bit Server VM warning: Ignoring option ZGenerational; support was removed in 24.0
+noop ok: Dec 3, 2026 gc=[ZGC Minor Cycles, ZGC Minor Pauses, ZGC Major Cycles, ZGC Major Pauses]
+exit=0
+
+$ java -XX:+UseZGC -XX:-ZGenerational -cp classes UpgradeLab noop
+OpenJDK 64-Bit Server VM warning: Ignoring option ZGenerational; support was removed in 24.0
+noop ok: Dec 3, 2026 gc=[ZGC Minor Cycles, ZGC Minor Pauses, ZGC Major Cycles, ZGC Major Pauses]
+exit=0
+
+$ java -XX:+UseShenandoahGC -XX:ShenandoahGCMode=generational -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[Shenandoah Pauses, Shenandoah Cycles]
+exit=0
+
+$ java -XX:+UseCompactObjectHeaders -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:+UnlockExperimentalVMOptions -XX:+UseCompactObjectHeaders -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:AOTCache=missing.aot -cp classes UpgradeLab noop
+[0.028s][error][aot] An error has occurred while processing the AOT cache. Run with -Xlog:aot for details.
+[0.028s][error][aot] Loading static archive failed.
+[0.028s][error][aot] Unable to map shared spaces
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java --sun-misc-unsafe-memory-access=allow -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java --enable-native-access=ALL-UNNAMED -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java --illegal-native-access=allow -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -Djava.locale.providers=COMPAT -cp classes UpgradeLab noop
+Dec 03, 2026 10:16:53 AM sun.util.locale.provider.LocaleProviderAdapter <clinit>
+INFO: Invalid locale provider adapter "COMPAT" ignored.
+Dec 03, 2026 10:16:53 AM sun.util.locale.provider.LocaleProviderAdapter <clinit>
+WARNING: COMPAT locale provider has been removed
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -Djava.locale.providers=COMPAT,CLDR -cp classes UpgradeLab noop
+Dec 03, 2026 10:16:54 AM sun.util.locale.provider.LocaleProviderAdapter <clinit>
+INFO: Invalid locale provider adapter "COMPAT" ignored.
+Dec 03, 2026 10:16:54 AM sun.util.locale.provider.LocaleProviderAdapter <clinit>
+WARNING: COMPAT locale provider has been removed
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -Djdk.tracePinnedThreads=full -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java --finalization=disabled -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:+EnableDynamicAgentLoading -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:+AlwaysActAsServerClassMachine -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:+UseContainerSupport -cp classes UpgradeLab noop
+Unrecognized VM option 'UseContainerSupport'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+
+$ java -XX:-UseBiasedLocking -cp classes UpgradeLab noop
+Unrecognized VM option 'UseBiasedLocking'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+
+$ java -XX:LockingMode=2 -cp classes UpgradeLab noop
+OpenJDK 64-Bit Server VM warning: Option LockingMode was deprecated in version 24.0 and will likely be removed in a future release.
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:-UseCompressedClassPointers -cp classes UpgradeLab noop
+OpenJDK 64-Bit Server VM warning: Option UseCompressedClassPointers was deprecated in version 25.0 and will likely be removed in a future release.
+[0.028s][warning][cds] Unable to use shared archive file.
+[                    ] The saved state of UseCompressedOops and UseCompressedClassPointers is different from runtime, CDS will be disabled.
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:PerfDataSamplingInterval=100 -cp classes UpgradeLab noop
+OpenJDK 64-Bit Server VM warning: Ignoring option PerfDataSamplingInterval; support was removed in 25.0
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:+PrintGC -cp classes UpgradeLab noop
+[0.014s][warning][gc] -XX:+PrintGC is deprecated. Will use -Xlog:gc instead.
+[0.027s][info   ][gc] Using G1
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:MaxPermSize=256m -cp classes UpgradeLab noop
+Unrecognized VM option 'MaxPermSize=256m'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+
+$ java -Xverify:none -cp classes UpgradeLab noop
+OpenJDK 64-Bit Server VM warning: Options -Xverify:none and -noverify were deprecated in JDK 13 and will likely be removed in a future release.
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -Xdebug -cp classes UpgradeLab noop
+OpenJDK 64-Bit Server VM warning: Option -Xdebug was deprecated in JDK 22 and will likely be removed in a future release.
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -Xnoagent -cp classes UpgradeLab noop
+Unrecognized option: -Xnoagent
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+
+$ java -verbosegc -cp classes UpgradeLab noop
+Warning: -verbosegc option is deprecated and may be removed in a future release.
+[0.025s][info][gc] Using G1
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+

@@ -1,0 +1,42 @@
+$ javac --release 21 --enable-preview -d pv <src>/preview21/ScopedValue21.java <src>/preview21/StringTemplate21.java
+Note: Some input files use preview features of Java SE 21.
+Note: Recompile with -Xlint:preview for details.
+exit=0
+
+$ javac -d pv-own <src>/preview21/ScopedValue21.java
+<src>/preview21/ScopedValue21.java:3: error: ScopedValue is a preview API and is disabled by default.
+  static final ScopedValue<String> ID = ScopedValue.newInstance();
+               ^
+  (use --enable-preview to enable preview APIs)
+<src>/preview21/ScopedValue21.java:3: error: ScopedValue is a preview API and is disabled by default.
+  static final ScopedValue<String> ID = ScopedValue.newInstance();
+                                        ^
+  (use --enable-preview to enable preview APIs)
+<src>/preview21/ScopedValue21.java:6: error: ScopedValue is a preview API and is disabled by default.
+    ScopedValue.runWhere(ID, "req-21", () -> System.out.println("ScopedValue21 runWhere: " + ID.get()));
+    ^
+  (use --enable-preview to enable preview APIs)
+3 errors
+exit=1
+
+$ javac -d pv-own <src>/preview21/StringTemplate21.java
+<src>/preview21/StringTemplate21.java:5: error: string templates are a preview feature and are disabled by default.
+    System.out.println(STR."string template: hello \{user}");
+                           ^
+  (use --enable-preview to enable string templates)
+1 error
+exit=1
+
+$ java --enable-preview -cp pv StringTemplate21
+string template: hello ada
+exit=0
+
+$ java --enable-preview -cp pv ScopedValue21
+ScopedValue21 runWhere: req-21
+exit=0
+
+$ java -cp pv StringTemplate21
+Error: LinkageError occurred while loading main class StringTemplate21
+	java.lang.UnsupportedClassVersionError: Preview features are not enabled for StringTemplate21 (class file version 65.65535). Try running with '--enable-preview'
+exit=1
+

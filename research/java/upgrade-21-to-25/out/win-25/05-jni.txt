@@ -1,0 +1,17 @@
+$ java -cp classes UpgradeLab jni
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by UpgradeLab in an unnamed module (file:<work>/classes/)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+jni System.load(attach.dll) returned
+exit=0
+
+$ java --enable-native-access=ALL-UNNAMED -cp classes UpgradeLab jni
+jni System.load(attach.dll) returned
+exit=0
+
+$ java --illegal-native-access=deny -cp classes UpgradeLab jni
+jni System.load(attach.dll) threw java.lang.IllegalCallerException: Illegal native access from an unnamed module (file:<work>/classes/)
+exit=0
+

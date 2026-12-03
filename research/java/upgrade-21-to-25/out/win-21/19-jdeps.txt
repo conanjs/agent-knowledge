@@ -1,0 +1,31 @@
+$ jdeps --jdk-internals app.jar
+app.jar -> jdk.unsupported
+   UpgradeLab                                         -> sun.misc.Unsafe                                    JDK internal API (jdk.unsupported)
+
+Warning: JDK internal APIs are unsupported and private to JDK implementation that are
+subject to be removed or changed incompatibly and could break your application.
+Please modify your code to eliminate dependence on any JDK internal APIs.
+For the most recent update on JDK internal API replacements, please check:
+https://wiki.openjdk.org/display/JDK8/Java+Dependency+Analysis+Tool
+
+JDK Internal API                         Suggested Replacement
+----------------                         ---------------------
+sun.misc.Unsafe                          See https://openjdk.org/jeps/260
+exit=0
+
+$ jdeprscan --for-removal app.jar
+Jar file app.jar:
+class UpgradeLab$WithFinalizer overrides deprecated method java/lang/Object::finalize()V (forRemoval=true)
+class UpgradeLab uses deprecated class java/security/AccessController (forRemoval=true)
+class UpgradeLab uses deprecated class java/lang/SecurityManager (forRemoval=true)
+class UpgradeLab uses deprecated method java/lang/System::getSecurityManager()Ljava/lang/SecurityManager; (forRemoval=true)
+class UpgradeLab uses deprecated method java/lang/System::setSecurityManager(Ljava/lang/SecurityManager;)V (forRemoval=true)
+class UpgradeLab uses deprecated method java/lang/Thread::suspend()V (forRemoval=true)
+class UpgradeLab uses deprecated method java/lang/Thread::resume()V (forRemoval=true)
+class UpgradeLab uses deprecated method java/lang/Thread::countStackFrames()I (forRemoval=true)
+class UpgradeLab uses deprecated method java/lang/ThreadGroup::stop()V (forRemoval=true)
+class UpgradeLab uses deprecated method java/lang/Thread::stop()V (forRemoval=true)
+class UpgradeLab uses deprecated method java/lang/System::runFinalization()V (forRemoval=true)
+class UpgradeLab uses deprecated method javax/security/auth/Subject::getSubject(Ljava/security/AccessControlContext;)Ljavax/security/auth/Subject; (forRemoval=true)
+exit=0
+

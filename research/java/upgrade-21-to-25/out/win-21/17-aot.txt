@@ -1,0 +1,35 @@
+$ java -XX:ArchiveClassesAtExit=dyn.jsa -cp app.jar UpgradeLab work
+work sum=15491500
+exit=0
+
+$ java -XX:SharedArchiveFile=dyn.jsa -Xlog:class+load:file=dyn-load.txt -cp app.jar UpgradeLab work
+work sum=15491500
+exit=0
+
+# class-load lines for UpgradeLab from the dynamic archive run:
+[info][class,load] UpgradeLab source: shared objects file (top)
+$ java -XX:AOTCacheOutput=app.aot -cp app.jar UpgradeLab work
+Unrecognized VM option 'AOTCacheOutput=app.aot'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+
+$ java -XX:AOTCache=app.aot -XX:AOTMode=on -Xlog:class+load:file=aot-load.txt -cp app.jar UpgradeLab work
+Unrecognized VM option 'AOTCache=app.aot'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+
+# class-load lines for UpgradeLab from the AOT cache run:
+$ java -XX:AOTCache=app.aot -XX:AOTMode=on -cp classes UpgradeLab work
+Unrecognized VM option 'AOTCache=app.aot'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+
+$ java -XX:AOTCache=app.aot -cp classes UpgradeLab work
+Unrecognized VM option 'AOTCache=app.aot'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+

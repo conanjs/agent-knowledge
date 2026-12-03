@@ -1,0 +1,21 @@
+$ java -Djdk.virtualThreadScheduler.parallelism=1 -Djdk.virtualThreadScheduler.maxPoolSize=1 -Djdk.tracePinnedThreads=short -cp classes UpgradeLab pinning
+VirtualThread[#20,vt-A]/runnable@ForkJoinPool-1-worker-1 reason:MONITOR
+    UpgradeLab.lambda$pinning$4(UpgradeLab.java:192) <== monitors:1
+pinning vt-A inside synchronized: timed out after 3 s, vt-B never ran
+exit=0
+
+$ java -Djdk.virtualThreadScheduler.parallelism=1 -Djdk.virtualThreadScheduler.maxPoolSize=1 -cp classes UpgradeLab pinning-lock
+pinning vt-A holding a ReentrantLock: released by vt-B
+exit=0
+
+$ java -Djdk.virtualThreadScheduler.parallelism=1 -Djdk.virtualThreadScheduler.maxPoolSize=1 -XX:StartFlightRecording:filename=pin.jfr -cp classes UpgradeLab pinning
+[1.748s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[1.748s][info][jfr,startup] 
+[1.748s][info][jfr,startup] Use jcmd 792 JFR.dump name=1 to copy recording data to file.
+pinning vt-A inside synchronized: timed out after 3 s, vt-B never ran
+exit=0
+
+$ jfr summary pin.jfr | grep -E 'jdk.VirtualThreadPinned'
+ jdk.VirtualThreadPinned                     1            15
+exit=0
+

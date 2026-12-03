@@ -1,0 +1,16 @@
+$ java -cp classes UpgradeLab unsafe
+unsafe allocateMemory/putLong/getLong read back 42
+exit=0
+
+$ java --sun-misc-unsafe-memory-access=allow -cp classes UpgradeLab unsafe
+Unrecognized option: --sun-misc-unsafe-memory-access=allow
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+
+$ java --sun-misc-unsafe-memory-access=deny -cp classes UpgradeLab unsafe
+Unrecognized option: --sun-misc-unsafe-memory-access=deny
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+

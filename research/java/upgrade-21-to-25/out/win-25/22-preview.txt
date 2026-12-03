@@ -1,0 +1,21 @@
+$ javac --release 21 --enable-preview -d pv <src>/preview21/ScopedValue21.java <src>/preview21/StringTemplate21.java
+error: invalid source release 21 with --enable-preview
+  (preview language features are only supported for release 25)
+exit=2
+
+$ javac -d pv-own <src>/preview21/ScopedValue21.java
+<src>\preview21\ScopedValue21.java:6: error: cannot find symbol
+    ScopedValue.runWhere(ID, "req-21", () -> System.out.println("ScopedValue21 runWhere: " + ID.get()));
+               ^
+  symbol:   method runWhere(ScopedValue<String>,String,()->System[...]et()))
+  location: class ScopedValue
+1 error
+exit=1
+
+$ javac -d pv-own <src>/preview21/StringTemplate21.java
+<src>\preview21\StringTemplate21.java:5: error: illegal escape character
+    System.out.println(STR."string template: hello \{user}");
+                                                    ^
+1 error
+exit=1
+

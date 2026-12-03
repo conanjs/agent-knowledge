@@ -7,7 +7,7 @@ last-updated: 2026-12-03
 
 # Java for service engineers
 
-Start with the [decision map](decision-map.md) to pick a question, or [run the lab](service-lab.md) to see the outputs first. Docs target Java 21 without preview features and keep three kinds of evidence apart: what the specification promises, what HotSpot did in a measured run, and what PostgreSQL did. No framework, ORM or specific company system is assumed.
+Start with the [decision map](decision-map.md) to pick a question, or [run the lab](service-lab.md) to see the outputs first. Docs target Java 21 without preview features and keep three kinds of evidence apart: what the specification promises, what HotSpot did in a measured run, and what PostgreSQL did. No framework, ORM or specific company system is assumed. To move a service to Java 25, read [upgrading from JDK 21 to JDK 25](upgrading-21-to-25.md).
 
 ## Docs
 | Doc | Type | Summary | Status |
@@ -22,9 +22,11 @@ Start with the [decision map](decision-map.md) to pick a question, or [run the l
 | [troubleshooting-leaks-and-hangs.md](troubleshooting-leaks-and-hangs.md) | how-to | Classify an `OutOfMemoryError` or hang, then histograms, JFR paths to GC roots, heap dumps, NMT and the direct-buffer limit, container OOM kills (exit 137, `OOMKilled`), deadlocks vs a starved pool, virtual-thread dumps. | verified |
 | [jdbc-transactions-and-paging.md](jdbc-transactions-and-paging.md) | deep-dive | One connection per transaction, racing inserts, retry by SQLSTATE, microsecond keyset tokens, fetch-size cursors observed on the server. | verified |
 | [service-lab.md](service-lab.md) | how-to | Run every Java and JDBC check on Java 21 and PostgreSQL 18 in throwaway containers, plus the JMH benchmark. | verified |
+| [upgrading-21-to-25.md](upgrading-21-to-25.md) | deep-dive | Moving a service from JDK 21 to JDK 25, run side by side on Windows and in Linux containers: launch options that stop the JVM, the Security Manager and removed methods, new Unsafe, JNI and time-zone warnings, silent changes (executors, sockets, files, zones, locales, `jstat`, JFR), annotation processing, preview class files, CDS and AOT caches, `jlink`, and final 25 features. | verified |
 
 ## References
 - [JDK 21 Documentation](https://docs.oracle.com/en/java/javase/21/) — Oracle, Java SE 21. Backs: version and scope.
+- [JDK 25 Documentation](https://docs.oracle.com/en/java/javase/25/) — Oracle, Java SE 25. Backs: the target release of the upgrade doc.
 - [pgJDBC Documentation](https://jdbc.postgresql.org/documentation/) — pgJDBC, living. Backs: the PostgreSQL driver used in the JDBC docs.
 
 ## Related

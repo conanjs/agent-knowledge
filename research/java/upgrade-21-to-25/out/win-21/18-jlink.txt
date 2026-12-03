@@ -1,0 +1,89 @@
+$ ls <jdk>/jmods
+java.base.jmod
+java.compiler.jmod
+java.datatransfer.jmod
+java.desktop.jmod
+java.instrument.jmod
+java.logging.jmod
+java.management.jmod
+java.management.rmi.jmod
+java.naming.jmod
+java.net.http.jmod
+java.prefs.jmod
+java.rmi.jmod
+java.scripting.jmod
+java.se.jmod
+java.security.jgss.jmod
+java.security.sasl.jmod
+java.smartcardio.jmod
+java.sql.jmod
+java.sql.rowset.jmod
+java.transaction.xa.jmod
+java.xml.crypto.jmod
+java.xml.jmod
+jdk.accessibility.jmod
+jdk.attach.jmod
+jdk.charsets.jmod
+jdk.compiler.jmod
+jdk.crypto.cryptoki.jmod
+jdk.crypto.ec.jmod
+jdk.crypto.mscapi.jmod
+jdk.dynalink.jmod
+jdk.editpad.jmod
+jdk.hotspot.agent.jmod
+jdk.httpserver.jmod
+jdk.incubator.vector.jmod
+jdk.internal.ed.jmod
+jdk.internal.jvmstat.jmod
+jdk.internal.le.jmod
+jdk.internal.opt.jmod
+jdk.internal.vm.ci.jmod
+jdk.internal.vm.compiler.jmod
+jdk.internal.vm.compiler.management.jmod
+jdk.jartool.jmod
+jdk.javadoc.jmod
+jdk.jcmd.jmod
+jdk.jconsole.jmod
+jdk.jdeps.jmod
+jdk.jdi.jmod
+jdk.jdwp.agent.jmod
+jdk.jfr.jmod
+jdk.jlink.jmod
+jdk.jpackage.jmod
+jdk.jshell.jmod
+jdk.jsobject.jmod
+jdk.jstatd.jmod
+jdk.localedata.jmod
+jdk.management.agent.jmod
+jdk.management.jfr.jmod
+jdk.management.jmod
+jdk.naming.dns.jmod
+jdk.naming.rmi.jmod
+jdk.net.jmod
+jdk.nio.mapmode.jmod
+jdk.random.jmod
+jdk.sctp.jmod
+jdk.security.auth.jmod
+jdk.security.jgss.jmod
+jdk.unsupported.desktop.jmod
+jdk.unsupported.jmod
+jdk.xml.dom.jmod
+jdk.zipfs.jmod
+exit=0
+
+# jlink --help, last lines:
+  -v, --verbose                         Enable verbose tracing
+      --version                         Version information
+      @<filename>                       Read options from file
+$ jlink --add-modules java.base --output rt-base
+exit=0
+
+$ rt-base/bin/java -version
+openjdk version "21.0.13.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode)
+exit=0
+
+$ jlink --add-modules jdk.jlink --output rt-jlink
+exit=0
+

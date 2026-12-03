@@ -1,0 +1,18 @@
+$ java -cp classes UpgradeLab file f1
+file new File(""): exists=true isDirectory=true canRead=true lastModified>0=true
+file createNewFile(readonly.txt)=true setReadOnly()=true
+file delete() on the read-only file returned false; exists afterwards=true
+file createNewFile("trailing ") threw java.io.IOException: Invalid file path
+file mkdir("trailingdir ") returned false
+file directory now holds: []
+exit=0
+
+$ java -Djdk.io.File.allowDeleteReadOnlyFiles=true -cp classes UpgradeLab file f2
+file new File(""): exists=true isDirectory=true canRead=true lastModified>0=true
+file createNewFile(readonly.txt)=true setReadOnly()=true
+file delete() on the read-only file returned true; exists afterwards=false
+file createNewFile("trailing ") threw java.io.IOException: Invalid file path
+file mkdir("trailingdir ") returned false
+file directory now holds: []
+exit=0
+
