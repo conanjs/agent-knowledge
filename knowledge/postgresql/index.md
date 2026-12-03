@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: postgresql
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 ---
 
 # PostgreSQL
@@ -25,6 +25,8 @@ PostgreSQL for people who write and run applications: from the shape of one SQL 
 | [operations-and-migrations.md](operations-and-migrations.md) | deep-dive | Pool budgets, timeouts, roles, row-level security, migrations on a live system, vacuum, monitoring and upgrades. | verified |
 | [specialist-sql.md](specialist-sql.md) | deep-dive | Ranges and exclusion, graphs with cycles, text search, partitioning, materialized views, functions, triggers and foreign tables. | verified |
 | [statement-transition-tables.md](statement-transition-tables.md) | deep-dive | Summarise one UPDATE with a statement-level trigger and transition tables: two rows, zero rows, unchanged values and savepoint rollback, run on 18.7. | verified |
+| [pipelining-and-round-trips.md](pipelining-and-round-trips.md) | concept | Pipeline mode: one round trip for many statements, Sync points and implicit transactions, what commits after an error, and why a `COMMIT` counts only when its result arrives; measured on 18.7 with psycopg 3.2.6. | verified |
+| [pipelining-deep-dive.md](pipelining-deep-dive.md) | deep-dive | The extended query messages, eleven measured pipeline cases (implicit, explicit, mixed, `CREATE DATABASE`, an unread `COMMIT`, psycopg's API) and the restrictions of pipeline mode, on 18.7. | draft |
 | [reproduce-lab.md](reproduce-lab.md) | how-to | Run the PostgreSQL 18.3/19.0 lab from pinned images, read the pass and fail results, and know the limits of what was measured. | verified |
 
 ## References
