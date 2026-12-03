@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: python
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 ---
 
 # Python, the language
@@ -14,6 +14,8 @@ The Python language and its standard library, from the basics to the internals, 
 |---|---|---|---|
 | [learning-path.md](learning-path.md) | reference | Ten stages with an exercise and a self-check each, plus a map of every Python Tutorial chapter to the doc that covers it and the topics not covered yet | verified |
 | [python-lab-setup.md](python-lab-setup.md) | how-to | Install CPython 3.15.2 and the free-threaded `python3.15t` with Homebrew, run probes with `python3.15 -I`, and use the `python:3.15.2-slim` container for `pip` (the bottles' `pyexpat` fails on macOS 26.1) | verified |
+| [python-versions-and-support.md](python-versions-and-support.md) | reference | Status of every CPython branch on 2026-12-04 (3.15 and 3.14 bugfix; 3.13, 3.12, 3.11 security; 3.10 end-of-life), the five phases of PEP 602, and the headline features of 3.12 to 3.15 | draft |
+| [python-versions-and-support-deep-dive.md](python-versions-and-support-deep-dive.md) | deep-dive | How the yearly release calendar works, the bugfix-to-security dates worked out, the 3.13 switch to two years of bug fixes, and where the local 3.12.7, 3.13.0 and Ubuntu 3.12.3 interpreters sit | draft |
 
 ## Subtopics
 | Subtopic | Summary |

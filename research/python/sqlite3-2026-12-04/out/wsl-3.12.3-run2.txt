@@ -1,0 +1,50 @@
+$ python3 -I -VV
+Python 3.12.3 (main, Jul 15 2026, 23:46:41) [GCC 13.3.0]
+$ python3 -I probe_sqlite3.py
+S00 3.12.3 (main, Jul 15 2026, 23:46:41) [GCC 13.3.0]
+S00 sqlite_version 3.45.1 threadsafety 3 paramstyle qmark
+S00 has module attr 'version' True LEGACY_TRANSACTION_CONTROL -1
+/mnt/d/Company/ak-wt/docs-b3/research/python/sqlite3-2026-12-04/probe_sqlite3.py:51: DeprecationWarning: version is deprecated and will be removed in Python 3.14
+  p("S00", "has module attr 'version'", hasattr(sqlite3, "version"),
+S01 autocommit -1 isolation_level '' in_transaction False row_factory None
+S02 after CREATE TABLE in_transaction False
+S02 after SELECT in_transaction False
+S02 after INSERT in_transaction True
+S02 other connection sees rows before commit 0
+S02 rows after close without commit 0
+S03 after executescript in_transaction False rows seen by other connection 1
+S04 right after connect in_transaction True
+S04 after commit in_transaction True
+S04 rows after close without commit 0
+S05 after INSERT in_transaction False rows seen by other connection 1
+S05 rows after rollback() 1
+S05 explicit BEGIN then commit(): in_transaction True rows seen 1
+S05 after SQL COMMIT rows seen 2
+S06 isolation_level None after INSERT in_transaction False rows seen 1
+S07 legacy after clean with: rows seen 1
+S07 legacy after with that raised: rows seen 1 connection still usable 1
+S07 False after clean with: rows seen 1
+S07 False after with that raised: rows seen 1 connection still usable 1
+S08 qmark ok ('ok', 1, [])
+S08 qmark too few ('ProgrammingError: Incorrect number of bindings supplied. The current statement uses 2, and there are 1 supplied.', [])
+S08 named with dict ('ok', 1, [])
+S08 named with sequence ('ok', 1, ["DeprecationWarning: Binding 1 (':a') is a named parameter, but you supplied a sequence which requires nameless (qmark) placeholders. Starting with Python 3.14 an sqlite3.ProgrammingError will be raised.", "DeprecationWarning: Binding 2 (':b') is a named parameter, but you supplied a sequence which requires nameless (qmark) placeholders. Starting with Python 3.14 an sqlite3.ProgrammingError will be raised."])
+S08 numeric ?1 style ('ok', (7, 7), ["DeprecationWarning: Binding 1 ('?1') is a named parameter, but you supplied a sequence which requires nameless (qmark) placeholders. Starting with Python 3.14 an sqlite3.ProgrammingError will be raised."])
+S08 string formatting injection demo 3 vs placeholder 0
+S08 executemany rowcount 2
+S09 default row ('a', 1.5)
+S09 Row type Row keys ['Name', 'radius'] r['RADIUS'] 1.5 r[0] a tuple(r) ('a', 1.5) dict(r) {'Name': 'a', 'radius': 1.5}
+S09 cursor made before assignment returns ('a', 1.5)
+S09 dict factory {'Name': 'a', 'radius': 1.5}
+S10 insert date/datetime with default adapters ('ok', 1, ['DeprecationWarning: The default date adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes', 'DeprecationWarning: The default datetime adapter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes'])
+S10 read back with PARSE_DECLTYPES ('ok', (datetime.date(2026, 12, 4), datetime.datetime(2026, 12, 4, 9, 30)), ['DeprecationWarning: The default date converter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes', 'DeprecationWarning: The default timestamp converter is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes'])
+S10 read back without detect_types ('2026-12-04',)
+S11 declared type point (Point(1.0, 2.0),) converter got bytes
+S11 undeclared column stored as ('3;4',)
+S11 colname [point] (Point(3.0, 4.0),)
+S12 other thread, check_same_thread default ('ProgrammingError: SQLite objects created in a thread can only be used in that same thread. The object was created in thread id 136061917421696 and this is thread id 136061909276352.', [])
+S12 other thread, check_same_thread=False ('ok', (1,), [])
+S13 warnings when an unclosed connection is deleted []
+S14 connect(':memory:', 5.0) ('ok', None, [])
+S15 sqlite3.version ('ok', '2.6.0', ['DeprecationWarning: version is deprecated and will be removed in Python 3.14'])
+S16 after closing(): execute ('ProgrammingError: Cannot operate on a closed database.', [])
