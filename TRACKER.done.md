@@ -4,6 +4,22 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-91 dotnet: re-run timing claims on a quiet macOS arm64 machine
+- status: done
+- priority: low
+- next: Native Windows x64 rows recorded 2026-12-03 for the BenchmarkDotNet suite (best-practices/performance-strings-and-collections.md) and the signaling, expression-trees and SIMD probes. Still open: re-run the same suite and probes on the M2 at a load average below 2 and update the M2 ranges
+- from: 2026-12-01 · 2026-12-01 · f4a6c0b
+- updated: 2026-12-03
+- closed: 2026-12-03 · quiet M2 re-run 2026-12-03 (load below 2, rebuilt probes from the Windows lab, runtime 10.0.15): values added beside the first M2 column in the four docs; lab research/dotnet/m2-timing-2026-12-03/
+
+### T-59 Cross-engine checks: Safari itself, and bytes on SpiderMonkey
+- status: done
+- next: DONE on 2026-11-28: bytes, closures and slices on SpiderMonkey, measured in the SpiderMonkey shell of Firefox 161.0 (downloaded from Mozilla's archive with V's OK, checksum checked, run in a container): part 4.34 of knowledge/js-runtime/v8-rules-on-spidermonkey-and-javascriptcore-deep-dive.md. LEFT: Safari itself. One attempt on 2026-11-28 with V's permission (open -a Safari on a local test page): Safari did not start on V's work Mac, and it does not exist for Linux, so no container can run it. On a Mac where Safari opens: serve each check's script from 127.0.0.1 as the doc's section 2.3 describes, open it in Safari, and compare with the JSC-mac and JSC-page columns.
+- from: 2026-11-28
+- updated: 2026-11-28
+- closed: 2026-12-03 · SpiderMonkey part done 2026-11-28; Safari itself dropped per V 2026-12-03: Safari does not open on the work Mac and the JSC-mac and JSC-page columns already cover JavaScriptCore
+- note: Safari's CFBundleVersion on this Mac is 21622.2.11.11.9, the same number as the JavaScriptCore framework that the jsc shell runs.
+
 ### T-171 Event-loop blocking: WebKit over HTTPS and a 1 GiB WebKit download
 - status: done
 - next: WebKit can trust the lab certificate only through the macOS keychain or Playwright's blanket ignoreHTTPSErrors (ruled out); with V's OK to add the throwaway cert to a test keychain, run download-browser/pass-extra-webkit.sh with --https for arrayBuffer and reader-discard 256M, plus the 1 GiB browser-saved download, then add the values to downloads-and-the-main-thread-deep-dive.md
