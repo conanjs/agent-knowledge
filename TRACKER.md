@@ -389,3 +389,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - priority: low
 - next: On Windows 11 native, run research/dotnet/processes-2026-12-03/proc.cs's argument-quoting and redirection sections (the doc knowledge/dotnet/io/processes-and-signals.md documents signals and exit codes for macOS and Linux only); add the Windows rows and outputs next to the Unix ones
 - from: 2026-12-03
+
+### T-186 Python on Windows: explain the build differences behind max(), str.count and s += p
+- status: open
+- priority: low
+- next: From T-159's quiet pass (research/python/best-practices-lab/t159-quiet-2026-12-03/): find which python.org build difference makes max() about twice as fast as the Linux image (native Linux host, or profile or disassemble both builds); disassemble count_char_no_maxcount in python315.dll to see whether the loop is vectorized; explain the slow Windows CRT realloc for a block growing 10 bytes per call and the slower ''.join in the container; explain why the max() loop slows with mimalloc and malloc; time min(), sum(), any(), all(); optionally cite the PYTHONMALLOC result in item 9 of knowledge/python/runtime/memory-management-and-garbage-collection.md
+- from: 2026-12-03
