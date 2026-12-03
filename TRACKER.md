@@ -36,22 +36,10 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: With V's OK to push, run a one-off workflow on a throwaway branch (oven-sh/setup-bun, bun test with one failing test and one load error) and record how the ::error lines Bun prints under GITHUB_ACTIONS=true render as annotations; update knowledge/bun/testing/test-config-coverage-reporters.md, then delete the branch
 - from: 2026-11-25
 
-### T-30 Bun docs: version-history checks that need more Bun images
-- status: open
-- priority: low
-- next: With V's OK to pull oven/bun:1.3.0, 1.3.2, 1.3.5, 1.3.10 and 1.3.11 (about 87 MB each), check the claims still cited only to release notes: the isolated-linker default by configVersion (1.3.0, 1.3.2), default trust only for npm packages and YAML 1.2 (1.3.5), the emitDecoratorMetadata change (1.3.11); files: knowledge/bun/package-manager/linkers-hoisted-and-isolated.md, lifecycle-scripts-and-supply-chain.md, fundamentals/module-resolution-and-loaders.md, running-code-and-transpilation.md
-- from: 2026-11-25
-
 ### T-31 Bun docs: static-route speed with a real load generator
 - status: open
 - priority: low
 - next: With V's OK to pull a load generator image (oha or wrk), rerun the 'static routes are at least 15% faster' check in knowledge/bun/http-and-networking/bun-serve.md with the client in its own container on its own CPUs (docker --cpuset-cpus), median of 5 or more; the in-container fetch client was the bottleneck (ratios 1.06 and 0.89)
-- from: 2026-11-25
-
-### T-32 Bun docs: canary DOM test environment with happy-dom and jsdom
-- status: open
-- priority: low
-- next: In oven/bun:canary (1.4.6-canary.1 or later), bun add -d happy-dom jsdom, then check that [test] environment, --environment and the @vitest-environment comment give tests a document; update knowledge/bun/testing/bun-test-runner.md and test-config-coverage-reporters.md (only 'the key is read' is verified now)
 - from: 2026-11-25
 
 ### T-33 Bun docs: checks that need a person at the screen

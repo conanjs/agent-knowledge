@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: bun/package-manager
 status: verified
-applies-to: ["Bun 1.4.5", "Bun 1.1.45 and 1.3.14 (history of the trust rules, ignoreScripts and minimumReleaseAge)", "esbuild 0.28.2 (native-binary linking)", "Node.js 24.22.1 (ran the Bun-installed esbuild)"]
-last-verified: 2026-11-25
-last-updated: 2026-11-25
+applies-to: ["Bun 1.4.5", "Bun 1.1.45 and 1.3.14 (history of the trust rules, ignoreScripts and minimumReleaseAge)", "Bun 1.3.0, 1.3.2 and 1.3.5 on linux/amd64 (history of the trust rules and ignoreScripts)", "esbuild 0.28.2 (native-binary linking)", "Node.js 24.22.1 (ran the Bun-installed esbuild)"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [bun, supply-chain, security, lifecycle-scripts, postinstall, trusteddependencies, bun-pm-trust, security-scanner, minimum-release-age, bun-audit, bun-why]
 ---
 
@@ -27,7 +27,7 @@ A *lifecycle script* is a shell command in a package's `package.json` `scripts` 
 | Threat | Control | Where |
 |---|---|---|
 | A dependency's install script runs malware | Dependency scripts blocked by default ✅[^1] ✅[^lab] | Built in; allow with `trustedDependencies` in `package.json` |
-| A `git:`, `github:` or `file:` package named like a trusted one (for example `esbuild`) | The default list trusts npm-registry packages only ✅[^1] ✅[^lab] | Built in since Bun 1.3.5 ✅[^10]; lab: Bun 1.1.45 ran the `postinstall` of a `file:` package named `esbuild`, 1.3.14 and 1.4.5 blocked it ✅[^lab] |
+| A `git:`, `github:` or `file:` package named like a trusted one (for example `esbuild`) | The default list trusts npm-registry packages only ✅[^1] ✅[^lab] | Built in since Bun 1.3.5 ✅[^10]; lab: Bun 1.1.45 ran the `postinstall` of a `file:` package named `esbuild`, 1.3.14 and 1.4.5 blocked it ✅[^lab]; 1.3.0 and 1.3.2 ran it (`Blocked 1 postinstall`, the other package), 1.3.5 blocked it (`Blocked 2 postinstalls`) ✅[^vlab] |
 | Even trusted or root scripts must not run (a locked-down CI job) | `--ignore-scripts`, `install.ignoreScripts`, `ignore-scripts=true` in `.npmrc`, `NPM_CONFIG_IGNORE_SCRIPTS=true` ✅[^1] ✅[^lab] | Command line, `bunfig.toml`, `.npmrc` or environment |
 | A known-malicious or policy-violating package enters the tree | Security scanner returns a `fatal` advisory ✅[^4] ✅[^lab] | `[install.security] scanner` in `bunfig.toml` |
 | A just-published hijacked version | `minimumReleaseAge` ✅[^2] ✅[^lab] | `[install]` in `bunfig.toml` or `--minimum-release-age` |
@@ -61,7 +61,7 @@ scripts: project's own ───────────────────
 2. **Security scanner (local):** Bun calls `scan({ packages })` with every package it is about to install, transitive ones included, each with `name`, `version`, `requestedRange` and `tarball`; workspace packages are left out ✅[^4] ✅[^9]. In the lab the call came after the download and no `node_modules` was created when it returned a `fatal` advisory ✅[^lab]. A scanner that logged its input got four entries such as `{"name":"chain-b","version":"1.0.0","requestedRange":"^1.0.0","tarball":"http://pm-fake:4874/lc/chain-b/-/chain-b-1.0.0.tgz"}`, for the two direct and two transitive registry packages, and none for the workspace `w` ✅[^lab].
 3. **`bun install` (local):** links the packages.
 4. **Lifecycle scripts (local):** the root package's own scripts run ✅[^1] ✅[^lab]. A dependency's scripts run only if all of these hold ✅[^1] ✅[^10] ✅[^lab]:
-   - it is not in the root `package.json` `ignoreScripts` list (an array of package names, Bun 1.3.2+; lab: Bun 1.1.45 ignored the field and ran a trusted package listed in it, 1.3.14 skipped that package);
+   - it is not in the root `package.json` `ignoreScripts` list (an array of package names, Bun 1.3.2+; lab: Bun 1.1.45 ignored the field and ran a trusted package listed in it, 1.3.14 skipped that package; on 2026-12-03, 1.3.0 ran it and 1.3.2 skipped it ✅[^vlab]);
    - its exact name is in `trustedDependencies`, or `trustedDependencies` is absent and the name is on the default list *and* the package came from the npm registry;
    - `--ignore-scripts` (or one of its config forms) is not set.
    Scripts run in parallel, at most twice the CPU count at once by default (`--concurrent-scripts`) ✅[^2]. Lab, 24 trusted `file:` packages whose `postinstall` sleeps 1 second, 8 CPUs, two runs each: at most 16 ran at once by default, 3 with `--concurrent-scripts 3`, 5 with `concurrentScripts = 5` in `bunfig.toml` ✅[^lab].
@@ -155,9 +155,10 @@ A project with two local dependencies that each have a `postinstall`, one of the
 - Use `bun pm diff <pkg>` before `bun update <pkg>` on a security-sensitive dependency.
 
 ## Verification status
-- Verified: 127 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-25
+- Verified: 129 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
+- Version lab, 2026-12-03 — Windows 11 x64 (Smart App Control off), Docker Desktop 29.9.2, linux/amd64 containers with no network: `oven/bun:1.3.0` (`1.3.0+b0a6feca5`, `sha256:00cccad6e9c66bbacc250851f689168606aaea551ac473e908bbcf00a5645025`), `oven/bun:1.3.2` (`1.3.2+b131639cc`, `sha256:30b6593d5646d1d695ed0c68c76ed370de538f5f49c34ed565386fd455bf6194`), `oven/bun:1.3.5` (`1.3.5+1e86cebd7`, `sha256:e90cdbaf9ccdb3d4bd693aa335c3310a6004286a880f62f79b18f9b1312a8ec3`) and `oven/bun:1.4.5` (`1.4.5+a7733435c`, `sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18`); one shell script ran unchanged in each, with two `file:` packages, `hooked` and `esbuild`, whose `postinstall` writes a marker file. [^vlab]
 - `linux/lab-setup.md` — the Bun 1.4.5 lab (`oven/bun:1.4.5` image, arm64) where every ✅[^lab] behaviour ran on 2026-11-24 and 2026-11-25; `oven/bun:1.1.45` (`1.1.45+196621f25`) and `oven/bun:1.3.14` (`1.3.14+0d9b296af`) for the history rows (the 1.3.14 alias run against the same kind of fake registry); `esbuild@0.28.2` from npm, and `node:24.22.1-bookworm-slim` to run the Bun-installed `esbuild` with Node.js; the scanner was a local `scanner.ts` and the audited project pinned `lodash@4.17.20` and `ms@0.7.0`; made-up packages (crafted publish times, a `postinstall`, dependency chains) came from a small Bun script serving a fake registry on a private Docker network, and the global-store run used `verdaccio/verdaccio:6` (6.11.3) as an npm proxy. [^lab]
 - [Lifecycle scripts](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/pm/lifecycle.mdx) — Bun documentation source at tag `bun-v1.4.5`, 2026. Backs: blocked dependency scripts, `trustedDependencies` modes, npm-only default list, lockfile record, frozen behaviour, aliases, `--ignore-scripts` forms, script environment. [^1]
 - [bun install](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/pm/cli/install.mdx) — Bun documentation source at tag `bun-v1.4.5`, 2026. Backs: minimum release age rules and units, excludes, stability check, `--concurrent-scripts`, native-dependency optimisation. [^2]
