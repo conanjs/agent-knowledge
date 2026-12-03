@@ -390,9 +390,11 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-03
 
 ### T-182 EF Core on SQL Server: rowversion and the migration lock
-- status: open
-- next: Needs V's OK for the SQL Server container image licence first; then run the T-175 probes against SQL Server and add the results next to the PostgreSQL ones in knowledge/ef-core/
+- status: waiting
+- next: V accepted the SQL Server 2025 Developer image licence on 2026-12-03 (image pulled: mcr.microsoft.com/mssql/server:2025-latest@sha256:05644dad1266ca3d445d1e8f6d2ebb9a6a03df9a39376e0f7b48917356dca9d9). Blocked on two more non-OSI licences that restore pulls in through Microsoft.EntityFrameworkCore.SqlServer 10.0.15 -> Microsoft.Data.SqlClient 6.1.7: Microsoft.Data.SqlClient.SNI.runtime 6.0.3 (Microsoft Software License Terms, develop and test use, requireLicenseAcceptance) and, via Microsoft.Identity.Client.Broker 4.84.2, Microsoft.Identity.Client.NativeInterop 0.20.6 (Microsoft Software License Terms). With V's OK, run the T-175 probes against SQL Server in worktree D:\Company\ak-wt\b4-t182 (branch kb/b4-t182-sqlserver)
+- waiting-on: V
 - from: 2026-12-03
+- updated: 2026-12-03
 
 ### T-183 dotnet: HttpClient slow-DNS run in a Windows container, after reinstalling Docker Desktop for all users
 - status: waiting
