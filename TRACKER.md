@@ -580,11 +580,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Line 16 says "26 go fix modernizers"; line 53 should say that `-s` implies `-w`.
 - from: 2026-12-03
 
-### T-167 Event-loop blocking: re-run the Firefox download cases on a quiet machine
-- status: open
-- next: From research/javascript/event-loop-blocking, run the Firefox lines of download-browser/pass.sh (tools/resume-list.sh output filtered to firefox, or the 41 firefox-* lines) at night with the screen unlocked and LOAD_WAIT=120, into a separate out folder; then add the re-run values beside the first ones (29 of 41 first runs missed the load gate, load up to 15.3) in knowledge/js-runtime/event-loop-blocking/downloads-and-the-main-thread-deep-dive.md and its derived doc
-- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-105 on its branch)
-
 ### T-168 Event-loop blocking: the cases left on Windows (windowed browsers, HTTPS/gzip/large bodies, traces)
 - status: open
 - next: WebKit on Windows done 2026-12-03 (Playwright 1.61.1, build 2311; RESULTS.md section 9) and PR #56's Windows numbers corrected against the raw archives. Bare-metal Linux dropped by V on 2026-12-03: Linux runs use the machines and containers already here (WSL 2, Docker Desktop). Left on Windows: windowed Chrome, Edge and Firefox; HTTPS, gzip, 50 MB/s, 1 GiB and trace cases; a trace or profile for the six unexplained WebKit results (gzip ~13 s stall, text() 5x macOS, blob() 234-261 ms, MessageChannel 11-12x fewer messages, rAF 60 Hz on a 144 Hz display, HTTPS ~100 MB/s)

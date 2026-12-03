@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: js-runtime/event-loop-blocking
 status: verified
-applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1, OpenSSL 3.5.9, undici 7.30.1), linux arm64 container", "Bun 1.4.5 (revision a7733435), linux arm64 container", "Deno 2.9.8 (V8 15.0.245.2, Tokio 1.47.1, hyper-util 0.1.21, rustls 0.23.40), linux arm64 container", "Chrome 158.0.8127.108 and Edge 158.0.4370.45 headless; Chrome 158 in a focused window", "Firefox 161.0.1 headless", "WebKit (Playwright build 2311, WebKit 625.1.21+) in a visible window, and headless for the browser-saved download and HTTPS cases", "lab 2026-12-03 on one Apple M2 laptop, macOS 26.1, one run at a time; server runtimes at one-minute load 1.89–3.83 (the emulated-link pass 2.0–8.2), Chromium and WebKit 1.93–6.91 (the delay-proxy pass 2.22–5.32), Firefox 2.06–17.04", "second lab 2026-12-03 on a Windows 11 Pro x64 laptop (Intel Core i7-10750H, 12 logical CPUs): Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8 natively and in Docker Desktop's WSL2 VM (linux amd64), Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless; one run at a time, each started below 20 % total CPU", "the same Windows laptop, 2026-12-03 18:23–18:47: WebKit (Playwright build 2311, browserVersion 26.5) in a visible, focused window, and headless through Playwright's launcher (playwright-core 1.61.1) for the browser-saved download and HTTPS cases; one run at a time, each started below 20 % total CPU"]
+applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1, OpenSSL 3.5.9, undici 7.30.1), linux arm64 container", "Bun 1.4.5 (revision a7733435), linux arm64 container", "Deno 2.9.8 (V8 15.0.245.2, Tokio 1.47.1, hyper-util 0.1.21, rustls 0.23.40), linux arm64 container", "Chrome 158.0.8127.108 and Edge 158.0.4370.45 headless; Chrome 158 in a focused window", "Firefox 161.0.1 headless", "WebKit (Playwright build 2311, WebKit 625.1.21+) in a visible window, and headless for the browser-saved download and HTTPS cases", "lab 2026-12-03 on one Apple M2 laptop, macOS 26.1, one run at a time; server runtimes at one-minute load 1.89–3.83 (the emulated-link pass 2.0–8.2), Chromium and WebKit 1.93–6.91 (the delay-proxy pass 2.22–5.32), Firefox 2.06–17.04 (its quiet re-run, 22:41–22:52: 1.53–2.48)", "second lab 2026-12-03 on a Windows 11 Pro x64 laptop (Intel Core i7-10750H, 12 logical CPUs): Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8 natively and in Docker Desktop's WSL2 VM (linux amd64), Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless; one run at a time, each started below 20 % total CPU", "the same Windows laptop, 2026-12-03 18:23–18:47: WebKit (Playwright build 2311, browserVersion 26.5) in a visible, focused window, and headless through Playwright's launcher (playwright-core 1.61.1) for the browser-saved download and HTTPS cases; one run at a time, each started below 20 % total CPU"]
 last-updated: 2026-12-03
 last-verified: 2026-12-03
 synthesized-into:
@@ -15,7 +15,7 @@ ranked-sources: true
 # Downloads and the main thread: Node.js, Bun, Deno and browsers
 
 ## Summary
-**TL;DR:** The claim that a download needs no worker because background threads do the network work is half right. Sockets and TLS (Transport Layer Security) are handled off the JavaScript thread only in browsers and in Bun's `fetch`. Node.js, Deno, Chrome, Edge and WebKit still hand every chunk to the main thread. They do it in short slices, so a streamed download over loopback never held a server runtime's timers for long: the largest gap was 4.5–21.6 ms over 1 GiB (gibibyte), plus a one-off 40–45 ms at Deno's first HTTPS (encrypted HTTP) request, though Deno's other sockets waited up to 109 ms ✅[^ds-lab]. The long stalls come from turning the whole body into one value on the thread that asked: Node.js `arrayBuffer()` copies 256 MiB (mebibytes) in 88–108 ms, `json()` of 64–100 MB (megabytes) blocks for 234–452 ms, and deserializing a worker's posted object costs about one parse ✅[^ds-lab] ✅[^db-lab]. A worker removes these stalls only when its result comes back transferred or summarized. A second lab on a Windows 11 x64 laptop (natively and in WSL2, Windows Subsystem for Linux 2, containers; headless Chrome, Edge and Firefox) found the same thread placement and the same end-of-body stalls, slower in milliseconds on its slower CPU; natively, though, Node.js's loop turned only about every 25 ms while streaming, and Deno's `arrayBuffer()` ended with a 58–63 ms gap ✅[^lab-win]. WebKit on that laptop (build 2311, later the same day) kept its macOS behaviour, a download that goes on while the page is blocked and a worker's download routed through the page, but its heartbeat idled at Windows' 16 ms timer tick, and gzip, `text()` and `blob()` stalled the page far longer than the slower CPU explains (gzip 12,975–13,450 ms against 128 ms); why was not examined ✅[^lab-win].
+**TL;DR:** The claim that a download needs no worker because background threads do the network work is half right. Sockets and TLS (Transport Layer Security) are handled off the JavaScript thread only in browsers and in Bun's `fetch`. Node.js, Deno, Chrome, Edge and WebKit still hand every chunk to the main thread. They do it in short slices, so a streamed download over loopback never held a server runtime's timers for long: the largest gap was 4.5–21.6 ms over 1 GiB (gibibyte), plus a one-off 40–45 ms at Deno's first HTTPS (encrypted HTTP) request, though Deno's other sockets waited up to 109 ms ✅[^ds-lab]. The long stalls come from turning the whole body into one value on the thread that asked: Node.js `arrayBuffer()` copies 256 MiB (mebibytes) in 88–108 ms, `json()` of 64–100 MB (megabytes) blocks for 234–452 ms (186–190 ms in Firefox's quiet re-run), and deserializing a worker's posted object costs about one parse ✅[^ds-lab] ✅[^db-lab] ✅[^db-ff-quiet]. A worker removes these stalls only when its result comes back transferred or summarized. A second lab on a Windows 11 x64 laptop (natively and in WSL2, Windows Subsystem for Linux 2, containers; headless Chrome, Edge and Firefox) found the same thread placement and the same end-of-body stalls, slower in milliseconds on its slower CPU; natively, though, Node.js's loop turned only about every 25 ms while streaming, and Deno's `arrayBuffer()` ended with a 58–63 ms gap ✅[^lab-win]. WebKit on that laptop (build 2311, later the same day) kept its macOS behaviour, a download that goes on while the page is blocked and a worker's download routed through the page, but its heartbeat idled at Windows' 16 ms timer tick, and gzip, `text()` and `blob()` stalled the page far longer than the slower CPU explains (gzip 12,975–13,450 ms against 128 ms); why was not examined ✅[^lab-win].
 
 **Use this when:** deciding whether a download in a server (Node.js, Bun, Deno) or a page (Chrome, Edge, Firefox, WebKit) needs a worker thread or Web Worker; explaining why a cheap endpoint or a page stutters while a large body arrives; choosing between `arrayBuffer()`, `text()`, `json()`, `blob()`, a body reader and streaming to a file; or reviewing code that posts large results between threads.
 
@@ -25,7 +25,7 @@ ranked-sources: true
 
 ### The verdict, per runtime and browser
 
-The hypothesis: "Purely downloading a file needs no worker thread or Web Worker, because network I/O (input/output) and buffering run on C++ or operating-system threads without occupying the main JavaScript thread." Split into four questions, the lab answers them like this. The numbers come from the lab's main pass (Phase 2: one run at a time, each behind a load gate that waited up to 50 s for the one-minute load average to fall below 3.0, then ran anyway), 3 runs per case unless the cell says otherwise. All traffic stayed on one machine (loopback, no latency or loss); the servers were measured over HTTP and HTTPS, the pages over plain HTTP only.
+The hypothesis: "Purely downloading a file needs no worker thread or Web Worker, because network I/O (input/output) and buffering run on C++ or operating-system threads without occupying the main JavaScript thread." Split into four questions, the lab answers them like this. The numbers come from the lab's main pass (Phase 2: one run at a time, each behind a load gate that waited up to 50 s for the one-minute load average to fall below 3.0, then ran anyway), 3 runs per case unless the cell says otherwise. Firefox cells also give a re-run on a quiet machine, labelled "quiet re-run" (load gate below 2.0, reached in all 41 runs; see the caveat below the table) ✅[^db-ff-quiet]. All traffic stayed on one machine (loopback, no latency or loss); the servers were measured over HTTP and HTTPS, the pages over plain HTTP only.
 
 | Runtime / browser | Network transport (socket, TLS, HTTP parsing) off the JavaScript thread? | Per-chunk delivery on the JavaScript thread? | Long stalls from end-of-body work? | What a worker changes |
 |---|---|---|---|---|
@@ -34,12 +34,12 @@ The hypothesis: "Purely downloading a file needs no worker thread or Web Worker,
 | Bun 1.4.5 `node:http` | No: `node:net`/`node:tls` sockets on the JavaScript thread ✅[^ds-bun-httpclient] | Yes: 510 KiB chunks, main-thread CPU 240–270 ms per 1 GiB ✅[^ds-lab] | Whatever your code does with the chunks | Not run |
 | Deno 2.9.8 | No: one thread runs Tokio, hyper, rustls and gzip ✅[^ds-deno-tokio] | Yes: reads of 58–64 KiB (4 KiB after gzip). During a `node:http` download, other sockets waited up to 39–109 ms ✅[^ds-lab] | Only decode and parse: `json()` 356–385 ms; `arrayBuffer()` 8.5–11.6 ms ✅[^ds-lab] | Moves the work. Starting a worker blocked 38–46 ms, and a posted object 444–482 ms ✅[^ds-lab] |
 | Chrome 158 / Edge 158 | Yes: the network service process ✅[^db-chr-netsvc] | Yes: the page's main thread takes every chunk out of a 2 MiB shared-memory pipe; 63–96% busy ✅[^db-chr-pipeconsumer] ✅[^db-lab] | Yes: `arrayBuffer()` of 256 MiB 101–180 ms (Edge 82 ms, 1 run), `text()` 205–269 ms, `json()` of 64 MiB 234–251 ms. `blob()` 5.4–8.9 ms ✅[^db-lab] | Moves it: a transferred result costs the page 5.4–8.3 ms; a posted object 244–253 ms ✅[^db-lab] |
-| Firefox 161.0.1 | Yes: the socket thread of the parent process ✅[^db-ff-lingo] | No: chunks are read on a background queue; only the start, the finish and a progress notification per data message run on the main thread ✅[^db-ff-fetchdriver] ✅[^db-ff-bodyconsumer] ✅[^db-ff-channelchild] | `text()` of 256 MiB 573–1,386 ms, `json()` 234–267 ms. `arrayBuffer()` 4.2 ms in 2 of 3 runs ✅[^db-lab] | Moves the parse, but a worker's body method starts on the page's main thread. A posted object costs 261–315 ms ✅[^db-ff-bodyconsumer] ✅[^db-lab] |
+| Firefox 161.0.1 | Yes: the socket thread of the parent process ✅[^db-ff-lingo] | No: chunks are read on a background queue; only the start, the finish and a progress notification per data message run on the main thread ✅[^db-ff-fetchdriver] ✅[^db-ff-bodyconsumer] ✅[^db-ff-channelchild] | `text()` of 256 MiB 573–1,386 ms, `json()` 234–267 ms. `arrayBuffer()` 4.2 ms in 2 of 3 runs ✅[^db-lab]. Quiet re-run, load gate 2.0: `text()` 111–130 ms, `json()` 186–190 ms, `arrayBuffer()` 4.2–4.4 ms in 3 of 3 runs ✅[^db-ff-quiet] | Moves the parse, but a worker's body method starts on the page's main thread. A posted object costs 261–315 ms ✅[^db-ff-bodyconsumer] ✅[^db-lab] (quiet re-run: 235–241 ms ✅[^db-ff-quiet]) |
 | WebKit (Playwright 2311) | Yes: the Networking process ✅[^db-wk-netloader] | Yes: chunks arrive by message on the page's main run loop, batched every 50 ms for large binary bodies ✅[^db-wk-resloader] ✅[^db-wk-loaderstrategy] | `text()` 413 ms, `json()` 282 ms, `arrayBuffer()` 59 ms (1 run each) ✅[^db-lab]. Windows 11 x64, WebKit build 2311, 2026-12-03 (3 runs each): 1,652–2,445, 556–625 and 161–169 ms ✅[^lab-win] | Does not isolate: a worker's fetch is loaded through the page's main thread ✅[^db-wk-workerloader] ✅[^db-lab]; on Windows too ✅[^lab-win] |
 
 Two browser cases were added after Phase 2, on the same machine (2026-12-03 11:23–11:56, 78 runs, all exit 0): HTTPS (encrypted HTTP) in Chrome, Edge and Firefox, and a download that the browser saves itself (`<a download>`) in Chrome, Edge, Firefox and WebKit; WebKit over HTTPS and a 1 GiB WebKit download followed at 13:31–14:06 (19 runs, all exit 0, one page error not counted). TLS added no new main-thread stall, and a browser-saved download left the page's main thread as idle as an empty page and kept flowing while the page was blocked (§3, §4) ✅[^db-lab].
 
-Firefox caveat: 29 of the 41 Firefox runs started without reaching the load gate. The one-minute load was up to 15.3 when a run started (17.04 at most), median 4.0, while the owner used the machine, so Firefox ranges are wider than the others.
+Firefox caveat: 29 of the 41 Firefox runs started without reaching the load gate. The one-minute load was up to 15.3 when a run started (17.04 at most), median 4.0, while the owner used the machine, so the first Firefox ranges are wider than the others. A re-run of the same 41 runs on a quiet machine followed (2026-12-03 22:41–22:52, tracker T-167): each run waited for a one-minute load below 2.0, for up to 600 s, with the screen unlocked. All 41 reached that gate (35 without waiting, the longest wait 210 s) at a one-minute load of 1.53–1.98 when a run started (median 1.77), and all exited 0 ✅[^db-ff-quiet]. In §4's body-method and page-worker tables every re-run value was below the first runs' highest, and every 3-run range narrower, also where the first runs had reached the 3.0 gate: `json()` of 64 MiB 186.3–190.1 ms against 233.5–266.6 ms. The largest change in milliseconds was `text()` of 256 MiB, 110.9–129.9 ms against 572.5–1,385.5 ms ✅[^db-lab] ✅[^db-ff-quiet]. The verdicts of the Firefox row held ✅[^db-ff-quiet].
 
 **Also measured on Windows x64.** A second lab on the same day ran the core server and page cases on a Windows 11 x64 laptop: natively, in WSL2 containers, and over a shaped WSL2 loopback; pages headless in Chrome, Edge and Firefox (§4, "A second machine") ✅[^lab-win]. Every row of the table above that it could repeat held there (WebKit and HTTPS were not run in that part; WebKit, HTTPS included, followed later, see below): Bun's `fetch` kept the main thread almost idle, Deno and Node.js did the network work on it, the end-of-body steps blocked the thread that asked, Chrome and Edge paid `arrayBuffer()`'s final copy on the page while Firefox did not, and a blocked page stopped its own `fetch` download in all three browsers ✅[^lab-win]. Three conditions differ:
 - **Native Node.js streams in turns of about 25 ms**, not in slices of a few milliseconds: libuv's Windows loop runs timers once after several rounds of completed reads (§3) ✅[^lab-win] ✅[^ds-libuv-wincore].
@@ -136,13 +136,13 @@ From source at the pinned revisions (Chromium tag `158.0.8127.108`, Firefox `FIR
 
 | Method | Chrome and Edge | Firefox | WebKit |
 |---|---|---|---|
-| `blob()` | almost nothing, if called within 50 ms of the headers (bytes go to the browser process) | nothing measurable: 4.4–5.8 ms for 256 MiB (3 runs) | a 65 ms gap for 256 MiB (1 run) |
+| `blob()` | almost nothing, if called within 50 ms of the headers (bytes go to the browser process) | nothing measurable: 4.4–5.8 ms for 256 MiB (3 runs; quiet re-run 4.2 ms, 3 runs) | a 65 ms gap for 256 MiB (1 run) |
 | `arrayBuffer()`, XHR (XMLHttpRequest) `arraybuffer` | every chunk read and copied, plus a final copy | start and finish only | gap 56–59 ms for 256 MiB (1 run each) |
 | `response.body` reader | one `Uint8Array` copy and one promise per chunk | per-chunk promise only | one chunk for the whole body here |
 | `text()` | per-chunk decoding plus the final string | whole-body decoding at the end | 413 ms gap for 256 MiB (1 run) |
 | `json()` | as `text()`, then one parse | as `text()`, then one parse | 282 ms gap for 64 MiB (1 run) |
 
-Sources: §3; numbers: §4 ✅[^db-lab].
+Sources: §3; numbers: §4 ✅[^db-lab] ✅[^db-ff-quiet].
 
 ### Thread names to look for
 
@@ -358,7 +358,7 @@ Busy-wait blocks inside the measured process, 3 runs per server runtime; one-min
 
 The pinger reads a little less than the block, because a request that arrives partway through waits only for the rest. Blocks under about 5 ms are below the containers' 3 ms heartbeat floor (deep dive A). `monitorEventLoopDelay` agreed in Node.js (max 259.1–261.8 ms) and Bun (241.5–249.8 ms), but not in Deno (6.5–100.3 ms; deep dive A explains why) ✅[^ds-lab].
 
-In pages: 20, 50, 100 and 250 ms blocks; one-minute load 2.05–2.73, and every Firefox calibration run reached the load gate ✅[^db-lab]. "Windows" rows here and below: Windows 11 x64, WebKit build 2311, 2026-12-03, 3 runs, each started below 20 % total CPU (§4, "A second machine") ✅[^lab-win]:
+In pages: 20, 50, 100 and 250 ms blocks; one-minute load 2.05–2.73, and every Firefox calibration run reached the load gate ✅[^db-lab]. The Firefox quiet re-run has its own row: 3 runs, load gate 2.0 reached in 3 of 3, one-minute load 1.71–2.48 ✅[^db-ff-quiet]. "Windows" rows here and below: Windows 11 x64, WebKit build 2311, 2026-12-03, 3 runs, each started below 20 % total CPU (§4, "A second machine") ✅[^lab-win]:
 
 | Browser (runs) | Idle gap p50 (ms) | Largest gap for the 250 ms block (ms) | Gaps ≥ 16 ms / ≥ 50 ms | LoAF entries / largest (ms) |
 |---|---|---|---|---|
@@ -368,6 +368,7 @@ In pages: 20, 50, 100 and 250 ms blocks; one-minute load 2.05–2.73, and every 
 | WebKit visible window (1) | 8 | 256 | 4 / 3 | not supported |
 | WebKit visible window, Windows (3) | 15–16 | 263–265 | not counted (the idle gap itself is 15–16 ms) | not supported |
 | Firefox headless (3) | 4.1 | 250.4–252.4 | 4–6 / 3 | not supported |
+| Firefox headless, quiet re-run (3) | 4.1 | 250.1–254.1 | 4 / 3 | not supported |
 
 - The heartbeat resolved every block from 20 ms up. LoAF and long tasks report blocks of 50 ms and more.
 - WebKit gave whole milliseconds and an idle gap of 8 ms, so its heartbeat cannot see blocks under about 8 ms ✅[^db-lab]. On Windows its idle gap was 15–16 ms (§3), so there it cannot see blocks under about 16 ms ✅[^lab-win].
@@ -403,13 +404,14 @@ Servers: 100 MB of JSON sent as 18,129,238 bytes of gzip and read with a body re
 | Bun | 603–663 | 4.3–5.2 | 64.1 KiB | main 20, HTTP Client 110–120 |
 | Deno | 353–371 | 12.3–16.1 | 4 KiB | main 260–270 |
 
-Browsers: 256 MiB of random hex text sent as gzip (1.83:1), `arrayBuffer()`, 1 run each; one-minute load 2.19–6.09 (the Firefox run did not reach the load gate) ✅[^db-lab]:
+Browsers: 256 MiB of random hex text sent as gzip (1.83:1), `arrayBuffer()`, 1 run each; one-minute load 2.19–6.09 (the Firefox run did not reach the load gate) ✅[^db-lab]. The Firefox quiet re-run has its own row: 1 run, load gate 2.0 reached, one-minute load 1.83–1.86 ✅[^db-ff-quiet]:
 
 | Browser | Page MB/s (decoded) | Largest gap (ms) | Where the decoding ran |
 |---|---|---|---|
 | Chrome, default | 149 | 182 (end) | network service; the page's main thread took 97,253 pipe reads (37% busy in a trace) |
 | Chrome, `RendererSideContentDecoding` on | 273 | 111.2 (end) | renderer thread pool, 859.3 ms; main thread 21% busy, 4,598 pipe reads |
 | Firefox | 314 | 4.6 | off the main thread (source) |
+| Firefox, quiet re-run | 327 | 4.1 | off the main thread (source) |
 | WebKit | 333 | 128 | not traced (open) |
 | WebKit, Windows (3) | 18–19 | 12,975–13,450, from 815–894 ms; `arrayBuffer()` resolved at 14,330–14,738 ms, the server was done at 2,189–2,216 ms | not traced (open) |
 
@@ -441,24 +443,24 @@ Node.js's two copies add up to 102–113 ms. That matches the 88–108 ms gap at
 
 ### Browsers: 256 MiB into a page, one row per body method
 
-Largest heartbeat gap (ms) during the download; the number of runs is in brackets ✅[^db-lab]. One-minute load: Chrome headless 2.05–6.91, Edge 2.14–2.61, Chrome focused 1.97–3.30, WebKit 2.22–2.84, Firefox 2.64–6.04. Firefox runs that missed the load gate: `blob()` 3 of 3, `arrayBuffer()` 2 of 3, body reader 1 of 3, `text()` 3 of 3, `blob()` 1 GiB 1 of 1; `json()`, keep-and-join and XHR reached it. The last column is WebKit on Windows (Windows 11 x64, WebKit build 2311, 2026-12-03, a visible, focused window, 3 runs) ✅[^lab-win].
+Largest heartbeat gap (ms) during the download; the number of runs is in brackets ✅[^db-lab]. One-minute load: Chrome headless 2.05–6.91, Edge 2.14–2.61, Chrome focused 1.97–3.30, WebKit 2.22–2.84, Firefox 2.64–6.04. Firefox runs that missed the load gate: `blob()` 3 of 3, `arrayBuffer()` 2 of 3, body reader 1 of 3, `text()` 3 of 3, `blob()` 1 GiB 1 of 1; `json()`, keep-and-join and XHR reached it. The column "Firefox headless, quiet re-run" holds the re-run of the same 18 runs: load gate 2.0 reached in 18 of 18, one-minute load 1.61–2.06 ✅[^db-ff-quiet]. The last column is WebKit on Windows (Windows 11 x64, WebKit build 2311, 2026-12-03, a visible, focused window, 3 runs) ✅[^lab-win].
 
-| Body method | Chrome headless | Edge headless (1) | Chrome focused (1) | Firefox headless | WebKit visible (1) | WebKit visible, Windows (3) |
-|---|---|---|---|---|---|---|
-| `blob()` | 5.4–8.9 (3) | 5.5 | 5.3 | 4.4–5.8 (3) | 65 | 234–261 |
-| `blob()`, 1 GiB | 5.5 (1) | — | — | 7.3 (1) | — | — |
-| `arrayBuffer()` | 101–179.9 (3); long task 94–103 | 81.7 | 136.5 | 4.2 in 2 of 3; 77.3 in run 1 | 59 | 161–169, at the end |
-| `arrayBuffer()`, `no-store` | 117.7 (1) | — | — | — | — | — |
-| body reader, chunks discarded | 18.1–31.8 (3) | 68 | 44.5 | 4.5–7.8 (3) | 78 | 27–43 |
-| body reader, `no-store` | 7.7 (1) | — | — | — | — | — |
-| body reader, 1 GiB | 131.5 (1) | — | — | — | — | — |
-| reader keeping chunks, joined at the end | 136.3 (1; join 131.9 ms) | — | — | 70.1 (1; join 68.2 ms) | 74 (join 39 ms) | 62–65 (join 49–53 ms) |
-| XHR `arraybuffer` | 72.2 (1) | — | — | 40 (1) | 56 | 125–138 |
-| `text()` (ASCII) | 215.2–269.4 (3) | 205.4 | 97.6 | 572.5–1,385.5 (3) | 413 | 1,652–2,445 |
-| `text()`, `no-store` | 121.2 (1) | — | — | — | — | — |
-| `json()`, 64 MiB | 234–250.9 (3) | 238.1 | 242.3 | 233.5–266.6 (3) | 282 | 556–625 |
+| Body method | Chrome headless | Edge headless (1) | Chrome focused (1) | Firefox headless | Firefox headless, quiet re-run | WebKit visible (1) | WebKit visible, Windows (3) |
+|---|---|---|---|---|---|---|---|
+| `blob()` | 5.4–8.9 (3) | 5.5 | 5.3 | 4.4–5.8 (3) | 4.2 (3) | 65 | 234–261 |
+| `blob()`, 1 GiB | 5.5 (1) | — | — | 7.3 (1) | 5.2 (1) | — | — |
+| `arrayBuffer()` | 101–179.9 (3); long task 94–103 | 81.7 | 136.5 | 4.2 in 2 of 3; 77.3 in run 1 | 4.2–4.4 (3) | 59 | 161–169, at the end |
+| `arrayBuffer()`, `no-store` | 117.7 (1) | — | — | — | — | — | — |
+| body reader, chunks discarded | 18.1–31.8 (3) | 68 | 44.5 | 4.5–7.8 (3) | 4.4–4.7 (3) | 78 | 27–43 |
+| body reader, `no-store` | 7.7 (1) | — | — | — | — | — | — |
+| body reader, 1 GiB | 131.5 (1) | — | — | — | — | — | — |
+| reader keeping chunks, joined at the end | 136.3 (1; join 131.9 ms) | — | — | 70.1 (1; join 68.2 ms) | 27.5 (1; join 26.1 ms) | 74 (join 39 ms) | 62–65 (join 49–53 ms) |
+| XHR `arraybuffer` | 72.2 (1) | — | — | 40 (1) | 20.4 (1) | 56 | 125–138 |
+| `text()` (ASCII) | 215.2–269.4 (3) | 205.4 | 97.6 | 572.5–1,385.5 (3) | 110.9–129.9 (3) | 413 | 1,652–2,445 |
+| `text()`, `no-store` | 121.2 (1) | — | — | — | — | — | — |
+| `json()`, 64 MiB | 234–250.9 (3) | 238.1 | 242.3 | 233.5–266.6 (3) | 186.3–190.1 (3) | 282 | 556–625 |
 
-The first Firefox `arrayBuffer()` run, the only one of the three that reached the load gate, took about five times as long as the other two (body 811.9 ms against 145–163.2 ms) and had gaps of 69–77 ms in the middle of the download. Its cause was not examined ✅[^db-lab].
+The first Firefox `arrayBuffer()` run, the only one of the three that reached the load gate, took about five times as long as the other two (body 811.9 ms against 145–163.2 ms) and had gaps of 69–77 ms in the middle of the download. Its cause was not examined ✅[^db-lab]. In the quiet re-run all three `arrayBuffer()` runs reached the 2.0 gate, their bodies took 105.6–111.7 ms, and no gap exceeded 4.4 ms: the slow run did not recur in 3 runs, and its cause is still not examined ✅[^db-ff-quiet].
 
 **Where the gap fell.** In Chrome the `arrayBuffer()` and `text()` gaps began 5–86 ms into a 195–327 ms download and ran into the final copy. That is the eager buffer's read loop plus the end-of-body work. With `no-store`, the `arrayBuffer()` gap began at 43 ms and ended with the body ✅[^db-lab].
 
@@ -507,9 +509,9 @@ GC inside that gap ✅[^ds-lab]:
 - **Deno** (`--trace-gc` log, one run): 10 collections, total 101.6 ms, longest 31 ms.
 - **Bun** (`BUN_JSC_logGC=1` log, one run, whole run): 2 collections, longest 4.4 ms.
 
-Pages: `json()` of 64 MiB had a largest gap of 234–250.9 ms in Chrome (3 runs), 238.1 ms in Edge, 242.3 ms in the focused window, 233.5–266.6 ms in Firefox (3 runs, all reaching the load gate) and 282 ms in WebKit ✅[^db-lab] (556–625 ms on Windows 11 x64, WebKit build 2311, 3 runs ✅[^lab-win]). Split into two steps (`text()`, then `JSON.parse`, 1 run):
+Pages: `json()` of 64 MiB had a largest gap of 234–250.9 ms in Chrome (3 runs), 238.1 ms in Edge, 242.3 ms in the focused window, 233.5–266.6 ms in Firefox (3 runs, all reaching the load gate; quiet re-run, gate 2.0 reached in 3 of 3: 186.3–190.1 ms ✅[^db-ff-quiet]) and 282 ms in WebKit ✅[^db-lab] (556–625 ms on Windows 11 x64, WebKit build 2311, 3 runs ✅[^lab-win]). Split into two steps (`text()`, then `JSON.parse`, 1 run):
 - Chrome: 97.1 ms of reading and decoding, then a 208 ms parse;
-- Firefox: 178.9 ms, then a 175.3 ms parse ✅[^db-lab].
+- Firefox: 178.9 ms, then a 175.3 ms parse ✅[^db-lab]; quiet re-run (1 run, gate 2.0 reached, one-minute load 1.81–1.91): 63.9 ms, then a 166.6 ms parse ✅[^db-ff-quiet].
 
 The trace puts a 30.2 ms major GC and 12 minor GCs (22.8 ms) inside Chrome's parse task ✅[^db-lab].
 
@@ -517,7 +519,7 @@ The trace puts a 30.2 ms major GC and 12 minor GCs (22.8 ms) inside Chrome's par
 
 ### Block the page for 1000 ms: does the download keep going?
 
-The page ran `busyWait(1000)` right after calling `arrayBuffer()` (`arrayBuffer-blocked-after-call`), or right after the headers (`arrayBuffer-main-blocked`). The server logged `[ms since its first write, bytes sent]` every 50 ms. One-minute load 2.29–6.75 over these runs ✅[^db-lab]; the Windows row: Windows 11 x64, WebKit build 2311, 2026-12-03 ✅[^lab-win]:
+The page ran `busyWait(1000)` right after calling `arrayBuffer()` (`arrayBuffer-blocked-after-call`), or right after the headers (`arrayBuffer-main-blocked`). The server logged `[ms since its first write, bytes sent]` every 50 ms. One-minute load 2.29–6.75 over these runs ✅[^db-lab]. The Firefox quiet re-run has its own row: load gate 2.0 reached in 3 of 3, one-minute load 1.88–2.19 ✅[^db-ff-quiet]. The Windows row: Windows 11 x64, WebKit build 2311, 2026-12-03 ✅[^lab-win]:
 
 | Browser | Server timeline | Reading |
 |---|---|---|
@@ -525,6 +527,7 @@ The page ran `busyWait(1000)` right after calling `arrayBuffer()` (`arrayBuffer-
 | Chrome focused (1) | `[[0,1048576],[1002,4194304],[1053,177209344],[1093,268435456]]` | same |
 | Edge (1) | `[1004,5242880]` | same |
 | Firefox (3 runs; none reached the load gate) | `[1004,5242880]`, `[1002,5242880]`, `[1018,5242880]` | the start of `arrayBuffer()` waits for the main thread (§3), so the body is not being read yet |
+| Firefox, quiet re-run (3 runs; all reached the load gate) | `[1002,6291456]`, `[1001,5242880]`, `[1002,6291456]`: 5 or 6 MiB, then nothing until the block ended | same |
 | WebKit (1) | `[[0,1048576],[51,264241152],[51,268435456]]` | everything was sent during the block; the body promise resolved 47 ms after it |
 | WebKit, Windows (3) | everything by 464–545 ms, for example `[[0,1048576],[50,32505856],[105,41943040],…,[545,268435456]]` | everything was sent during the block; the body promise resolved 151–308 ms after it |
 
@@ -579,23 +582,24 @@ Servers: `worker_threads` in all three runtimes, 3 runs each; one-minute load 2.
 
 The worker did not download faster: Node.js reached 766–919 MB/s in the worker against 842–954 MB/s on the main thread ✅[^ds-lab]. The Node.js docs say workers "do not help much with I/O-intensive work" ✅[^ds-node-workers]. What a worker moves is the per-chunk work and the end-of-body work.
 
-Pages: the worker fetches and posts the result; `deliverMs` is the page's receive time minus the worker's send time. One-minute load: Chrome 2.63–3.57, Edge 2.28–2.49, WebKit 2.31–2.76. The last column is WebKit on Windows 11 x64 (WebKit build 2311, 2026-12-03, a visible window, 3 runs, each started below 20 % total CPU) ✅[^lab-win]. Firefox 3.06–17.04: none of these Firefox worker runs reached the load gate. The slowest clone run (gap 232.8 ms, delivery 340.2 ms) ran while the load rose from 14.18 to 17.04, but another started at 15.34 and was not slow, so the cause of the wide Firefox clone range was not established ✅[^db-lab]:
+Pages: the worker fetches and posts the result; `deliverMs` is the page's receive time minus the worker's send time. One-minute load: Chrome 2.63–3.57, Edge 2.28–2.49, WebKit 2.31–2.76. The last column is WebKit on Windows 11 x64 (WebKit build 2311, 2026-12-03, a visible window, 3 runs, each started below 20 % total CPU) ✅[^lab-win]. Firefox 3.06–17.04: none of these Firefox worker runs reached the load gate. The slowest clone run (gap 232.8 ms, delivery 340.2 ms) ran while the load rose from 14.18 to 17.04, but another started at 15.34 and was the fastest of the three (gap 97.1 ms, delivery 166.5 ms), so the cause of the wide Firefox clone range was not established ✅[^db-lab]. The column "Firefox, quiet re-run" holds the re-run of the same 10 runs: load gate 2.0 reached in 10 of 10, one-minute load 1.53–1.96. Each of its three clone runs was faster than every first run (gap 35.5–38.8 ms, delivery 69.4–71.2 ms): against the re-run all three first runs were slow, at a one-minute load of 3.06–17.04, the one that started at 15.34 included. What slowed them (the load, or another difference between the two passes), and by such different amounts, was not examined ✅[^db-ff-quiet]:
 
-| Case | Chrome headless (3) | Edge (1) | Firefox (3) | WebKit (1) | WebKit, Windows (3) |
-|---|---|---|---|---|---|
-| `arrayBuffer()` 256 MiB, transferred: page's largest gap / `deliverMs` | 5.4–8.3 / 1.3–2.5 | 5.4 / 0.3 | 4.4–8 / 0.6–0.8 | 9 / 1 | 17 / 1–8 |
-| the same, cloned (no transfer list) | 64.9–100 / 43.7–54.7 | 58.5 / 54.6 | 97.1–232.8 / 166.5–340.2 | 110 / 222 | 46–64 / 144–154 |
-| `json()` 64 MiB, object posted back (kind e) | 244.1–252.7 / 207.4–218 | 281.2 / 226.7 | 260.8–314.9 / 521.7–600.1 | 228 / 864 | 471–483 / 1,602–1,795 |
-| `json()` on the page, for comparison | 234–250.9 | 238.1 | 233.5–266.6 | 282 | 556–625 |
-| raw JSON bytes transferred, parsed on the page | parse 245 ms (1) | — | parse 247.3 ms (1) | — | — |
+| Case | Chrome headless (3) | Edge (1) | Firefox (3) | Firefox, quiet re-run (3) | WebKit (1) | WebKit, Windows (3) |
+|---|---|---|---|---|---|---|
+| `arrayBuffer()` 256 MiB, transferred: page's largest gap / `deliverMs` | 5.4–8.3 / 1.3–2.5 | 5.4 / 0.3 | 4.4–8 / 0.6–0.8 | 4.1–4.3 / 0.6 | 9 / 1 | 17 / 1–8 |
+| the same, cloned (no transfer list) | 64.9–100 / 43.7–54.7 | 58.5 / 54.6 | 97.1–232.8 / 166.5–340.2 | 35.5–38.8 / 69.4–71.2 | 110 / 222 | 46–64 / 144–154 |
+| `json()` 64 MiB, object posted back (kind e) | 244.1–252.7 / 207.4–218 | 281.2 / 226.7 | 260.8–314.9 / 521.7–600.1 | 235.3–240.7 / 479.9–510.2 | 228 / 864 | 471–483 / 1,602–1,795 |
+| `json()` on the page, for comparison | 234–250.9 | 238.1 | 233.5–266.6 | 186.3–190.1 | 282 | 556–625 |
+| raw JSON bytes transferred, parsed on the page | parse 245 ms (1) | — | parse 247.3 ms (1) | parse 202.8 ms (1) | — | — |
 
-Blocking the page for 1000 ms while a worker downloads ✅[^db-lab]; the Windows row: Windows 11 x64, WebKit build 2311, 2026-12-03 ✅[^lab-win]:
+Blocking the page for 1000 ms while a worker downloads ✅[^db-lab]; the Firefox quiet re-run has its own row (1 run each, load gate 2.0 reached in both, one-minute load 1.70–1.81) ✅[^db-ff-quiet]; the Windows row: Windows 11 x64, WebKit build 2311, 2026-12-03 ✅[^lab-win]:
 
 | Browser | Worker reading with a body reader, page blocked after the headers | Worker's `arrayBuffer()`, page blocked right after asking |
 |---|---|---|
 | Chrome headless (1) | all 268,435,456 bytes by 116 ms, during the block | headers 6.8 ms, body 164.4 ms |
 | Chrome focused (1) | all bytes by 111 ms | — |
 | Firefox (1 run each; the reader run reached the load gate, the `arrayBuffer()` run did not) | all bytes by 266 ms, during the block | headers 20.3 ms, body 1,188 ms (the server had sent everything by 98 ms) |
+| Firefox, quiet re-run (1 run each; both reached the load gate) | all bytes by 211 ms, during the block | headers 2.6 ms, body 1,152.3 ms (the server had sent everything by 54 ms) |
 | WebKit (1) | worker timeline `[[1063,268435456]]`: nothing until the block ended, although the server had sent everything by 50 ms | headers after 1000 ms, then body 231 ms |
 | WebKit, Windows (3) | first bytes at 1,022–1,194 ms and all by 1,167–1,302 ms, after the block, although the server had sent everything by 370–810 ms | headers after 1,002–1,003 ms, then body 862–965 ms |
 
@@ -611,7 +615,7 @@ Blocking the page for 1000 ms while a worker downloads ✅[^db-lab]; the Windows
 
 Pages ✅[^db-lab]:
 - **Chrome headless** (1 run each, load 2.29–2.6): a body reader's largest gap was 14.2 ms. `arrayBuffer()` showed nothing until the end, then one 254.4 ms gap.
-- **Firefox `arrayBuffer()`**: largest gap 11.9 ms (1 run, one-minute load 8.8–9.14, load gate not reached).
+- **Firefox `arrayBuffer()`**: largest gap 11.9 ms (1 run, one-minute load 8.8–9.14, load gate not reached); quiet re-run: 7 ms (1 run, one-minute load 1.83–1.98, load gate 2.0 reached) ✅[^db-ff-quiet].
 
 A slower link spreads the per-chunk work thin: Node.js ELU fell from about 0.97 to 0.17. It does not shrink the work done after the last byte. Node.js `json()` at 50 MB/s still blocked 422.3–473.3 ms ✅[^ds-lab].
 
@@ -805,22 +809,22 @@ In the containers, the "other threads" were the ones named in §2: Bun's `HTTP C
 - **The end work did not shrink:** Node.js `arrayBuffer()` still ended with 429.6–450 ms, and `json()` blocked 595.9–959.6 ms across the three runtimes.
 - **The cheap endpoint's median was the round trip** (50.7–50.9 ms), and its worst waits of 305–404 ms appeared in every runtime, also in Bun cases whose main thread stayed free: they came from lost packets on the link, not from the event loop. Their retransmission timing was not examined.
 
-**Pages on Windows, headless** (`download-browser/page.js`, 3 runs per browser; largest heartbeat gap in ms; macOS from the tables above ✅[^lab-win] ✅[^db-lab]):
+**Pages on Windows, headless** (`download-browser/page.js`, 3 runs per browser; largest heartbeat gap in ms; macOS from the tables above, Firefox's quiet re-run in parentheses ✅[^lab-win] ✅[^db-lab] ✅[^db-ff-quiet]):
 
 | Case | Chrome | Edge | Firefox | macOS Chrome / Edge / Firefox |
 |---|---|---|---|---|
 | page MB/s, 256 MiB `arrayBuffer()` | 250–325 | 264–285 | 216–236 | about 820–1,380 (Chrome) |
-| `blob()` | 6.6–6.8 | 6.6–7.0 | 5.0–5.5 | 5.4–8.9 / 5.5 / 4.4–5.8 |
-| `arrayBuffer()` | 85.3–96.3, at the end (long task 81–91) | 89.8–136, at the end (long task 86–131) | 5.1–5.9 | 101–179.9 / 81.7 / 4.2 in 2 of 3 runs |
-| body reader, chunks discarded | 16.7–22.9 | 17.4–22.7 | 5.3–6.7 | 18.1–31.8 / 68 / 4.5–7.8 |
-| `text()`, ASCII | 80.2–101.1 | 78.6–89.7 | 242.7–258.7 | 215.2–269.4 / 205.4 / 572.5–1,385.5 |
-| `json()`, 64 MiB | 476.4–549.6 | 510.1–578.4 | 389.1–415.2 | 234–250.9 / 238.1 / 233.5–266.6 |
+| `blob()` | 6.6–6.8 | 6.6–7.0 | 5.0–5.5 | 5.4–8.9 / 5.5 / 4.4–5.8 (4.2) |
+| `arrayBuffer()` | 85.3–96.3, at the end (long task 81–91) | 89.8–136, at the end (long task 86–131) | 5.1–5.9 | 101–179.9 / 81.7 / 4.2 in 2 of 3 runs (4.2–4.4 in 3 of 3) |
+| body reader, chunks discarded | 16.7–22.9 | 17.4–22.7 | 5.3–6.7 | 18.1–31.8 / 68 / 4.5–7.8 (4.4–4.7) |
+| `text()`, ASCII | 80.2–101.1 | 78.6–89.7 | 242.7–258.7 | 215.2–269.4 / 205.4 / 572.5–1,385.5 (110.9–129.9) |
+| `json()`, 64 MiB | 476.4–549.6 | 510.1–578.4 | 389.1–415.2 | 234–250.9 / 238.1 / 233.5–266.6 (186.3–190.1) |
 | worker `arrayBuffer()`, transferred: page gap / `deliverMs` | 6.5–7.1 / 0.4–0.5 | 6.4–6.5 / 0.3–0.5 | 5.2–5.8 / 1–1.3 | 5.4–8.3 / 1.3–2.5 (Chrome) |
-| page blocked 1000 ms after the headers: server timeline | `[1004,6291456]`, rest by 1,704–1,797 ms | `[1004,6291456]`, rest by 1,650–1,689 ms | `[1004–1005,6291456]`, rest by 1,807–1,887 ms | about 5 MiB, then nothing until the block ended |
+| page blocked 1000 ms after the headers: server timeline | `[1004,6291456]`, rest by 1,704–1,797 ms | `[1004,6291456]`, rest by 1,650–1,689 ms | `[1004–1005,6291456]`, rest by 1,807–1,887 ms | about 5 MiB, then nothing until the block ended; Firefox, 1 run in each pass: `[1002,6291456]` (6 MiB) |
 
-- **The page verdicts held:** Chrome and Edge copied the eagerly buffered body on the page's main thread at the end of `arrayBuffer()`, Firefox did not; `blob()` and a transferred worker result kept the page free; a page blocked after the headers stopped its own download until the block ended, after 6 MiB in all three browsers (3 of 3 runs each) ✅[^lab-win]. Why 6 MiB rather than macOS's 5 MiB was not examined.
+- **The page verdicts held:** Chrome and Edge copied the eagerly buffered body on the page's main thread at the end of `arrayBuffer()`, Firefox did not; `blob()` and a transferred worker result kept the page free; a page blocked after the headers stopped its own download until the block ended, after 6 MiB in all three browsers (3 of 3 runs each) ✅[^lab-win]. Why 6 MiB rather than macOS Chrome's and Edge's 5 MiB was not examined; macOS Firefox, blocked after the headers, also stopped at 6 MiB, in its first run and in its quiet re-run ✅[^db-lab] ✅[^db-ff-quiet].
 - **Memory** (`usedJSHeapSize` peak): 256.5–257.3 MiB for `arrayBuffer()` and `text()`, 0.6 MiB for `blob()`, 135.4–153.8 MiB for a discarding body reader, as on macOS ✅[^lab-win].
-- **Speed:** the loopback page downloads were 3 to 5 times slower than on macOS, and every write of the page server met back-pressure, so the streams spread over about a second. `text()` therefore left a shorter final gap than on macOS, while the 64 MiB `json()` parse took about twice as long, the CPU ratio of the servers ✅[^lab-win]. Whether the macOS server writes met back-pressure was not checked.
+- **Speed:** the loopback page downloads were 3 to 5 times slower than on macOS, and every write of the page server met back-pressure, so the streams spread over about a second. `text()` therefore left a shorter final gap than on macOS (in Firefox only against the loaded first runs: its quiet macOS re-run read 110.9–129.9 ms, against 242.7–258.7 ms here ✅[^db-ff-quiet]), while the 64 MiB `json()` parse took about twice as long, the CPU ratio of the servers ✅[^lab-win]. Whether the macOS server writes met back-pressure was not checked.
 
 **WebKit pages on Windows** (later the same day; measured ✅[^lab-win]):
 - **Set-up:** Playwright's WebKit build 2311 (playwright-core 1.61.1 lists it as WebKit 26.5; the Windows files carry no version number), 2026-12-03 18:23–18:47. The main-pass cases ran in a visible window, started like the macOS runner starts it (WebKit's own `Playwright.exe` with a throwaway profile, no Playwright driver); the browser-saved download and HTTPS cases ran headless through Playwright's launcher, as on macOS. 3 runs per case, 75 page runs, all exit 0, each started below 20 % total CPU (5.1–18.1 %). Before and after every visible run the session was unlocked and the display on, and the page was visible and focused (on macOS: visible, not focused); the display ran at 144 Hz.
@@ -958,18 +962,18 @@ Servers, 3 runs each, one-minute load 1.89–3.83 ✅[^ds-lab]; the Windows valu
 | Worker, parsed object posted back | 373.5–419.8 | 180.0–200.3 | 443.9–482.1 | deserializing the clone (kind e) |
 | Cheap endpoint during a 1 GiB stream (worst wait) | 4.0–6.6 (`node:http`); 4.1–7.7 (`fetch`) | 4.2–19.0 (`node:http`); 0.8–3.4 (`fetch`) | 39.0–44.0 (`node:http`); 5.2–6.0 (`fetch`) | Deno: Tokio event interval (§3) |
 
-Browsers, runs and load as in §4. Firefox: 29 of its 41 runs missed the load gate (per case in §4) ✅[^db-lab]; the Windows values are in §4 ("A second machine"), apart from WebKit's, which have their own column here (Windows 11 x64, WebKit build 2311, 2026-12-03, 3 runs ✅[^lab-win]):
+Browsers, runs and load as in §4. Firefox: 29 of its 41 runs missed the load gate (per case in §4) ✅[^db-lab]; its quiet re-run, in the column "Firefox, quiet re-run", reached the 2.0 gate in 41 of 41 ✅[^db-ff-quiet]; the Windows values are in §4 ("A second machine"), apart from WebKit's, which have their own column here (Windows 11 x64, WebKit build 2311, 2026-12-03, 3 runs ✅[^lab-win]):
 
-| Body method | Chrome (3 runs unless 1) | Edge (1) | Firefox | WebKit (1) | WebKit, Windows (3) | Cause |
-|---|---|---|---|---|---|---|
-| `blob()` 256 MiB | 5.4–8.9 | 5.5 | 4.4–5.8 (3) | 65 | 234–261 | Chrome, Edge: none (browser process); WebKit on Windows: not explained |
-| body reader 256 MiB | 18.1–31.8 | 68 | 4.5–7.8 (3) | 78 | 27–43 | slices (Chrome 63–64% busy) |
-| `arrayBuffer()` 256 MiB | 101–179.9 | 81.7 | 4.2 in 2 of 3; 77.3 in run 1 | 59 | 161–169 | Chrome, Edge: reads + final copy on the main thread |
-| `text()` 256 MiB | 215.2–269.4 | 205.4 | 572.5–1,385.5 (3) | 413 | 1,652–2,445 | decoding on the main thread |
-| `json()` 64 MiB | 234–250.9 | 238.1 | 233.5–266.6 (3) | 282 | 556–625 | parse + GC |
-| worker, bytes transferred | 5.4–8.3 | 5.4 | 4.4–8 | 9 | 17 (the heartbeat floor) | none |
-| worker, parsed object posted | 244.1–252.7 | 281.2 | 260.8–314.9 | 228 | 471–483 | deserialization (kind e) |
-| page blocked 1000 ms | download stops at 5 MiB | stops at 5 MiB | stops at 5 MiB (body method not started) | keeps going | keeps going | who empties the buffers |
+| Body method | Chrome (3 runs unless 1) | Edge (1) | Firefox | Firefox, quiet re-run | WebKit (1) | WebKit, Windows (3) | Cause |
+|---|---|---|---|---|---|---|---|
+| `blob()` 256 MiB | 5.4–8.9 | 5.5 | 4.4–5.8 (3) | 4.2 (3) | 65 | 234–261 | Chrome, Edge: none (browser process); WebKit on Windows: not explained |
+| body reader 256 MiB | 18.1–31.8 | 68 | 4.5–7.8 (3) | 4.4–4.7 (3) | 78 | 27–43 | slices (Chrome 63–64% busy) |
+| `arrayBuffer()` 256 MiB | 101–179.9 | 81.7 | 4.2 in 2 of 3; 77.3 in run 1 | 4.2–4.4 (3) | 59 | 161–169 | Chrome, Edge: reads + final copy on the main thread |
+| `text()` 256 MiB | 215.2–269.4 | 205.4 | 572.5–1,385.5 (3) | 110.9–129.9 (3) | 413 | 1,652–2,445 | decoding on the main thread |
+| `json()` 64 MiB | 234–250.9 | 238.1 | 233.5–266.6 (3) | 186.3–190.1 (3) | 282 | 556–625 | parse + GC |
+| worker, bytes transferred | 5.4–8.3 | 5.4 | 4.4–8 | 4.1–4.3 | 9 | 17 (the heartbeat floor) | none |
+| worker, parsed object posted | 244.1–252.7 | 281.2 | 260.8–314.9 | 235.3–240.7 | 228 | 471–483 | deserialization (kind e) |
+| page blocked 1000 ms | download stops at 5 MiB | stops at 5 MiB | stops at 5 MiB (body method not started) | stops at 5 or 6 MiB (body method not started) | keeps going | keeps going | who empties the buffers |
 
 ### Constants
 
@@ -1075,11 +1079,11 @@ With `no-cache`, or with no header, Chrome's eager buffer reads in bursts: the b
 
 - **Chrome and Edge:** 2% busy and no gap over 9 ms for 256 MiB, when `blob()` runs within 50 ms of the headers ✅[^db-chr-buffering] ✅[^db-lab].
 - **WebKit:** a 65 ms gap for the same call ✅[^db-lab]; on Windows 11 x64 (WebKit build 2311, 3 runs) 234–261 ms, and why was not examined ✅[^lab-win].
-- **Firefox:** 4.4–5.8 ms (3 runs, none reaching the load gate) ✅[^db-lab].
+- **Firefox:** 4.4–5.8 ms (3 runs, none reaching the load gate) ✅[^db-lab]; 4.2 ms in the quiet re-run (3 runs, all reaching the load gate 2.0) ✅[^db-ff-quiet].
 
 ### A blocked page stops its own download in Chrome and Edge
 
-The pipe holds 2 MiB. After 4 to 5 MiB the server could not send more until a 1000 ms block ended, in all 6 Chromium runs (5 MiB in the five headless runs, 4 MiB in the focused Chrome window) ✅[^db-lab]. WebKit kept receiving during the block ✅[^db-lab], on Windows too (WebKit build 2311, 3 of 3 runs) ✅[^lab-win]. Firefox stopped too when the page blocked right after calling `arrayBuffer()` (3 of 3 runs, at 5 MiB), because that call starts on the main thread ✅[^db-ff-bodyconsumer] ✅[^db-lab]. On Windows a page blocked for 1000 ms right after the headers stopped its download at 6 MiB in Chrome, Edge and Firefox alike (3 of 3 runs each) ✅[^lab-win].
+The pipe holds 2 MiB. After 4 to 5 MiB the server could not send more until a 1000 ms block ended, in all 6 Chromium runs (5 MiB in the five headless runs, 4 MiB in the focused Chrome window) ✅[^db-lab]. WebKit kept receiving during the block ✅[^db-lab], on Windows too (WebKit build 2311, 3 of 3 runs) ✅[^lab-win]. Firefox stopped too when the page blocked right after calling `arrayBuffer()` (3 of 3 runs, at 5 MiB; in the quiet re-run 3 of 3, at 5 MiB once and 6 MiB twice ✅[^db-ff-quiet]), because that call starts on the main thread ✅[^db-ff-bodyconsumer] ✅[^db-lab]. On Windows a page blocked for 1000 ms right after the headers stopped its download at 6 MiB in Chrome, Edge and Firefox alike (3 of 3 runs each) ✅[^lab-win].
 
 ### In WebKit a worker does not isolate a download from the page
 
@@ -1087,7 +1091,7 @@ A worker's download received nothing until the page's 1000 ms block ended. When 
 
 ### In Firefox a worker's `arrayBuffer()` needs the page's main thread to start
 
-The start of every body method is dispatched to the page's main thread ✅[^db-ff-bodyconsumer]. With the page blocked for 1000 ms right after asking, the worker got its headers in 20.3 ms, but its `arrayBuffer()` took 1,188 ms. The server had sent everything by 98 ms ✅[^db-lab]. A worker that reads `response.body` with a reader kept going: it had all its bytes by 266 ms, during the block ✅[^db-lab].
+The start of every body method is dispatched to the page's main thread ✅[^db-ff-bodyconsumer]. With the page blocked for 1000 ms right after asking, the worker got its headers in 20.3 ms, but its `arrayBuffer()` took 1,188 ms. The server had sent everything by 98 ms ✅[^db-lab]. The quiet re-run gave the same picture: headers in 2.6 ms, `arrayBuffer()` 1,152.3 ms, the server done by 54 ms ✅[^db-ff-quiet]. A worker that reads `response.body` with a reader kept going: it had all its bytes by 266 ms, during the block ✅[^db-lab] (quiet re-run: 211 ms ✅[^db-ff-quiet]).
 
 ### gzip: tiny chunks in Chrome and in Deno
 
@@ -1109,7 +1113,7 @@ The focused window gave the same pattern as headless, 1 run each ✅[^db-lab]:
 In the main pass WebKit ran only windowed, and Firefox only headless; the WebKit browser-saved download and HTTPS cases ran headless (§4).
 
 ## Verification status
-- Verified: 443 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 471 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 - **Measured, servers:**
   - Phase 2 pass of 2026-12-03 01:10–01:29 (`research/javascript/event-loop-blocking/download-server/out/`).
   - Builds: Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8, in linux arm64 containers (OrbStack virtual machine, 8 CPUs) on an Apple M2 laptop with macOS 26.1.
@@ -1125,7 +1129,8 @@ In the main pass WebKit ran only windowed, and Firefox only headless; the WebKit
   - Added the same way for Firefox 161.0.1 (HTTPS and browser-saved downloads, `download-browser/pass-extra-firefox.sh`, 21 runs) and WebKit (browser-saved downloads, `download-browser/pass-extra-webkit.sh`, 6 runs), 11:44–11:56, all exit 0, one-minute load 2.44–6.74, load gate not reached in 7.
   - WebKit over HTTPS and the 1 GiB WebKit download (tracker T-171, approved by the owner; `download-browser/pass-extra-webkit2.sh`), 13:31–14:06, 19 runs, all exit 0 (one page error, not counted), one-minute load 2.38–5.96, load gate not reached in 7. Certificate errors were ignored for WebKit (`ignoreHTTPSErrors` on a loopback-only context); no keychain or trust setting was touched.
   - Chrome headless behind a user-level delay proxy (tracker T-169, `download-browser/dly-pass.sh`, `tools/delay-proxy.mjs`), 16:39–16:49: proxy alone, RTT about 20 ms at 140 MB/s, RTT about 50 ms at 25 MB/s; 27 runs, all exit 0, load gate reached in 22, one-minute load 2.22–5.32. The round trip measured through the proxy before each condition: 0.6 ms, 21.9–25.8 ms and 51.8–54.1 ms. An earlier attempt with macOS dummynet delayed nothing and is not used.
-  - Firefox load: the load gate was not reached in 29 of the 41 runs. The one-minute load was up to 15.3 at the start of a run (17.04 at most, median 4.0) while the owner used the machine. A re-run on a quiet machine is open.
+  - Firefox load: the load gate was not reached in 29 of the 41 runs. The one-minute load was up to 15.3 at the start of a run (17.04 at most, median 4.0) while the owner used the machine. A re-run on a quiet machine followed (next bullet).
+  - Firefox 161.0.1 headless, quiet re-run (tracker T-167, `download-browser/t167-pass.sh`; outputs in `download-browser/out-t167.tar.gz`, table in `out-t167-summary.txt`): 2026-12-03 22:41–22:52, the same 41 command lines, one run at a time, screen unlocked (`NEEDS_SCREEN=1`), load gate one-minute load below 2.0, waited for up to 600 s (`LOAD_LIMIT=2.0`, `LOAD_WAIT=600`). 41 runs, all exit 0; the gate was reached in all 41, 35 without waiting, the longest wait 210 s; one-minute load 1.53–1.98 at the start of a run (median 1.77), 1.53–2.48 with the readings after each run. Its values stand beside the first ones, labelled "quiet re-run".
 - **Measured, Windows x64** (second lab, tracker T-168; `research/javascript/event-loop-blocking/windows/RESULTS.md` and its raw outputs):
   - 2026-12-03, download parts 14:44–15:25, on Windows 11 Pro 10.0.26300 x64, Intel Core i7-10750H (6 cores, 12 logical CPUs), 31.8 GB, mains power.
   - Builds: Node.js 24.22.1, Bun 1.4.5+a7733435c and Deno 2.9.8 natively; the same three in Docker Desktop 4.96.3's WSL2 VM (kernel 6.18.58.1-microsoft-standard-WSL2, 12 vCPUs, linux amd64 images pinned by digest); Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless.
@@ -1144,7 +1149,8 @@ In the main pass WebKit ran only windowed, and Firefox only headless; the WebKit
   - where WebKit decodes gzip, where it starts a body method, and where Firefox and WebKit keep a `Blob` (§2);
   - why WebKit on Windows held the page so long for gzip, `text()` and `blob()`, and why its HTTPS was slow (§4, "A second machine");
   - why Chrome's default gzip path delivers tiny pieces (§4);
-  - the cause of the first Firefox `arrayBuffer()` run's 69–77 ms gaps (§4);
+  - the cause of the first Firefox `arrayBuffer()` run's 69–77 ms gaps, which did not recur in the 3 runs of the quiet re-run (§4);
+  - what slowed the first Firefox runs against the quiet re-run, also in cases that had reached the 3.0 gate, and why `text()` changed by the most milliseconds (§1, §4);
   - how the kernel fills the receive buffer, which was not traced (§1).
 - **Not run:**
   - macOS kqueue builds of the server runtimes, bare-metal Linux, Android (Windows x64 was measured natively and in WSL2, see above);
@@ -1169,7 +1175,7 @@ In the main pass WebKit ran only windowed, and Firefox only headless; the WebKit
   - Chrome `text()` of 256 MiB: 165 ms against 215–269 ms.
   - Chrome body reader of 1 GiB: 70 ms against 131.5 ms.
   - Chrome at 50 MB/s: final gap 116.5 ms against 254.4 ms.
-  - Firefox `text()` of 256 MiB: 536–576 ms (Firefox 161.0) against 572.5–1,385.5 ms (161.0.1, loaded machine).
+  - Firefox `text()` of 256 MiB: 536–576 ms (Firefox 161.0) against 572.5–1,385.5 ms (161.0.1, loaded machine), and 110.9–129.9 ms in the quiet re-run (161.0.1, one-minute load below 2.0 at each start).
 
 ## References
 - [libuv design overview (v1.52.1)](https://github.com/libuv/libuv/blob/v1.52.1/docs/src/design.rst) — libuv project, 2026. Rank 1. Backs: §1, §2, §3, §5, §6: sockets polled with epoll/kqueue, IOCP on Windows (L73–76); network I/O on each loop's thread (L140–141); file I/O on the pool (L151–152). [^ds-libuv-design]
@@ -1244,6 +1250,7 @@ In the main pass WebKit ran only windowed, and Firefox only headless; the WebKit
   - Firefox 161.0.1 headless (`privacy.reduceTimerPrecision=false`).
 
   One run at a time; 3 runs for core Chrome and Firefox cases, 1 for the rest. Chromium and WebKit: 111 headless and 28 windowed runs, all exit 0, one-minute load 1.93–6.91. Firefox: 41 runs re-run at 10:03–10:34 after a failed first attempt, all exit 0; load gate not reached in 29; one-minute load up to 15.3 at the start of a run (17.04 at most, median 4.0). Chrome headless behind `tools/delay-proxy.mjs` (`dly-pass.sh`, `dly-aggregate.mjs`, outputs `out/dly-*`), 16:39–16:49: 27 runs, all exit 0, load gate reached in 22, one-minute load 2.22–5.32. Backs: every ✅[^db-lab]. [^db-lab]
+- Lab, browsers, Firefox quiet re-run (tracker T-167): `research/javascript/event-loop-blocking/download-browser/t167-pass.sh` (the 41 Firefox lines of `pass.sh`, through `tools/quiet.sh` and `case.sh`, into `out-t167/`); outputs archived in `download-browser/out-t167.tar.gz`, and `download-browser/out-t167-summary.txt` is the output of `node download-browser/summarize.mjs download-browser/out-t167`. 2026-12-03 22:41–22:52 (local time, UTC+7), macOS 26.1, Apple M2, Firefox 161.0.1 headless (`privacy.reduceTimerPrecision=false`), page server in Node.js on 127.0.0.1 (HTTP/1.1, no TLS), as in the first pass. One run at a time, `NEEDS_SCREEN=1` (screen unlocked), `LOAD_LIMIT=2.0` (one-minute load average), `LOAD_WAIT=600` (seconds). 41 runs, all exit 0; load gate reached in 41, 35 of them without waiting, the longest wait 210 s; one-minute load 1.53–1.98 at the start of a run, 1.53–2.48 with the readings after each run. Backs: every ✅[^db-ff-quiet]. [^db-ff-quiet]
 - Lab, Windows: `research/javascript/event-loop-blocking/windows/` (`RESULTS.md`, `pass.ps1`, `pass.log`, `pass-conditions.txt`, the ported tools in `tools/` including `run-case.mjs` and `tc.Dockerfile`, the Windows `download-server/client.mjs`; raw outputs in `download-server/` and `download-browser/` as `out.tar.gz`). Second lab of 2026-12-03, download parts 14:44–15:25, on Windows 11 Pro x64 (Intel Core i7-10750H, 6 cores, 12 logical CPUs). Builds: Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8 natively (server and pinger in Node.js on `127.0.0.1`) and in Docker Desktop's WSL2 VM (linux amd64 images pinned by digest, `--network none`; the shaped cases share one namespace with `tc` netem `delay 25ms loss 1%` on `lo`); Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless. One run at a time, 3 runs per case, each started below 20 % total CPU: 162 server and 72 page runs, all exit 0, none above the gate. WebKit part, 18:23–18:47: Playwright's WebKit build 2311 (playwright-core 1.61.1) in a visible window (`tools/browser-run.mjs`) and headless through Playwright (`tools/wk-run.mjs`), 3 runs per case, 75 page runs, all exit 0, each started below 20 % total CPU (§9 of `RESULTS.md`). Rank 1. Primary measurement. Backs: every ✅[^lab-win]. [^lab-win]
 
 ## Related
