@@ -1,0 +1,56 @@
+bun 1.4.5 (a7733435c)
+
+== R1 lazy connect, set and get ==
+connected before any command: false
+  event: c.onconnect (#1)
+set k v → "OK"
+connected after: true
+get k → "v"; get missing → null
+server: redis_version:8.12.0 redis_mode:standalone
+HELLO → proto=3 server=redis version=8.12.0
+
+== R2 expiry ==
+expire t 100 → 1; ttl t → 100; ttl k (no expiry) → -1; ttl missing → -2
+SET t2 x PX 300 → "OK"
+get t2 after it expired → null
+incr n → 1, 2; del n → 1; exists n → false
+
+== R3 hashes ==
+hmset h [a 1 b 2] → "OK"
+hget h a → "1"; hget h zz → null; hmget h [a b zz] → ["1","2",null]
+hincrby h a 5 → 6; HGETALL → {"a":"6","b":"2"}
+incr on a hash: RedisError code=ERR_REDIS_SERVER_ERROR message="WRONGTYPE Operation against a key holding the wrong kind of value"
+
+== R4 pub/sub ==
+publish news hello → 1 receiver(s)
+  sub received channel=news message=hello
+set on the subscribed client: RedisError code=ERR_REDIS_INVALID_STATE message="RedisClient.prototype.set cannot be called while in subscriber mode."
+ping on the subscribed client → "PONG"
+publish to a channel nobody follows → 0
+
+== R5 server restart mid-session ==
+RESTART-NOW
+  event: noAuto.onclose ERR_REDIS_CONNECTION_CLOSED
+after the restart began: new onclose events=0, new onconnect events=0
+c.connected while the server is down: false
+  event: c.onconnect (#2)
+get k issued while down → "v" (connects so far: 1 new)
+c.connected=true; sub.connected=true
+publish news after-restart → 0 receiver(s)
+subscriber messages so far: ["news:hello"]
+1.5 s later: sub.connected=true; publish news later → 0 receiver(s); PUBSUB NUMSUB news → ["news",0]
+subscriber messages: ["news:hello"]
+noAuto.get after the restart: RedisError code=ERR_REDIS_CONNECTION_CLOSED message="Connection has failed"
+noAuto.connect() then get k → "v"
+
+== R6 maxRetries: 2 against a closed port ==
+get with maxRetries 2: RedisError code=ERR_REDIS_CONNECTION_CLOSED message="Max reconnection attempts reached"
+
+== R7 enableOfflineQueue: false against a closed port ==
+get with enableOfflineQueue false: RedisError code=ERR_REDIS_CONNECTION_CLOSED message="Connection is closed and offline queue is disabled"
+
+== R8 connectionTimeout: 1000 to an unroutable address ==
+get with connectionTimeout 1000: RedisError code=ERR_REDIS_CONNECTION_TIMEOUT message="Connection timeout reached after 1000ms"
+  event: c.onclose (#1) ERR_REDIS_CONNECTION_CLOSED "Connection closed"
+  event: noAuto.onclose ERR_REDIS_CONNECTION_CLOSED
+done
