@@ -11,6 +11,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-11-25
 - updated: 2026-12-03
 - closed: 2026-12-03 · Measured 2026-12-03 13:33-13:37 (UTC+7) on Windows 11 x64, Docker Desktop 4.96.3/WSL 2: oven/bun:1.4.5 amd64 (sha256:3aa040e5...) on CPU 2, oha 1.17.0 (sha256:9e8cd746...) on CPUs 6-11, 7 alternating 10 s runs per route at -c 64. Medians /s 45,665 vs /h 37,112 req/s, ratio 1.23; 6 of 7 pairs favour /s (run 6 the other way); server-limited (docker stats 101.32% vs client 140.85% of 600%). Recorded in knowledge/bun/http-and-networking/bun-serve.md, files in research/bun/windows-serve-oha-2026-12-03/ (commit f3ccbe7).
+
 ### T-159 Python on Windows: why max()/min(), s += p and str.count perform differently in the python.org build
 - status: done
 - priority: low
