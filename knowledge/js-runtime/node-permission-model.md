@@ -1,0 +1,99 @@
+---
+schema: knowledge-doc/v1
+type: concept
+topic: js-runtime
+status: verified
+applies-to: ["Node.js 24.22.1, measured 2026-12-04 on Windows 11 x64 and in node:24.22.1-bookworm-slim (linux amd64)", "Node.js 22.13+, 25 and 26.14.0 from their docs and source, not run"]
+last-verified: 2026-12-04
+last-updated: 2026-12-04
+tags: [node, permission-model, security, audit-mode, diagnostics-channel, worker-threads, symlinks]
+derived-from: [js-runtime/node-permission-model-deep-dive.md]
+ranked-sources: true
+---
+
+# The Node.js permission model: a seat belt, not a sandbox
+
+## Summary
+**TL;DR:** `node --permission` makes file access, child processes, workers, native addons, WebAssembly System Interface (WASI) instances and the inspector throw `ERR_ACCESS_DENIED` unless an `--allow-*` flag grants them; it is stable since v23.5.0 and v22.13.0 and is meant to stop accidents by trusted code, not attacks ✅[^perm24]. On Node.js 24.22.1 a granted worker, a symbolic link inside a granted folder, an open file descriptor, `--env-file`, `node:sqlite` and `process._debugProcess` all reached past the grants, the network was not restricted at all, and `--permission` plus `--permission-audit` enforced nothing ✅[^lab] ✅[^env-src].
+**Use this when:** deciding whether to run a service, tool or script under `--permission`; using audit mode to list the permissions an application needs; reviewing code that calls `process.permission`.
+**Not this doc:** the full lab, every case and the Node.js 25–26 differences → [node-permission-model-deep-dive.md](node-permission-model-deep-dive.md).
+
+## Problem
+Teams read "permission model" as "sandbox" and run third-party code under it. The docs say that malicious code can bypass it ✅[^perm24], and the lab shows the bypasses need no exploit: a worker started with `--allow-worker` read a file outside every grant on Node.js 24.22.1 ✅[^lab]. A second trap: adding `--permission-audit` to a `--permission` run to "log and enforce" turned enforcement off ✅[^lab].
+
+## Mental model
+**Analogy:** a seat belt (the docs' own term ✅[^perm24]). It keeps a passenger who means no harm in the seat during a crash; anyone who wants to get out unbuckles. Here the passenger is your own code and its dependencies, and the crash is a bug that writes to the wrong folder or spawns an unexpected shell (analysis, ours).
+
+**Artifact** (lab case c02, Linux) ✅[^lab]:
+
+```console
+$ node --permission --allow-fs-read=granted app/read.js granted/inside.txt secret/secret.txt
+read granted/inside.txt: OK "granted file"
+read secret/secret.txt: ERR_ACCESS_DENIED permission=FileSystemRead resource=secret/secret.txt
+```
+
+## How it works
+Actors: the command-line flags (set once at start), the C++ permission checks, `node:diagnostics_channel` (audit messages) and `process.permission` (JavaScript view).
+
+1. **Start.** Node.js sets up the environment, then enables the model; anything read before that, such as `--env-file` and `--openssl-config`, is not checked ✅[^perm24].
+2. **Default deny.** With `--permission`, the `fs` module, child processes, worker threads, addons, WASI, the inspector and OpenSSL STORE loaders are denied ✅[^perm24]. Node.js 24 has no network scope; `--allow-net` arrives in v25.0.0 ✅[^cli26] ✅[^lab].
+3. **Grants.** `--allow-fs-read` / `--allow-fs-write` take `*`, relative or absolute paths, one path per flag; an existing folder becomes `folder/*` ✅[^perm24]. The entry file and `-r` modules are readable implicitly (v24.2.0 / v22.17.0) ✅[^cli26]; only that file, not its folder ✅[^lab].
+4. **Check.** Each guarded call throws `ERR_ACCESS_DENIED` with `permission` (for example `FileSystemRead`) and `resource` ✅[^perm24] ✅[^lab].
+5. **Audit instead of enforce.** `--permission-audit` (v24.20.0 on the 24 line) runs the same checks but never throws; each violation is published on `node:permission-model:<scope>` as `{ permission, resource }` ✅[^perm24] ✅[^cli24]. The source enables this warning-only mode whenever the audit flag is present, so it wins over `--permission`, although the docs say the reverse ✅[^env-src] ✅[^perm24] ✅[^lab].
+6. **Asking and giving up.** `process.permission.has(scope[, path])` asks; `drop(scope[, path])` (Stability 1.1) removes the exact grant for future checks only ✅[^proc24].
+7. **Inheritance.** Child processes get the flags through `NODE_OPTIONS` (spawn) or `execArgv` (`fork`) and stay restricted ✅[^lab] ✅[^cli24]. Workers do not: the model "does not inherit to a worker thread" ✅[^perm24], and the lab's worker read outside the grants even with `--permission` in its `execArgv` ✅[^lab].
+
+## Worked example
+Goal: run a report script that reads `./data` and writes `./out`, on Node.js 24.22.1 (paths as in the lab: `secret/` stands for files the script should not touch).
+
+1. Discover: `node --permission-audit report.js` with a subscriber on `node:permission-model:fs` printed one message per access, for example `{"permission":"FileSystemRead","resource":"secret/secret.txt"}`, and the script ran to the end ✅[^lab].
+2. Ignore messages caused by `has()` calls: in audit mode `has('fs.read', 'secret/secret.txt')` returned `false` and published a message (0 before, 1 after) ✅[^lab].
+3. Enforce: `node --permission --allow-fs-read=data --allow-fs-write=out report.js`, without `--permission-audit` (with both flags, a read of `secret/secret.txt` succeeded) ✅[^lab].
+4. Check the grants' folders contain no symbolic links pointing out: a link `granted/link-rel -> ../secret/secret.txt` was followed and `has()` said `true` ✅[^lab] ✅[^perm24].
+5. After start-up, `process.permission.drop('fs.read', 'data')` blocked later reads by path, but a file descriptor opened earlier still read ✅[^lab].
+
+## Edge cases
+| Case | What happens (24.22.1) | Why |
+|---|---|---|
+| Worker with `--allow-worker` | Reads any file; default `execArgv`, `[]` and explicit `--permission` alike ✅[^lab] | The model does not inherit to workers ✅[^perm24] |
+| `new Worker` without `--allow-worker` | `ERR_ACCESS_DENIED … Use --allow-worker` ✅[^lab] | Worker scope denied by default ✅[^perm24] |
+| Symbolic link or junction in a granted folder | Followed to the target outside the grant (Linux links; Windows junction) ✅[^lab] | Documented limitation ✅[^perm24] |
+| fd opened before `drop()` | Still readable ✅[^lab] | Drops affect future checks only ✅[^perm24] |
+| `drop()` on a file inside a granted folder | No effect, no error ✅[^lab] | Only the exact grant can be dropped ✅[^proc24] |
+| `fsync`, `fdatasync`, `fchmod`, `futimes` on an fd | `ERR_ACCESS_DENIED` ✅[^lab] | fd-only operations are disabled ✅[^perm24] |
+| `--env-file` outside the grant | Variables loaded; `readFileSync` of the same file denied ✅[^lab] | Read before the model starts ✅[^perm24] |
+| `node:sqlite` on a file outside the grant | Opened and queried ✅[^lab] | Coverage of other modules is not guaranteed ✅[^perm24] |
+| `process._debugProcess(pid)` | Another process of the same user opened its inspector ✅[^lab] | Not gated by any scope ✅[^perm24] |
+| TCP (Transmission Control Protocol) on loopback | Works ✅[^lab] | No network scope before v25.0.0 ✅[^cli26] |
+| `npx --node-options=--permission <bin>` | `FileSystemRead` on `node_modules/<bin>`; works with a matching `--allow-fs-read` ✅[^lab] | Node.js needs read access to locate the package ✅[^perm24] |
+
+## Trade-offs
+| Option | Gains | Costs |
+|---|---|---|
+| `--permission` with narrow grants | Catches accidental file, process and worker use with a clear error ✅[^lab] | No containment of hostile code; Node.js 24 leaves the network open ✅[^perm24] ✅[^lab] |
+| `--permission-audit` | Lists needed permissions without breaking a run ✅[^lab] | Must not be combined with `--permission` ✅[^lab]; `has()` adds false messages ✅[^lab] |
+| Operating-system isolation (separate user, container, seccomp, AppArmor) | Contains untrusted code, including `_debugProcess` ✅[^perm24] | More setup outside Node.js (analysis, ours) |
+
+## Takeaways
+- Do not run untrusted code under `--permission` alone; isolate it at the operating-system level. [rule-candidate]
+- Never pass `--permission` and `--permission-audit` together; on 24.22.1 the pair enforces nothing. [rule-candidate]
+- Treat `--allow-worker` as full file-system access on Node.js 24. [rule-candidate]
+- Keep symbolic links out of granted folders, and drop grants by the exact path they were granted with.
+
+## Verification status
+- Verified: 62 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+
+## References
+- [Node.js permissions docs (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/permissions.md) — Node.js project, 2026. Rank 1. Backs: Summary, Problem, Mental model, How it works, Worked example, Edge cases, Trade-offs. [^perm24]
+- [Node.js command-line API (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/cli.md) — Node.js project, 2026. Rank 1. Backs: How it works 5 and 7. [^cli24]
+- [Node.js process docs, `process.permission` (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/process.md#processpermission) — Node.js project, 2026. Rank 1. Backs: How it works 6, Edge cases. [^proc24]
+- [Node.js command-line API (current, v26.14.0)](https://nodejs.org/api/cli.html) — Node.js project, living (read 2026-12-04, v26.14.0). Rank 1. Backs: How it works 2–3, Edge cases (network from v25.0.0, entry-point grant backport). [^cli26]
+- [`src/env.cc` (v24.22.1), lines 1060–1075](https://github.com/nodejs/node/blob/v24.22.1/src/env.cc#L1060-L1075) — Node.js project, 2026. Rank 1. Backs: Summary, How it works 5. [^env-src]
+- Lab: `research/js-runtime/node-permission-model-2026-12-04/` (`run-lab.mjs`, `cases/`, `README.md`, `out/linux-24.22.1/results.txt`, `out/win-24.22.1/results.txt`), 2026-12-04, Node.js 24.22.1 on Windows 11 x64 and in `node:24.22.1-bookworm-slim`, 25 cases, one run each. Rank 1. Primary measurement. Backs: every ✅[^lab]. [^lab]
+- `knowledge/js-runtime/node-permission-model-deep-dive.md` — the deep dive this doc was synthesized from.
+
+## Related
+- [node-permission-model-deep-dive.md](node-permission-model-deep-dive.md)
+- [node-diagnostics-channel-and-reports.md](node-diagnostics-channel-and-reports.md) — the channel mechanism audit mode publishes on
+- [windows-home-links-and-modes.md](windows-home-links-and-modes.md) — symbolic links and junctions on Windows
+- [js-runtime index](index.md)

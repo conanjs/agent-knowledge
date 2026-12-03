@@ -1,0 +1,41 @@
+# diagnostics lab: container limited to 128 MiB (docker run --memory=128m --memory-swap=128m)
+image: node:24.22.1-bookworm-slim | run at 2026-12-03T18:14:29Z (UTC)
+
+## m01-getReport-in-128m-container
+$ node --report-exclude-env --report-exclude-network write-report.js
+{"reportVersion":5,"event":"JavaScript API","trigger":"GetReport","memoryLimit":271581184,"constrained_memory":134217728,"hasEnv":false,"hasNetworkInterfaces":false,"libuvTypes":["async","async","timer","check","idle","prepare","check","async","loop"],"workers":0}
+process.report.excludeEnv = true | directory = "" | reportOnFatalError = false | reportOnUncaughtException = false
+exit: 0
+
+## m02-oom-default-heap-limit-in-128m-container
+$ node --report-on-fatalerror --report-exclude-env --report-exclude-network --report-directory=/lab/out/linux-24.22.1-mem128m/reports oom.js
+exit: 137
+
+## m03-oom-heap-limit-above-container-limit
+$ node --max-old-space-size=512 --report-on-fatalerror --report-exclude-env --report-exclude-network --report-directory=/lab/out/linux-24.22.1-mem128m/reports-m03 oom.js
+exit: 137 (137 = SIGKILL from the kernel OOM killer)
+reports written in m03: 0
+
+## m04-oom-heap-limit-below-container-limit
+$ node --max-old-space-size=64 --report-on-fatalerror --report-exclude-env --report-exclude-network --report-directory=/lab/out/linux-24.22.1-mem128m/reports oom.js
+
+<--- Last few GCs --->
+
+[1:0x26297000]      563 ms: Mark-Compact 63.2 (66.8) -> 63.2 (66.8) MB, pooled: 0 MB, 31.47 / 0.00 ms  (average mu = 0.124, current mu = 0.037) allocation failure; scavenge might not succeed
+
+FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+
+Writing Node.js report to file: report.20261203.181433.1.0.001.json
+Node.js report completed
+----- Native stack trace -----
+
+exit: 139 (exit status from docker run; the report was written first)
+--- report summary report.20261203.181433.1.0.001.json
+{
+ "event": "Allocation failed - JavaScript heap out of memory",
+ "trigger": "OOMError",
+ "memoryLimit": 70254592,
+ "usedMemory": 66267528,
+ "rss": 108601344,
+ "constrained_memory": 134217728
+}
