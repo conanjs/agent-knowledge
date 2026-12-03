@@ -380,3 +380,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - priority: low
 - next: From T-159's quiet pass (research/python/best-practices-lab/t159-quiet-2026-12-03/): find which python.org build difference makes max() about twice as fast as the Linux image (native Linux host, or profile or disassemble both builds); disassemble count_char_no_maxcount in python315.dll to see whether the loop is vectorized; explain the slow Windows CRT realloc for a block growing 10 bytes per call and the slower ''.join in the container; explain why the max() loop slows with mimalloc and malloc; time min(), sum(), any(), all(); optionally cite the PYTHONMALLOC result in item 9 of knowledge/python/runtime/memory-management-and-garbage-collection.md
 - from: 2026-12-03
+
+### T-187 Quiet-wave leftovers: EF identity resolution, Java footprint gap, Rust release-build repeats
+- status: open
+- priority: low
+- next: From the 2026-12-03 quiet wave: find why AsNoTrackingWithIdentityResolution allocates more than tracking (knowledge/ef-core/dbcontext-and-change-tracking.md How it works 5); explain the ~2.86 MB gap between the Java footprint and the object-layout prediction (knowledge/java/upgrading-21-to-25.md section 13); repeat the Rust sqlx pool matrix several times with a release build and find where the 23-35 late requests waited (knowledge/rust/async/building-an-async-http-service.md Verify 7). Each timing run alone on a quiet machine
+- from: 2026-12-03

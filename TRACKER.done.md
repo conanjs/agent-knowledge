@@ -19,6 +19,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-03
 - updated: 2026-12-03
 - closed: 2026-12-03 · Quiet pass of 2026-12-03 13:26-13:31 recorded in lab deep dive 4.14 and performance.md (commit 0087bc3): on one CPU the loops cost the same on Windows and in Linux while the Windows build's max() took 0.53 of the Linux time and str.count 5.48 times; PYTHONMALLOC=mimalloc cut the Windows default build's s += p to 0.32-0.35 of pymalloc's, level with the free-threaded build, and =malloc did not. Causes behind max() and str.count (compiler, PGO, dispatch, C library, VM) still open.
+
 ### T-173 Rust KB: sqlx pool load matrix for the async HTTP service (quiet wave)
 - status: done
 - next: Quiet machine, alone: recreate PostgreSQL per step 1 of research/rust/async-http-service-lab/README.md (network r1203-b2-t121-net, postgres:18.3 on 127.0.0.1:55421, setup.sql), build the lab with DATABASE_URL set, then run pwsh -NoProfile -File research/rust/async-http-service-lab/quiet-wave.ps1 -Bin <debug dir>: POOL_MAX 5 and 20 x acquire_timeout 1000 and 5000 ms, 200 concurrent GET /db/sleep/0.1; record the PoolTimedOut share and p50/p99 latency in the Verify section of knowledge/rust/async/building-an-async-http-service.md (its last paragraph says this is not measured yet)
