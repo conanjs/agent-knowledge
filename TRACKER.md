@@ -366,12 +366,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Write knowledge/rust/async/async-traits-and-async-closures.md (concept). Gap: The Async Book itself says that some uses of async in traits are not yet well supported, and the group has no doc on async fn or return-position impl Trait in traits, the Send-bound problem, using an async trait as dyn (Box<dyn Future> or the async-trait crate), or async closures. People who design library APIs over async code meet these problems often. Next: Read the Async Book (the Development of Async Rust section and its async traits chapter), the Reference on associated functions and impl Trait in traits, and the Rust 1.75 and 1.85 release announcements (async fn in traits, async closures). Lab: rustlab:1 (Rust 1.100.0) with tokio 1.54.x. Write a trait with async fn and record the error when it is spawned on a multi-thread runtime without a Send bound. Fix it with return-type notation or an explicit -> impl Future + Send. Record the dyn-compatibility error for dyn Trait, then the workaround through the async-trait crate. Show where an AsyncFn closure compiles and an Fn() -> impl Future closure does not. Sources opened in the 2026-12-02 topic survey: https://rust-lang.github.io/async-book/
 - from: 2026-12-02
 
-### T-125 Node.js KB: node:test runner, mocking, snapshots and coverage reference
-- status: open
-- priority: high
-- next: Write knowledge/js-runtime/node-test-runner.md (reference). Gap: The KB has no testing doc for plain Node: writing-and-testing-code.md mentions BDD only in a single line, and T-75 covers Jest and Vitest inside NestJS only. Practitioners need to know which node:test features are stable and which are still experimental or in early development (coverage, tags, randomization, global setup), and how mock.timers/Date, mock.module, snapshot files and process isolation actually behave. Next: Read nodejs.org/api/test.html in full (the page has more than 250k characters, so read it in offsets to reach mock.module and reporters) and nodejs.org/api/cli.html for the --test-* flags. Lab in a node:24.22.1 container and a node:26.14.0 container: (1) check that mock.timers.tick also advances Date.now; (2) check that mock.module needs --experimental-test-module-mocks on 24 and see what it needs on 26; (3) compare a shared global between --test-isolation=process and none; (4) confirm that coverage thresholds give exit code 1 and that lcov output is written; (5) confirm that --test-forbid-only fails on 26.14 and does not exist on 24. Sources opened in the 2026-12-02 topic survey: https://nodejs.org/api/test.html, https://nodejs.org/api/
-- from: 2026-12-02
-
 ### T-126 Node.js KB: permission model (--permission, audit mode) and its escape hatches
 - status: open
 - priority: high
@@ -605,4 +599,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - priority: low
 - next: Line 16 says "26 go fix modernizers"; line 53 should say that `-s` implies `-w`.
+- from: 2026-12-03
+
+### T-167 Node.js KB: node:test on Node 26.14 (forbid-only, mock.module, subtest wait)
+- status: open
+- next: Run research/js-runtime/node-test-lab-2026-12-03/run-lab.mjs on Node 26.14.0 (node:26.14.0-alpine and Windows native) and extend knowledge/js-runtime/node-test-runner.md with a 26.14.0 column: check --test-forbid-only and run({ forbidOnly }) (documented on the v26.14.0 test page, a bad option on 22.23.4, 24.22.1 and 25.7.0), what mock.module needs on 26, and whether 26 still has the 24.22.1-only features (randomize, tags, workerId, mock.module exports). T-125 ran 22/24/25 only.
 - from: 2026-12-03

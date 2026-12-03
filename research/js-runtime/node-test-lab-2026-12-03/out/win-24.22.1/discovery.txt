@@ -1,0 +1,384 @@
+node:test lab, case output
+node under test: v24.22.1 win32 x64
+os: Windows_NT 10.0.26300 x64
+run at (UTC): 2026-12-03T01:45
+case: discovery
+
+$ node --test --test-reporter=./lines-reporter.mjs    # default patterns
+exit: 0
+--- stdout
+pass a.test.mjs
+pass b-test.mjs
+pass c_test.mjs
+pass h.test.ts
+pass i.test.mts
+pass j.test.cjs
+pass sub/m.test.mjs
+pass sub/test/p.mjs
+pass test-d.mjs
+pass test.mjs
+pass test/e.mjs
+pass test/sub/f.mjs
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --no-experimental-strip-types --test-reporter=./lines-reporter.mjs    # default patterns without type stripping (Node 22 flag name)
+exit: 0
+--- stdout
+pass a.test.mjs
+pass b-test.mjs
+pass c_test.mjs
+pass j.test.cjs
+pass sub/m.test.mjs
+pass sub/test/p.mjs
+pass test-d.mjs
+pass test.mjs
+pass test/e.mjs
+pass test/sub/f.mjs
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --no-strip-types --test-reporter=./lines-reporter.mjs    # default patterns without type stripping (Node 24+ flag name)
+exit: 0
+--- stdout
+pass a.test.mjs
+pass b-test.mjs
+pass c_test.mjs
+pass j.test.cjs
+pass sub/m.test.mjs
+pass sub/test/p.mjs
+pass test-d.mjs
+pass test.mjs
+pass test/e.mjs
+pass test/sub/f.mjs
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs 'node_modules/**/*.test.mjs'    # argument passed without a shell
+exit: 0
+--- stdout
+# tests 0
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs missing.test.mjs    # argument passed without a shell
+exit: 1
+--- stdout
+--- stderr
+Could not find 'missing.test.mjs'
+
+$ node --test --test-reporter=./lines-reporter.mjs '**/*.spec.mjs'    # argument passed without a shell
+exit: 0
+--- stdout
+pass g.spec.mjs
+pass sub/deep/o.spec.mjs
+pass sub/n.spec.mjs
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs 'sub/**/*.spec.mjs'    # argument passed without a shell
+exit: 0
+--- stdout
+pass sub/deep/o.spec.mjs
+pass sub/n.spec.mjs
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs 'sub\**\*.spec.mjs'    # argument passed without a shell
+exit: 0
+--- stdout
+pass sub/deep/o.spec.mjs
+pass sub/n.spec.mjs
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs sub    # argument passed without a shell
+exit: 1
+--- stdout
+stderr> node:internal/modules/cjs/loader:1568
+stderr>   throw err;
+stderr>   ^
+stderr> 
+stderr> Error: Cannot find module '<WORK>\discovery\sub'
+stderr>     at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+stderr>     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+stderr>     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+stderr>     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+stderr>     at Module._load (node:internal/modules/cjs/loader:1341:5)
+stderr>     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+stderr>     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+stderr>     at node:internal/main/run_main_module:33:47 {
+stderr>   code: 'MODULE_NOT_FOUND',
+stderr>   requireStack: []
+stderr> }
+stderr> 
+stderr> Node.js v24.22.1
+FAIL sub failureType=testCodeFailure error="test failed"
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs sub/    # argument passed without a shell
+exit: 1
+--- stdout
+stderr> node:internal/modules/cjs/loader:1568
+stderr>   throw err;
+stderr>   ^
+stderr> 
+stderr> Error: Cannot find module '<WORK>\discovery\sub'
+stderr>     at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+stderr>     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+stderr>     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+stderr>     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+stderr>     at Module._load (node:internal/modules/cjs/loader:1341:5)
+stderr>     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+stderr>     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+stderr>     at node:internal/main/run_main_module:33:47 {
+stderr>   code: 'MODULE_NOT_FOUND',
+stderr>   requireStack: []
+stderr> }
+stderr> 
+stderr> Node.js v24.22.1
+FAIL sub failureType=testCodeFailure error="test failed"
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs ./sub/m.test.mjs    # argument passed without a shell
+exit: 0
+--- stdout
+pass sub/m.test.mjs
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs .\sub\m.test.mjs    # argument passed without a shell
+exit: 0
+--- stdout
+pass sub/m.test.mjs
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs <WORK>\discovery\a.test.mjs    # argument passed without a shell
+exit: 0
+--- stdout
+pass a.test.mjs
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs <WORK>/discovery/a.test.mjs    # argument passed without a shell
+exit: 0
+--- stdout
+pass a.test.mjs
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+[cmd] "<node>" --test --test-reporter=./lines-reporter.mjs **/*.spec.mjs
+exit: 0
+--- stdout
+pass g.spec.mjs
+pass sub/deep/o.spec.mjs
+pass sub/n.spec.mjs
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+[cmd] "<node>" --test --test-reporter=./lines-reporter.mjs "**/*.spec.mjs"
+exit: 0
+--- stdout
+pass g.spec.mjs
+pass sub/deep/o.spec.mjs
+pass sub/n.spec.mjs
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+[cmd] "<node>" --test --test-reporter=./lines-reporter.mjs '**/*.spec.mjs'
+exit: 0
+--- stdout
+# tests 0
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+[pwsh] & '<node>' --test --test-reporter=./lines-reporter.mjs **/*.spec.mjs
+exit: 0
+--- stdout
+pass g.spec.mjs
+pass sub/deep/o.spec.mjs
+pass sub/n.spec.mjs
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+[pwsh] & '<node>' --test --test-reporter=./lines-reporter.mjs '**/*.spec.mjs'
+exit: 0
+--- stdout
+pass g.spec.mjs
+pass sub/deep/o.spec.mjs
+pass sub/n.spec.mjs
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+[bash] '<node>' --test --test-reporter=./lines-reporter.mjs **/*.spec.mjs
+exit: 0
+--- stdout
+pass sub/n.spec.mjs
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+[bash] '<node>' --test --test-reporter=./lines-reporter.mjs '**/*.spec.mjs'
+exit: 0
+--- stdout
+pass g.spec.mjs
+pass sub/deep/o.spec.mjs
+pass sub/n.spec.mjs
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+[bash] shopt -s globstar; '<node>' --test --test-reporter=./lines-reporter.mjs **/*.spec.mjs
+exit: 0
+--- stdout
+pass g.spec.mjs
+pass sub/deep/o.spec.mjs
+pass sub/n.spec.mjs
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr

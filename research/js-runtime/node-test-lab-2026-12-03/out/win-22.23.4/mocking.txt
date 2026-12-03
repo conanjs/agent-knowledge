@@ -1,0 +1,63 @@
+node:test lab, case output
+node under test: v22.23.4 win32 x64
+os: Windows_NT 10.0.26300 x64
+run at (UTC): 2026-12-03T01:44
+case: mocking
+
+$ node --test --test-reporter=./lines-reporter.mjs mock.test.mjs
+exit: 0
+--- stdout
+stderr> (node:<pid>) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+stderr> (Use `node --trace-warnings ...` to show where the warning was created)
+pass mock.fn: times, mockImplementationOnce, calls
+pass t.mock.method: spy keeps original behaviour
+pass t.mock.method: restored after the previous test
+pass global mock.method: not restored at test end
+pass global mock.method: still active in the next test
+pass t.mock.getter and t.mock.property
+pass timers: only setTimeout mocked, Date stays real
+pass timers: setTimeout and Date mocked together
+pass timers: enable() with no options
+pass timers: now option, setTime, tick
+pass timers: runAll advances Date to the last timer
+pass timers: node:timers namespace, timers/promises, destructured import
+pass timers: real again in the next test
+pass timers: tick with a negative number
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+--- mock.log
+fn times=2 results: [2,4,5,6]
+fn after mockImplementationOnce: ["once",7]
+fn call record: {"arguments":[1,2],"error":"nope","hasStack":true}
+fn callCount: 1
+method spy result: 8
+method spy this is object: true
+method after test end has .mock: false
+global mock still active: "global mock"
+after mock.reset(): 6
+getter: "mocked getter"
+property read, then accesses: {"read":100,"accesses":["get:100","set:200"]}
+setTimeout-only: callback count after tick(9999): 1
+setTimeout-only: Date.now() is real time: true
+setTimeout+Date: Date.now() before/after tick(9999): [0,9999,9999]
+setTimeout+Date: callback count: 1
+enable(): Date.now(): 0
+enable(): setImmediate fired after tick(1): 1
+setTime(1200): timer due at 1100 fired?: 0
+then tick(0): fired?: 1
+then Date.now(): 1200
+runAll: calls, Date.now(): [3,3000]
+import * as ns from node:timers; ns.setTimeout fired: 0
+import timers (default) from node:timers; timers.setTimeout fired: 1
+require(node:timers).setTimeout fired: 1
+import { setTimeout } from node:timers (destructured) fired: 0
+timers/promises setTimeout: "resolved value"
+next test: Date.now() is real time: true
+tick(-1): "ERR_INVALID_ARG_VALUE"

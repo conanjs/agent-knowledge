@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-125 Node.js KB: node:test runner, mocking, snapshots and coverage reference
+- status: done
+- priority: high
+- next: Write knowledge/js-runtime/node-test-runner.md (reference). Gap: The KB has no testing doc for plain Node: writing-and-testing-code.md mentions BDD only in a single line, and T-75 covers Jest and Vitest inside NestJS only. Practitioners need to know which node:test features are stable and which are still experimental or in early development (coverage, tags, randomization, global setup), and how mock.timers/Date, mock.module, snapshot files and process isolation actually behave. Next: Read nodejs.org/api/test.html in full (the page has more than 250k characters, so read it in offsets to reach mock.module and reporters) and nodejs.org/api/cli.html for the --test-* flags. Lab in a node:24.22.1 container and a node:26.14.0 container: (1) check that mock.timers.tick also advances Date.now; (2) check that mock.module needs --experimental-test-module-mocks on 24 and see what it needs on 26; (3) compare a shared global between --test-isolation=process and none; (4) confirm that coverage thresholds give exit code 1 and that lcov output is written; (5) confirm that --test-forbid-only fails on 26.14 and does not exist on 24. Sources opened in the 2026-12-02 topic survey: https://nodejs.org/api/test.html, https://nodejs.org/api/
+- from: 2026-12-02
+- closed: 2026-12-03 · Done 2026-12-03: knowledge/js-runtime/node-test-runner.md (knowledge-doc/v1 reference, 133 claims verified) from a lab run natively on Windows 11 x64 (Node 22.23.4, 24.22.1, 25.7.0) and in node:24.22.1-alpine; lab in research/js-runtime/node-test-lab-2026-12-03/. Node 26.14 checks moved to a new item.
+
 ### T-19 dotnet: run the Windows-only checks
 - status: done
 - priority: low

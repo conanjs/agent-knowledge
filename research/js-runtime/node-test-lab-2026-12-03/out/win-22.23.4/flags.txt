@@ -1,0 +1,269 @@
+node:test lab, case output
+node under test: v22.23.4 win32 x64
+os: Windows_NT 10.0.26300 x64
+run at (UTC): 2026-12-03T01:44
+case: flags
+
+$ node --test --test-isolation=none --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-isolation=none
+
+$ node --test --experimental-test-isolation=none --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-randomize --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-randomize
+
+$ node --test --test-random-seed=42 --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-random-seed=42
+
+$ node --test --experimental-test-tag-filter=db --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --experimental-test-tag-filter=db
+
+$ node --test --test-forbid-only --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-forbid-only
+
+$ node --test --experimental-test-module-mocks --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --experimental-test-snapshots --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-update-snapshots --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-force-exit --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-shard=1/2 --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-skip-pattern=suite --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test '--test-name-pattern=trivial 1' --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-timeout=1000 --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-random-seed=42 --test-reporter=./lines-reporter.mjs trivial.test.mjs    # same seed again
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-random-seed=42
+
+$ node --test --test-random-seed=7 --test-reporter=./lines-reporter.mjs trivial.test.mjs    # another seed
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-random-seed=7
+
+$ node --test --test-reporter=./lines-reporter.mjs tags.test.mjs    # no tag filter
+exit: 0
+--- stdout
+  pass reads a row
+  pass writes a row
+pass database [suite]
+pass untagged
+pass fast one
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --experimental-test-tag-filter=db --test-reporter=./lines-reporter.mjs tags.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --experimental-test-tag-filter=db
+
+$ node --test --experimental-test-tag-filter=fast --test-reporter=./lines-reporter.mjs tags.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --experimental-test-tag-filter=fast
+
+$ node --test --experimental-test-tag-filter=db --experimental-test-tag-filter=integration --test-reporter=./lines-reporter.mjs tags.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --experimental-test-tag-filter=db
+<node>: bad option: --experimental-test-tag-filter=integration
+
+$ node --test --test-forbid-only --test-reporter=./lines-reporter.mjs only.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-forbid-only
+
+$ node --test --test-global-setup=./setup.mjs --test-reporter=./lines-reporter.mjs logs.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-global-setup=./setup.mjs
+--- setup.log (pids renamed)
+(no log file)
+
+$ node --test --test-rerun-failures=rerun-state.json --test-reporter=./lines-reporter.mjs flaky.test.mjs    # rerun state, first run
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-rerun-failures=rerun-state.json
+
+$ node --test --test-rerun-failures=rerun-state.json --test-reporter=./lines-reporter.mjs flaky.test.mjs    # rerun state, second run
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-rerun-failures=rerun-state.json
+--- rerun-state.json
+(no log file)
+--- rerun-bodies.log (which test bodies ran, both runs)
+(no log file)

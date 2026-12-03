@@ -1,0 +1,158 @@
+node:test lab, case output
+node under test: v22.23.4 win32 x64
+os: Windows_NT 10.0.26300 x64
+run at (UTC): 2026-12-03T01:44
+case: only
+
+$ node --test --test-reporter=./lines-reporter.mjs skip-todo.test.mjs
+exit: 0
+--- stdout
+pass plain pass
+pass skip option skip="not on this platform"
+FAIL t.skip() then throw skip="skipped at run time" failureType=testCodeFailure error="thrown after t.skip()"
+FAIL todo option, body throws todo="fix later" failureType=testCodeFailure error="todo failure"
+FAIL t.todo() then throw todo=true failureType=testCodeFailure error="thrown after t.todo()"
+pass skip and todo together skip=true
+pass skipped suite skip=true [suite]
+pass it.todo without body todo=true
+# tests 7
+# suites 1
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 3
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs only.test.mjs    # no --test-only
+exit: 0
+--- stdout
+pass plain test (no only)
+  pass subtest of only test
+pass test.only
+# 'only' and 'runOnly' require the --test-only command-line option.
+  pass it.only inside
+  # 'only' and 'runOnly' require the --test-only command-line option.
+  pass sibling without only
+pass suite without only [suite]
+  pass child of describe.only
+pass describe.only [suite]
+# 'only' and 'runOnly' require the --test-only command-line option.
+# tests 6
+# suites 2
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-only --test-reporter=./lines-reporter.mjs only.test.mjs
+exit: 0
+--- stdout
+  pass subtest of only test
+pass test.only
+  pass it.only inside
+pass suite without only [suite]
+  pass child of describe.only
+pass describe.only [suite]
+# tests 4
+# suites 2
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test-reporter=./lines-reporter.mjs only.test.mjs    # file run directly, no --test
+exit: 0
+--- stdout
+pass plain test (no only)
+  pass subtest of only test
+pass test.only
+# 'only' and 'runOnly' require the --test-only command-line option.
+  pass it.only inside
+  # 'only' and 'runOnly' require the --test-only command-line option.
+  pass sibling without only
+pass suite without only [suite]
+  pass child of describe.only
+pass describe.only [suite]
+# 'only' and 'runOnly' require the --test-only command-line option.
+# tests 6
+# suites 2
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-isolation=none --test-reporter=./lines-reporter.mjs only.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-isolation=none
+
+$ node --test --experimental-test-isolation=none --test-reporter=./lines-reporter.mjs only.test.mjs
+exit: 0
+--- stdout
+  pass subtest of only test
+pass test.only
+  pass it.only inside
+pass suite without only [suite]
+  pass child of describe.only
+pass describe.only [suite]
+# tests 4
+# suites 2
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs xfail-option.test.mjs
+exit: 1
+--- stdout
+FAIL expectFailure option, body throws failureType=testCodeFailure error="expected failure"
+pass expectFailure option, body passes
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs xfail-method.test.mjs
+exit: 1
+--- stdout
+stderr> file:///<WORK>/only/xfail-method.test.mjs:2
+stderr> it.expectFailure('it.expectFailure, body throws', () => { throw new Error('expected failure'); });
+stderr>    ^
+stderr> 
+stderr> TypeError: it.expectFailure is not a function
+stderr>     at file:///<WORK>/only/xfail-method.test.mjs:2:4
+stderr>     at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+stderr>     at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+stderr>     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+stderr> 
+stderr> Node.js v22.23.4
+FAIL xfail-method.test.mjs failureType=testCodeFailure error="test failed"
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
