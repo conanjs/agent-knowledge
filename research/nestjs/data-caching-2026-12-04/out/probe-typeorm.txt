@@ -1,0 +1,33 @@
+# 2026-12-03T21:38:32Z node image node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c, pg image postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+## node dist/probe-typeorm.js
+# node v24.22.1; @nestjs/core@12.6.3 @nestjs/typeorm@12.0.3 typeorm@1.1.4 pg@8.23.1
+
+## 1. autoLoadEntities, forFeature([User]) only: Photo is reachable only through a relation
+THREW TypeORMError: Entity metadata for User#photos was not found. Check if you specified a correct entity object and if it's connected in the connection options.
+
+## 2. Two data sources (default + named "analytics"), repositories, transactions
+default data source: name, database, entities -> ["(no name: default)","lab",["User","Photo"]]
+analytics data source: name, database, entities -> ["analytics","lab_analytics",["Event"]]
+repository of Event uses analytics data source -> true
+users after one save -> 1
+count inside tx through manager -> 2
+count inside tx through injected repository (other connection) -> 1
+transaction() rejected with -> fail after save
+users after rolled-back dataSource.transaction() -> 1
+users after QueryRunner rollback -> 1
+isInitialized after app.close() -> [false,false]
+
+## 3. synchronize: false and no migrations on an empty database
+started -> true
+THREW QueryFailedError: relation "t_events" does not exist
+
+## 4. Unreachable database, retryAttempts: 2, retryDelay: 300
+LOG error [TypeOrmModule] Unable to connect to the database. Retrying (1)...
+LOG error [TypeOrmModule] Unable to connect to the database. Retrying (2)...
+LOG error [ExceptionHandler] Error: connect ECONNREFUSED 172.18.0.2:5999
+THREW Error: connect ECONNREFUSED 172.18.0.2:5999
+
+## 5. forRootAsync() with name only inside the factory result (lab_analytics), next to an unnamed forRoot() (lab)
+injected DataSource: options.name, database -> ["inner","lab_analytics"]
+getDataSourceToken("inner") threw -> UnknownElementException
+exit=0
