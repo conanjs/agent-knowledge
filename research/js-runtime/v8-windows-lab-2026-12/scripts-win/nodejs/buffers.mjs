@@ -1,0 +1,12 @@
+import { Buffer } from 'node:buffer';
+console.log('Buffer.poolSize:', Buffer.poolSize);
+const small = Buffer.from('session-id-123');
+console.log('Buffer.from(14-char string): length', small.length, 'backing ArrayBuffer', small.buffer.byteLength);
+const big = Buffer.alloc(10 * 1024 * 1024);
+const view = big.subarray(0, 16);
+console.log('big.subarray(0, 16) of 10 MiB: length', view.length, 'backing ArrayBuffer', view.buffer.byteLength);
+const pooledCopy = Buffer.from(view);
+console.log('Buffer.from(view): backing ArrayBuffer', pooledCopy.buffer.byteLength);
+const own = Buffer.allocUnsafeSlow(16);
+view.copy(own);
+console.log('Buffer.allocUnsafeSlow(16) + copy: backing ArrayBuffer', own.buffer.byteLength);

@@ -1,0 +1,43 @@
+// Name an array's elements kind from the boolean natives.
+function kind(a) {
+  if (%HasDictionaryElements(a)) return 'DICTIONARY_ELEMENTS';
+  const holey = %HasHoleyElements(a) ? 'HOLEY' : 'PACKED';
+  if (%HasSmiElements(a)) return holey + '_SMI_ELEMENTS';
+  if (%HasDoubleElements(a)) return holey + '_DOUBLE_ELEMENTS';
+  if (%HasObjectElements(a)) return holey + '_ELEMENTS';
+  return 'other';
+}
+const show = (label, a) => console.log(label.padEnd(44), kind(a));
+const a = [1, 2, 3];        show('[1, 2, 3]', a);
+a.push(4.5);                show('push(4.5)', a);
+a.push('x');                show("push('x')", a);
+a.pop(); a.pop();           show('pop twice (only small integers left)', a);
+a.length = 0;               show('length = 0', a);
+a.push(1);                  show('then push(1)', a);
+const b = [1, 2, 3]; b[5] = 6;  show('[1, 2, 3], then b[5] = 6', b);
+b[3] = 4; b[4] = 5;         show('fill the holes b[3], b[4]', b);
+show('[1, -0]', [1, -0]);
+show('[1, NaN]', [1, NaN]);
+show('[1, Infinity]', [1, Infinity]);
+show('[1, 2 ** 31]', [1, 2 ** 31]);
+show('[]', []);
+show('new Array(3)', new Array(3));
+show('new Array(3).fill(0)', new Array(3).fill(0));
+show('Array(3).fill(1.5)', Array(3).fill(1.5));
+show('Array.from({ length: 3 }, (_, i) => i)', Array.from({ length: 3 }, (_, i) => i));
+show('Array.from({ length: 3 })', Array.from({ length: 3 }));
+show('Array.of(1, 2, 3)', Array.of(1, 2, 3));
+show('[...new Array(3)]', [...new Array(3)]);
+show('new Array(3).map(x => 0)', new Array(3).map(() => 0));
+const c = []; for (let i = 0; i < 3; i++) c.push(i); show('[] then push 0, 1, 2', c);
+const d = []; for (let i = 0; i < 3; i++) d[i] = i; show('[] then d[i] = i for i = 0..2', d);
+const e = []; e[2] = 2; e[1] = 1; e[0] = 0; show('[] then e[2], e[1], e[0] (backwards)', e);
+show('[1, , 3] (hole in the literal)', [1, , 3]);
+show('[1, undefined, 3]', [1, undefined, 3]);
+show('[1, 2, 3].map(x => x * 1.5)', [1, 2, 3].map((x) => x * 1.5));
+show('[1.5, 2.5].map(x => Math.round(x))', [1.5, 2.5].map((x) => Math.round(x)));
+show('[1, 2, 3].filter(x => x > 1)', [1, 2, 3].filter((x) => x > 1));
+show('[1, 2, 3].slice()', [1, 2, 3].slice());
+show('[...[1, , 3]] (spread of holey)', [...[1, , 3]]);
+show('[1.5, 2.5].concat([1])', [1.5, 2.5].concat([1]));
+show("'a,b'.split(',')", 'a,b'.split(','));

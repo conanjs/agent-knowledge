@@ -1,0 +1,3 @@
+package cg
+
+func A() {}

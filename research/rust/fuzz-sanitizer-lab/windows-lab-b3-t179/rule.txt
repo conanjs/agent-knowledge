@@ -1,0 +1,14 @@
+		{
+			"names": [
+				"personality"
+			],
+			"action": "SCMP_ACT_ALLOW",
+			"args": [
+				{
+					"index": 0,
+					"value": 262144,
+					"op": "SCMP_CMP_EQ"
+				}
+			],
+			"comment": "Lab addition (T-179): personality(ADDR_NO_RANDOMIZE), 0x0040000. TSan ORs ADDR_NO_RANDOMIZE into the current persona, which is 0 in this container, then re-executes itself."
+		},
