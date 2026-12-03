@@ -1,0 +1,20 @@
+=== H1 broad scram line first, bob reject second
+1 local all postgres - trust
+2 host all all all scram-sha-256
+3 host all bob all reject
+bob, correct password                                      -> bob ssl=false 
+=== H2 bob reject first, broad line second
+1 local all postgres - trust
+2 host all bob all reject
+3 host all all all scram-sha-256
+bob, correct password                                      -> psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  pg_hba.conf rejects connection for host "127.0.0.1", user "bob", database "postgres", no encryption 
+alice, correct password                                    -> alice ssl=false 
+=== H3 no fall-through: a failed password does not try the next line
+1 local all postgres - trust
+2 host all alice all scram-sha-256
+3 host all alice all trust
+alice, wrong password (trust line below)                   -> psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "alice" 
+=== H4 no line matches
+1 local all postgres - trust
+2 host all alice 10.0.0.0 scram-sha-256
+alice from 127.0.0.1                                       -> psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "alice", database "postgres", no encryption 

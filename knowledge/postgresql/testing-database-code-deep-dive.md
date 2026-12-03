@@ -1,0 +1,139 @@
+---
+schema: deep-dive/v1
+topic: postgresql
+status: draft
+applies-to: ["PostgreSQL 18.7 (postgres:18 image), pgTAP 1.3.4, pg_prove 3.37, measured 2026-12-04", "pgTAP documentation, PostgreSQL 18 section 22.3, Testcontainers for Node.js PostgreSQL module (read 2026-12-04)", "Testcontainers: documentation only, not run"]
+last-updated: 2026-12-04
+last-verified: 2026-12-04
+synthesized-into:
+  - { path: postgresql/testing-database-code.md, on: 2026-12-04 }
+tags: [postgresql, testing, pgtap, pg_prove, testcontainers, fixtures, rollback, template-database, row-level-security, triggers]
+ranked-sources: true
+---
+
+# Testing PostgreSQL database code: pgTAP, rollback fixtures and template databases
+
+## Summary
+**TL;DR:** Constraints, row-level security (RLS) policies and triggers are code that runs inside the server, so they are tested against a real PostgreSQL: pgTAP writes the tests as SQL that prints TAP (Test Anything Protocol) lines, and `pg_prove` runs the files and turns them into a pass or fail exit code ✅[^pgtap] ✅[^lab]. Wrapping each test in `BEGIN … ROLLBACK` keeps the database clean, but on 18.7 it hid three things: identity sequences still advanced, a deferred foreign key was never checked, and a row committed on a second connection survived ✅[^lab]. Cloning a prepared template database gives each run a fresh copy with schema and fixtures, but only while nothing else is connected to the template ✅[^tmpl] ✅[^lab].
+**Use this when:** you need automated tests for SQL constraints, RLS policies, triggers or migrations, or you are choosing between per-test rollback, template cloning and disposable containers (Testcontainers) for test isolation.
+**Depth:** pgTAP's structure and the assertions used for constraints, policies and triggers; `pg_prove` output for passing and failing tests; what a rollback fixture does not undo; template cloning and its connection rule; Testcontainers from its documentation (not run). No timing.
+
+## 1. Mental model
+
+**Analogy:** a crash-test track. pgTAP is the set of sensors you bolt to the car (each assertion prints `ok` or `not ok`); `pg_prove` is the track official who reads all sensors and gives one verdict. A rollback fixture is driving every test on the same track and then rewinding the film: the track looks untouched, but the fuel gauge (sequences) still shows what was burned, and anything another driver did on the same track during your run (a second connection) is not rewound. A template database is a factory-fresh spare track you copy before each run; you cannot copy it while someone is still standing on it.
+
+| Term | Plain meaning | Example |
+|---|---|---|
+| TAP (Test Anything Protocol) | Plain-text test output: a plan line, then `ok` / `not ok` per test | `1..4`, `ok 1 - Table accounts should exist` ✅[^lab] |
+| Plan | The number of tests a script promises to run ✅[^pgtap] | `SELECT plan(4);` |
+| Rollback fixture | Run each test in a transaction and roll it back ✅[^pgtap] | `BEGIN; … ROLLBACK;` |
+| Template database | A database that `CREATE DATABASE … TEMPLATE` copies ✅[^tmpl] | `CREATE DATABASE test_run_1 TEMPLATE app_template` |
+| Testcontainers | A library that starts a throwaway database container from test code ✅[^tc] | `new PostgreSqlContainer(IMAGE).start()` |
+
+**Artifact** (lab ✅[^lab]):
+```text
+$ pg_prove -U postgres -d testdb -v t/*.sql
+t/01-check.sql ....
+1..4
+ok 1 - Table accounts should exist
+ok 2 - Column accounts(balance) should have a check constraint
+ok 3 - zero balance is allowed
+ok 4 - negative balance is rejected
+ok
+...
+All tests successful.
+Files=3, Tests=12, ...
+Result: PASS
+```
+
+## 2. Concept architecture
+
+```
+ test files (t/*.sql) ──► pg_prove ──► psql ── one session per file ──► PostgreSQL (testdb)
+   BEGIN;                    │                                              schema under test:
+   SELECT plan(n);           │                                              CHECK, RLS policy, trigger
+   SELECT assertions …  ◄────┼──── TAP lines ("ok 1 - …")                    pgTAP extension functions
+   SELECT * FROM finish();   │
+   ROLLBACK;                 └──► summary + exit code (0 pass, 1 fail) ──► CI
+
+ isolation options:  per-test ROLLBACK  │  CREATE DATABASE … TEMPLATE app_template  │  new container per suite
+```
+pgTAP's script shape and `pg_prove`'s role: ✅[^pgtap]; one session per file, exit codes and output: ✅[^lab]; template cloning: ✅[^tmpl]; containers: ✅[^tc].
+
+## 3. How it works
+
+### 3.1 pgTAP
+- Installed per database with `CREATE EXTENSION` by a superuser ✅[^pgtap]. In the lab the extension came from the apt package `postgresql-18-pgtap` 1.3.4, and `pg_prove` 3.37 from `libtap-parser-sourcehandler-pgtap-perl` ✅[^lab].
+- A test script starts a transaction, declares a plan, runs assertions, calls `finish()` and rolls back ✅[^pgtap].
+- `pg_prove` runs a batch of scripts or all xUnit-style test functions ✅[^pgtap]; with `runtests()`, each test function runs in its own transaction and is rolled back, and functions named `startup…`, `setup…`, `teardown…`, `shutdown…` run around them ✅[^pgtap]. Not run here.
+- Assertions used ✅[^pgtap]: `has_table`, `col_has_check`, `has_trigger`, `trigger_is` (the trigger calls the named function), `policies_are`, `policy_roles_are`, `policy_cmd_is`, `lives_ok`, `throws_ok` (with a five-character SQLSTATE error code), `results_eq` (row-by-row comparison), `is` (preferred over `ok`), `ok`.
+
+### 3.2 Testing the three kinds of database code
+- **CHECK constraint:** `lives_ok` for a valid row and `throws_ok(…, '23514', …)` for an invalid one; both passed ✅[^lab].
+- **RLS policy:** the policy's existence, roles and command checked with the policy assertions; then, inside the test transaction, `SET LOCAL ROLE app_user` and `SET LOCAL app.tenant = 't1'` made the policy apply, and `results_eq` saw only tenant t1's sum (30 of 60); an unknown tenant saw 0 rows ✅[^lab]. The test inserted its rows as the superuser before switching role ✅[^lab].
+- **Trigger:** `has_trigger`, `trigger_is`, then an `UPDATE` and `ok(updated_at > 'epoch')` ✅[^lab].
+- Result: 3 files, 12 tests, `Result: PASS`, exit code 0 ✅[^lab].
+
+### 3.3 Reading a failure
+- A deliberately wrong test (expecting a negative balance to be accepted, then one row) reported `Failed test 1` with the full error (`died: 23514: new row … violates check constraint "balance_not_negative"`, detail, table and constraint), `Failed test 2` with `have: 0` and `want: 1`, `Result: FAIL` and exit code 1 ✅[^lab]. A CI (continuous integration) job can fail on that exit code (analysis, ours) ⚠️ unverified.
+
+### 3.4 What a rollback fixture does not undo
+- Rows: none were left in `accounts` after both runs ✅[^lab].
+- **Sequences:** `BEGIN`, two inserts, `ROLLBACK` left 0 rows but moved `accounts_id_seq.last_value` from 7 to 9 ✅[^lab]. Tests that assert generated id values therefore depend on test order (analysis, ours) ⚠️ unverified.
+- **Deferred constraints:** a `DEFERRABLE INITIALLY DEFERRED` foreign key accepted a row pointing at a missing account inside the transaction, and the test rolled back without ever seeing the violation; `SET CONSTRAINTS ALL IMMEDIATE` inside the test, or a real commit, raised `violates foreign key constraint` ✅[^lab].
+- **Other connections:** a row inserted and committed through a second connection during the test survived the test's `ROLLBACK` ✅[^lab]. Application code that opens its own connection, or commits, escapes the fixture the same way (analysis, ours) ⚠️ unverified.
+
+### 3.5 Template databases
+- `CREATE DATABASE` copies `template1` by default, and any database can be named as the template; `datistemplate` lets any role with `CREATEDB` clone it ✅[^tmpl].
+- Measured: a template with the schema, the pgTAP extension and 2 fixture rows cloned into `test_run_1` (and with `STRATEGY = FILE_COPY` into `test_run_2`) with 2 rows, 1 policy and pgTAP 1.3.4 ✅[^lab].
+- No other session may be connected to the source while it is copied; `CREATE DATABASE` fails if one exists when it starts ✅[^tmpl]. Measured: with one session sleeping on `app_template`, the clone failed with `source database "app_template" is being accessed by other users` / `There is 1 other session using the database.`; after that session ended it succeeded ✅[^lab].
+- Roles belong to the whole server, not to one database, so a template clone does not copy them and a schema script that creates roles must tolerate an existing role; the lab's `schema.sql` wraps `CREATE ROLE` in a block that ignores `duplicate_object` for this reason (analysis, ours) ⚠️ unverified.
+
+### 3.6 Testcontainers (documentation only)
+- Install `@testcontainers/postgresql`, start `new PostgreSqlContainer(IMAGE).start()`, connect with `getConnectionUri()` ✅[^tc].
+- `snapshot()` and `restoreSnapshot()` reset the database between tests; the snapshot logic drops the connected database and works through the system database, so the container database must not be `postgres` ✅[^tc].
+- Not run: it needs the host's Docker socket inside a container, a Node.js or Java runtime with the package, and the resource-reaper image, which were outside this run's approved downloads ✅[^lab].
+
+## 4. Worked examples
+
+| Step | Command | Output on 18.7 ✅[^lab] |
+|---|---|---|
+| Install | `apt-get install postgresql-18-pgtap libtap-parser-sourcehandler-pgtap-perl` | 98.6 kB downloaded; `pg_prove 3.37` |
+| Run | `pg_prove -U postgres -d testdb -v t/*.sql` | `Files=3, Tests=12`, `Result: PASS`, exit 0 |
+| Failing run | `pg_prove … t-fail/*.sql` | `Failed 2/2 subtests`, `Result: FAIL`, exit 1 |
+| Rollback | `BEGIN; INSERT …×2; ROLLBACK;` | rows 0 → 0, sequence 7 → 9 |
+| Clone | `CREATE DATABASE test_run_1 TEMPLATE app_template` | 2 rows, 1 policy, pgTAP 1.3.4 |
+| Clone with a session open | same, while another session is on the template | `ERROR: source database "app_template" is being accessed by other users` |
+
+## 5. Reference & invariants
+
+| Isolation | Resets | Does not reset | Source |
+|---|---|---|---|
+| Per-test `ROLLBACK` | rows, DDL inside the transaction | sequences, other connections' commits; deferred checks never run | ✅[^pgtap] ✅[^lab] |
+| `runtests()` functions | each function rolled back | — (not run) | ✅[^pgtap] |
+| Template clone per run | the whole database | roles (server-wide, analysis, ours ⚠️ unverified) | ✅[^tmpl] ✅[^lab] |
+| Testcontainers snapshot | the container database | — (not run) | ✅[^tc] |
+
+## 6. Trade-offs, pitfalls & misconceptions
+
+| Belief or pitfall | What is true |
+|---|---|
+| "A rolled-back test leaves no trace" | Sequences advanced ✅[^lab] |
+| "Constraint tests pass, so the constraint works" | A deferred foreign key was never checked in a rolled-back test ✅[^lab] |
+| Testing RLS as the superuser | Use a role the policy applies to; the lab switched with `SET LOCAL ROLE` ✅[^lab] |
+| "Clone the template while the app is still connected" | Fails: no other session may be connected ✅[^tmpl] ✅[^lab] |
+| "The template carries everything" | Roles are server-wide and not part of a database copy (analysis, ours) ⚠️ unverified |
+| `throws_ok` without an error code | Pass the SQLSTATE so a different error does not pass the test ✅[^pgtap] |
+| Testcontainers snapshots on the `postgres` database | Not allowed ✅[^tc] |
+| Choosing rollback versus cloning versus containers | Rollback is cheapest per test, cloning gives real commits, containers give a fresh server (analysis, ours; not timed) ⚠️ unverified |
+
+## References
+- `research/postgresql/testing-db-code-2026-12-04/` ([README](../../research/postgresql/testing-db-code-2026-12-04/README.md)) — lab of 2026-12-04: `postgres:18` (18.7, digest `sha256:64c8b0d3…`), pgTAP 1.3.4, `pg_prove` 3.37; `schema.sql`, `t/`, `t-fail/`, `fixtures.sql`, `templates.sql`, `lab.sh`, `run.sh`; outputs `out-install.txt`, `out-prove.txt`, `out-fixtures.txt`, `out-templates.txt`, `out-env.txt`. [^lab]
+- [pgTAP documentation](https://pgtap.org/documentation.html) — pgTAP project, living. Rank 1. Backs: Summary, §1, §2, §3.1, §5, §6. [^pgtap]
+- [PostgreSQL 18: 22.3 Template Databases](https://www.postgresql.org/docs/18/manage-ag-templatedbs.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, §1, §2, §3.5, §5, §6. [^tmpl]
+- [Testcontainers for Node.js: PostgreSQL module](https://node.testcontainers.org/modules/postgresql/) — Testcontainers project, living. Rank 1. Backs: §1, §2, §3.6, §5, §6. [^tc]
+
+## Related
+- `postgresql/testing-database-code.md` — the how-to distilled from this deep dive.
+- `postgresql/operations-and-migrations.md` — row-level security and migrations.
+- `postgresql/reproduce-lab.md` — running the engine-behaviour labs.

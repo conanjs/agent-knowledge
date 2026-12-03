@@ -1,0 +1,69 @@
+CREATE TABLE
+INSERT 0 1000
+CREATE INDEX
+CREATE TABLE
+INSERT 0 1000
+CREATE INDEX
+--- D1 fake an older recorded version for en-US-x-icu and en_US.utf8
+UPDATE 2
+--- D2 first use in a new session
+psql:/lab/drift2.sql:4: WARNING:  collation "en-US-x-icu" has version mismatch
+DETAIL:  The collation in the database was created using version 1.0, but the operating system provides version 153.128.
+HINT:  Rebuild all objects affected by this collation and run ALTER COLLATION pg_catalog."en-US-x-icu" REFRESH VERSION, or build PostgreSQL with the right library version.
+ count 
+-------
+   554
+(1 row)
+
+psql:/lab/drift2.sql:5: WARNING:  collation "en_US.utf8" has version mismatch
+DETAIL:  The collation in the database was created using version 1.0, but the operating system provides version 2.41.
+HINT:  Rebuild all objects affected by this collation and run ALTER COLLATION pg_catalog."en_US.utf8" REFRESH VERSION, or build PostgreSQL with the right library version.
+ count 
+-------
+   554
+(1 row)
+
+--- D3 objects that depend on a collation whose version changed (query from the ALTER COLLATION page)
+        Collation        |            Object            
+-------------------------+------------------------------
+ collation "en_US.utf8"  | column n of table names_libc
+ collation "en_US.utf8"  | index names_libc_n
+ collation "en-US-x-icu" | column n of table names
+ collation "en-US-x-icu" | index names_n
+(4 rows)
+
+--- D4 check the index with amcheck, rebuild it, then refresh the recorded version
+CREATE EXTENSION
+ bt_index_check 
+----------------
+ 
+(1 row)
+
+REINDEX
+psql:/lab/drift2.sql:17: NOTICE:  changing version from 1.0 to 153.128
+ALTER COLLATION
+psql:/lab/drift2.sql:18: NOTICE:  changing version from 1.0 to 2.41
+ALTER COLLATION
+  collname   | collversion | pg_collation_actual_version 
+-------------+-------------+-----------------------------
+ en-US-x-icu | 153.128     | 153.128
+ en_US.utf8  | 2.41        | 2.41
+(2 rows)
+
+--- D5 refresh with nothing changed
+psql:/lab/drift2.sql:21: NOTICE:  version has not changed
+ALTER COLLATION
+--- D6 database default collation
+psql:/lab/drift2.sql:23: NOTICE:  version has not changed
+ALTER DATABASE
+--- D7 a new session after the refresh: no warning expected
+ count 
+-------
+   554
+(1 row)
+
+ count 
+-------
+   554
+(1 row)
+

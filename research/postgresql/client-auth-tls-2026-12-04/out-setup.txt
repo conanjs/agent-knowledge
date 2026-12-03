@@ -1,0 +1,28 @@
+--- versions
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)
+--- defaults
+scram-sha-256
+off
+on
+--- throwaway certificates (inside the container only, /certs)
+subject=CN=pg-server
+issuer=CN=c1-lab-ca
+subject=CN=alice
+ALTER SYSTEM
+ALTER SYSTEM
+ALTER SYSTEM
+ALTER SYSTEM
+t
+on
+--- roles
+CREATE ROLE
+CREATE ROLE
+SET
+WARNING:  setting an MD5-encrypted password
+DETAIL:  MD5 password support is deprecated and will be removed in a future release of PostgreSQL.
+HINT:  Refer to the PostgreSQL documentation for details about migrating to another password type.
+CREATE ROLE
+alice stored as SCRAM-SHA-256
+bob stored as SCRAM-SHA-256
+carol stored as md5 (hash not printed)

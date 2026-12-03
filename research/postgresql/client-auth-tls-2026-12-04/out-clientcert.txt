@@ -1,0 +1,17 @@
+=== K1 method cert (client certificate CN=alice)
+1 local all postgres - trust
+2 hostssl all all all cert clientcert=verify-full
+alice with cert                                            -> alice ssl=true TLSv1.3 
+bob with alice's cert                                      -> psql: error: connection to server at "pg-server" (127.0.0.1), port 5432 failed: FATAL:  certificate authentication failed for user "bob" 
+alice without a cert                                       -> psql: error: connection to server at "pg-server" (127.0.0.1), port 5432 failed: FATAL:  connection requires a valid client certificate 
+=== K2 scram-sha-256 clientcert=verify-full: certificate and password
+1 local all postgres - trust
+2 hostssl all all all scram-sha-256 clientcert=verify-full
+alice with cert, right password                            -> alice ssl=true TLSv1.3 
+alice with cert, wrong password                            -> psql: error: connection to server at "pg-server" (127.0.0.1), port 5432 failed: FATAL:  password authentication failed for user "alice" 
+bob with alice's cert, right password                      -> psql: error: connection to server at "pg-server" (127.0.0.1), port 5432 failed: FATAL:  password authentication failed for user "bob" 
+=== K3 scram-sha-256 clientcert=verify-ca: any trusted certificate
+1 local all postgres - trust
+2 hostssl all all all scram-sha-256 clientcert=verify-ca
+bob with alice's cert, right password                      -> bob ssl=true TLSv1.3 
+bob without a cert                                         -> psql: error: connection to server at "pg-server" (127.0.0.1), port 5432 failed: FATAL:  connection requires a valid client certificate 

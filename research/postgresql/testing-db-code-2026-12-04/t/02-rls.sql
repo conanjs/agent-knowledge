@@ -1,0 +1,13 @@
+BEGIN;
+SELECT plan(5);
+SELECT policies_are('accounts', ARRAY['tenant_isolation']);
+SELECT policy_roles_are('accounts', 'tenant_isolation', ARRAY['app_user']);
+SELECT policy_cmd_is('accounts', 'tenant_isolation', 'all');
+INSERT INTO accounts (tenant, balance) VALUES ('t1', 10), ('t1', 20), ('t2', 30);
+SET LOCAL ROLE app_user;
+SET LOCAL app.tenant = 't1';
+SELECT results_eq('SELECT sum(balance) FROM accounts', ARRAY[30::numeric], 'tenant t1 sees only its rows');
+SET LOCAL app.tenant = 't3';
+SELECT is((SELECT count(*) FROM accounts), 0::bigint, 'an unknown tenant sees nothing');
+SELECT * FROM finish();
+ROLLBACK;

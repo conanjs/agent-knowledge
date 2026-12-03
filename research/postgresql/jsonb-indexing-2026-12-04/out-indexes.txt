@@ -1,0 +1,507 @@
+===== no index
+SET
+--- Q1 containment @> status refunded
+                        QUERY PLAN                        
+----------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=10000.00 loops=1)
+         Filter: (doc @> '{"status": "refunded"}'::jsonb)
+         Rows Removed by Filter: 990000
+         Buffers: shared hit=25635
+ Planning:
+   Buffers: shared hit=84
+(8 rows)
+
+--- Q2 key existence ? flag
+                      QUERY PLAN                       
+-------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=10000.00 loops=1)
+         Filter: (doc ? 'flag'::text)
+         Rows Removed by Filter: 990000
+         Buffers: shared hit=25635
+(6 rows)
+
+--- Q3a jsonpath @? equality filter on a nested key
+                                 QUERY PLAN                                 
+----------------------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=1000.00 loops=1)
+         Filter: (doc @? '$."customer"?(@."tier" == "platinum")'::jsonpath)
+         Rows Removed by Filter: 999000
+         Buffers: shared hit=25635
+(6 rows)
+
+--- Q3b jsonpath @? range filter
+                         QUERY PLAN                         
+------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=900.00 loops=1)
+         Filter: (doc @? '$."amount"?(@ > 9990)'::jsonpath)
+         Rows Removed by Filter: 999100
+         Buffers: shared hit=25635
+(6 rows)
+
+--- Q4 jsonpath @@ predicate equality
+                           QUERY PLAN                            
+-----------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=10000.00 loops=1)
+         Filter: (doc @@ '($."status" == "refunded")'::jsonpath)
+         Rows Removed by Filter: 990000
+         Buffers: shared hit=25635
+(6 rows)
+
+--- Q5 ->> equality
+                          QUERY PLAN                           
+---------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=10000.00 loops=1)
+         Filter: ((doc ->> 'status'::text) = 'refunded'::text)
+         Rows Removed by Filter: 990000
+         Buffers: shared hit=25635
+ Planning:
+   Buffers: shared hit=9
+(8 rows)
+
+--- Q6 array containment tags
+                      QUERY PLAN                       
+-------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=20000.00 loops=1)
+         Filter: (doc @> '{"tags": ["t7"]}'::jsonb)
+         Rows Removed by Filter: 980000
+         Buffers: shared hit=25635
+(6 rows)
+
+--- Q7 containment of an empty object {"extra":{}}
+                     QUERY PLAN                      
+-----------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=100.00 loops=1)
+         Filter: (doc @> '{"extra": {}}'::jsonb)
+         Rows Removed by Filter: 999900
+         Buffers: shared hit=25635
+(6 rows)
+
+--- result counts (same with every index)
+  q1   |  q2   | q3a  | q3b |  q4   |  q5   |  q6   | q7  
+-------+-------+------+-----+-------+-------+-------+-----
+ 10000 | 10000 | 1000 | 900 | 10000 | 10000 | 20000 | 100
+(1 row)
+
+CREATE INDEX
+ANALYZE
+===== GIN jsonb_ops
+SET
+--- Q1 containment @> status refunded
+                                  QUERY PLAN                                  
+------------------------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=10276
+   ->  Bitmap Heap Scan on docs (actual rows=10000.00 loops=1)
+         Recheck Cond: (doc @> '{"status": "refunded"}'::jsonb)
+         Heap Blocks: exact=10000
+         Buffers: shared hit=10276
+         ->  Bitmap Index Scan on docs_gin_ops (actual rows=10000.00 loops=1)
+               Index Cond: (doc @> '{"status": "refunded"}'::jsonb)
+               Index Searches: 1
+               Buffers: shared hit=276
+ Planning:
+   Buffers: shared hit=20
+(12 rows)
+
+--- Q2 key existence ? flag
+                                  QUERY PLAN                                  
+------------------------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=10008
+   ->  Bitmap Heap Scan on docs (actual rows=10000.00 loops=1)
+         Recheck Cond: (doc ? 'flag'::text)
+         Heap Blocks: exact=10000
+         Buffers: shared hit=10008
+         ->  Bitmap Index Scan on docs_gin_ops (actual rows=10000.00 loops=1)
+               Index Cond: (doc ? 'flag'::text)
+               Index Searches: 1
+               Buffers: shared hit=8
+ Planning:
+   Buffers: shared hit=4
+(12 rows)
+
+--- Q3a jsonpath @? equality filter on a nested key
+                                      QUERY PLAN                                      
+--------------------------------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=1546
+   ->  Bitmap Heap Scan on docs (actual rows=1000.00 loops=1)
+         Recheck Cond: (doc @? '$."customer"?(@."tier" == "platinum")'::jsonpath)
+         Heap Blocks: exact=1000
+         Buffers: shared hit=1546
+         ->  Bitmap Index Scan on docs_gin_ops (actual rows=1000.00 loops=1)
+               Index Cond: (doc @? '$."customer"?(@."tier" == "platinum")'::jsonpath)
+               Index Searches: 1
+               Buffers: shared hit=546
+ Planning:
+   Buffers: shared hit=4
+(12 rows)
+
+--- Q3b jsonpath @? range filter
+                         QUERY PLAN                         
+------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=900.00 loops=1)
+         Filter: (doc @? '$."amount"?(@ > 9990)'::jsonpath)
+         Rows Removed by Filter: 999100
+         Buffers: shared hit=25635
+ Planning:
+   Buffers: shared hit=1
+(8 rows)
+
+--- Q4 jsonpath @@ predicate equality
+                                  QUERY PLAN                                  
+------------------------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=10279
+   ->  Bitmap Heap Scan on docs (actual rows=10000.00 loops=1)
+         Recheck Cond: (doc @@ '($."status" == "refunded")'::jsonpath)
+         Heap Blocks: exact=10000
+         Buffers: shared hit=10279
+         ->  Bitmap Index Scan on docs_gin_ops (actual rows=10000.00 loops=1)
+               Index Cond: (doc @@ '($."status" == "refunded")'::jsonpath)
+               Index Searches: 1
+               Buffers: shared hit=279
+ Planning:
+   Buffers: shared hit=4
+(12 rows)
+
+--- Q5 ->> equality
+                          QUERY PLAN                           
+---------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=10000.00 loops=1)
+         Filter: ((doc ->> 'status'::text) = 'refunded'::text)
+         Rows Removed by Filter: 990000
+         Buffers: shared hit=25635
+(6 rows)
+
+--- Q6 array containment tags
+                                  QUERY PLAN                                  
+------------------------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=20278
+   ->  Bitmap Heap Scan on docs (actual rows=20000.00 loops=1)
+         Recheck Cond: (doc @> '{"tags": ["t7"]}'::jsonb)
+         Heap Blocks: exact=20000
+         Buffers: shared hit=20278
+         ->  Bitmap Index Scan on docs_gin_ops (actual rows=20000.00 loops=1)
+               Index Cond: (doc @> '{"tags": ["t7"]}'::jsonb)
+               Index Searches: 1
+               Buffers: shared hit=278
+ Planning:
+   Buffers: shared hit=1
+(12 rows)
+
+--- Q7 containment of an empty object {"extra":{}}
+                                 QUERY PLAN                                 
+----------------------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=104
+   ->  Bitmap Heap Scan on docs (actual rows=100.00 loops=1)
+         Recheck Cond: (doc @> '{"extra": {}}'::jsonb)
+         Heap Blocks: exact=100
+         Buffers: shared hit=104
+         ->  Bitmap Index Scan on docs_gin_ops (actual rows=100.00 loops=1)
+               Index Cond: (doc @> '{"extra": {}}'::jsonb)
+               Index Searches: 1
+               Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=1
+(12 rows)
+
+--- result counts (same with every index)
+  q1   |  q2   | q3a  | q3b |  q4   |  q5   |  q6   | q7  
+-------+-------+------+-----+-------+-------+-------+-----
+ 10000 | 10000 | 1000 | 900 | 10000 | 10000 | 20000 | 100
+(1 row)
+
+DROP INDEX
+CREATE INDEX
+ANALYZE
+===== GIN jsonb_path_ops
+SET
+--- Q1 containment @> status refunded
+                                  QUERY PLAN                                   
+-------------------------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=10008
+   ->  Bitmap Heap Scan on docs (actual rows=10000.00 loops=1)
+         Recheck Cond: (doc @> '{"status": "refunded"}'::jsonb)
+         Heap Blocks: exact=10000
+         Buffers: shared hit=10008
+         ->  Bitmap Index Scan on docs_gin_path (actual rows=10000.00 loops=1)
+               Index Cond: (doc @> '{"status": "refunded"}'::jsonb)
+               Index Searches: 1
+               Buffers: shared hit=8
+ Planning:
+   Buffers: shared hit=20
+(12 rows)
+
+--- Q2 key existence ? flag
+                      QUERY PLAN                       
+-------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=10000.00 loops=1)
+         Filter: (doc ? 'flag'::text)
+         Rows Removed by Filter: 990000
+         Buffers: shared hit=25635
+ Planning:
+   Buffers: shared hit=2
+(8 rows)
+
+--- Q3a jsonpath @? equality filter on a nested key
+                                      QUERY PLAN                                      
+--------------------------------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=1005
+   ->  Bitmap Heap Scan on docs (actual rows=1000.00 loops=1)
+         Recheck Cond: (doc @? '$."customer"?(@."tier" == "platinum")'::jsonpath)
+         Heap Blocks: exact=1000
+         Buffers: shared hit=1005
+         ->  Bitmap Index Scan on docs_gin_path (actual rows=1000.00 loops=1)
+               Index Cond: (doc @? '$."customer"?(@."tier" == "platinum")'::jsonpath)
+               Index Searches: 1
+               Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=4
+(12 rows)
+
+--- Q3b jsonpath @? range filter
+                         QUERY PLAN                         
+------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=900.00 loops=1)
+         Filter: (doc @? '$."amount"?(@ > 9990)'::jsonpath)
+         Rows Removed by Filter: 999100
+         Buffers: shared hit=25635
+ Planning:
+   Buffers: shared hit=1
+(8 rows)
+
+--- Q4 jsonpath @@ predicate equality
+                                  QUERY PLAN                                   
+-------------------------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=10008
+   ->  Bitmap Heap Scan on docs (actual rows=10000.00 loops=1)
+         Recheck Cond: (doc @@ '($."status" == "refunded")'::jsonpath)
+         Heap Blocks: exact=10000
+         Buffers: shared hit=10008
+         ->  Bitmap Index Scan on docs_gin_path (actual rows=10000.00 loops=1)
+               Index Cond: (doc @@ '($."status" == "refunded")'::jsonpath)
+               Index Searches: 1
+               Buffers: shared hit=8
+ Planning:
+   Buffers: shared hit=4
+(12 rows)
+
+--- Q5 ->> equality
+                          QUERY PLAN                           
+---------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=10000.00 loops=1)
+         Filter: ((doc ->> 'status'::text) = 'refunded'::text)
+         Rows Removed by Filter: 990000
+         Buffers: shared hit=25635
+(6 rows)
+
+--- Q6 array containment tags
+                                  QUERY PLAN                                   
+-------------------------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=20011
+   ->  Bitmap Heap Scan on docs (actual rows=20000.00 loops=1)
+         Recheck Cond: (doc @> '{"tags": ["t7"]}'::jsonb)
+         Heap Blocks: exact=20000
+         Buffers: shared hit=20011
+         ->  Bitmap Index Scan on docs_gin_path (actual rows=20000.00 loops=1)
+               Index Cond: (doc @> '{"tags": ["t7"]}'::jsonb)
+               Index Searches: 1
+               Buffers: shared hit=11
+ Planning:
+   Buffers: shared hit=1
+(12 rows)
+
+--- Q7 containment of an empty object {"extra":{}}
+                     QUERY PLAN                      
+-----------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=100.00 loops=1)
+         Filter: (doc @> '{"extra": {}}'::jsonb)
+         Rows Removed by Filter: 999900
+         Buffers: shared hit=25635
+ Planning:
+   Buffers: shared hit=1
+(8 rows)
+
+--- result counts (same with every index)
+  q1   |  q2   | q3a  | q3b |  q4   |  q5   |  q6   | q7  
+-------+-------+------+-----+-------+-------+-------+-----
+ 10000 | 10000 | 1000 | 900 | 10000 | 10000 | 20000 | 100
+(1 row)
+
+DROP INDEX
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+===== B-tree on (doc->>status) and GIN on (doc->tags)
+SET
+--- Q1 containment @> status refunded
+                        QUERY PLAN                        
+----------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=10000.00 loops=1)
+         Filter: (doc @> '{"status": "refunded"}'::jsonb)
+         Rows Removed by Filter: 990000
+         Buffers: shared hit=25635
+ Planning:
+   Buffers: shared hit=13 read=1
+(8 rows)
+
+--- Q2 key existence ? flag
+                      QUERY PLAN                       
+-------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=10000.00 loops=1)
+         Filter: (doc ? 'flag'::text)
+         Rows Removed by Filter: 990000
+         Buffers: shared hit=25635
+(6 rows)
+
+--- Q3a jsonpath @? equality filter on a nested key
+                                 QUERY PLAN                                 
+----------------------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=1000.00 loops=1)
+         Filter: (doc @? '$."customer"?(@."tier" == "platinum")'::jsonpath)
+         Rows Removed by Filter: 999000
+         Buffers: shared hit=25635
+(6 rows)
+
+--- Q3b jsonpath @? range filter
+                         QUERY PLAN                         
+------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=900.00 loops=1)
+         Filter: (doc @? '$."amount"?(@ > 9990)'::jsonpath)
+         Rows Removed by Filter: 999100
+         Buffers: shared hit=25635
+(6 rows)
+
+--- Q4 jsonpath @@ predicate equality
+                           QUERY PLAN                            
+-----------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=10000.00 loops=1)
+         Filter: (doc @@ '($."status" == "refunded")'::jsonpath)
+         Rows Removed by Filter: 990000
+         Buffers: shared hit=25635
+(6 rows)
+
+--- Q5 ->> equality
+                                    QUERY PLAN                                     
+-----------------------------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=10000 read=11
+   ->  Bitmap Heap Scan on docs (actual rows=10000.00 loops=1)
+         Recheck Cond: ((doc ->> 'status'::text) = 'refunded'::text)
+         Heap Blocks: exact=10000
+         Buffers: shared hit=10000 read=11
+         ->  Bitmap Index Scan on docs_status_btree (actual rows=10000.00 loops=1)
+               Index Cond: ((doc ->> 'status'::text) = 'refunded'::text)
+               Index Searches: 1
+               Buffers: shared read=11
+ Planning:
+   Buffers: shared hit=3
+(12 rows)
+
+--- Q6 array containment tags
+                      QUERY PLAN                       
+-------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=20000.00 loops=1)
+         Filter: (doc @> '{"tags": ["t7"]}'::jsonb)
+         Rows Removed by Filter: 980000
+         Buffers: shared hit=25635
+(6 rows)
+
+--- Q7 containment of an empty object {"extra":{}}
+                     QUERY PLAN                      
+-----------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=25635
+   ->  Seq Scan on docs (actual rows=100.00 loops=1)
+         Filter: (doc @> '{"extra": {}}'::jsonb)
+         Rows Removed by Filter: 999900
+         Buffers: shared hit=25635
+(6 rows)
+
+--- result counts (same with every index)
+  q1   |  q2   | q3a  | q3b |  q4   |  q5   |  q6   | q7  
+-------+-------+------+-----+-------+-------+-------+-----
+ 10000 | 10000 | 1000 | 900 | 10000 | 10000 | 20000 | 100
+(1 row)
+
+--- Q6b subtree query that matches the expression index: doc -> tags @> ["t7"]
+                                  QUERY PLAN                                   
+-------------------------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=20009
+   ->  Bitmap Heap Scan on docs (actual rows=20000.00 loops=1)
+         Recheck Cond: ((doc -> 'tags'::text) @> '["t7"]'::jsonb)
+         Heap Blocks: exact=20000
+         Buffers: shared hit=20009
+         ->  Bitmap Index Scan on docs_tags_gin (actual rows=20000.00 loops=1)
+               Index Cond: ((doc -> 'tags'::text) @> '["t7"]'::jsonb)
+               Index Searches: 1
+               Buffers: shared hit=9
+ Planning:
+   Buffers: shared hit=4
+(12 rows)
+
+===== index sizes (each built alone on the same table)
+CREATE INDEX
+CREATE INDEX
+       index       |  bytes   |  size   
+-------------------+----------+---------
+ docs_gin_ops      | 77422592 | 74 MB
+ docs_gin_path     | 70434816 | 67 MB
+ docs_pkey         | 22487040 | 21 MB
+ docs_status_btree |  6987776 | 6824 kB
+ docs_tags_gin     |  4202496 | 4104 kB
+(5 rows)
+
+ table_size 
+------------
+ 200 MB
+(1 row)
+
