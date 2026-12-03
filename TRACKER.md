@@ -141,12 +141,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Write an app-model doc on IStringLocalizer, resource files and satellite assemblies, with a lab run
 - from: 2026-12-01 · 2026-12-01 · learning-path not-yet-covered
 
-### T-95 dotnet KB: processes and OS signals doc
-- status: open
-- priority: low
-- next: Write an io doc on System.Diagnostics.Process (ArgumentList, redirection, exit codes) and PosixSignalRegistration, run on macOS and in the Linux container
-- from: 2026-12-01 · 2026-12-01 · learning-path not-yet-covered
-
 ### T-97 Decide on the scope additions the 2026-12-01 doc review did not apply
 - status: open
 - next: Read the 'Not applied' lists in research/_audit/copilot-docs-review-2026-12-01/fixes/*.md (e.g. PostgreSQL 18 WITHOUT OVERLAPS, NOT NULL NOT VALID, failover slots and incremental backup, pg_upgrade statistics step, transaction_timeout not covering prepared transactions, virtual-thread pinning flags); ask V which to add, then add them with sources or a lab run and run the review-knowledge-doc skill

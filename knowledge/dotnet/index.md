@@ -32,7 +32,7 @@ The C# language and the .NET platform from the basics to the runtime, written in
 | [metaprogramming/](metaprogramming/index.md) | Reflection and attributes; source generators; unsafe code and native interop; expression trees and `dynamic` |
 | [app-model/](app-model/index.md) | Dependency injection; the generic host, configuration, options and logging; `System.Text.Json`; `HttpClient` and `IHttpClientFactory`; the ASP.NET Core request pipeline; caching; tracing, metrics and diagnostic tools |
 | [tooling/](tooling/index.md) | Test frameworks and runners; analyzers, warnings and code style |
-| [io/](io/index.md) | Streams, files, encodings and paths; `System.IO.Pipelines` and buffer types |
+| [io/](io/index.md) | Streams, files, encodings and paths; `System.IO.Pipelines` and buffer types; child processes and operating-system signals |
 | [best-practices/](best-practices/index.md) | Catalogs of C# practices, each with its situation, preferred form, the analyzer that finds it and lab or Microsoft evidence |
 
 ## References

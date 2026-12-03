@@ -359,6 +359,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: G5 and the F10 lint.go, from the PR #51 review.
 - from: 2026-12-03
 - closed: 2026-12-03 · Committed the first Go lab under research/go/lab-2026-11/ (programs, scripts, outputs; 13 [^lab] footnotes point there). F10: the original file re-run 2026-12-03 with the same image digest and tools gives 4 issues by default and 6 with uniq-by-line false; both staticcheck findings sit on the ineffassign line
+### T-95 dotnet KB: processes and OS signals doc
+- status: done
+- priority: low
+- next: Write an io doc on System.Diagnostics.Process (ArgumentList, redirection, exit codes) and PosixSignalRegistration, run on macOS and in the Linux container
+- from: 2026-12-01 · 2026-12-01 · learning-path not-yet-covered
+- closed: 2026-12-03 · knowledge/dotnet/io/processes-and-signals.md (117 ✅), lab research/dotnet/processes-2026-12-03/ run on macOS .NET 10.0.15 and Linux .NET 11.0.0; two review rounds applied
 
 ### T-34 Bun docs: checks that need special hardware or system settings
 - status: done
