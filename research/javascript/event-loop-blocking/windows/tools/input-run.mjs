@@ -3,6 +3,12 @@
 // LAB_ROOT from fileURLToPath (this file sits in windows/tools/); the profile folder is %TEMP%\r1203-t106-input-*; Firefox gets
 // -wait-for-browser so that its launcher process stays the parent of the browser process; the browser is stopped with
 // taskkill /T /F plus a sweep for processes whose command line names the profile folder, and the folder is removed with retries.
+// Added 2026-12-03 (tracker T-168, the rest), marked 'Windows windowed:' and 'Windows trace:':
+//   - --visible: the browser is spawned without windowsHide (Node.js would start it with SW_HIDE, which Windows applies to a GUI
+//     program's first window); the page's document.visibilityState and document.hasFocus() are read before the first input and
+//     after the last, printed as a {"kind":"window"} line, and a --visible run whose page was not visible at both reads ends with
+//     exit code 4 (INVALID, as tools/browser-run.mjs; windows/tools/quiet.ps1 repeats such a run up to 3 attempts);
+//   - --trace-dir=<dir>: where --trace writes its trace file (default windows/tools/big/, as before).
 // input-run.mjs (W3 browser area): sends TRUSTED input to a headless page and reads what Event Timing, first-input and LoAF report.
 // tools/browser-run.mjs opens the DevTools protocol only in windowed modes, so this separate runner starts the browser itself:
 //   chrome | edge : --headless=new --remote-debugging-port=<p>; clicks with Input.dispatchMouseEvent, keys with Input.dispatchKeyEvent
@@ -40,6 +46,7 @@ for (const a of process.argv.slice(2)) {
   else if (a.startsWith('--script=')) opt.script = a.slice(9);     // run this module script in the page instead of the input sequence
   else if (a === '--coi') opt.coi = true;                           // cross-origin isolation headers on every response
   else if (a === '--ff-default-prefs') opt.ffDefault = true;        // Firefox: keep the default timer-precision prefs
+  else if (a.startsWith('--trace-dir=')) opt.traceDir = a.slice(12);  // Windows trace: where --trace writes its file
   else if (a.startsWith('--browser-flags=')) opt.browserFlags = a.slice(16);
 }
 if (!BIN[opt.browser]) { console.error('usage: see the header of input-run.mjs'); process.exit(2); }
@@ -100,7 +107,7 @@ if (opt.browser === 'firefox') {
     'browser.safebrowsing.malware.enabled': false, 'browser.safebrowsing.phishing.enabled': false, 'extensions.update.enabled': false,
     ...(opt.ffDefault ? {} : { 'privacy.reduceTimerPrecision': false, 'privacy.resistFingerprinting': false }) };
   fs.writeFileSync(path.join(prof, 'user.js'), Object.entries(prefs).map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n'));
-  child = spawn(BIN.firefox, ['--no-remote', '-wait-for-browser', '--profile', prof, ...(opt.visible ? [] : ['--headless']), `--remote-debugging-port=${port}`, '--width=800', '--height=600', ...extra, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
+  child = spawn(BIN.firefox, ['--no-remote', '-wait-for-browser', '--profile', prof, ...(opt.visible ? [] : ['--headless']), `--remote-debugging-port=${port}`, '--width=800', '--height=600', ...extra, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: !opt.visible });   // Windows windowed: shown when --visible
   const wsUrl = await new Promise((r, j) => {
     let buf = ''; const t = setTimeout(() => j(new Error('no BiDi endpoint')), 30000);
     child.stderr.on('data', (d) => { buf += d; const m = /WebDriver BiDi listening on (ws:\/\/\S+)/.exec(buf); if (m) { clearTimeout(t); r(m[1]); } });
@@ -121,7 +128,7 @@ if (opt.browser === 'firefox') {
 } else {
   const args = ['--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update', '--disable-sync', '--disable-extensions',
     '--disable-default-apps', '--no-pings', `--user-data-dir=${path.join(dir, 'profile')}`, '--window-size=800,600', ...(opt.visible ? [] : ['--headless=new']), `--remote-debugging-port=${port}`, ...extra, `${base}/page`];
-  child = spawn(BIN[opt.browser], args, { stdio: 'ignore', windowsHide: true });
+  child = spawn(BIN[opt.browser], args, { stdio: 'ignore', windowsHide: !opt.visible });   // Windows windowed: shown when --visible
   let wsUrl = null; let version = null;
   for (let i = 0; i < 100 && !wsUrl; i++) { await sleep(200); try { const v = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(); wsUrl = v.webSocketDebuggerUrl; version = v.Browser; } catch { /* not up yet */ } }
   if (!wsUrl) throw new Error('no DevTools endpoint');
@@ -160,6 +167,8 @@ try {
   for (let i = 0; i < 100; i++) { try { if (await drv.evalJs('globalThis.__ready === true')) break; } catch { /* page not ready */ } await sleep(100); }
   await sleep(500);
   const ua = await drv.evalJs('navigator.userAgent');
+  const winState = async () => JSON.parse(await drv.evalJs('JSON.stringify({ visibility: document.visibilityState, focus: document.hasFocus() })'));   // Windows windowed
+  const winStart = await winState();
   emit({ kind: 'input-run', browser: opt.browser, mode: opt.visible ? 'visible' : 'headless', browserVersion: drv.browserVersion, ua, input: drv.name, sizes: opt.sizes, reps: opt.reps });
   // Trusted clicks with a block in the click handler.
   for (let rep = 1; rep <= opt.reps; rep++) for (const ms of opt.sizes) { await drv.evalJs(`__lab.set(${ms}, 'click-${ms}-r${rep}')`); await drv.click(120, 60); await sleep(400); }
@@ -179,8 +188,9 @@ try {
     await sleep(300);
     await drv.evalJs(`__lab.set(120, 'traced-click-120')`); await drv.click(120, 60); await sleep(500);
     await drv.c.send('Tracing.end'); await complete;
-    fs.mkdirSync(path.join(HERE, 'big'), { recursive: true });
-    const traceFile = path.join(HERE, 'big', `trace-${opt.browser}-${Date.now()}.json`);
+    const traceDir = opt.traceDir ? path.resolve(opt.traceDir) : path.join(HERE, 'big');   // Windows trace: --trace-dir
+    fs.mkdirSync(traceDir, { recursive: true });
+    const traceFile = path.join(traceDir, `trace-${opt.browser}-${Date.now()}.json`);
     fs.writeFileSync(traceFile, JSON.stringify({ traceEvents: events }));
     const mainTids = new Set(events.filter((e) => e.ph === 'M' && e.name === 'thread_name' && e.args?.name === 'CrRendererMain').map((e) => `${e.pid}:${e.tid}`));
     const onMain = events.filter((e) => mainTids.has(`${e.pid}:${e.tid}`) && e.ph === 'X' && e.dur >= 50000);
@@ -207,6 +217,12 @@ try {
   emit({ kind: 'first-input', firstInput: res.firstInput });
   emit({ kind: 'interactions', interactionCount: res.interactionCount, interactionsSeen: res.interactionsSeen, inpEstimate: res.inpEstimate });
   emit({ kind: 'loaf', count: res.loaf.length, loaf: res.loaf });
+  // Windows windowed: the window state before the first input and after the last; a --visible run needs "visible" at both
+  const winEnd = await winState();
+  emit({ kind: 'window', mode: opt.visible ? 'visible' : 'headless', start: winStart, end: winEnd });
+  if (opt.visible && (winStart.visibility !== 'visible' || winEnd.visibility !== 'visible')) {
+    console.error('[input-run] INVALID: the page was not visible at the start and the end of the input sequence'); process.exitCode = 4;
+  }
 } catch (e) {
   if (e !== 'done') { console.error('[input-run] ERROR ' + (e.stack || e)); process.exitCode = 1; }
 } finally {

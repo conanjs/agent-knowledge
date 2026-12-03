@@ -61,6 +61,10 @@
 //   - shutdown: after the tree kill, every process whose executable lies in the webkit-2311 folder (Playwright.exe,
 //     WebKitWebProcess.exe, WebKitNetworkProcess.exe, WebKitGPUProcess.exe) is ended, and the [run] line reports how many were
 //     left before and after that sweep ("webkit processes swept=N left=M").
+// Windowed Chrome, Edge and Firefox added 2026-12-03 (tracker T-168, the rest), marked "Windows windowed:":
+//   - the browser is spawned with windowsHide only in mode headless. windowsHide makes Node.js start the process with
+//     STARTUPINFO wShowWindow = SW_HIDE, which Windows applies to a GUI program's first window; before this change every
+//     Chrome, Edge and Firefox run was headless, so it did not matter (WebKit already ran without it).
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -257,7 +261,7 @@ const lockedAtStart = screenLocked();
 // Windows: the lock guard refuses only windowed runs (headless pages do not depend on the screen)
 if (lockedAtStart && !opt.allowLocked && opt.mode !== 'headless') { console.error('[run] NOT RUN: the screen is locked'); process.exit(3); }
 if (opt.mode !== 'headless') holdsLock = await takeLabLock(20 * 60 * 1000);
-const child = spawn(BIN[opt.browser], args, { stdio: 'ignore', env, windowsHide: opt.browser !== 'webkit' });   // Windows WebKit: window shown
+const child = spawn(BIN[opt.browser], args, { stdio: 'ignore', env, windowsHide: opt.mode === 'headless' });   // Windows windowed: window shown unless headless (WebKit is never headless here)
 // Windows: end the browser's process tree, then any process still naming this run's profile folder, then delete the folder.
 // Windows WebKit: then every process started from the webkit-2311 folder, and a count of those still alive afterwards.
 async function stopBrowser() {

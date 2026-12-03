@@ -1,0 +1,36 @@
+// functional probe (not a timing run): can playwright-core 1.61.1 reach WebKit's Web Inspector domains (CPUProfiler, Timeline,
+// ScriptProfiler) of a page target through its in-process server objects? Prints what each command returned.
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+const PW = process.env.PLAYWRIGHT_CORE;
+const { webkit } = await import(pathToFileURL(path.join(PW, 'index.mjs')).href);
+const headed = process.argv.includes('--headed');
+const browser = await webkit.launch({ headless: !headed });
+const page = await browser.newPage();
+await page.goto('data:text/html,<title>probe</title><p>probe');
+const impl = page._connection.toImpl(page);
+const wk = impl.delegate || impl._delegate;
+const s = wk && wk._session;
+const out = { implClass: impl?.constructor?.name, delegateClass: wk?.constructor?.name, sessionClass: s?.constructor?.name, hasSend: typeof s?.send };
+const ev = { cpu: [], tl: [], sp: [] };
+s.on('CPUProfiler.trackingUpdate', (e) => ev.cpu.push(e.event));
+s.on('Timeline.eventRecorded', (e) => ev.tl.push(e.record));
+let spDone; const spComplete = new Promise((r) => { spDone = r; });
+s.on('ScriptProfiler.trackingComplete', (e) => { ev.spSamples = e.samples?.stackTraces?.length; spDone(); });
+s.on('ScriptProfiler.trackingUpdate', (e) => ev.sp.push(e.event));
+const tryCmd = async (m, p = {}) => { try { const r = await s.send(m, p); return { ok: true, r }; } catch (e) { return { ok: false, err: String(e.message || e).slice(0, 200) }; } };
+out.cpuStart = await tryCmd('CPUProfiler.startTracking');
+out.spStart = await tryCmd('ScriptProfiler.startTracking', { includeSamples: true });
+out.tlStart = await tryCmd('Timeline.start', { maxCallStackDepth: 5 });
+await page.evaluate(() => new Promise((r) => { setTimeout(() => { const t = performance.now(); while (performance.now() - t < 200) {} r(); }, 50); }));
+await new Promise((r) => setTimeout(r, 1500));
+out.tlStop = await tryCmd('Timeline.stop');
+out.spStop = await tryCmd('ScriptProfiler.stopTracking');
+out.cpuStop = await tryCmd('CPUProfiler.stopTracking');
+await Promise.race([spComplete, new Promise((r) => setTimeout(r, 3000))]);
+out.counts = { cpuUpdates: ev.cpu.length, timelineRecords: ev.tl.length, scriptEvents: ev.sp.length, scriptSamples: ev.spSamples };
+out.cpuFirst = ev.cpu.slice(0, 2);
+out.tlTypes = [...new Set(ev.tl.map((r) => r.type))];
+out.tlLongest = ev.tl.map((r) => ({ type: r.type, ms: r.endTime && r.startTime ? Math.round((r.endTime - r.startTime) * 1e4) / 10 : null, children: (r.children || []).map((c) => c.type) })).sort((a, b) => (b.ms || 0) - (a.ms || 0)).slice(0, 3);
+console.log(JSON.stringify(out));
+await browser.close();
