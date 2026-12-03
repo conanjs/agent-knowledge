@@ -1,0 +1,18 @@
+[package]
+name = "async-http-lab"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+axum = "0.8"
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "macros"] }
+tokio = { version = "1.54", features = ["full"] }
+tower = "0.5"
+tower-http = { version = "0.7", features = ["timeout", "limit"] }
+
+[features]
+# Each feature compiles one deliberately wrong query, to record the compile error.
+bad-column = []   # query! with a misspelled column
+bad-type = []     # query_as! into a struct whose `email` is String, not Option<String>
+new-query = []    # a query! that is not in .sqlx yet (offline-mode error)
