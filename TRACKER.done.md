@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-115 Java KB: upgrading services from JDK 21 to JDK 25 LTS
+- status: done
+- priority: high
+- next: Write knowledge/java/upgrading-21-to-25.md (deep-dive). Gap: Every doc pins Java 21, but JDK 25 is the current LTS (long-term support) release. Teams need to know what breaks: the Security Manager is permanently disabled, and removed APIs and internal-API use show up in jdeps. They also need to know which final features they can adopt now, such as scoped values, flexible constructor bodies and module import declarations, and what a lab shows instead of release notes. Next: Read the JDK 25 Migration Guide sections 'Significant Changes in the JDK', 'Security Updates', 'Removed APIs' and 'Preparing for Migration', plus the JEP pages for scoped values (JEP 506), flexible constructor bodies (JEP 513), module import declarations (JEP 511) and Security Manager removal (JEP 486). Lab: compile and run the existing research/java/service-practices fixtures on Temurin 21.0.13 and Temurin 25.0.x containers side by side. Run 'jdeps --jdk-internals' on the lab jar, then record every warning, behaviour difference and passing assertion. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/, https://docs.oracle.com/en/java/javase/25/migrate/getting-started.html
+- from: 2026-12-02
+- closed: 2026-12-03 · Done 2026-12-03: knowledge/java/upgrading-21-to-25.md (deep-dive/v1) and research/java/upgrade-21-to-25/ committed on kb/b2-t115-java25 (9db3bfc); Temurin 21.0.13.1+2 vs 25.0.5.1+2 on Windows native and Linux containers; timing/timing.sh left for the quiet wave
+
 ### T-168 JS/V8: bump the synthesized-into dates of the three V8 deep dives to clear DD-4
 - status: done
 - priority: low
