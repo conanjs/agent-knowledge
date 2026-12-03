@@ -82,7 +82,7 @@ Release lines and requirements of NestJS 8 to 12, and every change the official 
 
 ## References
 - `nestjs/lab-setup.md` — the NestJS 12.6.3 lab (Node.js 24.22.1, TypeScript 6.0.3, CommonJS output, macOS arm64) where the items marked with this note were checked on 2026-12-01, and npm registry versions were read the same day. [^lab]
-- The review read of 2026-12-02 (Windows 11 x64 host): the npm registry entry of `@nestjs/throttler` 6.8.0 (`npm view @nestjs/throttler@6.8.0 peerDependencies`) gave `"@nestjs/core": "^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0"`. [^rerun]
+- The review read of 2026-12-02 (Windows 11 x64 host): the npm registry entry of `@nestjs/throttler` 6.8.0 (`npm view @nestjs/throttler@6.8.0 peerDependencies`) gave `"@nestjs/core": "^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0"`. Work folders and outputs: [`research/_audit/windows-review-2026-12-02/windows-lab-review/`](../../research/_audit/windows-review-2026-12-02/windows-lab-review/README.md). [^rerun]
 - [Migration guide](https://docs.nestjs.com/migration-guide) — NestJS, living. Rank 1. Backs: every v11 → v12 change, the Node.js requirements, `nest upgrade`, ESM notes. [^migration]
 - [Version compatibility](https://docs.nestjs.com/faq/versions) — NestJS, living. Rank 1. Backs: the release table, one major at a time, companion packages. [^docs-versions]
 - [Releases · nestjs/nest](https://github.com/nestjs/nest/releases) — NestJS, living. Rank 1. Backs: release dates of 12.0.0, 12.6.3 and 11.2.12. [^releases]
