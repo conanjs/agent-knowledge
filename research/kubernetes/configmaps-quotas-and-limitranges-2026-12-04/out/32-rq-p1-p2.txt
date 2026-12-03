@@ -1,0 +1,7 @@
+# p1 requests 600m: admitted; p2 requests 600m: 1200m > 1
+$ kubectl apply -f manifests/32-rq-p1.yaml
+pod/p1 created
+exit=0
+$ kubectl apply -f manifests/33-rq-p2.yaml
+Error from server (Forbidden): error when creating "manifests/33-rq-p2.yaml": pods "p2" is forbidden: exceeded quota: team-quota, requested: requests.cpu=600m, used: requests.cpu=600m, limited: requests.cpu=1
+exit=1

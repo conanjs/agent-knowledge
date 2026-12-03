@@ -1,0 +1,12 @@
+# ConfigMap app-config greeting=hello: env, mounted file, subPath file
+$ kubectl exec -n cfg cm-reader -- sh -c echo "env GREETING=$GREETING"; echo "file /config/greeting=$(cat /config/greeting)"; echo "subPath /sub/greeting=$(cat /sub/greeting)"; ls -la /config/
+env GREETING=hello
+file /config/greeting=hello
+subPath /sub/greeting=hello
+total 12
+drwxrwxrwx    3 0        0             4096 Dec  3 21:29 .
+drwxr-xr-x    1 0        0             4096 Dec  3 21:29 ..
+drwxr-xr-x    2 0        0             4096 Dec  3 21:29 ..2026_12_03_21_29_02.1816343853
+lrwxrwxrwx    1 0        0               32 Dec  3 21:29 ..data -> ..2026_12_03_21_29_02.1816343853
+lrwxrwxrwx    1 0        0               15 Dec  3 21:29 greeting -> ..data/greeting
+exit=0

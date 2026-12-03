@@ -1,0 +1,32 @@
+# Deployment of 3 replicas (100m each) with pods: 3 and p1 already counted
+$ kubectl apply -f manifests/34-rq-deployment.yaml
+deployment.apps/web created
+exit=0
+$ kubectl get deploy,rs,pods -n rq
+NAME                  READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/web   2/3     2            2           11s
+
+NAME                             DESIRED   CURRENT   READY   AGE
+replicaset.apps/web-55d7d7d74c   3         2         2       11s
+
+NAME                       READY   STATUS    RESTARTS   AGE
+pod/p1                     1/1     Running   0          11s
+pod/web-55d7d7d74c-927cj   1/1     Running   0          11s
+pod/web-55d7d7d74c-jh4sq   1/1     Running   0          11s
+exit=0
+$ sh -c kubectl get events -n rq --field-selector reason=FailedCreate -o custom-columns=OBJECT:.involvedObject.name,REASON:.reason,MESSAGE:.message | head -3
+OBJECT           REASON         MESSAGE
+web-55d7d7d74c   FailedCreate   Error creating: pods "web-55d7d7d74c-zxxrb" is forbidden: exceeded quota: team-quota, requested: pods=1, used: pods=3, limited: pods=3
+web-55d7d7d74c   FailedCreate   Error creating: pods "web-55d7d7d74c-jq8rq" is forbidden: exceeded quota: team-quota, requested: pods=1, used: pods=3, limited: pods=3
+exit=0
+$ kubectl describe quota team-quota -n rq
+Name:            team-quota
+Namespace:       rq
+Resource         Used   Hard
+--------         ----   ----
+limits.cpu       800m   2
+limits.memory    192Mi  1Gi
+pods             3      3
+requests.cpu     800m   1
+requests.memory  192Mi  512Mi
+exit=0

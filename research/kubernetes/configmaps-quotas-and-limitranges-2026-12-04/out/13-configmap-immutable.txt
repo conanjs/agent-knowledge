@@ -1,0 +1,10 @@
+# immutable ConfigMap: a data change is rejected
+$ kubectl apply -f manifests/11-configmap-immutable.yaml
+configmap/frozen created
+exit=0
+$ kubectl patch configmap frozen -n cfg --type merge -p {"data":{"greeting":"bonjour"}}
+The ConfigMap "frozen" is invalid: data: Forbidden: field is immutable when `immutable` is set
+exit=1
+$ kubectl patch configmap frozen -n cfg --type merge -p {"immutable":false}
+The ConfigMap "frozen" is invalid: immutable: Forbidden: field is immutable when `immutable` is set
+exit=1
