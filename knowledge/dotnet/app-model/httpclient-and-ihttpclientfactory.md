@@ -2,10 +2,10 @@
 schema: knowledge-doc/v1
 type: concept
 topic: dotnet/app-model
-status: verified
+status: draft
 applies-to: [".NET 10 (runtime 10.0.12)", "C# 14", "System.Net.Http and Microsoft.Extensions.Http 10.0 (shared framework)", "Microsoft.Extensions.Http.Resilience 11.0.1 (Polly.Core 8.4.2)", "slow-DNS and rate-limiter runs: Linux container mcr.microsoft.com/dotnet/sdk:10.0 (SDK 10.0.404, runtime 10.0.15, Ubuntu 24.04.5, glibc 2.39), Docker Desktop 29.9.2 on a Windows 11 x64 host", "slow-DNS native run: Windows 11 Pro 10.0.26300 x64 (Smart App Control off), .NET SDK 10.0.401, runtime 10.0.12, DNS Client service with a Name Resolution Policy Table (NRPT) rule for .lab.test", "slow-DNS Windows container run: mcr.microsoft.com/dotnet/aspnet:10.0.12-nanoserver-ltsc2025 (runtime 10.0.12, built in mcr.microsoft.com/dotnet/sdk:10.0.401-nanoserver-ltsc2025) under Hyper-V isolation, Docker Desktop 4.96.3 (engine 29.9.2) on Windows 11 Pro 10.0.26300 x64, the container's DNS Client service with the lab DNS server as its only DNS server"]
 last-verified: 2026-12-03
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 tags: [dotnet, httpclient, ihttpclientfactory, socketshttphandler, connection-pooling, socket-exhaustion, dns, delegatinghandler, timeout, cancellation, streaming, resilience, rate-limiter, windows]
 ranked-sources: true
 ---
@@ -93,23 +93,25 @@ One `IHttpClientFactory` client named `api` with `SetHandlerLifetime(1 s)`, two 
 | 2 | `c1` then `c2` send `/conn` | `59321`, `59321` | both wrap the same cached handler and connection |
 | 3 | `c1.Dispose()`, `c3 = CreateClient("api")` | `59321` | disposing a factory client leaves the handler alive |
 | 4 | wait 1.5 s, `c4 = CreateClient("api")` | `59518` | handler expired; new chain, new connection, new DNS lookup |
-| 5 | old `c2` sends again | `59321` | an existing client keeps its original handler |
-| 6 | singleton's typed client, t = 0 and t = 1.5 s | `59519`, then `59519` | captured typed client never gets a new handler |
+| 5 | old `c2` sends again | `59321` | an existing client keeps its original handler ⚠️ unverified (needs a re-run; see below the table) |
+| 6 | singleton's typed client, t = 0 and t = 1.5 s | `59519`, then `59519` | captured typed client never gets a new handler ⚠️ unverified (needs a re-run; see below the table) |
 | 7 | freshly resolved `ApiClient`, t = 1.5 s | `59629` | transient typed client gets the current handler |
 | 8 | each `api` request | `OuterHandler: before` → `CorrelationHandler: adds header` → `OuterHandler: after (200)` | registration order, each wrapping the next |
 
 Steps 5 and 6 are why factory clients must be short-lived: the factory recycles handlers, but it cannot reach into a client you kept.
+
+The same port in steps 5 and 6 needs a re-run: this probe's source was not committed, so it is not known whether it set its own primary handler, and with the default primary handler (.NET 9 and later) the next paragraph's container run reached the old client over a new connection after `HandlerLifetime`.
 
 A kept client still keeps its old handler chain with the default primary handler, but that handler's `PooledConnectionLifetime` equals `HandlerLifetime` (How it works 4), so its connection is replaced, with a new DNS lookup, once that time has passed ✅[^factory-primary]. The container run repeated steps 4 and 5 with `SetHandlerLifetime(2 s)` and a DNS answer that changed in between: with the default primary handler, the old client reached the new address over a new connection after a third DNS query; with `ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler())`, it stayed on the old address and port with no new query, as in step 5 ✅[^dnslab].
 
 ## Edge cases
 | Case | What happens | Why |
 |---|---|---|
-| Typed client injected into a singleton | Same connection after the handler lifetime ended (step 6) ✅[^lab]. That holds with a primary handler the app configured; with the default primary handler (.NET 9 and later) the client keeps its handler chain but reconnects, with a new DNS lookup, after `HandlerLifetime` ✅[^factory-primary] ✅[^dnslab] | The factory has no control after creation; use a named client, or `SocketsHttpHandler` with `PooledConnectionLifetime` ✅[^factory] |
+| Typed client injected into a singleton | Same connection after the handler lifetime ended (step 6) ⚠️ unverified (needs a re-run: whether that probe set a primary handler is not known; see Worked example). That holds with a primary handler the app configured; with the default primary handler (.NET 9 and later) the client keeps its handler chain but reconnects, with a new DNS lookup, after `HandlerLifetime` ✅[^factory-primary] ✅[^dnslab] | The factory has no control after creation; use a named client, or `SocketsHttpHandler` with `PooledConnectionLifetime` ✅[^factory] |
 | App needs cookies | Avoid the factory | Pooled handlers share one `CookieContainer`, which can leak cookies between unrelated callers ✅[^factory]; in the lab a cookie set through one `CreateClient("c")` was sent by the next one (`sid=abc`), and a separate `HttpClient` sent none ✅[^lab] |
 | Factory plus `SocketsHttpHandler` | Supported: `UseSocketsHttpHandler` / `ConfigurePrimaryHttpMessageHandler`, set `PooledConnectionLifetime`, and optionally `SetHandlerLifetime(Timeout.InfiniteTimeSpan)` | The socket handler then does the recycling ✅[^factory]; with a 1 s lifetime and an infinite handler lifetime, factory clients at 0 s, 0 s and 1.5 s used client ports 50132, 50132 and 50133 ✅[^lab] |
 | Many concurrent HTTP/1.1 requests to one server | One connection per concurrent request; even a shared client can exhaust sockets | Concurrent HTTP/1.1 connections are unlimited by default; set `MaxConnectionsPerServer` ✅[^api-httpclient]; the lab printed `2147483647` ✅[^lab] |
-| `Timeout` below 15 s with a host name | A DNS lookup can take up to 15 s, so the timeout can fire late; the page says a `WebException` then reports the timeout ✅[^api-timeout]. In a Linux container (runtime 10.0.15) an async `GetAsync` with `Timeout` = 1 s ended on time with `TaskCanceledException` while the DNS answer was still held; `ConnectTimeout` = 1 s alone did not end the call until the lookup returned ✅[^dnslab]. Natively on Windows 11 (runtime 10.0.12) `Timeout` = 1 s also ended on time, and `ConnectTimeout` = 1 s alone ended the call too ✅[^dnslab] | Documented on `HttpClient.Timeout` ✅[^api-timeout]. On Linux the request waits for its connection under its own token, while the lookup inside the connection attempt cannot be cancelled once started (How it works 14) ✅[^src-pool] ✅[^src-dns]; on Windows the attempt's token cancels the lookup ✅[^src-sockets] ✅[^src-pal-win] |
+| `Timeout` below 15 s with a host name | The `HttpClient.Timeout` page warns that a DNS lookup can take up to 15 s, so a timeout below that can fire late and is then reported by a `WebException` ✅[^api-timeout]; the lab did not see this on .NET 10: in a Linux container (runtime 10.0.15) an async `GetAsync` with `Timeout` = 1 s ended on time with `TaskCanceledException` while the DNS answer was still held; `ConnectTimeout` = 1 s alone did not end the call until the lookup returned ✅[^dnslab]. Natively on Windows 11 (runtime 10.0.12) `Timeout` = 1 s also ended on time, and `ConnectTimeout` = 1 s alone ended the call too ✅[^dnslab] | Documented on `HttpClient.Timeout` ✅[^api-timeout]. On Linux the request waits for its connection under its own token, while the lookup inside the connection attempt cannot be cancelled once started (How it works 14) ✅[^src-pool] ✅[^src-dns]; on Windows the attempt's token cancels the lookup ✅[^src-sockets] ✅[^src-pal-win] |
 | Only `ConnectTimeout` bounds the call, slow DNS server (Linux) | The call fails only after the lookup returns, with `TaskCanceledException: The operation was canceled.` and inner `TimeoutException: A connection could not be established within the configured ConnectTimeout.` ✅[^dnslab] | The connect timeout cancels a token that a running lookup does not check ✅[^src-dns]; bound the call with `Timeout` or a per-call token as well |
 | Only `ConnectTimeout` bounds the call, slow DNS server (Windows) | The call ends at the timeout with the same `TaskCanceledException` and inner `TimeoutException` while the DNS server still holds the answer, and no connection follows the late answer ✅[^dnslab] | The attempt's token reaches `Dns.GetHostAddressesAsync`, which cancels `GetAddrInfoExW` with `GetAddrInfoExCancel` ✅[^src-sockets] ✅[^src-pal-win]; the same code waits on Linux, so bound the call with `Timeout` or a token anyway |
 | One host name's DNS answers stall (.NET on Linux) | A new connection to that name waited behind the stalled lookup even from a client with its own handler, while another name resolved at once ✅[^dnslab] | Lookups of the same host name run one after another (How it works 15) ✅[^src-dns] |
@@ -143,7 +145,7 @@ A kept client still keeps its old handler chain with the default primary handler
 - With the standard resilience handler, handle `RateLimiterRejectedException` on its own: it is not retried and is not an `HttpRequestException`.
 
 ## Verification status
-- Verified: 148 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 147 claims (✅) · Unverified: 3 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - `dotnet/lab-setup.md` — the .NET SDK 10.0.401 lab (runtime 10.0.12, C# 14, macOS 26.1 arm64) where every behaviour marked with this note ran on 2026-11-24; the resilience probe declared `#:package Microsoft.Extensions.Http.Resilience@11.0.1` and restored it with Polly.Core, Polly.Extensions and Polly.RateLimiting 8.4.2 into the lab's own package folder (Step 11), and every other probe used only the shared framework. [^lab]

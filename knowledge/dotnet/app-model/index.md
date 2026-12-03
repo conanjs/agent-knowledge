@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: subtopic
 topic: dotnet/app-model
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 ---
 
 # .NET application model
@@ -15,7 +15,7 @@ The building blocks every modern .NET service is assembled from, each run in the
 | [dependency-injection.md](dependency-injection.md) | concept | `ServiceCollection` and `ServiceProvider`; transient, scoped and singleton; scopes, captive dependencies, `ValidateScopes` and `ValidateOnBuild`; disposal by the container; factories, multiple registrations, `TryAdd`, keyed services, open generics, constructor selection | verified |
 | [host-configuration-options-and-logging.md](host-configuration-options-and-logging.md) | concept | `Host.CreateApplicationBuilder` defaults; configuration providers and precedence (`__` in environment variables); binding; `IOptions`, `IOptionsSnapshot`, `IOptionsMonitor`, `ValidateOnStart`; hosted services, `BackgroundService` and shutdown; `ILogger`, levels, message templates, scopes | verified |
 | [system-text-json.md](system-text-json.md) | concept | `JsonSerializer` defaults versus `Web` and `Strict`; reusing options; naming, enums, required and nullable handling; converters; polymorphism; `JsonNode`, `JsonDocument`, `Utf8JsonReader`; source generation; differences from Newtonsoft.Json | verified |
-| [httpclient-and-ihttpclientfactory.md](httpclient-and-ihttpclientfactory.md) | concept | Connection pooling, socket exhaustion and stale DNS; `PooledConnectionLifetime`; `IHttpClientFactory` handler recycling, named and typed clients, `DelegatingHandler` pipeline; timeouts versus cancellation; `ResponseHeadersRead`; the standard resilience handler measured against a failing local server (retries, timeouts, circuit breaker) | verified |
+| [httpclient-and-ihttpclientfactory.md](httpclient-and-ihttpclientfactory.md) | concept | Connection pooling, socket exhaustion and stale DNS; `PooledConnectionLifetime`; `IHttpClientFactory` handler recycling, named and typed clients, `DelegatingHandler` pipeline; timeouts versus cancellation; `ResponseHeadersRead`; the standard resilience handler measured against a failing local server (retries, timeouts, circuit breaker) | draft |
 | [aspnet-core-pipeline.md](aspnet-core-pipeline.md) | concept | Kestrel, middleware order and short-circuiting, routing and endpoints, minimal API binding, results and filters, .NET 10 validation, exception handling and problem details, the per-request DI scope, `HttpContext` lifetime, controllers | verified |
 | [authentication-and-authorization.md](authentication-and-authorization.md) | concept | Schemes and the default scheme, cookie versus JWT bearer (validation errors, claim mapping, .NET 10 cookie `401`/`403` for API endpoints), challenge versus forbid, policies with requirements and handlers (AND, OR, `Fail`), groups and `AllowAnonymous`, default and fallback policies, resource-based checks, `401`/`403` bodies and problem details, middleware order against routing and CORS (the .NET 10 `500` that .NET 11 fixes), auth metrics | verified |
 | [tracing-metrics-and-diagnostic-tools.md](tracing-metrics-and-diagnostic-tools.md) | concept | `ActivitySource` and `Activity` (null without listeners, W3C IDs, `Activity.Current` flow, sampling and the .NET 10 `Recorded` change, `AddException`), `traceparent` and `baggage` propagation by `HttpClient`, `Meter` instruments, `MeterListener`, `IMeterFactory`, trace IDs in logs, and `dotnet-stack`, `dotnet-trace`, `dotnet-gcdump`, `dotnet-dump` and crash dumps on a deadlock, a hot loop and a leak | verified |

@@ -5,7 +5,7 @@ topic: dotnet/io
 status: verified
 applies-to: [".NET 10 (runtime 10.0.15, SDK 10.0.404), macOS 26.1 arm64", ".NET 11.0.0 (SDK 11.0.100) in the official linux/arm64 SDK container (Ubuntu 26.04.1, Linux 7.2)", ".NET 10 (runtime 10.0.12, SDK 10.0.401), Windows 11 Pro 10.0.26300 x64, native: the child-process probes (proc.cs) only", "C# 14", "Signals in your own process: Unix only; Windows not run"]
 last-verified: 2026-12-03
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 tags: [dotnet, csharp, process, processstartinfo, argumentlist, redirection, deadlock, exitcode, kill, posixsignalregistration, sigterm, sigint, processexit, unix, windows, createprocess, createpipe, terminateprocess]
 ranked-sources: true
 ---
@@ -23,7 +23,7 @@ ranked-sources: true
 - A timeout around `WaitForExitAsync` fires, the caller moves on, and the child keeps running in the background.
 - `Kill()` stops a shell script but its `sleep` or server child keeps the port open.
 - A worker in a container is stopped with `docker stop` and its `ProcessExit` cleanup never runs, so the last batch is lost; its exit code shows 143.
-- On Windows the same hang starts once the tool writes more than 4,096 bytes to stderr, and a check for exit code 137 after `Kill()` never matches.
+- On Windows 11 (build 26300, .NET 10.0.12) the same hang started once the tool wrote more than 4,096 bytes to stderr, and a check for exit code 137 after `Kill()` never matches.
 
 ## Mental model
 **Analogy:** starting a child process is like handing a contractor a work order. `ArgumentList` is a numbered list where each line is one item; `Arguments` is one sentence that has to be split into items by spaces and quotes (on Unix, .NET splits it before the contractor sees it; on Windows even the numbered list is written out as one sentence with quotes, and the contractor splits it by its own rules). The contractor reports back through two mail slots (stdout and stderr) that each hold a limited amount; if you only watch one slot and the other fills, the contractor stops and waits for you. A signal is a knock on your own door: you may answer it (a handler that sets `Cancel`), or let the default happen, which for a stop request such as `SIGTERM` or Ctrl+C is leaving at once without tidying up.

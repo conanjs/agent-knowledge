@@ -5,7 +5,7 @@ topic: dotnet/runtime
 status: verified
 applies-to: [".NET 10 (runtime 10.0.12)", "C# 14", "Microsoft.NETCore.App.Crossgen2.osx-arm64 10.0.12 (ReadyToRun publish)", "Windows 11 x64 (Intel Core i7-10750H), runtime 10.0.12, BenchmarkDotNet 0.15.8 (the Dynamic PGO benchmarks)"]
 last-verified: 2026-12-03
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 tags: [dotnet, jit, ryujit, tiered-compilation, tier0, tier1, osr, dynamic-pgo, readytorun, native-aot, startup, jitdisasm, guarded-devirtualization, benchmarkdotnet]
 ranked-sources: true
 ---
@@ -24,7 +24,7 @@ Code that looks the same runs at very different speeds depending on when and how
 - Turning off the precompiled framework code (`DOTNET_ReadyToRun=0`) almost doubled the startup time of a small program.
 - The same program published as Native AOT started in about 9 ms instead of about 40 ms, but `Type.GetType("System.Guid")` returned `null` and `System.Reflection.Emit` threw.
 - A similar small program published with ReadyToRun JIT-compiled 88 methods at startup instead of 98 and still started in about 31 ms.
-- Microsoft quotes an average gain of about 15% from Dynamic PGO, yet turning it off (`DOTNET_TieredPGO=0`) made nine loops (interface, virtual and delegate calls, a dictionary lookup, LINQ, a rarely taken branch) 1.7 to 5.1 times slower on an x64 laptop, and two plain loops no slower.
+- Microsoft quotes an average gain of about 15% from Dynamic PGO, yet turning it off (`DOTNET_TieredPGO=0`) made nine loops (interface, virtual and delegate calls, a dictionary lookup, LINQ, a rarely taken branch) 1.7 to 5.1 times slower on an x64 laptop, and three others (two plain loops and a `List<int>` field) no slower.
 
 ## Mental model
 **Analogy:** a conference interpreter. The first time a speaker says a sentence, the interpreter gives a quick, rough translation (tier 0). When a phrase keeps coming back, a second interpreter at the back writes a polished version and swaps it in (tier 1), helped by notes on what the speaker actually said (PGO). If the speaker is stuck in one endless sentence, the polished version is swapped in mid-sentence (OSR). ReadyToRun is a pre-printed handout that the interpreters may still improve. Native AOT prints the whole speech before the event: no interpreter in the room, so a sentence nobody prepared cannot be translated.
@@ -136,7 +136,7 @@ Four readings. Every case with a call through an interface, a virtual method or 
 The JIT's own log shows where the time went: the same loops, driven outside BenchmarkDotNet in 10 batches of 2,000 calls with 100 ms pauses, with `DOTNET_JitDisasmSummary=1` and `DOTNET_JitDisasm` ✅[^lab-win].
 - **Interface call.** By default the last compilation was `Tier1 with Dynamic PGO`, 95 bytes of code. Per element it compares the object's MethodTable pointer with the expected class's (`cmp qword ptr [rcx], r14`) and, on a match, adds 1 inline (`lea r15d, [rdi+0x01]`); only other classes reach `call [r11]IValue:Get(int):int:this`. With `DOTNET_TieredPGO=0` it was `Tier1` with `; No PGO data`, 62 bytes, and one interface call per element.
 - **Delegate call.** By default one test of the delegate's target method before the loop (`cmp qword ptr [rsi+0x18], rax`), then a loop that adds 1 inline, 124 bytes; with PGO off, 59 bytes and a delegate call per element. The log labels the default compilation `Tier1 with Synthesized PGO`, not `with Dynamic PGO`; since the test is missing with `DOTNET_TieredPGO=0`, the target it checks presumably comes from the instrumented runs, which the log does not show directly (analysis, ours).
-- **Rare branch.** Both versions hold the same instructions (64 and 62 bytes). PGO only reordered the blocks, so that the common case `x >= 0` falls through: one taken jump per element instead of two. Time per element went from 1.01 to 0.40 ns (1,029.7 ÷ 1,024 and 411.4 ÷ 1,024).
+- **Rare branch.** Both versions hold nearly the same instructions (64 and 62 bytes). PGO only reordered the blocks: the common case `x >= 0` jumps once into a block that falls through to the next element, so each element takes one jump instead of two. Time per element went from 1.01 to 0.40 ns (1,029.7 ÷ 1,024 and 411.4 ÷ 1,024).
 
 ## Edge cases
 | Case | What happens | Why |

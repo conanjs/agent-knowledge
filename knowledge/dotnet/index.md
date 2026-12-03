@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: dotnet
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 ---
 
 # C# and .NET
@@ -13,7 +13,7 @@ The C# language and the .NET platform from the basics to the runtime, written in
 | Doc | Type | Summary | Status |
 |---|---|---|---|
 | [learning-path.md](learning-path.md) | reference | Eleven stages from the platform to web apps and best-practice review, each with the docs to read, an exercise and a self-check, plus a map from Microsoft's documentation areas to these docs | verified |
-| [lab-setup.md](lab-setup.md) | how-to | Run every C# example as a file-based app (`dotnet run probe.cs`) on the .NET 10 SDK with no NuGet download, and read the SDK, runtime and C# versions; keep pinned packages and tools in lab folders, and run .NET 11 examples in the official SDK container | verified |
+| [lab-setup.md](lab-setup.md) | how-to | Run every C# example as a file-based app (`dotnet run probe.cs`) on the .NET 10 SDK with no NuGet download, and read the SDK, runtime and C# versions; keep pinned packages and tools in lab folders, and run .NET 11 examples in the official SDK container | draft |
 
 ## Subtopics
 | Subtopic | Summary |

@@ -13,6 +13,7 @@ Backs the note `[^lab-win]` of `knowledge/dotnet/runtime/jit-tiering-and-aot.md`
 | `nuget.config` | Restores only from the lab package folder `D:\Company\labs-windows\dotnet-timing\nuget-packages-win` |
 | `run.ps1` | The runner: waits until processor use averaged over 2 seconds is below 20%, runs one command, appends to `runlog.txt` and writes `logs\<name>.console.txt` |
 | `analyze.ps1` | Reads the `*-report-full.json` files and prints the tables the docs quote (`-Mode pgo` or `-Mode alloc`) |
+| `deps/T24.deps.json` | The dependency file of the build of 17:04 (`bin/Release/net10.0/T24.deps.json`, written 17:04:31 and not rewritten by the rebuild of 17:47); it lists BenchmarkDotNet's `lib/net8.0/BenchmarkDotNet.dll`. Copied on 2026-12-04 from the lab folder, byte for byte |
 | `out.tar.gz` (46 files, 5.2 MB unpacked) | `runlog.txt` (every start, quiet check and exit), `logs/` (console outputs, the two build logs, the JIT logs `jit-*.txt` and `jit2-*.txt` written through `DOTNET_JitStdOutFile`), `artifacts/{pgo,alloc}-run{1,2}/` (BenchmarkDotNet's logs and its reports as JSON, CSV, HTML and GitHub Markdown) |
 
 `Program.cs` and `Probe.cs` are the versions after the rebuild of 17:47 (`logs/build2.txt`), which added the `probe-loh` and `jitcheck2` modes; the benchmark runs of 17:06 to 17:46 used the build of 17:04 (`logs/build.txt`). `PgoBenchmarks.cs` and `AllocBenchmarks.cs` were not changed after 17:04.
@@ -35,5 +36,5 @@ pwsh -NoProfile -File analyze.ps1 -Mode pgo
 
 | What | Why | How to regenerate |
 |---|---|---|
-| `bin/` (38 files, 32 MB), `obj/` (21 files, 439 KB) | Build output | `dotnet build -c Release` |
+| `bin/` (38 files, 32 MB) apart from `T24.deps.json` (in `deps/`), `obj/` (21 files, 439 KB) | Build output | `dotnet build -c Release` |
 | The package folder `D:\Company\labs-windows\dotnet-timing\nuget-packages-win` (25 package folders), outside this lab folder | NuGet package cache | `dotnet restore` with `NUGET_PACKAGES` set to an empty folder and nuget.org as the source; BenchmarkDotNet 0.15.8 brings the other 24 |
