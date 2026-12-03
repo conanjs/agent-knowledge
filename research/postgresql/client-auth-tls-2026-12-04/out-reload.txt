@@ -1,0 +1,14 @@
+=== R1 a file with an error (its line 2 would reject alice): view, reload, log in
+pg_hba_file_rules before the reload (reads the file on disk):
+1 local all postgres - trust
+2 host all alice all reject
+3 - ERROR: invalid authentication method "bogus_method"
+4 host all all all scram-sha-256
+t
+alice after reload of the broken file                      -> alice ssl=false 
+=== R2 remove the bad line, view, reload
+1 local all postgres - trust
+2 host all alice all reject
+3 host all all all scram-sha-256
+t
+alice after reload of the fixed file                       -> psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  pg_hba.conf rejects connection for host "127.0.0.1", user "alice", database "postgres", no encryption 
