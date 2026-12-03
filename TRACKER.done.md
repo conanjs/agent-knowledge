@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-116 Java KB: diagnosing memory leaks, hangs and OutOfMemoryError with JDK tools
+- status: done
+- priority: high
+- next: Write knowledge/java/troubleshooting-leaks-and-hangs.md (how-to). Gap: The KB measures work but has no runbook for production incidents: heap that keeps growing, a stuck thread pool, an OOM kill in a container. On-call engineers need exact jcmd, jstack and heap-dump steps, plus how to read the results. Every step can be reproduced in a lab. Next: Read the JDK 25 Troubleshooting Guide part I pages 'Prepare Java for Troubleshooting', 'Diagnostic Tools' and 'Troubleshoot Memory Leaks', plus the jcmd man page from JDK Tool Specifications. Lab on Temurin 25 in Docker with --memory=512m: (1) a deliberately leaking map, captured with -XX:+HeapDumpOnOutOfMemoryError and 'jcmd GC.class_histogram', with the top class asserted; (2) a deadlock between two locks, found with 'jcmd Thread.print', with the deadlock report asserted; (3) NMT (Native Memory Tracking) summary output, comparing heap with direct buffers. Record the exact commands and outputs. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/troubleshoot/general-java-troubleshooting.html, https://docs.oracle.com/en/java/javase/25/
+- from: 2026-12-02
+- closed: 2026-12-03 · Done 2026-12-03 in f868e12: knowledge/java/troubleshooting-leaks-and-hangs.md (how-to, 78 claims verified); lab diagnose.sh 42 PASS on Windows 11 x64 native Temurin 21.0.13.1+2 and in eclipse-temurin:21/25 containers, container.sh 28 PASS; java index and decision map updated
+
 ### T-19 dotnet: run the Windows-only checks
 - status: done
 - priority: low
