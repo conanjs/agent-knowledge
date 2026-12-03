@@ -36,6 +36,8 @@ const tries = new Map(); for (const r of recs) tries.set(r.label, (tries.get(r.l
 p(`labels tried more than once: ${[...tries].filter(([, n]) => n > 1).map(([l, n]) => `${l} (${n})`).join(', ') || 'none'}`);
 p();
 
+const cpuLine = (rs) => `   case CPU before the runs: Get-Counter total ${rng(rs.map((r) => r.gate?.last?.total))} %, os.cpus() ${rng(rs.map((r) => r.cpuBusyBefore))} %`;
+
 // ---------- renderer readings ----------
 const testProc = (r, s) => (s.procs || []).find((x) => x.pid === r.testPid);
 const rendererStates = (r, tags) => [...new Set(r.samples.filter((s) => tags.includes(s.tag)).map((s) => { const x = testProc(r, s); return x ? `${x.priority}/EcoQoS ${x.ecoQoS}` : 'absent'; }))].join(', ');
@@ -50,6 +52,7 @@ for (const c of partA) {
   const rs = valid.filter((r) => caseOf(r) === c);
   p(`== ${c}: ${rs.length} valid of ${recs.filter((r) => caseOf(r) === c).length} records; flags ${[...new Set(rs.map((r) => (r.flags.join(' ') || '-') + ' js=' + (r.jsFlags || '-')))].join(' | ')}; mode ${[...new Set(rs.map((r) => r.mode))].join(', ')}; probe ${[...new Set(rs.map((r) => r.script))].join(', ')}`);
   caseVal[c] = {};
+  p(cpuLine(rs));
   for (const r of rs) {
     const b = rowsOf(r);
     const parts = [];
@@ -73,13 +76,15 @@ for (const c of partA) {
       p(`      shown at ${r.shownAt && r.events.find((e) => e.ev === 'start') ? ((r.shownAt - r.events.find((e) => e.ev === 'start').at) / 1000).toFixed(2) : '?'} s after the start event; first visible batch at ${vis[0]?.at} s (batch ${vis[0]?.n}); first two visible batches ${vis.slice(0, 2).map((x) => x.ms).join(' and ')} ms;` +
         ` first 41 ${tf ? 'at ' + tf.at + ' s, batch ' + tf.n + ', ' + (tf.at - vis[0].at).toFixed(1) + ' s after the first visible batch' : 'never'}; hidden Maglev median ${f1(hm)} / visible Maglev median ${f1(vm)} (all visible 25 batches) = ${f2(hm / vm)}; / visible from the third visible batch ${f1(vm3)} = ${f2(hm / vm3)}`);
       ((caseVal[c].ratio ||= [])).push(hm / vm); (caseVal[c].ratio3 ||= []).push(hm / vm3);
+      (caseVal[c].first2 ||= []).push(...vis.slice(0, 2).map((x) => x.ms));
+      if (tf) { (caseVal[c].tfBatch ||= []).push(tf.n); (caseVal[c].tfAfter ||= []).push(tf.at - vis[0].at); }
     }
   }
   for (const v of ['hidden', 'visible']) {
     const x = caseVal[c][v]; if (!x) continue;
-    p(`   case: ${v} Maglev run medians ${x['25'].map(f1).join(', ')} (range ${rng(x['25'])}, median ${f1(median(x['25'].filter(Number.isFinite)))}); TurboFan ${x['41'].map(f1).join(', ')}; spacing ${x.gap.map(f1).join(', ')}`);
+    p(`   case: ${v} Maglev run medians ${x['25'].map(f1).join(', ')} (range ${rng(x['25'])}, median ${f1(median(x['25'].filter(Number.isFinite)))}); TurboFan ${x['41'].map(f1).join(', ')} (range ${rng(x['41'])}); spacing ${x.gap.map(f1).join(', ')}`);
   }
-  if (caseVal[c].ratio) p(`   case: hidden over visible Maglev, per run ${caseVal[c].ratio.map(f2).join(', ')}; with the visible median from the third visible batch ${caseVal[c].ratio3.map(f2).join(', ')}`);
+  if (caseVal[c].ratio) p(`   case: hidden over visible Maglev, per run ${caseVal[c].ratio.map(f2).join(', ')}; with the visible median from the third visible batch ${caseVal[c].ratio3.map(f2).join(', ')}; first two visible batches ${rng(caseVal[c].first2)} ms; first 41 at batch ${caseVal[c].tfBatch ? rng(caseVal[c].tfBatch, String) + ', ' + rng(caseVal[c].tfAfter) + ' s after the first visible batch' : 'never'}`);
 }
 // one-change comparisons between cases: the median of the three run medians of each case, and their ratio
 const cv = (c, v, t = '25') => median((caseVal[c]?.[v]?.[t] || []).filter(Number.isFinite));
@@ -103,6 +108,8 @@ const effOn = [['t189 hidden', 'hidden'], ['t189 hidden eff', 'hidden'], ['t189 
   ['t189 hidden no-ecoqos', 'hidden'], ['t189 hidden no-timer-throttling', 'hidden'], ['t189 shown-again', 'hidden'], ['t189 shown-again paced eff', 'hidden'], ['t189 shown-again paced eff', 'visible']];
 const pool = effOn.flatMap(([c, v]) => (caseVal[c]?.[v]?.['25'] || []).filter(Number.isFinite));
 p(`   pooled (analysis): Maglev run medians with efficiency mode on, ${effOn.length} case-states, ${pool.length} values: ${rng(pool)}, median ${f1(median(pool))}`);
+const poolB = effOn.filter(([c]) => c !== 't189 hidden').flatMap(([c, v]) => (caseVal[c]?.[v]?.['25'] || []).filter(Number.isFinite));
+p(`   pooled (analysis): the same without the default hidden case (a), ${poolB.length} values: ${rng(poolB)}, median ${f1(median(poolB))}`);
 const offM = caseVal['t189 shown-again']?.visible?.['25'] || [], tf = [...(caseVal['t189 hidden no-eff']?.hidden?.['41'] || []), ...(caseVal['t189 shown-again']?.visible?.['41'] || [])];
 p(`   pooled (analysis): Maglev run medians with efficiency mode off (shown-again, visible part) ${rng(offM)}; TurboFan run medians (hidden no-eff, shown-again visible) ${rng(tf)}; ratio of pooled medians ${f2(median(pool) / median(offM))} (efficiency-mode Maglev over Maglev without it)`);
 p();
@@ -113,6 +120,7 @@ const partB = [...new Set(recs.filter((r) => !/^t189 /.test(r.label)).map(caseOf
 for (const c of partB) {
   const rs = valid.filter((r) => caseOf(r) === c);
   p(`== ${c}: ${rs.length} valid of ${recs.filter((r) => caseOf(r) === c).length} records; mode ${[...new Set(rs.map((r) => r.mode))].join(', ')}, load ${[...new Set(rs.map((r) => r.load))].join(', ')}${rs[0]?.navTo ? ', to ' + [...new Set(rs.map((r) => r.navTo))].join(', ') : ''}; probe ${[...new Set(rs.map((r) => r.script))].join(', ')}`);
+  p(cpuLine(rs));
   for (const r of rs) {
     const probe = r.lines.map((l) => /^(?:probe: )?status every 5000 calls: ([\d ]+) \| final (\d+) \| 200k calls ms ([\d.]+) \| visibility (\w+)(?: hasFocus (\w+))?/.exec(l)).find(Boolean);
     const wk = r.lines.map((l) => /^((?:shared )?worker): status every 5000 calls: ([\d ]+) \| final (\d+) \| 200k calls ms ([\d.]+)/.exec(l)).find(Boolean);
@@ -131,6 +139,10 @@ for (const c of partB) {
   }
   const fins = rs.map((r) => r.lines.map((l) => /final (\d+) \| 200k calls ms ([\d.]+)/.exec(l)).find(Boolean)).filter(Boolean);
   const by = (st) => fins.filter((m) => m[1] === st).map((m) => +m[2]);
+  const bt = rs.map((r) => r.lines.map((l) => /^batch (\d+) at [\d.]+ s: 200k calls ms ([\d.]+), status (\d+)/.exec(l)).filter(Boolean)).filter((b) => b.length);
+  if (bt.length) p(`   case: later batches per run ${rng(bt.map((b) => b.length), String)}, statuses ${[...new Set(bt.flatMap((b) => b.map((m) => m[3])))].join('/')}, run medians ${rng(bt.map((b) => median(b.map((m) => +m[2]))))} ms per 200 000 calls`);
+  const ps = rs.map((r) => r.probeStart).filter(Boolean);
+  if (ps.length) p(`   case: probe page's first script: visible in ${ps.filter((x) => x.vis === 'visible').length} of ${ps.length}, hidden in ${ps.filter((x) => x.vis === 'hidden').length}, focus true in ${ps.filter((x) => x.focus === true || x.focus === 'true').length} of ${ps.length}`);
   if (fins.length) p(`   case: final 41 (TurboFan) ${by('41').length} of ${fins.length} (${rng(by('41'))} ms), final 25 (Maglev) ${by('25').length} (${rng(by('25'))} ms)`);
 }
 console.log(out.join('\n'));

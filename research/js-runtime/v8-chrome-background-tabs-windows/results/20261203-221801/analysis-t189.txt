@@ -11,70 +11,79 @@ labels tried more than once: none
 
 PART A: batches of 100 000 calls; per run: state, batches, statuses, run median ms of Maglev (25) and TurboFan (41) batches (first batch of the run left out, count in brackets), median start-to-start spacing s
 == t189 hidden: 3 valid of 3 records; flags - js=-; mode hidden-tab; probe tier-long.js
+   case CPU before the runs: Get-Counter total 6.2 to 9.0 %, os.cpus() 8.3 to 12.0 %
    t189 hidden #1: gate 9 %, cpuBusyBefore 9.8 % | hidden 17 batches, statuses 25, Maglev 66.3 (16), TurboFan - (0), spacing 1.0
       renderer while running: Idle/EcoQoS on | main thread: ready base 5 rel 1 thread-EcoQoS default; end base 5 rel 1 thread-EcoQoS default
    t189 hidden #2: gate 6.2 %, cpuBusyBefore 8.3 % | hidden 17 batches, statuses 25, Maglev 57.6 (16), TurboFan - (0), spacing 1.0
       renderer while running: Idle/EcoQoS on | main thread: ready base 5 rel 1 thread-EcoQoS default; end base 5 rel 1 thread-EcoQoS default
    t189 hidden #3: gate 8.9 %, cpuBusyBefore 12 % | hidden 17 batches, statuses 25, Maglev 67.3 (16), TurboFan - (0), spacing 1.0
       renderer while running: Idle/EcoQoS on | main thread: ready base 5 rel 1 thread-EcoQoS default; end base 5 rel 1 thread-EcoQoS default
-   case: hidden Maglev run medians 66.3, 57.6, 67.3 (range 57.6 to 67.3, median 66.3); TurboFan -, -, -; spacing 1.0, 1.0, 1.0
+   case: hidden Maglev run medians 66.3, 57.6, 67.3 (range 57.6 to 67.3, median 66.3); TurboFan -, -, - (range -); spacing 1.0, 1.0, 1.0
 == t189 hidden eff: 3 valid of 3 records; flags - js=--efficiency-mode; mode hidden-tab; probe tier-long.js
+   case CPU before the runs: Get-Counter total 7.0 to 12.6 %, os.cpus() 7.3 to 11.3 %
    t189 hidden eff #1: gate 10.2 %, cpuBusyBefore 11.3 % | hidden 17 batches, statuses 25, Maglev 56.5 (16), TurboFan - (0), spacing 1.0
       renderer while running: Idle/EcoQoS on | main thread: ready base 5 rel 1 thread-EcoQoS default; end base 5 rel 1 thread-EcoQoS default
    t189 hidden eff #2: gate 7 %, cpuBusyBefore 8.7 % | hidden 17 batches, statuses 25, Maglev 56.1 (16), TurboFan - (0), spacing 1.0
       renderer while running: Idle/EcoQoS on | main thread: ready base 5 rel 1 thread-EcoQoS default; end base 5 rel 1 thread-EcoQoS default
    t189 hidden eff #3: gate 12.6 %, cpuBusyBefore 7.3 % | hidden 17 batches, statuses 25, Maglev 55.9 (16), TurboFan - (0), spacing 1.0
       renderer while running: Idle/EcoQoS on | main thread: ready base 5 rel 1 thread-EcoQoS default; end base 5 rel 1 thread-EcoQoS default
-   case: hidden Maglev run medians 56.5, 56.1, 55.9 (range 55.9 to 56.5, median 56.1); TurboFan -, -, -; spacing 1.0, 1.0, 1.0
+   case: hidden Maglev run medians 56.5, 56.1, 55.9 (range 55.9 to 56.5, median 56.1); TurboFan -, -, - (range -); spacing 1.0, 1.0, 1.0
 == t189 visible eff paced: 3 valid of 3 records; flags - js=--efficiency-mode; mode focused; probe tier-long-paced.js
+   case CPU before the runs: Get-Counter total 8.2 to 13.3 %, os.cpus() 7.0 to 13.1 %
    t189 visible eff paced #1: gate 13.3 %, cpuBusyBefore 7 % | visible 17 batches, statuses 25, Maglev 58.4 (16), TurboFan - (0), spacing 1.0
       renderer while running: Normal/EcoQoS default | main thread: ready base 9 rel 1 thread-EcoQoS default; end base 9 rel 1 thread-EcoQoS default
    t189 visible eff paced #2: gate 11.8 %, cpuBusyBefore 13.1 % | visible 17 batches, statuses 25, Maglev 55.8 (16), TurboFan - (0), spacing 1.0
       renderer while running: Normal/EcoQoS default | main thread: ready base 9 rel 1 thread-EcoQoS default; end base 9 rel 1 thread-EcoQoS default
    t189 visible eff paced #3: gate 8.2 %, cpuBusyBefore 12.1 % | visible 17 batches, statuses 25, Maglev 53.0 (16), TurboFan - (0), spacing 1.0
       renderer while running: Normal/EcoQoS default | main thread: ready base 9 rel 1 thread-EcoQoS default; end base 9 rel 1 thread-EcoQoS default
-   case: visible Maglev run medians 58.4, 55.8, 53.0 (range 53.0 to 58.4, median 55.8); TurboFan -, -, -; spacing 1.0, 1.0, 1.0
+   case: visible Maglev run medians 58.4, 55.8, 53.0 (range 53.0 to 58.4, median 55.8); TurboFan -, -, - (range -); spacing 1.0, 1.0, 1.0
 == t189 visible eff 250ms: 3 valid of 3 records; flags - js=--efficiency-mode; mode focused; probe tier-long.js
+   case CPU before the runs: Get-Counter total 6.0 to 13.8 %, os.cpus() 8.7 to 12.4 %
    t189 visible eff 250ms #1: gate 11.9 %, cpuBusyBefore 8.7 % | visible 51 batches, statuses 25, Maglev 60.2 (50), TurboFan - (0), spacing 0.3
       renderer while running: Normal/EcoQoS default | main thread: ready base 9 rel 1 thread-EcoQoS default; end base 9 rel 1 thread-EcoQoS default
    t189 visible eff 250ms #2: gate 13.8 %, cpuBusyBefore 12.4 % | visible 52 batches, statuses 25, Maglev 55.8 (51), TurboFan - (0), spacing 0.3
       renderer while running: Normal/EcoQoS default | main thread: ready base 9 rel 1 thread-EcoQoS default; end base 9 rel 1 thread-EcoQoS default
    t189 visible eff 250ms #3: gate 6 %, cpuBusyBefore 9.4 % | visible 52 batches, statuses 25, Maglev 55.4 (51), TurboFan - (0), spacing 0.3
       renderer while running: Normal/EcoQoS default | main thread: ready base 9 rel 1 thread-EcoQoS default; end base 9 rel 1 thread-EcoQoS default
-   case: visible Maglev run medians 60.2, 55.8, 55.4 (range 55.4 to 60.2, median 55.8); TurboFan -, -, -; spacing 0.3, 0.3, 0.3
+   case: visible Maglev run medians 60.2, 55.8, 55.4 (range 55.4 to 60.2, median 55.8); TurboFan -, -, - (range -); spacing 0.3, 0.3, 0.3
 == t189 hidden nobg eff: 3 valid of 3 records; flags --disable-renderer-backgrounding js=--efficiency-mode; mode hidden-tab; probe tier-long.js
+   case CPU before the runs: Get-Counter total 5.3 to 15.8 %, os.cpus() 9.3 to 11.5 %
    t189 hidden nobg eff #1: gate 5.3 %, cpuBusyBefore 10.1 % | hidden 17 batches, statuses 25, Maglev 58.7 (16), TurboFan - (0), spacing 1.0
       renderer while running: Normal/EcoQoS default | main thread: ready base 9 rel 1 thread-EcoQoS default; end base 9 rel 1 thread-EcoQoS default
    t189 hidden nobg eff #2: gate 7.2 %, cpuBusyBefore 9.3 % | hidden 17 batches, statuses 25, Maglev 53.2 (16), TurboFan - (0), spacing 1.0
       renderer while running: Normal/EcoQoS default | main thread: ready base 9 rel 1 thread-EcoQoS default; end base 9 rel 1 thread-EcoQoS default
    t189 hidden nobg eff #3: gate 15.8 %, cpuBusyBefore 11.5 % | hidden 17 batches, statuses 25, Maglev 55.4 (16), TurboFan - (0), spacing 1.0
       renderer while running: Normal/EcoQoS default | main thread: ready base 9 rel 1 thread-EcoQoS default; end base 9 rel 1 thread-EcoQoS default
-   case: hidden Maglev run medians 58.7, 53.2, 55.4 (range 53.2 to 58.7, median 55.4); TurboFan -, -, -; spacing 1.0, 1.0, 1.0
+   case: hidden Maglev run medians 58.7, 53.2, 55.4 (range 53.2 to 58.7, median 55.4); TurboFan -, -, - (range -); spacing 1.0, 1.0, 1.0
 == t189 hidden no-ecoqos: 3 valid of 3 records; flags --disable-features=UseEcoQoSForBackgroundProcess js=-; mode hidden-tab; probe tier-long.js
+   case CPU before the runs: Get-Counter total 6.6 to 7.9 %, os.cpus() 9.4 to 9.9 %
    t189 hidden no-ecoqos #1: gate 7.6 %, cpuBusyBefore 9.7 % | hidden 17 batches, statuses 25, Maglev 58.5 (16), TurboFan - (0), spacing 1.0
       renderer while running: Idle/EcoQoS default | main thread: ready base 5 rel 1 thread-EcoQoS default; end base 5 rel 1 thread-EcoQoS default
    t189 hidden no-ecoqos #2: gate 6.6 %, cpuBusyBefore 9.4 % | hidden 17 batches, statuses 25, Maglev 52.2 (16), TurboFan - (0), spacing 1.0
       renderer while running: Idle/EcoQoS default | main thread: ready base 5 rel 1 thread-EcoQoS default; end base 5 rel 1 thread-EcoQoS default
    t189 hidden no-ecoqos #3: gate 7.9 %, cpuBusyBefore 9.9 % | hidden 17 batches, statuses 25, Maglev 54.7 (16), TurboFan - (0), spacing 1.0
       renderer while running: Idle/EcoQoS default | main thread: ready base 5 rel 1 thread-EcoQoS default; end base 5 rel 1 thread-EcoQoS default
-   case: hidden Maglev run medians 58.5, 52.2, 54.7 (range 52.2 to 58.5, median 54.7); TurboFan -, -, -; spacing 1.0, 1.0, 1.0
+   case: hidden Maglev run medians 58.5, 52.2, 54.7 (range 52.2 to 58.5, median 54.7); TurboFan -, -, - (range -); spacing 1.0, 1.0, 1.0
 == t189 hidden no-timer-throttling: 3 valid of 3 records; flags --disable-background-timer-throttling js=-; mode hidden-tab; probe tier-long.js
+   case CPU before the runs: Get-Counter total 9.0 to 14.3 %, os.cpus() 10.5 to 13.8 %
    t189 hidden no-timer-throttling #1: gate 10.3 %, cpuBusyBefore 13.3 % | hidden 51 batches, statuses 25, Maglev 57.9 (50), TurboFan - (0), spacing 0.3
       renderer while running: Idle/EcoQoS on | main thread: ready base 5 rel 1 thread-EcoQoS default; end base 5 rel 1 thread-EcoQoS default
    t189 hidden no-timer-throttling #2: gate 14.3 %, cpuBusyBefore 13.8 % | hidden 52 batches, statuses 25, Maglev 53.9 (51), TurboFan - (0), spacing 0.3
       renderer while running: Idle/EcoQoS on | main thread: ready base 5 rel 1 thread-EcoQoS default; end base 5 rel 1 thread-EcoQoS default
    t189 hidden no-timer-throttling #3: gate 9 %, cpuBusyBefore 10.5 % | hidden 52 batches, statuses 25, Maglev 53.8 (51), TurboFan - (0), spacing 0.3
       renderer while running: Idle/EcoQoS on | main thread: ready base 5 rel 1 thread-EcoQoS default; end base 5 rel 1 thread-EcoQoS default
-   case: hidden Maglev run medians 57.9, 53.9, 53.8 (range 53.8 to 57.9, median 53.9); TurboFan -, -, -; spacing 0.3, 0.3, 0.3
+   case: hidden Maglev run medians 57.9, 53.9, 53.8 (range 53.8 to 57.9, median 53.9); TurboFan -, -, - (range -); spacing 0.3, 0.3, 0.3
 == t189 hidden no-eff: 3 valid of 3 records; flags - js=--no-efficiency-mode; mode hidden-tab; probe tier-long.js
+   case CPU before the runs: Get-Counter total 8.0 to 10.0 %, os.cpus() 11.0 to 13.5 %
    t189 hidden no-eff #1: gate 10 %, cpuBusyBefore 13.5 % | hidden 17 batches, statuses 41, Maglev - (0), TurboFan 29.4 (16), spacing 1.0
       renderer while running: Idle/EcoQoS on | main thread: ready base 5 rel 1 thread-EcoQoS default; end base 5 rel 1 thread-EcoQoS default
    t189 hidden no-eff #2: gate 8.4 %, cpuBusyBefore 11 % | hidden 17 batches, statuses 41, Maglev - (0), TurboFan 26.0 (16), spacing 1.0
       renderer while running: Idle/EcoQoS on | main thread: ready base 5 rel 1 thread-EcoQoS default; end base 5 rel 1 thread-EcoQoS default
    t189 hidden no-eff #3: gate 8 %, cpuBusyBefore 12.3 % | hidden 17 batches, statuses 41, Maglev - (0), TurboFan 26.4 (16), spacing 1.0
       renderer while running: Idle/EcoQoS on | main thread: ready base 5 rel 1 thread-EcoQoS default; end base 5 rel 1 thread-EcoQoS default
-   case: hidden Maglev run medians -, -, - (range -, median -); TurboFan 29.4, 26.0, 26.4; spacing 1.0, 1.0, 1.0
+   case: hidden Maglev run medians -, -, - (range -, median -); TurboFan 29.4, 26.0, 26.4 (range 26.0 to 29.4); spacing 1.0, 1.0, 1.0
 == t189 shown-again: 3 valid of 3 records; flags - js=-; mode hidden-then-visible; probe tier-long.js
+   case CPU before the runs: Get-Counter total 6.2 to 10.4 %, os.cpus() 9.7 to 11.6 %
    t189 shown-again #1: gate 10.4 %, cpuBusyBefore 11.5 % | hidden 7 batches, statuses 25, Maglev 56.6 (6), TurboFan - (0), spacing 1.0 | visible 35 batches, statuses 25/41, Maglev 31.0 (28), TurboFan 29.1 (7), spacing 0.3
       renderer while running: Idle/EcoQoS on, Normal/EcoQoS default | main thread: ready base 5 rel 1 thread-EcoQoS default; shown+1s base 9 rel 1 thread-EcoQoS default; end base 9 rel 1 thread-EcoQoS default
       shown at 6.02 s after the start event; first visible batch at 6.3 s (batch 8); first two visible batches 58.5 and 56.1 ms; first 41 at 14.5 s, batch 36, 8.2 s after the first visible batch; hidden Maglev median 56.6 / visible Maglev median 31.0 (all visible 25 batches) = 1.83; / visible from the third visible batch 30.5 = 1.86
@@ -84,10 +93,11 @@ PART A: batches of 100 000 calls; per run: state, batches, statuses, run median 
    t189 shown-again #3: gate 6.2 %, cpuBusyBefore 11.6 % | hidden 7 batches, statuses 25, Maglev 51.7 (6), TurboFan - (0), spacing 1.0 | visible 35 batches, statuses 25/41, Maglev 27.2 (28), TurboFan 28.0 (7), spacing 0.3
       renderer while running: Idle/EcoQoS on, Normal/EcoQoS default | main thread: ready base 5 rel 1 thread-EcoQoS default; shown+1s base 9 rel 1 thread-EcoQoS default; end base 9 rel 1 thread-EcoQoS default
       shown at 6.02 s after the start event; first visible batch at 6.3 s (batch 8); first two visible batches 50.9 and 51.6 ms; first 41 at 14.4 s, batch 36, 8.1 s after the first visible batch; hidden Maglev median 51.7 / visible Maglev median 27.2 (all visible 25 batches) = 1.90; / visible from the third visible batch 27.2 = 1.90
-   case: hidden Maglev run medians 56.6, 52.7, 51.7 (range 51.7 to 56.6, median 52.7); TurboFan -, -, -; spacing 1.0, 1.0, 1.0
-   case: visible Maglev run medians 31.0, 26.7, 27.2 (range 26.7 to 31.0, median 27.2); TurboFan 29.1, 27.1, 28.0; spacing 0.3, 0.3, 0.3
-   case: hidden over visible Maglev, per run 1.83, 1.97, 1.90; with the visible median from the third visible batch 1.86, 2.00, 1.90
+   case: hidden Maglev run medians 56.6, 52.7, 51.7 (range 51.7 to 56.6, median 52.7); TurboFan -, -, - (range -); spacing 1.0, 1.0, 1.0
+   case: visible Maglev run medians 31.0, 26.7, 27.2 (range 26.7 to 31.0, median 27.2); TurboFan 29.1, 27.1, 28.0 (range 27.1 to 29.1); spacing 0.3, 0.3, 0.3
+   case: hidden over visible Maglev, per run 1.83, 1.97, 1.90; with the visible median from the third visible batch 1.86, 2.00, 1.90; first two visible batches 50.9 to 58.5 ms; first 41 at batch 36, 8.0 to 8.2 s after the first visible batch
 == t189 shown-again paced eff: 3 valid of 3 records; flags - js=--efficiency-mode; mode hidden-then-visible; probe tier-long-paced.js
+   case CPU before the runs: Get-Counter total 4.5 to 7.1 %, os.cpus() 9.1 to 12.5 %
    t189 shown-again paced eff #1: gate 7.1 %, cpuBusyBefore 12.5 % | hidden 7 batches, statuses 25, Maglev 59.2 (6), TurboFan - (0), spacing 1.0 | visible 11 batches, statuses 25, Maglev 58.3 (11), TurboFan - (0), spacing 1.0
       renderer while running: Idle/EcoQoS on, Normal/EcoQoS default | main thread: ready base 5 rel 1 thread-EcoQoS default; shown+1s base 9 rel 1 thread-EcoQoS default; end base 9 rel 1 thread-EcoQoS default
       shown at 6.03 s after the start event; first visible batch at 6.3 s (batch 8); first two visible batches 58.3 and 59.1 ms; first 41 never; hidden Maglev median 59.2 / visible Maglev median 58.3 (all visible 25 batches) = 1.02; / visible from the third visible batch 57.7 = 1.03
@@ -97,9 +107,9 @@ PART A: batches of 100 000 calls; per run: state, batches, statuses, run median 
    t189 shown-again paced eff #3: gate 4.5 %, cpuBusyBefore 9.1 % | hidden 7 batches, statuses 25, Maglev 54.7 (6), TurboFan - (0), spacing 1.0 | visible 11 batches, statuses 25, Maglev 58.3 (11), TurboFan - (0), spacing 1.0
       renderer while running: Idle/EcoQoS on, Normal/EcoQoS default | main thread: ready base 5 rel 1 thread-EcoQoS default; shown+1s base 9 rel 1 thread-EcoQoS default; end base 9 rel 1 thread-EcoQoS default
       shown at 6.02 s after the start event; first visible batch at 6.3 s (batch 8); first two visible batches 58.7 and 62.4 ms; first 41 never; hidden Maglev median 54.7 / visible Maglev median 58.3 (all visible 25 batches) = 0.94; / visible from the third visible batch 56.6 = 0.97
-   case: hidden Maglev run medians 59.2, 53.2, 54.7 (range 53.2 to 59.2, median 54.7); TurboFan -, -, -; spacing 1.0, 1.0, 1.0
-   case: visible Maglev run medians 58.3, 52.7, 58.3 (range 52.7 to 58.3, median 58.3); TurboFan -, -, -; spacing 1.0, 1.0, 1.0
-   case: hidden over visible Maglev, per run 1.02, 1.01, 0.94; with the visible median from the third visible batch 1.03, 0.97, 0.97
+   case: hidden Maglev run medians 59.2, 53.2, 54.7 (range 53.2 to 59.2, median 54.7); TurboFan -, -, - (range -); spacing 1.0, 1.0, 1.0
+   case: visible Maglev run medians 58.3, 52.7, 58.3 (range 52.7 to 58.3, median 58.3); TurboFan -, -, - (range -); spacing 1.0, 1.0, 1.0
+   case: hidden over visible Maglev, per run 1.02, 1.01, 0.94; with the visible median from the third visible batch 1.03, 0.97, 0.97; first two visible batches 48.8 to 62.4 ms; first 41 at batch never
 
 PART A comparisons (analysis): the median of each case's three run medians, and their ratio
    the efficiency-mode flag, hidden: t189 hidden eff hidden 56.1 / t189 hidden hidden 66.3 = 0.85  (run medians 55.9 to 56.5 against 57.6 to 67.3)
@@ -115,61 +125,84 @@ PART A comparisons (analysis): the median of each case's three run medians, and 
    shown-again, visible Maglev at 0.25 s against visible eff 250ms: t189 shown-again visible 27.2 / t189 visible eff 250ms visible 55.8 = 0.49  (run medians 26.7 to 31.0 against 55.4 to 60.2)
    shown-again visible Maglev (no flag) 27.2 against hidden no-eff TurboFan 26.4: ratio 1.03
    pooled (analysis): Maglev run medians with efficiency mode on, 10 case-states, 30 values: 51.7 to 67.3, median 55.9
+   pooled (analysis): the same without the default hidden case (a), 27 values: 51.7 to 60.2, median 55.8
    pooled (analysis): Maglev run medians with efficiency mode off (shown-again, visible part) 26.7 to 31.0; TurboFan run medians (hidden no-eff, shown-again visible) 26.0 to 29.4; ratio of pooled medians 2.06 (efficiency-mode Maglev over Maglev without it)
 
 PART B: the navigation case's macOS checks, focused front tab unless the label says hidden-tab
 == nav a focused insert: 3 valid of 3 records; mode focused, load insert; probe tier.js
+   case CPU before the runs: Get-Counter total 7.5 to 12.0 %, os.cpus() 9.5 to 13.0 %
    nav a focused insert #1: gate 7.5 %, cpuBusyBefore 10.3 % | statuses 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 48.5 ms | visible/true | test renderer 18740 existed before the navigation (ready sample); Normal/EcoQoS default
    nav a focused insert #2: gate 9 %, cpuBusyBefore 9.5 % | statuses 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 47.0 ms | visible/true | test renderer 19588 existed before the navigation (ready sample); Normal/EcoQoS default
    nav a focused insert #3: gate 12 %, cpuBusyBefore 13 % | statuses 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 45.8 ms | visible/true | test renderer 16360 existed before the navigation (ready sample); Normal/EcoQoS default
    case: final 41 (TurboFan) 3 of 3 (45.8 to 48.5 ms), final 25 (Maglev) 0 (- ms)
 == nav b focused replace: 3 valid of 3 records; mode focused, load replace, to same; probe tier.js
+   case CPU before the runs: Get-Counter total 7.2 to 16.2 %, os.cpus() 10.6 to 14.5 %
    nav b focused replace #1: gate 10 %, cpuBusyBefore 11.8 % | statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 97.9 ms | visible/false | probe page start visible/false | waiting page held the state 3053 ms in all, to same | test renderer 6624 existed before the navigation (ready sample); Normal/EcoQoS default
    nav b focused replace #2: gate 7.2 %, cpuBusyBefore 10.6 % | statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 89.4 ms | visible/false | probe page start visible/false | waiting page held the state 3045 ms in all, to same | test renderer 13720 existed before the navigation (ready sample); Normal/EcoQoS default
    nav b focused replace #3: gate 16.2 %, cpuBusyBefore 14.5 % | statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 106.5 ms | visible/false | probe page start visible/false | waiting page held the state 3043 ms in all, to same | test renderer 3232 existed before the navigation (ready sample); Normal/EcoQoS default
+   case: probe page's first script: visible in 3 of 3, hidden in 0, focus true in 0 of 3
    case: final 41 (TurboFan) 0 of 3 (- ms), final 25 (Maglev) 3 (89.4 to 106.5 ms)
 == nav b timer-0: 3 valid of 3 records; mode focused, load replace, to same; probe tier-after-0.js
+   case CPU before the runs: Get-Counter total 12.6 to 13.4 %, os.cpus() 6.1 to 10.4 %
    nav b timer-0 #1: gate 13.4 %, cpuBusyBefore 6.1 % | statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 106.3 ms | visible/true | probe page start visible/false | waiting page held the state 3058 ms in all, to same | test renderer 5104 existed before the navigation (ready sample); Normal/EcoQoS default
    nav b timer-0 #2: gate 13.3 %, cpuBusyBefore 10.4 % | statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 90.9 ms | visible/true | probe page start visible/false | waiting page held the state 3065 ms in all, to same | test renderer 11384 existed before the navigation (ready sample); Normal/EcoQoS default
    nav b timer-0 #3: gate 12.6 %, cpuBusyBefore 9 % | statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 96.5 ms | visible/true | probe page start visible/false | waiting page held the state 3054 ms in all, to same | test renderer 18220 existed before the navigation (ready sample); Normal/EcoQoS default
+   case: probe page's first script: visible in 3 of 3, hidden in 0, focus true in 0 of 3
    case: final 41 (TurboFan) 0 of 3 (- ms), final 25 (Maglev) 3 (90.9 to 106.3 ms)
 == nav b timer-10000: 3 valid of 3 records; mode focused, load replace, to same; probe tier-after-10000.js
+   case CPU before the runs: Get-Counter total 5.2 to 9.6 %, os.cpus() 9.6 to 10.8 %
    nav b timer-10000 #1: gate 9.6 %, cpuBusyBefore 10.7 % | statuses 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 56.9 ms | visible/true | probe page start visible/false | waiting page held the state 3080 ms in all, to same | test renderer 25120 existed before the navigation (ready sample); Normal/EcoQoS default
    nav b timer-10000 #2: gate 7.8 %, cpuBusyBefore 9.6 % | statuses 537 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 59.7 ms | visible/true | probe page start visible/false | waiting page held the state 3046 ms in all, to same | test renderer 12228 existed before the navigation (ready sample); Normal/EcoQoS default
    nav b timer-10000 #3: gate 5.2 %, cpuBusyBefore 10.8 % | statuses 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 41.0 ms | visible/true | probe page start visible/false | waiting page held the state 3052 ms in all, to same | test renderer 22192 existed before the navigation (ready sample); Normal/EcoQoS default
+   case: probe page's first script: visible in 3 of 3, hidden in 0, focus true in 0 of 3
    case: final 41 (TurboFan) 3 of 3 (41.0 to 59.7 ms), final 25 (Maglev) 0 (- ms)
 == nav b cross-origin: 3 valid of 3 records; mode focused, load replace, to origin; probe tier.js
+   case CPU before the runs: Get-Counter total 6.8 to 9.3 %, os.cpus() 12.1 to 13.9 %
    nav b cross-origin #1: gate 6.8 %, cpuBusyBefore 12.2 % | statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 92.0 ms | visible/false | probe page start visible/false | waiting page held the state 3059 ms in all, to http://127.0.0.1:62415 | test renderer 2952 existed before the navigation (ready sample); Normal/EcoQoS default
    nav b cross-origin #2: gate 8.2 %, cpuBusyBefore 12.1 % | statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 90.3 ms | visible/false | probe page start visible/false | waiting page held the state 3041 ms in all, to http://127.0.0.1:64967 | test renderer 16948 existed before the navigation (ready sample); Normal/EcoQoS default
    nav b cross-origin #3: gate 9.3 %, cpuBusyBefore 13.9 % | statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 88.9 ms | visible/false | probe page start visible/false | waiting page held the state 3060 ms in all, to http://127.0.0.1:52698 | test renderer 16064 existed before the navigation (ready sample); Normal/EcoQoS default
+   case: probe page's first script: visible in 3 of 3, hidden in 0, focus true in 0 of 3
    case: final 41 (TurboFan) 0 of 3 (- ms), final 25 (Maglev) 3 (88.9 to 92.0 ms)
 == nav b cross-site: 3 valid of 3 records; mode focused, load replace, to site; probe tier.js
+   case CPU before the runs: Get-Counter total 6.9 to 10.0 %, os.cpus() 10.3 to 13.0 %
    nav b cross-site #1: gate 10 %, cpuBusyBefore 13 % | statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 94.4 ms | visible/false | probe page start visible/false | waiting page held the state 3055 ms in all, to http://localhost:62809 | test renderer 3252 new after the navigation; absent, Normal/EcoQoS default
    nav b cross-site #2: gate 9.6 %, cpuBusyBefore 10.3 % | statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 94.3 ms | visible/false | probe page start visible/false | waiting page held the state 3066 ms in all, to http://localhost:54202 | test renderer 17868 new after the navigation; absent, Normal/EcoQoS default
    nav b cross-site #3: gate 6.9 %, cpuBusyBefore 11.1 % | statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 96.1 ms | visible/true | probe page start visible/true | waiting page held the state 3054 ms in all, to http://localhost:54746 | test renderer 21444 new after the navigation; absent, Normal/EcoQoS default
+   case: probe page's first script: visible in 3 of 3, hidden in 0, focus true in 1 of 3
    case: final 41 (TurboFan) 0 of 3 (- ms), final 25 (Maglev) 3 (94.3 to 96.1 ms)
 == nav b probe20: 3 valid of 3 records; mode focused, load replace, to same; probe probe20.js
+   case CPU before the runs: Get-Counter total 5.6 to 7.0 %, os.cpus() 10.0 to 10.9 %
    nav b probe20 #1: gate 6.2 %, cpuBusyBefore 10 % | statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 96.9 ms | visible/- | 392 batches, statuses 41, median 44.1 ms (batches 1 to 3 51.4, 4 on 44.1) | probe page start visible/false | waiting page held the state 3064 ms in all, to same | test renderer 17544 existed before the navigation (ready sample); Normal/EcoQoS default
    nav b probe20 #2: gate 7 %, cpuBusyBefore 10.9 % | statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 95.0 ms | visible/- | 396 batches, statuses 41, median 43.9 ms (batches 1 to 3 56.2, 4 on 43.9) | probe page start visible/false | waiting page held the state 3070 ms in all, to same | test renderer 7236 existed before the navigation (ready sample); Normal/EcoQoS default
    nav b probe20 #3: gate 5.6 %, cpuBusyBefore 10.2 % | statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 97.4 ms | visible/- | 394 batches, statuses 41, median 44.2 ms (batches 1 to 3 49.7, 4 on 44.2) | probe page start visible/false | waiting page held the state 3077 ms in all, to same | test renderer 756 existed before the navigation (ready sample); Normal/EcoQoS default
+   case: later batches per run 392 to 396, statuses 41, run medians 43.9 to 44.2 ms per 200 000 calls
+   case: probe page's first script: visible in 3 of 3, hidden in 0, focus true in 0 of 3
    case: final 41 (TurboFan) 0 of 3 (- ms), final 25 (Maglev) 3 (95.0 to 97.4 ms)
 == worker hidden-tab replace: 3 valid of 3 records; mode hidden-tab, load replace, to same; probe worker-probe.js
+   case CPU before the runs: Get-Counter total 5.5 to 7.3 %, os.cpus() 8.1 to 12.6 %
    worker hidden-tab replace #1: gate 5.5 %, cpuBusyBefore 11.7 % | worker: statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 83.7 ms | page hidden | probe page start hidden/false | waiting page held the state 4386 ms in all, to same | test renderer 17412 existed before the navigation (ready sample); Idle/EcoQoS on
    worker hidden-tab replace #2: gate 6.6 %, cpuBusyBefore 12.6 % | worker: statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 88.0 ms | page hidden | probe page start hidden/false | waiting page held the state 3591 ms in all, to same | test renderer 16204 existed before the navigation (ready sample); Idle/EcoQoS on
    worker hidden-tab replace #3: gate 7.3 %, cpuBusyBefore 8.1 % | worker: statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 80.8 ms | page hidden | probe page start hidden/false | waiting page held the state 4669 ms in all, to same | test renderer 21268 existed before the navigation (ready sample); Idle/EcoQoS on
+   case: probe page's first script: visible in 0 of 3, hidden in 3, focus true in 0 of 3
    case: final 41 (TurboFan) 0 of 3 (- ms), final 25 (Maglev) 3 (80.8 to 88.0 ms)
 == shared-worker hidden-tab replace: 3 valid of 3 records; mode hidden-tab, load replace, to same; probe sw-probe.js
+   case CPU before the runs: Get-Counter total 5.2 to 10.4 %, os.cpus() 9.5 to 13.3 %
    shared-worker hidden-tab replace #1: gate 5.2 %, cpuBusyBefore 9.5 % | shared worker: statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 81.7 ms | page hidden | probe page start hidden/false | waiting page held the state 4322 ms in all, to same | test renderer 19868 existed before the navigation (ready sample); Idle/EcoQoS on
    shared-worker hidden-tab replace #2: gate 6.6 %, cpuBusyBefore 10.4 % | shared worker: statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 100.6 ms | page hidden | probe page start hidden/false | waiting page held the state 4420 ms in all, to same | test renderer 10312 existed before the navigation (ready sample); Idle/EcoQoS on
    shared-worker hidden-tab replace #3: gate 10.4 %, cpuBusyBefore 13.3 % | shared worker: statuses 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 79.1 ms | page hidden | probe page start hidden/false | waiting page held the state 4377 ms in all, to same | test renderer 2668 existed before the navigation (ready sample); Idle/EcoQoS on
+   case: probe page's first script: visible in 0 of 3, hidden in 3, focus true in 0 of 3
    case: final 41 (TurboFan) 0 of 3 (- ms), final 25 (Maglev) 3 (79.1 to 100.6 ms)
 == worker focused replace: 3 valid of 3 records; mode focused, load replace, to same; probe worker-probe.js
+   case CPU before the runs: Get-Counter total 6.4 to 11.6 %, os.cpus() 9.4 to 14.6 %
    worker focused replace #1: gate 6.4 %, cpuBusyBefore 13.6 % | worker: statuses 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 45.4 ms | page visible | probe page start visible/false | waiting page held the state 3061 ms in all, to same | test renderer 18452 existed before the navigation (ready sample); Normal/EcoQoS default
    worker focused replace #2: gate 11.6 %, cpuBusyBefore 14.6 % | worker: statuses 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 50.8 ms | page visible | probe page start visible/false | waiting page held the state 3057 ms in all, to same | test renderer 21160 existed before the navigation (ready sample); Normal/EcoQoS default
    worker focused replace #3: gate 8.4 %, cpuBusyBefore 9.4 % | worker: statuses 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 45.8 ms | page visible | probe page start visible/false | waiting page held the state 3054 ms in all, to same | test renderer 8156 existed before the navigation (ready sample); Normal/EcoQoS default
+   case: probe page's first script: visible in 3 of 3, hidden in 0, focus true in 0 of 3
    case: final 41 (TurboFan) 3 of 3 (45.4 to 50.8 ms), final 25 (Maglev) 0 (- ms)
 == shared-worker focused replace: 3 valid of 3 records; mode focused, load replace, to same; probe sw-probe.js
+   case CPU before the runs: Get-Counter total 5.2 to 9.5 %, os.cpus() 11.8 to 13.4 %
    shared-worker focused replace #1: gate 7.2 %, cpuBusyBefore 12 % | shared worker: statuses 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 41.3 ms | page visible | probe page start visible/true | waiting page held the state 3046 ms in all, to same | test renderer 28212 existed before the navigation (ready sample); Normal/EcoQoS default
    shared-worker focused replace #2: gate 9.5 %, cpuBusyBefore 11.8 % | shared worker: statuses 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 41.9 ms | page visible | probe page start visible/false | waiting page held the state 3042 ms in all, to same | test renderer 15872 existed before the navigation (ready sample); Normal/EcoQoS default
    shared-worker focused replace #3: gate 5.2 %, cpuBusyBefore 13.4 % | shared worker: statuses 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 40.1 ms | page visible | probe page start visible/false | waiting page held the state 3048 ms in all, to same | test renderer 21532 existed before the navigation (ready sample); Normal/EcoQoS default
+   case: probe page's first script: visible in 3 of 3, hidden in 0, focus true in 1 of 3
    case: final 41 (TurboFan) 3 of 3 (40.1 to 41.9 ms), final 25 (Maglev) 0 (- ms)
