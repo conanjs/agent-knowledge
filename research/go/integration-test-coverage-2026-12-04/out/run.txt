@@ -1,0 +1,203 @@
+== go version
+go version go1.27.4 linux/amd64
+== go vet
+vet ok
+== STEP 1: go build -cover -coverpkg=covlab/... -o /tmp/app .
+build ok
+== STEP 2: three runs into one GOCOVERDIR
+hello, world
+exit=0
+HELLO, GOPHER!
+exit=0
+HELLO, WORLD!
+exit=0
+-- ls d1 (names only, hashes and pids vary)
+covcounters.46a53f99187eb84316f05c0572b13d2c.1964.1796331476964474640
+covcounters.46a53f99187eb84316f05c0572b13d2c.1969.1796331476966335696
+covcounters.46a53f99187eb84316f05c0572b13d2c.1974.1796331476968399870
+covmeta.46a53f99187eb84316f05c0572b13d2c
+-- covmeta files: 1  covcounters files: 3
+== STEP 3: go tool covdata percent / func / textfmt -> go tool cover -func
+	covlab		coverage: 26.1% of statements
+	covlab/greet		coverage: 85.7% of statements
+covlab/main.go:17:		main		26.1%
+covlab/greet/greet.go:8:	Hello		100.0%
+covlab/greet/greet.go:20:	Bye		0.0%
+total				(statements)	40.0%
+-- textfmt profile:
+mode: set
+covlab/main.go:17.2,20.15 4 1
+covlab/main.go:22.3,22.41 1 1
+covlab/main.go:24.3,24.40 1 1
+covlab/main.go:26.3,26.32 1 0
+covlab/main.go:28.3,29.16 2 0
+covlab/main.go:31.3,32.13 2 0
+covlab/main.go:34.3,35.35 2 0
+covlab/main.go:37.3,38.31 2 0
+covlab/main.go:41.3,43.52 3 0
+covlab/main.go:44.4,45.1 1 0
+covlab/main.go:46.3,46.56 1 0
+covlab/main.go:47.4,48.1 1 0
+covlab/main.go:49.3,49.31 1 0
+covlab/main.go:51.3,51.30 1 0
+covlab/greet/greet.go:8.2,8.16 1 1
+covlab/greet/greet.go:9.3,10.1 1 1
+covlab/greet/greet.go:11.2,12.10 2 1
+covlab/greet/greet.go:13.3,14.1 1 1
+covlab/greet/greet.go:15.2,15.12 1 1
+covlab/greet/greet.go:20.2,21.1 1 0
+-- go tool cover -func
+covlab/greet/greet.go:7:	Hello		100.0%
+covlab/greet/greet.go:19:	Bye		0.0%
+covlab/main.go:16:		main		26.1%
+total:				(statements)	40.0%
+-- covdata percent -pkg=covlab/greet
+	covlab/greet		coverage: 85.7% of statements
+== STEP 4: a second directory, then merge
+bye, x
+exit=0
+	covlab		coverage: 21.7% of statements
+	covlab/greet		coverage: 14.3% of statements
+merge ok
+-- ls merged
+covcounters.46a53f99187eb84316f05c0572b13d2c.0.1796331478203840452
+covmeta.46a53f99187eb84316f05c0572b13d2c
+-- percent merged
+	covlab		coverage: 30.4% of statements
+	covlab/greet		coverage: 100.0% of statements
+-- percent -i=d1,d2 (no merge step)
+	covlab		coverage: 30.4% of statements
+	covlab/greet		coverage: 100.0% of statements
+-- subtract d1 minus d2, intersect d1 d2 (func view)
+covlab/main.go:17:		main		8.7%
+covlab/greet/greet.go:8:	Hello		100.0%
+covlab/greet/greet.go:20:	Bye		0.0%
+total				(statements)	26.7%
+covlab/main.go:17:		main		17.4%
+covlab/greet/greet.go:8:	Hello		0.0%
+covlab/greet/greet.go:20:	Bye		0.0%
+total				(statements)	13.3%
+== STEP 5: how the process ends
+-- mode=panic exit=2 files: covmeta.46a53f99187eb84316f05c0572b13d2c 
+hello, world
+panic: boom
+-- mode=exit1 exit=1 files: covcounters.46a53f99187eb84316f05c0572b13d2c.2716.1796331478621818998 covmeta.46a53f99187eb84316f05c0572b13d2c 
+HELLO, WORLD!
+-- mode=fatal exit=1 files: covcounters.46a53f99187eb84316f05c0572b13d2c.2726.1796331478626606001 covmeta.46a53f99187eb84316f05c0572b13d2c 
+bye, 
+2026/12/03 20:57:58 fatal via log.Fatal
+hello, world
+Terminated
+-- mode=sleep killed by SIGTERM exit=143 files: covmeta.46a53f99187eb84316f05c0572b13d2c 
+-- (SIGINT is not tried: a POSIX non-interactive shell starts background jobs with SIGINT ignored)
+-- snapshot: WriteMetaDir+WriteCountersDir, then panic (default set-mode build)
+exit=2 SNAPDIR files: covmeta.46a53f99187eb84316f05c0572b13d2c  GOCOVERDIR files: covmeta.46a53f99187eb84316f05c0572b13d2c 
+HELLO, WORLD!
+WriteCountersDir: WriteCountersDir invoked for program built with -covermode=set (please use -covermode=atomic)
+panic: boom after snapshot
+-- snapshot with a -covermode=atomic build
+exit=2 SNAPDIR files: covcounters.bb04e80c5751a69fe38ee506d6598a05.2828.1796331479856487816 covmeta.bb04e80c5751a69fe38ee506d6598a05  GOCOVERDIR files: covmeta.bb04e80c5751a69fe38ee506d6598a05 
+HELLO, WORLD!
+panic: boom after snapshot
+
+	covlab		coverage: 34.8% of statements
+	covlab/greet		coverage: 71.4% of statements
+== STEP 6: GOCOVERDIR unset
+warning: GOCOVERDIR not set, no coverage data emitted
+hello, world
+exit=0
+== STEP 7: package selection
+-- no -coverpkg:
+	covlab		coverage: 21.7% of statements
+	covlab/greet		coverage: 71.4% of statements
+hello, world
+-- -coverpkg=covlab/greet: exit=0 files: 
+warning: no applicable files found in input directories
+warning: no applicable files found in input directories
+-- same binary, GOCOVERDIR unset (is the coverage runtime active?)
+hello, world
+exit=0
+-- -coverpkg=covlab (main package only)
+files: covcounters.6c7550e461ac68800ebc7def0abb9250.3169.1796331480770636183 covmeta.6c7550e461ac68800ebc7def0abb9250 
+	covlab		coverage: 21.7% of statements
+-- -coverpkg=main
+warning: no packages being built depend on matches for pattern main
+-- -coverpkg=covlab/...,strings (a standard library package)
+	covlab		coverage: 21.7% of statements
+	covlab/greet		coverage: 71.4% of statements
+	strings		coverage: 5.7% of statements
+== STEP 8: cover modes
+mode: set
+mode: atomic
+mode: count
+covlab/greet/greet.go:8.2,8.16 1 2
+-- merge of a set-mode and a count-mode directory
+exit=0
+-- mode line of the merged data
+error: counter mode clash while reading meta-data file /tmp/cov/mix/covmeta.ae33839fff5102ec0f61a1cbee9f48c7: previous file had set, new file has count
+== STEP 9: go tool covdata (list of modes)
+error: missing command selector
+usage: go tool covdata [command]
+
+Commands are:
+
+textfmt     convert coverage data to textual format
+percent     output total percentage of statements covered
+pkglist     output list of package import paths
+func        output coverage profile information for each function
+merge       merge data files together
+subtract    subtract one set of data files from another set
+intersect   generate intersection of two sets of data files
+debugdump   dump data in human-readable format for debugging purposes
+
+For help on a specific subcommand, try:
+
+go tool covdata <cmd> -help
+== go env (full)
+AR='ar'
+CC='gcc'
+CGO_CFLAGS='-O2 -g'
+CGO_CPPFLAGS=''
+CGO_CXXFLAGS='-O2 -g'
+CGO_ENABLED='1'
+CGO_FFLAGS='-O2 -g'
+CGO_LDFLAGS='-O2 -g'
+CXX='g++'
+GCCGO='gccgo'
+GO111MODULE=''
+GOAMD64='v1'
+GOARCH='amd64'
+GOAUTH='netrc'
+GOBIN='/go/bin'
+GOCACHE='/root/.cache/go-build'
+GOCACHEPROG=''
+GODEBUG=''
+GOENV='/root/.config/go/env'
+GOEXE=''
+GOEXPERIMENT=''
+GOFIPS140='off'
+GOFLAGS=''
+GOGCCFLAGS='-fPIC -m64 -pthread -Wl,--no-gc-sections -fmessage-length=0 -ffile-prefix-map=/tmp/go-build2239106812=/tmp/go-build -gno-record-gcc-switches'
+GOHOSTARCH='amd64'
+GOHOSTOS='linux'
+GOINSECURE=''
+GOMOD='/tmp/work/go.mod'
+GOMODCACHE='/go/pkg/mod'
+GONOPROXY=''
+GONOSUMDB=''
+GOOS='linux'
+GOPACKAGESDRIVER=''
+GOPATH='/go'
+GOPRIVATE=''
+GOPROXY='https://proxy.golang.org,direct'
+GOROOT='/usr/local/go'
+GOSUMDB='sum.golang.org'
+GOTELEMETRY='local'
+GOTELEMETRYDIR='/root/.config/go/telemetry'
+GOTMPDIR=''
+GOTOOLCHAIN='local'
+GOTOOLDIR='/usr/local/go/pkg/tool/linux_amd64'
+GOVCS=''
+GOVERSION='go1.27.4'
+GOWORK=''
+PKG_CONFIG='pkg-config'

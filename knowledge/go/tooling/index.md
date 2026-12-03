@@ -2,12 +2,12 @@
 schema: topic-index/v1
 kind: subtopic
 topic: go/tooling
-last-updated: 2026-12-02
+last-updated: 2026-12-04
 ---
 
 # Go tooling: testing, debugging, vulnerability scanning and the go command
 
-Testing Go code with `go test` and the `testing` package — table-driven tests and subtests, `t.Parallel`, cleanup and `t.Context`, examples, benchmarks with `b.Loop` compared with benchstat, fuzzing, coverage, the test cache and the vet checks `go test` runs, `testing/synctest` — debugging with Delve (scripted sessions, attaching, core dumps), finding known vulnerabilities with govulncheck, and a lookup sheet for the `go` command: subcommands, build flags, environment variables, build constraints and file suffixes, `//go:` directives, every `go vet` analyzer and `go fix` modernizer in Go 1.27. Not covered: modules and `go.mod` (see `go/packages-modules/`), profiling and PGO, profile-guided optimization (see `go/runtime/`), testing concurrent code in depth (see `go/concurrency/`).
+Testing Go code with `go test` and the `testing` package — table-driven tests and subtests, `t.Parallel`, cleanup and `t.Context`, examples, benchmarks with `b.Loop` compared with benchstat, fuzzing, coverage (also of integration tests that run the real binary), the test cache and the vet checks `go test` runs, `testing/synctest` — debugging with Delve (scripted sessions, attaching, core dumps), finding known vulnerabilities with govulncheck, and a lookup sheet for the `go` command: subcommands, build flags, environment variables, build constraints and file suffixes, `//go:` directives, every `go vet` analyzer and `go fix` modernizer in Go 1.27. Not covered: modules and `go.mod` (see `go/packages-modules/`), profiling and PGO, profile-guided optimization (see `go/runtime/`), testing concurrent code in depth (see `go/concurrency/`).
 
 ## Docs
 | Doc | Type | Summary | Status |
@@ -17,6 +17,8 @@ Testing Go code with `go test` and the `testing` package — table-driven tests 
 | [vulnerability-scanning-with-govulncheck.md](vulnerability-scanning-with-govulncheck.md) | how-to | Find known vulnerabilities with govulncheck v1.10.0: database entries, symbol, package and module levels, JSON and binary modes, exit codes, and fixing by upgrading | verified |
 | [go-command-and-build-reference.md](go-command-and-build-reference.md) | reference | Subcommands, shared build flags, environment variables, build constraints and file suffixes, `//go:embed`/`generate`/`debug`/`fix inline` and compiler directives, the 35 vet analyzers and the 26 `go fix` fixers (mostly modernizers) of Go 1.27.4 | verified |
 | [static-analysis-and-linters.md](static-analysis-and-linters.md) | concept | The `go/analysis` framework (Analyzer, Pass, Facts, suggested fixes, drivers), the 35 `go vet` analyzers against the 11 `go test` runs and the 26 `go fix` fixers in Go 1.27.4, staticcheck and golangci-lint v2 defaults and suppressions, generated files and build tags, and a custom analyzer run through `go vet -vettool` and `go fix -fixtool` | verified |
+| [integration-test-coverage.md](integration-test-coverage.md) | how-to | Coverage of tests that run the real binary: `go build -cover -coverpkg`, `GOCOVERDIR`, `go tool covdata percent`/`func`/`textfmt`/`merge`, `go tool cover`, signal and snapshot handling, and a troubleshooting table from the Go 1.27.4 lab | verified |
+| [integration-test-coverage-deep-dive.md](integration-test-coverage-deep-dive.md) | deep-dive | What a `-cover` binary writes and when: package selection (the main package left out of `-coverpkg` writes nothing), `os.Exit` and `log.Fatal` versus panic and `SIGTERM`, `runtime/coverage` snapshots needing atomic mode, every `covdata` mode on real data, a cover-mode clash | draft |
 
 ## References
 - [Command go](https://pkg.go.dev/cmd/go) — Go team, living. Backs: subtopic scope.
