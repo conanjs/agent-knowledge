@@ -351,12 +351,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-03 · T-152, 2026-12-03
 - updated: 2026-12-03
 
-### T-189 Chrome on Windows: why hidden Maglev code runs about twice as slow (T-153 follow-up)
-- status: open
-- priority: low
-- next: On a quiet machine, run a visible tab with 1-second batch spacing in Maglev code against the hidden-tab case, to separate timer spacing from the renderer's low-priority/EcoQoS setting; also the macOS checks not yet run on Windows (timers 0 and 10,000 ms, cross-origin and cross-site navigation, workers loaded via location.replace())
-- from: 2026-12-03 · T-153, 2026-12-03
-
 ### T-167 Event-loop blocking: re-run the Firefox download cases on a quiet machine
 - status: open
 - next: From research/javascript/event-loop-blocking, run the Firefox lines of download-browser/pass.sh (tools/resume-list.sh output filtered to firefox, or the 41 firefox-* lines) at night with the screen unlocked and LOAD_WAIT=120, into a separate out folder; then add the re-run values beside the first ones (29 of 41 first runs missed the load gate, load up to 15.3) in knowledge/js-runtime/event-loop-blocking/downloads-and-the-main-thread-deep-dive.md and its derived doc
@@ -379,3 +373,15 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - priority: low
 - next: Port research/dotnet/processes-2026-12-03/sig.cs to Windows 11 native: register PosixSignalRegistration for SIGINT, SIGQUIT and SIGTERM, raise CTRL_C_EVENT/CTRL_BREAK_EVENT/CTRL_CLOSE_EVENT to a child (GenerateConsoleCtrlEvent, a new process group), record which handlers run and the exit codes, and add the Windows rows to knowledge/dotnet/io/processes-and-signals.md (its applies-to says signals in your own process are Unix only, Windows not run)
 - from: 2026-12-03 · 2026-12-03 · T-185 follow-up
+
+### T-196 Chrome on Windows: read the tier of tier-long.js's batch loop (T-189 follow-up)
+- status: open
+- priority: low
+- next: Add %GetOptimizationStatus of the batch function itself (and an OSR marker) to tier-long.js; rerun hidden, hidden no-eff and shown-again 3 times each with phase4.ps1's gates, to test whether on-stack replacement plus TurboFan inlining explains why status 25 runs at two speeds (51.7-67.3 ms with efficiency mode on, 26.7-31.0 ms off)
+- from: 2026-12-03
+
+### T-197 Chrome on Windows: when the navigation effect ends (T-189 follow-up)
+- status: open
+- priority: low
+- next: After location.replace(), start the probe from timers of 250, 500, 1000, 2000 and 3000 ms, 3 runs each with phase4.ps1's gates; T-189 found Maglev at 0 ms and TurboFan at 10000 ms
+- from: 2026-12-03

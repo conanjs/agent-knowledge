@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-189 Chrome on Windows: why hidden Maglev code runs about twice as slow (T-153 follow-up)
+- status: done
+- priority: low
+- next: On a quiet machine, run a visible tab with 1-second batch spacing in Maglev code against the hidden-tab case, to separate timer spacing from the renderer's low-priority/EcoQoS setting; also the macOS checks not yet run on Windows (timers 0 and 10,000 ms, cross-origin and cross-site navigation, workers loaded via location.replace())
+- from: 2026-12-03 · T-153, 2026-12-03
+- closed: 2026-12-03 · f79fcd5; hidden Maglev slowness follows V8 efficiency mode, research/js-runtime/v8-chrome-background-tabs-windows/results/20261203-221801
+
 ### T-183 dotnet: HttpClient slow-DNS run in a Windows container, after reinstalling Docker Desktop for all users
 - status: done
 - next: Deferred by V on 2026-12-03 until V is at the machine: the all-users Docker Desktop installer needs an elevation (UAC) prompt, per docs.docker.com/desktop/setup/install/windows-install/. When V is ready: save the image list and check volumes, uninstall the per-user Docker Desktop (destroys local images and volumes), install for all users (V clicks UAC and Docker's licence), re-pull the lab images, switch to Windows containers, build research/dotnet/httpclient-dns-lab/src on a .NET 10 Windows image with dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, update How it works 14-15 and the learning-path row, switch back to Linux containers
