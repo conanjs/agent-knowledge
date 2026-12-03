@@ -66,8 +66,9 @@ function handler(req, res) {
 }
 
 const tls = { key: fs.readFileSync(`${LAB}/certs/key.pem`), cert: fs.readFileSync(`${LAB}/certs/cert.pem`) };
-const s1 = http.createServer(handler).listen(0, '127.0.0.1');
-const s2 = https.createServer(tls, handler).listen(0, '127.0.0.1');
+// Ports: ephemeral by default; netem-case.sh sets DLS_HTTP_PORT/DLS_HTTPS_PORT so that a tc filter can delay only this traffic.
+const s1 = http.createServer(handler).listen(Number(process.env.DLS_HTTP_PORT || 0), '127.0.0.1');
+const s2 = https.createServer(tls, handler).listen(Number(process.env.DLS_HTTPS_PORT || 0), '127.0.0.1');
 await Promise.all([once(s1, 'listening'), once(s2, 'listening')]);
 fs.writeFileSync(`${DIR}/ports.tmp`, JSON.stringify({ http: s1.address().port, https: s2.address().port }));
 fs.renameSync(`${DIR}/ports.tmp`, `${DIR}/ports.json`);

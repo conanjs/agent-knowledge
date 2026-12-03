@@ -19,7 +19,7 @@ ranked-sources: true
 
 **Use this when:** deciding whether a download in a server (Node.js, Bun, Deno) or a page (Chrome, Edge, Firefox, WebKit) needs a worker thread or Web Worker; explaining why a cheap endpoint or a page stutters while a large body arrives; choosing between `arrayBuffer()`, `text()`, `json()`, `blob()`, a body reader and streaming to a file; or reviewing code that posts large results between threads.
 
-**Depth:** which thread reads the socket, decrypts TLS, parses HTTP (Hypertext Transfer Protocol), decompresses, and builds the body value in each runtime and browser. This is taken from source at the pinned tags, then checked by measurement: a heartbeat, a cheap endpoint called from another process, CPU (central processing unit) time per thread, Chromium traces, and GC (garbage collection) logs. It covers five kinds of main-thread cost, worker variants with transfer and with structured clone, a page blocked for 1000 ms, a 50 MB/s (megabytes per second) rate, gzip, and runnable snippets. How to measure blocking in general is the companion [deep dive A](measuring-event-loop-blocking-deep-dive.md).
+**Depth:** which thread reads the socket, decrypts TLS, parses HTTP (Hypertext Transfer Protocol), decompresses, and builds the body value in each runtime and browser. This is taken from source at the pinned tags, then checked by measurement: a heartbeat, a cheap endpoint called from another process, CPU (central processing unit) time per thread, Chromium traces, and GC (garbage collection) logs. It covers five kinds of main-thread cost, worker variants with transfer and with structured clone, a page blocked for 1000 ms, a 50 MB/s (megabytes per second) rate, an emulated link with 20–50 ms round trips and 1% loss (servers), gzip, and runnable snippets. How to measure blocking in general is the companion [deep dive A](measuring-event-loop-blocking-deep-dive.md).
 
 ## 1. Mental model
 
@@ -37,17 +37,17 @@ The hypothesis: "Purely downloading a file needs no worker thread or Web Worker,
 | Firefox 161.0.1 | Yes: the socket thread of the parent process ✅[^db-ff-lingo] | No: chunks are read on a background queue; only the start, the finish and a progress notification per data message run on the main thread ✅[^db-ff-fetchdriver] ✅[^db-ff-bodyconsumer] ✅[^db-ff-channelchild] | `text()` of 256 MiB 573–1,386 ms, `json()` 234–267 ms. `arrayBuffer()` 4.2 ms in 2 of 3 runs ✅[^db-lab] | Moves the parse, but a worker's body method starts on the page's main thread. A posted object costs 261–315 ms ✅[^db-ff-bodyconsumer] ✅[^db-lab] |
 | WebKit (Playwright 2311) | Yes: the Networking process ✅[^db-wk-netloader] | Yes: chunks arrive by message on the page's main run loop, batched every 50 ms for large binary bodies ✅[^db-wk-resloader] ✅[^db-wk-loaderstrategy] | `text()` 413 ms, `json()` 282 ms, `arrayBuffer()` 59 ms (1 run each) ✅[^db-lab] | Does not isolate: a worker's fetch is loaded through the page's main thread ✅[^db-wk-workerloader] ✅[^db-lab] |
 
-Two browser cases were added after Phase 2, on the same machine (2026-12-03 11:23–11:56, 78 runs, all exit 0): HTTPS (encrypted HTTP) in Chrome, Edge and Firefox, and a download that the browser saves itself (`<a download>`) in Chrome, Edge, Firefox and WebKit. TLS added no main-thread stall, and a browser-saved download left the page's main thread as idle as an empty page and kept flowing while the page was blocked (§3, §4) ✅[^db-lab].
+Two browser cases were added after Phase 2, on the same machine (2026-12-03 11:23–11:56, 78 runs, all exit 0): HTTPS (encrypted HTTP) in Chrome, Edge and Firefox, and a download that the browser saves itself (`<a download>`) in Chrome, Edge, Firefox and WebKit; WebKit over HTTPS followed at 13:31–14:06 (19 runs, all exit 0). TLS added no main-thread stall, and a browser-saved download left the page's main thread as idle as an empty page and kept flowing while the page was blocked (§3, §4) ✅[^db-lab].
 
 Firefox caveat: 29 of the 41 Firefox runs started without reaching the load gate. The one-minute load was up to 15.3 when a run started (17.04 at most), median 4.0, while the owner used the machine, so Firefox ranges are wider than the others.
 
 **The answer in one paragraph.**
 - **What holds:** in every runtime and browser the bytes travel through the kernel without JavaScript. Browsers and Bun's `fetch` also move socket reads, TLS and HTTP parsing to other threads or processes. A streamed download never held a server runtime's timers for long (4.5–21.6 ms over 1 GiB, plus Deno's one-off 40–45 ms at its first HTTPS request) ✅[^ds-lab].
 - **What does not hold:** "without occupying the main thread". Node.js, Deno, Bun's `node:http`, Chrome, Edge and WebKit deliver every chunk on the main thread: busy, though in short slices.
-- **Where the long stalls come from:** every runtime and browser turns a whole body into one value on the thread that asked (for `text()` and `json()` in all of them; a costly end of `arrayBuffer()` only in Node.js, Chrome, Edge and WebKit). The copies, the text decoding, the parse and the structured-clone deserialization are the long stalls, and they do not shrink on a slower link ✅[^ds-lab] ✅[^db-lab].
+- **Where the long stalls come from:** every runtime and browser turns a whole body into one value on the thread that asked (for `text()` and `json()` in all of them; a costly end of `arrayBuffer()` only in Node.js, Chrome, Edge and WebKit). The copies, the text decoding, the parse and the structured-clone deserialization are the long stalls. They do not shrink on a slower link: not at 50 MB/s, and not with an emulated RTT of 20–50 ms and 1% loss (§4) ✅[^ds-lab] ✅[^db-lab].
 - **What a worker changes:** it removes those stalls only when the result comes back transferred or summarized. In WebKit it does not even take the download off the page's main thread ✅[^db-wk-workerloader].
 - **Two surprises:**
-  - Deno delays other sockets during a full-speed download, while its timers look healthy.
+  - Deno delays other sockets during a full-speed download, while its timers look healthy. On a delayed, lossy link the delay fell to the level of the other runtimes (§4) ✅[^ds-lab].
   - A blocked Chrome or Edge page stops its own download after about 5 MiB ✅[^ds-lab] ✅[^db-lab].
 
 ### The loading dock and the clerk
@@ -537,12 +537,12 @@ Firefox 161.0.1 and WebKit (2026-12-03 11:44–11:56, one-minute load 2.44–6.7
 | Case | Firefox (3 runs each) | WebKit (3 runs each) |
 |---|---|---|
 | Browser-saved download, 256 MiB: page's largest gap / time to complete | 5.4–21.8 ms / 339–603 ms | 10–12 ms (8 ms clock floor) / 127–145 ms |
-| The same, 1 GiB | 4.2–44.4 ms / 1,111–1,582 ms | not run |
+| The same, 1 GiB | 4.2–44.4 ms / 1,111–1,582 ms | 9–12 ms / 469–886 ms; with a 1000 ms page block: done in 553–755 ms, during the block |
 | 256 MiB, page blocked 1000 ms after the click: time to complete | 391–518 ms, during the block | 112–136 ms, during the block |
-| `arrayBuffer()` 256 MiB, largest gap: HTTPS / HTTP | 4.2–5.6 ms / 5.1–6.4 ms | not run |
-| Body reader 256 MiB, largest gap: HTTPS / HTTP | 4.6–7.1 ms / 4.7–8.5 ms | not run |
+| `arrayBuffer()` 256 MiB, largest gap: HTTPS / HTTP | 4.2–5.6 ms / 5.1–6.4 ms | 70–76 ms / 50–67 ms |
+| Body reader 256 MiB, largest gap: HTTPS / HTTP | 4.6–7.1 ms / 4.7–8.5 ms | 22–35 ms / 53–82 ms |
 
-Firefox ran in `download-browser/ff-run.mjs` with a throwaway profile: download prefs in `user.js`, and the lab certificate trusted for that one `127.0.0.1:<port>` in the profile's `cert_override.txt`. That file's lines are "host:port:originAttributes \t sSHA256OIDString \t fingerprint \t" ✅[^db-ff-certoverride]; without the entry the page did not load within 15 s (one control run) ✅[^db-lab]. WebKit ran headless in `download-browser/wk-run.mjs` through the playwright-core 1.61.1 package already on the Mac, whose expected WebKit build is the installed revision 2311 ✅[^db-lab].
+Firefox ran in `download-browser/ff-run.mjs` with a throwaway profile: download prefs in `user.js`, and the lab certificate trusted for that one `127.0.0.1:<port>` in the profile's `cert_override.txt`. That file's lines are "host:port:originAttributes \t sSHA256OIDString \t fingerprint \t" ✅[^db-ff-certoverride]; without the entry the page did not load within 15 s (one control run) ✅[^db-lab]. WebKit ran headless in `download-browser/wk-run.mjs` through the playwright-core 1.61.1 package already on the Mac, whose expected WebKit build is the installed revision 2311 ✅[^db-lab]. WebKit over HTTPS (13:31–14:06, one-minute load 2.38–5.96, load gate not reached in 7 of 19 runs) used Playwright's `ignoreHTTPSErrors: true` on a throwaway context whose only origin was the loopback lab server: all 7 requests of every HTTPS run went to `https://127.0.0.1:<port>`, so the ignore exposed nothing else, and certificate verification was skipped while the TLS handshake and decryption still ran in WebKit's Networking process ✅[^db-lab]. HTTPS was slower in WebKit (593–720 against 1,021–1,667 MB/s for `arrayBuffer()`) but added no long stall; 1 of the 4 HTTPS reader runs failed with "TypeError: Load failed" after the server had sent 254.8 MB and is not counted ✅[^db-lab].
 
 In traces (1 run each), the page's main thread was busy 61–72% over HTTPS (Chrome: 65% for `arrayBuffer()`, 61% for the reader; Edge: 72% and 59%), against 55–96% over HTTP; its events were pipe reads, microtask checkpoints, the final copy and GC, none for decryption ✅[^db-lab]. HTTPS delivered smaller pieces (about four times as many pipe reads), which cut the eager buffer's bursts into shorter tasks. The certificate was the lab's own, trusted only through `--ignore-certificate-errors-spki-list` on a throwaway profile ✅[^db-lab].
 
@@ -592,6 +592,49 @@ Pages ✅[^db-lab]:
 - **Firefox `arrayBuffer()`**: largest gap 11.9 ms (1 run, one-minute load 8.8–9.14, load gate not reached).
 
 A slower link spreads the per-chunk work thin: Node.js ELU fell from about 0.97 to 0.17. It does not shrink the work done after the last byte. Node.js `json()` at 50 MB/s still blocked 422.3–473.3 ms ✅[^ds-lab].
+
+### Servers over a delayed, lossy link (netem)
+
+The passes above ran on plain loopback. A second server pass (2026-12-03 13:37–14:31) put a network emulator in the way ✅[^ds-lab]:
+- **How:** each case ran in containers that share one network namespace with loopback only (no network).
+  - `tc` netem delayed, and dropped, only the data server's traffic (port 18080, both directions).
+  - The pinger's requests to the client's cheap endpoint stayed on plain loopback, so they still measure the client, not the link.
+  - netem on loopback delays each direction, so the round-trip time (RTT) is twice the delay.
+  - Scripts: `download-server/netem-case.sh` and `netem-pass.sh`.
+- **Conditions:**
+  - plain loopback, the control from the same runner;
+  - `delay 10ms`: RTT about 20 ms;
+  - `delay 25ms loss 1%`: RTT about 50 ms. netem dropped 20–40 of 4,782–5,245 data packets per run.
+- **Cases:** Node.js, Bun and Deno, each with a `fetch` body reader, `fetch` + `arrayBuffer()`, and a `node:http` client discarding chunks. 256 MiB each, 3 runs each: 81 runs, all exit 0.
+- **Load:** the gate was reached in 43 of the 81 runs (one-minute load 2.0–8.2), so the ranges are wider than in the main pass.
+
+Each cell gives the three conditions in order: loopback / RTT 20 ms / RTT 50 ms with 1% loss. Values are ranges over 3 runs ✅[^ds-lab]:
+
+| Runtime, case | MB/s | Largest gap (ms) | p99 gap (ms) | Cheap endpoint worst (ms) |
+|---|---|---|---|---|
+| Node.js `fetch` reader | 236–1,045 / 134–153 / 16.4–20.4 | 14.9–309 / 17.2–30.9 / 21–38.3 | 12–67.7 / 9.5–10.9 / 7.2–8.3 | 10–378 / 17–34.1 / 19.3–27.3 |
+| Node.js `fetch` + `arrayBuffer()` | 376–522 / 128–134 / 18.9–21.2 | 225–335 / 266–316 / 340–368 (end of body) | 9.6–22.1 / 10.8–12.9 / 9.3–10 | 225–335 / 256–313 / 329–361 |
+| Node.js `node:http` | 912–1,366 / 137–149 / 20.2–22.7 | 10.1–10.8 / 13.2–26.5 / 19.3–30 | 6.2–10.5 / 9.8–11.9 / 6.7–8 | 8.6–15 / 13.1–33.2 / 14.6–27.5 |
+| Bun `fetch` reader | 2,000–2,372 / 142–150 / 17.7–23 | 3.9–4.6 / 6.8–10.1 / 21.6–26.9 | 3.9–4.4 / 5.5–6.4 / 5–6.3 | 0.9–3.8 / 6.3–8.4 / 12.7–20 |
+| Bun `fetch` + `arrayBuffer()` | 1,806–2,100 / 137–147 / 15.9–22.7 | 4.3–5.6 / 9.8–18.9 / 15–29.8 | 3.9–4.6 / 5.6–9 / 5.3–7.1 | 1.1–2 / 10.3–13.1 / 14.7–29.8 |
+| Bun `node:http` | 1,604–2,262 / 143–150 / 19.7–33.3 | 12.4–24.9 / 15–22.6 / 14.3–39 | 12.4–24.9 / 11.2–11.7 / 7.1–8.8 | 9.8–12.3 / 11.8–18.6 / 12.5–50 |
+| Deno `fetch` reader | 809–1,820 / 145–151 / 19.3–23.5 | 13–42.4 / 12–18.9 / 20.3–79.3 | 13–19.4 / 5.7–7 / 6.2–7.5 | 6–47.5 / 13–19.9 / 20.1–114 |
+| Deno `fetch` + `arrayBuffer()` | 1,078–1,267 / 146–148 / 21.5–23.7 | 16.6–20.3 / 18–26.1 / 24.2–37.8 | 16.6–20.3 / 9.2–15.5 / 6.7–8.6 | 9.6–17.7 / 18.7–28.8 / 12.1–37.3 |
+| Deno `node:http` | 1,034–1,310 / 146–150 / 18.9–23.3 | 7.4–8.2 / 11.2–51.5 / 16.6–25.8 | 5.5–6.3 / 6.2–9.1 / 7.6–8.2 | 57.2–115 / 15–99.3 / 20–25.1 |
+
+What the link changes and what it does not ✅[^ds-lab]:
+- **The link sets the speed.** All three runtimes ran at 128–153 MB/s with an RTT of 20 ms, and at 15.9–33.3 MB/s with an RTT of 50 ms and 1% loss.
+- **The slices thin out.** Node.js ELU fell from 0.9–1 on loopback to 0.3–0.4 (RTT 20 ms) and to 0.1–0.2 (RTT 50 ms with loss). On the lossy link the p99 gap was 5–10 ms in every case.
+- **The largest gap did not shrink.** Over the 8–17 s downloads on the lossy link, every case had gaps of 14–39 ms, and one Deno reader run had 79.3 ms.
+  - These gaps appeared also in Bun's `arrayBuffer()`, whose main thread does no per-chunk work (§3).
+  - So they are not the download's slices: a longer window on a loaded machine collects more stray gaps. Their cause was not traced.
+- **The end work stays.** Node.js `arrayBuffer()` ended with one gap of 225–335 ms (loopback), 266–316 ms (RTT 20 ms) and 340–368 ms (RTT 50 ms with loss). Bun and Deno showed no end gap in any condition.
+  - This runner's loopback end gap (225–335 ms) is larger than the main pass's 88–108 ms. The runs differ in container layout (client, server and namespace in separate containers) and in load (2.8–5.4 against 2.3–2.9). The cause was not isolated.
+- **Deno's socket delay follows how often the socket is ready.** The worst wait for `node:http` was:
+  - 57.2–115 ms on loopback;
+  - 15.0–17.2 ms in 2 of 3 runs at an RTT of 20 ms. The third run, at a load of 4.4, also had heartbeat gaps of 46.7–51.5 ms and a 99.3 ms wait;
+  - 20.0–25.1 ms at an RTT of 50 ms with loss, about the level of Node.js on the same link (14.6–27.5 ms).
+- **One outlier:** one loopback Node.js reader run, at a load of 4.8, reached only 236 MB/s and had a 308.6 ms gap. The other two ran at 1,014–1,045 MB/s with gaps of 14.9–25 ms.
 
 ### Deno: the event-interval A/B
 
@@ -826,7 +869,8 @@ The first HTTPS request blocked the main thread for 39.8–44.6 ms (`node:https`
 
 At 50 MB/s the per-chunk slices nearly vanish (Node.js ELU 0.17). The end work stays:
 - Node.js `json()` still blocked for 422.3–473.3 ms, and `arrayBuffer()` for 111.2–127.3 ms at the end ✅[^ds-lab];
-- Chrome's `arrayBuffer()` showed no gap until the end, then 254.4 ms (1 run) ✅[^db-lab].
+- Chrome's `arrayBuffer()` showed no gap until the end, then 254.4 ms (1 run) ✅[^db-lab];
+- over an emulated link with an RTT of 20 ms, or 50 ms with 1% loss, Node.js `arrayBuffer()` still ended with 266–368 ms. Meanwhile the p99 gap was 5.5–15.5 ms (RTT 20 ms) and 5–10 ms (RTT 50 ms with loss) (§4) ✅[^ds-lab].
 
 ### `Cache-Control` changes how Chrome slices the work
 
@@ -870,12 +914,13 @@ The focused window gave the same pattern as headless, 1 run each ✅[^db-lab]:
 WebKit ran only windowed, and Firefox only headless.
 
 ## Verification status
-- Verified: 354 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 361 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 - **Measured, servers:**
   - Phase 2 pass of 2026-12-03 01:10–01:29 (`research/javascript/event-loop-blocking/download-server/out/`).
   - Builds: Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8, in linux arm64 containers (OrbStack virtual machine, 8 CPUs) on an Apple M2 laptop with macOS 26.1.
   - One run at a time, 3 runs per case (1 for the GC-log cases): 165 runs, all exit 0.
   - The load gate (one-minute load below 3.0) was reached in 162; in `bun-fetch-json-2`, `bun-fetch-text-2` and `deno-https-http-discard-1g-2` it was not reached after a 50 s wait. One-minute load 1.89–3.83.
+  - Emulated link (§4): netem pass of 2026-12-03 13:37–14:31 (`out/net-*`, scripts `netem-case.sh` and `netem-pass.sh`). Same builds, 81 runs, all exit 0. Load gate reached in 43; one-minute load 2.0–8.2.
 - **Measured, browsers:** Phase 2 pass of 2026-12-03 (`research/javascript/event-loop-blocking/download-browser/out/`), one run at a time.
   - Chrome 158.0.8127.108 and Edge 158.0.4370.45 headless: 08:07–08:19 and 09:51–09:59.
   - Chrome in a focused window and WebKit (Playwright build 2311) in a visible window: 09:47–09:51.
@@ -883,6 +928,7 @@ WebKit ran only windowed, and Firefox only headless.
   - Firefox 161.0.1 headless: 10:03–10:34, 41 runs, all exit 0. The first attempt failed in every run (a staged update hung at each start) and was re-run.
   - Added after Phase 2 for two cases that were open: HTTPS in Chrome and Edge, and browser-saved downloads (`<a download>`) in Chrome and Edge, 2026-12-03 11:23–11:38 (`download-browser/pass-extra.sh`), 51 runs, all exit 0, one-minute load 2.37–5.41, load gate not reached in 6.
   - Added the same way for Firefox 161.0.1 (HTTPS and browser-saved downloads, `download-browser/pass-extra-firefox.sh`, 21 runs) and WebKit (browser-saved downloads, `download-browser/pass-extra-webkit.sh`, 6 runs), 11:44–11:56, all exit 0, one-minute load 2.44–6.74, load gate not reached in 7.
+  - WebKit over HTTPS and the 1 GiB WebKit download (tracker T-107, approved by V; `download-browser/pass-extra-webkit2.sh`), 13:31–14:06, 19 runs, all exit 0 (one page error, not counted), one-minute load 2.38–5.96, load gate not reached in 7. Certificate verification was skipped for WebKit (`ignoreHTTPSErrors` on a loopback-only context); no keychain or trust setting was touched.
   - Firefox load: the load gate was not reached in 29 of the 41 runs. The one-minute load was up to 15.3 at the start of a run (17.04 at most, median 4.0) while the owner used the machine. A re-run on a quiet machine is open.
 - **Read:**
   - source at the tags of the measured builds: libuv v1.52.1, Node.js v24.22.1 (with undici 7.30.1), bun-v1.4.5, Deno v2.9.8, hyper-util v0.1.21, tokio-1.47.1, Chromium 158.0.8127.108, WebKit-7625.1.29;
@@ -897,8 +943,7 @@ WebKit ran only windowed, and Firefox only headless.
   - how the kernel fills the receive buffer, which was not traced (§1).
 - **Not run:**
   - macOS kqueue builds of the server runtimes, Windows, x64, Android;
-  - a real network with latency or loss;
-  - HTTPS in WebKit: the installed Playwright offers only `ignoreHTTPSErrors`, a blanket ignore of certificate errors, and the macOS keychain is outside a throwaway profile; neither was used;
+  - a real network with latency or loss (for the servers, netem on loopback emulated one, §4; browsers stayed on plain loopback);
   - a 1 GiB `arrayBuffer()` in the server runtimes (memory cap);
   - Bun's HTTP/2 and HTTP/3 `fetch` paths;
   - the worker-summary case in Bun and Deno;
@@ -980,7 +1025,7 @@ WebKit ran only windowed, and Firefox only headless.
 - [XMLHttpRequest Standard, `send()`](https://xhr.spec.whatwg.org/#the-send%28%29-method) — WHATWG, living standard. Rank 1. Backs: §3, §5: bytes appended; `progress` about every 50 ms. [^db-xhr-spec]
 - [HTML Standard, message port post message steps](https://html.spec.whatwg.org/multipage/web-messaging.html#message-port-post-message-steps) — WHATWG, living standard. Rank 1. Backs: §3, §5, §6: deserialization on the receiving side. [^db-html-messaging]
 - [HTML Standard, handle as a download](https://html.spec.whatwg.org/multipage/links.html#handle-as-a-download) — WHATWG, living standard. Rank 1. Backs: §6: a browser-handled download is saved by implementation-defined steps in parallel. [^db-html-download]
-- Lab, servers: `research/javascript/event-loop-blocking/download-server/` (`client.mjs`, `server.mjs`, `pinger.mjs`, `worker.mjs`, `end-costs.mjs`, `pass.sh`, `aggregate.mjs`, `snippets/`; outputs in `out/`). Phase 2 pass of 2026-12-03 01:10–01:29. Builds: Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1, OpenSSL 3.5.9, undici 7.30.1) in `node:24.22.1-bookworm-slim`; Bun 1.4.5 (a7733435) in `oven/bun:1.4.5`; Deno 2.9.8 (V8 15.0.245.2) in `denoland/deno:alpine-2.9.8`. Linux arm64 containers (OrbStack virtual machine, 8 CPUs) on an Apple M2 laptop with macOS 26.1. One run at a time, 3 runs per case (GC-log cases 1), 165 runs, all exit 0; load gate reached in 162; one-minute load 1.89–3.83. The snippets ran once each as functional checks; the environment-variable list of `deno --help` (2.9.8) was read on 2026-12-03. Backs: every ✅[^ds-lab]. [^ds-lab]
+- Lab, servers: `research/javascript/event-loop-blocking/download-server/` (`client.mjs`, `server.mjs`, `pinger.mjs`, `worker.mjs`, `end-costs.mjs`, `pass.sh`, `aggregate.mjs`, `snippets/`; outputs in `out/`). Phase 2 pass of 2026-12-03 01:10–01:29. Builds: Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1, OpenSSL 3.5.9, undici 7.30.1) in `node:24.22.1-bookworm-slim`; Bun 1.4.5 (a7733435) in `oven/bun:1.4.5`; Deno 2.9.8 (V8 15.0.245.2) in `denoland/deno:alpine-2.9.8`. Linux arm64 containers (OrbStack virtual machine, 8 CPUs) on an Apple M2 laptop with macOS 26.1. One run at a time, 3 runs per case (GC-log cases 1), 165 runs, all exit 0; load gate reached in 162; one-minute load 1.89–3.83. Emulated-link pass (`netem-case.sh`, `netem-pass.sh`; outputs `out/net-*`): 2026-12-03 13:37–14:31, tc netem in a loopback-only network namespace (`linlab:1`), 81 runs, all exit 0, load gate reached in 43, one-minute load 2.0–8.2. The snippets ran once each as functional checks; the environment-variable list of `deno --help` (2.9.8) was read on 2026-12-03. Backs: every ✅[^ds-lab]. [^ds-lab]
 - Lab, servers, preliminary: `research/javascript/event-loop-blocking/download-server/prelim/v1-probe-not-flushed/` (Phase 1, 2026-12-03 00:22, one run, one-minute load 4.62, same builds). Backs: §6, the probe read too early. [^ds-prelim]
 - Lab, browsers: `research/javascript/event-loop-blocking/download-browser/` (`routes.mjs`, `page.js`, `dlb-main.mjs`, `dlb-worker.mjs`, `case.sh`, `trace-run.mjs`, `pass.sh`, `aggregate.mjs`, `summarize.mjs`; outputs in `out/`). Phase 2 pass of 2026-12-03, macOS 26.1, Apple M2, page server in Node.js on 127.0.0.1 (HTTP/1.1, no TLS):
   - Chrome 158.0.8127.108 and Edge 158.0.4370.45 headless (`--headless=new` with `--disable-renderer-backgrounding --disable-background-timer-throttling --disable-backgrounding-occluded-windows`);

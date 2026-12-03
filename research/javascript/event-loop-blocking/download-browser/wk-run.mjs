@@ -4,11 +4,15 @@
 // ~/Library/Caches/ms-playwright/webkit-2311; nothing is installed or downloaded). Added 2026-12-03 12:00 for one case:
 //   browser-saved downloads (<a download>, page variants download-attr and download-attr-blocked): a context with
 //   acceptDownloads; the runner answers the page's GET /dl/wait when download.path() resolves (the file is complete),
-//   then deletes the file. HTTPS is not run here: Playwright offers only ignoreHTTPSErrors (a blanket ignore), not a
-//   certificate-specific trust.
+//   then deletes the file.
+// --https (added 2026-12-03 13:30, tracker T-107, approved by V): the page and the bodies over HTTPS with the lab certificate.
+//   The throwaway context uses ignoreHTTPSErrors: true (no keychain or trust setting is touched), so WebKit skips certificate
+//   verification; the TLS handshake and decryption still run. Every request of the context is recorded, and the second stdout
+//   line says whether all of them went to the lab server's own origin (https://127.0.0.1:<port>).
 // stdout: the page's JSON line. It does not take the lab lock: run it through tools/quiet.sh or tools/timed.sh.
 import fs from 'node:fs';
 import http from 'node:http';
+import https from 'node:https';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -18,6 +22,7 @@ const PW = path.join(os.homedir(), 'Library/pnpm/store/v11/links/@/playwright-co
 const opt = { https: false, wait: 60000 };
 for (const a of process.argv.slice(2)) {
   if (a.startsWith('--wait=')) opt.wait = Number(a.slice(7));
+  else if (a === '--https') opt.https = true;
 }
 const CASE = JSON.parse(process.env.DLB_CASE || '{}');
 const routes = await import(new URL('file://' + path.join(HERE, 'routes.mjs')).href);
@@ -51,15 +56,19 @@ const handler = async (req, res) => {
   }
   res.setHeader('content-type', 'text/html; charset=utf-8'); res.end(url.pathname === '/page' ? pageHtml : '<!doctype html><title>blank</title>');
 };
-const server = http.createServer(handler);
+const server = opt.https
+  ? https.createServer({ cert: fs.readFileSync(path.join(LAB_ROOT, 'certs/cert.pem')), key: fs.readFileSync(path.join(LAB_ROOT, 'certs/key.pem')) }, handler)
+  : http.createServer(handler);
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
-const base = `http://127.0.0.1:${port}`;
+const base = `${opt.https ? 'https' : 'http'}://127.0.0.1:${port}`;
 
 globalThis.__dlbDone = new Map();
 const { webkit } = await import(PW);
 const browser = await webkit.launch({ headless: true });
-const ctx = await browser.newContext({ acceptDownloads: true });
+const ctx = await browser.newContext({ acceptDownloads: true, ignoreHTTPSErrors: opt.https });
+const requests = [];
+ctx.on('request', (q) => requests.push(q.url()));
 const page = await ctx.newPage();
 let downloads = 0;
 page.on('download', async (d) => {
@@ -75,5 +84,7 @@ const r = await result; clearTimeout(timer);
 await ctx.close(); await browser.close(); server.close();
 if (!r) { console.error('[wk-run] no result within ' + opt.wait + ' ms'); process.exit(1); }
 process.stdout.write(r.out + '\n');
+const foreign = requests.filter((u) => !u.startsWith(base + '/'));
+process.stdout.write(JSON.stringify({ requests: { count: requests.length, origin: base, allToLabOrigin: foreign.length === 0, foreign: foreign.slice(0, 5) } }) + '\n');
 console.error(`[wk-run] webkit (playwright-core 1.61.1, revision 2311) headless downloads=${downloads} base=${base} ua=${r.ua}`);
 process.exit(0);

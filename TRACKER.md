@@ -375,7 +375,7 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Run research/javascript/event-loop-blocking/tools/run-pass.sh (README.md there) on a Windows machine (IOCP; Node.js, Bun, Deno, Chrome, Edge, Firefox), on native x64 hardware and on a bare-metal Linux host (to check whether the ~3 ms container timer floor is an OrbStack VM effect), and once with real network latency/loss (tc netem needs NET_ADMIN and iproute2, absent from the pinned images); add each run beside the 2026-12-03 values in knowledge/js-runtime/event-loop-blocking/ deep dives
 - from: 2026-12-03
 
-### T-107 Event-loop blocking: WebKit over HTTPS and a 1 GiB WebKit download
+### T-108 Event-loop blocking: browser downloads over a delayed, lossy link
 - status: open
-- next: WebKit can trust the lab certificate only through the macOS keychain or Playwright's blanket ignoreHTTPSErrors (ruled out); with V's OK to add the throwaway cert to a test keychain, run download-browser/pass-extra-webkit.sh with --https for arrayBuffer and reader-discard 256M, plus the 1 GiB browser-saved download, then add the values to downloads-and-the-main-thread-deep-dive.md
+- next: Shape the Mac's loopback for the browser runs (dnctl + pfctl dummynet, needs V to type the admin password; or run the browsers on the Windows PC with a shaping tool V approves), then run download-browser cases arrayBuffer, reader-discard and blob 256M at RTT 20 ms and RTT 50 ms with 1% loss, 3 runs each, and add the values beside the loopback ones in downloads-and-the-main-thread-deep-dive.md
 - from: 2026-12-03

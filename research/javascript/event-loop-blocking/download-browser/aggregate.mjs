@@ -22,6 +22,7 @@ for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.out') && filt.tes
   const g = groups.get(key);
   if (rc !== '0' || !lines.length) { g.bad.push(`${base} rc=${rc}`); continue; }
   const j = JSON.parse(lines[0]); const tr = lines[1] ? JSON.parse(lines[1]).trace : null;
+  if (j.error) { g.bad.push(`${base} page error: ${String(j.error).slice(0, 60)}`); continue; }   // a failed download is not evidence
   g.runs.push({ j, tr, loads, gate });
 }
 const rng = (xs, d = 1) => {
