@@ -1,0 +1,36 @@
+DROP INDEX
+SET
+SET
+                                   QUERY PLAN                                    
+---------------------------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=34198
+   ->  Bitmap Heap Scan on docs (actual rows=100.00 loops=1)
+         Recheck Cond: (doc @> '{"extra": {}}'::jsonb)
+         Rows Removed by Index Recheck: 999900
+         Heap Blocks: exact=25635
+         Buffers: shared hit=34198
+         ->  Bitmap Index Scan on docs_gin_path (actual rows=1000000.00 loops=1)
+               Index Cond: (doc @> '{"extra": {}}'::jsonb)
+               Index Searches: 1
+               Buffers: shared hit=8563
+ Planning:
+   Buffers: shared hit=133
+(13 rows)
+
+                                  QUERY PLAN                                   
+-------------------------------------------------------------------------------
+ Aggregate (actual rows=1.00 loops=1)
+   Buffers: shared hit=10008
+   ->  Bitmap Heap Scan on docs (actual rows=10000.00 loops=1)
+         Recheck Cond: (doc @> '{"status": "refunded"}'::jsonb)
+         Heap Blocks: exact=10000
+         Buffers: shared hit=10008
+         ->  Bitmap Index Scan on docs_gin_path (actual rows=10000.00 loops=1)
+               Index Cond: (doc @> '{"status": "refunded"}'::jsonb)
+               Index Searches: 1
+               Buffers: shared hit=8
+ Planning:
+   Buffers: shared hit=1
+(12 rows)
+
