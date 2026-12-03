@@ -10,6 +10,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: Add go/standard-library/cryptography-and-tls.md to stage 11 of knowledge/go/learning-path.md with one exercise (for example: dial a server with MinVersion TLS 1.3 from a client with MaxVersion TLS 1.2 and read both errors) and a self-check clause, and update the doc count in its intro; the answers are in the doc's Steps 7 to 9
 - from: 2026-12-03 · T-143, 2026-12-03
 - closed: 2026-12-03 · Done 2026-12-03 in the round integration: stage 11 lists cryptography-and-tls.md with a TLS version-mismatch exercise and self-check; Scope counts 62 docs
+
 ### T-151 JS/V8: make the deep dives' lab scripts portable to Windows
 - status: done
 - priority: low
@@ -170,12 +171,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: Clear the DD-4 warnings, for example javascript/best-practices/browser-rendering-and-interaction.md, measuring-performance.md and functions-and-optimization.md. One example to fix: "a hidden tab's code ran slower from the script's fourth task on" holds on macOS only.
 - from: 2026-12-02
 - closed: 2026-12-03 · Re-synthesized on 2026-12-03 against the deep dives at 3e0467e (Windows x64 2026-12-02, E7w 2026-12-03): browser-rendering-and-interaction, measuring-performance, functions-and-optimization, memory-and-garbage-collection, nodejs-heap-limits-and-containers, nodejs-startup, numbers-and-arrays, objects-and-shapes, strings-and-collections; the hidden-tab fourth-task claim now names macOS and gives the Windows Chrome 158 results. The 14 DD-4 warnings clear only when the deep dives' synthesized-into dates are bumped (T-167), which this run was not allowed to do.
+
 ### T-112 Python KB: logging configuration for applications (dictConfig, QueueHandler, multi-process, structured logging)
 - status: done
 - priority: high
 - next: Write knowledge/python/tooling/logging-configuration.md (how-to). Gap: The tooling doc covers only the basics of logging (levels, basicConfig, defaults). Production services need more than that: dictConfig, handlers that do not block (QueueHandler and QueueListener), adding context with LoggerAdapter, filters and contextvars, logging safely from several processes, file rotation, structured or JSON logging, and the cookbook's 'patterns to avoid' (for example, adding a handler other than NullHandler inside a library). The KB mentions dictConfig only 3 times and QueueHandler not at all. Next: Read the Logging HOWTO, the Logging Cookbook (dictConfig, QueueHandler, the contextvars and multiprocessing sections, structured logging, 'Patterns to avoid') and the logging.config reference. Lab on CPython 3.15.2 (and python3.15t): load a dictConfig with a QueueHandler (the 3.12+ 'listener' key) and check that it does not block; send ProcessPoolExecutor workers' output to one file through a queue; attach a request ID with a contextvars filter in asyncio tasks; show what goes wrong when two handlers rotate the same file. Sources opened in the 2026-12-02 topic survey: https://docs.python.org/3/howto/logging-cookbook.html
 - from: 2026-12-02
 - closed: 2026-12-03 · Done 2026-12-03: knowledge/python/tooling/logging-configuration.md (how-to, verified, 101 claims); lab programs and outputs in research/python/logging-lab/ (Windows 11 x64 native, CPython 3.15.2 default and free-threaded builds; python:3.15.2-slim container); Python index, tooling index and learning path updated.
+
 ### T-156 Java lab scripts: make run.sh and bench.sh work under Git Bash on Windows
 - status: done
 - priority: low
@@ -189,12 +192,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: Find why, and why once 25P03 never arrived on 16.13. Check how Windows PostgreSQL closes the socket.
 - from: 2026-12-03
 - closed: 2026-12-03 · Root cause found (2026-12-03): the backend leaves its socket open until exit (pqcomm.c socket_close, same 16.13-19.0); Windows closes it abortively (RST) at process exit; on Windows an RST also discards received-but-unread data, and Node's libuv reads only when its loop thread runs, so a late loop loses the FATAL. Reproduced 105/105 with a blocked loop; Linux containers give FIN. Recorded in knowledge/postgresql/transactions-and-isolation-deep-dive.md section 3.7 and concurrency-lab/windows-reset/.
+
 ### T-116 Java KB: diagnosing memory leaks, hangs and OutOfMemoryError with JDK tools
 - status: done
 - priority: high
 - next: Write knowledge/java/troubleshooting-leaks-and-hangs.md (how-to). Gap: The KB measures work but has no runbook for production incidents: heap that keeps growing, a stuck thread pool, an OOM kill in a container. On-call engineers need exact jcmd, jstack and heap-dump steps, plus how to read the results. Every step can be reproduced in a lab. Next: Read the JDK 25 Troubleshooting Guide part I pages 'Prepare Java for Troubleshooting', 'Diagnostic Tools' and 'Troubleshoot Memory Leaks', plus the jcmd man page from JDK Tool Specifications. Lab on Temurin 25 in Docker with --memory=512m: (1) a deliberately leaking map, captured with -XX:+HeapDumpOnOutOfMemoryError and 'jcmd GC.class_histogram', with the top class asserted; (2) a deadlock between two locks, found with 'jcmd Thread.print', with the deadlock report asserted; (3) NMT (Native Memory Tracking) summary output, comparing heap with direct buffers. Record the exact commands and outputs. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/troubleshoot/general-java-troubleshooting.html, https://docs.oracle.com/en/java/javase/25/
 - from: 2026-12-02
 - closed: 2026-12-03 · Done 2026-12-03 in f868e12: knowledge/java/troubleshooting-leaks-and-hangs.md (how-to, 78 claims verified); lab diagnose.sh 42 PASS on Windows 11 x64 native Temurin 21.0.13.1+2 and in eclipse-temurin:21/25 containers, container.sh 28 PASS; java index and decision map updated
+
 ### T-125 Node.js KB: node:test runner, mocking, snapshots and coverage reference
 - status: done
 - priority: high
