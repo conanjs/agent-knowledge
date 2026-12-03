@@ -63,7 +63,7 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-34 Bun docs: checks that need special hardware or system settings
 - status: open
 - priority: low
-- next: Windows parts done and rerun natively on 2026-12-02 evening with Smart App Control off (fundamentals/configuration-and-environment.md Lookup notes: crash upload tried by default for bun and for a compiled .exe; stopped by DO_NOT_TRACK=1 or true, BUN_ENABLE_CRASH_REPORTING=0, bunfig telemetry=false, an empty BUN_CRASH_REPORT_URL; not by DO_NOT_TRACK=0; BUN_ENABLE_CRASH_REPORTING=1 beats DO_NOT_TRACK). The 'x64 CPU without SSE4.2' check still needs an older x64 CPU (the i7-10750H has SSE4.2). Still open as before: trace clonefile/fcopyfile and kevent64 on macOS with dtruss, which needs System Integrity Protection off (system-apis/file-io.md, internals/event-loop-and-scheduling.md); observe DO_NOT_TRACK on macOS. Leave 'natively implemented dlopen' and 'you free native memory' docs-only
+- next: Windows parts done natively 2026-12-02 (crash-upload switches in fundamentals/configuration-and-environment.md). The 'x64 CPU without SSE4.2' check was dropped by V on 2026-12-03: no lab machine lacks SSE4.2. Left, macOS only: trace clonefile/fcopyfile and kevent64 (system-apis/file-io.md, internals/event-loop-and-scheduling.md), first with fs_usage or Instruments (SIP stays on), dtruss only if V turns SIP off; observe DO_NOT_TRACK on macOS. Leave 'natively implemented dlopen' and 'you free native memory' docs-only
 - from: 2026-11-25
 - updated: 2026-12-03
 
@@ -203,13 +203,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: From the devguide versions page and PEP 602, write python/python-versions-and-support.md with a feature-by-version table checked in the lab
 - done-when: exists knowledge/python/python-versions-and-support.md
 - from: 2026-12-01
-
-### T-90 dotnet SIMD: measure AVX-512 on an x64 CPU that has it
-- status: open
-- priority: low
-- next: Native Windows x64 timings recorded 2026-12-03 (wave B, run-phase2-native.ps1 alone on a quiet machine) next to the container x64 and M2 rows in performance/simd-and-vectorization.md. Still open: the AVX-512 half; the i7-10750H has no AVX-512, so rebuild simd.cs, count.cs and pnse.cs on a CPU with AVX-512, run with and without its .NET 10 disable switch, and add those rows
-- from: 2026-12-01 · 2026-12-01 · f4a6c0b
-- updated: 2026-12-03
 
 ### T-91 dotnet: re-run timing claims on a quiet macOS arm64 machine
 - status: open
