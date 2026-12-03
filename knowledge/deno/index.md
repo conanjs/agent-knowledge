@@ -30,7 +30,7 @@ The Deno JavaScript and TypeScript runtime from the basics to advanced use, writ
 | [web/](web/index.md) | `Deno.serve` and `deno serve` (shutdown, streaming, TLS and HTTP/2, `--parallel`); WebSockets, server-sent events, `URLPattern` routing, static files |
 | [runtime-apis/](runtime-apis/index.md) | Files and `Deno.FsFile`, `Deno.Command`, environment, signals, `Deno.errors`, `import.meta`; Web Workers, local Deno KV, `Deno.cron` |
 | [internals/](internals/index.md) | How the executable is built and runs (`deno_core`, ops, resources, extensions, `rusty_v8`, the Tokio event loop, snapshots); module loading, transpiling and type checking |
-| [advanced/](advanced/index.md) | FFI and WebAssembly; `deno compile`, `deno install -g` and `deno desktop`; the inspector, V8 flags, CPU profiles and built-in OpenTelemetry |
+| [advanced/](advanced/index.md) | FFI and WebAssembly; `deno compile`, `deno install -g` and `deno desktop`; the inspector, V8 flags, CPU profiles and built-in OpenTelemetry; loader hooks with `registerHooks`; Docker images and CI pipelines |
 
 ## References
 - [Deno documentation](https://docs.deno.com/runtime/) — Deno project, living. Backs: topic scope.

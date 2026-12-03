@@ -1,0 +1,15 @@
+# (a) Official Alpine image, manifests first, dependency layer, USER deno.
+FROM denoland/deno:alpine-2.9.8
+WORKDIR /app
+# Manifests first so the install layer is reused after source-only edits
+COPY deno.json deno.lock* ./
+RUN deno ci
+# Then the source
+COPY . .
+# Type-check and cache the module graph at build time
+RUN deno cache main.ts
+USER deno
+EXPOSE 8000
+HEALTHCHECK --interval=5s --timeout=3s \
+  CMD deno eval "try { await fetch('http://localhost:8000/health'); } catch { Deno.exit(1); }"
+CMD ["run", "--allow-net=0.0.0.0:8000", "main.ts"]

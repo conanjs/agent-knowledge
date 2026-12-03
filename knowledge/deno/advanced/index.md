@@ -7,7 +7,7 @@ last-updated: 2026-12-04
 
 # Deno advanced: native code, distribution and diagnostics
 
-Using Deno 2.9.8 beyond ordinary scripts: calling C libraries through FFI (foreign function interface) and loading WebAssembly modules; turning a program into a standalone executable with `deno compile`, installing tools with `deno install -g`, and the experimental `deno desktop`; and finding out what a running program does with the inspector, V8 flags, CPU (central processing unit) profiles and built-in OpenTelemetry; and intercepting module resolution and loading with `node:module` `registerHooks`. Every behaviour was measured in the lab of `deno/deno-lab-setup.md`. Not covered: the permission model itself (`deno/security/`), the HTTP server (`deno/web/`), tests and benchmarks (`deno/testing/`), and hosted services such as Deno Deploy.
+Using Deno 2.9.8 beyond ordinary scripts: calling C libraries through FFI (foreign function interface) and loading WebAssembly modules; turning a program into a standalone executable with `deno compile`, installing tools with `deno install -g`, and the experimental `deno desktop`; and finding out what a running program does with the inspector, V8 flags, CPU (central processing unit) profiles and built-in OpenTelemetry; intercepting module resolution and loading with `node:module` `registerHooks`; and packaging services as Docker images and checking them in CI (continuous integration) pipelines. Every behaviour was measured in the lab of `deno/deno-lab-setup.md`. Not covered: the permission model itself (`deno/security/`), the HTTP server (`deno/web/`), tests and benchmarks (`deno/testing/`), and hosted services such as Deno Deploy.
 
 ## Docs
 | Doc | Type | Summary | Status |
@@ -17,6 +17,8 @@ Using Deno 2.9.8 beyond ordinary scripts: calling C libraries through FFI (forei
 | [debugging-profiling-and-telemetry.md](debugging-profiling-and-telemetry.md) | concept | `--inspect*` and the DevTools protocol, `SIGUSR1`, `--v8-flags`, `--cpu-prof*`, heap snapshots, timers, and OpenTelemetry export over OTLP | verified |
 | [loader-hooks.md](loader-hooks.md) | how-to | Module loader hooks with `node:module` `registerHooks`: a loader file passed with `--import`/`--preload`, virtual modules, `.txt` as JSON, aliases, test mocks, LIFO order, and the `deno.json` and `module.register()` traps | draft |
 | [loader-hooks-deep-dive.md](loader-hooks-deep-dive.md) | deep-dive | Loader hooks end to end: API and contracts, how Deno's ahead-of-time module graph limits hooks, version history 2.4.0 to 2.9.2, nine lab cases in 2.9.8 with raw output, failure matrix | draft |
+| [docker-and-ci.md](docker-and-ci.md) | how-to | A production Dockerfile (manifests, `deno ci`, source, `deno cache`, `USER deno`, health check) and a GitHub Actions pipeline (`setup-deno` cache, `deno ci`, `fmt --check`, `lint`, `test --coverage`, `coverage --lcov`); entrypoint and non-root traps | draft |
+| [docker-and-ci-deep-dive.md](docker-and-ci-deep-dive.md) | deep-dive | Deno images and CI end to end: what `denoland/deno` ships (user, `DENO_DIR`, entrypoint), Alpine versus scratch versus compiled styles with sizes, layer-cache hits, CI steps and exit codes in 2.9.8, failure matrix | draft |
 
 ## References
 - [Foreign Function Interface](https://docs.deno.com/runtime/fundamentals/ffi/) — Deno project, living. Backs: FFI scope.
