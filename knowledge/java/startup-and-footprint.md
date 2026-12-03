@@ -13,11 +13,11 @@ tags: [startup, footprint, cds, aot-cache, compact-object-headers, containers, j
 # Start-up time and heap footprint in containers: CDS, AOT cache and compact object headers
 
 ## Summary
-**TL;DR:** In a Linux container on Temurin 25, a small HTTP service went from launch to its first served response in a median 666 ms with class data sharing off, 478 ms with the JDK's default CDS archive, and 376 ms with an AOT cache trained on the same command (3 runs each). Compact object headers cut the live heap of 2,000,000 two-`int` records from 58,249,664 to 42,145,000 bytes, 8.05 bytes per object, the same in all 3 runs. ✅[^med][^st][^fp]
+**TL;DR:** In a Linux container on Temurin 25, a small HTTP service went from launch to its first served response in a median 523 ms with class data sharing off, 432 ms with the JDK's default CDS archive, and 389 ms with an AOT cache trained on the same command (3 runs each, with no other container running). An earlier session on the same machine gave 666, 478 and 376 ms: the order held, the size of each gain did not. Compact object headers cut the live heap of 2,000,000 two-`int` records from 58,249,664 to 42,145,000 bytes, 8.05 bytes per object, the same in all 3 runs. ✅[^qmed][^qst][^med][^st][^fp]
 
 **Use this when:** a containerized Java service scales out often or runs short jobs, so start-up and warm-up are paid on every launch; when deciding whether to train an AOT cache in the image build; or when estimating what `-XX:+UseCompactObjectHeaders` saves.
 
-**Depth:** what CDS, the AOT cache (JEPs 483, 514, 515) and compact object headers (JEP 519) do; one lab in a container: class-load sources per configuration, the one-step cache training, 9 interleaved start-up runs, 6 footprint runs read with `jcmd GC.heap_info`; medians and spread from the raw files; cache pitfalls seen on the way. A Windows-native measurement of the same features, JDK 21 against 25, is in [upgrading from JDK 21 to 25](upgrading-21-to-25.md) §13; this dive does not repeat it.
+**Depth:** what CDS, the AOT cache (JEPs 483, 514, 515) and compact object headers (JEP 519) do; one lab in a container: class-load sources per configuration, the one-step cache training, two sessions of 9 interleaved start-up runs and 6 footprint runs read with `jcmd GC.heap_info`; medians and spread from the raw files; cache pitfalls seen on the way. A Windows-native measurement of the same features, JDK 21 against 25, is in [upgrading from JDK 21 to 25](upgrading-21-to-25.md) §13; this dive does not repeat it.
 
 **Abbreviations.** JVM: Java Virtual Machine. JDK: Java Development Kit. JEP: JDK Enhancement Proposal. CDS: class data sharing. AOT: ahead-of-time. JIT: just-in-time (compiler). OS: operating system. G1: the Garbage-First garbage collector, the default.
 
@@ -52,22 +52,26 @@ With the default archive about half the classes this service needs come pre-pars
 
 ## 3. Start-up: launch to first response
 
-**Method.** `serve-once` starts `com.sun.net.httpserver.HttpServer`, sends it one request with `java.net.http.HttpClient`, prints the response and exits. The shell took `date +%s%N` before and after each `java` process, so the time covers JVM start, server start, the first request and response, and JVM exit. The three configurations ran interleaved (`nocds, cds, aot`, three times) in one container. ✅[^st] The machine: 12 CPUs, no container limits; one other agent's container (`c4-repl`, `python:3.15`) was up at 0.75% CPU before the run, and none after. ✅[^env][^ps]
+**Method.** `serve-once` starts `com.sun.net.httpserver.HttpServer`, sends it one request with `java.net.http.HttpClient`, prints the response and exits. The shell took `date +%s%N` before and after each `java` process, so the time covers JVM start, server start, the first request and response, and JVM exit. The three configurations ran interleaved (`nocds, cds, aot`, three times) in one container with 12 CPUs and no limits. ✅[^st][^env] The same script ran in two sessions:
 
-| Configuration | Runs (ms) | Median | Range |
-|---|---|---|---|
-| `-Xshare:off` | 822, 666, 546 | **666 ms** | 546–822 |
-| default CDS | 581, 478, 468 | **478 ms** | 468–581 |
-| AOT cache | 458, 376, 368 | **376 ms** | 368–458 |
+- **Session B, the reference** (`out-quiet/`, 2026-12-03 21:04:55–21:05:09 UTC): `docker ps` listed no container right before and right after the run. ✅[^qps]
+- **Session A** (`out/`, 20:57:02–20:57:21 UTC): one other agent's container (`c4-repl`, `python:3.15`) was up at 0.75% CPU before the run, and none after. ✅[^ps]
 
-✅[^st][^med]
+| Configuration | Session B runs (ms) | B median | B range | Session A runs (ms) | A median |
+|---|---|---|---|---|---|
+| `-Xshare:off` | 523, 598, 509 | **523 ms** | 509–598 | 822, 666, 546 | 666 ms |
+| default CDS | 431, 465, 432 | **432 ms** | 431–465 | 581, 478, 468 | 478 ms |
+| AOT cache | 354, 389, 392 | **389 ms** | 354–392 | 458, 376, 368 | 376 ms |
 
-- **CDS against none:** 666 − 478 = 188 ms, 188 ÷ 666 = 28.2% less.
-- **AOT cache against default CDS:** 478 − 376 = 102 ms, 102 ÷ 478 = 21.3% less.
-- **AOT cache against none:** 666 − 376 = 290 ms, 43.5% less.
-- **The first run of each configuration was the slowest** (822, 581, 458 ms), which is why the medians, not the means, are reported. ✅[^st]
+✅[^qst][^qmed][^st][^med]
 
-For scale, JEP 483 reports 42% for a small stream program and for Spring PetClinic 3.2.0 (4.486 s → 2.604 s), JDK 23 without a cache against JDK 24 with one. ✅[^jep483] The lab's 21.3% compares a cache with the default CDS archive, which JDK 23 also had (default archives ship since JDK 12) ✅[^cds], so the two figures measure different baselines. Three runs give medians, not confidence intervals; treat the percentages as one machine's result.
+- **CDS against none:** session B 523 − 432 = 91 ms, 91 ÷ 523 = 17.4% less (session A: 188 ms, 28.2%).
+- **AOT cache against default CDS:** session B 432 − 389 = 43 ms, 43 ÷ 432 = 10.0% less (session A: 102 ms, 21.3%).
+- **AOT cache against none:** session B 523 − 389 = 134 ms, 25.6% less (session A: 290 ms, 43.5%).
+- **Within session B the ranges do not overlap:** the slowest AOT run (392 ms) beat the fastest CDS run (431 ms), and the slowest CDS run (465 ms) beat the fastest run without CDS (509 ms). ✅[^qst]
+- **Between sessions the gains changed by a factor of two**, so three runs fix the order of the configurations on this machine, not the size of the saving. Measure on the target hardware before quoting a percentage.
+
+For scale, JEP 483 reports 42% for a small stream program and for Spring PetClinic 3.2.0 (4.486 s → 2.604 s), JDK 23 without a cache against JDK 24 with one. ✅[^jep483] The lab's 10.0% (session B) compares a cache with the default CDS archive, which JDK 23 also had (default archives ship since JDK 12) ✅[^cds], so the two figures measure different baselines. Three runs give medians, not confidence intervals; treat the percentages as one machine's result.
 
 JEP 515's profiles target warm-up, the period until hot methods are JIT-compiled, not the first response; this lab did not measure warm-up. ✅[^jep515]
 
@@ -77,10 +81,10 @@ JEP 515's profiles target warm-up, the period until hot methods are JIT-compiled
 
 | Configuration | `Runtime` used after GC (bytes) | `jcmd GC.heap_info` used | Runs |
 |---|---|---|---|
-| default headers | 58,249,664 | 57,877K | identical in all 3 |
+| default headers | 58,249,664 | 57,877K | identical in all 3 of both sessions |
 | `-XX:+UseCompactObjectHeaders` | 42,145,000 (42,145,008 once) | 42,150K | identical in all 3 |
 
-✅[^fp][^med]
+✅[^fp][^med][^qmed]
 
 - **Saving:** 58,249,664 − 42,145,000 = 16,104,664 bytes; ÷ 2,000,000 = **8.05 bytes per record**, 27.6% of the used heap. ✅[^fp]
 - **Why 8 and not the manual's 4:** the `java` manual gives 4 bytes per object *on average*. ✅[^man] The Windows-native lab on the same JDK measured 8.0 bytes for the same record and explains the rounding to 8-byte alignment that turns a 4-byte header saving into 0 or 8 bytes per object ([upgrading from JDK 21 to 25](upgrading-21-to-25.md) §13.2). This run agrees with it.
@@ -99,7 +103,7 @@ The `java` manual recommends the default `AOTMode=auto` for production, because 
 
 ## 6. What to do with this
 
-- Keep the default CDS archive on: it is on by default and saved 188 ms here.
+- Keep the default CDS archive on: it is on by default and saved 91 ms (session B) here.
 - Train an AOT cache with the production command line, the same jar path and the same JVM flags, as part of the image build; check it with `-Xlog:aot` once.
 - Turn on compact object headers where heaps hold many small objects, and measure with `jcmd GC.heap_info` before and after.
 
@@ -120,9 +124,12 @@ The steps are in [add an AOT cache and compact headers to a service](add-aot-cac
 - [out/03-classload-cds.txt](../../research/java/startup-and-footprint-2026-12-04/out/03-classload-cds.txt) — class-load counts, default CDS. Backs: §2.1. [^clcds]
 - [out/03-classload-aot.txt](../../research/java/startup-and-footprint-2026-12-04/out/03-classload-aot.txt) — class-load counts, AOT cache, and the `-version` run without the jar. Backs: §2.1, §5. [^claot]
 - [out/04-aot-log.txt](../../research/java/startup-and-footprint-2026-12-04/out/04-aot-log.txt) — `-Xlog:aot` with `AOTMode=on`. Backs: §2, §5. [^aotlog]
-- [out/05-startup-raw.txt](../../research/java/startup-and-footprint-2026-12-04/out/05-startup-raw.txt) — the nine start-up runs. Backs: §3. [^st]
+- [out/05-startup-raw.txt](../../research/java/startup-and-footprint-2026-12-04/out/05-startup-raw.txt) — session A, the nine start-up runs. Backs: §3. [^st]
 - [out/06-footprint-raw.txt](../../research/java/startup-and-footprint-2026-12-04/out/06-footprint-raw.txt) — the six footprint runs with `jcmd GC.heap_info`. Backs: §4. [^fp]
-- [out/07-medians.txt](../../research/java/startup-and-footprint-2026-12-04/out/07-medians.txt) — medians and ranges computed by `medians.mjs` from the two raw files. Backs: Summary, §3, §4. [^med]
+- [out/07-medians.txt](../../research/java/startup-and-footprint-2026-12-04/out/07-medians.txt) — session A medians and ranges computed by `medians.mjs` from the two raw files. Backs: Summary, §3, §4. [^med]
+- [out-quiet/host-docker-ps-before.txt](../../research/java/startup-and-footprint-2026-12-04/out-quiet/host-docker-ps-before.txt) — session B, `docker ps` right before the run (empty), and `host-docker-ps-after.txt` right after (empty). Backs: §3. [^qps]
+- [out-quiet/05-startup-raw.txt](../../research/java/startup-and-footprint-2026-12-04/out-quiet/05-startup-raw.txt) — session B, the nine start-up runs; the folder also holds that session's class-load, AOT and footprint files. Backs: Summary, §3. [^qst]
+- [out-quiet/07-medians.txt](../../research/java/startup-and-footprint-2026-12-04/out-quiet/07-medians.txt) — session B medians (`node medians.mjs out-quiet`); the footprint figures equal session A's. Backs: Summary, §3, §4. [^qmed]
 
 ## Related
 - [Add an AOT cache and compact headers to a service](add-aot-cache-to-a-service.md): the how-to derived from this dive.

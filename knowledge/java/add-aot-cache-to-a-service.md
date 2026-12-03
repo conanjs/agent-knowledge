@@ -13,7 +13,7 @@ tags: [startup, footprint, aot-cache, cds, compact-object-headers, containers, j
 # Add an AOT cache and compact object headers to a Java service
 
 ## Summary
-**TL;DR:** Train an AOT cache once with the service's real command line plus `-XX:AOTCacheOutput=app.aot`, ship the file next to the jar, and start with `-XX:AOTCache=app.aot`; check once with `-Xlog:aot` that it opened. Add `-XX:+UseCompactObjectHeaders` where the heap holds many small objects. In one container lab on Temurin 25 the cache cut launch-to-first-response from 478 ms (default CDS) to 376 ms, and compact headers saved 8.05 bytes per two-`int` record. ✅[^med]
+**TL;DR:** Train an AOT cache once with the service's real command line plus `-XX:AOTCacheOutput=app.aot`, ship the file next to the jar, and start with `-XX:AOTCache=app.aot`; check once with `-Xlog:aot` that it opened. Add `-XX:+UseCompactObjectHeaders` where the heap holds many small objects. In one container lab on Temurin 25, with no other container running, the cache cut the median launch-to-first-response from 432 ms (default CDS) to 389 ms, and compact headers saved 8.05 bytes per two-`int` record; an earlier session gave 478 and 376 ms, so measure on your own hardware. ✅[^qmed][^med]
 
 **Use this when:** a Java 25 service in a container starts often (autoscaling, short jobs, serverless-style tasks) and start-up time or heap size is a cost.
 
@@ -48,7 +48,7 @@ tags: [startup, footprint, aot-cache, cds, compact-object-headers, containers, j
 |---|---|---|
 | The cache opens | `java -XX:AOTCache=app.aot -XX:AOTMode=on -Xlog:aot -cp app.jar …` | `Opened AOT cache app.aot.` and `Using AOT-linked classes: true`, exit 0 ✅[^aotlog] |
 | Classes come from it | add `-Xlog:class+load:file=cl.txt`, then `grep -c 'source: shared objects file' cl.txt` | almost every class; the lab: 2,680 of 2,697, against 1,316 of 2,631 with the default CDS archive only ✅[^claot][^clcds] |
-| Start-up improved | time 3 runs of each configuration, interleaved, and compare medians | the lab: 666 ms with `-Xshare:off`, 478 ms default, 376 ms with the cache ✅[^st][^med] |
+| Start-up improved | time 3 runs of each configuration, interleaved, and compare medians | the lab, with no other container running: 523 ms with `-Xshare:off`, 432 ms default, 389 ms with the cache; the ranges did not overlap ✅[^qst][^qmed] |
 | Heap shrank | `jcmd <pid> GC.heap_info` after the same load, with and without compact headers | the lab: `used 57877K` → `used 42150K` for 2,000,000 records ✅[^fp] |
 
 ## Troubleshooting
@@ -82,9 +82,10 @@ Remove `-XX:AOTCache` (and `-XX:+UseCompactObjectHeaders`) from the command line
 - [out/03-classload-cds.txt](../../research/java/startup-and-footprint-2026-12-04/out/03-classload-cds.txt) — the same image. [^clcds]
 - [out/03-classload-aot.txt](../../research/java/startup-and-footprint-2026-12-04/out/03-classload-aot.txt) — the same image. [^claot]
 - [out/04-aot-log.txt](../../research/java/startup-and-footprint-2026-12-04/out/04-aot-log.txt) — the same image. [^aotlog]
-- [out/05-startup-raw.txt](../../research/java/startup-and-footprint-2026-12-04/out/05-startup-raw.txt) — the same image. [^st]
 - [out/06-footprint-raw.txt](../../research/java/startup-and-footprint-2026-12-04/out/06-footprint-raw.txt) — the same image. [^fp]
-- [out/07-medians.txt](../../research/java/startup-and-footprint-2026-12-04/out/07-medians.txt) — medians from the two raw files. [^med]
+- [out/07-medians.txt](../../research/java/startup-and-footprint-2026-12-04/out/07-medians.txt) — session A medians, one other agent's idle container running. [^med]
+- [out-quiet/05-startup-raw.txt](../../research/java/startup-and-footprint-2026-12-04/out-quiet/05-startup-raw.txt) — session B, no other container running (`out-quiet/host-docker-ps-before.txt`). [^qst]
+- [out-quiet/07-medians.txt](../../research/java/startup-and-footprint-2026-12-04/out-quiet/07-medians.txt) — session B medians. [^qmed]
 - `knowledge/java/startup-and-footprint.md` — the deep dive this doc was synthesized from.
 
 ## Related

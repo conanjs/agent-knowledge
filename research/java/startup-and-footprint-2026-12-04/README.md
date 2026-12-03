@@ -55,3 +55,16 @@ A 1-minute smoke ran first (`java StartupApp.java serve-once` in container `c3-s
 | `07-medians.txt` | medians and ranges computed from `05` and `06` |
 
 The program's own `ms_since_process_start` (from `ProcessHandle.current().info().startInstant()`) was always larger than the shell's wall-clock time for the whole process, so it is not used (our guess, not checked: the start instant is derived from the boot time and clock ticks, which a Docker Desktop VM may skew). Only `wall_ms` is reported.
+
+## Session B: re-run with no other container (`out-quiet/`)
+
+The coordinator asked for the start-up and footprint runs to be the last lab, measured while no other lab container runs. After the other labs had finished, `run.sh` ran again with `OUT=out-quiet`:
+
+```sh
+{ date -u +%FT%TZ; docker ps --format '{{.Names}}'; } > out-quiet/host-docker-ps-before.txt
+MSYS_NO_PATHCONV=1 docker run --rm --name c3-startup -e OUT=out-quiet -v "$(cygpath -w "$PWD"):/lab" eclipse-temurin:25-jdk sh /lab/run.sh
+{ date -u +%FT%TZ; docker ps --format '{{.Names}}'; } > out-quiet/host-docker-ps-after.txt
+node medians.mjs out-quiet > out-quiet/07-medians.txt
+```
+
+`docker ps` listed no container at 21:04:55 UTC (before) or 21:05:09 UTC (after). Medians (`out-quiet/07-medians.txt`): `-Xshare:off` 523 ms (509–598), default CDS 432 ms (431–465), AOT cache 389 ms (354–392); heap 58,249,664 bytes default and 42,145,000 bytes with compact headers, identical to session A. The AOT cache was 24,346,624 bytes. The docs take session B as the reference and show session A beside it; the session-A start-up medians were 666, 478 and 376 ms.
