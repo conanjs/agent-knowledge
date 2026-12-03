@@ -1,0 +1,71 @@
+node:test lab, case output
+node under test: v26.14.0 linux x64
+os: Linux 6.18.58.1-microsoft-standard-WSL2 x64
+run at (UTC): 2026-12-03T02:07
+case: mockmodule
+
+$ node --test --test-reporter=./lines-reporter.mjs module.test.mjs
+exit: 1
+--- stdout
+pass mock.module exists
+FAIL ESM dependency, relative specifier, namedExports + defaultExport failureType=testCodeFailure error="t.mock.module is not a function"
+FAIL CommonJS dependency through require() failureType=testCodeFailure error="t.mock.module is not a function"
+FAIL builtin module node:os, import and require failureType=testCodeFailure error="t.mock.module is not a function"
+FAIL JSON module failureType=testCodeFailure error="t.mock.module is not a function"
+pass options.exports (the newer option name)
+FAIL specifier as file URL failureType=testCodeFailure error="t.mock.module is not a function"
+pass specifier as absolute file path
+pass mocks are undone after each test
+# tests 9
+# suites 0
+# pass 4
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+--- module.log
+typeof t.mock.module: "undefined"
+exports option: "TypeError: t.mock.module is not a function"
+absolute path specifier: "TypeError: t.mock.module is not a function"
+next test sees real esm: "real esm"
+
+$ node --test --experimental-test-module-mocks --test-reporter=./lines-reporter.mjs module.test.mjs
+exit: 0
+--- stdout
+stderr> (node:<pid>) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+stderr> (Use `node --trace-warnings ...` to show where the warning was created)
+stderr> (node:<pid>) DeprecationWarning: mock.module(): options.namedExports is deprecated. Use options.exports instead.
+stderr> (node:<pid>) DeprecationWarning: mock.module(): options.defaultExport is deprecated. Use options.exports.default instead.
+pass mock.module exists
+pass ESM dependency, relative specifier, namedExports + defaultExport
+pass CommonJS dependency through require()
+pass builtin module node:os, import and require
+pass JSON module
+pass options.exports (the newer option name)
+pass specifier as file URL
+pass specifier as absolute file path
+pass mocks are undone after each test
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+--- module.log
+typeof t.mock.module: "function"
+esm dynamic import after mock: ["mocked esm","mocked default"]
+esm static import taken before the mock: "real esm"
+esm after restore(): "real esm"
+cjs require after mock: "mocked cjs"
+builtin via import: ["mocked-host","undefined"]
+builtin via require: ["mocked-host","undefined"]
+json import after mock: "mocked json"
+exports option: ["mocked via exports","exports default"]
+file URL specifier: "mocked by URL"
+absolute path specifier: "mocked by path"
+next test sees real esm: "real esm"

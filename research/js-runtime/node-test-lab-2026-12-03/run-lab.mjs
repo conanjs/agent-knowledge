@@ -352,6 +352,25 @@ const cases = {
     block('rerun-state.json', readLog(state));
     block('rerun-bodies.log (which test bodies ran, both runs)', readLog(runLog));
   },
+
+  forbidonly() {
+    // --test-forbid-only and run({ forbidOnly }) (both documented from v26.14.0).
+    const dir = prepare('forbidonly');
+    node(dir, ['--test', '--test-forbid-only', REPORTER, 'clean.test.mjs'], { note: 'no only anywhere' });
+    for (const f of ['test-only.test.mjs', 'describe-only.test.mjs', 'run-only.test.mjs', 'todo-only.test.mjs', 'skipped-only.test.mjs']) {
+      node(dir, ['--test', '--test-forbid-only', REPORTER, f]);
+    }
+    node(dir, ['--test', '--test-forbid-only', '--test-only', REPORTER, 'test-only.test.mjs'], { note: 'with --test-only' });
+    for (const f of isolationFlags) node(dir, ['--test', '--test-forbid-only', f, REPORTER, 'test-only.test.mjs']);
+    node(dir, ['--test', '--test-forbid-only', '--test-name-pattern=plain', REPORTER, 'test-only.test.mjs'], { note: 'the name filter leaves out the only test' });
+    node(dir, ['--test-forbid-only', REPORTER, 'test-only.test.mjs'], { note: 'file run directly, no --test' });
+    for (const v of [
+      { files: ['test-only.test.mjs'] },
+      { files: ['test-only.test.mjs'], forbidOnly: true },
+      { files: ['clean.test.mjs'], forbidOnly: true },
+      { files: ['test-only.test.mjs'], forbidOnly: true, isolation: 'none' },
+    ]) node(dir, ['run-forbid.mjs', JSON.stringify(v)]);
+  },
 };
 
 // ---------- main ----------

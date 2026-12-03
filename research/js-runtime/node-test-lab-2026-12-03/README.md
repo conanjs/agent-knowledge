@@ -7,7 +7,9 @@ Fixtures, driver and raw outputs behind `knowledge/js-runtime/node-test-runner.m
 | Label | Where | Node.js | Shells used by the `discovery` case |
 |---|---|---|---|
 | `win-22.23.4`, `win-24.22.1`, `win-25.7.0` | Windows 11 Pro 10.0.26300 x64 native (Smart App Control off), Intel Core i7-10750H | Official Windows x64 builds in `%LOCALAPPDATA%\Programs\node-lab\<version>\node.exe`, with their bundled npm 10.9.9, 11.19.1 and 11.10.1 | `cmd.exe`, PowerShell 7.6.9, Git for Windows 2.56.0 Bash (GNU bash 5.3.15) |
+| `win-26.14.0` | Same machine, same shells | Official `node-v26.14.0-win-x64.zip` (SHA-256 `3a86e25cddbf8d669289f91130c59ba6b0d4a0f4726a5a1d85f26ea50806920c`, matching `SHASUMS256.txt`) unpacked to `%LOCALAPPDATA%\Programs\node-lab\26.14.0\`, bundled npm 11.21.3 | Same as above |
 | `alpine-24.22.1` | `node:24.22.1-alpine` (sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53), linux/amd64, Docker Desktop 29.9.2 on the same machine, `--network none` | 24.22.1 and npm 11.19.1 from the image | `/bin/sh` (BusyBox) |
+| `alpine-26.14.0` | `node:26.14.0-alpine` (sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f, Alpine 3.24.4), same settings | 26.14.0 and npm 11.21.3 from the image | `/bin/sh` (BusyBox) |
 
 ## How to run
 
@@ -17,7 +19,11 @@ From this folder, with any Node.js 18 or later running the driver; the first arg
 node run-lab.mjs "$env:LOCALAPPDATA\Programs\node-lab\24.22.1\node.exe" win-24.22.1
 node run-lab.mjs "$env:LOCALAPPDATA\Programs\node-lab\24.22.1\node.exe" win-24.22.1 --only snapshots,coverage
 docker run --rm --name r1203-r1-t125-alpine --network none -v "${PWD}:/lab" -w /lab node:24.22.1-alpine node run-lab.mjs /usr/local/bin/node alpine-24.22.1 --work /tmp/work
+node run-lab.mjs "$env:LOCALAPPDATA\Programs\node-lab\26.14.0\node.exe" win-26.14.0
+docker run --rm --name r1203-w3-t170-alpine --network none -v "${PWD}:/lab" -w /lab node:26.14.0-alpine node run-lab.mjs /usr/local/bin/node alpine-26.14.0 --work /tmp/work
 ```
+
+The `forbidonly` case was added for 26.14.0 (T-170); on 22.23.4, 24.22.1, 25.7.0 and in `node:24.22.1-alpine` it was run alone with `--only forbidonly`, so their other outputs are the original T-125 runs.
 
 - Each case copies its fixture folder into `work/<label>/<case>/` (or `--work <dir>`), adds `reporters/lines.mjs` as `lines-reporter.mjs`, runs the commands and writes `out/<label>/<case>.txt`. `work/` is ignored by git.
 - Every command is spawned without a shell (arguments passed as an array) except in the shell rows of `discovery`. Each output block shows `$ node <args>` (arguments containing spaces or glob characters shown in `'...'`), the exit code, stdout and stderr.
@@ -43,6 +49,7 @@ docker run --rm --name r1203-r1-t125-alpine --network none -v "${PWD}:/lab" -w /
 | `watch` | Which files rerun after an edit, watch events, `--watch` with `--test-randomize` | Watch mode and `run()` |
 | `runapi` | `run()` summaries, isolation `none`, name patterns, coverage thresholds and reported files, `globPatterns` with `files`, and the CLI on the same file | Watch mode and `run()`; Coverage |
 | `flags` | Every `--test-*` flag on each version (exit 9 = bad option), randomize seeds, tag filters, `--test-forbid-only`, global setup process IDs, rerun of failed tests | Feature status; Command-line flags |
+| `forbidonly` | `--test-forbid-only` on `test.only`, `describe.only`, `t.runOnly(true)`, an `only` test marked `todo`, an `only` subtest in a skipped test, with `--test-only`, isolation `none`, a name filter, a file run directly, and `run({ forbidOnly })` through `run-forbid.mjs` | Feature status; Forbidding `only` |
 
 ## Stability matrices
 
@@ -50,11 +57,11 @@ docker run --rm --name r1203-r1-t125-alpine --network none -v "${PWD}:/lab" -w /
 
 ```bash
 mkdir -p cache
-for v in v22.23.4 v24.22.1 v25.7.0; do
+for v in v22.23.4 v24.22.1 v25.7.0 v26.14.0; do
   for k in test cli; do curl -fsSL "https://nodejs.org/docs/$v/api/$k.md" -o "cache/$k-$v.md"; done
 done
-node tools/doc-matrix.mjs test v22.23.4 v24.22.1 v25.7.0 > out/doc-matrix-test.txt
-node tools/doc-matrix.mjs cli v22.23.4 v24.22.1 v25.7.0 > out/doc-matrix-cli.txt
+node tools/doc-matrix.mjs test v22.23.4 v24.22.1 v25.7.0 v26.14.0 > out/doc-matrix-test.txt
+node tools/doc-matrix.mjs cli v22.23.4 v24.22.1 v25.7.0 v26.14.0 > out/doc-matrix-cli.txt
 ```
 
 ## Layout

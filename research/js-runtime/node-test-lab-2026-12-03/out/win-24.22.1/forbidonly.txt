@@ -1,0 +1,135 @@
+node:test lab, case output
+node under test: v24.22.1 win32 x64
+os: Windows_NT 10.0.26300 x64
+run at (UTC): 2026-12-03T02:08
+case: forbidonly
+
+$ node --test --test-forbid-only --test-reporter=./lines-reporter.mjs clean.test.mjs    # no only anywhere
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-forbid-only
+
+$ node --test --test-forbid-only --test-reporter=./lines-reporter.mjs test-only.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-forbid-only
+
+$ node --test --test-forbid-only --test-reporter=./lines-reporter.mjs describe-only.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-forbid-only
+
+$ node --test --test-forbid-only --test-reporter=./lines-reporter.mjs run-only.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-forbid-only
+
+$ node --test --test-forbid-only --test-reporter=./lines-reporter.mjs todo-only.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-forbid-only
+
+$ node --test --test-forbid-only --test-reporter=./lines-reporter.mjs skipped-only.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-forbid-only
+
+$ node --test --test-forbid-only --test-only --test-reporter=./lines-reporter.mjs test-only.test.mjs    # with --test-only
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-forbid-only
+
+$ node --test --test-forbid-only --test-isolation=none --test-reporter=./lines-reporter.mjs test-only.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-forbid-only
+
+$ node --test --test-forbid-only --experimental-test-isolation=none --test-reporter=./lines-reporter.mjs test-only.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-forbid-only
+
+$ node --test --test-forbid-only --test-name-pattern=plain --test-reporter=./lines-reporter.mjs test-only.test.mjs    # the name filter leaves out the only test
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-forbid-only
+
+$ node --test-forbid-only --test-reporter=./lines-reporter.mjs test-only.test.mjs    # file run directly, no --test
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-forbid-only
+
+$ node run-forbid.mjs '{"files":["test-only.test.mjs"]}'
+exit: 0
+--- stdout
+pass test.only
+# 'only' and 'runOnly' require the --test-only command-line option.
+pass plain test
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+process.exitCode after run: unset
+--- stderr
+
+$ node run-forbid.mjs '{"files":["test-only.test.mjs"],"forbidOnly":true}'
+exit: 0
+--- stdout
+pass test.only
+# 'only' and 'runOnly' require the --test-only command-line option.
+pass plain test
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+process.exitCode after run: unset
+--- stderr
+
+$ node run-forbid.mjs '{"files":["clean.test.mjs"],"forbidOnly":true}'
+exit: 0
+--- stdout
+pass no only here
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+process.exitCode after run: unset
+--- stderr
+
+$ node run-forbid.mjs '{"files":["test-only.test.mjs"],"forbidOnly":true,"isolation":"none"}'
+exit: 0
+--- stdout
+pass test.only
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+process.exitCode after run: unset
+--- stderr
