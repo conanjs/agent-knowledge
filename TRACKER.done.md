@@ -4,6 +4,20 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-156 Java lab scripts: make run.sh and bench.sh work under Git Bash on Windows
+- status: done
+- priority: low
+- next: Convert paths with `cygpath -m`, or pass the Docker mounts unconverted with `MSYS_NO_PATHCONV=1`; Git Bash's curl cannot write to the mktemp `/tmp` path.
+- from: 2026-12-03
+- closed: 2026-12-03 · run.sh and bench.sh now detect cygpath (Git Bash, MSYS2): export MSYS_NO_PATHCONV=1 and MSYS2_ARG_CONV_EXCL='*', pass docker -v and curl -o host paths through cygpath -m. Git Bash 2026-12-03: run.sh all exit 0 (45 PASS), bench.sh -f 1 -wi 0 -i 1 -r 100ms exit 0. Recorded in knowledge/java/service-lab.md.
+
+### T-157 PostgreSQL on Windows: node-postgres reports ECONNRESET after server-side timeouts
+- status: done
+- priority: normal
+- next: Find why, and why once 25P03 never arrived on 16.13. Check how Windows PostgreSQL closes the socket.
+- from: 2026-12-03
+- closed: 2026-12-03 · Root cause found (2026-12-03): the backend leaves its socket open until exit (pqcomm.c socket_close, same 16.13-19.0); Windows closes it abortively (RST) at process exit; on Windows an RST also discards received-but-unread data, and Node's libuv reads only when its loop thread runs, so a late loop loses the FATAL. Reproduced 105/105 with a blocked loop; Linux containers give FIN. Recorded in knowledge/postgresql/transactions-and-isolation-deep-dive.md section 3.7 and concurrency-lab/windows-reset/.
+
 ### T-19 dotnet: run the Windows-only checks
 - status: done
 - priority: low

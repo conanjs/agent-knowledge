@@ -540,18 +540,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Unplug the laptop and register a task with one UAC prompt. Task Scheduler's battery defaults were true.
 - from: 2026-12-03
 
-### T-156 Java lab scripts: make run.sh and bench.sh work under Git Bash on Windows
-- status: open
-- priority: low
-- next: Convert paths with `cygpath -m`, or pass the Docker mounts unconverted with `MSYS_NO_PATHCONV=1`; Git Bash's curl cannot write to the mktemp `/tmp` path.
-- from: 2026-12-03
-
-### T-157 PostgreSQL on Windows: node-postgres reports ECONNRESET after server-side timeouts
-- status: open
-- priority: normal
-- next: Find why, and why once 25P03 never arrived on 16.13. Check how Windows PostgreSQL closes the socket.
-- from: 2026-12-03
-
 ### T-158 Python KB: re-synthesize the catalogs flagged DD-4 after the Windows runs
 - status: open
 - priority: normal
