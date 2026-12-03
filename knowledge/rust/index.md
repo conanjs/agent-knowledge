@@ -2,12 +2,12 @@
 schema: topic-index/v1
 kind: topic
 topic: rust
-last-updated: 2026-12-01
+last-updated: 2026-12-03
 ---
 
 # Rust, the language
 
-The Rust language from the basics to advanced use, written in our own words. The backbone is the 21 chapters of The Rust Programming Language (the Rust Book), one subtopic per group of chapters: toolchain and syntax, ownership and borrowing, structs and enums, collections and strings, errors, traits and generics, closures and iterators, project structure and testing, smart pointers, threads, async. Advanced subtopics go past the Book: atomics and memory ordering, `Pin` and the Tokio runtime, unsafe code and the Rustonomicon, macros, performance and the compiler pipeline, API design and type-driven design, serde, `no_std` and WebAssembly. A best-practices subtopic collects 77 practices, each backed by a lab run or an official source, for memory, I/O, untrusted input, lints, dependencies, tests, threads and async coordination. Every behaviour was run in Rust 1.100.0 (edition 2024) in the lab described in `linux/lab-setup.md`. Not covered: specific web frameworks, GUI toolkits, or crates beyond the ones each doc names.
+The Rust language from the basics to advanced use, written in our own words. The backbone is the 21 chapters of The Rust Programming Language (the Rust Book), one subtopic per group of chapters: toolchain and syntax, ownership and borrowing, structs and enums, collections and strings, errors, traits and generics, closures and iterators, project structure and testing, smart pointers, threads, async. Advanced subtopics go past the Book: atomics and memory ordering, `Pin` and the Tokio runtime, unsafe code and the Rustonomicon, macros, performance and the compiler pipeline, API design and type-driven design, serde, `no_std` and WebAssembly. A best-practices subtopic collects 77 practices, each backed by a lab run or an official source, for memory, I/O, untrusted input, lints, dependencies, tests, threads and async coordination. Every behaviour was run in Rust 1.100.0 (edition 2024) in the lab described in `linux/lab-setup.md`, except the axum service in `async/`, which has its own lab in `research/rust/async-http-service-lab/` (Windows native and the `rust:1.100.0` image). Not covered: web frameworks beyond the one axum service in `async/`, GUI toolkits, or crates beyond the ones each doc names.
 
 ## Docs
 | Doc | Type | Summary | Status |
@@ -27,7 +27,7 @@ The Rust language from the basics to advanced use, written in our own words. The
 | [project-structure/](project-structure/index.md) | Packages, crates and modules; Cargo workspaces, features and profiles; testing; building a command-line tool and a single-threaded HTTP server |
 | [smart-pointers/](smart-pointers/index.md) | `Box`, `Deref` and `Drop`; `Rc`, `RefCell`, `Cell`, `Weak` and interior mutability |
 | [concurrency/](concurrency/index.md) | Threads, channels, locks, `Send`/`Sync`; atomics and memory ordering; building a spin lock, channel and `Arc` |
-| [async/](async/index.md) | Futures and `async`/`await`; `Pin` and `Unpin`; the Tokio runtime, tasks and cancellation |
+| [async/](async/index.md) | Futures and `async`/`await`; `Pin` and `Unpin`; the Tokio runtime, tasks and cancellation; an HTTP service with axum, tower-http and sqlx |
 | [unsafe/](unsafe/index.md) | Unsafe Rust and undefined behaviour, Miri; memory layout and `repr`; variance, `PhantomData` and drop check; FFI |
 | [macros/](macros/index.md) | `macro_rules!` declarative macros; procedural macros with `syn` and `quote` |
 | [performance/](performance/index.md) | Zero-cost abstractions, measuring and optimizing, profile-guided optimization measured; the compiler pipeline and compile times |
