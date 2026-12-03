@@ -44,3 +44,7 @@ node run-lab.mjs win-24.22.1
 ## Source code read for one result
 
 Case c06 contradicts the docs, so the source was read: `src/env.cc` at [v24.22.1 lines 1060–1064](https://github.com/nodejs/node/blob/v24.22.1/src/env.cc#L1060-L1064) and [v26.14.0 lines 1110–1115](https://github.com/nodejs/node/blob/v26.14.0/src/env.cc#L1110-L1115) call `EnableWarningOnly()` whenever `--permission-audit` is set, whether or not `--permission` is.
+
+## Times
+
+The `run at` line in each output is UTC (`new Date().toISOString()`): 2026-12-03 18:01 UTC is 2026-12-04 01:01 on the lab machine (SE Asia Standard Time, UTC+7).
