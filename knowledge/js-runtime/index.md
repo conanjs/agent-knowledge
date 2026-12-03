@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: js-runtime
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 ---
 
 # JavaScript runtime internals
@@ -35,6 +35,8 @@ JavaScript runtime internals covers engine and Node.js behaviors that affect cor
 | [eslint-custom-rules.md](eslint-custom-rules.md) | reference | Writing an ESLint rule and plugin, testing it with `RuleTester`, typed rules (typescript-eslint 8.73 needs TypeScript below 6.1), and the existing rules that already cover common checks | verified |
 | [url-parser-differential-node-git.md](url-parser-differential-node-git.md) | reference | Node `URL` reads `\` as `/` and drops tabs and newlines, git does not: check the exact string (measured) | verified |
 | [hash-input-and-realpath-case.md](hash-input-and-realpath-case.md) | reference | Lone surrogates hash the same through createHash, and realpathSync keeps typed case while .native returns disk case (measured) | verified |
+| [node-permission-model-deep-dive.md](node-permission-model-deep-dive.md) | deep-dive | The Node.js permission model on 24.22.1, measured on Windows and Linux: scopes and flag versions, enforce and audit mode, `has()` and `drop()`, inheritance to children and workers, every escape hatch (workers, links, fds, `--env-file`, `node:sqlite`, `_debugProcess`, no network scope), `npx`, and the 25–26 changes from the docs | verified |
+| [node-permission-model.md](node-permission-model.md) | concept | `--permission` is a seat belt, not a sandbox: what it denies, how audit mode works, and the measured leaks on 24.22.1 (a granted worker reads anything, `--permission` plus `--permission-audit` enforces nothing) | verified |
 | [Node.js / nvm / corepack / pnpm / yarn Architecture](../nodejs/node-nvm-corepack-pnpm-yarn-architecture.md) | legacy | Windows Node.js toolchain dispatch and Corepack behavior | — |
 
 ## Subtopics
