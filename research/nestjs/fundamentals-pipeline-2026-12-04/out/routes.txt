@@ -1,0 +1,49 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-03T21:19:12Z
+# probe routes | node v24.22.1 | @nestjs/core 12.6.3 | @nestjs/platform-express 12.6.3 | @nestjs/platform-fastify 12.6.3 | express 5.3.0 | fastify 5.12.8
+
+## case: express, defaults
+[logger.warn] Unsupported route path: "/files/*". In previous versions, the symbols ?, *, and + were used to denote optional or repeating path parameters. The latest version of "path-to-regexp" now requires the use of named parameters. For example, instead of using a route like /users/* to capture all routes starting with "/users", you should use /users/{*path}. The braces keep the wildcard optional, so it covers the same paths as /users/* did, while /users/*path is narrower and requires at least one extra segment. For more details, refer to the migration guide. Attempting to auto-convert to "/files/{*path}"... LegacyRouteConverter
+GET /users/me -> 200 findOne(id=me)
+GET /users/42 -> 200 findOne(id=42)
+GET /files/a/b.txt -> 200 wildcard
+
+## case: express, routeResolutionStrategy: 'specificity'
+[logger.warn] Unsupported route path: "/files/*". In previous versions, the symbols ?, *, and + were used to denote optional or repeating path parameters. The latest version of "path-to-regexp" now requires the use of named parameters. For example, instead of using a route like /users/* to capture all routes starting with "/users", you should use /users/{*path}. The braces keep the wildcard optional, so it covers the same paths as /users/* did, while /users/*path is narrower and requires at least one extra segment. For more details, refer to the migration guide. Attempting to auto-convert to "/files/{*path}"... LegacyRouteConverter
+GET /users/me -> 200 findMe()
+GET /users/42 -> 200 findOne(id=42)
+GET /files/a/b.txt -> 200 wildcard
+
+## case: express, routeConflictPolicy: { shadow: 'warn' }
+[logger.warn] Unsupported route path: "/files/*". In previous versions, the symbols ?, *, and + were used to denote optional or repeating path parameters. The latest version of "path-to-regexp" now requires the use of named parameters. For example, instead of using a route like /users/* to capture all routes starting with "/users", you should use /users/{*path}. The braces keep the wildcard optional, so it covers the same paths as /users/* did, while /users/*path is narrower and requires at least one extra segment. For more details, refer to the migration guide. Attempting to auto-convert to "/files/{*path}"... LegacyRouteConverter
+[logger.warn] Route GET /users/me (UsersController#findMe) is shadowed by GET /users/:id (UsersController#findOne). The first-registered route will match all matching requests on order-sensitive adapters. NestApplication
+GET /users/me -> 200 findOne(id=me)
+
+## case: express, routeConflictPolicy: { shadow: 'error' }
+[logger.warn] Unsupported route path: "/files/*". In previous versions, the symbols ?, *, and + were used to denote optional or repeating path parameters. The latest version of "path-to-regexp" now requires the use of named parameters. For example, instead of using a route like /users/* to capture all routes starting with "/users", you should use /users/{*path}. The braces keep the wildcard optional, so it covers the same paths as /users/* did, while /users/*path is narrower and requires at least one extra segment. For more details, refer to the migration guide. Attempting to auto-convert to "/files/{*path}"... LegacyRouteConverter
+threw RouteConflictException: Conflicting HTTP routes detected: |   - Route GET /users/me (UsersController#findMe) is shadowed by GET /users/:id (UsersController#findOne). The first-registered route will match all matching requests on order-sensitive adapters. | Adjust route declarations or relax the 'routeConflictPolicy' option passed to NestFactory.create() to allow the application to start.
+
+## case: express, duplicate routes, defaults
+GET /dup/x -> 200 A
+
+## case: express, duplicate routes, routeConflictPolicy: { duplicate: 'error' }
+threw RouteConflictException: Conflicting HTTP routes detected: |   - Duplicate route: GET /dup/x is registered by both DupA#a and DupB#b. | Adjust route declarations or relax the 'routeConflictPolicy' option passed to NestFactory.create() to allow the application to start.
+
+## case: fastify, defaults
+GET /users/me -> 200 findMe()
+GET /users/42 -> 200 findOne(id=42)
+GET /files/a/b.txt -> 200 wildcard
+
+## case: fastify, routeConflictPolicy: { shadow: 'warn' }
+GET /users/me -> 200 findMe()
+
+## case: fastify, :id and :username, routeConflictPolicy: { shadow: 'warn' }
+[logger.warn] Route GET /names/:username (NamesController#byName) is shadowed by GET /names/:id (NamesController#byId). The first-registered route will match all matching requests on order-sensitive adapters. NestApplication
+threw FastifyError: Method 'GET' already declared for route '/names/:username'
+
+## case: express, :id and :username, routeConflictPolicy: { shadow: 'warn' }
+[logger.warn] Route GET /names/:username (NamesController#byName) is shadowed by GET /names/:id (NamesController#byId). The first-registered route will match all matching requests on order-sensitive adapters. NestApplication
+GET /names/ann -> 200 byId(ann)
+
+## case: fastify, duplicate routes, routeConflictPolicy: { duplicate: 'error' }
+threw RouteConflictException: Conflicting HTTP routes detected: |   - Duplicate route: GET /dup/x is registered by both DupA#a and DupB#b. | Adjust route declarations or relax the 'routeConflictPolicy' option passed to NestFactory.create() to allow the application to start.
+exit=0

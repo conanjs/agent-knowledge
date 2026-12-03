@@ -5,7 +5,7 @@ topic: nestjs
 status: verified
 applies-to: ["NestJS 12.6.3", "docs.nestjs.com menu and routes at docs repo commit e040060 (2026-12-01), 192 menu entries that open a docs page"]
 last-verified: 2026-12-02
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 tags: [nestjs, learning-path, map, documentation, coverage]
 ranked-sources: true
 ---
@@ -37,9 +37,9 @@ At docs repository commit e040060 (2026-12-01), the sidebar defined in `nav-item
 | Section (entries) | Pages | Covered here by |
 |---|---|---|
 | Introduction (1) | Introduction | — |
-| Overview (10) | First steps, Controllers, Providers, Modules, Middleware, Exception filters, Pipes, Guards, Interceptors, Custom decorators | Providers, Modules: `fundamentals/modules-and-dependency-injection.md`; Middleware, Guards, Interceptors, Pipes, Exception filters (order): `request-pipeline/request-lifecycle.md`; Pipes, Exception filters (bodies): `request-pipeline/validation-and-errors.md`; others not yet |
-| Fundamentals (12) | Custom providers, Asynchronous providers, Dynamic modules, Injection scopes, Circular dependency, Module reference, Lazy-loading modules, Execution context, Lifecycle events, Discovery service, Platform agnosticism, Testing | Custom providers, Circular dependency: `fundamentals/modules-and-dependency-injection.md`; Injection scopes: `fundamentals/injection-scopes.md`; Lifecycle events: `fundamentals/lifecycle-events.md`; others not yet |
-| Application (11) | Configuration, Validation, Serialization, Logging, Events, Task scheduling, Queues, HTTP client, Internationalization, Mail, File storage | Validation: `request-pipeline/validation-and-errors.md`; Task scheduling (several instances): `concurrency/replicas-and-scheduled-jobs.md`; others not yet |
+| Overview (10) | First steps, Controllers, Providers, Modules, Middleware, Exception filters, Pipes, Guards, Interceptors, Custom decorators | Providers, Modules: `fundamentals/modules-and-dependency-injection.md`; Middleware, Guards, Interceptors, Pipes, Exception filters (order): `request-pipeline/request-lifecycle.md`; Pipes, Exception filters (bodies): `request-pipeline/validation-and-errors.md`; Controllers (routing, v12 route conflicts): `request-pipeline/routing-and-route-conflicts.md`; Interceptors (in depth): `request-pipeline/interceptors-and-serialization.md`; Custom decorators: `request-pipeline/execution-context-and-custom-decorators.md`; First steps not yet |
+| Fundamentals (12) | Custom providers, Asynchronous providers, Dynamic modules, Injection scopes, Circular dependency, Module reference, Lazy-loading modules, Execution context, Lifecycle events, Discovery service, Platform agnosticism, Testing | Custom providers, Circular dependency: `fundamentals/modules-and-dependency-injection.md`; Injection scopes: `fundamentals/injection-scopes.md`; Lifecycle events: `fundamentals/lifecycle-events.md`; Asynchronous providers, Dynamic modules, Module reference, Lazy-loading modules, Discovery service: `fundamentals/dynamic-modules-and-module-reference.md`; Execution context: `request-pipeline/execution-context-and-custom-decorators.md`; all of these together: `fundamentals/fundamentals-and-pipeline-deep-dive.md`; Platform agnosticism, Testing not yet |
+| Application (11) | Configuration, Validation, Serialization, Logging, Events, Task scheduling, Queues, HTTP client, Internationalization, Mail, File storage | Validation: `request-pipeline/validation-and-errors.md`; Task scheduling (several instances): `concurrency/replicas-and-scheduled-jobs.md`; Serialization: `request-pipeline/interceptors-and-serialization.md`; others not yet |
 | Data (8) | Overview, TypeORM, Drizzle, MongoDB, Prisma, MikroORM, Sequelize, Caching | TypeORM transactions: `concurrency/transactions-and-unit-of-work.md`; others not yet |
 | Security (7) | Authentication, Authorization, Encryption and Hashing, Security headers, CORS, CSRF Protection, Rate limiting | not yet |
 | HTTP (10) | Versioning, Cookies, Session, File upload and streaming, Compression, Streaming responses, Server-Sent Events, Model-View-Controller, HTTP adapters, Webhooks | HTTP adapters (middleware on Fastify): `request-pipeline/request-lifecycle.md`; others not yet |

@@ -1,0 +1,90 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-03T21:18:57Z
+# probe interceptors-serialization | node v24.22.1 | @nestjs/core 12.6.3 | rxjs 7.8.2 | class-transformer 0.5.1 | zod 4.6.7
+
+## case: order of global, controller and method interceptors
+  global: before
+  controller: before
+  method: before
+  handler runs
+  method: after (map) value={"ok":1}
+  controller: after (map) value={"ok":1}
+  global: after (map) value={"ok":1}
+  method: finalize
+  controller: finalize
+  global: finalize
+GET /i/order -> 200 {"ok":1}
+
+## case: handler throws
+  global: before
+  controller: before
+  method: before
+  handler runs
+  method: tap error callback (handler failed)
+  controller: tap error callback (handler failed)
+  global: tap error callback (handler failed)
+  method: finalize
+  controller: finalize
+  global: finalize
+[logger.error] Error: handler failed ExceptionsHandler
+GET /i/throw -> 500 {"statusCode":500,"message":"Internal server error"}
+
+## case: response mapping, @Res(), passthrough, short-circuit, timeout
+  global: before
+  global: after (map) value={"data":{"id":1}}
+  global: finalize
+GET /m/wrap -> 200 {"data":{"id":1}}
+  global: before
+  global: after (map) value={}
+  global: finalize
+GET /m/res -> 200 {"id":1}
+  global: before
+  global: after (map) value={"data":{"id":1}}
+  global: finalize
+GET /m/passthrough -> 200 {"data":{"id":1}}
+  global: before
+  global: after (map) value={"cached":true}
+  global: finalize
+GET /m/cache -> 200 {"cached":true}
+cache handler runs: 0
+  global: before
+  global: tap error callback (Request Timeout)
+  global: finalize
+GET /m/slow -> 408 {"message":"Request Timeout","statusCode":408}
+
+## case: ClassSerializerInterceptor
+  global: before
+  global: after (map) value={"id":1,"email":"a@example.test","label":"user-1"}
+  global: finalize
+GET /s/instance -> 200 {"id":1,"email":"a@example.test","label":"user-1"}
+  global: before
+  global: after (map) value={"id":1,"email":"a@example.test","password":"secret-hash"}
+  global: finalize
+GET /s/plain -> 200 {"id":1,"email":"a@example.test","password":"secret-hash"}
+  global: before
+  global: after (map) value={"user":{"id":1,"email":"a@example.test","label":"user-1"}}
+  global: finalize
+GET /s/wrapped -> 200 {"user":{"id":1,"email":"a@example.test","label":"user-1"}}
+  global: before
+  global: after (map) value={"id":1,"email":"a@example.test","label":"user-1"}
+  global: finalize
+GET /s/typed -> 200 {"id":1,"email":"a@example.test","label":"user-1"}
+
+## case: StandardSchemaSerializerInterceptor with Zod
+  global: before
+  global: after (map) value={"id":1,"email":"a@example.test"}
+  global: finalize
+GET /z/one -> 200 {"id":1,"email":"a@example.test"}
+  global: before
+  global: after (map) value=[{"id":1,"email":"a@example.test"},{"id":2,"email":"a@example.test"}]
+  global: finalize
+GET /z/many -> 200 [{"id":1,"email":"a@example.test"},{"id":2,"email":"a@example.test"}]
+  global: before
+  global: tap error callback (Serialization failed: Invalid input: expected number, received string, Invalid input: expected string, received undefined)
+  global: finalize
+[logger.error] Error: Serialization failed: Invalid input: expected number, received string, Invalid input: expected string, received undefined ExceptionsHandler
+GET /z/bad -> 500 {"statusCode":500,"message":"Internal server error"}
+  global: before
+  global: after (map) value={"id":1,"email":"a@example.test","password":"secret-hash"}
+  global: finalize
+GET /z/none -> 200 {"id":1,"email":"a@example.test","password":"secret-hash"}
+exit=0

@@ -1,0 +1,29 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-03T21:18:07Z
+# probe module-ref-lazy | node v24.22.1 | @nestjs/core 12.6.3
+
+## case: get() a provider of the same module
+found: LocalService
+
+## case: get() a provider of another module (not exported), default options
+threw UnknownElementException: Nest could not find OtherService element (this provider does not exist in the current context)
+
+## case: get() the same with { strict: false }
+found: OtherService
+
+## case: get() a transient provider
+threw InvalidClassScopeException: TransientService is marked as a scoped provider. Request and transient-scoped providers can't be used in combination with "get()" method. Please, use "resolve()" instead.
+
+## case: resolve() a transient provider twice, no context id
+n=1 and n=2; same instance: false
+
+## case: resolve() twice with one ContextIdFactory.create() id
+n=3 and n=3; same instance: true
+
+## case: create() a class that is not a provider
+created Helper twice; same instance: false; injected: LocalService
+
+## case: LazyModuleLoader.load() twice
+LazyService constructed
+same ModuleRef: true; LazyService from it: LazyService
+GET /lazy -> 404 {"message":"Cannot GET /lazy","error":"Not Found","statusCode":404}
+exit=0
