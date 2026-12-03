@@ -4,6 +4,51 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-110 dotnet KB: built-in OpenAPI document generation doc
+- status: done
+- priority: low
+- next: Write knowledge/dotnet/app-model/openapi.md (how-to). Gap: The app-model index lists OpenAPI as not covered, and the pipeline doc already recommends TypedResults for OpenAPI metadata without showing the output. Since .NET 9, Microsoft.AspNetCore.OpenApi replaced Swashbuckle in templates. Build-time generation and transformers are concrete behavior that a lab can diff. Next: Read the OpenAPI overview, the Generate OpenAPI documents (aspnetcore-openapi) page, and the transformers and include-metadata pages for .NET 10 and 11. Lab on .NET 10: AddOpenApi and MapOpenApi with Microsoft.AspNetCore.OpenApi 10.x and Microsoft.Extensions.ApiDescription.Server (NuGet download, V's OK). Compare the documents produced for a handler returning an anonymous value, TypedResults and Results<Ok<T>, NotFound>; check the OpenAPI version emitted by .NET 10 against .NET 11 (sdk:11.0 container); generate at build time with OpenApiGenerateDocumentsOnBuild; add a document transformer; check how .NET 10 validation attributes and nullable annotations show in the schema. Sources opened in the 2026-12-02 topic survey: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/overview
+- from: 2026-12-02
+- updated: 2026-12-04
+- closed: 2026-12-04
+
+### T-94 dotnet KB: localization and resources doc
+- status: done
+- priority: low
+- next: Write an app-model doc on IStringLocalizer, resource files and satellite assemblies, with a lab run
+- from: 2026-12-01 · 2026-12-01 · learning-path not-yet-covered
+- updated: 2026-12-04
+- closed: 2026-12-04
+
+### T-92 dotnet KB: ADO.NET and data access doc
+- status: done
+- priority: normal
+- next: Start a dotnet/data/ subtopic: DbConnection, DbCommand, parameters, pooling and transactions, run with Microsoft.Data.Sqlite in a lab folder
+- from: 2026-12-01 · 2026-12-01 · learning-path not-yet-covered
+- closed: 2026-12-04
+
+### T-124 Rust KB: async fn in traits, dyn compatibility and async closures doc
+- status: done
+- priority: low
+- next: Write knowledge/rust/async/async-traits-and-async-closures.md (concept). Gap: The Async Book itself says that some uses of async in traits are not yet well supported, and the group has no doc on async fn or return-position impl Trait in traits, the Send-bound problem, using an async trait as dyn (Box<dyn Future> or the async-trait crate), or async closures. People who design library APIs over async code meet these problems often. Next: Read the Async Book (the Development of Async Rust section and its async traits chapter), the Reference on associated functions and impl Trait in traits, and the Rust 1.75 and 1.85 release announcements (async fn in traits, async closures). Lab: rustlab:1 (Rust 1.100.0) with tokio 1.54.x. Write a trait with async fn and record the error when it is spawned on a multi-thread runtime without a Send bound. Fix it with return-type notation or an explicit -> impl Future + Send. Record the dyn-compatibility error for dyn Trait, then the workaround through the async-trait crate. Show where an AsyncFn closure compiles and an Fn() -> impl Future closure does not. Sources opened in the 2026-12-02 topic survey: https://rust-lang.github.io/async-book/
+- from: 2026-12-02
+- updated: 2026-12-04
+- closed: 2026-12-04
+
+### T-123 Rust KB: const evaluation, const fn and const generics doc
+- status: done
+- priority: normal
+- next: Write knowledge/rust/traits-and-generics/const-evaluation-and-const-generics.md (concept). Gap: The Reference chapter on constant evaluation has no doc: const fn has 0 mentions, and const generics are only touched in passing. Practitioners need to know what may run at compile time, what a const context forces, that const evaluation uses the target's properties rather than the host's, and how inline const blocks and const generic parameters are used to build lookup tables and fixed-size APIs. Next: Read the Reference pages on Constant evaluation, Constant items and static items, and Generic parameters (const generics), plus the std docs for the const-stable functions they use. Lab: rustlab:1 (Rust 1.100.0, edition 2024). Show the compile error from calling a non-const fn inside const fn. Show that arithmetic overflow in a const context is a compile error while the same code at runtime only panics. Show usize::MAX evaluated for wasm32-unknown-unknown against the aarch64 host. Build a table at compile time with a const block and compare the code size with cargo asm or objdump. Sources opened in the 2026-12-02 topic survey: https://doc.rust-lang.org/reference/const_eval.html, https://doc.rust-lang.org/reference/
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-122 Rust KB: Cargo configuration, build cache and cross-compilation doc
+- status: done
+- priority: normal
+- next: Write knowledge/rust/project-structure/cargo-config-and-cross-compilation.md (reference). Gap: The existing Cargo doc covers manifests, workspaces, features, profiles and build.rs. The Cargo Reference sections on Configuration (.cargo/config.toml precedence), Environment Variables, the Build Cache, Source Replacement and vendoring, Registries, and target-specific builds have no doc. CI, offline builds and cross-compiling releases depend on these sections. Next: Read these Cargo Book reference pages: Configuration, Environment Variables, Build Cache, Source Replacement, Registries, and Reporting build timings. Lab: rustlab:1 (Rust 1.100.0). Set one key at three levels (workspace config, CARGO_HOME config, environment variable) and record which value wins. Run cargo vendor and then build with --offline. Cross-compile to x86_64-unknown-linux-musl and aarch64-unknown-linux-musl through rustup target add plus a [target.*] linker in config, and check the output with file. Record cargo build --timings for the same crate. Sources opened in the 2026-12-02 topic survey: https://doc.rust-lang.org/cargo/, https://doc.rust-lang.org/cargo/reference/index.html
+- from: 2026-12-02
+- closed: 2026-12-04
+
 ### T-128 Node.js KB: diagnostics_channel, TracingChannel and diagnostic reports for production debugging
 - status: done
 - priority: normal
