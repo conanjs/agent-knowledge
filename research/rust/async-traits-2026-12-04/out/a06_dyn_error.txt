@@ -1,0 +1,22 @@
+$ rustc --edition 2024 src/a06_dyn_error.rs -o build/a06_dyn_error.exe
+error[E0038]: the trait `Store` is not dyn compatible
+ --> src/a06_dyn_error.rs:5:37
+  |
+5 | fn main() { let stores: Vec<Box<dyn Store>> = vec![Box::new(Mem)]; let _ = stores; }
+  |                                     ^^^^^ `Store` is not dyn compatible
+  |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+ --> src/a06_dyn_error.rs:2:24
+  |
+2 | trait Store { async fn load(&self, key: u32) -> String; }
+  |       -----            ^^^^ ...because method `load` is `async`
+  |       |
+  |       this trait is not dyn compatible...
+  = help: consider moving `load` to another trait
+  = help: only type `Mem` implements `Store`; consider using it directly instead.
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0038`.
+[rustc exit code: 1]

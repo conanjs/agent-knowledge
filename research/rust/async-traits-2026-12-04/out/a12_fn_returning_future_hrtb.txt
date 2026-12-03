@@ -1,0 +1,35 @@
+$ rustc --edition 2024 src/a12_fn_returning_future_hrtb.rs -o build/a12_fn_returning_future_hrtb.exe
+error[E0308]: mismatched types
+ --> src/a12_fn_returning_future_hrtb.rs:9:28
+  |
+9 | fn main() { println!("{}", exec::block_on(total_len(len_of))); }
+  |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ one type is more general than the other
+  |
+  = note: expected opaque type `impl for<'a> Future<Output = usize>`
+             found opaque type `impl Future<Output = usize>`
+  = note: distinct uses of `impl Trait` result in different opaque types
+note: the lifetime requirement is introduced here
+ --> src/a12_fn_returning_future_hrtb.rs:5:64
+  |
+5 | async fn total_len<F, Fut>(f: F) -> usize where F: Fn(&str) -> Fut, Fut: Future<Output = usize> {
+  |                                                                ^^^
+
+error: implementation of `Fn` is not general enough
+ --> src/a12_fn_returning_future_hrtb.rs:9:28
+  |
+5 | async fn total_len<F, Fut>(f: F) -> usize where F: Fn(&str) -> Fut, Fut: Future<Output = usize> {
+  | -----------------------------------------------------------------------------------------------
+  | |                                                  |
+  | |                                                  doesn't satisfy where-clause
+  | due to a where-clause on `total_len`...
+...
+9 | fn main() { println!("{}", exec::block_on(total_len(len_of))); }
+  |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: ...`for<'a> fn(&'a str) -> impl Future<Output = usize> {len_of}` must implement `Fn<(&str,)>`
+  = note: ...but it actually implements `Fn<(&'0 str,)>`, for some specific lifetime `'0`
+
+error: aborting due to 2 previous errors
+
+For more information about this error, try `rustc --explain E0308`.
+[rustc exit code: 1]
