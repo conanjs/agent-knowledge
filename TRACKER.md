@@ -416,5 +416,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-171 dotnet: HttpClient behind a slow DNS server on Windows
 - status: open
-- next: Run research/dotnet/httpclient-dns-lab/src/dnsprobe.cs natively on Windows against the lab DNS server and check whether ConnectTimeout and a token cancel the lookup through GetAddrInfoExCancel; update How it works 14-15 of knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md. Needs V's OK for the resolver change: a test machine or VM, or on this host a Name Resolution Policy Table rule for .lab.test only (Add-DnsClientNrptRule, admin; remove it afterwards), never the host's whole DNS setting
+- next: Windows container run (V approved the Windows base image licence on 2026-12-03): the native Windows run is done (out/dnsprobe-windows-*.txt, How it works 14-15). Left: when no other agent needs Linux containers, switch Docker Desktop to Windows containers, build research/dotnet/httpclient-dns-lab/src/dnsd.cs, web.cs and dnsprobe.cs on a .NET 10 Windows image, run the probe in a Windows-container network with dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, add the result to How it works 14-15 of knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md, then switch Docker Desktop back to Linux containers
 - from: 2026-12-03
+- updated: 2026-12-03

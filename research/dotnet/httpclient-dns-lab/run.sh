@@ -25,6 +25,12 @@ $PROBE $IMG dotnet /lab/bin/dnsprobe/dnsprobe.dll > out/dnsprobe.txt 2>&1
 $PROBE -e DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=-1 \
   $IMG dotnet /lab/bin/dnsprobe/dnsprobe.dll pending-infinite > out/dnsprobe-pending-infinite.txt 2>&1
 
+# 3b. Added on 2026-12-03 for the Windows comparison (tracker T-171; that run named its containers r1203-w3-t171-*
+#     and built dnsd, web and dnsprobe from the current src/): the direct-lookup scenario in two passes, and the
+#     default scenarios once more with the changed probe. The native Windows run is run-native-elevated.ps1.
+for i in 1 2; do $PROBE $IMG dotnet /lab/bin/dnsprobe/dnsprobe.dll dns-direct > out/dnsprobe-linux-dns-direct-pass$i.txt 2>&1; done
+$PROBE $IMG dotnet /lab/bin/dnsprobe/dnsprobe.dll > out/dnsprobe-linux-recheck.txt 2>&1
+
 # 4. The rate-limiter probe needs no network: its server runs in-process on 127.0.0.1.
 docker run --rm --name r1203-w3-t21-rl --network none -v "$LAB:/lab:ro" $IMG dotnet /lab/bin/rlprobe/rlprobe.dll > out/rlprobe.txt 2>&1
 
