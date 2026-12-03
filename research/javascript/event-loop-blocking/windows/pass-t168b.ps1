@@ -34,6 +34,7 @@
 # unlocked and the display on (every 20 s, up to 30 minutes) and record it before and after in <case>.screen. After every
 # browser run, browser processes whose command line names a throwaway profile (brun-*, r1203-t168b-*, r1203-t106-input-*) are
 # ended and counted in <case>.left. Outputs: windows/<area>/out/<case>.{out,err,rc,load[,screen,left,threads.jsonl]}.
+# -Rounds N: runs 1..N of every case that repeats (default 3; V's shortened plan of 2026-12-04 runs -Rounds 1).
 # Docker runs use --pull never: the three images are already local, so a missing tag fails instead of downloading.
 # Environment for WebKit and the defaults below: -WkBrowsers (PLAYWRIGHT_BROWSERS_PATH, the folder that holds webkit-2311),
 # -PwCore (PLAYWRIGHT_CORE, the playwright-core 1.61.1 package folder), -Scratch (lab scratch folder outside the repository:
@@ -42,7 +43,8 @@ param(
   [Parameter(Mandatory)][string[]]$Part,
   [string]$Scratch = 'D:\Company\labs-windows\round-1203\w6-t168',
   [string]$WkBrowsers = 'D:\Company\labs-windows\round-1203\w5-webkit\ms-playwright',
-  [string]$PwCore = 'D:\Company\labs-windows\round-1203\w5-webkit\node_modules\playwright-core'
+  [string]$PwCore = 'D:\Company\labs-windows\round-1203\w5-webkit\node_modules\playwright-core',
+  [int]$Rounds = 3
 )
 $Part = $Part -split ','   # pwsh -File passes "a,b" as one string
 $ErrorActionPreference = 'Continue'
@@ -236,7 +238,7 @@ foreach ($p in $Part) {
       foreach ($b in 'chrome', 'edge') {
         if (-not (Invoke-Browser "$O\win-w-support-$b-focused-1" @{} @($RUN, "--browser=$b", '--mode=focused', "--browser-flags=$FL", '--module', 'browser\support.js') -Windowed)) { break }
       }
-      :rounds foreach ($n in 1..3) {
+      :rounds foreach ($n in 1..$Rounds) {
         $runs = @(
           @("win-w-calib-chrome-focused-$n", @($RUN, '--browser=chrome', '--mode=focused', "--browser-flags=$FL", '--module', 'browser\calib.js')),
           @("win-w-calib-edge-focused-$n", @($RUN, '--browser=edge', '--mode=focused', "--browser-flags=$FL", '--module', 'browser\calib.js')),
@@ -252,7 +254,7 @@ foreach ($p in $Part) {
 
     'w-dl' {
       $O = Join-Path $W 'download-browser\out'
-      :rounds foreach ($n in 1..3) {
+      :rounds foreach ($n in 1..$Rounds) {
         foreach ($bm in @(@('chrome', 'focused'), @('edge', 'focused'), @('firefox', 'visible'))) {
           foreach ($c in $W_DL) {
             $a = Get-DlbArgs $bm[0] $bm[1] $c[0] $c[1]
@@ -265,12 +267,12 @@ foreach ($p in $Part) {
     'extra-chromium' {
       $O = Join-Path $W 'download-browser\out'
       foreach ($b in 'chrome', 'edge') {
-        foreach ($n in 1..3) {
+        foreach ($n in 1..$Rounds) {
           foreach ($c in @(@('download-attr', '256M'), @('download-attr-blocked', '256M'), @('download-attr', '1G'))) {
             [void](Invoke-Browser "$O\win-dl-$b-$($c[0])-$($c[1])-$n" (Get-Case $c[0] $c[1]) @($TR, "--browser=$b", '--no-trace', "--download-dir=$DL"))
           }
         }
-        foreach ($n in 1..3) {
+        foreach ($n in 1..$Rounds) {
           foreach ($v in 'arrayBuffer', 'reader-discard') {
             [void](Invoke-Browser "$O\win-tls-$b-https-$v-256M-$n" (Get-Case $v '256M') @($TR, "--browser=$b", '--no-trace', '--https'))
             [void](Invoke-Browser "$O\win-tls-$b-http-$v-256M-$n" (Get-Case $v '256M') @($TR, "--browser=$b", '--no-trace'))
@@ -281,12 +283,12 @@ foreach ($p in $Part) {
 
     'extra-firefox' {
       $O = Join-Path $W 'download-browser\out'
-      foreach ($n in 1..3) {
+      foreach ($n in 1..$Rounds) {
         foreach ($c in @(@('download-attr', '256M'), @('download-attr-blocked', '256M'), @('download-attr', '1G'))) {
           [void](Invoke-Browser "$O\win-dl-firefox-$($c[0])-$($c[1])-$n" (Get-Case $c[0] $c[1]) @($FF, "--download-dir=$DL"))
         }
       }
-      foreach ($n in 1..3) {
+      foreach ($n in 1..$Rounds) {
         foreach ($v in 'arrayBuffer', 'reader-discard') {
           [void](Invoke-Browser "$O\win-tls-firefox-https-$v-256M-$n" (Get-Case $v '256M') @($FF, '--https'))
           [void](Invoke-Browser "$O\win-tls-firefox-http-$v-256M-$n" (Get-Case $v '256M') @($FF))
@@ -302,7 +304,7 @@ foreach ($p in $Part) {
         @('chrome', 'blob', '1G', 0, '', 'chrome-blob-1G'), @('chrome', 'reader-discard', '1G', 0, '', 'chrome-reader-discard-1G'),
         @('firefox', 'arrayBuffer', '256M', 50000000, '', 'firefox-arrayBuffer-256M-r50000000'), @('firefox', 'arrayBuffer', '256M', 0, 'gzip', 'firefox-arrayBuffer-256M-gzip'),
         @('firefox', 'blob', '1G', 0, '', 'firefox-blob-1G'))
-      foreach ($n in 1..3) {
+      foreach ($n in 1..$Rounds) {
         foreach ($c in $cases) { $a = Get-DlbArgs $c[0] 'headless' $c[1] $c[2] $c[3] $c[4]; [void](Invoke-Browser "$O\win-$($c[5])-$n" $a.Env $a.Args) }
       }
     }
@@ -319,11 +321,11 @@ foreach ($p in $Part) {
 
     'server-native' {
       $O = Join-Path $W 'download-server\out'
-      foreach ($n in 1..3) { foreach ($c in $SERVER_CASES) { $f = $c -split '\|'; Invoke-ServerNative "$O\win-$($f[0])-$n" $f[1] ($f[2] -split ' ') } }
+      foreach ($n in 1..$Rounds) { foreach ($c in $SERVER_CASES) { $f = $c -split '\|'; Invoke-ServerNative "$O\win-$($f[0])-$n" $f[1] ($f[2] -split ' ') } }
     }
     'server-container' {
       $O = Join-Path $W 'download-server\out'
-      foreach ($n in 1..3) { foreach ($c in $SERVER_CASES) { $f = $c -split '\|'; Invoke-ServerContainer "$O\win-c-$($f[0])-$n" $f[1] ($f[2] -split ' ') "c-$($f[0])-$n" } }
+      foreach ($n in 1..$Rounds) { foreach ($c in $SERVER_CASES) { $f = $c -split '\|'; Invoke-ServerContainer "$O\win-c-$($f[0])-$n" $f[1] ($f[2] -split ' ') "c-$($f[0])-$n" } }
     }
     'server-gctrace' {
       $O = Join-Path $W 'download-server\out'
@@ -404,6 +406,11 @@ foreach ($p in $Part) {
       Invoke-ServerNative (Join-Path $S "win-smoke-deno-gctrace-fetch-ab-64m-rerun") 'deno-gctrace' @('variant=fetch-ab', 'size=64m')
       Invoke-ServerNative (Join-Path $S "win-smoke-deno-fetch-gz-reader-rerun") 'deno' @('variant=fetch-gz-reader')
       Write-PassLog "env after the runs: DENO_TOKIO_EVENT_INTERVAL set=$(Test-Path Env:DENO_TOKIO_EVENT_INTERVAL), BUN_JSC_logGC set=$(Test-Path Env:BUN_JSC_logGC), DLB_CASE set=$(Test-Path Env:DLB_CASE)"
+    }
+    'smoke-rounds' {
+      # check of -Rounds (2026-12-04): one download-server case, runs 1..$Rounds, outputs in windows/smoke/
+      $S = Join-Path $W 'smoke'; $f = $SERVER_CASES[0] -split '\|'
+      foreach ($n in 1..$Rounds) { Invoke-ServerNative (Join-Path $S "win-smoke-rounds-$($f[0])-$n") $f[1] ($f[2] -split ' ') }
     }
     'smoke-sampler' {
       # re-check after the thread-sampler.ps1 fix: the smoke's sampler files had samples but no sampler-summary line
