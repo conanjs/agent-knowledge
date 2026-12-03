@@ -4,6 +4,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-183 dotnet: HttpClient slow-DNS run in a Windows container, after reinstalling Docker Desktop for all users
+- status: done
+- next: Deferred by V on 2026-12-03 until V is at the machine: the all-users Docker Desktop installer needs an elevation (UAC) prompt, per docs.docker.com/desktop/setup/install/windows-install/. When V is ready: save the image list and check volumes, uninstall the per-user Docker Desktop (destroys local images and volumes), install for all users (V clicks UAC and Docker's licence), re-pull the lab images, switch to Windows containers, build research/dotnet/httpclient-dns-lab/src on a .NET 10 Windows image with dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, update How it works 14-15 and the learning-path row, switch back to Linux containers
+- waiting-on: V at the machine (UAC for the all-users installer)
+- from: 2026-12-03
+- updated: 2026-12-03
+- closed: 2026-12-03 · Done 2026-12-03 (7c71c63): Docker Desktop 4.96.3 reinstalled for all users (--always-run-service, V clicked UAC, logged out and accepted the licence); the DNS probe ran twice in Windows containers (aspnet:10.0.12-nanoserver-ltsc2025, Hyper-V isolation) on a nat network with disable_gatewaydns and --dns at dnsd: every outcome matches native Windows, no AAAA queries in the container (link-local IPv6 only); httpclient-and-ihttpclientfactory.md How it works 14-15 (Verified 139 -> 148) and the learning-path row updated. Not run: Docker's gateway resolver, process isolation, Server Core
+
 ### T-172 NestJS docs: run the rest of @nestjs/locks and @nestjs/outbox in the reliability lab
 - status: done
 - next: Extend research/nestjs/reliability-lab-2026-12-03 (two instances, shared PostgreSQL and Redis, counts not timings): @WithoutOverlapping(), a fenced write that checks LocksContext.fencingToken after a lease is lost, the outbox local transport with @OnOutboxMessage(), and retry and dead-letter handling; add the results to knowledge/nestjs/concurrency/choosing-a-concurrency-guard.md and replicas-and-scheduled-jobs.md without erasing (the T-73 run of 2026-12-03 covered locks, idempotency and outbox publish only)
