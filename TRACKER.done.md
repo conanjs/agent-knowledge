@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-53 V8, Node.js and Chrome labs: run the matrix on Windows
+- status: done
+- next: Node.js part DONE on 2026-12-02 (branch kb/windows-js; Windows 11 x64, Intel i7-10750H; Node.js 22.23.4, 24.22.1, 25.7.0): column W in the six docs' matrices; Windows findings (scripts as printed fail on Windows: self re-run path, /tmp/, CR-LF and 0x-less addresses; V8 trace order lost in a pipe); process.memoryUsage() on Windows (rss falls only after the timer turn); the threadpool script; startup timings; the pointer-compression case in GitHub Desktop 3.6.10's signed Electron 44.9.1 (the npm Electron 45.6.0 is unsigned and Smart App Control blocks it); see the compiler deep dive section 6.5. Chrome part DONE on 2026-12-02 (branch kb/windows-chrome): every case of section 6.2 run on Windows 11 Pro 10.0.26300 x64 with Chrome 158.0.8127.37, 64 runs, recorded in knowledge/js-runtime/v8-compiler-pipeline-deep-dive.md section 6.2, bullet 'Chrome 158 on Windows 11 x64' (hidden tab, minimized and covered window: Maglev code as on macOS, renderer in IDLE_PRIORITY_CLASS with EcoQoS on; but TurboFan code in a hidden tab ran at front-tab speed and later batches did not slow). Electron part DONE natively on 2026-12-03 (branch kb/windows-t53-electron; Windows 11 x64, Smart App Control already off; no security setting changed by the run): the npm Electron 45.6.0 (not Authenticode-signed; Node.js 24.23.0 API, V8 15.6.75.63; default fuses, RunAsNode on) run as Node with ELECTRON_RUN_AS_NODE=1 on every script of the six docs that prints no timing, compared with E7 (Electron 43.7.7 on macOS) and with GitHub Desktop's Electron 44.9.1; recorded as E7w in the compiler, object and memory deep dives (section 6.5) and in the Lookup notes of the engine, language and Node.js runtime catalogs; outputs kept with the lab (out/electron-45.6.0); timing scripts not run (other jobs shared the machine). LEFT: arm64 Windows if one is at hand
+- from: 2026-11-27
+- updated: 2026-12-03
+- closed: 2026-12-03 · Electron part done natively 2026-12-03 with npm Electron 45.6.0 (E7w); arm64 Windows dropped by V on 2026-12-03 (no lab machine runs it). Timing scripts on E7w go to the quiet wave
+
 ### T-104 Cloud Storage copy preconditions: re-run the live test
 - status: dropped
 - next: With credentials for a versioned development bucket, re-run the guarded and built-in copy sequence of knowledge/gcp/storage-copy-preconditions.md on @google-cloud/storage 5.20.5 and on 6.4.0 or later (the doc's 6.4.0 claim is from source only); record versions and results without bucket or identity identifiers
