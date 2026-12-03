@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-172 NestJS docs: run the rest of @nestjs/locks and @nestjs/outbox in the reliability lab
+- status: done
+- next: Extend research/nestjs/reliability-lab-2026-12-03 (two instances, shared PostgreSQL and Redis, counts not timings): @WithoutOverlapping(), a fenced write that checks LocksContext.fencingToken after a lease is lost, the outbox local transport with @OnOutboxMessage(), and retry and dead-letter handling; add the results to knowledge/nestjs/concurrency/choosing-a-concurrency-guard.md and replicas-and-scheduled-jobs.md without erasing (the T-73 run of 2026-12-03 covered locks, idempotency and outbox publish only)
+- from: 2026-12-03
+- closed: 2026-12-03 · Ran on 2026-12-03 (b9db736), two runs each, counts only, local images: @WithoutOverlapping with a shared store 4 runs of 38 calls (max 1 at once; in-memory store 7-8, max 2); a frozen holder's unfenced write restored in_stock 12, the fenced write was refused (affected 0), signal.throwIfAborted stopped it with LockLostError; outbox local transport 40 of 40 per consumer, exhausted after 5 attempts, NonRetryable and retryIf rejected at attempt 1, a topic with no handler dead-lettered (outbox.md says retried). choosing-a-concurrency-guard.md (Verified 60 -> 78) and replicas-and-scheduled-jobs.md (48 -> 58)
+
 ### T-185 dotnet processes doc: Windows run of proc.cs (arguments and redirection)
 - status: done
 - priority: low
