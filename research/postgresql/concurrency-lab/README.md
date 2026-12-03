@@ -163,7 +163,44 @@ The same scripts, unchanged, against PostgreSQL servers running natively on Wind
 
 Apart from these rows, every result, SQLSTATE, deadlock victim and `pg_locks` row matched. Against arm64, the same eight scenarios differ (29 blocks: 19.0's deadlock count, 2, is the same as on arm64), plus the 12 `DROP ... IF EXISTS` notices described above.
 
-The counts in the first two rows depend on scheduling, and the machine was loaded, so they are observations, not measurements, and are not compared with the ranges the docs give. The `ECONNRESET` lines are not timing counts, but they were seen only on one machine, with one client library; why the `25P03` message was lost once on 16.13 was not investigated.
+The counts in the first two rows depend on scheduling, and the machine was loaded, so they are observations, not measurements, and are not compared with the ranges the docs give. The `ECONNRESET` lines are not timing counts, but they were seen only on one machine, with one client library; why the `25P03` message was lost once on 16.13 was not investigated in this run. The follow-up of 2026-12-03 (next section) found the cause.
+
+## Connection resets on native Windows (2026-12-03)
+
+Why node-postgres reports `ECONNRESET` after a session-ending `FATAL` against a Windows server, and why the `FATAL` itself can be lost. The explanation, with its sources, is in `knowledge/postgresql/transactions-and-isolation-deep-dive.md` §3.7 ([^lab-reset]); this section says what ran and how to rerun it. Everything is in `windows-reset/`.
+
+| File | What it does |
+|---|---|
+| `probe.mjs` | One connection per run; logs every event of the raw socket (`data` with the message types and SQLSTATEs in it, `end` for a received FIN, `sock-error`, `close`) and of the `pg` client, with milliseconds since the timeout was armed. Scenarios: `stmt` (`statement_timeout`, then `client.end()`), `idle` (`idle_in_transaction_session_timeout`), `idle-busy` (the same with the event loop blocked for 1.5 s from just before the timeout fires), `session` (`idle_session_timeout`), `terminate` (`pg_terminate_backend()` from a second session), `txn` (`transaction_timeout`, 17 and later). `--debug-log` sets `log_min_messages = debug3` and `log_disconnections = on` for the probe's session |
+| `servers.ps1` | Native servers from EDB's Windows x64 zips: 16.13, 17.12, 18.3, 18.7 and 19.0 on ports 56416, 56417, 56418, 56487 and 56419, made and started as in the Windows re-run above |
+| `linux-compare.sh` | The probe against the `postgres` images of the same five versions: from a `node:24.22.1-bookworm-slim` container sharing the server's network, and from the host through the published port |
+| `close_modes.py` | Without PostgreSQL: a child process sends 24 bytes, then exits with the socket open, or after `close()`, `shutdown(SHUT_WR)` or a zero-timeout `SO_LINGER` close; the client reads at once or only 300 ms after the child exited |
+
+| Run (2026-12-03 UTC) | Output |
+|---|---|
+| Windows 11 x64 native (Smart App Control off), Node.js 24.22.1, pg 8.22.0: every scenario once with `--debug-log` on all five versions, 01:35–01:36 | `out/win-native-detail.txt`; server logs `out/win-serverlog-<version>.txt` (the 16.13 log starts with one trial pass at 01:30) |
+| The same: `idle`, `idle-busy` and `txn`, 20 runs per version, 01:36–01:43 | `out/win-native-repeat.txt` |
+| `close_modes.py`, 10 runs per mode pair, Python 3.15.2 native (01:43) and in `python@sha256:63bb298d…` (01:44) | `out/close-modes-win64.txt`, `out/close-modes-linux.txt` |
+| `linux-compare.sh` under Git Bash, Docker Desktop 29.9.2 linux/amd64, 01:46–01:50 | `out/linux-compare.txt`; server logs `out/linux-serverlog-<version>.txt` |
+
+Results, as counts of runs:
+
+| Case | Windows server, Windows client | Linux container, Linux client | Linux container, Windows host client |
+|---|---|---|---|
+| `idle` | 105 of 105: `25P03`, then `ECONNRESET` | 30 of 30: `25P03`, then end of stream | 5 of 5: `25P03`, then end of stream |
+| `idle-busy` | 105 of 105: only `ECONNRESET` | 30 of 30: `25P03`, then end of stream | 5 of 5: `25P03`, then end of stream |
+| `txn` | 84 of 84: `25P04`, then `ECONNRESET` | 24 of 24: `25P04`, then end of stream | not run |
+| `session`, `terminate` | 5 of 5 each: `57P05` or `57P01`, then `ECONNRESET` | 5 of 5 each: the `FATAL`, then end of stream | `terminate` 5 of 5: `57P01`, then end of stream |
+| `stmt` | 5 of 5: `57014`, the session answered `SELECT 1`; `client.end()` then ended in `ECONNRESET` | 5 of 5: the same, `client.end()` ended in end of stream | 5 of 5: as on Linux |
+
+| `close_modes.py` (10 runs each) | Windows | Linux |
+|---|---|---|
+| exit with the socket open, client reads at once | 24 bytes, then reset (10054) | 24 bytes, then end of stream |
+| exit with the socket open, client reads late | 0 bytes, then reset (10054) | 24 bytes, then end of stream |
+| `close()` or `shutdown(SHUT_WR)`, then exit | 24 bytes, then end of stream | 24 bytes, then end of stream |
+| zero-timeout `SO_LINGER` close, client reads late | 0 bytes, then reset (10054) | 24 bytes, then reset (104) |
+
+To rerun: `npm install` in this folder (gives pg 8.22.0), then from `windows-reset/`, in PowerShell `.\servers.ps1 init -PgRoot <zips> -Work <dir>` and `start`, `node probe.mjs 127.0.0.1 56416 win-16.13 stmt,idle,idle-busy,session,terminate,txn 1 --debug-log`, `.\servers.ps1 stop ...`; `bash linux-compare.sh`; `python -I close_modes.py 10` natively and in a Linux container. The machine was loaded by other jobs; the counts are outcomes, not timings.
 
 The server logs, cut to each version's `locks.mjs` run, are `out-win64/serverlog-locks-<version>.txt`. As in both container runs, the `log_lock_failures` line (`LOG: process ... could not obtain ShareLock on transaction ...`) appears on 18.3 and 19.0 and not on 16.13 or 17.12, and each version logged the same number of `could not obtain lock`, `deadlock detected` and `still waiting` lines as on x86-64.
 

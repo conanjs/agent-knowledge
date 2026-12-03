@@ -1,0 +1,160 @@
+********************************************************************************
+WARNING: POSTGRES_HOST_AUTH_METHOD has been set to "trust". This will allow
+         anyone with access to the Postgres port to access your database without
+         a password, even if POSTGRES_PASSWORD is set. See PostgreSQL
+         documentation about "trust":
+         https://www.postgresql.org/docs/current/auth-trust.html
+         In Docker's default configuration, this is effectively any other
+         container on the same system.
+
+         It is not recommended to use POSTGRES_HOST_AUTH_METHOD=trust. Replace
+         it with "-e POSTGRES_PASSWORD=password" instead to set a password in
+         "docker run".
+********************************************************************************
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "en_US.utf8".
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+fixing permissions on existing directory /var/lib/postgresql/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+syncing data to disk ... ok
+
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /var/lib/postgresql/data -l logfile start
+
+waiting for server to start....2026-12-03 01:46:53.888 UTC [48] LOG:  starting PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-03 01:46:53.892 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-03 01:46:53.903 UTC [51] LOG:  database system was shut down at 2026-12-03 01:46:53 UTC
+2026-12-03 01:46:53.913 UTC [48] LOG:  database system is ready to accept connections
+ done
+server started
+
+/usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+
+2026-12-03 01:46:54.042 UTC [48] LOG:  received fast shutdown request
+waiting for server to shut down....2026-12-03 01:46:54.046 UTC [48] LOG:  aborting any active transactions
+2026-12-03 01:46:54.049 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+2026-12-03 01:46:54.049 UTC [49] LOG:  shutting down
+2026-12-03 01:46:54.052 UTC [49] LOG:  checkpoint starting: shutdown immediate
+2026-12-03 01:46:54.076 UTC [49] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.007 s, sync=0.003 s, total=0.027 s; sync files=2, longest=0.002 s, average=0.002 s; distance=0 kB, estimate=0 kB; lsn=0/15016F0, redo lsn=0/15016F0
+2026-12-03 01:46:54.084 UTC [48] LOG:  database system is shut down
+ done
+server stopped
+
+PostgreSQL init process complete; ready for start up.
+
+2026-12-03 01:46:54.205 UTC [1] LOG:  starting PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-03 01:46:54.206 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-03 01:46:54.206 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-03 01:46:54.215 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-03 01:46:54.227 UTC [62] LOG:  database system was shut down at 2026-12-03 01:46:54 UTC
+2026-12-03 01:46:54.239 UTC [1] LOG:  database system is ready to accept connections
+2026-12-03 01:46:57.594 UTC [66] DEBUG:  shmem_exit(0): 4 before_shmem_exit callbacks to make
+2026-12-03 01:46:57.594 UTC [66] DEBUG:  shmem_exit(0): 6 on_shmem_exit callbacks to make
+2026-12-03 01:46:57.594 UTC [66] DEBUG:  proc_exit(0): 3 callbacks to make
+2026-12-03 01:46:57.594 UTC [66] LOG:  disconnection: session time: 0:00:00.023 user=postgres database=postgres host=127.0.0.1 port=48108
+2026-12-03 01:46:57.594 UTC [66] DEBUG:  exit(0)
+2026-12-03 01:46:57.594 UTC [66] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2026-12-03 01:46:57.594 UTC [66] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2026-12-03 01:46:57.594 UTC [66] DEBUG:  proc_exit(-1): 0 callbacks to make
+2026-12-03 01:46:57.929 UTC [67] ERROR:  canceling statement due to statement timeout
+2026-12-03 01:46:57.929 UTC [67] STATEMENT:  SELECT pg_sleep(1)
+2026-12-03 01:46:57.932 UTC [67] DEBUG:  shmem_exit(0): 4 before_shmem_exit callbacks to make
+2026-12-03 01:46:57.933 UTC [67] DEBUG:  shmem_exit(0): 6 on_shmem_exit callbacks to make
+2026-12-03 01:46:57.933 UTC [67] DEBUG:  proc_exit(0): 3 callbacks to make
+2026-12-03 01:46:57.933 UTC [67] LOG:  disconnection: session time: 0:00:00.311 user=postgres database=postgres host=127.0.0.1 port=48124
+2026-12-03 01:46:57.933 UTC [67] DEBUG:  exit(0)
+2026-12-03 01:46:57.933 UTC [67] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2026-12-03 01:46:57.933 UTC [67] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2026-12-03 01:46:57.933 UTC [67] DEBUG:  proc_exit(-1): 0 callbacks to make
+2026-12-03 01:46:58.649 UTC [68] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:46:58.649 UTC [68] DEBUG:  shmem_exit(1): 4 before_shmem_exit callbacks to make
+2026-12-03 01:46:58.649 UTC [68] DEBUG:  shmem_exit(1): 6 on_shmem_exit callbacks to make
+2026-12-03 01:46:58.649 UTC [68] DEBUG:  proc_exit(1): 3 callbacks to make
+2026-12-03 01:46:58.649 UTC [68] LOG:  disconnection: session time: 0:00:00.508 user=postgres database=postgres host=127.0.0.1 port=48140
+2026-12-03 01:46:58.649 UTC [68] DEBUG:  exit(1)
+2026-12-03 01:46:58.649 UTC [68] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2026-12-03 01:46:58.649 UTC [68] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2026-12-03 01:46:58.649 UTC [68] DEBUG:  proc_exit(-1): 0 callbacks to make
+2026-12-03 01:47:00.161 UTC [69] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:47:00.161 UTC [69] DEBUG:  shmem_exit(1): 4 before_shmem_exit callbacks to make
+2026-12-03 01:47:00.161 UTC [69] DEBUG:  shmem_exit(1): 6 on_shmem_exit callbacks to make
+2026-12-03 01:47:00.161 UTC [69] DEBUG:  proc_exit(1): 3 callbacks to make
+2026-12-03 01:47:00.161 UTC [69] LOG:  disconnection: session time: 0:00:00.508 user=postgres database=postgres host=127.0.0.1 port=48156
+2026-12-03 01:47:00.161 UTC [69] DEBUG:  exit(1)
+2026-12-03 01:47:00.161 UTC [69] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2026-12-03 01:47:00.161 UTC [69] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2026-12-03 01:47:00.161 UTC [69] DEBUG:  proc_exit(-1): 0 callbacks to make
+2026-12-03 01:47:02.170 UTC [70] FATAL:  terminating connection due to idle-session timeout
+2026-12-03 01:47:02.170 UTC [70] DEBUG:  shmem_exit(1): 4 before_shmem_exit callbacks to make
+2026-12-03 01:47:02.170 UTC [70] DEBUG:  shmem_exit(1): 6 on_shmem_exit callbacks to make
+2026-12-03 01:47:02.170 UTC [70] DEBUG:  proc_exit(1): 3 callbacks to make
+2026-12-03 01:47:02.170 UTC [70] LOG:  disconnection: session time: 0:00:00.503 user=postgres database=postgres host=127.0.0.1 port=48168
+2026-12-03 01:47:02.170 UTC [70] DEBUG:  exit(1)
+2026-12-03 01:47:02.170 UTC [70] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2026-12-03 01:47:02.170 UTC [70] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2026-12-03 01:47:02.170 UTC [70] DEBUG:  proc_exit(-1): 0 callbacks to make
+2026-12-03 01:47:03.184 UTC [72] DEBUG:  parse <unnamed>: SELECT pg_terminate_backend($1)
+2026-12-03 01:47:03.185 UTC [72] DEBUG:  bind <unnamed> to <unnamed>
+2026-12-03 01:47:03.186 UTC [71] FATAL:  terminating connection due to administrator command
+2026-12-03 01:47:03.186 UTC [71] DEBUG:  shmem_exit(1): 4 before_shmem_exit callbacks to make
+2026-12-03 01:47:03.186 UTC [71] DEBUG:  shmem_exit(1): 6 on_shmem_exit callbacks to make
+2026-12-03 01:47:03.186 UTC [71] DEBUG:  proc_exit(1): 3 callbacks to make
+2026-12-03 01:47:03.186 UTC [71] LOG:  disconnection: session time: 0:00:00.012 user=postgres database=postgres host=127.0.0.1 port=48174
+2026-12-03 01:47:03.186 UTC [71] DEBUG:  exit(1)
+2026-12-03 01:47:03.186 UTC [71] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2026-12-03 01:47:03.186 UTC [71] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2026-12-03 01:47:03.186 UTC [71] DEBUG:  proc_exit(-1): 0 callbacks to make
+2026-12-03 01:47:03.186 UTC [72] DEBUG:  shmem_exit(0): 4 before_shmem_exit callbacks to make
+2026-12-03 01:47:03.186 UTC [72] DEBUG:  shmem_exit(0): 6 on_shmem_exit callbacks to make
+2026-12-03 01:47:03.186 UTC [72] DEBUG:  proc_exit(0): 3 callbacks to make
+2026-12-03 01:47:03.186 UTC [72] LOG:  disconnection: session time: 0:00:00.008 user=postgres database=postgres host=127.0.0.1 port=48182
+2026-12-03 01:47:03.186 UTC [72] DEBUG:  exit(0)
+2026-12-03 01:47:03.186 UTC [72] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2026-12-03 01:47:03.186 UTC [72] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2026-12-03 01:47:03.186 UTC [72] DEBUG:  proc_exit(-1): 0 callbacks to make
+2026-12-03 01:47:04.696 UTC [73] FATAL:  terminating connection due to transaction timeout
+2026-12-03 01:47:04.697 UTC [73] DEBUG:  shmem_exit(1): 4 before_shmem_exit callbacks to make
+2026-12-03 01:47:04.697 UTC [73] DEBUG:  shmem_exit(1): 6 on_shmem_exit callbacks to make
+2026-12-03 01:47:04.697 UTC [73] DEBUG:  proc_exit(1): 3 callbacks to make
+2026-12-03 01:47:04.697 UTC [73] LOG:  disconnection: session time: 0:00:00.504 user=postgres database=postgres host=127.0.0.1 port=48192
+2026-12-03 01:47:04.697 UTC [73] DEBUG:  exit(1)
+2026-12-03 01:47:04.697 UTC [73] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2026-12-03 01:47:04.697 UTC [73] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2026-12-03 01:47:04.697 UTC [73] DEBUG:  proc_exit(-1): 0 callbacks to make
+2026-12-03 01:47:08.837 UTC [75] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:47:10.347 UTC [76] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:47:11.854 UTC [77] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:47:13.359 UTC [78] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:47:14.868 UTC [79] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:47:16.376 UTC [80] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:47:18.383 UTC [81] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:47:20.391 UTC [82] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:47:22.403 UTC [83] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:47:24.410 UTC [84] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:47:26.417 UTC [86] FATAL:  terminating connection due to transaction timeout
+2026-12-03 01:47:27.925 UTC [87] FATAL:  terminating connection due to transaction timeout
+2026-12-03 01:47:29.434 UTC [88] FATAL:  terminating connection due to transaction timeout
+2026-12-03 01:47:30.941 UTC [89] FATAL:  terminating connection due to transaction timeout
+2026-12-03 01:47:32.455 UTC [90] FATAL:  terminating connection due to transaction timeout
+2026-12-03 01:47:35.231 UTC [92] ERROR:  canceling statement due to statement timeout
+2026-12-03 01:47:35.231 UTC [92] STATEMENT:  SELECT pg_sleep(1)
+2026-12-03 01:47:35.955 UTC [93] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:47:37.477 UTC [94] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:47:39.005 UTC [95] FATAL:  terminating connection due to administrator command

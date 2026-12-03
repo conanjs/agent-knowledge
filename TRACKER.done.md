@@ -170,6 +170,19 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: Write knowledge/python/tooling/logging-configuration.md (how-to). Gap: The tooling doc covers only the basics of logging (levels, basicConfig, defaults). Production services need more than that: dictConfig, handlers that do not block (QueueHandler and QueueListener), adding context with LoggerAdapter, filters and contextvars, logging safely from several processes, file rotation, structured or JSON logging, and the cookbook's 'patterns to avoid' (for example, adding a handler other than NullHandler inside a library). The KB mentions dictConfig only 3 times and QueueHandler not at all. Next: Read the Logging HOWTO, the Logging Cookbook (dictConfig, QueueHandler, the contextvars and multiprocessing sections, structured logging, 'Patterns to avoid') and the logging.config reference. Lab on CPython 3.15.2 (and python3.15t): load a dictConfig with a QueueHandler (the 3.12+ 'listener' key) and check that it does not block; send ProcessPoolExecutor workers' output to one file through a queue; attach a request ID with a contextvars filter in asyncio tasks; show what goes wrong when two handlers rotate the same file. Sources opened in the 2026-12-02 topic survey: https://docs.python.org/3/howto/logging-cookbook.html
 - from: 2026-12-02
 - closed: 2026-12-03 · Done 2026-12-03: knowledge/python/tooling/logging-configuration.md (how-to, verified, 101 claims); lab programs and outputs in research/python/logging-lab/ (Windows 11 x64 native, CPython 3.15.2 default and free-threaded builds; python:3.15.2-slim container); Python index, tooling index and learning path updated.
+### T-156 Java lab scripts: make run.sh and bench.sh work under Git Bash on Windows
+- status: done
+- priority: low
+- next: Convert paths with `cygpath -m`, or pass the Docker mounts unconverted with `MSYS_NO_PATHCONV=1`; Git Bash's curl cannot write to the mktemp `/tmp` path.
+- from: 2026-12-03
+- closed: 2026-12-03 · run.sh and bench.sh now detect cygpath (Git Bash, MSYS2): export MSYS_NO_PATHCONV=1 and MSYS2_ARG_CONV_EXCL='*', pass docker -v and curl -o host paths through cygpath -m. Git Bash 2026-12-03: run.sh all exit 0 (45 PASS), bench.sh -f 1 -wi 0 -i 1 -r 100ms exit 0. Recorded in knowledge/java/service-lab.md.
+
+### T-157 PostgreSQL on Windows: node-postgres reports ECONNRESET after server-side timeouts
+- status: done
+- priority: normal
+- next: Find why, and why once 25P03 never arrived on 16.13. Check how Windows PostgreSQL closes the socket.
+- from: 2026-12-03
+- closed: 2026-12-03 · Root cause found (2026-12-03): the backend leaves its socket open until exit (pqcomm.c socket_close, same 16.13-19.0); Windows closes it abortively (RST) at process exit; on Windows an RST also discards received-but-unread data, and Node's libuv reads only when its loop thread runs, so a late loop loses the FATAL. Reproduced 105/105 with a blocked loop; Linux containers give FIN. Recorded in knowledge/postgresql/transactions-and-isolation-deep-dive.md section 3.7 and concurrency-lab/windows-reset/.
 
 ### T-19 dotnet: run the Windows-only checks
 - status: done
