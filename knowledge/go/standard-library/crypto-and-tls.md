@@ -5,7 +5,7 @@ topic: go/standard-library
 status: verified
 applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-12-01, linux/arm64 in the golang:1.27.4 image", "crypto/mlkem, crypto/hkdf, crypto/pbkdf2, crypto/sha3, cipher.NewGCMWithRandomNonce, GOFIPS140 and the fips140 GODEBUG: Go ≥ 1.24", "X25519MLKEM768 on by default: Go ≥ 1.24; SecP256r1MLKEM768 and SecP384r1MLKEM1024 on by default: Go ≥ 1.26; tls.MLKEM1024 (opt-in only) and crypto/mldsa: Go ≥ 1.27", "golang.org/x/crypto v0.59.0", "review re-run 2026-12-02: golang:1.27.4, linux/amd64 container on an Intel i7-10750H, shared host; ClientHello contents only", "follow-up run of 2026-12-02: Windows 11 x64 native, Go 1.27.4; ML-KEM-1024 handshakes and ML-DSA only"]
 last-verified: 2026-12-02
-last-updated: 2026-12-02
+last-updated: 2026-12-03
 tags: [go, golang, crypto, tls, aes-gcm, aead, nonce, argon2id, password-hashing, hkdf, pbkdf2, sha3, ml-kem, post-quantum, x509, root-certificates, fips-140-3]
 ranked-sources: true
 ---
@@ -153,6 +153,7 @@ cs := resp.TLS                                       // *tls.ConnectionState
 - [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) — OWASP, living. Rank 3. Backs: Problem (fast hashes allow many guesses quickly); How it works (password hashing parameters); Edge cases; Trade-offs. [^owasp-pw]
 
 ## Related
+- `go/standard-library/cryptography-and-tls.md` — the step-by-step how-to: exact calls, TLS server, client and mutual-TLS setups, root sets on Windows and Linux, error messages.
 - `go/best-practices/security.md` — the practices, with checks.
 - `go/standard-library/random-numbers-and-uuids.md` — `crypto/rand`.
 - `go/standard-library/net-http.md` — servers and clients that use TLS.

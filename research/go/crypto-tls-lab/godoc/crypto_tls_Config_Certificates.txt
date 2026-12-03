@@ -1,0 +1,18 @@
+package tls // import "crypto/tls"
+
+type Config struct {
+    // Certificates contains one or more certificate chains to present to the other
+    // side of the connection. The first certificate compatible with the peer's
+    // requirements is selected automatically.
+    // 
+    // Server configurations must set one of Certificates, GetCertificate or
+    // GetConfigForClient. Clients doing client-authentication may set either
+    // Certificates or GetClientCertificate.
+    // 
+    // Note: if there are multiple Certificates, and they don't have the optional
+    // field Leaf set, certificate selection will incur a significant per-handshake
+    // performance cost.
+    Certificates []Certificate
+
+    // ... other fields elided ...
+}

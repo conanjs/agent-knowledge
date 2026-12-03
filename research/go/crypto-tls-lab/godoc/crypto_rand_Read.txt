@@ -1,0 +1,10 @@
+package rand // import "crypto/rand"
+
+func Read(b []byte) (n int, err error)
+    Read fills b with cryptographically secure random bytes. It never returns an
+    error, and always fills b entirely.
+
+    Read calls io.ReadFull on Reader and crashes the program irrecoverably if
+    an error is returned. The default Reader uses operating system APIs that are
+    documented to never return an error on all but legacy Linux systems.
+
