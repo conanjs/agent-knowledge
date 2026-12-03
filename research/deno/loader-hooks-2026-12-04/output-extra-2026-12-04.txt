@@ -1,0 +1,34 @@
+## c1: resolve hook aliasing a bare name reached through dynamic import()
+$ deno run --import ./loader.mjs main-dynamic.mjs
+error: Uncaught (in promise) TypeError: Requires read access to "/w/c1/greeting-impl.mjs", run again with the --allow-read flag
+const { hello } = await import("greeting");
+                  ^
+    at async file:///w/c1/main-dynamic.mjs:1:19
+[exit 1]
+
+## c1map: bare name declared in deno.json imports, then re-pointed by the resolve hook (static import)
+$ deno run --import ./loader.mjs main.mjs
+[resolve] greeting
+hello, V (from greeting-impl.mjs)
+[exit 0]
+
+## c1map: same without the loader
+$ deno run main.mjs
+hello, V (from greeting-placeholder.mjs)
+[exit 0]
+
+## c6: does module.register() actually run async hooks?
+$ deno run --allow-read main-register-works.mjs
+import failed: TypeError - Unsupported scheme "virtual" for module "virtual:async". Supported schemes:
+[exit 0]
+
+## c1: dynamic import() again, with --allow-read
+$ deno run --allow-read --import ./loader.mjs main-dynamic.mjs
+hello, V (from greeting-impl.mjs)
+[exit 0]
+
+## c6: Module.register (the class property) and the default export
+$ deno eval import m, { Module } from "node:module"; console.log(typeof Module.register, typeof m.register, typeof m.registerHooks)
+undefined undefined function
+[exit 0]
+

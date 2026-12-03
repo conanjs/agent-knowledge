@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: deno
-last-updated: 2026-11-24
+last-updated: 2026-12-04
 ---
 
 # Deno, the runtime
