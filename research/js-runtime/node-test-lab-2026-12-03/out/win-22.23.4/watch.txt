@@ -1,0 +1,50 @@
+node:test lab, case output
+node under test: v22.23.4 win32 x64
+os: Windows_NT 10.0.26300 x64
+run at (UTC): 2026-12-03T01:44
+case: watch
+
+$ node --test --watch --test-reporter=./lines-reporter.mjs    # watch mode; the driver edits math.mjs after the first run, then other.test.mjs, then stops the process
+exit: null signal SIGTERM (stopped by the driver)
+--- stdout
+pass math.test: double(2)
+pass other.test: independent of math.mjs
+event test:watch:drained
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+[driver] appended a comment to math.mjs
+pass math.test: double(2)
+event test:watch:drained
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+[driver] appended a comment to other.test.mjs
+pass other.test: independent of math.mjs
+event test:watch:drained
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+summary: math.test passes=2 other.test passes=2
+
+$ node --test --watch --test-randomize --test-reporter=./lines-reporter.mjs    # watch plus randomize
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-randomize

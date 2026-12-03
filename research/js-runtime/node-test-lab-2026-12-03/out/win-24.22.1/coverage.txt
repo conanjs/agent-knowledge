@@ -1,0 +1,223 @@
+node:test lab, case output
+node under test: v24.22.1 win32 x64
+os: Windows_NT 10.0.26300 x64
+run at (UTC): 2026-12-03T01:45
+case: coverage
+
+$ node --test --experimental-test-coverage --test-reporter=spec
+exit: 0
+--- stdout
+✔ add (<ms>)
+✔ sign of a positive number (<ms>)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms <ms>
+ℹ start of coverage report
+ℹ ----------------------------------------------------------
+ℹ file      | line % | branch % | funcs % | uncovered lines
+ℹ ----------------------------------------------------------
+ℹ src       |        |          |         | 
+ℹ  math.mjs |  77.78 |    75.00 |   75.00 | 7-8 12-13
+ℹ ----------------------------------------------------------
+ℹ all files |  77.78 |    75.00 |   75.00 | 
+ℹ ----------------------------------------------------------
+ℹ end of coverage report
+--- stderr
+
+$ node --test --experimental-test-coverage --test-reporter=spec --test-coverage-lines=100
+exit: 1
+--- stdout
+✔ add (<ms>)
+✔ sign of a positive number (<ms>)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms <ms>
+ℹ Error: 77.78% line coverage does not meet threshold of 100%.
+ℹ start of coverage report
+ℹ ----------------------------------------------------------
+ℹ file      | line % | branch % | funcs % | uncovered lines
+ℹ ----------------------------------------------------------
+ℹ src       |        |          |         | 
+ℹ  math.mjs |  77.78 |    75.00 |   75.00 | 7-8 12-13
+ℹ ----------------------------------------------------------
+ℹ all files |  77.78 |    75.00 |   75.00 | 
+ℹ ----------------------------------------------------------
+ℹ end of coverage report
+--- stderr
+
+$ node --test --experimental-test-coverage --test-reporter=spec --test-coverage-lines=60 --test-coverage-branches=60 --test-coverage-functions=60
+exit: 0
+--- stdout
+✔ add (<ms>)
+✔ sign of a positive number (<ms>)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms <ms>
+ℹ start of coverage report
+ℹ ----------------------------------------------------------
+ℹ file      | line % | branch % | funcs % | uncovered lines
+ℹ ----------------------------------------------------------
+ℹ src       |        |          |         | 
+ℹ  math.mjs |  77.78 |    75.00 |   75.00 | 7-8 12-13
+ℹ ----------------------------------------------------------
+ℹ all files |  77.78 |    75.00 |   75.00 | 
+ℹ ----------------------------------------------------------
+ℹ end of coverage report
+--- stderr
+
+$ node --test --test-reporter=spec --test-coverage-lines=100    # threshold without --experimental-test-coverage
+exit: 0
+--- stdout
+✔ add (<ms>)
+✔ sign of a positive number (<ms>)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms <ms>
+--- stderr
+
+$ node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=lcov.info
+exit: 0
+--- stdout
+--- stderr
+--- lcov.info
+TN:
+SF:src\math.mjs
+FN:1,add
+FN:5,sign
+FN:11,unused
+FN:16,ignored
+FNDA:1,add
+FNDA:1,sign
+FNDA:0,unused
+FNDA:0,ignored
+FNF:4
+FNH:3
+BRDA:1,0,0,1
+BRDA:1,1,0,1
+BRDA:5,2,0,1
+BRDA:6,3,0,0
+BRF:4
+BRH:3
+DA:1,1
+DA:2,1
+DA:3,1
+DA:4,1
+DA:5,1
+DA:6,1
+DA:7,0
+DA:8,0
+DA:9,1
+DA:10,1
+DA:11,1
+DA:12,0
+DA:13,0
+DA:14,1
+DA:15,1
+LH:14
+LF:18
+end_of_record
+
+$ node --test --experimental-test-coverage --test-reporter=./lines-reporter.mjs '--test-coverage-exclude=src/**'
+exit: 0
+--- stdout
+pass add
+pass sign of a positive number
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+coverage totals: lines 100.00% branches 100.00% functions 100.00%
+coverage file: <WORK>\coverage\test\math.test.mjs lines 100.00%
+--- stderr
+
+$ node --test --experimental-test-coverage --test-reporter=./lines-reporter.mjs '--test-coverage-exclude=src\**'
+exit: 0
+--- stdout
+pass add
+pass sign of a positive number
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+coverage totals: lines 100.00% branches 100.00% functions 100.00%
+coverage file: <WORK>\coverage\test\math.test.mjs lines 100.00%
+--- stderr
+
+$ node --test --experimental-test-coverage --test-reporter=./lines-reporter.mjs '--test-coverage-include=src/**'
+exit: 0
+--- stdout
+pass add
+pass sign of a positive number
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+coverage totals: lines 77.78% branches 75.00% functions 75.00%
+coverage file: <WORK>\coverage\src\math.mjs lines 77.78%
+--- stderr
+
+$ node --test --experimental-test-coverage --test-reporter=./lines-reporter.mjs '--test-coverage-include=src\**'
+exit: 0
+--- stdout
+pass add
+pass sign of a positive number
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+coverage totals: lines 77.78% branches 75.00% functions 75.00%
+coverage file: <WORK>\coverage\src\math.mjs lines 77.78%
+--- stderr
+
+$ node --test --experimental-test-coverage --test-reporter=./lines-reporter.mjs '--test-coverage-include=**/src/*.mjs'
+exit: 0
+--- stdout
+pass add
+pass sign of a positive number
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+coverage totals: lines 77.78% branches 75.00% functions 75.00%
+coverage file: <WORK>\coverage\src\math.mjs lines 77.78%
+--- stderr

@@ -1,0 +1,72 @@
+node:test lab, case output
+node under test: v25.7.0 win32 x64
+os: Windows_NT 10.0.26300 x64
+run at (UTC): 2026-12-03T01:59
+case: npmscript
+
+$ node %USERPROFILE%\AppData\Local\Programs\node-lab\25.7.0\node_modules\npm\bin\npm-cli.js run node-version    # npm run node-version
+exit: 0
+--- stdout
+
+> node-version
+> node -p process.version
+
+v25.7.0
+--- stderr
+
+$ node %USERPROFILE%\AppData\Local\Programs\node-lab\25.7.0\node_modules\npm\bin\npm-cli.js run unquoted    # npm run unquoted
+exit: 0
+--- stdout
+
+> unquoted
+> node --test --test-reporter=./lines-reporter.mjs **/*.spec.mjs
+
+pass a.spec.mjs
+pass sub/b.spec.mjs
+pass sub/deep/c.spec.mjs
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node %USERPROFILE%\AppData\Local\Programs\node-lab\25.7.0\node_modules\npm\bin\npm-cli.js run double-quoted    # npm run double-quoted
+exit: 0
+--- stdout
+
+> double-quoted
+> node --test --test-reporter=./lines-reporter.mjs "**/*.spec.mjs"
+
+pass a.spec.mjs
+pass sub/b.spec.mjs
+pass sub/deep/c.spec.mjs
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node %USERPROFILE%\AppData\Local\Programs\node-lab\25.7.0\node_modules\npm\bin\npm-cli.js run single-quoted    # npm run single-quoted
+exit: 0
+--- stdout
+
+> single-quoted
+> node --test --test-reporter=./lines-reporter.mjs '**/*.spec.mjs'
+
+# tests 0
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
