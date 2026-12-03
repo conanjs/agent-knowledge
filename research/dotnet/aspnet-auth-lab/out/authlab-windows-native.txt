@@ -1,0 +1,190 @@
+# authlab.cs | Windows 11 x64 native (Smart App Control off) | .NET SDK 10.0.401 | PowerShell 7.6.9 | 2026-12-03 01:37:42-2026-12-03 01:37:52 UTC | exit 0
+
+## 0. Environment and defaults
+.NET 10.0.12 | Microsoft Windows 10.0.26300 | X64
+Microsoft.AspNetCore.App 10.0.12
+Microsoft.AspNetCore.Authentication.JwtBearer 10.0.12
+Microsoft.IdentityModel.JsonWebTokens 8.19.2
+JwtBearerOptions: MapInboundClaims=True IncludeErrorDetails=True RequireHttpsMetadata=True UseSecurityTokenValidators=False Challenge=Bearer TokenHandlers=JsonWebTokenHandler
+TokenValidationParameters.DefaultClockSkew=00:05:00 new().ClockSkew=00:05:00 RoleClaimType=http://schemas.microsoft.com/ws/2008/06/identity/claims/role NameClaimType=http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name
+AuthorizationOptions: DefaultPolicy requirements=[DenyAnonymousAuthorizationRequirement] FallbackPolicy=null InvokeHandlersAfterFailure=True
+
+## A. Cookie and JWT bearer schemes, AddAuthentication("Cookies"), implicit middleware
+Cookie options after PostConfigure: LoginPath=/Account/Login AccessDeniedPath=/Account/AccessDenied ReturnUrlParameter=ReturnUrl ExpireTimeSpan=14.00:00:00 SlidingExpiration=True Cookie.Name=.AspNetCore.Cookies HttpOnly=True SameSite=Lax SecurePolicy=SameAsRequest
+A07 GET /login?role=user -> 200 | Set-Cookie: .AspNetCore.Cookies=<411 chars>; path=/; samesite=lax; httponly
+A01 GET /page [anon] -> 302 | Location: http://127.0.0.1:50872/Account/Login?ReturnUrl=%2Fpage
+A02 GET /api/data [anon] -> 401 | Location: http://127.0.0.1:50872/Account/Login?ReturnUrl=%2Fapi%2Fdata
+A03 GET /api/typed [anon] -> 401 | Location: http://127.0.0.1:50872/Account/Login?ReturnUrl=%2Fapi%2Ftyped
+A04 GET /api/optout [anon] -> 302 | Location: http://127.0.0.1:50872/Account/Login?ReturnUrl=%2Fapi%2Foptout
+A05 GET /page-optin [anon] -> 401 | Location: http://127.0.0.1:50872/Account/Login?ReturnUrl=%2Fpage-optin
+A06 GET /page [anon] -> 401 | Location: http://127.0.0.1:50872/Account/Login?ReturnUrl=%2Fpage
+A08 GET /page [cookie] -> 200 | Content-Type: text/plain; charset=utf-8 | body: text page
+A09 GET /page-admin [cookie] -> 302 | Location: http://127.0.0.1:50872/Account/AccessDenied?ReturnUrl=%2Fpage-admin
+A10 GET /api/admin [cookie] -> 403 | Location: http://127.0.0.1:50872/Account/AccessDenied?ReturnUrl=%2Fapi%2Fadmin
+A11 GET /api/data [token] -> 401 | Location: http://127.0.0.1:50872/Account/Login?ReturnUrl=%2Fapi%2Fdata
+A12 GET /api/bearer-admin [anon] -> 401 | WWW-Authenticate: Bearer
+A13 GET /api/bearer-admin [token] -> 200 | Content-Type: application/json; charset=utf-8 | body: {"ok":true}
+A14 GET /api/bearer-admin [token] -> 403
+A15 GET /api/bearer-admin [cookie] -> 401 | WWW-Authenticate: Bearer
+A16 GET /api/bearer-admin [token; expired 2 min ago] -> 200 | Content-Type: application/json; charset=utf-8 | body: {"ok":true}
+A17 GET /api/bearer-admin [token; expired 10 min ago] -> 401 | WWW-Authenticate: Bearer error="invalid_token", error_description="The token expired at '12/03/2026 01:27:46'"
+A18 GET /api/bearer-admin [token; signed with another key] -> 401 | WWW-Authenticate: Bearer error="invalid_token", error_description="The signature key was not found"
+A19 GET /api/bearer-admin [token; aud=other-api] -> 401 | WWW-Authenticate: Bearer error="invalid_token", error_description="The audience '(null)' is invalid"
+A20 GET /api/bearer-admin [token; payload edited, role=admin, old signature] -> 401 | WWW-Authenticate: Bearer error="invalid_token", error_description="The signature key was not found"
+A21 GET /api/bearer-admin [anon; Authorization: Token <jwt>] -> 401 | WWW-Authenticate: Bearer
+A22 GET /whoami-bearer [token] -> 200 | Content-Type: text/plain; charset=utf-8 | body: IsAuthenticated=True Name=null AuthenticationType=AuthenticationTypes.Federation IsInRole(admin)=True identities=[AuthenticationTypes.Federation: http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier=alice, name=Alice, http://schemas.microsoft.com/ws/2008/06/identity/claims/role=admin, scope=api]
+A23 GET /both [token+cookie] -> 200 | Content-Type: text/plain; charset=utf-8 | body: IsAuthenticated=True Name=null AuthenticationType=AuthenticationTypes.Federation IsInRole(admin)=True identities=[AuthenticationTypes.Federation: http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier=bob, http://schemas.microsoft.com/ws/2008/06/identity/claims/role=user; Cookies: http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name=alice, http://schemas.microsoft.com/ws/2008/0…
+metrics recorded during section A (counter sums; histogram = number of measurements):
+  Microsoft.AspNetCore.Authentication aspnetcore.authentication.authenticate.duration {aspnetcore.authentication.result=failure, aspnetcore.authentication.scheme=Bearer, error.type=Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException} = 1
+  Microsoft.AspNetCore.Authentication aspnetcore.authentication.authenticate.duration {aspnetcore.authentication.result=failure, aspnetcore.authentication.scheme=Bearer, error.type=Microsoft.IdentityModel.Tokens.SecurityTokenInvalidAudienceException} = 1
+  Microsoft.AspNetCore.Authentication aspnetcore.authentication.authenticate.duration {aspnetcore.authentication.result=failure, aspnetcore.authentication.scheme=Bearer, error.type=Microsoft.IdentityModel.Tokens.SecurityTokenSignatureKeyNotFoundException} = 2
+  Microsoft.AspNetCore.Authentication aspnetcore.authentication.authenticate.duration {aspnetcore.authentication.result=none, aspnetcore.authentication.scheme=Bearer} = 3
+  Microsoft.AspNetCore.Authentication aspnetcore.authentication.authenticate.duration {aspnetcore.authentication.result=none, aspnetcore.authentication.scheme=Cookies} = 19
+  Microsoft.AspNetCore.Authentication aspnetcore.authentication.authenticate.duration {aspnetcore.authentication.result=success, aspnetcore.authentication.scheme=Bearer} = 5
+  Microsoft.AspNetCore.Authentication aspnetcore.authentication.authenticate.duration {aspnetcore.authentication.result=success, aspnetcore.authentication.scheme=Cookies} = 6
+  Microsoft.AspNetCore.Authentication aspnetcore.authentication.challenges {aspnetcore.authentication.scheme=Bearer} = 7
+  Microsoft.AspNetCore.Authentication aspnetcore.authentication.challenges {} = 7
+  Microsoft.AspNetCore.Authentication aspnetcore.authentication.forbids {aspnetcore.authentication.scheme=Bearer} = 1
+  Microsoft.AspNetCore.Authentication aspnetcore.authentication.forbids {} = 2
+  Microsoft.AspNetCore.Authentication aspnetcore.authentication.sign_ins {} = 2
+  Microsoft.AspNetCore.Authorization aspnetcore.authorization.attempts {aspnetcore.authorization.result=failure, aspnetcore.user.is_authenticated=False} = 14
+  Microsoft.AspNetCore.Authorization aspnetcore.authorization.attempts {aspnetcore.authorization.result=failure, aspnetcore.user.is_authenticated=True} = 3
+  Microsoft.AspNetCore.Authorization aspnetcore.authorization.attempts {aspnetcore.authorization.result=success, aspnetcore.user.is_authenticated=True} = 5
+
+## B. 401 and 403 bodies: problem details and middleware placement (bearer only)
+-- B1 no AddProblemDetails
+B1a GET /admin [anon] -> 401 | WWW-Authenticate: Bearer
+B1b GET /admin [token] -> 403
+B1c GET /admin [token; expired 10 min ago] -> 401 | WWW-Authenticate: Bearer error="invalid_token", error_description="The token expired at '12/03/2026 01:27:47'"
+B1d GET /entry [token; badge + blocked] -> 403
+-- B2 AddProblemDetails + UseStatusCodePages, implicit auth
+B2a GET /admin [anon] -> 401 | WWW-Authenticate: Bearer
+B2b GET /admin [token] -> 403
+B2c GET /admin [token; expired 10 min ago] -> 401 | WWW-Authenticate: Bearer error="invalid_token", error_description="The token expired at '12/03/2026 01:27:47'"
+B2d GET /entry [token; badge + blocked] -> 403
+B2e GET /admin [anon; Accept: text/html] -> 401 | WWW-Authenticate: Bearer
+-- B3 AddProblemDetails + UseStatusCodePages, explicit UseAuthentication/UseAuthorization after it
+B3a GET /admin [anon] -> 401 | WWW-Authenticate: Bearer | Content-Type: application/problem+json | body: {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"traceId":"00-c72d85941e817ff49771d05cd0390640-a45712f66a91c45d-00"}
+B3b GET /admin [token] -> 403 | Content-Type: application/problem+json | body: {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"traceId":"00-6090b97a07ad6ffa939fa7c4e8bdf713-4b450b7f8a4e9a6e-00"}
+B3c GET /admin [token; expired 10 min ago] -> 401 | WWW-Authenticate: Bearer error="invalid_token", error_description="The token expired at '12/03/2026 01:27:48'" | Content-Type: application/problem+json | body: {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"traceId":"00-ec85fa281d39c2f38826206b4cefb710-38227a163fd1b4e3-00"}
+B3d GET /entry [token; badge + blocked] -> 403 | Content-Type: application/problem+json | body: {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"traceId":"00-67966c51367029b5d987ef3cd8966661-de48b38c7d256a14-00"}
+B3e GET /admin [anon; Accept: text/html] -> 401 | WWW-Authenticate: Bearer | Content-Type: text/plain | body: Status Code: 401; Unauthorized (+500 trailing spaces)
+-- B4 B3 + custom IAuthorizationMiddlewareResultHandler
+B4a GET /admin [anon] -> 401 | WWW-Authenticate: Bearer | Content-Type: application/problem+json | body: {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"traceId":"00-70c3281b3e136601a0cb4891c2c5067e-934e725cdd0137b5-00"}
+B4b GET /admin [token] -> 403 | Content-Type: application/problem+json | body: {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"detail":"","failCalled":false,"failedRequirements":["RolesAuthorizationRequirement:User.IsInRole must be true for one of the following roles: (admin)"],"traceId":"00-d555019fb4a0a6a1b6842eb407d744e4-03d29f6b55aa8a8e-00"}
+B4c GET /admin [token; expired 10 min ago] -> 401 | WWW-Authenticate: Bearer error="invalid_token", error_description="The token expired at '12/03/2026 01:27:48'" | Content-Type: application/problem+json | body: {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.2","title":"Unauthorized","status":401,"traceId":"00-e968118862bc79370851237340c7ed1d-dfce058daa1b7343-00"}
+B4d GET /entry [token; badge + blocked] -> 403 | Content-Type: application/problem+json | body: {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Forbidden","status":403,"detail":"account is blocked","failCalled":true,"failedRequirements":[],"traceId":"00-7db7090e5719d940e9cf7de8a44ebff6-62b64bbaffeafa47-00"}
+B4e GET /admin [anon; Accept: text/html] -> 401 | WWW-Authenticate: Bearer | Content-Type: text/plain | body: Status Code: 401; Unauthorized (+500 trailing spaces)
+
+## P. Policies, handlers, groups, default and fallback policies (bearer only, X-Trace = handler calls)
+-- InvokeHandlersAfterFailure=True
+P01 GET /p/adult [token; alice, born 2000] -> 200 | X-Trace: Blocked(no call; pending=1) > MinimumAge(age 26 Succeed; resource=DefaultHttpContext) | Content-Type: text/plain; charset=utf-8 | body: adult ok
+P02 GET /p/adult [token; kid, born 2015] -> 403 | X-Trace: Blocked(no call; pending=1) > MinimumAge(age 11 no call; resource=DefaultHttpContext)
+P03 GET /p/adult [token; no birthdate claim] -> 403 | X-Trace: Blocked(no call; pending=1) > MinimumAge(no claim; resource=DefaultHttpContext)
+P04 GET /p/adult [anon] -> 401 | WWW-Authenticate: Bearer | X-Trace: Blocked(no call; pending=1) > MinimumAge(no claim; resource=DefaultHttpContext)
+P05 GET /p/entry [token; alice: badge] -> 200 | X-Trace: Blocked(no call; pending=1) > Badge(Succeed) > Sticker(no call) | Content-Type: text/plain; charset=utf-8 | body: entry ok
+P06 GET /p/entry [token; kid: sticker] -> 200 | X-Trace: Blocked(no call; pending=1) > Badge(no call) > Sticker(Succeed) | Content-Type: text/plain; charset=utf-8 | body: entry ok
+P07 GET /p/entry [token; carol: neither] -> 403 | X-Trace: Blocked(no call; pending=1) > Badge(no call) > Sticker(no call)
+P08 GET /p/entry [token; mallory: badge + blocked] -> 403 | X-Trace: Blocked(Fail; pending=1) > Badge(Succeed) > Sticker(no call)
+P09 GET /p/adult-entry [token; kid: sticker, born 2015] -> 403 | X-Trace: Blocked(no call; pending=2) > MinimumAge(age 11 no call; resource=DefaultHttpContext) > Badge(no call) > Sticker(Succeed)
+P10 GET /p/adult-entry [token; alice: badge, born 2000] -> 200 | X-Trace: Blocked(no call; pending=2) > MinimumAge(age 26 Succeed; resource=DefaultHttpContext) > Badge(Succeed) > Sticker(no call) | Content-Type: text/plain; charset=utf-8 | body: adult and entry ok
+P10b GET /p/two-calls [token; kid: sticker, born 2015] -> 403 | X-Trace: Blocked(no call; pending=2) > MinimumAge(age 11 no call; resource=DefaultHttpContext) > Badge(no call) > Sticker(Succeed)
+P10c GET /p/two-calls [token; alice: badge, born 2000] -> 200 | X-Trace: Blocked(no call; pending=2) > MinimumAge(age 26 Succeed; resource=DefaultHttpContext) > Badge(Succeed) > Sticker(no call) | Content-Type: text/plain; charset=utf-8 | body: two policies ok
+P11 GET /p/default [token; alice: scope=api] -> 200 | X-Trace: Blocked(no call; pending=2) | Content-Type: text/plain; charset=utf-8 | body: default policy ok
+P12 GET /p/default [token; carol: no scope] -> 403 | X-Trace: Blocked(no call; pending=2)
+P13 GET /p/unmarked [anon] -> 401 | WWW-Authenticate: Bearer | X-Trace: Blocked(no call; pending=1)
+P14 GET /p/unmarked [token; carol] -> 200 | X-Trace: Blocked(no call; pending=1) | Content-Type: text/plain; charset=utf-8 | body: no metadata: fallback policy
+P15 GET /p/anon [anon] -> 200 | Content-Type: text/plain; charset=utf-8 | body: anonymous ok
+P16 GET /p/both-attrs [anon] -> 200 | Content-Type: text/plain; charset=utf-8 | body: AllowAnonymous wins
+P17 GET /g/plain [token; kid, born 2015] -> 403 | X-Trace: Blocked(no call; pending=1) > MinimumAge(age 11 no call; resource=DefaultHttpContext)
+P18 GET /g/plain [token; alice, born 2000] -> 200 | X-Trace: Blocked(no call; pending=1) > MinimumAge(age 26 Succeed; resource=DefaultHttpContext) | Content-Type: text/plain; charset=utf-8 | body: group policy ok
+P19 GET /g/admin [token; alice: adult, no admin role] -> 403 | X-Trace: Blocked(no call; pending=2) > MinimumAge(age 26 Succeed; resource=DefaultHttpContext)
+P20 GET /g/admin [token; erin: adult, admin] -> 200 | X-Trace: Blocked(no call; pending=2) > MinimumAge(age 46 Succeed; resource=DefaultHttpContext) | Content-Type: text/plain; charset=utf-8 | body: group + admin ok
+P21 GET /g/admin [token; frank: born 2014, admin] -> 403 | X-Trace: Blocked(no call; pending=2) > MinimumAge(age 12 no call; resource=DefaultHttpContext)
+P22 GET /g/open [anon] -> 200 | Content-Type: text/plain; charset=utf-8 | body: group AllowAnonymous endpoint
+P23 GET /g2/locked [anon] -> 200 | Content-Type: text/plain; charset=utf-8 | body: endpoint RequireAuthorization under AllowAnonymous group
+P24 GET /docs/1 [token; alice; alice owns doc 1] -> 200 | X-Trace: Blocked(no call; pending=1) | Content-Type: application/json; charset=utf-8 | body: {"id":1,"owner":"alice"}
+P25 GET /docs/2 [token; alice; bob owns doc 2] -> 403 | X-Trace: Blocked(no call; pending=1)
+P26 GET /docs/1 [anon] -> 401 | WWW-Authenticate: Bearer | X-Trace: Blocked(no call; pending=1)
+P27 GET /nope [anon] -> 401 | WWW-Authenticate: Bearer | X-Trace: Blocked(no call; pending=1)
+P28 GET /nope [token; alice] -> 404 | X-Trace: Blocked(no call; pending=1)
+-- InvokeHandlersAfterFailure=False
+P08x GET /p/entry [token; mallory: badge + blocked] -> 403 | X-Trace: Blocked(Fail; pending=1)
+
+## S. Scheme selection, policy schemes and claims mapping
+-- S1 AddAuthentication() + AddCookie() + AddJwtBearer(), no default scheme
+S1a GET /secure [anon] -> 500 | logged exception: System.InvalidOperationException: No authenticationScheme was specified, and there was no DefaultChallengeScheme found. The default schemes can be set using either AddAuthentication(string defaultScheme) or AddAuthentication(Action<AuthenticationOptions> configureOptions).
+S1b GET /secure [token] -> 500 | logged exception: System.InvalidOperationException: No authenticationScheme was specified, and there was no DefaultChallengeScheme found. The default schemes can be set using either AddAuthentication(string defaultScheme) or AddAuthentication(Action<AuthenticationOptions> configureOptions).
+S1c GET /secure-bearer [token] -> 200 | Content-Type: text/plain; charset=utf-8 | body: ok
+-- S2 AddAuthentication() + AddJwtBearer() only (single scheme)
+AuthenticationOptions.DefaultScheme=null
+GetDefaultAuthenticateSchemeAsync=Bearer GetDefaultChallengeSchemeAsync=Bearer
+S2a GET /secure [anon] -> 401 | WWW-Authenticate: Bearer
+S2b GET /secure [token] -> 200 | Content-Type: text/plain; charset=utf-8 | body: IsAuthenticated=True Name=null AuthenticationType=AuthenticationTypes.Federation IsInRole(admin)=False identities=[AuthenticationTypes.Federation: http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier=alice, http://schemas.xmlsoap.org/ws/2005/05/identity/claims/dateofbirth=2000-01-01, badge=B1, scope=api]
+-- S3 policy scheme 'smart': ForwardDefaultSelector picks Bearer when Authorization starts with 'Bearer ', else Cookies
+S3b GET /api/me [token] -> 200 | Content-Type: application/json; charset=utf-8 | body: {"name":null,"type":"AuthenticationTypes.Federation"}
+S3c GET /api/me [cookie] -> 200 | Content-Type: application/json; charset=utf-8 | body: {"name":"alice","type":"Cookies"}
+S3d GET /api/me [anon] -> 401 | Location: http://127.0.0.1:50895/Account/Login?ReturnUrl=%2Fapi%2Fme
+S3e GET /page [anon] -> 302 | Location: http://127.0.0.1:50895/Account/Login?ReturnUrl=%2Fpage
+S3f GET /api/me [token; expired token] -> 401 | WWW-Authenticate: Bearer error="invalid_token", error_description="The token expired at '12/03/2026 01:27:50'"
+-- S4 MapInboundClaims=True
+S4a GET /me [token] -> 200 | Content-Type: text/plain; charset=utf-8 | body: IsAuthenticated=True Name=null AuthenticationType=AuthenticationTypes.Federation IsInRole(admin)=True identities=[AuthenticationTypes.Federation: http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier=alice, name=Alice, http://schemas.microsoft.com/ws/2008/06/identity/claims/role=admin, scope=api read]
+S4b GET /admin [token] -> 200 | Content-Type: text/plain; charset=utf-8 | body: admin ok
+-- S5 MapInboundClaims=False
+S5a GET /me [token] -> 200 | Content-Type: text/plain; charset=utf-8 | body: IsAuthenticated=True Name=null AuthenticationType=AuthenticationTypes.Federation IsInRole(admin)=False identities=[AuthenticationTypes.Federation: sub=alice, name=Alice, role=admin, scope=api read]
+S5b GET /admin [token] -> 403
+-- S6 MapInboundClaims=False, TokenValidationParameters.RoleClaimType="role", NameClaimType="name"
+S6a GET /me [token] -> 200 | Content-Type: text/plain; charset=utf-8 | body: IsAuthenticated=True Name=Alice AuthenticationType=AuthenticationTypes.Federation IsInRole(admin)=True identities=[AuthenticationTypes.Federation: sub=alice, name=Alice, role=admin, scope=api read]
+S6b GET /admin [token] -> 200 | Content-Type: text/plain; charset=utf-8 | body: admin ok
+
+## O. Middleware order relative to routing and CORS (bearer only)
+-- O1 implicit: no Use* calls
+O1a GET /secure [anon] -> 401 | WWW-Authenticate: Bearer
+O1b GET /secure [token] -> 200 | X-Endpoint: HTTP: GET /secure | Content-Type: text/plain; charset=utf-8 | body: hello alice
+-- O2 explicit UseRouting() only
+O2a GET /secure [anon] -> 500 | logged exception: System.InvalidOperationException: Endpoint HTTP: GET /secure contains authorization metadata, but a middleware was not found that supports authorization.
+O2b GET /secure [token] -> 500 | logged exception: System.InvalidOperationException: Endpoint HTTP: GET /secure contains authorization metadata, but a middleware was not found that supports authorization.
+-- O3 UseAuthentication(); UseAuthorization(); UseRouting()
+O3a GET /secure [anon] -> 500 | logged exception: System.InvalidOperationException: Endpoint HTTP: GET /secure contains authorization metadata, but a middleware was not found that supports authorization.
+O3b GET /secure [token] -> 500 | logged exception: System.InvalidOperationException: Endpoint HTTP: GET /secure contains authorization metadata, but a middleware was not found that supports authorization.
+-- O4 UseRouting(); UseAuthorization(); UseAuthentication()
+O4a GET /secure [anon] -> 401 | WWW-Authenticate: Bearer | X-Endpoint: HTTP: GET /secure
+O4b GET /secure [token] -> 401 | WWW-Authenticate: Bearer | X-Endpoint: HTTP: GET /secure
+O4c GET /secure-bearer [token] -> 200 | X-Endpoint: HTTP: GET /secure-bearer | Content-Type: text/plain; charset=utf-8 | body: policy with scheme ok
+-- O5 UseRouting(); UseCors(); UseAuthentication(); UseAuthorization()
+O5a GET /secure [anon] -> 401 | WWW-Authenticate: Bearer | X-Endpoint: HTTP: GET /secure
+O5b GET /secure [token] -> 200 | X-Endpoint: HTTP: GET /secure | Content-Type: text/plain; charset=utf-8 | body: hello alice
+O5c GET /secure [anon; cross-origin, no token] -> 401 | WWW-Authenticate: Bearer | ACAO: http://client.test | X-Endpoint: HTTP: GET /secure
+O5d GET /secure [token; cross-origin, token] -> 200 | ACAO: http://client.test | X-Endpoint: HTTP: GET /secure | Content-Type: text/plain; charset=utf-8 | body: hello alice
+O5e OPTIONS /secure [anon; preflight] -> 204 | ACAO: http://client.test | ACAH: authorization | X-Endpoint: 405 HTTP Method Not Supported
+O5f OPTIONS /open [anon; preflight to endpoint without metadata] -> 204 | ACAO: http://client.test | X-Endpoint: 405 HTTP Method Not Supported
+-- O6 UseRouting(); UseAuthentication(); UseAuthorization(); UseCors()
+O6a GET /secure [anon] -> 401 | WWW-Authenticate: Bearer | X-Endpoint: HTTP: GET /secure
+O6b GET /secure [token] -> 200 | X-Endpoint: HTTP: GET /secure | Content-Type: text/plain; charset=utf-8 | body: hello alice
+O6c GET /secure [anon; cross-origin, no token] -> 401 | WWW-Authenticate: Bearer | X-Endpoint: HTTP: GET /secure
+O6d GET /secure [token; cross-origin, token] -> 200 | ACAO: http://client.test | X-Endpoint: HTTP: GET /secure | Content-Type: text/plain; charset=utf-8 | body: hello alice
+O6e OPTIONS /secure [anon; preflight] -> 204 | ACAO: http://client.test | ACAH: authorization | X-Endpoint: 405 HTTP Method Not Supported
+O6f OPTIONS /open [anon; preflight to endpoint without metadata] -> 204 | ACAO: http://client.test | X-Endpoint: 405 HTTP Method Not Supported
+-- O7 implicit auth + UseCors() only
+O7a GET /secure [anon] -> 401 | WWW-Authenticate: Bearer
+O7b GET /secure [token] -> 200 | X-Endpoint: HTTP: GET /secure | Content-Type: text/plain; charset=utf-8 | body: hello alice
+O7c GET /secure [anon; cross-origin, no token] -> 401 | WWW-Authenticate: Bearer
+O7d GET /secure [token; cross-origin, token] -> 200 | ACAO: http://client.test | X-Endpoint: HTTP: GET /secure | Content-Type: text/plain; charset=utf-8 | body: hello alice
+O7e OPTIONS /secure [anon; preflight] -> 204 | ACAO: http://client.test | ACAH: authorization | X-Endpoint: 405 HTTP Method Not Supported
+O7f OPTIONS /open [anon; preflight to endpoint without metadata] -> 204 | ACAO: http://client.test | X-Endpoint: 405 HTTP Method Not Supported
+-- O8 O5 order + fallback policy
+O8a GET /secure [anon] -> 401 | WWW-Authenticate: Bearer | X-Endpoint: HTTP: GET /secure
+O8b GET /secure [token] -> 200 | X-Endpoint: HTTP: GET /secure | Content-Type: text/plain; charset=utf-8 | body: hello alice
+O8c GET /secure [anon; cross-origin, no token] -> 401 | WWW-Authenticate: Bearer | ACAO: http://client.test | X-Endpoint: HTTP: GET /secure
+O8d GET /secure [token; cross-origin, token] -> 200 | ACAO: http://client.test | X-Endpoint: HTTP: GET /secure | Content-Type: text/plain; charset=utf-8 | body: hello alice
+O8e OPTIONS /secure [anon; preflight] -> 204 | ACAO: http://client.test | ACAH: authorization | X-Endpoint: 405 HTTP Method Not Supported
+O8f OPTIONS /open [anon; preflight to endpoint without metadata] -> 204 | ACAO: http://client.test | X-Endpoint: 405 HTTP Method Not Supported
+-- O9 O6 order + fallback policy
+O9a GET /secure [anon] -> 401 | WWW-Authenticate: Bearer | X-Endpoint: HTTP: GET /secure
+O9b GET /secure [token] -> 200 | X-Endpoint: HTTP: GET /secure | Content-Type: text/plain; charset=utf-8 | body: hello alice
+O9c GET /secure [anon; cross-origin, no token] -> 401 | WWW-Authenticate: Bearer | X-Endpoint: HTTP: GET /secure
+O9d GET /secure [token; cross-origin, token] -> 200 | ACAO: http://client.test | X-Endpoint: HTTP: GET /secure | Content-Type: text/plain; charset=utf-8 | body: hello alice
+O9e OPTIONS /secure [anon; preflight] -> 401 | WWW-Authenticate: Bearer | X-Endpoint: 405 HTTP Method Not Supported
+O9f OPTIONS /open [anon; preflight to endpoint without metadata] -> 401 | WWW-Authenticate: Bearer | X-Endpoint: 405 HTTP Method Not Supported
+
+done
