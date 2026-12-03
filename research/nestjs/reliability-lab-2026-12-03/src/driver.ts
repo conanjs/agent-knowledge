@@ -273,7 +273,162 @@ const steps: Record<string, (...args: string[]) => Promise<void>> = {
       }
     }
   },
+
+  // ---- @WithoutOverlapping() (FEATURE=overlap) ----
+  async 'overlap-window'(ticks = '12') {
+    const from = now() + 1;
+    await until('ticks', async () => Number((await q(`SELECT count(DISTINCT tick) AS n FROM lab_job_runs WHERE job = 'slowPlain' AND tick >= $1`, [from]))[0]!.n) >= Number(ticks), 90_000);
+    const to = now() - 1;
+    await sleep(1500); // let the runs of the last tick in the window land
+    out(`window: ${to - from + 1} ticks (seconds ${from}..${to}); every job fires every second and each run lasts SLOW_MS; counted: the runs that started in the window`);
+    for (const job of ['slowPlain', 'slowNoOverlap', 'slowOneNoOverlap']) {
+      const rows = await q<{ instance: string; tick: string; fencing_token: string | null; holders: number }>(
+        'SELECT instance, tick, fencing_token, holders FROM lab_job_runs WHERE job = $1 AND tick BETWEEN $2 AND $3 ORDER BY id',
+        [job, from, to],
+      );
+      out(`${job}: runs=${rows.length} by instance ${JSON.stringify(tally(rows.map((r) => r.instance)))}; ticks with a run=${new Set(rows.map((r) => r.tick)).size}; max runs of the job in progress at once, both instances=${Math.max(0, ...rows.map((r) => r.holders))}`);
+      const tokens = rows.filter((r) => r.fencing_token !== null).map((r) => Number(r.fencing_token));
+      if (tokens.length > 0) {
+        out(`   LocksContext.fencingToken in run order: ${rows.map((r) => `${r.instance}${r.fencing_token}`).join(' ')}; distinct ${new Set(tokens).size} of ${tokens.length}; strictly increasing: ${tokens.every((t, k) => k === 0 || t > tokens[k - 1]!)}`);
+      }
+    }
+    for (const i of ['a', 'b']) {
+      const stats = (await call(i, 'GET', `/overlap/stats?from=${from}&to=${to}`)).body;
+      out(`skips reported by ${i} in the window's seconds`, stats.skipsInWindow);
+      out(`stats of ${i} since its start`, { skips: stats.skips, events: stats.events });
+    }
+  },
+
+  // ---- fencing with LocksContext.fencingToken (FEATURE=fence) ----
+  async 'fence-arm'(mode) {
+    await q('TRUNCATE lab_writes');
+    await q('UPDATE lab_stock SET in_stock = 0, fencing_token = 0, writer = NULL WHERE id = 1');
+    await redis.del('lab:fence:slow', 'lab:fence:holding');
+    await redis.set('lab:warehouse', '12');
+    await redis.set('lab:fence:mode', mode);
+    let holding: string | null = null;
+    await until('a run holding its count', async () => (holding = await redis.get('lab:fence:holding')) !== null, 30_000);
+    const [instance, token, read] = holding!.split(':');
+    out(`HOLDER=${instance}`);
+    await redis.set('lab:warehouse', '9'); // the shelves change after the held run read its count
+    out(`mode=${mode}: warehouse count 12; the scenario's first run, on ${instance}, read ${read} under fencing token ${token} and holds it before writing; the count then changes to 9`);
+    for (const i of ['a', 'b']) out(`stats of ${i} before the pause`, (await call(i, 'GET', '/fence/stats')).body);
+  },
+
+  async 'fence-takeover'(holder, survivor) {
+    await until(`a write by ${survivor}`, async () => (await q('SELECT 1 FROM lab_writes WHERE instance = $1', [survivor])).length > 0, 90_000);
+    const [first] = await q('SELECT instance, fencing_token, read, outcome, affected, in_stock_after, token_after FROM lab_writes WHERE instance = $1 ORDER BY id LIMIT 1', [survivor]);
+    out(`${survivor} took the job over; its first write:`, first);
+    out(`stats of ${survivor}`, (await call(survivor, 'GET', '/fence/stats')).body);
+  },
+
+  async 'fence-check'(mode, holder, survivor) {
+    type Row = { id: string; instance: string; fencing_token: string; held: boolean; read: number; outcome: string; affected: number | null; in_stock_after: number | null; token_after: string | null; signal_aborted: boolean; signal_reason: string | null };
+    await until(`the held run on ${holder} to end`, async () => (await q('SELECT 1 FROM lab_writes WHERE instance = $1 AND held', [holder])).length > 0, 90_000);
+    const [held] = await q<Row>('SELECT * FROM lab_writes WHERE instance = $1 AND held', [holder]);
+    await until(`a write by ${survivor} after it`, async () => (await q('SELECT 1 FROM lab_writes WHERE instance = $1 AND id > $2', [survivor, held!.id])).length > 0, 30_000);
+    await redis.del('lab:fence:mode');
+    await sleep(1500);
+    const rows = await q<Row>('SELECT * FROM lab_writes ORDER BY id');
+    out(`mode=${mode}: lab_writes in order (${rows.length} rows)`);
+    for (const r of rows) {
+      out(`   #${r.id} ${r.instance} token=${r.fencing_token}${r.held ? ' HELD' : ''} read=${r.read} ${r.outcome}${r.affected === null ? '' : ` affected=${r.affected}`}${r.in_stock_after === null ? '' : ` -> in_stock=${r.in_stock_after} token=${r.token_after}`} signal_aborted=${r.signal_aborted}${r.signal_reason ? ` (${r.signal_reason})` : ''}`);
+    }
+    const earlier = rows.filter((r) => Number(r.id) < Number(held!.id) && r.instance === survivor && r.affected === 1);
+    out(`summary: held run on ${holder}, token ${held!.fencing_token}, read ${held!.read}: ${held!.outcome}${held!.affected === null ? '' : `, affected ${held!.affected} row(s)`}${held!.in_stock_after === null ? '' : `, in_stock after it ${held!.in_stock_after}`}; its signal aborted before the write: ${held!.signal_aborted}`);
+    out(`         ${survivor} wrote ${earlier.length} time(s) before it, with tokens ${earlier.map((r) => r.fencing_token).join(', ')}, all greater than ${held!.fencing_token}: ${earlier.every((r) => Number(r.fencing_token) > Number(held!.fencing_token))}; rows by ${holder} other than the held run: ${rows.filter((r) => r.instance === holder && !r.held).length}`);
+    out('lab_stock at the end', (await q('SELECT in_stock, fencing_token, writer FROM lab_stock'))[0]);
+    for (const i of ['a', 'b']) out(`stats of ${i}`, (await call(i, 'GET', '/fence/stats')).body);
+  },
+
+  // ---- the outbox's local transport and @OnOutboxMessage() (FEATURE=outbox-local) ----
+  async 'outbox-local-load'(perInstance = '20') {
+    const n = Number(perInstance);
+    const results = await Promise.all(['a', 'b'].flatMap((i) => Array.from({ length: n }, () => call(i, 'POST', '/outbox-local/messages?topic=local.order'))));
+    const ids = results.map((r) => r.body.messageId as string);
+    await waitHandled(ids);
+    out(`messages added: ${ids.length} (${n} through a, ${n} through b, concurrently), topic local.order, three consumers: lab-default (inbox), lab-in-tx (processInTransaction), lab-no-inbox (inbox: false)`);
+    await handlerReport(ids);
+    for (const i of ['a', 'b']) out('stats', (await call(i, 'GET', '/outbox-local/stats')).body);
+  },
+
+  async 'outbox-local-kill-start'(via = 'a') {
+    const res = await call(via, 'POST', '/outbox-local/messages?topic=local.kill');
+    out(`MESSAGE=${res.body.messageId}`);
+    out(`added through ${via}: ${JSON.stringify(res.body)}`);
+  },
+
+  async 'outbox-local-kill-check'(messageId, killed) {
+    await waitHandled([messageId], 120_000);
+    out(`message ${messageId} (topic local.kill); ${killed} was killed while its three handlers hung after their effect (lab-in-tx: inside its open transaction)`);
+    for (const r of await q('SELECT consumer, instance, attempt FROM lab_handler_calls WHERE message_id = $1 ORDER BY id', [messageId])) out('   call', r);
+    for (const r of await q('SELECT consumer, instance, attempt FROM lab_handler_effects WHERE message_id = $1 ORDER BY id', [messageId])) out('   effect', r);
+    await handlerReport([messageId]);
+    await printOutboxTables(messageId);
+  },
+
+  async 'outbox-local-retry'() {
+    const topics = ['local.flaky', 'local.always', 'local.reject', 'local.retryif', 'local.mixed', 'local.partial-permanent', 'local.nohandler'];
+    const added = await Promise.all(topics.map((topic, k) => call(k % 2 === 0 ? 'a' : 'b', 'POST', `/outbox-local/messages?topic=${topic}`)));
+    const ids = Object.fromEntries(topics.map((topic, k) => [topic, added[k]!.body.messageId as string]));
+    topics.forEach((topic, k) => out(`message ${topic} = ${ids[topic]} (added through ${added[k]!.instance})`));
+    await waitHandled(Object.values(ids), 120_000);
+    await retryReport(ids);
+    out(`REQUEUE=${ids['local.always']} ${ids['local.partial-permanent']} ${ids['local.reject']}`);
+  },
+
+  async 'outbox-local-requeue'(always, partial, reject) {
+    await redis.set(`lab:fixed:${always}`, '1');
+    await redis.set(`lab:fixed:${partial}`, '1');
+    out(`fixed (lab:fixed:<id> set): local.always ${always}, local.partial-permanent ${partial}; not fixed: local.reject ${reject}`);
+    for (const id of [always, partial, reject]) out('requeue through b', (await call('b', 'POST', `/outbox-local/requeue?id=${id}`)).body);
+    await waitHandled([always, partial, reject], 120_000);
+    await retryReport({ 'local.always': always!, 'local.partial-permanent': partial!, 'local.reject': reject! });
+  },
 };
+
+/** Waits until none of `ids` is left in nest_outbox.messages (published or dead-lettered), then lets the last rows land. */
+async function waitHandled(ids: string[], timeoutMs = 90_000) {
+  await until('the messages handled', async () => Number((await q<{ n: string }>('SELECT count(*) AS n FROM nest_outbox.messages WHERE id = ANY($1)', [ids]))[0]!.n) === 0, timeoutMs);
+  await sleep(2000);
+}
+
+/** Calls, effects and inbox rows of the local transport's handlers for `ids`, by consumer. */
+async function handlerReport(ids: string[]) {
+  type Row = { consumer: string; message_id: string; instance: string; attempt: number };
+  const calls = await q<Row>('SELECT consumer, message_id, instance, attempt FROM lab_handler_calls WHERE message_id = ANY($1) ORDER BY id', [ids]);
+  const effects = await q<Row>('SELECT consumer, message_id, instance, attempt FROM lab_handler_effects WHERE message_id = ANY($1) ORDER BY id', [ids]);
+  const inbox = await q<{ consumer: string; n: string }>('SELECT consumer, count(*) AS n FROM nest_outbox.inbox WHERE message_id = ANY($1) GROUP BY 1 ORDER BY 1', [ids]);
+  for (const consumer of [...new Set([...calls, ...effects].map((r) => r.consumer))].sort()) {
+    const c = calls.filter((r) => r.consumer === consumer);
+    const e = effects.filter((r) => r.consumer === consumer);
+    const perId = tally(e.map((r) => r.message_id));
+    out(`${consumer}: calls=${c.length} by instance ${JSON.stringify(tally(c.map((r) => r.instance)))} by attempt ${JSON.stringify(tally(c.map((r) => String(r.attempt))))}; effects=${e.length} for ${Object.keys(perId).length} of ${ids.length} message ids, ids with more than one effect=${Object.values(perId).filter((v) => v > 1).length}`);
+  }
+  out('nest_outbox.inbox rows by consumer', Object.fromEntries(inbox.map((r) => [r.consumer, Number(r.n)])));
+}
+
+/** For each topic's message: published or dead-lettered (reason, attempts, history), and every handler call and effect. */
+async function retryReport(ids: Record<string, string>) {
+  for (const [topic, id] of Object.entries(ids)) {
+    const [dead] = await q<{ reason: string; attempts: number; history: number; last_error: string }>(
+      'SELECT reason, attempts, jsonb_array_length(history) AS history, last_error FROM nest_outbox.dead_letters WHERE id = $1',
+      [id],
+    );
+    const [pending] = await q<{ n: string }>('SELECT count(*) AS n FROM nest_outbox.messages WHERE id = $1', [id]);
+    const outcome = dead ? `dead-lettered: reason=${dead.reason} attempts=${dead.attempts} history entries=${dead.history} last_error=${JSON.stringify(dead.last_error)}` : Number(pending!.n) > 0 ? 'still in nest_outbox.messages' : 'published (gone from messages, not in dead_letters)';
+    out(`${topic} ${id}: ${outcome}`);
+    if (dead) {
+      const history = await q<{ attempt: string; error: string }>("SELECT h->>'attempt' AS attempt, h->>'error' AS error FROM nest_outbox.dead_letters d, jsonb_array_elements(d.history) h WHERE d.id = $1", [id]);
+      for (const h of history) out(`   history: attempt ${h.attempt}: ${h.error}`);
+    }
+    const calls = await q<{ consumer: string; instance: string; attempt: number }>('SELECT consumer, instance, attempt FROM lab_handler_calls WHERE message_id = $1 ORDER BY id', [id]);
+    const effects = await q<{ consumer: string; instance: string; attempt: number }>('SELECT consumer, instance, attempt FROM lab_handler_effects WHERE message_id = $1 ORDER BY id', [id]);
+    out(`   calls (consumer@instance#attempt, in order): ${calls.map((r) => `${r.consumer}@${r.instance}#${r.attempt}`).join(' ') || 'none'}`);
+    out(`   effects: ${effects.map((r) => `${r.consumer}@${r.instance}#${r.attempt}`).join(' ') || 'none'}`);
+  }
+  for (const i of ['a', 'b']) out('stats', (await call(i, 'GET', '/outbox-local/stats')).body);
+}
 
 async function printOutboxTables(messageId?: string) {
   try {

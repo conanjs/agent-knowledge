@@ -1,0 +1,45 @@
+both instances answer
+messages added: 40 (20 through a, 20 through b, concurrently), topic local.order, three consumers: lab-default (inbox), lab-in-tx (processInTransaction), lab-no-inbox (inbox: false)
+lab-default: calls=40 by instance {"a":15,"b":25} by attempt {"1":40}; effects=40 for 40 of 40 message ids, ids with more than one effect=0
+lab-in-tx: calls=40 by instance {"a":15,"b":25} by attempt {"1":40}; effects=40 for 40 of 40 message ids, ids with more than one effect=0
+lab-no-inbox: calls=40 by instance {"a":15,"b":25} by attempt {"1":40}; effects=40 for 40 of 40 message ids, ids with more than one effect=0
+nest_outbox.inbox rows by consumer {"lab-default":40,"lab-in-tx":40}
+stats {"instance":"a","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":0,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"published:local.order":15}}
+stats {"instance":"b","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":0,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"published:local.order":25}}
+## lab:hung:01a23c3e-d93a-7189-9715-8fedb85892c2 = a (3 of 3 handlers hung); docker kill r1203-w7-t172-a (SIGKILL while its relay holds the lease)
+message 01a23c3e-d93a-7189-9715-8fedb85892c2 (topic local.kill); a was killed while its three handlers hung after their effect (lab-in-tx: inside its open transaction)
+   call {"consumer":"lab-no-inbox","instance":"a","attempt":1}
+   call {"consumer":"lab-default","instance":"a","attempt":1}
+   call {"consumer":"lab-in-tx","instance":"a","attempt":1}
+   call {"consumer":"lab-no-inbox","instance":"b","attempt":1}
+   call {"consumer":"lab-default","instance":"b","attempt":1}
+   call {"consumer":"lab-in-tx","instance":"b","attempt":1}
+   effect {"consumer":"lab-no-inbox","instance":"a","attempt":1}
+   effect {"consumer":"lab-default","instance":"a","attempt":1}
+   effect {"consumer":"lab-no-inbox","instance":"b","attempt":1}
+   effect {"consumer":"lab-default","instance":"b","attempt":1}
+   effect {"consumer":"lab-in-tx","instance":"b","attempt":1}
+lab-default: calls=2 by instance {"a":1,"b":1} by attempt {"1":2}; effects=2 for 1 of 1 message ids, ids with more than one effect=1
+lab-in-tx: calls=2 by instance {"a":1,"b":1} by attempt {"1":2}; effects=1 for 1 of 1 message ids, ids with more than one effect=0
+lab-no-inbox: calls=2 by instance {"a":1,"b":1} by attempt {"1":2}; effects=2 for 1 of 1 message ids, ids with more than one effect=1
+nest_outbox.inbox rows by consumer {"lab-default":1,"lab-in-tx":1}
+nest_outbox.messages rows for it: 0, nest_outbox.dead_letters rows for it: 0
+## docker start r1203-w7-t172-a
+a answers
+fixed (lab:fixed:<id> set): local.always 01a23c3f-8aac-7301-9073-6543d9f845a0, local.partial-permanent 01a23c3f-8aba-7096-b52d-abb1f92f26ca; not fixed: local.reject 01a23c3f-8b66-70d7-be5f-bb8c2f824780
+requeue through b {"instance":"b","id":"01a23c3f-8aac-7301-9073-6543d9f845a0","requeued":1}
+requeue through b {"instance":"b","id":"01a23c3f-8aba-7096-b52d-abb1f92f26ca","requeued":1}
+requeue through b {"instance":"b","id":"01a23c3f-8b66-70d7-be5f-bb8c2f824780","requeued":1}
+local.always 01a23c3f-8aac-7301-9073-6543d9f845a0: published (gone from messages, not in dead_letters)
+   calls (consumer@instance#attempt, in order): lab-always@b#1 lab-always@b#2 lab-always@b#3 lab-always@a#4 lab-always@b#5 lab-always@b#1
+   effects: lab-always@b#1
+local.partial-permanent 01a23c3f-8aba-7096-b52d-abb1f92f26ca: published (gone from messages, not in dead_letters)
+   calls (consumer@instance#attempt, in order): lab-pp-transient@b#1 lab-pp-permanent@b#1 lab-pp-permanent@b#2 lab-pp-transient@b#2 lab-pp-permanent@b#1
+   effects: lab-pp-transient@b#2 lab-pp-permanent@b#1
+local.reject 01a23c3f-8b66-70d7-be5f-bb8c2f824780: dead-lettered: reason=rejected attempts=1 history entries=2 last_error="NonRetryableMessageError: local.reject: retrying cannot help"
+   history: attempt 1: NonRetryableMessageError: local.reject: retrying cannot help
+   history: attempt 1: NonRetryableMessageError: local.reject: retrying cannot help
+   calls (consumer@instance#attempt, in order): lab-reject@a#1 lab-reject@b#1
+   effects: none
+stats {"instance":"a","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":3,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"retry-scheduled:local.flaky":2,"retry-scheduled:local.nohandler":1,"dead-lettered:local.reject":1,"retry-scheduled:local.mixed":1,"published:local.mixed":1,"retry-scheduled:local.always":1}}
+stats {"instance":"b","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":3,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"published:local.order":25,"published:local.kill":1,"retry-scheduled:local.always":3,"dead-lettered:local.retryif":1,"retry-scheduled:local.partial-permanent":1,"dead-lettered:local.partial-permanent":1,"retry-scheduled:local.nohandler":3,"published:local.flaky":1,"dead-lettered:local.nohandler":1,"dead-lettered:local.always":1,"published:local.always":1,"published:local.partial-permanent":1,"dead-lettered:local.reject":1}}

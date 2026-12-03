@@ -1,6 +1,6 @@
 # NestJS reliability packages lab (2026-12-03)
 
-Sources and raw outputs behind the `[^reliability-lab]` claims in `knowledge/nestjs/concurrency/choosing-a-concurrency-guard.md` and `knowledge/nestjs/concurrency/replicas-and-scheduled-jobs.md`: `@nestjs/locks`, `@nestjs/idempotency` and `@nestjs/outbox`, each run as **two instances of one Nest application** against shared stores, with results shown as counts.
+Sources and raw outputs behind the `[^reliability-lab]` claims in `knowledge/nestjs/concurrency/choosing-a-concurrency-guard.md` and `knowledge/nestjs/concurrency/replicas-and-scheduled-jobs.md`: `@nestjs/locks`, `@nestjs/idempotency` and `@nestjs/outbox`, each run as **two instances of one Nest application** against shared stores, with results shown as counts. A second session the same day extended it with `@WithoutOverlapping()`, writes fenced with `LocksContext.fencingToken` after a lost lease, the outbox's built-in `local` transport with `@OnOutboxMessage()` handlers, and retries and dead letters, each scenario run twice: see [Extension](#extension-withoutoverlapping-fenced-writes-the-outboxs-local-transport-retries-and-dead-letters).
 
 ## Versions
 
@@ -11,6 +11,7 @@ Sources and raw outputs behind the `[^reliability-lab]` claims in `knowledge/nes
 | Data | TypeORM 1.1.3, `pg` 8.23.1, `ioredis` 5.11.1 (TypeORM 1.1.3 declares the optional peer `ioredis@^5.0.4`, so `npm install` refuses `ioredis` 6) |
 | Build | TypeScript 6.0.3 emitting CommonJS (the `tsconfig.json` of `knowledge/nestjs/lab-setup.md` Step 2), `@types/node` 24.19.4, `@types/pg` 8.23.1 |
 | Containers (Docker 29.9.2, linux/amd64, on a Windows 11 x64 host) | `node:24.22.1-bookworm-slim` (sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c) for both app instances and the driver; `postgres:18.3` (sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db), `PostgreSQL 18.3 (Debian 18.3-1.pgdg13+1) on x86_64-pc-linux-gnu`; `redis:8.12.0` (sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed), `Redis server v=8.12.0`, used under the AGPLv3 option of Redis 8's licence |
+| Extension (second session) | The same packages, lockfile and images, 2026-12-03 14:01 to 14:21 UTC, same host and Docker; see [Extension](#extension-withoutoverlapping-fenced-writes-the-outboxs-local-transport-retries-and-dead-letters) |
 | Docs | docs.nestjs.com `reliability/locks`, `reliability/idempotency` and `reliability/outbox`, read on 2026-12-03 from the docs repository's `content/reliability/` (last changed in commit `a38dac0`, 2026-11-27, so the same text as the docs commit `ec4a9e1` the NestJS docs cite) |
 
 ## What runs
@@ -78,4 +79,101 @@ Inside an `@OnOneInstance()` job without `@WithoutOverlapping()`, `LocksContext.
 
 ## Not covered
 
-`@WithoutOverlapping()`, fencing the writes with `LocksContext.fencingToken`, leader election, idempotency encryption, GraphQL and microservice contexts, the outbox's `local` transport with `@OnOutboxMessage()` handlers, retries and dead letters, and the packages' contract test suites (`@nestjs/*/testing`) were not run. No durations were measured; the counts tied to a time window (ticks in a window, the ticks without a run after a kill) depend on the machine's load, which other agents shared.
+The first session did not run `@WithoutOverlapping()`, fencing the writes with `LocksContext.fencingToken`, the outbox's `local` transport with `@OnOutboxMessage()` handlers, or retries and dead letters; the extension below ran them. Neither session ran leader election, idempotency encryption, GraphQL and microservice contexts, or the packages' contract test suites (`@nestjs/*/testing`). The extension did not run `@WithoutOverlapping()` with a run that crashes, a write already sent when its holder pauses, `LockStoreTimeoutError`, a handler slower than `publishTimeout` (`OutboxPublishTimeoutError`), the outbox's `lease-lost` event, transports other than `local` with retries, or `OutboxInbox.prune()`. No durations were measured; the counts tied to a time window (ticks in a window, the ticks without a run after a kill) depend on the machine's load, which other agents shared.
+
+## Extension: `@WithoutOverlapping()`, fenced writes, the outbox's `local` transport, retries and dead letters
+
+A second session on 2026-12-03 (14:01 to 14:21 UTC), on the same Windows 11 x64 host (Intel i7-10750H, Docker 29.9.2, linux/amd64, Git Bash), with the same packages, lockfile (`package-lock.json`) and images as the first run, extended the app with three features. Each scenario ran twice: run 1 as three invocations (`overlap`, `fence`, `outbox-local`), run 2 as one. Both instances, the driver and the stores ran in containers named `r1203-w7-t172-*` on the network `r1203-w7-t172-net`, removed with their anonymous volumes at the end of each invocation.
+
+### What runs
+
+| `FEATURE` | `STORE=memory` | `STORE=pg` | `STORE=redis` |
+|---|---|---|---|
+| `overlap` | the default `InMemoryLockStore` | `TypeOrmLockStore` | `RedisLockStore` |
+| `fence` | not run: each instance has its own in-memory store, so no instance ever takes the job over | `TypeOrmLockStore` | `RedisLockStore` |
+| `outbox-local` | not run (the first run showed the in-memory outbox store is per instance) | `PostgresOutboxStore` with `fromTypeOrm(dataSource)` | not run |
+
+- `@WithoutOverlapping()` (`src/locks/overlap-lab.ts`): `OverlapJobs` has three `@Cron('* * * * * *')` jobs whose runs last `SLOW_MS=4500` ms, longer than the interval and than `LOCK_TTL=3s`: `slowPlain` (no lock decorator), `slowNoOverlap` (`@WithoutOverlapping({ key: 'lab:no-overlap' })` alone) and `slowOneNoOverlap` (`@OnOneInstance({ key: 'lab:one-no-overlap' })` with `@WithoutOverlapping()`, the docs' combination). Each run inserts a row in `lab_job_runs` with its `LocksContext.fencingToken` and `holders`, the number of runs of that job in progress at its start on both instances (a Redis `INCR` before the run, `DECR` after it). `GET /overlap/stats?from=&to=` counts the `LocksEvents.jobSkips$` events by job and reason, also by the second in which each was reported. The driver step `overlap-window 20` counts the runs that started in a window of 19 whole seconds.
+- Fenced writes (`src/locks/fence-lab.ts`): `StockJob.reconcile`, every second, with `@OnOneInstance({ key: 'lab:stock' })` and `@WithoutOverlapping()`, is the docs' stock reconciliation ("Fence the writes"): it reads a count from Redis (`lab:warehouse`) and writes it to the one row of `lab_stock` with the run's `LocksContext.fencingToken`. It idles until the driver sets the mode: `unfenced` (`UPDATE lab_stock SET … WHERE id = 1`), `fenced` (`… WHERE id = 1 AND fencing_token <= $token`, the condition of the docs' `StockRepository`) or `signal` (`LocksContext.signal.throwIfAborted()`, then the fenced write). The scenario's first run reads 12 and holds it for `HOLD_MS=15000` ms; the driver (`fence-arm`) then changes the count to 9, and `run-lab.sh` freezes that container with `docker pause` (its process gets no CPU: no renewals, no writes) until the other instance has taken the job over and written (`fence-takeover`), then runs `docker unpause`; `fence-check` waits for the held run's write or stop. In `unfenced` and `fenced`, the job ignores its signal on purpose and writes what it read. Each write, refused write and stop is a row in `lab_writes`, with the token, the rows affected, the row's value right after the write, and whether `LocksContext.signal` had aborted (with its reason). Modes run in the order `unfenced`, `fenced`, `signal` on one pair of instances per store, so the holder alternates.
+- The `local` transport (`src/outbox/local-lab.ts`): `OutboxModule` with no `transports`, so every message goes to the built-in `local` transport, which runs the `@OnOutboxMessage()` handlers on the instance whose relay claimed the message. Relay options as in the first run (`pollInterval: '500ms'`, `lease: '6s'`, `publishTimeout: '4s'`); `retry: { attempts: 5, backoff: { delay: '500ms', maxDelay: '2s' }, retryIf: (error) => !(error instanceof Error && error.message.startsWith('permanent:')) }`. Every handler call is a row in `lab_handler_calls` (autocommit, so it survives a kill) with `ctx.attempt`; every effect a row in `lab_handler_effects` (for `lab-in-tx`, written through `ctx.processInTransaction()` in the handler's own transaction). Topics and consumers:
+
+| Topic | Consumers (`@OnOutboxMessage(topic, { consumer })`) | Handler behaviour |
+|---|---|---|
+| `local.order` | `lab-default` (default inbox), `lab-in-tx` (`processInTransaction()`), `lab-no-inbox` (`inbox: false`) | writes its effect |
+| `local.kill` | the same three | writes its effect, then, on the first instance to run it, hangs (`lab-in-tx` inside its open transaction) and sets `lab:hung:<id>`; `run-lab.sh` sends that container `SIGKILL` (`docker kill`) once all three hung |
+| `local.flaky` | `lab-flaky` | throws on attempts 1 and 2 |
+| `local.always` | `lab-always` | throws until `lab:fixed:<id>` is set |
+| `local.reject` | `lab-reject` | throws `NonRetryableMessageError` |
+| `local.retryif` | `lab-retryif` | throws `Error('permanent: …')`, for which `retryIf` returns `false` |
+| `local.mixed` | `lab-mixed-ok`, `lab-mixed-flaky` | the first succeeds; the second throws on attempt 1 |
+| `local.partial-permanent` | `lab-pp-permanent`, `lab-pp-transient` | the first throws `NonRetryableMessageError` until `lab:fixed:<id>` is set; the second throws on attempt 1 |
+| `local.nohandler` | none | — |
+
+  `POST /outbox-local/requeue?id=` calls `OutboxDeadLetters.requeue(id)`. The driver's `outbox-local-requeue` sets `lab:fixed:<id>` for `local.always` and `local.partial-permanent`, not for `local.reject`, then requeues all three through instance b.
+
+### How to run the extension
+
+In a copy of this folder with the first run's `node_modules` (here `D:\Company\labs-windows\round-1203\w7-t172\lab`, copied from the first run's working folder), from Git Bash:
+
+```bash
+npx tsc -p tsconfig.json
+LAB_PREFIX=r1203-w7-t172 RUN=1 bash run-lab.sh overlap        > run-overlap.run-1.log 2>&1
+LAB_PREFIX=r1203-w7-t172 RUN=1 bash run-lab.sh fence          > run-fence.run-1.log 2>&1
+LAB_PREFIX=r1203-w7-t172 RUN=1 bash run-lab.sh outbox-local   > run-outbox-local.run-1.log 2>&1
+LAB_PREFIX=r1203-w7-t172 RUN=2 bash run-lab.sh overlap fence outbox-local > run-all.run-2.log 2>&1
+```
+
+`LAB_PREFIX` names the containers and the network (default `r1203-w3-t73`, the first run's); `RUN` adds `.run-<n>` to every output file (default: none, the first run's names). The extension also added `--pull never` to every `docker run` and `-v` to every `docker rm`, so a missing image fails instead of downloading, and the PostgreSQL and Redis containers' anonymous volumes go with them. Outputs: `out/linux-amd64/<feature>-<store>.run-<n>.txt` (same layout as the first run's; `## docker pause` and `## docker unpause` lines mark the pauses, and the last lines are the instances' log lines that matter, under `## <log> lines matching /…/`), the instances' logs `<feature>-<store>.run-<n>-a.log` and `-b.log` (`overlap` at `debug`), `versions.run-<n>.txt`, and each invocation's console output `run-*.log`.
+
+A first `fence` attempt was stopped after its first scenario (`out/linux-amd64/aborted/`): the driver changed the warehouse count to 9 only after its next container had started, so the other instance's first 4 writes read 12. `fence-arm` now changes it right after the held run has read 12; the `overlap` run 1, which ran before that change, uses no `fence-*` step.
+
+### Results: `@WithoutOverlapping()` (`overlap-*.run-*.txt`)
+
+Every job fired every second on both instances; each run lasted 4.5 s; window of 19 ticks; "at once" counts runs of one job in progress on both instances together.
+
+| Job | `memory` | `pg` | `redis` |
+|---|---|---|---|
+| `slowPlain`, no decorator | run 1 and run 2: 38 runs (19 on each), up to 10 at once | the same in both runs | the same in both runs |
+| `slowNoOverlap`, `@WithoutOverlapping()` alone | run 1: 7 runs (a 4, b 3), **2 at once**; run 2: 8 runs (4 each), 2 at once; each instance's tokens from its own store (`a8 b8 a10 b10 …`) | run 1: 4 runs (a 2, b 2), **1 at most**, tokens `a68 a88 b110 b134`; run 2: 4 runs (b 3, a 1), 1 at most, `b46 b65 b89 a110`; tokens strictly increasing in both | run 1: 4 runs (a 1, b 3), 1 at most, `a8 b10 b12 b15`; run 2: 4 runs (all b), 1 at most, `b6 b8 b11 b13`; strictly increasing |
+| `slowNoOverlap` skips (`run-lock-unavailable`) in the window | run 1: a 15, b 16; run 2: 15 and 15 | run 1: a 17, b 17; run 2: a 18, b 16 | run 1: a 18, b 16; run 2: a 19, b 15 |
+| `slowOneNoOverlap`, `@OnOneInstance()` + `@WithoutOverlapping()` | run 1: 7 runs (a 4, b 3), 2 at once; run 2: 8 (4 each), 2 at once; only `run-lock-unavailable` skips on both | run 1: 4 runs, all on a, 1 at most, `LocksContext.fencingToken` `a66 a91 a111 a131`; a skipped 15 ticks (`run-lock-unavailable`), b all 19 (`ownership-unavailable`); run 2: the same counts, `a44 a67 a87 a113` | run 1: 4 runs, all on b, `b9 b11 b13 b14`; b skipped 15 (`run-lock-unavailable`), a 19 (`ownership-unavailable`); run 2: the same counts, `b7 b9 b10 b12` |
+
+With every store, each instance's runs plus its skips added up to the 19 ticks. With a shared store, no run started while another run of the job was in progress on either instance, although every run outlasted `ttl` (the run lock is renewed every `ttl / 3`). With `@OnOneInstance()` added, `LocksContext.fencingToken` changed with every run (the run lock's token), where the first run's `@OnOneInstance()`-only job kept the lease's token. The debug log names each skip: `DEBUG [Locks] Skipped OverlapJobs.slowNoOverlap: a run is still in progress`, `… slowOneNoOverlap: it runs on another instance`.
+
+### Results: fenced writes after a lost lease (`fence-*.run-*.txt`)
+
+Each cell: the held run (instance, its run token, what it read), what its write did, and the writes the other instance made while the holder was paused.
+
+| Mode | `pg` run 1 | `pg` run 2 | `redis` run 1 | `redis` run 2 |
+|---|---|---|---|---|
+| `unfenced` | a, token 32, read 12: **written, 1 row**, `in_stock` 9 → 12; b wrote 9 twelve times before it, tokens 39 to 66 | a, 31: written, 1 row, → 12; b 12 writes, 39 to 68 | a, 11: written, 1 row, → 12; b 12 writes, 13 to 24 | a, 10: written, 1 row, → 12; b 12 writes, 12 to 23 |
+| `fenced` (`AND fencing_token <= $token`) | b, 114: **refused, 0 rows**, `in_stock` stayed 9 (token 151); a 12 writes, 122 to 151 | b, 108: refused, 0 rows; a 12 writes, 115 to 143 | b, 37: refused, 0 rows; a 12 writes, 39 to 50 | b, 38: refused, 0 rows; a 12 writes, 40 to 51 |
+| `signal` (`throwIfAborted()` first) | a, 199: **stopped**, no write; b 11 writes, 206 to 232 | a, 186: stopped; b 11 writes, 193 to 219 | a, 66: stopped; b 11 writes, 68 to 78 | a, 61: stopped; b 12 writes, 63 to 74 |
+
+In all 12 scenarios: the other instance's tokens were all greater than the held run's; when the held run reached its write, `LocksContext.signal` had already aborted with `LockLostError (detectedBy deadline): Lost the lock "lab:stock" (fencing token <n>): no renewal reached the store before it expired`; the unpaused instance logged two warnings, for the run lock and the lease, for example `WARN [Locks] Lost the lock "lab:stock" (fencing token 32): no renewal reached the store before it expired. Stop writing on its behalf, and fence what it guards with its token.`, and `LocksEvents.events$` counted one `lock-lost` with `detectedBy: 'deadline'` for each of `lab:stock` and `lab:stock:owner`; it wrote nothing else (its later ticks skipped, `ownership-unavailable`). In `signal` mode the job's rejection was logged by `@nestjs/schedule`: `ERROR [Scheduler] LockLostError: Lost the lock "lab:stock" (fencing token 199): …`. The signal aborted before the write because the paused process's renewal timers, due long before its 15 s hold ended, fired first when it was unpaused: a write already sent before a pause is not covered by this lab.
+
+### Results: the outbox's `local` transport, retries and dead letters (`outbox-local-pg.run-*.txt`)
+
+| Step | Run 1 | Run 2 |
+|---|---|---|
+| 40 `local.order` messages at once (20 through each instance), three consumers | each consumer: 40 calls, 40 effects for 40 message ids, 0 ids with 2 effects; a ran 15 messages, b 25; `nest_outbox.inbox`: 40 rows each for `lab-default` and `lab-in-tx`, none for `lab-no-inbox` | the same, a 18 and b 22 |
+| `local.kill`: the instance running the handlers (a) killed after each handler's effect, before it returned | b delivered it again, with `ctx.attempt` 1 again: `lab-default` **2 effects**, `lab-in-tx` **1 effect** (a's rolled back with its transaction), `lab-no-inbox` **2 effects**; 1 inbox row each for `lab-default` and `lab-in-tx`; message published, 0 dead letters | the same |
+| `local.flaky` | published at attempt 3: calls `a#1 a#2 b#3`, 1 effect | published at attempt 3: `a#1 b#2 a#3`, 1 effect |
+| `local.always` | dead-lettered `exhausted`, attempts 5, 5 history entries, 5 calls (b, b, b, a, b) | the same, 5 calls on b |
+| `local.reject` (`NonRetryableMessageError`) | dead-lettered `rejected` after 1 attempt, 1 call | the same |
+| `local.retryif` (`retryIf` → `false`) | dead-lettered `rejected` after 1 attempt, 1 call | the same |
+| `local.mixed` (one handler fails once) | published at attempt 2: `lab-mixed-ok` called once (skipped on the retry by its inbox), `lab-mixed-flaky` twice; 1 effect each | the same |
+| `local.partial-permanent` (one handler non-retryable, one fails once) | attempt 1: `AggregateError: 2 handlers failed for "local.partial-permanent" […]`, retried; attempt 2: the transient handler succeeded, the permanent one threw again: dead-lettered `rejected`, attempts 2 | the same |
+| `local.nohandler` | `OutboxNoHandlerError: No @OnOutboxMessage handler for topic "local.nohandler"` on each attempt; dead-lettered `exhausted` after 5 attempts | the same |
+| Requeued after a fix: `local.always`, `local.partial-permanent` | both published; `lab-always` called once more, with `ctx.attempt` 1; `lab-pp-permanent` called once more and succeeded, `lab-pp-transient` not called again (its inbox had the id) | the same |
+| Requeued without a fix: `local.reject` | dead-lettered `rejected` again: attempts 1, 2 history entries | the same |
+
+The relays logged each retry and dead letter, for example `WARN [OutboxRelay] Retrying local.flaky 01a23c3f-… in 348ms (attempt 1 of 5 failed): Error: transient: local.flaky fails on attempt 1` and `WARN [OutboxRelay] Dead-lettered local.nohandler 01a23c3f-… after 5 attempt(s) (exhausted): OutboxNoHandlerError: …`; retries of one message ran on either instance. The delays in those lines are the backoff the relay drew, not measurements.
+
+### Sources checked
+
+The APIs used were checked against the docs pages and the installed packages (`node_modules/@nestjs/locks` 0.0.6, `@nestjs/outbox` 0.1.4, compiled `dist/` files with their typings):
+
+- Docs: the copies of `content/reliability/locks.md` (sha256 `1bb91bc40dbf641ce87c346e96424f70b45e0794de1fc893835f2b6b6ab9b41f`) and `outbox.md` (sha256 `0537c6363907bd3392d528cb940096a86ec39932dd68bf943963a45ced305a1f`) the first run read: locks "Don't let a long run overlap itself", "Fence the writes", "Reference" (decorators, `LocksContext`, events, errors); outbox "Register the outbox", "Handle order.placed in-process", "Retries and the dead-letter queue", "Delivery guarantees", "Reference".
+- `@nestjs/locks`: `dist/decorators/without-overlapping.decorator.d.ts` (skips a call while a run holds the lock, on any instance; `LocksContext` has the run's token, new per run); `dist/services/scheduled-jobs.service.js` lines 26 to 27 (the skip reasons' log text), 188 and 194 (`ownership-unavailable`, `run-lock-unavailable`), 213 (`const lock = (runLock ?? ownership)`: the context's lock is the run lock when there is one); `dist/context/locks.context.d.ts` lines 29 and 35 (`fencingToken`, `signal`); `dist/lock/lock.js` lines 101 and 144 (`lose('deadline')`, `lose('renewal')`); `dist/locks.service.js` lines 216 to 217 (the `Stop writing on its behalf` warning and the `lock-lost` event); `dist/errors/lock-lost.error.js` (the two messages).
+- `@nestjs/outbox`: `dist/outbox.module.js` line 71 (`local` added to the relay's transports, as the dispatcher); `dist/services/outbox-dispatcher.service.js` lines 114 (`OutboxNoHandlerError`), 126 (dead-letter at once only when every failing handler threw `NonRetryableMessageError`), 136 (`attempt: message.attempts + 1`), 147 (`inbox.process()` around each handler); `dist/services/outbox-relay.service.js` lines 287 to 313 (`retryable`, `exhausted` or `rejected`, the two warnings); `dist/utils/backoff.util.js` lines 2 to 3 (defaults: 20 attempts, 1 s doubling to 5 min, equal jitter); `dist/errors/outbox-no-handler.error.js` line 3 ("Retried"); `dist/interfaces/outbox-handler.interface.d.ts` line 26 (a redelivery after a crash repeats the attempt number); `dist/services/outbox-inbox.service.js` line 35 (after a crash between `work` and the record, `work` can run twice); `dist/services/outbox-dead-letters.service.d.ts` line 17 (requeue: fresh retry budget, same id); `dist/interfaces/outbox-dead-letter.interface.d.ts` line 27 (history survives a requeue).

@@ -11,8 +11,11 @@ import { DataSource } from 'typeorm';
 import { DATABASE_URL, FEATURE, INSTANCE, RedisModule, STORE } from './common';
 import { IdemLabModule } from './idem/idem-lab';
 import { IdempotencyKeyEntity, RedisIdempotencyStore, TypeOrmIdempotencyStore } from './idem/stores';
+import { FenceLabModule } from './locks/fence-lab';
 import { LocksLabModule } from './locks/locks-lab';
+import { OverlapLabModule } from './locks/overlap-lab';
 import { LockEntity, RedisLockStore, TypeOrmLockStore } from './locks/stores';
+import { OutboxLocalLabModule } from './outbox/local-lab';
 import { OutboxLabModule, RedisStreamTransport } from './outbox/outbox-lab';
 
 @Module({})
@@ -25,6 +28,15 @@ class AppModule {
     const providers: Provider[] = [];
     if (FEATURE === 'locks') {
       imports.push(ScheduleModule.forRoot(), LocksModule.forRoot({ ttl: (process.env.LOCK_TTL ?? '30s') as never }), LocksLabModule);
+      if (STORE === 'pg') providers.push(TypeOrmLockStore);
+      if (STORE === 'redis') providers.push(RedisLockStore);
+    }
+    if (FEATURE === 'overlap' || FEATURE === 'fence') {
+      imports.push(
+        ScheduleModule.forRoot(),
+        LocksModule.forRoot({ ttl: (process.env.LOCK_TTL ?? '30s') as never }),
+        FEATURE === 'overlap' ? OverlapLabModule : FenceLabModule,
+      );
       if (STORE === 'pg') providers.push(TypeOrmLockStore);
       if (STORE === 'redis') providers.push(RedisLockStore);
     }
@@ -45,6 +57,30 @@ class AppModule {
           }),
         }),
         OutboxLabModule,
+      );
+      if (STORE === 'pg') {
+        providers.push({
+          provide: PostgresOutboxStore,
+          inject: [DataSource, OutboxStorage],
+          useFactory: (dataSource: DataSource, outboxStorage: OutboxStorage) =>
+            new PostgresOutboxStore({ executor: fromTypeOrm(dataSource) }, outboxStorage),
+        });
+      }
+    }
+    if (FEATURE === 'outbox-local') {
+      imports.push(
+        OutboxModule.forRootAsync({
+          // No transports: every message goes to the built-in `local` transport, the @OnOutboxMessage() handlers.
+          useFactory: () => ({
+            relay: { pollInterval: '500ms', lease: '6s', publishTimeout: '4s' },
+            retry: {
+              attempts: 5,
+              backoff: { delay: '500ms', maxDelay: '2s' },
+              retryIf: (error: unknown) => !(error instanceof Error && error.message.startsWith('permanent:')),
+            },
+          }),
+        }),
+        OutboxLocalLabModule,
       );
       if (STORE === 'pg') {
         providers.push({
