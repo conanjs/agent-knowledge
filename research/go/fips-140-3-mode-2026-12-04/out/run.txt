@@ -1,0 +1,359 @@
+== go version
+go version go1.27.4 linux/amd64
+== GOROOT/lib/fips140
+total 1332
+-rw-r--r-- 1 root root   1430 Nov  2 20:36 Makefile
+-rw-r--r-- 1 root root    416 Nov  2 20:36 README.md
+-rw-r--r-- 1 root root     16 Nov  2 20:36 certified.txt
+-rw-r--r-- 1 root root    900 Nov  2 20:36 fips140.sum
+-rw-r--r-- 1 root root      8 Nov  2 20:36 inprocess.txt
+-rw-r--r-- 1 root root 658130 Nov  2 20:36 v1.0.0-c2097c7c.zip
+-rw-r--r-- 1 root root     16 Nov  2 20:36 v1.0.0.txt
+-rw-r--r-- 1 root root 676132 Nov  2 20:36 v1.26.0.zip
+certified.txt: v1.0.0-c2097c7c
+inprocess.txt: v1.26.0
+v1.0.0.txt: v1.0.0-c2097c7c
+== go vet
+vet ok
+== build GOFIPS140=off
+  build ok
+fips140.Enabled()=false Enforced()=false Version()="latest" GODEBUG=""
+== build GOFIPS140=latest
+  build ok
+  go version -m: 	build	DefaultGODEBUG=fips140=on
+  go version -m: 	build	GOFIPS140=latest
+fips140.Enabled()=true Enforced()=false Version()="latest" GODEBUG=""
+  build setting DefaultGODEBUG=fips140=on
+  build setting GOFIPS140=latest
+== build GOFIPS140=v1.0.0
+  build ok
+  go version -m: 	build	DefaultGODEBUG=fips140=on
+  go version -m: 	build	GOFIPS140=v1.0.0-c2097c7c
+fips140.Enabled()=true Enforced()=false Version()="v1.0.0" GODEBUG=""
+  build setting DefaultGODEBUG=fips140=on
+  build setting GOFIPS140=v1.0.0-c2097c7c
+== build GOFIPS140=v1.26.0
+  build ok
+  go version -m: 	build	DefaultGODEBUG=fips140=on
+  go version -m: 	build	GOFIPS140=v1.26.0
+fips140.Enabled()=true Enforced()=false Version()="v1.26.0" GODEBUG=""
+  build setting DefaultGODEBUG=fips140=on
+  build setting GOFIPS140=v1.26.0
+== build GOFIPS140=inprocess
+  build ok
+  go version -m: 	build	DefaultGODEBUG=fips140=on
+  go version -m: 	build	GOFIPS140=v1.26.0
+fips140.Enabled()=true Enforced()=false Version()="v1.26.0" GODEBUG=""
+  build setting DefaultGODEBUG=fips140=on
+  build setting GOFIPS140=v1.26.0
+== build GOFIPS140=certified
+  build ok
+  go version -m: 	build	DefaultGODEBUG=fips140=on
+  go version -m: 	build	GOFIPS140=v1.0.0-c2097c7c
+fips140.Enabled()=true Enforced()=false Version()="v1.0.0" GODEBUG=""
+  build setting DefaultGODEBUG=fips140=on
+  build setting GOFIPS140=v1.0.0-c2097c7c
+== build GOFIPS140=v9.9.9
+go: invalid GOFIPS140: must be off, latest, inprocess, certified, or v1.Y.Z
+  build FAILED (exit 2)
+== BSS and the largest symbols: v1.0.0 vs v1.26.0
+-- v1.0.0
+  802740     344208 r go:func.*
+  8f9040      93464 B runtime.mheap_
+  8cde60      88064 D crypto/internal/fips140/v1.0.0-c2097c7c/nistec.p256PrecomputedEmbed
+go tool nm: signal: broken pipe
+-- v1.26.0
+  94d0e0   33554432 B crypto/internal/fips140/v1.26.0/drbg.memory
+  81d3a8     353400 r go:func.*
+  916840      93464 B runtime.mheap_
+go tool nm: signal: broken pipe
+== RUN build GOFIPS140=off GODEBUG=
+fips140.Enabled()=false Enforced()=false Version()="latest" GODEBUG=""
+  md5.Sum                                    ok
+  md5.New().Write                            ok
+  sha1.Sum                                   ok
+  sha256.Sum256                              ok
+  sha3.Sum256                                ok
+  rand.Read 32 bytes                         ok
+  ed25519.GenerateKey+Sign                   ok
+  ed25519 Sign with Options{Context} (Ed25519ctx) ok
+  ecdsa P-256 GenerateKey+SignASN1           ok
+  rsa.GenerateKey 1024                       ok
+  rsa.GenerateKey 2048 + SignPKCS1v15 SHA-256 ok
+  ecdh X25519 GenerateKey+ECDH               ok
+  ecdh P-256 GenerateKey+ECDH                ok
+  mlkem.GenerateKey768+Encapsulate           ok
+  AES-GCM NewGCM + Seal with caller nonce    ok
+  AES-GCM NewGCMWithRandomNonce + Seal       ok
+  AES-CTR NewCTR                             ok
+  hkdf.Key SHA-256                           ok
+  pbkdf2.Key SHA-256 salt 16 B, 1000 iter    ok
+  pbkdf2.Key SHA-256 salt 8 B, key 8 B       ok
+  WithoutEnforcement(md5.New().Write)        ok
+  tls defaults                                 ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+  tls TLS 1.2, client offers only ChaCha20     ok version=TLS 1.2 suite=TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 curve=X25519 | server: <nil>
+  tls TLS 1.2, client offers only AES-128-GCM  ok version=TLS 1.2 suite=TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 curve=X25519 | server: <nil>
+  tls TLS 1.3, client offers only X25519       ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519 | server: <nil>
+  tls TLS 1.3, client offers only X25519MLKEM768 ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+  tls TLS 1.3, client offers only P-256        ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=CurveP256 | server: <nil>
+== RUN build GOFIPS140=off GODEBUG=fips140=on
+fips140.Enabled()=true Enforced()=false Version()="latest" GODEBUG="fips140=on"
+  md5.Sum                                    ok
+  md5.New().Write                            ok
+  sha1.Sum                                   ok
+  sha256.Sum256                              ok
+  sha3.Sum256                                ok
+  rand.Read 32 bytes                         ok
+  ed25519.GenerateKey+Sign                   ok
+  ed25519 Sign with Options{Context} (Ed25519ctx) ok
+  ecdsa P-256 GenerateKey+SignASN1           ok
+  rsa.GenerateKey 1024                       ok
+  rsa.GenerateKey 2048 + SignPKCS1v15 SHA-256 ok
+  ecdh X25519 GenerateKey+ECDH               ok
+  ecdh P-256 GenerateKey+ECDH                ok
+  mlkem.GenerateKey768+Encapsulate           ok
+  AES-GCM NewGCM + Seal with caller nonce    ok
+  AES-GCM NewGCMWithRandomNonce + Seal       ok
+  AES-CTR NewCTR                             ok
+  hkdf.Key SHA-256                           ok
+  pbkdf2.Key SHA-256 salt 16 B, 1000 iter    ok
+  pbkdf2.Key SHA-256 salt 8 B, key 8 B       ok
+  WithoutEnforcement(md5.New().Write)        ok
+  tls defaults                                 ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+  tls TLS 1.2, client offers only ChaCha20     client ERROR remote error: tls: handshake failure | server: tls: no cipher suite supported by both client and server; client offered: []
+  tls TLS 1.2, client offers only AES-128-GCM  ok version=TLS 1.2 suite=TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 curve=CurveP256 | server: <nil>
+  tls TLS 1.3, client offers only X25519       client ERROR tls: no supported key exchange methods (CurveIDs) | server: EOF
+  tls TLS 1.3, client offers only X25519MLKEM768 ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+  tls TLS 1.3, client offers only P-256        ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=CurveP256 | server: <nil>
+== RUN build GOFIPS140=off GODEBUG=fips140=only
+fips140.Enabled()=true Enforced()=true Version()="latest" GODEBUG="fips140=only"
+  md5.Sum                                    PANIC crypto/md5: use of MD5 is not allowed in FIPS 140-only mode
+  md5.New().Write                            PANIC crypto/md5: use of MD5 is not allowed in FIPS 140-only mode
+  sha1.Sum                                   PANIC crypto/sha1: use of SHA-1 is not allowed in FIPS 140-only mode
+  sha256.Sum256                              ok
+  sha3.Sum256                                ok
+  rand.Read 32 bytes                         ok
+  ed25519.GenerateKey+Sign                   ok
+  ed25519 Sign with Options{Context} (Ed25519ctx) ERROR crypto/ed25519: use of Ed25519ctx is not allowed in FIPS 140-only mode
+  ecdsa P-256 GenerateKey+SignASN1           ok
+  rsa.GenerateKey 1024                       ERROR crypto/rsa: use of keys smaller than 2048 bits is not allowed in FIPS 140-only mode
+  rsa.GenerateKey 2048 + SignPKCS1v15 SHA-256 ok
+  ecdh X25519 GenerateKey+ECDH               ERROR crypto/ecdh: use of X25519 is not allowed in FIPS 140-only mode
+  ecdh P-256 GenerateKey+ECDH                ok
+  mlkem.GenerateKey768+Encapsulate           ok
+  AES-GCM NewGCM + Seal with caller nonce    ERROR crypto/cipher: use of GCM with arbitrary IVs is not allowed in FIPS 140-only mode, use NewGCMWithRandomNonce
+  AES-GCM NewGCMWithRandomNonce + Seal       ok
+  AES-CTR NewCTR                             ok
+  hkdf.Key SHA-256                           ok
+  pbkdf2.Key SHA-256 salt 16 B, 1000 iter    ok
+  pbkdf2.Key SHA-256 salt 8 B, key 8 B       ERROR crypto/pbkdf2: use of keys shorter than 112 bits is not allowed in FIPS 140-only mode
+  WithoutEnforcement(md5.New().Write)        ok
+  tls defaults                                 ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+  tls TLS 1.2, client offers only ChaCha20     client ERROR remote error: tls: handshake failure | server: tls: no cipher suite supported by both client and server; client offered: []
+  tls TLS 1.2, client offers only AES-128-GCM  ok version=TLS 1.2 suite=TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 curve=CurveP256 | server: <nil>
+  tls TLS 1.3, client offers only X25519       client ERROR tls: no supported key exchange methods (CurveIDs) | server: EOF
+  tls TLS 1.3, client offers only X25519MLKEM768 ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+  tls TLS 1.3, client offers only P-256        ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=CurveP256 | server: <nil>
+== RUN build GOFIPS140=latest GODEBUG=
+fips140.Enabled()=true Enforced()=false Version()="latest" GODEBUG=""
+  build setting DefaultGODEBUG=fips140=on
+  build setting GOFIPS140=latest
+  md5.Sum                                    ok
+  md5.New().Write                            ok
+  sha1.Sum                                   ok
+  sha256.Sum256                              ok
+  sha3.Sum256                                ok
+  rand.Read 32 bytes                         ok
+  ed25519.GenerateKey+Sign                   ok
+  ed25519 Sign with Options{Context} (Ed25519ctx) ok
+  ecdsa P-256 GenerateKey+SignASN1           ok
+  rsa.GenerateKey 1024                       ok
+  rsa.GenerateKey 2048 + SignPKCS1v15 SHA-256 ok
+  ecdh X25519 GenerateKey+ECDH               ok
+  ecdh P-256 GenerateKey+ECDH                ok
+  mlkem.GenerateKey768+Encapsulate           ok
+  AES-GCM NewGCM + Seal with caller nonce    ok
+  AES-GCM NewGCMWithRandomNonce + Seal       ok
+  AES-CTR NewCTR                             ok
+  hkdf.Key SHA-256                           ok
+  pbkdf2.Key SHA-256 salt 16 B, 1000 iter    ok
+  pbkdf2.Key SHA-256 salt 8 B, key 8 B       ok
+  WithoutEnforcement(md5.New().Write)        ok
+  tls defaults                                 ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+  tls TLS 1.2, client offers only ChaCha20     client ERROR remote error: tls: handshake failure | server: tls: no cipher suite supported by both client and server; client offered: []
+  tls TLS 1.2, client offers only AES-128-GCM  ok version=TLS 1.2 suite=TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 curve=CurveP256 | server: <nil>
+  tls TLS 1.3, client offers only X25519       client ERROR tls: no supported key exchange methods (CurveIDs) | server: EOF
+  tls TLS 1.3, client offers only X25519MLKEM768 ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+  tls TLS 1.3, client offers only P-256        ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=CurveP256 | server: <nil>
+== RUN build GOFIPS140=latest GODEBUG=fips140=on
+fips140.Enabled()=true Enforced()=false Version()="latest" GODEBUG="fips140=on"
+  build setting DefaultGODEBUG=fips140=on
+  build setting GOFIPS140=latest
+  md5.Sum                                    ok
+  md5.New().Write                            ok
+  sha1.Sum                                   ok
+  sha256.Sum256                              ok
+  sha3.Sum256                                ok
+  rand.Read 32 bytes                         ok
+  ed25519.GenerateKey+Sign                   ok
+  ed25519 Sign with Options{Context} (Ed25519ctx) ok
+  ecdsa P-256 GenerateKey+SignASN1           ok
+  rsa.GenerateKey 1024                       ok
+  rsa.GenerateKey 2048 + SignPKCS1v15 SHA-256 ok
+  ecdh X25519 GenerateKey+ECDH               ok
+  ecdh P-256 GenerateKey+ECDH                ok
+  mlkem.GenerateKey768+Encapsulate           ok
+  AES-GCM NewGCM + Seal with caller nonce    ok
+  AES-GCM NewGCMWithRandomNonce + Seal       ok
+  AES-CTR NewCTR                             ok
+  hkdf.Key SHA-256                           ok
+  pbkdf2.Key SHA-256 salt 16 B, 1000 iter    ok
+  pbkdf2.Key SHA-256 salt 8 B, key 8 B       ok
+  WithoutEnforcement(md5.New().Write)        ok
+  tls defaults                                 ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+  tls TLS 1.2, client offers only ChaCha20     client ERROR remote error: tls: handshake failure | server: tls: no cipher suite supported by both client and server; client offered: []
+  tls TLS 1.2, client offers only AES-128-GCM  ok version=TLS 1.2 suite=TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 curve=CurveP256 | server: <nil>
+  tls TLS 1.3, client offers only X25519       client ERROR tls: no supported key exchange methods (CurveIDs) | server: EOF
+  tls TLS 1.3, client offers only X25519MLKEM768 ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+  tls TLS 1.3, client offers only P-256        ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=CurveP256 | server: <nil>
+== RUN build GOFIPS140=latest GODEBUG=fips140=only
+fips140.Enabled()=true Enforced()=true Version()="latest" GODEBUG="fips140=only"
+  build setting DefaultGODEBUG=fips140=on
+  build setting GOFIPS140=latest
+  md5.Sum                                    PANIC crypto/md5: use of MD5 is not allowed in FIPS 140-only mode
+  md5.New().Write                            PANIC crypto/md5: use of MD5 is not allowed in FIPS 140-only mode
+  sha1.Sum                                   PANIC crypto/sha1: use of SHA-1 is not allowed in FIPS 140-only mode
+  sha256.Sum256                              ok
+  sha3.Sum256                                ok
+  rand.Read 32 bytes                         ok
+  ed25519.GenerateKey+Sign                   ok
+  ed25519 Sign with Options{Context} (Ed25519ctx) ERROR crypto/ed25519: use of Ed25519ctx is not allowed in FIPS 140-only mode
+  ecdsa P-256 GenerateKey+SignASN1           ok
+  rsa.GenerateKey 1024                       ERROR crypto/rsa: use of keys smaller than 2048 bits is not allowed in FIPS 140-only mode
+  rsa.GenerateKey 2048 + SignPKCS1v15 SHA-256 ok
+  ecdh X25519 GenerateKey+ECDH               ERROR crypto/ecdh: use of X25519 is not allowed in FIPS 140-only mode
+  ecdh P-256 GenerateKey+ECDH                ok
+  mlkem.GenerateKey768+Encapsulate           ok
+  AES-GCM NewGCM + Seal with caller nonce    ERROR crypto/cipher: use of GCM with arbitrary IVs is not allowed in FIPS 140-only mode, use NewGCMWithRandomNonce
+  AES-GCM NewGCMWithRandomNonce + Seal       ok
+  AES-CTR NewCTR                             ok
+  hkdf.Key SHA-256                           ok
+  pbkdf2.Key SHA-256 salt 16 B, 1000 iter    ok
+  pbkdf2.Key SHA-256 salt 8 B, key 8 B       ERROR crypto/pbkdf2: use of keys shorter than 112 bits is not allowed in FIPS 140-only mode
+  WithoutEnforcement(md5.New().Write)        ok
+  tls defaults                                 ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+  tls TLS 1.2, client offers only ChaCha20     client ERROR remote error: tls: handshake failure | server: tls: no cipher suite supported by both client and server; client offered: []
+  tls TLS 1.2, client offers only AES-128-GCM  ok version=TLS 1.2 suite=TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 curve=CurveP256 | server: <nil>
+  tls TLS 1.3, client offers only X25519       client ERROR tls: no supported key exchange methods (CurveIDs) | server: EOF
+  tls TLS 1.3, client offers only X25519MLKEM768 ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+  tls TLS 1.3, client offers only P-256        ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=CurveP256 | server: <nil>
+== RUN build GOFIPS140=v1.26.0 GODEBUG=fips140=only
+fips140.Enabled()=true Enforced()=true Version()="v1.26.0" GODEBUG="fips140=only"
+  build setting DefaultGODEBUG=fips140=on
+  build setting GOFIPS140=v1.26.0
+  md5.Sum                                    PANIC crypto/md5: use of MD5 is not allowed in FIPS 140-only mode
+  md5.New().Write                            PANIC crypto/md5: use of MD5 is not allowed in FIPS 140-only mode
+  sha1.Sum                                   PANIC crypto/sha1: use of SHA-1 is not allowed in FIPS 140-only mode
+  sha256.Sum256                              ok
+  sha3.Sum256                                ok
+  rand.Read 32 bytes                         ok
+  ed25519.GenerateKey+Sign                   ok
+  ed25519 Sign with Options{Context} (Ed25519ctx) ERROR crypto/ed25519: use of Ed25519ctx is not allowed in FIPS 140-only mode
+  ecdsa P-256 GenerateKey+SignASN1           ok
+  rsa.GenerateKey 1024                       ERROR crypto/rsa: use of keys smaller than 2048 bits is not allowed in FIPS 140-only mode
+  rsa.GenerateKey 2048 + SignPKCS1v15 SHA-256 ok
+  ecdh X25519 GenerateKey+ECDH               ERROR crypto/ecdh: use of X25519 is not allowed in FIPS 140-only mode
+  ecdh P-256 GenerateKey+ECDH                ok
+  mlkem.GenerateKey768+Encapsulate           ok
+  AES-GCM NewGCM + Seal with caller nonce    ERROR crypto/cipher: use of GCM with arbitrary IVs is not allowed in FIPS 140-only mode, use NewGCMWithRandomNonce
+  AES-GCM NewGCMWithRandomNonce + Seal       ok
+  AES-CTR NewCTR                             ok
+  hkdf.Key SHA-256                           ok
+  pbkdf2.Key SHA-256 salt 16 B, 1000 iter    ok
+  pbkdf2.Key SHA-256 salt 8 B, key 8 B       ERROR crypto/pbkdf2: use of keys shorter than 112 bits is not allowed in FIPS 140-only mode
+  WithoutEnforcement(md5.New().Write)        ok
+  tls defaults                                 ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+  tls TLS 1.2, client offers only ChaCha20     client ERROR remote error: tls: handshake failure | server: tls: no cipher suite supported by both client and server; client offered: []
+  tls TLS 1.2, client offers only AES-128-GCM  ok version=TLS 1.2 suite=TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 curve=CurveP256 | server: <nil>
+  tls TLS 1.3, client offers only X25519       client ERROR tls: no supported key exchange methods (CurveIDs) | server: EOF
+  tls TLS 1.3, client offers only X25519MLKEM768 ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+  tls TLS 1.3, client offers only P-256        ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=CurveP256 | server: <nil>
+== RUN build GOFIPS140=latest GODEBUG=fips140=off (explicit)
+fips140.Enabled()=false Enforced()=false Version()="latest" GODEBUG="fips140=off"
+  build setting DefaultGODEBUG=fips140=on
+  build setting GOFIPS140=latest
+== go test with GOFIPS140=latest (a tiny test)
+    mode_test.go:9: Enabled=true Version="latest"
+--- PASS: TestMode (0.00s)
+PASS
+ok  	fipslab	0.004s
+== unsupported platforms
+-- GOOS/GOARCH=windows/386 GOFIPS140=latest go build
+   exit=0
+-- GOOS/GOARCH=openbsd/amd64 GOFIPS140=latest go build
+   exit=0
+-- GOOS/GOARCH=js/wasm GOFIPS140=latest go build
+   exit=0
+-- GOOS/GOARCH=wasip1/wasm GOFIPS140=latest go build
+   exit=0
+-- GOOS/GOARCH=aix/ppc64 GOFIPS140=latest go build
+   exit=0
+-- GOOS/GOARCH=windows/amd64 GOFIPS140=latest go build
+   exit=0
+== GOEXPERIMENT=boringcrypto with GOFIPS140=latest
+go: cannot use GOFIPS140 with GOEXPERIMENT=boringcrypto
+exit=1
+== GOEXPERIMENT=boringcrypto, GOFIPS140 unset, run with GODEBUG=fips140=on
+panic: fips140: FIPS 140-3 mode is incompatible with GOEXPERIMENT=boringcrypto
+
+goroutine 1 [running]:
+crypto/internal/fips140/check.init.0()
+	/usr/local/go/src/crypto/internal/fips140/check/check.go:60 +0x6b
+== go env (full)
+AR='ar'
+CC='gcc'
+CGO_CFLAGS='-O2 -g'
+CGO_CPPFLAGS=''
+CGO_CXXFLAGS='-O2 -g'
+CGO_ENABLED='1'
+CGO_FFLAGS='-O2 -g'
+CGO_LDFLAGS='-O2 -g'
+CXX='g++'
+GCCGO='gccgo'
+GO111MODULE=''
+GOAMD64='v1'
+GOARCH='amd64'
+GOAUTH='netrc'
+GOBIN='/go/bin'
+GOCACHE='/root/.cache/go-build'
+GOCACHEPROG=''
+GODEBUG=''
+GOENV='/root/.config/go/env'
+GOEXE=''
+GOEXPERIMENT=''
+GOFIPS140='off'
+GOFLAGS=''
+GOGCCFLAGS='-fPIC -m64 -pthread -Wl,--no-gc-sections -fmessage-length=0 -ffile-prefix-map=/tmp/go-build2568409056=/tmp/go-build -gno-record-gcc-switches'
+GOHOSTARCH='amd64'
+GOHOSTOS='linux'
+GOINSECURE=''
+GOMOD='/tmp/work/go.mod'
+GOMODCACHE='/go/pkg/mod'
+GONOPROXY=''
+GONOSUMDB=''
+GOOS='linux'
+GOPACKAGESDRIVER=''
+GOPATH='/go'
+GOPRIVATE=''
+GOPROXY='https://proxy.golang.org,direct'
+GOROOT='/usr/local/go'
+GOSUMDB='sum.golang.org'
+GOTELEMETRY='local'
+GOTELEMETRYDIR='/root/.config/go/telemetry'
+GOTMPDIR=''
+GOTOOLCHAIN='local'
+GOTOOLDIR='/usr/local/go/pkg/tool/linux_amd64'
+GOVCS=''
+GOVERSION='go1.27.4'
+GOWORK=''
+PKG_CONFIG='pkg-config'
