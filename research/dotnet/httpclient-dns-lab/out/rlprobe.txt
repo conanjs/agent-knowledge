@@ -1,0 +1,24 @@
+runtime: .NET 10.0.15 X64
+package: Microsoft.Extensions.Http.Resilience 11.0.1, Polly.RateLimiting 8.4.2
+defaults: RateLimiter.DefaultRateLimiterOptions PermitLimit=1000 QueueLimit=0 QueueProcessingOrder=OldestFirst
+== defaults-1050
+defaults-1050: while the gate is shut: server saw /hold x1000; finished calls: Polly.RateLimiting.RateLimiterRejectedException x50
+defaults-1050: a rejected call: Polly.RateLimiting.RateLimiterRejectedException: The operation could not be executed because it was rejected by the rate limiter. [RetryAfter=null]
+defaults-1050: after the gate opened: HTTP 200 x1000, Polly.RateLimiting.RateLimiterRejectedException x50; server saw /hold x1000
+defaults-1050: resilience log events: ExecutionAttempt/d-standard//Standard-Retry/Information x1000, OnRateLimiterRejected/d-standard//Standard-RateLimiter/Error x50, StrategyExecuted/d-standard//Debug x1050, StrategyExecuting/d-standard//Debug x1050
+== permit2-queue0
+permit2-queue0: PermitLimit=2 QueueLimit=0, 5 concurrent calls; gate shut: server saw /hold x2; finished: Polly.RateLimiting.RateLimiterRejectedException x3; not finished x2
+permit2-queue0: after the gate opened: HTTP 200 x2, Polly.RateLimiting.RateLimiterRejectedException x3; server saw /hold x2
+permit2-queue0: resilience log events: ExecutionAttempt/p-standard//Standard-Retry/Information x2, OnRateLimiterRejected/p-standard//Standard-RateLimiter/Error x3, StrategyExecuted/p-standard//Debug x5, StrategyExecuting/p-standard//Debug x5
+== permit2-queue2
+permit2-queue2: PermitLimit=2 QueueLimit=2, 6 concurrent calls; gate shut: server saw /hold x2; finished: Polly.RateLimiting.RateLimiterRejectedException x2; not finished x4
+permit2-queue2: after the gate opened: HTTP 200 x4, Polly.RateLimiting.RateLimiterRejectedException x2; server saw /hold x4
+permit2-queue2: resilience log events: ExecutionAttempt/p-standard//Standard-Retry/Information x4, OnRateLimiterRejected/p-standard//Standard-RateLimiter/Error x2, StrategyExecuted/p-standard//Debug x6, StrategyExecuting/p-standard//Debug x6
+== order-retry-holds-permit
+order-retry-holds-permit: call A (/fail) running=True after its attempt 1; call B (/ok) -> Polly.RateLimiting.RateLimiterRejectedException: The operation could not be executed because it was rejected by the rate limiter. [RetryAfter=null]; server saw /ok x0
+order-retry-holds-permit: call A -> HTTP 500; server saw /fail x4
+order-retry-holds-permit: call C (/ok) after A ended -> HTTP 200; server saw /ok x1
+order-retry-holds-permit: resilience log events: ExecutionAttempt/o-standard//Standard-Retry/Error x1, ExecutionAttempt/o-standard//Standard-Retry/Information x1, ExecutionAttempt/o-standard//Standard-Retry/Warning x3, OnRateLimiterRejected/o-standard//Standard-RateLimiter/Error x1, OnRetry/o-standard//Standard-Retry/Warning x3, StrategyExecuted/o-standard//Debug x3, StrategyExecuting/o-standard//Debug x3
+== per-client-name
+per-client-name: PermitLimit=1; n1 holds its permit; a second CreateClient("n1") -> Polly.RateLimiting.RateLimiterRejectedException; CreateClient("n2") -> HTTP 200; server saw /ok x1
+per-client-name: the held n1 call -> HTTP 200

@@ -9,13 +9,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Add each new misreading to research/_notes/agent-message-errors.md after every run (words, read as, expected, fix); after Phase 4, move the tested ones into instruction-wording-findings.md as IW rows and settle the open entries E8, E19, E20
 - from: 2026-11-22
 
-### T-21 dotnet: HttpClient behind a slow DNS server, and the resilience rate limiter under load
-- status: open
-- priority: low
-- next: Run a local DNS server that delays answers, resolve a test host through it from a probe in a container, and measure the documented DNS caveats in knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md; then load the standard resilience pipeline until its rate limiter rejects and record where it sits in the order
-- from: 2026-11-24
-- note: Requires: a DNS server image that can add latency (for example CoreDNS or dnsmasq, a new Docker image download, V's OK), run on a private Docker network so the macOS resolver is untouched; Microsoft.Extensions.Http.Resilience 11.0.1 re-restored into a lab NUGET_PACKAGES folder.
-
 ### T-24 dotnet: measure Microsoft's headline performance figures
 - status: open
 - priority: low
@@ -425,4 +418,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - priority: low
 - next: In v8-compiler-pipeline (3 entries), v8-memory-and-startup (6) and v8-object-and-value-representation (5) deep dives, set each synthesized-into on: 2026-11-29 to 2026-12-03 (metadata only; the 9 typed docs were re-synthesized against 3e0467e on 2026-12-03 under T-150). Do it after T-151, which edits the same files. Then the validator shows no V8 DD-4 warning
+- from: 2026-12-03
+
+### T-167 dotnet: HttpClient behind a slow DNS server on Windows
+- status: open
+- next: Run research/dotnet/httpclient-dns-lab/src/dnsprobe.cs natively on Windows against the lab DNS server (needs V's OK to point a test machine's or VM's resolver at it; never the shared host) and check whether ConnectTimeout and a token cancel the lookup through GetAddrInfoExCancel; update How it works 14-15 of knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md
 - from: 2026-12-03
