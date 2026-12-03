@@ -17,13 +17,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - updated: 2026-11-24
 - note: Requires: BenchmarkDotNet 0.15.8 re-restored into a lab NUGET_PACKAGES folder (the 2026-11-24 copy is in a session scratchpad and will not persist); a project, not a file-based app (BenchmarkDotNet 0.15.8 cannot run from a file-based app); a quiet machine.
 
-### T-31 Bun docs: static-route speed with a real load generator
-- status: open
-- priority: low
-- next: V approved on 2026-12-03 pulling the official oha image ghcr.io/hatoo/oha (MIT, v1.17.0). Quiet wave, alone: rerun the 'static routes are at least 15% faster' check in knowledge/bun/http-and-networking/bun-serve.md with oha in its own container on its own CPUs (docker --cpuset-cpus), median of 5 or more; the in-container fetch client was the bottleneck (ratios 1.06 and 0.89)
-- from: 2026-11-25
-- updated: 2026-12-03
-
 ### T-50 perf-patterns skill: one index per kind of repository, measured
 - status: open
 - next: V's plan (2026-11-26): when a perf-reviewer agent is set up per kind of repo (client, server, data), give each an index with only its rows. Build the split from skills/perf-patterns/SKILL.md (its domain groups), run arm S with each smaller index on the samples of its domains, and compare class ids, trap results and USD per review with round 3 (0.084 USD with 135 rows; calibration doc 6.5). Calibration runs cost money: get V's go-ahead with an estimate first
