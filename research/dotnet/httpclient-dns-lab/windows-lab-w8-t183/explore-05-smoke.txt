@@ -1,0 +1,209 @@
+# 2026-12-03T22:00:02+07:00 smoke test 2: dnsd and web1 on r1203-w8-t183-net, a long-lived probe container, control ports, flushdns, resolution through the DNS Client
+++ docker run -d --name r1203-w8-t183-smoke-dns --network r1203-w8-t183-net --ip 10.203.21.53 -v 'D:\Company\labs-windows\round-1203\w8-t183\wincontainer\bin:C:\lab\bin:ro' mcr.microsoft.com/dotnet/aspnet:10.0.12-nanoserver-ltsc2025 dotnet 'C:\lab\bin\dnsd\dnsd.dll'
+bb16201a6fd9b2814625b9d6d826b91ad74e5d21ced2cc9cc7761b0c6a4e5e65
+++ docker run -d --name r1203-w8-t183-smoke-web1 --network r1203-w8-t183-net --ip 10.203.21.11 -e SERVER_NAME=web1 -v 'D:\Company\labs-windows\round-1203\w8-t183\wincontainer\bin:C:\lab\bin:ro' mcr.microsoft.com/dotnet/aspnet:10.0.12-nanoserver-ltsc2025 dotnet 'C:\lab\bin\web\web.dll'
+ce61c16ac3379301cb67549c338333fad2e0efea1c04064cac6ec4a309857ba0
+++ docker run -d --name r1203-w8-t183-smoke-probe --network r1203-w8-t183-net --ip 10.203.21.100 --dns 10.203.21.53 -v 'D:\Company\labs-windows\round-1203\w8-t183\wincontainer\bin:C:\lab\bin:ro' mcr.microsoft.com/dotnet/aspnet:10.0.12-nanoserver-ltsc2025 ping -t localhost
+f6e9351bfbd81540dc4cdfe07cbec3e94eb6932befd5b38a5168613e5e6bfda8
+++ sleep 8
+++ docker exec r1203-w8-t183-smoke-probe curl -s -m 5 http://10.203.21.53:8053/stats
+settings-win.data.microsoft.com A=3 AAAA=0 other=0 answered=3 pending=0
+wpad A=1 AAAA=0 other=0 answered=1 pending=0
+wpad.lan A=1 AAAA=0 other=0 answered=1 pending=0
+++ docker exec r1203-w8-t183-smoke-probe curl -s -m 5 'http://10.203.21.53:8053/set?name=check.lab.test&ip=10.203.21.11'
+ok check.lab.test -> 10.203.21.11
+++ docker exec r1203-w8-t183-smoke-probe curl -s -m 5 http://10.203.21.11:8080/stats
+server=web1 connections=0 requests=0
+++ docker exec r1203-w8-t183-smoke-probe curl -s -m 10 http://check.lab.test:8080/stats
+server=web1 connections=0 requests=0
+++ docker exec r1203-w8-t183-smoke-probe ipconfig /displaydns
+
+Windows IP Configuration
+
+    
+    ----------------------------------------
+    Record Name . . . . . : 
+    Record Type . . . . . : 5
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 8
+    Section . . . . . . . : Answer
+    CNAME Record  . . . . : host.docker.internal
+
+
+    Record Name . . . . . : host.docker.internal
+    Record Type . . . . . : 1
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 4
+    Section . . . . . . . : Answer
+    A (Host) Record . . . : 192.168.1.212
+
+
+    212.1.168.192.in-addr.arpa.
+    ----------------------------------------
+    Record Name . . . . . : 212.1.168.192.in-addr.arpa.
+    Record Type . . . . . : 12
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 8
+    Section . . . . . . . : Answer
+    PTR Record  . . . . . : host.docker.internal
+
+
+    Record Name . . . . . : 212.1.168.192.in-addr.arpa.
+    Record Type . . . . . : 12
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 8
+    Section . . . . . . . : Answer
+    PTR Record  . . . . . : gateway.docker.internal
+
+
+    host.docker.internal
+    ----------------------------------------
+    No records of type AAAA
+
+
+    Record Name . . . . . : host.docker.internal
+    Record Type . . . . . : 1
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 4
+    Section . . . . . . . : Answer
+    A (Host) Record . . . : 192.168.1.212
+
+
+    gateway.docker.internal
+    ----------------------------------------
+    No records of type AAAA
+
+
+    Record Name . . . . . : gateway.docker.internal
+    Record Type . . . . . : 1
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 4
+    Section . . . . . . . : Answer
+    A (Host) Record . . . : 192.168.1.212
+
+
+    check.lab.test
+    ----------------------------------------
+    Record Name . . . . . : check.lab.test
+    Record Type . . . . . : 1
+    Time To Live  . . . . : 14
+    Data Length . . . . . : 4
+    Section . . . . . . . : Answer
+    A (Host) Record . . . : 10.203.21.11
+
+
+++ docker exec r1203-w8-t183-smoke-probe ipconfig /flushdns
+The requested operation requires elevation.
+++ docker exec -u ContainerAdministrator r1203-w8-t183-smoke-probe ipconfig /flushdns
+
+Windows IP Configuration
+
+Successfully flushed the DNS Resolver Cache.
+++ docker exec r1203-w8-t183-smoke-probe ipconfig /displaydns
+
+Windows IP Configuration
+
+    
+    ----------------------------------------
+    Record Name . . . . . : 
+    Record Type . . . . . : 5
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 8
+    Section . . . . . . . : Answer
+    CNAME Record  . . . . : host.docker.internal
+
+
+    Record Name . . . . . : host.docker.internal
+    Record Type . . . . . : 1
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 4
+    Section . . . . . . . : Answer
+    A (Host) Record . . . : 192.168.1.212
+
+
+    212.1.168.192.in-addr.arpa.
+    ----------------------------------------
+    Record Name . . . . . : 212.1.168.192.in-addr.arpa.
+    Record Type . . . . . : 12
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 8
+    Section . . . . . . . : Answer
+    PTR Record  . . . . . : host.docker.internal
+
+
+    Record Name . . . . . : 212.1.168.192.in-addr.arpa.
+    Record Type . . . . . : 12
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 8
+    Section . . . . . . . : Answer
+    PTR Record  . . . . . : gateway.docker.internal
+
+
+    host.docker.internal
+    ----------------------------------------
+    No records of type AAAA
+
+
+    Record Name . . . . . : host.docker.internal
+    Record Type . . . . . : 1
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 4
+    Section . . . . . . . : Answer
+    A (Host) Record . . . : 192.168.1.212
+
+
+    gateway.docker.internal
+    ----------------------------------------
+    No records of type AAAA
+
+
+    Record Name . . . . . : gateway.docker.internal
+    Record Type . . . . . : 1
+    Time To Live  . . . . : 604800
+    Data Length . . . . . : 4
+    Section . . . . . . . : Answer
+    A (Host) Record . . . : 192.168.1.212
+
+
+++ docker exec r1203-w8-t183-smoke-probe curl -s -m 5 http://10.203.21.53:8053/stats
+check.lab.test A=1 AAAA=0 other=0 answered=1 pending=0
+settings-win.data.microsoft.com A=3 AAAA=0 other=0 answered=3 pending=0
+wpad A=1 AAAA=0 other=0 answered=1 pending=0
+wpad.lan A=1 AAAA=0 other=0 answered=1 pending=0
+++ docker exec r1203-w8-t183-smoke-probe curl -s -m 5 http://10.203.21.53:8053/log
+#1 recv wpad A id=c8a0 from 10.203.21.100:60925
+#1 answer wpad A -> NXDOMAIN
+#2 recv wpad.lan A id=fcfc from 10.203.21.100:60925
+#2 answer wpad.lan A -> NXDOMAIN
+#3 recv settings-win.data.microsoft.com A id=c87c from 10.203.21.100:60925
+#3 answer settings-win.data.microsoft.com A -> NXDOMAIN
+#4 recv settings-win.data.microsoft.com A id=bfdb from 10.203.21.100:60925
+#4 answer settings-win.data.microsoft.com A -> NXDOMAIN
+#5 recv settings-win.data.microsoft.com A id=88a9 from 10.203.21.100:60925
+#5 answer settings-win.data.microsoft.com A -> NXDOMAIN
+set check.lab.test -> 10.203.21.11 ttl=1 hold=False delayMs=0
+#6 recv check.lab.test A id=33d6 from 10.203.21.100:60925
+#6 answer check.lab.test A -> 10.203.21.11
+++ docker logs r1203-w8-t183-smoke-dns
+dnsd: listening on udp 0.0.0.0:53, control on tcp 0.0.0.0:8053
+15:00:12.531 #1 recv wpad A id=c8a0 from 10.203.21.100:60925
+15:00:12.534 #1 answer wpad A -> NXDOMAIN
+15:00:12.535 #2 recv wpad.lan A id=fcfc from 10.203.21.100:60925
+15:00:12.535 #2 answer wpad.lan A -> NXDOMAIN
+15:00:12.552 #3 recv settings-win.data.microsoft.com A id=c87c from 10.203.21.100:60925
+15:00:12.552 #3 answer settings-win.data.microsoft.com A -> NXDOMAIN
+15:00:12.560 #4 recv settings-win.data.microsoft.com A id=bfdb from 10.203.21.100:60925
+15:00:12.560 #4 answer settings-win.data.microsoft.com A -> NXDOMAIN
+15:00:12.566 #5 recv settings-win.data.microsoft.com A id=88a9 from 10.203.21.100:60925
+15:00:12.566 #5 answer settings-win.data.microsoft.com A -> NXDOMAIN
+15:00:20.288 set check.lab.test -> 10.203.21.11 ttl=1 hold=False delayMs=0
+15:00:21.204 #6 recv check.lab.test A id=33d6 from 10.203.21.100:60925
+15:00:21.205 #6 answer check.lab.test A -> 10.203.21.11
+++ docker logs r1203-w8-t183-smoke-web1
+++ docker inspect r1203-w8-t183-smoke-probe --format '{{.HostConfig.Isolation}} {{json .HostConfig.Dns}} {{json .NetworkSettings.Networks}}'
+hyperv ["10.203.21.53"] {"r1203-w8-t183-net":{"Aliases":null,"DNSNames":["r1203-w8-t183-smoke-probe","f6e9351bfbd8"],"DriverOpts":null,"EndpointID":"473569b8d10bbf1a806fc9b9c6abee5f6ae81e6d3ac3d7f384c2efe48ac682c5","Gateway":"10.203.21.1","GlobalIPv6Address":"","GlobalIPv6PrefixLen":0,"GwPriority":0,"IPAMConfig":{"IPv4Address":"10.203.21.100"},"IPAddress":"10.203.21.100","IPPrefixLen":24,"IPv6Gateway":"","Links":null,"MacAddress":"00:15:5d:a2:61:1a","NetworkID":"e8bc245c4fd7d7aec6d4288f24e846047ef2995e2f0d3c33886ecb0e6afcbfae"}}
+++ docker rm -f r1203-w8-t183-smoke-dns r1203-w8-t183-smoke-web1 r1203-w8-t183-smoke-probe
+r1203-w8-t183-smoke-dns
+r1203-w8-t183-smoke-web1
+r1203-w8-t183-smoke-probe
+++ set +x

@@ -1,0 +1,75 @@
+# 2026-12-03T21:58:25+07:00 host addresses in 10.203.0.0/16 before (none expected):
+
+# variant A: nat network with the default gateway DNS (Docker's internal resolver)
+$ docker network create -d nat --subnet 10.203.21.0/24 --gateway 10.203.21.1 r1203-w8-t183-gwdns
+6c8871a6b8fa82b70fbe521f068c299775d88d9c6184fafb968d713a51e981b5
+exit 0
+$ docker run --rm --name r1203-w8-t183-explore2 --network r1203-w8-t183-gwdns --ip 10.203.21.100 --dns 10.203.21.53 mcr.microsoft.com/dotnet/aspnet:10.0.12-nanoserver-ltsc2025 cmd /c ipconfig /all
+
+Windows IP Configuration
+
+   Host Name . . . . . . . . . . . . : 48f88b18123f
+   Primary Dns Suffix  . . . . . . . : 
+   Node Type . . . . . . . . . . . . : Hybrid
+   IP Routing Enabled. . . . . . . . : No
+   WINS Proxy Enabled. . . . . . . . : No
+   DNS Suffix Search List. . . . . . : lan
+
+Ethernet adapter Ethernet:
+
+   Connection-specific DNS Suffix  . : lan
+   Description . . . . . . . . . . . : Microsoft Hyper-V Network Adapter
+   Physical Address. . . . . . . . . : 00-15-5D-64-DA-8D
+   DHCP Enabled. . . . . . . . . . . : Yes
+   Autoconfiguration Enabled . . . . : Yes
+   Link-local IPv6 Address . . . . . : fe80::dc70:a5ba:4d51:6be0%4(Preferred) 
+   IPv4 Address. . . . . . . . . . . : 10.203.21.100(Preferred) 
+   Subnet Mask . . . . . . . . . . . : 255.255.255.0
+   Default Gateway . . . . . . . . . : 10.203.21.1
+   DHCPv6 IAID . . . . . . . . . . . : 67114333
+   DHCPv6 Client DUID. . . . . . . . : 00-01-00-01-32-A3-3B-F0-00-15-5D-64-DA-8D
+   DNS Servers . . . . . . . . . . . : 10.203.21.1
+                                       10.203.21.53
+   NetBIOS over Tcpip. . . . . . . . : Disabled
+exit 0
+$ docker network inspect r1203-w8-t183-gwdns
+[
+    {
+        "Name": "r1203-w8-t183-gwdns",
+        "Id": "6c8871a6b8fa82b70fbe521f068c299775d88d9c6184fafb968d713a51e981b5",
+        "Created": "2026-12-03T21:58:29.6240728+07:00",
+        "Scope": "local",
+        "Driver": "nat",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "windows",
+            "Options": {},
+            "Config": [
+                {
+                    "Subnet": "10.203.21.0/24",
+                    "Gateway": "10.203.21.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+            "com.docker.network.windowsshim.hnsid": "42F6C3FD-32E2-465D-AABF-381390873B32",
+            "com.docker.network.windowsshim.networkname": "6c8871a6b8fa82b70fbe521f068c299775d88d9c6184fafb968d713a51e981b5"
+        },
+        "Labels": {},
+        "Containers": {},
+        "Status": {
+            "IPAM": {}
+        }
+    }
+]
+$ docker network rm r1203-w8-t183-gwdns
+r1203-w8-t183-gwdns
+exit 0

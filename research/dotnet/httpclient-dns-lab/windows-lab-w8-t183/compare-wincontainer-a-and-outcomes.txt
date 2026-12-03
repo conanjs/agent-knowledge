@@ -1,0 +1,211 @@
+# 2026-12-03T22:06:46+07:00 compare.sh: normalised diffs (see the header of compare.sh)
+##### default scenarios pass 1: native Windows (---) vs Windows container (+++)
+# --- /d/Company/ak-wt/t183/research/dotnet/httpclient-dns-lab/out/dnsprobe-windows-pass1.txt
+# +++ out/dnsprobe-wincontainer-pass1.txt
+45c45
+< pending-release-1s: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=1 other=0
+---
+> pending-release-1s: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=2 other=0
+78c78
+< release slow.lab.test: answered 7 held queries
+---
+> release slow.lab.test: answered 4 held queries
+
+##### default scenarios pass 2: native Windows (---) vs Windows container (+++)
+# --- /d/Company/ak-wt/t183/research/dotnet/httpclient-dns-lab/out/dnsprobe-windows-pass2.txt
+# +++ out/dnsprobe-wincontainer-pass2.txt
+36c36
+< token: dns at the exception: slow.lab.test A=1 other=0
+---
+> token: dns at the exception: slow.lab.test A=2 other=0
+38c38
+< token: after release: dns slow.lab.test A=1 other=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+---
+> token: after release: dns slow.lab.test A=2 other=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+78c78
+< release slow.lab.test: answered 7 held queries
+---
+> release slow.lab.test: answered 4 held queries
+
+##### default scenarios: Windows container pass 1 (---) vs pass 2 (+++)
+# --- out/dnsprobe-wincontainer-pass1.txt
+# +++ out/dnsprobe-wincontainer-pass2.txt
+50c50
+< pending-release-8s: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=2 other=0
+---
+> pending-release-8s: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=1 other=0
+
+##### default scenarios: Linux container out/dnsprobe.txt (---) vs Windows container pass 1 (+++)
+# --- /d/Company/ak-wt/t183/research/dotnet/httpclient-dns-lab/out/dnsprobe.txt
+# +++ out/dnsprobe-wincontainer-pass1.txt
+2a3,4
+> default proxy for http://api.lab.test/who: none (direct)
+> fixed pause before each scenario: 2000 ms
+19c21
+< factory: the old client 1 again -> server=web2 clientPort=*; dns api.lab.test A=3 other=0
+---
+> factory: the old client 1 again -> server=web2 clientPort=*; dns api.lab.test A=2 other=0
+29c31
+< timeout: dns at the exception: slow.lab.test A=1 other=0
+---
+> timeout: dns at the exception: slow.lab.test A=2 other=0
+31c33
+< timeout: after release: dns slow.lab.test A=1 other=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+---
+> timeout: after release: dns slow.lab.test A=2 other=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+34c36
+< token: dns at the exception: slow.lab.test A=1 other=0
+---
+> token: dns at the exception: slow.lab.test A=2 other=0
+36c38
+< token: after release: dns slow.lab.test A=1 other=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+---
+> token: after release: dns slow.lab.test A=2 other=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+38c40
+< connect-timeout: ConnectTimeout=1 s, HttpClient.Timeout infinite, DNS answer held; 6 s later the call has ended: False; dns slow.lab.test A=1 other=0
+---
+> connect-timeout: ConnectTimeout=1 s, HttpClient.Timeout infinite, DNS answer held; 6 s later the call has ended: True; dns slow.lab.test A=4 other=0
+40,41c42,43
+< connect-timeout: after release -> System.Threading.Tasks.TaskCanceledException: The operation was canceled. --> System.TimeoutException: A connection could not be established within the configured ConnectTimeout.
+< connect-timeout: dns slow.lab.test A=1 other=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+---
+> connect-timeout: ended before release -> System.Threading.Tasks.TaskCanceledException: The operation was canceled. --> System.TimeoutException: A connection could not be established within the configured ConnectTimeout.
+> connect-timeout: dns slow.lab.test A=4 other=0; servers: server=web1 connections=0 requests=0; server=web2 connections=0 requests=0
+43c45
+< pending-release-1s: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=1 other=0
+---
+> pending-release-1s: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=2 other=0
+45,46c47,48
+< pending-release-1s: 2 s after release: dns slow.lab.test A=1 other=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+< pending-release-1s: request 2, same client -> server=web1 clientPort=*; dns slow.lab.test A=1 other=0; servers: server=web1 connections=1 requests=1; server=web2 connections=0 requests=0
+---
+> pending-release-1s: 2 s after release: dns slow.lab.test A=3 other=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+> pending-release-1s: request 2, same client -> server=web1 clientPort=*; dns slow.lab.test A=3 other=0; servers: server=web1 connections=1 requests=1; server=web2 connections=0 requests=0
+48c50
+< pending-release-8s: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=1 other=0
+---
+> pending-release-8s: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=2 other=0
+50,51c52,53
+< pending-release-8s: 2 s after release: dns slow.lab.test A=1 other=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+< pending-release-8s: request 2, same client -> server=web1 clientPort=*; dns slow.lab.test A=2 other=0; servers: server=web1 connections=2 requests=1; server=web2 connections=0 requests=0
+---
+> pending-release-8s: 2 s after release: dns slow.lab.test A=5 other=0; servers: server=web1 connections=0 requests=0; server=web2 connections=0 requests=0
+> pending-release-8s: request 2, same client -> server=web1 clientPort=*; dns slow.lab.test A=6 other=0; servers: server=web1 connections=1 requests=1; server=web2 connections=0 requests=0
+54c56
+< serialized: dns after X: slow.lab.test A=1 other=0
+---
+> serialized: dns after X: slow.lab.test A=2 other=0
+56c58
+< serialized: client Y (own handler), slow.lab.test, 3 s after it started: ended=False; dns slow.lab.test A=1 other=0
+---
+> serialized: client Y (own handler), slow.lab.test, 3 s after it started: ended=False; dns slow.lab.test A=4 other=0
+58c60
+< serialized: client Y after release -> server=web1 clientPort=*; dns slow.lab.test A=2 other=0
+---
+> serialized: client Y after release -> server=web1 clientPort=*; dns slow.lab.test A=4 other=0
+62c64
+< #* recv slow.lab.test A from *:*
+---
+> #* recv slow.lab.test A id=* from *:*
+64c66,68
+< #* recv api.lab.test A from *:*
+---
+> #* recv slow.lab.test A id=* from *:*
+> #* held slow.lab.test A
+> #* recv api.lab.test A id=* from *:*
+65a70,75
+> #* recv slow.lab.test A id=* from *:*
+> #* held slow.lab.test A
+> #* recv slow.lab.test A id=* from *:*
+> #* held slow.lab.test A
+> #* answer slow.lab.test A -> web1-ip
+> #* answer slow.lab.test A -> web1-ip
+67,68d76
+< release slow.lab.test: answered 2 held queries
+< #* recv slow.lab.test A from *:*
+69a78
+> release slow.lab.test: answered 4 held queries
+
+##### pending-infinite pass 1: native Windows (---) vs Windows container (+++)
+# --- /d/Company/ak-wt/t183/research/dotnet/httpclient-dns-lab/out/dnsprobe-windows-pending-infinite-pass1.txt
+# +++ out/dnsprobe-wincontainer-pending-infinite-pass1.txt
+(no difference after normalising)
+
+##### pending-infinite pass 2: native Windows (---) vs Windows container (+++)
+# --- /d/Company/ak-wt/t183/research/dotnet/httpclient-dns-lab/out/dnsprobe-windows-pending-infinite-pass2.txt
+# +++ out/dnsprobe-wincontainer-pending-infinite-pass2.txt
+(no difference after normalising)
+
+##### pending-infinite: Linux container (---) vs Windows container pass 1 (+++)
+# --- /d/Company/ak-wt/t183/research/dotnet/httpclient-dns-lab/out/dnsprobe-pending-infinite.txt
+# +++ out/dnsprobe-wincontainer-pending-infinite-pass1.txt
+2a3,4
+> default proxy for http://api.lab.test/who: none (direct)
+> fixed pause before each scenario: 2000 ms
+9,10c11,12
+< pending-infinite: 2 s after release: dns slow.lab.test A=1 other=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+< pending-infinite: request 2, same client -> server=web1 clientPort=*; dns slow.lab.test A=1 other=0; servers: server=web1 connections=1 requests=1; server=web2 connections=0 requests=0
+---
+> pending-infinite: 2 s after release: dns slow.lab.test A=5 other=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+> pending-infinite: request 2, same client -> server=web1 clientPort=*; dns slow.lab.test A=5 other=0; servers: server=web1 connections=1 requests=1; server=web2 connections=0 requests=0
+
+##### dns-direct pass 1: native Windows (---) vs Windows container (+++)
+# --- /d/Company/ak-wt/t183/research/dotnet/httpclient-dns-lab/out/dnsprobe-windows-dns-direct-pass1.txt
+# +++ out/dnsprobe-wincontainer-dns-direct-pass1.txt
+31c31
+< release slow.lab.test: answered 8 held queries
+---
+> release slow.lab.test: answered 4 held queries
+
+##### dns-direct pass 2: native Windows (---) vs Windows container (+++)
+# --- /d/Company/ak-wt/t183/research/dotnet/httpclient-dns-lab/out/dnsprobe-windows-dns-direct-pass2.txt
+# +++ out/dnsprobe-wincontainer-dns-direct-pass2.txt
+31c31
+< release slow.lab.test: answered 8 held queries
+---
+> release slow.lab.test: answered 4 held queries
+
+##### dns-direct pass 1: Linux container (---) vs Windows container (+++)
+# --- /d/Company/ak-wt/t183/research/dotnet/httpclient-dns-lab/out/dnsprobe-linux-dns-direct-pass1.txt
+# +++ out/dnsprobe-wincontainer-dns-direct-pass1.txt
+2a3,4
+> default proxy for http://api.lab.test/who: none (direct)
+> fixed pause before each scenario: 2000 ms
+7c9
+< dns-direct: lookup X of slow.lab.test, token cancelled after 1 s; 3 s after it started: ended=False ; dns slow.lab.test A=1 other=0
+---
+> dns-direct: lookup X of slow.lab.test, token cancelled after 1 s; 3 s after it started: ended=True status=Canceled -> System.Threading.Tasks.TaskCanceledException: A task was canceled.; dns slow.lab.test A=3 other=0
+9c11
+< dns-direct: lookup Y of slow.lab.test, no token, 3 s after it started: ended=False ; dns slow.lab.test A=1 other=0
+---
+> dns-direct: lookup Y of slow.lab.test, no token, 3 s after it started: ended=False ; dns slow.lab.test A=4 other=0
+11c13
+< dns-direct: lookup Y after release: ended=True -> web1-ip; dns slow.lab.test A=2 other=0
+---
+> dns-direct: lookup Y after release: ended=True -> web1-ip; dns slow.lab.test A=4 other=0
+16a19,22
+> #* recv slow.lab.test A id=* from *:*
+> #* held slow.lab.test A
+> #* recv slow.lab.test A id=* from *:*
+> #* held slow.lab.test A
+19,20d24
+< #* answer slow.lab.test A -> web1-ip
+< release slow.lab.test: answered 2 held queries
+21a26,29
+> #* held slow.lab.test A
+> #* answer slow.lab.test A -> web1-ip
+> #* answer slow.lab.test A -> web1-ip
+> #* answer slow.lab.test A -> web1-ip
+22a31
+> release slow.lab.test: answered 4 held queries
+
+##### pending-infinite: Windows container pass 1 (---) vs pass 2 (+++)
+# --- out/dnsprobe-wincontainer-pending-infinite-pass1.txt
+# +++ out/dnsprobe-wincontainer-pending-infinite-pass2.txt
+(no difference after normalising)
+
+##### dns-direct: Windows container pass 1 (---) vs pass 2 (+++)
+# --- out/dnsprobe-wincontainer-dns-direct-pass1.txt
+# +++ out/dnsprobe-wincontainer-dns-direct-pass2.txt
+(no difference after normalising)
+
