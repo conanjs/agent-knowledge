@@ -1,0 +1,26 @@
+# Microsoft Windows NT 10.0.26300.0, native; pwsh 7.6.9; 200 concurrent GET /db/sleep/0.1
+start 2026-12-03T03:22:25Z
+
+== POOL_MAX=5 ACQUIRE_TIMEOUT_MS=1000 REQUEST_TIMEOUT_MS=30000
+   60  HTTP/1.1 200 OK | slept 0.1 s in PostgreSQL
+  140  HTTP/1.1 500 Internal Server Error | pool timed out while waiting for an open connection
+requests=200 wall=1.6251766s p50=1.0191314s p99=1.5574929s max=1.6135022s
+[server 01] listening on 127.0.0.1:3000 (workers=default, pool max=5, acquire_timeout=1000 ms, request timeout=30000 ms, body limit=1024 bytes, statement_timeout=0 ms)
+
+== POOL_MAX=5 ACQUIRE_TIMEOUT_MS=5000 REQUEST_TIMEOUT_MS=30000
+  200  HTTP/1.1 200 OK | slept 0.1 s in PostgreSQL
+requests=200 wall=4.4215369s p50=2.2942514s p99=4.4106727s max=4.4125438s
+[server 01] listening on 127.0.0.1:3000 (workers=default, pool max=5, acquire_timeout=5000 ms, request timeout=30000 ms, body limit=1024 bytes, statement_timeout=0 ms)
+
+== POOL_MAX=20 ACQUIRE_TIMEOUT_MS=1000 REQUEST_TIMEOUT_MS=30000
+  163  HTTP/1.1 200 OK | slept 0.1 s in PostgreSQL
+   37  HTTP/1.1 500 Internal Server Error | pool timed out while waiting for an open connection
+requests=200 wall=1.3794574s p50=984.8293ms p99=1.3547267s max=1.3689381s
+[server 01] listening on 127.0.0.1:3000 (workers=default, pool max=20, acquire_timeout=1000 ms, request timeout=30000 ms, body limit=1024 bytes, statement_timeout=0 ms)
+
+== POOL_MAX=20 ACQUIRE_TIMEOUT_MS=5000 REQUEST_TIMEOUT_MS=30000
+  200  HTTP/1.1 200 OK | slept 0.1 s in PostgreSQL
+requests=200 wall=1.5333799s p50=993.6337ms p99=1.499361s max=1.5177516s
+[server 01] listening on 127.0.0.1:3000 (workers=default, pool max=20, acquire_timeout=5000 ms, request timeout=30000 ms, body limit=1024 bytes, statement_timeout=0 ms)
+
+end 2026-12-03T03:22:36Z
