@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-111 Python KB: building and publishing a package to PyPI (TestPyPI, Trusted Publishing, dependency groups, inline script metadata)
+- status: done
+- priority: high
+- next: Write knowledge/python/modules-and-packaging/building-and-publishing-packages.md (how-to). Gap: The current packaging doc stops at building a wheel locally. Practitioners also need the release path and the newer metadata specs: building the sdist and wheel and checking them, uploading to TestPyPI and then PyPI, a GitHub Actions release that uses Trusted Publishing (OIDC, OpenID Connect) instead of API tokens, PEP 735 [dependency-groups], and PEP 723 inline script metadata. The KB mentions none of these (0 hits), and they touch both security and day-to-day operations. Next: Read the packaging.python.org tutorial 'Packaging Python Projects', 'Using TestPyPI', 'Publishing package distribution releases using GitHub Actions CI/CD workflows', 'Tool recommendations', and the specs 'Dependency Groups' and 'Inline script metadata'. Lab in the python:3.15.2-slim container: run python -m build on a demo project and inspect the wheel and sdist contents; resolve a [dependency-groups] table with pip install --group (pip 25.1 or later); run a PEP 723 script with a runner that supports it; upload to TestPyPI only with V's OK and a test token (otherwise mark Trusted Publishing unverified and cite only the docs). Sources opened in the 2026-12-02 topic survey: https://packaging.python.org/en/latest/guides/
+- from: 2026-12-02
+- closed: 2026-12-03 · Done 2026-12-03 on kb/b2-t111-pypi (833d432): knowledge/python/modules-and-packaging/building-and-publishing-packages.md (how-to, 139 claims verified) with the lab in research/python/packaging-lab (Windows 11 native and python:3.15.2-slim, two runs each, local pypiserver indexes). TestPyPI upload and a Trusted Publishing release were not run (docs only); they need V's account and OK.
+
 ### T-168 JS/V8: bump the synthesized-into dates of the three V8 deep dives to clear DD-4
 - status: done
 - priority: low
