@@ -1,0 +1,24 @@
+<!-- T-176: the src/migr probe (Program.cs, AppDb.cs, Model.cs and its two migrations) built against EF Core 9.
+     Same sources as src/migr/Migr.csproj; only the package versions differ. EF Core 9 targets net8.0; the lab
+     machine has only the .NET 10 runtime, so the app targets net10.0 and uses the packages' net8.0 assets. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Migr</AssemblyName>
+    <RootNamespace>Migr</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../src/migr/*.cs;../src/migr/Migrations/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.23" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.23">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+</Project>

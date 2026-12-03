@@ -4,6 +4,18 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-176 EF Core: does Migrate() inside an explicit transaction throw on EF Core 9?
+- status: done
+- next: The EF Core 9 breaking-change page says Migrate() in a user transaction throws; on 10.0.15 it only logged MigrationsUserTransactionWarning[20412] and applied the migrations (knowledge/ef-core/applying-migrations.md shows both). Run the migr project's migrate-in-tx mode against Microsoft.EntityFrameworkCore.Sqlite 9.0.x and record which it does
+- from: 2026-12-03
+- closed: 2026-12-03 · Done 2026-12-03: on Microsoft.EntityFrameworkCore.Sqlite 9.0.23, Migrate() inside BeginTransaction() only logged MigrationsUserTransactionWarning[20412], no exception, both migrations applied; the 9.0.0 and 9.0.23 default throw lists omit the warning. research/dotnet/efcore-lab/ef9, out/ef9; knowledge/ef-core/applying-migrations.md
+
+### T-175 EF Core: row versions and the migration lock on SQL Server or PostgreSQL
+- status: done
+- next: Repeat the concurrency (C2-C5) and migration-lock (held-lock.sh) checks of research/dotnet/efcore-lab on a server database in a container: SQL Server rowversion and sp_getapplock (is the lock released when the connection closes?), or PostgreSQL xmin and its advisory lock; update knowledge/ef-core/optimistic-concurrency.md and applying-migrations.md, which quote the official pages only for these providers. SQL Server images need V's OK for Microsoft's licence; PostgreSQL does not
+- from: 2026-12-03
+- closed: 2026-12-03 · Done 2026-12-03 on PostgreSQL 18.7 (native Windows build) with Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4 and EF Core 10.0.15: lost update, [ConcurrencyCheck], xmin as [Timestamp] uint with retry, 40001 under REPEATABLE READ; the Npgsql migration lock is LOCK TABLE in each migration's transaction, so three concurrent Migrate() calls re-applied AddRating (42701 in 3 of 3 runs); a killed holder's lock ends when the server notices the lost connection. research/dotnet/efcore-lab/postgres, out/postgres; knowledge/ef-core/optimistic-concurrency.md and applying-migrations.md. SQL Server not run (licence not approved), its rows stay docs-only
+
 ### T-121 Rust KB: async network service with tokio::net, axum and sqlx doc
 - status: done
 - priority: high

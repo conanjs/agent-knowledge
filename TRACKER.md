@@ -385,16 +385,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Quiet machine, alone: from a copy of research/dotnet/efcore-lab (run.sh makes one), in Git Bash run NUGET_PACKAGES=<lab>/nuget dotnet run src/efprobe.cs -c Release -- bench <lab>/work 50 (AsTracking, AsNoTracking, AsNoTrackingWithIdentityResolution over 20 blogs x 100 posts); add rows, allocated bytes and time per iteration to step 5 of knowledge/ef-core/dbcontext-and-change-tracking.md, which cites only Microsoft's benchmark now
 - from: 2026-12-03
 
-### T-175 EF Core: row versions and the migration lock on SQL Server or PostgreSQL
-- status: open
-- next: Repeat the concurrency (C2-C5) and migration-lock (held-lock.sh) checks of research/dotnet/efcore-lab on a server database in a container: SQL Server rowversion and sp_getapplock (is the lock released when the connection closes?), or PostgreSQL xmin and its advisory lock; update knowledge/ef-core/optimistic-concurrency.md and applying-migrations.md, which quote the official pages only for these providers. SQL Server images need V's OK for Microsoft's licence; PostgreSQL does not
-- from: 2026-12-03
-
-### T-176 EF Core: does Migrate() inside an explicit transaction throw on EF Core 9?
-- status: open
-- next: The EF Core 9 breaking-change page says Migrate() in a user transaction throws; on 10.0.15 it only logged MigrationsUserTransactionWarning[20412] and applied the migrations (knowledge/ef-core/applying-migrations.md shows both). Run the migr project's migrate-in-tx mode against Microsoft.EntityFrameworkCore.Sqlite 9.0.x and record which it does
-- from: 2026-12-03
-
 ### T-177 Java: JDK 21 against 25 startup and heap timing (quiet wave)
 - status: open
 - next: Quiet machine, alone, in Git Bash from the repo: bash research/java/upgrade-21-to-25/timing/timing.sh <Temurin 21.0.13.1 bin> <Temurin 25.0.5.1 bin> <output dir> 21 (startup for 21, 25 and 25 with an AOT cache; heap of 2,000,000 records for 21, 25 and 25 with -XX:+UseCompactObjectHeaders); record the results in section 13 of knowledge/java/upgrading-21-to-25.md. Temurin 25 is unpacked under D:\Company\labs-windows\round-1203\b2-t115\jdk\
