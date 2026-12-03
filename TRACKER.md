@@ -108,24 +108,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Write knowledge/bun/system-apis/s3-and-redis-clients.md (how-to). Gap: S3 and Redis appear only as one row each in builtin-utilities-reference.md, and those rows were tested without a server. Still unverified: lazy S3File reads and writes, list pagination, multipart and streaming writers, presigned-URL redirects from Response, s3:// in fetch, S3_* versus AWS_* credential precedence, and Redis commands, pub/sub and reconnect behaviour against a live Valkey. Teams use these clients for production storage and caching. Next: Read bun.com/docs/runtime/s3 and bun.com/docs/runtime/redis. In oven/bun:1.4.5, with V's OK to pull minio/minio and valkey/valkey containers on a docker network, run: write and read an S3File; list with prefix and pagination; a multipart writer with a small partSize on a 50 MB stream; a presigned PUT used from curl; returning an S3File from Bun.serve (expect a 302 to the presigned URL); S3_* overriding AWS_*; the missing-region trap with a custom endpoint. For Redis: get, set and expire, hash commands, pub/sub, a server restart mid-session showing reconnect timing, and the maxRetries and connectionTimeout effects. Measure against node with @aws-sdk/client-s3 and ioredis only if useful. Sources opened in the 2026-12-02 topic survey: https://bun.com/docs/runtime/s3, https://bun.com/docs
 - from: 2026-12-02
 
-### T-144 Go KB: FIPS 140-3 mode (GOFIPS140 and GODEBUG fips140)
-- status: open
-- priority: normal
-- next: Write knowledge/go/standard-library/fips-140-3-mode.md (reference). Gap: Teams that sell to regulated customers need to know how Go 1.24+ native FIPS mode works: the GOFIPS140 build values (off, latest, v1.0.0, v1.26.0, inprocess/certified), GODEBUG fips140=on/only, the self-tests at init, pairwise tests up to 2x slower on key generation, the DRBG in crypto/rand, the 32 MiB CPU-jitter entropy buffer in v1.26.0, the unsupported platforms and the BoringCrypto incompatibility. No doc covers any of it. Next: Read go.dev/doc/security/fips140 and pkg.go.dev/crypto/fips140. Lab: golang:1.27.4 for v1.0.0, plus 1.27.5 or later, because the page says module v1.26.0 needs Go 1.27.5+. Build with GOFIPS140=v1.0.0 and print fips140.Enabled() and fips140.Version(). Run with GODEBUG=fips140=only and record which calls fail or panic (md5, ed25519 variants, a non-approved TLS cipher suite). Benchmark ecdsa.GenerateKey with fips140 off vs on (-count 10, on a quiet machine per T-80). Check a TLS handshake: in FIPS mode it must not negotiate non-approved suites. Sources opened in the 2026-12-02 topic survey: https://go.dev/doc/security/fips140
-- from: 2026-12-02
-
-### T-145 Go KB: CSRF protection with http.CrossOriginProtection
-- status: open
-- priority: normal
-- next: Write knowledge/go/standard-library/csrf-and-cross-origin-protection.md (how-to). Gap: net-http.md covers timeouts and MaxBytesReader but has no CSRF guidance. Go 1.25 added http.CrossOriginProtection, which works from Sec-Fetch-Site and Origin with no tokens. Its rules are subtle (GET/HEAD/OPTIONS always allowed; requests with neither header allowed; AddTrustedOrigin; AddInsecureBypassPattern uses ServeMux precedence and matches only direct requests). Web-service authors need them spelled out. Next: Read pkg.go.dev/net/http#CrossOriginProtection, the Go 1.25 release notes and the net/http source (csrf.go). Lab in golang:1.27.4 with httptest: send POST requests with Sec-Fetch-Site same-origin, same-site, cross-site and none; with only an Origin that matches or does not match Host; and with neither header. Check that GET is allowed, that AddTrustedOrigin lets a listed origin through, that a bypass pattern does not cover a path ServeMux would redirect, and that SetDenyHandler is called. Record the status code for each case. Sources opened in the 2026-12-02 topic survey: https://pkg.go.dev/net/http#CrossOriginProtection
-- from: 2026-12-02
-
-### T-146 Go KB: writing custom static analyzers with go/analysis
-- status: open
-- priority: normal
-- next: Write knowledge/go/tooling/custom-analyzers-with-go-analysis.md (how-to). Gap: The tooling subtopic only mentions go vet -vettool in one row. Teams that want to enforce house rules mechanically (banned calls, a required context argument) need the Analyzer/Pass/Facts model, singlechecker/multichecker, analysistest // want comments, and how vet runs an analyzer once per package with caching. This does not overlap T-82, which only checks staticcheck SA1019. Next: Read pkg.go.dev/golang.org/x/tools/go/analysis plus its singlechecker, unitchecker and analysistest subpackages, and pkg.go.dev/cmd/vet. Lab in golang:1.27.4, with the module proxy allowed to fetch a pinned golang.org/x/tools (v0.53.0 per the fetched page): write an analyzer that flags time.Sleep in non-test code, test it with analysistest, run it standalone and through go vet -vettool=$(which mychecker) ./..., and confirm that a second go vet run is served from the build cache (timings, or the -x output). Sources opened in the 2026-12-02 topic survey: https://pkg.go.dev/golang.org/x/tools/go/analysis, https://go.dev/doc/security/best-practices
-- from: 2026-12-02
-
 ### T-184 EF Core on PostgreSQL: recheck the concurrent Migrate() race after an upstream fix
 - status: waiting
 - priority: low
@@ -149,13 +131,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - updated: 2026-12-04
 - note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
 
-### T-81 Go standard library: containers, hashing and compression reference
-- status: open
-- priority: low
-- next: Write knowledge/go/standard-library/containers-hashing-and-compression.md (container/heap, list, ring; hash/maphash, fnv, crc32/crc64; math/big and math/bits; compress/gzip Close and footer, multistream; archive basics linking GB-X9) with each row run in golang:1.27.4
-- from: 2026-12-01 · 2026-12-01 Go best-practices session: planned with regexp, only the regexp part had lab evidence
-- updated: 2026-12-04
-
 ### T-93 dotnet KB: gRPC and SignalR doc
 - status: open
 - priority: low
@@ -167,12 +142,5 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - priority: low
 - next: Write knowledge/postgresql/testing-database-code.md (how-to). Gap: Nothing tells practitioners how to test SQL, migrations, constraints, row-level security policies or triggers against a real PostgreSQL (pgTAP: 0, Testcontainers: 0). The existing lab docs measure engine behavior; they do not show how to write application tests. This also gives the other docs a pattern for verifying their claims. Next: Read pgtap.org documentation, the Testcontainers PostgreSQL module docs and regression tests chapter 31 (index entry only; not yet opened). Lab on postgres:19.0: install pgTAP from the PGXN extension, write tests for a CHECK constraint, a row-level security policy and a trigger, and run them with pg_prove; then do the same test from Testcontainers (Java 21 or Node 22), compare per-test rollback fixtures with template-database cloning (CREATE DATABASE ... TEMPLATE) and record timings. Sources opened in the 2026-12-02 topic survey: https://www.postgresql.org/docs/current/index.html
-- from: 2026-12-02
-- updated: 2026-12-04
-
-### T-147 Go KB: coverage for integration tests (build -cover, GOCOVERDIR, covdata)
-- status: open
-- priority: low
-- next: Write knowledge/go/tooling/integration-test-coverage.md (how-to). Gap: Today one row in go-command-and-build-reference.md mentions GOCOVERDIR. Teams that test the real binary (CLI or e2e tests) need the three-step flow: go build -cover with -coverpkg, run with GOCOVERDIR, then go tool covdata percent/textfmt/merge. They also need the trap that data is lost on unrecovered panics and fatal signals. Next: Read go.dev/doc/build-cover and go help testflag/buildflag. Lab in golang:1.27.4: build a two-package CLI with -cover and -coverpkg, run it 3 times with different flags into one GOCOVERDIR, check that one covmeta and 3 covcounters files exist, then run covdata percent, textfmt into go tool cover -func, and merge two directories. Show that a run ending in panic writes no counters, that os.Exit(1) does write them, and that GOCOVERDIR unset prints a warning. Sources opened in the 2026-12-02 topic survey: https://go.dev/doc/build-cover
 - from: 2026-12-02
 - updated: 2026-12-04
