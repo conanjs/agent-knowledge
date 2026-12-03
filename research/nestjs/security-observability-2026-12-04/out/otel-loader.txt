@@ -1,0 +1,19 @@
+# 2026-12-03T21:54:21Z node image node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c, pg image postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+## node --experimental-loader=@opentelemetry/instrumentation/hook.mjs --require ./dist/otel.js dist/otel-app.js
+(node:1) ExperimentalWarning: `--experimental-loader` may be removed in the future; instead use `register()`:
+--import 'data:text/javascript,import { register } from "node:module"; import { pathToFileURL } from "node:url"; register("%40opentelemetry/instrumentation/hook.mjs", pathToFileURL("./"));'
+(Use `node --trace-warnings ...` to show where the warning was created)
+# node v24.22.1; @nestjs/core@12.6.3 @opentelemetry/sdk-node@0.302.0 @opentelemetry/auto-instrumentations-node@0.84.1 @opentelemetry/instrumentation-nestjs-core@0.73.1 @opentelemetry/instrumentation-express@0.74.1
+SPAN middleware - <anonymous> | kind=0 | scope=@opentelemetry/instrumentation-express
+SPAN middleware - patched | kind=0 | scope=@opentelemetry/instrumentation-router
+SPAN middleware - jsonParser | kind=0 | scope=@opentelemetry/instrumentation-express
+SPAN middleware - patched | kind=0 | scope=@opentelemetry/instrumentation-router
+SPAN middleware - urlencodedParser | kind=0 | scope=@opentelemetry/instrumentation-express
+SPAN middleware - patched | kind=0 | scope=@opentelemetry/instrumentation-router
+SPAN GET /orders/:id | kind=1 | scope=@opentelemetry/instrumentation-http
+SPAN request handler - /orders/:id | kind=0 | scope=@opentelemetry/instrumentation-router
+SPAN request handler | kind=0 | scope=@opentelemetry/instrumentation-express
+SPAN middleware - patched | kind=0 | scope=@opentelemetry/instrumentation-router
+SPAN GET | kind=2 | scope=@opentelemetry/instrumentation-undici
+GET /orders/42 -> 200 {"id":"42"}
+exit=0

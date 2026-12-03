@@ -1,0 +1,35 @@
+# 2026-12-03T21:57:56Z node image node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c, pg image postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+## node dist/probe-auth.js
+# node v24.22.1; @nestjs/core@12.6.3 @nestjs/authentication@0.1.8
+
+## 1. Global guard, session sign-up and sign-in, JWT access token
+[Nest] 1  - 12/03/2026, 9:58:10 PM     LOG [NestFactory] Starting Nest application...
+[Nest] 1  - 12/03/2026, 9:58:10 PM     LOG [InstanceLoader] AppModule dependencies initialized +17ms
+[Nest] 1  - 12/03/2026, 9:58:10 PM     LOG [InstanceLoader] AuthenticationModule dependencies initialized +0ms
+[Nest] 1  - 12/03/2026, 9:58:10 PM     LOG [RoutesResolver] AuthController {/auth}: +40ms
+[Nest] 1  - 12/03/2026, 9:58:10 PM     LOG [RouterExplorer] Mapped {/auth/sign-up, POST} route +3ms
+[Nest] 1  - 12/03/2026, 9:58:10 PM     LOG [RouterExplorer] Mapped {/auth/sign-in, POST} route +1ms
+[Nest] 1  - 12/03/2026, 9:58:10 PM     LOG [RouterExplorer] Mapped {/auth/token, POST} route +0ms
+[Nest] 1  - 12/03/2026, 9:58:10 PM     LOG [RoutesResolver] AppController {/}: +0ms
+[Nest] 1  - 12/03/2026, 9:58:10 PM     LOG [RouterExplorer] Mapped {/me, GET} route +1ms
+[Nest] 1  - 12/03/2026, 9:58:10 PM     LOG [RouterExplorer] Mapped {/catalog, GET} route +1ms
+[Nest] 1  - 12/03/2026, 9:58:10 PM     LOG [AuthenticationModule] AuthenticationRegistry: providers SessionAuth, JwtAuth
+[Nest] 1  - 12/03/2026, 9:58:10 PM     LOG [AuthenticationModule] AuthenticationStorage: in-memory stores (the default: state is lost on restart and not shared between instances)
+[Nest] 1  - 12/03/2026, 9:58:10 PM     LOG [NestApplication] Nest application successfully started +2ms
+no credentials: GET /me -> 401 {"message":"Unauthorized","statusCode":401,"errorCode":"missing_credentials"}
+WWW-Authenticate -> Bearer realm="lab"
+@Public() route: GET /catalog -> 200 ["food"]
+sign-up: POST /auth/sign-up -> 201 {"id":"14dc3a3e-19fe-4b5e-8392-89284c8d7a75","email":"ann@example.test"}
+Set-Cookie (value hidden) -> sid=<value>; Max-Age=3600; Path=/; HttpOnly; SameSite=Lax
+with the session cookie: GET /me -> 200 {"id":"14dc3a3e-19fe-4b5e-8392-89284c8d7a75","email":"ann@example.test"}
+sign-in, wrong password: POST /auth/sign-in -> 401 {"message":"Invalid email or password","error":"Unauthorized","statusCode":401}
+sign-in posted from another site: POST /auth/sign-in -> 403 {"message":"Cross-origin sign-in refused","error":"Forbidden","statusCode":403}
+sign-in sending the sign-up session cookie: POST /auth/sign-in -> 200 {"ok":true}
+new cookie differs from the sign-up cookie -> true
+old session cookie after sign-in: GET /me -> 401 {"message":"Unauthorized","statusCode":401,"errorCode":"missing_credentials"}
+POST /auth/token status and response keys -> [200,["accessToken","refreshToken","expiresIn"]]
+access token header -> {"alg":"HS256","typ":"JWT"}
+access token claims (keys; exp - iat) -> [["iss","aud","jti","amr","sub","iat","exp"],300,"https://lab.example.test","lab",["pwd"]]
+with the bearer token: GET /me -> 200 {"id":"14dc3a3e-19fe-4b5e-8392-89284c8d7a75","email":"ann@example.test"}
+with a tampered token: GET /me -> 401 {"message":"invalid signature","error":"Unauthorized","statusCode":401}
+exit=0
