@@ -1,4 +1,4 @@
-# V8 and Node.js labs on Windows x64 (T-53, T-55, T-151, T-152; 2026-12-02 and 2026-12-03)
+# V8 and Node.js labs on Windows x64 (T-53, T-55, T-151, T-152, T-188; 2026-12-02 and 2026-12-03)
 
 Copied on 2026-12-03 from `D:\Company\labs-windows\js\` (and `round-1203\w3-js-portable\` into `t151-portable/`), byte for byte, after V decided on 2026-12-03 that lab evidence is committed in full, local paths included. Until now these files were only on the lab machine; the docs' footnotes said "outputs and run log kept with the lab, outside this repository".
 
@@ -11,6 +11,7 @@ The lab ran the scripts printed in six docs: `knowledge/js-runtime/v8-compiler-p
 | `matrix-w/` | The matrix on Windows (column W: Node.js 22.23.4, 24.22.1, 25.7.0) and the timing scripts on native Linux x64, 2026-12-02 | T-53 (Node.js part), T-55 | `[^lab-windows]`, `[^lab-windows-catalog]` |
 | `electron-runs/` | The pointer-compression check in GitHub Desktop's signed Electron 44.9.1 (2026-12-02), and the npm Electron 45.6.0 run as Node (E7w, 2026-12-03) | T-53 (Electron part) | `[^lab-windows]` (the Electron 44.9.1 lines of the compiler doc §6.5), `[^lab-windows-electron]`, `[^lab-windows-electron-catalog]` |
 | `t152/` | Why pointer compression slows the `odd squares` loops and `__proto__` literals: E9c against E9n in WSL 2, 2026-12-03 | T-152 | `[^lab-t152]` |
+| `t188/` | Linux `perf` on three of T-152's C++-runtime cases (cycle samples with call chains, LBR branch stacks, counters), E9c against E9n in WSL 2, 2026-12-03 evening; copied from `D:\Company\labs-windows\round-1203\w9-t188\` (its own README lists the files) | T-188 | `[^lab-t188]` |
 | `t55-wsl/` | The default tier flags of each Linux x64 build | T-55 step 1 | `[^lab-windows]` (TurboFan on by default on native x64) |
 | `t151-portable/` | The printed scripts made portable to Windows, run as printed, 2026-12-03 | T-151 | `[^lab-t151]` |
 

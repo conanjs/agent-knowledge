@@ -1,0 +1,384 @@
+== date: 2026-12-03T16:05:13+00:00
+== /proc/sys/kernel/perf_event_max_sample_rate now: 100000
+== /proc/sys/kernel/perf_cpu_time_max_percent: 25
+
+---- cycles-u-fp-uc
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/cycles-u-fp-uc.data -e cycles:u -c 200003 -g --user-callchains -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+literal (viaLiteral): 1e6 objects, median of 1 runs 245.3 ms, all 245.3, two objects share a map: true, TurboFan=false
+[ perf record: Woken up 16 times to write data ]
+[ perf record: Captured and wrote 4.176 MB probe/cycles-u-fp-uc.data (13008 samples) ]
+exit 0
+size: 4387240 bytes
+        THROTTLE events:         68  ( 0.5%)
+      UNTHROTTLE events:         68  ( 0.5%)
+          SAMPLE events:      13008  (98.5%)
+          SAMPLE events:      13008
+
+---- cycles-u-fp-uc-400k
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/cycles-u-fp-uc-400k.data -e cycles:u -c 400009 -g --user-callchains -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+literal (viaLiteral): 1e6 objects, median of 1 runs 212.6 ms, all 212.6, two objects share a map: true, TurboFan=false
+[ perf record: Woken up 8 times to write data ]
+[ perf record: Captured and wrote 2.031 MB probe/cycles-u-fp-uc-400k.data (6307 samples) ]
+exit 0
+size: 2138168 bytes
+          SAMPLE events:       6307  (99.2%)
+          SAMPLE events:       6307
+
+---- cycles-u-lbrcg-uc
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/cycles-u-lbrcg-uc.data -e cycles:u -c 400009 --call-graph lbr --user-callchains -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+literal (viaLiteral): 1e6 objects, median of 1 runs 217.7 ms, all 217.7, two objects share a map: true, TurboFan=false
+[ perf record: Woken up 21 times to write data ]
+[ perf record: Captured and wrote 5.069 MB probe/cycles-u-lbrcg-uc.data (6352 samples) ]
+exit 0
+size: 5323628 bytes
+          SAMPLE events:       6352  (98.8%)
+          SAMPLE events:       6352
+
+---- cycles-u-dwarf-uc
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/cycles-u-dwarf-uc.data -e cycles:u -c 4000037 --call-graph dwarf,8192 --user-callchains -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+literal (viaLiteral): 1e6 objects, median of 1 runs 199.5 ms, all 199.5, two objects share a map: true, TurboFan=false
+[ perf record: Woken up 20 times to write data ]
+[ perf record: Captured and wrote 4.990 MB probe/cycles-u-dwarf-uc.data (618 samples) ]
+exit 0
+size: 5240888 bytes
+          SAMPLE events:        618  (72.7%)
+          SAMPLE events:        618
+
+---- cycles-u-b-2m
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/cycles-u-b-2m.data -e cycles:u -c 2000003 -b -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+literal (viaLiteral): 1e6 objects, median of 1 runs 215.1 ms, all 215.1, two objects share a map: true, TurboFan=false
+[ perf record: Woken up 5 times to write data ]
+[ perf record: Captured and wrote 0.966 MB probe/cycles-u-b-2m.data (1251 samples) ]
+exit 0
+size: 1021804 bytes
+          SAMPLE events:       1251  (96.9%)
+          SAMPLE events:       1251
+
+---- instructions-u-b-2m
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/instructions-u-b-2m.data -e instructions:u -c 5000011 -b -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+literal (viaLiteral): 1e6 objects, median of 1 runs 223.9 ms, all 223.9, two objects share a map: true, TurboFan=false
+[ perf record: Woken up 6 times to write data ]
+[ perf record: Captured and wrote 1.050 MB probe/instructions-u-b-2m.data (1359 samples) ]
+exit 0
+size: 1109776 bytes
+          SAMPLE events:       1359  (97.0%)
+          SAMPLE events:       1359
+== /proc/sys/kernel/perf_event_max_sample_rate after: 11750
+
+######## frame-pointer call chains with --user-callchains: the first samples
+
+	    732ce5a253b5 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    732ce5a258c9 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    732ce5a261fc [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    732ce5a2aae3 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    732ce5a3d789 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    732ce5a39f46 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    732ce5a3b75e [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    732ce5a3a548 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+
+
+	    732ce5a26108 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    732ce5a2aae3 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    732ce5a3d789 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    732ce5a39f46 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    732ce5a3b75e [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    732ce5a3a548 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+
+
+	         2522721 nghttp2_session_callbacks_new (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	          80c459 __static_initialization_and_destruction_0() (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         34becdd __libc_csu_init (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+
+
+	          8a824b std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&&) (/hom
+	          80fefc __static_initialization_and_destruction_0() (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         34becdd __libc_csu_init (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+
+
+	    732ce5647223 __cxa_atexit (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	          81bf8b __static_initialization_and_destruction_0() (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         34becdd __libc_csu_init (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+
+
+	    732ce56ac5fe [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	    732ce56ad8f2 malloc (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	         33f6d9c operator new(unsigned long) (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	          845c64 __static_initialization_and_destruction_0() (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         34becdd __libc_csu_init (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+
+
+	          949554 node_module_register (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	          93d650 node::InitializeNodeWithArgsInternal(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std:
+	          93fe5e node::InitializeOncePerProcessInternal(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, st
+	          940bfc node::Start(int, char**) (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	    732ce562a1ca [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	    732ce562a28b __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	          851127 _start (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+
+
+	          f5d1cb v8::internal::GetFlagMap() [clone .part.0] (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	          f5ddab v8::internal::FindFlagByName(char const*) (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	          f63369 v8::internal::FlagList::SetFlagsFromCommandLine(int*, char**, bool, v8::internal::FlagList::HelpOptions) (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	          f6422e v8::internal::FlagList::SetFlagsFromString(char const*, unsigned long) (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	          93d67e node::InitializeNodeWithArgsInternal(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std:
+	          93fe5e node::InitializeOncePerProcessInternal(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, st
+	          940bfc node::Start(int, char**) (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	    732ce562a1ca [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	    732ce562a28b __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	          851127 _start (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+
+
+	    732ce57896ca [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	         20c31bb ossl_stored_namemap_new (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         20c1b30 context_init (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         20c1c5a default_context_do_init_ossl_ (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	    732ce56a1fb3 [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	         20dca19 CRYPTO_THREAD_run_once (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         20c23b3 OSSL_LIB_CTX_get0_global_default (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         2001f43 ossl_config_int (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+
+######## callers of the hottest C++ functions (fp)
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 6K of event 'cycles:u'
+# Event count (approx.): 2522856763
+#
+# Overhead  Symbol                                                                                                                                                                                      
+# ........  ............................................................................................................................................................................................
+#
+     9.80%  [.] v8::internal::Map::EquivalentToForTransition(v8::internal::Tagged<v8::internal::Map>, v8::internal::ConcurrencyMode, v8::internal::DirectHandle<v8::internal::HeapObject>) const
+            |          
+             --9.54%--v8::internal::MapUpdater::FindRootMap()
+                       v8::internal::MapUpdater::ApplyPrototypeTransition(v8::internal::DirectHandle<v8::internal::Union<v8::internal::JSReceiver, v8::internal::Null> >)
+                       v8::internal::JSObject::SetPrototype(v8::internal::Isolate*, v8::internal::DirectHandle<v8::internal::JSObject>, v8::internal::DirectHandle<v8::internal::Object>, bool, v8::inte
+                       v8::internal::Runtime_InternalSetPrototype(int, unsigned long*, v8::internal::Isolate*)
+                       Builtins_CEntry_Return1_ArgvOnStack_NoBuiltinExit
+                       |          
+                        --9.51%--0x732c96803544
+     9.53%  [.] v8::internal::MapUpdater::FindTargetMap()
+            |          
+             --9.35%--v8::internal::MapUpdater::ApplyPrototypeTransition(v8::internal::DirectHandle<v8::internal::Union<v8::internal::JSReceiver, v8::internal::Null> >)
+                       v8::internal::JSObject::SetPrototype(v8::internal::Isolate*, v8::internal::DirectHandle<v8::internal::JSObject>, v8::internal::DirectHandle<v8::internal::Object>, bool, v8::inte
+                       v8::internal::Runtime_InternalSetPrototype(int, unsigned long*, v8::internal::Isolate*)
+                       Builtins_CEntry_Return1_ArgvOnStack_NoBuiltinExit
+                       0x732c96803544
+     6.20%  [.] v8::internal::JSObject::SetPrototype(v8::internal::Isolate*, v8::internal::DirectHandle<v8::internal::JSObject>, v8::internal::DirectHandle<v8::internal::Object>, bool, v8::internal::S
+            |          
+             --6.03%--v8::internal::Runtime_InternalSetPrototype(int, unsigned long*, v8::internal::Isolate*)
+                       Builtins_CEntry_Return1_ArgvOnStack_NoBuiltinExit
+                       |          
+                        --6.01%--0x732c96803544
+#
+# (Cannot load tips.txt file, please install perf!)
+#
+
+######## inclusive view (--children), fp
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 6K of event 'cycles:u'
+# Event count (approx.): 2522856763
+#
+# Children      Self  Symbol                                                                                                                                                                            
+# ........  ........  ..................................................................................................................................................................................
+#
+    99.65%     0.00%  [.] _start
+    99.59%     0.00%  [.] node::Start(int, char**)
+    99.59%     0.00%  [.] 0x0000732ce562a1ca
+    97.69%     0.00%  [.] node::NodeMainInstance::Run()
+    97.18%     0.00%  [.] node::LoadEnvironment(node::Environment*, std::function<v8::MaybeLocal<v8::Value> (node::StartExecutionCallbackInfoWithModule const&)>, std::function<void (node::Environment*
+    97.18%     0.00%  [.] node::StartExecution(node::Environment*, std::function<v8::MaybeLocal<v8::Value> (node::StartExecutionCallbackInfoWithModule const&)>)
+    97.13%     0.02%  [.] Builtins_InterpreterEntryTrampoline
+    97.13%     0.00%  [.] v8::internal::(anonymous namespace)::Invoke(v8::internal::Isolate*, v8::internal::(anonymous namespace)::InvokeParams const&)
+    97.11%     0.00%  [.] Builtins_JSEntry
+    97.11%     0.00%  [.] Builtins_JSEntryTrampoline
+    96.92%     0.00%  [.] Builtins_CallApiCallbackGeneric
+    96.88%     0.00%  [.] node::InternalCallbackScope::Close()
+    96.88%     0.00%  [.] node::InternalCallbackScope::~InternalCallbackScope()
+    96.86%     0.00%  [.] Builtins_AsyncFunctionAwaitResolveClosure
+    96.86%     0.00%  [.] Builtins_JSRunMicrotasksEntry
+    96.86%     0.00%  [.] Builtins_PromiseFulfillReactionJob
+    96.86%     0.00%  [.] Builtins_RunMicrotasks
+    96.86%     0.00%  [.] v8::internal::Execution::TryRunMicrotasks(v8::internal::Isolate*, v8::internal::MicrotaskQueue*)
+    96.86%     0.00%  [.] v8::internal::MicrotaskQueue::PerformCheckpoint(v8::Isolate*)
+    96.86%     0.00%  [.] v8::internal::MicrotaskQueue::RunMicrotasks(v8::internal::Isolate*)
+    96.84%     0.00%  [.] Builtins_GeneratorPrototypeNext
+    96.84%     0.00%  [.] node::loader::ModuleWrap::Evaluate(v8::FunctionCallbackInfo<v8::Value> const&)
+    96.84%     0.00%  [.] v8::Module::Evaluate(v8::Local<v8::Context>)
+    96.84%     0.00%  [.] v8::internal::Execution::TryCall(v8::internal::Isolate*, v8::internal::DirectHandle<v8::internal::Object>, v8::internal::DirectHandle<v8::internal::Object>, v8::base::Vector<
+    96.84%     0.00%  [.] v8::internal::SourceTextModule::Evaluate(v8::internal::Isolate*, v8::internal::Handle<v8::internal::SourceTextModule>)
+    96.84%     0.00%  [.] v8::internal::SourceTextModule::ExecuteModule(v8::internal::Isolate*, v8::internal::DirectHandle<v8::internal::SourceTextModule>, v8::internal::MaybeDirectHandle<v8::internal
+    96.84%     0.00%  [.] v8::internal::SourceTextModule::InnerModuleEvaluation(v8::internal::Isolate*, v8::internal::Handle<v8::internal::SourceTextModule>, v8::internal::ZoneForwardList<v8::internal
+    93.94%     0.65%  [.] Builtins_CEntry_Return1_ArgvOnStack_NoBuiltinExit
+    92.55%     0.19%  [.] 0x0000732c96803544
+    91.93%     1.25%  [.] v8::internal::Runtime_InternalSetPrototype(int, unsigned long*, v8::internal::Isolate*)
+    87.51%     6.20%  [.] v8::internal::JSObject::SetPrototype(v8::internal::Isolate*, v8::internal::DirectHandle<v8::internal::JSObject>, v8::internal::DirectHandle<v8::internal::Object>, bool, v8::i
+    63.14%     0.00%  [.] __libc_start_main
+    50.75%     1.47%  [.] v8::internal::MapUpdater::ApplyPrototypeTransition(v8::internal::DirectHandle<v8::internal::Union<v8::internal::JSReceiver, v8::internal::Null> >)
+    36.51%     0.00%  [.] __libc_start_main
+    31.62%     0.00%  [.] 0x0000732c96804c0d
+    26.27%     4.60%  [.] v8::internal::MapUpdater::FindRootMap()
+    16.41%     9.53%  [.] v8::internal::MapUpdater::FindTargetMap()
+    15.28%     2.70%  [.] v8::internal::JSObject::MigrateToMap(v8::internal::Isolate*, v8::internal::DirectHandle<v8::internal::JSObject>, v8::internal::DirectHandle<v8::internal::Map>, int)
+    13.14%     0.00%  [.] 0x0000732c96804a66
+
+######## LBR call graph: the first samples
+
+	    7284f988f0d0 __exp_finite (/usr/lib/x86_64-linux-gnu/libm.so.6)
+	    7284f9973d4a [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    7284f9986784 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    7284f9982f44 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    7284f9984759 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    7284f9983543 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+
+
+	    7284f998b4e0 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    7284f996e3fa [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    7284f996e8c4 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    7284f996f1f7 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    7284f9973ade [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    7284f9986784 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    7284f9982f44 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    7284f9984759 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+	    7284f9983543 [unknown] (/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2)
+
+
+	         33f6c40 std::_Hash_bytes(void const*, unsigned long, unsigned long) (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	          a41571 std::__detail::_Map_base<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allo
+	          a31558 node::options_parser::OptionsParser<node::DebugOptions>::AddAlias(char const*, std::initializer_list<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >
+	          a33e92 node::options_parser::DebugOptionsParser::DebugOptionsParser() (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	          80fea0 __static_initialization_and_destruction_0() (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         34becd9 __libc_csu_init (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	    7284f962a261 __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	          851122 _start (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+
+
+	         33f6c40 std::_Hash_bytes(void const*, unsigned long, unsigned long) (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	          a43a41 std::_Hashtable<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::pair<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<cha
+	          a443f2 void node::options_parser::OptionsParser<node::PerIsolateOptions>::Insert<node::EnvironmentOptions>(node::options_parser::OptionsParser<node::EnvironmentOptions> const&, node::Enviro
+	          80fef7 __static_initialization_and_destruction_0() (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         34becd9 __libc_csu_init (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	    7284f962a261 __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	          851122 _start (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+
+
+	          849670 _GLOBAL__sub_I__ZN4node8builtins13BuiltinLoader20LoadJavaScriptSourceEv (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+
+######## dwarf call graph: the first samples
+
+	         20c0a9a OPENSSL_LH_insert (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         205c9f2 ERR_load_strings_const (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         21559e9 ossl_err_load_TS_strings (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         20608dc ossl_err_load_crypto_strings (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         20c7219 ossl_init_load_crypto_strings_ossl_ (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	    7d8b520a1fb2 [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	         20dca18 CRYPTO_THREAD_run_once (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         20c76ae OPENSSL_init_crypto (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         205cfa5 ossl_err_get_state_int (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         2061388 ERR_set_mark (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         20018f9 CONF_modules_load_file_ex (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         2001f56 ossl_config_int (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         20c714f ossl_init_config_settings_ossl_ (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	    7d8b520a1fb2 [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	         20dca18 CRYPTO_THREAD_run_once (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         20c793e OPENSSL_init_crypto (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	          93ffe4 node::InitializeOncePerProcessInternal(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, st
+	          940bfb node::Start(int, char**) (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	    7d8b5202a1c9 [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	    7d8b5202a28a __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	          851126 _start (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+
+
+	    7d8b520a1b50 pthread_mutex_unlock (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	         1cc09c8 uv_mutex_unlock (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	          a515ad node::WorkerThreadsTaskRunner::WorkerThreadsTaskRunner(int, node::PlatformDebugLogLevel) (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	          a52201 node::NodePlatform::NodePlatform(int, v8::TracingController*, v8::PageAllocator*) (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	          9408cb node::InitializeOncePerProcessInternal(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, st
+	          940bfb node::Start(int, char**) (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	    7d8b5202a1c9 [unknown] (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	    7d8b5202a28a __libc_start_main (/usr/lib/x86_64-linux-gnu/libc.so.6)
+	          851126 _start (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+
+
+	         122fa56 detail::sprp(unsigned long long, unsigned long long) (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         122ffd4 v8::internal::HashSeed::InitializeRoots(v8::internal::Isolate*) (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         1632c1d v8::internal::ReadOnlyDeserializer::DeserializeIntoIsolate() (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+	         10c6320 v8::internal::ReadOnlyHeap::DeserializeIntoIsolate(v8::internal::Isolate*, v8::internal::SnapshotData*, bool) (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node
+	         10c65ec v8::internal::ReadOnlyHeap::SetUp(v8::internal::Isolate*, v8::internal::SnapshotData*, bool) (/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node)
+
+######## LBR branch stacks (-b): ip and brstack of the first 3 samples (from/to/mispred/in_tx/abort/cycles)
+           830440 0x34becd9/0x830440/M/-/-/6//-  0x34bece4/0x34becd0/P/-/-/5//-  0x82f7f9/0x34becdd/P/-/-/15//-  0x82fde0/0x82f7f0/P/-/-/292//-  0x34becd9/0x82fde0/M/-/-/1//-  0x34bece4/0x34becd0/P/-/-/1//-  0x82f095/0x34becdd/P/-/-/15//-  0xd3cf06/0x82f075/P/-/-/10//-  0x82f070/0xd3cef0/P/-/-/27//-  0x82f7e0/0x82f030/P/-/-/279//-  0x34becd9/0x82f7e0/M/-/-/6//-  0x34bece4/0x34becd0/P/-/-/4//-  0x82ea99/0x34becdd/P/-/-/20//-  0x82f020/0x82ea90/P/-/-/795//-  0x34becd9/0x82f020/M/-/-/5//-  0x34bece4/0x34becd0/P/-/-/5//-  0x82e499/0x34becdd/P/-/-/15//-  0x82ea80/0x82e490/P/-/-/238//-  0x34becd9/0x82ea80/M/-/-/6//-  0x34bece4/0x34becd0/P/-/-/6//-  0x82de99/0x34becdd/P/-/-/40//-  0x82e480/0x82de90/P/-/-/223//-  0x34becd9/0x82e480/M/-/-/5//-  0x34bece4/0x34becd0/P/-/-/5//-  0x82d8f9/0x34becdd/P/-/-/15//-  0x82de80/0x82d8f0/P/-/-/275//-  0x34becd9/0x82de80/M/-/-/6//-  0x34bece4/0x34becd0/P/-/-/5//-  0x82d1e9/0x34becdd/P/-/-/15//-  0x82d8e0/0x82d1e0/P/-/-/293//-  0x34becd9/0x82d8e0/M/-/-/5//-  0x34bece4/0x34becd0/P/-/-/5//- 
+     7cb179aab6bc 0x20c0773/0x20c0b36/P/-/-/1//-  0x20c0773/0x20c0b36/P/-/-/27//-  0x20c0741/0x20c0762/M/-/-/1//-  0x20c0747/0x20c0736/P/-/-/4//-  0x20c0728/0x20c0743/P/-/-/6//-  0x20c0709/0x20c0717/P/-/-/33//-  0x205c469/0x20c06f0/P/-/-/6//-  0x205c3e0/0x205c420/P/-/-/1//-  0x20c06ee/0x205c3e0/P/-/-/5//-  0x20c0b31/0x20c06c0/P/-/-/1//-  0x20c0b63/0x20c0b27/P/-/-/1//-  0x20c0b10/0x20c0b60/P/-/-/42//-  0x20c0b6c/0x20c0b00/P/-/-/2//-  0x20c0b10/0x20c0b60/P/-/-/40//-  0x20c0b6c/0x20c0b00/P/-/-/1//-  0x20c0b10/0x20c0b60/P/-/-/42//-  0x20c0b6c/0x20c0b00/P/-/-/1//-  0x20c0b10/0x20c0b60/P/-/-/21//-  0x20c0b6c/0x20c0b00/P/-/-/1//-  0x20c0b10/0x20c0b60/P/-/-/20//-  0x20c0b6c/0x20c0b00/P/-/-/1//-  0x20c0b10/0x20c0b60/P/-/-/101//-  0x205c9ee/0x20c0a60/P/-/-/1//-  0x205c9f7/0x205c9e0/P/-/-/1//-  0x20c0c2b/0x205c9f3/P/-/-/4//-  0x20c827b/0x20c0bfc/P/-/-/2//-  0x7cb179aad85e/0x20c826e/P/-/-/2//-  0x7cb179aad90b/0x7cb179aad854/P/-/-/1//-  0x7cb179aabbee/0x7cb179aad8f2/P/-/-/2//-  0x7cb179aac5be/0x7cb179aabbca/P/-/-/1//-  0x7cb179aa92da/0x7cb179aac5be/P/-/-/1//-  0x7cb179aac5b9/0x7cb179aa92d0/P/-/-/1//- 
+          1faf7b5 0x1fadf9b/0x1fadf7b/P/-/-/1//-  0x1fadf6f/0x1fadf98/P/-/-/4//-  0x1fae532/0x1fadf40/P/-/-/1//-  0x1fae546/0x1fae520/P/-/-/1//-  0x1fadf90/0x1fae537/P/-/-/2//-  0x1fadf9b/0x1fadf7b/P/-/-/1//-  0x1fadf6f/0x1fadf98/P/-/-/4//-  0x1fae532/0x1fadf40/P/-/-/3//-  0x1fae4cf/0x1fae50d/P/-/-/1//-  0x1fae22e/0x1fae4cc/P/-/-/1//-  0x1fae2f3/0x1fae21b/P/-/-/1//-  0x1fae20b/0x1fae2e8/P/-/-/4//-  0x7cb179b8b970/0x1fae1ce/P/-/-/4//-  0x7a4450/0x7cb179b8b940/P/-/-/1//-  0x1fae1c9/0x7a4450/P/-/-/35//-  0x1fae1a9/0x1fae180/P/-/-/65//-  0x1fae1a9/0x1fae180/M/-/-/36//-  0x1fae2b0/0x1fae140/P/-/-/1//-  0x1fae102/0x1fae298/P/-/-/6//-  0x1fafeff/0x1fae0d0/P/-/-/1//-  0x1fafa8e/0x1fafef0/P/-/-/13//-  0x1faf8d3/0x1fafa1a/P/-/-/1//-  0x1faf7e6/0x1faf8c8/P/-/-/1//-  0x1fafb66/0x1faf7d9/P/-/-/4//-  0x1faf7d3/0x1fafb58/P/-/-/1//-  0x1faf783/0x1faf7d0/P/-/-/1//-  0x1fafb0d/0x1faf780/P/-/-/2//-  0x1fafaf1/0x1fafb03/P/-/-/1//-  0x1faf7ff/0x1fafae1/P/-/-/3//-  0x1faf7e6/0x1faf7f0/P/-/-/1//-  0x1fafb66/0x1faf7d9/P/-/-/2//-  0x1faf7d3/0x1fafb58/P/-/-/1//- 
+
+######## cycle counts in the LBR entries: how many are 0 or '-' (no count) in the first 200 samples
+entries 6367 zero-or-none  mean cycles 5.53385
+
+######## brstackinsn of one sample (the instructions between branches, with cycles)
+           830440
+	__libc_csu_init+84:
+	00000000034bece4	insn: 75 ea                   	# PRED 5 cycles [5]
+	00000000034becd0	insn: 4c 89 ea 
+	00000000034becd3	insn: 4c 89 f6 
+	00000000034becd6	insn: 44 89 ff 
+	00000000034becd9	insn: 41 ff 14 dc             	# MISPRED 5 cycles [10] 0.80 IPC
+	_GLOBAL__sub_I__ZN4node6crypto13GetTLSSessionEPKhm:
+	000000000082d8e0	insn: e9 fb f8 ff ff          	# PRED 293 cycles [303] 0.00 IPC
+	__static_initialization_and_destruction_0():
+	000000000082d1e0	insn: 80 3d 81 2e 6f 06 00 
+	000000000082d1e7	insn: 74 01 
+	000000000082d1e9	insn: c3                      	# PRED 15 cycles [318] 0.20 IPC
+	__libc_csu_init+77:
+	00000000034becdd	insn: 48 83 c3 01 
+	00000000034bece1	insn: 48 39 eb 
+	00000000034bece4	insn: 75 ea                   	# PRED 5 cycles [323] 0.60 IPC
+	00000000034becd0	insn: 4c 89 ea 
+	00000000034becd3	insn: 4c 89 f6 
+	00000000034becd6	insn: 44 89 ff 
+	00000000034becd9	insn: 41 ff 14 dc             	# MISPRED 6 cycles [329] 0.67 IPC
+	_GLOBAL__sub_I__ZN4node6crypto15DsaKeyGenTraits5SetupEPNS0_16KeyPairGenConfigINS0_16DsaKeyPairParamsEEE:
+	000000000082de80	insn: e9 6b fa ff ff          	# PRED 275 cycles [604] 0.00 IPC
+	__static_initialization_and_destruction_0():
+	000000000082d8f0	insn: 80 3d 71 27 6f 06 00 
+	000000000082d8f7	insn: 74 01 
+	000000000082d8f9	insn: c3                      	# PRED 15 cycles [619] 0.20 IPC
+	__libc_csu_init+77:
+	00000000034becdd	insn: 48 83 c3 01 
+	00000000034bece1	insn: 48 39 eb 
+	00000000034bece4	insn: 75 ea                   	# PRED 5 cycles [624] 0.60 IPC
+	00000000034becd0	insn: 4c 89 ea 
+	00000000034becd3	insn: 4c 89 f6 
+	00000000034becd6	insn: 44 89 ff 
+	00000000034becd9	insn: 41 ff 14 dc             	# MISPRED 5 cycles [629] 0.80 IPC
+	_GLOBAL__sub_I__ZN4node6crypto10HKDFConfigC2EOS1_:
+	000000000082e480	insn: e9 0b fa ff ff          	# PRED 223 cycles [852] 0.00 IPC
+	__static_initialization_and_destruction_0():
+	000000000082de90	insn: 80 3d d1 21 6f 06 00 
+	000000000082de97	insn: 74 01 
+	000000000082de99	insn: c3                      	# PRED 40 cycles [892] 0.08 IPC
+	__libc_csu_init+77:
+	00000000034becdd	insn: 48 83 c3 01 
+	00000000034bece1	insn: 48 39 eb 
+	00000000034bece4	insn: 75 ea                   	# PRED 6 cycles [898] 0.50 IPC
+	00000000034becd0	insn: 4c 89 ea 
+	00000000034becd3	insn: 4c 89 f6 
+	00000000034becd6	insn: 44 89 ff 
+	00000000034becd9	insn: 41 ff 14 dc             	# MISPRED 6 cycles [904] 0.67 IPC
+	_GLOBAL__sub_I__ZN4node6crypto12PBKDF2ConfigC2EOS1_:
+	000000000082ea80	insn: e9 0b fa ff ff          	# PRED 238 cycles [1142] 0.00 IPC
+	__static_initialization_and_destruction_0():
+	000000000082e490	insn: 80 3d d1 1b 6f 06 00 
+	000000000082e497	insn: 74 01 
+	000000000082e499	insn: c3                      	# PRED 15 cycles [1157] 0.20 IPC
+	__libc_csu_init+77:
+	00000000034becdd	insn: 48 83 c3 01 
+	00000000034bece1	insn: 48 39 eb 
+	00000000034bece4	insn: 75 ea                   	# PRED 5 cycles [1162] 0.60 IPC
+	00000000034becd0	insn: 4c 89 ea 
+
+== done: 2026-12-03T16:07:11+00:00

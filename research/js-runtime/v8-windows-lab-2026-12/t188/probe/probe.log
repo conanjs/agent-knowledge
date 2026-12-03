@@ -1,0 +1,359 @@
+== date: 2026-12-03T16:02:46+00:00 | 2026-12-03T16:02:46+00:00
+== uname: Linux conanjs 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+== perf: perf version 6.8.12
+== /proc/sys/kernel/perf_event_paranoid: 2
+== /proc/sys/kernel/kptr_restrict: 0
+== /proc/sys/kernel/perf_event_max_sample_rate: 100000
+== /proc/sys/kernel/perf_event_mlock_kb: 516
+== /sys/bus/event_source/devices/cpu/caps/branches: 32
+== /sys/bus/event_source/devices/cpu/caps/max_precise: 0
+== /sys/bus/event_source/devices/cpu/caps/pmu_name: skylake
+== /sys/bus/event_source/devices/cpu/events: branch-instructions branch-misses bus-cycles cache-misses cache-references cpu-cycles instructions ref-cycles topdown-fetch-bubbles topdown-recovery-bubbles topdown-recovery-bubbles.scale topdown-slots-issued topdown-slots-retired topdown-total-slots topdown-total-slots.scale 
+== /sys/bus/event_source/devices/cpu/format: any cmask edge event frontend inv ldlat offcore_rsp pc umask 
+== node builds
+/home/vinh/node-lab/node-v24.22.3-linux-x64/bin/node:                    ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=c8c1186b5acb7ad630d1736ef59f265fc8c8743d, for GNU/Linux 3.2.0, with debug_info, not stripped, too many notes (256)
+/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node: ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 2.6.32, with debug_info, not stripped
+13.6.233.17-node.63
+13.6.233.17-node.63
+
+######## 1. counting (perf stat), user space only
+
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf stat -e cycles:u,instructions:u,branches:u,branch-misses:u,task-clock -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+literal (viaLiteral): 1e6 objects, median of 1 runs 214.1 ms, all 214.1, two objects share a map: true, TurboFan=false
+
+ Performance counter stats for '/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1':
+
+        2533303053      cycles:u                         #    3.774 GHz                       
+        6799770069      instructions:u                   #    2.68  insn per cycle            
+        1358592072      branches:u                       #    2.024 G/sec                     
+           1127447      branch-misses:u                  #    0.08% of all branches           
+            671.25 msec task-clock:u                     #    0.996 CPUs utilized             
+
+       0.673689300 seconds time elapsed
+
+       0.659861000 seconds user
+       0.012070000 seconds sys
+
+
+exit 0
+
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf stat -e ref-cycles:u,cache-references:u,cache-misses:u -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+literal (viaLiteral): 1e6 objects, median of 1 runs 208.4 ms, all 208.4, two objects share a map: true, TurboFan=false
+
+ Performance counter stats for '/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1':
+
+        1663661268      ref-cycles:u                                                          
+           6693837      cache-references:u                                                    
+           3114810      cache-misses:u                   #   46.53% of all cache refs         
+
+       0.671881700 seconds time elapsed
+
+       0.651087000 seconds user
+       0.020095000 seconds sys
+
+
+exit 0
+
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf stat -e L1-dcache-loads:u,L1-dcache-load-misses:u,LLC-loads:u,LLC-load-misses:u,dTLB-load-misses:u -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+literal (viaLiteral): 1e6 objects, median of 1 runs 207.7 ms, all 207.7, two objects share a map: true, TurboFan=false
+
+ Performance counter stats for '/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1':
+
+        2090709833      L1-dcache-loads                                                       
+           1939960      L1-dcache-load-misses            #    0.09% of all L1-dcache accesses 
+   <not supported>      LLC-loads                                                             
+   <not supported>      LLC-load-misses                                                       
+             36159      dTLB-load-misses                                                      
+
+       0.666092900 seconds time elapsed
+
+       0.644170000 seconds user
+       0.023858000 seconds sys
+
+
+exit 0
+
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf stat -e cycle_activity.stalls_total:u,cycle_activity.stalls_mem_any:u,resource_stalls.any:u,uops_issued.any:u,uops_retired.retire_slots:u -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+literal (viaLiteral): 1e6 objects, median of 1 runs 211.8 ms, all 211.8, two objects share a map: true, TurboFan=false
+
+ Performance counter stats for '/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1':
+
+         175735594      cycle_activity.stalls_total:u                                           (79.31%)
+         134764548      cycle_activity.stalls_mem_any:u                                         (80.26%)
+          27106756      resource_stalls.any:u                                                   (80.32%)
+        6522361131      uops_issued.any:u                                                       (80.34%)
+        6507539387      uops_retired.retire_slots:u                                             (79.81%)
+
+       0.671103100 seconds time elapsed
+
+       0.663656000 seconds user
+       0.008044000 seconds sys
+
+
+exit 0
+
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf stat -e idq_uops_not_delivered.core:u,int_misc.recovery_cycles:u,mem_load_retired.l1_miss:u,mem_inst_retired.all_loads:u -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+literal (viaLiteral): 1e6 objects, median of 1 runs 208.1 ms, all 208.1, two objects share a map: true, TurboFan=false
+
+ Performance counter stats for '/home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1':
+
+        3222899967      idq_uops_not_delivered.core:u                                         
+           9601566      int_misc.recovery_cycles:u                                            
+            617020      mem_load_retired.l1_miss:u                                            
+        2090767716      mem_inst_retired.all_loads:u                                          
+
+       0.666444000 seconds time elapsed
+
+       0.645217000 seconds user
+       0.019914000 seconds sys
+
+
+exit 0
+
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf stat --topdown -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+Error:
+Access to performance monitoring and observability operations is limited.
+Consider adjusting /proc/sys/kernel/perf_event_paranoid setting to open
+access to performance monitoring and observability operations for processes
+without CAP_PERFMON, CAP_SYS_PTRACE or CAP_SYS_ADMIN Linux capability.
+More information can be found at 'Perf events and tool security' document:
+https://www.kernel.org/doc/html/latest/admin-guide/perf-security.html
+perf_event_paranoid setting is 2:
+  -1: Allow use of (almost) all events by all users
+      Ignore mlock limit after perf_event_mlock_kb without CAP_IPC_LOCK
+>= 0: Disallow raw and ftrace function tracepoint access
+>= 1: Disallow CPU event access
+>= 2: Disallow kernel profiling
+To make the adjusted perf_event_paranoid setting permanent preserve it
+in /etc/sysctl.conf (e.g. kernel.perf_event_paranoid = <setting>)
+exit 255
+
+######## 2. sampling (perf record), user space only; then the sample count and the top of the report
+
+---- cycles-u
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/cycles-u.data -e cycles:u -c 200003 -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+literal (viaLiteral): 1e6 objects, median of 1 runs 226.4 ms, all 226.4, two objects share a map: true, TurboFan=false
+[ perf record: Woken up 2 times to write data ]
+[ perf record: Captured and wrote 0.388 MB probe/cycles-u.data (12629 samples) ]
+exit 0
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 12K of event 'cycles:u'
+# Event count (approx.): 2525837887
+#
+# Overhead  Shared Object         Symbol                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+# ........  ....................  ..............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+#
+     9.41%  node                  [.] v8::internal::Map::EquivalentToForTransition(v8::internal::Tagged<v8::internal::Map>, v8::internal::ConcurrencyMode, v8::internal::DirectHandle<v8::internal::HeapObject>) const
+     9.15%  node                  [.] v8::internal::MapUpdater::FindTargetMap()
+     6.36%  node                  [.] v8::internal::JSObject::SetPrototype(v8::internal::Isolate*, v8::internal::DirectHandle<v8::internal::JSObject>, v8::internal::DirectHandle<v8::internal::Object>, bool, v8::internal::ShouldThrow)
+size: 416024 bytes
+
+---- cycles-up
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/cycles-up.data -e cycles:up -c 200003 -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+Error:
+cycles:up: PMU Hardware doesn't support sampling/overflow-interrupts. Try 'perf stat'
+exit 255
+
+---- cycles-upp
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/cycles-upp.data -e cycles:upp -c 200003 -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+Error:
+cycles:upp: PMU Hardware doesn't support sampling/overflow-interrupts. Try 'perf stat'
+exit 255
+
+---- cycles-uppp
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/cycles-uppp.data -e cycles:uppp -c 200003 -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+Error:
+cycles:uppp: PMU Hardware doesn't support sampling/overflow-interrupts. Try 'perf stat'
+exit 255
+
+---- cycles-P
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/cycles-P.data -e cycles:uP -c 200003 -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+literal (viaLiteral): 1e6 objects, median of 1 runs 250.1 ms, all 250.1, two objects share a map: true, TurboFan=false
+[ perf record: Woken up 2 times to write data ]
+[ perf record: Captured and wrote 0.405 MB probe/cycles-P.data (13168 samples) ]
+exit 0
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 13K of event 'cycles:uP'
+# Event count (approx.): 2633639504
+#
+# Overhead  Shared Object         Symbol                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+# ........  ....................  .........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+#
+     9.84%  node                  [.] v8::internal::MapUpdater::FindTargetMap()
+     8.97%  node                  [.] v8::internal::Map::EquivalentToForTransition(v8::internal::Tagged<v8::internal::Map>, v8::internal::ConcurrencyMode, v8::internal::DirectHandle<v8::internal::HeapObject>) const
+     6.80%  node                  [.] v8::internal::JSObject::SetPrototype(v8::internal::Isolate*, v8::internal::DirectHandle<v8::internal::JSObject>, v8::internal::DirectHandle<v8::internal::Object>, bool, v8::internal::ShouldThrow)
+size: 433172 bytes
+
+---- instructions-u
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/instructions-u.data -e instructions:u -c 500009 -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+literal (viaLiteral): 1e6 objects, median of 1 runs 216.8 ms, all 216.8, two objects share a map: true, TurboFan=false
+[ perf record: Woken up 1 times to write data ]
+[ perf record: Captured and wrote 0.418 MB probe/instructions-u.data (13602 samples) ]
+exit 0
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 13K of event 'instructions:u'
+# Event count (approx.): 6801122418
+#
+# Overhead  Shared Object         Symbol                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+# ........  ....................  .........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+#
+    10.85%  node                  [.] v8::internal::MapUpdater::FindTargetMap()
+    10.26%  node                  [.] v8::internal::Map::EquivalentToForTransition(v8::internal::Tagged<v8::internal::Map>, v8::internal::ConcurrencyMode, v8::internal::DirectHandle<v8::internal::HeapObject>) const
+     7.24%  node                  [.] v8::internal::JSObject::SetPrototype(v8::internal::Isolate*, v8::internal::DirectHandle<v8::internal::JSObject>, v8::internal::DirectHandle<v8::internal::Object>, bool, v8::internal::ShouldThrow)
+size: 446944 bytes
+
+---- instructions-upp
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/instructions-upp.data -e instructions:upp -c 500009 -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+Error:
+instructions:upp: PMU Hardware doesn't support sampling/overflow-interrupts. Try 'perf stat'
+exit 255
+
+---- inst-prec-dist-upp
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/inst-prec-dist-upp.data -e inst_retired.prec_dist:upp -c 500009 -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+Error:
+inst_retired.prec_dist:upp: PMU Hardware doesn't support sampling/overflow-interrupts. Try 'perf stat'
+exit 255
+
+---- cycles-u-fp
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/cycles-u-fp.data -e cycles:u -c 200003 -g -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+Error:
+Access to performance monitoring and observability operations is limited.
+Consider adjusting /proc/sys/kernel/perf_event_paranoid setting to open
+access to performance monitoring and observability operations for processes
+without CAP_PERFMON, CAP_SYS_PTRACE or CAP_SYS_ADMIN Linux capability.
+More information can be found at 'Perf events and tool security' document:
+https://www.kernel.org/doc/html/latest/admin-guide/perf-security.html
+perf_event_paranoid setting is 2:
+  -1: Allow use of (almost) all events by all users
+      Ignore mlock limit after perf_event_mlock_kb without CAP_IPC_LOCK
+>= 0: Disallow raw and ftrace function tracepoint access
+>= 1: Disallow CPU event access
+>= 2: Disallow kernel profiling
+To make the adjusted perf_event_paranoid setting permanent preserve it
+in /etc/sysctl.conf (e.g. kernel.perf_event_paranoid = <setting>)
+exit 255
+
+---- cycles-u-lbr
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/cycles-u-lbr.data -e cycles:u -c 200003 --call-graph lbr -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+Error:
+Access to performance monitoring and observability operations is limited.
+Consider adjusting /proc/sys/kernel/perf_event_paranoid setting to open
+access to performance monitoring and observability operations for processes
+without CAP_PERFMON, CAP_SYS_PTRACE or CAP_SYS_ADMIN Linux capability.
+More information can be found at 'Perf events and tool security' document:
+https://www.kernel.org/doc/html/latest/admin-guide/perf-security.html
+perf_event_paranoid setting is 2:
+  -1: Allow use of (almost) all events by all users
+      Ignore mlock limit after perf_event_mlock_kb without CAP_IPC_LOCK
+>= 0: Disallow raw and ftrace function tracepoint access
+>= 1: Disallow CPU event access
+>= 2: Disallow kernel profiling
+To make the adjusted perf_event_paranoid setting permanent preserve it
+in /etc/sysctl.conf (e.g. kernel.perf_event_paranoid = <setting>)
+exit 255
+
+---- cycles-u-dwarf
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/cycles-u-dwarf.data -e cycles:u -c 2000003 --call-graph dwarf,8192 -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+Error:
+Access to performance monitoring and observability operations is limited.
+Consider adjusting /proc/sys/kernel/perf_event_paranoid setting to open
+access to performance monitoring and observability operations for processes
+without CAP_PERFMON, CAP_SYS_PTRACE or CAP_SYS_ADMIN Linux capability.
+More information can be found at 'Perf events and tool security' document:
+https://www.kernel.org/doc/html/latest/admin-guide/perf-security.html
+perf_event_paranoid setting is 2:
+  -1: Allow use of (almost) all events by all users
+      Ignore mlock limit after perf_event_mlock_kb without CAP_IPC_LOCK
+>= 0: Disallow raw and ftrace function tracepoint access
+>= 1: Disallow CPU event access
+>= 2: Disallow kernel profiling
+To make the adjusted perf_event_paranoid setting permanent preserve it
+in /etc/sysctl.conf (e.g. kernel.perf_event_paranoid = <setting>)
+exit 255
+
+---- cycles-u-b
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/cycles-u-b.data -e cycles:u -c 200003 -b -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+literal (viaLiteral): 1e6 objects, median of 1 runs 302.9 ms, all 302.9, two objects share a map: true, TurboFan=false
+[ perf record: Woken up 42 times to write data ]
+[ perf record: Captured and wrote 10.242 MB probe/cycles-u-b.data (13288 samples) ]
+exit 0
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 425K of event 'cycles:u'
+# Event count (approx.): 425066
+#
+# Overhead  Shared Object         Symbol                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+# ........  ....................  .........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+#
+    16.92%  node                  [.] v8::internal::Map::EquivalentToForTransition(v8::internal::Tagged<v8::internal::Map>, v8::internal::ConcurrencyMode, v8::internal::DirectHandle<v8::internal::HeapObject>) const
+     6.91%  node                  [.] v8::internal::MapUpdater::FindTargetMap()
+     6.27%  node                  [.] v8::internal::JSObject::SetPrototype(v8::internal::Isolate*, v8::internal::DirectHandle<v8::internal::JSObject>, v8::internal::DirectHandle<v8::internal::Object>, bool, v8::internal::ShouldThrow)
+size: 10748116 bytes
+
+---- cycles-u-j
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/cycles-u-j.data -e cycles:u -c 200003 -j any,u -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+literal (viaLiteral): 1e6 objects, median of 1 runs 275.1 ms, all 275.1, two objects share a map: true, TurboFan=false
+[ perf record: Woken up 42 times to write data ]
+[ perf record: Captured and wrote 10.417 MB probe/cycles-u-j.data (13507 samples) ]
+exit 0
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 432K of event 'cycles:u'
+# Event count (approx.): 432070
+#
+# Overhead  Shared Object         Symbol                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+# ........  ....................  ........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+#
+    16.92%  node                  [.] v8::internal::Map::EquivalentToForTransition(v8::internal::Tagged<v8::internal::Map>, v8::internal::ConcurrencyMode, v8::internal::DirectHandle<v8::internal::HeapObject>) const
+     7.26%  node                  [.] v8::internal::MapUpdater::FindTargetMap()
+     6.25%  node                  [.] v8::internal::JSObject::SetPrototype(v8::internal::Isolate*, v8::internal::DirectHandle<v8::internal::JSObject>, v8::internal::DirectHandle<v8::internal::Object>, bool, v8::internal::ShouldThrow)
+size: 10932068 bytes
+
+---- cycles-u-fp-F
+$ /usr/lib/linux-tools/6.8.0-151-generic/perf record -o probe/cycles-u-fp-F.data -e cycles:u -F 20000 -g -- /home/vinh/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node --allow-natives-syntax proto-one.mjs literal 1
+warning: Maximum frequency rate (15500 Hz) exceeded, throttling from 20000 Hz to 15500 Hz.
+         The limit can be raised via /proc/sys/kernel/perf_event_max_sample_rate.
+         The kernel will lower it when perf's interrupts take too long.
+         Use --strict-freq to disable this throttling, refusing to record.
+Error:
+Access to performance monitoring and observability operations is limited.
+Consider adjusting /proc/sys/kernel/perf_event_paranoid setting to open
+access to performance monitoring and observability operations for processes
+without CAP_PERFMON, CAP_SYS_PTRACE or CAP_SYS_ADMIN Linux capability.
+More information can be found at 'Perf events and tool security' document:
+https://www.kernel.org/doc/html/latest/admin-guide/perf-security.html
+perf_event_paranoid setting is 2:
+  -1: Allow use of (almost) all events by all users
+      Ignore mlock limit after perf_event_mlock_kb without CAP_IPC_LOCK
+>= 0: Disallow raw and ftrace function tracepoint access
+>= 1: Disallow CPU event access
+>= 2: Disallow kernel profiling
+To make the adjusted perf_event_paranoid setting permanent preserve it
+in /etc/sysctl.conf (e.g. kernel.perf_event_paranoid = <setting>)
+exit 255
+
+######## 3. frame-pointer call chains: the first samples with a chain (cycles-u-fp)
+zero-sized data (probe/cycles-u-fp.data), nothing to do!
+
+######## 4. frame-pointer call chains: callers of the hottest C++ functions (cycles-u-fp)
+zero-sized data (probe/cycles-u-fp.data), nothing to do!
+
+== done: 2026-12-03T16:02:57+00:00
