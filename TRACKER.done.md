@@ -225,6 +225,19 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: modules-packaging-and-projects.md: PY-D1, PY-D8, PY-D10; synchronization-primitives.md and concurrency-and-synchronization.md: BoundedSemaphore and signals on Windows, plus the load caveat; a date bump for idioms-and-style.md, functions-and-api-design.md, errors-and-exceptions.md and type-hints.md
 - from: 2026-12-03
 - closed: 2026-12-03 · Commit e83cd0a on kb/w1-python: seven catalogs re-synthesized (PY-D1/D8/D10 Windows lines; BoundedSemaphore, signals, load caveat, Manager ratios in the two sync catalogs; Windows Scope line in idioms, functions, errors, type-hints); synthesized-into dates 2026-12-03; validator shows no python/ warnings
+### T-32 Bun docs: canary DOM test environment with happy-dom and jsdom
+- status: done
+- priority: low
+- next: In oven/bun:canary (1.4.6-canary.1 or later), bun add -d happy-dom jsdom, then check that [test] environment, --environment and the @vitest-environment comment give tests a document; update knowledge/bun/testing/bun-test-runner.md and test-config-coverage-reporters.md (only 'the key is read' is verified now)
+- from: 2026-11-25
+- closed: 2026-12-03 · 2026-12-03, oven/bun:canary 1.4.6-canary.1+c24943ad0 with happy-dom 21.0.4 and jsdom 31.0.1: [test] environment, --environment (flag beats the key) and @vitest-environment / top-of-file /** @jest-environment */ comments (beat both) give tests a document; same-environment files share one window unless --isolate; 1.4.5 still gives no document with both installed. Recorded in bun-test-runner.md and test-config-coverage-reporters.md
+
+### T-30 Bun docs: version-history checks that need more Bun images
+- status: done
+- priority: low
+- next: With V's OK to pull oven/bun:1.3.0, 1.3.2, 1.3.5, 1.3.10 and 1.3.11 (about 87 MB each), check the claims still cited only to release notes: the isolated-linker default by configVersion (1.3.0, 1.3.2), default trust only for npm packages and YAML 1.2 (1.3.5), the emitDecoratorMetadata change (1.3.11); files: knowledge/bun/package-manager/linkers-hoisted-and-isolated.md, lifecycle-scripts-and-supply-chain.md, fundamentals/module-resolution-and-loaders.md, running-code-and-transpilation.md
+- from: 2026-11-25
+- closed: 2026-12-03 · 2026-12-03, linux/amd64 containers on Windows 11: 1.3.0 made a fresh monorepo isolated with no configVersion, 1.3.2 wrote configVersion 1 and laid configVersion-0 or field-less lockfiles (1.3.0's included) out flat; a file: package named esbuild ran its postinstall in 1.3.0/1.3.2, blocked in 1.3.5; ignoreScripts ignored in 1.3.0, honoured in 1.3.2; YAML on/yes/no/off booleans in 1.3.0/1.3.2, strings in 1.3.5; standard decorators in 1.3.10 (legacy in 1.3.5); emitDecoratorMetadata alone gave standard decorators and no metadata in 1.3.10, legacy plus design:paramtypes in 1.3.11; global store env ignored in 1.3.11. Recorded in linkers-hoisted-and-isolated.md, lifecycle-scripts-and-supply-chain.md, module-resolution-and-loaders.md, running-code-and-transpilation.md
 
 ### T-19 dotnet: run the Windows-only checks
 - status: done

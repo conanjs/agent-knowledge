@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: bun/fundamentals
 status: verified
-applies-to: ["Bun 1.4.5", "Node.js 24.22.1"]
-last-verified: 2026-11-25
-last-updated: 2026-11-25
+applies-to: ["Bun 1.4.5", "Node.js 24.22.1", "Bun 1.3.0, 1.3.2 and 1.3.5 on linux/amd64 (YAML 1.2 history)"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [bun, module-resolution, esm, commonjs, require-esm, top-level-await, extensions, tsconfig-paths, exports, conditions, import-meta, loaders, import-attributes, toml, yaml, json5, sqlite, resolveSync]
 ---
 
@@ -102,7 +102,7 @@ What `import x from "<file>"` gives under `bun run` (each row measured with a on
 | `.json` | `json` | parsed object | `with { type: "json" }` is the standard attribute |
 | `.jsonc` | `jsonc` | parsed; comments and trailing commas allowed | Bun also reads `tsconfig.json`, `package.json` and `bun.lock` this way ✅[^4]: a `package.json` with `//` and `/* */` comments and a trailing comma loaded through `require()`, and a `tsconfig.json` with them applied its `jsxFactory` ✅[^lab]; `with { type: "json" }` on a `.jsonc` file throws `SyntaxError: JSON Parse error: Unrecognized token '/'` |
 | `.toml` | `toml` | parsed object (`{ kind: "toml", n: 3, server: { port: 8080 } }`) | `with { type: "toml" }` works on any extension |
-| `.yaml`, `.yml` | `yaml` | parsed object | YAML 1.2: `on: push` gives the key `"on"`, not `true` ✅[^7]. Lab: the values `on`, `yes`, `no`, `off` and `y` came back as strings and `true` as a boolean, the same in `oven/bun:1.3.14` (the notes date this change to 1.3.5 ✅[^7]); `oven/bun:1.1.45` returned the file's path ✅[^lab] |
+| `.yaml`, `.yml` | `yaml` | parsed object | YAML 1.2: `on: push` gives the key `"on"`, not `true` ✅[^7]. Lab: the values `on`, `yes`, `no`, `off` and `y` came back as strings and `true` as a boolean, the same in `oven/bun:1.3.14` (the notes date this change to 1.3.5 ✅[^7]); `oven/bun:1.1.45` returned the file's path ✅[^lab]. Checked at the change: 1.3.5 gave the strings too, while 1.3.0 and 1.3.2 turned `on`, `yes`, `no` and `off` into booleans, so a file with the keys `on:` and `yes:` came back as one key, `"true"`; `y` stayed a string and `True` became `true` in all three, and `Bun.YAML.parse` agreed with the import ✅[^vlab] |
 | `.json5` | `json5` | parsed object | unquoted keys, single quotes, comments |
 | `.txt`, `.text` | `text` | the file as a string | `with { type: "text" }` on `.html` gives its source |
 | `.md`, `.markdown` | `md` | rendered HTML: `"<h1>Title</h1>\n<p>Some <em>md</em>.</p>\n"` | |
@@ -169,9 +169,10 @@ Step 1 is the point of the `"bun"` condition: Bun "imports and executes your Typ
 - In Bun 1.4.5, do not rely on `?url`, `?worker`, `import.meta.glob` or CSS-module class maps at runtime, even though bun.com documents them; all four work in `1.4.6-canary.1`.
 
 ## Verification status
-- Verified: 93 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-25
+- Verified: 94 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
+- Version lab, 2026-12-03 — Windows 11 x64 (Smart App Control off), Docker Desktop 29.9.2, linux/amd64 containers with no network: `oven/bun:1.3.0` (`1.3.0+b0a6feca5`, `sha256:00cccad6e9c66bbacc250851f689168606aaea551ac473e908bbcf00a5645025`), `oven/bun:1.3.2` (`1.3.2+b131639cc`, `sha256:30b6593d5646d1d695ed0c68c76ed370de538f5f49c34ed565386fd455bf6194`), `oven/bun:1.3.5` (`1.3.5+1e86cebd7`, `sha256:e90cdbaf9ccdb3d4bd693aa335c3310a6004286a880f62f79b18f9b1312a8ec3`) and `oven/bun:1.4.5` (`1.4.5+a7733435c`); one `.yaml` file (`on: push`, `yes: 1`, then the values `on`, `yes`, `no`, `off`, `y`, `true`, `True`) imported and passed to `Bun.YAML.parse` in each. [^vlab]
 - `linux/lab-setup.md` — the Bun 1.4.5 lab (`oven/bun:1.4.5` image, arm64) where every ✅[^lab] behaviour ran on 2026-11-24; the Node.js comparison ran in `node:24.22.1-alpine`. The `.node` runs used `bunlab:1` (the same Bun plus gcc) and a 9-line Node-API add-on written without headers. A later session (around midnight, 2026-11-24 to 25) ran one probe file unchanged in `oven/bun:1.1.45` (`1.1.45+196621f25`), `oven/bun:1.3.14` (`1.3.14+0d9b296af`), `oven/bun:1.4.5` and `oven/bun:canary` (`1.4.6-canary.1+bd92f9bef`). [^lab]
 - [Module Resolution: docs/runtime/module-resolution.mdx at bun-v1.4.5](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/runtime/module-resolution.mdx) — Bun documentation as released with 1.4.5 (Oven), 2026. Backs: extension fallback and substitution, ESM/CJS interop and the CJS wrapper, top-level `await` and `require`, `exports` conditions and order, `--conditions`, `main`/`module`, `NODE_PATH`, built-in replacements, `paths` and `imports`, `import.meta`, the `"bun"` condition; it has no import-suffix or `import.meta.glob` section. [^1]
 - [src/bundler/options.rs at bun-v1.4.5](https://github.com/oven-sh/bun/blob/bun-v1.4.5/src/bundler/options.rs) — Bun source (Oven), 2026. Backs: the four extension orders, and `.node` appended to both `require()` lists for target `bun`. [^2]

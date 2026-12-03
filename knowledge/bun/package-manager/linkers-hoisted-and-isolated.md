@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: bun/package-manager
 status: verified
-applies-to: ["Bun 1.4.5", "macOS 26.1 arm64 (global virtual store benchmark, Bun 1.4.5 cross-compiled for the host)", "Bun 1.1.45 and 1.3.14 (default-linker and global-store history)", "pnpm 12.23.0 on Node.js 24.22.1 (layout comparison)"]
-last-verified: 2026-11-25
-last-updated: 2026-11-25
+applies-to: ["Bun 1.4.5", "macOS 26.1 arm64 (global virtual store benchmark, Bun 1.4.5 cross-compiled for the host)", "Bun 1.1.45 and 1.3.14 (default-linker and global-store history)", "Bun 1.3.0, 1.3.2 and 1.3.11 on linux/amd64 (default-linker and global-store history)", "pnpm 12.23.0 on Node.js 24.22.1 (layout comparison)"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [bun, bun-install, linker, hoisted, isolated, node-modules, phantom-dependencies, global-virtual-store, configversion, pnpm, workspaces]
 ---
 
@@ -19,7 +19,7 @@ tags: [bun, bun-install, linker, hoisted, isolated, node-modules, phantom-depend
 ## Problem
 - An app imports `supports-color` without listing it. It works because `chalk` pulled it in and the hoisted layout put it at the top. A later `chalk` upgrade drops it, or a teammate's install uses the isolated layout, and the import fails with `Cannot find module`.
 - In a monorepo, one workspace silently uses another workspace's dependencies, so publishing it alone breaks.
-- The default changed twice (Bun 1.3.0 made isolated the default for workspaces, 1.3.2 limited that to new projects), so two repos on the same Bun version get different layouts ✅[^5] ✅[^6]. In the lab, Bun 1.1.45 had no `--linker` flag and laid a fresh monorepo out flat, while 1.3.14 and 1.4.5 gave the same monorepo `node_modules/.bun` ✅[^lab].
+- The default changed twice (Bun 1.3.0 made isolated the default for workspaces, 1.3.2 limited that to new projects), so two repos on the same Bun version get different layouts ✅[^5] ✅[^6]. In the lab, Bun 1.1.45 had no `--linker` flag and laid a fresh monorepo out flat, while 1.3.14 and 1.4.5 gave the same monorepo `node_modules/.bun` ✅[^lab]. The second change also undid the first for existing monorepos: one installed by Bun 1.3.0 got `node_modules/.bun`, and Bun 1.3.2, given 1.3.0's lockfile, laid it out flat ✅[^vlab] (step 1).
 
 ## Mental model
 **Analogy:** the hoisted layout is an open-plan office where every package works at one big table, so anyone can grab any tool on it, even one they never asked for. The isolated layout gives each package its own office (a store entry) with a phone list (symlinks) of the colleagues it declared. A phantom dependency is borrowing a tool from the big table: it works until the owner leaves.
@@ -58,7 +58,17 @@ Three actors decide what an `import` finds:
    | `1` | no | `hoisted` | fresh single package got a flat tree ✅[^lab] |
    | `0` (older lockfiles, npm or Yarn migrations) | yes or no | `hoisted` | monorepo with `configVersion` edited to 0 got a flat tree ✅[^lab] |
 
-   A lockfile without the field is treated as `0`, and Bun writes `"configVersion": 0` into it on the next install ✅[^1] ✅[^lab]. A pnpm migration gets `1` ✅[^1] ✅[^lab]. Bun 1.3.14 (`oven/bun:1.3.14`) gave all three table rows and the missing-field case the same results as 1.4.5; Bun 1.3.0 and 1.3.2, where the two changes landed, were not in the lab, so those dates rest on the release notes ✅[^5] ✅[^6] ✅[^lab].
+   A lockfile without the field is treated as `0`, and Bun writes `"configVersion": 0` into it on the next install ✅[^1] ✅[^lab]. A pnpm migration gets `1` ✅[^1] ✅[^lab]. Bun 1.3.14 (`oven/bun:1.3.14`) gave all three table rows and the missing-field case the same results as 1.4.5 ✅[^lab]. Bun 1.3.0 and 1.3.2, where the two changes landed ✅[^5] ✅[^6], ran the same monorepo (`packages/app` depends on `chalk@^4.1.2`) and single package on 2026-12-03 ✅[^vlab]:
+
+   | Case | Bun 1.3.0 | Bun 1.3.2 (1.3.11 and 1.4.5 the same) |
+   |---|---|---|
+   | Fresh monorepo, no lockfile | `node_modules/.bun`; `bun.lock` has no `configVersion` | `node_modules/.bun`; `"configVersion": 1` |
+   | Fresh single package | flat | flat; `"configVersion": 1` |
+   | Monorepo, lockfile kept, `node_modules` deleted | `node_modules/.bun` | `node_modules/.bun` |
+   | Monorepo whose lockfile has no `configVersion` | `node_modules/.bun` (the row above: 1.3.0's own lockfile has no such field) | flat, with 1.3.0's lockfile or with its own after the line was deleted; `"configVersion": 0` written into the lockfile |
+   | Monorepo whose lockfile has `"configVersion": 0` | not run: 1.3.0 writes no such field | flat |
+
+   So in these runs 1.3.0 chose by workspaces alone, and 1.3.2 chose by `configVersion` ✅[^vlab]. `--linker hoisted` worked in both ✅[^vlab].
 2. **Hoisted linker (local):** each package version is placed once, as high in `node_modules` as it can go; a workspace package is linked at the root too (`app` above) ✅[^lab]. `--backend` and the hard links work as in [install-mechanics-and-lockfile.md](install-mechanics-and-lockfile.md).
 3. **Isolated linker (local):**
    - Each package gets a store entry `node_modules/.bun/<name>@<version>/node_modules/<name>` whose files are hard links to the cache (link count 2 in the lab) ✅[^1] ✅[^lab].
@@ -83,7 +93,7 @@ Three actors decide what an `import` finds:
 Without it, every project builds its own store entries. With it, a store entry is created once in `<cache>/links/<name>@<version>-<16 hex>/` and each project's `node_modules/.bun/<name>@<version>` is a symlink to it ✅[^2] ✅[^lab]. The hash covers the package and every dependency it links to, so two projects share an entry only when they resolved the same dependency versions ✅[^2]. In the lab a project that overrode `supports-color` to 7.1.0 linked `chalk@4.1.2-50cbd727ae2e89e3`, a plain one `chalk@4.1.2-d4ffa048793dcb3d` ✅[^lab].
 
 - **Turn it on:** `linker = "isolated"` plus `globalStore = true` under `[install]` in `bunfig.toml`, or `BUN_INSTALL_GLOBAL_STORE=1 bun install --linker isolated` (lab: both gave symlinks into `<cache>/links/`) ✅[^2] ✅[^4] ✅[^lab]. It is off by default, and the hoisted linker ignores it (the lab's hoisted install with `globalStore = true` stayed flat) ✅[^2] ✅[^lab].
-- **What the lab saw:** `chalk@4.1.2 -> /root/.bun/install/cache/links/chalk@4.1.2-d4ffa048793dcb3d`, and a plain isolated install without the setting still made a real folder `drwxr-xr-x node_modules/.bun/chalk@4.1.2` ✅[^lab]. The Bun 1.4 release notes say the isolated linker "now uses a shared global virtual store" but also that it is opt-in; in 1.4.5 it needs the setting ✅[^7] ✅[^lab]. The notes tag the feature `v1.3.14`, and in Bun 1.3.14 `BUN_INSTALL_GLOBAL_STORE=1 bun install --linker isolated` already linked `chalk@4.1.2` to `<cache>/links/chalk@4.1.2-622f856b42fd873b`; 1.4.5 named the same resolution `-d4ffa048793dcb3d`, as expected from a hash that covers the entry layout's version ✅[^7] ✅[^2] ✅[^lab].
+- **What the lab saw:** `chalk@4.1.2 -> /root/.bun/install/cache/links/chalk@4.1.2-d4ffa048793dcb3d`, and a plain isolated install without the setting still made a real folder `drwxr-xr-x node_modules/.bun/chalk@4.1.2` ✅[^lab]. The Bun 1.4 release notes say the isolated linker "now uses a shared global virtual store" but also that it is opt-in; in 1.4.5 it needs the setting ✅[^7] ✅[^lab]. The notes tag the feature `v1.3.14`, and in Bun 1.3.14 `BUN_INSTALL_GLOBAL_STORE=1 bun install --linker isolated` already linked `chalk@4.1.2` to `<cache>/links/chalk@4.1.2-622f856b42fd873b`; 1.4.5 named the same resolution `-d4ffa048793dcb3d`, as expected from a hash that covers the entry layout's version ✅[^7] ✅[^2] ✅[^lab]. Bun 1.3.0, 1.3.2 and 1.3.11 ignored the variable and made a real `chalk@4.1.2` folder, while 1.4.5 on linux/amd64 linked the same `chalk@4.1.2-d4ffa048793dcb3d` as on arm64 ✅[^vlab].
 - **What stays project-local:** a patched package, a trusted package (its scripts could write into the shared copy) and that package's dependencies, anything that is or links to a `workspace:`, `file:` or `link:` package, and a package whose peer is typed by an `@types/*` package of the project ✅[^2]. In the lab these were real folders in `node_modules/.bun` while the rest were symlinks: the trusted `is-odd@3.0.1` and its dependency `is-number@6.0.0`, two `file:` packages, `is-number@7.0.0` after `bun patch --commit` (in `bunlab:2`, which has git), and `plugin-x` whose peer `peer-host` had `@types/peer-host` in the project; `ms`, used by a workspace and by a `file:` package but linking to neither, stayed shared ✅[^lab].
 - **The cost:** packages now resolve from `<cache>/links/`, so the `.bun/node_modules` fallback is no longer above them; a true phantom dependency inside a package fails (the `has-flag` row above) ✅[^2] ✅[^lab]. `bun pm cache rm` deletes `<cache>/links/` and breaks every project that links into it until each is reinstalled ✅[^2] ✅[^lab].
 - **Measured, small project:** 10 packages, warm cache, `node_modules` deleted before each run, median of 5 on the lab machine: `hoisted` 14 ms, `isolated` 19 ms, isolated with the global store 2 ms; the apparent size of `node_modules` (`du --apparent-size`) was 2 KB of symlinks instead of 5,003 KB ✅[^lab].
@@ -152,9 +162,10 @@ The import of `supports-color` was never safe: it worked only under one layout. 
 - Turn on `globalStore` for many checkouts of the same project (CI (continuous integration) workers, worktrees), and never run `bun pm cache rm` to refresh metadata there.
 
 ## Verification status
-- Verified: 111 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-25
+- Verified: 116 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
+- Version lab, 2026-12-03 — Windows 11 x64 (Smart App Control off), Docker Desktop 29.9.2, linux/amd64 containers: `oven/bun:1.3.0` (`1.3.0+b0a6feca5`, `sha256:00cccad6e9c66bbacc250851f689168606aaea551ac473e908bbcf00a5645025`), `oven/bun:1.3.2` (`1.3.2+b131639cc`, `sha256:30b6593d5646d1d695ed0c68c76ed370de538f5f49c34ed565386fd455bf6194`), `oven/bun:1.3.11` (`1.3.11+af24e281e`, `sha256:0733e50325078969732ebe3b15ce4c4be5082f18c4ac1a0f0ca4839c2e4e42a7`) and `oven/bun:1.4.5` (`1.4.5+a7733435c`, `sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18`); one shell script ran unchanged in each, installing `chalk@4.1.2` and its five dependencies from registry.npmjs.org. [^vlab]
 - `linux/lab-setup.md` — the Bun 1.4.5 lab (`oven/bun:1.4.5` image, arm64) where every ✅[^lab] behaviour ran on 2026-11-24 and 2026-11-25; `bunlab:2` (the image plus git 2.47.3 and strace 6.13) for the patched package and the linker switch; `oven/bun:1.1.45` (`1.1.45+196621f25`) and `oven/bun:1.3.14` (`1.3.14+0d9b296af`) for the default-linker and global-store history; `node:24.22.1-alpine` with pnpm 12.23.0 from Corepack for the pnpm layout; the macOS benchmark ran Bun 1.4.5 cross-compiled for `bun-darwin-arm64` on the host Mac (macOS 26.1, arm64, APFS) with `HOME` and the cache inside the lab folder, timed from a Bun script; packages came through `verdaccio/verdaccio:6` (6.11.3, proxying npm) or, for the peer-dependency packages, a small Bun script serving made-up packages, both on a private Docker network. [^lab]
 - [Isolated installs](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/pm/isolated-installs.mdx) — Bun documentation source at tag `bun-v1.4.5`, 2026. Backs: layout, store naming, fallback folder and `install.hoist`, `configVersion` table, workspace handling, linker switching, compatibility notes. [^1]
 - [Global virtual store](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/pm/global-store.mdx) — Bun documentation source at tag `bun-v1.4.5`, 2026. Backs: `<cache>/links/` layout, entry hash, enabling, project-local cases, fallback loss, `bun pm cache rm` warning, benchmark. [^2]

@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: bun/testing
 status: verified
-applies-to: ["Bun 1.4.5", "Node.js 24.22.1"]
-last-verified: 2026-11-25
-last-updated: 2026-11-25
+applies-to: ["Bun 1.4.5", "Node.js 24.22.1", "Bun 1.4.6-canary.1+c24943ad0 (canary build; DOM test environment across files, linux/amd64)"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [bun, bun-test, test-runner, jest, isolate, parallel, lifecycle-hooks, concurrency, timeout, test-only, test-each, retry]
 ---
 
@@ -176,6 +176,7 @@ Step 3 is the cheap check to add to CI (continuous integration): it finds the hi
 | `{ repeats: 2 }` on a test while `--retry` is set | Load error `test(): Cannot set both retry and repeats`; the file's tests did not run ✅[^lab] | `retry` and `repeats` cannot be combined, and the flag sets `retry` for every test ✅[^5] |
 | `async (done) => { done(); }` | Passed ✅[^lab] | A test that declares `done` must call it, whatever the function returns ✅[^5] |
 | `test.each(["x"])("%s / %p")` | Title `x / %p`: the second specifier stays literal ✅[^lab] | A row that is not an array is passed as one argument ✅[^5] |
+| A DOM test environment across files (canary only) | In `1.4.6-canary.1+c24943ad0` with happy-dom installed, two files that each start with `// @vitest-environment happy-dom`, run in one process: file B saw the `document.body` (`"<p>from a1</p>"`) and the global that file A had set. With `--isolate`, B saw an empty body and no global. A file with no environment that ran after a happy-dom file had no `document`, with or without `--isolate` ✅[^canarylab] | By default, files with the same environment and options share one window, and Bun restores the globals after each file; `--isolate` and `--parallel` give each file its own window ✅[^14]. Setup in `bun/testing/test-config-coverage-reporters.md` |
 | `--parallel` with tiny files | The second worker may never start ✅[^lab] | Workers start only after the first has been busy for `--parallel-delay` ms (default 5) ✅[^3]; with `--parallel-delay=0` and 4 tiny files, three runs used worker 1 alone, workers 1–2, and workers 1–3, while the default delay used worker 1 in all three ✅[^lab] |
 
 ## Trade-offs
@@ -199,9 +200,10 @@ The timings are 7 runs each, median, timed from inside the container (Docker on 
 - Clean up what a file puts on `globalThis` in `afterAll`, or move it to a preload script that every file is meant to share.
 
 ## Verification status
-- Verified: 122 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-25
+- Verified: 124 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
+- Canary lab, 2026-12-03 — Windows 11 x64 (Smart App Control off), Docker Desktop 29.9.2, a linux/amd64 container of `oven/bun:canary` (`1.4.6-canary.1+c24943ad0`, `sha256:dc753128772690aadfbf935b4cf622a8d3028622950506732b3983a217585bd7`), after `bun add -d happy-dom jsdom` (happy-dom 21.0.4, jsdom 31.0.1, from registry.npmjs.org). [^canarylab]
 - `linux/lab-setup.md` — the Bun 1.4.5 lab (`oven/bun:1.4.5` image, arm64) where every ✅[^lab] behaviour ran on 2026-11-24; `node:24.22.1-alpine` ran the `node --test` comparison; `oven/bun:canary` (`1.4.6-canary.1+bd92f9bef`) ran the checks of features documented only on bun.com, and `oven/bun:1.3.14` (`1.3.14+0d9b296af`) the before-1.4 checks. [^lab]
 - [Test runner (docs at v1.4.5)](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/test/index.mdx) — Oven, 2026. Backs: file patterns, single process and shared global, timeout default, concurrency flags, `--retry`, GitHub Actions detection, no glob filters. [^1]
 - [Finding tests (docs at v1.4.5)](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/test/discovery.mdx) — Oven, 2026. Backs: exclusions, substring filters, `./` paths. [^2]
@@ -216,6 +218,7 @@ The timings are 7 runs each, median, timed from inside the container (Docker on 
 - [Runtime behavior (live docs)](https://bun.com/docs/test/runtime-behavior) — Bun documentation, living (read 2026-11-24). Backs: the live site says an unhandled rejection or error while a file loads still lets its tests run, while a top-level throw or a rejected top-level `await` stops the file; a file that imports only some test functions keeps the rest as globals (Edge cases, Jest compatibility). [^11]
 - [Writing tests (live docs)](https://bun.com/docs/test/writing-tests) — Bun documentation, living (read 2026-11-24). Backs: `test.extend` fixtures and `expect.soft`/`poll` documented for a newer build (Edge cases). [^12]
 - [Parallel & isolated test runs (live docs)](https://bun.com/docs/test/parallel) — Bun documentation, living (read 2026-11-24). Backs: `--isolate=modules` and `VITEST_POOL_ID` documented for a newer build (Edge cases). [^13]
+- [DOM testing (docs at the canary's commit c24943ad0)](https://github.com/oven-sh/bun/blob/c24943ad0faea045e4d04f3b49d4c0bd87c3d40c/docs/test/dom.mdx) — Oven, 2026 (commit of 2026-12-02). Backs: files with the same environment share one window, globals are restored after each file, `--isolate` and `--parallel` give each file its own window (Edge cases). [^14]
 
 ## Related
 - `bun/testing/mocks-snapshots-and-time.md` — mocks, module mocks, snapshots and fake timers.
