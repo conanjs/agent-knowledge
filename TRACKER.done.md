@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-179 Rust KB: ThreadSanitizer in a container without the ASLR workaround
+- status: done
+- next: In the T-120 lab (research/rust/fuzz-sanitizer-lab), TSan failed to start in 9 of 10 bug runs ('incompatible memory layout but was unable to disable ASLR') because Docker's default seccomp profile blocks personality(ADDR_NO_RANDOMIZE) and the WSL 2 kernel has vm.mmap_rnd_bits=32. Needs V's OK first, since it relaxes a security setting for one lab container only: rerun with a seccomp profile that allows personality (or --security-opt seccomp=unconfined on that container), never a host or kernel change; record whether every start succeeds in knowledge/rust/best-practices/fuzzing-and-sanitizers.md
+- from: 2026-12-03
+- closed: 2026-12-03 · Rerun with a lab seccomp profile (Docker Engine 29.9.2's default plus personality(0x0040000)) on one container: data_race and data_race ok started 10 of 10 each (2 TSan warnings, exit 66; atomic counter = 20000, exit 0), the TSan fuzz binary 10 of 10, and cargo fuzz run -s thread --build-std found the planted panic; the default-profile control started 1 of 10 of each. Recorded in knowledge/rust/best-practices/fuzzing-and-sanitizers.md (step 11, Verify, Troubleshooting) and research/rust/fuzz-sanitizer-lab (seccomp/, steps 46-48).
+
 ### T-121 Rust KB: async network service with tokio::net, axum and sqlx doc
 - status: done
 - priority: high
