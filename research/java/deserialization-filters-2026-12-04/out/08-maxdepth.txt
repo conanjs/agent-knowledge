@@ -1,0 +1,11 @@
+# maxdepth=10 vs a 50-node chain, then maxdepth=60
+$ sh -c java -cp cache/classes com.example.DeserLab stream 'maxdepth=10' cache/streams/deep.ser; java -cp cache/classes com.example.DeserLab stream 'maxdepth=60' cache/streams/deep.ser
+JVM-wide filter: null
+filter -> UNDECIDED class=com.example.DeserLab$Node arrayLength=-1 depth=1 refs=1 bytes=81
+filter -> REJECTED class=null arrayLength=-1 depth=11 refs=12 bytes=143
+stream filter calls=11
+RESULT deep.ser: java.io.InvalidClassException: filter status: REJECTED
+JVM-wide filter: null
+filter -> UNDECIDED class=com.example.DeserLab$Node arrayLength=-1 depth=1 refs=1 bytes=81
+RESULT deep.ser: OK com.example.DeserLab$Node (stream filter calls=50)
+exit=0

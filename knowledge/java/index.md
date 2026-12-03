@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: java
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 ---
 
 # Java for service engineers
@@ -26,6 +26,8 @@ Start with the [decision map](decision-map.md) to pick a question, or [run the l
 | [upgrade-service-jdk-21-to-25.md](upgrade-service-jdk-21-to-25.md) | how-to | The JDK 21 to 25 move in seven steps: scan with the JDK 21 tools, remove the options that stop JDK 25, switch the runtime with `--release 21` class files, read the new warnings, re-test the silent changes, rebuild CDS archives, preview code and the AOT cache, switch the build JDK; with checks, troubleshooting by error message, and rollback. | verified |
 | [jdk-25-launch-options.md](jdk-25-launch-options.md) | reference | What Temurin 21.0.13.1 and 25.0.5.1 do with 31 `java` option sets (stop, warn, ignore, new in 25, unchanged), plus the options and properties that switch one behaviour: Unsafe and native access, read-only files, time-zone mapping, CDS, AOT cache, compact headers, JFR. | verified |
 | [jdk-21-to-25-behaviour-changes.md](jdk-21-to-25-behaviour-changes.md) | reference | Lookup tables of what changes on JDK 25 without an option: calls that throw, three new warnings, silent result changes, build changes, collectors and `jlink`, final 25 features, what stayed the same, Windows vs Linux, JDK 21 update backports, and one measured run of start-up time and heap. | verified |
+| [deserialization-filters.md](deserialization-filters.md) | deep-dive | Deserialization filters on Temurin 25: pattern syntax and first match, why an allow-list needs `!*`, the four limits each tripped by a crafted stream, JVM-wide vs per-stream filters, filter factories and a composition pitfall, late calls, the `java.io.serialization` log. | verified |
+| [configure-deserialization-filters.md](configure-deserialization-filters.md) | how-to | Set an allow-list with limits JVM-wide, per stream or through a filter factory, then prove it with a rejected stream and the log; troubleshooting by error message. | verified |
 
 ## References
 - [JDK 21 Documentation](https://docs.oracle.com/en/java/javase/21/) — Oracle, Java SE 21. Backs: version and scope.

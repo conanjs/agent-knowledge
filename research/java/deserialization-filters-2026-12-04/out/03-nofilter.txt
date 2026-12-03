@@ -1,0 +1,8 @@
+# no filter: order then gadget
+$ sh -c java -cp cache/classes com.example.DeserLab read cache/streams/order.ser; java -cp cache/classes com.example.DeserLab read cache/streams/gadget.ser
+JVM-wide filter: null
+RESULT order.ser: OK com.example.DeserLab$Order (stream filter calls=0)
+JVM-wide filter: null
+SIDE EFFECT: Gadget.readObject ran with command=touch /tmp/pwned
+RESULT gadget.ser: OK com.other.Gadget (stream filter calls=0)
+exit=0

@@ -1,0 +1,5 @@
+# setObjectInputFilter after readObject; setSerialFilterFactory after a stream exists
+$ sh -c java -cp cache/classes com.example.DeserLab late-filter cache/streams/order.ser; java -cp cache/classes com.example.DeserLab late-factory cache/streams/order.ser
+RESULT late-filter: java.lang.IllegalStateException: filter can not be set after an object has been read
+RESULT late-factory: java.lang.IllegalStateException: Cannot replace filter factory: java.io.ObjectInputFilter$Config$BuiltinFilterFactory
+exit=0

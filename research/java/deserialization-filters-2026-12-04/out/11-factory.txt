@@ -1,0 +1,21 @@
+# filter factory from jdk.serialFilterFactory: JVM-wide maxdepth=10 merged with stream com.example.*
+$ sh -c java -cp cache/classes '-Djdk.serialFilter=maxdepth=10' '-Djdk.serialFilterFactory=com.example.DeserLab$MergeFactory' com.example.DeserLab stream 'com.example.*' cache/streams/gadget.ser; java -cp cache/classes '-Djdk.serialFilter=maxdepth=10' '-Djdk.serialFilterFactory=com.example.DeserLab$MergeFactory' com.example.DeserLab stream 'com.example.*' cache/streams/deep.ser; java -cp cache/classes '-Djdk.serialFilter=maxdepth=10' '-Djdk.serialFilterFactory=com.example.DeserLab$MergeFactory' com.example.DeserLab stream 'com.example.*' cache/streams/order.ser
+JVM-wide filter: maxdepth=10
+MergeFactory.apply(current=null, requested=maxdepth=10)
+MergeFactory.apply(current=maxdepth=10, requested=com.example.DeserLab$$Lambda/0x000000009c040470@511d50c0)
+filter -> UNDECIDED class=com.other.Gadget arrayLength=-1 depth=1 refs=1 bytes=66
+filter -> UNDECIDED class=com.other.Gadget arrayLength=-1 depth=1 refs=1 bytes=66
+stream filter calls=2
+RESULT gadget.ser: java.io.InvalidClassException: filter status: REJECTED
+JVM-wide filter: maxdepth=10
+MergeFactory.apply(current=null, requested=maxdepth=10)
+MergeFactory.apply(current=maxdepth=10, requested=com.example.DeserLab$$Lambda/0x0000000088040470@511d50c0)
+filter -> ALLOWED class=com.example.DeserLab$Node arrayLength=-1 depth=1 refs=1 bytes=81
+stream filter calls=11
+RESULT deep.ser: java.io.InvalidClassException: filter status: REJECTED
+JVM-wide filter: maxdepth=10
+MergeFactory.apply(current=null, requested=maxdepth=10)
+MergeFactory.apply(current=maxdepth=10, requested=com.example.DeserLab$$Lambda/0x0000000018040470@511d50c0)
+filter -> ALLOWED class=com.example.DeserLab$Order arrayLength=-1 depth=1 refs=1 bytes=77
+RESULT order.ser: OK com.example.DeserLab$Order (stream filter calls=1)
+exit=0
