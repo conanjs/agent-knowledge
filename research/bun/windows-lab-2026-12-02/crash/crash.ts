@@ -1,0 +1,1 @@
+import { read } from "bun:ffi"; console.log("about to crash"); read.u8(16, 0);
