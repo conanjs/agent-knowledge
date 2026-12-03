@@ -165,7 +165,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-03
 - closed: 2026-12-03 · Engine, language and Node.js runtime catalog results of Windows x64 (2026-12-02), native Linux x64 timings and pointer-compression cost, Electron 45.6.0 E7w (2026-12-03) and the T-151 Git Bash notes carried into ten best-practice docs (functions, objects, numbers, strings, measuring, language-patterns, async, event loop, streams, worker threads), qualified by platform; corrections: language-patterns JL-L6 spread limit at 120,000 on V8 12.4 is macOS arm64 only, objects-and-shapes Scope no longer says JE-O5/JE-O6 timings were not run on Windows, Machine/Not-run lines narrowed to their dates
 
-### T-167 Go learning path: add cryptography-and-tls.md to stage 11
+### T-194 Go learning path: add cryptography-and-tls.md to stage 11
 - status: done
 - priority: low
 - next: Add go/standard-library/cryptography-and-tls.md to stage 11 of knowledge/go/learning-path.md with one exercise (for example: dial a server with MinVersion TLS 1.3 from a client with MaxVersion TLS 1.2 and read both errors) and a self-check clause, and update the doc count in its intro; the answers are in the doc's Steps 7 to 9
@@ -331,7 +331,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - priority: normal
 - next: Clear the DD-4 warnings, for example javascript/best-practices/browser-rendering-and-interaction.md, measuring-performance.md and functions-and-optimization.md. One example to fix: "a hidden tab's code ran slower from the script's fourth task on" holds on macOS only.
 - from: 2026-12-02
-- closed: 2026-12-03 · Re-synthesized on 2026-12-03 against the deep dives at 3e0467e (Windows x64 2026-12-02, E7w 2026-12-03): browser-rendering-and-interaction, measuring-performance, functions-and-optimization, memory-and-garbage-collection, nodejs-heap-limits-and-containers, nodejs-startup, numbers-and-arrays, objects-and-shapes, strings-and-collections; the hidden-tab fourth-task claim now names macOS and gives the Windows Chrome 158 results. The 14 DD-4 warnings clear only when the deep dives' synthesized-into dates are bumped (T-167), which this run was not allowed to do.
+- closed: 2026-12-03 · Re-synthesized on 2026-12-03 against the deep dives at 3e0467e (Windows x64 2026-12-02, E7w 2026-12-03): browser-rendering-and-interaction, measuring-performance, functions-and-optimization, memory-and-garbage-collection, nodejs-heap-limits-and-containers, nodejs-startup, numbers-and-arrays, objects-and-shapes, strings-and-collections; the hidden-tab fourth-task claim now names macOS and gives the Windows Chrome 158 results. The 14 DD-4 warnings clear only when the deep dives' synthesized-into dates are bumped (T-190), which this run was not allowed to do.
 
 ### T-112 Python KB: logging configuration for applications (dictConfig, QueueHandler, multi-process, structured logging)
 - status: done
@@ -425,6 +425,11 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: G5 and the F10 lint.go, from the PR #51 review.
 - from: 2026-12-03
 - closed: 2026-12-03 · Committed the first Go lab under research/go/lab-2026-11/ (programs, scripts, outputs; 13 [^lab] footnotes point there). F10: the original file re-run 2026-12-03 with the same image digest and tools gives 4 issues by default and 6 with uniq-by-line false; both staticcheck findings sit on the ineffassign line
+### T-171 Event-loop blocking: WebKit over HTTPS and a 1 GiB WebKit download
+- status: done
+- next: WebKit can trust the lab certificate only through the macOS keychain or Playwright's blanket ignoreHTTPSErrors (ruled out); with V's OK to add the throwaway cert to a test keychain, run download-browser/pass-extra-webkit.sh with --https for arrayBuffer and reader-discard 256M, plus the 1 GiB browser-saved download, then add the values to downloads-and-the-main-thread-deep-dive.md
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-107 on its branch)
+- closed: 2026-12-03 · Done 2026-12-03: 19 headless WebKit runs over HTTPS and HTTP (ignoreHTTPSErrors on a loopback-only throwaway context, no keychain change) and the 1 GiB browser-saved download
 
 ### T-95 dotnet KB: processes and OS signals doc
 - status: done

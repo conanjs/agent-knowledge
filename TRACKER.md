@@ -378,3 +378,25 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - priority: low
 - next: On a quiet machine, run a visible tab with 1-second batch spacing in Maglev code against the hidden-tab case, to separate timer spacing from the renderer's low-priority/EcoQoS setting; also the macOS checks not yet run on Windows (timers 0 and 10,000 ms, cross-origin and cross-site navigation, workers loaded via location.replace())
 - from: 2026-12-03 · T-153, 2026-12-03
+
+### T-167 Event-loop blocking: re-run the Firefox download cases on a quiet machine
+- status: open
+- next: From research/javascript/event-loop-blocking, run the Firefox lines of download-browser/pass.sh (tools/resume-list.sh output filtered to firefox, or the 41 firefox-* lines) at night with the screen unlocked and LOAD_WAIT=120, into a separate out folder; then add the re-run values beside the first ones (29 of 41 first runs missed the load gate, load up to 15.3) in knowledge/js-runtime/event-loop-blocking/downloads-and-the-main-thread-deep-dive.md and its derived doc
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-105 on its branch)
+
+### T-168 Event-loop blocking: the cases left on Windows (windowed browsers, HTTPS/gzip/large bodies, traces)
+- status: open
+- next: WebKit on Windows done 2026-12-03 (Playwright 1.61.1, build 2311; RESULTS.md section 9) and PR #56's Windows numbers corrected against the raw archives. Bare-metal Linux dropped by V on 2026-12-03: Linux runs use the machines and containers already here (WSL 2, Docker Desktop). Left on Windows: windowed Chrome, Edge and Firefox; HTTPS, gzip, 50 MB/s, 1 GiB and trace cases; a trace or profile for the six unexplained WebKit results (gzip ~13 s stall, text() 5x macOS, blob() 234-261 ms, MessageChannel 11-12x fewer messages, rAF 60 Hz on a 144 Hz display, HTTPS ~100 MB/s)
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-106 on its branch)
+- updated: 2026-12-03
+
+### T-169 Event-loop blocking: browser downloads over a delayed, lossy link
+- status: open
+- next: Mac part done 2026-12-03 with a user-level delay proxy (Chrome, RTT 20 and 50 ms, no loss; deep dive B §4 'Pages over a delayed link'). Left, on the Windows x64 PC: packet loss with clumsy (needs UAC, V's OK), plus Edge, Firefox and WebKit through the delay; add the values beside the Mac ones
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-108 on its branch)
+- updated: 2026-12-03
+
+### T-170 validate-knowledge crashes on native Windows (run-code-harness.mjs URL pathname)
+- status: open
+- next: Reproduce on Windows: node frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs fails at frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs:183 (a URL pathname used as a file path, likely /C:/...); fix with fileURLToPath and add a scenario; reported by the Windows session on 2026-12-03
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-109 on its branch)

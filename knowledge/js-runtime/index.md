@@ -37,6 +37,11 @@ JavaScript runtime internals covers engine and Node.js behaviors that affect cor
 | [hash-input-and-realpath-case.md](hash-input-and-realpath-case.md) | reference | Lone surrogates hash the same through createHash, and realpathSync keeps typed case while .native returns disk case (measured) | verified |
 | [Node.js / nvm / corepack / pnpm / yarn Architecture](../nodejs/node-nvm-corepack-pnpm-yarn-architecture.md) | legacy | Windows Node.js toolchain dispatch and Corepack behavior | — |
 
+## Subtopics
+| Subtopic | Summary |
+|---|---|
+| [event-loop-blocking/](event-loop-blocking/index.md) | Detecting and measuring event-loop blocking in Node.js, Bun, Deno and browsers, and whether a download needs a worker: two deep dives measured on 2026-12-03 and four typed docs |
+
 ## References
 - [V8 documentation](https://v8.dev/docs) — V8 team, living. Backs: topic scope.
 - [Node.js API documentation](https://nodejs.org/api/) — Node.js project, living. Backs: topic scope.
