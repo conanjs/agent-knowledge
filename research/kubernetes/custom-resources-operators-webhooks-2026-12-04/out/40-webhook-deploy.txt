@@ -1,0 +1,9 @@
+# webhook Deployment and Service, then the ValidatingWebhookConfiguration (failurePolicy Fail, namespaces labelled webhook-demo=on)
+$ kubectl apply -f manifests/40-webhook.yaml
+deployment.apps/widget-webhook created
+service/widget-webhook created
+exit=0
+validatingwebhookconfiguration.admissionregistration.k8s.io/widget-webhook created
+$ kubectl get validatingwebhookconfiguration widget-webhook -o jsonpath={.webhooks[0].failurePolicy}{" "}{.webhooks[0].namespaceSelector}{"\n"}
+Fail {"matchLabels":{"webhook-demo":"on"}}
+exit=0

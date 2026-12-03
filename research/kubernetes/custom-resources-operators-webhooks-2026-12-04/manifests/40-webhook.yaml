@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: widget-webhook, namespace: ext-system}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: widget-webhook}}
+  template:
+    metadata: {labels: {app: widget-webhook}}
+    spec:
+      containers:
+      - name: webhook
+        image: d1-ext:lab
+        imagePullPolicy: Never
+        command: [/webhook]
+        volumeMounts: [{name: certs, mountPath: /certs, readOnly: true}]
+        readinessProbe: {httpGet: {path: /healthz, port: 8443, scheme: HTTPS}}
+      volumes: [{name: certs, secret: {secretName: widget-webhook-tls}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: widget-webhook, namespace: ext-system}
+spec:
+  selector: {app: widget-webhook}
+  ports: [{port: 443, targetPort: 8443}]

@@ -1,0 +1,11 @@
+# change spec.size to 5: generation 2, ConfigMap updated
+$ kubectl patch widget w1 -n demo --type merge -p {"spec":{"size":5}}
+widget.lab.example.com/w1 patched
+exit=0
+$ kubectl get widgets -n demo -o custom-columns=NAME:.metadata.name,SIZE:.spec.size,COLOR:.spec.color,PHASE:.status.phase,CM:.status.configMap,OBSGEN:.status.observedGeneration,GEN:.metadata.generation
+NAME   SIZE   COLOR   PHASE   CM          OBSGEN   GEN
+w1     5      red     Ready   widget-w1   2        2
+exit=0
+$ kubectl get configmap widget-w1 -n demo -o jsonpath={.data}{"\n"}
+{"color":"red","size":"5"}
+exit=0

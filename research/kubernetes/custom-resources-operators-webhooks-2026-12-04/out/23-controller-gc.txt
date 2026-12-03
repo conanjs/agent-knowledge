@@ -1,0 +1,17 @@
+# delete the Widget: the garbage collector deletes the owned ConfigMap
+$ kubectl delete widget w1 -n demo --wait=true
+widget.lab.example.com "w1" deleted from demo namespace
+exit=0
+$ kubectl get configmap -n demo
+NAME               DATA   AGE
+kube-root-ca.crt   1      37s
+exit=0
+$ sh -c kubectl logs deploy/widget-controller -n ext-system
+2026/12/03 21:37:06 controller: watching widgets in namespace demo (resync 10s)
+2026/12/03 21:37:06 controller: widget w1: created configmap widget-w1 map[color:red size:3]
+2026/12/03 21:37:06 controller: widget w1: status phase=Ready observedGeneration=1
+2026/12/03 21:37:11 controller: widget w1: updated configmap widget-w1 map[color:red size:5]
+2026/12/03 21:37:11 controller: widget w1: status phase=Ready observedGeneration=2
+2026/12/03 21:37:16 controller: widget w1: created configmap widget-w1 map[color:red size:5]
+2026/12/03 21:37:30 controller: widget w1 deleted; its configmap is left to the garbage collector
+exit=0
