@@ -1,0 +1,126 @@
+# Windows 11 x64 host, Docker linux/amd64; node:24.22.1-bookworm-slim (sha256 be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c), postgres:18.3 (sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db), redis:8.12.0 (sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed); 2026-12-03T14:19:05Z
+# FEATURE=outbox-local STORE=pg; two app instances app-a and app-b: node dist/main.js; versions: @nestjs/core 12.6.3, @nestjs/locks 0.0.6, @nestjs/idempotency 0.0.4, @nestjs/outbox 0.1.4, @nestjs/schedule 12.0.4, @nestjs/typeorm 12.0.3, typeorm 1.1.3, pg 8.23.1, ioredis 5.11.1
+## driver: node dist/driver.js wait-up outbox-local
+both instances answer
+exit=0
+## driver: node dist/driver.js outbox-local-load 20
+messages added: 40 (20 through a, 20 through b, concurrently), topic local.order, three consumers: lab-default (inbox), lab-in-tx (processInTransaction), lab-no-inbox (inbox: false)
+lab-default: calls=40 by instance {"a":18,"b":22} by attempt {"1":40}; effects=40 for 40 of 40 message ids, ids with more than one effect=0
+lab-in-tx: calls=40 by instance {"a":18,"b":22} by attempt {"1":40}; effects=40 for 40 of 40 message ids, ids with more than one effect=0
+lab-no-inbox: calls=40 by instance {"a":18,"b":22} by attempt {"1":40}; effects=40 for 40 of 40 message ids, ids with more than one effect=0
+nest_outbox.inbox rows by consumer {"lab-default":40,"lab-in-tx":40}
+stats {"instance":"a","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":0,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"published:local.order":18}}
+stats {"instance":"b","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":0,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"published:local.order":22}}
+exit=0
+## driver: node dist/driver.js outbox-local-kill-start a
+MESSAGE=01a23c46-75f8-73df-b397-03f8d01dbe29
+added through a: {"instance":"a","orderId":"34ab0f33-314a-497e-aaad-b7a80aeb7e38","messageId":"01a23c46-75f8-73df-b397-03f8d01dbe29","committed":true}
+## lab:hung:01a23c46-75f8-73df-b397-03f8d01dbe29 = a (3 of 3 handlers hung); docker kill r1203-w7-t172-a (SIGKILL while its relay holds the lease)
+## driver: node dist/driver.js outbox-local-kill-check 01a23c46-75f8-73df-b397-03f8d01dbe29 a
+message 01a23c46-75f8-73df-b397-03f8d01dbe29 (topic local.kill); a was killed while its three handlers hung after their effect (lab-in-tx: inside its open transaction)
+   call {"consumer":"lab-no-inbox","instance":"a","attempt":1}
+   call {"consumer":"lab-default","instance":"a","attempt":1}
+   call {"consumer":"lab-in-tx","instance":"a","attempt":1}
+   call {"consumer":"lab-no-inbox","instance":"b","attempt":1}
+   call {"consumer":"lab-default","instance":"b","attempt":1}
+   call {"consumer":"lab-in-tx","instance":"b","attempt":1}
+   effect {"consumer":"lab-no-inbox","instance":"a","attempt":1}
+   effect {"consumer":"lab-default","instance":"a","attempt":1}
+   effect {"consumer":"lab-no-inbox","instance":"b","attempt":1}
+   effect {"consumer":"lab-default","instance":"b","attempt":1}
+   effect {"consumer":"lab-in-tx","instance":"b","attempt":1}
+lab-default: calls=2 by instance {"a":1,"b":1} by attempt {"1":2}; effects=2 for 1 of 1 message ids, ids with more than one effect=1
+lab-in-tx: calls=2 by instance {"a":1,"b":1} by attempt {"1":2}; effects=1 for 1 of 1 message ids, ids with more than one effect=0
+lab-no-inbox: calls=2 by instance {"a":1,"b":1} by attempt {"1":2}; effects=2 for 1 of 1 message ids, ids with more than one effect=1
+nest_outbox.inbox rows by consumer {"lab-default":1,"lab-in-tx":1}
+nest_outbox.messages rows for it: 0, nest_outbox.dead_letters rows for it: 0
+exit=0
+## docker start r1203-w7-t172-a
+## driver: node dist/driver.js wait-one a outbox-local
+a answers
+exit=0
+## driver: node dist/driver.js outbox-local-retry
+message local.flaky = 01a23c47-1b78-7175-b9b5-62e4abd90417 (added through a)
+message local.always = 01a23c47-1af9-7016-a3dc-11e36f31766a (added through b)
+message local.reject = 01a23c47-1b81-7250-9e54-02304d3cd1b6 (added through a)
+message local.retryif = 01a23c47-1b03-711c-92aa-261e7cb751a6 (added through b)
+message local.mixed = 01a23c47-1b83-719b-ae4e-565c453ec0f4 (added through a)
+message local.partial-permanent = 01a23c47-1b03-711d-ad0c-c69ed9aa1616 (added through b)
+message local.nohandler = 01a23c47-1b82-73b1-a23b-dcf261d7bd84 (added through a)
+local.flaky 01a23c47-1b78-7175-b9b5-62e4abd90417: published (gone from messages, not in dead_letters)
+   calls (consumer@instance#attempt, in order): lab-flaky@a#1 lab-flaky@b#2 lab-flaky@a#3
+   effects: lab-flaky@a#3
+local.always 01a23c47-1af9-7016-a3dc-11e36f31766a: dead-lettered: reason=exhausted attempts=5 history entries=5 last_error="Error: transient: local.always fails until it is fixed"
+   history: attempt 1: Error: transient: local.always fails until it is fixed
+   history: attempt 2: Error: transient: local.always fails until it is fixed
+   history: attempt 3: Error: transient: local.always fails until it is fixed
+   history: attempt 4: Error: transient: local.always fails until it is fixed
+   history: attempt 5: Error: transient: local.always fails until it is fixed
+   calls (consumer@instance#attempt, in order): lab-always@b#1 lab-always@b#2 lab-always@b#3 lab-always@b#4 lab-always@b#5
+   effects: none
+local.reject 01a23c47-1b81-7250-9e54-02304d3cd1b6: dead-lettered: reason=rejected attempts=1 history entries=1 last_error="NonRetryableMessageError: local.reject: retrying cannot help"
+   history: attempt 1: NonRetryableMessageError: local.reject: retrying cannot help
+   calls (consumer@instance#attempt, in order): lab-reject@a#1
+   effects: none
+local.retryif 01a23c47-1b03-711c-92aa-261e7cb751a6: dead-lettered: reason=rejected attempts=1 history entries=1 last_error="Error: permanent: retry.retryIf returns false for this error"
+   history: attempt 1: Error: permanent: retry.retryIf returns false for this error
+   calls (consumer@instance#attempt, in order): lab-retryif@b#1
+   effects: none
+local.mixed 01a23c47-1b83-719b-ae4e-565c453ec0f4: published (gone from messages, not in dead_letters)
+   calls (consumer@instance#attempt, in order): lab-mixed-ok@a#1 lab-mixed-flaky@a#1 lab-mixed-flaky@b#2
+   effects: lab-mixed-ok@a#1 lab-mixed-flaky@b#2
+local.partial-permanent 01a23c47-1b03-711d-ad0c-c69ed9aa1616: dead-lettered: reason=rejected attempts=2 history entries=2 last_error="NonRetryableMessageError: lab-pp-permanent: retrying cannot help"
+   history: attempt 1: AggregateError: 2 handlers failed for "local.partial-permanent" [NonRetryableMessageError: lab-pp-permanent: retrying cannot help; Error: transient: lab-pp-transient fails on attempt 1]
+   history: attempt 2: NonRetryableMessageError: lab-pp-permanent: retrying cannot help
+   calls (consumer@instance#attempt, in order): lab-pp-permanent@b#1 lab-pp-transient@b#1 lab-pp-permanent@b#2 lab-pp-transient@b#2
+   effects: lab-pp-transient@b#2
+local.nohandler 01a23c47-1b82-73b1-a23b-dcf261d7bd84: dead-lettered: reason=exhausted attempts=5 history entries=5 last_error="OutboxNoHandlerError: No @OnOutboxMessage handler for topic \"local.nohandler\""
+   history: attempt 1: OutboxNoHandlerError: No @OnOutboxMessage handler for topic "local.nohandler"
+   history: attempt 2: OutboxNoHandlerError: No @OnOutboxMessage handler for topic "local.nohandler"
+   history: attempt 3: OutboxNoHandlerError: No @OnOutboxMessage handler for topic "local.nohandler"
+   history: attempt 4: OutboxNoHandlerError: No @OnOutboxMessage handler for topic "local.nohandler"
+   history: attempt 5: OutboxNoHandlerError: No @OnOutboxMessage handler for topic "local.nohandler"
+   calls (consumer@instance#attempt, in order): none
+   effects: none
+stats {"instance":"a","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":5,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"retry-scheduled:local.flaky":1,"retry-scheduled:local.nohandler":2,"dead-lettered:local.reject":1,"retry-scheduled:local.mixed":1,"published:local.flaky":1}}
+stats {"instance":"b","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":5,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"published:local.order":22,"published:local.kill":1,"retry-scheduled:local.always":4,"dead-lettered:local.retryif":1,"retry-scheduled:local.partial-permanent":1,"dead-lettered:local.partial-permanent":1,"retry-scheduled:local.flaky":1,"published:local.mixed":1,"retry-scheduled:local.nohandler":2,"dead-lettered:local.nohandler":1,"dead-lettered:local.always":1}}
+REQUEUE=01a23c47-1af9-7016-a3dc-11e36f31766a 01a23c47-1b03-711d-ad0c-c69ed9aa1616 01a23c47-1b81-7250-9e54-02304d3cd1b6
+## driver: node dist/driver.js outbox-local-requeue 01a23c47-1af9-7016-a3dc-11e36f31766a 01a23c47-1b03-711d-ad0c-c69ed9aa1616 01a23c47-1b81-7250-9e54-02304d3cd1b6
+fixed (lab:fixed:<id> set): local.always 01a23c47-1af9-7016-a3dc-11e36f31766a, local.partial-permanent 01a23c47-1b03-711d-ad0c-c69ed9aa1616; not fixed: local.reject 01a23c47-1b81-7250-9e54-02304d3cd1b6
+requeue through b {"instance":"b","id":"01a23c47-1af9-7016-a3dc-11e36f31766a","requeued":1}
+requeue through b {"instance":"b","id":"01a23c47-1b03-711d-ad0c-c69ed9aa1616","requeued":1}
+requeue through b {"instance":"b","id":"01a23c47-1b81-7250-9e54-02304d3cd1b6","requeued":1}
+local.always 01a23c47-1af9-7016-a3dc-11e36f31766a: published (gone from messages, not in dead_letters)
+   calls (consumer@instance#attempt, in order): lab-always@b#1 lab-always@b#2 lab-always@b#3 lab-always@b#4 lab-always@b#5 lab-always@b#1
+   effects: lab-always@b#1
+local.partial-permanent 01a23c47-1b03-711d-ad0c-c69ed9aa1616: published (gone from messages, not in dead_letters)
+   calls (consumer@instance#attempt, in order): lab-pp-permanent@b#1 lab-pp-transient@b#1 lab-pp-permanent@b#2 lab-pp-transient@b#2 lab-pp-permanent@b#1
+   effects: lab-pp-transient@b#2 lab-pp-permanent@b#1
+local.reject 01a23c47-1b81-7250-9e54-02304d3cd1b6: dead-lettered: reason=rejected attempts=1 history entries=2 last_error="NonRetryableMessageError: local.reject: retrying cannot help"
+   history: attempt 1: NonRetryableMessageError: local.reject: retrying cannot help
+   history: attempt 1: NonRetryableMessageError: local.reject: retrying cannot help
+   calls (consumer@instance#attempt, in order): lab-reject@a#1 lab-reject@b#1
+   effects: none
+stats {"instance":"a","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":3,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"retry-scheduled:local.flaky":1,"retry-scheduled:local.nohandler":2,"dead-lettered:local.reject":1,"retry-scheduled:local.mixed":1,"published:local.flaky":1}}
+stats {"instance":"b","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":3,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"published:local.order":22,"published:local.kill":1,"retry-scheduled:local.always":4,"dead-lettered:local.retryif":1,"retry-scheduled:local.partial-permanent":1,"dead-lettered:local.partial-permanent":1,"retry-scheduled:local.flaky":1,"published:local.mixed":1,"retry-scheduled:local.nohandler":2,"dead-lettered:local.nohandler":1,"dead-lettered:local.always":1,"published:local.always":1,"published:local.partial-permanent":1,"dead-lettered:local.reject":1}}
+exit=0
+## outbox-local-pg.run-2-a.log, lines matching /Retrying|Dead-lettered|Lease on|Relay failed|ERROR/
+[Nest] 1  - 12/03/2026, 2:20:22 PM    WARN [OutboxRelay] Retrying local.flaky 01a23c47-1b78-7175-b9b5-62e4abd90417 in 366ms (attempt 1 of 5 failed): Error: transient: local.flaky fails on attempt 1
+[Nest] 1  - 12/03/2026, 2:20:22 PM    WARN [OutboxRelay] Retrying local.nohandler 01a23c47-1b82-73b1-a23b-dcf261d7bd84 in 382ms (attempt 1 of 5 failed): OutboxNoHandlerError: No @OnOutboxMessage handler for topic "local.nohandler"
+[Nest] 1  - 12/03/2026, 2:20:22 PM    WARN [OutboxRelay] Dead-lettered local.reject 01a23c47-1b81-7250-9e54-02304d3cd1b6 after 1 attempt(s) (rejected): NonRetryableMessageError: local.reject: retrying cannot help
+[Nest] 1  - 12/03/2026, 2:20:22 PM    WARN [OutboxRelay] Retrying local.mixed 01a23c47-1b83-719b-ae4e-565c453ec0f4 in 294ms (attempt 1 of 5 failed): Error: transient: lab-mixed-flaky fails on attempt 1
+[Nest] 1  - 12/03/2026, 2:20:23 PM    WARN [OutboxRelay] Retrying local.nohandler 01a23c47-1b82-73b1-a23b-dcf261d7bd84 in 595ms (attempt 2 of 5 failed): OutboxNoHandlerError: No @OnOutboxMessage handler for topic "local.nohandler"
+## outbox-local-pg.run-2-b.log, lines matching /Retrying|Dead-lettered|Lease on|Relay failed|ERROR/
+[Nest] 1  - 12/03/2026, 2:20:22 PM    WARN [OutboxRelay] Retrying local.always 01a23c47-1af9-7016-a3dc-11e36f31766a in 406ms (attempt 1 of 5 failed): Error: transient: local.always fails until it is fixed
+[Nest] 1  - 12/03/2026, 2:20:22 PM    WARN [OutboxRelay] Dead-lettered local.retryif 01a23c47-1b03-711c-92aa-261e7cb751a6 after 1 attempt(s) (rejected): Error: permanent: retry.retryIf returns false for this error
+[Nest] 1  - 12/03/2026, 2:20:22 PM    WARN [OutboxRelay] Retrying local.partial-permanent 01a23c47-1b03-711d-ad0c-c69ed9aa1616 in 438ms (attempt 1 of 5 failed): AggregateError: 2 handlers failed for "local.partial-permanent" [NonRetryableMessageError: lab-pp-permanent: retrying cannot help; Error: transient: lab-pp-transient fails on attempt 1]
+[Nest] 1  - 12/03/2026, 2:20:23 PM    WARN [OutboxRelay] Retrying local.always 01a23c47-1af9-7016-a3dc-11e36f31766a in 952ms (attempt 2 of 5 failed): Error: transient: local.always fails until it is fixed
+[Nest] 1  - 12/03/2026, 2:20:23 PM    WARN [OutboxRelay] Dead-lettered local.partial-permanent 01a23c47-1b03-711d-ad0c-c69ed9aa1616 after 2 attempt(s) (rejected): NonRetryableMessageError: lab-pp-permanent: retrying cannot help
+[Nest] 1  - 12/03/2026, 2:20:23 PM    WARN [OutboxRelay] Retrying local.flaky 01a23c47-1b78-7175-b9b5-62e4abd90417 in 527ms (attempt 2 of 5 failed): Error: transient: local.flaky fails on attempt 2
+[Nest] 1  - 12/03/2026, 2:20:24 PM    WARN [OutboxRelay] Retrying local.nohandler 01a23c47-1b82-73b1-a23b-dcf261d7bd84 in 1483ms (attempt 3 of 5 failed): OutboxNoHandlerError: No @OnOutboxMessage handler for topic "local.nohandler"
+[Nest] 1  - 12/03/2026, 2:20:24 PM    WARN [OutboxRelay] Retrying local.always 01a23c47-1af9-7016-a3dc-11e36f31766a in 1832ms (attempt 3 of 5 failed): Error: transient: local.always fails until it is fixed
+[Nest] 1  - 12/03/2026, 2:20:25 PM    WARN [OutboxRelay] Retrying local.nohandler 01a23c47-1b82-73b1-a23b-dcf261d7bd84 in 1164ms (attempt 4 of 5 failed): OutboxNoHandlerError: No @OnOutboxMessage handler for topic "local.nohandler"
+[Nest] 1  - 12/03/2026, 2:20:26 PM    WARN [OutboxRelay] Retrying local.always 01a23c47-1af9-7016-a3dc-11e36f31766a in 1923ms (attempt 4 of 5 failed): Error: transient: local.always fails until it is fixed
+[Nest] 1  - 12/03/2026, 2:20:27 PM    WARN [OutboxRelay] Dead-lettered local.nohandler 01a23c47-1b82-73b1-a23b-dcf261d7bd84 after 5 attempt(s) (exhausted): OutboxNoHandlerError: No @OnOutboxMessage handler for topic "local.nohandler"
+[Nest] 1  - 12/03/2026, 2:20:28 PM    WARN [OutboxRelay] Dead-lettered local.always 01a23c47-1af9-7016-a3dc-11e36f31766a after 5 attempt(s) (exhausted): Error: transient: local.always fails until it is fixed
+[Nest] 1  - 12/03/2026, 2:20:37 PM    WARN [OutboxRelay] Dead-lettered local.reject 01a23c47-1b81-7250-9e54-02304d3cd1b6 after 1 attempt(s) (rejected): NonRetryableMessageError: local.reject: retrying cannot help

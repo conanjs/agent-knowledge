@@ -1,0 +1,52 @@
+# Windows 11 x64 host, Docker linux/amd64; node:24.22.1-bookworm-slim (sha256 be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c), postgres:18.3 (sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db), redis:8.12.0 (sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed); 2026-12-03T14:05:25Z
+# FEATURE=fence STORE=pg; two app instances app-a and app-b: node dist/main.js; versions: @nestjs/core 12.6.3, @nestjs/locks 0.0.6, @nestjs/idempotency 0.0.4, @nestjs/outbox 0.1.4, @nestjs/schedule 12.0.4, @nestjs/typeorm 12.0.3, typeorm 1.1.3, pg 8.23.1, ioredis 5.11.1
+## driver: node dist/driver.js wait-up fence
+both instances answer
+exit=0
+## driver: node dist/driver.js fence-arm unfenced
+HOLDER=a
+mode=unfenced: warehouse count 12; the scenario's first run, on a, read 12 under fencing token 29 and holds it before writing
+stats of a before the pause {"instance":"a","skips":{},"events":{}}
+stats of b before the pause {"instance":"b","skips":{"ownership-unavailable":9},"events":{}}
+## docker pause r1203-w7-t172-a (freezes the process: no renewals, no writes)
+## driver: node dist/driver.js fence-takeover a b
+while a is paused, the warehouse count changes to 9
+b took the job over; its first write: {"instance":"b","fencing_token":"36","read":12,"outcome":"written","affected":1,"in_stock_after":12,"token_after":"36"}
+stats of b {"instance":"b","skips":{"ownership-unavailable":12},"events":{}}
+exit=0
+## docker unpause r1203-w7-t172-a
+## driver: node dist/driver.js fence-check unfenced a b
+mode=unfenced: lab_writes in order (14 rows)
+   #1 b token=36 read=12 written affected=1 -> in_stock=12 token=36 signal_aborted=false
+   #2 b token=38 read=12 written affected=1 -> in_stock=12 token=38 signal_aborted=false
+   #3 b token=40 read=12 written affected=1 -> in_stock=12 token=40 signal_aborted=false
+   #4 b token=42 read=12 written affected=1 -> in_stock=12 token=42 signal_aborted=false
+   #5 b token=44 read=9 written affected=1 -> in_stock=9 token=44 signal_aborted=false
+   #6 b token=48 read=9 written affected=1 -> in_stock=9 token=48 signal_aborted=false
+   #7 b token=51 read=9 written affected=1 -> in_stock=9 token=51 signal_aborted=false
+   #8 b token=54 read=9 written affected=1 -> in_stock=9 token=54 signal_aborted=false
+   #9 b token=56 read=9 written affected=1 -> in_stock=9 token=56 signal_aborted=false
+   #10 b token=59 read=9 written affected=1 -> in_stock=9 token=59 signal_aborted=false
+   #11 b token=63 read=9 written affected=1 -> in_stock=9 token=63 signal_aborted=false
+   #12 b token=65 read=9 written affected=1 -> in_stock=9 token=65 signal_aborted=false
+   #13 a token=29 HELD read=12 written affected=1 -> in_stock=12 token=29 signal_aborted=true (LockLostError (detectedBy deadline): Lost the lock "lab:stock" (fencing token 29): no renewal reached the store before it expired)
+   #14 b token=69 read=9 written affected=1 -> in_stock=9 token=69 signal_aborted=false
+summary: held run on a, token 29, read 12: written, affected 1 row(s), in_stock after it 12; its signal aborted before the write: true
+         b wrote 12 time(s) before it, with tokens 36, 38, 40, 42, 44, 48, 51, 54, 56, 59, 63, 65, all greater than 29: true; rows by a other than the held run: 0
+lab_stock at the end {"in_stock":9,"fencing_token":"69","writer":"b"}
+stats of a {"instance":"a","skips":{"ownership-unavailable":10},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+stats of b {"instance":"b","skips":{"ownership-unavailable":12},"events":{}}
+exit=0
+## driver: node dist/driver.js fence-arm fenced
+HOLDER=b
+mode=fenced: warehouse count 12; the scenario's first run, on b, read 12 under fencing token 102 and holds it before writing
+stats of a before the pause {"instance":"a","skips":{"ownership-unavailable":20},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+stats of b before the pause {"instance":"b","skips":{"ownership-unavailable":12},"events":{}}
+## docker pause r1203-w7-t172-b (freezes the process: no renewals, no writes)
+## driver: node dist/driver.js fence-takeover b a
+exit=137
+## docker unpause r1203-w7-t172-b
+## driver: node dist/driver.js fence-check fenced b a
+docker: Error response from daemon: failed to set up container networking: network r1203-w7-t172-net not found
+
+Run 'docker run --help' for more information

@@ -4,7 +4,7 @@ import Redis from 'ioredis';
 /** Which instance this process is: `a` or `b` (one container each). */
 export const INSTANCE = process.env.INSTANCE ?? 'local';
 /** Which package the app exercises. */
-export const FEATURE = (process.env.FEATURE ?? 'locks') as 'locks' | 'idem' | 'outbox';
+export const FEATURE = (process.env.FEATURE ?? 'locks') as 'locks' | 'idem' | 'outbox' | 'overlap' | 'fence' | 'outbox-local';
 /** Which store the package uses: its in-memory default, PostgreSQL through TypeORM, or Redis. */
 export const STORE = (process.env.STORE ?? 'memory') as 'memory' | 'pg' | 'redis';
 export const DATABASE_URL = process.env.DATABASE_URL ?? 'postgres://postgres:lab@pg:5432/lab';

@@ -1,0 +1,33 @@
+both instances answer
+window: 19 ticks (seconds 1796306531..1796306549); every job fires every second and each run lasts SLOW_MS; counted: the runs that started in the window
+slowPlain: runs=38 by instance {"b":19,"a":19}; ticks with a run=19; max runs of the job in progress at once, both instances=10
+slowNoOverlap: runs=7 by instance {"a":4,"b":3}; ticks with a run=7; max runs of the job in progress at once, both instances=2
+   LocksContext.fencingToken in run order: a8 b8 a10 b10 a13 b12 a15; distinct 5 of 7; strictly increasing: false
+slowOneNoOverlap: runs=7 by instance {"a":4,"b":3}; ticks with a run=7; max runs of the job in progress at once, both instances=2
+   LocksContext.fencingToken in run order: a9 b9 a11 b11 a12 b13 a14; distinct 5 of 7; strictly increasing: false
+skips reported by a in the window's seconds {"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":15,"OverlapJobs.slowNoOverlap:run-lock-unavailable":15}
+stats of a since its start {"skips":{"OverlapJobs.slowNoOverlap:run-lock-unavailable":26,"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":26},"events":{}}
+skips reported by b in the window's seconds {"OverlapJobs.slowNoOverlap:run-lock-unavailable":16,"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":16}
+stats of b since its start {"skips":{"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":25,"OverlapJobs.slowNoOverlap:run-lock-unavailable":25},"events":{}}
+both instances answer
+window: 19 ticks (seconds 1796306601..1796306619); every job fires every second and each run lasts SLOW_MS; counted: the runs that started in the window
+slowPlain: runs=38 by instance {"b":19,"a":19}; ticks with a run=19; max runs of the job in progress at once, both instances=10
+slowNoOverlap: runs=4 by instance {"a":2,"b":2}; ticks with a run=4; max runs of the job in progress at once, both instances=1
+   LocksContext.fencingToken in run order: a68 a88 b110 b134; distinct 4 of 4; strictly increasing: true
+slowOneNoOverlap: runs=4 by instance {"a":4}; ticks with a run=4; max runs of the job in progress at once, both instances=1
+   LocksContext.fencingToken in run order: a66 a91 a111 a131; distinct 4 of 4; strictly increasing: true
+skips reported by a in the window's seconds {"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":15,"OverlapJobs.slowNoOverlap:run-lock-unavailable":17}
+stats of a since its start {"skips":{"OverlapJobs.slowNoOverlap:run-lock-unavailable":29,"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":26},"events":{}}
+skips reported by b in the window's seconds {"OverlapJobs.slowOneNoOverlap:ownership-unavailable":19,"OverlapJobs.slowNoOverlap:run-lock-unavailable":17}
+stats of b since its start {"skips":{"OverlapJobs.slowOneNoOverlap:ownership-unavailable":32,"OverlapJobs.slowNoOverlap:run-lock-unavailable":29},"events":{}}
+both instances answer
+window: 19 ticks (seconds 1796306677..1796306695); every job fires every second and each run lasts SLOW_MS; counted: the runs that started in the window
+slowPlain: runs=38 by instance {"a":19,"b":19}; ticks with a run=19; max runs of the job in progress at once, both instances=10
+slowNoOverlap: runs=4 by instance {"a":1,"b":3}; ticks with a run=4; max runs of the job in progress at once, both instances=1
+   LocksContext.fencingToken in run order: a8 b10 b12 b15; distinct 4 of 4; strictly increasing: true
+slowOneNoOverlap: runs=4 by instance {"b":4}; ticks with a run=4; max runs of the job in progress at once, both instances=1
+   LocksContext.fencingToken in run order: b9 b11 b13 b14; distinct 4 of 4; strictly increasing: true
+skips reported by a in the window's seconds {"OverlapJobs.slowNoOverlap:run-lock-unavailable":18,"OverlapJobs.slowOneNoOverlap:ownership-unavailable":19}
+stats of a since its start {"skips":{"OverlapJobs.slowOneNoOverlap:ownership-unavailable":33,"OverlapJobs.slowNoOverlap:run-lock-unavailable":29},"events":{}}
+skips reported by b in the window's seconds {"OverlapJobs.slowNoOverlap:run-lock-unavailable":16,"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":15}
+stats of b since its start {"skips":{"OverlapJobs.slowNoOverlap:run-lock-unavailable":30,"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":26},"events":{}}
