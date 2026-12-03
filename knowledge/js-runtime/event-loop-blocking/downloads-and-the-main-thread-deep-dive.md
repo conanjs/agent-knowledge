@@ -185,13 +185,13 @@ The Node.js docs list the APIs (application programming interfaces) that use the
 
 ### Node.js on Windows: completion ports, and timers once per turn
 
-On Windows, libuv does not ask whether a socket is readable; it uses I/O completion ports (IOCP), from which the loop collects operations that have already completed. Its design notes name "IOCP on Windows" beside epoll and kqueue as the backends ✅[^ds-libuv-design]. Analogy: instead of walking to the dock to see whether a parcel came, the clerk is handed a stack of slips for parcels already put away. The network work still runs on the loop thread ✅[^ds-libuv-design]. Natively, Node.js's main thread used 328–423 ms of CPU for a 256 MiB `node:http` download ✅[^lab-win]. One loop turn in libuv 1.52.1, the version Node.js 24.22.1 ships:
+On Windows, libuv waits on an I/O completion port (IOCP), a queue of finished operations, instead of epoll or kqueue; its design notes name "IOCP on Windows" beside them as the backends ✅[^ds-libuv-design]. For a TCP socket it keeps a zero-byte read posted (`handle->flags |= UV_HANDLE_ZERO_READ;`, then `buf.len = 0;`), so a finished read only says that data has arrived; the loop then reads the bytes itself (step 3) ✅[^ds-libuv-wintcp]. Analogy: instead of walking to the dock to see whether a parcel came, the clerk waits for a slip saying one has, then carries the parcels in himself. The network work still runs on the loop thread ✅[^ds-libuv-design]. Natively, Node.js's main thread used 328–423 ms of CPU for a 256 MiB `node:http` download ✅[^lab-win]. One loop turn in libuv 1.52.1, the version Node.js 24.22.1 ships:
 1. **Wait on the port** and take up to 128 finished operations at once: `OVERLAPPED_ENTRY overlappeds[128];` filled by `GetQueuedCompletionStatusEx(loop->iocp,` ✅[^ds-libuv-wincore].
 2. **Process the queued requests for up to 8 rounds:** `for (r = 0; r < 8 && loop->pending_reqs_tail != NULL; r++)`, a limit the comment above it explains as "a small fixed number of times to avoid loop starvation" ✅[^ds-libuv-wincore].
 3. **For each finished TCP read, keep reading** ("Do nonblocking reads until the buffer is empty"): up to `count = 32;` reads, each into a buffer asked for with `handle->alloc_cb((uv_handle_t*) handle, 65536, &buf);`, each handed to the read callback, which is JavaScript in Node.js ✅[^ds-libuv-wintcp].
 4. **Run the timers once,** at the end of the turn: `uv__run_timers(loop);` comes after the poll and the rounds ✅[^ds-libuv-wincore].
 
-So one turn may deliver up to 8 × 32 × 64 KiB = 16 MiB before a timer runs. At the 625–637 MB/s that native Node.js reached over loopback, 16 MiB take about 26 ms, close to the heartbeat's median gap of 23–26 ms during the stream (§4) ✅[^lab-win]. The match is arithmetic only: the batches themselves were not traced, and the Linux path, which also reads 32 × 64 KiB per event (step 2 of the epoll path above), was not compared in source to explain why its turns stayed short.
+`uv_run` also processes the queued requests once before it waits on the port, so a turn can hold 8 or 9 such rounds: up to 8 × 32 × 64 KiB = 16 MiB, or 18 MiB, before a timer runs ✅[^ds-libuv-wincore]. At the 625–637 MB/s that native Node.js reached over loopback, 16 to 18 MiB take about 26 to 29 ms, close to the heartbeat's median gap of 23–26 ms during the stream (§4) ✅[^lab-win]. The match is arithmetic only: the batches themselves were not traced, and the Linux path, which also reads 32 × 64 KiB per event (step 2 of the epoll path above), was not compared in source to explain why its turns stayed short.
 
 ### Bun `fetch`: the HTTP Client thread
 
@@ -666,7 +666,7 @@ Deno `node:http` 1 GiB, the cheap endpoint's wait, 3 runs each; one-minute load 
 
 **Set-up** (measured ✅[^lab-win]):
 - **Machine:** a Windows 11 Pro x64 laptop, Intel Core i7-10750H (6 cores, 12 logical CPUs), on mains power; the download parts ran on 2026-12-03 between 14:44 and 15:25.
-- **Gate:** Windows has no load average, so each run started only when total CPU use over 2 s was below 20 %; all 234 download runs (162 server, 72 page) passed on the first try.
+- **Gate:** Windows has no load average, so each run started only when total CPU use over 2 s was below 20 %; all 234 download runs (162 server runs, calibration and end-cost runs included, and 72 page runs) passed on the first try.
 - **Servers natively:** the data server and the pinger are Node.js 24.22.1 processes on `127.0.0.1`; the measured client is Node.js 24.22.1, Bun 1.4.5 or Deno 2.9.8. Main-thread CPU comes from `process.threadCpuUsage()`, which reported the calling thread alone in all three runtimes; "other threads" is the process total minus that. Thread names exist only in the containers (`/proc`).
 - **Servers in WSL2:** the macOS layout, one container per case with `--network none`, linux amd64 images, in Docker Desktop's WSL2 VM. These rows are the like-for-like comparison with the macOS container rows.
 - **Sizes:** 256 MiB for bytes and the same 100 MB JSON; the macOS streaming table used 1 GiB, so compare MB/s and gaps, not totals.
@@ -709,7 +709,7 @@ Deno `node:http` 1 GiB, the cheap endpoint's wait, 3 runs each; one-minute load 
 | Deno `fetch` + `json()` | 108–118 | 760.6–835.3 | 759.7–834.9 | 820–910 / 260–294 | 355.6–385.2 |
 | Deno worker, transferred | 1,096–1,246 | 34–39.3, at the worker's start | 33.1–36 | 20–30 / 217–255 | 40.7–45.7 at the start |
 
-In the containers, the "other threads" were the ones named in §2: Bun's `HTTP Client` (150–260 ms for a 256 MiB `arrayBuffer()`), Node.js's `V8Worker` (120–260 ms) and its `WorkerThread` (860–1,020 ms in the worker case) ✅[^lab-win].
+In the containers, the "other threads" were the ones named in §2: Bun's `HTTP Client` (150–260 ms for a 256 MiB `arrayBuffer()`), Node.js's `V8Worker` (120–260 ms in the `node:http`, body-reader and `arrayBuffer()` cases, 410–480 ms with `json()`) and its `WorkerThread` (860–1,020 ms in the worker case) ✅[^lab-win].
 
 **End costs timed alone** (`end-costs.mjs`, no network, natively, 3 runs; ms ✅[^lab-win]):
 
@@ -935,7 +935,7 @@ Only for some work.
 
 ### On native Windows, Node.js streams in turns of about 25 ms
 
-"Busy but never blocked for long" was measured in Linux containers. Natively on Windows, libuv's loop processes up to 8 rounds of finished reads before it runs timers once (§3) ✅[^ds-libuv-wincore], and during a 256 MiB loopback download the heartbeat's median gap was 23–32 ms, a cheap request waited 25–34 ms at the median and up to 54 ms ✅[^lab-win]. A Node.js service on Windows that downloads at full speed answers other requests only every few tens of milliseconds; measure it from another process, and do not carry the containers' millisecond figures over.
+"Busy but never blocked for long" was measured in Linux containers. Natively on Windows, libuv's loop processes up to 8 or 9 rounds of finished reads before it runs timers once (§3) ✅[^ds-libuv-wincore], and during a 256 MiB loopback download the heartbeat's median gap was 23–32 ms, a cheap request waited 25–34 ms at the median and up to 54 ms ✅[^lab-win]. A Node.js service on Windows that downloads at full speed answers other requests only every few tens of milliseconds; measure it from another process, and do not carry the containers' millisecond figures over.
 
 ### ELU near 1 is not a block
 
@@ -1027,7 +1027,7 @@ The focused window gave the same pattern as headless, 1 run each ✅[^db-lab]:
 In the main pass WebKit ran only windowed, and Firefox only headless; the WebKit browser-saved download and HTTPS cases ran headless (§4).
 
 ## Verification status
-- Verified: 401 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 403 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 - **Measured, servers:**
   - Phase 2 pass of 2026-12-03 01:10–01:29 (`research/javascript/event-loop-blocking/download-server/out/`).
   - Builds: Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8, in linux arm64 containers (OrbStack virtual machine, 8 CPUs) on an Apple M2 laptop with macOS 26.1.
@@ -1085,10 +1085,10 @@ In the main pass WebKit ran only windowed, and Firefox only headless; the WebKit
   - Firefox `text()` of 256 MiB: 536–576 ms (Firefox 161.0) against 572.5–1,385.5 ms (161.0.1, loaded machine).
 
 ## References
-- [libuv design overview (v1.52.1)](https://github.com/libuv/libuv/blob/v1.52.1/docs/src/design.rst) — libuv project, 2026. Rank 1. Backs: §1, §2, §3, §5, §6: sockets polled with epoll/kqueue; network I/O on each loop's thread (L140–141); file I/O on the pool (L151–152). [^ds-libuv-design]
+- [libuv design overview (v1.52.1)](https://github.com/libuv/libuv/blob/v1.52.1/docs/src/design.rst) — libuv project, 2026. Rank 1. Backs: §1, §2, §3, §5, §6: sockets polled with epoll/kqueue, IOCP on Windows (L73–76); network I/O on each loop's thread (L140–141); file I/O on the pool (L151–152). [^ds-libuv-design]
 - [libuv `src/unix/stream.c` (v1.52.1), `uv__read`](https://github.com/libuv/libuv/blob/v1.52.1/src/unix/stream.c#L1024-L1049) — libuv project, 2026. Rank 1. Backs: §2, §3, §5: `count = 32;`, 64 KiB suggested read size. [^ds-libuv-stream]
 - [libuv `src/win/core.c` (v1.52.1), `uv_run` and `uv__poll`](https://github.com/libuv/libuv/blob/v1.52.1/src/win/core.c#L705-L755) — libuv project, 2026. Rank 1. Backs: §1, §3, §4, §6: up to 128 completions per wait (L430, L466), up to 8 rounds of queued requests per turn (L733–737), timers once at the end of the turn (L749–750). [^ds-libuv-wincore]
-- [libuv `src/win/tcp.c` (v1.52.1), TCP read completion](https://github.com/libuv/libuv/blob/v1.52.1/src/win/tcp.c#L1096-L1100) — libuv project, 2026. Rank 1. Backs: §3: up to 32 non-blocking reads of 64 KiB after each finished read (L1096–1100). [^ds-libuv-wintcp]
+- [libuv `src/win/tcp.c` (v1.52.1), TCP read completion](https://github.com/libuv/libuv/blob/v1.52.1/src/win/tcp.c#L1096-L1100) — libuv project, 2026. Rank 1. Backs: §3: a zero-byte read kept posted on each socket (`uv__tcp_queue_read`, L559–561); up to 32 non-blocking reads of 64 KiB after each finished read (L1096–1100). [^ds-libuv-wintcp]
 - [Node.js `src/env.cc` and `src/env.h` (v24.22.1), `StreamReadSlab`](https://github.com/nodejs/node/blob/v24.22.1/src/env.cc#L804-L872) — Node.js project, 2026. Rank 1. Backs: §3, §5: 64 KiB read slab (`env.h` L296). [^ds-node-slab]
 - [Node.js `src/stream_base.cc` (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/src/stream_base.cc#L720-L760) — Node.js project, 2026. Rank 1. Backs: §3: one JavaScript call per read. [^ds-node-streambase]
 - [Node.js `lib/_http_client.js` (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/lib/_http_client.js#L807-L814) — Node.js project, 2026. Rank 1. Backs: §2, §3: `parser.execute(d)` per socket chunk. [^ds-node-httpclient]

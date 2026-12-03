@@ -51,7 +51,7 @@ ranked-sources: true
 - **Native Node.js and Deno:** about 15.5 ms. Every sleep, a `setTimeout` of 1 or 10 ms and even `Atomics.wait`, lasted one 15.5 ms step, so a 1 ms heartbeat there is blind to blocks under about 16 ms: a 5 ms block read 15.8 to 20.6 ms, inside the idle ticks' own spread.
 - **Native Bun:** about 1.6 ms.
 - **Linux containers in WSL2** (Windows Subsystem for Linux 2, Docker Desktop's VM): about 1.1 ms, Deno's timers 2.1 ms.
-- **Pages:** 4.6 ms (Chrome, Edge) and 4.52 ms (Firefox), as on macOS.
+- **Pages:** 4.6 ms (Chrome, Edge) and 4.52 ms (Firefox), close to macOS's 4.5 and 4.06 ms.
 
 ## Steps
 

@@ -43,7 +43,7 @@ Each row says what one value is, its unit and limits, what it misses, and where 
 | Bun and Deno | 1.85 to 4.31 (the load gate, below 3.0, was missed in 1 of 109 runs) |
 | Browsers | 1.65 to 3.87 for timing runs |
 
-The Windows x64 runs used a CPU gate instead: each started only when total CPU use over 2 s was below 20 % (4.7 to 19.9 % at the start of the runs), 3 runs per case ✅[^lab-win].
+The Windows x64 runs used a CPU gate instead: each started only when total CPU use over 2 s was below 20 % (5.7 to 19.9 % at the start of the 155 server-runtime and page runs quoted here), 3 runs per case ✅[^lab-win].
 
 Firefox timing runs had the timer-precision reduction turned off (`privacy.reduceTimerPrecision=false`, a 20 µs clock); the clock-resolution row uses Firefox's defaults. Calibration values (Catalog 7 and 8) are Phase 2 ranges in ms over 3 runs (Node.js: 3 runs × 3 to 5 trials); a block runs in a timer callback unless the row names another placement.
 
@@ -60,7 +60,7 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 - **vCPU:** virtual CPU (central processing unit), a processor core as a virtual machine sees it.
 
 **Not covered:**
-- Not measured: bare-metal Linux (the Linux runs were containers in two VMs, OrbStack on macOS and WSL2 on Windows), Safari itself, phones; on Windows: WebKit, visible browser windows, GC entries, CPU profiles and the watchdog.
+- Not measured: bare-metal Linux (the Linux runs were containers in two VMs, OrbStack on macOS and WSL2 on Windows), Safari itself, phones; on Windows: WebKit, visible browser windows, GC pause timing (only the count of `gc` entries was read: 6 in Node.js, 0 in Bun and Deno), CPU profiles and the watchdog.
 - How to fix a block: `JB-R7` and `JN-E6` (see Related).
 
 ## Catalog
