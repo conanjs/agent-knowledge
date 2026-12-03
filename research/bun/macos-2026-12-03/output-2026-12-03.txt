@@ -1,0 +1,26 @@
+== Bun.write file to file
+-- dst missing
+[trace] clonefile("src.bin", "new.bin", 0x0) = 0 errno=0 (-)
+   3.34 ms
+-- dst exists
+[trace] clonefile("src.bin", "new.bin", 0x0) = -1 errno=17 (File exists)
+[trace] fcopyfile(4, 5, flags=0x8) = 0
+   19.13 ms
+-- dst missing, mode 0o600
+[trace] clonefile("src.bin", "new.bin", 0x0) = 0 errno=0 (-)
+   mode 600
+== kevent64 with a 50 ms timer
+[trace] kevent64(kq=3, changes=1, timeout=NULL) = 0 after 0.0 ms
+[trace] kevent64(kq=3, changes=0, timeout=0.048126000s) = 0 after 49.1 ms
+timer fired after 52.3 ms
+== crash-report upload (fake curl)
+default (nothing set)                                upload tried: yes
+DO_NOT_TRACK=1                                       upload tried: no
+DO_NOT_TRACK=true                                    upload tried: no
+DO_NOT_TRACK=0                                       upload tried: yes
+telemetry = false in bunfig.toml                     upload tried: no
+BUN_ENABLE_CRASH_REPORTING=0                         upload tried: no
+BUN_ENABLE_CRASH_REPORTING=1 DO_NOT_TRACK=1          upload tried: yes
+BUN_CRASH_REPORT_URL=                                upload tried: no
+DO_NOT_TRACK=1 BUN_CRASH_REPORT_URL=http://127.0.0.1:9 upload tried: yes
+BUN_ENABLE_CRASH_REPORTING=0 BUN_CRASH_REPORT_URL=http://127.0.0.1:9 upload tried: yes

@@ -23,13 +23,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: With V's OK to pull a load generator image (oha or wrk), rerun the 'static routes are at least 15% faster' check in knowledge/bun/http-and-networking/bun-serve.md with the client in its own container on its own CPUs (docker --cpuset-cpus), median of 5 or more; the in-container fetch client was the bottleneck (ratios 1.06 and 0.89)
 - from: 2026-11-25
 
-### T-34 Bun docs: checks that need special hardware or system settings
-- status: open
-- priority: low
-- next: Windows parts done natively 2026-12-02 (crash-upload switches in fundamentals/configuration-and-environment.md). The 'x64 CPU without SSE4.2' check was dropped by V on 2026-12-03: no lab machine lacks SSE4.2. Left, macOS only: trace clonefile/fcopyfile and kevent64 (system-apis/file-io.md, internals/event-loop-and-scheduling.md), first with fs_usage or Instruments (SIP stays on), dtruss only if V turns SIP off; observe DO_NOT_TRACK on macOS. Leave 'natively implemented dlopen' and 'you free native memory' docs-only
-- from: 2026-11-25
-- updated: 2026-12-03
-
 ### T-50 perf-patterns skill: one index per kind of repository, measured
 - status: open
 - next: V's plan (2026-11-26): when a perf-reviewer agent is set up per kind of repo (client, server, data), give each an index with only its rows. Build the split from skills/perf-patterns/SKILL.md (its domain groups), run arm S with each smaller index on the samples of its domains, and compare class ids, trap results and USD per review with round 3 (0.084 USD with 135 rows; calibration doc 6.5). Calibration runs cost money: get V's go-ahead with an estimate first

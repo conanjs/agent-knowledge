@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: bun/system-apis
 status: verified
-applies-to: ["Bun 1.4.5"]
-last-verified: 2026-11-25
-last-updated: 2026-11-25
+applies-to: ["Bun 1.4.5", "macOS 26.1 arm64 call trace (2026-12-03)"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [bun, file-io, bunfile, bun-write, filesink, stdin, stdout, mime, node-fs, blob]
 ---
 
@@ -79,8 +79,8 @@ Bun.write(dst, src) ─────────▶  look at (dst kind, src kind)
    | pipe | pipe | `splice` | Linux | `splice(0, NULL, 1, NULL, 65536, 0)` repeated in 64 KiB steps ✅[^lab] |
    | terminal | file or terminal | `sendfile` | Linux | File to a terminal (a pseudo-terminal from `script`): `sendfile(1, fd, NULL, 14)`. Terminal to terminal: `sendfile` failed with `EINVAL`, then `read` + `write` ✅[^lab] |
    | socket | file or pipe | `sendfile` (HTTP, not HTTPS) | Linux | `Bun.serve` answering with a `Bun.file`: `sendfile(socket, fd, [0] => [1048576], 1048576)` over HTTP; over HTTPS no `sendfile`, only `sendto` of encrypted data ✅[^lab] |
-   | file (does not exist) | file (path) | `clonefile` | macOS | Not traced (that needs `dtruss` with System Integrity Protection off); shown by effect instead, on APFS (Apple File System) in macOS 26.1 with a 1 GiB file, 5 runs: `Bun.write("new.bin", Bun.file(src))` took a median 0.5 ms (0.3–2.5 ms), and free space moved by −11 to +9 MiB, which is noise (`df` showed about 1 MiB less after two clones); a `BunFile` for a missing path as the destination behaved the same (0.6 ms). After its first 16 bytes were overwritten, the copy differed and the source kept its bytes and whole-file hash: a copy-on-write clone ✅[^lab] |
-   | file (exists) | file | `fcopyfile` | macOS | By effect, same file and runs: a median 327 ms (301–338 ms) and 1,017–1,037 MiB less free space, as for a byte copy through `Bun.file(src).stream()` (357 ms, 915–1,036 MiB less): a full copy, no clone ✅[^lab] |
+   | file (does not exist) | file (path) | `clonefile` | macOS | Traced on macOS without root or changing System Integrity Protection, by logging Bun's own calls (dyld interposing): `clonefile("src.bin", "new.bin", 0)` returned 0 ✅[^mactrace]. Shown by effect too, on APFS (Apple File System) in macOS 26.1 with a 1 GiB file, 5 runs: `Bun.write("new.bin", Bun.file(src))` took a median 0.5 ms (0.3–2.5 ms), and free space moved by −11 to +9 MiB, which is noise (`df` showed about 1 MiB less after two clones); a `BunFile` for a missing path as the destination behaved the same (0.6 ms). After its first 16 bytes were overwritten, the copy differed and the source kept its bytes and whole-file hash: a copy-on-write clone ✅[^lab] |
+   | file (exists) | file | `fcopyfile` | macOS | Traced: Bun first calls `clonefile`, which fails with `EEXIST` (errno 17, "File exists"), then `fcopyfile(src_fd, dst_fd, flags 0x8)`, `0x8` being `COPYFILE_DATA` (data only) ✅[^mactrace]. By effect, same file and runs: a median 327 ms (301–338 ms) and 1,017–1,037 MiB less free space, as for a byte copy through `Bun.file(src).stream()` (357 ms, 915–1,036 MiB less): a full copy, no clone ✅[^lab] |
    | file | Blob or string | `write` | Linux and macOS | Traced on Linux only: a string: `openat` without `O_TRUNC`, one `write`, then `ftruncate` to the new length; a 3 MiB `Uint8Array`, a `Blob` and a `Response`: `openat` with `O_TRUNC`, then one `write` ✅[^lab] |
 
    `copy_file_range` asks the kernel to copy between two open files without passing the bytes through the program ✅[^5]; `clonefile` makes a copy-on-write clone, a copy that shares disk blocks with the original until one side changes ✅[^6]; `sendfile` and `splice` are the same idea for a file into a socket or terminal, and for pipe to pipe ✅[^7] ✅[^8].
@@ -118,7 +118,7 @@ Copy a config, read it back, log progress with a `FileSink`, then clean up, as o
 | `file.writer()` on an existing file | Overwrites from byte 0 and does **not** truncate: `new` over `OLDCONTENT` gave `newCONTENT` ✅[^lab] | `Bun.write` and `file.write()` truncate (`new` over `OLDCONTENT` gave `new`) ✅[^lab]; delete the file first or use `Bun.write` |
 | Appending a line | No append option on `Bun.write` or `writer()` ✅[^2]: `{ append: true }` was ignored, and `second` replaced `first` ✅[^lab] | Use `appendFile` from `node:fs/promises` ✅[^lab] |
 | `Bun.write(path, "s", { mode: 0o600 })` with string or bytes data | File created `644`; the same option with a `BunFile` as data gave `600` ✅[^lab] | The type definitions offer `mode` for path destinations too, so treat this as a 1.4.5 gap; `chmod` from `node:fs` afterwards ✅[^2] |
-| `Bun.write(dst, Bun.file(src))` onto an existing file, on macOS | A full copy: 327 ms and 1 GiB of disk for a 1 GiB file, against 0.5 ms and no space when `dst` did not exist (5 runs) ✅[^lab] | Only a missing destination gets `clonefile`; an existing one gets `fcopyfile` ✅[^1]. Delete `dst` first when you want the clone |
+| `Bun.write(dst, Bun.file(src))` onto an existing file, on macOS | A full copy: 327 ms and 1 GiB of disk for a 1 GiB file, against 0.5 ms and no space when `dst` did not exist (5 runs) ✅[^lab] | Only a missing destination gets `clonefile`; an existing one gets `fcopyfile` ✅[^1], after a `clonefile` attempt that fails with `EEXIST` ✅[^mactrace]. Delete `dst` first when you want the clone |
 | Permissions and times of a macOS clone | A source with mode `640` copied to a new path gave `640` (Linux: `644`, from the umask), and the copy kept the source's modification time; `mode: 0o600` still gave `600`; a copy onto an existing `600` file kept `600` ✅[^lab] | `clonefile` gives the new file the source's attributes ✅[^6]; set `mode` or `chmod` if the copy needs other permissions |
 | `mode: 0o1777` | `RangeError: The value of "mode" is out of range. It must be >= 0 and <= 511. Received 1023` ✅[^lab] | Only permission bits `0`–`0o777` are allowed ✅[^2] |
 | `FileSink` never `end()`-ed, regular file | The process exited with code 0, 0 ms after the script's first line in 5 of 5 runs, and the data was on disk ✅[^lab] | The docs say the process stays alive until `.end()` ✅[^1]; the type definitions limit that to pipes and FIFOs ✅[^4]. In `bunlab:2` a small flushed write to a FIFO, or to stdout piped into `cat`, without `end()` also exited at once; only a write still waiting for its reader kept the process alive (step 5) ✅[^lab]. Call `end()` anyway, to close the fd |
@@ -142,7 +142,7 @@ Copy a config, read it back, log progress with a `FileSink`, then clean up, as o
 - For a cheap copy of a large file on macOS, delete the destination before `Bun.write(dst, Bun.file(src))`, so Bun can clone it instead of copying every byte. [rule-candidate]
 
 ## Verification status
-- Verified: 87 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-25
+- Verified: 90 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - `linux/lab-setup.md` — the Bun 1.4.5 lab (`oven/bun:1.4.5` image, and `bunlab:2`, which adds strace 6.13, for the syscall table, `slice` laziness and FIFO checks; arm64) where every ✅[^lab] behaviour ran on 2026-11-24; the macOS rows ran a Bun 1.4.5 binary cross-compiled with `bun build --compile --target=bun-darwin-arm64` and run as the full CLI (`BUN_BE_BUN=1`) with an isolated environment on macOS 26.1 (Apple M2, APFS), measuring time with `performance.now()` and free space with `statfs` and `df`; the 1 GiB files and the binary were deleted afterwards. [^lab]
@@ -154,6 +154,7 @@ Copy a config, read it back, log progress with a `FileSink`, then clean up, as o
 - [clonefile(2)](https://www.manpagez.com/man/2/clonefile/) — Apple macOS manual page (mirror linked from Bun's type definitions), living. Backs: copy-on-write clones. [^6]
 - [sendfile(2)](https://man7.org/linux/man-pages/man2/sendfile.2.html) — Linux man-pages project, living. Backs: in-kernel copy from a file into another descriptor such as a socket. [^7]
 - [splice(2)](https://man7.org/linux/man-pages/man2/splice.2.html) — Linux man-pages project, living. Backs: in-kernel move of data between a pipe and another descriptor. [^8]
+- `research/bun/macos-2026-12-03/` — macOS 26.1 arm64 (Apple M2), Bun 1.4.5 (`1.4.5+a7733435c`, the official `bun-darwin-aarch64.zip`, SHA-256 checked against the release's `SHASUMS256.txt`), System Integrity Protection on, no root, 2026-12-03: `run.sh` builds `trace.c`, a library that logs `clonefile`, `fcopyfile`, `copyfile` and `kevent64` through dyld interposing (Bun's signature carries `allow-dyld-environment-variables` and `disable-library-validation`, so `DYLD_INSERT_LIBRARIES` works on the released binary), then runs `copy.js`, `timer.js` and the `crash.ts` matrix with a fake `curl` first on `PATH`; output in `output-2026-12-03.txt`, three runs in all. Backs: the traced calls and the macOS crash-report results. [^mactrace]
 
 ## Related
 - `bun/system-apis/processes-and-shell.md` — `Bun.file` and `Response` as child-process stdin/stdout.
