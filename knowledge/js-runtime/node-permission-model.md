@@ -94,5 +94,6 @@ Goal: run a report script that reads `./data` and writes `./out`, on Node.js 24.
 
 ## Related
 - [node-permission-model-deep-dive.md](node-permission-model-deep-dive.md)
+- [node-diagnostics-channel-and-reports.md](node-diagnostics-channel-and-reports.md) — the channel mechanism audit mode publishes on
 - [windows-home-links-and-modes.md](windows-home-links-and-modes.md) — symbolic links and junctions on Windows
 - [js-runtime index](index.md)
