@@ -396,3 +396,18 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: Quiet machine, alone: recreate PostgreSQL per step 1 of research/rust/async-http-service-lab/README.md (network r1203-b2-t121-net, postgres:18.3 on 127.0.0.1:55421, setup.sql), build the lab with DATABASE_URL set, then run pwsh -NoProfile -File research/rust/async-http-service-lab/quiet-wave.ps1 -Bin <debug dir>: POOL_MAX 5 and 20 x acquire_timeout 1000 and 5000 ms, 200 concurrent GET /db/sleep/0.1; record the PoolTimedOut share and p50/p99 latency in the Verify section of knowledge/rust/async/building-an-async-http-service.md (its last paragraph says this is not measured yet)
 - from: 2026-12-03
+
+### T-174 EF Core: tracking against no-tracking timing and allocations (quiet wave)
+- status: open
+- next: Quiet machine, alone: from a copy of research/dotnet/efcore-lab (run.sh makes one), in Git Bash run NUGET_PACKAGES=<lab>/nuget dotnet run src/efprobe.cs -c Release -- bench <lab>/work 50 (AsTracking, AsNoTracking, AsNoTrackingWithIdentityResolution over 20 blogs x 100 posts); add rows, allocated bytes and time per iteration to step 5 of knowledge/ef-core/dbcontext-and-change-tracking.md, which cites only Microsoft's benchmark now
+- from: 2026-12-03
+
+### T-175 EF Core: row versions and the migration lock on SQL Server or PostgreSQL
+- status: open
+- next: Repeat the concurrency (C2-C5) and migration-lock (held-lock.sh) checks of research/dotnet/efcore-lab on a server database in a container: SQL Server rowversion and sp_getapplock (is the lock released when the connection closes?), or PostgreSQL xmin and its advisory lock; update knowledge/ef-core/optimistic-concurrency.md and applying-migrations.md, which quote the official pages only for these providers. SQL Server images need V's OK for Microsoft's licence; PostgreSQL does not
+- from: 2026-12-03
+
+### T-176 EF Core: does Migrate() inside an explicit transaction throw on EF Core 9?
+- status: open
+- next: The EF Core 9 breaking-change page says Migrate() in a user transaction throws; on 10.0.15 it only logged MigrationsUserTransactionWarning[20412] and applied the migrations (knowledge/ef-core/applying-migrations.md shows both). Run the migr project's migrate-in-tx mode against Microsoft.EntityFrameworkCore.Sqlite 9.0.x and record which it does
+- from: 2026-12-03
