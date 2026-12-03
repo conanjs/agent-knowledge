@@ -1,0 +1,32 @@
+# what the two names resolve to, asked from the node to CoreDNS (10.43.0.10)
+$ docker exec d1-k3s nslookup grpc-echo.grpclab.svc.cluster.local 10.43.0.10
+Server:		10.43.0.10
+Address:	10.43.0.10:53
+
+
+Name:	grpc-echo.grpclab.svc.cluster.local
+Address: 10.43.229.54
+
+exit=0
+$ docker exec d1-k3s nslookup grpc-echo-headless.grpclab.svc.cluster.local 10.43.0.10
+Server:		10.43.0.10
+Address:	10.43.0.10:53
+
+
+Name:	grpc-echo-headless.grpclab.svc.cluster.local
+Address: 10.42.0.21
+Name:	grpc-echo-headless.grpclab.svc.cluster.local
+Address: 10.42.0.22
+Name:	grpc-echo-headless.grpclab.svc.cluster.local
+Address: 10.42.0.20
+
+exit=0
+$ kubectl get svc,endpointslices -n grpclab -o wide
+NAME                         TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)     AGE   SELECTOR
+service/grpc-echo            ClusterIP   10.43.229.54   <none>        50051/TCP   26s   app=grpc-echo
+service/grpc-echo-headless   ClusterIP   None           <none>        50051/TCP   26s   app=grpc-echo
+
+NAME                                                      ADDRESSTYPE   PORTS   ENDPOINTS                          AGE
+endpointslice.discovery.k8s.io/grpc-echo-cbgv4            IPv4          50051   10.42.0.20,10.42.0.21,10.42.0.22   26s
+endpointslice.discovery.k8s.io/grpc-echo-headless-zk5qj   IPv4          50051   10.42.0.20,10.42.0.22,10.42.0.21   26s
+exit=0

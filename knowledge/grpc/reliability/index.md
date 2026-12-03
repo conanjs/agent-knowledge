@@ -7,7 +7,7 @@ last-updated: 2026-12-04
 
 # gRPC reliability
 
-How a gRPC call ends when things go wrong: deadlines and their propagation down a call chain, cancellation, retry and hedging policies in the service config, wait-for-ready, and which status code to return. Not covered: keepalive and dead connections (see the legacy `../stale-connection-keepalive.md`), load balancing (see `../operations/` once written).
+How a gRPC call ends when things go wrong: deadlines and their propagation down a call chain, cancellation, retry and hedging policies in the service config, wait-for-ready, and which status code to return. Not covered: keepalive and dead connections (see the legacy `../stale-connection-keepalive.md`), load balancing (see `../operations/`).
 
 ## Docs
 | Doc | Type | Summary | Status |

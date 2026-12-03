@@ -7,7 +7,7 @@ last-updated: 2026-12-04
 
 # gRPC
 
-How gRPC calls behave in production: deadlines, cancellation, retries and status codes (reliability), and keepalive on long-lived connections (legacy deep dive). Not covered: Protocol Buffers schema design, or a specific framework's wrapper (for example NestJS microservices) beyond the gRPC options it passes through.
+How gRPC calls behave in production: deadlines, cancellation, retries and status codes (reliability), load balancing and name resolution on Kubernetes (operations), and keepalive on long-lived connections (legacy deep dive). Not covered: Protocol Buffers schema design, or a specific framework's wrapper (for example NestJS microservices) beyond the gRPC options it passes through.
 
 ## Docs
 | Doc | Type | Summary | Status |
@@ -18,6 +18,7 @@ How gRPC calls behave in production: deadlines, cancellation, retries and status
 | Subtopic | Summary |
 |---|---|
 | [reliability/](reliability/index.md) | Deadlines and their propagation, cancellation, retry policy rules, wait-for-ready, choosing status codes |
+| [operations/](operations/index.md) | Spreading calls across pods: headless Service, `dns:///`, `round_robin`, `MaxConnectionAge` |
 
 ## References
 - [gRPC documentation](https://grpc.io/docs/) — gRPC project, living. Backs: topic scope.
