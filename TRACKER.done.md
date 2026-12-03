@@ -4,6 +4,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-162 dotnet: find why Chutzpah's JsDom engine fails only under VSTest
+- status: done
+- priority: low
+- next: Run the JsDom case of dotnet/tooling/testing.md under vstest.console with /Diag logging and compare it with Chutzpah's own console runner; the Phantom engine runs under VSTest
+- from: 2026-12-03
+- updated: 2026-12-03
+- closed: 2026-12-03 · Root cause: Chutzpah's JsDom engine serves pages from in-process Kestrel 2.2, whose Kestrel.Core references System.Numerics.Vectors 4.1.3.0; chutzpah.console.exe.config redirects it to 4.1.4.0, but vstest.console.exe.config / testhost.exe.config (18.12.0) have no such redirect, so Kestrel throws FileLoadException, jsdom gets 'socket hang up', node exits 2. Adding the redirect to a VSTest config copy fixed it; removing it from Chutzpah's config reproduced it. Recorded in dotnet/tooling/testing.md Edge cases; lab in research/dotnet/chutzpah-jsdom-vstest-lab/.
+
 ### T-19 dotnet: run the Windows-only checks
 - status: done
 - priority: low

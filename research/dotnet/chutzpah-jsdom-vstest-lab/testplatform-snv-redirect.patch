@@ -1,0 +1,32 @@
+diff --git a/<Microsoft.TestPlatform 18.12.0>/tools/net462/Common7/IDE/Extensions/TestPlatform/vstest.console.exe.config b/D:/Company/labs-windows/round-1203/w1-chutzpah/testplatform-patched/Common7/IDE/Extensions/TestPlatform/vstest.console.exe.config
+index 80630be..b8c3bbe 100644
+--- a/<Microsoft.TestPlatform 18.12.0>/tools/net462/Common7/IDE/Extensions/TestPlatform/vstest.console.exe.config
++++ b/D:/Company/labs-windows/round-1203/w1-chutzpah/testplatform-patched/Common7/IDE/Extensions/TestPlatform/vstest.console.exe.config
+@@ -38,6 +38,11 @@
+         <assemblyIdentity name="System.Buffers" publicKeyToken="cc7b13ffcd2ddd51" culture="neutral" />
+         <bindingRedirect oldVersion="0.0.0.0-4.0.5.0" newVersion="4.0.5.0" />
+       </dependentAssembly>
++      <!-- T-162 lab: Kestrel.Core in Chutzpah 4.4.13 references System.Numerics.Vectors 4.1.3.0 -->
++      <dependentAssembly>
++        <assemblyIdentity name="System.Numerics.Vectors" publicKeyToken="b03f5f7f11d50a3a" culture="neutral" />
++        <bindingRedirect oldVersion="0.0.0.0-4.1.6.0" newVersion="4.1.6.0" />
++      </dependentAssembly>
+     </assemblyBinding>
+   </runtime>
+   <appSettings>
+diff --git a/<Microsoft.TestPlatform 18.12.0>/tools/net462/Common7/IDE/Extensions/TestPlatform/testhost.exe.config b/D:/Company/labs-windows/round-1203/w1-chutzpah/testplatform-patched/Common7/IDE/Extensions/TestPlatform/testhost.exe.config
+index c86899d..afce4ab 100644
+--- a/<Microsoft.TestPlatform 18.12.0>/tools/net462/Common7/IDE/Extensions/TestPlatform/testhost.exe.config
++++ b/D:/Company/labs-windows/round-1203/w1-chutzpah/testplatform-patched/Common7/IDE/Extensions/TestPlatform/testhost.exe.config
+@@ -44,6 +44,11 @@
+         <assemblyIdentity name="System.Buffers" publicKeyToken="cc7b13ffcd2ddd51" culture="neutral" />
+         <bindingRedirect oldVersion="0.0.0.0-4.0.5.0" newVersion="4.0.5.0" />
+       </dependentAssembly>
++      <!-- T-162 lab -->
++      <dependentAssembly>
++        <assemblyIdentity name="System.Numerics.Vectors" publicKeyToken="b03f5f7f11d50a3a" culture="neutral" />
++        <bindingRedirect oldVersion="0.0.0.0-4.1.6.0" newVersion="4.1.6.0" />
++      </dependentAssembly>
+     </assemblyBinding>
+   </runtime>
+   <system.diagnostics>

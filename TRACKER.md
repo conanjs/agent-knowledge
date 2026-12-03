@@ -576,13 +576,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: With V's OK for a Windows image and its licence, kill the guest with `Stop-VM -TurnOff` during writes. On NTFS the recipe's folder `sync_all` is refused; test the `FILE_FLAG_BACKUP_SEMANTICS` variant.
 - from: 2026-12-03
 
-### T-162 dotnet: find why Chutzpah's JsDom engine fails only under VSTest
-- status: open
-- priority: low
-- next: Run the JsDom case of dotnet/tooling/testing.md under vstest.console with /Diag logging and compare it with Chutzpah's own console runner; the Phantom engine runs under VSTest
-- from: 2026-12-03
-- updated: 2026-12-03
-
 ### T-163 dotnet: Microsoft Fakes needs a licensed Visual Studio Enterprise
 - status: open
 - priority: low
