@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: subtopic
 topic: rust/traits-and-generics
-last-updated: 2026-11-24
+last-updated: 2026-12-04
 ---
 
 # Traits and generics
@@ -16,6 +16,8 @@ Rust's type-level abstraction tools, from the Book's chapter 10 to the advanced 
 | [trait-objects-and-dynamic-dispatch.md](trait-objects-and-dynamic-dispatch.md) | concept | `dyn Trait` behind `&`/`Box`/`Rc`/`Arc`, wide pointers and vtables measured, the indirect call in assembly, dyn-compatibility rules (E0038) and `where Self: Sized`, default object lifetimes, upcasting, `Any` and downcasting | verified |
 | [advanced-traits-and-type-system.md](advanced-traits-and-type-system.md) | concept | Associated types versus generic parameters, default type parameters and operators, fully qualified syntax, supertraits, newtype for the orphan rule, GATs, HRTB, auto and marker traits, `?Sized`, the never type (stable in 1.100), aliases, const generics, `async fn` in traits, `fn` pointers | verified |
 | [core-traits-reference.md](core-traits-reference.md) | reference | Catalog of `Clone`, `Copy`, `Debug`, `Display`, `Default`, comparison, `Hash`, conversion, `Deref`, `Drop`, iterator, `FromStr`, marker and `Fn*` traits: meaning, derivable, laws, owning doc; derive errors measured | verified |
+| [const-evaluation-and-const-generics.md](const-evaluation-and-const-generics.md) | concept | The five const contexts, what they may contain, `const fn` as a permission (E0015), overflow as E0080 at build time against a run-time panic or wrap, target-not-host evaluation, const items against `const { }` blocks and when each is evaluated, const generic arguments, defaults and `_`; a CRC-32 table built by rustc into `.rdata` | verified |
+| [const-evaluation-deep-dive.md](const-evaluation-deep-dive.md) | deep-dive | The 17-program lab on rustc 1.100.1 (Windows x64) behind the concept doc: every compiler message, the release assembly of compile-time against run-time tables, a fixed-size `Matrix` API, compile-time assertions, the wasm32 build marked not run; synthesized into `const-evaluation-and-const-generics.md` | draft |
 
 ## References
 - [Generic Types, Traits, and Lifetimes](https://doc.rust-lang.org/book/ch10-00-generics.html) — The Rust Programming Language (Klabnik, Nichols, Krycho and the Rust community), living. Backs: subtopic scope (chapter 10).
