@@ -21,7 +21,7 @@ The Deno JavaScript and TypeScript runtime from the basics to advanced use, writ
 |---|---|
 | [fundamentals/](fundamentals/index.md) | What Deno is (V8, Rust and Tokio in one executable, secure by default, web standards, TypeScript built in), installing, `deno run`/REPL/`eval`, type checking and JSX, web APIs and globals |
 | [security/](security/index.md) | The permission sandbox: deny by default, allow and deny lists and how they combine, prompts versus `NotCapable`, the `Deno.permissions` API; every flag and value, permission sets, audit and trace, the permission broker |
-| [modules/](modules/index.md) | Specifiers (`jsr:`, `npm:`, `node:`, `https:`, `file:`), import maps, import attributes, dynamic `import()`; `deno add/install/outdated/why/list`, `deno.lock`, the `DENO_DIR` cache, `node_modules` modes, the minimum package age guard, private registries |
+| [modules/](modules/index.md) | Specifiers (`jsr:`, `npm:`, `node:`, `https:`, `file:`), import maps, import attributes, dynamic `import()`; `deno add/install/outdated/why/list`, `deno.lock`, the `DENO_DIR` cache, `node_modules` modes, the minimum package age guard, the npm trust policy, private registries |
 | [configuration/](configuration/index.md) | Every `deno.json` key, how the file is found, `package.json` alongside it; workspaces and monorepos |
 | [toolchain/](toolchain/index.md) | All 48 entries of `deno --help` (47 subcommands plus `help`) and shared flags; `deno task` and its cross-platform shell; `deno fmt`, `deno lint` with plugins, `deno doc` |
 | [testing/](testing/index.md) | `deno test`, `Deno.test`, steps, sanitizers, per-test permissions, `@std/assert`, `@std/expect`, spies, stubs, fake time, snapshots; `deno coverage` and `deno bench` |

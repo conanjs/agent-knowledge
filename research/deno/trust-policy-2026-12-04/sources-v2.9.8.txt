@@ -1,0 +1,114 @@
+# Source excerpts read on 2026-12-04 from github.com/denoland/deno at tag v2.9.8 (and main for the lockfile check).
+# Commands:
+#   gh api 'repos/denoland/deno/contents/<path>?ref=v2.9.8' --jq .content | base64 -d
+
+## libs/npm/registry.rs (v2.9.8), TrustEvidence
+/// `Option::map_or(0, TrustEvidence::rank)`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum TrustEvidence {
+  /// `dist.attestations.provenance` is set (published with `--provenance`).
+  Provenance,
+  /// `_npmUser.trustedPublisher` is set alongside a provenance attestation:
+  /// published via OIDC-backed trusted publishing.
+  TrustedPublisher,
+  /// `_npmUser.approver` is set: a staged publish requiring a 2FA approval.
+  /// The strongest signal.
+  StagedPublish,
+}
+
+impl TrustEvidence {
+  /// The numeric trust rank, mirroring pnpm's `TRUST_RANK` weights. Higher is
+  /// more trusted; "no evidence" is rank `0`.
+  pub fn rank(self) -> u8 {
+    match self {
+      TrustEvidence::Provenance => 1,
+      TrustEvidence::TrustedPublisher => 2,
+      TrustEvidence::StagedPublish => 3,
+    }
+  }
+
+  /// Human-readable description for diagnostics.
+  pub fn pretty(self) -> &'static str {
+    match self {
+      TrustEvidence::Provenance => "provenance attestation",
+      TrustEvidence::TrustedPublisher => "trusted publisher",
+      TrustEvidence::StagedPublish => "staged publish",
+    }
+  }
+}
+
+## libs/npm/resolution/common.rs (v2.9.8), downgrade error
+    newest_dependency_date: Option<NewestDependencyDate>,
+  },
+  #[class(type)]
+  #[error(
+    "High-risk trust downgrade for npm package '{package_name}@{version}' (possible package takeover).\n\nThe 'no-downgrade' trust policy is based solely on publish date, not semver: a version cannot be installed if an earlier-published version of the same package had stronger publishing-trust evidence. Earlier versions had {past_evidence}, but this version has {current_evidence}. A trust downgrade may indicate a supply chain incident.\n\nReview the release, then set 'trust-policy=off' in .npmrc once you trust it (or use 'trust-policy-ignore-after')."
+  )]
+  TrustPolicyDowngrade {
+    package_name: StackString,
+    version: Version,
+    past_evidence: &'static str,
+    current_evidence: &'static str,
+
+## libs/npmrc/lib.rs (v2.9.8), .npmrc keys
+            } else if key == "trust-policy"
+              && let Value::String(text) = &kv.value
+            {
+              let value = expand_vars(text, sys);
+              trust_policy = match value.trim() {
+                "no-downgrade" => TrustPolicyConfig::NoDowngrade,
+                // unknown/`off` values fall back to off (npm is lenient about
+                // unknown config values)
+                _ => TrustPolicyConfig::Off,
+              };
+            } else if key == "trust-policy-ignore-after" {
+              // a number of minutes; ignore unparsable values (npm is lenient
+              // about unknown/invalid config values)
+              match &kv.value {
+                Value::Number(n) if *n >= 0 => {
+                  trust_policy_ignore_after_minutes = Some(*n as u64);
+                }
+                Value::String(text) => {
+                  let value = expand_vars(text, sys);
+                  if let Ok(minutes) = value.trim().parse::<u64>() {
+                    trust_policy_ignore_after_minutes = Some(minutes);
+                  }
+                }
+                _ => {}
+              }
+            }
+          } else if let Key::Array(key) = &kv.key
+            && key == "trust-policy-exclude"
+            && let Value::String(text) = &kv.value
+          {
+            // repeated `trust-policy-exclude[]=<package>` entries, each adding
+            // one package name to exempt from the `no-downgrade` policy
+            let value = expand_vars(text, sys);
+            let value = value.trim();
+            if !value.is_empty() {
+              trust_policy_exclude.push(value.to_string());
+            }
+
+## grep -i trust over libs/lockfile/{lib,printer,transforms,graphs,error}.rs at v2.9.8 and main: no matches
+
+## libs/npm/registry.rs (v2.9.8), get_trust_evidence
+  pub fn get_trust_evidence(&self) -> Option<TrustEvidence> {
+    let npm_user = self.npm_user.as_ref();
+    if npm_user.is_some_and(|u| u.approver.is_some()) {
+      return Some(TrustEvidence::StagedPublish);
+    }
+    let has_provenance = self
+      .dist
+      .as_ref()
+      .and_then(|d| d.attestations.as_ref())
+      .is_some_and(|a| a.provenance.is_some());
+    let has_trusted_publisher =
+      npm_user.is_some_and(|u| u.trusted_publisher.is_some());
+    if has_trusted_publisher && has_provenance {
+      return Some(TrustEvidence::TrustedPublisher);
+    }
+    if has_provenance {
+      return Some(TrustEvidence::Provenance);
+    }
+    None
+  }

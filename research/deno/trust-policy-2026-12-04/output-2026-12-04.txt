@@ -1,0 +1,122 @@
+## deno --version
+deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+v8 15.0.245.2-rusty
+typescript 6.0.3
+
+## t1: .npmrc with the trust policy, install offline
+$ cat .npmrc
+trust-policy=no-downgrade
+trust-policy-ignore-after=525600
+trust-policy-exclude[]=left-pad
+trust-policy-exclude[]=@MyScope/MyPkg
+min-release-age=3
+
+$ cat deno.json
+{
+  "imports": { "chalk": "npm:chalk@5.3.0" }
+}
+
+$ deno install
+Download https://registry.npmjs.org/chalk
+error: Failed loading https://registry.npmjs.org/chalk for package "chalk"
+
+Caused by:
+    error sending request for url (https://registry.npmjs.org/chalk): client error (Connect): dns error: failed to lookup address information: Temporary failure in name resolution
+[exit 1]
+
+## t2: same project without .npmrc
+$ deno install
+Download https://registry.npmjs.org/chalk
+error: Failed loading https://registry.npmjs.org/chalk for package "chalk"
+
+Caused by:
+    error sending request for url (https://registry.npmjs.org/chalk): client error (Connect): dns error: failed to lookup address information: Temporary failure in name resolution
+[exit 1]
+
+## t1: verbose resolution log, lines about npmrc, trust or age
+$ deno install --log-level=debug 2>&1 | grep -iE "npmrc|trust|release.age|minimum" | head -20
+DEBUG RS - deno_resolver::npmrc:125 - .npmrc found at: '/w/t1/.npmrc'
+DEBUG RS - deno_resolver::npmrc:247 - Only project .npmrc file found
+
+## t3: deno ci without deno.lock
+$ deno ci
+Download https://registry.npmjs.org/chalk
+error: Failed loading https://registry.npmjs.org/chalk for package "chalk"
+
+Caused by:
+    error sending request for url (https://registry.npmjs.org/chalk): client error (Connect): dns error: failed to lookup address information: Temporary failure in name resolution
+[exit 1]
+
+## t4: deno ci with a lockfile missing the jsr entry
+$ cat deno.lock
+{
+  "version": "5"
+}
+
+$ deno ci
+Download https://jsr.io/@std/assert/meta.json
+[exit 0]
+
+## t4: deno install --frozen (same project)
+$ deno install --frozen
+Download https://jsr.io/@std/assert/meta.json
+[exit 0]
+
+## t5: minimum dependency age values
+$ deno install
+[exit 0]
+
+$ deno install --minimum-dependency-age=PT72H
+[exit 0]
+
+$ deno install --minimum-dependency-age=0
+[exit 0]
+
+$ deno install --minimum-dependency-age=3days
+[exit 0]
+
+$ cat deno.json
+{ "minimumDependencyAge": "soon" }
+
+$ deno install
+error: Unsupported "minimumDependencyAge" value.
+
+Caused by:
+    0: expected minutes, RFC3339 datetime, or ISO-8601 duration
+    1: input contains invalid characters
+[exit 1]
+
+## t6: deno audit offline
+$ deno audit
+error: error sending request for url (https://registry.npmjs.org/-/npm/v1/security/advisories/bulk): client error (Connect): dns error: failed to lookup address information: Temporary failure in name resolution
+
+Caused by:
+    0: client error (Connect)
+    1: dns error
+    2: failed to lookup address information: Temporary failure in name resolution
+[exit 1]
+
+$ deno audit --ignore-registry-errors
+Failed to get data from the registry: error sending request for url (https://registry.npmjs.org/-/npm/v1/security/advisories/bulk): client error (Connect): dns error: failed to lookup address information: Temporary failure in name resolution
+[exit 0]
+
+## help text: trust and age options
+$ deno install --help | grep -iE -A2 "minimum-dependency-age|frozen|trust"
+      --frozen-lockfile[=<VALUE>]  Error out if lockfile is out of date
+      --cert <VALUE>      Load certificate authority from PEM encoded file
+      --unsafely-ignore-certificate-errors[=VALUE...]  DANGER: Disables verification of TLS certificates
+
+$ deno ci --help
+Install dependencies from a lockfile in a frozen state
+
+Usage: deno ci [OPTIONS]
+
+Options:
+      --prod              Only install production dependencies (excludes devDependencies)
+      --skip-types        Exclude @types/* packages from installation.
+                          Be careful, as it uses a name-based heuristic and may skip packages that ship runtime code.
+      --env-file[=<VALUE>]  Load environment variables from local file
+                            Only the first environment variable with a given key is used.
+                            Existing process environment variables are not overwritten, so if variables with the same names already exist in the environment, their values will be preserved.
+                            Where multiple declarations for the same environment variable exist in your .env file, the first one encountered is applied. This is determined by the order of the files you pass as arguments.
+

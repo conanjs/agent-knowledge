@@ -1,0 +1,489 @@
+## case r1
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-staged@^1.0.0" }
+}
+
+$ deno install
+Download http://127.0.0.1:4873/tp-staged
+Download http://127.0.0.1:4873/tp-staged/-/tp-staged-1.1.0.tgz
+
+Dependencies:
++ npm:tp-staged 1.1.0
+
+[exit 0]
+
+$ deno run main.ts
+resolved: tp-staged@1.1.0
+[exit 0]
+
+$ grep -A6 "\"npm\"" deno.lock
+  "npm": {
+    "tp-staged@1.1.0": {
+      "integrity": "sha512-FkaapdwG2/wHShiG/cP/dkJ8JvOLzk5y++q6qTp2zjm2Oz/X01fxgnla/Dnyj+p4Enth0dMp1mLd8nRZ1so0dA==",
+      "tarball": "http://127.0.0.1:4873/tp-staged/-/tp-staged-1.1.0.tgz"
+    }
+  },
+  "workspace": {
+
+## case r2
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+trust-policy=no-downgrade
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-staged@^1.0.0" }
+}
+
+$ deno install
+Download http://127.0.0.1:4873/tp-staged
+error: High-risk trust downgrade for npm package 'tp-staged@1.1.0' (possible package takeover).
+
+The 'no-downgrade' trust policy is based solely on publish date, not semver: a version cannot be installed if an earlier-published version of the same package had stronger publishing-trust evidence. Earlier versions had staged publish, but this version has no trust evidence. A trust downgrade may indicate a supply chain incident.
+
+Review the release, then set 'trust-policy=off' in .npmrc once you trust it (or use 'trust-policy-ignore-after').
+[exit 1]
+
+## case r3
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+trust-policy=no-downgrade
+trust-policy-exclude[]=TP-STAGED
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-staged@^1.0.0" }
+}
+
+$ deno install
+Download http://127.0.0.1:4873/tp-staged
+Download http://127.0.0.1:4873/tp-staged/-/tp-staged-1.1.0.tgz
+
+Dependencies:
++ npm:tp-staged 1.1.0
+
+[exit 0]
+
+$ deno run main.ts
+resolved: tp-staged@1.1.0
+[exit 0]
+
+## case r4
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+trust-policy=no-downgrade
+trust-policy-ignore-after=1440
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-staged@^1.0.0" }
+}
+
+$ deno install
+Download http://127.0.0.1:4873/tp-staged
+Download http://127.0.0.1:4873/tp-staged/-/tp-staged-1.1.0.tgz
+
+Dependencies:
++ npm:tp-staged 1.1.0
+
+[exit 0]
+
+$ deno run main.ts
+resolved: tp-staged@1.1.0
+[exit 0]
+
+## case r5
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+trust-policy=no-downgrade
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-prov@^1.0.0" }
+}
+
+$ deno install
+Download http://127.0.0.1:4873/tp-prov
+error: High-risk trust downgrade for npm package 'tp-prov@1.1.0' (possible package takeover).
+
+The 'no-downgrade' trust policy is based solely on publish date, not semver: a version cannot be installed if an earlier-published version of the same package had stronger publishing-trust evidence. Earlier versions had provenance attestation, but this version has no trust evidence. A trust downgrade may indicate a supply chain incident.
+
+Review the release, then set 'trust-policy=off' in .npmrc once you trust it (or use 'trust-policy-ignore-after').
+[exit 1]
+
+## case r6
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+trust-policy=no-downgrade
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-up@^1.0.0" }
+}
+
+$ deno install
+Download http://127.0.0.1:4873/tp-up
+Download http://127.0.0.1:4873/tp-up/-/tp-up-1.1.0.tgz
+
+Dependencies:
++ npm:tp-up 1.1.0
+
+[exit 0]
+
+$ deno run main.ts
+resolved: tp-up@1.1.0
+[exit 0]
+
+$ cat deno.lock
+{
+  "version": "5",
+  "specifiers": {
+    "npm:tp-up@1": "1.1.0"
+  },
+  "npm": {
+    "tp-up@1.1.0": {
+      "integrity": "sha512-ekVPR+zpGFzti9Vns8t4SB3Xoc4yl3Ynt7DrPtvqK/7QWvpByGAE0HoTe3esSDeIbi7kD0PImx+7dbvZVel6Aw==",
+      "tarball": "http://127.0.0.1:4873/tp-up/-/tp-up-1.1.0.tgz"
+    }
+  },
+  "workspace": {
+    "dependencies": [
+      "npm:tp-up@1"
+    ]
+  }
+}
+
+## case r7
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+trust-policy=no-downgrade
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-staged@1.1.0" }
+}
+
+$ deno install
+Download http://127.0.0.1:4873/tp-staged
+error: High-risk trust downgrade for npm package 'tp-staged@1.1.0' (possible package takeover).
+
+The 'no-downgrade' trust policy is based solely on publish date, not semver: a version cannot be installed if an earlier-published version of the same package had stronger publishing-trust evidence. Earlier versions had staged publish, but this version has no trust evidence. A trust downgrade may indicate a supply chain incident.
+
+Review the release, then set 'trust-policy=off' in .npmrc once you trust it (or use 'trust-policy-ignore-after').
+[exit 1]
+
+## case r8
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+trust-policy=strict
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-staged@^1.0.0" }
+}
+
+$ deno install
+Download http://127.0.0.1:4873/tp-staged
+Download http://127.0.0.1:4873/tp-staged/-/tp-staged-1.1.0.tgz
+
+Dependencies:
++ npm:tp-staged 1.1.0
+
+[exit 0]
+
+$ deno run main.ts
+resolved: tp-staged@1.1.0
+[exit 0]
+
+## r9: lock 1.1.0 with the policy off, then turn it on and run deno ci
+## case r9
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-staged@^1.0.0" }
+}
+
+$ deno install
+Download http://127.0.0.1:4873/tp-staged
+Download http://127.0.0.1:4873/tp-staged/-/tp-staged-1.1.0.tgz
+
+Dependencies:
++ npm:tp-staged 1.1.0
+
+[exit 0]
+
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+trust-policy=no-downgrade
+
+$ deno ci
+Download http://127.0.0.1:4873/tp-staged/-/tp-staged-1.1.0.tgz
+Download http://127.0.0.1:4873/tp-staged
+
+Dependencies:
++ npm:tp-staged 1.1.0
+
+[exit 0]
+
+## case a1
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-age@^1.0.0" }
+}
+
+$ deno install
+Download http://127.0.0.1:4873/tp-age
+Download http://127.0.0.1:4873/tp-age/-/tp-age-1.1.0.tgz
+
+Dependencies:
++ npm:tp-age 1.1.0
+
+[exit 0]
+
+$ deno run main.ts
+resolved: tp-age@1.1.0
+[exit 0]
+
+## case a2
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+min-release-age=3
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-age@^1.0.0" }
+}
+
+$ deno install
+Download http://127.0.0.1:4873/tp-age
+Download http://127.0.0.1:4873/tp-age/-/tp-age-1.0.0.tgz
+
+Dependencies:
++ npm:tp-age 1.0.0
+
+[exit 0]
+
+$ deno run main.ts
+resolved: tp-age@1.0.0
+[exit 0]
+
+## case a3
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+min-release-age=3
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-age@^1.0.0" }
+}
+
+$ deno install --minimum-dependency-age=P1D
+Download http://127.0.0.1:4873/tp-age
+Download http://127.0.0.1:4873/tp-age/-/tp-age-1.1.0.tgz
+
+Dependencies:
++ npm:tp-age 1.1.0
+
+[exit 0]
+
+$ deno run main.ts
+resolved: tp-age@1.1.0
+[exit 0]
+
+## case a4
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+min-release-age=3
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-age@^1.0.0" }
+}
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-age@^1.0.0" },
+  "minimumDependencyAge": "P1D"
+}
+
+$ deno install
+Download http://127.0.0.1:4873/tp-age
+Download http://127.0.0.1:4873/tp-age/-/tp-age-1.1.0.tgz
+
+Dependencies:
++ npm:tp-age 1.1.0
+
+[exit 0]
+
+$ deno run main.ts
+resolved: tp-age@1.1.0
+[exit 0]
+
+## case a5
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-age@^1.0.0" }
+}
+
+$ deno install --minimum-dependency-age=0
+Download http://127.0.0.1:4873/tp-age
+Download http://127.0.0.1:4873/tp-age/-/tp-age-1.2.0.tgz
+
+Dependencies:
++ npm:tp-age 1.2.0
+
+[exit 0]
+
+$ deno run main.ts
+resolved: tp-age@1.2.0
+[exit 0]
+
+## case a6
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-age@^1.0.0" }
+}
+
+$ deno install --minimum-dependency-age=3days
+Download http://127.0.0.1:4873/tp-age
+Download http://127.0.0.1:4873/tp-age/-/tp-age-1.1.0.tgz
+
+Dependencies:
++ npm:tp-age 1.1.0
+
+[exit 0]
+
+## case c1
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-age@^1.0.0" }
+}
+
+## c1: deno ci with no deno.lock
+$ deno ci
+Download http://127.0.0.1:4873/tp-age
+error: The lockfile is out of date. Run `deno install --frozen=false`, or rerun with `--frozen=false` to update it.
+changes:
+ 1 | +{
+ 2 | +  "version": "5",
+ 3 | +  "specifiers": {
+ 4 | +    "npm:tp-age@1": "1.1.0"
+ 5 | +  },
+ 6 | +  "npm": {
+ 7 | +    "tp-age@1.1.0": {
+ 8 | +      "integrity": "sha512-5X1ygJn9/k5TKw/ngmup/3dntQ3m/jZZtwc8H2u17RKpTg0d4clFAbd3CSb8NTg4eJykBlgs7oDNOn7q4TGf0A==",
+ 9 | +      "tarball": "http://127.0.0.1:4873/tp-age/-/tp-age-1.1.0.tgz"
+10 | +    }
+11 | +  },
+12 | +  "workspace": {
+13 | +    "dependencies": [
+14 | +      "npm:tp-age@1"
+15 | +    ]
+16 | +  }
+17 | +}
+[exit 1]
+
+deno.json
+main.ts
+## case c2
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-age@^1.0.0" }
+}
+
+$ deno install
+Download http://127.0.0.1:4873/tp-age
+Download http://127.0.0.1:4873/tp-age/-/tp-age-1.1.0.tgz
+
+Dependencies:
++ npm:tp-age 1.1.0
+
+[exit 0]
+
+## c2: dependency added to deno.json, lockfile not refreshed
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-age@^1.0.0", "up": "npm:tp-up@^1.0.0" }
+}
+
+$ deno ci
+Download http://127.0.0.1:4873/tp-up
+error: The lockfile is out of date. Run `deno install --frozen=false`, or rerun with `--frozen=false` to update it.
+changes:
+ 4 | -    "npm:tp-age@1": "1.1.0"
+ 4 | +    "npm:tp-age@1": "1.1.0",
+ 5 | +    "npm:tp-up@1": "1.1.0"
+   | ...
+11 | +    },
+12 | +    "tp-up@1.1.0": {
+13 | +      "integrity": "sha512-ekVPR+zpGFzti9Vns8t4SB3Xoc4yl3Ynt7DrPtvqK/7QWvpByGAE0HoTe3esSDeIbi7kD0PImx+7dbvZVel6Aw==",
+14 | +      "tarball": "http://127.0.0.1:4873/tp-up/-/tp-up-1.1.0.tgz"
+   | ...
+14 | -      "npm:tp-age@1"
+19 | +      "npm:tp-age@1",
+20 | +      "npm:tp-up@1"
+[exit 1]
+
+## case c3
+$ cat .npmrc
+registry=http://127.0.0.1:4873/
+
+$ cat deno.json
+{
+  "imports": { "dep": "npm:tp-age@^1.0.0" }
+}
+
+$ deno install
+Download http://127.0.0.1:4873/tp-age
+Download http://127.0.0.1:4873/tp-age/-/tp-age-1.1.0.tgz
+
+Dependencies:
++ npm:tp-age 1.1.0
+
+[exit 0]
+
+## c3: deno ci with an up-to-date lockfile
+$ deno ci
+[exit 0]
+
+$ ls node_modules
+ls: node_modules: No such file or directory
+[exit 1]
+
+## registry log (last 15 lines)
+[registry] GET /tp-age/-/tp-age-1.0.0.tgz
+[registry] GET /tp-age
+[registry] GET /tp-age/-/tp-age-1.1.0.tgz
+[registry] GET /tp-age
+[registry] GET /tp-age/-/tp-age-1.1.0.tgz
+[registry] GET /tp-age
+[registry] GET /tp-age/-/tp-age-1.2.0.tgz
+[registry] GET /tp-age
+[registry] GET /tp-age/-/tp-age-1.1.0.tgz
+[registry] GET /tp-age
+[registry] GET /tp-age
+[registry] GET /tp-age/-/tp-age-1.1.0.tgz
+[registry] GET /tp-up
+[registry] GET /tp-age
+[registry] GET /tp-age/-/tp-age-1.1.0.tgz
