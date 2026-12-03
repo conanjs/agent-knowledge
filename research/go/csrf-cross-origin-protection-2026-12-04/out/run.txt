@@ -1,0 +1,119 @@
+== go version
+go version go1.27.4 linux/amd64
+== go env (selected)
+go1.27.4
+linux
+amd64
+/usr/local/go
+
+local
+1
+== go vet
+vet ok
+== go run .
+default  GET cross-site                               GET     /x                     hdr=[Sec-Fetch-Site=cross-site] -> 200 "handler ran"
+default  HEAD cross-site                              HEAD    /x                     hdr=[Sec-Fetch-Site=cross-site] -> 200 "handler ran"
+default  OPTIONS cross-site                           OPTIONS /x                     hdr=[Sec-Fetch-Site=cross-site] -> 200 "handler ran"
+default  POST Sec-Fetch-Site same-origin              POST    /x                     hdr=[Sec-Fetch-Site=same-origin] -> 200 "handler ran"
+default  POST Sec-Fetch-Site none                     POST    /x                     hdr=[Sec-Fetch-Site=none] -> 200 "handler ran"
+default  POST Sec-Fetch-Site same-site                POST    /x                     hdr=[Sec-Fetch-Site=same-site] -> 403 "cross-origin request detected from Sec-Fetch-Site header"
+default  POST Sec-Fetch-Site cross-site               POST    /x                     hdr=[Sec-Fetch-Site=cross-site] -> 403 "cross-origin request detected from Sec-Fetch-Site header"
+default  PUT Sec-Fetch-Site cross-site                PUT     /x                     hdr=[Sec-Fetch-Site=cross-site] -> 403 "cross-origin request detected from Sec-Fetch-Site header"
+default  DELETE Sec-Fetch-Site cross-site             DELETE  /x                     hdr=[Sec-Fetch-Site=cross-site] -> 403 "cross-origin request detected from Sec-Fetch-Site header"
+default  PATCH Sec-Fetch-Site cross-site              PATCH   /x                     hdr=[Sec-Fetch-Site=cross-site] -> 403 "cross-origin request detected from Sec-Fetch-Site header"
+default  POST same-origin SFS but foreign Origin      POST    /x                     hdr=[Sec-Fetch-Site=same-origin Origin=https://evil.example] -> 200 "handler ran"
+default  POST only Origin = Host                      POST    /x                     hdr=[Origin=https://app.example] -> 200 "handler ran"
+default  POST only Origin = Host, http scheme         POST    /x                     hdr=[Origin=http://app.example] -> 200 "handler ran"
+default  POST only Origin, other host                 POST    /x                     hdr=[Origin=https://evil.example] -> 403 "cross-origin request detected, and/or browser is out of date: Sec-Fetch-Site is missing, and Origin does not match Host"
+default  POST only Origin, same host other port       POST    /x                     hdr=[Origin=https://app.example:8443] -> 403 "cross-origin request detected, and/or browser is out of date: Sec-Fetch-Site is missing, and Origin does not match Host"
+default  POST only Origin: null                       POST    /x                     hdr=[Origin=null] -> 403 "cross-origin request detected, and/or browser is out of date: Sec-Fetch-Site is missing, and Origin does not match Host"
+default  POST neither header                          POST    /x                     hdr=[] -> 200 "handler ran"
+Check    POST Sec-Fetch-Site cross-site               -> err=cross-origin request detected from Sec-Fetch-Site header
+Check    POST only Origin, other host                 -> err=cross-origin request detected, and/or browser is out of date: Sec-Fetch-Site is missing, and Origin does not match Host
+Check    POST Sec-Fetch-Site same-origin              -> err=<nil>
+AddTrustedOrigin("https://partner.example") -> err=<nil>
+AddTrustedOrigin("partner.example") -> err=invalid origin "partner.example": scheme is required
+AddTrustedOrigin("https://partner.example/") -> err=invalid origin "https://partner.example/": path, query, and fragment are not allowed
+AddTrustedOrigin("https://partner.example/path") -> err=invalid origin "https://partner.example/path": path, query, and fragment are not allowed
+AddTrustedOrigin("https://partner.example:8443") -> err=<nil>
+trusted  trusted Origin, SFS cross-site               POST    /x                     hdr=[Origin=https://partner.example Sec-Fetch-Site=cross-site] -> 200 "handler ran"
+trusted  trusted Origin with trailing slash           POST    /x                     hdr=[Sec-Fetch-Site=cross-site Origin=https://partner.example/] -> 403 "cross-origin request detected from Sec-Fetch-Site header"
+trusted  trusted Origin, other scheme                 POST    /x                     hdr=[Sec-Fetch-Site=cross-site Origin=http://partner.example] -> 403 "cross-origin request detected from Sec-Fetch-Site header"
+trusted  trusted Origin with port                     POST    /x                     hdr=[Sec-Fetch-Site=cross-site Origin=https://partner.example:8443] -> 200 "handler ran"
+trusted  trusted Origin, no SFS                       POST    /x                     hdr=[Origin=https://partner.example] -> 200 "handler ran"
+trusted  untrusted Origin, SFS cross-site             POST    /x                     hdr=[Sec-Fetch-Site=cross-site Origin=https://evil.example] -> 403 "cross-origin request detected from Sec-Fetch-Site header"
+bypass   bypass /webhook/ subtree                     POST    /webhook/github        hdr=[Sec-Fetch-Site=cross-site Origin=https://evil.example] -> 200 "handler ran"
+bypass   bypass /webhook/ exact                       POST    /webhook/              hdr=[Sec-Fetch-Site=cross-site Origin=https://evil.example] -> 200 "handler ran"
+bypass   /webhook (mux would redirect to /webhook/)   POST    /webhook               hdr=[Sec-Fetch-Site=cross-site Origin=https://evil.example] -> 403 "cross-origin request detected from Sec-Fetch-Site header"
+bypass   /webhook/./x (mux would clean+redirect)      POST    /webhook/./x           hdr=[Origin=https://evil.example Sec-Fetch-Site=cross-site] -> 403 "cross-origin request detected from Sec-Fetch-Site header"
+bypass   /a/../webhook/x (mux would clean+redirect)   POST    /a/../webhook/x        hdr=[Sec-Fetch-Site=cross-site Origin=https://evil.example] -> 403 "cross-origin request detected from Sec-Fetch-Site header"
+bypass   POST /hooks/{id} matches                     POST    /hooks/42              hdr=[Sec-Fetch-Site=cross-site Origin=https://evil.example] -> 200 "handler ran"
+bypass   PUT /hooks/42 (pattern is POST only)         PUT     /hooks/42              hdr=[Sec-Fetch-Site=cross-site Origin=https://evil.example] -> 403 "cross-origin request detected from Sec-Fetch-Site header"
+bypass   host pattern, right host                     POST    /callback              hdr=[Sec-Fetch-Site=cross-site Origin=https://evil.example] -> 200 "handler ran"
+bypass   host pattern, other host                     POST    /callback              hdr=[Sec-Fetch-Site=cross-site Origin=https://evil.example] -> 403 "cross-origin request detected from Sec-Fetch-Site header"
+bypass   not a bypass path                            POST    /other                 hdr=[Sec-Fetch-Site=cross-site Origin=https://evil.example] -> 403 "cross-origin request detected from Sec-Fetch-Site header"
+AddInsecureBypassPattern("/webhook/") again -> panic: pattern "/webhook/" (registered at /usr/local/go/src/net/http/csrf.go:114) conflicts with pattern "/webhook/" (registered at /usr/local/go/src/net/http/csrf.go:114):
+/webhook/ matches the same requests as /webhook/
+AddInsecureBypassPattern("/bad/{x") -> panic: parsing "/bad/{x": at offset 5: bad wildcard segment (must end with '}')
+deny     cross-site POST with deny handler            POST    /x                     hdr=[Sec-Fetch-Site=cross-site] -> 418 "custom deny"
+deny     same-origin POST with deny handler           POST    /x                     hdr=[Sec-Fetch-Site=same-origin] -> 200 "handler ran"
+deny     Check() on a cross-site POST -> err=cross-origin request detected from Sec-Fetch-Site header; deny-handler calls so far=1
+deny     after SetDenyHandler(nil)                    POST    /x                     hdr=[Sec-Fetch-Site=cross-site] -> 403 "cross-origin request detected from Sec-Fetch-Site header"
+deny     total deny-handler calls=1
+zero     zero value, cross-site POST                  POST    /x                     hdr=[Sec-Fetch-Site=cross-site] -> 403 "cross-origin request detected from Sec-Fetch-Site header"
+client   Go http.Post over loopback -> 200 SFS="" Origin=""
+== curl against server/ on 127.0.0.1:8080
+-X POST -H Sec-Fetch-Site: cross-site http://127.0.0.1:8080/x -> cross-origin request detected from Sec-Fetch-Site header [403]
+-X POST -H Sec-Fetch-Site: same-origin http://127.0.0.1:8080/x -> handler ran [200]
+-X POST -H Origin: https://evil.example http://127.0.0.1:8080/x -> cross-origin request detected, and/or browser is out of date: Sec-Fetch-Site is missing, and Origin does not match Host [403]
+-X POST -H Sec-Fetch-Site: cross-site -H Origin: https://partner.example http://127.0.0.1:8080/x -> handler ran [200]
+-X POST -H Sec-Fetch-Site: cross-site http://127.0.0.1:8080/hooks/42 -> hook 42 [200]
+-X GET -H Sec-Fetch-Site: cross-site http://127.0.0.1:8080/x -> handler ran [200]
+== go env (full)
+AR='ar'
+CC='gcc'
+CGO_CFLAGS='-O2 -g'
+CGO_CPPFLAGS=''
+CGO_CXXFLAGS='-O2 -g'
+CGO_ENABLED='1'
+CGO_FFLAGS='-O2 -g'
+CGO_LDFLAGS='-O2 -g'
+CXX='g++'
+GCCGO='gccgo'
+GO111MODULE=''
+GOAMD64='v1'
+GOARCH='amd64'
+GOAUTH='netrc'
+GOBIN='/go/bin'
+GOCACHE='/root/.cache/go-build'
+GOCACHEPROG=''
+GODEBUG=''
+GOENV='/root/.config/go/env'
+GOEXE=''
+GOEXPERIMENT=''
+GOFIPS140='off'
+GOFLAGS=''
+GOGCCFLAGS='-fPIC -m64 -pthread -Wl,--no-gc-sections -fmessage-length=0 -ffile-prefix-map=/tmp/go-build2188300620=/tmp/go-build -gno-record-gcc-switches'
+GOHOSTARCH='amd64'
+GOHOSTOS='linux'
+GOINSECURE=''
+GOMOD='/tmp/work/go.mod'
+GOMODCACHE='/go/pkg/mod'
+GONOPROXY=''
+GONOSUMDB=''
+GOOS='linux'
+GOPACKAGESDRIVER=''
+GOPATH='/go'
+GOPRIVATE=''
+GOPROXY='https://proxy.golang.org,direct'
+GOROOT='/usr/local/go'
+GOSUMDB='sum.golang.org'
+GOTELEMETRY='local'
+GOTELEMETRYDIR='/root/.config/go/telemetry'
+GOTMPDIR=''
+GOTOOLCHAIN='local'
+GOTOOLDIR='/usr/local/go/pkg/tool/linux_amd64'
+GOVCS=''
+GOVERSION='go1.27.4'
+GOWORK=''
+PKG_CONFIG='pkg-config'
