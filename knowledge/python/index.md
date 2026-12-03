@@ -20,7 +20,7 @@ The Python language and its standard library, from the basics to the internals, 
 |---|---|
 | [fundamentals/](fundamentals/index.md) | Objects, names and scalar types; control flow and `match`; functions, scopes and closures |
 | [data-structures/](data-structures/index.md) | Lists, tuples and sequences; dicts, sets and hashing; strings, bytes and formatting |
-| [modules-and-packaging/](modules-and-packaging/index.md) | Modules, packages and the import system; virtual environments, `pyproject.toml` and wheels |
+| [modules-and-packaging/](modules-and-packaging/index.md) | Modules, packages and the import system; virtual environments, `pyproject.toml` and wheels; building and publishing a package |
 | [errors-and-resources/](errors-and-resources/index.md) | Exceptions, chaining and exception groups; `with`, `contextlib` and file I/O |
 | [classes/](classes/index.md) | Classes, inheritance and the MRO; special methods; dataclasses, enums and ABCs |
 | [iteration-and-functional/](iteration-and-functional/index.md) | Iterators, generators and `itertools`; decorators and `functools` |

@@ -1,0 +1,9 @@
+[project]
+name = "groups-cycle"
+version = "0"
+
+[dependency-groups]
+fine = ["pytest >= 9"]
+lint = [{ include-group = "check" }]
+check = [{ include-group = "lint" }]
+odd = [{ set-phasers-to = "stun" }]
