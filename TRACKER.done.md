@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-169 JS/V8: carry the engine catalogs' Windows and E7w results into the best-practice docs
+- status: done
+- priority: low
+- next: problem-classes-javascript-engine.md, problem-classes-javascript-language.md and problem-classes-nodejs-runtime.md gained Windows x64 (2026-12-02) and E7w (2026-12-03) results that T-150 did not carry over; add them to the notes that cite those catalogs (for example JE-F1, JE-F3, JE-O5, JE-O6, JE-N8) without erasing
+- from: 2026-12-03
+- closed: 2026-12-03 · Engine, language and Node.js runtime catalog results of Windows x64 (2026-12-02), native Linux x64 timings and pointer-compression cost, Electron 45.6.0 E7w (2026-12-03) and the T-151 Git Bash notes carried into ten best-practice docs (functions, objects, numbers, strings, measuring, language-patterns, async, event loop, streams, worker threads), qualified by platform; corrections: language-patterns JL-L6 spread limit at 120,000 on V8 12.4 is macOS arm64 only, objects-and-shapes Scope no longer says JE-O5/JE-O6 timings were not run on Windows, Machine/Not-run lines narrowed to their dates
+
 ### T-167 Go learning path: add cryptography-and-tls.md to stage 11
 - status: done
 - priority: low
