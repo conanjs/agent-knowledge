@@ -6,14 +6,21 @@
 #                                              until process N exits (or, without N, until stdin closes)
 #   pwsh -NoProfile -File win32.ps1 zorder     the first 12 visible top-level windows in z-order
 #   pwsh -NoProfile -File win32.ps1 serve      JSON lines on stdin -> JSON lines on stdout (used by browser-run.mjs)
+#   pwsh -NoProfile -File win32.ps1 cpucounter one JSON line: the Get-Counter reading below (T-189)
 #
 # serve commands: {"id":1,"cmd":"state"} | {"cmd":"find","title":"..."} | {"cmd":"topmost","hwnd":N,"on":true}
-#   | {"cmd":"foreground","hwnd":N} | {"cmd":"win","hwnd":N} | {"cmd":"procinfo","pids":[...]}
+#   | {"cmd":"foreground","hwnd":N} | {"cmd":"win","hwnd":N} | {"cmd":"procinfo","pids":[...],"threads":false}
+#   | {"cmd":"cpucounter"}
+#   procinfo with "threads": true also reads, in each process, the thread named CrRendererMain (Chromium names its
+#   threads with SetThreadDescription): base and current priority, relative priority, power throttling (T-189).
+#   cpucounter: Get-Counter '\Processor(_Total)\% Processor Time' and '\Process(chrome*)\% Processor Time', two samples
+#   1 s apart; "total" is the mean of the two _Total values, "chrome" the mean of the chrome.exe sums divided by the
+#   number of logical processors (the share of the whole machine), with each sample kept (T-189).
 # While serve runs it also holds the keep-awake state, so the display does not turn off during a run.
 param([string]$Command = 'state', [int]$ParentPid = 0)
 $ErrorActionPreference = 'Stop'
 
-Add-Type -ReferencedAssemblies System.Windows.Forms, System.Windows.Forms.Primitives, System.ComponentModel.Primitives, System.Collections, System.Diagnostics.Process, System.Runtime.InteropServices, System.Threading.Thread -TypeDefinition @'
+Add-Type -ReferencedAssemblies System.Windows.Forms, System.Windows.Forms.Primitives, System.ComponentModel.Primitives, System.Collections, System.Diagnostics.Process, System.Collections.NonGeneric, System.Runtime.InteropServices, System.Threading.Thread -TypeDefinition @'
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
@@ -168,9 +175,48 @@ public static class T53W {
     return d;
   }
 
+  [DllImport("kernel32.dll")] static extern IntPtr OpenThread(uint access, bool inherit, uint tid);
+  [DllImport("kernel32.dll")] static extern int GetThreadPriority(IntPtr h);
+  [DllImport("kernel32.dll")] static extern int GetThreadDescription(IntPtr h, out IntPtr desc);
+  [DllImport("kernel32.dll")] static extern IntPtr LocalFree(IntPtr p);
+  [DllImport("kernel32.dll")] static extern bool GetThreadInformation(IntPtr h, int cls, ref PPT info, int size);
+
+  // T-189: the renderer's main thread (the thread Chromium names CrRendererMain), which runs the page's JavaScript.
+  // base: the thread's base priority (process class plus relative priority, e.g. 4 + 1 = 5 for THREAD_PRIORITY_ABOVE_NORMAL
+  // in an IDLE_PRIORITY_CLASS process); current: its current (possibly boosted) priority; rel: GetThreadPriority;
+  // ecoQoS: the thread's own power throttling setting (ThreadPowerThrottling = 3; "default" = ControlMask 0, the system
+  // decides, which is what Chromium sets for its kDefault and kPresentation thread types).
+  public static Dictionary<string, object> MainThread(long pid) {
+    System.Diagnostics.ProcessThreadCollection threads;
+    try { threads = System.Diagnostics.Process.GetProcessById((int)pid).Threads; }
+    catch (Exception e) { return new Dictionary<string, object> { {"error", e.Message} }; }
+    int seen = 0, opened = 0;
+    foreach (System.Diagnostics.ProcessThread t in threads) {
+      seen++;
+      IntPtr h = OpenThread(0x0840 /* THREAD_QUERY_LIMITED_INFORMATION | THREAD_QUERY_INFORMATION */, false, (uint)t.Id);
+      if (h == IntPtr.Zero) h = OpenThread(0x0800, false, (uint)t.Id);
+      if (h == IntPtr.Zero) continue;
+      opened++;
+      string name = null; IntPtr p;
+      if (GetThreadDescription(h, out p) >= 0 && p != IntPtr.Zero) { name = Marshal.PtrToStringUni(p); LocalFree(p); }
+      if (name != "CrRendererMain") { CloseHandle(h); continue; }
+      var d = new Dictionary<string, object> { {"tid", t.Id}, {"name", name}, {"rel", GetThreadPriority(h)} };
+      try { d["base"] = t.BasePriority; d["current"] = t.CurrentPriority; } catch (Exception e) { d["priorityError"] = e.Message; }
+      var tpt = new PPT { Version = 1 };
+      if (GetThreadInformation(h, 3 /* ThreadPowerThrottling */, ref tpt, Marshal.SizeOf(tpt))) {
+        d["throttleControl"] = tpt.ControlMask; d["throttleState"] = tpt.StateMask;
+        d["ecoQoS"] = (tpt.ControlMask & 1) != 0 ? ((tpt.StateMask & 1) != 0 ? "on" : "off") : "default";
+      } else d["throttleError"] = Marshal.GetLastWin32Error();
+      CloseHandle(h); return d;
+    }
+    return new Dictionary<string, object> { {"error", "no CrRendererMain thread"}, {"threads", seen}, {"opened", opened} };
+  }
+
   // Priority class (0x40 IDLE, 0x4000 BELOW_NORMAL, 0x20 NORMAL, 0x8000 ABOVE_NORMAL, 0x80 HIGH) and the EcoQoS state
-  // (PROCESS_POWER_THROTTLING_EXECUTION_SPEED in ControlMask and StateMask) of each process id.
-  public static List<Dictionary<string, object>> ProcInfo(long[] pids) {
+  // (PROCESS_POWER_THROTTLING_EXECUTION_SPEED in ControlMask and StateMask) of each process id; with threads, also the
+  // main thread of each process (MainThread above; the browser process has none, which its entry then says).
+  public static List<Dictionary<string, object>> ProcInfo(long[] pids) { return ProcInfo(pids, false); }
+  public static List<Dictionary<string, object>> ProcInfo(long[] pids, bool threads) {
     var list = new List<Dictionary<string, object>>();
     foreach (var pid in pids) {
       var d = new Dictionary<string, object> { {"pid", pid} };
@@ -183,7 +229,9 @@ public static class T53W {
         d["throttleControl"] = ppt.ControlMask; d["throttleState"] = ppt.StateMask;
         d["ecoQoS"] = (ppt.ControlMask & 1) != 0 ? ((ppt.StateMask & 1) != 0 ? "on" : "off") : "default";
       } else d["throttleError"] = Marshal.GetLastWin32Error();
-      CloseHandle(h); list.Add(d);
+      CloseHandle(h);
+      if (threads) d["main"] = MainThread(pid);
+      list.Add(d);
     }
     return list;
   }
@@ -191,11 +239,27 @@ public static class T53W {
 '@
 
 function Out-Json($o) { [Console]::Out.WriteLine(($o | ConvertTo-Json -Compress -Depth 6)); [Console]::Out.Flush() }
+# T-189: whole-machine CPU use and the chrome.exe share, 2 samples 1 s apart (the CPU gate of browser-run.mjs --gate)
+function Get-CpuCounter {
+  $n = [Environment]::ProcessorCount
+  $s = @(Get-Counter -Counter '\Processor(_Total)\% Processor Time', '\Process(chrome*)\% Processor Time' -SampleInterval 1 -MaxSamples 2 -ErrorAction SilentlyContinue)
+  $samples = @($s | ForEach-Object {
+    $cs = $_.CounterSamples
+    $tot = ($cs | Where-Object { $_.Path -like '*\processor(_total)\*' } | Select-Object -First 1).CookedValue
+    $chr = ($cs | Where-Object { $_.Path -like '*\process(chrome*' } | Measure-Object -Property CookedValue -Sum).Sum
+    [ordered]@{ at = $_.Timestamp.ToString('o'); total = [math]::Round([double]$tot, 1); chrome = [math]::Round([double]$chr / $n, 1)
+      chromeInstances = @($cs | Where-Object { $_.Path -like '*\process(chrome*' }).Count }
+  })
+  if (-not $samples.Count) { return [ordered]@{ error = 'no Get-Counter samples' } }
+  $avg = { param($k) ($samples | ForEach-Object { [double]$_[$k] } | Measure-Object -Average).Average }
+  [ordered]@{ total = [math]::Round((& $avg total), 1); chrome = [math]::Round((& $avg chrome), 1); logical = $n; samples = $samples }
+}
 $KEEP = [uint32]2147483651   # ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED
 
 switch ($Command) {
   'state' { Out-Json ([T53W]::State()) }
   'zorder' { Out-Json ([T53W]::ZOrder(12)) }
+  'cpucounter' { Out-Json (Get-CpuCounter) }
   'keepawake' {
     $prev = [T53W]::SetThreadExecutionState($KEEP)
     Out-Json @{ keepawake = $true; previous = $prev; pid = $PID; parent = $ParentPid }
@@ -216,8 +280,9 @@ switch ($Command) {
           'win' { [T53W]::Win([long]$req.hwnd) }
           'topmost' { [T53W]::Topmost([long]$req.hwnd, [bool]$req.on) }
           'foreground' { [T53W]::Foreground([long]$req.hwnd) }
-          'procinfo' { , ([T53W]::ProcInfo([long[]]@($req.pids))) }
+          'procinfo' { , ([T53W]::ProcInfo([long[]]@($req.pids), [bool]$req.threads)) }
           'zorder' { , ([T53W]::ZOrder([int]$req.n)) }
+          'cpucounter' { Get-CpuCounter }
           default { throw "unknown cmd $($req.cmd)" }
         }
         Out-Json @{ id = $req.id; ok = $true; result = $res }
