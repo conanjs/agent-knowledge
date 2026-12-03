@@ -1,0 +1,33 @@
+START argv=['python', '-q'] env_extra={'PYTHON_BASIC_REPL': '1'}
+RAW   b'>>> '
+TEXT  '>>> '
+
+SEND  b"x = 'text'\r"  # echo without colors?
+RAW   b"x = 'text'\r\n>>> "
+TEXT  "x = 'text'\r\n>>> "
+
+SEND  b'def double(n):\r'  # after a colon: indented?
+RAW   b'def double(n):\r\n... '
+TEXT  'def double(n):\r\n... '
+
+SEND  b'    return n * 2\r'  # body typed with its own indent
+RAW   b'    return n * 2\r\n... '
+TEXT  '    return n * 2\r\n... '
+
+SEND  b'\r'  # blank line ends the block
+RAW   b'\r\n>>> '
+TEXT  '\r\n>>> '
+
+SEND  b'double(21)\r'  # call it
+RAW   b'double(21)\r\n42\r\n>>> '
+TEXT  'double(21)\r\n42\r\n>>> '
+
+SEND  b'exit\r'  # exit without parentheses in the basic REPL
+RAW   b'exit\r\nUse exit() or Ctrl-D (i.e. EOF) to exit\r\n>>> '
+TEXT  'exit\r\nUse exit() or Ctrl-D (i.e. EOF) to exit\r\n>>> '
+
+SEND  b'exit()\r'  # exit() call
+RAW   b'exit()\r\n'
+TEXT  'exit()\r\n'
+EXIT  status=0
+

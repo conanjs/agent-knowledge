@@ -1,0 +1,172 @@
+---
+schema: deep-dive/v1
+topic: python/tooling
+status: draft
+applies-to: ["CPython 3.15.2 (official python:3.15 image, Debian 13), driven through a pty on 2026-12-04", "Python 3.13 to 3.15 documentation (Tutorial chapters 14 and 16, command line and environment, What's New) as served on 2026-12-04"]
+last-updated: 2026-12-04
+synthesized-into:
+  - { path: python/tooling/interactive-shell.md, on: 2026-12-04 }
+tags: [python, repl, pyrepl, interactive-shell, tab-completion, history, paste-mode, pythonstartup, python-basic-repl, no-color, pty]
+ranked-sources: true
+---
+
+# The Python interactive shell (PyREPL), driven through a pty
+
+## Summary
+**TL;DR:** Since 3.13 `python` with no arguments starts PyREPL, a shell written in Python (from PyPy) with multiline editing, color, F1 help, F2 history browsing and F3 paste mode, and `exit`, `quit` and `help` that work without parentheses ✅[^wn313] ✅[^tut16]. 3.14 added syntax highlighting and module-name completion after `import`; 3.15 colors completions by kind and completes names after `from … import` ✅[^wn314] ✅[^wn315]. Driven through a pty on 3.15.2, every one of these showed up in the raw terminal bytes, and `PYTHON_BASIC_REPL=1` gave back the old parser-based shell with none of them ✅[^lab].
+**Use this when:** you want to know what the default shell does with a keystroke, why pasted code behaves differently, how to switch color or the whole new shell off, where history goes, or how to test a terminal program with `pty`.
+**Depth:** the features and switches by version (3.13 to 3.15), four scripted sessions (PyREPL, basic REPL, `NO_COLOR`, `PYTHONSTARTUP`) with every keystroke and the raw bytes, two identical runs, and how to read a PyREPL screen dump.
+
+## 1. Mental model
+
+The basic REPL is a typewriter: each line you type goes to the parser when you press Enter, and the terminal does the echoing. PyREPL is a small text editor that happens to run your code: it takes over the screen, echoes and repaints every character itself (adding color), keeps the whole multi-line block as one editable buffer, and submits the buffer only when the block is complete ✅[^wn313] ✅[^lab].
+
+```text
+>>> def double(n):          ← typed; the shell repainted "def" in bold blue
+...     return n * 2        ← the 4 spaces were inserted by the shell
+...                         ← Enter on the auto-indent alone ends the block
+>>> double(21)
+42
+```
+
+## 2. Concept architecture
+
+| Version | What changed in the default shell | Source |
+|---|---|---|
+| 3.13 | New default shell from PyPy code: multiline editing with history, `help`/`exit`/`quit` without calling them, colored prompts and tracebacks, F1 help with its own history, F2 history browsing without output or prompts, F3 paste mode; `PYTHON_BASIC_REPL` turns it off | ✅[^wn313] |
+| 3.13 | New variables `PYTHON_BASIC_REPL`, `PYTHON_HISTORY`, `PYTHON_COLORS`; `PYTHONINSPECT` and `-i` use PyREPL if possible | ✅[^cmdline] |
+| 3.14 | Syntax highlighting, on unless `PYTHON_BASIC_REPL` or a variable that disables color is set; theme changeable through the experimental `_colorize.set_theme()`; completion of module names after `import` and `from … import`, but not of module attributes | ✅[^wn314] |
+| 3.15 | Tab completions colored by object kind; `PYTHON_BASIC_COMPLETER` falls back to `rlcompleter`; completion of module attributes in `from … import`; `pdb` uses the new shell for input | ✅[^wn315] ✅[^cmdline] |
+
+The Tutorial's chapter 14 still describes completion and history in terms of GNU Readline and saves history to `.python_history` in the user's directory ✅[^tut14]; chapter 16 describes the new shell, its keys and `PYTHONSTARTUP` ✅[^tut16].
+
+## 3. How it works
+
+### 3.1 Start-up
+
+With no interface option, `-i` is implied, `sys.argv[0]` is `""`, the current directory goes first on `sys.path`, and tab completion and history editing are enabled where the platform allows ✅[^cmdline]. `PYTHONSTARTUP` names a file run before the first prompt, in the namespace of the session; it can set `sys.ps1`, `sys.ps2` and `sys.__interactivehook__` ✅[^cmdline] ✅[^tut16]. With `-i` the startup file is not read ✅[^cmdline].
+
+### 3.2 Switches
+
+| Variable | Effect | Source |
+|---|---|---|
+| `PYTHON_BASIC_REPL` (any value) | Use the traditional parser-based REPL instead of PyREPL | ✅[^cmdline] |
+| `PYTHON_HISTORY` | Path of the history file (default `.python_history` in the home directory) | ✅[^cmdline] |
+| `PYTHON_COLORS` `1` / `0` | Color on / off for the interpreter only; beats `NO_COLOR`, which beats `FORCE_COLOR` | ✅[^cmdline] |
+| `NO_COLOR` | Disables all color | ✅[^cmdline] |
+| `FORCE_COLOR` | Color even when `TERM` does not suggest it | ✅[^cmdline] |
+| `TERM=dumb` | Disables color | ✅[^cmdline] |
+| `PYTHON_BASIC_COMPLETER` (3.15) | Tab completion through `rlcompleter`, without colors | ✅[^cmdline] |
+
+### 3.3 Interrupts and errors
+
+Ctrl-C at a prompt cancels the input and returns to the primary prompt; during execution it raises `KeyboardInterrupt` ✅[^tut16]. An error prints a traceback and returns to the prompt ✅[^tut16].
+
+## 4. Worked examples
+
+Four sessions, logs in `out/run1/` ✅[^lab]. `SEND` is the keystrokes, `TEXT` the output with escape codes removed (a repainted keyword appears twice there, for example `dedef`; see the lab README).
+
+### 4.1 Color (session `pyrepl`)
+
+Raw bytes for `x = 'text'  # a comment`: the string arrived wrapped in `\x1b[32m` (green), the comment in `\x1b[31m` (red); the prompt is `\x1b[1;35m>>> ` (bold magenta); `def`, `import` and `return` were repainted in `\x1b[1;34m` (bold blue), `print` in `\x1b[36m` (cyan), numbers in `\x1b[33m` (yellow) ✅[^lab]. The traceback for `1/0` colored the file name, the caret line and `ZeroDivisionError` (`\x1b[1;35m`) ✅[^lab].
+
+### 4.2 Auto-indent and blocks
+
+```text
+SEND  b'def double(n):\r'
+TEXT  'dedef double(n):\n...     '         ← continuation prompt plus 4 inserted spaces
+SEND  b'return n * 2\r'
+TEXT  'returreturn n * 2\n...     '        ← next line indented again
+SEND  b'\r'
+TEXT  '\n\r>>> '                           ← Enter on the indent alone ends the block
+SEND  b'double(21)\r'
+TEXT  'double(21)\n\r42\r\n>>> '
+```
+
+In the basic REPL the same `def double(n):` gave `... ` with no inserted spaces, and the body had to be typed with its own indent ✅[^lab].
+
+### 4.3 Completion
+
+```text
+SEND  b'import co\t\t'
+TEXT  'imporimport co\n[ not unique ]\ncode          codeop        colorsys      compression   configparser  contextvars   copyreg ...'
+SEND  b'from math import fl\t'
+TEXT  'frofrom math imporimport fl\n[ module not imported, press again to import it and propose attributes ]'
+SEND  b'\t'
+TEXT  'oor'                                 ← the line now reads: from math import floor
+SEND  b'sys.ver\t\t'
+TEXT  'sys.version\nsys.version       sys.version_info'
+```
+
+The first Tab on a non-unique prefix printed `[ not unique ]`; the second listed the candidates ✅[^lab]. For `from math import`, the first Tab asked before importing `math`, the second imported it and completed `floor` ✅[^lab].
+
+### 4.4 History, Up arrow and F2
+
+The Up arrow (`\x1bOA`) recalled `1/0` ✅[^lab]. F2 cleared the screen and printed every entry so far, inputs only, without `>>>`/`...` prompts and without outputs, then returned to the prompt ✅[^lab]. At exit, the file named by `PYTHON_HISTORY` held each entry, multi-line blocks with their original lines and the whitespace-only line that ended `double` ✅[^lab].
+
+### 4.5 F3 paste mode
+
+```text
+SEND  b'\x1bOR'                                   ← F3
+TEXT  '(paste) '
+SEND  b'def tri(n):\n    total = 0\n\n    for i in range(n):\n        total += i\n    return total\n'
+SEND  b'\x1bOR'                                   ← F3 again: the block sits in the buffer
+TEXT  '>>> def tri(n):...     total = 0... ...     for i in range(n):...'
+SEND  b'\r'                                       ← Enter runs it
+SEND  b'tri(5)\r'
+TEXT  'tri(5)\n\r10\r\n>>> '
+```
+
+The blank line inside the function did not end the block in paste mode ✅[^lab]. In normal mode a blank line ends a block (§4.2), so the same text typed line by line would have stopped at `total = 0` ⚠️ unverified (analysis, ours; not run).
+
+### 4.6 F1 help, `exit`, Ctrl-C, Ctrl-D
+
+F1 opened the `help>` utility, whose welcome text lists "F1: enter interactive help, F2: enter history browsing mode, F3: enter paste mode"; `quit` returned to `>>>` ✅[^lab]. `exit` without parentheses ended PyREPL with status 0; in the basic REPL `exit` printed `Use exit() or Ctrl-D (i.e. EOF) to exit` and `exit()` was needed ✅[^lab]. Ctrl-C printed `KeyboardInterrupt` and a new prompt; Ctrl-D on an empty line exited with status 0 ✅[^lab].
+
+### 4.7 `NO_COLOR` and `PYTHONSTARTUP`
+
+With `NO_COLOR=1` the prompt, the echoed code and the traceback carried no color codes (only `\x1b[0m` resets and cursor codes remained), while auto-indent and the rest of PyREPL stayed ✅[^lab]. With `PYTHONSTARTUP` pointing to a file that sets `sys.ps1 = 'py> '` and `GREETING = 'from PYTHONSTARTUP'`, the first prompt was `py> ` and `GREETING` printed `'from PYTHONSTARTUP'` ✅[^lab].
+
+### 4.8 Driving a shell through a pty
+
+`pty.fork()` gives the child a terminal, so `sys.stdin.isatty()` is true and PyREPL starts; `fcntl.ioctl(fd, termios.TIOCSWINSZ, …)` sets the window size ✅[^lab]. PyREPL switched the terminal to application cursor-key mode (`\x1b[?1h`), in which the Up arrow is `ESC O A` ✅[^lab]; it also sent `\x1b[?2004h`, the xterm code that turns on bracketed paste ⚠️ unverified (meaning of the code from general terminal knowledge, not from a cited page).
+
+## 5. Reference & invariants
+
+| Invariant | Source |
+|---|---|
+| PyREPL is the default since 3.13; `PYTHON_BASIC_REPL` (any value) turns it off | ✅[^wn313] ✅[^cmdline] ✅[^lab] |
+| `exit`, `quit`, `help` work without parentheses in PyREPL only | ✅[^tut16] ✅[^lab] |
+| History file: `PYTHON_HISTORY`, else `.python_history` in the home directory | ✅[^cmdline] ✅[^lab] |
+| `PYTHON_COLORS` > `NO_COLOR` > `FORCE_COLOR` | ✅[^cmdline] |
+| `PYTHONSTARTUP` runs before the first prompt, not with `-i` | ✅[^cmdline] ✅[^lab] |
+| F1 help, F2 history, F3 paste mode | ✅[^tut16] ✅[^lab] |
+
+## 6. Trade-offs, pitfalls & misconceptions
+
+| Pitfall | What happens | Source |
+|---|---|---|
+| Pasting code with blank lines inside a block without F3 | A blank line ends a block in normal mode; F3 keeps them | ✅[^lab] |
+| Typing the body's indent yourself after a colon | PyREPL already inserted 4 spaces, so you get 8 ⚠️ unverified (analysis, ours; not run) | |
+| Expecting `exit` without parentheses everywhere | Only PyREPL accepts it; the basic REPL prints a hint | ✅[^lab] |
+| Tab completion runs code | Completing a dotted expression evaluates it, which may call a `__getattr__()` | ✅[^tut14] |
+| Relying on `_colorize.set_theme()` | Experimental, no stability guarantee | ✅[^wn314] |
+| Escape codes in captured output | A script that captures PyREPL output gets repaint sequences; use `NO_COLOR`/`PYTHON_COLORS=0` or `PYTHON_BASIC_REPL` | ✅[^cmdline] ✅[^lab] |
+| Up arrow sent as `ESC [ A` by a test driver | PyREPL expects `ESC O A` after switching to application cursor keys | ✅[^lab] |
+
+## Verification status
+- Verified: 63 claims (✅) · Unverified: 3 claims (⚠️) · Last verified: 2026-12-04
+
+## References
+- Lab: `research/python/interactive-shell-2026-12-04/` — `drive_repl.py` and `run.sh`, four pty sessions run twice on 2026-12-04 in the official `python:3.15` image (CPython 3.15.2); raw keystroke and byte logs in `out/run1/` and `out/run2/`. Rank 1 (primary measurement). Backs: §1, §4, §5, §6. [^lab]
+- [The Python Tutorial, 14. Interactive Input Editing and History Substitution](https://docs.python.org/3/tutorial/interactive.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: §2, §6. [^tut14]
+- [The Python Tutorial, 16. Appendix](https://docs.python.org/3/tutorial/appendix.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: §2, §3.1, §3.3, §5. [^tut16]
+- [Command line and environment](https://docs.python.org/3/using/cmdline.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: §2, §3.1, §3.2, §5, §6. [^cmdline]
+- [What's New In Python 3.13](https://docs.python.org/3/whatsnew/3.13.html) — Python Software Foundation, 2024, retrieved 2026-12-04. Rank 1. Backs: §1, §2, §5. [^wn313]
+- [What's new in Python 3.14](https://docs.python.org/3/whatsnew/3.14.html) — Python Software Foundation, 2025, retrieved 2026-12-04. Rank 1. Backs: §2, §6. [^wn314]
+- [What's new in Python 3.15](https://docs.python.org/3/whatsnew/3.15.html) — Python Software Foundation, 2026, retrieved 2026-12-04. Rank 1. Backs: §2. [^wn315]
+
+## Related
+- `python/tooling/interactive-shell.md` — the reference synthesized from this deep dive.
+- `python/tooling/testing-debugging-and-profiling.md` — `pdb` and the other standard-library tools.
+- `python/python-lab-setup.md` — the interpreters the other docs use.

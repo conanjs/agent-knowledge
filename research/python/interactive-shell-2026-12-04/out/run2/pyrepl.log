@@ -1,0 +1,126 @@
+START argv=['python', '-q'] env_extra={}
+RAW   b'\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '>>> '
+
+SEND  b'import sys; print(sys.version.split()[0], sys.flags.ignore_environment)\r'  # version
+RAW   b'\x1b[1@i\x1b[1@m\x1b[1@p\x1b[1@o\x1b[1@r\x1b[?25l\x1b[5D\x1b[1;34mimport\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@ \x1b[1@s\x1b[1@y\x1b[1@s\x1b[1@\x1b[0m;\x1b[0m\x1b[1@ \x1b[1@p\x1b[1@r\x1b[1@i\x1b[1@n\x1b[?25l\x1b[4D\x1b[36mprint\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@\x1b[0m(\x1b[0m\x1b[1@s\x1b[1@y\x1b[1@s\x1b[1@\x1b[0m.\x1b[0m\x1b[1@v\x1b[1@e\x1b[1@r\x1b[1@s\x1b[1@i\x1b[1@o\x1b[1@n\x1b[1@\x1b[0m.\x1b[0m\x1b[1@s\x1b[1@p\x1b[1@l\x1b[1@i\x1b[1@t\x1b[1@\x1b[0m(\x1b[0m\x1b[1@\x1b[0m)\x1b[0m\x1b[1@\x1b[0m[\x1b[0m\x1b[1@\x1b[33m0\x1b[0m\x1b[1@\x1b[0m]\x1b[0m\x1b[1@\x1b[0m,\x1b[0m\x1b[1@ \x1b[1@s\x1b[1@y\x1b[1@s\x1b[1@\x1b[0m.\x1b[0m\x1b[1@f\x1b[1@l\x1b[1@a\x1b[1@g\x1b[1@s\x1b[1@\x1b[0m.\x1b[0m\x1b[1@i\x1b[1@g\x1b[1@n\x1b[1@o\x1b[1@r\x1b[1@e\x1b[1@_\x1b[1@e\x1b[1@n\x1b[1@v\x1b[1@i\x1b[1@r\x1b[1@o\x1b[1@n\x1b[1@m\x1b[1@e\x1b[1@n\x1b[1@t\x1b[1@\x1b[0m)\x1b[0m\x1b[75D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>3.15.2 0\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  'imporimport sys; prinprint(sys.version.split()[0], sys.flags.ignore_environment)\n\r3.15.2 0\r\n>>> '
+
+SEND  b"x = 'text'  # a comment\r"  # syntax highlighting of the echoed line
+RAW   b"\x1b[1@x\x1b[1@ \x1b[1@\x1b[0m=\x1b[0m\x1b[1@ \x1b[1@\x1b[32m'\x1b[0m\x1b[1@\x1b[32mt\x1b[0m\x1b[1@\x1b[32me\x1b[0m\x1b[1@\x1b[32mx\x1b[0m\x1b[1@\x1b[32mt\x1b[0m\x1b[1@\x1b[32m'\x1b[0m\x1b[1@ \x1b[1@ \x1b[1@\x1b[31m#\x1b[0m\x1b[1@\x1b[31m \x1b[0m\x1b[1@\x1b[31ma\x1b[0m\x1b[1@\x1b[31m \x1b[0m\x1b[1@\x1b[31mc\x1b[0m\x1b[1@\x1b[31mo\x1b[0m\x1b[1@\x1b[31mm\x1b[0m\x1b[1@\x1b[31mm\x1b[0m\x1b[1@\x1b[31me\x1b[0m\x1b[1@\x1b[31mn\x1b[0m\x1b[1@\x1b[31mt\x1b[0m\x1b[27D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h"
+TEXT  "x = 'text'  # a comment\n\r>>> "
+
+SEND  b'def double(n):\r'  # after a colon: is the next line indented?
+RAW   b'\x1b[1@d\x1b[1@e\x1b[?25l\x1b[2D\x1b[1;34mdef\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@ \x1b[1@\x1b[1md\x1b[0m\x1b[1@\x1b[1mo\x1b[0m\x1b[1@\x1b[1mu\x1b[0m\x1b[1@\x1b[1mb\x1b[0m\x1b[1@\x1b[1ml\x1b[0m\x1b[1@\x1b[1me\x1b[0m\x1b[1@\x1b[0m(\x1b[0m\x1b[1@n\x1b[1@\x1b[0m)\x1b[0m\x1b[1@\x1b[0m:\x1b[0m\x1b[?25l\x1b[18D\n\x1b[1;35m... \x1b[0m    \x1b[?12l\x1b[?25h'
+TEXT  'dedef double(n):\n...     '
+
+SEND  b'return n * 2\r'  # body line
+RAW   b'\x1b[1@r\x1b[1@e\x1b[1@t\x1b[1@u\x1b[1@r\x1b[?25l\x1b[5D\x1b[1;34mreturn\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@ \x1b[1@n\x1b[1@ \x1b[1@\x1b[0m*\x1b[0m\x1b[1@ \x1b[1@\x1b[33m2\x1b[0m\x1b[?25l\x1b[20D\n\x1b[1;35m... \x1b[0m    \x1b[?12l\x1b[?25h'
+TEXT  'returreturn n * 2\n...     '
+
+SEND  b'\r'  # blank line ends the block
+RAW   b'\x1b[8D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '\n\r>>> '
+
+SEND  b'double(21)\r'  # call it
+RAW   b'\x1b[1@d\x1b[1@o\x1b[1@u\x1b[1@b\x1b[1@l\x1b[1@e\x1b[1@\x1b[0m(\x1b[0m\x1b[1@\x1b[33m2\x1b[0m\x1b[1@\x1b[33m1\x1b[0m\x1b[1@\x1b[0m)\x1b[0m\x1b[14D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>42\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  'double(21)\n\r42\r\n>>> '
+
+SEND  b'1/0\r'  # a traceback
+RAW   b'\x1b[1@\x1b[33m1\x1b[0m\x1b[1@\x1b[0m/\x1b[0m\x1b[1@\x1b[33m0\x1b[0m\x1b[7D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>Traceback (most recent call last):\r\n  File \x1b[35m"<python-input-4>"\x1b[0m, line \x1b[35m1\x1b[0m, in \x1b[35m<module>\x1b[0m\r\n    \x1b[31m1\x1b[0m\x1b[1;31m/\x1b[0m\x1b[31m0\x1b[0m\r\n    \x1b[31m~\x1b[0m\x1b[1;31m^\x1b[0m\x1b[31m~\x1b[0m\r\n\x1b[1;35mZeroDivisionError\x1b[0m: \x1b[35mdivision by zero\x1b[0m\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '1/0\n\rTraceback (most recent call last):\r\n  File "<python-input-4>", line 1, in <module>\r\n    1/0\r\n    ~^~\r\nZeroDivisionError: division by zero\r\n>>> '
+
+SEND  b'import co\t\t'  # import completion
+RAW   b'\x1b[1@i\x1b[1@m\x1b[1@p\x1b[1@o\x1b[1@r\x1b[?25l\x1b[5D\x1b[1;34mimport\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@ \x1b[1@c\x1b[1@o\x1b[?25l\x1b[13D\n[ not unique ]\x1b[?12l\x1b[?25h\x1b[1D\x1b[1A\x1b[?25l\x1b[13D\x1b[1B\n\x1b[1A\x1b[36mcode\x1b[0m          \x1b[36mcodeop\x1b[0m        \x1b[36mcolorsys\x1b[0m      \x1b[36mcompression\x1b[0m   \x1b[36mconfigparser\x1b[0m  \x1b[36mcontextvars\x1b[0m   \x1b[36mcopyreg\x1b[0m       \x1b[98D\x1b[1B\x1b[36mcodecs\x1b[0m        \x1b[36mcollections\x1b[0m   \x1b[36mcompileall\x1b[0m    \x1b[36mconcurrent\x1b[0m    \x1b[36mcontextlib\x1b[0m    \x1b[36mcopy\x1b[0m                        \x1b[?12l\x1b[?25h\x1b[85D\x1b[2A'
+TEXT  'imporimport co\n[ not unique ]\ncode          codeop        colorsys      compression   configparser  contextvars   copyreg       codecs        collections   compileall    concurrent    contextlib    copy                        '
+
+SEND  b'\x03'  # Ctrl-C cancels the line
+RAW   b'\x1b[?2004l\x1b[0m\x1b[?1l\x1b>\x1b[?25l\x1b[13D\x1b[1B\x1b[K\x1b[1B\x1b[K\x1b[?12l\x1b[?25h\x1b[13C\x1b[2A\r\nKeyboardInterrupt\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '\r\nKeyboardInterrupt\r\n>>> '
+
+SEND  b'from math import fl\t'  # from-import attribute completion (3.15), first Tab
+RAW   b'\x1b[1@f\x1b[1@r\x1b[1@o\x1b[?25l\x1b[3D\x1b[1;34mfrom\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@ \x1b[1@m\x1b[1@a\x1b[1@t\x1b[1@h\x1b[1@ \x1b[1@i\x1b[1@m\x1b[1@p\x1b[1@o\x1b[1@r\x1b[?25l\x1b[5D\x1b[1;34mimport\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@ \x1b[1@f\x1b[1@l\x1b[?25l\x1b[23D\n[ module not imported, press again to import it and propose attributes ]\x1b[?12l\x1b[?25h\x1b[49D\x1b[1A'
+TEXT  'frofrom math imporimport fl\n[ module not imported, press again to import it and propose attributes ]'
+
+SEND  b'\t'  # second Tab
+RAW   b'\x1b[?25loor\x1b[26D\x1b[1B\x1b[K\x1b[?12l\x1b[?25h\x1b[26C\x1b[1A'
+TEXT  'oor'
+
+SEND  b'\x03'  # Ctrl-C
+RAW   b'\x1b[?2004l\x1b[0m\x1b[?1l\x1b>\r\nKeyboardInterrupt\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '\r\nKeyboardInterrupt\r\n>>> '
+
+SEND  b'sys.ver\t\t'  # attribute completion
+RAW   b'\x1b[1@s\x1b[1@y\x1b[1@s\x1b[1@\x1b[0m.\x1b[0m\x1b[1@v\x1b[1@e\x1b[1@r\x1b[?25lsion\x1b[?12l\x1b[?25h\x1b[?25l\x1b[15D\n\x1b[1;32msys.version\x1b[0m       sys.version_info                                                        \x1b[?12l\x1b[?25h\x1b[75D\x1b[1A'
+TEXT  'sys.version\nsys.version       sys.version_info                                                        '
+
+SEND  b'\x03'  # Ctrl-C
+RAW   b'\x1b[?2004l\x1b[0m\x1b[?1l\x1b>\x1b[?25l\x1b[15D\x1b[1B\x1b[K\x1b[?12l\x1b[?25h\x1b[15C\x1b[1A\r\nKeyboardInterrupt\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '\r\nKeyboardInterrupt\r\n>>> '
+
+SEND  b'\x1bOA'  # Up arrow (application mode) recalls the last entry
+RAW   b'\x1b[?25l\x1b[33m1\x1b[0m\x1b[0m/\x1b[0m\x1b[33m0\x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '1/0'
+
+SEND  b'\x03'  # Ctrl-C
+RAW   b'\x1b[?2004l\x1b[0m\x1b[?1l\x1b>\r\nKeyboardInterrupt\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '\r\nKeyboardInterrupt\r\n>>> '
+
+SEND  b'\x1bOR'  # F3: paste mode on
+RAW   b'\x1b[?25l\x1b[4D\x1b[1;35m(paste) \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '(paste) '
+
+SEND  b'def tri(n):\n    total = 0\n\n    for i in range(n):\n        total += i\n    return total\n'  # paste a block with a blank line inside
+RAW   b'\x1b[?25l\x1b[8D\n\n\n\n\n\n\x1b[8C\x1b[6A\x1b[1;34mdef\x1b[0m \x1b[1mtri\x1b[0m\x1b[0m(\x1b[0mn\x1b[0m):\x1b[0m\x1b[19D\x1b[1B\x1b[1;35m(paste) \x1b[0m    total \x1b[0m=\x1b[0m \x1b[33m0\x1b[0m\x1b[21D\x1b[1B\x1b[1;35m(paste) \x1b[0m\x1b[8D\x1b[1B\x1b[1;35m(paste) \x1b[0m    \x1b[1;34mfor\x1b[0m i \x1b[1;34min\x1b[0m \x1b[36mrange\x1b[0m\x1b[0m(\x1b[0mn\x1b[0m):\x1b[0m\x1b[30D\x1b[1B\x1b[1;35m(paste) \x1b[0m        total \x1b[0m+=\x1b[0m i\x1b[26D\x1b[1B\x1b[1;35m(paste) \x1b[0m    \x1b[1;34mreturn\x1b[0m total\x1b[24D\x1b[1B\x1b[1;35m(paste) \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '\n\n\n\n\n\ndef tri(n):(paste)     total = 0(paste) (paste)     for i in range(n):(paste)         total += i(paste)     return total(paste) '
+
+SEND  b'\x1bOR'  # F3: paste mode off, the block is in the buffer
+RAW   b'\x1b[?25l\x1b[8D\x1b[6A\x1b[K\x1b[1;35m>>> \x1b[0m\x1b[1;34mdef\x1b[0m \x1b[1mtri\x1b[0m\x1b[0m(\x1b[0mn\x1b[0m):\x1b[0m\x1b[15D\x1b[1B\x1b[K\x1b[1;35m... \x1b[0m    total \x1b[0m=\x1b[0m \x1b[33m0\x1b[0m\x1b[17D\x1b[1B\x1b[K\x1b[1;35m... \x1b[0m\x1b[4D\x1b[1B\x1b[K\x1b[1;35m... \x1b[0m    \x1b[1;34mfor\x1b[0m i \x1b[1;34min\x1b[0m \x1b[36mrange\x1b[0m\x1b[0m(\x1b[0mn\x1b[0m):\x1b[0m\x1b[26D\x1b[1B\x1b[K\x1b[1;35m... \x1b[0m        total \x1b[0m+=\x1b[0m i\x1b[22D\x1b[1B\x1b[K\x1b[1;35m... \x1b[0m    \x1b[1;34mreturn\x1b[0m total\x1b[20D\x1b[1B\x1b[K\x1b[1;35m... \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '>>> def tri(n):...     total = 0... ...     for i in range(n):...         total += i...     return total... '
+
+SEND  b'\r'  # Enter runs the block
+RAW   b'\x1b[4D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '\n\r>>> '
+
+SEND  b'tri(5)\r'  # call the pasted function
+RAW   b'\x1b[1@t\x1b[1@r\x1b[1@i\x1b[1@\x1b[0m(\x1b[0m\x1b[1@\x1b[33m5\x1b[0m\x1b[1@\x1b[0m)\x1b[0m\x1b[10D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>10\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  'tri(5)\n\r10\r\n>>> '
+
+SEND  b'\x1bOQ'  # F2: history browsing
+RAW   b"\x1b[?2004l\x1b[H\x1b[2J\x1b[0m\x1b[?1l\x1b>import sys; print(sys.version.split()[0], sys.flags.ignore_environment)\r\nx = 'text'  # a comment\r\ndef double(n):\r\n    return n * 2\r\n    \r\ndouble(21)\r\n1/0\r\ndef tri(n):\r\n    total = 0\r\n\r\n    for i in range(n):\r\n        total += i\r\n    return total\r\n\r\ntri(5)\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h"
+TEXT  "import sys; print(sys.version.split()[0], sys.flags.ignore_environment)\r\nx = 'text'  # a comment\r\ndef double(n):\r\n    return n * 2\r\n    \r\ndouble(21)\r\n1/0\r\ndef tri(n):\r\n    total = 0\r\n\r\n    for i in range(n):\r\n        total += i\r\n    return total\r\n\r\ntri(5)\r\n>>> "
+
+SEND  b'\x03'  # Ctrl-C
+RAW   b'\x1b[?2004l\x1b[0m\x1b[?1l\x1b>\r\nKeyboardInterrupt\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '\r\nKeyboardInterrupt\r\n>>> '
+
+SEND  b'\x1bOP'  # F1: help browser
+RAW   b'\x1b[?2004l\x1b[0m\x1b[?1l\x1b>Welcome to Python 3.15\'s help utility! If this is your first time using\r\nPython, you should definitely check out the tutorial at\r\nhttps://docs.python.org/3.15/tutorial/.\r\n\r\nEnter the name of any module, keyword, or topic to get help on writing\r\nPython programs and using Python modules.  To get a list of available\r\nmodules, keywords, symbols, or topics, enter "modules", "keywords",\r\n"symbols", or "topics".\r\n\r\nYou can use the following keyboard shortcuts at the main interpreter prompt.\r\nF1: enter interactive help, F2: enter history browsing mode, F3: enter paste\r\nmode (press again to exit).\r\n\r\nEach module also comes with a one-line summary of what it does; to list\r\nthe modules whose name or summary contain a given string such as "spam",\r\nenter "modules spam".\r\n\r\nTo quit this help utility and return to the interpreter,\r\nenter "q", "quit" or "exit".\r\n\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35mhelp> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  'Welcome to Python 3.15\'s help utility! If this is your first time using\r\nPython, you should definitely check out the tutorial at\r\nhttps://docs.python.org/3.15/tutorial/.\r\n\r\nEnter the name of any module, keyword, or topic to get help on writing\r\nPython programs and using Python modules.  To get a list of available\r\nmodules, keywords, symbols, or topics, enter "modules", "keywords",\r\n"symbols", or "topics".\r\n\r\nYou can use the following keyboard shortcuts at the main interpreter prompt.\r\nF1: enter interactive help, F2: enter history browsing mode, F3: enter paste\r\nmode (press again to exit).\r\n\r\nEach module also comes with a one-line summary of what it does; to list\r\nthe modules whose name or summary contain a given string such as "spam",\r\nenter "modules spam".\r\n\r\nTo quit this help utility and return to the interpreter,\r\nenter "q", "quit" or "exit".\r\n\r\nhelp> '
+
+SEND  b'quit\r'  # leave help
+RAW   b'\x1b[1@q\x1b[1@u\x1b[1@i\x1b[?25l\x1b[3D\x1b[36mquit\x1b[0m\x1b[?12l\x1b[?25h\x1b[10D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>\r\nYou are now leaving help and returning to the Python interpreter.\r\nIf you want to ask for help on a particular object directly from the\r\ninterpreter, you can type "help(object)".  Executing "help(\'string\')"\r\nhas the same effect as typing a particular string at the help> prompt.\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  'quiquit\n\r\r\nYou are now leaving help and returning to the Python interpreter.\r\nIf you want to ask for help on a particular object directly from the\r\ninterpreter, you can type "help(object)".  Executing "help(\'string\')"\r\nhas the same effect as typing a particular string at the help> prompt.\r\n>>> '
+
+SEND  b'exit\r'  # exit without parentheses
+RAW   b'\x1b[1@e\x1b[1@x\x1b[1@i\x1b[?25l\x1b[3D\x1b[36mexit\x1b[0m\x1b[?12l\x1b[?25h\x1b[8D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>'
+TEXT  'exiexit\n\r'
+EXIT  status=0
+
+HISTORY FILE /tmp/home/hist:
+import sys; print(sys.version.split()[0], sys.flags.ignore_environment)
+x = 'text'  # a comment
+def double(n):
+    return n * 2
+    
+double(21)
+1/0
+def tri(n):
+    total = 0
+
+    for i in range(n):
+        total += i
+    return total
+
+tri(5)
+
