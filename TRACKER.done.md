@@ -4,6 +4,20 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-160 Python on Windows: os.process_cpu_count() ignores CPU affinity in 3.15.2
+- status: done
+- priority: low
+- next: Confirm in the CPython source and record it.
+- from: 2026-12-03
+- closed: 2026-12-03 · Commit e83cd0a: Lib/os.py makes process_cpu_count an alias of cpu_count where sched_getaffinity is missing (Windows); cpu_count uses GetActiveProcessorCount(ALL_PROCESSOR_GROUPS). Native probe: 12 under masks 0xf/0xff/0x3 on both builds, executors 16 threads/12 processes; -X cpu_count=5 gives 5; Linux container --cpuset-cpus=0-3 gives 4. Recorded in lab deep dive 4.13 and threads-processes-and-the-gil.md
+
+### T-158 Python KB: re-synthesize the catalogs flagged DD-4 after the Windows runs
+- status: done
+- priority: normal
+- next: modules-packaging-and-projects.md: PY-D1, PY-D8, PY-D10; synchronization-primitives.md and concurrency-and-synchronization.md: BoundedSemaphore and signals on Windows, plus the load caveat; a date bump for idioms-and-style.md, functions-and-api-design.md, errors-and-exceptions.md and type-hints.md
+- from: 2026-12-03
+- closed: 2026-12-03 · Commit e83cd0a on kb/w1-python: seven catalogs re-synthesized (PY-D1/D8/D10 Windows lines; BoundedSemaphore, signals, load caveat, Manager ratios in the two sync catalogs; Windows Scope line in idioms, functions, errors, type-hints); synthesized-into dates 2026-12-03; validator shows no python/ warnings
+
 ### T-19 dotnet: run the Windows-only checks
 - status: done
 - priority: low
