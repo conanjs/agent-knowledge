@@ -1,0 +1,27 @@
+### 2026-11-30T18:26:48Z host uptime: 15.64 15.37 14.23
+### cmd: go run .   extra docker args: 
+### go version go1.27.4 linux/arm64; go line: go 1.27.4
+== 1. What a default Go client offers (seen by the server's GetConfigForClient)
+default client, default server:                TLS 1.3, TLS_AES_128_GCM_SHA256, X25519MLKEM768
+offered versions: [TLS 1.3 TLS 1.2]
+offered key exchanges (SupportedCurves): [X25519MLKEM768 SecP256r1MLKEM768 SecP384r1MLKEM1024 X25519 CurveP256 CurveP384 CurveP521]
+offered cipher suites (13): [TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA TLS_AES_128_GCM_SHA256 TLS_AES_256_GCM_SHA384 TLS_CHACHA20_POLY1305_SHA256]
+== 2. Minimum versions and legacy suites
+client MaxVersion TLS 1.1 vs default server:   client err: tls: no supported versions satisfy MinVersion and MaxVersion | server err: EOF
+client TLS 1.0-1.1 only vs default server:     client err: remote error: tls: protocol version not supported | server err: tls: client offered only unsupported versions: [302 301]
+same client vs server MinVersion TLS 1.0:      TLS 1.1, TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA, X25519
+client MinVersion TLS 1.0 (default server):    TLS 1.3, TLS_AES_128_GCM_SHA256, X25519MLKEM768
+client MaxVersion TLS 1.2:                     TLS 1.2, TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256, X25519
+server MinVersion TLS 1.3, client max TLS 1.2: client err: remote error: tls: protocol version not supported | server err: tls: client offered only unsupported versions: [303]
+RSA-key-exchange-only client, TLS 1.2:         client err: remote error: tls: handshake failure | server err: tls: no cipher suite supported by both client and server; client offered: [9c]
+== 3. Config.CipherSuites does not apply to TLS 1.3
+server CipherSuites=[ECDHE_ECDSA_AES_256_GCM]: TLS 1.3, TLS_AES_128_GCM_SHA256, X25519MLKEM768
+same server, client max TLS 1.2:               TLS 1.2, TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384, X25519
+== 4. CurvePreferences
+client CurvePreferences=[X25519]:              TLS 1.3, TLS_AES_128_GCM_SHA256, X25519
+both sides CurvePreferences=[MLKEM1024]:       TLS 1.3, TLS_AES_128_GCM_SHA256, MLKEM1024
+client [MLKEM1024], default server:            client err: remote error: tls: handshake failure | server err: tls: no key exchanges supported by both client and server
+== 5. Session resumption
+no ClientSessionCache:   DidResume on connections 1 and 2: [false false]
+with ClientSessionCache: DidResume on connections 1 and 2: [false true]
+### exit status: 0

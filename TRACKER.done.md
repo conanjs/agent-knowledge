@@ -278,6 +278,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
 - closed: 2026-12-03 · Lab run 2026-12-03 in research/nestjs/reliability-lab-2026-12-03/: @nestjs/locks 0.0.6, @nestjs/idempotency 0.0.4 and @nestjs/outbox 0.1.4 as two instances in node:24.22.1-bookworm-slim containers against postgres:18.3 and redis:8.12.0; docs-only rows replaced with the counts in nestjs/concurrency/choosing-a-concurrency-guard.md and replicas-and-scheduled-jobs.md; learning-path.md coverage, concurrency/index.md and best-practices.md NB-24 updated
 - note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
+### T-165 Go: commit the first lab's Go programs and outputs from the Mac
+- status: done
+- priority: normal
+- next: G5 and the F10 lint.go, from the PR #51 review.
+- from: 2026-12-03
+- closed: 2026-12-03 · Committed the first Go lab under research/go/lab-2026-11/ (programs, scripts, outputs; 13 [^lab] footnotes point there). F10: the original file re-run 2026-12-03 with the same image digest and tools gives 4 issues by default and 6 with uniq-by-line false; both staticcheck findings sit on the ineffassign line
 
 ### T-19 dotnet: run the Windows-only checks
 - status: done

@@ -1,0 +1,18 @@
+# run 1
+GET                                      attempts at server=3 waits=[1ms 27ms] elapsed=48ms -> 200 ok, body "qty=2"
+PUT with a body                          attempts at server=3 waits=[7ms 30ms] elapsed=42ms -> 200 ok, body "qty=2"
+POST, no Idempotency-Key                 attempts at server=1 waits=[] elapsed=1ms -> 503 busy
+POST with Idempotency-Key                attempts at server=3 waits=[11ms 0s] elapsed=16ms -> 200 ok, body "qty=2"
+GET, server stays down, 60 ms deadline   attempts at server=3 waits=[4ms 27ms] elapsed=40ms -> error: giving up after 3 attempts: next wait 65ms passes the deadline: context deadline exceeded (errors.Is DeadlineExceeded: true)
+# run 2
+GET                                      attempts at server=3 waits=[3ms 37ms] elapsed=50ms -> 200 ok, body "qty=2"
+PUT with a body                          attempts at server=3 waits=[14ms 29ms] elapsed=52ms -> 200 ok, body "qty=2"
+POST, no Idempotency-Key                 attempts at server=1 waits=[] elapsed=1ms -> 503 busy
+POST with Idempotency-Key                attempts at server=3 waits=[6ms 39ms] elapsed=55ms -> 200 ok, body "qty=2"
+GET, server stays down, 60 ms deadline   attempts at server=3 waits=[16ms 24ms] elapsed=58ms -> error: giving up after 3 attempts: next wait 61ms passes the deadline: context deadline exceeded (errors.Is DeadlineExceeded: true)
+# run 3
+GET                                      attempts at server=3 waits=[11ms 37ms] elapsed=69ms -> 200 ok, body "qty=2"
+PUT with a body                          attempts at server=3 waits=[6ms 22ms] elapsed=29ms -> 200 ok, body "qty=2"
+POST, no Idempotency-Key                 attempts at server=1 waits=[] elapsed=1ms -> 503 busy
+POST with Idempotency-Key                attempts at server=3 waits=[12ms 29ms] elapsed=74ms -> 200 ok, body "qty=2"
+GET, server stays down, 60 ms deadline   attempts at server=3 waits=[16ms 38ms] elapsed=57ms -> error: giving up after 3 attempts: next wait 4ms passes the deadline: context deadline exceeded (errors.Is DeadlineExceeded: true)

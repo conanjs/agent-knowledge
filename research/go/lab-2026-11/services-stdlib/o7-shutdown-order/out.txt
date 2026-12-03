@@ -1,0 +1,33 @@
+# run 1
+A: db.Close, then srv.Shutdown
+    60 ms  db.Close: <nil>
+   210 ms  handler: query failed: sql: database is closed
+   210 ms  srv.Shutdown: <nil>
+   210 ms  client got: 500 "internal error\n"
+B: srv.Shutdown, then db.Close
+   210 ms  srv.Shutdown: <nil>
+   210 ms  db.Close: <nil>
+   210 ms  client got: 200 "order total 42"
+docker exit 0
+# run 2
+A: db.Close, then srv.Shutdown
+    50 ms  db.Close: <nil>
+   200 ms  handler: query failed: sql: database is closed
+   330 ms  srv.Shutdown: <nil>
+   330 ms  client got: 500 "internal error\n"
+B: srv.Shutdown, then db.Close
+   350 ms  srv.Shutdown: <nil>
+   350 ms  db.Close: <nil>
+   350 ms  client got: 200 "order total 42"
+docker exit 0
+# run 3
+A: db.Close, then srv.Shutdown
+    50 ms  db.Close: <nil>
+   210 ms  handler: query failed: sql: database is closed
+   330 ms  srv.Shutdown: <nil>
+   330 ms  client got: 500 "internal error\n"
+B: srv.Shutdown, then db.Close
+   340 ms  srv.Shutdown: <nil>
+   340 ms  db.Close: <nil>
+   340 ms  client got: 200 "order total 42"
+docker exit 0

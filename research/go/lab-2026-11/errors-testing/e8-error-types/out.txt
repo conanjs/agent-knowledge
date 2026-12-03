@@ -1,0 +1,51 @@
+## host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack); image golang:1.27.4 (golang@sha256:205c7636d74e0ffbe3d007162df7d74f859f5a8c8322dfb9f907977686c126cf)
+## date: 2026-12-01T00:32:04Z  load: 16.32 14.75 10.40
+## mode: offline
+$ go version
+go version go1.27.4 linux/arm64
+[exit 0]
+$ cat go.mod
+module lab
+
+go 1.27.4
+[exit 0]
+$ go run .
+no Unwrap:   errors.Is(err, fs.ErrNotExist) = false
+with Unwrap: errors.Is(err, fs.ErrNotExist) = true
+value receiver, error holds *RangeError: errors.As(err, &val) = false
+value receiver, error holds RangeError:  errors.As(err, &ptr) = false
+result type *QuotaError, no quota problem: err != nil is true (*main.QuotaError)
+pointer receiver: errors.AsType[*QuotaError] = quota: 12 of 10 used true
+[exit 0]
+$ go vet .
+[exit 0]
+$ staticcheck .
+main.go:72:83: this comparison is always true (SA4023)
+	main.go:71:18: the lhs of the comparison gets its value from here and has a concrete type
+[exit 1]
+$ go vet ./ptr
+ptr/ptr.go:15:9: second argument to errors.As must be a non-nil pointer to either a type that implements error, or to any interface type
+[exit 1]
+$ go test ./ptr
+# lab/ptr
+# [lab/ptr]
+ptr/ptr.go:15:9: second argument to errors.As must be a non-nil pointer to either a type that implements error, or to any interface type
+FAIL	lab/ptr [build failed]
+FAIL
+[exit 1]
+$ go build ./astype
+# lab/astype
+astype/astype.go:14:25: QuotaError does not satisfy error (method Error has pointer receiver)
+[exit 1]
+$ go tool vet help errorsas | head -12
+errorsas: report passing non-pointer or non-error values to errors.As
+
+The errorsas analyzer reports calls to errors.As where the type
+of the second argument is not a pointer to a type implementing error.
+For example:
+
+	var unwrappedErr net.DNSError
+	errors.As(err, unwrappedErr) // should use &unwrappedErr, DNSError.Error has a pointer receiver
+
+[exit 0]
+## docker exit: 0

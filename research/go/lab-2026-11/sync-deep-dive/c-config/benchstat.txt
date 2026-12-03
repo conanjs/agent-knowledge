@@ -1,0 +1,55 @@
+goos: linux
+goarch: arm64
+pkg: lab
+              │ atomic-pointer │                  rwmutex                  │                    mutex                    │
+              │     sec/op     │     sec/op      vs base                   │     sec/op      vs base                     │
+ConfigRead       0.6518n ±  3%    8.4100n ±  6%   +1190.27% (p=0.000 n=10)   11.4250n ±  7%   +1652.84% (p=0.000 n=10)
+ConfigRead-2     0.3402n ± 10%   26.3250n ±  4%   +7636.96% (p=0.000 n=10)   30.3750n ±  2%   +8827.26% (p=0.000 n=10)
+ConfigRead-4     0.1899n ± 14%   37.4900n ±  5%  +19636.77% (p=0.000 n=10)   39.5900n ±  5%  +20742.33% (p=0.000 n=10)
+ConfigRead-8     0.1649n ±  6%   52.7650n ± 44%  +31898.18% (p=0.000 n=10)   48.9000n ± 15%  +29554.34% (p=0.000 n=10)
+ConfigWrite       34.12n ± 21%     17.12n ±  4%     -49.82% (p=0.000 n=10)
+ConfigWrite-2     32.69n ±  7%     17.41n ±  9%     -46.75% (p=0.000 n=10)
+ConfigWrite-4     67.42n ±  5%     17.41n ±  3%     -74.18% (p=0.000 n=10)
+ConfigWrite-8     75.29n ±  8%     17.24n ±  2%     -77.10% (p=0.000 n=10)
+geomean           3.753n           21.09n          +462.06%                    28.63n         +9816.85%                ¹
+¹ benchmark set differs from baseline; geomeans may not be comparable
+
+             │ atomic-pointer │                rwmutex                │                  mutex                  │
+             │     swaps      │    swaps      vs base                 │     swaps      vs base                  │
+ConfigRead        9.000 ± 22%    8.000 ± 12%   -11.11% (p=0.002 n=10)    12.000 ± 25%    +33.33% (p=0.028 n=10)
+ConfigRead-2      12.00 ± 17%    13.00 ± 23%         ~ (p=0.570 n=10)    114.00 ± 15%   +850.00% (p=0.000 n=10)
+ConfigRead-4      9.000 ± 11%   15.500 ± 42%   +72.22% (p=0.000 n=10)   119.500 ± 57%  +1227.78% (p=0.000 n=10)
+ConfigRead-8      10.00 ± 20%    21.00 ± 19%  +110.00% (p=0.000 n=10)    324.50 ± 46%  +3145.00% (p=0.000 n=10)
+geomean           9.929          13.56         +36.61%                    85.34         +759.51%
+
+              │ atomic-pointer │                 rwmutex                 │                 mutex                 │
+              │      B/op      │    B/op     vs base                     │    B/op     vs base                   │
+ConfigRead        0.000 ± 0%     0.000 ± 0%         ~ (p=1.000 n=10) ¹     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+ConfigRead-2      0.000 ± 0%     0.000 ± 0%         ~ (p=1.000 n=10) ¹     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+ConfigRead-4      0.000 ± 0%     0.000 ± 0%         ~ (p=1.000 n=10) ¹     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+ConfigRead-8      0.000 ± 0%     0.000 ± 0%         ~ (p=1.000 n=10) ¹     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+ConfigWrite       64.00 ± 0%      0.00 ± 0%  -100.00% (p=0.000 n=10)
+ConfigWrite-2     64.00 ± 0%      0.00 ± 0%  -100.00% (p=0.000 n=10)
+ConfigWrite-4     64.00 ± 0%      0.00 ± 0%  -100.00% (p=0.000 n=10)
+ConfigWrite-8     64.00 ± 0%      0.00 ± 0%  -100.00% (p=0.000 n=10)
+geomean                      ²               ?                       ² ³               +0.00%                ⁴ ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+³ ratios must be >0 to compute geomean
+⁴ benchmark set differs from baseline; geomeans may not be comparable
+
+              │ atomic-pointer │                 rwmutex                 │                 mutex                 │
+              │   allocs/op    │ allocs/op   vs base                     │ allocs/op   vs base                   │
+ConfigRead        0.000 ± 0%     0.000 ± 0%         ~ (p=1.000 n=10) ¹     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+ConfigRead-2      0.000 ± 0%     0.000 ± 0%         ~ (p=1.000 n=10) ¹     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+ConfigRead-4      0.000 ± 0%     0.000 ± 0%         ~ (p=1.000 n=10) ¹     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+ConfigRead-8      0.000 ± 0%     0.000 ± 0%         ~ (p=1.000 n=10) ¹     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+ConfigWrite       1.000 ± 0%     0.000 ± 0%  -100.00% (p=0.000 n=10)
+ConfigWrite-2     1.000 ± 0%     0.000 ± 0%  -100.00% (p=0.000 n=10)
+ConfigWrite-4     1.000 ± 0%     0.000 ± 0%  -100.00% (p=0.000 n=10)
+ConfigWrite-8     1.000 ± 0%     0.000 ± 0%  -100.00% (p=0.000 n=10)
+geomean                      ²               ?                       ² ³               +0.00%                ⁴ ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+³ ratios must be >0 to compute geomean
+⁴ benchmark set differs from baseline; geomeans may not be comparable

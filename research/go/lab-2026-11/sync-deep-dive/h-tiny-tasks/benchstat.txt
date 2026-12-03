@@ -1,0 +1,28 @@
+goos: linux
+goarch: arm64
+pkg: lab
+        │ sequential  │           goroutine-per-task            │            errgroup-setlimit            │              worker-pool              │        worker-pool-batched         │
+        │   sec/op    │    sec/op      vs base                  │    sec/op      vs base                  │    sec/op     vs base                 │   sec/op     vs base               │
+Tasks     63.75µ ± 1%   2786.25µ ± 4%  +4270.63% (p=0.000 n=10)   2506.31µ ± 3%  +3831.50% (p=0.000 n=10)   327.84µ ± 4%  +414.26% (p=0.000 n=10)   67.57µ ± 1%  +6.00% (p=0.000 n=10)
+Tasks-8   63.31µ ± 3%   2495.35µ ± 6%  +3841.61% (p=0.000 n=10)   2705.86µ ± 4%  +4174.12% (p=0.000 n=10)   370.20µ ± 3%  +484.76% (p=0.000 n=10)   65.43µ ± 2%  +3.35% (p=0.001 n=10)
+geomean   63.53µ          2.637m       +4050.58%                    2.604m       +3999.23%                   348.4µ       +448.38%                  66.49µ       +4.67%
+
+        │ sequential  │           goroutine-per-task            │            errgroup-setlimit            │              worker-pool              │        worker-pool-batched         │
+        │  sec/task   │   sec/task     vs base                  │   sec/task     vs base                  │   sec/task    vs base                 │  sec/task    vs base               │
+Tasks     6.375n ± 1%   278.600n ± 4%  +4270.20% (p=0.000 n=10)   250.600n ± 3%  +3830.98% (p=0.000 n=10)   32.785n ± 4%  +414.27% (p=0.000 n=10)   6.757n ± 1%  +5.99% (p=0.000 n=10)
+Tasks-8   6.330n ± 3%   249.550n ± 6%  +3842.03% (p=0.000 n=10)   270.550n ± 4%  +4173.75% (p=0.000 n=10)   37.020n ± 3%  +484.79% (p=0.000 n=10)   6.543n ± 2%  +3.36% (p=0.001 n=10)
+geomean   6.353n          263.7n       +4050.59%                    260.4n       +3998.79%                   34.84n       +448.40%                  6.649n       +4.67%
+
+        │   sequential   │        goroutine-per-task        │        errgroup-setlimit         │          worker-pool           │      worker-pool-batched       │
+        │      B/op      │      B/op       vs base          │      B/op       vs base          │     B/op      vs base          │     B/op      vs base          │
+Tasks         0.0 ± 0%      480016.0 ± 0%  ? (p=0.000 n=10)    480176.0 ± 0%  ? (p=0.000 n=10)    2376.0 ± 0%  ? (p=0.000 n=10)     712.0 ± 0%  ? (p=0.000 n=10)
+Tasks-8   0.000Ki ± 0%     468.917Ki ± 0%  ? (p=0.000 n=10)   468.925Ki ± 0%  ? (p=0.000 n=10)   2.657Ki ± 0%  ? (p=0.000 n=10)   1.023Ki ± 0%  ? (p=0.000 n=10)
+geomean                ¹     468.8Ki       ?                    468.9Ki       ?                  2.483Ki       ?                    863.8       ?
+¹ summaries must be >0 to compute geomean
+
+        │  sequential  │        goroutine-per-task        │        errgroup-setlimit         │         worker-pool          │     worker-pool-batched      │
+        │  allocs/op   │   allocs/op     vs base          │   allocs/op     vs base          │ allocs/op   vs base          │ allocs/op   vs base          │
+Tasks     0.000 ± 0%     20001.000 ± 0%  ? (p=0.000 n=10)   20002.000 ± 0%  ? (p=0.000 n=10)   5.000 ± 0%  ? (p=0.000 n=10)   5.000 ± 0%  ? (p=0.000 n=10)
+Tasks-8    0.00 ± 0%      20001.00 ± 0%  ? (p=0.000 n=10)    20002.00 ± 0%  ? (p=0.000 n=10)   19.00 ± 0%  ? (p=0.000 n=10)   19.00 ± 0%  ? (p=0.000 n=10)
+geomean              ¹      20.00k       ?                     20.00k       ?                  9.747       ?                  9.747       ?
+¹ summaries must be >0 to compute geomean

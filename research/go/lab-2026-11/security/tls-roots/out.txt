@@ -1,0 +1,17 @@
+### 2026-11-30T18:30:43Z host uptime: 14.55 14.38 14.07
+### cmd: cp /etc/ssl/certs/ISRG_Root_X1.pem /root/root.pem && go build -o /root/plain . && go build -tags fallback -o /root/withfallback . && echo "--- 1. CA bundle present, plain build" && /root/plain /root/root.pem && rm -rf /etc/ssl/certs && echo "--- 2. CA bundle removed, plain build" && /root/plain /root/root.pem; echo "--- 3. CA bundle removed, build with x509roots/fallback" && /root/withfallback /root/root.pem; echo "--- binary sizes (bytes)"; stat -c "%s %n" /root/plain /root/withfallback   extra docker args: 
+### go version go1.27.4 linux/arm64; go line: go 1.27.4
+go: downloading golang.org/x/crypto/x509roots/fallback v0.0.0-20261123192653-4dc4fb521066
+--- 1. CA bundle present, plain build
+SystemCertPool: 153 certificates, err=<nil>
+verify "ISRG Root X1" with default roots: err=<nil>
+--- 2. CA bundle removed, plain build
+SystemCertPool: 0 certificates, err=<nil>
+verify "ISRG Root X1" with default roots: err=x509: certificate signed by unknown authority
+--- 3. CA bundle removed, build with x509roots/fallback
+SystemCertPool: 111 certificates, err=<nil>
+verify "ISRG Root X1" with default roots: err=<nil>
+--- binary sizes (bytes)
+4799510 /root/plain
+4934068 /root/withfallback
+### exit status: 0

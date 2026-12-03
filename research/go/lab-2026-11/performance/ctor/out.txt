@@ -1,0 +1,25 @@
+$ go vet . && go run . && go build -gcflags=-m -o /dev/null . 2>&1 | grep -E "Point|inlin" | grep -v "func literal"
+go1.27.4 arm64
+NewPoint (inlined), pointer used locally                   allocs/op 0
+NewPointNoInline, pointer used locally                     allocs/op 1
+MakePoint (value, not inlined), used locally               allocs/op 0
+NewPoint (inlined), pointer stored in a global             allocs/op 1
+./main.go:12:6: can inline NewPoint
+./main.go:24:6: can inline (*Point).Norm2
+./main.go:38:50: can inline main.func1
+./main.go:39:48: can inline main.func2
+./main.go:40:54: can inline main.func3
+./main.go:41:56: can inline main.func4
+./main.go:33:12: inlining call to fmt.Printf
+./main.go:38:75: inlining call to NewPoint
+./main.go:38:102: inlining call to (*Point).Norm2
+./main.go:39:108: inlining call to (*Point).Norm2
+./main.go:40:115: inlining call to (*Point).Norm2
+./main.go:41:81: inlining call to NewPoint
+./main.go:37:29: inlining call to runtime.Version
+./main.go:37:13: inlining call to fmt.Println
+./main.go:12:48: &Point{...} escapes to heap
+./main.go:17:56: &Point{...} escapes to heap
+./main.go:38:75: &Point{...} does not escape
+./main.go:41:81: &Point{...} escapes to heap
+

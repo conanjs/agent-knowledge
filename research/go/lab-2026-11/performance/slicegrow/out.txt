@@ -1,0 +1,30 @@
+$ go vet . && go run .
+go1.27.4 arm64
+n = 1000 ([]int, 8 bytes per element)
+append to nil slice                allocs/call    9  bytes/call      25179  final len 1000 cap 1280
+make([]int, 0, n) then append      allocs/call    1  bytes/call       8192  final len 1000 cap 1000
+make([]int, n) then s[i] = v       allocs/call    1  bytes/call       8192  final len 1000 cap 1000
+append n more to len n, cap n      allocs/call    2  bytes/call      30720  final len 2000 cap 2304
+slices.Grow(s, n) then append      allocs/call    1  bytes/call      21760  final len 2000 cap 2720
+n = 1000000 ([]int, 8 bytes per element)
+append to nil slice                allocs/call   35  bytes/call   41678692  final len 1000000 cap 1055744
+make([]int, 0, n) then append      allocs/call    1  bytes/call    8003628  final len 1000000 cap 1000000
+make([]int, n) then s[i] = v       allocs/call    1  bytes/call    8003623  final len 1000000 cap 1000000
+append n more to len n, cap n      allocs/call    4  bytes/call   57704538  final len 2000000 cap 2444288
+slices.Grow(s, n) then append      allocs/call    1  bytes/call   19546145  final len 2000000 cap 2443264
+
+$ go build -gcflags=all=-d=variablemakehash=n -o app-nostack . >/dev/null 2>&1; ./app-nostack; rm -f app-nostack
+go1.27.4 arm64
+n = 1000 ([]int, 8 bytes per element)
+append to nil slice                allocs/call   12  bytes/call      25208  final len 1000 cap 1280
+make([]int, 0, n) then append      allocs/call    1  bytes/call       8192  final len 1000 cap 1000
+make([]int, n) then s[i] = v       allocs/call    1  bytes/call       8192  final len 1000 cap 1000
+append n more to len n, cap n      allocs/call    2  bytes/call      30749  final len 2000 cap 2304
+slices.Grow(s, n) then append      allocs/call    1  bytes/call      21760  final len 2000 cap 2720
+n = 1000000 ([]int, 8 bytes per element)
+append to nil slice                allocs/call   38  bytes/call   41678454  final len 1000000 cap 1055744
+make([]int, 0, n) then append      allocs/call    1  bytes/call    8003623  final len 1000000 cap 1000000
+make([]int, n) then s[i] = v       allocs/call    1  bytes/call    8003656  final len 1000000 cap 1000000
+append n more to len n, cap n      allocs/call    4  bytes/call   57704556  final len 2000000 cap 2444288
+slices.Grow(s, n) then append      allocs/call    1  bytes/call   19546128  final len 2000000 cap 2443264
+

@@ -1,0 +1,20 @@
+# host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack), image golang:1.27.4
+# date: 2026-12-01 01:31:43 +0700
+# uptime before:  1:31  up 2 days, 16:27, 1 user, load averages: 12.98 14.07 13.98
+$ go version; grep "^go " go.mod; go run .
+go version go1.27.4 linux/arm64
+go 1.27.4
+go1.27.4
+goroutine 19 [sync.Mutex.Lock]:               first non-runtime frame: sync.(*Mutex).Lock(...)
+goroutine 20 [sync.RWMutex.RLock]:            first non-runtime frame: sync.runtime_SemacquireRWMutexR(0x0?, 0x0?, 0x0?)
+goroutine 21 [sync.RWMutex.Lock]:             first non-runtime frame: sync.runtime_SemacquireRWMutex(0x0?, 0x0?, 0x0?)
+goroutine 22 [sync.WaitGroup.Wait]:           first non-runtime frame: sync.runtime_SemacquireWaitGroup(0x0?, 0x0?)
+goroutine 23 [sync.Cond.Wait]:                first non-runtime frame: sync.runtime_notifyListWait(0x39caf28a8090, 0x0)
+goroutine 24 [chan send]:                     first non-runtime frame: main.main.func6()
+goroutine 25 [chan receive]:                  first non-runtime frame: main.main.func7()
+goroutine 26 [select]:                        first non-runtime frame: main.main.func8()
+goroutine 27 [chan receive (nil chan)]:       first non-runtime frame: main.main.func9()
+goroutine 28 [select (no cases)]:             first non-runtime frame: main.main.func10()
+goroutine 29 [sleep]:                         first non-runtime frame: time.Sleep(0x34630b8a000)
+goroutine 33 [sync.Mutex.Lock]:               first non-runtime frame: sync.(*Mutex).Lock(...)
+# uptime after:  1:31  up 2 days, 16:27, 1 user, load averages: 12.98 14.07 13.98

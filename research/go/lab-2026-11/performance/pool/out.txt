@@ -1,0 +1,14 @@
+$ go vet . && go run . && go run . 2>&1 | tail -2 && go run . 2>&1 | tail -2
+go1.27.4 arm64 GOMAXPROCS 8 160,000 renders of about 16 KiB
+new buffer       GC cycles  419  allocated   7500.1 MiB  mallocs  321249
+pool *Buffer     GC cycles    0  allocated      0.5 MiB  mallocs     144
+pool []byte      GC cycles    1  allocated      4.1 MiB  mallocs  160065
+pool *[]byte     GC cycles    0  allocated      0.4 MiB  mallocs      51
+second user's output without Reset: "token=alice-secret;user=bob"
+pool no size cap  allocated     32 MiB, buffers created   8, kept after one GC 8 (8 over 64 KiB) holding  32768 KiB
+pool cap 64 KiB   allocated   1281 MiB, buffers created 324, kept after one GC 1 (0 over 64 KiB) holding      4 KiB
+pool no size cap  allocated     32 MiB, buffers created   8, kept after one GC 6 (6 over 64 KiB) holding  24576 KiB
+pool cap 64 KiB   allocated   1281 MiB, buffers created 323, kept after one GC 1 (0 over 64 KiB) holding      4 KiB
+pool no size cap  allocated     32 MiB, buffers created   8, kept after one GC 6 (6 over 64 KiB) holding  24576 KiB
+pool cap 64 KiB   allocated   1281 MiB, buffers created 324, kept after one GC 1 (0 over 64 KiB) holding      4 KiB
+

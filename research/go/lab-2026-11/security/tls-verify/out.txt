@@ -1,0 +1,22 @@
+### 2026-11-30T18:28:50Z host uptime: 13.08 14.90 14.23
+### cmd: go build -o /root/app . && echo "--- run 1: Debian image with ca-certificates" && /root/app && rm -rf /etc/ssl/certs /etc/ssl/certs/ca-certificates.crt && echo "--- run 2: after rm -rf /etc/ssl/certs (no CA bundle, like a scratch image)" && /root/app   extra docker args: 
+### go version go1.27.4 linux/arm64; go line: go 1.27.4
+--- run 1: Debian image with ca-certificates
+server URL host is 127.0.0.1; its certificate names: [example.com *.example.com] [127.0.0.1 ::1]
+[server log] http: TLS handshake error from 127.0.0.1:47350: remote error: tls: bad certificate
+http.DefaultClient:                          error: Get "https://127.0.0.1:44117": tls: failed to verify certificate: x509: certificate signed by unknown authority
+RootCAs = pool with the server's CA:         200 OK "ok"
+[server log] http: TLS handshake error from 127.0.0.1:47368: remote error: tls: bad certificate
+same pool, ServerName api.internal.test:     error: Get "https://127.0.0.1:44117": tls: failed to verify certificate: x509: certificate is valid for example.com, *.example.com, not api.internal.test
+InsecureSkipVerify, ServerName wrong:        200 OK "ok"
+x509.SystemCertPool(): 153 certificates, err=<nil>
+--- run 2: after rm -rf /etc/ssl/certs (no CA bundle, like a scratch image)
+server URL host is 127.0.0.1; its certificate names: [example.com *.example.com] [127.0.0.1 ::1]
+http.DefaultClient:                          error: Get "https://127.0.0.1:37151": tls: failed to verify certificate: x509: certificate signed by unknown authority
+[server log] http: TLS handshake error from 127.0.0.1:35916: remote error: tls: bad certificate
+RootCAs = pool with the server's CA:         200 OK "ok"
+same pool, ServerName api.internal.test:     error: Get "https://127.0.0.1:37151": tls: failed to verify certificate: x509: certificate is valid for example.com, *.example.com, not api.internal.test
+[server log] http: TLS handshake error from 127.0.0.1:35946: remote error: tls: bad certificate
+InsecureSkipVerify, ServerName wrong:        200 OK "ok"
+x509.SystemCertPool(): 0 certificates, err=<nil>
+### exit status: 0

@@ -1,0 +1,155 @@
+## host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack); image golang:1.27.4 (golang@sha256:205c7636d74e0ffbe3d007162df7d74f859f5a8c8322dfb9f907977686c126cf)
+## date: 2026-12-01T00:35:57Z  load: 11.65 12.73 10.44
+## mode: net
+$ go version
+go version go1.27.4 linux/arm64
+[exit 0]
+$ go get github.com/google/go-cmp@v0.7.0
+go: downloading github.com/google/go-cmp v0.7.0
+go: added github.com/google/go-cmp v0.7.0
+[exit 0]
+$ go mod tidy
+[exit 0]
+$ go vet ./...
+[exit 0]
+===== T1 helper
+$ go test -count=1 ./helper
+--- FAIL: TestWithoutHelper (0.00s)
+    helper_test.go:7: got 2, want 3
+--- FAIL: TestWithHelper (0.00s)
+    helper_test.go:25: got 2, want 3
+FAIL
+FAIL	tlab/helper	0.001s
+FAIL
+[exit 1]
+===== T2 go-cmp
+$ go test -count=1 -v ./deq
+=== RUN   TestDeepEqualVsCmp
+    deq_test.go:27: nil vs empty slice: DeepEqual=false cmp.Equal=false cmpopts.EquateEmpty=true
+    deq_test.go:36: time after JSON round trip: DeepEqual=false cmp.Equal=true now.Equal(back.At)=true
+    deq_test.go:41: DeepEqual on a difference: false (no detail)
+    deq_test.go:42: cmp.Diff(want, got):
+          deq.Order{
+          	ID: 7,
+          	Items: []string{
+          		"book",
+        - 		"pen",
+        + 		"pencil",
+          	},
+          	At: s"0001-01-01 00:00:00 +0000 UTC",
+          }
+    deq_test.go:45: cmp.Equal on unexported fields: panic=true
+    deq_test.go:48: with cmp.AllowUnexported: Equal=false; DeepEqual=false
+--- PASS: TestDeepEqualVsCmp (0.00s)
+PASS
+ok  	tlab/deq	0.009s
+[exit 0]
+===== T3 golden
+$ go list ./...
+tlab/cover
+tlab/deq
+tlab/golden
+tlab/helper
+tlab/iotestlab
+tlab/short
+tlab/shuffle
+[exit 0]
+$ go test -count=1 ./golden
+--- FAIL: TestRender (0.00s)
+    render_test.go:22: open testdata/TestRender.golden: no such file or directory
+FAIL
+FAIL	tlab/golden	0.001s
+FAIL
+[exit 1]
+$ go test -count=1 ./golden -update && cat golden/testdata/TestRender.golden
+ok  	tlab/golden	0.003s
+BOOK-1     2
+PEN-22    10
+[exit 0]
+$ go test -count=1 ./golden
+ok  	tlab/golden	0.002s
+[exit 0]
+$ sed -i 's/%-8s %3d/%-8s %4d/' golden/render.go && go test -count=1 ./golden; sed -i 's/%-8s %4d/%-8s %3d/' golden/render.go
+--- FAIL: TestRender (0.00s)
+    render_test.go:25: Render() mismatch (-want +got):
+        -"BOOK-1     2\nPEN-22    10\n"
+        +"BOOK-1      2\nPEN-22     10\n"
+FAIL
+FAIL	tlab/golden	0.001s
+FAIL
+[exit 0]
+===== T4 shuffle
+$ go test -count=1 -v ./shuffle 2>&1 | grep -E '^(---|ok|FAIL|PASS)'
+--- PASS: TestRegister (0.00s)
+--- PASS: TestCountAfterRegister (0.00s)
+--- PASS: TestIndependent1 (0.00s)
+--- PASS: TestIndependent2 (0.00s)
+PASS
+ok  	tlab/shuffle	0.005s
+[exit 0]
+$ go test -count=1 -shuffle=1 ./shuffle 2>&1 | grep -E '^(-test.shuffle|ok|FAIL)|want 1'
+ok  	tlab/shuffle	0.001s
+[exit 0]
+$ go test -count=1 -shuffle=2 ./shuffle 2>&1 | grep -E '^(-test.shuffle|ok|FAIL)|want 1'
+-test.shuffle 2
+    state_test.go:9: Count() = 0, want 1 (this test silently depends on TestRegister running first)
+FAIL
+FAIL	tlab/shuffle	0.002s
+FAIL
+[exit 0]
+$ go test -count=1 -shuffle=3 ./shuffle 2>&1 | grep -E '^(-test.shuffle|ok|FAIL)|want 1'
+ok  	tlab/shuffle	0.001s
+[exit 0]
+$ go test -count=1 -shuffle=4 ./shuffle 2>&1 | grep -E '^(-test.shuffle|ok|FAIL)|want 1'
+-test.shuffle 4
+    state_test.go:9: Count() = 0, want 1 (this test silently depends on TestRegister running first)
+FAIL
+FAIL	tlab/shuffle	0.002s
+FAIL
+[exit 0]
+$ go test -count=1 -shuffle=5 ./shuffle 2>&1 | grep -E '^(-test.shuffle|ok|FAIL)|want 1'
+ok  	tlab/shuffle	0.001s
+[exit 0]
+$ go test -count=1 -shuffle=6 ./shuffle 2>&1 | grep -E '^(-test.shuffle|ok|FAIL)|want 1'
+ok  	tlab/shuffle	0.001s
+[exit 0]
+===== T5 integration coverage
+$ go build -cover -o /tmp/app ./cover && rm -rf /tmp/cov && mkdir /tmp/cov && GOCOVERDIR=/tmp/cov /tmp/app 5 -3 && ls /tmp/cov | wc -l && go tool covdata percent -i=/tmp/cov && go tool covdata func -i=/tmp/cov
+5 positive
+-3 negative
+2
+	tlab/cover		coverage: 87.5% of statements
+tlab/cover/main.go:9:	classify	75.0%
+tlab/cover/main.go:20:	main		100.0%
+total			(statements)	87.5%
+[exit 0]
+$ GOCOVERDIR=/tmp/cov /tmp/app 0 >/dev/null && go tool covdata percent -i=/tmp/cov
+	tlab/cover		coverage: 100.0% of statements
+[exit 0]
+$ /tmp/app 1
+warning: GOCOVERDIR not set, no coverage data emitted
+1 positive
+[exit 0]
+===== T6 iotest
+$ go test -count=1 -v ./iotestlab 2>&1 | grep -v '^=== RUN'
+    header_test.go:28: strings.Reader         HeaderBuggy err=<nil>  HeaderFixed err=<nil>
+    header_test.go:28: iotest.OneByteReader   HeaderBuggy err=short header  HeaderFixed err=<nil>
+    header_test.go:28: iotest.HalfReader      HeaderBuggy err=short header  HeaderFixed err=<nil>
+    header_test.go:32: iotest.ErrReader: HeaderFixed err=disk on fire errors.Is=true
+    header_test.go:36: iotest.TestReader(strings.Reader): ok
+--- PASS: TestHeader (0.00s)
+PASS
+ok  	tlab/iotestlab	0.001s
+[exit 0]
+===== T7 short
+$ go test -count=1 -short -v ./short 2>&1 | grep -E -- '--- |SKIP|ok'
+--- SKIP: TestSlowIntegration (0.00s)
+--- PASS: TestFastUnit (0.00s)
+ok  	tlab/short	0.001s
+[exit 0]
+$ go test -count=1 -v ./short 2>&1 | grep -E -- '--- |ok'
+--- PASS: TestSlowIntegration (0.30s)
+--- PASS: TestFastUnit (0.00s)
+ok  	tlab/short	0.306s
+[exit 0]
+## docker exit: 0

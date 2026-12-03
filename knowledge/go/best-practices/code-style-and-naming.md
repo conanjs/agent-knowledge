@@ -128,7 +128,7 @@ defer f.Close()
 - Verified: 28 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
-- `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-11-30, with staticcheck 2026.2.2, revive v1.17.1 and goimports from `golang.org/x/tools` v0.53.0 installed through the module proxy. [^lab]
+- `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-11-30, with staticcheck 2026.2.2, revive v1.17.1 and goimports from `golang.org/x/tools` v0.53.0 installed through the module proxy. Programs, scripts and outputs: `research/go/lab-2026-11/style-api/` (folders mapped in that lab's README.md). [^lab]
 - [Effective Go](https://go.dev/doc/effective_go) — Go team, living. Rank 1. Backs: `GB-S6`. [^effective-go]
 - [Checks](https://staticcheck.dev/docs/checks/) — Staticcheck project, living. Rank 1. Backs: `GB-S2` (ST1006, ST1016), `GB-S3` (ST1012 is about error variables; no check names error types). [^staticcheck-checks]
 - [Configuration](https://staticcheck.dev/docs/configuration/) — Staticcheck project, living. Rank 1. Backs: Summary, `GB-S1` (default checks, initialisms list). [^staticcheck-config]

@@ -401,12 +401,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-03
 - updated: 2026-12-03
 
-### T-165 Go: commit the first lab's Go programs and outputs from the Mac
-- status: open
-- priority: normal
-- next: G5 and the F10 lint.go, from the PR #51 review.
-- from: 2026-12-03
-
 ### T-171 dotnet: HttpClient behind a slow DNS server on Windows
 - status: open
 - next: Run research/dotnet/httpclient-dns-lab/src/dnsprobe.cs natively on Windows against the lab DNS server and check whether ConnectTimeout and a token cancel the lookup through GetAddrInfoExCancel; update How it works 14-15 of knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md. Needs V's OK for the resolver change: a test machine or VM, or on this host a Name Resolution Policy Table rule for .lab.test only (Add-DnsClientNrptRule, admin; remove it afterwards), never the host's whole DNS setting

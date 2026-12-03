@@ -1,0 +1,14 @@
+$ go vet . && go run . && go tool compile -d help 2>&1 | grep -i defer; go build -gcflags=-d=defer -o /dev/null . 2>&1
+go1.27.4 arm64
+incDefer        allocs/op 0
+incExplicit     allocs/op 0
+deferOnce       allocs/op 0
+deferInLoop(1)  allocs/op 2
+deferInLoop(10) allocs/op 11
+	defer                	print information about defer compilation
+	noopendefer          	disable open-coded defers
+# lab
+./d.go:13:2: open-coded defer
+./d.go:31:3: heap-allocated defer
+./d.go:38:2: open-coded defer
+

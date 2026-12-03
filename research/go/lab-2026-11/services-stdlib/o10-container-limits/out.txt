@@ -1,0 +1,14 @@
+== docker run  ./app
+level=INFO msg="runtime settings" cpu.max="max 100000" memory.max=max NumCPU=8 GOMAXPROCS=8 GOMEMLIMIT_env="" memory_limit_at_start="MaxInt64 (no limit)" memory_limit_now="MaxInt64 (no limit)"
+== docker run --cpus=2 --memory=256m ./app
+level=INFO msg="runtime settings" cpu.max="200000 100000" memory.max=268435456 NumCPU=8 GOMAXPROCS=2 GOMEMLIMIT_env="" memory_limit_at_start="MaxInt64 (no limit)" memory_limit_now="MaxInt64 (no limit)"
+== docker run --cpus=2 --memory=256m -e GOMEMLIMIT=230MiB ./app
+level=INFO msg="runtime settings" cpu.max="200000 100000" memory.max=268435456 NumCPU=8 GOMAXPROCS=2 GOMEMLIMIT_env=230MiB memory_limit_at_start="241172480 (230.0 MiB)" memory_limit_now="241172480 (230.0 MiB)"
+== docker run --cpus=1.5 --memory=512m ./app
+level=INFO msg="runtime settings" cpu.max="150000 100000" memory.max=536870912 NumCPU=8 GOMAXPROCS=2 GOMEMLIMIT_env="" memory_limit_at_start="MaxInt64 (no limit)" memory_limit_now="MaxInt64 (no limit)"
+== docker run --cpus=2 --memory=256m ./app derive
+level=INFO msg="runtime settings" cpu.max="200000 100000" memory.max=268435456 NumCPU=8 GOMAXPROCS=2 GOMEMLIMIT_env="" memory_limit_at_start="MaxInt64 (no limit)" memory_limit_now="241591905 (230.4 MiB)"
+== docker run --cpus=2 --memory=256m -e GOMEMLIMIT=230MiB ./app derive
+level=INFO msg="runtime settings" cpu.max="200000 100000" memory.max=268435456 NumCPU=8 GOMAXPROCS=2 GOMEMLIMIT_env=230MiB memory_limit_at_start="241172480 (230.0 MiB)" memory_limit_now="241172480 (230.0 MiB)"
+== docker run  ./app derive
+level=INFO msg="runtime settings" cpu.max="max 100000" memory.max=max NumCPU=8 GOMAXPROCS=8 GOMEMLIMIT_env="" memory_limit_at_start="MaxInt64 (no limit)" memory_limit_now="MaxInt64 (no limit)"

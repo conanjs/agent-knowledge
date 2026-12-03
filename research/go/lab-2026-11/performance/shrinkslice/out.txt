@@ -1,0 +1,12 @@
+$ go vet . && go run .
+go1.27.4 arm64 1,000 pointers to 100 KiB objects, keep 100
+before filtering                                     len 1000 cap 1000  heap after GC  101.7 MiB
+manual in-place filter (out = append(out, b))        len  100 cap 1000  heap after GC   92.6 MiB
+manual filter, then clear(s[len(out):])              len  100 cap 1000  heap after GC   10.3 MiB
+slices.DeleteFunc                                    len  100 cap 1000  heap after GC   10.3 MiB
+truncate: s = s[:100]                                len  100 cap 1000  heap after GC  101.7 MiB
+slices.Delete(s, 100, len(s))                        len  100 cap 1000  heap after GC   10.3 MiB
+drop the head: s = s[900:]                           len  100 cap  100  heap after GC  101.7 MiB
+slices.Clone(s[900:])                                len  100 cap  111  heap after GC   10.3 MiB
+slices.Clip(slices.DeleteFunc(...))                  len  100 cap  100  heap after GC   10.3 MiB
+

@@ -1,0 +1,22 @@
+$ go build ./... && go run .
+1
+*emb.Cache       exported methods: [Lock TryLock Unlock]
+*emb.SafeCache   exported methods: [Get]
+zero value with a nil map field, write panics: assignment to entry in nil map
+[exit 0]
+$ go vet ./...
+[exit 0]
+$ /go/bin/staticcheck ./... 2>&1 || true
+emb/emb.go:12:2: field m is unused (U1000)
+[exit 0]
+$ go test -count=1 -v ./opts 2>&1 | grep -E 'allocs|Retries'
+    opts_test.go:13: allocs per constructor: options=1 config=1
+    opts_test.go:14: Retries asked 0: options gives 0, config gives 3
+[exit 0]
+===== v2 of lib: a method added to the interface, a slice field added to Point
+$ go build ./client
+# lab/client
+client/client.go:9:19: cannot use memStore{} (value of map type memStore) as lib.Store value in variable declaration: memStore does not implement lib.Store (missing method Delete)
+client/client.go:11:41: invalid operation: a == b (struct containing []string cannot be compared)
+[exit 1]
+docker exit 0

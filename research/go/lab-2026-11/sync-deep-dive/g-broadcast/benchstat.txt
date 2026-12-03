@@ -1,0 +1,24 @@
+goos: linux
+goarch: arm64
+pkg: lab/queue
+                │     cond      │                chan                 │
+                │    sec/op     │   sec/op     vs base                │
+Queue/pairs=1-8    21.30n ±  1%   30.80n ± 2%  +44.57% (p=0.000 n=10)
+Queue/pairs=4-8   110.55n ± 16%   35.43n ± 3%  -67.95% (p=0.000 n=10)
+geomean            48.53n         33.03n       -31.93%
+
+                │     cond     │                chan                 │
+                │     B/op     │    B/op     vs base                 │
+Queue/pairs=1-8   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Queue/pairs=4-8   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+geomean                      ²               +0.00%                ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+
+                │     cond     │                chan                 │
+                │  allocs/op   │ allocs/op   vs base                 │
+Queue/pairs=1-8   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Queue/pairs=4-8   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+geomean                      ²               +0.00%                ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean

@@ -1,0 +1,36 @@
+# run 1
+  120 ms  probe: livez=200 readyz=200
+  410 ms  client: GET /work started
+  490 ms  SIGTERM sent
+  530 ms  readiness set to false; still serving for 400ms
+  570 ms  probe: livez=200 readyz=503
+  930 ms  Shutdown called
+ 1020 ms  client: GET /work -> 200
+ 1030 ms  probe: livez=refused readyz=refused
+ 1090 ms  Shutdown returned <nil>; Serve returned http: Server closed
+ 1090 ms  new request after Shutdown: refused
+exit status 0
+# run 2
+   20 ms  probe: livez=200 readyz=200
+  320 ms  client: GET /work started
+  380 ms  SIGTERM sent
+  380 ms  readiness set to false; still serving for 400ms
+  450 ms  probe: livez=200 readyz=503
+  780 ms  Shutdown called
+  850 ms  probe: livez=refused readyz=refused
+  930 ms  client: GET /work -> 200
+ 1070 ms  Shutdown returned <nil>; Serve returned http: Server closed
+ 1070 ms  new request after Shutdown: refused
+exit status 0
+# run 3
+   30 ms  probe: livez=200 readyz=200
+  330 ms  client: GET /work started
+  390 ms  SIGTERM sent
+  390 ms  readiness set to false; still serving for 400ms
+  450 ms  probe: livez=200 readyz=503
+  790 ms  Shutdown called
+  870 ms  probe: livez=refused readyz=refused
+  940 ms  client: GET /work -> 200
+  940 ms  Shutdown returned <nil>; Serve returned http: Server closed
+  940 ms  new request after Shutdown: refused
+exit status 0

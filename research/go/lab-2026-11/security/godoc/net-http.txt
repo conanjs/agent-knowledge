@@ -1,0 +1,201 @@
+=================== go doc net/http.MaxBytesReader
+package http // import "net/http"
+
+func MaxBytesReader(w ResponseWriter, r io.ReadCloser, n int64) io.ReadCloser
+    MaxBytesReader is similar to io.LimitReader but is intended for limiting
+    the size of incoming request bodies. In contrast to io.LimitReader,
+    MaxBytesReader's result is a ReadCloser, returns a non-nil error of type
+    *MaxBytesError for a Read beyond the limit, and closes the underlying reader
+    when its Close method is called.
+
+    MaxBytesReader prevents clients from accidentally or maliciously sending
+    a large request and wasting server resources. If possible, it tells the
+    ResponseWriter to close the connection after the limit has been reached.
+
+=================== go doc net/http.MaxBytesError
+package http // import "net/http"
+
+type MaxBytesError struct {
+	Limit int64
+}
+    MaxBytesError is returned by MaxBytesReader when its read limit is exceeded.
+
+func (e *MaxBytesError) Error() string
+=================== go doc net/http.Request.ParseForm
+package http // import "net/http"
+
+func (r *Request) ParseForm() error
+    ParseForm populates r.Form and r.PostForm.
+
+    For all requests, ParseForm parses the raw query from the URL and updates
+    r.Form.
+
+    For POST, PUT, and PATCH requests, it also reads the request body, parses it
+    as a form and puts the results into both r.PostForm and r.Form. Request body
+    parameters take precedence over URL query string values in r.Form.
+
+    If the request Body's size has not already been limited by MaxBytesReader,
+    the size is capped at 10MB.
+
+    For other HTTP methods, or when the Content-Type is not
+    application/x-www-form-urlencoded, the request Body is not read, and
+    r.PostForm is initialized to a non-nil, empty value.
+
+    Request.ParseMultipartForm calls ParseForm automatically. ParseForm is
+    idempotent.
+
+=================== go doc net/http.Request.ParseMultipartForm
+package http // import "net/http"
+
+func (r *Request) ParseMultipartForm(maxMemory int64) error
+    ParseMultipartForm parses a request body as multipart/form-data.
+    The whole request body is parsed and up to a total of maxMemory bytes of
+    its file parts are stored in memory, with the remainder stored on disk in
+    temporary files. ParseMultipartForm calls Request.ParseForm if necessary.
+    If ParseForm returns an error, ParseMultipartForm returns it but also
+    continues parsing the request body. After one call to ParseMultipartForm,
+    subsequent calls have no effect.
+
+=================== go doc net/http.DefaultMaxHeaderBytes
+package http // import "net/http"
+
+const DefaultMaxHeaderBytes = 1 << 20 // 1 MB
+    DefaultMaxHeaderBytes is the maximum permitted size of the headers in an
+    HTTP request. This can be overridden by setting Server.MaxHeaderBytes.
+
+=================== go doc net/http.DefaultMaxHeaderValueCount
+package http // import "net/http"
+
+const DefaultMaxHeaderValueCount = 500
+    DefaultMaxHeaderValueCount is the maximum permitted number of
+    header values in an HTTP request. This can be overridden by setting
+    Server.MaxHeaderValueCount.
+
+=================== go doc net/http.Server.MaxHeaderBytes
+package http // import "net/http"
+
+type Server struct {
+    // MaxHeaderBytes controls the maximum number of bytes the server will read parsing
+    // the request header's keys and values, including the request line. It does not
+    // limit the size of the request body. If zero, DefaultMaxHeaderBytes is used.
+    MaxHeaderBytes int
+
+    // ... other fields elided ...
+}
+=================== go doc net/http.Server.MaxHeaderValueCount
+package http // import "net/http"
+
+type Server struct {
+    // MaxHeaderValueCount controls the maximum number of header values that the server
+    // is willing to parse from a request. If zero, DefaultMaxHeaderValueCount is used.
+    // Comma-separated values in a single header line are counted once, while values
+    // sent as multiple header lines are counted multiple times. An exception to this
+    // is the Trailer header, whose comma-separated values are counted separately,
+    // as each of them is expected to be received later as an individual trailer header
+    // line.
+    MaxHeaderValueCount int
+
+    // ... other fields elided ...
+}
+=================== go doc net/http.CrossOriginProtection
+package http // import "net/http"
+
+type CrossOriginProtection struct {
+	// Has unexported fields.
+}
+    CrossOriginProtection implements protections against Cross-Site Request
+    Forgery (CSRF) by rejecting non-safe cross-origin browser requests.
+
+    Cross-origin requests are currently detected with the Sec-Fetch-Site header,
+    available in all browsers since 2023, or by comparing the hostname of the
+    Origin header with the Host header.
+
+    The GET, HEAD, and OPTIONS methods are safe methods and are always allowed.
+    It's important that applications do not perform any state changing actions
+    due to requests with safe methods.
+
+    Requests without Sec-Fetch-Site or Origin headers are currently assumed to
+    be either same-origin or non-browser requests, and are allowed.
+
+    The zero value of CrossOriginProtection is valid and has no trusted origins
+    or bypass patterns.
+
+[Sec-Fetch-Site]: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Sec-Fetch-Site
+[Origin]: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Origin
+[Cross-Site Request Forgery (CSRF)]: https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF
+[safe methods]: https://developer.mozilla.org/en-US/docs/Glossary/Safe/HTTP
+
+func NewCrossOriginProtection() *CrossOriginProtection
+func (c *CrossOriginProtection) AddInsecureBypassPattern(pattern string)
+func (c *CrossOriginProtection) AddTrustedOrigin(origin string) error
+func (c *CrossOriginProtection) Check(req *Request) error
+func (c *CrossOriginProtection) Handler(h Handler) Handler
+func (c *CrossOriginProtection) SetDenyHandler(h Handler)
+=================== go doc net/http.NewCrossOriginProtection
+package http // import "net/http"
+
+func NewCrossOriginProtection() *CrossOriginProtection
+    NewCrossOriginProtection returns a new CrossOriginProtection value.
+
+=================== go doc net/http.CrossOriginProtection.Check
+package http // import "net/http"
+
+func (c *CrossOriginProtection) Check(req *Request) error
+    Check applies cross-origin checks to a request. It returns an error if the
+    request should be rejected.
+
+=================== go doc net/http.CrossOriginProtection.AddTrustedOrigin
+package http // import "net/http"
+
+func (c *CrossOriginProtection) AddTrustedOrigin(origin string) error
+    AddTrustedOrigin allows all requests with an Origin header which exactly
+    matches the given value.
+
+    Origin header values are of the form "scheme://host[:port]".
+
+    AddTrustedOrigin can be called concurrently with other methods or request
+    handling, and applies to future requests.
+
+[Origin]: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Origin
+
+=================== go doc net/http.CrossOriginProtection.AddInsecureBypassPattern
+package http // import "net/http"
+
+func (c *CrossOriginProtection) AddInsecureBypassPattern(pattern string)
+    AddInsecureBypassPattern permits all requests that match the given pattern.
+
+    The pattern syntax and precedence rules are the same as ServeMux.
+    Only requests that match the pattern directly are permitted. Those that
+    ServeMux would redirect to a pattern (e.g. after cleaning the path or adding
+    a trailing slash) are not.
+
+    AddInsecureBypassPattern panics if the pattern conflicts with one already
+    registered, or if the pattern is syntactically invalid (for example,
+    an improperly formed wildcard).
+
+    AddInsecureBypassPattern can be called concurrently with other methods or
+    request handling, and applies to future requests.
+
+=================== go doc net/http.CrossOriginProtection.Handler
+package http // import "net/http"
+
+func (c *CrossOriginProtection) Handler(h Handler) Handler
+    Handler returns a handler that applies cross-origin checks before invoking
+    the handler h.
+
+    If a request fails cross-origin checks, the request is rejected
+    with a 403 Forbidden status or handled with the handler passed to
+    CrossOriginProtection.SetDenyHandler.
+
+=================== go doc net/http.CrossOriginProtection.SetDenyHandler
+package http // import "net/http"
+
+func (c *CrossOriginProtection) SetDenyHandler(h Handler)
+    SetDenyHandler sets a handler to invoke when a request is rejected.
+    The default error handler responds with a 403 Forbidden status.
+
+    SetDenyHandler can be called concurrently with other methods or request
+    handling, and applies to future requests.
+
+    Check does not call the error handler.
+
