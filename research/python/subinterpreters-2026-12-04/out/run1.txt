@@ -1,0 +1,44 @@
+Python 3.15.2 (main, Nov 24 2026, 07:44:16) [GCC 14.2.0]
+I00 3.15.2 gil_enabled True supports_isolated_interpreters True
+I01 main id 0 new id 1 whence '_interpreters module'
+I01 list_all ids [0, 1]
+I01 printed inside the subinterpreter
+I01 call(square, 7) -> 49
+I02 main sees sys.c4_marker: False
+I02 sub sees sys.c4_marker: set in sub
+I03 prepare_main(list) -> NotShareableError [1, 2, 3] does not support cross-interpreter data
+I03 sub got tuple (1, 'two', None)
+I04 list equal True same object False
+I04 str equal True
+I04 int equal True
+I04 tuple equal True
+I04 float equal True
+I04 bytes equal True
+I05 sub wrote b'ZZaa'
+I05 main buffer after sub write b'ZZaa'
+I06 sub dict {'n': 99}
+I06 main dict {'n': 1}
+I07 lambda sent OK -> function | same object False | call -> 1
+I07 closure -> concurrent.interpreters.NotShareableError | cause: None | <function make_closure.<locals>.<lambda> at 0x7bd3344c2cf0> does not support cross-interpreter data
+I07 threading.Lock -> concurrent.interpreters.NotShareableError | cause: None | <unlocked _thread.lock object at 0x7bd3345dcb10> does not support cross-interpreter data
+I07 generator -> concurrent.interpreters.NotShareableError | cause: None | <generator object <genexpr> at 0x7bd3345ccc80> does not support cross-interpreter data
+I07 NotShareableError MRO ['NotShareableError', 'TypeError', 'Exception', 'BaseException', 'object']
+I08 ExecutionFailed: KeyError: 'missing'
+I08 excinfo.type namespace(__name__='KeyError', __qualname__='KeyError', __module__='builtins') msg "'missing'"
+I08 call(boom) raised ExecutionFailed | cause None
+I09 call_in_thread returns Thread
+I10 exec after close -> InterpreterNotFoundError unrecognized interpreter ID 1
+I11 map(square) [0, 1, 4, 9, 16]
+I11 worker interpreter ids [2, 3] main id 0
+I11 exception ValueError 'bad 2' | __cause__ ExecutionFailed
+I11 lambda -> 1
+I12 legacyext | imports in main | sub: ImportError | module legacyext does not support loading in subinterpreters
+I12 _testsinglephase | imports in main | sub: ImportError | module _testsinglephase does not support loading in subinterpreters
+I12 _testmultiphase | imports in main | sub: imported
+I99 done
+I13a exit with an unreferenced interpreter left open:
+I13a created, handle dropped
+I13b exit with a referenced interpreter left open:
+<sys>:0: RuntimeWarning: remaining subinterpreters; close them with Interpreter.close()
+I13b created, handle kept in i
+I13 end

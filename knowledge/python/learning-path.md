@@ -5,7 +5,7 @@ topic: python
 status: verified
 applies-to: ["the docs under knowledge/python/ as of 2026-12-03", "The Python Tutorial for Python 3.15"]
 last-verified: 2026-12-01
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 tags: [python, learning-path, curriculum, tutorial]
 ranked-sources: true
 ---
@@ -68,9 +68,9 @@ The v1 docs under `knowledge/python/` (43 docs in 13 subtopics, plus the lab how
 | 11 Brief Tour — Part II | 11.6 weak references | `python/runtime/memory-management-and-garbage-collection.md` |
 | 12 Virtual Environments and Packages | 12.1–12.3 | `python/modules-and-packaging/virtual-environments-and-packaging.md` |
 | 13 What Now? | (reading list) | the resources table below |
-| 14 Interactive Input Editing | 14.1–14.2 | not covered |
+| 14 Interactive Input Editing | 14.1–14.2 | `python/tooling/interactive-shell.md` (keys, completion, history) |
 | 15 Floating-Point Arithmetic | 15.1 representation error | `floating-point/` (outside this topic), `python/fundamentals/objects-names-and-types.md` |
-| 16 Appendix | 16.1 interactive mode | not covered |
+| 16 Appendix | 16.1 interactive mode (the new shell, error handling, startup file) | `python/tooling/interactive-shell.md`; raw sessions in `python/tooling/interactive-shell-deep-dive.md` |
 
 ### Free, authoritative resources
 
@@ -88,8 +88,6 @@ The v1 docs under `knowledge/python/` (43 docs in 13 subtopics, plus the lab how
 
 | Topic | Fits under | Start with |
 |---|---|---|
-| The C API (application programming interface) and writing extension modules | a new `python/` subtopic | `extending/index.html` and `c-api/index.html` |
-| Interactive shell features (PyREPL, completion, history) | `python/tooling/` | Tutorial chapter 14 |
 | Databases with `sqlite3` (connections, transactions, placeholders, adapters) | `python/standard-library/` | `library/sqlite3.html` |
 | Sockets and network clients (`socket`, `ssl`, `urllib.request`, `http.client`) | `python/standard-library/` | `howto/sockets.html` and `library/ssl.html` |
 | `pickle` in depth (protocols, `__reduce__`, `copyreg`, safe alternatives) | `python/standard-library/` | `library/pickle.html` |

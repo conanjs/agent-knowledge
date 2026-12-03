@@ -1,0 +1,42 @@
+Python 3.15.2 (main, Nov 24 2026, 07:44:16) [GCC 14.2.0]
+gcc (Debian 14.2.0-19) 14.2.0
+== compile spam.cpython-315-x86_64-linux-gnu.so (version-specific)
+== compile spam.abi3.so (Py_LIMITED_API=0x030F0000)
+== compile spam315.cpython-315-x86_64-linux-gnu.so (PyModExport hook, 3.15)
+== exported symbols of the two version-specific modules
+PyInit_spam
+PyModExport_spam315
+== compile libdemo.so
+== undefined Python symbols the abi3 module uses
+PyArg_ParseTuple PyErr_NewException PyErr_SetString PyExc_ArithmeticError PyLong_FromLong PyModuleDef_Init PyModule_AddObjectRef PyModule_AddStringConstant PyModule_GetState _Py_DecRef 
+== probes
+E00 3.15.2 | GIL enabled True | Py_GIL_DISABLED 0
+E00 EXT_SUFFIX .cpython-315-x86_64-linux-gnu.so
+E00 EXTENSION_SUFFIXES ['.cpython-315-x86_64-linux-gnu.so', '.abi3-x86_64-linux-gnu.so', '.abi3.so', '.abi3t-x86_64-linux-gnu.so', '.abi3t.so', '.so']
+E01 full | file spam.cpython-315-x86_64-linux-gnu.so | build version-specific
+E01 full | add(2, 3) -> 5
+E01 full | add(maxsize, 1) -> spam.OverflowError | is ArithmeticError True | add overflowed a C long
+E01 full | add('2', 3) -> TypeError | 'str' object cannot be interpreted as an integer
+E01 abi3 | file spam.abi3.so | build abi3
+E01 abi3 | add(2, 3) -> 5
+E01 abi3 | add(maxsize, 1) -> spam.OverflowError | is ArithmeticError True | add overflowed a C long
+E01 abi3 | add('2', 3) -> TypeError | 'str' object cannot be interpreted as an integer
+E06 spam315 | build PyModExport hook | doc 'Module defined by the PyModExport hook.' | add(40, 2) -> 42
+E02 sub spam.add -> 42 | spam315.add -> 2
+E03 half(3.0) with no argtypes -> ArgumentError | argument 1: TypeError: Don't know how to convert parameter 1
+E03 half(3.0) with argtypes only, restype default -> 1 | default restype <class 'ctypes.c_int'>
+E03 half(3.0) with argtypes and restype -> 1.5
+E03 big() with default restype -> 1 | expected 1099511627777
+E03 big() with restype c_int64 -> 1099511627777
+E03 greet() with restype c_char_p -> b'hello from C'
+E04 manhattan(byref(Point(3, -4))) -> 7
+E04 fill(buf) -> 11 | buf.value b'filled by C' | sizeof 32
+E04 apply(lambda v: v * 10, 4) -> 41
+E04 fail_with_errno() -> -1 | ctypes.get_errno() 2
+E05 memoryview_at(buf, 6) -> b'filled' | readonly False
+E05 c_float_complex _type_ = 'Zf'
+E05 c_double_complex _type_ = 'Zd'
+E05 c_longdouble_complex _type_ = 'Zg'
+E05 c_double_complex(1+2j).value -> (1+2j)
+E05 find_library('c') -> libc.so.6
+E99 done
