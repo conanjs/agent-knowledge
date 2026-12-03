@@ -3,7 +3,7 @@ schema: deep-dive/v1
 topic: postgresql
 status: verified
 applies-to: ["PostgreSQL 16.13, 17.12, 18.3 and 19.0 (measured 2026-11-30 UTC, rechecked 2026-12-01, some checks also on 18.7)", "Re-run on x86-64 (linux/amd64): PostgreSQL 16.13, 17.12, 18.3 and 19.0 (2026-12-02)", "Re-run on Windows 11 x64 native (Smart App Control off): PostgreSQL 16.13, 17.12, 18.3 and 19.0, EDB Windows x64 builds (2026-12-02)", "PostgreSQL 19 manual and source tag REL_19_0 (read 2026-11-30 and 2026-12-01)", "node-postgres 8.22.0 as the client"]
-last-updated: 2026-12-02
+last-updated: 2026-12-03
 last-verified: 2026-12-02
 synthesized-into: []
 tags: [postgresql, transactions, isolation, read-committed, repeatable-read, serializable, snapshot, savepoint, serialization-failure, lost-update, write-skew, upsert, timeouts, two-phase-commit, notify]
@@ -17,7 +17,7 @@ ranked-sources: true
 
 **Use this when:** you choose an isolation level; you need to know whether a read-then-write in application code can lose an update; you handle `40001`, `40P01`, `25P02` or a timeout; you decide what to retry; you rely on a sequence, `NOTIFY` or `ON CONFLICT` under concurrency; you wonder why a check after a lock did not see another writer's row.
 
-**Depth:** transaction boundaries (autocommit, transaction blocks, multi-statement queries, the aborted state); savepoints and subtransactions; transaction IDs; when each isolation level takes its snapshot and what freezes it; the four read phenomena, measured where marked; what happens when two writers meet on one row at each level, including `ON CONFLICT`; lost updates in four variants; serializable failures with the manual's example, `SIReadLock` and deferrable transactions; retry rules; statement, idle and transaction timeouts per version; the parts that are not transactional (sequences) or deliver only on commit (`NOTIFY`); two-phase commit; durability. Behaviour marked as measured was run on 16.13, 17.12, 18.3 and 19.0; the rest restates the manual. Not covered: choosing a mechanism for a business rule ([transactions-and-locks.md](transactions-and-locks.md), in Vietnamese); lock modes and lock waits ([locking-deep-dive.md](locking-deep-dive.md)); row-version storage and transaction ID wraparound ([the MVCC deep dive](../performance/postgresql-mvcc-xid-wraparound-deep-dive.md)).
+**Depth:** transaction boundaries (autocommit, transaction blocks, multi-statement queries, the aborted state); savepoints and subtransactions; transaction IDs; when each isolation level takes its snapshot and what freezes it; the four read phenomena, measured where marked; what happens when two writers meet on one row at each level, including `ON CONFLICT`; lost updates in four variants; serializable failures with the manual's example, `SIReadLock` and deferrable transactions; retry rules; statement, idle and transaction timeouts per version; the parts that are not transactional (sequences) or deliver only on commit (`NOTIFY`); two-phase commit; durability. Behaviour marked as measured was run on 16.13, 17.12, 18.3 and 19.0; the rest restates the manual. Not covered: choosing a mechanism for a business rule ([transactions-and-locks.md](transactions-and-locks.md)); lock modes and lock waits ([locking-deep-dive.md](locking-deep-dive.md)); row-version storage and transaction ID wraparound ([the MVCC deep dive](../performance/postgresql-mvcc-xid-wraparound-deep-dive.md)).
 
 ## 1. Mental model
 
@@ -96,7 +96,7 @@ The SQL standard defines levels by four phenomena (dirty read, nonrepeatable rea
 | REPEATABLE READ | No | No (measured: 100 until `COMMIT`) | No (measured: 3 until `COMMIT`) | Yes (measured: both doctors went off call) |
 | SERIALIZABLE | No | No | No | No (measured: the second `COMMIT` failed with `40001`) |
 
-The write-skew run is the on-call example worked step by step in [transactions-and-locks.md](transactions-and-locks.md) (in Vietnamese): two doctors are on call, each transaction counts the on-call doctors (2), then takes a different doctor off call. Here it gave the same outcome on all four versions ✅[^lab].
+The write-skew run is the on-call example worked step by step in [transactions-and-locks.md](transactions-and-locks.md): two doctors are on call, each transaction counts the on-call doctors (2), then takes a different doctor off call. Here it gave the same outcome on all four versions ✅[^lab].
 
 **When the snapshot is taken.** READ COMMITTED takes a snapshot when each query begins ✅[^pg-iso]. REPEATABLE READ and SERIALIZABLE take theirs at the start of the first query or data-modification statement (`SELECT`, `INSERT`, `UPDATE`, `DELETE` or `MERGE`), so locks taken with `LOCK TABLE` before that come first ✅[^pg-applevel]. (The isolation page's shorter wording is "the first non-transaction-control statement" ✅[^pg-iso].) Neither list is complete: the source exempts a fixed list of statements, given in §5.1 ✅[^src-pquery]; measured on 16.13, 17.12 and 19.0, `SET`, `SHOW`, `LOCK TABLE`, `SAVEPOINT`, `SET TRANSACTION`, `LISTEN` and `NOTIFY` did not take the snapshot, while `COPY (SELECT 1) TO STDOUT`, `DO $$ BEGIN END $$`, `CREATE TEMP TABLE`, `PREPARE ... AS SELECT 1`, `DECLARE ... CURSOR`, `EXPLAIN SELECT 1` and `VALUES (1)` took it just as `SELECT` does ✅[^lab][^rerun]. The isolation level itself cannot change after that first statement ✅[^pg-set-tx]. Measured at REPEATABLE READ, with another session committing a new balance right after each step ✅[^lab]:
 
@@ -161,7 +161,7 @@ Conditions that bound the guarantee:
 | `23505`, `23P01` | `unique_violation`, `exclusion_violation` | Sometimes: they may hide a concurrent decision, or be a lasting error ✅[^pg-retry] |
 | `55P03` | `lock_not_available` | Not covered by the manual's retry advice; whether to retry a busy lock is the application's choice ✅[^pg-errcodes] |
 
-Retrying means rerunning everything that decided which SQL to send and which values to use; PostgreSQL has no automatic retry because it cannot do that correctly, and one retry may not be enough ✅[^pg-retry]. Only transactions that update need retrying at REPEATABLE READ: read-only ones never get serialization conflicts there ✅[^pg-iso]. How to choose a mechanism so that fewer retries are needed is in [transactions-and-locks.md](transactions-and-locks.md) (in Vietnamese); `55P03` from `lock_timeout` and `NOWAIT` is in [locking-deep-dive.md](locking-deep-dive.md) §3.6.
+Retrying means rerunning everything that decided which SQL to send and which values to use; PostgreSQL has no automatic retry because it cannot do that correctly, and one retry may not be enough ✅[^pg-retry]. Only transactions that update need retrying at REPEATABLE READ: read-only ones never get serialization conflicts there ✅[^pg-iso]. How to choose a mechanism so that fewer retries are needed is in [transactions-and-locks.md](transactions-and-locks.md); `55P03` from `lock_timeout` and `NOWAIT` is in [locking-deep-dive.md](locking-deep-dive.md) §3.6.
 
 ### 3.7 Timeouts that end transactions
 

@@ -5,7 +5,7 @@ topic: postgresql
 status: verified
 applies-to: ["PostgreSQL 16.13, 17.12, 18.3 and 19.0 (measured 2026-11-30 UTC, re-run 2026-12-01)", "Re-run on x86-64 (linux/amd64): PostgreSQL 16.13, 17.12, 18.3 and 19.0 (2026-12-02)", "Re-run on Windows 11 x64 native (Smart App Control off): PostgreSQL 16.13, 17.12, 18.3 and 19.0, EDB Windows x64 builds (2026-12-02)", "Outer hash-order SELECT: PostgreSQL 17.12 and 18.7, re-run on 16.13, 17.12 and 19.0 (measured 2026-12-01)", "PostgreSQL 17 SELECT evaluation documentation (read 2026-12-01)", "PostgreSQL 19 documentation and source tag REL_19_0 (read 2026-11-30)", "Lock-then-check pattern: explicit transaction at READ COMMITTED, the default isolation level", "Error surface: node-postgres 8.22.0, TypeORM 0.3.31"]
 last-verified: 2026-12-02
-last-updated: 2026-12-02
+last-updated: 2026-12-03
 tags: [postgresql, advisory-lock, locking, deadlock, lock_timeout, pg_locks, unnest, savepoint, isolation]
 ---
 
@@ -14,7 +14,7 @@ tags: [postgresql, advisory-lock, locking, deadlock, lock_timeout, pg_locks, unn
 ## Summary
 **TL;DR:** An advisory lock is a lock on an identifier your application chooses (one `bigint`, or a pair of `integer`s); the server's lock manager records who holds it, and another session making a blocking exclusive request for the same identifier, in the same key form and the same database, waits ✅[^1][^2][^3]. Locking the keys first and checking second serializes creation across tables of that database when every writer takes the same identifiers inside an explicit transaction at READ COMMITTED ✅[^16][^21][^22]; taking them in one order, sorted by the identifier, keeps those writers from deadlocking on these advisory locks ✅[^1][^21][^24].
 **Use this when:** two requests must not create the same thing at the same time and there is no row yet to lock with `SELECT ... FOR UPDATE` (check-then-insert), or the check spans several tables.
-**Not this doc:** row and table lock modes, lock queues and deadlocks in general → [locking-deep-dive.md](locking-deep-dive.md); transactions, MVCC snapshots and isolation levels → [transactions-and-isolation-deep-dive.md](transactions-and-isolation-deep-dive.md); choosing between constraints, conditional updates, row locks and SERIALIZABLE → [transactions-and-locks.md](transactions-and-locks.md) (in Vietnamese); job queues, outbox and inbox → [queues-and-events.md](queues-and-events.md) (in Vietnamese). General reference: the PostgreSQL manual, chapter 13 "Concurrency Control".
+**Not this doc:** row and table lock modes, lock queues and deadlocks in general → [locking-deep-dive.md](locking-deep-dive.md); transactions, MVCC snapshots and isolation levels → [transactions-and-isolation-deep-dive.md](transactions-and-isolation-deep-dive.md); choosing between constraints, conditional updates, row locks and SERIALIZABLE → [transactions-and-locks.md](transactions-and-locks.md); job queues, outbox and inbox → [queues-and-events.md](queues-and-events.md). General reference: the PostgreSQL manual, chapter 13 "Concurrency Control".
 
 ## Problem
 A "check, then insert" sequence races. Two transactions both check that key `ABC1` is free, both see no row, and both insert. Locking the row you are about to create cannot help: `SELECT ... FOR UPDATE` locks the rows the query retrieves ✅[^1], and that row does not exist yet. A unique constraint keeps a value unique among the rows of one table ✅[^13], so it cannot stop the same key from landing in two different tables. Measured with two flows writing two tables at READ COMMITTED and no constraint or trigger across them: while flow 1 had inserted `ABC1` into its table but not committed, flow 2 checked both tables, saw nothing, and inserted `ABC1` into the other table; both commits succeeded ✅[^16].
@@ -299,7 +299,7 @@ count varies ✅[^33].
 ## Related
 - [locking-deep-dive.md](locking-deep-dive.md) — every table and row lock mode, the wait queue, deadlocks and lock monitoring
 - [transactions-and-isolation-deep-dive.md](transactions-and-isolation-deep-dive.md) — snapshots and isolation levels, the reason REPEATABLE READ breaks this pattern
-- [transactions-and-locks.md](transactions-and-locks.md) (in Vietnamese) — choosing the smallest mechanism that protects a rule: constraint, conditional update, row lock or SERIALIZABLE
-- [queues-and-events.md](queues-and-events.md) (in Vietnamese) — job claiming with `SKIP LOCKED`, outbox and inbox
+- [transactions-and-locks.md](transactions-and-locks.md) — choosing the smallest mechanism that protects a rule: constraint, conditional update, row lock or SERIALIZABLE
+- [queues-and-events.md](queues-and-events.md) — job claiming with `SKIP LOCKED`, outbox and inbox
 - `concurrency/shared-state-and-data-races.md` — the same "serialize access to shared state" idea inside one process
 - `web-apis/http-error-mapping.md` — choosing the status code for a "busy, try again" failure
