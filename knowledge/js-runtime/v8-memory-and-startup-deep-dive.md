@@ -456,7 +456,7 @@ The explicit compile hint `//# allFunctionsCalledOnLoad` as the first line, whic
 // Runs a tiny script under three flag sets and prints, per function, the parse and compile
 // events V8 logs with --log-function-events.
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { writeFileSync, readFileSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; const tmp = (name) => join(tmpdir(), name);
 console.log(`node ${process.version}, V8 ${process.versions.v8}, ${process.arch}`);
 const lines = [
   'function plain() { return 1; }',
@@ -464,19 +464,19 @@ const lines = [
   'function neverCalled() { return 3; }',
   'plain(); wrapped();',
 ];
-writeFileSync('/tmp/target.js', lines.join('\n'));
+writeFileSync(tmp('target.js'), lines.join('\n'));
 // The same file with the explicit compile hint magic comment as its first line.
-writeFileSync('/tmp/hinted.js', ['//# allFunctionsCalledOnLoad', ...lines].join('\n'));
+writeFileSync(tmp('hinted.js'), ['//# allFunctionsCalledOnLoad', ...lines].join('\n'));
 for (const [flags, file] of [[[], 'target.js'], [['--max-lazy'], 'target.js'], [['--no-lazy'], 'target.js'], [[], 'hinted.js']]) {
-  execFileSync(process.execPath, [...flags, '--log-function-events', '--logfile=/tmp/fe.log', '--no-logfile-per-isolate', `/tmp/${file}`]);
+  execFileSync(process.execPath, [...flags, '--log-function-events', `--logfile=${tmp('fe.log')}`, '--no-logfile-per-isolate', tmp(file)]);
   const events = {};
-  for (const line of readFileSync('/tmp/fe.log', 'utf8').split('\n')) {
+  for (const line of readFileSync(tmp('fe.log'), 'utf8').split('\n')) {
     const f = line.split(',');
     if (f[0] === 'function' && ['plain', 'wrapped', 'neverCalled'].includes(f[7])) (events[f[7]] ??= []).push(f[1]);
   }
   console.log(`${file}, flags: ${flags.join(' ') || '(default)'}`);
   for (const name of ['plain', 'wrapped', 'neverCalled']) console.log(`  ${name.padEnd(12)} ${events[name].join(' -> ')}`);
-  rmSync('/tmp/fe.log');
+  rmSync(tmp('fe.log'));
 }
 ```
 
@@ -506,24 +506,24 @@ hinted.js, flags: (default)
 
 ```js
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { writeFileSync, readFileSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; const tmp = (name) => join(tmpdir(), name);
 const lines = ['function plain() { return 1; }','function neverCalled() { return 3; }','plain();'];
-writeFileSync('/tmp/h.js', ['//# allFunctionsCalledOnLoad', ...lines].join('\n'));
-writeFileSync('/tmp/h.mjs', ['//# allFunctionsCalledOnLoad', ...lines].join('\n'));
-writeFileSync('/tmp/n.js', lines.join('\n'));
-writeFileSync('/tmp/viavm.js', `const vm=require('vm');const fs=require('fs');new vm.Script(fs.readFileSync(process.argv[2],'utf8'),{filename:'/tmp/inner.js'}).runInThisContext();`);
-writeFileSync('/tmp/viareq.js', `require(process.argv[2]);`);
+writeFileSync(tmp('h.js'), ['//# allFunctionsCalledOnLoad', ...lines].join('\n'));
+writeFileSync(tmp('h.mjs'), ['//# allFunctionsCalledOnLoad', ...lines].join('\n'));
+writeFileSync(tmp('n.js'), lines.join('\n'));
+writeFileSync(tmp('viavm.js'), `const vm=require('vm');const fs=require('fs');new vm.Script(fs.readFileSync(process.argv[2],'utf8'),{filename:'/tmp/inner.js'}).runInThisContext();`);
+writeFileSync(tmp('viareq.js'), `require(process.argv[2]);`);
 function ev(args, label) {
-  execFileSync(process.execPath, ['--log-function-events','--logfile=/tmp/fe.log','--no-logfile-per-isolate',...args]);
-  const e={}; for (const l of readFileSync('/tmp/fe.log','utf8').split('\n')) { const f=l.split(','); if (f[0]==='function' && ['plain','neverCalled'].includes(f[7])) (e[f[7]]??=[]).push(f[1]); }
-  console.log(label.padEnd(34), 'plain:', e.plain?.join('>'), '| neverCalled:', e.neverCalled?.join('>')); rmSync('/tmp/fe.log');
+  execFileSync(process.execPath, ['--log-function-events',`--logfile=${tmp('fe.log')}`,'--no-logfile-per-isolate',...args]);
+  const e={}; for (const l of readFileSync(tmp('fe.log'),'utf8').split('\n')) { const f=l.split(','); if (f[0]==='function' && ['plain','neverCalled'].includes(f[7])) (e[f[7]]??=[]).push(f[1]); }
+  console.log(label.padEnd(34), 'plain:', e.plain?.join('>'), '| neverCalled:', e.neverCalled?.join('>')); rmSync(tmp('fe.log'));
 }
-ev(['/tmp/n.js'], 'CJS main, no hint');
-ev(['/tmp/h.js'], 'CJS main, hint');
-ev(['/tmp/viareq.js','/tmp/h.js'], 'require(hinted)');
-ev(['/tmp/h.mjs'], 'ESM main, hint');
-ev(['/tmp/viavm.js','/tmp/h.js'], 'vm.Script, hint');
-ev(['/tmp/viavm.js','/tmp/n.js'], 'vm.Script, no hint');
+ev([tmp('n.js')], 'CJS main, no hint');
+ev([tmp('h.js')], 'CJS main, hint');
+ev([tmp('viareq.js'),tmp('h.js')], 'require(hinted)');
+ev([tmp('h.mjs')], 'ESM main, hint');
+ev([tmp('viavm.js'),tmp('h.js')], 'vm.Script, hint');
+ev([tmp('viavm.js'),tmp('n.js')], 'vm.Script, no hint');
 ```
 
 ```text
@@ -1070,7 +1070,7 @@ Reading it: in this generated file of 3,000 functions, wrapping every function i
 // Times loading (parse + compile + run) of a generated 3,000-function file in fresh processes.
 // One warm-up run, then 9 measured runs per row; the median is printed.
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; const tmp = (name) => join(tmpdir(), name);
 console.log(`node ${process.version}, V8 ${process.versions.v8}, ${process.arch}`);
 const N = 3000;
 const body = (i) => Array.from({ length: 20 }, (_, k) => `  x = (x * ${k + 3} + ${i}) % 1000003;`).join('\n');
@@ -1081,7 +1081,7 @@ function source(wrap, calledShare) {
   const calls = Array.from({ length: called }, (_, i) => `s += f${i}(${i});`);
   return `${defs.join('\n')}\nlet s = 0;\n${calls.join('\n')}\nmodule.exports = s;\n`;
 }
-writeFileSync('/tmp/child.js', `const t0 = performance.now(); require(process.argv[2]); console.log((performance.now() - t0).toFixed(2));`);
+writeFileSync(tmp('child.js'), `const t0 = performance.now(); require(process.argv[2]); console.log((performance.now() - t0).toFixed(2));`);
 const median = (a) => a.sort((x, y) => x - y)[a.length >> 1];
 const rows = [
   ['1% called, declarations', false, 0.01, []],
@@ -1094,9 +1094,9 @@ const rows = [
   ['all called, parenthesized', true, 1, ['--max-lazy']],
 ];
 for (const [label, wrap, share, flags] of rows) {
-  const file = `/tmp/gen-${wrap}-${share}.js`;
+  const file = tmp(`gen-${wrap}-${share}.js`);
   writeFileSync(file, source(wrap, share));
-  const run = () => +execFileSync(process.execPath, [...flags, '/tmp/child.js', file], { encoding: 'utf8' });
+  const run = () => +execFileSync(process.execPath, [...flags, tmp('child.js'), file], { encoding: 'utf8' });
   run(); // warm-up (file cache)
   const times = Array.from({ length: 9 }, run);
   console.log(`${label.padEnd(27)} ${(flags.join(' ') || '(default)').padEnd(11)} median ${median(times).toFixed(1).padStart(6)} ms  sorted runs [${times.map((t) => t.toFixed(1)).join(', ')}]`);
@@ -1127,14 +1127,14 @@ The 3,000-function script with every function called, compiled and run in fresh 
 // vm.Script code cache: produce it, accept it, and get it rejected; then time compile + run with and without it.
 // Each timed row: one warm-up, then 9 fresh processes; median printed.
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; const tmp = (name) => join(tmpdir(), name);
 console.log(`node ${process.version}, V8 ${process.versions.v8}, ${process.arch}`);
 const N = 3000;
 const body = (i) => Array.from({ length: 20 }, (_, k) => `  x = (x * ${k + 3} + ${i}) % 1000003;`).join('\n');
 const defs = Array.from({ length: N }, (_, i) => `function f${i}(x) {\n${body(i)}\n  return x;\n}`).join('\n');
 const calls = Array.from({ length: N }, (_, i) => `s += f${i}(${i});`).join('\n');
-writeFileSync('/tmp/app.js', `${defs}\nvar s = 0;\n${calls}\n`);
-writeFileSync('/tmp/cc-child.mjs', `
+writeFileSync(tmp('app.js'), `${defs}\nvar s = 0;\n${calls}\n`);
+writeFileSync(tmp('cc-child.mjs'), `
 import vm from 'node:vm';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 const [mode, cacheFile, srcFile] = process.argv.slice(2);
@@ -1148,25 +1148,25 @@ if (mode === 'make-before-run') writeFileSync(cacheFile, new vm.Script(src, { fi
 if (mode === 'make-after-run') writeFileSync(cacheFile, script.createCachedData());
 console.log(JSON.stringify({ ms, rejected: script.cachedDataRejected, bytes: cachedData?.length }));
 `);
-const child = (flags, ...args) => JSON.parse(execFileSync(process.execPath, [...flags, '/tmp/cc-child.mjs', ...args], { encoding: 'utf8' }));
-child([], 'make-before-run', '/tmp/before.cache', '/tmp/app.js');
-child([], 'make-after-run', '/tmp/after.cache', '/tmp/app.js');
-const r1 = child([], 'use', '/tmp/after.cache', '/tmp/app.js');
+const child = (flags, ...args) => JSON.parse(execFileSync(process.execPath, [...flags, tmp('cc-child.mjs'), ...args], { encoding: 'utf8' }));
+child([], 'make-before-run', tmp('before.cache'), tmp('app.js'));
+child([], 'make-after-run', tmp('after.cache'), tmp('app.js'));
+const r1 = child([], 'use', tmp('after.cache'), tmp('app.js'));
 console.log(`same source, same flags:   cachedDataRejected=${r1.rejected} (cache ${r1.bytes} bytes)`);
-writeFileSync('/tmp/app-edited.js', `${defs}\nvar s = 1;\n${calls}\n`);
-const r2 = child([], 'use', '/tmp/after.cache', '/tmp/app-edited.js');
+writeFileSync(tmp('app-edited.js'), `${defs}\nvar s = 1;\n${calls}\n`);
+const r2 = child([], 'use', tmp('after.cache'), tmp('app-edited.js'));
 console.log(`one character changed:     cachedDataRejected=${r2.rejected} (same length)`);
-writeFileSync('/tmp/app-longer.js', `${defs}\nvar s = 10;\n${calls}\n`);
-const r2b = child([], 'use', '/tmp/after.cache', '/tmp/app-longer.js');
+writeFileSync(tmp('app-longer.js'), `${defs}\nvar s = 10;\n${calls}\n`);
+const r2b = child([], 'use', tmp('after.cache'), tmp('app-longer.js'));
 console.log(`one character added:       cachedDataRejected=${r2b.rejected}`);
-const r3 = child(['--no-lazy'], 'use', '/tmp/after.cache', '/tmp/app.js');
+const r3 = child(['--no-lazy'], 'use', tmp('after.cache'), tmp('app.js'));
 console.log(`run with --no-lazy:        cachedDataRejected=${r3.rejected}`);
-const r4 = child([], 'use', '/tmp/before.cache', '/tmp/app.js');
+const r4 = child([], 'use', tmp('before.cache'), tmp('app.js'));
 console.log(`cache made before running: cachedDataRejected=${r4.rejected} (cache ${r4.bytes} bytes)`);
 const median = (a) => a.sort((x, y) => x - y)[a.length >> 1];
-for (const [label, mode, file] of [['no cache', 'none', ''], ['cache made before running', 'use', '/tmp/before.cache'], ['cache made after running', 'use', '/tmp/after.cache']]) {
-  child([], mode, file, '/tmp/app.js');
-  const t = Array.from({ length: 9 }, () => child([], mode, file, '/tmp/app.js').ms);
+for (const [label, mode, file] of [['no cache', 'none', ''], ['cache made before running', 'use', tmp('before.cache')], ['cache made after running', 'use', tmp('after.cache')]]) {
+  child([], mode, file, tmp('app.js'));
+  const t = Array.from({ length: 9 }, () => child([], mode, file, tmp('app.js')).ms);
   console.log(`${label.padEnd(26)} compile + run median ${median(t).toFixed(1).padStart(5)} ms  sorted runs [${t.map((x) => x.toFixed(1)).join(', ')}]`);
 }
 ```
@@ -1193,7 +1193,7 @@ cache made after running   compile + run median   3.1 ms  sorted runs [3.1, 3.1,
 // Startup snapshot: the same app started from source and from a snapshot blob built with --build-snapshot.
 // Each row: one warm-up, then 9 fresh processes, wall time from spawn to exit; median printed.
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, statSync } from 'node:fs';
+import { writeFileSync, statSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; const tmp = (name) => join(tmpdir(), name);
 console.log(`node ${process.version}, V8 ${process.versions.v8}, ${process.arch}`);
 // The app's start-up work: build a table of the first 300,000 primes.
 const init = `
@@ -1208,17 +1208,17 @@ function buildTable() {
 }
 function main(table) { process.stdout.write(String(table[table.length - 1])); }
 `;
-writeFileSync('/tmp/plain.js', `${init}\nmain(buildTable());\n`);
-writeFileSync('/tmp/snap-entry.js', `${init}
+writeFileSync(tmp('plain.js'), `${init}\nmain(buildTable());\n`);
+writeFileSync(tmp('snap-entry.js'), `${init}
 const v8 = require('node:v8');
 const table = buildTable();                         // runs once, while the snapshot is built
 v8.startupSnapshot.setDeserializeMainFunction(() => main(table));
 `);
-execFileSync(process.execPath, ['--snapshot-blob', '/tmp/snap.blob', '--build-snapshot', '/tmp/snap-entry.js']);
-console.log(`snapshot blob: ${(statSync('/tmp/snap.blob').size / 2 ** 20).toFixed(1)} MiB`);
+execFileSync(process.execPath, ['--snapshot-blob', tmp('snap.blob'), '--build-snapshot', tmp('snap-entry.js')]);
+console.log(`snapshot blob: ${(statSync(tmp('snap.blob')).size / 2 ** 20).toFixed(1)} MiB`);
 const wall = (args) => { const t0 = performance.now(); const out = execFileSync(process.execPath, args, { encoding: 'utf8' }); return [performance.now() - t0, out]; };
 const median = (a) => a.sort((x, y) => x - y)[a.length >> 1];
-for (const [label, args] of [['empty script (node -e 0)', ['-e', '0']], ['from source', ['/tmp/plain.js']], ['from snapshot', ['--snapshot-blob', '/tmp/snap.blob']]]) {
+for (const [label, args] of [['empty script (node -e 0)', ['-e', '0']], ['from source', [tmp('plain.js')]], ['from snapshot', ['--snapshot-blob', tmp('snap.blob')]]]) {
   const [, out] = wall(args);
   const t = Array.from({ length: 9 }, () => wall(args)[0]);
   console.log(`${label.padEnd(25)} prints ${(out || '-').padEnd(8)} median ${median(t).toFixed(1).padStart(6)} ms  sorted runs [${t.map((x) => x.toFixed(1)).join(', ')}]`);
@@ -1246,33 +1246,33 @@ Wall time from spawn to exit, medians of 9 runs after one warm-up, measured here
 // ES module with no cache, with an empty cache directory, and with a filled one.
 // Each timed row: 9 fresh processes; median printed (the "filled" row has one warm-up that fills the cache).
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, rmSync, readdirSync } from 'node:fs';
+import { writeFileSync, rmSync, readdirSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; const tmp = (name) => join(tmpdir(), name); import { pathToFileURL } from 'node:url';
 console.log(`node ${process.version}, V8 ${process.versions.v8}, ${process.arch}`);
 const N = 3000;
 const body = (i) => Array.from({ length: 20 }, (_, k) => `  x = (x * ${k + 3} + ${i}) % 1000003;`).join('\n');
 const defs = Array.from({ length: N }, (_, i) => `function f${i}(x) {\n${body(i)}\n  return x;\n}`).join('\n');
 const calls = Array.from({ length: N }, (_, i) => `s += f${i}(${i});`).join('\n');
-writeFileSync('/tmp/big.mjs', `${defs}\nlet s = 0;\n${calls}\nexport default s;\n`);
-writeFileSync('/tmp/entry.mjs', `
+writeFileSync(tmp('big.mjs'), `${defs}\nlet s = 0;\n${calls}\nexport default s;\n`);
+writeFileSync(tmp('entry.mjs'), `
 import module from 'node:module';
 const dir = process.argv[2];
 const status = dir === 'off' ? null : module.enableCompileCache(dir);
 const t0 = performance.now();
-await import('/tmp/big.mjs');
+await import(${JSON.stringify(pathToFileURL(tmp('big.mjs')).href)});
 const ms = performance.now() - t0;
 console.log(JSON.stringify({ ms, status: status && Object.keys(module.constants.compileCacheStatus).find((k) => module.constants.compileCacheStatus[k] === status.status) }));
 `);
-const run = (dir) => JSON.parse(execFileSync(process.execPath, ['/tmp/entry.mjs', dir], { encoding: 'utf8' }));
+const run = (dir) => JSON.parse(execFileSync(process.execPath, [tmp('entry.mjs'), dir], { encoding: 'utf8' }));
 const median = (a) => a.sort((x, y) => x - y)[a.length >> 1];
 const row = (label, fn) => { const r = Array.from({ length: 9 }, fn); const t = r.map((x) => x.ms);
   console.log(`${label.padEnd(24)} status ${String(r[0].status).padEnd(8)} median ${median(t).toFixed(1).padStart(5)} ms  sorted runs [${t.map((x) => x.toFixed(1)).join(', ')}]`); };
 run('off');
 row('no compile cache', () => run('off'));
-row('empty cache each time', () => { rmSync('/tmp/ncc', { recursive: true, force: true }); return run('/tmp/ncc'); });
-rmSync('/tmp/ncc', { recursive: true, force: true });
-run('/tmp/ncc');                                  // fills the cache
-row('cache already filled', () => run('/tmp/ncc'));
-console.log(`cache directory holds ${readdirSync('/tmp/ncc', { recursive: true }).length} entries`);
+row('empty cache each time', () => { rmSync(tmp('ncc'), { recursive: true, force: true }); return run(tmp('ncc')); });
+rmSync(tmp('ncc'), { recursive: true, force: true });
+run(tmp('ncc'));                                  // fills the cache
+row('cache already filled', () => run(tmp('ncc')));
+console.log(`cache directory holds ${readdirSync(tmp('ncc'), { recursive: true }).length} entries`);
 ```
 
 ```text
@@ -2231,7 +2231,8 @@ crossOriginIsolated=false, isSecureContext=true, typeof performance.measureUserA
 The 28 scripts ran again on 2026-12-02 on Windows x64 with Node.js 24.22.1, 22.23.4 and 25.7.0 (W). `lazy-timing.mjs` and `forced-gc.mjs`, the timing scripts §6.4 leaves `not run` on E2 and E9, also ran on native Linux x64 in WSL 2: with E2's build (E2n), with E9's build (E9n), and with the official Node.js 24.22.3 as its control (E9c) ✅[^lab-windows]. The builds, the machine, the start criterion of the timing runs and the Windows copies of the scripts are described in [v8-compiler-pipeline-deep-dive.md](v8-compiler-pipeline-deep-dive.md) §6.5. That machine is an Intel Core i7-10750H laptop with 31.8 GB of memory, on AC power; WSL 2 sees 15.5 GiB and 12 CPUs. In column W of the matrix, the first result is Windows 24.22.1 against the baseline, the second 22.23.4 against E3, the third 25.7.0 against E4.
 
 **On Windows** ✅[^lab-windows]:
-- **`/tmp/` paths.** As printed, `lazy-events.mjs` and `hint-variants.mjs` stop at their first write to `/tmp/`, which on Windows means `\tmp\` on the current drive, absent here. `code-cache.mjs`, `snapshot.mjs`, `compile-cache.mjs` and `lazy-timing.mjs` write there too and ran only as Windows copies, with a lab folder instead. In `compile-cache.mjs`, `import()` of an absolute Windows path fails (`ERR_UNSUPPORTED_ESM_URL_SCHEME`, "Received protocol 'd:'"), so its copy imports a `file:///` URL.
+- **`/tmp/` paths.** As printed on 2026-12-02, `lazy-events.mjs` and `hint-variants.mjs` stopped at their first write to `/tmp/`, which on Windows means `\tmp\` on the current drive, absent here. `code-cache.mjs`, `snapshot.mjs`, `compile-cache.mjs` and `lazy-timing.mjs` wrote there too and ran only as Windows copies, with a lab folder instead. In `compile-cache.mjs`, `import()` of an absolute Windows path fails (`ERR_UNSUPPORTED_ESM_URL_SCHEME`, "Received protocol 'd:'"), so its copy imports a `file:///` URL.
+  - **Since 2026-12-03** (tracker item T-151) the six scripts write to `os.tmpdir()` through a `tmp()` helper on their `node:fs` import line ✅[^node-os], and `compile-cache.mjs` imports the `file:` URL that `pathToFileURL()` makes ✅[^node-url]. Run as printed on 2026-12-03, natively on Windows with Node.js 24.22.1 and in `node:24.22.1-alpine` on linux/amd64, `lazy-events.mjs` and `hint-variants.mjs` printed the baseline's lines on both (`x64` in place of `arm64`), the same lines as the 2026-12-02 Windows copies and as their earlier text in that image ✅[^lab-t151]. The four timing scripts were stopped at their first timing row, so no timing was taken: `code-cache.mjs` printed the baseline's five accept and reject lines with its cache sizes, `snapshot.mjs` built an 8.4 MiB blob (as on Windows on 2026-12-02; 8.5 MiB on the arm64 baseline), and `compile-cache.mjs` (which imports its generated module in each timed child) and `lazy-timing.mjs` reached their first timing row with no error ✅[^lab-t151].
 - **Spaces and heap limits.**
   - 13 spaces (11 on 22.23.4, as on E3), and the 2,000,000-element array in `new_large_object_space` at 15,625 KB. `code_space` and `trusted_space` were larger at start (40 and 972 KB against 25 and 780).
   - The default `heap_size_limit` is 4,288 MiB on this 31.8 GB machine, as on the 16 GiB Mac (E1); 4,144 MiB on 22.23.4.
@@ -2306,6 +2307,7 @@ The 28 scripts ran again on 2026-12-02 on Windows x64 with Node.js 24.22.1, 22.2
 - **Not checked:** whether Node.js reports idle periods to V8 (§3.4); why `//# allFunctionsCalledOnLoad` had no effect in Node.js 24.22.1 (§3.9); whether `Buffer.allocUnsafe` pools a size of exactly half the pool size (§3.8); why the top-level `WeakMap` test kept its value (§6.2); the contents of the module compile cache (§3.12); the exact default maximum semi-space size as a function of memory (only inferred for this machine from `heap_size_limit`, §3.7); behaviour on x64, on Linux hosts outside Docker, or under a container memory limit.
 - **Windows x64 and native Linux x64, run of 2026-12-02** (tracker items T-53, Node.js part, and T-55; §6.5): the 28 scripts with every command of §3 on Windows 11 x64 with Node.js 22.23.4, 24.22.1 and 25.7.0, as Windows copies (`lazy-events.mjs` and `hint-variants.mjs` also as printed, and the scripts that read a child's output with that output normalized), the timing scripts and `pretenure-count.mjs` three times on each version, and `lazy-timing.mjs` and `forced-gc.mjs` three times on E2n, E9c and E9n (native Linux x64 in WSL 2): 99 timing runs for this doc. Column W on 24.22.1: 23 same, 2 as E1 (`spaces.mjs`, `heap-limit.mjs`), 1 as E1 in its ratio (`compile-cache.mjs`), 2 differ (`external.mjs`, the `rss` fall after the timer turn; `snapshot.mjs`, a slower start-up on every path). Not run here: Chrome on Windows (tracker item T-53, another run), arm64 Windows.
 - **Electron 45.6.0 natively on Windows x64 (E7w), run of 2026-12-03** (tracker item T-53, Electron part; §6.5): the npm package `electron@45.6.0` (not Authenticode-signed) as Node on Windows 11 x64 with Smart App Control off: the 20 scripts that print no timing, as Windows copies, once each, `external.mjs` three times. Against E7: 19 as E7, 1 differs (`alloc-rate.mjs`, scavenge counts 186 and 187 against 193 to 195). Not run here: the seven timing scripts and `pretenure-count.mjs` (other jobs shared the machine), arm64 Windows.
+- **Portable scripts, run of 2026-12-03** (tracker item T-151; §6.5): the six scripts of this doc changed that day, once each as printed, natively on Windows 11 x64 with Node.js 24.22.1 and in `node:24.22.1-alpine` on linux/amd64, plus their earlier text in the same image. `lazy-events.mjs` and `hint-variants.mjs`: the baseline lines on both, and the earlier text's lines in the image. The four timing scripts: stopped at their first timing row on both, every line before it the same as the earlier text's in the image and as the 2026-12-02 Windows copies'; no timing taken. Not run here: Node.js 22.23.4 and 25.7.0, macOS.
 
 ## References
 
@@ -2317,6 +2319,8 @@ The 28 scripts ran again on 2026-12-02 on Windows x64 with Node.js 24.22.1, 22.2
 - [V8 module](https://nodejs.org/docs/latest-v24.x/api/v8.html) — Node.js, v24.22.3 docs. Rank 1. Backs: §1, §2, §3.1, §3.7, §3.11, §5.2 (heap statistics, Startup Snapshot API). [^nodev8]
 - [Buffer](https://nodejs.org/docs/latest-v24.x/api/buffer.html) — Node.js, v24.22.3 docs. Rank 1. Backs: §3.8, §6.1 (`Buffer.poolSize`, the pool, `allocUnsafeSlow`). [^nodebuf]
 - [Performance measurement APIs](https://nodejs.org/docs/latest-v24.x/api/perf_hooks.html) — Node.js, v24.22.3 docs. Rank 1. Backs: §4.5, §5.2 (`gc` entry kinds). [^nodeperf]
+- [URL | Node.js v24.23.0 Documentation](https://nodejs.org/docs/latest-v24.x/api/url.html) — Node.js project, v24.23.0 docs, read 2026-12-03. Rank 1. Backs: §6.5 (`url.pathToFileURL()` resolves a path absolutely and encodes it as a `file:` URL). [^node-url]
+- [OS | Node.js v24.23.0 Documentation](https://nodejs.org/docs/latest-v24.x/api/os.html) — Node.js project, v24.23.0 docs, read 2026-12-03. Rank 1. Backs: §6.5 (`os.tmpdir()`: `TEMP`, then `TMP` on Windows; `TMPDIR`, `TMP`, then `TEMP` elsewhere, else `/tmp`). [^node-os]
 - [Understanding and Tuning Memory](https://nodejs.org/en/learn/diagnostics/memory/understanding-and-tuning-memory) — Node.js learn guide, living. Rank 1. Backs: §6.1, the semi-space advice. [^nodelearn]
 - [src/heap/gc-tracer.cc at 13.6.233.17](https://github.com/v8/v8/blob/13.6.233.17/src/heap/gc-tracer.cc) — V8 project, 2025. Rank 1. Backs: §3.3, the `--trace-gc` fields. [^gctracer]
 - [src/objects/string.h at 13.6.233.17](https://github.com/v8/v8/blob/13.6.233.17/src/objects/string.h) — V8 project, 2025. Rank 1. Backs: §4.3, §5.3, sliced strings and `kMinLength = 13`. [^strh]
@@ -2338,6 +2342,7 @@ The 28 scripts ran again on 2026-12-02 on Windows x64 with Node.js 24.22.1, 22.2
 - Lab matrix: the same scripts re-run on 2026-11-27 on ten environments (E0 above; macOS 26.1 arm64 with Node.js 24.22.1, 22.23.4 and 25.7.0; linux x64 emulated with Node.js 24.22.1; Electron 43.7.7 as Node with V8 15.0 and pointer compression on; E9, Node.js 24.22.3 with V8 13.6 built with pointer compression, the Node.js project's unofficial `linux-x64-pointer-compression` build, emulated linux x64 and run beside E2; narrowing runs on E6, Deno 2.9.8 with V8 15.0.245.2, linux arm64, and E8, Electron 38.8.6 as Node with V8 14.0.365.10; E10, Google Chrome 158.0.8127.89 with V8 15.8.62.31, macOS arm64, headless, page variants as described in §6.4); outputs in the matrix blocks of §6.4. Rank 1, primary measurement. Backs: every ✅[^lab-matrix]. The heap-limit runs with `--max-old-space-size` also used a second Electron build with pointer compression on: Electron 38.8.6 run as Node (V8 14.0.365.10), macOS arm64. [^lab-matrix]
 - Lab, Windows x64 and native Linux x64, 2026-12-02: this doc's scripts on Windows 11 Pro 10.0.26300 x64 (ASUS ROG Strix G512LI, Intel Core i7-10750H, 31.8 GB, AC power, power plan "Performance") with the official Node.js 22.23.4, 24.22.1 and 25.7.0 `win-x64` zips, as Windows copies (`/tmp/` replaced by a lab folder) and, for two scripts, as printed; the timing scripts three times each, `lazy-timing.mjs` and `forced-gc.mjs` also in WSL 2 (Ubuntu 24.04.5) with Node.js 24.22.1 `linux-x64`, 24.22.3 `linux-x64` and 24.22.3 `linux-x64-pointer-compression` (tarballs checked against their SHASUMS256.txt); each timing run started with a one-second CPU sample below 15 %; method in `v8-compiler-pipeline-deep-dive.md` §6.5; outputs and run log kept with the lab, outside this repository. [^lab-windows]
 - Lab, Electron 45.6.0 on Windows x64, 2026-12-03: Windows 11 x64 native (Smart App Control off, `VerifiedAndReputablePolicyState` 0), the laptop of the 2026-12-02 run; `npm install electron` (45.6.0) in a lab folder, unpacked by the package's own `install.js` run with Node.js 24.22.1, from the cached `electron-v45.6.0-win32-x64.zip` (SHA-256 `db3d574a51ccedc5b113002b364a9f5d89def2764dc42f9c3bbcf4fb49759ce9`, the value in the package's `checksums.json`); `electron.exe` `NotSigned` (`Get-AuthenticodeSignature`); its fuse wire read from the file: `RunAsNode` on and every fuse at the default listed on Electron's Fuses page (read 2026-12-03; linked in the References of `v8-object-and-value-representation-deep-dive.md`); `process.versions`: electron 45.6.0, node 24.23.0, v8 15.6.75.63-electron.46fec525e2404bf6; run as Node with `ELECTRON_RUN_AS_NODE=1`, called directly, on the Windows copies of the scripts (method in `v8-compiler-pipeline-deep-dive.md` §6.5), once per script (three times where the 2026-12-02 run repeated one), while other jobs ran on the machine; no timing script; outputs and run log kept with the lab, outside this repository. [^lab-windows-electron]
+- Lab, portable scripts, 2026-12-03 (tracker item T-151): the six scripts changed that day (§6.5), each run once as printed: natively on Windows 11 Pro 10.0.26300 x64 (Smart App Control off; the laptop of the 2026-12-02 run) with the Node.js 24.22.1 on the `PATH`, called as `node <script>`, and in `node:24.22.1-alpine` (digest `sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53`, linux/amd64, `process.arch` `x64`, Docker Desktop 29.9.2 on that laptop) with `--network none`, next to the scripts as printed before the change in the same image; the four timing scripts were stopped at their first timing row. Each output was compared line by line with the quoted one, with the earlier text's output and with the 2026-12-02 Windows run of the same script on 24.22.1, after masking times and the architecture word. Other jobs shared the machine, so no timing was taken; outputs kept with the lab, outside this repository. [^lab-t151]
 
 ## Related
 

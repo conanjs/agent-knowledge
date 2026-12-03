@@ -10,6 +10,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: Add go/standard-library/cryptography-and-tls.md to stage 11 of knowledge/go/learning-path.md with one exercise (for example: dial a server with MinVersion TLS 1.3 from a client with MaxVersion TLS 1.2 and read both errors) and a self-check clause, and update the doc count in its intro; the answers are in the doc's Steps 7 to 9
 - from: 2026-12-03 · T-143, 2026-12-03
 - closed: 2026-12-03 · Done 2026-12-03 in the round integration: stage 11 lists cryptography-and-tls.md with a TLS version-mismatch exercise and self-check; Scope counts 62 docs
+### T-151 JS/V8: make the deep dives' lab scripts portable to Windows
+- status: done
+- priority: low
+- next: Use `fileURLToPath(import.meta.url)` and `os.tmpdir()`, accept CR-LF and addresses with or without `0x`, and widen the `.sh` address masks.
+- from: 2026-12-02
+- closed: 2026-12-03 · 2026-12-03: the printed scripts of the compiler (19), object (flags.mjs), memory (6) deep dives and engine problem classes (big.sh, constlet.sh, mega.sh) use fileURLToPath(import.meta.url), os.tmpdir(), split(/\r?\n/) and address patterns with or without 0x; run as printed natively on Windows (Node.js 24.22.1, Git Bash 2.56.0) and in node:24.22.1-alpine: alpine output same as the earlier text for 29 of 29; Windows output as recorded in each doc's §6.5. Trace order through a pipe on Windows (5 compiler scripts, overflow.sh) is not a script fix.
 
 ### T-53 V8, Node.js and Chrome labs: run the matrix on Windows
 - status: done
