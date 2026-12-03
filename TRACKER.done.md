@@ -4,6 +4,103 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-104 Cloud Storage copy preconditions: re-run the live test
+- status: dropped
+- next: With credentials for a versioned development bucket, re-run the guarded and built-in copy sequence of knowledge/gcp/storage-copy-preconditions.md on @google-cloud/storage 5.20.5 and on 6.4.0 or later (the doc's 6.4.0 claim is from source only); record versions and results without bucket or identity identifiers
+- from: 2026-12-02
+- closed: 2026-12-03
+- why: Needs credentials for a real versioned cloud bucket. V's rule, 2026-12-03: native Mac, native Windows and Linux containers are enough; items needing other hardware, personal credentials, a person at the screen or long waits are closed
+
+### T-61 JavaScript best practices: build a compact skill index from the knowledge-base docs (only if V asks)
+- status: dropped
+- priority: low
+- next: V, 2026-11-28: the best practices live in knowledge/javascript/best-practices/ as documents and are not installed as skills or a plugin. If V later wants them as agent skills, build a separate, compact Markdown index from those docs: only the rules and a short explanation a person or an AI can follow, no evidence tables. Do nothing until V asks. Starting material from the first attempt (four SKILL.md wrappers with a 'How to apply' list for an agent, and 17 reference files): commit 03e5d51 of conanjs/agent-config-next, kept by GitHub as refs/pull/1/head of the closed pull request 1 after the branch skills/js-practices was deleted (git fetch origin pull/1/head). The knowledge-base docs are newer and more complete than those files: take rules and numbers from the docs, only the agent-facing wording from the old wrappers.
+- from: 2026-11-28
+- updated: 2026-11-28
+- closed: 2026-12-03
+- why: Conditional on V asking; reopen if V wants the skill index
+
+### T-59 Cross-engine checks: Safari itself, and bytes on SpiderMonkey
+- status: dropped
+- next: DONE on 2026-11-28: bytes, closures and slices on SpiderMonkey, measured in the SpiderMonkey shell of Firefox 161.0 (downloaded from Mozilla's archive with V's OK, checksum checked, run in a container): part 4.34 of knowledge/js-runtime/v8-rules-on-spidermonkey-and-javascriptcore-deep-dive.md. LEFT: Safari itself. One attempt on 2026-11-28 with V's permission (open -a Safari on a local test page): Safari did not start on V's work Mac, and it does not exist for Linux, so no container can run it. On a Mac where Safari opens: serve each check's script from 127.0.0.1 as the doc's section 2.3 describes, open it in Safari, and compare with the JSC-mac and JSC-page columns.
+- from: 2026-11-28
+- updated: 2026-11-28
+- closed: 2026-12-03
+- why: SpiderMonkey part done; Safari itself does not start on V's Mac and the JavaScriptCore columns were run natively. V's rule, 2026-12-03: native Mac, native Windows and Linux containers are enough; items needing other hardware, personal credentials, a person at the screen or long waits are closed
+- note: Safari's CFBundleVersion on this Mac is 21622.2.11.11.9, the same number as the JavaScriptCore framework that the jsc shell runs.
+
+### T-35 Bun docs: the 24-hour default of Bun.CSRF
+- status: dropped
+- priority: low
+- next: Generate a Bun.CSRF token, keep it, and verify it again after 24 hours and 1 minute without maxAge (the system clock cannot be faked for it); record the result in knowledge/bun/system-apis/builtin-utilities-reference.md
+- from: 2026-11-25
+- closed: 2026-12-03
+- why: Needs a 24-hour wait with a real clock; the default stays cited to the docs. V's rule, 2026-12-03: native Mac, native Windows and Linux containers are enough; items needing other hardware, personal credentials, a person at the screen or long waits are closed
+
+### T-33 Bun docs: checks that need a person at the screen
+- status: dropped
+- priority: low
+- next: Open a Bun heap snapshot (Bun.generateHeapSnapshot and v8.writeHeapSnapshot) in Safari Web Inspector and Chrome DevTools (knowledge/bun/internals/javascriptcore-engine.md), and debug a script with the Bun VS Code extension (fundamentals/watch-hot-and-debugging.md); both need someone at the window, so V or a session with screen control
+- from: 2026-11-25
+- closed: 2026-12-03
+- why: Needs a person at the screen (DevTools, VS Code extension). V's rule, 2026-12-03: native Mac, native Windows and Linux containers are enough; items needing other hardware, personal credentials, a person at the screen or long waits are closed
+
+### T-29 Bun docs: GitHub Actions annotations on a real runner
+- status: dropped
+- priority: low
+- next: With V's OK to push, run a one-off workflow on a throwaway branch (oven-sh/setup-bun, bun test with one failing test and one load error) and record how the ::error lines Bun prints under GITHUB_ACTIONS=true render as annotations; update knowledge/bun/testing/test-config-coverage-reporters.md, then delete the branch
+- from: 2026-11-25
+- closed: 2026-12-03
+- why: Needs a push and a real GitHub Actions runner. V's rule, 2026-12-03: native Mac, native Windows and Linux containers are enough; items needing other hardware, personal credentials, a person at the screen or long waits are closed
+
+### T-28 Bun docs: sign and notarize a compiled executable with V's Developer ID
+- status: dropped
+- priority: low
+- next: With V's own Developer ID Application certificate (security find-identity -v -p codesigning): sign a bun build --compile binary with the entitlements of the Bun codesign guide, notarize it with xcrun notarytool, then check spctl --assess --type open --context context:primary-signature (expect 'Notarized Developer ID', as the Homebrew bun binary shows) and a quarantined download; record it in knowledge/bun/bundler/single-file-executables.md
+- from: 2026-11-25
+- closed: 2026-12-03
+- why: Needs V's own Apple Developer ID certificate and notarization. V's rule, 2026-12-03: native Mac, native Windows and Linux containers are enough; items needing other hardware, personal credentials, a person at the screen or long waits are closed
+
+### T-164 dotnet: VSTest with Microsoft's JavaScript adapter (licence acceptance)
+- status: dropped
+- priority: low
+- next: V decides on the Microsoft.JavaScript.UnitTest licence.
+- from: 2026-12-03
+- closed: 2026-12-03
+- why: Needs accepting the Microsoft.JavaScript.UnitTest licence; the Chutzpah adapter runs are recorded. V's rule, 2026-12-03: what native Mac, native Windows and Linux containers already show is enough; items that need other hardware, licences or power states are closed
+
+### T-163 dotnet: Microsoft Fakes needs a licensed Visual Studio Enterprise
+- status: dropped
+- priority: low
+- next: V decides on a licence or trial, then runs the Fakes example of tooling/testing.md. Split out of T-19.
+- from: 2026-12-03
+- closed: 2026-12-03
+- why: Microsoft Fakes needs a licensed Visual Studio Enterprise. V's rule, 2026-12-03: what native Mac, native Windows and Linux containers already show is enough; items that need other hardware, licences or power states are closed
+
+### T-161 Rust: Windows crash test of the RB-I7 recipe in a Hyper-V guest
+- status: dropped
+- priority: low
+- next: With V's OK for a Windows image and its licence, kill the guest with `Stop-VM -TurnOff` during writes. On NTFS the recipe's folder `sync_all` is refused; test the `FILE_FLAG_BACKUP_SEMANTICS` variant.
+- from: 2026-12-03
+- closed: 2026-12-03
+- why: Needs a licensed Windows guest image; the RB-I7 crash test already ran in Linux (WSL distro) and the NTFS folder-sync refusal is recorded natively. V's rule, 2026-12-03: what native Mac, native Windows and Linux containers already show is enough; items that need other hardware, licences or power states are closed
+
+### T-155 Bun: check that a Bun.cron task does not start on battery power
+- status: dropped
+- priority: low
+- next: Unplug the laptop and register a task with one UAC prompt. Task Scheduler's battery defaults were true.
+- from: 2026-12-03
+- closed: 2026-12-03
+- why: Battery-power case not needed. V's rule, 2026-12-03: what native Mac, native Windows and Linux containers already show is enough; items that need other hardware, licences or power states are closed
+
+### T-154 Bun: run the bun-windows-arm64 compiled executable on arm64 Windows
+- status: dropped
+- priority: low
+- next: On an arm64 Windows machine, run the bun-windows-arm64 .exe made by bun build --compile and record the result in knowledge/bun/bundler/single-file-executables.md
+- from: 2026-12-03
+- closed: 2026-12-03
+- why: Needs arm64 Windows; neither lab machine runs it. V's rule, 2026-12-03: what native Mac, native Windows and Linux containers already show is enough; items that need other hardware, licences or power states are closed
+
 ### T-90 dotnet SIMD: measure AVX-512 on an x64 CPU that has it
 - status: done
 - priority: low

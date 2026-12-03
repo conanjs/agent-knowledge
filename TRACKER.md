@@ -24,18 +24,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - updated: 2026-11-24
 - note: Requires: BenchmarkDotNet 0.15.8 re-restored into a lab NUGET_PACKAGES folder (the 2026-11-24 copy is in a session scratchpad and will not persist); a project, not a file-based app (BenchmarkDotNet 0.15.8 cannot run from a file-based app); a quiet machine.
 
-### T-28 Bun docs: sign and notarize a compiled executable with V's Developer ID
-- status: open
-- priority: low
-- next: With V's own Developer ID Application certificate (security find-identity -v -p codesigning): sign a bun build --compile binary with the entitlements of the Bun codesign guide, notarize it with xcrun notarytool, then check spctl --assess --type open --context context:primary-signature (expect 'Notarized Developer ID', as the Homebrew bun binary shows) and a quarantined download; record it in knowledge/bun/bundler/single-file-executables.md
-- from: 2026-11-25
-
-### T-29 Bun docs: GitHub Actions annotations on a real runner
-- status: open
-- priority: low
-- next: With V's OK to push, run a one-off workflow on a throwaway branch (oven-sh/setup-bun, bun test with one failing test and one load error) and record how the ::error lines Bun prints under GITHUB_ACTIONS=true render as annotations; update knowledge/bun/testing/test-config-coverage-reporters.md, then delete the branch
-- from: 2026-11-25
-
 ### T-30 Bun docs: version-history checks that need more Bun images
 - status: open
 - priority: low
@@ -54,24 +42,12 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: In oven/bun:canary (1.4.6-canary.1 or later), bun add -d happy-dom jsdom, then check that [test] environment, --environment and the @vitest-environment comment give tests a document; update knowledge/bun/testing/bun-test-runner.md and test-config-coverage-reporters.md (only 'the key is read' is verified now)
 - from: 2026-11-25
 
-### T-33 Bun docs: checks that need a person at the screen
-- status: open
-- priority: low
-- next: Open a Bun heap snapshot (Bun.generateHeapSnapshot and v8.writeHeapSnapshot) in Safari Web Inspector and Chrome DevTools (knowledge/bun/internals/javascriptcore-engine.md), and debug a script with the Bun VS Code extension (fundamentals/watch-hot-and-debugging.md); both need someone at the window, so V or a session with screen control
-- from: 2026-11-25
-
 ### T-34 Bun docs: checks that need special hardware or system settings
 - status: open
 - priority: low
 - next: Windows parts done natively 2026-12-02 (crash-upload switches in fundamentals/configuration-and-environment.md). The 'x64 CPU without SSE4.2' check was dropped by V on 2026-12-03: no lab machine lacks SSE4.2. Left, macOS only: trace clonefile/fcopyfile and kevent64 (system-apis/file-io.md, internals/event-loop-and-scheduling.md), first with fs_usage or Instruments (SIP stays on), dtruss only if V turns SIP off; observe DO_NOT_TRACK on macOS. Leave 'natively implemented dlopen' and 'you free native memory' docs-only
 - from: 2026-11-25
 - updated: 2026-12-03
-
-### T-35 Bun docs: the 24-hour default of Bun.CSRF
-- status: open
-- priority: low
-- next: Generate a Bun.CSRF token, keep it, and verify it again after 24 hours and 1 minute without maxAge (the system clock cannot be faked for it); record the result in knowledge/bun/system-apis/builtin-utilities-reference.md
-- from: 2026-11-25
 
 ### T-50 perf-patterns skill: one index per kind of repository, measured
 - status: open
@@ -83,20 +59,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Node.js part DONE on 2026-12-02 (branch kb/windows-js; Windows 11 x64, Intel i7-10750H; Node.js 22.23.4, 24.22.1, 25.7.0): column W in the six docs' matrices; Windows findings (scripts as printed fail on Windows: self re-run path, /tmp/, CR-LF and 0x-less addresses; V8 trace order lost in a pipe); process.memoryUsage() on Windows (rss falls only after the timer turn); the threadpool script; startup timings; the pointer-compression case in GitHub Desktop 3.6.10's signed Electron 44.9.1 (the npm Electron 45.6.0 is unsigned and Smart App Control blocks it); see the compiler deep dive section 6.5. Chrome part DONE on 2026-12-02 (branch kb/windows-chrome): every case of section 6.2 run on Windows 11 Pro 10.0.26300 x64 with Chrome 158.0.8127.37, 64 runs, recorded in knowledge/js-runtime/v8-compiler-pipeline-deep-dive.md section 6.2, bullet 'Chrome 158 on Windows 11 x64' (hidden tab, minimized and covered window: Maglev code as on macOS, renderer in IDLE_PRIORITY_CLASS with EcoQoS on; but TurboFan code in a hidden tab ran at front-tab speed and later batches did not slow). LEFT: arm64 Windows if one is at hand
 - from: 2026-11-27
 - updated: 2026-12-02
-
-### T-59 Cross-engine checks: Safari itself, and bytes on SpiderMonkey
-- status: open
-- next: DONE on 2026-11-28: bytes, closures and slices on SpiderMonkey, measured in the SpiderMonkey shell of Firefox 161.0 (downloaded from Mozilla's archive with V's OK, checksum checked, run in a container): part 4.34 of knowledge/js-runtime/v8-rules-on-spidermonkey-and-javascriptcore-deep-dive.md. LEFT: Safari itself. One attempt on 2026-11-28 with V's permission (open -a Safari on a local test page): Safari did not start on V's work Mac, and it does not exist for Linux, so no container can run it. On a Mac where Safari opens: serve each check's script from 127.0.0.1 as the doc's section 2.3 describes, open it in Safari, and compare with the JSC-mac and JSC-page columns.
-- from: 2026-11-28
-- updated: 2026-11-28
-- note: Safari's CFBundleVersion on this Mac is 21622.2.11.11.9, the same number as the JavaScriptCore framework that the jsc shell runs.
-
-### T-61 JavaScript best practices: build a compact skill index from the knowledge-base docs (only if V asks)
-- status: open
-- priority: low
-- next: V, 2026-11-28: the best practices live in knowledge/javascript/best-practices/ as documents and are not installed as skills or a plugin. If V later wants them as agent skills, build a separate, compact Markdown index from those docs: only the rules and a short explanation a person or an AI can follow, no evidence tables. Do nothing until V asks. Starting material from the first attempt (four SKILL.md wrappers with a 'How to apply' list for an agent, and 17 reference files): commit 03e5d51 of conanjs/agent-config-next, kept by GitHub as refs/pull/1/head of the closed pull request 1 after the branch skills/js-practices was deleted (git fetch origin pull/1/head). The knowledge-base docs are newer and more complete than those files: take rules and numbers from the docs, only the agent-facing wording from the old wrappers.
-- from: 2026-11-28
-- updated: 2026-11-28
 
 ### T-65 java: cover the lookup-only Java branches with labs
 - status: open
@@ -239,11 +201,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: Read the 'Not applied' lists in research/_audit/copilot-docs-review-2026-12-01/fixes/*.md (e.g. PostgreSQL 18 WITHOUT OVERLAPS, NOT NULL NOT VALID, failover slots and incremental backup, pg_upgrade statistics step, transaction_timeout not covering prepared transactions, virtual-thread pinning flags); ask V which to add, then add them with sources or a lab run and run the review-knowledge-doc skill
 - from: 2026-12-01
-
-### T-104 Cloud Storage copy preconditions: re-run the live test
-- status: open
-- next: With credentials for a versioned development bucket, re-run the guarded and built-in copy sequence of knowledge/gcp/storage-copy-preconditions.md on @google-cloud/storage 5.20.5 and on 6.4.0 or later (the doc's 6.4.0 claim is from source only); record versions and results without bucket or identity identifiers
-- from: 2026-12-02
 
 ### T-106 dotnet KB: ASP.NET Core authentication and authorization doc
 - status: open
@@ -518,20 +475,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-153 Chrome background tabs: keep the Windows runner and extend the cases
 - status: open
 - priority: low
-- next: Decide whether to keep D:\Company\labs-windows\chrome's browser-run.mjs and win32.ps1 in the repo; run the navigation case, a hidden tab shown again, workers, Energy Saver, and battery power or a loaded machine; re-run the 12 runs that started at 15% CPU or more, now with the fixed wait.
+- next: Decide whether to keep D:\Company\labs-windows\chrome's browser-run.mjs and win32.ps1 in the repo; run the navigation case, a hidden tab shown again and workers; re-run the 12 runs that started at 15% CPU or more, with the fixed wait, on a quiet machine. Battery, Energy Saver and loaded-machine cases dropped by V on 2026-12-03
 - from: 2026-12-02
-
-### T-154 Bun: run the bun-windows-arm64 compiled executable on arm64 Windows
-- status: open
-- priority: low
-- next: On an arm64 Windows machine, run the bun-windows-arm64 .exe made by bun build --compile and record the result in knowledge/bun/bundler/single-file-executables.md
-- from: 2026-12-03
-
-### T-155 Bun: check that a Bun.cron task does not start on battery power
-- status: open
-- priority: low
-- next: Unplug the laptop and register a task with one UAC prompt. Task Scheduler's battery defaults were true.
-- from: 2026-12-03
+- updated: 2026-12-03
 
 ### T-156 Java lab scripts: make run.sh and bench.sh work under Git Bash on Windows
 - status: open
@@ -563,30 +509,12 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Confirm in the CPython source and record it.
 - from: 2026-12-03
 
-### T-161 Rust: Windows crash test of the RB-I7 recipe in a Hyper-V guest
-- status: open
-- priority: low
-- next: With V's OK for a Windows image and its licence, kill the guest with `Stop-VM -TurnOff` during writes. On NTFS the recipe's folder `sync_all` is refused; test the `FILE_FLAG_BACKUP_SEMANTICS` variant.
-- from: 2026-12-03
-
 ### T-162 dotnet: find why Chutzpah's JsDom engine fails only under VSTest
 - status: open
 - priority: low
 - next: Run the JsDom case of dotnet/tooling/testing.md under vstest.console with /Diag logging and compare it with Chutzpah's own console runner; the Phantom engine runs under VSTest
 - from: 2026-12-03
 - updated: 2026-12-03
-
-### T-163 dotnet: Microsoft Fakes needs a licensed Visual Studio Enterprise
-- status: open
-- priority: low
-- next: V decides on a licence or trial, then runs the Fakes example of tooling/testing.md. Split out of T-19.
-- from: 2026-12-03
-
-### T-164 dotnet: VSTest with Microsoft's JavaScript adapter (licence acceptance)
-- status: open
-- priority: low
-- next: V decides on the Microsoft.JavaScript.UnitTest licence.
-- from: 2026-12-03
 
 ### T-165 Go: commit the first lab's Go programs and outputs from the Mac
 - status: open
