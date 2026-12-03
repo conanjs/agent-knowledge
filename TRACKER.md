@@ -407,12 +407,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Write knowledge/deno/advanced/docker-and-ci.md (how-to). Gap: The official Advanced section has Docker and Continuous integration pages, but the KB mentions Docker only as the lab container. Nothing tells a practitioner how to build a production image (deno cache or install layer, the non-root deno user, distroless versus alpine, compiled-binary images) or set up a CI pipeline (setup-deno, DENO_DIR caching, deno ci, fmt, lint, test and coverage gates). Next: Read docs.deno.com/runtime/reference/docker/ and docs.deno.com/runtime/reference/continuous_integration/, plus the denoland/deno_docker README. Locally with Docker, using Deno 2.9.8: build the same Deno.serve app as (a) a denoland/deno:alpine-2.9.8 image with a dependency-cache layer and USER deno, (b) a distroless image, and (c) a deno compile binary on a scratch or distroless base. Record image sizes, cold-start time and layer cache hits after a source-only change. Run the documented CI steps locally in the container (deno ci, fmt --check, lint, test --coverage). A real GitHub Actions run needs V's OK to push, as in T-29. Sources opened in the 2026-12-02 topic survey: https://docs.deno.com/runtime/
 - from: 2026-12-02
 
-### T-143 Go KB: cryptography and TLS with the standard library
-- status: open
-- priority: high
-- next: Write knowledge/go/standard-library/cryptography-and-tls.md (how-to). Gap: Security-critical code has no doc at all: nothing explains which crypto package to use for a job (crypto/rand vs math/rand, AES-GCM AEAD and nonce reuse, HMAC with hmac.Equal / crypto/subtle constant-time compare, ed25519/ecdsa signing, the ML-KEM hybrid key exchange) or how to configure a crypto/tls server and client (MinVersion, certificates, InsecureSkipVerify risks). Backend developers need it to avoid the classic crypto mistakes. Next: Read pkg.go.dev/crypto, crypto/tls, crypto/cipher, crypto/hmac, crypto/subtle and crypto/mlkem, plus the Go 1.24-1.27 release notes for crypto changes. Lab in golang:1.27.4 with no network: (1) show that a reused GCM nonce lets XOR of the ciphertexts reveal XOR of the plaintexts; (2) compare hmac.Equal with bytes.Equal for correctness; (3) run a crypto/tls server and client over net.Pipe or loopback with a self-signed certificate, log ConnectionState (version, cipher suite, CurveID including X25519MLKEM768), and confirm that MinVersion: tls.VersionTLS13 rejects a TLS 1.2-only client. Sources opened in the 2026-12-02 topic survey: https://go.dev/doc/, https://go.dev/doc/security/best-practices, https://go.dev/doc/security/fips140
-- from: 2026-12-02
-
 ### T-144 Go KB: FIPS 140-3 mode (GOFIPS140 and GODEBUG fips140)
 - status: open
 - priority: normal
@@ -497,3 +491,10 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - priority: normal
 - next: G5 and the F10 lint.go, from the PR #51 review.
 - from: 2026-12-03
+
+### T-167 Go learning path: add cryptography-and-tls.md to stage 11
+- status: open
+- priority: low
+- next: Add go/standard-library/cryptography-and-tls.md to stage 11 of knowledge/go/learning-path.md with one exercise (for example: dial a server with MinVersion TLS 1.3 from a client with MaxVersion TLS 1.2 and read both errors) and a self-check clause, and update the doc count in its intro; the answers are in the doc's Steps 7 to 9
+- from: 2026-12-03 · T-143, 2026-12-03
+>>>>>>> kb/r1-t143-go-crypto

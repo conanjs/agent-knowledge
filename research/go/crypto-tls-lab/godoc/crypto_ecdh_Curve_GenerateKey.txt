@@ -1,0 +1,10 @@
+package ecdh // import "crypto/ecdh"
+
+type Curve interface {
+	// GenerateKey generates a random PrivateKey.
+	//
+	// Since Go 1.26, a secure source of random bytes is always used, and rand
+	// is ignored unless GODEBUG=cryptocustomrand=1 is set. This setting will be
+	// removed in a future Go release. Instead, use [testing/cryptotest.SetGlobalRandom].
+	GenerateKey(rand io.Reader) (*PrivateKey, error)
+}

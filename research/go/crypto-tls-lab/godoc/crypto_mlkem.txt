@@ -1,0 +1,21 @@
+package mlkem // import "crypto/mlkem"
+
+Package mlkem implements the quantum-resistant key encapsulation method ML-KEM
+(formerly known as Kyber), as specified in NIST FIPS 203.
+
+Most applications should use the ML-KEM-768 parameter set, as implemented by
+DecapsulationKey768 and EncapsulationKey768.
+
+[NIST FIPS 203]: https://doi.org/10.6028/NIST.FIPS.203
+
+const SharedKeySize = 32 ...
+type DecapsulationKey1024 struct{ ... }
+    func GenerateKey1024() (*DecapsulationKey1024, error)
+    func NewDecapsulationKey1024(seed []byte) (*DecapsulationKey1024, error)
+type DecapsulationKey768 struct{ ... }
+    func GenerateKey768() (*DecapsulationKey768, error)
+    func NewDecapsulationKey768(seed []byte) (*DecapsulationKey768, error)
+type EncapsulationKey1024 struct{ ... }
+    func NewEncapsulationKey1024(encapsulationKey []byte) (*EncapsulationKey1024, error)
+type EncapsulationKey768 struct{ ... }
+    func NewEncapsulationKey768(encapsulationKey []byte) (*EncapsulationKey768, error)
