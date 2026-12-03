@@ -1,0 +1,25 @@
+# 2026-12-03T21:39:15Z node image node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c, pg image postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+## node dist/probe-drizzle.js
+# node v24.22.1; @nestjs/core@12.6.3 @nestjs/drizzle@0.0.2 drizzle-orm@1.0.0-rc.6 pg@8.23.1
+
+## 1. Inject, create table, insert, select
+insert returning -> [{"id":1,"firstName":"ann","isActive":true}]
+select where id -> [{"id":1,"firstName":"ann","isActive":true}]
+default and analytics databases -> [{"db":"lab"},{"db":"lab_analytics"}]
+getDrizzleToken("analytics") resolves to the same instance -> true
+
+## 2. Transactions: throw, tx.rollback(), and a query through the injected db inside tx
+count inside tx through tx -> 2
+count inside tx through injected db -> 1
+transaction() rejected with -> fail after insert
+count after throw -> 1
+tx.rollback() made transaction() reject with -> TransactionRollbackError: Rollback
+count after tx.rollback() -> 1
+commit resolves with callback value -> committed
+count after commit -> 2
+
+## 3. Pools per application and closing
+second application gets its own pool -> true
+after app2.close(): pool2.ended, pool1.ended -> [true,false]
+after app.close(): pool1.ended, analytics pool ended -> [true,true]
+exit=0

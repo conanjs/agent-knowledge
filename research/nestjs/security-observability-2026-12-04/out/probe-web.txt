@@ -1,0 +1,37 @@
+# 2026-12-03T21:57:44Z node image node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c, pg image postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+## node dist/probe-web.js
+# node v24.22.1; @nestjs/core@12.6.3 @nestjs/platform-express@12.6.3
+
+## 1. No security headers (baseline)
+headers -> {"content-security-policy":null,"strict-transport-security":null,"x-frame-options":null,"x-content-type-options":null,"referrer-policy":null,"cross-origin-opener-policy":null,"x-powered-by":"Express"}
+
+## 2. app.useSecurityHeaders() with defaults (abortOnError: false)
+GET /items headers -> {"content-security-policy":"default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests","strict-transport-security":"max-age=31536000; includeSubDomains","x-frame-options":"SAMEORIGIN","x-content-type-options":"nosniff","referrer-policy":"no-referrer","cross-origin-opener-policy":"same-origin","x-powered-by":null}
+GET /nope status and x-frame-options -> [404,"SAMEORIGIN"]
+second call after listen() threw -> app.useSecurityHeaders() must be called before app.init() / app.listen().
+
+## 3. Invalid option (abortOnError: false)
+useSecurityHeaders({ hsts: true }) threw -> Invalid security headers configuration: unknown option "hsts" (helmet's legacy name, use "strictTransportSecurity").
+
+## 4. CORS: enableCors() without options, then with an origin list
+no options, preflight from https://app.example.test -> [204,{"access-control-allow-origin":"*","access-control-allow-methods":"GET,HEAD,PUT,PATCH,POST,DELETE"}]
+no options, preflight from https://evil.example.test -> [204,{"access-control-allow-origin":"*","access-control-allow-methods":"GET,HEAD,PUT,PATCH,POST,DELETE"}]
+origin list, preflight from https://app.example.test -> [204,{"access-control-allow-origin":"https://app.example.test","access-control-allow-methods":"GET,HEAD,PUT,PATCH,POST,DELETE"}]
+origin list, preflight from https://evil.example.test -> [204,{"access-control-allow-origin":null,"access-control-allow-methods":"GET,HEAD,PUT,PATCH,POST,DELETE"}]
+
+## 5. app.enableCsrfProtection({ trustedOrigins: ["https://admin.example.test"] })
+no Sec-Fetch-Site, no Origin (server-to-server): POST /items -> 201 {"created":true}
+Sec-Fetch-Site: same-origin: POST /items -> 201 {"created":true}
+Sec-Fetch-Site: cross-site: POST /items -> 403 {"message":"Cross-origin request detected from Sec-Fetch-Site header","error":"Forbidden","statusCode":403}
+rejected response carries x-frame-options -> SAMEORIGIN
+Sec-Fetch-Site: same-site: POST /items -> 403 {"message":"Cross-origin request detected from Sec-Fetch-Site header","error":"Forbidden","statusCode":403}
+Origin only, not matching Host: POST /items -> 403 {"message":"Cross-origin request detected, and/or browser is out of date: Sec-Fetch-Site is missing, and Origin does not match Host","error":"Forbidden","statusCode":403}
+Origin only, matching Host: POST /items -> 201 {"created":true}
+cross-site from a trusted origin: POST /items -> 201 {"created":true}
+GET cross-site: GET /items -> 200 ["a"]
+misspelled option threw -> Invalid CSRF protection options: unknown option "trustedOrigin" (expected "trustedOrigins", "exclude").
+origin with a path threw -> Invalid trusted origin "https://example.test/": expected "scheme://host[:port]", without a path, query string or fragment.
+
+## 6. Default abortOnError: useSecurityHeaders() after listen()
+process exit code 1
+exit=1

@@ -1,0 +1,32 @@
+# 2026-12-03T21:39:28Z node image node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c, pg image postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+## node dist/probe-cache.js
+# node v24.22.1; @nestjs/core@12.6.3 @nestjs/cache-manager@12.0.5 cache-manager@7.2.9 keyv@6.1.0 @keyv/postgres@6.1.0
+
+## 1. CacheInterceptor bound globally, module ttl 300 ms
+GET /items 200 {"n":1}
+GET /items 200 {"n":1}
+GET /items?page=2 200 {"n":2}
+after 400 ms: GET /items 200 {"n":3}
+POST /items 201 {"n":4}
+POST /items 201 {"n":5}
+POST /items/keyed 201 {"n":6}
+POST /items/keyed 201 {"n":6}
+GET /items/long 200 {"n":7}
+after 400 ms (@CacheTTL(2000)): GET /items/long 200 {"n":7}
+GET /items/raw 200 {"n":8}
+GET /items/raw 200 {"n":9}
+
+## 2. CACHE_MANAGER, default in-memory store
+get(missing) -> undefined
+same reference returned -> true
+tags after mutating the original -> ["a","changed-after-set"]
+at is a Date, price is a Money -> [true,true]
+set with ttl 200 ms, read after 300 ms -> undefined
+second application reads key set by the first -> undefined
+
+## 3. CACHE_MANAGER with a Keyv PostgreSQL store (@keyv/postgres)
+same reference returned -> false
+value read back -> {"tags":["a"],"at":"2026-12-04T00:00:00.000Z","price":{"amount":5}}
+at is a Date, price is a Money -> [false,false]
+second application reads key set by the first -> from-a
+exit=0
