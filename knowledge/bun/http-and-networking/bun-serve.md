@@ -3,10 +3,10 @@ schema: knowledge-doc/v1
 type: concept
 topic: bun/http-and-networking
 status: verified
-applies-to: ["Bun 1.4.5"]
+applies-to: ["Bun 1.4.5", "Windows 11 x64, Docker Desktop with WSL 2 (one static-route throughput session)"]
 last-verified: 2026-11-25
-last-updated: 2026-11-25
-tags: [bun, http, bun-serve, routes, fetch-handler, error-handler, development-mode, idle-timeout, reuse-port, unix-socket, streaming, sendfile, http2, http3, alt-svc]
+last-updated: 2026-12-03
+tags: [bun, http, bun-serve, routes, fetch-handler, error-handler, development-mode, idle-timeout, reuse-port, unix-socket, streaming, sendfile, http2, http3, alt-svc, throughput, oha]
 ---
 
 # Bun.serve: routes, the fetch handler and the server lifecycle
@@ -138,7 +138,7 @@ A notes API (application programming interface) run once in the lab with `port: 
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
-| Static `Response` route | No JavaScript per request; buffered bytes get ETag and `304`; the docs claim at least 15% over a handler ✅[^2] | Cached until `server.reload`; whole body held in memory ✅[^2] |
+| Static `Response` route | No JavaScript per request; buffered bytes get ETag and `304`; the docs claim at least 15% over a handler ✅[^2]. One oha session on Windows x64 gave a median 1.23 times a handler's requests per second, with a wide spread and one pair of runs the other way (below) ✅[^oha] | Cached until `server.reload`; whole body held in memory ✅[^2] |
 | `BunFile` as a route value | `Last-Modified`, `Range`, `sendfile` for free ✅[^lab] ✅[^2] | Reads the file system on every request ✅[^2] (a rewritten file was served at once ✅[^lab]); a missing file falls through to the next route instead of answering `404` ✅[^lab] |
 | Handler returning `Bun.file` | Picks the file at request time | Missing file → `500` unless you check `await file.exists()` first ✅[^lab] |
 | `reusePort` with N processes | Uses N cores, kernel balances ✅[^lab] ✅[^7] | No shared memory between processes; each holds its own state; Linux only: on macOS the last process to bind took every connection ✅[^lab] |
@@ -147,7 +147,24 @@ A notes API (application programming interface) run once in the lab with `port: 
 | `http3: true` | HTTP/3 on the same port number, advertised by `Alt-Svc` ✅[^lab] | Experimental, needs `tls` ✅[^lab] ✅[^1]; the `fetch` client rejects `tls.ca` with it (networking reference) ✅[^lab] |
 | `http1: false` | Refuses HTTP/1.x clients ✅[^lab] ✅[^1] | No WebSocket upgrades; plain `fetch` fails unless forced to HTTP/2 or HTTP/3 ✅[^lab] |
 
-No throughput numbers here: a `fetch`-loop client in the same container varied more than eightfold for one static route across five runs ✅[^lab], so it measured the client, not `Bun.serve`. A second try with the client in its own container (64 concurrent `fetch` loops, 5 alternating 3-second runs per route, two sessions) gave static/handler median ratios of 1.06 and 0.89 at about 200,000 requests per second, so it neither confirmed nor refuted the docs' 15% claim: the client was still the limit ✅[^lab]. Throughput against Node.js, with a separate load client and its method, is in `bun/internals/performance-measured.md`.
+**Static route against a handler, measured three times.** A `fetch`-loop client in the same container varied more than eightfold for one static route across five runs ✅[^lab], so it measured the client, not `Bun.serve`. A second try with the client in its own container (64 concurrent `fetch` loops, 5 alternating 3-second runs per route, two sessions) gave static/handler median ratios of 1.06 and 0.89 at about 200,000 requests per second, so it neither confirmed nor refuted the docs' 15% claim: the client was still the limit ✅[^lab]. The third try changed the client and the machine:
+- **Set-up.** `server.ts` has two routes that both answer `OK`: `/s` is the static `new Response("OK")` and `/h` the handler `() => new Response("OK")`, the comparison the docs' claim makes ✅[^oha] ✅[^2]. The server ran in `oven/bun:1.4.5` (linux/amd64) on one CPU (`--cpuset-cpus=2`) ✅[^oha]. The client was oha 1.17.0, an HTTP load generator (a program that keeps a set number of connections busy with requests and counts the answers ✅[^12]) that Bun's benchmarking docs list among the tools fast enough to load `Bun.serve` ✅[^10]. It ran in its own container on six other CPUs (`--cpuset-cpus=6-11`), joined to the server's network with `--network container:<server>`, and sent its requests to `127.0.0.1:3000` ✅[^oha]. The host was a Windows 11 x64 laptop with Docker Desktop on WSL 2 (Windows Subsystem for Linux), not the arm64 lab where the other ✅[^lab] results ran ✅[^oha].
+- **Runs.** After one 3-second warm-up per route, each route got 7 runs of `oha -z 10s -c 64` (10 seconds, 64 connections), alternating which route went first; each run started only once the Windows CPU use (the counter `\Processor(_Total)\% Processor Time`, averaged over two 1-second samples) was below 20%, and it read 15.4–19.6% at the starts ✅[^oha].
+- **Result.** Medians: `/s` 45,665 and `/h` 37,112 requests per second, a ratio of 45,665 ÷ 37,112 = 1.23 ✅[^oha]. Per pair, one run of each route back to back ✅[^oha]:
+
+  | Run (route that went first) | `/s` requests/s | `/h` requests/s | `/s` ÷ `/h` |
+  |---|---|---|---|
+  | 1 (`/s`) | 47,588 | 37,112 | 1.28 |
+  | 2 (`/h`) | 50,238 | 42,496 | 1.18 |
+  | 3 (`/s`) | 51,039 | 37,978 | 1.34 |
+  | 4 (`/h`) | 45,665 | 27,081 | 1.69 |
+  | 5 (`/s`) | 44,928 | 33,900 | 1.33 |
+  | 6 (`/h`) | 41,020 | 47,973 | 0.86 |
+  | 7 (`/s`) | 37,555 | 35,975 | 1.04 |
+- **What set the limit.** This time the server, not the client: `docker stats`, read once 5 s into an extra 10-second `/s` run that was not counted, showed the server container at 101.32% CPU and oha at 140.85% ✅[^oha]. That figure is the container's share of all CPU time multiplied by the number of CPUs, so 100% is one full CPU ✅[^11]: the server used all of its one CPU, and oha about 1.4 of its 6 (140.85 ÷ 600 = 23%).
+- **Responses and errors.** `/s` answered with an ETag (`"5afa14a82295204f"`) that `/h` did not send; both sent `content-length: 2` and `content-type: text/plain;charset=utf-8` ✅[^oha]. Every response in every run was `200`, and the only errors were 57 to 64 per run counted as `aborted due to deadline`: on HTTP/1, oha cuts the requests still in flight when the `-z` time runs out and counts them under that name ✅[^12] ✅[^oha].
+
+What this supports: on this machine and with this set-up, the static route's median was 1.23 times the handler's, so the docs' "at least 15%" held for the medians, and in 5 of the 7 pairs. What it does not support: a general factor. The runs spread widely (`/s` 37,555–51,039 and `/h` 27,081–47,973, so the two ranges overlap); pair 6 went the other way (`/h` 47,973 against `/s` 41,020) and pair 7 gained only 4%; the host was Windows x64 through WSL 2, not the arm64 lab; and it is one session. Throughput against Node.js, with a separate load client and its method, is in `bun/internals/performance-measured.md`.
 
 ## Takeaways
 - Deploy with `NODE_ENV=production` or `development: false`; the default error page sends source code and file paths to the client. [rule-candidate]
@@ -160,12 +177,13 @@ No throughput numbers here: a `fetch`-loop client in the same container varied m
 - Turn on `http2` (and `http3`) with `tls` when clients benefit, but keep `http1` on while you serve WebSockets or HTTP/1.1-only clients. [rule-candidate]
 
 ## Verification status
-- Verified: 152 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-25
+- Verified: 169 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-25
 
 ## References
 - `linux/lab-setup.md` — the Bun 1.4.5 lab where every ✅[^lab] behaviour ran on 2026-11-24: the `oven/bun:1.4.5` image (arm64); `bunlab:1` (the same Bun plus OpenSSL 3.5.7, for the test certificates and `openssl s_client`); `bunlab:2` (plus `strace` 6.13 and Chromium 156); `node:24.22.1-alpine` for the `node:http2` client; and a Docker bridge network between containers for the HTTP/2, HTTP/3, all-interfaces and throughput runs. The macOS `reusePort` runs (just after midnight, on 2026-11-25) used a Bun 1.4.5 binary cross-compiled with `bun build --compile --target=bun-darwin-arm64` and run as the full CLI (`BUN_BE_BUN=1`) with an isolated environment on macOS 26.1 (Apple M2); the binary was deleted afterwards. [^lab]
+- `research/bun/windows-serve-oha-2026-12-03/` — the static-route throughput session of 2026-12-03, 13:33:36 to 13:37:01 (UTC+7), run alone on the machine: Windows 11 Pro 10.0.26300 x64, Intel Core i7-10750H (6 cores, 12 threads), on AC power; Docker Desktop 4.96.3 with Docker Engine 29.9.2 and the WSL 2 kernel 6.18.58.1, 12 CPUs visible to containers. Server: `oven/bun@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18` (`oven/bun:1.4.5`, linux/amd64, built from revision `a7733435c`, the `bun-v1.4.5` tag) running `server.ts` on CPU 2. Client: `ghcr.io/hatoo/oha@sha256:9e8cd7468794d692acda410de42738aa1d2fa0268a5c56d1d58581874ee2b0eb` (`ghcr.io/hatoo/oha:1.17.0`, MIT licence, linux/amd64, built from the commit of the `v1.17.0` tag) on CPUs 6–11 with `--network container:<server>`. `run.ps1` (PowerShell 7) read both routes' headers with a `fetch` from a second container in the same network, ran the discarded 3-second warm-ups, then 7 alternating runs per route of `oha -z 10s -c 64 --no-tui --output-format json http://127.0.0.1:3000/<route>`, each after the Windows CPU check, then the `docker stats` check during one more `/s` run; outputs `out/runlog.txt` (every number quoted here) and `out/run<1–7>_<s|h>.json` (oha's JSON summary of each counted run; the warm-up outputs were not kept). [^oha]
 - [Server: docs/runtime/http/server.mdx at bun-v1.4.5](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/runtime/http/server.mdx) — Bun documentation source (Oven), 2026. Backs: default port order, `port: 0`, `server.url`, Unix sockets, `idleTimeout`, `server.timeout`, `stop`, `closeIdleConnections`, `ref`/`unref`, `reload`, `requestIP`, streaming bodies. [^1]
-- [Routing: docs/runtime/http/routing.mdx at bun-v1.4.5](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/runtime/http/routing.mdx) — Bun documentation source (Oven), 2026. Backs: route precedence, params decoding, static responses and their cache, file routes vs static routes, `sendfile`, `slice`, the `fetch` fallback. [^2]
+- [Routing: docs/runtime/http/routing.mdx at bun-v1.4.5](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/runtime/http/routing.mdx) — Bun documentation source (Oven), 2026. Backs: route precedence, params decoding, static responses and their cache, the "at least 15%" claim for static responses over returning a `Response` from a handler (line 157), file routes vs static routes, `sendfile`, `slice`, the `fetch` fallback. [^2]
 - [Error Handling: docs/runtime/http/error-handling.mdx at bun-v1.4.5](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/runtime/http/error-handling.mdx) — Bun documentation source (Oven), 2026. Backs: development default, the error page, the `error` callback, `--production` not turning it off. [^3]
 - [packages/bun-types/serve.d.ts at bun-v1.4.5](https://github.com/oven-sh/bun/blob/bun-v1.4.5/packages/bun-types/serve.d.ts) — Bun source (Oven), 2026. Backs: route value kinds, `development` and `maxRequestBodySize` defaults, `hostname` default, `reusePort`, `reload` ignoring other options, `server.fetch` limits, `protocol` for Unix sockets, uWebSockets fork. [^4]
 - [Bun 1.4](https://bun.com/blog/bun-v1.4) — Bun blog (Oven), 2026. Backs: `HEAD` answered by `GET` handlers, port validation, out-of-range statuses going to `error()`, directory routes, joined duplicate headers. [^5]
@@ -173,6 +191,9 @@ No throughput numbers here: a `fetch`-loop client in the same container varied m
 - [socket(7): SO_REUSEPORT](https://man7.org/linux/man-pages/man7/socket.7.html) — Linux man-pages project, living. Backs: several sockets on one address, accept load distribution. [^7]
 - [RFC 9113: HTTP/2](https://www.rfc-editor.org/rfc/rfc9113) — IETF, 2022. Backs: HTTP/2 messages must not carry the `Connection` header (§8.2.2). [^8]
 - [RFC 7838: HTTP Alternative Services](https://www.rfc-editor.org/rfc/rfc7838) — IETF, 2016. Backs: the `Alt-Svc` header and its `ma` (max-age, seconds) parameter. [^9]
+- [Benchmarking: docs/project/benchmarking.mdx at bun-v1.4.5](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/project/benchmarking.mdx) — Bun documentation source (Oven), 2026. Backs: a load tool must be at least as fast as `Bun.serve()`; oha is one of the three recommended. [^10]
+- [cli/command/container/stats_helpers.go at v29.9.2](https://github.com/docker/cli/blob/v29.9.2/cli/command/container/stats_helpers.go) — Docker CLI source (Docker), 2026. Backs: `docker stats` CPU % on Linux is the container's CPU time over all CPU time, times the number of online CPUs, times 100 (`calculateCPUPercentUnix`). [^11]
+- [oha README at v1.17.0](https://github.com/hatoo/oha/blob/v1.17.0/README.md) — hatoo (oha's author), 2026. Backs: `-c` (concurrent connections), `-z` (duration) and, on HTTP/1, requests in flight at the deadline aborted and counted as "aborted due to deadline"; `--no-tui`; `--output-format json`. [^12]
 
 ## Related
 - `bun/http-and-networking/websockets-and-pubsub.md` — the `websocket` option and `server.upgrade`.

@@ -1,0 +1,24 @@
+== t31 quiet pass 2026-12-03 13:33:36 | server cpus 2 | client cpus 6-11 | 7 runs x 10 s, 64 connections
+server: ready bun 1.4.5 http://127.0.0.1:3000/
+headers /s 200 [["content-length","2"],["content-type","text/plain;charset=utf-8"],["date","Thu, 03 Dec 2026 06:33:37 GMT"],["etag","\"5afa14a82295204f\""]] "OK"
+headers /h 200 [["content-length","2"],["content-type","text/plain;charset=utf-8"],["date","Thu, 03 Dec 2026 06:33:37 GMT"]] "OK"
+run1 /s start CPU 19.1% | 47,588 req/s | status {"200":475901} | errors {"aborted due to deadline":62}
+run1 /h start CPU 18.1% | 37,112 req/s | status {"200":371171} | errors {"aborted due to deadline":63}
+run2 /h start CPU 17.1% | 42,496 req/s | status {"200":425002} | errors {"aborted due to deadline":64}
+run2 /s start CPU 19.6% | 50,238 req/s | status {"200":502472} | errors {"aborted due to deadline":57}
+run3 /s start CPU 15.5% | 51,039 req/s | status {"200":510459} | errors {"aborted due to deadline":64}
+run3 /h start CPU 17.7% | 37,978 req/s | status {"200":379772} | errors {"aborted due to deadline":61}
+run4 /h start CPU 16.4% | 27,081 req/s | status {"200":270823} | errors {"aborted due to deadline":60}
+run4 /s start CPU 17.8% | 45,665 req/s | status {"200":456723} | errors {"aborted due to deadline":62}
+run5 /s start CPU 15.4% | 44,928 req/s | status {"200":449322} | errors {"aborted due to deadline":61}
+run5 /h start CPU 16.7% | 33,900 req/s | status {"200":339014} | errors {"aborted due to deadline":63}
+run6 /h start CPU 17.0% | 47,973 req/s | status {"200":479803} | errors {"aborted due to deadline":60}
+run6 /s start CPU 16.2% | 41,020 req/s | status {"200":410254} | errors {"aborted due to deadline":63}
+run7 /s start CPU 18.0% | 37,555 req/s | status {"200":375586} | errors {"aborted due to deadline":63}
+run7 /h start CPU 16.6% | 35,975 req/s | status {"200":359757} | errors {"aborted due to deadline":64}
+diag r1203-w2-t31-srv CPU 101.32%
+diag r1203-w2-t31-cli CPU 140.85%
+/s sorted req/s: 37,555, 41,020, 44,928, 45,665, 47,588, 50,238, 51,039 | median 45,665
+/h sorted req/s: 27,081, 33,900, 35,975, 37,112, 37,978, 42,496, 47,973 | median 37,112
+static/handler median ratio: 1.230
+== done 13:37:01

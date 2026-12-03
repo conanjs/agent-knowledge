@@ -5,7 +5,7 @@ topic: bun/internals
 status: verified
 applies-to: ["Bun 1.4.5", "Node.js 24.22.1", "npm 11.19.1", "pg 8.23.1"]
 last-verified: 2026-11-25
-last-updated: 2026-11-25
+last-updated: 2026-12-03
 tags: [bun, performance, benchmark, startup, http, bun-serve, json, file-io, bun-install, npm, nodejs]
 ---
 
@@ -192,7 +192,7 @@ cpus=2-7 threads=6 round=2 {"conns":66,"secs":10,"threads":6,"requests":2946193,
 ## Related
 - `performance/measurement/benchmarking-methodology.md` — medians, warm-up, noise and fair comparisons
 - `bun/internals/javascriptcore-engine.md` — JIT tiers, GC and `--smol`
-- `bun/http-and-networking/bun-serve.md` — the `Bun.serve` API
+- `bun/http-and-networking/bun-serve.md` — the `Bun.serve` API, and a static `Response` route against a handler route measured with oha (one Windows x64 session)
 - `bun/package-manager/install-mechanics-and-lockfile.md` — why warm installs are fast
 - `bun/system-apis/file-io.md` — `Bun.write` and `Bun.file`
 - `bun/node-compat/nodejs-compatibility.md` — what changes when the same code runs on Bun
