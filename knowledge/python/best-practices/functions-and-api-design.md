@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "Python 3.15 documentation, PEP 3102, PEP 570, PEP 565 and PEP 702 as served on 2026-12-01"]
-last-verified: 2026-12-02
-last-updated: 2026-12-02
+applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "CPython 3.15.2 python.org default build, Windows 11 x64 native (Smart App Control off), two runs of 2026-12-02 that printed the macOS lines", "Python 3.15 documentation, PEP 3102, PEP 570, PEP 565 and PEP 702 as served on 2026-12-01"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [python, best-practices, functions, api-design, keyword-only, positional-only, defaults, sentinel, closures, decorators, functools, deprecation, pickle]
 derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** how parameters, scopes and closures work → `python/fundamentals/functions-scopes-and-closures.md`; decorators and `functools` in depth → `python/iteration-and-functional/decorators-and-functools.md`; annotating signatures → `python/best-practices/type-hints.md`; exception classes and messages → `python/best-practices/errors-and-exceptions.md`; classes → `python/best-practices/classes-and-data-modeling.md`.
 
 ## Scope
-Practices `PY-F1` to `PY-F11`, run in CPython 3.15.2 on 2026-12-01; the script and its full output are in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.2 ✅[^lab]. Applies values are defined in that deep dive, §2.3: `always` (default choice) · `hot path` · `large data` · `startup` · `untrusted input` · `library code` · `min version` · `free-threaded` · `no gain`.
+Practices `PY-F1` to `PY-F11`, run in CPython 3.15.2 on 2026-12-01; the script and its full output are in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.2 ✅[^lab]. On 2026-12-02 the script also ran natively on Windows 11 x64 with the python.org build, twice, and printed the macOS lines apart from the version line, file paths and object addresses; its `PicklingError` line is cut at a fixed length, so the longer Windows address pushed the final `>` off that line (deep dive §4.12) ✅[^lab-win-native]. Applies values are defined in that deep dive, §2.3: `always` (default choice) · `hot path` · `large data` · `startup` · `untrusted input` · `library code` · `min version` · `free-threaded` · `no gain`.
 
 | Term | Plain meaning | Everyday comparison |
 |---|---|---|
@@ -118,10 +118,11 @@ def _(x: int): ...
 - Deprecate with `warnings.deprecated` (3.13+) or `DeprecationWarning` and `stacklevel=2` before removing anything public.
 
 ## Verification status
-- Verified: 55 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 56 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`), macOS 26.1 arm64 (Apple M2), 2026-12-01; script `probe_functions.py` and its output in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.2. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
+- Native Windows lab: CPython 3.15.2 python.org default build (`python` NuGet package, `python -I`), Windows 11 Pro 10.0.26300 x64 native (Intel Core i7-10750H, Smart App Control off), 2026-12-02, two runs of `probe_functions.py`, each output compared line by line with the macOS output (`python/best-practices/python-best-practices-lab-deep-dive.md` §4.2 and §4.12). Rank 1 (primary measurement). Backs: Scope. [^lab-win-native]
 - [4. More Control Flow Tools](https://docs.python.org/3/tutorial/controlflow.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-F1`, `PY-F3`; Lookup notes `PY-F1`–`PY-F3` (special parameters, defaults evaluated once). [^tut-controlflow]
 - [PEP 3102 – Keyword-Only Arguments](https://peps.python.org/pep-3102/) — Talin, 2006. Rank 1. Backs: Lookup notes `PY-F1`. [^pep3102]
 - [PEP 570 – Python Positional-Only Parameters](https://peps.python.org/pep-0570/) — Larry Hastings, Pablo Galindo Salgado, Mario Corchero, Eric N. Vander Weele, 2018. Rank 1. Backs: Catalog `PY-F2`. [^pep570]

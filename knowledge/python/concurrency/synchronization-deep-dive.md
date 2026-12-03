@@ -6,8 +6,8 @@ applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build 
 last-updated: 2026-12-03
 last-verified: 2026-12-03
 synthesized-into:
-  - { path: python/concurrency/synchronization-primitives.md, on: 2026-12-02 }
-  - { path: python/best-practices/concurrency-and-synchronization.md, on: 2026-12-02 }
+  - { path: python/concurrency/synchronization-primitives.md, on: 2026-12-03 }
+  - { path: python/best-practices/concurrency-and-synchronization.md, on: 2026-12-03 }
 tags: [python, concurrency, synchronization, threading, lock, rlock, condition, semaphore, boundedsemaphore, event, barrier, queue, shutdown, deadlock, readers-writer, multiprocessing, value, manager, shared-memory, asyncio, call-soon-threadsafe, run-coroutine-threadsafe, contextvars, signals, free-threading]
 ranked-sources: true
 ---
