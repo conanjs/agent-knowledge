@@ -351,11 +351,12 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-03
 
 ### T-188 JS/V8: settle the rest of the pointer-compression gap (T-152 follow-up)
-- status: waiting
+- status: open
 - priority: low
-- next: With V's approval: install perf in Ubuntu WSL (V runs the apt command; the agent install was blocked) to cut timer skid in the 28-41% cage-base shares, and/or fetch a same-compiler build pair to split the remaining 60-71% between compression and GCC 15.1.0 vs 12.2.1
-- waiting-on: V
+- next: perf installed in Ubuntu-24.04 WSL on 2026-12-03 at V's request (linux-tools-generic 6.8.0-151, perf 6.8.12, D:\Company\labs-windows\round-1203\w9-t188\perf-install.log); perf_event_paranoid is 2, user-only sampling with --user-callchains -g works without changing it. Next, alone on a quiet machine: perf record -e cycles:u the T-152 prototype cases on the pointer-compression and plain builds to cut timer skid in the 28-41% cage-base shares; optionally a same-compiler build pair to split the remaining 60-71% between compression and GCC 15.1.0 vs 12.2.1
+- waiting-on: 
 - from: 2026-12-03 · T-152, 2026-12-03
+- updated: 2026-12-03
 
 ### T-189 Chrome on Windows: why hidden Maglev code runs about twice as slow (T-153 follow-up)
 - status: open
