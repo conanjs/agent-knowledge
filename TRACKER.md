@@ -77,13 +77,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-11-27
 - updated: 2026-12-02
 
-### T-59 Cross-engine checks: Safari itself, and bytes on SpiderMonkey
-- status: open
-- next: DONE on 2026-11-28: bytes, closures and slices on SpiderMonkey, measured in the SpiderMonkey shell of Firefox 161.0 (downloaded from Mozilla's archive with V's OK, checksum checked, run in a container): part 4.34 of knowledge/js-runtime/v8-rules-on-spidermonkey-and-javascriptcore-deep-dive.md. LEFT: Safari itself. One attempt on 2026-11-28 with V's permission (open -a Safari on a local test page): Safari did not start on V's work Mac, and it does not exist for Linux, so no container can run it. On a Mac where Safari opens: serve each check's script from 127.0.0.1 as the doc's section 2.3 describes, open it in Safari, and compare with the JSC-mac and JSC-page columns.
-- from: 2026-11-28
-- updated: 2026-11-28
-- note: Safari's CFBundleVersion on this Mac is 21622.2.11.11.9, the same number as the JavaScriptCore framework that the jsc shell runs.
-
 ### T-61 JavaScript best practices: build a compact skill index from the knowledge-base docs (only if V asks)
 - status: open
 - priority: low
@@ -201,13 +194,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - priority: low
 - next: Native Windows x64 timings recorded 2026-12-03 (wave B, run-phase2-native.ps1 alone on a quiet machine) next to the container x64 and M2 rows in performance/simd-and-vectorization.md. Still open: the AVX-512 half; the i7-10750H has no AVX-512, so rebuild simd.cs, count.cs and pnse.cs on a CPU with AVX-512, run with and without its .NET 10 disable switch, and add those rows
-- from: 2026-12-01 · 2026-12-01 · f4a6c0b
-- updated: 2026-12-03
-
-### T-91 dotnet: re-run timing claims on a quiet macOS arm64 machine
-- status: open
-- priority: low
-- next: Native Windows x64 rows recorded 2026-12-03 for the BenchmarkDotNet suite (best-practices/performance-strings-and-collections.md) and the signaling, expression-trees and SIMD probes. Still open: re-run the same suite and probes on the M2 at a load average below 2 and update the M2 ranges
 - from: 2026-12-01 · 2026-12-01 · f4a6c0b
 - updated: 2026-12-03
 
