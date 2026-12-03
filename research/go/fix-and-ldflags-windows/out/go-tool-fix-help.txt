@@ -1,0 +1,132 @@
+fix.exe is a tool for static analysis of Go programs.
+
+fix.exe examines Go source code and reports diagnostics for
+suspicious constructs or opportunities for improvement.
+Diagnostics may include suggested fixes.
+
+An example of a suspicious construct is a Printf call whose arguments
+do not align with the format string. Analyzers may use heuristics that
+do not guarantee all reports are genuine problems, but can find
+mistakes not caught by the compiler.
+
+An example of an opportunity for improvement is a loop over
+strings.Split(doc, "\n"), which may be replaced by a loop over the
+strings.SplitSeq iterator, avoiding an array allocation.
+Diagnostics in such cases may report non-problems,
+but should carry fixes that may be safely applied.
+
+For analyzers of the first kind, use "go vet -vettool=PROGRAM"
+to run the tool and report diagnostics.
+
+For analyzers of the second kind, use "go fix -fixtool=PROGRAM"
+to run the tool and apply the fixes it suggests.
+
+Registered analyzers:
+
+    any          replace interface{} with any
+    atomictypes  replace basic types in sync/atomic calls with atomic types
+    buildtag     check //go:build and // +build directives
+    embedlit     simplify references to embedded fields in composite literals
+    errorsastype replace errors.As with errors.AsType[T]
+    forvar       remove redundant re-declaration of loop variables
+    hostport     check format of addresses passed to net.Dial
+    inline       apply fixes based on 'go:fix inline' comment directives
+    mapsloop     replace explicit loops over maps with calls to maps package
+    minmax       replace if/else statements with calls to min or max
+    newexpr      simplify code by using go1.26's new(expr)
+    omitzero     suggest replacing omitempty with omitzero for struct fields
+    plusbuild    remove obsolete //+build comments
+    rangeint     replace 3-clause for loops with for-range over integers
+    reflecttypefor replace reflect.TypeOf(x) with TypeFor[T]()
+    slicesbackward replace backward loops over slices with slices.Backward
+    slicescontains replace loops with slices.Contains or slices.ContainsFunc
+    slicessort   replace sort.Slice with slices.Sort for basic types
+    stditerators use iterators instead of Len/At-style APIs
+    stringsbuilder replace += with strings.Builder
+    stringscut   replace strings.Index etc. with strings.Cut
+    stringscutprefix replace HasPrefix/TrimPrefix with CutPrefix
+    stringsseq   replace ranging over Split/Fields with SplitSeq/FieldsSeq
+    testingcontext replace context.WithCancel with t.Context in tests
+    unsafefuncs  replace unsafe pointer arithmetic with function calls
+    waitgroupgo  replace wg.Add(1)/go/wg.Done() with wg.Go
+
+By default all analyzers are run.
+To select specific analyzers, use the -NAME flag for each one,
+ or -NAME=false to run all analyzers not explicitly disabled.
+
+Core flags:
+
+  -V	print version and exit
+  -all
+    	no effect (deprecated)
+  -any
+    	enable "any" analysis
+  -atomictypes
+    	enable "atomictypes" analysis
+  -buildtag
+    	enable "buildtag" analysis
+  -buildtags
+    	deprecated alias for -buildtag
+  -c int
+    	display offending line with this many lines of context (default -1)
+  -diff
+    	with -fix, don't update the files, but print a unified diff
+  -embedlit
+    	enable "embedlit" analysis
+  -errorsastype
+    	enable "errorsastype" analysis
+  -fix
+    	apply all suggested fixes
+  -flags
+    	print analyzer flags in JSON
+  -forvar
+    	enable "forvar" analysis
+  -hostport
+    	enable "hostport" analysis
+  -inline
+    	enable "inline" analysis
+  -json
+    	emit JSON output
+  -mapsloop
+    	enable "mapsloop" analysis
+  -minmax
+    	enable "minmax" analysis
+  -newexpr
+    	enable "newexpr" analysis
+  -omitzero
+    	enable "omitzero" analysis
+  -plusbuild
+    	enable "plusbuild" analysis
+  -rangeint
+    	enable "rangeint" analysis
+  -reflecttypefor
+    	enable "reflecttypefor" analysis
+  -slicesbackward
+    	enable "slicesbackward" analysis
+  -slicescontains
+    	enable "slicescontains" analysis
+  -slicessort
+    	enable "slicessort" analysis
+  -source
+    	no effect (deprecated)
+  -stditerators
+    	enable "stditerators" analysis
+  -stringsbuilder
+    	enable "stringsbuilder" analysis
+  -stringscut
+    	enable "stringscut" analysis
+  -stringscutprefix
+    	enable "stringscutprefix" analysis
+  -stringsseq
+    	enable "stringsseq" analysis
+  -tags string
+    	no effect (deprecated)
+  -testingcontext
+    	enable "testingcontext" analysis
+  -unsafefuncs
+    	enable "unsafefuncs" analysis
+  -v	no effect (deprecated)
+  -waitgroupgo
+    	enable "waitgroupgo" analysis
+
+To see details and flags of a specific analyzer, run 'fix.exe help name'.

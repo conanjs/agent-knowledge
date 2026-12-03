@@ -1,0 +1,92 @@
+### server
+PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+19.0 (Debian 19.0-2.pgdg13+1)
+NOTICE:  table "t" does not exist, skipping
+
+### step 1: A_reader holds ACCESS SHARE; nothing waits. Control: another ACCESS SHARE with NOWAIT
+              result               
+-----------------------------------
+ control1 got ACCESS SHARE at once
+(1 row)
+
+
+### step 2: B_alter requests ACCESS EXCLUSIVE
+B_alter is waiting (wait_event_type = Lock)
+
+### step 3: control with B_alter queued: the same NOWAIT ACCESS SHARE request
+ERROR:  could not obtain lock on relation "t"
+control2 exit status: 1
+
+### step 4: C_select arrives after B_alter
+C_select is waiting (wait_event_type = Lock)
+
+### step 5: pg_locks on t while A holds, B and C wait
+ application_name | same_pid | locktype |        mode         | granted | fastpath | has_waitstart 
+------------------+----------+----------+---------------------+---------+----------+---------------
+ A_reader         | t        | relation | AccessShareLock     | t       | f        | f
+ B_alter          | t        | relation | AccessExclusiveLock | f       | f        | t
+ C_select         | t        | relation | AccessShareLock     | f       | f        | t
+(3 rows)
+
+### step 6: pg_blocking_pids for each session, as names
+ application_name |        state        | wait_event_type | wait_event | blocked_by_a_only | blocked_by_b_only | blocked_by 
+------------------+---------------------+-----------------+------------+-------------------+-------------------+------------
+ A_reader         | idle in transaction | Client          | ClientRead | f                 | f                 | {}
+ B_alter          | active              | Lock            | relation   | t                 | f                 | {A_reader}
+ C_select         | active              | Lock            | relation   | f                 | t                 | {B_alter}
+(3 rows)
+
+### step 6b: raw pids (for reference)
+ application_name | pid | pg_blocking_pids 
+------------------+-----+------------------
+ A_reader         |  93 | {}
+ B_alter          | 102 | {93}
+ C_select         | 108 | {102}
+(3 rows)
+
+
+### step 7: A_reader commits
+B_alter exit status: 0
+C_select exit status: 0
+
+### A_reader output
+A_reader rows|1000
+### B_alter output
+### C_select output (column c present means C ran after the ALTER)
+ id | c 
+----+---
+  1 |  
+(1 row)
+
+
+### step 8: nothing left waiting
+ waiting_locks 
+---------------
+             0
+(1 row)
+
+
+### variant, step 9: the same queue, with lock_timeout = 10s on the ALTER (only its outcome is used, not its duration)
+ application_name | wait_event_type | blocked_by 
+------------------+-----------------+------------
+ B_alter          | Lock            | {A_reader}
+ C_select         | Lock            | {B_alter}
+(2 rows)
+
+### step 10: the ALTER gives up; A_reader has not committed
+B_alter exit status: 1
+C_select exit status: 0
+### B_alter output
+ERROR:  canceling statement due to lock timeout
+CONTEXT:  waiting for AccessExclusiveLock on relation 16390 of database 5
+### C_select output (no column c: the ALTER never ran)
+ id 
+----
+  1
+(1 row)
+
+ application_name |        state        |      mode       | granted 
+------------------+---------------------+-----------------+---------
+ A_reader         | idle in transaction | AccessShareLock | t
+(1 row)
+

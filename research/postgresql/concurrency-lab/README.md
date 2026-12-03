@@ -1,9 +1,10 @@
 # PostgreSQL concurrency lab
 
-Scripts and raw output behind three knowledge docs:
+Scripts and raw output behind four knowledge docs:
 - `knowledge/postgresql/advisory-locks.md` (footnote [^24]);
 - `knowledge/postgresql/locking-deep-dive.md` ([^lab]);
-- `knowledge/postgresql/transactions-and-isolation-deep-dive.md` ([^lab]).
+- `knowledge/postgresql/transactions-and-isolation-deep-dive.md` ([^lab]);
+- `knowledge/performance/code-review/problem-classes-orm-and-migrations.md` ([^pg-queue-lab]; only `queue-soft-block.sh`, see "Lock-queue soft block" below).
 
 Each script opens several connections ("sessions") to one PostgreSQL server and runs a scripted interleaving: one session takes a lock, another waits, a third observes `pg_locks`, and so on. Every statement is logged with its start and end time, its result or SQLSTATE, and how long it took. Comparing the same scenario across server versions is the point of the lab.
 
@@ -72,6 +73,7 @@ The lock-table exhaustion check ran in `psql` inside each container; the exact `
 | `driver.mjs` | How node-postgres and TypeORM report `55P03` and `25P02` |
 | `advisory-order-proof.cjs` | Unmodified text-sorted advisory-lock SQL under a controlled deadlock schedule; forced ordering of three corrections; collision stress; four-client rotated benchmarks |
 | `compare-runs.mjs` | Not a scenario: compares two output folders scenario by scenario (see "x86-64 re-run" and "Windows x64 native re-run") |
+| `queue-soft-block.sh` | Not part of the Node.js harness: a bash and `psql` script, run inside the server's container, that shows a waiting `ACCESS EXCLUSIVE` request blocking a later reader without timing anything (see "Lock-queue soft block") |
 
 ### Single-statement advisory-order proof (2026-12-01)
 
@@ -164,6 +166,52 @@ Apart from these rows, every result, SQLSTATE, deadlock victim and `pg_locks` ro
 The counts in the first two rows depend on scheduling, and the machine was loaded, so they are observations, not measurements, and are not compared with the ranges the docs give. The `ECONNRESET` lines are not timing counts, but they were seen only on one machine, with one client library; why the `25P03` message was lost once on 16.13 was not investigated.
 
 The server logs, cut to each version's `locks.mjs` run, are `out-win64/serverlog-locks-<version>.txt`. As in both container runs, the `log_lock_failures` line (`LOG: process ... could not obtain ShareLock on transaction ...`) appears on 18.3 and 19.0 and not on 16.13 or 17.12, and each version logged the same number of `could not obtain lock`, `deadlock detected` and `still waiting` lines as on x86-64.
+
+## Lock-queue soft block (2026-12-03)
+
+`queue-soft-block.sh` checks one claim without timing anything: a reader holds `ACCESS SHARE` in an open transaction, an `ALTER TABLE` then waits for `ACCESS EXCLUSIVE`, and a later `SELECT`, whose `ACCESS SHARE` does not conflict with the held lock, waits too. Each step waits for a state in `pg_stat_activity` (`idle in transaction`, or `wait_event_type = 'Lock'`), never for a fixed time, so the order of events is set by the script, not by the machine's speed.
+
+| Step | Session | What it shows |
+|---|---|---|
+| 1 | `A_reader` | `BEGIN; SELECT count(*) FROM t;` then idle in transaction, holding `ACCESS SHARE` |
+| 1 (control) | `control1` | `LOCK TABLE t IN ACCESS SHARE MODE NOWAIT` succeeds: `A_reader`'s lock alone blocks no reader |
+| 2 | `B_alter` | `ALTER TABLE t ADD COLUMN c int` waits |
+| 3 (control) | `control2` | The same `NOWAIT` request now fails: `ERROR:  could not obtain lock on relation "t"` |
+| 4 | `C_select` | `SELECT * FROM t WHERE id = 1` waits |
+| 5, 6 | monitor | `pg_locks` rows for `t` and `pg_blocking_pids()` of each session, as session names |
+| 7 | `A_reader` | `COMMIT`; `B_alter` and `C_select` then finish, and `C_select` prints the header `id \| c`: it ran after the `ALTER` |
+| 9 | all | The same queue on a new table, with `lock_timeout=10s` for `B_alter` only (through `PGOPTIONS`): again `C_select` is blocked by `{B_alter}` alone |
+| 10 | all | `B_alter` fails with `ERROR:  canceling statement due to lock timeout`; `C_select` then finishes, printing the header `id` only, while `A_reader` is still `idle in transaction` with its `AccessShareLock` granted. Only the outcome is used, not how long anything took |
+
+| Item | Value |
+|---|---|
+| PostgreSQL | 19.0 (`PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu`), image `postgres:19.0`, digest `sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e`, linux/amd64, default settings except `POSTGRES_HOST_AUTH_METHOD=trust` (the container had no published port) |
+| Host | Windows 11 Pro 10.0.26300 x64, Docker Desktop 29.9.2 |
+| Run | 2026-12-03 01:29:35–01:29:57 UTC (server log times), twice in one container: `out-queue/queue-soft-block-19.0-run1.txt` and `-run2.txt`, identical apart from process ids, the table's OID and the first run's `DROP TABLE IF EXISTS` notice. Steps 1–8 had also run twice at 01:24 UTC, before steps 9–10 were added, with the same output |
+
+```bash
+docker run -d --name pgq -e POSTGRES_HOST_AUTH_METHOD=trust postgres:19.0
+# wait until "PostgreSQL init process complete" and the second "ready to accept connections" in docker logs pgq
+docker cp queue-soft-block.sh pgq:/queue-soft-block.sh
+docker exec pgq bash /queue-soft-block.sh     # in Git Bash, prefix MSYS_NO_PATHCONV=1
+docker rm -f pgq
+```
+
+Key lines of run 1 (steps 5 and 6):
+
+```
+ application_name | same_pid | locktype |        mode         | granted | fastpath | has_waitstart
+ A_reader         | t        | relation | AccessShareLock     | t       | f        | f
+ B_alter          | t        | relation | AccessExclusiveLock | f       | f        | t
+ C_select         | t        | relation | AccessShareLock     | f       | f        | t
+
+ application_name |        state        | wait_event_type | wait_event | blocked_by_a_only | blocked_by_b_only | blocked_by
+ A_reader         | idle in transaction | Client          | ClientRead | f                 | f                 | {}
+ B_alter          | active              | Lock            | relation   | t                 | f                 | {A_reader}
+ C_select         | active              | Lock            | relation   | f                 | t                 | {B_alter}
+```
+
+`pg_blocking_pids()` gives `C_select` only `B_alter`, a session that holds no lock on `t` and is waiting: a soft block in the terms of the PostgreSQL 19 manual (functions-info) and `src/backend/storage/lmgr/README`. `A_reader`, which holds the only granted lock, is not in `C_select`'s list, because `ACCESS SHARE` does not conflict with `ACCESS SHARE`. `log_lock_waits` (on by default in 19) logged `still waiting` lines only in steps 9–10, where the waits lasted longer than `deadlock_timeout` (1 s); the server log was not kept.
 
 ## Reading the output
 
