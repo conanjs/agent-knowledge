@@ -1,0 +1,30 @@
+$ java -cp classes UpgradeLab sm
+sm java.security.manager=null
+sm getSecurityManager()=null
+sm doPrivileged: action ran
+sm setSecurityManager threw java.lang.UnsupportedOperationException: The Security Manager is deprecated and will be removed in a future release
+sm user.home readable: true
+exit=0
+
+$ java -Djava.security.manager=allow -cp classes UpgradeLab sm
+sm java.security.manager=allow
+sm getSecurityManager()=null
+sm doPrivileged: action ran
+WARNING: A terminally deprecated method in java.lang.System has been called
+WARNING: System::setSecurityManager has been called by UpgradeLab (file:<work>/classes/)
+WARNING: Please consider reporting this to the maintainers of UpgradeLab
+WARNING: System::setSecurityManager will be removed in a future release
+sm setSecurityManager installed java.lang.SecurityManager
+sm reading user.home threw java.security.AccessControlException
+exit=0
+
+$ java -Djava.security.manager -cp classes UpgradeLab sm
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+sm reading java.security.manager threw java.security.AccessControlException: access denied ("java.util.PropertyPermission" "java.security.manager" "read")
+sm getSecurityManager()=java.lang.SecurityManager
+sm doPrivileged: action ran
+sm setSecurityManager threw java.security.AccessControlException: access denied ("java.lang.RuntimePermission" "createSecurityManager")
+sm reading user.home threw java.security.AccessControlException
+exit=0
+

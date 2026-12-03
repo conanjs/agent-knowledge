@@ -1,0 +1,14 @@
+$ java -cp classes UpgradeLab jni
+jni System.load(libattach.so) returned
+exit=0
+
+$ java --enable-native-access=ALL-UNNAMED -cp classes UpgradeLab jni
+jni System.load(libattach.so) returned
+exit=0
+
+$ java --illegal-native-access=deny -cp classes UpgradeLab jni
+Unrecognized option: --illegal-native-access=deny
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+

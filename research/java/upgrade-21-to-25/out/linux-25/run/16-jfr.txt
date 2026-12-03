@@ -1,0 +1,58 @@
+$ java -XX:StartFlightRecording:filename=ex.jfr -cp classes UpgradeLab exceptions
+[0.966s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[0.966s][info][jfr,startup] 
+[0.966s][info][jfr,startup] Use jcmd 1633 JFR.dump name=1 to copy recording data to file.
+exceptions caught=20
+exit=0
+
+$ jfr summary ex.jfr | grep -E 'jdk.JavaExceptionThrow|jdk.JavaErrorThrow'
+ jdk.JavaExceptionThrow                     20           476
+ jdk.JavaErrorThrow                          1            14
+exit=0
+
+# jdk.FileRead in lib/jfr/default.jfc
+    <event name="jdk.FileRead">
+      <setting name="enabled">true</setting>
+      <setting name="stackTrace">true</setting>
+      <setting name="threshold">1 ms</setting>
+      <setting name="throttle">100/s</setting>
+    </event>
+# jdk.SocketRead in lib/jfr/default.jfc
+    <event name="jdk.SocketRead">
+      <setting name="enabled">true</setting>
+      <setting name="stackTrace">true</setting>
+      <setting name="threshold">1 ms</setting>
+      <setting name="throttle">100/s</setting>
+    </event>
+# jdk.JavaExceptionThrow in lib/jfr/default.jfc
+    <event name="jdk.JavaExceptionThrow">
+      <setting name="enabled" control="enable-exceptions">true</setting>
+      <setting name="stackTrace">true</setting>
+      <setting name="throttle" control="exceptions-throttle-rate">100/s</setting>
+    </event>
+$ java -XX:StartFlightRecording:method-timing=UpgradeLab::work,filename=mt.jfr -cp classes UpgradeLab work
+[1.703s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[1.703s][info][jfr,startup] 
+[1.703s][info][jfr,startup] Use jcmd 1691 JFR.dump name=1 to copy recording data to file.
+work sum=15491500
+exit=0
+
+$ jfr print --events jdk.MethodTiming mt.jfr | grep -E 'method = |invocations = '
+  method = UpgradeLab.work(int)
+  invocations = 1000
+  method = UpgradeLab.work()
+  invocations = 1
+exit=0
+
+$ java -XX:StartFlightRecording:jdk.CPUTimeSample#enabled=true,filename=cpu.jfr -cp classes UpgradeLab spin
+[0.923s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[0.923s][info][jfr,startup] 
+[0.923s][info][jfr,startup] Use jcmd 1745 JFR.dump name=1 to copy recording data to file.
+spin done true
+exit=0
+
+$ jfr summary cpu.jfr | grep -E 'jdk.CPUTimeSample'
+ jdk.CPUTimeSample                          61           915
+ jdk.CPUTimeSamplesLost                      2            18
+exit=0
+

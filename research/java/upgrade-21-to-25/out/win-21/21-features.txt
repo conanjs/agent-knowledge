@@ -1,0 +1,35 @@
+$ javac -d feat <src>/features/Features25.java
+<src>\features\Features25.java:1: error: '.' expected
+import module java.base;
+             ^
+<src>\features\Features25.java:45: error: unnamed variables are a preview feature and are disabled by default.
+    for (var _ : xs) count++; // JEP 456 unnamed variable
+             ^
+  (use --enable-preview to enable unnamed variables)
+2 errors
+exit=1
+
+$ java <src>/features/Compact.java
+<src>\features\Compact.java:1: error: unnamed classes are a preview feature and are disabled by default.
+void main() {
+^
+  (use --enable-preview to enable unnamed classes)
+1 error
+error: compilation failed
+exit=1
+
+$ java <src>/features/Compact21.java
+<src>\features\Compact21.java:1: error: unnamed classes are a preview feature and are disabled by default.
+void main() {
+^
+  (use --enable-preview to enable unnamed classes)
+1 error
+error: compilation failed
+exit=1
+
+$ java --enable-preview --source 21 <src>/features/Compact21.java
+Note: <src>\features\Compact21.java uses preview features of Java SE 21.
+Note: Recompile with -Xlint:preview for details.
+compact source file without IO: instance main ran
+exit=0
+

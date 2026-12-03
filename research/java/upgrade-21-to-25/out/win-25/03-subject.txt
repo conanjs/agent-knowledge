@@ -1,0 +1,12 @@
+$ java -cp classes UpgradeLab subject
+subject callAs + Subject.current(): current=[svc-user]
+subject doAs + Subject.getSubject() threw java.lang.UnsupportedOperationException: getSubject is not supported
+exit=0
+
+$ java -Djava.security.manager=allow -cp classes UpgradeLab subject
+Error occurred during initialization of VM
+java.lang.Error: A command line option has attempted to allow or enable the Security Manager. Enabling a Security Manager is not supported.
+	at java.lang.System.initPhase3(java.base@25.0.5.1/System.java:1970)
+
+exit=1
+

@@ -1,0 +1,23 @@
+$ java -cp classes UpgradeLab tz
+tz EST: rawOffsetHours=-5.0 useDaylightTime=false toZoneId=-05:00 SHORT_IDS=-05:00
+tz MST: rawOffsetHours=-7.0 useDaylightTime=false toZoneId=-07:00 SHORT_IDS=-07:00
+tz HST: rawOffsetHours=-10.0 useDaylightTime=false toZoneId=-10:00 SHORT_IDS=-10:00
+tz PST call 1: id=PST
+tz PST call 2: id=PST
+exit=0
+
+$ java -Dsun.timezone.ids.oldmapping=true -cp classes UpgradeLab tz
+tz EST: rawOffsetHours=-5.0 useDaylightTime=true toZoneId=America/New_York SHORT_IDS=-05:00
+tz MST: rawOffsetHours=-7.0 useDaylightTime=true toZoneId=America/Denver SHORT_IDS=-07:00
+Exception in thread "main" java.time.zone.ZoneRulesException: Unknown time-zone ID: America/Honolulu
+	at java.base/java.time.zone.ZoneRulesProvider.getProvider(ZoneRulesProvider.java:281)
+	at java.base/java.time.zone.ZoneRulesProvider.getRules(ZoneRulesProvider.java:236)
+	at java.base/java.time.ZoneRegion.ofId(ZoneRegion.java:121)
+	at java.base/java.time.ZoneId.of(ZoneId.java:411)
+	at java.base/java.time.ZoneId.of(ZoneId.java:359)
+	at java.base/java.util.TimeZone.toZoneId0(TimeZone.java:603)
+	at java.base/java.util.TimeZone.toZoneId(TimeZone.java:582)
+	at UpgradeLab.tz(UpgradeLab.java:248)
+	at UpgradeLab.main(UpgradeLab.java:56)
+exit=1
+

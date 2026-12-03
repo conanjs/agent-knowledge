@@ -1,0 +1,18 @@
+$ java -XX:ActiveProcessorCount=1 -cp classes UpgradeLab cf
+cf availableProcessors=1 commonPoolParallelism=1
+cf supplyAsync without an executor ran on thread: Thread-0
+cf ForkJoinPool implements ScheduledExecutorService: false
+exit=0
+
+$ java -XX:ActiveProcessorCount=2 -cp classes UpgradeLab cf
+cf availableProcessors=2 commonPoolParallelism=1
+cf supplyAsync without an executor ran on thread: Thread-0
+cf ForkJoinPool implements ScheduledExecutorService: false
+exit=0
+
+$ java -XX:ActiveProcessorCount=4 -cp classes UpgradeLab cf
+cf availableProcessors=4 commonPoolParallelism=3
+cf supplyAsync without an executor ran on thread: ForkJoinPool.commonPool-worker-1
+cf ForkJoinPool implements ScheduledExecutorService: false
+exit=0
+

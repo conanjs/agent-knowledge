@@ -1,0 +1,89 @@
+$ jdk21/java -version
+openjdk version "21.0.13.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
+exit=0
+
+$ jdk25/java -version
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+exit=0
+
+$ jdk21/javac --release 21 -nowarn -d c21 <src>/UpgradeLab.java
+<src>\UpgradeLab.java:152: warning: Unsafe is internal proprietary API and may be removed in a future release
+    Field f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+                      ^
+<src>\UpgradeLab.java:154: warning: Unsafe is internal proprietary API and may be removed in a future release
+    sun.misc.Unsafe u = (sun.misc.Unsafe) f.get(null);
+            ^
+<src>\UpgradeLab.java:154: warning: Unsafe is internal proprietary API and may be removed in a future release
+    sun.misc.Unsafe u = (sun.misc.Unsafe) f.get(null);
+                                 ^
+Note: <src>\UpgradeLab.java uses or overrides a deprecated API that is marked for removal.
+Note: Recompile with -Xlint:removal for details.
+3 warnings
+exit=0
+
+$ jdk25/java -cp app21.jar UpgradeLab removed
+removed Thread.suspend() threw java.lang.NoSuchMethodError: 'void java.lang.Thread.suspend()'
+removed Thread.resume() threw java.lang.NoSuchMethodError: 'void java.lang.Thread.resume()'
+removed Thread.countStackFrames() threw java.lang.NoSuchMethodError: 'int java.lang.Thread.countStackFrames()'
+removed ThreadGroup.stop() threw java.lang.NoSuchMethodError: 'void java.lang.ThreadGroup.stop()'
+removed Thread.stop() threw java.lang.UnsupportedOperationException: null
+exit=0
+
+$ jdk25/java -cp app21.jar UpgradeLab unsafe
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::allocateMemory has been called by UpgradeLab (file:<work>/app21.jar)
+WARNING: Please consider reporting this to the maintainers of class UpgradeLab
+WARNING: sun.misc.Unsafe::allocateMemory will be removed in a future release
+unsafe allocateMemory/putLong/getLong read back 42
+exit=0
+
+$ jdk21/javac --release 21 --enable-preview -d pv21 <src>/preview21/StringTemplate21.java <src>/preview21/ScopedValue21.java
+Note: Some input files use preview features of Java SE 21.
+Note: Recompile with -Xlint:preview for details.
+exit=0
+
+  minor version: 65535
+  major version: 65
+$ jdk25/java -cp pv21 StringTemplate21
+Error: LinkageError occurred while loading main class StringTemplate21
+	java.lang.UnsupportedClassVersionError: StringTemplate21 (class file version 65.65535) was compiled with preview features that are unsupported. This version of the Java Runtime only recognizes preview features for class file version 69.65535
+exit=1
+
+$ jdk25/java --enable-preview -cp pv21 StringTemplate21
+Error: LinkageError occurred while loading main class StringTemplate21
+	java.lang.UnsupportedClassVersionError: StringTemplate21 (class file version 65.65535) was compiled with preview features that are unsupported. This version of the Java Runtime only recognizes preview features for class file version 69.65535
+exit=1
+
+$ jdk25/java --enable-preview -cp pv21 ScopedValue21
+Error: LinkageError occurred while loading main class ScopedValue21
+	java.lang.UnsupportedClassVersionError: ScopedValue21 (class file version 65.65535) was compiled with preview features that are unsupported. This version of the Java Runtime only recognizes preview features for class file version 69.65535
+exit=1
+
+$ jdk21/java -XX:ArchiveClassesAtExit=dyn21.jsa -cp app21.jar UpgradeLab work
+work sum=15491500
+exit=0
+
+$ jdk25/java -XX:SharedArchiveFile=dyn21.jsa -cp app21.jar UpgradeLab work
+[0.023s][warning][cds] The shared archive file version 0x12 does not match the required version 0x13.
+[0.038s][warning][cds] The shared archive file version 0x12 does not match the required version 0x13.
+[0.038s][warning][cds] The shared archive file has the wrong version.
+[0.038s][error  ][cds] An error has occurred while processing the shared archive file. Run with -Xlog:aot,cds for details.
+[0.038s][error  ][cds] Loading dynamic archive failed.
+work sum=15491500
+exit=0
+
+$ jdk25/java -Xshare:on -XX:SharedArchiveFile=dyn21.jsa -cp app21.jar UpgradeLab work
+[0.009s][warning][cds] The shared archive file version 0x12 does not match the required version 0x13.
+[0.025s][warning][cds] The shared archive file version 0x12 does not match the required version 0x13.
+[0.025s][warning][cds] The shared archive file has the wrong version.
+[0.025s][error  ][cds] An error has occurred while processing the shared archive file. Run with -Xlog:aot,cds for details.
+[0.025s][error  ][cds] Loading dynamic archive failed.
+[0.025s][error  ][cds] Failed to initialize dynamic archive
+Error occurred during initialization of VM
+Unable to use shared archive. Unrecoverable archive loading error (run with -Xlog:aot,cds for details): Failed to initialize dynamic archive
+exit=1
+

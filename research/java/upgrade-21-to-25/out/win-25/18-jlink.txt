@@ -1,0 +1,21 @@
+$ ls <jdk>/jmods
+ls: cannot access '<jdk>/jmods': No such file or directory
+exit=2
+
+# jlink --help, last lines:
+      @<filename>                       Read options from file
+Capabilities:
+      Linking from run-time image enabled
+$ jlink --add-modules java.base --output rt-base
+exit=0
+
+$ rt-base/bin/java -version
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode)
+exit=0
+
+$ jlink --add-modules jdk.jlink --output rt-jlink
+Error: This JDK does not contain packaged modules and cannot be used to create another image with the jdk.jlink module
+exit=1
+

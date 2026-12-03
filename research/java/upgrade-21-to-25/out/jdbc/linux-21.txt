@@ -1,0 +1,14 @@
+CREATE ROLE
+GRANT
+/deps/driver.jar: OK
+openjdk version "21.0.13.1" 2026-11-17 LTS
+pgJDBC 42.7.8; PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5)
+PASS first page [14,13], microsecond anchor on last returned row
+PASS newer insert makes offset repeat 13
+PASS keyset page [12,11] including timestamp tie
+PASS last page [10], no cursor
+PASS mutable sort key can hide 11
+PASS fetchSize=7 autoCommit=false named portals=1 sum=325
+PASS fetchSize=7 autoCommit=true named portals=0 sum=325
+PASS two empty pre-checks, one database claim
+PASS 23505 then rollback undoes first insert as well
