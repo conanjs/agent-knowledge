@@ -1,0 +1,295 @@
+== go doc container/heap
+package heap // import "container/heap"
+
+Package heap provides heap operations for any type that implements
+heap.Interface. A heap is a tree with the property that each node is the
+minimum-valued node in its subtree.
+
+The minimum element in the tree is the root, at index 0.
+
+A heap is a common way to implement a priority queue. To build a priority queue,
+implement the Heap interface with the (negative) priority as the ordering for
+the Less method, so Push adds items while Pop removes the highest-priority
+item from the queue. The Examples include such an implementation; the file
+example_pq_test.go has the complete source.
+
+func Fix(h Interface, i int)
+func Init(h Interface)
+func Pop(h Interface) any
+func Push(h Interface, x any)
+func Remove(h Interface, i int) any
+type Interface interface{ ... }
+
+== go doc container/list
+package list // import "container/list"
+
+Package list implements a doubly linked list.
+
+To iterate over a list (where l is a *List):
+
+    for e := l.Front(); e != nil; e = e.Next() {
+    	// do something with e.Value
+    }
+
+type Element struct{ ... }
+type List struct{ ... }
+    func New() *List
+
+== go doc container/ring
+package ring // import "container/ring"
+
+Package ring implements operations on circular lists.
+
+type Ring struct{ ... }
+    func New(n int) *Ring
+
+== go doc hash/maphash
+package maphash // import "hash/maphash"
+
+Package maphash provides hash functions on byte sequences and comparable values.
+It also defines Hasher, the interface between a hash function and a hash table.
+
+These hash functions are intended to be used to implement hash tables, Bloom
+filters, and other data structures that need to map arbitrary strings or byte
+sequences to a uniform distribution on unsigned 64-bit integers.
+
+Each different instance of a hash table or data structure should use its own
+Seed.
+
+The hash functions are not cryptographically secure. (See crypto/sha256 and
+crypto/sha512 for cryptographic use.)
+
+func Bytes(seed Seed, b []byte) uint64
+func Comparable[T comparable](seed Seed, v T) uint64
+func String(seed Seed, s string) uint64
+func WriteComparable[T comparable](h *Hash, x T)
+type ComparableHasher[T comparable] struct{ ... }
+type Hash struct{ ... }
+type Hasher[T any] interface{ ... }
+type Seed struct{ ... }
+    func MakeSeed() Seed
+
+== go doc compress/gzip
+package gzip // import "compress/gzip"
+
+Package gzip implements reading and writing of gzip format compressed files,
+as specified in RFC 1952.
+
+const NoCompression = flate.NoCompression ...
+var ErrChecksum = errors.New("gzip: invalid checksum") ...
+type Header struct{ ... }
+type Reader struct{ ... }
+    func NewReader(r io.Reader) (*Reader, error)
+type Writer struct{ ... }
+    func NewWriter(w io.Writer) *Writer
+    func NewWriterLevel(w io.Writer, level int) (*Writer, error)
+
+== go doc compress/gzip.Writer.Close
+package gzip // import "compress/gzip"
+
+func (z *Writer) Close() error
+    Close closes the Writer by flushing any unwritten data to the underlying
+    io.Writer and writing the GZIP footer. It does not close the underlying
+    io.Writer.
+
+== go doc compress/gzip.Reader.Multistream
+package gzip // import "compress/gzip"
+
+func (z *Reader) Multistream(ok bool)
+    Multistream controls whether the reader supports multistream files.
+
+    If enabled (the default), the Reader expects the input to be a sequence of
+    individually gzipped data streams, each with its own header and trailer,
+    ending at EOF. The effect is that the concatenation of a sequence of gzipped
+    files is treated as equivalent to the gzip of the concatenation of the
+    sequence. This is standard behavior for gzip readers.
+
+    Calling Multistream(false) disables this behavior; disabling the behavior
+    can be useful when reading file formats that distinguish individual gzip
+    data streams or mix gzip data streams with other data streams. In this mode,
+    when the Reader reaches the end of the data stream, Reader.Read returns
+    io.EOF. The underlying reader must implement io.ByteReader in order to be
+    left positioned just after the gzip stream. To start the next stream, call
+    z.Reset(r) followed by z.Multistream(false). If there is no next stream,
+    z.Reset(r) will return io.EOF.
+
+== go doc archive/zip.NewReader
+package zip // import "archive/zip"
+
+func NewReader(r io.ReaderAt, size int64) (*Reader, error)
+    NewReader returns a new Reader reading from r, which is assumed to have the
+    given size in bytes.
+
+    If any file inside the archive uses a non-local name (as defined by
+    filepath.IsLocal) or a name containing backslashes and the GODEBUG
+    environment variable contains `zipinsecurepath=0`, NewReader returns the
+    reader with an ErrInsecurePath error. A future version of Go may introduce
+    this behavior by default. Programs that want to accept non-local names can
+    ignore the ErrInsecurePath error and use the returned reader.
+
+== go doc archive/tar.Reader.Next
+package tar // import "archive/tar"
+
+func (tr *Reader) Next() (*Header, error)
+    Next advances to the next entry in the tar archive. The Header.Size
+    determines how many bytes can be read for the next file. Any remaining data
+    in the current file is automatically discarded. At the end of the archive,
+    Next returns the error io.EOF.
+
+    If Next encounters a non-local file name (as defined by filepath.IsLocal)
+    and the GODEBUG environment variable contains `tarinsecurepath=0`, Only
+    file names are validated, not link targets. Next returns the header with an
+    ErrInsecurePath error. A future version of Go may introduce this behavior
+    by default. Programs that want to accept non-local names can ignore the
+    ErrInsecurePath error and use the returned header.
+
+== go doc math/big (head)
+package big // import "math/big"
+
+Package big implements arbitrary-precision arithmetic (big numbers). The
+following numeric types are supported:
+
+    Int    signed integers
+    Rat    rational numbers
+    Float  floating-point numbers
+
+The zero value for an Int, Rat, or Float correspond to 0. Thus, new values can
+be declared in the usual ways and denote 0 without further initialization:
+
+    var x Int        // &x is an *Int of value 0
+    var r = &Rat{}   // r is a *Rat of value 0
+    y := new(Float)  // y is a *Float of value 0
+
+Alternatively, new values can be allocated and initialized with factory
+functions of the form:
+
+    func NewT(v V) *T
+
+For instance, NewInt(x) returns an *Int set to the value of the int64 argument
+x, NewRat(a, b) returns a *Rat set to the fraction a/b where a and b are int64
+values, and NewFloat(f) returns a *Float initialized to the float64 argument f.
+More flexibility is provided with explicit setters, for instance:
+
+    var z1 Int
+    z1.SetUint64(123)                 // z1 := 123
+    z2 := new(Rat).SetFloat64(1.25)   // z2 := 5/4
+    z3 := new(Float).SetInt(z1)       // z3 := 123.0
+
+Setters, numeric operations and predicates are represented as methods of the
+form:
+
+    func (z *T) SetV(v V) *T          // z = v
+    func (z *T) Unary(x *T) *T        // z = unary x
+    func (z *T) Binary(x, y *T) *T    // z = x binary y
+    func (x *T) Pred() P              // p = pred(x)
+
+with T one of Int, Rat, or Float. For unary and binary operations, the result
+is the receiver (usually named z in that case; see below); if it is one of the
+operands x or y it may be safely overwritten (and its memory reused).
+
+Arithmetic expressions are typically written as a sequence of individual method
+calls, with each call corresponding to an operation. The receiver denotes the
+result and the method arguments are the operation's operands. For instance,
+given three *Int values a, b and c, the invocation
+
+    c.Add(a, b)
+
+computes the sum a + b and stores the result in c, overwriting whatever value
+was held in c before. Unless specified otherwise, operations permit aliasing of
+parameters, so it is perfectly ok to write
+
+    sum.Add(sum, x)
+
+to accumulate values x in a sum.
+
+(By always passing in a result value via the receiver, memory use can be much
+better controlled. Instead of having to allocate new memory for each result,
+== go doc math/bits.Div64
+package bits // import "math/bits"
+
+func Div64(hi, lo, y uint64) (quo, rem uint64)
+    Div64 returns the quotient and remainder of (hi, lo) divided by y: quo =
+    (hi, lo)/y, rem = (hi, lo)%y with the dividend bits' upper half in parameter
+    hi and the lower half in parameter lo. Div64 panics for y == 0 (division by
+    zero) or y <= hi (quotient overflow).
+
+== go doc container/list.List.Remove
+package list // import "container/list"
+
+func (l *List) Remove(e *Element) any
+    Remove removes e from l if e is an element of list l. It returns the element
+    value e.Value. The element must not be nil.
+
+== go doc hash/maphash.Hash
+package maphash // import "hash/maphash"
+
+type Hash struct {
+	// Has unexported fields.
+}
+    A Hash computes a seeded hash of a byte sequence.
+
+    The zero Hash is a valid Hash ready to use. A zero Hash chooses a random
+    seed for itself during the first call to a Reset, Write, Seed, Clone,
+    or Sum64 method. For control over the seed, use SetSeed.
+
+    The computed hash values depend only on the initial seed and the sequence
+    of bytes provided to the Hash object, not on the way in which the bytes are
+    provided. For example, the three sequences
+
+        h.Write([]byte{'f','o','o'})
+        h.WriteByte('f'); h.WriteByte('o'); h.WriteByte('o')
+        h.WriteString("foo")
+
+    all have the same effect.
+
+    Hashes are intended to be collision-resistant, even for situations where an
+    adversary controls the byte sequences being hashed.
+
+    A Hash is not safe for concurrent use by multiple goroutines, but a Seed is.
+    If multiple goroutines must compute the same seeded hash, each can declare
+    its own Hash and call SetSeed with a common Seed.
+
+func (h *Hash) BlockSize() int
+func (h *Hash) Clone() (hash.Cloner, error)
+func (h *Hash) Reset()
+func (h *Hash) Seed() Seed
+func (h *Hash) SetSeed(seed Seed)
+func (h *Hash) Size() int
+func (h *Hash) Sum(b []byte) []byte
+func (h *Hash) Sum64() uint64
+func (h *Hash) Write(b []byte) (int, error)
+func (h *Hash) WriteByte(b byte) error
+func (h *Hash) WriteString(s string) (int, error)
+== go doc hash/maphash.Comparable
+package maphash // import "hash/maphash"
+
+func Comparable[T comparable](seed Seed, v T) uint64
+    Comparable returns the hash of comparable value v with the given seed
+    such that Comparable(s, v1) == Comparable(s, v2) if v1 == v2. If v != v,
+    then the resulting hash is randomly distributed.
+
+== compress/gzip/gunzip.go footer (go1.27.4)
+31:	// ErrChecksum is returned when reading GZIP data that has an invalid checksum.
+32:	ErrChecksum = errors.New("gzip: invalid checksum")
+69:// The Reader will return an [ErrChecksum] when [Reader.Read]
+78:	digest       uint32 // CRC-32, IEEE polynomial (section 8)
+79:	size         uint32 // Uncompressed size (section 2.3.1)
+140:// This method always updates z.digest with the data read.
+157:			z.digest = crc32.Update(z.digest, crc32.IEEETable, z.buf[:i+1])
+196:	z.digest = crc32.ChecksumIEEE(z.buf[:10])
+202:		z.digest = crc32.Update(z.digest, crc32.IEEETable, z.buf[:2])
+207:		z.digest = crc32.Update(z.digest, crc32.IEEETable, data)
+230:		digest := le.Uint16(z.buf[:2])
+231:		if digest != uint16(z.digest) {
+236:	z.digest = 0
+253:		z.digest = crc32.Update(z.digest, crc32.IEEETable, p[:n])
+254:		z.size += uint32(n)
+260:		// Finished file; check checksum and size.
+265:		digest := le.Uint32(z.buf[:4])
+266:		size := le.Uint32(z.buf[4:8])
+267:		if digest != z.digest || size != z.size {
+268:			z.err = ErrChecksum
+271:		z.digest, z.size = 0, 0
+== internal/godebugs/table.go insecurepath
+63:	{Name: "tarinsecurepath", Package: "archive/tar"},
+83:	{Name: "zipinsecurepath", Package: "archive/zip"},
