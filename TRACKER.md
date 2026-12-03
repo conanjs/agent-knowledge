@@ -20,8 +20,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-31 Bun docs: static-route speed with a real load generator
 - status: open
 - priority: low
-- next: With V's OK to pull a load generator image (oha or wrk), rerun the 'static routes are at least 15% faster' check in knowledge/bun/http-and-networking/bun-serve.md with the client in its own container on its own CPUs (docker --cpuset-cpus), median of 5 or more; the in-container fetch client was the bottleneck (ratios 1.06 and 0.89)
+- next: V approved on 2026-12-03 pulling the official oha image ghcr.io/hatoo/oha (MIT, v1.17.0). Quiet wave, alone: rerun the 'static routes are at least 15% faster' check in knowledge/bun/http-and-networking/bun-serve.md with oha in its own container on its own CPUs (docker --cpuset-cpus), median of 5 or more; the in-container fetch client was the bottleneck (ratios 1.06 and 0.89)
 - from: 2026-11-25
+- updated: 2026-12-03
 
 ### T-50 perf-patterns skill: one index per kind of repository, measured
 - status: open
@@ -385,9 +386,10 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-183 dotnet: HttpClient slow-DNS run in a Windows container, after reinstalling Docker Desktop for all users
 - status: waiting
-- next: V approved on 2026-12-03 reinstalling Docker Desktop in all-users mode after the wave 2 timings (V clicks UAC and Docker's licence). Before uninstalling, save the list of images and check volumes; reinstall, re-pull the lab images, switch to Windows containers, build research/dotnet/httpclient-dns-lab/src (dnsd.cs, web.cs, dnsprobe.cs) on a .NET 10 Windows image with dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, add the result to How it works 14-15 and the learning-path row, switch back to Linux containers
-- waiting-on: wave 2 timings
+- next: Deferred by V on 2026-12-03 until V is at the machine: the all-users Docker Desktop installer needs an elevation (UAC) prompt, per docs.docker.com/desktop/setup/install/windows-install/. When V is ready: save the image list and check volumes, uninstall the per-user Docker Desktop (destroys local images and volumes), install for all users (V clicks UAC and Docker's licence), re-pull the lab images, switch to Windows containers, build research/dotnet/httpclient-dns-lab/src on a .NET 10 Windows image with dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, update How it works 14-15 and the learning-path row, switch back to Linux containers
+- waiting-on: V at the machine (UAC for the all-users installer)
 - from: 2026-12-03
+- updated: 2026-12-03
 
 ### T-184 EF Core on PostgreSQL: recheck the concurrent Migrate() race after an upstream fix
 - status: waiting
