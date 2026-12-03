@@ -1,0 +1,29 @@
+runtime .NET 10.0.12 | Microsoft Windows 10.0.26300 | X64
+parent: FreeConsole True, AllocConsole True
+parent: SetConsoleCtrlHandler(NULL, FALSE) True
+parent: SetConsoleCtrlHandler(handler, TRUE) True
+child: <self> = D:\Company\labs-windows\round-1204\t195\artifacts\bin\debug\sigwin.exe
+break-none: child CREATE_NEW_PROCESS_GROUP; GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT, 11580) True
+  child log: create: SIGTSTP=PlatformNotSupportedException, SIGTTOU=PlatformNotSupportedException, SIGTTIN=PlatformNotSupportedException, SIGWINCH=PlatformNotSupportedException, SIGCONT=PlatformNotSupportedException, SIGCHLD=PlatformNotSupportedException, SIGTERM=ok, SIGQUIT=ok, SIGINT=ok, SIGHUP=ok | registered: nothing; mode none
+  parent handler saw: nothing
+  exit -1073741510 (0xC000013A)
+break-nocancel: child CREATE_NEW_PROCESS_GROUP; GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT, 28480) True
+  child log: create: SIGTSTP=PlatformNotSupportedException, SIGTTOU=PlatformNotSupportedException, SIGTTIN=PlatformNotSupportedException, SIGWINCH=PlatformNotSupportedException, SIGCONT=PlatformNotSupportedException, SIGCHLD=PlatformNotSupportedException, SIGTERM=ok, SIGQUIT=ok, SIGINT=ok, SIGHUP=ok | registered: SIGINT, SIGQUIT, SIGTERM, SIGHUP; mode nocancel | handler: SIGQUIT thread 4 (main 2) pool False name '', Cancel was False
+  parent handler saw: nothing
+  exit -1073741510 (0xC000013A)
+break-cancel: child CREATE_NEW_PROCESS_GROUP; GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT, 19972) True
+  child log: create: SIGTSTP=PlatformNotSupportedException, SIGTTOU=PlatformNotSupportedException, SIGTTIN=PlatformNotSupportedException, SIGWINCH=PlatformNotSupportedException, SIGCONT=PlatformNotSupportedException, SIGCHLD=PlatformNotSupportedException, SIGTERM=ok, SIGQUIT=ok, SIGINT=ok, SIGHUP=ok | registered: SIGINT, SIGQUIT, SIGTERM, SIGHUP; mode cancel | handler: SIGQUIT thread 4 (main 2) pool False name '', Cancel was False | main continued after the signal | ProcessExit raised
+  parent handler saw: nothing
+  exit 0 (0x00000000)
+c-to-group-cancel: child CREATE_NEW_PROCESS_GROUP; GenerateConsoleCtrlEvent(CTRL_C_EVENT, 8364) True
+  child log: create: SIGTSTP=PlatformNotSupportedException, SIGTTOU=PlatformNotSupportedException, SIGTTIN=PlatformNotSupportedException, SIGWINCH=PlatformNotSupportedException, SIGCONT=PlatformNotSupportedException, SIGCHLD=PlatformNotSupportedException, SIGTERM=ok, SIGQUIT=ok, SIGINT=ok, SIGHUP=ok | registered: SIGINT, SIGQUIT, SIGTERM, SIGHUP; mode cancel | no canceled signal within 8 s | ProcessExit raised
+  parent handler saw: nothing
+  exit 0 (0x00000000)
+c-shared-nocancel: child same group as parent; GenerateConsoleCtrlEvent(CTRL_C_EVENT, 0) True
+  child log: create: SIGTSTP=PlatformNotSupportedException, SIGTTOU=PlatformNotSupportedException, SIGTTIN=PlatformNotSupportedException, SIGWINCH=PlatformNotSupportedException, SIGCONT=PlatformNotSupportedException, SIGCHLD=PlatformNotSupportedException, SIGTERM=ok, SIGQUIT=ok, SIGINT=ok, SIGHUP=ok | registered: SIGINT, SIGQUIT, SIGTERM, SIGHUP; mode nocancel | handler: SIGINT thread 4 (main 2) pool False name '', Cancel was False
+  parent handler saw: CTRL_C_EVENT
+  exit -1073741510 (0xC000013A)
+c-shared-cancel: child same group as parent; GenerateConsoleCtrlEvent(CTRL_C_EVENT, 0) True
+  child log: create: SIGTSTP=PlatformNotSupportedException, SIGTTOU=PlatformNotSupportedException, SIGTTIN=PlatformNotSupportedException, SIGWINCH=PlatformNotSupportedException, SIGCONT=PlatformNotSupportedException, SIGCHLD=PlatformNotSupportedException, SIGTERM=ok, SIGQUIT=ok, SIGINT=ok, SIGHUP=ok | registered: SIGINT, SIGQUIT, SIGTERM, SIGHUP; mode cancel | handler: SIGINT thread 4 (main 2) pool False name '', Cancel was False | main continued after the signal | ProcessExit raised
+  parent handler saw: CTRL_C_EVENT
+  exit 0 (0x00000000)

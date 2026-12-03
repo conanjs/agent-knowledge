@@ -227,12 +227,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-106 on its branch)
 - updated: 2026-12-03
 
-### T-195 dotnet processes doc: Windows signal counterparts (PosixSignalRegistration, console control events)
-- status: open
-- priority: low
-- next: Port research/dotnet/processes-2026-12-03/sig.cs to Windows 11 native: register PosixSignalRegistration for SIGINT, SIGQUIT and SIGTERM, raise CTRL_C_EVENT/CTRL_BREAK_EVENT/CTRL_CLOSE_EVENT to a child (GenerateConsoleCtrlEvent, a new process group), record which handlers run and the exit codes, and add the Windows rows to knowledge/dotnet/io/processes-and-signals.md (its applies-to says signals in your own process are Unix only, Windows not run)
-- from: 2026-12-03 · 2026-12-03 · T-185 follow-up
-
 ### T-74 NestJS docs: security, reliability and observability
 - status: open
 - priority: low
