@@ -5,7 +5,7 @@ topic: dotnet/app-model
 status: verified
 applies-to: ["ASP.NET Core 10.0 (Microsoft.AspNetCore.App 10.0.12, .NET SDK 10.0.401), Windows 11 x64 native (Smart App Control off)", "Microsoft.AspNetCore.Authentication.JwtBearer 10.0.12 with Microsoft.IdentityModel.JsonWebTokens 8.19.2", "ASP.NET Core 11.0 (Microsoft.AspNetCore.App 11.0.0, .NET SDK 11.0.100) in mcr.microsoft.com/dotnet/sdk:11.0, linux/amd64"]
 last-verified: 2026-12-03
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 tags: [dotnet, aspnet-core, authentication, authorization, cookies, jwt-bearer, claims, policies, authorization-handlers, fallback-policy, allowanonymous, route-groups, problem-details, cors, middleware-order, metrics, dotnet-11]
 ranked-sources: true
 ---
@@ -22,7 +22,7 @@ Each of these came out of the same few registration lines in the lab ✅[^lab]:
 - An API endpoint protected by cookies answered `302` to `/Account/Login?ReturnUrl=%2Fpage` for one route and `401` for the next, depending only on whether the handler returned a `string` or JSON.
 - A valid bearer token got `401` because the app's default scheme was `Cookies`, and an admin token got `403` from `RequireRole("admin")` once `MapInboundClaims` was turned off.
 - An endpoint with `RequireAuthorization("admin")` answered `200` to an anonymous caller because its route group had `AllowAnonymous()`.
-- `app.UseRouting()` added to a working .NET 10 app turned every protected endpoint into a `500`.
+- `app.UseRouting()` added to a working .NET 10 app turned the protected endpoint `/secure` into a `500` (any endpoint with authorization metadata fails the same way).
 - Moving `UseCors()` after `UseAuthorization()` removed `Access-Control-Allow-Origin` from the `401`, so a browser script sees a CORS error instead of the status; with a fallback policy, preflight requests got `401` too.
 - `AddProblemDetails()` plus `UseStatusCodePages()` still left `401` and `403` with no body.
 
@@ -39,9 +39,9 @@ app.MapGet("/admin", () => "admin only").RequireAuthorization("admin");
 ```console
 B1a GET /admin [anon] -> 401 | WWW-Authenticate: Bearer
 B1b GET /admin [token] -> 403
-B1c GET /admin [token; expired 10 min ago] -> 401 | WWW-Authenticate: Bearer error="invalid_token", error_description="The token expired at '12/03/2026 01:25:56'"
+B1c GET /admin [token; expired 10 min ago] -> 401 | WWW-Authenticate: Bearer error="invalid_token", error_description="The token expired at '12/03/2026 01:27:47'"
 ```
-The token in B1b carries `role=user`: the caller is known (authenticated) but lacks the role, so the answer is `403`, not `401`.
+The token in B1b carries `role=user`: the caller is known (authenticated) but lacks the role, so the answer is `403`, not `401`. The B1c time was corrected on 2026-12-04 from the raw files: was `01:25:56`, which appears only in `run2.txt` inside `windows-lab-r1-t106/out.tar.gz`, not in the committed native output.
 
 ## How it works
 Five actors handle a protected request:
@@ -95,7 +95,7 @@ request
    | Cookies, known API endpoint (.NET 10+) | `401`, `Location` still set ✅[^cookie-break] ✅[^lab] | `403`, `Location` still set ✅[^cookie-break] ✅[^lab] |
 
    A `401` must carry `WWW-Authenticate`, and APIs should not redirect ✅[^jwt]. Since .NET 10 an endpoint with `IDisableCookieRedirectMetadata` is a known API endpoint: `[ApiController]`, minimal APIs that read or write JSON, `TypedResults` return types and SignalR get it automatically; `AllowCookieRedirect()` overrides it in any order, `DisableCookieRedirect()` adds it, and requests with `X-Requested-With: XMLHttpRequest` get `401`/`403` regardless ✅[^cookie-break]. The `IAuthorizationMiddlewareResultHandler` service turns the result into the response, and a custom one can delegate to the default `AuthorizationMiddlewareResultHandler` ✅[^customize].
-8. **Where `WebApplication` puts the middleware.** When `Program.cs` calls none of them, `WebApplication` adds `UseRouting` and then `UseAuthentication` and `UseAuthorization` before the app's own middleware ✅[^middleware] ✅[^src10]; the app must call `UseAuthentication` and `UseAuthorization` itself if it calls `UseCors` ✅[^middleware]. The lab's middleware order runs gave these results ✅[^lab] ✅[^lab11], the same on both versions unless a row names one:
+8. **Where `WebApplication` puts the middleware.** When `Program.cs` calls none of them, `WebApplication` adds `UseRouting` and then `UseAuthentication` and `UseAuthorization` (if endpoints exist and the auth services are registered) before the app's own middleware ✅[^middleware] ✅[^src10]; the app must call `UseAuthentication` and `UseAuthorization` itself if it calls `UseCors` ✅[^middleware]. The lab's middleware order runs gave these results ✅[^lab] ✅[^lab11], the same on both versions unless a row names one:
 
    | Order in `Program.cs` | Anonymous | Valid token |
    |---|---|---|
@@ -109,7 +109,7 @@ request
 9. **Metrics (.NET 10+).** Meter `Microsoft.AspNetCore.Authentication` has `aspnetcore.authentication.authenticate.duration`, `.challenges`, `.forbids`, `.sign_ins` and `.sign_outs`; meter `Microsoft.AspNetCore.Authorization` has `aspnetcore.authorization.attempts` with the result and whether the user was authenticated ✅[^metrics]. In section A the failures were tagged with the exception type, for example `error.type=Microsoft.IdentityModel.Tokens.SecurityTokenExpiredException`, and challenges through the default scheme had no scheme tag while those through a policy naming `Bearer` had `aspnetcore.authentication.scheme=Bearer` (7 each) ✅[^lab].
 
 ## Worked example
-Section P of the lab: one bearer app, four handlers and five policies, called with different tokens ✅[^lab]. Each handler appends to an `X-Trace` response header: `Succeed`, `Fail`, or `no call` (it ran and called neither); `pending=N` is how many requirements were still unmet when `BlockedHandler` ran. P08x comes from a second app identical except for `SetInvokeHandlersAfterFailure(false)`. The code is condensed from `authlab.cs`; in the output, `resource=DefaultHttpContext` is shortened to `…` and the `Content-Type` and body of `200` responses are left out.
+Section P of the lab: one bearer app, five handlers (the four below plus `SameOwnerHandler` for `/docs/{id}`) and five named policies, called with different tokens ✅[^lab]. Each handler appends to an `X-Trace` response header: `Succeed`, `Fail`, or `no call` (it ran and called neither); `pending=N` is how many requirements were still unmet when `BlockedHandler` ran. P08x comes from a second app with the same handlers and policies plus `SetInvokeHandlersAfterFailure(false)`, which maps only `/p/entry`. The code is condensed from `authlab.cs`; in the output, `resource=DefaultHttpContext` is shortened to `…` and the `Content-Type` and body of `200` responses are left out.
 ```csharp
 s.AddSingleton<IAuthorizationHandler, BlockedHandler>();    // IAuthorizationHandler: Fail() if claim blocked=true
 s.AddSingleton<IAuthorizationHandler, MinimumAgeHandler>(); // AuthorizationHandler<MinimumAgeRequirement>: age from ClaimTypes.DateOfBirth
@@ -154,7 +154,7 @@ Reading it:
 | Two schemes, no default (`AddAuthentication().AddCookie().AddJwtBearer()`) | `500 InvalidOperationException: No authenticationScheme was specified, and there was no DefaultChallengeScheme found.…`, even with a valid token; an endpoint naming `Bearer` worked ✅[^lab] | Only a single scheme becomes the default automatically ✅[^authn], so the token was never read and the challenge had no scheme ✅[^lab]; the docs quote the same message naming `DefaultAuthenticateScheme` ✅[^authn] |
 | Token expired 2 minutes ago | `200` ✅[^lab] | The default clock skew is 5 minutes ✅[^lab] |
 | Token for another audience | `401 … error_description="The audience '(null)' is invalid"`, although the token said `other-api` ✅[^lab] | Observed on 10.0.12 with IdentityModel 8.19.2 |
-| `Authorization: Token <jwt>` | `401 WWW-Authenticate: Bearer` with no error details ✅[^lab] | The handler reads only the `Bearer` format; another format needs `OnMessageReceived` ✅[^jwt] |
+| `Authorization: Token <jwt>` | `401 WWW-Authenticate: Bearer` with no error details ✅[^lab] | By default the handler reads only the `Bearer` format; another format needs `OnMessageReceived` ✅[^jwt] |
 | `MapInboundClaims = false` | `role=admin` stays `role`, `IsInRole("admin")` is false, `RequireRole("admin")` gives `403`; setting `RoleClaimType = "role"` and `NameClaimType = "name"` fixes both, and `Name=Alice` appears ✅[^lab] | Role and name checks use `TokenValidationParameters.RoleClaimType`/`NameClaimType`, whose defaults are the long URIs ✅[^claims] ✅[^lab] |
 | A handler looks for the JWT claim `birthdate` | `FindFirst("birthdate")` finds nothing with the default mapping: the token's `birthdate` arrived as `http://schemas.xmlsoap.org/ws/2005/05/identity/claims/dateofbirth=2000-01-01` ✅[^lab] | `MapInboundClaims` renames it to `ClaimTypes.DateOfBirth` ✅[^lab]; the lab's handler reads `ClaimTypes.DateOfBirth` |
 | Cookie-protected minimal API returning `string` | `302` to the login page; the JSON endpoint next to it answered `401` ✅[^lab] | A declared return type of `string`, `void` or `IResult` adds no API metadata; the request's `Accept` header plays no part ✅[^api-auth] |
@@ -169,7 +169,7 @@ Reading it:
 | Same, client sends `Accept: text/html` | `text/plain` `Status Code: 401; Unauthorized` plus 500 spaces ✅[^lab] | Problem details need `Accept` to allow JSON ✅[^errors-api] |
 | `UseCors()` after `UseAuthorization()`, or implicit auth plus `UseCors()` | Cross-origin `401` without `Access-Control-Allow-Origin`; the `200` keeps it ✅[^lab] | CORS must come before authentication and authorization ✅[^middleware] |
 | Same order plus a fallback policy | Preflight `OPTIONS` gets `401`; with CORS first it gets `204` with `Access-Control-Allow-Headers: authorization` ✅[^lab] | Routing matched the preflight to `405 HTTP Method Not Supported`, an endpoint without metadata, so the fallback applies ✅[^lab] |
-| .NET 11 authorization metadata | `IAuthorizationRequirementData` and `AuthorizationPolicy` metadata also apply to MVC, SignalR hubs and Blazor `AuthorizeView` ✅[^whatsnew11]; in 10.0 such metadata is enforced only for minimal and routed endpoints ✅[^policies] | A .NET 11 change; not run in this lab |
+| .NET 11 authorization metadata | `IAuthorizationRequirementData` and `AuthorizationPolicy` metadata also apply to MVC, SignalR hubs and Blazor `AuthorizeView` ✅[^whatsnew11]; in 10.0 `IAuthorizationRequirementData` attributes are enforced only on minimal API and routed endpoints ✅[^policies] | A .NET 11 change; not run in this lab |
 
 ## Trade-offs
 | Option | Gains | Costs |
