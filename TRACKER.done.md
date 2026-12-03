@@ -4,6 +4,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-138 Linux KB: threads, futexes and NPTL doc
+- status: done
+- priority: low
+- next: Write knowledge/linux/processes/threads-and-futexes.md (concept). Gap: The Linux learning path lists this as a gap, with no tracker item. Lock contention shows up as futex calls in strace and perf, and runtime docs elsewhere in the KB (Go, .NET, Python free-threading) need a kernel-level explanation of the uncontended fast path in user space against the kernel slow path. Next: Read man7 futex(7), futex(2), pthreads(7), clone(2) and set_robust_list(2). Lab: in the Linux lab VM (kernel 6.17.8, linux/lab-setup.md), compile a C program with a pthread mutex. Run strace -f -c with 1 thread and with 8 contended threads to show no futex calls without contention and FUTEX_WAIT/FUTEX_WAKE under contention, then list the threads with /proc/<pid>/task and perf trace. Sources opened in the 2026-12-02 topic survey: https://man7.org/linux/man-pages/man7/futex.7.html
+- from: 2026-12-02
+- updated: 2026-12-04
+- closed: 2026-12-04
+
 ### T-110 dotnet KB: built-in OpenAPI document generation doc
 - status: done
 - priority: low
