@@ -232,12 +232,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Write knowledge/java/startup-and-footprint.md (deep-dive). Gap: Container autoscaling and short-lived jobs pay JVM startup and warm-up on every launch. JDK 24 and 25 add an AOT cache (ahead-of-time cache) on top of CDS (Class Data Sharing), and JDK 25 adds compact object headers, which lowers heap footprint. Both are measurable with a lab, and neither is covered by measuring-java-work or T-65. Next: Read the JDK 25 Java Virtual Machine Guide sections on Class Data Sharing, the java launcher man page (-XX:AOTCacheOutput, -XX:AOTMode, -XX:+UseCompactObjectHeaders), and JEPs 483, 514, 515 and 519. Lab on Temurin 25 in Docker: time startup of the service-lab jar, from launch to first request, over 10 runs each with no cache, default CDS and an AOT cache. Compare heap after a fixed allocation with and without compact object headers, using 'jcmd GC.heap_info'. Report medians and spread. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/
 - from: 2026-12-02
 
-### T-120 Rust KB: fuzzing and sanitizers (cargo-fuzz, ASan, TSan) doc
-- status: open
-- priority: high
-- next: Write knowledge/rust/best-practices/fuzzing-and-sanitizers.md (how-to). Gap: Parsers and unsafe or FFI code need bug-finding beyond unit tests, proptest and Miri, and the group mentions neither cargo-fuzz nor -Zsanitizer even once. Security and correctness work needs to know which sanitizer runs on which target, that the flag works only on nightly, and when Miri is the better tool. Next: Read the Unstable Book sanitizer page and the rust-fuzz book (cargo-fuzz, libFuzzer). Lab: in rustlab-bp:1 (Rust 1.100.0 plus nightly, aarch64-unknown-linux-gnu), run cargo +nightly fuzz on a small parser with a planted out-of-bounds bug and record the time to the first crash and the reproducer. Run the same unsafe bug under RUSTFLAGS=-Zsanitizer=address with -Zbuild-std, and a data race under -Zsanitizer=thread. Compare each result with Miri on the same code. Sources opened in the 2026-12-02 topic survey: https://doc.rust-lang.org/beta/unstable-book/compiler-flags/sanitizer.html
-- from: 2026-12-02
-
 ### T-121 Rust KB: async network service with tokio::net, axum and sqlx doc
 - status: open
 - priority: high
