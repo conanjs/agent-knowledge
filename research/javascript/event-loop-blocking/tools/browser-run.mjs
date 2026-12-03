@@ -38,6 +38,8 @@
 //                        (cross-origin isolation: finer performance.now(), SharedArrayBuffer, measureUserAgentSpecificMemory).
 //   /lab/<path>          every page can load files of the lab folder (the parent of tools/), e.g. import '/lab/lib/probe.mjs'
 //                        from a --module script, or new Worker('/lab/browser/worker.js').
+// Added 2026-12-03 (T-169): env LAB_PORT fixes the server's port; env LAB_PUBLIC_PORT opens the page on another port (a
+//   tools/delay-proxy.mjs forwarding to LAB_PORT), so the page's requests cross the proxy; the [run] line then ends with via=<port>.
 // stdout: the script's console.log lines. stderr: one line "[run] ..." with the page's visibility at start and end.
 // A script that finishes asynchronously sets globalThis.__manualFinish = true at its start and calls __finish() when done.
 import fs from 'node:fs';
@@ -189,7 +191,10 @@ const handler = async (req, res) => {
 };
 const server = http.createServer(handler);
 await new Promise((r) => server.listen(Number(process.env.LAB_PORT || 0), '127.0.0.1', r));   // LAB_PORT: fixed port (T-169 shaping)
-const base = `http://127.0.0.1:${server.address().port}`;
+// LAB_PUBLIC_PORT (T-169): the page is opened on this port instead (a tools/delay-proxy.mjs in front of LAB_PORT), so the page and
+// every request it makes (relative URLs) go through the proxy; the server above still listens on LAB_PORT. Unset: unchanged.
+const publicPort = Number(process.env.LAB_PUBLIC_PORT || 0);
+const base = `http://127.0.0.1:${publicPort || server.address().port}`;
 const server2 = http.createServer(handler);   // a second origin for focused-nav --nav-to=port|host
 await new Promise((r) => server2.listen(0, '127.0.0.1', r));
 const navTo = opt.navTo === 'port' ? `http://127.0.0.1:${server2.address().port}` : opt.navTo === 'host' ? `http://localhost:${server2.address().port}` : '';
@@ -332,6 +337,6 @@ else if (focusModes.includes(opt.mode) && ((opt.mode !== 'direct' && qq.get('hid
 process.stdout.write(r.out + '\n');
 const q = new URLSearchParams(r.meta.query || '');
 console.error(`[run] browser=${opt.browser} mode=${opt.mode} locked=${lockedAtStart}/${lockedAtEnd} visibility start=${r.meta.visStart} end=${r.meta.visEnd} focus start=${r.meta.focusStart} end=${r.meta.focusEnd}` +
-  (hiddenModes.includes(opt.mode) || focusModes.includes(opt.mode) ? ` hiddenReached=${q.get('hiddenReached')} waitedMs=${q.get('waitedMs')}` : '') + (cdpNote ? ` (${cdpNote})` : '') + ` ua=${r.meta.ua}`);
+  (hiddenModes.includes(opt.mode) || focusModes.includes(opt.mode) ? ` hiddenReached=${q.get('hiddenReached')} waitedMs=${q.get('waitedMs')}` : '') + (cdpNote ? ` (${cdpNote})` : '') + (publicPort ? ` via=127.0.0.1:${publicPort}` : '') + ` ua=${r.meta.ua}`);
 if (invalid) { console.error('[run] INVALID: ' + invalid); if (!opt.allowInvalid) process.exit(4); }
 process.exit(0);

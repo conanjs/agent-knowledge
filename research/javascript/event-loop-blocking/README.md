@@ -11,11 +11,11 @@ thread. Run on 2026-12-03 on an Apple M2 laptop (macOS 26.1, 8 cores); container
 | `BRIEF.md` | The research brief all agents shared: questions per area, lab rules, runtimes and images, network isolation |
 | `WRITING.md`, `SYNTHESIS.md` | How the deep-dive parts, the two deep dives and the four typed docs were written |
 | `lib/probe.mjs` | The portable heartbeat probe (`startHeartbeat`, `busyWait`, `runtimeInfo`) used by every area |
-| `tools/` | `browser-run.mjs` (a script in a real browser page, throwaway profile), `quiet.sh` (one timing run: lab lock, load gate, `uptime` before and after), `timed.sh`, `run-pass.sh`, `resume-list.sh`, `run-list.sh`, `make-cert.sh` (throwaway local TLS certificate, git-ignored), `check-urls.mjs` |
+| `tools/` | `browser-run.mjs` (a script in a real browser page, throwaway profile), `quiet.sh` (one timing run: lab lock, load gate, `uptime` before and after), `timed.sh`, `run-pass.sh`, `resume-list.sh`, `run-list.sh`, `make-cert.sh` (throwaway local TLS certificate, git-ignored), `check-urls.mjs`, `delay-proxy.mjs` and `delay-proxy-check.mjs` (a user-level TCP proxy that delays every chunk, and its round-trip and integrity check; tracker T-169, run by `download-browser/dly-pass.sh`) |
 | `<area>/` | One folder per area: `node`, `bun-deno`, `browser`, `download-server`, `download-browser`. Each holds its scripts, `pass.sh` (the Phase 2 commands), `findings.md` (Phase 1 notes: sources with quotes, preliminary results), `dd-part.md` (its part of a deep dive, from Phase 2), and `snippets/` where present |
 | `<area>/out.tar.gz` | Phase 2 raw outputs: per run `<case>.out` (JSON lines), `.err`, `.rc` (exit code) and `.load` (load gate, `uptime` before and after) |
 | `<area>/prelim.tar.gz` | Phase 1 (preliminary) raw outputs, run while other agents shared the machine |
-| `pass.log`, `pass-conditions.txt` | When each part of the Phase 2 pass ran, and the machine state (load, battery, screen, top processes) at each start |
+| `pass.log`, `pass-conditions.txt` | When each part of the Phase 2 pass ran, and the machine state (load, battery, screen) at each start |
 | `url-check.txt` | HTTP status of every URL the docs cite, checked on 2026-12-03 |
 
 Extract the outputs in place to get the paths the docs name (for example `download-server/out/bun-fetch-ab-256m-1.out`):

@@ -134,7 +134,7 @@ The same task in three runtimes: `fetch` a 256 MiB binary body over loopback and
 | Firefox numbers | wider ranges than Chrome's: 29 of 41 Firefox runs started above the load gate (one-minute load up to 15.3) ✅[^lab] | the machine was in use during that part of the pass |
 | A download the browser saves itself (`<a download>`) | no body method and no per-chunk event reaches the page ✅[^html-download]. In Chrome and Edge the page's main thread stayed 4–5% busy while 256 MiB were saved (an idle page: 3%), largest gap 5.4–21.4 ms for 256 MiB and 1 GiB (3 runs each), and the download kept flowing through a 1000 ms page block, finishing in 198–329 ms ✅[^lab]. Firefox (largest gap 4.2–44.4 ms; done in 391–518 ms during a block) and WebKit (10–12 ms; 112–136 ms during a block; 1 GiB: 9–12 ms, done in 469–886 ms) behaved the same, 3 runs each ✅[^lab] | the browser process writes the file (in Chrome its thread pool worked 193–245 ms) |
 | HTTPS in a Chrome, Edge, Firefox or WebKit page | no new main-thread stall; Firefox: 4.2–7.1 ms over HTTPS against 4.7–8.5 ms over HTTP (3 runs each) ✅[^lab]. WebKit: 70–76 ms (`arrayBuffer()`, the end-of-body gap) and 22–35 ms (body reader) over HTTPS against 50–67 ms and 53–82 ms over HTTP, 3 runs each, headless; certificate errors were ignored there (`ignoreHTTPSErrors` on a throwaway context that reached only the loopback lab server), the TLS handshake and decryption still ran ✅[^lab]. Chrome and Edge: largest gaps 63.4–81.4 ms (`arrayBuffer()`) and 8.7–29.9 ms (body reader) over HTTPS, against 70.5–124 ms and 23.9–83.1 ms over HTTP (3 runs each) ✅[^lab] | the network service decrypts, and the page gets decrypted bytes through the same pipe ✅[^chr-urlreq]; in WebKit the Networking process loads the resource ✅[^wk-netloader]; HTTPS arrived in smaller pieces, so the eager buffer's bursts were shorter ✅[^lab] |
-| Network conditions behind these numbers | every run stayed on one machine: loopback with no latency or loss, unlimited or 50 MB/s, and for the servers also loopback with emulated delay and loss (netem); servers over HTTP and HTTPS, pages over plain HTTP, and Chrome, Edge, Firefox and WebKit pages over HTTPS too ✅[^lab]. The Windows x64 runs used plain HTTP on loopback, and netem in WSL2 ✅[^lab-win] | not measured: a real network |
+| Network conditions behind these numbers | every run stayed on one machine: loopback with no latency or loss, unlimited or 50 MB/s, and for the servers also loopback with emulated delay and loss (netem); servers over HTTP and HTTPS, pages over plain HTTP, and Chrome, Edge, Firefox and WebKit pages over HTTPS too ✅[^lab]. Chrome pages also ran behind a user-level proxy that held every chunk 10 or 25 ms each way (measured round trip 21.9–25.8 and 51.8–54.1 ms), with the server sending at 140 or 25 MB/s, 3 runs per case: the p99 gap fell to 5.3–5.4 ms at the slower setting, `blob()` stayed at 10.7 ms or less, and `arrayBuffer()` ended with one 200.8–216.6 ms gap (101–179.9 ms on plain loopback) ✅[^lab]. The Windows x64 runs used plain HTTP on loopback, and netem in WSL2 ✅[^lab-win] | not measured: a real network. The proxy adds delay only: it cannot drop packets or delay the TCP (Transmission Control Protocol) handshake, and TCP's own windows never see the delay ✅[^lab] |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -159,7 +159,7 @@ The same task in three runtimes: `fetch` a 256 MiB binary body over loopback and
 - A slower network does not remove end-of-body costs; size the body, not the link.
 
 ## Verification status
-- Verified: 119 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 121 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - [libuv design overview (v1.52.1)](https://github.com/libuv/libuv/blob/v1.52.1/docs/src/design.rst) — libuv project, 2026. Rank 1. Backs: Problem, How it works: "network I/O is **always** performed in a single thread, each loop's thread". [^libuv-design]
@@ -208,6 +208,7 @@ The same task in three runtimes: `fetch` a 256 MiB binary body over loopback and
   - **Browsers:** Chrome 158.0.8127.108 and Edge 158.0.4370.45 headless, Chrome focused, WebKit visible (load 1.93–6.91); Firefox 161.0.1 headless, 41 runs, load gate missed in 29, one-minute load up to 17.04.
   - **Added the same day (11:23–11:56):** HTTPS and browser-saved downloads in headless Chrome, Edge and Firefox, browser-saved downloads in headless WebKit (`download-browser/pass-extra*.sh`), 78 runs, all exit 0, one-minute load 2.37–6.74.
   - **Headless WebKit over HTTPS and its 1 GiB download (13:31–14:06):** 19 runs, all exit 0 (one page error, not counted), one-minute load 2.38–5.96.
+  - **Chrome behind a delay proxy (16:39–16:49, tracker T-169):** `tools/delay-proxy.mjs` (a Node.js TCP proxy on 127.0.0.1 that holds each chunk 0, 10 or 25 ms each way) in front of the page server, `download-browser/dly-pass.sh`, outputs `out/dly-*`; 27 runs, all exit 0; load gate reached in 22; one-minute load 2.22–5.32.
   - **Earlier run:** one Phase 1 run (2026-12-03 00:22, load 4.62) for the probe-timing case.
 
   Backs: every ✅[^lab]. [^lab]

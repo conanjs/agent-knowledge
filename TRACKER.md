@@ -606,8 +606,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-169 Event-loop blocking: browser downloads over a delayed, lossy link
 - status: open
-- next: Attempt 1 on the Mac (2026-12-03) failed safely: dummynet rules in a pf sub-anchor had no effect because the active main ruleset has no dummynet-anchor, and reloading it could flush system rules (research/javascript/event-loop-blocking/download-browser/t108-attempt-1/README.md). Next: a user-level delay proxy (latency only, no admin) on the Mac, and on the Windows x64 PC clumsy (UAC) for latency plus loss; then add both runs beside the loopback values in downloads-and-the-main-thread-deep-dive.md
+- next: Mac part done 2026-12-03 with a user-level delay proxy (Chrome, RTT 20 and 50 ms, no loss; deep dive B §4 'Pages over a delayed link'). Left, on the Windows x64 PC: packet loss with clumsy (needs UAC, V's OK), plus Edge, Firefox and WebKit through the delay; add the values beside the Mac ones
 - from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-108 on its branch)
+- updated: 2026-12-03
 
 ### T-170 validate-knowledge crashes on native Windows (run-code-harness.mjs URL pathname)
 - status: open

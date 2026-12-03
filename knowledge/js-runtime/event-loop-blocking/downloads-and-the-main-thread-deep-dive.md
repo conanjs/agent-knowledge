@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: js-runtime/event-loop-blocking
 status: verified
-applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1, OpenSSL 3.5.9, undici 7.30.1), linux arm64 container", "Bun 1.4.5 (revision a7733435), linux arm64 container", "Deno 2.9.8 (V8 15.0.245.2, Tokio 1.47.1, hyper-util 0.1.21, rustls 0.23.40), linux arm64 container", "Chrome 158.0.8127.108 and Edge 158.0.4370.45 headless; Chrome 158 in a focused window", "Firefox 161.0.1 headless", "WebKit (Playwright build 2311, WebKit 625.1.21+) in a visible window, and headless for the browser-saved download and HTTPS cases", "lab 2026-12-03 on one Apple M2 laptop, macOS 26.1, one run at a time; server runtimes at one-minute load 1.89–3.83 (the emulated-link pass 2.0–8.2), Chromium and WebKit 1.93–6.91, Firefox 2.06–17.04", "second lab 2026-12-03 on a Windows 11 Pro x64 laptop (Intel Core i7-10750H, 12 logical CPUs): Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8 natively and in Docker Desktop's WSL2 VM (linux amd64), Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless; one run at a time, each started below 20 % total CPU"]
+applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1, OpenSSL 3.5.9, undici 7.30.1), linux arm64 container", "Bun 1.4.5 (revision a7733435), linux arm64 container", "Deno 2.9.8 (V8 15.0.245.2, Tokio 1.47.1, hyper-util 0.1.21, rustls 0.23.40), linux arm64 container", "Chrome 158.0.8127.108 and Edge 158.0.4370.45 headless; Chrome 158 in a focused window", "Firefox 161.0.1 headless", "WebKit (Playwright build 2311, WebKit 625.1.21+) in a visible window, and headless for the browser-saved download and HTTPS cases", "lab 2026-12-03 on one Apple M2 laptop, macOS 26.1, one run at a time; server runtimes at one-minute load 1.89–3.83 (the emulated-link pass 2.0–8.2), Chromium and WebKit 1.93–6.91 (the delay-proxy pass 2.22–5.32), Firefox 2.06–17.04", "second lab 2026-12-03 on a Windows 11 Pro x64 laptop (Intel Core i7-10750H, 12 logical CPUs): Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8 natively and in Docker Desktop's WSL2 VM (linux amd64), Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless; one run at a time, each started below 20 % total CPU"]
 last-updated: 2026-12-03
 last-verified: 2026-12-03
 synthesized-into:
@@ -651,6 +651,68 @@ What the link changes and what it does not ✅[^ds-lab]:
   - 20.0–25.1 ms at an RTT of 50 ms with loss, about the level of Node.js on the same link (14.6–27.5 ms).
 - **One outlier:** one loopback Node.js reader run, at a load of 4.8, reached only 236 MB/s and had a 308.6 ms gap. The other two ran at 1,014–1,045 MB/s with gaps of 14.9–25 ms.
 
+### Pages over a delayed link (user-level proxy)
+
+The browser runs above used plain loopback. A later pass (2026-12-03 16:39–16:49, tracker T-169) put a delay between Chrome and the page server ✅[^db-lab]:
+- **Why a proxy.** A first attempt used the macOS packet filter's dummynet pipes. Its round-trip check read 0.2–3.4 ms, the same as plain loopback, so nothing was delayed and its runs are not used (`download-browser/t108-attempt-1/README.md`) ✅[^db-lab].
+- **How.** `tools/delay-proxy.mjs` is a Node.js TCP (Transmission Control Protocol) proxy on 127.0.0.1, run as a normal user ✅[^db-lab]:
+  - Think of a courier who holds every parcel for 10 ms before passing it on, in the order received.
+  - It holds every chunk it reads, in each direction, for the set one-way delay, then writes it on unchanged.
+  - It stops reading while the other side cannot take more bytes, so its memory stays bounded.
+  - The runner keeps its server on one port (`LAB_PORT`) and opens the page on the proxy's port (`LAB_PUBLIC_PORT`), so the page and every request it makes cross the proxy. Each run's `.err` line ends with `via=127.0.0.1:18091`.
+- **Bandwidth** comes from the server's own send rate (`case.sh`'s rate, bytes per second); the proxy adds only delay.
+- **Check before each condition** (`tools/delay-proxy-check.mjs`, results in `out/dly-rtt-checks.txt`) ✅[^db-lab]:
+  - a TCP connect plus a 1-byte request and a 1-byte reply through the proxy, 5 times;
+  - a 32 MiB transfer through the proxy, whose SHA-256 hash matched the bytes sent in every condition.
+- **Conditions** (the delays of the server netem pass), with the measured connect plus reply ✅[^db-lab]:
+
+  | Condition | One-way delay | Server rate | Connect + reply, 5 tries (ms) |
+  |---|---|---|---|
+  | proxy alone | 0 ms | unlimited | 3.6, then 0.6 four times |
+  | RTT about 20 ms | 10 ms | 140 MB/s | 21.9–25.8 (median 22.8) |
+  | RTT about 50 ms | 25 ms | 25 MB/s | 51.8–54.1 (median 52.2) |
+
+  The delayed readings were 1.8–5.8 ms above twice the delay, the medians 2.8 and 2.2 ms above. The proxy rounds each wait up to whole milliseconds, and the first try also sets up the connection.
+- **Cases:** Chrome 158.0.8127.108 headless, 256 MiB, with `arrayBuffer()`, a body reader that discards its chunks, and `blob()`. 3 runs per case per condition: 27 runs, all exit 0 (`download-browser/dly-pass.sh`, outputs `out/dly-*`, ranges in `out/dly-aggregate.txt`) ✅[^db-lab].
+- **Load:** the gate was reached in 22 of the 27 runs; one-minute load 2.22–5.32 ✅[^db-lab].
+
+**What a user-level proxy cannot model.** It sees a stream of bytes, not packets, so ✅[^db-lab]:
+- **No packet loss.** It cannot drop a TCP segment, so the 1% loss of the server pass has no counterpart here.
+- **No delayed handshake.** The browser's connect completes at once against the proxy. Over a real link the connect costs one more round trip. Here the response headers arrived about one round trip after `fetch()`: 23.3–28.5 ms at an RTT of 20 ms (9 runs), and 53.4–58 ms at 50 ms (7 of 9 runs; 86.9 and 103.9 ms in the other two).
+- **No real TCP over the delay.** Both legs of the proxy are plain loopback, so TCP's congestion and receive windows never see the delay.
+- **No bottleneck queue.** The bandwidth is the server pacing itself.
+
+So a real network with latency and loss was still not measured for pages.
+
+**Largest heartbeat gap (ms)**, 3 runs per cell; the first column is the main pass on plain loopback (§4, "Browsers: 256 MiB into a page") ✅[^db-lab]:
+
+| Body method | Loopback, main pass | Proxy, no delay | RTT 20 ms, 140 MB/s | RTT 50 ms, 25 MB/s |
+|---|---|---|---|---|
+| `blob()` | 5.4–8.9 | 5.5–5.7 | 5.4–9.4 | 5.5–10.7 |
+| body reader, chunks discarded | 18.1–31.8 | 10.6–24.6 | 10.6–18.2 | 14.4–34.7 |
+| `arrayBuffer()` | 101–179.9 | 74.3–87.9 | 83.1–223.4 | 200.8–216.6 |
+| `arrayBuffer()`, longest long task | 94–103 (2 per run) | 69–84 (1 per run) | 78–221 (1 per run) | 198–214 (1 per run) |
+
+**p99 gap and page speed** (decoded bytes over the download window), same runs ✅[^db-lab]:
+
+| Body method | Loopback, main pass | Proxy, no delay | RTT 20 ms, 140 MB/s | RTT 50 ms, 25 MB/s |
+|---|---|---|---|---|
+| `blob()`: p99 (ms) / MB/s | 5.3–5.4 / 585–1,521 | 5.3–5.7 / 1,267–1,867 | 5.3–5.5 / 138 | 5.4 / 25 |
+| body reader: p99 (ms) / MB/s | 18.1–31.8 / 1,901–2,728 | 10.1–24.6 / 1,675–1,820 | 5.6–13.2 / 138 | 5.3–5.4 / 25 |
+| `arrayBuffer()`: p99 (ms) / MB/s | 101–179.9 / 1,281–1,378 | 8.2–25.4 / 1,014–1,155 | 5.7–8.8 / 124–133 | 5.3–5.4 / 24 |
+
+What the delay changes and what holds ✅[^db-lab]:
+- **The proxy alone adds no main-thread cost.** With no delay, every largest gap stayed within or below the main pass's range, at 1,014–1,867 MB/s. The proxy is a separate process.
+- **The rate sets the speed.** The page received 124–138 MB/s and 24–25 MB/s; the server sent at 140 and 25 MB/s.
+- **The slices thin out.** At an RTT of 50 ms, the p99 gap of all three methods was 5.3–5.4 ms, close to the page's timer floor of about 4.5 ms.
+- **`blob()` stays cheap:** largest gap 10.7 ms or less in every condition, heap peak 0.6–0.9 MiB.
+- **A body reader still shows stray gaps.** Over a 10.7 s download at an RTT of 50 ms its largest gap was 14.4–34.7 ms while its p99 was 5.3–5.4 ms. The server pass on its slow link showed the same pattern (stray gaps of 14–39 ms). Their cause was not traced.
+- **The end work stays and moves to the end.** On plain loopback the `arrayBuffer()` gap began 5–86 ms into the transfer. Over the delayed links each run had one long task. It began when the last bytes arrived and lasted to the end of the body:
+  - at 1,939–1,944.6 ms after `fetch()` (RTT 20 ms); `blob()` and reader runs of that condition had their last byte at 1,942.1–1,946.1 ms;
+  - at 10,783.6–10,815.5 ms (RTT 50 ms), against 10,787.1–10,834.9 ms.
+- **That end gap was longer on the slow link:** 200.8–216.6 ms at 25 MB/s, against 74.3–87.9 ms through the proxy with no delay. This matches the single loopback run at 50 MB/s, which ended with 254.4 ms (§4, "At 50 MB/s"). Why the final task takes longer when the body arrives slowly was not traced.
+- **Memory held:** `arrayBuffer()` peaked at 256.6–256.9 MiB of JavaScript heap in every condition.
+
 ### Deno: the event-interval A/B
 
 Deno `node:http` 1 GiB, the cheap endpoint's wait, 3 runs each; one-minute load 2.18–3.83 ✅[^ds-lab]:
@@ -983,7 +1045,8 @@ At 50 MB/s the per-chunk slices nearly vanish (Node.js ELU 0.17). The end work s
 - Node.js `json()` still blocked for 422.3–473.3 ms, and `arrayBuffer()` for 111.2–127.3 ms at the end ✅[^ds-lab];
 - Chrome's `arrayBuffer()` showed no gap until the end, then 254.4 ms (1 run) ✅[^db-lab];
 - over an emulated link with an RTT of 20 ms, or 50 ms with 1% loss, Node.js `arrayBuffer()` still ended with 266–368 ms (225–335 ms on the same runner's plain loopback). Meanwhile the p99 gap of every case was 5.5–15.5 ms (RTT 20 ms) and 5–10 ms (RTT 50 ms with loss) (§4) ✅[^ds-lab];
-- on the shaped WSL2 loopback of the Windows lab (25 ms per packet, 1% loss), Node.js ELU fell to 0.04–0.06, yet `arrayBuffer()` still ended with 429.6–450 ms and `json()` blocked 595.9–959.6 ms across the three runtimes (§4) ✅[^lab-win].
+- on the shaped WSL2 loopback of the Windows lab (25 ms per packet, 1% loss), Node.js ELU fell to 0.04–0.06, yet `arrayBuffer()` still ended with 429.6–450 ms and `json()` blocked 595.9–959.6 ms across the three runtimes (§4) ✅[^lab-win];
+- in a Chrome page behind a delay proxy (RTT about 50 ms, 25 MB/s), the p99 gap fell to 5.3–5.4 ms, yet `arrayBuffer()` still ended with one 200.8–216.6 ms gap, 3 runs (§4) ✅[^db-lab].
 
 ### `Cache-Control` changes how Chrome slices the work
 
@@ -1027,7 +1090,7 @@ The focused window gave the same pattern as headless, 1 run each ✅[^db-lab]:
 In the main pass WebKit ran only windowed, and Firefox only headless; the WebKit browser-saved download and HTTPS cases ran headless (§4).
 
 ## Verification status
-- Verified: 403 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 415 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 - **Measured, servers:**
   - Phase 2 pass of 2026-12-03 01:10–01:29 (`research/javascript/event-loop-blocking/download-server/out/`).
   - Builds: Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8, in linux arm64 containers (OrbStack virtual machine, 8 CPUs) on an Apple M2 laptop with macOS 26.1.
@@ -1042,6 +1105,7 @@ In the main pass WebKit ran only windowed, and Firefox only headless; the WebKit
   - Added after Phase 2 for two cases that were open: HTTPS in Chrome and Edge, and browser-saved downloads (`<a download>`) in Chrome and Edge, 2026-12-03 11:23–11:38 (`download-browser/pass-extra.sh`), 51 runs, all exit 0, one-minute load 2.37–5.41, load gate not reached in 6.
   - Added the same way for Firefox 161.0.1 (HTTPS and browser-saved downloads, `download-browser/pass-extra-firefox.sh`, 21 runs) and WebKit (browser-saved downloads, `download-browser/pass-extra-webkit.sh`, 6 runs), 11:44–11:56, all exit 0, one-minute load 2.44–6.74, load gate not reached in 7.
   - WebKit over HTTPS and the 1 GiB WebKit download (tracker T-171, approved by the owner; `download-browser/pass-extra-webkit2.sh`), 13:31–14:06, 19 runs, all exit 0 (one page error, not counted), one-minute load 2.38–5.96, load gate not reached in 7. Certificate errors were ignored for WebKit (`ignoreHTTPSErrors` on a loopback-only context); no keychain or trust setting was touched.
+  - Chrome headless behind a user-level delay proxy (tracker T-169, `download-browser/dly-pass.sh`, `tools/delay-proxy.mjs`), 16:39–16:49: proxy alone, RTT about 20 ms at 140 MB/s, RTT about 50 ms at 25 MB/s; 27 runs, all exit 0, load gate reached in 22, one-minute load 2.22–5.32. The round trip measured through the proxy before each condition: 0.6 ms, 21.9–25.8 ms and 51.8–54.1 ms. An earlier attempt with macOS dummynet delayed nothing and is not used.
   - Firefox load: the load gate was not reached in 29 of the 41 runs. The one-minute load was up to 15.3 at the start of a run (17.04 at most, median 4.0) while the owner used the machine. A re-run on a quiet machine is open.
 - **Measured, Windows x64** (second lab, tracker T-168; `research/javascript/event-loop-blocking/windows/RESULTS.md` and its raw outputs):
   - 2026-12-03, download parts 14:44–15:25, on Windows 11 Pro 10.0.26300 x64, Intel Core i7-10750H (6 cores, 12 logical CPUs), 31.8 GB, mains power.
@@ -1062,7 +1126,8 @@ In the main pass WebKit ran only windowed, and Firefox only headless; the WebKit
   - how the kernel fills the receive buffer, which was not traced (§1).
 - **Not run:**
   - macOS kqueue builds of the server runtimes, bare-metal Linux, Android (Windows x64 was measured natively and in WSL2, see above);
-  - a real network with latency or loss (for the servers, netem on loopback emulated one, in OrbStack and in WSL2, §4; browsers stayed on plain loopback);
+  - a real network with latency or loss (for the servers, netem on loopback emulated one, in OrbStack and in WSL2, §4; for Chrome pages, a user-level proxy added delay only: no loss, no delayed handshake, §4);
+  - pages over a delayed link in Edge, Firefox and WebKit, and the other body methods over it;
   - a 1 GiB `arrayBuffer()` in the server runtimes (memory cap);
   - Bun's HTTP/2 and HTTP/3 `fetch` paths;
   - the worker-summary case in Bun and Deno;
@@ -1154,7 +1219,7 @@ In the main pass WebKit ran only windowed, and Firefox only headless; the WebKit
   - WebKit (Playwright build 2311, WebKit 625.1.21+) in a visible window;
   - Firefox 161.0.1 headless (`privacy.reduceTimerPrecision=false`).
 
-  One run at a time; 3 runs for core Chrome and Firefox cases, 1 for the rest. Chromium and WebKit: 111 headless and 28 windowed runs, all exit 0, one-minute load 1.93–6.91. Firefox: 41 runs re-run at 10:03–10:34 after a failed first attempt, all exit 0; load gate not reached in 29; one-minute load up to 15.3 at the start of a run (17.04 at most, median 4.0). Backs: every ✅[^db-lab]. [^db-lab]
+  One run at a time; 3 runs for core Chrome and Firefox cases, 1 for the rest. Chromium and WebKit: 111 headless and 28 windowed runs, all exit 0, one-minute load 1.93–6.91. Firefox: 41 runs re-run at 10:03–10:34 after a failed first attempt, all exit 0; load gate not reached in 29; one-minute load up to 15.3 at the start of a run (17.04 at most, median 4.0). Chrome headless behind `tools/delay-proxy.mjs` (`dly-pass.sh`, `dly-aggregate.mjs`, outputs `out/dly-*`), 16:39–16:49: 27 runs, all exit 0, load gate reached in 22, one-minute load 2.22–5.32. Backs: every ✅[^db-lab]. [^db-lab]
 - Lab, Windows: `research/javascript/event-loop-blocking/windows/` (`RESULTS.md`, `pass.ps1`, `pass.log`, `pass-conditions.txt`, the ported tools in `tools/` including `run-case.mjs` and `tc.Dockerfile`, the Windows `download-server/client.mjs`; raw outputs in `download-server/` and `download-browser/` as `out.tar.gz`). Second lab of 2026-12-03, download parts 14:44–15:25, on Windows 11 Pro x64 (Intel Core i7-10750H, 6 cores, 12 logical CPUs). Builds: Node.js 24.22.1, Bun 1.4.5 and Deno 2.9.8 natively (server and pinger in Node.js on `127.0.0.1`) and in Docker Desktop's WSL2 VM (linux amd64 images pinned by digest, `--network none`; the shaped cases share one namespace with `tc` netem `delay 25ms loss 1%` on `lo`); Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless. One run at a time, 3 runs per case, each started below 20 % total CPU: 162 server and 72 page runs, all exit 0, none above the gate. Rank 1. Primary measurement. Backs: every ✅[^lab-win]. [^lab-win]
 
 ## Related
