@@ -1,0 +1,17 @@
+v24.23.0
+== literal (perf record -e cycles:u -c 500009; E9c 3 and E9n 3 runs; a tick = one sample)
+ticks: E9c 29767, E9n 44633 (ratio 1.50), gap 14866
+C++ ticks (node binary, not builtins): E9c 28039, E9n 43263, gap 15224 = 102.4% of the whole gap
+E9c control (no cage): cage-class ticks 0; other thread_local checks and reads 0 ticks
+E9n cage-base sequences (exact pc): 5905 ticks = 13.6% of E9n C++ ticks, 13.2% of all E9n ticks, 38.8% of the C++ gap, 39.7% of the whole gap
+   by class: cage-tls 1707, cage-check 1694, cage-stub 333, cage-add 1119, cage-setup 987, cage-spill 64, cage-call 1
+E9n cage-base sequences (shifted pc): 5568 ticks = 12.9% of E9n C++ ticks, 12.5% of all E9n ticks, 36.6% of the C++ gap, 37.5% of the whole gap
+   by class: cage-tls 747, cage-check 2119, cage-stub 1309, cage-add 680, cage-setup 526, cage-spill 140, cage-call 47
+
+gap decomposition (ticks, E9n minus E9c; whole gap 14866):
+  26 functions selected in both builds: E9c 25230, E9n 36749, difference 11519: cage sequences 5383 (shifted 5161), other instructions 6136 (shifted 6358)
+  selected in E9n only: 4 functions, 4470 ticks (cage 522); of them not a symbol in E9c (inlined there): v8::internal::{anon}::MigrateFastToFast 1848; void v8::internal::HeapObject::set_map<v8::internal::Isolate> 752
+
+real	2m5.347s
+user	1m22.288s
+sys	0m57.038s
