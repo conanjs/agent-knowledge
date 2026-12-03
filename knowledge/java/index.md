@@ -32,6 +32,9 @@ Start with the [decision map](decision-map.md) to pick a question, or [run the l
 | [tls-and-crypto-defaults.md](tls-and-crypto-defaults.md) | how-to | Add a private CA to a service with a PKCS12 truststore, verify the negotiated protocol, and troubleshoot handshake failures by exception text. | verified |
 | [startup-and-footprint.md](startup-and-footprint.md) | deep-dive | Start-up and heap in a Linux container on Temurin 25: launch to first HTTP response with CDS off, default CDS and an AOT cache (medians of 3), class-load sources per configuration, compact object headers measured with `jcmd GC.heap_info`, and AOT cache pitfalls. | verified |
 | [add-aot-cache-to-a-service.md](add-aot-cache-to-a-service.md) | how-to | Train an AOT cache with the production command line, ship and open it, add compact object headers, verify with `-Xlog:aot`, class-load counts and `jcmd`, and fix class-path or module-option mismatches. | verified |
+| [httpclient-timeouts.md](httpclient-timeouts.md) | deep-dive | `HttpClient` on Temurin 25: no timeout by default, `connectTimeout` bounds only new connections, the request `timeout` fired before the headers but not during a slow body, and the server kept working after the client gave up. | verified |
+| [system-logger-and-jul.md](system-logger-and-jul.md) | deep-dive | Which backend `System.Logger` uses (JUL, a custom `LoggerFinder`, or a console logger in a `jlink` image without `java.logging`), level mapping, JUL configuration, lazy messages. | verified |
+| [modules-and-jlink.md](modules-and-jlink.md) | deep-dive | `jdeps --print-module-deps` and `jlink` for one modular app: image size and module count, the boot-layer error for a missing module, the logging change, the `--compress` warning on 25. | verified |
 
 ## References
 - [JDK 21 Documentation](https://docs.oracle.com/en/java/javase/21/) — Oracle, Java SE 21. Backs: version and scope.
