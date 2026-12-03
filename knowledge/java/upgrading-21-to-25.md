@@ -16,7 +16,7 @@ tags: [jdk-25, upgrade, migration, lts, security-manager, virtual-threads, jfr, 
 
 **Use this when:** planning or reviewing a move of a service, its build or its container image from JDK 21 to JDK 25, or when a JDK 25 log shows a warning or a result that JDK 21 did not.
 
-**Depth:** each change has a small program and its exact output on Temurin 21.0.13.1+2 and 25.0.5.1+2, both natively on Windows 11 x64 and in Linux amd64 containers; a launch-option table (31 option sets); removed and degraded APIs (application programming interfaces); new warnings; silent behaviour changes; build changes (annotation processing, preview class files); collectors, AOT (ahead-of-time) cache, CDS (class data sharing), `jlink` and JFR (JDK Flight Recorder) changes; features that are final in 25; a Windows-vs-Linux matrix; what JDK 21 update releases already changed; and conflicting sources. Speed and memory are scripted but not measured here (§13).
+**Depth:** each change has a small program and its exact output on Temurin 21.0.13.1+2 and 25.0.5.1+2, both natively on Windows 11 x64 and in Linux amd64 containers; a launch-option table (31 option sets); removed and degraded APIs (application programming interfaces); new warnings; silent behaviour changes; build changes (annotation processing, preview class files); collectors, AOT (ahead-of-time) cache, CDS (class data sharing), `jlink` and JFR (JDK Flight Recorder) changes; features that are final in 25; a Windows-vs-Linux matrix; what JDK 21 update releases already changed; and conflicting sources. Start-up time and the heap taken by small objects were measured once, natively on Windows on a quiet machine, and compared with JEPs 483, 450 and 519 (§13).
 
 ## 1. The lab: what ran where
 
@@ -46,7 +46,7 @@ bash $L/container-cross.sh <image-21> <image-25> <new-dir>/cross-linux
 bash $L/fixtures-jdbc.sh <image-21>; bash $L/fixtures-jdbc.sh <image-25>
 ```
 
-The outputs this doc quotes are committed under `research/java/upgrade-21-to-25/out/` (`win-21/`, `win-25/`, `linux-21/`, `linux-25/`, `cross-win/`, `cross-linux/`, `jdbc/`), with the work, source and JDK folders replaced by `<work>`, `<src>` and `<jdk>`. They were recorded on 2026-12-03 between 03:13 and 03:21 UTC (Coordinated Universal Time), and the native JDBC run at 03:06 UTC. ✅[^lab][^win21][^win25][^lin21][^lin25]
+The outputs this doc quotes are committed under `research/java/upgrade-21-to-25/out/` (`win-21/`, `win-25/`, `linux-21/`, `linux-25/`, `cross-win/`, `cross-linux/`, `jdbc/`, and `timing-win/` for §13), with the work, source and JDK folders replaced by `<work>`, `<src>` and `<jdk>`. They were recorded on 2026-12-03 between 03:13 and 03:21 UTC (Coordinated Universal Time), the native JDBC run at 03:06 UTC, and the timing run of §13 at 06:38 UTC. ✅[^lab][^win21][^win25][^lin21][^lin25]
 
 ## 2. Upgrade order that the results suggest
 
@@ -195,7 +195,7 @@ What the rows mean for a service:
 
 **Collector and heap chosen in a container.** `java -XX:+PrintFlagsFinal` gave the same choices on both images: Serial with a 268,435,456-byte maximum heap under `--cpus=1 --memory=1g` and `--cpus=2 --memory=1g`, G1 with 536,870,912 bytes under `--cpus=2 --memory=2g`, and G1 with 1,073,741,824 bytes under `--cpus=4 --memory=4g`. `-XshowSettings:system` printed `Provider: cgroupv2`, `Effective CPU Count: 2` and `Memory Limit: 1.00G` on both. ✅[^lin21][^lin25] For these four limit settings the upgrade did not change the collector or the heap size; JEP 523 changes the collector choice in JDK 27. ✅[^lin21][^lin25][^jep523]
 
-**Compact object headers** (JEP 519) are accepted on 25 without an unlock option, and the `java` manual says they reduce heap use by 4 bytes per object on average and stay off by default. ✅[^win25][^jep519][^javaman25] Measuring the saving is left to §13.
+**Compact object headers** (JEP 519) are accepted on 25 without an unlock option, and the `java` manual says they reduce heap use by 4 bytes per object on average and stay off by default. ✅[^win25][^jep519][^javaman25] For a record with two `int` fields the lab measured 8 bytes per object (§13).
 
 **CDS archives from 21 are rejected.** A dynamic archive written by JDK 21 (`-XX:ArchiveClassesAtExit`) and given to JDK 25 printed `[warning][cds] The shared archive file version 0x12 does not match the required version 0x13.` and `Loading dynamic archive failed.`, then ran without it; with `-Xshare:on` the JVM stopped: `Unable to use shared archive. Unrecoverable archive loading error … Failed to initialize dynamic archive` (exit 1). Recreate archives in the image build. ✅[^xwin][^xlin]
 
@@ -249,9 +249,43 @@ A JDK 21 that is kept up to date already has some of the 24 and 25 changes, so m
 - The JDK 21 GA time-zone code reads `/etc/timezone` first on Debian-style systems; the 21.0.13.1+2 code no longer reads `/etc/timezone` and starts from `/etc/localtime`, the JDK 25 change (JDK-8345213). The container run confirms it: 21.0.13.1 chose `Asia/Tokyo` over `Europe/Paris`. ✅[^tzmd21][^tzmd21u][^rn25][^lin21]
 - `javac -proc:full` exists in 21.0.13.1 (it ran there); the JDK 23 release note says the option was backported to update trains. ✅[^win21][^rn23]
 
-## 13. Not measured here: speed and memory
+## 13. Speed and memory: start-up time and heap footprint
 
-Other jobs shared the machine during these runs, so no timing or memory figure from them is evidence. `research/java/upgrade-21-to-25/timing/timing.sh <jdk21-bin> <jdk25-bin> <new-dir> [runs]` measures, on a quiet machine: start-up time of one jar on 21, on 25, and on 25 with an AOT cache trained on the same command; and the heap taken by 2,000,000 small records (`timing/Footprint.java`) on 21, on 25, and on 25 with `-XX:+UseCompactObjectHeaders`. It ran once on 2026-12-03 to check that it works (exit 0, every configuration printed); its numbers were not kept. ✅[^lab]
+Other jobs shared the machine during the runs of §1 to §12, so no timing or memory figure from them is evidence. `research/java/upgrade-21-to-25/timing/timing.sh <jdk21-bin> <jdk25-bin> <new-dir> [runs]` measures, on a quiet machine: start-up time of one jar on 21, on 25, and on 25 with an AOT cache trained on the same command; and the heap taken by 2,000,000 small records (`timing/Footprint.java`) on 21, on 25, and on 25 with `-XX:+UseCompactObjectHeaders`. It ran once on 2026-12-03 at 03:21 UTC to check that it works (exit 0, every configuration printed); those numbers were not kept. ✅[^lab] It ran again at 06:38 UTC, alone on the machine, with 21 start-up runs per configuration; every number below comes from that run. ✅[^timing]
+
+**Conditions.** One laptop and one session: Windows 11 x64 native (Smart App Control off), Intel Core i7-10750H (6 cores, 12 threads), 31.8 GB, AC power, Git Bash from Git for Windows 2.56.0, the Temurin 21.0.13.1+2 and 25.0.5.1+2 Windows x64 zips of §1. The script compiles `UpgradeLab.java` and `Footprint.java` with `javac` 21 and `--release 21` into one `app.jar`, so both JDKs run the same class files. ✅[^lab][^timing] Other machines, containers, collectors and heap sizes were not measured.
+
+### 13.1 Start-up time
+
+Each run starts a new JVM with `java -cp app.jar UpgradeLab noop`, which prints the date and the collector names (§3), and takes Git Bash's `date +%s%N` before and after it. The time therefore includes starting the process from Git Bash, a fixed part that is the same for every configuration and that no JVM option can shorten. ✅[^lab] The AOT cache was made in one step (JEP 514) by `java -XX:AOTCacheOutput=app.aot -cp app.jar UpgradeLab noop`, which printed `AOTCache creation is complete: app.aot 13893632 bytes`, and used with `-XX:AOTCache=app.aot -XX:AOTMode=on`. ✅[^timing][^jep514]
+
+| Configuration | Median of 21 runs | Range of the 21 runs | Difference |
+|---|---|---|---|
+| JDK 21 | 236 ms | 221–391 ms; the first run took 391 ms, the other 20 at most 274 ms | — |
+| JDK 25 | 201 ms | 190–234 ms | 35 ms less than JDK 21: (236 − 201) ÷ 236 = 14.8% |
+| JDK 25 with the AOT cache | 161 ms | 154–182 ms | 40 ms less than JDK 25 without it: (201 − 161) ÷ 201 = 19.9%; 75 ms less than JDK 21: (236 − 161) ÷ 236 = 31.8% |
+
+✅[^timing] The median ignores the slow first JDK 21 run; the lab does not show why that run was slow, nor which change between JDK 21 and 25 saves the 35 ms.
+
+**Against JEP 483.** JEP 483 gives two examples, JDK 23 without a cache against JDK 24 with one: a small `HelloStream` program went from 0.031 s to 0.018 s and Spring PetClinic 3.2.0 from 4.486 s to 2.604 s, 42% less for both, with caches of 11.4 and 130 megabytes. ✅[^jep483] The lab's 19.9% is not the same measurement: it compares JDK 25 with and without a cache, and its times include the fixed process start from Git Bash, which makes any percentage smaller than the share of the JVM's own start-up that the cache removed. The difference of the two medians, 40 ms, does not contain that fixed part.
+
+### 13.2 Heap taken by small objects (compact object headers)
+
+`Footprint 2000000` keeps 2,000,000 `record Point(int x, int y)` objects alive in an `Object[]` and prints how much the heap's used bytes, read from the `MemoryMXBean`, grew between a `System.gc()` before and one after; the script runs it with `-Xms512m -Xmx512m -XX:+UseSerialGC`, three times per configuration. All three runs printed the same number in each configuration. ✅[^lab][^timing]
+
+| Configuration | Heap growth for 2,000,000 records | Per record, array slot included |
+|---|---|---|
+| JDK 21 | 53,138,560 bytes | 26.6 bytes |
+| JDK 25 | 53,138,600 bytes | 26.6 bytes |
+| JDK 25 with `-XX:+UseCompactObjectHeaders` | 37,138,472 bytes | 18.6 bytes |
+
+✅[^timing]
+
+- **The upgrade alone changes nothing here:** JDK 21 and 25 differ by 40 bytes for 2,000,000 objects, because compact headers are off by default in 25. ✅[^timing][^javaman25]
+- **Compact headers save 8 bytes per record:** 53,138,600 − 37,138,472 = 16,000,128 bytes, and 16,000,128 ÷ 2,000,000 = 8.0 bytes, 30.1% of the heap growth. ✅[^timing]
+- **Why 8 and not the manual's 4.** JEP 450, which introduced the feature, shrinks the header from 96 to 128 bits (12 to 16 bytes) to 64 bits (8 bytes) on 64-bit platforms; the usual header is a 64-bit mark word (identity hash code, garbage-collection age and lock bits) plus a 32-bit compressed class pointer, which is on by default. ✅[^jep450] Objects are aligned to 8 bytes by default. ✅[^javaman25] From these, a `Point` takes 12 + 8 = 20 bytes, rounded up to 24, with the old header, and 8 + 8 = 16 bytes with the compact one. An object whose size rounds the other way saves nothing, for example one `int` field: 12 + 4 = 16 against 8 + 4 = 12, rounded up to 16. That is how an average of 4 bytes per object, the `java` manual's figure ✅[^javaman25], fits with 8 bytes for this record; the lab measured only `Point`.
+- **Use the difference, not the per-record figure.** With compressed references, 4 bytes each by default for heaps under 32 GB ✅[^javaman25], the layout above predicts about 2,000,000 × (24 + 4) = 56,000,000 bytes for JDK 25 and 2,000,000 × (16 + 4) = 40,000,000 bytes with compact headers. The measured growth is about 2.86 MB lower in both (2,861,440 and 2,861,528 bytes), and the lab does not explain that gap; it cancels in the difference between configurations.
+- **Against JEPs 519 and 450.** JEP 519 reports, in one setting, SPECjbb2015 using 22% less heap space and 8% less CPU time, 15% fewer collections in another, and a highly parallel JSON parser benchmark running in 10% less time; JEP 450 reports that early adopters of Project Lilliput typically saw live data shrink by 10%–20% in real applications, and puts the average object size of many workloads at 32 to 64 bytes. ✅[^jep519][^jep450] The lab's 30.1% comes from a heap that holds almost nothing but 2,000,000 records of 24 bytes and their array, so headers are a larger share of it than in those workloads; it measured no CPU time and no collections.
 
 ## References
 
@@ -265,12 +299,12 @@ Other jobs shared the machine during these runs, so no timing or memory figure f
 - [JDK 23 Release Notes](https://www.oracle.com/java/technologies/javase/23-relnote-issues.html) — Oracle, 2024. Backs: JDK-8321314 annotation processing off by default and `-proc:full`; JDK-8174269 COMPAT locale data removed; JDK-8296244 `Subject.getSubject`; JDK-8326908 `DecimalFormat("")`; CLDR 45. [^rn23]
 - [JDK 24 Release Notes](https://www.oracle.com/java/technologies/javase/24-relnote-issues.html) — Oracle, 2025. Backs: JDK-8340477 EST/MST/HST and `sun.timezone.ids.oldmapping`; JDK-8343791 `Socket.connect` closes the socket; JDK-8245545 `TLS_RSA_*`; JDK-8350820 CPU load -1 on Windows; CLDR 46. [^rn24]
 - [JDK 25 Release Notes](https://www.oracle.com/java/technologies/javase/25-relnote-issues.html) — Oracle, 2025. Backs: JDK-8319447 `ForkJoinPool` and `CompletableFuture`; JDK-8024695, JDK-8355954, JDK-8354450 `java.io.File`; JDK-8351594 JFR defaults; JDK-8340321 SHA-1 handshake signatures; JDK-8348986 `jdk.includeInExceptions`; JDK-8345213 `/etc/localtime`; JDK-8241678 PerfData sampling; CLDR 47. [^rn25]
-- [The java Command, JDK 25](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html) — Oracle. Backs: `--sun-misc-unsafe-memory-access` values and default `warn`; `--enable-native-access`; `--illegal-native-access` default `warn`; `-XX:+UseCompactObjectHeaders` off by default, 4 bytes per object; `-XX:-UseContainerSupport` Linux only. [^javaman25]
+- [The java Command, JDK 25](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html) — Oracle. Backs: `--sun-misc-unsafe-memory-access` values and default `warn`; `--enable-native-access`; `--illegal-native-access` default `warn`; `-XX:+UseCompactObjectHeaders` off by default, 4 bytes per object; `-XX:-UseContainerSupport` Linux only; `-XX:ObjectAlignmentInBytes` 8 by default; compressed oops on by default, references as 32-bit offsets, for heaps up to 32 GB (§13). [^javaman25]
 - [JEP 12: Preview Features](https://openjdk.org/jeps/12) — OpenJDK. Backs: a preview class file has minor version 65535 and belongs to one release. [^jep12]
 - [JEP 465: String Templates](https://openjdk.org/jeps/465) — OpenJDK. Backs: withdrawn and removed from JDK 23. [^jep465]
 - [JEP 456: Unnamed Variables & Patterns](https://openjdk.org/jeps/456) — OpenJDK, JDK 22. Backs: unnamed variables final since 22. [^jep456]
 - [JEP 472: Prepare to Restrict the Use of JNI](https://openjdk.org/jeps/472) — OpenJDK, JDK 24. Backs: `--illegal-native-access` modes, one warning per module. [^jep472]
-- [JEP 483: Ahead-of-Time Class Loading & Linking](https://openjdk.org/jeps/483) — OpenJDK, JDK 24. Backs: jar-only, consistent class paths; ZGC not supported; `AOTMode=on` renamed `required` in JDK 27. [^jep483]
+- [JEP 483: Ahead-of-Time Class Loading & Linking](https://openjdk.org/jeps/483) — OpenJDK, JDK 24. Backs: jar-only, consistent class paths; ZGC not supported; `AOTMode=on` renamed `required` in JDK 27; the `HelloStream` (0.031 s → 0.018 s) and Spring PetClinic 3.2.0 (4.486 s → 2.604 s) start-up figures, JDK 23 against JDK 24 with a cache (§13). [^jep483]
 - [JEP 486: Permanently Disable the Security Manager](https://openjdk.org/jeps/486) — OpenJDK, JDK 24. Backs: the startup error, `doPrivileged` runs the action at once. [^jep486]
 - [JEP 487: Scoped Values (Fourth Preview)](https://openjdk.org/jeps/487) — OpenJDK, JDK 24. Backs: `callWhere` and `runWhere` removed. [^jep487]
 - [JEP 490: ZGC: Remove the Non-Generational Mode](https://openjdk.org/jeps/490) — OpenJDK, JDK 24. Backs: `ZGenerational` obsolete. [^jep490]
@@ -284,7 +318,8 @@ Other jobs shared the machine during these runs, so no timing or memory figure f
 - [JEP 512: Compact Source Files and Instance Main Methods](https://openjdk.org/jeps/512) — OpenJDK, JDK 25. Backs: final in 25. [^jep512]
 - [JEP 513: Flexible Constructor Bodies](https://openjdk.org/jeps/513) — OpenJDK, JDK 25. Backs: statements, including field assignments, before `super(…)`. [^jep513]
 - [JEP 514: Ahead-of-Time Command-Line Ergonomics](https://openjdk.org/jeps/514) — OpenJDK, JDK 25. Backs: one-step `-XX:AOTCacheOutput`, the child JVM's heap. [^jep514]
-- [JEP 519: Compact Object Headers](https://openjdk.org/jeps/519) — OpenJDK, JDK 25. Backs: product feature, no longer experimental. [^jep519]
+- [JEP 450: Compact Object Headers (Experimental)](https://openjdk.org/jeps/450) — OpenJDK, JDK 24. Backs: headers from 96–128 bits to 64 bits on 64-bit platforms, the mark word and the 32-bit compressed class pointer on by default, live data 10%–20% smaller for early adopters, average object sizes of 32 to 64 bytes (§13). [^jep450]
+- [JEP 519: Compact Object Headers](https://openjdk.org/jeps/519) — OpenJDK, JDK 25. Backs: product feature, no longer experimental; SPECjbb2015 22% less heap and 8% less CPU time, 15% fewer collections, a JSON parser benchmark 10% faster (§13). [^jep519]
 - [JEP 520: JFR Method Timing & Tracing](https://openjdk.org/jeps/520) — OpenJDK, JDK 25. Backs: `method-timing` option and `jdk.MethodTiming`. [^jep520]
 - [JEP 523: Make G1 the Default Garbage Collector in All Environments](https://openjdk.org/jeps/523) — OpenJDK, release 27. Backs: not in 25. [^jep523]
 
@@ -297,7 +332,8 @@ Other jobs shared the machine during these runs, so no timing or memory figure f
 - [java.security at jdk21u jdk-21.0.13.1+2](https://raw.githubusercontent.com/openjdk/jdk21u/jdk-21.0.13.1%2B2/src/java.base/share/conf/security/java.security) — OpenJDK, JDK 21 update source. Backs: `TLS_RSA_*` and the `HandshakeSignature` entries. [^sec21u]
 
 **Lab runs and programs (2026-12-03)**
-- [UpgradeLab.java](../../research/java/upgrade-21-to-25/UpgradeLab.java), [run.sh](../../research/java/upgrade-21-to-25/run.sh), [container.sh](../../research/java/upgrade-21-to-25/container.sh), [cross.sh](../../research/java/upgrade-21-to-25/cross.sh), [container-cross.sh](../../research/java/upgrade-21-to-25/container-cross.sh), [fixtures-jdbc.sh](../../research/java/upgrade-21-to-25/fixtures-jdbc.sh), [fixtures-jdbc-native.ps1](../../research/java/upgrade-21-to-25/fixtures-jdbc-native.ps1), [timing/timing.sh](../../research/java/upgrade-21-to-25/timing/timing.sh) — the programs and runners; `features/`, `preview21/` and `processor/` hold the language, preview and annotation-processor checks. The timing script ran once natively at 03:21 UTC for correctness only. [^lab]
+- [UpgradeLab.java](../../research/java/upgrade-21-to-25/UpgradeLab.java), [run.sh](../../research/java/upgrade-21-to-25/run.sh), [container.sh](../../research/java/upgrade-21-to-25/container.sh), [cross.sh](../../research/java/upgrade-21-to-25/cross.sh), [container-cross.sh](../../research/java/upgrade-21-to-25/container-cross.sh), [fixtures-jdbc.sh](../../research/java/upgrade-21-to-25/fixtures-jdbc.sh), [fixtures-jdbc-native.ps1](../../research/java/upgrade-21-to-25/fixtures-jdbc-native.ps1), [timing/timing.sh](../../research/java/upgrade-21-to-25/timing/timing.sh), [timing/Footprint.java](../../research/java/upgrade-21-to-25/timing/Footprint.java) — the programs and runners; `features/`, `preview21/` and `processor/` hold the language, preview and annotation-processor checks. The timing script ran once natively at 03:21 UTC for correctness only, and again at 06:38 UTC for §13 (next entry). [^lab]
+- [out/timing-win/timing.console.txt](../../research/java/upgrade-21-to-25/out/timing-win/timing.console.txt) — `bash research/java/upgrade-21-to-25/timing/timing.sh <temurin-21.0.13.1+2>/bin <temurin-25.0.5.1+2>/bin <new-dir> 21` under Git Bash (Git for Windows 2.56.0), Windows 11 x64 native (Smart App Control off), Intel Core i7-10750H, 31.8 GB, AC power, alone on the machine, 2026-12-03 06:38 UTC; the same folder holds each run's number (`startup-*.txt`, `footprint-*.txt`) and the cache creation log (`aot-create.txt`, JDK folder replaced by `<jdk>`). [^timing]
 - [out/win-21/](../../research/java/upgrade-21-to-25/out/win-21/00-env.txt) — Windows 11 x64 native (Smart App Control off), Temurin 21.0.13.1+2 Windows x64 zip, `run.sh` under Git Bash (Git for Windows 2.56.0), 03:13–03:16 UTC: files `00-env.txt` to `23-fixtures.txt`, one per check. [^win21]
 - [out/win-25/](../../research/java/upgrade-21-to-25/out/win-25/00-env.txt) — the same machine and script, Temurin 25.0.5.1+2 Windows x64 zip, 03:16–03:18 UTC. [^win25]
 - [out/linux-21/](../../research/java/upgrade-21-to-25/out/linux-21/c00-image.txt) — `container.sh` with `eclipse-temurin:21@sha256:c861c938f5ca89b5f2c22ac53d1dc270a1b029bace4fbccb6aa7966d569656d0` (Temurin 21.0.13.1+2) on Docker Desktop 29.9.2 linux/amd64: `c00`–`c05` (image, ergonomics, `--cpus`, time zone, `jlink`) and `run/` (the same checks as `win-21`). [^lin21]
