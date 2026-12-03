@@ -365,8 +365,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - updated: 2026-12-03
 
 ### T-171 dotnet: HttpClient behind a slow DNS server on Windows
-- status: open
-- next: Windows container run (V approved the Windows base image licence on 2026-12-03): the native Windows run is done (out/dnsprobe-windows-*.txt, How it works 14-15). Left: when no other agent needs Linux containers, switch Docker Desktop to Windows containers, build research/dotnet/httpclient-dns-lab/src/dnsd.cs, web.cs and dnsprobe.cs on a .NET 10 Windows image, run the probe in a Windows-container network with dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, add the result to How it works 14-15 of knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md, then switch Docker Desktop back to Linux containers
+- status: waiting
+- next: Windows container run blocked: Docker Desktop here is a per-user install, which has no Windows engine (docker desktop engine use windows -> engine is disabled; no com.docker.service); Docker docs say Windows containers need the all-users install, and switching mode means uninstall and reinstall, which destroys local images and volumes, and makes docker-users members admin-equivalent. V decides: close T-171 on the native Windows and Linux container runs, or reinstall Docker Desktop for all users (UAC) after the quiet-wave timings and re-pull the lab images; the lab plan for the container run is unchanged (build research/dotnet/httpclient-dns-lab/src on a .NET 10 Windows image, dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, update How it works 14-15)
+- waiting-on: V
 - from: 2026-12-03
 - updated: 2026-12-03
 

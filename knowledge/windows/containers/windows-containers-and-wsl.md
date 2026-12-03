@@ -4,8 +4,8 @@ type: concept
 topic: windows/containers
 status: verified
 applies-to: ["Windows Server 2016+", "Windows 10 1809+ / Windows 11", "WSL 2"]
-last-verified: 2026-11-04
-last-updated: 2026-11-04
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [windows, containers, process-isolation, hyper-v-isolation, job-objects, silos, wsl, wsl2, docker-desktop]
 ---
 
@@ -61,6 +61,8 @@ Where three `docker run` commands actually execute on a Windows 11 Pro laptop wi
 | `docker run --isolation=hyperv …servercore…` | Windows | Its own Hyper-V utility VM ✅[^1] |
 | `docker run --isolation=process …servercore…` | Windows | Directly on the host kernel; image build must suit the host ✅[^1] ✅[^4] |
 
+The two Windows rows need Docker Desktop installed for all users and switched to Windows containers; a per-user install runs only the first row ✅[^8] (see Edge cases).
+
 On a Windows Server host, the same Windows image without `--isolation` runs with process isolation by default ✅[^1].
 
 ## Edge cases
@@ -71,17 +73,21 @@ On a Windows Server host, the same Windows image without `--isolation` runs with
 | WSL 2 service needs to be on the host's LAN | Extra setup | NAT networking by default ✅[^2] |
 | Files under `/mnt/c` from WSL 2 | Slower than the Linux file system | Microsoft recommends keeping Linux-tool work in the WSL file system for speed ✅[^6] |
 | Kernel-mode exploit in a process-isolated container | Host affected | Shared kernel ✅[^1] |
+| Docker Desktop installed per-user, the installer's default (Docker Desktop 4.96.3 in the lab) | No Windows containers: `docker desktop engine ls` lists only `linux`, and `docker desktop engine use windows` fails with `unable to set engine to "windows": engine is disabled` ✅[^lab] | Windows containers are supported only in the all-users install mode ✅[^8], the only mode that installs the privileged `com.docker.service` service ✅[^7] |
+| Changing a per-user Docker Desktop install to all-users | Local containers, images and volumes are lost | Switching install mode needs an uninstall and reinstall ✅[^8], and uninstalling destroys them ✅[^9] |
+| Adding a user to `docker-users` for Windows containers (all-users install) | That user gets the equivalent of administrator rights on the host | Membership grants access to the Docker daemon socket ✅[^8] |
 
 ## Takeaways
 - Use Hyper-V isolation for untrusted or multi-tenant Windows containers; process isolation for density on matched hosts.
 - Pin Windows base images to the host's LTSC release when using process isolation.
 - On Windows workstations, keep Linux-container work inside the WSL 2 file system for speed.
+- Before planning Windows-container work with Docker Desktop, check its install mode: a per-user install has only the Linux engine, and changing mode wipes local images and volumes.
 
 ## Used by
 - _Not cited by any rule yet._
 
 ## Verification status
-- Verified: 25 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-04
+- Verified: 32 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - [Isolation modes](https://learn.microsoft.com/en-us/virtualization/windowscontainers/manage-containers/hyperv-container) — Microsoft Learn, living. Backs: two modes, same images and management, process isolation via namespaces and resource control, isolated namespaces, Hyper-V isolation own kernel, Docker `--isolation`, defaults per Windows edition. [^1]
@@ -92,6 +98,10 @@ On a Windows Server host, the same Windows image without `--isolation` runs with
 - [Windows container version compatibility](https://learn.microsoft.com/en-us/virtualization/windowscontainers/deploy-containers/version-compatibility) — Microsoft Learn, living. Backs: per host/base-image version table of which combinations support process isolation vs Hyper-V isolation. [^4]
 - [Docker Desktop WSL 2 backend on Windows](https://docs.docker.com/desktop/features/wsl/) — Docker, living. Backs: Docker Desktop runs its Linux engine on WSL 2. [^5]
 - [Working across Windows and Linux file systems](https://learn.microsoft.com/en-us/windows/wsl/filesystems) — Microsoft Learn, living. Backs: for the fastest performance, store files in the WSL file system when using Linux tools. [^6]
+- [Understand permission requirements for Windows](https://docs.docker.com/desktop/setup/install/windows-permission-requirements/) — Docker, living. Backs: `com.docker.service` is installed only in the all-users mode; the per-user mode does not support Hyper-V or Windows containers. [^7]
+- [Install Docker Desktop on Windows](https://docs.docker.com/desktop/setup/install/windows-install/) — Docker, living. Backs: per-user and all-users install modes, per-user selected by default; Windows containers only in the all-users mode; switching mode needs an uninstall and reinstall; `docker-users` membership grants access to the daemon socket, equivalent to administrator rights on the host. [^8]
+- [Uninstall Docker Desktop](https://docs.docker.com/desktop/uninstall/) — Docker, living. Backs: uninstalling destroys Docker containers, images, volumes and other local Docker data. [^9]
+- Windows lab, 2026-12-03: Windows 11 Pro 10.0.26300, Docker Desktop 4.96.3 installed per-user under `%LOCALAPPDATA%\Programs\DockerDesktop`, Docker Engine 29.9.2 on WSL 2. `docker desktop engine ls` listed only `linux *`; `docker desktop engine use windows` printed `unable to set engine to "windows": engine is disabled`; `Get-Service com.docker.service` found no such service, while `vmcompute`, `hns` and `vmms` were running. Backs: the per-user edge case. [^lab]
 
 ## Related
 - `linux/containers/container-from-primitives-deep-dive.md` — Linux containers end to end.
