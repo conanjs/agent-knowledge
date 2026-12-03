@@ -408,3 +408,8 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: In the T-120 lab (research/rust/fuzz-sanitizer-lab), TSan failed to start in 9 of 10 bug runs ('incompatible memory layout but was unable to disable ASLR') because Docker's default seccomp profile blocks personality(ADDR_NO_RANDOMIZE) and the WSL 2 kernel has vm.mmap_rnd_bits=32. Needs V's OK first, since it relaxes a security setting for one lab container only: rerun with a seccomp profile that allows personality (or --security-opt seccomp=unconfined on that container), never a host or kernel change; record whether every start succeeds in knowledge/rust/best-practices/fuzzing-and-sanitizers.md
 - from: 2026-12-03
+
+### T-180 Python KB: upload to TestPyPI and a Trusted Publishing release (needs V)
+- status: open
+- next: Needs V: a TestPyPI account and V's OK. (1) Upload the packaging lab's demo (research/python/packaging-lab/demo) to TestPyPI with a test token typed by V, then pip install it from TestPyPI; (2) set up a pending Trusted Publisher and a testpypi environment, push a tag on a throwaway repo and let the GitHub Actions release publish to TestPyPI over OIDC. Record both in knowledge/python/modules-and-packaging/building-and-publishing-packages.md, which marks them as read from the docs only
+- from: 2026-12-03
