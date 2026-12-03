@@ -395,8 +395,3 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Mac part done 2026-12-03 with a user-level delay proxy (Chrome, RTT 20 and 50 ms, no loss; deep dive B §4 'Pages over a delayed link'). Left, on the Windows x64 PC: packet loss with clumsy (needs UAC, V's OK), plus Edge, Firefox and WebKit through the delay; add the values beside the Mac ones
 - from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-108 on its branch)
 - updated: 2026-12-03
-
-### T-170 validate-knowledge crashes on native Windows (run-code-harness.mjs URL pathname)
-- status: open
-- next: Reproduce on Windows: node frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs fails at frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs:183 (a URL pathname used as a file path, likely /C:/...); fix with fileURLToPath and add a scenario; reported by the Windows session on 2026-12-03
-- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-109 on its branch)

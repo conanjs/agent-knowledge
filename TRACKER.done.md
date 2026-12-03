@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-170 validate-knowledge crashes on native Windows (run-code-harness.mjs URL pathname)
+- status: done
+- next: Reproduce on Windows: node frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs fails at frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs:183 (a URL pathname used as a file path, likely /C:/...); fix with fileURLToPath and add a scenario; reported by the Windows session on 2026-12-03
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-109 on its branch)
+- closed: 2026-12-03 · Fixed on the 2026-12-03 Windows round branch by 2ae4bd4 (run-code-harness.mjs compares realpaths through fileURLToPath); after merging main (98f1bff), node frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs ran natively on Windows 11 from Git Bash: PASS, 727 docs, 5 warnings
+
 ### T-153 Chrome background tabs: keep the Windows runner and extend the cases
 - status: done
 - priority: low
@@ -425,6 +431,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: G5 and the F10 lint.go, from the PR #51 review.
 - from: 2026-12-03
 - closed: 2026-12-03 · Committed the first Go lab under research/go/lab-2026-11/ (programs, scripts, outputs; 13 [^lab] footnotes point there). F10: the original file re-run 2026-12-03 with the same image digest and tools gives 4 issues by default and 6 with uniq-by-line false; both staticcheck findings sit on the ineffassign line
+
 ### T-171 Event-loop blocking: WebKit over HTTPS and a 1 GiB WebKit download
 - status: done
 - next: WebKit can trust the lab certificate only through the macOS keychain or Playwright's blanket ignoreHTTPSErrors (ruled out); with V's OK to add the throwaway cert to a test keychain, run download-browser/pass-extra-webkit.sh with --https for arrayBuffer and reader-discard 256M, plus the 1 GiB browser-saved download, then add the values to downloads-and-the-main-thread-deep-dive.md
