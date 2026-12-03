@@ -1,0 +1,10 @@
+runtime: .NET 10.0.15 X64 Ubuntu 24.04.5 LTS
+resolv.conf: nameserver 10.203.21.53 | options timeout:30 attempts:1
+proxy env: HTTP_PROXY=(unset) http_proxy=(unset)
+DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=-1
+SocketsHttpHandler defaults: ConnectTimeout=-00:00:00.0010000 PooledConnectionLifetime=-00:00:00.0010000 PooledConnectionIdleTimeout=00:01:00
+== pending-infinite
+pending-infinite: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=1 AAAA=1 other=0 answered=0 pending=2
+pending-infinite: 8000 ms after the cancellation: released 2
+pending-infinite: 2 s after release: dns slow.lab.test A=1 AAAA=1 other=0 answered=2 pending=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+pending-infinite: request 2, same client -> server=web1 clientPort=36280; dns slow.lab.test A=1 AAAA=1 other=0 answered=2 pending=0; servers: server=web1 connections=1 requests=1; server=web2 connections=0 requests=0
