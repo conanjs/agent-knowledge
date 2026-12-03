@@ -1,0 +1,10 @@
+# host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack), image golang:1.27.4
+# date: 2026-12-01 01:31:26 +0700
+# uptime before:  1:31  up 2 days, 16:27, 1 user, load averages: 14.55 14.41 14.10
+$ go version; grep "^go " go.mod; go run .
+go version go1.27.4 linux/arm64
+go 1.27.4
+run 1: reader B waited 84ms with a pending writer, 0s without one
+run 2: reader B waited 86ms with a pending writer, 0s without one
+run 3: reader B waited 84ms with a pending writer, 1µs without one
+# uptime after:  1:31  up 2 days, 16:27, 1 user, load averages: 13.79 14.26 14.04

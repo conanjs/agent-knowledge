@@ -1,0 +1,30 @@
+# run 1
+Server.WriteTimeout = 100 ms
+   510 ms handler: finished work, Write error: <nil>
+   510 ms client: error: Get "http://127.0.0.1:36781": EOF
+http.TimeoutHandler(h, 100 ms)
+   100 ms handler: stopped early: context deadline exceeded
+   100 ms client: 503 "timed out"
+context deadline middleware, 100 ms
+   100 ms handler: stopped early: context deadline exceeded
+   100 ms client: 503 "deadline exceeded\n"
+# run 2
+Server.WriteTimeout = 100 ms
+   520 ms handler: finished work, Write error: <nil>
+   520 ms client: error: Get "http://127.0.0.1:38583": EOF
+http.TimeoutHandler(h, 100 ms)
+   100 ms handler: stopped early: context deadline exceeded
+   100 ms client: 503 "timed out"
+context deadline middleware, 100 ms
+   120 ms handler: stopped early: context deadline exceeded
+   120 ms client: 503 "deadline exceeded\n"
+# run 3
+Server.WriteTimeout = 100 ms
+   510 ms handler: finished work, Write error: <nil>
+   510 ms client: error: Get "http://127.0.0.1:36223": EOF
+http.TimeoutHandler(h, 100 ms)
+   110 ms handler: stopped early: context deadline exceeded
+   110 ms client: 503 "timed out"
+context deadline middleware, 100 ms
+   100 ms handler: stopped early: context deadline exceeded
+   100 ms client: 503 "deadline exceeded\n"

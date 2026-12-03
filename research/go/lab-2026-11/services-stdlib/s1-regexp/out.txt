@@ -1,0 +1,46 @@
+-- syntax RE2 rejects
+Compile("(a)\\1"): error parsing regexp: invalid escape sequence: `\1`
+Compile("a(?=b)"): error parsing regexp: invalid or unsupported Perl syntax: `(?=`
+Compile("(?<!a)b"): error parsing regexp: invalid named capture: `(?<!a)b`
+Compile("a{1001}"): error parsing regexp: invalid repeat count: `{1001}`
+Compile("((((((((((…"): error parsing regexp: expression nests too deeply: `((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((()))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))`
+Compile("("): error parsing regexp: missing closing ): `(`
+MustCompile("(") panics: regexp: Compile(`(`): error parsing regexp: missing closing ): `(`
+-- matching
+MatchString("[0-9]+", "abc123def"): true
+MatchString("^[0-9]+$", "abc123def"): false
+FindString: "ann@example.com"
+FindAllString(s, -1): ["ann@example.com" "bob@test.com"]
+FindAllString(s, 1): ["ann@example.com"]
+FindStringSubmatch: ["ann@example.com" "ann" "example"]
+FindAllStringSubmatchIndex: [[0 15 0 3 4 11] [17 29 17 20 21 25]]
+FindString no match: "", FindStringSubmatch no match: [] (nil=true)
+SubexpNames: ["" "year" "month"] NumSubexp: 2
+SubexpIndex("month")=2 -> "12"; SubexpIndex("day")=-1
+-- replacing
+ReplaceAllString $1x:    ", "
+ReplaceAllString ${1}x:  "annx, bobx"
+ReplaceAllString $2/$1 named: "12/2026"
+ReplaceAllLiteralString $1: "$1, $1"
+ReplaceAllString $$ : "costs $5"
+ReplaceAllStringFunc: "a1 b22"
+-- QuoteMeta and Split
+QuoteMeta("1.5+2*[x]"): "1\\.5\\+2\\*\\[x\\]"
+Split("a1b22c", -1) on [0-9]+: ["a" "b" "c"]
+-- leftmost-first and Longest
+a(|b) on "ab": "a"
+after Longest(): "ab"
+lazy a+? on "aaa": "a"
+-- flags and classes
+(?i)go on "GoLang": true
+\d on "٣3": ["3"]; \pN: ["٣" "3"]
+\bcafé\b on "un café": ["caf"]
+dot and newline: "" vs (?s): "a\nb"
+^ without (?m): ["one"], with (?m): ["one" "two"]
+-- linear time
+(a+)+$ on 10000 a's and '!': false in 0s
+(a+)+$ on 100000 a's and '!': false in 4ms
+-- JSON (TextMarshaler, Go 1.21)
+decoded: ^v[0-9]+$ <nil> true
+bad pattern: error parsing regexp: missing closing ): `(`
+String(): a\d+

@@ -1,0 +1,22 @@
+$ go vet . && go run . && go run .
+go1.27.4 arm64 map[int]int, 1,000,000 entries
+filled (8217 allocations)                            len  1000000  heap after GC    36944 KiB
+after delete of every key                            len        0  heap after GC    36944 KiB
+refilled after the deletes (4 allocations)           len  1000000  heap after GC    36962 KiB
+after clear(m)                                       len        0  heap after GC    36962 KiB
+refilled after clear (0 allocations)                 len  1000000  heap after GC    36962 KiB
+after deleting all but 1,000 keys                    len     1000  heap after GC    36962 KiB
+after copying the 1,000 keys into a new map          len     1000  heap after GC       53 KiB
+after m = make(map[int]int)                          len        0  heap after GC       17 KiB
+after m = nil                                        len        0  heap after GC       22 KiB
+go1.27.4 arm64 map[int]int, 1,000,000 entries
+filled (8217 allocations)                            len  1000000  heap after GC    36933 KiB
+after delete of every key                            len        0  heap after GC    36934 KiB
+refilled after the deletes (4 allocations)           len  1000000  heap after GC    36952 KiB
+after clear(m)                                       len        0  heap after GC    36952 KiB
+refilled after clear (0 allocations)                 len  1000000  heap after GC    36952 KiB
+after deleting all but 1,000 keys                    len     1000  heap after GC    36952 KiB
+after copying the 1,000 keys into a new map          len     1000  heap after GC       42 KiB
+after m = make(map[int]int)                          len        0  heap after GC        6 KiB
+after m = nil                                        len        0  heap after GC       22 KiB
+

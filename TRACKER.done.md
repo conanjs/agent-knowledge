@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-165 Go: commit the first lab's Go programs and outputs from the Mac
+- status: done
+- priority: normal
+- next: G5 and the F10 lint.go, from the PR #51 review.
+- from: 2026-12-03
+- closed: 2026-12-03 · Committed the first Go lab under research/go/lab-2026-11/ (programs, scripts, outputs; 13 [^lab] footnotes point there). F10: the original file re-run 2026-12-03 with the same image digest and tools gives 4 issues by default and 6 with uniq-by-line false; both staticcheck findings sit on the ineffassign line
+
 ### T-19 dotnet: run the Windows-only checks
 - status: done
 - priority: low

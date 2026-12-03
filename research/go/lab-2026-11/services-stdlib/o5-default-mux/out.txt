@@ -1,0 +1,15 @@
+public, DefaultServeMux      /hello                           200 hello
+public, DefaultServeMux      /debug/pprof/                    200 <html>
+public, DefaultServeMux      /debug/pprof/cmdline             200 app -db-password=s3cr3t   <-- contains the secret s3cr3t
+public, DefaultServeMux      /debug/pprof/goroutine?debug=1   200 goroutine profile: total 6
+public, DefaultServeMux      /debug/vars                      200 {   <-- contains the secret s3cr3t
+public, own ServeMux         /hello                           200 hello
+public, own ServeMux         /debug/pprof/                    404 404 page not found
+public, own ServeMux         /debug/pprof/cmdline             404 404 page not found
+public, own ServeMux         /debug/pprof/goroutine?debug=1   404 404 page not found
+public, own ServeMux         /debug/vars                      404 404 page not found
+admin, 127.0.0.1 only        /hello                           404 404 page not found
+admin, 127.0.0.1 only        /debug/pprof/                    200 <html>
+admin, 127.0.0.1 only        /debug/pprof/cmdline             200 app -db-password=s3cr3t   <-- contains the secret s3cr3t
+admin, 127.0.0.1 only        /debug/pprof/goroutine?debug=1   200 goroutine profile: total 14
+admin, 127.0.0.1 only        /debug/vars                      200 {   <-- contains the secret s3cr3t

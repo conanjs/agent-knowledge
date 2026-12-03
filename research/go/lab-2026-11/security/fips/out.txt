@@ -1,0 +1,81 @@
+### 2026-11-30T18:31:48Z host uptime: 12.82 14.02 13.96
+### cmd: go build -o /root/app . && for m in off on only; do echo "--- GODEBUG=fips140=$m"; GODEBUG=fips140=$m /root/app; done; echo "--- built with GOFIPS140=latest, no GODEBUG"; GOFIPS140=latest go build -o /root/app2 . && /root/app2; echo "--- built with GOFIPS140=certified, no GODEBUG"; GOFIPS140=certified go build -o /root/app3 . && /root/app3 | head -1; go version -m /root/app3 | grep -i -E "fips|GOFIPS"   extra docker args: 
+### go version go1.27.4 linux/arm64; go line: go 1.27.4
+--- GODEBUG=fips140=off
+GODEBUG="fips140=off" fips140.Enabled()=false fips140.Version()="latest"
+md5.Sum                                  ok
+sha1.Sum                                 ok
+sha256.Sum256                            ok
+cipher.NewGCM + Seal with own nonce      ok
+cipher.NewGCMWithRandomNonce + Seal      ok
+rsa.GenerateKey 1024 bits                ok
+rsa.GenerateKey 2048 bits                ok
+ed25519 GenerateKey + Sign               ok
+ecdh.X25519 GenerateKey                  ok
+ecdh.P256 GenerateKey                    ok
+pbkdf2.Key, 8-byte salt                  ok
+pbkdf2.Key, 16-byte salt                 ok
+hkdf.Key, SHA-256, 32 bytes              ok
+TLS client offers key exchanges: [X25519MLKEM768 SecP256r1MLKEM768 SecP384r1MLKEM1024 X25519 CurveP256 CurveP384 CurveP521]
+TLS client offers 13 cipher suites: [TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256 TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA TLS_AES_128_GCM_SHA256 TLS_AES_256_GCM_SHA384 TLS_CHACHA20_POLY1305_SHA256]
+TLS negotiated: TLS 1.3, TLS_AES_128_GCM_SHA256, X25519MLKEM768
+--- GODEBUG=fips140=on
+GODEBUG="fips140=on" fips140.Enabled()=true fips140.Version()="latest"
+md5.Sum                                  ok
+sha1.Sum                                 ok
+sha256.Sum256                            ok
+cipher.NewGCM + Seal with own nonce      ok
+cipher.NewGCMWithRandomNonce + Seal      ok
+rsa.GenerateKey 1024 bits                ok
+rsa.GenerateKey 2048 bits                ok
+ed25519 GenerateKey + Sign               ok
+ecdh.X25519 GenerateKey                  ok
+ecdh.P256 GenerateKey                    ok
+pbkdf2.Key, 8-byte salt                  ok
+pbkdf2.Key, 16-byte salt                 ok
+hkdf.Key, SHA-256, 32 bytes              ok
+TLS client offers key exchanges: [X25519MLKEM768 SecP256r1MLKEM768 SecP384r1MLKEM1024 CurveP256 CurveP384 CurveP521]
+TLS client offers 6 cipher suites: [TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 TLS_AES_128_GCM_SHA256 TLS_AES_256_GCM_SHA384]
+TLS negotiated: TLS 1.3, TLS_AES_128_GCM_SHA256, X25519MLKEM768
+--- GODEBUG=fips140=only
+GODEBUG="fips140=only" fips140.Enabled()=true fips140.Version()="latest"
+md5.Sum                                  PANIC: crypto/md5: use of MD5 is not allowed in FIPS 140-only mode
+sha1.Sum                                 PANIC: crypto/sha1: use of SHA-1 is not allowed in FIPS 140-only mode
+sha256.Sum256                            ok
+cipher.NewGCM + Seal with own nonce      error: crypto/cipher: use of GCM with arbitrary IVs is not allowed in FIPS 140-only mode, use NewGCMWithRandomNonce
+cipher.NewGCMWithRandomNonce + Seal      ok
+rsa.GenerateKey 1024 bits                error: crypto/rsa: use of keys smaller than 2048 bits is not allowed in FIPS 140-only mode
+rsa.GenerateKey 2048 bits                ok
+ed25519 GenerateKey + Sign               ok
+ecdh.X25519 GenerateKey                  error: crypto/ecdh: use of X25519 is not allowed in FIPS 140-only mode
+ecdh.P256 GenerateKey                    ok
+pbkdf2.Key, 8-byte salt                  error: crypto/pbkdf2: use of salts shorter than 128 bits is not allowed in FIPS 140-only mode
+pbkdf2.Key, 16-byte salt                 ok
+hkdf.Key, SHA-256, 32 bytes              ok
+TLS client offers key exchanges: [X25519MLKEM768 SecP256r1MLKEM768 SecP384r1MLKEM1024 CurveP256 CurveP384 CurveP521]
+TLS client offers 6 cipher suites: [TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 TLS_AES_128_GCM_SHA256 TLS_AES_256_GCM_SHA384]
+TLS negotiated: TLS 1.3, TLS_AES_128_GCM_SHA256, X25519MLKEM768
+--- built with GOFIPS140=latest, no GODEBUG
+GODEBUG="" fips140.Enabled()=true fips140.Version()="latest"
+md5.Sum                                  ok
+sha1.Sum                                 ok
+sha256.Sum256                            ok
+cipher.NewGCM + Seal with own nonce      ok
+cipher.NewGCMWithRandomNonce + Seal      ok
+rsa.GenerateKey 1024 bits                ok
+rsa.GenerateKey 2048 bits                ok
+ed25519 GenerateKey + Sign               ok
+ecdh.X25519 GenerateKey                  ok
+ecdh.P256 GenerateKey                    ok
+pbkdf2.Key, 8-byte salt                  ok
+pbkdf2.Key, 16-byte salt                 ok
+hkdf.Key, SHA-256, 32 bytes              ok
+TLS client offers key exchanges: [X25519MLKEM768 SecP256r1MLKEM768 SecP384r1MLKEM1024 CurveP256 CurveP384 CurveP521]
+TLS client offers 6 cipher suites: [TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256 TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 TLS_AES_128_GCM_SHA256 TLS_AES_256_GCM_SHA384]
+TLS negotiated: TLS 1.3, TLS_AES_128_GCM_SHA256, X25519MLKEM768
+--- built with GOFIPS140=certified, no GODEBUG
+GODEBUG="" fips140.Enabled()=true fips140.Version()="v1.0.0"
+	build	-tags=fips140v1.0
+	build	DefaultGODEBUG=fips140=on
+	build	GOFIPS140=v1.0.0-c2097c7c
+### exit status: 0

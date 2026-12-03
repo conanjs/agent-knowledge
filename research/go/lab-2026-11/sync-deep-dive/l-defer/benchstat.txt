@@ -1,0 +1,16 @@
+goos: linux
+goarch: arm64
+pkg: lab
+       │    defer     │               direct                │
+       │    sec/op    │   sec/op     vs base                │
+Unlock   12.090n ± 1%   7.785n ± 3%  -35.61% (p=0.000 n=10)
+
+       │   defer    │             direct             │
+       │    B/op    │    B/op     vs base            │
+Unlock   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=10) ¹
+¹ all samples are equal
+
+       │   defer    │             direct             │
+       │ allocs/op  │ allocs/op   vs base            │
+Unlock   0.000 ± 0%   0.000 ± 0%  ~ (p=1.000 n=10) ¹
+¹ all samples are equal

@@ -1,0 +1,6 @@
+HTTP_PROXY = http://127.0.0.1:18080
+DefaultMaxIdleConnsPerHost = 2
+&http.Transport{}      Proxy set=false DialContext set=false MaxIdleConns=0   MaxIdleConnsPerHost=0 IdleConnTimeout=0s   TLSHandshakeTimeout=0s   ExpectContinueTimeout=0s  ForceAttemptHTTP2=false
+DefaultTransport.Clone Proxy set=true  DialContext set=true  MaxIdleConns=100 MaxIdleConnsPerHost=0 IdleConnTimeout=1m30s TLSHandshakeTimeout=10s  ExpectContinueTimeout=1s  ForceAttemptHTTP2=true
+&http.Transport{}      GET error: Get "http://inventory.internal/items": dial tcp: lookup inventory.internal on 0.250.250.200:53: dial udp 0.250.250.200:53: connect: network is unreachable
+DefaultTransport.Clone GET 200 "answered by the proxy for http://inventory.internal/items"

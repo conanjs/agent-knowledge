@@ -1,0 +1,27 @@
+$ go vet . && go run .
+go1.27.4 arm64
+1,000 pieces "item-100" to "item-1099", joined with commas:
+s += "," + p                                 allocs/call   999  bytes/call  4828214
+s = fmt.Sprintf("%s,%s", s, p)               allocs/call  3000  bytes/call  4864643
+strings.Builder, no Grow                     allocs/call    15  bytes/call    34296
+fmt.Fprintf(&builder, "%s", p)               allocs/call  1016  bytes/call    50355
+strings.Builder with Grow(total)             allocs/call     1  bytes/call     9472
+bytes.Buffer with Grow(total), then String() allocs/call     2  bytes/call    18944
+strings.Join(parts, ",")                     allocs/call     1  bytes/call     9472
+distinct results: 1 length: 9099
+1,000 six-digit integers, one line:
+fmt.Fprintf(&builder, "%d,", n)              allocs/call  1016  bytes/call    42355
+builder.WriteString(strconv.Itoa(n))         allocs/call  1015  bytes/call    42296
+strconv.AppendInt(buf, n, 10), buf reused    allocs/call     0  bytes/call        0
+one integer to a string:
+fmt.Sprint(42)                               allocs/call     1  bytes/call        8
+fmt.Sprintf("%d", 42)                        allocs/call     1  bytes/call        8
+strconv.Itoa(42)                             allocs/call     0  bytes/call        0
+fmt.Sprint(200)                              allocs/call     1  bytes/call        9
+fmt.Sprintf("%d", 200)                       allocs/call     1  bytes/call        9
+strconv.Itoa(200)                            allocs/call     1  bytes/call        3
+fmt.Sprint(123456)                           allocs/call     2  bytes/call       21
+fmt.Sprintf("%d", 123456)                    allocs/call     2  bytes/call       21
+strconv.Itoa(123456)                         allocs/call     1  bytes/call        8
+strconv.AppendInt(b[:0], 123456, 10)         allocs/call     0  bytes/call        0
+

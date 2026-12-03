@@ -1,0 +1,15 @@
+### 2026-11-30T18:39:44Z host uptime: 10.51 11.63 12.79
+### cmd: go run .   extra docker args: 
+### go version go1.27.4 linux/arm64; go line: go 1.27.4
+browser, same origin                     POST   /transfer  -> 200 "transfer done"      Check: <nil>
+browser, cross-site form post            POST   /transfer  -> 403 "cross-origin request detected from Sec-Fetch-Site header" Check: cross-origin request detected from Sec-Fetch-Site header
+browser, same-site (sibling subdomain)   POST   /transfer  -> 403 "cross-origin request detected from Sec-Fetch-Site header" Check: cross-origin request detected from Sec-Fetch-Site header
+browser, user-initiated (none)           POST   /transfer  -> 200 "transfer done"      Check: <nil>
+old browser, Origin host differs         POST   /transfer  -> 403 "cross-origin request detected, and/or browser is out of date: Sec-Fetch-Site is missing, and Origin does not match Host" Check: cross-origin request detected, and/or browser is out of date: Sec-Fetch-Site is missing, and Origin does not match Host
+old browser, Origin host matches         POST   /transfer  -> 200 "transfer done"      Check: <nil>
+no Sec-Fetch-Site, no Origin (curl)      POST   /transfer  -> 200 "transfer done"      Check: <nil>
+cross-site GET (safe method)             GET    /transfer  -> 200 "transfer done"      Check: <nil>
+cross-site, trusted origin               POST   /transfer  -> 200 "transfer done"      Check: <nil>
+cross-site, bypass pattern               POST   /webhook   -> 200 "webhook accepted"   Check: <nil>
+cross-site PUT                           PUT    /transfer  -> 403 "cross-origin request detected from Sec-Fetch-Site header" Check: cross-origin request detected from Sec-Fetch-Site header
+### exit status: 0

@@ -1,0 +1,23 @@
+$ go vet . && go test -run TestSameOutput -v . | head -5 && go test -run "^$" -bench . -benchmem -count 1 . && GOEXPERIMENT=nojsonv2 go test -run "^$" -bench . -benchmem -count 1 .
+=== RUN   TestSameOutput
+    same_test.go:14: v1 450 bytes, v2 450 bytes, equal true
+    same_test.go:15: {"id":123456789,"customer":"Ada Lovelace","email":"ada@example.com","items":[{"sku":"SKU-0001","qty":2,"price":19.99},{"sku":"SKU-0002","qty":1,"price":5.49},{"sku":"SKU-0003","qty":4,"price":2.25},{"sku":"SKU-0004","qty":1,"price":99},{"sku":"SKU-0005","qty":3,"price":12.1}],"total":186.27,"paid":true,"created_at":"2026-12-01T09:30:00Z","ship":{"street":"1 Analytical Way","city":"London","zip":"N1 9GU","country":"GB"},"tags":["priority","gift"]}
+--- PASS: TestSameOutput (0.00s)
+PASS
+goos: linux
+goarch: arm64
+pkg: lab
+BenchmarkMarshalV1-8     	  481843	      3592 ns/op	     480 B/op	       1 allocs/op
+BenchmarkUnmarshalV1-8   	  275757	      7178 ns/op	     768 B/op	      13 allocs/op
+BenchmarkMarshalV2-8     	  333429	      3190 ns/op	     480 B/op	       1 allocs/op
+BenchmarkUnmarshalV2-8   	  279429	      4342 ns/op	     768 B/op	      13 allocs/op
+PASS
+ok  	lab	6.039s
+goos: linux
+goarch: arm64
+pkg: lab
+BenchmarkMarshalV1-8     	  704798	      2009 ns/op	     528 B/op	       2 allocs/op
+BenchmarkUnmarshalV1-8   	   33733	     38187 ns/op	    1136 B/op	      27 allocs/op
+PASS
+ok  	lab	2.759s
+

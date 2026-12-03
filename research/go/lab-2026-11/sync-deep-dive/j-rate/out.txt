@@ -1,0 +1,14 @@
+# host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack), image golang:1.27.4
+# date: 2026-12-01 01:32:11 +0700
+# uptime before:  1:32  up 2 days, 16:28, 1 user, load averages: 11.78 13.67 13.84
+$ go version; grep "^go " go.mod; grep x/time go.mod; go run .
+go version go1.27.4 linux/arm64
+go 1.27.4
+require golang.org/x/time v0.16.0 // indirect
+A ticker 10ms:        first three served at [10ms 21ms 31ms], all 50 done at 510ms
+A rate 100/s burst 10: first three served at [0ms 0ms 0ms], 10th at 0ms, 11th at 12ms, all 50 done at 400ms
+B Allow x1000 at once: 10 allowed
+C Wait, 50ms deadline, 100ms needed: err="rate: Wait(n=1) would exceed context deadline" after 0ms
+D ticker 10ms, 25ms of work per tick, 500ms: 20 ticks received (50 would be 100/s)
+E after 100ms idle, 20 immediate tries: ticker passed 1, limiter passed 10 (burst 10)
+# uptime after:  1:32  up 2 days, 16:28, 1 user, load averages: 11.62 13.58 13.80

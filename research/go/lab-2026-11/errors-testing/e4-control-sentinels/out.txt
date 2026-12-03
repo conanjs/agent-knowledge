@@ -1,0 +1,56 @@
+## host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack); image golang:1.27.4 (golang@sha256:205c7636d74e0ffbe3d007162df7d74f859f5a8c8322dfb9f907977686c126cf)
+## date: 2026-11-30T18:37:29Z  load: 9.73 11.83 13.04
+## mode: offline
+$ go version
+go version go1.27.4 linux/arm64
+[exit 0]
+$ cat go.mod
+module lab
+
+go 1.27.4
+[exit 0]
+$ go run .
+io.ReadAll, plain io.EOF:   "a\nb\n", err=<nil>
+io.ReadAll, wrapped io.EOF: "a\nb\n", err=lineReader: EOF (errors.Is(err, io.EOF)=true)
+io.Copy, wrapped io.EOF:    n=4, err=lineReader: EOF
+bufio.Scanner, wrapped:     2 lines, Err()=lineReader: EOF
+fs.WalkDir, SkipDir wrapped=false: files=[a-keep/1.txt c-keep/3.txt] err=<nil>
+fs.WalkDir, SkipDir wrapped=true: files=[a-keep/1.txt] err=skip b-skip: skip this directory
+[exit 0]
+$ go vet ./...
+[exit 0]
+$ grep -n 'err == EOF\|er != EOF\|err == io.EOF\|s.err == io.EOF' /usr/local/go/src/io/io.go /usr/local/go/src/bufio/scan.go | head -20
+/usr/local/go/src/io/io.go:69:// return either err == EOF or err == nil. The next Read should
+/usr/local/go/src/io/io.go:220:// input source, ReadAt may return either err == EOF or err == nil.
+/usr/local/go/src/io/io.go:340:	} else if n > 0 && err == EOF {
+/usr/local/go/src/io/io.go:379:// A successful Copy returns err == nil, not err == EOF.
+/usr/local/go/src/io/io.go:449:			if er != EOF {
+/usr/local/go/src/io/io.go:670:			if err == EOF {
+/usr/local/go/src/io/io.go:706:// A successful call returns err == nil, not err == EOF. Because ReadAll is
+/usr/local/go/src/io/io.go:725:			if err == EOF {
+/usr/local/go/src/bufio/scan.go:99:	if s.err == io.EOF {
+/usr/local/go/src/bufio/scan.go:258:	if s.err == nil || s.err == io.EOF {
+[exit 0]
+$ grep -n 'SkipDir\|SkipAll' /usr/local/go/src/io/fs/walk.go
+12:// SkipDir is used as a return value from [WalkDirFunc] to indicate that
+15:var SkipDir = errors.New("skip this directory")
+17:// SkipAll is used as a return value from [WalkDirFunc] to indicate that
+20:var SkipAll = errors.New("skip everything and stop the walk")
+33:// continues. If the function returns the special value [SkipDir], WalkDir
+36:// [SkipAll], WalkDir skips all remaining files and directories. Otherwise,
+57:// return [SkipDir] or [SkipAll] and avoid the ReadDir entirely. The second call
+64://   - The function is called before reading a directory, to allow [SkipDir]
+65://     or [SkipAll] to bypass the directory read entirely or skip all remaining
+74:		if err == SkipDir && d.IsDir() {
+86:			if err == SkipDir && d.IsDir() {
+96:			if err == SkipDir {
+124:	if err == SkipDir || err == SkipAll {
+[exit 0]
+$ grep -n 'ErrAbortHandler' /usr/local/go/src/net/http/server.go
+88:// an error, panic with the value [ErrAbortHandler].
+1929:// ErrAbortHandler is a sentinel panic value to abort a handler.
+1931:// panicking with ErrAbortHandler also suppresses logging of a stack
+1933:var ErrAbortHandler = internal.ErrAbortHandler
+1960:		if err := recover(); err != nil && err != ErrAbortHandler {
+[exit 0]
+## docker exit: 0

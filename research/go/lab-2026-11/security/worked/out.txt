@@ -1,0 +1,25 @@
+### 2026-11-30T18:23:14Z host uptime: 14.66 15.84 14.09
+### cmd: go run .   extra docker args: 
+### go version go1.27.4 linux/arm64; go line: go 1.27.4
+go: downloading golang.org/x/crypto v0.59.0
+== (a) AES-256-GCM, nonce chosen by the library (cipher.NewGCMWithRandomNonce)
+plaintext 30 bytes -> sealed 58 bytes (NonceSize()=0, Overhead()=28)
+Open: "transfer 100 EUR to account 42", err=<nil>
+same message sealed twice, first 12 bytes differ: true
+Open after flipping 1 bit: err=cipher: message authentication failed
+Open with other additional data: err=cipher: message authentication failed
+== (b) password hash: argon2id, m=19 MiB, t=2, p=1 (golang.org/x/crypto v0.59.0)
+stored: $argon2id$v=19$m=19456,t=2,p=1$oxgrt+75DTk3t4jEbQz6eg$EgXKCSQWWcEMGdedYRlM54ZPl5tHt6FTeSIHm6ttGmo
+stored length: 97
+same password hashed again gives another string: true
+verify right password: true
+verify wrong password: false
+== (c) TLS: httptest.NewTLSServer and its own client, default tls.Config on both sides
+body: hello over TLS 1.3
+Version: TLS 1.3
+CipherSuite: TLS_AES_128_GCM_SHA256
+CurveID (key exchange): X25519MLKEM768 (0x11ec)
+NegotiatedProtocol (ALPN): ""
+HelloRetryRequest: false, DidResume: false
+server certificate: RSA key, SHA256-RSA signature, DNS names [example.com *.example.com], IPs [127.0.0.1 ::1]
+### exit status: 0

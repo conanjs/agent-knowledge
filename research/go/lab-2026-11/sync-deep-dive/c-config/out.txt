@@ -1,0 +1,6 @@
+# host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack), image golang:1.27.4
+# date: 2026-12-01 01:43:34 +0700
+# uptime before:  1:43  up 2 days, 16:39, 1 user, load averages: 7.77 10.40 12.02
+$ go test -run '^$' -bench . -benchmem -count 10 -cpu 1,2,4,8 -benchtime 200ms .
+# uptime after:  1:44  up 2 days, 16:40, 1 user, load averages: 8.22 10.12 11.81
+# raw results: raw.txt; benchstat -col /impl raw.txt: benchstat.txt

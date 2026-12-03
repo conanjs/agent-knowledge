@@ -595,12 +595,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: V decides on the Microsoft.JavaScript.UnitTest licence.
 - from: 2026-12-03
 
-### T-165 Go: commit the first lab's Go programs and outputs from the Mac
-- status: open
-- priority: normal
-- next: G5 and the F10 lint.go, from the PR #51 review.
-- from: 2026-12-03
-
 ### T-166 Go KB: fix go-command-and-build-reference.md
 - status: open
 - priority: low

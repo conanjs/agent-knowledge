@@ -1,0 +1,60 @@
+$ go vet . && go run .
+go1.27.4 arm64
+-- []byte to string, result not kept --
+m[string(b)] lookup (10 B)                           allocs/op 0
+m[string(b)] lookup (100 B)                          allocs/op 0
+string(b) == "0123456789" (100 B)                    allocs/op 0
+string(b1) == string(b2)                             allocs/op 0
+bytes.Equal(b1, b2)                                  allocs/op 0
+switch string(b) { case ... } (100 B)                allocs/op 0
+string(b)+"x" == s, concatenation only compared (10 B) allocs/op 0
+string(b)+"x" == s (100 B)                           allocs/op 1
+for _, r := range string(b) (100 B)                  allocs/op 1
+use(string(b)), callee keeps nothing (10 B)          allocs/op 0
+use(string(b)), callee keeps nothing (100 B)         allocs/op 1
+strconv.Atoi(string(b)) (10 B)                       allocs/op 0
+strings.Contains(string(b), "89") (100 B)            allocs/op 1
+bytes.Contains(b, []byte("89")) (100 B)              allocs/op 0
+-- string to []byte --
+for i, c := range []byte(s) (100 B)                  allocs/op 0
+w.Write([]byte(s)), w an io.Writer (100 B)           allocs/op 1
+io.WriteString(w, s) (100 B)                         allocs/op 0
+bytes.IndexByte([]byte(s), '9') (100 B)              allocs/op 1
+-- conversions whose result is kept --
+sink = string(b) (10 B)                              allocs/op 1
+m[string(b)] = 1, key already present (10 B)         allocs/op 1
+sink = []byte(s) (100 B)                             allocs/op 1
+strings.Clone(s) (100 B)                             allocs/op 1
+bytes.Clone(b) (100 B)                               allocs/op 1
+
+$ go build -gcflags=-m -o /dev/null . 2>&1 | grep -E "string\(|\[\]byte\)|Clone" | sort -t: -k2,2n | head -40
+./main.go:31:18: ([]byte)("0123456789") does not escape
+./main.go:34:18: ([]byte)("0123456789") does not escape
+./main.go:37:62: string(short) does not escape
+./main.go:38:63: string(long) does not escape
+./main.go:39:70: string(long) does not escape
+./main.go:40:59: string(short) does not escape
+./main.go:40:76: string(other) does not escape
+./main.go:41:58: string(bytes.a) does not escape
+./main.go:41:58: string(bytes.b) does not escape
+./main.go:43:17: string(long) does not escape
+./main.go:48:91: string(short) does not escape
+./main.go:48:97: string(short) + "x" does not escape
+./main.go:49:63: string(long) does not escape
+./main.go:49:68: string(long) + "x" does not escape
+./main.go:52:28: string(long) does not escape
+./main.go:57:81: string(short) does not escape
+./main.go:58:82: string(long) does not escape
+./main.go:59:80: string(short) does not escape
+./main.go:60:95: string(long) does not escape
+./main.go:61:97: ([]byte)("89") does not escape
+./main.go:66:28: ([]byte)(s) does not escape
+./main.go:71:103: ([]byte)(s) escapes to heap
+./main.go:73:89: ([]byte)(s) does not escape
+./main.go:76:57: string(short) escapes to heap
+./main.go:77:72: string(short) escapes to heap
+./main.go:78:58: ([]byte)(s) escapes to heap
+./main.go:79:64: inlining call to strings.Clone
+./main.go:79:64: inlining call to stringslite.Clone
+./main.go:80:60: inlining call to bytes.Clone
+

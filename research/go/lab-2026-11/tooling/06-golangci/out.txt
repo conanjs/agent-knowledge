@@ -1,0 +1,62 @@
+$ go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 2>&1 | tail -2
+go: downloading github.com/hashicorp/golang-lru/v2 v2.0.7
+go: downloading github.com/matttproud/golang_protobuf_extensions v1.0.1
+[exit 0]
+$ golangci-lint version
+golangci-lint has version 2.15.0 built with go1.27.4 from (unknown, modified: ?, mod sum: "h1:w94zf8HAYI7hm3164kwKsvZRuqXvY+YxeFoTbu1OLg8=") on (unknown)
+[exit 0]
+$ golangci-lint linters 2>&1 | sed -n '1,12p'
+Enabled by your configuration linters:
+errcheck: Errcheck is a program for checking for unchecked errors in Go code. These unchecked errors can be critical bugs in some cases.
+govet: Vet examines Go source code and reports suspicious constructs. It is roughly the same as 'go vet' and uses its passes. [auto-fix]
+ineffassign: Detects when assignments to existing variables are not used. [fast]
+staticcheck: It's the set of rules from staticcheck. [auto-fix]
+unused: Checks Go code for unused constants, variables, functions and types.
+
+Disabled by your configuration linters:
+arangolint: Opinionated best practices for arangodb client.
+asasalint: Check for pass []any as any in variadic func(...any).
+asciicheck: Checks that all code identifiers does not have non-ASCII symbols in the name. [fast]
+bidichk: Checks for dangerous unicode character sequences. [fast]
+[exit 0]
+$ go vet ./...
+[exit 0]
+$ golangci-lint run ./...
+main.go:23:15: Error return value of `f.Close` is not checked (errcheck)
+	defer f.Close()
+	             ^
+main.go:25:27: Error return value of `(*encoding/json.Encoder).Encode` is not checked (errcheck)
+	json.NewEncoder(w).Encode(r)
+	                         ^
+main.go:26:9: Error return value of `w.Flush` is not checked (errcheck)
+	w.Flush()
+	       ^
+main.go:60:2: ineffectual assignment to err (ineffassign)
+	err := step("a")
+	^
+4 issues:
+* errcheck: 3
+* ineffassign: 1
+[exit 1]
+$ cat .golangci.yml && golangci-lint run ./...
+version: "2"
+linters:
+  enable:
+    - errorlint
+main.go:23:15: Error return value of `f.Close` is not checked (errcheck)
+	defer f.Close()
+	             ^
+main.go:25:27: Error return value of `(*encoding/json.Encoder).Encode` is not checked (errcheck)
+	json.NewEncoder(w).Encode(r)
+	                         ^
+main.go:26:9: Error return value of `w.Flush` is not checked (errcheck)
+	w.Flush()
+	       ^
+main.go:60:2: ineffectual assignment to err (ineffassign)
+	err := step("a")
+	^
+4 issues:
+* errcheck: 3
+* ineffassign: 1
+[exit 1]
+docker exit 0

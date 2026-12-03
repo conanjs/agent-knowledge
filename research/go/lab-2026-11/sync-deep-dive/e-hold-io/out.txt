@@ -1,0 +1,13 @@
+# host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack), image golang:1.27.4
+# date: 2026-12-01 01:31:20 +0700
+# uptime before:  1:31  up 2 days, 16:27, 1 user, load averages: 15.73 14.63 14.17
+$ go version; grep "^go " go.mod; go run .
+go version go1.27.4 linux/arm64
+go 1.27.4
+GOMAXPROCS 8 go1.27.4
+run 1: lock held across I/O 623ms (321 ops/s) | copy then unlock 76ms (2626 ops/s) | ratio 8.2x
+run 2: lock held across I/O 665ms (301 ops/s) | copy then unlock 77ms (2584 ops/s) | ratio 8.6x
+run 3: lock held across I/O 640ms (312 ops/s) | copy then unlock 81ms (2475 ops/s) | ratio 7.9x
+run 4: lock held across I/O 624ms (321 ops/s) | copy then unlock 84ms (2391 ops/s) | ratio 7.5x
+run 5: lock held across I/O 630ms (317 ops/s) | copy then unlock 87ms (2300 ops/s) | ratio 7.2x
+# uptime after:  1:31  up 2 days, 16:27, 1 user, load averages: 14.55 14.41 14.10
