@@ -3,17 +3,17 @@ schema: knowledge-doc/v1
 type: how-to
 topic: dotnet
 status: verified
-applies-to: [".NET SDK 10.0.401 (runtime 10.0.12, Roslyn 5.9.0, C# 14)", "macOS 26.1 arm64, Homebrew dotnet formula", "any OS with a .NET 10 SDK", ".NET SDK 11.0.100 (runtime 11.0.0, Roslyn 5.12.0, C# 15) in the mcr.microsoft.com/dotnet/sdk:11.0 container, Docker Engine 29.8.2", "Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H), .NET SDK 10.0.401 installed per user (LOCALAPPDATA), Smart App Control on, PowerShell 7.6.9 on .NET 10.0.14", "Windows 11 x64 native (Smart App Control off), the same machine and SDK, Visual Studio Build Tools 2026 18.12.1 (MSVC 14.52.37025)"]
-last-verified: 2026-12-02
+applies-to: [".NET SDK 10.0.401 (runtime 10.0.12, Roslyn 5.9.0, C# 14)", "macOS 26.1 arm64, Homebrew dotnet formula", "any OS with a .NET 10 SDK", ".NET SDK 11.0.100 (runtime 11.0.0, Roslyn 5.12.0, C# 15) in the mcr.microsoft.com/dotnet/sdk:11.0 container, Docker Engine 29.8.2", "Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H), .NET SDK 10.0.401 installed per user (LOCALAPPDATA), Smart App Control on, PowerShell 7.6.9 on .NET 10.0.14", "Windows 11 x64 native (Smart App Control off), the same machine and SDK, Visual Studio Build Tools 2026 18.12.1 (MSVC 14.52.37025)", "BenchmarkDotNet 0.15.8 on that machine (Step 23)"]
+last-verified: 2026-12-03
 last-updated: 2026-12-03
-tags: [dotnet, csharp, lab, file-based-apps, dotnet-run, offline, nuget, dotnet-tool, docker, dotnet-11, practice, windows, smart-app-control, powershell, net-framework]
+tags: [dotnet, csharp, lab, file-based-apps, dotnet-run, offline, nuget, nuget-config, dotnet-tool, docker, dotnet-11, practice, windows, smart-app-control, powershell, net-framework, benchmarkdotnet, power-plan]
 ranked-sources: true
 ---
 
 # Run C# and .NET examples as file-based apps
 
 ## Summary
-**TL;DR:** With a .NET 10 SDK (software development kit), one `.cs` file is a whole program: `dotnet run probe.cs` builds a hidden project for it and runs it, with no `.csproj`. Put `#:property PublishAot=false` on the first line so the run restores no NuGet package at all, and `#:sdk Microsoft.NET.Sdk.Web` when the example uses ASP.NET Core. Examples that need a NuGet package or a .NET tool keep the downloads in a lab folder (`NUGET_PACKAGES`, `--tool-path`), and .NET 11 / C# 15 examples run in the official `mcr.microsoft.com/dotnet/sdk:11.0` container. Every captured output in the `dotnet/` docs comes from this lab. On Windows 11 with Smart App Control on, the same SDK builds file-based apps and projects, but Smart App Control blocks running anything built on the machine, so `dotnet run probe.cs` fails there; the Windows checks call .NET APIs from PowerShell 7 instead (Steps 14–19). With Smart App Control off, the same machine runs what it builds, and Native AOT publishing works once the Visual Studio C++ build tools are installed (Steps 20–22).
+**TL;DR:** With a .NET 10 SDK (software development kit), one `.cs` file is a whole program: `dotnet run probe.cs` builds a hidden project for it and runs it, with no `.csproj`. Put `#:property PublishAot=false` on the first line so the run restores no NuGet package at all, and `#:sdk Microsoft.NET.Sdk.Web` when the example uses ASP.NET Core. Examples that need a NuGet package or a .NET tool keep the downloads in a lab folder (`NUGET_PACKAGES`, `--tool-path`), and .NET 11 / C# 15 examples run in the official `mcr.microsoft.com/dotnet/sdk:11.0` container. Every captured output in the `dotnet/` docs comes from this lab. On Windows 11 with Smart App Control on, the same SDK builds file-based apps and projects, but Smart App Control blocks running anything built on the machine, so `dotnet run probe.cs` fails there; the Windows checks call .NET APIs from PowerShell 7 instead (Steps 14–19). With Smart App Control off, the same machine runs what it builds, and Native AOT publishing works once the Visual Studio C++ build tools are installed (Steps 20–22); BenchmarkDotNet then runs from the lab's package folder and, with `PowerPlan.UserPowerPlan`, on the power plan in use (Step 23).
 **Use this when:** you want to reproduce an example from the `dotnet/` docs, try a language rule yourself, check which SDK, runtime and C# version a machine actually has, or set up the lab on Windows.
 **Not this doc:** what each example shows → the concept doc that quotes it; SDK-style project files and MSBuild → `dotnet/platform/projects-and-msbuild.md`; the order to read the docs in → `dotnet/learning-path.md`.
 
@@ -26,6 +26,7 @@ ranked-sources: true
 - Network access only if an example declares a NuGet package (`#:package`) or installs a tool (Steps 11–12), and once to pull the .NET 11 image (Step 13).
 - For Step 13: a Docker CLI (command-line interface) with a running engine (the reference run used Docker Engine 29.8.2) ✅[^1].
 - For Steps 14–19: Windows 11 x64 with a .NET 10 SDK and PowerShell 7. The Windows reference run used SDK 10.0.401 with runtime 10.0.12, installed per user under `%LOCALAPPDATA%\Microsoft\dotnet`, and PowerShell 7.6.9, all from a shell without administrator rights ✅[^winlab].
+- For Step 23: the same Windows machine with Smart App Control off (Step 20), and a lab package folder that already holds BenchmarkDotNet 0.15.8 and its dependencies.
 
 File-based apps exist from the .NET 10 SDK on ✅[^2]. C# 14 is supported only on .NET 10 and newer, and the compiler picks the newest language version that the target framework supports ✅[^3]. So the host lab speaks C# 14. .NET 11 (released 2026-11-10, with C# 15) is not installed on the host ✅[^4]; Step 13 runs it in a container instead.
 
@@ -153,6 +154,24 @@ Later on 2026-12-02 the machine's owner turned Smart App Control off in Windows 
     PS> dotnet publish MsAot -c Release -r win-x64 -o native\MsAot
       MsAot -> …\native\MsAot\
     ```
+23. **Benchmark with BenchmarkDotNet from the lab's package folder, on the power plan in use.** Use a project, not a file-based app (`dotnet/performance/measuring-and-reducing-allocations.md`, Edge cases). Beside it, put a `nuget.config` that clears the inherited package sources and names the lab's package folder, which already holds BenchmarkDotNet 0.15.8 and the packages its restore needs (Step 11 fills one), as the only source and as the global packages folder; set `NUGET_PACKAGES`, which takes precedence over that setting, to the same folder in the shell ✅[^10]. NuGet loads the config files of every folder from the drive root down to the folder it runs in, a command-line restore of a project treats the project's folder as the solution folder, and `<clear />` drops the values defined before it for that node ✅[^nuget-config]. The project BenchmarkDotNet generates for a run sits under the benchmark project's `bin\Release\net10.0\` folder, so it inherits the same single source: in the lab's four runs its restore took 1.20–1.33 s and exited with 0, and the package folder held the same 25 package folders before and after ✅[^winbench]. BenchmarkDotNet switches Windows to the High-Performance power plan during a run and brings the previous plan back at the end ✅[^bdn-powerplans]. `.WithPowerPlan(PowerPlan.UserPowerPlan)` on every job stops that: the value maps to the marker GUID `67b4a053-3646-4532-affd-0535c9ea82a7`, for which BenchmarkDotNet sets no plan, and setting a plan is what logs `Setup power plan` ✅[^bdn-powerapplier]. The lab's run logs held no such line, the job named `Default` appeared in the summary tables as `PowerPlanMode=67b4a053-…`, and `powercfg /getactivescheme` still reported the plan `Performance` afterwards ✅[^winbench]. Build once, wait until the machine is quiet (the lab required processor use averaged over 2 seconds below 20%, read with `Get-Counter`, up to 3 tries 45 s apart), then start each run with `--no-build`, and start JIT-log runs (`DOTNET_JitStdOutFile`) on the built DLL directly (Troubleshooting) ✅[^winbench].
+    ```console
+    PS> Get-Content nuget.config
+    <configuration>
+      <packageSources>
+        <clear />
+        <add key="lab-local" value="<lab package folder>" />
+      </packageSources>
+      <config>
+        <add key="globalPackagesFolder" value="<lab package folder>" />
+      </config>
+    </configuration>
+    PS> $env:NUGET_PACKAGES = '<lab package folder>'
+    PS> dotnet build -c Release
+    PS> (Get-Counter '\Processor(_Total)\% Processor Time' -SampleInterval 2 -MaxSamples 1).CounterSamples[0].CookedValue
+    PS> dotnet run -c Release --no-build -- <program arguments>     # jobs built with .WithPowerPlan(PowerPlan.UserPowerPlan)
+    PS> $env:DOTNET_JitDisasmSummary = '1'; $env:DOTNET_JitStdOutFile = "$PWD\jit.txt"; dotnet bin\Release\net10.0\<name>.dll <program arguments>
+    ```
 
 ## Verify
 | Check | Command | Expected |
@@ -173,6 +192,7 @@ Later on 2026-12-02 the machine's owner turned Smart App Control off in Windows 
 | .NET Framework build | Step 18 | `bin\Debug\net48\<name>.exe`; `obj\project.assets.json` lists `Microsoft.NETFramework.ReferenceAssemblies.net48/1.0.3` ✅[^winlab] |
 | Smart App Control off | Step 20 | `0`, then `dotnet run info.cs` prints `.NET 10.0.12 X64 Microsoft Windows 10.0.26300` ✅[^winnative] |
 | C++ tools for Native AOT | Step 21 | the Build Tools installation path; `dotnet publish -r win-x64` then writes a native `.exe` (Step 22) ✅[^winnative] |
+| BenchmarkDotNet on Windows | Step 23, then search the run's console output for `restore` and `power plan` | `// command took 1.2 sec and exited with 0` (1.20–1.33 s in the lab) after the generated project's `dotnet restore`; no `Setup power plan` line; `powercfg /getactivescheme` names the plan that was active before the run; the package folder lists the same package folders as before ✅[^winbench] |
 
 ## Troubleshooting
 | Symptom | Cause | Fix |
@@ -200,12 +220,13 @@ Delete the probe folders and run `dotnet clean file-based-apps` to remove cached
 - Before a Native AOT publish on Windows, run the `vswhere` check of Step 21 and make sure the shell does not set `NoDefaultCurrentDirectoryInExePath` (Step 22).
 
 ## Verification status
-- Verified: 97 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 105 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - Lab run, 2026-11-24: macOS 26.1 (arm64), .NET SDK 10.0.401 from the Homebrew `dotnet` formula, runtime 10.0.12, Roslyn 5.9.0; BenchmarkDotNet 0.15.8 and dotnet-counters 10.0.750501 restored into lab folders; Docker Engine 29.8.2 with `mcr.microsoft.com/dotnet/sdk:11.0` (SDK 11.0.100, runtime 11.0.0, Roslyn 5.12.0); the commands and outputs above. [^1]
 - Windows lab run, 2026-12-02: ASUS ROG Strix G512LI laptop, Windows 11 Pro 10.0.26300 x64, Intel Core i7-10750H (6 cores, 12 threads), 31.8 GB of RAM, Smart App Control on; .NET SDK 10.0.401 (runtime 10.0.12, WindowsDesktop 10.0.12, Roslyn 5.9.0) under `%LOCALAPPDATA%\Microsoft\dotnet`; PowerShell 7.6.9 (.NET 10.0.14) from the Microsoft Store; a shell without administrator rights. Packages restored into a lab `NUGET_PACKAGES` folder under `%TEMP%`; `dotnet-trace` 10.0.750501 installed as a global tool; PerfView 4.0.2, Microsoft.TestPlatform 18.12.0 and Chutzpah 4.4.13 downloaded from their official GitHub release or nuget.org; the commands and outputs of Steps 14–19. [^winlab]
 - Windows native rerun, 2026-12-02 to 2026-12-03 (around midnight, UTC+7): the machine of the Windows lab run above after Smart App Control was turned off; the same SDK; Visual Studio Build Tools 2026 18.12.1 with MSVC 14.52.37025, installed by an administrator; the commands and outputs of Steps 18 and 20–22 and the Troubleshooting rows that cite this note. The lab shell had `NoDefaultCurrentDirectoryInExePath` set to `1` in its process environment; neither the user nor the machine environment defines it. [^winnative]
+- Windows benchmark lab, 2026-12-03 (17:04 to 17:48, UTC+7): the machine of the Windows lab run above with Smart App Control off, on AC power, the power plan `Performance` active; the same SDK (runtime 10.0.12); one BenchmarkDotNet 0.15.8 project (`net10.0`, Release, NuGet audit off) restored only from a lab package folder of 25 package folders through its `nuget.config` and `NUGET_PACKAGES`; four BenchmarkDotNet runs (two sets, each run twice, 536–652 s each) with every job on `PowerPlan.UserPowerPlan`, started only when processor use averaged over 2 seconds was below 20% (5.7–11.9% at the starts); JIT logs and probes started on the built DLL; the commands and outputs of Step 23. The benchmark results are in `dotnet/runtime/jit-tiering-and-aot.md` and `dotnet/performance/measuring-and-reducing-allocations.md`. [^winbench]
 - [File-based apps](https://learn.microsoft.com/en-us/dotnet/core/sdk/file-based-apps) — Microsoft, living. Rank 1. Backs: available from the .NET 10 SDK; `#:` directives; `dotnet run file.cs -- args`; a project in the folder wins; native AOT on by default and `PublishAot=false`; output and cache folders; `dotnet clean file-based-apps`; concurrent runs; `dotnet project convert`. [^2]
 - [C# language versioning](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-versioning) — Microsoft, living. Rank 1. Backs: C# 14 needs .NET 10, C# 15 needs .NET 11; the default follows the target framework. [^3]
 - [.NET releases index](https://github.com/dotnet/core/blob/main/release-notes/releases-index.json) — .NET team, living. Rank 1. Backs: .NET 11.0.0 released 2026-11-10; .NET 10 latest patch 10.0.15 with SDK 10.0.404; 10.0.12 released 2026-09-08 as a security release, followed by 10.0.13, 10.0.14 and 10.0.15. [^4]
@@ -223,6 +244,9 @@ Delete the probe folders and run `dotnet clean file-based-apps` to remove cached
 - [Determine which .NET Framework versions are installed](https://learn.microsoft.com/en-us/dotnet/framework/install/how-to-determine-which-versions-are-installed) — Microsoft, living. Rank 1. Backs: the `Release` value; 533320 is the minimum for .NET Framework 4.8.1. [^netfx-ver]
 - [Native AOT deployment overview](https://learn.microsoft.com/en-us/dotnet/core/deploying/native-aot/) — Microsoft, updated 2026-11-03. Rank 1. Backs: Native AOT on Windows needs Visual Studio's Desktop development with C++ workload. [^native-aot]
 - [NeedCurrentDirectoryForExePathW function](https://learn.microsoft.com/en-us/windows/win32/api/processenv/nf-processenv-needcurrentdirectoryforexepathw) — Microsoft, living. Rank 1. Backs: when `NoDefaultCurrentDirectoryInExePath` exists, `cmd.exe` searches `%PATH%` only instead of `.;%PATH%` for a command without a backslash. [^nocwd]
+- [Common NuGet configurations](https://learn.microsoft.com/en-us/nuget/consume-packages/configuring-nuget-behavior) — Microsoft, 2024. Rank 1. Backs: config files loaded from every folder on the path from the drive root to the current folder; a command-line restore of a project treats the project's folder as the solution folder; `<clear />` ignores the values defined before it for that node. [^nuget-config]
+- [Power Plans](https://benchmarkdotnet.org/articles/configs/powerplans.html) — .NET Foundation and contributors, living. Rank 1. Backs: BenchmarkDotNet switches Windows to the High-Performance power plan, saves the current plan and brings it back when the benchmarks finish. [^bdn-powerplans]
+- [PowerManagementApplier.cs at v0.15.8](https://github.com/dotnet/BenchmarkDotNet/blob/v0.15.8/src/BenchmarkDotNet/Running/PowerManagementApplier.cs) — .NET Foundation and contributors, tag v0.15.8 (commit 1e8238ef6c08e18821edae83ac8d6b0a2bb1bb98), 2025. Rank 1. Backs: `PowerPlan.UserPowerPlan` maps to the GUID `67b4a053-3646-4532-affd-0535c9ea82a7`; for that GUID no plan is set, only a plan changed earlier is reverted; setting a plan logs `Setup power plan`. [^bdn-powerapplier]
 - [Auditing package dependencies for security vulnerabilities](https://learn.microsoft.com/en-us/nuget/concepts/auditing-packages) — Microsoft, living. Rank 1. Backs: restore downloads the `VulnerabilityInfo` resource from the audit sources, which default to the package sources. [^7]
 
 ## Related
