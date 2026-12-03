@@ -1,0 +1,34 @@
+runtime .NET 11.0.0 | Ubuntu 26.04.1 LTS | Arm64
+== 1 arguments (child: /usr/bin/printf '[%s]\n' ...)
+ArgumentList: [a b]⏎["q"]⏎[back\slash]⏎[trail\]⏎[$HOME]⏎[]⏎[*.cs]⏎
+Arguments "[%s]\n" a b "q" back\slash trail\ $HOME "" *.cs: [a]⏎[b]⏎[q]⏎[back\slash]⏎[trail\]⏎[$HOME]⏎[]⏎[*.cs]⏎
+Arguments "[%s]\n" "a b" \"q\" "trail\\": [a b]⏎["q"]⏎[trail\]⏎
+UseShellExecute default: False
+== 2 redirection: ReadToEnd(stdout) first, child writes N bytes to stderr then 'done' to stdout
+  stderr     8192 bytes: sequential read finished
+  stderr    16384 bytes: sequential read finished
+  stderr    16385 bytes: sequential read finished
+  stderr    65536 bytes: sequential read finished
+  stderr    65537 bytes: sequential read finished
+  stderr  1048576 bytes: sequential read finished
+  concurrent ReadToEndAsync on both, 1 MiB stderr: stdout 'done', stderr 1048576 chars, exit 0
+== 3 exit codes
+  sh -c 'exit 0': ExitCode 0
+  sh -c 'exit 3': ExitCode 3
+  sh -c 'exit 143': ExitCode 143
+  sh -c 'exit 256': ExitCode 0
+  sh -c 'exit 257': ExitCode 1
+  sh -c 'kill -TERM $$': ExitCode 143
+  sh -c 'kill -INT $$': ExitCode 130
+  sh -c 'kill -KILL $$': ExitCode 137
+  ExitCode while running: InvalidOperationException
+  sleep 30, Kill(): ExitCode 137
+== 4 killing a tree
+  Kill(entireProcessTree: False): child exit 137, grandchild sleep alive: True
+  Kill(entireProcessTree: True): child exit 137, grandchild sleep alive: False
+== 5 WaitForExitAsync with a 500 ms token
+  TaskCanceledException; child HasExited: False
+  after Kill(): HasExited True, ExitCode 137
+== 6 environment and errors
+  LAB_VAR=42 HOME_set=
+  missing program: System.ComponentModel.Win32Exception (NativeErrorCode 2)

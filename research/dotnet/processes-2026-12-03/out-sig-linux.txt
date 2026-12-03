@@ -1,0 +1,16 @@
+app: /root/.local/share/dotnet/runfile/sig-777acb8d90ff97bd55b38ae1531fe52643aa7b1dc1adc0ec652018beda5ac972/bin/debug/sig
+runtime .NET 11.0.0 | Ubuntu 26.04.1 LTS
+names: PosixSignal names: SIGKILL=-11, SIGTSTP=-10, SIGTTOU=-9, SIGTTIN=-8, SIGWINCH=-7, SIGCONT=-6, SIGCHLD=-5, SIGTERM=-4, SIGQUIT=-3, SIGINT=-2, SIGHUP=-1 | Create(SIGKILL): IOException: Invalid argument | ProcessExit raised || exit 0
+chld: child ExitCode 7, SIGCHLD handler calls 1 | ProcessExit raised || exit 0
+none + SIGTERM:  || exit 143
+term-default + SIGTERM: handler: SIGTERM, Cancel left false || exit 143
+term-cancel + SIGTERM: handler: SIGTERM thread 5 (main 1) pool False name '.NET Signal Handler' | main continued after the signal | ProcessExit raised || exit 0
+order + SIGTERM: handler B (registered second) | handler A (registered first) | main continued after the signal | ProcessExit raised || exit 0
+none + SIGINT:  || exit 130
+int-cancel + SIGINT: handler: SIGINT | main continued after the signal | ProcessExit raised || exit 0
+int-both + SIGINT: handler: SIGINT | CancelKeyPress: ControlC | main continued after the signal | ProcessExit raised || exit 0
+int-both-rev + SIGINT: CancelKeyPress: ControlC | handler: SIGINT, Cancel already True | main continued after the signal | ProcessExit raised || exit 0
+none + SIGQUIT:  || exit 131
+none + SIGHUP:  || exit 129
+hup-cancel + SIGHUP: handler: SIGHUP thread 5 (main 1) pool True name '.NET TP Worker' | main continued after the signal | ProcessExit raised || exit 0
+raw-usr1 + SIGUSR1: registered raw 10 as SIGUSR1 | handler: raw signal 10 | main continued after the signal | ProcessExit raised || exit 0
