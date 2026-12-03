@@ -1,5 +1,7 @@
 # node:test lab (2026-12-03)
 
+> Tracker note: this work ran as item T-170 on the 2026-12-03 Windows round branch and was renumbered T-192 when that branch merged with main, which had its own T-170.
+
 Fixtures, driver and raw outputs behind `knowledge/js-runtime/node-test-runner.md` (`[^lab]` and `[^alpine]`). Correctness only: no case is timed, and durations in the outputs are replaced by `<ms>`.
 
 ## Versions and environments
@@ -23,7 +25,7 @@ node run-lab.mjs "$env:LOCALAPPDATA\Programs\node-lab\26.14.0\node.exe" win-26.1
 docker run --rm --name r1203-w3-t170-alpine --network none -v "${PWD}:/lab" -w /lab node:26.14.0-alpine node run-lab.mjs /usr/local/bin/node alpine-26.14.0 --work /tmp/work
 ```
 
-The `forbidonly` case was added for 26.14.0 (T-170); on 22.23.4, 24.22.1, 25.7.0 and in `node:24.22.1-alpine` it was run alone with `--only forbidonly`, so their other outputs are the original T-125 runs.
+The `forbidonly` case was added for 26.14.0 (T-192); on 22.23.4, 24.22.1, 25.7.0 and in `node:24.22.1-alpine` it was run alone with `--only forbidonly`, so their other outputs are the original T-125 runs.
 
 - Each case copies its fixture folder into `work/<label>/<case>/` (or `--work <dir>`), adds `reporters/lines.mjs` as `lines-reporter.mjs`, runs the commands and writes `out/<label>/<case>.txt`. `work/` is ignored by git.
 - Every command is spawned without a shell (arguments passed as an array) except in the shell rows of `discovery`. Each output block shows `$ node <args>` (arguments containing spaces or glob characters shown in `'...'`), the exit code, stdout and stderr.
