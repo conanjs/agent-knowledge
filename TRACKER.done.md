@@ -4,6 +4,33 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-87 Python KB: versions and support-status doc
+- status: done
+- priority: low
+- next: From the devguide versions page and PEP 602, write python/python-versions-and-support.md with a feature-by-version table checked in the lab
+- done-when: exists knowledge/python/python-versions-and-support.md
+- from: 2026-12-01
+- updated: 2026-12-04
+- closed: 2026-12-04
+
+### T-86 Python KB: sockets, network clients and pickle docs
+- status: done
+- priority: low
+- next: Write python/standard-library docs for socket/ssl/urllib clients and for pickle protocols and __reduce__, each with lab probes
+- done-when: exists knowledge/python/standard-library/sockets-and-network-clients.md
+- from: 2026-12-01
+- updated: 2026-12-04
+- closed: 2026-12-04
+
+### T-84 Python KB: sqlite3 databases doc
+- status: done
+- priority: low
+- next: Run sqlite3 probes on 3.15.2 (autocommit, transactions, placeholders, adapters, row factories) and write python/standard-library/sqlite3-databases.md
+- done-when: exists knowledge/python/standard-library/sqlite3-databases.md
+- from: 2026-12-01
+- updated: 2026-12-04
+- closed: 2026-12-04
+
 ### T-138 Linux KB: threads, futexes and NPTL doc
 - status: done
 - priority: low

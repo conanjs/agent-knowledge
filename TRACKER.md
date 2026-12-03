@@ -198,35 +198,11 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-01
 - updated: 2026-12-04
 
-### T-84 Python KB: sqlite3 databases doc
-- status: open
-- priority: low
-- next: Run sqlite3 probes on 3.15.2 (autocommit, transactions, placeholders, adapters, row factories) and write python/standard-library/sqlite3-databases.md
-- done-when: exists knowledge/python/standard-library/sqlite3-databases.md
-- from: 2026-12-01
-- updated: 2026-12-04
-
 ### T-85 Python KB: C extensions and ctypes subtopic
 - status: open
 - priority: low
 - next: Build a minimal C extension for python3.15 and python3.15t (Py_mod_gil, abi3) and probe ctypes; write a python/extending/ subtopic
 - done-when: exists knowledge/python/extending/index.md
-- from: 2026-12-01
-- updated: 2026-12-04
-
-### T-86 Python KB: sockets, network clients and pickle docs
-- status: open
-- priority: low
-- next: Write python/standard-library docs for socket/ssl/urllib clients and for pickle protocols and __reduce__, each with lab probes
-- done-when: exists knowledge/python/standard-library/sockets-and-network-clients.md
-- from: 2026-12-01
-- updated: 2026-12-04
-
-### T-87 Python KB: versions and support-status doc
-- status: open
-- priority: low
-- next: From the devguide versions page and PEP 602, write python/python-versions-and-support.md with a feature-by-version table checked in the lab
-- done-when: exists knowledge/python/python-versions-and-support.md
 - from: 2026-12-01
 - updated: 2026-12-04
 
