@@ -4,6 +4,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-153 Chrome background tabs: keep the Windows runner and extend the cases
+- status: done
+- priority: low
+- next: Decide whether to keep D:\Company\labs-windows\chrome's browser-run.mjs and win32.ps1 in the repo; run the navigation case, a hidden tab shown again and workers; re-run the 12 runs that started at 15% CPU or more, with the fixed wait, on a quiet machine. Battery, Energy Saver and loaded-machine cases dropped by V on 2026-12-03
+- from: 2026-12-02
+- updated: 2026-12-03
+- closed: 2026-12-03 · 2026-12-03: Windows runner kept in the repo (research/js-runtime/v8-chrome-background-tabs-windows/, V's decision); 12 re-runs and 50 new runs (navigation, tab shown again, workers), all valid; navigation runs accepted under the Windows focus rule (V's decision), 19/19 checked from runs.jsonl; results in v8-compiler-pipeline-deep-dive.md 6.2 and two best-practice notes
+
 ### T-152 JS/V8: why pointer compression slows the odd-squares loops and __proto__ literals on x64
 - status: done
 - priority: low

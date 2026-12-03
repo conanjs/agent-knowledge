@@ -324,13 +324,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Write knowledge/go/tooling/integration-test-coverage.md (how-to). Gap: Today one row in go-command-and-build-reference.md mentions GOCOVERDIR. Teams that test the real binary (CLI or e2e tests) need the three-step flow: go build -cover with -coverpkg, run with GOCOVERDIR, then go tool covdata percent/textfmt/merge. They also need the trap that data is lost on unrecovered panics and fatal signals. Next: Read go.dev/doc/build-cover and go help testflag/buildflag. Lab in golang:1.27.4: build a two-package CLI with -cover and -coverpkg, run it 3 times with different flags into one GOCOVERDIR, check that one covmeta and 3 covcounters files exist, then run covdata percent, textfmt into go tool cover -func, and merge two directories. Show that a run ending in panic writes no counters, that os.Exit(1) does write them, and that GOCOVERDIR unset prints a warning. Sources opened in the 2026-12-02 topic survey: https://go.dev/doc/build-cover
 - from: 2026-12-02
 
-### T-153 Chrome background tabs: keep the Windows runner and extend the cases
-- status: open
-- priority: low
-- next: Decide whether to keep D:\Company\labs-windows\chrome's browser-run.mjs and win32.ps1 in the repo; run the navigation case, a hidden tab shown again and workers; re-run the 12 runs that started at 15% CPU or more, with the fixed wait, on a quiet machine. Battery, Energy Saver and loaded-machine cases dropped by V on 2026-12-03
-- from: 2026-12-02
-- updated: 2026-12-03
-
 ### T-172 NestJS docs: run the rest of @nestjs/locks and @nestjs/outbox in the reliability lab
 - status: open
 - next: Extend research/nestjs/reliability-lab-2026-12-03 (two instances, shared PostgreSQL and Redis, counts not timings): @WithoutOverlapping(), a fenced write that checks LocksContext.fencingToken after a lease is lost, the outbox local transport with @OnOutboxMessage(), and retry and dead-letter handling; add the results to knowledge/nestjs/concurrency/choosing-a-concurrency-guard.md and replicas-and-scheduled-jobs.md without erasing (the T-73 run of 2026-12-03 covered locks, idempotency and outbox publish only)
@@ -379,3 +372,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: With V's approval: install perf in Ubuntu WSL (V runs the apt command; the agent install was blocked) to cut timer skid in the 28-41% cage-base shares, and/or fetch a same-compiler build pair to split the remaining 60-71% between compression and GCC 15.1.0 vs 12.2.1
 - waiting-on: V
 - from: 2026-12-03 · T-152, 2026-12-03
+
+### T-189 Chrome on Windows: why hidden Maglev code runs about twice as slow (T-153 follow-up)
+- status: open
+- priority: low
+- next: On a quiet machine, run a visible tab with 1-second batch spacing in Maglev code against the hidden-tab case, to separate timer spacing from the renderer's low-priority/EcoQoS setting; also the macOS checks not yet run on Windows (timers 0 and 10,000 ms, cross-origin and cross-site navigation, workers loaded via location.replace())
+- from: 2026-12-03 · T-153, 2026-12-03
