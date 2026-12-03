@@ -1,0 +1,46 @@
+runtime .NET 10.0.12 | Microsoft Windows 10.0.26300 | X64
+== 1 arguments (child: this program in mode 'argv', printing its raw command line, then each argument in brackets; <self> = its path)
+ArgumentList: [a b]⏎["q"]⏎[back\slash]⏎[trail\]⏎[$HOME]⏎[]⏎[*.cs]⏎[a dir\]⏎
+  command line: "<self>" argv "a b" "\"q\"" back\slash trail\ $HOME "" *.cs "a dir\\"
+Arguments argv a b "q" back\slash trail\ $HOME "" *.cs: [a]⏎[b]⏎[q]⏎[back\slash]⏎[trail\]⏎[$HOME]⏎[]⏎[*.cs]⏎
+  command line: "<self>" argv a b "q" back\slash trail\ $HOME "" *.cs
+Arguments argv "a b" \"q\" "trail\\": [a b]⏎["q"]⏎[trail\]⏎
+  command line: "<self>" argv "a b" \"q\" "trail\\"
+cmd.exe, ArgumentList /c | echo | a b | "q" | %OS% | x&echo | second: "a b" "\"q\"" Windows_NT x⏎second⏎
+UseShellExecute default: False
+== 2 redirection: ReadToEnd(stdout) first, child (this program, mode 'stderr N CHUNK') writes N bytes to stderr then 'done' to stdout
+  GetNamedPipeInfo on the parent's end of the stderr pipe: flags 1, out buffer 4096, in buffer 4096, max instances 1
+  one write     stderr     4096 bytes: sequential read finished
+  one write     stderr     4097 bytes: sequential read BLOCKED after 3 s (4097 bytes readable in the stderr pipe)
+  one write     stderr     8192 bytes: sequential read BLOCKED after 3 s (8192 bytes readable in the stderr pipe)
+  one write     stderr    16384 bytes: sequential read BLOCKED after 3 s (16384 bytes readable in the stderr pipe)
+  one write     stderr    16385 bytes: sequential read BLOCKED after 3 s (16385 bytes readable in the stderr pipe)
+  one write     stderr    65536 bytes: sequential read BLOCKED after 3 s (65536 bytes readable in the stderr pipe)
+  one write     stderr    65537 bytes: sequential read BLOCKED after 3 s (65537 bytes readable in the stderr pipe)
+  one write     stderr  1048576 bytes: sequential read BLOCKED after 3 s (1048576 bytes readable in the stderr pipe)
+  1-byte writes stderr     4096 bytes: sequential read finished
+  1-byte writes stderr     4097 bytes: sequential read BLOCKED after 3 s (4097 bytes readable in the stderr pipe)
+  1-byte writes stderr     8192 bytes: sequential read BLOCKED after 3 s (4097 bytes readable in the stderr pipe)
+  1-byte writes stderr    16384 bytes: sequential read BLOCKED after 3 s (4097 bytes readable in the stderr pipe)
+  1-byte writes stderr    16385 bytes: sequential read BLOCKED after 3 s (4097 bytes readable in the stderr pipe)
+  1-byte writes stderr    65536 bytes: sequential read BLOCKED after 3 s (4097 bytes readable in the stderr pipe)
+  1-byte writes stderr    65537 bytes: sequential read BLOCKED after 3 s (4097 bytes readable in the stderr pipe)
+  concurrent ReadToEndAsync on both, 1 MiB stderr: stdout 'done', stderr 1048576 chars, exit 0
+== 3 exit codes (child: this program, mode 'exit N' = Environment.Exit(N))
+  exit 0: ExitCode 0
+  exit 3: ExitCode 3
+  exit 143: ExitCode 143
+  exit 256: ExitCode 256
+  exit 257: ExitCode 257
+  exit -1: ExitCode -1
+  ExitCode while running: InvalidOperationException
+  sleep 30, Kill(): ExitCode -1
+== 4 killing a tree (child: this program, mode 'tree', which starts a grandchild in mode 'sleep 30')
+  Kill(entireProcessTree: False): child exit -1, grandchild sleep alive: True
+  Kill(entireProcessTree: True): child exit -1, grandchild sleep alive: False
+== 5 WaitForExitAsync with a 500 ms token (child: this program, mode 'sleep 30')
+  TaskCanceledException; child HasExited: False
+  after Kill(): HasExited True, ExitCode -1
+== 6 environment and errors (child: this program, mode 'env')
+  LAB_VAR=42 USERPROFILE_set=   (parent has USERPROFILE: True; removed as "userprofile")
+  missing program: System.ComponentModel.Win32Exception (NativeErrorCode 2)

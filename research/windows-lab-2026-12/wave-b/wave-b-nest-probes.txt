@@ -1,0 +1,13 @@
+== probe-blocking
+GET /fast alone (ms): 1.0, 1.0, 0.9, 1.2, 1.4 median 1.0
+GET /fast 30 ms after GET /cpu (ms): 271.0, 270.0, 269.7, 269.2, 269.7 median 269.7
+== probe-scope-cost
+single: median 97.8 us; rounds 125, 98, 90, 86, 98, 109, 94
+scoped: median 164.0 us; rounds 277, 152, 152, 199, 164, 160, 164
+als: median 109.5 us; rounds 113, 125, 98, 129, 110, 94, 94
+ratio scoped/single 1.68, als/single 1.12
+== scopes/probe-cost
+single: median 82.3 us; rounds 141, 82, 78, 102, 86, 82, 78
+scoped: median 148.5 us; rounds 242, 149, 156, 176, 141, 137, 133
+als: median 101.5 us; rounds 153, 98, 102, 102, 86, 110, 98
+ratio scoped/single 1.81; als/single 1.23

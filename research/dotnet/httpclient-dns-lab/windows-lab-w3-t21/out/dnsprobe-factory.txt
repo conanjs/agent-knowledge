@@ -1,0 +1,17 @@
+runtime: .NET 10.0.15 X64 Ubuntu 24.04.5 LTS
+resolv.conf: nameserver 10.203.21.53 | options timeout:30 attempts:1
+proxy env: HTTP_PROXY=(unset) http_proxy=(unset)
+DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=(unset, default 5000)
+SocketsHttpHandler defaults: ConnectTimeout=-00:00:00.0010000 PooledConnectionLifetime=-00:00:00.0010000 PooledConnectionIdleTimeout=00:01:00
+== factory
+factory: primary handler System.Net.Http.SocketsHttpHandler PooledConnectionLifetime=00:00:02
+factory: HandlerLifetime=2 s, client 1 -> server=web1 clientPort=34950; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+factory: DNS now answers 10.203.21.12, 3 s later a new CreateClient -> server=web2 clientPort=51624; dns api.lab.test A=2 AAAA=2 other=0 answered=4 pending=0
+factory: the old client 1 again -> server=web2 clientPort=51638; dns api.lab.test A=3 AAAA=3 other=0 answered=6 pending=0
+factory: servers: server=web1 connections=1 requests=1; server=web2 connections=2 requests=2
+== factory-custom-primary
+factory-custom-primary: primary handler System.Net.Http.SocketsHttpHandler PooledConnectionLifetime=-00:00:00.0010000
+factory-custom-primary: HandlerLifetime=2 s, client 1 -> server=web1 clientPort=54252; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+factory-custom-primary: DNS now answers 10.203.21.12, 3 s later a new CreateClient -> server=web2 clientPort=51650; dns api.lab.test A=2 AAAA=2 other=0 answered=4 pending=0
+factory-custom-primary: the old client 1 again -> server=web1 clientPort=54252; dns api.lab.test A=2 AAAA=2 other=0 answered=4 pending=0
+factory-custom-primary: servers: server=web1 connections=1 requests=2; server=web2 connections=1 requests=1

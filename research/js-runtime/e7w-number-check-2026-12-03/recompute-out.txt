@@ -1,0 +1,462 @@
+
+======== runs.csv timing rows
+timing rows: 87
+first start: 2026-12-03T15:41:24 last start: 2026-12-03T15:50:05 last wall ms: 2052
+latest end (start+wall): 2026-12-03T15:50:07.052000
+all 87: cpu min/max/median: 4.2 15.4 7.9
+  compiler: n=15 min=5.4 max=13.6
+  object: n=18 min=4.3 max=15.4
+  memory: n=24 min=4.2 max=15.4
+  engine: n=30 min=4.4 max=14.3
+exit codes: {('snapshot', '1')}
+ac: {'Online'} plan: {'Performance'}
+distinct scripts: 29
+reps per script all == [1,2,3]: True
+timing-phase headers: 87 waited values: ['1 s']
+
+======== loops-bench
+-- E7w b14 (mask copies)
+  A r1: for (let i ...)=11.8 [TurboFan], for...of=87.0 [TurboFan], forEach=176.0 [Sparkplug], reduce=163.1 [Sparkplug] | ratios fo=7.3729 fe=14.9153 rd=13.8220
+  A r2: for (let i ...)=12.8 [TurboFan], for...of=12.6 [TurboFan], forEach=176.5 [Sparkplug], reduce=164.5 [Sparkplug] | ratios fo=0.9844 fe=13.7891 rd=12.8516
+  A r3: for (let i ...)=14.1 [TurboFan], for...of=181.1 [TurboFan], forEach=172.3 [Sparkplug], reduce=160.6 [Sparkplug] | ratios fo=12.8440 fe=12.2199 rd=11.3901
+  A index loop range: 11.8 .. 14.1
+  A for...of: ms 12.6 .. 181.1; per-run ratio 0.9844 .. 12.8440; range-end ratio 0.8936 .. 15.3475
+  A forEach: ms 172.3 .. 176.5; per-run ratio 12.2199 .. 14.9153; range-end ratio 12.2199 .. 14.9576
+  A reduce: ms 160.6 .. 164.5; per-run ratio 11.3901 .. 13.8220; range-end ratio 11.3901 .. 13.9407
+  A forEach+reduce: ms 160.6 .. 176.5; per-run ratio 11.3901 .. 14.9153; range-end 11.3901 .. 14.9576
+  B r1: for (let i ...)=10.1 [TurboFan], for...of=12.7 [TurboFan], forEach=57.1 [TurboFan], reduce=11.3 [TurboFan] | ratios fo=1.2574 fe=5.6535 rd=1.1188
+  B r2: for (let i ...)=10.1 [TurboFan], for...of=12.7 [TurboFan], forEach=51.9 [TurboFan], reduce=11.1 [TurboFan] | ratios fo=1.2574 fe=5.1386 rd=1.0990
+  B r3: for (let i ...)=9.7 [TurboFan], for...of=12.5 [TurboFan], forEach=49.8 [TurboFan], reduce=10.9 [TurboFan] | ratios fo=1.2887 fe=5.1340 rd=1.1237
+  B index loop range: 9.7 .. 10.1
+  B for...of: ms 12.5 .. 12.7; per-run ratio 1.2574 .. 1.2887; range-end ratio 1.2376 .. 1.3093
+  B forEach: ms 49.8 .. 57.1; per-run ratio 5.1340 .. 5.6535; range-end ratio 4.9307 .. 5.8866
+  B reduce: ms 10.9 .. 11.3; per-run ratio 1.0990 .. 1.1237; range-end ratio 1.0792 .. 1.1649
+  B forEach+reduce: ms 10.9 .. 57.1; per-run ratio 1.0990 .. 5.6535; range-end 1.0792 .. 5.8866
+-- E7w as printed
+  A r1: for (let i ...)=10.3 [Maglev], for...of=186.6 [Ignition], forEach=181.3 [Ignition], reduce=164.6 [Ignition] | ratios fo=18.1165 fe=17.6019 rd=15.9806
+  A r2: for (let i ...)=15.9 [Maglev], for...of=14.4 [Maglev], forEach=178.9 [Ignition], reduce=170.4 [Ignition] | ratios fo=0.9057 fe=11.2516 rd=10.7170
+  A r3: for (let i ...)=11.8 [Maglev], for...of=82.3 [Maglev], forEach=172.0 [Ignition], reduce=161.1 [Ignition] | ratios fo=6.9746 fe=14.5763 rd=13.6525
+  A index loop range: 10.3 .. 15.9
+  A for...of: ms 14.4 .. 186.6; per-run ratio 0.9057 .. 18.1165; range-end ratio 0.9057 .. 18.1165
+  A forEach: ms 172.0 .. 181.3; per-run ratio 11.2516 .. 17.6019; range-end ratio 10.8176 .. 17.6019
+  A reduce: ms 161.1 .. 170.4; per-run ratio 10.7170 .. 15.9806; range-end ratio 10.1321 .. 16.5437
+  A forEach+reduce: ms 161.1 .. 181.3; per-run ratio 10.7170 .. 17.6019; range-end 10.1321 .. 17.6019
+  B r1: for (let i ...)=10.0 [Maglev], for...of=13.7 [Maglev], forEach=51.3 [Maglev], reduce=11.4 [Maglev] | ratios fo=1.3700 fe=5.1300 rd=1.1400
+  B r2: for (let i ...)=9.7 [Maglev], for...of=12.5 [Maglev], forEach=50.0 [Maglev], reduce=11.1 [Maglev] | ratios fo=1.2887 fe=5.1546 rd=1.1443
+  B r3: for (let i ...)=9.6 [Maglev], for...of=13.0 [Maglev], forEach=50.8 [Maglev], reduce=10.7 [Maglev] | ratios fo=1.3542 fe=5.2917 rd=1.1146
+  B index loop range: 9.6 .. 10.0
+  B for...of: ms 12.5 .. 13.7; per-run ratio 1.2887 .. 1.3700; range-end ratio 1.2500 .. 1.4271
+  B forEach: ms 50.0 .. 51.3; per-run ratio 5.1300 .. 5.2917; range-end ratio 5.0000 .. 5.3438
+  B reduce: ms 10.7 .. 11.4; per-run ratio 1.1146 .. 1.1443; range-end ratio 1.0700 .. 1.1875
+  B forEach+reduce: ms 10.7 .. 51.3; per-run ratio 1.1146 .. 5.2917; range-end 1.0700 .. 5.3438
+-- W 24.22.1
+  A r1: for (let i ...)=20.6 [Sparkplug], for...of=203.3 [Sparkplug], forEach=162.1 [Sparkplug], reduce=169.0 [Sparkplug] | ratios fo=9.8689 fe=7.8689 rd=8.2039
+  A r2: for (let i ...)=21.3 [Sparkplug], for...of=204.6 [Sparkplug], forEach=166.7 [Sparkplug], reduce=173.6 [Sparkplug] | ratios fo=9.6056 fe=7.8263 rd=8.1502
+  A r3: for (let i ...)=21.0 [Sparkplug], for...of=206.1 [Sparkplug], forEach=169.3 [Sparkplug], reduce=174.3 [Sparkplug] | ratios fo=9.8143 fe=8.0619 rd=8.3000
+  A index loop range: 20.6 .. 21.3
+  A for...of: ms 203.3 .. 206.1; per-run ratio 9.6056 .. 9.8689; range-end ratio 9.5446 .. 10.0049
+  A forEach: ms 162.1 .. 169.3; per-run ratio 7.8263 .. 8.0619; range-end ratio 7.6103 .. 8.2184
+  A reduce: ms 169.0 .. 174.3; per-run ratio 8.1502 .. 8.3000; range-end ratio 7.9343 .. 8.4612
+  A forEach+reduce: ms 162.1 .. 174.3; per-run ratio 7.8263 .. 8.3000; range-end 7.6103 .. 8.4612
+  B r1: for (let i ...)=11.5 [TurboFan], for...of=19.2 [TurboFan], forEach=41.6 [TurboFan], reduce=12.3 [TurboFan] | ratios fo=1.6696 fe=3.6174 rd=1.0696
+  B r2: for (let i ...)=11.9 [TurboFan], for...of=20.1 [TurboFan], forEach=42.7 [TurboFan], reduce=12.5 [TurboFan] | ratios fo=1.6891 fe=3.5882 rd=1.0504
+  B r3: for (let i ...)=12.0 [TurboFan], for...of=19.9 [TurboFan], forEach=42.9 [TurboFan], reduce=12.7 [TurboFan] | ratios fo=1.6583 fe=3.5750 rd=1.0583
+  B index loop range: 11.5 .. 12.0
+  B for...of: ms 19.2 .. 20.1; per-run ratio 1.6583 .. 1.6891; range-end ratio 1.6000 .. 1.7478
+  B forEach: ms 41.6 .. 42.9; per-run ratio 3.5750 .. 3.6174; range-end ratio 3.4667 .. 3.7304
+  B reduce: ms 12.3 .. 12.7; per-run ratio 1.0504 .. 1.0696; range-end ratio 1.0250 .. 1.1043
+  B forEach+reduce: ms 12.3 .. 42.9; per-run ratio 1.0504 .. 3.6174; range-end 1.0250 .. 3.7304
+
+======== loops-var
+-- E7w b14
+  r1 sum         1000000: for 4.1 fe 43.7 (x10.64) rd 40.6 (x9.89) tiers TurboFan/Sparkplug/Sparkplug
+  r1 sum          100000: for 9.9 fe 50.0 (x5.03) rd 161.8 (x16.29) tiers TurboFan/Maglev/Maglev
+  r1 sum           10000: for 9.4 fe 48.6 (x5.18) rd 10.8 (x1.15) tiers TurboFan/TurboFan/TurboFan
+  r1 sum             100: for 11.7 fe 53.1 (x4.53) rd 12.5 (x1.07) tiers TurboFan/TurboFan/TurboFan
+  r1 odd squares 1000000: for 12.8 fe 45.8 (x3.57) rd 42.6 (x3.33) tiers TurboFan/Ignition/Ignition
+  r1 odd squares  100000: for 14.1 fe 65.3 (x4.64) rd 165.9 (x11.78) tiers TurboFan/Maglev/Maglev
+  r1 odd squares   10000: for 13.4 fe 68.0 (x5.06) rd 13.9 (x1.03) tiers TurboFan/TurboFan/TurboFan
+  r1 odd squares     100: for 15.8 fe 68.7 (x4.35) rd 15.6 (x0.99) tiers TurboFan/TurboFan/TurboFan
+  r2 sum         1000000: for 4.1 fe 44.2 (x10.81) rd 41.5 (x10.14) tiers TurboFan/Sparkplug/Sparkplug
+  r2 sum          100000: for 9.9 fe 50.0 (x5.04) rd 161.1 (x16.22) tiers TurboFan/Maglev/Maglev
+  r2 sum           10000: for 9.7 fe 128.3 (x13.23) rd 10.4 (x1.08) tiers TurboFan/TurboFan/TurboFan
+  r2 sum             100: for 11.7 fe 54.4 (x4.63) rd 12.8 (x1.09) tiers TurboFan/TurboFan/TurboFan
+  r2 odd squares 1000000: for 12.9 fe 45.8 (x3.54) rd 44.2 (x3.41) tiers TurboFan/Ignition/Ignition
+  r2 odd squares  100000: for 14.3 fe 64.9 (x4.53) rd 176.8 (x12.34) tiers TurboFan/Maglev/Maglev
+  r2 odd squares   10000: for 13.6 fe 66.3 (x4.86) rd 13.8 (x1.01) tiers TurboFan/TurboFan/TurboFan
+  r2 odd squares     100: for 16.6 fe 68.5 (x4.13) rd 16.1 (x0.97) tiers TurboFan/TurboFan/TurboFan
+  r3 sum         1000000: for 4.1 fe 42.8 (x10.5) rd 40.3 (x9.87) tiers TurboFan/Sparkplug/Sparkplug
+  r3 sum          100000: for 9.3 fe 47.4 (x5.09) rd 160.9 (x17.3) tiers TurboFan/Maglev/Maglev
+  r3 sum           10000: for 9.4 fe 49.3 (x5.24) rd 10.8 (x1.14) tiers TurboFan/TurboFan/TurboFan
+  r3 sum             100: for 11.8 fe 52.9 (x4.49) rd 12.5 (x1.06) tiers TurboFan/TurboFan/TurboFan
+  r3 odd squares 1000000: for 15.7 fe 78.6 (x5.01) rd 66.7 (x4.26) tiers TurboFan/Ignition/Ignition
+  r3 odd squares  100000: for 13.3 fe 65.2 (x4.91) rd 163.7 (x12.32) tiers TurboFan/Maglev/Maglev
+  r3 odd squares   10000: for 13.6 fe 64.0 (x4.7) rd 13.5 (x0.99) tiers TurboFan/TurboFan/TurboFan
+  r3 odd squares     100: for 16.2 fe 66.8 (x4.13) rd 15.1 (x0.94) tiers TurboFan/TurboFan/TurboFan
+  sum: all-TurboFan rows (n,run-agnostic): [100, 10000]; xfe [4.49, 4.53, 4.63, 5.18, 5.24, 13.23]; xrd [1.06, 1.07, 1.08, 1.09, 1.14, 1.15]
+  sum 100000: tiers [('TurboFan', 'Maglev', 'Maglev')] xrd [16.22, 16.29, 17.3] xfe [5.03, 5.04, 5.09]
+  sum 1e6: tiers [('TurboFan', 'Sparkplug', 'Sparkplug')]
+  sum rows 10000+100: tiers [('TurboFan', 'TurboFan', 'TurboFan')] xfe [4.49, 4.53, 4.63, 5.18, 5.24, 13.23] xrd [1.06, 1.07, 1.08, 1.09, 1.14, 1.15]
+  odd squares: all-TurboFan rows (n,run-agnostic): [100, 10000]; xfe [4.13, 4.13, 4.35, 4.7, 4.86, 5.06]; xrd [0.94, 0.97, 0.99, 0.99, 1.01, 1.03]
+  odd squares 100000: tiers [('TurboFan', 'Maglev', 'Maglev')] xrd [11.78, 12.32, 12.34] xfe [4.53, 4.64, 4.91]
+  odd squares 1e6: tiers [('TurboFan', 'Ignition', 'Ignition')]
+  odd squares rows 10000+100: tiers [('TurboFan', 'TurboFan', 'TurboFan')] xfe [4.13, 4.13, 4.35, 4.7, 4.86, 5.06] xrd [0.94, 0.97, 0.99, 0.99, 1.01, 1.03]
+  tiers by row: [('odd squares', 100, ('TurboFan', 'TurboFan', 'TurboFan')), ('odd squares', 10000, ('TurboFan', 'TurboFan', 'TurboFan')), ('odd squares', 100000, ('TurboFan', 'Maglev', 'Maglev')), ('odd squares', 1000000, ('TurboFan', 'Ignition', 'Ignition')), ('sum', 100, ('TurboFan', 'TurboFan', 'TurboFan')), ('sum', 10000, ('TurboFan', 'TurboFan', 'TurboFan')), ('sum', 100000, ('TurboFan', 'Maglev', 'Maglev')), ('sum', 1000000, ('TurboFan', 'Sparkplug', 'Sparkplug'))]
+-- E7w as printed
+  r1 sum         1000000: for 4.0 fe 43.7 (x10.99) rd 40.6 (x10.23) tiers Maglev/Ignition/Ignition
+  r1 sum          100000: for 10.2 fe 61.7 (x6.07) rd 198.7 (x19.55) tiers Maglev/Ignition/Ignition
+  r1 sum           10000: for 9.5 fe 50.7 (x5.33) rd 11.2 (x1.17) tiers Maglev/Maglev/Maglev
+  r1 sum             100: for 12.0 fe 55.3 (x4.61) rd 12.8 (x1.06) tiers Maglev/Maglev/Maglev
+  r1 odd squares 1000000: for 12.8 fe 46.7 (x3.64) rd 44.1 (x3.43) tiers Maglev/TurboFan/TurboFan
+  r1 odd squares  100000: for 14.3 fe 67.5 (x4.71) rd 168.7 (x11.77) tiers Maglev/Ignition/Ignition
+  r1 odd squares   10000: for 13.1 fe 65.7 (x5.0) rd 13.5 (x1.03) tiers Maglev/Maglev/Maglev
+  r1 odd squares     100: for 16.6 fe 68.7 (x4.15) rd 16.3 (x0.98) tiers Maglev/Maglev/Maglev
+  r2 sum         1000000: for 4.3 fe 43.7 (x10.23) rd 40.8 (x9.53) tiers Maglev/Ignition/Ignition
+  r2 sum          100000: for 9.8 fe 49.5 (x5.03) rd 165.6 (x16.83) tiers Maglev/Ignition/Ignition
+  r2 sum           10000: for 9.7 fe 50.2 (x5.17) rd 10.9 (x1.13) tiers Maglev/Maglev/Maglev
+  r2 sum             100: for 11.6 fe 53.9 (x4.64) rd 12.7 (x1.09) tiers Maglev/Maglev/Maglev
+  r2 odd squares 1000000: for 13.0 fe 46.2 (x3.54) rd 42.5 (x3.26) tiers Maglev/TurboFan/TurboFan
+  r2 odd squares  100000: for 15.5 fe 72.5 (x4.69) rd 194.0 (x12.54) tiers Maglev/Ignition/Ignition
+  r2 odd squares   10000: for 15.4 fe 79.2 (x5.13) rd 17.4 (x1.12) tiers Maglev/Maglev/Maglev
+  r2 odd squares     100: for 32.8 fe 99.4 (x3.03) rd 32.2 (x0.98) tiers Maglev/Maglev/Maglev
+  r3 sum         1000000: for 4.1 fe 42.9 (x10.59) rd 39.9 (x9.84) tiers Maglev/Ignition/Ignition
+  r3 sum          100000: for 9.9 fe 48.4 (x4.9) rd 158.2 (x16.01) tiers Maglev/Ignition/Ignition
+  r3 sum           10000: for 9.3 fe 49.0 (x5.26) rd 10.6 (x1.13) tiers Maglev/Maglev/Maglev
+  r3 sum             100: for 12.0 fe 52.9 (x4.42) rd 12.7 (x1.06) tiers Maglev/Maglev/Maglev
+  r3 odd squares 1000000: for 12.8 fe 44.3 (x3.47) rd 42.5 (x3.33) tiers Maglev/TurboFan/TurboFan
+  r3 odd squares  100000: for 14.0 fe 66.4 (x4.76) rd 167.9 (x12.03) tiers Maglev/Ignition/Ignition
+  r3 odd squares   10000: for 13.1 fe 64.1 (x4.9) rd 13.5 (x1.03) tiers Maglev/Maglev/Maglev
+  r3 odd squares     100: for 16.1 fe 65.2 (x4.04) rd 16.3 (x1.01) tiers Maglev/Maglev/Maglev
+  sum: all-TurboFan rows (n,run-agnostic): []; xfe []; xrd []
+  sum 100000: tiers [('Maglev', 'Ignition', 'Ignition')] xrd [16.01, 16.83, 19.55] xfe [4.9, 5.03, 6.07]
+  sum 1e6: tiers [('Maglev', 'Ignition', 'Ignition')]
+  sum rows 10000+100: tiers [('Maglev', 'Maglev', 'Maglev')] xfe [4.42, 4.61, 4.64, 5.17, 5.26, 5.33] xrd [1.06, 1.06, 1.09, 1.13, 1.13, 1.17]
+  odd squares: all-TurboFan rows (n,run-agnostic): []; xfe []; xrd []
+  odd squares 100000: tiers [('Maglev', 'Ignition', 'Ignition')] xrd [11.77, 12.03, 12.54] xfe [4.69, 4.71, 4.76]
+  odd squares 1e6: tiers [('Maglev', 'TurboFan', 'TurboFan')]
+  odd squares rows 10000+100: tiers [('Maglev', 'Maglev', 'Maglev')] xfe [3.03, 4.04, 4.15, 4.9, 5.0, 5.13] xrd [0.98, 0.98, 1.01, 1.03, 1.03, 1.12]
+  tiers by row: [('odd squares', 100, ('Maglev', 'Maglev', 'Maglev')), ('odd squares', 10000, ('Maglev', 'Maglev', 'Maglev')), ('odd squares', 100000, ('Maglev', 'Ignition', 'Ignition')), ('odd squares', 1000000, ('Maglev', 'TurboFan', 'TurboFan')), ('sum', 100, ('Maglev', 'Maglev', 'Maglev')), ('sum', 10000, ('Maglev', 'Maglev', 'Maglev')), ('sum', 100000, ('Maglev', 'Ignition', 'Ignition')), ('sum', 1000000, ('Maglev', 'Ignition', 'Ignition'))]
+-- W 24.22.1
+  r1 sum         1000000: for 5.5 fe 40.6 (x7.39) rd 43.0 (x7.82) tiers Sparkplug/Sparkplug/Sparkplug
+  r1 sum          100000: for 12.3 fe 50.9 (x4.12) rd 169.1 (x13.7) tiers TurboFan/Maglev/Maglev
+  r1 sum           10000: for 11.1 fe 42.5 (x3.82) rd 12.5 (x1.12) tiers TurboFan/TurboFan/TurboFan
+  r1 sum             100: for 15.0 fe 43.3 (x2.89) rd 14.0 (x0.94) tiers TurboFan/TurboFan/TurboFan
+  r1 odd squares 1000000: for 7.1 fe 40.0 (x5.63) rd 42.9 (x6.02) tiers Sparkplug/Ignition/Ignition
+  r1 odd squares  100000: for 14.7 fe 49.5 (x3.37) rd 181.2 (x12.31) tiers TurboFan/Maglev/Maglev
+  r1 odd squares   10000: for 13.8 fe 22.6 (x1.63) rd 16.4 (x1.18) tiers TurboFan/TurboFan/TurboFan
+  r1 odd squares     100: for 16.8 fe 26.7 (x1.59) rd 18.9 (x1.12) tiers TurboFan/TurboFan/TurboFan
+  r2 sum         1000000: for 5.5 fe 41.2 (x7.46) rd 43.4 (x7.85) tiers Sparkplug/Sparkplug/Sparkplug
+  r2 sum          100000: for 12.6 fe 51.4 (x4.09) rd 172.1 (x13.7) tiers TurboFan/Maglev/Maglev
+  r2 sum           10000: for 11.6 fe 42.0 (x3.62) rd 12.2 (x1.05) tiers TurboFan/TurboFan/TurboFan
+  r2 sum             100: for 14.1 fe 44.3 (x3.14) rd 14.3 (x1.01) tiers TurboFan/TurboFan/TurboFan
+  r2 odd squares 1000000: for 7.3 fe 39.6 (x5.42) rd 43.9 (x6.01) tiers Sparkplug/Ignition/Ignition
+  r2 odd squares  100000: for 14.4 fe 48.5 (x3.36) rd 173.6 (x12.01) tiers TurboFan/Maglev/Maglev
+  r2 odd squares   10000: for 13.3 fe 22.6 (x1.71) rd 16.1 (x1.21) tiers TurboFan/TurboFan/TurboFan
+  r2 odd squares     100: for 16.9 fe 26.7 (x1.58) rd 18.8 (x1.11) tiers TurboFan/TurboFan/TurboFan
+  r3 sum         1000000: for 5.5 fe 41.6 (x7.55) rd 43.6 (x7.92) tiers Sparkplug/Sparkplug/Sparkplug
+  r3 sum          100000: for 12.2 fe 51.1 (x4.17) rd 170.1 (x13.9) tiers TurboFan/Maglev/Maglev
+  r3 sum           10000: for 11.2 fe 42.1 (x3.74) rd 11.9 (x1.06) tiers TurboFan/TurboFan/TurboFan
+  r3 sum             100: for 14.6 fe 44.8 (x3.06) rd 14.5 (x0.99) tiers TurboFan/TurboFan/TurboFan
+  r3 odd squares 1000000: for 7.1 fe 37.7 (x5.34) rd 42.0 (x5.95) tiers Sparkplug/Ignition/Ignition
+  r3 odd squares  100000: for 14.4 fe 48.6 (x3.37) rd 171.6 (x11.9) tiers TurboFan/Maglev/Maglev
+  r3 odd squares   10000: for 13.7 fe 22.5 (x1.64) rd 16.2 (x1.18) tiers TurboFan/TurboFan/TurboFan
+  r3 odd squares     100: for 16.7 fe 26.7 (x1.6) rd 18.8 (x1.12) tiers TurboFan/TurboFan/TurboFan
+  sum: all-TurboFan rows (n,run-agnostic): [100, 10000]; xfe [2.89, 3.06, 3.14, 3.62, 3.74, 3.82]; xrd [0.94, 0.99, 1.01, 1.05, 1.06, 1.12]
+  sum 100000: tiers [('TurboFan', 'Maglev', 'Maglev')] xrd [13.7, 13.7, 13.9] xfe [4.09, 4.12, 4.17]
+  sum 1e6: tiers [('Sparkplug', 'Sparkplug', 'Sparkplug')]
+  sum rows 10000+100: tiers [('TurboFan', 'TurboFan', 'TurboFan')] xfe [2.89, 3.06, 3.14, 3.62, 3.74, 3.82] xrd [0.94, 0.99, 1.01, 1.05, 1.06, 1.12]
+  odd squares: all-TurboFan rows (n,run-agnostic): [100, 10000]; xfe [1.58, 1.59, 1.6, 1.63, 1.64, 1.71]; xrd [1.11, 1.12, 1.12, 1.18, 1.18, 1.21]
+  odd squares 100000: tiers [('TurboFan', 'Maglev', 'Maglev')] xrd [11.9, 12.01, 12.31] xfe [3.36, 3.37, 3.37]
+  odd squares 1e6: tiers [('Sparkplug', 'Ignition', 'Ignition')]
+  odd squares rows 10000+100: tiers [('TurboFan', 'TurboFan', 'TurboFan')] xfe [1.58, 1.59, 1.6, 1.63, 1.64, 1.71] xrd [1.11, 1.12, 1.12, 1.18, 1.18, 1.21]
+  tiers by row: [('odd squares', 100, ('TurboFan', 'TurboFan', 'TurboFan')), ('odd squares', 10000, ('TurboFan', 'TurboFan', 'TurboFan')), ('odd squares', 100000, ('TurboFan', 'Maglev', 'Maglev')), ('odd squares', 1000000, ('Sparkplug', 'Ignition', 'Ignition')), ('sum', 100, ('TurboFan', 'TurboFan', 'TurboFan')), ('sum', 10000, ('TurboFan', 'TurboFan', 'TurboFan')), ('sum', 100000, ('TurboFan', 'Maglev', 'Maglev')), ('sum', 1000000, ('Sparkplug', 'Sparkplug', 'Sparkplug'))]
+
+======== warmup
+-- E7w
+  r1 for      1:12 2:10 3:10 4:10 5:10 6:12 7:10 8:10 9:10 10:9 11:11 12:10 13:10 14:10 15:10 16:10 17:10 18:10 19:10 20:10 21:18 22:9 23:10 24:10 25:9
+  r1 forEach  1:83 2:51 3:49 4:50 5:50 6:49 7:51 8:49 9:50 10:49 11:50 12:52 13:50 14:50 15:50 16:53 17:57 18:49 19:51 20:50 21:53 22:50 23:55 24:51 25:48
+  r1 reduce   1:171 2:159 3:163 4:162 5:163 6:160 7:171 8:169 9:117 10:11 11:11 12:13 13:11 14:11 15:11 16:11 17:11 18:11 19:11 20:11 21:11 22:11 23:11 24:10 25:11
+  r1 reduce rounds1-8 159..171 round9 117 rounds10+ 10..13; forEach r1 83 rounds2+ 48..57 sorted2+ [48, 49, 49, 49, 49, 49, 50, 50, 50, 50, 50, 50, 50, 50, 50, 51, 51, 51, 51, 52, 53, 53, 55, 57]; for 9..18 sorted [9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 12, 12, 18]
+  r2 for      1:11 2:10 3:10 4:10 5:10 6:10 7:10 8:10 9:10 10:10 11:10 12:10 13:10 14:10 15:10 16:10 17:10 18:10 19:10 20:10 21:10 22:10 23:9 24:9 25:9
+  r2 forEach  1:88 2:50 3:62 4:49 5:49 6:51 7:50 8:50 9:50 10:49 11:50 12:50 13:50 14:50 15:50 16:50 17:50 18:51 19:50 20:50 21:50 22:47 23:51 24:50 25:55
+  r2 reduce   1:162 2:163 3:168 4:161 5:156 6:161 7:161 8:160 9:117 10:10 11:11 12:11 13:11 14:11 15:11 16:11 17:11 18:11 19:11 20:11 21:11 22:11 23:11 24:11 25:11
+  r2 reduce rounds1-8 156..168 round9 117 rounds10+ 10..11; forEach r1 88 rounds2+ 47..62 sorted2+ [47, 49, 49, 49, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 51, 51, 51, 55, 62]; for 9..11 sorted [9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11]
+  r3 for      1:11 2:10 3:10 4:10 5:10 6:10 7:12 8:10 9:10 10:10 11:9 12:10 13:9 14:10 15:9 16:9 17:9 18:9 19:10 20:9 21:10 22:9 23:9 24:10 25:9
+  r3 forEach  1:81 2:49 3:50 4:50 5:49 6:52 7:46 8:49 9:50 10:49 11:49 12:49 13:49 14:50 15:49 16:49 17:49 18:49 19:50 20:50 21:56 22:49 23:50 24:54 25:51
+  r3 reduce   1:153 2:158 3:159 4:160 5:159 6:158 7:154 8:162 9:115 10:11 11:11 12:11 13:11 14:11 15:11 16:11 17:11 18:11 19:11 20:11 21:11 22:11 23:11 24:10 25:11
+  r3 reduce rounds1-8 153..162 round9 115 rounds10+ 10..11; forEach r1 81 rounds2+ 46..56 sorted2+ [46, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 50, 50, 50, 50, 50, 50, 50, 51, 52, 54, 56]; for 9..12 sorted [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 11, 12]
+-- W 24.22.1
+  r1 for      1:13 2:12 3:13 4:12 5:12 6:12 7:12 8:12 9:11 10:12 11:12 12:12 13:12 14:11 15:11 16:12 17:12 18:12 19:16 20:12 21:12 22:11 23:12 24:11 25:12
+  r1 forEach  1:87 2:51 3:51 4:50 5:51 6:46 7:42 8:41 9:40 10:41 11:42 12:42 13:42 14:42 15:42 16:42 17:42 18:42 19:45 20:42 21:42 22:43 23:44 24:41 25:42
+  r1 reduce   1:169 2:179 3:171 4:168 5:168 6:96 7:15 8:11 9:12 10:15 11:20 12:12 13:16 14:12 15:12 16:12 17:12 18:15 19:14 20:12 21:12 22:12 23:11 24:12 25:12
+  r1 reduce rounds1-8 11..179 round9 12 rounds10+ 11..20; forEach r1 87 rounds2+ 40..51 sorted2+ [40, 41, 41, 41, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 43, 44, 45, 46, 50, 51, 51, 51]; for 11..16 sorted [11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 13, 16]
+  r2 for      1:13 2:11 3:13 4:12 5:11 6:12 7:14 8:11 9:11 10:11 11:11 12:11 13:12 14:12 15:12 16:12 17:12 18:12 19:12 20:12 21:12 22:12 23:12 24:12 25:12
+  r2 forEach  1:82 2:49 3:51 4:51 5:49 6:46 7:43 8:43 9:40 10:43 11:40 12:42 13:42 14:43 15:42 16:42 17:42 18:42 19:43 20:42 21:42 22:42 23:42 24:42 25:42
+  r2 reduce   1:175 2:166 3:174 4:168 5:164 6:97 7:12 8:11 9:11 10:11 11:12 12:15 13:12 14:12 15:12 16:12 17:12 18:12 19:12 20:12 21:12 22:12 23:12 24:12 25:13
+  r2 reduce rounds1-8 11..175 round9 11 rounds10+ 11..15; forEach r1 82 rounds2+ 40..51 sorted2+ [40, 40, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 43, 43, 43, 43, 43, 46, 49, 49, 51, 51]; for 11..14 sorted [11, 11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 13, 14]
+  r3 for      1:13 2:12 3:14 4:13 5:12 6:12 7:12 8:12 9:12 10:11 11:12 12:12 13:12 14:11 15:12 16:12 17:12 18:11 19:12 20:12 21:12 22:12 23:12 24:12 25:13
+  r3 forEach  1:77 2:50 3:53 4:52 5:51 6:48 7:42 8:42 9:42 10:42 11:42 12:42 13:42 14:42 15:42 16:42 17:42 18:42 19:42 20:42 21:42 22:42 23:42 24:42 25:42
+  r3 reduce   1:163 2:171 3:178 4:170 5:164 6:102 7:12 8:12 9:12 10:15 11:12 12:12 13:14 14:12 15:12 16:12 17:12 18:13 19:12 20:12 21:12 22:12 23:12 24:12 25:12
+  r3 reduce rounds1-8 12..178 round9 12 rounds10+ 12..15; forEach r1 77 rounds2+ 42..53 sorted2+ [42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 42, 48, 50, 51, 52, 53]; for 11..14 sorted [11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 13, 13, 13, 14]
+
+======== dicttime
+  E7w: fast [0.47, 0.47, 0.47] dict [1.92, 1.87, 1.8]; per-run ratio ['4.0851', '3.9787', '3.8298']; range-end 3.8298 .. 4.0851
+  W 24.22.1: fast [0.5, 0.54, 0.97] dict [6.71, 6.82, 6.58]; per-run ratio ['13.4200', '12.6296', '6.7835']; range-end 6.7835 .. 13.6400
+
+======== concat
+  E7w r1: [(100000, 5.1), (200000, 4.6), (400000, 4.4), (800000, 4.6), (1600000, 5.3)]
+  E7w r2: [(100000, 6.0), (200000, 5.4), (400000, 4.9), (800000, 5.2), (1600000, 5.5)]
+  E7w r3: [(100000, 5.0), (200000, 4.7), (400000, 4.7), (800000, 4.9), (1600000, 5.3)]
+  E7w: all ns/char 4.4 .. 6.0
+  W 24.22.1 r1: [(100000, 14.0), (200000, 23.2), (400000, 25.1), (800000, 24.2), (1600000, 17.2)]
+  W 24.22.1 r2: [(100000, 16.9), (200000, 21.1), (400000, 21.4), (800000, 21.3), (1600000, 13.3)]
+  W 24.22.1 r3: [(100000, 15.4), (200000, 24.2), (400000, 26.5), (800000, 27.1), (1600000, 18.0)]
+  W 24.22.1: all ns/char 13.3 .. 27.1
+
+======== concat-var
+  E7w r1: flatten {100000: 4.9, 1600000: 5.2, 3200000: 31.0, 6400000: 42.2, 12800000: 47.7}; read {5000: 299.7, 10000: 485.0, 20000: 910.4, 40000: 2031.9}
+  E7w r2: flatten {100000: 5.2, 1600000: 5.2, 3200000: 28.9, 6400000: 41.6, 12800000: 47.6}; read {5000: 341.9, 10000: 557.7, 20000: 872.6, 40000: 2063.8}
+  E7w r3: flatten {100000: 5.3, 1600000: 5.3, 3200000: 28.6, 6400000: 41.1, 12800000: 48.2}; read {5000: 394.6, 10000: 500.9, 20000: 916.1, 40000: 1991.2}
+  E7w flatten n=100000: 4.9 .. 5.3
+  E7w flatten n=1600000: 5.2 .. 5.3
+  E7w flatten n=3200000: 28.6 .. 31.0
+  E7w flatten n=6400000: 41.1 .. 42.2
+  E7w flatten n=12800000: 47.6 .. 48.2
+  E7w flatten 100k..1.6M combined: 4.9 .. 5.3
+  E7w 12.8M/100k per run: ['9.7347', '9.1538', '9.0943']; range-end 8.9811 .. 9.8367
+  E7w read n=5000: 299.7 .. 394.6
+  E7w read n=10000: 485.0 .. 557.7
+  E7w read n=20000: 872.6 .. 916.1
+  E7w read n=40000: 1991.2 .. 2063.8
+  E7w r1 read doubling ratios: ['1.618', '1.877', '2.232']
+  E7w r2 read doubling ratios: ['1.631', '1.565', '2.365']
+  E7w r3 read doubling ratios: ['1.269', '1.829', '2.174']
+  W 24.22.1 r1: flatten {100000: 14.2, 1600000: 24.5, 3200000: 61.4, 6400000: 70.5, 12800000: 69.8}; read {5000: 400.0, 10000: 584.3, 20000: 1035.2, 40000: 2029.2}
+  W 24.22.1 r2: flatten {100000: 17.3, 1600000: 23.7, 3200000: 60.9, 6400000: 75.0, 12800000: 74.2}; read {5000: 441.6, 10000: 585.6, 20000: 1073.0, 40000: 2492.9}
+  W 24.22.1 r3: flatten {100000: 15.7, 1600000: 27.1, 3200000: 57.9, 6400000: 68.1, 12800000: 69.4}; read {5000: 363.7, 10000: 536.8, 20000: 957.5, 40000: 1998.4}
+  W 24.22.1 flatten n=100000: 14.2 .. 17.3
+  W 24.22.1 flatten n=1600000: 23.7 .. 27.1
+  W 24.22.1 flatten n=3200000: 57.9 .. 61.4
+  W 24.22.1 flatten n=6400000: 68.1 .. 75.0
+  W 24.22.1 flatten n=12800000: 69.4 .. 74.2
+  W 24.22.1 flatten 100k..1.6M combined: 14.2 .. 27.1
+  W 24.22.1 12.8M/100k per run: ['4.9155', '4.2890', '4.4204']; range-end 4.0116 .. 5.2254
+  W 24.22.1 read n=5000: 363.7 .. 441.6
+  W 24.22.1 read n=10000: 536.8 .. 585.6
+  W 24.22.1 read n=20000: 957.5 .. 1073.0
+  W 24.22.1 read n=40000: 1998.4 .. 2492.9
+  W 24.22.1 r1 read doubling ratios: ['1.461', '1.772', '1.960']
+  W 24.22.1 r2 read doubling ratios: ['1.326', '1.832', '2.323']
+  W 24.22.1 r3 read doubling ratios: ['1.476', '1.784', '2.087']
+
+======== proxytime
+  E7w: {'plain': [0.48, 0.49, 0.49], 'getter': [0.86, 0.78, 0.8], 'proxy, no traps': [16.93, 16.98, 16.5], 'proxy, get trap': [27.19, 29.04, 25.9]}
+  E7w getter/plain per run ['1.7917', '1.5918', '1.6327']; range-end 1.5918 .. 1.7917
+  E7w proxy, no traps/plain per run ['35.2708', '34.6531', '33.6735']; range-end 33.6735 .. 35.3750
+  E7w proxy, get trap/plain per run ['56.6458', '59.2653', '52.8571']; range-end 52.8571 .. 60.5000
+  W 24.22.1: {'plain': [0.56, 0.53, 0.54], 'getter': [0.55, 0.53, 0.53], 'proxy, no traps': [16.48, 17.1, 16.67], 'proxy, get trap': [27.22, 27.41, 27.44]}
+  W 24.22.1 getter/plain per run ['0.9821', '1.0000', '0.9815']; range-end 0.9464 .. 1.0377
+  W 24.22.1 proxy, no traps/plain per run ['29.4286', '32.2642', '30.8704']; range-end 29.4286 .. 32.2642
+  W 24.22.1 proxy, get trap/plain per run ['48.6071', '51.7170', '50.8148']; range-end 48.6071 .. 51.7736
+
+======== holey
+  E7w r1: kinds: packed holey? false | holey holey? true | new Array(N) holey? true
+  E7w r2: kinds: packed holey? false | holey holey? true | new Array(N) holey? true
+  E7w r3: kinds: packed holey? false | holey holey? true | new Array(N) holey? true
+  E7w: packed 0.68 .. 0.79; holey 0.8 .. 0.92; holey/packed per round ['1.3529', '1.1594', '1.1579', '1.1216', '1.2714', '1.1299', '1.1600', '1.1519', '1.1644']
+  E7w: % slower per round ['35.29', '15.94', '15.79', '12.16', '27.14', '12.99', '16.00', '15.19', '16.44']; min 12.16 max 35.29; >25%: 2 of 9
+  W 24.22.1 r1: kinds: packed holey? false | holey holey? true | new Array(N) holey? true
+  W 24.22.1 r2: kinds: packed holey? false | holey holey? true | new Array(N) holey? true
+  W 24.22.1 r3: kinds: packed holey? false | holey holey? true | new Array(N) holey? true
+  W 24.22.1: packed 0.92 .. 1.06; holey 0.97 .. 1.11; holey/packed per round ['0.9327', '1.0521', '1.0101', '0.9340', '1.0198', '1.0291', '1.1196', '1.0515', '1.0882']
+  W 24.22.1: % slower per round ['-6.73', '5.21', '1.01', '-6.60', '1.98', '2.91', '11.96', '5.15', '8.82']; min -6.73 max 11.96; >25%: 0 of 9
+
+======== prealloc
+  E7w: push [3.9, 4.19, 4.55] newArray [1.72, 1.45, 1.45]; per-run ['2.2674', '2.8897', '3.1379']; range-end 2.2674 .. 3.1379
+  W 24.22.1: push [12.23, 11.6, 11.58] newArray [3.07, 2.47, 2.61]; per-run ['3.9837', '4.6964', '4.4368']; range-end 3.7720 .. 4.9514
+
+======== gc-trace
+  E7w r1: MC lines 1, scavenges before 9, pause 3.13, pooled-spelling True, one-space-before-(average mu True; kind Mark-Compact
+  E7w r2: MC lines 1, scavenges before 9, pause 2.07, pooled-spelling True, one-space-before-(average mu True; kind Mark-Compact
+  E7w r3: MC lines 1, scavenges before 9, pause 2.19, pooled-spelling True, one-space-before-(average mu True; kind Mark-Compact
+  W 24.22.1 r1: MC lines 1, scavenges before 10, pause 2.07, pooled-spelling False, one-space-before-(average mu False; kind Mark-Compact
+  W 24.22.1 r2: MC lines 1, scavenges before 10, pause 2.42, pooled-spelling False, one-space-before-(average mu False; kind Mark-Compact
+  W 24.22.1 r3: MC lines 1, scavenges before 10, pause 2.04, pooled-spelling False, one-space-before-(average mu False; kind Mark-Compact
+
+======== gc-major
+  E7w r1: Incremental Mark-Compact pause 35.38 steps 10
+  E7w r2: Incremental Mark-Compact pause 24.26 steps 7
+  E7w r3: Incremental Mark-Compact pause 20.59 steps 9
+  W 24.22.1 r1: Mark-Compact pause 33.74 steps 9
+  W 24.22.1 r2: Mark-Compact pause 24.79 steps 7
+  W 24.22.1 r3: Mark-Compact pause 22.29 steps 9
+
+======== pretenure-count
+  E7w r1: default (pretenuring on)           last object already in the old generation in 10 of 10 runs | --no-allocation-site-pretenuring   last object already in the old generation in 0 of 10 runs
+  E7w r2: default (pretenuring on)           last object already in the old generation in 10 of 10 runs | --no-allocation-site-pretenuring   last object already in the old generation in 0 of 10 runs
+  E7w r3: default (pretenuring on)           last object already in the old generation in 10 of 10 runs | --no-allocation-site-pretenuring   last object already in the old generation in 0 of 10 runs
+
+======== lazy-timing
+  E7w ('1% called', 'declarations', '(default)'): [25.1, 25.7, 24.6] -> 24.6 .. 25.7
+  E7w ('1% called', 'declarations', '--no-lazy'): [41.7, 39.5, 38.7] -> 38.7 .. 41.7
+  E7w ('1% called', 'parenthesized', '(default)'): [57.8, 59.8, 56.9] -> 56.9 .. 59.8
+  E7w ('1% called', 'parenthesized', '--max-lazy'): [29.9, 31.2, 29.5] -> 29.5 .. 31.2
+  E7w ('all called', 'declarations', '(default)'): [79.2, 78.7, 78.2] -> 78.2 .. 79.2
+  E7w ('all called', 'declarations', '--no-lazy'): [60.3, 62.7, 59.2] -> 59.2 .. 62.7
+  E7w ('all called', 'parenthesized', '(default)'): [61.1, 61.5, 59.9] -> 59.9 .. 61.5
+  E7w ('all called', 'parenthesized', '--max-lazy'): [82.5, 84.6, 80.0] -> 80.0 .. 84.6
+  E7w 1%: paren/decl per run ['2.3028', '2.3268', '2.3130']; range-end 2.2140 .. 2.4309
+  E7w all: paren/decl per run ['0.7715', '0.7814', '0.7660']; faster % ['22.85', '21.86', '23.40']; range-end 0.7563 .. 0.7864
+  W 24.22.1 ('1% called', 'declarations', '(default)'): [35.1, 36.8, 35.9] -> 35.1 .. 36.8
+  W 24.22.1 ('1% called', 'declarations', '--no-lazy'): [49.7, 49.3, 49.5] -> 49.3 .. 49.7
+  W 24.22.1 ('1% called', 'parenthesized', '(default)'): [75.5, 76.0, 77.1] -> 75.5 .. 77.1
+  W 24.22.1 ('1% called', 'parenthesized', '--max-lazy'): [39.7, 40.0, 40.6] -> 39.7 .. 40.6
+  W 24.22.1 ('all called', 'declarations', '(default)'): [110.0, 112.7, 112.6] -> 110.0 .. 112.7
+  W 24.22.1 ('all called', 'declarations', '--no-lazy'): [78.3, 80.0, 77.7] -> 77.7 .. 80.0
+  W 24.22.1 ('all called', 'parenthesized', '(default)'): [79.8, 81.5, 80.5] -> 79.8 .. 81.5
+  W 24.22.1 ('all called', 'parenthesized', '--max-lazy'): [113.8, 116.5, 114.2] -> 113.8 .. 116.5
+  W 24.22.1 1%: paren/decl per run ['2.1510', '2.0652', '2.1476']; range-end 2.0516 .. 2.1966
+  W 24.22.1 all: paren/decl per run ['0.7255', '0.7232', '0.7149']; faster % ['27.45', '27.68', '28.51']; range-end 0.7081 .. 0.7409
+
+======== code-cache
+  E7w r1 lines: ['same source, same flags:   cachedDataRejected=false (cache 2032992 bytes)', 'one character changed:     cachedDataRejected=false (same length)', 'one character added:       cachedDataRejected=true', 'run with --no-lazy:        cachedDataRejected=true', 'cache made before running: cachedDataRejected=false (cache 366464 bytes)']
+  E7w r2 lines: ['same source, same flags:   cachedDataRejected=false (cache 2032992 bytes)', 'one character changed:     cachedDataRejected=false (same length)', 'one character added:       cachedDataRejected=true', 'run with --no-lazy:        cachedDataRejected=true', 'cache made before running: cachedDataRejected=false (cache 366464 bytes)']
+  E7w r3 lines: ['same source, same flags:   cachedDataRejected=false (cache 2032992 bytes)', 'one character changed:     cachedDataRejected=false (same length)', 'one character added:       cachedDataRejected=true', 'run with --no-lazy:        cachedDataRejected=true', 'cache made before running: cachedDataRejected=false (cache 366464 bytes)']
+  E7w no cache: [78.7, 80.9, 77.7] -> 77.7 .. 80.9
+  E7w cache made before running: [53.3, 53.7, 51.1] -> 51.1 .. 53.7
+  E7w cache made after running: [4.4, 4.6, 4.3] -> 4.3 .. 4.6
+  E7w before/none per run ['0.6773', '0.6638', '0.6577']; none/after per run ['17.8864', '17.5870', '18.0698']
+  W 24.22.1 r1 lines: ['same source, same flags:   cachedDataRejected=false (cache 2516608 bytes)', 'one character changed:     cachedDataRejected=false (same length)', 'one character added:       cachedDataRejected=true', 'run with --no-lazy:        cachedDataRejected=true', 'cache made before running: cachedDataRejected=false (cache 396608 bytes)']
+  W 24.22.1 r2 lines: ['same source, same flags:   cachedDataRejected=false (cache 2516608 bytes)', 'one character changed:     cachedDataRejected=false (same length)', 'one character added:       cachedDataRejected=true', 'run with --no-lazy:        cachedDataRejected=true', 'cache made before running: cachedDataRejected=false (cache 396608 bytes)']
+  W 24.22.1 r3 lines: ['same source, same flags:   cachedDataRejected=false (cache 2516608 bytes)', 'one character changed:     cachedDataRejected=false (same length)', 'one character added:       cachedDataRejected=true', 'run with --no-lazy:        cachedDataRejected=true', 'cache made before running: cachedDataRejected=false (cache 396608 bytes)']
+  W 24.22.1 no cache: [108.5, 113.8, 112.1] -> 108.5 .. 113.8
+  W 24.22.1 cache made before running: [73.7, 76.4, 76.4] -> 73.7 .. 76.4
+  W 24.22.1 cache made after running: [6.1, 6.6, 6.4] -> 6.1 .. 6.6
+  W 24.22.1 before/none per run ['0.6793', '0.6714', '0.6815']; none/after per run ['17.7869', '17.2424', '17.5156']
+
+======== compile-cache
+  E7w no compile cache: [80.3, 80.4, 79.8] -> 79.8 .. 80.4
+  E7w empty cache each time: [86.4, 84.6, 82.7] -> 82.7 .. 86.4
+  E7w cache already filled: [57.4, 53.9, 53.1] -> 53.1 .. 57.4
+  E7w filled faster than none per run %: ['28.518', '32.960', '33.459']; range-end 28.070 .. 33.955
+  E7w empty slower than none per run: [True, True, True]
+  W 24.22.1 no compile cache: [109.9, 112.2, 112.4] -> 109.9 .. 112.4
+  W 24.22.1 empty cache each time: [114.3, 116.9, 119.9] -> 114.3 .. 119.9
+  W 24.22.1 cache already filled: [76.8, 81.1, 77.6] -> 76.8 .. 81.1
+  W 24.22.1 filled faster than none per run %: ['30.118', '27.718', '30.961']; range-end 26.206 .. 31.673
+  W 24.22.1 empty slower than none per run: [True, True, True]
+
+======== forced-gc
+  E7w: 5 MiB: [3.3, 2.7, 3.1] -> 2.7 .. 3.3; 26 MiB: [20.6, 20.6, 19.8] -> 19.8 .. 20.6; 76 MiB: [56.1, 57.0, 52.1] -> 52.1 .. 57.0
+  W 24.22.1: 9 MiB: [3.1, 2.9, 3.1] -> 2.9 .. 3.1; 52 MiB: [13.7, 15.8, 14.4] -> 13.7 .. 15.8; 152 MiB: [38.3, 38.8, 37.9] -> 37.9 .. 38.8
+
+======== snapshot
+  r1: exit 1; has ERR_NOT_BUILDING_SNAPSHOT True; msg True; frame True; cmdfail True; snapshot-blob+build-snapshot True
+  r2: exit 1; has ERR_NOT_BUILDING_SNAPSHOT True; msg True; frame True; cmdfail True; snapshot-blob+build-snapshot True
+  r3: exit 1; has ERR_NOT_BUILDING_SNAPSHOT True; msg True; frame True; cmdfail True; snapshot-blob+build-snapshot True
+
+======== E7w vs W ms (range ends), lazy/code-cache/compile-cache
+  lazy ('1% called', 'declarations', '(default)'): E7w 24.6..25.7 W 35.1..36.8 -> 0.6685 .. 0.7322
+  lazy ('1% called', 'declarations', '--no-lazy'): E7w 38.7..41.7 W 49.3..49.7 -> 0.7787 .. 0.8458
+  lazy ('1% called', 'parenthesized', '(default)'): E7w 56.9..59.8 W 75.5..77.1 -> 0.7380 .. 0.7921
+  lazy ('1% called', 'parenthesized', '--max-lazy'): E7w 29.5..31.2 W 39.7..40.6 -> 0.7266 .. 0.7859
+  lazy ('all called', 'declarations', '(default)'): E7w 78.2..79.2 W 110.0..112.7 -> 0.6939 .. 0.7200
+  lazy ('all called', 'declarations', '--no-lazy'): E7w 59.2..62.7 W 77.7..80.0 -> 0.7400 .. 0.8069
+  lazy ('all called', 'parenthesized', '(default)'): E7w 59.9..61.5 W 79.8..81.5 -> 0.7350 .. 0.7707
+  lazy ('all called', 'parenthesized', '--max-lazy'): E7w 80.0..84.6 W 113.8..116.5 -> 0.6867 .. 0.7434
+  code-cache no cache: E7w 77.7..80.9 W 108.5..113.8 -> 0.6828 .. 0.7456
+  code-cache cache made before running: E7w 51.1..53.7 W 73.7..76.4 -> 0.6688 .. 0.7286
+  code-cache cache made after running: E7w 4.3..4.6 W 6.1..6.6 -> 0.6515 .. 0.7541
+  compile-cache no compile cache: E7w 79.8..80.4 W 109.9..112.4 -> 0.7100 .. 0.7316
+  compile-cache empty cache each time: E7w 82.7..86.4 W 114.3..119.9 -> 0.6897 .. 0.7559
+  compile-cache cache already filled: E7w 53.1..57.4 W 76.8..81.1 -> 0.6547 .. 0.7474
+  overall range-end ratio min 0.6515 max 0.8458
+  lazy-timing only: min 0.6685 max 0.8458
+  lazy-timing, only the 5 rows quoted: min 0.6685 max 0.7921
+
+======== mega-timing
+  E7w: 1: [11.8, 12.1, 11.8] -> 11.8 .. 12.1; 4: [83.2, 81.0, 75.4] -> 75.4 .. 83.2; 8: [87.6, 88.3, 86.5] -> 86.5 .. 88.3
+  E7w 8/1 per run ['7.4237', '7.2975', '7.3305']; range-end 7.1488 .. 7.4831
+  W 24.22.1: 1: [13.6, 14.6, 14.0] -> 13.6 .. 14.6; 4: [79.3, 79.7, 82.8] -> 79.3 .. 82.8; 8: [100.0, 100.5, 98.1] -> 98.1 .. 100.5
+  W 24.22.1 8/1 per run ['7.3529', '6.8836', '7.0071']; range-end 6.7192 .. 7.3897
+
+======== deopt-cost (overflow.sh timing)
+  E7w: clean [0.8, 0.75, 0.76] mixed [3.32, 3.23, 3.26]; per run ['4.1500', '4.3067', '4.2895']; range-end 4.0375 .. 4.4267
+  W 24.22.1: clean [0.98, 1.04, 1.81] mixed [3.85, 3.29, 3.18]; per run ['3.9286', '3.1635', '1.7569']; range-end 1.7569 .. 3.9286
+
+======== evalcost-timing
+  E7w r1: plain 0.5 withEval 19.9 printed scavenges 518; Scavenge lines raw 542, in .txt 0; TurboFan= ['false', 'false']
+  E7w r2: plain 1.1 withEval 19.5 printed scavenges 540; Scavenge lines raw 542, in .txt 1; TurboFan= ['false', 'false']
+  E7w r3: plain 1.0 withEval 19.7 printed scavenges 540; Scavenge lines raw 542, in .txt 1; TurboFan= ['false', 'false']
+  E7w: per run ['39.8000', '17.7273', '19.7000']; range-end 17.7273 .. 39.8000
+  W 24.22.1 r1: plain 2.1 withEval 28.9 printed scavenges 1061; Scavenge lines raw 1084, in .txt 0; TurboFan= ['true', 'true']
+  W 24.22.1 r2: plain 2.4 withEval 28.4 printed scavenges 1061; Scavenge lines raw 1084, in .txt 0; TurboFan= ['true', 'true']
+  W 24.22.1 r3: plain 1.7 withEval 27.2 printed scavenges 1061; Scavenge lines raw 1084, in .txt 0; TurboFan= ['true', 'true']
+  W 24.22.1: per run ['13.7619', '11.8333', '16.0000']; range-end 11.3333 .. 17.0000
+
+======== access
+  E7w: {'plain': [3.7, 3.7, 3.5], 'class': [3.8, 3.7, 3.6], 'lit': [138.1, 135.7, 134.0], 'proxy': [266.7, 269.1, 264.9]}; TurboFan= ['false']
+  E7w lit/class per run ['36.3421', '36.6757', '37.2222']; range-end 35.2632 .. 38.3611
+  E7w proxy/plain per run ['72.0811', '72.7297', '75.6857']; range-end 71.5946 .. 76.8857
+  W 24.22.1: {'plain': [4.1, 3.9, 4.1], 'class': [3.7, 3.9, 4.1], 'lit': [182.6, 180.5, 183.6], 'proxy': [252.9, 253.6, 254.8]}; TurboFan= ['true']
+  W 24.22.1 lit/class per run ['49.3514', '46.2821', '44.7805']; range-end 44.0244 .. 49.6216
+  W 24.22.1 proxy/plain per run ['61.6829', '65.0256', '62.1463']; range-end 61.6829 .. 65.3333
+
+======== loops (engine)
+  E7w: {'for': [5.0, 5.1, 4.8], 'forof': [6.3, 6.3, 6.0], 'forEach': [25.3, 25.3, 24.6], 'forin': [306.2, 297.2, 297.3]}; TurboFan= ['false']
+  E7w forin/for per run ['61.2400', '58.2745', '61.9375']; range-end 58.2745 .. 63.7917
+  E7w forEach/for per run ['5.0600', '4.9608', '5.1250']; range-end 4.8235 .. 5.2708
+  W 24.22.1: {'for': [5.8, 5.9, 5.7], 'forof': [9.3, 9.7, 9.8], 'forEach': [25.4, 25.6, 25.6], 'forin': [284.7, 281.9, 276.5]}; TurboFan= ['true']
+  W 24.22.1 forin/for per run ['49.0862', '47.7797', '48.5088']; range-end 46.8644 .. 49.9474
+  W 24.22.1 forEach/for per run ['4.3793', '4.3390', '4.4912']; range-end 4.3051 .. 4.4912
+
+======== protect
+  E7w none: prot [('true', 'true', 'true'), ('true', 'true', 'true'), ('true', 'true', 'true')]; spread [2.3, 2.5, 2.3] map [99.3, 100.1, 98.1] slice [2.6, 2.5, 2.5]
+  E7w species: prot [('false', 'true', 'true'), ('false', 'true', 'true'), ('false', 'true', 'true')]; spread [2.3, 2.3, 2.4] map [493.4, 479.4, 473.5] slice [492.2, 453.9, 473.5]
+  E7w iterator: prot [('true', 'false', 'true'), ('true', 'false', 'true'), ('true', 'false', 'true')]; spread [270.0, 265.8, 261.6] map [97.8, 98.3, 97.8] slice [3.7, 3.5, 3.2]
+  E7w elements: prot [('true', 'true', 'false'), ('true', 'true', 'false'), ('true', 'true', 'false')]; spread [268.5, 265.4, 261.9] map [1159.4, 1135.7, 1139.0] slice [3.1, 3.3, 3.1]
+  E7w species slice / none slice per run (same r) ['189.3077', '181.5600', '189.4000']; range-end 174.5769 .. 196.8800
+  E7w elements slice / none slice per run ['1.1923', '1.3200', '1.2400']; range-end 1.1923 .. 1.3200
+  W 24.22.1 none: prot [('true', 'true', 'true'), ('true', 'true', 'true'), ('true', 'true', 'true')]; spread [6.7, 6.8, 6.7] map [103.5, 106.8, 106.3] slice [6.7, 6.7, 6.9]
+  W 24.22.1 species: prot [('false', 'true', 'true'), ('false', 'true', 'true'), ('false', 'true', 'true')]; spread [6.3, 6.4, 6.5] map [637.2, 642.6, 635.1] slice [599.9, 601.3, 593.3]
+  W 24.22.1 iterator: prot [('true', 'false', 'true'), ('true', 'false', 'true'), ('true', 'false', 'true')]; spread [272.4, 270.7, 278.7] map [102.1, 104.5, 101.1] slice [6.3, 6.0, 6.7]
+  W 24.22.1 elements: prot [('true', 'true', 'false'), ('true', 'true', 'false'), ('true', 'true', 'false')]; spread [271.3, 274.0, 275.1] map [1546.5, 1547.5, 1542.8] slice [1485.2, 1502.0, 1490.4]
+  W 24.22.1 species slice / none slice per run (same r) ['89.5373', '89.7463', '85.9855']; range-end 85.9855 .. 89.7463
+  W 24.22.1 elements slice / none slice per run ['221.6716', '224.1791', '216.0000']; range-end 215.2464 .. 224.1791
+
+======== setproto
+  E7w: {'viaClass': [2.5, 2.6, 2.4], 'viaLiteral': [108.2, 102.1, 100.7], 'viaCreate': [3.4, 3.4, 3.2], 'viaSetPrototypeOf': [109.8, 109.7, 107.8]}; share ['true']
+  E7w literal/create per run ['31.8235', '30.0294', '31.4688']; range-end 29.6176 .. 33.8125
+  W 24.22.1: {'viaClass': [3.9, 3.8, 3.5], 'viaLiteral': [157.4, 156.0, 156.8], 'viaCreate': [6.5, 11.3, 11.5], 'viaSetPrototypeOf': [169.1, 165.0, 165.3]}; share ['true']
+  W 24.22.1 literal/create per run ['24.2154', '13.8053', '13.6348']; range-end 13.5652 .. 24.2154
+
+======== E7w vs W, run by run (same run number) and range ends
+  access proxy: E7w [266.7, 269.1, 264.9] W [252.9, 253.6, 254.8]; per run ['1.0546', '1.0611', '1.0396']; range-end 1.0396 .. 1.0641
+  access class getter: E7w [3.8, 3.7, 3.6] W [3.7, 3.9, 4.1]; per run ['1.0270', '0.9487', '0.8780']; range-end 0.8780 .. 1.0270
+  access plain: E7w [3.7, 3.7, 3.5] W [4.1, 3.9, 4.1]; per run ['0.9024', '0.9487', '0.8537']; range-end 0.8537 .. 0.9487
+  access literal getter: E7w [138.1, 135.7, 134.0] W [182.6, 180.5, 183.6]; per run ['0.7563', '0.7518', '0.7298']; range-end 0.7298 .. 0.7651
+  loops forin: E7w [306.2, 297.2, 297.3] W [284.7, 281.9, 276.5]; per run ['1.0755', '1.0543', '1.0752']; range-end 1.0439 .. 1.1074
+  loops forEach: E7w [25.3, 25.3, 24.6] W [25.4, 25.6, 25.6]; per run ['0.9961', '0.9883', '0.9609']; range-end 0.9609 .. 0.9961
+  loops for: E7w [5.0, 5.1, 4.8] W [5.8, 5.9, 5.7]; per run ['0.8621', '0.8644', '0.8421']; range-end 0.8136 .. 0.8947
+  loops forof: E7w [6.3, 6.3, 6.0] W [9.3, 9.7, 9.8]; per run ['0.6774', '0.6495', '0.6122']; range-end 0.6122 .. 0.6774
+  mega 1: E7w [11.8, 12.1, 11.8] W [13.6, 14.6, 14.0]; per run ['0.8676', '0.8288', '0.8429']; range-end 0.8082 .. 0.8897
+  mega 4: E7w [83.2, 81.0, 75.4] W [79.3, 79.7, 82.8]; per run ['1.0492', '1.0163', '0.9106']; range-end 0.9106 .. 1.0492
+  mega 8: E7w [87.6, 88.3, 86.5] W [100.0, 100.5, 98.1]; per run ['0.8760', '0.8786', '0.8818']; range-end 0.8607 .. 0.9001
+  overflow clean: E7w [0.8, 0.75, 0.76] W [0.98, 1.04, 1.81]; per run ['0.8163', '0.7212', '0.4199']; range-end 0.4144 .. 0.8163
+  overflow mixed: E7w [3.32, 3.23, 3.26] W [3.85, 3.29, 3.18]; per run ['0.8623', '0.9818', '1.0252']; range-end 0.8390 .. 1.0440
+  protect none spread: E7w [2.3, 2.5, 2.3] W [6.7, 6.8, 6.7]; per run ['0.3433', '0.3676', '0.3433']; range-end 0.3382 .. 0.3731
+  protect none map: E7w [99.3, 100.1, 98.1] W [103.5, 106.8, 106.3]; per run ['0.9594', '0.9373', '0.9229']; range-end 0.9185 .. 0.9671
+  protect none slice: E7w [2.6, 2.5, 2.5] W [6.7, 6.7, 6.9]; per run ['0.3881', '0.3731', '0.3623']; range-end 0.3623 .. 0.3881
+  protect species spread: E7w [2.3, 2.3, 2.4] W [6.3, 6.4, 6.5]; per run ['0.3651', '0.3594', '0.3692']; range-end 0.3538 .. 0.3810
+  protect species map: E7w [493.4, 479.4, 473.5] W [637.2, 642.6, 635.1]; per run ['0.7743', '0.7460', '0.7456']; range-end 0.7369 .. 0.7769
+  protect species slice: E7w [492.2, 453.9, 473.5] W [599.9, 601.3, 593.3]; per run ['0.8205', '0.7549', '0.7981']; range-end 0.7549 .. 0.8296
+  protect iterator spread: E7w [270.0, 265.8, 261.6] W [272.4, 270.7, 278.7]; per run ['0.9912', '0.9819', '0.9386']; range-end 0.9386 .. 0.9974
+  protect iterator map: E7w [97.8, 98.3, 97.8] W [102.1, 104.5, 101.1]; per run ['0.9579', '0.9407', '0.9674']; range-end 0.9359 .. 0.9723
+  protect iterator slice: E7w [3.7, 3.5, 3.2] W [6.3, 6.0, 6.7]; per run ['0.5873', '0.5833', '0.4776']; range-end 0.4776 .. 0.6167
+  protect elements spread: E7w [268.5, 265.4, 261.9] W [271.3, 274.0, 275.1]; per run ['0.9897', '0.9686', '0.9520']; range-end 0.9520 .. 0.9897
+  protect elements map: E7w [1159.4, 1135.7, 1139.0] W [1546.5, 1547.5, 1542.8]; per run ['0.7497', '0.7339', '0.7383']; range-end 0.7339 .. 0.7515
+  protect elements slice: E7w [3.1, 3.3, 3.1] W [1485.2, 1502.0, 1490.4]; per run ['0.0021', '0.0022', '0.0021']; range-end 0.0021 .. 0.0022
+  setproto viaClass: E7w [2.5, 2.6, 2.4] W [3.9, 3.8, 3.5]; per run ['0.6410', '0.6842', '0.6857']; range-end 0.6154 .. 0.7429
+  setproto viaLiteral: E7w [108.2, 102.1, 100.7] W [157.4, 156.0, 156.8]; per run ['0.6874', '0.6545', '0.6422']; range-end 0.6398 .. 0.6936
+  setproto viaCreate: E7w [3.4, 3.4, 3.2] W [6.5, 11.3, 11.5]; per run ['0.5231', '0.3009', '0.2783']; range-end 0.2783 .. 0.5231
+  setproto viaSetPrototypeOf: E7w [109.8, 109.7, 107.8] W [169.1, 165.0, 165.3]; per run ['0.6493', '0.6648', '0.6521']; range-end 0.6375 .. 0.6655

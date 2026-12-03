@@ -7,7 +7,7 @@ last-updated: 2026-12-03
 
 # Java for service engineers
 
-Start with the [decision map](decision-map.md) to pick a question, or [run the lab](service-lab.md) to see the outputs first. Docs target Java 21 without preview features and keep three kinds of evidence apart: what the specification promises, what HotSpot did in a measured run, and what PostgreSQL did. No framework, ORM or specific company system is assumed. To move a service to Java 25, read [upgrading from JDK 21 to JDK 25](upgrading-21-to-25.md).
+Start with the [decision map](decision-map.md) to pick a question, or [run the lab](service-lab.md) to see the outputs first. Docs target Java 21 without preview features and keep three kinds of evidence apart: what the specification promises, what HotSpot did in a measured run, and what PostgreSQL did. No framework, ORM or specific company system is assumed. To move a service to Java 25, follow the [upgrade checklist](upgrade-service-jdk-21-to-25.md) and look up options and changes in [JDK 25 launch options](jdk-25-launch-options.md) and [JDK 21 to 25 behaviour changes](jdk-21-to-25-behaviour-changes.md); the evidence behind all three is in [upgrading from JDK 21 to JDK 25](upgrading-21-to-25.md).
 
 ## Docs
 | Doc | Type | Summary | Status |
@@ -23,6 +23,9 @@ Start with the [decision map](decision-map.md) to pick a question, or [run the l
 | [jdbc-transactions-and-paging.md](jdbc-transactions-and-paging.md) | deep-dive | One connection per transaction, racing inserts, retry by SQLSTATE, microsecond keyset tokens, fetch-size cursors observed on the server. | verified |
 | [service-lab.md](service-lab.md) | how-to | Run every Java and JDBC check on Java 21 and PostgreSQL 18 in throwaway containers, plus the JMH benchmark. | verified |
 | [upgrading-21-to-25.md](upgrading-21-to-25.md) | deep-dive | Moving a service from JDK 21 to JDK 25, run side by side on Windows and in Linux containers: launch options that stop the JVM, the Security Manager and removed methods, new Unsafe, JNI and time-zone warnings, silent changes (executors, sockets, files, zones, locales, `jstat`, JFR), annotation processing, preview class files, CDS and AOT caches, `jlink`, and final 25 features. | verified |
+| [upgrade-service-jdk-21-to-25.md](upgrade-service-jdk-21-to-25.md) | how-to | The JDK 21 to 25 move in seven steps: scan with the JDK 21 tools, remove the options that stop JDK 25, switch the runtime with `--release 21` class files, read the new warnings, re-test the silent changes, rebuild CDS archives, preview code and the AOT cache, switch the build JDK; with checks, troubleshooting by error message, and rollback. | verified |
+| [jdk-25-launch-options.md](jdk-25-launch-options.md) | reference | What Temurin 21.0.13.1 and 25.0.5.1 do with 31 `java` option sets (stop, warn, ignore, new in 25, unchanged), plus the options and properties that switch one behaviour: Unsafe and native access, read-only files, time-zone mapping, CDS, AOT cache, compact headers, JFR. | verified |
+| [jdk-21-to-25-behaviour-changes.md](jdk-21-to-25-behaviour-changes.md) | reference | Lookup tables of what changes on JDK 25 without an option: calls that throw, three new warnings, silent result changes, build changes, collectors and `jlink`, final 25 features, what stayed the same, Windows vs Linux, JDK 21 update backports, and one measured run of start-up time and heap. | verified |
 
 ## References
 - [JDK 21 Documentation](https://docs.oracle.com/en/java/javase/21/) — Oracle, Java SE 21. Backs: version and scope.

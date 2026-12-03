@@ -324,34 +324,11 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Write knowledge/go/tooling/integration-test-coverage.md (how-to). Gap: Today one row in go-command-and-build-reference.md mentions GOCOVERDIR. Teams that test the real binary (CLI or e2e tests) need the three-step flow: go build -cover with -coverpkg, run with GOCOVERDIR, then go tool covdata percent/textfmt/merge. They also need the trap that data is lost on unrecovered panics and fatal signals. Next: Read go.dev/doc/build-cover and go help testflag/buildflag. Lab in golang:1.27.4: build a two-package CLI with -cover and -coverpkg, run it 3 times with different flags into one GOCOVERDIR, check that one covmeta and 3 covcounters files exist, then run covdata percent, textfmt into go tool cover -func, and merge two directories. Show that a run ending in panic writes no counters, that os.Exit(1) does write them, and that GOCOVERDIR unset prints a warning. Sources opened in the 2026-12-02 topic survey: https://go.dev/doc/build-cover
 - from: 2026-12-02
 
-### T-172 NestJS docs: run the rest of @nestjs/locks and @nestjs/outbox in the reliability lab
-- status: open
-- next: Extend research/nestjs/reliability-lab-2026-12-03 (two instances, shared PostgreSQL and Redis, counts not timings): @WithoutOverlapping(), a fenced write that checks LocksContext.fencingToken after a lease is lost, the outbox local transport with @OnOutboxMessage(), and retry and dead-letter handling; add the results to knowledge/nestjs/concurrency/choosing-a-concurrency-guard.md and replicas-and-scheduled-jobs.md without erasing (the T-73 run of 2026-12-03 covered locks, idempotency and outbox publish only)
-- from: 2026-12-03
-
-### T-178 Java: synthesize the JDK 21 to 25 upgrade deep dive into typed docs
-- status: open
-- next: Synthesize knowledge/java/upgrading-21-to-25.md (deep-dive/v1) per frameworks/knowledge/schemas/_system.md: for example a reference for the launch-option table and a how-to checklist for the upgrade; record synthesized-into in the deep dive
-- from: 2026-12-03
-
-### T-183 dotnet: HttpClient slow-DNS run in a Windows container, after reinstalling Docker Desktop for all users
-- status: waiting
-- next: Deferred by V on 2026-12-03 until V is at the machine: the all-users Docker Desktop installer needs an elevation (UAC) prompt, per docs.docker.com/desktop/setup/install/windows-install/. When V is ready: save the image list and check volumes, uninstall the per-user Docker Desktop (destroys local images and volumes), install for all users (V clicks UAC and Docker's licence), re-pull the lab images, switch to Windows containers, build research/dotnet/httpclient-dns-lab/src on a .NET 10 Windows image with dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, update How it works 14-15 and the learning-path row, switch back to Linux containers
-- waiting-on: V at the machine (UAC for the all-users installer)
-- from: 2026-12-03
-- updated: 2026-12-03
-
 ### T-184 EF Core on PostgreSQL: recheck the concurrent Migrate() race after an upstream fix
 - status: waiting
 - priority: low
 - next: When npgsql/efcore.pg#4163 or dotnet/efcore#39868 merges, or 11.0.1 ships, rerun research/dotnet/efcore-lab/postgres/npgsql11/run.sh with the fixed version (3 lock-race runs) and update the #4162 rows in knowledge/ef-core/applying-migrations.md; kill-lock.sh, startup-migrate and the idempotent-script checks were not rerun on 11.0.0
 - waiting-on: npgsql/efcore.pg#4163, dotnet/efcore#39868 or Npgsql EF 11.0.1
-- from: 2026-12-03
-
-### T-185 dotnet processes doc: Windows run of proc.cs (arguments and redirection)
-- status: open
-- priority: low
-- next: On Windows 11 native, run research/dotnet/processes-2026-12-03/proc.cs's argument-quoting and redirection sections (the doc knowledge/dotnet/io/processes-and-signals.md documents signals and exit codes for macOS and Linux only); add the Windows rows and outputs next to the Unix ones
 - from: 2026-12-03
 
 ### T-186 Python on Windows: explain the build differences behind max(), str.count and s += p
@@ -367,11 +344,12 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-03
 
 ### T-188 JS/V8: settle the rest of the pointer-compression gap (T-152 follow-up)
-- status: waiting
+- status: open
 - priority: low
-- next: With V's approval: install perf in Ubuntu WSL (V runs the apt command; the agent install was blocked) to cut timer skid in the 28-41% cage-base shares, and/or fetch a same-compiler build pair to split the remaining 60-71% between compression and GCC 15.1.0 vs 12.2.1
-- waiting-on: V
+- next: perf installed in Ubuntu-24.04 WSL on 2026-12-03 at V's request (linux-tools-generic 6.8.0-151, perf 6.8.12, D:\Company\labs-windows\round-1203\w9-t188\perf-install.log); perf_event_paranoid is 2, user-only sampling with --user-callchains -g works without changing it. Next, alone on a quiet machine: perf record -e cycles:u the T-152 prototype cases on the pointer-compression and plain builds to cut timer skid in the 28-41% cage-base shares; optionally a same-compiler build pair to split the remaining 60-71% between compression and GCC 15.1.0 vs 12.2.1
+- waiting-on: 
 - from: 2026-12-03 · T-152, 2026-12-03
+- updated: 2026-12-03
 
 ### T-189 Chrome on Windows: why hidden Maglev code runs about twice as slow (T-153 follow-up)
 - status: open
@@ -386,7 +364,7 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-168 Event-loop blocking: the cases left on Windows (windowed browsers, HTTPS/gzip/large bodies, traces)
 - status: open
-- next: WebKit on Windows done 2026-12-03 (Playwright 1.61.1, build 2311; RESULTS.md section 9) and PR #56's Windows numbers corrected against the raw archives. Bare-metal Linux dropped by V on 2026-12-03: Linux runs use the machines and containers already here (WSL 2, Docker Desktop). Left on Windows: windowed Chrome, Edge and Firefox; HTTPS, gzip, 50 MB/s, 1 GiB and trace cases; a trace or profile for the six unexplained WebKit results (gzip ~13 s stall, text() 5x macOS, blob() 234-261 ms, MessageChannel 11-12x fewer messages, rAF 60 Hz on a 144 Hz display, HTTPS ~100 MB/s)
+- next: Runners ready (phase 0 merged 2026-12-03, 36fef3b; smoke runs only). V deferred the measurement (about 120 min). Run alone on a quiet machine, windowed parts first while the screen is attended (about 55 min: w-browser, w-dl, webkit-trace), the rest can run unattended (about 60 min): pwsh -NoProfile -File research/javascript/event-loop-blocking/windows/pass-t168b.ps1 -Part w-browser,w-dl,webkit-trace,extra-chromium,extra-firefox,dl-extra,traces,server-native,server-container,server-gctrace,cleanup. Re-pull node:24.22.1-bookworm-slim, oven/bun:1.4.5, denoland/deno:alpine-2.9.8 and the tc image first if T-183's Docker reinstall removed them. Then write the results beside the macOS ones in windows/RESULTS.md and knowledge/js-runtime/event-loop-blocking/ (the macOS session stays out of those docs until the PR)
 - from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-106 on its branch)
 - updated: 2026-12-03
 
@@ -396,7 +374,8 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-108 on its branch)
 - updated: 2026-12-03
 
-### T-170 validate-knowledge crashes on native Windows (run-code-harness.mjs URL pathname)
+### T-195 dotnet processes doc: Windows signal counterparts (PosixSignalRegistration, console control events)
 - status: open
-- next: Reproduce on Windows: node frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs fails at frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs:183 (a URL pathname used as a file path, likely /C:/...); fix with fileURLToPath and add a scenario; reported by the Windows session on 2026-12-03
-- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-109 on its branch)
+- priority: low
+- next: Port research/dotnet/processes-2026-12-03/sig.cs to Windows 11 native: register PosixSignalRegistration for SIGINT, SIGQUIT and SIGTERM, raise CTRL_C_EVENT/CTRL_BREAK_EVENT/CTRL_CLOSE_EVENT to a child (GenerateConsoleCtrlEvent, a new process group), record which handlers run and the exit codes, and add the Windows rows to knowledge/dotnet/io/processes-and-signals.md (its applies-to says signals in your own process are Unix only, Windows not run)
+- from: 2026-12-03 · 2026-12-03 · T-185 follow-up

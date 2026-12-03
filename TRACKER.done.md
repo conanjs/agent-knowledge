@@ -4,6 +4,39 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-183 dotnet: HttpClient slow-DNS run in a Windows container, after reinstalling Docker Desktop for all users
+- status: done
+- next: Deferred by V on 2026-12-03 until V is at the machine: the all-users Docker Desktop installer needs an elevation (UAC) prompt, per docs.docker.com/desktop/setup/install/windows-install/. When V is ready: save the image list and check volumes, uninstall the per-user Docker Desktop (destroys local images and volumes), install for all users (V clicks UAC and Docker's licence), re-pull the lab images, switch to Windows containers, build research/dotnet/httpclient-dns-lab/src on a .NET 10 Windows image with dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, update How it works 14-15 and the learning-path row, switch back to Linux containers
+- waiting-on: V at the machine (UAC for the all-users installer)
+- from: 2026-12-03
+- updated: 2026-12-03
+- closed: 2026-12-03 · Done 2026-12-03 (7c71c63): Docker Desktop 4.96.3 reinstalled for all users (--always-run-service, V clicked UAC, logged out and accepted the licence); the DNS probe ran twice in Windows containers (aspnet:10.0.12-nanoserver-ltsc2025, Hyper-V isolation) on a nat network with disable_gatewaydns and --dns at dnsd: every outcome matches native Windows, no AAAA queries in the container (link-local IPv6 only); httpclient-and-ihttpclientfactory.md How it works 14-15 (Verified 139 -> 148) and the learning-path row updated. Not run: Docker's gateway resolver, process isolation, Server Core
+
+### T-172 NestJS docs: run the rest of @nestjs/locks and @nestjs/outbox in the reliability lab
+- status: done
+- next: Extend research/nestjs/reliability-lab-2026-12-03 (two instances, shared PostgreSQL and Redis, counts not timings): @WithoutOverlapping(), a fenced write that checks LocksContext.fencingToken after a lease is lost, the outbox local transport with @OnOutboxMessage(), and retry and dead-letter handling; add the results to knowledge/nestjs/concurrency/choosing-a-concurrency-guard.md and replicas-and-scheduled-jobs.md without erasing (the T-73 run of 2026-12-03 covered locks, idempotency and outbox publish only)
+- from: 2026-12-03
+- closed: 2026-12-03 · Ran on 2026-12-03 (b9db736), two runs each, counts only, local images: @WithoutOverlapping with a shared store 4 runs of 38 calls (max 1 at once; in-memory store 7-8, max 2); a frozen holder's unfenced write restored in_stock 12, the fenced write was refused (affected 0), signal.throwIfAborted stopped it with LockLostError; outbox local transport 40 of 40 per consumer, exhausted after 5 attempts, NonRetryable and retryIf rejected at attempt 1, a topic with no handler dead-lettered (outbox.md says retried). choosing-a-concurrency-guard.md (Verified 60 -> 78) and replicas-and-scheduled-jobs.md (48 -> 58)
+
+### T-185 dotnet processes doc: Windows run of proc.cs (arguments and redirection)
+- status: done
+- priority: low
+- next: On Windows 11 native, run research/dotnet/processes-2026-12-03/proc.cs's argument-quoting and redirection sections (the doc knowledge/dotnet/io/processes-and-signals.md documents signals and exit codes for macOS and Linux only); add the Windows rows and outputs next to the Unix ones
+- from: 2026-12-03
+- closed: 2026-12-03 · Ran on 2026-12-03 (7321a8c) natively on Windows 11 with .NET 10.0.401, three byte-identical outputs: ArgumentList quoting via one command line, cmd.exe expands %OS% and runs x&echo; stderr pipe 4096 bytes (a 4097-byte write blocks a sequential read); ExitCode 256/257/-1 kept in full; Kill() = TerminateProcess -1, entireProcessTree kills the grandchild; Environment keys case-insensitive. processes-and-signals.md gained Windows rows and a three-column output table (Verified 117 -> 178). Not run on Windows: the signal, pipe-size and .NET 11 programs
+
+### T-178 Java: synthesize the JDK 21 to 25 upgrade deep dive into typed docs
+- status: done
+- next: Synthesize knowledge/java/upgrading-21-to-25.md (deep-dive/v1) per frameworks/knowledge/schemas/_system.md: for example a reference for the launch-option table and a how-to checklist for the upgrade; record synthesized-into in the deep dive
+- from: 2026-12-03
+- closed: 2026-12-03 · Synthesized on 2026-12-03 (b1d31e5) into java/upgrade-service-jdk-21-to-25.md (how-to, 61 claims), java/jdk-25-launch-options.md (reference, 46) and java/jdk-21-to-25-behaviour-changes.md (reference, 108); synthesized-into recorded in the deep dive, decision-map row 12 added; gaps kept in the deep dive only: no fix for the three-letter time-zone warning, JDK 21 result for Thread.suspend() only
+
+### T-170 validate-knowledge crashes on native Windows (run-code-harness.mjs URL pathname)
+- status: done
+- next: Reproduce on Windows: node frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs fails at frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs:183 (a URL pathname used as a file path, likely /C:/...); fix with fileURLToPath and add a scenario; reported by the Windows session on 2026-12-03
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-109 on its branch)
+- closed: 2026-12-03 · Fixed on the 2026-12-03 Windows round branch by 2ae4bd4 (run-code-harness.mjs compares realpaths through fileURLToPath); after merging main (98f1bff), node frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs ran natively on Windows 11 from Git Bash: PASS, 727 docs, 5 warnings
+
 ### T-153 Chrome background tabs: keep the Windows runner and extend the cases
 - status: done
 - priority: low
@@ -425,6 +458,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: G5 and the F10 lint.go, from the PR #51 review.
 - from: 2026-12-03
 - closed: 2026-12-03 · Committed the first Go lab under research/go/lab-2026-11/ (programs, scripts, outputs; 13 [^lab] footnotes point there). F10: the original file re-run 2026-12-03 with the same image digest and tools gives 4 issues by default and 6 with uniq-by-line false; both staticcheck findings sit on the ineffassign line
+
 ### T-171 Event-loop blocking: WebKit over HTTPS and a 1 GiB WebKit download
 - status: done
 - next: WebKit can trust the lab certificate only through the macOS keychain or Playwright's blanket ignoreHTTPSErrors (ruled out); with V's OK to add the throwaway cert to a test keychain, run download-browser/pass-extra-webkit.sh with --https for arrayBuffer and reader-discard 256M, plus the 1 GiB browser-saved download, then add the values to downloads-and-the-main-thread-deep-dive.md

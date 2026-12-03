@@ -1,0 +1,31 @@
+const same = (label, a, b) => console.log(label.padEnd(62), 'same map:', %HaveSameMap(a, b));
+const fast = (label, o) => console.log(label.padEnd(62), 'fast:', %HasFastProperties(o));
+const make = () => ({ x: 1, y: 2 });
+same('two objects from the same literal site', make(), make());
+same('{x, y} literals at two different sites', { x: 1, y: 2 }, { x: 3, y: 4 });
+same('{x, y} against {y, x}', { x: 1, y: 2 }, { y: 2, x: 1 });
+const src = { x: 1, y: 2 };
+same('{ ...src } against src', { ...src }, src);
+same('Object.assign({}, src) against src', Object.assign({}, src), src);
+same('structuredClone(src) against src', structuredClone(src), src);
+same('JSON.parse(JSON.stringify(src)) against src', JSON.parse(JSON.stringify(src)), src);
+same('{ ...src, z: 3 } against { x, y, z } literal', { ...src, z: 3 }, { x: 1, y: 2, z: 3 });
+class A { x = 1; y = 2; }
+class B { constructor() { this.x = 1; this.y = 2; } }
+same('class with field declarations: two instances', new A(), new A());
+same('class A (fields) against class B (constructor) instance', new A(), new B());
+const p = { x: 1, y: 2 }; const q = { x: 1, y: 2 };
+Object.setPrototypeOf(q, { greet() {} });
+same('Object.setPrototypeOf on one of two twins', p, q);
+const r = Object.create(null); r.x = 1;
+fast('Object.create(null), then r.x = 1', r);
+const proto = { m() {} }; const kid1 = Object.create(proto); kid1.x = 1;
+proto.extra = 1;                    fast('a prototype after adding a property to it', proto);
+const gs = { _v: 1, get v() { return this._v; }, set v(x) { this._v = x; } };
+fast('object literal with a getter and a setter', gs);
+const dp = { a: 1 }; Object.defineProperty(dp, 'b', { value: 2, writable: false, enumerable: false });
+fast('Object.defineProperty(o, "b", non-writable, non-enumerable)', dp);
+const dp2 = { a: 1, b: 2 }; Object.defineProperty(dp2, 'a', { get() { return 1; } });
+fast('Object.defineProperty turns existing data property a into a getter', dp2);
+const fr = Object.freeze({ a: 1, b: 2 }); fast('Object.freeze({a, b})', fr);
+same('Object.freeze changes the map', Object.freeze({ a: 1, b: 2 }), { a: 1, b: 2 });

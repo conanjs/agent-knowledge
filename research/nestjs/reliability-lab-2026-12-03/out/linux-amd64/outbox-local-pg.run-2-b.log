@@ -1,0 +1,28 @@
+[Nest] 1  - 12/03/2026, 2:19:22 PM     LOG [NestFactory] Starting Nest application...
+[Nest] 1  - 12/03/2026, 2:19:23 PM     LOG [InstanceLoader] TypeOrmModule dependencies initialized +388ms
+[Nest] 1  - 12/03/2026, 2:19:23 PM     LOG [InstanceLoader] RedisModule dependencies initialized +0ms
+[Nest] 1  - 12/03/2026, 2:19:23 PM     LOG [InstanceLoader] DiscoveryModule dependencies initialized +0ms
+[Nest] 1  - 12/03/2026, 2:19:23 PM     LOG [InstanceLoader] OutboxModule dependencies initialized +1ms
+[Nest] 1  - 12/03/2026, 2:19:23 PM     LOG [InstanceLoader] TypeOrmCoreModule dependencies initialized +39ms
+[Nest] 1  - 12/03/2026, 2:19:23 PM     LOG [InstanceLoader] AppModule dependencies initialized +0ms
+[Nest] 1  - 12/03/2026, 2:19:23 PM     LOG [InstanceLoader] OutboxLocalLabModule dependencies initialized +0ms
+[Nest] 1  - 12/03/2026, 2:19:23 PM     LOG [RoutesResolver] LocalController {/outbox-local}: +58ms
+[Nest] 1  - 12/03/2026, 2:19:23 PM     LOG [RouterExplorer] Mapped {/outbox-local/messages, POST} route +5ms
+[Nest] 1  - 12/03/2026, 2:19:23 PM     LOG [RouterExplorer] Mapped {/outbox-local/requeue, POST} route +1ms
+[Nest] 1  - 12/03/2026, 2:19:23 PM     LOG [RouterExplorer] Mapped {/outbox-local/stats, GET} route +0ms
+[Nest] 1  - 12/03/2026, 2:19:23 PM     LOG [OutboxModule] OutboxStorage: PostgresOutboxStore
+[Nest] 1  - 12/03/2026, 2:19:23 PM     LOG [NestApplication] Nest application successfully started +11ms
+instance=b feature=outbox-local store=pg listening
+[Nest] 1  - 12/03/2026, 2:20:22 PM    WARN [OutboxRelay] Retrying local.always 01a23c47-1af9-7016-a3dc-11e36f31766a in 406ms (attempt 1 of 5 failed): Error: transient: local.always fails until it is fixed
+[Nest] 1  - 12/03/2026, 2:20:22 PM    WARN [OutboxRelay] Dead-lettered local.retryif 01a23c47-1b03-711c-92aa-261e7cb751a6 after 1 attempt(s) (rejected): Error: permanent: retry.retryIf returns false for this error
+[Nest] 1  - 12/03/2026, 2:20:22 PM    WARN [OutboxRelay] Retrying local.partial-permanent 01a23c47-1b03-711d-ad0c-c69ed9aa1616 in 438ms (attempt 1 of 5 failed): AggregateError: 2 handlers failed for "local.partial-permanent" [NonRetryableMessageError: lab-pp-permanent: retrying cannot help; Error: transient: lab-pp-transient fails on attempt 1]
+[Nest] 1  - 12/03/2026, 2:20:23 PM    WARN [OutboxRelay] Retrying local.always 01a23c47-1af9-7016-a3dc-11e36f31766a in 952ms (attempt 2 of 5 failed): Error: transient: local.always fails until it is fixed
+[Nest] 1  - 12/03/2026, 2:20:23 PM    WARN [OutboxRelay] Dead-lettered local.partial-permanent 01a23c47-1b03-711d-ad0c-c69ed9aa1616 after 2 attempt(s) (rejected): NonRetryableMessageError: lab-pp-permanent: retrying cannot help
+[Nest] 1  - 12/03/2026, 2:20:23 PM    WARN [OutboxRelay] Retrying local.flaky 01a23c47-1b78-7175-b9b5-62e4abd90417 in 527ms (attempt 2 of 5 failed): Error: transient: local.flaky fails on attempt 2
+[Nest] 1  - 12/03/2026, 2:20:24 PM    WARN [OutboxRelay] Retrying local.nohandler 01a23c47-1b82-73b1-a23b-dcf261d7bd84 in 1483ms (attempt 3 of 5 failed): OutboxNoHandlerError: No @OnOutboxMessage handler for topic "local.nohandler"
+[Nest] 1  - 12/03/2026, 2:20:24 PM    WARN [OutboxRelay] Retrying local.always 01a23c47-1af9-7016-a3dc-11e36f31766a in 1832ms (attempt 3 of 5 failed): Error: transient: local.always fails until it is fixed
+[Nest] 1  - 12/03/2026, 2:20:25 PM    WARN [OutboxRelay] Retrying local.nohandler 01a23c47-1b82-73b1-a23b-dcf261d7bd84 in 1164ms (attempt 4 of 5 failed): OutboxNoHandlerError: No @OnOutboxMessage handler for topic "local.nohandler"
+[Nest] 1  - 12/03/2026, 2:20:26 PM    WARN [OutboxRelay] Retrying local.always 01a23c47-1af9-7016-a3dc-11e36f31766a in 1923ms (attempt 4 of 5 failed): Error: transient: local.always fails until it is fixed
+[Nest] 1  - 12/03/2026, 2:20:27 PM    WARN [OutboxRelay] Dead-lettered local.nohandler 01a23c47-1b82-73b1-a23b-dcf261d7bd84 after 5 attempt(s) (exhausted): OutboxNoHandlerError: No @OnOutboxMessage handler for topic "local.nohandler"
+[Nest] 1  - 12/03/2026, 2:20:28 PM    WARN [OutboxRelay] Dead-lettered local.always 01a23c47-1af9-7016-a3dc-11e36f31766a after 5 attempt(s) (exhausted): Error: transient: local.always fails until it is fixed
+[Nest] 1  - 12/03/2026, 2:20:37 PM    WARN [OutboxRelay] Dead-lettered local.reject 01a23c47-1b81-7250-9e54-02304d3cd1b6 after 1 attempt(s) (rejected): NonRetryableMessageError: local.reject: retrying cannot help

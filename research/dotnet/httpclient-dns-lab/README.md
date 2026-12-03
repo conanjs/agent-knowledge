@@ -1,8 +1,8 @@
-# HttpClient behind a slow DNS server, and the resilience rate limiter (tracker items T-21 and T-193)
+# HttpClient behind a slow DNS server, and the resilience rate limiter (tracker items T-21, T-193 and T-183)
 
 > Tracker note: this work ran as item T-171 on the 2026-12-03 Windows round branch and was renumbered T-193 when that branch merged with main, which had its own T-171. Raw logs, scripts and container names (for example `r1203-w3-t171-*`) keep the old number.
 
-Checks the DNS caveats and the standard resilience handler's rate limiter described in `knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md`. Run on 2026-12-03 in Linux containers on a Windows 11 x64 host, and the DNS probe also natively on that host (tracker item T-193, section [Native Windows run](#native-windows-run-t-193)). Other jobs shared the machine, so no times are claimed: every result is a count or an outcome, and every wait in the probes is a fixed pause chosen by the probe, not a measurement.
+Checks the DNS caveats and the standard resilience handler's rate limiter described in `knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md`. Run on 2026-12-03 in Linux containers on a Windows 11 x64 host, and the DNS probe also natively on that host (tracker item T-193, section [Native Windows run](#native-windows-run-t-193)) and in Windows containers on that host (tracker item T-183, section [Windows container run](#windows-container-run-t-183)). Other jobs shared the machine, so no times are claimed: every result is a count or an outcome, and every wait in the probes is a fixed pause chosen by the probe, not a measurement.
 
 ## Versions
 
@@ -21,6 +21,7 @@ Checks the DNS caveats and the standard resilience handler's rate limiter descri
 - `src/rlprobe.cs`: the rate-limiter probe, with its own Kestrel server on 127.0.0.1 (`/hold` answers only when the probe opens a gate, `/fail` answers 500, `/ok` 200), run with `--network none`.
 - `run.sh`: the exact build, run and clean-up commands. Containers were named `r1203-w3-t21-*` on the network `r1203-w3-t21-net` (10.203.21.0/24) and removed afterwards; the T-193 container runs (step 3b) used `r1203-w3-t171-*` and the same image digest.
 - `run-native-elevated.ps1` and `repro-udp-connreset.ps1`: the native Windows run and the reproduction of the dnsd bug it found (below).
+- `run-wincontainer.sh`: the Windows container run (T-183, below), with the same `src/` programs, unchanged.
 
 ## Results
 
@@ -90,4 +91,83 @@ The first elevated run (outputs kept as `out/windows-run1-dnsd.log`, `out/window
 
 `repro-udp-connreset.ps1` reproduces it without the DNS Client (2026-12-03): with the old dnsd build, a held answer sent after the client socket had closed left the next direct query unanswered (`Resolve-DnsName api.lab.test -Server 127.203.21.53 -DnsOnly -> FAILED: api.lab.test : This operation returned because the timeout period expired.`, no `recv` line in dnsd's log); with the client socket kept open, or with the fixed build, the next query was answered (`127.203.21.12`). The fix in `src/dnsd.cs`: on Windows it turns off `SIO_UDP_CONNRESET`, which "Controls whether UDP PORT_UNREACHABLE messages are reported" ([Winsock IOCTLs](https://learn.microsoft.com/en-us/windows/win32/winsock/winsock-ioctls), read from its source in the `MicrosoftDocs/win32` repository); its value `0x9800000C` is `_WSAIOW(IOC_VENDOR,12)` in `MSWSock.h` and `ws2def.h` of the Windows SDK 10.0.26100. A failed receive is now also logged instead of ending the loop. The second run, used above, had dnsd answering after every probe run.
 
-Not run: the DNS probe in a Windows container (tracker T-193).
+The DNS probe in a Windows container, not run for T-193, ran later the same day as tracker item T-183 (next section).
+
+## Windows container run (T-183)
+
+Windows containers on the same Windows 11 host, 2026-12-03, tracked as T-183: the same DNS programs (`src/`, unchanged), built with .NET SDK 10.0.401 and run on runtime 10.0.12 in Nano Server ltsc2025 containers under Hyper-V isolation. The Nano Server image runs its own DNS Client service (`sc query dnscache`: `STATE : 4 RUNNING`), so, as in the native run, the lab DNS server sees that service's queries, here from the probe container's address 10.203.21.100. The scenarios, the fixed pauses and the two passes are those of the native run.
+
+### Versions
+
+| Item | Value |
+|---|---|
+| Host | Windows 11 Pro 10.0.26300.9974 x64; Docker Desktop 4.96.3 (244472) installed for all users and switched to Windows containers; engine 29.9.2 windows/amd64; `docker info`: `OSType=windows Isolation=hyperv` |
+| SDK image (build only) | `mcr.microsoft.com/dotnet/sdk:10.0.401-nanoserver-ltsc2025`, digest `sha256:fb909bd5c26908d9e45bae873a279695867e0270ad0a86dc84ae0e3006e80ad6`, image ID `sha256:8ffb4b6f118c…`, `os.version` 10.0.26100.33438, created 2026-09-09, 1,525,644,762 bytes (`docker images`: 1.53GB); `dotnet --version` 10.0.401, runtimes `Microsoft.NETCore.App` and `Microsoft.AspNetCore.App` 10.0.12 |
+| Runtime image (dnsd, web1, web2, probe) | `mcr.microsoft.com/dotnet/aspnet:10.0.12-nanoserver-ltsc2025`, digest `sha256:763ff79841ca3a3a492ec9e59b5d00dac33a738cdee5f463b4ac195429bfbc2d`, image ID `sha256:61f16a0ed0ea…`, `os.version` 10.0.26100.33438, created 2026-09-09, 594,263,782 bytes (`docker images`: 594MB); the probe printed `runtime: .NET 10.0.12 X64 Microsoft Windows 10.0.26100`. The ASP.NET Core image rather than `dotnet/runtime`: the programs are built with `Microsoft.NET.Sdk.Web`, and their `runtimeconfig.json` asks for `Microsoft.AspNetCore.App` as well as `Microsoft.NETCore.App` |
+| Isolation | Hyper-V, the engine's default: the images are ltsc2025 (build 26100), the host build 26300 |
+
+Both exact tags existed (`windows-lab-w8-t183/manifests-before-pull.txt`, read with `docker manifest inspect` before the pull); the two images share their Nano Server layers (`windows-lab-w8-t183/pull.log`). No other image was pulled.
+
+### Set-up
+
+- **Build.** `run-wincontainer.sh` step 1 builds `dnsd`, `web` and `dnsprobe` in the SDK image with `--network none` (none of the three uses a NuGet package) and `src/` mounted read-only, into a `bin/` folder outside the repository.
+- **The probe container's DNS server.** A first try on a nat network created with only `--subnet 10.203.21.0/24 --gateway 10.203.21.1` gave a container started with `--dns 10.203.21.53` two DNS servers, `10.203.21.1` first, then `10.203.21.53` (`windows-lab-w8-t183/explore-02-gateway-dns.txt`). The first is Docker's own resolver: on a `nat` network, Docker's Windows network driver turns on HNS (Host Network Service) internal DNS for each container endpoint unless the network was created with `com.docker.network.windowsshim.disable_gatewaydns` ([`windows.go` lines 741-749](https://github.com/moby/moby/blob/docker-v29.9.2/daemon/libnetwork/drivers/windows/windows.go#L741-L749), [`labels.go` lines 46-47](https://github.com/moby/moby/blob/docker-v29.9.2/daemon/libnetwork/drivers/windows/labels.go#L46-L47)); that resolver listens on port 53 of the network's gateway address and forwards a container's queries to the other servers in the container's list, the `--dns` ones among them ([`network_windows.go` lines 51-81 and 124-136](https://github.com/moby/moby/blob/docker-v29.9.2/daemon/libnetwork/network_windows.go#L51-L136)). Tag `docker-v29.9.2` is commit `0367cbeb49b9`, the engine's `Git commit: 0367cbe`. Through that resolver dnsd would have seen Docker's queries, not the container's DNS Client's. With `-o com.docker.network.windowsshim.disable_gatewaydns=true` on `docker network create`, the probe container's only DNS server was 10.203.21.53 (`ipconfig /all`: `DNS Servers . . . . . . . . . . . : 10.203.21.53`; `netsh interface ipv4 show dnsservers`: `Statically Configured DNS Servers:    10.203.21.53`; `windows-lab-w8-t183/explore-03-no-gateway-dns.txt` and `out/run-wincontainer.log`). Microsoft's pages list `--dns-option`, not `--dns`, among the `docker run` options Windows does not support, and document `-o com.docker.network.windowsshim.dnsservers` for a network's DNS servers ([Windows container networking](https://learn.microsoft.com/en-us/virtualization/windowscontainers/container-networking/architecture), [Advanced network options in Windows](https://learn.microsoft.com/en-us/virtualization/windowscontainers/container-networking/advanced)); `disable_gatewaydns` is in Docker's source only. The container also took the host's connection-specific DNS suffix `lan`; no `lab.test` name with `.lan` appended reached dnsd.
+- **Containers.** Network `r1203-w8-t183-net` (10.203.21.0/24, gateway 10.203.21.1); `r1203-w8-t183-dns` (10.203.21.53), `-web1` (10.203.21.11) and `-web2` (10.203.21.12) from the ASP.NET Core image with `bin/` mounted read-only, at the Linux run's addresses, so the probe ran with its defaults (no `LAB_*` variables; `DNSD_BIND` and `BIND_IP` unset). `r1203-w8-t183-probe` (10.203.21.100, `--dns 10.203.21.53`) runs `ping -t localhost`; each probe run is a `docker exec` into it as the image's user, `ContainerUser`.
+- **Cache.** As in the native run: `DNSPROBE_SCENARIO_PAUSE_MS=2000`, and before each probe run `ipconfig /flushdns`, as `ContainerAdministrator` (as `ContainerUser` it printed `The requested operation requires elevation.`, `windows-lab-w8-t183/explore-05-smoke.txt`). After each probe run the script listed the cache's `lab.test` entries (`ipconfig /displaydns`) and, after another flush, checked dnsd through the DNS Client with `curl http://check.lab.test:8080/stats`: all six checks reached `server=web1`, and dnsd logged no failed receive.
+- **Preflight.** `curl http://check.lab.test:8080/stats` from the probe container, the name resolved by its DNS Client through dnsd, returned `server=web1 connections=0 requests=0`.
+- **Other names.** The container's own Windows components also asked dnsd for `wpad`, `wpad.lan`, `settings-win.data.microsoft.com` and `v10.events.data.microsoft.com`, A queries answered NXDOMAIN (`out/dnsd-wincontainer.log` lists them); they do not change the counts of a `lab.test` name, and none fell inside the DNS logs the probe prints.
+- **Outputs.** `out/dnsprobe-wincontainer-pass1.txt` and `-pass2.txt` (default scenarios), `out/dnsprobe-wincontainer-pending-infinite-pass1.txt` and `-pass2.txt`, `out/dnsprobe-wincontainer-dns-direct-pass1.txt` and `-pass2.txt`, dnsd's log `out/dnsd-wincontainer.log` (every query with its DNS ID and source port), and the run log `out/run-wincontainer.log` (every command with its output and exit code, the probe container's `ipconfig /all`, the cache listings and the checks). The trials before the run, the line-by-line comparisons and the other files are in `windows-lab-w8-t183/` ([its README](windows-lab-w8-t183/README.md)).
+
+Commands, from Git Bash with the engine on Windows containers (`run-wincontainer.sh` holds them all, with the exact paths):
+
+```sh
+docker run --rm --name r1203-w8-t183-build --network none -v "$LAB\src:C:\lab\src:ro" -v "$WORK\bin:C:\lab\bin" \
+  -e DOTNET_CLI_TELEMETRY_OPTOUT=1 -w 'C:\lab\src' mcr.microsoft.com/dotnet/sdk:10.0.401-nanoserver-ltsc2025 \
+  cmd /c "dotnet --version & dotnet --list-runtimes & for %f in (dnsd web dnsprobe) do dotnet build %f.cs -c Release -o C:\lab\bin\%f"
+docker network create -d nat --subnet 10.203.21.0/24 --gateway 10.203.21.1 \
+  -o com.docker.network.windowsshim.disable_gatewaydns=true r1203-w8-t183-net
+IMG=mcr.microsoft.com/dotnet/aspnet:10.0.12-nanoserver-ltsc2025
+docker run -d --name r1203-w8-t183-dns  --network r1203-w8-t183-net --ip 10.203.21.53 -v "$WORK\bin:C:\lab\bin:ro" $IMG dotnet 'C:\lab\bin\dnsd\dnsd.dll'
+docker run -d --name r1203-w8-t183-web1 --network r1203-w8-t183-net --ip 10.203.21.11 -e SERVER_NAME=web1 -v "$WORK\bin:C:\lab\bin:ro" $IMG dotnet 'C:\lab\bin\web\web.dll'
+docker run -d --name r1203-w8-t183-web2 --network r1203-w8-t183-net --ip 10.203.21.12 -e SERVER_NAME=web2 -v "$WORK\bin:C:\lab\bin:ro" $IMG dotnet 'C:\lab\bin\web\web.dll'
+docker run -d --name r1203-w8-t183-probe --network r1203-w8-t183-net --ip 10.203.21.100 --dns 10.203.21.53 -v "$WORK\bin:C:\lab\bin:ro" $IMG ping -t localhost
+# per probe run (default scenarios, then pending-infinite with the variable at -1, then dns-direct), two passes:
+docker exec -u ContainerAdministrator r1203-w8-t183-probe ipconfig /flushdns
+docker exec -e DNSPROBE_SCENARIO_PAUSE_MS=2000 r1203-w8-t183-probe dotnet 'C:\lab\bin\dnsprobe\dnsprobe.dll' > out/dnsprobe-wincontainer-pass1.txt
+docker exec -e DNSPROBE_SCENARIO_PAUSE_MS=2000 -e DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=-1 \
+  r1203-w8-t183-probe dotnet 'C:\lab\bin\dnsprobe\dnsprobe.dll' pending-infinite > out/dnsprobe-wincontainer-pending-infinite-pass1.txt
+docker exec -e DNSPROBE_SCENARIO_PAUSE_MS=2000 r1203-w8-t183-probe dotnet 'C:\lab\bin\dnsprobe\dnsprobe.dll' dns-direct > out/dnsprobe-wincontainer-dns-direct-pass1.txt
+# clean-up (also run on failure); the images are kept
+docker rm -f r1203-w8-t183-probe r1203-w8-t183-dns r1203-w8-t183-web1 r1203-w8-t183-web2
+docker network rm r1203-w8-t183-net
+```
+
+The run log ends with `containers left named r1203-w8-t183-*:` and `networks left named r1203-w8-t183-*:`, both empty.
+
+### Results
+
+Both passes gave the same outcomes. Their counts differ once: in `pending-release-8s`, dnsd held `A=2` at the cancellation in pass 1 and `A=1` in pass 2, where a resend of the DNS Client falls on either side of the probe's 1-s cancellation (`windows-lab-w8-t183/compare-wincontainer.txt`). The table quotes pass 1 of each run and the Linux container's `out/dnsprobe.txt`, `out/dnsprobe-pending-infinite.txt` and `out/dnsprobe-linux-dns-direct-pass1.txt`.
+
+| Scenario | Windows container | Windows 11 native | Linux container |
+|---|---|---|---|
+| `stale` | same client → `server=web1`, same client port; `a new HttpClient -> server=web2`; `A=2 AAAA=0` | same outcomes; `A=2 AAAA=1` | same outcomes; `A=2 AAAA=2` |
+| `lifetime` | → `web2`, new port; `A=2 AAAA=0` | same; `A=2 AAAA=1` | same; `A=2 AAAA=2` |
+| `factory` | `the old client 1 again -> server=web2` on a new connection with no new query: `A=2 AAAA=0` | same; `A=2 AAAA=1` | `web2` after a third query: `A=3 AAAA=3` |
+| `factory-custom-primary` | old client 1 → `web1`, same port, no new query | same | same |
+| `timeout` | `The request was canceled due to the configured HttpClient.Timeout of 1 seconds elapsing.` → inner `TimeoutException`; at that moment `A=2 AAAA=0 other=0 answered=0 pending=2`; after release `web1` `connections=1 requests=0` | same; `A=2 AAAA=2 other=0 answered=0 pending=4` | same; `A=1 AAAA=1 other=0 answered=0 pending=2` |
+| `token` | `TaskCanceledException: A task was canceled.`, no `TimeoutException`; `A=2 AAAA=0 … pending=2`; after release `web1` 1 connection, 0 requests | same; `A=2 AAAA=0 … pending=2` | same; `A=1 AAAA=1 … pending=2` |
+| `connect-timeout` | `6 s later the call has ended: True; dns slow.lab.test A=4 AAAA=0`, one query (ID `8c34`) sent 4 times; `ended before release -> System.Threading.Tasks.TaskCanceledException: The operation was canceled. --> System.TimeoutException: A connection could not be established within the configured ConnectTimeout.`; `web1` `connections=0` | same, `A=4 AAAA=0` (ID `8d3f` sent 4 times); after release `A=4 AAAA=1`; `web1` `connections=0` | `ended: False`; after release the same exception; `web1` `connections=1 requests=0` |
+| `pending-release-1s` | `web1` 1 connection, 0 requests; request 2 used it, no new query (`A=3 AAAA=0`) | same (`A=3 AAAA=1`) | same (`A=1 AAAA=1`) |
+| `pending-release-8s` | one A query (ID `1b71`) sent 5 times before the release; after release `web1` `connections=0`; request 2 made a new lookup (`A=5` → `A=6`) and opened the only connection | same (ID `4608`, `A=5 AAAA=1` → `A=6`) | `web1` 1 connection, 0 requests; request 2 made a second lookup on a second connection |
+| `pending-infinite` | one A query sent 5 times before the release; request 2 reused the late connection, no new query (`A=5 AAAA=0`) | same (`A=5 AAAA=5`) | same outcome (`A=1 AAAA=1`) |
+| `serialized` | Z resolved `api.lab.test` at once; Y 3 s after it started `ended=False`, `A=4 AAAA=0 … pending=4`, every `slow.lab.test` query carrying ID `7968`; after release Y → `web1`, no further query | same; `A=4 AAAA=3 … pending=7`, IDs `fa40` (A) and `8296` (AAAA) | Y's 2 queries arrived only after the release |
+| `dns-direct` | X: `ended=True status=Canceled -> System.Threading.Tasks.TaskCanceledException: A task was canceled.` 3 s after it started, while dnsd held `A=3 AAAA=0` (1 ID); Z → `10.203.21.12` at once; Y 3 s after it started `ended=False`, `A=4 AAAA=0`, still only X's ID; after release Y → `10.203.21.11` | same; `A=3 AAAA=3` (2 IDs), then `A=4 AAAA=4` | X `ended=False`; Y sent no query until X's were answered, then 2 queries with new IDs |
+
+What differs from the native run, and why:
+- **No AAAA query.** Every count in the container reads `AAAA=0`, and dnsd's whole log has no AAAA query; natively the DNS Client asked for AAAA as well. The probe container's only IPv6 address was link-local (`ipconfig /all`: `Link-local IPv6 Address . . . . . : fe80::…`), and Microsoft states that Windows containers attached to NAT networks do not support communicating over IPv6 ([Windows container networking](https://learn.microsoft.com/en-us/virtualization/windowscontainers/container-networking/architecture), "Unsupported features and network options"). Microsoft's description of the DNS Client service for Windows Vista and Windows Server 2008 says that a host with only link-local or Teredo IPv6 addresses sends a single query for A records, and a host with another IPv6 address an A query and then an AAAA query ([Domain Name System Client Behavior in Windows Vista](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-vista/bb727035%28v=technet.10%29)). That page says it does not describe changes to DNS client behavior in Windows versions released after Windows Vista SP1 and Windows Server 2008, so that the Windows Server 2025 build in the container still behaves so is analysis, ours, which the counts fit. The host had non-link-local IPv6 addresses (2 prefixes from router advertisements on its Wi-Fi adapter, `windows-lab-w8-t183/host-ipv6-check.txt`), which fits the native AAAA queries; that check ran at 22:04, after the native run, so it is analysis, ours, too.
+- **Counts that follow from it.** With A queries only, the `answered` and `pending` counts are lower than natively (`timeout`: `pending=2` versus `pending=4`; `serialized`: `pending=4` versus `pending=7`; `dns-direct`: `released 4` versus `released 8`). With the AAAA counts, `answered`, `pending` and the number released left out, the A counts and every outcome match the native run line by line, apart from the A counts of `pending-release-1s` in pass 1 and `token` in pass 2, one higher in the container from the moment of the cancellation on (`windows-lab-w8-t183/compare-wincontainer-a-and-outcomes.txt`); the two native passes differ from each other in the same two scenarios.
+- **Where the queries come from.** From 10.203.21.100, the probe container's address, instead of 127.0.0.1; the DNS Client sent a held query again with the same DNS ID and source port, as natively.
+
+Not explained: `ipconfig /displaydns` in the probe container listed `Time To Live` values from 14 to 89 for these 1-s answers (`out/run-wincontainer.log`, `windows-lab-w8-t183/explore-06-cache-ttl.txt`), yet every lookup made 3 s after the previous answer sent a new query (`stale`, `lifetime`, `factory`: the second lookup's `A=2`).
+
+Not run: the probe behind Docker's own gateway resolver (the default nat set-up above), process isolation (it needs an image whose build matches the host's), and a Server Core image.

@@ -1,0 +1,79 @@
+22:02:34 run-wincontainer.sh: PASSES=2 LAB=D:\Company\ak-wt\t183\research\dotnet\httpclient-dns-lab WORK=D:\Company\labs-windows\round-1203\w8-t183\wincontainer
+22:02:34 host: Microsoft Windows [Version 10.0.26300.9974]
+22:02:34 $ docker version --format client {{.Client.Version}} {{.Client.Os}}/{{.Client.Arch}}; server {{.Server.Version}} {{.Server.Os}}/{{.Server.Arch}}
+22:02:34 exit 0
+22:02:34 $ docker info --format OSType={{.OSType}} Isolation={{.Isolation}} ServerVersion={{.ServerVersion}} OperatingSystem={{.OperatingSystem}} KernelVersion={{.KernelVersion}}
+22:02:35 exit 0
+22:02:35 $ docker image inspect mcr.microsoft.com/dotnet/sdk:10.0.401-nanoserver-ltsc2025 --format {{json .RepoTags}} {{json .RepoDigests}} os.version={{.OsVersion}} size={{.Size}} created={{.Created}}
+22:02:35 exit 0
+22:02:35 $ docker image inspect mcr.microsoft.com/dotnet/aspnet:10.0.12-nanoserver-ltsc2025 --format {{json .RepoTags}} {{json .RepoDigests}} os.version={{.OsVersion}} size={{.Size}} created={{.Created}}
+22:02:35 exit 0
+22:02:36 --- 1. build
+22:02:36 $ docker run --rm --name r1203-w8-t183-build --network none -v D:\Company\ak-wt\t183\research\dotnet\httpclient-dns-lab\src:C:\lab\src:ro -v D:\Company\labs-windows\round-1203\w8-t183\wincontainer\bin:C:\lab\bin -e DOTNET_CLI_TELEMETRY_OPTOUT=1 -w C:\lab\src mcr.microsoft.com/dotnet/sdk:10.0.401-nanoserver-ltsc2025 cmd /c dotnet --version & dotnet --list-runtimes & for %f in (dnsd web dnsprobe) do dotnet build %f.cs -c Release -o C:\lab\bin\%f
+22:02:53 exit 0
+22:02:53 --- 2. network
+22:02:53 $ docker network create -d nat --subnet 10.203.21.0/24 --gateway 10.203.21.1 -o com.docker.network.windowsshim.disable_gatewaydns=true r1203-w8-t183-net
+22:02:54 exit 0
+22:02:54 --- 3. containers
+22:02:54 $ docker run -d --name r1203-w8-t183-dns --network r1203-w8-t183-net --ip 10.203.21.53 -v D:\Company\labs-windows\round-1203\w8-t183\wincontainer\bin:C:\lab\bin:ro mcr.microsoft.com/dotnet/aspnet:10.0.12-nanoserver-ltsc2025 dotnet C:\lab\bin\dnsd\dnsd.dll
+22:02:57 exit 0
+22:02:57 $ docker run -d --name r1203-w8-t183-web1 --network r1203-w8-t183-net --ip 10.203.21.11 -e SERVER_NAME=web1 -v D:\Company\labs-windows\round-1203\w8-t183\wincontainer\bin:C:\lab\bin:ro mcr.microsoft.com/dotnet/aspnet:10.0.12-nanoserver-ltsc2025 dotnet C:\lab\bin\web\web.dll
+22:03:00 exit 0
+22:03:00 $ docker run -d --name r1203-w8-t183-web2 --network r1203-w8-t183-net --ip 10.203.21.12 -e SERVER_NAME=web2 -v D:\Company\labs-windows\round-1203\w8-t183\wincontainer\bin:C:\lab\bin:ro mcr.microsoft.com/dotnet/aspnet:10.0.12-nanoserver-ltsc2025 dotnet C:\lab\bin\web\web.dll
+22:03:03 exit 0
+22:03:03 $ docker run -d --name r1203-w8-t183-probe --network r1203-w8-t183-net --ip 10.203.21.100 --dns 10.203.21.53 -v D:\Company\labs-windows\round-1203\w8-t183\wincontainer\bin:C:\lab\bin:ro mcr.microsoft.com/dotnet/aspnet:10.0.12-nanoserver-ltsc2025 ping -t localhost
+22:03:07 exit 0
+22:03:08 ready http://10.203.21.53:8053/stats: 1
+22:03:08 ready http://10.203.21.11:8080/stats: 1
+22:03:09 ready http://10.203.21.12:8080/stats: 1
+22:03:09 $ docker inspect r1203-w8-t183-probe --format {{.Name}} isolation={{.HostConfig.Isolation}} dns={{json .HostConfig.Dns}} ip={{range .NetworkSettings.Networks}}{{.IPAddress}} gw={{.Gateway}}{{end}} image={{.Config.Image}} user={{.Config.User}}
+22:03:09 exit 0
+22:03:09 $ docker inspect r1203-w8-t183-dns --format {{.Name}} isolation={{.HostConfig.Isolation}} dns={{json .HostConfig.Dns}} ip={{range .NetworkSettings.Networks}}{{.IPAddress}} gw={{.Gateway}}{{end}} image={{.Config.Image}} user={{.Config.User}}
+22:03:10 exit 0
+22:03:10 $ docker inspect r1203-w8-t183-web1 --format {{.Name}} isolation={{.HostConfig.Isolation}} dns={{json .HostConfig.Dns}} ip={{range .NetworkSettings.Networks}}{{.IPAddress}} gw={{.Gateway}}{{end}} image={{.Config.Image}} user={{.Config.User}}
+22:03:10 exit 0
+22:03:10 $ docker inspect r1203-w8-t183-web2 --format {{.Name}} isolation={{.HostConfig.Isolation}} dns={{json .HostConfig.Dns}} ip={{range .NetworkSettings.Networks}}{{.IPAddress}} gw={{.Gateway}}{{end}} image={{.Config.Image}} user={{.Config.User}}
+22:03:11 exit 0
+22:03:11 probe container network and resolver configuration:
+22:03:12 --- 4. preflight
+22:03:12 dnsd: ok check.lab.test -> 10.203.21.11
+22:03:13 preflight: curl http://check.lab.test:8080/stats (name resolved by the container's DNS Client) -> server=web1 connections=0 requests=0
+22:03:13 dnsd stats after the preflight: check.lab.test A=1 AAAA=0 other=0 answered=1 pending=0;settings-win.data.microsoft.com A=3 AAAA=0 other=0 answered=3 pending=0;wpad A=1 AAAA=0 other=0 answered=1 pending=0;wpad.lan A=1 AAAA=0 other=0 answered=1 pending=0;
+22:03:13 --- 5. probe runs
+22:03:13 ##### pass 1 of 2
+22:03:14 === probe -> out/dnsprobe-wincontainer-pass1.txt (-e DNSPROBE_SCENARIO_PAUSE_MS=2000)
+22:04:19 probe exit 0
+22:04:19 DNS Client cache in the probe container after this probe run (ipconfig /displaydns, lab.test entries):
+22:04:20 dnsd check through the DNS Client after this probe run: curl http://check.lab.test:8080/stats -> server=web1 connections=2 requests=1
+22:04:20 === probe pending-infinite -> out/dnsprobe-wincontainer-pending-infinite-pass1.txt (-e DNSPROBE_SCENARIO_PAUSE_MS=2000 -e DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=-1)
+22:04:34 probe exit 0
+22:04:34 DNS Client cache in the probe container after this probe run (ipconfig /displaydns, lab.test entries):
+22:04:35 dnsd check through the DNS Client after this probe run: curl http://check.lab.test:8080/stats -> server=web1 connections=1 requests=1
+22:04:36 === probe dns-direct -> out/dnsprobe-wincontainer-dns-direct-pass1.txt (-e DNSPROBE_SCENARIO_PAUSE_MS=2000)
+22:04:44 probe exit 0
+22:04:44 DNS Client cache in the probe container after this probe run (ipconfig /displaydns, lab.test entries):
+22:04:45 dnsd check through the DNS Client after this probe run: curl http://check.lab.test:8080/stats -> server=web1 connections=0 requests=0
+22:04:45 ##### pass 2 of 2
+22:04:46 === probe -> out/dnsprobe-wincontainer-pass2.txt (-e DNSPROBE_SCENARIO_PAUSE_MS=2000)
+22:05:51 probe exit 0
+22:05:51 DNS Client cache in the probe container after this probe run (ipconfig /displaydns, lab.test entries):
+22:05:52 dnsd check through the DNS Client after this probe run: curl http://check.lab.test:8080/stats -> server=web1 connections=2 requests=1
+22:05:52 === probe pending-infinite -> out/dnsprobe-wincontainer-pending-infinite-pass2.txt (-e DNSPROBE_SCENARIO_PAUSE_MS=2000 -e DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=-1)
+22:06:06 probe exit 0
+22:06:06 DNS Client cache in the probe container after this probe run (ipconfig /displaydns, lab.test entries):
+22:06:07 dnsd check through the DNS Client after this probe run: curl http://check.lab.test:8080/stats -> server=web1 connections=1 requests=1
+22:06:07 === probe dns-direct -> out/dnsprobe-wincontainer-dns-direct-pass2.txt (-e DNSPROBE_SCENARIO_PAUSE_MS=2000)
+22:06:16 probe exit 0
+22:06:16 DNS Client cache in the probe container after this probe run (ipconfig /displaydns, lab.test entries):
+22:06:17 dnsd check through the DNS Client after this probe run: curl http://check.lab.test:8080/stats -> server=web1 connections=0 requests=0
+22:06:17 probe runs finished
+22:06:17 --- clean-up
+22:06:18 dnsd log lines: 336; receive failures logged: 0
+22:06:18 $ docker rm -f r1203-w8-t183-probe r1203-w8-t183-dns r1203-w8-t183-web1 r1203-w8-t183-web2
+22:06:19 exit 0
+22:06:19 $ docker network rm r1203-w8-t183-net
+22:06:19 exit 0
+22:06:20 containers left named r1203-w8-t183-*: 
+22:06:20 networks left named r1203-w8-t183-*: 
+22:06:20 log: /d/Company/labs-windows/round-1203/w8-t183/wincontainer/run-wincontainer-20261203-220233.log
+script exit 0

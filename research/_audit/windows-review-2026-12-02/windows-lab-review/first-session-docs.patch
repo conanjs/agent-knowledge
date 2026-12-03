@@ -1,0 +1,103 @@
+diff --git a/knowledge/ai-agents/claude-code-usage-reference.md b/knowledge/ai-agents/claude-code-usage-reference.md
+index 5929fb3..c2331cd 100644
+--- a/knowledge/ai-agents/claude-code-usage-reference.md
++++ b/knowledge/ai-agents/claude-code-usage-reference.md
+@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
+ type: reference
+ topic: ai-agents
+ status: verified
+-applies-to: ["Claude Code 2.1.278–2.1.308 (local tests)", "Claude Code docs read 2026-10-30 (features up to v2.1.307)", "Claude Code 2.1.318 (local test 2026-11-09)", "Claude Code 2.1.319 (transcripts and docs read 2026-11-10)"]
+-last-verified: 2026-11-22
+-last-updated: 2026-11-22
++applies-to: ["Claude Code 2.1.278–2.1.308 (local tests)", "Claude Code docs read 2026-10-30 (features up to v2.1.307)", "Claude Code 2.1.318 (local test 2026-11-09)", "Claude Code 2.1.319 (transcripts and docs read 2026-11-10)", "Claude Code desktop app on Windows 11 (local test 2026-12-02)"]
++last-verified: 2026-12-02
++last-updated: 2026-12-02
+ tags: [claude-code, tokens, usage, cost, prompt-caching, compaction, opentelemetry, subagents, agent-teams, workflows]
+ ---
+ 
+@@ -165,6 +165,7 @@ Claude Code's own usage reporting, context and cache controls, and multi-agent o
+ - The transcript format is not documented and changes between versions; read token totals from `cost-state`, `/usage` or OpenTelemetry when they must match Claude Code, and use the transcript for per-request detail (see `measure-agent-tokens.md`).
+ - On subscriptions, `rate_limits` in the status line appears only after the first response, and each window can be absent ✅[^3].
+ - The Claude desktop app (Code tab, Claude Code 2.1.308) does not run the `statusLine` command: in a new desktop session started with `statusLine` already in `~/.claude/settings.json`, the command never ran, while the `Stop` hook in the same file did. So status-line data, `rate_limits` included, comes only from a terminal session; in the desktop app, `/usage` shows the plan limits ✅[^16].
++- **On Windows, a Git Bash that is installed but cannot start fails every shell-form hook, and Claude Code still picks it.** On Windows 11 Pro 10.0.26300 with Smart App Control on (`VerifiedAndReputablePolicyState` = 1), Code Integrity blocked `Git\usr\bin\bash.exe` from loading the unsigned `msys-2.0.dll` (events 3033 and 3077); `bash.exe` exited with 0xC0E90002, `git` itself kept working, and Claude Code's Bash tool exited with code 2 and printed nothing. A `PostToolUse` hook showed "blocking error … No stderr output" after every edit, and a `Stop` hook did the same after every reply, so each reply set off the next one. Setting `"shell": "powershell"` on each hook avoids Git Bash: through `powershell.exe` and `pwsh` with `-NoProfile -Command`, the hook's JSON on stdin reached `node`, and `"$HOME/…"` expanded to the user's home. The status line has no `shell` field, so it still goes through the blocked Git Bash ✅[^23].
+ 
+ ## Takeaways
+ - For a team dashboard, use OpenTelemetry (`claude_code.token.usage`, `claude_code.api_request`); for one session, `/usage`; for a script, `--output-format json` with `--max-budget-usd`.
+@@ -175,7 +176,7 @@ Claude Code's own usage reporting, context and cache controls, and multi-agent o
+ - _Not cited by any rule yet._
+ 
+ ## Verification status
+-- Verified: 103 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-22
++- Verified: 104 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+ 
+ ## References
+ - [Manage costs effectively](https://code.claude.com/docs/en/costs) — Anthropic, living. Backs: `/usage`, `/insights`, levers, background usage, agent team costs, `modelPricing`. [^1]
+@@ -202,6 +203,7 @@ Claude Code's own usage reporting, context and cache controls, and multi-agent o
+ - [Model configuration](https://code.claude.com/docs/en/model-config) and [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching) — Anthropic, living, read 2026-11-10 (the model-config page partly through a summary), with the `compact_boundary` lines of `~/.claude/projects/*/*.jsonl` and the time of the reply before each, Claude Code 2.1.308–2.1.319 — local check, 2026-11-10. Backs: the default point of about 967K for native 1M-token models, `/autocompact` per model and `auto`, the cap at the model's window, the variable's precedence, idle compaction on the 1-hour cache, and the two kinds seen in the transcripts. [^20]
+ - [Manage Claude's memory](https://code.claude.com/docs/en/memory) — Anthropic, living, read 2026-11-09, re-read 2026-11-19. Backs: external imports in a project need a one-time approval and stay disabled if declined; user-scope memory files load without it; `claudeMdExcludes` skips files by absolute path or glob; block-level HTML comments are stripped. [^19]
+ - Local check, 2026-11-22, Claude Code 2.1.330 in the desktop app: a nested-subagent test (three levels, each answered); the `WebSearch` tool's own schema, which lists `allowed_domains` and `blocked_domains`; agents linked into `~/.claude/agents/` mid-session (not found at once, announced about 7 minutes later); and a subagent's refused write of `report.md`. [^22]
++- Local check, 2026-12-02, Claude Code in the desktop app on Windows 11 Pro 10.0.26300, Node.js 24.22.1, Git for Windows 2.56.0.windows.3: the Code Integrity log (`Microsoft-Windows-CodeIntegrity/Operational`), the `CI\Policy` registry value, Authenticode status of the two `bash.exe` files (`Git\bin` signed, `Git\usr\bin` not signed), the hook errors seen in the session, and Node `spawnSync` of `powershell.exe` and `pwsh.exe` with a hook command and JSON on stdin. Docs: [Hooks reference](https://code.claude.com/docs/en/hooks) (`shell` field) and [Customize your status line](https://code.claude.com/docs/en/statusline) ("Windows configuration"), read the same day. [^23]
+ 
+ ## Related
+ - `ai-agents/agent-token-accounting.md`
+diff --git a/knowledge/js-runtime/windows-home-links-and-modes.md b/knowledge/js-runtime/windows-home-links-and-modes.md
+index 8c41fe7..e76a448 100644
+--- a/knowledge/js-runtime/windows-home-links-and-modes.md
++++ b/knowledge/js-runtime/windows-home-links-and-modes.md
+@@ -3,16 +3,16 @@ schema: knowledge-doc/v1
+ type: reference
+ topic: js-runtime
+ status: verified
+-applies-to: ["Node.js 24 (docs read at v24.22.x) and libuv v1.x source (1.53.1 on the branch read, 1.52.1 bundled in Node 24.22.1); behaviour on Windows not yet run", "macOS side measured on Node 24.22.1, 2026-11-14"]
+-last-verified: 2026-11-14
+-last-updated: 2026-11-14
++applies-to: ["Node.js 24 (docs read at v24.22.x) and libuv v1.x source (1.53.1 on the branch read, 1.52.1 bundled in Node 24.22.1); on Windows only the link-privilege check run so far", "macOS side measured on Node 24.22.1, 2026-11-14", "Windows link privilege measured on Windows 11 Pro 10.0.26300, Node 24.22.1, 2026-12-02"]
++last-verified: 2026-12-02
++last-updated: 2026-12-02
+ tags: [windows, os-homedir, userprofile, symlink, junction, rename, chmod, installer]
+ ---
+ 
+ # Windows: home folder, links, rename and read-only files in Node.js
+ 
+ ## Summary
+-**TL;DR:** The Node 24 docs and the libuv source say that on Windows `os.homedir()` reads `USERPROFILE` first ✅[^os][^uv]; `fs.symlink` takes a type (`dir`, `file`, `junction`) that matters only on Windows, and a junction needs an absolute directory target ✅[^fs]; `fs.rename` raises an error when `newPath` is a directory ✅[^fs]; and `fs.chmod` on Windows can only set or clear the write permission, which libuv maps to the read-only attribute ✅[^fs][^uv]. None of this was run on Windows yet; the checks are listed in Lookup notes.
++**TL;DR:** The Node 24 docs and the libuv source say that on Windows `os.homedir()` reads `USERPROFILE` first ✅[^os][^uv]; `fs.symlink` takes a type (`dir`, `file`, `junction`) that matters only on Windows, and a junction needs an absolute directory target ✅[^fs]; `fs.rename` raises an error when `newPath` is a directory ✅[^fs]; and `fs.chmod` on Windows can only set or clear the write permission, which libuv maps to the read-only attribute ✅[^fs][^uv]. On Windows 11 without Developer Mode or elevation, `fs.symlinkSync` with type `file` or `dir` fails with `EPERM` and only `junction` succeeds ✅[^winprobe]. The other Windows rows were not run yet; the checks are listed in Lookup notes.
+ **Use this when:** a tool must work under a private home on a Windows runner, create links there, swap a link in place, or make a file read-only.
+ **Not this doc:** the same swap measured on macOS → [atomic-symlink-swap.md](atomic-symlink-swap.md).
+ 
+@@ -28,16 +28,17 @@ Four behaviours of Node.js 24 (`os`, `fs`) on Windows, read from the Node 24 doc
+ | `fs.symlink(target, path, type)` | `type` is "only used on Windows" and is `'dir'`, `'file'` or `'junction'`; `null` autodetects and uses `'file'` when `target` does not exist | Ignored on POSIX | ✅[^fs] |
+ | Junction | "require the destination path to be absolute"; `target` is normalized to absolute; "can only point to directories". libuv creates it with its own junction routine instead of `CreateSymbolicLinkW` | Not applicable | ✅[^fs][^uv] |
+ | Directory symbolic link | libuv calls `CreateSymbolicLinkW` with `SYMBOLIC_LINK_FLAG_DIRECTORY` for type `dir`, plus the unprivileged-create flag, and retries without it when the system rejects the flag | Plain `ln -s` | ✅[^uv] |
++| Link without privilege on Windows (measured) | Windows 11 Pro 10.0.26300, Node 24.22.1, Developer Mode off (`AllowDevelopmentWithoutDevLicense` = 0), not elevated: `fs.symlinkSync` type `file` → `EPERM`; type `dir` → `EPERM`; type `junction` → created, `fs.readlinkSync` gives the absolute target and `fs.lstatSync(...).isSymbolicLink()` is `true`. PowerShell `New-Item -ItemType SymbolicLink` fails with "Administrator privilege required" | Not applicable | ✅[^winprobe] |
+ | `fs.rename(old, new)` | "In the case that `newPath` already exists, it will be overwritten. If there is a directory at `newPath`, an error will be raised instead." libuv's Windows rename calls `MoveFileExW` with `MOVEFILE_REPLACE_EXISTING` | link over link: replaced, target became `d2`; link over a real directory: `EISDIR`; a directory over a link: `ENOTDIR` | ✅[^fs][^uv][^probe] |
+ | `fs.chmod` on Windows | "on Windows only the write permission can be changed, and the distinction among the permissions of group, owner, or others is not implemented" | `chmod 444` file: mode reads `444` and a write fails with `EACCES` | ✅[^fs][^probe] |
+ | libuv chmod on Windows | Reads the file's attributes; if the mode has `_S_IWRITE` it clears `FILE_ATTRIBUTE_READONLY`, otherwise sets it | Not applicable | ✅[^uv] |
+ | `mode` argument of `fs.mkdir` (also `fsPromises.mkdir`, `fs.mkdirSync`) | "Not supported on Windows" | — | ✅[^fs] |
+ 
+ ## Lookup notes
+-- **Not run on Windows.** Every Windows row above is what the docs and source say. The first run that can confirm them is the `installer (windows)` job of `.github/workflows/installer.yml` (spec 022 T085): its step "Validate, and run the tool and installer scenarios" runs on a Windows runner with `HOME` and `USERPROFILE` both set to a throwaway folder. A short probe script run in that job, printing the results of the five checks below, would turn each row from "docs say" into "measured on Windows".
++- **Mostly not run on Windows.** Except the measured link-privilege row, every Windows row above is what the docs and source say. The first run that can confirm them is the `installer (windows)` job of `.github/workflows/installer.yml` (spec 022 T085): its step "Validate, and run the tool and installer scenarios" runs on a Windows runner with `HOME` and `USERPROFILE` both set to a throwaway folder. A short probe script run in that job, printing the results of the five checks below, would turn each row from "docs say" into "measured on Windows".
+ - **The five checks for the Windows runner:** (1) `USERPROFILE=<tmp>` and `HOME=<other>`: `os.homedir()` should print `<tmp>`; (2) `fs.symlinkSync` of a directory with type `dir` and with type `junction`: whether each succeeds without elevation, and what `fs.readlinkSync` and `fs.lstatSync(...).isSymbolicLink()` report for each; (3) `fs.renameSync(newLink, oldLink)` where both are directory links, once with symbolic links and once with junctions: replaced, or an error code; (4) `fs.renameSync` of a link over a real directory: expected to fail; (5) `fs.chmodSync(file, 0o444)`, then `fs.writeFileSync(file)`: expected to fail, and `fs.statSync(file).mode & 0o777` is expected to read the same for owner, group and others.
+ - **Rename over a directory link is the open question.** The docs say an error is raised when "there is a directory at `newPath`"; the page does not say whether a directory link counts as a directory on Windows, and `MOVEFILE_REPLACE_EXISTING` was read only as a flag name here, not from Microsoft's documentation of what it may replace. The installer design in [atomic-symlink-swap.md](atomic-symlink-swap.md) keeps remove-then-create as the Windows plan until check (3) passes.
+-- **Symbolic link privilege on Windows** (needing Developer Mode or elevation unless libuv's unprivileged flag works) is not backed by a source read here; check (2) measures it.
++- **Symbolic link privilege on Windows** (needing Developer Mode or elevation unless libuv's unprivileged flag works) is not backed by a source read here. Check (2) was measured on one machine on 2026-12-02 (the "Link without privilege" row): with Developer Mode off and no elevation, libuv's unprivileged flag did not help and both `file` and `dir` failed with `EPERM`. With Developer Mode on, or in an elevated shell, not measured yet. Consequence seen in agent-config-next's installer the same day: every file link fell back to a copy, while folder links (junctions) worked.
+ - Windows file modes read as the same value for owner, group and others, so a snapshot that records modes leaves them out on Windows (as `tests/support/tools.ts` does).
+ 
+ ## Takeaways
+@@ -49,13 +50,14 @@ Four behaviours of Node.js 24 (`os`, `fs`) on Windows, read from the Node 24 doc
+ - _Not cited by any rule yet._
+ 
+ ## Verification status
+-- Verified: 13 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-14
++- Verified: 15 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+ 
+ ## References
+ - [Node.js 24 docs: `os.homedir()`](https://nodejs.org/docs/latest-v24.x/api/os.html#oshomedir) — Node.js project, living (read 2026-11-14). Backs: `os.homedir()` rows. [^os]
+ - [Node.js 24 docs: File system](https://nodejs.org/docs/latest-v24.x/api/fs.html) — Node.js project, living (read 2026-11-14 from the v24.x source `doc/api/fs.md`). Backs: `fs.symlink`, junction, `fs.rename`, `fs.chmod` and `mode` rows. [^fs]
+ - [libuv `src/win/util.c` and `src/win/fs.c`](https://github.com/libuv/libuv/tree/v1.x/src/win) — libuv project, v1.x branch read 2026-11-14 (`uv_os_homedir`; `fs__symlink`, rename with `MoveFileExW`, chmod with `FILE_ATTRIBUTE_READONLY`). Backs: the libuv statements. [^uv]
+ - Local measurement, 2026-11-14 — Node.js v24.22.1 on macOS 26.1 (Darwin 25.1.0, arm64): `os.homedir()` with `HOME` and `USERPROFILE` set or unset; `fs.renameSync` link over link, link over directory, directory over link; `chmod 444` then write. Backs: the macOS counterpart column. [^probe]
++- Local measurement, 2026-12-02 — Node.js v24.22.1 on Windows 11 Pro 10.0.26300, standard user shell, Developer Mode off: `fs.symlinkSync` with types `file`, `dir` and `junction` in a temp folder, then `readlinkSync` and `lstatSync().isSymbolicLink()` on the one that succeeded; `New-Item -ItemType SymbolicLink` in PowerShell 7. Backs: the "Link without privilege" row. [^winprobe]
+ 
+ ## Related
+ - [js-runtime index](index.md)

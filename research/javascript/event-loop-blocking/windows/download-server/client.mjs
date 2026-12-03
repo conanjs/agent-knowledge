@@ -15,7 +15,8 @@
 // windows/tools/run-case.mjs) and for the WSL2 container runs (started by download-server/run-case.sh). Changes: the import
 // paths (lib/probe.mjs, download-server/worker.mjs), and one added field, `threadCpu`: the main thread's own CPU time from
 // process.threadCpuUsage() (Node.js, Bun and Deno have it) next to the whole process's CPU time, so the main / other-threads
-// split exists on native Windows too, where /proc/self/task (the `threads` field) does not.
+// split exists on native Windows too, where /proc/self/task (the `threads` field) does not. 2026-12-03 (T-168, the rest): http-file
+// writes its file to %TEMP% on native Windows (DL_FILE).
 import { startHeartbeat, busyWait, runtimeInfo, emit, yieldToLoop } from '../../lib/probe.mjs';
 import http from 'node:http';
 import https from 'node:https';
@@ -25,6 +26,8 @@ import { createHash } from 'node:crypto';
 import { pipeline } from 'node:stream/promises';
 import { Worker } from 'node:worker_threads';
 
+// Windows copy: http-file writes to %TEMP% on native Windows (/tmp would be <drive>:\tmp, which does not exist); /tmp in containers
+const DL_FILE = process.platform === 'win32' ? process.env.TEMP + '/dls-download.bin' : '/tmp/dls-download.bin';
 const args = Object.fromEntries(process.argv.slice(2).filter((a) => a.includes('=')).map((a) => a.split('=')));
 const parseSize = (s) => { const m = /^(\d+(?:\.\d+)?)([kmg]?)$/i.exec(String(s)); if (!m) return Number(s); return Math.round(Number(m[1]) * { '': 1, k: 1024, m: 1024 ** 2, g: 1024 ** 3 }[m[2].toLowerCase()]); };
 const parseRate = (s) => { const m = /^(\d+(?:\.\d+)?)([km]?)$/i.exec(String(s || 0)); return m ? Number(m[1]) * { '': 1, k: 1e3, m: 1e6 }[m[2].toLowerCase()] : 0; };
@@ -140,8 +143,8 @@ const variants = {
   async 'http-file'(mark) {
     const res = await httpGet(url(bytesPath())); mark('headers');
     let chunks = 0; res.on('data', () => { chunks++; });
-    await pipeline(res, fs.createWriteStream('/tmp/dls-download.bin'));
-    const bytes = fs.statSync('/tmp/dls-download.bin').size; fs.unlinkSync('/tmp/dls-download.bin');
+    await pipeline(res, fs.createWriteStream(DL_FILE));
+    const bytes = fs.statSync(DL_FILE).size; fs.unlinkSync(DL_FILE);
     return { bytes, chunks };
   },
   async 'http-concat'(mark) {
