@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: bun/fundamentals
 status: verified
-applies-to: ["Bun 1.4.5", "Node.js 24.22.1", "Windows 11 x64"]
-last-verified: 2026-12-02
-last-updated: 2026-12-02
+applies-to: ["Bun 1.4.5", "Node.js 24.22.1", "Windows 11 x64", "macOS 26.1 arm64 (2026-12-03)"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [bun, bunfig, configuration, preload, define, loader, smol, console-depth, run-shell, dotenv, env-file, node-env, environment-variables, bun-options, transpiler-cache, crash-reporting, do-not-track, windows]
 ---
 
@@ -151,6 +151,7 @@ Results for `BASE=world`, run in Bun 1.4.5 ✅[^lab]; syntax documented in ✅[^
   | `BUN_CRASH_REPORT_URL=http://127.0.0.1:<port>` | — | upload tried; outside the job, the local server got `GET /1.4.5/<trace>/ack` from `WindowsPowerShell/5.1.26100.9818`, also with `DO_NOT_TRACK=1` added |
 
   Check the inherited environment before trusting a "default" run: the lab's shell already held `BUN_ENABLE_CRASH_REPORTING=0`, inherited from the process that started it, and the first runs here showed no uploader for that reason alone. Each case above therefore ran with an explicit environment block that left out the three crash variables unless the case set them.
+- **Crash-report switches on macOS** (macOS 26.1 arm64, Bun 1.4.5, `bun crash.ts` from the Windows cases, started with `env -i` so no variable was inherited, and a fake `curl` first on `PATH`, so nothing left the machine) ✅[^mactrace]. The upload is on by default on macOS too, and Bun runs the `curl` it finds on `PATH`: `curl -fsSL https://bun.report/1.4.5/<trace>`. The switches gave the Windows results: upload tried with nothing set, with `DO_NOT_TRACK=0`, and with `BUN_ENABLE_CRASH_REPORTING=1` plus `DO_NOT_TRACK=1`; none with `DO_NOT_TRACK=1` or `true`, `telemetry = false` in the working folder's `bunfig.toml`, `BUN_ENABLE_CRASH_REPORTING=0`, or an empty `BUN_CRASH_REPORT_URL`. A non-empty `BUN_CRASH_REPORT_URL` (`http://127.0.0.1:9`) made Bun try the upload even with `DO_NOT_TRACK=1`, and even with `BUN_ENABLE_CRASH_REPORTING=0`, a pair the Windows runs did not test.
 - **Timeouts move in 4-second steps.** Both `BUN_CONFIG_HTTP_IDLE_TIMEOUT` and `BUN_CONFIG_WS_CLOSE_TIMEOUT` fired at a multiple of 4 s, 4 to 8 s after the value: 1–4 → 8 s, 5–8 → 12 s, 10 → 16 s, and the documented 30 s default → 36 s ✅[^lab]. Do not expect sub-4-second precision from either.
 - **`smol` showed no effect in the lab.** The docs say it lowers memory use at some speed cost ✅[^1]. Three workloads, each run 5–7 times with and without `--smol` (`process.execArgv` confirmed the flag): short-lived garbage peaked at 127.0 versus 127.4 MB resident memory (RSS) in about 190 ms; a heap retaining 200,000 objects peaked at 304.6 versus 303.4 MB, the `--smol` runs a little faster (2,027 versus 2,211 ms); an idle script sat at 29.5 versus 29.7 MB ✅[^lab]. Measure your own workload before counting on it.
 - **Documented on bun.com, not in the 1.4.5 docs**: the live environment page also lists `NODE_USE_SYSTEM_CA`, and says `import.meta.env` in `bun test` carries Vite's `MODE`, `DEV`, `PROD`, `SSR` and `BASE_URL` ✅[^10]. Neither is in the docs released with 1.4.5 ✅[^2]. `NODE_USE_SYSTEM_CA` already works in the 1.4.5 binary (row in the variables table) ✅[^lab]. The Vite variables are in `1.4.6-canary.1`, not in 1.4.5: the same test printed `MODE= test DEV= true PROD= false` in `oven/bun:canary` and `MODE= undefined DEV= undefined PROD= undefined` in 1.4.5 and 1.3.14, all with `NODE_ENV= test` ✅[^lab].
@@ -165,7 +166,7 @@ Results for `BASE=world`, run in Bun 1.4.5 ✅[^lab]; syntax documented in ✅[^
 - Expect Bun's network timeouts (`BUN_CONFIG_HTTP_IDLE_TIMEOUT`, `BUN_CONFIG_WS_CLOSE_TIMEOUT`) to fire up to about 8 s after the value you set.
 
 ## Verification status
-- Verified: 182 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 183 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - `linux/lab-setup.md` — the Bun 1.4.5 lab (`oven/bun:1.4.5` image, arm64) where every ✅[^lab] behaviour ran on 2026-11-24; the Node.js comparison ran in `node:24.22.1-alpine`. The TLS runs used `bunlab:1` (the same Bun plus openssl), the `TMPDIR` trace `bunlab:2` (plus strace), the database runs `postgres:latest` (18.3) and `mysql:8.4` server containers. The stand-in registries, the counting server and the silent servers were small `Bun.serve`/`Bun.listen` scripts in their own containers on one Docker network. The `bun check` run used the `packages/bun-types` files of the `bun-v1.4.5` tag with `@types/node` 26.6.6 copied from an earlier lab folder. A later session (around midnight, 2026-11-24 to 25) ran the version comparisons in `oven/bun:1.3.14` (`1.3.14+0d9b296af`) and `oven/bun:canary` (`1.4.6-canary.1+bd92f9bef`), and the `NODE_USE_SYSTEM_CA` runs with a CA and server certificate made by openssl in `bunlab:1`. [^lab]
@@ -187,6 +188,7 @@ Results for `BASE=world`, run in Bun 1.4.5 ✅[^lab]; syntax documented in ✅[^
 - [src/bun_core/env_var.rs at bun-v1.4.5](https://github.com/oven-sh/bun/blob/bun-v1.4.5/src/bun_core/env_var.rs) — Bun source (Oven), 2026. Backs: a boolean variable is false for `""`, `0`, `false`, `no` and `off` (any case) and true for any other value; `BUN_ENABLE_CRASH_REPORTING` and `DO_NOT_TRACK` are booleans, `BUN_CRASH_REPORT_URL` a string. [^15]
 - [JOBOBJECT_ASSOCIATE_COMPLETION_PORT (winnt.h)](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_associate_completion_port) — Microsoft Learn, living. Backs: a job sends `JOB_OBJECT_MSG_ACTIVE_PROCESS_LIMIT` to its completion port when the active process limit is exceeded. [^16]
 - Windows 11 x64 native (Smart App Control off), 2026-12-02, evening — the same laptop and Windows build as the Windows lab above, after Smart App Control was turned off; Bun 1.4.5 (`1.4.5+a7733435c`) from Scoop, run from a non-elevated PowerShell 7.6 shell. The crash was `bun:ffi` `read.u8(16, 0)`, run by `bun` and by a compiled `.exe`; each case started suspended through `CreateProcessW` with its own environment block, inside a job object with `ActiveProcessLimit` 1 and a completion port, then resumed; the job's messages were read after the exit. The stand-in report server was a `Bun.serve` script on 127.0.0.1. [^winnative]
+- `research/bun/macos-2026-12-03/` — macOS 26.1 arm64 (Apple M2), Bun 1.4.5 (`1.4.5+a7733435c`, the official `bun-darwin-aarch64.zip`, SHA-256 checked against the release's `SHASUMS256.txt`), System Integrity Protection on, no root, 2026-12-03: `run.sh` builds `trace.c`, a library that logs `clonefile`, `fcopyfile`, `copyfile` and `kevent64` through dyld interposing (Bun's signature carries `allow-dyld-environment-variables` and `disable-library-validation`, so `DYLD_INSERT_LIBRARIES` works on the released binary), then runs `copy.js`, `timer.js` and the `crash.ts` matrix with a fake `curl` first on `PATH`; output in `output-2026-12-03.txt`, three runs in all. Backs: the traced calls and the macOS crash-report results. [^mactrace]
 
 ## Related
 - `bun/fundamentals/running-code-and-transpilation.md` — `bun run`, `--bun`, scripts.

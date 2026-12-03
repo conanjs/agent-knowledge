@@ -4,6 +4,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-34 Bun docs: checks that need special hardware or system settings
+- status: done
+- priority: low
+- next: Windows parts done and rerun natively on 2026-12-02 evening with Smart App Control off (fundamentals/configuration-and-environment.md Lookup notes: crash upload tried by default for bun and for a compiled .exe; stopped by DO_NOT_TRACK=1 or true, BUN_ENABLE_CRASH_REPORTING=0, bunfig telemetry=false, an empty BUN_CRASH_REPORT_URL; not by DO_NOT_TRACK=0; BUN_ENABLE_CRASH_REPORTING=1 beats DO_NOT_TRACK). The 'x64 CPU without SSE4.2' check still needs an older x64 CPU (the i7-10750H has SSE4.2). Still open as before: trace clonefile/fcopyfile and kevent64 on macOS with dtruss, which needs System Integrity Protection off (system-apis/file-io.md, internals/event-loop-and-scheduling.md); observe DO_NOT_TRACK on macOS. Leave 'natively implemented dlopen' and 'you free native memory' docs-only
+- from: 2026-11-25
+- updated: 2026-12-03
+- closed: 2026-12-03 · macOS part done 2026-12-03 without root or SIP changes: clonefile/fcopyfile and kevent64 traced by dyld interposing (Bun allows DYLD_INSERT_LIBRARIES), DO_NOT_TRACK crash-report matrix run with a fake curl; research/bun/macos-2026-12-03/. Windows parts done 2026-12-02; the no-SSE4.2 case dropped by V; dlopen and native-memory claims stay docs-only
+
 ### T-19 dotnet: run the Windows-only checks
 - status: done
 - priority: low
