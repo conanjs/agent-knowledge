@@ -4,6 +4,34 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-137 Kubernetes KB: ConfigMaps, ResourceQuota, LimitRange and PID limits doc
+- status: done
+- priority: normal
+- next: Write knowledge/kubernetes/configuration/configmaps-quotas-and-limitranges.md (reference). Gap: This is listed as a gap in the learning path, with no doc and no tracker item. The Configuration and Policies sections cover how a ConfigMap update reaches a pod (a mounted volume refreshes, an env var does not), how LimitRange defaults change QoS classes, how a quota rejects pods, and how PID limits stop fork bombs. Next: Read the kubernetes.io Configuration section (ConfigMaps) and the Policies section (Limit Ranges, Resource Quotas, Process ID Limits And Reservations). Lab: in k3s v1.33.5, update a ConfigMap and time the refresh of the mounted file against the env var. Show a LimitRange default being injected and changing the pod's QoS class, a ResourceQuota rejecting a pod, and a podPidsLimit on the kubelet stopping a fork bomb (read pids.max in the pod's cgroup). Sources opened in the 2026-12-02 topic survey: https://kubernetes.io/docs/concepts/
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-136 Kubernetes KB: custom resources, operators and admission webhooks doc
+- status: done
+- priority: normal
+- next: Write knowledge/kubernetes/architecture/custom-resources-operators-and-webhooks.md (concept). Gap: The learning path lists this under 'not yet covered' and no tracker item plans it. Practitioners install operators and webhooks every day (cert-manager, the Prometheus operator), and a broken webhook can block every API write in the cluster. Next: Read the kubernetes.io pages Operator pattern, Custom Resources, Extend the API with CustomResourceDefinitions, Dynamic Admission Control and Admission Webhook Good Practices. Lab: in k3s v1.33.5, apply a CRD with OpenAPI validation and a status subresource and show that an invalid object is rejected. Run a small Kopf or kubebuilder controller that reconciles it, and register a ValidatingAdmissionPolicy (CEL) and a webhook with failurePolicy Fail, then stop the webhook pod to show that writes are blocked. Sources opened in the 2026-12-02 topic survey: https://kubernetes.io/docs/concepts/extend-kubernetes/operator/, https://kubernetes.io/docs/concepts/
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-135 gRPC KB: load balancing and name resolution on Kubernetes
+- status: done
+- priority: high
+- next: Write knowledge/grpc/operations/load-balancing-on-kubernetes.md (how-to). Gap: services-and-kube-proxy.md shows that a long-lived HTTP/2 connection sticks to one pod, but no doc gives the fix: a headless Service with the dns resolver and the round_robin policy, server MAX_CONNECTION_AGE, Gateway GRPCRoute or a proxy, and health checking. This is a common production problem. Next: Read the grpc.io guides Custom Name Resolution, Custom Load Balancing Policies, Health Checking and Keepalive (the MAX_CONNECTION_AGE part), plus the Kubernetes Service and DNS pages. Lab: in k3s v1.33.5 (kubernetes/lab-setup.md), deploy 3 replicas of a grpc-go echo server. Count requests per pod for a ClusterIP Service with pick_first, then for a headless Service with dns:/// and round_robin, then with MAX_CONNECTION_AGE=30s after scaling from 3 to 5 pods. Sources opened in the 2026-12-02 topic survey: https://grpc.io/docs/guides/, https://kubernetes.io/docs/concepts/
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-134 gRPC KB: deadlines, cancellation, retries and status codes doc
+- status: done
+- priority: high
+- next: Write knowledge/grpc/reliability/deadlines-cancellation-retries.md (concept). Gap: gRPC sets no deadline by default, and the server application must stop its own work when a call is cancelled. Deadline propagation, retry and hedging policies in service config, and the choice between status codes such as DEADLINE_EXCEEDED, CANCELLED and UNAVAILABLE decide whether a microservice chain fails fast or piles up. Apart from keepalive, the gRPC folder has no doc and no tracker item on this. Next: Read grpc.io guides Deadlines, Cancellation, Retry, Request Hedging, Service Config, Status Codes and Wait-for-Ready. Lab: a three-hop chain in Docker, written in grpc-go (current 1.7x) and Python grpcio. Set a 2 s client deadline, add a slow downstream hop, and show the remaining-time propagation in the grpc-timeout header, that the server sees CANCELLED, and a retryPolicy on UNAVAILABLE with tc netem injecting packet loss. Record the versions and the date. Sources opened in the 2026-12-02 topic survey: https://grpc.io/docs/guides/, https://grpc.io/docs/guides/deadlines/
+- from: 2026-12-02
+- closed: 2026-12-04
+
 ### T-72 NestJS docs: microservices and gRPC
 - status: done
 - priority: normal
