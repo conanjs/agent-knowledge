@@ -4,6 +4,20 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-109 dotnet KB: web security middleware doc (CORS, antiforgery, HTTPS and HSTS, Data Protection, user secrets)
+- status: done
+- priority: normal
+- next: Write knowledge/dotnet/app-model/web-security-middleware.md (concept). Gap: best-practices/secure-coding.md covers cryptography and code-level rules but not the ASP.NET Core protections listed on the official security page. Misconfigured CORS, missing antiforgery on form endpoints, and Data Protection keys lost on container restart (cookies stop decrypting) are common production bugs that a lab can reproduce. Next: Read the security overview's linked pages: CORS, Prevent XSRF/CSRF, Enforce HTTPS, Data Protection introduction and key management, and Safe storage of app secrets in development. Lab on .NET 10 using only the shared framework: preflight requests with and without a CORS policy (AllowAnyOrigin plus credentials), antiforgery validation on a minimal API form post, Data Protection keys in an ephemeral container directory against PersistKeysToFileSystem across a restart (sdk:11.0 container), and the dotnet user-secrets store location and precedence. First check secure-coding.md so this doc does not repeat it. Sources opened in the 2026-12-02 topic survey: https://learn.microsoft.com/en-us/aspnet/core/security/
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-108 dotnet KB: health checks, readiness and liveness, and SDK container publishing
+- status: done
+- priority: normal
+- next: Write knowledge/dotnet/app-model/health-checks-and-containers.md (how-to). Gap: This is the operations gap: nothing covers how a .NET service reports health to an orchestrator or how it is packaged as an image. The docs carry claims worth checking: Degraded returns HTTP 200 by default, checks run on every probe with no timer, the publisher Delay and Period defaults are 5 s and 30 s, and ShortCircuit does not silence Kestrel logs. Next: Read the Health checks in ASP.NET Core page (.NET 10 and 11 view) and the .NET SDK container creation overview, then the sdk-publish and container properties reference pages. Lab: a .NET 10 minimal API with AddHealthChecks, tagged ready and live endpoints, a throwing check, custom ResultStatusCodes, an IHealthCheckPublisher with timestamps, and MapHealthChecks(...).ShortCircuit() with log output; then dotnet publish /t:PublishContainer inside the already pulled mcr.microsoft.com/dotnet/sdk:11.0 image (or the host Docker daemon) and inspect the image's base image, user, exposed port and size, including ContainerFamily chiseled variants (base image pull, V's OK). Sources opened in the 2026-12-02 topic survey: https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks, https://learn.microsoft.com/en-us/dotnet/core/containers/overview
+- from: 2026-12-02
+- closed: 2026-12-04
+
 ### T-87 Python KB: versions and support-status doc
 - status: done
 - priority: low
