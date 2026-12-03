@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: python
 status: verified
-applies-to: ["the docs under knowledge/python/ as of 2026-12-01", "The Python Tutorial for Python 3.15"]
+applies-to: ["the docs under knowledge/python/ as of 2026-12-03", "The Python Tutorial for Python 3.15"]
 last-verified: 2026-12-01
-last-updated: 2026-12-01
+last-updated: 2026-12-03
 tags: [python, learning-path, curriculum, tutorial]
 ranked-sources: true
 ---
@@ -18,7 +18,7 @@ ranked-sources: true
 **Not this doc:** how to install the interpreter the exercises use → `python/python-lab-setup.md`.
 
 ## Scope
-The v1 docs under `knowledge/python/` (42 docs in 13 subtopics, plus the lab how-to and this path), ordered for a first reading (every path in the tables is relative to `knowledge/`), and the 16 chapters of the Python Tutorial for Python 3.15. Run every exercise with `python3.15 -I` as `python/python-lab-setup.md` describes, predict the output first, and compare your run with the doc's measured result.
+The v1 docs under `knowledge/python/` (43 docs in 13 subtopics, plus the lab how-to and this path), ordered for a first reading (every path in the tables is relative to `knowledge/`), and the 16 chapters of the Python Tutorial for Python 3.15. Run every exercise with `python3.15 -I` as `python/python-lab-setup.md` describes, predict the output first, and compare your run with the doc's measured result.
 
 ## Catalog
 
@@ -34,7 +34,7 @@ The v1 docs under `knowledge/python/` (42 docs in 13 subtopics, plus the lab how
 | 6 | The object model underneath | `python/metaprogramming/descriptors-and-attribute-lookup.md` → `python/metaprogramming/metaclasses-and-class-creation.md` | Write a data descriptor and a non-data descriptor with the same name as an instance attribute, and see which wins; register subclasses with `__init_subclass__` | … the attribute lookup order, how a function becomes a bound method, and the steps between `class X:` and the finished class object |
 | 7 | The CPython runtime | `python/runtime/memory-management-and-garbage-collection.md` → `python/runtime/bytecode-and-the-interpreter.md` | Create a reference cycle with a `weakref.finalize` on it and watch `gc.collect()`; `dis.dis` a small loop before and after warm-up with `adaptive=True` | … why `sys.getrefcount` reports one more, what the cyclic collector adds to reference counting, and what a specialised instruction is |
 | 8 | Concurrency | `python/concurrency/threads-processes-and-the-gil.md` → `python/concurrency/asyncio-coroutines-and-tasks.md` → `python/concurrency/synchronization-primitives.md` (evidence: `python/concurrency/synchronization-deep-dive.md`) | Time a CPU-bound function in 4 threads and in 4 processes; run three `asyncio.sleep(1)` calls one after another and then with a `TaskGroup`; run the bounded producer-consumer pipeline on both builds | … what the GIL (global interpreter lock) serializes and what releases it, why a coroutine object does nothing until awaited, why a caught `CancelledError` should be re-raised, and why a check-then-act needs one lock held across both steps |
-| 9 | Types and tools | `python/typing/type-hints-and-generics.md` → `python/typing/protocols-typeddict-and-narrowing.md` → `python/tooling/testing-debugging-and-profiling.md` | Call an annotated function with the wrong type and see that it runs; read `annotationlib.get_annotations(f, format=Format.FORWARDREF)` for an undefined name; run one `unittest` test and one `timeit` from the command line | … why annotations are not enforced, when an annotation is evaluated since 3.14, and the difference between `TypeGuard` and `TypeIs` |
+| 9 | Types and tools | `python/typing/type-hints-and-generics.md` → `python/typing/protocols-typeddict-and-narrowing.md` → `python/tooling/testing-debugging-and-profiling.md` → `python/tooling/logging-configuration.md` | Call an annotated function with the wrong type and see that it runs; read `annotationlib.get_annotations(f, format=Format.FORWARDREF)` for an undefined name; run one `unittest` test and one `timeit` from the command line; configure a `QueueHandler` with `dictConfig`, forget `listener.start()`, and see that nothing is written | … why annotations are not enforced, when an annotation is evaluated since 3.14, the difference between `TypeGuard` and `TypeIs`, and why a filter that reads a context variable belongs on the `QueueHandler`, not behind the listener |
 | 10 | Best practices | `python/best-practices/index.md` → `idioms-and-style.md` → `functions-and-api-design.md` → `classes-and-data-modeling.md` → `errors-and-exceptions.md` → `type-hints.md` → `text-files-and-data-formats.md` → `modules-packaging-and-projects.md` → `testing-logging-and-debugging.md` → `performance.md` → `memory.md` → `security.md` → `concurrency-and-synchronization.md` (all in `python/best-practices/`; evidence in `python/best-practices/python-best-practices-lab-deep-dive.md`) | Pick three catalog rows, predict what their probe prints, then run the probe from the deep dive's §4 | … what a row's Applies value says about when it pays, why `append = out.append` is slower on 3.15, and why a frozen dataclass with a list field cannot be hashed |
 
 ### Python Tutorial chapter-to-doc map
@@ -64,7 +64,7 @@ The v1 docs under `knowledge/python/` (42 docs in 13 subtopics, plus the lab how
 | 10 Brief Tour of the Standard Library | 10.10 performance measurement, 10.11 quality control | `python/tooling/testing-debugging-and-profiling.md` |
 | 11 Brief Tour — Part II | 11.1 output formatting, 11.2 templating, 11.3 binary records, 11.7 list tools, 11.8 decimal | `python/standard-library/standard-library-tour.md` |
 | 11 Brief Tour — Part II | 11.4 multi-threading | `python/concurrency/threads-processes-and-the-gil.md` |
-| 11 Brief Tour — Part II | 11.5 logging | `python/tooling/testing-debugging-and-profiling.md` |
+| 11 Brief Tour — Part II | 11.5 logging | `python/tooling/testing-debugging-and-profiling.md`; configuring it for an application in `python/tooling/logging-configuration.md` |
 | 11 Brief Tour — Part II | 11.6 weak references | `python/runtime/memory-management-and-garbage-collection.md` |
 | 12 Virtual Environments and Packages | 12.1–12.3 | `python/modules-and-packaging/virtual-environments-and-packaging.md` |
 | 13 What Now? | (reading list) | the resources table below |
@@ -96,7 +96,7 @@ The v1 docs under `knowledge/python/` (42 docs in 13 subtopics, plus the lab how
 | Release cycle and support status of Python versions | `python/` | the Developer's Guide versions page and PEP 602 |
 
 ## Lookup notes
-- Every behaviour the stage docs mark as measured in the lab ran in CPython 3.15.2 (Homebrew, macOS 26.1, arm64) on 2026-11-24 (stage 10 and the synchronization docs on 2026-12-01); the rest is backed by the official pages they cite. Timings in the concurrency, sequences, regular-expression and performance docs come from one loaded machine: compare their ratios, not their absolute values.
+- Every behaviour the stage docs mark as measured in the lab ran in CPython 3.15.2 (Homebrew, macOS 26.1, arm64) on 2026-11-24 (stage 10 and the synchronization docs on 2026-12-01; `python/tooling/logging-configuration.md` on 2026-12-03, natively on Windows 11 x64 with both builds and in the `python:3.15.2-slim` container); the rest is backed by the official pages they cite. Timings in the concurrency, sequences, regular-expression and performance docs come from one loaded machine: compare their ratios, not their absolute values.
 - docs.python.org/3/ served the 3.15 documentation when these docs were written. Links will move to 3.16 when it is released; the version-pinned form is `docs.python.org/3.15/`.
 - The docs summarize the official pages in new words and add measured results; the Tutorial's longer explanations remain worth reading.
 

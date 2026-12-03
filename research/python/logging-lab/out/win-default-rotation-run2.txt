@@ -1,0 +1,28 @@
+== lab_rotation.py
+python 3.15.2 Windows AMD64 gil_enabled=True thread_inherit_context=0 default_start_method=spawn
+
+-- A. one process, the same file configured in two handlers
+  12 records, each through 2 handlers (24 lines expected); 4 logging errors, e.g. PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'app.log' -> 'app.log.1'
+  app.log     130 bytes  A09 A09 A10 A10 A11
+  app.log.2   130 bytes  A06 A06 A07 A07 A08
+  app.log.4   130 bytes  A03 A03 A04 A04 A05
+  app.log.6   130 bytes  A00 A00 A01 A01 A02
+  lines in the files: 20; records missing: 0 -
+  records present twice: 8 of 12
+
+-- B. two processes; the child holds the file open while the parent rotates (backupCount=10)
+  parent wrote P00-P19: 17 logging errors, e.g. PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'app.log' -> 'app.log.1'
+  child wrote C1, then C2-C3 after the parent: 0 logging errors; exit code 0
+  app.log      25 bytes  C3
+  app.log.1   128 bytes  C1 P00 P01 P02 C2
+  lines in the files: 6; records missing: 17 P03-P19
+  the two newest records: C2 kept, C3 kept
+
+-- C. two processes; the child holds the file open while the parent rotates (backupCount=2)
+  parent wrote P00-P19: 17 logging errors, e.g. PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'app.log' -> 'app.log.1'
+  child wrote C1, then C2-C3 after the parent: 0 logging errors; exit code 0
+  app.log      25 bytes  C3
+  app.log.1   128 bytes  C1 P00 P01 P02 C2
+  lines in the files: 6; records missing: 17 P03-P19
+  the two newest records: C2 kept, C3 kept
+exit code 0

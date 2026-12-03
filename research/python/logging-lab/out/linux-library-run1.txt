@@ -1,0 +1,17 @@
+== lab_library.py
+python 3.15.2 Linux x86_64 gil_enabled=True thread_inherit_context=0 default_start_method=forkserver
+
+-- A. a library that adds a StreamHandler
+  library adds StreamHandler:
+lib: mylib.client retrying request
+app: mylib.client retrying request
+  library adds NullHandler:
+app: mylib.client retrying request
+
+-- B. no application configuration
+  no handler   stderr: 'retrying request\n'
+  NullHandler  stderr: ''
+
+-- C. one logger per connection
+  Logger objects before: 2, after 1,000 connections and gc.collect(): 1002
+exit code 0
