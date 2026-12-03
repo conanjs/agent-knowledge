@@ -115,6 +115,18 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-01 · 2026-12-01 · f4a6c0b
 - updated: 2026-12-03
 - closed: 2026-12-03 · Native Windows x64 timings done 2026-12-03. AVX-512 half dropped by V on 2026-12-03: neither lab machine has AVX-512 (i7-10750H, Apple M2)
+### T-68 ORM and migration problem classes: update the queued ACCESS EXCLUSIVE note
+- status: done
+- next: knowledge/performance/code-review/problem-classes-orm-and-migrations.md Lookup notes says no PostgreSQL 19 page states that a waiting ACCESS EXCLUSIVE request blocks later readers; functions-info (pg_blocking_pids soft block) and src/backend/storage/lmgr/README do, and knowledge/postgresql/locking-deep-dive.md §3.4 and §4.1 measured it on 16.13–19.0. Rewrite that note with those sources and a link, then run review-knowledge-doc
+- from: 2026-12-01 · 2026-12-01 · locking-deep-dive review
+- closed: 2026-12-03 · Fixed 2026-12-03 (branch kb/w1-small): Lookup notes now cite pg_blocking_pids (functions-info, soft block) and src/backend/storage/lmgr/README at REL_19_0, plus a no-timing lab on postgres:19.0 (research/postgresql/concurrency-lab/queue-soft-block.sh): pg_blocking_pids(C) = {B_alter} only, NOWAIT reader fails once the ALTER queues, C ran after the ALTER; with lock_timeout the queued SELECT ran while the reader still held its lock. Links locking-deep-dive.md §3.4/§4.1
+
+### T-166 Go KB: fix go-command-and-build-reference.md
+- status: done
+- priority: low
+- next: Line 16 says "26 go fix modernizers"; line 53 should say that `-s` implies `-w`.
+- from: 2026-12-03
+- closed: 2026-12-03 · Fixed 2026-12-03 (branch kb/w1-small): TL;DR now says 26 go fix analyzers, 23 of them modernizers (go tool fix help natively on Windows, go1.27.4; suite/fix/fix.go and passes/modernize/modernize.go at tag go1.27.4); -ldflags row and a Lookup note say -s implies -w, negated by -w=0 (cmd/link docs, Go 1.22 release notes, native build lab in research/go/fix-and-ldflags-windows/)
 
 ### T-19 dotnet: run the Windows-only checks
 - status: done

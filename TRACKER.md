@@ -65,11 +65,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - waiting-on: V: which session does it (session db752705 wrote them and is stopped)
 - from: 2026-12-01 · 2026-12-01 · V asked that KB docs be written in English
 
-### T-68 ORM and migration problem classes: update the queued ACCESS EXCLUSIVE note
-- status: open
-- next: knowledge/performance/code-review/problem-classes-orm-and-migrations.md Lookup notes says no PostgreSQL 19 page states that a waiting ACCESS EXCLUSIVE request blocks later readers; functions-info (pg_blocking_pids soft block) and src/backend/storage/lmgr/README do, and knowledge/postgresql/locking-deep-dive.md §3.4 and §4.1 measured it on 16.13–19.0. Rewrite that note with those sources and a link, then run review-knowledge-doc
-- from: 2026-12-01 · 2026-12-01 · locking-deep-dive review
-
 ### T-69 NestJS docs: remaining fundamentals and pipeline pages
 - status: open
 - priority: normal
@@ -514,10 +509,4 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - priority: normal
 - next: G5 and the F10 lint.go, from the PR #51 review.
-- from: 2026-12-03
-
-### T-166 Go KB: fix go-command-and-build-reference.md
-- status: open
-- priority: low
-- next: Line 16 says "26 go fix modernizers"; line 53 should say that `-s` implies `-w`.
 - from: 2026-12-03

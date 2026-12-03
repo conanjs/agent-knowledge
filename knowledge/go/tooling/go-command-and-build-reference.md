@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: go/tooling
 status: verified
-applies-to: ["Go 1.27 (go1.27.4)", "cmd/go, cmd/compile, cmd/link and cmd/vet as documented on 2026-11-24"]
-last-verified: 2026-11-24
-last-updated: 2026-11-24
+applies-to: ["Go 1.27 (go1.27.4)", "cmd/go, cmd/compile, cmd/link and cmd/vet as documented on 2026-11-24", "go fix and go vet analyzer lists and linker -s/-w re-checked on Windows 11 x64 native (Smart App Control off), go1.27.4 windows/amd64, and in the Go source at tag go1.27.4, on 2026-12-03"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [go, golang, go-command, build-flags, ldflags, gcflags, trimpath, cross-compile, goos, goarch, cgo-enabled, build-constraints, go-build, go-embed, go-generate, go-debug, go-fix, go-vet, analyzers, modernizers, environment-variables]
 ranked-sources: true
 ---
@@ -13,12 +13,12 @@ ranked-sources: true
 # The go command: subcommands, flags, build constraints and directives
 
 ## Summary
-**TL;DR:** A lookup sheet for the `go` command in Go 1.27: its subcommands, the build flags they share, the environment variables that matter most, how build constraints and file-name suffixes pick files, the `//go:` directives, the 35 `go vet` analyzers and the 26 `go fix` modernizers, each checked against the documentation and, where marked, run in the lab.
+**TL;DR:** A lookup sheet for the `go` command in Go 1.27: its subcommands, the build flags they share, the environment variables that matter most, how build constraints and file-name suffixes pick files, the `//go:` directives, the 35 `go vet` analyzers ✅[^1][^12] and the 26 `go fix` analyzers, 23 of them modernizers ✅[^12][^13][^14], each checked against the documentation and, where marked, run in the lab.
 **Use this when:** you need the exact flag, variable, directive or analyzer name, or want to know which files a build for another platform will include.
 **Not this doc:** how tests, benchmarks and fuzzing work → `go/tooling/testing-benchmarks-and-fuzzing.md`; modules, `go.mod` and proxies → `go/packages-modules/modules-and-dependencies.md`; the `go`/`toolchain` lines and GODEBUG as compatibility tools → `go/introduction/toolchain-and-compatibility.md`; profiling flags → `go/runtime/profiling-and-diagnostics.md`.
 
 ## Scope
-The `go` command of Go 1.27.4 on Linux arm64 (`golang:1.27.4`), its build flags, environment variables, build constraints, the `//go:` directives of the `go` command, compiler and linker, and the analyzers listed by `go tool vet help` and `go tool fix help`. Values in the "Lab" column are what the official image printed on 2026-11-24.
+The `go` command of Go 1.27.4 on Linux arm64 (`golang:1.27.4`), its build flags, environment variables, build constraints, the `//go:` directives of the `go` command, compiler and linker, and the analyzers listed by `go tool vet help` and `go tool fix help`. Values in the "Lab" column are what the official image printed on 2026-11-24. The analyzer lists and the linker's `-s` and `-w` were re-checked natively on Windows 11 x64 with Go 1.27.4 on 2026-12-03 ✅[^12].
 
 ## Catalog
 
@@ -50,7 +50,7 @@ The `go` command of Go 1.27.4 on Linux arm64 (`golang:1.27.4`), its build flags,
 | `-C dir` | Change directory first; must be the first flag ✅[^2] | — |
 | `-race` | Data race detection; linux/amd64 and linux/arm64 (48-bit virtual address space only) are among the supported targets ✅[^2] | Needs cgo: with `CGO_ENABLED=0` the lab printed `go: -race requires cgo; enable cgo by setting CGO_ENABLED=1` ✅[^1]; see `go/lab-setup.md` |
 | `-tags a,b` | Extra build tags, comma-separated (space-separated is deprecated) ✅[^2] | `-tags pro` picked `edition_pro.go` ✅[^1] |
-| `-ldflags '[pattern=]args'` | Arguments for the linker ✅[^2] | `-X main.version=1.2.3` set a string variable ✅[^1] ✅[^6]; `-s` drops the symbol table and debug information, `-w` the DWARF (debugging-information format) symbol table ✅[^6] |
+| `-ldflags '[pattern=]args'` | Arguments for the linker ✅[^2] | `-X main.version=1.2.3` set a string variable ✅[^1] ✅[^6]; `-s` drops the symbol table and debug information, `-w` the DWARF (debugging-information format) symbol table ✅[^6]; `-s` implies `-w`, which `-w=0` negates ✅[^6][^15][^12] (lab output in Lookup notes) |
 | `-gcflags '[pattern=]args'` | Arguments for the compiler; without a pattern only for the named packages, `all=` for every dependency ✅[^2] | `-gcflags=-m` prints optimization decisions such as escape analysis ✅[^5] |
 | `-trimpath` | Removes file-system paths from the binary ✅[^2] | `go version -m` shows `build -trimpath=true` ✅[^1] |
 | `-cover`, `-covermode`, `-coverpkg` | Coverage instrumentation; mode `set` (default), `count`, `atomic` (default with `-race`) ✅[^2] | `GOCOVERDIR` receives data from a `-cover` binary ✅[^2] |
@@ -99,7 +99,7 @@ The `go` command of Go 1.27.4 on Linux arm64 (`golang:1.27.4`), its build flags,
 | `//go:linkname local [importpath.name]` | Aliases an object-file symbol; only in files that import `unsafe` ✅[^5] | — |
 | `//line file:line` | Changes reported positions, mostly in generated code ✅[^5] | — |
 
-### `go vet` analyzers (Go 1.27.4, from `go tool vet help`, all run by default ✅[^1])
+### `go vet` analyzers (Go 1.27.4, from `go tool vet help`, all run by default ✅[^1][^12])
 | Analyzer | Checks | Analyzer | Checks |
 |---|---|---|---|
 | `appends` | missing values after `append` | `nilfunc` | comparing functions with `nil` |
@@ -121,7 +121,7 @@ The `go` command of Go 1.27.4 on Linux arm64 (`golang:1.27.4`), its build flags,
 | `loopclosure` | loop variables referenced from nested functions | `waitgroup` | misuses of `sync.WaitGroup` |
 | `lostcancel` | cancel func from `context.WithCancel` not called | — | — |
 
-### `go fix` fixers (Go 1.27.4, from `go tool fix help` ✅[^1])
+### `go fix` fixers (Go 1.27.4, from `go tool fix help` ✅[^1][^12])
 | Fixer | Rewrites | Fixer | Rewrites |
 |---|---|---|---|
 | `any` | `interface{}` → `any` | `rangeint` | 3-clause `for` loops → `for range n` |
@@ -150,6 +150,8 @@ The `go` command of Go 1.27.4 on Linux arm64 (`golang:1.27.4`), its build flags,
 | Vet inside `go test` | `go test` runs only `atomic`, `bools`, `buildtag`, `directive`, `errorsas`, `ifaceassert`, `nilfunc`, `printf`, `stdversion`, `stringintconv` and `tests` ✅[^2] |
 | Recently added analyzers | `tests` (Go 1.24) ✅[^7]; `waitgroup` and `hostport` (Go 1.25) ✅[^8]; in Go 1.27 `printf` also reports a `%w` operand of type `*E` when `E` itself implements `error` ✅[^10] |
 | Fixer changes in Go 1.27 | Added `atomictypes`, `embedlit`, `slicesbackward`, `unsafefuncs`; removed `fmtappendf`; renamed `waitgroup` to `waitgroupgo` ✅[^10] |
+| Not every fixer is a modernizer | `go fix` runs the suite of `cmd/fix`: `buildtag`, `hostport` and `inline`, plus the 23 analyzers of the `modernize` suite ✅[^13][^14]. That suite leaves out `appendclipped` and `slicesdelete` (their fixes do not preserve `nil`), `bloop` (it may skew benchmark results) and `fmtappendf` (it makes code less clear) ✅[^14]; the Go 1.27 release notes call the four added fixers "new modernizers" ✅[^10] |
+| `-s -w` repeats itself | `-s` already implies `-w` ✅[^6][^15]: on Windows the lab's `-s` and `-s -w` builds both had 0 COFF symbols and 0 DWARF sections, and the linker printed `symbol table: off, DWARF: off` for both; the default build had 2,646 COFF symbols and 8 DWARF sections ✅[^12]. To keep DWARF without the symbol table, link with `-s -w=0` ✅[^15]: the lab's build had 0 COFF symbols and all 8 DWARF sections ✅[^12] |
 | `go fix` and generated code | Fixes that would edit generated files are discarded ✅[^11] |
 | Where to read a binary's settings | `go version -m <binary>` prints `-trimpath`, `CGO_ENABLED`, `GOOS`, `GOARCH` and the module path it was built from ✅[^1] |
 
@@ -160,19 +162,23 @@ The `go` command of Go 1.27.4 on Linux arm64 (`golang:1.27.4`), its build flags,
 - Run `go fix ./...` from a clean working tree each time the project moves to a newer Go release, as the Go team recommends ✅[^11]. [rule-candidate]
 
 ## Verification status
-- Verified: 109 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-24
+- Verified: 120 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`) where every behaviour marked with this note ran on 2026-11-24: `go help`, `go tool`, `go tool vet help`, `go tool fix help`, build tags, file suffixes, `//go:embed`, `//go:generate`, `-ldflags -X`, `-trimpath`, cross-compilation, `//go:debug` and `//go:fix inline`. [^1]
+- `research/go/fix-and-ldflags-windows/` — native re-check on Windows 11 x64 (Smart App Control off), official `go1.27.4 windows/amd64` build, `GOTOOLCHAIN=local`, 2026-12-03, one run for correctness: `go tool fix help` listed 26 registered analyzers and `go tool vet help` 35, the same names as the tables above, both ending "By default all analyzers are run."; a hello-world program linked with `-ldflags` empty, `-s`, `-w`, `-s -w` and `-s -w=0`, each plus `-v`, and each executable read with `debug/pe` (`run.sh`, `out/`). Backs: the analyzer counts, `-s` and `-w`. [^12]
 - [Command go](https://pkg.go.dev/cmd/go) — Go team, living. Rank 1. Backs: subcommands, build flags, §Build constraints, §Generate Go files, §Environment variables, §Test packages, `go fix` and `go vet` flags. [^2]
 - [Package embed](https://pkg.go.dev/embed) — Go team, living. Rank 1. Backs: `//go:embed` rules. [^3]
 - [Go, Backwards Compatibility, and GODEBUG](https://go.dev/doc/godebug) — Go team, living. Rank 1. Backs: `//go:debug` placement and validity. [^4]
 - [Command compile](https://pkg.go.dev/cmd/compile) — Go team, living. Rank 1. Backs: `-m`, compiler directives, `//go:linkname`, line directives. [^5]
-- [Command link](https://pkg.go.dev/cmd/link) — Go team, living. Rank 1. Backs: `-X`, `-s`, `-w`. [^6]
+- [Command link](https://pkg.go.dev/cmd/link) — Go team, living. Rank 1. Backs: `-X`, `-s`, `-w`; re-read on 2026-12-03 at go1.27.4: `-s` "Implies the -w flag, which can be negated with -w=0". [^6]
+- [Go 1.22 Release Notes](https://go.dev/doc/go1.22) — Go team, 2024. Rank 1. Backs: §Linker, `-s` also implies `-w`, which `-w=0` negates, so `-s -w=0` keeps DWARF without the symbol table, stated as part of making both flags behave more consistently across platforms. [^15]
 - [Go 1.24 Release Notes](https://go.dev/doc/go1.24) — Go team, 2025. Rank 1. Backs: `go get -tool`, the `tests` analyzer. [^7]
 - [Go 1.25 Release Notes](https://go.dev/doc/go1.25) — Go team, 2025. Rank 1. Backs: fewer prebuilt tools, `go doc -http`, the `waitgroup` and `hostport` analyzers. [^8]
 - [Go 1.26 Release Notes](https://go.dev/doc/go1.26) — Go team, 2026. Rank 1. Backs: the rewritten `go fix`, `//go:fix inline`, `go tool doc` removed. [^9]
 - [Go 1.27 Release Notes](https://go.dev/doc/go1.27) — Go team, 2026. Rank 1. Backs: new and renamed fixers, `go doc pkg@version` and `-ex`, the `printf` `%w` check. [^10]
+- [src/cmd/vendor/golang.org/x/tools/go/analysis/suite/fix/fix.go at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/cmd/vendor/golang.org/x/tools/go/analysis/suite/fix/fix.go) — Go source, tag go1.27.4 (vendored `golang.org/x/tools` v0.45.1-0.20260917185718-3dd9077b8066), 2026. Rank 1. Backs: the suite `cmd/fix` runs is `buildtag`, `hostport`, `inline` and the `modernize` suite. [^13]
+- [src/cmd/vendor/golang.org/x/tools/go/analysis/passes/modernize/modernize.go at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/cmd/vendor/golang.org/x/tools/go/analysis/passes/modernize/modernize.go) — Go source, tag go1.27.4, 2026. Rank 1. Backs: the 23 analyzers of the `modernize` suite and the four it leaves out, with their reasons. [^14]
 - [Using go fix to modernize Go code](https://go.dev/blog/gofix) — Alan Donovan, Go blog, 2026. Rank 4. Backs: `go fix` discards fixes to generated files. [^11]
 
 ## Related
