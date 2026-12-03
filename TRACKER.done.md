@@ -4,6 +4,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-182 EF Core on SQL Server: rowversion and the migration lock
+- status: done
+- next: Running (agent in D:\Company\ak-wt\b4-t182, branch kb/b4-t182-sqlserver). V accepted on 2026-12-03 the SQL Server 2025 Developer image licence and the Microsoft Software License Terms of Microsoft.Data.SqlClient.SNI.runtime 6.0.3 and Microsoft.Identity.Client.NativeInterop 0.20.6, for this lab only (packages stay in the lab's NuGet folder, not committed). Merge the branch into the round when the agent reports
+- waiting-on: V
+- from: 2026-12-03
+- updated: 2026-12-03
+- closed: 2026-12-03 · Done in c590eda on kb/b4-t182-sqlserver (not pushed): SQL Server 2025 RTM-CU11 Developer container, EF Core SqlServer 10.0.15. rowversion conflicts, client wins and ReloadAsync confirmed; SNAPSHOT 3960 arrives as InvalidOperationException. Migration lock sp_getapplock (Session, Exclusive) held through 3 of 3 three-instance races and freed when a killed holder's session ended; gaps: CREATE DATABASE before the lock (1801, 2 of 3 instances) and the command timeout (SqlException -2). Licences approved by V on 2026-12-03 for this lab only: the SQL Server 2025 Developer edition image licence, and the Microsoft Software License Terms of Microsoft.Data.SqlClient.SNI.runtime 6.0.3 and Microsoft.Identity.Client.NativeInterop 0.20.6 (packages kept in the lab's NuGet folder, not committed)
+
 ### T-181 EF Core on PostgreSQL: recheck npgsql/efcore.pg#4162 and try Npgsql 11
 - status: done
 - next: Check whether #4162 (concurrent Migrate() fails with 42701 column already exists) is fixed; rerun research/dotnet/efcore-lab/postgres/run.sh with Npgsql 11 and record how it maps concurrency errors and whether the race still happens, in knowledge/ef-core/

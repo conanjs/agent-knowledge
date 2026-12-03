@@ -1,0 +1,493 @@
+# sqlprobe concurrency
+runtime 10.0.12 | EF Core 10.0.15 | Microsoft.EntityFrameworkCore.SqlServer 10.0.15 | Microsoft.Data.SqlClient 6.1.7 | Microsoft Windows 10.0.26300
+
+== C0 EnsureDeleted, EnsureCreated (the logged CREATE TABLE statements), seed one row per table
+    | warn: CoreEventId.SensitiveDataLoggingEnabledWarning[10400] 
+    |       Sensitive data logging is enabled. Log entries and exception messages may include sensitive application data; this mode should only be enabled during development.
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='60']
+    |       CREATE DATABASE [efprobe];
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='60']
+    |       IF SERVERPROPERTY('EngineEdition') <> 5
+    |       BEGIN
+    |           ALTER DATABASE [efprobe] SET READ_COMMITTED_SNAPSHOT ON;
+    |       END;
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT 1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       CREATE TABLE [Accounts] (
+    |           [Id] int NOT NULL IDENTITY,
+    |           [Owner] nvarchar(max) NOT NULL,
+    |           [Balance] int NOT NULL,
+    |           [Version] uniqueidentifier NOT NULL,
+    |           CONSTRAINT [PK_Accounts] PRIMARY KEY ([Id])
+    |       );
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       CREATE TABLE [Docs] (
+    |           [Id] int NOT NULL IDENTITY,
+    |           [Title] nvarchar(max) NOT NULL,
+    |           [RowVersion] rowversion NOT NULL,
+    |           CONSTRAINT [PK_Docs] PRIMARY KEY ([Id])
+    |       );
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       CREATE TABLE [Notes] (
+    |           [Id] int NOT NULL IDENTITY,
+    |           [Text] nvarchar(max) NOT NULL,
+    |           [Likes] int NOT NULL,
+    |           CONSTRAINT [PK_Notes] PRIMARY KEY ([Id])
+    |       );
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p0='100', @p1='ana' (Nullable = false) (Size = 4000), @p2='7c77f783-c930-4046-963b-4f2c40980651', @p3='spec v1' (Nullable = false) (Size = 4000), @p4='0', @p5='first' (Nullable = false) (Size = 4000)], CommandType='Text', CommandTimeout='30']
+    |       SET NOCOUNT ON;
+    |       INSERT INTO [Accounts] ([Balance], [Owner], [Version])
+    |       OUTPUT INSERTED.[Id]
+    |       VALUES (@p0, @p1, @p2);
+    |       INSERT INTO [Docs] ([Title])
+    |       OUTPUT INSERTED.[Id], INSERTED.[RowVersion]
+    |       VALUES (@p3);
+    |       INSERT INTO [Notes] ([Likes], [Text])
+    |       OUTPUT INSERTED.[Id]
+    |       VALUES (@p4, @p5);
+  Doc 1 RowVersion after insert, as EF Core read it back = 0x00000000000007D1
+  server: Microsoft SQL Server 2025 (RTM-CU11) (KB5129223) - 17.0.5065.9 (X64) 
+  database efprobe (is_read_committed_snapshot_on | snapshot_isolation_state_desc | is_accelerated_database_recovery_on | IsOptimizedLockingOn): True | OFF | False | 0
+  columns of Docs in sys.columns (name | type | max_length | is_nullable):
+    Id | int | 4 | False
+    Title | nvarchar | -1 | False
+    RowVersion | timestamp | 8 | False
+  RowVersion in the database = 0x00000000000007D1; @@DBTS (the database's last-used rowversion) = 0x00000000000007D1
+
+== C1 no concurrency token: two contexts read Note 1, both write Likes = read value + 1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [n].[Id], [n].[Likes], [n].[Text]
+    |       FROM [Notes] AS [n]
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [n].[Id], [n].[Likes], [n].[Text]
+    |       FROM [Notes] AS [n]
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p0='1'], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Notes] SET [Likes] = @p0
+    |       OUTPUT 1
+    |       WHERE [Id] = @p1;
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p0='1'], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Notes] SET [Likes] = @p0
+    |       OUTPUT 1
+    |       WHERE [Id] = @p1;
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [n].[Id], [n].[Likes], [n].[Text]
+    |       FROM [Notes] AS [n]
+  both saves succeeded; Likes in the database = 1 (two increments, one lost)
+
+== C2 application-managed token ([ConcurrencyCheck] Guid Version): two contexts edit Account 1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [a].[Id], [a].[Balance], [a].[Owner], [a].[Version]
+    |       FROM [Accounts] AS [a]
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [a].[Id], [a].[Balance], [a].[Owner], [a].[Version]
+    |       FROM [Accounts] AS [a]
+  both read Balance = 100, Version = 7c77f783-c930-4046-963b-4f2c40980651
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p2='1', @p0='150', @p1='8c980036-72c8-42be-82e7-22aab07f5ddd', @p3='7c77f783-c930-4046-963b-4f2c40980651'], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Accounts] SET [Balance] = @p0, [Version] = @p1
+    |       OUTPUT 1
+    |       WHERE [Id] = @p2 AND [Version] = @p3;
+  context A saved Balance + 50 with a new Version
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p2='1', @p0='70', @p1='0c3572ca-9f23-4db3-a7df-2eccc327ab0f', @p3='7c77f783-c930-4046-963b-4f2c40980651'], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Accounts] SET [Balance] = @p0, [Version] = @p1
+    |       OUTPUT 1
+    |       WHERE [Id] = @p2 AND [Version] = @p3;
+  context B: DbUpdateConcurrencyException: The database operation was expected to affect 1 row(s), but actually affected 0 row(s); data may have been modified or deleted since entities were loaded. See https://go.microsoft.com/fwlink/?LinkId=527962 for information on understanding and handling optimistic concurrency exceptions.
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p='1'], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(1) [a].[Id], [a].[Balance], [a].[Owner], [a].[Version]
+    |       FROM [Accounts] AS [a]
+    |       WHERE [a].[Id] = @p
+  entries = 1; current Balance = 70, original Balance = 100, database Balance = 150
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p2='1', @p0='120', @p1='007b7d1e-94f6-4af4-a518-a73cac1359d4', @p3='8c980036-72c8-42be-82e7-22aab07f5ddd'], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Accounts] SET [Balance] = @p0, [Version] = @p1
+    |       OUTPUT 1
+    |       WHERE [Id] = @p2 AND [Version] = @p3;
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [a].[Id], [a].[Balance], [a].[Owner], [a].[Version]
+    |       FROM [Accounts] AS [a]
+  retry succeeded; Balance in the database = 120
+
+== C3 delete of a row another context changed ([ConcurrencyCheck] token)
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [a].[Id], [a].[Balance], [a].[Owner], [a].[Version]
+    |       FROM [Accounts] AS [a]
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [a].[Id], [a].[Balance], [a].[Owner], [a].[Version]
+    |       FROM [Accounts] AS [a]
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p2='1', @p0='ana (renamed)' (Nullable = false) (Size = 4000), @p1='0318d077-6224-46e9-b198-1e8f87f3f825', @p3='007b7d1e-94f6-4af4-a518-a73cac1359d4'], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Accounts] SET [Owner] = @p0, [Version] = @p1
+    |       OUTPUT 1
+    |       WHERE [Id] = @p2 AND [Version] = @p3;
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p0='1', @p1='007b7d1e-94f6-4af4-a518-a73cac1359d4'], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       DELETE FROM [Accounts]
+    |       OUTPUT 1
+    |       WHERE [Id] = @p0 AND [Version] = @p1;
+  DbUpdateConcurrencyException: The database operation was expected to affect 1 row(s), but actually affected 0 row(s); data may have been modified or deleted since entities were loaded. See https://go.microsoft.com/fwlink/?LinkId=527962 for information on understanding and handling optimistic concurrency exceptions.
+
+== C4 rowversion ([Timestamp] byte[] RowVersion): A saves twice, then B saves from its stale read and retries (client wins)
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+  both read RowVersion = 0x00000000000007D1; in the database = 0x00000000000007D1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p2='0x00000000000007D1' (Nullable = false) (Size = 8), @p0='spec v2 (A)' (Nullable = false) (Size = 4000)], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Docs] SET [Title] = @p0
+    |       OUTPUT INSERTED.[RowVersion]
+    |       WHERE [Id] = @p1 AND [RowVersion] = @p2;
+  context A saved; the RowVersion it holds now = 0x00000000000007D2; in the database = 0x00000000000007D2
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p2='0x00000000000007D2' (Nullable = false) (Size = 8), @p0='spec v3 (A again)' (Nullable = false) (Size = 4000)], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Docs] SET [Title] = @p0
+    |       OUTPUT INSERTED.[RowVersion]
+    |       WHERE [Id] = @p1 AND [RowVersion] = @p2;
+  context A saved again with the RowVersion OUTPUT gave it; it holds now = 0x00000000000007D3
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p2='0x00000000000007D1' (Nullable = false) (Size = 8), @p0='spec v2 (B)' (Nullable = false) (Size = 4000)], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Docs] SET [Title] = @p0
+    |       OUTPUT INSERTED.[RowVersion]
+    |       WHERE [Id] = @p1 AND [RowVersion] = @p2;
+  context B: DbUpdateConcurrencyException: The database operation was expected to affect 1 row(s), but actually affected 0 row(s); data may have been modified or deleted since entities were loaded. See https://go.microsoft.com/fwlink/?LinkId=527962 for information on understanding and handling optimistic concurrency exceptions.
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p='1'], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(1) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+    |       WHERE [d].[Id] = @p
+  entries = 1; current Title = 'spec v2 (B)', original Title = 'spec v1', database Title = 'spec v3 (A again)'; original RowVersion = 0x00000000000007D1, database RowVersion = 0x00000000000007D3
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p2='0x00000000000007D3' (Nullable = false) (Size = 8), @p0='spec v2 (B)' (Nullable = false) (Size = 4000)], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Docs] SET [Title] = @p0
+    |       OUTPUT INSERTED.[RowVersion]
+    |       WHERE [Id] = @p1 AND [RowVersion] = @p2;
+  retry succeeded; context B holds RowVersion = 0x00000000000007D4
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+  in the database: Title = 'spec v2 (B)', RowVersion = 0x00000000000007D4
+
+== C5 rowversion changes on every UPDATE of the row, also one sent outside EF Core that changes no value
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+  context A read RowVersion = 0x00000000000007D4
+  another connection: UPDATE Docs SET Title = Title -> rows affected: 1; RowVersion now = 0x00000000000007D5, Title unchanged = 'spec v2 (B)'
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p2='0x00000000000007D4' (Nullable = false) (Size = 8), @p0='spec v4 (A)' (Nullable = false) (Size = 4000)], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Docs] SET [Title] = @p0
+    |       OUTPUT INSERTED.[RowVersion]
+    |       WHERE [Id] = @p1 AND [RowVersion] = @p2;
+  context A: DbUpdateConcurrencyException
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p0='two-in-one 1' (Nullable = false) (Size = 4000), @p1='two-in-one 2' (Nullable = false) (Size = 4000)], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       MERGE [Docs] USING (
+    |       VALUES (@p0, 0),
+    |       (@p1, 1)) AS i ([Title], _Position) ON 1=0
+    |       WHEN NOT MATCHED THEN
+    |       INSERT ([Title])
+    |       VALUES (i.[Title])
+    |       OUTPUT INSERTED.[Id], INSERTED.[RowVersion], i._Position;
+  two Docs inserted by one SaveChanges; RowVersion of each row (Id | RowVersion):
+    2 | 0x00000000000007D6
+    3 | 0x00000000000007D7
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(1) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+    |       WHERE [d].[Title] = N'two-in-one 1'
+    |       ORDER BY [d].[Id]
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='2', @p2='0x00000000000007D6' (Nullable = false) (Size = 8), @p0='two-in-one 1 (edited)' (Nullable = false) (Size = 4000)], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Docs] SET [Title] = @p0
+    |       OUTPUT INSERTED.[RowVersion]
+    |       WHERE [Id] = @p1 AND [RowVersion] = @p2;
+  after updating only the first of them (Id | RowVersion):
+    2 | 0x00000000000007D8
+    3 | 0x00000000000007D7
+  @@DBTS = 0x00000000000007D8
+
+== C6 no token, SNAPSHOT isolation: context A reads Note 1 in a transaction, B updates it, A updates it
+  ALTER DATABASE [efprobe] SET ALLOW_SNAPSHOT_ISOLATION ON -> rows affected: -1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [n].[Id], [n].[Likes], [n].[Text]
+    |       FROM [Notes] AS [n]
+  context A (SNAPSHOT) read Likes = 1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [n].[Id], [n].[Likes], [n].[Text]
+    |       FROM [Notes] AS [n]
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p0='2'], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Notes] SET [Likes] = @p0
+    |       OUTPUT 1
+    |       WHERE [Id] = @p1;
+  context B (no explicit transaction) saved Likes = 2
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p0='2'], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Notes] SET [Likes] = @p0
+    |       OUTPUT 1
+    |       WHERE [Id] = @p1;
+    | fail: RelationalEventId.TransactionError[20205] 
+    |       An error occurred using a transaction.
+    | fail: CoreEventId.SaveChangesFailed[10000] 
+    |       An exception occurred in the database while saving changes for context type 'LabCtx'.
+    |       System.InvalidOperationException: An exception has been raised that is likely due to a transient failure. Consider enabling transient error resiliency by adding 'EnableRetryOnFailure' to the 'UseSqlServer' call.
+    |        ---> Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+    |        ---> Microsoft.Data.SqlClient.SqlException (0x80131904): Snapshot isolation transaction aborted due to update conflict. You cannot use snapshot isolation to access table 'dbo.Notes' directly or indirectly in database 'efprobe' to update, delete, or insert the row that has been modified or deleted by another transaction. Retry the transaction or change the isolation level for the update/delete statement.
+    |          at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+    |          at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+    |          at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+    |          at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+    |          at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+    |          at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+    |          at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)
+    |          at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)
+    |       --- End of stack trace from previous location ---
+    |          at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetWithRowsAffectedOnlyAsync(Int32 commandIndex, RelationalDataReader reader, CancellationToken cancellationToken)
+    |          at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)
+    |       ClientConnectionId:fc0edb33-af2a-4d76-95d7-7e5fa2ebf71a
+    |       Error Number:3960,State:2,Class:16
+    |          --- End of inner exception stack trace ---
+    |          at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)
+    |          at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+    |          at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+    |          at Microsoft.EntityFrameworkCore.SqlServer.Update.Internal.SqlServerModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+    |          at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+    |          at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+    |          at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+    |          at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)
+    |          at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+    |          at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+    |          at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+    |          --- End of inner exception stack trace ---
+    |          at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+    |          at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+  context A: is DbUpdateConcurrencyException = False; exception chain:
+    System.InvalidOperationException: An exception has been raised that is likely due to a transient failure. Consider enabling transient error resiliency by adding 'EnableRetryOnFailure' to the 'UseSqlServer' call.
+    Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.
+    Microsoft.Data.SqlClient.SqlException: Number = 3960, Message = Snapshot isolation transaction aborted due to update conflict. You cannot use snapshot isolation to access table 'dbo.Notes' directly or indirectly in database 'efprobe' to update, delete, or insert the row that has been modified or deleted by another transaction. Retry the transaction or change the isolation level for the update/delete statement.
+  context A rolled back
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [n].[Id], [n].[Likes], [n].[Text]
+    |       FROM [Notes] AS [n]
+  after A's transaction: Likes in the database = 2
+
+== C7 rowversion conflict resolved by store wins: B reloads the entity (ReloadAsync) instead of retrying
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+    |       WHERE [d].[Id] = 1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+    |       WHERE [d].[Id] = 1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p2='0x00000000000007D5' (Nullable = false) (Size = 8), @p0='spec v5 (A)' (Nullable = false) (Size = 4000)], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Docs] SET [Title] = @p0
+    |       OUTPUT INSERTED.[RowVersion]
+    |       WHERE [Id] = @p1 AND [RowVersion] = @p2;
+  context A saved Title = 'spec v5 (A)', RowVersion = 0x00000000000007D9
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p2='0x00000000000007D5' (Nullable = false) (Size = 8), @p0='spec v5 (B)' (Nullable = false) (Size = 4000)], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Docs] SET [Title] = @p0
+    |       OUTPUT INSERTED.[RowVersion]
+    |       WHERE [Id] = @p1 AND [RowVersion] = @p2;
+  context B: DbUpdateConcurrencyException
+  before ReloadAsync: state = Modified, Title = 'spec v5 (B)', RowVersion = 0x00000000000007D5
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p='1'], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(1) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+    |       WHERE [d].[Id] = @p
+  after ReloadAsync: state = Unchanged, Title = 'spec v5 (A)', original Title = 'spec v5 (A)', RowVersion = 0x00000000000007D9
+  SaveChanges after the reload returned 0
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+    |       WHERE [d].[Id] = 1
+  in the database: Title = 'spec v5 (A)'
+
+== C8 rowversion and DELETE: B deletes a row A changed, reloads and deletes again; then B updates a row A deleted
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+    |       WHERE [d].[Id] = 3
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+    |       WHERE [d].[Id] = 3
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='3', @p2='0x00000000000007D7' (Nullable = false) (Size = 8), @p0='two-in-one 2 (A)' (Nullable = false) (Size = 4000)], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Docs] SET [Title] = @p0
+    |       OUTPUT INSERTED.[RowVersion]
+    |       WHERE [Id] = @p1 AND [RowVersion] = @p2;
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p0='3', @p1='0x00000000000007D7' (Nullable = false) (Size = 8)], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       DELETE FROM [Docs]
+    |       OUTPUT 1
+    |       WHERE [Id] = @p0 AND [RowVersion] = @p1;
+  context B: DbUpdateConcurrencyException: The database operation was expected to affect 1 row(s), but actually affected 0 row(s); data may have been modified or deleted since entities were loaded. See https://go.microsoft.com/fwlink/?LinkId=527962 for information on understanding and handling optimistic concurrency exceptions.
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p='3'], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(1) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+    |       WHERE [d].[Id] = @p
+  after ReloadAsync: state = Unchanged, Title = 'two-in-one 2 (A)'
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p0='3', @p1='0x00000000000007DA' (Nullable = false) (Size = 8)], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       DELETE FROM [Docs]
+    |       OUTPUT 1
+    |       WHERE [Id] = @p0 AND [RowVersion] = @p1;
+  Remove and SaveChanges again: returned 1
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+    |       WHERE [d].[Id] = 2
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+    |       WHERE [d].[Id] = 2
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p0='2', @p1='0x00000000000007D8' (Nullable = false) (Size = 8)], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       DELETE FROM [Docs]
+    |       OUTPUT 1
+    |       WHERE [Id] = @p0 AND [RowVersion] = @p1;
+  context A deleted Doc 2
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='2', @p2='0x00000000000007D8' (Nullable = false) (Size = 8), @p0='two-in-one 1 (B)' (Nullable = false) (Size = 4000)], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Docs] SET [Title] = @p0
+    |       OUTPUT INSERTED.[RowVersion]
+    |       WHERE [Id] = @p1 AND [RowVersion] = @p2;
+  context B: DbUpdateConcurrencyException
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p='2'], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(1) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+    |       WHERE [d].[Id] = @p
+  GetDatabaseValuesAsync returned null
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p='2'], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(1) [d].[Id], [d].[RowVersion], [d].[Title]
+    |       FROM [Docs] AS [d]
+    |       WHERE [d].[Id] = @p
+  after ReloadAsync: state = Detached
+  Docs left (Id | Title): 1 | spec v5 (A)
+
+== C9 no token, REPEATABLE READ: context A reads Note 1 in a transaction, B's update waits for A's lock, A updates and commits
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [n].[Id], [n].[Likes], [n].[Text]
+    |       FROM [Notes] AS [n]
+  context A (REPEATABLE READ) read Likes = 2
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [n].[Id], [n].[Likes], [n].[Text]
+    |       FROM [Notes] AS [n]
+  after a fixed 2 s pause: context B's SaveChanges completed = False
+  blocked requests (program_name | blocked by | wait_type | wait_resource | command):
+    sqlprobe-B | sqlprobe-A | LCK_M_X | KEY: 5:72057594047365120 (8194443284a0) | UPDATE
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p0='3'], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Notes] SET [Likes] = @p0
+    |       OUTPUT 1
+    |       WHERE [Id] = @p1;
+  context A: SaveChanges returned 1; context B's SaveChanges completed = False
+  context A committed
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[@p1='1', @p0='3'], CommandType='Text', CommandTimeout='30']
+    |       SET IMPLICIT_TRANSACTIONS OFF;
+    |       SET NOCOUNT ON;
+    |       UPDATE [Notes] SET [Likes] = @p0
+    |       OUTPUT 1
+    |       WHERE [Id] = @p1;
+  context B: SaveChanges returned 1 (Likes = 3, from its read before A's update)
+    | info: RelationalEventId.CommandExecuted[20101] 
+    |       Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+    |       SELECT TOP(2) [n].[Id], [n].[Likes], [n].[Text]
+    |       FROM [Notes] AS [n]
+  after both: Likes in the database = 3

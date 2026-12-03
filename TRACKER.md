@@ -383,13 +383,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Synthesize knowledge/java/upgrading-21-to-25.md (deep-dive/v1) per frameworks/knowledge/schemas/_system.md: for example a reference for the launch-option table and a how-to checklist for the upgrade; record synthesized-into in the deep dive
 - from: 2026-12-03
 
-### T-182 EF Core on SQL Server: rowversion and the migration lock
-- status: doing
-- next: Running (agent in D:\Company\ak-wt\b4-t182, branch kb/b4-t182-sqlserver). V accepted on 2026-12-03 the SQL Server 2025 Developer image licence and the Microsoft Software License Terms of Microsoft.Data.SqlClient.SNI.runtime 6.0.3 and Microsoft.Identity.Client.NativeInterop 0.20.6, for this lab only (packages stay in the lab's NuGet folder, not committed). Merge the branch into the round when the agent reports
-- waiting-on: V
-- from: 2026-12-03
-- updated: 2026-12-03
-
 ### T-183 dotnet: HttpClient slow-DNS run in a Windows container, after reinstalling Docker Desktop for all users
 - status: waiting
 - next: V approved on 2026-12-03 reinstalling Docker Desktop in all-users mode after the wave 2 timings (V clicks UAC and Docker's licence). Before uninstalling, save the list of images and check volumes; reinstall, re-pull the lab images, switch to Windows containers, build research/dotnet/httpclient-dns-lab/src (dnsd.cs, web.cs, dnsprobe.cs) on a .NET 10 Windows image with dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, add the result to How it works 14-15 and the learning-path row, switch back to Linux containers
