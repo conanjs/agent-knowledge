@@ -212,6 +212,19 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: Write knowledge/dotnet/app-model/authentication-and-authorization.md (concept). Gap: Every real ASP.NET Core service needs it and the app-model index lists it as not covered; the pipeline doc only shows a 401 problem-details response. Practitioners get 401 versus 403, scheme selection, middleware order and policy evaluation wrong, and all of it is observable in a lab. Next: Read the ASP.NET Core security overview, then the Authentication overview (aspnet/core/security/authentication/), Authorization introduction and policy-based authorization pages, and the JWT bearer configuration page. Lab on .NET 10 (Homebrew SDK 10.0.x, plus the sdk:11.0 container for .NET 11 differences): a minimal API with cookie authentication (shared framework, no download) and JWT bearer (Microsoft.AspNetCore.Authentication.JwtBearer 10.x, NuGet download, V's OK); probe 401 versus 403 with problem details, RequireAuthorization and AllowAnonymous on groups, policies with requirements and handlers, a default and a fallback policy, and the order UseAuthentication/UseAuthorization relative to routing and CORS. Sources opened in the 2026-12-02 topic survey: https://learn.microsoft.com/en-us/aspnet/core/security/
 - from: 2026-12-02
 - closed: 2026-12-03 · knowledge/dotnet/app-model/authentication-and-authorization.md (concept, verified, 120 claims) with the lab in research/dotnet/aspnet-auth-lab/: Windows 11 x64 native on .NET 10.0.12 and mcr.microsoft.com/dotnet/sdk:11.0 (11.0.0); app-model index updated
+### T-160 Python on Windows: os.process_cpu_count() ignores CPU affinity in 3.15.2
+- status: done
+- priority: low
+- next: Confirm in the CPython source and record it.
+- from: 2026-12-03
+- closed: 2026-12-03 · Commit e83cd0a: Lib/os.py makes process_cpu_count an alias of cpu_count where sched_getaffinity is missing (Windows); cpu_count uses GetActiveProcessorCount(ALL_PROCESSOR_GROUPS). Native probe: 12 under masks 0xf/0xff/0x3 on both builds, executors 16 threads/12 processes; -X cpu_count=5 gives 5; Linux container --cpuset-cpus=0-3 gives 4. Recorded in lab deep dive 4.13 and threads-processes-and-the-gil.md
+
+### T-158 Python KB: re-synthesize the catalogs flagged DD-4 after the Windows runs
+- status: done
+- priority: normal
+- next: modules-packaging-and-projects.md: PY-D1, PY-D8, PY-D10; synchronization-primitives.md and concurrency-and-synchronization.md: BoundedSemaphore and signals on Windows, plus the load caveat; a date bump for idioms-and-style.md, functions-and-api-design.md, errors-and-exceptions.md and type-hints.md
+- from: 2026-12-03
+- closed: 2026-12-03 · Commit e83cd0a on kb/w1-python: seven catalogs re-synthesized (PY-D1/D8/D10 Windows lines; BoundedSemaphore, signals, load caveat, Manager ratios in the two sync catalogs; Windows Scope line in idioms, functions, errors, type-hints); synthesized-into dates 2026-12-03; validator shows no python/ warnings
 
 ### T-19 dotnet: run the Windows-only checks
 - status: done

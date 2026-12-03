@@ -420,23 +420,12 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-02
 - updated: 2026-12-03
 
-### T-158 Python KB: re-synthesize the catalogs flagged DD-4 after the Windows runs
-- status: open
-- priority: normal
-- next: modules-packaging-and-projects.md: PY-D1, PY-D8, PY-D10; synchronization-primitives.md and concurrency-and-synchronization.md: BoundedSemaphore and signals on Windows, plus the load caveat; a date bump for idioms-and-style.md, functions-and-api-design.md, errors-and-exceptions.md and type-hints.md
-- from: 2026-12-03
-
 ### T-159 Python on Windows: why max()/min(), s += p and str.count perform differently in the python.org build
 - status: open
 - priority: low
-- next: Compare with a MinGW or Clang build, or read the CPython sources for those paths.
+- next: Source part done (lab deep dive 4.14, commit e83cd0a). Quiet wave, alone on the machine: pwsh -NoProfile -File D:\Company\labs-windows\round-1203\w1-python\run_t159_quiet.ps1 (3 interleaved runs of win_default, win_default_mimalloc, win_default_malloc, win_ft, linux_default, linux_default_mimalloc; outputs in out-t159\). Then compare ns per item of Windows and Linux default builds for max()/loop, and whether PYTHONMALLOC=mimalloc brings the Windows default build's s += p near the free-threaded 38-45 ns per part; record in 4.14.
 - from: 2026-12-03
-
-### T-160 Python on Windows: os.process_cpu_count() ignores CPU affinity in 3.15.2
-- status: open
-- priority: low
-- next: Confirm in the CPython source and record it.
-- from: 2026-12-03
+- updated: 2026-12-03
 
 ### T-165 Go: commit the first lab's Go programs and outputs from the Mac
 - status: open

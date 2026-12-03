@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "CPython 3.15.2 in the python:3.15.2-slim container (linux arm64), re-run of 2026-12-02", "PEP 8, PEP 257, PEP 572 and the Python 3.15 documentation as served on 2026-12-01"]
-last-verified: 2026-12-02
-last-updated: 2026-12-02
+applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "CPython 3.15.2 in the python:3.15.2-slim container (linux arm64), re-run of 2026-12-02", "CPython 3.15.2 python.org default build, Windows 11 x64 native (Smart App Control off), two runs of 2026-12-02 that printed the macOS lines", "Both builds of CPython 3.15.2 on an x86-64 laptop, quiet passes of 2026-12-02 (Linux containers) and 2026-12-03 (Windows 11 native), for the PY-P16 join ratio", "PEP 8, PEP 257, PEP 572 and the Python 3.15 documentation as served on 2026-12-01"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [python, best-practices, idioms, pythonic, pep-8, pep-257, naming, imports, docstrings, eafp, zip-strict, truthiness]
 derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** how the constructs work → `python/fundamentals/` and `python/data-structures/`; parameters, defaults and return values → `python/best-practices/functions-and-api-design.md`; exceptions → `python/best-practices/errors-and-exceptions.md`; speed of the alternatives → `python/best-practices/performance.md`; docstring formats beside other languages → `code-documentation/doc-comments.md`.
 
 ## Scope
-Practices `PY-I1` to `PY-I19`: idioms (`PY-I1`–`PY-I13`) and style, naming and docstrings (`PY-I14`–`PY-I19`). The behaviour was run in CPython 3.15.2 on 2026-12-01; the script and its full output are in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.1 ✅[^lab]. Style rules come from PEP 8 (Python Enhancement Proposal 8, the style guide for the standard library) and PEP 257 (docstring conventions). PEP 8 itself puts consistency within a project and within a module above consistency with the guide, so a project's own established style wins where the two differ ✅[^pep8].
+Practices `PY-I1` to `PY-I19`: idioms (`PY-I1`–`PY-I13`) and style, naming and docstrings (`PY-I14`–`PY-I19`). The behaviour was run in CPython 3.15.2 on 2026-12-01; the script and its full output are in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.1 ✅[^lab]. On 2026-12-02 the scripts of §4.1 and `probe_builtins.py` also ran natively on Windows 11 x64 with the python.org build, twice, and printed the macOS lines apart from the version line, file paths, object addresses and times (deep dive §4.12) ✅[^lab-win-native]. Style rules come from PEP 8 (Python Enhancement Proposal 8, the style guide for the standard library) and PEP 257 (docstring conventions). PEP 8 itself puts consistency within a project and within a module above consistency with the guide, so a project's own established style wins where the two differ ✅[^pep8].
 
 **Applies** values (defined in the deep dive, §2.3): `always` (default choice) · `hot path` · `large data` · `startup` · `untrusted input` · `library code` · `min version` (oldest Python the code must run on) · `free-threaded` · `no gain`.
 
@@ -69,7 +69,7 @@ Practices `PY-I1` to `PY-I19`: idioms (`PY-I1`–`PY-I13`) and style, naming and
 ### `PY-I3` Comprehensions build values; loops perform actions
 **Prefer:** `squares = [n * n for n in nums]` · `total = sum(n * n for n in nums)` · `", ".join([w.upper() for w in words])` · `for user in users: notify(user)`
 **Avoid:** `[notify(user) for user in users]` · `", ".join(w.upper() for w in words)`
-**Why:** a comprehension is an expression that creates a list; used for its side effects it allocates a list of `None` values that nobody reads ✅[^lab]. Comprehensions are also the faster way to build a list (`python/best-practices/performance.md`). `''.join` is the exception to "pass a generator": in the lab `join(generator)` took 1.23–1.26 times as long as `join` over a list comprehension (1.33–1.40 on the free-threaded build) ✅[^lab] (`python/best-practices/performance.md`, `PY-P16`). How their scope works: `python/data-structures/lists-tuples-and-sequences.md`.
+**Why:** a comprehension is an expression that creates a list; used for its side effects it allocates a list of `None` values that nobody reads ✅[^lab]. Comprehensions are also the faster way to build a list (`python/best-practices/performance.md`). `''.join` is the exception to "pass a generator": in the lab `join(generator)` took 1.23–1.26 times as long as `join` over a list comprehension (1.33–1.40 on the free-threaded build) ✅[^lab], and on an x86-64 laptop 1.25–1.27 in Linux ✅[^quiet-x86] and 1.19–1.23 natively on Windows ✅[^quiet-win] on the default build (`python/best-practices/performance.md`, `PY-P16`). How their scope works: `python/data-structures/lists-tuples-and-sequences.md`.
 **Exceptions:** a comprehension with several nested `for` and `if` clauses is often clearer as a loop.
 
 ### `PY-I4` Compare with `None` by identity; test emptiness by truthiness
@@ -163,11 +163,14 @@ Practices `PY-I1` to `PY-I19`: idioms (`PY-I1`–`PY-I13`) and style, naming and
 - Never let code depend on docstrings at run time: `-OO` removes them.
 
 ## Verification status
-- Verified: 79 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 82 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`), macOS 26.1 arm64 (Apple M2), 2026-12-01; scripts `probe_idioms.py` (§4.1), `probe_builtins.py` (§4.6) and `bench_perf.py` (§4.6, `PY-P16` join timings, three runs per build) and their outputs in `python/best-practices/python-best-practices-lab-deep-dive.md`. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
 - Review re-run: CPython 3.15.2 in the `python:3.15.2-slim` container (linux arm64, `python -I`, no network), 2026-12-02: a function that called `len("ab")` before a later `len = 3` in its own body raised `UnboundLocalError: cannot access local variable 'len' where it is not associated with a value`. Rank 1 (primary measurement). Backs: Lookup notes `PY-I13`. [^rerun]
+- Native Windows lab: CPython 3.15.2 python.org default build (`python` NuGet package, `python -I`), Windows 11 Pro 10.0.26300 x64 native (Intel Core i7-10750H, Smart App Control off), 2026-12-02, two runs of `probe_idioms.py`, `probe_oo.py` with `-OO` and `probe_builtins.py`, each output compared line by line with the macOS output (`python/best-practices/python-best-practices-lab-deep-dive.md` §4.1, §4.6 and §4.12). Rank 1 (primary measurement). Backs: Scope. [^lab-win-native]
+- Quiet pass on x86-64: 2026-12-02, an Intel Core i7-10750H laptop with nothing else running; `bench_perf.py` 3 times per build, the default build (`python3 -I`) in the `python:3.15.2-slim` linux/amd64 image and the free-threaded build in a container built from the 3.15.2 source, `--network none`, `--cpuset-cpus=0-7`; summary in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.6. Rank 1 (primary measurement). Backs: Lookup notes `PY-I3` (`join(generator)` 1.25–1.27 times `join` over a list comprehension on the default build). [^quiet-x86]
+- Native quiet pass on Windows: 2026-12-03, the same laptop with nothing else running, Windows 11 Pro 10.0.26300 x64; `bench_perf.py` 3 times per python.org build (`python -I`, `python3.15t.exe -I`), each run limited to 8 logical CPUs and started below 15% Windows CPU use; summary in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.6. Rank 1 (primary measurement). Backs: Lookup notes `PY-I3` (`join(generator)` 1.19–1.23 times `join` over a list comprehension on the default build). [^quiet-win]
 - [PEP 8 – Style Guide for Python Code](https://peps.python.org/pep-0008/) — Guido van Rossum, Barry Warsaw, Alyssa Coghlan, 2001. Rank 1. Backs: Scope (consistency), Catalog `PY-I4`, `PY-I5`, `PY-I14`–`PY-I19`. [^pep8]
 - [PEP 257 – Docstring Conventions](https://peps.python.org/pep-0257/) — David Goodger, Guido van Rossum, 2001. Rank 1. Backs: Catalog `PY-I18`. [^pep257]
 - [PEP 572 – Assignment Expressions](https://peps.python.org/pep-0572/) — Chris Angelico, Tim Peters, Guido van Rossum, 2018. Rank 1. Backs: Catalog `PY-I12` (style guide recommendations); Lookup notes `PY-I12` (unparenthesized `:=` statement invalid). [^pep572]
