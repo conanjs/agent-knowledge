@@ -1,0 +1,135 @@
+mode=antiforgery Production runtime=.NET 10.0.12
+=== environment Production, UseAntiforgery called ===
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: GET /token'
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[5]: A new antiforgery cookie token was created.
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: GET /token'
+GET /token -> 200 {"formFieldName":"__RequestVerificationToken","headerName":"RequestVerificationToken","requestTokenLength":155}
+Set-Cookie name=.AspNetCore.Antiforgery.j7a4X3Vasok attributes=path=/; samesite=strict; httponly (value 155 chars, not shown)
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /todo'
+    LOG Debug Microsoft.AspNetCore.Http.RequestDelegateFactory[9]: Invalid anti-forgery token found when reading parameter "string name" from the request body as form. (exception AntiforgeryValidationException: The required antiforgery cookie ".AspNetCore.Antiforgery.j7a4X3Vasok" is not present.)
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /todo'
+>>> [no cookie, no token] POST /todo
+<<< 400 [] body=
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /todo'
+    LOG Debug Microsoft.AspNetCore.Http.RequestDelegateFactory[9]: Invalid anti-forgery token found when reading parameter "string name" from the request body as form. (exception AntiforgeryValidationException: The required antiforgery request token was not provided in either form field "__RequestVerificationToken" or header value "RequestVerificationToken".)
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /todo'
+>>> [cookie, no token] POST /todo Cookie: <191 chars>
+<<< 400 [] body=
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /todo'
+    LOG Debug Microsoft.AspNetCore.Http.RequestDelegateFactory[9]: Invalid anti-forgery token found when reading parameter "string name" from the request body as form. (exception AntiforgeryValidationException: The required antiforgery cookie ".AspNetCore.Antiforgery.j7a4X3Vasok" is not present.)
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /todo'
+>>> [token in form, no cookie] POST /todo
+<<< 400 [] body=
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[2]: Antiforgery successfully validated a request.
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /todo'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /todo'
+>>> [cookie + token in form] POST /todo Cookie: <191 chars>
+<<< 200 [] body=saved milk
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[2]: Antiforgery successfully validated a request.
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /todo'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /todo'
+>>> [cookie + token in RequestVerificationToken header] POST /todo Cookie: <191 chars> RequestVerificationToken: <155 chars>
+<<< 200 [] body=saved milk
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /todo-off'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /todo-off'
+>>> [DisableAntiforgery, no token] POST /todo-off
+<<< 200 [] body=saved milk (antiforgery disabled)
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /json'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /json'
+>>> [JSON body, no token] POST /json
+<<< 200 [] body=saved milk (JSON body)
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /manual'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /manual'
+>>> [RequireAntiforgeryToken metadata, no form binding, no token] POST /manual
+<<< 200 [] body=endpoint ran; IAntiforgeryValidationFeature: IsValid=False Error=AntiforgeryValidationException
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: DELETE /todo-delete'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: DELETE /todo-delete'
+>>> [DELETE with form, no token] DELETE /todo-delete
+<<< 200 [] body=deleted milk
+exit 0
+mode=antiforgery Development runtime=.NET 10.0.12
+=== environment Development, UseAntiforgery called ===
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: GET /token'
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[5]: A new antiforgery cookie token was created.
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: GET /token'
+GET /token -> 200 {"formFieldName":"__RequestVerificationToken","headerName":"RequestVerificationToken","requestTokenLength":155}
+Set-Cookie name=.AspNetCore.Antiforgery.j7a4X3Vasok attributes=path=/; samesite=strict; httponly (value 155 chars, not shown)
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /todo'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /todo'
+    LOG Error Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddleware[1]: An unhandled exception has occurred while executing the request. (exception BadHttpRequestException: Invalid anti-forgery token found when reading parameter "string name" from the request body as form.)
+>>> [no cookie, no token] POST /todo
+<<< 400 [] body=Microsoft.AspNetCore.Http.BadHttpRequestException: Invalid anti-forgery token found when reading parameter "string name" from the request body as form.  ---> Mi.
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /todo'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /todo'
+    LOG Error Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddleware[1]: An unhandled exception has occurred while executing the request. (exception BadHttpRequestException: Invalid anti-forgery token found when reading parameter "string name" from the request body as form.)
+>>> [cookie, no token] POST /todo Cookie: <191 chars>
+<<< 400 [] body=Microsoft.AspNetCore.Http.BadHttpRequestException: Invalid anti-forgery token found when reading parameter "string name" from the request body as form.  ---> Mi.
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /todo'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /todo'
+    LOG Error Microsoft.AspNetCore.Diagnostics.DeveloperExceptionPageMiddleware[1]: An unhandled exception has occurred while executing the request. (exception BadHttpRequestException: Invalid anti-forgery token found when reading parameter "string name" from the request body as form.)
+>>> [token in form, no cookie] POST /todo
+<<< 400 [] body=Microsoft.AspNetCore.Http.BadHttpRequestException: Invalid anti-forgery token found when reading parameter "string name" from the request body as form.  ---> Mi.
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[2]: Antiforgery successfully validated a request.
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /todo'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /todo'
+>>> [cookie + token in form] POST /todo Cookie: <191 chars>
+<<< 200 [] body=saved milk
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[2]: Antiforgery successfully validated a request.
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /todo'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /todo'
+>>> [cookie + token in RequestVerificationToken header] POST /todo Cookie: <191 chars> RequestVerificationToken: <155 chars>
+<<< 200 [] body=saved milk
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /todo-off'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /todo-off'
+>>> [DisableAntiforgery, no token] POST /todo-off
+<<< 200 [] body=saved milk (antiforgery disabled)
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /json'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /json'
+>>> [JSON body, no token] POST /json
+<<< 200 [] body=saved milk (JSON body)
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /manual'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /manual'
+>>> [RequireAntiforgeryToken metadata, no form binding, no token] POST /manual
+<<< 200 [] body=endpoint ran; IAntiforgeryValidationFeature: IsValid=False Error=AntiforgeryValidationException
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: DELETE /todo-delete'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: DELETE /todo-delete'
+>>> [DELETE with form, no token] DELETE /todo-delete
+<<< 200 [] body=deleted milk
+exit 0
+mode=antiforgery Production nomw runtime=.NET 10.0.12
+=== environment Production, UseAntiforgery NOT called ===
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: GET /token'
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[5]: A new antiforgery cookie token was created.
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: GET /token'
+GET /token -> 200 {"formFieldName":"__RequestVerificationToken","headerName":"RequestVerificationToken","requestTokenLength":155}
+Set-Cookie name=.AspNetCore.Antiforgery.j7a4X3Vasok attributes=path=/; samesite=strict; httponly (value 155 chars, not shown)
+    LOG Error Microsoft.AspNetCore.Server.Kestrel[13]: Connection id "0HNQHDIE5MKE1", Request id "0HNQHDIE5MKE1:00000002": An unhandled exception was thrown by the application. (exception InvalidOperationException: Endpoint HTTP: POST /todo contains anti-forgery metadata, but a middleware was not found that supports anti-forgery. Configure your application startup by adding app.UseAntiforgery() in the application startup code. If there are calls to app.UseRouting() and app.UseEndpoints(...), the call to app.UseAntiforgery() must go between them. Calls to app.UseAntiforgery() must be placed after calls to app.UseAuthentication() and app.UseAuthorization().)
+>>> [no cookie, no token] POST /todo
+<<< 500 [] body=
+    LOG Error Microsoft.AspNetCore.Server.Kestrel[13]: Connection id "0HNQHDIE5MKE1", Request id "0HNQHDIE5MKE1:00000003": An unhandled exception was thrown by the application. (exception InvalidOperationException: Endpoint HTTP: POST /todo contains anti-forgery metadata, but a middleware was not found that supports anti-forgery. Configure your application startup by adding app.UseAntiforgery() in the application startup code. If there are calls to app.UseRouting() and app.UseEndpoints(...), the call to app.UseAntiforgery() must go between them. Calls to app.UseAntiforgery() must be placed after calls to app.UseAuthentication() and app.UseAuthorization().)
+>>> [cookie, no token] POST /todo Cookie: <191 chars>
+<<< 500 [] body=
+    LOG Error Microsoft.AspNetCore.Server.Kestrel[13]: Connection id "0HNQHDIE5MKE1", Request id "0HNQHDIE5MKE1:00000004": An unhandled exception was thrown by the application. (exception InvalidOperationException: Endpoint HTTP: POST /todo contains anti-forgery metadata, but a middleware was not found that supports anti-forgery. Configure your application startup by adding app.UseAntiforgery() in the application startup code. If there are calls to app.UseRouting() and app.UseEndpoints(...), the call to app.UseAntiforgery() must go between them. Calls to app.UseAntiforgery() must be placed after calls to app.UseAuthentication() and app.UseAuthorization().)
+>>> [token in form, no cookie] POST /todo
+<<< 500 [] body=
+    LOG Error Microsoft.AspNetCore.Server.Kestrel[13]: Connection id "0HNQHDIE5MKE1", Request id "0HNQHDIE5MKE1:00000005": An unhandled exception was thrown by the application. (exception InvalidOperationException: Endpoint HTTP: POST /todo contains anti-forgery metadata, but a middleware was not found that supports anti-forgery. Configure your application startup by adding app.UseAntiforgery() in the application startup code. If there are calls to app.UseRouting() and app.UseEndpoints(...), the call to app.UseAntiforgery() must go between them. Calls to app.UseAntiforgery() must be placed after calls to app.UseAuthentication() and app.UseAuthorization().)
+>>> [cookie + token in form] POST /todo Cookie: <191 chars>
+<<< 500 [] body=
+    LOG Error Microsoft.AspNetCore.Server.Kestrel[13]: Connection id "0HNQHDIE5MKE1", Request id "0HNQHDIE5MKE1:00000006": An unhandled exception was thrown by the application. (exception InvalidOperationException: Endpoint HTTP: POST /todo contains anti-forgery metadata, but a middleware was not found that supports anti-forgery. Configure your application startup by adding app.UseAntiforgery() in the application startup code. If there are calls to app.UseRouting() and app.UseEndpoints(...), the call to app.UseAntiforgery() must go between them. Calls to app.UseAntiforgery() must be placed after calls to app.UseAuthentication() and app.UseAuthorization().)
+>>> [cookie + token in RequestVerificationToken header] POST /todo Cookie: <191 chars> RequestVerificationToken: <155 chars>
+<<< 500 [] body=
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /todo-off'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /todo-off'
+>>> [DisableAntiforgery, no token] POST /todo-off
+<<< 200 [] body=saved milk (antiforgery disabled)
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'HTTP: POST /json'
+    LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'HTTP: POST /json'
+>>> [JSON body, no token] POST /json
+<<< 200 [] body=saved milk (JSON body)
+    LOG Error Microsoft.AspNetCore.Server.Kestrel[13]: Connection id "0HNQHDIE5MKE1", Request id "0HNQHDIE5MKE1:00000009": An unhandled exception was thrown by the application. (exception InvalidOperationException: Endpoint HTTP: POST /manual contains anti-forgery metadata, but a middleware was not found that supports anti-forgery. Configure your application startup by adding app.UseAntiforgery() in the application startup code. If there are calls to app.UseRouting() and app.UseEndpoints(...), the call to app.UseAntiforgery() must go between them. Calls to app.UseAntiforgery() must be placed after calls to app.UseAuthentication() and app.UseAuthorization().)
+>>> [RequireAntiforgeryToken metadata, no form binding, no token] POST /manual
+<<< 500 [] body=
+    LOG Error Microsoft.AspNetCore.Server.Kestrel[13]: Connection id "0HNQHDIE5MKE1", Request id "0HNQHDIE5MKE1:0000000A": An unhandled exception was thrown by the application. (exception InvalidOperationException: Endpoint HTTP: DELETE /todo-delete contains anti-forgery metadata, but a middleware was not found that supports anti-forgery. Configure your application startup by adding app.UseAntiforgery() in the application startup code. If there are calls to app.UseRouting() and app.UseEndpoints(...), the call to app.UseAntiforgery() must go between them. Calls to app.UseAntiforgery() must be placed after calls to app.UseAuthentication() and app.UseAuthorization().)
+>>> [DELETE with form, no token] DELETE /todo-delete
+<<< 500 [] body=
+exit 0
