@@ -1,0 +1,126 @@
+=== D1 new empty key folder on restart (container without a volume) ===
+mode=dp 1 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-run1 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA - 0 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-run1.state runtime=.NET 10.0.12
+phase 1: keys dir D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-run1; content root D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA; SetApplicationName -; ProtectKeysWithDpapi False
+ApplicationDiscriminator = D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA\
+    LOG Information Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[58]: Creating key {d3ea283e-ab69-42ac-8c8b-bdea9a6590fd} with creation date 2026-12-03 18:38:24Z, activation date 2026-12-03 18:38:24Z, and expiration date 2027-03-03 18:38:24Z.
+    LOG Warning Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]: No XML encryptor configured. Key {d3ea283e-ab69-42ac-8c8b-bdea9a6590fd} may be persisted to storage in unencrypted form.
+    LOG Information Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository[39]: Writing data to file 'D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-run1\key-d3ea283e-ab69-42ac-8c8b-bdea9a6590fd.xml'.
+    LOG Information Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationHandler[10]: AuthenticationScheme: Cookies signed in.
+GET /signin -> 200; cookie .AspNetCore.Cookies (324 chars) and a protected payload (155 chars) saved for run 2
+key file key-d3ea283e-ab69-42ac-8c8b-bdea9a6590fd.xml: id=d3ea283e-ab69-42ac-8c8b-bdea9a6590fd activation=2026-12-03T18:38:24.3650274Z expiration=2027-03-03T18:38:24.3650274Z
+  descriptor elements: encryption > validation > masterKey > value
+  master key stored as: plain <value> element (value not shown)
+exit 0
+mode=dp 2 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-run2 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA - 0 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-run1.state runtime=.NET 10.0.12
+phase 2: keys dir D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-run2; content root D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA; SetApplicationName -; ProtectKeysWithDpapi False
+ApplicationDiscriminator = D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA\
+    LOG Information Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[58]: Creating key {2a0438c3-f374-4edd-a83d-8d6638db1d44} with creation date 2026-12-03 18:38:24Z, activation date 2026-12-03 18:38:24Z, and expiration date 2027-03-03 18:38:24Z.
+    LOG Warning Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]: No XML encryptor configured. Key {2a0438c3-f374-4edd-a83d-8d6638db1d44} may be persisted to storage in unencrypted form.
+    LOG Information Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository[39]: Writing data to file 'D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-run2\key-2a0438c3-f374-4edd-a83d-8d6638db1d44.xml'.
+    LOG Information Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationHandler[7]: Cookies was not authenticated. Failure message: Unprotect ticket failed
+    LOG Information Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationHandler[12]: AuthenticationScheme: Cookies was challenged.
+>>> [cookie from run 1] GET /me Cookie: <324 chars>
+<<< 302 [Location: http://127.0.0.1:51014/Account/Login?ReturnUrl=%2Fme] body=
+Unprotect(payload from run 1) threw CryptographicException: The key {d3ea283e-ab69-42ac-8c8b-bdea9a6590fd} was not found in the key ring. For more information go to https://aka.ms/aspnet/dataprotectionwarning
+key file key-2a0438c3-f374-4edd-a83d-8d6638db1d44.xml: id=2a0438c3-f374-4edd-a83d-8d6638db1d44 activation=2026-12-03T18:38:24.8368214Z expiration=2027-03-03T18:38:24.8368214Z
+  descriptor elements: encryption > validation > masterKey > value
+  master key stored as: plain <value> element (value not shown)
+exit 0
+
+=== D2 same key folder on restart (volume) ===
+mode=dp 1 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-vol D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA - 0 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-vol.state runtime=.NET 10.0.12
+phase 1: keys dir D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-vol; content root D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA; SetApplicationName -; ProtectKeysWithDpapi False
+ApplicationDiscriminator = D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA\
+    LOG Information Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[58]: Creating key {5050b492-7de8-4056-aa67-765952adda97} with creation date 2026-12-03 18:38:25Z, activation date 2026-12-03 18:38:25Z, and expiration date 2027-03-03 18:38:25Z.
+    LOG Warning Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]: No XML encryptor configured. Key {5050b492-7de8-4056-aa67-765952adda97} may be persisted to storage in unencrypted form.
+    LOG Information Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository[39]: Writing data to file 'D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-vol\key-5050b492-7de8-4056-aa67-765952adda97.xml'.
+    LOG Information Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationHandler[10]: AuthenticationScheme: Cookies signed in.
+GET /signin -> 200; cookie .AspNetCore.Cookies (324 chars) and a protected payload (155 chars) saved for run 2
+key file key-5050b492-7de8-4056-aa67-765952adda97.xml: id=5050b492-7de8-4056-aa67-765952adda97 activation=2026-12-03T18:38:25.3409174Z expiration=2027-03-03T18:38:25.3409174Z
+  descriptor elements: encryption > validation > masterKey > value
+  master key stored as: plain <value> element (value not shown)
+exit 0
+mode=dp 2 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-vol D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA - 0 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-vol.state runtime=.NET 10.0.12
+phase 2: keys dir D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-vol; content root D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA; SetApplicationName -; ProtectKeysWithDpapi False
+ApplicationDiscriminator = D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA\
+>>> [cookie from run 1] GET /me Cookie: <324 chars>
+<<< 200 [] body=hello alice
+Unprotect(payload from run 1) = "secret from run 1"
+key file key-5050b492-7de8-4056-aa67-765952adda97.xml: id=5050b492-7de8-4056-aa67-765952adda97 activation=2026-12-03T18:38:25.3409174Z expiration=2027-03-03T18:38:25.3409174Z
+  descriptor elements: encryption > validation > masterKey > value
+  master key stored as: plain <value> element (value not shown)
+exit 0
+
+=== D3 same key folder, different content root ===
+mode=dp 1 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-iso D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA - 0 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-iso.state runtime=.NET 10.0.12
+phase 1: keys dir D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-iso; content root D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA; SetApplicationName -; ProtectKeysWithDpapi False
+ApplicationDiscriminator = D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA\
+    LOG Information Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[58]: Creating key {203ac669-ced7-4831-ac2f-6dc06214047d} with creation date 2026-12-03 18:38:26Z, activation date 2026-12-03 18:38:26Z, and expiration date 2027-03-03 18:38:26Z.
+    LOG Warning Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]: No XML encryptor configured. Key {203ac669-ced7-4831-ac2f-6dc06214047d} may be persisted to storage in unencrypted form.
+    LOG Information Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository[39]: Writing data to file 'D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-iso\key-203ac669-ced7-4831-ac2f-6dc06214047d.xml'.
+    LOG Information Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationHandler[10]: AuthenticationScheme: Cookies signed in.
+GET /signin -> 200; cookie .AspNetCore.Cookies (324 chars) and a protected payload (155 chars) saved for run 2
+key file key-203ac669-ced7-4831-ac2f-6dc06214047d.xml: id=203ac669-ced7-4831-ac2f-6dc06214047d activation=2026-12-03T18:38:26.3220454Z expiration=2027-03-03T18:38:26.3220454Z
+  descriptor elements: encryption > validation > masterKey > value
+  master key stored as: plain <value> element (value not shown)
+exit 0
+mode=dp 2 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-iso D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootB - 0 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-iso.state runtime=.NET 10.0.12
+phase 2: keys dir D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-iso; content root D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootB; SetApplicationName -; ProtectKeysWithDpapi False
+ApplicationDiscriminator = D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootB\
+    LOG Information Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationHandler[7]: Cookies was not authenticated. Failure message: Unprotect ticket failed
+    LOG Information Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationHandler[12]: AuthenticationScheme: Cookies was challenged.
+>>> [cookie from run 1] GET /me Cookie: <324 chars>
+<<< 302 [Location: http://127.0.0.1:51028/Account/Login?ReturnUrl=%2Fme] body=
+Unprotect(payload from run 1) threw CryptographicException: The payload was invalid. For more information go to https://aka.ms/aspnet/dataprotectionwarning
+key file key-203ac669-ced7-4831-ac2f-6dc06214047d.xml: id=203ac669-ced7-4831-ac2f-6dc06214047d activation=2026-12-03T18:38:26.3220454Z expiration=2027-03-03T18:38:26.3220454Z
+  descriptor elements: encryption > validation > masterKey > value
+  master key stored as: plain <value> element (value not shown)
+exit 0
+
+=== D4 same key folder, different content root, SetApplicationName ===
+mode=dp 1 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-name D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA seclab 0 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-name.state runtime=.NET 10.0.12
+phase 1: keys dir D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-name; content root D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA; SetApplicationName seclab; ProtectKeysWithDpapi False
+ApplicationDiscriminator = seclab
+    LOG Information Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[58]: Creating key {24683c6d-1acc-444b-a2a5-76961894e1c2} with creation date 2026-12-03 18:38:27Z, activation date 2026-12-03 18:38:27Z, and expiration date 2027-03-03 18:38:27Z.
+    LOG Warning Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]: No XML encryptor configured. Key {24683c6d-1acc-444b-a2a5-76961894e1c2} may be persisted to storage in unencrypted form.
+    LOG Information Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository[39]: Writing data to file 'D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-name\key-24683c6d-1acc-444b-a2a5-76961894e1c2.xml'.
+    LOG Information Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationHandler[10]: AuthenticationScheme: Cookies signed in.
+GET /signin -> 200; cookie .AspNetCore.Cookies (324 chars) and a protected payload (155 chars) saved for run 2
+key file key-24683c6d-1acc-444b-a2a5-76961894e1c2.xml: id=24683c6d-1acc-444b-a2a5-76961894e1c2 activation=2026-12-03T18:38:27.1864693Z expiration=2027-03-03T18:38:27.1864693Z
+  descriptor elements: encryption > validation > masterKey > value
+  master key stored as: plain <value> element (value not shown)
+exit 0
+mode=dp 2 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-name D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootB seclab 0 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-name.state runtime=.NET 10.0.12
+phase 2: keys dir D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-name; content root D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootB; SetApplicationName seclab; ProtectKeysWithDpapi False
+ApplicationDiscriminator = seclab
+>>> [cookie from run 1] GET /me Cookie: <324 chars>
+<<< 200 [] body=hello alice
+Unprotect(payload from run 1) = "secret from run 1"
+key file key-24683c6d-1acc-444b-a2a5-76961894e1c2.xml: id=24683c6d-1acc-444b-a2a5-76961894e1c2 activation=2026-12-03T18:38:27.1864693Z expiration=2027-03-03T18:38:27.1864693Z
+  descriptor elements: encryption > validation > masterKey > value
+  master key stored as: plain <value> element (value not shown)
+exit 0
+
+=== D5 same key folder with ProtectKeysWithDpapi ===
+mode=dp 1 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-dpapi D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA - 1 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-dpapi.state runtime=.NET 10.0.12
+phase 1: keys dir D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-dpapi; content root D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA; SetApplicationName -; ProtectKeysWithDpapi True
+ApplicationDiscriminator = D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA\
+    LOG Information Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[58]: Creating key {6391da38-8589-4277-8c9c-c393ef399e0e} with creation date 2026-12-03 18:38:28Z, activation date 2026-12-03 18:38:28Z, and expiration date 2027-03-03 18:38:28Z.
+    LOG Information Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository[39]: Writing data to file 'D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-dpapi\key-6391da38-8589-4277-8c9c-c393ef399e0e.xml'.
+    LOG Information Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationHandler[10]: AuthenticationScheme: Cookies signed in.
+GET /signin -> 200; cookie .AspNetCore.Cookies (324 chars) and a protected payload (155 chars) saved for run 2
+key file key-6391da38-8589-4277-8c9c-c393ef399e0e.xml: id=6391da38-8589-4277-8c9c-c393ef399e0e activation=2026-12-03T18:38:28.053481Z expiration=2027-03-03T18:38:28.053481Z
+  descriptor elements: encryption > validation > encryptedSecret > encryptedKey > value
+  master key stored as: encryptedSecret (Microsoft.AspNetCore.DataProtection.XmlEncryption.DpapiXmlDecryptor, Microsoft.AspNetCore.DataProtection, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60)
+exit 0
+mode=dp 2 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-dpapi D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA - 1 D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-dpapi.state runtime=.NET 10.0.12
+phase 2: keys dir D:\Company\labs-windows\round-1204\docs-b1\sec\dp\k-dpapi; content root D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA; SetApplicationName -; ProtectKeysWithDpapi True
+ApplicationDiscriminator = D:\Company\labs-windows\round-1204\docs-b1\sec\dp\rootA\
+>>> [cookie from run 1] GET /me Cookie: <324 chars>
+<<< 200 [] body=hello alice
+Unprotect(payload from run 1) = "secret from run 1"
+key file key-6391da38-8589-4277-8c9c-c393ef399e0e.xml: id=6391da38-8589-4277-8c9c-c393ef399e0e activation=2026-12-03T18:38:28.053481Z expiration=2027-03-03T18:38:28.053481Z
+  descriptor elements: encryption > validation > encryptedSecret > encryptedKey > value
+  master key stored as: encryptedSecret (Microsoft.AspNetCore.DataProtection.XmlEncryption.DpapiXmlDecryptor, Microsoft.AspNetCore.DataProtection, Version=10.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60)
+exit 0
+

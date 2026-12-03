@@ -1,0 +1,100 @@
+mode=publisher-fast runtime=.NET 10.0.12
+[t+00.1s] LOG Information Microsoft.Hosting.Lifetime[14]: Now listening on: http://127.0.0.1:62324
+[t+00.1s] LOG Information Microsoft.Hosting.Lifetime[0]: Application started. Press Ctrl+C to shut down.
+[t+00.1s] LOG Information Microsoft.Hosting.Lifetime[0]: Hosting environment: Production
+[t+00.1s] LOG Information Microsoft.Hosting.Lifetime[0]: Content root path: D:\Company\ak-wt\docs-b1\research\dotnet\health-checks-2026-12-04
+[t+00.1s] ApplicationStarted
+[t+00.1s] listening on http://127.0.0.1:62324
+[t+01.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService[100]: Running health check publishers
+[t+01.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+01.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check self
+[t+01.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check counter
+[t+01.1s] CountingCheck run #1
+[t+01.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check self with status Healthy completed after 1.328ms with message 'process is up'
+[t+01.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check counter with status Healthy completed after 1.2971ms with message 'counted'
+[t+01.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[105]: Health check data for counter:
+    runs: 1
+    HealthCheckName: counter
+
+[t+01.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Healthy completed after 19.9252ms
+[t+01.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService[102]: Running health check publisher 'PrintingPublisher'
+[t+01.1s] PUBLISH status=Healthy entries=self,counter
+[t+01.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService[103]: Health check 'PrintingPublisher' completed after 1.9938ms
+[t+01.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService[101]: Health check publisher processing completed after 37.3915ms
+[t+02.1s] startup task completed
+[t+03.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService[100]: Running health check publishers
+[t+03.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+03.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check self
+[t+03.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check counter
+[t+03.1s] CountingCheck run #2
+[t+03.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check self with status Healthy completed after 0.0674ms with message 'process is up'
+[t+03.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check counter with status Healthy completed after 0.0539ms with message 'counted'
+[t+03.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[105]: Health check data for counter:
+    runs: 2
+    HealthCheckName: counter
+
+[t+03.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Healthy completed after 0.4264ms
+[t+03.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService[102]: Running health check publisher 'PrintingPublisher'
+[t+03.1s] PUBLISH status=Healthy entries=self,counter
+[t+03.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService[103]: Health check 'PrintingPublisher' completed after 0.0395ms
+[t+03.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService[101]: Health check publisher processing completed after 0.8246ms
+[t+03.1s] >>> GET /healthz/count
+[t+03.2s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[39]: Connection id "0HNQHDC4AA5AU" accepted.
+[t+03.2s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[1]: Connection id "0HNQHDC4AA5AU" started.
+[t+03.2s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62324/healthz/count - - -
+[t+03.2s] MW before-routing saw /healthz/count
+[t+03.2s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/count'
+[t+03.2s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+03.2s] MW after-routing saw /healthz/count (endpoint: Health checks)
+[t+03.2s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+03.2s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+03.2s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check counter
+[t+03.2s] CountingCheck run #3
+[t+03.2s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check counter with status Healthy completed after 0.0684ms with message 'counted'
+[t+03.2s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[105]: Health check data for counter:
+    runs: 3
+    HealthCheckName: counter
+
+[t+03.2s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Healthy completed after 0.284ms
+[t+03.3s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+03.3s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC4AA5AU" completed keep alive response.
+[t+03.3s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62324/healthz/count - 200 - application/json 69.5952ms
+[t+03.3s] <<< 200 application/json body={"status":"Healthy","entries":{"counter":{"status":"Healthy","description":"counted","exception":null,"data":{"runs":3},"tags":["count"]}}} [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+[t+05.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService[100]: Running health check publishers
+[t+05.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+05.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check self
+[t+05.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check counter
+[t+05.1s] CountingCheck run #4
+[t+05.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check self with status Healthy completed after 0.0465ms with message 'process is up'
+[t+05.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check counter with status Healthy completed after 0.0887ms with message 'counted'
+[t+05.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[105]: Health check data for counter:
+    runs: 4
+    HealthCheckName: counter
+
+[t+05.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Healthy completed after 0.2494ms
+[t+05.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService[102]: Running health check publisher 'PrintingPublisher'
+[t+05.1s] PUBLISH status=Healthy entries=self,counter
+[t+05.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService[103]: Health check 'PrintingPublisher' completed after 0.0287ms
+[t+05.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService[101]: Health check publisher processing completed after 0.5881ms
+[t+07.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService[100]: Running health check publishers
+[t+07.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+07.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check counter
+[t+07.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check self
+[t+07.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check self with status Healthy completed after 0.0589ms with message 'process is up'
+[t+07.1s] CountingCheck run #5
+[t+07.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check counter with status Healthy completed after 0.1186ms with message 'counted'
+[t+07.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[105]: Health check data for counter:
+    runs: 5
+    HealthCheckName: counter
+
+[t+07.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Healthy completed after 0.4253ms
+[t+07.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService[102]: Running health check publisher 'PrintingPublisher'
+[t+07.1s] PUBLISH status=Healthy entries=self,counter
+[t+07.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService[103]: Health check 'PrintingPublisher' completed after 0.0295ms
+[t+07.1s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckPublisherHostedService[101]: Health check publisher processing completed after 0.6547ms
+[t+07.3s] stopping
+[t+07.3s] LOG Information Microsoft.Hosting.Lifetime[0]: Application is shutting down...
+[t+07.3s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[10]: Connection id "0HNQHDC4AA5AU" disconnecting.
+[t+07.3s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[2]: Connection id "0HNQHDC4AA5AU" stopped.
+[t+07.3s] done
+exit 0
