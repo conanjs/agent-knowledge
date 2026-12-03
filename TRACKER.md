@@ -601,8 +601,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-168 Event-loop blocking: run the labs where this Mac cannot (Windows, x64, bare-metal Linux, real network)
 - status: open
-- next: Windows x64 run done 2026-12-03 (research/javascript/event-loop-blocking/windows/RESULTS.md, merged). Left: WebKit on Windows (Playwright needs V's OK), windowed browser modes there, HTTPS/gzip/50 MB/s/1 GiB/trace cases on Windows, and a bare-metal Linux host for the container timer floor
+- next: WebKit on Windows done 2026-12-03 (Playwright 1.61.1, build 2311; RESULTS.md section 9) and PR #56's Windows numbers corrected against the raw archives. Left: windowed Chrome, Edge and Firefox on Windows; HTTPS/gzip/50 MB/s/1 GiB/trace cases on Windows; a bare-metal Linux host for the container timer floor; a trace or profile for the six unexplained Windows WebKit results (gzip ~13 s stall, text() 5x macOS, blob() 234-261 ms, MessageChannel 11-12x fewer messages, rAF 60 Hz on a 144 Hz display, HTTPS ~100 MB/s)
 - from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-106 on its branch)
+- updated: 2026-12-03
 
 ### T-169 Event-loop blocking: browser downloads over a delayed, lossy link
 - status: open
