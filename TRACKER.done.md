@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-167 Go learning path: add cryptography-and-tls.md to stage 11
+- status: done
+- priority: low
+- next: Add go/standard-library/cryptography-and-tls.md to stage 11 of knowledge/go/learning-path.md with one exercise (for example: dial a server with MinVersion TLS 1.3 from a client with MaxVersion TLS 1.2 and read both errors) and a self-check clause, and update the doc count in its intro; the answers are in the doc's Steps 7 to 9
+- from: 2026-12-03 · T-143, 2026-12-03
+- closed: 2026-12-03 · Done 2026-12-03 in the round integration: stage 11 lists cryptography-and-tls.md with a TLS version-mismatch exercise and self-check; Scope counts 62 docs
+
 ### T-53 V8, Node.js and Chrome labs: run the matrix on Windows
 - status: done
 - next: Node.js part DONE on 2026-12-02 (branch kb/windows-js; Windows 11 x64, Intel i7-10750H; Node.js 22.23.4, 24.22.1, 25.7.0): column W in the six docs' matrices; Windows findings (scripts as printed fail on Windows: self re-run path, /tmp/, CR-LF and 0x-less addresses; V8 trace order lost in a pipe); process.memoryUsage() on Windows (rss falls only after the timer turn); the threadpool script; startup timings; the pointer-compression case in GitHub Desktop 3.6.10's signed Electron 44.9.1 (the npm Electron 45.6.0 is unsigned and Smart App Control blocks it); see the compiler deep dive section 6.5. Chrome part DONE on 2026-12-02 (branch kb/windows-chrome): every case of section 6.2 run on Windows 11 Pro 10.0.26300 x64 with Chrome 158.0.8127.37, 64 runs, recorded in knowledge/js-runtime/v8-compiler-pipeline-deep-dive.md section 6.2, bullet 'Chrome 158 on Windows 11 x64' (hidden tab, minimized and covered window: Maglev code as on macOS, renderer in IDLE_PRIORITY_CLASS with EcoQoS on; but TurboFan code in a hidden tab ran at front-tab speed and later batches did not slow). Electron part DONE natively on 2026-12-03 (branch kb/windows-t53-electron; Windows 11 x64, Smart App Control already off; no security setting changed by the run): the npm Electron 45.6.0 (not Authenticode-signed; Node.js 24.23.0 API, V8 15.6.75.63; default fuses, RunAsNode on) run as Node with ELECTRON_RUN_AS_NODE=1 on every script of the six docs that prints no timing, compared with E7 (Electron 43.7.7 on macOS) and with GitHub Desktop's Electron 44.9.1; recorded as E7w in the compiler, object and memory deep dives (section 6.5) and in the Lookup notes of the engine, language and Node.js runtime catalogs; outputs kept with the lab (out/electron-45.6.0); timing scripts not run (other jobs shared the machine). LEFT: arm64 Windows if one is at hand
@@ -115,6 +122,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-01 · 2026-12-01 · f4a6c0b
 - updated: 2026-12-03
 - closed: 2026-12-03 · Native Windows x64 timings done 2026-12-03. AVX-512 half dropped by V on 2026-12-03: neither lab machine has AVX-512 (i7-10750H, Apple M2)
+
 ### T-68 ORM and migration problem classes: update the queued ACCESS EXCLUSIVE note
 - status: done
 - next: knowledge/performance/code-review/problem-classes-orm-and-migrations.md Lookup notes says no PostgreSQL 19 page states that a waiting ACCESS EXCLUSIVE request blocks later readers; functions-info (pg_blocking_pids soft block) and src/backend/storage/lmgr/README do, and knowledge/postgresql/locking-deep-dive.md §3.4 and §4.1 measured it on 16.13–19.0. Rewrite that note with those sources and a link, then run review-knowledge-doc
@@ -127,12 +135,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: Line 16 says "26 go fix modernizers"; line 53 should say that `-s` implies `-w`.
 - from: 2026-12-03
 - closed: 2026-12-03 · Fixed 2026-12-03 (branch kb/w1-small): TL;DR now says 26 go fix analyzers, 23 of them modernizers (go tool fix help natively on Windows, go1.27.4; suite/fix/fix.go and passes/modernize/modernize.go at tag go1.27.4); -ldflags row and a Lookup note say -s implies -w, negated by -w=0 (cmd/link docs, Go 1.22 release notes, native build lab in research/go/fix-and-ldflags-windows/)
+
 ### T-67 PostgreSQL topic: translate the Vietnamese docs to English
 - status: done
 - next: Translate field-map, data-model-and-sql, pagination, query-performance, transactions-and-locks, queues-and-events, replication-and-recovery, operations-and-migrations, specialist-sql, statement-transition-tables, reproduce-lab and the postgresql/index.md intro to English without dropping any unit (KB-13); then drop the '(in Vietnamese)' notes in advisory-locks.md and the two deep dives
 - waiting-on: V: which session does it (session db752705 wrote them and is stopped)
 - from: 2026-12-01 · 2026-12-01 · V asked that KB docs be written in English
 - closed: 2026-12-03 · Translated field-map, data-model-and-sql, pagination, query-performance, transactions-and-locks, queues-and-events, replication-and-recovery, operations-and-migrations, specialist-sql, reproduce-lab and the postgresql/index.md intro to English with every claim, footnote, table row, code block and link kept (counts match per file); statement-transition-tables was already English; dropped the (in Vietnamese) notes in advisory-locks.md and transactions-and-isolation-deep-dive.md (locking-deep-dive had none); root index row updated
+
 ### T-162 dotnet: find why Chutzpah's JsDom engine fails only under VSTest
 - status: done
 - priority: low
@@ -140,6 +150,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-12-03
 - updated: 2026-12-03
 - closed: 2026-12-03 · Root cause: Chutzpah's JsDom engine serves pages from in-process Kestrel 2.2, whose Kestrel.Core references System.Numerics.Vectors 4.1.3.0; chutzpah.console.exe.config redirects it to 4.1.4.0, but vstest.console.exe.config / testhost.exe.config (18.12.0) have no such redirect, so Kestrel throws FileLoadException, jsdom gets 'socket hang up', node exits 2. Adding the redirect to a VSTest config copy fixed it; removing it from Chutzpah's config reproduced it. Recorded in dotnet/tooling/testing.md Edge cases; lab in research/dotnet/chutzpah-jsdom-vstest-lab/.
+
 ### T-143 Go KB: cryptography and TLS with the standard library
 - status: done
 - priority: high
