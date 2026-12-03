@@ -1,0 +1,32 @@
+bun 1.4.5 (a7733435c) mode=main
+
+== O1 presign defaults (custom endpoint, no region) ==
+http://d2-minio:9000/b1/a/x.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=lab-key-id%2F20261203%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=<now>&X-Amz-Expires=86400&X-Amz-Signature=<64 hex>&X-Amz-SignedHeaders=host
+expires=86400 credential=lab-key-id/20261203/auto/s3/aws4_request signedHeaders=host
+
+== O2 presign PUT, expiresIn 60 ==
+expires=60 method in URL? false same signature as GET? false
+
+== O3 region: custom endpoint with region us-east-1 ==
+credential=lab-key-id/20261203/us-east-1/s3/aws4_request
+
+== O4 no endpoint, no region (AWS default) ==
+host=s3.us-east-1.amazonaws.com path=/b1/a/x.txt credential=lab-key-id/20261203/us-east-1/s3/aws4_request
+virtualHostedStyle + eu-west-1: host=b1.s3.eu-west-1.amazonaws.com path=/a/x.txt
+
+== O5 file() is lazy: no request until a read ==
+file(): Blob name=a/x.txt size=NaN instanceof Blob=true
+
+== O6 new Response(s3file) and Bun.serve returning an S3File ==
+new Response(s3file): status=302 location host=d2-minio:9000 expires=900
+Bun.serve: status=302 location=http://d2-minio:9000/b1/a/x.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=lab-key-id%2F20261203%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=<now>&X-Amz-Expires=900&X-Amz-Signature=<64 hex>&X-Amz-SignedHeaders=host
+
+== O7 errors Bun raises before any request ==
+no credentials: Error code=ERR_S3_MISSING_CREDENTIALS message="Missing S3 credentials. 'accessKeyId', 'secretAccessKey', 'bucket', and 'endpoint' are required"
+empty key: Error code=ERR_S3_INVALID_PATH message="Invalid S3 bucket, key combination"
+method FOO: TypeError code=ERR_INVALID_ARG_TYPE message="method must be GET, PUT, DELETE or HEAD when using s3 protocol"
+
+== O8 a read with no S3 server reachable ==
+text() with d2-minio absent: S3Error code=DNSResolveFailed message="an unexpected error has occurred"
+exists() with d2-minio absent: S3Error code=DNSResolveFailed message="an unexpected error has occurred"
+exit 0

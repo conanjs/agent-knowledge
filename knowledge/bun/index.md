@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: bun
-last-updated: 2026-11-24
+last-updated: 2026-12-04
 ---
 
 # Bun, the JavaScript toolkit
@@ -20,7 +20,7 @@ Bun from the basics to advanced use, written in our own words: one binary that i
 | [fundamentals/](fundamentals/index.md) | What Bun is, running files and scripts, TypeScript and JSX transpilation without type checking, module resolution and file-type loaders, `bunfig.toml` and `.env` loading, watch and hot mode, debugging |
 | [package-manager/](package-manager/index.md) | How `bun install` resolves, caches and links; `bun.lock`; hoisted and isolated linkers; workspaces, catalogs and `--filter`; lifecycle scripts and supply-chain controls; command reference |
 | [http-and-networking/](http-and-networking/index.md) | `Bun.serve` routes and handlers, WebSockets with pub/sub and backpressure, `fetch` extensions, TCP, UDP, DNS and cookies |
-| [system-apis/](system-apis/index.md) | `Bun.file` and `Bun.write`, `Bun.spawn` and the Bun Shell, `bun:sqlite` and `Bun.sql`, workers, FFI and Node-API, built-in utilities |
+| [system-apis/](system-apis/index.md) | `Bun.file` and `Bun.write`, `Bun.spawn` and the Bun Shell, `bun:sqlite` and `Bun.sql`, workers, FFI and Node-API, built-in utilities, the S3 and Redis clients against real servers |
 | [bundler/](bundler/index.md) | `Bun.build` options and output, plugins and macros, single-file executables, HTML imports, the full-stack dev server and HMR |
 | [testing/](testing/index.md) | `bun test` discovery and execution model, mocks, module mocks, snapshots and fake time, configuration, coverage and reporters |
 | [node-compat/](node-compat/index.md) | Node.js API compatibility status with measured differences, and migrating a Node.js project to Bun |
