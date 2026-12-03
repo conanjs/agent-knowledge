@@ -24,10 +24,17 @@ Backs: `[^lab-t188]` in `knowledge/performance/code-review/problem-classes-javas
 
 The cases are T-152's single-case scripts: `proto-one.mjs literal` (the `__proto__` literal), `proto-one.mjs spo` (`Object.setPrototypeOf`), each 1,000,000 objects per round, and `protect-one.mjs elements slice 10000 smi 300 <n>` (`a.slice()` on a 10,000-element array with `Object.prototype[0]` set). The counters use T-152's method: the long run minus the short run (8 and 1 rounds, or 101 and 1), divided by 7,000,000 objects or elements, median of 3 rounds.
 
+## Stub fix of 2026-12-04
+
+T-152's classifier, which `annotate-perf.mjs` reuses, marks a stub's jump back as `cage-stub` only when the stub follows an unconditional jump and holds only TLS reads, adds and spills. A check of the first results from the raw files (by the main session, 2026-12-04) found stub jumps classed `rest`: 25 of the 88 `jmp`s after a cage-base instruction in E9n's literal listing (25 of 88 for `setPrototypeOf`, 22 of 61 for the slice; `audit-v1.txt`). Three shapes were missed: a stub after a call that does not return, the fall-through stub of a `jne` check, and a stub that starts with the offset setup. `annotate-perf.mjs` now has one added rule, marked "T-188 fix": a block reached from an init check's conditional jump (taken side or fall-through), made only of cage-base instructions and ending in a `jmp`, is a stub. After it, 3, 3 and 1 such `jmp`s stay unmarked (`audit-v2.txt`): the ends of the never-taken call path (0 samples), and in `TransitionsAccessor::GetPrototypeTransitions` a main-path jump to the function's return after a TLS read, a `mov` and an `add`, which is not a stub. `analyze.sh` and `summary.mjs` ran again on the same exports: `ann/` in `out.tar.gz` and `summary.txt` are the new outputs, `summary-v1.txt` the old one. T-152's annotator has the same rule, so `t152-recheck/` re-derives T-152's shares with the fix.
+
 ## Files (plain, in this folder)
 
 | Path | What it is |
 |---|---|
+| `summary-v1.txt` | `summary.txt` as first committed (commit `0e1d810`), before the stub fix; kept so every changed number can be traced |
+| `audit-v1.txt`, `audit-v2.txt` | `scripts/audit-stubs.mjs` on E9n's six full listings (`ann/*-n.dump.txt`), before the fix (the first `ann/`) and after it: every `jmp` after a cage-base instruction that is not classed `cage-stub`, with its sample count |
+| `t152-recheck/` | T-152's annotator re-run on T-152's raw `--prof` logs by `recheck.sh` (`recheck.log`). Unchanged (`annotate.mjs`, a copy of `../t152/perf/annotate.mjs`) it reproduced T-152's `perf/ann/` byte for byte, so those outputs are not kept again; with the stub fix (`annotate-fixed.mjs`) its outputs are in `fixed.tar.gz` (27 files; unpack in `t152-recheck/`). `summary.txt` section 4 sets them beside T-152's published shares |
 | `t188-run.ps1` | The runner, a copy of `../t152/t152-run.ps1` with the two-sample gate; its header lists the changes |
 | `jobs-smoke.txt`, `jobs-main.txt`, `jobs-fe.txt` | The jobs files: 4, 108 and 72 jobs, `label|build|arguments` |
 | `run-log.csv` | One line per job: local and UTC start, label, build, gate mean and both samples, quiet, tries, waited, exit code, wall time, command |
