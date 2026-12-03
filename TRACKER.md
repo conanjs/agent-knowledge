@@ -384,8 +384,8 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-03
 
 ### T-182 EF Core on SQL Server: rowversion and the migration lock
-- status: waiting
-- next: V accepted the SQL Server 2025 Developer image licence on 2026-12-03 (image pulled: mcr.microsoft.com/mssql/server:2025-latest@sha256:05644dad1266ca3d445d1e8f6d2ebb9a6a03df9a39376e0f7b48917356dca9d9). Blocked on two more non-OSI licences that restore pulls in through Microsoft.EntityFrameworkCore.SqlServer 10.0.15 -> Microsoft.Data.SqlClient 6.1.7: Microsoft.Data.SqlClient.SNI.runtime 6.0.3 (Microsoft Software License Terms, develop and test use, requireLicenseAcceptance) and, via Microsoft.Identity.Client.Broker 4.84.2, Microsoft.Identity.Client.NativeInterop 0.20.6 (Microsoft Software License Terms). With V's OK, run the T-175 probes against SQL Server in worktree D:\Company\ak-wt\b4-t182 (branch kb/b4-t182-sqlserver)
+- status: doing
+- next: Running (agent in D:\Company\ak-wt\b4-t182, branch kb/b4-t182-sqlserver). V accepted on 2026-12-03 the SQL Server 2025 Developer image licence and the Microsoft Software License Terms of Microsoft.Data.SqlClient.SNI.runtime 6.0.3 and Microsoft.Identity.Client.NativeInterop 0.20.6, for this lab only (packages stay in the lab's NuGet folder, not committed). Merge the branch into the round when the agent reports
 - waiting-on: V
 - from: 2026-12-03
 - updated: 2026-12-03
