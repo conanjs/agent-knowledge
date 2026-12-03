@@ -1,0 +1,62 @@
+node:test lab, case output
+node under test: v26.14.0 linux x64
+os: Linux 6.18.58.1-microsoft-standard-WSL2 x64
+run at (UTC): 2026-12-03T02:07
+case: watch
+
+$ node --test --watch --test-reporter=./lines-reporter.mjs    # watch mode; the driver edits math.mjs after the first run, then other.test.mjs, then stops the process
+exit: 0 (stopped by the driver)
+--- stdout
+pass math.test: double(2)
+pass other.test: independent of math.mjs
+event test:watch:drained
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+[driver] appended a comment to math.mjs
+event test:watch:restarted
+pass math.test: double(2)
+event test:watch:drained
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+[driver] appended a comment to other.test.mjs
+event test:watch:restarted
+pass other.test: independent of math.mjs
+event test:watch:drained
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+summary: math.test passes=2 other.test passes=2
+
+$ node --test --watch --test-randomize --test-reporter=./lines-reporter.mjs    # watch plus randomize
+exit: 1
+--- stdout
+--- stderr
+node:internal/test_runner/runner:856
+      throw new ERR_INVALID_ARG_VALUE(
+      ^
+
+TypeError [ERR_INVALID_ARG_VALUE]: The property 'options.randomize' is not supported with watch mode. Received true
+    at run (node:internal/test_runner/runner:856:13)
+    at node:internal/main/test_runner:36:1 {
+  code: 'ERR_INVALID_ARG_VALUE'
+}
+
+Node.js v26.14.0

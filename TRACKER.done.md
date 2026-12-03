@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-170 Node.js KB: node:test on Node 26.14 (forbid-only, mock.module, subtest wait)
+- status: done
+- priority: low
+- next: Run research/js-runtime/node-test-lab-2026-12-03/run-lab.mjs on Node 26.14.0 (node:26.14.0-alpine and Windows native) and extend knowledge/js-runtime/node-test-runner.md with a 26.14.0 column: check --test-forbid-only and run({ forbidOnly }) (documented on the v26.14.0 test page, a bad option on 22.23.4, 24.22.1 and 25.7.0), what mock.module needs on 26, and whether 26 still has the 24.22.1-only features (randomize, tags, workerId, mock.module exports). T-125 ran 22/24/25 only
+- from: 2026-12-03
+- closed: 2026-12-03 · Ran the lab on Node 26.14.0 (Windows native and node:26.14.0-alpine) plus a new forbidonly case on all versions; node-test-runner.md now has a 26.14.0 column: --test-forbid-only and run({ forbidOnly }) work (an only test fails its whole file), mock.module still needs --experimental-test-module-mocks, randomize/tags/workerId/exports all present, watch mode Stable, folder arguments searched (26.8.0)
+
 ### T-167 Go learning path: add cryptography-and-tls.md to stage 11
 - status: done
 - priority: low

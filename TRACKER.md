@@ -432,9 +432,3 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - priority: low
 - next: problem-classes-javascript-engine.md, problem-classes-javascript-language.md and problem-classes-nodejs-runtime.md gained Windows x64 (2026-12-02) and E7w (2026-12-03) results that T-150 did not carry over; add them to the notes that cite those catalogs (for example JE-F1, JE-F3, JE-O5, JE-O6, JE-N8) without erasing
 - from: 2026-12-03
-
-### T-170 Node.js KB: node:test on Node 26.14 (forbid-only, mock.module, subtest wait)
-- status: open
-- priority: low
-- next: Run research/js-runtime/node-test-lab-2026-12-03/run-lab.mjs on Node 26.14.0 (node:26.14.0-alpine and Windows native) and extend knowledge/js-runtime/node-test-runner.md with a 26.14.0 column: check --test-forbid-only and run({ forbidOnly }) (documented on the v26.14.0 test page, a bad option on 22.23.4, 24.22.1 and 25.7.0), what mock.module needs on 26, and whether 26 still has the 24.22.1-only features (randomize, tags, workerId, mock.module exports). T-125 ran 22/24/25 only
-- from: 2026-12-03

@@ -1,0 +1,425 @@
+node:test lab, case output
+node under test: v26.14.0 win32 x64
+os: Windows_NT 10.0.26300 x64
+run at (UTC): 2026-12-03T02:06
+case: runapi
+
+$ node run-api.mjs '{"files":["passes.test.mjs","fails.test.mjs"]}'
+exit: 0
+--- stdout
+{
+ "pass": [
+  "passes: add",
+  "passes: second",
+  "passes",
+  "skipped",
+  "todo"
+ ],
+ "fail": [
+  "fails"
+ ],
+ "diagnostics": [],
+ "summaries": [
+  {
+   "file": "passes.test.mjs",
+   "success": true,
+   "counts": {
+    "tests": 2,
+    "failed": 0,
+    "passed": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "topLevel": 2,
+    "suites": 0
+   }
+  },
+  {
+   "file": "fails.test.mjs",
+   "success": false,
+   "counts": {
+    "tests": 4,
+    "failed": 1,
+    "passed": 1,
+    "cancelled": 0,
+    "skipped": 1,
+    "todo": 1,
+    "topLevel": 4,
+    "suites": 0
+   }
+  },
+  {
+   "file": "(whole run)",
+   "success": false,
+   "counts": {
+    "tests": 6,
+    "failed": 1,
+    "passed": 3,
+    "cancelled": 0,
+    "skipped": 1,
+    "todo": 1,
+    "topLevel": 6,
+    "suites": 0
+   }
+  }
+ ],
+ "coverage": null,
+ "eventTypes": [
+  "test:complete",
+  "test:dequeue",
+  "test:diagnostic",
+  "test:enqueue",
+  "test:fail",
+  "test:pass",
+  "test:plan",
+  "test:start",
+  "test:summary"
+ ],
+ "exitCodeAfterRun": null
+}
+--- stderr
+
+$ node run-api.mjs '{"files":["passes.test.mjs","fails.test.mjs"],"isolation":"none"}'
+exit: 0
+--- stdout
+{
+ "pass": [
+  "passes: add",
+  "passes: second",
+  "passes",
+  "skipped",
+  "todo"
+ ],
+ "fail": [
+  "fails"
+ ],
+ "diagnostics": [],
+ "summaries": [
+  {
+   "file": "(whole run)",
+   "success": false,
+   "counts": {
+    "tests": 6,
+    "failed": 1,
+    "passed": 3,
+    "cancelled": 0,
+    "skipped": 1,
+    "todo": 1,
+    "topLevel": 6,
+    "suites": 0
+   }
+  }
+ ],
+ "coverage": null,
+ "eventTypes": [
+  "test:complete",
+  "test:dequeue",
+  "test:diagnostic",
+  "test:enqueue",
+  "test:fail",
+  "test:pass",
+  "test:plan",
+  "test:start",
+  "test:summary"
+ ],
+ "exitCodeAfterRun": null
+}
+--- stderr
+
+$ node run-api.mjs '{"files":["passes.test.mjs"],"testNamePatterns":["second"]}'
+exit: 0
+--- stdout
+{
+ "pass": [
+  "passes: second"
+ ],
+ "fail": [],
+ "diagnostics": [],
+ "summaries": [
+  {
+   "file": "passes.test.mjs",
+   "success": true,
+   "counts": {
+    "tests": 1,
+    "failed": 0,
+    "passed": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "topLevel": 1,
+    "suites": 0
+   }
+  },
+  {
+   "file": "(whole run)",
+   "success": true,
+   "counts": {
+    "tests": 1,
+    "failed": 0,
+    "passed": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "topLevel": 1,
+    "suites": 0
+   }
+  }
+ ],
+ "coverage": null,
+ "eventTypes": [
+  "test:complete",
+  "test:dequeue",
+  "test:diagnostic",
+  "test:enqueue",
+  "test:pass",
+  "test:plan",
+  "test:start",
+  "test:summary"
+ ],
+ "exitCodeAfterRun": null
+}
+--- stderr
+
+$ node run-api.mjs '{"files":["passes.test.mjs"],"coverage":true,"lineCoverage":100}'
+exit: 1
+--- stdout
+{
+ "pass": [
+  "passes: add",
+  "passes: second"
+ ],
+ "fail": [],
+ "diagnostics": [
+  "Error: 93.55% line coverage does not meet threshold of 100%."
+ ],
+ "summaries": [
+  {
+   "file": "passes.test.mjs",
+   "success": true,
+   "counts": {
+    "tests": 2,
+    "failed": 0,
+    "passed": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "topLevel": 2,
+    "suites": 0
+   }
+  },
+  {
+   "file": "(whole run)",
+   "success": false,
+   "counts": {
+    "tests": 2,
+    "failed": 0,
+    "passed": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "topLevel": 2,
+    "suites": 0
+   }
+  }
+ ],
+ "coverage": {
+  "lines": "93.55",
+  "functions": "33.33",
+  "files": [
+   "lib.mjs lines 77.78 functions 33.33",
+   "run-api.mjs lines 100.00 functions 33.33"
+  ],
+  "thresholds": {
+   "line": 100,
+   "branch": 0,
+   "function": 0
+  }
+ },
+ "eventTypes": [
+  "test:complete",
+  "test:coverage",
+  "test:dequeue",
+  "test:diagnostic",
+  "test:enqueue",
+  "test:pass",
+  "test:plan",
+  "test:start",
+  "test:summary"
+ ],
+ "exitCodeAfterRun": 1
+}
+--- stderr
+
+$ node run-api.mjs '{"files":["passes.test.mjs"],"coverage":true,"lineCoverage":50}'
+exit: 0
+--- stdout
+{
+ "pass": [
+  "passes: add",
+  "passes: second"
+ ],
+ "fail": [],
+ "diagnostics": [],
+ "summaries": [
+  {
+   "file": "passes.test.mjs",
+   "success": true,
+   "counts": {
+    "tests": 2,
+    "failed": 0,
+    "passed": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "topLevel": 2,
+    "suites": 0
+   }
+  },
+  {
+   "file": "(whole run)",
+   "success": true,
+   "counts": {
+    "tests": 2,
+    "failed": 0,
+    "passed": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "topLevel": 2,
+    "suites": 0
+   }
+  }
+ ],
+ "coverage": {
+  "lines": "93.55",
+  "functions": "33.33",
+  "files": [
+   "lib.mjs lines 77.78 functions 33.33",
+   "run-api.mjs lines 100.00 functions 33.33"
+  ],
+  "thresholds": {
+   "line": 50,
+   "branch": 0,
+   "function": 0
+  }
+ },
+ "eventTypes": [
+  "test:complete",
+  "test:coverage",
+  "test:dequeue",
+  "test:diagnostic",
+  "test:enqueue",
+  "test:pass",
+  "test:plan",
+  "test:start",
+  "test:summary"
+ ],
+ "exitCodeAfterRun": null
+}
+--- stderr
+
+$ node run-api.mjs '{"globPatterns":["*.test.mjs"]}'
+exit: 0
+--- stdout
+{
+ "pass": [
+  "passes",
+  "skipped",
+  "todo",
+  "passes: add",
+  "passes: second"
+ ],
+ "fail": [
+  "fails"
+ ],
+ "diagnostics": [],
+ "summaries": [
+  {
+   "file": "fails.test.mjs",
+   "success": false,
+   "counts": {
+    "tests": 4,
+    "failed": 1,
+    "passed": 1,
+    "cancelled": 0,
+    "skipped": 1,
+    "todo": 1,
+    "topLevel": 4,
+    "suites": 0
+   }
+  },
+  {
+   "file": "passes.test.mjs",
+   "success": true,
+   "counts": {
+    "tests": 2,
+    "failed": 0,
+    "passed": 2,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "topLevel": 2,
+    "suites": 0
+   }
+  },
+  {
+   "file": "(whole run)",
+   "success": false,
+   "counts": {
+    "tests": 6,
+    "failed": 1,
+    "passed": 3,
+    "cancelled": 0,
+    "skipped": 1,
+    "todo": 1,
+    "topLevel": 6,
+    "suites": 0
+   }
+  }
+ ],
+ "coverage": null,
+ "eventTypes": [
+  "test:complete",
+  "test:dequeue",
+  "test:diagnostic",
+  "test:enqueue",
+  "test:fail",
+  "test:pass",
+  "test:plan",
+  "test:start",
+  "test:summary"
+ ],
+ "exitCodeAfterRun": null
+}
+--- stderr
+
+$ node run-api.mjs '{"files":["passes.test.mjs"],"globPatterns":["*.test.mjs"]}'
+exit: 0
+--- stdout
+run() threw ERR_INVALID_ARG_VALUE: The property 'options.globPatterns' is not supported when specifying 'options.files'. Received [ '*.test.mjs' ]
+--- stderr
+
+$ node --test --experimental-test-coverage --test-reporter=spec --test-coverage-lines=100 passes.test.mjs    # the CLI on the same file, for comparison
+exit: 1
+--- stdout
+✔ passes: add (<ms>)
+✔ passes: second (<ms>)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms <ms>
+ℹ Error: 77.78% line coverage does not meet threshold of 100%.
+ℹ start of coverage report
+ℹ ----------------------------------------------------------
+ℹ file      | line % | branch % | funcs % | uncovered lines
+ℹ ----------------------------------------------------------
+ℹ lib.mjs   |  77.78 |   100.00 |   33.33 | 8-9
+ℹ ----------------------------------------------------------
+ℹ all files |  77.78 |   100.00 |   33.33 | 
+ℹ ----------------------------------------------------------
+ℹ end of coverage report
+--- stderr

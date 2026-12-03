@@ -1,0 +1,66 @@
+node:test lab, case output
+node under test: v26.14.0 win32 x64
+os: Windows_NT 10.0.26300 x64
+run at (UTC): 2026-12-03T02:06
+case: basics
+
+$ node --test --test-reporter=./lines-reporter.mjs hooks.test.mjs
+exit: 1
+--- stdout
+  pass o1
+    pass i1
+    FAIL i2 throws failureType=testCodeFailure error="i2 failed on purpose"
+  FAIL inner [suite] failureType=subtestsFailed error="1 subtest failed"
+  pass o2
+FAIL outer [suite] failureType=subtestsFailed error="1 subtest failed"
+  pass s1
+  pass s2
+pass t with subtests
+  pass late subtest
+pass subtest not awaited
+  pass late subtest 1000 ms
+pass subtest not awaited, 1000 ms, parent returns at once
+FAIL callback and promise together failureType=callbackAndPromisePresent error="passed a callback but also returned a Promise"
+pass callback style passes
+# tests 13
+# suites 2
+# pass 11
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+--- hook order (hooks.log)
+outer before
+outer beforeEach (o1)
+o1 body
+outer afterEach (o1)
+inner before
+outer beforeEach (i1)
+inner beforeEach (i1)
+i1 body
+inner afterEach (i1)
+outer afterEach (i1)
+outer beforeEach (i2 throws)
+inner beforeEach (i2 throws)
+i2 body
+inner afterEach (i2 throws)
+outer afterEach (i2 throws)
+inner after
+outer beforeEach (o2)
+o2 body
+outer afterEach (o2)
+outer after
+t.before
+t.beforeEach (s1)
+s1 body
+t.afterEach (s1)
+t.beforeEach (s2)
+s2 body
+t.afterEach (s2)
+t body end
+t.after
+late subtest body finished
+parent of 1000 ms subtest returned
+late subtest 1000 ms body finished

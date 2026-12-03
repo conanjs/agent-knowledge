@@ -1,0 +1,266 @@
+node:test lab, case output
+node under test: v26.14.0 win32 x64
+os: Windows_NT 10.0.26300 x64
+run at (UTC): 2026-12-03T02:06
+case: reporters
+
+$ node --test rep.test.mjs    # default reporter, stdout is a pipe
+exit: 1
+--- stdout
+✔ passes (<ms>)
+✖ fails (<ms>)
+﹣ skipped (<ms>) # SKIP
+✔ todo (<ms>) # TODO
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 1
+ℹ duration_ms <ms>
+
+✖ failing tests:
+
+test at rep.test.mjs:3:1
+✖ fails (<ms>)
+  Error: reporter demo failure
+      at TestContext.<anonymous> (file:///<WORK>/reporters/rep.test.mjs:3:29)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+--- stderr
+
+$ node --test --test-reporter=spec rep.test.mjs
+exit: 1
+--- stdout
+✔ passes (<ms>)
+✖ fails (<ms>)
+﹣ skipped (<ms>) # SKIP
+✔ todo (<ms>) # TODO
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 1
+ℹ duration_ms <ms>
+
+✖ failing tests:
+
+test at rep.test.mjs:3:1
+✖ fails (<ms>)
+  Error: reporter demo failure
+      at TestContext.<anonymous> (file:///<WORK>/reporters/rep.test.mjs:3:29)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+--- stderr
+
+$ node --test --test-reporter=tap rep.test.mjs
+exit: 1
+--- stdout
+TAP version 13
+# Subtest: passes
+ok 1 - passes
+  ---
+  duration_ms: <ms>
+  type: 'test'
+  ...
+# Subtest: fails
+not ok 2 - fails
+  ---
+  duration_ms: <ms>
+  type: 'test'
+  location: '<WORK>\\reporters\\rep.test.mjs:3:1'
+  failureType: 'testCodeFailure'
+  error: 'reporter demo failure'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///<WORK>/reporters/rep.test.mjs:3:29)
+    Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+    Test.run (node:internal/test_runner/test:1447:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+    Test.postRun (node:internal/test_runner/test:1587:19)
+    Test.run (node:internal/test_runner/test:1512:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# Subtest: skipped
+ok 3 - skipped # SKIP
+  ---
+  duration_ms: <ms>
+  type: 'test'
+  ...
+# Subtest: todo
+ok 4 - todo # TODO
+  ---
+  duration_ms: <ms>
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 1
+# todo 1
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=dot rep.test.mjs
+exit: 1
+--- stdout
+.X..
+
+Failed tests:
+
+✖ fails (<ms>)
+  Error: reporter demo failure
+      at TestContext.<anonymous> (file:///<WORK>/reporters/rep.test.mjs:3:29)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+--- stderr
+
+$ node --test --test-reporter=junit rep.test.mjs
+exit: 1
+--- stdout
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="passes" time="<s>" classname="test" file="<WORK>\reporters\rep.test.mjs"/>
+	<testcase name="fails" time="<s>" classname="test" file="<WORK>\reporters\rep.test.mjs" failure="reporter demo failure">
+		<failure type="testCodeFailure" message="reporter demo failure">
+[Error [ERR_TEST_FAILURE]: reporter demo failure] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: Error: reporter demo failure
+      at TestContext.&lt;anonymous> (file:///<WORK>/reporters/rep.test.mjs:3:29)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+}
+		</failure>
+	</testcase>
+	<testcase name="skipped" time="<s>" classname="test" file="<WORK>\reporters\rep.test.mjs">
+		<skipped type="skipped" message="true"/>
+	</testcase>
+	<testcase name="todo" time="<s>" classname="test" file="<WORK>\reporters\rep.test.mjs">
+		<skipped type="todo" message="true"/>
+	</testcase>
+	<!-- tests 4 -->
+	<!-- suites 0 -->
+	<!-- pass 1 -->
+	<!-- fail 1 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 1 -->
+	<!-- todo 1 -->
+	<!-- duration_ms <ms> -->
+</testsuites>
+--- stderr
+
+$ node --test --test-reporter=dot --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=junit.xml rep.test.mjs
+exit: 1
+--- stdout
+.X..
+
+Failed tests:
+
+✖ fails (<ms>)
+  Error: reporter demo failure
+      at TestContext.<anonymous> (file:///<WORK>/reporters/rep.test.mjs:3:29)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+--- stderr
+junit.xml written: true
+
+$ node --test --test-reporter=dot --test-reporter=tap --test-reporter-destination=stdout rep.test.mjs    # two reporters, one destination
+exit: 1
+--- stdout
+--- stderr
+node:internal/test_runner/utils:301
+      throw new ERR_INVALID_ARG_VALUE(
+      ^
+
+TypeError [ERR_INVALID_ARG_VALUE]: The argument '--test-reporter' must match the number of specified '--test-reporter-destination'. Received [ 'dot', 'tap' ]
+    at parseCommandLine (node:internal/test_runner/utils:301:13)
+    at node:internal/main/test_runner:19:17 {
+  code: 'ERR_INVALID_ARG_VALUE'
+}
+
+Node.js v26.14.0
+
+$ node --test --test-reporter=./lines-reporter.mjs rep.test.mjs    # custom reporter, relative path
+exit: 1
+--- stdout
+pass passes
+FAIL fails failureType=testCodeFailure error="reporter demo failure"
+pass skipped skip=true
+pass todo todo=true
+# tests 4
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 1
+# todo 1
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=<WORK>\reporters\lines-reporter.mjs rep.test.mjs    # custom reporter, absolute native path
+exit: 7
+--- stdout
+--- stderr
+node:internal/test_runner/harness:117
+      throw err;
+      ^
+
+Error [ERR_UNSUPPORTED_ESM_URL_SCHEME]: Only URLs with a scheme in: file, data, and node are supported by the default ESM loader. On Windows, absolute paths must be valid file:// URLs. Received protocol 'd:'
+    at throwIfUnsupportedURLScheme (node:internal/modules/esm/load:191:11)
+    at defaultLoadSync (node:internal/modules/esm/load:144:3)
+    at #loadAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:857:12)
+    at #loadSync (node:internal/modules/esm/loader:889:53)
+    at ModuleLoader.load (node:internal/modules/esm/loader:838:26)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:540:31)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:606:36)
+    at afterResolve (node:internal/modules/esm/loader:662:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:668:12)
+    at node:internal/modules/esm/loader:687:32 {
+  code: 'ERR_UNSUPPORTED_ESM_URL_SCHEME'
+}
+
+Node.js v26.14.0
+
+$ node --test --test-reporter=file:///<WORK>/reporters/lines-reporter.mjs rep.test.mjs    # custom reporter, file URL
+exit: 1
+--- stdout
+pass passes
+FAIL fails failureType=testCodeFailure error="reporter demo failure"
+pass skipped skip=true
+pass todo todo=true
+# tests 4
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 1
+# todo 1
+# duration_ms <ms>
+--- stderr
