@@ -389,11 +389,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Synthesize knowledge/java/upgrading-21-to-25.md (deep-dive/v1) per frameworks/knowledge/schemas/_system.md: for example a reference for the launch-option table and a how-to checklist for the upgrade; record synthesized-into in the deep dive
 - from: 2026-12-03
 
-### T-181 EF Core on PostgreSQL: recheck npgsql/efcore.pg#4162 and try Npgsql 11
-- status: open
-- next: Check whether #4162 (concurrent Migrate() fails with 42701 column already exists) is fixed; rerun research/dotnet/efcore-lab/postgres/run.sh with Npgsql 11 and record how it maps concurrency errors and whether the race still happens, in knowledge/ef-core/
-- from: 2026-12-03
-
 ### T-182 EF Core on SQL Server: rowversion and the migration lock
 - status: open
 - next: Needs V's OK for the SQL Server container image licence first; then run the T-175 probes against SQL Server and add the results next to the PostgreSQL ones in knowledge/ef-core/
