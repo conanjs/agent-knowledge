@@ -1,0 +1,31 @@
+$ keytool -genkeypair -alias ca -dname CN=Lab-CA -ext bc:c -keyalg EC -validity 2 -keystore cache/keys/ca.p12 -storepass ***
+Generating 384-bit EC (secp384r1) key pair and self-signed certificate (SHA384withECDSA) with a validity of 2 days
+	for: CN=Lab-CA
+$ keytool -genkeypair -alias server -dname CN=localhost -keyalg EC -validity 2 -keystore cache/keys/server.p12 -storepass ***
+Generating 384-bit EC (secp384r1) key pair and self-signed certificate (SHA384withECDSA) with a validity of 2 days
+	for: CN=localhost
+$ keytool -certreq (server) | keytool -gencert -alias ca -ext san=dns:localhost | keytool -importcert (chain into server.p12)
+Certificate was added to keystore
+Certificate reply was installed in keystore
+$ keytool -importcert -noprompt -alias lab-ca -file ca.pem -keystore cache/keys/trust.p12 -storepass ***
+Certificate was added to keystore
+$ keytool -list -keystore cache/keys/trust.p12 -storepass ***
+Keystore type: PKCS12
+Keystore provider: SUN
+
+Your keystore contains 1 entry
+
+lab-ca, Dec 3, 2026, trustedCertEntry, 
+Certificate fingerprint (SHA-256): E2:F7:23:BA:8D:91:51:AF:AA:F3:26:B6:1F:D0:F0:17:BB:16:C6:8B:0C:6C:5E:B4:BB:5A:51:42:F5:79:59:6B
+$ keytool -list -keystore cache/keys/server.p12 -storepass ***
+Keystore type: PKCS12
+Keystore provider: SUN
+
+Your keystore contains 2 entries
+
+ca, Dec 3, 2026, trustedCertEntry, 
+Certificate fingerprint (SHA-256): E2:F7:23:BA:8D:91:51:AF:AA:F3:26:B6:1F:D0:F0:17:BB:16:C6:8B:0C:6C:5E:B4:BB:5A:51:42:F5:79:59:6B
+server, Dec 3, 2026, PrivateKeyEntry, 
+Certificate fingerprint (SHA-256): 7B:08:C2:D2:22:9F:8E:9F:35:1C:D3:A1:1B:73:7F:58:6E:5E:A4:84:D5:82:9C:38:20:9F:DB:9D:EC:B2:E5:BE
+$ keytool -J-Dkeystore.pkcs12.certProtectionAlgorithm=NONE -importcert -noprompt -alias lab-ca -file ca.pem -keystore cache/keys/trust-plain.p12 -storepass ***
+Certificate was added to keystore
