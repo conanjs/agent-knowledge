@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tracker item T-181: the T-175 migrations app, its sources in ../../migr-pg compiled unchanged (Program.cs,
+       AppDb.cs, Model.cs and the two migrations dotnet-ef 10.0.15 generated), against Npgsql.EntityFrameworkCore.PostgreSQL
+       11.0.0, which targets only net11.0 and needs EF Core 11. The assembly keeps the name MigrPg, so ../../lock-race.sh
+       runs it unchanged. No Microsoft.EntityFrameworkCore.Design reference: no migration is generated here. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Migr</RootNamespace>
+    <AssemblyName>MigrPg</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../migr-pg/*.cs;../../migr-pg/Migrations/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+  </ItemGroup>
+</Project>

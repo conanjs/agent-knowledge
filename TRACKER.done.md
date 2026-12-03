@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-181 EF Core on PostgreSQL: recheck npgsql/efcore.pg#4162 and try Npgsql 11
+- status: done
+- next: Check whether #4162 (concurrent Migrate() fails with 42701 column already exists) is fixed; rerun research/dotnet/efcore-lab/postgres/run.sh with Npgsql 11 and record how it maps concurrency errors and whether the race still happens, in knowledge/ef-core/
+- from: 2026-12-03
+- closed: 2026-12-03 · Done 2026-12-03 (commit d5db53f): #4162 still open, no release fixes it (fix PRs npgsql/efcore.pg#4163 and dotnet/efcore#39868 open); Npgsql 11.0.0 / EF Core 11.0.0 still fails the three-instance Migrate() race 3 of 3 (42701); C6 serialization failure now DbUpdateConcurrencyException. Docs: knowledge/ef-core/applying-migrations.md, optimistic-concurrency.md
+
 ### T-171 dotnet: HttpClient behind a slow DNS server on Windows
 - status: done
 - next: Windows container run blocked: Docker Desktop here is a per-user install, which has no Windows engine (docker desktop engine use windows -> engine is disabled; no com.docker.service); Docker docs say Windows containers need the all-users install, and switching mode means uninstall and reinstall, which destroys local images and volumes, and makes docker-users members admin-equivalent. V decides: close T-171 on the native Windows and Linux container runs, or reinstall Docker Desktop for all users (UAC) after the quiet-wave timings and re-pull the lab images; the lab plan for the container run is unchanged (build research/dotnet/httpclient-dns-lab/src on a .NET 10 Windows image, dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, update How it works 14-15)

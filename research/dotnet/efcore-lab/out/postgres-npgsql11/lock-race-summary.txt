@@ -1,0 +1,84 @@
+== Npgsql 10.0.4, lock-race-1.txt
+   app1 exit code = 0
+   app2 exit code = 1
+   app3 exit code = 0
+   -- app1
+      Applying migration '20261203034902_AddRating'.
+      [app1] Migrate() returned
+   -- app2
+      Applying migration '20261203034856_Initial'.
+      Applying migration '20261203034902_AddRating'.
+      [app2] Npgsql.PostgresException: 42701: column "Rating" of relation "Blogs" already exists
+   -- app3
+      No migrations were applied. The database is already up to date.
+      [app3] Migrate() returned
+== Npgsql 10.0.4, lock-race-2.txt
+   app1 exit code = 1
+   app2 exit code = 0
+   app3 exit code = 0
+   -- app1
+      Applying migration '20261203034856_Initial'.
+      Applying migration '20261203034902_AddRating'.
+      [app1] Npgsql.PostgresException: 42701: column "Rating" of relation "Blogs" already exists
+   -- app2
+      Applying migration '20261203034902_AddRating'.
+      [app2] Migrate() returned
+   -- app3
+      No migrations were applied. The database is already up to date.
+      [app3] Migrate() returned
+== Npgsql 10.0.4, lock-race-3.txt
+   app1 exit code = 1
+   app2 exit code = 0
+   app3 exit code = 0
+   -- app1
+      Applying migration '20261203034856_Initial'.
+      Applying migration '20261203034902_AddRating'.
+      [app1] Npgsql.PostgresException: 42701: column "Rating" of relation "Blogs" already exists
+   -- app2
+      No migrations were applied. The database is already up to date.
+      [app2] Migrate() returned
+   -- app3
+      Applying migration '20261203034902_AddRating'.
+      [app3] Migrate() returned
+== Npgsql 11.0.0, lock-race-1.txt
+   app1 exit code = 0
+   app2 exit code = 1
+   app3 exit code = 0
+   -- app1
+      Applying migration '20261203034902_AddRating'.
+      [app1] Migrate() returned
+   -- app2
+      Applying migration '20261203034856_Initial'.
+      Applying migration '20261203034902_AddRating'.
+      [app2] Npgsql.PostgresException: 42701: column "Rating" of relation "Blogs" already exists
+   -- app3
+      No migrations were applied. The database is already up to date.
+      [app3] Migrate() returned
+== Npgsql 11.0.0, lock-race-2.txt
+   app1 exit code = 0
+   app2 exit code = 1
+   app3 exit code = 0
+   -- app1
+      Applying migration '20261203034902_AddRating'.
+      [app1] Migrate() returned
+   -- app2
+      Applying migration '20261203034856_Initial'.
+      Applying migration '20261203034902_AddRating'.
+      [app2] Npgsql.PostgresException: 42701: column "Rating" of relation "Blogs" already exists
+   -- app3
+      No migrations were applied. The database is already up to date.
+      [app3] Migrate() returned
+== Npgsql 11.0.0, lock-race-3.txt
+   app1 exit code = 1
+   app2 exit code = 0
+   app3 exit code = 0
+   -- app1
+      Applying migration '20261203034856_Initial'.
+      Applying migration '20261203034902_AddRating'.
+      [app1] Npgsql.PostgresException: 42701: column "Rating" of relation "Blogs" already exists
+   -- app2
+      No migrations were applied. The database is already up to date.
+      [app2] Migrate() returned
+   -- app3
+      Applying migration '20261203034902_AddRating'.
+      [app3] Migrate() returned
