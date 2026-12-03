@@ -3,10 +3,10 @@ schema: knowledge-doc/v1
 type: concept
 topic: bun/system-apis
 status: verified
-applies-to: ["Bun 1.4.5"]
-last-verified: 2026-11-25
-last-updated: 2026-11-25
-tags: [bun, worker, web-worker, structured-clone, environment-data, bun-ffi, dlopen, jscallback, tinycc, cc, node-api, napi]
+applies-to: ["Bun 1.4.5", "Windows 11 x64"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
+tags: [bun, worker, web-worker, structured-clone, environment-data, bun-ffi, dlopen, jscallback, tinycc, cc, node-api, napi, windows, dll]
 ---
 
 # Bun workers, FFI and native code
@@ -66,10 +66,10 @@ FFI (foreign function interface) means calling a function compiled from another 
 - **JavaScriptCore** — its job: convert JavaScript values to C values and back at each call, via natively implemented `dlopen`, `CFunction` and `JSCallback` ✅[^4].
 - **The shared library** — its job: run the C code, via the C ABI (application binary interface, the calling rules every C compiler follows).
 
-1. **Opening a library.** `dlopen("libc.so.6", { getpid: { args: [], returns: FFIType.i32 }, … })` returned `symbols`; `getpid()` equalled `process.pid` (7) ✅[^4] ✅[^lab]. `suffix` is `so` on Linux and `dylib` on macOS (`dll` on Windows, not run: the lab has no Windows machine) ✅[^4] ✅[^lab]. On macOS 26.1, `dlopen("libc.dylib")`, `"libSystem.B.dylib"` and `"/usr/lib/libSystem.B.dylib"` each gave a `getpid()` equal to `process.pid`, although neither file exists in `/usr/lib` (macOS keeps its system libraries in a shared cache that `dlopen` reads), and `libc.so.6` failed ✅[^lab]. A symbol the library lacks throws `TypeError: Symbol "no_such_fn" not found in "libc.so.6"`; a missing library throws `Failed to open library "libnope.so": … cannot open shared object file` ✅[^lab].
+1. **Opening a library.** `dlopen("libc.so.6", { getpid: { args: [], returns: FFIType.i32 }, … })` returned `symbols`; `getpid()` equalled `process.pid` (7) ✅[^4] ✅[^lab]. `suffix` is `so` on Linux, `dylib` on macOS and `dll` on Windows ✅[^4] ✅[^lab] ✅[^winlab]. On macOS 26.1, `dlopen("libc.dylib")`, `"libSystem.B.dylib"` and `"/usr/lib/libSystem.B.dylib"` each gave a `getpid()` equal to `process.pid`, although neither file exists in `/usr/lib` (macOS keeps its system libraries in a shared cache that `dlopen` reads), and `libc.so.6` failed ✅[^lab]. A symbol the library lacks throws `TypeError: Symbol "no_such_fn" not found in "libc.so.6"`; a missing library throws `Failed to open library "libnope.so": … cannot open shared object file` ✅[^lab]. On Windows 11 (x64) ✅[^winlab], `dlopen("kernel32.dll", …)` worked by name, by full path (`C:\Windows\System32\kernel32.dll`) and without the suffix (`"kernel32"`): `GetCurrentProcessId()` equalled `process.pid`, `GetTickCount64()` came back as a `bigint`, `lstrlenA` took a JavaScript string for its `cstring` argument (`"héllo"` → `6`), and `GetCommandLineA()` returned a string. A missing symbol threw `TypeError: Symbol "no_such_fn" not found in "kernel32.dll"`; a missing library, and `libc.so.6`, threw only a number, `Failed to open library "libnope.dll": error code 126`.
 2. **Types.** `FFIType` names C types: `i32`/`int`, `u64`/`usize`, `f64`/`double`, `ptr`, `cstring`, `function`, `bool` and more ✅[^4]. A 64-bit return comes back as a `bigint`: `strlen("héllo")` → `6n` (6 UTF-8 bytes) ✅[^lab]. A `cstring` argument accepts a JavaScript string directly; a `cstring` return becomes a JavaScript string (`getenv("HOME")` → `"/root"`) ✅[^4] ✅[^lab].
 3. **Pointers.** A pointer is a plain `number` ✅[^4]. `ptr(Buffer.from("pointer text\0"))` gave a number; `new CString(p)` → `"pointer text"` (a normal string, copied out of C memory), `new CString(p, 0, 7)` → `"pointer"`, `read.u8(p, 0)` → `112` (`p`), `toArrayBuffer(p, 0, 4)` → bytes `112,111,105,110` ✅[^4] ✅[^lab]. Bun does not manage native memory: freeing it is your job ✅[^4].
-4. **Callbacks.** `new JSCallback(fn, { args, returns })` makes a C function pointer that runs `fn` ✅[^4]. Passed as libc `qsort`'s comparator, `(a, b) => read.i32(a, 0) - read.i32(b, 0)` sorted `Int32Array [5,3,9,1,7]` into `1,3,5,7,9`; call `close()` when done ✅[^4] ✅[^lab]. `threadsafe: true` allows calls from other threads ✅[^4]. In `bunlab:1`, a `cc()` function that called such a callback from a new `pthread` got `0` back, and the JavaScript function ran afterwards on the JavaScript thread; a call from the same thread behaved the same way (2 runs), matching the docs' note that the C side gets an unspecified value and should treat the callback as `void` ✅[^4] ✅[^lab]. Without `threadsafe`, the cross-thread call hung the process until `timeout` killed it after 10 s ✅[^lab].
+4. **Callbacks.** `new JSCallback(fn, { args, returns })` makes a C function pointer that runs `fn` ✅[^4]. Passed as libc `qsort`'s comparator, `(a, b) => read.i32(a, 0) - read.i32(b, 0)` sorted `Int32Array [5,3,9,1,7]` into `1,3,5,7,9`; call `close()` when done ✅[^4] ✅[^lab]. On Windows the same comparator passed to `qsort` from `msvcrt.dll` sorted the same array, the comparator running 10 times ✅[^winlab]. `threadsafe: true` allows calls from other threads ✅[^4]. In `bunlab:1`, a `cc()` function that called such a callback from a new `pthread` got `0` back, and the JavaScript function ran afterwards on the JavaScript thread; a call from the same thread behaved the same way (2 runs), matching the docs' note that the C side gets an unspecified value and should treat the callback as `void` ✅[^4] ✅[^lab]. Without `threadsafe`, the cross-thread call hung the process until `timeout` killed it after 10 s ✅[^lab].
 5. **`cc()`: compile C at run time.** `cc({ source: "./hello.c", symbols })` compiles a C file with TinyCC (a small C compiler embedded in Bun) and links it into the process ✅[^5]. The `oven/bun:1.4.5` image has no `gcc`, `cc` or `clang`, and `/usr/include` is empty ✅[^lab]. There ✅[^lab]:
    - default flags → `tcc: error: library 'c' not found` (no `libc.so` link file);
    - `#include <string.h>` → `include file 'string.h' not found`;
@@ -77,6 +77,7 @@ FFI (foreign function interface) means calling a function compiled from another 
    - the docs' `napi_value` example → `include file 'stdint.h' not found`.
    In `bunlab:1`, the same image with `gcc` and `libc6-dev` added (`linux/lab-setup.md`), default flags worked: `#include <string.h>` with `strlen` gave `6` for `héllo`, `snprintf` worked, and the docs' `napi_value` example returned `"Hello, Napi!"` ✅[^5] ✅[^lab]. A JavaScript string passed to a `cstring` argument of a `cc()` symbol threw `TypeError: bun:ffi: a JavaScript string is not valid here; return it from a 'cstring'-returning callback, or pass a pointer/TypedArray`, while the same string passed to a `dlopen` symbol worked (`6n`); `Buffer.from("héllo\0")` works for both ✅[^lab].
    On macOS 26.1, with Apple's Command Line Tools installed (SDKs under `/Library/Developer/CommandLineTools/SDKs`, no `/usr/include`), default flags and `#include <string.h>` both worked (`add(40, 2)` = `42`, `strlen` of `héllo` = `6`), and Bun wrote TinyCC's own headers (`stddef.h`, `node/node_api.h` and others) into `$TMPDIR/bun-cc-<user id>/` ✅[^lab].
+   On Windows 11 (x64), with no `cl`, `gcc`, `clang` or `tcc` on `PATH`, default flags compiled header-free C (`add(40, 2)` = `42`, with or without `-nostdlib`), while `#include <string.h>` failed with `include file 'string.h' not found`; Bun wrote 11 TinyCC headers (`stddef.h`, `node\node_api.h` and others) into a new folder `%TEMP%\<random>-bun-cc.<random>\`, which stayed after the process exited ✅[^winlab].
    `--no-ffi-cc` disables it: `ERR_FFI_CC_DISABLED Cannot compile C code because the bun:ffi C compiler is disabled.` ✅[^5] ✅[^lab].
 
 ### Node-API add-ons
@@ -128,7 +129,7 @@ Sort numbers in C with a JavaScript comparator, then compile a C helper, in one 
 - Run `cc()` only where the C library's development files are installed, or keep the C free of headers and pass `-nostdlib`.
 
 ## Verification status
-- Verified: 97 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-25
+- Verified: 101 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `linux/lab-setup.md` — the Bun 1.4.5 lab (`oven/bun:1.4.5` image and `bunlab:1`, the same image with `gcc` and `libc6-dev`, used for `cc()` with headers, `pthread` callbacks and Node-API builds; arm64) where every ✅[^lab] behaviour ran on 2026-11-24; the macOS `suffix`, `dlopen` and `cc()` checks ran a Bun 1.4.5 binary cross-compiled with `bun build --compile --target=bun-darwin-arm64` and run as the full CLI (`BUN_BE_BUN=1`) with an isolated environment on macOS 26.1 (Apple M2), deleted afterwards. [^lab]
@@ -143,6 +144,7 @@ Sort numbers in C with a JavaScript comparator, then compile a C helper, in one 
 - [nodejs/node-api-headers](https://github.com/nodejs/node-api-headers) — Node.js project, living. Backs: the Node-API C headers published as an npm package. [^9]
 - [websockets/bufferutil](https://github.com/websockets/bufferutil) — the `ws` project, living. Backs: what `bufferutil` does and its prebuilt binaries. [^10]
 - [File Types (docs at bun-v1.4.5)](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/runtime/file-types.mdx) — Bun documentation in the Bun repository (Oven), 2026. Backs: the `napi` loader and "native addons can be directly imported" in the runtime. [^11]
+- Windows lab, 2026-12-02 — an ASUS ROG Strix G512LI laptop (Intel Core i7-10750H, x64; 31.8 GB RAM; on AC power, power plan "Performance") running Windows 11 Pro build 26300 with Smart App Control on and no C compiler on `PATH`; Bun 1.4.5 (`1.4.5+a7733435c`) installed with Scoop 0.6.0, run from a non-elevated PowerShell 7.6 shell; the system DLLs `kernel32.dll` and `msvcrt.dll`. [^winlab]
 
 ## Related
 - `js-runtime/worker-thread-pools.md` — how many worker threads a CPU-limited container can use.

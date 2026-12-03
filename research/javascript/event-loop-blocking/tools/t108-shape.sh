@@ -1,5 +1,5 @@
 #!/bin/sh
-# t108-shape.sh: delay and loss on macOS loopback for ONE TCP port, for the browser download cases of tracker T-108.
+# t108-shape.sh: delay and loss on macOS loopback for ONE TCP port, for the browser download cases of tracker T-169.
 # Run as:  sudo sh tools/t108-shape.sh <port>      (in a terminal where the owner types the admin password once)
 #
 # What it touches, and nothing else:

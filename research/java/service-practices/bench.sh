@@ -23,5 +23,5 @@ docker run --rm --cpus=2 --memory=1g --network none -v "$here:/src:ro" -v "$deps
   mkdir classes
   javac --release 21 -cp "/deps/*" -processorpath /deps/core.jar:/deps/processor.jar \
       -processor org.openjdk.jmh.generators.BenchmarkProcessor -d classes /src/LookupBench.java
-  java -cp "/tmp/classes:/deps/*" org.openjdk.jmh.Main "lab.LookupBench.*" -t 1 -foe true
-'
+  java -cp "/tmp/classes:/deps/*" org.openjdk.jmh.Main "lab.LookupBench.*" -t 1 -foe true "$@"
+' sh "$@"

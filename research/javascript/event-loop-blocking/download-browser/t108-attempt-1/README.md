@@ -1,4 +1,4 @@
-# T-108 attempt 1 (2026-12-03 15:18–15:38): shaping did NOT take effect
+# T-169 attempt 1 (2026-12-03 15:18–15:38): shaping did NOT take effect
 
 `tools/t108-shape.sh` loaded two dummynet rules into the pf sub-anchor `com.apple/t108` (pf was already enabled with
 Apple's anchors only, so the main ruleset was left alone) and set the dnctl pipes per condition (`shape.log`). The RTT

@@ -3,10 +3,10 @@ schema: knowledge-doc/v1
 type: concept
 topic: bun/system-apis
 status: verified
-applies-to: ["Bun 1.4.5", "Node.js 24.22.1"]
-last-verified: 2026-11-25
-last-updated: 2026-11-25
-tags: [bun, spawn, spawnsync, subprocess, ipc, bun-shell, shell-injection, child-process, shellerror]
+applies-to: ["Bun 1.4.5", "Node.js 24.22.1", "Windows 11 x64"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
+tags: [bun, spawn, spawnsync, subprocess, ipc, bun-shell, shell-injection, child-process, shellerror, windows]
 ---
 
 # Bun processes and the Bun Shell: `Bun.spawn`, `Bun.spawnSync` and `$`
@@ -81,7 +81,8 @@ your code ◀── proc.exited / ShellOutput / ShellError ◀──────
    - `bun` is not a builtin: a `bun` on `PATH` won (the stub printed), and with an empty `PATH` the current Bun executable ran ✅[^lab].
    - `cat` and `cp` exist in the source but are switched off on Linux and macOS unless `BUN_ENABLE_EXPERIMENTAL_SHELL_BUILTINS=1` is set in Bun's own environment ✅[^4]: without it both spawned the stub, and an empty `PATH` gave `bun: command not found: cat`, on both systems ✅[^lab].
    - With the flag, `cp` ran as a builtin on both. The `cat` builtin printed the file and exited `0` on Linux in every form tried (captured, printed, piped, redirected to a buffer or a file, from `<` and from a pipe; 2 runs; an earlier run here had seen it exit `1` with no output, which these runs did not reproduce). On macOS `cat f.txt` and `cat < f.txt` printed the file and then never finished (killed after 4 or 8 s, 3 runs); only `echo hi | cat` completed ✅[^lab].
-   - Anything else (`wc`, `head`, `sh`) is looked up on `PATH` ✅[^lab]. Windows was not run (the lab has no Windows machine); there the source turns `cat` and `cp` on always ✅[^4].
+   - Anything else (`wc`, `head`, `sh`) is looked up on `PATH` ✅[^lab].
+   - **Windows 11** (x64; the stubs were `.cmd` files; one run of the table, two of the `cat` forms) ✅[^winlab]: every command of the first bullet, and `cat` and `cp` as well, ran as a builtin, working with `PATH` empty and ignoring the stubs, as the source says: it turns `cat` and `cp` on always on Windows ✅[^4]. `bun` again ran the stub when one was on `PATH` and the current Bun with `PATH` empty; `wc` and `head` gave `bun: command not found: wc` with `PATH` empty and ran the `.cmd` stubs otherwise; the builtin `which cat` printed the stub's path, `…\cat.cmd`. The `cat` builtin finished in every form the Linux run tried (captured, printed, `echo hi | cat`, `cat f.txt | cat`, `< f.txt`, `> out.txt`, `> ${buffer}`), and `cp f.txt g.txt` copied the file.
 4. **Reading output.** `` await $`…` `` prints to stdout and returns a `ShellOutput` with `stdout`/`stderr` `Buffer`s and `exitCode`; `.quiet()` stops the printing ✅[^2] ✅[^lab]. `.text()` (quiet by itself), `.json()`, `.blob()`, `.arrayBuffer()` and `.lines()` (an async iterator) convert it ✅[^2] ✅[^5] ✅[^lab].
 5. **Errors.** A non-zero exit rejects with `ShellError`: `message` `"Failed with exit code 7"`, `exitCode` `7`, and the captured `stdout`/`stderr` ✅[^2] ✅[^lab]. An unknown command exits `1` with stderr `bun: command not found: no-such-command-xyz` ✅[^lab]. `.nothrow()` or `.throws(false)` turn this off per command; `$.nothrow()` / `$.throws(false)` for every later command ✅[^2] ✅[^lab].
 6. **Redirects to and from JavaScript objects.** `< ${buffer}`, `< ${response}` and `< ${Bun.file(p)}` feed stdin; `> ${buffer}` fills the buffer (the rest stays zero bytes), `> ${Bun.file(p)}` writes and `>>` appends; `2>&1` and `2> file` work as in bash ✅[^2] ✅[^lab].
@@ -112,7 +113,7 @@ A release script: count the bytes of a downloaded body, save output, then run a 
 | `env` without `PATH` | `Bun.spawn(["ls"], { env: { X: "1" } })` still found `ls`, and the child got no `PATH` ✅[^lab] | Bun looks the program up itself, with the `PATH` it started with (a `PATH` inside `env` is used instead) ✅[^lab]; a child that spawns further programs needs `PATH` in `env`, so spread `...process.env` |
 | `` $`echo ${{ raw: input }}` `` or `` $`sh -c ${input}` `` | The second command ran and deleted the folder ✅[^lab] | `raw` turns escaping off; `sh -c` hands the string to a new shell that Bun does not protect ✅[^2] |
 | An argument that starts with `-` (`--upload-pack=…`) | Passed safely as one argument, but the program may read it as its own flag ✅[^2]: in `bunlab:1`, `` $`git ls-remote ${"--upload-pack=touch /tmp/pwned;"} /tmp/repo` `` ran `touch` and created `/tmp/pwned`; with `--` before the value, git refused it (`strange pathname … blocked`) and nothing was created ✅[^lab] | Argument injection; validate input or put `--` before it |
-| `cat`/`cp` in `$` on Linux or macOS | Spawn the system binary; fail with `bun: command not found: cat` if `PATH` has none (both systems) ✅[^lab] | Disabled on POSIX (Portable Operating System Interface) systems such as Linux and macOS in 1.4.5 ✅[^4]; the docs list `cat` as a builtin ✅[^2] |
+| `cat`/`cp` in `$` on Linux or macOS | Spawn the system binary; fail with `bun: command not found: cat` if `PATH` has none (both systems) ✅[^lab] | Disabled on POSIX (Portable Operating System Interface) systems such as Linux and macOS in 1.4.5 ✅[^4]; the docs list `cat` as a builtin ✅[^2]. On Windows both are builtins and ran with `PATH` empty ✅[^winlab] |
 | `BUN_ENABLE_EXPERIMENTAL_SHELL_BUILTINS=1`, then `` $`cat ${file}` `` on macOS | The file's text is printed, then the command never resolves (3 runs) ✅[^lab] | The builtin is experimental; on Linux it finished ✅[^lab]. Leave the flag off on macOS, where the system `cat` works |
 | `.lines()` on output ending in a newline | Yields a final empty string: `["a","b","c",""]` ✅[^lab] | Skip empty lines when iterating |
 | `.blob()` type | `""` in the lab ✅[^lab] | The docs show `type: "text/plain"` ✅[^2]; set a type yourself if it matters |
@@ -134,7 +135,7 @@ A release script: count the bytes of a downloaded body, save output, then run a 
 - Wrap `$` calls in `try`/`catch` or use `.nothrow()` and read `exitCode`.
 
 ## Verification status
-- Verified: 105 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-25
+- Verified: 107 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `linux/lab-setup.md` — the Bun 1.4.5 lab (`oven/bun:1.4.5` image; `bunlab:1`, which adds git, for the argument-injection check; `bunlab:2`, which adds strace 6.13, for the process-creation traces; arm64) where every ✅[^lab] behaviour ran on 2026-11-24; the Node.js comparison ran in `node:24.22.1-alpine`, and the IPC check ran that image's `node` binary, its musl loader and libraries copied into the Bun image. The macOS builtin checks ran a Bun 1.4.5 binary cross-compiled with `bun build --compile --target=bun-darwin-arm64` and run as the full CLI (`BUN_BE_BUN=1`) with an isolated environment on macOS 26.1 (Apple M2); the binary was deleted afterwards. [^lab]
@@ -145,6 +146,7 @@ A release script: count the bytes of a downloaded body, save output, then run a 
 - [packages/bun-types/shell.d.ts at bun-v1.4.5](https://github.com/oven-sh/bun/blob/bun-v1.4.5/packages/bun-types/shell.d.ts) — Bun source (Oven), 2026. Backs: `ShellPromise` and `ShellOutput` methods. [^5]
 - [Child process](https://nodejs.org/docs/latest-v24.x/api/child_process.html) — Node.js documentation, v24. Backs: `exec` runs a shell, `execFile` does not. [^6]
 - [clone(2)](https://man7.org/linux/man-pages/man2/clone.2.html) — Linux man-pages project, living. Backs: `CLONE_VM` (shared memory) and `CLONE_VFORK` (the parent waits until the child calls `execve` or exits). [^7]
+- Windows lab, 2026-12-02 — an ASUS ROG Strix G512LI laptop (Intel Core i7-10750H, x64; 31.8 GB RAM; on AC power, power plan "Performance") running Windows 11 Pro build 26300 with Smart App Control on; Bun 1.4.5 (`1.4.5+a7733435c`) installed with Scoop 0.6.0, run from a non-elevated PowerShell 7.6 shell. Each shell command ran in its own `bun -e` child, once with `PATH` empty and once with a folder of `.cmd` stubs (each printing `STUB:<name>`) as the whole `PATH`. [^winlab]
 
 ## Related
 - `bun/system-apis/file-io.md` — `FileSink`, `Bun.file` and `Bun.stdout` used as stdio.

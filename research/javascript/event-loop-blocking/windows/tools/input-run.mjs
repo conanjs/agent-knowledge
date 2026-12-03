@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// WINDOWS COPY (tracker T-106, 2026-12-03) of browser/input-run.mjs. Changes, each marked 'Windows:': the BIN paths; HERE and
+// WINDOWS COPY (tracker T-168, 2026-12-03) of browser/input-run.mjs. Changes, each marked 'Windows:': the BIN paths; HERE and
 // LAB_ROOT from fileURLToPath (this file sits in windows/tools/); the profile folder is %TEMP%\r1203-t106-input-*; Firefox gets
 // -wait-for-browser so that its launcher process stays the parent of the browser process; the browser is stopped with
 // taskkill /T /F plus a sweep for processes whose command line names the profile folder, and the folder is removed with retries.

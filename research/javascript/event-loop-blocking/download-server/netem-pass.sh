@@ -1,5 +1,5 @@
 #!/bin/sh
-# netem-pass.sh: tracker T-106, download-server over a delayed / lossy link (netem on the data port, see netem-case.sh).
+# netem-pass.sh: tracker T-168, download-server over a delayed / lossy link (netem on the data port, see netem-case.sh).
 # Run from the lab folder: sh download-server/netem-pass.sh. Every run goes through tools/quiet.sh (lab lock, load gate:
 # one-minute load below 3.0, waited for up to 45 s; uptime before/after); outputs: download-server/out/net-<cond>-<rt>-<case>-<n>.*
 # 3 conditions (lo = plain loopback control from the same runner, d10 = delay 10ms, d25l1 = delay 25ms loss 1%)

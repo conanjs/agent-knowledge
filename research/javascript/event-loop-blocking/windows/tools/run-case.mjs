@@ -1,4 +1,4 @@
-// run-case.mjs <client command ...>: the native Windows equivalent of download-server/run-case.sh (tracker T-106, 2026-12-03).
+// run-case.mjs <client command ...>: the native Windows equivalent of download-server/run-case.sh (tracker T-168, 2026-12-03).
 // Run it with Node.js 24.22.1; that same Node.js binary runs the data server and the pinger, as in the containers:
 //   1. download-server/server.mjs in the background (127.0.0.1 only): serves the bytes, writes the ports to %DLS_DIR%\ports.json;
 //   2. download-server/pinger.mjs in the background: pings the client's cheap endpoint every 10 ms;

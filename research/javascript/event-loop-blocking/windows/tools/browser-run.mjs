@@ -41,7 +41,7 @@
 // stdout: the script's console.log lines. stderr: one line "[run] ..." with the page's visibility at start and end.
 // A script that finishes asynchronously sets globalThis.__manualFinish = true at its start and calls __finish() when done.
 //
-// WINDOWS COPY (tracker T-106, 2026-12-03): a copy of tools/browser-run.mjs for Windows 11 x64. Changes, all marked "Windows:":
+// WINDOWS COPY (tracker T-168, 2026-12-03): a copy of tools/browser-run.mjs for Windows 11 x64. Changes, all marked "Windows:":
 //   - BIN: the Windows installs of Chrome, Edge and Firefox; no WebKit (Playwright is not installed on this machine);
 //   - screenLocked(): macOS ioreg replaced by "is LogonUI.exe running" (it runs while the Windows session is locked). Only the
 //     headless mode was run on Windows, so the guard is logged in the [run] line but does not refuse or invalidate a headless run;

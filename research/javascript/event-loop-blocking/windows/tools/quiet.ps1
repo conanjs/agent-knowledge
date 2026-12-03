@@ -1,4 +1,4 @@
-# quiet.ps1: the Windows replacement for tools/quiet.sh (tracker T-106, 2026-12-03). Dot-source it, then call
+# quiet.ps1: the Windows replacement for tools/quiet.sh (tracker T-168, 2026-12-03). Dot-source it, then call
 #   Invoke-Quiet <out base path> <env hashtable> <program> <argument array>
 # for ONE timing run on an idle machine:
 #   1. CPU gate (V's rule for this run): the 2-second average of \Processor(_Total)\% Processor Time, read with

@@ -2,11 +2,11 @@
 schema: deep-dive/v1
 topic: java
 status: verified
-applies-to: ["JDBC on Java SE 21", "pgJDBC 42.7.8, default extended query mode", "PostgreSQL 18.7"]
-last-updated: 2026-12-01
-last-verified: 2026-12-01
+applies-to: ["JDBC on Java SE 21", "pgJDBC 42.7.8, default extended query mode", "PostgreSQL 18.7", "Lab runs on Linux arm64 (2026-12-01) and Linux x86-64 (2026-12-02)", "Lab run on Windows 11 x64 native (Smart App Control off): Temurin 21.0.13.1+2 Windows x64, PostgreSQL 18.7 EDB Windows x64 binaries (2026-12-02)"]
+last-updated: 2026-12-02
+last-verified: 2026-12-02
 synthesized-into:
-  - { path: java/decision-map.md, on: 2026-12-01 }
+  - { path: java/decision-map.md, on: 2026-12-02 }
 tags: [jdbc, transactions, idempotency, retry, pagination, keyset, cursor, fetch-size]
 ---
 
@@ -49,7 +49,7 @@ Table `claim(tenant, ref)` with a composite primary key. Each of two connections
 INSERT INTO claim(tenant, ref) VALUES (?, ?) ON CONFLICT (tenant, ref) DO NOTHING
 ```
 
-`?` marks a JDBC parameter bound with `setInt` and `setString`. One statement reports 1 row, the other 0; after both commits there is one `(1,'K')`. Do **not** read the 0 as "this request was fully done" when two payloads could differ. Record the key, a fingerprint of the content and the result in the same transaction; same key with different content is a business conflict. Reading 0 rows does not lock the "gap" for the next writer. ✅[^insert][^iso][^lab]
+`?` marks a JDBC parameter bound with `setInt` and `setString`. One statement reports 1 row, the other 0; after both commits there is one `(1,'K')`. Do **not** read the 0 as "this request was fully done" when two payloads could differ. Record the key, a fingerprint of the content and the result in the same transaction; same key with different content is a business conflict. Reading 0 rows does not lock the "gap" for the next writer. ✅[^insert][^iso][^lab][^x64][^win]
 
 | Signal | Decision |
 |---|---|
@@ -59,7 +59,7 @@ INSERT INTO claim(tenant, ref) VALUES (?, ?) ON CONFLICT (tenant, ref) DO NOTHIN
 
 ## 3. From `ResultSet` to a page
 
-Fixture for tenant 1: ids `14, 13, 12` share the timestamp `01:00:00.123456Z`. Order by two non-null keys `at DESC, id DESC`; `id` is unique. The first page has no anchor; later pages add `(at, id) < (?, ?)`. A separate parameter limits the query to **n+1** rows; `n` is checked against `1..100`, a policy of the example, not a PostgreSQL limit. The tenant comes from the authenticated context; `ORDER BY` is one fixed template, never text from the request. ✅[^query][^limit][^row][^lab]
+Fixture for tenant 1: ids `14, 13, 12` share the timestamp `01:00:00.123456Z`. Order by two non-null keys `at DESC, id DESC`; `id` is unique. The first page has no anchor; later pages add `(at, id) < (?, ?)`. A separate parameter limits the query to **n+1** rows; `n` is checked against `1..100`, a policy of the example, not a PostgreSQL limit. The tenant comes from the authenticated context; `ORDER BY` is one fixed template, never text from the request. ✅[^query][^limit][^row][^lab][^x64][^win]
 
 | Steps on two connections | Result with `n = 2` |
 |---|---|
@@ -74,7 +74,7 @@ The lab reads `timestamptz` with `getObject(..., OffsetDateTime.class)` and bind
 
 `LIMIT` bounds **the rows the query returns**. `setFetchSize(7)` does not bound the total. pgJDBC streams through a server-side cursor only when the connection uses protocol V3, the statement is one statement, the result set is `TYPE_FORWARD_ONLY` and not holdable (`HOLD_CURSORS_OVER_COMMIT` turns it off; the driver default is `CLOSE_CURSORS_AT_COMMIT`), auto-commit is off, the fetch size is positive, and `preferQueryMode` is not `simple`; otherwise it silently reads the whole result at once. Even with batched fetching, `list.add(row)` for every row keeps everything in memory. ✅[^query][^driver][^pgjdbc-stmt][^pgjdbc-conn][^pgjdbc-qe]
 
-Test: `SELECT … FROM generate_series(1,25)`, fetch size 7, in both modes. After the first row, a second statement on the same session queries `pg_cursors` for named portals whose text starts with the marked query. A portal is the server's read position in a result. ✅[^view][^lab]
+Test: `SELECT … FROM generate_series(1,25)`, fetch size 7, in both modes. After the first row, a second statement on the same session queries `pg_cursors` for named portals whose text starts with the marked query. A portal is the server's read position in a result. ✅[^view][^lab][^x64][^win]
 
 | Only auto-commit differs | Named portals for the query while reading | Sum of the 25 values |
 |---|---:|---:|
@@ -102,6 +102,8 @@ This shows the portal exists in the stated configuration; it is **not** a count 
 - [QueryExecutorImpl.java](https://github.com/pgjdbc/pgjdbc/blob/REL42.7.8/pgjdbc/src/main/java/org/postgresql/core/v3/QueryExecutorImpl.java) — pgJDBC, tag REL42.7.8, 2025. Backs: `simple` mode sends no named portal; I/O errors become `08006`; one Sync per batch, extra Sync at a 64,000-byte reply estimate. [^pgjdbc-qe]
 - [JdbcBoundaryLab.java](../../research/java/service-practices/JdbcBoundaryLab.java) — fixture, statements and assertions for two independent sessions. [^lab]
 - Review re-run, 2026-12-01 (statements typed by hand into `psql`, not saved in the repo; `JdbcBoundaryLab.java` does not run this query) — PostgreSQL 18.7 (`postgres:18`, Linux arm64): the six `feed` rows that `JdbcBoundaryLab.java` inserts, replayed by hand into the same `feed(tenant_id, at, id)` table, then `SELECT id FROM feed WHERE tenant_id=1 AND (at,id)<(anchor,13) ORDER BY at DESC,id DESC LIMIT 3`. Anchor `2026-01-01 01:00:00.123456+00` returned `12,11,10`; anchor `2026-01-01 01:00:00.123000+00` returned only `10`, also after adding the lab's newer row 15. Backs: a millisecond anchor skips rows. [^replay]
+- Lab run on Linux x86-64, 2026-12-02 08:05–08:07 UTC (`bash research/java/service-practices/run.sh jdbc`, twice) — Windows 11 x64 host, Docker Desktop 29.9.2 linux/amd64 engine. The script's pinned image digests resolved to their amd64 variants: Temurin 21.0.13.1+2 and PostgreSQL 18.7 (`Debian 18.7-1.pgdg13+5`). pgJDBC 42.7.8 downloaded from Maven Central: its SHA-1 matched Central's `.sha1` file and its SHA-256 matched the script's pin (Central serves no `.sha256` for this file). Both runs printed `pgJDBC 42.7.8; PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5)` and all nine `PASS` lines the lab asserts, as on arm64: first page `[14,13]` with a microsecond anchor, the offset page repeating 13, keyset `[12,11]`, last page `[10]` with no token, `[12,10]` after 11's time moved, named portals 1 and 0 with sum 325 each, one claim from two empty pre-checks, and `23505` then a rollback that left no `temp` row. Every printed value matches §2–§4. Backs: §2–§4 on x86-64. [^x64]
+- Lab run on Windows 11 x64 native (Smart App Control off), 2026-12-02 16:47 UTC, twice — the same machine as [^x64], no container: `javac --release 21` and `java` from the Temurin 21.0.13.1+2 Windows x64 zip (SHA-256 matched Adoptium's published value and its GPG signature verified with the Adoptium key `3B04D753C9050D9A5D343F39843C48A565F8F04B`), and PostgreSQL 18.7 from EDB's Windows x64 zip `postgresql-18.7-2` (SHA-256 matched EDB's `.sha256`; `postgres.exe` Authenticode-signed by EnterpriseDB), started as the user with `initdb -U postgres -A trust -E UTF8 --locale=en-US` and `pg_ctl` on `127.0.0.1:5432`, where `JdbcBoundaryLab.java` connects. The `practices` database and the `lab_app` role were created with the same `psql` statements as `run.sh`; the same pgJDBC 42.7.8 JAR (SHA-256 as pinned). Both runs printed `pgJDBC 42.7.8; PostgreSQL 18.7` and the same nine `PASS` lines as the Linux runs; the only difference is the version string, which has no `(Debian ...)` build suffix. Backs: §2–§4 on native Windows x64. [^win]
 
 ## Related
 - [Pagination in Java code](pagination-in-java.md)

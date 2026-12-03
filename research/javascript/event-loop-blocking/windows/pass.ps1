@@ -1,4 +1,4 @@
-# pass.ps1: the Windows x64 pass of the event-loop-blocking lab (tracker T-106), with the exact commands. Windows 11 Pro x64.
+# pass.ps1: the Windows x64 pass of the event-loop-blocking lab (tracker T-168), with the exact commands. Windows 11 Pro x64.
 # Run from anywhere:  pwsh -NoProfile -File research/javascript/event-loop-blocking/windows/pass.ps1 -Part <part>[,<part>…]
 # Parts (run one at a time, in this order on 2026-12-03):
 #   setup         non-timing checks: process.threadCpuUsage per runtime, the shaped-network qdisc smoke check

@@ -5,7 +5,7 @@
 //   browser-saved downloads (<a download>, page variants download-attr and download-attr-blocked): a context with
 //   acceptDownloads; the runner answers the page's GET /dl/wait when download.path() resolves (the file is complete),
 //   then deletes the file.
-// --https (added 2026-12-03 13:30, tracker T-107, approved by V): the page and the bodies over HTTPS with the lab certificate.
+// --https (added 2026-12-03 13:30, tracker T-171, approved by V): the page and the bodies over HTTPS with the lab certificate.
 //   The throwaway context uses ignoreHTTPSErrors: true (no keychain or trust setting is touched), so WebKit skips certificate
 //   verification; the TLS handshake and decryption still run. Every request of the context is recorded, and the second stdout
 //   line says whether all of them went to the lab server's own origin (https://127.0.0.1:<port>).

@@ -1,0 +1,22 @@
+node v24.22.1 core 12.6.3 schedule 12.0.4 typeorm 1.1.3 pg 8.23.1 nestjs-cls 7.1.0 transactional 4.0.4 adapter-typeorm 2.0.4 cron 4.4.0
+5 concurrent requests: rows r1(r1), r5(r5), r4(r4), r3(r3), r2(r2); constructed per 5 requests: uow 5, repo 5, service 5
+staggered, A throws run 1: rows A(B), B(autocommit)
+   timeline: 6: A starts, field = A | 11: B starts, field = B | 33: A inserts through B | 40: A rolls back | 73: B inserts through autocommit | 88: B commits
+together, B throws run 1: rows B(autocommit)
+   timeline: 6: A starts, field = A | 6: B starts, field = B | 30: A inserts through B | 30: A commits | 50: B inserts through autocommit | 51: B rolls back
+together, B throws run 2: rows B(autocommit)
+   timeline: 6: A starts, field = A | 6: B starts, field = B | 29: A inserts through B | 29: A commits | 60: B inserts through autocommit | 61: B rolls back
+together, B throws run 3: rows A(A), B(autocommit)
+   timeline: 6: B starts, field = B | 6: A starts, field = A | 29: A inserts through A | 33: A commits | 54: B inserts through autocommit | 55: B rolls back
+nested, outer throws run 1: rows inner(inner), outer-2(autocommit)
+   timeline: 12: outer starts, field = outer | 15: outer-1 inserts through outer | 20: inner starts, field = inner | 22: inner inserts through inner | 29: inner commits | 38: outer-2 inserts through autocommit | 39: outer rolls back
+unmapped QueryFailedError 55P03: HTTP 500 {"statusCode":500,"message":"Internal server error"}
+/lab/node_modules/typeorm/driver/postgres/PostgresQueryRunner.js:188
+            throw new QueryRunnerAlreadyReleasedError_1.QueryRunnerAlreadyReleasedError();
+                  ^
+
+QueryRunnerAlreadyReleasedError: Query runner already released. Cannot run queries anymore.
+    at PostgresQueryRunner.query (/lab/node_modules/typeorm/driver/postgres/PostgresQueryRunner.js:188:19)
+    at PostgresQueryRunner.commitTransaction (/lab/node_modules/typeorm/driver/postgres/PostgresQueryRunner.js:155:24)
+
+Node.js v24.22.1

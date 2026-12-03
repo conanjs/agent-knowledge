@@ -1,0 +1,281 @@
+
+### defaults [PostgreSQL 17]
+[0.001→0.007] admin SELECT version() -> SELECT 1 [{"version":"PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit"}] (0.006s)
+[0.007→0.009] admin SHOW default_transaction_isolation -> SHOW  [{"default_transaction_isolation":"read committed"}] (0.002s)
+[0.009→0.011] admin SHOW transaction_isolation -> SHOW  [{"transaction_isolation":"read committed"}] (0.002s)
+[0.011→0.021] admin SHOW deadlock_timeout -> SHOW  [{"deadlock_timeout":"1s"}] (0.010s)
+[0.021→0.025] admin SHOW lock_timeout -> SHOW  [{"lock_timeout":"0"}] (0.004s)
+[0.025→0.029] admin SHOW statement_timeout -> SHOW  [{"statement_timeout":"0"}] (0.004s)
+[0.029→0.032] admin SHOW idle_in_transaction_session_timeout -> SHOW  [{"idle_in_transaction_session_timeout":"0"}] (0.003s)
+[0.032→0.038] admin SHOW idle_session_timeout -> SHOW  [{"idle_session_timeout":"0"}] (0.006s)
+[0.038→0.040] admin SHOW max_locks_per_transaction -> SHOW  [{"max_locks_per_transaction":"64"}] (0.002s)
+[0.040→0.046] admin SHOW max_connections -> SHOW  [{"max_connections":"100"}] (0.006s)
+[0.046→0.050] admin SHOW max_prepared_transactions -> SHOW  [{"max_prepared_transactions":"0"}] (0.004s)
+[0.050→0.057] admin SHOW max_pred_locks_per_transaction -> SHOW  [{"max_pred_locks_per_transaction":"64"}] (0.007s)
+[0.057→0.063] admin SHOW log_lock_waits -> SHOW  [{"log_lock_waits":"off"}] (0.006s)
+[0.063→0.066] admin SHOW autovacuum_max_workers -> SHOW  [{"autovacuum_max_workers":"3"}] (0.003s)
+[0.066→0.075] admin SHOW max_worker_processes -> SHOW  [{"max_worker_processes":"8"}] (0.009s)
+[0.075→0.124] admin SELECT name, setting FROM pg_settings WHERE name IN ('transaction_timeout', 'log_lock_failures') ORDER BY 1 -> SELECT 1 [{"name":"transaction_timeout","setting":"0"}] (0.049s)
+
+### abortedTxn [PostgreSQL 17]
+[0.003] admin NOTICE table "t" does not exist, skipping
+[0.040] S1 connected pid=89 db=postgres
+[0.040→0.042] S1 BEGIN -> BEGIN   (0.002s)
+[0.042→0.052] S1 INSERT INTO t VALUES (1) -> INSERT 1  (0.010s)
+[0.052→0.064] S1 SELECT 1/0 -> ERROR 22012 division by zero (0.012s)
+[0.064→0.078] S1 SELECT 1 -> ERROR 25P02 current transaction is aborted, commands ignored until end of transaction block (0.014s)
+[0.078→0.080] S1 SELECT state FROM pg_stat_activity WHERE pid = pg_backend_pid() -> ERROR 25P02 current transaction is aborted, commands ignored until end of transaction block (0.003s)
+[0.081→0.098] admin SELECT state FROM pg_stat_activity WHERE pid = $1 -> SELECT 1 [{"state":"idle in transaction (aborted)"}] (0.017s)
+[0.098→0.106] S1 COMMIT -> ROLLBACK   (0.008s)
+[0.106→0.119] S1 SELECT count(*) FROM t -> SELECT 1 [{"count":"0"}] (0.013s)
+
+### savepoint [PostgreSQL 17]
+[0.025] S1 connected pid=91 db=postgres
+[0.025→0.027] S1 BEGIN -> BEGIN   (0.002s)
+[0.027→0.029] S1 INSERT INTO t VALUES (1) -> INSERT 1  (0.002s)
+[0.029→0.033] S1 SAVEPOINT a -> SAVEPOINT   (0.004s)
+[0.033→0.041] S1 INSERT INTO t VALUES (2) -> INSERT 1  (0.008s)
+[0.041→0.043] S1 SELECT 1/0 -> ERROR 22012 division by zero (0.002s)
+[0.044→0.052] S1 ROLLBACK TO SAVEPOINT a -> ROLLBACK   (0.008s)
+[0.052→0.056] S1 INSERT INTO t VALUES (3) -> INSERT 1  (0.004s)
+[0.056→0.062] S1 COMMIT -> COMMIT   (0.007s)
+[0.063→0.068] S1 SELECT array_agg(id ORDER BY id) FROM t -> SELECT 1 [{"array_agg":[1,3]}] (0.005s)
+
+### simpleQueryImplicitTxn [PostgreSQL 17]
+[0.021] S1 connected pid=93 db=postgres
+[0.021→0.024] S1 one simple-query string: INSERT 10; SELECT 1/0 -> ERROR 22012 division by zero (0.003s)
+[0.024→0.027] S1 SELECT count(*) FROM t WHERE id = 10 -> SELECT 1 [{"count":"0"}] (0.003s)
+[0.027→0.038] S1 separate statement: INSERT 20 -> INSERT 1  (0.011s)
+[0.038→0.040] S1 separate statement: SELECT 1/0 -> ERROR 22012 division by zero (0.002s)
+[0.040→0.045] S1 SELECT count(*) FROM t WHERE id = 20 -> SELECT 1 [{"count":"1"}] (0.005s)
+
+### noDirtyRead [PostgreSQL 17]
+[0.003] admin NOTICE table "acct" does not exist, skipping
+[0.033] S1 connected pid=95 db=postgres
+[0.057] S2 connected pid=96 db=postgres
+[0.057→0.066] S1 BEGIN -> BEGIN   (0.009s)
+[0.066→0.072] S1 UPDATE acct SET bal = 999 WHERE id = 1 -> UPDATE 1  (0.006s)
+[0.072→0.073] S2 BEGIN ISOLATION LEVEL READ UNCOMMITTED -> BEGIN   (0.001s)
+[0.074→0.077] S2 SHOW transaction_isolation -> SHOW  [{"transaction_isolation":"read uncommitted"}] (0.003s)
+[0.077→0.082] S2 SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":100}] (0.005s)
+[0.082→0.091] S2 COMMIT -> COMMIT   (0.009s)
+[0.091→0.101] S1 ROLLBACK -> ROLLBACK   (0.010s)
+
+### nonRepeatableAndPhantom [PostgreSQL 17]
+[0.024] -- level READ COMMITTED
+[0.077] S1-rc connected pid=98 db=postgres
+[0.104] S2-rc connected pid=99 db=postgres
+[0.104→0.125] S1-rc BEGIN ISOLATION LEVEL READ COMMITTED -> BEGIN   (0.021s)
+[0.125→0.141] S1-rc SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":100}] (0.016s)
+[0.141→0.176] S1-rc SELECT count(*) FROM acct WHERE bal >= 100 -> SELECT 1 [{"count":"3"}] (0.035s)
+[0.176→0.192] S2-rc UPDATE acct SET bal = 200 WHERE id = 1 -> UPDATE 1  (0.016s)
+[0.192→0.200] S2-rc INSERT INTO acct VALUES (4, 500) -> INSERT 1  (0.009s)
+[0.201→0.202] S1-rc SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":200}] (0.001s)
+[0.202→0.209] S1-rc SELECT count(*) FROM acct WHERE bal >= 100 -> SELECT 1 [{"count":"4"}] (0.007s)
+[0.209→0.215] S1-rc COMMIT -> COMMIT   (0.006s)
+[0.215→0.228] S1-rc SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":200}] (0.013s)
+[0.237] -- level REPEATABLE READ
+[0.267] S1-rr connected pid=100 db=postgres
+[0.285] S2-rr connected pid=101 db=postgres
+[0.285→0.287] S1-rr BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.002s)
+[0.287→0.290] S1-rr SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":100}] (0.003s)
+[0.290→0.294] S1-rr SELECT count(*) FROM acct WHERE bal >= 100 -> SELECT 1 [{"count":"3"}] (0.004s)
+[0.294→0.307] S2-rr UPDATE acct SET bal = 200 WHERE id = 1 -> UPDATE 1  (0.013s)
+[0.307→0.316] S2-rr INSERT INTO acct VALUES (4, 500) -> INSERT 1  (0.009s)
+[0.316→0.318] S1-rr SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":100}] (0.002s)
+[0.318→0.320] S1-rr SELECT count(*) FROM acct WHERE bal >= 100 -> SELECT 1 [{"count":"3"}] (0.002s)
+[0.320→0.322] S1-rr COMMIT -> COMMIT   (0.002s)
+[0.322→0.326] S1-rr SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":200}] (0.004s)
+
+### rrSnapshotStart [PostgreSQL 17]
+[0.060] S1 connected pid=103 db=postgres
+[0.093] S2 connected pid=104 db=postgres
+[0.093] -- case 1: BEGIN RR, no statement yet, S2 commits, then S1 first SELECT
+[0.093→0.102] S1 BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.010s)
+[0.103→0.159] S2 UPDATE acct SET bal = 111 WHERE id = 1 -> UPDATE 1  (0.056s)
+[0.159→0.177] S1 SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":111}] (0.018s)
+[0.177→0.180] S1 COMMIT -> COMMIT   (0.003s)
+[0.180] -- case 2: BEGIN RR; SET LOCAL lock_timeout; S2 commits; S1 SELECT
+[0.180→0.195] S1 BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.015s)
+[0.195→0.198] S1 SET LOCAL lock_timeout = '5s' -> SET   (0.003s)
+[0.198→0.202] S2 UPDATE acct SET bal = 222 WHERE id = 1 -> UPDATE 1  (0.004s)
+[0.202→0.212] S1 SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":222}] (0.010s)
+[0.212→0.214] S1 COMMIT -> COMMIT   (0.002s)
+[0.214] -- case 3: BEGIN RR; SELECT 1; S2 commits; S1 SELECT
+[0.214→0.217] S1 BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.003s)
+[0.217→0.228] S1 SELECT 1 -> SELECT 1 [{"?column?":1}] (0.011s)
+[0.228→0.231] S2 UPDATE acct SET bal = 333 WHERE id = 1 -> UPDATE 1  (0.003s)
+[0.231→0.233] S1 SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":222}] (0.002s)
+[0.233→0.246] S1 COMMIT -> COMMIT   (0.013s)
+[0.246] -- case 4: BEGIN RR; LOCK TABLE acct IN ACCESS SHARE MODE; S2 commits; S1 SELECT
+[0.246→0.248] S1 BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.002s)
+[0.248→0.265] S1 LOCK TABLE acct IN ACCESS SHARE MODE -> LOCK   (0.017s)
+[0.265→0.269] S2 UPDATE acct SET bal = 444 WHERE id = 1 -> UPDATE 1  (0.004s)
+[0.269→0.271] S1 SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":444}] (0.002s)
+[0.271→0.272] S1 COMMIT -> COMMIT   (0.001s)
+
+### lostUpdate [PostgreSQL 17]
+[0.034] -- A: read-modify-write in the application, READ COMMITTED
+[0.101] S1 connected pid=106 db=postgres
+[0.140] S2 connected pid=107 db=postgres
+[0.140→0.153] S1 BEGIN -> BEGIN   (0.013s)
+[0.153→0.172] S1 SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":100}] (0.019s)
+[0.172→0.176] S2 BEGIN -> BEGIN   (0.004s)
+[0.176→0.236] S2 SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":100}] (0.060s)
+[0.236→0.257] S1 UPDATE acct SET bal = 110 (read 100 + 10) -> UPDATE 1  (0.021s)
+[0.765→0.776] S1 COMMIT -> COMMIT   (0.011s)
+[0.257→0.776] S2 UPDATE acct SET bal = 110 (read 100 + 10) -> UPDATE 1  (0.519s)
+[0.776→0.784] S2 COMMIT -> COMMIT   (0.008s)
+[0.784→0.790] admin SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":110}] (0.006s)
+[0.807] -- B: UPDATE ... SET bal = bal + 10 in both, READ COMMITTED
+[0.807→0.809] S1 BEGIN -> BEGIN   (0.002s)
+[0.809→0.817] S1 UPDATE acct SET bal = bal + 10 WHERE id = 1 -> UPDATE 1  (0.008s)
+[0.817→0.822] S2 BEGIN -> BEGIN   (0.005s)
+[1.337→1.354] S1 COMMIT -> COMMIT   (0.017s)
+[0.822→1.354] S2 UPDATE acct SET bal = bal + 10 WHERE id = 1 -> UPDATE 1  (0.532s)
+[1.354→1.371] S2 COMMIT -> COMMIT   (0.017s)
+[1.371→1.376] admin SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":120}] (0.005s)
+[1.386] -- C: read-modify-write, REPEATABLE READ
+[1.386→1.390] S1 BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.004s)
+[1.390→1.393] S1 SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":100}] (0.003s)
+[1.393→1.398] S2 BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.005s)
+[1.398→1.403] S2 SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":100}] (0.005s)
+[1.403→1.406] S1 UPDATE acct SET bal = 110 -> UPDATE 1  (0.003s)
+[1.915→1.927] S1 COMMIT -> COMMIT   (0.013s)
+[1.406→1.928] S2 UPDATE acct SET bal = 110 -> ERROR 40001 could not serialize access due to concurrent update (0.522s)
+[1.928→1.932] S2 ROLLBACK -> ROLLBACK   (0.004s)
+[1.932→1.937] admin SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":110}] (0.005s)
+[1.949] -- D: REPEATABLE READ, first updater rolls back
+[1.949→1.959] S1 BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.010s)
+[1.959→1.962] S1 UPDATE acct SET bal = bal + 10 WHERE id = 1 -> UPDATE 1  (0.003s)
+[1.962→1.966] S2 BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.004s)
+[2.468→2.473] S1 ROLLBACK -> ROLLBACK   (0.005s)
+[1.966→2.476] S2 UPDATE acct SET bal = bal + 10 WHERE id = 1 -> UPDATE 1  (0.510s)
+[2.476→2.483] S2 COMMIT -> COMMIT   (0.007s)
+[2.483→2.486] admin SELECT bal FROM acct WHERE id = 1 -> SELECT 1 [{"bal":110}] (0.003s)
+
+### rcHitsExample [PostgreSQL 17]
+[0.002] admin NOTICE table "website" does not exist, skipping
+[0.022] S1 connected pid=109 db=postgres
+[0.044] S2 connected pid=110 db=postgres
+[0.044→0.046] S1 BEGIN -> BEGIN   (0.002s)
+[0.046→0.049] S1 UPDATE website SET hits = hits + 1 -> UPDATE 2  (0.003s)
+[0.559→0.563] S1 COMMIT -> COMMIT   (0.004s)
+[0.049→0.566] S2 DELETE FROM website WHERE hits = 10 -> DELETE 0  (0.517s)
+[0.566→0.569] admin SELECT array_agg(hits ORDER BY hits) FROM website -> SELECT 1 [{"array_agg":[10,11]}] (0.003s)
+
+### writeSkew [PostgreSQL 17]
+[0.006] admin NOTICE table "doctors" does not exist, skipping
+[0.020] -- level REPEATABLE READ
+[0.036] S1-rr connected pid=112 db=postgres
+[0.071] S2-rr connected pid=113 db=postgres
+[0.071→0.079] S1-rr BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.008s)
+[0.079→0.081] S2-rr BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.002s)
+[0.081→0.086] S1-rr SELECT count(*) FROM doctors WHERE on_call -> SELECT 1 [{"count":"2"}] (0.005s)
+[0.086→0.089] S2-rr SELECT count(*) FROM doctors WHERE on_call -> SELECT 1 [{"count":"2"}] (0.003s)
+[0.089→0.100] S1-rr UPDATE doctors SET on_call = false WHERE name = 'alice' -> UPDATE 1  (0.011s)
+[0.100→0.103] S2-rr UPDATE doctors SET on_call = false WHERE name = 'bob' -> UPDATE 1  (0.003s)
+[0.103→0.118] S1-rr COMMIT -> COMMIT   (0.015s)
+[0.118→0.123] S2-rr COMMIT -> COMMIT   (0.005s)
+[0.123→0.128] admin SELECT name, on_call FROM doctors ORDER BY name -> SELECT 2 [{"name":"alice","on_call":false},{"name":"bob","on_call":false}] (0.006s)
+[0.141] -- level SERIALIZABLE
+[0.159] S1-ser connected pid=114 db=postgres
+[0.184] S2-ser connected pid=115 db=postgres
+[0.184→0.194] S1-ser BEGIN ISOLATION LEVEL SERIALIZABLE -> BEGIN   (0.010s)
+[0.194→0.202] S2-ser BEGIN ISOLATION LEVEL SERIALIZABLE -> BEGIN   (0.008s)
+[0.202→0.208] S1-ser SELECT count(*) FROM doctors WHERE on_call -> SELECT 1 [{"count":"2"}] (0.006s)
+[0.208→0.239] S2-ser SELECT count(*) FROM doctors WHERE on_call -> SELECT 1 [{"count":"2"}] (0.031s)
+[0.239→0.242] S1-ser UPDATE doctors SET on_call = false WHERE name = 'alice' -> UPDATE 1  (0.003s)
+[0.242→0.251] S2-ser UPDATE doctors SET on_call = false WHERE name = 'bob' -> UPDATE 1  (0.009s)
+[0.251→0.260] admin SELECT a.application_name AS app, l.locktype, l.mode, count(*) FROM pg_locks l JOIN pg_stat_activity a USING (pid) WHERE l.mode = 'SIReadLock' AND a.p -> SELECT 4 [{"app":"S1-ser","locktype":"page","mode":"SIReadLock","count":"1"},{"app":"S1-ser","locktype":"relation","mode":"SIReadLock","count":"1"},{"app":"S2-ser","locktype":"page","mode":"SIReadLock","count":"1"},{"app":"S2-ser","locktype":"relation","mode":"SIReadLock","count":"1"}] (0.009s)
+[0.260→0.278] S1-ser COMMIT -> COMMIT   (0.018s)
+[0.278→0.280] S2-ser COMMIT -> ERROR 40001 could not serialize access due to read/write dependencies among transactions | DETAIL Reason code: Canceled on identification as a pivot, during commit attempt. (0.002s)
+[0.280→0.282] admin SELECT name, on_call FROM doctors ORDER BY name -> SELECT 2 [{"name":"alice","on_call":false},{"name":"bob","on_call":true}] (0.002s)
+
+### docsSumExample [PostgreSQL 17]
+[0.007] admin NOTICE table "mytab" does not exist, skipping
+[0.021] -- level REPEATABLE READ
+[0.047] A-rr connected pid=117 db=postgres
+[0.057] B-rr connected pid=118 db=postgres
+[0.057→0.060] A-rr BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.003s)
+[0.060→0.063] B-rr BEGIN ISOLATION LEVEL REPEATABLE READ -> BEGIN   (0.003s)
+[0.063→0.067] A-rr SELECT SUM(value) AS s FROM mytab WHERE class = 1 -> SELECT 1 [{"s":"30"}] (0.004s)
+[0.067→0.080] B-rr SELECT SUM(value) AS s FROM mytab WHERE class = 2 -> SELECT 1 [{"s":"300"}] (0.013s)
+[0.081→0.083] A-rr INSERT INTO mytab VALUES (2, 30) -> INSERT 1  (0.002s)
+[0.083→0.089] B-rr INSERT INTO mytab VALUES (1, 300) -> INSERT 1  (0.006s)
+[0.089→0.103] A-rr COMMIT -> COMMIT   (0.014s)
+[0.103→0.111] B-rr COMMIT -> COMMIT   (0.008s)
+[0.111→0.115] admin SELECT class, value FROM mytab ORDER BY class, value -> SELECT 6 [{"class":1,"value":10},{"class":1,"value":20},{"class":1,"value":300},{"class":2,"value":30},{"class":2,"value":100},{"class":2,"value":200}] (0.004s)
+[0.126] -- level SERIALIZABLE
+[0.152] A-ser connected pid=119 db=postgres
+[0.182] B-ser connected pid=120 db=postgres
+[0.182→0.188] A-ser BEGIN ISOLATION LEVEL SERIALIZABLE -> BEGIN   (0.006s)
+[0.188→0.200] B-ser BEGIN ISOLATION LEVEL SERIALIZABLE -> BEGIN   (0.012s)
+[0.200→0.214] A-ser SELECT SUM(value) AS s FROM mytab WHERE class = 1 -> SELECT 1 [{"s":"30"}] (0.014s)
+[0.214→0.225] B-ser SELECT SUM(value) AS s FROM mytab WHERE class = 2 -> SELECT 1 [{"s":"300"}] (0.011s)
+[0.225→0.235] A-ser INSERT INTO mytab VALUES (2, 30) -> INSERT 1  (0.010s)
+[0.235→0.243] B-ser INSERT INTO mytab VALUES (1, 300) -> INSERT 1  (0.008s)
+[0.243→0.257] A-ser COMMIT -> COMMIT   (0.014s)
+[0.257→0.259] B-ser COMMIT -> ERROR 40001 could not serialize access due to read/write dependencies among transactions | DETAIL Reason code: Canceled on identification as a pivot, during commit attempt. (0.002s)
+[0.259→0.262] admin SELECT class, value FROM mytab ORDER BY class, value -> SELECT 5 [{"class":1,"value":10},{"class":1,"value":20},{"class":2,"value":30},{"class":2,"value":100},{"class":2,"value":200}] (0.003s)
+
+### sequences [PostgreSQL 17]
+[0.027] admin NOTICE sequence "sq" does not exist, skipping
+[0.074] S1 connected pid=122 db=postgres
+[0.100] S2 connected pid=123 db=postgres
+[0.100→0.103] S1 BEGIN -> BEGIN   (0.003s)
+[0.103→0.109] S1 SELECT nextval('sq') -> SELECT 1 [{"nextval":"1"}] (0.006s)
+[0.109→0.111] S2 SELECT nextval('sq') -> SELECT 1 [{"nextval":"2"}] (0.002s)
+[0.111→0.113] S1 ROLLBACK -> ROLLBACK   (0.002s)
+[0.113→0.118] S1 SELECT nextval('sq') -> SELECT 1 [{"nextval":"3"}] (0.005s)
+
+### statementTimeout [PostgreSQL 17]
+[0.021] S1 connected pid=125 db=postgres
+[0.021→0.025] S1 SET statement_timeout = '500ms' -> SET   (0.004s)
+[0.025→0.585] S1 SELECT pg_sleep(2) -> ERROR 57014 canceling statement due to statement timeout (0.560s)
+[0.585→0.594] S1 BEGIN -> BEGIN   (0.009s)
+[0.594→1.104] S1 SELECT pg_sleep(2) -> ERROR 57014 canceling statement due to statement timeout (0.510s)
+[1.104→1.107] S1 SELECT 1 -> ERROR 25P02 current transaction is aborted, commands ignored until end of transaction block (0.003s)
+[1.107→1.108] S1 ROLLBACK -> ROLLBACK   (0.001s)
+
+### idleInTxnTimeout [PostgreSQL 17]
+[0.032] S1 connected pid=127 db=postgres
+[0.032→0.035] S1 SET idle_in_transaction_session_timeout = '500ms' -> SET   (0.003s)
+[0.035→0.037] S1 BEGIN -> BEGIN   (0.002s)
+[0.037→0.040] S1 SELECT 1 -> SELECT 1 [{"?column?":1}] (0.003s)
+[0.541] S1 CLIENT-ERROR 25P03 terminating connection due to idle-in-transaction timeout
+[0.545] S1 CLIENT-ERROR  Connection terminated unexpectedly
+[1.243→1.243] S1 SELECT 2 -> ERROR - Client has encountered a connection error and is not queryable (0.000s)
+
+### transactionTimeout [PostgreSQL 17]
+[0.069] S1 connected pid=129 db=postgres
+[0.069→0.072] S1 SET transaction_timeout = '700ms' -> SET   (0.003s)
+[0.072→0.085] S1 BEGIN -> BEGIN   (0.013s)
+[0.085→0.291] S1 SELECT pg_sleep(0.2) -> SELECT 1 [{"pg_sleep":""}] (0.206s)
+[0.785] S1 CLIENT-ERROR 25P04 terminating connection due to transaction timeout
+[0.791] S1 CLIENT-ERROR  Connection terminated unexpectedly
+[1.297→1.297] S1 SELECT 2 -> ERROR - Client has encountered a connection error and is not queryable (0.000s)
+[1.333] S2 connected pid=130 db=postgres
+[1.333→1.334] S2 SET transaction_timeout = '500ms' -> SET   (0.001s)
+[1.334→1.842] S2 single-statement (implicit) transaction: SELECT pg_sleep(1) -> ERROR 25P04 terminating connection due to transaction timeout (0.508s)
+[1.842] S2 CLIENT-ERROR  Connection terminated unexpectedly
+[2.054→2.054] S2 SELECT 3 -> ERROR - Client has encountered a connection error and is not queryable (0.000s)
+
+### readOnlyTxn [PostgreSQL 17]
+[0.040] S1 connected pid=132 db=postgres
+[0.041→0.043] S1 BEGIN READ ONLY -> BEGIN   (0.003s)
+[0.044→0.053] S1 INSERT INTO t VALUES (1) -> ERROR 25006 cannot execute INSERT in a read-only transaction (0.009s)
+[0.053→0.061] S1 ROLLBACK -> ROLLBACK   (0.008s)
+
+### deferrable [PostgreSQL 17]
+[0.039] W-ser-rw connected pid=134 db=postgres
+[0.072] R-deferrable connected pid=135 db=postgres
+[0.072→0.074] W-ser-rw BEGIN ISOLATION LEVEL SERIALIZABLE -> BEGIN   (0.002s)
+[0.074→0.082] W-ser-rw SELECT sum(bal) FROM acct -> SELECT 1 [{"sum":"300"}] (0.008s)
+[0.082→0.090] W-ser-rw UPDATE acct SET bal = bal + 1 WHERE id = 1 -> UPDATE 1  (0.008s)
+[0.090→0.091] R-deferrable BEGIN ISOLATION LEVEL SERIALIZABLE READ ONLY DEFERRABLE -> BEGIN   (0.001s)
+[0.794→0.797] admin SELECT pg_safe_snapshot_blocking_pids($1) AS blockers, $2::int AS w_pid -> SELECT 1 [{"blockers":[134],"w_pid":134}] (0.003s)
+[0.797→0.815] admin SELECT wait_event_type, wait_event, state FROM pg_stat_activity WHERE pid = $1 -> SELECT 1 [{"wait_event_type":"IPC","wait_event":"SafeSnapshot","state":"active"}] (0.018s)
+[0.815→0.826] W-ser-rw COMMIT -> COMMIT   (0.011s)
+[0.091→0.828] R-deferrable SELECT sum(bal) FROM acct -> SELECT 1 [{"sum":"300"}] (0.737s)
+[0.828→0.832] R-deferrable COMMIT -> COMMIT   (0.004s)

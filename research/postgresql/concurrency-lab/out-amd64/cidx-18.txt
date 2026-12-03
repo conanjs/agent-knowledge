@@ -1,0 +1,14 @@
+
+### twoCreateIndex [PostgreSQL 18]
+[0.053] admin NOTICE table "ci" does not exist, skipping
+[0.158] S1 connected pid=300 db=postgres
+[0.236] S2 connected pid=301 db=postgres
+[0.236→0.239] S1 BEGIN -> BEGIN   (0.003s)
+[0.239→0.270] S1 CREATE INDEX ci_a ON ci (a) -> CREATE   (0.031s)
+[0.270→0.278] S2 BEGIN -> BEGIN   (0.008s)
+[0.278→0.296] S2 SET LOCAL lock_timeout = '1s' -> SET   (0.018s)
+[0.296→0.344] S2 CREATE INDEX ci_b ON ci (b) -> CREATE   (0.048s)
+[0.344→0.437] admin SELECT a.application_name AS app, l.locktype, l.mode, l.granted FROM pg_locks l JOIN pg_stat_activity a USING (pid) WHERE l.relation = 'ci'::regclass  -> SELECT 2 [{"app":"S1","locktype":"relation","mode":"ShareLock","granted":true},{"app":"S2","locktype":"relation","mode":"ShareLock","granted":true}] (0.093s)
+[0.437→0.488] S2 COMMIT -> COMMIT   (0.051s)
+[0.488→0.568] S1 COMMIT -> COMMIT   (0.080s)
+[0.568→0.639] admin SELECT string_agg(indexname, ',' ORDER BY indexname) FROM pg_indexes WHERE tablename = 'ci' -> SELECT 1 [{"string_agg":"ci_a,ci_b"}] (0.071s)

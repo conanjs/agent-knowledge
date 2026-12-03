@@ -2,22 +2,22 @@
 schema: deep-dive/v1
 topic: rust/best-practices
 status: verified
-applies-to: ["Rust 1.100.0, edition 2024", "Linux 7.2 aarch64 in an OrbStack virtual machine on an Apple M2: 8 CPUs, 8 GiB", "tokio 1.54.1, tokio-util 0.7.20, futures 0.3.34, rayon 1.12.0, crossbeam-channel 0.5.17, crossbeam-utils 0.8.23, parking_lot 0.13.0, arc-swap 1.9.5, dashmap 6.2.1, tracing 0.1.44, tracing-subscriber 0.3.23"]
-last-updated: 2026-12-02
+applies-to: ["Rust 1.100.0, edition 2024", "Linux 7.2 aarch64 in an OrbStack virtual machine on an Apple M2: 8 CPUs, 8 GiB", "x86-64 quiet pass of the timing programs (2026-12-02): Linux 6.18 in the WSL 2 VM of Docker Desktop 29.9.2 on an Intel Core i7-10750H, container limited to 8 CPUs", "Windows 11 x64 native quiet pass of the timing programs (2026-12-03), Smart App Control off: x86_64-pc-windows-msvc, rustc 1.100.0, the same laptop, 12 logical CPUs, no CPU limit", "tokio 1.54.1, tokio-util 0.7.20, futures 0.3.34, rayon 1.12.0, crossbeam-channel 0.5.17, crossbeam-utils 0.8.23, parking_lot 0.13.0, arc-swap 1.9.5, dashmap 6.2.1, tracing 0.1.44, tracing-subscriber 0.3.23"]
+last-updated: 2026-12-03
 last-verified: 2026-12-02
 synthesized-into:
-  - { path: rust/best-practices/threads-and-locks.md, on: 2026-12-02 }
-  - { path: rust/best-practices/async-tasks-and-coordination.md, on: 2026-12-02 }
+  - { path: rust/best-practices/threads-and-locks.md, on: 2026-12-03 }
+  - { path: rust/best-practices/async-tasks-and-coordination.md, on: 2026-12-03 }
 ranked-sources: true
-tags: [rust, synchronization, concurrency, channels, backpressure, mpmc, crossbeam, barrier, condvar, rwlock, arc-swap, false-sharing, cachepadded, dashmap, sharding, parking_lot, rayon, available-parallelism, spin-loop, deadlock, tokio, semaphore, notify, cancellation-token, task-tracker, graceful-shutdown, actor, interval, block_in_place, tracing]
+tags: [rust, synchronization, concurrency, channels, backpressure, mpmc, crossbeam, barrier, condvar, rwlock, arc-swap, false-sharing, cachepadded, dashmap, sharding, parking_lot, rayon, available-parallelism, spin-loop, deadlock, tokio, semaphore, notify, cancellation-token, task-tracker, graceful-shutdown, actor, interval, block_in_place, tracing, windows]
 ---
 
 # Rust synchronization patterns: a measured cookbook
 
 ## Summary
-**TL;DR:** Twenty-one programs, one per coordination problem, each run in the same Rust 1.100.0 lab: bounded hand-off between threads, worker queues, phases, read-mostly configuration, counters, maps under contention, data parallelism, waiting, and, for async code, concurrency limits, wake-ups, shutdown, state ownership, lock order, timers and tracing. Each pattern comes with the code that ran, its output and the official statement of the semantics it relies on. The strongest effects were structural, not micro-optimizations: an unbounded channel queued 195,010 messages (201,000 KiB more resident memory) where a bounded one held 66; per-thread counters merged at the end took a median 10.4 ms against 338 ms for one shared atomic; a spinning waiter burned a full CPU-second per second where a blocking one used at most 10 ms (the resolution of the CPU clock).
+**TL;DR:** Twenty-one programs, one per coordination problem, each run in the same Rust 1.100.0 lab: bounded hand-off between threads, worker queues, phases, read-mostly configuration, counters, maps under contention, data parallelism, waiting, and, for async code, concurrency limits, wake-ups, shutdown, state ownership, lock order, timers and tracing. Each pattern comes with the code that ran, its output and the official statement of the semantics it relies on. The strongest effects were structural, not micro-optimizations: an unbounded channel queued 195,010 messages (201,000 KiB more resident memory) where a bounded one held 66; per-thread counters merged at the end took a median 10.4 ms against 338 ms for one shared atomic; a spinning waiter burned a full CPU-second per second where a blocking one used at most 10 ms (the resolution of the CPU clock). A native Windows quiet pass on an x86-64 laptop kept every structural order, but reversed two one-key lookup orders: parking_lot's `RwLock` beat its `Mutex`, and std's `Mutex` beat parking_lot's ✅[^win].
 **Use this when:** you must pick a synchronization tool for a concrete shape of problem, want a working pattern to copy, or need the evidence behind a practice in `threads-and-locks.md` or `async-tasks-and-coordination.md`.
-**Depth:** the six coordination shapes and a decision map; the documented semantics of each tool (std, tokio, tokio-util, futures, rayon, crossbeam, parking_lot, arc-swap, dashmap, tracing); 21 runnable programs with raw outputs; eight timing programs (nine workloads, counting the two of `y07`), seven of them run in nine rounds and `y11` in three, with minimum, median, maximum and the number of rounds each variant won; a step-by-step graceful-shutdown timeline; the misconceptions the runs contradicted.
+**Depth:** the six coordination shapes and a decision map; the documented semantics of each tool (std, tokio, tokio-util, futures, rayon, crossbeam, parking_lot, arc-swap, dashmap, tracing); 21 runnable programs with raw outputs; eight timing programs (nine workloads, counting the two of `y07`), seven of them run in nine rounds and `y11` in three, with minimum, median, maximum and the number of rounds each variant won, on arm64, on x86-64 Linux and natively on Windows; a step-by-step graceful-shutdown timeline; the misconceptions the runs contradicted.
 
 ## 1. Mental model
 
@@ -180,31 +180,31 @@ Program numbers follow the file names in `src/bin/`; there is no `y14`.
 
 ### 4.2 Threads: timing experiments, nine rounds each
 
-Minimum / median / maximum in milliseconds, 8 threads unless stated ✅[^lab]:
+Minimum / median / maximum in milliseconds, 8 threads unless stated ✅[^lab]; the next three columns are the x86-64 quiet pass described below the table ✅[^x64], and the last three the Windows 11 x64 native quiet pass described after it ✅[^win]; natively `y10` used 12 threads (12 chunks), not 8:
 
-| Program | Workload | Variant | Min | Median | Max |
-|---|---|---|---|---|---|
-| `y06` | 8 × 5,000,000 increments | `Mutex<u64>` | 592.7 | 878.9 | 980.4 |
-| | | one shared `AtomicU64`, `Relaxed` | 203.9 | 338.3 | 526.6 |
-| | | per-thread `u64`, one `fetch_add` at the end | 6.3 | 10.4 | 53.6 |
-| | | per-thread `AtomicU64` slots side by side (8 bytes apart) | 216.6 | 266.7 | 301.5 |
-| | | per-thread slots in `CachePadded` (128 bytes apart) | 25.7 | 47.8 | 171.2 |
-| `y07` | 8 × 1,000,000 one-key lookups in a 1,024-key map | std `Mutex` | 197.4 | 269.7 | 373.4 |
-| | | std `RwLock` (read) | 218.4 | 363.5 | 489.4 |
-| | | parking_lot `Mutex` | 173.6 | 227.6 | 275.9 |
-| | | parking_lot `RwLock` (read) | 309.7 | 372.9 | 533.9 |
-| `y07` | 8 × 5,000 sums over all 1,024 values | std `Mutex` | 40.9 | 72.2 | 167.5 |
-| | | std `RwLock` (read) | 10.3 | 15.6 | 203.2 |
-| | | parking_lot `Mutex` | 53.8 | 71.3 | 112.8 |
-| | | parking_lot `RwLock` (read) | 9.1 | 21.6 | 93.5 |
-| `y08` | 8 × 500,000 increments over 100,000 keys | one `Mutex<HashMap>` | 267.8 | 374.2 | 646.7 |
-| | | 64 × `Mutex<HashMap>`, shard = hash % 64 | 102.0 | 293.8 | 426.6 |
-| | | `DashMap` (default shards) | 61.3 | 143.2 | 452.7 |
-| `y02` | 1,000,000 jobs, 8 workers | `Arc<Mutex<mpsc::Receiver>>` | 45.2 | 63.8 | 87.0 |
-| | | crossbeam `unbounded`, receiver cloned per worker | 33.7 | 40.6 | 81.4 |
-| `y10` | 20,000,000 hash computations | sequential | 161.6 | 220.5 | 438.1 |
-| | | rayon `into_par_iter()` | 38.5 | 54.5 | 211.3 |
-| | | `thread::scope`, 8 equal chunks | 55.6 | 96.8 | 253.5 |
+| Program | Workload | Variant | Min | Median | Max | x86-64 min | x86-64 median | x86-64 max | Windows min | Windows median | Windows max |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `y06` | 8 × 5,000,000 increments | `Mutex<u64>` | 592.7 | 878.9 | 980.4 | 2,207.9 | 2,384.7 | 2,527.7 | 3,217.9 | 3,400.5 | 3,857.1 |
+| | | one shared `AtomicU64`, `Relaxed` | 203.9 | 338.3 | 526.6 | 709.5 | 787.5 | 895.8 | 677.0 | 737.2 | 911.6 |
+| | | per-thread `u64`, one `fetch_add` at the end | 6.3 | 10.4 | 53.6 | 9.6 | 10.2 | 14.6 | 8.6 | 8.8 | 10.3 |
+| | | per-thread `AtomicU64` slots side by side (8 bytes apart) | 216.6 | 266.7 | 301.5 | 538.5 | 556.7 | 590.0 | 466.5 | 551.0 | 707.5 |
+| | | per-thread slots in `CachePadded` (128 bytes apart) | 25.7 | 47.8 | 171.2 | 42.8 | 45.2 | 50.1 | 46.2 | 49.5 | 58.3 |
+| `y07` | 8 × 1,000,000 one-key lookups in a 1,024-key map | std `Mutex` | 197.4 | 269.7 | 373.4 | 800.7 | 838.4 | 948.2 | 938.0 | 993.3 | 1,082.1 |
+| | | std `RwLock` (read) | 218.4 | 363.5 | 489.4 | 805.6 | 811.3 | 964.6 | 786.1 | 949.7 | 974.3 |
+| | | parking_lot `Mutex` | 173.6 | 227.6 | 275.9 | 542.8 | 565.0 | 661.9 | 1,299.8 | 1,335.0 | 1,361.4 |
+| | | parking_lot `RwLock` (read) | 309.7 | 372.9 | 533.9 | 892.8 | 912.1 | 965.0 | 195.0 | 243.6 | 350.7 |
+| `y07` | 8 × 5,000 sums over all 1,024 values | std `Mutex` | 40.9 | 72.2 | 167.5 | 104.3 | 107.6 | 128.3 | 48.3 | 52.3 | 63.5 |
+| | | std `RwLock` (read) | 10.3 | 15.6 | 203.2 | 9.7 | 11.1 | 13.8 | 8.6 | 10.1 | 11.0 |
+| | | parking_lot `Mutex` | 53.8 | 71.3 | 112.8 | 99.0 | 104.6 | 115.4 | 98.5 | 105.9 | 110.8 |
+| | | parking_lot `RwLock` (read) | 9.1 | 21.6 | 93.5 | 8.3 | 9.7 | 10.1 | 8.9 | 10.0 | 10.5 |
+| `y08` | 8 × 500,000 increments over 100,000 keys | one `Mutex<HashMap>` | 267.8 | 374.2 | 646.7 | 1,016.5 | 1,074.5 | 1,248.2 | 788.4 | 850.4 | 909.9 |
+| | | 64 × `Mutex<HashMap>`, shard = hash % 64 | 102.0 | 293.8 | 426.6 | 104.7 | 110.5 | 160.4 | 84.5 | 88.1 | 89.9 |
+| | | `DashMap` (default shards) | 61.3 | 143.2 | 452.7 | 84.5 | 87.3 | 109.5 | 59.9 | 63.1 | 68.4 |
+| `y02` | 1,000,000 jobs, 8 workers | `Arc<Mutex<mpsc::Receiver>>` | 45.2 | 63.8 | 87.0 | 134.2 | 148.8 | 163.0 | 165.0 | 169.5 | 181.2 |
+| | | crossbeam `unbounded`, receiver cloned per worker | 33.7 | 40.6 | 81.4 | 95.6 | 105.1 | 110.3 | 33.3 | 36.1 | 38.3 |
+| `y10` | 20,000,000 hash computations | sequential | 161.6 | 220.5 | 438.1 | 198.2 | 203.4 | 213.1 | 207.0 | 213.8 | 226.5 |
+| | | rayon `into_par_iter()` | 38.5 | 54.5 | 211.3 | 35.8 | 38.5 | 39.5 | 29.2 | 30.9 | 32.5 |
+| | | `thread::scope`, 8 equal chunks (12 natively on Windows) | 55.6 | 96.8 | 253.5 | 43.4 | 55.3 | 59.9 | 37.7 | 43.5 | 50.6 |
 
 `y05`, read-mostly configuration (a 4,096-entry table checked for consistency by 6 readers for 2 s while a writer replaces it, sleeping 1 ms between replacements; 450 to 931 updates in 2 s means 2.1 to 4.4 ms per update in practice). Variant A builds the new table while it holds the write lock; B and C build it before taking the lock, which favours them slightly ✅[^lab]:
 
@@ -219,6 +219,69 @@ How to read the timing rows (win counts from `paired_wins.py`, nine rounds):
 - **Real in 8 of 9:** for long read sections the `RwLock` beat the `Mutex` (std and parking_lot); crossbeam's multi-consumer channel beat the shared receiver (40.6 against 63.8 ms); rayon and `thread::scope` beat sequential code (about 4× and 2.3× in medians) and rayon beat `thread::scope`; 64 shards and `DashMap` each beat one lock, and `DashMap` beat the 64 shards; cloning the `Arc` out of the lock gave a lower slowest writer wait than holding the read guard (medians 3.0 against 21.0 ms) and about twice the updates (931 against 450; more in 9 of 9 rounds). In re-runs on a lightly loaded machine the wait kept its direction (lower in 9 of 12 rounds) but both were small (medians 0.14 against 0.99 ms), and the update ratio (cloning ÷ holding the guard) varied from 0.88 to 2.75 between rounds, so the size of both gaps depends on load ✅[^rerun].
 - **Noise (6 or 7 of 9):** std `Mutex` against std `RwLock` for one-key lookups; parking_lot's `Mutex` against std's; how evenly the jobs were spread (each worker took 43,089 to 289,598 of 1,000,000 jobs with crossbeam, 12,815 to 381,410 with the shared receiver, but crossbeam's spread was more even, by coefficient of variation, in only 6 of 9 rounds ✅[^lab]); `ArcSwap`'s read rate against the two `RwLock` variants (in two re-runs on a lightly loaded machine `ArcSwap` read 1.25 to 1.63 times faster than both in all 6 rounds ✅[^rerun]); `ArcSwap`'s slowest writer wait against the read guard's (7 of 9); `ArcSwap`'s maximum, 126.3 ms, is one round of the first pass, under host load 12.7 to 15.7.
 
+**x86-64 quiet pass (2026-12-02).** The same timing scripts ran once more on a second machine, an x86-64 one, while nothing else ran on it ✅[^x64]:
+
+| Part | Value |
+|---|---|
+| Machine | ASUS ROG Strix G512LI laptop on AC power, Windows 11 Pro 10.0.26300 (power plan "Performance"), Intel Core i7-10750H (6 cores, 12 threads), 31.8 GB of RAM ✅[^x64] |
+| Linux | The WSL 2 VM of Docker Desktop 29.9.2 (kernel 6.18.58.1, x86_64, 12 CPUs, 15.5 GiB); the container was limited to 8 CPUs with `--cpuset-cpus=0-7`, so `available_parallelism` and rayon's pool were 8, as on the M2, and `y10` printed "8 chunks", which the parsers expect ✅[^x64] |
+| Build | `synclab` from the listings above, with the crate versions of the front-matter pinned by `cargo update --precise`, built in `rustlab-bp:1` rebuilt for linux/amd64 (Rust 1.100.0); run with `--network none` ✅[^x64] |
+| Quiet criterion | Each script started only when the VM's one-minute load average was below 3.0 and the Windows side's CPU use, averaged over 10 s, was below 15%, because the VM's load average does not see Windows processes. `run_sync_time.sh` (pass 1) started at 0.02 and 11.2%, `run_sync_repeat.sh` (passes 2 and 3) at 1.81 and 7.8%; pass 3 follows pass 2 inside that script, and started at a VM load average of 4.23 that the 8-thread programs of pass 2 had raised. Inside the VM the load average ranged from 0.16 to 5.69 during the programs ✅[^x64] |
+| Duration | Pass 1: 51 s; passes 2 and 3: 99 s; 217 s in all, waits for the criterion included ✅[^x64] |
+
+`y05` on x86-64, same workload ✅[^x64]:
+
+| Variant | Reads per second, median (min–max) | Updates in 2 s, median (min–max) | Slowest writer wait per round: median (max) | Inconsistent reads |
+|---|---|---|---|---|
+| `RwLock<Config>`, read guard held during the check | 1,472,347 (1,324,291–1,522,330) | 1,597 (1,574–1,609) | 0.162 ms (0.235 ms) | 0 |
+| `RwLock<Arc<Config>>`, `Arc` cloned out, lock released before the check | 1,394,087 (1,326,824–1,459,474) | 1,816 (1,813–1,822) | 0.075 ms (0.098 ms) | 0 |
+| `ArcSwap<Config>`, `load()` | 1,438,100 (1,313,261–1,480,962) | 1,815 (1,807–1,817) | 0.042 ms (0.090 ms) | 0 |
+
+How the x86-64 win counts compare with arm64 (`paired_wins.py`, nine rounds) ✅[^x64]:
+- **Real on both machines, 9 of 9 on x86-64:** per-thread counting beat the shared atomic, which beat the `Mutex`; padded slots beat adjacent ones (medians 45.2 against 556.7 ms); for one-key lookups parking_lot's `Mutex` beat parking_lot's `RwLock`; for long read sections the `RwLock` beat the `Mutex` (std 11.1 against 107.6 ms); 64 shards beat one lock (110.5 against 1,074.5 ms) and `DashMap` beat both; crossbeam beat the shared receiver (105.1 against 148.8 ms); rayon and `thread::scope` beat sequential code and rayon beat `thread::scope`; cloning the `Arc` gave a lower slowest writer wait than holding the guard, though both stayed below 0.25 ms, and more updates in every round (1,813 to 1,822 against 1,574 to 1,609); std's `Mutex` beat tokio's `Mutex` and the actor (`y18`, §4.3).
+- **Changed:** parking_lot's `Mutex` against std's for one-key lookups went from noise (6 of 9) to real: 9 of 9, medians 565.0 against 838.4 ms, about 1.5 times faster, like the 1.6 to 1.9 times of the lightly loaded arm64 re-run. `ArcSwap`'s slowest writer wait against the read guard's went from 7 of 9 to 9 of 9 (medians 0.042 against 0.162 ms). tokio's `Mutex` against the actor went from real (9 of 9) to noise: tokio's `Mutex` was faster in only 3 of 9 rounds (medians 47.1 against 45.3 ms), as in the lightly loaded arm64 re-runs.
+- **Noise on both:** std `Mutex` against std `RwLock` for one-key lookups (4 of 9); `ArcSwap`'s read rate against the read guard (3 of 9) and against the cloned `Arc` (5 of 9). Unlike the lightly loaded arm64 re-runs (1.25 to 1.63 times), `ArcSwap` read no faster here.
+- **Not compared across machines:** the sizes. A contended `Mutex<u64>` took 2.7 times as long on x86-64 (median 2,384.7 against 878.9 ms) while the per-thread count took the same time (10.2 against 10.4 ms), so only the orders carry over.
+- `y11`: spinning used 990 to 1,010 ms of CPU per 1 s wait and blocking 0 ms; wake-up delays 0.9 to 1.9 µs spinning, 1.3 to 1.7 µs with `yield_now`, 65 to 73 µs blocking. `y02`'s spread of jobs per worker reversed: 114,494 to 141,098 with the shared receiver, 35,540 to 294,595 with crossbeam.
+
+**Windows 11 x64 native quiet pass (2026-12-03).** The same timing programs then ran on the same laptop as Windows programs, labelled "Windows 11 x64 native (Smart App Control off)", with nothing else running ✅[^win]:
+
+| Part | Value |
+|---|---|
+| Build | `synclab` from the listings above with the same `Cargo.lock`, built with `cargo +1.100.0 build --release --locked` for `x86_64-pc-windows-msvc` (rustc 1.100.0, the linker of Visual Studio Build Tools 2026). `lib.rs` gained Windows versions of its three `/proc` helpers, and the Linux versions are unchanged: `cpu_time` from `GetProcessTimes`, `peak_rss_kib` from `K32GetProcessMemoryInfo`, and no load average (Windows has none) ✅[^win] |
+| CPUs | No CPU limit. The programs that fix their thread count used 8 threads, as before. rayon and `y10`'s `thread::scope` follow `available_parallelism`, which was 12 here: `y10` printed "rayon::current_num_threads() = 12" and "12 chunks". An affinity mask would not have brought it to 8, because on Windows `available_parallelism` may overcount when a process-wide affinity mask or a job object limits the process ✅[^avail] ✅[^win] |
+| CPU time | `y11`'s CPU times move in steps of 15.6 ms (15.625 ms, one Windows clock tick): every value was 0.0, 984.4, 1,000.0 or 1,015.6 ms, where Linux counts in 10 ms ticks ✅[^win] |
+| Parsers | `aggregate.py` and `paired_wins.py` as listed, with two fixes: they open the outputs as UTF-8 (`y18` prints µs, and the explicit encoding keeps the parse independent of the system's locale), and `y10`'s pattern accepts any chunk count (`thread::scope \d+ chunks`) ✅[^win] |
+| Quiet criterion | Each script started only when the Windows CPU use, averaged over 10 s, was below 15%: pass 1 at 11.8%, passes 2 and 3 at 14.2% (after one wait at 16.4%) ✅[^win] |
+| Duration | Pass 1: 65 s; passes 2 and 3: 114 s; 247 s in all, waits included, from 2026-12-03 00:24 to 00:28 (UTC+7) ✅[^win] |
+
+`y05` natively on Windows, same workload ✅[^win]:
+
+| Variant | Reads per second, median (min–max) | Updates in 2 s, median (min–max) | Slowest writer wait per round: median (max) | Inconsistent reads |
+|---|---|---|---|---|
+| `RwLock<Config>`, read guard held during the check | 1,476,136 (1,359,573–1,693,362) | 1,273 (1,267–1,276) | 0.283 ms (0.539 ms) | 0 |
+| `RwLock<Arc<Config>>`, `Arc` cloned out, lock released before the check | 1,332,556 (1,295,147–1,465,003) | 1,281 (1,270–1,288) | 0.012 ms (0.060 ms) | 0 |
+| `ArcSwap<Config>`, `load()` | 1,356,600 (1,301,128–1,429,884) | 1,279 (1,261–1,284) | 0.025 ms (0.059 ms) | 0 |
+
+How the native win counts compare with Linux x86-64 and arm64 (`paired_wins.py`, nine rounds) ✅[^win]:
+- **Held, 9 of 9 natively:**
+  - per-thread counting beat the shared atomic, which beat the `Mutex`;
+  - padded slots beat adjacent ones (49.5 against 551.0 ms);
+  - for long read sections the `RwLock` beat the `Mutex` (std 10.1 against 52.3 ms);
+  - 64 shards and `DashMap` each beat one lock, and `DashMap` beat the shards;
+  - crossbeam beat the shared receiver (36.1 against 169.5 ms);
+  - rayon and `thread::scope` beat sequential code, and rayon beat `thread::scope`, with 12 threads each;
+  - cloning the `Arc` or using `ArcSwap` gave a lower slowest writer wait than holding the guard, and cloning gave more updates in 9 of 9 rounds, though only 1,281 against 1,273 in medians;
+  - std's `Mutex` beat tokio's `Mutex` and the actor (`y18`, §4.3).
+- **Changed against both Linux runs:**
+  - For one-key lookups parking_lot's `RwLock` beat parking_lot's `Mutex` in 9 of 9 rounds (medians 243.6 against 1,335.0 ms), the reverse of arm64 and Linux x86-64, where the `Mutex` won 9 of 9.
+  - std's `Mutex` beat parking_lot's `Mutex` in 9 of 9 rounds (993.3 against 1,335.0 ms), the reverse of Linux x86-64, where parking_lot was 1.5 times faster in 9 of 9.
+  - The read guard out-read `ArcSwap` in 9 of 9 rounds (1,476,136 against 1,356,600 reads per second), where both Linux runs were noise.
+- **Changed against Linux x86-64 only:** tokio's `Mutex` beat the actor in 9 of 9 rounds again (30.3 against 74.4 ms), as in the arm64 lab, where Linux x86-64 had noise (3 of 9).
+- **Noise natively:** std `Mutex` against std `RwLock` for one-key lookups (the `Mutex` won 2 of 9); `ArcSwap`'s read rate against the cloned `Arc` (5 of 9).
+- **These reversals come with Windows, not with x86-64:** the Linux x86-64 run used the same CPU. The lock code is largely the same: std 1.100.0 uses the same futex-based `Mutex` and `RwLock` on Windows (other than the win7 target) as on Linux ✅[^std-mutex-src], sleeping with `WaitOnAddress` instead of the Linux futex call ✅[^std-futex-win], and parking_lot_core 0.10.0 parks threads with `WaitOnAddress` too, or keyed events where it is missing ✅[^plcore-win]. Why the one-lookup orders flipped was not measured.
+- `y11`: spinning and `yield_now` used 984.4 to 1,015.6 ms of CPU per 1 s wait and blocking 0 ms, in 15.6 ms steps; wake-up delays 0.7 to 0.9 µs spinning, 0.6 to 0.7 µs with `yield_now`, 17.1 to 45.7 µs blocking. `y02`'s spread of jobs per worker matched Linux x86-64: 112,249 to 138,595 with the shared receiver, 13,207 to 363,700 with crossbeam.
+
 ### 4.3 Async: counts, orders and single runs
 
 | Program | Pattern | Result ✅[^lab] |
@@ -230,13 +293,13 @@ How to read the timing rows (win counts from `paired_wins.py`, nine rounds):
 | `y21` | `block_in_place` | `multi_thread` runtime: returned 7; `current_thread` runtime: panicked with "can call blocking only when running on the multi-threaded runtime" |
 | `y22` | Tracing spans and `tokio::spawn` | A task spawned without `.instrument` logged with no span; with `.instrument(Span::current())` it logged inside `request{id=7}`; with its own child span inside `request{id=7}:db_query{table="orders"}` |
 
-`y18`, state owned by an actor task against shared locks, 100 tasks × 1,000 increments over 10 keys, nine rounds ✅[^lab]:
+`y18`, state owned by an actor task against shared locks, 100 tasks × 1,000 increments over 10 keys, nine rounds ✅[^lab]; the x86-64 columns come from the quiet pass of §4.2 ✅[^x64], the Windows columns from its native quiet pass ✅[^win]:
 
-| Variant | Min | Median | Max (ms) |
-|---|---|---|---|
-| `Arc<std::sync::Mutex<HashMap>>`, guard never held across `.await` | 1.1 | 4.1 | 14.4 |
-| `Arc<tokio::sync::Mutex<HashMap>>` | 11.2 | 14.9 | 28.2 |
-| Actor: one task owns the map; `mpsc` commands, `oneshot` replies | 12.6 | 22.4 | 134.2 |
+| Variant | Min | Median | Max (ms) | x86-64 min | x86-64 median | x86-64 max | Windows min | Windows median | Windows max |
+|---|---|---|---|---|---|---|---|---|---|
+| `Arc<std::sync::Mutex<HashMap>>`, guard never held across `.await` | 1.1 | 4.1 | 14.4 | 12.1 | 14.0 | 16.1 | 12.7 | 13.4 | 14.4 |
+| `Arc<tokio::sync::Mutex<HashMap>>` | 11.2 | 14.9 | 28.2 | 41.9 | 47.1 | 52.3 | 28.3 | 30.3 | 31.2 |
+| Actor: one task owns the map; `mpsc` commands, `oneshot` replies | 12.6 | 22.4 | 134.2 | 44.3 | 45.3 | 46.7 | 70.4 | 74.4 | 77.0 |
 
 ### 4.4 Graceful shutdown, step by step
 
@@ -940,6 +1003,62 @@ for pass in 2 3; do
   for b in y06_counters y07_lock_kinds y08_sharded_map y02_worker_pool y10_rayon y05_config_reload y18_actor y11_spin_vs_block; do echo "=== pass $pass $b"; ./target/release/$b; done
 done
 ```
+The x86-64 quiet pass (§4.2) added two files: `build_sync.sh`, run once in `rustlab-bp:1` with the crates.io cache volume mounted, and `run_quiet_pass.ps1`, run in PowerShell on the Windows host.
+`sync/build_sync.sh`:
+```sh
+set -u
+cd /lab
+# Pin the crate versions of the 2026-12-01 lab (front-matter of synchronization-patterns-deep-dive.md), then build every binary.
+[ -f Cargo.lock ] || cargo generate-lockfile -q
+for p in tokio@1.54.1 tokio-util@0.7.20 futures@0.3.34 rayon@1.12.0 crossbeam-channel@0.5.17 crossbeam-utils@0.8.23 parking_lot@0.13@0.13.0 arc-swap@1.9.5 dashmap@6.2.1 tracing@0.1.44 tracing-subscriber@0.3.23; do
+  cargo update -q -p ${p%@*} --precise ${p##*@} 2>&1 | grep -E "^error" -A3
+done
+cargo tree -q --depth 1 | sed 1d
+cargo build --release 2>&1 | grep -E "^(error|warning: unused)|Finished" | head -20
+ls target/release | grep -E '^y[0-9]+_[a-z_]+$' | tr '\n' ' '; echo
+```
+`sync/run_quiet_pass.ps1`:
+```powershell
+# T-79 quiet pass: the three timing passes of synchronization-patterns-deep-dive.md §4.2 on this Windows machine,
+# in rustlab-bp:1 (linux/amd64, Docker Desktop's WSL 2 VM), then aggregate.py and paired_wins.py.
+# Each pass starts only when the VM's one-minute load average is below -MaxLoad AND the Windows-side CPU use,
+# averaged over 10 s, is below -MaxHostCpu (the VM's load average does not see Windows processes).
+# --cpuset-cpus=0-7 gives the container 8 CPUs, as on the 8-CPU macOS lab, so y10 and rayon use 8 threads
+# and the parsers' "thread::scope 8 chunks" pattern matches; the other programs use 8 threads by design.
+# -Smoke runs the same steps on ..\sync-smoke (tiny counts) with no gate, to check that everything runs.
+param([double]$MaxLoad = 3.0, [double]$MaxHostCpu = 15, [switch]$Smoke)
+$dir = if ($Smoke) { Join-Path (Split-Path $PSScriptRoot) 'sync-smoke' } else { $PSScriptRoot }
+$py = Join-Path $env:LOCALAPPDATA 'Programs\python-lab\3.15.2\python.exe'
+function Get-VmLoad { (docker run --rm --network none debian:trixie-slim cat /proc/loadavg).Trim() }
+function Get-HostCpu {
+  $s = 1..5 | ForEach-Object { (Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'").PercentProcessorTime; Start-Sleep 2 }
+  [math]::Round(($s | Measure-Object -Average).Average, 1)
+}
+function Wait-Quiet {
+  while ($true) {
+    $load = Get-VmLoad; $cpu = Get-HostCpu; $one = [double]($load.Split(' ')[0])
+    $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz') VM load averages: $(($load.Split(' ')[0..2]) -join ' '); Windows CPU (10 s average): $cpu%"
+    if ($Smoke -or ($one -lt $MaxLoad -and $cpu -lt $MaxHostCpu)) { return $line }
+    Write-Host "waiting for a quiet machine: $line"; Start-Sleep 30
+  }
+}
+function Invoke-Pass([string]$script, [string]$out) {
+  $head = Wait-Quiet
+  $t = Get-Date
+  $body = docker run --rm --network none -e CARGO_NET_OFFLINE=true --cpuset-cpus=0-7 -v rustlab-cargo:/usr/local/cargo/registry -v "${dir}:/lab" -w /lab rustlab-bp:1 sh $script 2>&1
+  $tail = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz') VM load averages: $((Get-VmLoad).Split(' ')[0..2] -join ' ') (pass took $([int]((Get-Date) - $t).TotalSeconds) s)"
+  @($head) + $body + @($tail) | Set-Content -Encoding utf8NoBOM (Join-Path $dir $out)
+}
+$start = Get-Date
+Invoke-Pass 'run_sync_time.sh' 'out_sync_time.txt'
+Invoke-Pass 'run_sync_repeat.sh' 'out_sync_repeat.txt'
+Push-Location $dir
+try {
+  & $py -I aggregate.py | Set-Content -Encoding utf8NoBOM out_aggregate.txt
+  & $py -I paired_wins.py | Set-Content -Encoding utf8NoBOM out_paired_wins.txt
+} finally { Pop-Location }
+"quiet pass finished in $([int]((Get-Date) - $start).TotalSeconds) s; outputs in $dir (out_sync_time.txt, out_sync_repeat.txt, out_aggregate.txt, out_paired_wins.txt)"
+```
 </details>
 
 <details><summary>Output of the programs not timed in rounds (`run_sync_det.sh`; `y03` and `y04` from its first pass; `y12` with the `docker run` limits shown; `y17` through `run_y17.sh`)</summary>
@@ -1256,6 +1375,8 @@ blocking recv : CPU time used while waiting 1 s =   0.0 ms, wake-up delay = 144.
 
 Aggregated over the nine rounds (three per pass) by `aggregate.py`, and compared round by round by `paired_wins.py`:
 
+Both parsers read the `y18` times with their unit since 2026-12-02: Rust prints a `Duration` below 1 ms in µs (`155.132µs`), and the first version of the `y18` pattern, which expected `ms`, dropped such rounds without a message; a tiny-count test run on x86-64 kept 1 of 9. No arm64 `y18` time was below 1 ms (the smallest was 1.09 ms), so the arm64 results below are unchanged ✅[^lab] ✅[^x64].
+
 `sync/aggregate.py`:
 ```text
 # Minimum, median and maximum of every timing over all rounds of the three passes.
@@ -1304,10 +1425,11 @@ for line in txt.splitlines():
         add("y05 updates " + m.group(1), float(m.group(3)))
         add("y05 maxwait " + m.group(1), float(m.group(4)))
         add("y05 bad " + m.group(1), float(m.group(5)))
-    m = re.match(r"round \d: actor ([\d.]+)ms .*?std Mutex ([\d.]+)ms .*?tokio Mutex ([\d.]+)ms", line)
+    m = re.match(r"round \d: actor ([\d.]+)(ns|µs|ms|s) .*?std Mutex ([\d.]+)(ns|µs|ms|s) .*?tokio Mutex ([\d.]+)(ns|µs|ms|s) ", line)  # Duration Debug: µs below 1 ms
     if m:
-        for k, v in zip(["y18 actor", "y18 std Mutex", "y18 tokio Mutex"], m.groups()):
-            add(k, float(v))
+        g = m.groups()
+        for k, v, u in zip(["y18 actor", "y18 std Mutex", "y18 tokio Mutex"], g[0::2], g[1::2]):
+            add(k, float(v) * {"ns": 1e-6, "µs": 1e-3, "ms": 1.0, "s": 1e3}[u])
     m = re.match(r"(spin_loop|yield_now|blocking recv)\s*: CPU time used while waiting 1 s =\s+([\d.]+) ms, wake-up delay = (.*)", line)
     if m:
         add("y11 cpu " + m.group(1), float(m.group(2)))
@@ -1357,10 +1479,11 @@ for line in txt.splitlines():
         short = {"RwLock<Config>, read guard held": "guard", "RwLock<Arc<Config>>, Arc cloned": "arc", "ArcSwap<Config>, load()": "arcswap"}[m.group(1)]
         add("reads " + short, -float(m.group(2)))  # negated, so "smaller" means "more reads per second"
         add("wait " + short, float(m.group(4)))
-    m = re.match(r"round \d: actor ([\d.]+)ms .*?std Mutex ([\d.]+)ms .*?tokio Mutex ([\d.]+)ms", line)
+    m = re.match(r"round \d: actor ([\d.]+)(ns|µs|ms|s) .*?std Mutex ([\d.]+)(ns|µs|ms|s) .*?tokio Mutex ([\d.]+)(ns|µs|ms|s) ", line)  # Duration Debug: µs below 1 ms
     if m:
-        for k, v in zip(["actor", "std mutex", "tokio mutex"], m.groups()):
-            add(k, float(v))
+        g = m.groups()
+        for k, v, u in zip(["actor", "std mutex", "tokio mutex"], g[0::2], g[1::2]):
+            add(k, float(v) * {"ns": 1e-6, "µs": 1e-3, "ms": 1.0, "s": 1e3}[u])
 
 PAIRS = [
     ("local", "atomic"), ("padded", "adjacent"), ("atomic", "mutex"),
@@ -1446,6 +1569,657 @@ std mutex better than actor: 9 of 9 rounds
 ```
 </details>
 
+<details><summary>Output of the timing programs, x86-64 quiet pass (`run_quiet_pass.ps1`; the first and last line of each file are the script's own load lines)</summary>
+
+```text
+######## out_sync_time.txt (pass 1)
+2026-12-02 17:07:32 +07:00 VM load averages: 0.02 0.79 2.80; Windows CPU (10 s average): 11.2%
+=== y11_spin_vs_block
+spin_loop     : CPU time used while waiting 1 s = 990.0 ms, wake-up delay = 1.2µs
+yield_now     : CPU time used while waiting 1 s = 1000.0 ms, wake-up delay = 1.3µs
+blocking recv : CPU time used while waiting 1 s =   0.0 ms, wake-up delay = 65.204µs
+=== y06_counters
+load average at start: 0.16 0.77 2.75
+size_of AtomicU64 = 8, CachePadded<AtomicU64> = 128
+round 1: Mutex<u64> 2207.9 ms | AtomicU64 shared 709.5 ms | local + 1 merge 10.0 ms | per-thread atomics adjacent 582.2 ms | per-thread atomics CachePadded 43.0 ms
+round 2: Mutex<u64> 2303.5 ms | AtomicU64 shared 741.6 ms | local + 1 merge 9.6 ms | per-thread atomics adjacent 549.4 ms | per-thread atomics CachePadded 42.8 ms
+round 3: Mutex<u64> 2347.2 ms | AtomicU64 shared 720.2 ms | local + 1 merge 10.2 ms | per-thread atomics adjacent 538.5 ms | per-thread atomics CachePadded 47.5 ms
+load average at end: 1.37 1.01 2.81
+=== y07_lock_kinds
+load average at start: 1.37 1.01 2.81
+round 1 short (1 lookup, 8 x 1000000): std Mutex 800.7 ms | std RwLock 809.9 ms | parking_lot Mutex 603.5 ms | parking_lot RwLock 905.8 ms
+round 1 long (sum of 1024 values, 8 x 5000): std Mutex 104.3 ms | std RwLock 11.1 ms | parking_lot Mutex 102.8 ms | parking_lot RwLock 9.7 ms
+round 2 short (1 lookup, 8 x 1000000): std Mutex 822.9 ms | std RwLock 805.6 ms | parking_lot Mutex 557.7 ms | parking_lot RwLock 912.1 ms
+round 2 long (sum of 1024 values, 8 x 5000): std Mutex 108.2 ms | std RwLock 10.3 ms | parking_lot Mutex 99.0 ms | parking_lot RwLock 9.4 ms
+round 3 short (1 lookup, 8 x 1000000): std Mutex 826.5 ms | std RwLock 809.0 ms | parking_lot Mutex 565.0 ms | parking_lot RwLock 933.5 ms
+round 3 long (sum of 1024 values, 8 x 5000): std Mutex 106.3 ms | std RwLock 11.5 ms | parking_lot Mutex 100.5 ms | parking_lot RwLock 9.7 ms
+load average at end: 2.39 1.24 2.86
+=== y08_sharded_map
+load average at start: 2.39 1.24 2.86
+round 1: one Mutex<HashMap> 1016.5 ms | 64 x Mutex<HashMap> 105.2 ms | DashMap (default shards) 90.7 ms
+round 2: one Mutex<HashMap> 1059.0 ms | 64 x Mutex<HashMap> 117.2 ms | DashMap (default shards) 84.5 ms
+round 3: one Mutex<HashMap> 1039.6 ms | 64 x Mutex<HashMap> 104.7 ms | DashMap (default shards) 86.8 ms
+load average at end: 2.84 1.35 2.89
+=== y02_worker_pool
+load average at start: 2.84 1.35 2.89
+round 1 Arc<Mutex<Receiver>>  : 158.3 ms  jobs per worker [129111, 119574, 127045, 126686, 123910, 125830, 119092, 128752]
+round 1 crossbeam unbounded    : 98.4 ms  jobs per worker [53497, 68023, 294595, 215992, 60794, 139562, 69487, 98050]
+round 2 Arc<Mutex<Receiver>>  : 134.2 ms  jobs per worker [127657, 117616, 127889, 141098, 124682, 125371, 119463, 116224]
+round 2 crossbeam unbounded    : 96.1 ms  jobs per worker [191391, 209334, 81427, 107513, 96703, 110238, 117311, 86083]
+round 3 Arc<Mutex<Receiver>>  : 142.9 ms  jobs per worker [122285, 116622, 127924, 118871, 134207, 125355, 124682, 130054]
+round 3 crossbeam unbounded    : 95.6 ms  jobs per worker [80335, 79918, 88856, 202531, 64123, 155353, 173621, 155263]
+load average at end: 2.84 1.35 2.89
+=== y10_rayon
+rayon::current_num_threads() = 8, available_parallelism = 8
+load average at start: 2.84 1.35 2.89
+round 1: sequential 201.3 ms | rayon par_iter 37.9 ms | thread::scope 8 chunks 51.4 ms
+round 2: sequential 203.4 ms | rayon par_iter 35.8 ms | thread::scope 8 chunks 58.1 ms
+round 3: sequential 198.2 ms | rayon par_iter 38.5 ms | thread::scope 8 chunks 43.4 ms
+load average at end: 2.84 1.35 2.89
+=== y05_config_reload
+load average at start: 2.84 1.35 2.89
+round 1
+RwLock<Config>, read guard held    reads/s =   1502708  updates = 1601  slowest writer wait =    0.162 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1427885  updates = 1822  slowest writer wait =    0.042 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1464655  updates = 1817  slowest writer wait =    0.065 ms  inconsistent reads = 0
+round 2
+RwLock<Config>, read guard held    reads/s =   1429890  updates = 1597  slowest writer wait =    0.149 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1426866  updates = 1820  slowest writer wait =    0.075 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1480962  updates = 1815  slowest writer wait =    0.006 ms  inconsistent reads = 0
+round 3
+RwLock<Config>, read guard held    reads/s =   1522330  updates = 1609  slowest writer wait =    0.145 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1394087  updates = 1817  slowest writer wait =    0.055 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1455588  updates = 1815  slowest writer wait =    0.090 ms  inconsistent reads = 0
+load average at end: 3.44 1.59 2.94
+=== y18_actor
+round 1: actor 46.184863ms (total 100000) | std Mutex 14.95126ms (total 100000) | tokio Mutex 41.910389ms (total 100000)
+round 2: actor 44.302943ms (total 100000) | std Mutex 13.989397ms (total 100000) | tokio Mutex 42.635136ms (total 100000)
+round 3: actor 46.415678ms (total 100000) | std Mutex 16.125935ms (total 100000) | tokio Mutex 52.327457ms (total 100000)
+2026-12-02 17:08:22 +07:00 VM load averages: 3.44 1.59 2.94 (pass took 51 s)
+######## out_sync_repeat.txt (passes 2 and 3)
+2026-12-02 17:09:16 +07:00 VM load averages: 1.81 1.40 2.81; Windows CPU (10 s average): 7.8%
+=== pass 2 y06_counters
+load average at start: 1.41 1.33 2.77
+size_of AtomicU64 = 8, CachePadded<AtomicU64> = 128
+round 1: Mutex<u64> 2302.9 ms | AtomicU64 shared 787.5 ms | local + 1 merge 14.6 ms | per-thread atomics adjacent 572.8 ms | per-thread atomics CachePadded 42.8 ms
+round 2: Mutex<u64> 2386.3 ms | AtomicU64 shared 781.3 ms | local + 1 merge 10.1 ms | per-thread atomics adjacent 583.8 ms | per-thread atomics CachePadded 45.2 ms
+round 3: Mutex<u64> 2384.7 ms | AtomicU64 shared 795.9 ms | local + 1 merge 10.7 ms | per-thread atomics adjacent 590.0 ms | per-thread atomics CachePadded 45.0 ms
+load average at end: 2.34 1.53 2.82
+=== pass 2 y07_lock_kinds
+load average at start: 2.34 1.53 2.82
+round 1 short (1 lookup, 8 x 1000000): std Mutex 838.4 ms | std RwLock 953.6 ms | parking_lot Mutex 545.6 ms | parking_lot RwLock 892.8 ms
+round 1 long (sum of 1024 values, 8 x 5000): std Mutex 104.8 ms | std RwLock 10.9 ms | parking_lot Mutex 100.0 ms | parking_lot RwLock 8.3 ms
+round 2 short (1 lookup, 8 x 1000000): std Mutex 837.1 ms | std RwLock 947.7 ms | parking_lot Mutex 542.8 ms | parking_lot RwLock 899.7 ms
+round 2 long (sum of 1024 values, 8 x 5000): std Mutex 108.3 ms | std RwLock 11.4 ms | parking_lot Mutex 104.9 ms | parking_lot RwLock 8.9 ms
+round 3 short (1 lookup, 8 x 1000000): std Mutex 849.9 ms | std RwLock 964.6 ms | parking_lot Mutex 543.1 ms | parking_lot RwLock 909.4 ms
+round 3 long (sum of 1024 values, 8 x 5000): std Mutex 106.2 ms | std RwLock 9.7 ms | parking_lot Mutex 104.6 ms | parking_lot RwLock 9.5 ms
+load average at end: 3.14 1.73 2.87
+=== pass 2 y08_sharded_map
+load average at start: 3.14 1.73 2.87
+round 1: one Mutex<HashMap> 1074.5 ms | 64 x Mutex<HashMap> 110.5 ms | DashMap (default shards) 85.6 ms
+round 2: one Mutex<HashMap> 1053.2 ms | 64 x Mutex<HashMap> 108.0 ms | DashMap (default shards) 87.3 ms
+round 3: one Mutex<HashMap> 1151.3 ms | 64 x Mutex<HashMap> 117.7 ms | DashMap (default shards) 85.6 ms
+load average at end: 3.53 1.84 2.90
+=== pass 2 y02_worker_pool
+load average at start: 3.53 1.84 2.90
+round 1 Arc<Mutex<Receiver>>  : 163.0 ms  jobs per worker [126439, 114494, 128402, 118348, 115518, 127799, 133167, 135833]
+round 1 crossbeam unbounded    : 105.1 ms  jobs per worker [124576, 131048, 193415, 115211, 69740, 121715, 87932, 156363]
+round 2 Arc<Mutex<Receiver>>  : 150.8 ms  jobs per worker [127112, 116822, 124428, 121578, 124421, 127524, 128107, 130008]
+round 2 crossbeam unbounded    : 98.2 ms  jobs per worker [182204, 114948, 107345, 170733, 68595, 154966, 48683, 152526]
+round 3 Arc<Mutex<Receiver>>  : 148.8 ms  jobs per worker [131639, 125594, 123973, 125300, 122464, 121094, 117859, 132077]
+round 3 crossbeam unbounded    : 106.9 ms  jobs per worker [150657, 159348, 114439, 120053, 89909, 64460, 123661, 177473]
+load average at end: 3.53 1.84 2.90
+=== pass 2 y10_rayon
+rayon::current_num_threads() = 8, available_parallelism = 8
+load average at start: 3.53 1.84 2.90
+round 1: sequential 209.9 ms | rayon par_iter 39.4 ms | thread::scope 8 chunks 55.6 ms
+round 2: sequential 210.4 ms | rayon par_iter 39.5 ms | thread::scope 8 chunks 59.9 ms
+round 3: sequential 202.2 ms | rayon par_iter 37.4 ms | thread::scope 8 chunks 55.0 ms
+load average at end: 3.53 1.84 2.90
+=== pass 2 y05_config_reload
+load average at start: 3.53 1.84 2.90
+round 1
+RwLock<Config>, read guard held    reads/s =   1519654  updates = 1604  slowest writer wait =    0.179 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1415072  updates = 1816  slowest writer wait =    0.097 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1389190  updates = 1816  slowest writer wait =    0.042 ms  inconsistent reads = 0
+round 2
+RwLock<Config>, read guard held    reads/s =   1509481  updates = 1600  slowest writer wait =    0.134 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1459474  updates = 1817  slowest writer wait =    0.053 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1447354  updates = 1814  slowest writer wait =    0.017 ms  inconsistent reads = 0
+round 3
+RwLock<Config>, read guard held    reads/s =   1327302  updates = 1580  slowest writer wait =    0.235 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1388290  updates = 1815  slowest writer wait =    0.054 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1438100  updates = 1816  slowest writer wait =    0.040 ms  inconsistent reads = 0
+load average at end: 4.23 2.11 2.97
+=== pass 2 y18_actor
+round 1: actor 46.668869ms (total 100000) | std Mutex 12.134142ms (total 100000) | tokio Mutex 52.215562ms (total 100000)
+round 2: actor 45.270195ms (total 100000) | std Mutex 13.873234ms (total 100000) | tokio Mutex 47.140094ms (total 100000)
+round 3: actor 44.660062ms (total 100000) | std Mutex 12.639769ms (total 100000) | tokio Mutex 49.697029ms (total 100000)
+=== pass 2 y11_spin_vs_block
+spin_loop     : CPU time used while waiting 1 s = 990.0 ms, wake-up delay = 900ns
+yield_now     : CPU time used while waiting 1 s = 1010.0 ms, wake-up delay = 1.7µs
+blocking recv : CPU time used while waiting 1 s =   0.0 ms, wake-up delay = 73.104µs
+=== pass 3 y06_counters
+load average at start: 4.23 2.11 2.97
+size_of AtomicU64 = 8, CachePadded<AtomicU64> = 128
+round 1: Mutex<u64> 2436.4 ms | AtomicU64 shared 860.0 ms | local + 1 merge 10.2 ms | per-thread atomics adjacent 550.4 ms | per-thread atomics CachePadded 50.1 ms
+round 2: Mutex<u64> 2527.7 ms | AtomicU64 shared 895.8 ms | local + 1 merge 10.4 ms | per-thread atomics adjacent 541.2 ms | per-thread atomics CachePadded 47.1 ms
+round 3: Mutex<u64> 2499.6 ms | AtomicU64 shared 861.1 ms | local + 1 merge 10.3 ms | per-thread atomics adjacent 556.7 ms | per-thread atomics CachePadded 48.2 ms
+load average at end: 5.07 2.40 3.05
+=== pass 3 y07_lock_kinds
+load average at start: 5.07 2.40 3.05
+round 1 short (1 lookup, 8 x 1000000): std Mutex 903.0 ms | std RwLock 822.3 ms | parking_lot Mutex 571.2 ms | parking_lot RwLock 932.7 ms
+round 1 long (sum of 1024 values, 8 x 5000): std Mutex 107.6 ms | std RwLock 11.1 ms | parking_lot Mutex 108.7 ms | parking_lot RwLock 10.1 ms
+round 2 short (1 lookup, 8 x 1000000): std Mutex 860.5 ms | std RwLock 811.3 ms | parking_lot Mutex 632.2 ms | parking_lot RwLock 938.4 ms
+round 2 long (sum of 1024 values, 8 x 5000): std Mutex 118.9 ms | std RwLock 11.4 ms | parking_lot Mutex 108.7 ms | parking_lot RwLock 9.8 ms
+round 3 short (1 lookup, 8 x 1000000): std Mutex 948.2 ms | std RwLock 809.0 ms | parking_lot Mutex 661.9 ms | parking_lot RwLock 965.0 ms
+round 3 long (sum of 1024 values, 8 x 5000): std Mutex 128.3 ms | std RwLock 13.8 ms | parking_lot Mutex 115.4 ms | parking_lot RwLock 10.0 ms
+load average at end: 5.44 2.56 3.10
+=== pass 3 y08_sharded_map
+load average at start: 5.44 2.56 3.10
+round 1: one Mutex<HashMap> 1244.1 ms | 64 x Mutex<HashMap> 160.4 ms | DashMap (default shards) 109.5 ms
+round 2: one Mutex<HashMap> 1248.2 ms | 64 x Mutex<HashMap> 110.0 ms | DashMap (default shards) 90.4 ms
+round 3: one Mutex<HashMap> 1162.0 ms | 64 x Mutex<HashMap> 124.5 ms | DashMap (default shards) 90.9 ms
+load average at end: 5.56 2.64 3.12
+=== pass 3 y02_worker_pool
+load average at start: 5.56 2.64 3.12
+round 1 Arc<Mutex<Receiver>>  : 148.3 ms  jobs per worker [121272, 120991, 124903, 122200, 120747, 123896, 132290, 133701]
+round 1 crossbeam unbounded    : 105.6 ms  jobs per worker [198457, 163350, 136665, 121890, 104718, 112946, 126434, 35540]
+round 2 Arc<Mutex<Receiver>>  : 152.1 ms  jobs per worker [128457, 125900, 123523, 130956, 132060, 116102, 120060, 122942]
+round 2 crossbeam unbounded    : 106.4 ms  jobs per worker [239882, 135772, 49762, 61349, 49383, 231834, 134123, 97895]
+round 3 Arc<Mutex<Receiver>>  : 147.2 ms  jobs per worker [123827, 136411, 126091, 120291, 124883, 123742, 120074, 124681]
+round 3 crossbeam unbounded    : 110.3 ms  jobs per worker [100796, 109339, 240854, 71923, 116183, 128800, 143054, 89051]
+load average at end: 5.56 2.64 3.12
+=== pass 3 y10_rayon
+rayon::current_num_threads() = 8, available_parallelism = 8
+load average at start: 5.56 2.64 3.12
+round 1: sequential 213.1 ms | rayon par_iter 38.7 ms | thread::scope 8 chunks 55.3 ms
+round 2: sequential 203.2 ms | rayon par_iter 38.2 ms | thread::scope 8 chunks 52.2 ms
+round 3: sequential 206.2 ms | rayon par_iter 38.5 ms | thread::scope 8 chunks 59.3 ms
+load average at end: 5.56 2.64 3.12
+=== pass 3 y05_config_reload
+load average at start: 5.56 2.64 3.12
+round 1
+RwLock<Config>, read guard held    reads/s =   1472347  updates = 1593  slowest writer wait =    0.162 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1335786  updates = 1814  slowest writer wait =    0.092 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1314801  updates = 1812  slowest writer wait =    0.068 ms  inconsistent reads = 0
+round 2
+RwLock<Config>, read guard held    reads/s =   1334589  updates = 1581  slowest writer wait =    0.172 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1326824  updates = 1813  slowest writer wait =    0.081 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1313261  updates = 1807  slowest writer wait =    0.042 ms  inconsistent reads = 0
+round 3
+RwLock<Config>, read guard held    reads/s =   1324291  updates = 1574  slowest writer wait =    0.228 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1355449  updates = 1813  slowest writer wait =    0.098 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1383036  updates = 1812  slowest writer wait =    0.059 ms  inconsistent reads = 0
+load average at end: 5.69 2.86 3.18
+=== pass 3 y18_actor
+round 1: actor 44.949182ms (total 100000) | std Mutex 14.011574ms (total 100000) | tokio Mutex 42.601453ms (total 100000)
+round 2: actor 45.81913ms (total 100000) | std Mutex 14.719613ms (total 100000) | tokio Mutex 51.116423ms (total 100000)
+round 3: actor 45.306002ms (total 100000) | std Mutex 14.922524ms (total 100000) | tokio Mutex 46.100945ms (total 100000)
+=== pass 3 y11_spin_vs_block
+spin_loop     : CPU time used while waiting 1 s = 990.0 ms, wake-up delay = 1.9µs
+yield_now     : CPU time used while waiting 1 s = 1000.0 ms, wake-up delay = 1.7µs
+blocking recv : CPU time used while waiting 1 s =   0.0 ms, wake-up delay = 66.404µs
+2026-12-02 17:10:55 +07:00 VM load averages: 5.69 2.86 3.18 (pass took 99 s)
+```
+
+`aggregate.py` and `paired_wins.py` on these two files:
+
+```text
+y11 cpu spin_loop                                n=3 min=990.0 median=990.0 max=990.0
+y11 cpu yield_now                                n=3 min=1000.0 median=1000.0 max=1010.0
+y11 cpu blocking recv                            n=3 min=0.0 median=0.0 max=0.0
+y06 Mutex<u64>                                   n=9 min=2207.9 median=2384.7 max=2527.7
+y06 AtomicU64 shared                             n=9 min=709.5 median=787.5 max=895.8
+y06 local+merge                                  n=9 min=9.6 median=10.2 max=14.6
+y06 adjacent                                     n=9 min=538.5 median=556.7 max=590.0
+y06 CachePadded                                  n=9 min=42.8 median=45.2 max=50.1
+y07 short std Mutex                              n=9 min=800.7 median=838.4 max=948.2
+y07 short std RwLock                             n=9 min=805.6 median=811.3 max=964.6
+y07 short parking_lot Mutex                      n=9 min=542.8 median=565.0 max=661.9
+y07 short parking_lot RwLock                     n=9 min=892.8 median=912.1 max=965.0
+y07 long std Mutex                               n=9 min=104.3 median=107.6 max=128.3
+y07 long std RwLock                              n=9 min=9.7 median=11.1 max=13.8
+y07 long parking_lot Mutex                       n=9 min=99.0 median=104.6 max=115.4
+y07 long parking_lot RwLock                      n=9 min=8.3 median=9.7 max=10.1
+y08 one Mutex                                    n=9 min=1016.5 median=1074.5 max=1248.2
+y08 64 shards                                    n=9 min=104.7 median=110.5 max=160.4
+y08 DashMap                                      n=9 min=84.5 median=87.3 max=109.5
+y02 Arc<Mutex<Receiver>>                         n=9 min=134.2 median=148.8 max=163.0
+y02 crossbeam unbounded                          n=9 min=95.6 median=105.1 max=110.3
+y10 sequential                                   n=9 min=198.2 median=203.4 max=213.1
+y10 rayon                                        n=9 min=35.8 median=38.5 max=39.5
+y10 scope                                        n=9 min=43.4 median=55.3 max=59.9
+y05 reads/s RwLock<Config>, read guard held      n=9 min=1324291.0 median=1472347.0 max=1522330.0
+y05 updates RwLock<Config>, read guard held      n=9 min=1574.0 median=1597.0 max=1609.0
+y05 maxwait RwLock<Config>, read guard held      n=9 min=0.1 median=0.2 max=0.2
+y05 bad RwLock<Config>, read guard held          n=9 min=0.0 median=0.0 max=0.0
+y05 reads/s RwLock<Arc<Config>>, Arc cloned      n=9 min=1326824.0 median=1394087.0 max=1459474.0
+y05 updates RwLock<Arc<Config>>, Arc cloned      n=9 min=1813.0 median=1816.0 max=1822.0
+y05 maxwait RwLock<Arc<Config>>, Arc cloned      n=9 min=0.0 median=0.1 max=0.1
+y05 bad RwLock<Arc<Config>>, Arc cloned          n=9 min=0.0 median=0.0 max=0.0
+y05 reads/s ArcSwap<Config>, load()              n=9 min=1313261.0 median=1438100.0 max=1480962.0
+y05 updates ArcSwap<Config>, load()              n=9 min=1807.0 median=1815.0 max=1817.0
+y05 maxwait ArcSwap<Config>, load()              n=9 min=0.0 median=0.0 max=0.1
+y05 bad ArcSwap<Config>, load()                  n=9 min=0.0 median=0.0 max=0.0
+y18 actor                                        n=9 min=44.3 median=45.3 max=46.7
+y18 std Mutex                                    n=9 min=12.1 median=14.0 max=16.1
+y18 tokio Mutex                                  n=9 min=41.9 median=47.1 max=52.3
+y11 delays: ['spin_loop 1.2µs', 'yield_now 1.3µs', 'blocking recv 65.204µs', 'spin_loop 900ns', 'yield_now 1.7µs', 'blocking recv 73.104µs', 'spin_loop 1.9µs', 'blocking recv 66.404µs']
+```
+
+```text
+local better than atomic: 9 of 9 rounds
+padded better than adjacent: 9 of 9 rounds
+atomic better than mutex: 9 of 9 rounds
+short std Mutex better than short std RwLock: 4 of 9 rounds
+short parking_lot Mutex better than short std Mutex: 9 of 9 rounds
+short parking_lot Mutex better than short parking_lot RwLock: 9 of 9 rounds
+long std RwLock better than long std Mutex: 9 of 9 rounds
+long parking_lot RwLock better than long parking_lot Mutex: 9 of 9 rounds
+64 shards better than one lock: 9 of 9 rounds
+dashmap better than one lock: 9 of 9 rounds
+dashmap better than 64 shards: 9 of 9 rounds
+crossbeam unbounded better than Arc<Mutex<Receiver>>: 9 of 9 rounds
+rayon better than sequential: 9 of 9 rounds
+scope better than sequential: 9 of 9 rounds
+rayon better than scope: 9 of 9 rounds
+wait arc better than wait guard: 9 of 9 rounds
+wait arcswap better than wait guard: 9 of 9 rounds
+reads arcswap better than reads guard: 3 of 9 rounds
+reads arcswap better than reads arc: 5 of 9 rounds
+std mutex better than tokio mutex: 9 of 9 rounds
+tokio mutex better than actor: 3 of 9 rounds
+std mutex better than actor: 9 of 9 rounds
+```
+</details>
+
+<details><summary>Windows 11 x64 native quiet pass: changed files, script and output (`native/sync/run_wave_b_native.ps1`)</summary>
+
+The native copy, `native/sync/`, holds the `synclab` sources above unchanged except `src/lib.rs`, and the two parsers with two changed lines each: `open("out_sync_time.txt", encoding="utf-8")` and `open("out_sync_repeat.txt", encoding="utf-8")` in place of the plain `open(...)`, and `thread::scope \d+ chunks` in place of `thread::scope 8 chunks` in the `y10` pattern. The pass ran as `pwsh -NoProfile -File run_wave_b_native.ps1`, with the binaries built beforehand by the script's own `cargo build --locked` (a smoke run on tiny counts).
+
+`native/sync/src/lib.rs`:
+```rust
+//! Helpers shared by the synchronization lab binaries.
+//! Native Windows copy: the Linux versions read /proc, which Windows does not have, so each helper also has a
+//! Windows version (GetProcessTimes, K32GetProcessMemoryInfo; Windows has no load average). The Linux code is unchanged.
+use std::time::Duration;
+
+/// CPU time (user + system) used so far by this process, from /proc/self/stat (10 ms ticks).
+#[cfg(not(windows))]
+pub fn cpu_time() -> Duration {
+    let s = std::fs::read_to_string("/proc/self/stat").unwrap();
+    let f: Vec<&str> = s.rsplit(')').next().unwrap().split_whitespace().collect();
+    let ticks: u64 = f[11].parse::<u64>().unwrap() + f[12].parse::<u64>().unwrap();
+    Duration::from_millis(ticks * 10)
+}
+
+/// Peak resident memory of this process (VmHWM) in KiB.
+#[cfg(not(windows))]
+pub fn peak_rss_kib() -> u64 {
+    let s = std::fs::read_to_string("/proc/self/status").unwrap();
+    s.lines().find(|l| l.starts_with("VmHWM:")).unwrap().split_whitespace().nth(1).unwrap().parse().unwrap()
+}
+
+/// The three load averages, as printed by /proc/loadavg.
+#[cfg(not(windows))]
+pub fn load_avg() -> String {
+    let s = std::fs::read_to_string("/proc/loadavg").unwrap();
+    s.split_whitespace().take(3).collect::<Vec<_>>().join(" ")
+}
+
+#[cfg(windows)]
+mod win {
+    use std::ffi::c_void;
+    #[repr(C)]
+    #[derive(Default)]
+    pub struct FileTime { pub low: u32, pub high: u32 }
+    #[repr(C)]
+    #[derive(Default)]
+    pub struct MemCounters { pub cb: u32, pub page_fault_count: u32, pub peak_working_set: usize, pub working_set: usize, pub quota_peak_paged: usize, pub quota_paged: usize, pub quota_peak_nonpaged: usize, pub quota_nonpaged: usize, pub pagefile_usage: usize, pub peak_pagefile_usage: usize }
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        pub fn GetCurrentProcess() -> *mut c_void;
+        pub fn GetProcessTimes(p: *mut c_void, creation: *mut FileTime, exit: *mut FileTime, kernel: *mut FileTime, user: *mut FileTime) -> i32;
+        pub fn K32GetProcessMemoryInfo(p: *mut c_void, counters: *mut MemCounters, cb: u32) -> i32;
+    }
+    pub fn ticks(t: &FileTime) -> u64 { ((t.high as u64) << 32) | t.low as u64 } // 100 ns units
+}
+
+/// CPU time (user + kernel) used so far by this process, from GetProcessTimes (100 ns units).
+#[cfg(windows)]
+pub fn cpu_time() -> Duration {
+    let (mut c, mut e, mut k, mut u) = Default::default();
+    let ok = unsafe { win::GetProcessTimes(win::GetCurrentProcess(), &mut c, &mut e, &mut k, &mut u) };
+    assert!(ok != 0, "GetProcessTimes: {}", std::io::Error::last_os_error());
+    Duration::from_nanos((win::ticks(&k) + win::ticks(&u)) * 100)
+}
+
+/// Peak working set of this process in KiB, from K32GetProcessMemoryInfo (the nearest counterpart of VmHWM).
+#[cfg(windows)]
+pub fn peak_rss_kib() -> u64 {
+    let mut m = win::MemCounters { cb: std::mem::size_of::<win::MemCounters>() as u32, ..Default::default() };
+    let ok = unsafe { win::K32GetProcessMemoryInfo(win::GetCurrentProcess(), &mut m, m.cb) };
+    assert!(ok != 0, "K32GetProcessMemoryInfo: {}", std::io::Error::last_os_error());
+    (m.peak_working_set / 1024) as u64
+}
+
+/// Windows has no load average; the wave-B script records the Windows CPU use before and after each pass instead.
+#[cfg(windows)]
+pub fn load_avg() -> String { "n/a (Windows has no load average)".to_string() }
+
+/// Formats a duration in milliseconds with one decimal.
+pub fn ms(d: Duration) -> String { format!("{:.1} ms", d.as_secs_f64() * 1000.0) }
+```
+`native/sync/run_wave_b_native.ps1`:
+```powershell
+# T-79 wave B, natively on Windows: the passes of run_sync_time.sh (pass 1) and run_sync_repeat.sh (passes 2 and 3)
+# of synchronization-patterns-deep-dive.md §4.2, run as Windows MSVC binaries, then aggregate.py and paired_wins.py.
+# Differences from the Docker run (sync/run_quiet_pass.ps1):
+# - binaries built with cargo +1.100.0 for x86_64-pc-windows-msvc, from the same Cargo.lock (--locked);
+# - lib.rs has Windows versions of its /proc helpers (GetProcessTimes for y11's CPU time; no load average);
+# - no CPU limit: the programs that fix their thread count use 8 threads as before, but rayon and y10's
+#   thread::scope use available_parallelism, 12 here (it ignores affinity masks on Windows, so a mask would not give 8);
+# - the parsers accept any chunk count ("thread::scope \d+ chunks") and open the outputs as UTF-8 (y18 prints µs);
+# - the gate is the Windows CPU use only (averaged over 10 s), since there is no VM.
+# -Smoke runs the same steps on ..\sync-smoke (tiny counts) with no gate, to check that everything runs.
+param([double]$MaxHostCpu = 15, [switch]$Smoke)
+$ErrorActionPreference = 'Stop'
+$dir = if ($Smoke) { Join-Path (Split-Path $PSScriptRoot) 'sync-smoke' } else { $PSScriptRoot }
+$py = Join-Path $env:LOCALAPPDATA 'Programs\python-lab\3.15.2\python.exe'
+$env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)   # read the programs' UTF-8 output (µs) as UTF-8
+function Get-HostCpu {
+  $s = 1..5 | ForEach-Object { (Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'").PercentProcessorTime; Start-Sleep 2 }
+  [math]::Round(($s | Measure-Object -Average).Average, 1)
+}
+function Wait-Quiet {
+  while ($true) {
+    $cpu = Get-HostCpu
+    $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz') Windows CPU (10 s average): $cpu%"
+    if ($Smoke -or $cpu -lt $MaxHostCpu) { return $line }
+    Write-Host "waiting for a quiet machine: $line"; Start-Sleep 30
+  }
+}
+function Invoke-Bin([string]$b) { & (Join-Path $dir "target\release\$b.exe") 2>&1 | ForEach-Object { "$_" } }
+$time = 'y06_counters', 'y07_lock_kinds', 'y08_sharded_map', 'y02_worker_pool', 'y10_rayon', 'y05_config_reload', 'y18_actor'
+function Invoke-Pass([scriptblock]$body, [string]$out) {
+  $head = Wait-Quiet; $t = Get-Date
+  $lines = & $body
+  $tail = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz') Windows CPU (10 s average): $(Get-HostCpu)% (pass took $([int]((Get-Date) - $t).TotalSeconds) s)"
+  @($head) + $lines + @($tail) | Set-Content -Encoding utf8NoBOM (Join-Path $dir $out)
+}
+$start = Get-Date
+Push-Location $dir
+try {
+  $build = cargo +1.100.0 build --release --locked -q 2>&1 | ForEach-Object { "$_" }
+  if ($LASTEXITCODE -ne 0) { $build; throw "cargo build failed" }
+  "$(rustc +1.100.0 -V); $((Get-CimInstance Win32_Processor).Name.Trim()); $([Environment]::ProcessorCount) logical CPUs"
+  Invoke-Pass { '=== y11_spin_vs_block'; Invoke-Bin y11_spin_vs_block; foreach ($b in $time) { "=== $b"; Invoke-Bin $b } } 'out_sync_time.txt'
+  Invoke-Pass { foreach ($pass in 2, 3) { foreach ($b in $time + 'y11_spin_vs_block') { "=== pass $pass $b"; Invoke-Bin $b } } } 'out_sync_repeat.txt'
+  & $py -I -X utf8 aggregate.py | Set-Content -Encoding utf8NoBOM out_aggregate.txt
+  & $py -I -X utf8 paired_wins.py | Set-Content -Encoding utf8NoBOM out_paired_wins.txt
+} finally { Pop-Location }
+"wave B finished in $([int]((Get-Date) - $start).TotalSeconds) s; outputs in $dir (out_sync_time.txt, out_sync_repeat.txt, out_aggregate.txt, out_paired_wins.txt)"
+```
+Output (the first and last line of each file are the script's own CPU lines):
+```text
+######## out_sync_time.txt (pass 1)
+2026-12-03 00:24:24 +07:00 Windows CPU (10 s average): 11.8%
+=== y11_spin_vs_block
+spin_loop     : CPU time used while waiting 1 s = 1015.6 ms, wake-up delay = 900ns
+yield_now     : CPU time used while waiting 1 s = 1000.0 ms, wake-up delay = 600ns
+blocking recv : CPU time used while waiting 1 s =   0.0 ms, wake-up delay = 20.7µs
+=== y06_counters
+load average at start: n/a (Windows has no load average)
+size_of AtomicU64 = 8, CachePadded<AtomicU64> = 128
+round 1: Mutex<u64> 3395.1 ms | AtomicU64 shared 911.6 ms | local + 1 merge 10.3 ms | per-thread atomics adjacent 685.5 ms | per-thread atomics CachePadded 52.0 ms
+round 2: Mutex<u64> 3777.4 ms | AtomicU64 shared 907.5 ms | local + 1 merge 9.4 ms | per-thread atomics adjacent 707.5 ms | per-thread atomics CachePadded 55.2 ms
+round 3: Mutex<u64> 3857.1 ms | AtomicU64 shared 898.5 ms | local + 1 merge 9.6 ms | per-thread atomics adjacent 673.9 ms | per-thread atomics CachePadded 58.3 ms
+load average at end: n/a (Windows has no load average)
+=== y07_lock_kinds
+load average at start: n/a (Windows has no load average)
+round 1 short (1 lookup, 8 x 1000000): std Mutex 1082.1 ms | std RwLock 974.3 ms | parking_lot Mutex 1324.8 ms | parking_lot RwLock 196.2 ms
+round 1 long (sum of 1024 values, 8 x 5000): std Mutex 52.7 ms | std RwLock 10.3 ms | parking_lot Mutex 107.4 ms | parking_lot RwLock 8.9 ms
+round 2 short (1 lookup, 8 x 1000000): std Mutex 1009.7 ms | std RwLock 953.5 ms | parking_lot Mutex 1299.8 ms | parking_lot RwLock 195.0 ms
+round 2 long (sum of 1024 values, 8 x 5000): std Mutex 53.2 ms | std RwLock 10.2 ms | parking_lot Mutex 104.2 ms | parking_lot RwLock 10.5 ms
+round 3 short (1 lookup, 8 x 1000000): std Mutex 974.7 ms | std RwLock 961.1 ms | parking_lot Mutex 1361.4 ms | parking_lot RwLock 205.2 ms
+round 3 long (sum of 1024 values, 8 x 5000): std Mutex 51.5 ms | std RwLock 10.1 ms | parking_lot Mutex 105.9 ms | parking_lot RwLock 10.3 ms
+load average at end: n/a (Windows has no load average)
+=== y08_sharded_map
+load average at start: n/a (Windows has no load average)
+round 1: one Mutex<HashMap> 796.0 ms | 64 x Mutex<HashMap> 88.5 ms | DashMap (default shards) 63.1 ms
+round 2: one Mutex<HashMap> 792.9 ms | 64 x Mutex<HashMap> 88.2 ms | DashMap (default shards) 61.7 ms
+round 3: one Mutex<HashMap> 788.4 ms | 64 x Mutex<HashMap> 88.0 ms | DashMap (default shards) 66.7 ms
+load average at end: n/a (Windows has no load average)
+=== y02_worker_pool
+load average at start: n/a (Windows has no load average)
+round 1 Arc<Mutex<Receiver>>  : 165.8 ms  jobs per worker [126076, 122776, 127322, 126314, 130353, 117675, 133791, 115693]
+round 1 crossbeam unbounded    : 36.6 ms  jobs per worker [89691, 100788, 118877, 40133, 159740, 91820, 54508, 344443]
+round 2 Arc<Mutex<Receiver>>  : 169.0 ms  jobs per worker [127861, 126410, 138595, 119089, 118653, 116637, 118609, 134146]
+round 2 crossbeam unbounded    : 34.8 ms  jobs per worker [77760, 261512, 78745, 87516, 39815, 78485, 85926, 290241]
+round 3 Arc<Mutex<Receiver>>  : 169.6 ms  jobs per worker [125653, 123339, 119027, 120547, 135510, 122520, 126482, 126922]
+round 3 crossbeam unbounded    : 33.3 ms  jobs per worker [126654, 120953, 13207, 60413, 234383, 119426, 47198, 277766]
+load average at end: n/a (Windows has no load average)
+=== y10_rayon
+rayon::current_num_threads() = 12, available_parallelism = 12
+load average at start: n/a (Windows has no load average)
+round 1: sequential 218.3 ms | rayon par_iter 30.8 ms | thread::scope 12 chunks 37.7 ms
+round 2: sequential 226.5 ms | rayon par_iter 31.3 ms | thread::scope 12 chunks 49.7 ms
+round 3: sequential 210.5 ms | rayon par_iter 30.9 ms | thread::scope 12 chunks 41.4 ms
+load average at end: n/a (Windows has no load average)
+=== y05_config_reload
+load average at start: n/a (Windows has no load average)
+round 1
+RwLock<Config>, read guard held    reads/s =   1456360  updates = 1267  slowest writer wait =    0.539 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1316218  updates = 1281  slowest writer wait =    0.017 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1332826  updates = 1280  slowest writer wait =    0.022 ms  inconsistent reads = 0
+round 2
+RwLock<Config>, read guard held    reads/s =   1490420  updates = 1268  slowest writer wait =    0.218 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1332556  updates = 1270  slowest writer wait =    0.010 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1301128  updates = 1279  slowest writer wait =    0.020 ms  inconsistent reads = 0
+round 3
+RwLock<Config>, read guard held    reads/s =   1475048  updates = 1268  slowest writer wait =    0.179 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1304079  updates = 1284  slowest writer wait =    0.012 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1429884  updates = 1279  slowest writer wait =    0.042 ms  inconsistent reads = 0
+load average at end: n/a (Windows has no load average)
+=== y18_actor
+round 1: actor 70.9077ms (total 100000) | std Mutex 13.461ms (total 100000) | tokio Mutex 28.7772ms (total 100000)
+round 2: actor 76.1449ms (total 100000) | std Mutex 13.4277ms (total 100000) | tokio Mutex 28.892ms (total 100000)
+round 3: actor 76.8993ms (total 100000) | std Mutex 14.3678ms (total 100000) | tokio Mutex 30.5184ms (total 100000)
+2026-12-03 00:25:17 +07:00 Windows CPU (10 s average): 6% (pass took 65 s)
+######## out_sync_repeat.txt (passes 2 and 3)
+2026-12-03 00:26:22 +07:00 Windows CPU (10 s average): 14.2%
+=== pass 2 y06_counters
+load average at start: n/a (Windows has no load average)
+size_of AtomicU64 = 8, CachePadded<AtomicU64> = 128
+round 1: Mutex<u64> 3443.8 ms | AtomicU64 shared 719.6 ms | local + 1 merge 8.6 ms | per-thread atomics adjacent 466.5 ms | per-thread atomics CachePadded 48.6 ms
+round 2: Mutex<u64> 3217.9 ms | AtomicU64 shared 737.2 ms | local + 1 merge 8.6 ms | per-thread atomics adjacent 475.3 ms | per-thread atomics CachePadded 46.2 ms
+round 3: Mutex<u64> 3339.5 ms | AtomicU64 shared 791.1 ms | local + 1 merge 8.8 ms | per-thread atomics adjacent 499.2 ms | per-thread atomics CachePadded 48.2 ms
+load average at end: n/a (Windows has no load average)
+=== pass 2 y07_lock_kinds
+load average at start: n/a (Windows has no load average)
+round 1 short (1 lookup, 8 x 1000000): std Mutex 974.5 ms | std RwLock 786.1 ms | parking_lot Mutex 1332.9 ms | parking_lot RwLock 245.7 ms
+round 1 long (sum of 1024 values, 8 x 5000): std Mutex 52.3 ms | std RwLock 10.1 ms | parking_lot Mutex 108.1 ms | parking_lot RwLock 10.1 ms
+round 2 short (1 lookup, 8 x 1000000): std Mutex 993.3 ms | std RwLock 813.7 ms | parking_lot Mutex 1335.0 ms | parking_lot RwLock 243.6 ms
+round 2 long (sum of 1024 values, 8 x 5000): std Mutex 53.6 ms | std RwLock 10.2 ms | parking_lot Mutex 110.8 ms | parking_lot RwLock 10.0 ms
+round 3 short (1 lookup, 8 x 1000000): std Mutex 997.2 ms | std RwLock 808.9 ms | parking_lot Mutex 1330.2 ms | parking_lot RwLock 222.1 ms
+round 3 long (sum of 1024 values, 8 x 5000): std Mutex 48.3 ms | std RwLock 9.8 ms | parking_lot Mutex 98.5 ms | parking_lot RwLock 9.5 ms
+load average at end: n/a (Windows has no load average)
+=== pass 2 y08_sharded_map
+load average at start: n/a (Windows has no load average)
+round 1: one Mutex<HashMap> 850.4 ms | 64 x Mutex<HashMap> 84.5 ms | DashMap (default shards) 62.1 ms
+round 2: one Mutex<HashMap> 852.5 ms | 64 x Mutex<HashMap> 86.0 ms | DashMap (default shards) 59.9 ms
+round 3: one Mutex<HashMap> 848.1 ms | 64 x Mutex<HashMap> 85.6 ms | DashMap (default shards) 61.5 ms
+load average at end: n/a (Windows has no load average)
+=== pass 2 y02_worker_pool
+load average at start: n/a (Windows has no load average)
+round 1 Arc<Mutex<Receiver>>  : 170.6 ms  jobs per worker [119737, 124072, 136298, 125612, 122228, 127342, 120308, 124403]
+round 1 crossbeam unbounded    : 34.5 ms  jobs per worker [78531, 142524, 137404, 134315, 88548, 186303, 161948, 70427]
+round 2 Arc<Mutex<Receiver>>  : 165.0 ms  jobs per worker [115670, 129064, 112249, 132760, 133662, 124879, 122331, 129385]
+round 2 crossbeam unbounded    : 36.1 ms  jobs per worker [151538, 24980, 57217, 49782, 363700, 56778, 211577, 84428]
+round 3 Arc<Mutex<Receiver>>  : 167.2 ms  jobs per worker [118973, 132701, 128287, 121476, 120243, 129652, 125818, 122850]
+round 3 crossbeam unbounded    : 35.1 ms  jobs per worker [187644, 105840, 155401, 145847, 132114, 75015, 22393, 175746]
+load average at end: n/a (Windows has no load average)
+=== pass 2 y10_rayon
+rayon::current_num_threads() = 12, available_parallelism = 12
+load average at start: n/a (Windows has no load average)
+round 1: sequential 209.5 ms | rayon par_iter 30.4 ms | thread::scope 12 chunks 40.0 ms
+round 2: sequential 212.6 ms | rayon par_iter 32.5 ms | thread::scope 12 chunks 47.0 ms
+round 3: sequential 213.8 ms | rayon par_iter 29.2 ms | thread::scope 12 chunks 43.5 ms
+load average at end: n/a (Windows has no load average)
+=== pass 2 y05_config_reload
+load average at start: n/a (Windows has no load average)
+round 1
+RwLock<Config>, read guard held    reads/s =   1464998  updates = 1273  slowest writer wait =    0.294 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1365800  updates = 1278  slowest writer wait =    0.011 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1356600  updates = 1272  slowest writer wait =    0.022 ms  inconsistent reads = 0
+round 2
+RwLock<Config>, read guard held    reads/s =   1693362  updates = 1273  slowest writer wait =    0.139 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1465003  updates = 1281  slowest writer wait =    0.043 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1411295  updates = 1280  slowest writer wait =    0.037 ms  inconsistent reads = 0
+round 3
+RwLock<Config>, read guard held    reads/s =   1648518  updates = 1276  slowest writer wait =    0.283 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1338332  updates = 1279  slowest writer wait =    0.002 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1409961  updates = 1282  slowest writer wait =    0.041 ms  inconsistent reads = 0
+load average at end: n/a (Windows has no load average)
+=== pass 2 y18_actor
+round 1: actor 70.3937ms (total 100000) | std Mutex 12.9893ms (total 100000) | tokio Mutex 28.8512ms (total 100000)
+round 2: actor 74.3893ms (total 100000) | std Mutex 13.7796ms (total 100000) | tokio Mutex 30.3355ms (total 100000)
+round 3: actor 76.7124ms (total 100000) | std Mutex 13.3642ms (total 100000) | tokio Mutex 30.5013ms (total 100000)
+=== pass 2 y11_spin_vs_block
+spin_loop     : CPU time used while waiting 1 s = 1000.0 ms, wake-up delay = 900ns
+yield_now     : CPU time used while waiting 1 s = 1015.6 ms, wake-up delay = 700ns
+blocking recv : CPU time used while waiting 1 s =   0.0 ms, wake-up delay = 45.7µs
+=== pass 3 y06_counters
+load average at start: n/a (Windows has no load average)
+size_of AtomicU64 = 8, CachePadded<AtomicU64> = 128
+round 1: Mutex<u64> 3505.5 ms | AtomicU64 shared 677.0 ms | local + 1 merge 9.5 ms | per-thread atomics adjacent 543.8 ms | per-thread atomics CachePadded 48.2 ms
+round 2: Mutex<u64> 3328.4 ms | AtomicU64 shared 695.9 ms | local + 1 merge 8.7 ms | per-thread atomics adjacent 551.0 ms | per-thread atomics CachePadded 49.5 ms
+round 3: Mutex<u64> 3400.5 ms | AtomicU64 shared 692.8 ms | local + 1 merge 8.8 ms | per-thread atomics adjacent 576.0 ms | per-thread atomics CachePadded 51.4 ms
+load average at end: n/a (Windows has no load average)
+=== pass 3 y07_lock_kinds
+load average at start: n/a (Windows has no load average)
+round 1 short (1 lookup, 8 x 1000000): std Mutex 1053.1 ms | std RwLock 950.7 ms | parking_lot Mutex 1352.2 ms | parking_lot RwLock 349.6 ms
+round 1 long (sum of 1024 values, 8 x 5000): std Mutex 49.1 ms | std RwLock 8.6 ms | parking_lot Mutex 101.6 ms | parking_lot RwLock 9.8 ms
+round 2 short (1 lookup, 8 x 1000000): std Mutex 941.9 ms | std RwLock 949.7 ms | parking_lot Mutex 1349.6 ms | parking_lot RwLock 343.9 ms
+round 2 long (sum of 1024 values, 8 x 5000): std Mutex 51.7 ms | std RwLock 8.9 ms | parking_lot Mutex 98.6 ms | parking_lot RwLock 9.9 ms
+round 3 short (1 lookup, 8 x 1000000): std Mutex 938.0 ms | std RwLock 942.1 ms | parking_lot Mutex 1344.4 ms | parking_lot RwLock 350.7 ms
+round 3 long (sum of 1024 values, 8 x 5000): std Mutex 63.5 ms | std RwLock 11.0 ms | parking_lot Mutex 108.5 ms | parking_lot RwLock 10.3 ms
+load average at end: n/a (Windows has no load average)
+=== pass 3 y08_sharded_map
+load average at start: n/a (Windows has no load average)
+round 1: one Mutex<HashMap> 909.9 ms | 64 x Mutex<HashMap> 89.2 ms | DashMap (default shards) 68.4 ms
+round 2: one Mutex<HashMap> 901.5 ms | 64 x Mutex<HashMap> 88.1 ms | DashMap (default shards) 66.2 ms
+round 3: one Mutex<HashMap> 898.6 ms | 64 x Mutex<HashMap> 89.9 ms | DashMap (default shards) 66.1 ms
+load average at end: n/a (Windows has no load average)
+=== pass 3 y02_worker_pool
+load average at start: n/a (Windows has no load average)
+round 1 Arc<Mutex<Receiver>>  : 175.0 ms  jobs per worker [125705, 124057, 130774, 121555, 123816, 123336, 128505, 122252]
+round 1 crossbeam unbounded    : 36.9 ms  jobs per worker [137137, 177901, 73176, 77482, 35266, 230199, 153547, 115292]
+round 2 Arc<Mutex<Receiver>>  : 181.2 ms  jobs per worker [124840, 129363, 122272, 126522, 128426, 125563, 122429, 120585]
+round 2 crossbeam unbounded    : 38.1 ms  jobs per worker [86052, 165839, 92843, 96471, 146503, 73935, 152787, 185570]
+round 3 Arc<Mutex<Receiver>>  : 169.5 ms  jobs per worker [123556, 120769, 122135, 123469, 130992, 126183, 122142, 130754]
+round 3 crossbeam unbounded    : 38.3 ms  jobs per worker [120137, 175986, 131157, 94009, 134050, 95342, 117242, 132077]
+load average at end: n/a (Windows has no load average)
+=== pass 3 y10_rayon
+rayon::current_num_threads() = 12, available_parallelism = 12
+load average at start: n/a (Windows has no load average)
+round 1: sequential 219.8 ms | rayon par_iter 31.7 ms | thread::scope 12 chunks 49.2 ms
+round 2: sequential 207.0 ms | rayon par_iter 31.0 ms | thread::scope 12 chunks 50.6 ms
+round 3: sequential 216.3 ms | rayon par_iter 30.5 ms | thread::scope 12 chunks 41.1 ms
+load average at end: n/a (Windows has no load average)
+=== pass 3 y05_config_reload
+load average at start: n/a (Windows has no load average)
+round 1
+RwLock<Config>, read guard held    reads/s =   1359573  updates = 1273  slowest writer wait =    0.263 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1369175  updates = 1279  slowest writer wait =    0.011 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1346512  updates = 1261  slowest writer wait =    0.025 ms  inconsistent reads = 0
+round 2
+RwLock<Config>, read guard held    reads/s =   1549084  updates = 1272  slowest writer wait =    0.285 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1304740  updates = 1287  slowest writer wait =    0.035 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1306246  updates = 1284  slowest writer wait =    0.059 ms  inconsistent reads = 0
+round 3
+RwLock<Config>, read guard held    reads/s =   1476136  updates = 1275  slowest writer wait =    0.349 ms  inconsistent reads = 0
+RwLock<Arc<Config>>, Arc cloned    reads/s =   1295147  updates = 1288  slowest writer wait =    0.060 ms  inconsistent reads = 0
+ArcSwap<Config>, load()            reads/s =   1414931  updates = 1279  slowest writer wait =    0.004 ms  inconsistent reads = 0
+load average at end: n/a (Windows has no load average)
+=== pass 3 y18_actor
+round 1: actor 71.821ms (total 100000) | std Mutex 12.6727ms (total 100000) | tokio Mutex 28.266ms (total 100000)
+round 2: actor 72.8497ms (total 100000) | std Mutex 13.0869ms (total 100000) | tokio Mutex 31.2112ms (total 100000)
+round 3: actor 76.9963ms (total 100000) | std Mutex 12.6743ms (total 100000) | tokio Mutex 30.2814ms (total 100000)
+=== pass 3 y11_spin_vs_block
+spin_loop     : CPU time used while waiting 1 s = 1000.0 ms, wake-up delay = 700ns
+yield_now     : CPU time used while waiting 1 s = 984.4 ms, wake-up delay = 600ns
+blocking recv : CPU time used while waiting 1 s =   0.0 ms, wake-up delay = 17.1µs
+2026-12-03 00:28:04 +07:00 Windows CPU (10 s average): 16% (pass took 114 s)
+######## out_aggregate.txt
+y11 cpu spin_loop                                n=3 min=1000.0 median=1000.0 max=1015.6
+y11 cpu yield_now                                n=3 min=984.4 median=1000.0 max=1015.6
+y11 cpu blocking recv                            n=3 min=0.0 median=0.0 max=0.0
+y06 Mutex<u64>                                   n=9 min=3217.9 median=3400.5 max=3857.1
+y06 AtomicU64 shared                             n=9 min=677.0 median=737.2 max=911.6
+y06 local+merge                                  n=9 min=8.6 median=8.8 max=10.3
+y06 adjacent                                     n=9 min=466.5 median=551.0 max=707.5
+y06 CachePadded                                  n=9 min=46.2 median=49.5 max=58.3
+y07 short std Mutex                              n=9 min=938.0 median=993.3 max=1082.1
+y07 short std RwLock                             n=9 min=786.1 median=949.7 max=974.3
+y07 short parking_lot Mutex                      n=9 min=1299.8 median=1335.0 max=1361.4
+y07 short parking_lot RwLock                     n=9 min=195.0 median=243.6 max=350.7
+y07 long std Mutex                               n=9 min=48.3 median=52.3 max=63.5
+y07 long std RwLock                              n=9 min=8.6 median=10.1 max=11.0
+y07 long parking_lot Mutex                       n=9 min=98.5 median=105.9 max=110.8
+y07 long parking_lot RwLock                      n=9 min=8.9 median=10.0 max=10.5
+y08 one Mutex                                    n=9 min=788.4 median=850.4 max=909.9
+y08 64 shards                                    n=9 min=84.5 median=88.1 max=89.9
+y08 DashMap                                      n=9 min=59.9 median=63.1 max=68.4
+y02 Arc<Mutex<Receiver>>                         n=9 min=165.0 median=169.5 max=181.2
+y02 crossbeam unbounded                          n=9 min=33.3 median=36.1 max=38.3
+y10 sequential                                   n=9 min=207.0 median=213.8 max=226.5
+y10 rayon                                        n=9 min=29.2 median=30.9 max=32.5
+y10 scope                                        n=9 min=37.7 median=43.5 max=50.6
+y05 reads/s RwLock<Config>, read guard held      n=9 min=1359573.0 median=1476136.0 max=1693362.0
+y05 updates RwLock<Config>, read guard held      n=9 min=1267.0 median=1273.0 max=1276.0
+y05 maxwait RwLock<Config>, read guard held      n=9 min=0.1 median=0.3 max=0.5
+y05 bad RwLock<Config>, read guard held          n=9 min=0.0 median=0.0 max=0.0
+y05 reads/s RwLock<Arc<Config>>, Arc cloned      n=9 min=1295147.0 median=1332556.0 max=1465003.0
+y05 updates RwLock<Arc<Config>>, Arc cloned      n=9 min=1270.0 median=1281.0 max=1288.0
+y05 maxwait RwLock<Arc<Config>>, Arc cloned      n=9 min=0.0 median=0.0 max=0.1
+y05 bad RwLock<Arc<Config>>, Arc cloned          n=9 min=0.0 median=0.0 max=0.0
+y05 reads/s ArcSwap<Config>, load()              n=9 min=1301128.0 median=1356600.0 max=1429884.0
+y05 updates ArcSwap<Config>, load()              n=9 min=1261.0 median=1279.0 max=1284.0
+y05 maxwait ArcSwap<Config>, load()              n=9 min=0.0 median=0.0 max=0.1
+y05 bad ArcSwap<Config>, load()                  n=9 min=0.0 median=0.0 max=0.0
+y18 actor                                        n=9 min=70.4 median=74.4 max=77.0
+y18 std Mutex                                    n=9 min=12.7 median=13.4 max=14.4
+y18 tokio Mutex                                  n=9 min=28.3 median=30.3 max=31.2
+y11 delays: ['spin_loop 900ns', 'yield_now 600ns', 'blocking recv 20.7µs', 'yield_now 700ns', 'blocking recv 45.7µs', 'spin_loop 700ns', 'blocking recv 17.1µs']
+######## out_paired_wins.txt
+local better than atomic: 9 of 9 rounds
+padded better than adjacent: 9 of 9 rounds
+atomic better than mutex: 9 of 9 rounds
+short std Mutex better than short std RwLock: 2 of 9 rounds
+short parking_lot Mutex better than short std Mutex: 0 of 9 rounds
+short parking_lot Mutex better than short parking_lot RwLock: 0 of 9 rounds
+long std RwLock better than long std Mutex: 9 of 9 rounds
+long parking_lot RwLock better than long parking_lot Mutex: 9 of 9 rounds
+64 shards better than one lock: 9 of 9 rounds
+dashmap better than one lock: 9 of 9 rounds
+dashmap better than 64 shards: 9 of 9 rounds
+crossbeam unbounded better than Arc<Mutex<Receiver>>: 9 of 9 rounds
+rayon better than sequential: 9 of 9 rounds
+scope better than sequential: 9 of 9 rounds
+rayon better than scope: 9 of 9 rounds
+wait arc better than wait guard: 9 of 9 rounds
+wait arcswap better than wait guard: 9 of 9 rounds
+reads arcswap better than reads guard: 0 of 9 rounds
+reads arcswap better than reads arc: 5 of 9 rounds
+std mutex better than tokio mutex: 9 of 9 rounds
+tokio mutex better than actor: 9 of 9 rounds
+std mutex better than actor: 9 of 9 rounds
+```
+</details>
+
 ## 5. Reference & invariants
 
 | Shape | First choice | When to move off it | Std only | Evidence |
@@ -1454,7 +2228,7 @@ std mutex better than actor: 9 of 9 rounds
 | Hand-off, many consumers | crossbeam `bounded(n)` | `std::sync::mpmc` once it is stable | no (std mpmc is nightly) | ✅[^mpmc] ✅[^crossbeam] |
 | Phases | `Barrier` | — | yes | ✅[^barrier] |
 | Custom blocking queue (peek, priority) | `Mutex` + two `Condvar`s + `wait_while` | A channel already fits | yes | ✅[^condvar] |
-| Read-mostly value, replaced whole | `RwLock<Arc<T>>`, cloned out | `ArcSwap` when reads dominate: on a lightly loaded machine it read 1.25 to 1.63 times faster (noise under the lab's load), and no writer-wait difference beyond noise was measured | yes / no | ✅[^lab] ✅[^rerun] ✅[^arcswap] |
+| Read-mostly value, replaced whole | `RwLock<Arc<T>>`, cloned out | `ArcSwap` when reads dominate: on a lightly loaded machine it read 1.25 to 1.63 times faster (noise under the lab's load), and no writer-wait difference beyond noise was measured; on the x86-64 quiet pass it read no faster (noise) and its slowest writer wait was lower than the read guard's in 9 of 9 rounds, all below 0.25 ms | yes / no | ✅[^lab] ✅[^rerun] ✅[^x64] ✅[^arcswap] |
 | Counters | Per-thread value, merged once | A shared `AtomicU64` when a live total is needed | yes | ✅[^lab] |
 | Per-thread slots in one array | `CachePadded` each slot | — | no (pad by hand with `#[repr(align(128))]`) | ✅[^cachepadded] |
 | Map under write contention | Shard by key, or `DashMap` | One `Mutex<HashMap>` when contention is low | yes / no | ✅[^lab] ✅[^dashmap] |
@@ -1472,25 +2246,27 @@ std mutex better than actor: 9 of 9 rounds
 | Belief | What the runs and sources show | Evidence |
 |---|---|---|
 | "parking_lot locks are fair, or eventually fair" | True up to 0.12.x, which forced a fair unlock on average every 0.5 ms; 0.13.0 removed that automatic eventual fairness, so parking_lot 0.13 unlocks unfairly by default and fairness needs `unlock_fair` | ✅[^pl-mutex-012] ✅[^pl-changelog] ✅[^pl-mutex] |
-| "parking_lot is much faster than std" | Under the lab's load the one-lookup benchmark was noise: parking_lot won 6 of 9 rounds (medians 227.6 against 269.7 ms); in a re-run on a lightly loaded machine it was 1.6 to 1.9 times faster in 3 of 3 rounds, so the gain depends on load. Its other differences are size (1 byte against 8), no poisoning and the API | ✅[^lab] ✅[^rerun] ✅[^pl-mutex] |
-| "An `RwLock` is always better for reads" | For one-key lookups it gained nothing: std `RwLock` against std `Mutex` was noise (the `Mutex` won 6 of 9), and parking_lot's `Mutex` beat parking_lot's `RwLock` in 9 of 9; for long read sections the `RwLock` won 8 of 9 | ✅[^lab] |
+| "parking_lot is much faster than std" | Under the lab's load the one-lookup benchmark was noise: parking_lot won 6 of 9 rounds (medians 227.6 against 269.7 ms); in a re-run on a lightly loaded machine it was 1.6 to 1.9 times faster in 3 of 3 rounds, and on the x86-64 quiet pass 1.5 times faster in 9 of 9 (medians 565.0 against 838.4 ms), so the gain depends on load and machine; natively on Windows, on the same laptop, std's `Mutex` was faster in 9 of 9 (993.3 against 1,335.0 ms). Its other differences are size (1 byte against 8), no poisoning and the API | ✅[^lab] ✅[^rerun] ✅[^x64] ✅[^win] ✅[^pl-mutex] |
+| "An `RwLock` is always better for reads" | For one-key lookups it gained nothing: std `RwLock` against std `Mutex` was noise (the `Mutex` won 6 of 9), and parking_lot's `Mutex` beat parking_lot's `RwLock` in 9 of 9; for long read sections the `RwLock` won 8 of 9. Natively on Windows the parking_lot order reversed: its `RwLock` beat its `Mutex` in 9 of 9 for one-key lookups (243.6 against 1,335.0 ms), so the short-read result depends on the platform | ✅[^lab] ✅[^win] |
 | "Readers never wait for an `RwLock` while it is read-locked" | A queued writer blocked new readers in tokio (documented) and on Linux std (measured; the futex implementation in 1.100.0 refuses new readers while a writer waits, but the docs promise no policy) | ✅[^tokio-rwlock] ✅[^rwlock] ✅[^rwlock-futex] ✅[^lab] |
 | "`DashMap` is lock-free" | It is a map of locked shards; holding a reference into it while calling another method may deadlock | ✅[^dashmap] |
-| "One atomic counter is cheap enough" | 32× the per-thread time in medians (338.3 against 10.4 ms) | ✅[^lab] |
-| "Separate atomics per thread avoid contention" | Not when they share a cache line: 266.7 against 47.8 ms padded | ✅[^lab] ✅[^cachepadded] |
-| "Spinning is free when the wait is short" | In runs 2 and 3 spinning woke faster (0.5 to 1.4 µs against 145 to 222 µs for a blocking `recv`), in run 1 slower (273 µs against 183 µs); in every run it used a full CPU for the whole 1 s wait. The std docs advise bounding the spin and then blocking | ✅[^lab] ✅[^spin] |
+| "One atomic counter is cheap enough" | 32× the per-thread time in medians (338.3 against 10.4 ms); 77× on the x86-64 quiet pass (787.5 against 10.2 ms) | ✅[^lab] ✅[^x64] |
+| "Separate atomics per thread avoid contention" | Not when they share a cache line: 266.7 against 47.8 ms padded; 556.7 against 45.2 ms on x86-64 | ✅[^lab] ✅[^x64] ✅[^cachepadded] |
+| "Spinning is free when the wait is short" | In runs 2 and 3 spinning woke faster (0.5 to 1.4 µs against 145 to 222 µs for a blocking `recv`), in run 1 slower (273 µs against 183 µs); in every run it used a full CPU for the whole 1 s wait; on the x86-64 quiet pass spinning woke in 0.9 to 1.9 µs against 65 to 73 µs blocking, and again used 990 to 1,010 ms of CPU; natively on Windows 0.7 to 0.9 µs against 17.1 to 45.7 µs, with 984.4 to 1,015.6 ms of CPU (in 15.6 ms steps). The std docs advise bounding the spin and then blocking | ✅[^lab] ✅[^x64] ✅[^win] ✅[^spin] |
 | "`available_parallelism` returns the core count" | It followed the container's quota, rounded down: `--cpus=1.5` gave 1, and in a re-run `--cpus=2.9` gave 2 | ✅[^lab] ✅[^rerun] ✅[^avail] |
 | "`std::sync::mpsc` is slow; use crossbeam for speed" | Since 1.67 it is crossbeam inside; the reason to switch is multiple consumers | ✅[^rel-167] |
-| "An actor is the async way to share state" | For in-memory updates it was slower than a std `Mutex` in every round, lab and re-run (median 22.4 ms against 4.1 ms), and slower than tokio's `Mutex` in 9 of 9 lab rounds; under light load the order of the actor and tokio's `Mutex` was noise (the actor was slower in 2 of 3 rounds of one re-run and in 0 of 3 of another); it fits a resource that needs its own I/O | ✅[^lab] ✅[^rerun] ✅[^tokio-channels] |
+| "An actor is the async way to share state" | For in-memory updates it was slower than a std `Mutex` in every round, lab and re-run (median 22.4 ms against 4.1 ms), and slower than tokio's `Mutex` in 9 of 9 lab rounds; under light load the order of the actor and tokio's `Mutex` was noise (the actor was slower in 2 of 3 rounds of one re-run and in 0 of 3 of another), and so it was on the x86-64 quiet pass (the actor slower in 3 of 9 rounds, medians 45.3 against 47.1 ms), where std's `Mutex` again won all nine (14.0 ms); natively on Windows the actor was slower than tokio's `Mutex` in 9 of 9 again (74.4 against 30.3 ms) and std's `Mutex` won all nine (13.4 ms); it fits a resource that needs its own I/O | ✅[^lab] ✅[^rerun] ✅[^x64] ✅[^win] ✅[^tokio-channels] |
 | "A `Condvar` remembers a notification" | It does not; a stored flag checked by `wait_while` does, and tokio's `Notify` stores one permit | ✅[^lab] ✅[^condvar] ✅[^notify] |
 | "An `interval` skips ticks it missed" | The default `Burst` fired three ticks at once after a stall | ✅[^lab] ✅[^missed-tick] |
 | "Spawned tasks inherit the current tracing span" | They did not; the span was attached with `.instrument` | ✅[^lab] ✅[^tracing-span] |
 
-Timing limits: each timing comes from one machine with 8 CPUs, under a load average of 2.6 to 7.5 inside the virtual machine; a comparison that one side won in fewer than 8 of the 9 paired rounds is reported as noise, and no practice in the catalogs rests on one ✅[^lab].
+Timing limits: each timing comes from one machine with 8 CPUs, under a load average of 2.6 to 7.5 inside the virtual machine; a comparison that one side won in fewer than 8 of the 9 paired rounds is reported as noise, and no practice in the catalogs rests on one ✅[^lab]. The x86-64 quiet pass (§4.2) repeated the nine rounds on a second machine, also with 8 CPUs for the container: every comparison that was real on arm64 was real again except tokio's `Mutex` against the actor, which became noise, and parking_lot's `Mutex` against std's became real ✅[^x64]. A native Windows quiet pass on the same laptop (§4.2; 8 threads, but 12 for rayon and `thread::scope` in `y10`) kept every other real order, made tokio's `Mutex` against the actor real again, and reversed two one-key lookup orders (parking_lot's `RwLock` beat its `Mutex`, std's `Mutex` beat parking_lot's), and the read guard out-read `ArcSwap` in 9 of 9 ✅[^win].
 
 ## References
 - Lab: the `synclab` Cargo project, its run scripts and raw outputs in §2 and §4, run on 2026-12-01 (UTC+7) in `rustlab-bp:1` (Rust 1.100.0, Linux 7.2.12 aarch64 in OrbStack on an Apple M2, 8 CPUs, 8 GiB), crate versions as in the front-matter; load averages printed in the outputs. [^lab]
 - Re-run: on 2026-12-02 the same `synclab` sources were rebuilt offline (`cargo build --release --offline`; its `Cargo.lock` resolved the front-matter's crate versions and tracing-subscriber 0.3.23) in `rustlab-bp:1` (Rust 1.100.0) with `--network none`, on the same machine under a load average of 0.6 to 4.0 inside the virtual machine. `run_sync_det.sh`, `run_y17.sh` and `y12` under the four limits of §4.1 ran once, and every output matched §4 except the timings and `y04`'s wait count (14,459). Also run: `y01` seven times per mode; `y12` with `--cpus=2.9` (2) and `--cpus=0.5` (1); one pass of `y02`, `y07`, `y08`, `y10` and `y18`; two passes of `y05`, plus two passes of a std-only copy of `y05` (without `ArcSwap`, one extra variant). A second offline build of the same sources on the same day (same crate versions; load average 0.03 to 1.7 inside the virtual machine during `y01` and `y18`) ran `y01` three times per mode: unbounded 495 to 503 ms, bounded 620 to 622 ms (1.24 to 1.25 times as long), at most 66 queued and +304 KiB bounded; `y18` once: actor 8.4 to 9.6 ms, tokio `Mutex` 8.6 to 11.5 ms, std `Mutex` 4.5 to 4.8 ms, the actor faster than tokio's `Mutex` in 3 of 3 rounds; and `y05` once: updates 674, 676 and 613 holding the guard against 1,821, 671 and 1,594 cloning the `Arc` (ratios 2.70, 0.99 and 2.60). Timings vary between runs; the ranges quoted are what was observed. [^rerun]
+- x86-64 quiet pass: on 2026-12-02 (UTC+7) on Windows 11 Pro 10.0.26300 (Intel Core i7-10750H, AC power, power plan "Performance") in `rustlab-bp:1` rebuilt for linux/amd64 under Docker Desktop 29.9.2 (WSL 2 kernel 6.18.58.1, 12 CPUs, 15.5 GiB), `synclab` built from the listings with the front-matter's crate versions pinned (`build_sync.sh`), then `run_quiet_pass.ps1`: `run_sync_time.sh` and `run_sync_repeat.sh` with `--network none --cpuset-cpus=0-7`, each started below a VM load average of 3.0 and a Windows CPU use of 15%, then `aggregate.py` and `paired_wins.py` with the µs fix, under CPython 3.15.2 on Windows; nothing else ran on the machine. Scripts and raw output in §4. [^x64]
+- Windows 11 x64 native quiet pass (Smart App Control off): on 2026-12-03 (UTC+7), 00:24 to 00:28, on the same laptop, `synclab` built for `x86_64-pc-windows-msvc` with rustc 1.100.0 from the same `Cargo.lock` (`lib.rs` with Windows versions of its `/proc` helpers), then `run_wave_b_native.ps1`: the programs of `run_sync_time.sh` and `run_sync_repeat.sh` as Windows processes with no CPU limit (12 logical CPUs; `available_parallelism` 12), each script started below a Windows CPU use of 15%, then `aggregate.py` and `paired_wins.py` with the UTF-8 and chunk-count fixes, under CPython 3.15.2; nothing else ran on the machine. Changed files, script and raw output in §4. [^win]
 - [Announcing Rust 1.67.0](https://blog.rust-lang.org/2023/01/26/Rust-1.67.0/) — The Rust Release Team, 2023. Rank 1. Backs: §3, §6, `mpsc` based on crossbeam-channel. [^rel-167]
 - [std::sync::mpmc](https://doc.rust-lang.org/std/sync/mpmc/index.html) — Rust standard library 1.100.1, living. Rank 1. Backs: §3, §5, nightly-only. [^mpmc]
 - [Barrier](https://doc.rust-lang.org/std/sync/struct.Barrier.html) — Rust standard library 1.100.1, living. Rank 1. Backs: §3, §5. [^barrier]
@@ -1498,11 +2274,14 @@ Timing limits: each timing comes from one machine with 8 CPUs, under a load aver
 - [RwLock](https://doc.rust-lang.org/std/sync/struct.RwLock.html) — Rust standard library 1.100.1, living. Rank 1. Backs: §3, §6, OS-dependent policy, `RwLock::new` const since 1.63. [^rwlock]
 - [Mutex::new](https://doc.rust-lang.org/std/sync/struct.Mutex.html#method.new) — Rust standard library 1.100.1, living. Rank 1. Backs: §3, const since 1.63. [^mutex]
 - [LazyLock](https://doc.rust-lang.org/std/sync/struct.LazyLock.html) — Rust standard library 1.100.1, living. Rank 1. Backs: §3. [^lazylock]
-- [available_parallelism](https://doc.rust-lang.org/std/thread/fn.available_parallelism.html) — Rust standard library 1.100.1, living. Rank 1. Backs: §3, §5, §6. [^avail]
+- [available_parallelism](https://doc.rust-lang.org/std/thread/fn.available_parallelism.html) — Rust standard library 1.100.1, living. Rank 1. Backs: §3, §4.2, §5, §6, on Windows it may overcount under a process-wide affinity mask or a job object. [^avail]
 - [spin_loop](https://doc.rust-lang.org/std/hint/fn.spin_loop.html) — Rust standard library 1.100.1, living. Rank 1. Backs: §3, §5, §6. [^spin]
 - [crossbeam_channel](https://docs.rs/crossbeam-channel/0.5.17/crossbeam_channel/) — crossbeam-channel 0.5.17 docs, 2026. Rank 1. Backs: §3, §5. [^crossbeam]
 - [CachePadded](https://docs.rs/crossbeam-utils/0.8.23/crossbeam_utils/struct.CachePadded.html) — crossbeam-utils 0.8.23 docs, 2026. Rank 1. Backs: §3, §5, §6. [^cachepadded]
 - [parking_lot::Mutex](https://docs.rs/parking_lot/0.13.0/parking_lot/type.Mutex.html) — parking_lot 0.13.0 docs, 2026. Rank 1. Backs: §3, §6. [^pl-mutex]
+- [library/std/src/sys/sync/mutex/mod.rs at 1.100.0](https://github.com/rust-lang/rust/blob/1.100.0/library/std/src/sys/sync/mutex/mod.rs) — Rust project, 2026. Rank 1. Backs: §4.2, Windows (other than win7) and Linux use the same futex-based `Mutex`; `rwlock/mod.rs` beside it does the same for `RwLock`. [^std-mutex-src]
+- [library/std/src/sys/sync/futex/windows.rs at 1.100.0](https://github.com/rust-lang/rust/blob/1.100.0/library/std/src/sys/sync/futex/windows.rs) — Rust project, 2026. Rank 1. Backs: §4.2, the futex wait on Windows is `WaitOnAddress`. [^std-futex-win]
+- [parking_lot_core 0.10.0 source: src/thread_parker/windows/mod.rs](https://docs.rs/crate/parking_lot_core/0.10.0/source/src/thread_parker/windows/mod.rs) — parking_lot project, 2026. Rank 1. Backs: §4.2, the Windows parker uses `WaitOnAddress`, or keyed events where it is missing. [^plcore-win]
 - [parking_lot CHANGELOG](https://docs.rs/crate/parking_lot/0.13.0/source/CHANGELOG.md) — parking_lot 0.13.0 docs, 2026. Rank 1. Backs: §3, §6, "Removed automatic eventual fairness" in 0.13.0. [^pl-changelog]
 - [parking_lot::Mutex 0.12.3](https://docs.rs/parking_lot/0.12.3/parking_lot/type.Mutex.html) — parking_lot 0.12.3 docs, 2024. Rank 1. Backs: §6, eventual fairness in 0.12.x, a fair unlock on average every 0.5 ms. [^pl-mutex-012]
 - [std RwLock, futex implementation](https://github.com/rust-lang/rust/blob/1.100.0/library/std/src/sys/sync/rwlock/futex.rs) — Rust project, 1.100.0 source, 2026. Rank 1. Backs: §3, §6, `is_read_lockable` refuses readers while writers wait. [^rwlock-futex]

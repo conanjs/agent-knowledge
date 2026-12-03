@@ -1,5 +1,5 @@
 #!/bin/sh
-# pass-extra-webkit2.sh (area download-browser, tracker T-107, approved by V 2026-12-03): WebKit over HTTPS (ignoreHTTPSErrors on a
+# pass-extra-webkit2.sh (area download-browser, tracker T-171, approved by V 2026-12-03): WebKit over HTTPS (ignoreHTTPSErrors on a
 # throwaway context whose only origin is the loopback lab server; certificate verification skipped, TLS still runs) against
 # HTTP from the same runner, and the 1 GiB browser-saved download (also with the page blocked 1000 ms). Headless WebKit
 # revision 2311 through the playwright-core 1.61.1 package already on this Mac (download-browser/wk-run.mjs), so the screen

@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: java
 status: verified
-applies-to: ["Java SE and JDK 21", "pgJDBC 42.7.8 with PostgreSQL 18.7 for the JDBC lab"]
-last-updated: 2026-12-01
-last-verified: 2026-12-01
+applies-to: ["Java SE and JDK 21", "pgJDBC 42.7.8 with PostgreSQL 18.7 for the JDBC lab", "Lab image: Temurin 21.0.13+9 on linux/arm64, 21.0.13.1+2 on linux/amd64"]
+last-updated: 2026-12-02
+last-verified: 2026-12-02
 derived-from: [java/values-and-errors.md, java/types-and-pipelines.md, java/synchronization-and-virtual-threads.md, java/async-timeouts-and-cancellation.md, java/pagination-in-java.md, java/measuring-java-work.md, java/jdbc-transactions-and-paging.md]
 tags: [learning-path, best-practices, code-review, coverage]
 ---
@@ -18,7 +18,7 @@ tags: [learning-path, best-practices, code-review, coverage]
 **Use this when:** learning Java for service work, reviewing a change that touches paging, concurrency or performance, or separating what the specification promises from what one run showed.
 
 ## Scope
-Lab runs use Java 21 without preview features on Temurin 21.0.13+9; the JDBC lab adds pgJDBC 42.7.8 and PostgreSQL 18.7 in disposable containers. The JLS (*Java Language Specification*) defines the language and the Java SE API defines library contracts; both differ from numbers measured on one machine. This map covers service development, not every framework or JDK release. ✅[^jls][^api][^harness]
+Lab runs use Java 21 without preview features on Temurin 21.0.13+9, the linux/arm64 build of the pinned image; on linux/amd64 the same pin gives Temurin 21.0.13.1+2. The JDBC lab adds pgJDBC 42.7.8 and PostgreSQL 18.7 in disposable containers. The JLS (*Java Language Specification*) defines the language and the Java SE API defines library contracts; both differ from numbers measured on one machine. This map covers service development, not every framework or JDK release. ✅[^jls][^api][^harness][^amd64]
 
 ## Catalog
 | Step / review question | Decision to pin down | Case to try, and where it is explained |
@@ -38,7 +38,7 @@ Lab runs use Java 21 without preview features on Temurin 21.0.13+9; the JDBC lab
 |---|---|---|
 | Primitive and reference types, boxing, arrays, conversions, operators; classes, interfaces, overloading and overriding, annotations, packages and modules, exceptions | [JLS for Java SE 21](https://docs.oracle.com/javase/specs/jls/se21/html/index.html) | Some type and error contracts have lab runs; look up syntax chapter by chapter in the JLS. |
 | Standard library: text and Unicode, time, money, collections and streams, files and NIO; HTTP client, logging, reflection, service loading, JDBC | [Java SE 21 API](https://docs.oracle.com/en/java/javase/21/docs/api/index.html) | Data handling and JDBC have examples; HTTP, reflection, module graphs and logging setup are lookup only. |
-| Toolchain and runtime: `javac`, JARs, module path, `jlink`, `jcmd`, JFR, GC, bytecode, class loading, JIT | [JDK 21 documentation](https://docs.oracle.com/en/java/javase/21/) | Compiling, JFR, one JMH run and one GC-ergonomics check (Serial chosen under a 1 GiB container limit, in [measuring Java work](measuring-java-work.md)) are exercised; GC behaviour and NMT are from documentation only. No collector benchmark, packaging matrix or bytecode study. |
+| Toolchain and runtime: `javac`, JARs, module path, `jlink`, `jcmd`, JFR, GC, bytecode, class loading, JIT | [JDK 21 documentation](https://docs.oracle.com/en/java/javase/21/) | Compiling, JFR, JMH runs (short ones on arm64 and x86-64, a longer one with missing ids on x86-64, and both again natively on Windows x64) and one GC-ergonomics check (Serial chosen under a 1 GiB container limit on both architectures), all in [measuring Java work](measuring-java-work.md), are exercised; GC behaviour and NMT are from documentation only. No collector benchmark, packaging matrix or bytecode study. |
 | Deployment reality: boundary tests, many writers, missing or duplicate data, timeouts, rollback; database operations | [PostgreSQL map](../postgresql/field-map.md) | Fixtures with exact expected output. Spring, JPA and other ORMs, production load and multi-region networks need their own tests. |
 
 ## Lookup notes
@@ -48,7 +48,7 @@ Lab runs use Java 21 without preview features on Temurin 21.0.13+9; the JDBC lab
 - In review, ask for one passing example **and one counter-example**. A single passing run does not cover every thread schedule, input size or JDK release.
 
 ## Verification status
-- Verified: 11 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-01
+- Verified: 11 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - [The Java Language Specification, Java SE 21 Edition](https://docs.oracle.com/javase/specs/jls/se21/html/index.html) — Oracle, 2023. Backs: language scope. [^jls]
@@ -68,6 +68,7 @@ Lab runs use Java 21 without preview features on Temurin 21.0.13+9; the JDBC lab
 - [NavigableSet](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/NavigableSet.html) — Oracle, Java SE 21. Backs: `tailSet` for in-memory keyset paging. [^navset]
 - [Serialization Failure Handling](https://www.postgresql.org/docs/18/mvcc-serialization-failure-handling.html) — PostgreSQL Global Development Group, living. Backs: what to retry. [^retry]
 - [run.sh](../../research/java/service-practices/run.sh) — images, driver checksum and lab commands. [^harness]
+- Lab check, 2026-12-02, Windows 11 x64 host with Docker Desktop's linux/amd64 engine — `docker buildx imagetools inspect` on the JDK digest pinned in `run.sh` listed `org.opencontainers.image.version` `21.0.13.1_2-jdk-resolute` for linux/amd64 and `21.0.13_9-jdk-resolute` for linux/arm64/v8; `java --version` in the amd64 container printed `Temurin-21.0.13.1+2`. Backs: the Temurin build per platform. [^amd64]
 
 ## Related
 - [Java topic index](index.md)

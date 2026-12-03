@@ -1,4 +1,4 @@
-# Windows run of the event-loop-blocking lab (tracker T-106: Windows, x64, Linux in Docker, shaped network)
+# Windows run of the event-loop-blocking lab (tracker T-168: Windows, x64, Linux in Docker, shaped network)
 
 Brief for a Claude Code session on a Windows x64 PC. Written 2026-12-03 by the session that ran the lab on macOS. Read
 `README.md` and `BRIEF.md` in this folder first; this file says only what differs on Windows.

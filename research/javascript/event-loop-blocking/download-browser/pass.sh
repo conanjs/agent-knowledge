@@ -9,7 +9,7 @@
 # The case of each run: download-browser/case.sh (variants explained in dlb-main.mjs and dlb-worker.mjs).
 # Two cases added on 2026-12-03 11:23–11:56 (HTTPS and browser-saved downloads): download-browser/pass-extra.sh (Chrome, Edge),
 # pass-extra-firefox.sh (Firefox, ff-run.mjs) and pass-extra-webkit.sh (WebKit downloads, wk-run.mjs).
-# Tracker T-107 (2026-12-03 13:31–14:06): WebKit over HTTPS and the 1 GiB WebKit download: pass-extra-webkit2.sh.
+# Tracker T-171 (2026-12-03 13:31–14:06): WebKit over HTTPS and the 1 GiB WebKit download: pass-extra-webkit2.sh.
 # Response header: Cache-Control: no-cache unless the case says nostore (then no-store, which turns off Chrome's eager
 # BufferingBytesConsumer). gzip bodies are random hex text, about 1.8:1 (routes.mjs builds them before the browser starts,
 # about 4 s for 256 MiB).

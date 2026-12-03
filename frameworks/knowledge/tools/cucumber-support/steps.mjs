@@ -176,10 +176,12 @@ function run(world, extra, input) {
       let lines = (stdout + stderr).trimEnd().split('\n');
       // A tool that stops before printing its header (a missing root file, say) is compared in full.
       if (t.header && t.header.test(lines[0])) lines = lines.slice(1);
-      let out = lines.join('\n').replaceAll(world.root, '{root}');
+      // On Windows the root can be printed with backslashes or with forward slashes; both read {root}.
+      const slashRoot = world.root.replaceAll('\\', '/');
+      let out = lines.join('\n').replaceAll(world.root, '{root}').replaceAll(slashRoot, '{root}');
       if (world.server) out = out.replaceAll(world.server.url, '{server}');
       for (const [re, to] of t.normalize ?? []) out = out.replace(re, to);
-      const clean = (text) => text.trimEnd().replaceAll(world.root, '{root}');
+      const clean = (text) => text.trimEnd().replaceAll(world.root, '{root}').replaceAll(slashRoot, '{root}');
       world.result = { code: err ? err.code : 0, out, stdout: clean(stdout), stderr: clean(stderr) };
       resolve();
     });

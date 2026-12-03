@@ -1,0 +1,10 @@
+# Windows 11 x64 native, Node 24.22.1; 2026-12-02T16:47:06Z;  node dist/probe-pipeline.js
+--- Express: APP_GUARD + useGlobalGuards, tap interceptor
+  /ok 200 ok | guard APP_GUARD -> guard useGlobalGuards -> tap ran
+  /boom 403 {"message":"handler says no","error":"Forbidden","statusCode":403} | guard APP_GUARD -> guard useGlobalGuards
+--- Express: APP_FILTER + useGlobalFilters (both catch everything)
+  /boom 403 {"filter":"useGlobalFilters","message":"handler says no"} | guard APP_GUARD -> filter useGlobalFilters
+--- Fastify: Fastify-style global filter, error thrown in module-bound middleware
+  /boom 403 {"filter":"global","message":"handler says no"} | filter global got: handler says no
+  /mw 500 {"filter":"global","message":"res.code is not a function"} | filter global got: mw says no -> filter global got: res.code is not a function
+exit=0

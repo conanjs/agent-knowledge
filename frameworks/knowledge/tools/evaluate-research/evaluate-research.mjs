@@ -327,7 +327,8 @@ function stage1(args) {
   const codes = [...new Set((validator.fails ?? []).map((f) => f.code))];
   const warned = (validator.warns ?? []).length;
   const vText = { PASS: `PASS${warned ? ` (${warned} warning${warned > 1 ? 's' : ''})` : ''}`, FAIL: `FAIL (${codes.join(', ')})`, SKIPPED: 'skipped (no v1 schema)', ERROR: 'error (see stage1.json)' }[validator.result];
-  let line = `${dst} | ${sources.length} References URLs: ${sources.length - tierB.length} tier A, ${tierB.length} tier B | pages saved: ${cached} of ${docUrls.size} URLs in the doc | validator: ${vText}`;
+  // Forward slashes on every OS, so the line reads the same on Windows.
+  let line = `${dst.split(path.sep).join('/')} | ${sources.length} References URLs: ${sources.length - tierB.length} tier A, ${tierB.length} tier B | pages saved: ${cached} of ${docUrls.size} URLs in the doc | validator: ${vText}`;
   if (ledgerCheck) line += ` | ledger: ${ledgerCheck.result} (${ledgerCheck.files} file${ledgerCheck.files > 1 ? 's' : ''})`;
   if (opt('--sample')) {
     const seed = Number(opt('--seed') ?? NaN);

@@ -1,0 +1,20 @@
+# Windows 11 x64 native, Node 24.22.1; 2026-12-02T16:43:12Z;  node dist/probe-db-guards.js
+atomic increment 20x10: 200
+conditional update, affected per caller: 00001000000000000000 sum 1
+unique: fulfilled 1 rejected 19 class QueryFailedError instanceof QueryFailedError true driverError.code 23505 constraint UQ_e5eef0e3a5e7c2119af9d69a025
+pessimistic_write 20x10: 200
+loaded versions 1 1
+version-in-WHERE: writer1 affected 1 writer2 affected 0 row now {"id":1,"name":"writer1","version":2}
+after writer1 save: {"id":2,"name":"writer1","version":2}
+writer2 save: no error
+after writer2 save: {"id":2,"name":"writer2","version":1}
+optimistic findOne error: OptimisticLockVersionMismatchError: The optimistic lock on entity Profile failed, version 1 was expected, but is actually 2.
+hashtext K2: { h: 270244769, t: 'integer' }
+advisory design nolock: rounds with K2 twice 20 of 20; round 1: S1 inserted; S2 inserted
+advisory design autocommitlock: rounds with K2 twice 20 of 20; round 1: S1 inserted; S2 inserted
+advisory design lockthencheck: rounds with K2 twice 0 of 20; round 1: S1 inserted; S2 rejected K2
+advisory design lockthencheck_RR: rounds with K2 twice 20 of 20; round 1: S1 inserted; S2 inserted
+lock_timeout: after 495 ms QueryFailedError code 55P03 message "canceling statement due to lock timeout"
+pg_try_advisory_xact_lock while held: false after 171 ms
+ON CONFLICT DO NOTHING affected: first 1 second 0
+exit=0

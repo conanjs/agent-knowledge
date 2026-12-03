@@ -1,5 +1,5 @@
 #!/bin/sh
-# t108-pass.sh (tracker T-108): Chrome download cases over a delayed, lossy loopback port on macOS.
+# t108-pass.sh (tracker T-169): Chrome download cases over a delayed, lossy loopback port on macOS.
 # Needs tools/t108-shape.sh running as root in another terminal (`sudo sh tools/t108-shape.sh 18090`), which applies the
 # condition written to /tmp/t108/cond. Conditions: lo (control, same runner), RTT 20 ms ("10 0"), RTT 50 ms with 1 % loss
 # ("25 0.01", per direction, the same values as the server netem pass). 3 cases x 3 runs per condition, through quiet.sh.

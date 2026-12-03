@@ -1,0 +1,10 @@
+# Windows 11 x64 native, Node 24.22.1; 2026-12-02T16:38:09Z;  node dist/probe-version-sql.js
+after a: {"id":1,"title":"from-a","version":2}
+SQL of stale save(b):
+  SELECT "VDoc"."id" AS "VDoc_id", "VDoc"."title" AS "VDoc_title", "VDoc"."version" AS "VDoc_version" FROM "vc_docs2" "VDoc" WHERE "VDoc"."id" = $1 [1]
+  START TRANSACTION []
+  UPDATE "vc_docs2" SET "title" = $1, "version" = $2 WHERE "id" = $3 RETURNING "version" ["from-b",1,1]
+  COMMIT []
+after b: {"id":1,"title":"from-b","version":1} ; b in memory: {"id":1,"title":"from-b","version":1}
+after fresh c: {"id":1,"title":"from-c","version":2}
+exit=0

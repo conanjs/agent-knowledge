@@ -1,4 +1,4 @@
-// thread-cpu-check.mjs: does process.threadCpuUsage() report the MAIN thread only? (tracker T-106, 2026-12-03; not a timing run)
+// thread-cpu-check.mjs: does process.threadCpuUsage() report the MAIN thread only? (tracker T-168, 2026-12-03; not a timing run)
 // Known truth: a Worker spins 500 ms while the main thread sleeps 700 ms, then the main thread spins 300 ms.
 // Expected if the API is per thread: main about 300 ms, process about 800 ms (Windows updates thread times per clock tick,
 // about 15.6 ms, so each figure is a multiple of it). Runs in Node.js, Bun and Deno. One JSON line.

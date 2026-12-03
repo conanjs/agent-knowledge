@@ -4,11 +4,204 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
-### T-107 Event-loop blocking: WebKit over HTTPS and a 1 GiB WebKit download
+### T-171 Event-loop blocking: WebKit over HTTPS and a 1 GiB WebKit download
 - status: done
 - next: WebKit can trust the lab certificate only through the macOS keychain or Playwright's blanket ignoreHTTPSErrors (ruled out); with V's OK to add the throwaway cert to a test keychain, run download-browser/pass-extra-webkit.sh with --https for arrayBuffer and reader-discard 256M, plus the 1 GiB browser-saved download, then add the values to downloads-and-the-main-thread-deep-dive.md
-- from: 2026-12-03
-- closed: 2026-12-03
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-107 on its branch)
+- closed: 2026-12-03 · Done 2026-12-03: 19 headless WebKit runs over HTTPS and HTTP (ignoreHTTPSErrors on a loopback-only throwaway context, no keychain change) and the 1 GiB browser-saved download
+
+### T-95 dotnet KB: processes and OS signals doc
+- status: done
+- priority: low
+- next: Write an io doc on System.Diagnostics.Process (ArgumentList, redirection, exit codes) and PosixSignalRegistration, run on macOS and in the Linux container
+- from: 2026-12-01 · 2026-12-01 · learning-path not-yet-covered
+- closed: 2026-12-03 · knowledge/dotnet/io/processes-and-signals.md (117 ✅), lab research/dotnet/processes-2026-12-03/ run on macOS .NET 10.0.15 and Linux .NET 11.0.0; two review rounds applied
+
+### T-34 Bun docs: checks that need special hardware or system settings
+- status: done
+- priority: low
+- next: Windows parts done and rerun natively on 2026-12-02 evening with Smart App Control off (fundamentals/configuration-and-environment.md Lookup notes: crash upload tried by default for bun and for a compiled .exe; stopped by DO_NOT_TRACK=1 or true, BUN_ENABLE_CRASH_REPORTING=0, bunfig telemetry=false, an empty BUN_CRASH_REPORT_URL; not by DO_NOT_TRACK=0; BUN_ENABLE_CRASH_REPORTING=1 beats DO_NOT_TRACK). The 'x64 CPU without SSE4.2' check still needs an older x64 CPU (the i7-10750H has SSE4.2). Still open as before: trace clonefile/fcopyfile and kevent64 on macOS with dtruss, which needs System Integrity Protection off (system-apis/file-io.md, internals/event-loop-and-scheduling.md); observe DO_NOT_TRACK on macOS. Leave 'natively implemented dlopen' and 'you free native memory' docs-only
+- from: 2026-11-25
+- updated: 2026-12-03
+- closed: 2026-12-03 · macOS part done 2026-12-03 without root or SIP changes: clonefile/fcopyfile and kevent64 traced by dyld interposing (Bun allows DYLD_INSERT_LIBRARIES), DO_NOT_TRACK crash-report matrix run with a fake curl; research/bun/macos-2026-12-03/. Windows parts done 2026-12-02; the no-SSE4.2 case dropped by V; dlopen and native-memory claims stay docs-only
+
+### T-19 dotnet: run the Windows-only checks
+- status: done
+- priority: low
+- next: Native run 2026-12-02/03 with Smart App Control off done (net48 MTP app passed, C# WPF WeakEventManager probe matched the PowerShell one, VSTest + Chutzpah 4.4.13 ran with the Phantom engine; see dotnet/tooling/testing.md). Left: Microsoft Fakes needs a licensed Visual Studio Enterprise (machine has Build Tools 2026 only); the Microsoft.JavaScript.UnitTest adapter needs V to accept its licence; Chutzpah's JsDom engine fails under VSTest only ('Received exit code of 2'), cause not found
+- from: 2026-11-24
+- updated: 2026-12-03
+- closed: 2026-12-03 · Windows checks done natively on 2026-12-03 with Smart App Control off (net48 MTP app, C# WPF probe, VSTest with Chutzpah's Phantom engine; see dotnet/tooling/testing.md and lab-setup.md). The three remaining points are split out: T-162 (Chutzpah JsDom under VSTest), T-163 (Microsoft Fakes needs a licensed Visual Studio Enterprise), T-164 (Microsoft's JavaScript adapter licence)
+- note: Requires: Windows 11 (machine or VM), .NET SDK 10, .NET Framework 4.8 developer pack, Visual Studio Enterprise 17.11 or later for Fakes; a Windows section in dotnet/lab-setup.md; V's OK for those installs. Not possible on the macOS lab.
+
+### T-149 dotnet: Native AOT test executables on Windows
+- status: done
+- priority: low
+- next: With V's OK, an administrator installs Visual Studio Build Tools with the Desktop development with C++ workload. Then publish the MsAot and TUnitAot projects with `-r win-x64`, run them, and record the results in dotnet/tooling/testing.md.
+- from: 2026-12-02
+- closed: 2026-12-03 · Done 2026-12-03: Visual Studio Build Tools 2026 18.12.1 (MSVC 14.52.37025); MsAot.exe (19,160,064 bytes) and TUnitAot.exe (21,511,680 bytes) published with -r win-x64 ran 5 tests, 1 failed, exit 2, as on Linux; publish needed NoDefaultCurrentDirectoryInExePath removed from the shell (MSB3073 otherwise); recorded in dotnet/tooling/testing.md and lab-setup.md Steps 20-22
+
+### T-148 dotnet: native Windows runs once Smart App Control allows locally built code
+- status: done
+- priority: normal
+- next: V decides on Smart App Control on the Windows lab machine. Then natively rerun the blocked checks: the xUnit lab and the probes, the GC Windows row, `dotnet test` / `dotnet watch` in MTP mode, the netstandard2.0 library on .NET Framework 4.8.1, the net48 MTP app, and the C# WPF WeakEventManager probe. Also run D:\Company\labs-windows\dotnet-timing\run-phase2.ps1 natively, and add native Windows x64 rows next to the container rows.
+- from: 2026-12-02
+- closed: 2026-12-03 · Done 2026-12-02/03, Windows 11 x64 native (Smart App Control off), SDK 10.0.401 / runtime 10.0.12: xUnit lab and probes, HybridCache, TensorPrimitives (simd.cs), FakeTimeProvider, GC DATAS on/off (12 CPUs and DOTNET_PROCESSOR_COUNT=8), dotnet test and dotnet watch test in MTP mode, netstandard2.0 C# 15 statics on .NET Framework 4.8.1, net48 MTP app, C# WPF probe; all matched the container/PowerShell runs; recorded in the dotnet docs with [^winnative]. Native timing run prepared as run-phase2-native.ps1 (T-90/T-91)
+
+### T-27 Bun docs: run the Windows-only checks
+- status: done
+- priority: low
+- next: Windows lab of 2026-12-02 (Windows 11 build 26300, i7-10750H, Bun 1.4.5 via Scoop) ran every check and recorded it in the eight knowledge/bun docs; still blocked: (1) register an OS-level Bun.cron job from an elevated shell, since Bun's S4U task gave 'Access is denied' without elevation, and watch a scheduled run; (2) run the bun build --compile .exe files (native and cross-compiled) on a Windows machine where Smart App Control is off, since it blocked all six unsigned ones. Both need admin rights or V changing a security setting
+- from: 2026-11-25
+- updated: 2026-12-02
+- closed: 2026-12-03 · Native rerun 2026-12-02 evening, Windows 11 x64 with Smart App Control off: every x64 bun build --compile .exe ran (built on Windows and cross-compiled in oven/bun:1.4.5), embedded root B:/~BUN/root/, --windows-hide-console has no console window, --windows-* metadata and icon shown in Explorer's Details; elevated Bun.cron registered Bun's own S4U task, which ran every minute with the full administrator token, IgnoreNew refused an overlapping start, the 48-trigger cap held against the real schtasks, every task removed. Recorded in knowledge/bun/bundler/single-file-executables.md and system-apis/builtin-utilities-reference.md. Not run: the bun-windows-arm64 .exe (x64 Windows cannot run it; needs an arm64 Windows machine)
+
+### T-88 Python best practices: Windows and x86-64 checks
+- status: done
+- priority: low
+- next: Wave B, native Windows timings on a quiet machine (nothing else running): pwsh -NoProfile -File D:\Company\labs-windows\python\quiet_native.ps1 (57 runs, both python.org builds: bench_perf.py and bench_builtins.py 3 per build; bench_passwords, probe_classes, probe_testing, bench_manager and rr1_one_thread 3 on the default build; sync_threads, probe_rwlock_starve, rw_writer_pref, as6_nowake and sync_pipeline 3 per build; affinity 0xFF; waits for CPU below 15%); expect about 13 to 16 min. Then add the Windows ranges from out-quiet\sum_perf.txt, sum_builtins.txt, sum_timed.txt and the thread outputs next to the arm64 and x86-64 Linux ones (performance.md, lab deep dive 2.2, 4.3, 4.6, synchronization-deep-dive.md 4.5). Smoke test with tiny counts passed on 2026-12-02 (57 of 57 runs exit 0, 413 s on a loaded machine)
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · Native Windows wave B done 2026-12-03 00:35-00:46 (quiet_native.ps1, both python.org builds, affinity 0xFF, every start below 15% Windows CPU, 57 runs exit 0, 627 s): ranges recorded as Windows x64 next to arm64 and x86-64 Linux in performance.md, lab deep dive 2.2, 4.3, 4.6, classes-and-data-modeling.md, testing-logging-and-debugging.md, security.md, synchronization-deep-dive.md 4.5. Windows differs: max()/min() beat a plain loop (loop 1.69-1.79x), s += p 24x join on the default build, str.count only 15x its loop, scrypt 1.3-1.5x Linux; Manager/Value 105-111. Quiet re-check: free-threaded races lost updates in 64 of 64 trials and RR7b woke at the watchdog in 12 of 12, so the wave-A exceptions came from load
+- note: Closed once on 2026-12-02: Done 2026-12-02 (quiet pass, 18:09-18:18): bench_perf.py and bench_builtins.py 3 runs per build on x86-64 Linux (python:3.15.2-slim amd64 for the default build, pylab-ft:3.15.2 for python3.15t, one container per run, --cpuset-cpus=0-7, WSL VM 1-min load 0.05-0.87, Windows CPU 4.9-19.4%), plus the timed probes of lab deep dive section 4.3 and the timed thread probes (TH4, RR6, RR6b, RR7b, pipeline) on both builds; ranges recorded next to the arm64 ones in performance.md, the lab deep dive sections 2.2, 4.3 and 4.6, security.md, classes-and-data-modeling.md, testing-logging-and-debugging.md and synchronization-deep-dive.md section 4.5. Windows security probes recorded earlier the same day. Reopened on 2026-12-03 for the native Windows timings (wave B), now that Smart App Control is off; the native behaviour and memory runs are recorded under T-103
+
+### T-103 Python best practices: run the free-threaded probes in a Linux container
+- status: done
+- next: Build or obtain a CPython 3.15.2 free-threaded (python3.15t) Linux image with V's OK, re-run the free-threaded probes of knowledge/python/best-practices/python-best-practices-lab-deep-dive.md and concurrency/synchronization-deep-dive.md §4.5 (so far run only on the macOS host), and record the results
+- from: 2026-12-02
+- updated: 2026-12-03
+- closed: 2026-12-03 · Linux run: Done 2026-12-02: image pylab-ft:3.15.2 (linux/amd64 variant of the lab's python:3.15.2-slim digest plus python3.15t built from the SHA-256-checked 3.15.2 tarball with the base CONFIG_ARGS and --disable-gil), Linux x86-64 on the i7-10750H under Docker Desktop, two runs; behaviour and memory recorded in python-best-practices-lab-deep-dive.md sections 2.2, 4.6, 4.7 (memory identical to macOS on both builds) and synchronization-deep-dive.md section 4.5 (every compound update lost updates; TH6 only T1 timed out in 42 of 42); memory.md PY-M12 notes the match. Free-threaded x86-64 timings moved to T-88 (quiet pass). Native Windows run, 2026-12-02 late (Smart App Control off): python.org python-freethreaded NuGet 3.15.2 (SHA-512 matches the nuget.org catalog, repository signature verified, PSF Authenticode), two runs on a loaded machine; probe_specialize and probe_memory identical to macOS and Linux on both builds (lab deep dive 2.2, 4.6, 4.7, 4.12); thread probes at the end of synchronization-deep-dive.md 4.5 (free-threaded trials kept every update in 22 of 96 under 100% CPU load; early RR7b wake-ups explained by a 1 s variant; BoundedSemaphore checked for every start value on Windows). Native Windows timings: T-88 wave B
+
+### T-79 Rust best practices: re-run the synchronization timings on a quiet machine
+- status: done
+- next: Wave B, Windows 11 x64 native, on a quiet machine: pwsh -NoProfile -File D:\Company\labs-windows\rust\native\sync\run_wave_b_native.ps1 (binaries prebuilt; waits for Windows CPU < 15%; about 3 to 4 min); then record the native x86-64 results next to the arm64 and Docker x86-64 ranges in synchronization-patterns-deep-dive.md §4.2 and §4.3 (y10 uses 12 threads natively; y11 CPU time has 15.6 ms steps)
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · Docker quiet pass of 2026-12-02 (WSL 2 VM, 8 CPUs, 217 s): every arm64 real difference held; parking_lot Mutex vs std became real; tokio Mutex vs actor noise. Windows 11 x64 native quiet pass (Smart App Control off) of 2026-12-03 00:24-00:28, 247 s, rustc 1.100.0 MSVC, no CPU limit (rayon and y10 12 threads), y11 CPU times in 15.6 ms steps: every structural order held 9/9; reversed one-key lookup orders (parking_lot RwLock beat its Mutex 9/9, std Mutex beat parking_lot 9/9); read guard out-read ArcSwap 9/9; tokio Mutex beat the actor 9/9 again. Recorded in synchronization-patterns-deep-dive.md §4.2, §4.3, §6, threads-and-locks.md RB-C5 to RB-C10, RB-C12 and async-tasks-and-coordination.md RB-A4.
+- note: Closed once on 2026-12-02: Quiet pass run on 2026-12-02 on the Windows x86-64 machine (i7-10750H, Docker Desktop WSL 2 VM, container --cpuset-cpus=0-7): each script started below VM load 3.0 and 15% Windows CPU, nothing else running; 217 s. Every arm64 real difference held (all 9 of 9); parking_lot Mutex vs std became real (1.5x, 9/9); tokio Mutex vs actor became noise (3/9); ArcSwap read rate stayed noise. Recorded next to the arm64 ranges in synchronization-patterns-deep-dive.md §4.2 and §4.3, threads-and-locks.md and async-tasks-and-coordination.md; the y18 parsers in the listings now accept µs. The macOS (arm64) quiet re-run is not done.
+
+### T-102 Rust best practices: re-run the cargo-deny experiment D4
+- status: done
+- next: Record the Windows 11 x64 native runs of 2026-12-02/03
+- from: 2026-12-02
+- updated: 2026-12-03
+- closed: 2026-12-03 · Linux x86-64 run of 2026-12-02: cargo-deny 0.22.2, cargo deny init; check advisories exit 1 (RUSTSEC-2021-0003), check licenses exit 4, check exit 5. Windows 11 x64 native (Smart App Control off), 2026-12-02: cargo-deny 0.22.2 built natively with cargo install --locked, the same output apart from paths (exit 1, 4, 5). Recorded in best-practices-lab-deep-dive.md §4.5 D4 and dependencies-and-releases.md RB-D4.
+- note: Closed once on 2026-12-02: Run on x86-64 on 2026-12-02: cargo-deny 0.22.2 (cargo install --locked), RustSec database of 2026-12-02, in vuln/: init (allow = []), check advisories exit 1 (RUSTSEC-2021-0003, as on arm64), check licenses exit 4 (MIT/Apache-2.0 not allowed, root crate unlicensed), check exit 5 (bitset). Recorded in best-practices-lab-deep-dive.md §4.5 D4 and dependencies-and-releases.md RB-D4.
+
+### T-78 Rust best practices: run RB-D5 to RB-D7 in the lab
+- status: done
+- next: Record the Windows 11 x64 native runs of 2026-12-02/03
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · Linux x86-64 run of 2026-12-02 in rustlab-bp:1: D5 hexyl@0.16.0 on Cargo 1.100.0 (lock used with or without --locked) and 1.99.0 (newer versions without it); D6 -Z direct-minimal-versions on nightly 1.102.0 (E0599, lowest working serde_json 1.0.129); D7 cargo-semver-checks 0.52.0 (exit 100 for field, variant, late non_exhaustive). Windows 11 x64 native (Smart App Control off), 2026-12-02/03, MSVC toolchains via Git Bash: the same results; D5 counts 33 and 36 (one more platform package than Linux). Recorded in best-practices-lab-deep-dive.md §4.5 and dependencies-and-releases.md RB-D5 to RB-D7.
+- note: Closed once on 2026-12-02: Run on x86-64 on 2026-12-02 in rustlab-bp:1: D5 cargo install hexyl@0.16.0 on Cargo 1.100.0 (lock used with or without --locked) and 1.99.0 (newer versions without it); D6 -Z direct-minimal-versions and -Z minimal-versions on nightly 1.102.0, a too-low serde_json requirement caught (E0599, lowest working 1.0.129); D7 cargo-semver-checks 0.52.0: field, variant and late non_exhaustive flagged major, exit 100; non_exhaustive from 1.0.0 accepted. Recorded in best-practices-lab-deep-dive.md §4.5 and dependencies-and-releases.md RB-D5 to RB-D7.
+
+### T-77 Rust best practices: crash test of the atomic-replace recipe
+- status: done
+- next: Record the Windows 11 x64 native runs of 2026-12-02/03
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · Linux x86-64 crash test of 2026-12-02: i12_crash_replace in a QEMU guest (TCG, ext4 defaults), 15 kills per form: the RB-I7 recipe 15/15 intact; rename without sync_all 1/15 torn, 6/15 at version 0; in place 6/15 torn; wsl --terminate is a clean unmount. Windows 11 x64 native (Smart App Control off), 2026-12-02, NTFS: fs::rename = MoveFileExW(MOVEFILE_REPLACE_EXISTING) with a FileRenameInfoEx POSIX-semantics fallback on access denied (std 1.100.0 source); I7 rename 0 torn reads in 3 runs; the recipe's File::open(dir).sync_all() fails (access denied), works with FILE_FLAG_BACKUP_SEMANTICS and write access. No Windows crash test: Hyper-V is enabled but needs admin, and no Windows guest image exists (licence acceptance is the owner's call); the host was not killed. Recorded in best-practices-lab-deep-dive.md §4.2, §5, §6 and io-files-and-processes.md RB-I7.
+- note: Closed once on 2026-12-02: Crash test on x86-64 on 2026-12-02: i12_crash_replace in a QEMU guest (TCG, ext4 defaults), the QEMU process killed 15 times per form: the RB-I7 recipe 15/15 intact at the last durable version or the next; rename without sync_all 1/15 torn, 6/15 back at version 0; in place 6/15 torn. wsl --terminate measured as a clean unmount, not a VM kill (5 runs per form on a dedicated distro). Recorded in best-practices-lab-deep-dive.md §4.2 (I12) and io-files-and-processes.md RB-I7.
+
+### T-76 Rust best practices: allocation limits under other overcommit modes
+- status: done
+- next: Record the Windows 11 x64 native runs of 2026-12-02/03
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · Linux x86-64 run of 2026-12-02 (WSL 2 VM of Docker Desktop): S1 programs and run_sec3.sh under vm.overcommit_memory 1, 0 and 2; modes 0 and 2 refused 1 TiB (abort 134, try_reserve Err); try_reserve granted up to 16 GiB (mode 0) and 8 GiB (mode 2); the 256 MiB container killed the filler in every mode. Windows 11 x64 native (Smart App Control off), 2026-12-02, rustc 1.100.0 MSVC: no overcommit modes, commit limit 33.92 GiB (Get-Counter); 1 TiB refused (abort 0xC0000409, try_reserve Err); try_reserve granted up to 72 GiB and refused 73 GiB by growing the system-managed page file (cap RAM + volume/8); a 256 MiB Job Object limit made try_reserve(1 GiB) Err and read_to_end OutOfMemory instead of a kill. Recorded in best-practices-lab-deep-dive.md §2, §4.3, §5, §6 and untrusted-input-and-secrets.md RB-S1/RB-S2.
+- note: Closed once on 2026-12-02: Run on x86-64 on 2026-12-02 (WSL 2 VM of Docker Desktop, Windows 11): S1 programs and run_sec3.sh in rustlab-bp:1 under vm.overcommit_memory 1, 0 and 2 (set with wsl sysctl for about 2 s each, restored to 1). Modes 0 and 2 refused 1 TiB (abort 134, try_reserve Err); try_reserve granted up to 16 GiB (mode 0) and 8 GiB (mode 2); the 256 MiB container killed the filler in every mode. Recorded in best-practices-lab-deep-dive.md §4.3 and untrusted-input-and-secrets.md RB-S1/RB-S2.
+
+### T-64 java: tighten the JMH lookup benchmark
+- status: done
+- next: Wave B on the quiet machine (nothing else running): run natively 'pwsh -File D:\Company\labs-windows\native-java\scripts\t64-native.ps1 current D:\Company\labs-windows\native-java\t64\quiet-current.txt' (current LookupBench, about 6.5 min), then '... t64-native.ps1 baseline D:\Company\labs-windows\native-java\t64\quiet-baseline.txt' (LookupBench of commit f55223b, about 30 s); add Windows 11 x64 native rows next to the x86-64 rows of knowledge/java/measuring-java-work.md and commit the outputs under research/java/service-practices/out/
+- waiting-on: Wave B: a quiet machine with no other lab jobs
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · 2026-12-02: native Windows x64 wave B (quiet machine, run alone; CPU 6-18 %, queue 0): Temurin 21.0.13.1+2 Windows x64, JMH 1.37, forks with -Xms256m -Xmx256m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 and no CPU quota; current settings 17:28-17:34 UTC (6 min 13 s), first settings 17:34-17:35 UTC (22 s); reuse < scan < build with no overlap in every row; 10 of 12 cells overlap the x86-64 container run; rows added to measuring-java-work.md, output in research/java/service-practices/out/jmh-win64-*. Earlier: phase 1 and the x86-64 quiet pass of 2026-12-02 (error bars 1.7 to 10.9 times smaller with the longer settings)
+- note: 2026-12-02: phase 1 done on Linux x86-64; the same container limits give the Serial collector on amd64 as on arm64. Closed 2026-12-02 after the quiet pass on Linux x86-64 (Windows 11 x64, Docker Desktop amd64; WSL 2 VM load average 0.10 at the start, 1.00 at the end): 3 forks, 5 x 1 s warm-up and measurement, missPercent 0 and 50; error bars 1.7 to 10.9 times smaller than with the first settings, so LookupBench.java and bench.sh use the longer settings; x86-64 rows added next to the arm64 table in measuring-java-work.md. Reopened 2026-12-02 for the native Windows run. Native prep: Temurin 21.0.13.1+2 Windows x64 zip, JMH 1.37 JARs (pinned SHA-256 OK); both LookupBench versions compiled; tiny-count smoke (-f 1 -wi 0 -i 1 -r 100ms) passed for both (24 s and 17 s, loaded machine); the forks get -Xms256m -Xmx256m -XX:+UseSerialGC -XX:ActiveProcessorCount=2 because natively JDK 21 picks G1 even with -XX:MaxRAM=1g
+
+### T-98 Re-run the Java JDBC lab the 2026-12-01 review could not run
+- status: done
+- next: With V's OK to download postgresql-42.7.8.jar from Maven Central, run 'bash research/java/service-practices/run.sh jdbc' and compare every printed value with knowledge/java/jdbc-transactions-and-paging.md (the review only replayed its SQL in psql); the JMH half is T-64
+- from: 2026-12-01
+- updated: 2026-12-03
+- closed: 2026-12-03 · 2026-12-02 · run.sh jdbc ran twice on Linux x86-64 (Windows 11 x64, Docker Desktop linux/amd64; Bash in a docker:29-cli container with the Docker socket): 9 PASS each, pgJDBC 42.7.8, PostgreSQL 18.7, Temurin 21.0.13.1+2 (the amd64 build of the pinned image); the jar's SHA-1 matched Maven Central's .sha1 and its SHA-256 the script's pin; every printed value matches jdbc-transactions-and-paging.md; recorded there and in service-lab.md and decision-map.md. Native Windows re-run 2026-12-02 (Windows 11 x64, Smart App Control off): run.sh core and jdbc commands by hand with the Temurin 21.0.13.1+2 Windows x64 zip and PostgreSQL 18.7 from EDB's Windows x64 zip on 127.0.0.1:5432: core printed the same 42 lines as the container run, jdbc 9 PASS twice (only the version string lacks the Debian suffix); under Git Bash 2.56.0 run.sh as written fails (path conversion); with MSYS_NO_PATHCONV=1 core passes and jdbc fails at curl; recorded in jdbc-transactions-and-paging.md and service-lab.md
+
+### T-105 Knowledge tools: evaluate-research scenarios fail on Windows
+- status: done
+- next: Fix the backslash paths
+- from: 2026-12-02
+- closed: 2026-12-02 · Fixed 2026-12-02 on Windows 11 x64 (Node 24.22.1): evaluate-research prints its output folder with forward slashes; the shared steps read both root forms as {root}; run-code-harness.mjs uses fileURLToPath (it crashed every validator run in a fresh Windows checkout with ENOENT lstat 'D:\D:'). verify-before-commit: 128 of 128 scenarios pass on Windows
+
+### T-96 dotnet: Windows checks for the 2026-12-01 docs
+- status: done
+- priority: low
+- next: On Windows: named EventWaitHandle and Semaphore (signaling-and-coordination.md), PerfView/ETW next to dotnet-trace (tracing-metrics-and-diagnostic-tools.md); record results in those docs
+- from: 2026-12-01 · 2026-12-01 · f4a6c0b
+- closed: 2026-12-02 · Done 2026-12-02 on the Windows lab (Windows 11 Pro 10.0.26300 x64, Smart App Control on, no admin): named EventWaitHandle/Semaphore/Mutex shared by two pwsh 7.6.9 processes (.NET 10.0.14) with Local\, Global\ and no prefix, plus namespace/case/type checks (signaling-and-coordination.md); dotnet-trace 10.0.750501 collected without admin, logman ETW user-mode and NT Kernel Logger sessions got Access is denied, PerfView 4.0.2 (Microsoft-signed) converted the .nettrace without admin; PerfView collect not run because it relaunches itself elevated via UAC (tracing-metrics-and-diagnostic-tools.md)
+- note: Complements T-19, which covers the 2026-11-24 docs
+
+### T-20 dotnet: Native AOT test runs and dotnet watch
+- status: done
+- priority: low
+- next: Publish an MTP test project and a TUnit project with PublishAot=true, run the native test executables, and run dotnet watch test; record results in knowledge/dotnet/tooling/testing.md
+- from: 2026-11-24
+- updated: 2026-11-24
+- closed: 2026-12-02 · Ran 2026-12-02 on x64 in sdk:10.0.401 with clang 18.1.3: MSTest.Sdk 4.5.3 and TUnit 1.87.12 native test executables match dotnet test; dotnet watch test reruns in MTP mode; recorded in tooling/testing.md. Windows: AOT publish fails without the C++ linker, test runs blocked by Smart App Control.
+- note: Requires: the pinned test packages re-restored into a lab NUGET_PACKAGES folder (the 2026-11-24 lab folder is in a session scratchpad and will not persist: MSTest/MSTest.Sdk 4.5.3, TUnit 1.87.12, xunit.v3 4.0.3); the ILCompiler runtime pack, which the Homebrew SDK ships under packs/runtime.osx-arm64.Microsoft.DotNet.ILCompiler/10.0.12 (check before downloading); LIBRARY_PATH=/opt/homebrew/opt/openssl@3/lib:/opt/homebrew/lib for the native link; V's OK for any new download.
+
+### T-23 dotnet: measure DATAS on Linux
+- status: done
+- priority: low
+- next: Rerun the Server GC probes from knowledge/dotnet/runtime/garbage-collection.md with DATAS on and off (DOTNET_GCDynamicAdaptationMode=1/0) in a Linux container, where GC regions are enabled, and add the heap-count and memory numbers next to the macOS result (DATAS has no effect on macOS because regions are off there)
+- from: 2026-11-24
+- closed: 2026-12-02 · Ran 2026-12-02 in linux/amd64 sdk:10.0.401 and sdk:11.0 (--cpus 8), DATAS on/off, two repetitions; heap counts, gen0 counts and peak committed memory recorded in runtime/garbage-collection.md. Windows host row blocked by Smart App Control.
+- note: Requires: the already-pulled mcr.microsoft.com/dotnet/sdk:11.0 image for .NET 11 (offline); for .NET 10 numbers, the sdk:10.0 image (about 900 MB download, V's OK). Give the container several CPUs (docker run --cpus 8).
+
+### T-22 dotnet: C# 15 static interface members on an older runtime
+- status: done
+- priority: low
+- next: Compile a C# 15 interface with non-virtual static members against net9.0 or net8.0 in the sdk:11.0 container and run it on that runtime; add the result to knowledge/dotnet/platform/csharp-and-dotnet-versions.md (the seventh C# 15 feature) and the generics docs
+- from: 2026-11-24
+- closed: 2026-12-02 · Ran 2026-12-02 in linux/amd64 sdk:11.0: net9.0/net8.0 compile at C# 13/12 and 15 and run on runtime 9.0.23/8.0.34; netstandard2.0 needs C# 15 (CS9327 at 14), static abstract/virtual still CS8919; recorded in csharp-and-dotnet-versions.md and generic-math.md. .NET Framework run blocked by Smart App Control.
+- note: Requires: an older runtime and its targeting pack inside the container (for example net8.0 via dotnet-install or the sdk:8.0 image; a download, V's OK). The sdk:11.0 image (digest sha256:2794448a…) is already pulled.
+
+### T-101 dotnet: re-run the labs that need NuGet packages
+- status: done
+- next: With V's OK to download from nuget.org: run the xUnit lab of knowledge/dotnet/best-practices/testing.md (xunit.v3 4.0.3, Microsoft.Extensions.TimeProvider.Testing 10.11.1), and the HybridCache (caching.md), TensorPrimitives (performance/simd-and-vectorization.md) and FakeTimeProvider probes the 2026-12-02 review cut out; compare with each doc and record the run in its References
+- from: 2026-12-02
+- closed: 2026-12-02 · Ran 2026-12-02 on x64: xUnit lab, HybridCache, TensorPrimitives and FakeTimeProvider probes in mcr.microsoft.com/dotnet/sdk:10.0.401 (Linux container on Windows 11); all matched the docs; recorded in best-practices/testing.md, caching.md, simd-and-vectorization.md, dates-times-and-time-zones.md. Windows host: builds only, runs blocked by Smart App Control. x64 SIMD timings wait for a quiet machine.
+
+### T-99 Fix the PostgreSQL concurrency-lab README: run window and image
+- status: done
+- next: research/postgresql/concurrency-lab/README.md says the runs were at 18:20 and its run command starts postgres:18 (18.7), while locking-deep-dive.md and transactions-and-isolation-deep-dive.md say 18:35 and 18.3; find the real window from the out/*.txt timestamps and make README and docs agree (review finding pg-tx F14)
+- from: 2026-12-01
+- closed: 2026-12-02 · 2026-12-02 · out/*.txt hold no clock times (scenario-relative times, server-log excerpts without timestamps, one commit), so the window stays the session's record: the README and both deep dives now give 17:46-18:35 UTC and say why; the README pins postgres:16.13, 17.12, 18.3 and 19.0 on loopback. An x86-64 re-run (2026-12-02 08:14-08:23 UTC, out-amd64/) matched every scenario except timing-dependent counts
+
+### T-55 V8 and Node.js labs: timings on real x64 hardware
+- status: done
+- next: This Mac is arm64 (Apple M2): x64 Node.js runs only under emulation, where V8 starts with --no-turbofan and timings mean nothing. On an Intel or AMD machine (Linux, an Intel Mac, or the Windows x64 machine of T-53): (1) confirm the top compiler is on by default (node --v8-options | grep turbofan); (2) run the timing scripts marked 'not run' in the E2 and E9 columns of the 'Other builds and versions' parts of knowledge/js-runtime/v8-compiler-pipeline-deep-dive.md, v8-object-and-value-representation-deep-dive.md, v8-memory-and-startup-deep-dive.md and of the three JavaScript and Node.js catalogs under knowledge/performance/code-review/; (3) on Linux x64 also run them on the unofficial build node-v24.22.3-linux-x64-pointer-compression (same V8 13.6) to get the compute cost of pointer compression, which the emulated runs could not measure; record per doc as the E9 pass did.
+- from: 2026-11-27
+- closed: 2026-12-02 · Done on 2026-12-02 on the Windows x64 laptop (Intel i7-10750H): (1) TurboFan on by default on native x64 (Windows Node.js 22/24/25 and Linux x64 in WSL 2: 24.22.1, 24.22.3, 24.22.3 with pointer compression), so E2/E9's --no-turbofan came from the emulation; (2) the timing scripts of the six docs on Windows x64 and native Linux x64, 3 runs each, CPU below 15 % at each start; (3) node-v24.22.3-linux-x64-pointer-compression (SHA-256 checked) against the official 24.22.3: compute cost per doc in the sections 6.5 and Lookup notes
+
+### T-80 Go best practices: re-run the timing labs on a quiet machine
+- status: done
+- priority: low
+- next: Run the quiet pass of research/go/sync-lab-windows (rebuilt §4 and GB-P15 benchmarks, native Windows 11 x64, Go 1.27.4): pwsh -File research/go/sync-lab-windows/run-quiet.ps1 -Go <go.exe>, about 25 minutes; then compare with benchstat and update the ratios in the deep dive, concurrency-and-synchronization.md and performance-and-memory.md if any order changes
+- waiting-on: V's signal that the machine is quiet (no other agent running)
+- from: 2026-12-01 · 2026-12-01 Go best-practices session; the first runs had load averages of 4.7 to 15.7
+- updated: 2026-12-03
+- closed: 2026-12-03 · Quiet pass of research/go/sync-lab-windows on 2026-12-03, Windows 11 x64 native, Go 1.27.4 (1,664 s): results next to the Apple M2 ones in synchronization-deep-dive.md §4 and §6, concurrency-and-synchronization.md and performance-and-memory.md GB-P15; orders changed for CAS vs mutex, RWMutex vs Mutex (reads, config), sync.Map from 90% reads, Cond vs channel queue, batches vs sequential on 8 CPUs; no practice changed
+- note: Original lab programs stayed on the Mac; rebuilt from the docs' descriptions on 2026-12-03, smoke-tested with -benchtime 1x (all 120 configurations exit 0). Update of 2026-12-02 on PR #52's branch: waited on PR #51 (branch kb/go-best-practices) being merged, since it holds the Go best-practices docs and the lab programs go-lab/sync-deep-dive and go-lab/performance were not on the Windows lab machine; plan then was to build them in golang:1.27.4 (linux/amd64 image pulled on the Windows lab) and check each benchmark starts with -count 1
+
+### T-82 Go API design: check staticcheck SA1019 and apidiff across modules
+- status: done
+- priority: low
+- next: In two modules (library and importer) mark a function Deprecated: and confirm staticcheck 2026.2.2 reports SA1019 in the importer; run golang.org/x/exp/cmd/apidiff on the GB-A2/GB-A3 breaking changes; add the results to knowledge/go/best-practices/package-and-api-design.md
+- from: 2026-12-01 · 2026-12-01: SA1019 did not fire within one module; apidiff not run
+- closed: 2026-12-03 · research/go/api-compat-lab (from PR #52's branch) plus a GB-A3 case (nocompare), re-run in golang:1.27.4 linux/amd64 and natively on Windows 11 x64 (Go 1.27.4, staticcheck 2026.2.2, apidiff x/exp 769317750722): same reports and exit codes; recorded in knowledge/go/best-practices/package-and-api-design.md (GB-A2, GB-A3, GB-A6, [^compat])
+- note: 2026-12-02 on PR #52's branch: lab ran on linux/amd64 with golang:1.27.4, staticcheck 2026.2.2 and apidiff golang.org/x/exp v0.0.0-20261201173642-769317750722 (SA1019 is silent only inside the deprecated object's own package and its tests, and fires from another package of the same module, through replace and through go.work; apidiff exits 0 even when it prints incompatible changes); the item then waited on PR #51 being merged, since that holds package-and-api-design.md
 
 ### T-89 dotnet best practices: push kb/dotnet-best-practices and open its PR
 - status: done

@@ -5,7 +5,7 @@
 //   batch: 2000 x 0.5 ms immediates queued at once (the same work as one ~1 s block);
 //   worker: the main thread reads worker.performance.eventLoopUtilization() of a worker that idles, then spins 500 ms of 1 s.
 // Usage: node elu-calibrate.mjs [--skip-spawn] [--grace=30]
-// WINDOWS COPY (tracker T-106, 2026-12-03) of node/elu-calibrate.mjs. Two changes: the import paths, and the spawnSync case:
+// WINDOWS COPY (tracker T-168, 2026-12-03) of node/elu-calibrate.mjs. Two changes: the import paths, and the spawnSync case:
 // Windows has no `sleep` program on PATH, so the blocking child is `node -e "setTimeout(() => {}, 1000)"` (the same Node.js
 // binary), case name spawnSync-node-sleep-1s. The main thread still waits about 1 s inside spawnSync with almost no CPU.
 import { monitorEventLoopDelay, performance } from 'node:perf_hooks';

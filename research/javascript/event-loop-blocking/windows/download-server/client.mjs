@@ -11,7 +11,7 @@
 // The probe is flushed with one timer turn after the download (see "Flush" below); a second heartbeat covers a 300 ms tail
 // after the download (garbage collection of the body, for example).
 // Output: one JSON line {kind:'result', …}. Started by run-case.sh, which also starts server.mjs and pinger.mjs.
-// WINDOWS COPY (tracker T-106, 2026-12-03) of download-server/client.mjs, used for the native Windows runs (started by
+// WINDOWS COPY (tracker T-168, 2026-12-03) of download-server/client.mjs, used for the native Windows runs (started by
 // windows/tools/run-case.mjs) and for the WSL2 container runs (started by download-server/run-case.sh). Changes: the import
 // paths (lib/probe.mjs, download-server/worker.mjs), and one added field, `threadCpu`: the main thread's own CPU time from
 // process.threadCpuUsage() (Node.js, Bun and Deno have it) next to the whole process's CPU time, so the main / other-threads

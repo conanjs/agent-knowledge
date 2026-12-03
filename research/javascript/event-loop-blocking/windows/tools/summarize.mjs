@@ -1,4 +1,4 @@
-// summarize.mjs [area …]: the Windows pass's numbers as ranges over the runs of each case (tracker T-106, 2026-12-03).
+// summarize.mjs [area …]: the Windows pass's numbers as ranges over the runs of each case (tracker T-168, 2026-12-03).
 // Reads windows/<area>/out/*.out (JSON lines) and *.load (CPU gate). A range "a–b (n)" is min–max over n runs (or trials).
 // Usage: node windows/tools/summarize.mjs [node bun-deno browser input download-server download-browser cpu]
 import fs from 'node:fs';
