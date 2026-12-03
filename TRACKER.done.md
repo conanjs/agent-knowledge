@@ -4,6 +4,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-31 Bun docs: static-route speed with a real load generator
+- status: done
+- priority: low
+- next: V approved on 2026-12-03 pulling the official oha image ghcr.io/hatoo/oha (MIT, v1.17.0). Quiet wave, alone: rerun the 'static routes are at least 15% faster' check in knowledge/bun/http-and-networking/bun-serve.md with oha in its own container on its own CPUs (docker --cpuset-cpus), median of 5 or more; the in-container fetch client was the bottleneck (ratios 1.06 and 0.89)
+- from: 2026-11-25
+- updated: 2026-12-03
+- closed: 2026-12-03 · Measured 2026-12-03 13:33-13:37 (UTC+7) on Windows 11 x64, Docker Desktop 4.96.3/WSL 2: oven/bun:1.4.5 amd64 (sha256:3aa040e5...) on CPU 2, oha 1.17.0 (sha256:9e8cd746...) on CPUs 6-11, 7 alternating 10 s runs per route at -c 64. Medians /s 45,665 vs /h 37,112 req/s, ratio 1.23; 6 of 7 pairs favour /s (run 6 the other way); server-limited (docker stats 101.32% vs client 140.85% of 600%). Recorded in knowledge/bun/http-and-networking/bun-serve.md, files in research/bun/windows-serve-oha-2026-12-03/ (commit f3ccbe7).
+
 ### T-182 EF Core on SQL Server: rowversion and the migration lock
 - status: done
 - next: Running (agent in D:\Company\ak-wt\b4-t182, branch kb/b4-t182-sqlserver). V accepted on 2026-12-03 the SQL Server 2025 Developer image licence and the Microsoft Software License Terms of Microsoft.Data.SqlClient.SNI.runtime 6.0.3 and Microsoft.Identity.Client.NativeInterop 0.20.6, for this lab only (packages stay in the lab's NuGet folder, not committed). Merge the branch into the round when the agent reports
