@@ -19,7 +19,9 @@ All runs: 2026-12-02, 08:03 to 10:22 UTC (file times), on the Windows 11 x64 lap
 - Plain files: `runner/Dockerfile`, `t99/run-lab.ps1`, `t99/compare.mjs`.
 - `out.tar.gz` (18 files, 538 KB unpacked): `t64/tiny-1.txt`, `t82/run-2.txt` (the second Go run), `t98/run-*.txt`, `t98/download/postgresql-42.7.8.jar.{asc,md5,sha1}` (the signature and checksums published with the pgJDBC jar), `t99/compare-1.txt` and `compare-2.txt`, `t99/run-lab.log`, `t99/lab/out/serverlog-full-*.txt` (the full server logs; the repository has the excerpts), `t99/lab/package-lock.json`, `verify-*.txt`; paths as in the lab folder.
 
-Already in the repository, byte for byte, so not copied again: `gotools/Dockerfile` (`research/go/api-compat-lab/Dockerfile`), `t64/LookupBench.java`, `t64/bench.sh`, `t64/quiet-*.txt`, `t82/run-1.txt`, `t99/compare-3.txt` and `compare-4.txt`, and the lab's copy of the concurrency lab in `t99/lab/` with its `out/`.
+Already in the repository, byte for byte, so not copied again: `gotools/Dockerfile` (`research/go/api-compat-lab/Dockerfile`), `t64/LookupBench.java`, `t64/quiet-*.txt`, `t82/run-1.txt`, `t99/compare-3.txt` and `compare-4.txt`, and the lab's copy of the concurrency lab in `t99/lab/` with its `out/`.
+
+`t64/bench.sh` is kept here as a plain file: it is the version that ran (commit 916ce03 on `main`, the T-64 quiet run), while `research/java/service-practices/bench.sh` on this branch is a different version, with the Git Bash path handling of T-156 (`cygpath -m`, `MSYS_NO_PATHCONV`).
 
 ## How to re-run
 

@@ -7,9 +7,11 @@ Backs: `[^lab]` in `knowledge/js-runtime/node-test-runner.md` (the Windows colum
 | Path | What it is |
 |---|---|
 | `out.tar.gz` (50 files, 17 KB unpacked) | `lab/work/win-<version>/<case>/`: the files the test runs themselves wrote into each case's work folder, which `../README.md` calls `work/` and git ignores. Per version: `hooks.log`, `iso.log`, `mock.log`, `module.log` (the order logs the fixtures append to), `coverage/lcov.info`, `reporters/junit.xml`, the snapshot files (`snap-file.json`, `*.snapshot`), the `concurrency` and `flags` marker and state files (`flags/` only for 24.22.1 and 25.7.0), the `watch` case's edited files, and `discovery/node_modules/pkg/k.test.mjs`, which `run-lab.mjs` creates at run time |
+| `lab/run-lab.mjs` | The driver as it ran for T-125 (first committed in af3fd0f); `../run-lab.mjs` is the later version with the `forbidonly` case of T-192 |
+| `lab-doc-matrix-cli.txt`, `lab-doc-matrix-test.txt` | The Stability-marker tables as T-125 made them, for 22.23.4, 24.22.1 and 25.7.0 (first committed in af3fd0f as `../out/doc-matrix-*.txt`); T-192 (ran as T-170 before renumbering) added the 26.14.0 column to those files |
 | `tools/doc-matrix.mjs` | The lab's version of `../tools/doc-matrix.mjs`: it reads the saved pages from `../docs/` where the repository's version reads `../cache/` |
 
-Already in the repository, byte for byte: the driver `lab/run-lab.mjs`, the fixtures and reporters (`lab/fixtures/`, `lab/reporters/`), the outputs `lab/out/win-*` and `lab/out/alpine-24.22.1` (as `../out/`), and the copies of the fixtures in `lab/work/`. `lab-doc-matrix-cli.txt` and `lab-doc-matrix-test.txt` are the first versions of `../out/doc-matrix-cli.txt` and `../out/doc-matrix-test.txt` (commit af3fd0f); T-192 (ran as T-170 before renumbering) added the 26.14.0 column, so only the repository history holds these versions.
+Already in the repository, byte for byte: the fixtures and reporters (`lab/fixtures/`, `lab/reporters/`), the outputs `lab/out/win-*` and `lab/out/alpine-24.22.1` (as `../out/`), and the copies of the fixtures in `lab/work/`.
 
 How to re-run: `../README.md`, section How to run. The work files are rewritten on every run.
 

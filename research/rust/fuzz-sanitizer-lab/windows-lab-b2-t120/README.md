@@ -6,6 +6,8 @@ Backs: `knowledge/rust/best-practices/fuzzing-and-sanitizers.md` (T-120). Runs: 
 
 ## What is here
 
+`run-linux.sh`: the container runner as it ran in this lab folder (first committed in 2ae7510); `../run-linux.sh` is a later edit of it.
+
 `out.tar.gz` (129 files, 166 KB unpacked, paths as in the lab folder):
 
 | Path | What it is |

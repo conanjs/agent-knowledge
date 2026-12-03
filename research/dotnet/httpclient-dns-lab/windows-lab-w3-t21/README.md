@@ -8,6 +8,7 @@ Backs: `knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md`. Runs: 
 |---|---|
 | `out/dnsprobe-run1.txt`, `out/rlprobe-run1.txt` | The first runs of the DNS probe and the rate-limiter probe; `../out/dnsprobe.txt` and `../out/rlprobe.txt` are the runs the doc quotes |
 | `out/dnsprobe-factory.txt` | A run of the factory scenarios alone |
+| `run.sh`, `src/dnsd.cs`, `src/dnsprobe.cs`, `src/web.cs` | The runner and the programs as they ran in this lab folder (first committed in e1ba867); `../run.sh` and `../src/` are later edits |
 | `verify.log` | The repository checks (`pnpm run validate-docs && pnpm run test-tools`) run before the commit |
 
 How to re-run: `../run.sh` (see `../README.md`).

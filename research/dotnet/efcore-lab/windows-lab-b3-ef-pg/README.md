@@ -6,6 +6,7 @@ Backs: `knowledge/ef-core/optimistic-concurrency.md` and `applying-migrations.md
 
 | File | What it is |
 |---|---|
+| `src/postgres/lock-race.sh` | The migration-lock race script as it ran in this lab folder (first committed in 0d64ab0); `../postgres/lock-race.sh` is a later edit |
 | `efsrc/nuget.config` | The package source file used to restore `dotnet-ef` from a local folder |
 | `out.tar.gz` (20 files, 49 KB unpacked) | `initdb.log`, `pg.log` (the PostgreSQL server log), `run-pg.log`, `run-ef9.log`, `verify.log`, and the per-instance logs `work/migr_race1..3/app1..3.txt`, `work/migr_kill_client/`, `work/migr_kill_server/` behind `../out/postgres/lock-race-*.txt`, `kill-client.txt` and `kill-server.txt` |
 

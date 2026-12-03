@@ -18,7 +18,7 @@ All runs: 2026-12-02, 16:35 to 17:35 UTC (file times), Windows 11 x64 native wit
 - Plain files: `scripts/pg-servers.ps1`, `scripts/t64-native.ps1`, `scripts/t98-native.ps1`, `scripts/t99-native.ps1`.
 - `out.tar.gz` (47 files, 347 KB unpacked): `logs/`, `t64/tiny-*.txt`, `t98/*.txt`, `t98/work-core/work.jfr`, `t99/lab/package-lock.json`, `gnupg/adoptium.asc` (Adoptium's public key, used to check the JDK zip's `.sig`), and the checksum and signature files published with the downloads (`download/jdk/*.sha256.txt`, `*.sig`, `download/pg/*.sha256`); paths as in the lab folder.
 
-Already in the repository, byte for byte, so not copied again: `t64/quiet-*.txt` and `t64/src-*/LookupBench.java` (in `research/java/service-practices/`), `t99/idle-repeat.txt` and the lab's copy of the concurrency lab in `t99/lab/` with its `out-win64/` (in `research/postgresql/concurrency-lab/`).
+Already in the repository, byte for byte, so not copied again: `t64/quiet-*.txt` and `t64/src-current/LookupBench.java` (in `research/java/service-practices/`), `t99/idle-repeat.txt` and the lab's copy of the concurrency lab in `t99/lab/` with its `out-win64/` (in `research/postgresql/concurrency-lab/`). Two files of the lab differ from the current versions there and are kept here as plain files: `t64/src-baseline/LookupBench.java` (the earlier settings; CR-LF line endings; the LF version was committed in 944b0ac) and `t99/lab/compare-runs.mjs` (first committed in 31501a0; `research/postgresql/concurrency-lab/compare-runs.mjs` is a later edit).
 
 ## How to re-run
 
