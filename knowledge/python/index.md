@@ -29,7 +29,7 @@ The Python language and its standard library, from the basics to the internals, 
 | [standard-library/](standard-library/index.md) | A task-ordered tour of the standard library; regular expressions; dates and times |
 | [metaprogramming/](metaprogramming/index.md) | Descriptors and attribute lookup; metaclasses and class creation |
 | [runtime/](runtime/index.md) | Reference counting and the garbage collector; bytecode, `.pyc` files and the adaptive interpreter |
-| [concurrency/](concurrency/index.md) | Threads, processes and the GIL; `asyncio` coroutines and tasks; synchronization primitives for threads, processes and tasks, with their lab evidence |
+| [concurrency/](concurrency/index.md) | Threads, processes and the GIL; subinterpreters and `InterpreterPoolExecutor`; `asyncio` coroutines and tasks; synchronization primitives for threads, processes and tasks, with their lab evidence |
 | [typing/](typing/index.md) | Type hints, generics and annotations; protocols, `TypedDict` and narrowing |
 | [tooling/](tooling/index.md) | Testing, debugging, logging and profiling tools in the standard library; configuring logging for an application (`dictConfig`, queues, request IDs, several processes, rotation) |
 | [best-practices/](best-practices/index.md) | Practices for writing Python in twelve catalogs (idioms and style, functions, classes, errors, type hints, performance, memory, concurrency, security, text and data formats, projects, testing and logging), each backed by the CPython 3.15.2 lab (on both builds where threads, memory or speed are involved), an official source, or both |
