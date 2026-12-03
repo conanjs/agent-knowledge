@@ -1,0 +1,57 @@
+# T-179: the two containers (commands run on the Windows host, from the folder that holds README.md; <lab> is that folder)
+$ docker version --format "client {{.Client.Version}}, engine {{.Server.Version}}"
+client 29.9.2, engine 29.9.2
+$ docker version   (the Server block: version and git commit of the engine)
+Server: Docker Desktop 4.96.3 (244472)
+  Version:          29.9.2
+  Git commit:       0367cbe
+$ docker info --format "{{json .SecurityOptions}}"
+["name=seccomp,profile=builtin","name=cgroupns"]
+
+--- the Docker default profile this lab profile starts from
+URL: https://raw.githubusercontent.com/moby/moby/docker-v29.9.2/vendor/github.com/moby/profiles/seccomp/default.json
+     (tag docker-v29.9.2 = commit 0367cbeb49b9d98cb0b4f51e95f7b54b4803e76c, the engine git commit above; vendor/modules.txt pins github.com/moby/profiles/seccomp v0.2.4)
+sha256 785b2429264afba4d594320337cb17f144f3c7d51585f9805eef72e28f4f9334  docker-v29.9.2 vendored default.json
+sha256 785b2429264afba4d594320337cb17f144f3c7d51585f9805eef72e28f4f9334  https://raw.githubusercontent.com/moby/profiles/seccomp/v0.2.4/seccomp/default.json (byte-identical)
+sha256 6a9e8364c2ec201b8b5df37fa2eef373041de6996ff6409f963f28d4c847eaab  seccomp/default-plus-addr-no-randomize.json (this lab)
+$ diff -u docker-29.9.2-default.json seccomp/default-plus-addr-no-randomize.json
+--- docker-29.9.2-default.json
++++ seccomp/default-plus-addr-no-randomize.json
+@@ -594,6 +594,20 @@
+ 		},
+ 		{
+ 			"names": [
++				"personality"
++			],
++			"action": "SCMP_ACT_ALLOW",
++			"args": [
++				{
++					"index": 0,
++					"value": 262144,
++					"op": "SCMP_CMP_EQ"
++				}
++			],
++			"comment": "Lab addition (T-179): personality(ADDR_NO_RANDOMIZE), 0x0040000. TSan ORs ADDR_NO_RANDOMIZE into the current persona, which is 0 in this container, then re-executes itself."
++		},
++		{
++			"names": [
+ 				"sync_file_range2",
+ 				"swapcontext"
+ 			],
+
+--- containers
+$ docker volume create r1203-b3-t179-work
+$ docker run -d --name r1203-b3-t179-seccomp --platform linux/amd64 --security-opt "seccomp=<lab>\seccomp\default-plus-addr-no-randomize.json" -v "<lab>:/lab" -v r1203-b3-t179-work:/work rust:1.100.1@sha256:a3bc561ec852be20425a44271bb91b77669b42e6a46e6798b3e1d4d7f4666674 sleep infinity
+$ docker run -d --name r1203-b3-t179-default --platform linux/amd64 -v "<lab>:/lab" -v r1203-b3-t179-work:/work rust:1.100.1@sha256:a3bc561ec852be20425a44271bb91b77669b42e6a46e6798b3e1d4d7f4666674 sleep infinity
+$ docker inspect r1203-b3-t179-seccomp   (summarized: Privileged, CapAdd, CapDrop, and the personality rules of the seccomp profile the daemon stored, if any)
+Privileged=false CapAdd=null CapDrop=null SecurityOpt seccomp personality values: 0x0, 0x8, 0x20000, 0x20008, 0xffffffff, 0x40000 (defaultAction SCMP_ACT_ERRNO, 38 rules)
+$ docker inspect r1203-b3-t179-default   (summarized: Privileged, CapAdd, CapDrop, and the personality rules of the seccomp profile the daemon stored, if any)
+Privileged=false CapAdd=null CapDrop=null SecurityOpt seccomp personality values: none (Docker default profile, builtin)
+$ docker exec r1203-b3-t179-seccomp sh -c "rustup toolchain install nightly-2026-12-02 --profile minimal --component rust-src && cargo install cargo-fuzz --version 0.13.2 --locked"
+  nightly-2026-12-02-x86_64-unknown-linux-gnu installed - rustc 1.102.0-nightly (852931e6d 2026-12-01)
+   Installed package `cargo-fuzz v0.13.2` (executable `cargo-fuzz`)
+rustc 1.102.0-nightly (852931e6d 2026-12-01)
+LLVM version: 23.1.6
+cargo-fuzz 0.13.2
+$ docker exec r1203-b3-t179-seccomp sh /lab/run-linux.sh 46-tsan-seccomp; ... 47-fuzz-thread-seccomp
+$ docker exec r1203-b3-t179-default sh /lab/run-linux.sh 48-tsan-default

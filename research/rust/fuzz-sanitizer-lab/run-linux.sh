@@ -20,6 +20,37 @@ tsan_retry() { # $B is the binary, $1 its argument
   done
   echo "\$ $B $1: 20 attempts, all FATAL"; cat /tmp/tsan.out
 }
+container_facts() { # steps 46 to 48: what the container allows
+  echo "vm.mmap_rnd_bits=$(cat /proc/sys/vm/mmap_rnd_bits)  personality=$(cat /proc/self/personality)"
+  grep -E '^(Seccomp|Seccomp_filters|NoNewPrivs|CapEff|CapBnd):' /proc/self/status
+  run setarch x86_64 -R cat /proc/self/personality   # personality(0x0040000), ADDR_NO_RANDOMIZE
+  run setarch x86_64 -L true                         # personality(0x0200000), ADDR_COMPAT_LAYOUT
+  run setarch x86_64 -R -L true                      # personality(0x0240000)
+}
+tsan_10() { # $1: TSAN_OPTIONS ("" leaves it unset). 10 starts of the step-46 build, bug then control
+  if [ -n "$1" ]; then export TSAN_OPTIONS="$1"; else unset TSAN_OPTIONS; fi
+  B=/work/san-tsan/$T/debug/data_race
+  for arg in bug ok; do
+    a=$arg; [ $a = bug ] && a=""
+    for i in 1 2 3 4 5 6 7 8 9 10; do $B $a > /tmp/tsan.$arg.$i 2>&1; echo $? > /tmp/tsan.$arg.$i.rc; done
+    echo "=== data_race $a: 10 starts${1:+ (TSAN_OPTIONS=$1)}"
+    # The step-43 summary; a leading ==pid== (verbosity=1) is dropped so equal lines group.
+    for i in 1 2 3 4 5 6 7 8 9 10; do echo "exit=$(cat /tmp/tsan.$arg.$i.rc) $(sed -E 's/^==[0-9]+==//' /tmp/tsan.$arg.$i | head -c 60 | head -1)"; done | sort | uniq -c
+    for i in 1 2 3 4 5 6 7 8 9 10; do f=/tmp/tsan.$arg.$i
+      echo "  start $i: exit=$(cat $f.rc) fatal=$(grep -c 'unable to disable ASLR' $f) layout-warning=$(grep -c 'memory layout is incompatible, possibly due to high-entropy ASLR' $f) $(grep -E 'reported [0-9]+ warnings|counter =' $f | tr '\n' ' ')"
+    done
+  done
+  unset TSAN_OPTIONS
+}
+fuzz_10() { # 10 starts of the step-47 TSan fuzz binary, each with a fresh corpus and a 10,000-input cap
+  FB=/work/fuzz-target/$T/release/decode
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    C=/work/fz-corpus-$i; A=/work/fz-artifacts-$i/; rm -rf $C $A; mkdir -p $C $A
+    $FB -runs=10000 -seed=1 -artifact_prefix=$A $C > /tmp/fz.$i 2>&1; rc=$?
+    echo "  start $i: exit=$rc fatal=$(grep -c 'unable to disable ASLR' /tmp/fz.$i) libfuzzer-started=$(grep -c '^INFO: Seed: 1' /tmp/fz.$i) $(grep -oE 'panicked at [^ ]+|Done [0-9]+ runs|Test unit written' /tmp/fz.$i | tr '\n' ' ')"
+  done
+  echo "--- start 1, full output"; cat /tmp/fz.1
+}
 {
 case $step in
   10-init)
@@ -163,6 +194,47 @@ case $step in
       fi
     done
     run setarch x86_64 -R true
+    ;;
+  46-tsan-seccomp)
+    # T-179. Run in the container started with
+    #   --security-opt seccomp=seccomp/default-plus-addr-no-randomize.json
+    # (Docker's default profile plus personality(0x0040000)). The TSan build of
+    # step 43, then the same 10 starts, then 10 more with verbosity=1 to show
+    # which starts found the layout incompatible (printed only with
+    # verbosity=1, before the personality call) and so re-executed without ASLR.
+    container_facts
+    cd /lab/sanlab
+    export CARGO_TARGET_DIR=/work/san-tsan RUSTFLAGS=-Zsanitizer=thread RUSTDOCFLAGS=-Zsanitizer=thread
+    run cargo +$NIGHTLY build -q -Zbuild-std --target $T --bins
+    tsan_10 ""
+    echo "--- data_race (bug), start 1, full output"; cat /tmp/tsan.bug.1
+    echo "--- data_race ok, start 1, full output"; cat /tmp/tsan.ok.1
+    tsan_10 verbosity=1
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+      if grep -q 'memory layout is incompatible, possibly' /tmp/tsan.ok.$i; then echo "--- data_race ok, verbosity=1, start $i (layout warning, then re-executed), full output"; cat /tmp/tsan.ok.$i; break; fi
+    done
+    ;;
+  47-fuzz-thread-seccomp)
+    # T-179. Same container as step 46: a capped cargo fuzz run under TSan,
+    # then 10 direct starts of the fuzz binary (fuzz_10).
+    cd /lab/fuzzlab
+    C=/work/fz-corpus-run; A=/work/fz-artifacts-run/; rm -rf $C $A; mkdir -p $C $A
+    run cargo +$NIGHTLY fuzz run $TD -s thread --build-std decode $C -- -max_total_time=60 -seed=1 -artifact_prefix=$A
+    ls -l $A
+    fuzz_10
+    ;;
+  48-tsan-default)
+    # T-179 control. Run in a container with Docker's default seccomp profile
+    # (no --security-opt), the same image and the same /work volume: the
+    # binaries of steps 46 and 47, started the same way.
+    container_facts
+    tsan_10 ""
+    tsan_10 verbosity=1
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+      if grep -q 'unable to disable ASLR' /tmp/tsan.ok.$i; then echo "--- data_race ok, verbosity=1, start $i (FATAL), full output"; cat /tmp/tsan.ok.$i; break; fi
+    done
+    echo "=== the TSan fuzz binary of step 47: 10 starts"
+    fuzz_10
     ;;
   50-miri)
     cd /lab/sanlab

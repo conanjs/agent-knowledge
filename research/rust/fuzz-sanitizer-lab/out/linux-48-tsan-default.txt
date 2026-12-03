@@ -1,0 +1,87 @@
+vm.mmap_rnd_bits=32  personality=00000000
+CapEff:	00000000a80425fb
+CapBnd:	00000000a80425fb
+NoNewPrivs:	0
+Seccomp:	2
+Seccomp_filters:	2
+$ setarch x86_64 -R cat /proc/self/personality
+setarch: failed to set personality to x86_64: Operation not permitted
+exit=1
+$ setarch x86_64 -L true
+setarch: failed to set personality to x86_64: Operation not permitted
+exit=1
+$ setarch x86_64 -R -L true
+setarch: failed to set personality to x86_64: Operation not permitted
+exit=1
+=== data_race : 10 starts
+      1 exit=66 ==================
+      9 exit=66 FATAL: ThreadSanitizer: encountered an incompatible memory l
+  start 1: exit=66 fatal=1 layout-warning=0 
+  start 2: exit=66 fatal=1 layout-warning=0 
+  start 3: exit=66 fatal=1 layout-warning=0 
+  start 4: exit=66 fatal=0 layout-warning=0 racy counter = 17083 (expected 20000) ThreadSanitizer: reported 2 warnings 
+  start 5: exit=66 fatal=1 layout-warning=0 
+  start 6: exit=66 fatal=1 layout-warning=0 
+  start 7: exit=66 fatal=1 layout-warning=0 
+  start 8: exit=66 fatal=1 layout-warning=0 
+  start 9: exit=66 fatal=1 layout-warning=0 
+  start 10: exit=66 fatal=1 layout-warning=0 
+=== data_race ok: 10 starts
+      1 exit=0 atomic counter = 20000
+      9 exit=66 FATAL: ThreadSanitizer: encountered an incompatible memory l
+  start 1: exit=66 fatal=1 layout-warning=0 
+  start 2: exit=66 fatal=1 layout-warning=0 
+  start 3: exit=66 fatal=1 layout-warning=0 
+  start 4: exit=66 fatal=1 layout-warning=0 
+  start 5: exit=66 fatal=1 layout-warning=0 
+  start 6: exit=66 fatal=1 layout-warning=0 
+  start 7: exit=66 fatal=1 layout-warning=0 
+  start 8: exit=66 fatal=1 layout-warning=0 
+  start 9: exit=0 fatal=0 layout-warning=0 atomic counter = 20000 
+  start 10: exit=66 fatal=1 layout-warning=0 
+=== data_race : 10 starts (TSAN_OPTIONS=verbosity=1)
+      1 exit=66 Installed the sigaction for signal 11
+      9 exit=66 WARNING: ThreadSanitizer: memory layout is incompatible, pos
+  start 1: exit=66 fatal=1 layout-warning=1 
+  start 2: exit=66 fatal=1 layout-warning=1 
+  start 3: exit=66 fatal=1 layout-warning=1 
+  start 4: exit=66 fatal=0 layout-warning=0 racy counter = 13699 (expected 20000) ThreadSanitizer: reported 2 warnings 
+  start 5: exit=66 fatal=1 layout-warning=1 
+  start 6: exit=66 fatal=1 layout-warning=1 
+  start 7: exit=66 fatal=1 layout-warning=1 
+  start 8: exit=66 fatal=1 layout-warning=1 
+  start 9: exit=66 fatal=1 layout-warning=1 
+  start 10: exit=66 fatal=1 layout-warning=1 
+=== data_race ok: 10 starts (TSAN_OPTIONS=verbosity=1)
+      2 exit=0 Installed the sigaction for signal 11
+      8 exit=66 WARNING: ThreadSanitizer: memory layout is incompatible, pos
+  start 1: exit=66 fatal=1 layout-warning=1 
+  start 2: exit=66 fatal=1 layout-warning=1 
+  start 3: exit=66 fatal=1 layout-warning=1 
+  start 4: exit=0 fatal=0 layout-warning=0 atomic counter = 20000 
+  start 5: exit=66 fatal=1 layout-warning=1 
+  start 6: exit=0 fatal=0 layout-warning=0 atomic counter = 20000 
+  start 7: exit=66 fatal=1 layout-warning=1 
+  start 8: exit=66 fatal=1 layout-warning=1 
+  start 9: exit=66 fatal=1 layout-warning=1 
+  start 10: exit=66 fatal=1 layout-warning=1 
+--- data_race ok, verbosity=1, start 1 (FATAL), full output
+==1018==WARNING: ThreadSanitizer: memory layout is incompatible, possibly due to high-entropy ASLR.
+Re-execing with fixed virtual address space.
+N.B. reducing ASLR entropy is preferable.
+FATAL: ThreadSanitizer: encountered an incompatible memory layout but was unable to disable ASLR (perhaps sandboxing is enabled?).
+FATAL: Please rerun with lower ASLR entropy, ASLR disabled, and/or sandboxing disabled.
+=== the TSan fuzz binary of step 47: 10 starts
+  start 1: exit=66 fatal=1 libfuzzer-started=0 
+  start 2: exit=66 fatal=1 libfuzzer-started=0 
+  start 3: exit=66 fatal=1 libfuzzer-started=0 
+  start 4: exit=66 fatal=1 libfuzzer-started=0 
+  start 5: exit=66 fatal=1 libfuzzer-started=0 
+  start 6: exit=0 fatal=0 libfuzzer-started=1 Done 10000 runs 
+  start 7: exit=66 fatal=1 libfuzzer-started=0 
+  start 8: exit=66 fatal=1 libfuzzer-started=0 
+  start 9: exit=66 fatal=1 libfuzzer-started=0 
+  start 10: exit=66 fatal=1 libfuzzer-started=0 
+--- start 1, full output
+FATAL: ThreadSanitizer: encountered an incompatible memory layout but was unable to disable ASLR (perhaps sandboxing is enabled?).
+FATAL: Please rerun with lower ASLR entropy, ASLR disabled, and/or sandboxing disabled.
