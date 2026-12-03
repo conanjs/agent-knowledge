@@ -1,0 +1,14 @@
+$ java -XX:AOTCache=cache/build/app.aot -version
+[0.077s][warning][aot] Required classpath entry does not exist: app.jar
+[0.078s][error  ][aot] An error has occurred while processing the AOT cache. Run with -Xlog:aot for details.
+[0.078s][error  ][aot] shared class paths mismatch (hint: enable -Xlog:class+path=info to diagnose the failure)
+[0.080s][error  ][aot] Unable to map shared spaces
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode)
+$ java -XX:AOTCache=cache/build/app.aot -Xlog:class+load:file=/tmp/cl.txt -cp cache/build/app.jar StartupApp serve-once
+first-response status=200 body=ok ms_since_process_start=1604
+classes loaded: 2697
+from shared objects file: 2680
+from jrt:/ (runtime image): 5
+from app.jar: 0
