@@ -399,3 +399,10 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: V approved on 2026-12-03 reinstalling Docker Desktop in all-users mode after the wave 2 timings (V clicks UAC and Docker's licence). Before uninstalling, save the list of images and check volumes; reinstall, re-pull the lab images, switch to Windows containers, build research/dotnet/httpclient-dns-lab/src (dnsd.cs, web.cs, dnsprobe.cs) on a .NET 10 Windows image with dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, add the result to How it works 14-15 and the learning-path row, switch back to Linux containers
 - waiting-on: wave 2 timings
 - from: 2026-12-03
+
+### T-184 EF Core on PostgreSQL: recheck the concurrent Migrate() race after an upstream fix
+- status: waiting
+- priority: low
+- next: When npgsql/efcore.pg#4163 or dotnet/efcore#39868 merges, or 11.0.1 ships, rerun research/dotnet/efcore-lab/postgres/npgsql11/run.sh with the fixed version (3 lock-race runs) and update the #4162 rows in knowledge/ef-core/applying-migrations.md; kill-lock.sh, startup-migrate and the idempotent-script checks were not rerun on 11.0.0
+- waiting-on: npgsql/efcore.pg#4163, dotnet/efcore#39868 or Npgsql EF 11.0.1
+- from: 2026-12-03
