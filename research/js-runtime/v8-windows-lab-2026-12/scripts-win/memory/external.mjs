@@ -1,0 +1,24 @@
+import { setTimeout as tick } from 'node:timers/promises';
+console.log(`node ${process.version}, V8 ${process.versions.v8}, ${process.arch}`);
+const fields = ['rss', 'heapTotal', 'heapUsed', 'external', 'arrayBuffers'];
+let prev;
+const step = (label) => {
+  globalThis.gc();
+  const m = process.memoryUsage();
+  const d = fields.map((f) => `${f} ${String(Math.round((m[f] - (prev?.[f] ?? m[f])) / 2 ** 20) || 0).padStart(4)}`).join('  ');
+  console.log(`${label.padEnd(36)} change in MiB: ${d}`);
+  prev = m;
+};
+step('baseline');
+let ab = new ArrayBuffer(64 * 2 ** 20);
+step('new ArrayBuffer(64 MiB), untouched');
+new Uint8Array(ab).fill(1);
+step('same buffer, every byte written');
+let buf = Buffer.alloc(64 * 2 ** 20, 2);
+step('Buffer.alloc(64 MiB, 2)');
+const small = Buffer.allocUnsafe(100);
+console.log(`Buffer.allocUnsafe(100): length ${small.length}, underlying ArrayBuffer ${small.buffer.byteLength} bytes (Buffer.poolSize ${Buffer.poolSize})`);
+ab = null; buf = null;
+step('both dropped, full GC, same job');
+await tick(100);
+step('after a 100 ms timer and a full GC');
