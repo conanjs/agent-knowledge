@@ -1,0 +1,22 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-03T21:35:55Z | docker run  node dist/cqrs.js
+# probe cqrs | node v24.22.1 | @nestjs/cqrs 12.1.3
+
+## case: execute(PlaceOrderCommand): handler result, events, saga
+command handler: applied, before commit (uncommitted=1)
+event handler: OrderPlaced(o-1) start
+saga-dispatched command: SendReceipt(o-1)
+command handler: commit() returned [null] (isArray=true); uncommitted=0
+execute() resolved with {"orderId":"o-1"}
+event handler: OrderPlaced(o-1) end
+
+## case: queryBus.execute(GetOrderQuery)
+{"id":"o-1","status":"placed"}
+
+## case: a command without a handler
+threw CommandHandlerNotFoundException: No handler found for the command: "UnhandledCommand".
+
+## case: an event handler throws
+[logger.error] "FailingHandler" has thrown an unhandled exception. EventBus
+publish() returned without throwing
+UnhandledExceptionBus: handler failed for o-2 (event PaymentFailedEvent)
+exit=0

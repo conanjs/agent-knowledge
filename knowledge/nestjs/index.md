@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: nestjs
-last-updated: 2026-12-02
+last-updated: 2026-12-04
 ---
 
 # NestJS
@@ -22,6 +22,7 @@ NestJS 12, the Node.js server-side framework, written from the official document
 |---|---|
 | [fundamentals/](fundamentals/index.md) | Modules and dependency injection, injection scopes and their cost, lifecycle hooks and shutdown |
 | [request-pipeline/](request-pipeline/index.md) | The order of middleware, guards, interceptors, pipes and filters; validation and error responses |
+| [application/](application/index.md) | Configuration and logging, events, CQRS and queues, HTTP client, uploads, storage, mail and i18n |
 | [concurrency/](concurrency/index.md) | Synchronization deep dive; the concurrency model, request context, transactions and unit of work, concurrency guards, scheduled jobs on replicas |
 
 ## References
