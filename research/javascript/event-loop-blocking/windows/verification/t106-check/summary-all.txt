@@ -1,0 +1,371 @@
+
+## CPU gate per area (\Processor(_Total)\% Processor Time, 2-second average)
+
+node: runs 24; cpu before 6.3–19.9 (24); after 7.2–23 (24); BUSY 0; gate reached only on try 2 or 3: 0
+bun-deno: runs 96; cpu before 5.8–19.5 (96); after 5.2–31.7 (96); BUSY 0; gate reached only on try 2 or 3: 0
+browser: runs 35; cpu before 5.7–16.3 (35); after 6.1–13.6 (35); BUSY 0; gate reached only on try 2 or 3: 0
+download-server: runs 162; cpu before 5.1–18.4 (162); after 5–43.8 (162); BUSY 0; gate reached only on try 2 or 3: 0
+download-browser: runs 72; cpu before 4.7–15.2 (72); after 5.7–22.2 (72); BUSY 0; gate reached only on try 2 or 3: 0
+
+## node: api-matrix
+
+win-api-matrix-h22: node 22.23.4 libuv 1.51.0 eldDefault {"samplesIn500ms":32,"minMs":10.797,"p50Ms":15.557} samplePerIteration ok/false (18 samples) res0 ERR_OUT_OF_RANGE res0.5 ERR_OUT_OF_RANGE uvMetrics {"loopCount":54,"events":1,"eventsWaiting":1} gcKinds 4
+win-api-matrix-h24: node 24.22.1 libuv 1.52.1 eldDefault {"samplesIn500ms":32,"minMs":14.606,"p50Ms":15.573} samplePerIteration ok/true (1 samples) res0 ERR_OUT_OF_RANGE res0.5 ERR_OUT_OF_RANGE uvMetrics {"loopCount":34,"events":0,"eventsWaiting":0} gcKinds 5
+win-api-matrix-h25: node 25.7.0 libuv 1.51.0 eldDefault {"samplesIn500ms":32,"minMs":14.787,"p50Ms":15.606} samplePerIteration ok/false (18 samples) res0 ERR_OUT_OF_RANGE res0.5 ERR_OUT_OF_RANGE uvMetrics {"loopCount":54,"events":1,"eventsWaiting":1} gcKinds 4
+
+## node: monitorEventLoopDelay (interval mode): max per block (ms) over runs x trials; idle min/p50/max
+
+win-eld-calibrate-interval-c24 R=1: idle min 0–1.04 (3) p50 1.1 (3) count 447–454 (3) | 5:6.1–6.5 (15) 20:20.1–21.3 (15) 50:50.1–51.3 (15) 100:100.1–101.3 (15) 250:250.1–251.4 (15)
+win-eld-calibrate-interval-c24 R=10: idle min 10.08–10.1 (3) p50 10.15–10.17 (3) count 48 (3) | 5:10.3–11.3 (15) 20:20.1–28.3 (15) 50:50.1–59.3 (15) 100:101.2–108.4 (15) 250:250.2–259.3 (15)
+win-eld-calibrate-interval-c24 R=20: idle min 20.09–20.1 (3) p50 20.17 (3) count 48 (3) | 5:20.2–23.2 (15) 20:20.4–35.2 (15) 50:50.1–67.2 (15) 100:100.1–116.3 (15) 250:255.3–268.4 (15)
+win-eld-calibrate-interval-c24 exceeds after 1 s block: 0 (3) max 1001.4–1001.9 (3)
+win-eld-calibrate-interval-h24 R=1: idle min 0.01–9.53 (3) p50 15.48–15.54 (3) count 33–34 (3) | 5:15.5–21.2 (15) 20:20.1–36.1 (15) 50:50.1–50.2 (15) 100:100.1–115.7 (15) 250:250.2–265 (15)
+win-eld-calibrate-interval-h24 R=10: idle min 14.66–14.91 (3) p50 15.5–15.54 (3) count 31 (3) | 5:19.7–24.8 (15) 20:35.1–36.2 (15) 50:65–66.5 (15) 100:115.2–116.7 (15) 250:264.8–266.2 (15)
+win-eld-calibrate-interval-h24 R=20: idle min 29.75–30.21 (3) p50 31.08–31.24 (3) count 31 (3) | 5:31.6–36.4 (15) 20:31.3–52.6 (15) 50:50.1–81.5 (15) 100:100.1–131.3 (15) 250:250.2–281.8 (15)
+win-eld-calibrate-interval-h24 exceeds after 1 s block: 0 (3) max 1000.3 (3)
+
+## node: probe heartbeat: largest gap per block (ms); idle p50
+
+win-probe-calibrate-c24 I=1: idle p50 1.11 (3) p99 1.3–1.41 (3) | 5:6.1–6.5 (9) 20:20.1–21.4 (9) 50:51.1–51.3 (9) 100:100.1–101.3 (9) 250:250.1–251.3 (9)
+win-probe-calibrate-c24 I=10: idle p50 10.19 (3) p99 10.43–10.6 (3) | 5:10.3–14.5 (9) 20:21.2–28.2 (9) 50:50.1–56.2 (9) 100:100.1–108.2 (9) 250:250.1–256.3 (9)
+win-probe-calibrate-h24 I=1: idle p50 15.4–15.55 (3) p99 16.15–16.63 (3) | 5:15.8–20.6 (9) 20:20.1–35.2 (9) 50:50.1–66 (9) 100:100.1–100.2 (9) 250:250.1 (9)
+win-probe-calibrate-h24 I=10: idle p50 15.5–15.58 (3) p99 16.54–16.64 (3) | 5:19.9–21.6 (9) 20:34.8–36 (9) 50:65.3–66.1 (9) 100:115.2–116.3 (9) 250:264.9–266.7 (9)
+
+## node: timer floor (p50 of the gap, ms)
+
+win-timer-floor-c24: setTimeout(1) 1.108–1.126 (3); setTimeout(2) 2.124–2.15 (3); setTimeout(5) 5.156–5.171 (3); setTimeout(10) 10.167–10.186 (3)
+   Atomics.wait(0.1) 0.171–0.174 (3); Atomics.wait(1) 1.084–1.095 (3); Atomics.wait(2) 2.091–2.112 (3); Atomics.wait(5) 5.117–5.133 (3); Atomics.wait(10) 10.139–10.148 (3)
+   setImmediate us/iteration 1.37–1.446 (3); loop-clock offset p50/p99 -0.409/0.068 0.27/0.778 0.158/0.647
+win-timer-floor-h24: setTimeout(1) 15.514–15.539 (3); setTimeout(2) 15.49–15.572 (3); setTimeout(5) 15.563–15.576 (3); setTimeout(10) 15.535–15.568 (3)
+   Atomics.wait(0.1) 15.514–15.519 (3); Atomics.wait(1) 15.523–15.566 (3); Atomics.wait(2) 15.456–15.579 (3); Atomics.wait(5) 15.538–15.565 (3); Atomics.wait(10) 15.501–15.517 (3)
+   setImmediate us/iteration 2.694–3.601 (3); loop-clock offset p50/p99 -0.099/0.389 -0.385/0.11 0.021/0.486
+
+## node: ELU calibration
+
+win-elu-calibrate-h24 idle-1s: elu 0.007–0.008 (3) active 7–8 (3) cpu user+sys 0–48 (3) hb max 16.6–16.9 (3) eld max 16.6–16.9 (3) eld p99 16.4–16.5 (3)
+win-elu-calibrate-h24 block-100ms-in-1s: elu 0.104 (3) active 106 (3) cpu user+sys 94–140 (3) hb max 100.3–114.8 (3) eld max 114.9–116.2 (3) eld p99 16.5–23.1 (3)
+win-elu-calibrate-h24 block-250ms-in-1s: elu 0.25–0.251 (3) active 254–255 (3) cpu user+sys 250–266 (3) hb max 250.1–250.2 (3) eld max 264.8–266.6 (3) eld p99 264.8–266.6 (3)
+win-elu-calibrate-h24 spawnSync-node-sleep-1s: elu 1 (3) active 1078–1081 (3) cpu user+sys 15 (3) hb max 1078.4–1081.2 (3) eld max 23.8–24.9 (3) eld p99 23.8–24.9 (3)
+win-elu-calibrate-h24 saturated-immediate-chain-1s: elu 1 (3) active 1000–1001 (3) cpu user+sys 1016–1032 (3) hb max 15.5–16.1 (3) eld max 15.5–24.8 (3) eld p99 10.5–12.4 (3)
+win-elu-calibrate-h24 batch-2000x0.5ms-immediates: elu 1 (3) active 1007–1008 (3) cpu user+sys 1016–1031 (3) hb max 1007.1–1008.6 (3) eld max 14.5–24.1 (3) eld p99 14.5–24.1 (3)
+win-elu-calibrate-h24 worker-idle-1s: workerElu 0 (3) mainElu 0 (3)
+win-elu-calibrate-h24 worker-spins-500ms-of-1s: workerElu 0.495–0.497 (3) mainElu 0 (3)
+
+## bun-deno: api-matrix (first run of each)
+
+win-api-matrix-bun-h: ELU present true utilization 0 (3) | ELD max after 100 ms 97.4–99.2 (3) count 8 | gc entries 0 | cpuUsage 100ms busy user 110000
+win-api-matrix-deno-h: ELU present true utilization 0 (3) | ELD max after 100 ms 0–100.2 (3) count 30 | gc entries 0 | cpuUsage 100ms busy user 110000
+win-api-matrix-node-h: ELU present true utilization 0.322–0.326 (3) | ELD max after 100 ms 115.8–116.2 (3) count 12 | gc entries 6 | cpuUsage 100ms busy user 93000
+
+## bun-deno: heartbeat calibration: gap covering the block (ms); idle gap p50
+
+win-calib-hb1-bun-c: p50 1.09–1.11 (15) | 5:5.4–6.7 (3) 20:20.4–21 (3) 50:50.7–51.9 (3) 100:101.4–102 (3) 250:250.4–251.4 (3) | max other gap 1.3–4.9 (15)
+win-calib-hb1-bun-h: p50 1.55–1.57 (15) | 5:6.7–6.8 (3) 20:20.1–21.6 (3) 50:50.1–51.6 (3) 100:100.1–101.7 (3) 250:251.6–252.6 (3) | max other gap 2–3.1 (15)
+win-calib-hb1-deno-c: p50 2.14–2.18 (15) | 5:5.2–8.5 (3) 20:20.1–22.3 (3) 50:50.2–52.3 (3) 100:100.2 (3) 250:250.2–252.4 (3) | max other gap 2.4–3.7 (15)
+win-calib-hb1-deno-h: p50 15.4–15.63 (15) | 5:5.4–6 (3) 20:20.2–35.2 (3) 50:50.2–50.3 (3) 100:100.2–100.4 (3) 250:250.2–250.3 (3) | max other gap 16–17 (15)
+win-calib-hb10-bun-c: p50 10.14–10.18 (15) | 5:11.8–12.4 (3) 20:26.6–26.8 (3) 50:56.7–57 (3) 100:106.6–107.3 (3) 250:256.9–257.4 (3) | max other gap 10.3–14.4 (15)
+win-calib-hb10-bun-h: p50 10.96–11.08 (15) | 5:10.2–11.1 (3) 20:22.9–25.7 (3) 50:52.7–55 (3) 100:104.2–105.4 (3) 250:254.1–255.7 (3) | max other gap 11.4–13.5 (15)
+win-calib-hb10-deno-c: p50 10.22–10.28 (15) | 5:10.5–11.5 (3) 20:24.4–26.4 (3) 50:53.4–56.4 (3) 100:104.4–105.5 (3) 250:253.3–255.3 (3) | max other gap 10.4–12.2 (15)
+win-calib-hb10-deno-h: p50 15.43–15.68 (15) | 5:14.9–20.8 (3) 20:20.2–36.2 (3) 50:50.2–66 (3) 100:100.2–100.3 (3) 250:250.2–250.3 (3) | max other gap 16–26.2 (15)
+
+## bun-deno: monitorEventLoopDelay calibration: max (ms) per block; count
+
+win-calib-eld1-bun-c: 5:4.1–4.2 (3) 20:19.1 (3) 50:49–50 (3) 100:99–100 (3) 250:249.1–250.1 (3) | min 0.01–0.04 (15) p50 0.08–0.09 (15) count 355–361 (15)
+win-calib-eld1-bun-h: 5:5.5–5.7 (3) 20:20.1–21.1 (3) 50:50.2–50.7 (3) 100:100.2–100.7 (3) 250:249.1–250.6 (3) | min 0.03–0.1 (15) p50 0.55–0.56 (15) count 250–256 (15)
+win-calib-eld1-deno-c: 5:0–0.2 (3) 20:0–20.2 (3) 50:0 (3) 100:0–0.1 (3) 250:0–250.2 (3) | min 0 (15) p50 0 (15) count 407–651 (15)
+win-calib-eld1-deno-h: 5:5.3 (3) 20:20.2–20.4 (3) 50:50.2 (3) 100:100.2 (3) 250:250.2 (3) | min 0 (15) p50 0 (15) count 402–660 (15)
+win-calib-eld10-bun-c: 5:1.9–2.8 (3) 20:17.1–17.5 (3) 50:46.9–47.5 (3) 100:97.2–97.7 (3) 250:246.8–247.9 (3) | min 0.05–0.09 (15) p50 0.12–0.16 (15) count 38 (15)
+win-calib-eld10-bun-h: 5:1.5–1.6 (3) 20:11.6–15.5 (3) 50:43.2–47.2 (3) 100:93.1–95.4 (3) 250:240.1–245.6 (3) | min 0.03–0.61 (15) p50 0.98–1.08 (15) count 35–36 (15)
+win-calib-eld10-deno-c: 5:0 (3) 20:0 (3) 50:0 (3) 100:0 (3) 250:0 (3) | min 0 (15) p50 0 (15) count 41–66 (15)
+win-calib-eld10-deno-h: 5:0–5.3 (3) 20:0–20.2 (3) 50:0 (3) 100:0–100.2 (3) 250:0–250.2 (3) | min 0 (15) p50 0–0.01 (15) count 41–65 (15)
+win-calib-eld20-bun-c: 5:3.8–4.1 (3) 20:18.6–19 (3) 50:48.4–49 (3) 100:98.4–99 (3) 250:248.5–248.8 (3) | min 0.09–0.11 (15) p50 0.12–0.2 (15) count 18 (15)
+win-calib-eld20-bun-h: 5:1.4–1.6 (3) 20:14.6–15.3 (3) 50:44.6–45.7 (3) 100:92.7–93.8 (3) 250:242.8–245.5 (3) | min 0.03–0.66 (15) p50 0.71–1.03 (15) count 18 (15)
+win-calib-eld20-deno-c: 5:0 (3) 20:0 (3) 50:0 (3) 100:0 (3) 250:0 (3) | min 0 (15) p50 0 (15) count 21–33 (15)
+win-calib-eld20-deno-h: 5:0–0.1 (3) 20:0 (3) 50:0 (3) 100:0 (3) 250:0 (3) | min 0–0.01 (15) p50 0.01 (15) count 21–34 (15)
+
+## bun-deno: timer floor (p50, ms)
+
+win-timer-floor-bun-c: setTimeout(fn, 1) chained: 1.086–1.105 (3); setTimeout(fn, 0) chained: 1.086–1.1 (3); setTimeout(fn, 10) chained: 10.139–10.153 (3); setImmediate chained: 0.001 (3); MessageChannel ping-pong: 0.001 (3); Atomics.wait 1 ms (no event loop): 1.081–1.094 (3); performance.now() step: 0 (3)
+   env: Linux version 6.18.58.1-microsoft-standard-WSL2 (root@686931 timerslack 50000 clocksource hyperv_clocksource_tsc_page nproc 12
+win-timer-floor-bun-h: setTimeout(fn, 1) chained: 1.556–1.583 (3); setTimeout(fn, 0) chained: 1.552–1.579 (3); setTimeout(fn, 10) chained: 10.997–11.053 (3); setImmediate chained: 0.002 (3); MessageChannel ping-pong: 0.001–0.002 (3); Atomics.wait 1 ms (no event loop): 1.001–1.002 (3); performance.now() step: 0 (3)
+   env: unreadable: Error timerslack unreadable: Error clocksource unreadable: Error nproc 12
+win-timer-floor-cpu0-bun-c: setTimeout(fn, 1) chained: 1.087–1.107 (3); setTimeout(fn, 0) chained: 1.089–1.097 (3); setTimeout(fn, 10) chained: 10.13–10.15 (3); setImmediate chained: 0.001 (3); MessageChannel ping-pong: 0.001–0.002 (3); Atomics.wait 1 ms (no event loop): 1.087–1.101 (3); performance.now() step: 0 (3)
+   env: Linux version 6.18.58.1-microsoft-standard-WSL2 (root@686931 timerslack 50000 clocksource hyperv_clocksource_tsc_page nproc 12
+win-timer-floor-cpu0-spin-bun-c: setTimeout(fn, 1) chained: 1.059 (3); setTimeout(fn, 0) chained: 1.059 (3); setTimeout(fn, 10) chained: 10.069–10.071 (3); setImmediate chained: 0.001 (3); MessageChannel ping-pong: 0.001 (3); Atomics.wait 1 ms (no event loop): 1.058–1.059 (3); performance.now() step: 0 (3)
+   env: Linux version 6.18.58.1-microsoft-standard-WSL2 (root@686931 timerslack 50000 clocksource hyperv_clocksource_tsc_page nproc 12
+win-timer-floor-cpu0-spin-deno-c: setTimeout(fn, 1) chained: 2.09–2.112 (3); setTimeout(fn, 0) chained: 2.089–2.103 (3); setTimeout(fn, 10) chained: 10.132–10.143 (3); setImmediate chained: 0.003–0.005 (3); MessageChannel ping-pong: 0.011–0.017 (3); Atomics.wait 1 ms (no event loop): 1.061–1.063 (3); performance.now() step: 0 (3)
+   env: Linux version 6.18.58.1-microsoft-standard-WSL2 (root@686931 timerslack unreadable: PermissionDenied clocksource hyperv_clocksource_tsc_page nproc 12
+win-timer-floor-deno-c: setTimeout(fn, 1) chained: 2.134–2.168 (3); setTimeout(fn, 0) chained: 2.146–2.164 (3); setTimeout(fn, 10) chained: 10.213–10.225 (3); setImmediate chained: 0.003 (3); MessageChannel ping-pong: 0.006 (3); Atomics.wait 1 ms (no event loop): 1.091–1.107 (3); performance.now() step: 0 (3)
+   env: Linux version 6.18.58.1-microsoft-standard-WSL2 (root@686931 timerslack unreadable: PermissionDenied clocksource hyperv_clocksource_tsc_page nproc 12
+win-timer-floor-deno-h: setTimeout(fn, 1) chained: 15.492–15.548 (3); setTimeout(fn, 0) chained: 15.463–15.541 (3); setTimeout(fn, 10) chained: 15.533–15.569 (3); setImmediate chained: 0.003–0.007 (3); MessageChannel ping-pong: 0.007–0.012 (3); Atomics.wait 1 ms (no event loop): 15.386–15.576 (3); performance.now() step: 0 (3)
+   env: unreadable: NotFound timerslack unreadable: NotFound clocksource unreadable: NotFound nproc 12
+win-timer-floor-node-c: setTimeout(fn, 1) chained: 1.125–1.143 (3); setTimeout(fn, 0) chained: 1.105–1.12 (3); setTimeout(fn, 10) chained: 10.176–10.195 (3); setImmediate chained: 0.003 (3); MessageChannel ping-pong: 0.003 (3); Atomics.wait 1 ms (no event loop): 1.087–1.107 (3); performance.now() step: 0 (3)
+   env: Linux version 6.18.58.1-microsoft-standard-WSL2 (root@686931 timerslack 50000 clocksource hyperv_clocksource_tsc_page nproc 12
+win-timer-floor-node-h: setTimeout(fn, 1) chained: 15.467–15.545 (3); setTimeout(fn, 0) chained: 15.511–15.539 (3); setTimeout(fn, 10) chained: 15.509–15.577 (3); setImmediate chained: 0.003–0.004 (3); MessageChannel ping-pong: 0.003–0.007 (3); Atomics.wait 1 ms (no event loop): 15.47–15.519 (3); performance.now() step: 0 (3)
+   env: unreadable: Error timerslack unreadable: Error clocksource unreadable: Error nproc 12
+
+## browser: support
+
+win-support-chrome-1: coi false types 15 [element,event,first-input,interaction-contentful-paint,largest-contentful-paint,layout-shift,long-animation-frame,longtask,mark,measure,navigation,paint,resource,soft-navigation,visibility-state] longtask 2 loaf 4 event 0 | now() minStep 0.1 p50Step 0.1 | handlerSaw false,false,false
+win-support-chrome-coi-1: coi true types 15 [element,event,first-input,interaction-contentful-paint,largest-contentful-paint,layout-shift,long-animation-frame,longtask,mark,measure,navigation,paint,resource,soft-navigation,visibility-state] longtask 2 loaf 3 event 0 | now() minStep 0.005 p50Step 0.005 | handlerSaw false,false,false
+win-support-edge-1: coi false types 15 [element,event,first-input,interaction-contentful-paint,largest-contentful-paint,layout-shift,long-animation-frame,longtask,mark,measure,navigation,paint,resource,soft-navigation,visibility-state] longtask 2 loaf 5 event 0 | now() minStep 0.1 p50Step 0.1 | handlerSaw false,false,false
+win-support-edge-coi-1: coi true types 15 [element,event,first-input,interaction-contentful-paint,largest-contentful-paint,layout-shift,long-animation-frame,longtask,mark,measure,navigation,paint,resource,soft-navigation,visibility-state] longtask 2 loaf 3 event 0 | now() minStep 0.005 p50Step 0.005 | handlerSaw false,false,false
+win-support-firefox-1: coi false types 8 [event,first-input,largest-contentful-paint,mark,measure,navigation,paint,resource] longtask - loaf - event 0 | now() minStep 0.02 p50Step 0.02 | handlerSaw false,false,false
+win-support-firefox-coi-1: coi true types 8 [event,first-input,largest-contentful-paint,mark,measure,navigation,paint,resource] longtask - loaf - event 0 | now() minStep 0.02 p50Step 0.02 | handlerSaw false,false,false
+win-support-firefox-defaultprefs-1: coi false types 8 [event,first-input,largest-contentful-paint,mark,measure,navigation,paint,resource] longtask - loaf - event 0 | now() minStep 1 p50Step 1 | handlerSaw false,false,false
+win-support-firefox-defaultprefs-coi-1: coi true types 8 [event,first-input,largest-contentful-paint,mark,measure,navigation,paint,resource] longtask - loaf - event 0 | now() minStep 0.02 p50Step 0.02 | handlerSaw false,false,false
+
+## browser: calibration (timer heartbeat + rAF loop), per case over 3 runs
+
+chrome: timer floor p50 4.6 (3) rAF gap p50 7 (3) hb p99 11–11.4 (3) longtasks 11–13 (3) loafs 17 (3)
+   timer-20                     block 20–20.1 (3) | hb 20.1–20.3 (3) | rAF 20.3–26.4 (3) | longtask 0 (3) | LoAF 0 (3) blocking 0 (3)
+   timer-50                     block 50–50.1 (3) | hb 50.2–50.3 (3) | rAF 52–55.5 (3) | longtask 0–50 (3) | LoAF 50.1–50.2 (3) blocking 0–0.1 (3)
+   timer-100                    block 100 (3) | hb 100.2 (3) | rAF 102–105.7 (3) | longtask 100 (3) | LoAF 100.2–104.7 (3) blocking 50–50.1 (3)
+   timer-250                    block 250 (3) | hb 250.2–251.3 (3) | rAF 250.2–256.8 (3) | longtask 250 (3) | LoAF 250.1–255 (3) blocking 200–200.1 (3)
+   raf-20                       block 20 (3) | hb 21.4–23.3 (3) | rAF 20.1–20.2 (3) | longtask 0 (3) | LoAF 0 (3) blocking 0 (3)
+   raf-50                       block 50 (3) | hb 50.3–52.1 (3) | rAF 50.2 (3) | longtask 50 (3) | LoAF 55.2–56.9 (3) blocking 0–0.2 (3)
+   raf-100                      block 100 (3) | hb 100.4–104.3 (3) | rAF 100.2–100.3 (3) | longtask 100 (3) | LoAF 104–107 (3) blocking 50.1–50.2 (3)
+   raf-250                      block 250 (3) | hb 250.3–252.8 (3) | rAF 250.2–250.3 (3) | longtask 250 (3) | LoAF 254.9–256.8 (3) blocking 200.1–200.2 (3)
+   microtask-20                 block 20–20.2 (3) | hb 20.2–20.9 (3) | rAF 21.1–25.9 (3) | longtask 0 (3) | LoAF 0 (3) blocking 0 (3)
+   microtask-50                 block 50 (3) | hb 50.2–50.3 (3) | rAF 55.8–56.9 (3) | longtask 0–50 (3) | LoAF 54.1–54.6 (3) blocking 0–0.2 (3)
+   microtask-100                block 100 (3) | hb 100.3–100.4 (3) | rAF 101.8–105.7 (3) | longtask 100 (3) | LoAF 100.1–104.2 (3) blocking 50–50.1 (3)
+   microtask-250                block 250 (3) | hb 250.2 (3) | rAF 250.2–255.9 (3) | longtask 250 (3) | LoAF 250.1–254.2 (3) blocking 200–200.1 (3)
+   layout-20                    block 23.6–23.7 (3) | hb 33–33.7 (3) | rAF 24.9–29.5 (3) | longtask 0 (3) | LoAF 0 (3) blocking 0 (3)
+   layout-50                    block 57.2–63.2 (3) | hb 67.1–75.6 (3) | rAF 57.4–68.3 (3) | longtask 57–63 (3) | LoAF 65.3–73.4 (3) blocking 15.3–23.4 (3)
+   layout-100                   block 102.1–106.7 (3) | hb 111.8–115.9 (3) | rAF 106.3–112.6 (3) | longtask 102–106 (3) | LoAF 109.9–118.9 (3) blocking 59.9–64.3 (3)
+   layout-250                   block 251.6–256.9 (3) | hb 262.4–266.7 (3) | rAF 255.4–261.8 (3) | longtask 251–256 (3) | LoAF 260.1–269.5 (3) blocking 210–214.7 (3)
+   chunked-scheduler.yield-250  block 250.8–251.2 (3) | hb 250.8–252.5 (3) | rAF 100.5–101.8 (3) | longtask 0 (3) | LoAF 100.1–101.8 (3) blocking 0 (3)
+   chunked-setTimeout0-250      block 464.1–470.2 (3) | hb 11–11.4 (3) | rAF 10.2–10.9 (3) | longtask 0 (3) | LoAF 0 (3) blocking 0 (3)
+edge: timer floor p50 4.6 (3) rAF gap p50 6.9–7 (3) hb p99 10.6–10.9 (3) longtasks 12 (3) loafs 18 (3)
+   timer-20                     block 20 (3) | hb 20.2–20.4 (3) | rAF 21.3–22.3 (3) | longtask 0 (3) | LoAF 0 (3) blocking 0 (3)
+   timer-50                     block 50 (3) | hb 50.3–50.6 (3) | rAF 50.4–56.1 (3) | longtask 50 (3) | LoAF 50.3–54.7 (3) blocking 0.1–0.2 (3)
+   timer-100                    block 100–100.1 (3) | hb 100.3–100.5 (3) | rAF 100.3–106.4 (3) | longtask 100 (3) | LoAF 100.2–105.1 (3) blocking 50–50.2 (3)
+   timer-250                    block 250 (3) | hb 250.3 (3) | rAF 251.5–256.5 (3) | longtask 250 (3) | LoAF 250.2–254.3 (3) blocking 200.1–200.2 (3)
+   raf-20                       block 20 (3) | hb 20.6–22.7 (3) | rAF 20.1–20.2 (3) | longtask 0 (3) | LoAF 0 (3) blocking 0 (3)
+   raf-50                       block 50 (3) | hb 51.9–53.7 (3) | rAF 50.2 (3) | longtask 50 (3) | LoAF 52.6–55.9 (3) blocking 0.1–0.2 (3)
+   raf-100                      block 100 (3) | hb 101.1–103.1 (3) | rAF 100.2–100.3 (3) | longtask 100 (3) | LoAF 103–105.3 (3) blocking 50–50.2 (3)
+   raf-250                      block 250 (3) | hb 252.5–254.7 (3) | rAF 250.2–250.3 (3) | longtask 250 (3) | LoAF 252.3–254.5 (3) blocking 200–200.2 (3)
+   microtask-20                 block 20 (3) | hb 20.2–20.6 (3) | rAF 20.3–26.1 (3) | longtask 0 (3) | LoAF 0 (3) blocking 0 (3)
+   microtask-50                 block 50 (3) | hb 50.2–50.3 (3) | rAF 53.5–55.4 (3) | longtask 0 (3) | LoAF 50.1–55.5 (3) blocking 0–0.1 (3)
+   microtask-100                block 100 (3) | hb 100.2–100.3 (3) | rAF 103.9–106.2 (3) | longtask 100 (3) | LoAF 100.2–106.1 (3) blocking 50.1 (3)
+   microtask-250                block 250 (3) | hb 250.3–250.4 (3) | rAF 253.7–255.3 (3) | longtask 250 (3) | LoAF 250.1–255.3 (3) blocking 200–200.2 (3)
+   layout-20                    block 22–29.4 (3) | hb 33.1–37.2 (3) | rAF 26.3–31.1 (3) | longtask 0 (3) | LoAF 0 (3) blocking 0 (3)
+   layout-50                    block 50.1–58 (3) | hb 59.2–67.7 (3) | rAF 51.1–61.3 (3) | longtask 50–58 (3) | LoAF 57.5–65.7 (3) blocking 7.4–15.7 (3)
+   layout-100                   block 101.2–110.8 (3) | hb 110–119.8 (3) | rAF 102.1–111.8 (3) | longtask 101–111 (3) | LoAF 108.6–118.1 (3) blocking 58.6–68.1 (3)
+   layout-250                   block 252.5–260.9 (3) | hb 265.7–276.3 (3) | rAF 258–266.4 (3) | longtask 253–262 (3) | LoAF 264–274.6 (3) blocking 213.9–224.6 (3)
+   chunked-scheduler.yield-250  block 250.5–251 (3) | hb 250.8–252.6 (3) | rAF 101.5–104.6 (3) | longtask 0 (3) | LoAF 100.3–104.6 (3) blocking 0 (3)
+   chunked-setTimeout0-250      block 462.8–470.5 (3) | hb 10.8–11.5 (3) | rAF 10.8–12.1 (3) | longtask 0 (3) | LoAF 0 (3) blocking 0 (3)
+firefox: timer floor p50 4.52 (3) rAF gap p50 6.94 (3) hb p99 9.72–9.76 (3) longtasks 0 (3) loafs 0 (3)
+   timer-20                     block 20 (3) | hb 20.1–21.3 (3) | rAF 24.5–25.3 (3) | longtask - | LoAF - blocking -
+   timer-50                     block 50 (3) | hb 50.2–54.6 (3) | rAF 55.1–56.5 (3) | longtask - | LoAF - blocking -
+   timer-100                    block 100 (3) | hb 101.6–103.5 (3) | rAF 102–103 (3) | longtask - | LoAF - blocking -
+   timer-250                    block 250 (3) | hb 251.1–252.9 (3) | rAF 250.1–250.3 (3) | longtask - | LoAF - blocking -
+   raf-20                       block 20 (3) | hb 20.2–22.7 (3) | rAF 20.1 (3) | longtask - | LoAF - blocking -
+   raf-50                       block 50 (3) | hb 50.4–53.9 (3) | rAF 50.1–50.2 (3) | longtask - | LoAF - blocking -
+   raf-100                      block 100 (3) | hb 102.1–103.2 (3) | rAF 100.1–100.3 (3) | longtask - | LoAF - blocking -
+   raf-250                      block 250 (3) | hb 250.2–253.8 (3) | rAF 250.1 (3) | longtask - | LoAF - blocking -
+   microtask-20                 block 20–20.1 (3) | hb 20.2–22.2 (3) | rAF 24.8–24.9 (3) | longtask - | LoAF - blocking -
+   microtask-50                 block 50.1 (3) | hb 50.2–52.6 (3) | rAF 51.6–51.7 (3) | longtask - | LoAF - blocking -
+   microtask-100                block 100 (3) | hb 101.7–104.5 (3) | rAF 104.9–106 (3) | longtask - | LoAF - blocking -
+   microtask-250                block 250 (3) | hb 250.1–252.6 (3) | rAF 253.2–253.7 (3) | longtask - | LoAF - blocking -
+   layout-20                    block 22.4–24.6 (3) | hb 27.7–29.6 (3) | rAF 27.2–30.7 (3) | longtask - | LoAF - blocking -
+   layout-50                    block 56.4–58.3 (3) | hb 60–63.3 (3) | rAF 59.9–62.4 (3) | longtask - | LoAF - blocking -
+   layout-100                   block 103.5–104.1 (3) | hb 106.2–109.8 (3) | rAF 105.3–110.9 (3) | longtask - | LoAF - blocking -
+   layout-250                   block 254.3–258.4 (3) | hb 258.1–262 (3) | rAF 256.2–261.7 (3) | longtask - | LoAF - blocking -
+   chunked-scheduler.yield-250  block 250.9–251 (3) | hb 251–255.4 (3) | rAF 30.1–35 (3) | longtask - | LoAF - blocking -
+   chunked-setTimeout0-250      block 463.8–466.3 (3) | hb 9.8–9.9 (3) | rAF 9.7–10.7 (3) | longtask - | LoAF - blocking -
+
+## browser: busy worker vs main thread
+
+chrome: worker spins -> main hb max 6.4–8.1 (3) p99 6.1–6.5 (3), worker's own hb max 250.1 (3), new Worker() 0.2–0.3 (3) ms | main spins -> main hb max 250.8–250.9 (3)
+edge: worker spins -> main hb max 6.4–6.5 (3) p99 6–6.1 (3), worker's own hb max 250–250.2 (3), new Worker() 0.1–0.3 (3) ms | main spins -> main hb max 250.7–250.8 (3)
+firefox: worker spins -> main hb max 5.9–6.9 (3) p99 5 (3), worker's own hb max 251.6–253.2 (3), new Worker() 0.46–0.5 (3) ms | main spins -> main hb max 252.3–252.7 (3)
+
+## browser: trusted input (Event Timing entry of the handler's own event; per handler over runs x reps)
+
+chrome Chrome/158.0.8127.89 (3 runs): INP estimate 256–264 (3); interactionCount 12 (3); first-input dur 8–16 (3); default-threshold observer 24–26 (3) entries, shortest 104 (3); script clicks handled 6, entries for them 0; LoAF 11 (3) entries, longest 251.3–253.9 (3)
+   click-0      handler 0–0.2 (6) | duration 16 (3) input delay 0.2–0.4 (3) presentation 15.2–15.8 (3) | no entry 3 of 6
+   click-20     handler 20 (6) | duration 24 (6) input delay 0–0.4 (6) presentation 3.5–3.9 (6) | no entry 0 of 6
+   click-50     handler 50–50.1 (6) | duration 56 (6) input delay 0.1–0.4 (6) presentation 5.5–5.9 (6) | no entry 0 of 6
+   click-100    handler 100–100.1 (6) | duration 104–112 (6) input delay 0–0.2 (6) presentation 3.7–11.7 (6) | no entry 0 of 6
+   click-250    handler 250–250.1 (6) | duration 248–256 (6) input delay 0.1–0.5 (6) presentation -2.1–5.7 (6) | no entry 0 of 6
+   key-50       handler 50–50.1 (3) | duration 56 (3) input delay 0.2–0.3 (3) presentation 5.5–5.6 (3) | no entry 0 of 3
+   key-150      handler 150 (3) | duration 152–160 (3) input delay 0.1–0.3 (3) presentation 1.7–9.8 (3) | no entry 0 of 3
+edge Edg/158.0.4370.45 (3 runs): INP estimate 256 (3); interactionCount 12 (3); first-input dur 8–24 (3); default-threshold observer 22–24 (3) entries, shortest 104 (3); script clicks handled 6, entries for them 0; LoAF 11 (3) entries, longest 251.3–251.5 (3)
+   click-0      handler 0–0.1 (6) | duration 16 (3) input delay 0.1–0.2 (3) presentation 15.6–15.8 (3) | no entry 3 of 6
+   click-20     handler 20–20.1 (6) | duration 24 (6) input delay 0.1–0.2 (6) presentation 3.8–3.9 (6) | no entry 0 of 6
+   click-50     handler 50 (6) | duration 56 (6) input delay 0.1–0.2 (6) presentation 5.8–5.9 (6) | no entry 0 of 6
+   click-100    handler 100–100.1 (6) | duration 104 (6) input delay 0–0.4 (6) presentation 3.5–3.8 (6) | no entry 0 of 6
+   click-250    handler 250 (6) | duration 256 (6) input delay 0.1–0.3 (6) presentation 5.6–5.8 (6) | no entry 0 of 6
+   key-50       handler 50 (3) | duration 56 (3) input delay 0.2–0.3 (3) presentation 5.4–5.5 (3) | no entry 0 of 3
+   key-150      handler 150 (3) | duration 152–168 (3) input delay 0.1–0.3 (3) presentation 1.9–17.7 (3) | no entry 0 of 3
+firefox 161.0 (3 runs): INP estimate 248 (3); interactionCount 12 (3); first-input dur 0 (3); default-threshold observer 8 (3) entries, shortest 152 (3); script clicks handled 6, entries for them 0; LoAF 0 (3) entries, longest -
+   click-0      handler 0–0.1 (6) | duration - input delay - presentation - | no entry 6 of 6
+   click-20     handler 20 (6) | duration 24 (6) input delay 0.2–0.4 (6) presentation 3.5–3.7 (6) | no entry 0 of 6
+   click-50     handler 50–50.1 (6) | duration 48 (6) input delay 0.2–0.8 (6) presentation -2.9–-2.3 (6) | no entry 0 of 6
+   click-100    handler 100–100.1 (6) | duration 104 (6) input delay 0.1–0.3 (6) presentation 3.5–3.8 (6) | no entry 0 of 6
+   click-250    handler 250 (6) | duration 248 (6) input delay 0.1–0.3 (6) presentation -2.3–-2.2 (6) | no entry 0 of 6
+   key-50       handler 50 (3) | duration 48–56 (3) input delay 0.1 (3) presentation -2.5–5.5 (3) | no entry 0 of 3
+   key-150      handler 150 (3) | duration 152 (3) input delay 0–0.1 (3) presentation 1.8–1.9 (3) | no entry 0 of 3
+
+## download-server: per case over 3 runs
+
+win-bun-calib: MB/s - ms 2230–2233 (3) chunks - | gap max 251.7–251.8 (3) p99 2.9–3.1 (3) p50 1.62–1.63 (3) idle p50 1.63–1.65 (3) | top span 251.7@1677.33 251.82@1679.58 251.71@1676.74 | body-done - - -
+   elu 0 (3) eld max 245.3–248.7 (3) | cpu main 438–500 (3) other 0–62 (3) (threadCpuUsage) | /proc main - other -  | rss 38–39 (3) | gc 0 (3)/0 (3) | ping download p50 0.8 (3) max 241.9–247.3 (3) idle max 1.5–2.9 (3) | blocks: 5:6.8–6.9 (3) 20:20.3–21.7 (3) 50:51.7–52.8 (3) 100:100.3–102.1 (3) 250:251.7–251.8 (3)
+win-bun-fetch-ab-256m: MB/s 1887–2466 (3) ms 109–142 (3) chunks - | gap max 2.2–2.8 (3) p99 2.2–2.8 (3) p50 1.78–1.92 (3) idle p50 1.58–1.6 (3) | top span - - - | body-done 109.12 141.94 108.57
+   elu 0 (3) eld max 1 (3) | cpu main 0–15 (3) other 78–94 (3) (threadCpuUsage) | /proc main - other -  | rss 294 (3) | gc 0 (3)/0 (3) | ping download p50 0.7–1 (3) max 1.1–1.4 (3) idle max 1.3–1.5 (3)
+win-bun-fetch-json: MB/s 156–175 (3) ms 572–639 (3) chunks - | gap max 527.6–584.5 (3) p99 527.6–584.5 (3) p50 1.92 (3) idle p50 1.57–1.64 (3) | top span 584.45@56.59 540.48@49.48 527.64@49.26 | body-done 638.89 588.45 571.3
+   elu 0 (3) eld max 524.7–578.5 (3) | cpu main 515–562 (3) other 266–313 (3) (threadCpuUsage) | /proc main - other -  | rss 330–331 (3) | gc 0 (3)/0 (3) | ping download p50 0.7–1 (3) max 515.4–583.4 (3) idle max 1.4–1.5 (3)
+win-bun-fetch-reader-256m: MB/s 251–398 (3) ms 674–1068 (3) chunks 4159–4205 (3) | gap max 3.5–6.8 (3) p99 2.8–3.4 (3) p50 1.6–1.61 (3) idle p50 1.61–1.62 (3) | top span - - - | body-done - - -
+   elu 0 (3) eld max 2–2.6 (3) | cpu main 171–281 (3) other 234–250 (3) (threadCpuUsage) | /proc main - other -  | rss 58–63 (3) | gc 0 (3)/0 (3) | ping download p50 0.9–1 (3) max 1.9–3.5 (3) idle max 1.3–1.7 (3)
+win-bun-http-discard-256m: MB/s 239–275 (3) ms 977–1125 (3) chunks 849–868 (3) | gap max 5.5–11.8 (3) p99 2.9–3.3 (3) p50 1.61–1.62 (3) idle p50 1.63–1.64 (3) | top span - - - | body-done - - -
+   elu 0 (3) eld max 1.7–2.5 (3) | cpu main 94–282 (3) other 0–78 (3) (threadCpuUsage) | /proc main - other -  | rss 76–80 (3) | gc 0 (3)/0 (3) | ping download p50 1.1–1.2 (3) max 2.6–6.1 (3) idle max 1.2–7.4 (3)
+win-bun-worker-ab-256m: MB/s 1934–2182 (3) ms 123–139 (3) chunks - | gap max 2.6–6 (3) p99 2.6–6 (3) p50 1.56–1.59 (3) idle p50 1.61–1.63 (3) | top span - - - | body-done 138.57 122.71 126.74
+   elu 0 (3) eld max 1.6–2.3 (3) | cpu main 0 (3) other 78–125 (3) (threadCpuUsage) | /proc main - other -  | rss 303–304 (3) | gc 0 (3)/0 (3) | ping download p50 0.6–0.8 (3) max 1–1.3 (3) idle max 1.3–4.1 (3)
+win-c-bun-calib: MB/s - ms 2226–2227 (3) chunks - | gap max 251.2–251.6 (3) p99 1.5–1.7 (3) p50 1.09–1.1 (3) idle p50 1.09 (3) | top span 251.16@1675.12 251.25@1674.66 251.62@1674.58 | body-done - - -
+   elu 0 (3) eld max 243–243.7 (3) | cpu main 511–515 (3) other 31–33 (3) (threadCpuUsage) | /proc main 520 (3) other 20–30 (3) JITWorker=20 | JITWorker=30 | JITWorker=30 | rss 50–51 (3) | gc 0 (3)/0 (3) | ping download p50 0.6 (3) max 247.3–249 (3) idle max 1.3–6.4 (3) | blocks: 5:5.5–6.3 (3) 20:20.8–21.2 (3) 50:51.1–51.6 (3) 100:101.2–101.8 (3) 250:251.2–251.6 (3)
+win-c-bun-fetch-ab-256m: MB/s 952–1563 (3) ms 172–282 (3) chunks - | gap max 1.6–1.7 (3) p99 1.4–1.6 (3) p50 1.08–1.09 (3) idle p50 1.09–1.1 (3) | top span - - - | body-done 281.76 269.8 171.47
+   elu 0 (3) eld max 0.8–1.1 (3) | cpu main 17–22 (3) other 158–272 (3) (threadCpuUsage) | /proc main 10–20 (3) other 150–260 (3) HTTP Client=260 | HTTP Client=250 | HTTP Client=150 | rss 305–306 (3) | gc 0 (3)/0 (3) | ping download p50 0.6–0.7 (3) max 1–1.3 (3) idle max 1.2–1.3 (3)
+win-c-bun-fetch-json: MB/s 143–153 (3) ms 654–700 (3) chunks - | gap max 581.4–595.5 (3) p99 1.5–593 (3) p50 1.09 (3) idle p50 1.09–1.1 (3) | top span 595.48@108.47 581.35@76.71 593.03@71.01 | body-done 699.83 653.9 659.69
+   elu 0 (3) eld max 576.6–592.8 (3) | cpu main 577–593 (3) other 353–434 (3) (threadCpuUsage) | /proc main 580–600 (3) other 270–370 (3) HeapHelper=200,JSCWarmUp=90 | HeapHelper=180,HTTP Client=50 | HeapHelper=220,HTTP Client=50 | rss 342 (3) | gc 0 (3)/0 (3) | ping download p50 0.7–0.8 (3) max 579–593.5 (3) idle max 1.2–1.3 (3)
+win-c-bun-fetch-reader-256m: MB/s 1241–1281 (3) ms 210–216 (3) chunks 1025–4095 (3) | gap max 3.6–3.8 (3) p99 3–3.5 (3) p50 1.08–1.09 (3) idle p50 1.09–1.1 (3) | top span - - - | body-done - - -
+   elu 0 (3) eld max 2–2.7 (3) | cpu main 100–107 (3) other 139–155 (3) (threadCpuUsage) | /proc main 100–110 (3) other 90 (3) HTTP Client=80,HeapHelper=10 | HTTP Client=80,HeapHelper=10 | HTTP Client=80,HeapHelper=10 | rss 63–75 (3) | gc 0 (3)/0 (3) | ping download p50 0.7–0.8 (3) max 2.2–2.8 (3) idle max 1.3–2.2 (3)
+win-c-bun-http-discard-256m: MB/s 860–937 (3) ms 286–312 (3) chunks 514–515 (3) | gap max 8.4–9.9 (3) p99 8.4–9.9 (3) p50 4.9–5.36 (3) idle p50 1.09–1.1 (3) | top span - - - | body-done - - -
+   elu 0 (3) eld max 5.2–6.6 (3) | cpu main 223–245 (3) other 184–206 (3) (threadCpuUsage) | /proc main 230–250 (3) other 120–150 (3) HeapHelper=130,JITWorker=10 | HeapHelper=110,JITWorker=10 | HeapHelper=140,JITWorker=10 | rss 74–78 (3) | gc 0 (3)/0 (3) | ping download p50 9.9–12.2 (3) max 15–16.3 (3) idle max 1.5–5.3 (3)
+win-c-bun-worker-ab-256m: MB/s 891–1338 (3) ms 201–301 (3) chunks - | gap max 1.6–2.1 (3) p99 1.5–2.1 (3) p50 1.09–1.1 (3) idle p50 1.09–1.11 (3) | top span - - - | body-done 300.94 218.35 200.28
+   elu 0 (3) eld max 0.8–1 (3) | cpu main 14–19 (3) other 197–300 (3) (threadCpuUsage) | /proc main 10–30 (3) other 180–270 (3) HTTP Client=260,Worker=10 | HTTP Client=180,Worker=10 | HTTP Client=170,Worker=10 | rss 310 (3) | gc 0 (3)/0 (3) | ping download p50 0.7–0.8 (3) max 1–1.2 (3) idle max 1.1–1.3 (3)
+win-c-deno-calib: MB/s - ms 2231–2235 (3) chunks - | gap max 250.2–252.4 (3) p99 2.7–3 (3) p50 2.14–2.16 (3) idle p50 2.12–2.14 (3) | top span 250.16@1681.21 252.35@1679.81 250.16@1679.79 | body-done - - -
+   elu 0 (3) eld max 0.4–250.5 (3) | cpu main 540–560 (3) other 6–16 (3) (threadCpuUsage) | /proc main 550–560 (3) other 0–10 (3) V8 DefaultWorke=10 |  | V8 DefaultWorke=10 | rss 62–71 (3) | gc 0 (3)/0 (3) | ping download p50 0.6–0.7 (3) max 244.8–247 (3) idle max 1.3–2.2 (3) | blocks: 5:5.2–8.5 (3) 20:20.2–22.4 (3) 50:50.2–52.3 (3) 100:100.2–102.2 (3) 250:250.2–252.4 (3)
+win-c-deno-fetch-ab-256m: MB/s 974–1056 (3) ms 254–276 (3) chunks - | gap max 16–20.1 (3) p99 16–20.1 (3) p50 8.1–8.72 (3) idle p50 2.12–2.15 (3) | top span - 20.06@117.68 - | body-done 260 275.22 253.76
+   elu 0 (3) eld max 16.1–17.8 (3) | cpu main 240–260 (3) other 4–21 (3) (threadCpuUsage) | /proc main 240–260 (3) other 0–10 (3)  | V8 DefaultWorke=10 |  | rss 337 (3) | gc 0 (3)/0 (3) | ping download p50 8.3–13.5 (3) max 16.1–21.9 (3) idle max 1.3–1.7 (3)
+win-c-deno-fetch-json: MB/s 108–118 (3) ms 845–922 (3) chunks - | gap max 760.6–835.3 (3) p99 760.6–835.3 (3) p50 2.37–2.75 (3) idle p50 2.14–2.16 (3) | top span 835.25@86.76 809.66@83.85 760.56@84.83 | body-done 921.42 892.91 844.72
+   elu 0 (3) eld max 8.9–9.2 (3) | cpu main 820–910 (3) other 260–294 (3) (threadCpuUsage) | /proc main 830–910 (3) other 220–260 (3) V8 DefaultWorke=260 | V8 DefaultWorke=220 | V8 DefaultWorke=250 | rss 479–480 (3) | gc 0 (3)/0 (3) | ping download p50 5.6–7.9 (3) max 759.7–834.9 (3) idle max 1.5–11.6 (3)
+win-c-deno-fetch-reader-256m: MB/s 1532–1713 (3) ms 157–175 (3) chunks 4462–4499 (3) | gap max 7.4–12 (3) p99 2.6–3.3 (3) p50 1.16–1.18 (3) idle p50 2.14–2.16 (3) | top span - - - | body-done - - -
+   elu 0 (3) eld max 6.6–9.1 (3) | cpu main 150–160 (3) other 60–84 (3) (threadCpuUsage) | /proc main 150–160 (3) other 60 (3) V8 DefaultWorke=60 | V8 DefaultWorke=60 | V8 DefaultWorke=60 | rss 114–120 (3) | gc 0 (3)/0 (3) | ping download p50 2.3–3 (3) max 7.3–13.3 (3) idle max 1.4–3.2 (3)
+win-c-deno-http-discard-256m: MB/s 886–1094 (3) ms 245–303 (3) chunks 4340–4384 (3) | gap max 5.6–6.6 (3) p99 5.2–5.8 (3) p50 1.61–1.73 (3) idle p50 2.14–2.15 (3) | top span - - - | body-done - - -
+   elu 0 (3) eld max 10.9–26.5 (3) | cpu main 230–280 (3) other 52–57 (3) (threadCpuUsage) | /proc main 230–290 (3) other 20–40 (3) V8 DefaultWorke=20 | V8 DefaultWorke=40 | V8 DefaultWorke=30 | rss 206–219 (3) | gc 0 (3)/0 (3) | ping download p50 2–3.5 (3) max 17.9–48.6 (3) idle max 1.5–7.8 (3)
+win-c-deno-worker-ab-256m: MB/s 1096–1246 (3) ms 215–245 (3) chunks - | gap max 34–39.3 (3) p99 2.7–39.3 (3) p50 2.19–2.21 (3) idle p50 2.14–2.16 (3) | top span 37.61@0 34.04@0 39.31@0 | body-done 244.47 214.98 236.63
+   elu 0 (3) eld max 0.1–0.2 (3) | cpu main 20–30 (3) other 217–255 (3) (threadCpuUsage) | /proc main 30 (3) other 210–230 (3) worker-1=210,V8 DefaultWorke=20 | worker-1=190,V8 DefaultWorke=20 | worker-1=210,V8 DefaultWorke=20 | rss 345 (3) | gc 0 (3)/0 (3) | ping download p50 0.8–0.9 (3) max 33.1–36 (3) idle max 1.2–1.5 (3)
+win-c-node-calib: MB/s - ms 2225–2227 (3) chunks - | gap max 250.5–251.3 (3) p99 1.8–1.9 (3) p50 1.11–1.12 (3) idle p50 1.11–1.13 (3) | top span 251.29@1673.9 251.18@1674.65 250.52@1675.85 | body-done - - -
+   elu 0.227–0.23 (3) eld max 256.4–260.1 (3) | cpu main 528–535 (3) other 16–17 (3) (threadCpuUsage) | /proc main 530 (3) other 0 (3)  |  |  | rss 70 (3) | gc 3–4 (3)/0.6–0.8 (3) | ping download p50 0.5–0.6 (3) max 248–250.5 (3) idle max 1.3–1.9 (3) | blocks: 5:6.3–6.4 (3) 20:21.2 (3) 50:51.2–51.3 (3) 100:100.4–101.2 (3) 250:250.5–251.3 (3)
+win-c-node-fetch-ab-256m: MB/s 263–297 (3) ms 904–1021 (3) chunks - | gap max 424.5–488.5 (3) p99 4.1–11.6 (3) p50 1.08–2.7 (3) idle p50 1.12–1.13 (3) | top span 488.49@533.49 424.48@519.69 436.3@469.17 | body-done 1020.02 942.58 903.7
+   elu 0.995–0.998 (3) eld max 432–497 (3) | cpu main 898–1013 (3) other 273–288 (3) (threadCpuUsage) | /proc main 900–1020 (3) other 260 (3) V8Worker=260 | V8Worker=260 | V8Worker=260 | rss 869–875 (3) | gc 27–29 (3)/2.7–5 (3) | ping download p50 1.9–7.8 (3) max 422.9–487.1 (3) idle max 7.3–7.5 (3)
+win-c-node-fetch-json: MB/s 84–95 (3) ms 1058–1197 (3) chunks - | gap max 855.4–944.1 (3) p99 10.9–944.1 (3) p50 1.04–6.27 (3) idle p50 1.11–1.12 (3) | top span 921.88@276.74 944.09@205.41 855.38@204.26 | body-done 1196.42 1146.76 1057.3
+   elu 0.997–0.998 (3) eld max 10.6–18.6 (3) | cpu main 1048–1189 (3) other 437–513 (3) (threadCpuUsage) | /proc main 1050–1190 (3) other 410–480 (3) V8Worker=410 | V8Worker=480 | V8Worker=450 | rss 669–670 (3) | gc 26–27 (3)/33.9–39 (3) | ping download p50 2–9.7 (3) max 850.3–943.6 (3) idle max 1.1–9.2 (3)
+win-c-node-fetch-reader-256m: MB/s 846–857 (3) ms 313–317 (3) chunks 4111–4134 (3) | gap max 10.6–10.7 (3) p99 7.1–10.1 (3) p50 1.47–1.58 (3) idle p50 1.1–1.12 (3) | top span - - - | body-done - - -
+   elu 0.988–0.993 (3) eld max 15.6–16.2 (3) | cpu main 309–312 (3) other 225–250 (3) (threadCpuUsage) | /proc main 310 (3) other 190–220 (3) V8Worker=200 | V8Worker=190 | V8Worker=220 | rss 162–165 (3) | gc 22 (3)/1.9–2.4 (3) | ping download p50 2.9–3.9 (3) max 7.4–13.5 (3) idle max 1.3–7.1 (3)
+win-c-node-http-discard-256m: MB/s 941–1199 (3) ms 224–285 (3) chunks 4135–4136 (3) | gap max 5–6.9 (3) p99 4.5–6 (3) p50 1.21–1.31 (3) idle p50 1.11–1.13 (3) | top span - - - | body-done - - -
+   elu 0.969–0.972 (3) eld max 12.5–13.3 (3) | cpu main 216–273 (3) other 134–157 (3) (threadCpuUsage) | /proc main 210–270 (3) other 120–140 (3) V8Worker=120 | V8Worker=130 | V8Worker=140 | rss 148–153 (3) | gc 19–21 (3)/2–3.3 (3) | ping download p50 2.5–2.8 (3) max 5.5–9.9 (3) idle max 1.2–1.4 (3)
+win-c-node-worker-ab-256m: MB/s 257–300 (3) ms 896–1045 (3) chunks - | gap max 4.6–6.2 (3) p99 1.7–1.9 (3) p50 1.11 (3) idle p50 1.11 (3) | top span - - - | body-done 1044.49 939.58 895.5
+   elu 0.059–0.065 (3) eld max 11–11.8 (3) | cpu main 68–73 (3) other 1155–1327 (3) (threadCpuUsage) | /proc main 70–80 (3) other 1110–1300 (3) WorkerThread=1020,V8Worker=280 | WorkerThread=920,V8Worker=270 | WorkerThread=860,V8Worker=250 | rss 904–910 (3) | gc 3 (3)/3.1–4.6 (3) | ping download p50 0.6–0.7 (3) max 1–3.1 (3) idle max 3.2–3.7 (3)
+win-deno-calib: MB/s - ms 2261–2270 (3) chunks - | gap max 250.3–250.4 (3) p99 100.3–100.5 (3) p50 15.37–15.48 (3) idle p50 15.08–15.39 (3) | top span 250.33@1702.5 250.31@1705.37 250.36@1699.84 | body-done - - -
+   elu 0 (3) eld max 0.5–20.6 (3) | cpu main 422–609 (3) other 0–79 (3) (threadCpuUsage) | /proc main - other -  | rss 54–61 (3) | gc 0 (3)/0 (3) | ping download p50 0.7–0.8 (3) max 250.8 (3) idle max 3.5–5 (3) | blocks: 5:5.4–5.5 (3) 20:20.2–20.3 (3) 50:50.3 (3) 100:100.3–100.5 (3) 250:250.3–250.4 (3)
+win-deno-fetch-ab-256m: MB/s 404–679 (3) ms 395–664 (3) chunks - | gap max 57.8–63.4 (3) p99 30.1–63.4 (3) p50 2.02–2.04 (3) idle p50 14.4–15.41 (3) | top span 59.64@328.78 57.82@597.62 63.44@470.57 | body-done 394.72 663.57 540.78
+   elu 0 (3) eld max 2.2–13.6 (3) | cpu main 219–234 (3) other 0–16 (3) (threadCpuUsage) | /proc main - other -  | rss 327–329 (3) | gc 0 (3)/0 (3) | ping download p50 1.1–1.3 (3) max 49–55.5 (3) idle max 8–9.1 (3)
+win-deno-fetch-json: MB/s 106–119 (3) ms 837–941 (3) chunks - | gap max 649.7–677.4 (3) p99 649.7–677.4 (3) p50 2.03–3.16 (3) idle p50 15.17–15.52 (3) | top span 677.39@160.45 651.33@247.43 649.7@291.16 | body-done 836.6 897.73 939.77
+   elu 0 (3) eld max 0.4–1.9 (3) | cpu main 703–734 (3) other 126–188 (3) (threadCpuUsage) | /proc main - other -  | rss 461–464 (3) | gc 0 (3)/0 (3) | ping download p50 0.9–1.1 (3) max 635.3–671 (3) idle max 7.9–9.1 (3)
+win-deno-fetch-reader-256m: MB/s 298–365 (3) ms 735–901 (3) chunks 4493–4497 (3) | gap max 15.8–16.3 (3) p99 15.6–15.8 (3) p50 1.29–1.3 (3) idle p50 15.12–15.44 (3) | top span - - - | body-done - - -
+   elu 0 (3) eld max 9.9–13.3 (3) | cpu main 328–359 (3) other 31–64 (3) (threadCpuUsage) | /proc main - other -  | rss 102–105 (3) | gc 0 (3)/0 (3) | ping download p50 1.3–1.5 (3) max 10–15 (3) idle max 8.8–8.9 (3)
+win-deno-http-discard-256m: MB/s 608–682 (3) ms 393–441 (3) chunks 4098–4101 (3) | gap max 14.3–15.5 (3) p99 13.4–14.6 (3) p50 2.38–2.53 (3) idle p50 14.5–15.41 (3) | top span - - - | body-done - - -
+   elu 0 (3) eld max 6.9–160.7 (3) | cpu main 297–344 (3) other 110–234 (3) (threadCpuUsage) | /proc main - other -  | rss 176–201 (3) | gc 0 (3)/0 (3) | ping download p50 3.2–35.2 (3) max 164–174.5 (3) idle max 7.1–8.5 (3)
+win-deno-worker-ab-256m: MB/s 813–873 (3) ms 308–330 (3) chunks - | gap max 38.5–47.2 (3) p99 38.5–47.2 (3) p50 14.89–15.28 (3) idle p50 15.21–15.49 (3) | top span 47.16@0 38.45@0 42.74@0 | body-done 329.81 307.11 324.91
+   elu 0 (3) eld max 0–0.4 (3) | cpu main 0–78 (3) other 250–313 (3) (threadCpuUsage) | /proc main - other -  | rss 497–547 (3) | gc 0 (3)/0 (3) | ping download p50 0.8–0.9 (3) max 1.3–2 (3) idle max 41.7–51.3 (3)
+win-node-calib: MB/s - ms 2256–2271 (3) chunks - | gap max 250.4–250.5 (3) p99 50.5–100.5 (3) p50 14.52–14.58 (3) idle p50 13.96–14.24 (3) | top span 250.36@1706.94 250.48@1711.28 250.47@1699.51 | body-done - - -
+   elu 0.209–0.212 (3) eld max 265.4–265.8 (3) | cpu main 453–484 (3) other 0–48 (3) (threadCpuUsage) | /proc main - other -  | rss 59 (3) | gc 2 (3)/0.5–0.6 (3) | ping download p50 0.7 (3) max 250.5–250.6 (3) idle max 1.8–2 (3) | blocks: 5:6–6.3 (3) 20:20.5 (3) 50:50.4–50.5 (3) 100:100.4–100.5 (3) 250:250.4–250.5 (3)
+win-node-fetch-ab-256m: MB/s 427–446 (3) ms 601–629 (3) chunks - | gap max 126.7–134.3 (3) p99 126.7–134.3 (3) p50 28.87–31.19 (3) idle p50 13.69–14.4 (3) | top span 134.26@496.46 129.71@473.36 126.74@484.48 | body-done 628.73 600.84 609.14
+   elu 0.967–0.994 (3) eld max 48–134.5 (3) | cpu main 548–624 (3) other 326–407 (3) (threadCpuUsage) | /proc main - other -  | rss 841–848 (3) | gc 24–28 (3)/2.6–2.8 (3) | ping download p50 31.1–33.3 (3) max 118.5–125.3 (3) idle max 7.5–8.9 (3)
+win-node-fetch-json: MB/s 97–105 (3) ms 954–1028 (3) chunks - | gap max 745.8–808.3 (3) p99 745.8–808.3 (3) p50 9.84–33.09 (3) idle p50 13.7–14.22 (3) | top span 808.34@221.8 756.5@199.61 745.83@209.83 | body-done 1027.24 953.28 953.02
+   elu 0.989–0.996 (3) eld max 46–746.1 (3) | cpu main 921–1016 (3) other 297–483 (3) (threadCpuUsage) | /proc main - other -  | rss 573–610 (3) | gc 21–23 (3)/26–26.5 (3) | ping download p50 35–38.4 (3) max 762–819.8 (3) idle max 8.5–9.1 (3)
+win-node-fetch-reader-256m: MB/s 493–527 (3) ms 509–545 (3) chunks 4098–4099 (3) | gap max 41–49.4 (3) p99 41–49.4 (3) p50 24.3–32.36 (3) idle p50 3.07–14.32 (3) | top span 49.36@67.19 42.61@66.71 40.96@67.75 | body-done - - -
+   elu 0.948–0.975 (3) eld max 44.9–49.5 (3) | cpu main 469–516 (3) other 203–282 (3) (threadCpuUsage) | /proc main - other -  | rss 142–168 (3) | gc 18–22 (3)/2.6–2.7 (3) | ping download p50 31.3–33.5 (3) max 38–54.1 (3) idle max 8.6–10.3 (3)
+win-node-http-discard-256m: MB/s 625–637 (3) ms 421–430 (3) chunks 4098 (3) | gap max 32–33.9 (3) p99 32–33.9 (3) p50 23.08–26.3 (3) idle p50 13.69–13.95 (3) | top span 32.74@347.12 33.87@332.62 31.95@349.15 | body-done - - -
+   elu 0.894–0.968 (3) eld max 32–33.9 (3) | cpu main 328–423 (3) other 77–173 (3) (threadCpuUsage) | /proc main - other -  | rss 129–134 (3) | gc 17–19 (3)/1.5–1.9 (3) | ping download p50 24.8–27.6 (3) max 30.3–32.4 (3) idle max 4.5–5.1 (3)
+win-node-worker-ab-256m: MB/s 386–414 (3) ms 649–696 (3) chunks - | gap max 16–16.6 (3) p99 16–16.6 (3) p50 13.99–14.34 (3) idle p50 14.16–14.57 (3) | top span - - - | body-done 675.7 695.76 648.75
+   elu 0.036–0.038 (3) eld max 18.5–21.8 (3) | cpu main 0–16 (3) other 828–1016 (3) (threadCpuUsage) | /proc main - other -  | rss 860–866 (3) | gc 1–2 (3)/0.2–1.2 (3) | ping download p50 0.7 (3) max 1.1–1.8 (3) idle max 3.6–4.4 (3)
+win-shaped-bun-fetch-ab-256m: MB/s 20–27 (3) ms 9968–13351 (3) chunks - | gap max 4.4–4.6 (3) p99 1.5 (3) p50 1.09–1.1 (3) idle p50 1.09–1.1 (3) | top span - - - | body-done 12225.75 13350.66 9967.31
+   elu 0 (3) eld max 2–3.4 (3) | cpu main 324–412 (3) other 298–315 (3) (threadCpuUsage) | /proc main 330–410 (3) other 230–250 (3) HTTP Client=210,JITWorker=20 | HTTP Client=220,JITWorker=20 | HTTP Client=210,JITWorker=20 | rss 308–309 (3) | gc 0 (3)/0 (3) | ping download p50 50.8 (3) max 305–332.8 (3) idle max 51.5–51.9 (3)
+win-shaped-bun-fetch-json: MB/s 24–28 (3) ms 3589–4182 (3) chunks - | gap max 595.9–626.3 (3) p99 1.5 (3) p50 1.09 (3) idle p50 1.09–1.1 (3) | top span 626.28@3383.1 613.08@2980.53 595.9@3589.76 | body-done 4004.46 3588.98 4181.23
+   elu 0 (3) eld max 585.9–624.9 (3) | cpu main 695–721 (3) other 382–424 (3) (threadCpuUsage) | /proc main 690–720 (3) other 290–350 (3) HeapHelper=250,JSCWarmUp=50 | HeapHelper=210,HTTP Client=50 | HeapHelper=230,HTTP Client=50 | rss 342–344 (3) | gc 0 (3)/0 (3) | ping download p50 50.9 (3) max 630.3–666.5 (3) idle max 51.4–51.5 (2)
+win-shaped-bun-fetch-reader-256m: MB/s 24–26 (3) ms 10277–11211 (3) chunks 4112–4122 (3) | gap max 3.9–5.4 (3) p99 1.6 (3) p50 1.09 (3) idle p50 1.1–1.11 (3) | top span - - - | body-done - - -
+   elu 0 (3) eld max 1.6–2.7 (3) | cpu main 473–493 (3) other 265–276 (3) (threadCpuUsage) | /proc main 460–490 (3) other 180–200 (3) HTTP Client=100,HeapHelper=40 | HTTP Client=100,HeapHelper=50 | HTTP Client=100,HeapHelper=50 | rss 64–65 (3) | gc 0 (3)/0 (3) | ping download p50 50.8 (3) max 309.2–337.8 (3) idle max 51.3–51.4 (3)
+win-shaped-bun-http-discard-256m: MB/s 18–23 (3) ms 11549–14955 (3) chunks 816–926 (3) | gap max 5.2–7 (3) p99 1.8–2 (3) p50 1.09 (3) idle p50 1.1–1.11 (3) | top span - - - | body-done - - -
+   elu 0 (3) eld max 3–3.5 (3) | cpu main 613–718 (3) other 273–298 (3) (threadCpuUsage) | /proc main 600–730 (3) other 180–220 (3) HeapHelper=160,JITWorker=40 | HeapHelper=140,JITWorker=30 | HeapHelper=140,JITWorker=40 | rss 69–72 (3) | gc 0 (3)/0 (3) | ping download p50 50.8 (3) max 334.4–404 (3) idle max 51.3–326 (3)
+win-shaped-bun-worker-ab-256m: MB/s 22–26 (3) ms 10297–12487 (3) chunks - | gap max 3.9–4.4 (3) p99 1.5 (3) p50 1.09 (3) idle p50 1.1–1.11 (3) | top span - - - | body-done 10297.09 12440.7 12486.38
+   elu 0 (3) eld max 1.2–2.4 (3) | cpu main 318–372 (3) other 320–389 (3) (threadCpuUsage) | /proc main 320–370 (3) other 230–290 (3) HTTP Client=240,JITWorker=20 | HTTP Client=170,HeapHelper=40 | HTTP Client=170,JITWorker=30 | rss 312–313 (3) | gc 0 (3)/0 (3) | ping download p50 50.8 (3) max 316–331.1 (3) idle max 51.5–315.7 (3)
+win-shaped-deno-fetch-ab-256m: MB/s 21–30 (3) ms 8815–12890 (3) chunks - | gap max 8–8.4 (3) p99 2.7 (3) p50 2.16 (3) idle p50 2.16–2.17 (3) | top span - - - | body-done 12889.78 10679.06 8814.96
+   elu 0 (3) eld max 0.8–2 (3) | cpu main 500–700 (3) other 31–38 (3) (threadCpuUsage) | /proc main 500–700 (3) other 10 (3) V8 DefaultWorke=10 | V8 DefaultWorke=10 | V8 DefaultWorke=10 | rss 333–335 (3) | gc 0 (3)/0 (3) | ping download p50 50.8–50.9 (3) max 313.1–329 (3) idle max 51.7–52 (3)
+win-shaped-deno-fetch-json: MB/s 20–27 (3) ms 3677–5015 (3) chunks - | gap max 767.6–779.3 (3) p99 2.7–2.9 (3) p50 2.16 (3) idle p50 2.15–2.16 (3) | top span 768.07@4246.96 767.57@2909.84 779.26@3189.45 | body-done 5014.47 3676.77 3968.09
+   elu 0 (3) eld max 0.5–2.7 (3) | cpu main 950–1000 (3) other 307–327 (3) (threadCpuUsage) | /proc main 950–1000 (3) other 260–290 (3) V8 DefaultWorke=260 | V8 DefaultWorke=290 | V8 DefaultWorke=290 | rss 468–470 (3) | gc 0 (3)/0 (3) | ping download p50 50.8–50.9 (3) max 778.4–798.9 (3) idle max 51.5–51.7 (3)
+win-shaped-deno-fetch-reader-256m: MB/s 22–25 (3) ms 10683–12483 (3) chunks 4410–4444 (3) | gap max 8.4–10.7 (3) p99 2.6 (3) p50 2.15–2.16 (3) idle p50 2.17–2.19 (3) | top span - - - | body-done - - -
+   elu 0 (3) eld max 0.4–3.6 (3) | cpu main 580–620 (3) other 39–100 (3) (threadCpuUsage) | /proc main 580–620 (3) other 20–80 (3) V8 DefaultWorke=20 | V8 DefaultWorke=80 | V8 DefaultWorke=50 | rss 91–96 (3) | gc 0 (3)/0 (3) | ping download p50 50.8 (3) max 330.2–334 (3) idle max 51.5–51.9 (2)
+win-shaped-deno-http-discard-256m: MB/s 17–20 (3) ms 13172–15443 (3) chunks 4105–4110 (3) | gap max 3.4–4.8 (3) p99 2.6 (3) p50 2.16 (3) idle p50 2.16–2.17 (3) | top span - - - | body-done - - -
+   elu 0 (3) eld max 0.4–3.6 (3) | cpu main 710–830 (3) other 103–150 (3) (threadCpuUsage) | /proc main 710–830 (3) other 80–120 (3) V8 DefaultWorke=80 | V8 DefaultWorke=120 | V8 DefaultWorke=110 | rss 140–154 (3) | gc 0 (3)/0 (3) | ping download p50 50.8–50.9 (3) max 51.5–334.3 (3) idle max 51.5–329.4 (3)
+win-shaped-deno-worker-ab-256m: MB/s 18–24 (3) ms 11206–14553 (3) chunks - | gap max 36.2–36.9 (3) p99 2.5 (3) p50 2.15–2.17 (3) idle p50 2.14–2.17 (3) | top span 36.2@0 36.94@0 36.17@0 | body-done 11424.71 14552.15 11206.04
+   elu 0 (3) eld max 0.3–0.8 (3) | cpu main 420–520 (3) other 246–304 (3) (threadCpuUsage) | /proc main 420–520 (3) other 230–260 (3) worker-1=200,V8 DefaultWorke=40 | worker-1=240,V8 DefaultWorke=20 | worker-1=210,V8 DefaultWorke=20 | rss 347–350 (3) | gc 0 (3)/0 (3) | ping download p50 50.9 (3) max 333.5–334.2 (3) idle max 74.2–572.3 (3)
+win-shaped-node-fetch-ab-256m: MB/s 21–23 (3) ms 11744–12716 (3) chunks - | gap max 429.6–450 (3) p99 1.9–2 (3) p50 1.11–1.12 (3) idle p50 1.12–1.15 (3) | top span 429.61@11315.56 432.52@12011.19 449.95@12267.15 | body-done 11743.51 12442.03 12715.42
+   elu 0.092–0.097 (3) eld max 14.6–441.7 (3) | cpu main 1221–1355 (3) other 292–352 (3) (threadCpuUsage) | /proc main 1230–1360 (3) other 260–330 (3) V8Worker=280 | V8Worker=330 | V8Worker=260 | rss 862–871 (3) | gc 33–38 (3)/2.1–4.2 (3) | ping download p50 50.7–50.8 (3) max 459.9–687.5 (3) idle max 51.6–51.9 (2)
+win-shaped-node-fetch-json: MB/s 19–27 (3) ms 3717–5136 (3) chunks - | gap max 905.2–959.6 (3) p99 2–3.5 (3) p50 1.11 (3) idle p50 1.12–1.13 (3) | top span 959.6@3437.25 948.87@2770.58 905.24@4232.35 | body-done 4394.28 3716.68 5135.02
+   elu 0.235–0.332 (3) eld max 11.3–16.3 (3) | cpu main 1252–1257 (3) other 486–513 (3) (threadCpuUsage) | /proc main 1250–1260 (3) other 470–480 (3) V8Worker=470 | V8Worker=480 | V8Worker=470 | rss 652–660 (3) | gc 28–30 (3)/40.5–45.9 (3) | ping download p50 50.7–50.9 (3) max 949.5–1252.9 (3) idle max 51.6–51.7 (3)
+win-shaped-node-fetch-reader-256m: MB/s 16–32 (3) ms 8399–16652 (3) chunks 4104–4126 (3) | gap max 7–9.2 (3) p99 1.6–1.9 (3) p50 1.11–1.12 (3) idle p50 1.12–1.13 (3) | top span - - - | body-done - - -
+   elu 0.042–0.063 (3) eld max 12–16 (3) | cpu main 635–911 (3) other 187–216 (3) (threadCpuUsage) | /proc main 640–910 (3) other 160–200 (3) V8Worker=200 | V8Worker=160 | V8Worker=180 | rss 138–143 (3) | gc 22–25 (3)/1.6–3.2 (3) | ping download p50 50.7–50.8 (3) max 329.9–332.2 (3) idle max 51.3–51.5 (3)
+win-shaped-node-http-discard-256m: MB/s 17–18 (3) ms 14515–15883 (3) chunks 4102–4111 (3) | gap max 3.4–6 (3) p99 1.6–1.7 (3) p50 1.11 (3) idle p50 1.12–1.13 (3) | top span - - - | body-done - - -
+   elu 0.039–0.04 (3) eld max 11.2–11.5 (3) | cpu main 763–812 (3) other 130–149 (3) (threadCpuUsage) | /proc main 770–810 (3) other 120–130 (3) V8Worker=120 | V8Worker=130 | V8Worker=120 | rss 137–140 (3) | gc 22–25 (3)/1.8–1.9 (3) | ping download p50 50.7–50.8 (3) max 326.5–332.2 (3) idle max 51.5–309.3 (3)
+win-shaped-node-worker-ab-256m: MB/s 20–25 (3) ms 10834–13637 (3) chunks - | gap max 2.2–5.9 (3) p99 1.4 (3) p50 1.11 (3) idle p50 1.12–1.14 (3) | top span - - - | body-done 10833.12 13076.81 13636.41
+   elu 0.025–0.027 (3) eld max 11.1–15.1 (3) | cpu main 439–523 (3) other 1202–1263 (3) (threadCpuUsage) | /proc main 430–530 (3) other 1160–1240 (3) WorkerThread=900,V8Worker=260 | WorkerThread=920,V8Worker=280 | WorkerThread=950,V8Worker=290 | rss 894–895 (3) | gc 11–13 (3)/1.1–3.5 (3) | ping download p50 50.7 (3) max 331.2–334.4 (3) idle max 51.5–334.2 (3)
+
+## download-server: end costs (ms; probe max gap)
+
+win-endcosts-bun: concat-256m 53.9–55.5 (3) gap 54.2–57.2 (3); u8copy-256m 48.2–66.7 (3) gap 50–66.8 (3); decode-ascii 21.7–24.6 (3) gap 23.4–24.6 (3); decode-binary-64m 938.4–952.8 (3) gap 938.5–954.4 (3); parse 544.8–569.4 (3) gap 546.5–569.7 (3); clone 1661.2–1707.2 (3) gap 1662.8–1708.9 (3)
+win-endcosts-deno: concat-256m 58.2–61.5 (3) gap 58.6–61.9 (3); u8copy-256m 45.9–48.1 (3) gap 47–49.1 (3); decode-ascii 22.2–25.8 (3) gap 22.4–26 (3); decode-binary-64m 911.3–938.7 (3) gap 911.5–938.9 (3); parse 618.6–638.3 (3) gap 618.8–638.6 (3); clone 1404.5–1463.2 (3) gap 1414.3–1478.1 (3)
+win-endcosts-node: concat-256m 61.6–69.9 (3) gap 62.7–70.1 (3); u8copy-256m 45.7–48 (3) gap 46.8–49 (3); decode-ascii 25.5–27.8 (3) gap 25.7–28 (3); decode-binary-64m 889–925.6 (3) gap 889.1–925.7 (3); parse 718.8–777 (3) gap 719–777.2 (3); clone 1459.5–1478.1 (3) gap 1470.2–1483.4 (3)
+win-thread-cpu-check-bun-h: {"mainThreadMs":0,"processMs":515} {"mainThreadMs":296,"processMs":297} per-thread
+win-thread-cpu-check-deno-h: {"mainThreadMs":16,"processMs":563} {"mainThreadMs":297,"processMs":297} per-thread
+win-thread-cpu-check-node-h: {"mainThreadMs":15,"processMs":562} {"mainThreadMs":297,"processMs":297} per-thread
+
+## download-browser: per case over 3 runs
+
+win-chrome-arrayBuffer-256M: window 827–1072 (3) MB/s 250–325 (3) | gap p50 4.8 (3) p99 7.9–9.2 (3) max 85.3–96.3 (3) | top 85.3@987.5 96.3@729.6 85.7@886 | rAF max 76.3–83.3 (3) | LoAF 1 (3)/85–96.5 (3) | longtask 1 (3)/81–91 (3) | heap 256.6–257 (3)
+   headersMs 2.2–3 (3); bodyMs 824.3–1069.5 (3)
+win-chrome-arrayBuffer-main-blocked-256M: window 1792–1889 (3) MB/s 142–150 (3) | gap p50 4.7–4.8 (3) p99 7.6–13.2 (3) max 1002.3–1003.5 (3) | top 1003.5@0 1002.9@1.3 1002.3@1.5 | rAF max 993–1000.1 (3) | LoAF 2 (3)/1003.6–1004.4 (3) | longtask 2 (3)/1000 (3) | heap 256.8–257.2 (3)
+   headersMs 2.3–3.2 (3); blockedMs 1000–1000.1 (3); bodyAfterBlockMs 789–886.5 (3)
+win-chrome-blob-256M: window 929–1103 (3) MB/s 243–289 (3) | gap p50 4.6–4.8 (3) p99 6.1–6.4 (3) max 6.6–6.8 (3) | top - - - | rAF max 7.2–7.3 (3) | LoAF 0 (3)/0 (3) | longtask 0 (3)/0 (3) | heap 0.6 (3)
+   headersMs 2.9–4 (3); bodyMs 925–1099.6 (3)
+win-chrome-calib-0: window 2251–2254 (3) MB/s - | gap p50 4.6–4.8 (3) p99 6.5–7.2 (3) max 250.2–250.5 (3) | top 250.5@1700.4 250.3@1700.6 250.2@1700.9 | rAF max 243–243.1 (3) | LoAF 3 (3)/250.1–250.3 (3) | longtask 2–3 (3)/250 (3) | heap 0.8 (3)
+win-chrome-json-64M: window 643–837 (3) MB/s 80–104 (3) | gap p50 4.6–4.8 (3) p99 17.8–476.4 (3) max 476.4–549.6 (3) | top 549.6@287.3 531.1@252 476.4@166.4 | rAF max 465.3–534.7 (3) | LoAF 1 (3)/473–546.2 (3) | longtask 1 (3)/466–544 (3) | heap 137 (3)
+   headersMs 2.4–3.4 (3); bodyMs 640.4–834 (3)
+win-chrome-reader-discard-256M: window 764–1002 (3) MB/s 268–351 (3) | gap p50 4.6–4.9 (3) p99 7.8–10.5 (3) max 16.7–22.9 (3) | top - - - | rAF max 7.2–13.8 (3) | LoAF 0 (3)/0 (3) | longtask 0 (3)/0 (3) | heap 135.4–153.8 (3)
+   headersMs 3.2–8.1 (3); bodyMs 757.7–993.4 (3)
+win-chrome-text-256M: window 1043–1143 (3) MB/s 235–257 (3) | gap p50 4.6–4.8 (3) p99 35.6–55.2 (3) max 80.2–101.1 (3) | top 98.8@945.2 101.1@1014.1 80.2@952.6 | rAF max 62.4–90.3 (3) | LoAF 2–3 (3)/71.2–91.7 (3) | longtask 2–3 (3)/71–91 (3) | heap 256.5–257 (3)
+   headersMs 2.1–3.4 (3); bodyMs 1039.9–1139.4 (3)
+win-chrome-worker-arrayBuffer-transfer-256M: window 828–981 (3) MB/s 274–324 (3) | gap p50 4.6 (3) p99 6.2–6.4 (3) max 6.5–7.1 (3) | top - - - | rAF max 7.2–7.3 (3) | LoAF 0 (3)/0 (3) | longtask 0 (3)/0 (3) | heap 256.5 (3)
+   totalMs 828.1–980.6 (3); deliverMs 0.4–0.5 (3)
+win-edge-arrayBuffer-256M: window 940–1015 (3) MB/s 264–285 (3) | gap p50 4.6–4.8 (3) p99 7.7–14.8 (3) max 89.8–136 (3) | top 136@879.6 97.4@843 89.8@903.7 | rAF max 83.2–125 (3) | LoAF 1 (3)/89.5–133.9 (3) | longtask 1 (3)/86–131 (3) | heap 256.6–257.2 (3)
+   headersMs 2.9–3.1 (3); bodyMs 937.4–1012.2 (3)
+win-edge-arrayBuffer-main-blocked-256M: window 1745–1777 (3) MB/s 151–154 (3) | gap p50 4.6–4.9 (3) p99 10–91.8 (3) max 1003.3–1003.6 (3) | top 1003.5@0 1003.3@2.2 1003.6@2.5 | rAF max 993–993.1 (3) | LoAF 2 (3)/1000.7–1003.8 (3) | longtask 2 (3)/1000 (3) | heap 256.7–256.8 (3)
+   headersMs 2.5–3 (3); blockedMs 1000–1000.1 (3); bodyAfterBlockMs 742–773.9 (3)
+win-edge-blob-256M: window 924–1028 (3) MB/s 261–290 (3) | gap p50 4.7–4.8 (3) p99 6.1–6.5 (3) max 6.6–7 (3) | top - - - | rAF max 7.2–8.3 (3) | LoAF 0 (3)/0 (3) | longtask 0 (3)/0 (3) | heap 0.6 (3)
+   headersMs 2.5–3.3 (3); bodyMs 920.9–1025.5 (3)
+win-edge-calib-0: window 2253–2258 (3) MB/s - | gap p50 4.7 (3) p99 6.6–7 (3) max 250.2–250.4 (3) | top 250.4@1700.4 250.3@1701.9 250.2@1702.2 | rAF max 243–243.2 (3) | LoAF 3 (3)/250–254.3 (3) | longtask 2–3 (3)/250 (3) | heap 0.8–1 (3)
+win-edge-json-64M: window 647–819 (3) MB/s 82–104 (3) | gap p50 4.7–4.8 (3) p99 16.6–529.7 (3) max 510.1–578.4 (3) | top 578.4@240.5 529.7@117.6 510.1@268.8 | rAF max 499.8–569.5 (3) | LoAF 1 (3)/510.1–577 (3) | longtask 1 (3)/504–569 (3) | heap 137 (3)
+   headersMs 2.8–3.3 (3); bodyMs 643.7–815.8 (3)
+win-edge-reader-discard-256M: window 852–955 (3) MB/s 281–315 (3) | gap p50 4.7–4.9 (3) p99 7.7–13 (3) max 17.4–22.7 (3) | top - - - | rAF max 7.3–13.9 (3) | LoAF 0 (3)/0 (3) | longtask 0 (3)/0 (3) | heap 146.8–147.2 (3)
+   headersMs 2.7–2.8 (3); bodyMs 849.2–952.2 (3)
+win-edge-text-256M: window 1101–1131 (3) MB/s 237–244 (3) | gap p50 4.8 (3) p99 29–38.1 (3) max 78.6–89.7 (3) | top 89.7@1012 87.5@978.3 78.6@1002 | rAF max 69.4–76.4 (3) | LoAF 2 (3)/78.5–80.9 (3) | longtask 2 (3)/73–80 (3) | heap 256.6–257.3 (3)
+   headersMs 2.8–3.6 (3); bodyMs 1097.2–1127.4 (3)
+win-edge-worker-arrayBuffer-transfer-256M: window 875–1146 (3) MB/s 234–307 (3) | gap p50 4.6–4.7 (3) p99 6.1–6.2 (3) max 6.4–6.5 (3) | top - - - | rAF max 7.2–7.4 (3) | LoAF 0 (3)/0 (3) | longtask 0 (3)/0 (3) | heap 256.5–257.3 (3)
+   totalMs 874.5–1146 (3); deliverMs 0.3–0.5 (3)
+win-firefox-arrayBuffer-256M: window 1136–1242 (3) MB/s 216–236 (3) | gap p50 4.5 (3) p99 4.9–5.1 (3) max 5.1–5.9 (3) | top - - - | rAF max 7 (3) | LoAF -/- | longtask -/- | heap -
+   headersMs 7.9–27.1 (3); bodyMs 1108.3–1233.5 (3)
+win-firefox-arrayBuffer-main-blocked-256M: window 1821–1900 (3) MB/s 141–147 (3) | gap p50 4.5 (3) p99 4.9–5.1 (3) max 1001.8–1004.4 (3) | top 1004.44@7.36 1004.28@7.18 1001.82@43.1 | rAF max 999.6–1000 (3) | LoAF -/- | longtask -/- | heap -
+   headersMs 11.3–44.8 (3); blockedMs 1000 (3); bodyAfterBlockMs 808–887.6 (3)
+win-firefox-blob-256M: window 1143–1187 (3) MB/s 226–235 (3) | gap p50 4.5 (3) p99 4.9–5.1 (3) max 5–5.5 (3) | top - - - | rAF max 7–7.7 (3) | LoAF -/- | longtask -/- | heap -
+   headersMs 6.9–17.2 (3); bodyMs 1130.4–1179.7 (3)
+win-firefox-calib-0: window 2250–2251 (3) MB/s - | gap p50 4.5 (3) p99 5–5.1 (3) max 250.6–252.3 (3) | top 250.64@1699.44 251.76@1698.92 252.28@1697.86 | rAF max 249.8–250 (3) | LoAF -/- | longtask -/- | heap -
+win-firefox-json-64M: window 668–886 (3) MB/s 76–100 (3) | gap p50 4.5 (3) p99 4.8–5.2 (3) max 389.1–415.2 (3) | top 399.16@487.3 415.22@252.98 389.1@385.48 | rAF max 388.9–409.7 (3) | LoAF -/- | longtask -/- | heap -
+   headersMs 13.7–51.2 (3); bodyMs 648.5–872.3 (3)
+win-firefox-reader-discard-256M: window 962–1188 (3) MB/s 226–279 (3) | gap p50 4.5 (3) p99 4.9–5.3 (3) max 5.3–6.7 (3) | top - - - | rAF max 7 (3) | LoAF -/- | longtask -/- | heap -
+   headersMs 15.3–28 (3); bodyMs 934.5–1172.4 (3)
+win-firefox-text-256M: window 1228–1469 (3) MB/s 183–219 (3) | gap p50 4.5 (3) p99 4.9–5.1 (3) max 242.7–258.7 (3) | top 258.72@1210.56 242.72@995.42 258.34@969.8 | rAF max 243–256.9 (3) | LoAF -/- | longtask -/- | heap -
+   headersMs 9.3–22.4 (3); bodyMs 1205.5–1454.5 (3)
+win-firefox-worker-arrayBuffer-transfer-256M: window 638–764 (3) MB/s 351–421 (3) | gap p50 4.5 (3) p99 4.9–5 (3) max 5.2–5.8 (3) | top - - - | rAF max 7–7.3 (3) | LoAF -/- | longtask -/- | heap -
+   totalMs 637.7–764.3 (3); deliverMs 1–1.3 (3)

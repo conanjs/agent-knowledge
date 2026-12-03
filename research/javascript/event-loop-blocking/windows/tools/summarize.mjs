@@ -1,16 +1,21 @@
 // summarize.mjs [area …]: the Windows pass's numbers as ranges over the runs of each case (tracker T-168, 2026-12-03).
 // Reads windows/<area>/out/*.out (JSON lines) and *.load (CPU gate). A range "a–b (n)" is min–max over n runs (or trials).
-// Usage: node windows/tools/summarize.mjs [node bun-deno browser input download-server download-browser cpu]
+// Usage: node windows/tools/summarize.mjs [node bun-deno browser input download-server download-browser cpu webkit]
+// webkit (added 2026-12-03, T-168 WebKit part): the WebKit runs of pass.ps1 parts webkit (visible window) and webkit-pw
+// (headless through Playwright), which share browser/out and download-browser/out; the other areas leave those files out, so
+// their numbers are the same as before the WebKit runs were added.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const W = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const areas = process.argv.slice(2).length ? process.argv.slice(2) : ['cpu', 'node', 'bun-deno', 'browser', 'input', 'download-server', 'download-browser'];
+const areas = process.argv.slice(2).length ? process.argv.slice(2) : ['cpu', 'node', 'bun-deno', 'browser', 'input', 'download-server', 'download-browser', 'webkit'];
 const r = (x, d = 2) => (Number.isFinite(x) ? Math.round(x * 10 ** d) / 10 ** d : x);
 const rng = (xs, d = 2) => { const v = xs.filter(Number.isFinite); if (!v.length) return '-'; const a = r(Math.min(...v), d); const b = r(Math.max(...v), d); return (a === b ? `${a}` : `${a}–${b}`) + ` (${v.length})`; };
 const lines = (f) => fs.readFileSync(f, 'utf8').split(/\r?\n/).filter((l) => l.includes('{')).map((l) => { try { return JSON.parse(l.slice(l.indexOf('{'))); } catch { return null; } }).filter(Boolean);
-const outs = (area, re = /./) => { const d = path.join(W, area, 'out'); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith('.out') && !f.includes('.invalid') && re.test(f)).sort().map((f) => ({ f, base: f.replace(/\.out$/, ''), caseName: f.replace(/-\d+\.out$/, ''), j: lines(path.join(d, f)) })) : []; };
+// webkit=true: only the WebKit runs (file names with "webkit"); otherwise they are left out
+const outs = (area, re = /./, webkit = false) => { const d = path.join(W, area, 'out'); return fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith('.out') && !f.includes('.invalid') && re.test(f) && /webkit/.test(f) === webkit).sort().map((f) => ({ f, base: f.replace(/\.out$/, ''), caseName: f.replace(/-\d+\.out$/, ''), j: lines(path.join(d, f)), dir: d })) : []; };
+const side = (x, ext) => { const p = path.join(x.dir, x.base + ext); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : ''; };
 const group = (list) => { const m = new Map(); for (const x of list) { if (!m.has(x.caseName)) m.set(x.caseName, []); m.get(x.caseName).push(x); } return m; };
 const h = (t) => console.log(`\n## ${t}\n`);
 
@@ -19,7 +24,7 @@ for (const area of areas) {
     h('CPU gate per area (\\Processor(_Total)\\% Processor Time, 2-second average)');
     for (const a of ['node', 'bun-deno', 'browser', 'download-server', 'download-browser']) {
       const d = path.join(W, a, 'out'); if (!fs.existsSync(d)) continue;
-      const loads = fs.readdirSync(d).filter((f) => f.endsWith('.load')).map((f) => fs.readFileSync(path.join(d, f), 'utf8'));
+      const loads = fs.readdirSync(d).filter((f) => f.endsWith('.load') && !/webkit/.test(f)).map((f) => fs.readFileSync(path.join(d, f), 'utf8'));
       const before = []; const after = []; let busy = 0; let tries2 = 0;
       for (const l of loads) {
         for (const m of l.matchAll(/^before: \S+ cpu ([\d.]+)/gm)) before.push(Number(m[1]));
@@ -180,6 +185,54 @@ for (const area of areas) {
       const ph = Object.keys(js[0].facts || {}).filter((k) => typeof js[0].facts[k] === 'number' && /Ms$/.test(k));
       console.log(`${c}: window ${rng(js.map((j) => j.windowMs), 0)} MB/s ${rng(js.map((j) => j.pageMBps), 0)} | gap p50 ${rng(js.map((j) => j.heartbeat?.gapP50), 1)} p99 ${rng(js.map((j) => j.heartbeat?.gapP99), 1)} max ${rng(js.map((j) => j.heartbeat?.gapMax), 1)} | top ${js.map((j) => { const s = top(j); return s ? `${s.gapMs}@${s.startMs}` : '-'; }).join(' ')} | rAF max ${rng(js.map((j) => j.raf?.gapMax), 1)} | LoAF ${rng(js.map((j) => j.loaf?.count), 0)}/${rng(js.map((j) => j.loaf?.maxDuration), 1)} | longtask ${rng(js.map((j) => j.longtask?.count), 0)}/${rng(js.map((j) => j.longtask?.max), 1)} | heap ${rng(js.map((j) => j.memory?.usedJSHeapMaxMiB), 1)}${errs ? ` | ERRORS ${errs}` : ''}`);
       if (ph.length) console.log('   ' + ph.map((k) => `${k} ${rng(js.map((j) => j.facts[k]), 1)}`).join('; '));
+    }
+  }
+  if (area === 'webkit') {
+    const all = [...outs('browser', /./, true), ...outs('download-browser', /./, true)];
+    const vis = all.filter((x) => /^win-(w-|webkit-visible-)/.test(x.base)); const hl = all.filter((x) => /^win-(dl|tls)-webkit-/.test(x.base));
+    h('webkit: runs, CPU gate, screen and processes');
+    for (const [label, set] of [['visible window (part webkit)', vis], ['   of which the browser area (win-w-*)', vis.filter((x) => /^win-w-/.test(x.base))], ['   of which the page downloads (win-webkit-visible-*)', vis.filter((x) => /^win-webkit-visible-/.test(x.base))], ['headless through Playwright (part webkit-pw)', hl]]) {
+      const ld = set.map((x) => side(x, '.load')); const er = set.map((x) => side(x, '.err')); const sc = set.map((x) => side(x, '.screen'));
+      const num = (re) => ld.flatMap((l) => [...l.matchAll(re)].map((m) => Number(m[1])));
+      const rcs = set.map((x) => side(x, '.rc').trim());
+      const states = (re) => [...new Set(er.map((e) => (re.exec(e) || []).slice(1).join('/')))].join(', ');
+      const left = er.map((e) => Number((/left=(\d+)/.exec(e) || [])[1]));
+      console.log(`${label}: runs ${set.length}; exit codes ${[...new Set(rcs)].join(',')}; retried INVALID runs ${set.filter((x) => fs.existsSync(path.join(x.dir, x.base + '.invalid1.out'))).length}; cpu before ${rng(num(/^before: \S+ cpu ([\d.]+)/gm), 1)}; after ${rng(num(/^after: +\S+ cpu ([\d.]+)/gm), 1)}; BUSY ${ld.filter((l) => /BUSY/.test(l)).length}; gate on try 2 or 3: ${ld.filter((l) => /reached on try [23]/.test(l)).length}`);
+      console.log(`   visibility start/end: ${states(/visibility start=(\w+) end=(\w+)/) || '-'}; focus start/end: ${states(/focus start=(\w+) end=(\w+)/) || '-'}; screen ok before/after: ${sc.filter((s) => /^before: .*"ok":true/m.test(s)).length}/${sc.filter((s) => /^after: .*"ok":true/m.test(s)).length} of ${sc.filter((s) => /^before: {/m.test(s)).length} checked (headless runs: not checked); webkit processes left after the runner's sweep: ${rng(left, 0)}; alive when pass.ps1 checked: ${rng(sc.map((s) => Number((/alive after the run: (\d+)/.exec(s) || [])[1])), 0)}`);
+    }
+    h('webkit: support (visible window)');
+    for (const x of all.filter((y) => /support/.test(y.base))) {
+      const j = x.j.find((e) => e.kind === 'support'); if (!j) { console.log(`${x.base}: no output`); continue; }
+      console.log(`${x.base}: types ${j.supported.length} [${j.supported.join(',')}] delivered ${JSON.stringify(j.entriesDelivered)} | features ${Object.entries(j.features).filter(([, v]) => v !== 'undefined' && v !== false).map(([k]) => k).join(',')} | now() minStep ${j.nowResolution.minStepMs} p50Step ${j.nowResolution.p50StepMs} | ua ${j.ua}`);
+    }
+    for (const [name, re] of [['calibration, timer heartbeat (calib.js)', /^win-w-calib-webkit-\d/], ['calibration, MessageChannel heartbeat (calib-mc.js)', /^win-w-calib-mc-webkit-\d/]]) {
+      h(`webkit: ${name}, per case over 3 runs`);
+      const runs = all.filter((x) => re.test(x.base)); if (!runs.length) continue;
+      const hd = runs.map((x) => x.j.find((e) => e.kind === 'header')).filter(Boolean); const sm = runs.map((x) => x.j.find((e) => e.kind === 'summary')).filter(Boolean);
+      console.log(`rAF frames ${rng(hd.map((e) => e.rafFrames), 0)} gap p50 ${rng(hd.map((e) => e.rafGapP50), 1)} p90 ${rng(sm.map((e) => e.rafGapP90), 1)} | timer floor p50 ${rng(hd.map((e) => e.timerFloorP50), 1)} ticks ${rng(hd.map((e) => e.timerTicks), 0)} hb p99 ${rng(sm.map((e) => e.timerHeartbeat?.gapP99), 1)} | mc floor p50 ${rng(hd.map((e) => e.mcFloorP50), 1)} messages ${rng(hd.map((e) => e.mcTicks), 0)} mc p99 ${rng(sm.map((e) => e.mcHeartbeat?.gapP99), 1)}`);
+      const cs = runs.flatMap((x) => x.j.filter((e) => e.kind === 'case'));
+      for (const c of [...new Set(cs.map((e) => e.case))]) {
+        const es = cs.filter((e) => e.case === c);
+        console.log(`   ${c.padEnd(28)} block ${rng(es.map((e) => e.blockMs), 1)} | timer hb ${rng(es.map((e) => e.timerHbMaxGap), 1)} | mc hb ${rng(es.map((e) => e.mcHbMaxGap), 1)} | rAF ${rng(es.map((e) => e.rafMaxGap), 1)}${es[0].yieldUsed ? ` | yield: ${es[0].yieldUsed}` : ''}`);
+      }
+    }
+    h('webkit: busy worker vs main thread (worker-main.js)');
+    { const runs = all.filter((x) => /^win-w-worker-webkit-\d/.test(x.base));
+      const ws = runs.map((x) => x.j.find((e) => e.kind === 'worker-spins')).filter(Boolean); const ms = runs.map((x) => x.j.find((e) => e.kind === 'main-spins')).filter(Boolean);
+      console.log(`worker spins ${ws.map((e) => JSON.stringify(e.workerBlocksMs)).join(' ')} -> main hb max ${rng(ws.map((e) => e.mainHeartbeat.gapMax), 1)} p50 ${rng(ws.map((e) => e.mainHeartbeat.gapP50), 1)}, main rAF max ${rng(ws.map((e) => e.mainRafMaxGap), 1)}, worker's own hb max ${rng(ws.map((e) => e.workerHeartbeat.gapMax), 1)}, new Worker() ${rng(ws.map((e) => e.mainTimeline?.newWorkerCallMs), 2)} ms | main spins -> main hb max ${rng(ms.map((e) => e.mainHeartbeat.gapMax), 1)}, rAF max ${rng(ms.map((e) => e.mainRafMaxGap), 1)}`); }
+    h('webkit: downloads in pages, per case over 3 runs (visible window, then headless through Playwright)');
+    const last = (tl) => (Array.isArray(tl) && tl.length ? tl[tl.length - 1][0] : NaN);
+    for (const [c, runs] of group(all.filter((x) => /^win-(webkit-visible|dl-webkit|tls-webkit)-/.test(x.base)))) {
+      const js = runs.map((x) => x.j[0]).filter((j) => j && !j.error); const errs = runs.length - js.length;
+      if (!js.length) { console.log(`${c}: no result (${runs.map((x) => (x.j[0]?.error || 'no output').slice(0, 80)).join(' | ')})`); continue; }
+      const top = (j) => (j.heartbeat?.longSpans || []).slice().sort((a, b) => b.gapMs - a.gapMs)[0];
+      const fk = [...new Set(js.flatMap((j) => Object.keys(j.facts || {})))].filter((k) => js.some((j) => typeof j.facts?.[k] === 'number'));
+      console.log(`${c}: window ${rng(js.map((j) => j.windowMs), 0)} MB/s page ${rng(js.map((j) => j.pageMBps), 0)} server ${rng(js.map((j) => j.server?.serverMBps), 0)} (server done at ${rng(js.map((j) => last(j.server?.timeline)), 0)} ms) | gap p50 ${rng(js.map((j) => j.heartbeat?.gapP50), 1)} p99 ${rng(js.map((j) => j.heartbeat?.gapP99), 1)} max ${rng(js.map((j) => j.heartbeat?.gapMax), 1)} | top ${js.map((j) => { const s = top(j); return s ? `${s.gapMs}@${s.startMs}` : '-'; }).join(' ')} | idle p50 ${rng(js.map((j) => j.idle?.gapP50), 1)} | rAF p50 ${rng(js.map((j) => j.raf?.gapP50), 1)} max ${rng(js.map((j) => j.raf?.gapMax), 1)}${errs ? ` | ERRORS ${errs}` : ''}`);
+      if (fk.length) console.log('   facts: ' + fk.map((k) => `${k} ${rng(js.map((j) => j.facts[k]), 1)}`).join('; '));
+      if (js.some((j) => j.facts?.worker)) console.log(`   worker: headersMs ${rng(js.map((j) => j.facts.worker?.headersMs), 1)} bodyMs ${rng(js.map((j) => j.facts.worker?.bodyMs), 1)} own hb max ${rng(js.map((j) => j.facts.worker?.workerHeartbeat?.gapMax), 1)}${js.some((j) => j.facts.worker?.timeline) ? ` | first bytes at ${rng(js.map((j) => j.facts.worker?.timeline?.[0]?.[0]), 0)} ms, all bytes at ${rng(js.map((j) => last(j.facts.worker?.timeline)), 0)} ms` : ''}`);
+      if (js.some((j) => j.facts?.downloadTimeline)) console.log(`   saved file complete at ${rng(js.map((j) => last(j.facts.downloadTimeline)), 0)} ms`);
+      const rq = runs.map((x) => x.j.find((e) => e.requests)?.requests).filter(Boolean);
+      if (rq.length) console.log(`   requests per run ${rng(rq.map((q) => q.count), 0)}, all to the lab origin in ${rq.filter((q) => q.allToLabOrigin).length} of ${rq.length}`);
     }
   }
 }
