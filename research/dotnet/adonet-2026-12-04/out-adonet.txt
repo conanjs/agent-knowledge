@@ -1,0 +1,42 @@
+runtime 10.0.12; os Microsoft Windows 10.0.26300
+== 1. DbProviderFactories
+   GetFactory before RegisterFactory: ArgumentException: The specified invariant name 'Mini.Data' wasn't found in the list of registered .NET Data Providers.
+   registered invariant names at start: []
+   after RegisterFactory: MiniFactory; GetFactoryClasses rows=1
+   CanCreateBatch=False CanCreateCommandBuilder=False
+== 2. async methods a provider does not override run synchronously
+   OpenAsync returned IsCompleted=True; Open ran on the caller's thread: True
+   OpenAsync(canceled token): IsCanceled=True; Open called: False
+   ExecuteNonQueryAsync IsCompleted=True result=1
+   ExecuteScalarAsync IsCompleted=True
+   ExecuteReaderAsync IsCompleted=True
+   BeginTransactionAsync IsCompleted=True
+   DbTransaction.SupportsSavepoints=False
+   Save("sp1"): NotSupportedException
+== 3. Dispose: the base class does not Close for you
+   before Dispose: State=Open, Close calls so far=1
+   after Dispose on a provider that does not override Dispose(bool): State=Open, Close called=False
+   DisposeAsync on a provider whose Dispose(bool) calls Close: State=Closed, Close called=True
+== 4. batching defaults
+   DbConnection.CanCreateBatch=False
+   CreateBatch: NotSupportedException
+== 5. DbDataSource from DbProviderFactory.CreateDataSource (the default implementation)
+   data source type: DefaultDataSource; ConnectionString=Data Source=mem
+   CreateCommand → DbCommandWrapper; connections created so far=1
+   after 1st ExecuteNonQuery: created=1 opens=1 closes=1 disposes=0
+   after 2nd ExecuteNonQuery: created=1 opens=2 closes=2 disposes=0
+   reading: opens=3 closes=2 behavior passed=CloseConnection
+   after reader disposed: closes=4
+   command.Connection get: NotSupportedException
+   command.Transaction set: NotSupportedException
+   after command disposed: disposes=1
+   OpenConnection → State=Open
+== 6. DbConnectionStringBuilder
+   keys case-insensitive: b["SERVER"]=db1
+   built: server=db1;database=shop;password="p;w=d";Application Name="it's"
+   "server=db1;database=shop" vs "database=shop;server=db1": strings equal=False, EquivalentTo=True
+   malformed "Server=db1;Database": ArgumentException
+== 7. DbDataReader null handling (DataTableReader, the DbDataReader in System.Data)
+   GetOrdinal("NAME")=1 (case-insensitive lookup)
+   row 1: IsDBNull=False reader["Name"] is "alice"; GetString → alice; GetFieldValue<string> → alice
+   row 2: IsDBNull=True reader["Name"] is DBNull.Value; GetString → InvalidCastException; GetFieldValue<string> → InvalidCastException
