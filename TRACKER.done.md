@@ -10,6 +10,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: Run research/js-runtime/node-test-lab-2026-12-03/run-lab.mjs on Node 26.14.0 (node:26.14.0-alpine and Windows native) and extend knowledge/js-runtime/node-test-runner.md with a 26.14.0 column: check --test-forbid-only and run({ forbidOnly }) (documented on the v26.14.0 test page, a bad option on 22.23.4, 24.22.1 and 25.7.0), what mock.module needs on 26, and whether 26 still has the 24.22.1-only features (randomize, tags, workerId, mock.module exports). T-125 ran 22/24/25 only
 - from: 2026-12-03
 - closed: 2026-12-03 · Ran the lab on Node 26.14.0 (Windows native and node:26.14.0-alpine) plus a new forbidonly case on all versions; node-test-runner.md now has a 26.14.0 column: --test-forbid-only and run({ forbidOnly }) work (an only test fails its whole file), mock.module still needs --experimental-test-module-mocks, randomize/tags/workerId/exports all present, watch mode Stable, folder arguments searched (26.8.0)
+### T-169 JS/V8: carry the engine catalogs' Windows and E7w results into the best-practice docs
+- status: done
+- priority: low
+- next: problem-classes-javascript-engine.md, problem-classes-javascript-language.md and problem-classes-nodejs-runtime.md gained Windows x64 (2026-12-02) and E7w (2026-12-03) results that T-150 did not carry over; add them to the notes that cite those catalogs (for example JE-F1, JE-F3, JE-O5, JE-O6, JE-N8) without erasing
+- from: 2026-12-03
+- closed: 2026-12-03 · Engine, language and Node.js runtime catalog results of Windows x64 (2026-12-02), native Linux x64 timings and pointer-compression cost, Electron 45.6.0 E7w (2026-12-03) and the T-151 Git Bash notes carried into ten best-practice docs (functions, objects, numbers, strings, measuring, language-patterns, async, event loop, streams, worker threads), qualified by platform; corrections: language-patterns JL-L6 spread limit at 120,000 on V8 12.4 is macOS arm64 only, objects-and-shapes Scope no longer says JE-O5/JE-O6 timings were not run on Windows, Machine/Not-run lines narrowed to their dates
 
 ### T-167 Go learning path: add cryptography-and-tls.md to stage 11
 - status: done

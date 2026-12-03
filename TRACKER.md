@@ -426,9 +426,3 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - priority: low
 - next: In v8-compiler-pipeline (3 entries), v8-memory-and-startup (6) and v8-object-and-value-representation (5) deep dives, set each synthesized-into on: 2026-11-29 to 2026-12-03 (metadata only; the 9 typed docs were re-synthesized against 3e0467e on 2026-12-03 under T-150). Do it after T-151, which edits the same files. Then the validator shows no V8 DD-4 warning
 - from: 2026-12-03
-
-### T-169 JS/V8: carry the engine catalogs' Windows and E7w results into the best-practice docs
-- status: open
-- priority: low
-- next: problem-classes-javascript-engine.md, problem-classes-javascript-language.md and problem-classes-nodejs-runtime.md gained Windows x64 (2026-12-02) and E7w (2026-12-03) results that T-150 did not carry over; add them to the notes that cite those catalogs (for example JE-F1, JE-F3, JE-O5, JE-O6, JE-N8) without erasing
-- from: 2026-12-03
