@@ -386,7 +386,7 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-168 Event-loop blocking: the cases left on Windows (windowed browsers, HTTPS/gzip/large bodies, traces)
 - status: open
-- next: WebKit on Windows done 2026-12-03 (Playwright 1.61.1, build 2311; RESULTS.md section 9) and PR #56's Windows numbers corrected against the raw archives. Bare-metal Linux dropped by V on 2026-12-03: Linux runs use the machines and containers already here (WSL 2, Docker Desktop). Left on Windows: windowed Chrome, Edge and Firefox; HTTPS, gzip, 50 MB/s, 1 GiB and trace cases; a trace or profile for the six unexplained WebKit results (gzip ~13 s stall, text() 5x macOS, blob() 234-261 ms, MessageChannel 11-12x fewer messages, rAF 60 Hz on a 144 Hz display, HTTPS ~100 MB/s)
+- next: Runners ready (phase 0 merged 2026-12-03, 36fef3b; smoke runs only). V deferred the measurement (about 120 min). Run alone on a quiet machine, windowed parts first while the screen is attended (about 55 min: w-browser, w-dl, webkit-trace), the rest can run unattended (about 60 min): pwsh -NoProfile -File research/javascript/event-loop-blocking/windows/pass-t168b.ps1 -Part w-browser,w-dl,webkit-trace,extra-chromium,extra-firefox,dl-extra,traces,server-native,server-container,server-gctrace,cleanup. Re-pull node:24.22.1-bookworm-slim, oven/bun:1.4.5, denoland/deno:alpine-2.9.8 and the tc image first if T-183's Docker reinstall removed them. Then write the results beside the macOS ones in windows/RESULTS.md and knowledge/js-runtime/event-loop-blocking/ (the macOS session stays out of those docs until the PR)
 - from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-106 on its branch)
 - updated: 2026-12-03
 
