@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-106 dotnet KB: ASP.NET Core authentication and authorization doc
+- status: done
+- priority: high
+- next: Write knowledge/dotnet/app-model/authentication-and-authorization.md (concept). Gap: Every real ASP.NET Core service needs it and the app-model index lists it as not covered; the pipeline doc only shows a 401 problem-details response. Practitioners get 401 versus 403, scheme selection, middleware order and policy evaluation wrong, and all of it is observable in a lab. Next: Read the ASP.NET Core security overview, then the Authentication overview (aspnet/core/security/authentication/), Authorization introduction and policy-based authorization pages, and the JWT bearer configuration page. Lab on .NET 10 (Homebrew SDK 10.0.x, plus the sdk:11.0 container for .NET 11 differences): a minimal API with cookie authentication (shared framework, no download) and JWT bearer (Microsoft.AspNetCore.Authentication.JwtBearer 10.x, NuGet download, V's OK); probe 401 versus 403 with problem details, RequireAuthorization and AllowAnonymous on groups, policies with requirements and handlers, a default and a fallback policy, and the order UseAuthentication/UseAuthorization relative to routing and CORS. Sources opened in the 2026-12-02 topic survey: https://learn.microsoft.com/en-us/aspnet/core/security/
+- from: 2026-12-02
+- closed: 2026-12-03 · knowledge/dotnet/app-model/authentication-and-authorization.md (concept, verified, 120 claims) with the lab in research/dotnet/aspnet-auth-lab/: Windows 11 x64 native on .NET 10.0.12 and mcr.microsoft.com/dotnet/sdk:11.0 (11.0.0); app-model index updated
+
 ### T-19 dotnet: run the Windows-only checks
 - status: done
 - priority: low
