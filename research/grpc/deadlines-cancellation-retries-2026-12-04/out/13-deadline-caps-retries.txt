@@ -1,0 +1,8 @@
+# retryPolicy maxAttempts 5 with 1 s backoff, client deadline 2.5 s
+$ lab client -target 127.0.0.1:50051 -mode fail-unavailable -timeout 2500ms -sc sc-retry-slow-backoff.json
+21:14:42.760773 [client] mode=fail-unavailable result code=DeadlineExceeded (4) msg="context deadline exceeded" elapsed~2.5s ctx.Err()=context deadline exceeded
+exit=0
+--- server log lines caused by this case:
+21:14:40.262129 [back] recv mode=fail-unavailable grpc-previous-rpc-attempts=- deadline-remaining=2.5s
+21:14:41.458431 [back] recv mode=fail-unavailable grpc-previous-rpc-attempts=1 deadline-remaining=1.3s
+21:14:42.602351 [back] recv mode=fail-unavailable grpc-previous-rpc-attempts=2 deadline-remaining=160ms

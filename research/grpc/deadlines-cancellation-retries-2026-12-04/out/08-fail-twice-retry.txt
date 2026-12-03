@@ -1,0 +1,8 @@
+# UNAVAILABLE twice then OK, same retryPolicy
+$ lab client -target 127.0.0.1:50051 -mode fail-twice -timeout 5s -sc sc-retry.json -id case08
+21:14:36.783746 [client] mode=fail-twice result code=OK served-by=back elapsed~300ms
+exit=0
+--- server log lines caused by this case:
+21:14:36.441465 [back] recv mode=fail-twice grpc-previous-rpc-attempts=- deadline-remaining=5s
+21:14:36.546412 [back] recv mode=fail-twice grpc-previous-rpc-attempts=1 deadline-remaining=4.89s
+21:14:36.783395 [back] recv mode=fail-twice grpc-previous-rpc-attempts=2 deadline-remaining=4.66s

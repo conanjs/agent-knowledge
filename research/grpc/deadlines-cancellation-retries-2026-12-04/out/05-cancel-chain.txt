@@ -1,0 +1,10 @@
+# no deadline; client calls cancel() after 1 s; front -> back chain
+$ lab client -target 127.0.0.1:50052 -mode chain -cancel-after 1s
+21:14:34.034825 [client] calling cancel() after 1s
+21:14:34.036603 [client] mode=chain result code=Canceled (1) msg="context canceled" elapsed~1s ctx.Err()=context canceled
+exit=0
+--- server log lines caused by this case:
+21:14:33.035583 [front] recv mode=chain grpc-previous-rpc-attempts=- deadline-remaining=none
+21:14:33.536659 [back] recv mode=slow grpc-previous-rpc-attempts=- deadline-remaining=none
+21:14:34.036864 [front] downstream call ended: code=Canceled; own ctx.Err()=context canceled
+21:14:34.037052 [back] stopped work after 500ms: ctx.Err()=context canceled
