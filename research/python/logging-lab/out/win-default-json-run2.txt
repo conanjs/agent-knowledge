@@ -1,0 +1,38 @@
+== lab_json.py
+python 3.15.2 Windows AMD64 gil_enabled=True thread_inherit_context=0 default_start_method=spawn
+
+-- A. setup_logging(): JSON lines through StructuredQueueHandler
+WARNING app.orders [req-42] two
+lines
+ERROR app.orders [req-42] lookup failed
+Traceback (most recent call last):
+  File "D:\Company\labs-windows\round-1203\r1-t112\lab\work-default-run2\lab_json.py", line 31, in emit_samples
+    {}["missing"]
+    ~~^^^^^^^^^^^
+KeyError: 'missing'
+  lines: 3, not valid JSON: 0
+   {"level": "INFO", "logger": "app.orders", "message": "order placed", "order_id": 1001, "items": ["a", "b"], "total": "9.90", "due": "2026-12-03", "request_id": "req-42"}
+   {"level": "WARNING", "logger": "app.orders", "message": "two\nlines", "request_id": "req-42"}
+   {"level": "ERROR", "logger": "app.orders", "message": "lookup failed", "request_id": "req-42"}
+     exc: Traceback (most recent call last): ... KeyError: 'missing'
+  keys of a record: ['due', 'items', 'level', 'logger', 'message', 'order_id', 'process', 'request_id', 'thread', 'time', 'total']
+
+-- B. the same JsonFormatter behind the stock QueueHandler
+WARNING app.orders [req-42] two
+lines
+ERROR app.orders [req-42] lookup failed
+Traceback (most recent call last):
+  File "D:\Company\labs-windows\round-1203\r1-t112\lab\work-default-run2\lab_json.py", line 31, in emit_samples
+    {}["missing"]
+    ~~^^^^^^^^^^^
+KeyError: 'missing'
+  exception record: has 'exc' key: False; message has 6 lines, first 'lookup failed', last "KeyError: 'missing'"
+
+-- C. arguments that change after the logging call
+  QueueHandler             listener formatted: "cart ['apple']"
+  StructuredQueueHandler   listener formatted: "cart ['apple']"
+  no prepare               listener formatted: "cart ['apple', 'pear']"
+
+-- D. the cookbook's StructuredMessage
+   message 1 >>> {"foo": "bar", "num": 123, "fnum": 123.456}
+exit code 0

@@ -153,5 +153,6 @@ Practices `PY-Q1` to `PY-Q14`, run in CPython 3.15.2 on 2026-12-01; the script a
 - `python/best-practices/index.md` — all catalogs.
 - `python/best-practices/python-best-practices-lab-deep-dive.md` — the script and output behind every row (§4.11).
 - `python/tooling/testing-debugging-and-profiling.md` — the testing, debugging and logging tools and their options.
+- `python/tooling/logging-configuration.md` — the full set-up behind `PY-Q7` and `PY-Q10`: `dictConfig` with a `QueueHandler`, its listener, request IDs, worker processes and rotation.
 - `operations/structured-logging.md` — structured logging across languages.
 - `error-handling/handle-errors-once.md` — why an error is logged in one place.
