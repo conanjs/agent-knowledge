@@ -5,22 +5,22 @@ topic: ef-core
 status: verified
 applies-to: ["EF Core 10.0.15 with Microsoft.Data.Sqlite 10.0.15 (SQLite 3.53.3) on .NET 10 (SDK 10.0.401, runtime 10.0.12), Windows 11 x64 native (Smart App Control off)", "The same packages on runtime 10.0.15 in mcr.microsoft.com/dotnet/sdk:10.0 (sha256:046c6df62a10…), linux/amd64", "EF Core 10.0.15 with Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4 (Npgsql 10.0.4) against PostgreSQL 18.7 (native Windows build), runtime 10.0.12, Windows 11 x64 native (Smart App Control off)", "EF Core 11.0.0 with Npgsql.EntityFrameworkCore.PostgreSQL 11.0.0 (Npgsql 11.0.0) on runtime 11.0.0 in mcr.microsoft.com/dotnet/sdk:11.0 (sha256:df45bb838cf8…, SDK 11.0.100, linux/amd64), against the same PostgreSQL 18.7 server", "EF Core 10.0.15 with Microsoft.EntityFrameworkCore.SqlServer 10.0.15 (Microsoft.Data.SqlClient 6.1.7) on runtime 10.0.12, Windows 11 x64 native (Smart App Control off), against SQL Server 2025 RTM-CU11 (17.0.5065.9, Enterprise Developer Edition) in mcr.microsoft.com/mssql/server (sha256:05644dad1266…, linux/amd64)"]
 last-verified: 2026-12-03
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 tags: [ef-core, optimistic-concurrency, concurrency-token, concurrencycheck, timestamp, rowversion, dbupdateconcurrencyexception, lost-update, sqlite, returning, triggers, isolation-level, postgresql, npgsql, xmin, repeatable-read, serialization-failure, npgsql-11, ef-core-11, sqlserver, output-inserted, snapshot-isolation, reloadasync, read-committed-snapshot]
 ranked-sources: true
 ---
 
-# Optimistic concurrency in EF Core: why SQLite needs an application-managed token and PostgreSQL can use `xmin`
+# Optimistic concurrency in EF Core: why SQLite needs an application-managed token while PostgreSQL can use `xmin` and SQL Server `rowversion`
 
 ## Summary
-**TL;DR:** Without a concurrency token, two requests that read the same row and both save it lose one update silently (last write wins). A concurrency token makes EF Core add `AND "<token>" = @original` to every `UPDATE` and `DELETE`; when another writer changed the row, zero rows match and `SaveChanges` throws `DbUpdateConcurrencyException`, which you resolve by reloading or merging with the database values and retrying. SQL Server can generate the token (`rowversion`), but SQLite cannot: in the lab a `[Timestamp] byte[]` stayed `NULL` and protected nothing, and setting it from an `AFTER` trigger caused false conflicts because `RETURNING` reports the pre-trigger value. On SQLite, use an application-managed token (`[ConcurrencyCheck]` or `IsConcurrencyToken()`) that the code changes on every save. On PostgreSQL, the Npgsql provider maps a `[Timestamp] uint` property to the hidden `xmin` system column, which the server changes on every update: the lab saw `WHERE "Id" = @p1 AND xmin = @p2 RETURNING xmin`, a conflict for the stale writer and a fresh token for the one that saved. Npgsql 11.0.0 sent the same SQL and raised the same token conflicts; what changed is a serialization failure (`40001`) in `SaveChanges`, which Npgsql 10.0.4 wrapped in an `InvalidOperationException` and 11.0.0 raises as a `DbUpdateConcurrencyException` with the `PostgresException` inside. On SQL Server 2025, a `[Timestamp] byte[]` property became a `rowversion` column that the server renewed on every update: the lab saw `WHERE [Id] = @p1 AND [RowVersion] = @p2` with `OUTPUT INSERTED.[RowVersion]`, a conflict for the stale writer, and a conflict after an `UPDATE` from outside EF Core that changed no value; a `SNAPSHOT` update conflict (error 3960) arrived inside an `InvalidOperationException`, as the serialization failure did on Npgsql 10.0.4.
+**TL;DR:** Without a concurrency token, two writers that read the same row both save and one update is lost silently; with one, EF Core adds `AND "<token>" = @original` to every `UPDATE` and `DELETE`, so a stale writer matches zero rows and gets `DbUpdateConcurrencyException`, which you resolve by reloading or merging with the database values and retrying. The database renews the token itself on SQL Server (`[Timestamp] byte[]` as `rowversion`) and on PostgreSQL (`[Timestamp] uint`, which the Npgsql provider maps to the `xmin` system column), but not on SQLite, where `[Timestamp]` stayed `NULL` and a trigger-set value caused false conflicts, so use an application-managed `[ConcurrencyCheck]` token that the code changes on every save. A stricter isolation level without a token fails in another way: PostgreSQL's serialization failure (`40001`) came as an `InvalidOperationException` on Npgsql 10.0.4 and as a `DbUpdateConcurrencyException` on 11.0.0, and a SQL Server `SNAPSHOT` conflict (error 3960) inside an `InvalidOperationException`.
 **Use this when:** two users or jobs can edit the same row, you see `DbUpdateConcurrencyException`, you choose between `[Timestamp]`, `[ConcurrencyCheck]` and a stricter isolation level, you port a model with `rowversion` from SQL Server to SQLite or PostgreSQL, you map `xmin` with the Npgsql provider, or you upgrade to Npgsql 11 and catch serialization failures. Also when you use `rowversion` on SQL Server and resolve its conflicts by merging or with `ReloadAsync`.
 **Not this doc:** how the change tracker keeps original values → `ef-core/dbcontext-and-change-tracking.md`; locks, isolation levels and lost updates inside a database → `postgresql/transactions-and-locks.md` and `postgresql/transactions-and-isolation-deep-dive.md`; concurrent migrations → `ef-core/applying-migrations.md`.
 
 ## Problem
 Lab C1: two contexts read `Note 1` (`Likes = 0`), each added 1 and saved. Both saves succeeded and the database held `Likes = 1`: one increment was lost and nothing reported it ✅[^lab]. PostgreSQL gave the same result: two `UPDATE "Notes" SET "Likes" = @p0 WHERE "Id" = @p1;` statements, both successful, `Likes = 1` ✅[^lab-pg]. The same pattern with a `[Timestamp] byte[] RowVersion` property on SQLite also let the second writer overwrite the first (lab C4) ✅[^lab], although the same attribute protects a SQL Server table ✅[^concurrency].
 
-On SQL Server 2025, C1 lost the increment the same way: both `UPDATE [Notes] SET [Likes] = @p0 OUTPUT 1 WHERE [Id] = @p1;` statements succeeded and `Likes` was 1 ✅[^lab-ss]. There the `[Timestamp] byte[] RowVersion` property did protect the row: the stale writer got `DbUpdateConcurrencyException` (Worked example) ✅[^lab-ss].
+On SQL Server 2025, C1 lost the increment the same way: both `UPDATE [Notes] SET [Likes] = @p0 OUTPUT 1 WHERE [Id] = @p1;` statements succeeded and `Likes` was 1 ✅[^lab-ss]. There the `[Timestamp] byte[] RowVersion` property did protect the row: the stale writer got `DbUpdateConcurrencyException` (How it works) ✅[^lab-ss].
 
 ## Mental model
 **Analogy:** editing a shared document with a version stamp. You note the stamp when you open it ("v7"); when you hand in your edit, the clerk accepts it only if the stamp on file is still v7, and gives it a new stamp. If someone else handed in an edit first, the stamp is v8, your edit is refused, and you must look at their version before trying again. No one locks the document while you read it; the check happens only at hand-in.
@@ -68,8 +68,7 @@ Four actors take part in a conflicting save:
 - *Database (step 4).* `EnsureCreated` made the `[Timestamp] byte[] RowVersion` property a `[RowVersion] rowversion NOT NULL` column, which `sys.columns` lists with the type `timestamp`; the insert ended `OUTPUT INSERTED.[Id], INSERTED.[RowVersion]`, and the row and `@@DBTS` then both held `0x00000000000007D1` ✅[^lab-ss]. `rowversion` is an 8-byte number taken from a database-wide counter that increases with every insert or update in a table with such a column; `@@DBTS` returns the counter, and `timestamp` is a synonym of the type ✅[^rowversion].
 - *Resolving (step 5).* With the `rowversion` token the update was `UPDATE [Docs] SET [Title] = @p0 OUTPUT INSERTED.[RowVersion] WHERE [Id] = @p1 AND [RowVersion] = @p2;`, so the saving context got the new value back and its next save matched; the stale context's retry needed only `OriginalValues.SetValues(databaseValues)`, as with `xmin` (Worked example) ✅[^lab-ss].
 
-## Worked example
-Lab C4 and C5 put a `[Timestamp] byte[]? RowVersion` on `Doc` and ran the same two-writer sequence on SQLite ✅[^lab]. `EnsureCreated` made the column `"RowVersion" BLOB NULL` ✅[^lab].
+**`[Timestamp]` on SQLite.** Lab C4 and C5 put a `[Timestamp] byte[]? RowVersion` on `Doc` and ran the two-writer sequence of the Worked example on SQLite ✅[^lab]. `EnsureCreated` made the column `"RowVersion" BLOB NULL` ✅[^lab].
 
 Without a trigger (C4), the value is never generated:
 ```console
@@ -96,7 +95,35 @@ context A second save: DbUpdateConcurrencyException (its RowVersion is the pre-t
 ```
 B's conflict is correct, but A's own next save failed too. EF Core reads the new token back through `RETURNING "RowVersion"`, and SQLite's `RETURNING` emits the values computed before `AFTER` triggers run ✅[^returning]. So A kept the old `1EA5…` while the row held `BD3E…`. The Linux container gave the same sequence with other random values (`6ED42C5C…`, then `93EAB113…` in the row) ✅[^lab-linux].
 
-The same two-writer sequence on PostgreSQL 18.7, with `[Timestamp] public uint Version` mapped to `xmin` (lab C4): A saves twice, then B saves from its first read and retries ✅[^lab-pg].
+**The two-writer sequence on SQL Server 2025**, with `[Timestamp] public byte[] RowVersion` (lab C4; the PostgreSQL run is the Worked example) ✅[^lab-ss]:
+```console
+both read RowVersion = 0x00000000000007D1; in the database = 0x00000000000007D1
+UPDATE [Docs] SET [Title] = @p0
+OUTPUT INSERTED.[RowVersion]
+WHERE [Id] = @p1 AND [RowVersion] = @p2;
+context A saved; the RowVersion it holds now = 0x00000000000007D2; in the database = 0x00000000000007D2
+context A saved again with the RowVersion OUTPUT gave it; it holds now = 0x00000000000007D3
+context B: DbUpdateConcurrencyException: The database operation was expected to affect 1 row(s), but actually affected 0 row(s); …
+entries = 1; current Title = 'spec v2 (B)', original Title = 'spec v1', database Title = 'spec v3 (A again)'; original RowVersion = 0x00000000000007D1, database RowVersion = 0x00000000000007D3
+retry succeeded; context B holds RowVersion = 0x00000000000007D4
+in the database: Title = 'spec v2 (B)', RowVersion = 0x00000000000007D4
+```
+The token behaves like `xmin` in the Worked example: `OUTPUT INSERTED.[RowVersion]` hands the saver the value now in the row, so A's second save matched; B's update still carried `…07D1` and matched no row; the retry kept B's title, a "client wins" resolution ✅[^lab-ss]. Unlike `xmin`, the values come from one counter for the whole database (`@@DBTS`) ✅[^rowversion], so they went up by one with each of the three updates (`…07D1` to `…07D4`) ✅[^lab-ss].
+
+The opposite choice, "store wins", drops B's change. In lab C7, A saved first, B's save failed, and B called `ReloadAsync()` on the entry instead of retrying ✅[^lab-ss]:
+```console
+context B: DbUpdateConcurrencyException
+before ReloadAsync: state = Modified, Title = 'spec v5 (B)', RowVersion = 0x00000000000007D5
+SELECT TOP(1) [d].[Id], [d].[RowVersion], [d].[Title]
+FROM [Docs] AS [d]
+WHERE [d].[Id] = @p
+after ReloadAsync: state = Unchanged, Title = 'spec v5 (A)', original Title = 'spec v5 (A)', RowVersion = 0x00000000000007D9
+SaveChanges after the reload returned 0
+```
+`ReloadAsync` overwrites the entity's property values with the database values and leaves it `Unchanged` ✅[^reload], so nothing was left to save, and A's title stayed in the database ✅[^lab-ss].
+
+## Worked example
+The two-writer sequence on PostgreSQL 18.7, with `[Timestamp] public uint Version` mapped to `xmin` (lab C4): A saves twice, then B saves from its first read and retries ✅[^lab-pg].
 ```console
 both read Version = 754; xmin in the database = 754
 UPDATE "Docs" SET "Title" = @p0
@@ -110,33 +137,6 @@ retry succeeded; context B holds Version = 762
 in the database: Title = 'spec v2 (B)', Version = 762
 ```
 Here the token the saver gets back is the one in the row: PostgreSQL sets `xmin` as part of writing the new row version ✅[^pg-sys], so `RETURNING xmin` reports `760`, and A's second save matched. B's update still carried `754` and matched no row. The retry took the database values (including `Version = 761`) as the new originals and kept B's title, a "client wins" resolution ✅[^lab-pg]. Npgsql 11.0.0, on a fresh cluster with the same steps, printed these lines unchanged, the `xmin` values included ✅[^lab-pg11].
-
-The same sequence on SQL Server 2025, with `[Timestamp] public byte[] RowVersion` (lab C4) ✅[^lab-ss]:
-```console
-both read RowVersion = 0x00000000000007D1; in the database = 0x00000000000007D1
-UPDATE [Docs] SET [Title] = @p0
-OUTPUT INSERTED.[RowVersion]
-WHERE [Id] = @p1 AND [RowVersion] = @p2;
-context A saved; the RowVersion it holds now = 0x00000000000007D2; in the database = 0x00000000000007D2
-context A saved again with the RowVersion OUTPUT gave it; it holds now = 0x00000000000007D3
-context B: DbUpdateConcurrencyException: The database operation was expected to affect 1 row(s), but actually affected 0 row(s); …
-entries = 1; current Title = 'spec v2 (B)', original Title = 'spec v1', database Title = 'spec v3 (A again)'; original RowVersion = 0x00000000000007D1, database RowVersion = 0x00000000000007D3
-retry succeeded; context B holds RowVersion = 0x00000000000007D4
-in the database: Title = 'spec v2 (B)', RowVersion = 0x00000000000007D4
-```
-The token behaves like `xmin` here: `OUTPUT INSERTED.[RowVersion]` hands the saver the value now in the row, so A's second save matched; B's update still carried `…07D1` and matched no row; the retry kept B's title, a "client wins" resolution ✅[^lab-ss]. Unlike `xmin`, the values come from one counter for the whole database (`@@DBTS`) ✅[^rowversion], so they went up by one with each of the three updates (`…07D1` to `…07D4`) ✅[^lab-ss].
-
-The opposite choice, "store wins", drops B's change. In lab C7, A saved first, B's save failed, and B called `ReloadAsync()` on the entry instead of retrying ✅[^lab-ss]:
-```console
-context B: DbUpdateConcurrencyException
-before ReloadAsync: state = Modified, Title = 'spec v5 (B)', RowVersion = 0x00000000000007D5
-SELECT TOP(1) [d].[Id], [d].[RowVersion], [d].[Title]
-FROM [Docs] AS [d]
-WHERE [d].[Id] = @p
-after ReloadAsync: state = Unchanged, Title = 'spec v5 (A)', original Title = 'spec v5 (A)', RowVersion = 0x00000000000007D9
-SaveChanges after the reload returned 0
-```
-`ReloadAsync` overwrites the entity's property values with the database values and leaves it `Unchanged` ✅[^reload], so nothing was left to save, and A's title stayed in the database ✅[^lab-ss].
 
 ## Edge cases
 | Case | What happens | Why |
@@ -163,7 +163,7 @@ SaveChanges after the reload returned 0
 |---|---|---|
 | Database-generated token (`[Timestamp]`, SQL Server `rowversion`) | Protects the whole row with minimum effort ✅[^concurrency], which the lab confirmed on SQL Server ✅[^lab-ss]; on PostgreSQL the `xmin` mapping did the same in the lab, with no column to add ✅[^lab-pg] | Not available on SQLite ✅[^sqlite]; a change to any column, even a cached or unimportant one, causes a conflict ✅[^concurrency]; with `xmin`, so does any `UPDATE` of the row, even one that changes no value ✅[^lab-pg] |
 | Application-managed token (`[ConcurrencyCheck]`) | Works on SQLite ✅[^lab] and on PostgreSQL ✅[^lab-pg]; you choose which changes renew it ✅[^concurrency] | Every save path must assign a new value, by hand or in an interceptor ✅[^concurrency] |
-| Higher isolation level (repeatable read, snapshot, serializable) | No tokens; the transaction sees the same data across its queries ✅[^concurrency] | The transaction must span all the operations, so it suits work that does not wait for user input; locking implementations block other writers for the whole transaction ✅[^concurrency]. PostgreSQL's repeatable read does not block: it fails the later writer with a serialization error ✅[^concurrency] ✅[^pg-iso], which Npgsql 10.0.4 raised as an `InvalidOperationException` around `DbUpdateException` and `40001` ✅[^lab-pg], and Npgsql 11.0.0 as a `DbUpdateConcurrencyException` around `40001` ✅[^lab-pg11] |
+| Higher isolation level (repeatable read, snapshot, serializable) | No tokens; the transaction sees the same data across its queries ✅[^concurrency] | The transaction must span all the operations, so it suits work that does not wait for user input; locking implementations block other writers for the whole transaction ✅[^concurrency]. PostgreSQL's repeatable read takes no read locks, so it does not block the other writer ✅[^concurrency]; the later writer fails with a serialization error (if that other writer is still in progress, it first waits for it to end) ✅[^concurrency] ✅[^pg-iso], which Npgsql 10.0.4 raised as an `InvalidOperationException` around `DbUpdateException` and `40001` ✅[^lab-pg], and Npgsql 11.0.0 as a `DbUpdateConcurrencyException` around `40001` ✅[^lab-pg11] |
 | SQL Server `rowversion` (`[Timestamp] byte[]`) | No code renews it: the server writes a new value on every insert and update ✅[^rowversion], and EF Core reads it back with `OUTPUT INSERTED.[RowVersion]` ✅[^lab-ss] | Any update of the row causes a conflict, even one from outside EF Core that changes no value ✅[^rowversion] ✅[^lab-ss]; one 8-byte column per table ✅[^rowversion] |
 | Higher isolation level on SQL Server | `SNAPSHOT` fails the later writer, as PostgreSQL's repeatable read does ✅[^lab-ss] | The failure is error 3960 inside an `InvalidOperationException`, not a `DbUpdateConcurrencyException`, and the database must allow snapshot isolation ✅[^lab-ss] ✅[^ss-iso]; `REPEATABLE READ` in the reading transaction only made the other writer wait until the commit and then let it overwrite with its stale value ✅[^lab-ss] |
 
@@ -179,7 +179,7 @@ SaveChanges after the reload returned 0
 - For "store wins", call `ReloadAsync` on the conflicting entry and expect `Detached` when the row was deleted; in a "client wins" loop, expect `null` from `GetDatabaseValuesAsync` for a deleted row.
 
 ## Verification status
-- Verified: 125 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 126 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - [efprobe.cs](../../research/dotnet/efcore-lab/src/efprobe.cs) (scenario `concurrency`) and [its output](../../research/dotnet/efcore-lab/out/concurrency.txt) — Windows 11 x64 native (Smart App Control off), .NET SDK 10.0.401, runtime 10.0.12, EF Core 10.0.15, SQLite 3.53.3, run on 2026-12-03 (`research/dotnet/efcore-lab/README.md`). [^lab]
@@ -195,7 +195,7 @@ SaveChanges after the reload returned 0
 - [DbContext.cs at v11.0.0](https://github.com/dotnet/efcore/blob/v11.0.0/src/EFCore/DbContext.cs) — .NET project, 2026. Rank 1. Backs: `SaveChanges` and `SaveChangesAsync` catch `DbUpdateConcurrencyException` apart from other exceptions and log `SaveChangesFailed` only for the others (the v10.0.15 file has the same structure). [^src-dbcontext11]
 - [CoreStrings.Designer.cs at v11.0.0](https://github.com/dotnet/efcore/blob/v11.0.0/src/EFCore/Properties/CoreStrings.Designer.cs) — .NET project, 2026. Rank 1. Backs: `CoreEventId.OptimisticConcurrencyException` is defined at `LogLevel.Debug`. [^src-corestrings11]
 - [System Columns](https://www.postgresql.org/docs/18/ddl-system-columns.html) — PostgreSQL 18 docs, 2026. Rank 1. Backs: `xmin` is the transaction ID of the transaction that inserted the row version, and each update creates a new row version. [^pg-sys]
-- [Transaction Isolation](https://www.postgresql.org/docs/18/transaction-iso.html) — PostgreSQL 18 docs, 2026. Rank 1. Backs: a repeatable-read transaction that updates a row changed by a transaction that committed after it began fails with `could not serialize access due to concurrent update`, and must be retried from the beginning. [^pg-iso]
+- [Transaction Isolation](https://www.postgresql.org/docs/18/transaction-iso.html) — PostgreSQL 18 docs, 2026. Rank 1. Backs: a repeatable-read transaction that updates a row changed by a transaction that committed after it began fails with `could not serialize access due to concurrent update`, and must be retried from the beginning; if that transaction is still in progress, it first waits for it to commit or roll back. [^pg-iso]
 - [Handling Concurrency Conflicts](https://learn.microsoft.com/en-us/ef/core/saving/concurrency) — Microsoft, living. Rank 1. Backs: optimistic concurrency, tokens in the `WHERE` clause, the exception on update and delete but not insert, `[Timestamp]` and `rowversion`, SQLite without generated tokens, application-managed tokens and interceptors, the three value sets and the resolution loop, isolation levels. [^concurrency]
 - [SQLite Database Provider - Limitations](https://learn.microsoft.com/en-us/ef/core/providers/sqlite/limitations) — Microsoft, living. Rank 1. Backs: database-generated concurrency tokens not supported on SQLite. [^sqlite]
 - [RETURNING](https://sqlite.org/lang_returning.html) — SQLite, living. Rank 1. Backs: `RETURNING` emits values computed before `AFTER` triggers run. [^returning]

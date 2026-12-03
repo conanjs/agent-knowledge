@@ -5,7 +5,7 @@ topic: ef-core
 status: verified
 applies-to: ["EF Core 10.0.15 with Microsoft.Data.Sqlite 10.0.15 (SQLite 3.53.3) on .NET 10 (SDK 10.0.401, runtime 10.0.12), Windows 11 x64 native (Smart App Control off)", "The same packages on runtime 10.0.15 in mcr.microsoft.com/dotnet/sdk:10.0 (sha256:046c6df62a10…), linux/amd64"]
 last-verified: 2026-12-03
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 tags: [ef-core, dbcontext, unit-of-work, change-tracking, snapshot, detectchanges, identity-resolution, asnotracking, dbcontext-pooling, adddbcontextpool, dependency-injection, sqlite, thread-safety]
 ranked-sources: true
 ---
@@ -130,7 +130,7 @@ Reading it:
 | Row changed in the database after the context tracked it | A tracking query keeps the old values ✅[^lab-tracking] | Already-tracked entities are not overwritten ✅[^tracking]; use a new context, `AsNoTracking`, or `Entry(e).ReloadAsync()` ✅[^lab-tracking] |
 | Debug view read right after a property change | State `Unchanged`, new value shown beside `Originally` ✅[^lab-tracking] | The debug view reads current values from the object, but detection has not run yet ✅[^detect] |
 | Un-awaited `ToListAsync` on SQLite | The task was already complete on return, and a second call on the same context did not throw ✅[^lab-tracking] | `Microsoft.Data.Sqlite` runs async ADO.NET methods synchronously ✅[^sqlite-async]; with other providers, a call not awaited before the next one uses the context concurrently, which EF Core does not support ✅[^config], so tests on SQLite can hide the missing `await` |
-| Two threads query one context | `InvalidOperationException: A second operation was started on this context instance before a previous operation completed. …` ✅[^lab-tracking] | EF Core detects some concurrent use; undetected use is undefined behaviour ✅[^config] |
+| Two threads query one context | `InvalidOperationException: An attempt was made to use the context instance while it is being configured. … This can happen if a second operation is started on this context instance before a previous operation completed. …` ✅[^lab-tracking] (corrected on 2026-12-04 from the raw files: was "A second operation was started on this context instance before a previous operation completed. …", which the lab did not print) | EF Core detects some concurrent use; undetected use is undefined behaviour ✅[^config] |
 | An `InvalidOperationException` from EF Core code | The context may be left unrecoverable ✅[^config] | Such exceptions signal a program error, not a condition to retry on the same instance ✅[^config] |
 | Thousands of tracked entities | Change detection, which runs on `SaveChanges`, `Entries()` and the other scanning methods, can become a noticeable cost ✅[^detect] | Every scan compares each tracked entity with its snapshot ✅[^detect]; turn `AutoDetectChangesEnabled` off only around code that a profile shows is slow ✅[^detect] |
 

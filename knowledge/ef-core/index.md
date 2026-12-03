@@ -2,12 +2,12 @@
 schema: topic-index/v1
 kind: topic
 topic: ef-core
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 ---
 
 # Entity Framework Core
 
-Entity Framework Core (EF Core), the object-relational mapper for .NET: how a `DbContext` tracks entities and how pooling resets it, how related data is loaded (lazy, explicit, `Include`, split queries) and the SQL each produces, optimistic concurrency with tokens, and how migrations are generated and applied (bundle, SQL script, `Database.Migrate()`, the migration lock). Every behaviour was run on EF Core 10.0.15 with the SQLite provider, natively on Windows 11 and, for the four probes, in the .NET 10 SDK container on Linux; concurrency tokens and the migration lock were also run on PostgreSQL 18.7 with the Npgsql provider 10.0.4 and, in the .NET 11 SDK container, with Npgsql 11.0.0 on EF Core 11.0.0, and on SQL Server 2025 (in a container) with the SqlServer provider 10.0.15, and `Migrate()` in a transaction on EF Core 9.0.23; the lab is `research/dotnet/efcore-lab/`. Not covered: other providers' behaviour beyond what the official pages say (Cosmos DB, and SQL Server and PostgreSQL outside concurrency tokens and the migration lock), model configuration and relationships, raw SQL and compiled queries, and timings (a timing script waits for a quiet machine).
+Entity Framework Core (EF Core), the object-relational mapper for .NET: how a `DbContext` tracks entities and how pooling resets it, how related data is loaded (lazy, explicit, `Include`, split queries) and the SQL each produces, optimistic concurrency with tokens, and how migrations are generated and applied (bundle, SQL script, `Database.Migrate()`, the migration lock). Every behaviour was run: the ones common to all providers on EF Core 10.0.15 with the SQLite provider, natively on Windows 11 and, for the four probes, in the .NET 10 SDK container on Linux; concurrency tokens and the migration lock were also run on PostgreSQL 18.7 with the Npgsql provider 10.0.4 and, in the .NET 11 SDK container, with Npgsql 11.0.0 on EF Core 11.0.0, and on SQL Server 2025 (in a container) with the SqlServer provider 10.0.15, where the behaviours only one provider has (such as `xmin`, `rowversion` and `sp_getapplock`) ran on that provider alone, not on SQLite; and `Migrate()` in a transaction on EF Core 9.0.23 with SQLite; the lab is `research/dotnet/efcore-lab/`. Not covered: other providers' behaviour beyond what the official pages say (Cosmos DB, and SQL Server and PostgreSQL outside concurrency tokens and the migration lock), model configuration and relationships, raw SQL and compiled queries, and timings beyond one quiet-machine benchmark of tracking against no-tracking queries (in `dbcontext-and-change-tracking.md`).
 
 ## Docs
 | Doc | Type | Summary | Status |
