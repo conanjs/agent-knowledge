@@ -16,8 +16,10 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-65 java: cover the lookup-only Java branches with labs
 - status: open
-- next: Add lab-backed deep dives for java.net.http.HttpClient timeouts, System.Logger/JUL, modules and jlink, reflection limits, and a G1 vs ZGC pause comparison; then move those rows in knowledge/java/decision-map.md from lookup-only to lab
+- next: HttpClient timeouts, System.Logger/JUL and modules/jlink are lab-backed since 2026-12-04 (research/java/lookup-branches-2026-12-04/). Left: reflection limits and the G1 vs ZGC pause comparison, still lookup-only in knowledge/java/decision-map.md
 - from: 2026-12-01
+- updated: 2026-12-04
+- note: 2026-12-04: 3 of 5 branches done
 
 ### T-69 NestJS docs: remaining fundamentals and pipeline pages
 - status: open
@@ -51,18 +53,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: Read the 'Not applied' lists in research/_audit/copilot-docs-review-2026-12-01/fixes/*.md (e.g. PostgreSQL 18 WITHOUT OVERLAPS, NOT NULL NOT VALID, failover slots and incremental backup, pg_upgrade statistics step, transaction_timeout not covering prepared transactions, virtual-thread pinning flags); ask V which to add, then add them with sources or a lab run and run the review-knowledge-doc skill
 - from: 2026-12-01
-
-### T-117 Java KB: deserialization safety with ObjectInputFilter and jdk.serialFilter
-- status: open
-- priority: normal
-- next: Write knowledge/java/deserialization-filters.md (deep-dive). Gap: Deserializing untrusted data is a classic Java remote-code-execution class, and the KB has no security doc for Java. Reviewers need the allow-list pattern, resource limits (maxdepth, maxrefs, maxbytes, maxarray) and filter factories, each with a run showing a rejected stream. Next: Read the JDK 25 Core Libraries 'Serialization Filtering' chapter and its subpages: pattern syntax, jdk.serialFilter and filter factories. Also read the Java Serialization specification and the Secure Coding Guidelines section on serialization. Lab on Temurin 25: serialize an allowed record and a disallowed class. Read both with -Djdk.serialFilter='com.example.*;!*' and with a per-stream ObjectInputFilter, then assert InvalidClassException with 'REJECTED' status. Assert the maxarray and maxdepth limits too, using crafted streams. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/core/serialization-filtering1.html, https://docs.oracle.com/en/java/javase/25/
-- from: 2026-12-02
-
-### T-118 Java KB: TLS, keystores and crypto defaults for service clients
-- status: open
-- priority: normal
-- next: Write knowledge/java/tls-and-crypto-defaults.md (how-to). Gap: Services call HTTPS and databases over TLS (Transport Layer Security). Failures such as handshake errors, untrusted certificates, disabled algorithms and keystore types are frequent and need careful debugging. T-65 covers HttpClient timeouts only, not TLS trust or crypto configuration. Next: Read the JDK 25 Security Guide chapters on JSSE (Java Secure Socket Extension), keystores and keytool, plus the Migration Guide 'Security Updates' page (PKCS12 default keystore, unlimited-strength crypto policy) and Java Security Standard Algorithm Names. Lab on Temurin 25 in Docker: create a self-signed CA with keytool, run a local TLS server, and connect with java.net.http.HttpClient under three conditions: the default truststore (expect a PKIX failure), a custom truststore (success), and TLSv1.1 forced (expect a disabled-protocol failure). Capture the -Djavax.net.debug=ssl:handshake excerpts. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/, https://docs.oracle.com/en/java/javase/25/migrate/getting-started.html
-- from: 2026-12-02
 
 ### T-129 PostgreSQL KB: client authentication and TLS doc (pg_hba.conf, SCRAM, certificates, OAuth)
 - status: open
@@ -171,13 +161,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - priority: low
 - next: Write app-model docs for gRPC services and clients and for SignalR hubs, each run in the .NET 10 lab
 - from: 2026-12-01 · 2026-12-01 · learning-path not-yet-covered
-- updated: 2026-12-04
-
-### T-119 Java KB: startup time and footprint in containers (CDS and AOT cache)
-- status: open
-- priority: low
-- next: Write knowledge/java/startup-and-footprint.md (deep-dive). Gap: Container autoscaling and short-lived jobs pay JVM startup and warm-up on every launch. JDK 24 and 25 add an AOT cache (ahead-of-time cache) on top of CDS (Class Data Sharing), and JDK 25 adds compact object headers, which lowers heap footprint. Both are measurable with a lab, and neither is covered by measuring-java-work or T-65. Next: Read the JDK 25 Java Virtual Machine Guide sections on Class Data Sharing, the java launcher man page (-XX:AOTCacheOutput, -XX:AOTMode, -XX:+UseCompactObjectHeaders), and JEPs 483, 514, 515 and 519. Lab on Temurin 25 in Docker: time startup of the service-lab jar, from launch to first request, over 10 runs each with no cache, default CDS and an AOT cache. Compare heap after a fixed allocation with and without compact object headers, using 'jcmd GC.heap_info'. Report medians and spread. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/
-- from: 2026-12-02
 - updated: 2026-12-04
 
 ### T-133 PostgreSQL KB: testing database code (pgTAP, Testcontainers, transactional rollback fixtures)

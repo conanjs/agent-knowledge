@@ -4,6 +4,28 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-119 Java KB: startup time and footprint in containers (CDS and AOT cache)
+- status: done
+- priority: low
+- next: Write knowledge/java/startup-and-footprint.md (deep-dive). Gap: Container autoscaling and short-lived jobs pay JVM startup and warm-up on every launch. JDK 24 and 25 add an AOT cache (ahead-of-time cache) on top of CDS (Class Data Sharing), and JDK 25 adds compact object headers, which lowers heap footprint. Both are measurable with a lab, and neither is covered by measuring-java-work or T-65. Next: Read the JDK 25 Java Virtual Machine Guide sections on Class Data Sharing, the java launcher man page (-XX:AOTCacheOutput, -XX:AOTMode, -XX:+UseCompactObjectHeaders), and JEPs 483, 514, 515 and 519. Lab on Temurin 25 in Docker: time startup of the service-lab jar, from launch to first request, over 10 runs each with no cache, default CDS and an AOT cache. Compare heap after a fixed allocation with and without compact object headers, using 'jcmd GC.heap_info'. Report medians and spread. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/
+- from: 2026-12-02
+- updated: 2026-12-04
+- closed: 2026-12-04
+
+### T-118 Java KB: TLS, keystores and crypto defaults for service clients
+- status: done
+- priority: normal
+- next: Write knowledge/java/tls-and-crypto-defaults.md (how-to). Gap: Services call HTTPS and databases over TLS (Transport Layer Security). Failures such as handshake errors, untrusted certificates, disabled algorithms and keystore types are frequent and need careful debugging. T-65 covers HttpClient timeouts only, not TLS trust or crypto configuration. Next: Read the JDK 25 Security Guide chapters on JSSE (Java Secure Socket Extension), keystores and keytool, plus the Migration Guide 'Security Updates' page (PKCS12 default keystore, unlimited-strength crypto policy) and Java Security Standard Algorithm Names. Lab on Temurin 25 in Docker: create a self-signed CA with keytool, run a local TLS server, and connect with java.net.http.HttpClient under three conditions: the default truststore (expect a PKIX failure), a custom truststore (success), and TLSv1.1 forced (expect a disabled-protocol failure). Capture the -Djavax.net.debug=ssl:handshake excerpts. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/, https://docs.oracle.com/en/java/javase/25/migrate/getting-started.html
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-117 Java KB: deserialization safety with ObjectInputFilter and jdk.serialFilter
+- status: done
+- priority: normal
+- next: Write knowledge/java/deserialization-filters.md (deep-dive). Gap: Deserializing untrusted data is a classic Java remote-code-execution class, and the KB has no security doc for Java. Reviewers need the allow-list pattern, resource limits (maxdepth, maxrefs, maxbytes, maxarray) and filter factories, each with a run showing a rejected stream. Next: Read the JDK 25 Core Libraries 'Serialization Filtering' chapter and its subpages: pattern syntax, jdk.serialFilter and filter factories. Also read the Java Serialization specification and the Secure Coding Guidelines section on serialization. Lab on Temurin 25: serialize an allowed record and a disallowed class. Read both with -Djdk.serialFilter='com.example.*;!*' and with a per-stream ObjectInputFilter, then assert InvalidClassException with 'REJECTED' status. Assert the maxarray and maxdepth limits too, using crafted streams. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/core/serialization-filtering1.html, https://docs.oracle.com/en/java/javase/25/
+- from: 2026-12-02
+- closed: 2026-12-04
+
 ### T-114 Python KB: shipping types from a library (py.typed, stub files, overloads, annotation quality)
 - status: done
 - priority: normal
