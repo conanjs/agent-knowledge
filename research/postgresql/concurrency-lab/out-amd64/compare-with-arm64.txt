@@ -1,0 +1,324 @@
+
+=== advisory-16.txt :: timeoutScope (same lines, order of lines differs)
+
+=== advisory-16.txt :: twoFlows (same lines, order of lines differs)
+
+=== advisory-16.txt :: collisionDeadlock
+  mac[9] [t] T1 ROLLBACK -> ROLLBACK   (Ns)
+  x64[9] [t] T2 lock BL0333387 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (Ns)
+  mac[10] [t] T2 lock BL0333387 -> SELECT 1 [{"pg_advisory_xact_lock":""}] (Ns)
+  x64[10] [t] T1 ROLLBACK -> ROLLBACK   (Ns)
+  mac[22] [t] -- statement outcomes over 600 statements: {"ok":600}
+  x64[22] [t] -- statement outcomes over 600 statements: {"ok":560,"40P01":40}
+
+=== advisory-16.txt :: sameKeyTwice (same lines, order of lines differs)
+
+=== advisory-17.txt :: workedExample (same lines, order of lines differs)
+
+=== advisory-17.txt :: twoFlows (same lines, order of lines differs)
+
+=== advisory-17.txt :: collisionDeadlock
+  mac[22] [t] -- statement outcomes over 600 statements: {"ok":596,"40P01":4}
+  x64[22] [t] -- statement outcomes over 600 statements: {"ok":516,"40P01":84}
+
+=== advisory-18.txt :: workedExample (same lines, order of lines differs)
+
+=== advisory-18.txt :: twoFlows (same lines, order of lines differs)
+
+=== advisory-18.txt :: collisionDeadlock
+  mac[22] [t] -- statement outcomes over 600 statements: {"ok":597,"40P01":3}
+  x64[22] [t] -- statement outcomes over 600 statements: {"ok":537,"40P01":63}
+
+=== advisory-18.txt :: sameKeyTwice (same lines, order of lines differs)
+
+=== advisory-19.txt :: collisionDeadlock
+  mac[22] [t] -- statement outcomes over 600 statements: {"ok":598,"40P01":2}
+  x64[22] [t] -- statement outcomes over 600 statements: {"ok":577,"40P01":23}
+
+=== cidx-16.txt :: twoCreateIndex (only a DROP ... IF EXISTS notice differs)
+
+=== cidx-17.txt :: twoCreateIndex (only a DROP ... IF EXISTS notice differs)
+
+=== cidx-18.txt :: twoCreateIndex (only a DROP ... IF EXISTS notice differs)
+
+=== cidx-19.txt :: twoCreateIndex (only a DROP ... IF EXISTS notice differs)
+
+=== extra-16.txt :: upgradeDeadlock (same lines, order of lines differs)
+
+=== extra-16.txt :: claimUpdateReturning
+  mac[1] [t] -- W2 claimed job 2
+  x64[1] [t] -- W3 claimed job 2
+  mac[2] [t] -- W3 claimed job 3
+  x64[2] [t] -- W2 claimed job 3
+  mac[3] [t] -- W2 claimed job 4
+  x64[3] [t] -- W1 claimed job 4
+  mac[5] [t] -- W1 claimed job 6
+  x64[5] [t] -- W2 claimed job 6
+  mac[7] [t] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"1,6"},{"worker":"W2","jobs":"2,4"},{"worker":"W3","jobs":"3,5"}] (Ns)
+  x64[7] [t] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"1,4"},{"worker":"W2","jobs":"3,6"},{"worker":"W3","jobs":"2,5"}] (Ns)
+
+=== extra-17.txt :: claimUpdateReturning
+  mac[0] [t] -- W3 claimed job 1
+  x64[0] [t] -- W2 claimed job 1
+  mac[1] [t] -- W2 claimed job 2
+  x64[1] [t] -- W1 claimed job 2
+  mac[2] [t] -- W1 claimed job 3
+  x64[2] [t] -- W3 claimed job 3
+  mac[3] [t] -- W2 claimed job 4
+  x64[3] [t] -- W3 claimed job 4
+  mac[4] [t] -- W3 claimed job 5
+  x64[4] [t] -- W1 claimed job 5
+  mac[5] [t] -- W1 claimed job 6
+  x64[5] [t] -- W2 claimed job 6
+  mac[7] [t] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"3,6"},{"worker":"W2","jobs":"2,4"},{"worker":"W3","jobs":"1,5"}] (Ns)
+  x64[7] [t] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"2,5"},{"worker":"W2","jobs":"1,6"},{"worker":"W3","jobs":"3,4"}] (Ns)
+
+=== extra-18.txt :: claimUpdateReturning
+  mac[3] [t] -- W3 claimed job 4
+  x64[3] [t] -- W2 claimed job 4
+  mac[4] [t] -- W2 claimed job 5
+  x64[4] [t] -- W1 claimed job 5
+  mac[5] [t] -- W1 claimed job 6
+  x64[5] [t] -- W3 claimed job 6
+  mac[7] [t] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"1,6"},{"worker":"W2","jobs":"2,5"},{"worker":"W3","jobs":"3,4"}] (Ns)
+  x64[7] [t] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"1,5"},{"worker":"W2","jobs":"2,4"},{"worker":"W3","jobs":"3,6"}] (Ns)
+
+=== extra-19.txt :: upgradeDeadlock (same lines, order of lines differs)
+
+=== extra-19.txt :: claimUpdateReturning
+  mac[0] [t] -- W3 claimed job 1
+  x64[0] [t] -- W2 claimed job 2
+  mac[1] [t] -- W1 claimed job 2
+  x64[1] [t] -- W1 claimed job 1
+  mac[2] [t] -- W2 claimed job 3
+  x64[2] [t] -- W3 claimed job 3
+  mac[3] [t] -- W3 claimed job 4
+  x64[3] [t] -- W1 claimed job 4
+  mac[4] [t] -- W2 claimed job 5
+  x64[4] [t] -- W3 claimed job 5
+  mac[5] [t] -- W1 claimed job 6
+  x64[5] [t] -- W2 claimed job 6
+  mac[7] [t] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"2,6"},{"worker":"W2","jobs":"3,5"},{"worker":"W3","jobs":"1,4"}] (Ns)
+  x64[7] [t] admin SELECT worker, string_agg(id::text, ',' ORDER BY id) AS jobs FROM jobs GROUP BY worker ORDER BY worker -> SELECT 3 [{"worker":"W1","jobs":"1,4"},{"worker":"W2","jobs":"2,6"},{"worker":"W3","jobs":"3,5"}] (Ns)
+
+=== locks-16.txt :: rowMatrix (only a DROP ... IF EXISTS notice differs)
+
+=== locks-16.txt :: statementModes (only a DROP ... IF EXISTS notice differs)
+
+=== locks-16.txt :: lockQueue (same lines, order of lines differs)
+
+=== locks-16.txt :: deadlock (same lines, order of lines differs)
+
+=== locks-17.txt :: rowMatrix (only a DROP ... IF EXISTS notice differs)
+
+=== locks-17.txt :: statementModes (only a DROP ... IF EXISTS notice differs)
+
+=== locks-17.txt :: lockQueue (same lines, order of lines differs)
+
+=== locks-17.txt :: deadlock (same lines, order of lines differs)
+
+=== locks-18.txt :: rowMatrix (only a DROP ... IF EXISTS notice differs)
+
+=== locks-18.txt :: statementModes (only a DROP ... IF EXISTS notice differs)
+
+=== locks-19.txt :: rowMatrix (only a DROP ... IF EXISTS notice differs)
+
+=== locks-19.txt :: statementModes (only a DROP ... IF EXISTS notice differs)
+
+=== locks-19.txt :: forUpdateRecheck (same lines, order of lines differs)
+
+=== patterns-16.txt :: queueSkipLocked
+  mac[1] [t] -- W2-skip claimed job 1 (claim waited 0.001s)
+  x64[1] [t] -- W1-skip claimed job 1 (claim waited 0.005s)
+  mac[2] [t] -- W1-skip claimed job 2 (claim waited 0.002s)
+  x64[2] [t] -- W3-skip claimed job 2 (claim waited 0.020s)
+  mac[3] [t] -- W3-skip claimed job 3 (claim waited 0.002s)
+  x64[3] [t] -- W2-skip claimed job 3 (claim waited 0.028s)
+  mac[4] [t] -- W1-skip claimed job 4 (claim waited 0.000s)
+  x64[4] [t] -- W2-skip claimed job 4 (claim waited 0.011s)
+  mac[5] [t] -- W3-skip claimed job 5 (claim waited 0.000s)
+  x64[5] [t] -- W1-skip claimed job 5 (claim waited 0.019s)
+  mac[6] [t] -- W2-skip claimed job 6 (claim waited 0.001s)
+  x64[6] [t] -- W3-skip claimed job 6 (claim waited 0.019s)
+  mac[7] [t] -- W1-skip claim returned 0 rows after waiting 0.001s -> stops
+  x64[7] [t] -- W2-skip claim returned 0 rows after waiting 0.008s -> stops
+  mac[8] [t] -- W3-skip claim returned 0 rows after waiting 0.001s -> stops
+  x64[8] [t] -- W1-skip claim returned 0 rows after waiting 0.012s -> stops
+  mac[9] [t] -- W2-skip claim returned 0 rows after waiting 0.001s -> stops
+  x64[9] [t] -- W3-skip claim returned 0 rows after waiting 0.011s -> stops
+  mac[10] [t] -- all workers stopped after 1.024s
+  x64[10] [t] -- all workers stopped after 1.163s
+  mac[13] [t] -- W2-plain claimed job 1 (claim waited 0.001s)
+  x64[13] [t] -- W3-plain claimed job 1 (claim waited 0.003s)
+  mac[14] [t] -- W1-plain claimed job 2 (claim waited 0.504s)
+  x64[14] [t] -- W2-plain claimed job 2 (claim waited 0.562s)
+  mac[15] [t] -- W3-plain claimed job 3 (claim waited 1.010s)
+  x64[15] [t] -- W1-plain claimed job 3 (claim waited 1.089s)
+  mac[16] [t] -- W2-plain claimed job 4 (claim waited 1.011s)
+  x64[16] [t] -- W3-plain claimed job 4 (claim waited 1.037s)
+  mac[17] [t] -- W1-plain claimed job 5 (claim waited 1.009s)
+  x64[17] [t] -- W1-plain claimed job 5 (claim waited 0.514s)
+  mac[18] [t] -- W3-plain claimed job 6 (claim waited 1.006s)
+  x64[18] [t] -- W2-plain claimed job 6 (claim waited 1.549s)
+  mac[19] [t] -- W3-plain claim returned 0 rows after waiting 0.001s -> stops
+  x64[19] [t] -- W3-plain claim returned 0 rows after waiting 1.061s -> stops
+  mac[20] [t] -- W2-plain claim returned 0 rows after waiting 1.007s -> stops
+  x64[20] [t] -- W2-plain claim returned 0 rows after waiting 0.039s -> stops
+  mac[21] [t] -- W1-plain claim returned 0 rows after waiting 0.508s -> stops
+  x64[21] [t] -- W1-plain claim returned 0 rows after waiting 0.574s -> stops
+  mac[22] [t] -- all workers stopped after 3.033s
+  x64[22] [t] -- all workers stopped after 3.263s
+
+=== patterns-16.txt :: upsertCounter
+  mac[4] [t] admin SELECT n FROM counters WHERE k = 'naive' -> SELECT 1 [{"n":200}] (Ns)
+  x64[4] [t] admin SELECT n FROM counters WHERE k = 'naive' -> SELECT 1 [{"n":243}] (Ns)
+
+=== patterns-17.txt :: queueSkipLocked
+  mac[1] [t] -- W1-skip claimed job 1 (claim waited 0.001s)
+  x64[1] [t] -- W3-skip claimed job 1 (claim waited 0.004s)
+  mac[2] [t] -- W2-skip claimed job 2 (claim waited 0.001s)
+  x64[2] [t] -- W2-skip claimed job 2 (claim waited 0.014s)
+  mac[3] [t] -- W3-skip claimed job 3 (claim waited 0.001s)
+  x64[3] [t] -- W1-skip claimed job 3 (claim waited 0.016s)
+  mac[4] [t] -- W3-skip claimed job 4 (claim waited 0.001s)
+  x64[4] [t] -- W3-skip claimed job 4 (claim waited 0.002s)
+  mac[5] [t] -- W2-skip claimed job 5 (claim waited 0.000s)
+  x64[5] [t] -- W1-skip claimed job 5 (claim waited 0.002s)
+  mac[6] [t] -- W1-skip claimed job 6 (claim waited 0.000s)
+  x64[6] [t] -- W2-skip claimed job 6 (claim waited 0.005s)
+  mac[7] [t] -- W3-skip claim returned 0 rows after waiting 0.000s -> stops
+  x64[7] [t] -- W2-skip claim returned 0 rows after waiting 0.002s -> stops
+  mac[8] [t] -- W1-skip claim returned 0 rows after waiting 0.001s -> stops
+  x64[8] [t] -- W3-skip claim returned 0 rows after waiting 0.002s -> stops
+  mac[9] [t] -- W2-skip claim returned 0 rows after waiting 0.001s -> stops
+  x64[9] [t] -- W1-skip claim returned 0 rows after waiting 0.002s -> stops
+  mac[10] [t] -- all workers stopped after 1.024s
+  x64[10] [t] -- all workers stopped after 1.119s
+  mac[13] [t] -- W2-plain claimed job 1 (claim waited 0.001s)
+  x64[13] [t] -- W3-plain claimed job 1 (claim waited 0.004s)
+  mac[14] [t] -- W1-plain claimed job 2 (claim waited 0.505s)
+  x64[14] [t] -- W3-plain claimed job 2 (claim waited 0.002s)
+  mac[15] [t] -- W3-plain claimed job 3 (claim waited 1.008s)
+  x64[15] [t] -- W2-plain claimed job 3 (claim waited 1.103s)
+  mac[16] [t] -- W2-plain claimed job 4 (claim waited 1.006s)
+  x64[16] [t] -- W3-plain claimed job 4 (claim waited 0.503s)
+  mac[17] [t] -- W1-plain claimed job 5 (claim waited 1.010s)
+  x64[17] [t] -- W2-plain claimed job 5 (claim waited 0.537s)
+  mac[18] [t] -- W3-plain claimed job 6 (claim waited 1.012s)
+  x64[18] [t] -- W1-plain claimed job 6 (claim waited 2.705s)
+  mac[19] [t] -- W3-plain claim returned 0 rows after waiting 0.000s -> stops
+  x64[19] [t] -- W3-plain claim returned 0 rows after waiting 1.063s -> stops
+  mac[20] [t] -- W2-plain claim returned 0 rows after waiting 1.010s -> stops
+  x64[20] [t] -- W1-plain claim returned 0 rows after waiting 0.003s -> stops
+  mac[21] [t] -- W1-plain claim returned 0 rows after waiting 0.506s -> stops
+  x64[21] [t] -- W2-plain claim returned 0 rows after waiting 0.508s -> stops
+  mac[22] [t] -- all workers stopped after 3.033s
+  x64[22] [t] -- all workers stopped after 3.245s
+
+=== patterns-17.txt :: upsertCounter
+  mac[3] [t] -- naive SELECT then INSERT or UPDATE n = read + 1: 4 sessions x 200 attempts, errors {"23505":3}
+  x64[3] [t] -- naive SELECT then INSERT or UPDATE n = read + 1: 4 sessions x 200 attempts, errors {"23505":2}
+  mac[4] [t] admin SELECT n FROM counters WHERE k = 'naive' -> SELECT 1 [{"n":200}] (Ns)
+  x64[4] [t] admin SELECT n FROM counters WHERE k = 'naive' -> SELECT 1 [{"n":248}] (Ns)
+
+=== patterns-18.txt :: queueSkipLocked
+  mac[1] [t] -- W1-skip claimed job 3 (claim waited 0.002s)
+  x64[1] [t] -- W3-skip claimed job 1 (claim waited 0.008s)
+  mac[2] [t] -- W3-skip claimed job 1 (claim waited 0.002s)
+  x64[2] [t] -- W2-skip claimed job 2 (claim waited 0.008s)
+  mac[3] [t] -- W2-skip claimed job 2 (claim waited 0.002s)
+  x64[3] [t] -- W1-skip claimed job 3 (claim waited 0.011s)
+  mac[4] [t] -- W1-skip claimed job 4 (claim waited 0.000s)
+  x64[4] [t] -- W1-skip claimed job 4 (claim waited 0.006s)
+  mac[5] [t] -- W3-skip claimed job 6 (claim waited 0.002s)
+  x64[5] [t] -- W3-skip claimed job 5 (claim waited 0.004s)
+  mac[6] [t] -- W2-skip claimed job 5 (claim waited 0.002s)
+  x64[6] [t] -- W2-skip claimed job 6 (claim waited 0.005s)
+  mac[7] [t] -- W1-skip claim returned 0 rows after waiting 0.000s -> stops
+  x64[7] [t] -- W1-skip claim returned 0 rows after waiting 0.002s -> stops
+  mac[8] [t] -- W2-skip claim returned 0 rows after waiting 0.000s -> stops
+  x64[8] [t] -- W2-skip claim returned 0 rows after waiting 0.002s -> stops
+  mac[9] [t] -- W3-skip claim returned 0 rows after waiting 0.000s -> stops
+  x64[9] [t] -- W3-skip claim returned 0 rows after waiting 0.007s -> stops
+  mac[10] [t] -- all workers stopped after 1.016s
+  x64[10] [t] -- all workers stopped after 1.092s
+  mac[13] [t] -- W2-plain claimed job 1 (claim waited 0.001s)
+  x64[13] [t] -- W3-plain claimed job 1 (claim waited 0.015s)
+  mac[14] [t] -- W3-plain claimed job 2 (claim waited 0.507s)
+  x64[14] [t] -- W1-plain claimed job 2 (claim waited 0.555s)
+  mac[15] [t] -- W1-plain claimed job 3 (claim waited 1.015s)
+  x64[15] [t] -- W3-plain claimed job 3 (claim waited 0.542s)
+  mac[16] [t] -- W3-plain claimed job 4 (claim waited 0.505s)
+  x64[16] [t] -- W2-plain claimed job 4 (claim waited 1.625s)
+  mac[17] [t] -- W1-plain claimed job 5 (claim waited 0.506s)
+  x64[17] [t] -- W1-plain claimed job 5 (claim waited 1.091s)
+  mac[18] [t] -- W2-plain claimed job 6 (claim waited 2.023s)
+  x64[18] [t] -- W3-plain claimed job 6 (claim waited 1.097s)
+  mac[19] [t] -- W2-plain claim returned 0 rows after waiting 0.001s -> stops
+  x64[19] [t] -- W2-plain claim returned 0 rows after waiting 1.088s -> stops
+  mac[20] [t] -- W3-plain claim returned 0 rows after waiting 1.007s -> stops
+  x64[20] [t] -- W1-plain claim returned 0 rows after waiting 0.545s -> stops
+  mac[21] [t] -- W1-plain claim returned 0 rows after waiting 0.507s -> stops
+  x64[21] [t] -- W3-plain claim returned 0 rows after waiting 0.007s -> stops
+  mac[22] [t] -- all workers stopped after 3.041s
+  x64[22] [t] -- all workers stopped after 3.313s
+
+=== patterns-18.txt :: upsertCounter
+  mac[4] [t] admin SELECT n FROM counters WHERE k = 'naive' -> SELECT 1 [{"n":200}] (Ns)
+  x64[4] [t] admin SELECT n FROM counters WHERE k = 'naive' -> SELECT 1 [{"n":244}] (Ns)
+
+=== patterns-18.txt :: listenNotify (same lines, order of lines differs)
+
+=== patterns-19.txt :: queueSkipLocked
+  mac[1] [t] -- W3-skip claimed job 1 (claim waited 0.002s)
+  x64[1] [t] -- W1-skip claimed job 1 (claim waited 0.008s)
+  mac[2] [t] -- W1-skip claimed job 2 (claim waited 0.002s)
+  x64[2] [t] -- W2-skip claimed job 2 (claim waited 0.011s)
+  mac[3] [t] -- W2-skip claimed job 3 (claim waited 0.003s)
+  x64[3] [t] -- W3-skip claimed job 3 (claim waited 0.012s)
+  mac[4] [t] -- W3-skip claimed job 4 (claim waited 0.001s)
+  x64[4] [t] -- W3-skip claimed job 5 (claim waited 0.008s)
+  mac[5] [t] -- W2-skip claimed job 5 (claim waited 0.000s)
+  x64[5] [t] -- W1-skip claimed job 4 (claim waited 0.017s)
+  mac[6] [t] -- W1-skip claimed job 6 (claim waited 0.000s)
+  x64[6] [t] -- W2-skip claimed job 6 (claim waited 0.005s)
+  mac[7] [t] -- W3-skip claim returned 0 rows after waiting 0.000s -> stops
+  x64[7] [t] -- W1-skip claim returned 0 rows after waiting 0.004s -> stops
+  mac[8] [t] -- W2-skip claim returned 0 rows after waiting 0.000s -> stops
+  x64[8] [t] -- W3-skip claim returned 0 rows after waiting 0.011s -> stops
+  mac[9] [t] -- W1-skip claim returned 0 rows after waiting 0.000s -> stops
+  x64[9] [t] -- W2-skip claim returned 0 rows after waiting 0.003s -> stops
+  mac[10] [t] -- all workers stopped after 1.019s
+  x64[10] [t] -- all workers stopped after 1.120s
+  mac[13] [t] -- W1-plain claimed job 1 (claim waited 0.002s)
+  x64[13] [t] -- W1-plain claimed job 1 (claim waited 0.004s)
+  mac[14] [t] -- W2-plain claimed job 2 (claim waited 0.508s)
+  x64[14] [t] -- W2-plain claimed job 2 (claim waited 0.532s)
+  mac[15] [t] -- W3-plain claimed job 3 (claim waited 1.013s)
+  x64[15] [t] -- W3-plain claimed job 3 (claim waited 1.068s)
+  mac[16] [t] -- W2-plain claimed job 4 (claim waited 0.505s)
+  x64[16] [t] -- W1-plain claimed job 4 (claim waited 1.074s)
+  mac[17] [t] -- W1-plain claimed job 5 (claim waited 1.519s)
+  x64[17] [t] -- W3-plain claimed job 5 (claim waited 0.539s)
+  mac[18] [t] -- W3-plain claimed job 6 (claim waited 1.012s)
+  x64[18] [t] -- W1-plain claimed job 6 (claim waited 0.517s)
+  mac[19] [t] -- W3-plain claim returned 0 rows after waiting 0.000s -> stops
+  x64[19] [t] -- W1-plain claim returned 0 rows after waiting 0.002s -> stops
+  mac[20] [t] -- W1-plain claim returned 0 rows after waiting 0.504s -> stops
+  x64[20] [t] -- W2-plain claim returned 0 rows after waiting 2.136s -> stops
+  mac[21] [t] -- W2-plain claim returned 0 rows after waiting 1.011s -> stops
+  x64[21] [t] -- W3-plain claim returned 0 rows after waiting 0.539s -> stops
+  mac[22] [t] -- all workers stopped after 3.041s
+  x64[22] [t] -- all workers stopped after 3.233s
+
+=== patterns-19.txt :: upsertCounter
+  mac[4] [t] admin SELECT n FROM counters WHERE k = 'naive' -> SELECT 1 [{"n":200}] (Ns)
+  x64[4] [t] admin SELECT n FROM counters WHERE k = 'naive' -> SELECT 1 [{"n":237}] (Ns)
+
+=== tx-16.txt :: lostUpdate (same lines, order of lines differs)
+
+=== tx-17.txt :: lostUpdate (same lines, order of lines differs)
+
+=== verify2-17.txt :: sharedQueue (same lines, order of lines differs)
+
+scenario blocks identical after normalisation: 221; only a DROP IF EXISTS notice differs: 12; same lines in another order: 19; content differs: 16

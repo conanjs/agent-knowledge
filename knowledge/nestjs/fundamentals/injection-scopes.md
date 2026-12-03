@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: nestjs/fundamentals
 status: verified
-applies-to: ["NestJS 12.6.3 (@nestjs/core, @nestjs/common, @nestjs/platform-express)", "Node.js 24.22.1", "TypeScript 6.0.3, CommonJS output", "macOS 26.1 arm64 (CPU measurements)", "@nestjs/schedule 12.0.4 (source read 2026-12-02)", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)"]
-last-verified: 2026-12-02
-last-updated: 2026-12-02
+applies-to: ["NestJS 12.6.3 (@nestjs/core, @nestjs/common, @nestjs/platform-express)", "Node.js 24.22.1", "TypeScript 6.0.3, CommonJS output", "macOS 26.1 arm64 (CPU measurements)", "Windows 11 x64 native, Smart App Control off, Express 5.3.0 (CPU measurements on a quiet machine, 2026-12-03)", "@nestjs/schedule 12.0.4 (source read 2026-12-02)", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [nestjs, injection-scopes, request-scope, transient, durable-providers, inquirer, performance]
 ranked-sources: true
 ---
@@ -13,7 +13,7 @@ ranked-sources: true
 # NestJS injection scopes
 
 ## Summary
-**TL;DR:** A provider is a singleton unless you ask otherwise: `Scope.REQUEST` builds a new instance for every request, and `Scope.TRANSIENT` builds a new instance for every class that injects it ✅[^docs-scopes]. Request scope spreads upward: every class that depends on a request-scoped provider becomes request-scoped too, even when its own decorator sets no scope ✅[^docs-scopes][^lab]. In the lab, a controller over three request-scoped providers cost 57.6 µs of server CPU per request against 25.4 µs for the same chain as singletons ✅[^lab].
+**TL;DR:** A provider is a singleton unless you ask otherwise: `Scope.REQUEST` builds a new instance for every request, and `Scope.TRANSIENT` builds a new instance for every class that injects it ✅[^docs-scopes]. Request scope spreads upward: every class that depends on a request-scoped provider becomes request-scoped too, even when its own decorator sets no scope ✅[^docs-scopes][^lab]. In the lab, a controller over three request-scoped providers cost 57.6 µs of server CPU per request against 25.4 µs for the same chain as singletons ✅[^lab]; natively on Windows the same chains cost 1.7 to 1.8 times the singleton chain ✅[^quiet].
 **Use this when:** you choose a provider's lifetime, a class gets constructed per request without you asking for it, or you weigh request scope against `AsyncLocalStorage` for per-request data.
 **Not this doc:** the default singleton and module wiring → `nestjs/fundamentals/modules-and-dependency-injection.md`; per-request data without request scope → `nestjs/concurrency/request-context-and-async-local-storage.md`; why per-request data must not live in a singleton's fields → `nestjs/concurrency/concurrency-model.md`.
 
@@ -63,21 +63,31 @@ class SubmitController { constructor(private readonly repo: DocRepository) {} }
 
 57.6 ÷ 25.4 = 2.27, so the request-scoped chain cost about 2.3 times the server CPU of the singleton chain in this lab; 30.2 ÷ 25.4 = 1.19 for the `AsyncLocalStorage` chain. These figures include Express's own per-request work and belong to this machine (Apple M2, 8 cores, macOS 26.1, one-minute load average between 3.3 and 10.7 around the run); the ratio, not the microseconds, is the finding.
 
+The same three chains on Windows 11 x64 native (Intel i7-10750H, Express 5.3.0), run alone on a quiet machine, in two builds of the probe rebuilt from the description above; they differ in the warm-up (500 or 2,000 requests per variant) and in what the bottom provider returns: in `probe-scope-cost` the request-scoped provider and the middleware read an `x-request-id` header, while in `scopes/probe-cost` the request-scoped provider returns a constant and the middleware stores a constant ✅[^quiet]:
+
+| Variant | `scopes/probe-cost`: median of 7 rounds | Rounds (µs) | `probe-scope-cost`: median of 7 rounds | Rounds (µs) |
+|---|---|---|---|---|
+| Three singletons | 82.3 µs | 141, 82, 78, 102, 86, 82, 78 | 97.8 µs | 125, 98, 90, 86, 98, 109, 94 |
+| Three request-scoped (`REQUEST` injected at the bottom) | 148.5 µs | 242, 149, 156, 176, 141, 137, 133 | 164.0 µs | 277, 152, 152, 199, 164, 160, 164 |
+| Three singletons reading an `AsyncLocalStorage` store set by middleware | 101.5 µs | 153, 98, 102, 102, 86, 110, 98 | 109.5 µs | 113, 125, 98, 129, 110, 94, 94 |
+
+Request scope cost 1.81 and 1.68 times the singleton chain, `AsyncLocalStorage` 1.23 and 1.12 times ✅[^quiet]. The order is the same as on macOS (singleton, then `AsyncLocalStorage`, then request scope), but the request-scope ratio is lower than the 2.27 measured there, and each microsecond figure is 2.6 to 3.9 times the macOS one, on another CPU and operating system. Measure the ratio on your own machine before relying on its size.
+
 ## Edge cases
 | Case | What happens | Why |
 |---|---|---|
 | A request-scoped provider deep in a shared module | Every controller that reaches it, through any chain, becomes request-scoped ✅[^docs-scopes] | Scope bubbles and cannot be turned off for `REQUEST` ✅[^docs-scopes] |
 | `onModuleInit()` on a request-scoped provider | Never called ✅[^lab] | Hooks are not triggered for request-scoped classes ✅[^docs-lifecycle] |
 | Request-scoped provider used by a cron job, queue worker or `app.get()` | No HTTP request exists to build it from. A `@Cron()`, `@Interval()` or `@Timeout()` method on a provider that injects it is not registered at all: `@nestjs/schedule` logs `Cannot register cron job "…" because it is defined in a non static provider.` (`interval` or `timeout` for the other two) and the job never runs ✅[^src-schedule]. `app.get()` throws `InvalidClassScopeException`, and with the default `abortOnError: true` Nest exits the process with code 1 instead of letting a `try/catch` around the call run ✅[^rerun]. `ModuleRef.resolve()` with a context id returns an instance, in which `REQUEST` is `undefined` unless you register one with `registerRequestByContextId()` ✅[^docs-moduleref][^rerun] | Request scope is tied to an incoming request or a context id ✅[^docs-moduleref]; the scheduler registers jobs only on providers whose dependency tree is static ✅[^src-schedule] |
-| The docs' "~5% latency" hint | The lab measured +127% server CPU for a three-provider chain on a trivial handler ✅[^lab] | The docs say a properly designed application should not see latency rise by more than about 5% ✅[^docs-scopes]; latency includes network and handler time that the lab's trivial handler does not have, so both can hold. Measure your own handler |
+| The docs' "~5% latency" hint | The lab measured +127% server CPU for a three-provider chain on a trivial handler ✅[^lab]; a native Windows run measured +68% and +81% ✅[^quiet] | The docs say a properly designed application should not see latency rise by more than about 5% ✅[^docs-scopes]; latency includes network and handler time that the lab's trivial handler does not have, so both can hold. Measure your own handler |
 | Microservice or GraphQL handlers | In GraphQL, inject `CONTEXT` instead of `REQUEST` ✅[^docs-scopes]; for microservices the page says the request is accessed differently but names no token ✅[^docs-scopes] | Different transport objects ✅[^docs-scopes] |
 
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
 | Singleton with per-request data passed as arguments | Cheapest; explicit data flow | Long parameter lists through many layers |
-| `Scope.REQUEST` | Per-request state in fields, injectable `REQUEST` ✅[^docs-scopes] | Bubbles up; about 2.3× server CPU in the lab ✅[^lab]; no lifecycle hooks ✅[^docs-lifecycle] |
-| `AsyncLocalStorage` (by hand or `nestjs-cls`) | Per-request state with singletons; 1.19× in the lab ✅[^lab] | Implicit context; the docs warn it obscures the code flow ✅[^docs-als] |
+| `Scope.REQUEST` | Per-request state in fields, injectable `REQUEST` ✅[^docs-scopes] | Bubbles up; about 2.3× server CPU in the macOS lab ✅[^lab], 1.7× to 1.8× natively on Windows ✅[^quiet]; no lifecycle hooks ✅[^docs-lifecycle] |
+| `AsyncLocalStorage` (by hand or `nestjs-cls`) | Per-request state with singletons; 1.19× in the macOS lab ✅[^lab], 1.12× to 1.23× natively on Windows ✅[^quiet] | Implicit context; the docs warn it obscures the code flow ✅[^docs-als] |
 | Durable providers | One sub-tree per tenant, not per request ✅[^docs-scopes] | A `ContextIdStrategy` to write and keep correct |
 
 ## Takeaways
@@ -87,11 +97,12 @@ class SubmitController { constructor(private readonly repo: DocRepository) {} }
 - Measure scope costs on your own handler with server CPU time, not with one client-side throughput run.
 
 ## Verification status
-- Verified: 38 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 44 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - `nestjs/lab-setup.md` — the NestJS 12.6.3 lab (Node.js 24.22.1, TypeScript 6.0.3, CommonJS output, macOS arm64) where every behaviour marked with this note ran on 2026-12-01; probes `probe-uow-request-scoped`, `probe-di`, `probe-request-context`. [^lab]
 - `nestjs/lab-setup.md` — re-run on 2026-12-02 of the scope probes, NestJS 12.6.3 in `node:24.22.1-alpine` (digest `sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53`) on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H. A transient logger with `@Inject(INQUIRER) parent: object` built for the singleton `InvoiceService`: `typeof` `object`, not the class, `instanceof InvoiceService` true, not the object `app.get(InvoiceService)` returned, `constructor.name` `InvoiceService`. `app.get()` on a request-scoped provider inside `try/catch`: with default options the process exited with code 1 and the `catch` never ran; with `abortOnError: false` it threw `InvalidClassScopeException: UnitOfWork is marked as a scoped provider. …`. `moduleRef.resolve(UnitOfWork, contextId)` twice gave the same instance, and an injected `REQUEST` in that sub-tree was `undefined`. [^rerun]
+- `research/nestjs/review-lab-2026-12-02/timing-windows-native-2026-12-03.txt` — quiet-machine timing run on 2026-12-03 (2026-12-02 17:35 UTC), Windows 11 Pro 10.0.26300 x64 native (Smart App Control off), Intel i7-10750H, the official Node.js 24.22.1 Windows x64 build, NestJS 12.6.3 on Express 5.3.0, TypeScript 6.0.3, run alone with no other lab job. Two probes rebuilt from the Worked example's description, each with three controllers over chains of three providers (singletons; request-scoped with `REQUEST` injected at the bottom; singletons reading an `AsyncLocalStorage` store set by middleware), the server in a forked process reporting `process.cpuUsage()`, 7 interleaved rounds of 4,000 requests at concurrency 20 per variant: `node dist/scopes/probe-cost.js` in `fundamentals/` (500 warm-up requests per variant) and `node dist/probe-scope-cost.js` in `concurrency/` (2,000 warm-up requests per variant). Medians and rounds as in the Worked example. [^quiet]
 - [Injection scopes](https://docs.nestjs.com/fundamentals/injection-scopes) — NestJS, living. Rank 1. Backs: the three scopes, bubbling, transient not bubbling, `REQUEST`, `INQUIRER`, `CONTEXT`, the performance note and ~5% hint, durable providers. [^docs-scopes]
 - [Lifecycle Events](https://docs.nestjs.com/fundamentals/lifecycle-events) — NestJS, living. Rank 1. Backs: hooks not triggered for request-scoped classes. [^docs-lifecycle]
 - [Module reference](https://docs.nestjs.com/fundamentals/module-ref) — NestJS, living. Rank 1. Backs: `get()` versus `resolve()` with a context id for scoped providers; `REQUEST` is `undefined` in a sub-tree from `ContextIdFactory.create()` unless set with `registerRequestByContextId()`. [^docs-moduleref]

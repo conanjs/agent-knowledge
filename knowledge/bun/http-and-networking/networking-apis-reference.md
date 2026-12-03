@@ -3,10 +3,10 @@ schema: knowledge-doc/v1
 type: reference
 topic: bun/http-and-networking
 status: verified
-applies-to: ["Bun 1.4.5"]
-last-verified: 2026-11-25
-last-updated: 2026-11-25
-tags: [bun, fetch, proxy, no-proxy, http2, http3, fetch-session, unix-socket, tls, sni, alpn, mtls, tcp, bun-listen, bun-connect, starttls, udp, multicast, dns, cookies, cookiemap]
+applies-to: ["Bun 1.4.5", "Windows 11 x64"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
+tags: [bun, fetch, proxy, no-proxy, http2, http3, fetch-session, unix-socket, tls, sni, alpn, mtls, tcp, bun-listen, bun-connect, starttls, udp, multicast, dns, cookies, cookiemap, windows]
 ---
 
 # Bun networking APIs: fetch extensions, TCP, UDP, DNS, cookies and TLS options
@@ -17,7 +17,7 @@ tags: [bun, fetch, proxy, no-proxy, http2, http3, fetch-session, unix-socket, tl
 **Not this doc:** how `Bun.serve` routes and handles requests, and its `http2`/`http3` server options → [bun-serve.md](bun-serve.md); WebSocket server and client → [websockets-and-pubsub.md](websockets-and-pubsub.md); `node:http`, `node:net` and other `node:*` compatibility → `bun/node-compat/nodejs-compatibility.md`.
 
 ## Scope
-These APIs (application programming interfaces) as shipped in Bun 1.4.5 on Linux (arm64 container). The DNS backends and cache, `exclusive`, `reusePort` and `ipv6Only` also ran on macOS 26.1, with a build cross-compiled for `darwin-arm64`; Windows defaults are named only where the docs give them, because the lab has no Windows machine. The families, each with a picture:
+These APIs (application programming interfaces) as shipped in Bun 1.4.5 on Linux (arm64 container). The DNS backends and cache, `exclusive`, `reusePort` and `ipv6Only` also ran on macOS 26.1, with a build cross-compiled for `darwin-arm64`. The preconnect rows and the DNS backends also ran on Windows 11 (x64) on 2026-12-02, beside `oven/bun:1.4.5` on linux/amd64 ✅[^winlab]; other Windows behaviour is named only where the docs give it. The families, each with a picture:
 - **`fetch` extensions**: extra keys in the second argument of `fetch(url, init)`, the HTTP (Hypertext Transfer Protocol) client; `url` is the URL (Uniform Resource Locator, the web address). Example: `fetch(url, { unix: "/tmp/app.sock" })`.
 - **Forward proxy**: a relay that makes requests for you, like a mail room that posts your letters. For an `http:` URL the client sends the whole URL to the proxy (a `GET` for `http://host/path`); for `https:` it asks the proxy to open a tunnel (`CONNECT host:443`) and speaks TLS through it. Example: `HTTPS_PROXY=http://proxy:3128`.
 - **TCP** (Transmission Control Protocol) sockets: a phone call, a connected, ordered byte stream. Example: `Bun.connect({ hostname, port, socket: { data } })`.
@@ -57,8 +57,8 @@ These APIs (application programming interfaces) as shipped in Bun 1.4.5 on Linux
 | `keepAlive` (session) | `true`; `false`; `{ idleTimeout: 300 s, maxIdleSockets }` | `false` opened a new connection per request. `maxIdleSockets: 1` closed two of three idle connections as soon as they were released. `idleTimeout` closed an idle connection after (5 runs each): `1` → 5.0–8.0 s, `4` → 5.0–7.9 s, `5` → 8.9–11.9 s, `9` → 12.8–15.7 s, `12` → 12.7–15.6 s, never before the value | ✅[^lab] ✅[^1] |
 | `session.close()`, `Symbol.dispose` | — | `close()` closed the idle connection (the docs add that the session stays usable); a `using session = ...` block closed its connection at block end | ✅[^lab] ✅[^1] |
 | `FetchSession` constructor errors | — | `proxy: 8080`, a `proxy` object without `url` and `tls.checkServerIdentity: 1` threw `ERR_INVALID_ARG_TYPE`; `proxy: ""` was accepted. On a request, `proxy: true` threw and `proxy: 8080` was ignored (the session's proxy was used) | ✅[^lab] ✅[^1] |
-| `fetch.preconnect(url, { dns, tcp, http, https })` | — | Starts DNS, TCP and TLS early: a TCP server counted 1 connection with no request sent | ✅[^lab] ✅[^1] ✅[^8] |
-| `bun --fetch-preconnect <url> script.ts` | — | Preconnect at startup: a TCP server counted one connection while the script sent no request, and none without the flag. Listed in `bun --help` as `Preconnect to a URL while code is loading`. The docs say it is not available on Windows; not run there: the lab has no Windows machine | ✅[^lab] ✅[^1] |
+| `fetch.preconnect(url, { dns, tcp, http, https })` | — | Starts DNS, TCP and TLS early: a TCP server counted 1 connection with no request sent. On Windows 11 it opened nothing: a counting server on 127.0.0.1 saw 0 connections for an `http:` URL (2 runs), where the same script in `oven/bun:1.4.5` (linux/amd64) saw 1; the docs name only the command-line flag as missing on Windows | ✅[^lab] ✅[^1] ✅[^8] ✅[^winlab] |
+| `bun --fetch-preconnect <url> script.ts` | — | Preconnect at startup: a TCP server counted one connection while the script sent no request, and none without the flag. Listed in `bun --help` as `Preconnect to a URL while code is loading`. The docs say it is not implemented on Windows: there the flag was accepted without a message and the server counted 0 connections (2 runs; 1 in the linux/amd64 container) | ✅[^lab] ✅[^1] ✅[^winlab] |
 | `BUN_CONFIG_MAX_HTTP_REQUESTS` | `256`, at most `65535` | Caps simultaneous `fetch` requests; extra ones wait in a queue. 300 parallel requests to a 300 ms handler peaked at 256 in flight by default (done in 0.68 s), 10 with `=10` (9.10 s), 300 with `=1000` or `=65535`; `=70000` fell back to 256 | ✅[^lab] ✅[^1] |
 
 ### Bun.listen and Bun.connect options
@@ -121,7 +121,7 @@ These APIs (application programming interfaces) as shipped in Bun 1.4.5 on Linux
 |---|---|---|---|
 | `Bun.dns.lookup(host, { family, socketType, port, backend })` | `family` `0`/`4`/`6`/`"IPv4"`/`"IPv6"`/`"any"` | Returns `[{ address, family, ttl }]`; `localhost` → `::1` (family 6) and `127.0.0.1` (family 4) | ✅[^lab] ✅[^9] |
 | `backend: "c-ares"` | default on Linux | Reads `/etc/resolv.conf` itself; on Linux the only backend that fills `ttl` (`260` vs `0`); it filled `ttl` on macOS too | ✅[^lab] ✅[^4] ✅[^9] |
-| `backend: "system"` / `"getaddrinfo"` (`"libc"`) | `system` default on macOS, Windows, Android | On Linux: same addresses, `ttl: 0`. On macOS 26.1 (2 runs) the default gave the same addresses, order and `ttl` values as `backend: "system"`, and other `ttl` values than `c-ares`, so `system` is the default there; unlike on Linux it filled `ttl` (49 s for the IPv6 and 38 s for the IPv4 addresses of `example.com`, `1` for `localhost`), while `getaddrinfo` and `libc` gave `0`. Windows and Android were not run: the lab has neither | ✅[^lab] ✅[^4] |
+| `backend: "system"` / `"getaddrinfo"` (`"libc"`) | `system` default on macOS, Windows, Android | On Linux: same addresses, `ttl: 0`. On macOS 26.1 (2 runs) the default gave the same addresses, order and `ttl` values as `backend: "system"`, and other `ttl` values than `c-ares`, so `system` is the default there; unlike on Linux it filled `ttl` (49 s for the IPv6 and 38 s for the IPv4 addresses of `example.com`, `1` for `localhost`), while `getaddrinfo` and `libc` gave `0`. On Windows 11 (2 runs) the default gave the same addresses in the same order as `system`, `getaddrinfo` and `libc`, all with `ttl: 0`, while `c-ares` worked too and filled `ttl` (249 s for the IPv6 and 24 s for the IPv4 addresses of `example.com`), and in one run listed the addresses in another order; so the default there is not c-ares, matching the docs' `system`. `localhost` gave `::1` and `127.0.0.1` with every backend. Android was not run | ✅[^lab] ✅[^4] ✅[^winlab] |
 | Failed lookup | — | `no-such-host.invalid` → `DNSException`, `code` `DNS_ENOTFOUND` | ✅[^lab] |
 | `Bun.dns.prefetch(host, port = 443)` | experimental | Resolves early: stats went to `cacheMisses: 1, size: 1` | ✅[^lab] ✅[^4] ✅[^9] |
 | `Bun.dns.getCacheStats()` | experimental | `cacheHitsCompleted`, `cacheHitsInflight`, `cacheMisses`, `size`, `errors`, `totalCount`; two `fetch` calls after the prefetch → `cacheHitsCompleted: 2, totalCount: 3`. A `fetch` that reused a kept-alive connection made no lookup and counted nothing; on macOS a prefetch, a `fetch` and a `Bun.connect` to `localhost` gave `cacheMisses: 1`, then two hits, as on Linux | ✅[^lab] ✅[^4] |
@@ -188,6 +188,7 @@ The `verbose: true` sample from the first note (trimmed; the local port is rando
 ## Takeaways
 - Set `proxy: false` and `redirect: "manual"` when you dial a pre-resolved IP address with a `Host` header and `tls.serverName`, as the docs advise. [rule-candidate]
 - Use `AbortSignal.timeout(ms)` for request deadlines; treat the `timeout` option as a coarse idle guard. [rule-candidate]
+- Do not count on `fetch.preconnect()` or `--fetch-preconnect` on Windows: in 1.4.5 neither opened a connection there.
 - Pass IP literals to `Bun.udpSocket().send()`; resolve names with `Bun.dns.lookup` first. [rule-candidate]
 - Check what `socket.write()` returns and keep the unwritten rest for `drain`; Bun does not buffer it for you. [rule-candidate]
 - Batch small TCP writes (one string, or `ArrayBufferSink`): every `write()` is a system call. [rule-candidate]
@@ -196,7 +197,7 @@ The `verbose: true` sample from the first note (trimmed; the local port is rando
 - Give `Bun.serve({ tls })` an array with `serverName` per entry when one process serves several host names, and put the default certificate first.
 
 ## Verification status
-- Verified: 242 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-25
+- Verified: 246 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - `linux/lab-setup.md` — the Bun 1.4.5 lab where every ✅[^lab] behaviour ran on 2026-11-24: the `oven/bun:1.4.5` image (arm64); `bunlab:1` (the same Bun plus OpenSSL 3.5.7, used for the test CA, client, revoked and wildcard certificates, the CRL and `openssl s_client`); `bunlab:2` (plus `strace` 6.13); `node:24.22.1-alpine` for the logging forward proxy; and a Docker bridge network between containers for the proxy, DNS, HTTP/2–HTTP/3 and multicast runs. The macOS DNS and socket-option runs (the last just after midnight, on 2026-11-25) used a Bun 1.4.5 binary cross-compiled with `bun build --compile --target=bun-darwin-arm64` and run as the full CLI (`BUN_BE_BUN=1`) with an isolated environment on macOS 26.1 (Apple M2), with the same scripts run in `oven/bun:1.4.5` for comparison; the binary was deleted afterwards. [^lab]
@@ -213,6 +214,7 @@ The `verbose: true` sample from the first note (trimmed; the local port is rando
 - [tcp(7)](https://man7.org/linux/man-pages/man7/tcp.7.html) — Linux man-pages project, living. Backs: `TCP_NODELAY` turning off Nagle's algorithm, `TCP_KEEPIDLE`/`TCP_KEEPINTVL`/`TCP_KEEPCNT`. [^11]
 - [RFC 3207: SMTP Service Extension for Secure SMTP over TLS](https://www.rfc-editor.org/rfc/rfc3207) — IETF, 2002. Backs: STARTTLS, switching a plain connection to TLS mid-stream. [^12]
 - [ip(7)](https://man7.org/linux/man-pages/man7/ip.7.html) — Linux man-pages project, living. Backs: `IP_ADD_MEMBERSHIP`/`IP_DROP_MEMBERSHIP`, `IP_MULTICAST_LOOP`, `IP_MULTICAST_TTL`, `IP_MULTICAST_IF`, broadcast needing `SO_BROADCAST`. [^13]
+- Windows lab, 2026-12-02 — an ASUS ROG Strix G512LI laptop (Intel Core i7-10750H, x64; 31.8 GB RAM; on AC power, power plan "Performance") running Windows 11 Pro build 26300 with Smart App Control on; Bun 1.4.5 (`1.4.5+a7733435c`) installed with Scoop 0.6.0, run from a non-elevated PowerShell 7.6 shell. The preconnect check ran a counting `Bun.listen` server and a child `bun -e` per case; the same scripts ran in `oven/bun:1.4.5` (linux/amd64) under Docker Desktop 29.9.2 on that machine. [^winlab]
 
 ## Related
 - `bun/http-and-networking/bun-serve.md` — the server side of `fetch`, Unix-socket servers, and the `http2`/`http3` server options.

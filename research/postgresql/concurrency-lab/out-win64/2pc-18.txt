@@ -1,0 +1,18 @@
+
+### preparedHoldsLocks [PostgreSQL 18]
+[0.003] admin NOTICE table "t" does not exist, skipping
+[0.032→0.033] admin SHOW max_prepared_transactions -> SHOW  [{"max_prepared_transactions":"5"}] (0.001s)
+[0.149] S1 connected pid=18172 db=postgres
+[0.149→0.149] S1 BEGIN -> BEGIN   (0.000s)
+[0.149→0.157] S1 UPDATE t SET v = 1 WHERE id = 1 -> UPDATE 1  (0.008s)
+[0.157→0.159] S1 PREPARE TRANSACTION 'tx1' -> PREPARE   (0.002s)
+[0.159→0.160] S1 S1 SELECT 1 (after PREPARE, session free again) -> SELECT 1 [{"?column?":1}] (0.001s)
+[0.165] -- S1 disconnected
+[0.267] S2 connected pid=8000 db=postgres
+[0.267→0.267] S2 SET lock_timeout = '500ms' -> SET   (0.000s)
+[0.267→0.775] S2 UPDATE t SET v = 2 WHERE id = 1 -> ERROR 55P03 canceling statement due to lock timeout (0.508s)
+[0.775→0.784] admin SELECT gid, owner, database FROM pg_prepared_xacts -> SELECT 1 [{"gid":"tx1","owner":"postgres","database":"postgres"}] (0.009s)
+[0.784→0.787] admin SELECT locktype, mode, granted, pid, virtualtransaction FROM pg_locks WHERE pid IS NULL ORDER BY locktype, mode -> SELECT 3 [{"locktype":"relation","mode":"RowExclusiveLock","granted":true,"pid":null,"virtualtransaction":"3/3"},{"locktype":"relation","mode":"RowExclusiveLock","granted":true,"pid":null,"virtualtransaction":"3/3"},{"locktype":"transactionid","mode":"ExclusiveLock","granted":true,"pid":null,"virtualtransaction":"3/3"}] (0.003s)
+[0.787→0.790] S2 COMMIT PREPARED 'tx1' -> COMMIT   (0.003s)
+[0.790→0.791] S2 UPDATE t SET v = 2 WHERE id = 1 -> UPDATE 1  (0.001s)
+[0.791→0.793] admin SELECT v FROM t WHERE id = 1 -> SELECT 1 [{"v":2}] (0.002s)

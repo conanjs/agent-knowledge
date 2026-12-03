@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: performance/code-review
 status: verified
-applies-to: ["Node.js 24 (API docs v24.22.3, read 2026-11-26; lab on Node.js 24.22.1 with V8 13.6.233.17 and libuv 1.52.1)", "libuv 1.x documentation (living)", "lab re-run 2026-11-27 on Node.js 22.23.4, 24.22.1 (macOS arm64, linux x64 emulated), 25.7.0 and Electron 43.7.7 (Node.js 24.21.0 API)", "and on Node.js 24.22.3 linux x64 with pointer compression (emulated)", "and one trial in Google Chrome 158.0.8127.89 (V8 15.8, headless page)"]
-last-verified: 2026-11-28
-last-updated: 2026-11-28
+applies-to: ["Node.js 24 (API docs v24.22.3, read 2026-11-26; lab on Node.js 24.22.1 with V8 13.6.233.17 and libuv 1.52.1)", "libuv 1.x documentation (living)", "lab re-run 2026-11-27 on Node.js 22.23.4, 24.22.1 (macOS arm64, linux x64 emulated), 25.7.0 and Electron 43.7.7 (Node.js 24.21.0 API)", "and on Node.js 24.22.3 linux x64 with pointer compression (emulated)", "and one trial in Google Chrome 158.0.8127.89 (V8 15.8, headless page)", "run of 2026-12-02 on Windows 11 x64 (Intel Core i7-10750H) with Node.js 22.23.4, 24.22.1 and 25.7.0"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [performance, code-review, nodejs, event-loop, libuv, thread-pool, buffers, worker-threads, async-hooks, source-maps]
 ranked-sources: true
 ---
@@ -258,13 +258,13 @@ received clone: 1048576 | received transfer: 1048576 | received 5-byte pooled Bu
 | E9 | Node.js 24.22.3, V8 13.6.233.17-node.63, libuv 1.52.1, linux x64 container emulated on arm64: the Node.js project's unofficial pointer-compression build | against E2: pointer compression on only (sandbox off), and a newer 24.22 patch |
 | E10 | Google Chrome 158.0.8127.89, V8 15.8.62.31, macOS 26.1 arm64, headless page | a browser: no Node.js API |
 
-| Script (claim) | E1 | E2 | E3 | E4 | E7 | E9 | E10 |
-|---|---|---|---|---|---|---|---|
-| `threadpool.mjs` (a read and a lookup wait behind 4 hashes with p = 4, not with p = 8) | same | same | same | same | same | same | cannot run |
-| `starve.mjs` (`nextTick` and `queueMicrotask` steps run before a 0 ms timer) | same | same | same | same | same | same | same (`queueMicrotask` trial only) |
-| `hooks.mjs` (`init` calls with and without `trackPromises`) | same | same | differs | same | same | same | cannot run |
-| `buffers.mjs` (pool block size, view retention, own copy) | same | same | differs | differs | same | same | cannot run |
-| `transfer.mjs` (clone, transfer, pooled `Buffer` backing) | same | same | differs | differs | same | same | cannot run |
+| Script (claim) | E1 | E2 | E3 | E4 | E7 | E9 | E10 | W (Windows x64: 24 · 22 · 25) |
+|---|---|---|---|---|---|---|---|---|
+| `threadpool.mjs` (a read and a lookup wait behind 4 hashes with p = 4, not with p = 8) | same | same | same | same | same | same | cannot run | same · same · same |
+| `starve.mjs` (`nextTick` and `queueMicrotask` steps run before a 0 ms timer) | same | same | same | same | same | same | same (`queueMicrotask` trial only) | same · same · same |
+| `hooks.mjs` (`init` calls with and without `trackPromises`) | same | same | differs | same | same | same | cannot run | same · as E3 · same |
+| `buffers.mjs` (pool block size, view retention, own copy) | same | same | differs | differs | same | same | cannot run | same · as E3 · as E4 |
+| `transfer.mjs` (clone, transfer, pooled `Buffer` backing) | same | same | differs | differs | same | same | cannot run | same · as E3 · as E4 |
 
 What differs:
 - `hooks.mjs`, E3: with `trackPromises: false` the hook got 0 `init` calls on E0 and 2003 on Node.js 22.23.4: the option is not honoured there. The default hook got 2004 on both. Side check, not a script: `node --help` on 22.23.4 lists `--experimental-async-context-frame` and no `--no-async-context-frame`; 24.22.1 and 25.7.0 list `--no-async-context-frame`.
@@ -294,6 +294,13 @@ received clone: 1048576 | received transfer: 1048576 | received 5-byte pooled Bu
 ```
 </details>
 
+**Windows x64 (2026-12-02).** The five scripts ran again on 2026-12-02 on Windows 11 x64 with the official Node.js 24.22.1, 22.23.4 and 25.7.0 zips (libuv 1.52.1, 1.51.0 and 1.51.0), on an Intel Core i7-10750H laptop with 12 logical CPUs and 31.8 GB, on AC power. Column W of the matrix gives 24.22.1 against the baseline, 22.23.4 against E3 and 25.7.0 against E4; method in [v8-compiler-pipeline-deep-dive.md](../../js-runtime/v8-compiler-pipeline-deep-dive.md) §6.5 ✅[^lab-windows]. None of the five scripts prints a time, and on each version each gave the output that the same version gave on macOS (E1, E3, E4):
+- `threadpool.mjs` ran 3 times with the pool unset and 3 times with `UV_THREADPOOL_SIZE=8` set in the process's environment (the doc's `sh -c` form does not exist in a Windows shell). With the pool unset, `fs.readFile` and `dns.lookup('localhost')` waited for a `pbkdf2` in every run; with 8 they did not.
+- `hooks.mjs`: 2004 and 0 on 24.22.1 and 25.7.0; 2003 with `trackPromises: false` on 22.23.4, as on E3.
+- The `Buffer` pool block was 65,536 bytes on 24.22.1 and 8,192 bytes on 22.23.4 and 25.7.0, as on E3 and E4.
+
+What `process.memoryUsage()` reports on Windows when buffers are freed is in [v8-memory-and-startup-deep-dive.md](../../js-runtime/v8-memory-and-startup-deep-dive.md) §6.5.
+
 **Calibration state (2026-11-26).** Each class of this catalog has one known-bad sample in round 3 of the review-agent calibration, and some of its "Not a problem when" rows have a trap sample. In that round (one run per arm) the agent with the skill filed all 96 planted problems of the thirteen domain catalogs under the right class id, and without the skill 86 of them. Results per catalog, and the limits of the round: [perf-reviewer-calibration.md](perf-reviewer-calibration.md) §6.5.
 
 ## Takeaways
@@ -302,13 +309,15 @@ received clone: 1048576 | received transfer: 1048576 | received 5-byte pooled Bu
 - A `Buffer` you keep or post is only as small as its backing `ArrayBuffer`: copy kept slices out, and transfer large buffers to workers. [rule-candidate]
 
 ## Verification status
-- Verified: 64 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-28
+- Verified: 65 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 - Re-run on 2026-11-28, after a restart of the lab machine: the five scripts were extracted from this doc and run again (screen unlocked; no script prints a time). Results re-run: 5 baseline results (E0, three runs each, `threadpool.mjs` unset and with 8), 30 cells on E1, E2, E3, E4, E7 and E9 (three runs on E1, E3, E4 and E7, one on E2 and E9), and in Chrome 158 (E10) the `queueMicrotask` trial alone (3 runs in default headless, 3 with `--disable-renderer-backgrounding`) and the four scripts that need Node.js APIs, which print nothing there: 40 results, all 40 matching the doc (the 5 differing cells differ as stated). Nothing in this doc changed except this bullet and the dates.
-- Matrix re-run on 2026-11-27: 5 scripts on 6 more builds, 30 script-and-build results (56 process runs, `threadpool.mjs` 6 times per build and 2 on E9): 25 same, 5 differ, 0 could not run. In Chrome 158 (E10): 4 scripts cannot run (Node.js APIs), 1 same (the `queueMicrotask` trial alone, which also gave the baseline line on E1). Not run: Windows; native x64 hardware (E2 and E9 are emulated, and both default to `--no-turbofan` there); a pointer-compression build on arm64 other than Chrome and Electron; Firefox and Safari themselves, and this doc's own scripts on their engines (an engine-neutral cross-check of the rules on SpiderMonkey and JavaScriptCore, run on 2026-11-28, is in `../../js-runtime/v8-rules-on-spidermonkey-and-javascriptcore-deep-dive.md`); V8 versions outside 12.4 to 15.8 (15.8 for one trial only); another CPU count or `UV_THREADPOOL_SIZE` than 8 CPUs with 4 and 8 threads.
+- Matrix re-run on 2026-11-27: 5 scripts on 6 more builds, 30 script-and-build results (56 process runs, `threadpool.mjs` 6 times per build and 2 on E9): 25 same, 5 differ, 0 could not run. In Chrome 158 (E10): 4 scripts cannot run (Node.js APIs), 1 same (the `queueMicrotask` trial alone, which also gave the baseline line on E1). Not run on 2026-11-28: Windows; native x64 hardware (E2 and E9 are emulated, and both default to `--no-turbofan` there) (Windows x64 run on 2026-12-02: Lookup notes and the bullet below); a pointer-compression build on arm64 other than Chrome and Electron; Firefox and Safari themselves, and this doc's own scripts on their engines (an engine-neutral cross-check of the rules on SpiderMonkey and JavaScriptCore, run on 2026-11-28, is in `../../js-runtime/v8-rules-on-spidermonkey-and-javascriptcore-deep-dive.md`); V8 versions outside 12.4 to 15.8 (15.8 for one trial only); another CPU count or `UV_THREADPOOL_SIZE` than 8 CPUs with 4 and 8 threads.
+- Windows x64, run of 2026-12-02 (tracker item T-53, Node.js part; Lookup notes): the five scripts on Windows 11 x64 with Node.js 22.23.4, 24.22.1 and 25.7.0, each once per version, `threadpool.mjs` 3 times unset and 3 times with 8. Column W: every cell gave the baseline's result on 24.22.1 and E3's or E4's on 22.23.4 and 25.7.0. No timing script, so no native Linux x64 run. Not run here: arm64 Windows.
 
 ## References
 - Lab runs on Node.js 24.22.1 (image `node:24.22.1-alpine`, V8 13.6.233.17, libuv 1.52.1, linux arm64, 8 CPUs, Apple M2 under Docker, `--network none`), 2026-11-26; scripts and exact output in Lookup notes. Rank 1. Backs: Lookup notes, lab runs 1–5 and corrections. [^lab]
 - Lab matrix: the five scripts re-run on 2026-11-27 in six environments (E0 above; Node.js 24.22.1 on macOS 26.1 arm64 and on linux x64 emulated; Node.js 22.23.4; Node.js 25.7.0; Electron 43.7.7 as Node with the Node.js 24.21.0 API), then E9 (Node.js 24.22.3, V8 13.6.233.17-node.63, linux x64 emulated, pointer compression on, sandbox off), 8 CPUs, then the `queueMicrotask` trial in E10 (Google Chrome 158.0.8127.89, V8 15.8.62.31, headless page, macOS arm64); table and differing output in Lookup notes. Rank 1 (primary measurement). Backs: Catalog, async-hook-per-resource and retained-buffer-view; Lookup notes. [^lab-matrix]
+- Lab, Windows x64, 2026-12-02: the five scripts on Windows 11 Pro 10.0.26300 x64 (ASUS ROG Strix G512LI, Intel Core i7-10750H, 31.8 GB, AC power, power plan "Performance") with the official Node.js 22.23.4, 24.22.1 and 25.7.0 `win-x64` zips (SHA-256 checked), called directly, as Windows copies of the scripts; method in `../../js-runtime/v8-compiler-pipeline-deep-dive.md` §6.5; outputs and run log kept with the lab, outside this repository. [^lab-windows]
 - [Command-line API: UV_THREADPOOL_SIZE, --enable-source-maps, --no-async-context-frame, --inspect](https://nodejs.org/docs/latest-v24.x/api/cli.html) — Node.js project, v24.22.3. Rank 1. Backs: Catalog, threadpool-saturation, async-hook-per-resource, source-maps-on-hot-stacks; Lookup notes. [^node-cli]
 - [Thread pool work scheduling](https://docs.libuv.org/en/v1.x/threadpool.html) — libuv project, v1.x, living. Rank 1. Backs: Catalog, threadpool-saturation; Lookup notes. [^libuv-tp]
 - [DNS: Implementation considerations](https://nodejs.org/docs/latest-v24.x/api/dns.html) — Node.js project, v24.22.3. Rank 1. Backs: Catalog, threadpool-saturation; Lookup notes, corrections. [^node-dns]

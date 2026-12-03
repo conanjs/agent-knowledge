@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "CPython 3.15.2 in the python:3.15.2-slim container (linux arm64), re-run of 2026-12-02", "Python 3.15 documentation and PEP 487 as served on 2026-12-01"]
-last-verified: 2026-12-02
-last-updated: 2026-12-02
+applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "CPython 3.15.2 in the python:3.15.2-slim container (linux arm64), re-run of 2026-12-02", "CPython 3.15.2 in a Linux x86-64 container (Intel Core i7-10750H), quiet pass of 2026-12-02, for the PY-C12 timings", "CPython 3.15.2 python.org build natively on Windows 11 x64 (same laptop), quiet pass of 2026-12-03, for the PY-C12 timings", "Python 3.15 documentation and PEP 487 as served on 2026-12-01"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [python, best-practices, classes, dataclasses, frozen, slots, hash, eq, property, classmethod, enum, strenum, init-subclass, abc, notimplemented, total-ordering, context-manager, namedtuple]
 derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -43,7 +43,7 @@ Practices `PY-C1` to `PY-C14`, run in CPython 3.15.2 on 2026-12-01; the script a
 | `PY-C9` | A metaclass written only to register or check subclasses | `__init_subclass__` (or a class decorator) | always | PEP 487 (Python Enhancement Proposal 487) added the hook to avoid custom metaclasses and their conflicts ✅[^pep487]; subclasses registered themselves while `type(Plugin)` stayed `type` ✅[^lab] |
 | `PY-C10` | A base class whose methods raise `NotImplementedError` only when called | `abc.ABC` with `@abstractmethod` when subclasses must implement; a `Protocol` when callers only need the shape | always | An ABC cannot be instantiated until every abstract method is overridden ✅[^abc]; `HalfStorage()` raised `TypeError` at creation ✅[^lab] |
 | `PY-C11` | `__add__` that raises `TypeError` for unknown types | Return `NotImplemented` so Python can try the other operand's reflected method | always | Returning `NotImplemented` is the documented signal, and for operands of different types the reflected method runs only when the left operand's method is missing or returns it, or first when the right operand's class is a subclass of the left's ✅[^datamodel]; `Meters(1) + Feet(10)` gave 4.048 through `Feet.__radd__` ✅[^lab]; a raising `__add__` blocked a `__radd__` that would have accepted the operand ✅[^rerun] |
-| `PY-C12` | `@functools.total_ordering` or `order=True` on objects compared in a hot loop or a large sort | Write the comparison methods the code uses, or sort with `key=` | hot path | The docs warn that `total_ordering` is slower ✅[^functools]; over three runs `>=` took 1.62–1.69 times as long, and comparisons through `dataclass(order=True)` 1.82–2.10 times ✅[^lab] |
+| `PY-C12` | `@functools.total_ordering` or `order=True` on objects compared in a hot loop or a large sort | Write the comparison methods the code uses, or sort with `key=` | hot path | The docs warn that `total_ordering` is slower ✅[^functools]; over three runs `>=` took 1.62–1.69 times as long, and comparisons through `dataclass(order=True)` 1.82–2.10 times ✅[^lab]; on an x86-64 laptop 1.54–1.64 and 2.00–2.14 times ✅[^quiet-x86], natively on Windows 1.59–1.64 and 1.75–1.82 times ✅[^quiet-win] |
 | `PY-C13` | Cleanup in `__del__`; resources released "when the object is collected" | Implement `__enter__`/`__exit__` (and `close()`) and use `with` | always | `__del__` may never run for objects alive at exit ✅[^datamodel]; a cycle's `__del__` ran only at `gc.collect()`, another only at exit ✅[^lab] |
 | `PY-C14` | A `NamedTuple` used where tuple behaviour is unwanted, or a dataclass where it is wanted | `NamedTuple` for records that should unpack, index and compare like tuples; a dataclass otherwise | always | Named tuples work wherever tuples do ✅[^collections]; `PointNT(1, 2) == (1, 2)` was `True`, `PointDC(1, 2) == (1, 2)` was `False` ✅[^lab] |
 
@@ -124,7 +124,7 @@ def from_fahrenheit(cls, f):
 ### `PY-C12` The cost of derived comparisons
 **Prefer:** write the operators the code uses when instances are compared in a hot loop; sort with `key=` (`python/best-practices/performance.md`)
 **Avoid:** assuming `@total_ordering` or `order=True` cost nothing
-**Why:** `total_ordering` fills in the missing methods at the cost of slower execution and longer stack traces ✅[^functools]. Measured per comparison over three runs: `>=` through `total_ordering` took 1.62–1.69 times as long as a written method, while the `<` control, the same hand-written method in both classes, showed no stable difference (0.95–1.00); `dataclass(order=True)` took 1.85–2.10 times as long for `>=` and 1.82–1.89 times for `<` ✅[^lab]; its generated methods compare the instances as tuples of their fields ✅[^dataclasses].
+**Why:** `total_ordering` fills in the missing methods at the cost of slower execution and longer stack traces ✅[^functools]. Measured per comparison over three runs: `>=` through `total_ordering` took 1.62–1.69 times as long as a written method, while the `<` control, the same hand-written method in both classes, showed no stable difference (0.95–1.00); `dataclass(order=True)` took 1.85–2.10 times as long for `>=` and 1.82–1.89 times for `<` ✅[^lab]. On an x86-64 laptop (Intel Core i7-10750H, Linux container, quiet pass) the same probe gave 1.54–1.64 for `total_ordering`'s `>=`, 0.99–1.04 for the `<` control, and 2.00–2.09 and 2.04–2.14 for `dataclass(order=True)` ✅[^quiet-x86]. Natively on Windows on that laptop it gave 1.59–1.64, 0.98–1.01, and 1.75–1.81 and 1.80–1.82 ✅[^quiet-win]; its generated methods compare the instances as tuples of their fields ✅[^dataclasses].
 **Exceptions:** outside hot paths, the convenience wins: `order=True` is the clearer choice.
 
 ### `PY-C13` Release resources with `with`, not `__del__`
@@ -146,10 +146,12 @@ def from_fahrenheit(cls, f):
 - Avoid `total_ordering` and `order=True` on types compared in hot loops; measure first.
 
 ## Verification status
-- Verified: 73 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 77 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`), macOS 26.1 arm64 (Apple M2), 2026-12-01; scripts `probe_classes.py` (comparison timings run three times, 1-minute load average 4.54 to 4.64) and `probe_frozen.py`, with their outputs, in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.3. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
+- Native quiet pass on Windows: CPython 3.15.2, the python.org default build (`python -I`), Windows 11 Pro 10.0.26300 x64 on the same laptop (Intel Core i7-10750H), 2026-12-03, with nothing else running; CPU affinity on 8 logical CPUs, each run started only when the Windows CPU use was below 15%; `probe_classes.py` run 3 times, timing lines in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.3, method in §2.2. Rank 1 (primary measurement). Backs: Catalog `PY-C12`, Lookup notes `PY-C12`. [^quiet-win]
+- Quiet pass on x86-64: CPython 3.15.2 default build (`python3 -I`) in the `python:3.15.2-slim` linux/amd64 container, `--network none`, pinned to 8 virtual CPUs, on Windows 11 x64 (Intel Core i7-10750H, Docker Desktop), 2026-12-02, with nothing else running (1-minute load average 0.57 to 0.62); `probe_classes.py` run 3 times, timing lines in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.3. Rank 1 (primary measurement). Backs: Catalog `PY-C12`, Lookup notes `PY-C12`. [^quiet-x86]
 - Review re-run: `probe_radd.py` from `python/best-practices/python-best-practices-lab-deep-dive.md` §4.3, run with `python -I` in the `python:3.15.2-slim` container (CPython 3.15.2, linux arm64, no network), 2026-12-02, printed the output recorded there: `PoliteMeters(1) + FeetAny(10) -> 4.048` and `RaisingMeters(1) + FeetAny(10) -> TypeError: only RaisingMeters`. The same script with an added `class Sub(RaisingMeters)` that defines its own `__radd__` gave, for `RaisingMeters(1) + Sub(2)`, the value returned by `Sub.__radd__`. Rank 1 (primary measurement). Backs: Catalog `PY-C11`; Lookup notes `PY-C11`. [^rerun]
 - [dataclasses — Data Classes](https://docs.python.org/3/library/dataclasses.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-C2`, `PY-C4`; Lookup notes `PY-C2` (`frozen`), `PY-C4`, `PY-C12` (`order=True`). [^dataclasses]
 - [copy — Shallow and deep copy operations](https://docs.python.org/3/library/copy.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-C2` (`copy.replace`, 3.13). [^copy]

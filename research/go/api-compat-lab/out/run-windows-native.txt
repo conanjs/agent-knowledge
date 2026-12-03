@@ -1,0 +1,134 @@
+# Microsoft Windows 10.0.26300 X64, native, Smart App Control off; pwsh 7.6.9
+start 2026-12-02T18:29:06Z
+== versions
+go version go1.27.4 windows/amd64
+staticcheck.exe 2026.2.2 (0.8.2)
+	path	golang.org/x/exp/cmd/apidiff
+	mod	golang.org/x/exp	v0.0.0-20261201173642-769317750722	h1:VosQxzHsylmMUdAOvSmy86vLnKp0f828pM1YXo1mpy4=
+
+== SA1019, one module: package lib and package lib/internalcaller
+internalcaller\caller.go:7:33: example.com/lib.Old is deprecated: use New, which takes the name to greet.  (SA1019)
+exit=1
+
+== SA1019, second module through a replace directive: importer
+main.go:11:14: example.com/lib.Old is deprecated: use New, which takes the name to greet.  (SA1019)
+exit=1
+
+== SA1019, both modules in one go.work: importer
+main.go:11:14: example.com/lib.Old is deprecated: use New, which takes the name to greet.  (SA1019)
+exit=1
+
+== go vet, second module through a replace directive: importer (vet has no deprecation check)
+exit=0
+
+== apidiff: old export data written from apidiff/old, compared with apidiff/new
+-- ifacemethod (all changes)
+Incompatible changes:
+- Store.Put: added
+exit=0
+-- ifacemethod (-incompatible)
+- Store.Put: added
+exit=0
+-- addparam (all changes)
+Incompatible changes:
+- Fetch: changed from func(string) ([]byte, error) to func(context.Context, string) ([]byte, error)
+exit=0
+-- addparam (-incompatible)
+- Fetch: changed from func(string) ([]byte, error) to func(context.Context, string) ([]byte, error)
+exit=0
+-- variadic (all changes)
+Incompatible changes:
+- Dial: changed from func(string) error to func(string, ...Option) error
+Compatible changes:
+- Option: added
+exit=0
+-- variadic (-incompatible)
+- Dial: changed from func(string) error to func(string, ...Option) error
+exit=0
+-- removefunc (all changes)
+Incompatible changes:
+- Legacy: removed
+exit=0
+-- removefunc (-incompatible)
+- Legacy: removed
+exit=0
+-- structfield (all changes)
+Compatible changes:
+- Config.Timeout: added
+exit=0
+-- structfield (-incompatible)
+exit=0
+-- nocompare (all changes)
+Incompatible changes:
+- Point: old is comparable, new is not
+Compatible changes:
+- Point.Tags: added
+exit=0
+-- nocompare (-incompatible)
+- Point: old is comparable, new is not
+exit=0
+-- addmethod (all changes)
+Compatible changes:
+- Client.Close: added
+exit=0
+-- addmethod (-incompatible)
+exit=0
+-- deprecated (all changes)
+Compatible changes:
+- New: added
+exit=0
+-- deprecated (-incompatible)
+exit=0
+
+== compile check: a client module built against apidiff/old, then apidiff/new
+-- old ifacemethod
+exit=0
+-- old addparam
+exit=0
+-- old variadic
+exit=0
+-- old removefunc
+exit=0
+-- old structfield
+exit=0
+-- old nocompare
+exit=0
+-- old addmethod
+exit=0
+-- old deprecated
+exit=0
+-- new ifacemethod
+# example.com/client/ifacemethod
+ifacemethod\use.go:11:27: cannot use mem{} (value of struct type mem) as "example.com/api/ifacemethod".Store value in variable declaration: mem does not implement "example.com/api/ifacemethod".Store (missing method Put)
+exit=1
+-- new addparam
+# example.com/client/addparam
+addparam\use.go:7:53: not enough arguments in call to addparam.Fetch
+	have (string)
+	want (context.Context, string)
+exit=1
+-- new variadic
+# example.com/client/variadic
+variadic\use.go:10:28: cannot use variadic.Dial (value of type func(addr string, opts ..."example.com/api/variadic".Option) error) as func(string) error value in variable declaration
+exit=1
+-- new removefunc
+# example.com/client/removefunc
+removefunc\use.go:7:36: undefined: removefunc.Legacy
+exit=1
+-- new structfield
+# example.com/client/structfield
+structfield\use.go:10:47: too few values in struct literal of type "example.com/api/structfield".Config
+exit=1
+-- new nocompare
+# example.com/client/nocompare
+nocompare\use.go:7:47: invalid operation: a == b (struct containing []string cannot be compared)
+exit=1
+-- new addmethod
+exit=0
+-- new deprecated
+exit=0
+
+== SA1019 in the client module against apidiff/new (the deprecated case)
+deprecated\use.go:7:33: example.com/api/deprecated.Old is deprecated: use New.  (SA1019)
+exit=1
+end 2026-12-02T18:29:17Z

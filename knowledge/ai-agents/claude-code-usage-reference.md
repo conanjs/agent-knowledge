@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: ai-agents
 status: verified
-applies-to: ["Claude Code 2.1.278–2.1.308 (local tests)", "Claude Code docs read 2026-10-30 (features up to v2.1.307)", "Claude Code 2.1.318 (local test 2026-11-09)", "Claude Code 2.1.319 (transcripts and docs read 2026-11-10)"]
-last-verified: 2026-11-22
-last-updated: 2026-11-22
+applies-to: ["Claude Code 2.1.278–2.1.308 (local tests)", "Claude Code docs read 2026-10-30 (features up to v2.1.307)", "Claude Code 2.1.318 (local test 2026-11-09)", "Claude Code 2.1.319 (transcripts and docs read 2026-11-10)", "Claude Code desktop app on Windows 11 (local test 2026-12-02)"]
+last-verified: 2026-12-02
+last-updated: 2026-12-02
 tags: [claude-code, tokens, usage, cost, prompt-caching, compaction, opentelemetry, subagents, agent-teams, workflows]
 ---
 
@@ -165,6 +165,7 @@ Claude Code's own usage reporting, context and cache controls, and multi-agent o
 - The transcript format is not documented and changes between versions; read token totals from `cost-state`, `/usage` or OpenTelemetry when they must match Claude Code, and use the transcript for per-request detail (see `measure-agent-tokens.md`).
 - On subscriptions, `rate_limits` in the status line appears only after the first response, and each window can be absent ✅[^3].
 - The Claude desktop app (Code tab, Claude Code 2.1.308) does not run the `statusLine` command: in a new desktop session started with `statusLine` already in `~/.claude/settings.json`, the command never ran, while the `Stop` hook in the same file did. So status-line data, `rate_limits` included, comes only from a terminal session; in the desktop app, `/usage` shows the plan limits ✅[^16].
+- **On Windows, a Git Bash that is installed but cannot start fails every shell-form hook, and Claude Code still picks it.** On Windows 11 Pro 10.0.26300 with Smart App Control on (`VerifiedAndReputablePolicyState` = 1), Code Integrity blocked `Git\usr\bin\bash.exe` from loading the unsigned `msys-2.0.dll` (events 3033 and 3077); `bash.exe` exited with 0xC0E90002, `git` itself kept working, and Claude Code's Bash tool exited with code 2 and printed nothing. A `PostToolUse` hook showed "blocking error … No stderr output" after every edit, and a `Stop` hook did the same after every reply, so each reply set off the next one. Setting `"shell": "powershell"` on each hook avoids Git Bash: through `powershell.exe` and `pwsh` with `-NoProfile -Command`, the hook's JSON on stdin reached `node`, and `"$HOME/…"` expanded to the user's home. The status line has no `shell` field, so it still goes through the blocked Git Bash ✅[^23].
 
 ## Takeaways
 - For a team dashboard, use OpenTelemetry (`claude_code.token.usage`, `claude_code.api_request`); for one session, `/usage`; for a script, `--output-format json` with `--max-budget-usd`.
@@ -175,7 +176,7 @@ Claude Code's own usage reporting, context and cache controls, and multi-agent o
 - _Not cited by any rule yet._
 
 ## Verification status
-- Verified: 103 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-22
+- Verified: 104 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - [Manage costs effectively](https://code.claude.com/docs/en/costs) — Anthropic, living. Backs: `/usage`, `/insights`, levers, background usage, agent team costs, `modelPricing`. [^1]
@@ -202,6 +203,7 @@ Claude Code's own usage reporting, context and cache controls, and multi-agent o
 - [Model configuration](https://code.claude.com/docs/en/model-config) and [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching) — Anthropic, living, read 2026-11-10 (the model-config page partly through a summary), with the `compact_boundary` lines of `~/.claude/projects/*/*.jsonl` and the time of the reply before each, Claude Code 2.1.308–2.1.319 — local check, 2026-11-10. Backs: the default point of about 967K for native 1M-token models, `/autocompact` per model and `auto`, the cap at the model's window, the variable's precedence, idle compaction on the 1-hour cache, and the two kinds seen in the transcripts. [^20]
 - [Manage Claude's memory](https://code.claude.com/docs/en/memory) — Anthropic, living, read 2026-11-09, re-read 2026-11-19. Backs: external imports in a project need a one-time approval and stay disabled if declined; user-scope memory files load without it; `claudeMdExcludes` skips files by absolute path or glob; block-level HTML comments are stripped. [^19]
 - Local check, 2026-11-22, Claude Code 2.1.330 in the desktop app: a nested-subagent test (three levels, each answered); the `WebSearch` tool's own schema, which lists `allowed_domains` and `blocked_domains`; agents linked into `~/.claude/agents/` mid-session (not found at once, announced about 7 minutes later); and a subagent's refused write of `report.md`. [^22]
+- Local check, 2026-12-02, Claude Code in the desktop app on Windows 11 Pro 10.0.26300, Node.js 24.22.1, Git for Windows 2.56.0.windows.3: the Code Integrity log (`Microsoft-Windows-CodeIntegrity/Operational`), the `CI\Policy` registry value, Authenticode status of the two `bash.exe` files (`Git\bin` signed, `Git\usr\bin` not signed), the hook errors seen in the session, and Node `spawnSync` of `powershell.exe` and `pwsh.exe` with a hook command and JSON on stdin. Docs: [Hooks reference](https://code.claude.com/docs/en/hooks) (`shell` field) and [Customize your status line](https://code.claude.com/docs/en/statusline) ("Windows configuration"), read the same day. [^23]
 
 ## Related
 - `ai-agents/agent-token-accounting.md`
