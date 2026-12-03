@@ -23,6 +23,9 @@ NestJS 12, the Node.js server-side framework, written from the official document
 | [fundamentals/](fundamentals/index.md) | Modules and dependency injection, injection scopes and their cost, lifecycle hooks and shutdown |
 | [request-pipeline/](request-pipeline/index.md) | The order of middleware, guards, interceptors, pipes and filters; validation and error responses |
 | [concurrency/](concurrency/index.md) | Synchronization deep dive; the concurrency model, request context, transactions and unit of work, concurrency guards, scheduled jobs on replicas |
+| [data/](data/index.md) | Data integrations and caching: the six ORM integrations side by side, the TypeORM module, `@nestjs/cache-manager` |
+| [security-and-observability/](security-and-observability/index.md) | Authentication and authorization, security headers, CORS, CSRF, rate limiting, resilience, health checks, tracing |
+| [testing-apis-and-tooling/](testing-apis-and-tooling/index.md) | Unit and e2e testing with Jest or Vitest, OpenAPI, GraphQL, WebSockets, MCP and AI modules, CLI, Devtools, deployment, migrating |
 
 ## References
 - [NestJS documentation](https://docs.nestjs.com/) — NestJS, living. Backs: topic scope.
