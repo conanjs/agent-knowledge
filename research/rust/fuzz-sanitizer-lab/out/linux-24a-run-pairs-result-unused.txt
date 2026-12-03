@@ -1,0 +1,46 @@
+$ cargo +nightly-2026-12-02 fuzz run --target-dir /work/fuzz-target pairs -- -max_total_time=60 -seed=1
+   Compiling fuzzlab v0.1.0 (/lab/fuzzlab)
+   Compiling fuzzlab-fuzz v0.0.0 (/lab/fuzzlab/fuzz)
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 1.24s
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.12s
+     Running `/work/fuzz-target/x86_64-unknown-linux-gnu/release/pairs -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/pairs/ -max_total_time=60 -seed=1 /lab/fuzzlab/fuzz/corpus/pairs`
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (356 inline 8-bit counters): 356 [0x5eba47a541f0, 0x5eba47a54354), 
+INFO: Loaded 1 PC tables (356 PCs): 356 [0x5eba47a54358,0x5eba47a55998), 
+INFO:        0 files found in /lab/fuzzlab/fuzz/corpus/pairs
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: A corpus is not provided, starting from an empty corpus
+#2	INITED cov: 14 ft: 15 corp: 1/1b exec/s: 0 rss: 33Mb
+#262144	pulse  cov: 14 ft: 15 corp: 1/1b lim: 2611 exec/s: 87381 rss: 59Mb
+#524288	pulse  cov: 14 ft: 15 corp: 1/1b lim: 4096 exec/s: 87381 rss: 79Mb
+#1048576	pulse  cov: 14 ft: 15 corp: 1/1b lim: 4096 exec/s: 104857 rss: 118Mb
+#2097152	pulse  cov: 14 ft: 15 corp: 1/1b lim: 4096 exec/s: 110376 rss: 197Mb
+#4194304	pulse  cov: 14 ft: 15 corp: 1/1b lim: 4096 exec/s: 102300 rss: 354Mb
+#6252962	DONE   cov: 14 ft: 15 corp: 1/1b lim: 4096 exec/s: 102507 rss: 508Mb
+Done 6252962 runs in 61 second(s)
+exit=0
+total 0
+=== same target with --sanitizer none
+$ cargo +nightly-2026-12-02 fuzz run --target-dir /work/fuzz-target --sanitizer none pairs -- -runs=200000 -seed=1
+   Compiling arbitrary v1.5.0
+   Compiling fuzzlab v0.1.0 (/lab/fuzzlab)
+   Compiling libfuzzer-sys v0.4.13
+   Compiling fuzzlab-fuzz v0.0.0 (/lab/fuzzlab/fuzz)
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 24.43s
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.12s
+     Running `/work/fuzz-target/x86_64-unknown-linux-gnu/release/pairs -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/pairs/ -runs=200000 -seed=1 /lab/fuzzlab/fuzz/corpus/pairs`
+WARNING: Failed to find function "__sanitizer_acquire_crash_state".
+WARNING: Failed to find function "__sanitizer_print_stack_trace".
+WARNING: Failed to find function "__sanitizer_set_death_callback".
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (172 inline 8-bit counters): 172 [0x56b193f8a168, 0x56b193f8a214), 
+INFO: Loaded 1 PC tables (172 PCs): 172 [0x56b193f8a218,0x56b193f8acd8), 
+INFO:        0 files found in /lab/fuzzlab/fuzz/corpus/pairs
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: A corpus is not provided, starting from an empty corpus
+#2	INITED cov: 6 ft: 7 corp: 1/1b exec/s: 0 rss: 27Mb
+#200000	DONE   cov: 6 ft: 7 corp: 1/1b lim: 1990 exec/s: 0 rss: 27Mb
+Done 200000 runs in 0 second(s)
+exit=0

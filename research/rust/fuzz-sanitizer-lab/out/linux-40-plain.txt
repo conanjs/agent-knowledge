@@ -1,0 +1,18 @@
+$ cargo +nightly-2026-12-02 run -q --bin heap_oob
+v[4] = 30
+exit=0
+$ cargo +nightly-2026-12-02 run -q --release --bin heap_oob
+v[4] = 32
+exit=0
+$ cargo +nightly-2026-12-02 run -q --bin use_after_free
+value after free = 24068347265
+exit=0
+$ cargo +nightly-2026-12-02 run -q --release --bin use_after_free
+value after free = 26879100048
+exit=0
+$ cargo +nightly-2026-12-02 run -q --bin data_race
+racy counter = 18557 (expected 20000)
+exit=0
+$ cargo +nightly-2026-12-02 run -q --release --bin data_race
+racy counter = 20000 (expected 20000)
+exit=0

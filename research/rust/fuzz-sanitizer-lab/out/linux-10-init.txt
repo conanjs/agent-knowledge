@@ -1,0 +1,49 @@
+$ cargo +nightly-2026-12-02 fuzz init -t decode
+exit=0
+$ cargo +nightly-2026-12-02 fuzz add header
+exit=0
+$ cargo +nightly-2026-12-02 fuzz list
+decode
+header
+exit=0
+fuzz/.gitignore
+fuzz/Cargo.toml
+fuzz/fuzz_targets/decode.rs
+fuzz/fuzz_targets/header.rs
+--- fuzz/Cargo.toml
+[package]
+name = "fuzzlab-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+
+[dependencies.fuzzlab]
+path = ".."
+
+[[bin]]
+name = "decode"
+path = "fuzz_targets/decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "header"
+path = "fuzz_targets/header.rs"
+test = false
+doc = false
+bench = false
+--- fuzz/fuzz_targets/decode.rs
+#![no_main]
+
+use libfuzzer_sys::fuzz_target;
+
+fuzz_target!(|data: &[u8]| {
+    // fuzzed code goes here
+});

@@ -1,0 +1,37 @@
+$ docker image inspect rust:1.100.1 (on the Windows host)
+RepoDigests: ["rust@sha256:a3bc561ec852be20425a44271bb91b77669b42e6a46e6798b3e1d4d7f4666674"]  Os/Arch: linux/amd64
+Docker server 29.9.2
+$ uname -r; nproc; . /etc/os-release
+6.18.58.1-microsoft-standard-WSL2
+12
+Debian GNU/Linux 13 (trixie)
+$ rustc +1.100.1 -Vv
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+$ rustc +nightly-2026-12-02 -Vv
+rustc 1.102.0-nightly (852931e6d 2026-12-01)
+binary: rustc
+commit-hash: 852931e6d0b2fc1b2f3f353f1f004b77cc02409f
+commit-date: 2026-12-01
+host: x86_64-unknown-linux-gnu
+release: 1.102.0-nightly
+LLVM version: 23.1.6
+$ cargo fuzz --version
+cargo-fuzz 0.13.2
+$ cargo +nightly-2026-12-02 miri --version
+miri 0.1.0 (852931e6d0 2026-12-01)
+$ rustup component list --installed --toolchain nightly-2026-12-02
+cargo-x86_64-unknown-linux-gnu
+llvm-tools-x86_64-unknown-linux-gnu
+miri-x86_64-unknown-linux-gnu
+rust-src
+rust-std-x86_64-unknown-linux-gnu
+rustc-x86_64-unknown-linux-gnu
+$ which llvm-symbolizer addr2line
+/usr/bin/addr2line
+gcc-ld llc llubi llvm-ar llvm-as llvm-cov llvm-dis llvm-link llvm-nm llvm-objcopy llvm-objdump llvm-profdata llvm-readobj llvm-size llvm-strip opt rust-lld rust-objcopy wasm-component-ld 

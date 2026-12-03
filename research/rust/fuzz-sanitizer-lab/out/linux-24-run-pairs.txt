@@ -1,0 +1,160 @@
+$ cargo +nightly-2026-12-02 fuzz run --target-dir /work/fuzz-target pairs -- -max_total_time=60 -seed=1
+   Compiling fuzzlab-fuzz v0.0.0 (/lab/fuzzlab/fuzz)
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.97s
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.15s
+     Running `/work/fuzz-target/x86_64-unknown-linux-gnu/release/pairs -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/pairs/ -max_total_time=60 -seed=1 /lab/fuzzlab/fuzz/corpus/pairs`
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (382 inline 8-bit counters): 382 [0x5e1b653de9b0, 0x5e1b653deb2e), 
+INFO: Loaded 1 PC tables (382 PCs): 382 [0x5e1b653deb30,0x5e1b653e0310), 
+INFO:        0 files found in /lab/fuzzlab/fuzz/corpus/pairs
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: A corpus is not provided, starting from an empty corpus
+=================================================================
+==6722==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6da2833e0071 at pc 0x5e1b65263e7f bp 0x7fffcd9fc2d0 sp 0x7fffcd9fc2c8
+READ of size 2 at 0x6da2833e0071 thread T0
+    #0 0x5e1b65263e7e in pairs::_::__libfuzzer_sys_run /lab/fuzzlab/src/lib.rs:109
+    #1 0x5e1b65263e7e in __libfuzzer_sys_run /lab/fuzzlab/fuzz/fuzz_targets/pairs.rs:7
+    #2 0x5e1b65265932 in rust_fuzzer_test_input /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/src/lib.rs:276
+    #3 0x5e1b652667f4 in std::panicking::catch_unwind::do_call::<libfuzzer_sys::test_input_wrap::{closure#0}, i32> /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/src/lib.rs:62
+    #4 0x5e1b652667f4 in do_call<libfuzzer_sys::test_input_wrap::{closure_env#0}, i32> /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panicking.rs:573
+    #5 0x5e1b652675d8 in __rust_try libfuzzer_sys.71ce6cc0db743090-cgu.0:?
+    #6 0x5e1b65265eed in LLVMFuzzerTestOneInput /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panicking.rs:541
+    #7 0x5e1b65265eed in catch_unwind<libfuzzer_sys::test_input_wrap::{closure_env#0}, i32> /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panic.rs:359
+    #8 0x5e1b65265eed in test_input_wrap /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/src/lib.rs:60
+    #9 0x5e1b6527ed33 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const*, unsigned long) /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerLoop.cpp:619
+    #10 0x5e1b652986a2 in fuzzer::Fuzzer::RunOne(unsigned char const*, unsigned long, bool, fuzzer::InputInfo*, bool, bool*) /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerLoop.cpp:516
+    #11 0x5e1b6529f90a in fuzzer::Fuzzer::ReadAndExecuteSeedCorpora(std::vector<fuzzer::SizedFile, std::allocator<fuzzer::SizedFile> >&) /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerLoop.cpp:817 (discriminator 2)
+    #12 0x5e1b652a084b in fuzzer::Fuzzer::Loop(std::vector<fuzzer::SizedFile, std::allocator<fuzzer::SizedFile> >&) /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerLoop.cpp:872
+    #13 0x5e1b652d7a92 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerDriver.cpp:923
+    #14 0x5e1b6537e13d in main /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerMain.cpp:20
+    #15 0x718284118ca7 in __libc_init_first ??:?
+    #16 0x718284118d64 in __libc_start_main ??:?
+    #17 0x5e1b6519d820 in _start ??:?
+
+0x6da2833e0071 is located 0 bytes after 1-byte region [0x6da2833e0070,0x6da2833e0071)
+allocated by thread T0 here:
+    #0 0x5e1b65234834 in malloc ??:?
+    #1 0x7182844b5bab in operator new(unsigned long) ??:?
+    #2 0x5e1b652986a2 in fuzzer::Fuzzer::RunOne(unsigned char const*, unsigned long, bool, fuzzer::InputInfo*, bool, bool*) /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerLoop.cpp:516
+    #3 0x5e1b6529f90a in fuzzer::Fuzzer::ReadAndExecuteSeedCorpora(std::vector<fuzzer::SizedFile, std::allocator<fuzzer::SizedFile> >&) /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerLoop.cpp:817 (discriminator 2)
+    #4 0x5e1b652a084b in fuzzer::Fuzzer::Loop(std::vector<fuzzer::SizedFile, std::allocator<fuzzer::SizedFile> >&) /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerLoop.cpp:872
+    #5 0x5e1b652d7a92 in fuzzer::FuzzerDriver(int*, char***, int (*)(unsigned char const*, unsigned long)) /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerDriver.cpp:923
+    #6 0x5e1b6537e13d in main /usr/local/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libfuzzer-sys-0.4.13/libfuzzer/FuzzerMain.cpp:20
+    #7 0x718284118ca7 in __libc_init_first ??:?
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow /lab/fuzzlab/src/lib.rs:109 in sum_pairs
+Shadow bytes around the buggy address:
+  0x6da2833dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x6da2833dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x6da2833dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x6da2833dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x6da2833dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x6da2833e0000: fa fa 00 00 fa fa fd fa fa fa 01 fa fa fa[01]fa
+  0x6da2833e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x6da2833e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x6da2833e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x6da2833e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x6da2833e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==6722==ABORTING
+MS: 0 ; base unit: 0000000000000000000000000000000000000000
+0xa,
+\012
+artifact_prefix='/lab/fuzzlab/fuzz/artifacts/pairs/'; Test unit written to /lab/fuzzlab/fuzz/artifacts/pairs/crash-adc83b19e793491b1c6ea0fd8b46cd9f32e592fc
+Base64: Cg==
+
+────────────────────────────────────────────────────────────────────────────────
+
+Failing input:
+
+	fuzz/artifacts/pairs/crash-adc83b19e793491b1c6ea0fd8b46cd9f32e592fc
+
+Output of `std::fmt::Debug`:
+
+	[10]
+
+Reproduce with:
+
+	cargo fuzz run --target-dir=/work/fuzz-target pairs fuzz/artifacts/pairs/crash-adc83b19e793491b1c6ea0fd8b46cd9f32e592fc
+
+Minimize test case with:
+
+	cargo fuzz tmin --target-dir=/work/fuzz-target pairs fuzz/artifacts/pairs/crash-adc83b19e793491b1c6ea0fd8b46cd9f32e592fc
+
+────────────────────────────────────────────────────────────────────────────────
+
+Error: Fuzz target exited with exit status: 1
+exit=1
+total 0
+-rw-r--r-- 1 root root 1 Dec  3 03:10 crash-adc83b19e793491b1c6ea0fd8b46cd9f32e592fc
+=== same target with --sanitizer none
+$ cargo +nightly-2026-12-02 fuzz run --target-dir /work/fuzz-target --sanitizer none pairs -- -runs=200000 -seed=1
+   Compiling fuzzlab-fuzz v0.0.0 (/lab/fuzzlab/fuzz)
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.95s
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.32s
+     Running `/work/fuzz-target/x86_64-unknown-linux-gnu/release/pairs -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/pairs/ -runs=200000 -seed=1 /lab/fuzzlab/fuzz/corpus/pairs`
+WARNING: Failed to find function "__sanitizer_acquire_crash_state".
+WARNING: Failed to find function "__sanitizer_print_stack_trace".
+WARNING: Failed to find function "__sanitizer_set_death_callback".
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (180 inline 8-bit counters): 180 [0x59934630c3e8, 0x59934630c49c), 
+INFO: Loaded 1 PC tables (180 PCs): 180 [0x59934630c4a0,0x59934630cfe0), 
+INFO:        0 files found in /lab/fuzzlab/fuzz/corpus/pairs
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: A corpus is not provided, starting from an empty corpus
+#2	INITED cov: 9 ft: 10 corp: 1/1b exec/s: 0 rss: 27Mb
+#9	NEW    cov: 10 ft: 11 corp: 2/4b lim: 4 exec/s: 0 rss: 27Mb L: 3/3 MS: 2 CrossOver-InsertByte-
+#216	NEW    cov: 10 ft: 12 corp: 3/9b lim: 6 exec/s: 0 rss: 27Mb L: 5/5 MS: 2 InsertByte-InsertByte-
+#439	NEW    cov: 10 ft: 13 corp: 4/17b lim: 8 exec/s: 0 rss: 27Mb L: 8/8 MS: 3 InsertRepeatedBytes-ChangeByte-InsertRepeatedBytes-
+#454	REDUCE cov: 10 ft: 13 corp: 4/16b lim: 8 exec/s: 0 rss: 27Mb L: 7/7 MS: 5 CrossOver-ShuffleBytes-ChangeBit-InsertRepeatedBytes-CopyPart-
+#763	NEW    cov: 10 ft: 14 corp: 5/25b lim: 11 exec/s: 0 rss: 27Mb L: 9/9 MS: 4 CrossOver-EraseBytes-ChangeBinInt-CopyPart-
+#1381	NEW    cov: 11 ft: 15 corp: 6/41b lim: 17 exec/s: 0 rss: 27Mb L: 16/16 MS: 3 ShuffleBytes-CopyPart-InsertRepeatedBytes-
+#1383	NEW    cov: 12 ft: 16 corp: 7/58b lim: 17 exec/s: 0 rss: 27Mb L: 17/17 MS: 2 ShuffleBytes-InsertByte-
+#3007	NEW    cov: 13 ft: 17 corp: 8/90b lim: 33 exec/s: 0 rss: 27Mb L: 32/32 MS: 4 InsertByte-ChangeBit-InsertRepeatedBytes-CrossOver-
+#3596	REDUCE cov: 13 ft: 17 corp: 8/89b lim: 38 exec/s: 0 rss: 27Mb L: 31/31 MS: 4 CMP-ChangeBit-EraseBytes-CMP- DE: "\000\000"-"\377\377\377\377\377\377\377\017"-
+#3772	REDUCE cov: 13 ft: 17 corp: 8/88b lim: 38 exec/s: 0 rss: 27Mb L: 15/31 MS: 1 EraseBytes-
+#4810	REDUCE cov: 13 ft: 18 corp: 9/136b lim: 48 exec/s: 0 rss: 27Mb L: 48/48 MS: 3 InsertRepeatedBytes-ChangeBit-CopyPart-
+#4879	REDUCE cov: 13 ft: 18 corp: 9/135b lim: 48 exec/s: 0 rss: 27Mb L: 47/47 MS: 4 EraseBytes-PersAutoDict-CMP-InsertRepeatedBytes- DE: "\377\377\377\377\377\377\377\017"-"\001\000\000\000\000\000\000\033"-
+#6404	REDUCE cov: 13 ft: 19 corp: 10/198b lim: 63 exec/s: 0 rss: 27Mb L: 63/63 MS: 5 InsertByte-CrossOver-InsertRepeatedBytes-InsertByte-CopyPart-
+#8174	REDUCE cov: 13 ft: 20 corp: 11/277b lim: 80 exec/s: 0 rss: 27Mb L: 79/79 MS: 5 ChangeBinInt-CMP-PersAutoDict-ShuffleBytes-InsertRepeatedBytes- DE: "\002\000"-"\001\000\000\000\000\000\000\033"-
+#15214	NEW    cov: 13 ft: 21 corp: 12/422b lim: 149 exec/s: 0 rss: 27Mb L: 145/145 MS: 5 InsertRepeatedBytes-EraseBytes-CMP-InsertRepeatedBytes-InsertRepeatedBytes- DE: "\000\000"-
+#21009	REDUCE cov: 13 ft: 21 corp: 12/420b lim: 205 exec/s: 0 rss: 27Mb L: 143/143 MS: 5 ChangeBit-ChangeBit-InsertRepeatedBytes-InsertRepeatedBytes-EraseBytes-
+#28511	REDUCE cov: 13 ft: 22 corp: 13/691b lim: 277 exec/s: 0 rss: 27Mb L: 271/271 MS: 2 ShuffleBytes-CrossOver-
+#56081	NEW    cov: 13 ft: 23 corp: 14/1230b lim: 544 exec/s: 0 rss: 27Mb L: 539/539 MS: 5 CrossOver-EraseBytes-InsertRepeatedBytes-ChangeBinInt-CopyPart-
+#58571	REDUCE cov: 13 ft: 23 corp: 14/1224b lim: 562 exec/s: 0 rss: 27Mb L: 533/533 MS: 5 CMP-ChangeBinInt-PersAutoDict-ChangeByte-EraseBytes- DE: "\000\000\000\000"-"\000\000"-
+#62102	REDUCE cov: 13 ft: 23 corp: 14/1223b lim: 589 exec/s: 0 rss: 27Mb L: 532/532 MS: 1 EraseBytes-
+#78892	REDUCE cov: 13 ft: 23 corp: 14/1221b lim: 751 exec/s: 0 rss: 27Mb L: 530/530 MS: 5 InsertRepeatedBytes-EraseBytes-ShuffleBytes-CMP-PersAutoDict- DE: "]\000\000\000\000\000\000\000"-"\377\377\377\377\377\377\377\017"-
+#79590	REDUCE cov: 13 ft: 23 corp: 14/1220b lim: 751 exec/s: 0 rss: 27Mb L: 529/529 MS: 3 CrossOver-InsertRepeatedBytes-CopyPart-
+#91471	REDUCE cov: 13 ft: 23 corp: 14/1219b lim: 868 exec/s: 0 rss: 27Mb L: 528/528 MS: 1 EraseBytes-
+#145487	REDUCE cov: 13 ft: 23 corp: 14/1218b lim: 1400 exec/s: 145487 rss: 27Mb L: 527/527 MS: 1 EraseBytes-
+#200000	DONE   cov: 13 ft: 23 corp: 14/1218b lim: 1940 exec/s: 200000 rss: 27Mb
+###### Recommended dictionary. ######
+"\000\000" # Uses: 3663
+"\377\377\377\377\377\377\377\017" # Uses: 3370
+"\001\000\000\000\000\000\000\033" # Uses: 3329
+"\002\000" # Uses: 3426
+"\000\000\000\000" # Uses: 2277
+"]\000\000\000\000\000\000\000" # Uses: 1819
+###### End of recommended dictionary. ######
+Done 200000 runs in 1 second(s)
+exit=0

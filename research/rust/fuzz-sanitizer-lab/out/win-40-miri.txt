@@ -1,0 +1,102 @@
+$ cargo +nightly-2026-12-02 miri setup
+Preparing a sysroot for Miri (target: x86_64-pc-windows-msvc)...
+   Compiling compiler_builtins v0.1.160 (%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\compiler-builtins\compiler-builtins)
+   Compiling core v0.0.0 (%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\core)
+   Compiling std v0.0.0 (%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std)
+   Compiling windows-link v0.0.0 (%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\windows_link)
+   Compiling test v0.0.0 (%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\test)
+   Compiling rustc-std-workspace-core v1.99.0 (%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\rustc-std-workspace-core)
+   Compiling alloc v0.0.0 (%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc)
+   Compiling unwind v0.0.0 (%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\unwind)
+   Compiling rustc-demangle v0.1.28
+   Compiling cfg-if v1.0.4
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling rustc-std-workspace-alloc v1.99.0 (%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\rustc-std-workspace-alloc)
+   Compiling panic_abort v0.0.0 (%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\panic_abort)
+   Compiling panic_unwind v0.0.0 (%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\panic_unwind)
+   Compiling std_detect v0.1.5 (%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std_detect)
+   Compiling hashbrown v0.17.1
+   Compiling rustc-std-workspace-std v1.99.0 (%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\rustc-std-workspace-std)
+   Compiling proc_macro v0.0.0 (%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\proc_macro)
+   Compiling getopts v0.2.24
+   Compiling sysroot v0.0.0 (%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\sysroot)
+   Compiling custom-local-sysroot v0.0.0 (%USERPROFILE%\AppData\Local\Temp\rustc-build-sysroot-lQ0BVy)
+    Finished `custom_sysroot` profile [optimized] target(s) in 53.51s
+A sysroot for Miri is now available in `%USERPROFILE%\AppData\Local\rust-lang\miri\cache\nightly-2026-12-02-x86_64-pc-windows-msvc`.
+exit=0
+$ cargo +nightly-2026-12-02 miri run -q --bin heap_oob
+error: Undefined Behavior: memory access failed: attempting to access 4 bytes, but got alloc2479+0x10 which is at or beyond the end of the allocation of size 16 bytes
+  --> src\bin\heap_oob.rs:10:22
+   |
+10 |     let x = unsafe { *p.add(idx) };
+   |                      ^^^^^^^^^^^ Undefined Behavior occurred here
+   |
+   = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior
+   = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information
+help: alloc2479 was allocated here:
+  --> src\bin\heap_oob.rs:7:23
+   |
+ 7 |     let v: Vec<u32> = vec![10, 20, 30, 40];
+   |                       ^^^^^^^^^^^^^^^^^^^^
+
+note: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace
+
+error: aborting due to 1 previous error
+
+exit=1
+$ cargo +nightly-2026-12-02 miri run -q --bin use_after_free
+error: Undefined Behavior: memory access failed: alloc2894 has been freed, so this pointer is dangling
+  --> src\bin\use_after_free.rs:12:26
+   |
+12 |         let x = unsafe { std::ptr::read_volatile(p) };
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^ Undefined Behavior occurred here
+   |
+   = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior
+   = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information
+help: alloc2894 was allocated here:
+  --> src\bin\use_after_free.rs:5:13
+   |
+ 5 |     let b = Box::new(42u64);
+   |             ^^^^^^^^^^^^^^^
+help: alloc2894 was deallocated here:
+  --> src\bin\use_after_free.rs:10:5
+   |
+10 |     drop(b);
+   |     ^^^^^^^
+
+note: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace
+
+error: aborting due to 1 previous error
+
+exit=1
+$ cargo +nightly-2026-12-02 miri run -q --bin data_race
+error: Undefined Behavior: Data race detected between (1) non-atomic write on thread `unnamed-1` and (2) non-atomic read on thread `unnamed-2` at alloc2535
+  --> src\bin\data_race.rs:36:30
+   |
+36 |                     unsafe { *p.0 += 1 };
+   |                              ^^^^^^^^^ (2) just happened here
+   |
+help: and (1) occurred earlier here
+  --> src\bin\data_race.rs:36:30
+   |
+36 |                     unsafe { *p.0 += 1 };
+   |                              ^^^^^^^^^
+   = help: this indicates a bug in the program: it performed an invalid operation, and caused Undefined Behavior
+   = help: see https://doc.rust-lang.org/nightly/reference/behavior-considered-undefined.html for further information
+   = note: this is on thread `unnamed-2`
+note: the current function got called indirectly due to this code
+  --> src\bin\data_race.rs:33:13
+   |
+33 | /             s.spawn(move || {
+34 | |                 let p = p; // move the whole wrapper, not only its field
+35 | |                 for _ in 0..N {
+36 | |                     unsafe { *p.0 += 1 };
+37 | |                 }
+38 | |             });
+   | |______________^
+
+note: some details are omitted, run with `MIRIFLAGS=-Zmiri-backtrace=full` for a verbose backtrace
+
+error: aborting due to 1 previous error
+
+exit=1

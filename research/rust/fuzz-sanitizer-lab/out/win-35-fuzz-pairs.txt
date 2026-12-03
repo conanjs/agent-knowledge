@@ -1,0 +1,95 @@
+$ cargo +nightly-2026-12-02 fuzz run --target-dir D:\Company\labs-windows\round-1203\b2-t120\_wintarget\fuzz pairs D:\Company\labs-windows\round-1203\b2-t120\_wintarget\corpus-pairs -- -max_total_time=60 -seed=1 -artifact_prefix=D:\Company\labs-windows\round-1203\b2-t120\out\win-artifacts-pairs\
+   Compiling fuzzlab v0.1.0 (D:\Company\labs-windows\round-1203\b2-t120\fuzzlab)
+   Compiling fuzzlab-fuzz v0.0.0 (D:\Company\labs-windows\round-1203\b2-t120\fuzzlab\fuzz)
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 1.45s
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.04s
+     Running `D:\Company\labs-windows\round-1203\b2-t120\_wintarget\fuzz\x86_64-pc-windows-msvc\release\pairs.exe -artifact_prefix=D:\Company\labs-windows\round-1203\b2-t120\fuzzlab\fuzz\artifacts\pairs\ -max_total_time=60 -seed=1 -artifact_prefix=D:\Company\labs-windows\round-1203\b2-t120\out\win-artifacts-pairs\ D:\Company\labs-windows\round-1203\b2-t120\_wintarget\corpus-pairs`
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 1
+INFO: Loaded 1 modules   (301 inline 8-bit counters): 301 [00007FF774B60148, 00007FF774B60275), 
+INFO: Loaded 1 PC tables (301 PCs): 301 [00007FF774B20D50,00007FF774B22020), 
+INFO:        0 files found in D:\Company\labs-windows\round-1203\b2-t120\_wintarget\corpus-pairs
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes
+INFO: A corpus is not provided, starting from an empty corpus
+=================================================================
+==19596==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x1160bc9a0651 at pc 0x7ff774a919ae bp 0x002c8b73e220 sp 0x002c8b73e230
+READ of size 2 at 0x1160bc9a0651 thread T0
+    #0 0x7ff774a919ad in fuzzlab::sum_pairs D:\Company\labs-windows\round-1203\b2-t120\fuzzlab\src\lib.rs:109
+    #1 0x7ff774a919ad in pairs::_::__libfuzzer_sys_run D:\Company\labs-windows\round-1203\b2-t120\fuzzlab\fuzz\fuzz_targets\pairs.rs:7
+    #2 0x7ff774a92e8a in rust_fuzzer_test_input %USERPROFILE%\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libfuzzer-sys-0.4.13\src\lib.rs:276
+    #3 0x7ff774a9387f in libfuzzer_sys::test_input_wrap::closure$0 %USERPROFILE%\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libfuzzer-sys-0.4.13\src\lib.rs:62
+    #4 0x7ff774a9387f in std::panicking::catch_unwind::do_call<libfuzzer_sys::test_input_wrap::closure_env$0,i32> %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\panicking.rs:573
+    #5 0x7ff774a9457e in libfuzzer_sys::rust_libfuzzer_debug_path (D:\Company\labs-windows\round-1203\b2-t120\_wintarget\fuzz\x86_64-pc-windows-msvc\release\pairs.exe+0x14000457e)
+    #6 0x7ff774a933b6 in std::panicking::catch_unwind %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\panicking.rs:541
+    #7 0x7ff774a933b6 in std::panic::catch_unwind %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\panic.rs:359
+    #8 0x7ff774a933b6 in LLVMFuzzerTestOneInput %USERPROFILE%\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libfuzzer-sys-0.4.13\src\lib.rs:60
+    #9 0x7ff774ad8190 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const *, unsigned __int64) %USERPROFILE%\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libfuzzer-sys-0.4.13\libfuzzer\FuzzerLoop.cpp:619
+    #10 0x7ff774adc4c8 in fuzzer::Fuzzer::RunOne(unsigned char const *, unsigned __int64, bool, struct fuzzer::InputInfo *, bool, bool *) %USERPROFILE%\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libfuzzer-sys-0.4.13\libfuzzer\FuzzerLoop.cpp:516
+    #11 0x7ff774adaed0 in fuzzer::Fuzzer::ReadAndExecuteSeedCorpora(class std::vector<struct fuzzer::SizedFile, class std::allocator<struct fuzzer::SizedFile>> &) %USERPROFILE%\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libfuzzer-sys-0.4.13\libfuzzer\FuzzerLoop.cpp:817
+    #12 0x7ff774ad85e6 in fuzzer::Fuzzer::Loop(class std::vector<struct fuzzer::SizedFile, class std::allocator<struct fuzzer::SizedFile>> &) %USERPROFILE%\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libfuzzer-sys-0.4.13\libfuzzer\FuzzerLoop.cpp:872
+    #13 0x7ff774ac1701 in fuzzer::FuzzerDriver(int *, char ***, int (__cdecl *)(unsigned char const *, unsigned __int64)) %USERPROFILE%\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libfuzzer-sys-0.4.13\libfuzzer\FuzzerDriver.cpp:923
+    #14 0x7ff774aa8d32 in main %USERPROFILE%\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libfuzzer-sys-0.4.13\libfuzzer\FuzzerMain.cpp:20
+    #15 0x7ff774b1b42e in invoke_main F:\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:78
+    #16 0x7ff774b1b42e in __scrt_common_main_seh F:\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288
+    #17 0x7ffc05d4dda6  (C:\WINDOWS\System32\KERNEL32.DLL+0x18002dda6)
+    #18 0x7ffc07499c5b  (C:\WINDOWS\SYSTEM32\ntdll.dll+0x1800c9c5b)
+
+0x1160bc9a0651 is located 0 bytes after 1-byte region [0x1160bc9a0650,0x1160bc9a0651)
+allocated by thread T0 here:
+    #0 0x7ff774b1ac0e in operator new[](unsigned __int64) F:\1\s\src\vctools\asan\llvm\compiler-rt\lib\asan\asan_win_new_array_thunk.cpp:41
+    #1 0x7ff774ad7fa7 in fuzzer::Fuzzer::ExecuteCallback(unsigned char const *, unsigned __int64) %USERPROFILE%\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libfuzzer-sys-0.4.13\libfuzzer\FuzzerLoop.cpp:601
+    #2 0x7ff774adc4c8 in fuzzer::Fuzzer::RunOne(unsigned char const *, unsigned __int64, bool, struct fuzzer::InputInfo *, bool, bool *) %USERPROFILE%\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libfuzzer-sys-0.4.13\libfuzzer\FuzzerLoop.cpp:516
+    #3 0x7ff774adaed0 in fuzzer::Fuzzer::ReadAndExecuteSeedCorpora(class std::vector<struct fuzzer::SizedFile, class std::allocator<struct fuzzer::SizedFile>> &) %USERPROFILE%\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libfuzzer-sys-0.4.13\libfuzzer\FuzzerLoop.cpp:817
+    #4 0x7ff774ad85e6 in fuzzer::Fuzzer::Loop(class std::vector<struct fuzzer::SizedFile, class std::allocator<struct fuzzer::SizedFile>> &) %USERPROFILE%\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libfuzzer-sys-0.4.13\libfuzzer\FuzzerLoop.cpp:872
+    #5 0x7ff774ac1701 in fuzzer::FuzzerDriver(int *, char ***, int (__cdecl *)(unsigned char const *, unsigned __int64)) %USERPROFILE%\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libfuzzer-sys-0.4.13\libfuzzer\FuzzerDriver.cpp:923
+    #6 0x7ff774aa8d32 in main %USERPROFILE%\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\libfuzzer-sys-0.4.13\libfuzzer\FuzzerMain.cpp:20
+    #7 0x7ff774b1b42e in invoke_main F:\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:78
+    #8 0x7ff774b1b42e in __scrt_common_main_seh F:\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288
+    #9 0x7ffc05d4dda6  (C:\WINDOWS\System32\KERNEL32.DLL+0x18002dda6)
+    #10 0x7ffc07499c5b  (C:\WINDOWS\SYSTEM32\ntdll.dll+0x1800c9c5b)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow D:\Company\labs-windows\round-1203\b2-t120\fuzzlab\src\lib.rs:109 in fuzzlab::sum_pairs
+Shadow bytes around the buggy address:
+  0x1160bc9a0380: fa fa 00 00 fa fa 00 00 fa fa 00 00 fa fa fd fa
+  0x1160bc9a0400: fa fa fd fa fa fa fd fa fa fa fd fa fa fa 00 00
+  0x1160bc9a0480: fa fa 00 00 fa fa 00 00 fa fa 00 00 fa fa 00 00
+  0x1160bc9a0500: fa fa 00 00 fa fa 00 00 fa fa 00 00 fa fa 00 fa
+  0x1160bc9a0580: fa fa 00 fa fa fa 00 fa fa fa 00 fa fa fa 00 00
+=>0x1160bc9a0600: fa fa fd fa fa fa 01 fa fa fa[01]fa fa fa fd fd
+  0x1160bc9a0680: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x1160bc9a0700: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x1160bc9a0780: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x1160bc9a0800: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x1160bc9a0880: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==19596==ABORTING
+MS: 0 ; base unit: 0000000000000000000000000000000000000000
+0xa,
+\012
+artifact_prefix='D:\Company\labs-windows\round-1203\b2-t120\out\win-artifacts-pairs\'; Test unit written to D:\Company\labs-windows\round-1203\b2-t120\out\win-artifacts-pairs\crash-adc83b19e793491b1c6ea0fd8b46cd9f32e592fc
+Base64: Cg==
+
+error: process didn't exit successfully: `D:\Company\labs-windows\round-1203\b2-t120\_wintarget\fuzz\x86_64-pc-windows-msvc\release\pairs.exe -artifact_prefix=D:\Company\labs-windows\round-1203\b2-t120\fuzzlab\fuzz\artifacts\pairs\ -max_total_time=60 -seed=1 -artifact_prefix=D:\Company\labs-windows\round-1203\b2-t120\out\win-artifacts-pairs\ D:\Company\labs-windows\round-1203\b2-t120\_wintarget\corpus-pairs` (exit code: 1)
+────────────────────────────────────────────────────────────────────────────────
+
+Error: Fuzz target exited with exit code: 1
+exit=1
+artifact: crash-adc83b19e793491b1c6ea0fd8b46cd9f32e592fc 1 bytes

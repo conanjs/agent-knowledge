@@ -1,0 +1,447 @@
+A `cargo` subcommand for fuzzing with `libFuzzer`! Easy to use!
+
+Usage: cargo-fuzz <COMMAND>
+
+Commands:
+  init      Initialize the fuzz directory
+  add       Add a new fuzz target
+  build     Build fuzz targets [aliases: b]
+  check     Type-check the fuzz targets [aliases: c]
+  fmt       Print the `std::fmt::Debug` output for an input
+  list      List all the existing fuzz targets [aliases: ls]
+  run       Run a fuzz target [aliases: r]
+  cmin      Minify a corpus
+  tmin      Minify a test case
+  coverage  Run program on the generated corpus and generate coverage information [aliases: cov]
+  help      Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help     Print help
+  -V, --version  Print version
+Initialize the fuzz directory
+
+Usage: cargo-fuzz init [OPTIONS]
+
+Options:
+  -t, --target <TARGET>
+          Name of the first fuzz target to create
+          
+          [default: fuzz_target_1]
+
+      --fuzzing-workspace <FUZZING_WORKSPACE>
+          Whether to create a separate workspace for fuzz targets crate
+          
+          [default: false]
+          [possible values: true, false]
+
+      --fuzz-engine <FUZZ_ENGINE>
+          The fuzz engine that the project should use.
+          
+          Options: libfuzzer, libafl
+          
+          [default: libfuzzer]
+
+      --fuzz-dir <FUZZ_DIR>
+          The path to the fuzz project directory
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+cargo-fuzz-run 0.13.2
+Run a fuzz target
+
+USAGE:
+    cargo-fuzz run [OPTIONS] <TARGET> [CORPUS]... [-- <ARGS>...]
+
+The fuzz target name is the same as the name of the fuzz target script in
+fuzz/fuzz_targets/, i.e. the name picked when running `cargo fuzz add`.
+
+This will run the script inside the fuzz target with varying inputs until it
+finds a crash, at which point it will save the crash input to the artifact
+directory, print some output, and exit. Unless you configure it otherwise (see
+libFuzzer options below), this will run indefinitely.
+
+By default fuzz targets are built with optimizations equivalent to
+`cargo build --release`, but with debug assertions and overflow checks enabled.
+Address Sanitizer is also enabled by default.
+
+
+
+Arguments:
+  <TARGET>
+          Name of the fuzz target
+
+  [CORPUS]...
+          Custom corpus directories or artifact files
+
+  [ARGS]...
+          Additional libFuzzer arguments passed through to the binary
+
+Options:
+  -D, --dev
+          Build artifacts in development mode, without optimizations
+
+  -O, --release
+          Build artifacts in release mode, with optimizations
+
+  -a, --debug-assertions
+          Build artifacts with debug assertions and overflow checks enabled (default if not -O)
+
+  -v, --verbose
+          Build target with verbose output from `cargo build`
+
+      --no-default-features
+          Build artifacts with default Cargo features disabled
+
+      --all-features
+          Build artifacts with all Cargo features enabled
+
+      --features <FEATURES>
+          Build artifacts with given Cargo feature enabled
+
+  -s, --sanitizer <SANITIZER>
+          Use a specific sanitizer
+          
+          [default: address]
+          [possible values: address, leak, memory, thread, none]
+
+      --build-std
+          Pass -Zbuild-std to Cargo, which will build the standard library with all the build settings for the fuzz target, including debug assertions, and a sanitizer if requested. Currently this conflicts with coverage instrumentation but -Zbuild-std enables detecting more bugs so this option defaults to true, but when using `cargo fuzz coverage` it defaults to false
+
+  -c, --careful
+          enable "careful" mode: inspired by https://github.com/RalfJung/cargo-careful, this enables building the fuzzing harness along with the standard library (implies --build-std) with debug assertions and extra const UB and init checks
+
+      --target <TRIPLE>
+          Target triple of the fuzz target
+          
+          [default: x86_64-unknown-linux-gnu]
+
+  -Z <FLAG>
+          Unstable (nightly-only) flags to Cargo
+
+      --target-dir <TARGET_DIR>
+          Target dir option to pass to cargo build
+
+      --codegen-units <CODEGEN_UNITS>
+          Number of codegen units to use. Default is 1 in non-dev builds. 16 may be a good choice if you want faster fuzz builds at the cost of somewhat slower fuzz runs
+
+      --strip-dead-code [<STRIP_DEAD_CODE>]
+          Dead code is stripped by default. This flag allows you to opt out and always include dead code. Please note, this could trigger unexpected behavior or even ICEs in the compiler
+          
+          [possible values: true, false]
+
+      --no-cfg-fuzzing
+          By default the 'cfg(fuzzing)' compilation configuration is set. This flag allows you to opt out of it
+
+      --no-trace-compares
+          Don't build with the `sanitizer-coverage-trace-compares` LLVM argument
+          
+          Using this may improve fuzzer throughput at the cost of worse coverage accuracy. It also allows older CPUs lacking the `popcnt` instruction to use `cargo-fuzz`; the `*-trace-compares` instrumentation assumes that the instruction is available.
+
+      --trace-div
+          Enables `sanitizer-coverage-trace-divs` LLVM instrumentation
+          
+          When set to `true`, the compiler will instrument integer division instructions to capture the right argument of division.
+
+      --trace-gep
+          Enables `sanitizer-coverage-trace-geps` LLVM instrumentation
+          
+          When set to `true`, instruments GetElementPtr (GEP) instructions to track pointer arithmetic operations to capture array indices.
+
+      --disable-branch-folding [<DISABLE_BRANCH_FOLDING>]
+          Disable transformation of if-statements into `cmov` instructions (when this happens, we get no coverage feedback for that branch). Default setting is true. This is done by setting the `-simplifycfg-branch-fold-threshold=0` LLVM arg.
+          
+          For example, in the following program shows the default coverage feedback when compiled with `-Copt-level=3`:
+          
+          mark_covered(1); // mark edge 1 as covered let mut res = 1; if x > 5 && y < 6 { res = 2; }
+          
+          With `disable_branch_folding` enabled, the code compiles to be equivalent to:
+          
+          mark_covered(1); let mut res = 1; if x > 5 { mark_covered(2); if y < 6 { mark_covered(3); res = 2; } }
+          
+          Note, that in the second program, there are now 2 new coverage feedback points, and the fuzzer can store an input to the corpus at each condition that it passes; giving it a better chance of producing an input that reaches `res = 2;`.
+          
+          [possible values: true, false]
+
+      --no-include-main-msvc
+          Disable the inclusion of the `/include:main` MSVC linker argument
+          
+          The purpose of `/include:main` is to force the MSVC linker to include an external reference to the symbol `main`, such that fuzzing targets built on Windows are able to find LibFuzzer's `main` function.
+          
+          In certain corner cases, users may prefer to *not* build with this argument. One such example: if a user is intending to build and fuzz a Windows DLL, they would likely choose to enable this flag, to prevent the DLL from having an extern `main` reference added to it. (DLLs/shared libraries should not have any reference to `main`.)
+
+      --fuzz-dir <FUZZ_DIR>
+          The path to the fuzz project directory
+
+  -j, --jobs <JOBS>
+          Number of concurrent jobs to run
+          
+          [default: 1]
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+
+
+A full list of libFuzzer options can be found at
+http://llvm.org/docs/LibFuzzer.html#options
+
+You can also get this by running `cargo fuzz run fuzz_target -- -help=1`
+
+Some useful options (to be used as `cargo fuzz run fuzz_target -- <options>`)
+include:
+
+  * `-max_len=<len>`: Will limit the length of the input string to `<len>`
+
+  * `-runs=<number>`: Will limit the number of tries (runs) before it gives up
+
+  * `-max_total_time=<time>`: Will limit the amount of time (seconds) to
+    fuzz before it gives up
+
+  * `-timeout=<time>`: Will limit the amount of time (seconds) for a single
+    run before it considers that run a failure
+
+  * `-only_ascii`: Only provide ASCII input
+
+  * `-dict=<file>`: Use a keyword dictionary from specified file. See
+    http://llvm.org/docs/LibFuzzer.html#dictionaries
+Minify a test case
+
+Usage: cargo-fuzz tmin [OPTIONS] <TARGET> <TEST_CASE> [-- <ARGS>...]
+
+Arguments:
+  <TARGET>
+          Name of the fuzz target
+
+  <TEST_CASE>
+          Path to the failing test case to be minimized
+
+  [ARGS]...
+          Additional libFuzzer arguments passed through to the binary
+
+Options:
+  -D, --dev
+          Build artifacts in development mode, without optimizations
+
+  -O, --release
+          Build artifacts in release mode, with optimizations
+
+  -a, --debug-assertions
+          Build artifacts with debug assertions and overflow checks enabled (default if not -O)
+
+  -v, --verbose
+          Build target with verbose output from `cargo build`
+
+      --no-default-features
+          Build artifacts with default Cargo features disabled
+
+      --all-features
+          Build artifacts with all Cargo features enabled
+
+      --features <FEATURES>
+          Build artifacts with given Cargo feature enabled
+
+  -s, --sanitizer <SANITIZER>
+          Use a specific sanitizer
+          
+          [default: address]
+          [possible values: address, leak, memory, thread, none]
+
+      --build-std
+          Pass -Zbuild-std to Cargo, which will build the standard library with all the build settings for the fuzz target, including debug assertions, and a sanitizer if requested. Currently this conflicts with coverage instrumentation but -Zbuild-std enables detecting more bugs so this option defaults to true, but when using `cargo fuzz coverage` it defaults to false
+
+  -c, --careful
+          enable "careful" mode: inspired by https://github.com/RalfJung/cargo-careful, this enables building the fuzzing harness along with the standard library (implies --build-std) with debug assertions and extra const UB and init checks
+
+      --target <TRIPLE>
+          Target triple of the fuzz target
+          
+          [default: x86_64-unknown-linux-gnu]
+
+  -Z <FLAG>
+          Unstable (nightly-only) flags to Cargo
+
+      --target-dir <TARGET_DIR>
+          Target dir option to pass to cargo build
+
+      --codegen-units <CODEGEN_UNITS>
+          Number of codegen units to use. Default is 1 in non-dev builds. 16 may be a good choice if you want faster fuzz builds at the cost of somewhat slower fuzz runs
+
+      --strip-dead-code [<STRIP_DEAD_CODE>]
+          Dead code is stripped by default. This flag allows you to opt out and always include dead code. Please note, this could trigger unexpected behavior or even ICEs in the compiler
+          
+          [possible values: true, false]
+
+      --no-cfg-fuzzing
+          By default the 'cfg(fuzzing)' compilation configuration is set. This flag allows you to opt out of it
+
+      --no-trace-compares
+          Don't build with the `sanitizer-coverage-trace-compares` LLVM argument
+          
+          Using this may improve fuzzer throughput at the cost of worse coverage accuracy. It also allows older CPUs lacking the `popcnt` instruction to use `cargo-fuzz`; the `*-trace-compares` instrumentation assumes that the instruction is available.
+
+      --trace-div
+          Enables `sanitizer-coverage-trace-divs` LLVM instrumentation
+          
+          When set to `true`, the compiler will instrument integer division instructions to capture the right argument of division.
+
+      --trace-gep
+          Enables `sanitizer-coverage-trace-geps` LLVM instrumentation
+          
+          When set to `true`, instruments GetElementPtr (GEP) instructions to track pointer arithmetic operations to capture array indices.
+
+      --disable-branch-folding [<DISABLE_BRANCH_FOLDING>]
+          Disable transformation of if-statements into `cmov` instructions (when this happens, we get no coverage feedback for that branch). Default setting is true. This is done by setting the `-simplifycfg-branch-fold-threshold=0` LLVM arg.
+          
+          For example, in the following program shows the default coverage feedback when compiled with `-Copt-level=3`:
+          
+          mark_covered(1); // mark edge 1 as covered let mut res = 1; if x > 5 && y < 6 { res = 2; }
+          
+          With `disable_branch_folding` enabled, the code compiles to be equivalent to:
+          
+          mark_covered(1); let mut res = 1; if x > 5 { mark_covered(2); if y < 6 { mark_covered(3); res = 2; } }
+          
+          Note, that in the second program, there are now 2 new coverage feedback points, and the fuzzer can store an input to the corpus at each condition that it passes; giving it a better chance of producing an input that reaches `res = 2;`.
+          
+          [possible values: true, false]
+
+      --no-include-main-msvc
+          Disable the inclusion of the `/include:main` MSVC linker argument
+          
+          The purpose of `/include:main` is to force the MSVC linker to include an external reference to the symbol `main`, such that fuzzing targets built on Windows are able to find LibFuzzer's `main` function.
+          
+          In certain corner cases, users may prefer to *not* build with this argument. One such example: if a user is intending to build and fuzz a Windows DLL, they would likely choose to enable this flag, to prevent the DLL from having an extern `main` reference added to it. (DLLs/shared libraries should not have any reference to `main`.)
+
+      --fuzz-dir <FUZZ_DIR>
+          The path to the fuzz project directory
+
+  -r, --runs <RUNS>
+          Number of minimization attempts to perform
+          
+          [default: 255]
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+Minify a corpus
+
+Usage: cargo-fuzz cmin [OPTIONS] <TARGET> [CORPUS] [-- <ARGS>...]
+
+Arguments:
+  <TARGET>
+          Name of the fuzz target
+
+  [CORPUS]
+          The corpus directory to minify into
+
+  [ARGS]...
+          Additional libFuzzer arguments passed through to the binary
+
+Options:
+  -D, --dev
+          Build artifacts in development mode, without optimizations
+
+  -O, --release
+          Build artifacts in release mode, with optimizations
+
+  -a, --debug-assertions
+          Build artifacts with debug assertions and overflow checks enabled (default if not -O)
+
+  -v, --verbose
+          Build target with verbose output from `cargo build`
+
+      --no-default-features
+          Build artifacts with default Cargo features disabled
+
+      --all-features
+          Build artifacts with all Cargo features enabled
+
+      --features <FEATURES>
+          Build artifacts with given Cargo feature enabled
+
+  -s, --sanitizer <SANITIZER>
+          Use a specific sanitizer
+          
+          [default: address]
+          [possible values: address, leak, memory, thread, none]
+
+      --build-std
+          Pass -Zbuild-std to Cargo, which will build the standard library with all the build settings for the fuzz target, including debug assertions, and a sanitizer if requested. Currently this conflicts with coverage instrumentation but -Zbuild-std enables detecting more bugs so this option defaults to true, but when using `cargo fuzz coverage` it defaults to false
+
+  -c, --careful
+          enable "careful" mode: inspired by https://github.com/RalfJung/cargo-careful, this enables building the fuzzing harness along with the standard library (implies --build-std) with debug assertions and extra const UB and init checks
+
+      --target <TRIPLE>
+          Target triple of the fuzz target
+          
+          [default: x86_64-unknown-linux-gnu]
+
+  -Z <FLAG>
+          Unstable (nightly-only) flags to Cargo
+
+      --target-dir <TARGET_DIR>
+          Target dir option to pass to cargo build
+
+      --codegen-units <CODEGEN_UNITS>
+          Number of codegen units to use. Default is 1 in non-dev builds. 16 may be a good choice if you want faster fuzz builds at the cost of somewhat slower fuzz runs
+
+      --strip-dead-code [<STRIP_DEAD_CODE>]
+          Dead code is stripped by default. This flag allows you to opt out and always include dead code. Please note, this could trigger unexpected behavior or even ICEs in the compiler
+          
+          [possible values: true, false]
+
+      --no-cfg-fuzzing
+          By default the 'cfg(fuzzing)' compilation configuration is set. This flag allows you to opt out of it
+
+      --no-trace-compares
+          Don't build with the `sanitizer-coverage-trace-compares` LLVM argument
+          
+          Using this may improve fuzzer throughput at the cost of worse coverage accuracy. It also allows older CPUs lacking the `popcnt` instruction to use `cargo-fuzz`; the `*-trace-compares` instrumentation assumes that the instruction is available.
+
+      --trace-div
+          Enables `sanitizer-coverage-trace-divs` LLVM instrumentation
+          
+          When set to `true`, the compiler will instrument integer division instructions to capture the right argument of division.
+
+      --trace-gep
+          Enables `sanitizer-coverage-trace-geps` LLVM instrumentation
+          
+          When set to `true`, instruments GetElementPtr (GEP) instructions to track pointer arithmetic operations to capture array indices.
+
+      --disable-branch-folding [<DISABLE_BRANCH_FOLDING>]
+          Disable transformation of if-statements into `cmov` instructions (when this happens, we get no coverage feedback for that branch). Default setting is true. This is done by setting the `-simplifycfg-branch-fold-threshold=0` LLVM arg.
+          
+          For example, in the following program shows the default coverage feedback when compiled with `-Copt-level=3`:
+          
+          mark_covered(1); // mark edge 1 as covered let mut res = 1; if x > 5 && y < 6 { res = 2; }
+          
+          With `disable_branch_folding` enabled, the code compiles to be equivalent to:
+          
+          mark_covered(1); let mut res = 1; if x > 5 { mark_covered(2); if y < 6 { mark_covered(3); res = 2; } }
+          
+          Note, that in the second program, there are now 2 new coverage feedback points, and the fuzzer can store an input to the corpus at each condition that it passes; giving it a better chance of producing an input that reaches `res = 2;`.
+          
+          [possible values: true, false]
+
+      --no-include-main-msvc
+          Disable the inclusion of the `/include:main` MSVC linker argument
+          
+          The purpose of `/include:main` is to force the MSVC linker to include an external reference to the symbol `main`, such that fuzzing targets built on Windows are able to find LibFuzzer's `main` function.
+          
+          In certain corner cases, users may prefer to *not* build with this argument. One such example: if a user is intending to build and fuzz a Windows DLL, they would likely choose to enable this flag, to prevent the DLL from having an extern `main` reference added to it. (DLLs/shared libraries should not have any reference to `main`.)
+
+      --fuzz-dir <FUZZ_DIR>
+          The path to the fuzz project directory
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version

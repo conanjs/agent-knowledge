@@ -1,0 +1,39 @@
+[package]
+name = "fuzzlab-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+
+[dependencies.fuzzlab]
+path = ".."
+
+# Forward the parser's feature, as the Rust Fuzz Book's Guide shows.
+[features]
+fixed = ["fuzzlab/fixed"]
+
+[[bin]]
+name = "decode"
+path = "fuzz_targets/decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "header"
+path = "fuzz_targets/header.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pairs"
+path = "fuzz_targets/pairs.rs"
+test = false
+doc = false
+bench = false
