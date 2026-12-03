@@ -1,0 +1,18 @@
+# status written through the main resource is ignored; through /status it is kept
+$ kubectl patch widget w1 -n demo --type merge -p {"status":{"phase":"Hacked"}}
+widget.lab.example.com/w1 patched (no change)
+exit=0
+$ kubectl get widgets -n demo -o custom-columns=NAME:.metadata.name,SIZE:.spec.size,COLOR:.spec.color,PHASE:.status.phase,CM:.status.configMap,OBSGEN:.status.observedGeneration,GEN:.metadata.generation
+NAME   SIZE   COLOR   PHASE    CM       OBSGEN   GEN
+w1     3      red     <none>   <none>   <none>   1
+exit=0
+$ kubectl patch widget w1 -n demo --subresource=status --type merge -p {"status":{"phase":"Hacked"}}
+widget.lab.example.com/w1 patched
+exit=0
+$ kubectl get widgets -n demo -o custom-columns=NAME:.metadata.name,SIZE:.spec.size,COLOR:.spec.color,PHASE:.status.phase,CM:.status.configMap,OBSGEN:.status.observedGeneration,GEN:.metadata.generation
+NAME   SIZE   COLOR   PHASE    CM       OBSGEN   GEN
+w1     3      red     Hacked   <none>   <none>   1
+exit=0
+$ kubectl get widget w1 -n demo -o jsonpath={.metadata.generation}{"\n"}
+1
+exit=0

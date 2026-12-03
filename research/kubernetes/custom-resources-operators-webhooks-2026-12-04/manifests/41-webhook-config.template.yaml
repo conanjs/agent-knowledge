@@ -1,0 +1,17 @@
+# CA_BUNDLE is replaced at apply time with base64 of cache/certs/ca.crt (run.sh).
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata: {name: widget-webhook}
+webhooks:
+- name: widgets.lab.example.com
+  clientConfig:
+    service: {name: widget-webhook, namespace: ext-system, path: /validate}
+    caBundle: CA_BUNDLE
+  rules:
+  - {apiGroups: [lab.example.com], apiVersions: [v1], operations: [CREATE, UPDATE], resources: [widgets]}
+  - {apiGroups: [""], apiVersions: [v1], operations: [CREATE, UPDATE], resources: [configmaps]}
+  namespaceSelector: {matchLabels: {webhook-demo: "on"}}
+  failurePolicy: Fail
+  sideEffects: None
+  admissionReviewVersions: [v1]
+  timeoutSeconds: 5

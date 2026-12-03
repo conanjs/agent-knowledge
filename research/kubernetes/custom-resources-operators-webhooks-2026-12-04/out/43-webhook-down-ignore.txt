@@ -1,0 +1,16 @@
+# same outage with failurePolicy Ignore
+$ kubectl patch validatingwebhookconfiguration widget-webhook --type json -p [{"op":"replace","path":"/webhooks/0/failurePolicy","value":"Ignore"}]
+validatingwebhookconfiguration.admissionregistration.k8s.io/widget-webhook patched
+exit=0
+$ kubectl apply -f manifests/45-widget-during-outage-ignore.yaml
+widget.lab.example.com/during-outage-ignore created
+exit=0
+$ kubectl apply -f manifests/42-widget-blue8.yaml
+widget.lab.example.com/blue8 created
+exit=0
+$ kubectl get widgets -n demo -o custom-columns=NAME:.metadata.name,SIZE:.spec.size,COLOR:.spec.color,PHASE:.status.phase,CM:.status.configMap,OBSGEN:.status.observedGeneration,GEN:.metadata.generation
+NAME                   SIZE   COLOR   PHASE   CM                            OBSGEN   GEN
+blue3                  3      blue    Ready   widget-blue3                  1        1
+blue8                  8      blue    Ready   widget-blue8                  1        1
+during-outage-ignore   2      red     Ready   widget-during-outage-ignore   1        1
+exit=0

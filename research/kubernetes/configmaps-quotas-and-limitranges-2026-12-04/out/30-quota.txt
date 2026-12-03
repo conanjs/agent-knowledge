@@ -1,0 +1,15 @@
+# ResourceQuota team-quota in namespace rq
+$ kubectl apply -f manifests/30-quota.yaml
+resourcequota/team-quota created
+exit=0
+$ kubectl describe quota team-quota -n rq
+Name:            team-quota
+Namespace:       rq
+Resource         Used  Hard
+--------         ----  ----
+limits.cpu       0     2
+limits.memory    0     1Gi
+pods             0     3
+requests.cpu     0     1
+requests.memory  0     512Mi
+exit=0

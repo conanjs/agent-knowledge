@@ -1,0 +1,28 @@
+# smoke: versions, kubelet settings, one pod
+$ sh -c kubectl version; kubectl get nodes -o wide
+Client Version: v1.36.1
+Kustomize Version: v5.8.1
+Server Version: v1.36.7+k3s1
+NAME           STATUS   ROLES           AGE   VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION                              CONTAINER-RUNTIME
+0fbf51940c33   Ready    control-plane   11m   v1.36.7+k3s1   172.17.0.2    <none>        K3s v1.36.7+k3s1   6.18.58.1-microsoft-standard-WSL2 (amd64)   containerd://2.3.7-k3s1.36
+exit=0
+$ sh -c kubectl get --raw /api/v1/nodes/$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')/proxy/configz | tr ',' '\n' | grep -E 'podPidsLimit|syncFrequency|configMapAndSecretChangeDetectionStrategy|cgroupDriver'
+"syncFrequency":"1m0s"
+"cgroupDriver":"cgroupfs"
+"podPidsLimit":128
+"configMapAndSecretChangeDetectionStrategy":"Watch"
+exit=0
+$ kubectl apply -f manifests/00-namespaces.yaml
+namespace/cfg created
+namespace/lr created
+namespace/nolr created
+namespace/rq created
+namespace/pid created
+exit=0
+$ kubectl apply -f manifests/40-pid-pidtest.yaml
+pod/pidtest created
+exit=0
+$ kubectl exec -n pid pidtest -- sh -c echo shell ok; cat /sys/fs/cgroup/pids.max
+shell ok
+max
+exit=0

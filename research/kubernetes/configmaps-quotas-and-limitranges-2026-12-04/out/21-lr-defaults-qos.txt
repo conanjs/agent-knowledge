@@ -1,0 +1,15 @@
+# pod without resources in lr (LimitRange) and in nolr (none)
+$ kubectl apply -f manifests/21-lr-no-resources.yaml -f manifests/22-nolr-no-resources.yaml
+pod/no-resources created
+pod/no-resources created
+exit=0
+$ qos lr no-resources
+no-resources ns=lr qosClass=Burstable
+resources={"limits":{"cpu":"500m","memory":"256Mi"},"requests":{"cpu":"100m","memory":"64Mi"}}
+annotation=LimitRanger plugin set: cpu, memory request for container app; cpu, memory limit for container app
+exit=0
+$ qos nolr no-resources
+no-resources ns=nolr qosClass=BestEffort
+resources={}
+annotation=
+exit=0

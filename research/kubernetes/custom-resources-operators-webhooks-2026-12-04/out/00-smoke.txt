@@ -1,0 +1,14 @@
+# smoke: namespaces and the CRD
+$ kubectl apply -f manifests/00-namespaces.yaml -f manifests/10-crd.yaml
+namespace/demo created
+namespace/other created
+namespace/ext-system created
+customresourcedefinition.apiextensions.k8s.io/widgets.lab.example.com created
+exit=0
+$ kubectl wait --for=condition=Established crd/widgets.lab.example.com --timeout=30s
+customresourcedefinition.apiextensions.k8s.io/widgets.lab.example.com condition met
+exit=0
+$ sh -c kubectl api-resources --api-group=lab.example.com
+NAME      SHORTNAMES   APIVERSION           NAMESPACED   KIND
+widgets   wd           lab.example.com/v1   true         Widget
+exit=0

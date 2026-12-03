@@ -1,0 +1,16 @@
+# scale 3 -> 5 while a headless round_robin client runs, MaxConnectionAge 10s
+$ client -target dns:///grpc-echo-headless.grpclab.svc.cluster.local:50051 -lb round_robin -duration 80s -window 10s   (scaled to 5 replicas about 10 s in)
+$ kubectl scale deploy/grpc-echo -n grpclab --replicas=5
+deployment.apps/grpc-echo scaled
+exit=0
+$ kubectl logs pod/s29778 -n grpclab
+2026/12/03 21:49:15 target=dns:///grpc-echo-headless.grpclab.svc.cluster.local:50051 lb=round_robin
+2026/12/03 21:49:25 window t+10s pods=3: grpc-echo-65566d7599-msb8n=66 grpc-echo-65566d7599-p9hbm=65 grpc-echo-65566d7599-rpb42=66
+2026/12/03 21:49:35 window t+20s pods=3: grpc-echo-65566d7599-msb8n=64 grpc-echo-65566d7599-p9hbm=66 grpc-echo-65566d7599-rpb42=66
+2026/12/03 21:49:45 window t+30s pods=3: grpc-echo-65566d7599-msb8n=64 grpc-echo-65566d7599-p9hbm=65 grpc-echo-65566d7599-rpb42=66
+2026/12/03 21:49:55 window t+40s pods=5: grpc-echo-65566d7599-2qnqq=38 grpc-echo-65566d7599-msb8n=39 grpc-echo-65566d7599-p9hbm=39 grpc-echo-65566d7599-q996q=40 grpc-echo-65566d7599-rpb42=40
+2026/12/03 21:50:05 window t+50s pods=5: grpc-echo-65566d7599-2qnqq=38 grpc-echo-65566d7599-msb8n=41 grpc-echo-65566d7599-p9hbm=40 grpc-echo-65566d7599-q996q=39 grpc-echo-65566d7599-rpb42=38
+2026/12/03 21:50:15 window t+60s pods=5: grpc-echo-65566d7599-2qnqq=39 grpc-echo-65566d7599-msb8n=40 grpc-echo-65566d7599-p9hbm=39 grpc-echo-65566d7599-q996q=39 grpc-echo-65566d7599-rpb42=39
+2026/12/03 21:50:25 window t+70s pods=5: grpc-echo-65566d7599-2qnqq=38 grpc-echo-65566d7599-msb8n=41 grpc-echo-65566d7599-p9hbm=37 grpc-echo-65566d7599-q996q=40 grpc-echo-65566d7599-rpb42=40
+2026/12/03 21:50:35 total pods=5: grpc-echo-65566d7599-2qnqq=193 grpc-echo-65566d7599-msb8n=391 grpc-echo-65566d7599-p9hbm=390 grpc-echo-65566d7599-q996q=198 grpc-echo-65566d7599-rpb42=394 errors=0
+exit=0

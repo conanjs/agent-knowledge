@@ -1,0 +1,6 @@
+# INVALID_ARGUMENT with the same retryPolicy (code not in retryableStatusCodes)
+$ lab client -target 127.0.0.1:50051 -mode fail-invalid -timeout 5s -sc sc-retry.json
+21:14:37.332338 [client] mode=fail-invalid result code=InvalidArgument (3) msg="bad input" elapsed~0s ctx.Err()=<nil>
+exit=0
+--- server log lines caused by this case:
+21:14:37.331943 [back] recv mode=fail-invalid grpc-previous-rpc-attempts=- deadline-remaining=5s

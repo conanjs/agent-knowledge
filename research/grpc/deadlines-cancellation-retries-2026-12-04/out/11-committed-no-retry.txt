@@ -1,0 +1,6 @@
+# server sends headers, then UNAVAILABLE: the RPC is committed
+$ lab client -target 127.0.0.1:50051 -mode header-then-unavailable -timeout 5s -sc sc-retry.json
+21:14:38.428713 [client] mode=header-then-unavailable result code=Unavailable (14) msg="failed after headers" elapsed~0s ctx.Err()=<nil>
+exit=0
+--- server log lines caused by this case:
+21:14:38.428218 [back] recv mode=header-then-unavailable grpc-previous-rpc-attempts=- deadline-remaining=5s

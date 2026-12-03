@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Pod
+metadata: {name: pidtest, namespace: pid}
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: app
+    image: d1-busybox:lab
+    imagePullPolicy: Never
+    command: ["/bin/busybox","sh","-c","/bin/busybox --install -s /bin && exec sleep 100000"]

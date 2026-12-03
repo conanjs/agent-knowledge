@@ -1,0 +1,33 @@
+# patch greeting=bonjour, then poll the pod every 5 s for up to 180 s
+$ kubectl patch configmap app-config -n cfg --type merge -p {"data":{"greeting":"bonjour"}}
+configmap/app-config patched
+exit=0
+t+0s file=hello
+t+5s file=hello
+t+11s file=hello
+t+16s file=hello
+t+21s file=hello
+t+27s file=hello
+t+32s file=hello
+t+37s file=hello
+t+42s file=hello
+t+48s file=hello
+t+53s file=hello
+t+58s file=hello
+t+63s file=hello
+t+68s file=hello
+t+74s file=hello
+t+79s file=hello
+t+84s file=hello
+t+89s file=bonjour
+$ kubectl exec -n cfg cm-reader -- sh -c echo "env GREETING=$GREETING"; echo "file /config/greeting=$(cat /config/greeting)"; echo "subPath /sub/greeting=$(cat /sub/greeting)"; ls -la /config/
+env GREETING=hello
+file /config/greeting=bonjour
+subPath /sub/greeting=hello
+total 12
+drwxrwxrwx    3 0        0             4096 Dec  3 21:30 .
+drwxr-xr-x    1 0        0             4096 Dec  3 21:29 ..
+drwxr-xr-x    2 0        0             4096 Dec  3 21:30 ..2026_12_03_21_30_28.3514886801
+lrwxrwxrwx    1 0        0               32 Dec  3 21:30 ..data -> ..2026_12_03_21_30_28.3514886801
+lrwxrwxrwx    1 0        0               15 Dec  3 21:29 greeting -> ..data/greeting
+exit=0

@@ -1,0 +1,10 @@
+# restore: failurePolicy Fail, webhook back to 1 replica, blue size 8 denied again
+$ kubectl patch validatingwebhookconfiguration widget-webhook --type json -p [{"op":"replace","path":"/webhooks/0/failurePolicy","value":"Fail"}]
+validatingwebhookconfiguration.admissionregistration.k8s.io/widget-webhook patched
+exit=0
+$ kubectl scale deploy/widget-webhook -n ext-system --replicas=1
+deployment.apps/widget-webhook scaled
+exit=0
+$ kubectl patch widget blue3 -n demo --type merge -p {"spec":{"size":9}}
+Error from server: admission webhook "widgets.lab.example.com" denied the request: blue widgets are limited to size 5
+exit=1

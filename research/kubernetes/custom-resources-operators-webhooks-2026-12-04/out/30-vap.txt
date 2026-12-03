@@ -1,0 +1,8 @@
+# ValidatingAdmissionPolicy object.spec.size != 7, binding with validationActions Deny
+$ kubectl apply -f manifests/30-vap.yaml
+validatingadmissionpolicy.admissionregistration.k8s.io/widget-size-not-7 created
+validatingadmissionpolicybinding.admissionregistration.k8s.io/widget-size-not-7 created
+exit=0
+$ kubectl apply -f manifests/31-widget-seven.yaml
+The widgets "seven" is invalid: : ValidatingAdmissionPolicy 'widget-size-not-7' with binding 'widget-size-not-7' denied request: size 7 is not allowed by policy
+exit=1

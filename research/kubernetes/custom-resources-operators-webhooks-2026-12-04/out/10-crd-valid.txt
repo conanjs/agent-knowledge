@@ -1,0 +1,8 @@
+# a valid Widget (size 3, red); no controller yet
+$ kubectl apply -f manifests/11-widget-valid.yaml
+widget.lab.example.com/w1 created
+exit=0
+$ kubectl get widgets -n demo -o custom-columns=NAME:.metadata.name,SIZE:.spec.size,COLOR:.spec.color,PHASE:.status.phase,CM:.status.configMap,OBSGEN:.status.observedGeneration,GEN:.metadata.generation
+NAME   SIZE   COLOR   PHASE    CM       OBSGEN   GEN
+w1     3      red     <none>   <none>   <none>   1
+exit=0

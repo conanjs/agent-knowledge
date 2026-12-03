@@ -1,0 +1,6 @@
+# INTERNAL with the same retryPolicy
+$ lab client -target 127.0.0.1:50051 -mode fail-internal -timeout 5s -sc sc-retry.json
+21:14:37.878240 [client] mode=fail-internal result code=Internal (13) msg="bug" elapsed~0s ctx.Err()=<nil>
+exit=0
+--- server log lines caused by this case:
+21:14:37.877854 [back] recv mode=fail-internal grpc-previous-rpc-attempts=- deadline-remaining=5s

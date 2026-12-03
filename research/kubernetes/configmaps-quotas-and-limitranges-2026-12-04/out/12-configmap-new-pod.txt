@@ -1,0 +1,15 @@
+# delete and recreate the pod: env and subPath now read the new value
+$ kubectl delete pod cm-reader -n cfg --wait=true
+pod "cm-reader" deleted from cfg namespace
+exit=0
+$ kubectl apply -f manifests/12-configmap-pod.yaml
+pod/cm-reader created
+exit=0
+$ kubectl exec -n cfg cm-reader -- sh -c echo "env GREETING=$GREETING"; echo "file /config/greeting=$(cat /config/greeting)"; echo "subPath /sub/greeting=$(cat /sub/greeting)"
+env GREETING=bonjour
+file /config/greeting=bonjour
+subPath /sub/greeting=bonjour
+exit=0
+$ kubectl get configmap app-config -n cfg -o jsonpath={.data.greeting}{"\n"}
+bonjour
+exit=0

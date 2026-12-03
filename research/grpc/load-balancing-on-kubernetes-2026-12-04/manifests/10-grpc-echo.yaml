@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: Namespace
+metadata: {name: grpclab}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: grpc-echo, namespace: grpclab}
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: grpc-echo}}
+  template:
+    metadata: {labels: {app: grpc-echo}}
+    spec:
+      terminationGracePeriodSeconds: 5
+      containers:
+      - name: server
+        image: d1-grpc:lab
+        imagePullPolicy: Never
+        command: [/server]
+        env: [{name: MAX_CONN_AGE, value: ""}]
+        ports: [{containerPort: 50051, name: grpc}]
+        readinessProbe: {tcpSocket: {port: 50051}, periodSeconds: 2}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: grpc-echo, namespace: grpclab}
+spec:
+  selector: {app: grpc-echo}
+  ports: [{port: 50051, targetPort: 50051, name: grpc}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: grpc-echo-headless, namespace: grpclab}
+spec:
+  clusterIP: None
+  selector: {app: grpc-echo}
+  ports: [{port: 50051, targetPort: 50051, name: grpc}]
