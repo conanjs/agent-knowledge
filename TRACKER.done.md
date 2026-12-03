@@ -242,15 +242,6 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - closed: 2026-12-03
 - why: Conditional on V asking; reopen if V wants the skill index
 
-### T-59 Cross-engine checks: Safari itself, and bytes on SpiderMonkey
-- status: dropped
-- next: DONE on 2026-11-28: bytes, closures and slices on SpiderMonkey, measured in the SpiderMonkey shell of Firefox 161.0 (downloaded from Mozilla's archive with V's OK, checksum checked, run in a container): part 4.34 of knowledge/js-runtime/v8-rules-on-spidermonkey-and-javascriptcore-deep-dive.md. LEFT: Safari itself. One attempt on 2026-11-28 with V's permission (open -a Safari on a local test page): Safari did not start on V's work Mac, and it does not exist for Linux, so no container can run it. On a Mac where Safari opens: serve each check's script from 127.0.0.1 as the doc's section 2.3 describes, open it in Safari, and compare with the JSC-mac and JSC-page columns.
-- from: 2026-11-28
-- updated: 2026-11-28
-- closed: 2026-12-03
-- why: SpiderMonkey part done; Safari itself does not start on V's Mac and the JavaScriptCore columns were run natively. V's rule, 2026-12-03: native Mac, native Windows and Linux containers are enough; items needing other hardware, personal credentials, a person at the screen or long waits are closed
-- note: Safari's CFBundleVersion on this Mac is 21622.2.11.11.9, the same number as the JavaScriptCore framework that the jsc shell runs.
-
 ### T-35 Bun docs: the 24-hour default of Bun.CSRF
 - status: dropped
 - priority: low
@@ -465,6 +456,22 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: G5 and the F10 lint.go, from the PR #51 review.
 - from: 2026-12-03
 - closed: 2026-12-03 · Committed the first Go lab under research/go/lab-2026-11/ (programs, scripts, outputs; 13 [^lab] footnotes point there). F10: the original file re-run 2026-12-03 with the same image digest and tools gives 4 issues by default and 6 with uniq-by-line false; both staticcheck findings sit on the ineffassign line
+
+### T-91 dotnet: re-run timing claims on a quiet macOS arm64 machine
+- status: done
+- priority: low
+- next: Native Windows x64 rows recorded 2026-12-03 for the BenchmarkDotNet suite (best-practices/performance-strings-and-collections.md) and the signaling, expression-trees and SIMD probes. Still open: re-run the same suite and probes on the M2 at a load average below 2 and update the M2 ranges
+- from: 2026-12-01 · 2026-12-01 · f4a6c0b
+- updated: 2026-12-03
+- closed: 2026-12-03 · quiet M2 re-run 2026-12-03 (load below 2, rebuilt probes from the Windows lab, runtime 10.0.15): values added beside the first M2 column in the four docs; lab research/dotnet/m2-timing-2026-12-03/
+
+### T-59 Cross-engine checks: Safari itself, and bytes on SpiderMonkey
+- status: done
+- next: DONE on 2026-11-28: bytes, closures and slices on SpiderMonkey, measured in the SpiderMonkey shell of Firefox 161.0 (downloaded from Mozilla's archive with V's OK, checksum checked, run in a container): part 4.34 of knowledge/js-runtime/v8-rules-on-spidermonkey-and-javascriptcore-deep-dive.md. LEFT: Safari itself. One attempt on 2026-11-28 with V's permission (open -a Safari on a local test page): Safari did not start on V's work Mac, and it does not exist for Linux, so no container can run it. On a Mac where Safari opens: serve each check's script from 127.0.0.1 as the doc's section 2.3 describes, open it in Safari, and compare with the JSC-mac and JSC-page columns.
+- from: 2026-11-28
+- updated: 2026-11-28
+- closed: 2026-12-03 · SpiderMonkey part done 2026-11-28; Safari itself dropped per V 2026-12-03: Safari does not open on the work Mac and the JSC-mac and JSC-page columns already cover JavaScriptCore
+- note: Safari's CFBundleVersion on this Mac is 21622.2.11.11.9, the same number as the JavaScriptCore framework that the jsc shell runs.
 
 ### T-171 Event-loop blocking: WebKit over HTTPS and a 1 GiB WebKit download
 - status: done

@@ -102,13 +102,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - done-when: exists knowledge/python/python-versions-and-support.md
 - from: 2026-12-01
 
-### T-91 dotnet: re-run timing claims on a quiet macOS arm64 machine
-- status: open
-- priority: low
-- next: Native Windows x64 rows recorded 2026-12-03 for the BenchmarkDotNet suite (best-practices/performance-strings-and-collections.md) and the signaling, expression-trees and SIMD probes. Still open: re-run the same suite and probes on the M2 at a load average below 2 and update the M2 ranges
-- from: 2026-12-01 · 2026-12-01 · f4a6c0b
-- updated: 2026-12-03
-
 ### T-92 dotnet KB: ADO.NET and data access doc
 - status: open
 - priority: normal
