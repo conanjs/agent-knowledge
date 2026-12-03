@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-152 JS/V8: why pointer compression slows the odd-squares loops and __proto__ literals on x64
+- status: done
+- priority: low
+- next: Profile E9n against E9c (the WSL Linux x64 builds) for those cases.
+- from: 2026-12-02
+- closed: 2026-12-03 · Profiled 2026-12-03 (native Linux x64 in WSL 2, E9c vs E9n): odd-squares gap = 31-bit Smi overflow plus reused feedback (confirmed; reduce rows had no gap); prototype and Object.prototype[0] gaps sit in V8's C++ runtime (confirmed), 28-41% on per-thread cage-base reads (partly confirmed); rest not split from the GCC 12.2.1 vs 15.1.0 change. Docs: problem-classes-javascript-engine.md, v8-compiler-pipeline-deep-dive.md 6.5, three best-practice notes
+
 ### T-24 dotnet: measure Microsoft's headline performance figures
 - status: done
 - priority: low
