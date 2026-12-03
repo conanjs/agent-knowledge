@@ -152,12 +152,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Read the 'Not applied' lists in research/_audit/copilot-docs-review-2026-12-01/fixes/*.md (e.g. PostgreSQL 18 WITHOUT OVERLAPS, NOT NULL NOT VALID, failover slots and incremental backup, pg_upgrade statistics step, transaction_timeout not covering prepared transactions, virtual-thread pinning flags); ask V which to add, then add them with sources or a lab run and run the review-knowledge-doc skill
 - from: 2026-12-01
 
-### T-107 dotnet KB: Entity Framework Core topic (DbContext, change tracking, queries, migrations, concurrency)
-- status: open
-- priority: high
-- next: Write knowledge/ef-core/index.md (first doc knowledge/ef-core/dbcontext-and-change-tracking.md) (concept). Gap: learning-path.md lists EF Core as a future topic of its own and T-92 covers only raw ADO.NET. The official overview names the production pitfalls (many Includes, lazy loading, migrations at startup, concurrency handling, default column types), and each can be shown with SQL logs in a lab. Next: Read the EF Core overview, then DbContext lifetime and pooling, Change tracking, Efficient querying (single versus split queries, N+1), Applying migrations, and Handling concurrency conflicts. Lab on .NET 10 with Microsoft.EntityFrameworkCore.Sqlite 10.x and the dotnet-ef tool (NuGet download, V's OK): log the generated SQL with LogTo, show N+1 against Include and AsSplitQuery, AsNoTracking memory and time, a DbUpdateConcurrencyException from a row-version token, a scoped DbContext against AddDbContextPool, and a migration bundle against Database.Migrate at startup. Build on the T-92 data/ subtopic if it lands first. Sources opened in the 2026-12-02 topic survey: https://learn.microsoft.com/en-us/ef/core/
-- from: 2026-12-02
-
 ### T-108 dotnet KB: health checks, readiness and liveness, and SDK container publishing
 - status: open
 - priority: normal
