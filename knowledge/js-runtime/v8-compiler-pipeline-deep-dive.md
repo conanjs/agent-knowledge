@@ -94,7 +94,7 @@ The Maglev post (2023-12-05) puts Maglev's compile speed at "roughly 10x slower 
 
 ```js
 // Run: node --allow-natives-syntax toobig.mjs   (a function over --max-optimized-bytecode-size: TurboFan, forced)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 if (process.argv[2]) {
   const k = Number(process.argv[2]);
   const f = new Function('a', 'let t = a;' + 't = (t * 3 + 1) | 0;'.repeat(k) + 'return t;');
@@ -102,7 +102,7 @@ if (process.argv[2]) {
   console.log(`TurboFan=${!!(%GetOptimizationStatus(f) & 64)}`);
 } else {
   for (const flags of [[], ['--max-optimized-bytecode-size=200000']]) for (const k of [3100, 3200, 3250, 3400]) {
-    const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--print-bytecode', ...flags, new URL(import.meta.url).pathname, String(k)], { encoding: 'utf8', maxBuffer: 1 << 29 });
+    const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--print-bytecode', ...flags, fileURLToPath(import.meta.url), String(k)], { encoding: 'utf8', maxBuffer: 1 << 29 });
     const lens = [...r.stdout.matchAll(/Bytecode length: (\d+)/g)].map((m) => Number(m[1]));
     console.log(`${(flags[0] ?? '(default)').padEnd(40)} ${k} statements, bytecode ${Math.max(...lens)}: ${r.stdout.match(/TurboFan=(true|false)/)?.[0]}`);
   }
@@ -138,7 +138,7 @@ const names = ['sparkplug', 'maglev', 'turbofan', 'turboshaft', 'concurrent-reco
   'max-inlined-bytecode-size-cumulative', 'max-maglev-inlined-bytecode-size', 'turbo-inline-array-builtins',
   'turbo-escape', 'maglev-escape-analysis'];
 for (const n of names) {
-  const m = text.match(new RegExp(`\\n  --${n} \\(.*\\)\\n\\s+type: \\w+  default: (\\S+)`));
+  const m = text.match(new RegExp(`\\n  --${n} \\(.*\\)\\r?\\n\\s+type: \\w+  default: (\\S+)`));
   console.log(m ? m[1] : `--${n}: not found`);
 }
 for (const n of ['max-deopt-count', 'trace-ic', 'log-ic', 'trace-deopt', 'trace-opt', 'trace-osr', 'trace-turbo-inlining'])
@@ -193,7 +193,7 @@ The names say "invocation count", but the lab shows that a function with a loop 
 
 ```js
 // Run: node --allow-natives-syntax tierup.mjs   (re-runs itself; natural tier-up, no %Optimize... calls)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 if (process.argv[2] === 'child') {
   const tier = (s) => s & 64 ? 'TurboFan' : s & 32 ? 'Maglev' : s & 32768 ? 'Sparkplug' : s & 128 ? 'Ignition' : 'none';
   function sum(arr) { let t = 0; for (let i = 0; i < arr.length; i++) t += arr[i]; return t; }
@@ -208,7 +208,7 @@ if (process.argv[2] === 'child') {
   console.log(seen.join(' -> '));
 } else {
   const run = (flags, mode) => spawnSync(process.execPath, ['--allow-natives-syntax', ...flags,
-    new URL(import.meta.url).pathname, 'child', mode], { encoding: 'utf8' }).stdout.trim();
+    fileURLToPath(import.meta.url), 'child', mode], { encoding: 'utf8' }).stdout.trim();
   console.log('--single-threaded:            ', run(['--single-threaded'], 'calls'));
   console.log('--single-threaded --no-maglev:', run(['--single-threaded', '--no-maglev'], 'calls'));
   console.log('--single-threaded --no-maglev --no-turbofan:', run(['--single-threaded', '--no-maglev', '--no-turbofan'], 'calls'));
@@ -238,7 +238,7 @@ A feedback vector holds, for each operation of a function, what it has seen: the
 
 ```js
 // Run: node --allow-natives-syntax fv.mjs   (after how many calls does a feedback vector exist? binary search over child runs)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const src = { short: 'return a + 1;', long: 'let t = a;' + 't = (t * 3 + 1) | 0;'.repeat(60) + 'return t;',
   loop8: 'let t = 0; for (let i = 0; i < 8; i++) t += i; return t + a;' };
 if (process.argv[2]) {
@@ -248,7 +248,7 @@ if (process.argv[2]) {
   %DebugPrint(f);
 } else {
   const has = (flags, name, n) => !/No feedback vector/.test(spawnSync(process.execPath, ['--allow-natives-syntax', ...flags,
-    new URL(import.meta.url).pathname, name, String(n)], { encoding: 'utf8' }).stdout.match(/feedback vector: .*/)?.[0] ?? 'No feedback vector');
+    fileURLToPath(import.meta.url), name, String(n)], { encoding: 'utf8' }).stdout.match(/feedback vector: .*/)?.[0] ?? 'No feedback vector');
   for (const flags of [[], ['--invocation-count-for-feedback-allocation=2'], ['--invocation-count-for-feedback-allocation=40']]) {
     const row = [];
     for (const name of Object.keys(src)) {
@@ -274,7 +274,7 @@ Run: `docker run --rm --network none -v "$PWD:/work" -w /work node:24.22.1-alpin
 
 ```js
 // Run: node --allow-natives-syntax feedback.mjs   (re-runs itself with --trace-turbo-inlining)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const warmups = Number(process.argv[2]);
 if (warmups) {
   function addOne(a) { return a + 1; }
@@ -285,9 +285,9 @@ if (warmups) {
 } else {
   for (const n of ['2', '20']) {
     const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-turbo-inlining',
-      new URL(import.meta.url).pathname, n], { encoding: 'utf8' });
+      fileURLToPath(import.meta.url), n], { encoding: 'utf8' });
     console.log(`--- ${n} warm-up calls before %OptimizeFunctionOnNextCall`);
-    console.log(r.stdout.trim().split('\n').map((l) => l.replace(/0x[0-9a-f]+ \{0x[0-9a-f]+ /g, '{').replace(/0x[0-9a-f]+ /g, '')).join('\n'));
+    console.log(r.stdout.trim().split(/\r?\n/).map((l) => l.replace(/(?:0x[0-9a-f]+|[0-9A-F]{16}) \{(?:0x[0-9a-f]+|[0-9A-F]{16}) /g, '{').replace(/(?:0x[0-9a-f]+|[0-9A-F]{16}) /g, '')).join('\n'));
   }
 }
 ```
@@ -327,8 +327,8 @@ A site goes megamorphic when the number of valid maps reaches `--max-valid-polym
 
 ```js
 // Run: node ic.mjs   (re-runs itself with --log-ic and prints the state changes of the sites below)
-import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
 if (process.argv[2] === 'child') {
   function getX(o) { return o.x; }        // line 5: a property load
   function setY(o, v) { o.y = v; }        // line 6: a property store (y already exists)
@@ -337,10 +337,10 @@ if (process.argv[2] === 'child') {
   for (let i = 0; i < 12; i++) { getX(shapes[0]); setY(shapes[0], i); } // warm-up: one shape
   for (const o of shapes) { console.log(`feeding shape ${shapes.indexOf(o) + 1}`); getX(o); setY(o, 1); }
 } else {
-  const log = '/tmp/ic-lab.log';
+  const log = join(tmpdir(), 'ic-lab.log');
   const r = spawnSync(process.execPath, ['--log-ic', `--logfile=${log}`, '--no-logfile-per-isolate',
-    new URL(import.meta.url).pathname, 'child'], { encoding: 'utf8' });
-  console.log('child stdout:', r.stdout.trim().split('\n').join(' / '));
+    fileURLToPath(import.meta.url), 'child'], { encoding: 'utf8' });
+  console.log('child stdout:', r.stdout.trim().split(/\r?\n/).join(' / '));
   // Columns of an IC line: kind, pc, time, line, column, old state, new state, map, key, ...
   for (const l of readFileSync(log, 'utf8').split('\n')) {
     const f = l.split(',');
@@ -380,7 +380,7 @@ Maglev and TurboFan compile for what the feedback says, and put a check before e
 
 ```js
 // Run: node --allow-natives-syntax deoptframe.mjs   (re-runs itself with --trace-deopt-verbose)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 if (process.argv[2] === 'child') {
   function getX(o) { return o.x; }
   %PrepareFunctionForOptimization(getX);
@@ -389,10 +389,10 @@ if (process.argv[2] === 'child') {
   getX({ y: 0, x: 4 });                       // another shape: the TurboFan code deopts here
 } else {
   const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-deopt-verbose',
-    new URL(import.meta.url).pathname, 'child'], { encoding: 'utf8' });
-  for (const l of r.stdout.split('\n'))
+    fileURLToPath(import.meta.url), 'child'], { encoding: 'utf8' });
+  for (const l of r.stdout.split(/\r?\n/))
     if (/\[bailout \(|reading input frame|translating interpreted frame|bailout end/.test(l))
-      console.log(l.trim().replace(/0x[0-9a-f]+ /g, '').replace(/ \(sfi = 0x[0-9a-f]+\)/g, '')
+      console.log(l.trim().replace(/(?:0x[0-9a-f]+|[0-9A-F]{16}) /g, '').replace(/ \(sfi = (?:0x[0-9a-f]+|[0-9A-F]{16})\)/g, '')
         .replace(/, FP to SP delta.*\]$/, ']').replace(/took [0-9.]+ ms/, 'took … ms').replace(/; inputs:$/, ''));
 }
 ```
@@ -423,7 +423,7 @@ The script below forces TurboFan on six small functions, then calls each with a 
 
 ```js
 // Run: node --allow-natives-syntax deopt.mjs   (it re-runs itself once per case with --allow-natives-syntax --trace-deopt-verbose)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const cases = {
   wrongMap() {
     function getX(o) { return o.x; }
@@ -485,9 +485,9 @@ if (name) { cases[name](); }
 else {
   for (const c of Object.keys(cases)) {
     const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-deopt-verbose',
-      new URL(import.meta.url).pathname, c], { encoding: 'utf8' });
-    const lines = r.stdout.split('\n').filter((l) => /\[bailout \(|deoptimize at|marking dependent/.test(l))
-      .map((l) => l.trim().replace(/0x[0-9a-f]+ /g, '').replace(/ \(sfi = 0x[0-9a-f]+\)/g, '')
+      fileURLToPath(import.meta.url), c], { encoding: 'utf8' });
+    const lines = r.stdout.split(/\r?\n/).filter((l) => /\[bailout \(|deoptimize at|marking dependent/.test(l))
+      .map((l) => l.trim().replace(/(?:0x[0-9a-f]+|[0-9A-F]{16}) /g, '').replace(/ \(sfi = (?:0x[0-9a-f]+|[0-9A-F]{16})\)/g, '')
         .replace(/, FP to SP delta.*\]$/, ']').replace(/file:\/\/\S*\//, ''));
     console.log(`--- ${c}\n${lines.join('\n')}`);
   }
@@ -548,7 +548,7 @@ A deopt loop would be optimize, deopt, optimize, deopt, without end. This build 
 
 ```js
 // Run: node deoptloop.mjs   (re-runs itself with --single-threaded --trace-opt --trace-deopt)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 if (process.argv[2] === 'child') {
   function getX(o) { return o.x; }
   // Phase k feeds objects of k different shapes, 20 000 calls per phase.
@@ -561,8 +561,8 @@ if (process.argv[2] === 'child') {
   }
 } else {
   const r = spawnSync(process.execPath, ['--single-threaded', '--trace-opt', '--trace-deopt',
-    new URL(import.meta.url).pathname, 'child'], { encoding: 'utf8' });
-  for (const l of r.stdout.split('\n')) {
+    fileURLToPath(import.meta.url), 'child'], { encoding: 'utf8' });
+  for (const l of r.stdout.split(/\r?\n/)) {
     if (/^phase/.test(l)) console.log(l);
     else if (/getX/.test(l) && /completed compiling|bailout \(/.test(l))
       console.log('  ' + (l.match(/target (\w+)/)?.[0] ?? l.match(/reason: [^)]*\)/)?.[0].replace(/\)$/, '')));
@@ -602,7 +602,7 @@ phase 8: 8 shape(s)
 
 ```js
 // Run: node deoptloop-var.mjs   (deopts per phase for other site kinds, shape builders and phase lengths)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const sites = {
   load:      new Function('return function probe(o) { return o.x; }')(),
   store:     new Function('return function probe(o, v) { o.x = v; return v; }')(),
@@ -632,9 +632,9 @@ if (process.argv[2] === 'child') {
   }
 } else {
   for (const site of Object.keys(sites)) for (const builder of ['firstKey', 'order', 'classes']) for (const perPhase of ['20000', '3000']) {
-    const r = spawnSync(process.execPath, ['--single-threaded', '--trace-deopt', new URL(import.meta.url).pathname, 'child', site, builder, perPhase], { encoding: 'utf8' });
+    const r = spawnSync(process.execPath, ['--single-threaded', '--trace-deopt', fileURLToPath(import.meta.url), 'child', site, builder, perPhase], { encoding: 'utf8' });
     const perP = Array(9).fill(0); let ph = 0;
-    for (const l of r.stdout.split('\n')) {
+    for (const l of r.stdout.split(/\r?\n/)) {
       const m = l.match(/^phase (\d)/); if (m) { ph = Number(m[1]); continue; }
       if (/bailout \(/.test(l) && /JSFunction probe/.test(l)) perP[ph]++;
     }
@@ -683,7 +683,7 @@ A function called once with a long loop never reaches its call-count budget. V8 
 
 ```js
 // Run: node osr.mjs   (re-runs itself with --single-threaded --trace-osr --trace-opt --trace-deopt)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 if (process.argv[2] === 'child') {
   function longLoop(n) {                       // called once: only OSR can optimize it
     let t = 0;
@@ -694,13 +694,13 @@ if (process.argv[2] === 'child') {
 } else {
   for (const n of ['1000', '5000000']) {
     const r = spawnSync(process.execPath, ['--single-threaded', '--trace-osr', '--trace-opt', '--trace-deopt',
-      new URL(import.meta.url).pathname, 'child', n], { encoding: 'utf8' });
+      fileURLToPath(import.meta.url), 'child', n], { encoding: 'utf8' });
     console.log(`--- n = ${n}`);
     let prev = '', count = 0;
     const flush = () => { if (prev) console.log(prev + (count > 1 ? `   (x${count})` : '')); };
-    for (const l of r.stdout.split('\n')) {
+    for (const l of r.stdout.split(/\r?\n/)) {
       if (!/longLoop|^result/.test(l)) continue;
-      const m = l.replace(/0x[0-9a-f]+ /g, '').replace(/ \(sfi = 0x[0-9a-f]+\)/g, '')
+      const m = l.replace(/(?:0x[0-9a-f]+|[0-9A-F]{16}) /g, '').replace(/ \(sfi = (?:0x[0-9a-f]+|[0-9A-F]{16})\)/g, '')
         .replace(/ - took .*$/, '').replace(/, old urgency: \d+, new urgency: \d+/, '');
       if (m === prev) count++; else { flush(); prev = m; count = 1; }
     }
@@ -741,7 +741,7 @@ TurboFan inlines a callee when the call site's feedback names a target, the call
 
 ```js
 // Run: node --allow-natives-syntax inline.mjs   (re-runs each case with --trace-turbo-inlining)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const warm = (caller, arg) => {
   %PrepareFunctionForOptimization(caller);
   for (let i = 0; i < 20; i++) caller(arg);
@@ -794,9 +794,9 @@ const name = process.argv[2];
 if (name) cases[name]();
 else for (const c of Object.keys(cases)) {
   const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-turbo-inlining',
-    new URL(import.meta.url).pathname, c], { encoding: 'utf8' });
-  const out = r.stdout.split('\n').filter((l) => l && !/SharedFunctionInfo warm>/.test(l))
-    .map((l) => l.replace(/0x[0-9a-f]+ \{0x[0-9a-f]+ /g, '{').replace(/0x[0-9a-f]+ /g, ''));
+    fileURLToPath(import.meta.url), c], { encoding: 'utf8' });
+  const out = r.stdout.split(/\r?\n/).filter((l) => l && !/SharedFunctionInfo warm>/.test(l))
+    .map((l) => l.replace(/(?:0x[0-9a-f]+|[0-9A-F]{16}) \{(?:0x[0-9a-f]+|[0-9A-F]{16}) /g, '{').replace(/(?:0x[0-9a-f]+|[0-9A-F]{16}) /g, ''));
   console.log(`--- ${c}\n${out.join('\n')}`);
 }
 ```
@@ -833,7 +833,7 @@ Inlining {<SharedFunctionInfo m>} into {<SharedFunctionInfo caller>}
 
 ```js
 // Run: node --allow-natives-syntax inline-var.mjs   (inlining limit: where the 460 comes from, and what a comment does)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const arg = process.argv[2];
 const mk = (k) => new Function('a', 'let t = a;' + 't = (t * 3 + 1) | 0;'.repeat(k) + 'return t;');
 const bodies = {
@@ -854,8 +854,8 @@ else for (const flags of [[], ['--max-inlined-bytecode-size=2000']]) {
   console.log(`--- flags: ${flags.join(' ') || '(default)'}`);
   for (const n of Object.keys(bodies)) {
     const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-turbo-inlining', '--print-bytecode', ...flags,
-      new URL(import.meta.url).pathname, n], { encoding: 'utf8', maxBuffer: 1 << 28 });
-    const out = r.stdout.split('\n');
+      fileURLToPath(import.meta.url), n], { encoding: 'utf8', maxBuffer: 1 << 28 });
+    const out = r.stdout.split(/\r?\n/);
     // bytecode length of the callee: the anonymous function made by new Function
     // the callee (made by new Function) is compiled before `run` starts, so its block is the one right before the block of `run`
     const heads = out.map((l, i) => (/\[generated bytecode for function:/.test(l) ? i : -1)).filter((i) => i >= 0);
@@ -909,7 +909,7 @@ When TurboFan has inlined enough to see an object's whole life, and the object n
 
 ```js
 // Run: node --allow-natives-syntax escape.mjs   (re-runs itself with --trace-gc, with and without escape analysis)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 if (process.argv[2] === 'child') {
   function dist(x, y) { const p = { x, y }; return Math.sqrt(p.x * p.x + p.y * p.y); } // p never leaves
   function total(n) { let t = 0; for (let i = 0; i < n; i++) t += dist(i * 0.5, 1.5); return t; }
@@ -926,9 +926,9 @@ if (process.argv[2] === 'child') {
   for (const [label, flags, which] of [['escape analysis on (default)', [], 'clean'],
     ['--no-turbo-escape', ['--no-turbo-escape'], 'clean'], ['object stored outside', [], 'leaky']]) {
     const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-gc', ...flags,
-      new URL(import.meta.url).pathname, 'child', which], { encoding: 'utf8' });
-    const scavenges = r.stdout.split('\n').filter((l) => /Scavenge/.test(l)).length;
-    const status = r.stdout.split('\n').find((l) => l.startsWith('status'));
+      fileURLToPath(import.meta.url), 'child', which], { encoding: 'utf8' });
+    const scavenges = r.stdout.split(/\r?\n/).filter((l) => /Scavenge/.test(l)).length;
+    const status = r.stdout.split(/\r?\n/).find((l) => l.startsWith('status'));
     console.log(`${label.padEnd(30)} ${status}, scavenges: ${scavenges > 20 ? 'more than 20' : scavenges}`);
   }
 }
@@ -955,7 +955,7 @@ Calling with fewer arguments assigns `undefined` to the missing parameters; extr
 
 ```js
 // Run: node --allow-natives-syntax calls.mjs   (re-runs each case with --trace-turbo-inlining --trace-deopt)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const sloppyArgs = new Function('a', 'a = 2; return arguments[0];');   // sloppy mode: arguments aliases a
 let kept;
 const T = {
@@ -986,10 +986,10 @@ if (name) {
 } else {
   for (const c of Object.keys(T)) {
     const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-turbo-inlining', '--trace-deopt',
-      new URL(import.meta.url).pathname, c], { encoding: 'utf8' });
-    const lines = r.stdout.split('\n');
+      fileURLToPath(import.meta.url), c], { encoding: 'utf8' });
+    const lines = r.stdout.split(/\r?\n/);
     const status = lines.find((l) => l.startsWith('STATUS')).slice(7);
-    const inlined = lines.filter((l) => /^Inlining 0x/.test(l)).map((l) => l.match(/<SharedFunctionInfo ?(\w*)>/)[1] || '(anonymous)').filter((n) => n !== 'call');
+    const inlined = lines.filter((l) => /^Inlining (?:0x[0-9a-f]+|[0-9A-F]{16})/.test(l)).map((l) => l.match(/<SharedFunctionInfo ?(\w*)>/)[1] || '(anonymous)').filter((n) => n !== 'call');
     const deopts = lines.filter((l) => /\[bailout/.test(l)).map((l) => l.match(/reason: ([^)]*)\)/)[1]);
     console.log(`${c.padEnd(17)} caller ${status}; target inlined: ${inlined.join(', ') || 'none'}; deopts: ${deopts.join(', ') || 'none'}`);
   }
@@ -1026,8 +1026,8 @@ const { spawnSync } = require('node:child_process');
 if (process.argv[2] !== 'child') {
   const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-turbo-inlining', __filename, 'child'], { encoding: 'utf8' });
   let inlined = false;
-  for (const l of r.stdout.split('\n')) {
-    if (/^Inlining 0x.*sum3/.test(l)) inlined = true;
+  for (const l of r.stdout.split(/\r?\n/)) {
+    if (/^Inlining (?:0x[0-9a-f]+|[0-9A-F]{16}).*sum3/.test(l)) inlined = true;
     const m = l.match(/^(\w+) +(TurboFan|not TurboFan)$/);
     if (m) { console.log(`${m[1].padEnd(15)} ${m[2]}, sum3 inlined: ${inlined ? 'yes' : 'no'}`); inlined = false; }
   }
@@ -1121,7 +1121,7 @@ withStatement   TurboFan
 
 ```js
 // Run: node --allow-natives-syntax natural.mjs   (natural tier-up: no %Optimize... call; status read after every call)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const S = {
   controlPlain: [function plain(a) { return a < 0 ? 0 : a; }, (f) => f(1)],
   controlLoop: [function plainLoop(n) { let s = 0; for (let i = 0; i < n; i++) s += i; return s; }, (f) => f(20)],
@@ -1155,8 +1155,8 @@ if (name) {
   }
   console.log(`first TurboFan at call ${first || 'never'}; status after 40000 calls: ${last}`);
 } else for (const n of Object.keys(S)) {
-  const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--single-threaded', '--no-turbo-inlining', '--no-maglev-inlining', new URL(import.meta.url).pathname, n], { encoding: 'utf8' });
-  console.log(`${n.padEnd(27)} ${r.stdout.trim() || r.stderr.split('\n')[0]}`);
+  const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--single-threaded', '--no-turbo-inlining', '--no-maglev-inlining', fileURLToPath(import.meta.url), n], { encoding: 'utf8' });
+  console.log(`${n.padEnd(27)} ${r.stdout.trim() || r.stderr.split(/\r?\n/)[0]}`);
 }
 ```
 
@@ -1195,7 +1195,7 @@ Array methods are built-ins, but TurboFan can inline the method and its callback
 
 ```js
 // Run: node --allow-natives-syntax builtins-inline.mjs   (re-runs itself with --trace-turbo-inlining)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const forms = {
   forEach: (a) => { let s = 0; a.forEach(function cbForEach(v) { s += v; }); return s; },
   map: (a) => a.map(function cbMap(v) { return v * 2; }).length,
@@ -1216,10 +1216,10 @@ if (name) {
 } else {
   for (const n of Object.keys(forms)) {
     const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-turbo-inlining', '--trace-deopt',
-      new URL(import.meta.url).pathname, n], { encoding: 'utf8' });
-    const inl = r.stdout.split('\n').filter((l) => /^Inlining 0x/.test(l)).map((l) => l.match(/<SharedFunctionInfo (\w+)>/)?.[1]);
-    const st = r.stdout.split('\n').find((l) => l.startsWith('STATUS')).slice(7);
-    const deopts = r.stdout.split('\n').filter((l) => /\[bailout/.test(l)).map((l) => l.match(/reason: ([^)]*)\)/)[1]);
+      fileURLToPath(import.meta.url), n], { encoding: 'utf8' });
+    const inl = r.stdout.split(/\r?\n/).filter((l) => /^Inlining (?:0x[0-9a-f]+|[0-9A-F]{16})/.test(l)).map((l) => l.match(/<SharedFunctionInfo (\w+)>/)?.[1]);
+    const st = r.stdout.split(/\r?\n/).find((l) => l.startsWith('STATUS')).slice(7);
+    const deopts = r.stdout.split(/\r?\n/).filter((l) => /\[bailout/.test(l)).map((l) => l.match(/reason: ([^)]*)\)/)[1]);
     console.log(`${n.padEnd(8)} caller ${st}; callback inlined: ${inl.some((x) => x?.startsWith('cb')) ? 'yes' : 'no'}; deopts: ${deopts.join(', ') || 'none'}`);
   }
 }
@@ -1324,7 +1324,7 @@ after %NeverOptimizeFunction          129 IsFunction|Interpreted
 
 ```js
 // Run: node --allow-natives-syntax bits-extra.mjs   (re-runs itself; shows the status bits that tiers.mjs did not reach)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const BITS = ['IsFunction','NeverOptimize','AlwaysOptimize','MaybeDeopted','Optimized','Maglevved',
   'TurboFanned','Interpreted','MarkedForOptimization','MarkedForConcurrentOptimization',
   'OptimizingConcurrently','IsExecuting','TopmostFrameIsTurboFanned','LiteMode',
@@ -1370,8 +1370,8 @@ if (process.argv[2] === 'child') {
   for (const flags of [[], ['--always-turbofan'], ['--deopt-every-n-times=100'], ['--lite-mode'], ['--jitless'],
     ['--optimize-on-next-call-optimizes-to-maglev'], ['--optimize-maglev-optimizes-to-turbofan']]) {
     console.log(`--- flags: ${flags.join(' ') || '(none)'}`);
-    const r = spawnSync(process.execPath, ['--allow-natives-syntax', ...flags, new URL(import.meta.url).pathname, 'child', flags.length ? 'flag' : 'default'], { encoding: 'utf8' });
-    console.log(r.stdout.trimEnd() || r.stderr.split('\n')[0]);
+    const r = spawnSync(process.execPath, ['--allow-natives-syntax', ...flags, fileURLToPath(import.meta.url), 'child', flags.length ? 'flag' : 'default'], { encoding: 'utf8' });
+    console.log(r.stdout.trimEnd() || r.stderr.split(/\r?\n/)[0]);
   }
 }
 ```
@@ -3063,13 +3063,23 @@ The scripts ran again on 2026-12-02 on one x64 laptop: all twenty-five on Window
 
 The machine: an ASUS ROG Strix G512LI laptop with an Intel Core i7-10750H (Comet Lake, 6 cores and 12 threads, 2.6 GHz base; SSE4.2 and AVX2, no AVX-512) and 31.8 GB of memory (WSL 2 sees 12 CPUs and 15.5 GiB), on AC power, Windows power plan "Performance". The three Linux tarballs matched the SHA-256 sums published next to them. Timing runs: three per script and build, round by round (run 1 of everything, then run 2, then run 3), one at a time, from 19:20 to 20:08; each started only when a one-second sample of the Windows counter `\Processor(_Total)\% Processor Time` was below 15 %, which it was at 3.5 to 14.3 % (median 7.6 %) at the start of the 450 timing runs of the six V8 and Node.js docs; no other lab job ran. The behaviour runs ran earlier the same day, with other jobs loading the CPU; they print tiers, traces and counts, not times.
 
-**The scripts as printed do not work on Windows**, on all three versions ✅[^lab-windows]:
-- The 17 scripts that re-run themselves pass `new URL(import.meta.url).pathname` to the child. On Windows that is `/D:/…`, and the child fails with `Cannot find module 'D:\D:\…'`; the parent then prints nothing, wrong lines or an error. `ic.mjs` also writes `/tmp/ic-lab.log`, which on Windows means `\tmp\` on the current drive, absent here.
-- The child's lines end in CR-LF, because the C runtime opens `stdout` in text mode ✅[^ms-text-mode], which turns LF into CR-LF on output ✅[^ms-fopen]. So `flags.mjs`, whose patterns contain `\)\n`, prints `not found` for every flag.
-- V8 prints addresses as 16 upper-case hex digits without `0x` (for example `0000022BA04D4F71`), so the scripts' patterns `/^Inlining 0x/` and `/ \(sfi = 0x[0-9a-f]+\)/` never match: `calls.mjs` prints `target inlined: none` for every case.
+**The scripts as printed on 2026-12-02 did not work on Windows**, on all three versions ✅[^lab-windows]:
+- The 17 scripts that re-run themselves passed `new URL(import.meta.url).pathname` to the child. On Windows that is `/D:/…`, and the child fails with `Cannot find module 'D:\D:\…'`; the parent then printed nothing, wrong lines or an error. `ic.mjs` also wrote `/tmp/ic-lab.log`, which on Windows means `\tmp\` on the current drive, absent here.
+- The child's lines end in CR-LF, because the C runtime opens `stdout` in text mode ✅[^ms-text-mode], which turns LF into CR-LF on output ✅[^ms-fopen]. So `flags.mjs`, whose patterns contained `\)\n`, printed `not found` for every flag.
+- V8 prints addresses as 16 upper-case hex digits without `0x` (for example `0000022BA04D4F71`), so the scripts' patterns `/^Inlining 0x/` and `/ \(sfi = 0x[0-9a-f]+\)/` never matched: `calls.mjs` printed `target inlined: none` for every case.
 - The order of V8's trace lines against the script's own `console.log` lines is lost (below).
 
 For the runs below, each script was copied with two changes, each on its own line so that no line number moved: `process.argv[1]` instead of the pathname, and a lab folder instead of `/tmp/`. The scripts that parse a child's output ran with a preload (`node --import=<file>`) that turns CR-LF into LF and such addresses into the `0x` form in the strings the parent receives. Neither changes what V8 does. Node.js 25.7.0 also ran the twelve 14.1-mask copies of §6.4, as E4 did.
+
+**The printed scripts since 2026-12-03** (tracker item T-151). The failures above are those of the text printed on 2026-12-02. Since 2026-12-03 the scripts carry the fixes themselves, each on a line they already had, so no line or column that a trace prints moved; a new import joins the existing import line:
+- the 17 scripts pass `fileURLToPath(import.meta.url)` to the child. Node.js documents it as a valid absolute path on every platform, `C:\path\` on Windows, and marks `new URL('file:///C:/path/').pathname`, which gives `/C:/path/`, as incorrect ✅[^node-url];
+- `ic.mjs` writes its log to `os.tmpdir()`: `TEMP` or `TMP` on Windows; elsewhere `TMPDIR`, `TMP` or `TEMP`, else `/tmp` ✅[^node-os];
+- every split of a child's output is `split(/\r?\n/)`, and `flags.mjs` matches `\)\r?\n`;
+- every address pattern takes both forms, `(?:0x[0-9a-f]+|[0-9A-F]{16})`, because one Windows trace line can hold both: `Inlining 0000026844FB1CE8 {0x001bb80d5099 <SharedFunctionInfo addOne>} …` ✅[^lab-t151].
+
+The 19 changed scripts (those 17, `callforms.js` and `flags.mjs`) ran once each on 2026-12-03, as printed and without a preload ✅[^lab-t151]:
+- in `node:24.22.1-alpine` on linux/amd64 (Docker Desktop on the same laptop), each printed the same lines as its earlier text in the same image (addresses and times masked), and the baseline's lines except the x64 frame sizes of `deoptframe.mjs` (`variable_frame_size=8, frame_size=88`, as on W);
+- natively on Windows with Node.js 24.22.1, 11 printed the baseline's lines. `deopt.mjs` and `deoptframe.mjs` differed only in the opt id and those frame sizes. `tierup.mjs`'s default-flags line had a `none` step, a variant §2.2 records. The five scripts of the next paragraph were still unreadable, with the same symptoms: the fixes do not change how V8's output reaches the pipe.
 
 **Trace order lost in a pipe on Windows.** On Windows, V8 writes its trace text with the C runtime's `vfprintf(stdout, …)` whenever standard output is a console, a pipe or a file ✅[^v8-win32]. The C runtime buffers a stream in 4 KB blocks and flushes `stdout` when the buffer is full, or after each call only when it writes to a character device ✅[^ms-stream-io]. Node.js turns that buffering off at start-up only in its POSIX code, with the comment "Disable stdio buffering, it interacts poorly with printf() calls elsewhere in the program (e.g., any logging from V8.)" ✅[^node-cc]. So on Windows the trace reaches the pipe in blocks, after `console.log` lines written later (an inference from these three sources and the runs). Five scripts pair a marker line with the trace lines after it, and their output cannot be read on Windows ✅[^lab-windows]:
 - `deoptloop.mjs` lost its `phase 5` line inside a block;
@@ -3158,6 +3168,7 @@ On x64 the order of B is: the index loop, then `reduce` (about 1.0 times the ind
 - **Not checked:** call-site IC states (`--log-ic` logs no call sites here); whether a polymorphic (`P`) site is slower than a monomorphic one (not timed here); Maglev inlining; the bit `MarkedForDeoptimization`; functions larger than a few hundred bytes of bytecode with the features of §3.8; TurboFan OSR from a loop that did not first enter Maglev; Turboshaft's own phases (there is no trace of them in the scripts above); the speed of `await`; the effect of `eval` on surrounding variables; a pointer-compression build on arm64 other than Chrome and Electron (see the matrix bullet; Windows and native x64 with Node.js: §6.5); on Windows, the per-phase split of the five trace scripts whose trace order a pipe loses (§6.5); in Chrome, everything the 15 scripts that read V8's own output show; in a visible Chrome window, every script except the small probe of §6.2, `loops-bench.mjs`, `natural.mjs`, `tierup.mjs` and `warmup.mjs`; Chrome on Windows as of 2026-11-29 (run on 2026-12-02: §6.2, bullet "Chrome 158 on Windows 11 x64") and on a Linux desktop with real tabs (headless Chromium 155 on Linux arm64: §6.2), Chrome's Energy Saver on battery power or set through its settings page, and phones; why a hidden tab slows from its fourth task on (§6.2; on macOS, while on Windows on 2026-12-02 the later batches of a hidden tab did not slow: §6.2); why a hidden tab kept Maglev code past the delay that V8's source describes (§6.4).
 - **Windows x64 and native Linux x64, run of 2026-12-02** (tracker items T-53, Node.js part, and T-55; §6.5): the 25 scripts on Windows 11 x64 with Node.js 22.23.4, 24.22.1 and 25.7.0 (the twelve 14.1-mask copies also on 25.7.0), as printed and as Windows copies, the 15 that re-run themselves also with the output preload; the three timing scripts three times on each Windows version and on E2n, E9c and E9n (native Linux x64 in WSL 2): 45 timing runs for this doc; machine, start criterion and CPU load in §6.5. Column W on 24.22.1: 17 same (`warmup.mjs` among them), 1 differs (x64 frame sizes), 5 cannot be read (trace order in a pipe), 2 timing scripts with other ratios (`loops-bench.mjs`, `loops-var.mjs`); on 22.23.4 and 25.7.0, apart from the same x64 frame sizes and x64 timing ratios, every readable cell gave E3's or E4's result. Sources read for the trace-order cause: V8's `platform-win32.cc` at 13.6.233.17, Node.js's `src/node.cc` at v24.22.1, and Microsoft's C runtime pages on stream I/O, `fopen` and text mode. Not run here: Chrome on Windows (tracker item T-53, another run; run on 2026-12-02 with Chrome 158.0.8127.37: §6.2, bullet "Chrome 158 on Windows 11 x64"), arm64 Windows.
 - **Electron 45.6.0 natively on Windows x64 (E7w), run of 2026-12-03** (tracker item T-53, Electron part; §6.5): the npm package `electron@45.6.0` (not Authenticode-signed) as Node on Windows 11 x64 with Smart App Control off: the 22 scripts that print no timing once each, the ten 14.1-mask copies of those scripts, `flags.mjs` with the output preload, `smi30.js`, and the child of `callforms.js` alone to read its `into` names. Against E7: 16 as E7, 2 unreadable as on W (trace order), 4 differ (`flags.mjs`, `toobig.mjs`, `ic.mjs`, `osr.mjs`). Source read for the `H` state: V8's `globals.h` and `ic.cc` on the main branch. Not run here: the three timing scripts (other jobs shared the machine), arm64 Windows.
+- **Portable scripts, run of 2026-12-03** (tracker item T-151; §6.5): the 19 scripts changed that day, once each as printed, natively on Windows 11 x64 with Node.js 24.22.1 and in `node:24.22.1-alpine` on linux/amd64, plus their earlier text in the same image. In the image: 19 of 19 as their earlier text, 18 as the baseline, 1 differs (x64 frame sizes). On Windows: 11 as the baseline, 3 differ (opt id, frame sizes, the `none` step), 5 unreadable as on 2026-12-02 (trace order). Not run here: Node.js 22.23.4 and 25.7.0, macOS, the scripts not changed.
 - Verified: 405 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
@@ -3195,6 +3206,8 @@ On x64 the order of B is: the index loop, then `reduce` (about 1.0 times the ind
 - [Stream I/O](https://learn.microsoft.com/en-us/cpp/c-runtime-library/stream-i-o) — Microsoft, living. Rank 1. Backs: §6.5 (4 KB stream buffers; `stdout` flushed when full, or after each call to a character device). [^ms-stream-io]
 - [fopen, _wfopen](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/fopen-wfopen) — Microsoft, living. Rank 1. Backs: §6.5 (text mode turns LF into CR-LF on output). [^ms-fopen]
 - [Text and Binary Mode File I/O](https://learn.microsoft.com/en-us/cpp/c-runtime-library/text-and-binary-mode-file-i-o) — Microsoft, living. Rank 1. Backs: §6.5 (`stdout` opens in text mode by default). [^ms-text-mode]
+- [URL | Node.js v24.23.0 Documentation](https://nodejs.org/docs/latest-v24.x/api/url.html) — Node.js project, v24.23.0 docs, read 2026-12-03. Rank 1. Backs: §6.5 (`url.fileURLToPath()` returns a valid absolute path on every platform: `C:\path\` on Windows for `file:///C:/path/`, where `new URL('file:///C:/path/').pathname` gives `/C:/path/`). [^node-url]
+- [OS | Node.js v24.23.0 Documentation](https://nodejs.org/docs/latest-v24.x/api/os.html) — Node.js project, v24.23.0 docs, read 2026-12-03. Rank 1. Backs: §6.5 (`os.tmpdir()`: `TEMP`, then `TMP` on Windows; `TMPDIR`, `TMP`, then `TEMP` elsewhere, else `/tmp`). [^node-os]
 - [base/process/process_win.cc at 158.0.8127.37](https://chromium.googlesource.com/chromium/src/+/refs/tags/158.0.8127.37/base/process/process_win.cc) — Chromium project, tag 158.0.8127.37 (the Chrome measured on Windows), read 2026-12-02. Rank 1. Backs: §6.2 (line 41: `kUseEcoQoSForBackgroundProcess` on by default; lines 316 to 326: EcoQoS unset for `kUserBlocking`, enabled for every other priority; lines 328 to 343: `IDLE_PRIORITY_CLASS` for `kBestEffort`, `NORMAL_PRIORITY_CLASS` for `kUserVisible` and for `kUserBlocking` unless `kUserBlockingAboveNormalPriority` is on). [^cr-process-win-158-37]
 - [base/features.cc at 158.0.8127.37](https://chromium.googlesource.com/chromium/src/+/refs/tags/158.0.8127.37/base/features.cc) — Chromium project, tag 158.0.8127.37, read 2026-12-02. Rank 1. Backs: §6.2 (lines 219 to 222: `kUserBlockingAboveNormalPriority`, Windows only, off by default). [^cr-base-features-158-37]
 - [content/browser/renderer_host/render_process_host_impl.cc at 158.0.8127.37](https://chromium.googlesource.com/chromium/src/+/refs/tags/158.0.8127.37/content/browser/renderer_host/render_process_host_impl.cc) — Chromium project, tag 158.0.8127.37, read 2026-12-02. Rank 1. Backs: §6.2 (lines 1284 to 1287: `kUserVisibleProcessPriority` off by default; lines 1450 to 1464: `ComputeAppliedPriority` keeps the process visible under `--disable-renderer-backgrounding`; lines 6112 to 6117: `kUserVisible` sent as `kUserBlocking` while that feature is off). [^cr-rphi-158-37]
@@ -3220,6 +3233,7 @@ On x64 the order of B is: the index loop, then `reduce` (about 1.0 times the ind
 - Lab matrix: the same twenty-five scripts re-run on 2026-11-27 on ten builds: E0 the baseline above; E1 macOS 26.1 arm64 with Node.js 24.22.1; E2 linux x64 emulated in Docker (`node:24.22.1-alpine-amd64`, Node.js 24.22.1); E3 macOS arm64 with Node.js 22.23.4 (V8 12.4.254.21-node.57); E4 macOS arm64 with Node.js 25.7.0 (V8 14.1.146.11-node.20); E7 Electron 43.7.7 run as Node on macOS arm64 (V8 15.0.245.31-electron.0, pointer compression and the V8 sandbox on); E9 linux x64 emulated in Docker with the Node.js project's unofficial build `node-v24.22.3-linux-x64-pointer-compression` (V8 13.6.233.17-node.63, pointer compression on, sandbox off), the 22 scripts without timing; E6 Deno 2.9.8 in Docker on linux arm64 (V8 15.0.245.2) and E8 Electron 38.8.6 run as Node on macOS arm64 (V8 14.0.365.10-electron.0), the scripts of the E7-only differences; E10 Google Chrome 158.0.8127.89 (V8 15.8.62.31) headless on macOS arm64, the 10 scripts that run in a page, 7 of them as page variants; on 2026-11-28 the same Chrome in a visible window: the probe of §6.2 in the front tab, a hidden tab, a minimized window and a covered window, a 20-second hidden-tab variant, `loops-bench.mjs` in a hidden tab and the front tab, and `natural.mjs`, `tierup.mjs` and `warmup.mjs` in the front tab; later on 2026-11-28, after a restart of the lab machine, every Chrome result re-run with one browser window at a time, and new runs: a hidden tab brought to the front again (`tier-long.js`), the probe in a dedicated and a shared worker (`worker-probe.js`, `sw-probe.js`), with V8's `--battery-saver-mode` and with Chrome's Energy Saver preference seeded in the throwaway profile, the hidden-tab slowdown with `--no-efficiency-mode`, and the seven-case status probe of §6.4; in the evening of 2026-11-28, a front tab hidden after its code reached TurboFan (`front-then-hidden.js`), a visible window without the focus, and the hidden-tab slowdown with `--disable-renderer-backgrounding` against visible tabs with spaced batches (`probe20-gap.js`, `tier-long-1s.js`). Rank 1, primary measurement; outputs of the differences quoted in §6.4. [^lab-matrix]
 - Lab, Windows x64 and native Linux x64, 2026-12-02: the twenty-five scripts on Windows 11 Pro 10.0.26300 x64 (ASUS ROG Strix G512LI, Intel Core i7-10750H, 31.8 GB, AC power, power plan "Performance") with the official Node.js 22.23.4, 24.22.1 and 25.7.0 `win-x64` zips, as printed and as Windows copies (pathname and `/tmp/` replaced, child output normalized by a preload; §6.5), and the three timing scripts three times each on Windows and in WSL 2 (Ubuntu 24.04.5, kernel 6.18.58.1-microsoft-standard-WSL2) with Node.js 24.22.1 `linux-x64`, 24.22.3 `linux-x64` and 24.22.3 `linux-x64-pointer-compression`, the tarballs checked against their SHASUMS256.txt; each timing run started with a one-second CPU sample below 15 %; outputs and the run log (CPU, AC power, power plan before each run) kept with the lab, outside this repository. [^lab-windows]
 - Lab, Electron 45.6.0 on Windows x64, 2026-12-03: Windows 11 x64 native (Smart App Control off, `VerifiedAndReputablePolicyState` 0), the laptop of the 2026-12-02 run; `npm install electron` (45.6.0) in a lab folder, unpacked by the package's own `install.js` run with Node.js 24.22.1, from the cached `electron-v45.6.0-win32-x64.zip` (SHA-256 `db3d574a51ccedc5b113002b364a9f5d89def2764dc42f9c3bbcf4fb49759ce9`, the value in the package's `checksums.json`); `electron.exe` `NotSigned` (`Get-AuthenticodeSignature`); its fuse wire read from the file: `RunAsNode` on and every fuse at the default listed on Electron's Fuses page (read 2026-12-03; linked in the References of `v8-object-and-value-representation-deep-dive.md`); `process.versions`: electron 45.6.0, node 24.23.0, v8 15.6.75.63-electron.46fec525e2404bf6; run as Node with `ELECTRON_RUN_AS_NODE=1`, called directly, on the Windows copies of the scripts (method in §6.5), once per script (three times where the 2026-12-02 run repeated one), while other jobs ran on the machine; no timing script; outputs and run log kept with the lab, outside this repository. [^lab-windows-electron]
+- Lab, portable scripts, 2026-12-03 (tracker item T-151): the scripts changed that day (§6.5), each run once as printed: natively on Windows 11 Pro 10.0.26300 x64 (Smart App Control off; the laptop of the 2026-12-02 run) with the Node.js 24.22.1 on the `PATH`, called as `node <flags> <script>` without a preload, and in `node:24.22.1-alpine` (digest `sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53`, linux/amd64, `process.arch` `x64`, Docker Desktop 29.9.2 on that laptop) with the doc's `docker run` command, next to the scripts as printed before the change in the same image. Each output was compared line by line with the quoted one, with the earlier text's output and with the 2026-12-02 Windows run of the same script on 24.22.1, after masking addresses, script paths and times. Other jobs shared the machine, so no timing was taken; outputs kept with the lab, outside this repository. [^lab-t151]
 - Lab, Windows (tracker item T-53, Chrome part): on 2026-12-02, Google Chrome 158.0.8127.37 (V8 15.8.62.31) on Windows 11 Pro 10.0.26300 x64, an ASUS ROG Strix G512LI laptop with an Intel Core i7-10750H and 31.8 GB of memory, on AC power with the power plan "Performance": 64 runs (the probe of §6.2 in twelve cases, `front-then-hidden.js`, and the 20-second variant in three cases) through a Windows runner written from §6.2's method text (Node.js 24.22.1 and a PowerShell 7.6 helper for the Win32 calls; what it does is in the details block of the Windows bullet of §6.2). Each run's record holds the page's state at start and end, the renderer readings, the screen check and the CPU use before it; the runner and the records were kept in the lab folder, not in this repository. Rank 1, primary measurement; outputs quoted in §6.2. [^lab-windows-chrome]
 
 ## Related

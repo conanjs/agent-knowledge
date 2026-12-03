@@ -454,12 +454,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Clear the DD-4 warnings, for example javascript/best-practices/browser-rendering-and-interaction.md, measuring-performance.md and functions-and-optimization.md. One example to fix: "a hidden tab's code ran slower from the script's fourth task on" holds on macOS only.
 - from: 2026-12-02
 
-### T-151 JS/V8: make the deep dives' lab scripts portable to Windows
-- status: open
-- priority: low
-- next: Use `fileURLToPath(import.meta.url)` and `os.tmpdir()`, accept CR-LF and addresses with or without `0x`, and widen the `.sh` address masks.
-- from: 2026-12-02
-
 ### T-152 JS/V8: why pointer compression slows the odd-squares loops and __proto__ literals on x64
 - status: open
 - priority: low
