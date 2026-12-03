@@ -4,11 +4,13 @@
 # transaction, so the other two are surely queued on the migration lock before it commits.
 # Usage, from the lab folder after the MigrPg app was built into work/migr-pg-bin: postgres/lock-race.sh <database>
 # Every wait is a fixed pause or a wait for a condition, not a measurement.
+# PGHOST (added for tracker item T-181; default 127.0.0.1, as in the T-175 runs) lets the Npgsql 11 pass run this script
+# in a container against the server on the Windows host (PGHOST=host.docker.internal, npgsql11/run.sh).
 set -u
 DBNAME=${1:-migr_race}
 APP="dotnet ../migr-pg-bin/MigrPg.dll"
 mkdir -p "work/$DBNAME" && cd "work/$DBNAME" && rm -f app*.txt
-export MIGR_DB="Host=127.0.0.1;Port=${PGPORT:-55481};Username=postgres;Database=$DBNAME"
+export MIGR_DB="Host=${PGHOST:-127.0.0.1};Port=${PGPORT:-55481};Username=postgres;Database=$DBNAME"
 echo "1. $(MIGR_WHO=setup $APP reset)"
 echo "2. start three instances (MIGR_LOG=1: commands, transactions, migration events; MIGR_PAUSE_IN=Initial, MIGR_PAUSE_S=10)"
 for n in 1 2 3; do MIGR_WHO=app$n MIGR_LOG=1 MIGR_PAUSE_IN=Initial MIGR_PAUSE_S=10 $APP migrate > app$n.txt 2>&1 & eval "pid$n=\$!"; done
