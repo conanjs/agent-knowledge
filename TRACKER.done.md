@@ -4,6 +4,15 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-24 dotnet: measure Microsoft's headline performance figures
+- status: done
+- priority: low
+- next: With BenchmarkDotNet, measure the Dynamic PGO gain (default versus DOTNET_TieredPGO=0) on a few realistic benchmarks and check BenchmarkDotNet's MemoryDiagnoser accuracy claim; update knowledge/dotnet/runtime/jit-tiering-and-aot.md and performance/measuring-and-reducing-allocations.md, which cite those figures from Microsoft and BenchmarkDotNet only
+- from: 2026-11-24
+- updated: 2026-11-24
+- closed: 2026-12-03 · Measured 2026-12-03 on Windows 11 x64 (BenchmarkDotNet 0.15.8, .NET 10.0.12): Dynamic PGO ratios 0.19-0.59 on chosen cases, controls 1.00-1.02; MemoryDiagnoser 99.5% claim holds, mechanism is process-wide GC.GetTotalAllocatedBytes(precise: true) on .NET 6+; docs updated in jit-tiering-and-aot.md, measuring-and-reducing-allocations.md, lab-setup.md
+- note: Requires: BenchmarkDotNet 0.15.8 re-restored into a lab NUGET_PACKAGES folder (the 2026-11-24 copy is in a session scratchpad and will not persist); a project, not a file-based app (BenchmarkDotNet 0.15.8 cannot run from a file-based app); a quiet machine.
+
 ### T-31 Bun docs: static-route speed with a real load generator
 - status: done
 - priority: low
