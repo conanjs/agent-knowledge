@@ -411,3 +411,8 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: Run research/dotnet/httpclient-dns-lab/src/dnsprobe.cs natively on Windows against the lab DNS server and check whether ConnectTimeout and a token cancel the lookup through GetAddrInfoExCancel; update How it works 14-15 of knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md. Needs V's OK for the resolver change: a test machine or VM, or on this host a Name Resolution Policy Table rule for .lab.test only (Add-DnsClientNrptRule, admin; remove it afterwards), never the host's whole DNS setting
 - from: 2026-12-03
+
+### T-172 NestJS docs: run the rest of @nestjs/locks and @nestjs/outbox in the reliability lab
+- status: open
+- next: Extend research/nestjs/reliability-lab-2026-12-03 (two instances, shared PostgreSQL and Redis, counts not timings): @WithoutOverlapping(), a fenced write that checks LocksContext.fencingToken after a lease is lost, the outbox local transport with @OnOutboxMessage(), and retry and dead-letter handling; add the results to knowledge/nestjs/concurrency/choosing-a-concurrency-guard.md and replicas-and-scheduled-jobs.md without erasing (the T-73 run of 2026-12-03 covered locks, idempotency and outbox publish only)
+- from: 2026-12-03

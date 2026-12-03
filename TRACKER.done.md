@@ -270,6 +270,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - from: 2026-11-24
 - closed: 2026-12-03 · Run 2026-12-03 in mcr.microsoft.com/dotnet/sdk:10.0 (runtime 10.0.15) behind a lab DNS server that holds answers: long-lived handler kept the old address after a DNS change; PooledConnectionLifetime and the .NET 9+ default factory primary handler re-resolve; HttpClient.Timeout and a token end the call while the lookup runs, ConnectTimeout alone waits for it; late lookups still open a connection (PendingConnectionTimeoutOnRequestCompletion); same-name lookups queue. Standard resilience rate limiter (11.0.1): 1,050 calls -> 1,000 served, 50 RateLimiterRejectedException, outermost, not retried, per client name. Recorded in knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md; lab in research/dotnet/httpclient-dns-lab/.
 - note: Requires: a DNS server image that can add latency (for example CoreDNS or dnsmasq, a new Docker image download, V's OK), run on a private Docker network so the macOS resolver is untouched; Microsoft.Extensions.Http.Resilience 11.0.1 re-restored into a lab NUGET_PACKAGES folder.
+
 ### T-73 NestJS docs: run @nestjs/locks, @nestjs/idempotency and @nestjs/outbox in the lab
 - status: done
 - priority: normal
