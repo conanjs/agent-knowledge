@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: bun/internals
 status: verified
-applies-to: ["Bun 1.4.5", "Node.js 24.22.1"]
-last-verified: 2026-11-24
-last-updated: 2026-11-24
+applies-to: ["Bun 1.4.5", "Node.js 24.22.1", "macOS 26.1 arm64 call trace (2026-12-03)"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [bun, event-loop, microtasks, nexttick, settimeout, setimmediate, timers, unhandled-rejection, uncaught-exception, process-exit, nodejs]
 ---
 
@@ -47,7 +47,7 @@ Five actors take part in one turn of Bun's loop:
 
 1. **Bun (JS thread) — after each callback:** runs every queued `nextTick`, then drains microtasks, and repeats while new ticks appeared; then it runs the deferred queue (buffered writes, file-sink flushes) ✅[^1]. The CommonJS row of the Worked example shows the first part: `tick tick>tick` (the tick batch), then `promise micro tick>promise promise>micro` (the drain), then `promise>tick` (the repeat) ✅[^lab].
 2. **Bun (JS thread) — immediates:** runs the `setImmediate` callbacks queued for this turn ✅[^1]. Under strace 6.13 in `bunlab:2`, an immediate scheduled inside an immediate ran after the other queued immediate and after one `epoll_pwait2(3, [], 1024, {tv_sec=0, tv_nsec=0}, …)` poll, so in the next turn ✅[^lab].
-3. **uSockets (kernel boundary):** blocks in `epoll_pwait2()` (Linux) or `kevent64()` until I/O is ready or the next timer is due; ready sockets and file descriptors become callbacks or queued tasks ✅[^1]. Linux, under strace: a pending 50 ms timer was waited for with one `epoll_pwait2(3, [], 1024, {tv_sec=0, tv_nsec=36425891}, [], 8)` ✅[^lab]. The macOS `kevent64()` path was not traced, because the lab runs Linux containers only.
+3. **uSockets (kernel boundary):** blocks in `epoll_pwait2()` (Linux) or `kevent64()` until I/O is ready or the next timer is due; ready sockets and file descriptors become callbacks or queued tasks ✅[^1]. Linux, under strace: a pending 50 ms timer was waited for with one `epoll_pwait2(3, [], 1024, {tv_sec=0, tv_nsec=36425891}, [], 8)` ✅[^lab]. macOS 26.1 arm64, Bun's own calls logged through dyld interposing: the same pending 50 ms timer was waited for with one `kevent64()` on the loop's kqueue with no changes and a timeout of 45.5–48.1 ms, which returned after 46.6–49.1 ms; the callback ran 52.1–56.8 ms after `setTimeout` (three runs) ✅[^mactrace].
 4. **Timer heap (JS thread):** fires due `setTimeout`/`setInterval` callbacks after the poll, each followed by a microtask drain ✅[^1]. Two 5 ms timers printed `t1 t1>tick t1>promise t2` in three runs of each runtime: the first timer's tick and promise ran before the second timer ✅[^lab].
 5. **Bun (JS thread) — tasks and rejections:** runs queued tasks, then reports promises rejected without a handler ✅[^1].
 
@@ -113,7 +113,7 @@ All counts and orders above were measured ✅[^lab]. A second batch of 20 runs p
 - Use `unref()` for housekeeping timers and servers that must not keep a CLI process alive.
 
 ## Verification status
-- Verified: 66 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-24
+- Verified: 67 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - `linux/lab-setup.md` — the Bun 1.4.5 lab (`oven/bun:1.4.5` image, arm64) where every ✅[^lab] behaviour ran on 2026-11-24; Node comparisons used `node:24.22.1-alpine` on the same host. Two sessions: the first while other work loaded the host, the re-runs later that day at a 1-minute load average below 3. The system-call traces and the 1 ms sleep checks ran later still (load average 6–9), with strace 6.13 in `bunlab:2`. [^lab]
@@ -126,6 +126,7 @@ All counts and orders above were measured ✅[^lab]. A second batch of 20 runs p
 - [Process: unhandledRejection event](https://nodejs.org/api/process.html#event-unhandledrejection) — Node.js docs, v24. Backs: listener arguments, `rejectionHandled`, `uncaughtException`. [^7]
 - [bun run CLI flags (docs/snippets/cli/run.mdx)](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/snippets/cli/run.mdx) — Bun docs at tag bun-v1.4.5, 2026. Backs: Bun's five `--unhandled-rejections` modes (also listed by `bun --help` in 1.4.5). [^8]
 - [Process: beforeExit event](https://nodejs.org/api/process.html#event-beforeexit) — Node.js docs, v24. Backs: `beforeExit` repeats, not emitted on explicit exit. [^9]
+- `research/bun/macos-2026-12-03/` — macOS 26.1 arm64 (Apple M2), Bun 1.4.5 (`1.4.5+a7733435c`, the official `bun-darwin-aarch64.zip`, SHA-256 checked against the release's `SHASUMS256.txt`), System Integrity Protection on, no root, 2026-12-03: `run.sh` builds `trace.c`, a library that logs `clonefile`, `fcopyfile`, `copyfile` and `kevent64` through dyld interposing (Bun's signature carries `allow-dyld-environment-variables` and `disable-library-validation`, so `DYLD_INSERT_LIBRARIES` works on the released binary), then runs `copy.js`, `timer.js` and the `crash.ts` matrix with a fake `curl` first on `PATH`; output in `output-2026-12-03.txt`, three runs in all. Backs: the traced calls and the macOS crash-report results. [^mactrace]
 
 ## Related
 - `javascript/async/event-loop-and-async-await.md` — microtasks and `async`/`await` in general
