@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-178 Java: synthesize the JDK 21 to 25 upgrade deep dive into typed docs
+- status: done
+- next: Synthesize knowledge/java/upgrading-21-to-25.md (deep-dive/v1) per frameworks/knowledge/schemas/_system.md: for example a reference for the launch-option table and a how-to checklist for the upgrade; record synthesized-into in the deep dive
+- from: 2026-12-03
+- closed: 2026-12-03 · Synthesized on 2026-12-03 (b1d31e5) into java/upgrade-service-jdk-21-to-25.md (how-to, 61 claims), java/jdk-25-launch-options.md (reference, 46) and java/jdk-21-to-25-behaviour-changes.md (reference, 108); synthesized-into recorded in the deep dive, decision-map row 12 added; gaps kept in the deep dive only: no fix for the three-letter time-zone warning, JDK 21 result for Thread.suspend() only
+
 ### T-170 validate-knowledge crashes on native Windows (run-code-harness.mjs URL pathname)
 - status: done
 - next: Reproduce on Windows: node frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs fails at frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs:183 (a URL pathname used as a file path, likely /C:/...); fix with fileURLToPath and add a scenario; reported by the Windows session on 2026-12-03
