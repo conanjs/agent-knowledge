@@ -16,7 +16,7 @@ labelled "Windows 11 x64 native (Smart App Control off)"; container results name
 | Deno (native) | 2.9.8 (V8 15.0.245.2), `%LOCALAPPDATA%\Programs\deno-lab\2.9.8\deno.exe`, downloaded for this run (§3); `DENO_NO_UPDATE_CHECK=1`, `DENO_DIR=%TEMP%\r1203-t106-deno-dir` | only in containers |
 | Browsers (headless) | Chrome 158.0.8127.89, Edge 158.0.4370.45, Firefox 161.0 | Chrome 158.0.8127.108, Edge 158.0.4370.45, Firefox 161.0.1, WebKit build 2311 |
 | WebKit (§9; visible window, and headless through Playwright) | Playwright's WebKit build 2311 for Windows (playwright-core 1.61.1's `browsers.json`: revision 2311, `browserVersion` 26.5); its executables carry no version resource, so no WebKit version number could be read | build 2311, WebKit 625.1.21 |
-| Containers | Docker Desktop 4.96.3 (244472), Engine 29.9.2, WSL 3.0.5.0, kernel 6.18.58.1-microsoft-standard-WSL2, 12 vCPUs, 16,658,472,960 bytes of memory, clocksource `hyperv_clocksource_tsc_page`, timerslack 50,000 ns, linux/amd64 | OrbStack Linux VM, 8 vCPUs, 8 GB, linux/arm64 |
+| Containers | Docker Desktop 4.96.3 (244472), Engine 29.9.2, WSL 3.0.5.0, kernel 6.18.58.1-microsoft-standard-WSL2, 12 vCPUs, 16,658,472,960 bytes of memory, clocksource `hyperv_clocksource_tsc_page`, timerslack 50,000 ns (read in the Node.js and Bun images; the Deno image got `PermissionDenied`), linux/amd64 | OrbStack Linux VM, 8 vCPUs, 8 GB, linux/arm64 |
 | Images (linux/amd64) | `node:24.22.1-bookworm-slim` `sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c`; `oven/bun:1.4.5` `sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18`; `denoland/deno:alpine-2.9.8` `sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01`; `r1203-t106-tc:local` `sha256:c0eca5720268577651464dd60b4c65e3fadb139cad87541c4716ce4ee32bd977` (from `alpine:latest` `sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf`) | same tags (arm64) |
 | Node.js internals | V8 13.6.233.17-node.58, libuv 1.52.1 (24.22.1); libuv 1.51.0 in 22.23.4 and 25.7.0 | same builds |
 
@@ -29,7 +29,9 @@ as the macOS container numbers came from the OrbStack VM.
   `Get-Counter '\Processor(_Total)\% Processor Time' -SampleInterval 2 -MaxSamples 1` (the 2-second average over all 12
   logical CPUs) back to back until a sample was below 20 %, for up to 45 s, up to 3 tries; a run that still started above
   the gate would be marked BUSY. The CPU value before and after each run is in `<case>.load` and in `pass.log`.
-- **One run at a time, 3 runs per timing case**, interleaved (run 1 of every case, then run 2, then run 3), exactly the
+- **One run at a time, 3 runs per timing case**: the 389 runs are 126 cases run 3 times and 11 run once (`api-matrix`
+  for Node.js 22, 24 and 25, and the 8 browser `support` runs, which check API presence and clock steps, not time);
+  interleaved (run 1 of every case, then run 2, then run 3), exactly the
   commands in `pass.ps1`. Case names are the macOS names with a `win-` prefix: `h22`/`h24`/`h25` and `-h` are native on the
   Windows host, `c24` and `-c` are containers, `win-c-` and `win-shaped-` are container download cases.
 - **Native servers bind `127.0.0.1` only** (`download-server/server.mjs`, the client's cheap endpoint in
@@ -88,12 +90,13 @@ No certificate was installed: the HTTPS cases of §9 used the lab's throwaway se
 
 - **Native Windows sleeps in 15.5 ms steps (Node.js, Deno).** `setTimeout(fn, 1)` to `setTimeout(fn, 10)` and even
   `Atomics.wait(0.1 ms)` all slept 15.4 to 15.6 ms (p50), against 1.3 ms for Node.js on macOS. Bun is the exception at
-  1.55 ms (`Atomics.wait(1)` 1.001 ms). A Node.js or Deno heartbeat or delay histogram on Windows therefore reports a block
+  1.552–1.583 ms for 0 and 1 ms timers (`Atomics.wait(1)` 1.001 ms). A Node.js or Deno heartbeat or delay histogram on Windows therefore reports a block
   as the block plus 0 to about 16 ms, and cannot separate blocks under about 16 ms from noise.
 - **Native Node.js downloads turn the loop only every ~25 ms.** While a 256 MiB `node:http` body streamed at 625–637 MB/s,
   the heartbeat's median gap was 23–26 ms and a cheap endpoint's median wait 24.8–27.6 ms (macOS, container: worst 4.0–6.6 ms).
-  libuv 1.52.1's Windows loop handles up to 8 rounds of completed requests per turn, each TCP read completion reading up
-  to 32 × 64 KiB, and runs timers once per turn (source quoted in §5.1); that is about 16 MiB per turn, 26 ms at this rate.
+  libuv 1.52.1's Windows loop handles up to 8 rounds of completed requests after each poll and one more before the next
+  poll, so 8 or 9 rounds between two timer runs, each TCP read completion reading up to 32 × 64 KiB (source quoted in
+  §5.1); that is 16–18 MiB per turn, about 26–30 ms at this rate.
   The match is arithmetic, not a measurement of the batches.
 - **WSL2 containers: timer floor about 1.1 ms, not 3 ms.** Node.js, Bun and `Atomics.wait` 1.08–1.14 ms; Deno's
   `setTimeout` 2.13–2.17 ms (macOS/OrbStack: about 3 ms for all).
@@ -107,7 +110,7 @@ No certificate was installed: the HTTPS cases of §9 used the lab's throwaway se
   Deno's 36 ms worker start), the end-of-body work does not shrink (Node.js `arrayBuffer()` 430–450 ms at the end, `json()`
   596–960 ms), and the cheap endpoint's worst waits of about 300–400 ms come from the network: they appeared in every
   runtime, also when the main thread was free.
-- **No run was BUSY**: all 389 timing runs started below the 20 % CPU gate on the first try (before: 4.7–19.9 %).
+- **No run was BUSY**: all 389 runs (§2) started below the 20 % CPU gate on the first try (before: 4.7–19.9 %).
 - **WebKit (§9, 87 more runs, all on the first try at 5.1–18.1 %) sees the page through a 15.6 ms tick, likely Windows'
   default timer resolution (§9.4).** Its heartbeat idled at 16 ms (8 ms on macOS) and read every calibration block 1 to
   31 ms longer than it was, a 20 ms block as 32–47 ms; its
@@ -206,7 +209,7 @@ container values from deep dive A §4):
   0 of 12) and 2 of 36 in WSL2, against 1 of 36 on macOS: native Windows makes it less blind at R = 1, not reliable.
 - `api-matrix.mjs` (one 100 ms block, R = 10): `max` 97.4–99.2 ms in Bun (macOS 80.09–91.68), 0–100.2 in Deno (macOS
   0.093–0.153), 115.8–116.2 in Node.js (macOS 100.27–112.72); ELU 0 in Bun and Deno (as on macOS), 0.322–0.326 in Node.js;
-  `gc` entries 6 in Node.js, 0 in Bun and Deno.
+  `gc` entries 6, 6 and 8 in Node.js's three runs, 0 in Bun and Deno.
 
 **Downloads, natively** (`windows/download-server/client.mjs` through `windows/tools/run-case.mjs`; server and pinger are
 Node.js 24.22.1 processes on `127.0.0.1`; 256 MiB unless noted; "endpoint" is the pinger's wait for `GET /ping` on the
@@ -256,7 +259,8 @@ Calibration of the download client's own heartbeat and pinger (`variant=calib`, 
 5 → 5.4–5.5 / 5.2–8.5, 250 → 250.3–250.4 / 250.2–252.4; the pinger's worst wait for the 250 ms block 241.9–250.8 ms
 (macOS: block + 0.1–5.4 ms, pinger 241.4–249.5).
 
-**End costs timed alone** (`download-server/end-costs.mjs`, no network, native; ms; probe gaps equal the step within 0.1–15 ms):
+**End costs timed alone** (`download-server/end-costs.mjs`, no network, native; ms; probe gaps equal the step within
+0.04–23.9 ms over all 54 step runs, the 23.9 ms in Node.js's `structuredClone`, run 1: step 1,459.51 ms, gap 1,483.44 ms):
 
 | Step after the last byte | Node.js | Bun | Deno | macOS container: Node.js / Bun / Deno |
 |---|---|---|---|---|
@@ -271,23 +275,28 @@ Reading Q1:
 - **Which thread does the work.** As on macOS: Bun `fetch` reads on another thread (main-thread CPU 0–15 ms for a 256 MiB
   `arrayBuffer()`, HTTP Client 150–260 ms in WSL2); Deno does the network work on its main thread (main 219–234 ms, other
   threads 0–16 ms for the same case); Node.js delivers every chunk to its main thread (ELU 0.89–0.99 while streaming), with
-  V8's worker threads (`V8Worker`) taking 120–260 ms in WSL2. Bun's and Node.js's `node:http` keep the work on the main thread.
+  V8's worker threads (`V8Worker`) taking 120–260 ms in WSL2 in the `node:http`, body-reader and `arrayBuffer()` cases
+  (410–480 ms with `json()`, 250–280 ms in the worker case). Bun's and Node.js's `node:http` keep the work on the main thread.
 - **Native Node.js streams in ~25 ms turns** (heartbeat p50 23.1–32.4 ms and endpoint p50 24.8–33.5 ms while streaming;
   the endpoint's worst wait in the same cases was 4.0–7.7 ms in the macOS containers and 5.5–13.5 ms in WSL2). In libuv 1.52.1 (the version Node.js 24.22.1 reports),
-  `src/win/core.c` runs, per loop turn, one `uv__poll` (`OVERLAPPED_ENTRY overlappeds[128];`), then
-  `for (r = 0; r < 8 && loop->pending_reqs_tail != NULL; r++)` rounds of `uv__process_reqs`, and `uv__run_timers` only at
-  the end of the turn; `src/win/tcp.c` reads after each completion with `count = 32;` iterations of
-  `handle->alloc_cb((uv_handle_t*) handle, 65536, &buf);` until a short read, and a zero-byte read that succeeds at once is
-  queued with `uv__insert_pending_req` without waiting for the completion port. Up to 8 × 32 × 64 KiB = 16 MiB per turn at
-  625–637 MB/s is about 26 ms, which matches; the batching itself was not observed (no trace). Source read at
+  `src/win/core.c` runs, per loop turn, one round of `uv__process_reqs(loop);` before polling, one `uv__poll`
+  (`OVERLAPPED_ENTRY overlappeds[128];`), then `for (r = 0; r < 8 && loop->pending_reqs_tail != NULL; r++)` rounds of
+  `uv__process_reqs`, and `uv__run_timers` only at the end of the turn, so 8 or 9 rounds can run between two timer runs;
+  `src/win/tcp.c` reads after each completion with `count = 32;` iterations of
+  `handle->alloc_cb((uv_handle_t*) handle, 65536, &buf);` until a short read, and a zero-byte read that succeeds at once
+  (`UV_SUCCEEDED_WITHOUT_IOCP(result == 0)`) is queued with `uv__insert_pending_req` without waiting for the completion
+  port. Up to 8 or 9 rounds × 32 × 64 KiB = 16–18 MiB per turn at 625–637 MB/s is about 26–30 ms, which matches; the batching
+  itself was not observed (no trace). Source read at
   `https://github.com/libuv/libuv/blob/v1.52.1/src/win/core.c` and `.../src/win/tcp.c` on 2026-12-03.
-- **End of body.** `arrayBuffer()`: Node.js 126.7–134.3 ms natively at the end (its two copies alone take 107–118 ms),
+- **End of body.** `arrayBuffer()`: Node.js 126.7–134.3 ms natively at the end (its two copies alone take 107.3–116.7 ms,
+  summed per run),
   macOS 88.1–107.5. Bun shows no end gap (2.2–2.8 ms). Deno shows a 57.8–63.4 ms gap ending with the body natively (16–20.1
   in WSL2, 8.5–11.6 on macOS), close to its 58.2–61.5 ms `Buffer.concat`; whether Deno's Windows build concatenates on
   the main thread was not traced. `json()` of 100 MB: 745.8–808.3 (Node.js), 527.6–584.5 (Bun), 649.7–677.4 ms (Deno)
   natively, 1.8–2.1 times the macOS values (ratio of the range midpoints), in line with `JSON.parse` alone (1.9–2.6).
 - **Not explained:** the WSL2 container's Node.js `fetch` + `arrayBuffer()` gap of 424.5–488.5 ms (main-thread CPU 898–1,013
-  ms for a 904–1,021 ms download), 3–4 times both the native Windows and the macOS values; the shaped runs show the same
+  ms for a 904–1,021 ms download), about 3.5 times the native Windows value and about 4.7 times the macOS value (ratios
+  of the range midpoints 456.5, 130.5 and 97.8 ms; the range ends give 3.2–3.9 and 3.9–5.5 times); the shaped runs show the same
   (430–450 ms). Loopback throughput is far below macOS's for the same streaming cases: Node.js `node:http` 625–637 MB/s
   natively and 941–1,199 in WSL2 against 2,114–2,475; Bun `fetch` reader 251–398 / 1,241–1,281 against 2,835–3,606; Deno
   `fetch` reader 298–365 / 1,532–1,713 against 3,698–4,510 (macOS over 1 GiB). Why native loopback is slower still was not examined.
@@ -372,7 +381,7 @@ heartbeat gap in ms; macOS from deep dive B §4: Chrome headless 3 runs, Edge 1 
 | worker `arrayBuffer()`, transferred: page gap / `deliverMs` | 6.5–7.1 / 0.4–0.5 | 6.4–6.5 / 0.3–0.5 | 5.2–5.8 / 1–1.3 | 5.4–8.3 / 1.3–2.5; 5.4 / 0.3; 4.4–8 / 0.6–0.8 |
 | page blocked 1000 ms after the headers: server timeline | `[0,1048576]` then `[1004,6291456]`, rest by 1,704–1,797 ms (3 of 3) | `[1004,6291456]`, rest by 1,650–1,689 ms | `[1004–1005,6291456]`, rest by 1,807–1,887 ms | Chrome `[1003,5242880]`, Edge `[1004,5242880]`, Firefox `[1002–1018,5242880]` |
 
-- The page's `usedJSHeapSize` peak: 256.6–257.2 MiB for `arrayBuffer()` and `text()`, 0.6 MiB for `blob()`, 135.4–153.8 MiB
+- The page's `usedJSHeapSize` peak: 256.5–257.3 MiB for `arrayBuffer()` and `text()`, 0.6 MiB for `blob()`, 135.4–153.8 MiB
   for a discarding body reader, 137 MiB for `json()` (macOS 256.5–256.6, 0.6, 165.9–169.6).
 - The macOS verdicts hold: Chrome and Edge copy the eagerly buffered body on the page's main thread at the end of
   `arrayBuffer()`, Firefox does not; `blob()` and a transferred worker result keep the page free; a page blocked after the
@@ -384,7 +393,8 @@ heartbeat gap in ms; macOS from deep dive B §4: Chrome headless 3 runs, Edge 1 
 ### 5.3 Q3: Linux in Docker Desktop (WSL2)
 
 Container timer floor (p50 of the idle gap, ms, 3 runs; same kernel for all images: 6.18.58.1-microsoft-standard-WSL2,
-timerslack 50,000 ns, clocksource `hyperv_clocksource_tsc_page`, 12 vCPUs):
+clocksource `hyperv_clocksource_tsc_page`, 12 vCPUs; timerslack 50,000 ns, read in the Node.js and Bun images only, as
+the Deno image got `PermissionDenied`):
 
 | Runtime | `setTimeout(fn, 1)` | `setTimeout(fn, 0)` | `Atomics.wait(1 ms)` | `setTimeout(fn, 10)` | One CPU (`--cpuset-cpus=0`) | One CPU with a spinning worker on it | macOS / OrbStack (deep dive A) |
 |---|---|---|---|---|---|---|---|
@@ -430,13 +440,15 @@ packets dropped). The `calib` case was skipped (no network). 3 runs each; the la
   the end, `json()` 596–960 ms in all runtimes. macOS ran no netem case; its nearest is the 50 MB/s rate case (deep dive B
   §4: Node.js reader gap 16.1–16.9 ms with ELU 0.165–0.168, `arrayBuffer()` 111.2–127.3 ms at the end, `json()` 422.3–473.3).
 - The cheap endpoint's median is the round trip (50.7–50.9 ms) and its worst waits of 305–404 ms appear in every runtime,
-  including Bun cases whose main thread stayed free and some idle phases (pinger idle worst up to 326–572 ms): they come from
+  including Bun cases whose main thread stayed free and some idle phases (pinger idle worst 309.3–572.3 ms in 7 idle
+  phases, 74.2 ms in one more): they come from
   the network (lost packets and their retransmission), not from the event loop. The retransmission timing was not examined.
 
 ## 6. CPU load during the runs
 
 Counter: `\Processor(_Total)\% Processor Time`, 2-second average (`Get-Counter -SampleInterval 2 -MaxSamples 1`), sampled
-before and after each run; gate below 20 %. 389 timing runs, all exit 0, none BUSY, every gate reached on the first try.
+before and after each run; gate below 20 %. 389 runs (126 timing cases × 3, and 11 API-presence and support runs once),
+all exit 0, none BUSY, every gate reached on the first try.
 
 | Area | Runs | CPU before (%) | CPU after (%) |
 |---|---|---|---|
@@ -451,11 +463,11 @@ before and after each run; gate below 20 %. 389 timing runs, all exit 0, none BU
 
 The three WebKit rows are 87 more runs (18:23–18:47), all exit 0, none BUSY, every gate reached on the first try; the 389
 above do not include them. At the start of parts `webkit` and `webkit-pw` total CPU was 17.2 % and 14.8 %, and the top
-processes were background apps at 0.1–2.5 % each (`pass-conditions.txt`).
+processes used 0.1–2.5 % each (`pass-conditions.txt`).
 
 - `pass-conditions.txt` lists the top processes at each part's start. During `setup` and `server-native` a `find` process
-  used 8.3–8.4 % of all CPUs (its origin was not established; it was gone by `containers`); otherwise the top processes were
-  background apps at 0.3–2.5 % each.
+  used 8.3–8.4 % of all CPUs (its origin was not established; it was gone by `containers`); otherwise the top processes used
+  0.2–5 % each (the most: a `node` process at 5 % at the start of `setup`, `Imou_en` at 4.6 % at the start of `input`).
 - `pass.log` holds 6 end-cost lines from `dl-native` (`win-endcosts-node-{1,2,3}`, `win-endcosts-bun-{1,2,3}`, 14:45–14:51)
   that never ran: a PowerShell `switch` returned the Node.js and Bun paths as strings, so `$ec[0]` was their first letter and
   no process started, while the stale exit code read 0. The fix is in `pass.ps1` (`Invoke-EndCosts`); the 6 runs were

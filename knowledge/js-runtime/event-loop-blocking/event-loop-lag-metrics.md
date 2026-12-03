@@ -60,7 +60,7 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
 - **vCPU:** virtual CPU (central processing unit), a processor core as a virtual machine sees it.
 
 **Not covered:**
-- Not measured: bare-metal Linux (the Linux runs were containers in two VMs, OrbStack on macOS and WSL2 on Windows), Safari itself, phones; on Windows: an unfocused WebKit window, visible Chrome, Edge and Firefox windows, GC pause timing (only the count of `gc` entries was read: 6 in Node.js, 0 in Bun and Deno), CPU profiles and the watchdog.
+- Not measured: bare-metal Linux (the Linux runs were containers in two VMs, OrbStack on macOS and WSL2 on Windows), Safari itself, phones; on Windows: an unfocused WebKit window, visible Chrome, Edge and Firefox windows, GC pause timing (only the count of `gc` entries was read: 6 to 8 in Node.js, 0 in Bun and Deno), CPU profiles and the watchdog.
 - How to fix a block: `JB-R7` and `JN-E6` (see Related).
 
 ## Catalog
@@ -330,7 +330,7 @@ Firefox timing runs had the timer-precision reduction turned off (`privacy.reduc
   - **Browsers:** Chrome 158.0.8127.108 and Edge 158.0.4370.45 (headless and windowed), Firefox 161.0.1 (headless and windowed), WebKit 625.1.21 (Playwright build 2311, windowed); 03:42 to 10:04; load 1.65 to 3.87 for timing runs.
 
   Apple M2. Backs: every ✅[^lab]. [^lab]
-- Lab, Windows: `research/javascript/event-loop-blocking/windows/` (`RESULTS.md`, `pass.ps1`, `pass.log`, ported tools in `tools/`, raw outputs in `node/`, `bun-deno/` and `browser/` as `out.tar.gz`), second lab of 2026-12-03 14:17 to 15:28 on Windows 11 Pro x64 (Intel Core i7-10750H, 12 logical CPUs): Node.js 24.22.1 (22.23.4 and 25.7.0 for API presence), Bun 1.4.5 and Deno 2.9.8 natively and in Docker Desktop's WSL2 VM (linux amd64); Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless. One run at a time, 3 runs per case, each started below 20 % total CPU; all runs exit 0. WebKit part, 18:23 to 18:47: Playwright's WebKit build 2311 (playwright-core 1.61.1) in a visible, focused window, 12 runs for this doc, all exit 0, each started below 20 % total CPU (§9 of `RESULTS.md`). Rank 1. Primary measurement. Backs: every ✅[^lab-win]. [^lab-win]
+- Lab, Windows: `research/javascript/event-loop-blocking/windows/` (`RESULTS.md`, `pass.ps1`, `pass.log`, ported tools in `tools/`, raw outputs in `node/`, `bun-deno/` and `browser/` as `out.tar.gz`), second lab of 2026-12-03 14:17 to 15:28 on Windows 11 Pro x64 (Intel Core i7-10750H, 12 logical CPUs): Node.js 24.22.1 (22.23.4 and 25.7.0 for API presence), Bun 1.4.5 and Deno 2.9.8 natively and in Docker Desktop's WSL2 VM (linux amd64); Chrome 158.0.8127.89, Edge 158.0.4370.45 and Firefox 161.0 headless. One run at a time, 3 runs per timing case (the API-presence and support checks once), each started below 20 % total CPU; all runs exit 0. WebKit part, 18:23 to 18:47: Playwright's WebKit build 2311 (playwright-core 1.61.1) in a visible, focused window, 12 runs for this doc, all exit 0, each started below 20 % total CPU (§9 of `RESULTS.md`). Rank 1. Primary measurement. Backs: every ✅[^lab-win]. [^lab-win]
 - `knowledge/js-runtime/event-loop-blocking/measuring-event-loop-blocking-deep-dive.md` — deep dive A, the source this doc was synthesized from: mechanisms, source lines, full calibration tables, Phase 1 values on record.
 
 ## Related
