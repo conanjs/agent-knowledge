@@ -188,7 +188,7 @@ const handler = async (req, res) => {
   } else { res.setHeader('content-type', 'text/html; charset=utf-8'); res.end('<!doctype html><title>blank</title>'); }
 };
 const server = http.createServer(handler);
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
+await new Promise((r) => server.listen(Number(process.env.LAB_PORT || 0), '127.0.0.1', r));   // LAB_PORT: fixed port (T-108 shaping)
 const base = `http://127.0.0.1:${server.address().port}`;
 const server2 = http.createServer(handler);   // a second origin for focused-nav --nav-to=port|host
 await new Promise((r) => server2.listen(0, '127.0.0.1', r));

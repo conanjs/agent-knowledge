@@ -377,5 +377,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-108 Event-loop blocking: browser downloads over a delayed, lossy link
 - status: open
-- next: Shape the Mac's loopback for the browser runs (dnctl + pfctl dummynet, needs V to type the admin password; or run the browsers on the Windows PC with a shaping tool V approves), then run download-browser cases arrayBuffer, reader-discard and blob 256M at RTT 20 ms and RTT 50 ms with 1% loss, 3 runs each, and add the values beside the loopback ones in downloads-and-the-main-thread-deep-dive.md
+- next: Attempt 1 on the Mac (2026-12-03) failed safely: dummynet rules in a pf sub-anchor had no effect because the active main ruleset has no dummynet-anchor, and reloading it could flush system rules (research/javascript/event-loop-blocking/download-browser/t108-attempt-1/README.md). Next: a user-level delay proxy (latency only, no admin) on the Mac, and on the Windows x64 PC clumsy (UAC) for latency plus loss; then add both runs beside the loopback values in downloads-and-the-main-thread-deep-dive.md
 - from: 2026-12-03
+- updated: 2026-12-03
