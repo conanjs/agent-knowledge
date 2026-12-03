@@ -33,7 +33,7 @@ The Rust language from the basics to advanced use, written in our own words. The
 | [performance/](performance/index.md) | Zero-cost abstractions, measuring and optimizing, profile-guided optimization measured; the compiler pipeline and compile times |
 | [design-patterns/](design-patterns/index.md) | Idioms and the Rust API Guidelines; type-driven design (newtype, typestate, builder) |
 | [ecosystem/](ecosystem/index.md) | The serde data model; `no_std`, embedded targets and WebAssembly |
-| [best-practices/](best-practices/index.md) | 77 practices in eight catalogs, each with lab evidence or an official source: allocation, files and processes, untrusted input and secrets, lints and CI, dependencies, tests and docs, threads and locks, Tokio coordination; two lab deep dives |
+| [best-practices/](best-practices/index.md) | 77 practices in eight catalogs, each with lab evidence or an official source: allocation, files and processes, untrusted input and secrets, lints and CI, dependencies, tests and docs, threads and locks, Tokio coordination; two lab deep dives; a how-to on fuzzing with cargo-fuzz and the ASan and TSan sanitizers |
 
 ## References
 - [The Rust Programming Language](https://doc.rust-lang.org/book/) — Steve Klabnik, Carol Nichols, Chris Krycho and the Rust community, living. Backs: topic scope and structure.

@@ -409,3 +409,8 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: Synthesize knowledge/java/upgrading-21-to-25.md (deep-dive/v1) per frameworks/knowledge/schemas/_system.md: for example a reference for the launch-option table and a how-to checklist for the upgrade; record synthesized-into in the deep dive
 - from: 2026-12-03
+
+### T-179 Rust KB: ThreadSanitizer in a container without the ASLR workaround
+- status: open
+- next: In the T-120 lab (research/rust/fuzz-sanitizer-lab), TSan failed to start in 9 of 10 bug runs ('incompatible memory layout but was unable to disable ASLR') because Docker's default seccomp profile blocks personality(ADDR_NO_RANDOMIZE) and the WSL 2 kernel has vm.mmap_rnd_bits=32. Needs V's OK first, since it relaxes a security setting for one lab container only: rerun with a seccomp profile that allows personality (or --security-opt seccomp=unconfined on that container), never a host or kernel change; record whether every start succeeds in knowledge/rust/best-practices/fuzzing-and-sanitizers.md
+- from: 2026-12-03
