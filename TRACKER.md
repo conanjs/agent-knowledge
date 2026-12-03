@@ -52,18 +52,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Read the 'Not applied' lists in research/_audit/copilot-docs-review-2026-12-01/fixes/*.md (e.g. PostgreSQL 18 WITHOUT OVERLAPS, NOT NULL NOT VALID, failover slots and incremental backup, pg_upgrade statistics step, transaction_timeout not covering prepared transactions, virtual-thread pinning flags); ask V which to add, then add them with sources or a lab run and run the review-knowledge-doc skill
 - from: 2026-12-01
 
-### T-113 Python KB: subinterpreters and InterpreterPoolExecutor (concurrent.interpreters)
-- status: open
-- priority: normal
-- next: Write knowledge/python/concurrency/subinterpreters.md (concept). Gap: Python 3.14 added concurrent.interpreters and InterpreterPoolExecutor, a third way to run code in parallel next to processes and free threading. Today the KB mentions them only in passing (3 hits). Practitioners need the trade-offs: which objects are shared and which are pickled, NotShareableError, the fact that subinterpreters are not a security boundary, extension modules that do not support them, and how start-up cost and throughput compare with ProcessPoolExecutor and python3.15t threads. Next: Read the concurrent.interpreters library page, the InterpreterPoolExecutor section of concurrent.futures, PEP 734 and the What's New in 3.14 entry. Lab on CPython 3.15.2 (macOS host, with a Linux container re-run next to T-103): time the same CPU-bound job under ProcessPoolExecutor, InterpreterPoolExecutor and ThreadPoolExecutor on python3.15t; test passing objects through a Queue (mutable objects arrive as copies, memoryview is shared); trigger NotShareableError; check whether an extension module that is not isolated fails to import. Sources opened in the 2026-12-02 topic survey: https://docs.python.org/3/library/concurrent.interpreters.html
-- from: 2026-12-02
-
-### T-114 Python KB: shipping types from a library (py.typed, stub files, overloads, annotation quality)
-- status: open
-- priority: normal
-- next: Write knowledge/python/typing/typing-libraries-and-stubs.md (how-to). Gap: The typing docs cover writing annotations but not how a library publishes them. This proposed doc would cover the py.typed marker, inline types versus stub-only packages (-stubs), the .pyi syntax rules, @overload, testing annotation quality, and how type checkers treat a package with no types. Library authors need it, and today the KB mentions stubs and .pyi files only 4 times. Next: Read the typing.python.org guides 'Typing Python Libraries' and 'Writing and Maintaining Stub Files', the reference 'Testing and Ensuring Type Annotation Quality', and the spec chapters 'Distributing type information' and 'Overloads'. Lab in the python:3.15.2-slim container: build two small wheels, one with py.typed and one with a separate -stubs package; install each and run mypy and pyright (record their versions) against a consumer project, to show which types each checker resolves, and the reports with and without py.typed. Sources opened in the 2026-12-02 topic survey: https://typing.python.org/en/latest/
-- from: 2026-12-02
-
 ### T-117 Java KB: deserialization safety with ObjectInputFilter and jdk.serialFilter
 - status: open
 - priority: normal
@@ -176,22 +164,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - priority: low
 - next: Write knowledge/go/standard-library/containers-hashing-and-compression.md (container/heap, list, ring; hash/maphash, fnv, crc32/crc64; math/big and math/bits; compress/gzip Close and footer, multistream; archive basics linking GB-X9) with each row run in golang:1.27.4
 - from: 2026-12-01 · 2026-12-01 Go best-practices session: planned with regexp, only the regexp part had lab evidence
-- updated: 2026-12-04
-
-### T-83 Python KB: interactive shell (PyREPL) doc
-- status: open
-- priority: low
-- next: Probe PyREPL on CPython 3.15.2 through a pty, write python/tooling/interactive-shell.md, then map Tutorial chapters 14 and 16 in python/learning-path.md
-- done-when: exists knowledge/python/tooling/interactive-shell.md
-- from: 2026-12-01
-- updated: 2026-12-04
-
-### T-85 Python KB: C extensions and ctypes subtopic
-- status: open
-- priority: low
-- next: Build a minimal C extension for python3.15 and python3.15t (Py_mod_gil, abi3) and probe ctypes; write a python/extending/ subtopic
-- done-when: exists knowledge/python/extending/index.md
-- from: 2026-12-01
 - updated: 2026-12-04
 
 ### T-93 dotnet KB: gRPC and SignalR doc
