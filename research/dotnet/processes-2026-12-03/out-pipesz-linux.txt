@@ -1,0 +1,20 @@
+head (uutils coreutils) 0.10.0
+dd (uutils coreutils) 0.10.0
+-- writer: head -c {n} /dev/zero
+F_GETPIPE_SZ parent read ends: stdout 65536, stderr 65536
+stderr    65537: sequential read finished; F_GETPIPE_SZ of the stderr pipe afterwards 131072
+stderr  1048576: sequential read finished; F_GETPIPE_SZ of the stderr pipe afterwards 1048576
+stderr  1048577: sequential read BLOCKED; F_GETPIPE_SZ of the stderr pipe afterwards 1048576
+stderr  2097152: sequential read BLOCKED; F_GETPIPE_SZ of the stderr pipe afterwards 1048576
+-- writer: dd if=/dev/zero bs=1 count={n} status=none
+F_GETPIPE_SZ parent read ends: stdout 65536, stderr 65536
+stderr    65537: sequential read BLOCKED; F_GETPIPE_SZ of the stderr pipe afterwards 65536
+stderr  1048576: sequential read BLOCKED; F_GETPIPE_SZ of the stderr pipe afterwards 65536
+stderr  1048577: sequential read BLOCKED; F_GETPIPE_SZ of the stderr pipe afterwards 65536
+stderr  2097152: sequential read BLOCKED; F_GETPIPE_SZ of the stderr pipe afterwards 65536
+-- writer: yes | head -c {n}
+F_GETPIPE_SZ parent read ends: stdout 65536, stderr 65536
+stderr    65537: sequential read finished; F_GETPIPE_SZ of the stderr pipe afterwards 131072
+stderr  1048576: sequential read BLOCKED; F_GETPIPE_SZ of the stderr pipe afterwards 1048576
+stderr  1048577: sequential read BLOCKED; F_GETPIPE_SZ of the stderr pipe afterwards 1048576
+stderr  2097152: sequential read BLOCKED; F_GETPIPE_SZ of the stderr pipe afterwards 1048576
