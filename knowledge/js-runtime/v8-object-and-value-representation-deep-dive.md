@@ -6,11 +6,11 @@ applies-to: ["Node.js 24.22.1 with V8 13.6.233.17 (official build: pointer compr
 last-updated: 2026-12-03
 last-verified: 2026-12-03
 synthesized-into:
-  - { path: javascript/best-practices/browser-rendering-and-interaction.md, on: 2026-11-29 }
-  - { path: javascript/best-practices/measuring-performance.md, on: 2026-11-29 }
-  - { path: javascript/best-practices/numbers-and-arrays.md, on: 2026-11-29 }
-  - { path: javascript/best-practices/objects-and-shapes.md, on: 2026-11-29 }
-  - { path: javascript/best-practices/strings-and-collections.md, on: 2026-11-29 }
+  - { path: javascript/best-practices/browser-rendering-and-interaction.md, on: 2026-12-03 }
+  - { path: javascript/best-practices/measuring-performance.md, on: 2026-12-03 }
+  - { path: javascript/best-practices/numbers-and-arrays.md, on: 2026-12-03 }
+  - { path: javascript/best-practices/objects-and-shapes.md, on: 2026-12-03 }
+  - { path: javascript/best-practices/strings-and-collections.md, on: 2026-12-03 }
 tags: [v8, node, performance, memory, smi, heap-number, pointer-compression, field-representation, slack-tracking, dictionary-mode, elements-kinds, typed-arrays, strings, cons-string, sliced-string, map, set, proxy]
 ranked-sources: true
 ---

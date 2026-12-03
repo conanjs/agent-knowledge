@@ -4,12 +4,20 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-168 JS/V8: bump the synthesized-into dates of the three V8 deep dives to clear DD-4
+- status: done
+- priority: low
+- next: In v8-compiler-pipeline (3 entries), v8-memory-and-startup (6) and v8-object-and-value-representation (5) deep dives, set each synthesized-into on: 2026-11-29 to 2026-12-03 (metadata only; the 9 typed docs were re-synthesized against 3e0467e on 2026-12-03 under T-150). Do it after T-151, which edits the same files. Then the validator shows no V8 DD-4 warning
+- from: 2026-12-03
+- closed: 2026-12-03 · Bumped the 14 synthesized-into dates (compiler-pipeline 3, memory-and-startup 6, object-and-value-representation 5) from 2026-11-29 to 2026-12-03 with V's OK in chat; T-150 re-synthesized the typed docs on 2026-12-03 and T-151's later deep-dive edits are lab-script portability whose pitfalls measuring-performance.md already states
+
 ### T-170 Node.js KB: node:test on Node 26.14 (forbid-only, mock.module, subtest wait)
 - status: done
 - priority: low
 - next: Run research/js-runtime/node-test-lab-2026-12-03/run-lab.mjs on Node 26.14.0 (node:26.14.0-alpine and Windows native) and extend knowledge/js-runtime/node-test-runner.md with a 26.14.0 column: check --test-forbid-only and run({ forbidOnly }) (documented on the v26.14.0 test page, a bad option on 22.23.4, 24.22.1 and 25.7.0), what mock.module needs on 26, and whether 26 still has the 24.22.1-only features (randomize, tags, workerId, mock.module exports). T-125 ran 22/24/25 only
 - from: 2026-12-03
 - closed: 2026-12-03 · Ran the lab on Node 26.14.0 (Windows native and node:26.14.0-alpine) plus a new forbidonly case on all versions; node-test-runner.md now has a 26.14.0 column: --test-forbid-only and run({ forbidOnly }) work (an only test fails its whole file), mock.module still needs --experimental-test-module-mocks, randomize/tags/workerId/exports all present, watch mode Stable, folder arguments searched (26.8.0)
+
 ### T-169 JS/V8: carry the engine catalogs' Windows and E7w results into the best-practice docs
 - status: done
 - priority: low
@@ -219,12 +227,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: Write knowledge/js-runtime/node-test-runner.md (reference). Gap: The KB has no testing doc for plain Node: writing-and-testing-code.md mentions BDD only in a single line, and T-75 covers Jest and Vitest inside NestJS only. Practitioners need to know which node:test features are stable and which are still experimental or in early development (coverage, tags, randomization, global setup), and how mock.timers/Date, mock.module, snapshot files and process isolation actually behave. Next: Read nodejs.org/api/test.html in full (the page has more than 250k characters, so read it in offsets to reach mock.module and reporters) and nodejs.org/api/cli.html for the --test-* flags. Lab in a node:24.22.1 container and a node:26.14.0 container: (1) check that mock.timers.tick also advances Date.now; (2) check that mock.module needs --experimental-test-module-mocks on 24 and see what it needs on 26; (3) compare a shared global between --test-isolation=process and none; (4) confirm that coverage thresholds give exit code 1 and that lcov output is written; (5) confirm that --test-forbid-only fails on 26.14 and does not exist on 24. Sources opened in the 2026-12-02 topic survey: https://nodejs.org/api/test.html, https://nodejs.org/api/
 - from: 2026-12-02
 - closed: 2026-12-03 · Done 2026-12-03: knowledge/js-runtime/node-test-runner.md (knowledge-doc/v1 reference, 133 claims verified) from a lab run natively on Windows 11 x64 (Node 22.23.4, 24.22.1, 25.7.0) and in node:24.22.1-alpine; lab in research/js-runtime/node-test-lab-2026-12-03/. Node 26.14 checks moved to a new item.
+
 ### T-106 dotnet KB: ASP.NET Core authentication and authorization doc
 - status: done
 - priority: high
 - next: Write knowledge/dotnet/app-model/authentication-and-authorization.md (concept). Gap: Every real ASP.NET Core service needs it and the app-model index lists it as not covered; the pipeline doc only shows a 401 problem-details response. Practitioners get 401 versus 403, scheme selection, middleware order and policy evaluation wrong, and all of it is observable in a lab. Next: Read the ASP.NET Core security overview, then the Authentication overview (aspnet/core/security/authentication/), Authorization introduction and policy-based authorization pages, and the JWT bearer configuration page. Lab on .NET 10 (Homebrew SDK 10.0.x, plus the sdk:11.0 container for .NET 11 differences): a minimal API with cookie authentication (shared framework, no download) and JWT bearer (Microsoft.AspNetCore.Authentication.JwtBearer 10.x, NuGet download, V's OK); probe 401 versus 403 with problem details, RequireAuthorization and AllowAnonymous on groups, policies with requirements and handlers, a default and a fallback policy, and the order UseAuthentication/UseAuthorization relative to routing and CORS. Sources opened in the 2026-12-02 topic survey: https://learn.microsoft.com/en-us/aspnet/core/security/
 - from: 2026-12-02
 - closed: 2026-12-03 · knowledge/dotnet/app-model/authentication-and-authorization.md (concept, verified, 120 claims) with the lab in research/dotnet/aspnet-auth-lab/: Windows 11 x64 native on .NET 10.0.12 and mcr.microsoft.com/dotnet/sdk:11.0 (11.0.0); app-model index updated
+
 ### T-160 Python on Windows: os.process_cpu_count() ignores CPU affinity in 3.15.2
 - status: done
 - priority: low
@@ -238,6 +248,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: modules-packaging-and-projects.md: PY-D1, PY-D8, PY-D10; synchronization-primitives.md and concurrency-and-synchronization.md: BoundedSemaphore and signals on Windows, plus the load caveat; a date bump for idioms-and-style.md, functions-and-api-design.md, errors-and-exceptions.md and type-hints.md
 - from: 2026-12-03
 - closed: 2026-12-03 · Commit e83cd0a on kb/w1-python: seven catalogs re-synthesized (PY-D1/D8/D10 Windows lines; BoundedSemaphore, signals, load caveat, Manager ratios in the two sync catalogs; Windows Scope line in idioms, functions, errors, type-hints); synthesized-into dates 2026-12-03; validator shows no python/ warnings
+
 ### T-32 Bun docs: canary DOM test environment with happy-dom and jsdom
 - status: done
 - priority: low
@@ -251,6 +262,7 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: With V's OK to pull oven/bun:1.3.0, 1.3.2, 1.3.5, 1.3.10 and 1.3.11 (about 87 MB each), check the claims still cited only to release notes: the isolated-linker default by configVersion (1.3.0, 1.3.2), default trust only for npm packages and YAML 1.2 (1.3.5), the emitDecoratorMetadata change (1.3.11); files: knowledge/bun/package-manager/linkers-hoisted-and-isolated.md, lifecycle-scripts-and-supply-chain.md, fundamentals/module-resolution-and-loaders.md, running-code-and-transpilation.md
 - from: 2026-11-25
 - closed: 2026-12-03 · 2026-12-03, linux/amd64 containers on Windows 11: 1.3.0 made a fresh monorepo isolated with no configVersion, 1.3.2 wrote configVersion 1 and laid configVersion-0 or field-less lockfiles (1.3.0's included) out flat; a file: package named esbuild ran its postinstall in 1.3.0/1.3.2, blocked in 1.3.5; ignoreScripts ignored in 1.3.0, honoured in 1.3.2; YAML on/yes/no/off booleans in 1.3.0/1.3.2, strings in 1.3.5; standard decorators in 1.3.10 (legacy in 1.3.5); emitDecoratorMetadata alone gave standard decorators and no metadata in 1.3.10, legacy plus design:paramtypes in 1.3.11; global store env ignored in 1.3.11. Recorded in linkers-hoisted-and-isolated.md, lifecycle-scripts-and-supply-chain.md, module-resolution-and-loaders.md, running-code-and-transpilation.md
+
 ### T-21 dotnet: HttpClient behind a slow DNS server, and the resilience rate limiter under load
 - status: done
 - priority: low

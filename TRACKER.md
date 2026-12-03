@@ -414,12 +414,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: G5 and the F10 lint.go, from the PR #51 review.
 - from: 2026-12-03
 
-### T-168 JS/V8: bump the synthesized-into dates of the three V8 deep dives to clear DD-4
-- status: open
-- priority: low
-- next: In v8-compiler-pipeline (3 entries), v8-memory-and-startup (6) and v8-object-and-value-representation (5) deep dives, set each synthesized-into on: 2026-11-29 to 2026-12-03 (metadata only; the 9 typed docs were re-synthesized against 3e0467e on 2026-12-03 under T-150). Do it after T-151, which edits the same files. Then the validator shows no V8 DD-4 warning
-- from: 2026-12-03
-
 ### T-171 dotnet: HttpClient behind a slow DNS server on Windows
 - status: open
 - next: Run research/dotnet/httpclient-dns-lab/src/dnsprobe.cs natively on Windows against the lab DNS server and check whether ConnectTimeout and a token cancel the lookup through GetAddrInfoExCancel; update How it works 14-15 of knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md. Needs V's OK for the resolver change: a test machine or VM, or on this host a Name Resolution Policy Table rule for .lab.test only (Add-DnsClientNrptRule, admin; remove it afterwards), never the host's whole DNS setting

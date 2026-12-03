@@ -6,9 +6,9 @@ applies-to: ["Node.js 24.22.1 with V8 13.6.233.17-node.58, linux arm64, pointer 
 last-updated: 2026-12-03
 last-verified: 2026-12-03
 synthesized-into:
-  - { path: javascript/best-practices/browser-rendering-and-interaction.md, on: 2026-11-29 }
-  - { path: javascript/best-practices/functions-and-optimization.md, on: 2026-11-29 }
-  - { path: javascript/best-practices/measuring-performance.md, on: 2026-11-29 }
+  - { path: javascript/best-practices/browser-rendering-and-interaction.md, on: 2026-12-03 }
+  - { path: javascript/best-practices/functions-and-optimization.md, on: 2026-12-03 }
+  - { path: javascript/best-practices/measuring-performance.md, on: 2026-12-03 }
 tags: [v8, nodejs, jit, ignition, sparkplug, maglev, turbofan, turboshaft, inline-caches, deoptimization, osr, inlining, escape-analysis, performance]
 ranked-sources: true
 ---
