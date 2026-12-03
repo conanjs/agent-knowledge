@@ -1,0 +1,184 @@
+== go version
+go version go1.27.4 linux/amd64
+== analyzer module: go mod tidy, go.sum, go vet, go test
+tidy ok
+-- go.sum
+github.com/google/go-cmp v0.6.0 h1:ofyhxvXcZhMsU5ulbFiLKl/XBFqE1GSq7atu8tAmTRI=
+github.com/google/go-cmp v0.6.0/go.mod h1:17dUlkBOakJ0+DkrSSNjCkIjxS6bF9zb3elmeNGIjoY=
+golang.org/x/mod v0.43.0 h1:MFuq5J6s35W9D3IjkwyWc9vHh0nENOrt5K8Iof4ofmg=
+golang.org/x/mod v0.43.0/go.mod h1:4ec1JnuyBz5+FIVhg86UsA39YG8BpnrZdJYSNHmGzHY=
+golang.org/x/sync v0.25.0 h1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=
+golang.org/x/sync v0.25.0/go.mod h1:sUUOizhqBxiL6pEWpqNLUiaJn1ShEbZ6BBqskPbjZm0=
+golang.org/x/tools v0.53.0 h1:T3bIVp3zjHG9/aEiFk6BXxFh5/Vcbk7JA5hRq1cG8IU=
+golang.org/x/tools v0.53.0/go.mod h1:vg+Vrb7y5mTTtxZLTdbTK8G745wcaLcsCtgCWgQONCI=
+vet ok
+=== RUN   TestNoSleep
+--- PASS: TestNoSleep (1.01s)
+PASS
+ok  	example.com/nosleep/nosleep	1.030s
+-- analysistest with the fact expectation removed from testdata/src/a/a.go
+--- FAIL: TestNoSleep (0.92s)
+    analysistest.go:668: a/a.go:5:6: unexpected fact: sleeps
+    analysistest.go:668: a/a.go:5:6: unexpected fact: sleeps
+FAIL
+== install the drivers
+multi
+nosleep
+== nosleep -help (first lines)
+nosleep: report time.Sleep in non-test code, and calls to functions of other packages that sleep
+
+Usage: nosleep [-flag] [package]
+
+
+Flags:
+  -V	print version and exit
+  -all
+    	no effect (deprecated)
+  -c int
+    	display offending line with this many lines of context (default -1)
+  -cpuprofile string
+== STEP A: standalone singlechecker
+/tmp/work/sample/lib/lib.go:7:18: time.Sleep in non-test code
+/tmp/work/sample/app/main.go:11:2: call to lib.Backoff, which calls time.Sleep
+/tmp/work/sample/app/main.go:17:2: time.Sleep in non-test code
+exit=3
+== STEP B: -json
+{
+	"sample/app": {
+		"nosleep": [
+			{
+				"posn": "/tmp/work/sample/app/main.go:11:2",
+				"end": "/tmp/work/sample/app/main.go:11:2",
+				"message": "call to lib.Backoff, which calls time.Sleep"
+			},
+			{
+				"posn": "/tmp/work/sample/app/main.go:17:2",
+				"end": "/tmp/work/sample/app/main.go:17:2",
+				"message": "time.Sleep in non-test code"
+			}
+		]
+	},
+	"sample/app [sample/app.test]": {
+		"nosleep": [
+			{
+				"posn": "/tmp/work/sample/app/main.go:11:2",
+				"end": "/tmp/work/sample/app/main.go:11:2",
+				"message": "call to lib.Backoff, which calls time.Sleep"
+			},
+			{
+				"posn": "/tmp/work/sample/app/main.go:17:2",
+				"end": "/tmp/work/sample/app/main.go:17:2",
+				"message": "time.Sleep in non-test code"
+			}
+		]
+	},
+	"sample/lib": {
+		"nosleep": [
+			{
+				"posn": "/tmp/work/sample/lib/lib.go:7:18",
+				"end": "/tmp/work/sample/lib/lib.go:7:18",
+				"message": "time.Sleep in non-test code"
+			}
+		]
+	}
+}
+exit=0
+== STEP C: multichecker (nosleep + nilness)
+/tmp/work/sample/lib/lib.go:7:18: time.Sleep in non-test code
+/tmp/work/sample/app/main.go:11:2: call to lib.Backoff, which calls time.Sleep
+/tmp/work/sample/app/main.go:17:2: time.Sleep in non-test code
+/tmp/work/sample/app/main.go:14:7: tautological condition: nil == nil
+/tmp/work/sample/app/main.go:15:15: nil dereference in load
+exit=3
+== STEP D: go vet -x -vettool, run 1 (empty GOCACHE)
+exit=1
+tool invocations: 74 (GOROOT packages: 67, module packages: 2)
+module packages analyzed:
+  cd /tmp/work/sample/lib
+  cd /tmp/work/sample/app
+first tool line:
+  TERM='dumb' /tmp/bin/nosleep -json $WORK/b007/vet.cfg
+diagnostics:
+  lib/lib.go:7:18: time.Sleep in non-test code
+  app/main.go:11:2: call to lib.Backoff, which calls time.Sleep
+  app/main.go:17:2: time.Sleep in non-test code
+== STEP E: run 2, nothing changed
+exit=1
+tool invocations: 0 (GOROOT packages: 0, module packages: 0)
+module packages analyzed:
+first tool line:
+diagnostics:
+  lib/lib.go:7:18: time.Sleep in non-test code
+  app/main.go:11:2: call to lib.Backoff, which calls time.Sleep
+  app/main.go:17:2: time.Sleep in non-test code
+== STEP F: run 3, a comment appended to lib/lib.go
+exit=1
+tool invocations: 1 (GOROOT packages: 0, module packages: 1)
+module packages analyzed:
+  cd /tmp/work/sample/lib
+first tool line:
+  TERM='dumb' /tmp/bin/nosleep -json $WORK/b075/vet.cfg
+diagnostics:
+  lib/lib.go:7:18: time.Sleep in non-test code
+  app/main.go:11:2: call to lib.Backoff, which calls time.Sleep
+  app/main.go:17:2: time.Sleep in non-test code
+== STEP G: run 4, lib.Backoff no longer sleeps (its fact changes)
+6:// Backoff waits before a retry.
+7:func Backoff() {}
+exit=1
+tool invocations: 2 (GOROOT packages: 0, module packages: 2)
+module packages analyzed:
+  cd /tmp/work/sample/lib
+  cd /tmp/work/sample/app
+first tool line:
+  TERM='dumb' /tmp/bin/nosleep -json $WORK/b075/vet.cfg
+diagnostics:
+  app/main.go:17:2: time.Sleep in non-test code
+== go env (full)
+AR='ar'
+CC='gcc'
+CGO_CFLAGS='-O2 -g'
+CGO_CPPFLAGS=''
+CGO_CXXFLAGS='-O2 -g'
+CGO_ENABLED='1'
+CGO_FFLAGS='-O2 -g'
+CGO_LDFLAGS='-O2 -g'
+CXX='g++'
+GCCGO='gccgo'
+GO111MODULE=''
+GOAMD64='v1'
+GOARCH='amd64'
+GOAUTH='netrc'
+GOBIN='/go/bin'
+GOCACHE='/tmp/gocache'
+GOCACHEPROG=''
+GODEBUG=''
+GOENV='/root/.config/go/env'
+GOEXE=''
+GOEXPERIMENT=''
+GOFIPS140='off'
+GOFLAGS=''
+GOGCCFLAGS='-fPIC -m64 -pthread -Wl,--no-gc-sections -fmessage-length=0 -ffile-prefix-map=/tmp/go-build872346778=/tmp/go-build -gno-record-gcc-switches'
+GOHOSTARCH='amd64'
+GOHOSTOS='linux'
+GOINSECURE=''
+GOMOD='/tmp/work/sample/go.mod'
+GOMODCACHE='/go/pkg/mod'
+GONOPROXY=''
+GONOSUMDB=''
+GOOS='linux'
+GOPACKAGESDRIVER=''
+GOPATH='/go'
+GOPRIVATE=''
+GOPROXY='https://proxy.golang.org,direct'
+GOROOT='/usr/local/go'
+GOSUMDB='sum.golang.org'
+GOTELEMETRY='local'
+GOTELEMETRYDIR='/root/.config/go/telemetry'
+GOTMPDIR=''
+GOTOOLCHAIN='local'
+GOTOOLDIR='/usr/local/go/pkg/tool/linux_amd64'
+GOVCS=''
+GOVERSION='go1.27.4'
+GOWORK=''
+PKG_CONFIG='pkg-config'

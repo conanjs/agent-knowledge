@@ -1,0 +1,843 @@
+== go doc golang.org/x/tools/go/analysis (v0.53.0)
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+package analysis // import "golang.org/x/tools/go/analysis"
+
+Package analysis defines the interface between a modular static analysis and an
+analysis driver program.
+
+# Background
+
+A static analysis is a function that inspects a package of Go code and
+reports a set of diagnostics (typically mistakes in the code), and perhaps
+produces other results as well, such as suggested refactorings or other facts.
+An analysis that reports mistakes is informally called a "checker". For example,
+the printf checker reports mistakes in fmt.Printf format strings.
+
+A "modular" analysis is one that inspects one package at a time but can save
+information from a lower-level package and use it when inspecting a higher-level
+package, analogous to separate compilation in a toolchain. The printf checker
+is modular: when it discovers that a function such as log.Fatalf delegates
+to fmt.Printf, it records this fact, and checks calls to that function too,
+including calls made from another package.
+
+By implementing a common interface, checkers from a variety of sources can be
+easily selected, incorporated, and reused in a wide range of driver programs
+including command-line tools (such as vet), text editors and IDEs, build and
+test systems (such as go build, Bazel, or Buck), test frameworks, code review
+tools, code-base indexers (such as SourceGraph), documentation viewers (such as
+godoc), batch pipelines for large code bases, and so on.
+
+# Analyzer
+
+The primary type in the API is Analyzer. An Analyzer statically describes
+an analysis function: its name, documentation, flags, relationship to other
+analyzers, and of course, its logic.
+
+To define an analysis, a user declares a (logically constant) variable of
+type Analyzer. Here is a typical example from one of the analyzers in the
+go/analysis/passes/ subdirectory:
+
+    package unusedresult
+
+    var Analyzer = &analysis.Analyzer{
+    	Name: "unusedresult",
+    	Doc:  "check for unused results of calls to some functions",
+    	Run:  run,
+    	...
+    }
+
+    func run(pass *analysis.Pass) (interface{}, error) {
+    	...
+    }
+
+An analysis driver is a program such as vet that runs a set of analyses and
+prints the diagnostics that they report. The driver program must import the list
+of Analyzers it needs. Typically each Analyzer resides in a separate package.
+To add a new Analyzer to an existing driver, add another item to the list:
+
+    import ( "unusedresult"; "nilness"; "printf" )
+
+    var analyses = []*analysis.Analyzer{
+    	unusedresult.Analyzer,
+    	nilness.Analyzer,
+    	printf.Analyzer,
+    }
+
+A driver may use the name, flags, and documentation to provide on-line help that
+describes the analyses it performs. The doc comment contains a brief one-line
+summary, optionally followed by paragraphs of explanation.
+
+The Analyzer type has more fields besides those shown above:
+
+    type Analyzer struct {
+    	Name             string
+    	Doc              string
+    	Flags            flag.FlagSet
+    	Run              func(*Pass) (interface{}, error)
+    	RunDespiteErrors bool
+    	ResultType       reflect.Type
+    	Requires         []*Analyzer
+    	FactTypes        []Fact
+    }
+
+The Flags field declares a set of named (global) flag variables that control
+analysis behavior. Unlike vet, analysis flags are not declared directly in the
+command line FlagSet; it is up to the driver to set the flag variables. A driver
+for a single analysis, a, might expose its flag f directly on the command line
+as -f, whereas a driver for multiple analyses might prefix the flag name by the
+analysis name (-a.f) to avoid ambiguity. An IDE might expose the flags through
+a graphical interface, and a batch pipeline might configure them from a config
+file. See the "findcall" analyzer for an example of flags in action.
+
+The RunDespiteErrors flag indicates whether the analysis is equipped to handle
+ill-typed code. If not, the driver will skip the analysis if there were parse
+or type errors. The optional ResultType field specifies the type of the
+result value computed by this analysis and made available to other analyses.
+The Requires field specifies a list of analyses upon which this one depends and
+whose results it may access, and it constrains the order in which a driver may
+run analyses. The FactTypes field is discussed in the section on Modularity.
+The analysis package provides a Validate function to perform basic sanity checks
+on an Analyzer, such as that its Requires graph is acyclic, its fact and result
+types are unique, and so on.
+
+Finally, the Run field contains a function to be called by the driver to execute
+the analysis on a single package. The driver passes it an instance of the Pass
+type.
+
+# Pass
+
+A Pass describes a single unit of work: the application of a particular
+Analyzer to a particular package of Go code. The Pass provides information
+to the Analyzer's Run function about the package being analyzed, and provides
+operations to the Run function for reporting diagnostics and other information
+back to the driver.
+
+    type Pass struct {
+    	Fset         *token.FileSet
+    	Files        []*ast.File
+    	OtherFiles   []string
+    	IgnoredFiles []string
+    	Pkg          *types.Package
+    	TypesInfo    *types.Info
+    	ResultOf     map[*Analyzer]interface{}
+    	Report       func(Diagnostic)
+    	...
+    }
+
+The Fset, Files, Pkg, and TypesInfo fields provide the syntax trees, type
+information, and source positions for a single package of Go code.
+
+The OtherFiles field provides the names of non-Go files such as assembly that
+are part of this package. Similarly, the IgnoredFiles field provides the names
+of Go and non-Go source files that are not part of this package with the current
+build configuration but may be part of other build configurations. The contents
+of these files may be read using Pass.ReadFile; see the "asmdecl" or "buildtags"
+analyzers for examples of loading non-Go files and reporting diagnostics against
+them.
+
+The ResultOf field provides the results computed by the analyzers required
+by this one, as expressed in its Analyzer.Requires field. The driver runs the
+required analyzers first and makes their results available in this map. Each
+Analyzer must return a value of the type described in its Analyzer.ResultType
+field. For example, the "ctrlflow" analyzer returns a *ctrlflow.CFGs,
+which provides a control-flow graph for each function in the package (see
+golang.org/x/tools/go/cfg); the "inspect" analyzer returns a value that enables
+other Analyzers to traverse the syntax trees of the package more efficiently;
+and the "buildssa" analyzer constructs an SSA-form intermediate representation.
+Each of these Analyzers extends the capabilities of later Analyzers without
+adding a dependency to the core API, so an analysis tool pays only for the
+extensions it needs.
+
+The Report function emits a diagnostic, a message associated with a source
+position. For most analyses, diagnostics are their primary result. For
+convenience, Pass provides a helper method, Reportf, to report a new diagnostic
+by formatting a string. Diagnostic is defined as:
+
+    type Diagnostic struct {
+    	Pos      token.Pos
+    	Category string // optional
+    	Message  string
+    }
+
+The optional Category field is a short identifier that classifies the kind of
+message when an analysis produces several kinds of diagnostic.
+
+The Diagnostic struct does not have a field to indicate its severity because
+opinions about the relative importance of Analyzers and their diagnostics vary
+widely among users. The design of this framework does not hold each Analyzer
+responsible for identifying the severity of its diagnostics. Instead, we expect
+that drivers will allow the user to customize the filtering and prioritization
+of diagnostics based on the producing Analyzer and optional Category, according
+to the user's preferences.
+
+Most Analyzers inspect typed Go syntax trees, but a few, such as asmdecl and
+buildtag, inspect the raw text of Go source files or even non-Go files such
+as assembly. To report a diagnostic against a line of a raw text file, use the
+following sequence:
+
+    content, err := pass.ReadFile(filename)
+    if err != nil { ... }
+    tf := fset.AddFile(filename, -1, len(content))
+    tf.SetLinesForContent(content)
+    ...
+    pass.Reportf(tf.LineStart(line), "oops")
+
+# Modular analysis with Facts
+
+To improve efficiency and scalability, large programs are routinely built
+using separate compilation: units of the program are compiled separately, and
+recompiled only when one of their dependencies changes; independent modules may
+be compiled in parallel. The same technique may be applied to static analyses,
+for the same benefits. Such analyses are described as "modular".
+
+A compiler’s type checker is an example of a modular static analysis. Many other
+checkers we would like to apply to Go programs can be understood as alternative
+or non-standard type systems. For example, vet's printf checker infers whether a
+function has the "printf wrapper" type, and it applies stricter checks to calls
+of such functions. In addition, it records which functions are printf wrappers
+for use by later analysis passes to identify other printf wrappers by induction.
+A result such as “f is a printf wrapper” that is not interesting by itself but
+serves as a stepping stone to an interesting result (such as a diagnostic) is
+called a Fact.
+
+The analysis API allows an analysis to define new types of facts, to associate
+facts of these types with objects (named entities) declared within the current
+package, or with the package as a whole, and to query for an existing fact of a
+given type associated with an object or package.
+
+An Analyzer that uses facts must declare their types:
+
+    var Analyzer = &analysis.Analyzer{
+    	Name:      "printf",
+    	FactTypes: []analysis.Fact{new(isWrapper)},
+    	...
+    }
+
+    type isWrapper struct{} // => *types.Func f “is a printf wrapper”
+
+The driver program ensures that facts for a pass’s dependencies are generated
+before analyzing the package and is responsible for propagating facts from one
+package to another, possibly across address spaces. Consequently, Facts must be
+serializable. The API requires that drivers use the gob encoding, an efficient,
+robust, self-describing binary protocol. A fact type may implement the
+GobEncoder/GobDecoder interfaces if the default encoding is unsuitable. Facts
+should be stateless. Because serialized facts may appear within build outputs,
+the gob encoding of a fact must be deterministic, to avoid spurious cache misses
+in build systems that use content-addressable caches.
+
+The Pass type has functions to import and export facts, associated either with
+an object or with a package:
+
+    type Pass struct {
+    	...
+    	ExportObjectFact func(types.Object, Fact)
+    	ImportObjectFact func(types.Object, Fact) bool
+
+    	ExportPackageFact func(fact Fact)
+    	ImportPackageFact func(*types.Package, Fact) bool
+    }
+
+An Analyzer may only export facts associated with the current package or its
+objects, though it may import facts from any package or object that is an import
+dependency of the current package.
+
+Conceptually, ExportObjectFact(obj, fact) inserts fact into a hidden map keyed
+by the pair (obj, TypeOf(fact)), and the ImportObjectFact function retrieves the
+entry from this map and copies its value into the variable pointed to by fact.
+This scheme assumes that the concrete type of fact is a pointer; this assumption
+is checked by the Validate function. See the "printf" analyzer for an example of
+object facts in action.
+
+A driver should apply the analyzers to every package in the transitive
+closure of the packages of interest, including those of the standard library,
+since the facts and types for a package exist only if that package was analyzed.
+(Historically some drivers skipped the standard library. Blaze's analysis
+driver has since been fixed, and Bazel's driver is expected to follow;
+see https://github.com/bazel-contrib/rules_go/issues/4702.)
+
+# Testing an Analyzer
+
+The golang.org/x/tools/go/analysis/analysistest subpackage provides utilities
+for testing an Analyzer. In a few lines of code, it is possible to run an
+analyzer on a package of testdata files and check that it reported all the
+expected diagnostics and facts (and no more). Expectations are expressed using
+"// want ..." comments in the input code.
+
+# Drivers
+
+A driver is a program that applies a set of analyzers to a set of Go packages
+and reports the diagnostics they produce. It chooses the packages to analyze,
+provides the type-annotated syntax for each one, runs the analyzers in an
+order consistent with their Requires graphs, conveys the facts exported by each
+package to the packages that import it, and finally presents the resulting
+diagnostics and optionally applies any fixes. The analysis API is the interface
+that allows one analyzer to work with any driver.
+
+A number of drivers have been successfully deployed. Their designs vary along
+several axes, including:
+
+ 1. How is the import graph of packages obtained? Some drivers execute the
+    build system's metadata query command, such as "go list", or for other build
+    systems, a GOPACKAGESDRIVER program wrapping a query such as "bazel query".
+    Other drivers, conversely, are executed by the build system itself, similar
+    to how "go build" executes cmd/compile once per package.
+
+ 2. How are intermediate results propagated between analysis actions? Some
+    drivers compute the whole operation in one process, which can be efficient,
+    but means that analysis of large code bases is limited by available memory
+    and intermediate results are not cached and reused. Other drivers save
+    all the intermediate results in the file system, like an incremental build
+    system; they pay the costs of reading and writing files, but recompute only
+    what is necessary.
+
+ 3. How do requests for analysis arrive? Some drivers are batch commands
+    that analyze a set of packages, then exit. Others are long-lived servers
+    that continuously detect and respond to changes in the source files by
+    re-executing analysis as needed, like an IDE.
+
+We'll describe several specific drivers in terms of these axes.
+
+Unitchecker: the golang.org/x/tools/go/analysis/unitchecker driver is
+analogous to a compiler. It reads the source files of a single package,
+along with summary information for each of its direct dependency packages,
+then writes a summary of the current package for use in turn downstream.
+It is invoked by an orchestrating build system (such as "go vet") analogous to
+the way the Go compiler cmd/compile is invoked once per package by "go build",
+in dependencies-first order. Like a compiler, it is (ideally) a pure function
+from input files to output files, so the build system can treat it as an
+ordinary build action, running it in parallel with others, caching its result,
+and skipping it entirely if none of its inputs have changed. This allows
+"separate analysis" to scale in the same manner as separate compilation.
+
+Unitchecker is the basis of the vet tool (cmd/vet) executed by
+"go vet" and "go test", and the fix tool (cmd/fix) executed
+by "go fix". These tools may also be executed by Bazel's nogo
+(https://github.com/bazel-contrib/rules_go/blob/master/go/nogo.rst), and by
+analogous mechanisms in other build systems.
+
+Each build system provides a flag to allow you to specify an alternative
+unitchecker-based tool with its own analyzer suite, for example:
+
+    $ go vet -vettool=my.exe [packages...]
+
+Several aspects of the analysis API follow from the demands of separate
+("package at a time") analysis. Facts must be serializable, and their encoding
+deterministic, because they travel between processes in files that may be
+recorded in a content-addressable build cache. An analyzer must not assume
+that the whole program is available to it, nor communicate between packages
+by any means other than facts. And the unitchecker package does not use
+golang.org/x/tools/go/packages since it runs within a build action and should
+not start a metadata query of its own.
+
+Multichecker, singlechecker, and analysistest: the
+golang.org/x/tools/go/analysis/multichecker driver, by contrast, executes the
+build system's metadata query tool (such as "go list") to obtain the import
+graph over packages. It then computes the whole analysis, in one address space,
+passing facts from one package to another in memory.
+
+It is named multichecker because it runs multiple analyzers; the
+singlechecker variant is identical except that it runs only a single
+analyzer and its command-line interface is correspondingly simpler. There
+is also a variant for analyzer testing, named analysistest, that works in a
+similar way. All three drivers are based on a common implementation in the
+golang.org/x/tools/go/analysis/checker package.
+
+A driver of this form is easy to deploy, being a single self-contained command,
+but it repeats all of its work on each run, and may not scale to very large code
+bases since it is limited by available memory.
+
+Gopls: Go's language server (https://go.dev/gopls) has an integrated analysis
+driver that combines aspects of both approaches. Like multichecker, it executes
+the build system's metadata query tool to obtain the import graph; and like
+unitchecker, it analyzes one package at a time, recording the diagnostics,
+types, and facts of each package in a summary file that is cached in the file
+system. It incorporates an incremental build system that detects when files have
+changed and automatically re-executes analysis actions or metadata queries as
+needed, delivering up-to-date diagnostics even at interactive editing latency.
+
+The third-party driver tools staticcheck (https://staticcheck.dev) and
+golangci-lint (https://golangci-lint.run) both work similarly to gopls, but as
+batch programs instead of a long-lived server. Both also provide suites of their
+own analyzers.
+
+# Standalone commands
+
+Analyzers are provided in the form of packages that a driver program is
+expected to import. The vet command imports a suite of several analyzers (see
+golang.org/x/tools/go/analysis/suite/vet), but users may wish to define their
+own analysis commands that perform additional checks. To simplify the task of
+creating an analysis command, either for a single analyzer or for a whole suite,
+we provide the singlechecker and multichecker subpackages.
+
+The singlechecker package provides the main function for a command that runs
+one analyzer. By convention, each analyzer such as go/analysis/passes/findcall
+should be accompanied by a singlechecker-based command such as
+go/analysis/passes/findcall/cmd/findcall, defined in its entirety as:
+
+    package main
+
+    import (
+    	"golang.org/x/tools/go/analysis/passes/findcall"
+    	"golang.org/x/tools/go/analysis/singlechecker"
+    )
+
+    func main() { singlechecker.Main(findcall.Analyzer) }
+
+A tool that provides multiple analyzers can use multichecker in a similar way,
+giving it the list of Analyzers.
+
+For convenience, the singlechecker and multichecker packages also detect
+when they are being used in a package-at-a-time context such as "go vet
+-vettool=my.exe", and automatically switch to unitchecker behavior in that case.
+This saves building and distributing two executables, but it does mean that a
+single command has two rather different modes, with different ways of choosing
+packages and different performance. A tool intended only for use within a build
+system should call unitchecker.Main directly, and thus avoid the dependency on
+go/packages.
+
+func Validate(analyzers []*Analyzer) error
+type Analyzer struct{ ... }
+type CycleInRequiresGraphError struct{ ... }
+type Diagnostic struct{ ... }
+type Fact interface{ ... }
+type Module struct{ ... }
+type ModuleError struct{ ... }
+type ObjectFact struct{ ... }
+type PackageFact struct{ ... }
+type Pass struct{ ... }
+type Range interface{ ... }
+type RelatedInformation struct{ ... }
+type SuggestedFix struct{ ... }
+type TextEdit struct{ ... }
+
+== go doc golang.org/x/tools/go/analysis/analysistest (v0.53.0)
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+package analysistest // import "golang.org/x/tools/go/analysis/analysistest"
+
+Package analysistest provides utilities for testing analyzers.
+
+var TestData = func() string { ... }
+func WriteFiles(filemap map[string]string) (dir string, cleanup func(), err error)
+type Result struct{ ... }
+    func Run(t Testing, dir string, a *analysis.Analyzer, patterns ...string) []*Result
+    func RunWithSuggestedFixes(t Testing, dir string, a *analysis.Analyzer, patterns ...string) []*Result
+type Testing interface{ ... }
+
+== go doc golang.org/x/tools/go/analysis/singlechecker (v0.53.0)
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+package singlechecker // import "golang.org/x/tools/go/analysis/singlechecker"
+
+Package singlechecker defines the main function for an analysis driver with only
+a single analyzer.
+
+This package makes it convenient for an analysis package to also provide a
+standalone tool that runs just that one analyzer.
+
+For example, if example.com/findbadness is an analysis package, then adding this
+main.go file to its directory makes it easy to build a standalone tool:
+
+    //go:build ignore
+
+    // The findbadness command runs an analysis.
+    package main
+
+    import (
+    	"example.com/findbadness"
+    	"golang.org/x/tools/go/analysis/singlechecker"
+    )
+
+    func main() { singlechecker.Main(findbadness.Analyzer) }
+
+It can be built and run (in whole-program mode) using these commands:
+
+    $ go build -o findbadness example.com/findbadness/main.go
+    $ findbadness [packages...]
+
+or run in package-at-a-time mode using this command:
+
+    $ go vet -vettool=./findbadness [packages...]
+
+For more detail, see the documentation for
+golang.org/x/tools/go/analysis/multichecker; the only significant difference
+between them is that the command-line interface of singlechecker is tailored to
+a single analyzer.
+
+func Main(a *analysis.Analyzer)
+
+== go doc golang.org/x/tools/go/analysis/multichecker (v0.53.0)
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+package multichecker // import "golang.org/x/tools/go/analysis/multichecker"
+
+Package multichecker defines the main function for an analysis driver with
+several analyzers. This package makes it easy for anyone to build an analysis
+tool containing just the analyzers they need.
+
+Assuming my.exe is an executable that simply calls multichecker.Main, passing it
+a list of analyzers, you can execute it using this command:
+
+    $ my.exe [flags] [packages...]
+
+The resulting command is a whole-program driver: given a list of
+package patterns, such as "./...", it loads the packages using
+golang.org/x/tools/go/packages and analyzes them all in a single process. See
+the Drivers section of the golang.org/x/tools/go/analysis package documentation
+for more detail.
+
+For convenience, the command also detects when it is invoked in
+package-at-a-time mode by a build system, as in
+
+    $ go vet -vettool=/path/to/my.exe [packages...]
+
+in which case it analyzes only the single compilation unit that the build system
+describes to it; see golang.org/x/tools/go/analysis/unitchecker.
+
+func Main(analyzers ...*analysis.Analyzer)
+
+== go doc golang.org/x/tools/go/analysis/unitchecker (v0.53.0)
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+package unitchecker // import "golang.org/x/tools/go/analysis/unitchecker"
+
+The unitchecker package defines the main function for an analysis driver that
+analyzes a single compilation unit during a build. It is invoked by a build
+system such as "go vet":
+
+    $ go build -o my.exe example.com/my
+    $ go vet -vettool=./my.exe [packages...]
+
+It may be executed by other build systems such as Bazel and Blaze.
+
+It supports the following command-line protocol:
+
+    -V=full         describe executable               (to the build tool)
+    -flags          describe flags                    (to the build tool)
+    -json           emit results in JSON form         (to the build tool)
+    foo.cfg         description of compilation unit (from the build tool)
+
+The build tool discovers the remaining flags by running the tool with -flags and
+forwards those that the user set. They include a flag for each analyzer, such as
+-printf, that enables or disables it, and the additional flags of unitchecker
+itself (e.g. -json).
+
+The sole non-flag argument foo.cfg names a file containing a JSON-encoded Config
+specifying the work to be done.
+
+The -json flag causes the tool to write its diagnostics, and any fixes they
+suggest, to its standard output as a JSON object keyed by the ID of the unit
+and then by the name of the analyzer, instead of printing them as plain text
+to standard error. The build tool may redirect this output to a file using
+Config.Stdout, so that it may be cached along with the other outputs of the
+action.
+
+The build system must run the tool once for each unit of compilation,
+dependencies first. Each run reads the packages's source files, plus a summary
+file for each direct import, then writes the summary file (including diagnostics
+and fixes) for the current package. A run is thus (ideally) a deterministic pure
+function from files to files, so the build system may treat it as an ordinary
+build action, running it in parallel with other actions, caching its result,
+or skipping it entirely if none of its inputs have changed--just like a
+compiler. See the Drivers section of the golang.org/x/tools/go/analysis package
+documentation for the contrast with whole-program drivers.
+
+This package does not use golang.org/x/tools.go/packages since it runs
+within a build action and cannot start a metadata query of its own.
+Use this package directly only for a tool that is always invoked by
+a build system. For convenience, commands built with singlechecker or
+golang.org/x/tools/go/analysis/multichecker support this protocol as well,
+so they can detect when they are being invoked by a build tool and run in
+package-at-a-time mode.
+
+func Main(analyzers ...*analysis.Analyzer)
+func Run(configFile string, analyzers []*analysis.Analyzer)
+type Config struct{ ... }
+
+== go doc golang.org/x/tools/go/analysis.Pass
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+package analysis // import "golang.org/x/tools/go/analysis"
+
+type Pass struct {
+	Analyzer *Analyzer // the identity of the current analyzer
+
+	// syntax and type information
+	Fset         *token.FileSet // file position information; Run may add new files
+	Files        []*ast.File    // the abstract syntax tree of each file
+	OtherFiles   []string       // names of non-Go files of this package
+	IgnoredFiles []string       // names of ignored source files in this package
+	Pkg          *types.Package // type information about the package
+	TypesInfo    *types.Info    // type information about the syntax trees
+	TypesSizes   types.Sizes    // function for computing sizes of types
+	TypeErrors   []types.Error  // type errors (only if Analyzer.RunDespiteErrors)
+
+	Module *Module // the package's enclosing module (possibly nil in some drivers)
+
+	// Report reports a Diagnostic, a finding about a specific location
+	// in the analyzed source code such as a potential mistake.
+	// It may be called by the Run function.
+	Report func(Diagnostic)
+
+	// ResultOf provides the inputs to this analysis pass, which are
+	// the corresponding results of its prerequisite analyzers.
+	// The map keys are the elements of Analysis.Required,
+	// and the type of each corresponding value is the required
+	// analysis's ResultType.
+	ResultOf map[*Analyzer]any
+
+	// ReadFile returns the contents of the named file.
+	//
+	// The only valid file names are the elements of OtherFiles
+	// and IgnoredFiles, and names returned by
+	// Fset.File(f.FileStart).Name() for each f in Files.
+	//
+	// Analyzers must use this function (if provided) instead of
+	// accessing the file system directly. This allows a driver to
+	// provide a virtualized file tree (including, for example,
+	// unsaved editor buffers) and to track dependencies precisely
+	// to avoid unnecessary recomputation.
+	ReadFile func(filename string) ([]byte, error)
+
+	// ImportObjectFact retrieves a fact associated with obj.
+	// Given a value ptr of type *T, where *T satisfies Fact,
+	// ImportObjectFact copies the value to *ptr.
+	//
+	// ImportObjectFact panics if called after the pass is complete.
+	// ImportObjectFact is not concurrency-safe.
+	ImportObjectFact func(obj types.Object, fact Fact) bool
+
+	// ImportPackageFact retrieves a fact associated with package pkg,
+	// which must be this package or one of its dependencies.
+	// See comments for ImportObjectFact.
+	ImportPackageFact func(pkg *types.Package, fact Fact) bool
+
+	// ExportObjectFact associates a fact of type *T with the obj,
+	// replacing any previous fact of that type.
+	//
+	// ExportObjectFact panics if it is called after the pass is
+	// complete, or if obj does not belong to the package being analyzed.
+	// ExportObjectFact is not concurrency-safe.
+	ExportObjectFact func(obj types.Object, fact Fact)
+
+	// ExportPackageFact associates a fact with the current package.
+	// See comments for ExportObjectFact.
+	ExportPackageFact func(fact Fact)
+
+	// AllPackageFacts returns a new slice containing all package
+	// facts of the analysis's FactTypes in unspecified order.
+	// See comments for AllObjectFacts.
+	AllPackageFacts func() []PackageFact
+
+	// AllObjectFacts returns a new slice containing all object
+	// facts of the analysis's FactTypes in unspecified order.
+	//
+	// The result includes all facts exported by packages
+	// whose symbols are referenced by the current package
+	// (by qualified identifiers or field/method selections).
+	// And it includes all facts exported from the current
+	// package by the current analysis pass.
+	AllObjectFacts func() []ObjectFact
+}
+    A Pass provides information to the Run function that applies a specific
+    analyzer to a single Go package.
+
+    It forms the interface between the analysis logic and the driver program,
+    and has both input and an output components.
+
+    As in a compiler, one pass may depend on the result computed by another.
+
+    The Run function should not call any of the Pass functions concurrently.
+
+func (pass *Pass) ReportRangef(rng Range, format string, args ...any)
+func (pass *Pass) Reportf(pos token.Pos, format string, args ...any)
+func (pass *Pass) String() string
+== go doc golang.org/x/tools/go/analysis/analysistest.Run
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+package analysistest // import "golang.org/x/tools/go/analysis/analysistest"
+
+func Run(t Testing, dir string, a *analysis.Analyzer, patterns ...string) []*Result
+    Run applies an analysis to the packages denoted by the "go list" patterns.
+
+    It loads the packages from the specified directory using
+    golang.org/x/tools/go/packages, runs the analysis on them, and checks
+    that each analysis emits the expected diagnostics and facts specified by
+    the contents of '// want ...' comments in the package's source files.
+    It treats a comment of the form "//...// want..." or "/*...// want...
+    */" as if it starts at 'want'.
+
+    If the directory contains a go.mod file, Run treats it as the root of
+    the Go module in which to work. Otherwise, Run treats it as the root of a
+    GOPATH-style tree, with package contained in the src subdirectory.
+
+    The effective Go version of each file (see types.Info.FileVersions) is
+    determined as it is by the go command: in module mode, by the "go" directive
+    of the go.mod file; in GOPATH mode, by the version of the go command itself.
+    In either case, a "//go:build go1.N" constraint may override the version of
+    an individual file (and the go command omits files whose constraints it does
+    not satisfy).
+
+    Consequently, in GOPATH mode, the version of each file depends on the
+    toolchain used to run the test. Tests of analyzers whose behavior depends
+    on the Go version should state the version explicitly, using a go.mod file
+    or a build constraint, so that the results do not vary across toolchains.
+    A test of behavior that requires Go 1.N or later cannot be run by an older
+    go command, and should be skipped.
+
+    An expectation of a Diagnostic is specified by a string literal containing a
+    regular expression that must match the diagnostic message. For example:
+
+        fmt.Printf("%s", 1) // want `cannot provide int 1 to %s`
+
+    An expectation of a Fact associated with an object is specified by
+    'name:"pattern"', where name is the name of the object, which must be
+    declared on the same line as the comment, and pattern is a regular
+    expression that must match the string representation of the fact,
+    fmt.Sprint(fact). For example:
+
+        func panicf(format string, args interface{}) { // want panicf:"printfWrapper"
+
+    Package facts are specified by the name "package" and appear on line 1 of
+    the first source file of the package.
+
+    A single 'want' comment may contain a mixture of diagnostic and fact
+    expectations, including multiple facts about the same object:
+
+        // want "diag" "diag2" x:"fact1" x:"fact2" y:"fact3"
+
+    Unexpected diagnostics and facts, and unmatched expectations, are reported
+    as errors to the Testing.
+
+    Run reports an error to the Testing if loading or analysis failed.
+    Run also returns a Result for each package for which analysis was attempted,
+    even if unsuccessful. It is safe for a test to ignore all the results,
+    but a test may use it to perform additional checks.
+
+== go doc cmd/vet
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+go: module lookup disabled by GOPROXY=off
+Vet examines Go source code and reports suspicious constructs, such as Printf
+calls whose arguments do not align with the format string. Vet uses heuristics
+that do not guarantee all reports are genuine problems, but it can find errors
+not caught by the compilers.
+
+Vet is normally invoked through the go command. This command vets the package in
+the current directory:
+
+    go vet
+
+whereas this one vets the packages whose path is provided:
+
+    go vet my/project/...
+
+Use "go help packages" to see other ways of specifying which packages to vet.
+
+Vet's exit code is non-zero for erroneous invocation of the tool or if a problem
+was reported, and 0 otherwise. Note that the tool does not check every possible
+problem and depends on unreliable heuristics, so it should be used as guidance
+only, not as a firm indicator of program correctness.
+
+To list the available checks, run "go tool vet help":
+
+    appends          check for missing values after append
+    asmdecl          report mismatches between assembly files and Go declarations
+    assign           check for useless assignments
+    atomic           check for common mistakes using the sync/atomic package
+    bools            check for common mistakes involving boolean operators
+    buildtag         check //go:build and // +build directives
+    cgocall          detect some violations of the cgo pointer passing rules
+    composites       check for unkeyed composite literals
+    copylocks        check for locks erroneously passed by value
+    defers           report common mistakes in defer statements
+    directive        check Go toolchain directives such as //go:debug
+    errorsas         report passing non-pointer or non-error values to errors.As
+    framepointer     report assembly that clobbers the frame pointer before saving it
+    hostport         check format of addresses passed to net.Dial
+    httpresponse     check for mistakes using HTTP responses
+    ifaceassert      detect impossible interface-to-interface type assertions
+    loopclosure      check references to loop variables from within nested functions
+    lostcancel       check cancel func returned by context.WithCancel is called
+    nilfunc          check for useless comparisons between functions and nil
+    printf           check consistency of Printf format strings and arguments
+    shift            check for shifts that equal or exceed the width of the integer
+    sigchanyzer      check for unbuffered channel of os.Signal
+    slog             check for invalid structured logging calls
+    stdmethods       check signature of methods of well-known interfaces
+    stdversion       report uses of too-new standard library symbols
+    stringintconv    check for string(int) conversions
+    structtag        check that struct field tags conform to reflect.StructTag.Get
+    testinggoroutine report calls to (*testing.T).Fatal from goroutines started by a test
+    tests            check for common mistaken usages of tests and examples
+    timeformat       check for calls of (time.Time).Format or time.Parse with 2006-02-01
+    unmarshal        report passing non-pointer or non-interface values to unmarshal
+    unreachable      check for unreachable code
+    unsafeptr        check for invalid conversions of uintptr to unsafe.Pointer
+    unusedresult     check for unused results of calls to some functions
+    waitgroup        check for misuses of sync.WaitGroup
+
+For details and flags of a particular check, such as printf, run "go tool vet
+== go help vet
+usage: go vet [build flags] [-vettool prog] [vet flags] [packages]
+
+Vet runs the Go vet tool (cmd/vet) on the named packages
+and reports diagnostics.
+
+It supports these flags:
+
+  -c int
+	display offending line with this many lines of context (default -1)
+  -json
+	emit JSON output
+  -fix
+	instead of printing each diagnostic, apply its first fix (if any)
+  -diff
+	instead of applying each fix, print the patch as a unified diff;
+	exit with a non-zero status if the diff is not empty
+
+The -vettool=prog flag selects a different analysis tool with
+alternative or additional checks. For example, the 'shadow' analyzer
+can be built and run using these commands:
+
+  go install golang.org/x/tools/go/analysis/passes/shadow/cmd/shadow@latest
+  go vet -vettool=$(which shadow)
+
+Alternative vet tools should be built atop golang.org/x/tools/go/analysis/unitchecker,
+which handles the interaction with go vet.
+
+The default vet tool is 'go tool vet' or cmd/vet.
+For help on its checkers and their flags, run 'go tool vet help'.
+For details of a specific checker such as 'printf', see 'go tool vet help printf'.
+
+For more about specifying packages, see 'go help packages'.
+
+The build flags supported by go vet are those that control package resolution
+and execution, such as -C, -n, -x, -v, -tags, and -toolexec.
+For more about these flags, see 'go help build'.
+
+See also: go fmt, go fix.
