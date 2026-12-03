@@ -1,0 +1,19 @@
+15:14:35 pf status before: Enabled
+  rule: scrub-anchor "com.apple/*" all fragment reassemble
+  rule: scrub-anchor "com.apple.internet-sharing" all fragment reassemble
+  rule: anchor "com.apple/*" all
+  rule: anchor "com.apple.internet-sharing" all
+15:14:35 STOP: pf is already enabled by someone else; nothing changed. Ask the owner before shaping.
+15:18:13 pf status before: Enabled
+  rule: scrub-anchor "com.apple/*" all fragment reassemble
+  rule: scrub-anchor "com.apple.internet-sharing" all fragment reassemble
+  rule: anchor "com.apple/*" all
+  rule: anchor "com.apple.internet-sharing" all
+15:18:13 shaping ready on lo0 port 18090 (mode A, token none); waiting for /tmp/t108/cond
+  t108: dummynet in quick on lo0 proto tcp from any to any port = 18090 pipe 18001
+  t108: dummynet in quick on lo0 proto tcp from any port = 18090 to any pipe 18002
+15:18:32 condition: loopback (no delay)
+15:27:03 condition: one-way delay 10 ms each direction, loss 0
+15:34:53 condition: one-way delay 25 ms each direction, loss 0.01
+15:37:57 done requested
+15:37:57 torn down (mode A); anchor com.apple/t108 rules now: 0; pf status: Enabled

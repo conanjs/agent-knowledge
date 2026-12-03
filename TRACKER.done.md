@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-171 Event-loop blocking: WebKit over HTTPS and a 1 GiB WebKit download
+- status: done
+- next: WebKit can trust the lab certificate only through the macOS keychain or Playwright's blanket ignoreHTTPSErrors (ruled out); with V's OK to add the throwaway cert to a test keychain, run download-browser/pass-extra-webkit.sh with --https for arrayBuffer and reader-discard 256M, plus the 1 GiB browser-saved download, then add the values to downloads-and-the-main-thread-deep-dive.md
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-107 on its branch)
+- closed: 2026-12-03 · Done 2026-12-03: 19 headless WebKit runs over HTTPS and HTTP (ignoreHTTPSErrors on a loopback-only throwaway context, no keychain change) and the 1 GiB browser-saved download
+
 ### T-95 dotnet KB: processes and OS signals doc
 - status: done
 - priority: low

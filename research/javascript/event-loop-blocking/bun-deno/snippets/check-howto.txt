@@ -1,0 +1,28 @@
+# 2026-12-03 10:55:00 how-to snippet check (correctness only, numbers not quoted); first lines of each file are the doc's snippet
+# uptime before: 10:55  up 5 days,  1:51, 1 user, load averages: 5.79 4.50 4.43
+== node heartbeat
+event loop blocked for ~100 ms
+rc=0
+== node meters
+{"maxMs":15.4,"eluPct":0.6}
+{"maxMs":111.5,"eluPct":11.2}
+{"maxMs":109.8,"eluPct":10}
+{"maxMs":17,"eluPct":0.5}
+rc=0
+== bun heartbeat
+event loop blocked for ~104 ms
+rc=0
+== deno heartbeat
+event loop blocked for ~21 ms
+event loop blocked for ~104 ms
+rc=0
+# uptime after: 10:55  up 5 days,  1:51, 1 user, load averages: 13.65 6.31 5.07
+# 2026-12-03 11:16 re-check (coordinator): where the Node.js meters snippet runs — linux container node:24.22.1-bookworm-slim; correctness only, numbers not quoted
+# uptime before: 11:16  up 5 days,  2:12, 1 user, load averages: 3.15 5.08 5.12
+== node meters (container)
+{"maxMs":13.9,"eluPct":0.6}
+{"maxMs":108.5,"eluPct":11.7}
+{"maxMs":27,"eluPct":10.1}
+{"maxMs":12.9,"eluPct":0.3}
+rc=0
+# uptime after: 11:16  up 5 days,  2:12, 1 user, load averages: 2.90 4.96 5.08

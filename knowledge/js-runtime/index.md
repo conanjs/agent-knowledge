@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: js-runtime
-last-updated: 2026-11-28
+last-updated: 2026-12-03
 ---
 
 # JavaScript runtime internals
@@ -35,6 +35,11 @@ JavaScript runtime internals covers engine and Node.js behaviors that affect cor
 | [url-parser-differential-node-git.md](url-parser-differential-node-git.md) | reference | Node `URL` reads `\` as `/` and drops tabs and newlines, git does not: check the exact string (measured) | verified |
 | [hash-input-and-realpath-case.md](hash-input-and-realpath-case.md) | reference | Lone surrogates hash the same through createHash, and realpathSync keeps typed case while .native returns disk case (measured) | verified |
 | [Node.js / nvm / corepack / pnpm / yarn Architecture](../nodejs/node-nvm-corepack-pnpm-yarn-architecture.md) | legacy | Windows Node.js toolchain dispatch and Corepack behavior | — |
+
+## Subtopics
+| Subtopic | Summary |
+|---|---|
+| [event-loop-blocking/](event-loop-blocking/index.md) | Detecting and measuring event-loop blocking in Node.js, Bun, Deno and browsers, and whether a download needs a worker: two deep dives measured on 2026-12-03 and four typed docs |
 
 ## References
 - [V8 documentation](https://v8.dev/docs) — V8 team, living. Backs: topic scope.

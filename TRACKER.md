@@ -593,3 +593,24 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - priority: low
 - next: Line 16 says "26 go fix modernizers"; line 53 should say that `-s` implies `-w`.
 - from: 2026-12-03
+
+### T-167 Event-loop blocking: re-run the Firefox download cases on a quiet machine
+- status: open
+- next: From research/javascript/event-loop-blocking, run the Firefox lines of download-browser/pass.sh (tools/resume-list.sh output filtered to firefox, or the 41 firefox-* lines) at night with the screen unlocked and LOAD_WAIT=120, into a separate out folder; then add the re-run values beside the first ones (29 of 41 first runs missed the load gate, load up to 15.3) in knowledge/js-runtime/event-loop-blocking/downloads-and-the-main-thread-deep-dive.md and its derived doc
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-105 on its branch)
+
+### T-168 Event-loop blocking: run the labs where this Mac cannot (Windows, x64, bare-metal Linux, real network)
+- status: open
+- next: Windows x64 run done 2026-12-03 (research/javascript/event-loop-blocking/windows/RESULTS.md, merged). Left: WebKit on Windows (Playwright needs V's OK), windowed browser modes there, HTTPS/gzip/50 MB/s/1 GiB/trace cases on Windows, and a bare-metal Linux host for the container timer floor
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-106 on its branch)
+
+### T-169 Event-loop blocking: browser downloads over a delayed, lossy link
+- status: open
+- next: Mac part done 2026-12-03 with a user-level delay proxy (Chrome, RTT 20 and 50 ms, no loss; deep dive B §4 'Pages over a delayed link'). Left, on the Windows x64 PC: packet loss with clumsy (needs UAC, V's OK), plus Edge, Firefox and WebKit through the delay; add the values beside the Mac ones
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-108 on its branch)
+- updated: 2026-12-03
+
+### T-170 validate-knowledge crashes on native Windows (run-code-harness.mjs URL pathname)
+- status: open
+- next: Reproduce on Windows: node frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs fails at frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs:183 (a URL pathname used as a file path, likely /C:/...); fix with fileURLToPath and add a scenario; reported by the Windows session on 2026-12-03
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-109 on its branch)

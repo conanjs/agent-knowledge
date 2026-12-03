@@ -1,0 +1,18 @@
+# 2026-12-03 11:17 functional check of download-server/snippets (coordinator, after review): correctness only, numbers not quoted as timings
+# uptime before: 11:17  up 5 days,  2:13, 1 user, load averages: 4.28 5.00 5.08
+== thread-cpu.mjs in node (256 MiB from server.mjs on loopback)
+268435456 { 'main JS thread': 1150, V8Worker: 410 }
+rc=0
+== thread-cpu.mjs in bun (256 MiB from server.mjs on loopback)
+268435456 {
+  "main JS thread": 10,
+  "HTTP Client": 180,
+}
+rc=0
+== thread-cpu.mjs in deno (256 MiB from server.mjs on loopback)
+268435456 { "main JS thread": 210 }
+rc=0
+== ping.mjs against blocky-app.mjs (node, two processes in one container)
+{ n: 195, p50: 1.1, max: 201.9 }
+rc=0
+# uptime after: 11:17  up 5 days,  2:13, 1 user, load averages: 5.45 5.23 5.16
