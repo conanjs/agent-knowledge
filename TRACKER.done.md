@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-167 Event-loop blocking: re-run the Firefox download cases on a quiet machine
+- status: done
+- next: From research/javascript/event-loop-blocking, run the Firefox lines of download-browser/pass.sh (tools/resume-list.sh output filtered to firefox, or the 41 firefox-* lines) at night with the screen unlocked and LOAD_WAIT=120, into a separate out folder; then add the re-run values beside the first ones (29 of 41 first runs missed the load gate, load up to 15.3) in knowledge/js-runtime/event-loop-blocking/downloads-and-the-main-thread-deep-dive.md and its derived doc
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-105 on its branch)
+- closed: 2026-12-03 · Quiet re-run of the 41 headless Firefox download cases (2026-12-03 22:41–22:52, load gate 2.0 reached in 41 of 41, start load 1.53–1.98) written beside the first-run values in downloads-and-the-main-thread-deep-dive.md and downloads-and-the-main-thread.md ([^db-ff-quiet]); verdicts held; independent verifier's 1 error, 1 gap, 7 nits fixed.
+
 ### T-91 dotnet: re-run timing claims on a quiet macOS arm64 machine
 - status: done
 - priority: low
