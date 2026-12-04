@@ -45,6 +45,8 @@ bash run.sh main     # f01-f05, e01, e02 into out/
 | `out/f04_c05b.host.txt`, `out/f05_c05b.wasm32.txt`, `out/e02_wasm_lib_bits64.{host,wasm32}.txt` | Claim 2 |
 | `out/superseded/run-1-no-compiler-builtins/` | Run 1 (see "Superseded") |
 | `out/superseded/run-2-edit-not-applied/` | Run 2 (see "Superseded") |
+| `timing/run.sh`, `timing/heavy/`, `timing/trivial/` | Part 6b: the timing stages and the two crates (sources, `Cargo.toml`, `Cargo.lock`; `target/` is not committed). `heavy/src/main.rs` holds `ROUNDS = 16`, the value of the last stage run |
+| `timing/out/calibrate-rounds-4.txt`, `timing/out/calibrate-rounds-16.txt`, `timing/out/main.txt` | Part 6b raw outputs: versions, CPU, every `cargo clean`, load, build output, wall time, program output and binary size |
 
 ## Results (run 3, 2026-12-04)
 
@@ -73,3 +75,33 @@ The rustc 1.100.1 source says the same (excerpt `research/_audit/t201-sources-20
 - No wasm32 program was linked or run: `f05` and `e02` build `rlib` libraries, where the constant is evaluated at compile time and nothing is executed.
 - The wasm32 `core` came from the 1.100.0 source compiled by rustc 1.100.1, not from the official `rust-std` component for that target.
 - The HIR printout (`-Zunpretty=hir`) is an unstable compiler flag; its format can change between versions.
+
+## Part 6b: build time of a heavy const table (`timing/`, 2026-12-04)
+
+**What and why.** T-206 part 6b, the clause at `const-evaluation-deep-dive.md:243` (line at `main` 8fa7f3b): "longer builds for heavy tables (analysis, ours) ⚠️ unverified". The coordinator kept the machine quiet for this stage (no other lab, no containers) and allowed durations as findings for it.
+
+**How.** Two Cargo crates with no dependencies, built with `cargo build --release` (rustc 1.100.1, cargo 1.100.1, private empty `CARGO_HOME`, offline):
+
+- `timing/heavy/`: `static TABLE: [u32; 65_536] = make_table();`, where the `const fn` runs `ROUNDS` rounds of the 8-step CRC-32 bit loop for each entry (`ROUNDS = 16` in the main stage);
+- `timing/trivial/`: the same table type and the same `main` (a wrapping sum of the table), with `static TABLE: [u32; 65_536] = [0u32; 65_536];`.
+
+`timing/run.sh main 16` made one warm-up build (`heavy`), then 3 runs alternating `heavy` and `trivial`. Each run: `cargo clean` of that crate, the CPU load (`Get-CimInstance Win32_Processor`, LoadPercentage), the build timed by the shell (`date +%s%3N` before and after), the CPU load again, then the binary run and its size. Before it, `timing/run.sh calibrate 4` and `calibrate 16` each built `heavy` once to pick `ROUNDS`. Machine: Intel Core i7-10750H, 6 cores, 12 logical processors (`timing/out/main.txt:13–15`).
+
+**Results** (`timing/out/main.txt`; wall time in ms, the CPU load in % before → after):
+
+| Run | `heavy` (ROUNDS = 16) | `trivial` |
+|---|---|---|
+| warm-up | 10,539 (4 → 1), `:44` | — |
+| 1 | 10,493 (7 → 11), `:75` | 424 (7 → 6), `:90` |
+| 2 | 10,785 (4 → 3), `:121` | 394 (5 → 8), `:136` |
+| 3 | 10,743 (0 → 2), `:167` | 399 (2 → 6), `:182` |
+| mean of runs 1–3 | 10,674 | 406 |
+
+- Every `heavy` build printed "warning: constant evaluation is taking a long time" pointing into `make_table`'s inner loop, "the const evaluator is currently interpreting this expression", with help "the constant being evaluated" at `static TABLE` (run 1: `timing/out/main.txt:57–69`), and Cargo's own "Finished `release` profile … in 10.41s" (`:73`). The crate allows `long_running_const_eval`, and the warning still printed.
+- Both binaries are 392,704 bytes in every run, and print `entries = 65536`; the heavy table's values differ from the trivial one's (`TABLE[1] = 0xae689191` against 0): the extra ~10.3 s bought no extra bytes.
+- Calibration, one build each: `ROUNDS = 4` took 3,307 ms (`timing/out/calibrate-rounds-4.txt:20`, no long-evaluation warning), `ROUNDS = 16` 10,240 ms (`timing/out/calibrate-rounds-16.txt:36`). The build time grew with the amount of const-evaluation work while everything else stayed the same (analysis, ours: two points only).
+- CPU load stayed between 0 and 11 % before and after every run.
+
+**Slips.** The "summary" block at the end of `timing/out/main.txt` (`:188–195`) pairs each `wall ms` line with the next run's heading, because its `grep` also matched the warm-up's line; read the per-run lines above it, as the table does. `timing/out/` was not rewritten.
+
+**What this does not show.** One machine, one compiler, one table shape and one `ROUNDS` value in the main stage; the debug profile was not timed; how the cost splits between the const evaluator and the rest of rustc was not measured beyond the warning and the calibration pair.

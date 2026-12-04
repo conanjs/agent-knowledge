@@ -1,0 +1,196 @@
+2026-12-04T22:25:45+07:00
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-pc-windows-msvc
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+6:const ROUNDS: u32 = 16;
+
+
+Name                      : Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+NumberOfCores             : 6
+NumberOfLogicalProcessors : 12
+
+
+
+=== warm-up: heavy
+$ cargo clean --manifest-path heavy/Cargo.toml
+     Removed 16 files, 3.3MiB total
+[exit code: 0]
+cpu load before (%): 4
+$ cargo build --release --manifest-path heavy/Cargo.toml
+   Compiling t206_heavy v0.1.0 (D:\Company\ak-wt\t206-rust\research\rust\const-eval-2026-12-04\t206-rerun\timing\heavy)
+warning: constant evaluation is taking a long time
+  --> src\main.rs:15:13
+   |
+15 | /             while k < 8 {
+16 | |                 c = if c & 1 != 0 { 0xEDB8_8320 ^ (c >> 1) } else { c >> 1 };
+17 | |                 k += 1;
+18 | |             }
+   | |_____________^ the const evaluator is currently interpreting this expression
+   |
+help: the constant being evaluated
+  --> src\main.rs:26:1
+   |
+26 | static TABLE: [u32; N] = make_table();
+   | ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `t206_heavy` (bin "t206_heavy") generated 2 warnings (1 duplicate)
+    Finished `release` profile [optimized] target(s) in 10.46s
+[exit code: 0]
+wall ms: 10539
+cpu load after (%): 1
+$ heavy/target/release/t206_heavy.exe
+entries = 65536, TABLE[1] = 0xae689191, wrapping sum = 0xffff8000
+[exit code: 0]
+binary bytes: 392704
+=== run 1: heavy
+$ cargo clean --manifest-path heavy/Cargo.toml
+     Removed 16 files, 3.3MiB total
+[exit code: 0]
+cpu load before (%): 7
+$ cargo build --release --manifest-path heavy/Cargo.toml
+   Compiling t206_heavy v0.1.0 (D:\Company\ak-wt\t206-rust\research\rust\const-eval-2026-12-04\t206-rerun\timing\heavy)
+warning: constant evaluation is taking a long time
+  --> src\main.rs:15:13
+   |
+15 | /             while k < 8 {
+16 | |                 c = if c & 1 != 0 { 0xEDB8_8320 ^ (c >> 1) } else { c >> 1 };
+17 | |                 k += 1;
+18 | |             }
+   | |_____________^ the const evaluator is currently interpreting this expression
+   |
+help: the constant being evaluated
+  --> src\main.rs:26:1
+   |
+26 | static TABLE: [u32; N] = make_table();
+   | ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `t206_heavy` (bin "t206_heavy") generated 2 warnings (1 duplicate)
+    Finished `release` profile [optimized] target(s) in 10.41s
+[exit code: 0]
+wall ms: 10493
+cpu load after (%): 11
+$ heavy/target/release/t206_heavy.exe
+entries = 65536, TABLE[1] = 0xae689191, wrapping sum = 0xffff8000
+[exit code: 0]
+binary bytes: 392704
+=== run 1: trivial
+$ cargo clean --manifest-path trivial/Cargo.toml
+     Removed 0 files
+[exit code: 0]
+cpu load before (%): 7
+$ cargo build --release --manifest-path trivial/Cargo.toml
+   Compiling t206_trivial v0.1.0 (D:\Company\ak-wt\t206-rust\research\rust\const-eval-2026-12-04\t206-rerun\timing\trivial)
+    Finished `release` profile [optimized] target(s) in 0.34s
+[exit code: 0]
+wall ms: 424
+cpu load after (%): 6
+$ trivial/target/release/t206_trivial.exe
+entries = 65536, TABLE[1] = 0x00000000, wrapping sum = 0x00000000
+[exit code: 0]
+binary bytes: 392704
+=== run 2: heavy
+$ cargo clean --manifest-path heavy/Cargo.toml
+     Removed 16 files, 3.3MiB total
+[exit code: 0]
+cpu load before (%): 4
+$ cargo build --release --manifest-path heavy/Cargo.toml
+   Compiling t206_heavy v0.1.0 (D:\Company\ak-wt\t206-rust\research\rust\const-eval-2026-12-04\t206-rerun\timing\heavy)
+warning: constant evaluation is taking a long time
+  --> src\main.rs:15:13
+   |
+15 | /             while k < 8 {
+16 | |                 c = if c & 1 != 0 { 0xEDB8_8320 ^ (c >> 1) } else { c >> 1 };
+17 | |                 k += 1;
+18 | |             }
+   | |_____________^ the const evaluator is currently interpreting this expression
+   |
+help: the constant being evaluated
+  --> src\main.rs:26:1
+   |
+26 | static TABLE: [u32; N] = make_table();
+   | ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `t206_heavy` (bin "t206_heavy") generated 2 warnings (1 duplicate)
+    Finished `release` profile [optimized] target(s) in 10.70s
+[exit code: 0]
+wall ms: 10785
+cpu load after (%): 3
+$ heavy/target/release/t206_heavy.exe
+entries = 65536, TABLE[1] = 0xae689191, wrapping sum = 0xffff8000
+[exit code: 0]
+binary bytes: 392704
+=== run 2: trivial
+$ cargo clean --manifest-path trivial/Cargo.toml
+     Removed 16 files, 3.3MiB total
+[exit code: 0]
+cpu load before (%): 5
+$ cargo build --release --manifest-path trivial/Cargo.toml
+   Compiling t206_trivial v0.1.0 (D:\Company\ak-wt\t206-rust\research\rust\const-eval-2026-12-04\t206-rerun\timing\trivial)
+    Finished `release` profile [optimized] target(s) in 0.32s
+[exit code: 0]
+wall ms: 394
+cpu load after (%): 8
+$ trivial/target/release/t206_trivial.exe
+entries = 65536, TABLE[1] = 0x00000000, wrapping sum = 0x00000000
+[exit code: 0]
+binary bytes: 392704
+=== run 3: heavy
+$ cargo clean --manifest-path heavy/Cargo.toml
+     Removed 16 files, 3.3MiB total
+[exit code: 0]
+cpu load before (%): 0
+$ cargo build --release --manifest-path heavy/Cargo.toml
+   Compiling t206_heavy v0.1.0 (D:\Company\ak-wt\t206-rust\research\rust\const-eval-2026-12-04\t206-rerun\timing\heavy)
+warning: constant evaluation is taking a long time
+  --> src\main.rs:15:13
+   |
+15 | /             while k < 8 {
+16 | |                 c = if c & 1 != 0 { 0xEDB8_8320 ^ (c >> 1) } else { c >> 1 };
+17 | |                 k += 1;
+18 | |             }
+   | |_____________^ the const evaluator is currently interpreting this expression
+   |
+help: the constant being evaluated
+  --> src\main.rs:26:1
+   |
+26 | static TABLE: [u32; N] = make_table();
+   | ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `t206_heavy` (bin "t206_heavy") generated 2 warnings (1 duplicate)
+    Finished `release` profile [optimized] target(s) in 10.66s
+[exit code: 0]
+wall ms: 10743
+cpu load after (%): 2
+$ heavy/target/release/t206_heavy.exe
+entries = 65536, TABLE[1] = 0xae689191, wrapping sum = 0xffff8000
+[exit code: 0]
+binary bytes: 392704
+=== run 3: trivial
+$ cargo clean --manifest-path trivial/Cargo.toml
+     Removed 16 files, 3.3MiB total
+[exit code: 0]
+cpu load before (%): 2
+$ cargo build --release --manifest-path trivial/Cargo.toml
+   Compiling t206_trivial v0.1.0 (D:\Company\ak-wt\t206-rust\research\rust\const-eval-2026-12-04\t206-rerun\timing\trivial)
+    Finished `release` profile [optimized] target(s) in 0.32s
+[exit code: 0]
+wall ms: 399
+cpu load after (%): 6
+$ trivial/target/release/t206_trivial.exe
+entries = 65536, TABLE[1] = 0x00000000, wrapping sum = 0x00000000
+[exit code: 0]
+binary bytes: 392704
+=== summary (wall ms of the timed runs, from the lines above)
+wall ms: 10539	=== run 1: heavy
+wall ms: 10493	=== run 1: trivial
+wall ms: 424	=== run 2: heavy
+wall ms: 10785	=== run 2: trivial
+wall ms: 394	=== run 3: heavy
+wall ms: 10743	=== run 3: trivial
+wall ms: 399	
+2026-12-04T22:26:53+07:00
