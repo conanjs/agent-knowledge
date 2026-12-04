@@ -82,6 +82,9 @@ write("node-oom-abort-exit-code.txt", [
           [(7069, 7090)]),
     block(man("man7/pid_namespaces.7.html", "Linux man-pages 6.19, 2026-05-13"), "man7/pid_namespaces.7", "man7-pid_namespaces.7.txt",
           "only signals for which the namespace's init has a handler can be sent to it by members of the namespace", [(113, 117)]),
+    block(man("man7/signal.7.html", "Linux man-pages 6.19, 2026-02-08"), "man7/signal.7", "man7-signal.7.txt",
+          "signal numbers on x86 (first number column): SIGTRAP 5, SIGABRT 6, SIGSEGV 11; SIGABRT comes from abort(3), SIGSEGV is an invalid memory reference",
+          [(326, 326), (350, 350), (357, 357), (405, 414), (421, 422), (429, 429)]),
 ])
 
 write("v8-abort-on-uncaught-exception.txt", [
