@@ -56,3 +56,24 @@ bash run.sh n2      # out/n2-results.txt, out/docker-run-n2.txt
 | `out/host-docker.txt` | Docker server version, image tag, digest, ID, platform |
 | `out/smoke.txt` | Smoke stage output |
 | `out/docker-run-smoke.txt` | Container stdout/stderr and `docker run` exit code, smoke stage |
+| `out/n2-results.txt` | N2 cases n2a–n2d: command, exit code, stdout, stderr |
+| `out/docker-run-n2.txt` | Container stdout/stderr and `docker run` exit code, N2 stage |
+
+## Results (one run per case, `out/n2-results.txt`)
+
+| Case | `dlopen(libc)` result | Lines | Messages during `dlopen` | `has('addon')` |
+|---|---|---|---|---|
+| n2a no flags | `ERR_DLOPEN_FAILED`: `Module did not self-register: '/usr/lib/x86_64-linux-gnu/libc.so.6'.` | 13–15 | 0 | no `process.permission` |
+| n2b `--permission` | `ERR_DLOPEN_DISABLED`: `Cannot load native addon because loading addons is disabled.` | 28–30 | 0 | `false`, and 1 message on `node:permission-model:addon`: `{"permission":"Addon","resource":""}` (31–32) |
+| n2c `--permission-audit` | `ERR_DLOPEN_DISABLED`: same message as n2b | 45–47 | 0 | `false`, and 1 message on `node:permission-model:addon`: `{"permission":"Addon","resource":""}` (48–49) |
+| n2d `--permission-audit --allow-addons` | `ERR_DLOPEN_FAILED`: `Module did not self-register: …` (glibc opened; not an addon) | 62–64 | 0 | `true`, 0 messages (65) |
+
+Every case exited 0 (the script catches the error) and reached its last line. n2d printed `[PERM0001] SecurityWarning: The flag --allow-addons must be used with extreme caution.` on stderr (line 68).
+
+**Reading.**
+- Item 11 is settled for `process.dlopen()`: in audit mode without `--allow-addons`, the call threw `ERR_DLOPEN_DISABLED`, the same error as enforce mode, and nothing was published on `node:permission-model:addon` (or on any other `node:permission-model:*` channel). Audit mode did not apply to this gate. This matches `src/env.cc` at v24.22.1 lines 1060–1075, cited in the docs, which sets the no-addons option when `--allow-addons` is missing, in audit mode too.
+- `--allow-addons` lifts the gate in audit mode: `dlopen()` then reached the library and failed only because glibc is not an addon (n2d, the same error as with no flags, n2a).
+- The `node:permission-model:addon` channel does carry messages on 24.22.1: `has('addon')` published one, with `permission` `Addon` and an empty `resource`, in audit mode (n2c) and, not covered by the docs, in enforce mode too (n2b). The original lab's c06c saw the same for `has('fs.read', …)` in audit mode only; enforce mode was not checked there.
+- In n2d no `node:permission-model:fs` message was published for the library path, although no `--allow-fs-read` covered it: `dlopen()` was not checked against the `fs` scope in that run.
+
+**Not shown.** A real addon (`.node` file built against Node-API) was not loaded or run; `require()` of a `.node` file was not tried; Node.js 26.14.0 (whose source keeps addons on in audit mode) was not run.
