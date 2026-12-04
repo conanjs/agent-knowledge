@@ -73,7 +73,7 @@ Counting futex calls per run was not done: `perf` failed on this machine and `st
 | Futex in `MAP_SHARED` memory across 2 processes, waker uses the private flag | Wake returns 0; a shared wake returns 1 | Observed in the lab ✅[^lab] |
 | `FUTEX_WAIT` returns 0 | Not proof the condition holds | Wake-ups can be spurious; re-check the word ✅[^fwait] |
 | Several waiters, wake 1 | An unspecified waiter wakes; no FIFO (first in, first out) | `FUTEX_WAKE` gives no ordering ✅[^fwake] |
-| Robust owner died (lab: a child process held a process-shared robust mutex and exited while no other task waited; the case with a blocked waiter was not run) | Word becomes exactly `0x40000000`: the dead owner's TID bits are cleared | Observed in the lab ✅[^lab]; the kernel sets the owner-died bit at exit ✅[^krobust] |
+| Robust owner died (lab: a child process held a process-shared robust mutex and exited, once while no other task waited, once while one parent thread was blocked on it) | No waiter: the word becomes exactly `0x40000000`. Blocked waiter: the kernel leaves `0xc0000000` (`FUTEX_WAITERS` kept), and the waiter's `pthread_mutex_lock` returns 130 (`EOWNERDEAD`) with the word already holding its own TID plus `FUTEX_WAITERS`. Either way the dead owner's TID bits are cleared | Observed in the lab ✅[^lab] ✅[^t200-x1]; the kernel sets the owner-died bit at exit ✅[^krobust]. (Updated on 2026-12-04, T-200: the case read "exited while no other task waited; the case with a blocked waiter was not run", and the result read "Word becomes exactly `0x40000000`: the dead owner's TID bits are cleared".) |
 | `CLONE_THREAD` thread exits | No `SIGCHLD`, cannot be `wait`ed | Threads are detached from `wait(2)` ✅[^clone] |
 | A thread calls `execve` | All other threads end; the leader runs the new program | ✅[^clone] |
 | Python `threading.Lock` waiter | Sits in futex with op `0x189` (a bitset wait: `FUTEX_WAIT_BITSET` 9 · `FUTEX_PRIVATE_FLAG` 0x80 · `FUTEX_CLOCK_REALTIME` 0x100 ✅[^uapi-futex]), not `0x80` | Observed in the lab ✅[^lab]; glibc's general timed wait uses `FUTEX_WAIT_BITSET` ✅[^glibc-futex] |
@@ -92,7 +92,7 @@ Counting futex calls per run was not done: `perf` failed on this machine and `st
 - Use robust mutexes for locks in memory shared between processes that may crash, and handle `EOWNERDEAD`. [rule-candidate]
 
 ## Verification status
-- Verified: 43 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 44 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [futex(2)](https://man7.org/linux/man-pages/man2/futex.2.html) — Linux man-pages project (man-pages 6.19), living. Rank 1. Backs: user-space fast path, private flag. [^futex2]
@@ -111,6 +111,7 @@ Counting futex calls per run was not done: `perf` failed on this machine and `st
 - [nptl/pthread_create.c at glibc-2.39](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=nptl/pthread_create.c;hb=refs/tags/glibc-2.39) — GNU C Library, 2024. Rank 1. Backs: `set_robust_list` at thread start. [^glibc-create]
 - [sysdeps/nptl/dl-tls_init_tp.c at glibc-2.39](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=sysdeps/nptl/dl-tls_init_tp.c;hb=refs/tags/glibc-2.39) — GNU C Library, 2024. Rank 1. Backs: `set_robust_list` for the main thread in `__tls_init_tp`. [^glibc-tls]
 - `research/linux/threads-and-futexes-2026-12-04/run-all.out.txt` — the lab run (`futex_lab.py`, `run-all.sh`), with `uname -a` and versions at the top. [^lab]
+- `research/linux/threads-and-futexes-2026-12-04/t200-rerun/run-all.out.txt` lines 35–67 — T-200 re-run of 2026-12-04 on the same kernel, glibc and Python: a robust mutex whose owner died while a waiter was blocked (return code line 46, word seen by the waiter line 47, word as the kernel left it line 61). [^t200-x1]
 - `linux/processes/threads-and-futexes-deep-dive.md` — the deep dive this doc was synthesized from (local artifact, not a fact source).
 
 ## Related

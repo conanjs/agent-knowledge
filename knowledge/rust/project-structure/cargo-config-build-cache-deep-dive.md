@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: rust/project-structure
 status: draft
-applies-to: ["Cargo 1.100.1, rustc 1.100.1", "x86_64-pc-windows-msvc host, Windows 11 x64 native"]
+applies-to: ["Cargo 1.100.1, rustc 1.100.1", "x86_64-pc-windows-msvc host, Windows 11 x64 native", "Cargo source and Cargo Book source at commit 3acc79c0c (Cargo 0.101.0), read 2026-12-04"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
 synthesized-into:
@@ -63,7 +63,7 @@ tags: [rust, cargo, config-toml, cargo-home, environment-variables, rustflags, t
 
 Cargo looks for config files in the current directory and every parent, then `$CARGO_HOME/config.toml` ✅[^cfg]. For numbers, strings and booleans the deeper directory wins and the home directory has the lowest priority; arrays are joined, higher-precedence items last ✅[^cfg]. Environment variables override files, and `--config` overrides environment variables ✅[^cfg]. The lab's table in §1 follows this order exactly ✅[^lab]. `--target-dir` beat both `--config` and the environment ✅[^lab]; the configuration page lists `build.target-dir` as overridden by `--target-dir` ✅[^cfg].
 
-Two names for one key: `CARGO_TARGET_DIR` and `CARGO_BUILD_TARGET_DIR` both set `build.target-dir` ✅[^cfg]. With both exported, `CARGO_TARGET_DIR` won (`td-env2`) ✅[^lab]; the pages do not state an order between them (analysis, ours: do not set both).
+Two names for one key: `CARGO_TARGET_DIR` and `CARGO_BUILD_TARGET_DIR` both set `build.target-dir` ✅[^cfg]. With both exported, `CARGO_TARGET_DIR` won (`td-env2`) ✅[^lab]; the pages do not state an order between them ✅[^cfg] ✅[^env] (analysis, ours: do not set both).
 
 Cargo also reads `.cargo/config` without the extension, and prefers it when both exist ✅[^cfg].
 
@@ -77,7 +77,7 @@ Each key `foo.bar` can be given as `CARGO_FOO_BAR`: upper-case, dots and dashes 
 
 ### 3.4 `rustflags`: four sources, the first one wins
 
-The sources are checked in order and the first found is used: `CARGO_ENCODED_RUSTFLAGS`, `RUSTFLAGS`, all matching `target.<triple>.rustflags` and `target.<cfg>.rustflags` joined, then `build.rustflags` ✅[^cfg]. The lab's config had `build.rustflags = ["--cfg", "from_build"]` and `[target.x86_64-pc-windows-msvc] rustflags = ["--cfg", "from_target"]`: the program saw `["from_target"]` only; with `RUSTFLAGS="--cfg from_env"` it saw `["from_env"]` only ✅[^lab]. Flags do not add up across sources (analysis, ours, from the observed output). With `--target`, build scripts and proc macros are built separately for the host and do not get `RUSTFLAGS` ✅[^bc].
+The sources are checked in order and the first found is used: `CARGO_ENCODED_RUSTFLAGS`, `RUSTFLAGS`, all matching `target.<triple>.rustflags` and `target.<cfg>.rustflags` joined, then `build.rustflags` ✅[^cfg]. The lab's config had `build.rustflags = ["--cfg", "from_build"]` and `[target.x86_64-pc-windows-msvc] rustflags = ["--cfg", "from_target"]`: the program saw `["from_target"]` only; with `RUSTFLAGS="--cfg from_env"` it saw `["from_env"]` only ✅[^lab]. Flags do not add up across sources (analysis, ours, from the observed output) ✅[^cfg] ✅[^lab]. With `--target`, build scripts and proc macros are built separately for the host and do not get `RUSTFLAGS` ✅[^bc].
 
 ### 3.5 `[env]`
 
@@ -96,11 +96,19 @@ With `-v`, Cargo prints `Fresh` for an up-to-date unit and `Dirty … <reason>` 
 | Same build twice, target dir outside the package | second: `Fresh` ✅[^lab] |
 | `RUSTFLAGS="--cfg from_env"`, then back to no `RUSTFLAGS` | `Compiling` (no `Dirty` line), then `Fresh`: both variants stayed cached side by side ✅[^lab] |
 | `touch src/main.rs` | `Dirty cfglab …: the precalculated components changed` ✅[^lab] |
-| Target dir `td-ws` **inside** the package, `build.rs` without `rerun-if-changed`, same build twice | `Dirty … the precalculated components changed` on **every** build ✅[^lab] |
+| Target dir `td-ws` **inside** the package, `build.rs` without `rerun-if-changed`, same build twice | `Dirty … the precalculated components changed` on **every** build ✅[^lab]; the T-200 re-run on a fresh copy reproduced it: second build `Dirty cfglab v0.3.1 (…\build\ws-td): the precalculated components changed` ✅[^t200] (`t200-rerun/out/R1c_control_td_ws.txt:37`) |
 | Same, but `build.rs` prints `cargo::rerun-if-changed=build.rs` | second: `Fresh` ✅[^lab] |
-| Default `target` directory inside the package, no `rerun-if-changed` | second: `Fresh` ⚠️ unverified (corrected on 2026-12-04: this row was marked verified from the lab, but neither `run.sh` nor `out/03_fingerprint.txt` contains a build with the default `target` directory; it needs a re-run to settle) |
+| Default `target` directory inside the package, no `rerun-if-changed` | second: `Fresh` ✅[^t200]: with no `target-dir` in any config, `cargo metadata` gave `…\build\ws-default\target` and the second `cargo build --offline -v` printed `Fresh cfglab v0.3.1 (…\build\ws-default)` (`t200-rerun/out/R1_default_target.txt:19, 43`). Corrected on 2026-12-04: this row was marked verified from the lab, but neither `run.sh` nor `out/03_fingerprint.txt` contains a build with the default `target` directory, so it was marked unverified until a re-run; the T-200 re-run the same day settled it |
+| A target dir set explicitly to `target` (`--config 'build.target-dir="target"'`), no `rerun-if-changed` | second: `Fresh` ✅[^t200] (`t200-rerun/out/R1b_named_target.txt:19, 43`) |
 
-The likely mechanism of the "always Dirty" row: a build script without `rerun-if-changed` is rerun whenever any file in the package changes, the build itself writes into `td-ws` inside the package, and the default `target` directory is excluded from that scan while a custom name is not ⚠️ unverified (none of the cited pages states it; the lab shows only the effect and both cures).
+The mechanism of the "always Dirty" row, from the Cargo Book and Cargo's source at the 1.100.1 commit (`3acc79c0c`):
+
+1. **Build script without `rerun-if`:** Cargo reruns it whenever any file in the package changes, scanning the whole package directory ✅[^bs].
+2. **Its fingerprint:** such a script gets a `Precalculated` fingerprint; for a path package that is the mtime (last modification time) and path of the newest file in the package's file list, and when the string differs from the last build Cargo reports "the precalculated components changed" ✅[^cargo-src].
+3. **The file list:** when no git repository tracks the package's `Cargo.toml`, Cargo walks the directory. The walk skips names starting with a dot, the manifest's `exclude` entries, sub-directories that hold their own `Cargo.toml`, and a directory named `target` directly in the package root: by that name only, not by the configured target dir ✅[^cargo-src].
+4. **The lab, read with steps 1–3:** `td-ws` inside the package was walked, each build wrote newer files into it, so the next build found a newer newest file and was `Dirty` again. A root directory named `target` was skipped whether it was Cargo's default or set with `--config`, which matches the T-200 re-run: both stayed `Fresh` while `td-ws` was `Dirty` ✅[^t200].
+
+Scope: the lab and the re-run built copies in a git-ignored folder, so the copy's `Cargo.toml` was not in git's index and the walk applied. For a package whose `Cargo.toml` git tracks, Cargo lists the files through git instead; that path was neither run nor read here. (Updated on 2026-12-04, T-201: this paragraph read "The likely mechanism of the "always Dirty" row: a build script without `rerun-if-changed` is rerun whenever any file in the package changes, the build itself writes into `td-ws` inside the package, and the default `target` directory is excluded from that scan while a custom name is not", marked unverified, "none of the cited pages states it; the lab shows only the effect and both cures", and said "Cargo's source was not read"; the Build Scripts chapter and Cargo's source now back each step, and step 3 makes "the default `target` directory" exact: any root directory named `target` is skipped.)
 
 ### 3.8 The build cache
 
@@ -175,7 +183,7 @@ The project config says `build.rustflags = ["--cfg", "from_build"]`, but the pro
 | "`build.rustflags` adds to whatever else is set." | The first source found wins; a `target.<triple>.rustflags` entry or `RUSTFLAGS` silently replaces it ✅[^cfg] ✅[^lab]. |
 | "`[env]` sets the variable." | Only when the environment does not already have it, unless `force = true` ✅[^cfg] ✅[^lab]. |
 | "A config path is relative to where I run Cargo." | Relative to the parent of the config's directory; only environment values are relative to the current directory ✅[^cfg] ✅[^lab]. |
-| "A target dir with a custom name inside the project is harmless." | With a build script lacking `rerun-if-changed`, every build was `Dirty` ✅[^lab]. |
+| "A target dir with a custom name inside the project is harmless." | With a build script lacking `rerun-if-changed`, every build was `Dirty` ✅[^lab]; the default `target` dir in the same package stayed `Fresh` ✅[^t200]. |
 | "Changing `RUSTFLAGS` throws away the old build." | The old variant stayed cached and was `Fresh` again on switching back ✅[^lab]. |
 | "`cargo vendor` uses my mirror config." | Not unless `--respect-source-config` ✅[^cv] ✅[^lab]. |
 | "Vendored code can be patched in place." | Checksums reject it; use `[patch]` ✅[^sr] ✅[^lab]. |
@@ -185,12 +193,15 @@ The project config says `build.rustflags = ["--cfg", "from_build"]`, but the pro
 
 ## References
 - `research/rust/cargo-config-2026-12-04/` — packages `ws/` and `vend/` (with the hand-made directory source), `fixtures/cargo-home/config.toml`, `run.sh`, `README.md` (commands, sources, what was not run) and raw outputs `out/01_precedence.txt` … `out/06_vendor.txt`; Windows 11 Pro 10.0.26300 x64 native, `rustc 1.100.1 (20ddd0171 2026-11-25)`, `cargo 1.100.1 (3acc79c0c 2026-11-05)`, private `CARGO_HOME`, `CARGO_NET_OFFLINE=true`, 2026-12-04. [^lab]
-- [Configuration](https://doc.rust-lang.org/cargo/reference/config.html) — The Cargo Book (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: §2, §3.1–3.5, §3.9, §3.10, §4, §5, §6. [^cfg]
-- [Environment Variables](https://doc.rust-lang.org/cargo/reference/environment-variables.html) — The Cargo Book (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: §2, §3.3, §3.6, §5. [^env]
+- `research/rust/cargo-config-2026-12-04/t200-rerun/` — the T-200 re-run of the fingerprint case (tracker item T-200): copies of `ws/` built twice with `-v` with the default `target` dir (R1), with `--config 'build.target-dir="target"'` (R1b) and with the original `td-ws` (R1c, control); `run.sh`, `README.md` and raw outputs `out/R1_default_target.txt`, `out/R1b_named_target.txt`, `out/R1c_control_td_ws.txt`, `out/summary.txt`; same machine and toolchain as the lab (`out/00_smoke.txt`: `rustc 1.100.1 (20ddd0171 2026-11-25)`, `cargo 1.100.1 (3acc79c0c 2026-11-05)`), private `CARGO_HOME` without `target-dir`, `CARGO_NET_OFFLINE=true`, 2026-12-04. [^t200]
+- [Configuration](https://doc.rust-lang.org/cargo/reference/config.html) — The Cargo Book (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: §2, §3.1–3.5, §3.9, §3.10, §4, §5, §6; for `build.target-dir`, excerpt `research/_audit/t201-sources-2026-12-04/t202/cargo-book-config.txt`, full page text in `research/_audit/t201-sources-2026-12-04/t202/cargo-pages/`. [^cfg]
+- [Environment Variables](https://doc.rust-lang.org/cargo/reference/environment-variables.html) — The Cargo Book (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: §2, §3.1, §3.3, §3.6, §5; for the two target-dir variables, excerpt `research/_audit/t201-sources-2026-12-04/t202/cargo-book-environment-variables.txt`, full page text in `research/_audit/t201-sources-2026-12-04/t202/cargo-pages/`. [^env]
 - [Build Cache](https://doc.rust-lang.org/cargo/reference/build-cache.html) — The Cargo Book (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: §2, §3.4, §3.8, §3.10, §5, §6. [^bc]
 - [Source Replacement](https://doc.rust-lang.org/cargo/reference/source-replacement.html) — The Cargo Book (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: §2, §3.9, §4.2, §5, §6. [^sr]
 - [cargo build](https://doc.rust-lang.org/cargo/commands/cargo-build.html) — The Cargo Book (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: §2, §3.1, §3.8–3.10, §4.2, §5. [^cb]
 - [cargo vendor](https://doc.rust-lang.org/cargo/commands/cargo-vendor.html) — The Cargo Book (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: §3.9, §4.2, §6. [^cv]
+- [Build Scripts (Cargo Book source, doc/book/src/reference/build-scripts.md at 3acc79c0c)](https://github.com/rust-lang/cargo/blob/3acc79c0c841844675bc53a605922dbfc441e750/doc/book/src/reference/build-scripts.md) — The Cargo Book (Rust project), commit `3acc79c0c` = Cargo tag 0.101.0 = the `cargo 1.100.1` the lab ran, read 2026-12-04. Rank 1. Backs: §3.7: with no `rerun-if` line Cargo reruns the script when any file in the package changes and scans the whole package directory (lines 51–54, 396–401, 420–423). Excerpt: `research/_audit/t201-sources-2026-12-04/sys/rust-2-cargo-build-script-rerun.txt`. [^bs]
+- [Cargo source: src/sources/path.rs at 3acc79c0c](https://github.com/rust-lang/cargo/blob/3acc79c0c841844675bc53a605922dbfc441e750/src/sources/path.rs) — Rust project, commit `3acc79c0c` (Cargo 0.101.0, shipped as `cargo 1.100.1`), read 2026-12-04. Rank 1. Backs: §3.7: the package fingerprint is the newest file's mtime and path (lines 199–206, 973–998); dot-names excluded and git used only when it tracks `Cargo.toml` (lines 583–598, 639–647, 651–654, 685–694); the walk skips sub-packages and a root `target` by name (lines 871–911); and in `src/compiler/fingerprint/mod.rs` a build script without `rerun-if` gets `Precalculated` (lines 268–274, 1874–1892, 2093–2101), compared as "precalculated components changed" (lines 1128–1133; message in `dirty_reason.rs` lines 190–191). Excerpt: `research/_audit/t201-sources-2026-12-04/sys/rust-2-cargo-build-script-rerun.txt`. [^cargo-src]
 
 ## Related
 - `rust/project-structure/cargo-config-and-cross-compilation.md` — the reference doc synthesized from this dive.

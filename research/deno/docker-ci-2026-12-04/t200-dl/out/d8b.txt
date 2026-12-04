@@ -1,0 +1,45 @@
+## D8b: why /server exits 127, and the same image with the glibc folder on the library path
+$ docker run --rm --name t200-deno-d8b1 --network none --entrypoint sh denoland/deno:alpine-2.9.8 -c ls /usr/local/lib/glibc | grep -E '^lib(dl|c|m|pthread|rt|gcc_s)\.'; ls -l /lib64; ls /lib /usr/lib | grep -c libdl
+libc.so.6
+libdl.so.2
+libgcc_s.so.1
+libm.so.6
+libpthread.so.0
+librt.so.1
+total 0
+lrwxrwxrwx    1 root     root            41 Oct 21 15:35 ld-linux-x86-64.so.2 -> /usr/local/lib/glibc/ld-linux-x86-64.so.2
+0
+[exit 1]
+
+$ docker run --rm --name t200-deno-d8b1 --network none --entrypoint /lib64/ld-linux-x86-64.so.2 denoland/deno:alpine-2.9.8 --list /bin/deno
+	linux-vdso.so.1 (0x00007a4fce69a000)
+	libdl.so.2 => /usr/local/lib/glibc/libdl.so.2 (0x00007a4fc8838000)
+	libgcc_s.so.1 => /usr/local/lib/glibc/libgcc_s.so.1 (0x00007a4fc8818000)
+	librt.so.1 => /usr/local/lib/glibc/librt.so.1 (0x00007a4fc8813000)
+	libpthread.so.0 => /usr/local/lib/glibc/libpthread.so.0 (0x00007a4fc880e000)
+	libm.so.6 => /usr/local/lib/glibc/libm.so.6 (0x00007a4fc872e000)
+	libc.so.6 => /usr/local/lib/glibc/libc.so.6 (0x00007a4fc854a000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007a4fce69c000)
+[exit 0]
+
+$ docker run -d --name t200-deno-d8b --network none -e LD_LIBRARY_PATH=/usr/local/lib/glibc t200-deno-d8:compile
+9c9773e945be44827f743aa66abfad762198efbffb7e47be35dda2ef595f3105
+[exit 0]
+
+$ docker inspect --format status={{.State.Status}} exit={{.State.ExitCode}} t200-deno-d8b
+status=running exit=0
+[exit 0]
+
+$ docker logs t200-deno-d8b
+Listening on http://0.0.0.0:8000/ (http://localhost:8000/)
+[exit 0]
+
+$ docker run --rm --name t200-deno-probe --network container:t200-deno-d8b denoland/deno:alpine-2.9.8 eval const r = await fetch("http://localhost:8000/"); console.log(r.status, await r.text())
+200 {"hello":"docker"}
+[exit 0]
+
+$ docker top t200-deno-d8b -o pid,uid,gid,args
+PID                 UID                 GID                 COMMAND
+2143                1000                1000                /server
+[exit 0]
+

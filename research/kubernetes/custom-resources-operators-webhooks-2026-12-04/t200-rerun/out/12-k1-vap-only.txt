@@ -1,0 +1,11 @@
+# same configuration; create Widget seven (size 7) in other (no webhook-demo label): only the VAP matches
+$ kubectl apply -f manifests/52-widget-seven-other.yaml
+The widgets "seven" is invalid: : ValidatingAdmissionPolicy 'widget-size-not-7' with binding 'widget-size-not-7' denied request: size 7 is not allowed by policy
+exit=1
+$ metrics
+apiserver_admission_webhook_admission_duration_seconds_count{name="widgets.lab.example.com",operation="CREATE",rejected="true",type="validating"} 1
+apiserver_admission_webhook_rejection_count{error_type="calling_webhook_error",name="widgets.lab.example.com",operation="CREATE",rejection_code="503",type="validating"} 1
+apiserver_admission_webhook_request_total{code="503",name="widgets.lab.example.com",operation="CREATE",rejected="true",type="validating"} 1
+apiserver_validating_admission_policy_check_total{enforcement_action="deny",error_type="invalid_error",policy="widget-size-not-7",policy_binding="widget-size-not-7"} 3
+(end of matching metrics)
+exit=0

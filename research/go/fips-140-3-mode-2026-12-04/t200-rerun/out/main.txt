@@ -1,0 +1,123 @@
+== go version
+go version go1.27.4 linux/amd64
+== uname -r (kernel of the Docker VM)
+6.18.58.1-microsoft-standard-WSL2
+== page size
+4096
+== GOROOT/lib/fips140
+Makefile
+README.md
+certified.txt
+fips140.sum
+inprocess.txt
+v1.0.0-c2097c7c.zip
+v1.0.0.txt
+v1.26.0.zip
+== go vet
+vet ok
+== build GOFIPS140=off
+  build ok
+  drbg.memory symbol (go tool nm -size):
+    91e060   33554432 B crypto/internal/fips140/drbg.memory
+== build GOFIPS140=latest
+  build ok
+  go version -m: 	build	DefaultGODEBUG=fips140=on
+  go version -m: 	build	GOFIPS140=latest
+  drbg.memory symbol (go tool nm -size):
+    91e080   33554432 B crypto/internal/fips140/drbg.memory
+== build GOFIPS140=v1.0.0
+  build ok
+  go version -m: 	build	DefaultGODEBUG=fips140=on
+  go version -m: 	build	GOFIPS140=v1.0.0-c2097c7c
+  drbg.memory symbol (go tool nm -size):
+== build GOFIPS140=v1.26.0
+  build ok
+  go version -m: 	build	DefaultGODEBUG=fips140=on
+  go version -m: 	build	GOFIPS140=v1.26.0
+  drbg.memory symbol (go tool nm -size):
+    92d0c0   33554432 B crypto/internal/fips140/v1.26.0/drbg.memory
+== RUN GOFIPS140=off GODEBUG= DRBG_ADDR=91e060 DRBG_SIZE=33554432
+[start] VmHWM=5832 kB VmRSS=5832 kB RssAnon=1028 kB RssFile=4804 kB VmData=115460 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  fips140.Enabled()=false Version()="latest" GODEBUG=""
+[after rand.Read 32 B] VmHWM=6076 kB VmRSS=6076 kB RssAnon=1144 kB RssFile=4932 kB VmData=115464 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  handshake ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+[after TLS handshake] VmHWM=8016 kB VmRSS=8016 kB RssAnon=1744 kB RssFile=6272 kB VmData=115464 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  exit=0
+== RUN GOFIPS140=off GODEBUG=fips140=off DRBG_ADDR=91e060 DRBG_SIZE=33554432
+[start] VmHWM=5792 kB VmRSS=5792 kB RssAnon=1064 kB RssFile=4728 kB VmData=115460 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  fips140.Enabled()=false Version()="latest" GODEBUG="fips140=off"
+[after rand.Read 32 B] VmHWM=6056 kB VmRSS=6056 kB RssAnon=1200 kB RssFile=4856 kB VmData=115464 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  handshake ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+[after TLS handshake] VmHWM=8084 kB VmRSS=8084 kB RssAnon=1888 kB RssFile=6196 kB VmData=115720 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  exit=0
+== RUN GOFIPS140=off GODEBUG=fips140=on DRBG_ADDR=91e060 DRBG_SIZE=33554432
+[start] VmHWM=6224 kB VmRSS=6224 kB RssAnon=1116 kB RssFile=5108 kB VmData=119556 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  fips140.Enabled()=true Version()="latest" GODEBUG="fips140=on"
+[after rand.Read 32 B] VmHWM=39300 kB VmRSS=39300 kB RssAnon=34000 kB RssFile=5300 kB VmData=119560 kB | drbg.memory pages resident=8189 of 8193 (page 4096 B, 32756 KiB resident)
+  handshake ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+[after TLS handshake] VmHWM=40852 kB VmRSS=40852 kB RssAnon=34656 kB RssFile=6196 kB VmData=119816 kB | drbg.memory pages resident=8189 of 8193 (page 4096 B, 32756 KiB resident)
+  exit=0
+== RUN GOFIPS140=latest GODEBUG= DRBG_ADDR=91e080 DRBG_SIZE=33554432
+[start] VmHWM=6216 kB VmRSS=6216 kB RssAnon=1056 kB RssFile=5160 kB VmData=115460 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  fips140.Enabled()=true Version()="latest" GODEBUG=""
+[after rand.Read 32 B] VmHWM=39284 kB VmRSS=39284 kB RssAnon=33932 kB RssFile=5352 kB VmData=115464 kB | drbg.memory pages resident=8190 of 8193 (page 4096 B, 32760 KiB resident)
+  handshake ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+[after TLS handshake] VmHWM=40868 kB VmRSS=40868 kB RssAnon=34556 kB RssFile=6312 kB VmData=115720 kB | drbg.memory pages resident=8190 of 8193 (page 4096 B, 32760 KiB resident)
+  exit=0
+== RUN GOFIPS140=latest GODEBUG=fips140=off DRBG_ADDR=91e080 DRBG_SIZE=33554432
+[start] VmHWM=5792 kB VmRSS=5792 kB RssAnon=1032 kB RssFile=4760 kB VmData=119556 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  fips140.Enabled()=false Version()="latest" GODEBUG="fips140=off"
+[after rand.Read 32 B] VmHWM=6036 kB VmRSS=6036 kB RssAnon=1148 kB RssFile=4888 kB VmData=119560 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  handshake ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+[after TLS handshake] VmHWM=8016 kB VmRSS=8016 kB RssAnon=1788 kB RssFile=6228 kB VmData=119816 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  exit=0
+== RUN GOFIPS140=latest GODEBUG=fips140=on DRBG_ADDR=91e080 DRBG_SIZE=33554432
+[start] VmHWM=6364 kB VmRSS=6364 kB RssAnon=1140 kB RssFile=5224 kB VmData=115716 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  fips140.Enabled()=true Version()="latest" GODEBUG="fips140=on"
+[after rand.Read 32 B] VmHWM=39452 kB VmRSS=39452 kB RssAnon=34036 kB RssFile=5416 kB VmData=115720 kB | drbg.memory pages resident=8191 of 8193 (page 4096 B, 32764 KiB resident)
+  handshake ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+[after TLS handshake] VmHWM=40988 kB VmRSS=40988 kB RssAnon=34612 kB RssFile=6376 kB VmData=115720 kB | drbg.memory pages resident=8191 of 8193 (page 4096 B, 32764 KiB resident)
+  exit=0
+== RUN GOFIPS140=v1.0.0 GODEBUG= DRBG_ADDR= DRBG_SIZE=
+[start] VmHWM=6428 kB VmRSS=6428 kB RssAnon=1188 kB RssFile=5240 kB VmData=87040 kB | drbg.memory: no symbol in this binary
+  fips140.Enabled()=true Version()="v1.0.0" GODEBUG=""
+[after rand.Read 32 B] VmHWM=6556 kB VmRSS=6556 kB RssAnon=1252 kB RssFile=5304 kB VmData=87044 kB | drbg.memory: no symbol in this binary
+  handshake ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+[after TLS handshake] VmHWM=8012 kB VmRSS=8012 kB RssAnon=1752 kB RssFile=6260 kB VmData=87044 kB | drbg.memory: no symbol in this binary
+  exit=0
+== RUN GOFIPS140=v1.0.0 GODEBUG=fips140=off DRBG_ADDR= DRBG_SIZE=
+[start] VmHWM=5728 kB VmRSS=5728 kB RssAnon=1028 kB RssFile=4700 kB VmData=82688 kB | drbg.memory: no symbol in this binary
+  fips140.Enabled()=false Version()="v1.0.0" GODEBUG="fips140=off"
+[after rand.Read 32 B] VmHWM=5836 kB VmRSS=5836 kB RssAnon=1072 kB RssFile=4764 kB VmData=82692 kB | drbg.memory: no symbol in this binary
+  handshake ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+[after TLS handshake] VmHWM=7692 kB VmRSS=7692 kB RssAnon=1612 kB RssFile=6080 kB VmData=82692 kB | drbg.memory: no symbol in this binary
+  exit=0
+== RUN GOFIPS140=v1.0.0 GODEBUG=fips140=on DRBG_ADDR= DRBG_SIZE=
+[start] VmHWM=6388 kB VmRSS=6388 kB RssAnon=1184 kB RssFile=5204 kB VmData=82944 kB | drbg.memory: no symbol in this binary
+  fips140.Enabled()=true Version()="v1.0.0" GODEBUG="fips140=on"
+[after rand.Read 32 B] VmHWM=6516 kB VmRSS=6516 kB RssAnon=1248 kB RssFile=5268 kB VmData=82948 kB | drbg.memory: no symbol in this binary
+  handshake ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+[after TLS handshake] VmHWM=7980 kB VmRSS=7980 kB RssAnon=1760 kB RssFile=6220 kB VmData=83204 kB | drbg.memory: no symbol in this binary
+  exit=0
+== RUN GOFIPS140=v1.26.0 GODEBUG= DRBG_ADDR=92d0c0 DRBG_SIZE=33554432
+[start] VmHWM=6396 kB VmRSS=6396 kB RssAnon=1104 kB RssFile=5292 kB VmData=115460 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  fips140.Enabled()=true Version()="v1.26.0" GODEBUG=""
+[after rand.Read 32 B] VmHWM=39484 kB VmRSS=39484 kB RssAnon=34000 kB RssFile=5484 kB VmData=115464 kB | drbg.memory pages resident=8191 of 8193 (page 4096 B, 32764 KiB resident)
+  handshake ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+[after TLS handshake] VmHWM=40928 kB VmRSS=40928 kB RssAnon=34484 kB RssFile=6444 kB VmData=115464 kB | drbg.memory pages resident=8191 of 8193 (page 4096 B, 32764 KiB resident)
+  exit=0
+== RUN GOFIPS140=v1.26.0 GODEBUG=fips140=off DRBG_ADDR=92d0c0 DRBG_SIZE=33554432
+[start] VmHWM=6092 kB VmRSS=6092 kB RssAnon=1064 kB RssFile=5028 kB VmData=119556 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  fips140.Enabled()=false Version()="v1.26.0" GODEBUG="fips140=off"
+[after rand.Read 32 B] VmHWM=6356 kB VmRSS=6356 kB RssAnon=1200 kB RssFile=5156 kB VmData=119560 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  handshake ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+[after TLS handshake] VmHWM=8108 kB VmRSS=8108 kB RssAnon=1736 kB RssFile=6372 kB VmData=119560 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  exit=0
+== RUN GOFIPS140=v1.26.0 GODEBUG=fips140=on DRBG_ADDR=92d0c0 DRBG_SIZE=33554432
+[start] VmHWM=6340 kB VmRSS=6340 kB RssAnon=1104 kB RssFile=5236 kB VmData=115460 kB | drbg.memory pages resident=0 of 8193 (page 4096 B, 0 KiB resident)
+  fips140.Enabled()=true Version()="v1.26.0" GODEBUG="fips140=on"
+[after rand.Read 32 B] VmHWM=39420 kB VmRSS=39420 kB RssAnon=33992 kB RssFile=5428 kB VmData=115464 kB | drbg.memory pages resident=8189 of 8193 (page 4096 B, 32756 KiB resident)
+  handshake ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+[after TLS handshake] VmHWM=40840 kB VmRSS=40840 kB RssAnon=34516 kB RssFile=6324 kB VmData=115464 kB | drbg.memory pages resident=8189 of 8193 (page 4096 B, 32756 KiB resident)
+  exit=0
+== done

@@ -1,0 +1,85 @@
+diff --git a/web-security-2026-12-04/SecLab/Program.cs b/web-security-2026-12-04/t200-rerun/SecLab/Program.cs
+index 5703e52..52aacac 100644
+--- a/web-security-2026-12-04/SecLab/Program.cs
++++ b/web-security-2026-12-04/t200-rerun/SecLab/Program.cs
+@@ -1,5 +1,7 @@
+ // T-109 lab, 2026-12-04: CORS, antiforgery, HTTPS redirection and HSTS, Data Protection, user secrets (.NET 10).
+ // Modes: options | cors | antiforgery <env> [nomw] | https | dp <1|2> <keysDir> <contentRoot> <appName|-> <dpapi 0|1> <stateFile> | config [args]
++// T-200 L8 N2 (2026-12-04) added one mode, afdp <1|2> <keysDir> <contentRoot> <stateFile>: run 1 gets an antiforgery
++// cookie and token, run 2 (a restart) posts them with the key folder kept or replaced. Everything else is unchanged.
+ using System.Net;
+ using System.Net.Http.Json;
+ using System.Security.Claims;
+@@ -29,6 +31,72 @@ switch (mode)
+     case "https": await Https(); break;
+     case "dp": await Dp(args[1], args[2], args[3], args[4], args[5] == "1", args[6]); break;
+     case "config": Config(args.Skip(1).ToArray()); break;
++    case "afdp": await AfDp(args[1], args[2], args[3], args[4]); break;
++}
++
++// T-200 L8 N2: does an antiforgery cookie + token pair survive a restart whose key folder was replaced?
++static async Task AfDp(string phase, string keysDir, string contentRoot, string stateFile)
++{
++    static void Keys(string when, string dir) => Console.WriteLine($"key files {when}: [{string.Join(", ",
++        (Directory.Exists(dir) ? Directory.GetFiles(dir) : []).Select(f => XDocument.Load(f).Root!.Attribute("id")?.Value))}]");
++    var b = NewBuilder("Production", contentRoot);
++    b.Logging.AddFilter("Microsoft.AspNetCore.Antiforgery", LogLevel.Debug);
++    b.Logging.AddFilter("Microsoft.AspNetCore.Http.RequestDelegateFactory", LogLevel.Debug);
++    b.Logging.AddFilter("Microsoft.AspNetCore.DataProtection", LogLevel.Information);
++    b.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysDir));
++    b.Services.AddAntiforgery();
++    var app = b.Build();
++    app.UseAntiforgery();
++    var disc = app.Services.GetRequiredService<IOptions<DataProtectionOptions>>().Value.ApplicationDiscriminator;
++    Console.WriteLine($"phase {phase}: keys dir {keysDir}; content root {app.Environment.ContentRootPath}; ApplicationDiscriminator = {disc}");
++    Keys("before start", keysDir);
++    app.MapGet("/token", (HttpContext ctx, IAntiforgery af) =>
++    {
++        var t = af.GetAndStoreTokens(ctx);
++        TokenStore.Last = t.RequestToken;
++        return Results.Json(new { requestTokenLength = t.RequestToken!.Length });
++    });
++    app.MapPost("/todo", ([FromForm] string name) => $"saved {name}");
++    app.MapPost("/manual", (HttpContext ctx) =>
++    {
++        var f = ctx.Features.Get<IAntiforgeryValidationFeature>();
++        var e = f?.Error;
++        Console.WriteLine($"    /manual saw IAntiforgeryValidationFeature: {(f is null ? "absent" : $"IsValid={f.IsValid}")}" +
++            (e is null ? "" : $"; Error {e.GetType().Name}: {e.Message}") +
++            (e?.InnerException is null ? "" : $"; inner {e.InnerException.GetType().Name}: {e.InnerException.Message.ReplaceLineEndings(" ")}"));
++        return $"endpoint ran; IsValid={f?.IsValid}";
++    }).WithMetadata(new RequireAntiforgeryTokenAttribute());
++    await app.StartAsync();
++    var (http, _) = Client(app);
++
++    async Task<(string Cookie, string Token)> NewPair(string label)
++    {
++        using var res = await http.GetAsync("/token");
++        var pair = res.Headers.GetValues("Set-Cookie").First().Split(';')[0];
++        var name = pair.Split('=')[0];
++        Console.WriteLine($"GET /token ({label}) -> {(int)res.StatusCode}; cookie name={name} (value {pair.Length - name.Length - 1} chars, not shown); request token {TokenStore.Last!.Length} chars (not shown)");
++        return (pair, TokenStore.Last!);
++    }
++    HttpContent Form(string token) => new FormUrlEncodedContent(new Dictionary<string, string> { ["name"] = "milk", ["__RequestVerificationToken"] = token });
++
++    if (phase == "1")
++    {
++        var (cookie, token) = await NewPair("run 1");
++        await Show(http, HttpMethod.Post, "/todo", new() { ["Cookie"] = cookie }, Form(token), "[run 1: cookie + token from run 1] ");
++        File.WriteAllLines(stateFile, [cookie, token]);
++        Console.WriteLine("cookie and token saved for run 2");
++    }
++    else
++    {
++        var lines = File.ReadAllLines(stateFile);
++        Console.WriteLine($"cookie name from run 1: {lines[0].Split('=')[0]}");
++        await Show(http, HttpMethod.Post, "/todo", new() { ["Cookie"] = lines[0] }, Form(lines[1]), "[run 2: cookie + token from run 1] ");
++        await Show(http, HttpMethod.Post, "/manual", new() { ["Cookie"] = lines[0] }, Form(lines[1]), "[run 2: cookie + token from run 1, metadata-only endpoint] ");
++        var (cookie, token) = await NewPair("run 2, fresh pair");
++        await Show(http, HttpMethod.Post, "/todo", new() { ["Cookie"] = cookie }, Form(token), "[run 2: fresh cookie + token from run 2] ");
++    }
++    await app.StopAsync();
++    Keys("after stop", keysDir);
+ }
+ 
+ static void Options()

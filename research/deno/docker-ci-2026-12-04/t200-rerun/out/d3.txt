@@ -1,0 +1,119 @@
+## D3: deno fmt --check after the coverage step, with and without cov/ excluded (d3-steps.sh in the container)
+deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+v8 15.0.245.2-rusty
+typescript 6.0.3
+
+## D3a (control, as the original lab): deno.json without an exclude
+$ cat deno.json
+{
+  "tasks": {
+    "start": "deno run --allow-net=0.0.0.0:8000 main.ts"
+  },
+  "fmt": { "lineWidth": 100 },
+  "lint": { "rules": { "tags": ["recommended"] } }
+}
+[exit 0]
+
+$ deno test --allow-net --coverage=cov/
+Check handler_test.ts
+running 2 tests from ./handler_test.ts
+health returns ok ... ok (21ms)
+root returns json ... ok (440µs)
+
+ok | 2 passed | 0 failed (34ms)
+
+| File       | Branch % | Function % | Line % |
+| ---------- | -------- | ---------- | ------ |
+| handler.ts |    100.0 |      100.0 |  100.0 |
+| All files  |    100.0 |      100.0 |  100.0 |
+Lcov coverage report has been generated at file:///tmp/app/cov/lcov.info
+HTML coverage report has been generated at file:///tmp/app/cov/html/index.html
+[exit 0]
+
+$ deno coverage --lcov cov/ > cov.lcov
+[exit 0]
+
+$ ls cov
+542ba91b-07a7-4c3d-8d06-eb79760e8bc0.json
+c51e4964-3732-4f76-b0f6-60e63c6e75c6.json
+html
+lcov.info
+[exit 0]
+
+$ deno fmt --check 2>&1 | tail -3
+598 | +</html>
+
+error: Found 4 not formatted files in 8 files
+[exit 1]
+
+## D3b: "fmt": { "exclude": ["cov/"] } added to deno.json
+$ cat deno.json
+{
+  "tasks": {
+    "start": "deno run --allow-net=0.0.0.0:8000 main.ts"
+  },
+  "fmt": { "lineWidth": 100, "exclude": ["cov/"] },
+  "lint": { "rules": { "tags": ["recommended"] } }
+}
+[exit 0]
+
+$ deno test --allow-net --coverage=cov/
+running 2 tests from ./handler_test.ts
+health returns ok ... ok (22ms)
+root returns json ... ok (516µs)
+
+ok | 2 passed | 0 failed (36ms)
+
+| File       | Branch % | Function % | Line % |
+| ---------- | -------- | ---------- | ------ |
+| handler.ts |    100.0 |      100.0 |  100.0 |
+| All files  |    100.0 |      100.0 |  100.0 |
+Lcov coverage report has been generated at file:///tmp/app/cov/lcov.info
+HTML coverage report has been generated at file:///tmp/app/cov/html/index.html
+[exit 0]
+
+$ deno coverage --lcov cov/ > cov.lcov
+[exit 0]
+
+$ ls cov
+691d6799-e836-45fd-9d8d-5a8a438772c2.json
+eb593a50-9c5e-47e8-b90c-744d62f5ed23.json
+html
+lcov.info
+[exit 0]
+
+$ deno fmt --check
+Checked 4 files
+[exit 0]
+
+## D3c: original deno.json, the CLI flag --ignore=cov/ instead
+$ deno test --allow-net --coverage=cov/
+running 2 tests from ./handler_test.ts
+health returns ok ... ok (22ms)
+root returns json ... ok (497µs)
+
+ok | 2 passed | 0 failed (37ms)
+
+| File       | Branch % | Function % | Line % |
+| ---------- | -------- | ---------- | ------ |
+| handler.ts |    100.0 |      100.0 |  100.0 |
+| All files  |    100.0 |      100.0 |  100.0 |
+Lcov coverage report has been generated at file:///tmp/app/cov/lcov.info
+HTML coverage report has been generated at file:///tmp/app/cov/html/index.html
+[exit 0]
+
+$ deno coverage --lcov cov/ > cov.lcov
+[exit 0]
+
+$ ls cov
+4595d4a3-1ffe-4252-bf2b-7ec740ca9511.json
+b5648288-77af-4495-a4af-7f1ba7989cbc.json
+html
+lcov.info
+[exit 0]
+
+$ deno fmt --check --ignore=cov/
+Checked 4 files
+[exit 0]
+
+[docker run exit 0]

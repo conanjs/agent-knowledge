@@ -1,0 +1,22 @@
+Repository: https://github.com/dotnet/aspnetcore
+Ref: tag v10.0.12 (commit cb21a42eafcd44cc35fad48d99dc82ff7512ce2f)
+File: src/Middleware/CORS/src/Infrastructure/CorsPolicyBuilder.cs (269 lines)
+URL: https://github.com/dotnet/aspnetcore/blob/v10.0.12/src/Middleware/CORS/src/Infrastructure/CorsPolicyBuilder.cs
+Fetched from: https://raw.githubusercontent.com/dotnet/aspnetcore/v10.0.12/src/Middleware/CORS/src/Infrastructure/CorsPolicyBuilder.cs
+Date read: 2026-12-04
+Backs: C10: Build() throws for AllowAnyOrigin + credentials
+Lines quoted: 224-236
+
+   224 |     /// <summary>
+   225 |     /// Builds a new <see cref="CorsPolicy"/> using the entries added.
+   226 |     /// </summary>
+   227 |     /// <returns>The constructed <see cref="CorsPolicy"/>.</returns>
+   228 |     public CorsPolicy Build()
+   229 |     {
+   230 |         if (_policy.AllowAnyOrigin && _policy.SupportsCredentials)
+   231 |         {
+   232 |             throw new InvalidOperationException(Resources.InsecureConfiguration);
+   233 |         }
+   234 | 
+   235 |         return _policy;
+   236 |     }

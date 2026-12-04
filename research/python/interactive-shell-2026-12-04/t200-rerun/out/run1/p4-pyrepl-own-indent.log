@@ -1,0 +1,31 @@
+START argv=['python', '-q'] env_extra={'PYTHON_HISTORY': '/tmp/home/hist-p4-pyrepl-own-indent'}
+RAW   b'\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '>>> '
+
+SEND  b'def double(n):\r'  # the shell inserts the indent
+RAW   b'\x1b[1@d\x1b[1@e\x1b[?25l\x1b[2D\x1b[1;34mdef\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@ \x1b[1@\x1b[1md\x1b[0m\x1b[1@\x1b[1mo\x1b[0m\x1b[1@\x1b[1mu\x1b[0m\x1b[1@\x1b[1mb\x1b[0m\x1b[1@\x1b[1ml\x1b[0m\x1b[1@\x1b[1me\x1b[0m\x1b[1@\x1b[0m(\x1b[0m\x1b[1@n\x1b[1@\x1b[0m)\x1b[0m\x1b[1@\x1b[0m:\x1b[0m\x1b[?25l\x1b[18D\n\x1b[1;35m... \x1b[0m    \x1b[?12l\x1b[?25h'
+TEXT  'dedef double(n):\n...     '
+
+SEND  b'    return n * 2\r'  # 4 spaces typed by hand on top of it
+RAW   b'\x1b[1@ \x1b[1@ \x1b[1@ \x1b[1@ \x1b[1@r\x1b[1@e\x1b[1@t\x1b[1@u\x1b[1@r\x1b[?25l\x1b[5D\x1b[1;34mreturn\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@ \x1b[1@n\x1b[1@ \x1b[1@\x1b[0m*\x1b[0m\x1b[1@ \x1b[1@\x1b[33m2\x1b[0m\x1b[?25l\x1b[24D\n\x1b[1;35m... \x1b[0m        \x1b[?12l\x1b[?25h'
+TEXT  '    returreturn n * 2\n...         '
+
+SEND  b'\r'  # Enter on the indent alone ends the block
+RAW   b'\x1b[12D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '\n\r>>> '
+
+SEND  b'double(21)\r'  # call it
+RAW   b'\x1b[1@d\x1b[1@o\x1b[1@u\x1b[1@b\x1b[1@l\x1b[1@e\x1b[1@\x1b[0m(\x1b[0m\x1b[1@\x1b[33m2\x1b[0m\x1b[1@\x1b[33m1\x1b[0m\x1b[1@\x1b[0m)\x1b[0m\x1b[14D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>42\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  'double(21)\n\r42\r\n>>> '
+
+SEND  b'import inspect; print(repr(inspect.getsource(double)))\r'  # the source the shell recorded for double
+RAW   b"\x1b[1@i\x1b[1@m\x1b[1@p\x1b[1@o\x1b[1@r\x1b[?25l\x1b[5D\x1b[1;34mimport\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@ \x1b[1@i\x1b[?25l\x1b[1D\x1b[1;34min\x1b[0m\x1b[?12l\x1b[?25h\x1b[?25l\x1b[2Dins\x1b[?12l\x1b[?25h\x1b[1@p\x1b[1@e\x1b[1@c\x1b[1@t\x1b[1@\x1b[0m;\x1b[0m\x1b[1@ \x1b[1@p\x1b[1@r\x1b[1@i\x1b[1@n\x1b[?25l\x1b[4D\x1b[36mprint\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@\x1b[0m(\x1b[0m\x1b[1@r\x1b[1@e\x1b[1@p\x1b[?25l\x1b[3D\x1b[36mrepr\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@\x1b[0m(\x1b[0m\x1b[1@i\x1b[?25l\x1b[1D\x1b[1;34min\x1b[0m\x1b[?12l\x1b[?25h\x1b[?25l\x1b[2Dins\x1b[?12l\x1b[?25h\x1b[1@p\x1b[1@e\x1b[1@c\x1b[1@t\x1b[1@\x1b[0m.\x1b[0m\x1b[1@g\x1b[1@e\x1b[1@t\x1b[1@s\x1b[1@o\x1b[1@u\x1b[1@r\x1b[1@c\x1b[1@e\x1b[1@\x1b[0m(\x1b[0m\x1b[1@d\x1b[1@o\x1b[1@u\x1b[1@b\x1b[1@l\x1b[1@e\x1b[1@\x1b[0m)\x1b[0m\x1b[1@\x1b[0m)\x1b[0m\x1b[1@\x1b[0m)\x1b[0m\x1b[58D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>'def double(n):\\n        return n * 2\\n'\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h"
+TEXT  "imporimport iininspect; prinprint(reprepr(iininspect.getsource(double)))\n\r'def double(n):\\n        return n * 2\\n'\r\n>>> "
+
+SEND  b'exit()\r'  # exit
+RAW   b'\x1b[1@e\x1b[1@x\x1b[1@i\x1b[?25l\x1b[3D\x1b[36mexit\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@\x1b[0m(\x1b[0m\x1b[1@\x1b[0m)\x1b[0m\x1b[10D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>'
+TEXT  'exiexit()\n\r'
+EXIT  status=0
+
+HISTORY FILE /tmp/home/hist-p4-pyrepl-own-indent:
+'double(21)\nimport inspect; print(repr(inspect.getsource(double)))\nexit()\n'

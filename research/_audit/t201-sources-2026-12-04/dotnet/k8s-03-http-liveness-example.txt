@@ -1,0 +1,30 @@
+Repository: https://github.com/kubernetes/website
+Ref: main (commit d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f)
+File: content/en/examples/pods/probe/http-liveness.yaml (21 lines)
+URL: https://github.com/kubernetes/website/blob/d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f/content/en/examples/pods/probe/http-liveness.yaml
+Fetched from: https://raw.githubusercontent.com/kubernetes/website/d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f/content/en/examples/pods/probe/http-liveness.yaml
+Date read: 2026-12-04
+Backs: C3: the livenessProbe httpGet YAML shape
+Lines quoted: 1-21
+
+     1 | apiVersion: v1
+     2 | kind: Pod
+     3 | metadata:
+     4 |   labels:
+     5 |     test: liveness
+     6 |   name: liveness-http
+     7 | spec:
+     8 |   containers:
+     9 |   - name: liveness
+    10 |     image: registry.k8s.io/e2e-test-images/agnhost:2.40
+    11 |     args:
+    12 |     - liveness
+    13 |     livenessProbe:
+    14 |       httpGet:
+    15 |         path: /healthz
+    16 |         port: 8080
+    17 |         httpHeaders:
+    18 |         - name: Custom-Header
+    19 |           value: Awesome
+    20 |       initialDelaySeconds: 3
+    21 |       periodSeconds: 3

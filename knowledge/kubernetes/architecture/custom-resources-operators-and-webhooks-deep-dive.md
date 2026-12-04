@@ -17,7 +17,7 @@ tags: [kubernetes, crd, custom-resources, operator, controller, admission, webho
 
 **Use this when:** installing or writing an operator (cert-manager, a database operator); a CRD rejects an object; writes fail with `failed calling webhook`; choosing between a webhook and a ValidatingAdmissionPolicy.
 
-**Depth:** CRD schema validation and the status subresource rules; the control loop of a minimal client-go operator (create, update, drift repair, garbage collection); ValidatingAdmissionPolicy with CEL; a validating webhook with `failurePolicy` `Fail` and `Ignore` during an outage, scoped by `namespaceSelector`; good practices. One k3s lab, 14 cases.
+**Depth:** CRD schema validation and the status subresource rules; the control loop of a minimal client-go operator (create, update, drift repair, garbage collection); ValidatingAdmissionPolicy with CEL; a validating webhook with `failurePolicy` `Fail` and `Ignore` during an outage, scoped by `namespaceSelector`; good practices. One k3s lab, 14 cases, plus a 5-case re-run with a VAP and a failing webhook on one create.
 
 **Abbreviations.** CRD: CustomResourceDefinition. CEL: Common Expression Language. API: application programming interface. RBAC: role-based access control. TLS: Transport Layer Security. HTTPS: HTTP over TLS. VAP: ValidatingAdmissionPolicy.
 
@@ -38,7 +38,7 @@ kubectl apply widget ──► API server
                           operator: ensure ConfigMap widget-<name>, then PUT /status
 ```
 
-The order of steps 2 and 3 is ⚠️ unverified (analysis, ours: the lab never had both rules match one request).
+The order of steps 2 and 3 holds when both rules match one create. With a denying VAP and a `failurePolicy: Fail` webhook whose Service did not exist, the create got the VAP's message, `ValidatingAdmissionPolicy 'widget-size-not-7' with binding 'widget-size-not-7' denied request: size 7 is not allowed by policy`, and the API server's `/metrics` showed a VAP deny and no `apiserver_admission_webhook_*` series at all: the webhook was not called. ✅[^k1a] Registering the webhook before the VAP changed nothing. ✅[^k1c] With the binding switched to `validationActions: [Warn]`, the same create returned the VAP's warning and then the webhook's `failed calling webhook "widgets.lab.example.com": … service "widget-webhook-missing" not found`, and nothing was stored. ✅[^k1d] Each rule alone gave its own message. ✅[^k1b] Scope: Kubernetes v1.36.7+k3s1 with k3s's default admission plugins and a webhook that could not be reached; a reachable webhook and mutating webhooks were not tested. (Settled on 2026-12-04 by the T-200 re-run, which put both rules on one create; this said the order was unverified, "analysis, ours: the lab never had both rules match one request".)
 
 ## 2. Custom resources and CRDs
 
@@ -80,9 +80,9 @@ Operators are software extensions that use custom resources to manage applicatio
 | ConfigMap deleted by hand | recreated on the next 10 s resync: log `created configmap widget-w1` at 21:37:16, 10 s after the controller started; `kubectl get` 15 s after the delete showed `AGE 14s`, so about 1 s after the delete (corrected on 2026-12-04: this cell said "5 s later", which was the gap to the update log line at 21:37:11, not to the delete) | ✅[^l22][^l23] |
 | Widget deleted | ConfigMap gone when listed 5 s after the delete; when the garbage collector removed it was not timed (corrected on 2026-12-04: this cell said "gone 5 s later") | ✅[^l23] |
 
-`observedGeneration` is how a user tells whether the controller has acted on the latest spec: equal to `generation` means "seen". ⚠️ unverified (analysis, ours: a convention, not stated on the pages read)
+`observedGeneration` is how a user tells whether the controller has acted on the latest spec: equal to `generation` means "seen". The Kubernetes API conventions define `observedGeneration` as the `generation` most recently observed by the component that acts on changes to the desired state, so that the reported status can be checked against the latest desired state. ✅[^conv] In the lab it followed `generation` from 1 to 2 after the spec change. ✅[^l21] (Settled on 2026-12-04 from the API conventions; this was "⚠️ unverified (analysis, ours: a convention, not stated on the pages read)".)
 
-Level-triggered reconcile, reading the whole desired state each time instead of reacting to one event, is what repaired the deleted ConfigMap: no event on the Widget announced it. ✅[^l22] That garbage collection follows owner references is general Kubernetes behaviour; the pages read do not state it, so this dive rests it on the lab only. ⚠️ unverified (mechanism; the result is ✅[^l23])
+Level-triggered reconcile, reading the whole desired state each time instead of reacting to one event, is what repaired the deleted ConfigMap: no event on the Widget announced it. ✅[^l22] Garbage collection follows owner references: a dependent names its owner in `metadata.ownerReferences`, Kubernetes deletes objects that no longer have an owner, and by default (background cascading deletion) the API server deletes the owner at once and the garbage collector removes the dependents afterwards. ✅[^gc] The lab's result matches: the ConfigMap owned by the Widget was gone after the Widget was deleted. ✅[^l23] (Updated on 2026-12-04 after reading the Garbage Collection and Owners and Dependents pages; this read "That garbage collection follows owner references is general Kubernetes behaviour; the pages read do not state it, so this dive rests it on the lab only. ⚠️ unverified (mechanism; the result is ✅[^l23])".)
 
 ## 4. Admission: ValidatingAdmissionPolicy vs webhook
 
@@ -141,6 +141,8 @@ Analysis, ours: where the rule fits in CEL, a VAP avoids the outage class in §4
 - [Dynamic Admission Control](https://kubernetes.io/docs/reference/access-authn-authz/extensible-admission-controllers/) — Kubernetes project, living (retrieved 2026-12-04). Backs: §4 webhooks, `failurePolicy` values and default, timeout, `namespaceSelector`. [^adm]
 - [Admission Webhook Good Practices](https://kubernetes.io/docs/concepts/cluster-administration/admission-webhooks-good-practices/) — Kubernetes project, living (retrieved 2026-12-04). Backs: §4.2. [^gp]
 - [Validating Admission Policy](https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/) — Kubernetes project, living (retrieved 2026-12-04). Backs: §4 in-process CEL, stable v1.30, `validationActions`. [^vap]
+- [API Conventions](https://github.com/kubernetes/community/blob/master/contributors/devel/sig-architecture/api-conventions.md) — Kubernetes project (SIG Architecture), living (read at kubernetes/community commit `66c4e8d5`, 2026-12-04). Backs: §3 `observedGeneration`. Excerpt: `research/_audit/t201-sources-2026-12-04/cloud/k8s-api-conventions-observedgeneration.txt`. [^conv]
+- [Garbage Collection](https://kubernetes.io/docs/concepts/architecture/garbage-collection/) and [Owners and Dependents](https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/) — Kubernetes project, living (retrieved 2026-12-04; read as source from kubernetes/website at commit `d1d4cc6b`). Backs: §3 owner references, deletion of objects without owners, background cascading deletion by default. Excerpt: `research/_audit/t201-sources-2026-12-04/cloud/k8s-website-garbage-collection-owners.txt`. [^gc]
 - [Lab README](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/README.md) — `research/kubernetes/custom-resources-operators-webhooks-2026-12-04/`: Go sources, manifests, `run.sh`, `go.mod`, `go.sum`, `sources.md`; client-go v0.36.7, k3s v1.36.7, 2026-12-04.
 - [out/00-smoke.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/00-smoke.txt) — CRD established. [^l00]
 - [out/10-crd-valid.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/10-crd-valid.txt) — valid Widget. [^l10]
@@ -156,6 +158,11 @@ Analysis, ours: where the rule fits in CEL, a VAP avoids the outage class in §4
 - [out/42-webhook-down-fail.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/42-webhook-down-fail.txt) — outage with `Fail`. [^l42]
 - [out/43-webhook-down-ignore.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/43-webhook-down-ignore.txt) — outage with `Ignore`. [^l43]
 - [out/44-webhook-restore.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/44-webhook-restore.txt) — restored. [^l44]
+- [T-200 re-run README](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/t200-rerun/README.md) — `research/kubernetes/custom-resources-operators-webhooks-2026-12-04/t200-rerun/`: a VAP and a webhook with a missing Service on one create; same k3s image digest, 2026-12-04.
+- [t200-rerun/out/10-k1-both-match.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/t200-rerun/out/10-k1-both-match.txt) — both match: the VAP message at lines 16 and 23, the counters after the create at lines 18–20. [^k1a]
+- [t200-rerun/out/11-k1-webhook-only.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/t200-rerun/out/11-k1-webhook-only.txt) and [t200-rerun/out/12-k1-vap-only.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/t200-rerun/out/12-k1-vap-only.txt) — one rule each: the webhook error at line 3 and its `calling_webhook_error` counter at line 7; the VAP message at line 3. [^k1b]
+- [t200-rerun/out/13-k1-reverse-order.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/t200-rerun/out/13-k1-reverse-order.txt) — webhook registered first: the VAP message at line 19. [^k1c]
+- [t200-rerun/out/14-k1-vap-warn.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/t200-rerun/out/14-k1-vap-warn.txt) — binding on `Warn`: the warning and the webhook error at lines 6–7, no Widget at line 10. [^k1d]
 
 ## Related
 - [Custom resources, operators and admission webhooks](custom-resources-operators-and-webhooks.md): the concept doc distilled from this dive.

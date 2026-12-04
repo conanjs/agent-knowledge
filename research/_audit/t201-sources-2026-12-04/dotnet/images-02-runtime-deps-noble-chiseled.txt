@@ -1,0 +1,23 @@
+Repository: https://github.com/dotnet/dotnet-docker
+Ref: commit f5e48d530e5b86baebb87e555673fa074b5ee3f1
+File: src/runtime-deps/10.0/noble-chiseled/amd64/Dockerfile (57 lines)
+URL: https://github.com/dotnet/dotnet-docker/blob/f5e48d530e5b86baebb87e555673fa074b5ee3f1/src/runtime-deps/10.0/noble-chiseled/amd64/Dockerfile
+Fetched from: https://raw.githubusercontent.com/dotnet/dotnet-docker/f5e48d530e5b86baebb87e555673fa074b5ee3f1/src/runtime-deps/10.0/noble-chiseled/amd64/Dockerfile
+Date read: 2026-12-04
+Backs: C7, C8: the chiseled runtime-deps image sets the same values and runs as USER $APP_UID
+Lines quoted: 44-57
+
+    44 | ENV \
+    45 |     # UID of the non-root user 'app'
+    46 |     APP_UID=1654 \
+    47 |     # Configure web servers to bind to port 8080 when present
+    48 |     ASPNETCORE_HTTP_PORTS=8080 \
+    49 |     # Enable detection of running in a container
+    50 |     DOTNET_RUNNING_IN_CONTAINER=true \
+    51 |     # Set the invariant mode since ICU package isn't included (see https://github.com/dotnet/announcements/issues/20)
+    52 |     DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=true
+    53 | 
+    54 | # Workaround for https://github.com/moby/moby/issues/38710
+    55 | COPY --from=chisel --chown=$APP_UID:$APP_UID /rootfs/home/app /home/app
+    56 | 
+    57 | USER $APP_UID

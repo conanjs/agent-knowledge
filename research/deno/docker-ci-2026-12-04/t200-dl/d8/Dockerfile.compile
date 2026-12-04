@@ -1,0 +1,14 @@
+# (c) deno compile binary on scratch. T-200 D8 copy of ../../app/Dockerfile.compile: the one added line
+# puts the downloaded denort zip where deno compile looks for it ($DENO_DIR/dl/release/v2.9.8/).
+FROM denoland/deno:alpine-2.9.8 AS build
+WORKDIR /app
+COPY . .
+COPY --from=denort denort-x86_64-unknown-linux-gnu.zip /deno-dir/dl/release/v2.9.8/denort-x86_64-unknown-linux-gnu.zip
+RUN deno compile --allow-net=0.0.0.0:8000 -o /out/server main.ts
+
+FROM scratch
+COPY --from=build /usr/local/lib/glibc /usr/local/lib/glibc
+COPY --from=build /lib64 /lib64
+COPY --from=build /out/server /server
+USER 1000:1000
+ENTRYPOINT ["/server"]

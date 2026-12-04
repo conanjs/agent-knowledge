@@ -1,0 +1,23 @@
+START argv=['python', '-q'] env_extra={'PYTHON_BASIC_REPL': '1', 'PYTHON_HISTORY': '/tmp/home/hist-p5d-basic-exit-call'}
+RAW   b'>>> '
+TEXT  '>>> '
+
+SEND  b'x1 = 1\r'  # entry 1
+RAW   b'x1 = 1\r\n>>> '
+TEXT  'x1 = 1\r\n>>> '
+
+SEND  b'x2 = 2\r'  # entry 2
+RAW   b'x2 = 2\r\n>>> '
+TEXT  'x2 = 2\r\n>>> '
+
+SEND  b'x3 = 3\r'  # entry 3
+RAW   b'x3 = 3\r\n>>> '
+TEXT  'x3 = 3\r\n>>> '
+
+SEND  b'exit()\r'  # end the session
+RAW   b'exit()\r\n'
+TEXT  'exit()\r\n'
+EXIT  status=0
+
+HISTORY FILE /tmp/home/hist-p5d-basic-exit-call:
+'x1 = 1\nx2 = 2\nx3 = 3\nexit()\n'

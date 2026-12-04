@@ -1,0 +1,20 @@
+$ docker image inspect denoland/deno:alpine-2.9.8 --format {{.Id}} {{json .RepoDigests}} {{.Os}}/{{.Architecture}}
+sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01 ["denoland/deno@sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01"] linux/amd64
+[exit 0]
+
+$ docker run --rm --name t200-l5-d5smoke --network none denoland/deno:alpine-2.9.8 --version
+deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+v8 15.0.245.2-rusty
+typescript 6.0.3
+[exit 0]
+
+$ deno run --help | grep -n -i -B1 -A3 loader
+[grep exit 1]
+
+$ deno --help | grep -n -i loader
+[grep exit 1]
+
+$ docker run --rm --name t200-l5-d5smoke4 --network none denoland/deno:alpine-2.9.8 deno run --experimental-loader
+[0m[1m[31merror[0m: unexpected argument '--experimental-loader' found
+[exit 1]
+

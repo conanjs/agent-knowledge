@@ -4,6 +4,25 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-202 Mark the '(analysis, ours)' lines without a warning marker in the PR #61 docs
+- status: done
+- next: 78 lines in the 168 PR #61 files say '(analysis, ours)' with no warning marker (T-200 plan section 7 flag 2); some are runnable behaviour claims (require-esm-and-cjs-interop.md:64, node-diagnostics-channel-and-reports-deep-dive.md:133, ado-net-deep-dive.md:64): add the marker or settle them, consistently
+- from: 2026-12-04
+- closed: 2026-12-04 · Done 2026-12-04: 68 lines classified (record research/_audit/t202-markers-2026-12-04/); 28 warning markers and 16 check marks added; the exit 137 claim settled by docker inspect OOMKilled=true for m02 and m03 (node-diagnostics t200-rerun/); consistency fixes in localization, ado-net, const, cargo-config, applying-migrations (2 corrected). Runnable claims moved to T-203, leftovers to T-205
+
+### T-200 PR #61 review: lab re-runs to settle the claims the review left unverified
+- status: done
+- next: Done 2026-12-04: the 11 local labs (L1-L10, L12) settled T-200 items 1-7, 11, 12 and most of 10, plus about 40 more claims; results and corrections in research/_audit/t200-plan-2026-12-04/README.md 'Results'. Left: #8 and #9 need the L5-dl downloads (Deno debian/distroless 2.9.8 and alpine 2.8.1/2.8.3 images, about 221 MiB compressed, plus denort): ask V; #10's 'why exit 0' needs a read of the Deno 2.9.8 source. Optional with V's OK: L8-dl (OpenAPI packages, about 6.2 MB), L11 (22 MB of Go modules)
+- from: 2026-12-04
+- updated: 2026-12-04
+- closed: 2026-12-04 · Done 2026-12-04: 11 local labs plus L5-dl (#8), #10 from the Deno 2.9.8 source, and L8-dl; results in research/_audit/t200-plan-2026-12-04/README.md 'Results' and 'Wave 2'. Not run, by V's choice of the recommended set: #9 (Deno 2.8.x images) and L11 (Go modules). The D list moves to its own item
+
+### T-201 Settle the 38 source-only claims PR #61 left unverified (T-200 plan B list)
+- status: done
+- next: Work through research/_audit/t200-plan-2026-12-04/README.md section 4: open each named doc or source file, cite it, turn the marker into a check mark or a correction; no lab runs needed; review-knowledge-doc before each docs commit
+- from: 2026-12-04
+- closed: 2026-12-04 · Done 2026-12-04: 39 claims settled from pinned source in 5 groups (js 4, dotnet 10, sys 11, cloud 10, deno 4), 2 corrected (http.client proxy, proxy/xDS row); excerpts in research/_audit/t201-sources-2026-12-04/; merged into kb/t200-plan (PR #62)
+
 ### T-199 PR #61: run the review-knowledge-doc skill over its 168 changed docs
 - status: done
 - next: After the T-65 2 GiB run: split the 168 knowledge files changed in kb/docs-2026-12-04 vs kb/windows-round-2026-12-03 (125 new, 16,328 lines added) by topic across a few review agents; each runs the skill steps 1-5 (read every file in full, checks a-j, fix without erasing), then one validate-docs-urls run over the branch; needs V's go-ahead

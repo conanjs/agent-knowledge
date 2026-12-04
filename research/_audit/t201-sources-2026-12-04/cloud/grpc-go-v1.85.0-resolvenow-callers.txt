@@ -1,0 +1,188 @@
+# grpc-go v1.85.0 (tag commit c9ab42cdb0a2b3e7b9d5510ebbc999638ee41eb7): who calls ResolveNow, and when the first lookup happens
+# Read on 2026-12-04 (Windows 11, Git Bash) from the files named below; line numbers are the source file's own.
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/clientconn.go#L157-L160
+  157  // NewClient creates a new gRPC "channel" for the target URI provided.  No I/O
+  158  // is performed.  Use of the ClientConn for RPCs will automatically cause it to
+  159  // connect.  The Connect method may be called to manually create a connection,
+  160  // but for most users this should be unnecessary.
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/clientconn.go#L389-L421
+  389  // exitIdleMode moves the channel out of idle mode by recreating the name
+  390  // resolver and load balancer.  This should never be called directly; use
+  391  // cc.idlenessMgr.ExitIdleMode instead.
+  392  func (cc *ClientConn) exitIdleMode() error {
+  393  	cc.mu.Lock()
+  394  	if cc.conns == nil {
+  395  		cc.mu.Unlock()
+  396  		return errConnClosing
+  397  	}
+  398  	cc.mu.Unlock()
+  399  
+  400  	// Set state to CONNECTING before building the name resolver
+  401  	// so the channel does not remain in IDLE.
+  402  	cc.csMgr.updateState(connectivity.Connecting)
+  403  
+  404  	// This needs to be called without cc.mu because this builds a new resolver
+  405  	// which might update state or report error inline, which would then need to
+  406  	// acquire cc.mu.
+  407  	if err := cc.resolverWrapper.start(); err != nil {
+  408  		// If resolver creation fails, treat it like an error reported by the
+  409  		// resolver before any valid updates. Set channel's state to
+  410  		// TransientFailure, and set an erroring picker with the resolver build
+  411  		// error, which will returned as part of any subsequent RPCs.
+  412  		logger.Warningf("Failed to start resolver: %v", err)
+  413  		cc.csMgr.updateState(connectivity.TransientFailure)
+  414  		cc.mu.Lock()
+  415  		cc.updateResolverStateAndUnlock(resolver.State{}, err)
+  416  		return fmt.Errorf("failed to start resolver: %w", err)
+  417  	}
+  418  
+  419  	cc.addTraceEvent("exiting idle mode")
+  420  	return nil
+  421  }
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/clientconn.go#L1156-L1164
+ 1156  func (cc *ClientConn) resolveNow(o resolver.ResolveNowOptions) {
+ 1157  	cc.mu.RLock()
+ 1158  	cc.resolverWrapper.resolveNow(o)
+ 1159  	cc.mu.RUnlock()
+ 1160  }
+ 1161  
+ 1162  func (cc *ClientConn) resolveNowLocked(o resolver.ResolveNowOptions) {
+ 1163  	cc.resolverWrapper.resolveNow(o)
+ 1164  }
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/clientconn.go#L1360-L1373
+ 1360  	if err := ac.tryAllAddrs(acCtx, addrs, connectDeadline); err != nil {
+ 1361  		if !errors.Is(err, context.Canceled) {
+ 1362  			connectionAttemptsFailedMetric.Record(ac.cc.metricsRecorderList, 1, ac.cc.target, ac.backendServiceLabel, ac.localityLabel)
+ 1363  		} else {
+ 1364  			if logger.V(2) {
+ 1365  				// This records cancelled connection attempts which can be later
+ 1366  				// replaced by a metric.
+ 1367  				logger.Infof("Context cancellation detected; not recording this as a failed connection attempt.")
+ 1368  			}
+ 1369  		}
+ 1370  		// TODO: #7534 - Move re-resolution requests into the pick_first LB policy
+ 1371  		// to ensure one resolution request per pass instead of per subconn failure.
+ 1372  		ac.cc.resolveNow(resolver.ResolveNowOptions{})
+ 1373  		ac.mu.Lock()
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/clientconn.go#L1497-L1525
+ 1497  
+ 1498  	onClose := func(info transport.GoAwayInfo) {
+ 1499  		ac.mu.Lock()
+ 1500  		defer ac.mu.Unlock()
+ 1501  		// adjust params based on GoAwayReason
+ 1502  		ac.adjustParams(info.Reason)
+ 1503  		if ctx.Err() != nil {
+ 1504  			// Already shut down or connection attempt canceled.  tearDown() or
+ 1505  			// updateAddrs() already cleared the transport and canceled hctx
+ 1506  			// via ac.ctx, and we expected this connection to be closed, so do
+ 1507  			// nothing here.
+ 1508  			return
+ 1509  		}
+ 1510  		hcancel()
+ 1511  		if ac.transport == nil {
+ 1512  			// We're still connecting to this address, which could error.  Do
+ 1513  			// not update the connectivity state or resolve; these will happen
+ 1514  			// at the end of the tryAllAddrs connection loop in the event of an
+ 1515  			// error.
+ 1516  			return
+ 1517  		}
+ 1518  		ac.transport = nil
+ 1519  		ac.disconnectErrorLabel = disconnectErrorString(info)
+ 1520  		// Refresh the name resolver on any connection loss.
+ 1521  		ac.cc.resolveNow(resolver.ResolveNowOptions{})
+ 1522  		// Always go idle and wait for the LB policy to initiate a new
+ 1523  		// connection attempt.
+ 1524  		ac.updateConnectivityState(connectivity.Idle, nil)
+ 1525  	}
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/internal/transport/http2_client.go#L1434-L1444
+ 1434  	default:
+ 1435  		t.setGoAwayReason(f)
+ 1436  		close(t.goAway)
+ 1437  		defer t.controlBuf.put(&incomingGoAway{}) // Defer as t.mu is currently held.
+ 1438  		// Notify the clientconn about the GOAWAY before we set the state to
+ 1439  		// draining, to allow the client to stop attempting to create streams
+ 1440  		// before disallowing new streams on this connection.
+ 1441  		if t.state != draining {
+ 1442  			t.onClose(GoAwayInfo{Reason: t.goAwayReason, GoAwayCode: t.goAwayCode})
+ 1443  			t.state = draining
+ 1444  		}
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/resolver_wrapper.go#L99-L106
+   99  func (ccr *ccResolverWrapper) resolveNow(o resolver.ResolveNowOptions) {
+  100  	ccr.serializer.TrySchedule(func(ctx context.Context) {
+  101  		if ctx.Err() != nil || ccr.resolver == nil {
+  102  			return
+  103  		}
+  104  		ccr.resolver.ResolveNow(o)
+  105  	})
+  106  }
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/balancer_wrapper.go#L250-L260
+  250  func (ccb *ccBalancerWrapper) ResolveNow(o resolver.ResolveNowOptions) {
+  251  	ccb.cc.mu.RLock()
+  252  	defer ccb.cc.mu.RUnlock()
+  253  
+  254  	ccb.mu.Lock()
+  255  	if ccb.closed {
+  256  		ccb.mu.Unlock()
+  257  		return
+  258  	}
+  259  	ccb.mu.Unlock()
+  260  	ccb.cc.resolveNowLocked(o)
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/balancer/lazy/lazy.go#L131-L137
+  131  	lb.delegate = lb.childBuilder(lb.cc, lb.buildOptions)
+  132  	if lb.latestClientConnState != nil {
+  133  		if err := lb.delegate.UpdateClientConnState(*lb.latestClientConnState); err != nil {
+  134  			if err == balancer.ErrBadResolverState {
+  135  				lb.cc.ResolveNow(resolver.ResolveNowOptions{})
+  136  			} else {
+  137  				lb.logger.Warningf("Error from child policy on receiving initial state: %v", err)
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/stream.go#L299-L307
+  299  
+  300  	// Start tracking the RPC for idleness purposes. This is where a stream is
+  301  	// created for both streaming and unary RPCs, and hence is a good place to
+  302  	// track active RPC count.
+  303  	cc.idlenessMgr.OnCallBegin()
+  304  
+  305  	// Add a calloption, to decrement the active call count, that gets executed
+  306  	// when the RPC completes.
+  307  	opts = append([]CallOption{OnFinish(func(error) { cc.idlenessMgr.OnCallEnd() })}, opts...)
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/dialoptions.go#L729-L729
+  729  		idleTimeout:              30 * time.Minute,
+
+== Every non-test .go file at v1.85.0 that contains "ResolveNow" (command: git grep -l ResolveNow -- '*.go' ':!*_test.go'), run in a shallow clone of the tag:
+balancer/balancer.go
+balancer/grpclb/grpclb.go
+balancer/grpclb/grpclb_remote_balancer.go
+balancer/lazy/lazy.go
+balancer_wrapper.go
+clientconn.go
+examples/features/dualstack/client/main.go
+examples/features/load_balancing/client/main.go
+examples/features/name_resolving/client/main.go
+internal/balancer/gracefulswitch/gracefulswitch.go
+internal/resolver/delegatingresolver/delegatingresolver.go
+internal/resolver/dns/dns_resolver.go
+internal/resolver/passthrough/passthrough.go
+internal/resolver/unix/unix.go
+internal/testutils/balancer.go
+internal/xds/balancer/clusterimpl/clusterimpl.go
+internal/xds/balancer/priority/balancer_child.go
+internal/xds/balancer/priority/ignore_resolve_now.go
+internal/xds/resolver/xds_resolver.go
+internal/xds/xdsdepmgr/xds_dependency_manager.go
+resolver/manual/manual.go
+resolver/resolver.go
+resolver_wrapper.go
+
+== Files under balancer/pickfirst, balancer/roundrobin and balancer/endpointsharding that contain "ResolveNow" (git grep -l ResolveNow -- balancer/pickfirst balancer/roundrobin balancer/endpointsharding; empty = none):
+(end of list)

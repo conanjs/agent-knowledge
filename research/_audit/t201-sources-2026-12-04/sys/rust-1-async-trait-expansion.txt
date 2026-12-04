@@ -1,0 +1,40 @@
+T-201 source excerpt (sys group), read 2026-12-04
+Claim: knowledge/rust/async/async-traits-and-closures-deep-dive.md §3.4: the async-trait crate expands to the same boxed-future signature
+
+========================================================================
+Source:  https://github.com/dtolnay/async-trait/blob/0.1.92/README.md
+Repo:    dtolnay/async-trait
+Version: tag 0.1.92 (commit c6d97ac5bdafe9b0e8483108308c5cf1570b2843; latest release, published 2026-08-08)
+File:    README.md
+Read:    2026-12-04, gh api repos/dtolnay/async-trait/contents/README.md?ref=0.1.92 (raw)
+Lines:   119-139, 144-148
+------------------------------------------------------------------------
+  119: ## Explanation
+  120: 
+  121: Async fns get transformed into methods that return `Pin<Box<dyn Future + Send +
+  122: 'async_trait>>` and delegate to an async block.
+  123: 
+  124: For example the `impl Advertisement for AutoplayingVideo` above would be
+  125: expanded as:
+  126: 
+  127: ```rust
+  128: impl Advertisement for AutoplayingVideo {
+  129:     fn run<'async_trait>(
+  130:         &'async_trait self,
+  131:     ) -> Pin<Box<dyn std::future::Future<Output = ()> + Send + 'async_trait>>
+  132:     where
+  133:         Self: Sync + 'async_trait,
+  134:     {
+  135:         Box::pin(async move {
+  136:             /* the original method body */
+  137:         })
+  138:     }
+  139: }
+  ...
+  144: ## Non-threadsafe futures
+  145: 
+  146: Not all async traits need futures that are `dyn Future + Send`. To avoid having
+  147: Send and Sync bounds placed on the async trait methods, invoke the async trait
+  148: macro as `#[async_trait(?Send)]` on both the trait and the impl blocks.
+  ...
+

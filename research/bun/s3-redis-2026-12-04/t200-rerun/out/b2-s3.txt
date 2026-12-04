@@ -1,0 +1,19 @@
+bun 1.4.5 (a7733435c) mode=b2
+
+== B2 stat() first, then slice with positive offsets ==
+write("t200/hello.txt", "Hello SeaweedFS") → 15
+file().size before any call → NaN
+stat() → size=15 etag="d9b9dcdee5495a0e08982235adbcd6a0" type=text/plain;charset=utf-8
+slice(size - 4) = slice(11).text(): "edFS"
+slice(size - 4, size) = slice(11, 15).text(): "edFS"
+file().size after stat() (same S3File): "NaN"
+s3.size() = 15, then slice(11).text(): "edFS"
+control: slice(-4).text(): threw Error/S3Error code=InvalidRange message="The requested range is not satisfiable"
+
+== B2 binary object: last 4 bytes ==
+write 1000 bytes → 1000; expected last 4 → Uint8Array[195,202,209,216]
+stat() → size=1000
+slice(996).bytes(): Uint8Array[195,202,209,216]
+slice(996, 1000).bytes(): Uint8Array[195,202,209,216]
+done
+exit 0

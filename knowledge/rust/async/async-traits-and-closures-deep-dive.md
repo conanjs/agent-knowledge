@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: rust/async
 status: draft
-applies-to: ["Rust 1.100.1, edition 2024", "x86_64-pc-windows-msvc host, Windows 11 x64 native", "std only: no tokio, async-trait or trait-variant"]
+applies-to: ["Rust 1.100.1, edition 2024", "x86_64-pc-windows-msvc host, Windows 11 x64 native", "std only: no tokio, async-trait or trait-variant", "async-trait README at tag 0.1.92 (read 2026-12-04, crate not compiled)"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
 synthesized-into:
@@ -70,7 +70,7 @@ The Async Book itself says that some uses of async in traits are not yet well su
 
 Every `impl Trait` in the return type of a trait's associated function is desugared to an anonymous associated type, and the type in each impl's signature decides its value ✅[^it]. `async fn` has the same limits because it desugars to `-> impl Future` ✅[^b175]. Both have been stable since Rust 1.75 ✅[^b175]. The compiler names the hidden type in messages: `SendStore::load::{anon_assoc#0}` ✅[^lab].
 
-Return-position `impl Trait` captures all in-scope generic parameters, lifetimes included ✅[^it]; that holds for trait methods in every edition and for all functions in edition 2024, while before edition 2024 free functions and inherent methods do not capture lifetimes that are absent from the bounds ✅[^it] (scope added on 2026-12-04); a `use<..>` bound in a trait method must list all of the trait's generic parameters, including the implicit `Self` ✅[^it]. In practice the future of `load(&self, ..)` borrows `self` (analysis, ours, from the capture rule).
+Return-position `impl Trait` captures all in-scope generic parameters, lifetimes included ✅[^it]; that holds for trait methods in every edition and for all functions in edition 2024, while before edition 2024 free functions and inherent methods do not capture lifetimes that are absent from the bounds ✅[^it] (scope added on 2026-12-04); a `use<..>` bound in a trait method must list all of the trait's generic parameters, including the implicit `Self` ✅[^it]. In practice the future of `load(&self, ..)` borrows `self` (analysis, ours, from the capture rule) ⚠️ unverified.
 
 ### 3.2 The `Send` problem
 
@@ -84,9 +84,9 @@ help: `Send` can be made part of the associated future's guarantees for all impl
  5 + trait Store { fn load(&self, key: u32) -> impl std::future::Future<Output = String> + Send; }
 ```
 
-The release post shows the same failure with `tokio::spawn` and recommends giving the trait a variant with `Send` bounds ✅[^b175]. Bounds on `S` cannot help: `S: Send` says nothing about the anonymous future type (analysis, ours; the error appears with `S: Send + Sync + 'static` already written).
+The release post shows the same failure with `tokio::spawn` and recommends giving the trait a variant with `Send` bounds ✅[^b175]. Bounds on `S` cannot help: `S: Send` says nothing about the anonymous future type (analysis, ours; the error appears with `S: Send + Sync + 'static` already written) ✅[^it] ✅[^lab].
 
-**Fix 1 (stable): declare the bound in the trait.** `fn load(&self, key: u32) -> impl Future<Output = String> + Send;` ✅[^b175]. Implementations may still write `async fn` ✅[^lab]; the program spawned it and printed `from another thread: mem-7` ✅[^lab]. The bound is now checked on the implementer's side: an impl holding an `Rc<u32>` across an `.await` failed with "future returned by `load` is not `Send` … required by a bound in `SendStore::load::{anon_assoc#0}`" ✅[^lab]. Cost: no impl may ever return a non-`Send` future (analysis, ours; the lint text below says the bound "cannot be relaxed without a breaking API change").
+**Fix 1 (stable): declare the bound in the trait.** `fn load(&self, key: u32) -> impl Future<Output = String> + Send;` ✅[^b175]. Implementations may still write `async fn` ✅[^lab]; the program spawned it and printed `from another thread: mem-7` ✅[^lab]. The bound is now checked on the implementer's side: an impl holding an `Rc<u32>` across an `.await` failed with "future returned by `load` is not `Send` … required by a bound in `SendStore::load::{anon_assoc#0}`" ✅[^lab]. Cost: no impl may ever return a non-`Send` future (analysis, ours; the lint text below says the bound "cannot be relaxed without a breaking API change") ✅[^lab].
 
 **Fix 2 (not stable): return type notation (RTN).** `S: Store<load(..): Send>` puts the bound at the use site. On 1.100.1 it is E0658 "return type notation is experimental" (tracking issue #109417) ✅[^lab]. The Async Book's outline lists it among the async-trait topics ✅[^abm].
 
@@ -118,7 +118,7 @@ spawned through dyn: mem-9
 size_of Box<dyn DynStore> = 16 bytes (data pointer + vtable pointer)
 ```
 
-Each call now allocates one box for the future (analysis, ours; not measured). The release post names `#[async_trait]` as the choice when dynamic dispatch is wanted ✅[^b175]; that the crate expands to this same boxed-future signature is ⚠️ unverified here (the crate was not downloaded, and none of the cited pages shows its expansion).
+Each call now allocates one box for the future (analysis, ours; not measured) ⚠️ unverified. The release post names `#[async_trait]` as the choice when dynamic dispatch is wanted ✅[^b175]; the crate's README (0.1.92) shows the same shape: each `async fn` becomes a method returning `Pin<Box<dyn Future<Output = T> + Send + 'async_trait>>` whose body is `Box::pin(async move { … })`, with a `where Self: Sync + 'async_trait` bound on a `&self` method in its example, and `#[async_trait(?Send)]` drops the `Send` bound ✅[^asynctrait]. This is the README's expansion, not one produced here: the crate was still not downloaded or compiled. (Updated on 2026-12-04, T-201: "that the crate expands to this same boxed-future signature" was marked unverified, "the crate was not downloaded, and none of the cited pages shows its expansion".)
 
 ### 3.5 Async closures
 
@@ -129,7 +129,7 @@ Rust 1.85 added `async || {}` closures, which return futures and capture their e
 
 **`AsyncFn*` as `dyn`.** The three traits are not dyn compatible ✅[^tr]; `Box<dyn AsyncFn(u32) -> u32>` was E0038, "contains generic associated type `CallRefFuture`" ✅[^lab]. For a stored, type-erased async callback, use a `Box<dyn Fn(..) -> BoxFuture<..>>` (analysis, ours; not run).
 
-**Send.** An `async move` closure capturing an `Arc<String>` produced futures that `exec::spawn` accepted: `worker #1 / worker #2` ✅[^lab]. Whether a closure's future is `Send` depends on what it captures and holds across `.await`, as for any future (analysis, ours).
+**Send.** An `async move` closure capturing an `Arc<String>` produced futures that `exec::spawn` accepted: `worker #1 / worker #2` ✅[^lab]. Whether a closure's future is `Send` depends on what it captures and holds across `.await`, as for any future (analysis, ours) ⚠️ unverified.
 
 ## 4. Worked examples
 
@@ -142,7 +142,7 @@ Rust 1.85 added `async || {}` closures, which return futures and capture their e
 
 ### 4.2 One collection of different stores
 
-`vec![Box::new(Mem), Box::new(Prefixed("disk".into()))]` as `Vec<Box<dyn DynStore>>`, each `load(3)` driven by `block_on`, printed `mem-3` and `disk-3`; an `Arc<dyn DynStore>` moved into `exec::spawn` printed `spawned through dyn: mem-9` ✅[^lab]. The `Send` in `BoxFuture` is what made the spawn legal (analysis, ours).
+`vec![Box::new(Mem), Box::new(Prefixed("disk".into()))]` as `Vec<Box<dyn DynStore>>`, each `load(3)` driven by `block_on`, printed `mem-3` and `disk-3`; an `Arc<dyn DynStore>` moved into `exec::spawn` printed `spawned through dyn: mem-9` ✅[^lab]. The `Send` in `BoxFuture` is what made the spawn legal (analysis, ours) ⚠️ unverified.
 
 ## 5. Reference & invariants
 
@@ -173,7 +173,7 @@ In the `where Self: Sized` row, `Box<dyn Store>` called the other method (`throu
 | "An impl may freely return a concrete type for `-> impl Trait`." | Allowed, with the `refining_impl_trait` warning, because it widens the public API ✅[^b175] ✅[^lab]. |
 | "`|x| async { .. }` is the same as `async |x| { .. }`." | Not when the body borrows captures or a borrowed argument: the first fails, the second compiles ✅[^lab] ✅[^r185]. |
 
-**Choosing a signature** (analysis, ours, from §3): an application-internal trait used only generically can keep `async fn`. A public trait whose futures may be spawned should declare `-> impl Future + Send` (or offer both variants). A trait that must be stored as `dyn` needs boxed futures, paying one allocation per call.
+**Choosing a signature** (analysis, ours, from §3): an application-internal trait used only generically can keep `async fn`. A public trait whose futures may be spawned should declare `-> impl Future + Send` (or offer both variants). A trait that must be stored as `dyn` needs boxed futures, paying one allocation per call ⚠️ unverified.
 
 ## References
 - `research/rust/async-traits-2026-12-04/` — 16 programs and the std-only executor (`src/`), `run.sh`, `README.md` (commands, sources, what was not run) and raw outputs (`out/`); Windows 11 Pro 10.0.26300 x64 native, `rustc 1.100.1 (20ddd0171 2026-11-25)`, `cargo 1.100.1 (3acc79c0c 2026-11-05)`, edition 2024, 2026-12-04. [^lab]
@@ -183,6 +183,7 @@ In the `where Self: Sized` row, `Box<dyn Store>` called the other method (`throu
 - [Announcing Rust 1.85.0](https://blog.rust-lang.org/2025/02/20/Rust-1.85.0/) — The Rust Release Team, 2025, retrieved 2026-12-04. Rank 1. Backs: §3.5, §5, §6. [^r185]
 - [Asynchronous Programming in Rust: Introduction](https://rust-lang.github.io/async-book/) — Rust Async Working Group, living, retrieved 2026-12-04. Rank 1. Backs: §1. [^ab]
 - [Asynchronous Programming in Rust: More async/await topics](https://rust-lang.github.io/async-book/part-guide/more-async-await.html) — Rust Async Working Group, living (draft outline), retrieved 2026-12-04. Rank 1. Backs: §1, §3.2. [^abm]
+- [Async trait methods (async-trait README at 0.1.92)](https://github.com/dtolnay/async-trait/blob/0.1.92/README.md) — David Tolnay, 2026 (tag 0.1.92, the latest release, published 2026-08-08), read 2026-12-04. Rank 1. Backs (the crate's own repository): §3.4: the expansion to `Pin<Box<dyn Future<Output = ()> + Send + 'async_trait>>` with `Box::pin(async move { … })` (lines 121–137) and `#[async_trait(?Send)]` (lines 146–148). Excerpt: `research/_audit/t201-sources-2026-12-04/sys/rust-1-async-trait-expansion.txt`. [^asynctrait]
 
 ## Related
 - `rust/async/async-traits-and-async-closures.md` — the concept doc synthesized from this dive.

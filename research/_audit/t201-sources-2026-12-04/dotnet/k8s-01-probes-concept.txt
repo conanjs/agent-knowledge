@@ -1,0 +1,69 @@
+Repository: https://github.com/kubernetes/website
+Ref: main (commit d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f)
+File: content/en/docs/concepts/workloads/pods/probes.md (490 lines)
+URL: https://github.com/kubernetes/website/blob/d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f/content/en/docs/concepts/workloads/pods/probes.md
+Fetched from: https://raw.githubusercontent.com/kubernetes/website/d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f/content/en/docs/concepts/workloads/pods/probes.md
+Date read: 2026-12-04
+Backs: C4, C5, C6: what a failing liveness or readiness probe does; the cascading-failure caution; liveness vs readiness with back-end dependencies
+Lines quoted: 2, 16-17, 39-40, 43-50, 55-66, 77-80, 110-119, 138-142, 192-199
+
+     2 | title: Liveness, Readiness, and Startup Probes
+     ...
+    16 | Based on the probe results, Kubernetes can restart unhealthy containers
+    17 | or stop sending traffic to containers that are not ready.
+     ...
+    39 | If the startup probe fails, the kubelet kills the container, and the container
+    40 | is subjected to its [restart policy](/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy).
+     ...
+    43 | 
+    44 | Liveness probes determine when to restart a container.
+    45 | For example, liveness probes could catch a deadlock, where an application is
+    46 | running, but unable to make progress. Restarting a container in such a state
+    47 | can help to make the application more available despite bugs.
+    48 | 
+    49 | If a container fails its liveness probe more times than the configured tolerance,
+    50 | the kubelet restarts that container.
+     ...
+    55 | {{< caution >}}
+    56 | Liveness probes can be a powerful way to recover from application failures,
+    57 | but they should be used with caution.
+    58 | Liveness probes must be configured carefully to ensure that they truly indicate
+    59 | unrecoverable application failure, for example a deadlock.
+    60 | 
+    61 | Incorrect implementation of liveness probes can lead to cascading failures.
+    62 | This results in restarting of container under high load; failed client requests
+    63 | as your application became less scalable; and increased workload on remaining
+    64 | pods due to some failed pods. Understand the difference between liveness and
+    65 | readiness probes and when to apply them for your app.
+    66 | {{< /caution >}}
+     ...
+    77 | If the readiness probe returns a failed state, the
+    78 | {{< glossary_tooltip text="EndpointSlice" term_id="endpoint-slice" >}}
+    79 | controller removes the Pod's IP address from the EndpointSlices of all Services
+    80 | that match the Pod.
+     ...
+   110 | ### When should you use a liveness probe? {#when-should-you-use-a-liveness-probe}
+   111 | 
+   112 | If the process in your container is able to crash on its own whenever it
+   113 | encounters an issue or becomes unhealthy, you do not necessarily need a liveness
+   114 | probe; the kubelet will automatically perform the correct action in accordance
+   115 | with the Pod's `restartPolicy`.
+   116 | 
+   117 | If you'd like your container to be killed and restarted if a probe fails, then
+   118 | specify a liveness probe, and specify a `restartPolicy` of `Always` or
+   119 | `OnFailure`.
+     ...
+   138 | When your app has a strict dependency on back-end services, you can implement
+   139 | both a liveness and a readiness probe. The liveness probe passes when the app
+   140 | itself is healthy, but the readiness probe additionally checks that each
+   141 | required back-end service is available. This helps you avoid directing traffic
+   142 | to Pods that can only respond with error messages.
+     ...
+   192 | : The container passed the diagnostic.
+   193 | 
+   194 | `Failure`
+   195 | : The container failed the diagnostic. For liveness and startup probes, the
+   196 |   kubelet kills the container, and the container is subjected to its
+   197 |   [restart policy](/docs/concepts/workloads/pods/pod-lifecycle/#restart-policy).
+   198 |   For readiness probes, the kubelet marks the container as not ready, and the
+   199 |   Pod stops receiving traffic from matching Services.

@@ -1,0 +1,131 @@
+diff --git a/grpc-signalr-2026-12-04/GsLab/Program.cs b/grpc-signalr-2026-12-04/t200-rerun/GsLab/Program.cs
+index 26483ba..f573df9 100644
+--- a/grpc-signalr-2026-12-04/GsLab/Program.cs
++++ b/grpc-signalr-2026-12-04/t200-rerun/GsLab/Program.cs
+@@ -2,6 +2,10 @@
+ //   GsLab grpc     gRPC over h2c: unary, server streaming, deadlines, cancellation, error statuses, wrong protocol
+ //   GsLab signalr  SignalR hub: groups, strongly typed hub, errors, hub instances, reconnect after a server restart
+ // No TLS, no certificate: gRPC uses an HTTP/2-only cleartext endpoint (h2c), SignalR an HTTP/1.1+HTTP/2 endpoint.
++// T-200 L8 N3 (2026-12-04) added, and changed nothing else:
++//   GsLab rejoin   SignalR groups after a reconnect: no rejoin (A), rejoin in the client's Reconnected handler (B),
++//                  rejoin in OnConnectedAsync from the connection's query string (Q, URL /chat?room=room1)
++//   ChatHub.OnConnectedAsync joins the group named by a "room" query value; the original modes never send one.
+ using System.Collections.Concurrent;
+ using System.Net;
+ using System.Net.Sockets;
+@@ -23,6 +27,7 @@ var log = new ServerLog();
+ var app = await Lab.StartServer(h2cPort, mixedPort, log);
+ 
+ if (mode == "grpc") await GrpcCases.Run(h2cPort, mixedPort, log);
++else if (mode == "rejoin") await RejoinCases.Run(mixedPort, log, () => app, a => app = a, h2cPort);
+ else await SignalRCases.Run(mixedPort, log, () => app, a => app = a, h2cPort);
+ 
+ await app.StopAsync();
+@@ -246,10 +251,16 @@ public class ChatHub(ServerLog log) : Hub<IChatClient>
+     readonly int _id = Interlocked.Increment(ref _instances);
+     static string Short(string id) => id.Length > 6 ? id[..6] : id;
+ 
+-    public override Task OnConnectedAsync()
++    public override async Task OnConnectedAsync()
+     {
+         log.Add($"OnConnectedAsync {Short(Context.ConnectionId)} transport={Context.Features.Get<Microsoft.AspNetCore.Http.Connections.Features.IHttpTransportFeature>()?.TransportType}");
+-        return base.OnConnectedAsync();
++        var room = Context.GetHttpContext()?.Request.Query["room"].ToString();   // T-200 N3: state the server can look up
++        if (!string.IsNullOrEmpty(room))
++        {
++            await Groups.AddToGroupAsync(Context.ConnectionId, room);
++            log.Add($"OnConnectedAsync {Short(Context.ConnectionId)} added to {room} from the query string");
++        }
++        await base.OnConnectedAsync();
+     }
+ 
+     public override Task OnDisconnectedAsync(Exception? e)
+@@ -390,3 +401,88 @@ public static class SignalRCases
+         foreach (var h in new[] { a, b, c, d }) await h.DisposeAsync();
+     }
+ }
++
++// T-200 L8 N3: is a group membership back after a reconnect, without a rejoin, with a rejoin in the client's
++// Reconnected handler, and with a rejoin in OnConnectedAsync from the query string?
++public static class RejoinCases
++{
++    static HubConnection Build(string url, string name, List<string> events)
++    {
++        var fast = new[] { TimeSpan.Zero, TimeSpan.FromMilliseconds(500), TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2) };
++        var b = new HubConnectionBuilder().WithUrl(url).WithAutomaticReconnect(fast);
++        b.ConfigureLogging(l => { l.ClearProviders(); l.AddSimpleConsole(o => o.SingleLine = true); l.SetMinimumLevel(LogLevel.Warning); });
++        var c = b.Build();
++        c.On<string, string>("Receive", (from, text) => { lock (events) events.Add($"{name} Receive \"{text}\""); });
++        c.On<string>("Notice", text => { lock (events) events.Add($"{name} Notice"); });
++        c.Reconnecting += e => { lock (events) events.Add($"{name} Reconnecting error={e?.GetType().Name}"); return Task.CompletedTask; };
++        c.Reconnected += id => { lock (events) events.Add($"{name} Reconnected newConnectionId={(id is null ? "null" : "set")}"); return Task.CompletedTask; };
++        c.Closed += e => { lock (events) events.Add($"{name} Closed error={(e is null ? "null" : e.GetType().Name)}"); return Task.CompletedTask; };
++        return c;
++    }
++
++    static async Task Flush(List<string> events, ServerLog log, int ms = 500)
++    {
++        await Task.Delay(ms);
++        lock (events) { foreach (var e in events.OrderBy(x => x.Split(' ')[0])) Console.WriteLine("   client: " + e); events.Clear(); }
++        await log.Dump(0);
++    }
++
++    static async Task WaitFor(Func<bool> done, int maxMs = 15000)
++    {
++        for (var w = 0; w < maxMs / 100 && !done(); w++) await Task.Delay(100);
++    }
++
++    public static async Task Run(int port, ServerLog log, Func<WebApplication> getApp, Action<WebApplication> setApp, int h2cPort)
++    {
++        var ev = new List<string>();
++        var url = $"http://127.0.0.1:{port}/chat";
++        var a = Build(url, "A", ev);                  // joins once, never rejoins
++        var b = Build(url, "B", ev);                  // rejoins in its Reconnected handler
++        var q = Build(url + "?room=room1", "Q", ev);  // the hub adds it to room1 in OnConnectedAsync
++        var s = Build(url, "S", ev);                  // sender, never in room1
++        var bRejoins = 0;
++        b.Reconnected += async _ =>
++        {
++            await b.InvokeAsync("Join", "room1");
++            Interlocked.Increment(ref bRejoins);
++            lock (ev) ev.Add("B Reconnected handler: InvokeAsync(\"Join\", \"room1\") completed");
++        };
++        var all = new[] { a, b, q, s };
++        string States() => $"A={a.State} B={b.State} Q={q.State} S={s.State}";
++
++        Console.WriteLine("== R1 A and B call Join(room1); Q is added by OnConnectedAsync; S sends to room1 ==");
++        foreach (var h in all) await h.StartAsync();
++        await a.InvokeAsync("Join", "room1"); await b.InvokeAsync("Join", "room1");
++        await Flush(ev, log);
++        await s.InvokeAsync("SendToGroup", "room1", "R1 before any reconnect");
++        await Flush(ev, log);
++
++        Console.WriteLine("\n== R2 the server drops the TCP connection of A, B and Q (HttpContext.Abort), same server ==");
++        var ids = all.Select(h => h.ConnectionId).ToArray();
++        foreach (var (h, n) in new[] { (a, "A"), (b, "B"), (q, "Q") })
++        {
++            try { await h.InvokeAsync("DropTcp"); Console.WriteLine($"{n} DropTcp returned"); }
++            catch (Exception e) { Console.WriteLine($"{n} DropTcp → {e.GetType().Name}"); }
++        }
++        await WaitFor(() => all.All(h => h.State == HubConnectionState.Connected) && bRejoins >= 1);
++        Console.WriteLine($"states {States()}; ConnectionId changed: A={ids[0] != a.ConnectionId} B={ids[1] != b.ConnectionId} Q={ids[2] != q.ConnectionId} S={ids[3] != s.ConnectionId}; B rejoins so far={bRejoins}");
++        await Flush(ev, log);
++        await s.InvokeAsync("SendToGroup", "room1", "R2 after the dropped connections");
++        await Flush(ev, log);
++
++        Console.WriteLine("\n== R3 server restart: stop the server, start a new one on the same port ==");
++        ids = all.Select(h => h.ConnectionId).ToArray();
++        await getApp().StopAsync(); await getApp().DisposeAsync();
++        await Task.Delay(300);
++        Console.WriteLine($"after stop: {States()}");
++        var app2 = await Lab.StartServer(h2cPort, port, log); setApp(app2);
++        await WaitFor(() => all.All(h => h.State == HubConnectionState.Connected) && bRejoins >= 2);
++        Console.WriteLine($"after restart: {States()}; ConnectionId changed: A={ids[0] != a.ConnectionId} B={ids[1] != b.ConnectionId} Q={ids[2] != q.ConnectionId} S={ids[3] != s.ConnectionId}; B rejoins so far={bRejoins}");
++        await Flush(ev, log);
++        await s.InvokeAsync("SendToGroup", "room1", "R3 after the server restart");
++        await Flush(ev, log);
++
++        foreach (var h in all) await h.DisposeAsync();
++        await Flush(ev, log, 300);
++    }
++}

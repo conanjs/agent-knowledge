@@ -1,0 +1,18 @@
+# machine state at 2026-12-04T07:44:07Z
+$ docker ps -a --format {{.Names}}\t{{.Image}}\t{{.Status}}
+t200-l10-k3s	rancher/k3s:v1.36.7-k3s1	Up 10 minutes
+exit=0
+$ docker stats --no-stream --format {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.PIDs}}
+t200-l10-k3s	5.62%	489.4MiB / 15.51GiB	124
+exit=0
+$ docker info --format NCPU={{.NCPU}} MemTotal={{.MemTotal}} Kernel={{.KernelVersion}} ServerVersion={{.ServerVersion}}
+NCPU=12 MemTotal=16658472960 Kernel=6.18.58.1-microsoft-standard-WSL2 ServerVersion=29.9.2
+exit=0
+$ node cat /proc/loadavg; nproc
+0.20 0.14 0.06 5/480 9518
+12
+exit=0
+$ powershell.exe -NoProfile -Command (Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average; (Get-CimInstance Win32_OperatingSystem | ForEach-Object { 'FreeMemKB=' + $_.FreePhysicalMemory + ' TotalKB=' + $_.TotalVisibleMemorySize })
+6
+FreeMemKB=16567916 TotalKB=33336196
+exit=0

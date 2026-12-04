@@ -1,0 +1,59 @@
+=== Q1 source: /usr/share/perl5/TAP/Parser/SourceHandler/pgTAP.pm lines 295-350 (package libtap-parser-sourcehandler-pgtap-perl 3.37-1.pgdg130+1)
+4:use vars qw($VERSION @ISA);
+12:our $VERSION = '3.37';
+     1	not included in that search path.
+     2	
+     3	=end comment
+     4	
+     5	=back
+     6	
+     7	=cut
+     8	
+     9	sub make_iterator {
+    10	    my ( $class, $source ) = @_;
+    11	    my $config = $source->config_for('pgTAP');
+    12	
+    13	    my @command = ( $config->{psql} || 'psql' );
+    14	    push @command, qw(
+    15	      --no-psqlrc
+    16	      --no-align
+    17	      --quiet
+    18	      --pset pager=off
+    19	      --pset tuples_only=true
+    20	      --set ON_ERROR_STOP=1
+    21	    );
+    22	
+    23	    for (qw(username host port dbname)) {
+    24	        push @command, "--$_" => $config->{$_} if defined $config->{$_};
+    25	    }
+    26	
+    27	    if (my $pset = $config->{pset}) {
+    28	        while (my ($k, $v) = each %{ $pset }) {
+    29	            push @command, '--pset', "$k=$v";
+    30	        }
+    31	    }
+    32	
+    33	    if (my $set = $config->{set}) {
+    34	        while (my ($k, $v) = each %{ $set }) {
+    35	            push @command, '--set', "$k=$v";
+    36	        }
+    37	    }
+    38	
+    39	    my $fn = ref $source->raw ? ${ $source->raw } : $source->raw;
+    40	
+    41	    if ($fn && $fn =~ s/^pgsql:\s*//) {
+    42	        push @command, '--command', $fn;
+    43	    } else {
+    44	        $class->_croak(
+    45	            'No such file or directory: ' . ( defined $fn ? $fn : '' ) )
+    46	            unless $fn && -e $fn;
+    47	        push @command, '--file', $fn;
+    48	    }
+    49	
+    50	    # XXX I'd like a way to be able to specify environment variables to set when
+    51	    # the iterator executes the command...
+    52	    # local $ENV{PGOPTIONS} = "--search_path=$config->{search_path}"
+    53	    #     if $config->{search_path};
+    54	
+    55	    return TAP::Parser::Iterator::Process->new({
+    56	        command => \@command,

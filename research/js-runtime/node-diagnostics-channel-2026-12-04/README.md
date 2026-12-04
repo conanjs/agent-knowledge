@@ -22,6 +22,7 @@ docker run --rm --network none -v "$(pwd -W):/lab" -w /lab node:24.22.1-bookworm
 
 - `run-lab.mjs` copies `cases/` to a work folder, runs each case with the binary that runs it, writes `out/<label>/results.txt`, and copies each report to `out/<label>/reports/<case>.json` (work folder replaced by `<WORK>`). Its report summaries parse the JSON, so a 64-bit `constrained_memory` shows rounded there; the copied report files keep the exact digits.
 - `run-oom-container.sh` runs four cases in a 128 MiB container; its report goes to `out/linux-24.22.1-mem128m/reports/`. The m03 run wrote no report (its empty folder is not kept by git).
+- Note added on 2026-12-04 (T-202): the "(137 = SIGKILL from the kernel OOM killer)" text on the m03 exit line of `out/linux-24.22.1-mem128m/results.txt` is the script's own `echo` (`run-oom-container.sh:30`), not a measurement; the run recorded only the exit code. The re-run in `t200-rerun/` measured it, in containers kept for `docker inspect`: m03 and m02 both gave `OOMKilled` `true` and exit code 137 (`t200-rerun/out/m03.inspect-oomkilled-exitcode.txt:1`, `t200-rerun/out/m02.inspect-oomkilled-exitcode.txt:1`). The old outputs are unchanged.
 - Report files were written with `--report-exclude-env --report-exclude-network` except d07, which wrote none. `header.host` in the Windows reports is the lab machine's name.
 
 ## Cases

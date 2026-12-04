@@ -1,0 +1,196 @@
+Python 3.15.2 (main, Nov 24 2026, 07:44:16) [GCC 14.2.0]
+== site.py lines 917-953
+   917	    if readline is None or readline.get_current_history_length() == 0:
+   918	        # If no history was loaded, default to .python_history,
+   919	        # or PYTHON_HISTORY.
+   920	        # The guard is necessary to avoid doubling history size at
+   921	        # each interpreter exit when readline was already configured
+   922	        # through a PYTHONSTARTUP hook, see:
+   923	        # http://bugs.python.org/issue5845#msg198636
+   924	        history = gethistoryfile()
+   925	
+   926	        if CAN_USE_PYREPL:
+   927	            readline_module = _pyrepl.readline
+   928	            exceptions = (OSError, *console_errors)
+   929	        else:
+   930	            if readline is None:
+   931	                return
+   932	            readline_module = readline
+   933	            exceptions = OSError
+   934	
+   935	        try:
+   936	            readline_module.read_history_file(history)
+   937	        except exceptions:
+   938	            pass
+   939	
+   940	        def write_history():
+   941	            try:
+   942	                readline_module.write_history_file(history)
+   943	            except FileNotFoundError, PermissionError:
+   944	                # home directory does not exist or is not writable
+   945	                # https://bugs.python.org/issue19891
+   946	                pass
+   947	            except OSError:
+   948	                if errno.EROFS:
+   949	                    pass  # gh-128066: read-only file system
+   950	                else:
+   951	                    raise
+   952	
+   953	        atexit.register(write_history)
+== _pyrepl/readline.py lines 185-192
+   185	    def get_trimmed_history(self, maxlength: int) -> list[str]:
+   186	        if maxlength >= 0:
+   187	            cut = len(self.history) - maxlength
+   188	            if cut < 0:
+   189	                cut = 0
+   190	        else:
+   191	            cut = 0
+   192	        return self.history[cut:]
+== _pyrepl/readline.py lines 358-365
+   358	@dataclass(slots=True)
+   359	class _ReadlineWrapper:
+   360	    f_in: int = -1
+   361	    f_out: int = -1
+   362	    reader: ReadlineAlikeReader | None = field(default=None, repr=False)
+   363	    saved_history_length: int = -1
+   364	    startup_hook: Callback | None = None
+   365	    config: ReadlineConfig = field(default_factory=ReadlineConfig, repr=False)
+== _pyrepl/readline.py lines 435-497
+   435	    def get_history_length(self) -> int:
+   436	        return self.saved_history_length
+   437	
+   438	    def set_history_length(self, length: int) -> None:
+   439	        self.saved_history_length = length
+   440	
+   441	    def get_current_history_length(self) -> int:
+   442	        return len(self.get_reader().history)
+   443	
+   444	    def read_history_file(self, filename: str = gethistoryfile()) -> None:
+   445	        # multiline extension (really a hack) for the end of lines that
+   446	        # are actually continuations inside a single multiline_input()
+   447	        # history item: we use \r\n instead of just \n.  If the history
+   448	        # file is passed to GNU readline, the extra \r are just ignored.
+   449	        history = self.get_reader().history
+   450	
+   451	        with open(os.path.expanduser(filename), 'rb') as f:
+   452	            is_editline = f.readline().startswith(b"_HiStOrY_V2_")
+   453	            if is_editline:
+   454	                encoding = "unicode-escape"
+   455	            else:
+   456	                f.seek(0)
+   457	                encoding = "utf-8"
+   458	
+   459	            lines = [line.decode(encoding, errors='replace') for line in f.read().split(b'\n')]
+   460	            buffer = []
+   461	            for line in lines:
+   462	                if line.endswith("\r"):
+   463	                    buffer.append(line+'\n')
+   464	                else:
+   465	                    line = self._histline(line, sanitize_nuls=True)
+   466	                    if buffer:
+   467	                        line = self._histline(
+   468	                            "".join(buffer).replace("\r", "") + line,
+   469	                            sanitize_nuls=True,
+   470	                        )
+   471	                        del buffer[:]
+   472	                    if line:
+   473	                        history.append(line)
+   474	        self.set_history_length(self.get_current_history_length())
+   475	
+   476	    def write_history_file(self, filename: str = gethistoryfile()) -> None:
+   477	        maxlength = self.saved_history_length
+   478	        history = self.get_reader().get_trimmed_history(maxlength)
+   479	        f = open(os.path.expanduser(filename), "w",
+   480	                 encoding="utf-8", newline="\n")
+   481	        with f:
+   482	            for entry in history:
+   483	                entry = entry.replace("\n", "\r\n")  # multiline history support
+   484	                f.write(entry + "\n")
+   485	
+   486	    def append_history_file(self, filename: str = gethistoryfile()) -> None:
+   487	        reader = self.get_reader()
+   488	        saved_length = self.get_history_length()
+   489	        length = self.get_current_history_length() - saved_length
+   490	        history = reader.get_trimmed_history(length)
+   491	        f = open(os.path.expanduser(filename), "a",
+   492	                 encoding="utf-8", newline="\n")
+   493	        with f:
+   494	            for entry in history:
+   495	                entry = entry.replace("\n", "\r\n")  # multiline history support
+   496	                f.write(entry + "\n")
+   497	        self.set_history_length(saved_length + length)
+== _pyrepl/simple_interact.py lines 71-78
+    71	REPL_COMMANDS = {
+    72	    "exit": _sitebuiltins.Quitter('exit', ''),
+    73	    "quit": _sitebuiltins.Quitter('quit' ,''),
+    74	    "copyright": _sitebuiltins._Printer('copyright', sys.copyright),
+    75	    "help": _sitebuiltins._Helper(),
+    76	    "clear": _clear_screen,
+    77	    "\x1a": _sitebuiltins.Quitter('\x1a', ''),
+    78	}
+== _pyrepl/simple_interact.py lines 117-162
+   117	    def maybe_run_command(statement: str) -> bool:
+   118	        statement = statement.strip()
+   119	        if statement in console.locals or statement not in REPL_COMMANDS:
+   120	            return False
+   121	
+   122	        reader = _get_reader()
+   123	        reader.history.pop()  # skip internal commands in history
+   124	        command = REPL_COMMANDS[statement]
+   125	        if callable(command):
+   126	            # Make sure that history does not change because of commands
+   127	            with reader.suspend_history(), reader.suspend_colorization():
+   128	                command()
+   129	            return True
+   130	        return False
+   131	
+   132	    while True:
+   133	        try:
+   134	            try:
+   135	                sys.stdout.flush()
+   136	            except Exception:
+   137	                pass
+   138	            try:
+   139	                ps1 = str(getattr(sys, "ps1", ">>> "))
+   140	            except Exception:
+   141	                ps1 = ">>> "
+   142	            try:
+   143	                ps2 = str(getattr(sys, "ps2", "... "))
+   144	            except Exception:
+   145	                ps2 = "... "
+   146	            try:
+   147	                statement = multiline_input(more_lines, ps1, ps2)
+   148	            except EOFError:
+   149	                break
+   150	
+   151	            if maybe_run_command(statement):
+   152	                continue
+   153	
+   154	            input_name = f"<python-input-{input_n}>"
+   155	            more = console.push(_strip_final_indent(statement), filename=input_name, _symbol="single")  # type: ignore[call-arg]
+   156	            assert not more
+   157	            try:
+   158	                append_history_file()
+   159	            except (FileNotFoundError, PermissionError, OSError) as e:
+   160	                warnings.warn(f"failed to open the history file for writing: {e}")
+   161	
+   162	            input_n += 1
+== code.py lines 78-95
+    78	    def runcode(self, code):
+    79	        """Execute a code object.
+    80	
+    81	        When an exception occurs, self.showtraceback() is called to
+    82	        display a traceback.  All exceptions are caught except
+    83	        SystemExit, which is reraised.
+    84	
+    85	        A note about KeyboardInterrupt: this exception may occur
+    86	        elsewhere in this code, and may not always be caught.  The
+    87	        caller should be prepared to deal with it.
+    88	
+    89	        """
+    90	        try:
+    91	            exec(code, self.locals)
+    92	        except SystemExit:
+    93	            raise
+    94	        except:
+    95	            self.showtraceback()

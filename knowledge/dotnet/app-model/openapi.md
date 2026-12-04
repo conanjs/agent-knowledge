@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: how-to
 topic: dotnet/app-model
 status: draft
-applies-to: ["ASP.NET Core 10 (SDK 10.0.401, Microsoft.AspNetCore.App 10.0.12) with Microsoft.AspNetCore.OpenApi 10.x and Microsoft.Extensions.ApiDescription.Server 10.x", "lab: Windows 11 x64 native, ApiExplorer metadata only (the OpenAPI packages were not cached)"]
+applies-to: ["ASP.NET Core 10 (SDK 10.0.401, Microsoft.AspNetCore.App 10.0.12) with Microsoft.AspNetCore.OpenApi 10.x and Microsoft.Extensions.ApiDescription.Server 10.x", "lab: Windows 11 x64 native, ApiExplorer metadata only (the OpenAPI packages were not cached)", "T-200 re-run: Windows 11 x64 native, Microsoft.AspNetCore.OpenApi 10.0.12, Microsoft.OpenApi 2.12.0 and Microsoft.Extensions.ApiDescription.Server 10.0.12 from nuget.org (the Verify rows on the document version and the Production 404)"]
 last-verified: 2026-12-04
 last-updated: 2026-12-04
 derived-from: [dotnet/app-model/openapi-deep-dive.md]
@@ -91,8 +91,8 @@ ranked-sources: true
 ## Verify
 | Check | Expected |
 |---|---|
-| `curl http://localhost:<port>/openapi/v1.json` in development | A JSON document whose `openapi` field starts with `3.1` on .NET 10 ✅[^generate] ⚠️ unverified (not run: the package was not cached; the exact patch value was not seen) |
-| The same request with `ASPNETCORE_ENVIRONMENT=Production` | 404, because `MapOpenApi` sits inside `IsDevelopment()` (analysis, ours) ⚠️ unverified |
+| `curl http://localhost:<port>/openapi/v1.json` in development | A JSON document whose `openapi` field starts with `3.1` on .NET 10 ✅[^generate]; in the T-200 re-run (the template's `Program.cs`, `Microsoft.AspNetCore.OpenApi` 10.0.12 with `Microsoft.OpenApi` 2.12.0) `GET /openapi/v1.json` returned 200 with `"openapi": "3.1.1"` ✅[^rerun] (`t200-dl/out/03-runtime.txt:4, 6`; `t200-dl/out/03-dev-openapi-v1.json:2`). (Settled on 2026-12-04 by the T-200 re-run: this was marked unverified, "not run: the package was not cached; the exact patch value was not seen".) |
+| The same request with `ASPNETCORE_ENVIRONMENT=Production` | 404, because `MapOpenApi` sits inside `IsDevelopment()`: in the T-200 re-run the same build answered `/typed` with 200 and `/openapi/v1.json` with 404 and an empty body, and logged that the request reached the end of the middleware pipeline without being handled, while in Development it ran the `/openapi/{documentName}.json` endpoint ✅[^rerun] (`t200-dl/out/03-runtime.txt:70–72`; `t200-dl/out/04-app-production.stdout.txt:40`; `t200-dl/out/03-app-development.stdout.txt:38`). (Settled on 2026-12-04 by the T-200 re-run: this was marked "(analysis, ours)" and unverified.) |
 | Each typed endpoint | Lists every status in its `Results<…>`, with the body type for the ones that have one; in the lab ApiExplorer gave 200 `Todo` and 404 for `Results<Ok<Todo>, NotFound>` ✅[^lab] |
 | `.ExcludeFromDescription()` endpoint | Absent; in the lab it had no `ApiDescription` while still being routed ✅[^lab] |
 | `dotnet build -tlp:v=d` with step 9 | The GetDocument messages appear, and the file is written to `OpenApiDocumentsDirectory` ✅[^generate] |
@@ -119,10 +119,11 @@ Remove `MapOpenApi`, `AddOpenApi` and the package reference; for build-time gene
 - Treat `Produces…` and validation attributes as descriptions, not checks.
 
 ## Verification status
-- Verified: 40 claims (✅) · Unverified: 2 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 42 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
-- `research/dotnet/openapi-2026-12-04/` ([README](../../../research/dotnet/openapi-2026-12-04/README.md)) — lab of 2026-12-04, Windows 11 Pro 10.0.26300 x64, .NET SDK 10.0.401, runtime and `Microsoft.AspNetCore.App` 10.0.12, offline: ApiExplorer output per handler shape (`out-apiexplorer.txt`), `CS1061` without the package (`out-noopenapi.txt`), the `webapi` template and its `NU1100` offline restore (`out-template-webapi.txt`). The generated JSON, transformers and build-time generation were not run (no cached package). [^lab]
+- `research/dotnet/openapi-2026-12-04/` ([README](../../../research/dotnet/openapi-2026-12-04/README.md)) — lab of 2026-12-04, Windows 11 Pro 10.0.26300 x64, .NET SDK 10.0.401, runtime and `Microsoft.AspNetCore.App` 10.0.12, offline: ApiExplorer output per handler shape (`out-apiexplorer.txt`), `CS1061` without the package (`out-noopenapi.txt`), the `webapi` template and its `NU1100` offline restore (`out-template-webapi.txt`). The generated JSON, transformers and build-time generation were not run (no cached package); the T-200 re-run below later generated the JSON, at run time and at build time. [^lab]
+- `research/dotnet/openapi-2026-12-04/t200-dl/` ([README](../../../research/dotnet/openapi-2026-12-04/t200-dl/README.md)) — T-200 re-run of 2026-12-04 on the same machine and SDK (`dotnet --info` identical to the lab's), with `Microsoft.AspNetCore.OpenApi` 10.0.12, `Microsoft.OpenApi` 2.12.0 and `Microsoft.Extensions.ApiDescription.Server` 10.0.12 downloaded from nuget.org: the `webapi` template's `Program.cs` with the lab's endpoints, `GET /openapi/v1.json` in Development and in Production (`out/03-runtime.txt`, `out/03-dev-openapi-v1.json`, the app logs), and build-time generation (`out/05-buildtime.txt`); `run-t200.ps1`. Backs: Verify rows 1–2. [^rerun]
 - `dotnet/app-model/openapi-deep-dive.md` — the deep dive this doc was synthesized from (not a source of facts).
 - [Overview of OpenAPI support in ASP.NET Core API apps](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/overview?view=aspnetcore-10.0) — Microsoft, 2026-08-28. Rank 1. Backs: Summary, Steps 2 and 9. [^overview]
 - [Generate OpenAPI documents](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/aspnetcore-openapi?view=aspnetcore-10.0) — Microsoft, 2026-11-24. Rank 1. Backs: Summary, Steps 1, 2, 6, 8, 9, Verify, Troubleshooting. [^generate]

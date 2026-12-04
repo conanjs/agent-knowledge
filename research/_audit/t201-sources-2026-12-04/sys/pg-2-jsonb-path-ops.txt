@@ -1,0 +1,56 @@
+T-201 source excerpt (sys group), read 2026-12-04
+Claim: knowledge/postgresql/jsonb-querying-and-indexing.md §4: the low jsonb_path_ops buffer counts fit its one-hash-per-path design
+
+========================================================================
+Source:  https://github.com/postgres/postgres/blob/REL_18_7/doc/src/sgml/json.sgml
+Repo:    postgres/postgres
+Version: tag REL_18_7 (commit f5c41f6681c910b3f69951bf6fb97c6d74605d25), the release the labs ran (18.7)
+File:    doc/src/sgml/json.sgml
+Read:    2026-12-04, gh api repos/postgres/postgres/contents/doc/src/sgml/json.sgml?ref=REL_18_7 (raw)
+Lines:   402, 526-537, 541-568
+------------------------------------------------------------------------
+  402:  <sect2 id="json-indexing">
+  ...
+  526: 
+  527:   <para>
+  528:     Although the <literal>jsonb_path_ops</literal> operator class supports
+  529:     only queries with the <literal>@&gt;</literal>, <literal>@?</literal>
+  530:     and <literal>@@</literal> operators, it has notable
+  531:     performance advantages over the default operator
+  532:     class <literal>jsonb_ops</literal>.  A <literal>jsonb_path_ops</literal>
+  533:     index is usually much smaller than a <literal>jsonb_ops</literal>
+  534:     index over the same data, and the specificity of searches is better,
+  535:     particularly when queries contain keys that appear frequently in the
+  536:     data.  Therefore search operations typically perform better
+  537:     than with the default operator class.
+  ...
+  541:     The technical difference between a <literal>jsonb_ops</literal>
+  542:     and a <literal>jsonb_path_ops</literal> GIN index is that the former
+  543:     creates independent index items for each key and value in the data,
+  544:     while the latter creates index items only for each value in the
+  545:     data.
+  546:     <footnote>
+  547:      <para>
+  548:       For this purpose, the term <quote>value</quote> includes array elements,
+  549:       though JSON terminology sometimes considers array elements distinct
+  550:       from values within objects.
+  551:      </para>
+  552:     </footnote>
+  553:     Basically, each <literal>jsonb_path_ops</literal> index item is
+  554:     a hash of the value and the key(s) leading to it; for example to index
+  555:     <literal>{"foo": {"bar": "baz"}}</literal>, a single index item would
+  556:     be created incorporating all three of <literal>foo</literal>, <literal>bar</literal>,
+  557:     and <literal>baz</literal> into the hash value.  Thus a containment query
+  558:     looking for this structure would result in an extremely specific index
+  559:     search; but there is no way at all to find out whether <literal>foo</literal>
+  560:     appears as a key.  On the other hand, a <literal>jsonb_ops</literal>
+  561:     index would create three index items representing <literal>foo</literal>,
+  562:     <literal>bar</literal>, and <literal>baz</literal> separately; then to do the
+  563:     containment query, it would look for rows containing all three of
+  564:     these items.  While GIN indexes can perform such an AND search fairly
+  565:     efficiently, it will still be less specific and slower than the
+  566:     equivalent <literal>jsonb_path_ops</literal> search, especially if
+  567:     there are a very large number of rows containing any single one of the
+  568:     three index items.
+  ...
+

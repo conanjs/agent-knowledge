@@ -1,0 +1,61 @@
+# Gateway API "GRPCRoute" (https://gateway-api.sigs.k8s.io/reference/api-types/grpcroute/ ; source kubernetes-sigs/gateway-api at main commit 50e133ebcc5c49c14e8d4b72ad5c1dfa6a40d64d), gRFC A27 (grpc/proposal at main commit 80f4562cb5f659ab4c7c4ba07e83d9d29b495009) and the grpc.io proxyless blog post (grpc/grpc.io at 88ec59ee360ea23b1212ed6bbb12959747ac88e3)
+# Read on 2026-12-04 (Windows 11, Git Bash) from the files named below; line numbers are the source file's own.
+
+== https://github.com/kubernetes-sigs/gateway-api/blob/50e133ebcc5c49c14e8d4b72ad5c1dfa6a40d64d/site/content/en/reference/api-types/grpcroute.md#L17-L18
+   17  [GRPCRoute][grpcroute] is a Gateway API type for specifying routing behavior
+   18  of gRPC requests from a Gateway listener to an API object, i.e. Service.
+
+== https://github.com/kubernetes-sigs/gateway-api/blob/50e133ebcc5c49c14e8d4b72ad5c1dfa6a40d64d/site/content/en/reference/api-types/grpcroute.md#L243-L258
+  243  #### BackendRefs (optional)
+  244  
+  245  BackendRefs defines the API objects to which matching requests should be sent. If
+  246  unspecified, the rule performs no forwarding. If unspecified and no filters
+  247  are specified that would result in a response being sent, an `UNIMPLEMENTED` error code
+  248  is returned.
+  249  
+  250  The following example forwards gRPC requests for the method `User.Login` to service
+  251  "my-service1" on port `50051` and gRPC requests for the method `Things.DoThing` with
+  252  header `magic: foo` to service "my-service2" on port `50051`:
+  253  
+  254  {{< readfile file="/examples/standard/basic-grpc.yaml" code="true" lang="yaml" >}}
+  255  
+  256  The following example uses the `weight` field to forward 90% of gRPC requests to
+  257  `foo.example.com` to the "foo-v1" Service and the other 10% to the "foo-v2"
+  258  Service:
+
+== https://github.com/grpc/proposal/blob/80f4562cb5f659ab4c7c4ba07e83d9d29b495009/A27-xds-global-load-balancing.md#L1-L7
+    1  A27: xDS-Based Global Load Balancing
+    2  ----
+    3  * Author(s): Mark D. Roth
+    4  * Approver: a11r
+    5  * Status: Implemented
+    6  * Implemented in: C-core, Java, and Go
+    7  * Last updated: 2020-03-18
+
+== https://github.com/grpc/proposal/blob/80f4562cb5f659ab4c7c4ba07e83d9d29b495009/A27-xds-global-load-balancing.md#L27-L31
+   27  
+   28  This document describes the changes we are making to support global load
+   29  balancing features, which is the set of xDS functionality that we are
+   30  initially targetting.  This affects the gRPC client only; use of xDS in
+   31  the gRPC server will come later as part of a separate set of xDS features.
+
+== https://github.com/grpc/proposal/blob/80f4562cb5f659ab4c7c4ba07e83d9d29b495009/A27-xds-global-load-balancing.md#L84-L92
+   84  ### gRPC Client Architecture
+   85  
+   86  Because xDS handles not only load balancing but also service discovery
+   87  and configuration, gRPC will support xDS via both the resolver and LB
+   88  policy plugins.  Both the resolver and LB policy plugins will need to
+   89  communicate with the xDS server, so the functionality for interacting with
+   90  the xDS server will be contained within an XdsClient object, which will
+   91  be used by both the resolver and the LB policies.
+   92  
+
+== https://github.com/grpc/proposal/blob/80f4562cb5f659ab4c7c4ba07e83d9d29b495009/A27-xds-global-load-balancing.md#L224-L226
+  224  The EDS policy will use the XdsClient object passed in from the xds
+  225  resolver to query for the `ClusterLoadAssignment` resource with the
+  226  EDS service name from the LB policy configuration.
+
+== https://github.com/grpc/grpc.io/blob/88ec59ee360ea23b1212ed6bbb12959747ac88e3/content/en/blog/proxyless-grpc.md#L2-L3
+    2  title: Configuring proxyless gRPC with Kubernetes Gateway API and OpenTelemetry metrics for Cloud Service Mesh now available in preview
+    3  date: 2024-09-12
+

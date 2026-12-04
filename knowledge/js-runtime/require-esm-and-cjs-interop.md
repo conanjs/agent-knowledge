@@ -2,7 +2,7 @@
 schema: knowledge-doc/v1
 type: concept
 topic: js-runtime
-status: verified
+status: draft
 applies-to: ["Node.js 24.22.1, measured 2026-12-04 on Windows 11 x64 and in node:24.22.1-bookworm-slim (linux amd64)", "Node.js 20.19+, 22.12+, 25 and 26.14.0 from the docs' history, not run"]
 last-verified: 2026-12-04
 last-updated: 2026-12-04
@@ -56,8 +56,8 @@ A CJS service on Node.js 24.22.1 needs a dependency that ships only ESM (lab fix
 ## Edge cases
 | Case | What happens (24.22.1) | Why |
 |---|---|---|
-| `require()` after `import()` already evaluated a graph with top-level `await` | Still `ERR_REQUIRE_ASYNC_MODULE` ✅[^lab] | The graph is checked, not its state (analysis, ours) |
-| ESM imports CJS that `require()`s the same ESM | `ERR_REQUIRE_CYCLE_MODULE` ✅[^lab] | A cycle cannot be loaded synchronously (analysis, ours) |
+| `require()` after `import()` already evaluated a graph with top-level `await` | Still `ERR_REQUIRE_ASYNC_MODULE` ✅[^lab] | The graph is checked, not its state (analysis, ours) ⚠️ unverified |
+| ESM imports CJS that `require()`s the same ESM | `ERR_REQUIRE_CYCLE_MODULE` ✅[^lab] | A cycle cannot be loaded synchronously (analysis, ours) ⚠️ unverified |
 | Module exports its own `__esModule` | Kept as written (`false` stayed `false`) ✅[^lab] | Node.js adds the key only when absent ✅[^mod24] |
 | `export { P as 'module.exports' }` without static properties | `const { distance } = require(...)` is `undefined` ✅[^lab] | Named exports are dropped for CJS callers ✅[^mod24] |
 | `import { name } from './opaque.cjs'` where `module.exports = build()` | `SyntaxError: Named export 'name' not found …` ✅[^lab] | Static analysis cannot see run-time exports ✅[^esm24] |
@@ -68,7 +68,7 @@ A CJS service on Node.js 24.22.1 needs a dependency that ships only ESM (lab fix
 | Option | Gains | Costs |
 |---|---|---|
 | Ship ESM only, no top-level `await` | One module instance for `import` and `require` callers ✅[^lab] | Unusable by `require()` on Node.js before 20.19 / 22.12 (on 20.17–20.18 and 22.0–22.11 only with `--experimental-require-module`) or with `--no-require-module` ✅[^mod24] ✅[^lab] |
-| Ship CJS and ESM through `"require"` / `"import"` | Works on old Node.js versions (analysis, ours) | Dual package hazard ✅[^pkgex] ✅[^lab] |
+| Ship CJS and ESM through `"require"` / `"import"` | Works on old Node.js versions (analysis, ours) ⚠️ unverified | Dual package hazard ✅[^pkgex] ✅[^lab] |
 | ESM with `"module-sync"` condition | One ESM file matched by `import` and `require` ✅[^pkg24] | Throws for `require()` if its graph gains top-level `await` ✅[^pkg24] |
 
 ## Takeaways
@@ -78,7 +78,7 @@ A CJS service on Node.js 24.22.1 needs a dependency that ships only ESM (lab fix
 - Do not test `__esModule` in hand-written CJS; the docs reserve it for transpiler output.
 
 ## Verification status
-- Verified: 46 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 46 claims (✅) · Unverified: 3 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [Node.js modules docs, "Loading ECMAScript modules using `require()`" (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/modules.md#loading-ecmascript-modules-using-require) — Node.js project, 2026. Rank 1. Backs: Summary, Problem, How it works, Worked example, Edge cases, Trade-offs. [^mod24]

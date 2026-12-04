@@ -1,0 +1,20 @@
+Repository: https://github.com/dotnet/EntityFramework.Docs
+Ref: commit f000667fb492e2ddd85ba6474b48be897b762b2a (the last commit touching this file on main, from `gh api repos/dotnet/EntityFramework.Docs/commits?path=...&per_page=1`)
+File: entity-framework/core/logging-events-diagnostics/extensions-logging.md
+URL: https://github.com/dotnet/EntityFramework.Docs/blob/f000667fb492e2ddd85ba6474b48be897b762b2a/entity-framework/core/logging-events-diagnostics/extensions-logging.md (rendered: https://learn.microsoft.com/en-us/ef/core/logging-events-diagnostics/extensions-logging)
+Date read: 2026-12-04
+Backs: an application can configure EF Core to throw for a warning (line 106, rendered prose). Lines 108-111 are inside an HTML comment in the source, so the rendered page does not show them; they are quoted only to show the `ConfigureWarnings(b => b.Throw(...))` call the prose refers to
+Lines quoted: 2, 78, 104-111
+
+     2 | title: Using Microsoft.Extensions.Logging - EF Core
+     ...
+    78 | * Throw an exception when the event occurs
+     ...
+   104 | ### Throw for an event
+   105 | 
+   106 | Finally, EF Core can be configured to throw for a given event. This is particularly useful for changing a warning into an error. (Indeed, this was the original purpose of `ConfigureWarnings` method, hence the name.) For example:
+   107 | 
+   108 | <!--
+   109 |         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+   110 |             => optionsBuilder
+   111 |                 .ConfigureWarnings(b => b.Throw(RelationalEventId.QueryPossibleUnintendedUseOfEqualsWarning));

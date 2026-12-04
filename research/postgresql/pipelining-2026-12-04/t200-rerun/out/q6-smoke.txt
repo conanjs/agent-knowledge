@@ -1,0 +1,17 @@
+psycopg 3.2.6 impl c libpq 190000
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+synchronous_commit=on
+fsync=on
+wal_sync_method=fdatasync
+commit_delay=0
+shared_buffers=128MB
+wal_level=replica
+max_wal_size=1GB
+N=100 rounds=1 order per round: a, b, c
+round 1 mode a: 0.082 s  syncs=100 command_ok=100 errors=0 other=0 rows(count,min,max)=(100, 1, 100)
+round 1 mode b: 0.003 s  syncs=1 command_ok=100 errors=0 other=0 rows(count,min,max)=(100, 1, 100)
+round 1 mode c: 0.007 s  syncs=101 command_ok=102 errors=0 other=0 rows(count,min,max)=(100, 1, 100)
+--- summary (seconds)
+mode a per-stmt-sync  runs=0.082  min=0.082 median=0.082 max=0.082
+mode b one-sync       runs=0.003  min=0.003 median=0.003 max=0.003
+mode c control        runs=0.007  min=0.007 median=0.007 max=0.007

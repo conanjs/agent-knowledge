@@ -2,7 +2,7 @@
 schema: knowledge-doc/v1
 type: concept
 topic: dotnet/app-model
-status: verified
+status: draft
 applies-to: [".NET 10 (SDK 10.0.401, runtime 10.0.12)", "Microsoft.Extensions.Localization and Microsoft.AspNetCore.Localization from the Microsoft.AspNetCore.App 10.0.12 shared framework", "lab: Windows 11 x64 native, ICU globalization"]
 last-verified: 2026-12-04
 last-updated: 2026-12-04
@@ -72,7 +72,7 @@ The `fr` request culture is neutral, so a currency formatted during it would sho
 | Marker class `MyApp.Resources.SharedResource` with `ResourcesPath = "Resources"` | Base name doubles `Resources`; nothing found ✅[^localization] ✅[^lab] | Relative type name plus `ResourcesPath` ✅[^localization] |
 | `GetAllStrings(true)` on a base name with no resources | `MissingManifestResourceException` ✅[^lab] ✅[^localizer-src] | Only the indexer swallows missing manifests ✅[^localizer-src] |
 | Invariant globalization (`DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`) | `new CultureInfo("fr")` throws `CultureNotFoundException`; text stays neutral ✅[^lab] | Only the invariant culture can be created by default ✅[^globalization] |
-| Supported culture is neutral (`fr`) | Text works, currency is `¤` ✅[^lab] | A neutral culture has no region, so no currency (analysis, ours) |
+| Supported culture is neutral (`fr`) | Text works, currency is `¤` ✅[^lab] | A neutral culture has no region, so no currency (analysis, ours) ⚠️ unverified |
 | Culture folder name case on Linux | `fr-ca` does not match `fr-CA` ✅[^deploy] | Case-sensitive file systems (not run here) |
 
 ## Trade-offs
@@ -92,7 +92,7 @@ The `fr` request culture is neutral, so a currency formatted during it would sho
 - Do not ship invariant globalization in an app that must translate.
 
 ## Verification status
-- Verified: 52 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 52 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/dotnet/localization-2026-12-04/` ([README](../../../research/dotnet/localization-2026-12-04/README.md)) — lab of 2026-12-04, Windows 11 Pro 10.0.26300 x64, .NET SDK 10.0.401, runtime 10.0.12, offline; project `LocLab` and `run-windows.ps1`; outputs `out-console.txt`, `out-web.txt`, `out-invariant.txt`, `out-satellites.txt`. [^lab]

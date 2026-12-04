@@ -1,7 +1,7 @@
 ---
 schema: deep-dive/v1
 topic: js-runtime
-status: verified
+status: draft
 applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1, undici 7.30.1), measured 2026-12-04 natively on Windows 11 Pro x64 and in node:24.22.1-bookworm-slim (linux amd64), with and without a 128 MiB container memory limit", "Node.js 26.14.0: docs only, not run"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
@@ -14,7 +14,7 @@ ranked-sources: true
 # diagnostics_channel, TracingChannel and diagnostic reports in Node.js 24
 
 ## Summary
-**TL;DR:** `node:diagnostics_channel` is a stable, in-process publish/subscribe bus: libraries publish named messages, and observability tools (application performance monitoring, APM, agents and OpenTelemetry instrumentations) subscribe without patching code ✅[^dc24]. On Node.js 24.22.1 `TracingChannel` (five channels around one call) is still Stability 1 (experimental); it is marked stable in v26.8.0 ✅[^dc24] ✅[^dc26]. The lab logged one `http.get` and one `fetch` on loopback: `fetch` publishes undici's own `undici:*` channels, never `http.client.*`; the server publishes `http.server.response.created` before `http.server.request.start`; a trace whose subscribers arrive after it started publishes nothing at all ✅[^lab]. A diagnostic report (one JSON, JavaScript Object Notation, file) is written on an uncaught exception with `--report-uncaught-exception` and on a V8 heap out-of-memory with `--report-on-fatalerror`, but in a 128 MiB container Node.js's default heap limit was 259 MiB, so the kernel killed the process (exit 137) before V8 failed, and no report was written ✅[^lab].
+**TL;DR:** `node:diagnostics_channel` is a stable, in-process publish/subscribe bus: libraries publish named messages, and observability tools (application performance monitoring, APM, agents and OpenTelemetry instrumentations) subscribe without patching code ✅[^dc24]. On Node.js 24.22.1 `TracingChannel` (five channels around one call) is still Stability 1 (experimental); it is marked stable in v26.8.0 ✅[^dc24] ✅[^dc26]. The lab logged one `http.get` and one `fetch` on loopback: `fetch` publishes undici's own `undici:*` channels, never `http.client.*`; the server publishes `http.server.response.created` before `http.server.request.start`; a trace whose subscribers arrive after it started publishes nothing at all ✅[^lab]. A diagnostic report (one JSON, JavaScript Object Notation, file) is written on an uncaught exception with `--report-uncaught-exception` and on a V8 heap out-of-memory with `--report-on-fatalerror`, but in a 128 MiB container Node.js's default heap limit was 259 MiB, so the kernel killed the process (exit 137) before V8 failed, and no report was written ✅[^lab] ✅[^lab-oom] (`m02.inspect-oomkilled-exitcode.txt:1`).
 
 **Use this when:** you instrument a library or service with `diagnostics_channel` or `TracingChannel`; you write or debug an APM or OpenTelemetry integration that relies on Node.js's built-in channels; you need crash or out-of-memory evidence from production (`process.report`); a container dies with exit code 137 and no report.
 
@@ -130,7 +130,7 @@ Other built-ins measured: `child_process.spawn()` published `child_process`, `tr
 | 128 MiB | `--max-old-space-size=512` | exit 137 | none ✅[^lab] |
 | 128 MiB | `--max-old-space-size=64` | `FATAL ERROR: Reached heap limit`, report written, then exit 139 | yes, `trigger` `OOMError`, `constrained_memory` 134217728 ✅[^lab] |
 
-Exit 137 is 128 + 9, a `SIGKILL`; with `--memory-swap` equal to `--memory`, that is the kernel's out-of-memory killer acting before V8 reached its own limit (analysis, ours). `--report-on-fatalerror` covers "internal errors within the Node.js runtime, such as out of memory" ✅[^report24]; a kernel kill is outside Node.js, so the heap limit has to sit below the container limit for a report to exist (analysis, ours, backed by the three rows above).
+Exit 137 is 128 + 9, a `SIGKILL`; with `--memory-swap` equal to `--memory`, that is the kernel's out-of-memory killer acting before V8 reached its own limit (analysis, ours) ✅[^lab-oom] (`m03.inspect-oomkilled-exitcode.txt:1`, `m02.inspect-oomkilled-exitcode.txt:1`) ✅[^docker-oom]. `--report-on-fatalerror` covers "internal errors within the Node.js runtime, such as out of memory" ✅[^report24]; a kernel kill is outside Node.js, so the heap limit has to sit below the container limit for a report to exist (analysis, ours, backed by the three rows above) ✅[^lab] ✅[^lab-oom]. Settled on 2026-12-04 (T-202): both claims were marked unverified, because the original run recorded only `exit: 137` and the "kernel OOM killer" text beside it was the script's own `echo`; a re-run of m03 and m02 in containers kept for `docker inspect` read `OOMKilled` `true` and exit code 137, with no output from Node.js and no report.
 
 ## 4. Worked examples
 
@@ -156,16 +156,16 @@ From lab case d05 (Linux): `header.event` `Exception`, `javascriptStack.message`
 - Subscribing to one `TracingChannel` event is enough to make the whole trace publish that event ✅[^lab].
 - A trace's subscribers are fixed when it starts ✅[^dc24] ✅[^lab].
 - `fetch` → `undici:*` channels; `http.request`/`http.get` → `http.client.*` ✅[^lab].
-- Only `spawn` (and the APIs built on it) publish `child_process`; `spawnSync` does not ✅[^lab]. The lab ran `spawn` and `spawnSync` only; that `exec`, `execFile` and `fork` publish it too is inferred from their being built on `spawn`, not measured.
+- Only `spawn` (and the APIs built on it) publish `child_process`; `spawnSync` does not ✅[^lab]. The lab ran `spawn` and `spawnSync` only; that `exec`, `execFile` and `fork` publish it too is inferred from their being built on `spawn`, not measured ⚠️ unverified.
 - No report without the matching flag; `--report-on-fatalerror` does not cover uncaught exceptions ✅[^lab].
-- No report when the kernel kills the process ✅[^lab].
+- No report when the kernel kills the process ✅[^lab] ✅[^lab-oom] (`m03.reports.txt:1`, `m02.reports.txt:1`).
 
 ## 6. Trade-offs, pitfalls & misconceptions
 
 - **"TracingChannel is stable."** Only from v26.8.0; on 24 it is experimental ✅[^dc24] ✅[^dc26].
 - **"Subscribing to `http.client.*` covers outgoing HTTP."** Not for `fetch` ✅[^lab].
 - **"Late subscribers catch up."** They never receive earlier messages or the rest of a running trace ✅[^lab].
-- **"`--report-on-fatalerror` catches every OOM."** Not a container kill ✅[^lab].
+- **"`--report-on-fatalerror` catches every OOM."** Not a container kill ✅[^lab] ✅[^lab-oom].
 - **Order assumptions:** the server's `response.created` preceded `request.start` on 24.22.1 ✅[^lab]; match server events by the `request` object, not by arrival order (analysis, ours).
 - **Privacy:** a report includes environment variables and network interfaces unless excluded ✅[^report24]; the Windows report still named the host in `header.host` ✅[^lab].
 - Results come from one run per case on 24.22.1; 26.x was not run ✅[^lab].
@@ -177,6 +177,8 @@ From lab case d05 (Linux): `header.event` `Exception`, `javascriptStack.message`
 - [Node.js diagnostic report docs (current, v26.14.0)](https://nodejs.org/api/report.html) — Node.js project, living (read 2026-12-04, v26.14.0). Rank 1. Backs: §2 `--report-on-process-timeout`. [^report26]
 - [undici "Diagnostics Channel Support" (v7.30.1, bundled in Node.js 24.22.1)](https://github.com/nodejs/undici/blob/v7.30.1/docs/docs/api/DiagnosticsChannel.md) — Node.js project (undici), 2026. Rank 1. Backs: §2, §3: undici channel names and stability. [^undici]
 - Lab: `research/js-runtime/node-diagnostics-channel-2026-12-04/` (`run-lab.mjs`, `run-oom-container.sh`, `cases/`, `README.md`; raw outputs and report files in `out/win-24.22.1/`, `out/linux-24.22.1/`, `out/linux-24.22.1-mem128m/`), 2026-12-04: Node.js 24.22.1 natively on Windows 11 Pro x64 and in `node:24.22.1-bookworm-slim` (linux amd64), 9 cases (8 on Windows), plus 4 cases with `--memory=128m --memory-swap=128m`, one run each. Rank 1. Primary measurement. Backs: every ✅[^lab]. [^lab]
+- Lab re-run (T-202): `research/js-runtime/node-diagnostics-channel-2026-12-04/t200-rerun/` (`run-oom.sh`, `README.md`, `out/`), 2026-12-04, the same image (`node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c`), Docker Desktop 29.9.2 on WSL 2: m03 (`--max-old-space-size=512`) and m02 (default heap limit) under `--memory=128m --memory-swap=128m --network none`, in named containers kept for `docker inspect`. Both: `OOMKilled` `true`, exit code 137 (`out/m03.inspect-oomkilled-exitcode.txt:1`, `out/m02.inspect-oomkilled-exitcode.txt:1`), no output from Node.js (`out/m03.docker-logs.txt:2`, `out/m02.docker-logs.txt:2`) and no report (`out/m03.reports.txt:1`, `out/m02.reports.txt:1`); one run each. Rank 1. Primary measurement. Backs: the kernel out-of-memory kill behind exit 137. [^lab-oom]
+- [Resource constraints](https://docs.docker.com/engine/containers/resource_constraints/) — Docker Inc., living, read 2026-12-04 from `docker/docs` at commit `c44db82915fe71f916cb73776aa5e45a1ab5bb9f` (excerpt `research/_audit/t201-sources-2026-12-04/t202/docker-docs-resource-constraints.txt`), and [`daemon/monitor.go` at docker-v29.9.2](https://github.com/moby/moby/blob/docker-v29.9.2/daemon/monitor.go) — Moby project, 2026 (excerpt `research/_audit/t201-sources-2026-12-04/t202/moby-daemon-monitor.txt`). Rank 1. Backs: by default an out-of-memory error in a container makes the kernel kill processes in it (`resource_constraints.md:89`), and the Docker daemon sets `State.OOMKilled` when the runtime reports an OOM event for the container (`monitor.go:191–199`). [^docker-oom]
 
 ## Related
 - [node-diagnostics-channel-and-reports.md](node-diagnostics-channel-and-reports.md) — the how-to synthesized from this deep dive

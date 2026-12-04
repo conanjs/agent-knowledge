@@ -1,0 +1,22 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-04T06:37:06Z | docker run --rm --name t200-l7-fun-e3-discovery-request-scope-run --network none -v <this folder>:/rerun -w /rerun node:24.22.1-bookworm-slim sh -c 'node dist/e3-discovery-request-scope.js run'
+# probe e3-discovery-request-scope | node v24.22.1 | @nestjs/core 12.6.3
+
+## case: onApplicationBootstrap: the PerRequest wrapper from getProviders()
+name=PerRequest scope=2 isDependencyTreeStatic=false isTransient=false
+instance: constructor=PerRequest instanceof PerRequest=true
+instance.n=undefined | own keys: [] | constructor runs so far: 0
+instance.whoAmI() -> PerRequest n=undefined
+controller RController (injects PerRequest): isDependencyTreeStatic=false
+
+## case: two requests to a controller that injects PerRequest
+GET /r -> 200 {"n":1,"who":"PerRequest n=1"}
+GET /r -> 200 {"n":2,"who":"PerRequest n=2"}
+
+## case: identity
+constructor runs: 2
+request 1 instance === wrapper.instance at bootstrap: false
+request 2 instance === wrapper.instance at bootstrap: false
+request 1 instance === request 2 instance: false
+wrapper.instance now === wrapper.instance at bootstrap: true
+wrapper.instance now: n=undefined, request instances: n=1, 2
+exit=0

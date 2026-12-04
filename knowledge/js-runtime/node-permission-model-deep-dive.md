@@ -1,7 +1,7 @@
 ---
 schema: deep-dive/v1
 topic: js-runtime
-status: verified
+status: draft
 applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1), measured 2026-12-04 natively on Windows 11 Pro x64 and in node:24.22.1-bookworm-slim (linux amd64, Docker Desktop on WSL2)", "Node.js 22.x, 25.x and 26.14.0: docs and source only, not run"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
@@ -37,7 +37,7 @@ That is case c01 of the lab on Linux; on Windows the `resource` is the absolute 
 
 | Question | Answer on Node.js 24.22.1 |
 |---|---|
-| Does a denied call throw? | In enforce mode, yes: `ERR_ACCESS_DENIED` with `permission` and `resource` properties ✅[^perm24] ✅[^lab]. In audit mode, never, per the docs ✅[^perm24]; the lab's file reads, `spawnSync` and `Worker` did not throw ✅[^lab]. Native addons are the exception the source suggests: see §3, Audit mode, step 5 |
+| Does a denied call throw? | In enforce mode, yes: `ERR_ACCESS_DENIED` with `permission` and `resource` properties ✅[^perm24] ✅[^lab]. In audit mode, never, per the docs ✅[^perm24]; the lab's file reads, `spawnSync` and `Worker` did not throw ✅[^lab]. Native addons are the exception: without `--allow-addons`, `process.dlopen()` threw `ERR_DLOPEN_DISABLED` in audit mode too (Linux container) ✅[^n2]; see §3, Audit mode, step 5 (updated on 2026-12-04: this read "Native addons are the exception the source suggests", before the re-run that measured it) |
 | What is covered? | `fs` paths, child processes, workers, addons, WASI, inspector, OpenSSL STORE loaders ✅[^perm24]. Not the network ✅[^lab] |
 | Is a granted capability contained? | No. A granted worker, a followed symbolic link, an already-open file descriptor (fd) or `node:sqlite` reach past the `fs` grants ✅[^perm24] ✅[^lab] |
 
@@ -51,7 +51,7 @@ That is case c01 of the lab on Linux; on Windows the `resource` is the absolute 
 | `fs.write` | `FileSystemWrite` | `--allow-fs-write=<path>` | v20.0.0; stable in v23.5.0 / v22.13.0 ✅[^cli24] |
 | `child` | `ChildProcess` | `--allow-child-process` | v20.0.0 ✅[^cli24] |
 | `worker` | `WorkerThreads` | `--allow-worker` | v20.0.0 ✅[^cli24] |
-| `addon` | (throws `ERR_DLOPEN_DISABLED`) | `--allow-addons` | v21.6.0 / v20.12.0 ✅[^cli24] |
+| `addon` | (throws `ERR_DLOPEN_DISABLED` ✅[^n2]; the message `has('addon')` published carried `Addon` ✅[^n2]) | `--allow-addons` | v21.6.0 / v20.12.0 ✅[^cli24] |
 | `wasi` | `WASI` | `--allow-wasi` | v22.3.0 / v20.16.0 ✅[^cli24] |
 | `inspector` | — | `--allow-inspector` | v24.12.0 (v25.0.0 on the 25 line) ✅[^cli24] ✅[^cli26] |
 | `openssl.store` | — | `--allow-openssl-store` | v24.21.0 (v26.7.0 on the 26 line) ✅[^cli24] ✅[^cli26] |
@@ -84,11 +84,11 @@ That is case c01 of the lab on Linux; on Windows the `resource` is the absolute 
 
 ### Audit mode
 
-1. `--permission-audit` turns on the same checks but never denies (per the docs; see step 5 for native addons); each violation is published on `node:permission-model:fs`, `:child`, `:worker`, `:inspector`, `:wasi` or `:addon` as `{ permission, resource }` ✅[^perm24].
+1. `--permission-audit` turns on the same checks but never denies (per the docs; on 24.22.1 native addons are denied anyway, step 5); each violation is published on `node:permission-model:fs`, `:child`, `:worker`, `:inspector`, `:wasi` or `:addon` as `{ permission, resource }` ✅[^perm24] (updated on 2026-12-04: the parenthetical read "per the docs; see step 5 for native addons").
 2. Measured: with a subscriber, a read outside any grant printed `{"permission":"FileSystemRead","resource":"secret/secret.txt"}` and then the file's text; a `spawnSync` printed a `ChildProcess` message with the binary as resource; a `Worker` printed `WorkerThreads` with an empty resource; all three ran ✅[^lab].
 3. Without a subscriber, nothing is printed and the read succeeds ✅[^lab].
-4. Calling `process.permission.has('fs.read', 'secret/secret.txt')` in audit mode returned `false` and also published a `FileSystemRead` message (0 messages before the call, 1 after) ✅[^lab]. A tool that calls `has()` to decide what to do will log violations that never happened.
-5. Native addons: on 24.22.1 `src/env.cc` sets `allow_native_addons = false` whenever `--allow-addons` is missing, in audit mode too ✅[^env-src]; the 26.14.0 source skips that line in audit mode, with the comment "In audit mode addon loading must stay enabled" ✅[^env-src26]. So on 24.22.1 an addon load in audit mode probably fails with `ERR_DLOPEN_DISABLED` instead of publishing a message (analysis, ours, from the source; addons were not run in the lab).
+4. Calling `process.permission.has('fs.read', 'secret/secret.txt')` in audit mode returned `false` and also published a `FileSystemRead` message (0 messages before the call, 1 after) ✅[^lab]. Not only in audit mode: in the re-run (Linux container), `has('addon')` under `--permission` (enforce mode) also returned `false` and published `{"permission":"Addon","resource":""}` on `node:permission-model:addon`, as it did under `--permission-audit` ✅[^n2]. A tool that calls `has()` to decide what to do will log violations that never happened.
+5. Native addons: on 24.22.1 `src/env.cc` sets `allow_native_addons = false` whenever `--allow-addons` is missing, in audit mode too ✅[^env-src]; the 26.14.0 source skips that line in audit mode, with the comment "In audit mode addon loading must stay enabled" ✅[^env-src26]. Measured on 24.22.1 (a re-run of the lab on 2026-12-04, case N2, in the Linux container only): under `--permission-audit`, `process.dlopen()` threw `ERR_DLOPEN_DISABLED` (`Cannot load native addon because loading addons is disabled.`), exactly as under `--permission`, and published no message on `node:permission-model:addon` or any other permission channel ✅[^n2]. With `--permission-audit --allow-addons` the same call got past the gate and failed only with `ERR_DLOPEN_FAILED` (`Module did not self-register`), as it did with no flags ✅[^n2]. The `:addon` channel itself works: `process.permission.has('addon')` returned `false` and published `{"permission":"Addon","resource":""}` there ✅[^n2]. Limit: the library loaded was the image's glibc (`libc.so.6`), not a Node.js addon, so the run shows which gate fires before the library is used, not that a real addon loads; Node.js 26.14.0 was not run (updated on 2026-12-04: this read "So on 24.22.1 an addon load in audit mode probably fails with `ERR_DLOPEN_DISABLED` instead of publishing a message (analysis, ours, from the source; addons were not run in the lab).").
 
 ### Inheritance
 
@@ -126,7 +126,7 @@ channel node:permission-model:worker: {"permission":"WorkerThreads","resource":"
 worker ran
 ```
 
-(lab case c04 on Linux; `<node>` is the binary path) ✅[^lab]. Turning each message into a grant gives `--allow-fs-read=secret --allow-child-process --allow-worker`; the `has()` caveat above means messages from `has()` calls should be ignored (analysis, ours).
+(lab case c04 on Linux; `<node>` is the binary path) ✅[^lab]. Turning each message into a grant gives `--allow-fs-read=secret --allow-child-process --allow-worker` ⚠️ unverified; the `has()` caveat above means messages from `has()` calls should be ignored (analysis, ours).
 
 ### `npx` with `--node-options=--permission`
 
@@ -136,7 +136,7 @@ worker ran
 | `npx --node-options=--permission hello-bin` | Exit 1: `ERR_ACCESS_DENIED`, `FileSystemRead` on `<project>/node_modules/hello-bin`, thrown from `realpathSync` while the loader resolved the main path ✅[^lab] |
 | `npx "--node-options=--permission --allow-fs-read=<work folder>" hello-bin` | Ran, with `process.permission` present ✅[^lab] |
 
-The docs predict this error and suggest granting `$(npm prefix -g)` or `$(npm config get cache)`; `--node-options` sets `NODE_OPTIONS` for the Node.js processes `npx` starts, not for `npx` itself ✅[^perm24]. For a local bin the folder to grant is the project's (analysis, ours, from the error's `resource`).
+The docs predict this error and suggest granting `$(npm prefix -g)` or `$(npm config get cache)`; `--node-options` sets `NODE_OPTIONS` for the Node.js processes `npx` starts, not for `npx` itself ✅[^perm24]. For a local bin the folder to grant is the project's (analysis, ours, from the error's `resource`) ⚠️ unverified.
 
 ## 5. Reference & invariants
 
@@ -165,13 +165,13 @@ The docs predict this error and suggest granting `$(npm prefix -g)` or `$(npm co
 
 ## 6. Trade-offs, pitfalls & misconceptions
 
-- **"`--permission` sandboxes untrusted code."** No: the docs call it a seat belt for trusted code and point at the security policy, which trusts any code Node.js is asked to run ✅[^perm24]. For untrusted code use operating-system isolation: separate OS users per process, OS-level process isolation, or seccomp or AppArmor profiles, which the docs name for the `_debugProcess` case ✅[^perm24]; containers are one form of that isolation (analysis, ours; corrected on 2026-12-04: the list read "separate users, containers, seccomp or AppArmor" as if the docs named containers, which they do not).
+- **"`--permission` sandboxes untrusted code."** No: the docs call it a seat belt for trusted code and point at the security policy, which trusts any code Node.js is asked to run ✅[^perm24]. For untrusted code use operating-system isolation: separate OS users per process, OS-level process isolation, or seccomp or AppArmor profiles, which the docs name for the `_debugProcess` case ✅[^perm24]; containers are one form of that isolation (analysis, ours; corrected on 2026-12-04: the list read "separate users, containers, seccomp or AppArmor" as if the docs named containers, which they do not) ⚠️ unverified.
 - **"Add `--permission-audit` next to `--permission` to log and enforce."** On 24.22.1 the pair does not enforce anything ✅[^lab] ✅[^env-src]. Docs say otherwise ✅[^perm24]; the source agrees with the lab. Use one flag per run.
 - **"`--allow-worker` only allows creating workers."** On 24.22.1 it allows code in the worker to read any file ✅[^lab]. Treat it as `--allow-fs-read=*` (analysis, ours).
 - **"Dropping a file inside a granted folder revokes it."** It is a silent no-op ✅[^lab] ✅[^proc24].
 - **"Node.js 24 blocks outbound connections."** Only from 25.0.0 ✅[^cli26] ✅[^lab].
 - **Windows error resources** are absolute `\\?\` paths, while Linux shows the path as passed ✅[^lab]: compare paths after normalizing, not as strings (analysis, ours).
-- Every measured result comes from one run per case on 24.22.1 only ✅[^lab].
+- Every measured result comes from one run per case on 24.22.1 only ✅[^lab] ✅[^n2].
 
 ## References
 - [Node.js permissions docs (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/permissions.md) — Node.js project, 2026. Rank 1. Backs: §1–§6: seat belt, modes, channels and message shape, `drop()`, grants and wildcards, fd operations, config file, `npx`, constraints, `_debugProcess`, symbolic links, `node:sqlite`. [^perm24]
@@ -183,6 +183,7 @@ The docs predict this error and suggest granting `$(npm prefix -g)` or `$(npm co
 - [`src/env.cc` (v24.22.1), lines 1060–1075](https://github.com/nodejs/node/blob/v24.22.1/src/env.cc#L1060-L1075) — Node.js project, 2026. Rank 1. Backs: §2 actors, §3 audit precedence, default addon and inspector blocks, and addons turned off in audit mode (§3 Audit mode step 5). [^env-src]
 - [`src/env.cc` (v26.14.0), lines 1110–1130](https://github.com/nodejs/node/blob/v26.14.0/src/env.cc#L1110-L1130) — Node.js project, 2026. Rank 1. Backs: §3 the same audit precedence on 26.14.0, and addon loading kept on in audit mode (Audit mode step 5). [^env-src26]
 - Lab: `research/js-runtime/node-permission-model-2026-12-04/` (`run-lab.mjs`, `cases/`, `README.md`, raw outputs in `out/linux-24.22.1/results.txt` and `out/win-24.22.1/results.txt`), 2026-12-04: Node.js 24.22.1 natively on Windows 11 Pro 10.0.26300 x64 and in `node:24.22.1-bookworm-slim` (linux amd64, `--network none`), 25 cases, one run each. Rank 1. Primary measurement. Backs: every ✅[^lab]. [^lab]
+- Lab re-run for T-200, case N2: `research/js-runtime/node-permission-model-2026-12-04/t200-rerun/` (`run.sh`, `run-n2.mjs`, `cases/dlopen.js`, `README.md`), 2026-12-04: Node.js 24.22.1 in `node:24.22.1-bookworm-slim` (`sha256:be8204d4…`, linux amd64, `--network none`), `process.dlopen()` of `/usr/lib/x86_64-linux-gnu/libc.so.6` (glibc 2.36, not a Node.js addon) under four flag sets, one run each. Raw output `out/n2-results.txt`: audit mode `ERR_DLOPEN_DISABLED` and 0 messages lines 45–47, `has('addon')` message lines 48–49; enforce mode lines 28–30 and its `has('addon')` message lines 31–32; `--allow-addons` `ERR_DLOPEN_FAILED` lines 62–64; no flags lines 13–15. Rank 1. Primary measurement. Backs: every ✅[^n2]. [^n2]
 
 ## Related
 - [node-permission-model.md](node-permission-model.md) — the concept doc synthesized from this deep dive

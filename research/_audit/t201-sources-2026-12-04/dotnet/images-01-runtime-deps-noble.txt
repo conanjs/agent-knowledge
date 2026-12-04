@@ -1,0 +1,28 @@
+Repository: https://github.com/dotnet/dotnet-docker
+Ref: commit f5e48d530e5b86baebb87e555673fa074b5ee3f1
+File: src/runtime-deps/10.0/noble/amd64/Dockerfile (33 lines)
+URL: https://github.com/dotnet/dotnet-docker/blob/f5e48d530e5b86baebb87e555673fa074b5ee3f1/src/runtime-deps/10.0/noble/amd64/Dockerfile
+Fetched from: https://raw.githubusercontent.com/dotnet/dotnet-docker/f5e48d530e5b86baebb87e555673fa074b5ee3f1/src/runtime-deps/10.0/noble/amd64/Dockerfile
+Date read: 2026-12-04
+Backs: C8: APP_UID=1654 and ASPNETCORE_HTTP_PORTS=8080; user app with that UID
+Lines quoted: 1-9, 25-33
+
+     1 | FROM ubuntu.azurecr.io/ubuntu:noble
+     2 | 
+     3 | ENV \
+     4 |     # UID of the non-root user 'app'
+     5 |     APP_UID=1654 \
+     6 |     # Configure web servers to bind to port 8080 when present
+     7 |     ASPNETCORE_HTTP_PORTS=8080 \
+     8 |     # Enable detection of running in a container
+     9 |     DOTNET_RUNNING_IN_CONTAINER=true
+     ...
+    25 | # Create a non-root user and group
+    26 | RUN groupadd \
+    27 |         --gid=$APP_UID \
+    28 |         app \
+    29 |     && useradd --no-log-init \
+    30 |         --uid=$APP_UID \
+    31 |         --gid=$APP_UID \
+    32 |         --create-home \
+    33 |         app

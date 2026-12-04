@@ -1,0 +1,94 @@
+Repository: https://github.com/whatwg/fetch
+Ref: main (commit d6b1dec85d149401525a3b0f16fe1022a8733218)
+File: fetch.bs (10595 lines)
+URL: https://github.com/whatwg/fetch/blob/d6b1dec85d149401525a3b0f16fe1022a8733218/fetch.bs
+Fetched from: https://raw.githubusercontent.com/whatwg/fetch/d6b1dec85d149401525a3b0f16fe1022a8733218/fetch.bs
+Date read: 2026-12-04
+Backs: C9: CORS-safelisted methods; HTTP fetch returns the preflight network error (no main request); the CORS-preflight fetch method check; the CORS check
+Lines quoted: 582-584, 5723, 5845-5866, 7025, 7083-7084, 7091-7094, 7104-7115, 7271-7303
+
+   582 | <p id=simple-method>A <dfn export>CORS-safelisted method</dfn> is a
+   583 | <a for=/>method</a> that is `<code>GET</code>`,
+   584 | `<code>HEAD</code>`, or `<code>POST</code>`.
+     ...
+  5723 | <h3 id=http-fetch>HTTP fetch</h3>
+     ...
+  5845 |     <p>If <var>makeCORSPreflight</var> is true and one of these conditions is true:
+  5846 | 
+  5847 |     <ul class=brief>
+  5848 |      <li><p>There is no <a>method cache entry match</a> for <var>request</var>'s
+  5849 |      <a for=request>method</a> using <var>request</var>, and either <var>request</var>'s
+  5850 |      <a for=request>method</a> is not a <a>CORS-safelisted method</a> or <var>request</var>'s
+  5851 |      <a>use-CORS-preflight flag</a> is set.
+  5852 | 
+  5853 |      <li>There is at least one <a for=list>item</a> in the <a>CORS-unsafe request-header names</a>
+  5854 |      with <var>request</var>'s <a for=request>header list</a> for which there is no
+  5855 |      <a>header-name cache entry match</a> using <var>request</var>.
+  5856 |     </ul>
+  5857 | 
+  5858 |     <p>Then:
+  5859 | 
+  5860 |     <ol>
+  5861 |      <li><p>Let <var>preflightResponse</var> be the result of running <a>CORS-preflight fetch</a>
+  5862 |      given <var>request</var>.
+  5863 | 
+  5864 |      <li><p>If <var>preflightResponse</var> is a <a>network error</a>, then return
+  5865 |      <var>preflightResponse</var>.
+  5866 |     </ol>
+     ...
+  7025 | <h3 id=cors-preflight-fetch>CORS-preflight fetch</h3>
+     ...
+  7083 |   <p>If a <a>CORS check</a> for <var>request</var> and <var>response</var> returns success and
+  7084 |   <var>response</var>'s <a for=response>status</a> is an <a>ok status</a>, then:
+     ...
+  7091 |   <ol>
+  7092 |    <li><p>Let <var>methods</var> be the result of <a>extracting header list values</a> given
+  7093 |    `<a http-header><code>Access-Control-Allow-Methods</code></a>` and <var>response</var>'s
+  7094 |    <a for=response>header list</a>.
+     ...
+  7104 |     <p>If <var>methods</var> is null and <var>request</var>'s <a>use-CORS-preflight flag</a>
+  7105 |     is set, then set <var>methods</var> to a new list containing <var>request</var>'s
+  7106 |     <a for=request>method</a>.
+  7107 | 
+  7108 |     <p class=note>This ensures that a <a>CORS-preflight fetch</a> that happened due to
+  7109 |     <var>request</var>'s <a>use-CORS-preflight flag</a> being set is
+  7110 |     <a lt="CORS-preflight cache">cached</a>.
+  7111 | 
+  7112 |    <li><p>If <var>request</var>'s <a for=request>method</a> is not in <var>methods</var>,
+  7113 |    <var>request</var>'s <a for=request>method</a> is not a <a>CORS-safelisted method</a>, and
+  7114 |    <var>request</var>'s <a for=request>credentials mode</a> is "<code>include</code>" or
+  7115 |    <var>methods</var> does not contain `<code>*</code>`, then return a <a>network error</a>.
+     ...
+  7271 | <h3 id=cors-check>CORS check</h3>
+  7272 | 
+  7273 | <div algorithm>
+  7274 | <p>To perform a <dfn id=concept-cors-check>CORS check</dfn> for a <var>request</var> and
+  7275 | <var>response</var>, run these steps:
+  7276 | 
+  7277 | <ol>
+  7278 |  <li><p>Let <var>origin</var> be the result of <a for="header list">getting</a>
+  7279 |  `<a http-header><code>Access-Control-Allow-Origin</code></a>` from <var>response</var>'s
+  7280 |  <a for=response>header list</a>.
+  7281 | 
+  7282 |  <li>
+  7283 |   <p>If <var>origin</var> is null, then return failure.
+  7284 | 
+  7285 |   <p class=note>Null is not `<code>null</code>`.
+  7286 | 
+  7287 |  <li><p>If <var>request</var>'s <a for=request>credentials mode</a> is not "<code>include</code>"
+  7288 |  and <var>origin</var> is `<code>*</code>`, then return success.
+  7289 | 
+  7290 |  <li><p>If the result of <a>byte-serializing a request origin</a> with <var>request</var> is not
+  7291 |  <var>origin</var>, then return failure.
+  7292 | 
+  7293 |  <li><p>If <var>request</var>'s <a for=request>credentials mode</a> is not "<code>include</code>",
+  7294 |  then return success.
+  7295 | 
+  7296 |  <li><p>Let <var>credentials</var> be the result of <a for="header list">getting</a>
+  7297 |  `<a http-header><code>Access-Control-Allow-Credentials</code></a>` from <var>response</var>'s
+  7298 |  <a for=response>header list</a>.
+  7299 | 
+  7300 |  <li><p>If <var>credentials</var> is `<code>true</code>`, then return success.
+  7301 | 
+  7302 |  <li><p>Return failure.
+  7303 | </ol>

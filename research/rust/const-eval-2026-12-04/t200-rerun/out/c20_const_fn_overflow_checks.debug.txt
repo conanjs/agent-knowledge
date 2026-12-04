@@ -1,0 +1,29 @@
+$ rustc --edition 2024  src/c20_const_fn_overflow_checks.rs -o build/c20_const_fn_overflow_checks.debug.exe
+error[E0080]: attempt to compute `u8::MAX + 1_u8`, which would overflow
+ --> src/c20_const_fn_overflow_checks.rs:3:18
+  |
+3 | const BOOM: u8 = add_one(255);
+  |                  ^^^^^^^^^^^^ evaluation of `BOOM` failed inside this call
+  |
+note: inside `add_one`
+ --> src/c20_const_fn_overflow_checks.rs:2:33
+  |
+2 | const fn add_one(x: u8) -> u8 { x + 1 }
+  |                                 ^^^^^ the failure occurred here
+
+note: erroneous constant encountered
+ --> src/c20_const_fn_overflow_checks.rs:4:24
+  |
+4 | fn main() { println!("{BOOM}"); }
+  |                        ^^^^
+
+note: erroneous constant encountered
+ --> src/c20_const_fn_overflow_checks.rs:4:24
+  |
+4 | fn main() { println!("{BOOM}"); }
+  |                        ^^^^
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0080`.
+[rustc exit code: 1]

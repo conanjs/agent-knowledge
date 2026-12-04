@@ -78,6 +78,7 @@ Eight tasks ran in interpreters 2 and 3 only ✅[^lab], which fits the docs: eac
 | Interpreter used after `close()` | `InterpreterNotFoundError: unrecognized interpreter ID 1` | The interpreter was destroyed ✅[^interp] ✅[^lab] |
 | Program exits while a name still holds an `Interpreter` | `RuntimeWarning: remaining subinterpreters; close them with Interpreter.close()` | Seen only when the handle was kept ✅[^lab] |
 | `_testmultiphase` imported in a subinterpreter | Imports ✅[^lab] | Its source declares `Py_MOD_PER_INTERPRETER_GIL_SUPPORTED` ✅[^tmpsrc]. (Corrected on 2026-12-04: the reason given was "Multi-phase init, no global state"; multi-phase init alone gives only the shared-GIL default ✅[^capimod].) |
+| Multi-phase module without a `Py_mod_multiple_interpreters` slot, imported in a `concurrent.interpreters` interpreter | On 3.15.2: imported in main; `ImportError: module mp_noslot does not support loading in subinterpreters` in the subinterpreter ✅[^rerun] (`t200-rerun/out/run1.txt:6, 10`) | The missing slot means `Py_MOD_MULTIPLE_INTERPRETERS_SUPPORTED`, which covers only subinterpreters that share the main GIL ✅[^capimod]; `concurrent.interpreters.create()` gave `gil='own'`, and the same module imported in shared-GIL subinterpreters ✅[^rerun] (`t200-rerun/out/run1.txt:9, 13–24`) |
 | WASI or WebAssembly | Module not available | Platform limit ✅[^interp] |
 
 ## Trade-offs
@@ -92,14 +93,15 @@ Eight tasks ran in interpreters 2 and 3 only ✅[^lab], which fits the docs: eac
 - Send only immutable basics, `memoryview` buffers and `Queue` objects between interpreters, and design work as messages, not shared objects. [rule-candidate]
 - Never use subinterpreters to isolate untrusted code; use separate processes or OS-level sandboxes. [rule-candidate]
 - Catch `ExecutionFailed` around `Interpreter.exec()` and `call()`; expect the original exception only from `InterpreterPoolExecutor`.
-- Before adopting subinterpreters, import every extension module you use inside one; a single-phase module fails with `ImportError`. [rule-candidate]
+- Before adopting subinterpreters, import every extension module you use inside one; a single-phase module fails with `ImportError`, and so does a multi-phase one that does not declare `Py_MOD_PER_INTERPRETER_GIL_SUPPORTED` (Edge cases). [rule-candidate]
 - Close interpreters you create (`close()`), or the exit warns.
 
 ## Verification status
-- Verified: 48 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 51 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/subinterpreters-2026-12-04/` — `probe_interp.py` I00 to I12, the I13 exit checks in `run.sh`, and `legacyext.c`, two runs on 2026-12-04 in the official `python:3.15` image (CPython 3.15.2, default build); raw outputs in `out/`. Rank 1 (primary measurement). Backs: Summary, Problem, Mental model, How it works, Worked example, Edge cases. [^lab]
+- Lab re-run for T-200: `research/python/subinterpreters-2026-12-04/t200-rerun/` — a multi-phase module (`multiphase.c`) built without the `Py_mod_multiple_interpreters` slot and with each of two slot values, imported in main, in `concurrent.interpreters` interpreters and in shared-GIL subinterpreters; two identical runs on 2026-12-04 in the same `python:3.15` image (CPython 3.15.2, default build); raw outputs in `out/` (`out/run1.txt:6–24`). Rank 1 (primary measurement). Backs: Edge cases (multi-phase module without the slot). [^rerun]
 - [CPython `Python/crossinterp.c` at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Python/crossinterp.c) (`_PyObject_GetXIData`), with [`Python/crossinterp_data_lookup.h`](https://github.com/python/cpython/blob/v3.15.2/Python/crossinterp_data_lookup.h) (`_PyFunction_GetXIData`) and [`Objects/funcobject.c`](https://github.com/python/cpython/blob/v3.15.2/Objects/funcobject.c) (`_PyFunction_VerifyStateless`) — CPython core developers, 2026, retrieved 2026-12-04. Rank 1. Backs: Edge cases (how a function crosses). [^xisrc]
 - [CPython `Modules/_testmultiphase.c` at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Modules/_testmultiphase.c) — CPython core developers, 2026, retrieved 2026-12-04. Rank 1. Backs: Edge cases (`_testmultiphase`). [^tmpsrc]
 - [`concurrent.interpreters` — Multiple interpreters in the same process](https://docs.python.org/3/library/concurrent.interpreters.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: isolation, sharing rules, errors, security note, availability. [^interp]

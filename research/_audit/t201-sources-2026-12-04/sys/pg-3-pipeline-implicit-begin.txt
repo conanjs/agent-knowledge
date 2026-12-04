@@ -1,0 +1,151 @@
+T-201 source excerpt (sys group), read 2026-12-04
+Claim: knowledge/postgresql/pipelining-deep-dive.md §3.3: in a pipeline segment, an implicit statement sent before BEGIN joins the explicit block (case C3)
+
+========================================================================
+Source:  https://github.com/postgres/postgres/blob/REL_18_7/doc/src/sgml/protocol.sgml
+Repo:    postgres/postgres
+Version: tag REL_18_7 (commit f5c41f6681c910b3f69951bf6fb97c6d74605d25), the release the labs ran (18.7)
+File:    doc/src/sgml/protocol.sgml
+Read:    2026-12-04, gh api repos/postgres/postgres/contents/doc/src/sgml/protocol.sgml?ref=REL_18_7 (raw)
+Lines:   777-778, 812-840, 1136, 1172-1177
+------------------------------------------------------------------------
+  777:    <sect3 id="protocol-flow-multi-statement">
+  778:     <title>Multiple Statements in a Simple Query</title>
+  ...
+  812:     <para>
+  813:      This behavior is implemented by running the statements in a
+  814:      multi-statement Query message in an <firstterm>implicit transaction
+  815:      block</firstterm> unless there is some explicit transaction block for them to
+  816:      run in.  The main difference between an implicit transaction block and
+  817:      a regular one is that an implicit block is closed automatically at the
+  818:      end of the Query message, either by an implicit commit if there was no
+  819:      error, or an implicit rollback if there was an error.  This is similar
+  820:      to the implicit commit or rollback that happens for a statement
+  821:      executed by itself (when not in a transaction block).
+  822:     </para>
+  823: 
+  824:     <para>
+  825:      If the session is already in a transaction block, as a result of
+  826:      a <command>BEGIN</command> in some previous message, then the Query message
+  827:      simply continues that transaction block, whether the message contains
+  828:      one statement or several.  However, if the Query message contains
+  829:      a <command>COMMIT</command> or <command>ROLLBACK</command> closing the existing
+  830:      transaction block, then any following statements are executed in an
+  831:      implicit transaction block.
+  832:      Conversely, if a <command>BEGIN</command> appears in a multi-statement Query
+  833:      message, then it starts a regular transaction block that will only be
+  834:      terminated by an explicit <command>COMMIT</command> or <command>ROLLBACK</command>,
+  835:      whether that appears in this Query message or a later one.
+  836:      If the <command>BEGIN</command> follows some statements that were executed as
+  837:      an implicit transaction block, those statements are not immediately
+  838:      committed; in effect, they are retroactively included into the new
+  839:      regular transaction block.
+  840:     </para>
+  ...
+ 1136:   <sect2 id="protocol-flow-pipelining">
+  ...
+ 1172:    <para>
+ 1173:     If the client has not issued an explicit <command>BEGIN</command>,
+ 1174:     then an implicit transaction block is started and each Sync ordinarily
+ 1175:     causes an implicit <command>COMMIT</command> if the preceding step(s)
+ 1176:     succeeded, or an implicit <command>ROLLBACK</command> if they failed.
+ 1177:     This implicit transaction block will only be detected by the server
+  ...
+
+========================================================================
+Source:  https://github.com/postgres/postgres/blob/REL_18_7/src/backend/tcop/postgres.c
+Repo:    postgres/postgres
+Version: tag REL_18_7 (commit f5c41f6681c910b3f69951bf6fb97c6d74605d25), the release the labs ran (18.7)
+File:    src/backend/tcop/postgres.c
+Read:    2026-12-04, gh api repos/postgres/postgres/contents/src/backend/tcop/postgres.c?ref=REL_18_7 (raw)
+Lines:   2316-2322, 2790-2808
+------------------------------------------------------------------------
+ 2316: 			CommandCounterIncrement();
+ 2317: 
+ 2318: 			/*
+ 2319: 			 * Set XACT_FLAGS_PIPELINING whenever we complete an Execute
+ 2320: 			 * message without immediately committing the transaction.
+ 2321: 			 */
+ 2322: 			MyXactFlags |= XACT_FLAGS_PIPELINING;
+  ...
+ 2790: static void
+ 2791: start_xact_command(void)
+ 2792: {
+ 2793: 	if (!xact_started)
+ 2794: 	{
+ 2795: 		StartTransactionCommand();
+ 2796: 
+ 2797: 		xact_started = true;
+ 2798: 	}
+ 2799: 	else if (MyXactFlags & XACT_FLAGS_PIPELINING)
+ 2800: 	{
+ 2801: 		/*
+ 2802: 		 * When the first Execute message is completed, following commands
+ 2803: 		 * will be done in an implicit transaction block created via
+ 2804: 		 * pipelining. The transaction state needs to be updated to an
+ 2805: 		 * implicit block if we're not already in a transaction block (like
+ 2806: 		 * one started by an explicit BEGIN).
+ 2807: 		 */
+ 2808: 		BeginImplicitTransactionBlock();
+  ...
+
+========================================================================
+Source:  https://github.com/postgres/postgres/blob/REL_18_7/src/backend/access/transam/xact.c
+Repo:    postgres/postgres
+Version: tag REL_18_7 (commit f5c41f6681c910b3f69951bf6fb97c6d74605d25), the release the labs ran (18.7)
+File:    src/backend/access/transam/xact.c
+Read:    2026-12-04, gh api repos/postgres/postgres/contents/src/backend/access/transam/xact.c?ref=REL_18_7 (raw)
+Lines:   3938-3963, 4336-4358
+------------------------------------------------------------------------
+ 3938: /*
+ 3939:  *	BeginTransactionBlock
+ 3940:  *		This executes a BEGIN command.
+ 3941:  */
+ 3942: void
+ 3943: BeginTransactionBlock(void)
+ 3944: {
+ 3945: 	TransactionState s = CurrentTransactionState;
+ 3946: 
+ 3947: 	switch (s->blockState)
+ 3948: 	{
+ 3949: 			/*
+ 3950: 			 * We are not inside a transaction block, so allow one to begin.
+ 3951: 			 */
+ 3952: 		case TBLOCK_STARTED:
+ 3953: 			s->blockState = TBLOCK_BEGIN;
+ 3954: 			break;
+ 3955: 
+ 3956: 			/*
+ 3957: 			 * BEGIN converts an implicit transaction block to a regular one.
+ 3958: 			 * (Note that we allow this even if we've already done some
+ 3959: 			 * commands, which is a bit odd but matches historical practice.)
+ 3960: 			 */
+ 3961: 		case TBLOCK_IMPLICIT_INPROGRESS:
+ 3962: 			s->blockState = TBLOCK_BEGIN;
+ 3963: 			break;
+  ...
+ 4336:  * BeginImplicitTransactionBlock
+ 4337:  *		Start an implicit transaction block if we're not already in one.
+ 4338:  *
+ 4339:  * Unlike BeginTransactionBlock, this is called directly from the main loop
+ 4340:  * in postgres.c, not within a Portal.  So we can just change blockState
+ 4341:  * without a lot of ceremony.  We do not expect caller to do
+ 4342:  * CommitTransactionCommand/StartTransactionCommand.
+ 4343:  */
+ 4344: void
+ 4345: BeginImplicitTransactionBlock(void)
+ 4346: {
+ 4347: 	TransactionState s = CurrentTransactionState;
+ 4348: 
+ 4349: 	/*
+ 4350: 	 * If we are in STARTED state (that is, no transaction block is open),
+ 4351: 	 * switch to IMPLICIT_INPROGRESS state, creating an implicit transaction
+ 4352: 	 * block.
+ 4353: 	 *
+ 4354: 	 * For caller convenience, we consider all other transaction states as
+ 4355: 	 * legal here; otherwise the caller would need its own state check, which
+ 4356: 	 * seems rather pointless.
+ 4357: 	 */
+ 4358: 	if (s->blockState == TBLOCK_STARTED)
+  ...
+

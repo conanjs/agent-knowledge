@@ -1,0 +1,11 @@
+# binding switched to validationActions [Warn]; create seven in demo: the VAP no longer denies
+$ kubectl patch validatingadmissionpolicybinding widget-size-not-7 --type merge -p {"spec":{"validationActions":["Warn"]}}
+validatingadmissionpolicybinding.admissionregistration.k8s.io/widget-size-not-7 patched
+exit=0
+$ kubectl apply -f manifests/31-widget-seven.yaml
+Warning: Validation failed for ValidatingAdmissionPolicy 'widget-size-not-7' with binding 'widget-size-not-7': size 7 is not allowed by policy
+Error from server (InternalError): error when creating "manifests/31-widget-seven.yaml": Internal error occurred: failed calling webhook "widgets.lab.example.com": failed to call webhook: Post "https://widget-webhook-missing.ext-system.svc:443/validate?timeout=5s": service "widget-webhook-missing" not found
+exit=1
+$ kubectl get widgets -A
+No resources found
+exit=0

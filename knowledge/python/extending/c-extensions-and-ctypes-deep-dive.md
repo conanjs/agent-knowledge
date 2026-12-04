@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: python/extending
 status: draft
-applies-to: ["CPython 3.15.2 (official python:3.15 image, Debian 13, amd64, default GIL build) with gcc 14.2.0, lab of 2026-12-04", "Python 3.15 documentation (Extending, C API module and stable-ABI pages, free-threading HOWTO, ctypes) as served on 2026-12-04; free-threaded build not run"]
+applies-to: ["CPython 3.15.2 (official python:3.15 image, Debian 13, amd64, default GIL build) with gcc 14.2.0, lab of 2026-12-04", "Python 3.15 documentation (Extending, C API module and stable-ABI pages, free-threading HOWTO, ctypes) as served on 2026-12-04; free-threaded build not run", "System V AMD64 psABI (x86-64-ABI source at commit e1ce0983), read 2026-12-04"]
 last-updated: 2026-12-04
 synthesized-into:
   - { path: python/extending/c-extensions-and-ctypes.md, on: 2026-12-04 }
@@ -37,7 +37,7 @@ print(lib.half(3.0))                 # 1.5
 | Single-phase init | `PyInit_<name>` returns a finished module; with `m_size = -1` it keeps global state and does not support subinterpreters; soft deprecated since 3.15, no removal planned | ✅[^extmod] ✅[^capimod] |
 | Multi-phase init (PEP 489, 3.5) | `PyInit_<name>` returns `PyModuleDef_Init(&def)`; Python checks capabilities, creates the module, then runs `Py_mod_exec`. The `PyInit_` function is soft deprecated since 3.15 in favour of the export hook, with no removal planned | ✅[^extmod] |
 | Export hook (PEP 793, 3.15) | `PyModExport_<name>(void)` returns a static `PySlot` array, ended by `PySlot_END`; if both hooks exist, `PyInit_` is ignored | ✅[^extmod] ✅[^wn315] |
-| `Py_mod_multiple_interpreters` (3.12) | `NOT_SUPPORTED`, `SUPPORTED` (shared GIL only), `PER_INTERPRETER_GIL_SUPPORTED`; default `SUPPORTED` | ✅[^capimod] |
+| `Py_mod_multiple_interpreters` (3.12) | `NOT_SUPPORTED`, `SUPPORTED` (shared GIL only), `PER_INTERPRETER_GIL_SUPPORTED`; default `SUPPORTED` ✅[^capimod]. On 3.15.2 a multi-phase module without the slot behaved like one declaring `SUPPORTED`: both raised `ImportError` in a `concurrent.interpreters` interpreter (own GIL) and imported in subinterpreters sharing the main GIL ✅[^p1rerun] (`research/python/subinterpreters-2026-12-04/t200-rerun/out/run1.txt:10, 11, 13–24`) | ✅[^capimod] ✅[^p1rerun] |
 | `Py_mod_gil` (3.13) | `Py_MOD_GIL_USED` (default) or `Py_MOD_GIL_NOT_USED`; ignored outside free-threaded builds | ✅[^capimod] |
 | Limited API / Stable ABI | `Py_LIMITED_API` set to the lowest version, e.g. `0x030F0000`, before `Python.h`; an `abi3` build for 3.x runs on 3.x and later non-free-threaded builds | ✅[^stable] |
 | `abi3t` (3.15, PEP 803) | Stable ABI for free-threaded builds, stricter than `abi3`; `Py_TARGET_ABI3T`; a build can target both | ✅[^stable] ✅[^wn315] |
@@ -121,7 +121,7 @@ E03 big() with restype c_int64 -> 1099511627777
 E03 greet() with restype c_char_p -> b'hello from C'
 ```
 
-A Python `float` argument without `argtypes` raised `ArgumentError`; the `double` result read as `c_int` gave `1` in both runs; `2**40 + 1` read as `c_int` kept only its low 32 bits (`1`) ✅[^lab]. Why `1` for `half()`: the C function returned its value in a floating-point register while `ctypes` read the integer register, whose content was left over ⚠️ unverified (analysis, ours; x86-64 calling convention, not read in a cited source).
+A Python `float` argument without `argtypes` raised `ArgumentError`; the `double` result read as `c_int` gave `1` in both runs; `2**40 + 1` read as `c_int` kept only its low 32 bits (`1`) ✅[^lab]. Why `1` for `half()`: on x86-64 Linux (the lab's extension suffix is `x86_64-linux-gnu`) the System V psABI (processor-specific application binary interface, the calling convention) returns a `double`, class SSE, in `%xmm0` and an `int`, class INTEGER, in `%rax`, so `half()` left its result in `%xmm0` while `ctypes`, told the result was a `c_int`, read `%rax` ✅[^psabi]. What `%rax` held, here `1`, is whatever the callee left in that scratch register, which the psABI does not define for a `double` return ⚠️ unverified (analysis, ours; the register was not inspected). (Updated on 2026-12-04, T-201: the sentence read "the C function returned its value in a floating-point register while `ctypes` read the integer register, whose content was left over", marked unverified, "analysis, ours; x86-64 calling convention, not read in a cited source"; the psABI now backs the register part.)
 
 ### 4.6 Structures, buffers, callbacks, errno (E04)
 
@@ -160,7 +160,7 @@ E05 find_library('c') -> libc.so.6
 | `PyModExport_<name>` (3.15) wins over `PyInit_<name>` when both exist | ✅[^extmod] |
 | The slot array returned by the hook must stay valid until shutdown (static storage) | ✅[^extmod] |
 | Without `Py_mod_gil`, a module counts as needing the GIL | ✅[^capimod] |
-| Without `Py_mod_multiple_interpreters`, a multi-phase module counts as `SUPPORTED` (subinterpreters that share the main GIL only) | ✅[^capimod] |
+| Without `Py_mod_multiple_interpreters`, a multi-phase module counts as `SUPPORTED` (subinterpreters that share the main GIL only) | ✅[^capimod] ✅[^p1rerun] (`research/python/subinterpreters-2026-12-04/t200-rerun/out/run1.txt:10, 13–24`) |
 | `abi3` = non-free-threaded only; `abi3t` = free-threaded (and accepted by default builds) | ✅[^stable] ✅[^lab] |
 | `ctypes` default `restype` is `c_int` | ✅[^ctypes] ✅[^lab] |
 
@@ -179,10 +179,11 @@ E05 find_library('c') -> libc.so.6
 | Writing C when `ctypes` would do, or the reverse | `ctypes` needs no compiler but checks nothing; an extension is checked by the compiler and speaks Python objects ⚠️ unverified (analysis, ours) | |
 
 ## Verification status
-- Verified: 73 claims (✅) · Unverified: 2 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 78 claims (✅) · Unverified: 2 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/c-extensions-2026-12-04/` — `spam.c` (multi-phase, built version-specific and `abi3`), `spam315.c` (`PyModExport` hook), `demo.c` (C library for `ctypes`), `probe_ext.py` E00 to E06 and `run.sh`, two identical runs on 2026-12-04 in the official `python:3.15` image (CPython 3.15.2, gcc 14.2.0); raw outputs in `out/`. Rank 1 (primary measurement). Backs: §1, §4, §5, §6. [^lab]
+- Lab re-run for T-200 (subinterpreters lab): `research/python/subinterpreters-2026-12-04/t200-rerun/` — a multi-phase module (`multiphase.c`) built without `Py_mod_multiple_interpreters`, with `Py_MOD_MULTIPLE_INTERPRETERS_SUPPORTED` and with `Py_MOD_PER_INTERPRETER_GIL_SUPPORTED`, imported in main, in `concurrent.interpreters` interpreters and in shared-GIL subinterpreters; two identical runs on 2026-12-04 in the same `python:3.15` image (CPython 3.15.2, gcc 14.2.0); raw outputs in `out/`. Rank 1 (primary measurement). Backs: §2, §5 (`Py_mod_multiple_interpreters` default). [^p1rerun]
 - [Extending Python with C or C++](https://docs.python.org/3/extending/extending.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: §1, §3.1. [^ext]
 - [Defining extension modules](https://docs.python.org/3/c-api/extension-modules.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: §1, §2, §3.2, §5, §6. [^extmod]
 - [Module Objects](https://docs.python.org/3/c-api/module.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: §2, §5. [^capimod]
@@ -190,6 +191,7 @@ E05 find_library('c') -> libc.so.6
 - [C API Extension Support for Free Threading](https://docs.python.org/3/howto/free-threading-extensions.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: §3.3, §6. [^ftext]
 - [`ctypes` — A foreign function library for Python](https://docs.python.org/3/library/ctypes.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: §1, §2, §3.4, §4.7, §5, §6. [^ctypes]
 - [What's new in Python 3.15](https://docs.python.org/3/whatsnew/3.15.html) — Python Software Foundation, 2026, retrieved 2026-12-04. Rank 1. Backs: §2, §4.1, §4.7, §6. [^wn315]
+- [System V Application Binary Interface, AMD64 Architecture Processor Supplement: Low Level System Information (LaTeX source)](https://gitlab.com/x86-psABIs/x86-64-ABI/-/raw/e1ce098331da5dbd66e1ffc74162380bcc213236/x86-64-ABI/low-level-sys-info.tex) — x86-64 psABI maintainers, commit e1ce0983 of 2025-03-12 (the newest on 2026-12-04), read 2026-12-04. Rank 1. Backs: §4.5: `int` is class INTEGER and `double` class SSE (lines 577–582), `%rax` is the first return register and not preserved, `%xmm0` returns floating-point values (lines 740–742, 758–759), INTEGER results come back in `%rax`, SSE results in `%xmm0` (lines 821–825). Excerpt: `research/_audit/t201-sources-2026-12-04/sys/python-1-psabi-return-registers.txt`. [^psabi]
 
 ## Related
 - `python/extending/c-extensions-and-ctypes.md` — the concept doc synthesized from this deep dive.

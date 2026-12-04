@@ -2,7 +2,7 @@
 schema: knowledge-doc/v1
 type: concept
 topic: rust/async
-status: verified
+status: draft
 applies-to: ["Rust 1.100.1", "edition 2024"]
 last-verified: 2026-12-04
 last-updated: 2026-12-04
@@ -41,7 +41,7 @@ trait C { fn load<'a>(&'a self, k: u32) -> Pin<Box<dyn Future<Output = String> +
 - **Compiler** — its job: desugar and check, via the `Send` errors and E0038 ✅[^tr] ✅[^lab].
 
 1. **Desugaring.** Each `impl Trait` in a trait method's return type is an anonymous associated type whose value each impl's signature decides ✅[^it]; `async fn` desugars to `-> impl Future` and has the same limits ✅[^b175]. Both are stable since 1.75 ✅[^b175]. Messages name the hidden type, e.g. `SendStore::load::{anon_assoc#0}` ✅[^lab].
-2. **No `Send` by default.** Spawning `s.load(7)` from generic code failed: "the trait `Send` is not implemented for `impl Future<Output = String>`", with rustc suggesting the `-> impl std::future::Future<Output = String> + Send` rewrite ✅[^lab]. The release post shows the same failure with `tokio::spawn` ✅[^b175]. Writing `S: Send + Sync + 'static` does not help: the error appeared with those bounds already written ✅[^lab]; the reason, that the future is a different type from `S`, is analysis, ours.
+2. **No `Send` by default.** Spawning `s.load(7)` from generic code failed: "the trait `Send` is not implemented for `impl Future<Output = String>`", with rustc suggesting the `-> impl std::future::Future<Output = String> + Send` rewrite ✅[^lab]. The release post shows the same failure with `tokio::spawn` ✅[^b175]. Writing `S: Send + Sync + 'static` does not help: the error appeared with those bounds already written ✅[^lab]; the reason, that the future is a different type from `S`, is analysis, ours ✅[^it] ✅[^lab].
 3. **Declaring `+ Send` in the trait.** With `fn load(..) -> impl Future<Output = String> + Send`, impls can still be `async fn`, and the generic spawn ran (`from another thread: mem-7`) ✅[^lab]. The check moves to each impl: one holding an `Rc<u32>` across `.await` failed with "future returned by `load` is not `Send`" ✅[^lab]. `#[trait_variant::make(HttpService: Send)]` generates a `Send` and a non-`Send` variant ✅[^b175]; not run here (a crate download).
 4. **Return type notation (RTN)** — `S: Store<load(..): Send>`, a bound at the use site — is E0658 "return type notation is experimental" on 1.100.1 ✅[^lab].
 5. **Public-trait lint.** `pub trait` with `async fn` warns `async_fn_in_trait` ("auto trait bounds cannot be specified"), and rustc notes that added bounds "cannot be relaxed without a breaking API change" ✅[^lab] ✅[^b175].
@@ -64,7 +64,7 @@ spawned through dyn: mem-9
 size_of Box<dyn DynStore> = 16 bytes (data pointer + vtable pointer)
 ```
 
-Every impl writes `async fn` once; the adapter turns it into the `dyn` form at the cost of one heap allocation per call (analysis, ours; not measured).
+Every impl writes `async fn` once; the adapter turns it into the `dyn` form at the cost of one heap allocation per call (analysis, ours; not measured) ⚠️ unverified.
 
 ## Edge cases
 | Case | What happens | Why |
@@ -81,7 +81,7 @@ Every impl writes `async fn` once; the adapter turns it into the `dyn` form at t
 |---|---|---|
 | `async fn` in the trait | Shortest; static dispatch | No `Send` promise, no `dyn` ✅[^b175] ✅[^lab] |
 | `-> impl Future<Output = T> + Send` | Spawnable from generic code; impls still use `async fn` ✅[^lab] | Every impl must be `Send` forever ✅[^lab] |
-| `-> Pin<Box<dyn Future + Send + '_>>` | `dyn` and spawnable ✅[^lab] | One allocation and an indirect call per invocation (analysis, ours) |
+| `-> Pin<Box<dyn Future + Send + '_>>` | `dyn` and spawnable ✅[^lab] | One allocation and an indirect call per invocation (analysis, ours) ⚠️ unverified |
 | `impl AsyncFnMut(..)` parameter | Future may borrow captures and arguments ✅[^r185] ✅[^lab] | Not usable as `dyn` ✅[^tr] |
 
 ## Takeaways
@@ -91,7 +91,7 @@ Every impl writes `async fn` once; the adapter turns it into the `dyn` form at t
 - Do not rely on return type notation on stable Rust 1.100.
 
 ## Verification status
-- Verified: 55 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 57 claims (✅) · Unverified: 2 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/rust/async-traits-2026-12-04/` — 16 std-only programs, the `exec.rs` executor, `run.sh` and raw outputs; Windows 11 x64 native, `rustc 1.100.1 (20ddd0171 2026-11-25)`, edition 2024, 2026-12-04. [^lab]

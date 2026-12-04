@@ -1,0 +1,37 @@
+deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+v8 15.0.245.2-rusty
+typescript 6.0.3
+
+## D5a: baseline, module.register() then import (as the original c6 extra case)
+$ deno run --allow-read main-register-works.mjs
+import failed: TypeError - Unsupported scheme "virtual" for module "virtual:async". Supported schemes:
+[exit 0]
+
+## D5b: --experimental-loader as a deno run flag, space and = forms
+$ deno run --allow-read --experimental-loader ./hooks.mjs main-import.mjs
+error: unexpected argument '--experimental-loader' found
+[exit 1]
+
+$ deno run --allow-read --experimental-loader=./hooks.mjs main-import.mjs
+error: unexpected argument '--experimental-loader=./hooks.mjs' found
+[exit 1]
+
+## D5c: the --loader alias
+$ deno run --allow-read --loader ./hooks.mjs main-import.mjs
+error: unexpected argument '--loader' found
+[exit 1]
+
+## D5d: NODE_OPTIONS=--experimental-loader
+$ NODE_OPTIONS="--experimental-loader ./hooks.mjs" deno run --allow-read --allow-env main-import.mjs
+import failed: TypeError - Unsupported scheme "virtual" for module "virtual:async". Supported schemes:
+[exit 0]
+
+## D5e: child_process spawn of process.execPath with --experimental-loader (Node-style argv)
+$ deno run -A spawn.mjs
+execPath: /bin/deno args: ["--experimental-loader","./hooks.mjs","main-import.mjs"]
+child status: 0 error: null
+child stdout: "import failed: TypeError - Unsupported scheme \"virtual\" for module \"virtual:async\". Supported schemes:\n"
+child stderr: ""
+[exit 0]
+
+[docker run exit 0]

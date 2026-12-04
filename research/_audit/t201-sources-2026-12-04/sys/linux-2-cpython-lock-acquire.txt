@@ -1,0 +1,229 @@
+T-201 source excerpt (sys group), read 2026-12-04
+Claim: knowledge/linux/processes/threads-and-futexes-deep-dive.md §3.4: which glibc function CPython 3.12.3's threading.Lock.acquire() calls to reach FUTEX_WAIT_BITSET|FUTEX_PRIVATE_FLAG|FUTEX_CLOCK_REALTIME (0x189) with expected value 0
+
+========================================================================
+Source:  https://github.com/python/cpython/blob/v3.12.3/Modules/_threadmodule.c
+Repo:    python/cpython
+Version: tag v3.12.3 (commit f6650f9ad73359051f3e558c2431a109bc016664)
+File:    Modules/_threadmodule.c
+Read:    2026-12-04, gh api repos/python/cpython/contents/Modules/_threadmodule.c?ref=v3.12.3 (raw)
+Lines:   82-101, 129-137, 173-180
+------------------------------------------------------------------------
+   82: acquire_timed(PyThread_type_lock lock, _PyTime_t timeout)
+   83: {
+   84:     PyThreadState *tstate = _PyThreadState_GET();
+   85:     _PyTime_t endtime = 0;
+   86:     if (timeout > 0) {
+   87:         endtime = _PyDeadline_Init(timeout);
+   88:     }
+   89: 
+   90:     PyLockStatus r;
+   91:     do {
+   92:         _PyTime_t microseconds;
+   93:         microseconds = _PyTime_AsMicroseconds(timeout, _PyTime_ROUND_CEILING);
+   94: 
+   95:         /* first a simple non-blocking try without releasing the GIL */
+   96:         r = PyThread_acquire_lock_timed(lock, 0, 0);
+   97:         if (r == PY_LOCK_FAILURE && microseconds != 0) {
+   98:             Py_BEGIN_ALLOW_THREADS
+   99:             r = PyThread_acquire_lock_timed(lock, microseconds, 1);
+  100:             Py_END_ALLOW_THREADS
+  101:         }
+  ...
+  129: lock_acquire_parse_args(PyObject *args, PyObject *kwds,
+  130:                         _PyTime_t *timeout)
+  131: {
+  132:     char *kwlist[] = {"blocking", "timeout", NULL};
+  133:     int blocking = 1;
+  134:     PyObject *timeout_obj = NULL;
+  135:     const _PyTime_t unset_timeout = _PyTime_FromSeconds(-1);
+  136: 
+  137:     *timeout = unset_timeout ;
+  ...
+  173: static PyObject *
+  174: lock_PyThread_acquire_lock(lockobject *self, PyObject *args, PyObject *kwds)
+  175: {
+  176:     _PyTime_t timeout;
+  177:     if (lock_acquire_parse_args(args, kwds, &timeout) < 0)
+  178:         return NULL;
+  179: 
+  180:     PyLockStatus r = acquire_timed(self->lock_lock, timeout);
+  ...
+
+========================================================================
+Source:  https://github.com/python/cpython/blob/v3.12.3/Python/thread_pthread.h
+Repo:    python/cpython
+Version: tag v3.12.3 (commit f6650f9ad73359051f3e558c2431a109bc016664)
+File:    Python/thread_pthread.h
+Read:    2026-12-04, gh api repos/python/cpython/contents/Python/thread_pthread.h?ref=v3.12.3 (raw)
+Lines:   99-106, 380-393, 433-456, 473-491
+------------------------------------------------------------------------
+   99: /* Whether or not to use semaphores directly rather than emulating them with
+  100:  * mutexes and condition variables:
+  101:  */
+  102: #if (defined(_POSIX_SEMAPHORES) && !defined(HAVE_BROKEN_POSIX_SEMAPHORES) && \
+  103:      (defined(HAVE_SEM_TIMEDWAIT) || defined(HAVE_SEM_CLOCKWAIT)))
+  104: #  define USE_SEMAPHORES
+  105: #else
+  106: #  undef USE_SEMAPHORES
+  ...
+  380: PyThread_type_lock
+  381: PyThread_allocate_lock(void)
+  382: {
+  383:     sem_t *lock;
+  384:     int status, error = 0;
+  385: 
+  386:     if (!initialized)
+  387:         PyThread_init_thread();
+  388: 
+  389:     lock = (sem_t *)PyMem_RawMalloc(sizeof(sem_t));
+  390: 
+  391:     if (lock) {
+  392:         status = sem_init(lock,0,1);
+  393:         CHECK_STATUS("sem_init");
+  ...
+  433: PyLockStatus
+  434: PyThread_acquire_lock_timed(PyThread_type_lock lock, PY_TIMEOUT_T microseconds,
+  435:                             int intr_flag)
+  436: {
+  437:     PyLockStatus success;
+  438:     sem_t *thelock = (sem_t *)lock;
+  439:     int status, error = 0;
+  440: 
+  441:     (void) error; /* silence unused-but-set-variable warning */
+  442: 
+  443:     _PyTime_t timeout;  // relative timeout
+  444:     if (microseconds >= 0) {
+  445:         // bpo-41710: PyThread_acquire_lock_timed() cannot report timeout
+  446:         // overflow to the caller, so clamp the timeout to
+  447:         // [_PyTime_MIN, _PyTime_MAX].
+  448:         //
+  449:         // _PyTime_MAX nanoseconds is around 292.3 years.
+  450:         //
+  451:         // _thread.Lock.acquire() and _thread.RLock.acquire() raise an
+  452:         // OverflowError if microseconds is greater than PY_TIMEOUT_MAX.
+  453:         timeout = _PyTime_FromMicrosecondsClamp(microseconds);
+  454:     }
+  455:     else {
+  456:         timeout = _PyTime_FromNanoseconds(-1);
+  ...
+  473:     while (1) {
+  474:         if (timeout > 0) {
+  475: #ifdef HAVE_SEM_CLOCKWAIT
+  476:             status = fix_status(sem_clockwait(thelock, CLOCK_MONOTONIC,
+  477:                                               &abs_timeout));
+  478: #else
+  479:             _PyTime_t abs_time = _PyTime_Add(_PyTime_GetSystemClock(),
+  480:                                              timeout);
+  481:             struct timespec ts;
+  482:             _PyTime_AsTimespec_clamp(abs_time, &ts);
+  483:             status = fix_status(sem_timedwait(thelock, &ts));
+  484: #endif
+  485:         }
+  486:         else if (timeout == 0) {
+  487:             status = fix_status(sem_trywait(thelock));
+  488:         }
+  489:         else {
+  490:             status = fix_status(sem_wait(thelock));
+  491:         }
+  ...
+
+========================================================================
+Source:  https://github.com/bminor/glibc/blob/glibc-2.39/nptl/sem_init.c
+Repo:    bminor/glibc (GitHub mirror of sourceware.org glibc.git; sourceware.org serves a bot challenge to automated reads)
+Version: tag glibc-2.39 (commit ef321e23c20eebc6d6fb4044425c00e6df27b05f)
+File:    nptl/sem_init.c
+Read:    2026-12-04, gh api repos/bminor/glibc/contents/nptl/sem_init.c?ref=glibc-2.39 (raw)
+Lines:   58-59
+------------------------------------------------------------------------
+   58:   isem->private = (pshared == PTHREAD_PROCESS_PRIVATE
+   59: 		   ? FUTEX_PRIVATE : FUTEX_SHARED);
+  ...
+
+========================================================================
+Source:  https://github.com/bminor/glibc/blob/glibc-2.39/nptl/sem_wait.c
+Repo:    bminor/glibc (GitHub mirror of sourceware.org glibc.git; sourceware.org serves a bot challenge to automated reads)
+Version: tag glibc-2.39 (commit ef321e23c20eebc6d6fb4044425c00e6df27b05f)
+File:    nptl/sem_wait.c
+Read:    2026-12-04, gh api repos/bminor/glibc/contents/nptl/sem_wait.c?ref=glibc-2.39 (raw)
+Lines:   23-45
+------------------------------------------------------------------------
+   23: int
+   24: __new_sem_wait (sem_t *sem)
+   25: {
+   26:   /* We need to check whether we need to act upon a cancellation request here
+   27:      because POSIX specifies that cancellation points "shall occur" in
+   28:      sem_wait and sem_timedwait, which also means that they need to check
+   29:      this regardless whether they block or not (unlike "may occur"
+   30:      functions).  See the POSIX Rationale for this requirement: Section
+   31:      "Thread Cancellation Overview" [1] and austin group issue #1076 [2]
+   32:      for thoughs on why this may be a suboptimal design.
+   33: 
+   34:      [1] http://pubs.opengroup.org/onlinepubs/9699919799/xrat/V4_xsh_chap02.html
+   35:      [2] http://austingroupbugs.net/view.php?id=1076 for thoughts on why this
+   36:    */
+   37:   __pthread_testcancel ();
+   38: 
+   39:   if (__new_sem_wait_fast ((struct new_sem *) sem, 0) == 0)
+   40:     return 0;
+   41:   else
+   42:     return __new_sem_wait_slow64 ((struct new_sem *) sem,
+   43: 				  CLOCK_REALTIME, NULL);
+   44: }
+   45: versioned_symbol (libc, __new_sem_wait, sem_wait, GLIBC_2_34);
+  ...
+
+========================================================================
+Source:  https://github.com/bminor/glibc/blob/glibc-2.39/nptl/sem_waitcommon.c
+Repo:    bminor/glibc (GitHub mirror of sourceware.org glibc.git; sourceware.org serves a bot challenge to automated reads)
+Version: tag glibc-2.39 (commit ef321e23c20eebc6d6fb4044425c00e6df27b05f)
+File:    nptl/sem_waitcommon.c
+Read:    2026-12-04, gh api repos/bminor/glibc/contents/nptl/sem_waitcommon.c?ref=glibc-2.39 (raw)
+Lines:   104-118
+------------------------------------------------------------------------
+  104: __attribute__ ((noinline))
+  105: do_futex_wait (struct new_sem *sem, clockid_t clockid,
+  106: 	       const struct __timespec64 *abstime)
+  107: {
+  108:   int err;
+  109: 
+  110: #if __HAVE_64B_ATOMICS
+  111:   err = __futex_abstimed_wait_cancelable64 (
+  112:       (unsigned int *) &sem->data + SEM_VALUE_OFFSET, 0,
+  113:       clockid, abstime,
+  114:       sem->private);
+  115: #else
+  116:   err = __futex_abstimed_wait_cancelable64 (&sem->value, SEM_NWAITERS_MASK,
+  117: 					    clockid, abstime, sem->private);
+  118: #endif
+  ...
+
+========================================================================
+Source:  https://github.com/bminor/glibc/blob/glibc-2.39/nptl/futex-internal.c
+Repo:    bminor/glibc (GitHub mirror of sourceware.org glibc.git; sourceware.org serves a bot challenge to automated reads)
+Version: tag glibc-2.39 (commit ef321e23c20eebc6d6fb4044425c00e6df27b05f)
+File:    nptl/futex-internal.c
+Read:    2026-12-04, gh api repos/bminor/glibc/contents/nptl/futex-internal.c?ref=glibc-2.39 (raw)
+Lines:   66-84
+------------------------------------------------------------------------
+   66: static int
+   67: __futex_abstimed_wait_common (unsigned int* futex_word,
+   68:                               unsigned int expected, clockid_t clockid,
+   69:                               const struct __timespec64* abstime,
+   70:                               int private, bool cancel)
+   71: {
+   72:   int err;
+   73:   unsigned int clockbit;
+   74: 
+   75:   /* Work around the fact that the kernel rejects negative timeout values
+   76:      despite them being valid.  */
+   77:   if (__glibc_unlikely ((abstime != NULL) && (abstime->tv_sec < 0)))
+   78:     return ETIMEDOUT;
+   79: 
+   80:   if (! lll_futex_supported_clockid (clockid))
+   81:     return EINVAL;
+   82: 
+   83:   clockbit = (clockid == CLOCK_REALTIME) ? FUTEX_CLOCK_REALTIME : 0;
+   84:   int op = __lll_private_flag (FUTEX_WAIT_BITSET | clockbit, private);
+  ...
+

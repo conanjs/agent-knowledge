@@ -1,0 +1,137 @@
+## D8: the original Dockerfile.compile and the copy used here
+$ diff -u ../app/Dockerfile.compile d8/Dockerfile.compile
+--- ../app/Dockerfile.compile	2026-12-04 15:32:45.423221000 +0700
++++ d8/Dockerfile.compile	2026-12-04 15:43:28.820525700 +0700
+@@ -1,8 +1,9 @@
+-# (c) deno compile binary on scratch. NOT RUN: deno compile downloads
+-# denort-x86_64-unknown-linux-gnu.zip from dl.deno.land on first use.
++# (c) deno compile binary on scratch. T-200 D8 copy of ../../app/Dockerfile.compile: the one added line
++# puts the downloaded denort zip where deno compile looks for it ($DENO_DIR/dl/release/v2.9.8/).
+ FROM denoland/deno:alpine-2.9.8 AS build
+ WORKDIR /app
+ COPY . .
++COPY --from=denort denort-x86_64-unknown-linux-gnu.zip /deno-dir/dl/release/v2.9.8/denort-x86_64-unknown-linux-gnu.zip
+ RUN deno compile --allow-net=0.0.0.0:8000 -o /out/server main.ts
+ 
+ FROM scratch
+[exit 1]
+
+$ sha256sum C:/Users/doqua/AppData/Local/Temp/claude/9399aac90f6e9ded/cc5c2db2-f096-4709-b588-1c5a1813f02a/scratchpad/denort-dl/denort-x86_64-unknown-linux-gnu.zip
+1577df68c9fe13ec7b974d10d483e9f8974575a3d17f7c127489cf5032e14bd4 *C:/Users/doqua/AppData/Local/Temp/claude/9399aac90f6e9ded/cc5c2db2-f096-4709-b588-1c5a1813f02a/scratchpad/denort-dl/denort-x86_64-unknown-linux-gnu.zip
+[exit 0]
+
+## D8: build offline, denort zip given as the named build context 'denort', app context ../app
+$ docker build --pull=false --network none --progress=plain --build-context denort=C:/Users/doqua/AppData/Local/Temp/claude/9399aac90f6e9ded/cc5c2db2-f096-4709-b588-1c5a1813f02a/scratchpad/denort-dl -f d8/Dockerfile.compile -t t200-deno-d8:compile ../app
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.compile
+#1 DONE 0.0s
+
+#1 [internal] load build definition from Dockerfile.compile
+#1 transferring dockerfile: 677B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/denoland/deno:alpine-2.9.8
+#2 DONE 0.0s
+
+#3 [context denort] load .dockerignore
+#3 transferring denort: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 91B done
+#4 DONE 0.0s
+
+#5 [context denort] load from client
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 DONE 0.0s
+
+#7 [build 1/5] FROM docker.io/denoland/deno:alpine-2.9.8@sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01
+#7 resolve docker.io/denoland/deno:alpine-2.9.8@sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01 0.0s done
+#7 DONE 0.0s
+
+#8 [build 2/5] WORKDIR /app
+#8 CACHED
+
+#6 [internal] load build context
+#6 transferring context: 625B done
+#6 DONE 0.0s
+
+#9 [build 3/5] COPY . .
+#9 DONE 0.0s
+
+#5 [context denort] load from client
+#5 transferring denort: 34.83MB 1.5s done
+#5 DONE 1.6s
+
+#10 [build 4/5] COPY --from=denort denort-x86_64-unknown-linux-gnu.zip /deno-dir/dl/release/v2.9.8/denort-x86_64-unknown-linux-gnu.zip
+#10 DONE 0.2s
+
+#11 [build 5/5] RUN deno compile --allow-net=0.0.0.0:8000 -o /out/server main.ts
+#11 0.226 [0m[32mCheck[0m main.ts
+#11 1.173 [0m[32mCompile[0m main.ts to ../out/server
+#11 1.807 
+#11 1.807 [0m[1mEmbedded Files[0m
+#11 1.807 
+#11 1.807 [0m[3mserver[0m
+#11 1.807 [0m[38;5;245m├──[0m handler.ts (583B)
+#11 1.807 [0m[38;5;245m└──[0m main.ts (336B)
+#11 1.807 
+#11 1.807 [0m[1mFiles:[0m 2.5KB
+#11 1.807 [0m[1mMetadata:[0m 1.39KB
+#11 1.807 [0m[1mRemote modules:[0m 12B
+#11 1.807 
+#11 DONE 2.0s
+
+#12 [stage-1 1/3] COPY --from=build /usr/local/lib/glibc /usr/local/lib/glibc
+#12 DONE 0.1s
+
+#13 [stage-1 2/3] COPY --from=build /lib64 /lib64
+#13 DONE 0.0s
+
+#14 [stage-1 3/3] COPY --from=build /out/server /server
+#14 DONE 0.2s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 3.3s done
+#15 exporting manifest sha256:576c54f5ffcf8a8560ecb2fb783dc509f2e71f1bc77a0519c571939dec72ca69 0.0s done
+#15 exporting config sha256:cde202382835fa24bf90688b2aa7f25d253a23b22cdc9b29ee548eab9957b157 0.0s done
+#15 exporting attestation manifest sha256:22ca9c559989c019777e02ca982694573e5d9773db9ba96eba597ecdde458f6b 0.0s done
+#15 exporting manifest list sha256:98205dab23f4546d3726b1428212b9345f74e80c911c678a3a950c87327e7df7 0.0s done
+#15 naming to docker.io/library/t200-deno-d8:compile done
+#15 unpacking to docker.io/library/t200-deno-d8:compile
+#15 unpacking to docker.io/library/t200-deno-d8:compile 0.6s done
+#15 DONE 4.0s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/i38wfeu20w9naeb7ckz2ih7iz
+[exit 0]
+
+$ docker image inspect t200-deno-d8:compile --format size={{.Size}} User={{json .Config.User}} Entrypoint={{json .Config.Entrypoint}}
+size=147643193 User="1000:1000" Entrypoint=["/server"]
+[exit 0]
+
+$ docker run -d --name t200-deno-d8 --network none t200-deno-d8:compile
+c98c9b853bfac9cf6e49b2567109ce6b55063b3af5af79be780d0ca19b6b504c
+[exit 0]
+
+$ docker inspect --format status={{.State.Status}} exit={{.State.ExitCode}} t200-deno-d8
+status=exited exit=127
+[exit 0]
+
+$ docker logs t200-deno-d8
+/server: error while loading shared libraries: libdl.so.2: cannot open shared object file: No such file or directory
+[exit 0]
+
+$ docker run --rm --name t200-deno-probe --network container:t200-deno-d8 denoland/deno:alpine-2.9.8 eval const r = await fetch("http://localhost:8000/"); console.log(r.status, await r.text())
+docker: Error response from daemon: cannot join network namespace of a non running container: container t200-deno-d8 is exited
+
+Run 'docker run --help' for more information
+[exit 125]
+
+$ docker exec t200-deno-d8 sh -c echo shell
+Error response from daemon: container c98c9b853bfac9cf6e49b2567109ce6b55063b3af5af79be780d0ca19b6b504c is not running
+[exit 1]
+

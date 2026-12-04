@@ -1,0 +1,34 @@
+=== versions and default
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+scram-sha-256
+=== Q3.1 create q3_role with a password (default password_encryption), snapshot its verifier
+CREATE ROLE
+q3_role stored as SCRAM-SHA-256 | equal to snapshot: true | password_encryption in this session: scram-sha-256
+=== Q3.2 SET password_encryption = 'md5' in a session, then read the stored verifier in that session
+SET
+q3_role stored as SCRAM-SHA-256 | equal to snapshot: true | password_encryption in this session: md5
+=== Q3.3 ALTER SYSTEM SET password_encryption = 'md5' + pg_reload_conf(), new session
+ALTER SYSTEM
+ pg_reload_conf 
+----------------
+ t
+(1 row)
+
+q3_role stored as SCRAM-SHA-256 | equal to snapshot: true | password_encryption in this session: md5
+=== Q3.4 ALTER ROLE q3_role PASSWORD (same password) while password_encryption = md5
+WARNING:  setting an MD5-encrypted password
+DETAIL:  MD5 password support is deprecated and will be removed in a future release of PostgreSQL.
+HINT:  Refer to the PostgreSQL documentation for details about migrating to another password type.
+ALTER ROLE
+q3_role stored as md5 | equal to snapshot: false | password_encryption in this session: md5
+=== Q3.5 ALTER SYSTEM RESET password_encryption + reload, new session: is the md5 verifier rewritten back?
+ALTER SYSTEM
+ pg_reload_conf 
+----------------
+ t
+(1 row)
+
+q3_role stored as md5 | equal to snapshot: true | password_encryption in this session: scram-sha-256
+=== Q3.6 ALTER ROLE q3_role PASSWORD again, now under scram-sha-256
+ALTER ROLE
+q3_role stored as SCRAM-SHA-256 | equal to snapshot: false | password_encryption in this session: scram-sha-256

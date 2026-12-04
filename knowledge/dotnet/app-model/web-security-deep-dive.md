@@ -133,7 +133,7 @@ Policy: `WithOrigins("https://app.example").WithMethods("PUT").WithHeaders("cont
 | Step | Request | Response | Browser outcome |
 |---|---|---|---|
 | 1 | `OPTIONS /api/specific`, `Origin: https://app.example`, `ACRM: PUT`, `ACRH: content-type` | `204`, allow origin, `PUT`, `content-type`, max-age 600 | Sends the `PUT` (docs ✅[^cors]) |
-| 2 | Same with `ACRM: DELETE` | `204`, allow methods `PUT` only | Blocks: `DELETE` not listed ⚠️ unverified (no browser run) |
+| 2 | Same with `ACRM: DELETE` | `204`, allow methods `PUT` only | Blocks: `DELETE` not listed ✅[^fetch]. The response passes the CORS check, since its `Access-Control-Allow-Origin` is the request's origin ✅[^lab] (`out-cors.txt:22`) ✅[^fetch]; but `DELETE` is neither in `Access-Control-Allow-Methods` nor a CORS-safelisted method (`GET`, `HEAD`, `POST`), so the Fetch standard's CORS-preflight fetch returns a network error and the `DELETE` itself is never sent ✅[^fetch]. Settled from the standard, not from a browser run. (Settled on 2026-12-04 by T-201, excerpt `research/_audit/t201-sources-2026-12-04/dotnet/cors-01-fetch-preflight.txt`: this cell read "Blocks: `DELETE` not listed", marked unverified ("no browser run").) |
 | 3 | `GET` from `https://evil.example` | `200`, body, no allow-origin | Page cannot read it ✅[^cors]; the server still ran it ✅[^lab] |
 
 ### 4.2 Lost sign-ins after a container restart (lab `out-dp.txt`, D1 and D2 ✅[^lab])
@@ -176,7 +176,7 @@ Invariants:
 | HTTPS redirect in an API | Clients may send secrets over HTTP first; stop listening on HTTP ✅[^https] |
 | Redirect when no HTTPS port is known | Silently none, one warning ✅[^https] ✅[^lab] |
 | Testing HSTS on `localhost` | Excluded by default ✅[^https] ✅[^lab] |
-| Keys in the container's file system | Lost on recreate; auth cookies stop decrypting ✅[^dpkeys] ✅[^lab]; antiforgery tokens likely too (not tested) ⚠️ unverified |
+| Keys in the container's file system | Lost on recreate; auth cookies stop decrypting ✅[^dpkeys] ✅[^lab]; antiforgery tokens too: after a restart with a new, empty key folder (same content root, same antiforgery cookie name), the cookie and token from run 1 got `400` on a minimal API form post, and the validation feature reported `AntiforgeryValidationException: The antiforgery token could not be decrypted.` with the inner `CryptographicException: The key {…} was not found in the key ring.`; with the key folder kept, the same pair got `200`, and a fresh pair from the new run also got `200` ✅[^rerun] (`t200-rerun/out/n2-afdp.txt:18–31, 52–67`). (Settled on 2026-12-04 by the T-200 re-run: this read "antiforgery tokens likely too (not tested)", marked unverified.) |
 | Two instances behind a load balancer with different content roots | Cannot read each other's cookies without `SetApplicationName` ✅[^dpconfig] ✅[^lab] |
 | `PersistKeysToFileSystem` alone | Keys stored unencrypted ✅[^dpkeys] ✅[^lab] |
 | Deleting old keys | Data protected with them is lost for good ✅[^dpkeys] |
@@ -185,6 +185,8 @@ Invariants:
 
 ## References
 - `research/dotnet/web-security-2026-12-04/` ([README](../../../research/dotnet/web-security-2026-12-04/README.md)) — lab of 2026-12-04, Windows 11 Pro 10.0.26300 x64, .NET SDK 10.0.401, runtime 10.0.12, `Microsoft.AspNetCore.App` 10.0.12, offline: project `SecLab`, `run-windows.ps1`; outputs `out-options.txt`, `out-cors.txt`, `out-antiforgery.txt`, `out-https.txt`, `out-dp.txt`, `out-user-secrets.txt`. [^lab]
+- `research/dotnet/web-security-2026-12-04/t200-rerun/` ([README](../../../research/dotnet/web-security-2026-12-04/t200-rerun/README.md)) — T-200 re-run of 2026-12-04 on the same machine, SDK and runtime (`dotnet --info` identical to the lab's), offline: `SecLab` with an added `afdp` mode (antiforgery cookie and token from run 1 posted to a restarted run 2, key folder kept or replaced), `run-t200.ps1`; output `out/n2-afdp.txt`. Backs: §6 (keys in the container's file system). [^rerun]
+- [Fetch Standard (whatwg/fetch source, fetch.bs)](https://github.com/whatwg/fetch/blob/d6b1dec85d149401525a3b0f16fe1022a8733218/fetch.bs) — WHATWG, living (commit d6b1dec of 2026-11-30, opened 2026-12-04). Rank 1. Backs: §4.1 step 2 (CORS-safelisted methods, lines 582–584; HTTP fetch returns the preflight's network error, lines 5845–5866; the CORS-preflight fetch method check, lines 7083–7084 and 7104–7115; the CORS check, lines 7271–7303); excerpt `research/_audit/t201-sources-2026-12-04/dotnet/cors-01-fetch-preflight.txt`. [^fetch]
 - [HostingHostBuilderExtensions.cs, release/10.0](https://github.com/dotnet/runtime/blob/release/10.0/src/libraries/Microsoft.Extensions.Hosting/src/HostingHostBuilderExtensions.cs) — .NET runtime team, living (opened 2026-12-04). Rank 1. Backs: §3.5 (`<AppName>.settings.json`). [^hostdefaults]
 - [Enable Cross-Origin Requests (CORS) in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/security/cors?view=aspnetcore-10.0) — Microsoft, 2026-05-12 (updated 2026-11-16). Rank 1. Backs: Summary, §1, §2, §3.1, §3.3, §4, §5, §6. [^cors]
 - [Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery?view=aspnetcore-10.0) — Microsoft, 2026-10-26 (updated 2026-11-11). Rank 1. Backs: Summary, §1, §2, §3.2, §5, §6. [^csrf]

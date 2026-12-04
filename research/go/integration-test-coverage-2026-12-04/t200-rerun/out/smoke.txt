@@ -1,0 +1,43 @@
+== go version
+go version go1.27.4 linux/amd64
+== go env GOVERSION GOOS GOARCH GOFLAGS GOTOOLCHAIN
+go1.27.4
+linux
+amd64
+
+local
+== main.go differs from the original lab's only by the notify modes:
+2a3,6
+> //
+> // T-200 re-run copy of ../main.go: identical except for the two modes
+> // notify-return and notify-exit (case G2), which catch SIGTERM with
+> // signal.NotifyContext and then return from main or call os.Exit(3).
+5a10
+> 	"context"
+9a15
+> 	"os/signal"
+10a17
+> 	"syscall"
+17c24
+< 	mode := flag.String("mode", "a", "a | b | c | panic | exit1 | fatal | sleep | snapshot")
+---
+> 	mode := flag.String("mode", "a", "a | b | c | panic | exit1 | fatal | sleep | snapshot | notify-return | notify-exit")
+49a57,73
+> 	case "notify-return", "notify-exit":
+> 		// G2: catch SIGTERM, then leave through main returning or os.Exit.
+> 		ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM)
+> 		fmt.Println(greet.Hello(*name, false))
+> 		fmt.Println("ready")
+> 		select {
+> 		case <-ctx.Done():
+> 			fmt.Println("caught:", context.Cause(ctx))
+> 		case <-time.After(30 * time.Second):
+> 			fmt.Println("timeout: no signal")
+> 		}
+> 		stop()
+> 		if *mode == "notify-exit" {
+> 			fmt.Println("calling os.Exit(3)")
+> 			os.Exit(3)
+> 		}
+> 		fmt.Println("returning from main")
+vet ok

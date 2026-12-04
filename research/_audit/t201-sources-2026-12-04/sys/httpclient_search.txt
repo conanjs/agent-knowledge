@@ -1,0 +1,10 @@
+$ grep -n -i -E "location|redirect|MOVED_PERMANENTLY|TEMPORARY_REDIRECT|PERMANENT_REDIRECT|SEE_OTHER|environ|getproxies" Lib/http/client.py   # v3.13.0
+787:        In some cases, the HTTP server redirects a client to another
+790:        redirected to. The geturl() method can be used to get at this
+791:        redirected URL.
+(exit 0)
+$ diff Lib/http/client.py v3.12.7 v3.13.0; diff Doc/library/http.client.rst v3.12.7 v3.13.0
+(both diffs empty, exit 0)
+$ curl https://docs.python.org/3/library/http.client.html  (HTTP 200, 101,648 bytes)
+<title>http.client — HTTP protocol client &#8212; Python 3.15.2 documentation
+count of id="http.client.HTTPConnection.set_tunnel": 1

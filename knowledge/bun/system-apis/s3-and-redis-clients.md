@@ -14,7 +14,7 @@ ranked-sources: true
 # Connect Bun's S3 and Redis clients to real servers
 
 ## Summary
-**TL;DR:** Give `S3Client` an explicit `endpoint` and `region` and its keys through `S3_*` variables, which win over `AWS_*` and are read once at start-up ✅[^s3] ✅[^lab]. Presigned URLs and `302` redirects are built locally, with no request ✅[^s3] ✅[^lab]. In Bun 1.4.5, upload big data through `writer()`, which split 12 MiB into 5 MiB parts, while `write()` sent the same in-memory buffer as one `PUT`; and do not trust `exists()`, `stat()` or `size()` error codes, which came back as `UnknownError` for bad keys ✅[^lab-s3] (srv:94, srv:140–149). Give `RedisClient` a URL, let it connect on the first command, run pub/sub on a `duplicate()` connection, and subscribe again whenever that connection comes back: after a Redis restart in Bun 1.4.5 the subscriber reconnected with no subscription ✅[^redis] ✅[^lab].
+**TL;DR:** Give `S3Client` an explicit `endpoint` and `region` and its keys through `S3_*` variables, which win over `AWS_*` and are read once at start-up ✅[^s3] ✅[^lab]. Presigned URLs and `302` redirects are built locally, with no request ✅[^s3] ✅[^lab]. In Bun 1.4.5, upload big data through `writer()`, which split 12 MiB into 5 MiB parts, while `write()` sent the same in-memory buffer as one `PUT`; and do not trust `exists()`, `stat()` or `size()` error codes, which came back as `UnknownError` for bad keys ✅[^lab-s3] (srv:94, srv:140–149). Give `RedisClient` a URL, let it connect on the first command, run pub/sub on a `duplicate()` connection, and subscribe again whenever that connection comes back: after a Redis restart in Bun 1.4.5 the subscriber reconnected with no subscription ✅[^redis] ✅[^lab]. Call `unsubscribe()` before subscribing again: a second `subscribe()` alone ran the handler twice for each of the two messages published after a restart ✅[^lab-t200] (t200-redis:33–37).
 **Use this when:** wiring `Bun.s3`/`S3Client` to MinIO or another S3-compatible (Amazon Simple Storage Service API) store, or `Bun.redis`/`RedisClient` to Redis or Valkey for caching and pub/sub, and checking that both survive misconfiguration and restarts.
 **Not this doc:** every lab case and the restart sequence → `bun/system-apis/s3-and-redis-deep-dive.md`; one-line catalog rows (multipart, `list`, auto-pipelining, run against versitygw and Redis 7.4) → `bun/system-apis/builtin-utilities-reference.md`.
 
@@ -54,9 +54,9 @@ write(key, 12 MiB) → ETag "d0d5…";  writer() of 12 MiB    → ETag "45be…-
    const sub = await redis.duplicate();
    const listen = () => sub.subscribe("news", (message, channel) => handle(channel, message));
    await listen();
-   sub.onconnect = () => { listen().catch(console.error); };
+   sub.onconnect = () => { sub.unsubscribe("news").then(listen).catch(console.error); };
    ```
-   A subscribed connection refuses other commands ✅[^redis] ✅[^lab], and a restart left the subscriber connected but unsubscribed ✅[^lab]. Whether this `onconnect` re-subscribe restores delivery was not run (analysis, ours) ⚠️ unverified. Messages published while it was away are lost ✅[^pubsub].
+   A subscribed connection refuses other commands ✅[^redis] ✅[^lab], and a restart left the subscriber connected but unsubscribed ✅[^lab]. Re-subscribing in `onconnect` restored delivery after a `docker restart` of Redis 8.12.0: `PUBSUB NUMSUB news` read 1 and `publish` reached the subscriber ✅[^lab-t200] (t200-redis:33–37, t200-host:3–9). With `listen()` alone in `onconnect`, the handler ran twice for each of the two messages published after the restart while `publish` counted one receiver; with `unsubscribe()` first, as above, it ran once per message ✅[^lab-t200] (t200-redis:34–37, t200-redis:41–44). Corrected on 2026-12-04: the `onconnect` line read `sub.onconnect = () => { listen().catch(console.error); };`, and this paragraph said "Whether this `onconnect` re-subscribe restores delivery was not run (analysis, ours)", marked unverified. Messages published while it was away are lost ✅[^pubsub].
 9. **Choose the failure behaviour:** keep `autoReconnect` (default `true`) and the offline queue for caches; set `enableOfflineQueue: false` to fail fast instead of waiting; lower `connectionTimeout` (default 10000 ms) and `maxRetries` (default 20) where a request has a deadline ✅[^redis] ✅[^lab].
 
 ## Verify
@@ -71,7 +71,7 @@ write(key, 12 MiB) → ETag "d0d5…";  writer() of 12 MiB    → ETag "45be…-
 | Redis reachable | `await redis.send("PING", [])` | `"PONG"` |
 | Protocol | `(await redis.send("HELLO", [])).proto` | `3` |
 | Pub/sub | `await redis.publish("news", "x")` | `1` per subscribed connection |
-| After a Redis restart | `await redis.send("PUBSUB", ["NUMSUB", "news"])` | Without step 8 it was `["news",0]`; with step 8 it should read `["news",1]` (not run) ⚠️ unverified |
+| After a Redis restart | `await redis.send("PUBSUB", ["NUMSUB", "news"])` | Without step 8 it was `["news",0]`; with step 8, `["news",1]` ✅[^lab-t200] (t200-redis:33, t200-host:3–9). Also count handler calls per `publish`: one with step 8 as written, two with the old `listen()`-only line ✅[^lab-t200] (t200-redis:34–37). Corrected on 2026-12-04: the step-8 part read "it should read `["news",1]` (not run)", marked unverified |
 
 ## Troubleshooting
 | Symptom | Cause | Fix |
@@ -86,7 +86,7 @@ write(key, 12 MiB) → ETag "d0d5…";  writer() of 12 MiB    → ETag "45be…-
 | `AccessDenied` "Access Denied." | The identity may read but not write or delete ✅[^lab-s3] (srv:104–105) | Grant write rights |
 | `NoSuchKey` / `NoSuchBucket` | Missing object or bucket; `exists()` returns `false` instead ✅[^lab-s3] (srv:85–90, srv:106–108) | Check the key, or call `exists()` first |
 | `InvalidBucketName` | Name shorter than 3 characters (`b1`) ✅[^aws-bucket] ✅[^lab-s3] (b1:4–5) | Use 3–63 characters |
-| `InvalidRange` from `slice()` | Negative start: Bun cannot count from the end ✅[^lab-s3] (srv:13, srv:123) | `stat()` first, then positive offsets |
+| `InvalidRange` from `slice()` | Negative start: Bun cannot count from the end ✅[^lab-s3] (srv:13, srv:123) | `stat()` first, then positive offsets: `slice(size - 4)` returned the last 4 bytes ✅[^lab-t200] (t200-b2:6–8) |
 | `RangeError` `ERR_OUT_OF_RANGE` "partSize" | `partSize` below 5 MiB or above 5120 MiB ✅[^bun-types] ✅[^lab-s3] (srv:52) | Stay in range |
 | `S3Error` `TLSHandshakeFailed` | Endpoint written without `http://` ✅[^lab-s3] (srv:80) | Write the scheme |
 | `fetch("s3://…")` resolves with status `404` | `fetch` does not reject on a missing key ✅[^lab-s3] (srv:69) | Check `response.ok` |
@@ -94,6 +94,7 @@ write(key, 12 MiB) → ETag "d0d5…";  writer() of 12 MiB    → ETag "45be…-
 | `TypeError` "method must be GET, PUT, DELETE or HEAD" | Unsupported presign method in 1.4.5 ✅[^lab] | Use one of those four |
 | `ERR_REDIS_INVALID_STATE … subscriber mode` | A command on the subscribed connection ✅[^redis] ✅[^lab] | Use `duplicate()` for commands |
 | Subscriber silent after a Redis restart | Subscription not restored ✅[^lab] | Re-subscribe in `sub.onconnect` (step 8) |
+| Each message handled twice after a Redis restart | `onconnect` called `subscribe()` again without `unsubscribe()` first; the server had one subscriber ✅[^lab-t200] (t200-redis:33–36, t200-host:3–9) | `unsubscribe()` the channel, then subscribe (step 8) |
 | `ERR_REDIS_CONNECTION_CLOSED` "Connection has failed" | `autoReconnect: false` after a drop ✅[^lab] | Call `connect()` |
 | "Max reconnection attempts reached" | `maxRetries` used up ✅[^redis] ✅[^lab] | Raise `maxRetries` or fix the server |
 | "Connection is closed and offline queue is disabled" | `enableOfflineQueue: false` while disconnected ✅[^redis] ✅[^lab] | Retry later or enable the queue |
@@ -106,15 +107,16 @@ write(key, 12 MiB) → ETag "d0d5…";  writer() of 12 MiB    → ETag "45be…-
 - Serve private objects with `new Response(s3file)` or `presign()` instead of streaming them through the app.
 - Upload large data with `writer()`; in Bun 1.4.5 `write()` of an in-memory buffer (`Uint8Array`, `Blob`) sent one `PUT` at 12 MiB, while a `Bun.file` or `ReadableStream` source went up in parts (Step 3). Corrected on 2026-12-04: this read "`write()` sends one `PUT` whatever the size".
 - Treat an `UnknownError` from `exists()`, `stat()` or `size()` as an access or connection failure, not as a missing object. [rule-candidate]
-- Run Redis pub/sub on a `duplicate()` connection and subscribe again whenever it reconnects. [rule-candidate]
+- Run Redis pub/sub on a `duplicate()` connection and, whenever it reconnects, unsubscribe and subscribe again (Step 8). [rule-candidate] Corrected on 2026-12-04: this read "…and subscribe again whenever it reconnects"; a second `subscribe()` alone doubled both deliveries after a restart in the Bun 1.4.5 lab.
 - Use Redis Streams, not pub/sub, when a missed message matters.
 
 ## Verification status
-- Verified: 95 claims (✅) · Unverified: 2 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 102 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/bun/s3-redis-2026-12-04/` ([README](../../../research/bun/s3-redis-2026-12-04/README.md)) — lab of 2026-12-04 on Windows 11 Pro 10.0.26300 x64 with Docker engine 29.9.2: Bun 1.4.5 (`oven/bun:1.4.5`) and Redis 8.12.0 (`redis:8`, `sha256:56a17377…`) on network `d2-net`; outputs `out-s3-offline.txt`, `out-s3-env.txt`, `out-redis.txt`, `out-redis-host.txt`, `out-redis-server.txt`. No S3 server ran in that run: the MinIO image could not be pulled. [^lab]
 - `research/bun/s3-redis-2026-12-04/s3-server/` ([README](../../../research/bun/s3-redis-2026-12-04/README.md#seaweedfs-run-s3-server-2026-12-04)) — lab of 2026-12-04, same machine: Bun 1.4.5 against SeaweedFS 4.56 (`chrislusf/seaweedfs:4.56`, `sha256:01e431db…`, `weed mini`); `srv:N` is line N of `out-s3-server.txt`, `curl:N` of `out-s3-presign-curl.txt`, `b1:N` of `out-attempt1-bucket-b1.txt`. [^lab-s3]
+- `research/bun/s3-redis-2026-12-04/t200-rerun/` ([README](../../../research/bun/s3-redis-2026-12-04/t200-rerun/README.md)) — T-200 re-run of 2026-12-04, same machine and image digests: Bun 1.4.5 against Redis 8.12.0 and SeaweedFS 4.56 on network `t200-l12-net`; `t200-redis:N` is line N of `out/b1-redis.txt`, `t200-host:N` of `out/b1-host.txt`, `t200-b2:N` of `out/b2-s3.txt`. [^lab-t200]
 - `bun/system-apis/s3-and-redis-deep-dive.md` — the deep dive this doc was synthesized from (not a source of facts).
 - [S3](https://bun.com/docs/runtime/s3) — Bun documentation (Oven), living. Rank 1. Backs: Summary, Goal, Steps 1–5, Troubleshooting. [^s3]
 - [Redis](https://bun.com/docs/runtime/redis) — Bun documentation (Oven), living. Rank 1. Backs: Summary, Goal, Steps 6–9, Troubleshooting. [^redis]

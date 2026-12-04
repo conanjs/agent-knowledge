@@ -1,0 +1,23 @@
+psycopg 3.2.6 impl c libpq 190000
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+synchronous_commit=on
+fsync=on
+wal_sync_method=fdatasync
+commit_delay=0
+shared_buffers=128MB
+wal_level=replica
+max_wal_size=1GB
+N=10000 rounds=3 order per round: a, b, c
+round 1 mode a: 31.025 s  syncs=10000 command_ok=10000 errors=0 other=0 rows(count,min,max)=(10000, 1, 10000)
+round 1 mode b: 0.163 s  syncs=1 command_ok=10000 errors=0 other=0 rows(count,min,max)=(10000, 1, 10000)
+round 1 mode c: 0.486 s  syncs=10001 command_ok=10002 errors=0 other=0 rows(count,min,max)=(10000, 1, 10000)
+round 2 mode a: 8.136 s  syncs=10000 command_ok=10000 errors=0 other=0 rows(count,min,max)=(10000, 1, 10000)
+round 2 mode b: 0.166 s  syncs=1 command_ok=10000 errors=0 other=0 rows(count,min,max)=(10000, 1, 10000)
+round 2 mode c: 0.485 s  syncs=10001 command_ok=10002 errors=0 other=0 rows(count,min,max)=(10000, 1, 10000)
+round 3 mode a: 7.895 s  syncs=10000 command_ok=10000 errors=0 other=0 rows(count,min,max)=(10000, 1, 10000)
+round 3 mode b: 0.169 s  syncs=1 command_ok=10000 errors=0 other=0 rows(count,min,max)=(10000, 1, 10000)
+round 3 mode c: 0.500 s  syncs=10001 command_ok=10002 errors=0 other=0 rows(count,min,max)=(10000, 1, 10000)
+--- summary (seconds)
+mode a per-stmt-sync  runs=31.025, 8.136, 7.895  min=7.895 median=8.136 max=31.025
+mode b one-sync       runs=0.163, 0.166, 0.169  min=0.163 median=0.166 max=0.169
+mode c control        runs=0.486, 0.485, 0.500  min=0.485 median=0.486 max=0.500

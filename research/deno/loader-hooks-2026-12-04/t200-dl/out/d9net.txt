@@ -1,0 +1,50 @@
+## D9 step 1, WITH network: deno install in d9run/ (copy of ../c4b), DENO_DIR on volume t200-deno-d9-denodir
+$ cat d9run/deno.json
+{
+  "imports": {
+    "lodash-es": "npm:lodash-es@4"
+  }
+}
+[exit 0]
+
+$ docker run --rm --name t200-deno-d9net -e NO_COLOR=1 -v t200-deno-d9-denodir:/deno-dir -v D:/Company/ak-wt/t200-deno/research/deno/loader-hooks-2026-12-04/t200-dl:/w -w /w/d9run denoland/deno:alpine-2.9.8 install -L info
+Download https://registry.npmjs.org/lodash-es
+Download https://registry.npmjs.org/lodash-es/-/lodash-es-4.18.1.tgz
+
+Dependencies:
++ npm:lodash-es 4.18.1
+
+[exit 0]
+
+$ cat d9run/deno.lock
+{
+  "version": "5",
+  "specifiers": {
+    "npm:lodash-es@4": "4.18.1"
+  },
+  "npm": {
+    "lodash-es@4.18.1": {
+      "integrity": "sha512-J8xewKD/Gk22OZbhpOVSwcs60zhd95ESDwezOFuA3/099925PdHJ7OFHNTGtajL3AlZkykD32HykiMo+BIBI8A=="
+    }
+  },
+  "workspace": {
+    "dependencies": [
+      "npm:lodash-es@4"
+    ]
+  }
+}
+[exit 0]
+
+$ docker run --rm --name t200-deno-d9net --network none -v t200-deno-d9-denodir:/deno-dir --entrypoint sh denoland/deno:alpine-2.9.8 -c find /deno-dir -path "*npm*" -maxdepth 4 | sort; echo; du -sb /deno-dir/npm/registry.npmjs.org/lodash-es/*/ 2>/dev/null; ls /deno-dir/npm/registry.npmjs.org/lodash-es/; grep -o "\"version\": *\"[^\"]*\"" /deno-dir/npm/registry.npmjs.org/lodash-es/*/package.json
+/deno-dir/npm
+/deno-dir/npm/registry.npmjs.org
+/deno-dir/npm/registry.npmjs.org/lodash-es
+/deno-dir/npm/registry.npmjs.org/lodash-es/4.18.1
+/deno-dir/npm/registry.npmjs.org/lodash-es/registry.json
+
+655110	/deno-dir/npm/registry.npmjs.org/lodash-es/4.18.1/
+4.18.1
+registry.json
+"version": "4.18.1"
+[exit 0]
+

@@ -1,0 +1,13 @@
+## D1: Alpine release and /bin/deno size inside denoland/deno:alpine-2.9.8
+$ docker run --rm --name t200-l5-d1 --network none --entrypoint sh denoland/deno:alpine-2.9.8 -c cat /etc/alpine-release; uname -m; stat -c "%s bytes, %F, %n" /bin/deno; readlink -f /bin/deno; stat -L -c "%s bytes (followed), %n" /bin/deno; ls -l /bin/deno; deno --version
+3.24.2
+x86_64
+96086065 bytes, regular file, /bin/deno
+/bin/deno
+96086065 bytes (followed), /bin/deno
+-rwxr-xr-x    1 root     root      96086065 Oct 21 15:35 /bin/deno
+deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+v8 15.0.245.2-rusty
+typescript 6.0.3
+[exit 0]
+

@@ -1,0 +1,30 @@
+# Kubernetes docs "Virtual IPs and Service Proxies" (https://kubernetes.io/docs/reference/networking/virtual-ips/), read as source from kubernetes/website at main commit d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f
+# Read on 2026-12-04 (Windows 11, Git Bash) from the files named below; line numbers are the source file's own.
+
+== https://github.com/kubernetes/website/blob/d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f/content/en/docs/reference/networking/virtual-ips.md#L95-L101
+   95  
+   96  _This proxy mode is only available on Linux nodes._
+   97  
+   98  In this mode, kube-proxy configures packet forwarding rules using the
+   99  iptables API of the kernel netfilter subsystem. For each endpoint, it
+  100  installs iptables rules which, by default, select a backend Pod at
+  101  random.
+
+== https://github.com/kubernetes/website/blob/d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f/content/en/docs/reference/networking/virtual-ips.md#L117-L120
+  117  
+  118  When a client connects to the Service's virtual IP address the iptables rule kicks in.
+  119  A backend is chosen (either based on session affinity or randomly) and packets are
+  120  redirected to the backend without rewriting the client IP address.
+
+== https://github.com/kubernetes/website/blob/d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f/content/en/docs/reference/networking/virtual-ips.md#L400-L409
+  400  ## Session affinity
+  401  
+  402  In these proxy models, the traffic bound for the Service's IP:Port is
+  403  proxied to an appropriate backend without the clients knowing anything
+  404  about Kubernetes or Services or Pods.
+  405  
+  406  If you want to make sure that connections from a particular client
+  407  are passed to the same Pod each time, you can select the session affinity based
+  408  on the client's IP addresses by setting `.spec.sessionAffinity` to `ClientIP`
+  409  for a Service (the default is `None`).
+

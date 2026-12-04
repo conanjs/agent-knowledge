@@ -1,0 +1,30 @@
+Repository: https://github.com/dotnet/aspnetcore
+Ref: tag v10.0.12 (commit cb21a42eafcd44cc35fad48d99dc82ff7512ce2f)
+File: src/Middleware/CORS/src/Infrastructure/CorsEndpointConventionBuilderExtensions.cs (68 lines)
+URL: https://github.com/dotnet/aspnetcore/blob/v10.0.12/src/Middleware/CORS/src/Infrastructure/CorsEndpointConventionBuilderExtensions.cs
+Fetched from: https://raw.githubusercontent.com/dotnet/aspnetcore/v10.0.12/src/Middleware/CORS/src/Infrastructure/CorsEndpointConventionBuilderExtensions.cs
+Date read: 2026-12-04
+Backs: C10: RequireCors(Action<CorsPolicyBuilder>) builds the policy inside the call, before adding the convention
+Lines quoted: 47-67
+
+    47 |     /// <summary>
+    48 |     /// Adds the specified CORS policy to the endpoint(s).
+    49 |     /// </summary>
+    50 |     /// <param name="builder">The endpoint convention builder.</param>
+    51 |     /// <param name="configurePolicy">A delegate which can use a policy builder to build a policy.</param>
+    52 |     /// <returns>The original convention builder parameter.</returns>
+    53 |     public static TBuilder RequireCors<TBuilder>(this TBuilder builder, Action<CorsPolicyBuilder> configurePolicy) where TBuilder : IEndpointConventionBuilder
+    54 |     {
+    55 |         ArgumentNullException.ThrowIfNull(builder);
+    56 |         ArgumentNullException.ThrowIfNull(configurePolicy);
+    57 | 
+    58 |         var policyBuilder = new CorsPolicyBuilder();
+    59 |         configurePolicy(policyBuilder);
+    60 |         var policy = policyBuilder.Build();
+    61 | 
+    62 |         builder.Add(endpointBuilder =>
+    63 |         {
+    64 |             endpointBuilder.Metadata.Add(new CorsPolicyMetadata(policy));
+    65 |         });
+    66 |         return builder;
+    67 |     }

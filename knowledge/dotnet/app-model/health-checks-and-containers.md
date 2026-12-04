@@ -59,7 +59,7 @@ ranked-sources: true
    builder.Services.Configure<HealthCheckPublisherOptions>(o => o.Predicate = r => r.Tags.Contains("ready"));
    builder.Services.AddSingleton<IHealthCheckPublisher, MyPublisher>();
    ```
-6. **Point the orchestrator at the endpoints**, for example a Kubernetes `readinessProbe` with `httpGet.path: /healthz/ready` ✅[^hc] and a `livenessProbe` on `/healthz/live` ⚠️ unverified (the liveness probe YAML (YAML Ain't Markup Language) shape is from the Kubernetes docs, not opened).
+6. **Point the orchestrator at the endpoints**, for example a Kubernetes `readinessProbe` with `httpGet.path: /healthz/ready` ✅[^hc] and a `livenessProbe` with `httpGet.path: /healthz/live` ✅[^k8stask]. The Kubernetes docs' liveness HTTP example uses `livenessProbe.httpGet` with `path` and `port`, and HTTP readiness probes take the same fields as liveness probes ✅[^k8stask]. (Settled on 2026-12-04 by T-201 from the Kubernetes docs source, excerpts `research/_audit/t201-sources-2026-12-04/dotnet/k8s-02-probes-task.txt` and `k8s-03-http-liveness-example.txt`: this read "and a `livenessProbe` on `/healthz/live`", marked unverified ("the liveness probe YAML (YAML Ain't Markup Language) shape is from the Kubernetes docs, not opened").)
 7. **Set the image properties** in the project file only where the defaults do not fit ✅[^config]:
    ```xml
    <PropertyGroup>
@@ -95,7 +95,7 @@ ranked-sources: true
 | Symptom | Cause | Fix |
 |---|---|---|
 | A degraded instance still gets traffic | `Degraded` maps to 200 by default ✅[^hc] ✅[^lab] | Remap it in `ResultStatusCodes` (Step 3) |
-| A database outage restarts every pod | Dependency checks in the liveness endpoint ✅[^hc] (restart effect ⚠️ unverified, analysis, ours) | Liveness: `Predicate = _ => false` |
+| A database outage restarts every pod | Dependency checks in the liveness endpoint ✅[^hc]: every pod's liveness probe then fails together, and on a liveness failure the kubelet kills the container, which the Pod's `restartPolicy` then restarts; the Kubernetes docs warn that a wrong liveness probe can cascade into restarts and lost requests ✅[^k8sprobes]. (Settled on 2026-12-04 by T-201; this read "(restart effect, analysis, ours)", marked unverified.) | Liveness: `Predicate = _ => false`; the Kubernetes docs' pattern for back-end dependencies is a liveness probe that passes when the app itself is healthy and a readiness probe that also checks the back-ends ✅[^k8sprobes] |
 | Probe hangs or times out at the orchestrator | A check waits on a dependency with no timeout ✅[^lab] | Register the check with `timeout:`; it then reports the failure status ✅[^lab] |
 | `failureStatus: Degraded` has no effect | The check returns `HealthCheckResult.Unhealthy()` explicitly ✅[^hc] ✅[^lab] | Return `context.Registration.FailureStatus` |
 | Database load from probes | Each probe runs every check again ✅[^hc] ✅[^lab] | Connect only, or cache the result in your check; the docs advise a quick query such as `SELECT 1` ✅[^hc] |
@@ -119,7 +119,7 @@ ranked-sources: true
 - SDK container publishing needs the base image registry at build time; plan a mirror for offline build agents.
 
 ## Verification status
-- Verified: 63 claims (✅) · Unverified: 2 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 67 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/dotnet/health-checks-2026-12-04/` ([README](../../../research/dotnet/health-checks-2026-12-04/README.md)) — lab of 2026-12-04, Windows 11 Pro 10.0.26300 x64, .NET SDK 10.0.401, runtime 10.0.12, offline; project `HcLab` and `run-windows.ps1`; outputs `out-web.txt`, `out-options.txt`, `out-publisher-*.txt`, `out-container-config.txt`, `out-publish-container.txt`. [^lab]
@@ -129,6 +129,8 @@ ranked-sources: true
 - [.NET SDK container creation overview](https://learn.microsoft.com/en-us/dotnet/core/containers/overview) — Microsoft, 2025-01-07. Rank 1. Backs: Goal & prerequisites. [^overview]
 - [Containerize a .NET app reference](https://learn.microsoft.com/en-us/dotnet/core/containers/publish-configuration) — Microsoft, 2026-08-04. Rank 1. Backs: Summary, Step 7, Troubleshooting, Rollback. [^config]
 - [Containerize an app with dotnet publish](https://learn.microsoft.com/en-us/dotnet/core/containers/sdk-publish) — Microsoft, 2026-05-27. Rank 1. Backs: Goal & prerequisites, Step 8, Verify 4, Troubleshooting, Rollback. [^sdkpublish]
+- [Liveness, Readiness, and Startup Probes (kubernetes/website source)](https://github.com/kubernetes/website/blob/d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f/content/en/docs/concepts/workloads/pods/probes.md) — Kubernetes project, living (commit d1d4cc6 of 2026-12-04, opened 2026-12-04). Rank 1. Backs: Troubleshooting (a failing liveness probe: the kubelet kills the container, subject to the restart policy, lines 49–50 and 194–197; the cascading-failure caution, lines 55–66; liveness versus readiness with back-end dependencies, lines 138–142); excerpt `research/_audit/t201-sources-2026-12-04/dotnet/k8s-01-probes-concept.txt`. [^k8sprobes]
+- [Configure Liveness, Readiness and Startup Probes (kubernetes/website source)](https://github.com/kubernetes/website/blob/d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f/content/en/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes.md) — Kubernetes project, living (commit d1d4cc6 of 2026-12-04, opened 2026-12-04). Rank 1. Backs: Step 6 (the liveness HTTP probe, lines 110–125, with the example `pods/probe/http-liveness.yaml` lines 13–16; HTTP readiness configuration identical to liveness, lines 374–375); excerpts `research/_audit/t201-sources-2026-12-04/dotnet/k8s-02-probes-task.txt`, `k8s-03-http-liveness-example.txt`. [^k8stask]
 
 ## Related
 - `dotnet/app-model/health-checks-deep-dive.md` — every lab case, the base-image matrix and the offline publish trace.

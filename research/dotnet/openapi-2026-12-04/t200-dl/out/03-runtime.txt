@@ -1,0 +1,74 @@
+OapiLab processes before: 0
+== ASPNETCORE_ENVIRONMENT=Development, http://127.0.0.1:57097
+GET /typed -> 200
+GET /openapi/v1.json -> 200 (body: out\03-dev-openapi-v1.json)
+process 21012 stopped: HasExited=True
+openapi field: 3.1.1
+info: {"title":"OapiLab | v1","version":"1.0.0"}
+paths in the document: /anon [get]; /poco [get]; /poco-async [get]; /text [get]; /typed [get]; /union/{id} [get]; /iresult [get]; /iresult-produces [get]; /todos [post]; /search [get]
+-- responses of GET /iresult
+{
+  "200": {
+    "description": "OK"
+  }
+}
+-- responses of GET /typed
+{
+  "200": {
+    "description": "OK",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/Todo"
+        }
+      }
+    }
+  }
+}
+-- responses of GET /union/{id}
+{
+  "200": {
+    "description": "OK",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/Todo"
+        }
+      }
+    }
+  },
+  "404": {
+    "description": "Not Found"
+  }
+}
+-- responses of GET /iresult-produces
+{
+  "200": {
+    "description": "OK",
+    "content": {
+      "application/json": {
+        "schema": {
+          "$ref": "#/components/schemas/Todo"
+        }
+      }
+    }
+  },
+  "404": {
+    "description": "Not Found"
+  },
+  "500": {
+    "description": "Internal Server Error",
+    "content": {
+      "application/problem+json": {
+        "schema": {
+          "$ref": "#/components/schemas/ProblemDetails"
+        }
+      }
+    }
+  }
+}
+== ASPNETCORE_ENVIRONMENT=Production, http://127.0.0.1:57103
+GET /typed -> 200
+GET /openapi/v1.json -> 404 (body: out\04-prod-openapi-v1.body.txt, 0 bytes)
+process 21408 stopped: HasExited=True
+OapiLab processes after: 0

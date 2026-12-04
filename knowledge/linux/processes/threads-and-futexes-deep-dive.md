@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: linux/processes
 status: draft
-applies-to: ["Linux man-pages 6.19 (futex(2), FUTEX_WAIT(2const), FUTEX_WAKE(2const), clone(2), pthreads(7), get_robust_list(2))", "glibc 2.39 (NPTL 2.39) source", "lab: Linux 6.18.58.1-microsoft-standard-WSL2 x86-64, Ubuntu 24.04.5, glibc 2.39, Python 3.12.3"]
+applies-to: ["Linux man-pages 6.19 (futex(2), FUTEX_WAIT(2const), FUTEX_WAKE(2const), clone(2), pthreads(7), get_robust_list(2))", "glibc 2.39 (NPTL 2.39) source", "Linux v6.18 source (futex keys) and CPython 3.12.3 source (lock acquire), read 2026-12-04", "lab: Linux 6.18.58.1-microsoft-standard-WSL2 x86-64, Ubuntu 24.04.5, glibc 2.39, Python 3.12.3"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
 synthesized-into:
@@ -58,7 +58,7 @@ Each waiter is inside system call 202 with the mutex's address as `uaddr`, opera
 2. **The kernel** places a `CLONE_THREAD` child in the caller's thread group. Since Linux 2.5.35 `CLONE_THREAD` requires `CLONE_SIGHAND`, and since 2.6.0 `CLONE_SIGHAND` requires `CLONE_VM`, so a thread always shares the address space and the signal handlers ✅[^clone].
 3. **The new thread** gets its own TID; `getpid(2)` in any thread returns the shared TGID; `getppid(2)` is the same for all threads ✅[^clone].
 4. **At thread exit**, a `CLONE_THREAD` thread sends no `SIGCHLD` and cannot be waited for with `wait(2)`; the parent gets the signal only after every thread of the group has ended ✅[^clone].
-5. **`CLONE_CHILD_CLEARTID`** makes the kernel zero the child's TID at a given address when the child exits and wake the futex at that address; clone(2) says threading libraries use it ✅[^clone]. That a thread joiner waits on exactly this word is ⚠️ unverified (analysis, ours; not in the cited pages).
+5. **`CLONE_CHILD_CLEARTID`** makes the kernel zero the child's TID at a given address when the child exits and wake the futex at that address; clone(2) says threading libraries use it ✅[^clone]. glibc 2.39's `pthread_join` waits on exactly this word: `create_thread` passes `CLONE_CHILD_CLEARTID` with the new thread's `pd->tid` as the child TID address, and the joiner loops on a futex wait on `pd->tid` while it is not 0, with the shared (not private) flag because kernels up to 3.16.3 woke that word with a shared wake ✅[^glibc-join]. (Updated on 2026-12-04, T-201: "That a thread joiner waits on exactly this word" was marked unverified, "analysis, ours; not in the cited pages"; glibc's join source settles it.)
 6. **`execve` in any thread** ends every other thread and runs the new program in the thread-group leader ✅[^clone].
 
 ### 3.2 The `futex` system call: compare, then block
@@ -101,7 +101,7 @@ The diagram leaves out one shortcut: if the word already reads 2 when the slow p
 
 ### 3.4 Timed and condition-style waits use `FUTEX_WAIT_BITSET`
 
-glibc's general waiting helper `__futex_abstimed_wait_common` builds its operation as `FUTEX_WAIT_BITSET`, plus `FUTEX_CLOCK_REALTIME` when the caller's clock is `CLOCK_REALTIME`, plus the private flag ✅[^glibc-futex]. In the lab, two threads blocked in CPython 3.12.3's `threading.Lock.acquire()` showed operation `0x189` and expected value 0 ✅[^lab]. `0x189` decodes as `FUTEX_WAIT_BITSET` (9) | `FUTEX_PRIVATE_FLAG` (0x80) | `FUTEX_CLOCK_REALTIME` (0x100) ✅[^uapi-futex] (updated on 2026-12-04: was unverified, "constant values not in the source set"), which fits that helper called with `CLOCK_REALTIME`; which glibc function CPython calls to get there is ⚠️ unverified (CPython source not read).
+glibc's general waiting helper `__futex_abstimed_wait_common` builds its operation as `FUTEX_WAIT_BITSET`, plus `FUTEX_CLOCK_REALTIME` when the caller's clock is `CLOCK_REALTIME`, plus the private flag ✅[^glibc-futex]. In the lab, two threads blocked in CPython 3.12.3's `threading.Lock.acquire()` showed operation `0x189` and expected value 0 ✅[^lab]. `0x189` decodes as `FUTEX_WAIT_BITSET` (9) | `FUTEX_PRIVATE_FLAG` (0x80) | `FUTEX_CLOCK_REALTIME` (0x100) ✅[^uapi-futex] (updated on 2026-12-04: was unverified, "constant values not in the source set"), which fits that helper called with `CLOCK_REALTIME`. CPython 3.12.3 gets there through a POSIX semaphore: `Lock.acquire()` without a timeout calls `PyThread_acquire_lock_timed` with a negative timeout, which, in a build that uses semaphores, calls `sem_wait` on a lock made with `sem_init(lock, 0, 1)` ✅[^cpy-lock]; glibc's `sem_wait` hands `CLOCK_REALTIME` and no deadline to its slow path, which waits for the value 0 through the helper above, with the private flag because the semaphore is not process-shared ✅[^glibc-sem]. That chain gives the lab's `0x189` and expected value 0 ✅[^lab]; Ubuntu's `pyconfig.h`, which decides whether the build uses semaphores, was not read. (Updated on 2026-12-04, T-201: "which glibc function CPython calls to get there" was marked unverified, "CPython source not read".)
 
 ### 3.5 Robust futexes: what happens when the owner dies
 
@@ -172,12 +172,25 @@ E4 word after parent lock == parent tid: True
 
 Both threads checked, the main thread and one new thread started by Python, already had a registered robust list head of 24 bytes, a different one per thread ✅[^lab], as §3.5 step 1 predicts. (Corrected on 2026-12-04: this read "Every thread, including one started by Python"; the lab checked these two threads only.) A child process locked a process-shared robust mutex and exited without unlocking while no other task waited on it; the word then read exactly `0x40000000`: the owner-died bit set **and the TID bits cleared** ✅[^lab]. The parent's next lock returned `EOWNERDEAD` and stored the parent's TID ✅[^lab].
 
+**With a blocked waiter (T-200 re-run, 2026-12-04, same kernel, glibc and Python; `t200-rerun/x1_robust_waiter.py`).** A forked child locked a fresh robust, process-shared mutex and kept it; a parent thread then blocked on it; then the child exited ✅[^t200-x1]:
+
+```
+X1a waiter 30 /proc syscall (nr uaddr op val): 202 0x77516d87a000 0x0 0x8000001d
+X1a word while the waiter is blocked: 0x8000001d tid_bits=29 WAITERS=True OWNER_DIED=False
+X1a waiter pthread_mutex_lock rc: 130 (EOWNERDEAD)
+X1a word as the waiter sees it after its lock returned: 0x8000001e tid_bits=30 WAITERS=True OWNER_DIED=False
+X1b word as the kernel left it, read by the woken waiter: 0xc0000000 tid_bits=0 WAITERS=True OWNER_DIED=True
+```
+
+- **X1a, waiter in `pthread_mutex_lock`:** while the waiter slept, the word read `0x8000001d`, the owner's TID 29 with `FUTEX_WAITERS` (`0x80000000`) added, and the waiter sat in a futex wait on that value with operation `0x0`, `FUTEX_WAIT` without the private flag, as a process-shared mutex needs (§6.2) ✅[^t200-x1] ✅[^uapi-futex]. When the child exited, the waiter's call returned 130 (`EOWNERDEAD`); the word then held the waiter's TID 30 with `FUTEX_WAITERS` still set and no owner-died bit, and `pthread_mutex_consistent` and `pthread_mutex_unlock` returned 0, leaving the word 0 ✅[^t200-x1].
+- **X1b, raw waiter:** to see the word before glibc rewrites it, a parent thread set `FUTEX_WAITERS` by hand and slept in a raw shared `FUTEX_WAIT` instead. The child's exit woke it (the wait returned 0), and the word read `0xc0000000`: owner-died and waiters bits, TID bits 0. The parent's next `pthread_mutex_lock` returned 130 again ✅[^t200-x1].
+
 ### 4.6 Not run
 
 | Planned step | Why not run |
 |---|---|
 | `perf stat -e 'syscalls:sys_enter_futex'` and `perf trace -s` to count futex calls with 1 and 4 threads | `/usr/bin/perf` is Ubuntu's wrapper and found no perf for kernel 6.18.58.1; the installed 6.8 perf binary reported "unknown tracepoint" and "Unable to find debugfs/tracefs" (tracefs is not mounted for the user, `perf_event_paranoid` is 2). Mounting tracefs or lowering the setting was out of scope ✅[^lab] |
-| `strace -f -c` with 1 and 8 contended threads, and a C program | No `strace` or `gcc` in the distribution; installing was out of scope ⚠️ unverified (no committed output shows the check; `run-all.sh` and `smoke.sh` do not test for either tool) |
+| `strace -f -c` with 1 and 8 contended threads, and a C program | No `strace` or `gcc` in the distribution; installing was out of scope ✅[^t200-x2] (updated on 2026-12-04, T-200: this was marked unverified, "no committed output shows the check; `run-all.sh` and `smoke.sh` do not test for either tool"; the T-200 re-run on the same distribution found `command -v` exiting 127 for both and `dpkg-query` finding neither package) |
 
 So the lab shows **where** a waiter sleeps and what the lock word holds, but not a count of futex calls per run. "No futex call on an uncontended lock" rests on the glibc source and futex(2) (§3.3), not on a lab count.
 
@@ -205,11 +218,11 @@ An uncontended default glibc mutex never enters the kernel (§3.3), so futex cal
 
 ### 6.2 The private flag must match on both sides
 
-In the lab, a wake **without** the private flag did not wake a waiter that used it (A5), and a private wake from another process did not wake a shared waiter (A6) ✅[^lab]. futex(2) only says the flag marks the futex as process-private so the kernel can optimize ✅[^futex2]; the reading that private and shared operations look up different keys, so mixing them never matches, is ⚠️ unverified (analysis, ours; kernel source not in the source set). Practical rule: a futex in shared memory used across processes must not use the private flag on either side.
+In the lab, a wake **without** the private flag did not wake a waiter that used it (A5), and a private wake from another process did not wake a shared waiter (A6) ✅[^lab]. futex(2) only says the flag marks the futex as process-private so the kernel can optimize ✅[^futex2]. The kernel source shows why mixing never matches. An operation without `FUTEX_PRIVATE_FLAG` is marked shared, and `get_futex_key` builds a different key for each kind: a private operation keys on (the process's address space, the address); a shared one on private anonymous memory keys on the same pair plus a "shared" bit in the key's offset; a shared one on a `MAP_SHARED` mapping keys on the backing object (inode sequence number, page offset). `futex_match` needs every key field to be equal ✅[^kfutex]. A5's word was a `ctypes.c_int` object in the process's own private memory (the "shared bit" case; `futex_lab.py` line 80) and A6's was in a `MAP_SHARED` anonymous mapping (the backing-object case) ✅[^lab]. Source read: the v6.18 tag; the lab kernel was Microsoft's 6.18.58.1 WSL 2 build. (Updated on 2026-12-04, T-201: "the reading that private and shared operations look up different keys, so mixing them never matches" was marked unverified, "analysis, ours; kernel source not in the source set".) Practical rule: a futex in shared memory used across processes must not use the private flag on either side.
 
 ### 6.3 The robust "owner died" word is not "TID | bit"
 
-The kernel design note says the kernel *sets* `FUTEX_OWNER_DIED` in a held robust futex at exit ✅[^krobust]; in the lab the word became exactly `0x40000000`, so the dead owner's TID bits were cleared too ✅[^lab]. Code that recovers by reading the dead owner's TID from the word gets 0. Scope: one run on Linux 6.18.58.1, where a child process was the owner and no other task waited when it exited; the word with a blocked waiter (whether `FUTEX_WAITERS` stays set) was not run.
+The kernel design note says the kernel *sets* `FUTEX_OWNER_DIED` in a held robust futex at exit ✅[^krobust]; in the lab the word became exactly `0x40000000`, so the dead owner's TID bits were cleared too ✅[^lab]. With a waiter blocked when the owner died, the word the kernel left was `0xc0000000`: `FUTEX_OWNER_DIED` set, `FUTEX_WAITERS` kept, TID bits cleared ✅[^t200-x1]. Code that recovers by reading the dead owner's TID from the word gets 0 in both cases; a waiter that goes through `pthread_mutex_lock` sees neither value: right after its call returned `EOWNERDEAD`, the word already held the waiter's own TID with `FUTEX_WAITERS` (§4.5) ✅[^t200-x1]. Scope: Linux 6.18.58.1, a child process as the owner, one run each with no other task waiting, with one parent thread blocked in `pthread_mutex_lock`, and with one parent thread blocked in a raw shared `FUTEX_WAIT` on the word; several waiters and a thread (not process) owner were not run. (Updated on 2026-12-04, T-200: the scope note read "one run on Linux 6.18.58.1, where a child process was the owner and no other task waited when it exited; the word with a blocked waiter (whether `FUTEX_WAITERS` stays set) was not run".)
 
 ### 6.4 Woken does not mean "you have it"
 
@@ -217,7 +230,7 @@ The kernel design note says the kernel *sets* `FUTEX_OWNER_DIED` in a held robus
 
 ### 6.5 "PID" means two things in `/proc`
 
-`/proc/<pid>/status` of the leader shows `Pid` = `Tgid`; the per-thread `/proc/<pid>/task/<tid>/status` shows the TID in `Pid:` and the group's PID in `Tgid:` ✅[^lab]. Tools that print "PID" per thread (`top -H`, `ps -L`) print TIDs ⚠️ unverified (not checked in this lab).
+`/proc/<pid>/status` of the leader shows `Pid` = `Tgid`; the per-thread `/proc/<pid>/task/<tid>/status` shows the TID in `Pid:` and the group's PID in `Tgid:` ✅[^lab]. The thread views of the procps 4.0.4 tools differ: `top -H` prints each thread's TID in its `PID` column, while `ps -L` keeps the process ID (the TGID) in `PID` on every row and prints the TID in a separate `LWP` column ✅[^t200-x3]. (Corrected on 2026-12-04, T-200: this read "Tools that print "PID" per thread (`top -H`, `ps -L`) print TIDs", marked unverified, "not checked in this lab"; on a 2-thread Python process the re-run showed `ps -L` printing 34 under `PID` on both rows and the TIDs 34 and 36 under `LWP`, and `top -H` printing 34 and 36 under `PID`.)
 
 ### 6.6 Priority inversion is a separate feature
 
@@ -239,8 +252,15 @@ Plain futex locks do nothing about priority inversion; the PI (priority-inherita
 - [nptl/futex-internal.c at glibc-2.39](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=nptl/futex-internal.c;hb=refs/tags/glibc-2.39) — GNU C Library, 2024. Rank 1. Backs: `FUTEX_WAIT_BITSET` with `FUTEX_CLOCK_REALTIME` for `CLOCK_REALTIME` waits. [^glibc-futex]
 - [nptl/pthread_create.c at glibc-2.39](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=nptl/pthread_create.c;hb=refs/tags/glibc-2.39) — GNU C Library, 2024. Rank 1. Backs: `set_robust_list` in `start_thread`. [^glibc-create]
 - [sysdeps/nptl/dl-tls_init_tp.c at glibc-2.39](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=sysdeps/nptl/dl-tls_init_tp.c;hb=refs/tags/glibc-2.39) — GNU C Library, 2024. Rank 1. Backs: `set_robust_list` for the main thread in `__tls_init_tp`. [^glibc-tls]
+- [nptl/pthread_join_common.c at glibc-2.39 (bminor/glibc mirror)](https://github.com/bminor/glibc/blob/glibc-2.39/nptl/pthread_join_common.c) — GNU C Library, 2024, read 2026-12-04 from the GitHub mirror because sourceware.org served a bot challenge. Rank 1. Backs: §3.1 step 5: the join loop's shared futex wait on `pd->tid` (lines 94–103) and, in `nptl/pthread_create.c` at the same tag, `CLONE_CHILD_CLEARTID` with `.child_tid = &pd->tid` (lines 279–292). Excerpt: `research/_audit/t201-sources-2026-12-04/sys/linux-1-glibc-pthread-join.txt`. [^glibc-join]
+- [nptl/sem_waitcommon.c at glibc-2.39 (bminor/glibc mirror)](https://github.com/bminor/glibc/blob/glibc-2.39/nptl/sem_waitcommon.c) — GNU C Library, 2024, read 2026-12-04 from the GitHub mirror. Rank 1. Backs: §3.4: `do_futex_wait` waits for value 0 with the semaphore's private flag (lines 104–118); `nptl/sem_wait.c` passes `CLOCK_REALTIME` and no deadline (lines 41–43); `nptl/sem_init.c` sets the private flag for a non-shared semaphore (lines 58–59); `nptl/futex-internal.c` builds `FUTEX_WAIT_BITSET` plus the clock and private flags (lines 83–84). Excerpt: `research/_audit/t201-sources-2026-12-04/sys/linux-2-cpython-lock-acquire.txt`. [^glibc-sem]
+- [Python/thread_pthread.h at v3.12.3](https://github.com/python/cpython/blob/v3.12.3/Python/thread_pthread.h) — Python Software Foundation, 2024, read 2026-12-04. Rank 1. Backs: §3.4: `USE_SEMAPHORES` condition (lines 102–106), `sem_init(lock,0,1)` (line 392), `sem_wait` for a negative timeout (lines 489–491); `Modules/_threadmodule.c` at the same tag: `acquire()` without a timeout passes a negative value to `PyThread_acquire_lock_timed` (lines 96–100, 135–137). Excerpt: `research/_audit/t201-sources-2026-12-04/sys/linux-2-cpython-lock-acquire.txt`. [^cpy-lock]
+- [kernel/futex/core.c at v6.18](https://github.com/torvalds/linux/blob/v6.18/kernel/futex/core.c) — Linux kernel, 2025, read 2026-12-04. Rank 1. Backs: §6.2: `get_futex_key` keys (lines 521–546, 608–631, 712–728, 761–763); in `kernel/futex/futex.h`, no private flag means `FLAGS_SHARED` (lines 49–50) and `futex_match` compares every key field (lines 255–260); `include/linux/futex.h` key kinds (lines 14–30). Excerpt: `research/_audit/t201-sources-2026-12-04/sys/linux-3-kernel-futex-key.txt`. [^kfutex]
 - `research/linux/threads-and-futexes-2026-12-04/run-all.out.txt` — full lab run (sections A–E, perf attempts), produced by `run-all.sh` and `futex_lab.py` in the same folder; `uname -a` and versions at the top. [^lab]
 - `research/linux/threads-and-futexes-2026-12-04/smoke-futex.out.txt` — the 1-minute smoke run (section A only). [^smoke]
+- `research/linux/threads-and-futexes-2026-12-04/t200-rerun/run-all.out.txt` lines 35–67 — T-200 re-run of 2026-12-04 (same kernel, glibc 2.39, Python 3.12.3; `x1_robust_waiter.py`): X1a, a waiter blocked in `pthread_mutex_lock` when the owner died (syscall line 40, word while blocked 42, return code 46, word after the lock 47, `consistent`/`unlock` 49–52); X1b, a raw shared `FUTEX_WAIT` waiter (word as the kernel left it, line 61). [^t200-x1]
+- `research/linux/threads-and-futexes-2026-12-04/t200-rerun/run-all.out.txt` lines 69–74 — T-200 re-run: `command -v strace`, `command -v gcc` (exit 127 each) and `dpkg-query -W strace gcc` (no packages found). [^t200-x2]
+- `research/linux/threads-and-futexes-2026-12-04/t200-rerun/run-all.out.txt` lines 76–95 — T-200 re-run: `ps -L -o pid,lwp,comm`, `ps -L` and `top -H -b -n1` (procps 2:4.0.4-4ubuntu3.3, line 14) on a Python process with PID 34 and threads 34 and 36. [^t200-x3]
 
 ## Related
 - `linux/processes/threads-and-futexes.md` — the concept doc synthesized from this dive.

@@ -1,0 +1,23 @@
+Repository: https://github.com/moby/moby
+Ref: tag docker-v29.9.2 (tag object d7dfd6629b22aed77600050ab53695149b8c550d, commit 0367cbeb49b9d98cb0b4f51e95f7b54b4803e76c), the Docker Engine version of the T-202 run (29.9.2)
+File: daemon/monitor.go
+URL: https://github.com/moby/moby/blob/docker-v29.9.2/daemon/monitor.go
+Date read: 2026-12-04
+Backs: the daemon sets State.OOMKilled = true when the container runtime (libcontainerd) reports an OOM event for the container
+Lines quoted: 191-205
+
+   191 | 	case libcontainerdtypes.EventOOM:
+   192 | 		// StateOOM is Linux specific and should never be hit on Windows
+   193 | 		if runtime.GOOS == "windows" {
+   194 | 			return errors.New("received StateOOM from libcontainerd on Windows. This should never happen")
+   195 | 		}
+   196 | 
+   197 | 		c.Lock()
+   198 | 		defer c.Unlock()
+   199 | 		c.State.OOMKilled = true
+   200 | 		daemon.updateHealthMonitor(c)
+   201 | 		if err := c.CheckpointTo(context.TODO(), daemon.containersReplica); err != nil {
+   202 | 			return err
+   203 | 		}
+   204 | 
+   205 | 		daemon.LogContainerEvent(c, events.ActionOOM)

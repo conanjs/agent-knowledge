@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: postgresql
 status: draft
-applies-to: ["PostgreSQL 18.7 (postgres:18 image), 1,000,000 synthetic documents, measured 2026-12-04", "PostgreSQL 18 documentation: 8.14 JSON Types, 9.16 JSON Functions and Operators, 65.4 GIN Indexes (read 2026-12-04)"]
+applies-to: ["PostgreSQL 18.7 (postgres:18 image), 1,000,000 synthetic documents, measured 2026-12-04", "PostgreSQL 18 documentation: 8.14 JSON Types, 9.16 JSON Functions and Operators, 65.4 GIN Indexes (read 2026-12-04)", "doc source json.sgml at REL_18_7 (read 2026-12-04)"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
 synthesized-into:
@@ -70,7 +70,7 @@ The operator lists come from the GIN built-in operator class table ✅[^gin] and
 - `->` returns `jsonb`, `->>` returns `text`; both return NULL instead of failing when the structure does not match ✅[^func].
 - `@?` asks whether the path returns any item; `@@` returns a predicate's result, and NULL when the result is not a single boolean ✅[^func].
 - jsonpath runs in lax mode by default, adapting the data to the path; strict mode raises on structural errors ✅[^func].
-- `@?` and `@@` suppress missing-field, wrong-type, datetime and numeric errors; the functions `jsonb_path_exists` and `jsonb_path_match` do so only with `silent => true` ✅[^func]. Measured: the suppressed cases returned NULL, not false (`'{"a":1}' @? 'strict $.b'`, `'{"a":"x"}' @@ '$.a > 1'`), and `jsonb_path_exists('{"a":1}', 'strict $.b')` raised `JSON object does not contain key "b"` ✅[^lab]. A NULL makes `WHERE NOT (doc @? …)` drop that row too (analysis, ours, from SQL's three-valued logic) ⚠️ unverified.
+- `@?` and `@@` suppress missing-field, wrong-type, datetime and numeric errors; the functions `jsonb_path_exists` and `jsonb_path_match` do so only with `silent => true` ✅[^func]. Measured: the suppressed cases returned NULL, not false (`'{"a":1}' @? 'strict $.b'`, `'{"a":"x"}' @@ '$.a > 1'`), and `jsonb_path_exists('{"a":1}', 'strict $.b')` raised `JSON object does not contain key "b"` ✅[^lab]. A NULL makes `WHERE NOT (doc @? …)` drop that row too ✅[^rerun]: in a T-200 re-run on the same image, with rows `{"a":1}` and `{"b":1}`, `count(*) WHERE NOT (doc @? 'strict $.b')` returned 0, because the row without `b` gave NULL and `NOT NULL` is NULL; `WHERE (doc @? 'strict $.b') IS NOT TRUE` and the lax `WHERE NOT (doc @? '$.b')` (false, not NULL, for a missing key) both returned 1 ✅[^rerun] (Updated on 2026-12-04 from the T-200 re-run, case Q4: this read "A NULL makes `WHERE NOT (doc @? …)` drop that row too (analysis, ours, from SQL's three-valued logic) ⚠️ unverified").
 
 ### 3.4 The GIN operator classes
 - `jsonb_ops` is the default class for `jsonb` and serves `@>`, `@?`, `@@`, `?`, `?|` and `?&`; `jsonb_path_ops` serves `@>`, `@?` and `@@` only, with better performance for those ✅[^gin].
@@ -110,7 +110,7 @@ The operator lists come from the GIN built-in operator class table ✅[^gin] and
 | Q6 `@> '{"tags":["t7"]}'` | 20,000 | Seq Scan | index 278 | index 11 | Seq Scan; as `doc->'tags' @> '["t7"]'`: tags GIN, 9 |
 | Q7 `@> '{"extra":{}}'` | 100 | Seq Scan | index 4 | Seq Scan (forced: 8,563, all rows rechecked) | Seq Scan |
 
-Every query returned the same count under every index state ✅[^lab]. The low `jsonb_path_ops` buffer counts fit its one-hash-per-path design (analysis, ours) ⚠️ unverified.
+Every query returned the same count under every index state ✅[^lab]. The low `jsonb_path_ops` buffer counts fit its one-hash-per-path design as §8.14.4 describes it: each index item is one hash of a value and the keys leading to it, so a containment search looks for one very specific item, while `jsonb_ops` indexes each key and value separately and must AND them, which the docs call less specific and slower, especially when many rows contain any one of those items ✅[^json]. Here every document has a `status` key and a `customer.tier`, so the keys of Q1, Q3a and Q4 occur in all 1,000,000 rows (`setup.sql`) ✅[^lab]. The docs speak of specificity and of index size ("usually much smaller"), not of buffer counts; the counts are the lab's ✅[^json] ✅[^lab]. (Updated on 2026-12-04, T-201: the sentence ended "(analysis, ours)" and was marked unverified; the PostgreSQL 18.7 doc source now backs the reasoning.)
 
 ## 5. Reference & invariants
 
@@ -133,7 +133,7 @@ Every query returned the same count under every index state ✅[^lab]. The low `
 | Switching to `jsonb_path_ops` | Key-existence queries lose the index ✅[^gin] ✅[^lab] |
 | Writing `doc->>'status' = 'x'` with a GIN index | Rewrite as `doc @> '{"status":"x"}'` or add a B-tree expression index ✅[^lab] |
 | An expression index on `(doc->'tags')` | Serves only queries written with `doc -> 'tags'` ✅[^json] ✅[^lab] |
-| `NOT (doc @? path)` to find non-matching rows | Suppressed errors give NULL, so those rows are dropped too (analysis, ours) ⚠️ unverified |
+| `NOT (doc @? path)` to find non-matching rows | Suppressed errors give NULL, so those rows are dropped too: 0 rows instead of 1 for `NOT (doc @? 'strict $.b')`; `(doc @? 'strict $.b') IS NOT TRUE` kept the row ✅[^rerun]. Updated on 2026-12-04 from the T-200 re-run, case Q4: this read "Suppressed errors give NULL, so those rows are dropped too (analysis, ours) ⚠️ unverified" |
 | `@?` with a predicate-check path (`$.a > 1`) | Predicate checks belong in `@@`, not `@?` ✅[^func] |
 | `j['a']['b'] = …` when `a` holds a scalar | Error, and the transaction aborts ✅[^json] ✅[^lab] |
 | Assigning a far array index | Silent null padding ✅[^json] ✅[^lab] |
@@ -141,7 +141,8 @@ Every query returned the same count under every index state ✅[^lab]. The low `
 
 ## References
 - `research/postgresql/jsonb-indexing-2026-12-04/` ([README](../../research/postgresql/jsonb-indexing-2026-12-04/README.md)) — lab of 2026-12-04: `postgres:18` (18.7, digest `sha256:64c8b0d3…`), 1,000,000 documents; `setup.sql`, `queries.sql`, `indexes.sql`, `q7-forced.sql`, `subscripting.sql`, `run.sh`; outputs `out-setup.txt`, `out-indexes.txt`, `out-q7-forced.txt`, `out-subscripting.txt`, `out-smoke-10k.txt`, `out-env.txt`. [^lab]
-- [PostgreSQL 18: 8.14 JSON Types](https://www.postgresql.org/docs/18/datatype-json.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, §1–§3.7, §5, §6. [^json]
+- `research/postgresql/jsonb-indexing-2026-12-04/t200-rerun/` ([README](../../research/postgresql/jsonb-indexing-2026-12-04/t200-rerun/README.md)) — lab re-run of 2026-12-04 for T-200, case Q4, on the same `postgres:18` image (18.7, `sha256:64c8b0d3…`), `--network none`: `run.sh`, `q4.sql`; raw output `out/q4.txt` (per-row strict, negated, `IS NOT TRUE` and lax results lines 14–15; counts `0 | 1 | 1` line 21; the `@@` wrong-type case line 27). [^rerun]
+- [PostgreSQL 18: 8.14 JSON Types](https://www.postgresql.org/docs/18/datatype-json.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, §1–§3.7, §4 (§8.14.4 `jsonb_path_ops` design, re-read on 2026-12-04 in the page's source `doc/src/sgml/json.sgml` at tag REL_18_7, lines 526–537 and 541–568; excerpt `research/_audit/t201-sources-2026-12-04/sys/pg-2-jsonb-path-ops.txt`), §5, §6. [^json]
 - [PostgreSQL 18: 9.16 JSON Functions and Operators](https://www.postgresql.org/docs/18/functions-json.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: §1, §3.3, §6. [^func]
 - [PostgreSQL 18: 65.4 GIN Indexes](https://www.postgresql.org/docs/18/gin.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, §1, §2, §3.4, §5, §6. [^gin]
 

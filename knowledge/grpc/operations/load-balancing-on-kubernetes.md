@@ -68,7 +68,7 @@ tags: [grpc, kubernetes, load-balancing, headless-service, round-robin, max-conn
 |---|---|---|
 | All calls on one pod, target is the ClusterIP name | DNS returns only the cluster IP | Target the headless name with `dns:///` ✅[^dns][^l10][^l11] |
 | All calls on one pod, target is headless | Policy is still `pick_first` | Set `round_robin` ✅[^lb][^l12] |
-| New pods idle after a scale-up | grpc-go's DNS resolver, after a successful lookup, re-resolves only on request, at least 30 s apart (after a failed lookup it retries on a backoff timer); healthy connections never ask | Set server `MaxConnectionAge` ✅[^res][^l20][^l22] |
+| New pods idle after a scale-up | grpc-go's DNS resolver, after a successful lookup, re-resolves only on request, at least 30 s apart (after a failed lookup it retries on a backoff timer); healthy connections never ask | Set server `MaxConnectionAge` ✅[^res][^rnow][^l20][^l22] |
 | ClusterIP with `MaxConnectionAge` still uses one pod at a time | Each reconnect still goes to a single pod | Use the headless Service as well ✅[^l23] |
 
 ## Rollback
@@ -88,6 +88,7 @@ Remove the `loadBalancingConfig` and point the client back at the ClusterIP name
 - [DNS for Services and Pods](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/) — Kubernetes project, living (retrieved 2026-12-04). Backs: DNS records. [^dns]
 - [grpc-go `internal/resolver/dns/dns_resolver.go` at v1.85.0](https://github.com/grpc/grpc-go/blob/v1.85.0/internal/resolver/dns/dns_resolver.go) — gRPC project, 2026. Backs: re-resolution rule. [^res]
 - [grpc-go `keepalive/keepalive.go` at v1.85.0](https://github.com/grpc/grpc-go/blob/v1.85.0/keepalive/keepalive.go) — gRPC project, 2026. Backs: `MaxConnectionAge`, grace. [^ka]
+- [grpc-go `clientconn.go` at v1.85.0](https://github.com/grpc/grpc-go/blob/v1.85.0/clientconn.go), with the other `ResolveNow` callers at the same tag — gRPC project, 2026. Backs: healthy connections never ask for a re-resolution (only a failed connection attempt, a closed transport or GOAWAY, or the `lazy` policy call `ResolveNow`). Excerpt read 2026-12-04: `research/_audit/t201-sources-2026-12-04/cloud/grpc-go-v1.85.0-resolvenow-callers.txt`. [^rnow]
 - [out/00-smoke.txt](../../../research/grpc/load-balancing-on-kubernetes-2026-12-04/out/00-smoke.txt) — lab, the two Services. [^l00]
 - [out/10-clusterip-pick-first.txt](../../../research/grpc/load-balancing-on-kubernetes-2026-12-04/out/10-clusterip-pick-first.txt) — lab. [^l10]
 - [out/11-clusterip-round-robin.txt](../../../research/grpc/load-balancing-on-kubernetes-2026-12-04/out/11-clusterip-round-robin.txt) — lab. [^l11]

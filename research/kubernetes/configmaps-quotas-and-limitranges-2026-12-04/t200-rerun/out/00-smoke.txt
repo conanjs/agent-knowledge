@@ -1,0 +1,58 @@
+# smoke: versions, kubelet settings, imported images, one pod
+$ sh -c kubectl version; kubectl get nodes -o wide
+Client Version: v1.36.1
+Kustomize Version: v5.8.1
+Server Version: v1.36.7+k3s1
+NAME           STATUS   ROLES           AGE   VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION                              CONTAINER-RUNTIME
+1586d7c8df7f   Ready    control-plane   27s   v1.36.7+k3s1   172.17.0.2    <none>        K3s v1.36.7+k3s1   6.18.58.1-microsoft-standard-WSL2 (amd64)   containerd://2.3.7-k3s1.36
+exit=0
+$ docker inspect t200-l10-k3s --format container image={{.Image}} config.image={{.Config.Image}} started={{.State.StartedAt}}
+container image=sha256:554a006738a9a290295ac4bcd3c14ec850e75da3bec7b112da4131d5f9ab202f config.image=rancher/k3s:v1.36.7-k3s1 started=2026-12-04T07:33:22.082932844Z
+exit=0
+$ sh -c kubectl get --raw /api/v1/nodes/$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')/proxy/configz | tr ',' '\n' | grep -E 'podPidsLimit|syncFrequency|configMapAndSecretChangeDetectionStrategy|cgroupDriver'
+"syncFrequency":"1m0s"
+"cgroupDriver":"cgroupfs"
+"podPidsLimit":128
+"configMapAndSecretChangeDetectionStrategy":"Watch"
+exit=0
+$ node crictl images
+IMAGE                                        TAG                 IMAGE ID            SIZE
+docker.io/library/t200-l10-busybox           lab                 96b5de705d42f       504kB
+docker.io/rancher/mirrored-coredns-coredns   1.15.0              881cbdacb8c16       24.9MB
+docker.io/rancher/mirrored-pause             3.10.2              4a83b15d3ecfe       321kB
+exit=0
+$ node grep -iE 'import|airgap|images' /var/lib/rancher/k3s/agent/containerd/containerd.log | grep -iE 'import' | head -5; echo; ls -l /var/lib/rancher/k3s/agent/images
+
+total 25056
+-rw-r--r-- 1 root root 24838144 Dec  4 07:30 mirrored-coredns-coredns_1.15.0.tar
+-rw-r--r-- 1 root root   299008 Dec  4 07:30 mirrored-pause_3.10.2.tar
+-rwxrwxrwx 1 root root   517120 Dec  4 07:30 t200-l10-busybox_lab.tar
+exit=0
+$ kubectl apply -f manifests/00-namespaces.yaml
+namespace/cfg created
+namespace/lr created
+namespace/nolr created
+namespace/rq created
+namespace/pid created
+exit=0
+$ kubectl apply -f manifests/40-pid-pidtest.yaml
+pod/pidtest created
+exit=0
+$ kubectl exec -n pid pidtest -- sh -c echo shell ok; cat /sys/fs/cgroup/pids.max
+shell ok
+max
+exit=0
+$ kubectl get pods -A -o wide
+NAMESPACE     NAME                      READY   STATUS    RESTARTS   AGE   IP          NODE           NOMINATED NODE   READINESS GATES
+kube-system   coredns-967bdb7cf-x6g8q   1/1     Running   0          23s   10.42.0.2   1586d7c8df7f   <none>           <none>
+pid           pidtest                   1/1     Running   0          1s    10.42.0.3   1586d7c8df7f   <none>           <none>
+exit=0
+$ sh -c kubectl get events -A -o custom-columns=NS:.metadata.namespace,OBJ:.involvedObject.name,REASON:.reason,MSG:.message | grep -iE 'pull|REASON'
+NS            OBJ                       REASON                           MSG
+kube-system   coredns-967bdb7cf-x6g8q   Pulling                          Pulling image "rancher/mirrored-coredns-coredns:1.15.0"
+kube-system   coredns-967bdb7cf-x6g8q   Pulled                           Successfully pulled image "rancher/mirrored-coredns-coredns:1.15.0" in 6.538s (6.538s including waiting). Image size: 24863824 bytes.
+pid           pidtest                   Pulled                           Container image "t200-l10-busybox:lab" already present on machine and can be accessed by the pod
+exit=0
+$ kubectl delete pod pidtest -n pid --wait=true
+pod "pidtest" deleted from pid namespace
+exit=0

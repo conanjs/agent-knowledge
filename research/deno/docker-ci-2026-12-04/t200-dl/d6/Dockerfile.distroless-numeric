@@ -1,0 +1,7 @@
+# T-200 D6e: the distroless image with a numeric USER, as the lab's scratch stage used.
+FROM denoland/deno:distroless-2.9.8
+WORKDIR /app
+COPY deno.json handler.ts main.ts ./
+USER 1000:1000
+EXPOSE 8000
+CMD ["run", "--allow-net=0.0.0.0:8000", "main.ts"]

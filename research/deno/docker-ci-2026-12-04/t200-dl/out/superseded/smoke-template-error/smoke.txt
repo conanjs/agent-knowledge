@@ -1,0 +1,38 @@
+## docker
+server 29.9.2
+github.com/docker/buildx v0.38.1 0dbe87f36ed472fe36b6796c3f70b4210a731fc5
+
+$ docker image inspect denoland/deno:alpine-2.9.8 --format {{.Id}} {{json .RepoDigests}} {{.Os}}/{{.Architecture}} size={{.Size}}
+User={{json .Config.User}} Entrypoint={{json .Config.Entrypoint}} Cmd={{json .Config.Cmd}}
+Env={{json .Config.Env}}
+
+template parsing error: template: :2:19: executing "" at <.Config.User>: map has no entry for key "User"
+[exit 1]
+
+$ docker image inspect denoland/deno:debian-2.9.8 --format {{.Id}} {{json .RepoDigests}} {{.Os}}/{{.Architecture}} size={{.Size}}
+User={{json .Config.User}} Entrypoint={{json .Config.Entrypoint}} Cmd={{json .Config.Cmd}}
+Env={{json .Config.Env}}
+
+template parsing error: template: :2:19: executing "" at <.Config.User>: map has no entry for key "User"
+[exit 1]
+
+$ docker image inspect denoland/deno:distroless-2.9.8 --format {{.Id}} {{json .RepoDigests}} {{.Os}}/{{.Architecture}} size={{.Size}}
+User={{json .Config.User}} Entrypoint={{json .Config.Entrypoint}} Cmd={{json .Config.Cmd}}
+Env={{json .Config.Env}}
+sha256:88882a0c54683c0953cdc26684e02111aa93c1f66e8c489900281ae4a3f5c8ad ["denoland/deno@sha256:88882a0c54683c0953cdc26684e02111aa93c1f66e8c489900281ae4a3f5c8ad"] linux/amd64 size=182124656
+User="0" Entrypoint=["/tini","--","/bin/deno"] Cmd=["eval","console.log('Welcome to Deno!')"]
+Env=["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt","DENO_USE_CGROUPS=1","DENO_DIR=/deno-dir/","DENO_INSTALL_ROOT=/usr/local","DENO_VERSION=2.9.8"]
+[exit 0]
+
+$ docker run --rm --name t200-deno-smoke1 --network none denoland/deno:debian-2.9.8 --version
+deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+v8 15.0.245.2-rusty
+typescript 6.0.3
+[exit 0]
+
+$ docker run --rm --name t200-deno-smoke2 --network none denoland/deno:distroless-2.9.8 --version
+deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+v8 15.0.245.2-rusty
+typescript 6.0.3
+[exit 0]
+

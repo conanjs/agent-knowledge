@@ -25,7 +25,7 @@ ranked-sources: true
 - `CREATE DATABASE` works in `psql` but fails in the pipelined migration runner with `cannot run inside a transaction block` ✅[^lab].
 
 ## Mental model
-**Analogy:** a waiter's order pad. Without pipelining the waiter carries one dish order to the kitchen and waits for the plate before taking the next. With pipelining the waiter hands over a ticket with many dishes. A **Sync** is the line drawn under a group: the kitchen serves or bins the group as a whole. If one dish burns, every dish after it up to the line is binned unseen, and the dishes before it in that group are thrown away too. A group the customer opened explicitly (`BEGIN`) is not closed by the line: it waits, spoiled, until someone says `ROLLBACK`.
+**Analogy:** a waiter's order pad. Without pipelining the waiter carries one dish order to the kitchen and waits for the plate before taking the next. With pipelining the waiter hands over a ticket with many dishes. A **Sync** is the line drawn under a group: the kitchen serves or bins the group as a whole. If one dish burns, every dish after it up to the line is binned unseen, and the dishes before it in that group are thrown away too. A group the customer opened explicitly (`BEGIN`) is not closed by the line: it waits, spoiled, until someone says `ROLLBACK` (a `COMMIT` is taken as `ROLLBACK` too; Trade-offs).
 
 **Artifact** (lab, PostgreSQL 18.7 ✅[^lab]): one pipeline, every message sent before any result was read; each result line is what libpq returned for the message above it.
 ```text
@@ -83,8 +83,8 @@ Table `t (id int PRIMARY KEY)`, emptied before each run; "dup" inserts an id tha
 | Option | Gains | Costs |
 |---|---|---|
 | One Sync per batch | Fewest messages; the batch is all-or-nothing ✅[^proto] | One bad row discards the batch ✅[^lab] |
-| A Sync per statement or per unit of work | Each unit commits on its own ✅[^proto] ✅[^lab] | More `ReadyForQuery` messages to track ✅[^proto] |
-| Explicit `BEGIN … COMMIT` blocks in the pipeline | Clear transaction scope ✅[^libpq] | A failed block stays aborted after its Sync, and the next segment is refused ✅[^lab]; a `ROLLBACK` restores the session, as the protocol page states for a failed block left by a simple Query message ✅[^proto] (not measured in a pipeline). Corrected on 2026-12-04: this read "A failed block must be rolled back before the connection is usable", marked as lab-verified; the lab never sent `ROLLBACK` |
+| A Sync per statement or per unit of work | Each unit commits on its own ✅[^proto] ✅[^lab] | More `ReadyForQuery` messages to track ✅[^proto]; and one commit per Sync: on one laptop without network latency, 10,000 inserts took a median 8.136 s with a Sync after each against 0.166 s with one Sync, and 0.486 s with a Sync after each inside one `BEGIN … COMMIT` ✅[^rerun] |
+| Explicit `BEGIN … COMMIT` blocks in the pipeline | Clear transaction scope ✅[^libpq] | A failed block stays aborted after its Sync, and the next segment is refused ✅[^lab]; a `ROLLBACK` restores the session, as the protocol page states for a failed block left by a simple Query message ✅[^proto]. Measured in a pipeline: a `ROLLBACK` sent first after the Sync, then an insert, succeeded ✅[^rerun]; a `COMMIT` sent first also ended the block, answered with the tag `ROLLBACK` ✅[^rerun]. Corrected on 2026-12-04: this read "A failed block must be rolled back before the connection is usable", marked as lab-verified; the lab never sent `ROLLBACK`. Updated on 2026-12-04 from the T-200 re-run, case Q5: the cell then ended "(not measured in a pipeline)" |
 | A single set-based statement instead of a pipeline | One statement, server-side ✅[^libpq] | Needs the work to fit one statement ✅[^libpq] |
 | Pipelining at all | Fewer round trips when latency is high ✅[^libpq] | More memory on client and server ✅[^libpq] |
 
@@ -96,10 +96,11 @@ Table `t (id int PRIMARY KEY)`, emptied before each run; "dup" inserts an id tha
 - Expect psycopg to raise a pipeline error at a sync point or block exit, not on the failing `execute`.
 
 ## Verification status
-- Verified: 54 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 57 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/postgresql/pipelining-2026-12-04/` ([README](../../research/postgresql/pipelining-2026-12-04/README.md)) — lab of 2026-12-04: `postgres:18` (18.7), psycopg 3.2.6, libpq 19.0; `pipeline_lab.py`, `run.sh`; outputs `out-pipeline.txt`, `out-env.txt`. [^lab]
+- `research/postgresql/pipelining-2026-12-04/t200-rerun/` ([README](../../research/postgresql/pipelining-2026-12-04/t200-rerun/README.md)) — lab re-run of 2026-12-04 for T-200, cases Q5–Q6, same image and client: `out/q5.txt` (`ROLLBACK` then insert after a failed block, rows `[5]`, lines 22–26; `COMMIT` answered `tag=ROLLBACK`, line 47), `out/q6.txt` (10,000 inserts, medians 8.136 s, 0.166 s, 0.486 s, lines 21–23; only this lab's container running, `out/q6-machine.txt` line 3). [^rerun]
 - `postgresql/pipelining-deep-dive.md` — the deep dive this doc was synthesized from (not a source of facts).
 - [PostgreSQL 18: 32.5 Pipeline Mode](https://www.postgresql.org/docs/18/libpq-pipeline-mode.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, Problem, How it works 1, 3–5, Edge cases, Trade-offs. [^libpq]
 - [PostgreSQL 18: 54.2 Message Flow](https://www.postgresql.org/docs/18/protocol-flow.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, How it works 1–5, Edge cases, Trade-offs. [^proto]

@@ -72,7 +72,7 @@ PostgreSQL 18 documentation (sections 8.14.4, 9.16 and 65.4.2) and a lab on Post
 ## Lookup notes
 - The index serves the operator as written: the subtree GIN served `doc -> 'tags' @> …` but not the equivalent `doc @> '{"tags": …}'` ✅[^lab].
 - Size: `jsonb_path_ops` is "usually much smaller" ✅[^json], but was only 9 % smaller on these short documents ✅[^lab]; measure on your own data.
-- `@?` and `@@` return NULL, not false, when they suppress an error (missing field in strict mode, wrong type) ✅[^func] ✅[^lab].
+- `@?` and `@@` return NULL, not false, when they suppress an error (missing field in strict mode, wrong type) ✅[^func] ✅[^lab]. So `WHERE NOT (doc @? 'strict $.b')` also drops the rows without `b`: on one row with `b` and one without, it counted 0, while `WHERE (doc @? 'strict $.b') IS NOT TRUE` counted 1 ✅[^rerun].
 - Predicate-check paths such as `$.k == "v"` belong in `@@`; filter paths such as `$.a ? (…)` in `@?` ✅[^func].
 - Every GIN plan rechecks rows (`Recheck Cond`); results were identical under every index state ✅[^lab].
 
@@ -83,10 +83,11 @@ PostgreSQL 18 documentation (sections 8.14.4, 9.16 and 65.4.2) and a lab on Post
 - Write jsonpath conditions as `chain == constant` when they must use a GIN index; range filters need another index.
 
 ## Verification status
-- Verified: 81 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 82 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/postgresql/jsonb-indexing-2026-12-04/` ([README](../../research/postgresql/jsonb-indexing-2026-12-04/README.md)) — lab of 2026-12-04: `postgres:18` (18.7), 1,000,000 documents; outputs `out-indexes.txt`, `out-q7-forced.txt`, `out-subscripting.txt`. [^lab]
+- `research/postgresql/jsonb-indexing-2026-12-04/t200-rerun/` ([README](../../research/postgresql/jsonb-indexing-2026-12-04/t200-rerun/README.md)) — lab re-run of 2026-12-04 for T-200, case Q4, same image: `out/q4.txt` (rows `{"a":1}` and `{"b":1}`; `NOT (doc @? 'strict $.b')` counts 0, `IS NOT TRUE` counts 1, line 21). [^rerun]
 - `postgresql/jsonb-querying-and-indexing.md` — the deep dive this doc was synthesized from (not a source of facts).
 - [PostgreSQL 18: 8.14 JSON Types](https://www.postgresql.org/docs/18/datatype-json.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, Catalog, Lookup notes. [^json]
 - [PostgreSQL 18: 9.16 JSON Functions and Operators](https://www.postgresql.org/docs/18/functions-json.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Lookup notes. [^func]

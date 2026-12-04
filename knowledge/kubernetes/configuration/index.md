@@ -13,7 +13,7 @@ How pods get configuration (ConfigMaps, and when an update reaches them) and the
 | Doc | Type | Summary | Status |
 |---|---|---|---|
 | [configmaps-quotas-and-limitranges.md](configmaps-quotas-and-limitranges.md) | reference | Which ConfigMap consumer sees an update; LimitRange and ResourceQuota fields with their exact admission errors; QoS rules; where the pod PID limit is set and read | verified |
-| [configmaps-quotas-and-limitranges-deep-dive.md](configmaps-quotas-and-limitranges-deep-dive.md) | deep-dive | k3s v1.36.7 lab, 18 cases: mounted file vs env var vs `subPath` after an update (89 s), immutable ConfigMaps, LimitRange defaults turning BestEffort into Burstable, quota rejections and a Deployment stuck at 2/3, a fork bomb stopped at 128 PIDs, zombies holding PIDs; synthesized into the reference above | draft |
+| [configmaps-quotas-and-limitranges-deep-dive.md](configmaps-quotas-and-limitranges-deep-dive.md) | deep-dive | k3s v1.36.7 lab, 18 cases: mounted file vs env var vs `subPath` after an update (89 s; 68 to 88 s in five re-runs), immutable ConfigMaps, LimitRange defaults turning BestEffort into Burstable, quota rejections and a Deployment stuck at 2/3, a fork bomb stopped at 128 PIDs, zombies holding PIDs and a waiting `sh` as PID 1 that reaps them; synthesized into the reference above | draft |
 
 ## References
 - [Kubernetes documentation: Policies](https://kubernetes.io/docs/concepts/policy/) — Kubernetes project, living. Backs: subtopic scope.
