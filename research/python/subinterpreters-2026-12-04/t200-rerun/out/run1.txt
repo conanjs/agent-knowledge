@@ -1,0 +1,26 @@
+built: mp_noslot.cpython-315-x86_64-linux-gnu.so
+mp_pergil.cpython-315-x86_64-linux-gnu.so
+mp_supported.cpython-315-x86_64-linux-gnu.so
+Python 3.15.2 (main, Nov 24 2026, 07:44:16) [GCC 14.2.0]
+P1-00 3.15.2 gil_enabled True supports_isolated_interpreters True
+P1-main mp_noslot | imported | hello from mp_noslot | slot = none
+P1-main mp_supported | imported | hello from mp_supported | slot = ((void *)1)
+P1-main mp_pergil | imported | hello from mp_pergil | slot = ((void *)2)
+P1-cfg concurrent.interpreters.create() config: namespace(use_main_obmalloc=False, allow_fork=False, allow_exec=False, allow_threads=True, allow_daemon_threads=False, check_multi_interp_extensions=True, gil='own')
+P1-own mp_noslot | -> ImportError | module mp_noslot does not support loading in subinterpreters
+P1-own mp_supported | -> ImportError | module mp_supported does not support loading in subinterpreters
+P1-own mp_pergil | imported | hello from mp_pergil
+P1-shared isolated+gil=shared | config: namespace(use_main_obmalloc=False, allow_fork=False, allow_exec=False, allow_threads=True, allow_daemon_threads=False, check_multi_interp_extensions=True, gil='shared')
+P1-shared isolated+gil=shared | mp_noslot | imported | hello from mp_noslot
+P1-shared isolated+gil=shared | mp_supported | imported | hello from mp_supported
+P1-shared isolated+gil=shared | mp_pergil | imported | hello from mp_pergil
+P1-shared isolated+gil=shared+use_main_obmalloc | config: namespace(use_main_obmalloc=True, allow_fork=False, allow_exec=False, allow_threads=True, allow_daemon_threads=False, check_multi_interp_extensions=True, gil='shared')
+P1-shared isolated+gil=shared+use_main_obmalloc | mp_noslot | imported | hello from mp_noslot
+P1-shared isolated+gil=shared+use_main_obmalloc | mp_supported | imported | hello from mp_supported
+P1-shared isolated+gil=shared+use_main_obmalloc | mp_pergil | imported | hello from mp_pergil
+P1-shared legacy | config: namespace(use_main_obmalloc=True, allow_fork=True, allow_exec=True, allow_threads=True, allow_daemon_threads=True, check_multi_interp_extensions=False, gil='shared')
+P1-shared legacy | mp_noslot | imported | hello from mp_noslot
+P1-shared legacy | mp_supported | imported | hello from mp_supported
+P1-shared legacy | mp_pergil | imported | hello from mp_pergil
+P1-99 done
+exit=0
