@@ -25,6 +25,16 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-200 PR #61 review: lab re-runs to settle the claims the review left unverified
 - status: open
-- next: Plan written 2026-12-04: research/_audit/t200-plan-2026-12-04/README.md (125 live unverified markers in 47 of PR #61's files: 52 a run settles, 15 of them after a download; 38 settled by a doc or source; 32 our own analysis; 3 need outside resources; plus 5 T-200 lines with no marker). Labs L1-L12, about 50 min of runs and about 11 h of writing and review. Wait for V to pick the labs and approve each download, then run one lab per stage, smoke first, review-knowledge-doc before each docs commit
+- next: Done 2026-12-04: the 11 local labs (L1-L10, L12) settled T-200 items 1-7, 11, 12 and most of 10, plus about 40 more claims; results and corrections in research/_audit/t200-plan-2026-12-04/README.md 'Results'. Left: #8 and #9 need the L5-dl downloads (Deno debian/distroless 2.9.8 and alpine 2.8.1/2.8.3 images, about 221 MiB compressed, plus denort): ask V; #10's 'why exit 0' needs a read of the Deno 2.9.8 source. Optional with V's OK: L8-dl (OpenAPI packages, about 6.2 MB), L11 (22 MB of Go modules)
 - from: 2026-12-04
 - updated: 2026-12-04
+
+### T-201 Settle the 38 source-only claims PR #61 left unverified (T-200 plan B list)
+- status: open
+- next: Work through research/_audit/t200-plan-2026-12-04/README.md section 4: open each named doc or source file, cite it, turn the marker into a check mark or a correction; no lab runs needed; review-knowledge-doc before each docs commit
+- from: 2026-12-04
+
+### T-202 Mark the '(analysis, ours)' lines without a warning marker in the PR #61 docs
+- status: open
+- next: 78 lines in the 168 PR #61 files say '(analysis, ours)' with no warning marker (T-200 plan section 7 flag 2); some are runnable behaviour claims (require-esm-and-cjs-interop.md:64, node-diagnostics-channel-and-reports-deep-dive.md:133, ado-net-deep-dive.md:64): add the marker or settle them, consistently
+- from: 2026-12-04

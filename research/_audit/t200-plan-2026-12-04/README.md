@@ -1,6 +1,56 @@
 # T-200 plan: the unverified claims left in the PR #61 docs (agent-knowledge `main` at 3db1bd7)
 
-V asked on 2026-12-04 for a careful plan before any lab re-run for T-200, since these are important knowledge docs. This folder holds that plan. It is a read-only triage: nothing in `knowledge/` was edited and no lab was run.
+V asked on 2026-12-04 for a careful plan before any lab re-run for T-200, since these are important knowledge docs. This folder holds that plan. The triage below was read-only: nothing in `knowledge/` was edited and no lab was run while it was written. The runs came afterwards; see "Results" below.
+
+## Results of the runs (added 2026-12-04, after V chose option (a))
+
+V chose to run the 11 local labs (L1–L10, L12) and approved the L4 apt downloads. Each lab ran in its own worktree (`kb/t200-l<n>`). The coordinator re-read the cited raw-output lines before merging each lab into `kb/t200-plan`, and checked that the docs commit carries a "Reviewed with review-knowledge-doc" line. The raw outputs are in a `t200-rerun/` folder inside each original lab folder.
+
+| Lab | T-200 items | Result | Corrections to the docs |
+|---|---|---|---|
+| L1 Rust 1.100.1 | #1, #2 | All ✅. Overflow inside a `const fn` follows `-C overflow-checks`, not `-O` (MIR shown) | The Reference rule is limited to `const`/`static` initializers |
+| L2 Linux, WSL glibc 2.39 | #3 | 4 ✅, 2 corrected | `ps -L` prints the TGID under PID, not thread IDs. Ubuntu's TLS 1.2 floor comes from OpenSSL security level 2, not the config file |
+| L3 Python 3.15.2 | #4, #5 | All ✅, plus case P5 | PyREPL ended with `exit()` drops the oldest history-file entry |
+| L4 PostgreSQL 18.7 | #6, #7 | 5 ✅, 1 corrected | A failed pipeline block is ended by `ROLLBACK` or by `COMMIT` (tag `ROLLBACK`). Q6 measured a Sync after each of 10,000 inserts: median 8.136 s, against 0.166 s for one Sync |
+| L5 Deno 2.9.8 (local part) | #10 (part) | ✅ except the "why exit 0" of offline `deno ci`, which stays ⚠️ | — |
+| L6 Node 24.22.1 | #11 | ✅ `ERR_DLOPEN_DISABLED` in audit mode | — |
+| L7 NestJS 12.6.3 | #12 | All ✅ | `rethrowUnhandled: true` turns a handler error into an `uncaughtException` (exit 1), so the old advice was unsafe |
+| L8 .NET 10.0.12 | — | All ✅ | — |
+| L9 Go 1.27.4 | — | ✅; run 4 of G4 stays partly ⚠️ | "67 standard-library packages" corrected to 72 |
+| L10 k3s v1.36.7 | — | All ✅ | ConfigMap delays of 68.0–87.5 s in 5 runs, so "about a minute" understated the wait |
+| L12 Bun 1.4.5 | — | All ✅ | The step-8 re-subscribe ran each handler twice; `unsubscribe()` first fixes it |
+
+**Left open:**
+- T-200 #8 and #9 (Deno Debian and distroless images; 2.8.x `register()`) need the L5-dl downloads. Sizes looked up on 2026-12-04 from the registry manifests, without pulling:
+
+  | Download | Size |
+  |---|---|
+  | `denoland/deno:debian-2.9.8` | 69.6 MiB compressed |
+  | `distroless-2.9.8` | 51.3 MiB |
+  | `alpine-2.8.1` | 51.2 MiB |
+  | `alpine-2.8.3` | 49.0 MiB |
+  | `denort` | size unknown (chunked response) |
+  | `lodash-es` 4.18.1 | 634,630 bytes unpacked |
+
+- L8-dl, the .NET OpenAPI packages:
+
+  | Package | Size |
+  |---|---|
+  | `Microsoft.AspNetCore.OpenApi` 10.0.12 | 173,718 bytes |
+  | `Microsoft.Extensions.ApiDescription.Server` 10.0.12 | 5,292,504 bytes |
+  | `Microsoft.OpenApi` 2.12.0 | 710,582 bytes |
+
+- L11, the gRPC run: 22,297,399 bytes of Go modules.
+- The 38 claims in the B list (§4).
+- The 3 claims in the D list (§5).
+- The "(analysis, ours)" lines without ⚠️ (flag 2).
+
+**Rule breaks during the runs:**
+- **L10 pulled two images from Docker Hub without approval:** `rancher/mirrored-pause:3.10.2` (331,827 bytes) and `rancher/mirrored-coredns-coredns:1.15.0` (24,874,896 bytes).
+  - The local image files exported from the old cluster volume were truncated, so containerd pulled them. The digests are the original lab's.
+  - Evidence: `research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/t200-rerun/out/03-image-import-failure.txt`.
+- **L3 and L2 replaced raw outputs instead of keeping them.** L3 deleted its first P5 run (same results, four cases). L2 kept only the second full run (06:09:44Z), not the first (06:05Z, same results). After L3, the brief gained a rule to keep superseded runs in `out/superseded/`, and the later labs did.
+- **`pnpm install --frozen-lockfile` was refused by the permission check in L4 and L10.** Both agents used `--offline` from the local store instead (0 packages downloaded).
 
 - **Who:** a Claude Code subagent (Opus 5.5) did the triage on Windows 11 on 2026-12-04. The coordinating session then spot-checked it, and all of these matched:
   - `js-runtime/node-permission-model.md:42`;
