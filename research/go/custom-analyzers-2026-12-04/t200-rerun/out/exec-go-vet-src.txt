@@ -1,0 +1,151 @@
+== /usr/local/go/src/cmd/go/internal/work/exec.go lines 1327-1475, with line numbers (golang:1.27.4 image)
+go version go1.27.4 linux/amd64
+1327	func (b *Builder) vet(ctx context.Context, a *Action) error {
+1328		// a.Deps[0] is the build of the package being vetted.
+1329	
+1330		a.Failed = nil // vet of dependency may have failed but we can still succeed
+1331	
+1332		if a.Deps[0].Failed != nil {
+1333			// The build of the package has failed. Skip vet check.
+1334			// Vet could return export data for non-typecheck errors,
+1335			// but we ignore it because the package cannot be compiled.
+1336			return nil
+1337		}
+1338	
+1339		vcfg := a.Deps[0].vetCfg
+1340		if vcfg == nil {
+1341			// Vet config should only be missing if the build failed.
+1342			return fmt.Errorf("vet config not found")
+1343		}
+1344	
+1345		sh := b.Shell(a)
+1346	
+1347		// We use "vet" terminology even when building action graphs for go fix.
+1348		vcfg.VetxOnly = a.VetxOnly
+1349		vcfg.VetxOutput = a.Objdir + "vet.out"
+1350		vcfg.Stdout = a.Objdir + "vet.stdout"
+1351		if a.needFix {
+1352			vcfg.FixArchive = a.Objdir + "vet.fix.zip"
+1353		}
+1354		vcfg.PackageVetx = make(map[string]string)
+1355	
+1356		h := cache.NewHash("vet " + a.Package.ImportPath)
+1357		fmt.Fprintf(h, "vet %q\n", b.toolID("vet"))
+1358		fmt.Fprintf(h, "vetxonly %v\n", vcfg.VetxOnly)
+1359	
+1360		vetFlags := VetFlags
+1361	
+1362		// In GOROOT, we enable all the vet tests during 'go test',
+1363		// not just the high-confidence subset. This gets us extra
+1364		// checking for the standard library (at some compliance cost)
+1365		// and helps us gain experience about how well the checks
+1366		// work, to help decide which should be turned on by default.
+1367		// The command-line still wins.
+1368		//
+1369		// Note that this flag change applies even when running vet as
+1370		// a dependency of vetting a package outside std.
+1371		// (Otherwise we'd have to introduce a whole separate
+1372		// space of "vet fmt as a dependency of a std top-level vet"
+1373		// versus "vet fmt as a dependency of a non-std top-level vet".)
+1374		// This is OK as long as the packages that are farther down the
+1375		// dependency tree turn on *more* analysis, as here.
+1376		// (The unsafeptr check does not write any facts for use by
+1377		// later vet runs, nor does unreachable.)
+1378		//
+1379		// When changing the default analyzer suite, please update
+1380		// x/tools/go/analysis/unitchecker/vet_std_test.go too so that
+1381		// it functions as a consistent early-warning system for
+1382		// changes to analyzers (as opposed to changes in the target
+1383		// packages, which is the purpose of this logic).
+1384		if a.Package.Goroot && !VetExplicit && VetTool == base.Tool("vet") {
+1385			// Turn off -unsafeptr checks.
+1386			// There's too much unsafe.Pointer code
+1387			// that vet doesn't like in low-level packages
+1388			// like runtime, sync, and reflect.
+1389			// Note that $GOROOT/src/buildall.bash
+1390			// does the same
+1391			// and should be updated if these flags are
+1392			// changed here.
+1393			vetFlags = []string{"-unsafeptr=false"}
+1394	
+1395			// Also turn off -unreachable checks during go test.
+1396			// During testing it is very common to make changes
+1397			// like hard-coded forced returns or panics that make
+1398			// code unreachable. It's unreasonable to insist on files
+1399			// not having any unreachable code during "go test".
+1400			// (buildall.bash still has -unreachable enabled
+1401			// for the overall whole-tree scan.)
+1402			if cfg.CmdName == "test" {
+1403				vetFlags = append(vetFlags, "-unreachable=false")
+1404			}
+1405		}
+1406	
+1407		// Note: We could decide that vet should compute export data for
+1408		// all analyses, in which case we don't need to include the flags here.
+1409		// But that would mean that if an analysis causes problems like
+1410		// unexpected crashes there would be no way to turn it off.
+1411		// It seems better to let the flags disable export analysis too.
+1412		fmt.Fprintf(h, "vetflags %q\n", vetFlags)
+1413	
+1414		fmt.Fprintf(h, "pkg %q\n", a.Deps[0].actionID)
+1415		for _, a1 := range a.Deps {
+1416			if a1.Mode == "vet" && a1.built != "" {
+1417				fmt.Fprintf(h, "vetout %q %s\n", a1.Package.ImportPath, b.fileHash(a1.built))
+1418				vcfg.PackageVetx[a1.Package.ImportPath] = a1.built
+1419			}
+1420		}
+1421		var (
+1422			id            = cache.ActionID(h.Sum())     // for .vetx file
+1423			stdoutKey     = cache.Subkey(id, "stdout")  // for .stdout file
+1424			fixArchiveKey = cache.Subkey(id, "fix.zip") // for .fix.zip file
+1425		)
+1426	
+1427		// Check the cache; -a forces a rebuild.
+1428		if !cfg.BuildA {
+1429			c := cache.Default()
+1430	
+1431			// There may be multiple artifacts in the cache.
+1432			// We need to retrieve them all, or none:
+1433			// the effect must be transactional.
+1434			var (
+1435				vetxFile   string                           // name of cached .vetx file
+1436				fixArchive string                           // name of cached .fix.zip file
+1437				stdout     io.Reader = bytes.NewReader(nil) // cached stdout stream
+1438			)
+1439	
+1440			// Obtain location of cached .vetx file.
+1441			vetxFile, _, err := cache.GetFile(c, id)
+1442			if err != nil {
+1443				goto cachemiss
+1444			}
+1445	
+1446			// Obtain location of cached .fix.zip file (if needed).
+1447			if a.needFix {
+1448				file, _, err := cache.GetFile(c, fixArchiveKey)
+1449				if err != nil {
+1450					goto cachemiss
+1451				}
+1452				fixArchive = file
+1453			}
+1454	
+1455			// Copy cached .stdout file to stdout.
+1456			if file, _, err := cache.GetFile(c, stdoutKey); err == nil {
+1457				f, err := os.Open(file)
+1458				if err != nil {
+1459					goto cachemiss
+1460				}
+1461				defer f.Close() // ignore error (can't fail)
+1462				stdout = f
+1463			}
+1464	
+1465			// Cache hit: commit transaction.
+1466			a.built = vetxFile
+1467			a.FixArchive = fixArchive
+1468			if err := VetHandleStdout(stdout); err != nil {
+1469				return err // internal error (don't fall through to cachemiss)
+1470			}
+1471	
+1472			return nil
+1473		}
+1474	cachemiss:
+1475	
