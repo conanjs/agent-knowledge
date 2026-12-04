@@ -4,6 +4,8 @@ Run on 2026-12-04 (local, UTC+7; 2026-12-04 00:4x UTC) on Windows 11 Pro with Do
 
 What it shows: deep reflection into a JDK class failing under strong encapsulation (JEP 403) and `--add-opens` fixing it; `--add-opens` vs `--add-exports` at compile time and run time; `trySetAccessible` and `canAccess`; reflection on the application's own classes (private, final, static final and record fields); reflection between two named modules with four `module-info` variants and three command-line options; `MethodHandles.privateLookupIn`; the obsolete `--illegal-access`; misspelled `--add-opens` values; `JDK_JAVA_OPTIONS` and the `Add-Opens` manifest attribute; JDK 26's final-field options on JDK 25; the `sun.misc.Unsafe` memory-access warning (JEP 498) and its four modes; `jdeps --jdk-internals`.
 
+Note on commit `aa9409a`: its message says "47 cases". The real count is 38 run cases (`r01`–`r23`, `u01`–`u06`, `m1`–`m8`, `j1`), plus 6 build steps (`b1`, `b2`, four `b3`) and `00-java-version.txt`: 45 output files in `out/`.
+
 ## Download
 
 | Name | Version | Size | Note |

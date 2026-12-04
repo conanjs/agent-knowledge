@@ -1,6 +1,8 @@
 # Lab: G1 vs ZGC pauses on Temurin 25 (T-65)
 
-Status: **prepared, smoke only.** The timed runs (`sh run-gc.sh main`) have not run: they wait for a quiet machine. Nothing in `out/smoke*` is a result; the smoke runs shared the machine with other labs and exist only to prove that the scripts run and the logs parse.
+Status: **timed runs done** (2026-12-04 01:05–01:19 UTC, on a quiet machine: the other labs had finished and `docker ps` was empty before each set; `out/main/host.txt` and `out/main-200/host.txt` lines 2–3). The smoke runs (`out/smoke*`) shared the machine with other labs and are not results.
+
+Corrected on 2026-12-04: this README first said "prepared, smoke only" (true at commit `d166f30`); the timed sets below ran afterwards.
 
 Date: 2026-12-04 (local, UTC+7; smoke 2026-12-04 00:56–01:01 UTC). Host: Windows 11 Pro, Docker Desktop (engine 29.9.2, linux/amd64, WSL 2 kernel `6.18.58.1-microsoft-standard-WSL2`).
 
@@ -36,11 +38,22 @@ cd research/java/gc-pauses-2026-12-04
 sh run-gc.sh main      # writes out/main/<r1-g1|r1-zgc|…>/ and out/main/summary.md, summary.csv
 ```
 
+## Timed runs (results)
+
+| Set | Command | Configuration | Folder | Wall time (first start to last end) |
+|---|---|---|---|---|
+| 1 (planned) | `sh run-gc.sh main` | 400 MB/s, 300 MB live set, 1 GB heap, 2 CPUs | `out/main/` | 01:05:23Z to 01:11:42Z (`driver.txt`) |
+| 2 (second configuration) | `sh run-gc.sh main-200` | 200 MB/s, everything else the same | `out/main-200/` | 01:12:19Z to 01:18:36Z |
+
+Why set 2: in set 1 every G1 run still had evacuation failures (26–27) and Full GCs (6–7), as in the smokes (`out/main/summary.md` lines 23–24). The coordinator asked for one extra set at half the allocation rate, live set unchanged. In set 2 G1 still had 11–13 evacuation failures and 1–2 Full GCs per run (`out/main-200/summary.md` lines 23–24), so the halved rate did not reach a regime without them; no further set was run (budget: about 15 minutes of runs). For set 2, `in-container.sh` gained an optional 4th argument (allocation MB/s, default 400) and `run-gc.sh` the mode `main-200`; set 1 ran before that change with the hard-coded 400, which the default reproduces.
+
+Medians across the 3 repeats are in each `summary.md` under "Median across runs, per collector" (from line 49); the per-run table is lines 7–38; `summary.csv` has the same per-run values. Results are written up in `knowledge/java/g1-vs-zgc-pauses.md` §6 and `knowledge/java/g1-vs-zgc.md`.
+
 ## Files
 
 - `GcLoad.java`: the workload (above).
 - `in-container.sh`: one run inside the container: `env.txt`, `flags.txt`, `javac.txt`, `cgroup-cpu-before.txt`, `gc.log`, `stdout.txt`, `threads-cpu.txt`, `perfcounters.txt`, `cgroup-cpu-after.txt`.
-- `run-gc.sh`: host driver, `smoke` (G1 then ZGC, 20 s) or `main` (the plan above); writes `out/<mode>/host.txt` and `driver.txt`, then runs the parser.
+- `run-gc.sh`: host driver, `smoke` (G1 then ZGC, 20 s), `main` (the plan above) or `main-200` (the same at 200 MB/s); writes `out/<mode>/host.txt` and `driver.txt`, then runs the parser.
 - `parse_gc.py`: per-run and per-collector-median tables (`summary.md`, `summary.csv`): GC-logged pauses (count, sum, p50, p99, max, max after 10 s), GC safepoints (count, p50, p99, max of "Total"), longest time to reach a safepoint, G1 evacuation failures and Full GCs, ZGC allocation stalls, allocated MB, late slices, hiccup p50/p99/p99.9/max, CPU figures. Percentiles are nearest-rank. Python 3.13 standard library, run on the host.
 - `sources.md`: the official pages read for the deep dive.
 
