@@ -1,0 +1,27 @@
+--- psql -f script-idempotent.sql, run 1
+DO
+START TRANSACTION
+DO
+DO
+COMMIT
+START TRANSACTION
+DO
+DO
+COMMIT
+--- psql -f script-idempotent.sql, run 2
+DO
+START TRANSACTION
+DO
+DO
+COMMIT
+START TRANSACTION
+DO
+DO
+COMMIT
+[check] __EFMigrationsHistory: 
+    20261203034856_Initial | 11.0.0
+    20261203034902_AddRating | 11.0.0
+[check] Blogs columns: 
+    Id integer
+    Name text
+    Rating integer

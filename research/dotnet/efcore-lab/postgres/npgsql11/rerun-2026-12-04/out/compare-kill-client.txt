@@ -1,0 +1,31 @@
+diff of out/postgres/kill-client.txt (Npgsql 10.0.4, <) and rerun-2026-12-04/out/kill-client.txt (Npgsql 11.0.0, >)
+after masking process ids, server-log backend ids, the product version, the server address and psql's output folder
+16,17c16,17
+< 5. kill app1: taskkill /F /PID <app1's process id>
+<    SUCCESS: The process with PID <pid> has been terminated.
+---
+> 5. kill app1: kill -9 <app1's process id>
+>    kill -9 exit code = 0
+26c26
+<    app1 exit code = 1 (killed)
+---
+>    app1 exit code = 137 (killed)
+43,44c43,44
+<    info: RelationalEventId.MigrationsNotApplied[20405] 
+<          No migrations were applied. The database is already up to date.
+---
+>    info: RelationalEventId.MigrationApplying[20402] 
+>          Applying migration '20261203034902_AddRating'.
+59,60c59,60
+<    info: RelationalEventId.MigrationApplying[20402] 
+<          Applying migration '20261203034902_AddRating'.
+---
+>    info: RelationalEventId.MigrationsNotApplied[20405] 
+>          No migrations were applied. The database is already up to date.
+70,75d69
+<    [<pid>] setup ERROR:  relation "__EFMigrationsHistory" does not exist at character 46
+<    [<pid>] setup STATEMENT:  SELECT "MigrationId", "ProductVersion"
+< 	FROM "__EFMigrationsHistory"
+< 	ORDER BY "MigrationId"
+<    [<pid>] app1 LOG:  could not receive data from client: An existing connection was forcibly closed by the remote host.
+< 	

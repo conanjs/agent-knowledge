@@ -234,3 +234,7 @@ A PowerShell wrapper (not committed: it holds only machine paths and the steps b
 | Warm-up, 5 iterations | `AsTracking` 127.813 ms, 2,987.2 KB | `AsTracking` 62.371 ms, 2,722.1 KB | `out/bench-quiet/warmup.txt` |
 
 Every line reports `rows/iter=2000`. `knowledge/ef-core/dbcontext-and-change-tracking.md` (How it works 5) uses round 2, with the median of the three runs, and explains why round 1 is left out.
+
+## Npgsql 11 rerun (tracker item T-184, 2026-12-04)
+
+`postgres/npgsql11/rerun-2026-12-04/` reruns on `Npgsql.EntityFrameworkCore.PostgreSQL` 11.0.0 the three PostgreSQL checks the T-181 pass left on 10.0.4: `Migrate()` on an empty database, the idempotent script applied twice, and `kill-lock.sh`. Its README has the versions, the differences from the 10.0.4 runs (the script written through `IMigrator.GenerateScript` instead of the `dotnet-ef` tool, `kill -9` in the container instead of `taskkill /F`), the results and the upstream status on 2026-12-04; its outputs and their diffs against `out/postgres/` are in its own `out/` folder. The recorded 10.0.4 and T-181 outputs were not touched.
