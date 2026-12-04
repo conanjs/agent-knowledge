@@ -14,7 +14,7 @@ ranked-sources: true
 # Trace requests with diagnostics_channel and capture diagnostic reports in Node.js
 
 ## Summary
-**TL;DR:** Subscribe to Node.js's built-in channels (`http.client.*`, `http.server.*`, and undici's `undici:*` for `fetch`) and wrap your own async work in a `TracingChannel` to see one request's lifecycle without patching code; on Node.js 24 the `TracingChannel` API and every built-in channel are still experimental ✅[^dc24]. For crashes, start the process with `--report-uncaught-exception --report-on-fatalerror` and, in a container, a `--max-old-space-size` below the container limit, or a heap OOM (out of memory) becomes a kernel kill with no report ✅[^report24] ✅[^lab].
+**TL;DR:** Subscribe to Node.js's built-in channels (`http.client.*`, `http.server.*`, and undici's `undici:*` for `fetch`) and wrap your own async work in a `TracingChannel` to see one request's lifecycle without patching code; on Node.js 24 the `TracingChannel` API and every built-in channel are still experimental ✅[^dc24]. For crashes, start the process with `--report-uncaught-exception --report-on-fatalerror` and, in a container, a `--max-old-space-size` below the container limit, or a heap OOM (out of memory) becomes a kernel kill with no report ✅[^report24] ✅[^lab] ✅[^lab-oom].
 **Use this when:** adding request tracing to a service or library; checking what an APM (application performance monitoring) agent can see; setting up crash and OOM evidence for a production Node.js process.
 **Not this doc:** event order tables, stability per version and every lab case → [node-diagnostics-channel-and-reports-deep-dive.md](node-diagnostics-channel-and-reports-deep-dive.md).
 
@@ -46,7 +46,7 @@ End state: one script prints the channel events of an outgoing `http.get`, a `fe
    ```
 4. **Carry a request ID** with `AsyncLocalStorage`: `tc.start.bindStore(als, (ctx) => ({ requestId: ctx.id }))`; `tracePromise` runs the function through `runStores` on `start`, so `als.getStore()` holds the value inside the function, before and after its `await` ✅[^dc24] ✅[^lab].
 5. **Turn on crash reports** at start-up: `node --report-uncaught-exception --report-on-fatalerror --report-directory=/var/reports --report-exclude-env --report-exclude-network app.js`. The two exclude flags keep environment variables and network interfaces out of the file ✅[^report24] ✅[^lab].
-6. **In a container, set the heap limit below the memory limit**, for example `--max-old-space-size=64` under `docker run --memory=128m --memory-swap=128m` ✅[^lab]. Without it, Node.js 24.22.1 picked a 259 MiB heap limit in a 128 MiB container and was killed by the kernel first ✅[^lab].
+6. **In a container, set the heap limit below the memory limit**, for example `--max-old-space-size=64` under `docker run --memory=128m --memory-swap=128m` ✅[^lab]. Without it, Node.js 24.22.1 picked a 259 MiB heap limit in a 128 MiB container and was killed by the kernel first ✅[^lab] ✅[^lab-oom] (`m02.inspect-oomkilled-exitcode.txt:1`).
 7. **Optional, Linux and macOS only:** `--report-on-signal` writes a report on `SIGUSR2` from a running process; Windows does not support it ✅[^report24] ✅[^lab]. The lab ran this step on Linux only; the Windows limit comes from the docs, and macOS was not run.
 
 ## Verify
@@ -68,7 +68,7 @@ End state: one script prints the channel events of an outgoing `http.get`, a `fe
 | Messages missing at start-up | Published before `subscribe` ✅[^lab] | Load the instrumentation first, for example with `--require` (analysis, ours) |
 | Server events look out of order | `http.server.response.created` fired before `http.server.request.start` ✅[^lab] | Correlate by the `request` object, not arrival order (analysis, ours) |
 | No `child_process` event | `spawnSync` publishes none; `spawn` does ✅[^lab] | Trace the synchronous call yourself (analysis, ours) |
-| Exit code 137 and no report in a container | Kernel OOM kill before V8's limit; heap limit 259 MiB vs 128 MiB ✅[^lab] | Step 6 ✅[^lab] |
+| Exit code 137 and no report in a container | Kernel OOM kill before V8's limit; heap limit 259 MiB vs 128 MiB ✅[^lab] ✅[^lab-oom] ✅[^docker-oom] | Step 6 ✅[^lab] |
 | Uncaught exception, no report | Only `--report-on-fatalerror` was set ✅[^lab] | Add `--report-uncaught-exception` ✅[^report24] |
 | `constrained_memory` reads 18446744073709552000 | No container limit (18446744073709551615) parsed as a double ✅[^lab] | Read it as a string or `BigInt` (analysis, ours) |
 | `tracePromise` on a function returning a non-promise behaves differently on 26 | From v26.0.0 the value is returned as-is with a warning and no async events ✅[^dc26]; 24.22.1 still published them ✅[^lab] | Return a promise from traced functions |
@@ -83,7 +83,7 @@ Remove the `--report-*` and `--max-old-space-size` flags from the start command,
 - Treat `TracingChannel` and the built-in channels as experimental on Node.js 24; pin behaviour with tests.
 
 ## Verification status
-- Verified: 42 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 46 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [Node.js diagnostics_channel docs (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/diagnostics_channel.md) — Node.js project, 2026. Rank 1. Backs: Summary, Goal & prerequisites, Steps 1–4, Troubleshooting, Rollback. [^dc24]
@@ -91,6 +91,8 @@ Remove the `--report-*` and `--max-old-space-size` flags from the start command,
 - [Node.js diagnostic report docs (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/report.md) — Node.js project, 2026. Rank 1. Backs: Summary, Steps 5 and 7, Troubleshooting. [^report24]
 - [undici "Diagnostics Channel Support" (v7.30.1, bundled in Node.js 24.22.1)](https://github.com/nodejs/undici/blob/v7.30.1/docs/docs/api/DiagnosticsChannel.md) — Node.js project (undici), 2026. Rank 1. Backs: Step 1, Troubleshooting. [^undici]
 - Lab: `research/js-runtime/node-diagnostics-channel-2026-12-04/` (`run-lab.mjs`, `run-oom-container.sh`, `cases/`, `README.md`, `out/`), 2026-12-04, Node.js 24.22.1 on Windows 11 x64 and in `node:24.22.1-bookworm-slim`, with and without `--memory=128m`, one run per case. Rank 1. Primary measurement. Backs: every ✅[^lab]. [^lab]
+- Lab re-run (T-202): `research/js-runtime/node-diagnostics-channel-2026-12-04/t200-rerun/` (`run-oom.sh`, `README.md`, `out/`), 2026-12-04, the same image (`node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c`), Docker Desktop 29.9.2 on WSL 2: m03 (`--max-old-space-size=512`) and m02 (default heap limit) under `--memory=128m --memory-swap=128m --network none`, in named containers kept for `docker inspect`. Both: `OOMKilled` `true`, exit code 137 (`out/m03.inspect-oomkilled-exitcode.txt:1`, `out/m02.inspect-oomkilled-exitcode.txt:1`), no output from Node.js (`out/m03.docker-logs.txt:2`, `out/m02.docker-logs.txt:2`) and no report (`out/m03.reports.txt:1`, `out/m02.reports.txt:1`); one run each. Rank 1. Primary measurement. Backs: the kernel out-of-memory kill behind exit 137. [^lab-oom]
+- [Resource constraints](https://docs.docker.com/engine/containers/resource_constraints/) — Docker Inc., living, read 2026-12-04 from `docker/docs` at commit `c44db82915fe71f916cb73776aa5e45a1ab5bb9f` (excerpt `research/_audit/t201-sources-2026-12-04/t202/docker-docs-resource-constraints.txt`), and [`daemon/monitor.go` at docker-v29.9.2](https://github.com/moby/moby/blob/docker-v29.9.2/daemon/monitor.go) — Moby project, 2026 (excerpt `research/_audit/t201-sources-2026-12-04/t202/moby-daemon-monitor.txt`). Rank 1. Backs: by default an out-of-memory error in a container makes the kernel kill processes in it (`resource_constraints.md:89`), and the Docker daemon sets `State.OOMKilled` when the runtime reports an OOM event for the container (`monitor.go:191–199`). [^docker-oom]
 - `knowledge/js-runtime/node-diagnostics-channel-and-reports-deep-dive.md` — the deep dive this doc was synthesized from.
 
 ## Related

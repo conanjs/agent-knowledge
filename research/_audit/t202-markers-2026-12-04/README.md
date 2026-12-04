@@ -182,3 +182,22 @@ Three review agents (Claude, general-purpose, read-only) ran `review-knowledge-d
 | `README.md` | This record |
 | `input-lines.txt` | The 68 input lines (file:line:text at main before T-202) |
 | `out-validate-docs-urls.txt` | `pnpm run validate-docs-urls` output after the change |
+
+## Follow-up on 2026-12-04
+
+The coordinator asked for the exit 137 run and for the consistency items. Item numbers refer to "Left open" above.
+
+| Item | Change | Footer or status |
+|---|---|---|
+| Left open 1 (exit 137) | Lab re-run `research/js-runtime/node-diagnostics-channel-2026-12-04/t200-rerun/`: m03 and m02 both `OOMKilled` `true`, exit 137, no Node.js output, no report. `node-diagnostics-channel-and-reports-deep-dive.md:133` is now ✅ (both claims, Settled note), with `[^docker-oom]` for what the flag means. `✅[^lab-oom]` was added at the deep dive's `:17`, `:161` and `:168` (the review found `:168`) and at the how-to's `:17`, `:49` and `:71` (`:71` also gained `[^docker-oom]`). The original lab README notes that the "137 = kernel OOM killer" text was the script's `echo` | How-to 42 → 46 ✅, 0 ⚠️, stays verified. The deep dive stays draft: the review found an unmarked inference at `:159` (that `exec`, `execFile` and `fork` publish `child_process`), which now has a ⚠️ |
+| Lines outside, `node-permission-model-deep-dive.md:168` | ⚠️ added, and the same at `node-permission-model.md:75` | `node-permission-model.md` 65 ✅ / 0 → 65 / 1, verified → draft |
+| Left open 2 | `localization-deep-dive.md:198` scoped to `PredefinedCulturesOnly` at its default, as its source states ("Updated on" note). `:145` keeps its ⚠️ | Deep dive already draft |
+| Left open 3 | The general clause of the `ado-net-deep-dive.md:17` Summary ("… are provider features") gained ⚠️, as `:57` has | Already draft |
+| Left open 4 | `const-evaluation-and-const-generics.md:48` gained a sentence citing the Rust Reference's Static items page (`[^si]`); the same source settled `const-evaluation-deep-dive.md:130` | Concept doc 62 → 63 ✅, 1 ⚠️, draft |
+| Left open 7 | `applying-migrations.md:207` gained `✅[^ef-warn]` (new source). `:140` was corrected: the masked diffs show the setup connection's log lines, `app1`'s exit code (1 → 137) and the kill command changing too, not only `app1`'s lines ("Corrected on" note; `✅[^lab-pg-kill]` and line citations added). Row `:211`, which said "only the server log's wording differed" for the same runs, was corrected the same way | 175 → 178 ✅, 2 ⚠️, draft |
+| Left open 8 | `cargo-config-build-cache-deep-dive.md:66` gained `✅[^cfg] ✅[^env]`; the full page text is saved for the absence check | Already draft |
+| Left open 5, 6 | Not changed (async compile checks; the disputed `applying-migrations.md:213`): for the tracker, as asked | — |
+
+Excerpts: `research/_audit/t201-sources-2026-12-04/t202/`.
+
+**Follow-up review and checks.** Two read-only review agents (Claude, general-purpose) ran `review-knowledge-doc` on the changed files, every file read in full; their findings are fixed above, except those listed in the commit's report. Validator: PASS (5 old warnings). `verify-before-commit`: PASS (128 scenarios). URL check `out-validate-docs-urls-followup.txt`: 6,845 URLs, exit 1 from four FAILs in docs this change does not touch (the `bun.report` placeholder, metacpan.org HTTP 402, two csrc.nist.gov HTTP 503); no FAIL or warning in the changed docs. That run started before the `[^docker-oom]` URLs were added; `curl -L` gave HTTP 200 for both, and for the `[^si]` and `[^ef-warn]` pages.
