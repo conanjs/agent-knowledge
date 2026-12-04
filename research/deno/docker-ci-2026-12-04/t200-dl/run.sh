@@ -99,5 +99,18 @@ d6uid)
   run docker top t200-deno-d6e -o pid,uid,gid,args
   docker rm -f t200-deno-d6e >/dev/null 2>&1
   ;;
-*) echo "usage: sh run.sh smoke|d6|d6uid|d8dl|d8"; exit 2;;
+d8b)
+  echo "## D8b: why /server exits 127, and the same image with the glibc folder on the library path"
+  run docker run --rm --name t200-deno-d8b1 --network none --entrypoint sh $ALP -c "ls /usr/local/lib/glibc | grep -E '^lib(dl|c|m|pthread|rt|gcc_s)\.'; ls -l /lib64; ls /lib /usr/lib | grep -c libdl"
+  run docker run --rm --name t200-deno-d8b1 --network none --entrypoint /lib64/ld-linux-x86-64.so.2 $ALP --list /bin/deno
+  docker rm -f t200-deno-d8b >/dev/null 2>&1
+  run docker run -d --name t200-deno-d8b --network none -e LD_LIBRARY_PATH=/usr/local/lib/glibc t200-deno-d8:compile
+  sleep 3
+  run docker inspect --format 'status={{.State.Status}} exit={{.State.ExitCode}}' t200-deno-d8b
+  run docker logs t200-deno-d8b
+  probe t200-deno-d8b
+  run docker top t200-deno-d8b -o pid,uid,gid,args
+  docker rm -f t200-deno-d8b >/dev/null 2>&1
+  ;;
+*) echo "usage: sh run.sh smoke|d6|d6uid|d8dl|d8|d8b"; exit 2;;
 esac
