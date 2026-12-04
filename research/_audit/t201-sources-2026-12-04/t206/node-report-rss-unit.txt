@@ -1,0 +1,168 @@
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26)
+File: src/node_report.cc
+URL: https://github.com/nodejs/node/blob/v24.22.1/src/node_report.cc
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/src/node_report.cc (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: resourceUsage.rss is uv_resident_set_memory() written as is (645-649); maxRss is ru_maxrss * 1024 (673)
+Lines quoted: 629-657, 673-673
+
+   629 | static void PrintResourceUsage(JSONWriter* writer) {
+   630 |   // Get process uptime in seconds
+   631 |   uint64_t uptime =
+   632 |       (uv_hrtime() - per_process::node_start_time) / (NANOS_PER_SEC);
+   633 |   if (uptime == 0) uptime = 1;  // avoid division by zero.
+   634 | 
+   635 |   // Process and current thread usage statistics
+   636 |   uv_rusage_t rusage;
+   637 |   writer->json_objectstart("resourceUsage");
+   638 | 
+   639 |   uint64_t free_memory = uv_get_free_memory();
+   640 |   uint64_t total_memory = uv_get_total_memory();
+   641 | 
+   642 |   writer->json_keyvalue("free_memory", free_memory);
+   643 |   writer->json_keyvalue("total_memory", total_memory);
+   644 | 
+   645 |   size_t rss;
+   646 |   int err = uv_resident_set_memory(&rss);
+   647 |   if (!err) {
+   648 |     writer->json_keyvalue("rss", rss);
+   649 |   }
+   650 | 
+   651 |   uint64_t constrained_memory = uv_get_constrained_memory();
+   652 |   if (constrained_memory) {
+   653 |     writer->json_keyvalue("constrained_memory", constrained_memory);
+   654 |   }
+   655 | 
+   656 |   uint64_t available_memory = uv_get_available_memory();
+   657 |   writer->json_keyvalue("available_memory", available_memory);
+
+   673 |     writer->json_keyvalue("maxRss", rusage.ru_maxrss * 1024);
+
+====================================================================================================
+
+Repository: https://github.com/libuv/libuv
+Ref: tag v1.52.1 (tag object 48dbd851fe4ad7d1252b75ac907c725a437e1634, commit 1cfa32ff59c076ffb6ed735bbc8c18361558661f), the libuv of Node.js 24.22.1
+File: src/unix/linux.c
+URL: https://github.com/libuv/libuv/blob/v1.52.1/src/unix/linux.c
+Fetched: https://raw.githubusercontent.com/libuv/libuv/v1.52.1/src/unix/linux.c (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: on Linux uv_resident_set_memory reads field 24 of /proc/self/stat and multiplies it by the page size: bytes
+Lines quoted: 1640-1673
+
+  1640 | int uv_resident_set_memory(size_t* rss) {
+  1641 |   char buf[1024];
+  1642 |   const char* s;
+  1643 |   long val;
+  1644 |   int rc;
+  1645 |   int i;
+  1646 | 
+  1647 |   /* rss: 24th element */
+  1648 |   rc = uv__slurp("/proc/self/stat", buf, sizeof(buf));
+  1649 |   if (rc < 0)
+  1650 |     return rc;
+  1651 | 
+  1652 |   /* find the last ')' */
+  1653 |   s = strrchr(buf, ')');
+  1654 |   if (s == NULL)
+  1655 |     goto err;
+  1656 | 
+  1657 |   for (i = 1; i <= 22; i++) {
+  1658 |     s = strchr(s + 1, ' ');
+  1659 |     if (s == NULL)
+  1660 |       goto err;
+  1661 |   }
+  1662 | 
+  1663 |   errno = 0;
+  1664 |   val = strtol(s, NULL, 10);
+  1665 |   if (val < 0 || errno != 0)
+  1666 |     goto err;
+  1667 | 
+  1668 |   *rss = val * getpagesize();
+  1669 |   return 0;
+  1670 | 
+  1671 | err:
+  1672 |   return UV_EINVAL;
+  1673 | }
+
+====================================================================================================
+
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26)
+File: doc/api/report.md
+URL: https://github.com/nodejs/node/blob/v24.22.1/doc/api/report.md
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/doc/api/report.md (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: the docs' example report shows rss and maxRss but states no unit
+Lines quoted: 214-220
+
+   214 |   "resourceUsage": {
+   215 |     "rss": "35766272",
+   216 |     "free_memory": "1598337024",
+   217 |     "total_memory": "17179869184",
+   218 |     "available_memory": "1598337024",
+   219 |     "maxRss": "36624662528",
+   220 |     "constrained_memory": "36624662528",
+
+====================================================================================================
+
+Repository: Linux man-pages (man7.org)
+Ref: Linux man-pages 6.19, 2026-02-08
+File: man2/getrusage.2
+URL: https://man7.org/linux/man-pages/man2/getrusage.2.html
+Fetched: the same URL (curl, HTTP 200), HTML tags removed
+Date read: 2026-12-04
+Backs: ru_maxrss is in KiB
+Lines quoted: 139-141
+
+   139 |        ru_maxrss (since Linux 2.6.32)
+   140 |               This is the maximum resident set size used (in KiB).  For
+   141 |               RUSAGE_CHILDREN, this is the resident set size of the
+
+====================================================================================================
+
+Repository: Linux man-pages (man7.org)
+Ref: Linux man-pages 6.19, 2026-02-08
+File: man5/proc_pid_stat.5
+URL: https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html
+Fetched: the same URL (curl, HTTP 200), HTML tags removed
+Date read: 2026-12-04
+Backs: field 24 (rss) is a number of pages and counts text, data and stack pages
+Lines quoted: 241-247
+
+   241 |               (24) rss %ld
+   242 |                      Resident Set Size: number of pages the process has
+   243 |                      in real memory.  This is just the pages which count
+   244 |                      toward text, data, or stack space.  This does not
+   245 |                      include pages which have not been demand-loaded in,
+   246 |                      or which are swapped out.  This value is inaccurate;
+   247 |                      see /proc/pid/statm below.
+
+====================================================================================================
+
+Repository: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git
+Ref: tag v6.18 (tag object f7b88edb52c8dd01b7e576390d658ae6eef0e134, commit 7d0a66e4bb9081d75c82ec4957c50034cb0ea449); the lab's kernel is 6.18.58.1-microsoft-standard-WSL2, Microsoft's WSL 2 kernel based on 6.18, whose own source was not read
+File: Documentation/admin-guide/cgroup-v2.rst
+URL: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/Documentation/admin-guide/cgroup-v2.rst?h=v6.18
+Fetched: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/Documentation/admin-guide/cgroup-v2.rst?h=v6.18 (curl, HTTP 200; raw.githubusercontent.com answered HTTP 429)
+Date read: 2026-12-04
+Backs: memory is charged to the cgroup that instantiated it; a memory area used by processes of several cgroups is charged to one of them
+Lines quoted: 1938-1954
+
+  1938 | Memory Ownership
+  1939 | ~~~~~~~~~~~~~~~~
+  1940 | 
+  1941 | A memory area is charged to the cgroup which instantiated it and stays
+  1942 | charged to the cgroup until the area is released.  Migrating a process
+  1943 | to a different cgroup doesn't move the memory usages that it
+  1944 | instantiated while in the previous cgroup to the new cgroup.
+  1945 | 
+  1946 | A memory area may be used by processes belonging to different cgroups.
+  1947 | To which cgroup the area will be charged is in-deterministic; however,
+  1948 | over time, the memory area is likely to end up in a cgroup which has
+  1949 | enough memory allowance to avoid high reclaim pressure.
+  1950 | 
+  1951 | If a cgroup sweeps a considerable amount of memory which is expected
+  1952 | to be accessed repeatedly by other cgroups, it may make sense to use
+  1953 | POSIX_FADV_DONTNEED to relinquish the ownership of memory areas
+  1954 | belonging to the affected files to ensure correct memory ownership.

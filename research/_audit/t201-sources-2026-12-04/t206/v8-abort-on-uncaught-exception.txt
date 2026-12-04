@@ -1,0 +1,115 @@
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26)
+File: deps/v8/src/execution/isolate.cc
+URL: https://github.com/nodejs/node/blob/v24.22.1/deps/v8/src/execution/isolate.cc
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/deps/v8/src/execution/isolate.cc (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: with --abort-on-uncaught-exception, an uncaught exception prints the message, 'FROM' and the stack, then base::OS::Abort()
+Lines quoted: 2064-2086
+
+  2064 |   // abort.
+  2065 |   // Cache the flag on a static so that we can modify the value looked up below
+  2066 |   // in the presence of read-only flags.
+  2067 |   static bool abort_on_uncaught_exception =
+  2068 |       v8_flags.abort_on_uncaught_exception;
+  2069 |   if (abort_on_uncaught_exception) {
+  2070 |     CatchType prediction = PredictExceptionCatcher();
+  2071 |     if ((prediction == NOT_CAUGHT || prediction == CAUGHT_BY_EXTERNAL) &&
+  2072 |         (!abort_on_uncaught_exception_callback_ ||
+  2073 |          abort_on_uncaught_exception_callback_(
+  2074 |              reinterpret_cast<v8::Isolate*>(this)))) {
+  2075 |       // Prevent endless recursion.
+  2076 |       abort_on_uncaught_exception = false;
+  2077 |       // This flag is intended for use by JavaScript developers, so
+  2078 |       // print a user-friendly stack trace (not an internal one).
+  2079 |       PrintF(stderr, "%s\n\nFROM\n",
+  2080 |              MessageHandler::GetLocalizedMessage(this, message_obj).get());
+  2081 |       std::ostringstream stack_trace_stream;
+  2082 |       PrintCurrentStackTrace(stack_trace_stream);
+  2083 |       PrintF(stderr, "%s", stack_trace_stream.str().c_str());
+  2084 |       base::OS::Abort();
+  2085 |     }
+  2086 |   }
+
+====================================================================================================
+
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26)
+File: deps/v8/src/init/v8.cc
+URL: https://github.com/nodejs/node/blob/v24.22.1/deps/v8/src/init/v8.cc
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/deps/v8/src/init/v8.cc (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: with --hard-abort the abort mode is kImmediateCrash
+Lines quoted: 173-177
+
+   173 |   } else if (v8_flags.hard_abort) {
+   174 |     abort_mode = base::AbortMode::kImmediateCrash;
+   175 |   }
+   176 | 
+   177 |   base::OS::Initialize(abort_mode, v8_flags.gc_fake_mmap);
+
+====================================================================================================
+
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26)
+File: deps/v8/src/flags/flag-definitions.h
+URL: https://github.com/nodejs/node/blob/v24.22.1/deps/v8/src/flags/flag-definitions.h
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/deps/v8/src/flags/flag-definitions.h (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: --hard-abort defaults to true
+Lines quoted: 2615-2615
+
+  2615 | DEFINE_BOOL(hard_abort, true, "abort by crashing")
+
+====================================================================================================
+
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26)
+File: deps/v8/src/base/platform/platform-posix.cc
+URL: https://github.com/nodejs/node/blob/v24.22.1/deps/v8/src/base/platform/platform-posix.cc
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/deps/v8/src/base/platform/platform-posix.cc (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: OS::Abort: kImmediateCrash runs IMMEDIATE_CRASH(), not abort()
+Lines quoted: 736-749
+
+   736 | void OS::Abort() {
+   737 |   switch (g_abort_mode) {
+   738 |     case AbortMode::kExitWithSuccessAndIgnoreDcheckFailures:
+   739 |       _exit(0);
+   740 |     case AbortMode::kExitWithFailureAndIgnoreDcheckFailures:
+   741 |       _exit(-1);
+   742 |     case AbortMode::kImmediateCrash:
+   743 |       IMMEDIATE_CRASH();
+   744 |     case AbortMode::kDefault:
+   745 |       break;
+   746 |   }
+   747 |   // Redirect to std abort to signal abnormal program termination.
+   748 |   abort();
+   749 | }
+
+====================================================================================================
+
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26)
+File: deps/v8/src/base/immediate-crash.h
+URL: https://github.com/nodejs/node/blob/v24.22.1/deps/v8/src/base/immediate-crash.h
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/deps/v8/src/base/immediate-crash.h (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: on x64 Linux the crash sequence is int3 then ud2
+Lines quoted: 45-59
+
+    45 | #if V8_HOST_ARCH_X64 || V8_HOST_ARCH_IA32
+    46 | 
+    47 | // TODO(https://crbug.com/958675): In theory, it should be possible to use just
+    48 | // int3. However, there are a number of crashes with SIGILL as the exception
+    49 | // code, so it seems likely that there's a signal handler that allows execution
+    50 | // to continue after SIGTRAP.
+    51 | #define TRAP_SEQUENCE1_() asm volatile("int3")
+    52 | 
+    53 | #if V8_OS_DARWIN
+    54 | // Intentionally empty: __builtin_unreachable() is always part of the sequence
+    55 | // (see IMMEDIATE_CRASH below) and already emits a ud2 on Mac.
+    56 | #define TRAP_SEQUENCE2_() asm volatile("")
+    57 | #else
+    58 | #define TRAP_SEQUENCE2_() asm volatile("ud2")
+    59 | #endif  // V8_OS_DARWIN

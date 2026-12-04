@@ -1,0 +1,9 @@
+# l1-libc-at, run at 2026-12-04T14:58:19Z (UTC), image node:24.22.1-bookworm-slim
+$ docker run --rm --name t206j-l1 --network none -v <lab>:/lab node:24.22.1-bookworm-slim sh -c 'dpkg-query -W libc6; readlink -f /lib/x86_64-linux-gnu/libc.so.6; sha256sum /lib/x86_64-linux-gnu/libc.so.6; node /lab/t206-rerun/cases/elf-at.js /lib/x86_64-linux-gnu/libc.so.6 2650f'
+libc6:amd64	2.36-9+deb12u14
+/usr/lib/x86_64-linux-gnu/libc.so.6
+6b4a45352fd0c540a9c7c718f35ce8c8e46a4e482f9d3885a910c32d1a0e1421  /lib/x86_64-linux-gnu/libc.so.6
+PT_LOAD offset 0x26000 vaddr 0x26000 filesz 0x1550fc flags X-R
+file offset 0x2650f -> vaddr 0x2650f; byte there: 0xf4 (0xf4 is the x86 HLT instruction)
+dynamic symbols covering it: abort at 0x2639f, size 0x191 (offset 0x170 into it)
+exit: 0

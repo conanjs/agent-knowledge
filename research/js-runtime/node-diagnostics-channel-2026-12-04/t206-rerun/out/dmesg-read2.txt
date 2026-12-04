@@ -1,0 +1,18 @@
+# kernel log of the Docker Desktop WSL 2 VM, read at 2026-12-04T14:59:34Z (UTC)
+$ wsl -d docker-desktop sh -c 'uname -r; cat /proc/uptime; cat /proc/sys/debug/exception-trace'
+6.18.58.1-microsoft-standard-WSL2
+212.64 2508.55
+1
+$ wsl -d docker-desktop dmesg | grep -n -E 'traps:|segfault|general protection|oom|Killed process|node\[' 
+478:[   74.685206] traps: MainThread[802] general protection fault ip:7dae0975650f sp:7ffe74f48cd0 error:0 in libc.so.6[2650f,7dae09756000+156000]
+491:[   78.547348] traps: MainThread[875] general protection fault ip:798a1648b50f sp:7fff74643620 error:0 in libc.so.6[2650f,798a1648b000+156000]
+528:[   89.356994] traps: MainThread[1099] trap int3 ip:27f0d6c sp:7ffe4b7b8380 error:0 in node[23f0d6c,74d000+292a000]
+541:[   92.196514] traps: MainThread[1185] trap int3 ip:27f0d6c sp:7ffdc294ea50 error:0 in node[23f0d6c,74d000+292a000]
+554:[  180.952749] MainThread invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+561:[  180.954010]  oom_kill_process+0x106/0x230
+648:[  180.977050] [  pid  ]   uid  tgid total_vm      rss rss_anon rss_file rss_shmem pgtables_bytes swapents oom_score_adj name
+650:[  180.978240] oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=2a36bab48f46e4363d3ecf33fcb123b145189f613606e999e6558597c87cfb61,mems_allowed=0,oom_memcg=/wsl-user/distro-175/docker/2a36bab48f46e4363d3ecf33fcb123b145189f613606e999e6558597c87cfb61,task_memcg=/wsl-user/distro-175/docker/2a36bab48f46e4363d3ecf33fcb123b145189f613606e999e6558597c87cfb61,task=MainThread,pid=1332,uid=0
+651:[  180.980549] Memory cgroup out of memory: Killed process 1332 (MainThread) total-vm:1524724kB, anon-rss:127692kB, file-rss:46444kB, shmem-rss:0kB, UID:0 pgtables:2236kB oom_score_adj:0
+652:[  182.787222] traps: MainThread[1404] general protection fault ip:7342f0d5550f sp:7fff9c584260 error:0 in libc.so.6[2650f,7342f0d55000+156000]
+665:[  204.589197] traps: MainThread[1477] general protection fault ip:7fecd1f6b50f sp:7ffe42efcbd0 error:0 in libc.so.6[2650f,7fecd1f6b000+156000]
+grep exit: 0
