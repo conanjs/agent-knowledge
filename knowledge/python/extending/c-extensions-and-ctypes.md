@@ -14,14 +14,14 @@ ranked-sources: true
 # Calling C from Python: extension modules and ctypes
 
 ## Summary
-**TL;DR:** An extension module is C code compiled against the C API that the import system loads like a module; `ctypes` loads an ordinary C library at run time and calls it with the types you declare ✅[^ext] ✅[^ctypes]. Write new modules with multi-phase init (or, from 3.15, the `PyModExport_` hook), keep state per module, and declare `Py_mod_gil` and `Py_mod_multiple_interpreters` so free-threaded builds and subinterpreters can load them ✅[^extmod] ✅[^capimod] ✅[^lab]. In `ctypes`, always set `argtypes` and `restype`: nothing checks them, and the defaults gave wrong numbers in the lab ✅[^ctypes] ✅[^lab].
+**TL;DR:** An extension module is C code compiled against the C API that the import system loads like a module; `ctypes` loads an ordinary C library at run time and calls it with the types you declare ✅[^ext] ✅[^ctypes]. Write new modules with multi-phase init (or, from 3.15, the `PyModExport_` hook), keep state per module, and declare `Py_mod_gil` and `Py_mod_multiple_interpreters`, so that a free-threaded build can import them without turning the GIL back on and interpreters with their own GIL can load them ✅[^extmod] ✅[^capimod] ✅[^ftext] ✅[^lab]. (Corrected on 2026-12-04: this said the slots let free-threaded builds and subinterpreters "load them"; without the slots a free-threaded build still loads the module but enables the GIL, and subinterpreters that share the main GIL load it too.) In `ctypes`, always set `argtypes` and `restype`: nothing checks them, and the defaults gave wrong numbers in the lab ✅[^ctypes] ✅[^lab].
 **Use this when:** you need C speed or a C library from Python, read or write a module's init code, pick a build target (version-specific, `abi3`, `abi3t`), or a `ctypes` call returns nonsense.
 **Not this doc:** every probe and its raw output, and the free-threaded details → `python/extending/c-extensions-and-ctypes-deep-dive.md`; subinterpreters themselves → `python/concurrency/subinterpreters.md`.
 
 ## Problem
 - A `ctypes` call to `double half(double)` returned `1` for `3.0`, and a function returning `2**40 + 1` returned `1`, with no error, until `restype` was set ✅[^lab].
 - An extension written in the old single-phase style keeps global state, cannot load in a subinterpreter, and is soft deprecated in 3.15 ✅[^extmod] ✅[^capimod].
-- A module that does not declare `Py_mod_gil` re-enables the GIL when a free-threaded interpreter imports it ✅[^ftext].
+- A module that does not declare `Py_mod_gil` re-enables the GIL, with a warning, when a free-threaded interpreter imports it ✅[^ftext], unless the GIL is forced off with `PYTHON_GIL=0` or `-X gil=0` ✅[^cmdline].
 - An `abi3` wheel does not load on free-threaded Python, which recognizes only `abi3t` ✅[^stable].
 
 ## Mental model
@@ -45,7 +45,7 @@ PyMODINIT_FUNC PyInit_spam(void) { return PyModuleDef_Init(&spam_def); }
 
 ## How it works
 1. **Finding the file.** `import spam` looks on `sys.path` for `spam` plus a suffix from `importlib.machinery.EXTENSION_SUFFIXES` ✅[^extmod]; on 3.15.2 for Linux these were `.cpython-315-x86_64-linux-gnu.so`, `.abi3-x86_64-linux-gnu.so`, `.abi3.so`, `.abi3t-x86_64-linux-gnu.so`, `.abi3t.so` and `.so` ✅[^lab].
-2. **The hook.** Python calls `PyModExport_spam()` (3.15) if present, else `PyInit_spam()`; with both, `PyInit_` is ignored ✅[^extmod]. In the lab the two modules exported `PyInit_spam` and `PyModExport_spam315` respectively ✅[^lab].
+2. **The hook.** Python calls `PyModExport_spam()` (3.15) if present, else `PyInit_spam()`; with both, `PyInit_` is ignored, and since 3.15 the `PyInit_` function is soft deprecated, with no plan to remove it ✅[^extmod]. In the lab the two modules exported `PyInit_spam` and `PyModExport_spam315` respectively ✅[^lab].
 3. **Capability check.** `Py_mod_abi`, `Py_mod_gil` and `Py_mod_multiple_interpreters` are checked before any module code runs ✅[^extmod]. Defaults: `Py_MOD_GIL_USED` and `Py_MOD_MULTIPLE_INTERPRETERS_SUPPORTED` ✅[^capimod].
 4. **Create and execute.** Python creates the module, inserts it in `sys.modules`, and runs `Py_mod_exec` ✅[^extmod]. Because a module can be instantiated more than once (re-import, subinterpreters), state lives in per-module state ✅[^extmod].
 5. **Calls.** Each C function parses its arguments (`PyArg_ParseTuple(args, "ll", &a, &b)`) and returns a new object, or `NULL` with an exception set ✅[^ext]; in the lab a wrong argument type raised `TypeError` and the module's own exception reached Python ✅[^lab].
@@ -89,7 +89,7 @@ lib.apply(keep, 4)               # 41
 | `ctypes.util.find_library()` | Returned `libc.so.6`; soft deprecated in 3.15 | Platform-dependent lookup ✅[^ctypes] ✅[^lab] |
 | Module with `m_size = -1` (single-phase) | Not loadable in subinterpreters | Global state ✅[^capimod] |
 | Multi-phase or export-hook module in a subinterpreter | Loaded and ran | Declares `PER_INTERPRETER_GIL_SUPPORTED` ✅[^lab] |
-| No `Py_mod_gil` on a free-threaded build | Warning, GIL enabled (not run) | Default is `Py_MOD_GIL_USED` ✅[^ftext] ✅[^capimod] |
+| No `Py_mod_gil` on a free-threaded build | Warning, GIL enabled (not run); `PYTHON_GIL=0` or `-X gil=0` forces it off ✅[^cmdline] | Default is `Py_MOD_GIL_USED` ✅[^ftext] ✅[^capimod] |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -106,7 +106,7 @@ lib.apply(keep, 4)               # 41
 - Ship `abi3t` alongside or instead of `abi3` if free-threaded users matter.
 
 ## Verification status
-- Verified: 46 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 49 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/c-extensions-2026-12-04/` — `spam.c` (multi-phase, version-specific and `abi3`), `spam315.c` (`PyModExport`), `demo.c` (C library), `probe_ext.py` E00 to E06, two identical runs on 2026-12-04 in `python:3.15` (CPython 3.15.2, gcc 14.2.0); raw outputs in `out/`. Rank 1 (primary measurement). Backs: Summary, Problem, Mental model, How it works, Worked example, Edge cases. [^lab]
@@ -115,6 +115,7 @@ lib.apply(keep, 4)               # 41
 - [Module Objects](https://docs.python.org/3/c-api/module.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: slot defaults, `m_size = -1`. [^capimod]
 - [C API Stability](https://docs.python.org/3/c-api/stable.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: Limited API, `abi3`, `abi3t`. [^stable]
 - [C API Extension Support for Free Threading](https://docs.python.org/3/howto/free-threading-extensions.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: `Py_mod_gil` warning and GIL re-enable. [^ftext]
+- [Command line and environment](https://docs.python.org/3/using/cmdline.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: `PYTHON_GIL` and `-X gil`. [^cmdline]
 - [`ctypes` — A foreign function library for Python](https://docs.python.org/3/library/ctypes.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: loading, defaults, callbacks, `errno`, `find_library`. [^ctypes]
 - [What's new in Python 3.15](https://docs.python.org/3/whatsnew/3.15.html) — Python Software Foundation, 2026, retrieved 2026-12-04. Rank 1. Backs: complex type codes. [^wn315]
 - `python/extending/c-extensions-and-ctypes-deep-dive.md` — the deep dive this doc was synthesized from (local artifact, not a source of facts).
