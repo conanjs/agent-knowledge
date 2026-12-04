@@ -1,0 +1,33 @@
+# require(esm) T-203 re-run: linux-20.18.3
+node v20.18.3 | v8 11.3.244.8-node.25 | linux x64 | kernel 6.18.58.1-microsoft-standard-WSL2
+run at 2026-12-04T12:38:27.025Z (UTC)
+work folder: /tmp/work (shown as <WORK>)
+
+## t01-cjs-consumer
+$ node both.cjs   (cwd <WORK>)
+exit: 0
+--- stdout
+node v20.18.3 | process.features.require_module = undefined
+dual-two: | require -> cjs file | import -> esm file | same Thing class: false | new (import Thing) instanceof (require Thing): false | mark set via import seen via require: false
+esm-only: | require -> threw ERR_REQUIRE_ESM | require() of ES Module <WORK>/node_modules/esm-only/index.js from <WORK>/both.cjs not supported. | import -> esm file
+--- stderr
+
+
+## t02-esm-consumer-static
+$ node esm-static.mjs   (cwd <WORK>)
+exit: 0
+--- stdout
+node v20.18.3 | static import: dual-two -> esm file | esm-only -> esm file
+--- stderr
+
+
+## t03-cjs-consumer-experimental-flag
+$ node --experimental-require-module both.cjs   (cwd <WORK>)
+exit: 0
+--- stdout
+node v20.18.3 | process.features.require_module = undefined
+dual-two: | require -> cjs file | import -> esm file | same Thing class: false | new (import Thing) instanceof (require Thing): false | mark set via import seen via require: false
+esm-only: | require -> esm file | import -> esm file | same Thing class: true | new (import Thing) instanceof (require Thing): true | mark set via import seen via require: true
+--- stderr
+(node:<pid>) ExperimentalWarning: Support for loading ES Module in require() is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

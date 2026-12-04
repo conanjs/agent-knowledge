@@ -1,0 +1,32 @@
+# require(esm) T-203 re-run: linux-24.22.1
+node v24.22.1 | v8 13.6.233.17-node.58 | linux x64 | kernel 6.18.58.1-microsoft-standard-WSL2
+run at 2026-12-04T12:38:27.758Z (UTC)
+work folder: /tmp/work (shown as <WORK>)
+
+## t01-cjs-consumer
+$ node both.cjs   (cwd <WORK>)
+exit: 0
+--- stdout
+node v24.22.1 | process.features.require_module = true
+dual-two: | require -> cjs file | import -> esm file | same Thing class: false | new (import Thing) instanceof (require Thing): false | mark set via import seen via require: false
+esm-only: | require -> esm file | import -> esm file | same Thing class: true | new (import Thing) instanceof (require Thing): true | mark set via import seen via require: true
+--- stderr
+
+
+## t02-esm-consumer-static
+$ node esm-static.mjs   (cwd <WORK>)
+exit: 0
+--- stdout
+node v24.22.1 | static import: dual-two -> esm file | esm-only -> esm file
+--- stderr
+
+
+## t03-cjs-consumer-experimental-flag
+$ node --experimental-require-module both.cjs   (cwd <WORK>)
+exit: 0
+--- stdout
+node v24.22.1 | process.features.require_module = true
+dual-two: | require -> cjs file | import -> esm file | same Thing class: false | new (import Thing) instanceof (require Thing): false | mark set via import seen via require: false
+esm-only: | require -> esm file | import -> esm file | same Thing class: true | new (import Thing) instanceof (require Thing): true | mark set via import seen via require: true
+--- stderr
+
