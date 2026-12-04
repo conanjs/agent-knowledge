@@ -1,0 +1,51 @@
+psycopg 3.2.6 impl c libpq 190000
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+=== Q5d control (the original case B shape): failed BEGIN block, Sync, then an insert
+sent  : BEGIN | INSERT INTO t VALUES (1) | INSERT INTO t VALUES (1) | COMMIT | SYNC | INSERT INTO t VALUES (5) | SYNC
+  result 1: COMMAND_OK tag=BEGIN
+  result 2: COMMAND_OK tag=INSERT 0 1
+  result 3: FATAL_ERROR (ERROR:  duplicate key value violates unique constraint "t_pkey")
+  result 4: PIPELINE_ABORTED
+  result 5: PIPELINE_SYNC
+  result 6: FATAL_ERROR (ERROR:  current transaction is aborted, commands ignored until end of transaction block)
+  result 7: PIPELINE_SYNC
+table t after: []
+
+=== Q5a failed BEGIN block, Sync, ROLLBACK, Sync, then an insert
+sent  : BEGIN | INSERT INTO t VALUES (1) | INSERT INTO t VALUES (1) | COMMIT | SYNC | ROLLBACK | SYNC | INSERT INTO t VALUES (5) | SYNC
+  result 1: COMMAND_OK tag=BEGIN
+  result 2: COMMAND_OK tag=INSERT 0 1
+  result 3: FATAL_ERROR (ERROR:  duplicate key value violates unique constraint "t_pkey")
+  result 4: PIPELINE_ABORTED
+  result 5: PIPELINE_SYNC
+  result 6: COMMAND_OK tag=ROLLBACK
+  result 7: PIPELINE_SYNC
+  result 8: COMMAND_OK tag=INSERT 0 1
+  result 9: PIPELINE_SYNC
+table t after: [5]
+
+=== Q5b failed BEGIN block, Sync, ROLLBACK and an insert in the same segment
+sent  : BEGIN | INSERT INTO t VALUES (1) | INSERT INTO t VALUES (1) | COMMIT | SYNC | ROLLBACK | INSERT INTO t VALUES (5) | SYNC
+  result 1: COMMAND_OK tag=BEGIN
+  result 2: COMMAND_OK tag=INSERT 0 1
+  result 3: FATAL_ERROR (ERROR:  duplicate key value violates unique constraint "t_pkey")
+  result 4: PIPELINE_ABORTED
+  result 5: PIPELINE_SYNC
+  result 6: COMMAND_OK tag=ROLLBACK
+  result 7: COMMAND_OK tag=INSERT 0 1
+  result 8: PIPELINE_SYNC
+table t after: [5]
+
+=== Q5c failed BEGIN block, Sync, COMMIT (instead of ROLLBACK), Sync, then an insert
+sent  : BEGIN | INSERT INTO t VALUES (1) | INSERT INTO t VALUES (1) | COMMIT | SYNC | COMMIT | SYNC | INSERT INTO t VALUES (5) | SYNC
+  result 1: COMMAND_OK tag=BEGIN
+  result 2: COMMAND_OK tag=INSERT 0 1
+  result 3: FATAL_ERROR (ERROR:  duplicate key value violates unique constraint "t_pkey")
+  result 4: PIPELINE_ABORTED
+  result 5: PIPELINE_SYNC
+  result 6: COMMAND_OK tag=ROLLBACK
+  result 7: PIPELINE_SYNC
+  result 8: COMMAND_OK tag=INSERT 0 1
+  result 9: PIPELINE_SYNC
+table t after: [5]

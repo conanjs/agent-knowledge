@@ -1,0 +1,54 @@
+=== Q1a pg_prove -v on two files (each prints its backend PID and file 1's session-level traces)
+t-q1/01-session-a.sql .. 
+1..1
+# file 01 pg_backend_pid=211
+# file 01 backend_start=2026-12-04 06:59:11.041649+00
+# file 01 app.marker=set-by-file-01
+# file 01 temp table q1_marker=q1_marker
+ok 1 - file 01 ran
+ok
+t-q1/02-session-b.sql .. 
+1..1
+# file 02 pg_backend_pid=213
+# file 02 backend_start=2026-12-04 06:59:11.084273+00
+# file 02 app.marker=<unset>
+# file 02 temp table q1_marker=<absent>
+ok 1 - file 02 ran
+ok
+All tests successful.
+Files=2, Tests=2,  1 wallclock secs ( 0.02 usr  0.01 sys +  0.04 cusr  0.00 csys =  0.07 CPU)
+Result: PASS
+exit=0
+=== Q1b control: the same two files in ONE psql session (psql -f a -f b)
+1..1
+# file 01 pg_backend_pid=215
+# file 01 backend_start=2026-12-04 06:59:11.120566+00
+# file 01 app.marker=set-by-file-01
+# file 01 temp table q1_marker=q1_marker
+ok 1 - file 01 ran
+1..1
+# file 02 pg_backend_pid=215
+# file 02 backend_start=2026-12-04 06:59:11.120566+00
+# file 02 app.marker=set-by-file-01
+# file 02 temp table q1_marker=q1_marker
+ok 1 - file 02 ran
+exit=0
+=== Q1c pg_prove's own psql command line (pg_prove --verbose --dry-run is not an option; show the source handler's command build)
+84:Creates an iterator that will call C<psql> to run the pgTAP tests
+106:  psql -U postgres -d try -f pgtap.sql
+244:The pgTAP tests are run by executing C<psql>, the PostgreSQL command-line
+251:=item C<psql>
+253:The path to the C<psql> command. Defaults to simply "psql", which should work
+265:username will be used, in which case C<psql> will fall back on either the
+280:time C<psql> was compiled, usually 5432.
+284:Specifies a hash of printing options in the style of C<\pset> in the C<psql>
+285:program. See the L<psql
+286:documentation|https://www.postgresql.org/docs/current/static/app-psql.html> for
+307:    my @command = ( $config->{psql} || 'psql' );
+308:    push @command, qw(
+309:      --no-psqlrc
+318:        push @command, "--$_" => $config->{$_} if defined $config->{$_};
+323:            push @command, '--pset', "$k=$v";
+329:            push @command, '--set', "$k=$v";
+336:        push @command, '--command', $fn;
+341:        push @command, '--file', $fn;
