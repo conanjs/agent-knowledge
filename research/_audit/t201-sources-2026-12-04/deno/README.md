@@ -26,4 +26,4 @@ Source-reading part of the T-200/T-201 Deno work (plan `research/_audit/t200-pla
 ## Corrections found on the way
 
 - `loader-hooks-deep-dive.md` §2 diagram draws "build static graph" before "run --import files". In 2.9.8 the preload files run first and the main module's graph is built afterwards ([A]); what comes first is the graph step relative to the hook **functions**, not to the loader file.
-- Not changed, noted for a later item: `loader-hooks-deep-dive.md` §3.4 item 5 and the §5 invariant say a `virtual:` static import "passed the graph step" (case c2). c2's loader registers a load hook, so in 2.9.8 graph preparation errors are swallowed there ([C]); c2 does not show whether `virtual:` would pass the graph step on its own.
+- Noted in the doc (a pointer added to §3.4 item 5 and the §5 invariant, the claim itself kept): `loader-hooks-deep-dive.md` §3.4 item 5 and the §5 invariant say a `virtual:` static import "passed the graph step" (case c2). c2's loader registers a load hook, so in 2.9.8 graph preparation errors are swallowed there ([C]); c2 does not show whether `virtual:` would pass the graph step on its own.
