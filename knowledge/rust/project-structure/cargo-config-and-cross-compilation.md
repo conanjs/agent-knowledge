@@ -123,7 +123,7 @@ Cargo configuration files, `CARGO_*` environment variables, `--config` and the b
 ## Lookup notes
 - `RUSTFLAGS` hides every `rustflags` entry in config files; a `[target.<triple>]` entry hides `build.rustflags` ✅[^cfg] ✅[^lab].
 - With `--target`, build scripts and proc macros are built separately and do not receive `RUSTFLAGS` ✅[^bc].
-- A custom-named target dir inside the package plus a build script without `cargo::rerun-if-changed` made every build `Dirty … the precalculated components changed`; moving the target dir out, or declaring `rerun-if-changed`, gave `Fresh` ✅[^lab].
+- A custom-named target dir inside the package plus a build script without `cargo::rerun-if-changed` made every build `Dirty … the precalculated components changed`; moving the target dir out, or declaring `rerun-if-changed`, gave `Fresh` ✅[^lab]. Cargo's default `<package>/target`, and a target dir set to `target` with `--config`, also gave `Fresh` on the second build, while `td-ws` was `Dirty` again ✅[^t200] (package copies in a git-ignored folder, as in the lab).
 - Changing `RUSTFLAGS` builds a separate unit; switching back was `Fresh` ✅[^lab].
 - Source replacement assumes identical code in both sources; it is not for patches or private registries ✅[^sr].
 - Use a private `CARGO_HOME` and `CARGO_NET_OFFLINE=true` to test configuration without touching the user's own cache (analysis, ours; this is how the lab ran).
@@ -136,10 +136,11 @@ Cargo configuration files, `CARGO_*` environment variables, `--config` and the b
 - Before a cross-build, install the target's standard library; a `[target.<triple>] linker` alone is not enough.
 
 ## Verification status
-- Verified: 98 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 99 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/rust/cargo-config-2026-12-04/` — packages, private `CARGO_HOME` config, `run.sh` and raw outputs `out/01_precedence.txt` … `out/06_vendor.txt`; Windows 11 x64 native, `cargo 1.100.1 (3acc79c0c 2026-11-05)`, `rustc 1.100.1`, 2026-12-04. [^lab]
+- `research/rust/cargo-config-2026-12-04/t200-rerun/` — the T-200 re-run of the fingerprint case: the default `target` dir (`out/R1_default_target.txt:43`), `target` set with `--config` (`out/R1b_named_target.txt:43`) and the original `td-ws` (`out/R1c_control_td_ws.txt:37`); same machine and toolchain, private `CARGO_HOME`, `CARGO_NET_OFFLINE=true`, 2026-12-04. [^t200]
 - `rust/project-structure/cargo-config-build-cache-deep-dive.md` — the deep dive this doc was synthesized from (local artifact, not a fact source).
 - [Configuration](https://doc.rust-lang.org/cargo/reference/config.html) — The Cargo Book (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: Catalog, Lookup notes. [^cfg]
 - [Environment Variables](https://doc.rust-lang.org/cargo/reference/environment-variables.html) — The Cargo Book (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: Catalog. [^env]

@@ -53,3 +53,7 @@ bash run.sh          # from this folder, about 20 seconds
 | The Cargo Book: Source Replacement | https://doc.rust-lang.org/cargo/reference/source-replacement.html | same-source assumption, `replace-with`, directory sources and `.cargo-checksum.json` |
 | The Cargo Book: cargo build | https://doc.rust-lang.org/cargo/commands/cargo-build.html | `--target`, `--target-dir`, `--offline`, `--frozen`, `--locked`, `--config`, `--timings` |
 | The Cargo Book: cargo vendor | https://doc.rust-lang.org/cargo/commands/cargo-vendor.html | what `cargo vendor` does, the printed config, `--respect-source-config` |
+
+## Re-run
+
+- `t200-rerun/` (2026-12-04, tracker item T-200): the fingerprint case with the default `target` directory (R1), with `target` set by `--config` (R1b) and with `td-ws` again (R1c, control). See its README.
