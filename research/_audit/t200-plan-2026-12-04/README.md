@@ -15,7 +15,31 @@ V asked on 2026-12-04 for a careful plan before any lab re-run for T-200, since 
   - `footers.txt` / `f2.txt` / `marks.txt`: per-file footer counts and marker counts.
   - `files.txt`: the files searched.
   - `paths.txt`: every `research/` path the 168 files cite, used to check that each one exists.
-- **Times** are estimates, not measurements.
+- **Times** are estimates, not measurements. The "write + review" column in §3 (40 min to 1 h 30 per lab) came from the triage agent and is too high; see "Time estimate, corrected" below.
+- **Method:** normal subagents (one per lab), each given a brief, running the lab, editing its docs and running the `review-knowledge-doc` skill; not the `research-orchestrator` agent, which is for new research runs.
+
+### Time estimate, corrected on 2026-12-04 (from measured agent times)
+
+Measured from the subagent transcripts of this session (`out/review-agent-times.txt`; wall time, first to last entry):
+
+- **Review only (`review-knowledge-doc`, PR #61):** each of the 7 group reviewers took 701–1,412 s, which is 12–24 min per group of 17–33 files:
+
+  | Group | Topic | Files | Wall time |
+  |---|---|---|---|
+  | A | NestJS | 33 | 922 s |
+  | B | Python | 22 | 1,335 s |
+  | C | Java, Kubernetes | 23 | 1,412 s |
+  | D | .NET, EF Core | 18 | 979 s |
+  | E | PostgreSQL | 17 | 1,145 s |
+  | F | Go, Rust, Linux | 24 | 975 s |
+  | G | JS, Deno, Bun, gRPC | 29 | 701 s |
+
+  A and F/G used sub-reviewers of 386–634 s each. That is about 0.5–1.4 min of wall time per file.
+- **Lab plus docs, whole item (2026-12-04 rounds, without the review):** T-184 14 min, T-140 21 min, T-97 22 min, T-65 41 min (`research/_audit/agent-time-and-checks-2026-12-04/out/per-agent-2026-12-04-rounds.txt`).
+- **So per T-200 lab** (2–5 docs touched): run 1–12 min, plus writing about 10–25 min, plus review about 5–10 min, which is roughly **20–45 min per lab**, not 1 h+.
+  - The 11 local labs run 3–4 at a time take about **1.5–2.5 h** of wall time.
+  - Cases that measure time (L4 Q6 pipelining, L10 K2 ConfigMap delays) run alone, with no other heavy job.
+- These are still estimates. The measured agents did similar but not identical work.
 - **Run rules for T-200:**
   - one lab per stage, smoke step first, commit raw output per stage;
   - the same image digests and toolchains as the original labs;
