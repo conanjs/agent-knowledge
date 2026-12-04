@@ -47,7 +47,7 @@ webhooks:
 
 1. **Client → API server:** creates or updates a custom object.
 2. **API server, schema:** checks the CRD's structural OpenAPI v3 schema and rejects violations, listing all of them. ✅[^crd][^l11]
-3. **API server, admission:** evaluates matching ValidatingAdmissionPolicies (CEL; `Deny`, `Warn` or `Audit`) and calls matching webhooks over HTTPS; a webhook call that errors or times out is handled by `failurePolicy`. ✅[^vap][^adm]
+3. **API server, admission:** evaluates matching ValidatingAdmissionPolicies (CEL; `Deny`, `Warn` or `Audit`) and calls matching webhooks over HTTPS; a webhook call that errors or times out is handled by `failurePolicy`. ✅[^vap][^adm] When a denying VAP and a `Fail` webhook that could not be reached matched the same create on k3s v1.36.7, the VAP's denial came back and the webhook was not called; with the VAP on `Warn`, the webhook's error came back. ✅[^k1]
 4. **API server, storage:** stores the object. Writes to the main resource ignore `.status`; `/status` writes ignore everything else; `metadata.generation` rises on every change except to `.metadata` or `.status`. ✅[^crd][^l12]
 5. **Operator (watch, then reconcile):** sees the object, makes the cluster match its spec (here a ConfigMap with an owner reference), and writes `status` through `/status`. ✅[^op][^l20]
 6. **Operator, again and again:** a periodic resync re-runs reconcile, so drift such as a deleted ConfigMap is repaired without any new event. ✅[^l22]
@@ -90,7 +90,7 @@ k3s v1.36.7, CRD `widgets.lab.example.com` (size 1 to 10, color red or blue, sta
 - Write operators as level-triggered reconcilers with a resync, so drift is repaired without an event.
 
 ## Verification status
-- Verified: 25 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 26 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [Operator pattern](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/) — Kubernetes project, living (retrieved 2026-12-04). Backs: operators and the control loop. [^op]
@@ -112,6 +112,7 @@ k3s v1.36.7, CRD `widgets.lab.example.com` (size 1 to 10, color red or blue, sta
 - [out/41-webhook-deny.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/41-webhook-deny.txt) — lab. [^l41]
 - [out/42-webhook-down-fail.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/42-webhook-down-fail.txt) — lab. [^l42]
 - [out/43-webhook-down-ignore.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/43-webhook-down-ignore.txt) — lab. [^l43]
+- [t200-rerun/out/10-k1-both-match.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/t200-rerun/out/10-k1-both-match.txt) — lab re-run: VAP message at line 16, no webhook counters at lines 18–20; with the VAP on `Warn`, [t200-rerun/out/14-k1-vap-warn.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/t200-rerun/out/14-k1-vap-warn.txt) lines 6–7. [^k1]
 - `kubernetes/architecture/custom-resources-operators-and-webhooks-deep-dive.md` — the deep dive this doc was distilled from.
 
 ## Related

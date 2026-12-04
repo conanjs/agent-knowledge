@@ -1,0 +1,27 @@
+# VAP widget-size-not-7 (Deny), then the webhook (failurePolicy Fail, Service ext-system/widget-webhook-missing does not exist); create Widget seven (size 7) in demo: both match
+$ kubectl apply -f manifests/30-vap.yaml
+validatingadmissionpolicy.admissionregistration.k8s.io/widget-size-not-7 created
+validatingadmissionpolicybinding.admissionregistration.k8s.io/widget-size-not-7 created
+exit=0
+$ kubectl apply -f manifests/50-webhook-missing-service.yaml
+validatingwebhookconfiguration.admissionregistration.k8s.io/widget-webhook-missing created
+exit=0
+$ kubectl get svc,endpointslices -n ext-system
+No resources found in ext-system namespace.
+exit=0
+$ metrics
+(end of matching metrics)
+exit=0
+$ kubectl apply -f manifests/31-widget-seven.yaml
+The widgets "seven" is invalid: : ValidatingAdmissionPolicy 'widget-size-not-7' with binding 'widget-size-not-7' denied request: size 7 is not allowed by policy
+exit=1
+$ metrics
+apiserver_validating_admission_policy_check_total{enforcement_action="deny",error_type="invalid_error",policy="widget-size-not-7",policy_binding="widget-size-not-7"} 1
+(end of matching metrics)
+exit=0
+$ kubectl create -f manifests/31-widget-seven.yaml
+The widgets "seven" is invalid: : ValidatingAdmissionPolicy 'widget-size-not-7' with binding 'widget-size-not-7' denied request: size 7 is not allowed by policy
+exit=1
+$ kubectl get widgets -A
+No resources found
+exit=0

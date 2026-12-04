@@ -30,7 +30,7 @@ ConfigMap consumption and updates, LimitRange, ResourceQuota for pods, QoS class
 
 | Consumer | Updated in a running pod? | Delay | Source |
 |---|---|---|---|
-| Volume file | Yes | Up to kubelet sync period + cache delay (watch delay, TTL, or 0); 89 s in the lab with a 1 min sync period | ✅[^cm][^l11] |
+| Volume file | Yes | Up to kubelet sync period + cache delay (watch delay, TTL, or 0); 89 s in the lab with a 1 min sync period | ✅[^cm][^l11] Five re-runs on an otherwise idle machine: 69.3, 68.0, 83.8, 80.0 and 87.5 s, all above the 1 min sync period ✅[^k2] |
 | Env var (`valueFrom.configMapKeyRef`, `envFrom`) | No; recreate the pod | — | ✅[^cm][^l11][^l12] |
 | Volume mounted with `subPath` | No; recreate the pod | — | ✅[^cm][^l11][^l12] |
 | `immutable: true` ConfigMap | Cannot change `data` or unset `immutable`; recreate it | — | ✅[^cm][^l13] |
@@ -96,7 +96,7 @@ ConfigMap consumption and updates, LimitRange, ResourceQuota for pods, QoS class
 ## Lookup notes
 - LimitRange and ResourceQuota act only at admission: existing pods keep their values. ✅[^lr][^rq]
 - With a limits-only container, the request comes from the limit even when a LimitRange has a `defaultRequest`. ✅[^l22]
-- Zombie processes keep their PIDs: a container whose PID 1 never reaps children stayed at 126 of 128 PIDs after its children exited. ✅[^l42]
+- Zombie processes keep their PIDs: a container whose PID 1 never reaps children stayed at 126 of 128 PIDs after its children exited. ✅[^l42] With a busybox `sh` as PID 1 that waits on a long child (`while true; do sleep 3600 & wait; done`), the same test left 3 PIDs and no zombie, and `kubectl exec` worked. ✅[^k3]
 - A quota rejection of a Deployment's pods is not an error on `kubectl apply`: the Deployment shows fewer ready pods (`2/3`), and the quota message appears in the ReplicaSet's `FailedCreate` events. ✅[^l33] The lab did not run `kubectl describe deployment`, which the page suggests for the status. ✅[^rq] (Corrected on 2026-12-04: this said the rejection "appears only in the ReplicaSet's events".)
 
 ## Takeaways
@@ -106,7 +106,7 @@ ConfigMap consumption and updates, LimitRange, ResourceQuota for pods, QoS class
 - Set `podPidsLimit` on every node, the same everywhere, and run a PID 1 that reaps children. [rule-candidate]
 
 ## Verification status
-- Verified: 40 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 42 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [ConfigMaps](https://kubernetes.io/docs/concepts/configuration/configmap/) — Kubernetes project, living (retrieved 2026-12-04). Backs: consumers and updates, immutable, size, cache modes. [^cm]
@@ -131,6 +131,8 @@ ConfigMap consumption and updates, LimitRange, ResourceQuota for pods, QoS class
 - [out/40-pid-loop.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/40-pid-loop.txt) — lab. [^l40]
 - [out/41-pid-forkbomb.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/41-pid-forkbomb.txt) — lab. [^l41]
 - [out/42-pid-zombies.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/42-pid-zombies.txt) — lab. [^l42]
+- [t200-rerun README](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/t200-rerun/README.md) — lab re-run, the K2 table: first `bonjour` at line 83, 82, 95, 92 and 98 of `t200-rerun/out/20-k2-run1.txt` … `20-k2-run5.txt`; only the lab's container running (`out/19-k2-machine-state-before.txt` line 3). [^k2]
+- [t200-rerun/out/31-k3-reaper-pid1.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/t200-rerun/out/31-k3-reaper-pid1.txt) — lab re-run: `pids.current=3` at line 9, no `Z` at line 17, `exec-into-the-pod` at line 20. [^k3]
 - `kubernetes/configuration/configmaps-quotas-and-limitranges-deep-dive.md` — the deep dive this doc was distilled from.
 
 ## Related

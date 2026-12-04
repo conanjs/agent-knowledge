@@ -1,0 +1,94 @@
+# K2 run 1: fresh ConfigMap greeting=hello and fresh pod cm-reader; then patch greeting=bonjour and poll the mounted file every 1 s for up to 180 s
+$ kubectl exec -n cfg cm-reader -- sh -c echo "env GREETING=$GREETING"; echo "file /config/greeting=$(cat /config/greeting)"; ls -la /config/
+env GREETING=hello
+file /config/greeting=hello
+total 12
+drwxrwxrwx    3 0        0             4096 Dec  4 07:37 .
+drwxr-xr-x    1 0        0             4096 Dec  4 07:37 ..
+drwxr-xr-x    2 0        0             4096 Dec  4 07:37 ..2026_12_04_07_37_18.2897738235
+lrwxrwxrwx    1 0        0               32 Dec  4 07:37 ..data -> ..2026_12_04_07_37_18.2897738235
+lrwxrwxrwx    1 0        0               15 Dec  4 07:37 greeting -> ..data/greeting
+exit=0
+$ kubectl get pod cm-reader -n cfg -o jsonpath=pod startTime={.status.startTime} container startedAt={.status.containerStatuses[0].state.running.startedAt}{"\n"}
+pod startTime=2026-12-04T07:37:18Z container startedAt=2026-12-04T07:37:18Z
+exit=0
+$ sh -c echo host_epoch=$(date +%s.%N) node_epoch=$(docker exec t200-l10-k3s date +%s.%N) host_epoch=$(date +%s.%N)
+host_epoch=1796369839.224733100 node_epoch=1796369839.401962546 host_epoch=1796369839.534209500
+exit=0
+patch sent at 2026-12-04T07:37:19.558554800Z (host clock)
+$ kubectl patch configmap app-config -n cfg --type merge -p {"data":{"greeting":"bonjour"}}
+configmap/app-config patched
+exit=0
+patch returned at 2026-12-04T07:37:19.678382700Z (host clock); t+ below counts from here
+$ kubectl get configmap app-config -n cfg -o jsonpath=resourceVersion={.metadata.resourceVersion} managedFields times={.metadata.managedFields[*].time}{"\n"}
+resourceVersion=539 managedFields times=2026-12-04T07:37:18Z 2026-12-04T07:37:19Z
+exit=0
+t+0.3s file=hello
+t+1.5s file=hello
+t+2.7s file=hello
+t+3.9s file=hello
+t+5.1s file=hello
+t+6.3s file=hello
+t+7.5s file=hello
+t+8.8s file=hello
+t+10.0s file=hello
+t+11.2s file=hello
+t+12.4s file=hello
+t+13.6s file=hello
+t+14.8s file=hello
+t+16.0s file=hello
+t+17.2s file=hello
+t+18.5s file=hello
+t+19.7s file=hello
+t+20.9s file=hello
+t+22.1s file=hello
+t+23.3s file=hello
+t+24.5s file=hello
+t+25.7s file=hello
+t+26.9s file=hello
+t+28.1s file=hello
+t+29.3s file=hello
+t+30.5s file=hello
+t+31.7s file=hello
+t+32.9s file=hello
+t+34.2s file=hello
+t+35.4s file=hello
+t+36.6s file=hello
+t+37.8s file=hello
+t+39.0s file=hello
+t+40.2s file=hello
+t+41.4s file=hello
+t+42.7s file=hello
+t+43.9s file=hello
+t+45.1s file=hello
+t+46.3s file=hello
+t+47.5s file=hello
+t+48.7s file=hello
+t+49.9s file=hello
+t+51.1s file=hello
+t+52.4s file=hello
+t+53.6s file=hello
+t+54.8s file=hello
+t+56.0s file=hello
+t+57.2s file=hello
+t+58.4s file=hello
+t+59.6s file=hello
+t+60.8s file=hello
+t+62.0s file=hello
+t+63.3s file=hello
+t+64.5s file=hello
+t+65.7s file=hello
+t+66.9s file=hello
+t+68.1s file=hello
+t+69.3s file=bonjour
+$ kubectl exec -n cfg cm-reader -- sh -c echo "env GREETING=$GREETING"; echo "file /config/greeting=$(cat /config/greeting)"; echo "subPath /sub/greeting=$(cat /sub/greeting)"; ls -la /config/
+env GREETING=hello
+file /config/greeting=bonjour
+subPath /sub/greeting=hello
+total 12
+drwxrwxrwx    3 0        0             4096 Dec  4 07:38 .
+drwxr-xr-x    1 0        0             4096 Dec  4 07:37 ..
+drwxr-xr-x    2 0        0             4096 Dec  4 07:38 ..2026_12_04_07_38_28.2411292788
+lrwxrwxrwx    1 0        0               32 Dec  4 07:38 ..data -> ..2026_12_04_07_38_28.2411292788
+lrwxrwxrwx    1 0        0               15 Dec  4 07:37 greeting -> ..data/greeting
+exit=0

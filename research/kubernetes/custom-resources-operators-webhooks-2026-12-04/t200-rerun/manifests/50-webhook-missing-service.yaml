@@ -1,0 +1,16 @@
+# T-200 K1: the lab's validating webhook registration (41-webhook-config.template.yaml), Widgets only,
+# pointing at a Service that does not exist. No caBundle: the call never gets as far as TLS.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata: {name: widget-webhook-missing}
+webhooks:
+- name: widgets.lab.example.com
+  clientConfig:
+    service: {name: widget-webhook-missing, namespace: ext-system, path: /validate}
+  rules:
+  - {apiGroups: [lab.example.com], apiVersions: [v1], operations: [CREATE, UPDATE], resources: [widgets]}
+  namespaceSelector: {matchLabels: {webhook-demo: "on"}}
+  failurePolicy: Fail
+  sideEffects: None
+  admissionReviewVersions: [v1]
+  timeoutSeconds: 5

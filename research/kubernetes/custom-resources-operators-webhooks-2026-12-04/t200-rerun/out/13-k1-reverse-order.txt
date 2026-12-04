@@ -1,0 +1,20 @@
+# delete both, register the webhook first and the VAP second; create seven in demo again
+$ kubectl delete validatingadmissionpolicybinding widget-size-not-7
+validatingadmissionpolicybinding.admissionregistration.k8s.io "widget-size-not-7" deleted
+exit=0
+$ kubectl delete validatingadmissionpolicy widget-size-not-7
+validatingadmissionpolicy.admissionregistration.k8s.io "widget-size-not-7" deleted
+exit=0
+$ kubectl delete validatingwebhookconfiguration widget-webhook-missing
+validatingwebhookconfiguration.admissionregistration.k8s.io "widget-webhook-missing" deleted
+exit=0
+$ kubectl apply -f manifests/50-webhook-missing-service.yaml
+validatingwebhookconfiguration.admissionregistration.k8s.io/widget-webhook-missing created
+exit=0
+$ kubectl apply -f manifests/30-vap.yaml
+validatingadmissionpolicy.admissionregistration.k8s.io/widget-size-not-7 created
+validatingadmissionpolicybinding.admissionregistration.k8s.io/widget-size-not-7 created
+exit=0
+$ kubectl apply -f manifests/31-widget-seven.yaml
+The widgets "seven" is invalid: : ValidatingAdmissionPolicy 'widget-size-not-7' with binding 'widget-size-not-7' denied request: size 7 is not allowed by policy
+exit=1

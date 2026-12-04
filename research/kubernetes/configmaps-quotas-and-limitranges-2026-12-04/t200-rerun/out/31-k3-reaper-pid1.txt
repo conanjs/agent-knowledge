@@ -1,0 +1,27 @@
+# K3: the same loop in a pod whose PID 1 is a busybox sh that waits (while true; do sleep 3600 & wait; done), then 35 s later who holds the PIDs
+$ kubectl exec -n pid reaper -- sh -c sh -c "n=0; while [ \$n -lt 1000 ]; do sleep 30 & n=\$((n+1)); echo \$n > /dev/shm/n; done" 2>/dev/null; read n < /dev/shm/n; echo "background sleeps started=$n"
+background sleeps started=123
+exit=0
+$ sleep 35
+exit=0
+$ node d=$(find /sys/fs/cgroup/kubepods -maxdepth 2 -name pod4bf6548c-6918-49df-8b3f-4dbae941a9cf); echo pod cgroup=$d; echo pids.max=$(cat $d/pids.max) pids.current=$(cat $d/pids.current); cat $d/pids.events; echo cgroup.procs:; for q in $(cat $d/*/cgroup.procs); do echo "  $q $(cat /proc/$q/comm) $(grep NSpid /proc/$q/status | tr '\t' ' ')"; done; P1=$(for q in $(cat $d/*/cgroup.procs); do [ "$(cat /proc/$q/comm)" != pause ] && grep -q 'NSpid:.*[[:space:]]1$' /proc/$q/status && echo $q; done); echo "container PID 1: host pid $P1, comm $(cat /proc/$P1/comm), cmdline $(tr '\0' ' '< /proc/$P1/cmdline)"; echo "children of the container's PID 1, by state:"; for s in /proc/[0-9]*/status; do awk -v p=$P1 '/^State/{st=$2} /^PPid/{if ($2==p) print st}' $s 2>/dev/null; done | sort | uniq -c
+pod cgroup=/sys/fs/cgroup/kubepods/besteffort/pod4bf6548c-6918-49df-8b3f-4dbae941a9cf
+pids.max=128 pids.current=3
+max 1
+cgroup.procs:
+  10354 pause NSpid: 10354 1
+  10380 sh NSpid: 10380 1
+  10393 sleep NSpid: 10393 8
+container PID 1: host pid 10380, comm sh, cmdline sh -c while true; do sleep 3600 & wait; done 
+children of the container's PID 1, by state:
+      1 S
+exit=0
+$ kubectl exec -n pid reaper -- echo exec-into-the-pod
+exec-into-the-pod
+exit=0
+$ kubectl get pod reaper -n pid -o jsonpath=restartCount={.status.containerStatuses[0].restartCount}{"\n"}
+restartCount=0
+exit=0
+$ kubectl delete pod reaper -n pid --wait=true
+pod "reaper" deleted from pid namespace
+exit=0
