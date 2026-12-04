@@ -13,7 +13,7 @@ tags: [grpc, kubernetes, load-balancing, headless-service, round-robin, max-conn
 # Spread gRPC calls across pods on Kubernetes
 
 ## Summary
-**TL;DR:** Add a headless Service next to the normal one, point the client at `dns:///<headless-name>:<port>` with the `round_robin` policy, and set `MaxConnectionAge` on the servers so clients re-resolve and find new pods. In the lab this turned 300 calls on one pod into 101 / 100 / 99 on three, and a scale-up from 3 to 5 pods reached all 5 within about 30 s instead of never. ✅[^lb][^dns][^l10][^l13][^l20][^l22]
+**TL;DR:** Add a headless Service next to the normal one, point the client at `dns:///<headless-name>:<port>` with the `round_robin` policy, and set `MaxConnectionAge` on the servers so clients re-resolve and find new pods. In the lab this turned 300 calls on one pod into 101 / 100 / 99 on three, and a scale-up from 3 to 5 pods reached all 5 within about 30 s of the client's start, where without `MaxConnectionAge` the new pods got no calls during the whole 80 s run. ✅[^lb][^dns][^l10][^l13][^l20][^l22] Corrected on 2026-12-04: this said "instead of never"; the lab ran 80 s, so "never" was not observed beyond that.
 
 **Use this when:** one pod of a gRPC Deployment takes all the traffic from a client, or new pods stay idle after a scale-up.
 
@@ -68,7 +68,7 @@ tags: [grpc, kubernetes, load-balancing, headless-service, round-robin, max-conn
 |---|---|---|
 | All calls on one pod, target is the ClusterIP name | DNS returns only the cluster IP | Target the headless name with `dns:///` ✅[^dns][^l10][^l11] |
 | All calls on one pod, target is headless | Policy is still `pick_first` | Set `round_robin` ✅[^lb][^l12] |
-| New pods idle after a scale-up | The DNS resolver re-resolves only on request, at least 30 s apart; healthy connections never ask | Set server `MaxConnectionAge` ✅[^res][^l20][^l22] |
+| New pods idle after a scale-up | grpc-go's DNS resolver, after a successful lookup, re-resolves only on request, at least 30 s apart (after a failed lookup it retries on a backoff timer); healthy connections never ask | Set server `MaxConnectionAge` ✅[^res][^l20][^l22] |
 | ClusterIP with `MaxConnectionAge` still uses one pod at a time | Each reconnect still goes to a single pod | Use the headless Service as well ✅[^l23] |
 
 ## Rollback

@@ -13,7 +13,7 @@ tags: [grpc, deadlines, timeouts, cancellation, retry, service-config, status-co
 # gRPC deadlines, cancellation, retries and status codes
 
 ## Summary
-**TL;DR:** gRPC sets **no deadline** unless the client sets one, so a call to a stuck server can wait forever. A deadline set on the first call travels down a chain of services as a shrinking timeout, and when it expires every hop's handler is told to stop; but the library cannot interrupt a handler, so the handler must check for cancellation itself. Retries happen only for the status codes a service-config `retryPolicy` lists, only before the server has sent response headers, at most 5 attempts, and always inside the one original deadline. ✅[^dl][^can][^a6][^l04][^l07]
+**TL;DR:** gRPC sets **no deadline** unless the client sets one, so a call to a stuck server can wait forever. A deadline set on the first call travels down a chain of services as a shrinking timeout, and when it expires every hop's handler is told to stop; but the library cannot interrupt a handler, so the handler must check for cancellation itself. Apart from transparent retries of calls that no server handler saw (§5.1), retries happen only for the status codes a service-config `retryPolicy` lists, only before the server has sent response headers, at most 5 attempts (the client-side default cap, which the client's channel arguments can change), and always inside the one original deadline. ✅[^dl][^can][^a6][^l04][^l07] Corrected on 2026-12-04: the summary said "Retries happen only for the status codes a service-config `retryPolicy` lists" without the transparent-retry exception of §5.1, and "at most 5 attempts" without saying it is a default.
 
 **Use this when:** choosing a deadline for a gRPC client; a chain of microservices piles up requests behind one slow service; writing a long-running handler; adding a `retryPolicy` or deciding which status code a server should return for a failure.
 
@@ -64,13 +64,13 @@ A timeout (a duration) and a deadline (a point in time) are two spellings of the
 
 ### 3.3 Propagation down a chain
 
-When a handler calls another server, it should honour the original deadline. Java and Go propagate it by default; C++ needs it switched on. ✅[^dl] In Go, "by default" means: pass the handler's incoming `ctx` (or a child of it) to the outgoing call. A handler that starts a fresh `context.Background()` drops the deadline and the cancellation. ⚠️ unverified (analysis, ours; the lab only ran the passing case)
+When a handler calls another server, it should honour the original deadline. Java and Go propagate it by default; C++ needs it switched on. ✅[^dl] In Go, "by default" means: pass the handler's incoming `ctx` (or a child of it) to the outgoing call. A handler that starts a fresh `context.Background()` drops the deadline and the cancellation: Go's docs say a `Background` context "is never canceled, has no values, and has no deadline". ✅[^goctx] (Documented, not run: the lab only ran the passing case. Upgraded on 2026-12-04 from "⚠️ unverified (analysis, ours)" after reading the Go `context` docs.)
 
 The deadline is not sent as a clock time. The library converts it to a **timeout with the time already spent deducted**, so servers with skewed clocks still agree. ✅[^dl] The lab shows the shrinking budget: front received 2 s, spent 500 ms, and back received 1.5 s. ✅[^l04]
 
 ### 3.4 Choosing the value
 
-The guide's method: start from an educated guess (network latency, server processing time) and validate it with load tests. ✅[^dl] In a chain, each hop sees only what is left, so an inner service's own timeouts never extend the caller's budget. ✅[^dl][^l04]
+The guide's method: start from an educated guess (network latency, server processing time) and validate it with load tests. ✅[^dl] In a chain, each hop sees only what is left. ✅[^dl][^l04] In Go, an inner service's own timeout set on the incoming `ctx` cannot extend that budget: if the parent's deadline is earlier, `context.WithDeadline` (and so `WithTimeout`) keeps the parent's. ✅[^goctx] Corrected on 2026-12-04: this read "so an inner service's own timeouts never extend the caller's budget", citing only the deadlines guide and the lab, which do not cover inner timeouts; the rule is Go's `context` rule, and other languages were not checked.
 
 ## 4. Cancellation
 
@@ -166,7 +166,7 @@ All 17 codes, 0 to 16, are listed on the status-codes page. ✅[^sc] The ones th
 | `RESOURCE_EXHAUSTED` (8) | A quota or resource ran out | Library or application | ⚠️ unverified (analysis, ours: only with backoff, since it signals overload) |
 | `FAILED_PRECONDITION` (9) | System not in the required state | Only application code | No, not until the state is fixed ✅[^sc] |
 | `ABORTED` (10) | Concurrency conflict, e.g. a transaction abort | Only application code | At a higher level (retry the read-modify-write), per the status-codes guidance ✅[^sc] |
-| `INTERNAL` (13) | A broken invariant; a serious error | Library or application | No ✅[^sc][^l10] |
+| `INTERNAL` (13) | A broken invariant; a serious error | Library or application | Not by the lab's policy, which does not list it ✅[^l10]; the status-codes page reserves the code for serious errors and gives no retry advice for it ✅[^sc]. Corrected on 2026-12-04: this cell read "No ✅[^sc][^l10]", but the page does not say not to retry `INTERNAL` |
 | `UNAVAILABLE` (14) | Most likely transient; retry with backoff | Library (connection refused) or application | Yes: the guide says to use it when the client can retry just the failing call; but not always safe for non-idempotent calls ✅[^sc][^l14] |
 
 Seven codes are **never** produced by the library: `INVALID_ARGUMENT`, `NOT_FOUND`, `ALREADY_EXISTS`, `FAILED_PRECONDITION`, `ABORTED`, `OUT_OF_RANGE`, `DATA_LOSS`. Seeing one means application code returned it. ✅[^sc]
@@ -177,7 +177,7 @@ Seven codes are **never** produced by the library: `INVALID_ARGUMENT`, `NOT_FOUN
 |---|---|---|
 | No deadline and a hung server | The client waits forever | ✅[^dl]; lab with a 5 s handler ✅[^l03] |
 | Handler ignores `ctx` | Work continues after the client gave up; resources wasted | ✅[^dl][^can] |
-| Handler starts a new `context.Background()` for a downstream call | Deadline and cancellation stop at that hop | ⚠️ unverified (analysis, ours) |
+| Handler starts a new `context.Background()` for a downstream call | Deadline and cancellation stop at that hop | ✅[^goctx] (Go docs; not run. Upgraded on 2026-12-04 from ⚠️ unverified) |
 | Retrying `DEADLINE_EXCEEDED` at the caller | May repeat a write that already succeeded | ✅[^sc] |
 | `maxAttempts` above 5 | Treated as 5 without an error | ✅[^a6][^l12] |
 | Server sends headers before failing | Not retried, even for `UNAVAILABLE` | ✅[^a6][^l11] |
@@ -202,6 +202,7 @@ Seven codes are **never** produced by the library: `INVALID_ARGUMENT`, `NOT_FOUN
 - [Status Codes](https://grpc.io/docs/guides/status-codes/) — gRPC project, living (retrieved 2026-12-04). Backs: §7 codes and meanings, codes never produced by the library; §3.2 `DEADLINE_EXCEEDED` after success. [^sc]
 - [gRFC A6: gRPC Retry Design](https://github.com/grpc/proposal/blob/master/A6-client-retries.md) — gRPC project, 2017, living (retrieved 2026-12-04 as raw Markdown). Backs: §5 field rules, cap of 5, backoff formula, deadline across attempts, commit rules, transparent retries, `grpc-previous-rpc-attempts`, pushback, throttling scope; §5.5 hedging and Go not implementing it. [^a6]
 - [Wait-for-Ready](https://grpc.io/docs/guides/wait-for-ready/) — gRPC project, living (retrieved 2026-12-04). Backs: §6. [^wfr]
+- [context package](https://pkg.go.dev/context) — The Go Authors, living (retrieved 2026-12-04, go1.27.4). Backs: §3.3 `Background` has no deadline and is never canceled; §3.4 a child context keeps the parent's earlier deadline; §8. [^goctx]
 - [Lab README](../../../research/grpc/deadlines-cancellation-retries-2026-12-04/README.md) — `research/grpc/deadlines-cancellation-retries-2026-12-04/`: `main.go`, `run.sh`, the service configs, `go.mod`, `go.sum`, `sources.md`; grpc-go v1.85.0, go1.27.4 in `golang:1.27.4`, Docker Desktop 29.9.2 linux/amd64, 2026-12-04.
 - [out/03-no-deadline-slow.txt](../../../research/grpc/deadlines-cancellation-retries-2026-12-04/out/03-no-deadline-slow.txt) — no deadline, 5 s handler. Backs: §3.1. [^l03]
 - [out/04-deadline-chain.txt](../../../research/grpc/deadlines-cancellation-retries-2026-12-04/out/04-deadline-chain.txt) — 2 s deadline through front and back. Backs: Summary, §1, §3. [^l04]

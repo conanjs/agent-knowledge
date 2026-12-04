@@ -13,7 +13,7 @@ tags: [grpc, deadlines, timeouts, cancellation, retry, service-config, status-co
 # Deadlines, cancellation and retries in gRPC
 
 ## Summary
-**TL;DR:** gRPC sets no deadline by default. A deadline set by the first client travels down the call chain as a shrinking timeout, and expiry or a client cancel reaches every hop, but each handler must notice it and stop. Retries come only from a service-config `retryPolicy`, only for the listed status codes, only before the server sends headers, at most 5 attempts, all inside the one deadline. ✅[^dl][^can][^a6][^l04][^l07]
+**TL;DR:** gRPC sets no deadline by default. A deadline set by the first client travels down the call chain as a shrinking timeout, and expiry or a client cancel reaches every hop whose handler passes its incoming context on (the default in Go and Java; C++ needs it switched on), but each handler must notice it and stop. Apart from transparent retries of calls that no server handler saw, retries come only from a service-config `retryPolicy`, only for the listed status codes, only before the server sends headers, at most 5 attempts (the client-side default cap), all inside the one deadline. ✅[^dl][^can][^a6][^l04][^l07] Corrected on 2026-12-04: this summary said "Retries come only from a service-config `retryPolicy`" and "reaches every hop" with no conditions; transparent retries happen without a policy (How it works), propagation depends on the handler passing its context on, and the cap of 5 can be changed by the client's channel arguments.
 
 **Use this when:** setting client deadlines, writing a handler that calls other services or runs long, adding a `retryPolicy`, or choosing which status code a server returns.
 
