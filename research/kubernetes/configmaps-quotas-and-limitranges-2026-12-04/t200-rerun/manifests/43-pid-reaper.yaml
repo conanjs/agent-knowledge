@@ -1,0 +1,15 @@
+# T-200 K3: the pidtest pod of 40-pid-pidtest.yaml with a PID 1 that reaps.
+# PID 1 is a busybox sh whose `wait` blocks on a long child; ash's wait calls waitpid(-1), so it also
+# collects orphans re-parented to it. The child is 3600 s long so that PID 1 does not need to fork
+# while the pod is at its PID limit: a non-interactive sh exits when a fork fails (out/40-pid-loop.txt
+# of the original lab: no "loop-ended" line after "can't fork").
+apiVersion: v1
+kind: Pod
+metadata: {name: reaper, namespace: pid}
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: app
+    image: t200-l10-busybox:lab
+    imagePullPolicy: Never
+    command: ["/bin/busybox","sh","-c","/bin/busybox --install -s /bin && exec sh -c 'while true; do sleep 3600 & wait; done'"]

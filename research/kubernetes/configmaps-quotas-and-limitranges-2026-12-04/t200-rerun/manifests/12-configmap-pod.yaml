@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Pod
+metadata: {name: cm-reader, namespace: cfg}
+spec:
+  terminationGracePeriodSeconds: 1
+  containers:
+  - name: app
+    image: t200-l10-busybox:lab
+    imagePullPolicy: Never
+    command: ["/bin/busybox","sh","-c","/bin/busybox --install -s /bin && exec sleep 100000"]
+    env:
+    - name: GREETING
+      valueFrom: {configMapKeyRef: {name: app-config, key: greeting}}
+    volumeMounts:
+    - {name: cfg, mountPath: /config}
+    - {name: cfg, mountPath: /sub/greeting, subPath: greeting}
+  volumes:
+  - name: cfg
+    configMap: {name: app-config}

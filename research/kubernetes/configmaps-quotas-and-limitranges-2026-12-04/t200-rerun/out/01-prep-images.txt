@@ -1,0 +1,100 @@
+# 1. local k3s image
+$ docker image inspect rancher/k3s:v1.36.7-k3s1 --format {{.Id}} {{json .RepoDigests}} size={{.Size}} created={{.Created}}
+sha256:554a006738a9a290295ac4bcd3c14ec850e75da3bec7b112da4131d5f9ab202f ["rancher/k3s@sha256:554a006738a9a290295ac4bcd3c14ec850e75da3bec7b112da4131d5f9ab202f"] size=358847996 created=2026-12-02T20:30:18.720157894Z
+exit=0
+# 2. pod image, built from the original lab's image/ folder
+$ cat ../image/Dockerfile
+# A one-file image: the static busybox binary from the already-pulled rancher/k3s image.
+# Pods run "/bin/busybox --install -s /bin" first to create the applet links (sh, cat, sleep...).
+FROM rancher/k3s:v1.36.7-k3s1 AS k3s
+FROM scratch
+COPY --from=k3s /bin/busybox /bin/busybox
+ENTRYPOINT ["/bin/busybox"]
+exit=0
+$ docker build -t t200-l10-busybox:lab ../image
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 346B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/rancher/k3s:v1.36.7-k3s1
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [k3s 1/1] FROM docker.io/rancher/k3s:v1.36.7-k3s1@sha256:554a006738a9a290295ac4bcd3c14ec850e75da3bec7b112da4131d5f9ab202f
+#4 resolve docker.io/rancher/k3s:v1.36.7-k3s1@sha256:554a006738a9a290295ac4bcd3c14ec850e75da3bec7b112da4131d5f9ab202f 0.0s done
+#4 DONE 0.0s
+
+#5 [stage-1 1/1] COPY --from=k3s /bin/busybox /bin/busybox
+#5 CACHED
+
+#6 exporting to image
+#6 exporting layers done
+#6 exporting manifest sha256:61c5a630963c6c9af4b798fdd4f1fd06fd1743e75e1bac08af15577b155bb21d done
+#6 exporting config sha256:96b5de705d42f3ccadaaff0ed84704eefa603f12ba436f829edc5f7cbcf9d0b7
+#6 exporting config sha256:96b5de705d42f3ccadaaff0ed84704eefa603f12ba436f829edc5f7cbcf9d0b7 done
+#6 exporting attestation manifest sha256:59b80008e48fd7bcd6b3e0372872190fe706ed2f28294a124aee6e4d0db1cb97 0.0s done
+#6 exporting manifest list sha256:8a3d0fa15b78758bd973d761d51a4f87386d355f9783d58241025324f365ba7c 0.0s done
+#6 naming to docker.io/library/t200-l10-busybox:lab done
+#6 unpacking to docker.io/library/t200-l10-busybox:lab 0.0s done
+#6 DONE 0.1s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/xx96zgtdhcbqkt7tnfjxpuyrm
+exit=0
+$ docker image inspect t200-l10-busybox:lab --format {{.Id}} size={{.Size}}
+sha256:8a3d0fa15b78758bd973d761d51a4f87386d355f9783d58241025324f365ba7c size=1330594
+exit=0
+# 3. pause and CoreDNS images from the old d1-k3s volume (mounted read-only)
+$ docker volume inspect c1b55c33bc00043a401a2c608a0fd544f04fdf801928ab7c13028ba88d0b8281 --format {{.Name}} {{.CreatedAt}} {{.Mountpoint}}
+c1b55c33bc00043a401a2c608a0fd544f04fdf801928ab7c13028ba88d0b8281 2026-12-03T21:10:18Z /var/lib/docker/volumes/c1b55c33bc00043a401a2c608a0fd544f04fdf801928ab7c13028ba88d0b8281/_data
+exit=0
+$ docker run --rm --name t200-l10-export --privileged --tmpfs /work:size=512m -v c1b55c33bc00043a401a2c608a0fd544f04fdf801928ab7c13028ba88d0b8281:/old:ro -v D:/Company/ak-wt/t200-l10/research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/t200-rerun/cache/images:/out --entrypoint /bin/sh rancher/k3s:v1.36.7-k3s1 -c 
+set -u
+mkdir -p /work/root /work/state
+cp -a /old/agent/containerd/io.containerd.content.v1.content /old/agent/containerd/io.containerd.metadata.v1.bolt /work/root/
+containerd --root /work/root --state /work/state --address /work/state/c.sock > /work/containerd.log 2>&1 &
+for i in $(seq 1 30); do [ -S /work/state/c.sock ] && break; sleep 1; done
+C="ctr -a /work/state/c.sock -n k8s.io"
+echo "images in the old store:"; $C images ls -q
+for ref in $($C images ls -q | grep -E "^docker.io/rancher/mirrored-(pause|coredns-coredns):"); do
+  f=/out/$(echo "$ref" | sed "s#.*/##; s#:#_#").tar
+  echo "export $ref -> $f"; $C images export --platform linux/amd64 "$f" "$ref"; echo "exit=$?"
+  $C images ls | grep -F "$ref "
+done
+images in the old store:
+docker.io/library/d1-busybox:lab
+docker.io/library/d1-ext:lab
+docker.io/library/d1-grpc:lab
+docker.io/rancher/mirrored-coredns-coredns:1.15.0
+docker.io/rancher/mirrored-coredns-coredns@sha256:0a9d8c8ddf34347eb59aad9a8784f0710de88d6d112726d11d271f9bc6daca26
+docker.io/rancher/mirrored-pause:3.10.2
+docker.io/rancher/mirrored-pause@sha256:f548e0e8e3dc1896ca956272154dde3314e8cc4fde0a57577ee9fa1c63f5baf4
+sha256:4a83b15d3ecfe0d916b2d0a7991bc2854a629b8097017c2ee1ff65b30ae4c07c
+sha256:4c96453860ee3ba0f382cc42070ea4cc5a897fcd830658df868c5e1d099eecaa
+sha256:881cbdacb8c168aaba50f10b1458f36d1b976c5a856e72d3589bc9cd262f3442
+sha256:96b5de705d42f3ccadaaff0ed84704eefa603f12ba436f829edc5f7cbcf9d0b7
+sha256:f5ade82b217f0cb0066f98f2a1ec7aacb958e5c270239bb93228cfefa2e3df97
+export docker.io/rancher/mirrored-coredns-coredns:1.15.0 -> /out/mirrored-coredns-coredns_1.15.0.tar
+exit=0
+docker.io/rancher/mirrored-coredns-coredns:1.15.0                                                                  application/vnd.docker.distribution.manifest.list.v2+json sha256:0a9d8c8ddf34347eb59aad9a8784f0710de88d6d112726d11d271f9bc6daca26 23.7 MiB  linux/amd64,linux/arm/v7,linux/arm64,linux/loong64,linux/ppc64le,linux/riscv64,linux/s390x io.cri-containerd.image=managed                                 
+export docker.io/rancher/mirrored-pause:3.10.2 -> /out/mirrored-pause_3.10.2.tar
+exit=0
+docker.io/rancher/mirrored-pause:3.10.2                                                                            application/vnd.docker.distribution.manifest.list.v2+json sha256:f548e0e8e3dc1896ca956272154dde3314e8cc4fde0a57577ee9fa1c63f5baf4 313.3 KiB linux/amd64,linux/arm/v7,linux/arm64,linux/ppc64le,linux/s390x,windows/amd64               io.cri-containerd.image=managed,io.cri-containerd.pinned=pinned 
+exit=0
+$ docker save -o cache/images/t200-l10-busybox_lab.tar t200-l10-busybox:lab
+exit=0
+$ ls -l cache/images
+total 25056
+-rw-r--r-- 1 doqua 197609 24838144 Dec  4 14:30 mirrored-coredns-coredns_1.15.0.tar
+-rw-r--r-- 1 doqua 197609   299008 Dec  4 14:30 mirrored-pause_3.10.2.tar
+-rw-r--r-- 1 doqua 197609   517120 Dec  4 14:30 t200-l10-busybox_lab.tar
+exit=0
+$ sha256sum cache/images/mirrored-coredns-coredns_1.15.0.tar cache/images/mirrored-pause_3.10.2.tar cache/images/t200-l10-busybox_lab.tar
+3b9ed975231b4c2053829b09090c23df422c8eb6334424109bde7b962dc8c31d *cache/images/mirrored-coredns-coredns_1.15.0.tar
+fa332dee345cfa94739a57e5388d5b080428cf006a9fc25843a821783a2c0fe4 *cache/images/mirrored-pause_3.10.2.tar
+229e76719a0af0da47eecfc74f8a24e5f79d39b5ed251f55583fa329c4ac0df8 *cache/images/t200-l10-busybox_lab.tar
+exit=0

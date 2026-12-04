@@ -1,0 +1,35 @@
+# why the cluster pulled pause and CoreDNS: the air-gap import of the two exported tar files failed (short read), so containerd pulled both from Docker Hub
+$ docker logs t200-l10-k3s 2>&1 | grep -iE 'Importing|Imported|Failed to process image'
+time="2026-12-04T07:33:25Z" level=info msg="Importing images from /var/lib/rancher/k3s/agent/images/mirrored-coredns-coredns_1.15.0.tar"
+time="2026-12-04T07:33:25Z" level=error msg="Failed to process image event: failed to import /var/lib/rancher/k3s/agent/images/mirrored-coredns-coredns_1.15.0.tar: failed to import images from /var/lib/rancher/k3s/agent/images/mirrored-coredns-coredns_1.15.0.tar: failed to ingest \"blobs/sha256/c36c4b61cfbac73652d6a28923cd773657fa593c6ba5634672941f33bd8b3656\": short read: expected 463397 bytes but got 456704: unexpected EOF"
+time="2026-12-04T07:33:25Z" level=info msg="Importing images from /var/lib/rancher/k3s/agent/images/mirrored-pause_3.10.2.tar"
+time="2026-12-04T07:33:25Z" level=error msg="Failed to process image event: failed to import /var/lib/rancher/k3s/agent/images/mirrored-pause_3.10.2.tar: failed to import images from /var/lib/rancher/k3s/agent/images/mirrored-pause_3.10.2.tar: failed to ingest \"blobs/sha256/81ede36234b06d9a16771d804ef81ea888e29f8c425a5269e3d55d34a1b128a8\": short read: expected 316650 bytes but got 294912: unexpected EOF"
+time="2026-12-04T07:33:25Z" level=info msg="Importing images from /var/lib/rancher/k3s/agent/images/t200-l10-busybox_lab.tar"
+time="2026-12-04T07:33:25Z" level=info msg="Imported docker.io/library/t200-l10-busybox:lab"
+time="2026-12-04T07:33:25Z" level=info msg="Imported 1 images from /var/lib/rancher/k3s/agent/images/t200-l10-busybox_lab.tar in 157.275042ms"
+$ docker exec t200-l10-k3s grep -E 'PullImage|stop pulling|Pulled image' /var/lib/rancher/k3s/agent/containerd/containerd.log
+grep: D:/win11-software/Git/var/lib/rancher/k3s/agent/containerd/containerd.log: No such file or directory
+$ tar tvf cache/images/mirrored-pause_3.10.2.tar (host)
+drwxr-xr-x 0/0               0 1970-01-01 07:00 blobs/
+drwxr-xr-x 0/0               0 1970-01-01 07:00 blobs/sha256/
+-r--r--r-- 0/0             501 1970-01-01 07:00 blobs/sha256/412c4a7219cb8a299a37337f3d87810c5340095322e15594a1637785adad0f17
+-r--r--r-- 0/0             892 1970-01-01 07:00 blobs/sha256/4a83b15d3ecfe0d916b2d0a7991bc2854a629b8097017c2ee1ff65b30ae4c07c
+-r--r--r-- 0/0          316650 1970-01-01 07:00 blobs/sha256/81ede36234b06d9a16771d804ef81ea888e29f8c425a5269e3d55d34a1b128a8
+tar: Unexpected EOF in archive
+tar: Error is not recoverable: exiting now
+$ tar tvf cache/images/mirrored-coredns-coredns_1.15.0.tar | tail -3 (host)
+-r--r--r-- 0/0          463397 1970-01-01 07:00 blobs/sha256/c36c4b61cfbac73652d6a28923cd773657fa593c6ba5634672941f33bd8b3656
+tar: Unexpected EOF in archive
+tar: Error is not recoverable: exiting now
+$ tar tvf cache/images/t200-l10-busybox_lab.tar | tail -2 (host)
+-rw-r--r-- 0/0             219 1970-01-01 07:00 manifest.json
+-r--r--r-- 0/0              30 1970-01-01 07:00 oci-layout
+(the grep above failed: Git Bash rewrote the path; repeated with MSYS_NO_PATHCONV=1)
+$ MSYS_NO_PATHCONV=1 docker exec t200-l10-k3s grep -E 'PullImage|stop pulling|Pulled image' /var/lib/rancher/k3s/agent/containerd/containerd.log
+time="2026-12-04T07:33:36.974983032Z" level=info msg="stop pulling image docker.io/rancher/mirrored-pause:3.10.2: active requests=0, bytes read=331827"
+time="2026-12-04T07:33:36.979414774Z" level=info msg="Pulled image \"docker.io/rancher/mirrored-pause:3.10.2\" with image id \"sha256:4a83b15d3ecfe0d916b2d0a7991bc2854a629b8097017c2ee1ff65b30ae4c07c\", repo tag \"docker.io/rancher/mirrored-pause:3.10.2\", repo digest \"docker.io/rancher/mirrored-pause@sha256:f548e0e8e3dc1896ca956272154dde3314e8cc4fde0a57577ee9fa1c63f5baf4\", size \"320805\" in 4.598794772s"
+time="2026-12-04T07:33:37.085908904Z" level=info msg="PullImage \"rancher/mirrored-coredns-coredns:1.15.0\""
+time="2026-12-04T07:33:43.618438812Z" level=info msg="stop pulling image docker.io/rancher/mirrored-coredns-coredns:1.15.0: active requests=0, bytes read=24874896"
+time="2026-12-04T07:33:43.623675899Z" level=info msg="Pulled image \"rancher/mirrored-coredns-coredns:1.15.0\" with image id \"sha256:881cbdacb8c168aaba50f10b1458f36d1b976c5a856e72d3589bc9cd262f3442\", repo tag \"docker.io/rancher/mirrored-coredns-coredns:1.15.0\", repo digest \"docker.io/rancher/mirrored-coredns-coredns@sha256:0a9d8c8ddf34347eb59aad9a8784f0710de88d6d112726d11d271f9bc6daca26\", size \"24863824\" in 6.537748094s"
+time="2026-12-04T07:33:43.623709201Z" level=info msg="PullImage \"rancher/mirrored-coredns-coredns:1.15.0\" returns image reference \"sha256:881cbdacb8c168aaba50f10b1458f36d1b976c5a856e72d3589bc9cd262f3442\""
+exit=0
