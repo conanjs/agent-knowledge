@@ -77,7 +77,8 @@ ranked-sources: true
 | `addgroup: group 'deno' in use` during build ✅[^run] | The official image already has the `deno` user ✅[^deno-docker] | Delete the `addgroup`/`adduser` line; keep `USER deno` |
 | Every source edit re-runs the install step | Source copied before `RUN deno ci` ✅[^docker] | Copy only manifests before it |
 | Runtime stage downloads dependencies on start | `DENO_DIR` not copied ✅[^docker] | Step 4 |
-| `deno fmt --check` fails on `cov/*.json` and `cov/html/*.html` ✅[^run] | Run after `deno test --coverage=cov/`, which writes those files ✅[^run] | Run `fmt --check` before the tests ✅[^ci-guide] |
+| `deno fmt --check` fails on `cov/*.json` and `cov/html/*.html` ✅[^run] | Run after `deno test --coverage=cov/`, which writes those files ✅[^run] | Run `fmt --check` before the tests ✅[^ci-guide], or exclude `cov/` with `"fmt": { "exclude": ["cov/"] }` in `deno.json` or `deno fmt --check --ignore=cov/`; both printed `Checked 4 files`, exit 0 ✅[^rerun] |
+| Container reports `healthy` although `/health` answers `500` | Step 1's check exits 1 only when `fetch` throws (from its code); a `500` response kept the lab container `healthy` ✅[^rerun] | Test the status too: `const r = await fetch('http://localhost:8000/health'); if (!r.ok) Deno.exit(1);` turned the same container `unhealthy` ✅[^rerun] |
 | Permission errors in the container logs ✅[^docker] | `CMD` lacks a permission the code uses ✅[^docker] | Add the narrowest `--allow-*` flag ✅[^docker] |
 | `deno fmt` fails only on Windows runners | CRLF line endings after checkout ✅[^ci-guide] | Step 6's `git config` lines |
 
@@ -92,7 +93,7 @@ ranked-sources: true
 - Run `deno fmt --check` before tests that write coverage files.
 
 ## Verification status
-- Verified: 39 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
+- Verified: 42 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/deno/docker-ci-2026-12-04/` — lab run on 2026-12-04, Windows 11 host, Docker Engine 29.9.2, buildx v0.38.1, `denoland/deno:alpine-2.9.8` (Deno 2.9.8, V8 15.0.245.2-rusty, TypeScript 6.0.3), builds with `--pull=false --network none`: Dockerfiles, `run-host.sh`, `ci-steps.sh`, `output-host-2026-12-04.txt`; the workflow in `ci/` was not run. [^run]
@@ -103,6 +104,7 @@ ranked-sources: true
 - [deno_docker `_entry.sh`](https://github.com/denoland/deno_docker/blob/main/_entry.sh) — Deno project, living, read 2026-12-04 at commit 2c71019 (images at 2.9.8). Rank 1. Backs: the subcommand list without `ci`. [^entry]
 - [deno_docker `debian.dockerfile`](https://github.com/denoland/deno_docker/blob/main/debian.dockerfile) — Deno project, living, read 2026-12-04 at commit 2c71019. Rank 1. Backs: Debian `deno` user uid 1993. [^debian-df]
 - [deno_docker `distroless.dockerfile`](https://github.com/denoland/deno_docker/blob/main/distroless.dockerfile) — Deno project, living, read 2026-12-04 at commit 2c71019. Rank 1. Backs: no `deno` user, no entrypoint script. [^distroless-df]
+- `research/deno/docker-ci-2026-12-04/t200-rerun/` — lab re-run of 2026-12-04 for T-200 on the same `denoland/deno:alpine-2.9.8` image (`sha256:75749604…`, `--network none`): `out/d2.txt` (the docs' `HEALTHCHECK` against a `/health` answering `500 broken`, line 64: `healthy failingStreak=0` line 68, health log exit 0 lines 72–76; with an `r.ok` check, `unhealthy failingStreak=3` line 90), `out/d3.txt` (`fmt.exclude` `Checked 4 files`, exit 0 lines 85–87; `--ignore=cov/` lines 115–117). [^rerun]
 - `deno/advanced/docker-and-ci-deep-dive.md` — the deep dive this how-to was synthesized from.
 
 ## Related

@@ -69,6 +69,7 @@ ranked-sources: true
 | Same error naming the mapped version, offline ✅[^run] | Package mapped but not in the cache; the lab ran with no network ✅[^run] | Fetch it with network access, then run ⚠️ unverified (not run) |
 | `Requires read access to "<file>"` on a hook-resolved import ✅[^run] | The file is outside the statically checked graph ✅[^run] | Add `--allow-read` (narrowed to the folder) |
 | Hooks from `register("./hooks.mjs", import.meta.url)` never run; no error ✅[^run] | Deno does not implement async `module.register()` ✅[^hooks] | Rewrite as synchronous `registerHooks()` ✅[^hooks] |
+| `error: unexpected argument '--experimental-loader' found` (also for `--loader`), exit 1 ✅[^rerun] | A Node.js-style loader flag; `deno run` in 2.9.8 accepts neither, and through `NODE_OPTIONS` it is ignored without a message ✅[^rerun] | Port the hooks to `registerHooks()` in a loader file and pass it with `--import` (steps 1 and 5) |
 | The other loader's result wins | LIFO order: the last `--import` runs first ✅[^hooks] ✅[^run] | Reorder the flags or delegate with `next*()` |
 
 ## Rollback
@@ -82,13 +83,14 @@ ranked-sources: true
 - Remember that hooks stack last in, first out (LIFO).
 
 ## Verification status
-- Verified: 35 claims (✅) · Unverified: 3 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 37 claims (✅) · Unverified: 3 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/deno/loader-hooks-2026-12-04/` — lab run on 2026-12-04 in `denoland/deno:alpine-2.9.8` (Deno 2.9.8, V8 15.0.245.2-rusty, TypeScript 6.0.3, x86_64, `--network none`): scripts `run.sh`, `extra.sh`, cases, raw outputs. [^run]
 - [Loader hooks](https://docs.deno.com/runtime/reference/loader_hooks/) — Deno project, living, retrieved 2026-12-04. Rank 1. Backs: hook contract, `--import`/`--preload`, subcommands, LIFO, generated-source fix, `module.register()` not implemented, `deregister()`. [^hooks]
 - [Deno v2.8.0 release notes](https://github.com/denoland/deno/releases/tag/v2.8.0) — Deno project, 2026. Rank 1. Backs: `registerHooks` introduced. [^v280]
 - [Deno v2.9.0 release notes](https://github.com/denoland/deno/releases/tag/v2.9.0) — Deno project, 2026. Rank 1. Backs: nested imports and import attributes in hooks. [^v290]
+- `research/deno/loader-hooks-2026-12-04/t200-rerun/` — lab re-run of 2026-12-04 for T-200, case D5, same image (`sha256:75749604…`, `--network none`): raw output `out/d5.txt`, `--experimental-loader` lines 11–17, `--loader` lines 20–22, `NODE_OPTIONS` lines 25–27 (program ran, hooks never ran). [^rerun]
 - `deno/advanced/loader-hooks-deep-dive.md` — the deep dive this how-to was synthesized from.
 
 ## Related
