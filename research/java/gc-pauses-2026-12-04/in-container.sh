@@ -1,11 +1,12 @@
 #!/bin/sh
 # One GC run inside eclipse-temurin:25-jdk (this folder mounted at /lab).
-# in-container.sh <out-dir relative to /lab> <G1|ZGC> <seconds> [alloc MB/s, default 400]
-# Same heap for both collectors: -Xms1g -Xmx1g -XX:+AlwaysPreTouch. Workload: 300 MB live set, 400 MB/s (or the 4th argument), 2 threads.
+# in-container.sh <out-dir relative to /lab> <G1|ZGC> <seconds> [alloc MB/s, default 400] [heap size, default 1g]
+# Same heap for both collectors: -Xms<heap> -Xmx<heap> -XX:+AlwaysPreTouch (default 1g, as in sets 1 and 2).
+# Workload: 300 MB live set, 400 MB/s (or the 4th argument), 2 threads.
 set -u
-D=/lab/$1; GC=$2; SECS=$3; RATE=${4:-400}
+D=/lab/$1; GC=$2; SECS=$3; RATE=${4:-400}; HEAPSZ=${5:-1g}
 case $GC in G1) FLAG=-XX:+UseG1GC ;; ZGC) FLAG=-XX:+UseZGC ;; *) echo "unknown collector $GC"; exit 2 ;; esac
-HEAP="-Xms1g -Xmx1g -XX:+AlwaysPreTouch"
+HEAP="-Xms$HEAPSZ -Xmx$HEAPSZ -XX:+AlwaysPreTouch"
 mkdir -p "$D" /tmp/b
 {
   echo "collector=$GC flag=$FLAG heap=\"$HEAP\" seconds=$SECS allocMBps=$RATE"
@@ -26,3 +27,9 @@ java $FLAG $HEAP "-Xlog:gc*,safepoint:file=$D/gc.log:uptime,level,tags:filecount
   -cp /tmp/b GcLoad "$SECS" 300 "$RATE" 2 "$D" > "$D/stdout.txt" 2>&1
 echo "exit=$?" >> "$D/stdout.txt"
 cat /sys/fs/cgroup/cpu.stat > "$D/cgroup-cpu-after.txt"
+# Added for set 3 (heap 2g): the container's peak memory and OOM events, to show the --memory limit was enough.
+{
+  echo "memory.max=$(cat /sys/fs/cgroup/memory.max 2>&1)"
+  echo "memory.peak=$(cat /sys/fs/cgroup/memory.peak 2>&1)"
+  cat /sys/fs/cgroup/memory.events 2>&1
+} > "$D/cgroup-memory-after.txt"

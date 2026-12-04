@@ -47,6 +47,23 @@ sh run-gc.sh main      # writes out/main/<r1-g1|r1-zgc|…>/ and out/main/summar
 
 Why set 2: in set 1 every G1 run still had evacuation failures (26–27) and Full GCs (6–7), as in the smokes (`out/main/summary.md` lines 23–24). The coordinator asked for one extra set at half the allocation rate, live set unchanged. In set 2 G1 still had 11–13 evacuation failures and 1–2 Full GCs per run (`out/main-200/summary.md` lines 23–24), so the halved rate did not reach a regime without them; no further set was run (budget: about 15 minutes of runs). For set 2, `in-container.sh` gained an optional 4th argument (allocation MB/s, default 400) and `run-gc.sh` the mode `main-200`; set 1 ran before that change with the hard-coded 400, which the default reproduces.
 
+### Set 3: heap 2 GiB (a G1 without evacuation failures?)
+
+Why: in sets 1 and 2 every G1 run had evacuation failures and Full GCs, so they compare ZGC only with an overloaded G1. V asked for one more set with a larger heap, one of the remedies the G1 tuning guide names, everything else as in set 1 (400 MB/s, 300 MB live set, 2 CPUs).
+
+Changes to the scripts (the defaults reproduce sets 1 and 2):
+- `in-container.sh` takes an optional 5th argument, the heap size (default `1g`, giving `-Xms1g -Xmx1g -XX:+AlwaysPreTouch`), and now also writes `cgroup-memory-after.txt` (`memory.max`, `memory.peak`, `memory.events`) after the run.
+- `run-gc.sh` has the modes `smoke-2g` (20 s per collector) and `main-2g` (3 alternating repeats × 60 s), both with heap `2g` at 400 MB/s and the container limit `--memory=3g --memory-swap=3g` (3,221,225,472 bytes). The limit is the heap plus the same 1 GiB of room for everything outside the heap that the 1 GiB-heap sets had under `--memory=2g`. Containers of all modes are now named `j3-gc-<run>`; sets 1 and 2 ran as `j2-gc-<run>`.
+
+Smoke (`out/smoke-2g/`, 2026-12-04 03:38:45Z to 03:39:40Z, `docker ps` empty before it, `host.txt` lines 2–3): both runs exited 0; `memory.max=3221225472` and peak use 2,406,649,856 bytes (G1) and 2,315,902,976 bytes (ZGC), no OOM event (`smoke-*/cgroup-memory-after.txt` lines 1–8). G1 log: 0 lines with `Evacuation Failure`, 0 with `Pause Full` (`grep -c`), so the timed set went ahead. Caveat: the 20 s G1 smoke had only 10 young pauses and no concurrent cycle (no `Remark`, `Cleanup` or `Mixed` line); the old generation had grown to 758M of 2048M by `GC(9)` at 18.8 s (`smoke-g1/gc.log` line 174), so only the 60 s runs show whether marking keeps up.
+
+**Estimate for `main-2g`:** the two smoke containers took 31 s and 24 s for 20 s of load (`out/smoke-2g/driver.txt`), so 6 × 60 s runs take about 6.5–7 minutes.
+
+```sh
+sh run-gc.sh smoke-2g   # out/smoke-2g/
+sh run-gc.sh main-2g    # out/main-2g/  (stops if docker ps is not empty)
+```
+
 Medians across the 3 repeats are in each `summary.md` under "Median across runs, per collector" (from line 49); the per-run table is lines 7–38; `summary.csv` has the same per-run values. Results are written up in `knowledge/java/g1-vs-zgc-pauses.md` §6 and `knowledge/java/g1-vs-zgc.md`.
 
 ## Files
