@@ -1,0 +1,47 @@
+START argv=['python', '-q'] env_extra={'PYTHON_BASIC_REPL': '1', 'PYTHON_HISTORY': '/tmp/home/hist-p3c-basic-typed-with-indent'}
+RAW   b'>>> '
+TEXT  '>>> '
+
+SEND  b'def tri(n):\r'  # a line of the F3 block, typed in normal mode
+RAW   b'def tri(n):\r\n... '
+TEXT  'def tri(n):\r\n... '
+
+SEND  b'    total = 0\r'  # a line of the F3 block, typed in normal mode
+RAW   b'    total = 0\r\n... '
+TEXT  '    total = 0\r\n... '
+
+SEND  b'\r'  # a line of the F3 block, typed in normal mode
+RAW   b'\r\n>>> '
+TEXT  '\r\n>>> '
+
+SEND  b'    for i in range(n):\r'  # a line of the F3 block, typed in normal mode
+RAW   b'    for i in range(n):\r\n  File \x1b[35m"<stdin>"\x1b[0m, line \x1b[35m1\x1b[0m\r\n    for i in range(n):\r\n\x1b[1;35mIndentationError\x1b[0m: \x1b[35munexpected indent\x1b[0m\r\n>>> '
+TEXT  '    for i in range(n):\r\n  File "<stdin>", line 1\r\n    for i in range(n):\r\nIndentationError: unexpected indent\r\n>>> '
+
+SEND  b'        total += i\r'  # a line of the F3 block, typed in normal mode
+RAW   b'        total += i\r\n  File \x1b[35m"<stdin>"\x1b[0m, line \x1b[35m1\x1b[0m\r\n    total += i\r\n\x1b[1;35mIndentationError\x1b[0m: \x1b[35munexpected indent\x1b[0m\r\n>>> '
+TEXT  '        total += i\r\n  File "<stdin>", line 1\r\n    total += i\r\nIndentationError: unexpected indent\r\n>>> '
+
+SEND  b'    return total\r'  # a line of the F3 block, typed in normal mode
+RAW   b'    return total\r\n  File \x1b[35m"<stdin>"\x1b[0m, line \x1b[35m1\x1b[0m\r\n    return total\r\n\x1b[1;35mIndentationError\x1b[0m: \x1b[35munexpected indent\x1b[0m\r\n>>> '
+TEXT  '    return total\r\n  File "<stdin>", line 1\r\n    return total\r\nIndentationError: unexpected indent\r\n>>> '
+
+SEND  b'\r'  # one more Enter, to close any open block
+RAW   b'\r\n>>> '
+TEXT  '\r\n>>> '
+
+SEND  b'tri(5)\r'  # 10 if the whole block was defined
+RAW   b'tri(5)\r\n>>> '
+TEXT  'tri(5)\r\n>>> '
+
+SEND  b'import inspect; print(repr(inspect.getsource(tri)))\r'  # the source the shell recorded for tri
+RAW   b"import inspect; print(repr(inspect.getsource(tri)))\r\n'def tri(n):\\n    total = 0\\n'\r\n>>> "
+TEXT  "import inspect; print(repr(inspect.getsource(tri)))\r\n'def tri(n):\\n    total = 0\\n'\r\n>>> "
+
+SEND  b'exit()\r'  # exit
+RAW   b'exit()\r\n'
+TEXT  'exit()\r\n'
+EXIT  status=0
+
+HISTORY FILE /tmp/home/hist-p3c-basic-typed-with-indent:
+'def tri(n):\n    total = 0\n    for i in range(n):\n        total += i\n    return total\ntri(5)\nimport inspect; print(repr(inspect.getsource(tri)))\nexit()\n'

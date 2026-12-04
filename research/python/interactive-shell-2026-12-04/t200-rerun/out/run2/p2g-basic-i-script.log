@@ -1,0 +1,19 @@
+START argv=['python', '-q', '-i', '/tmp/home/script.py'] env_extra={'PYTHONSTARTUP': '/tmp/home/startup.py', 'PYTHON_BASIC_REPL': '1', 'PYTHON_HISTORY': '/tmp/home/hist-p2g-basic-i-script'}
+RAW   b'ran script.py\r\n>>> '
+TEXT  'ran script.py\r\n>>> '
+
+SEND  b'GREETING\r'  # defined only if PYTHONSTARTUP ran
+RAW   b'GREETING\r\nTraceback (most recent call last):\r\n  File \x1b[35m"<stdin>"\x1b[0m, line \x1b[35m1\x1b[0m, in \x1b[35m<module>\x1b[0m\r\n    GREETING\r\n\x1b[1;35mNameError\x1b[0m: \x1b[35mname \'GREETING\' is not defined\x1b[0m\r\n>>> '
+TEXT  'GREETING\r\nTraceback (most recent call last):\r\n  File "<stdin>", line 1, in <module>\r\n    GREETING\r\nNameError: name \'GREETING\' is not defined\r\n>>> '
+
+SEND  b'import sys; print(repr(sys.ps1))\r'  # the primary prompt string
+RAW   b"import sys; print(repr(sys.ps1))\r\n'>>> '\r\n>>> "
+TEXT  "import sys; print(repr(sys.ps1))\r\n'>>> '\r\n>>> "
+
+SEND  b'exit()\r'  # exit
+RAW   b'exit()\r\n'
+TEXT  'exit()\r\n'
+EXIT  status=0
+
+HISTORY FILE /tmp/home/hist-p2g-basic-i-script:
+'GREETING\nimport sys; print(repr(sys.ps1))\nexit()\n'

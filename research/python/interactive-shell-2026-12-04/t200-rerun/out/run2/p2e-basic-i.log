@@ -1,0 +1,19 @@
+START argv=['python', '-q', '-i'] env_extra={'PYTHONSTARTUP': '/tmp/home/startup.py', 'PYTHON_BASIC_REPL': '1', 'PYTHON_HISTORY': '/tmp/home/hist-p2e-basic-i'}
+RAW   b'py> '
+TEXT  'py> '
+
+SEND  b'GREETING\r'  # defined only if PYTHONSTARTUP ran
+RAW   b"GREETING\r\n'from PYTHONSTARTUP'\r\npy> "
+TEXT  "GREETING\r\n'from PYTHONSTARTUP'\r\npy> "
+
+SEND  b'import sys; print(repr(sys.ps1))\r'  # the primary prompt string
+RAW   b"import sys; print(repr(sys.ps1))\r\n'py> '\r\npy> "
+TEXT  "import sys; print(repr(sys.ps1))\r\n'py> '\r\npy> "
+
+SEND  b'exit()\r'  # exit
+RAW   b'exit()\r\n'
+TEXT  'exit()\r\n'
+EXIT  status=0
+
+HISTORY FILE /tmp/home/hist-p2e-basic-i:
+'GREETING\nimport sys; print(repr(sys.ps1))\nexit()\n'

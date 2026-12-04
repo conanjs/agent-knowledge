@@ -1,0 +1,19 @@
+START argv=['python', '-q', '/tmp/home/script.py'] env_extra={'PYTHONSTARTUP': '/tmp/home/startup.py', 'PYTHONINSPECT': '1', 'PYTHON_HISTORY': '/tmp/home/hist-p2d-pyrepl-PYTHONINSPECT'}
+RAW   b'ran script.py\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35mpy> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  'ran script.py\r\npy> '
+
+SEND  b'GREETING\r'  # defined only if PYTHONSTARTUP ran
+RAW   b"\x1b[1@G\x1b[1@R\x1b[1@E\x1b[1@E\x1b[1@T\x1b[1@I\x1b[1@N\x1b[1@G\x1b[12D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>'from PYTHONSTARTUP'\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35mpy> \x1b[0m\x1b[?12l\x1b[?25h"
+TEXT  "GREETING\n\r'from PYTHONSTARTUP'\r\npy> "
+
+SEND  b'import sys; print(repr(sys.ps1))\r'  # the primary prompt string
+RAW   b"\x1b[1@i\x1b[1@m\x1b[1@p\x1b[1@o\x1b[1@r\x1b[?25l\x1b[5D\x1b[1;34mimport\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@ \x1b[1@s\x1b[1@y\x1b[1@s\x1b[1@\x1b[0m;\x1b[0m\x1b[1@ \x1b[1@p\x1b[1@r\x1b[1@i\x1b[1@n\x1b[?25l\x1b[4D\x1b[36mprint\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@\x1b[0m(\x1b[0m\x1b[1@r\x1b[1@e\x1b[1@p\x1b[?25l\x1b[3D\x1b[36mrepr\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@\x1b[0m(\x1b[0m\x1b[1@s\x1b[1@y\x1b[1@s\x1b[1@\x1b[0m.\x1b[0m\x1b[1@p\x1b[1@s\x1b[1@1\x1b[1@\x1b[0m)\x1b[0m\x1b[1@\x1b[0m)\x1b[0m\x1b[36D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>'py> '\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35mpy> \x1b[0m\x1b[?12l\x1b[?25h"
+TEXT  "imporimport sys; prinprint(reprepr(sys.ps1))\n\r'py> '\r\npy> "
+
+SEND  b'exit()\r'  # exit
+RAW   b'\x1b[1@e\x1b[1@x\x1b[1@i\x1b[?25l\x1b[3D\x1b[36mexit\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@\x1b[0m(\x1b[0m\x1b[1@\x1b[0m)\x1b[0m\x1b[10D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>'
+TEXT  'exiexit()\n\r'
+EXIT  status=0
+
+HISTORY FILE /tmp/home/hist-p2d-pyrepl-PYTHONINSPECT:
+'import sys; print(repr(sys.ps1))\nexit()\n'
