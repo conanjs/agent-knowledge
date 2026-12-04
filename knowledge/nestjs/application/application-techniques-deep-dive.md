@@ -52,7 +52,7 @@ request ──► i18n resolves locale ──► handler ──► CommandBus �
 Plain objects after the message become params of the same record; JSON mode nests them under `params` or flattens them; `redact` masks named keys in params ✅[^docs-logger].
 
 ### 3.3 In-process events and CQRS
-Event listeners register at `onApplicationBootstrap`; synchronous listeners run inside `emit()` by priority, deferred ones after ✅[^docs-events]. CQRS commands and queries are awaited to their single handler; events published by `commit()` reach handlers that run asynchronously, and their failures go to `UnhandledExceptionBus` ✅[^docs-cqrs].
+Event listeners register at `onApplicationBootstrap`; synchronous listeners run inside `emit()` by priority, deferred ones after ✅[^docs-events]. CQRS commands and queries are awaited to their single handler; events published by `commit()` reach handlers that run asynchronously, and their failures go to `UnhandledExceptionBus` ✅[^docs-cqrs]. With `rethrowUnhandled: true`, `@nestjs/cqrs` 12.1.3 throws the error again inside that handler's RxJS subscription, which has no error callback, so RxJS rethrows it from a timer: the process gets an `uncaughtException` after `execute()` has resolved, and the subscription, so the handler, is gone for the rest of the process ✅[^rerun].
 
 ### 3.4 Queues
 BullMQ jobs are stored in Redis or PostgreSQL, consumed by `WorkerHost` classes, retried up to `attempts`, and picked up again after a restart ✅[^docs-queues].
@@ -61,7 +61,7 @@ BullMQ jobs are stored in Redis or PostgreSQL, consumed by `WorkerHost` classes,
 The HTTP client retries idempotent methods on transient failures with a per-attempt timeout and typed errors ✅[^docs-http]. Uploads land in memory unless another multer storage is chosen, and `ParseFilePipe` validates size and content type ✅[^docs-upload]. `@nestjs/storage` puts files on named disks, `@nestjs/mail` renders escaped templates to a transport, and `@nestjs/i18n` resolves a locale per request and translates through `AsyncLocalStorage` ✅[^docs-storage][^docs-mail][^docs-i18n].
 
 ## 4. Worked examples
-All rows come from `research/nestjs/application-techniques-2026-12-04/out/` ✅[^lab].
+All rows come from `research/nestjs/application-techniques-2026-12-04/out/` ✅[^lab], except the `rethrowUnhandled: true` row, which comes from the re-run's `t200-rerun/out/` ✅[^rerun].
 
 | Area | Case | Observed |
 |---|---|---|
@@ -72,6 +72,7 @@ All rows come from `research/nestjs/application-techniques-2026-12-04/out/` ✅[
 | Events | `async: true` with priority 20 | ran after the priority-0 synchronous listener |
 | CQRS | command whose aggregate commits an event | the event handler started before `commit()` returned and finished after `execute()` resolved |
 | CQRS | throwing event handler | caller unaffected; `UnhandledExceptionBus` got the error |
+| CQRS | throwing event handler, `CqrsModule.forRoot({ rethrowUnhandled: true })` | `execute()` resolved; then `uncaughtException: Error: handler failed for p-1`, no `UnhandledExceptionBus` or log line; without a listener, exit code 1; with one, the throwing handler got 1 of 3 events and a second handler 3 of 3 |
 | HTTP client | `GET` with two `503`s | success on attempt 3 |
 | HTTP client | `POST` with `503` | one attempt, `HttpResponseError` |
 | Upload | text file declared `image/png` | `400 … file type could not be detected from its content` |
@@ -84,7 +85,7 @@ All rows come from `research/nestjs/application-techniques-2026-12-04/out/` ✅[
 | `load` files are not validated by `validationSchema` | ✅[^docs-config] |
 | Structured params: plain objects only; a last string is the context | ✅[^docs-logger][^lab] |
 | Deferred event listeners run after all synchronous ones | ✅[^docs-events][^lab] |
-| With the default in-memory publisher and without `rethrowUnhandled`, CQRS event handler errors do not reach the command's caller (Corrected on 2026-12-04: the earlier text said "never", without these two conditions) | ✅[^docs-cqrs][^lab] |
+| With the default in-memory publisher, CQRS event handler errors do not reach the command's caller: without `rethrowUnhandled` they go to `UnhandledExceptionBus` and the log; with `rethrowUnhandled: true`, `commandBus.execute()` still resolved, the error reached the process as an `uncaughtException` after that (a process without an `uncaughtException` listener exited with code 1), and the throwing handler received no later events (`@nestjs/cqrs` 12.1.3, a sync throw and an async rejection, one run each). (Updated on 2026-12-04: this row read "With the default in-memory publisher and without `rethrowUnhandled`, CQRS event handler errors do not reach the command's caller", which left the `rethrowUnhandled: true` case open until the re-run. Corrected on 2026-12-04: the earlier text said "never", without these two conditions) | ✅[^docs-cqrs][^lab][^rerun] |
 | BullMQ `attempts` defaults to 1 | ✅[^docs-queues] |
 | HTTP client: `POST` and `PATCH` are not retried by default | ✅[^docs-http][^lab] |
 | multer sets no file size limit by default | ✅[^docs-upload] |
@@ -93,6 +94,7 @@ All rows come from `research/nestjs/application-techniques-2026-12-04/out/` ✅[
 ## 6. Trade-offs, pitfalls & misconceptions
 - **"Events are fire-and-forget, so they are safe."** In the lab, a listener error with `suppressErrors: false` surfaced as an `uncaughtException` after `emit()` returned ✅[^lab]; on a default Node.js process an uncaught exception ends the process ✅[^node-process].
 - **"`commit()` waits for the event handlers."** With the default publisher it does not; it returned before the handler finished ✅[^docs-cqrs][^lab].
+- **"`rethrowUnhandled: true` hands event handler errors to the command's caller."** It did not: `execute()` resolved, the error surfaced later as an `uncaughtException` that ended a default Node.js process with exit code 1, and in a process that survived it the throwing handler never ran again, while a second handler of the same event kept running ✅[^rerun]. The option turns a logged error into a crash, not into an error the caller sees.
 - **"A timeout of 5 s bounds the call."** It bounds each attempt; with retries the call can take several times longer ✅[^docs-http].
 - **"`FileTypeValidator` trusts the extension."** It checks the content's magic number by default ✅[^docs-upload][^lab].
 - **0.0.x packages.** `@nestjs/http-client`, `@nestjs/storage`, `@nestjs/mail` and `@nestjs/i18n` were at 0.0.x on 2026-12-04 ✅[^lab]; expect API changes before 1.0 ⚠️ unverified (analysis, ours: semantic versioning allows breaking changes in 0.x, and no stability statement was found on these pages).
@@ -100,6 +102,7 @@ All rows come from `research/nestjs/application-techniques-2026-12-04/out/` ✅[
 
 ## References
 - [`research/nestjs/application-techniques-2026-12-04/`](../../../research/nestjs/application-techniques-2026-12-04/README.md) — the lab of 2026-12-04 on NestJS 12.6.3 and Node.js 24.22.1 in `node:24.22.1-bookworm-slim`: seven probes in `src/`, raw outputs in `out/`, package metadata in `out/npm-view.txt`. [^lab]
+- [`research/nestjs/application-techniques-2026-12-04/t200-rerun/`](../../../research/nestjs/application-techniques-2026-12-04/t200-rerun/README.md) — lab re-run of 2026-12-04 for T-200, case E1, in the same image (`sha256:be8204d4…`, `--network none`), installed with `npm ci --offline` from the lab's unchanged `package-lock.json` (109 of 109 versions match, `out/verify-install.txt` line 2); probe `src/e1-cqrs-rethrow.ts`, one run per mode. Without `rethrowUnhandled`: `out/e1-cqrs-rethrow-control.txt` lines 6–32. With it and process listeners: sync throw `out/e1-cqrs-rethrow-sync-observe.txt` lines 6–26 (`execute() resolved` line 10, `uncaughtException` line 11, handler counts 1 and 3 line 24), async rejection `out/e1-cqrs-rethrow-async-observe.txt` lines 6–26. With it and no listeners: `out/e1-cqrs-rethrow-sync-default.txt` lines 10–28 and `out/e1-cqrs-rethrow-async-default.txt` lines 10–19 (`exit=1` on the last line). Installed source: `out/excerpts.txt` lines 16–18 and 26 (`event-bus.js` lines 127–129 and 137) and 54–63 (`rxjs` `reportUnhandledError.js` lines 6–15). [^rerun]
 - [Configuration](https://docs.nestjs.com/application/configuration) — NestJS, living. Rank 1. Backs: §3.1. [^docs-config]
 - [Logger](https://docs.nestjs.com/application/logger) — NestJS, living. Rank 1. Backs: §3.2. [^docs-logger]
 - [Events](https://docs.nestjs.com/application/events) — NestJS, living. Rank 1. Backs: §3.3 events. [^docs-events]
