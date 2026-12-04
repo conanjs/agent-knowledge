@@ -13,7 +13,7 @@ How NestJS 12 applications are tested, which API styles sit beside REST, and the
 | Doc | Type | Summary | Status |
 |---|---|---|---|
 | [testing-apis-and-tooling-deep-dive.md](testing-apis-and-tooling-deep-dive.md) | deep-dive | Every topic of this folder with the lab runs; synthesized into the three docs below | verified |
-| [unit-and-e2e-testing.md](unit-and-e2e-testing.md) | concept | The testing module, overrides, `useMocker`, `CapturingLogger`, Supertest e2e, and Jest against Vitest on ESM-only packages | verified |
+| [unit-and-e2e-testing.md](unit-and-e2e-testing.md) | concept | The testing module, overrides, `useMocker`, `CapturingLogger`, Supertest e2e, and Jest against Vitest on ESM-only packages | draft |
 | [api-styles-openapi-graphql-websockets.md](api-styles-openapi-graphql-websockets.md) | reference | `@nestjs/swagger` output and serving, GraphQL drivers and v14 changes, gateway replies and errors | verified |
 | [ai-mcp-and-tooling.md](ai-mcp-and-tooling.md) | reference | `@nestjs/mcp`, `@nestjs/ai`, the CLI and monorepos, Devtools, deployment, serverless, coming from Express or Spring Boot | verified |
 

@@ -39,7 +39,7 @@ NestJS 12 documentation only. **MCP** (Model Context Protocol) is how an AI assi
 | In-memory client | `connectMcpClient(moduleRef, { token })` from `@nestjs/mcp/testing`, the SDK `Client` from `@modelcontextprotocol/client`; no HTTP server |
 | Tool errors | Come back as results with `isError`, not as thrown exceptions |
 | Resource and prompt errors | JSON-RPC errors the client throws |
-| Missing scope | Fails before the method runs; a client without a token cannot connect |
+| Missing scope | On a server configured with `auth` (the testing page's order API): fails before the method runs; a client without a token cannot connect |
 
 ### `@nestjs/ai`
 | Item | Value ✅[^docs-ai] |
@@ -59,7 +59,7 @@ NestJS 12 documentation only. **MCP** (Model Context Protocol) is how an AI assi
 | `nest new` | Prompts ESM (default, Vitest) or CommonJS (Jest); both lint with oxlint; `--minimal` makes a one-file app ✅[^docs-cli] |
 | Faster builds | The SWC builder, about 10 times faster than `tsc` per the docs ✅[^docs-cli] |
 | Standard mode | One project, own `node_modules` and `package.json` ✅[^docs-cli][^docs-workspaces] |
-| Monorepo mode | Entered by adding a project with `nest generate app` or `nest generate library`; shared `node_modules` and `package.json`; only the build differs ✅[^docs-cli][^docs-workspaces] |
+| Monorepo mode | Entered by adding a project with `nest generate app` or `nest generate library`; shared `node_modules` and `package.json`; the two modes differ only in the build (monorepo default compiler rspack, `tsc` in standard mode) and in built-in library support ✅[^docs-cli][^docs-workspaces] |
 
 ### Devtools
 | Item | Value ✅[^docs-devtools] |
@@ -73,10 +73,10 @@ NestJS 12 documentation only. **MCP** (Model Context Protocol) is how an AI assi
 | Item | Value |
 |---|---|
 | Node.js | 20.19+ (22.12+ on the 22 line); prefer an active LTS (long-term support) line ✅[^docs-deployment] |
-| Build | `npm run build` (usually `nest build`), entry `dist/main.js`; pass the project name in a monorepo ✅[^docs-deployment] |
+| Build | `npm run build` (usually `nest build`), entry `dist/main.js` (`dist/src/main.js` when `.ts` files in the project root are compiled too); pass the project name in a monorepo ✅[^docs-deployment] |
 | Runtime | `NODE_ENV=production node dist/main.js`; health checks, logging, observability, scaling and a Dockerfile are covered ✅[^docs-deployment] |
-| Serverless cold start | Bundling with webpack (`nest build --webpack`) cut the docs' standalone-app bootstrap from 111.7 ms to 31.9 ms ✅[^docs-serverless] |
-| Serverless bundle | `@nestjs/cli` 12.0.8+'s default webpack config exposes the exported `handler` ✅[^docs-serverless] |
+| Serverless cold start | In the docs' benchmark (a starter app with one module, controller and service, on a MacBook Pro Mid 2014, 2.5 GHz quad-core Core i7), bundling with webpack (`nest build --webpack`, with the page's own config that bundles `node_modules` too, not the CLI's default config) cut the standalone-app bootstrap from 111.7 ms to 31.9 ms ✅[^docs-serverless] |
+| Serverless bundle | `@nestjs/cli` 12.0.8+'s default webpack config exposes the exported `handler` (`output.library.type: 'commonjs2'`), as long as a custom `webpack.config.js` keeps `...options.output`; otherwise set `output.libraryTarget: 'commonjs2'` ✅[^docs-serverless] |
 | Lazy loading | `LazyModuleLoader.load(() => Module)` keeps rarely used modules out of the cold start ✅[^docs-serverless] |
 
 ### Coming to Nest
