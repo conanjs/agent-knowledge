@@ -1,0 +1,62 @@
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26), the Node.js version the docs and labs are about
+File: doc/api/permissions.md
+URL: https://github.com/nodejs/node/blob/v24.22.1/doc/api/permissions.md
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/doc/api/permissions.md (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: the isolation the 24.22.1 permissions docs name: OS-level process isolation, separate OS users per process, seccomp/AppArmor on Linux, OS-level isolation mechanisms outside of Node.js. The word 'container' appears nowhere in this file (grep -n -i container: no match)
+Lines quoted: 360-381
+
+   360 | 
+   361 | The `kInspector` permission scope restricts the current process from opening its own V8 Inspector. However,
+   362 | process.\_debugProcess(pid) — which sends an OS-level signal (SIGUSR1 on POSIX, a remote thread on Windows)
+   363 | to an external process — is not gated by the `kInspector` scope or any other Permission Model scope.
+   364 | 
+   365 | A sandboxed process running under --permission with no additional grants can call process.\_debugProcess(pid)
+   366 | to force another Node.js process to open its V8 Inspector. The target process does not need to be running
+   367 | under --permission for this to work — any Node.js process running on the same host under the same OS user
+   368 | can be signaled.
+   369 | 
+   370 | This is consistent with the Node.js threat model: Node.js trusts the OS environment in which it runs.
+   371 | Cross-process signaling is an operating-system-level capability; restricting it is the responsibility of
+   372 | the operator (for example, using OS-level process isolation, separate OS users per process, or
+   373 | seccomp/AppArmor profiles on Linux).
+   374 | 
+   375 | Developers relying on --permission to sandbox untrusted code should be aware that:
+   376 | 
+   377 | * process.\_debugProcess() is callable from any sandboxed process with no grants.
+   378 | * If a target Node.js process is running on the same host under the same OS user, it can be forced to
+   379 |   open its Inspector via this API.
+   380 | * To prevent this, run sandboxed and target processes under different OS users, or use OS-level isolation
+   381 |   mechanisms outside of Node.js.
+
+========================================================================
+
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26), the Node.js version the docs and labs are about
+File: SECURITY.md
+URL: https://github.com/nodejs/node/blob/v24.22.1/SECURITY.md
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/SECURITY.md (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: the threat model's Permission Model section: it limits mistakes in trusted code and is not a security boundary against intentional misuse. The word 'container' appears nowhere in this file (grep -n -i container: no match)
+Lines quoted: 475-481, 486-496
+
+   475 | #### Permission Model Boundaries (`--permission`)
+   476 | 
+   477 | The Node.js [Permission Model](https://nodejs.org/api/permissions.html)
+   478 | (`--permission`) is an opt-in mechanism that limits which
+   479 | resources a Node.js process may access. It is designed to reduce the blast
+   480 | radius of mistakes in trusted application code, **not** to act as a security
+   481 | boundary against intentional misuse or a compromised process.
+     ...
+   486 |   permission check without trusted code already executing in the protected
+   487 |   process.
+   488 | * **Security-interest bug**: Trusted application code uses documented, stable
+   489 |   APIs as intended, but Node.js fails to enforce a documented permission
+   490 |   invariant consistently — for example, one API enforces a check that an
+   491 |   equivalent API omits. These are fixed as hardening and are not automatically
+   492 |   CVE-class, because the Permission Model is not a sandbox against malicious
+   493 |   same-process code.
+   494 | * **Excluded**: Intentional misuse by code already running in the process,
+   495 |   operator-selected flags, a modified `execArgv`/`env`, or any expectation that
+   496 |   the Permission Model sandboxes malicious same-process code.

@@ -1,0 +1,90 @@
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26), the Node.js version the docs and labs are about
+File: lib/internal/modules/cjs/loader.js
+URL: https://github.com/nodejs/node/blob/v24.22.1/lib/internal/modules/cjs/loader.js
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/lib/internal/modules/cjs/loader.js (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: a circular require() of a module whose required ES module is not yet evaluated (status not kEvaluated) throws ERR_REQUIRE_CYCLE_MODULE with the message 'Cannot require() ES Module <id> in a cycle. (from <parent>)'
+Lines quoted: 1074-1089
+
+  1074 |  * Returns the exports object for a module that has a circular `require`.
+  1075 |  * If the exports object is a plain object, it is wrapped in a proxy that warns
+  1076 |  * about circular dependencies.
+  1077 |  * @param {Module} module The module instance
+  1078 |  * @returns {object}
+  1079 |  */
+  1080 | function getExportsForCircularRequire(module) {
+  1081 |   const requiredESM = module[kRequiredModuleSymbol];
+  1082 |   if (requiredESM && requiredESM.getStatus() !== kEvaluated) {
+  1083 |     let message = `Cannot require() ES Module ${module.id} in a cycle.`;
+  1084 |     const parent = module[kLastModuleParent];
+  1085 |     if (parent) {
+  1086 |       message += ` (from ${parent.filename})`;
+  1087 |     }
+  1088 |     throw new ERR_REQUIRE_CYCLE_MODULE(message);
+  1089 |   }
+
+========================================================================
+
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26), the Node.js version the docs and labs are about
+File: lib/internal/modules/esm/loader.js
+URL: https://github.com/nodejs/node/blob/v24.22.1/lib/internal/modules/esm/loader.js
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/lib/internal/modules/esm/loader.js (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: in importSyncForRequire, a cached module still being evaluated (status kEvaluating) throws ERR_REQUIRE_CYCLE_MODULE, with the reason 'to maintain invariants mandated by the ECMAScript specification'; #checkCachedJobForRequireESM does the same for an import inside a required ESM
+Lines quoted: 318-334, 361-371
+
+   318 |       if (status !== kEvaluating) {
+   319 |         assert(status === kUninstantiated, `Unexpected module status ${status}`);
+   320 |         // If we get here, either there's a race where the job is still being instantiated
+   321 |         // by an in-flight import(), or the cached module previously encountered an
+   322 |         // instantiation error during a prior load (e.g. due to a mismatched import).
+   323 |         // TODO(joyeecheung): the current check is too broad. We should attempt to
+   324 |         // get the potential instantiation error and throw it.
+   325 |         throw new ERR_REQUIRE_ESM_RACE_CONDITION(filename, parentFilename, false);
+   326 |       }
+   327 |       let message = `Cannot require() ES Module ${filename} in a cycle.`;
+   328 |       if (parentFilename) {
+   329 |         message += ` (from ${parentFilename})`;
+   330 |       }
+   331 |       message += ' A cycle involving require(esm) is not allowed to maintain ';
+   332 |       message += 'invariants mandated by the ECMAScript specification. ';
+   333 |       message += 'Try making at least part of the dependency in the graph lazily loaded.';
+   334 |       throw new ERR_REQUIRE_CYCLE_MODULE(message);
+     ...
+   361 |     }
+   362 |     // This module is being evaluated, which means it's imported in a previous link
+   363 |     // in a cycle.
+   364 |     if (job.module.getStatus() === kEvaluating) {
+   365 |       const parentFilename = urlToFilename(parentURL);
+   366 |       let message = `Cannot import Module ${specifier} in a cycle.`;
+   367 |       if (parentFilename) {
+   368 |         message += ` (from ${parentFilename})`;
+   369 |       }
+   370 |       throw new ERR_REQUIRE_CYCLE_MODULE(message);
+   371 |     }
+
+========================================================================
+
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26), the Node.js version the docs and labs are about
+File: doc/api/errors.md
+URL: https://github.com/nodejs/node/blob/v24.22.1/doc/api/errors.md
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/doc/api/errors.md (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: the docs' definition of ERR_REQUIRE_CYCLE_MODULE: an edge between CommonJS and ESM in an immediate cycle; not allowed because ES modules cannot be evaluated while they are already being evaluated; a lazy require() in an inner function avoids it
+Lines quoted: 2860-2871
+
+  2860 | <a id="ERR_REQUIRE_CYCLE_MODULE"></a>
+  2861 | 
+  2862 | ### `ERR_REQUIRE_CYCLE_MODULE`
+  2863 | 
+  2864 | When trying to `require()` an [ES Module][], a CommonJS to ESM or ESM to CommonJS edge
+  2865 | participates in an immediate cycle.
+  2866 | This is not allowed because ES Modules cannot be evaluated while they are
+  2867 | already being evaluated.
+  2868 | 
+  2869 | To avoid the cycle, the `require()` call involved in a cycle should not happen
+  2870 | at the top-level of either an ES Module (via `createRequire()`) or a CommonJS
+  2871 | module, and should be done lazily in an inner function.

@@ -2,7 +2,7 @@
 schema: knowledge-doc/v1
 type: concept
 topic: js-runtime
-status: draft
+status: verified
 applies-to: ["Node.js 24.22.1, measured 2026-12-04 on Windows 11 x64 and in node:24.22.1-bookworm-slim (linux amd64)", "Node.js 22.13+, 25 and 26.14.0 from their docs and source, not run"]
 last-verified: 2026-12-04
 last-updated: 2026-12-04
@@ -72,7 +72,7 @@ Goal: run a report script that reads `./data` and writes `./out`, on Node.js 24.
 |---|---|---|
 | `--permission` with narrow grants | Catches accidental file, process and worker use with a clear error ✅[^lab] | No containment of hostile code; Node.js 24 leaves the network open ✅[^perm24] ✅[^lab] |
 | `--permission-audit` | Lists needed permissions without breaking a run ✅[^lab] | Must not be combined with `--permission` ✅[^lab]; `has()` adds false messages ✅[^lab] |
-| Operating-system isolation (separate user, container, seccomp, AppArmor) | The docs name separate OS users, OS-level isolation and seccomp or AppArmor as the way to stop `_debugProcess` reaching other processes ✅[^perm24]; that it contains untrusted code in general, and containers as one form of it, is our analysis (corrected on 2026-12-04: the cell read "Contains untrusted code, including `_debugProcess`" with only the docs as source) ⚠️ unverified | More setup outside Node.js (analysis, ours) |
+| Operating-system isolation (separate OS user, OS-level process isolation, seccomp, AppArmor) | The docs name separate OS users, OS-level isolation and seccomp or AppArmor as the way to stop `_debugProcess` reaching other processes, and tell developers who rely on `--permission` to sandbox untrusted code to use different OS users or "OS-level isolation mechanisms outside of Node.js" ✅[^perm24]. Neither these docs nor the threat model in `SECURITY.md` at v24.22.1 name containers ✅[^perm24] ✅[^sec24] (corrected on 2026-12-04: the cell read "Contains untrusted code, including `_debugProcess`" with only the docs as source; corrected again on 2026-12-04 by T-203, narrowed to what the sources name: the option read "(separate user, container, seccomp, AppArmor)" and the cell ended "; that it contains untrusted code in general, and containers as one form of it, is our analysis", marked unverified) | More setup outside Node.js (analysis, ours) |
 
 ## Takeaways
 - Do not run untrusted code under `--permission` alone; isolate it at the operating-system level. [rule-candidate]
@@ -81,7 +81,7 @@ Goal: run a report script that reads `./data` and writes `./out`, on Node.js 24.
 - Keep symbolic links out of granted folders, and drop grants by the exact path they were granted with.
 
 ## Verification status
-- Verified: 65 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
+- Verified: 67 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [Node.js permissions docs (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/permissions.md) — Node.js project, 2026. Rank 1. Backs: Summary, Problem, Mental model, How it works, Worked example, Edge cases, Trade-offs. [^perm24]
@@ -91,6 +91,7 @@ Goal: run a report script that reads `./data` and writes `./out`, on Node.js 24.
 - [`src/env.cc` (v24.22.1), lines 1060–1075](https://github.com/nodejs/node/blob/v24.22.1/src/env.cc#L1060-L1075) — Node.js project, 2026. Rank 1. Backs: Summary, How it works 5. [^env-src]
 - Lab: `research/js-runtime/node-permission-model-2026-12-04/` (`run-lab.mjs`, `cases/`, `README.md`, `out/linux-24.22.1/results.txt`, `out/win-24.22.1/results.txt`), 2026-12-04, Node.js 24.22.1 on Windows 11 x64 and in `node:24.22.1-bookworm-slim`, 25 cases, one run each. Rank 1. Primary measurement. Backs: every ✅[^lab]. [^lab]
 - Lab re-run for T-200, case N2: `research/js-runtime/node-permission-model-2026-12-04/t200-rerun/`, 2026-12-04, Node.js 24.22.1 in `node:24.22.1-bookworm-slim` (`sha256:be8204d4…`, `--network none`), `process.dlopen()` of the image's glibc (not a Node.js addon), one run per flag set. Raw output `out/n2-results.txt`: `--permission-audit` gives `ERR_DLOPEN_DISABLED` and 0 messages at lines 45–47; `--permission-audit --allow-addons` gives `ERR_DLOPEN_FAILED` (`Module did not self-register`) at lines 62–64; `has('addon')` publishing an `Addon` message under `--permission` at lines 31–32 and under `--permission-audit` at lines 48–49. Rank 1. Primary measurement. Backs: How it works 5, Worked example 2. [^n2]
+- [Node.js security policy and threat model, `SECURITY.md` (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/SECURITY.md) — Node.js project, 2026. Rank 1. Backs: Trade-offs (no mention of containers in the threat model). Excerpt: `research/_audit/t201-sources-2026-12-04/t203-node/node-permission-isolation.txt`. [^sec24]
 - `knowledge/js-runtime/node-permission-model-deep-dive.md` — the deep dive this doc was synthesized from.
 
 ## Related

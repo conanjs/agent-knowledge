@@ -1,0 +1,109 @@
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26), the Node.js version the docs and labs are about
+File: lib/internal/modules/esm/loader.js
+URL: https://github.com/nodejs/node/blob/v24.22.1/lib/internal/modules/esm/loader.js
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/lib/internal/modules/esm/loader.js (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: require() of an ES module that is already in the load cache (for example after import()) runs throwIfAsyncGraph whenever the module is at least instantiated, before it returns an evaluated module's namespace (lines 288-294)
+Lines quoted: 260-294
+
+   260 |    */
+   261 |   importSyncForRequire(mod, filename, source, isMain, parent) {
+   262 |     const url = pathToFileURL(filename).href;
+   263 |     if (!getOptionValue('--require-module')) {
+   264 |       throw new ERR_REQUIRE_ESM(url, true);
+   265 |     }
+   266 | 
+   267 |     let job = this.loadCache.get(url, kImplicitTypeAttribute);
+   268 |     // This module job is already created:
+   269 |     // 1. If it was loaded by `require()` before, at this point the instantiation
+   270 |     //    is already completed and we can check whether it is in a cycle
+   271 |     //    (in that case the module status is kEvaluating), and whether the
+   272 |     //    required graph is synchronous.
+   273 |     // 2. If it was loaded by `import` before, only allow it if it's already evaluated
+   274 |     //    to forbid cycles.
+   275 |     //    TODO(joyeecheung): ensure that imported synchronous graphs are evaluated
+   276 |     //    synchronously so that any previously imported synchronous graph is already
+   277 |     //    evaluated at this point.
+   278 |     // TODO(joyeecheung): add something similar to CJS loader's requireStack to help
+   279 |     // debugging the problematic links in the graph for import.
+   280 |     debug('importSyncForRequire', parent?.filename, '->', filename, job);
+   281 |     if (job !== undefined) {
+   282 |       mod[kRequiredModuleSymbol] = job.module;
+   283 |       const parentFilename = urlToFilename(parent?.filename);
+   284 |       // This race should only be possible on the loader hook thread. See https://github.com/nodejs/node/issues/59666
+   285 |       if (!job.module) {
+   286 |         throw new ERR_REQUIRE_ESM_RACE_CONDITION(filename, parentFilename, this.isForAsyncLoaderHookWorker);
+   287 |       }
+   288 |       const status = job.module.getStatus();
+   289 |       debug('Module status', job, status);
+   290 |       // hasAsyncGraph is available after module been instantiated.
+   291 |       if (status >= kInstantiated) {
+   292 |         job.throwIfAsyncGraph(parent);
+   293 |       }
+   294 |       if (status === kEvaluated) {
+
+========================================================================
+
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26), the Node.js version the docs and labs are about
+File: lib/internal/modules/esm/module_job.js
+URL: https://github.com/nodejs/node/blob/v24.22.1/lib/internal/modules/esm/module_job.js
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/lib/internal/modules/esm/module_job.js (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: throwIfAsyncGraph tests only this.module.hasAsyncGraph and throws ERR_REQUIRE_ASYNC_MODULE; it is defined on ModuleJobBase, shared by the async and sync jobs
+Lines quoted: 243, 300-314
+
+   243 | class ModuleJobBase {
+     ...
+   300 | 
+   301 |   /**
+   302 |    * If the require()'d graph contains top-level await, collect the source locations
+   303 |    * of the top-level awaits using source code retained during compilation and throw
+   304 |    * ERR_REQUIRE_ASYNC_MODULE. The module must be at least instantiated.
+   305 |    * @param {Module|undefined} parent CommonJS module that require()'d this, if any.
+   306 |    */
+   307 |   throwIfAsyncGraph(parent) {
+   308 |     if (!this.module.hasAsyncGraph) {
+   309 |       return;
+   310 |     }
+   311 |     const locations = getOptionValue('--experimental-print-required-tla') ? getTopLevelAwaitLocations(this) : [];
+   312 |     const filename = urlToFilename(this.url);
+   313 |     throw new ERR_REQUIRE_ASYNC_MODULE(filename, parent, locations);
+   314 |   }
+
+========================================================================
+
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26), the Node.js version the docs and labs are about
+File: src/module_wrap.cc
+URL: https://github.com/nodejs/node/blob/v24.22.1/src/module_wrap.cc
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/src/module_wrap.cc (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: hasAsyncGraph is V8's Module::IsGraphAsync(), computed once and cached; the getter only requires the module to be instantiated, not evaluated
+Lines quoted: 270-278, 984-997
+
+   270 | bool ModuleWrap::HasAsyncGraph() {
+   271 |   if (!has_async_graph_.has_value()) {
+   272 |     Isolate* isolate = env()->isolate();
+   273 |     HandleScope scope(isolate);
+   274 | 
+   275 |     has_async_graph_ = module_.Get(isolate)->IsGraphAsync();
+   276 |   }
+   277 |   return has_async_graph_.value();
+   278 | }
+     ...
+   984 | void ModuleWrap::HasAsyncGraph(Local<Name> property,
+   985 |                                const PropertyCallbackInfo<Value>& args) {
+   986 |   Isolate* isolate = args.GetIsolate();
+   987 |   Environment* env = Environment::GetCurrent(isolate);
+   988 |   ModuleWrap* obj;
+   989 |   ASSIGN_OR_RETURN_UNWRAP(&obj, args.This());
+   990 | 
+   991 |   Local<Module> module = obj->module_.Get(isolate);
+   992 |   if (module->GetStatus() < Module::kInstantiated) {
+   993 |     return THROW_ERR_MODULE_NOT_INSTANTIATED(env);
+   994 |   }
+   995 | 
+   996 |   args.GetReturnValue().Set(obj->HasAsyncGraph());
+   997 | }
