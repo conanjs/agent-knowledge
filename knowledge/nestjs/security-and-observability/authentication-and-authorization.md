@@ -14,7 +14,7 @@ ranked-sources: true
 # Authentication and authorization with @nestjs/authentication and @nestjs/authorization
 
 ## Summary
-**TL;DR:** `@nestjs/authentication` registers a global guard: every route needs a signed-in user unless marked `@Public()`, and credential providers you write (session cookie, JWT bearer, API key) tell the guard who the caller is ✅[^docs-authn]. It ships sessions, password hashing, tokens and more on Node.js built-ins, keeps state in stores you register, and refuses to start in production without them ✅[^docs-authn][^lab]. `@nestjs/authorization` adds policies, provider classes that answer "may this user do this?", and denies any handler that declares no check ✅[^docs-authz].
+**TL;DR:** `@nestjs/authentication` registers a global guard: every route needs a signed-in user unless marked `@Public()`, and credential providers you write (session cookie, JWT bearer, API key) tell the guard who the caller is ✅[^docs-authn]. It ships sessions, password hashing, tokens and more on Node.js built-ins, keeps state in stores you register, and refuses to start without them when `NODE_ENV` is `production` (unless `allowInMemoryStorage: true`) ✅[^docs-authn][^lab]. (Corrected on 2026-12-04: this read "refuses to start in production without them"; the check reads `NODE_ENV` only, as the Edge cases table shows.) `@nestjs/authorization` adds policies, provider classes that answer "may this user do this?", and denies any handler that declares no check ✅[^docs-authz].
 **Use this when:** you add sign-in, bearer tokens or permissions to a NestJS 12 service, or replace a Passport-based setup.
 **Not this doc:** security headers, CORS, CSRF and rate limiting → `nestjs/security-and-observability/web-security-defaults.md`; guard order in the request pipeline → `nestjs/request-pipeline/request-lifecycle.md`.
 
@@ -64,7 +64,7 @@ One application with `SessionAuth` (order 0) and `JwtAuth` (order 1), `accessTok
 | Case | What happens | Why |
 |---|---|---|
 | `NODE_ENV` unset in production | Runs on in-memory stores; only a startup log line says so ✅[^docs-authn][^lab] | The refusal checks `NODE_ENV` only |
-| `AuthorizationModule` imported first | Fails at startup ✅[^docs-authn] | Global guards run in import order; authorization needs the user |
+| `AuthorizationModule` imported first | Fails at startup with `AuthenticationGuard` ✅[^docs-authn]; with another authentication guard, such as a subclass of Passport's `AuthGuard()`, it only logs an error, the app starts, and every `@Can()` check sees a guest ✅[^docs-authz] (corrected on 2026-12-04: said "Fails at startup" with no condition) | Global guards run in import order; authorization needs the user |
 | Two apps share users, only one configures `mfa` | A user signs in to the other with a password alone ✅[^docs-authn] | Each app decides from its own options |
 | Cached response on a route with record checks | Serves one user's record to another ✅[^docs-authz] | The cache answers before the policy runs |
 | `accessToken.key` missing | The application refuses to start, naming `accessToken.key` ✅[^docs-authn] | The key (at least 32 bytes) is required with `accessToken` ✅[^docs-authn] |
@@ -75,7 +75,7 @@ One application with `SessionAuth` (order 0) and `JwtAuth` (order 1), `accessTok
 - Put record-level permission checks in services, after loading the record.
 
 ## Verification status
-- Verified: 22 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 23 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [`research/nestjs/security-observability-2026-12-04/`](../../../research/nestjs/security-observability-2026-12-04/README.md) — the lab of 2026-12-04, `@nestjs/authentication` 0.1.8 on NestJS 12.6.3; raw outputs `out/probe-auth.txt`, `out/probe-auth-production.txt`, source `src/probe-auth.ts`. [^lab]

@@ -25,7 +25,7 @@ ranked-sources: true
 ### `@nestjs/resilience` decorators
 | Decorator | Defaults | Lab |
 |---|---|---|
-| `@Timeout(duration)` | per attempt; else preset, class, `defaults.timeout` ✅[^docs-resilience] | `@Timeout('100ms')` on a 500 ms handler: `504 {"code":"TIMEOUT","message":"The operation timed out"}`, the `@Signal()` aborted ✅[^lab] |
+| `@Timeout(duration)` | per attempt; else preset, class, `defaults.timeout` ✅[^docs-resilience] | `@Timeout('100ms')` on a 500 ms handler: `504 {"statusCode":504,"error":"Gateway Timeout","message":"The operation timed out","code":"TIMEOUT"}`, the `@Signal()` aborted ✅[^lab] (corrected on 2026-12-04 to the full body in `out/probe-resilience.txt`; it read `{"code":"TIMEOUT","message":"The operation timed out"}`) |
 | `@Retry(options)` | `attempts` 3 including the first; backoff `delay` 200 ms, `factor` 2, `maxDelay` 30 s, `jitter` full; client errors not retried ✅[^docs-resilience] | fails twice, `200` on run 3 ✅[^lab] |
 | `@CircuitBreaker(options)` | `failureRateThreshold` 50 %, `minimumCalls` 10, window of the last 20 calls, `openDuration` 30 s, `halfOpenMaxCalls` 1 ✅[^docs-resilience] | `minimumCalls: 4`: 4 × `500`, then `503 CIRCUIT_OPEN`, `Retry-After: 1`, handler not run; one half-open trial after `openDuration` ✅[^lab] |
 | `@Bulkhead(options)` | `maxConcurrent` 10, `maxQueue` 0 ✅[^docs-resilience] | — |
@@ -56,7 +56,7 @@ Events go to `ResilienceEvents.events$` and the diagnostics channel `nestjs:resi
 | Built-in indicator timeout | `pingCheck('db', { timeout })` (deprecated) | `.withTimeout(1500)` |
 | HTTP indicator | `HttpHealthIndicator` (deprecated) | `FetchHealthIndicator` ✅[^docs-terminus] |
 
-`gracefulShutdownTimeoutMs` (default `0`) reports `shutting_down` with `503` and delays shutdown on `SIGTERM` only ✅[^docs-terminus].
+With shutdown hooks enabled, a termination signal switches the health check to `shutting_down` with `503`; `gracefulShutdownTimeoutMs` (milliseconds, default `0`) then delays the shutdown, on `SIGTERM` only, while other signals such as `SIGINT` shut down at once ✅[^docs-terminus]. (Corrected on 2026-12-04: this read "`gracefulShutdownTimeoutMs` (default `0`) reports `shutting_down` with `503` and delays shutdown on `SIGTERM` only", which could be read as `shutting_down` needing the option and `SIGTERM`; the Health checks page applies only the delay to `SIGTERM`, and needs shutdown hooks for both.)
 
 ### `@nestjs/workflows` (docs only)
 | Item | Value ✅[^docs-workflows] |
@@ -77,7 +77,7 @@ Events go to `ResilienceEvents.events$` and the diagnostics channel `nestjs:resi
 ## Lookup notes
 - Cancellation is cooperative: a timed-out attempt's signal aborts, but code that ignores it keeps running ✅[^docs-resilience].
 - Keep liveness free of dependency checks: a restart does not repair a database that is down ✅[^docs-terminus].
-- Observe does not ingest OTLP; it can export its own spans over OTLP/HTTP beside reporting to its service ✅[^docs-otel].
+- Observe does not ingest OTLP; from `@nestjs/observe` 0.3.23, with its `openTelemetry` option on, it can export its own spans over OTLP/HTTP beside reporting to its service ✅[^docs-otel]. (Corrected on 2026-12-04: the version and the option were missing.)
 - Call `sdk.shutdown()` after Nest has shut down to flush the last span batch ✅[^docs-otel].
 
 ## Takeaways
