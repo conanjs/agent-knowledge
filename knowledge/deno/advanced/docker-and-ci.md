@@ -14,7 +14,7 @@ ranked-sources: true
 # Building a Deno service image and a CI pipeline for it
 
 ## Summary
-**TL;DR:** Start from a pinned `denoland/deno` tag, copy `deno.json` and `deno.lock` first and run `deno ci`, then copy the source, `deno cache` the entry point, switch to the image's existing `deno` user and start with an explicit `--allow-*` list. In CI (continuous integration), install Deno with `denoland/setup-deno@v2` (`cache: true`) and run `deno ci`, `deno fmt --check`, `deno lint`, `deno test --coverage=cov/` and `deno coverage --lcov`, in that order. Write `deno ci`, not `ci`, after the image name: the 2.9.8 entrypoint does not forward `ci`.
+**TL;DR:** Start from a pinned `denoland/deno` tag, copy `deno.json` and `deno.lock` first and run `deno ci`, then copy the source, `deno cache` the entry point, switch to the image's existing `deno` user and start with an explicit `--allow-*` list. In CI (continuous integration), install Deno with `denoland/setup-deno@v2` (`cache: true`) and run `deno ci`, `deno fmt --check`, `deno lint`, `deno test --coverage=cov/` and `deno coverage --lcov`, in that order. Write `deno ci`, not `ci`, after the image name: the 2.9.8 entrypoint script of the Alpine and Debian images does not forward `ci` (the distroless image has no such script and passes arguments straight to `deno`).
 **Use this when:** you containerize a Deno HTTP (Hypertext Transfer Protocol) service or add a CI workflow to a Deno repository.
 **Not this doc:** why each step matters, the scratch and compiled-binary styles, sizes and all lab output → `deno/advanced/docker-and-ci-deep-dive.md`; `deno compile` itself → `deno/advanced/compile-and-distribution.md`.
 
@@ -38,10 +38,10 @@ ranked-sources: true
    CMD ["run", "--allow-net=0.0.0.0:8000", "main.ts"]
    ```
    Use `RUN deno ci --prod --skip-types` when `package.json` has `devDependencies` or `@types/*` packages ✅[^docker] ✅[^ci].
-2. Do not add the docs' `addgroup`/`adduser` lines on the official image: the `deno` user exists and the build fails ✅[^run]. `USER deno` is enough ✅[^deno-docker] ✅[^run].
-3. Add a `.dockerignore` (at least `.git`, `node_modules/`, logs and coverage output) ✅[^docker].
+2. Do not add the docs' `addgroup`/`adduser` lines on the official image: on `denoland/deno:alpine-2.9.8` the `deno` user exists and the build fails ✅[^run]. `USER deno` is enough there ✅[^deno-docker] ✅[^run]. The Debian image also creates `deno` (uid 1993) ✅[^debian-df]; the distroless image creates none, so use a numeric `USER` there ✅[^distroless-df] (neither run).
+3. Add a `.dockerignore` (at least `.git`, `node_modules/`, logs and coverage output). The docs' example lists `.git`, `.gitignore`, `Dockerfile`, `README.md`, `*.log`, `_build/` and `node_modules/` ✅[^docker]; the coverage entries (`cov/`, `cov.lcov`) come from the lab's `.dockerignore` ✅[^run]. (Corrected on 2026-12-04: the whole list was cited to the docs, which do not mention coverage output.)
 4. For a multi-stage build, set `ENV DENO_DIR=/deno-dir` in both stages and copy `/deno-dir` into the runtime stage ✅[^docker].
-5. Build and run: `docker build -t app .` then `docker run -d --name app -p 8000:8000 app` ✅[^docker]. The lab built with `--pull=false --network none` against the local base image ✅[^run].
+5. Build and run: `docker build -t app .` then `docker run -d --name app -p 8000:8000 app` (the docs' commands are `docker build -t my-deno-app .` and `docker run -it --rm -v ${PWD}:/app -p 8000:8000 my-deno-app` ✅[^docker]; `-d --name app` is ours, so the Verify checks can name the container). The lab built with `--pull=false --network none` against the local base image ✅[^run].
 6. Add the workflow `.github/workflows/ci.yml` ✅[^ci-guide] ✅[^ci]:
    ```yaml
    name: ci
@@ -73,7 +73,7 @@ ranked-sources: true
 ## Troubleshooting
 | Symptom | Cause | Fix |
 |---|---|---|
-| `docker-entrypoint.sh: exec: line 15: ci: not found`, exit 127 ✅[^run] | The entrypoint forwards only subcommands on its list, and `ci` is missing in 2.9.8 ✅[^run] | `docker run <image> deno ci` ✅[^run] |
+| `docker-entrypoint.sh: exec: line 15: ci: not found`, exit 127 ✅[^run] | The entrypoint forwards only subcommands on its list, and `ci` is missing in 2.9.8 ✅[^entry] ✅[^run] | `docker run <image> deno ci` ✅[^run] |
 | `addgroup: group 'deno' in use` during build ✅[^run] | The official image already has the `deno` user ✅[^deno-docker] | Delete the `addgroup`/`adduser` line; keep `USER deno` |
 | Every source edit re-runs the install step | Source copied before `RUN deno ci` ✅[^docker] | Copy only manifests before it |
 | Runtime stage downloads dependencies on start | `DENO_DIR` not copied ✅[^docker] | Step 4 |
@@ -87,12 +87,12 @@ ranked-sources: true
 
 ## Takeaways
 - Copy `deno.json` and `deno.lock` before `RUN deno ci`, and the source after. [rule-candidate]
-- End every Deno Dockerfile with `USER deno` and an explicit `--allow-*` list. [rule-candidate]
+- End every Deno Dockerfile based on the Alpine or Debian image with `USER deno` (distroless: a numeric `USER`, as it has no `deno` user) and an explicit `--allow-*` list. [rule-candidate]
 - Pin the image tag and the `setup-deno` version to the same Deno release.
 - Run `deno fmt --check` before tests that write coverage files.
 
 ## Verification status
-- Verified: 35 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
+- Verified: 39 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/deno/docker-ci-2026-12-04/` — lab run on 2026-12-04, Windows 11 host, Docker Engine 29.9.2, buildx v0.38.1, `denoland/deno:alpine-2.9.8` (Deno 2.9.8, V8 15.0.245.2-rusty, TypeScript 6.0.3), builds with `--pull=false --network none`: Dockerfiles, `run-host.sh`, `ci-steps.sh`, `output-host-2026-12-04.txt`; the workflow in `ci/` was not run. [^run]
@@ -100,6 +100,9 @@ ranked-sources: true
 - [Continuous integration](https://docs.deno.com/runtime/reference/continuous_integration/) — Deno project, living, retrieved 2026-12-04. Rank 1. Backs: workflow steps and order, `setup-deno` caching, CRLF note. [^ci-guide]
 - [deno ci](https://docs.deno.com/runtime/reference/cli/ci/) — Deno project, living, retrieved 2026-12-04. Rank 1. Backs: lockfile, `--prod`, `--skip-types`, Actions example. [^ci]
 - [denoland/deno_docker README](https://github.com/denoland/deno_docker) — Deno project, living, retrieved 2026-12-04. Rank 1. Backs: the `deno` user, `DENO_DIR`, README Dockerfile. [^deno-docker]
+- [deno_docker `_entry.sh`](https://github.com/denoland/deno_docker/blob/main/_entry.sh) — Deno project, living, read 2026-12-04 at commit 2c71019 (images at 2.9.8). Rank 1. Backs: the subcommand list without `ci`. [^entry]
+- [deno_docker `debian.dockerfile`](https://github.com/denoland/deno_docker/blob/main/debian.dockerfile) — Deno project, living, read 2026-12-04 at commit 2c71019. Rank 1. Backs: Debian `deno` user uid 1993. [^debian-df]
+- [deno_docker `distroless.dockerfile`](https://github.com/denoland/deno_docker/blob/main/distroless.dockerfile) — Deno project, living, read 2026-12-04 at commit 2c71019. Rank 1. Backs: no `deno` user, no entrypoint script. [^distroless-df]
 - `deno/advanced/docker-and-ci-deep-dive.md` — the deep dive this how-to was synthesized from.
 
 ## Related

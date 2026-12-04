@@ -13,7 +13,7 @@ ranked-sources: true
 # Deno in Docker images and CI pipelines, end to end
 
 ## Summary
-**TL;DR:** The official `denoland/deno` images ship Deno with a `deno` user (uid 1000), `DENO_DIR=/deno-dir/` owned by that user, and an entrypoint script that forwards known subcommands to `deno`; they run as root unless the Dockerfile says `USER deno`. A production Dockerfile copies `deno.json` and `deno.lock` first, runs `deno ci`, then copies the source, so a source-only edit reuses the install layer. In the 2.9.8 lab that layer was `CACHED` after an edit, `USER deno` served HTTP (Hypertext Transfer Protocol) and passed a `deno eval` health check, a scratch image holding only the `deno` binary and its glibc files served the same app at 146,392,776 bytes against 161,028,648, the docs' `addgroup`/`adduser` snippet failed on the official image, and `docker run <image> ci` failed with exit 127 because the entrypoint does not know `ci`. The documented CI (continuous integration) sequence `deno ci`, `deno fmt --check`, `deno lint`, `deno test --coverage`, `deno coverage --lcov` ran in the container; `deno fmt --check` run after the coverage step flags the generated `cov/` files.
+**TL;DR:** The official `denoland/deno:alpine-2.9.8` image, the one the lab ran, ships Deno with a `deno` user (uid 1000), `DENO_DIR=/deno-dir/` owned by that user, and an entrypoint script that forwards known subcommands to `deno`; it runs as root unless the Dockerfile says `USER deno`. The other variants differ (from their Dockerfiles, not run): the Debian image's `deno` user is uid 1993, and the distroless image has no `deno` user and starts `/bin/deno` directly (§3.1). A production Dockerfile copies `deno.json` and `deno.lock` first, runs `deno ci`, then copies the source, so a source-only edit reuses the install layer. In the 2.9.8 lab that layer was `CACHED` after an edit, `USER deno` served HTTP (Hypertext Transfer Protocol) and passed a `deno eval` health check, a scratch image holding the `deno` binary, its glibc files, the app and its `DENO_DIR` (no shell) served the same app at 146,392,776 bytes against 161,028,648, the docs' `addgroup`/`adduser` snippet failed on the official image, and `docker run <image> ci` failed with exit 127 because the entrypoint does not know `ci`. The documented CI (continuous integration) sequence `deno ci`, `deno fmt --check`, `deno lint`, `deno test --coverage`, `deno coverage --lcov` ran in the container; `deno fmt --check` run after the coverage step flags the generated `cov/` files.
 **Use this when:** you write a Dockerfile for a Deno service, choose between the Alpine, distroless and compiled-binary styles, or set up a CI pipeline for a Deno project.
 **Depth:** the image's user, environment and entrypoint; three Dockerfile styles (Alpine with a dependency layer, a scratch runtime stage, a compiled binary); layer caching; non-root; health checks; the documented CI steps and their exit codes in 2.9.8; the GitHub Actions workflow and `setup-deno` caching (checked against the docs, not run); a failure matrix.
 
@@ -59,9 +59,9 @@ deno ci → fmt --check → lint
 
 ### 3.1 What the official image gives you
 1. Images exist for Alpine, Debian (the default), distroless and Ubuntu, plus a `bin` image holding only the binary, on Docker Hub and GHCR (GitHub Container Registry) ✅[^deno-docker]. The Docker page lists `latest`, `alpine`, `distroless`, `ubuntu` and release-line tags ✅[^docker].
-2. The images provide a `deno` user, and `DENO_DIR` is `/deno-dir/` ✅[^deno-docker]. In `alpine-2.9.8` the configured user is empty, so containers run as root (`Deno.uid()` printed `0`), the `deno` user is uid 1000, `/deno-dir` belongs to `deno`, and the environment also sets `DENO_INSTALL_ROOT=/usr/local` and `DENO_USE_CGROUPS=1` ✅[^run].
-3. The entrypoint is `["/tini","--","docker-entrypoint.sh"]` and the default command is `eval console.log('Welcome to Deno!')` ✅[^run]. The script runs `deno` for a first argument that starts with `-` or is in its list of subcommands, and otherwise runs the argument as a program ✅[^run]. The 2.9.8 list has `run`, `test`, `cache`, `install` and others but not `ci`: `docker run … ci --help` failed with `exec: line 15: ci: not found` and exit 127, while `deno ci --help` worked ✅[^run].
-4. The Alpine image's `deno` is a glibc (GNU C library) binary: `/bin/deno` loads `/lib64/ld-linux-x86-64.so.2`, a link into `/usr/local/lib/glibc/` ✅[^run].
+2. The images provide a `deno` user, and `DENO_DIR` is `/deno-dir/` ✅[^deno-docker]. The Dockerfiles narrow that (repository at 2.9.8, read 2026-12-04, not run): the Alpine image adds `deno` as uid and gid 1000 ✅[^alpine-df], the Debian image as uid 1993 ✅[^debian-df], and the distroless image sets `DENO_DIR` but creates no `deno` user ✅[^distroless-df]. In `alpine-2.9.8` the configured user is empty, so containers run as root (`Deno.uid()` printed `0`), the `deno` user is uid 1000, `/deno-dir` belongs to `deno`, and the environment also sets `DENO_INSTALL_ROOT=/usr/local` and `DENO_USE_CGROUPS=1` ✅[^run].
+3. The entrypoint is `["/tini","--","docker-entrypoint.sh"]` and the default command is `eval console.log('Welcome to Deno!')` ✅[^run]. The script runs `deno` for a first argument that starts with `-` or is in its list of subcommands, and otherwise runs the argument as a program ✅[^entry]. The list has `run`, `test`, `cache`, `install` and others but not `ci` ✅[^entry]: in the 2.9.8 lab, `docker run … ci --help` failed with `exec: line 15: ci: not found` and exit 127, while `deno ci --help` worked ✅[^run]. (Corrected on 2026-12-04: the script's logic and list were cited to the lab output, which shows only the error; they are now cited to `_entry.sh`, whose line 15 is the final `exec "$@"`.) The distroless image does not use this script: its entrypoint is `/tini -- /bin/deno`, so there the arguments go to `deno` as they are ✅[^distroless-df]; that image was not run.
+4. The Alpine image's `deno` is a glibc (GNU C library) binary: `/bin/deno` loads `/lib64/ld-linux-x86-64.so.2`, a link into `/usr/local/lib/glibc/` ✅[^alpine-df]. (Corrected on 2026-12-04: this was cited to the lab, but the committed raw output does not show it; the Alpine Dockerfile patches `/bin/deno`'s library path to `/usr/local/lib/glibc` and links `/lib64/ld-linux-*` there. The lab's scratch stage, which copied exactly those folders, ran `deno` ✅[^run].)
 
 ### 3.2 Dockerfile styles
 1. **Alpine with a dependency layer (style a).** Copy the manifests first, run `deno ci`, then copy the source, so the install layer survives source-only edits ✅[^docker] ✅[^ci]. `deno ci --prod --skip-types` leaves out `devDependencies` and `@types/*` packages ✅[^docker] ✅[^ci]. The README's example also runs `deno cache main.ts` and switches to `USER deno` ✅[^deno-docker]. In the lab, after an edit to `handler.ts`, `WORKDIR`, `COPY deno.json deno.lock* ./` and `RUN deno ci` were `CACHED`, and `COPY . .` and `RUN deno cache main.ts` ran again ✅[^run].
@@ -83,11 +83,11 @@ The Docker page's `HEALTHCHECK … CMD deno eval "try { await fetch('http://loca
 3. For several OSes, a matrix of `ubuntu-latest`, `macos-latest`, `windows-latest`; a canary job can run with `continue-on-error` ✅[^ci-guide]. On Windows runners, set `core.autocrlf false` and `core.eol lf` before checkout so `deno fmt` does not fail on CRLF line endings ✅[^ci-guide].
 4. In the 2.9.8 container: `deno fmt --check` printed `Checked 4 files` and exit 0; `deno lint` `Checked 3 files`, exit 0; `deno test --allow-net --coverage=cov/` ran 2 tests, printed a coverage table and wrote `cov/lcov.info` and `cov/html/index.html`; `deno coverage --lcov cov/ > cov.lcov` wrote LCOV (the line-coverage text format) records starting `SF:/tmp/app/handler.ts` ✅[^run].
 5. Failures stop the pipeline with exit 1: an unformatted `bad.ts` gave `error: Found 1 not formatted file in 5 files`; a `var` gave `error[no-var]` and `Found 1 problem` ✅[^run].
-6. `deno ci` in a project with no dependencies and no `deno.lock` exited 0 ✅[^run], although the `deno ci` page says a missing lockfile is an error ✅[^ci]. With a dependency and no lockfile, 2.9.8 fails (`deno/modules/supply-chain-trust-policy-deep-dive.md`, case c1).
+6. `deno ci` in a project with no dependencies and no `deno.lock` exited 0 ✅[^run], although the `deno ci` page says a missing lockfile is an error ✅[^ci]. With a dependency and no lockfile, 2.9.8 fails (`deno/modules/supply-chain-trust-policy-deep-dive.md`, case c1, an `npm:` dependency against a local registry). Not always, though: this lab's last step added a `jsr:@std/assert@1.0.13` import to `deno.json`, still with no `deno.lock`, and `deno ci` (offline, `--network none`) printed `Download https://jsr.io/@std/assert/meta.json` and exited 0 ✅[^run]. (Added on 2026-12-04: the sentence above read as a rule for every dependency; the lab's own output shows a case it does not cover.) Why the offline `jsr:` case passes was not examined.
 
 ## 4. Worked examples
 
-All runs on 2026-12-04, Windows 11 host, Docker Engine 29.9.2, buildx v0.38.1, image `denoland/deno:alpine-2.9.8` (`deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)`, V8 15.0.245.2-rusty, TypeScript 6.0.3, Alpine 3.24.2). Every build used `--pull=false --network none`; nothing was downloaded. Files and raw output: `research/deno/docker-ci-2026-12-04/` ✅[^run].
+All runs on 2026-12-04, Windows 11 host, Docker Engine 29.9.2, buildx v0.38.1, image `denoland/deno:alpine-2.9.8` (`deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)`, V8 15.0.245.2-rusty, TypeScript 6.0.3, Alpine 3.24.2 ⚠️ unverified: the Alpine release is not in the committed raw output). Every build used `--pull=false --network none`; nothing was downloaded. Files and raw output: `research/deno/docker-ci-2026-12-04/` ✅[^run].
 
 ### 4.1 Style (a): `Dockerfile.alpine`
 ```dockerfile
@@ -120,7 +120,7 @@ uid=1000(deno) gid=1000(deno) groups=1000(deno)
 | Style (a), app on Alpine | 161,028,648 ✅[^run] |
 | Style (b), scratch runtime | 146,392,776 ✅[^run] |
 
-The `deno` binary alone is 96,086,065 bytes ✅[^run], so most of any Deno image is the runtime itself.
+The `deno` binary alone is 96,086,065 bytes ⚠️ unverified (corrected on 2026-12-04: was marked verified from the lab, but the committed raw output has no binary size), so most of any Deno image is the runtime itself.
 
 ### 4.3 The trap of formatting after coverage
 `deno fmt --check` run after `deno test --coverage=cov/` reported `error: Found 4 not formatted files in 8 files`, all under `cov/` (two JSON profiles, two HTML pages), exit 1 ✅[^run]. Run `fmt --check` before the tests, as the docs order it ✅[^ci-guide], or exclude `cov/` ⚠️ unverified (the `exclude` route was not run).
@@ -130,7 +130,7 @@ The `deno` binary alone is 96,086,065 bytes ✅[^run], so most of any Deno image
 | Item | Value | Source |
 |---|---|---|
 | Image env | `DENO_DIR=/deno-dir/`, `DENO_INSTALL_ROOT=/usr/local`, `DENO_USE_CGROUPS=1`, `DENO_VERSION=2.9.8` | ✅[^run] |
-| Default user | root; `deno` is uid/gid 1000 | ✅[^run] |
+| Default user | root; `deno` is uid/gid 1000 (Alpine image, lab); Debian image uid 1993, distroless no `deno` user (Dockerfiles) | ✅[^run] ✅[^debian-df] ✅[^distroless-df] |
 | Entrypoint | `/tini -- docker-entrypoint.sh`; `ci` not forwarded in 2.9.8 | ✅[^run] |
 | Production install | `deno ci --prod --skip-types` | ✅[^docker] ✅[^ci] |
 | Extra env the docs suggest | `DENO_NO_UPDATE_CHECK=1`, `DENO_NO_PROMPT=1` | ✅[^docker] |
@@ -153,10 +153,12 @@ The `deno` binary alone is 96,086,065 bytes ✅[^run], so most of any Deno image
 | Multi-stage build that does not copy `DENO_DIR` | Dependencies downloaded at first run ✅[^docker] | The cache lives outside `/app` |
 | Windows runner with CRLF checkout | `deno fmt` can fail ✅[^ci-guide] | Line endings differ |
 | `deno ci` with no dependencies and no lockfile | Exit 0 ✅[^run] | Nothing to lock ⚠️ unverified (analysis, ours) |
+| `deno ci` with a `jsr:` import, no lockfile, offline | Printed `Download https://jsr.io/@std/assert/meta.json`, exit 0 ✅[^run] | Not examined; contrast the `npm:` case that fails (§3.5.6) |
+| `USER deno` on `denoland/deno:distroless` | Expected to fail: that image creates no `deno` user ✅[^distroless-df] | Not run; use a numeric `USER`, as the lab's scratch stage did |
 
 | Option | Gains | Costs |
 |---|---|---|
-| Alpine (style a) | Shell for debugging, health checks with `deno eval` ✅[^run] | Largest of the three in the lab ✅[^run] |
+| Alpine (style a) | Shell for debugging, health checks with `deno eval` ✅[^run] | Larger of the two styles built in the lab ✅[^run] (corrected on 2026-12-04: said "largest of the three", but style c was not built) |
 | Distroless or scratch (style b) | No shell or package manager; 14,635,872 bytes smaller in the lab ✅[^run] | No `sh` for `docker exec` debugging ✅[^run]; a hand-built scratch stage must carry glibc itself ✅[^run] |
 | Compiled binary (style c) | One file, no source in the image | Not built here; needs `denort` from `dl.deno.land` ⚠️ unverified (not run) |
 
@@ -168,6 +170,10 @@ The `deno` binary alone is 96,086,065 bytes ✅[^run], so most of any Deno image
 - [Continuous integration](https://docs.deno.com/runtime/reference/continuous_integration/) — Deno project, living, retrieved 2026-12-04. Rank 1. Backs: workflow steps, `setup-deno` caching and `cache-hash`, matrix, CRLF note, canary. [^ci-guide]
 - [deno ci](https://docs.deno.com/runtime/reference/cli/ci/) — Deno project, living, retrieved 2026-12-04. Rank 1. Backs: `deno ci` behaviour, `--prod`, `--skip-types`, Dockerfile and Actions examples. [^ci]
 - [denoland/deno_docker README](https://github.com/denoland/deno_docker) — Deno project, living, retrieved 2026-12-04. Rank 1. Backs: image variants, registries, `USER deno`, `DENO_DIR`, Cloud Run note. [^deno-docker]
+- [deno_docker `_entry.sh`](https://github.com/denoland/deno_docker/blob/main/_entry.sh) — Deno project, living, read 2026-12-04 at commit 2c71019 (images at 2.9.8). Rank 1. Backs: entrypoint logic and subcommand list without `ci`. [^entry]
+- [deno_docker `alpine.dockerfile`](https://github.com/denoland/deno_docker/blob/main/alpine.dockerfile) — Deno project, living, read 2026-12-04 at commit 2c71019. Rank 1. Backs: uid 1000, glibc in `/usr/local/lib/glibc`, `/lib64` link. [^alpine-df]
+- [deno_docker `debian.dockerfile`](https://github.com/denoland/deno_docker/blob/main/debian.dockerfile) — Deno project, living, read 2026-12-04 at commit 2c71019. Rank 1. Backs: Debian `deno` user uid 1993. [^debian-df]
+- [deno_docker `distroless.dockerfile`](https://github.com/denoland/deno_docker/blob/main/distroless.dockerfile) — Deno project, living, read 2026-12-04 at commit 2c71019. Rank 1. Backs: no `deno` user, entrypoint `/tini -- /bin/deno`. [^distroless-df]
 
 ## Related
 - `deno/advanced/docker-and-ci.md` — the how-to synthesized from this dive.

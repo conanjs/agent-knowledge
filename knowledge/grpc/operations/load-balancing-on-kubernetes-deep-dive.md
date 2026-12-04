@@ -13,7 +13,7 @@ tags: [grpc, kubernetes, load-balancing, name-resolution, headless-service, roun
 # gRPC load balancing and name resolution on Kubernetes
 
 ## Summary
-**TL;DR:** A gRPC channel keeps one long-lived HTTP/2 connection per address and sends every call over it. Through a normal ClusterIP Service the client sees one address, so kube-proxy balances only the **connection**, and every call lands on one pod. A **headless** Service makes DNS return every pod's IP, and the `round_robin` policy then spreads calls across all of them. grpc-go's DNS resolver does not poll, so pods added later get no traffic until a connection closes; a server `MaxConnectionAge` closes connections on purpose, which makes the client re-resolve and pick up new pods. ✅[^lb][^svc][^dns][^res][^l10][^l13][^l20][^l22]
+**TL;DR:** A gRPC channel keeps one long-lived HTTP/2 connection per address and sends every call over it. Through a normal ClusterIP Service the client sees one address, so kube-proxy balances only the **connection**, and every call lands on one pod. A **headless** Service makes DNS return every pod's IP, and the `round_robin` policy then spreads calls across all of them. grpc-go's DNS resolver does not poll after a successful lookup, so pods added later get no traffic until a connection closes; a server `MaxConnectionAge` closes connections on purpose, which makes the client re-resolve and pick up new pods. ✅[^lb][^svc][^dns][^res][^l10][^l13][^l20][^l22]
 
 **Use this when:** one pod of a gRPC service is hot while the others idle; a scaled-up gRPC Deployment gets no traffic on its new pods; choosing between a headless Service, `MaxConnectionAge` and a proxy.
 
@@ -37,9 +37,9 @@ total pods=3: grpc-echo-7cd8b6b657-4tmwd=101 grpc-echo-7cd8b6b657-qb52v=100 grpc
 ## 2. The actors
 
 - **Client application:** creates one channel for a target and makes calls on it. ✅[^l10]
-- **Name resolver (grpc-go DNS resolver):** turns the target into a list of addresses; DNS is the default, written `dns:///host:port`. ✅[^nr] It resolves again only when asked (`ResolveNow`), and never more often than every 30 s. ✅[^res]
+- **Name resolver (grpc-go DNS resolver):** turns the target into a list of addresses; DNS is the default, written `dns:///host:port`. ✅[^nr] After a successful lookup it resolves again only when asked (`ResolveNow`), and never more often than every 30 s; after a failed lookup it retries on its own, on an exponential backoff timer. ✅[^res] Corrected on 2026-12-04: this sentence had no "after a successful lookup" condition, and the error path does poll.
 - **LB policy:** `pick_first` (default) connects to the first address that works and sends everything there; `round_robin` connects to every address and rotates calls. ✅[^lb]
-- **CoreDNS:** answers the Service name with the cluster IP, or for a headless Service with every ready pod's IP. ✅[^dns][^l14]
+- **CoreDNS:** answers the Service name with the cluster IP, or for a headless Service with the IPs of all the pods the Service selects ✅[^dns]; in the lab, the three ready pods ✅[^l14]. Corrected on 2026-12-04: this read "every ready pod's IP"; the DNS page says "all of the Pods selected by the Service" for Service records and mentions readiness only for pod hostname records.
 - **kube-proxy:** forwards traffic for a ClusterIP Service to its pods; a headless Service gets no VIP, no kube-proxy handling and no platform load balancing. ✅[^svc] In the lab one channel stayed on one pod, and only a new connection moved to another pod, so the choice is made per connection, not per call. ✅[^l10][^l23]
 - **Server:** with `MaxConnectionAge` set, closes each connection after that age (±10 % jitter) with a GOAWAY; the default is never. ✅[^ka]
 
@@ -67,10 +67,12 @@ So the fix needs both halves: an address per pod (headless) **and** a policy tha
 
 grpc-go's DNS resolver, after a successful lookup, waits for a `ResolveNow` request and at least `MinResolutionInterval` (30 s) before the next lookup; there is no timer that re-reads DNS. ✅[^res] Analysis, ours: with healthy connections nothing calls `ResolveNow`, so the address list stays as it was at start-up. ⚠️ unverified (the lab shows the effect, not the call path)
 
-| Lab (headless, `round_robin`, 80 s, scale 3 → 5 at about 12 s) | Windows | Source |
+| Lab (headless, `round_robin`, 80 s, scale 3 → 5 about 10 to 12 s in) | Windows | Source |
 |---|---|---|
 | No `MaxConnectionAge` | All 7 windows: the same 3 pods, about 65 calls each; the 2 new pods got none | ✅[^l20] |
 | `MaxConnectionAge` 10 s (+5 s grace) | Up to t+30 s: 3 pods, about 65 each; from the t+40 s window: 5 pods, about 39 each; 0 errors | ✅[^l21][^l22] |
+
+Corrected on 2026-12-04: the table header said "scale 3 → 5 at about 12 s". The raw outputs' header line says "scaled to 5 replicas about 10 s in", and `run.sh` scales 12 s after `kubectl run` starts the client pod, before the client's own t+0; the exact moment was not logged. ✅[^l20][^l22]
 
 The 30 s gap after start-up matches the resolver's minimum interval: the first lookup was at t+0, so the earliest re-resolution after a GOAWAY was about t+30 s. ⚠️ unverified (analysis, ours: timing read from 10 s windows, one run)
 

@@ -75,7 +75,7 @@ asyncEnd(id=1, result=value)
 | `tracePromise`, rejecting | `start` → `end` → `error` → `asyncStart` → `asyncEnd` → caller's `catch` ✅[^lab] | `asyncStart`/`asyncEnd` also carry the `error` field ✅[^lab] |
 | `traceSync` | `start` → `end` (with `result`) ✅[^lab] | — |
 | `traceCallback` (callback last, position `-1`) | `start` → `end` → `asyncStart` (with `result`) → the callback runs → `asyncEnd` ✅[^lab] | For callbacks, `asyncEnd` is when the callback returns ✅[^dc24] |
-| `tracePromise` on a function returning a plain value | 24.22.1 returned an object (a promise) and still published `asyncStart`/`asyncEnd` with `result=plain` ✅[^lab] | From v26.0.0 the value is returned as-is with a warning and no async events ✅[^dc26] |
+| `tracePromise` on a function returning a plain value | 24.22.1 returned an object (`typeof` `object` in the lab; a promise per the 24.22.1 docs' "Returns: {Promise}") and still published `asyncStart`/`asyncEnd` with `result=plain` ✅[^lab] | From v26.0.0 the value is returned as-is with a warning and no async events ✅[^dc26] |
 
 All events of one call share one context object, extended with `result` or `error` ✅[^dc24] ✅[^lab].
 
@@ -112,7 +112,7 @@ Other built-ins measured: `child_process.spawn()` published `child_process`, `tr
 | Uncaught exception | `--report-uncaught-exception` | Report with `event` and `trigger` `Exception`, `javascriptStack.message` `Error: lab uncaught exception`, the open TCP (Transmission Control Protocol) server listed as an active `tcp` handle with its port ✅[^lab] |
 | Fatal error (V8 heap limit) | `--report-on-fatalerror` | With `--max-old-space-size=32`: `event` `Allocation failed - JavaScript heap out of memory`, `trigger` `OOMError`, `javascriptStack.message` `No stack.`, `javascriptHeap.memoryLimit` 234881024 ✅[^lab] |
 | Uncaught exception with only `--report-on-fatalerror` | — | No report ✅[^lab] |
-| Signal | `--report-on-signal` (default `SIGUSR2`) | Linux: `event` `SIGUSR2`, `trigger` `Signal`; not supported on Windows ✅[^lab] ✅[^report24] |
+| Signal | `--report-on-signal` (default `SIGUSR2`) | Linux: `event` `SIGUSR2`, `trigger` `Signal` ✅[^lab]; not supported on Windows, per the docs (the lab did not run this case on Windows) ✅[^report24] |
 | API | `process.report.getReport()` / `writeReport()` | `event` `JavaScript API`, `trigger` `GetReport` ✅[^lab] ✅[^report24] |
 
 `--report-exclude-env` and `--report-exclude-network` removed `environmentVariables` and `header.networkInterfaces` ✅[^lab] ✅[^report24]. The thread writing a report waits for reports from its workers, which appear under `workers` ✅[^report24].
@@ -149,14 +149,14 @@ Analysis, ours, following the docs' advice to create channels once at the top of
 
 ### Reading a crash report
 
-From lab case d05 (Linux): `header.event` `Exception`, `javascriptStack.message` `Error: lab uncaught exception`, `javascriptHeap.usedMemory` 5085448 of `memoryLimit` 4496293888, `libuv` with 3 `async`, 1 `timer`, 1 `tcp` (active, 127.0.0.1) and 1 `pipe` handle ✅[^lab].
+From lab case d05 (Linux): `header.event` `Exception`, `javascriptStack.message` `Error: lab uncaught exception`, `javascriptHeap.usedMemory` 5085448 of `memoryLimit` 4496293888, `libuv` with 3 `async`, 1 `timer`, 1 `tcp` (active, 127.0.0.1) and 1 `pipe` handle, plus 2 `check`, 1 `idle`, 1 `prepare` and the `loop` entry ✅[^lab].
 
 ## 5. Reference & invariants
 
 - Subscribing to one `TracingChannel` event is enough to make the whole trace publish that event ✅[^lab].
 - A trace's subscribers are fixed when it starts ✅[^dc24] ✅[^lab].
 - `fetch` → `undici:*` channels; `http.request`/`http.get` → `http.client.*` ✅[^lab].
-- Only `spawn` (and the APIs built on it) publish `child_process`; `spawnSync` does not ✅[^lab].
+- Only `spawn` (and the APIs built on it) publish `child_process`; `spawnSync` does not ✅[^lab]. The lab ran `spawn` and `spawnSync` only; that `exec`, `execFile` and `fork` publish it too is inferred from their being built on `spawn`, not measured.
 - No report without the matching flag; `--report-on-fatalerror` does not cover uncaught exceptions ✅[^lab].
 - No report when the kernel kills the process ✅[^lab].
 

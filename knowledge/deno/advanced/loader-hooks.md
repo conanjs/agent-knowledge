@@ -59,7 +59,7 @@ ranked-sources: true
   words: {"lines":["alpha","beta","gamma"]}
   ```
 - `deno test --import ./mock-loader.mjs service_test.mjs` prints `ok | 1 passed | 0 failed`, and the same command without `--import` fails with the real module's error (`Error: real database called`) ✅[^run].
-- Feature check: `deno eval 'import m from "node:module"; console.log(typeof m.registerHooks)'` prints `function` in 2.9.8 ✅[^run].
+- Feature check: `deno eval 'import m from "node:module"; console.log(typeof m.registerHooks)'` prints `function` in 2.9.8 ✅[^run]. (The lab ran the longer `deno eval 'import m, { Module } from "node:module"; console.log(typeof Module.register, typeof m.register, typeof m.registerHooks)'`, which printed `undefined undefined function`; the one-value form above was not run as written.)
 
 ## Troubleshooting
 | Symptom | Cause | Fix |

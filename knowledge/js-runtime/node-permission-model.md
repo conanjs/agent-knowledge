@@ -39,18 +39,18 @@ Actors: the command-line flags (set once at start), the C++ permission checks, `
 2. **Default deny.** With `--permission`, the `fs` module, child processes, worker threads, addons, WASI, the inspector and OpenSSL STORE loaders are denied ✅[^perm24]. Node.js 24 has no network scope; `--allow-net` arrives in v25.0.0 ✅[^cli26] ✅[^lab].
 3. **Grants.** `--allow-fs-read` / `--allow-fs-write` take `*`, relative or absolute paths, one path per flag; an existing folder becomes `folder/*` ✅[^perm24]. The entry file and `-r` modules are readable implicitly (v24.2.0 / v22.17.0) ✅[^cli26]; only that file, not its folder ✅[^lab].
 4. **Check.** Each guarded call throws `ERR_ACCESS_DENIED` with `permission` (for example `FileSystemRead`) and `resource` ✅[^perm24] ✅[^lab].
-5. **Audit instead of enforce.** `--permission-audit` (v24.20.0 on the 24 line) runs the same checks but never throws; each violation is published on `node:permission-model:<scope>` as `{ permission, resource }` ✅[^perm24] ✅[^cli24]. The source enables this warning-only mode whenever the audit flag is present, so it wins over `--permission`, although the docs say the reverse ✅[^env-src] ✅[^perm24] ✅[^lab].
+5. **Audit instead of enforce.** `--permission-audit` (v24.20.0 on the 24 line) runs the same checks but never throws; each violation is published on `node:permission-model:<scope>` as `{ permission, resource }` ✅[^perm24] ✅[^cli24]. That is the docs' wording, and the lab's file, child-process and worker calls fit it; on 24.22.1 the source still turns native addons off in audit mode, so an addon load probably fails instead (analysis, ours, from the source; not run; [deep dive §3](node-permission-model-deep-dive.md#audit-mode), step 5). The source enables this warning-only mode whenever the audit flag is present, so it wins over `--permission`, although the docs say the reverse ✅[^env-src] ✅[^perm24] ✅[^lab].
 6. **Asking and giving up.** `process.permission.has(scope[, path])` asks; `drop(scope[, path])` (Stability 1.1) removes the exact grant for future checks only ✅[^proc24].
 7. **Inheritance.** Child processes get the flags through `NODE_OPTIONS` (spawn) or `execArgv` (`fork`) and stay restricted ✅[^lab] ✅[^cli24]. Workers do not: the model "does not inherit to a worker thread" ✅[^perm24], and the lab's worker read outside the grants even with `--permission` in its `execArgv` ✅[^lab].
 
 ## Worked example
-Goal: run a report script that reads `./data` and writes `./out`, on Node.js 24.22.1 (paths as in the lab: `secret/` stands for files the script should not touch).
+Goal: run a report script that reads `./data` and writes `./out`, on Node.js 24.22.1 (paths as in the lab: `secret/` stands for files the script should not touch). The `report.js`, `data` and `out` commands are the recipe, not a run: each result quoted comes from the lab case named in that step, where the script was a lab case file and the grant was `granted` (corrected on 2026-12-04: the steps read as one measured run of `report.js`, which the lab never ran).
 
-1. Discover: `node --permission-audit report.js` with a subscriber on `node:permission-model:fs` printed one message per access, for example `{"permission":"FileSystemRead","resource":"secret/secret.txt"}`, and the script ran to the end ✅[^lab].
-2. Ignore messages caused by `has()` calls: in audit mode `has('fs.read', 'secret/secret.txt')` returned `false` and published a message (0 before, 1 after) ✅[^lab].
-3. Enforce: `node --permission --allow-fs-read=data --allow-fs-write=out report.js`, without `--permission-audit` (with both flags, a read of `secret/secret.txt` succeeded) ✅[^lab].
-4. Check the grants' folders contain no symbolic links pointing out: a link `granted/link-rel -> ../secret/secret.txt` was followed and `has()` said `true` ✅[^lab] ✅[^perm24].
-5. After start-up, `process.permission.drop('fs.read', 'data')` blocked later reads by path, but a file descriptor opened earlier still read ✅[^lab].
+1. Discover: `node --permission-audit report.js` with a subscriber on `node:permission-model:fs` printed one message per access, for example `{"permission":"FileSystemRead","resource":"secret/secret.txt"}`, and the script ran to the end (case c04, `app/audit.js`) ✅[^lab].
+2. Ignore messages caused by `has()` calls: in audit mode `has('fs.read', 'secret/secret.txt')` returned `false` and published a message (0 before, 1 after; case c06c) ✅[^lab].
+3. Enforce: `node --permission --allow-fs-read=data --allow-fs-write=out report.js`, without `--permission-audit` (with both flags, a read of `secret/secret.txt` succeeded; cases c06 and c06b) ✅[^lab].
+4. Check the grants' folders contain no symbolic links pointing out: a link `granted/link-rel -> ../secret/secret.txt` was followed and `has()` said `true` (case c07, Linux) ✅[^lab] ✅[^perm24].
+5. After start-up, `process.permission.drop('fs.read', 'data')` blocks later reads by path, but a file descriptor opened earlier still reads: in case c12, `drop('fs.read', 'granted')` made `readFileSync('granted/inside.txt')` throw while an fd opened before the drop still read the file ✅[^lab].
 
 ## Edge cases
 | Case | What happens (24.22.1) | Why |
@@ -72,12 +72,12 @@ Goal: run a report script that reads `./data` and writes `./out`, on Node.js 24.
 |---|---|---|
 | `--permission` with narrow grants | Catches accidental file, process and worker use with a clear error ✅[^lab] | No containment of hostile code; Node.js 24 leaves the network open ✅[^perm24] ✅[^lab] |
 | `--permission-audit` | Lists needed permissions without breaking a run ✅[^lab] | Must not be combined with `--permission` ✅[^lab]; `has()` adds false messages ✅[^lab] |
-| Operating-system isolation (separate user, container, seccomp, AppArmor) | Contains untrusted code, including `_debugProcess` ✅[^perm24] | More setup outside Node.js (analysis, ours) |
+| Operating-system isolation (separate user, container, seccomp, AppArmor) | The docs name separate OS users, OS-level isolation and seccomp or AppArmor as the way to stop `_debugProcess` reaching other processes ✅[^perm24]; that it contains untrusted code in general, and containers as one form of it, is our analysis (corrected on 2026-12-04: the cell read "Contains untrusted code, including `_debugProcess`" with only the docs as source) | More setup outside Node.js (analysis, ours) |
 
 ## Takeaways
 - Do not run untrusted code under `--permission` alone; isolate it at the operating-system level. [rule-candidate]
 - Never pass `--permission` and `--permission-audit` together; on 24.22.1 the pair enforces nothing. [rule-candidate]
-- Treat `--allow-worker` as full file-system access on Node.js 24. [rule-candidate]
+- Treat `--allow-worker` as full file-system read access on Node.js 24 (the lab tested reads only; writes from a worker were not run; corrected on 2026-12-04: this said "full file-system access"). [rule-candidate]
 - Keep symbolic links out of granted folders, and drop grants by the exact path they were granted with.
 
 ## Verification status

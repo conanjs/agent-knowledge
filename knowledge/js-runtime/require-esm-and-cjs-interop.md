@@ -24,7 +24,7 @@ Before require(esm), a CJS caller could reach ESM only through asynchronous `imp
 ## Mental model
 **Analogy:** `import` is a mail order that may arrive later; `require()` is a shop counter where you leave with the item now. require(esm) lets the counter sell ESM items, except those whose making involves waiting (top-level `await`) (analysis, ours).
 
-**Artifact** (lab case r01) ✅[^lab]:
+**Artifact** (lab case r01, fixture `ns/` simplified: class and function bodies and the `util.inspect` call left out, output joined on one line) ✅[^lab]:
 
 ```js
 // point.mjs
@@ -48,7 +48,7 @@ Actors: the CommonJS loader (`require`, synchronous), the ESM loader (`import`, 
 ## Worked example
 A CJS service on Node.js 24.22.1 needs a dependency that ships only ESM (lab fixtures `dual/` and `tla/`).
 
-1. `const { Thing, state } = require('esm-only')` works; `Thing` is the same class an `import` elsewhere in the process gets, so `new Thing() instanceof Thing` holds across both and `state` is shared ✅[^lab].
+1. `const { Thing, state } = require('esm-only')` works (the lab called `require` through `createRequire(import.meta.url)` in an `.mjs` file, `dual/main.mjs`, which is the same CommonJS `require()`; corrected on 2026-12-04: the step read as if a `.cjs` service had been run); `Thing` is the same class an `import` elsewhere in the process gets, so `new Thing() instanceof Thing` holds across both and `state` is shared ✅[^lab].
 2. The same consumer of the old dual package `dual-two` (`"import": "./esm.mjs"`, `"require": "./cjs.cjs"`) gets a second copy: `instanceof` across the two was `false`, and a property set through the `import` copy was missing in the `require` copy ✅[^lab].
 3. The dependency adds a top-level `await` three modules deep (`a.mjs → b.mjs → c.mjs`). `require('./a.mjs')` now throws `ERR_REQUIRE_ASYNC_MODULE … Use import() instead.` with `Required module:` naming `a.mjs` ✅[^lab].
 4. `node --experimental-print-required-tla main.cjs` points at `c.mjs:1`, `await Promise.resolve();` ✅[^lab]. The fix is `await import()` at that call site, or removing the top-level `await` from the dependency ✅[^mod24].
@@ -61,13 +61,13 @@ A CJS service on Node.js 24.22.1 needs a dependency that ships only ESM (lab fix
 | Module exports its own `__esModule` | Kept as written (`false` stayed `false`) ✅[^lab] | Node.js adds the key only when absent ✅[^mod24] |
 | `export { P as 'module.exports' }` without static properties | `const { distance } = require(...)` is `undefined` ✅[^lab] | Named exports are dropped for CJS callers ✅[^mod24] |
 | `import { name } from './opaque.cjs'` where `module.exports = build()` | `SyntaxError: Named export 'name' not found …` ✅[^lab] | Static analysis cannot see run-time exports ✅[^esm24] |
-| `--trace-require-module=all` | Prints an `ExperimentalWarning` calling the feature experimental ✅[^lab] | Text not updated when the docs marked it stable in 24.15.0 ✅[^mod24] |
+| `--trace-require-module=all` | Prints an `ExperimentalWarning` calling the feature experimental ✅[^lab] | The warning text was not updated (analysis, ours) when the docs marked the feature stable in 24.15.0 ✅[^mod24] |
 | `--no-experimental-require-module` (old name) | Still accepted, same effect as `--no-require-module` ✅[^lab] | Renamed in 24.15.0 ✅[^cli24] |
 
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
-| Ship ESM only, no top-level `await` | One module instance for `import` and `require` callers ✅[^lab] | Unusable by `require()` on Node.js before 20.19 / 22.12 or with `--no-require-module` ✅[^mod24] ✅[^lab] |
+| Ship ESM only, no top-level `await` | One module instance for `import` and `require` callers ✅[^lab] | Unusable by `require()` on Node.js before 20.19 / 22.12 (on 20.17–20.18 and 22.0–22.11 only with `--experimental-require-module`) or with `--no-require-module` ✅[^mod24] ✅[^lab] |
 | Ship CJS and ESM through `"require"` / `"import"` | Works on old Node.js versions (analysis, ours) | Dual package hazard ✅[^pkgex] ✅[^lab] |
 | ESM with `"module-sync"` condition | One ESM file matched by `import` and `require` ✅[^pkg24] | Throws for `require()` if its graph gains top-level `await` ✅[^pkg24] |
 
@@ -85,7 +85,7 @@ A CJS service on Node.js 24.22.1 needs a dependency that ships only ESM (lab fix
 - [Node.js ECMAScript modules docs, "Interoperability with CommonJS" (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/esm.md#interoperability-with-commonjs) — Node.js project, 2026. Rank 1. Backs: How it works 5, Edge cases. [^esm24]
 - [Node.js packages docs, "Conditional exports" (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/packages.md#conditional-exports) — Node.js project, 2026. Rank 1. Backs: Trade-offs (`"module-sync"`). [^pkg24]
 - [Node.js command-line API (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/cli.md) — Node.js project, 2026. Rank 1. Backs: Edge cases (flag rename). [^cli24]
-- [Node.js package shipping patterns, "Dual CommonJS/ES module packages" (commit 01d632c)](https://github.com/nodejs/package-examples/blob/01d632c10d89067a44c4c22b264b2c5a4effce5a/guide/07-dual-packages/README.md) — Node.js package maintenance, pathfinders and loaders teams, 2026. Rank 1. Backs: Problem, Trade-offs (dual package hazard). [^pkgex]
+- [Node.js package configuration guide, "Dual packages" (commit 01d632c)](https://github.com/nodejs/package-examples/blob/01d632c10d89067a44c4c22b264b2c5a4effce5a/guide/07-dual-packages/README.md) — Node.js package maintenance, pathfinders and loaders teams, 2026 (commit of 2026-04-06; title corrected on 2026-12-04: was "Node.js package shipping patterns, 'Dual CommonJS/ES module packages'", but the guide's `SUMMARY.md` names the guide "Node.js package configuration guide" and this chapter "Dual packages"; the page itself says it is the old `packages.md` text kept temporarily, not to be followed for new packages). Rank 1. Backs: Problem, Trade-offs (dual package hazard). [^pkgex]
 - Lab: `research/js-runtime/require-esm-2026-12-04/` (`run-lab.mjs`, `fixtures/`, `README.md`, `out/win-24.22.1/results.txt`, `out/linux-24.22.1/results.txt`), 2026-12-04, Node.js 24.22.1 on Windows 11 x64 and in `node:24.22.1-bookworm-slim`, 15 cases, one run each. Rank 1. Primary measurement. Backs: every ✅[^lab]. [^lab]
 - `knowledge/js-runtime/require-esm-and-cjs-interop-deep-dive.md` — the deep dive this doc was synthesized from.
 

@@ -14,7 +14,7 @@ ranked-sources: true
 # The Node.js permission model on Node.js 24: what it restricts and where it leaks
 
 ## Summary
-**TL;DR:** `node --permission` turns on a stable "seat belt" that makes file reads and writes, child processes, worker threads, native addons, WebAssembly System Interface (WASI) instances and the inspector throw `ERR_ACCESS_DENIED` unless an `--allow-*` flag grants them; the docs say plainly that it does not stop malicious code ✅[^perm24]. On Node.js 24.22.1 the lab found every documented gap and three more that a reader of the docs would not expect: a worker started with `--allow-worker` can read anything, even with `--permission` in its `execArgv`; `--permission` together with `--permission-audit` runs in audit mode (nothing denied), the opposite of what the docs say; and calling `process.permission.has()` in audit mode publishes a "violation" message ✅[^lab] ✅[^env-src]. Node.js 24 has no network scope: a process under `--permission` opened and used a TCP (Transmission Control Protocol) socket; the network scope (`--allow-net`) arrives in Node.js 25.0.0 ✅[^lab] ✅[^cli26].
+**TL;DR:** `node --permission` turns on a stable "seat belt" that makes file reads and writes, child processes, worker threads, native addons, WebAssembly System Interface (WASI) instances and the inspector throw `ERR_ACCESS_DENIED` unless an `--allow-*` flag grants them; the docs say plainly that it does not stop malicious code ✅[^perm24]. On Node.js 24.22.1 the lab found every documented gap it tested (all but the OpenSSL STORE loaders and `v8.setFlagsFromString`, which were not run; corrected on 2026-12-04: this read "every documented gap", but §5 lists those two as not run) and three more that a reader of the docs would not expect: a worker started with `--allow-worker` can read anything, even with `--permission` in its `execArgv`; `--permission` together with `--permission-audit` runs in audit mode (nothing denied), the opposite of what the docs say; and calling `process.permission.has()` in audit mode publishes a "violation" message ✅[^lab] ✅[^env-src]. Node.js 24 has no network scope: a process under `--permission` opened and used a TCP (Transmission Control Protocol) socket; the network scope (`--allow-net`) arrives in Node.js 25.0.0 ✅[^lab] ✅[^cli26].
 
 **Use this when:** you consider `--permission` for a service, a build tool or a script runner; you want to find out which permissions an application needs (audit mode); you review code that relies on `process.permission`; you ask whether the model can contain untrusted code (it cannot).
 
@@ -37,7 +37,7 @@ That is case c01 of the lab on Linux; on Windows the `resource` is the absolute 
 
 | Question | Answer on Node.js 24.22.1 |
 |---|---|
-| Does a denied call throw? | In enforce mode, yes: `ERR_ACCESS_DENIED` with `permission` and `resource` properties ✅[^perm24] ✅[^lab]. In audit mode, never ✅[^perm24] ✅[^lab] |
+| Does a denied call throw? | In enforce mode, yes: `ERR_ACCESS_DENIED` with `permission` and `resource` properties ✅[^perm24] ✅[^lab]. In audit mode, never, per the docs ✅[^perm24]; the lab's file reads, `spawnSync` and `Worker` did not throw ✅[^lab]. Native addons are the exception the source suggests: see §3, Audit mode, step 5 |
 | What is covered? | `fs` paths, child processes, workers, addons, WASI, inspector, OpenSSL STORE loaders ✅[^perm24]. Not the network ✅[^lab] |
 | Is a granted capability contained? | No. A granted worker, a followed symbolic link, an already-open file descriptor (fd) or `node:sqlite` reach past the `fs` grants ✅[^perm24] ✅[^lab] |
 
@@ -84,10 +84,11 @@ That is case c01 of the lab on Linux; on Windows the `resource` is the absolute 
 
 ### Audit mode
 
-1. `--permission-audit` turns on the same checks but never denies; each violation is published on `node:permission-model:fs`, `:child`, `:worker`, `:inspector`, `:wasi` or `:addon` as `{ permission, resource }` ✅[^perm24].
+1. `--permission-audit` turns on the same checks but never denies (per the docs; see step 5 for native addons); each violation is published on `node:permission-model:fs`, `:child`, `:worker`, `:inspector`, `:wasi` or `:addon` as `{ permission, resource }` ✅[^perm24].
 2. Measured: with a subscriber, a read outside any grant printed `{"permission":"FileSystemRead","resource":"secret/secret.txt"}` and then the file's text; a `spawnSync` printed a `ChildProcess` message with the binary as resource; a `Worker` printed `WorkerThreads` with an empty resource; all three ran ✅[^lab].
 3. Without a subscriber, nothing is printed and the read succeeds ✅[^lab].
 4. Calling `process.permission.has('fs.read', 'secret/secret.txt')` in audit mode returned `false` and also published a `FileSystemRead` message (0 messages before the call, 1 after) ✅[^lab]. A tool that calls `has()` to decide what to do will log violations that never happened.
+5. Native addons: on 24.22.1 `src/env.cc` sets `allow_native_addons = false` whenever `--allow-addons` is missing, in audit mode too ✅[^env-src]; the 26.14.0 source skips that line in audit mode, with the comment "In audit mode addon loading must stay enabled" ✅[^env-src26]. So on 24.22.1 an addon load in audit mode probably fails with `ERR_DLOPEN_DISABLED` instead of publishing a message (analysis, ours, from the source; addons were not run in the lab).
 
 ### Inheritance
 
@@ -164,7 +165,7 @@ The docs predict this error and suggest granting `$(npm prefix -g)` or `$(npm co
 
 ## 6. Trade-offs, pitfalls & misconceptions
 
-- **"`--permission` sandboxes untrusted code."** No: the docs call it a seat belt for trusted code and point at the security policy, which trusts any code Node.js is asked to run ✅[^perm24]. For untrusted code use operating-system isolation: separate users, containers, seccomp or AppArmor, which the docs name for the `_debugProcess` case ✅[^perm24].
+- **"`--permission` sandboxes untrusted code."** No: the docs call it a seat belt for trusted code and point at the security policy, which trusts any code Node.js is asked to run ✅[^perm24]. For untrusted code use operating-system isolation: separate OS users per process, OS-level process isolation, or seccomp or AppArmor profiles, which the docs name for the `_debugProcess` case ✅[^perm24]; containers are one form of that isolation (analysis, ours; corrected on 2026-12-04: the list read "separate users, containers, seccomp or AppArmor" as if the docs named containers, which they do not).
 - **"Add `--permission-audit` next to `--permission` to log and enforce."** On 24.22.1 the pair does not enforce anything ✅[^lab] ✅[^env-src]. Docs say otherwise ✅[^perm24]; the source agrees with the lab. Use one flag per run.
 - **"`--allow-worker` only allows creating workers."** On 24.22.1 it allows code in the worker to read any file ✅[^lab]. Treat it as `--allow-fs-read=*` (analysis, ours).
 - **"Dropping a file inside a granted folder revokes it."** It is a silent no-op ✅[^lab] ✅[^proc24].
@@ -179,8 +180,8 @@ The docs predict this error and suggest granting `$(npm prefix -g)` or `$(npm co
 - [Node.js permissions docs (current, v26.14.0)](https://nodejs.org/api/permissions.html) — Node.js project, living (read 2026-12-04, v26.14.0). Rank 1. Backs: §3 worker `execArgv` note, §5 Node.js 25 and 26 changes, `futimes`, §3 and §6 precedence wording. [^perm26]
 - [Node.js command-line API (current, v26.14.0)](https://nodejs.org/api/cli.html) — Node.js project, living (read 2026-12-04, v26.14.0). Rank 1. Backs: §2 version history of `--allow-net`, `--allow-inspector`, `--allow-openssl-store`, `--allow-ffi`, `--allow-fs-vfs`, `--permission-audit`, `--config-file`; §3 `NODE_OPTIONS` and entry-point backports. [^cli26]
 - [Node.js process docs, `process.permission.drop()` (current, v26.14.0)](https://nodejs.org/api/process.html#processpermissiondropscope-reference) — Node.js project, living (read 2026-12-04, v26.14.0). Rank 1. Backs: §2 `drop()` version history. [^proc26]
-- [`src/env.cc` (v24.22.1), lines 1060–1075](https://github.com/nodejs/node/blob/v24.22.1/src/env.cc#L1060-L1075) — Node.js project, 2026. Rank 1. Backs: §2 actors, §3 audit precedence and default addon and inspector blocks. [^env-src]
-- [`src/env.cc` (v26.14.0), lines 1110–1130](https://github.com/nodejs/node/blob/v26.14.0/src/env.cc#L1110-L1130) — Node.js project, 2026. Rank 1. Backs: §3 the same audit precedence on 26.14.0. [^env-src26]
+- [`src/env.cc` (v24.22.1), lines 1060–1075](https://github.com/nodejs/node/blob/v24.22.1/src/env.cc#L1060-L1075) — Node.js project, 2026. Rank 1. Backs: §2 actors, §3 audit precedence, default addon and inspector blocks, and addons turned off in audit mode (§3 Audit mode step 5). [^env-src]
+- [`src/env.cc` (v26.14.0), lines 1110–1130](https://github.com/nodejs/node/blob/v26.14.0/src/env.cc#L1110-L1130) — Node.js project, 2026. Rank 1. Backs: §3 the same audit precedence on 26.14.0, and addon loading kept on in audit mode (Audit mode step 5). [^env-src26]
 - Lab: `research/js-runtime/node-permission-model-2026-12-04/` (`run-lab.mjs`, `cases/`, `README.md`, raw outputs in `out/linux-24.22.1/results.txt` and `out/win-24.22.1/results.txt`), 2026-12-04: Node.js 24.22.1 natively on Windows 11 Pro 10.0.26300 x64 and in `node:24.22.1-bookworm-slim` (linux amd64, `--network none`), 25 cases, one run each. Rank 1. Primary measurement. Backs: every ✅[^lab]. [^lab]
 
 ## Related

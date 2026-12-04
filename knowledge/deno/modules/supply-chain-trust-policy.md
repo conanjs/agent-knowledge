@@ -37,7 +37,7 @@ ranked-sources: true
    ```ini
    trust-policy-ignore-after=525600
    ```
-4. Keep or set the minimum release age; `min-release-age=3` in `.npmrc` (whole days) works, but `--minimum-dependency-age` and `deno.json` `minimumDependencyAge` override it ✅[^supply] ✅[^run].
+4. Keep or set the minimum release age; `min-release-age=3` in `.npmrc` (whole days) works ✅[^supply], but in 2.9.8 both `--minimum-dependency-age=P1D` and `deno.json` `"minimumDependencyAge": "P1D"` overrode it ✅[^run] (measured; the docs page states no order).
 5. Resolve and lock with the policy on: `deno install`. Do this before committing `deno.lock`, because versions already in the lockfile are not re-checked later ✅[^run].
 6. In CI, install with `deno ci` (lockfile required, `--frozen`) ✅[^ci], then run `deno audit` ✅[^audit].
 
