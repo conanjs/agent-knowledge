@@ -16,7 +16,7 @@ ranked-sources: true
 ## Summary
 **TL;DR:** Go 1.25 added `http.CrossOriginProtection`, a CSRF (cross-site request forgery) guard that needs no tokens or cookies: it rejects unsafe browser requests whose `Sec-Fetch-Site` header says they came from another origin, and falls back to comparing the `Origin` header with `Host` when `Sec-Fetch-Site` is missing ✅[^go125] ✅[^csrf-src]. In the lab every case followed one fixed path: `GET`/`HEAD`/`OPTIONS` always pass; `Sec-Fetch-Site: same-origin` or `none` pass; any other value (`same-site`, `cross-site`) gives 403 unless a trusted origin or a bypass pattern exempts it; with no `Sec-Fetch-Site`, a missing `Origin` passes and an `Origin` whose host differs from `Host` gives 403 ✅[^lab]. Bypass patterns use `ServeMux` matching, so a request the mux would redirect (`/webhook` for the pattern `/webhook/`, or an unclean path) is not exempt ✅[^pkg] ✅[^lab].
 **Use this when:** you protect a cookie-authenticated Go web app against CSRF, decide between this guard and tokens, add a partner origin or a webhook exemption, or debug a 403 whose body says "cross-origin request detected".
-**Depth:** the `Check` algorithm line by line from the go1.27.4 source; 49 lab result lines (each `Sec-Fetch-Site` value, `Origin`-only requests, trusted-origin spelling, bypass patterns and redirects, the deny handler, the zero value, a real Go client); the API as a reference table; what the guard does not cover.
+**Depth:** the `Check` algorithm line by line from the go1.27.4 source; 49 lab cases in 50 result lines (corrected on 2026-12-04: first written "49 lab result lines"; `out/run.txt` has 50, because the deny group adds a summary line `deny total deny-handler calls=1`) (each `Sec-Fetch-Site` value, `Origin`-only requests, trusted-origin spelling, bypass patterns and redirects, the deny handler, the zero value, a real Go client); the API as a reference table; what the guard does not cover.
 
 ## 1. Mental model
 
@@ -138,7 +138,7 @@ With `SetDenyHandler` writing 418, a cross-site `POST` got 418 `custom deny` and
 | `NewCrossOriginProtection()` | Returns an empty guard; the zero value is equally valid ✅[^pkg] |
 | `AddTrustedOrigin(origin) error` | Exact `Origin` match; needs scheme and host; rejects path (even `/`), query and fragment; safe to call concurrently, applies to future requests ✅[^pkg] ✅[^csrf-src] |
 | `AddInsecureBypassPattern(pattern)` | `ServeMux` syntax and precedence; only direct matches; panics on conflict or bad syntax ✅[^pkg] |
-| `SetDenyHandler(h)` | Handler for rejected requests; default 403; `nil` restores the default; not used by `Check` ✅[^pkg] |
+| `SetDenyHandler(h)` | Handler for rejected requests; default 403; not used by `Check` ✅[^pkg]. `nil` restores the default ✅[^csrf-src] ✅[^lab] (the doc comment does not mention `nil`; corrected on 2026-12-04: this was footnoted to the package docs only) |
 | `Check(req) error` | The decision of §3, no side effects ✅[^csrf-src] |
 | `Handler(h) Handler` | Middleware wrapping `h` ✅[^pkg] |
 
@@ -158,7 +158,7 @@ Invariants: safe methods are never checked; `Sec-Fetch-Site` decides whenever pr
 | Tokens versus this guard | Tokens also work in browsers that send neither header, but need server state or a signed cookie and form changes; this guard needs none and relies on modern browsers sending `Sec-Fetch-Site` or `Origin` ⚠️ unverified (analysis, ours) |
 
 ## References
-- `research/go/csrf-cross-origin-protection-2026-12-04/` — lab of 2026-12-04 in `golang:1.27.4` (index digest `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, linux/amd64, `--network none`): `main.go`, `run.sh`, raw output `out/run.txt` (49 `httptest` result lines, then six curl requests to `server/main.go`), `go doc` text `godoc/crossoriginprotection.txt`. [^lab]
+- `research/go/csrf-cross-origin-protection-2026-12-04/` — lab of 2026-12-04 in `golang:1.27.4` (index digest `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, linux/amd64, `--network none`): `main.go`, `run.sh`, raw output `out/run.txt` (49 `httptest` cases in 50 result lines, then six curl requests to `server/main.go`), `go doc` text `godoc/crossoriginprotection.txt`. [^lab]
 - [net/http/csrf.go at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/net/http/csrf.go) — Go team, 2026. Rank 1. Backs: Summary, §1, §2, §3, §5, §6 (the `Check` order, exemptions, error texts, scheme comment). [^csrf-src]
 - [Package net/http: CrossOriginProtection](https://pkg.go.dev/net/http#CrossOriginProtection) — Go team, go1.27.4 (added in go1.25.0; also read as `go doc` output in the lab's `godoc/`). Rank 1. Backs: Summary, §2, §3, §4.3, §5, §6. [^pkg]
 - [Package net/http: ServeMux](https://pkg.go.dev/net/http#ServeMux) — Go team, go1.27.4. Rank 1. Backs: §3 (trailing-slash redirect, path cleaning). [^mux]

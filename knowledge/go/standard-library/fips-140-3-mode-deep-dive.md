@@ -26,7 +26,7 @@ ranked-sources: true
 |---|---|---|
 | FIPS 140-3 | US federal standard (Federal Information Processing Standard 140, revision 3) for validating cryptographic modules | A safety certificate a lab issues for one exact model of a gas boiler |
 | CMVP (Cryptographic Module Validation Program) | The NIST (US National Institute of Standards and Technology) program that tests and certifies modules | The certification body that issues the boiler certificate |
-| Go Cryptographic Module | The internal packages `crypto/internal/fips140/...` that implement the approved algorithms; the public `crypto/...` packages call them ✅[^go124] | The certified boiler inside a house whose plumbing (the public API) you use |
+| Go Cryptographic Module | The internal packages `crypto/internal/fips140/...` that implement the approved algorithms; the public `crypto/...` packages call them ✅[^go124] ✅[^fips-doc] (the package path is named on the FIPS page, not in the Go 1.24 notes, which say only "a set of internal standard library packages"; footnote added on 2026-12-04) | The certified boiler inside a house whose plumbing (the public API) you use |
 | Frozen module version | A snapshot (`v1.0.0`, `v1.26.0`) of that tree that was sent to the lab, shipped as a zip in `GOROOT/lib/fips140/` ✅[^lab] | The exact boiler model number on the certificate |
 | FIPS 140-3 mode | Run-time state in which the module runs its self-tests and only approved choices are negotiated ✅[^fips-doc] | Running the boiler in its certified configuration |
 | DRBG | Deterministic random bit generator, the NIST SP 800-90A design behind `crypto/rand.Reader` in FIPS mode ✅[^fips-doc] | A certified dice machine, reseeded from a trusted source |
@@ -141,7 +141,7 @@ Under `GOFIPS140=latest go test`, the test logged `Enabled=true Version="latest"
 | Module v1.26.0 | Frozen early 2026 from Go 1.26; CMVP certificate #5581; final form in Go 1.26.12, 1.27.5, 1.28 and later; earlier iterations before those ✅[^fips-doc] |
 | CPU-jitter entropy (v1.26.0+) | ESV (Entropy Source Validation) certificate #E318; 32 MiB BSS ✅[^fips-doc] |
 
-Invariants: a non-`off` `GOFIPS140` always implies `DefaultGODEBUG=fips140=on` ✅[^lab]; the run-time mode is fixed at start ✅[^pkg].
+Invariants: a non-`off` `GOFIPS140` implies `DefaultGODEBUG=fips140=on` (go1.27.4: all five valid non-`off` values in §4.1 showed it ✅[^lab]; the docs say each of them enables the mode by default ✅[^fips-doc]); the run-time mode is fixed at start ✅[^pkg].
 
 ## 6. Trade-offs, pitfalls & misconceptions
 

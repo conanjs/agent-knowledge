@@ -80,7 +80,7 @@ zw.Close()           // writes the footer: CRC-32 and size
 
 1. Methods store the result in the receiver; the receiver may also be an operand, so `sum.Add(sum, x)` is fine ✅[^big].
 2. `*big.Int` is a pointer: after `yy := xx; yy.Add(yy, 5)`, `xx` was 15; `cp.Set(xx)` made an independent copy ✅[^lab].
-3. Lab values: `MulRange(1, 30)` = 265252859812191058636308480000000 (108 bits); `2^100 mod 1000000007` = 976371285; `1/3 + 1/6` = `1/2`; `1/3` at 200 bits printed 40 threes; `SetFloat64(0.1)` showed `0.100000000000000005551115123126`; `SetString("0x1f", 0)` = 31; `SetString("12a", 10)` returned `ok=false` ✅[^lab].
+3. Lab values: `MulRange(1, 30)` = 265252859812191058636308480000000 (108 bits); `2^100 mod 1000000007` = 976371285; `1/3 + 1/6` = `1/2`; `1/3` at 200 bits, printed with `Text('g', 40)`, showed 40 threes (the 40 comes from the format argument, not from the precision; corrected on 2026-12-04: the old text read "`1/3` at 200 bits printed 40 threes", which tied the count to the precision); `SetFloat64(0.1)` showed `0.100000000000000005551115123126`; `SetString("0x1f", 0)` = 31; `SetString("12a", 10)` returned `ok=false` ✅[^lab].
 4. `math/bits` ✅[^lab]: `OnesCount(255)` 8, `LeadingZeros64(1)` 63, `TrailingZeros(8)` 3, `Len(8)` 4, `RotateLeft8(0b00010001, 1)` `00100010` and `-1` `10001000`, `Reverse8(1)` `10000000`, `ReverseBytes32(0x01020304)` `0x4030201`, `Add64(MaxUint64, 1, 0)` sum 0 carry 1, `Mul64(1<<63, 4)` hi 2 lo 0, `Div64(1, 0, 1)` (high word not below the divisor) panicked `runtime error: integer overflow`.
 
 ### 3.5 `compress/gzip`

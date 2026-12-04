@@ -67,7 +67,7 @@ Go 1.27.4 standard library: `container/heap`, `container/list`, `container/ring`
 | `z.Exp(2, 100, 1000000007)` | 976371285 |
 | `yy := xx; yy.Add(yy, 5)` | changes `xx` (shared pointer); use `cp.Set(xx)` for a copy |
 | `new(big.Rat).Add(1/3, 1/6)` | `1/2` |
-| `big.Float` prec 200, `1/3` | 40 significant 3s printed |
+| `big.Float` prec 200, `1/3`, printed with `Text('g', 40)` | 40 significant 3s (the 40 is the format's digit count, not the precision; corrected on 2026-12-04, the row first omitted the format) |
 | `SetString("0x1f", 0)` / `SetString("12a", 10)` | 31, true / false |
 | `bits.OnesCount(255)`, `LeadingZeros64(1)`, `TrailingZeros(8)`, `Len(8)` | 8, 63, 3, 4 |
 | `bits.RotateLeft8(0b00010001, ±1)` | `00100010` / `10001000` |
