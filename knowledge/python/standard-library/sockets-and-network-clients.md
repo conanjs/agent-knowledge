@@ -74,7 +74,7 @@ A client calls a local HTTPS service whose certificate comes from a private test
 | Non-blocking `recv()` with nothing to read | `BlockingIOError`, `WinError 10035` on Windows, `Errno 11` on Ubuntu | Same class, OS-specific text ✅[^lab] |
 | `urlopen()` and a 404 | `HTTPError`; the body is readable from the exception | `HTTPError` is raised for error codes ✅[^urllib] ✅[^lab] |
 | `urlopen()` timeout while waiting for the response | `TimeoutError`, not `URLError` | Read errors are not wrapped ✅[^urllib] ✅[^lab] |
-| Default context's `minimum_version` | `TLSv1_2` on Windows builds, `MINIMUM_SUPPORTED` on Ubuntu 3.12.3 | Build-specific ✅[^lab], although the docs say client contexts use TLS 1.2 as the minimum since 3.10 ✅[^ssl]; the effective floor on Ubuntu was not checked ⚠️ unverified |
+| Default context's `minimum_version` | `TLSv1_2` on Windows builds, `MINIMUM_SUPPORTED` on Ubuntu 3.12.3; on Ubuntu the effective floor is still TLS 1.2, set by OpenSSL's security level 2 | Build-specific ✅[^lab], although the docs say client contexts use TLS 1.2 as the minimum since 3.10 ✅[^ssl]; on Ubuntu a server limited to TLS 1.1 was refused until the client's security level was lowered to 0, while lowering `minimum_version` alone did not help ✅[^t200-x5]. (Updated on 2026-12-04, T-200: the cell ended "the effective floor on Ubuntu was not checked", marked unverified.) |
 | 3.14 `URLopener`, `FancyURLopener` | Removed; use `urlopen()` and `build_opener()` (not run on 3.14) | ✅[^wn314] |
 
 ## Trade-offs
@@ -91,10 +91,11 @@ A client calls a local HTTPS service whose certificate comes from a private test
 - Keep `check_hostname` on and pass `server_hostname`; fix a private CA's extensions instead of clearing `VERIFY_X509_STRICT`. [rule-candidate]
 
 ## Verification status
-- Verified: 58 claims (✅) · Unverified: 2 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 59 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/net-pickle-2026-12-04/` — `probe_net.py` N00 to N30 and `make_certs.sh`, two runs on 2026-12-04 on CPython 3.12.7 and 3.13.0 (Windows 11 x64, OpenSSL 3.0.15) and Ubuntu 24.04's 3.12.3 (WSL, OpenSSL 3.0.13), `-I`, loopback servers only; raw outputs in `out/`. Rank 1 (primary measurement). Backs: Summary, Problem, Mental model, How it works, Worked example, Edge cases, Trade-offs. [^lab]
+- Lab: `research/linux/threads-and-futexes-2026-12-04/t200-rerun/run-all.out.txt` lines 299–326 — T-200 re-run of 2026-12-04 on WSL Ubuntu-24.04's `python3` 3.12.3 with OpenSSL 3.0.13, script `x5_tls_floor.py`: default context `security_level` 2 (line 302); handshakes against a TLS 1.1-only server with the default context (312–313), with only the security level lowered to 0 (315–316), with only `minimum_version` lowered (320–321), and against a TLS 1.2 server (323–324). Rank 1 (primary measurement). Backs: Edge cases. [^t200-x5]
 - [`socket` — Low-level networking interface](https://docs.python.org/3/library/socket.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: stream reads, `send`/`sendall`, helpers, timeouts, closing. [^socket]
 - [`ssl` — TLS/SSL wrapper for socket objects](https://docs.python.org/3/library/ssl.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: default context, `server_hostname`, verify flags. [^ssl]
 - [`urllib.request` — Extensible library for opening URLs](https://docs.python.org/3/library/urllib.request.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: `urlopen` return value and errors, POST, proxies, `context`. [^urllib]
