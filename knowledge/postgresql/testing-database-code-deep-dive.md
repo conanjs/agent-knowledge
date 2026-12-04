@@ -58,7 +58,7 @@ Result: PASS
 
  isolation options:  per-test ROLLBACK  │  CREATE DATABASE … TEMPLATE app_template  │  new container per suite
 ```
-pgTAP's script shape and `pg_prove`'s role: ✅[^pgtap]; exit codes and output: ✅[^lab]; `pg_prove` runs the tests by executing `psql` ✅[^pgprove], one session per file (analysis, ours) ⚠️ unverified (Corrected on 2026-12-04: "one session per file" was marked as lab-verified, but no lab output shows sessions); template cloning: ✅[^tmpl]; containers: ✅[^tc].
+pgTAP's script shape and `pg_prove`'s role: ✅[^pgtap]; exit codes and output: ✅[^lab]; `pg_prove` runs the tests by executing `psql` ✅[^pgprove], one session per file ✅[^rerun]: in a T-200 re-run on the same image with `pg_prove` 3.37, two test files got backend PIDs 211 and 213, and a `SET` and a temporary table that the first file left outside its transaction were not visible in the second; the same two files run through one `psql` shared PID 215 and saw both; the installed source handler builds one `psql --file <file>` process per test file ✅[^rerun]; `--runtests` and parallel jobs (`-j`) were not tried (Corrected on 2026-12-04: "one session per file" was marked as lab-verified, but no lab output shows sessions. Updated on 2026-12-04 from the T-200 re-run, case Q1: this read "one session per file (analysis, ours) ⚠️ unverified"); template cloning: ✅[^tmpl]; containers: ✅[^tc].
 
 ## 3. How it works
 
@@ -109,7 +109,7 @@ pgTAP's script shape and `pg_prove`'s role: ✅[^pgtap]; exit codes and output: 
 
 | Isolation | Resets | Does not reset | Source |
 |---|---|---|---|
-| Per-test `ROLLBACK` | rows ✅[^lab]; DDL inside the transaction (analysis, ours; not run) ⚠️ unverified | sequences, other connections' commits; deferred checks never run | ✅[^pgtap] ✅[^lab] (Corrected on 2026-12-04: the DDL entry was covered by these two markers, but neither the pgTAP page nor the lab shows DDL being rolled back) |
+| Per-test `ROLLBACK` | rows ✅[^lab]; DDL inside the transaction ✅[^rerun]: in the T-200 re-run, `CREATE TABLE`, `ALTER TABLE accounts ADD COLUMN`, `CREATE INDEX` and `DROP TABLE ledger` inside a pgTAP test passed their `has_table`, `has_column`, `has_index` and `hasnt_table` checks, and after the `ROLLBACK` the catalog was as before (Updated on 2026-12-04 from the T-200 re-run, case Q2: this read "DDL inside the transaction (analysis, ours; not run) ⚠️ unverified"; commands that cannot run in a transaction block were not tried) | sequences, other connections' commits; deferred checks never run | ✅[^pgtap] ✅[^lab] ✅[^rerun] (Corrected on 2026-12-04: the DDL entry was covered by the first two markers, but neither the pgTAP page nor the lab shows DDL being rolled back) |
 | `runtests()` functions | each function rolled back | — (not run) | ✅[^pgtap] |
 | Template clone per run | the whole database | roles, which are global to the cluster ✅[^roles] (Corrected on 2026-12-04: was "server-wide", marked as unverified analysis) | ✅[^tmpl] ✅[^lab] |
 | Testcontainers snapshot | the container database | — (not run) | ✅[^tc] |
@@ -129,6 +129,7 @@ pgTAP's script shape and `pg_prove`'s role: ✅[^pgtap]; exit codes and output: 
 
 ## References
 - `research/postgresql/testing-db-code-2026-12-04/` ([README](../../research/postgresql/testing-db-code-2026-12-04/README.md)) — lab of 2026-12-04: `postgres:18` (18.7, digest `sha256:64c8b0d3…`), pgTAP 1.3.4, `pg_prove` 3.37; `schema.sql`, `t/`, `t-fail/`, `fixtures.sql`, `templates.sql`, `lab.sh`, `run.sh`; outputs `out-install.txt`, `out-prove.txt`, `out-fixtures.txt`, `out-templates.txt`, `out-env.txt`. [^lab]
+- `research/postgresql/testing-db-code-2026-12-04/t200-rerun/` ([README](../../research/postgresql/testing-db-code-2026-12-04/t200-rerun/README.md)) — lab re-run of 2026-12-04 for T-200, cases Q1–Q2, on the same `postgres:18` image (18.7, `sha256:64c8b0d3…`), pgTAP 1.3.4, `pg_prove` 3.37: `run.sh`, `lab.sh`, `t-q1/`, `t-q2/`; raw output `out/q1.txt` (PIDs 211 and 213 lines 4 and 12, file 2's `app.marker=<unset>` and `<absent>` temp table lines 14–15, `Result: PASS` line 20; one-`psql` control with PID 215 and both traces lines 24–33), `out/q1-source.txt` (`make_iterator` line 12, `push @command, '--file', $fn` line 50, `TAP::Parser::Iterator::Process->new` line 58), `out/q2.txt` (state before line 2, `ok 1`–`ok 4` lines 6–9, state after line 16, `Did not find any relation named "q2_widgets"` line 39). [^rerun]
 - [pgTAP documentation](https://pgtap.org/documentation.html) — pgTAP project, living. Rank 1. Backs: Summary, §1, §2, §3.1, §5, §6. [^pgtap]
 - [PostgreSQL 18: 22.3 Template Databases](https://www.postgresql.org/docs/18/manage-ag-templatedbs.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, §1, §2, §3.5, §5, §6. [^tmpl]
 - [Testcontainers for Node.js: PostgreSQL module](https://node.testcontainers.org/modules/postgresql/) — Testcontainers project, living. Rank 1. Backs: §1, §2, §3.6, §5, §6. [^tc]

@@ -75,7 +75,7 @@ ranked-sources: true
    ```bash
    pg_prove -U postgres -d testdb -v t/*.sql
    ```
-   `pg_prove` runs a batch of test scripts ✅[^pgtap]; it exited 0 on the passing run and 1 on the failing run ✅[^lab], so use that exit code as the CI (continuous integration) result.
+   `pg_prove` runs a batch of test scripts ✅[^pgtap]; it exited 0 on the passing run and 1 on the failing run ✅[^lab], so use that exit code as the CI (continuous integration) result. Each file runs in its own `psql` session: a `SET` or temporary table left by one file was gone in the next ✅[^rerun]. DDL that a test runs inside its `BEGIN … ROLLBACK` (`CREATE TABLE`, `ALTER TABLE … ADD COLUMN`, `CREATE INDEX`, `DROP TABLE`) was rolled back with it ✅[^rerun].
 8. **For tests that must commit, clone a template per run:**
    ```sql
    CREATE DATABASE app_template;            -- load schema.sql and fixture rows into it
@@ -115,10 +115,11 @@ ranked-sources: true
 - Use a template clone per run for code that commits or opens its own connections.
 
 ## Verification status
-- Verified: 37 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 39 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/postgresql/testing-db-code-2026-12-04/` ([README](../../research/postgresql/testing-db-code-2026-12-04/README.md)) — lab of 2026-12-04: `postgres:18` (18.7), pgTAP 1.3.4, `pg_prove` 3.37; `schema.sql`, `t/`, `t-fail/`, `fixtures.sql`, `templates.sql`; outputs `out-install.txt`, `out-prove.txt`, `out-fixtures.txt`, `out-templates.txt`. [^lab]
+- `research/postgresql/testing-db-code-2026-12-04/t200-rerun/` ([README](../../research/postgresql/testing-db-code-2026-12-04/t200-rerun/README.md)) — lab re-run of 2026-12-04 for T-200, cases Q1–Q2, same image and versions: `out/q1.txt` (two files, PIDs 211 and 213, file 2 sees neither the `SET` nor the temp table of file 1, lines 4–15), `out/q2.txt` (DDL checks pass inside the test, lines 6–9; gone after the `ROLLBACK`, lines 16, 39). [^rerun]
 - `postgresql/testing-database-code-deep-dive.md` — the deep dive this doc was synthesized from (not a source of facts).
 - [pgTAP documentation](https://pgtap.org/documentation.html) — pgTAP project, living. Rank 1. Backs: Summary, Goal & prerequisites, Steps 2–5, 7, Troubleshooting. [^pgtap]
 - [PostgreSQL 18: 22.3 Template Databases](https://www.postgresql.org/docs/18/manage-ag-templatedbs.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, Step 8, Troubleshooting. [^tmpl]

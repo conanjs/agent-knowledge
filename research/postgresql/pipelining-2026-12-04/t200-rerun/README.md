@@ -73,6 +73,7 @@ Every run: 10,000 `COMMAND_OK` inserts (10,002 in mode c, with `BEGIN` and `COMM
 - c / b: 0.486 / 0.166 ≈ 2.9 times: 10,000 extra Sync messages without extra commits added about 0.32 s, about 32 µs per Sync.
 - a − c: about 7.65 s for 9,999 extra commits, about 0.77 ms per commit: most of mode a's cost is the commit (with its WAL flush, `synchronous_commit=on`) that each Sync ends, not the Sync message.
 - Round 1 of mode a took 31.025 s against 8.136 and 7.895 s in rounds 2 and 3; the other modes did not vary like this. Why was not examined.
+- Mode a and c queued 20,000 and 20,003 messages (inserts plus Syncs, and `BEGIN`/`COMMIT`) before reading a result, with libpq in blocking mode, and no run hung; libpq's page warns that blocking mode can deadlock when both buffers fill. One data point, not a rule.
 
 ## Files
 

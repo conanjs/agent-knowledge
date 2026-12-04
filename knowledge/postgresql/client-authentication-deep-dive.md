@@ -69,7 +69,7 @@ answer (password exchange / client cert) ─────────────
 - A `hostssl` line is ignored, with a warning, when TLS is off on the server ✅[^hba].
 
 ### 3.2 Passwords: storage and method
-- How a password is stored is decided by `password_encryption` when the password is set ✅[^pw]; the default was `scram-sha-256` in the lab ✅[^lab]. Changing the setting does not rewrite stored verifiers (analysis, ours, from the same sentence) ⚠️ unverified.
+- How a password is stored is decided by `password_encryption` when the password is set ✅[^pw]; the default was `scram-sha-256` in the lab ✅[^lab]. Changing the setting does not rewrite stored verifiers ✅[^rerun]: in a T-200 re-run on the same image, a role's SCRAM verifier stayed byte-for-byte equal to its snapshot after `SET password_encryption = 'md5'` in a session and after `ALTER SYSTEM SET password_encryption = 'md5'` with a reload; `ALTER ROLE … PASSWORD` then stored it as MD5, and resetting the setting to `scram-sha-256` left that MD5 verifier unchanged until the password was set again (Updated on 2026-12-04 from the T-200 re-run, case Q3: this read "Changing the setting does not rewrite stored verifiers (analysis, ours, from the same sentence) ⚠️ unverified"; a server restart was not tried).
 - MD5-encrypted passwords are deprecated and will be removed ✅[^pw]. Measured on 18.7: setting one printed `WARNING: setting an MD5-encrypted password` with a deprecation detail; `md5_password_warnings` was `on` ✅[^lab].
 - A `scram-sha-256` line refused carol, whose password was stored as MD5, with `password authentication failed` ✅[^lab].
 - An `md5` line uses SCRAM automatically when the stored password is SCRAM ✅[^pw]. Measured: alice (SCRAM) logged in on the `md5` line with a client that allowed only SCRAM (`require_auth=scram-sha-256`); carol (MD5) passed only with `require_auth=md5` ✅[^lab].
@@ -134,7 +134,7 @@ All on 18.7, one container, TCP to `127.0.0.1` or `pg-server` ✅[^lab]:
 | `hostssl` matches only TLS connections; `hostnossl` only non-TLS | ✅[^hba] |
 | `md5` line + SCRAM verifier → SCRAM exchange | ✅[^pw] ✅[^lab] |
 | `scram-sha-256` line + MD5 verifier → refused | ✅[^lab] |
-| `password_encryption` applies when a password is set | ✅[^pw] |
+| `password_encryption` applies when a password is set; changing it does not rewrite stored verifiers | ✅[^pw] ✅[^rerun] |
 | Default `sslmode` is `prefer`; no server verification by default | ✅[^libpqssl] ✅[^lab] |
 | Only `verify-full` checks the host name | ✅[^libpqssl] ✅[^lab] |
 | `cert` = trust + `clientcert=verify-full`, TLS only | ✅[^cert] |
@@ -159,6 +159,7 @@ All on 18.7, one container, TCP to `127.0.0.1` or `pg-server` ✅[^lab]:
 
 ## References
 - `research/postgresql/client-auth-tls-2026-12-04/` ([README](../../research/postgresql/client-auth-tls-2026-12-04/README.md)) — lab of 2026-12-04: `postgres:18` (18.7, digest `sha256:64c8b0d3…`), OpenSSL 3.5.9, throwaway certificates made inside the container; `lab.sh`, `run.sh`; outputs `out-setup.txt`, `out-hba.txt`, `out-md5.txt`, `out-ssl.txt`, `out-clientcert.txt`, `out-reload.txt`, `out-oauth.txt`, `out-server-log.txt`. [^lab]
+- `research/postgresql/client-auth-tls-2026-12-04/t200-rerun/` ([README](../../research/postgresql/client-auth-tls-2026-12-04/t200-rerun/README.md)) — lab re-run of 2026-12-04 for T-200, case Q3, on the same `postgres:18` image (18.7, `sha256:64c8b0d3…`), `--network none`: `run.sh`, `q3.sh`; raw output `out/q3.txt` (SCRAM, equal to the snapshot, under the default, a session `SET … md5` and `ALTER SYSTEM … md5` with a reload, lines 6, 9, 17; MD5 after `ALTER ROLE … PASSWORD`, line 23; MD5 still equal after the reset, line 31; SCRAM after the next `ALTER ROLE`, line 34). Only the verifier type and an equality flag are printed, never a hash. [^rerun]
 - [PostgreSQL 18: 20.1 The pg_hba.conf File](https://www.postgresql.org/docs/18/auth-pg-hba-conf.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, §1, §2, §3.1, §3.4–§3.6, §5, §6. [^hba]
 - [PostgreSQL 18: 20.5 Password Authentication](https://www.postgresql.org/docs/18/auth-password.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, §1, §2, §3.2, §5, §6. [^pw]
 - [PostgreSQL 18: 20.12 Certificate Authentication](https://www.postgresql.org/docs/18/auth-cert.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: §1, §2, §3.4, §5. [^cert]
