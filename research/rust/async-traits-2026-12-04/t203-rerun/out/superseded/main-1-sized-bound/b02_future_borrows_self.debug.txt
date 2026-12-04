@@ -1,0 +1,26 @@
+$ rustc --edition 2024  src/b02_future_borrows_self.rs -o build/b02_future_borrows_self.debug.exe
+error[E0505]: cannot move out of `s` because it is borrowed
+  --> src/b02_future_borrows_self.rs:10:10
+   |
+ 8 |     let s = Mem("mem".into());
+   |         - binding `s` declared here
+ 9 |     let fut = s.load(1);
+   |               - borrow of `s` occurs here
+10 |     drop(s);
+   |          ^ move out of `s` occurs here
+11 |     println!("{}", exec::block_on(fut));
+   |                                   --- borrow later used here
+   |
+note: if `Mem` implemented `Clone`, you could clone the value
+  --> src/b02_future_borrows_self.rs:5:1
+   |
+ 5 | struct Mem(String);
+   | ^^^^^^^^^^ consider implementing `Clone` for this type
+...
+ 9 |     let fut = s.load(1);
+   |               - you could clone this value
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0505`.
+[rustc exit code: 1]

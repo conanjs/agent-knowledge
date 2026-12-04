@@ -1,0 +1,59 @@
+$ rustc --edition 2024  src/b07_closure_captures_rc.rs -o build/b07_closure_captures_rc.debug.exe
+error[E0277]: `Rc<String>` cannot be sent between threads safely
+  --> src/b07_closure_captures_rc.rs:8:13
+   |
+ 8 |     let h = exec::spawn(async move { greet(1).await + " / " + &greet(2).await });
+   |             ^^^^^^^^^^^^----------^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |             |           |
+   |             |           within this `{async block@src/b07_closure_captures_rc.rs:8:25: 8:35}`
+   |             `Rc<String>` cannot be sent between threads safely
+   |
+   = help: within `{async block@src/b07_closure_captures_rc.rs:8:25: 8:35}`, the trait `Send` is not implemented for `Rc<String>`
+note: required because it's used within this closure
+  --> src/b07_closure_captures_rc.rs:7:17
+   |
+ 7 |     let greet = async move |n: u32| format!("{name} #{n}");
+   |                 ^^^^^^^^^^^^^^^^^^^
+note: required because it's used within this `async` block
+  --> src/b07_closure_captures_rc.rs:8:25
+   |
+ 8 |     let h = exec::spawn(async move { greet(1).await + " / " + &greet(2).await });
+   |                         ^^^^^^^^^^
+note: required by a bound in `exec::spawn`
+  --> src\../../src/exec.rs:32:21
+   |
+30 |     pub fn spawn<F>(fut: F) -> thread::JoinHandle<F::Output>
+31 |     where
+32 |         F: Future + Send + 'static,
+   |                     ^^^^ required by this bound in `spawn`
+
+error[E0277]: `Rc<String>` cannot be shared between threads safely
+  --> src/b07_closure_captures_rc.rs:8:13
+   |
+ 8 |     let h = exec::spawn(async move { greet(1).await + " / " + &greet(2).await });
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `Rc<String>` cannot be shared between threads safely
+   |
+   = help: the trait `Sync` is not implemented for `Rc<String>`
+   = note: required for `&Rc<String>` to implement `Send`
+note: required because it's used within this `async` closure body
+  --> src/b07_closure_captures_rc.rs:7:37
+   |
+ 7 |     let greet = async move |n: u32| format!("{name} #{n}");
+   |                                     ^^^^^^^^^^^^^^^^^^^^^^
+note: required because it's used within this `async` block
+  --> src/b07_closure_captures_rc.rs:8:25
+   |
+ 8 |     let h = exec::spawn(async move { greet(1).await + " / " + &greet(2).await });
+   |                         ^^^^^^^^^^
+note: required by a bound in `exec::spawn`
+  --> src\../../src/exec.rs:32:21
+   |
+30 |     pub fn spawn<F>(fut: F) -> thread::JoinHandle<F::Output>
+31 |     where
+32 |         F: Future + Send + 'static,
+   |                     ^^^^ required by this bound in `spawn`
+
+error: aborting due to 2 previous errors
+
+For more information about this error, try `rustc --explain E0277`.
+[rustc exit code: 1]

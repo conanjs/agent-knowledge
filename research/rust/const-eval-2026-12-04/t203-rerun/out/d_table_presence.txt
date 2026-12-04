@@ -1,0 +1,40 @@
+# Byte search for the CRC-32 table in each linked .exe (find_table.py):
+pattern: entries 1-3 = 96 30 07 77 2c 61 0e ee ba 51 09 99; TABLE[1] = 0x77073096, TABLE[255] = 0x2d02ef8d
+build/c06_table_const.debug.exe: 135680 bytes; whole table: 1 ['0x16e18']; entries 1-3: 1 ['0x16e1c']
+build/c06_table_const.release.exe: 131584 bytes; whole table: 1 ['0x16818']; entries 1-3: 1 ['0x1681c']
+build/d01_static_unused.debug.exe: 133120 bytes; whole table: 0 []; entries 1-3: 0 []
+build/d01_static_unused.release.exe: 130560 bytes; whole table: 0 []; entries 1-3: 0 []
+build/d02_static_unused_used_attr.debug.exe: 133120 bytes; whole table: 0 []; entries 1-3: 0 []
+build/d02_static_unused_used_attr.release.exe: 130560 bytes; whole table: 0 []; entries 1-3: 0 []
+
+# Byte search in each .s file is not meaningful (the table is text there); instead, every line
+# of each .s file that names TABLE, with its line number:
+== out/c06_table_const.debug.s (6 lines)
+180:	leaq	_RNvCsc0PHrfux5kd_15c06_table_const5TABLE(%rip), %rdx
+184:	leaq	_RNvCsc0PHrfux5kd_15c06_table_const5TABLE(%rip), %rdx
+271:	leaq	_RNvCsc0PHrfux5kd_15c06_table_const5TABLE(%rip), %rax
+436:	.asciz	"\013TABLE[1] = \303 \000\200i\n\000\017, TABLE[255] = \303 \000\200i\n\000\001\n"
+446:	.section	.rdata,"dr",one_only,_RNvCsc0PHrfux5kd_15c06_table_const5TABLE,unique,20
+448:_RNvCsc0PHrfux5kd_15c06_table_const5TABLE:
+== out/c06_table_const.release.s (7 lines)
+111:	leaq	_RNvCsc0PHrfux5kd_15c06_table_const5TABLE+4(%rip), %rax
+115:	leaq	_RNvCsc0PHrfux5kd_15c06_table_const5TABLE+1020(%rip), %rax
+159:	leaq	_RNvCsc0PHrfux5kd_15c06_table_const5TABLE(%rip), %r9
+181:	leaq	_RNvCsc0PHrfux5kd_15c06_table_const5TABLE(%rip), %rdx
+228:	.asciz	"\013TABLE[1] = \303 \000\200i\n\000\017, TABLE[255] = \303 \000\200i\n\000\001\n"
+238:	.section	.rdata,"dr",one_only,_RNvCsc0PHrfux5kd_15c06_table_const5TABLE,unique,11
+240:_RNvCsc0PHrfux5kd_15c06_table_const5TABLE:
+== out/d01_static_unused.debug.s (3 lines)
+217:	.ascii	"TABLE is never read\n"
+219:	.section	.rdata,"dr",one_only,_RNvCsfuDWmbfdp7e_17d01_static_unused5TABLE,unique,12
+221:_RNvCsfuDWmbfdp7e_17d01_static_unused5TABLE:
+== out/d01_static_unused.release.s (1 lines)
+146:	.ascii	"TABLE is never read\n"
+== out/d02_static_unused_used_attr.debug.s (3 lines)
+217:	.ascii	"TABLE is never read (marked #[used])\n"
+219:	.section	.rdata,"dr",one_only,_RNvCs2UR0NDTpXRC_27d02_static_unused_used_attr5TABLE,unique,12
+221:_RNvCs2UR0NDTpXRC_27d02_static_unused_used_attr5TABLE:
+== out/d02_static_unused_used_attr.release.s (3 lines)
+146:	.ascii	"TABLE is never read (marked #[used])\n"
+148:	.section	.rdata,"dr",one_only,_RNvCs2UR0NDTpXRC_27d02_static_unused_used_attr5TABLE,unique,8
+150:_RNvCs2UR0NDTpXRC_27d02_static_unused_used_attr5TABLE:

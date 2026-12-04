@@ -1,0 +1,24 @@
+$ rustc --edition 2024  src/b08_boxfuture_without_send.rs -o build/b08_boxfuture_without_send.debug.exe
+error: future cannot be sent between threads safely
+  --> src/b08_boxfuture_without_send.rs:24:13
+   |
+24 |     let h = exec::spawn(async move { shared.load(9).await });
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ future created by async block is not `Send`
+   |
+   = help: the trait `Send` is not implemented for `dyn Future<Output = String>`
+note: future is not `Send` as it awaits another future which is not `Send`
+  --> src/b08_boxfuture_without_send.rs:24:38
+   |
+24 |     let h = exec::spawn(async move { shared.load(9).await });
+   |                                      ^^^^^^^^^^^^^^ await occurs here on type `Pin<Box<dyn Future<Output = String>>>`, which is not `Send`
+note: required by a bound in `exec::spawn`
+  --> src\../../src/exec.rs:32:21
+   |
+30 |     pub fn spawn<F>(fut: F) -> thread::JoinHandle<F::Output>
+31 |     where
+32 |         F: Future + Send + 'static,
+   |                     ^^^^ required by this bound in `spawn`
+
+error: aborting due to 1 previous error
+
+[rustc exit code: 1]
