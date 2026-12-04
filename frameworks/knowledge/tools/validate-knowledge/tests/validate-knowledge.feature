@@ -630,6 +630,16 @@ Feature: Knowledge validator
       PASS (1 warning(s))
       """
 
+  Scenario: KB-3 a URL that answers 429 only warns
+    Given a local web server that answers "/<code>" with that status code
+    And in "knowledge/demo/concept.md", `## Edge cases\nNone.` becomes `## Edge cases\nSee {server}/429 for details.`
+    When the tool runs with "--urls"
+    Then it exits with 0 and prints:
+      """
+        warn  KB-3  demo/concept.md: {server}/429 → HTTP 429
+      PASS (1 warning(s))
+      """
+
   Scenario: KB-3 a URL that cannot be reached only warns
     Given in "knowledge/demo/concept.md", `## Edge cases\nNone.` becomes `## Edge cases\nSee http://127.0.0.1:9/closed for details.`
     When the tool runs with "--urls"

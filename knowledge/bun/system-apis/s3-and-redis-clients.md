@@ -105,7 +105,7 @@ write(key, 12 MiB) → ETag "d0d5…";  writer() of 12 MiB    → ETag "45be…-
 - Always pass `region` with a custom S3 endpoint. [rule-candidate]
 - Keep S3 credentials in one variable family (`S3_*` or `AWS_*`), set before Bun starts. [rule-candidate]
 - Serve private objects with `new Response(s3file)` or `presign()` instead of streaming them through the app.
-- Upload large data with `writer()`; in Bun 1.4.5 `write()` of an in-memory buffer (`Uint8Array`, `Blob`) sent one `PUT` at 12 MiB, while a `Bun.file` or `ReadableStream` source went up in parts (Step 3). Corrected on 2026-12-04: this read "`write()` sends one `PUT` whatever the size".
+- Upload large data with `writer()`; in Bun 1.4.5 `write()` of an in-memory buffer (`Uint8Array`, `Blob`) sent one `PUT` at 12 MiB, while a `Bun.file` or `ReadableStream` source went up in parts (Step 3). Corrected on 2026-12-04: this read "`write()` sends one `PUT` whatever the size"; an earlier Bun 1.4.5 run (2026-11-24) sent a 12 MiB `Bun.file` or `ReadableStream` source in 3 parts, so the one-`PUT` rule holds for in-memory data only (Step 3; reason added on 2026-12-04).
 - Treat an `UnknownError` from `exists()`, `stat()` or `size()` as an access or connection failure, not as a missing object. [rule-candidate]
 - Run Redis pub/sub on a `duplicate()` connection and, whenever it reconnects, unsubscribe and subscribe again (Step 8). [rule-candidate] Corrected on 2026-12-04: this read "…and subscribe again whenever it reconnects"; a second `subscribe()` alone doubled both deliveries after a restart in the Bun 1.4.5 lab.
 - Use Redis Streams, not pub/sub, when a missed message matters.

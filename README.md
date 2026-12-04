@@ -17,7 +17,8 @@ V's knowledge base for coding agents (Claude Code, GitHub Copilot, Codex): sourc
 | Command | What it does |
 |---|---|
 | `pnpm run validate-docs` | Checks every doc and index under `knowledge/` against the schemas (legacy docs skipped) |
-| `pnpm run validate-docs-urls` | The same, and also requests every URL the docs cite |
+| `pnpm run validate-docs-urls` | The same, and also requests every URL the docs cite (32 at a time, at most 4 per host; a URL that answered < 400 in the last 7 days is skipped, see `.cache/url-check.json`; add `-- --no-cache` to request it again) |
+| `pnpm run validate-docs-urls-changed` | The same, but only the URLs cited by docs that differ from `main` (committed, staged, unstaged or untracked) |
 | `pnpm run test-tools` | Runs the scenarios of the tools under `frameworks/knowledge/tools/` |
 | `pnpm run verify-before-commit` | `validate-docs`, then `test-tools`; CI runs this |
 
