@@ -1,0 +1,19 @@
+== A: raw futex(2) ==
+A1 FUTEX_WAIT_PRIVATE val=1 while *uaddr=0: (-1, 'EAGAIN')
+A2 FUTEX_WAIT_PRIVATE val=0, timeout 0.2 s: (-1, 'ETIMEDOUT')
+A3 FUTEX_WAKE_PRIVATE n=1, no waiters: (0, '-')
+A4 uaddr: 0x7460ad0b18a0
+A4 waiter tid 25 /proc syscall (nr uaddr op val): 202 0x7460ad0b18a0 0x80 0x0
+A4 waiter tid 26 /proc syscall (nr uaddr op val): 202 0x7460ad0b18a0 0x80 0x0
+A4 waiter tid 27 /proc syscall (nr uaddr op val): 202 0x7460ad0b18a0 0x80 0x0
+A4 FUTEX_WAKE_PRIVATE n=1 with 3 waiters: (1, '-')
+A4 FUTEX_WAKE_PRIVATE n=INT_MAX with 2 left: (2, '-')
+A4 waiter results: [(0, '-'), (0, '-'), (0, '-')]
+A5 waiter PRIVATE; FUTEX_WAKE (shared) n=1: (0, '-')
+A5 then FUTEX_WAKE_PRIVATE n=1: (1, '-')
+A5 waiter result: (0, '-')
+A6 child (shared FUTEX_WAIT) /proc syscall: 202 0x7460ad5d7000 0x0 0x0
+A6 parent FUTEX_WAKE_PRIVATE n=1: (0, '-')
+A6 parent FUTEX_WAKE (shared) n=1: (1, '-')
+A6 child exit code (0 = woken): 0
+exit=0

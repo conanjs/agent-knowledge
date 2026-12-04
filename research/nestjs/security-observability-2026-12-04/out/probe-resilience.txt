@@ -1,0 +1,21 @@
+# 2026-12-03T21:53:06Z node image node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c, pg image postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+## node dist/probe-resilience.js
+# node v24.22.1; @nestjs/core@12.6.3 @nestjs/resilience@0.0.3
+@Timeout(100ms), handler waits 500 ms: GET /slow -> 504 {"statusCode":504,"error":"Gateway Timeout","message":"The operation timed out","code":"TIMEOUT"}
+slow handler saw its signal abort: 1
+@Retry(3 attempts), fails twice: GET /flaky -> 200 {"flakyCalls":3}
+flaky handler runs: 3
+breaker call 1: GET /down -> 500 {"statusCode":500,"message":"Internal server error"}
+breaker call 2: GET /down -> 500 {"statusCode":500,"message":"Internal server error"}
+breaker call 3: GET /down -> 500 {"statusCode":500,"message":"Internal server error"}
+breaker call 4: GET /down -> 500 {"statusCode":500,"message":"Internal server error"}
+breaker call 5: GET /down -> 503 {"statusCode":503,"error":"Service Unavailable","message":"Service temporarily unavailable","code":"CIRCUIT_OPEN"}
+  Retry-After: 1
+breaker call 6: GET /down -> 503 {"statusCode":503,"error":"Service Unavailable","message":"Service temporarily unavailable","code":"CIRCUIT_OPEN"}
+  Retry-After: 1
+down handler runs: 4
+after openDuration (half-open probe): GET /down -> 500 {"statusCode":500,"message":"Internal server error"}
+down handler runs: 5
+@Fallback after a timeout: GET /fallback -> 200 {"service":"flat-rate"}
+events: timeout, retry, retry, circuit-open->open, circuit-rejected, circuit-rejected, circuit-half-open->half-open, circuit-open->open, timeout, fallback
+exit=0

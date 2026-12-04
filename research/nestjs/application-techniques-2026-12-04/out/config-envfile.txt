@@ -1,0 +1,9 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-03T21:32:41Z | docker run -e PORT=2222 node dist/config.js envfile
+# probe config envfile | node v24.22.1 | @nestjs/config 12.1.1 | zod 4.6.7
+process.env: PORT=2222 DB_URL=undefined NODE_ENV=undefined EXTRA=undefined
+
+## case: .env file and process.env both set PORT; the file also sets FILE_ONLY
+get('PORT') = "2222" (string)
+get('FILE_ONLY') = "from-file" (string)
+process.env.FILE_ONLY after forRoot = "from-file"
+exit=0

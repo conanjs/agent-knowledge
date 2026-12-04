@@ -1,0 +1,25 @@
+$ rustc --edition 2024 src/a09_refine.rs -o build/a09_refine.exe
+warning: impl trait in impl method signature does not match trait method signature
+ --> src/a09_refine.rs:5:45
+  |
+3 | pub trait Describe { fn describe(&self) -> impl Debug; }
+  |                                            ---------- return type from trait method defined here
+4 | pub struct N(pub u32);
+5 | impl Describe for N { fn describe(&self) -> String { format!("N({})", self.0) } }
+  |                                             ^^^^^^
+  |
+  = note: add `#[allow(refining_impl_trait)]` if it is intended for this to be part of the public API of this crate
+  = note: we are soliciting feedback, see issue #121718 <https://github.com/rust-lang/rust/issues/121718> for more information
+  = note: `#[warn(refining_impl_trait_reachable)]` (part of `#[warn(refining_impl_trait)]`) on by default
+help: replace the return type so that it matches the trait
+  |
+5 - impl Describe for N { fn describe(&self) -> String { format!("N({})", self.0) } }
+5 + impl Describe for N { fn describe(&self) -> impl std::fmt::Debug { format!("N({})", self.0) } }
+  |
+
+warning: 1 warning emitted
+
+[rustc exit code: 0]
+$ build/a09_refine.exe
+"N(4)"
+[program exit code: 0]

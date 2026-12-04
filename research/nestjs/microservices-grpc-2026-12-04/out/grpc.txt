@@ -1,0 +1,24 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | nats nats:2.15.3@sha256:4b83414183aa5fb87cd164962c47eaffd214e84668dc4fa4f1d4c44a3e765ee8 | 2026-12-03T21:47:08Z
+# probe grpc | node v24.22.1 | @nestjs/microservices 12.6.3 | @grpc/grpc-js 1.14.7 | @grpc/proto-loader 0.8.1
+
+## case: exceptions, GrpcExceptionFilter: false
+FindOne(1): ok {"id":1,"name":"Ada","echoedTraceId":"{\"id\":1} meta=-"}
+FindOne(404): error code=2 (UNKNOWN) details="Internal server error"
+FindOne(429): error code=2 (UNKNOWN) details="Internal server error"
+FindOne(7): error code=7 (PERMISSION_DENIED) details="not yours"
+FindOne(8): error code=2 (UNKNOWN) details="plain rpc exception"
+FindOne(500): error code=2 (UNKNOWN) details="Internal server error"
+
+## case: exceptions, GrpcExceptionFilter: true
+FindOne(1): ok {"id":1,"name":"Ada","echoedTraceId":"{\"id\":1} meta=-"}
+FindOne(404): error code=5 (NOT_FOUND) details="Hero 404 not found"
+FindOne(429): error code=8 (RESOURCE_EXHAUSTED) details="Rate limit exceeded"
+FindOne(7): error code=7 (PERMISSION_DENIED) details="not yours"
+FindOne(8): error code=2 (UNKNOWN) details="plain rpc exception"
+FindOne(500): error code=2 (UNKNOWN) details="Internal server error"
+
+## case: field names with an underscore (proto: trace_id), metadata
+client keepCase false, sends { id: 1, trace_id: 't1' }: ok {"id":1,"name":"Ada","echoedTraceId":"{\"id\":1} meta=abc"}
+client keepCase false, sends { id: 1, traceId: 't2' }: ok {"id":1,"name":"Ada","echoedTraceId":"{\"id\":1,\"traceId\":\"t2\"} meta=abc"}
+both keepCase true, sends { id: 1, trace_id: 't3' }: ok {"id":1,"name":"Ada","echoed_trace_id":"{\"id\":1,\"trace_id\":\"t3\"} meta=-"}
+exit=0

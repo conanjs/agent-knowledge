@@ -1,0 +1,10 @@
+# the application's own classes: private, final instance, static final, record fields; no flag
+$ java -cp cache/build/unnamed ReflectLab own
+caller module: unnamed module @2b2fa4f7
+private field get: OK own-private
+private field get without setAccessible: OK own-private
+final instance field set: OK reflection reads 42, the field access o.finalInstance reads 1
+static final field set: java.lang.IllegalAccessException: Can not set static final int field ReflectLab.STATIC_FINAL to (int)42
+record field set: java.lang.IllegalAccessException: Can not set final int field ReflectLab$Point.x to (int)42
+record field get: OK 1
+exit=0

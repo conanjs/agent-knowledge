@@ -1,0 +1,9 @@
+# client deadline 2 s; front spends 500 ms then calls back (5 s of work) with the same ctx
+$ lab client -target 127.0.0.1:50052 -mode chain -timeout 2s
+21:14:32.483491 [client] mode=chain result code=DeadlineExceeded (4) msg="context deadline exceeded" elapsed~2s ctx.Err()=context deadline exceeded
+exit=0
+--- server log lines caused by this case:
+21:14:30.483811 [front] recv mode=chain grpc-previous-rpc-attempts=- deadline-remaining=2s
+21:14:30.985538 [back] recv mode=slow grpc-previous-rpc-attempts=- deadline-remaining=1.5s
+21:14:32.483421 [front] downstream call ended: code=Canceled; own ctx.Err()=context canceled
+21:14:32.483475 [back] stopped work after 1.5s: ctx.Err()=context canceled

@@ -1,0 +1,23 @@
+# (b') A distroless-style runtime stage built only from local layers:
+# the deno binary and its glibc files copied from the Alpine image onto scratch.
+# No shell, no package manager. (denoland/deno:distroless itself is not on this machine.)
+FROM denoland/deno:alpine-2.9.8 AS build
+WORKDIR /app
+COPY deno.json deno.lock* ./
+RUN deno ci
+COPY . .
+RUN deno cache main.ts && mkdir -p /out/tmp && chmod 1777 /out/tmp
+
+FROM scratch
+COPY --from=build /bin/deno /bin/deno
+COPY --from=build /usr/local/lib/glibc /usr/local/lib/glibc
+COPY --from=build /lib64 /lib64
+COPY --from=build /out/tmp /tmp
+COPY --from=build /deno-dir /deno-dir
+COPY --from=build /app /app
+ENV DENO_DIR=/deno-dir
+WORKDIR /app
+USER 1000:1000
+EXPOSE 8000
+ENTRYPOINT ["/bin/deno"]
+CMD ["run", "--allow-net=0.0.0.0:8000", "main.ts"]

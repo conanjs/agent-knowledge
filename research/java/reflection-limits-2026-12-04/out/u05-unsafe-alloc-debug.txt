@@ -1,0 +1,26 @@
+# allocateMemory with --sun-misc-unsafe-memory-access=debug
+$ java --sun-misc-unsafe-memory-access=debug -cp cache/build/unnamed ReflectLab unsafe-alloc
+caller module: unnamed module @2b2fa4f7
+WARNING: sun.misc.Unsafe::allocateMemory called by ReflectLab (file:/lab/cache/build/unnamed/)
+	at ReflectLab.lambda$unsafeAlloc$0(ReflectLab.java:137)
+	at ReflectLab.step(ReflectLab.java:20)
+	at ReflectLab.unsafeAlloc(ReflectLab.java:135)
+	at ReflectLab.main(ReflectLab.java:39)
+WARNING: sun.misc.Unsafe::freeMemory called by ReflectLab (file:/lab/cache/build/unnamed/)
+	at ReflectLab.lambda$unsafeAlloc$0(ReflectLab.java:138)
+	at ReflectLab.step(ReflectLab.java:20)
+	at ReflectLab.unsafeAlloc(ReflectLab.java:135)
+	at ReflectLab.main(ReflectLab.java:39)
+Unsafe.allocateMemory + freeMemory: OK allocated and freed 16 bytes
+WARNING: sun.misc.Unsafe::allocateMemory called by ReflectLab (file:/lab/cache/build/unnamed/)
+	at ReflectLab.lambda$unsafeAlloc$1(ReflectLab.java:143)
+	at ReflectLab.step(ReflectLab.java:20)
+	at ReflectLab.unsafeAlloc(ReflectLab.java:141)
+	at ReflectLab.main(ReflectLab.java:39)
+WARNING: sun.misc.Unsafe::freeMemory called by ReflectLab (file:/lab/cache/build/unnamed/)
+	at ReflectLab.lambda$unsafeAlloc$1(ReflectLab.java:143)
+	at ReflectLab.step(ReflectLab.java:20)
+	at ReflectLab.unsafeAlloc(ReflectLab.java:141)
+	at ReflectLab.main(ReflectLab.java:39)
+Unsafe.allocateMemory again: OK second call
+exit=0

@@ -1,0 +1,11 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | nats nats:2.15.3@sha256:4b83414183aa5fb87cd164962c47eaffd214e84668dc4fa4f1d4c44a3e765ee8 | 2026-12-03T21:46:06Z
+# probe hybrid | node v24.22.1 | @nestjs/microservices 12.6.3
+
+## case: hybrid app, useGlobalInterceptors before connectMicroservice, inheritAppConfig: false
+GET /ping -> 200 {"taggedBy":"global interceptor (http)","v":"pong over http"}
+TCP send('ping') -> "pong over tcp"
+
+## case: hybrid app, useGlobalInterceptors before connectMicroservice, inheritAppConfig: true
+GET /ping -> 200 {"taggedBy":"global interceptor (http)","v":"pong over http"}
+TCP send('ping') -> {"taggedBy":"global interceptor (rpc)","v":"pong over tcp"}
+exit=0

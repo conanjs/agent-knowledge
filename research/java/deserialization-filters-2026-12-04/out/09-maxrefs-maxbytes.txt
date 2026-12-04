@@ -1,0 +1,22 @@
+# maxrefs=100 and maxbytes=1000 vs 200 orders
+$ sh -c java -cp cache/classes com.example.DeserLab stream 'maxrefs=100' cache/streams/many.ser; java -cp cache/classes com.example.DeserLab stream 'maxbytes=1000' cache/streams/many.ser; java -cp cache/classes com.example.DeserLab stream 'maxrefs=1000;maxbytes=100000' cache/streams/many.ser
+JVM-wide filter: null
+filter -> UNDECIDED class=[Lcom.example.DeserLab$Order; arrayLength=-1 depth=1 refs=1 bytes=48
+filter -> UNDECIDED class=[Lcom.example.DeserLab$Order; arrayLength=200 depth=1 refs=2 bytes=54
+filter -> UNDECIDED class=com.example.DeserLab$Order arrayLength=-1 depth=2 refs=3 bytes=127
+filter -> REJECTED class=null arrayLength=-1 depth=2 refs=102 bytes=952
+stream filter calls=52
+RESULT many.ser: java.io.InvalidClassException: filter status: REJECTED
+JVM-wide filter: null
+filter -> UNDECIDED class=[Lcom.example.DeserLab$Order; arrayLength=-1 depth=1 refs=1 bytes=48
+filter -> UNDECIDED class=[Lcom.example.DeserLab$Order; arrayLength=200 depth=1 refs=2 bytes=54
+filter -> UNDECIDED class=com.example.DeserLab$Order arrayLength=-1 depth=2 refs=3 bytes=127
+filter -> REJECTED class=null arrayLength=-1 depth=2 refs=108 bytes=1003
+stream filter calls=55
+RESULT many.ser: java.io.InvalidClassException: filter status: REJECTED
+JVM-wide filter: null
+filter -> UNDECIDED class=[Lcom.example.DeserLab$Order; arrayLength=-1 depth=1 refs=1 bytes=48
+filter -> UNDECIDED class=[Lcom.example.DeserLab$Order; arrayLength=200 depth=1 refs=2 bytes=54
+filter -> UNDECIDED class=com.example.DeserLab$Order arrayLength=-1 depth=2 refs=3 bytes=127
+RESULT many.ser: OK [Lcom.example.DeserLab$Order; (stream filter calls=202)
+exit=0

@@ -1,0 +1,145 @@
+== go version
+go version go1.27.4 linux/amd64
+== go vet
+vet ok
+== RUN 1 (GODEBUG unset)
+
+== container/heap
+min after Init+Push(3): 2
+min after setting last to 0 and Fix: 0
+Remove(h, 0): 0
+Pop order: [2 3 8]
+h2.Pop() without heap.Init (method, not heap.Pop): 8 remaining [5 2]
+
+== container/list
+after MoveToFront(c): [c a b] Len 3
+l.Remove(element of another list) returns: x l.Len 3 other.Len 1
+after Remove(a): Len 2 a.Next()==nil: true
+zero-value list usable, Len: 1
+
+== container/ring
+ring.New(4) values via Do: [0 1 2 3] Len 4
+r.Move(-1).Value: 3
+Unlink(2): removed Len 2 remaining Len 2
+
+== hash/maphash
+same seed, same string equal: true
+different seeds differ: true
+Comparable(struct) equal for equal values: true
+two zero-value Hash objects agree: false
+Hash with seed s1, written in two parts, equals String(s1, "go"): true
+this run: String(s1,"go")=0xc78a59d4872971be (random per process)
+
+== hash/fnv, hash/crc32, hash/crc64
+fnv32a(hello)=0x4f9f2cab fnv64a(hello)=0xa430d84680aabd0b
+crc32.ChecksumIEEE(hello)=0x3610a686
+crc32 Castagnoli(hello)=0x9a71bb4c
+crc64 ISO(hello)=0x3c3eeee2d8100000 ECMA(hello)=0x9b1edae5dbb937b1
+crc32 Update in two parts=0x3610a686
+fnv32a Sum(nil) bytes (big-endian)=4f9f2cab
+
+== math/big
+30! = 265252859812191058636308480000000 BitLen 108
+2^100 mod 1e9+7 = 976371285
+yy := xx; yy.Add(yy,5) -> xx = 15 (shared)
+cp.Set(xx); cp.Add(...) -> xx = 15 cp = 16
+1/3 + 1/6 = 1/2 RatString 1/2
+1/3 with prec 200: 0.3333333333333333333333333333333333333333
+0.1 as float64 into big.Float: 0.100000000000000005551115123126
+SetString("0x1f", 0): 31 true
+SetString("12a", 10) ok: false
+
+== math/bits
+OnesCount(255): 8 LeadingZeros64(1): 63 TrailingZeros(8): 3 Len(8): 4
+RotateLeft8(0b00010001, 1)=00100010 RotateLeft8(.., -1)=10001000 Reverse8(0b00000001)=10000000
+Add64(MaxUint64, 1, 0): sum 0 carry 1
+Mul64(1<<63, 4): hi 2 lo 0
+ReverseBytes32(0x01020304): 0x4030201 UintSize: 64
+Div64(1, 0, 1) (hi >= y) panics: runtime error: integer overflow
+
+== compress/gzip
+Flush without Close, then read: unexpected EOF
+Close error: <nil>
+header magic 1f8b, CM 8; len(data)=1100 len(gzip)=52
+footer CRC32 (LE) 0x0fd7564c == crc32.ChecksumIEEE(data) 0x0fd7564c; ISIZE (LE) 1100
+reader Header.Name: hello.txt ModTime: 2026-12-04 00:00:00 +0000 UTC
+corrupted CRC in footer: gzip: invalid checksum
+truncated by 4 bytes: unexpected EOF
+two members, default (multistream): "first|second" err=<nil>
+two members, Multistream(false): "first|" err=<nil>
+NewReader on non-gzip: unexpected EOF
+NewWriterLevel(10): gzip: invalid compression level: 10
+
+== archive/zip and archive/tar
+zip Close: <nil>
+zip.NewReader with ../ and / names: err = <nil> errors.Is(err, zip.ErrInsecurePath): false
+  entry "ok/a.txt"
+  entry "../evil.txt"
+  entry "/abs.txt"
+  fs.FS Open("../evil.txt"): open ../evil.txt: invalid argument
+tar Next: "ok/a.txt" err=<nil> errors.Is(err, tar.ErrInsecurePath)=false
+tar Next: "../evil.txt" err=<nil> errors.Is(err, tar.ErrInsecurePath)=false
+GODEBUG: 
+
+== RUN 2 (GODEBUG=zipinsecurepath=0,tarinsecurepath=0): archive section only
+== archive/zip and archive/tar
+zip Close: <nil>
+zip.NewReader with ../ and / names: err = zip: insecure file path errors.Is(err, zip.ErrInsecurePath): true
+  entry "ok/a.txt"
+  entry "../evil.txt"
+  entry "/abs.txt"
+  fs.FS Open("../evil.txt"): open ../evil.txt: invalid argument
+tar Next: "ok/a.txt" err=<nil> errors.Is(err, tar.ErrInsecurePath)=false
+tar Next: "../evil.txt" err=archive/tar: insecure file path errors.Is(err, tar.ErrInsecurePath)=true
+GODEBUG: zipinsecurepath=0,tarinsecurepath=0
+
+== RUN 3: maphash values differ between processes
+this run: String(s1,"go")=0xede49b89fb8974c3 (random per process)
+== go env (full)
+AR='ar'
+CC='gcc'
+CGO_CFLAGS='-O2 -g'
+CGO_CPPFLAGS=''
+CGO_CXXFLAGS='-O2 -g'
+CGO_ENABLED='1'
+CGO_FFLAGS='-O2 -g'
+CGO_LDFLAGS='-O2 -g'
+CXX='g++'
+GCCGO='gccgo'
+GO111MODULE=''
+GOAMD64='v1'
+GOARCH='amd64'
+GOAUTH='netrc'
+GOBIN='/go/bin'
+GOCACHE='/root/.cache/go-build'
+GOCACHEPROG=''
+GODEBUG=''
+GOENV='/root/.config/go/env'
+GOEXE=''
+GOEXPERIMENT=''
+GOFIPS140='off'
+GOFLAGS=''
+GOGCCFLAGS='-fPIC -m64 -pthread -Wl,--no-gc-sections -fmessage-length=0 -ffile-prefix-map=/tmp/go-build2459540204=/tmp/go-build -gno-record-gcc-switches'
+GOHOSTARCH='amd64'
+GOHOSTOS='linux'
+GOINSECURE=''
+GOMOD='/tmp/work/go.mod'
+GOMODCACHE='/go/pkg/mod'
+GONOPROXY=''
+GONOSUMDB=''
+GOOS='linux'
+GOPACKAGESDRIVER=''
+GOPATH='/go'
+GOPRIVATE=''
+GOPROXY='https://proxy.golang.org,direct'
+GOROOT='/usr/local/go'
+GOSUMDB='sum.golang.org'
+GOTELEMETRY='local'
+GOTELEMETRYDIR='/root/.config/go/telemetry'
+GOTMPDIR=''
+GOTOOLCHAIN='local'
+GOTOOLDIR='/usr/local/go/pkg/tool/linux_amd64'
+GOVCS=''
+GOVERSION='go1.27.4'
+GOWORK=''
+PKG_CONFIG='pkg-config'

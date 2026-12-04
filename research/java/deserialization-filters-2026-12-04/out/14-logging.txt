@@ -1,0 +1,9 @@
+# java.io.serialization logger at FINE
+$ java -cp cache/classes -Djava.util.logging.config.file=logging.properties -Djdk.serialFilter=com.example.*;!* com.example.DeserLab read cache/streams/gadget.ser
+Dec 03, 2026 8:45:19 PM java.io.ObjectInputFilter$Config <clinit>
+FINE: Creating deserialization filter from com.example.*;!*
+JVM-wide filter: com.example.*;!*
+Dec 03, 2026 8:45:19 PM java.io.ObjectInputStream filterCheck
+FINE: ObjectInputFilter REJECTED: class com.other.Gadget, array length: -1, nRefs: 1, depth: 1, bytes: 66, ex: n/a
+RESULT gadget.ser: java.io.InvalidClassException: filter status: REJECTED
+exit=0

@@ -1,0 +1,30 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-03T21:17:46Z
+# probe dynamic-modules | node v24.22.1 | @nestjs/core 12.6.3 | @nestjs/common 12.6.3
+
+## case: register() twice with different options
+IdGenerator #1 constructed with options {"prefix":"usr"}
+IdGenerator #2 constructed with options {"prefix":"ord"}
+users id: usr_1 (generator #1); orders id: ord_1 (generator #2); same instance: false
+
+## case: setExtras isGlobal: true, FeatureModule does not import IdGeneratorModule
+IdGenerator #3 constructed with options {"prefix":"id"}
+FeatureService got id_2; options keys: prefix
+
+## case: same, without isGlobal
+IdGenerator #4 constructed with options {"prefix":"id"}
+threw UnknownDependenciesException: Nest can't resolve dependencies of the FeatureService (?). Please make sure that the argument IdGenerator at index [0] is available in the FeatureModule module. |  | Potential solutions: | - Is FeatureModule a valid NestJS module? | - If IdGenerator is a provider, is it part of the current FeatureModule? | - If IdGenerator is exported from a separate @Module, is that module imported within FeatureModule?
+
+## case: registerAsync with an async useFactory
+options factory: start
+options factory: resolved
+IdGenerator #5 constructed with options {"prefix":"async"}
+Consumer constructed, prefix = async
+Consumer.onModuleInit
+createApplicationContext resolved
+
+## case: registerAsync whose factory rejects
+threw Error: config server unreachable
+
+## case: plain async provider
+UsesConn got {"id":"conn-1"}
+exit=0

@@ -1,0 +1,12 @@
+# compile lab.lib (opens-to-app) and lab.app
+$ sh -c cat cache/build/src/opens-to-app/lab.lib/module-info.java && javac -d cache/build/mod/opens-to-app/lab.lib $(find cache/build/src/opens-to-app/lab.lib -name '*.java') && javac -p cache/build/mod/opens-to-app -d cache/build/mod/opens-to-app/lab.app $(find modular/app -name '*.java') && echo built
+// lab.lib: the package is opened to lab.app only (qualified opens)
+module lab.lib {
+    opens lab.lib.internal to lab.app;
+}
+cache/build/src/opens-to-app/lab.lib/module-info.java:3: warning: [module] module not found: lab.app
+    opens lab.lib.internal to lab.app;
+                                 ^
+1 warning
+built
+exit=0

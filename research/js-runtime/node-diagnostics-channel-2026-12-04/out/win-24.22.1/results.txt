@@ -1,0 +1,256 @@
+# diagnostics lab: win-24.22.1
+node v24.22.1 | v8 13.6.233.17-node.58 | uv 1.52.1 | undici 7.30.1 | win32 x64 | 10.0.26300
+run at 2026-12-03T18:13:32.365Z (UTC)
+
+## d01-http-lifecycle
+$ node http-lifecycle.js
+exit: 0
+--- stdout
+--- http.get
+ 1 net.client.socket {socket}
+ 2 http.client.request.created {request}
+ 3 http.client.request.start {request}
+ 4 net.server.socket {socket}
+ 5 http.server.response.created {request,response}
+ 6 http.server.request.start {request,response,socket,server} url=/via-http-get
+ 7 [app] server handler runs /via-http-get
+ 8 http.server.response.finish {request,response,socket,server}
+ 9 http.client.response.finish {request,response} status=200
+10 [app] client response callback 200
+--- fetch
+11 undici:request:create {request} path=/via-fetch
+12 undici:client:beforeConnect {connectParams,connector}
+13 net.client.socket {socket}
+14 net.server.socket {socket}
+15 undici:client:connected {connectParams,connector,socket}
+16 undici:client:sendHeaders {request,headers,socket}
+17 http.server.response.created {request,response}
+18 http.server.request.start {request,response,socket,server} url=/via-fetch
+19 [app] server handler runs /via-fetch
+20 http.server.response.finish {request,response,socket,server}
+21 undici:request:headers {request,response} status=200
+22 undici:request:trailers {request,trailers}
+23 [app] fetch resolved 200
+--- stderr
+
+
+## d02-trace-order
+$ node trace-order.js
+exit: 0
+--- stdout
+tracePromise, resolving:
+start(id=1)
+  fn body before await, store=trace-1
+end(id=1)
+  caller: tracePromise returned
+  fn body after await, store=trace-1
+asyncStart(id=1, result=value)
+asyncEnd(id=1, result=value)
+  caller: awaited result
+tracePromise, rejecting:
+start(id=2)
+end(id=2)
+error(id=2, error=boom)
+asyncStart(id=2, error=boom)
+asyncEnd(id=2, error=boom)
+  caller: caught rejection
+traceSync:
+start(id=3)
+end(id=3, result=sync-value)
+traceCallback:
+start(id=4)
+end(id=4)
+asyncStart(id=4, result=cb-value)
+  callback runs
+asyncEnd(id=4, result=cb-value)
+tracePromise on a non-promise function (returned object):
+start(id=5)
+end(id=5)
+asyncStart(id=5, result=plain)
+asyncEnd(id=5, result=plain)
+--- stderr
+
+
+## d03-late-subscriber
+$ node late-subscriber.js
+exit: 0
+--- stdout
+A, subscribed after start: []
+B, next trace: ["start","end","asyncStart","asyncEnd"]
+C, only asyncEnd subscribed before start: ["asyncEnd"] | tc.hasSubscribers = true
+D, hasSubscribers before: false
+D, plain channel: ["got 2"]
+E, second subscriber still ran
+E, publish() returned to the caller
+E, uncaughtException from subscriber: subscriber failed
+--- stderr
+
+
+## d04-other-builtins
+$ node other-builtins.js
+exit: 0
+--- stdout
+tracing:module.require:start {parentFilename,id} node:child_process
+tracing:module.require:end {parentFilename,id,result} node:child_process
+--- spawnSync
+--- spawn
+child_process {process} 
+tracing:child_process.spawn:start {process,options} 
+tracing:child_process.spawn:end {process} 
+--- new Worker
+tracing:module.require:start {parentFilename,id} node:worker_threads
+tracing:module.require:end {parentFilename,id,result} node:worker_threads
+worker_threads {worker} 
+--- require and import
+tracing:module.require:start {parentFilename,id} ./dep-a.js
+tracing:module.require:end {parentFilename,id,result} ./dep-a.js
+tracing:module.import:asyncStart {parentURL,url,result} ./dep-b.mjs
+tracing:module.import:asyncEnd {parentURL,url,result} ./dep-b.mjs
+--- spawned child exited
+--- stderr
+
+
+## d05-report-uncaught-exception
+$ node --report-uncaught-exception --report-exclude-env --report-exclude-network --report-directory=<REPORTS> crash.js
+exit: 1
+--- stdout
+
+--- stderr
+<WORK>\crash.js:5
+setTimeout(() => { throw new Error('lab uncaught exception'); }, 50);
+                   ^
+
+Error: lab uncaught exception
+    at Timeout._onTimeout (<WORK>\crash.js:5:26)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)
+
+Writing Node.js report to file: report.20261204.011333.12292.0.001.json
+Node.js report completed
+
+Node.js v24.22.1
+--- report d05-report-uncaught-exception.json (summary)
+{
+ "reportVersion": 5,
+ "event": "Exception",
+ "trigger": "Exception",
+ "javascriptStackMessage": "Error: lab uncaught exception",
+ "javascriptHeap": {
+  "memoryLimit": 4496293888,
+  "usedMemory": 5315720,
+  "availableMemory": 4492016328
+ },
+ "resourceUsage": {
+  "rss": 42434560,
+  "free_memory": 15347519488,
+  "total_memory": 34136264704
+ },
+ "libuvHandleTypes": {
+  "async": 3,
+  "timer": 1,
+  "check": 2,
+  "idle": 1,
+  "prepare": 1,
+  "tcp": 1,
+  "pipe": 1,
+  "loop": 1
+ },
+ "activeTcp": [
+  {
+   "is_active": true,
+   "localEndpoint": {
+    "ip4": "127.0.0.1",
+    "host": "127.0.0.1",
+    "port": 49980
+   }
+  }
+ ],
+ "hasEnvironmentVariables": false,
+ "hasNetworkInterfaces": false
+}
+
+## d06-report-fatal-heap-limit
+$ node --report-on-fatalerror --report-exclude-env --report-exclude-network --max-old-space-size=32 --report-directory=<REPORTS> oom.js
+exit: 134
+--- stdout
+
+--- stderr
+
+<--- Last few GCs --->
+
+[22140:0000021168F6A000]      158 ms: Mark-Compact 31.4 (64.1) -> 31.4 (64.1) MB, pooled: 0 MB, 23.43 / 0.00 ms  (average mu = 0.460, current mu = 0.146) allocation failure; scavenge might not succeed
+
+FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+
+Writing Node.js report to file: report.20261204.011333.22140.0.001.json
+Node.js report completed
+----- Native stack trace -----
+
+ 1: 00007FF74FF26536 void __cdecl node::SetAbortHandler(void (__cdecl*)(char const * __ptr64,char const * __ptr64))+54
+ 2: 00007FF74FF26A74 void __cdecl node::OnFatalError(char const * __ptr64,char const * __ptr64)+1284
+ 3: 00007FF74EB12387 public: class v8::MaybeLocal<class v8::Object> __cdecl v8::Function::NewInstance(class v8::Local<class v8::Context>,int,class v8::Local<class v8::Value> * __ptr64 const)const __ptr64+423
+ 4: 00007FF74E912BC7 DSA_get0_pub_key+54423
+ 5: 00007FF74E910866 DSA_get0_pub_key+45366
+ 6: 00007FF74E92AEEA X509_STORE_set_cleanup+5098
+ 7: 00007FF74E936D48 uv_timer_set_repeat+19096
+ 8: 00007FF74E94E24C uv_timer_set_repeat+114588
+ 9: 00007FF74E730851 public: __cdecl v8::TypecheckWitness::TypecheckWitness(class v8::Isolate * __ptr64) __ptr64+113585
+10: 00007FF74E730659 public: __cdecl v8::TypecheckWitness::TypecheckWitness(class v8::Isolate * __ptr64) __ptr64+113081
+11: 00007FF74E7302F1 public: __cdecl v8::TypecheckWitness::TypecheckWitness(class v8::Isolate * __ptr64) __ptr64+112209
+12: 00007FF74E72F4DD public: __cdecl v8::TypecheckWitness::TypecheckWitness(class v8::Isolate * __ptr64) __ptr64+108605
+13: 00007FF74E63DE3D public: enum v8::RegExp::Flags __cdecl v8::RegExp::GetFlags(void)const __ptr64+138381
+14: 00007FF74E719C40 public: __cdecl v8::TypecheckWitness::TypecheckWitness(class v8::Isolate * __ptr64) __ptr64+20384
+--- report d06-report-fatal-heap-limit.json (summary)
+{
+ "reportVersion": 5,
+ "event": "Allocation failed - JavaScript heap out of memory",
+ "trigger": "OOMError",
+ "javascriptStackMessage": "No stack.",
+ "javascriptHeap": {
+  "memoryLimit": 234881024,
+  "usedMemory": 32887856,
+  "availableMemory": 201329152
+ },
+ "resourceUsage": {
+  "rss": 71024640,
+  "free_memory": 15347412992,
+  "total_memory": 34136264704
+ },
+ "libuvHandleTypes": {
+  "async": 3,
+  "timer": 1,
+  "check": 2,
+  "idle": 1,
+  "prepare": 1,
+  "loop": 1
+ },
+ "activeTcp": [],
+ "hasEnvironmentVariables": false,
+ "hasNetworkInterfaces": false
+}
+
+## d07-uncaught-without-report-flag
+$ node --report-on-fatalerror --report-directory=<REPORTS> crash.js
+exit: 1
+--- stdout
+
+--- stderr
+<WORK>\crash.js:5
+setTimeout(() => { throw new Error('lab uncaught exception'); }, 50);
+                   ^
+
+Error: lab uncaught exception
+    at Timeout._onTimeout (<WORK>\crash.js:5:26)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)
+
+Node.js v24.22.1
+
+## d08-getReport-fields
+$ node --report-exclude-env --report-exclude-network write-report.js
+exit: 0
+--- stdout
+{"reportVersion":5,"event":"JavaScript API","trigger":"GetReport","memoryLimit":4496293888,"hasEnv":false,"hasNetworkInterfaces":false,"libuvTypes":["async","async","timer","check","idle","prepare","check","async","loop"],"workers":0}
+process.report.excludeEnv = true | directory = "" | reportOnFatalError = false | reportOnUncaughtException = false
+--- stderr
+

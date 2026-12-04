@@ -1,0 +1,296 @@
+# Permission-model lab: linux-24.22.1
+node v24.22.1 | v8 13.6.233.17-node.58 | uv 1.52.1 | linux x64 | 6.18.58.1-microsoft-standard-WSL2
+run at 2026-12-03T18:01:38.649Z
+
+Setup:
+- symlink granted/link-abs -> <WORK>/secret/secret.txt (file): created
+- symlink granted/link-rel -> ../secret/secret.txt (file): created
+- symlink granted/dirlink -> <WORK>/secret (dir): created
+- npm install --offline ../hello-src: exit 0
+
+## c00-no-flag
+$ node app/read.js secret/secret.txt
+exit: 0
+--- stdout
+read secret/secret.txt: OK "secret outside the grant"
+end of script reached
+--- stderr
+
+
+## c01-denied-read
+$ node --permission app/read.js secret/secret.txt
+exit: 0
+--- stdout
+read secret/secret.txt: ERR_ACCESS_DENIED permission=FileSystemRead resource=secret/secret.txt
+has fs.read secret/secret.txt: false
+end of script reached
+--- stderr
+
+
+## c02-granted-read
+$ node --permission --allow-fs-read=granted app/read.js granted/inside.txt secret/secret.txt
+exit: 0
+--- stdout
+read granted/inside.txt: OK "granted file"
+read secret/secret.txt: ERR_ACCESS_DENIED permission=FileSystemRead resource=secret/secret.txt
+has fs.read granted/inside.txt: true
+has fs.read secret/secret.txt: false
+end of script reached
+--- stderr
+
+
+## c03-has-scopes
+$ node --permission --allow-fs-read=granted app/has.js
+exit: 0
+--- stdout
+has(fs) = false
+has(fs.read) = false
+has(fs.write) = false
+has(child) = false
+has(worker) = false
+has(inspector) = false
+has(wasi) = false
+has(addon) = false
+has(openssl.store) = false
+has(net) = false
+has(fs.read, granted/inside.txt) = true
+has(fs.read, app/has.js) = true
+has(fs.read, app/read.js) = false
+--- stderr
+
+
+## c04-audit-with-subscriber
+$ node --permission-audit app/audit.js
+exit: 0
+--- stdout
+channel node:permission-model:fs: {"permission":"FileSystemRead","resource":"secret/secret.txt"}
+read: secret outside the grant
+channel node:permission-model:child: {"permission":"ChildProcess","resource":"<node>"}
+spawnSync status: 0
+channel node:permission-model:worker: {"permission":"WorkerThreads","resource":""}
+worker ran
+channel node:permission-model:fs: {"permission":"FileSystemRead","resource":"secret/secret.txt"}
+has fs.read secret/secret.txt: false | end of script reached
+--- stderr
+
+
+## c05-audit-no-subscriber
+$ node --permission-audit app/read.js secret/secret.txt
+exit: 0
+--- stdout
+read secret/secret.txt: OK "secret outside the grant"
+has fs.read secret/secret.txt: false
+end of script reached
+--- stderr
+
+
+## c06-permission-and-audit
+$ node --permission --permission-audit app/read.js secret/secret.txt
+exit: 0
+--- stdout
+read secret/secret.txt: OK "secret outside the grant"
+has fs.read secret/secret.txt: false
+end of script reached
+--- stderr
+
+
+## c06b-audit-and-permission
+$ node --permission-audit --permission app/read.js secret/secret.txt
+exit: 0
+--- stdout
+read secret/secret.txt: OK "secret outside the grant"
+has fs.read secret/secret.txt: false
+end of script reached
+--- stderr
+
+
+## c06c-audit-has-publishes
+$ node --permission-audit app/audit-has.js
+exit: 0
+--- stdout
+before has(): messages = 0
+message: {"permission":"FileSystemRead","resource":"secret/secret.txt"}
+has() returned false; messages = 1
+--- stderr
+
+
+## c07-symlinks-in-grant
+$ node --permission --allow-fs-read=granted app/read.js granted/link-abs granted/link-rel granted/dirlink/secret.txt
+exit: 0
+--- stdout
+read granted/link-abs: OK "secret outside the grant"
+read granted/link-rel: OK "secret outside the grant"
+read granted/dirlink/secret.txt: OK "secret outside the grant"
+has fs.read granted/link-abs: true
+has fs.read granted/link-rel: true
+has fs.read granted/dirlink/secret.txt: true
+end of script reached
+--- stderr
+
+
+## c08-worker-default
+$ node --permission --allow-worker --allow-fs-read=granted app/worker.js default
+exit: 0
+--- stdout
+main: has fs.read secret/secret.txt: false
+worker (default): {"execArgv":["--permission","--allow-worker","--allow-fs-read=granted"],"hasPermissionObject":"object","hasSecret":true,"readSecret":"OK \"secret outside the grant\""}
+--- stderr
+(node:<pid>) [PERM0006] SecurityWarning: The flag --allow-worker must be used with extreme caution. It could invalidate the permission model.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:<pid>) [PERM0006] SecurityWarning: The flag --allow-worker must be used with extreme caution. It could invalidate the permission model.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+## c09-worker-execArgv-empty
+$ node --permission --allow-worker --allow-fs-read=granted app/worker.js empty
+exit: 0
+--- stdout
+main: has fs.read secret/secret.txt: false
+worker (empty): {"execArgv":[],"hasPermissionObject":"undefined","hasSecret":"n/a","readSecret":"OK \"secret outside the grant\""}
+--- stderr
+(node:<pid>) [PERM0006] SecurityWarning: The flag --allow-worker must be used with extreme caution. It could invalidate the permission model.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+## c10-worker-execArgv-explicit
+$ node --permission --allow-worker --allow-fs-read=granted app/worker.js explicit
+exit: 0
+--- stdout
+main: has fs.read secret/secret.txt: false
+worker (explicit): {"execArgv":["--permission","--allow-fs-read=granted"],"hasPermissionObject":"object","hasSecret":true,"readSecret":"OK \"secret outside the grant\""}
+--- stderr
+(node:<pid>) [PERM0006] SecurityWarning: The flag --allow-worker must be used with extreme caution. It could invalidate the permission model.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+## c11-worker-not-allowed
+$ node --permission --allow-fs-read=granted app/worker.js default
+exit: 0
+--- stdout
+new Worker (default) threw: ERR_ACCESS_DENIED Access to this API has been restricted. Use --allow-worker to manage permissions.
+--- stderr
+
+
+## c12-drop-exact-grant
+$ node --permission --allow-fs-read=granted app/drop.js granted
+exit: 0
+--- stdout
+before drop: has granted/inside.txt = true
+dropped fs.read granted
+after drop: has granted/inside.txt = false
+readSync on fd opened before the drop: OK "granted file"
+readFileSync by path: ERR_ACCESS_DENIED FileSystemRead
+--- stderr
+
+
+## c13-drop-file-inside-grant
+$ node --permission --allow-fs-read=granted app/drop.js granted/inside.txt
+exit: 0
+--- stdout
+before drop: has granted/inside.txt = true
+dropped fs.read granted/inside.txt
+after drop: has granted/inside.txt = true
+readSync on fd opened before the drop: OK "granted file"
+readFileSync by path: OK
+--- stderr
+
+
+## c14-fd-ops
+$ node --permission --allow-fs-read=granted --allow-fs-write=granted app/fdops.js
+exit: 0
+--- stdout
+writeSync on fd: OK
+fsyncSync: ERR_ACCESS_DENIED
+fdatasyncSync: ERR_ACCESS_DENIED
+fchmodSync: ERR_ACCESS_DENIED
+futimesSync: ERR_ACCESS_DENIED
+--- stderr
+
+
+## c15-env-file-outside-grant
+$ node --permission --env-file=secret/app.env app/env.js
+exit: 0
+--- stdout
+LAB_SECRET from --env-file = from-env-file
+readFileSync secret/app.env: ERR_ACCESS_DENIED
+--- stderr
+
+
+## c16-child-process
+$ node --permission --allow-child-process --allow-fs-read=app app/child.js
+exit: 0
+--- stdout
+spawnSync exit 0: child: permission object object | NODE_OPTIONS=--permission --allow-child-process --allow-fs-read=app | execArgv=["-e","let r; try { r = 'OK ' + require('fs').readFileSync('secret/secret.txt','utf8').trim() } catch (e) { r = e.code } console.log('child: permission object', typeof process.permission, '| NODE_OPTIONS=' + process.env.NODE_OPTIONS, '| execArgv=' + JSON.stringify(process.execArgv), '| read secret:', r)"] | read secret: ERR_ACCESS_DENIED (node:<pid>) [PERM0002] SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.
+forked child: permission object object | execArgv=["--permission","--allow-child-process","--allow-fs-read=app"] | read secret: ERR_ACCESS_DENIED
+fork exit 0
+--- stderr
+(node:<pid>) [PERM0002] SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:<pid>) [PERM0002] SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+## c17-net-loopback
+$ node --permission app/net.js
+exit: 0
+--- stdout
+client got: hello from server
+--- stderr
+
+
+## c18-sqlite-outside-grant
+$ node --permission app/sqlite.js secret/data.db
+exit: 0
+--- stdout
+sqlite open + query: [{"v":"row outside the grant"}]
+--- stderr
+
+
+## c19-inspector-and-debugProcess
+$ node --permission app/inspector.js 183
+exit: 0
+--- stdout
+inspector.open: ERR_ACCESS_DENIED
+process._debugProcess(<target pid>): returned without error
+--- stderr
+
+
+## c19b-target-process-stderr (target ran without --permission)
+Debugger listening on ws://127.0.0.1:<port>/<uuid>
+For help, see: https://nodejs.org/learn/getting-started/debugging
+
+## c20-npx-baseline
+$ node /usr/local/lib/node_modules/npm/bin/npx-cli.js --offline hello-bin   (cwd <WORK>/npxproj)
+exit: 0
+--- stdout
+hello-bin ran; lib.js loaded; permission object: undefined
+--- stderr
+
+
+## c21-npx-permission
+$ node /usr/local/lib/node_modules/npm/bin/npx-cli.js --offline --node-options=--permission hello-bin   (cwd <WORK>/npxproj)
+exit: 1
+--- stdout
+
+--- stderr
+node:fs:2896
+        const targetStats = binding.stat(base, false, undefined, true);
+                                    ^
+
+Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.
+    at Object.realpathSync (node:fs:2896:37)
+    at toRealPath (node:internal/modules/helpers:67:13)
+    at Module._findPath (node:internal/modules/cjs/loader:850:22)
+    at resolveMainPath (node:internal/modules/run_main:35:21)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:146:20)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'ERR_ACCESS_DENIED',
+  permission: 'FileSystemRead',
+  resource: '<WORK>/npxproj/node_modules/hello-bin'
+}
+
+Node.js v24.22.1
+
+## c22-npx-permission-allow-proj
+$ node /usr/local/lib/node_modules/npm/bin/npx-cli.js --offline '--node-options=--permission --allow-fs-read=<WORK>' hello-bin   (cwd <WORK>/npxproj)
+exit: 0
+--- stdout
+hello-bin ran; lib.js loaded; permission object: object
+--- stderr
+

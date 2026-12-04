@@ -1,0 +1,13 @@
+# blue size 8: denied by the webhook; blue size 3: allowed
+$ kubectl apply -f manifests/42-widget-blue8.yaml
+Error from server: error when creating "manifests/42-widget-blue8.yaml": admission webhook "widgets.lab.example.com" denied the request: blue widgets are limited to size 5
+exit=1
+$ kubectl apply -f manifests/43-widget-blue3.yaml
+widget.lab.example.com/blue3 created
+exit=0
+$ sh -c kubectl logs deploy/widget-webhook -n ext-system | tail -5
+2026/12/03 21:37:40 webhook: listening on :8443
+2026/12/03 21:37:43 webhook: CREATE Widget demo/blue8 allowed=false
+2026/12/03 21:37:43 webhook: CREATE Widget demo/blue3 allowed=true
+2026/12/03 21:37:43 webhook: CREATE ConfigMap demo/widget-blue3 allowed=true
+exit=0

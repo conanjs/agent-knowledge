@@ -4,7 +4,7 @@ type: how-to
 topic: java
 status: verified
 applies-to: ["Eclipse Temurin 21.0.13.1+2 and 25.0.5.1+2: Windows x64 zips on Windows 11 x64 native (Smart App Control off), and eclipse-temurin:21 and :25 images pinned by digest on Docker Desktop 29.9.2 (linux/amd64, cgroup v2)", "pgJDBC 42.7.8, PostgreSQL 18.7", "JDK 25 Migration Guide, JDK 22 to 25 release notes and JEPs; the JDK 27 rename in JEP 483 noted"]
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 last-verified: 2026-12-03
 derived-from: [java/upgrading-21-to-25.md]
 tags: [jdk-25, upgrade, migration, checklist, lts, jdeprscan, jdeps, aot-cache, cds, jlink, annotation-processing]
@@ -76,8 +76,9 @@ tags: [jdk-25, upgrade, migration, checklist, lts, jdeprscan, jdeps, aot-cache, 
    - Train the AOT cache on JDK 25 with the jar class path the service starts with, then start with it:
      ```sh
      "<temurin-25>/bin/java" -XX:AOTCacheOutput=app.aot -cp app.jar <main-class> <training-args>
-     "<temurin-25>/bin/java" -XX:AOTCache=app.aot -XX:AOTMode=on -cp app.jar <main-class>
+     "<temurin-25>/bin/java" -XX:AOTCache=app.aot -cp app.jar <main-class>
      ```
+     Leave `-XX:AOTMode` at its default `auto` in production: a cache that cannot load is then skipped, while `on` makes the JVM exit and is meant as a fail-fast check ✅[^javaman25]; use `on` only in the Verify step below. Corrected on 2026-12-04: the start command read `-XX:AOTCache=app.aot -XX:AOTMode=on -cp app.jar <main-class>`.
      The first command runs the program, then a child JVM that assembles the cache; JEP 514 says this one-step form needs about twice the training heap. ✅[^win25][^jep514] JEP 483 requires a class path of jar files only, identical to the training run or extended at the end, and does not support ZGC yet. ✅[^jep483]
    - In a Dockerfile, run `jlink` before any step that edits `conf/security/java.security`, or pass that setting at run time: Temurin 25's `jlink` refuses to run after the file was edited, and cannot build an image that contains `jdk.jlink`. ✅[^win25][^lin25][^jep493]
 
@@ -108,13 +109,13 @@ tags: [jdk-25, upgrade, migration, checklist, lts, jdeprscan, jdeps, aot-cache, 
 | `UnsupportedClassVersionError: … (class file version 65.65535) was compiled with preview features that are unsupported` | JDK 21 preview class files ✅[^xwin][^xlin][^jep12] | Rewrite the code without preview features (step 6) |
 | `[warning][cds] The shared archive file version 0x12 does not match the required version 0x13.`, or with `-Xshare:on` exit 1 and `Failed to initialize dynamic archive` | A CDS archive that JDK 21 wrote ✅[^xwin][^xlin] | Recreate it with JDK 25 in the image build |
 | `shared class paths mismatch` and `Unable to use AOT cache.`, exit 1 | `-XX:AOTMode=on` with a class path other than the training one, such as a directory instead of the jar ✅[^win25][^lin25] | Start with the jar class path used in training (step 6) |
-| `[error][aot] … Loading static archive failed.`, then the JVM starts anyway | `-XX:AOTCache` names a missing or mismatched cache, and `-XX:AOTMode=on` is not set ✅[^win25] | Point it at a cache trained on JDK 25 with the same class path (step 6); add `-XX:AOTMode=on` if starting without the cache must fail |
+| `[error][aot] … Loading static archive failed.`, then the JVM starts anyway | `-XX:AOTCache` names a missing or mismatched cache, and `-XX:AOTMode=on` is not set ✅[^win25] | Point it at a cache trained on JDK 25 with the same class path (step 6); add `-XX:AOTMode=on` only where starting without the cache must fail, such as a start-up check in CI (continuous integration); the `java` manual calls it a fail-fast debugging aid and recommends `auto` for production ✅[^javaman25] |
 | `jlink`: `Error: This JDK does not contain packaged modules and cannot be used to create another image with the jdk.jlink module` | Temurin 25 has no `jmods` folder ✅[^win25][^lin25][^jep493] | Build images without `jdk.jlink` |
 | `jlink`: `Error: /opt/java/openjdk/conf/security/java.security has been modified`, exit 1 | `java.security` was edited before `jlink` ran ✅[^lin25][^jep493] | Run `jlink` first, or pass the setting at run time |
 | Code that an annotation processor generates is missing after the build switch, with no error | Since JDK 23, `javac` does not run processors found only on the class path ✅[^win25][^rn23] | `-proc:full` or a processor path (step 7) |
 | On 21.0.13.1: `java.time.zone.ZoneRulesException: Unknown time-zone ID: America/Honolulu`, exit 1 | `-Dsun.timezone.ids.oldmapping=true` with `HST` ✅[^win21][^lin21][^tz21] | Remove the property; JDK 25 ignores it ✅[^win25][^rn24] |
 | `jstat -gc` shows Eden usage `0.0` with the Serial or Parallel collector | Since JDK 25 those PerfData counters update only after a collection ✅[^rn25] | Read the values from JFR or JMX ✅[^rn25] |
-| `-Djdk.tracePinnedThreads` prints nothing | JEP 491 removed the property; `synchronized` no longer pins, and the lab recorded zero `jdk.VirtualThreadPinned` events on 25 ✅[^win25][^jep491] | Remove the property; JEP 491 names the cases that still pin: blocking while a class is loaded or initialized, and native frames on the stack ✅[^jep491] |
+| `-Djdk.tracePinnedThreads` prints nothing | JEP 491 removed the property; `synchronized` no longer pins, and the lab recorded zero `jdk.VirtualThreadPinned` events on 25 ✅[^win25][^jep491] | Remove the property; JEP 491 names the cases that still pin: blocking while a class is loaded or initialized, and native frames on the stack ✅[^jep491]. To see those on 25, record JFR and read `jdk.VirtualThreadPinned`: a class-initializer case gave one event with `pinnedReason = "VM call to Pinning$SlowInit.<clinit> on stack"` ✅[^pinlab] |
 
 ## Rollback
 Going back to JDK 21 after a partial move:
@@ -130,7 +131,7 @@ Going back to JDK 21 after a partial move:
 - Rebuild CDS archives and AOT caches in the image build, with the JDK and the class path that the service runs with. [rule-candidate]
 
 ## Verification status
-- Verified: 61 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 64 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - [Removed APIs](https://docs.oracle.com/en/java/javase/25/migrate/removed-apis.html) — Oracle, JDK 25 Migration Guide. Backs: Troubleshooting, `Thread.countStackFrames` removed in 22; `Thread.suspend`/`resume` and `ThreadGroup.stop`/`resume`/`suspend` removed in 23. [^mig-removed]
@@ -140,6 +141,7 @@ Going back to JDK 21 after a partial move:
 - [JDK 25 Release Notes](https://www.oracle.com/java/technologies/javase/25-relnote-issues.html) — Oracle, 2025. Backs: Step 5 and Troubleshooting, JDK-8319447 `CompletableFuture` and the common pool, JDK-8241678 PerfData counters and JFR or JMX instead. [^rn25]
 - [JEP 12: Preview Features](https://openjdk.org/jeps/12) — OpenJDK. Backs: Goal & prerequisites and Troubleshooting, a preview class file has minor version 65535 and belongs to one release. [^jep12]
 - [JEP 465: String Templates](https://openjdk.org/jeps/465) — OpenJDK. Backs: Step 6, withdrawn and removed from JDK 23. [^jep465]
+- [The java Command, JDK 25](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html) — Oracle, retrieved 2026-12-04. Backs: Step 6 and Troubleshooting, `AOTMode=auto` for production, `on` a fail-fast debugging aid. [^javaman25]
 - [JEP 483: Ahead-of-Time Class Loading & Linking](https://openjdk.org/jeps/483) — OpenJDK, JDK 24. Backs: Step 6, jar-only and consistent class paths, no ZGC. [^jep483]
 - [JEP 486: Permanently Disable the Security Manager](https://openjdk.org/jeps/486) — OpenJDK, JDK 24. Backs: Goal & prerequisites (release 24); Troubleshooting, the start-up error, no warning mode, no in-JDK sandbox replacement, `getSubject`. [^jep486]
 - [JEP 487: Scoped Values (Fourth Preview)](https://openjdk.org/jeps/487) — OpenJDK, JDK 24. Backs: Step 6, `callWhere` and `runWhere` removed. [^jep487]
@@ -148,6 +150,7 @@ Going back to JDK 21 after a partial move:
 - [JEP 514: Ahead-of-Time Command-Line Ergonomics](https://openjdk.org/jeps/514) — OpenJDK, JDK 25. Backs: Step 6, one-step `-XX:AOTCacheOutput` and the child JVM's heap. [^jep514]
 - [TimeZone.java at jdk-25+36](https://raw.githubusercontent.com/openjdk/jdk/jdk-25%2B36/src/java.base/share/classes/java/util/TimeZone.java) — OpenJDK, JDK 25 GA source. Backs: Step 4, the three-letter warning on every call. [^tz25]
 - [TimeZone.java at jdk-21+35](https://raw.githubusercontent.com/openjdk/jdk/jdk-21%2B35/src/java.base/share/classes/java/util/TimeZone.java) — OpenJDK, JDK 21 GA source. Backs: Troubleshooting, the old mapping of `HST` to `America/Honolulu`. [^tz21]
+- [Pinning detection lab](../../research/java/vthread-pinning-2026-12-04/README.md), 2026-12-04 — `eclipse-temurin:25-jdk@sha256:eb239215d8ac266fa3bee3a79b24274dcfb53ce7e762d24d2147685435b1aaec` (Temurin 25.0.5.1+2), Docker Desktop 29.9.2 linux/amd64: a virtual thread blocked 200 ms inside a class initializer; `jfr print --events jdk.VirtualThreadPinned` showed one event with that `pinnedReason` (`out/jdk25-jfr-clinit.txt` lines 11 and 17). Backs: Troubleshooting, the JFR route on 25. [^pinlab]
 - [UpgradeLab.java and the runners](../../research/java/upgrade-21-to-25/run.sh) — `research/java/upgrade-21-to-25/`: `UpgradeLab.java`, `run.sh` (one file per check, each command echoed as `$ …` with its output and `exit=<code>`), `container.sh`, `cross.sh`, `container-cross.sh`, `fixtures-jdbc.sh`, `fixtures-jdbc-native.ps1`; outputs under `out/`; 2026-12-03. Backs: Verify, re-running the lab. [^lab]
 - [out/win-21/](../../research/java/upgrade-21-to-25/out/win-21/00-env.txt) — Windows 11 x64 native (Smart App Control off), Temurin 21.0.13.1+2 Windows x64 zip, `run.sh` under Git Bash (Git for Windows 2.56.0), 2026-12-03 03:13–03:16 UTC. Backs: every JDK 21 result on Windows. [^win21]
 - [out/win-25/](../../research/java/upgrade-21-to-25/out/win-25/00-env.txt) — the same machine and script, Temurin 25.0.5.1+2 Windows x64 zip, 03:16–03:18 UTC. Backs: every JDK 25 result on Windows. [^win25]

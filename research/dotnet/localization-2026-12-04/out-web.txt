@@ -1,0 +1,15 @@
+mode=web runtime=10.0.12 os=Microsoft Windows 10.0.26300
+no hints                                         -> culture=en-US ui=en-US provider=(default) greeting=Hello  Content-Language=en-US
+query culture=fr                                 -> culture=fr ui=fr provider=QueryStringRequestCultureProvider greeting=Bonjour  Content-Language=fr
+query ui-culture=fr only                         -> culture=fr ui=fr provider=QueryStringRequestCultureProvider greeting=Bonjour  Content-Language=fr
+query culture=en-US&ui-culture=fr                -> culture=en-US ui=fr provider=QueryStringRequestCultureProvider greeting=Bonjour  Content-Language=fr
+query culture=de (unsupported)                   -> culture=en-US ui=en-US provider=(default) greeting=Hello  Content-Language=en-US
+query culture=fr-CA (child of supported fr)      -> culture=fr ui=fr provider=QueryStringRequestCultureProvider greeting=Bonjour  Content-Language=fr
+Accept-Language fr-CA,fr;q=0.9                   -> culture=fr ui=fr provider=AcceptLanguageHeaderRequestCultureProvider greeting=Bonjour  Content-Language=fr
+Accept-Language de-DE,es;q=0.9,fr;q=0.8          -> culture=fr ui=fr provider=AcceptLanguageHeaderRequestCultureProvider greeting=Bonjour  Content-Language=fr
+Accept-Language de,es,it,fr (fr is 4th)          -> culture=en-US ui=en-US provider=(default) greeting=Hello  Content-Language=en-US
+cookie c=fr|uic=fr                               -> culture=fr ui=fr provider=CookieRequestCultureProvider greeting=Bonjour  Content-Language=fr
+cookie c=fr|uic=fr + query culture=en-US         -> culture=en-US ui=en-US provider=QueryStringRequestCultureProvider greeting=Hello  Content-Language=en-US
+cookie c=fr|uic=fr + Accept-Language en-US       -> culture=fr ui=fr provider=CookieRequestCultureProvider greeting=Bonjour  Content-Language=fr
+cookie name: .AspNetCore.Culture; MakeCookieValue(fr, en-US) = c=fr|uic=en-US
+options from DI (not the ones passed to UseRequestLocalization): providers=QueryStringRequestCultureProvider,CookieRequestCultureProvider,AcceptLanguageHeaderRequestCultureProvider FallBackToParentCultures=True FallBackToParentUICultures=True MaximumAcceptLanguageHeaderValuesToTry=3

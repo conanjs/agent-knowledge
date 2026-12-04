@@ -1,0 +1,32 @@
+### java -XX:StartFlightRecording:filename=/out/jdk25-jfr-native.jfr,settings=default --enable-native-access=ALL-UNNAMED -cp classes NativePin
+[0.395s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[0.395s][info][jfr,startup] 
+[0.395s][info][jfr,startup] Use jcmd 520 JFR.dump name=1 to copy recording data to file.
+java.version=25.0.5.1 jdk.tracePinnedThreads=null case=native
+sorted: 1,2,3
+case native finished
+exit 0
+### jfr summary (VirtualThreadPinned line)
+ Event Type                              Count  Size (bytes) 
+ jdk.VirtualThreadPinned                     1            61
+### jfr print --stack-depth 12 --events jdk.VirtualThreadPinned
+jdk.VirtualThreadPinned {
+  startTime = 00:53:59.328 (2026-12-04)
+  duration = 200 ms
+  blockingOperation = "LockSupport.park"
+  pinnedReason = "Native or VM frame on stack"
+  carrierThread = "ForkJoinPool-1-worker-1" (javaThreadId = 31)
+  eventThread = "vt-native" (javaThreadId = 30, virtual)
+  stackTrace = [
+    java.lang.VirtualThread.parkOnCarrierThread(boolean, long) line: 833
+    java.lang.VirtualThread.parkNanos(long) line: 801
+    java.lang.VirtualThread.sleepNanos(long) line: 983
+    java.lang.Thread.sleepNanos(long) line: 507
+    java.lang.Thread.sleep(Duration) line: 601
+    NativePin.compare(MemorySegment, MemorySegment) line: 17
+    NativePin.lambda$main$0() line: 37
+    java.lang.VirtualThread.run(Runnable) line: 460
+    jdk.internal.vm.Continuation.enterSpecial(Continuation, boolean, boolean)
+  ]
+}
+

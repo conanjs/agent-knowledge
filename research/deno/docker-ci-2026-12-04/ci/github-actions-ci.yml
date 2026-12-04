@@ -1,0 +1,25 @@
+# Example GitHub Actions workflow (NOT RUN). Checked against
+# docs.deno.com/runtime/reference/continuous_integration/ and /reference/cli/ci/.
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.8
+          cache: true            # caches DENO_DIR, keyed by job id, OS/arch and hashFiles('**/deno.lock')
+      - run: deno ci             # frozen install from deno.lock (2.8+)
+      - run: deno fmt --check
+      - run: deno lint
+      - run: deno test --allow-net --coverage=cov/
+      - run: deno coverage --lcov cov/ > cov.lcov
+      - run: deno audit          # needs registry access
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f Dockerfile.alpine -t app:ci .

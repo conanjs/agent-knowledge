@@ -1,0 +1,63 @@
+mode=console runtime=10.0.12 os=Microsoft Windows 10.0.26300
+== 1. lookup per UI culture (CurrentCulture = UI culture)
+[en-US] parent=en
+   Greeting    "Hello" notFound=False searched=LocLab.Resources.Messages
+   OnlyNeutral "neutral only" notFound=False searched=LocLab.Resources.Messages
+   Missing     "Missing" notFound=True searched=LocLab.Resources.Messages
+   Price       "Total: $1,234.50"
+[fr] parent=
+   Greeting    "Bonjour" notFound=False searched=LocLab.Resources.Messages
+   OnlyNeutral "neutral only" notFound=False searched=LocLab.Resources.Messages
+   Missing     "Missing" notFound=True searched=LocLab.Resources.Messages
+   Price       "Total : 1 234,50 ¤"
+[fr-FR] parent=fr
+   Greeting    "Bonjour" notFound=False searched=LocLab.Resources.Messages
+   OnlyNeutral "neutral only" notFound=False searched=LocLab.Resources.Messages
+   Missing     "Missing" notFound=True searched=LocLab.Resources.Messages
+   Price       "Total : 1 234,50 €"
+[fr-CA] parent=fr
+   Greeting    "Allo" notFound=False searched=LocLab.Resources.Messages
+   OnlyNeutral "neutral only" notFound=False searched=LocLab.Resources.Messages
+   Missing     "Missing" notFound=True searched=LocLab.Resources.Messages
+   Price       "Total : 1 234,50 $"
+[fr-BE] parent=fr
+   Greeting    "Bonjour" notFound=False searched=LocLab.Resources.Messages
+   OnlyNeutral "neutral only" notFound=False searched=LocLab.Resources.Messages
+   Missing     "Missing" notFound=True searched=LocLab.Resources.Messages
+   Price       "Total : 1 234,50 €"
+[de-DE] parent=de
+   Greeting    "Hello" notFound=False searched=LocLab.Resources.Messages
+   OnlyNeutral "neutral only" notFound=False searched=LocLab.Resources.Messages
+   Missing     "Missing" notFound=True searched=LocLab.Resources.Messages
+   Price       "Total: 1.234,50 €"
+[invariant] parent=
+   Greeting    "Hello" notFound=False searched=LocLab.Resources.Messages
+   OnlyNeutral "neutral only" notFound=False searched=LocLab.Resources.Messages
+   Missing     "Missing" notFound=True searched=LocLab.Resources.Messages
+   Price       "Total: ¤1,234.50"
+== 2. split cultures: text from CurrentUICulture, formatting from CurrentCulture
+   UI=fr Culture=en-US Price "Total : $1,234.50" Hello "Bonjour, Ana !"
+   UI=en-US Culture=fr-FR Price "Total: 1 234,50 €"
+   UI=fr-CA Culture=fr-CA Price "Total : 1 234,50 $" (template from fr, number and currency from fr-CA)
+   missing key used as format: "No 42 here" notFound=True searched=LocLab.Resources.Messages
+== 3. GetAllStrings under fr-CA
+   includeParentCultures=true : Greeting=Allo, Hello=Bonjour, {0} !, Price=Total : {0:C}, OnlyNeutral=neutral only
+   includeParentCultures=false: Greeting=Allo
+== 4. shared-resource class in namespace LocLab.Resources with ResourcesPath=Resources
+   IStringLocalizer<LocLab.Resources.Shared>[Key] "Key" notFound=True searched=LocLab.Resources.Resources.Shared
+   factory.Create("Shared", "LocLab")[Key] "shared value" notFound=False searched=LocLab.Resources.Shared
+   GetAllStrings(true) on the wrong base name: MissingManifestResourceException: No manifests exist for the current culture.
+== 5. ResourceManager directly
+   main assembly manifest resources: LocLab.Resources.Messages.resources, LocLab.Resources.Shared.resources
+   GetString(Greeting, fr-CA) = Allo; GetString(Price, fr-CA) = Total : {0:C}
+   GetString(Greeting, fr-FR) = Bonjour; GetString(Price, fr-FR) = Total : {0:C}
+   GetString(Greeting, de-DE) = Hello; GetString(Price, de-DE) = Total: {0:C}
+   GetString(Missing) is null: True
+   wrong base name: MissingManifestResourceException
+   satellite fr: LocLab.resources, culture=fr, file=fr\LocLab.resources.dll, resources=LocLab.Resources.Messages.fr.resources, types=0
+   satellite fr-CA: LocLab.resources, culture=fr-CA, file=fr-CA\LocLab.resources.dll, resources=LocLab.Resources.Messages.fr-CA.resources, types=0
+   satellite de: FileNotFoundException
+   NeutralResourcesLanguageAttribute: (none)
+== 6. culture flows into async work
+   set fr-CA before Task.Run; inside the task: fr-CA/fr-CA
+   new Thread started after setting fr-CA: fr-CA/fr-CA

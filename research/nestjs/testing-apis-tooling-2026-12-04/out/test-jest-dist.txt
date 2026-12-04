@@ -1,0 +1,29 @@
+# 2026-12-03T22:15:44Z node image node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c
+## npx jest --ci --rootDir dist --testMatch **/tests/*.spec.js
+FAIL dist/tests/cats.spec.js
+  ● Test suite failed to run
+
+    Must use import to load ES Module: /lab/node_modules/@nestjs/testing/index.js
+
+    The file contains ESM syntax (import/export) that could not be executed as CommonJS. Either:
+      - Configure a transform (e.g. babel-jest) that compiles this file to CommonJS (see https://jestjs.io/docs/code-transformation)
+      - If the file is in "node_modules", allow it to be transformed by adjusting "transformIgnorePatterns" (see https://jestjs.io/docs/configuration#transformignorepatterns-arraystring)
+      - Use Node v24.9+ where Jest supports require(esm) natively (see https://jestjs.io/docs/ecmascript-modules#require-of-esm)
+
+       6 | // Runs unchanged under Jest (compiled JS in dist/) and Vitest (dist/ JS, or src/ TS directly) with globals on.
+       7 | const supertest_1 = __importDefault(require("supertest"));
+    >  8 | const testing_1 = require("@nestjs/testing");
+         |                   ^
+       9 | const cats_js_1 = require("../cats.js");
+      10 | describe('NestJS testing utilities', () => {
+      11 |     it('A: real module, controller resolved by constructor type', async () => {
+
+      at createRequireEsmError (../node_modules/jest-runtime/build/index.js:452:17)
+      at Object.require (tests/cats.spec.js:8:19)
+
+Test Suites: 1 failed, 1 total
+Tests:       0 total
+Snapshots:   0 total
+Time:        5.811 s
+Ran all test suites.
+exit=1

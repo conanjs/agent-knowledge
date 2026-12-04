@@ -1,0 +1,11 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-03T21:32:05Z | docker run -e PORT=8080 -e DB_URL=https://db.example.test -e EXTRA=kept node dist/config.js valid
+# probe config valid | node v24.22.1 | @nestjs/config 12.1.1 | zod 4.6.7
+process.env: PORT=8080 DB_URL=https://db.example.test NODE_ENV=undefined EXTRA=kept
+
+## case: Zod validationSchema, valid environment
+get('PORT') = 8080 (number)
+get('NODE_ENV') = "development" (string)
+get('DB_URL') = "https://db.example.test" (string)
+get('EXTRA') = "kept" (string)
+process.env.PORT after validation = "8080" (string)
+exit=0

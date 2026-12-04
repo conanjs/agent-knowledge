@@ -1,0 +1,12 @@
+# LimitRange in namespace lr
+$ kubectl apply -f manifests/20-limitrange.yaml
+limitrange/container-defaults created
+exit=0
+$ kubectl describe limitrange container-defaults -n lr
+Name:       container-defaults
+Namespace:  lr
+Type        Resource  Min  Max    Default Request  Default Limit  Max Limit/Request Ratio
+----        --------  ---  ---    ---------------  -------------  -----------------------
+Container   cpu       -    1      100m             500m           -
+Container   memory    -    512Mi  64Mi             256Mi          -
+exit=0

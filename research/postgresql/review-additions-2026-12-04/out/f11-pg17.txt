@@ -1,0 +1,118 @@
+-- F11 (pg-ops): UPDATE/DELETE on a published table without a replica identity, and the fixes
+\set VERBOSITY verbose
+SELECT version();
+                                                       version                                                        
+----------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+SHOW wal_level;
+ wal_level 
+-----------
+ replica
+(1 row)
+
+CREATE TABLE noid (a int, b text);
+CREATE TABLE
+CREATE TABLE pk_t (id int PRIMARY KEY, b text);
+CREATE TABLE
+CREATE TABLE ins_only (a int, b text);
+CREATE TABLE
+CREATE TABLE unpublished (a int, b text);
+CREATE TABLE
+INSERT INTO noid VALUES (1, 'x'), (2, 'y');
+INSERT 0 2
+INSERT INTO pk_t VALUES (1, 'x'), (2, 'y');
+INSERT 0 2
+INSERT INTO ins_only VALUES (1, 'x');
+INSERT 0 1
+INSERT INTO unpublished VALUES (1, 'x');
+INSERT 0 1
+CREATE PUBLICATION p_all FOR TABLE noid, pk_t;
+psql:/lab/f11-replica-identity.sql:13: WARNING:  55000: "wal_level" is insufficient to publish logical changes
+HINT:  Set "wal_level" to "logical" before creating subscriptions.
+LOCATION:  CreatePublication, publicationcmds.c:864
+CREATE PUBLICATION
+CREATE PUBLICATION p_ins FOR TABLE ins_only WITH (publish = 'insert');
+psql:/lab/f11-replica-identity.sql:14: WARNING:  55000: "wal_level" is insufficient to publish logical changes
+HINT:  Set "wal_level" to "logical" before creating subscriptions.
+LOCATION:  CreatePublication, publicationcmds.c:864
+CREATE PUBLICATION
+SELECT relname, relreplident FROM pg_class WHERE relname IN ('noid', 'pk_t', 'ins_only', 'unpublished') ORDER BY relname;
+   relname   | relreplident 
+-------------+--------------
+ ins_only    | d
+ noid        | d
+ pk_t        | d
+ unpublished | d
+(4 rows)
+
+\echo '== F11.1 no primary key, default replica identity, publication publishes everything'
+== F11.1 no primary key, default replica identity, publication publishes everything
+INSERT INTO noid VALUES (3, 'z');
+INSERT 0 1
+UPDATE noid SET b = 'x2' WHERE a = 1;
+psql:/lab/f11-replica-identity.sql:19: ERROR:  55000: cannot update table "noid" because it does not have a replica identity and publishes updates
+HINT:  To enable updating the table, set REPLICA IDENTITY using ALTER TABLE.
+LOCATION:  CheckCmdReplicaIdentity, execReplication.c:745
+DELETE FROM noid WHERE a = 2;
+psql:/lab/f11-replica-identity.sql:20: ERROR:  55000: cannot delete from table "noid" because it does not have a replica identity and publishes deletes
+HINT:  To enable deleting from the table, set REPLICA IDENTITY using ALTER TABLE.
+LOCATION:  CheckCmdReplicaIdentity, execReplication.c:751
+\echo '== F11.2 the same statements on a table with a primary key'
+== F11.2 the same statements on a table with a primary key
+UPDATE pk_t SET b = 'x2' WHERE id = 1;
+UPDATE 1
+DELETE FROM pk_t WHERE id = 2;
+DELETE 1
+\echo '== F11.3 no primary key, but the publication publishes inserts only'
+== F11.3 no primary key, but the publication publishes inserts only
+UPDATE ins_only SET b = 'x2' WHERE a = 1;
+UPDATE 1
+DELETE FROM ins_only WHERE a = 1;
+DELETE 1
+\echo '== F11.4 no primary key, in no publication'
+== F11.4 no primary key, in no publication
+UPDATE unpublished SET b = 'x2' WHERE a = 1;
+UPDATE 1
+\echo '== F11.5 REPLICA IDENTITY FULL'
+== F11.5 REPLICA IDENTITY FULL
+ALTER TABLE noid REPLICA IDENTITY FULL;
+ALTER TABLE
+SELECT relname, relreplident FROM pg_class WHERE relname = 'noid';
+ relname | relreplident 
+---------+--------------
+ noid    | f
+(1 row)
+
+UPDATE noid SET b = 'x2' WHERE a = 1;
+UPDATE 1
+DELETE FROM noid WHERE a = 2;
+DELETE 1
+\echo '== F11.6 REPLICA IDENTITY USING INDEX needs a unique index on NOT NULL columns'
+== F11.6 REPLICA IDENTITY USING INDEX needs a unique index on NOT NULL columns
+CREATE TABLE ui (a int, b text);
+CREATE TABLE
+CREATE UNIQUE INDEX ui_a ON ui (a);
+CREATE INDEX
+ALTER TABLE ui REPLICA IDENTITY USING INDEX ui_a;
+psql:/lab/f11-replica-identity.sql:42: ERROR:  42809: index "ui_a" cannot be used as replica identity because column "a" is nullable
+LOCATION:  ATExecReplicaIdentity, tablecmds.c:17560
+ALTER TABLE ui ALTER COLUMN a SET NOT NULL;
+ALTER TABLE
+ALTER TABLE ui REPLICA IDENTITY USING INDEX ui_a;
+ALTER TABLE
+ALTER PUBLICATION p_all ADD TABLE ui;
+ALTER PUBLICATION
+INSERT INTO ui VALUES (1, 'x');
+INSERT 0 1
+UPDATE ui SET b = 'x2' WHERE a = 1;
+UPDATE 1
+\echo '== F11.7 REPLICA IDENTITY NOTHING'
+== F11.7 REPLICA IDENTITY NOTHING
+ALTER TABLE pk_t REPLICA IDENTITY NOTHING;
+ALTER TABLE
+UPDATE pk_t SET b = 'x3' WHERE id = 1;
+psql:/lab/f11-replica-identity.sql:51: ERROR:  55000: cannot update table "pk_t" because it does not have a replica identity and publishes updates
+HINT:  To enable updating the table, set REPLICA IDENTITY using ALTER TABLE.
+LOCATION:  CheckCmdReplicaIdentity, execReplication.c:745

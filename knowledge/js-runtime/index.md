@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: js-runtime
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 ---
 
 # JavaScript runtime internals
@@ -35,6 +35,12 @@ JavaScript runtime internals covers engine and Node.js behaviors that affect cor
 | [eslint-custom-rules.md](eslint-custom-rules.md) | reference | Writing an ESLint rule and plugin, testing it with `RuleTester`, typed rules (typescript-eslint 8.73 needs TypeScript below 6.1), and the existing rules that already cover common checks | verified |
 | [url-parser-differential-node-git.md](url-parser-differential-node-git.md) | reference | Node `URL` reads `\` as `/` and drops tabs and newlines, git does not: check the exact string (measured) | verified |
 | [hash-input-and-realpath-case.md](hash-input-and-realpath-case.md) | reference | Lone surrogates hash the same through createHash, and realpathSync keeps typed case while .native returns disk case (measured) | verified |
+| [node-permission-model-deep-dive.md](node-permission-model-deep-dive.md) | deep-dive | The Node.js permission model on 24.22.1, measured on Windows and Linux: scopes and flag versions, enforce and audit mode, `has()` and `drop()`, inheritance to children and workers, every escape hatch (workers, links, fds, `--env-file`, `node:sqlite`, `_debugProcess`, no network scope), `npx`, and the 25–26 changes from the docs | verified |
+| [node-permission-model.md](node-permission-model.md) | concept | `--permission` is a seat belt, not a sandbox: what it denies, how audit mode works, and the measured leaks on 24.22.1 (a granted worker reads anything, `--permission` plus `--permission-audit` enforces nothing) | verified |
+| [require-esm-and-cjs-interop-deep-dive.md](require-esm-and-cjs-interop-deep-dive.md) | deep-dive | require(esm) on Node.js 24.22.1, measured on Windows and Linux: which files load as ESM, the namespace and `__esModule`, the `'module.exports'` export, top-level `await` and cycle errors, `import` of CommonJS, the dual package hazard against ESM-only, the switches, and the version history from the docs | verified |
+| [require-esm-and-cjs-interop.md](require-esm-and-cjs-interop.md) | concept | How `require()` loads ES modules since 20.19 / 22.12: what it returns, why top-level `await` anywhere breaks it, and why an ESM-only package avoids the dual package hazard (measured on 24.22.1) | verified |
+| [node-diagnostics-channel-and-reports-deep-dive.md](node-diagnostics-channel-and-reports-deep-dive.md) | deep-dive | `diagnostics_channel`, `TracingChannel` and diagnostic reports on Node.js 24.22.1, measured on Windows, Linux and a 128 MiB container: delivery rules, trace event order, late subscribers, the HTTP, `fetch` (undici), child-process, worker and module channels, report triggers and fields, and why a container OOM leaves no report | verified |
+| [node-diagnostics-channel-and-reports.md](node-diagnostics-channel-and-reports.md) | how-to | Trace one request with the built-in channels and a `TracingChannel`, carry a request ID, and capture crash and OOM reports, also inside a memory-limited container | verified |
 | [Node.js / nvm / corepack / pnpm / yarn Architecture](../nodejs/node-nvm-corepack-pnpm-yarn-architecture.md) | legacy | Windows Node.js toolchain dispatch and Corepack behavior | — |
 
 ## Subtopics

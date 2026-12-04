@@ -4,140 +4,403 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
-### T-147 Go KB: coverage for integration tests (build -cover, GOCOVERDIR, covdata)
-- status: dropped
+### T-199 PR #61: run the review-knowledge-doc skill over its 168 changed docs
+- status: done
+- next: After the T-65 2 GiB run: split the 168 knowledge files changed in kb/docs-2026-12-04 vs kb/windows-round-2026-12-03 (125 new, 16,328 lines added) by topic across a few review agents; each runs the skill steps 1-5 (read every file in full, checks a-j, fix without erasing), then one validate-docs-urls run over the branch; needs V's go-ahead
+- from: 2026-12-04
+- closed: 2026-12-04 · All 166 PR #61 knowledge files reviewed with review-knowledge-doc by 7 topic agents (merges of kb/rev-a..g) plus the GC docs (62b05fd); validate-docs-urls run once: 1 FAIL (bun.report placeholder from PR #60), 643 URLs unchecked (HTTP 429); record in research/_audit/pr61-review-2026-12-04/; re-runs tracked as T-200
+
+### T-65 java: cover the lookup-only Java branches with labs
+- status: done
+- next: HttpClient timeouts, System.Logger/JUL and modules/jlink are lab-backed since 2026-12-04 (research/java/lookup-branches-2026-12-04/). Left: reflection limits and the G1 vs ZGC pause comparison, still lookup-only in knowledge/java/decision-map.md
+- from: 2026-12-01
+- updated: 2026-12-04
+- closed: 2026-12-04 · Reflection limits (research/java/reflection-limits-2026-12-04/, 38 cases on Temurin 25) and G1 vs ZGC pauses (research/java/gc-pauses-2026-12-04/, quiet machine, 2 CPUs, 1 GiB heap, 400 and 200 MB/s, 3 repeats each; medians re-derived from gc.log: G1 max pause 94.3/91.5 ms with evacuation failures and Full GCs in both sets, ZGC max 0.039/0.042 ms, ZGC +14.5-16.8% process CPU) now lab-backed; decision-map rows moved. Not covered: other heap sizes, more CPUs, tuned G1
+- note: 2026-12-04: 3 of 5 branches done
+
+### T-198 ORM problem classes: cite the measured SET NOT NULL lock
+- status: done
+- next: knowledge/performance/code-review/problem-classes-orm-and-migrations.md:123 says the manual does not state which lock SET NOT NULL takes when it validates a NOT VALID not-null constraint; cite research/postgresql/review-additions-2026-12-04/out/f8-pg18.txt lines 99 and 105 (AccessExclusiveLock with a full scan, PG 18.7)
+- from: 2026-12-04
+- closed: 2026-12-04 · Lookup note now cites research/postgresql/review-additions-2026-12-04/out/f8-pg18.txt lines 98-105 (AccessExclusiveLock with a full scan, PG 18.7) and links operations-and-migrations.md §3; the manual-gap sentence kept
+
+### T-97 Decide on the scope additions the 2026-12-01 doc review did not apply
+- status: done
+- next: Read the 'Not applied' lists in research/_audit/copilot-docs-review-2026-12-01/fixes/*.md (e.g. PostgreSQL 18 WITHOUT OVERLAPS, NOT NULL NOT VALID, failover slots and incremental backup, pg_upgrade statistics step, transaction_timeout not covering prepared transactions, virtual-thread pinning flags); ask V which to add, then add them with sources or a lab run and run the review-knowledge-doc skill
+- from: 2026-12-01
+- closed: 2026-12-04 · Added 2026-12-04 with labs (research/postgresql/review-additions-2026-12-04/, research/java/vthread-pinning-2026-12-04/): PG18 WITHOUT OVERLAPS (specialist-sql), NOT NULL NOT VALID and SET NOT NULL scan skip, pg_upgrade 17->18 statistics (operations-and-migrations), transaction_timeout vs PREPARE TRANSACTION (transactions deep dive), missing replica identity (replication-and-recovery), virtual-thread pinning detection JDK 21 vs 25 (synchronization-and-virtual-threads). Left out per V's 2026-12-04 choice (note only): failover slots and incremental backup, PG19 full-text/pg_trgm, pg_stat_statements plan counts, EXPLAIN IO, HOT/fillfactor, remote 2PC isolation, CIC on partitioned tables, PG19 sequence publication, key-registry design, JB-9 key id
+
+### T-140 Bun KB: S3 and Redis clients against real servers doc
+- status: done
+- priority: high
+- next: Redis part and offline S3 checks done 2026-12-04 (research/bun/s3-redis-2026-12-04/). Left: run the S3 cases (put, get, list and paging, multipart, presigned PUT) against a real S3-compatible server; minio/minio is gone from Docker Hub (404), so V picks another server image first
+- from: 2026-12-02
+- updated: 2026-12-04
+- closed: 2026-12-04 · S3 cases that need a server ran 2026-12-04 against SeaweedFS 4.56's S3 gateway with Bun 1.4.5 (research/bun/s3-redis-2026-12-04/s3-server/): reads, ranges, list paging, writer() multipart, presigned PUT via curl, s3:// fetch, regions, error codes; SeaweedFS-only behaviour labelled as such in s3-and-redis-clients.md and the deep dive. Not tried: presigned POST upload, writer() retries, stream bodies, acl/sessionToken; no AWS S3 run
+- note: 2026-12-04: S3 server cases not run
+
+### T-75 NestJS docs: testing, API styles, AI/MCP and tooling
+- status: done
 - priority: low
-- next: Write knowledge/go/tooling/integration-test-coverage.md (how-to). Gap: Today one row in go-command-and-build-reference.md mentions GOCOVERDIR. Teams that test the real binary (CLI or e2e tests) need the three-step flow: go build -cover with -coverpkg, run with GOCOVERDIR, then go tool covdata percent/textfmt/merge. They also need the trap that data is lost on unrecovered panics and fatal signals. Next: Read go.dev/doc/build-cover and go help testflag/buildflag. Lab in golang:1.27.4: build a two-package CLI with -cover and -coverpkg, run it 3 times with different flags into one GOCOVERDIR, check that one covmeta and 3 covcounters files exist, then run covdata percent, textfmt into go tool cover -func, and merge two directories. Show that a run ending in panic writes no counters, that os.Exit(1) does write them, and that GOCOVERDIR unset prints a warning. Sources opened in the 2026-12-02 topic survey: https://go.dev/doc/build-cover
+- next: Cover unit and e2e testing (Jest on Node 24.9+, Vitest), OpenAPI, GraphQL, WebSockets, the AI and MCP modules, the CLI and monorepos, devtools, deployment and serverless, and coming from other frameworks
+- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
+- updated: 2026-12-04
+- closed: 2026-12-04
+- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
+
+### T-74 NestJS docs: security, reliability and observability
+- status: done
+- priority: low
+- next: Cover authentication and authorization, helmet, CORS, CSRF, rate limiting, encryption; resilience, durable workflows, health checks (Terminus v12), @nestjs/observe and OpenTelemetry
+- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
+- updated: 2026-12-04
+- closed: 2026-12-04
+- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
+
+### T-71 NestJS docs: data integrations and caching
+- status: done
+- priority: normal
+- next: Cover the TypeORM module in depth, Prisma, Drizzle, MikroORM, Mongoose, Sequelize side by side, and @nestjs/cache-manager
+- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
+- closed: 2026-12-04
+- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
+
+### T-137 Kubernetes KB: ConfigMaps, ResourceQuota, LimitRange and PID limits doc
+- status: done
+- priority: normal
+- next: Write knowledge/kubernetes/configuration/configmaps-quotas-and-limitranges.md (reference). Gap: This is listed as a gap in the learning path, with no doc and no tracker item. The Configuration and Policies sections cover how a ConfigMap update reaches a pod (a mounted volume refreshes, an env var does not), how LimitRange defaults change QoS classes, how a quota rejects pods, and how PID limits stop fork bombs. Next: Read the kubernetes.io Configuration section (ConfigMaps) and the Policies section (Limit Ranges, Resource Quotas, Process ID Limits And Reservations). Lab: in k3s v1.33.5, update a ConfigMap and time the refresh of the mounted file against the env var. Show a LimitRange default being injected and changing the pod's QoS class, a ResourceQuota rejecting a pod, and a podPidsLimit on the kubelet stopping a fork bomb (read pids.max in the pod's cgroup). Sources opened in the 2026-12-02 topic survey: https://kubernetes.io/docs/concepts/
 - from: 2026-12-02
 - closed: 2026-12-04
-- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
 
-### T-138 Linux KB: threads, futexes and NPTL doc
-- status: dropped
-- priority: low
-- next: Write knowledge/linux/processes/threads-and-futexes.md (concept). Gap: The Linux learning path lists this as a gap, with no tracker item. Lock contention shows up as futex calls in strace and perf, and runtime docs elsewhere in the KB (Go, .NET, Python free-threading) need a kernel-level explanation of the uncontended fast path in user space against the kernel slow path. Next: Read man7 futex(7), futex(2), pthreads(7), clone(2) and set_robust_list(2). Lab: in the Linux lab VM (kernel 6.17.8, linux/lab-setup.md), compile a C program with a pthread mutex. Run strace -f -c with 1 thread and with 8 contended threads to show no futex calls without contention and FUTEX_WAIT/FUTEX_WAKE under contention, then list the threads with /proc/<pid>/task and perf trace. Sources opened in the 2026-12-02 topic survey: https://man7.org/linux/man-pages/man7/futex.7.html
+### T-136 Kubernetes KB: custom resources, operators and admission webhooks doc
+- status: done
+- priority: normal
+- next: Write knowledge/kubernetes/architecture/custom-resources-operators-and-webhooks.md (concept). Gap: The learning path lists this under 'not yet covered' and no tracker item plans it. Practitioners install operators and webhooks every day (cert-manager, the Prometheus operator), and a broken webhook can block every API write in the cluster. Next: Read the kubernetes.io pages Operator pattern, Custom Resources, Extend the API with CustomResourceDefinitions, Dynamic Admission Control and Admission Webhook Good Practices. Lab: in k3s v1.33.5, apply a CRD with OpenAPI validation and a status subresource and show that an invalid object is rejected. Run a small Kopf or kubebuilder controller that reconciles it, and register a ValidatingAdmissionPolicy (CEL) and a webhook with failurePolicy Fail, then stop the webhook pod to show that writes are blocked. Sources opened in the 2026-12-02 topic survey: https://kubernetes.io/docs/concepts/extend-kubernetes/operator/, https://kubernetes.io/docs/concepts/
 - from: 2026-12-02
 - closed: 2026-12-04
-- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
 
-### T-133 PostgreSQL KB: testing database code (pgTAP, Testcontainers, transactional rollback fixtures)
-- status: dropped
-- priority: low
-- next: Write knowledge/postgresql/testing-database-code.md (how-to). Gap: Nothing tells practitioners how to test SQL, migrations, constraints, row-level security policies or triggers against a real PostgreSQL (pgTAP: 0, Testcontainers: 0). The existing lab docs measure engine behavior; they do not show how to write application tests. This also gives the other docs a pattern for verifying their claims. Next: Read pgtap.org documentation, the Testcontainers PostgreSQL module docs and regression tests chapter 31 (index entry only; not yet opened). Lab on postgres:19.0: install pgTAP from the PGXN extension, write tests for a CHECK constraint, a row-level security policy and a trigger, and run them with pg_prove; then do the same test from Testcontainers (Java 21 or Node 22), compare per-test rollback fixtures with template-database cloning (CREATE DATABASE ... TEMPLATE) and record timings. Sources opened in the 2026-12-02 topic survey: https://www.postgresql.org/docs/current/index.html
+### T-135 gRPC KB: load balancing and name resolution on Kubernetes
+- status: done
+- priority: high
+- next: Write knowledge/grpc/operations/load-balancing-on-kubernetes.md (how-to). Gap: services-and-kube-proxy.md shows that a long-lived HTTP/2 connection sticks to one pod, but no doc gives the fix: a headless Service with the dns resolver and the round_robin policy, server MAX_CONNECTION_AGE, Gateway GRPCRoute or a proxy, and health checking. This is a common production problem. Next: Read the grpc.io guides Custom Name Resolution, Custom Load Balancing Policies, Health Checking and Keepalive (the MAX_CONNECTION_AGE part), plus the Kubernetes Service and DNS pages. Lab: in k3s v1.33.5 (kubernetes/lab-setup.md), deploy 3 replicas of a grpc-go echo server. Count requests per pod for a ClusterIP Service with pick_first, then for a headless Service with dns:/// and round_robin, then with MAX_CONNECTION_AGE=30s after scaling from 3 to 5 pods. Sources opened in the 2026-12-02 topic survey: https://grpc.io/docs/guides/, https://kubernetes.io/docs/concepts/
 - from: 2026-12-02
 - closed: 2026-12-04
-- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
 
-### T-124 Rust KB: async fn in traits, dyn compatibility and async closures doc
-- status: dropped
-- priority: low
-- next: Write knowledge/rust/async/async-traits-and-async-closures.md (concept). Gap: The Async Book itself says that some uses of async in traits are not yet well supported, and the group has no doc on async fn or return-position impl Trait in traits, the Send-bound problem, using an async trait as dyn (Box<dyn Future> or the async-trait crate), or async closures. People who design library APIs over async code meet these problems often. Next: Read the Async Book (the Development of Async Rust section and its async traits chapter), the Reference on associated functions and impl Trait in traits, and the Rust 1.75 and 1.85 release announcements (async fn in traits, async closures). Lab: rustlab:1 (Rust 1.100.0) with tokio 1.54.x. Write a trait with async fn and record the error when it is spawned on a multi-thread runtime without a Send bound. Fix it with return-type notation or an explicit -> impl Future + Send. Record the dyn-compatibility error for dyn Trait, then the workaround through the async-trait crate. Show where an AsyncFn closure compiles and an Fn() -> impl Future closure does not. Sources opened in the 2026-12-02 topic survey: https://rust-lang.github.io/async-book/
+### T-134 gRPC KB: deadlines, cancellation, retries and status codes doc
+- status: done
+- priority: high
+- next: Write knowledge/grpc/reliability/deadlines-cancellation-retries.md (concept). Gap: gRPC sets no deadline by default, and the server application must stop its own work when a call is cancelled. Deadline propagation, retry and hedging policies in service config, and the choice between status codes such as DEADLINE_EXCEEDED, CANCELLED and UNAVAILABLE decide whether a microservice chain fails fast or piles up. Apart from keepalive, the gRPC folder has no doc and no tracker item on this. Next: Read grpc.io guides Deadlines, Cancellation, Retry, Request Hedging, Service Config, Status Codes and Wait-for-Ready. Lab: a three-hop chain in Docker, written in grpc-go (current 1.7x) and Python grpcio. Set a 2 s client deadline, add a slow downstream hop, and show the remaining-time propagation in the grpc-timeout header, that the server sees CANCELLED, and a retryPolicy on UNAVAILABLE with tc netem injecting packet loss. Record the versions and the date. Sources opened in the 2026-12-02 topic survey: https://grpc.io/docs/guides/, https://grpc.io/docs/guides/deadlines/
 - from: 2026-12-02
 - closed: 2026-12-04
-- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
 
-### T-119 Java KB: startup time and footprint in containers (CDS and AOT cache)
-- status: dropped
-- priority: low
-- next: Write knowledge/java/startup-and-footprint.md (deep-dive). Gap: Container autoscaling and short-lived jobs pay JVM startup and warm-up on every launch. JDK 24 and 25 add an AOT cache (ahead-of-time cache) on top of CDS (Class Data Sharing), and JDK 25 adds compact object headers, which lowers heap footprint. Both are measurable with a lab, and neither is covered by measuring-java-work or T-65. Next: Read the JDK 25 Java Virtual Machine Guide sections on Class Data Sharing, the java launcher man page (-XX:AOTCacheOutput, -XX:AOTMode, -XX:+UseCompactObjectHeaders), and JEPs 483, 514, 515 and 519. Lab on Temurin 25 in Docker: time startup of the service-lab jar, from launch to first request, over 10 runs each with no cache, default CDS and an AOT cache. Compare heap after a fixed allocation with and without compact object headers, using 'jcmd GC.heap_info'. Report medians and spread. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/
-- from: 2026-12-02
+### T-72 NestJS docs: microservices and gRPC
+- status: done
+- priority: normal
+- next: Cover transports, ClientProxy, hybrid apps, gRPC (v12 GrpcExceptionFilter), message brokers (NATS v3, Kafka regex) and the microservice pipeline with pre-request hooks
+- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
 - closed: 2026-12-04
-- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
 
-### T-110 dotnet KB: built-in OpenAPI document generation doc
-- status: dropped
-- priority: low
-- next: Write knowledge/dotnet/app-model/openapi.md (how-to). Gap: The app-model index lists OpenAPI as not covered, and the pipeline doc already recommends TypedResults for OpenAPI metadata without showing the output. Since .NET 9, Microsoft.AspNetCore.OpenApi replaced Swashbuckle in templates. Build-time generation and transformers are concrete behavior that a lab can diff. Next: Read the OpenAPI overview, the Generate OpenAPI documents (aspnetcore-openapi) page, and the transformers and include-metadata pages for .NET 10 and 11. Lab on .NET 10: AddOpenApi and MapOpenApi with Microsoft.AspNetCore.OpenApi 10.x and Microsoft.Extensions.ApiDescription.Server (NuGet download, V's OK). Compare the documents produced for a handler returning an anonymous value, TypedResults and Results<Ok<T>, NotFound>; check the OpenAPI version emitted by .NET 10 against .NET 11 (sdk:11.0 container); generate at build time with OpenApiGenerateDocumentsOnBuild; add a document transformer; check how .NET 10 validation attributes and nullable annotations show in the schema. Sources opened in the 2026-12-02 topic survey: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/overview
-- from: 2026-12-02
+### T-70 NestJS docs: application techniques
+- status: done
+- priority: normal
+- next: Cover configuration (@nestjs/config 12 Standard Schema), logging (v12 structured params), events and CQRS, queues (@nestjs/bullmq), HTTP client, file upload and storage, mail and i18n
+- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
 - closed: 2026-12-04
-- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
 
-### T-94 dotnet KB: localization and resources doc
-- status: dropped
-- priority: low
-- next: Write an app-model doc on IStringLocalizer, resource files and satellite assemblies, with a lab run
-- from: 2026-12-01 · 2026-12-01 · learning-path not-yet-covered
+### T-69 NestJS docs: remaining fundamentals and pipeline pages
+- status: done
+- priority: normal
+- next: Cover dynamic modules, async providers, module reference and lazy loading, discovery, execution context, controllers and routing (v12 route conflicts), custom decorators, interceptors in depth and serialization
+- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
 - closed: 2026-12-04
-- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
 
 ### T-93 dotnet KB: gRPC and SignalR doc
-- status: dropped
+- status: done
 - priority: low
 - next: Write app-model docs for gRPC services and clients and for SignalR hubs, each run in the .NET 10 lab
 - from: 2026-12-01 · 2026-12-01 · learning-path not-yet-covered
+- updated: 2026-12-04
 - closed: 2026-12-04
-- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
 
-### T-87 Python KB: versions and support-status doc
-- status: dropped
+### T-133 PostgreSQL KB: testing database code (pgTAP, Testcontainers, transactional rollback fixtures)
+- status: done
 - priority: low
-- next: From the devguide versions page and PEP 602, write python/python-versions-and-support.md with a feature-by-version table checked in the lab
-- done-when: exists knowledge/python/python-versions-and-support.md
-- from: 2026-12-01
+- next: Write knowledge/postgresql/testing-database-code.md (how-to). Gap: Nothing tells practitioners how to test SQL, migrations, constraints, row-level security policies or triggers against a real PostgreSQL (pgTAP: 0, Testcontainers: 0). The existing lab docs measure engine behavior; they do not show how to write application tests. This also gives the other docs a pattern for verifying their claims. Next: Read pgtap.org documentation, the Testcontainers PostgreSQL module docs and regression tests chapter 31 (index entry only; not yet opened). Lab on postgres:19.0: install pgTAP from the PGXN extension, write tests for a CHECK constraint, a row-level security policy and a trigger, and run them with pg_prove; then do the same test from Testcontainers (Java 21 or Node 22), compare per-test rollback fixtures with template-database cloning (CREATE DATABASE ... TEMPLATE) and record timings. Sources opened in the 2026-12-02 topic survey: https://www.postgresql.org/docs/current/index.html
+- from: 2026-12-02
+- updated: 2026-12-04
 - closed: 2026-12-04
-- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
 
-### T-86 Python KB: sockets, network clients and pickle docs
-- status: dropped
-- priority: low
-- next: Write python/standard-library docs for socket/ssl/urllib clients and for pickle protocols and __reduce__, each with lab probes
-- done-when: exists knowledge/python/standard-library/sockets-and-network-clients.md
-- from: 2026-12-01
+### T-132 PostgreSQL KB: pipelining and the extended query protocol (round trips, implicit transactions, error semantics)
+- status: done
+- priority: normal
+- next: Write knowledge/postgresql/pipelining-and-round-trips.md (concept). Gap: Latency-bound applications pay one network round trip per statement. Pipeline mode (libpq 14+; also exposed by drivers such as pgx, psycopg 3 and node-postgres forks) removes those round trips, but its error semantics are subtle: a failure aborts everything up to the next sync point, and a COMMIT that was sent but whose result never arrived is not confirmed. This is not covered (pipeline: 0 mentions). Next: Read libpq 32.5 Pipeline Mode and protocol chapter 54 (extended query and Sync). Lab: psycopg 3.2 on Python with postgres:19.0, adding about 50 ms of latency with tc netem in a sidecar container; time 100 INSERTs with and without the pipeline; trigger an error mid-pipeline and record which statements committed for (a) implicit transactions per sync point, (b) one explicit BEGIN/COMMIT and (c) two explicit transactions. Sources opened in the 2026-12-02 topic survey: https://www.postgresql.org/docs/current/libpq-pipeline-mode.html
+- from: 2026-12-02
 - closed: 2026-12-04
-- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+
+### T-131 PostgreSQL KB: JSONB querying and indexing (containment, jsonpath, jsonb_ops vs jsonb_path_ops)
+- status: done
+- priority: normal
+- next: Write knowledge/postgresql/jsonb-querying-and-indexing.md (deep-dive). Gap: data-model-and-sql only introduces JSONB. Which GIN operator class serves which operator (? needs jsonb_ops; jsonb_path_ops is smaller but cannot answer key existence and indexes nothing for empty structures), when an expression index on a subtree wins, and how jsonpath @? and @@ use an index are all missing (jsonb_path: 0 mentions). Teams storing JSON documents need this to pick indexes. Next: Read sections 8.14.3 to 8.14.7 of the JSON Types page, plus 9.16 JSON Functions and the GIN built-in operator classes. Lab on postgres:19.0: load about 1 million synthetic documents; for each query shape (@>, ?, @? with a filter, @@, ->> with equality) run EXPLAIN (ANALYZE, BUFFERS) with no index, with GIN jsonb_ops, with GIN jsonb_path_ops and with a B-tree expression index, and record index sizes from pg_relation_size; also run the subscripting UPDATE edge cases (null padding, error on a scalar intermediate). Sources opened in the 2026-12-02 topic survey: https://www.postgresql.org/docs/current/datatype-json.html
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-130 PostgreSQL KB: collations, ICU and the builtin provider, version drift and index corruption
+- status: done
+- priority: high
+- next: Write knowledge/postgresql/collations-and-text-ordering.md (concept). Gap: A glibc or ICU upgrade can change sort order without warning. B-tree indexes on text then return wrong results until a REINDEX, and ALTER COLLATION REFRESH VERSION alone only hides the warning. None of this is covered (2 mentions of collation, 3 of ICU), and neither are case-insensitive nondeterministic collations or the builtin provider added in 17. Next: Read the Collation Support page (23.2) and the ALTER COLLATION and CREATE COLLATION reference pages. Lab on postgres:17 and postgres:19.0 in Docker: compare ORDER BY under C, pg_c_utf8, en-US-x-icu and a libc locale; create a nondeterministic level-2 collation and test equality, LIKE (and its support), UNIQUE constraints and the absence of deduplication; query pg_collation for collversion against pg_collation_actual_version. Simulating drift needs two images with different glibc versions (for example Debian bookworm versus trixie based images); mark it unverified if that cannot be run. Sources opened in the 2026-12-02 topic survey: https://www.postgresql.org/docs/current/collation.html
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-129 PostgreSQL KB: client authentication and TLS doc (pg_hba.conf, SCRAM, certificates, OAuth)
+- status: done
+- priority: high
+- next: Write knowledge/postgresql/client-authentication-and-tls.md (how-to). Gap: No doc covers how a connection is authenticated. pg_hba.conf, SCRAM versus md5, sslmode and certificate auth, and the OAuth method added in 18 each get 0 mentions, and operations-and-migrations covers only roles and row-level security. Application and ops engineers misconfigure these as a matter of routine: trust lines, md5 hashes left in place, sslmode=prefer allowing downgrade. Next: Read chapter 20 sections 20.1 (pg_hba.conf), 20.5 (password and SCRAM), 20.11 (certificate) and 20.14 (OAuth), plus libpq's SSL support page. Lab on the pinned postgres:19.0 image in Docker: (1) a first-match pg_hba ordering trap; (2) password_encryption md5 versus scram-sha-256, then log in after switching; (3) sslmode=prefer/require/verify-full against a self-signed certificate, recording which modes connect; (4) clientcert=verify-full; (5) pg_hba_file_rules after reload. Sources opened in the 2026-12-02 topic survey: https://www.postgresql.org/docs/current/client-authentication.html, https://www.postgresql.org/docs/current/index.html
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-147 Go KB: coverage for integration tests (build -cover, GOCOVERDIR, covdata)
+- status: done
+- priority: low
+- next: Write knowledge/go/tooling/integration-test-coverage.md (how-to). Gap: Today one row in go-command-and-build-reference.md mentions GOCOVERDIR. Teams that test the real binary (CLI or e2e tests) need the three-step flow: go build -cover with -coverpkg, run with GOCOVERDIR, then go tool covdata percent/textfmt/merge. They also need the trap that data is lost on unrecovered panics and fatal signals. Next: Read go.dev/doc/build-cover and go help testflag/buildflag. Lab in golang:1.27.4: build a two-package CLI with -cover and -coverpkg, run it 3 times with different flags into one GOCOVERDIR, check that one covmeta and 3 covcounters files exist, then run covdata percent, textfmt into go tool cover -func, and merge two directories. Show that a run ending in panic writes no counters, that os.Exit(1) does write them, and that GOCOVERDIR unset prints a warning. Sources opened in the 2026-12-02 topic survey: https://go.dev/doc/build-cover
+- from: 2026-12-02
+- updated: 2026-12-04
+- closed: 2026-12-04
+
+### T-146 Go KB: writing custom static analyzers with go/analysis
+- status: done
+- priority: normal
+- next: Write knowledge/go/tooling/custom-analyzers-with-go-analysis.md (how-to). Gap: The tooling subtopic only mentions go vet -vettool in one row. Teams that want to enforce house rules mechanically (banned calls, a required context argument) need the Analyzer/Pass/Facts model, singlechecker/multichecker, analysistest // want comments, and how vet runs an analyzer once per package with caching. This does not overlap T-82, which only checks staticcheck SA1019. Next: Read pkg.go.dev/golang.org/x/tools/go/analysis plus its singlechecker, unitchecker and analysistest subpackages, and pkg.go.dev/cmd/vet. Lab in golang:1.27.4, with the module proxy allowed to fetch a pinned golang.org/x/tools (v0.53.0 per the fetched page): write an analyzer that flags time.Sleep in non-test code, test it with analysistest, run it standalone and through go vet -vettool=$(which mychecker) ./..., and confirm that a second go vet run is served from the build cache (timings, or the -x output). Sources opened in the 2026-12-02 topic survey: https://pkg.go.dev/golang.org/x/tools/go/analysis, https://go.dev/doc/security/best-practices
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-145 Go KB: CSRF protection with http.CrossOriginProtection
+- status: done
+- priority: normal
+- next: Write knowledge/go/standard-library/csrf-and-cross-origin-protection.md (how-to). Gap: net-http.md covers timeouts and MaxBytesReader but has no CSRF guidance. Go 1.25 added http.CrossOriginProtection, which works from Sec-Fetch-Site and Origin with no tokens. Its rules are subtle (GET/HEAD/OPTIONS always allowed; requests with neither header allowed; AddTrustedOrigin; AddInsecureBypassPattern uses ServeMux precedence and matches only direct requests). Web-service authors need them spelled out. Next: Read pkg.go.dev/net/http#CrossOriginProtection, the Go 1.25 release notes and the net/http source (csrf.go). Lab in golang:1.27.4 with httptest: send POST requests with Sec-Fetch-Site same-origin, same-site, cross-site and none; with only an Origin that matches or does not match Host; and with neither header. Check that GET is allowed, that AddTrustedOrigin lets a listed origin through, that a bypass pattern does not cover a path ServeMux would redirect, and that SetDenyHandler is called. Record the status code for each case. Sources opened in the 2026-12-02 topic survey: https://pkg.go.dev/net/http#CrossOriginProtection
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-144 Go KB: FIPS 140-3 mode (GOFIPS140 and GODEBUG fips140)
+- status: done
+- priority: normal
+- next: Write knowledge/go/standard-library/fips-140-3-mode.md (reference). Gap: Teams that sell to regulated customers need to know how Go 1.24+ native FIPS mode works: the GOFIPS140 build values (off, latest, v1.0.0, v1.26.0, inprocess/certified), GODEBUG fips140=on/only, the self-tests at init, pairwise tests up to 2x slower on key generation, the DRBG in crypto/rand, the 32 MiB CPU-jitter entropy buffer in v1.26.0, the unsupported platforms and the BoringCrypto incompatibility. No doc covers any of it. Next: Read go.dev/doc/security/fips140 and pkg.go.dev/crypto/fips140. Lab: golang:1.27.4 for v1.0.0, plus 1.27.5 or later, because the page says module v1.26.0 needs Go 1.27.5+. Build with GOFIPS140=v1.0.0 and print fips140.Enabled() and fips140.Version(). Run with GODEBUG=fips140=only and record which calls fail or panic (md5, ed25519 variants, a non-approved TLS cipher suite). Benchmark ecdsa.GenerateKey with fips140 off vs on (-count 10, on a quiet machine per T-80). Check a TLS handshake: in FIPS mode it must not negotiate non-approved suites. Sources opened in the 2026-12-02 topic survey: https://go.dev/doc/security/fips140
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-81 Go standard library: containers, hashing and compression reference
+- status: done
+- priority: low
+- next: Write knowledge/go/standard-library/containers-hashing-and-compression.md (container/heap, list, ring; hash/maphash, fnv, crc32/crc64; math/big and math/bits; compress/gzip Close and footer, multistream; archive basics linking GB-X9) with each row run in golang:1.27.4
+- from: 2026-12-01 · 2026-12-01 Go best-practices session: planned with regexp, only the regexp part had lab evidence
+- updated: 2026-12-04
+- closed: 2026-12-04
+
+### T-119 Java KB: startup time and footprint in containers (CDS and AOT cache)
+- status: done
+- priority: low
+- next: Write knowledge/java/startup-and-footprint.md (deep-dive). Gap: Container autoscaling and short-lived jobs pay JVM startup and warm-up on every launch. JDK 24 and 25 add an AOT cache (ahead-of-time cache) on top of CDS (Class Data Sharing), and JDK 25 adds compact object headers, which lowers heap footprint. Both are measurable with a lab, and neither is covered by measuring-java-work or T-65. Next: Read the JDK 25 Java Virtual Machine Guide sections on Class Data Sharing, the java launcher man page (-XX:AOTCacheOutput, -XX:AOTMode, -XX:+UseCompactObjectHeaders), and JEPs 483, 514, 515 and 519. Lab on Temurin 25 in Docker: time startup of the service-lab jar, from launch to first request, over 10 runs each with no cache, default CDS and an AOT cache. Compare heap after a fixed allocation with and without compact object headers, using 'jcmd GC.heap_info'. Report medians and spread. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/
+- from: 2026-12-02
+- updated: 2026-12-04
+- closed: 2026-12-04
+
+### T-118 Java KB: TLS, keystores and crypto defaults for service clients
+- status: done
+- priority: normal
+- next: Write knowledge/java/tls-and-crypto-defaults.md (how-to). Gap: Services call HTTPS and databases over TLS (Transport Layer Security). Failures such as handshake errors, untrusted certificates, disabled algorithms and keystore types are frequent and need careful debugging. T-65 covers HttpClient timeouts only, not TLS trust or crypto configuration. Next: Read the JDK 25 Security Guide chapters on JSSE (Java Secure Socket Extension), keystores and keytool, plus the Migration Guide 'Security Updates' page (PKCS12 default keystore, unlimited-strength crypto policy) and Java Security Standard Algorithm Names. Lab on Temurin 25 in Docker: create a self-signed CA with keytool, run a local TLS server, and connect with java.net.http.HttpClient under three conditions: the default truststore (expect a PKIX failure), a custom truststore (success), and TLSv1.1 forced (expect a disabled-protocol failure). Capture the -Djavax.net.debug=ssl:handshake excerpts. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/, https://docs.oracle.com/en/java/javase/25/migrate/getting-started.html
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-117 Java KB: deserialization safety with ObjectInputFilter and jdk.serialFilter
+- status: done
+- priority: normal
+- next: Write knowledge/java/deserialization-filters.md (deep-dive). Gap: Deserializing untrusted data is a classic Java remote-code-execution class, and the KB has no security doc for Java. Reviewers need the allow-list pattern, resource limits (maxdepth, maxrefs, maxbytes, maxarray) and filter factories, each with a run showing a rejected stream. Next: Read the JDK 25 Core Libraries 'Serialization Filtering' chapter and its subpages: pattern syntax, jdk.serialFilter and filter factories. Also read the Java Serialization specification and the Secure Coding Guidelines section on serialization. Lab on Temurin 25: serialize an allowed record and a disallowed class. Read both with -Djdk.serialFilter='com.example.*;!*' and with a per-stream ObjectInputFilter, then assert InvalidClassException with 'REJECTED' status. Assert the maxarray and maxdepth limits too, using crafted streams. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/core/serialization-filtering1.html, https://docs.oracle.com/en/java/javase/25/
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-114 Python KB: shipping types from a library (py.typed, stub files, overloads, annotation quality)
+- status: done
+- priority: normal
+- next: Write knowledge/python/typing/typing-libraries-and-stubs.md (how-to). Gap: The typing docs cover writing annotations but not how a library publishes them. This proposed doc would cover the py.typed marker, inline types versus stub-only packages (-stubs), the .pyi syntax rules, @overload, testing annotation quality, and how type checkers treat a package with no types. Library authors need it, and today the KB mentions stubs and .pyi files only 4 times. Next: Read the typing.python.org guides 'Typing Python Libraries' and 'Writing and Maintaining Stub Files', the reference 'Testing and Ensuring Type Annotation Quality', and the spec chapters 'Distributing type information' and 'Overloads'. Lab in the python:3.15.2-slim container: build two small wheels, one with py.typed and one with a separate -stubs package; install each and run mypy and pyright (record their versions) against a consumer project, to show which types each checker resolves, and the reports with and without py.typed. Sources opened in the 2026-12-02 topic survey: https://typing.python.org/en/latest/
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-113 Python KB: subinterpreters and InterpreterPoolExecutor (concurrent.interpreters)
+- status: done
+- priority: normal
+- next: Write knowledge/python/concurrency/subinterpreters.md (concept). Gap: Python 3.14 added concurrent.interpreters and InterpreterPoolExecutor, a third way to run code in parallel next to processes and free threading. Today the KB mentions them only in passing (3 hits). Practitioners need the trade-offs: which objects are shared and which are pickled, NotShareableError, the fact that subinterpreters are not a security boundary, extension modules that do not support them, and how start-up cost and throughput compare with ProcessPoolExecutor and python3.15t threads. Next: Read the concurrent.interpreters library page, the InterpreterPoolExecutor section of concurrent.futures, PEP 734 and the What's New in 3.14 entry. Lab on CPython 3.15.2 (macOS host, with a Linux container re-run next to T-103): time the same CPU-bound job under ProcessPoolExecutor, InterpreterPoolExecutor and ThreadPoolExecutor on python3.15t; test passing objects through a Queue (mutable objects arrive as copies, memoryview is shared); trigger NotShareableError; check whether an extension module that is not isolated fails to import. Sources opened in the 2026-12-02 topic survey: https://docs.python.org/3/library/concurrent.interpreters.html
+- from: 2026-12-02
+- closed: 2026-12-04
 
 ### T-85 Python KB: C extensions and ctypes subtopic
-- status: dropped
+- status: done
 - priority: low
 - next: Build a minimal C extension for python3.15 and python3.15t (Py_mod_gil, abi3) and probe ctypes; write a python/extending/ subtopic
 - done-when: exists knowledge/python/extending/index.md
 - from: 2026-12-01
+- updated: 2026-12-04
 - closed: 2026-12-04
-- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
-
-### T-84 Python KB: sqlite3 databases doc
-- status: dropped
-- priority: low
-- next: Run sqlite3 probes on 3.15.2 (autocommit, transactions, placeholders, adapters, row factories) and write python/standard-library/sqlite3-databases.md
-- done-when: exists knowledge/python/standard-library/sqlite3-databases.md
-- from: 2026-12-01
-- closed: 2026-12-04
-- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
 
 ### T-83 Python KB: interactive shell (PyREPL) doc
-- status: dropped
+- status: done
 - priority: low
 - next: Probe PyREPL on CPython 3.15.2 through a pty, write python/tooling/interactive-shell.md, then map Tutorial chapters 14 and 16 in python/learning-path.md
 - done-when: exists knowledge/python/tooling/interactive-shell.md
 - from: 2026-12-01
+- updated: 2026-12-04
 - closed: 2026-12-04
-- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
 
-### T-81 Go standard library: containers, hashing and compression reference
-- status: dropped
-- priority: low
-- next: Write knowledge/go/standard-library/containers-hashing-and-compression.md (container/heap, list, ring; hash/maphash, fnv, crc32/crc64; math/big and math/bits; compress/gzip Close and footer, multistream; archive basics linking GB-X9) with each row run in golang:1.27.4
-- from: 2026-12-01 · 2026-12-01 Go best-practices session: planned with regexp, only the regexp part had lab evidence
+### T-109 dotnet KB: web security middleware doc (CORS, antiforgery, HTTPS and HSTS, Data Protection, user secrets)
+- status: done
+- priority: normal
+- next: Write knowledge/dotnet/app-model/web-security-middleware.md (concept). Gap: best-practices/secure-coding.md covers cryptography and code-level rules but not the ASP.NET Core protections listed on the official security page. Misconfigured CORS, missing antiforgery on form endpoints, and Data Protection keys lost on container restart (cookies stop decrypting) are common production bugs that a lab can reproduce. Next: Read the security overview's linked pages: CORS, Prevent XSRF/CSRF, Enforce HTTPS, Data Protection introduction and key management, and Safe storage of app secrets in development. Lab on .NET 10 using only the shared framework: preflight requests with and without a CORS policy (AllowAnyOrigin plus credentials), antiforgery validation on a minimal API form post, Data Protection keys in an ephemeral container directory against PersistKeysToFileSystem across a restart (sdk:11.0 container), and the dotnet user-secrets store location and precedence. First check secure-coding.md so this doc does not repeat it. Sources opened in the 2026-12-02 topic survey: https://learn.microsoft.com/en-us/aspnet/core/security/
+- from: 2026-12-02
 - closed: 2026-12-04
-- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
 
-### T-75 NestJS docs: testing, API styles, AI/MCP and tooling
-- status: dropped
-- priority: low
-- next: Cover unit and e2e testing (Jest on Node 24.9+, Vitest), OpenAPI, GraphQL, WebSockets, the AI and MCP modules, the CLI and monorepos, devtools, deployment and serverless, and coming from other frameworks
-- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
+### T-108 dotnet KB: health checks, readiness and liveness, and SDK container publishing
+- status: done
+- priority: normal
+- next: Write knowledge/dotnet/app-model/health-checks-and-containers.md (how-to). Gap: This is the operations gap: nothing covers how a .NET service reports health to an orchestrator or how it is packaged as an image. The docs carry claims worth checking: Degraded returns HTTP 200 by default, checks run on every probe with no timer, the publisher Delay and Period defaults are 5 s and 30 s, and ShortCircuit does not silence Kestrel logs. Next: Read the Health checks in ASP.NET Core page (.NET 10 and 11 view) and the .NET SDK container creation overview, then the sdk-publish and container properties reference pages. Lab: a .NET 10 minimal API with AddHealthChecks, tagged ready and live endpoints, a throwing check, custom ResultStatusCodes, an IHealthCheckPublisher with timestamps, and MapHealthChecks(...).ShortCircuit() with log output; then dotnet publish /t:PublishContainer inside the already pulled mcr.microsoft.com/dotnet/sdk:11.0 image (or the host Docker daemon) and inspect the image's base image, user, exposed port and size, including ContainerFamily chiseled variants (base image pull, V's OK). Sources opened in the 2026-12-02 topic survey: https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks, https://learn.microsoft.com/en-us/dotnet/core/containers/overview
+- from: 2026-12-02
 - closed: 2026-12-04
-- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
-- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
 
-### T-74 NestJS docs: security, reliability and observability
-- status: dropped
+### T-87 Python KB: versions and support-status doc
+- status: done
 - priority: low
-- next: Cover authentication and authorization, helmet, CORS, CSRF, rate limiting, encryption; resilience, durable workflows, health checks (Terminus v12), @nestjs/observe and OpenTelemetry
-- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
+- next: From the devguide versions page and PEP 602, write python/python-versions-and-support.md with a feature-by-version table checked in the lab
+- done-when: exists knowledge/python/python-versions-and-support.md
+- from: 2026-12-01
+- updated: 2026-12-04
 - closed: 2026-12-04
-- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
-- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
+
+### T-86 Python KB: sockets, network clients and pickle docs
+- status: done
+- priority: low
+- next: Write python/standard-library docs for socket/ssl/urllib clients and for pickle protocols and __reduce__, each with lab probes
+- done-when: exists knowledge/python/standard-library/sockets-and-network-clients.md
+- from: 2026-12-01
+- updated: 2026-12-04
+- closed: 2026-12-04
+
+### T-84 Python KB: sqlite3 databases doc
+- status: done
+- priority: low
+- next: Run sqlite3 probes on 3.15.2 (autocommit, transactions, placeholders, adapters, row factories) and write python/standard-library/sqlite3-databases.md
+- done-when: exists knowledge/python/standard-library/sqlite3-databases.md
+- from: 2026-12-01
+- updated: 2026-12-04
+- closed: 2026-12-04
+
+### T-138 Linux KB: threads, futexes and NPTL doc
+- status: done
+- priority: low
+- next: Write knowledge/linux/processes/threads-and-futexes.md (concept). Gap: The Linux learning path lists this as a gap, with no tracker item. Lock contention shows up as futex calls in strace and perf, and runtime docs elsewhere in the KB (Go, .NET, Python free-threading) need a kernel-level explanation of the uncontended fast path in user space against the kernel slow path. Next: Read man7 futex(7), futex(2), pthreads(7), clone(2) and set_robust_list(2). Lab: in the Linux lab VM (kernel 6.17.8, linux/lab-setup.md), compile a C program with a pthread mutex. Run strace -f -c with 1 thread and with 8 contended threads to show no futex calls without contention and FUTEX_WAIT/FUTEX_WAKE under contention, then list the threads with /proc/<pid>/task and perf trace. Sources opened in the 2026-12-02 topic survey: https://man7.org/linux/man-pages/man7/futex.7.html
+- from: 2026-12-02
+- updated: 2026-12-04
+- closed: 2026-12-04
+
+### T-110 dotnet KB: built-in OpenAPI document generation doc
+- status: done
+- priority: low
+- next: Write knowledge/dotnet/app-model/openapi.md (how-to). Gap: The app-model index lists OpenAPI as not covered, and the pipeline doc already recommends TypedResults for OpenAPI metadata without showing the output. Since .NET 9, Microsoft.AspNetCore.OpenApi replaced Swashbuckle in templates. Build-time generation and transformers are concrete behavior that a lab can diff. Next: Read the OpenAPI overview, the Generate OpenAPI documents (aspnetcore-openapi) page, and the transformers and include-metadata pages for .NET 10 and 11. Lab on .NET 10: AddOpenApi and MapOpenApi with Microsoft.AspNetCore.OpenApi 10.x and Microsoft.Extensions.ApiDescription.Server (NuGet download, V's OK). Compare the documents produced for a handler returning an anonymous value, TypedResults and Results<Ok<T>, NotFound>; check the OpenAPI version emitted by .NET 10 against .NET 11 (sdk:11.0 container); generate at build time with OpenApiGenerateDocumentsOnBuild; add a document transformer; check how .NET 10 validation attributes and nullable annotations show in the schema. Sources opened in the 2026-12-02 topic survey: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/overview
+- from: 2026-12-02
+- updated: 2026-12-04
+- closed: 2026-12-04
+
+### T-94 dotnet KB: localization and resources doc
+- status: done
+- priority: low
+- next: Write an app-model doc on IStringLocalizer, resource files and satellite assemblies, with a lab run
+- from: 2026-12-01 · 2026-12-01 · learning-path not-yet-covered
+- updated: 2026-12-04
+- closed: 2026-12-04
+
+### T-92 dotnet KB: ADO.NET and data access doc
+- status: done
+- priority: normal
+- next: Start a dotnet/data/ subtopic: DbConnection, DbCommand, parameters, pooling and transactions, run with Microsoft.Data.Sqlite in a lab folder
+- from: 2026-12-01 · 2026-12-01 · learning-path not-yet-covered
+- closed: 2026-12-04
+
+### T-124 Rust KB: async fn in traits, dyn compatibility and async closures doc
+- status: done
+- priority: low
+- next: Write knowledge/rust/async/async-traits-and-async-closures.md (concept). Gap: The Async Book itself says that some uses of async in traits are not yet well supported, and the group has no doc on async fn or return-position impl Trait in traits, the Send-bound problem, using an async trait as dyn (Box<dyn Future> or the async-trait crate), or async closures. People who design library APIs over async code meet these problems often. Next: Read the Async Book (the Development of Async Rust section and its async traits chapter), the Reference on associated functions and impl Trait in traits, and the Rust 1.75 and 1.85 release announcements (async fn in traits, async closures). Lab: rustlab:1 (Rust 1.100.0) with tokio 1.54.x. Write a trait with async fn and record the error when it is spawned on a multi-thread runtime without a Send bound. Fix it with return-type notation or an explicit -> impl Future + Send. Record the dyn-compatibility error for dyn Trait, then the workaround through the async-trait crate. Show where an AsyncFn closure compiles and an Fn() -> impl Future closure does not. Sources opened in the 2026-12-02 topic survey: https://rust-lang.github.io/async-book/
+- from: 2026-12-02
+- updated: 2026-12-04
+- closed: 2026-12-04
+
+### T-123 Rust KB: const evaluation, const fn and const generics doc
+- status: done
+- priority: normal
+- next: Write knowledge/rust/traits-and-generics/const-evaluation-and-const-generics.md (concept). Gap: The Reference chapter on constant evaluation has no doc: const fn has 0 mentions, and const generics are only touched in passing. Practitioners need to know what may run at compile time, what a const context forces, that const evaluation uses the target's properties rather than the host's, and how inline const blocks and const generic parameters are used to build lookup tables and fixed-size APIs. Next: Read the Reference pages on Constant evaluation, Constant items and static items, and Generic parameters (const generics), plus the std docs for the const-stable functions they use. Lab: rustlab:1 (Rust 1.100.0, edition 2024). Show the compile error from calling a non-const fn inside const fn. Show that arithmetic overflow in a const context is a compile error while the same code at runtime only panics. Show usize::MAX evaluated for wasm32-unknown-unknown against the aarch64 host. Build a table at compile time with a const block and compare the code size with cargo asm or objdump. Sources opened in the 2026-12-02 topic survey: https://doc.rust-lang.org/reference/const_eval.html, https://doc.rust-lang.org/reference/
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-122 Rust KB: Cargo configuration, build cache and cross-compilation doc
+- status: done
+- priority: normal
+- next: Write knowledge/rust/project-structure/cargo-config-and-cross-compilation.md (reference). Gap: The existing Cargo doc covers manifests, workspaces, features, profiles and build.rs. The Cargo Reference sections on Configuration (.cargo/config.toml precedence), Environment Variables, the Build Cache, Source Replacement and vendoring, Registries, and target-specific builds have no doc. CI, offline builds and cross-compiling releases depend on these sections. Next: Read these Cargo Book reference pages: Configuration, Environment Variables, Build Cache, Source Replacement, Registries, and Reporting build timings. Lab: rustlab:1 (Rust 1.100.0). Set one key at three levels (workspace config, CARGO_HOME config, environment variable) and record which value wins. Run cargo vendor and then build with --offline. Cross-compile to x86_64-unknown-linux-musl and aarch64-unknown-linux-musl through rustup target add plus a [target.*] linker in config, and check the output with file. Record cargo build --timings for the same crate. Sources opened in the 2026-12-02 topic survey: https://doc.rust-lang.org/cargo/, https://doc.rust-lang.org/cargo/reference/index.html
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-128 Node.js KB: diagnostics_channel, TracingChannel and diagnostic reports for production debugging
+- status: done
+- priority: normal
+- next: Write knowledge/js-runtime/node-diagnostics-channel-and-reports.md (how-to). Gap: AsyncLocalStorage is covered in nodejs-event-loop-and-threads.md, and --cpu-prof is mentioned there. But nothing covers the stable diagnostics_channel/TracingChannel API (stable in 26.8) that APM tools and OpenTelemetry instrumentations build on. Nothing covers which built-in channels (HTTP, net, child_process, worker) are still experimental, or process.report diagnostic reports for crashes and OOMs. T-74 covers observability only at the NestJS level. Next: Read nodejs.org/api/diagnostics_channel.html (including the offset past 100000 for undici/fetch and SQLite channels), nodejs.org/api/report.html and nodejs.org/api/async_context.html. Lab on Node 24.22.1 and 26.14.0: (1) subscribe to the http.client and http.server built-in channels and log one request lifecycle; (2) use tracingChannel.tracePromise around your own function and check the order of start/end/asyncStart/asyncEnd; (3) confirm that events published with no subscriber at trace start are dropped; (4) write a diagnostic report on an uncaught exception (--report-on-fatalerror, --report-uncaught-exception) and on an OOM inside a memory-limited container, and record which fields show the heap limit and libuv handles. Sources opened in the 2026-12-02 topic survey: https://nodejs.org/api/diagnostics_channel.html, https://nodejs.org/api/
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-127 Node.js KB: require(esm) and CommonJS/ESM interop in Node 22-26
+- status: done
+- priority: high
+- next: Write knowledge/js-runtime/require-esm-and-cjs-interop.md (concept). Gap: modules/es-modules.md is browser-focused and never mentions require(). require(esm) became unflagged in 20.19/22.12 and stable in 25.4. It changes how libraries ship dual packages (ERR_REQUIRE_ASYNC_MODULE when top-level await is in the import graph, the namespace object shape, the __esModule flag, and the 'module.exports' string export). This is a correctness topic for every Node service and library. Next: Read nodejs.org/api/modules.html (the require(esm) section), nodejs.org/api/esm.html (interop with CommonJS) and nodejs.org/api/packages.html (dual package hazard and conditional exports). Lab on Node 20.19, 22.x, 24.22.1 and 26.14.0 containers: (1) require an .mjs file with a default and named exports and compare the namespace object; (2) add top-level await deep in the import graph and confirm ERR_REQUIRE_ASYNC_MODULE, plus the --experimental-print-required-tla output; (3) compare `export { X as 'module.exports' }` with and without static properties; (4) show the dual-package hazard: one module instance via import and another via require; (5) compare process.features.require_module and --no-require-module. Sources opened in the 2026-12-02 topic survey: https://nodejs.org/api/modules.html, https://nodejs.org/api/
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-126 Node.js KB: permission model (--permission, audit mode) and its escape hatches
+- status: done
+- priority: high
+- next: Write knowledge/js-runtime/node-permission-model.md (concept). Gap: This is a stable security feature with no doc and no tracker item. The official docs call it a seat belt, not a sandbox. The documented gaps (symlinks followed outside granted paths, inherited file descriptors, workers inheriting flags, --env-file not checked, process._debugProcess not gated) are exactly what someone adopting it needs to verify before trusting it. Next: Read nodejs.org/api/permissions.html plus the config-file section of nodejs.org/api/cli.html. Lab on Node 24.22.1 and 26.14.0 (Linux container; Windows later through T-53): (1) check that a denied fs read gives ERR_ACCESS_DENIED; (2) confirm that --permission-audit with a diagnostics_channel subscriber logs and continues; (3) read a file outside the grant through a symlink inside a granted directory; (4) confirm that a Worker inherits the restriction unless execArgv is set; (5) confirm that process.permission.drop does not close an fd that is already open; (6) check whether npx works with --node-options=--permission. Sources opened in the 2026-12-02 topic survey: https://nodejs.org/api/permissions.html, https://nodejs.org/api/diagnostics_channel.html
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-142 Deno KB: Docker images and continuous integration doc
+- status: done
+- priority: normal
+- next: Write knowledge/deno/advanced/docker-and-ci.md (how-to). Gap: The official Advanced section has Docker and Continuous integration pages, but the KB mentions Docker only as the lab container. Nothing tells a practitioner how to build a production image (deno cache or install layer, the non-root deno user, distroless versus alpine, compiled-binary images) or set up a CI pipeline (setup-deno, DENO_DIR caching, deno ci, fmt, lint, test and coverage gates). Next: Read docs.deno.com/runtime/reference/docker/ and docs.deno.com/runtime/reference/continuous_integration/, plus the denoland/deno_docker README. Locally with Docker, using Deno 2.9.8: build the same Deno.serve app as (a) a denoland/deno:alpine-2.9.8 image with a dependency-cache layer and USER deno, (b) a distroless image, and (c) a deno compile binary on a scratch or distroless base. Record image sizes, cold-start time and layer cache hits after a source-only change. Run the documented CI steps locally in the container (deno ci, fmt --check, lint, test --coverage). A real GitHub Actions run needs V's OK to push, as in T-29. Sources opened in the 2026-12-02 topic survey: https://docs.deno.com/runtime/
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-141 Deno KB: npm trust policy and publishing-trust levels doc
+- status: done
+- priority: normal
+- next: Write knowledge/deno/modules/supply-chain-trust-policy.md (how-to). Gap: The Supply chain guide adds trust-policy=no-downgrade in .npmrc and per-entry trust levels recorded in deno.lock: staged publishing ranks above trusted publishing (OIDC), which ranks above provenance. It also covers min-release-age in .npmrc and deno ci (2.8+). The KB covers frozen lockfiles, vendoring, provenance and the minimum package age, but has no mention of the trust policy or the trust-level ordering, which security reviewers need to stop a compromised-maintainer downgrade. Next: Read docs.deno.com/runtime/packages/supply_chain/ plus the CLI reference pages for deno ci and deno audit. In denoland/deno:alpine-2.9.8 with network access: install an npm package published with provenance and inspect the trust field in deno.lock. Set trust-policy=no-downgrade and pin a lower-trust older version, recording the error. Compare min-release-age in .npmrc with --minimum-dependency-age. Run deno ci on a lockfile with a missing entry and record the exit code and message. Sources opened in the 2026-12-02 topic survey: https://docs.deno.com/runtime/packages/supply_chain/, https://docs.deno.com/runtime/
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-139 Deno KB: loader hooks with module.registerHooks doc
+- status: done
+- priority: high
+- next: Write knowledge/deno/advanced/loader-hooks.md (how-to). Gap: The docs now have a Loader hooks page: synchronous resolve and load hooks through node:module registerHooks, preloaded with --import or --preload. The KB has no mention of registerHooks. Practitioners need it for module aliasing, virtual modules, custom file formats and test mocks, and they need to know its traps: no async module.register, LIFO chaining, and jsr:, npm: or https: specifiers in generated source not being resolved. Next: Read docs.deno.com/runtime/reference/loader_hooks/ and the Node.js module.registerHooks docs. In denoland/deno:alpine-2.9.8, run: (1) a resolve hook that aliases a bare name; (2) a load hook that serves a virtual module and a .txt-as-JSON module; (3) the same hooks under deno test --import; (4) a hook that emits an npm: import missing from deno.json, recording the 'Could not find constraint' error and the imports-map fix; (5) the two-loader LIFO order; (6) that module.register throws. Find the version that introduced the hooks in the release notes. Sources opened in the 2026-12-02 topic survey: https://docs.deno.com/runtime/reference/loader_hooks/, https://docs.deno.com/runtime/
+- from: 2026-12-02
+- closed: 2026-12-04
+
+### T-168 Event-loop blocking: the cases left on Windows (windowed browsers, HTTPS/gzip/large bodies, traces)
+- status: done
+- next: Runners ready (phase 0 merged 2026-12-03, 36fef3b; smoke runs only). V deferred the measurement (about 120 min). Run alone on a quiet machine, windowed parts first while the screen is attended (about 55 min: w-browser, w-dl, webkit-trace), the rest can run unattended (about 60 min): pwsh -NoProfile -File research/javascript/event-loop-blocking/windows/pass-t168b.ps1 -Part w-browser,w-dl,webkit-trace,extra-chromium,extra-firefox,dl-extra,traces,server-native,server-container,server-gctrace,cleanup. Re-pull node:24.22.1-bookworm-slim, oven/bun:1.4.5, denoland/deno:alpine-2.9.8 and the tc image first if T-183's Docker reinstall removed them. Then write the results beside the macOS ones in windows/RESULTS.md and knowledge/js-runtime/event-loop-blocking/ (the macOS session stays out of those docs until the PR)
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-106 on its branch)
+- updated: 2026-12-03
+- closed: 2026-12-04 · e6568a6; shortened pass (1 run per case, 4 parts) V 2026-12-04; Deno HTTPS fetch not measured (lab cert marked CA, not re-run)
+
+### T-195 dotnet processes doc: Windows signal counterparts (PosixSignalRegistration, console control events)
+- status: done
+- priority: low
+- next: Port research/dotnet/processes-2026-12-03/sig.cs to Windows 11 native: register PosixSignalRegistration for SIGINT, SIGQUIT and SIGTERM, raise CTRL_C_EVENT/CTRL_BREAK_EVENT/CTRL_CLOSE_EVENT to a child (GenerateConsoleCtrlEvent, a new process group), record which handlers run and the exit codes, and add the Windows rows to knowledge/dotnet/io/processes-and-signals.md (its applies-to says signals in your own process are Unix only, Windows not run)
+- from: 2026-12-03 · 2026-12-03 · T-185 follow-up
+- closed: 2026-12-04 · 1f33032; research/dotnet/processes-2026-12-03/out-sig-windows.txt
 
 ### T-197 Chrome on Windows: when the navigation effect ends (T-189 follow-up)
 - status: dropped

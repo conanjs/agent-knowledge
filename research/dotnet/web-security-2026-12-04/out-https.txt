@@ -1,0 +1,31 @@
+mode=https runtime=.NET 10.0.12
+lab certificate: in-memory self-signed CN=seclab.test, not stored, not trusted (thumbprint 300940EC.)
+=== H1: HTTP only, UseHttpsRedirection, no port configured ===
+    LOG Warning Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[3]: Failed to determine the https port for redirect.
+>>> GET /
+<<< 200 [] body=served over HTTP
+=== H2: HTTP + HTTPS (https://127.0.0.1:51003), UseHsts + UseHttpsRedirection, defaults ===
+    LOG Debug Microsoft.AspNetCore.HttpsPolicy.HstsMiddleware[1]: The request is insecure. Skipping HSTS header.
+    LOG Debug Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[5]: Https port '51003' discovered from server endpoints.
+    LOG Debug Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[1]: Redirecting to 'https://127.0.0.1:51003/'.
+>>> GET /
+<<< 307 [Location: https://127.0.0.1:51003/] body=
+    LOG Debug Microsoft.AspNetCore.HttpsPolicy.HstsMiddleware[1]: The request is insecure. Skipping HSTS header.
+    LOG Debug Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware[1]: Redirecting to 'https://www.seclab.test:51003/'.
+>>> GET / Host: www.seclab.test
+<<< 307 [Location: https://www.seclab.test:51003/] body=
+    LOG Debug Microsoft.AspNetCore.HttpsPolicy.HstsMiddleware[2]: The host '127.0.0.1' is excluded. Skipping HSTS header.
+>>> GET /
+<<< 200 [] body=served over https for host 127.0.0.1:51003
+    LOG Debug Microsoft.AspNetCore.HttpsPolicy.HstsMiddleware[2]: The host 'localhost' is excluded. Skipping HSTS header.
+>>> GET / Host: localhost
+<<< 200 [] body=served over https for host localhost
+>>> GET / Host: www.seclab.test
+<<< 200 [Strict-Transport-Security: max-age=2592000] body=served over https for host www.seclab.test
+=== H3: AddHsts(MaxAge 365 d, IncludeSubDomains, Preload) ===
+>>> GET / Host: www.seclab.test
+<<< 200 [Strict-Transport-Security: max-age=31536000; includeSubDomains; preload] body=ok
+=== H3b: AddHttpsRedirection(308, HttpsPort 443), HTTP only ===
+>>> GET /path?q=1 Host: www.seclab.test:8080
+<<< 308 [Location: https://www.seclab.test/path?q=1] body=
+exit 0

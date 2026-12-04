@@ -1,0 +1,15 @@
+syntax = "proto3";
+package hero;
+
+service HeroesService {
+  rpc FindOne (HeroById) returns (Hero);
+}
+message HeroById {
+  int32 id = 1;
+  string trace_id = 2;
+}
+message Hero {
+  int32 id = 1;
+  string name = 2;
+  string echoed_trace_id = 3;
+}

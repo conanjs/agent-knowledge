@@ -1,0 +1,17 @@
+$ rustc --edition 2024 src/a13_asyncfn_dyn.rs -o build/a13_asyncfn_dyn.exe
+error[E0038]: the trait `AsyncFn` is not dyn compatible
+ --> src/a13_asyncfn_dyn.rs:3:20
+  |
+3 |     let f: Box<dyn AsyncFn(u32) -> u32> = Box::new(async |x| x + 1);
+  |                    ^^^^^^^^^^^^^^^^^^^ `AsyncFn` is not dyn compatible
+  |
+note: for a trait to be dyn compatible it needs to allow building a vtable
+      for more information, visit <https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility>
+ --> /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\ops\async_function.rs:28:9
+  |
+  = note: the trait is not dyn compatible because it contains generic associated type `CallRefFuture`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0038`.
+[rustc exit code: 1]

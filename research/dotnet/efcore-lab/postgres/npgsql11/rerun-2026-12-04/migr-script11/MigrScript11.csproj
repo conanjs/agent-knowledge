@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Tracker item T-184 (2026-12-04): writes the idempotent migration script for EF Core 11.0.0 with the Npgsql provider
+       11.0.0 without the dotnet-ef 11 tool, which is not downloaded in this pass. It compiles the T-175 model and the two
+       migrations in ../../../migr-pg unchanged (not Program.cs) and calls the same method that
+       `dotnet ef migrations script` calls with its idempotent option: IMigrator.GenerateScript(null, null, Idempotent) (Script.cs).
+       Same packages as ../../migr-pg11: no new download. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Migr</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Script.cs;../../../migr-pg/AppDb.cs;../../../migr-pg/Model.cs;../../../migr-pg/Migrations/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+  </ItemGroup>
+</Project>

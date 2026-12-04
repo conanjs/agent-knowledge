@@ -1,0 +1,23 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-03T21:18:35Z
+# probe context-decorators | node v24.22.1 | @nestjs/core 12.6.3 | class-validator 0.15.1
+
+## case: Reflector on handler and class metadata
+guard: type=http class=CtxController handler=admin get(handler)=["admin"] getAllAndOverride=["admin"] getAllAndMerge=["admin","user"] rawKey=undefined argsLength=3
+GET /ctx/admin -> 200 admin
+guard: type=http class=CtxController handler=plain get(handler)=undefined getAllAndOverride=["user"] getAllAndMerge=["user"] rawKey=undefined argsLength=3
+GET /ctx/plain -> 200 plain
+guard: type=http class=CtxController handler=legacy get(handler)=undefined getAllAndOverride=["user"] getAllAndMerge=["user"] rawKey=["ops"] argsLength=3
+GET /ctx/legacy -> 200 legacy
+
+## case: createParamDecorator with and without data
+GET /deco/me -> 200 {"user":{"id":7,"email":"a@example.test","roles":["reader"]},"email":"a@example.test"}
+
+## case: applyDecorators(SetMetadata, UseGuards)
+GET /deco/ops -> 403 {"message":"Forbidden resource","error":"Forbidden","statusCode":403}
+GET /deco/reader -> 200 reader ok
+
+## case: global ValidationPipe and a custom param decorator
+POST /deco/builtin -> 400 {"message":["email must be an email"],"error":"Bad Request","statusCode":400}
+POST /deco/custom -> 201 {"received":{"email":"not-an-email"},"isDto":false}
+POST /deco/custom-validated -> 400 {"message":["email must be an email"],"error":"Bad Request","statusCode":400}
+exit=0

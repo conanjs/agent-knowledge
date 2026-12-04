@@ -1,0 +1,10 @@
+# lab.lib exports and opens nothing
+$ java -p cache/build/mod/closed -m lab.app/lab.app.Main
+caller module: module lab.app
+descriptor of lab.lib: module { name: lab.lib, [mandated java.base (@25.0.5.1)] }
+public static Secret.hello() via reflection: java.lang.IllegalAccessException: class lab.app.Main (in module lab.app) cannot access class lab.lib.internal.Secret (in module lab.lib) because module lab.lib does not export lab.lib.internal to module lab.app
+private Secret.token setAccessible(true) + get: java.lang.reflect.InaccessibleObjectException: Unable to make field private java.lang.String lab.lib.internal.Secret.token accessible: module lab.lib does not "opens lab.lib.internal" to module lab.app
+private Secret.token trySetAccessible: OK false
+privateLookupIn(Secret) + findVarHandle(token): java.lang.IllegalAccessException: module lab.lib does not open lab.lib.internal to module lab.app
+java.lang.String.value setAccessible(true): java.lang.reflect.InaccessibleObjectException: Unable to make field private final byte[] java.lang.String.value accessible: module java.base does not "opens java.lang" to module lab.app
+exit=0

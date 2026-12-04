@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: kubernetes
-last-updated: 2026-11-04
+last-updated: 2026-12-04
 ---
 
 # Kubernetes
@@ -29,6 +29,7 @@ Kubernetes covers how the cluster works and how workloads run on it: the control
 | [storage/](storage/index.md) | PVCs, PVs, StorageClasses, binding modes, access modes, reclaim policies, CSI |
 | [security/](security/index.md) | RBAC roles and bindings, service account tokens, Pod Security Standards and admission |
 | [operations/](operations/index.md) | Troubleshooting pods step by step; HPA, VPA and node autoscaling |
+| [configuration/](configuration/index.md) | ConfigMap updates (file vs env var vs `subPath`), LimitRange defaults and QoS, ResourceQuota admission, kubelet PID limits |
 
 ## References
 - [Kubernetes documentation: Volumes](https://kubernetes.io/docs/concepts/storage/volumes/) — Kubernetes project, living. Backs: topic scope.

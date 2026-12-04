@@ -1,0 +1,202 @@
+package coverage // import "runtime/coverage"
+
+Package coverage contains APIs for writing coverage profile data at runtime from
+long-running and/or server programs that do not terminate via os.Exit.
+
+FUNCTIONS
+
+func ClearCounters() error
+    ClearCounters clears/resets all coverage counter variables in the currently
+    running program. It returns an error if the program in question was not
+    built with the "-cover" flag. Clearing of coverage counters is also not
+    supported for programs not using atomic counter mode (see more detailed
+    comments below for the rationale here).
+
+func WriteCounters(w io.Writer) error
+    WriteCounters writes coverage counter-data content for the currently running
+    program to the writer 'w'. An error will be returned if the operation can't
+    be completed successfully (for example, if the currently running program was
+    not built with "-cover", or if a write fails). The counter data written will
+    be a snapshot taken at the point of the invocation.
+
+func WriteCountersDir(dir string) error
+    WriteCountersDir writes a coverage counter-data file for the currently
+    running program to the directory specified in 'dir'. An error will be
+    returned if the operation can't be completed successfully (for example,
+    if the currently running program was not built with "-cover", or if the
+    directory does not exist). The counter data written will be a snapshot taken
+    at the point of the call.
+
+func WriteMeta(w io.Writer) error
+    WriteMeta writes the meta-data content (the payload that would normally
+    be emitted to a meta-data file) for the currently running program to the
+    writer 'w'. An error will be returned if the operation can't be completed
+    successfully (for example, if the currently running program was not built
+    with "-cover", or if a write fails).
+
+func WriteMetaDir(dir string) error
+    WriteMetaDir writes a coverage meta-data file for the currently running
+    program to the directory specified in 'dir'. An error will be returned if
+    the operation can't be completed successfully (for example, if the currently
+    running program was not built with "-cover", or if the directory does not
+    exist).
+
+== go help build (cover flags)
+		And supported on linux/loong64 only with Clang/LLVM 16 and higher.
+	-cover
+		enable code coverage instrumentation.
+	-covermode set,count,atomic
+		set the mode for coverage analysis.
+		The default is "set" unless -race is enabled,
+		in which case it is "atomic".
+		The values:
+		set: bool: does this statement run?
+		count: int: how many times does this statement run?
+		atomic: int: count, but correct in multithreaded tests;
+			significantly more expensive.
+		Sets -cover.
+	-coverpkg pattern1,pattern2,pattern3
+== go help testflag (coverpkg, gocoverdir)
+	-coverpkg pattern1,pattern2,pattern3
+	    Apply coverage analysis in each test to packages whose import paths
+	    match the patterns. The default is for each test to analyze only
+	    the package being tested. See 'go help packages' for a description
+	    of package patterns. Sets -cover.
+
+	-cpu 1,2,4
+	    Specify a list of GOMAXPROCS values for which the tests, benchmarks or
+	    fuzz tests should be executed. The default is the current value
+== go tool covdata merge -help
+usage: go tool covdata merge -i=<directories> -o=<dir>
+
+  -cpuprofile string
+    	Write CPU profile to specified file
+  -h	Panic on fatal errors (for stack trace)
+  -hw
+    	Panic on warnings (for stack trace)
+  -i string
+    	Input dirs to examine (comma separated)
+  -memprofile string
+    	Write memory profile to specified file
+  -memprofilerate int
+    	Set memprofile sampling rate to value
+  -o string
+    	Output directory to write
+  -pcombine
+    	Combine profiles derived from distinct program executables
+  -pkg string
+    	Restrict output to package(s) matching specified package pattern.
+  -v int
+    	Verbose trace output level
+
+Examples:
+
+  go tool covdata merge -i=dir1,dir2,dir3 -o=outdir
+
+  	merges all files in dir1/dir2/dir3
+  	into output dir outdir
+== go tool covdata percent -help
+usage: go tool covdata percent -i=<directories>
+
+  -cpuprofile string
+    	Write CPU profile to specified file
+  -h	Panic on fatal errors (for stack trace)
+  -hw
+    	Panic on warnings (for stack trace)
+  -i string
+    	Input dirs to examine (comma separated)
+  -memprofile string
+    	Write memory profile to specified file
+  -memprofilerate int
+    	Set memprofile sampling rate to value
+  -o string
+    	Output text format to file
+  -pkg string
+    	Restrict output to package(s) matching specified package pattern.
+  -v int
+    	Verbose trace output level
+
+Examples:
+
+  go tool covdata percent -i=dir1,dir2
+
+  	merges data from input directories dir1+dir2
+  	and emits percentage of statements covered
+
+== cmd/go/internal/load/pkg.go SelectCoverPackages (go1.27.4), lines 3560-3635
+func SelectCoverPackages(s *modload.Loader, roots []*Package, match []func(*modload.Loader, *Package) bool, op string) []*Package {
+	var warntag string
+	var includeMain bool
+	switch op {
+	case "build":
+		warntag = "built"
+		includeMain = true
+	case "test":
+		warntag = "tested"
+	default:
+		panic("internal error, bad mode passed to SelectCoverPackages")
+	}
+
+	covered := []*Package{}
+	matched := make([]bool, len(match))
+	for _, p := range roots {
+		haveMatch := false
+		for i := range match {
+			if match[i](s, p) {
+				matched[i] = true
+				haveMatch = true
+			}
+		}
+		if !haveMatch {
+			continue
+		}
+
+		// There is nothing to cover in package unsafe; it comes from
+		// the compiler.
+		if p.ImportPath == "unsafe" {
+			continue
+		}
+
+		// A package which only has test files can't be imported as a
+		// dependency, and at the moment we don't try to instrument it
+		// for coverage. There isn't any technical reason why
+		// *_test.go files couldn't be instrumented, but it probably
+		// doesn't make much sense to lump together coverage metrics
+		// (ex: percent stmts covered) of *_test.go files with
+		// non-test Go code.
+		if len(p.GoFiles)+len(p.CgoFiles) == 0 {
+			continue
+		}
+
+		// Silently ignore attempts to run coverage on sync/atomic
+		// and/or internal/runtime/atomic when using atomic coverage
+		// mode. Atomic coverage mode uses sync/atomic, so we can't
+		// also do coverage on it.
+		if cfg.BuildCoverMode == "atomic" && p.Standard &&
+			(p.ImportPath == "sync/atomic" || p.ImportPath == "internal/runtime/atomic") {
+			continue
+		}
+
+		// If using the race detector, silently ignore attempts to run
+		// coverage on the runtime packages. It will cause the race
+		// detector to be invoked before it has been initialized. Note
+		// the use of "regonly" instead of just ignoring the package
+		// completely-- we do this due to the requirements of the
+		// package ID numbering scheme. See the comment in
+		// $GOROOT/src/internal/coverage/pkid.go dealing with
+		// hard-coding of runtime package IDs.
+		cmode := cfg.BuildCoverMode
+		if cfg.BuildRace && p.Standard && objabi.LookupPkgSpecial(p.ImportPath).Runtime {
+			cmode = "regonly"
+		}
+
+		// If -coverpkg is in effect and for some reason we don't want
+		// coverage data for the main package, make sure that we at
+		// least process it for registration hooks.
+		if includeMain && p.Name == "main" && !haveMatch {
+			haveMatch = true
+			cmode = "regonly"
+		}
+
+		// Mark package for instrumentation.
+		p.Internal.Cover.Mode = cmode

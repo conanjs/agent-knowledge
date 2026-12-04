@@ -1,0 +1,56 @@
+# Upstream status, read on 2026-12-04T00:44Z with gh 2.105.0 and curl
+## gh pr view 4163 --repo npgsql/efcore.pg
+hint: if you need to wait for this pull request to be reviewed, merged, or closed before continuing, use this instead of polling:
+    gh event listen --resource https://github.com/npgsql/efcore.pg/pull/4163 --event com.github.pull_request.review.submitted.v1,com.github.pull_request.state.changed.v1
+  - It prints the first event as a JSON line on stdout and exits; run it again to wait for the next one.
+  - Add `--timeout` to stop waiting after a while, for example `--timeout 30m`; it then exits with status 8.
+  - Events carry no details; read the pull request to see what changed.
+  - It misses changes made before it starts, so read the pull request once it is running.
+  - See `gh event listen --help` for other event types.
+  - Event subscriptions are in preview and may not be enabled for your account.
+{"closedAt":null,"createdAt":"2026-11-24T19:31:53Z","isDraft":false,"mergedAt":null,"milestone":null,"number":4163,"reviewDecision":"","state":"OPEN","title":"Hold the migration lock for the whole migration run","updatedAt":"2026-11-24T19:31:53Z","url":"https://github.com/npgsql/efcore.pg/pull/4163"}
+## gh pr view 39868 --repo dotnet/efcore
+hint: if you need to wait for this pull request to be reviewed, merged, or closed before continuing, use this instead of polling:
+    gh event listen --resource https://github.com/dotnet/efcore/pull/39868 --event com.github.pull_request.review.submitted.v1,com.github.pull_request.state.changed.v1
+  - It prints the first event as a JSON line on stdout and exits; run it again to wait for the next one.
+  - Add `--timeout` to stop waiting after a while, for example `--timeout 30m`; it then exits with status 8.
+  - Events carry no details; read the pull request to see what changed.
+  - It misses changes made before it starts, so read the pull request once it is running.
+  - See `gh event listen --help` for other event types.
+  - Event subscriptions are in preview and may not be enabled for your account.
+{"closedAt":null,"createdAt":"2026-12-01T02:15:59Z","isDraft":false,"mergedAt":null,"milestone":null,"number":39868,"reviewDecision":"REVIEW_REQUIRED","state":"OPEN","title":"Fix transaction-scoped migration locking","updatedAt":"2026-12-02T21:28:28Z","url":"https://github.com/dotnet/efcore/pull/39868"}
+## gh issue view 4162 --repo npgsql/efcore.pg
+{"closedAt":null,"labels":[],"milestone":null,"number":4162,"state":"OPEN","title":"Concurrent Migrate() applies the same migration twice: the migration lock ends with each migration's transaction","updatedAt":"2026-11-25T19:15:55Z","url":"https://github.com/npgsql/efcore.pg/issues/4162"}
+## gh issue view 39824 --repo dotnet/efcore
+{"closedAt":null,"labels":[{"id":"MDU6TGFiZWwxOTAwOTQyNDc0","name":"area-migrations","description":"","color":"32b37b"}],"milestone":{"number":224,"title":"12.0.0","description":"","dueOn":null},"number":39824,"state":"OPEN","title":"Migration lock with LockReleaseBehavior.Transaction doesn't prevent concurrent migrations since per-migration transactions","updatedAt":"2026-12-01T02:16:02Z","url":"https://github.com/dotnet/efcore/issues/39824"}
+## gh release list --repo npgsql/efcore.pg --limit 5
+v11.0.0	Latest	v11.0.0	2026-11-20T15:43:14Z
+v10.0.4		v10.0.4	2026-11-20T15:42:18Z
+v10.0.3		v10.0.3	2026-09-14T10:11:52Z
+v10.0.2		v10.0.2	2026-05-27T16:02:49Z
+v10.0.0		v10.0.0	2025-11-22T17:42:35Z
+## https://api.nuget.org/v3-flatcontainer/npgsql.entityframeworkcore.postgresql/index.json (last 8 versions)
+"11.0.0-preview.4"
+"11.0.0-preview.5"
+"11.0.0-preview.6"
+"11.0.0-rc.1"
+"11.0.0-rc.1.1"
+"11.0.0-rc.2"
+"11.0.0-rc.3"
+"11.0.0"]}
+## https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore/index.json (last 5 versions)
+"11.0.0-preview.7.26381.103"
+"11.0.0-rc.1.26425.128"
+"11.0.0-rc.2.26504.105"
+"11.0.0-rc.3.26522.148"
+"11.0.0"]}
+## gh api repos/npgsql/efcore.pg/commits?path=src/EFCore.PG/Migrations/Internal/NpgsqlHistoryRepository.cs&sha=main (newest 2)
+ce4303d3dc 2026-10-22T08:32:02Z Fix schema cache race during migration history creation (#4071)
+140651c43e 2026-10-17T12:16:23Z Fix migration history initialization in caller transactions (#3992)
+## the same Npgsql.EntityFrameworkCore.PostgreSQL list, versions 10.0.x and 11.0.x without a pre-release suffix (2026-12-04T00:50Z)
+10.0.0
+10.0.1
+10.0.2
+10.0.3
+10.0.4
+11.0.0

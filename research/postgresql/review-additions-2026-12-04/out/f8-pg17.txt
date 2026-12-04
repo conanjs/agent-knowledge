@@ -1,0 +1,175 @@
+-- F8 (pg-ops): PostgreSQL 18 NOT NULL ... NOT VALID, VALIDATE CONSTRAINT, and SET NOT NULL with a validated CHECK
+\set VERBOSITY verbose
+SELECT version();
+                                                       version                                                        
+----------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+CREATE TABLE m2 (id int PRIMARY KEY, v int);
+CREATE TABLE
+INSERT INTO m2 SELECT g, g FROM generate_series(1, 1000) g;
+INSERT 0 1000
+UPDATE m2 SET v = NULL WHERE id = 7;
+UPDATE 1
+\echo '== F8.1 ADD CONSTRAINT ... NOT NULL ... NOT VALID: lock held, catalog state'
+== F8.1 ADD CONSTRAINT ... NOT NULL ... NOT VALID: lock held, catalog state
+BEGIN;
+BEGIN
+ALTER TABLE m2 ADD CONSTRAINT m2_v_nn NOT NULL v NOT VALID;
+psql:/lab/f8-not-null.sql:10: ERROR:  42601: syntax error at or near "NOT"
+LINE 1: ALTER TABLE m2 ADD CONSTRAINT m2_v_nn NOT NULL v NOT VALID;
+                                              ^
+LOCATION:  scanner_yyerror, scan.l:1244
+SELECT mode FROM pg_locks WHERE relation = 'm2'::regclass AND pid = pg_backend_pid() ORDER BY mode;
+psql:/lab/f8-not-null.sql:11: ERROR:  25P02: current transaction is aborted, commands ignored until end of transaction block
+LOCATION:  exec_simple_query, postgres.c:1141
+COMMIT;
+ROLLBACK
+SELECT conname, contype, convalidated, pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'm2_v_nn';
+ conname | contype | convalidated | pg_get_constraintdef 
+---------+---------+--------------+----------------------
+(0 rows)
+
+SELECT attname, attnotnull FROM pg_attribute WHERE attrelid = 'm2'::regclass AND attname = 'v';
+ attname | attnotnull 
+---------+------------
+ v       | f
+(1 row)
+
+\echo '== F8.2 a new NULL is rejected while the constraint is NOT VALID'
+== F8.2 a new NULL is rejected while the constraint is NOT VALID
+INSERT INTO m2 VALUES (2001, NULL);
+INSERT 0 1
+\echo '== F8.3 VALIDATE with the old NULL still there'
+== F8.3 VALIDATE with the old NULL still there
+ALTER TABLE m2 VALIDATE CONSTRAINT m2_v_nn;
+psql:/lab/f8-not-null.sql:20: ERROR:  42704: constraint "m2_v_nn" of relation "m2" does not exist
+LOCATION:  ATExecValidateConstraint, tablecmds.c:12369
+\echo '== F8.4 repair, then VALIDATE: lock held, catalog state'
+== F8.4 repair, then VALIDATE: lock held, catalog state
+UPDATE m2 SET v = 0 WHERE v IS NULL;
+UPDATE 2
+BEGIN;
+BEGIN
+ALTER TABLE m2 VALIDATE CONSTRAINT m2_v_nn;
+psql:/lab/f8-not-null.sql:25: ERROR:  42704: constraint "m2_v_nn" of relation "m2" does not exist
+LOCATION:  ATExecValidateConstraint, tablecmds.c:12369
+SELECT mode FROM pg_locks WHERE relation = 'm2'::regclass AND pid = pg_backend_pid() ORDER BY mode;
+psql:/lab/f8-not-null.sql:26: ERROR:  25P02: current transaction is aborted, commands ignored until end of transaction block
+LOCATION:  exec_simple_query, postgres.c:1141
+COMMIT;
+ROLLBACK
+SELECT conname, contype, convalidated FROM pg_constraint WHERE conname = 'm2_v_nn';
+ conname | contype | convalidated 
+---------+---------+--------------
+(0 rows)
+
+SELECT attname, attnotnull FROM pg_attribute WHERE attrelid = 'm2'::regclass AND attname = 'v';
+ attname | attnotnull 
+---------+------------
+ v       | f
+(1 row)
+
+\echo '== F8.5 SET NOT NULL on a column that has a NOT VALID not-null constraint'
+== F8.5 SET NOT NULL on a column that has a NOT VALID not-null constraint
+CREATE TABLE m3 (id int PRIMARY KEY, v int);
+CREATE TABLE
+INSERT INTO m3 SELECT g, g FROM generate_series(1, 1000) g;
+INSERT 0 1000
+ALTER TABLE m3 ADD CONSTRAINT m3_v_nn NOT NULL v NOT VALID;
+psql:/lab/f8-not-null.sql:34: ERROR:  42601: syntax error at or near "NOT"
+LINE 1: ALTER TABLE m3 ADD CONSTRAINT m3_v_nn NOT NULL v NOT VALID;
+                                              ^
+LOCATION:  scanner_yyerror, scan.l:1244
+SET client_min_messages = debug1;
+SET
+BEGIN;
+BEGIN
+ALTER TABLE m3 ALTER COLUMN v SET NOT NULL;
+psql:/lab/f8-not-null.sql:37: DEBUG:  00000: verifying table "m3"
+LOCATION:  ATRewriteTable, tablecmds.c:6137
+ALTER TABLE
+SELECT mode FROM pg_locks WHERE relation = 'm3'::regclass AND pid = pg_backend_pid() ORDER BY mode;
+        mode         
+---------------------
+ AccessExclusiveLock
+(1 row)
+
+COMMIT;
+COMMIT
+RESET client_min_messages;
+RESET
+SELECT conname, contype, convalidated FROM pg_constraint WHERE conrelid = 'm3'::regclass AND contype = 'n';
+ conname | contype | convalidated 
+---------+---------+--------------
+(0 rows)
+
+\echo '== F8.6 SET NOT NULL with no CHECK: DEBUG1 messages'
+== F8.6 SET NOT NULL with no CHECK: DEBUG1 messages
+CREATE TABLE m_scan (id int PRIMARY KEY, qty int);
+CREATE TABLE
+INSERT INTO m_scan SELECT g, g FROM generate_series(1, 1000) g;
+INSERT 0 1000
+SET client_min_messages = debug1;
+SET
+BEGIN;
+BEGIN
+ALTER TABLE m_scan ALTER COLUMN qty SET NOT NULL;
+psql:/lab/f8-not-null.sql:48: DEBUG:  00000: verifying table "m_scan"
+LOCATION:  ATRewriteTable, tablecmds.c:6137
+ALTER TABLE
+SELECT mode FROM pg_locks WHERE relation = 'm_scan'::regclass AND pid = pg_backend_pid() ORDER BY mode;
+        mode         
+---------------------
+ AccessExclusiveLock
+(1 row)
+
+COMMIT;
+COMMIT
+RESET client_min_messages;
+RESET
+\echo '== F8.7 SET NOT NULL after a validated CHECK (qty IS NOT NULL): DEBUG1 messages'
+== F8.7 SET NOT NULL after a validated CHECK (qty IS NOT NULL): DEBUG1 messages
+CREATE TABLE m (id int PRIMARY KEY, qty int);
+CREATE TABLE
+INSERT INTO m SELECT g, g FROM generate_series(1, 1000) g;
+INSERT 0 1000
+ALTER TABLE m ADD CONSTRAINT m_qty_nn CHECK (qty IS NOT NULL) NOT VALID;
+ALTER TABLE
+ALTER TABLE m VALIDATE CONSTRAINT m_qty_nn;
+ALTER TABLE
+SET client_min_messages = debug1;
+SET
+BEGIN;
+BEGIN
+ALTER TABLE m ALTER COLUMN qty SET NOT NULL;
+psql:/lab/f8-not-null.sql:60: DEBUG:  00000: existing constraints on column "m.qty" are sufficient to prove that it does not contain nulls
+LOCATION:  NotNullImpliedByRelConstraints, tablecmds.c:8483
+ALTER TABLE
+SELECT mode FROM pg_locks WHERE relation = 'm'::regclass AND pid = pg_backend_pid() ORDER BY mode;
+        mode         
+---------------------
+ AccessExclusiveLock
+(1 row)
+
+COMMIT;
+COMMIT
+RESET client_min_messages;
+RESET
+\echo '== F8.8 SET NOT NULL with the CHECK still NOT VALID: DEBUG1 messages'
+== F8.8 SET NOT NULL with the CHECK still NOT VALID: DEBUG1 messages
+CREATE TABLE m_nv (id int PRIMARY KEY, qty int);
+CREATE TABLE
+INSERT INTO m_nv SELECT g, g FROM generate_series(1, 1000) g;
+INSERT 0 1000
+ALTER TABLE m_nv ADD CONSTRAINT m_nv_qty_nn CHECK (qty IS NOT NULL) NOT VALID;
+ALTER TABLE
+SET client_min_messages = debug1;
+SET
+ALTER TABLE m_nv ALTER COLUMN qty SET NOT NULL;
+psql:/lab/f8-not-null.sql:70: DEBUG:  00000: verifying table "m_nv"
+LOCATION:  ATRewriteTable, tablecmds.c:6137
+ALTER TABLE
+RESET client_min_messages;
+RESET

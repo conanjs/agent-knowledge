@@ -1,0 +1,13 @@
+$ rustc --edition 2024 src/a16_where_self_sized_dyn_call.rs -o build/a16_where_self_sized_dyn_call.exe
+error: the `load` method cannot be invoked on a trait object
+  --> src/a16_where_self_sized_dyn_call.rs:14:37
+   |
+ 5 |     async fn load(&self, key: u32) -> String where Self: Sized;
+   |                                                          ----- this has a `Sized` requirement
+...
+14 |     println!("{}", exec::block_on(d.load(5)));
+   |                                     ^^^^
+
+error: aborting due to 1 previous error
+
+[rustc exit code: 1]

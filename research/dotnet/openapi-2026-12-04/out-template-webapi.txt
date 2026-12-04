@@ -1,0 +1,38 @@
+> dotnet new webapi -o tmpl --no-restore
+The template "ASP.NET Core Web API" was created successfully.
+
+> tmpl/tmpl.csproj
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
+  </ItemGroup>
+
+</Project>
+> tmpl/Program.cs (first 15 lines)
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+
+app.UseHttpsRedirection();
+> dotnet restore (nuget.config clears all sources)
+  Determining projects to restore...
+D:\Company\labs-windows\round-1204\docs-a3\openapi\tmpl\tmpl.csproj : error NU1100: Unable to resolve 'Microsoft.AspNetCore.OpenApi (>= 10.0.12)' for 'net10.0'.
+  Failed to restore D:\Company\labs-windows\round-1204\docs-a3\openapi\tmpl\tmpl.csproj (in 130 ms).
+exit 1

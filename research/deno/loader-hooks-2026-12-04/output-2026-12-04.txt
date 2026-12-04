@@ -1,0 +1,117 @@
+## deno --version
+deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+v8 15.0.245.2-rusty
+typescript 6.0.3
+
+## c1: resolve hook aliases a bare name
+$ deno run --import ./loader.mjs main.mjs
+error: Import "greeting" not a dependency
+  hint: If you want to use the npm package, try running `deno add npm:greeting`
+    at file:///w/c1/main.mjs:1:23
+[exit 1]
+
+## c1 without the loader
+$ deno run main.mjs
+error: Import "greeting" not a dependency
+  hint: If you want to use the npm package, try running `deno add npm:greeting`
+    at file:///w/c1/main.mjs:1:23
+[exit 1]
+
+## c2: virtual module and .txt served as JSON (static imports)
+$ deno run --allow-read --import ./loader.mjs main.mjs
+config: {"mode":"virtual","port":8080}
+words: {"lines":["alpha","beta","gamma"]}
+[exit 0]
+
+## c2: the same through dynamic import()
+$ deno run --allow-read --import ./loader.mjs main-dynamic.mjs
+config: {"mode":"virtual","port":8080}
+words: {"lines":["alpha","beta","gamma"]}
+[exit 0]
+
+## c3: deno test --import with a mock loader
+$ deno test --import ./mock-loader.mjs service_test.mjs
+running 1 test from ./service_test.mjs
+userName uses the mocked db ... ok (20ms)
+
+ok | 1 passed | 0 failed (25ms)
+
+[exit 0]
+
+## c3: deno test without the loader
+$ deno test service_test.mjs
+running 1 test from ./service_test.mjs
+userName uses the mocked db ... FAILED (997µs)
+
+ ERRORS 
+
+userName uses the mocked db => ./service_test.mjs:2:6
+error: Error: real database called
+export function getUser(id) { throw new Error("real database called"); }
+                                    ^
+    at getUser (file:///w/c3/db.mjs:1:37)
+    at userName (file:///w/c3/service.mjs:2:33)
+    at file:///w/c3/service_test.mjs:3:15
+
+ FAILURES 
+
+userName uses the mocked db => ./service_test.mjs:2:6
+
+FAILED | 0 passed | 1 failed (4ms)
+
+error: Test failed
+[exit 1]
+
+## c4: generated source imports npm:lodash-es@latest, no deno.json
+$ deno run --allow-env --import ./loader.mjs main.mjs
+error: Uncaught (in promise) TypeError: Could not find constraint 'lodash-es@latest' in the list of packages.
+const m = await import("virtual:uses-npm");
+          ^
+    at async file:///w/c4/main.mjs:1:11
+[exit 1]
+
+## c4: generated source imports a node: built-in
+$ deno run --allow-env --allow-sys --import ./loader.mjs main.mjs
+loaded: [ "arch" ]
+[exit 0]
+
+## c4b: imports-map fix, generated source imports the mapped name (offline: npm registry not reachable)
+$ deno run --allow-env --import ./loader.mjs main.mjs
+error: Uncaught (in promise) TypeError: Could not find constraint 'lodash-es@4' in the list of packages.
+const m = await import("virtual:uses-npm");
+          ^
+    at async file:///w/c4b/main.mjs:1:11
+[exit 1]
+
+## c5: two loaders, A registered first, B second
+$ deno run --import ./loader-a.mjs --import ./loader-b.mjs main.mjs
+[B] load hook called, calling next
+[A] load hook called
+[A] got back from next
+[B] next returned: export default "from A";
+result: from A
+[exit 0]
+
+## c5: order swapped
+$ deno run --import ./loader-b.mjs --import ./loader-a.mjs main.mjs
+[A] load hook called
+[B] load hook called, calling next
+[B] next returned: export default "original";
+[A] got back from next
+result: from A
+[exit 0]
+
+## c6: module.register
+$ deno run main.mjs
+typeof registerHooks: function
+typeof register: function
+register returned without throwing
+[exit 0]
+
+## c7: --preload is an alias of --import
+$ deno run --preload ./loader.mjs main.mjs
+error: Import "greeting" not a dependency
+  hint: If you want to use the npm package, try running `deno add npm:greeting`
+    at file:///w/c1/main.mjs:1:23
+[exit 1]
+

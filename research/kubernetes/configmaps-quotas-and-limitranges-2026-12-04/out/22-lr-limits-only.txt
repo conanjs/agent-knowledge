@@ -1,0 +1,9 @@
+# limits only (200m, 128Mi), no requests: requests copied from limits
+$ kubectl apply -f manifests/23-lr-limits-only.yaml
+pod/limits-only created
+exit=0
+$ qos lr limits-only
+limits-only ns=lr qosClass=Guaranteed
+resources={"limits":{"cpu":"200m","memory":"128Mi"},"requests":{"cpu":"200m","memory":"128Mi"}}
+annotation=
+exit=0

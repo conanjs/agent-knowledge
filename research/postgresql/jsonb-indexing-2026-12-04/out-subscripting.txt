@@ -1,0 +1,68 @@
+Null display is "(null)".
+DROP TABLE
+CREATE TABLE
+INSERT 0 7
+--- S1 index beyond the end of an array: null padding
+UPDATE 1
+--- S2 assign through a scalar intermediate: error
+psql:/lab/subscripting.sql:11: ERROR:  cannot replace existing key
+DETAIL:  The path assumes key is a composite object, but it is a scalar value.
+--- S3 assign to a NULL column with a text key, and with an integer key
+UPDATE 1
+UPDATE 1
+--- S4 create a nested path in an empty object
+UPDATE 1
+--- S5 negative index assignment and read
+UPDATE 1
+ last | first | pg_typeof 
+------+-------+-----------
+ 30   | 1     | jsonb
+(1 row)
+
+--- S6 assigning a value that is not jsonb text: error
+psql:/lab/subscripting.sql:21: ERROR:  invalid input syntax for type json
+LINE 1: UPDATE s SET j['a']['b'] = 'not json' WHERE k = 'nested';
+                                   ^
+DETAIL:  Token "not" is invalid.
+CONTEXT:  JSON data, line 1: not...
+    k     |               j               
+----------+-------------------------------
+ arr      | [1, 2, null, null, null, "x"]
+ empty    | {"a": [{"b": 1}]}
+ neg      | [1, 2, 30]
+ nested   | {"a": {"b": 1}}
+ nullcol  | {"a": 1}
+ nullcol2 | [1]
+ scalar   | {"a": 1}
+(7 rows)
+
+--- S7 subscripted read through a missing key returns NULL; ->> on a missing key returns NULL
+  sub   | arrow  
+--------+--------
+ (null) | (null)
+(1 row)
+
+--- C1 containment and existence rules
+ arr_order_free | nested_flat | nested_match | not_top_level | scalar_in_array | not_reciprocal | exists_on_value | exists_nested 
+----------------+-------------+--------------+---------------+-----------------+----------------+-----------------+---------------
+ t              | f           | t            | f             | t               | f              | f               | f
+(1 row)
+
+--- C2 @? and @@ suppress errors; strict mode in a function raises
+ at_q_strict_missing | at_at_type_mismatch | at_at_not_boolean 
+---------------------+---------------------+-------------------
+ (null)              | (null)              | (null)
+(1 row)
+
+psql:/lab/subscripting.sql:38: ERROR:  JSON object does not contain key "b"
+ fn_silent 
+-----------
+ (null)
+(1 row)
+
+--- C3 duplicate keys and key order
+   jsonb_value    |     json_value      
+------------------+---------------------
+ {"a": 2, "b": 3} | {"b":1,"a":2,"b":3}
+(1 row)
+

@@ -1,0 +1,21 @@
+# scale the webhook to 0 (failurePolicy Fail): writes it covers fail, others pass
+$ kubectl scale deploy/widget-webhook -n ext-system --replicas=0
+deployment.apps/widget-webhook scaled
+exit=0
+$ kubectl apply -f manifests/44-widget-during-outage.yaml
+Error from server (InternalError): error when creating "manifests/44-widget-during-outage.yaml": Internal error occurred: failed calling webhook "widgets.lab.example.com": failed to call webhook: Post "https://widget-webhook.ext-system.svc:443/validate?timeout=5s": no endpoints available for service "widget-webhook"
+exit=1
+$ kubectl create configmap during-outage -n demo --from-literal=a=b
+error: failed to create configmap: Internal error occurred: failed calling webhook "widgets.lab.example.com": failed to call webhook: Post "https://widget-webhook.ext-system.svc:443/validate?timeout=5s": no endpoints available for service "widget-webhook"
+exit=1
+$ kubectl create configmap during-outage -n other --from-literal=a=b
+configmap/during-outage created
+exit=0
+$ kubectl patch widget blue3 -n demo --type merge -p {"spec":{"size":4}}
+Error from server (InternalError): Internal error occurred: failed calling webhook "widgets.lab.example.com": failed to call webhook: Post "https://widget-webhook.ext-system.svc:443/validate?timeout=5s": no endpoints available for service "widget-webhook"
+exit=1
+$ sh -c kubectl logs deploy/widget-controller -n ext-system | tail -3
+2026/12/03 21:37:30 controller: widget w1 deleted; its configmap is left to the garbage collector
+2026/12/03 21:37:43 controller: widget blue3: created configmap widget-blue3 map[color:blue size:3]
+2026/12/03 21:37:43 controller: widget blue3: status phase=Ready observedGeneration=1
+exit=0

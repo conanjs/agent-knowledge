@@ -1,0 +1,16 @@
+# maxarray=1000 vs int[100000], then maxarray=100000
+$ sh -c java -cp cache/classes com.example.DeserLab stream 'maxarray=1000' cache/streams/array.ser; java -cp cache/classes com.example.DeserLab stream 'maxarray=100000' cache/streams/array.ser; java -cp cache/classes com.example.DeserLab stream 'maxarray=100000;!*' cache/streams/array.ser
+JVM-wide filter: null
+filter -> UNDECIDED class=[I arrayLength=-1 depth=1 refs=1 bytes=21
+filter -> REJECTED class=[I arrayLength=100000 depth=1 refs=2 bytes=27
+stream filter calls=2
+RESULT array.ser: java.io.InvalidClassException: filter status: REJECTED
+JVM-wide filter: null
+filter -> UNDECIDED class=[I arrayLength=-1 depth=1 refs=1 bytes=21
+filter -> UNDECIDED class=[I arrayLength=100000 depth=1 refs=2 bytes=27
+RESULT array.ser: OK [I (stream filter calls=2)
+JVM-wide filter: null
+filter -> UNDECIDED class=[I arrayLength=-1 depth=1 refs=1 bytes=21
+filter -> UNDECIDED class=[I arrayLength=100000 depth=1 refs=2 bytes=27
+RESULT array.ser: OK [I (stream filter calls=2)
+exit=0

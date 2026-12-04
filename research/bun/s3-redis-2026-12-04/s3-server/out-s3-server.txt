@@ -1,0 +1,155 @@
+bun 1.4.5 (a7733435c) mode=main
+
+== S1 write and reads ==
+s3.write("t/hello.txt", string) → 15
+file("t/data.json").write(json, { type }) → 17
+Bun.write(s3file, string) → 13
+text() → "Hello SeaweedFS"
+json() → {"a":1,"b":[1,2]}
+arrayBuffer() → ArrayBuffer byteLength=15; bytes() → Uint8Array
+slice(0, 5).text() → "Hello"
+slice(6).text() → "SeaweedFS"
+slice(6, 9).text() → "Sea"
+slice(-4).text(): threw Error/S3Error code=InvalidRange message="The requested range is not satisfiable"
+Bun.write read back → "via Bun.write"
+write overwrites: write("t/hello.txt", "v2") → 2, text() → "v2"
+key "t/sp ace/ü+ö.txt": write → 7, text() → "odd key"
+stream() of 3000 bytes → 1 chunk(s), 3000 bytes
+
+== S2 exists, size, stat, delete ==
+exists(t/hello.txt) → true; file().exists() → true; exists(t/nope.txt) → false
+size(t/hello.txt) → 15; file().size → NaN
+stat(t/hello.txt): {"etag":"\"d9b9dcdee5495a0e08982235adbcd6a0\"","lastModified":"2026-12-04T00:51:10.000Z","size":15,"type":"text/plain;charset=utf-8","ctor":"S3Stat"}
+stat(t/data.json): {"etag":"\"888b3f60c76285b53b3cf2d23f9a98b8\"","lastModified":"2026-12-04T00:51:10.000Z","size":17,"type":"application/json;charset=utf-8","ctor":"S3Stat"}
+stat(t/bunwrite.txt): {"etag":"\"47f0808015f43ffe8414a798abb929a5\"","lastModified":"2026-12-04T00:51:10.000Z","size":13,"type":"text/plain;charset=utf-8","ctor":"S3Stat"}
+delete(t/bunwrite.txt) → true; exists after → false
+file().unlink() → true; exists after → false
+delete(t/never-existed.txt): true
+
+== S3 list, prefix and pagination ==
+list({ prefix: "l/" }) → keyCount=8 maxKeys=1000 isTruncated=false keys=["l/k00","l/k01","l/k02","l/k03","l/k04","l/k05","l/k06","l/sub/deep.txt"] next=undefined startAfter=undefined continuationToken=undefined commonPrefixes=undefined
+first entry fields: {"key":"l/k00","eTag":"\"9abcde3c584628a02620bf796dee1204\"","lastModified":"2026-12-04T00:51:10.000Z","size":2,"storageClass":"STANDARD"}
+continuationToken page 1 → keyCount=3 maxKeys=3 isTruncated=true keys=["l/k00","l/k01","l/k02"] next="l/k02" startAfter=undefined continuationToken=undefined commonPrefixes=undefined
+continuationToken page 2 → keyCount=3 maxKeys=3 isTruncated=true keys=["l/k03","l/k04","l/k05"] next="l/k05" startAfter=undefined continuationToken=set commonPrefixes=undefined
+continuationToken page 3 → keyCount=2 maxKeys=3 isTruncated=false keys=["l/k06","l/sub/deep.txt"] next=undefined startAfter=undefined continuationToken=set commonPrefixes=undefined
+continuationToken: pages=3 keys=8 unique=8
+startAfter page 1 → keyCount=3 maxKeys=3 isTruncated=true keys=["l/k00","l/k01","l/k02"] next="l/k02" startAfter=undefined continuationToken=undefined commonPrefixes=undefined
+startAfter page 2 → keyCount=3 maxKeys=3 isTruncated=true keys=["l/k03","l/k04","l/k05"] next="l/k05" startAfter=l/k02 continuationToken=undefined commonPrefixes=undefined
+startAfter page 3 → keyCount=2 maxKeys=3 isTruncated=false keys=["l/k06","l/sub/deep.txt"] next=undefined startAfter=l/k05 continuationToken=undefined commonPrefixes=undefined
+startAfter: pages=3 keys=8 unique=8
+list({ delimiter: "/" }) → keyCount=4 maxKeys=1000 isTruncated=false keys=["smoke.txt"] next=undefined startAfter=undefined continuationToken=undefined commonPrefixes=[{"prefix":"l/"},{"prefix":"m/"},{"prefix":"t/"}]
+list({ prefix: "l/", delimiter: "/" }) → keyCount=8 maxKeys=1000 isTruncated=false keys=["l/k00","l/k01","l/k02","l/k03","l/k04","l/k05","l/k06"] next=undefined startAfter=undefined continuationToken=undefined commonPrefixes=[{"prefix":"l/sub/"}]
+list({ prefix: "m/", fetchOwner: true }) → owner={"id":"admin","displayName":"admin"}
+list() with no options → keyCount=13 name=lab-bucket isTruncated=false
+list({ maxKeys: 0 }): "keyCount=0 maxKeys=0 isTruncated=false keys=[] next=undefined startAfter=undefined continuationToken=undefined commonPrefixes=undefined"
+
+== S4 multipart uploads ==
+source: 12582912 bytes sha256=24127af632207b91…
+writer({ partSize: 5 MiB, queueSize: 2 }), 12 × 1 MiB writes, end() → 12582912; size=12582912 etag="45bedd7c489dcafc97d4382a7182c570-3" readBack=12582912 sameSha=true
+writer() defaults, end() → 12582912; size=12582912 etag="45bedd7c489dcafc97d4382a7182c570-3" readBack=12582912 sameSha=true
+s3.write(key, 12 MiB Uint8Array) → 12582912; size=12582912 etag="d0d52af820aedd51b92b5a402a5962c9" readBack=12582912 sameSha=true
+writer() with 1 MiB total, end() → 1048576; size=1048576 etag="26e2437d8c01f4bceded84f9309ac88f"
+writer({ partSize: 1 MiB }) 12 MiB: threw RangeError/RangeError code=ERR_OUT_OF_RANGE message="The value of \"partSize\" is out of range. It must be >= 5242880 and <= 5368709120. Received 1048576"
+s3.write(key, 12 MiB, { partSize: 6 MiB, queueSize: 1 }): "12582912; size=12582912 etag=\"d0d52af820aedd51b92b5a402a5962c9\" readBack=12582912 sameSha=true"
+writer({ queueSize: 300 }): 1
+writer({ partSize: 6000 MiB }): threw RangeError/RangeError code=ERR_OUT_OF_RANGE message="The value of \"partSize\" is out of range. It must be >= 5242880 and <= 5368709120. Received 6291456000"
+
+== S6 presigned GET and the 302 ==
+fetch(server, { redirect: "manual" }) → status=302 location=http://s3w-weed:8333/lab-bucket/t/hello.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=lab-key-id%2F<date>%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=<now>&X-Amz-Expires=900&X-Amz-Signature=<64 hex>&X-Amz-SignedHeaders=host
+fetch(server) default redirect → status=200 redirected=true url host=s3w-weed:8333 content-type=text/plain;charset=utf-8 body="Hello SeaweedFS"
+fetch(presign("t/hello.txt")) → status=200 body="Hello SeaweedFS"
+fetch(presign("t/nope.txt")) → status=404 body="<?xml version=\"1.0\" encoding=\"UTF-8\"?> <Error><Code>NoSuchKey</Code><Message>The specified key does not exist.</Message><Resource>/lab-bucket/t/nope.txt</Resource><RequestId>18EDE6B06C4E433B75412DCC</RequestId><Key>t/nope.txt</Key><BucketName>lab-bucket</BucketName></Error>"
+HEAD with presign({ method: "HEAD" }) → status=200 content-length=15
+DELETE with presign({ method: "DELETE" }) → missing key status=204; existing key status=204, exists after → false
+presign({ method: "POST" }): "http://s3w-weed:8333/lab-bucket/t/post.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=lab-key-id%2F<date>%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=<now>&X-Amz-Expires=86400&X-Amz-Signature=<64 hex>&X-Amz-SignedHeaders=host"
+
+== S7 s3:// URLs in fetch and Bun.file ==
+fetch("s3://lab-bucket/t/hello.txt", { s3 }): "status=200 ok=true body=\"Hello SeaweedFS\""
+fetch(s3://…, { s3, headers: { range: "bytes=0-4" } }): "status=206 body=\"Hello\""
+fetch("s3://lab-bucket/t/nope.txt", { s3 }): "status=404 ok=false body=\"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n<Error><Code>NoSuchKey</Code><Message>The specified key does not exist.</Message><Resource>/lab-bucket/t/nope.txt</Resource><RequestId>18EDE6B06CE98019DAD6C540</\""
+fetch("s3://lab-bucket/t/hello.txt") with no s3 option and no S3_* env: threw Error/Error code=ERR_S3_MISSING_CREDENTIALS message="Missing S3 credentials. 'accessKeyId', 'secretAccessKey', 'bucket', and 'endpoint' are required"
+Bun.file("s3://lab-bucket/t/hello.txt", { ...keys, endpoint }).text(): "Hello SeaweedFS"
+fetch("s3://lab-bucket/t/fetch-put.txt", { method: "PUT", body, s3 }): "status=200; exists after → true"
+
+== S8 region and endpoint ==
+region=(none) credential=lab-key-id/<date>/auto/s3/aws4_request text(): "Hello SeaweedFS"
+region=us-east-1 credential=lab-key-id/<date>/us-east-1/s3/aws4_request text(): "Hello SeaweedFS"
+region=eu-west-1 credential=lab-key-id/<date>/eu-west-1/s3/aws4_request text(): "Hello SeaweedFS"
+region=xx-fake-9 credential=lab-key-id/<date>/xx-fake-9/s3/aws4_request text(): "Hello SeaweedFS"
+endpoint with trailing slash "http://s3w-weed:8333/" text(): "Hello SeaweedFS"
+endpoint without scheme "s3w-weed:8333" text(): threw Error/S3Error code=TLSHandshakeFailed message="an unexpected error has occurred"
+virtualHostedStyle presign → host=lab-bucket.s3w-weed:8333 path=/t/hello.txt
+virtualHostedStyle endpoint http://lab-bucket.s3w-weed:8333 text(): "Hello SeaweedFS"
+
+== S9 errors ==
+missing key text(): threw Error/S3Error code=NoSuchKey message="The specified key does not exist."
+missing key json(): threw Error/S3Error code=NoSuchKey message="The specified key does not exist."
+missing key bytes(): threw Error/S3Error code=NoSuchKey message="The specified key does not exist."
+missing key stat(): threw Error/S3Error code=NoSuchKey message="The specified key does not exist."
+missing key size(): threw Error/S3Error code=NoSuchKey message="The specified key does not exist."
+missing key slice(0, 5).text(): threw Error/S3Error code=NoSuchKey message="The specified key does not exist."
+S3Error shape: instanceof Error=true own keys=["message","name","code","path"] path=t/nope.txt stack starts="undefined"
+wrong secret text(): threw Error/S3Error code=SignatureDoesNotMatch message="The request signature we calculated does not match the signature you provided. Check your key and signing method."
+wrong secret write(): threw Error/S3Error code=SignatureDoesNotMatch message="The request signature we calculated does not match the signature you provided. Check your key and signing method."
+wrong secret exists(): threw Error/S3Error code=UnknownError message="an unexpected error has occurred"
+wrong secret list(): threw Error/S3Error code=SignatureDoesNotMatch message="The request signature we calculated does not match the signature you provided. Check your key and signing method."
+wrong secret stat(): threw Error/S3Error code=UnknownError message="an unexpected error has occurred"
+wrong secret size(): threw Error/S3Error code=UnknownError message="an unexpected error has occurred"
+wrong secret delete(): threw Error/S3Error code=SignatureDoesNotMatch message="The request signature we calculated does not match the signature you provided. Check your key and signing method."
+unknown access key text(): threw Error/S3Error code=InvalidAccessKeyId message="The access key ID you provided does not exist in our records."
+unknown access key write(): threw Error/S3Error code=InvalidAccessKeyId message="The access key ID you provided does not exist in our records."
+unknown access key exists(): threw Error/S3Error code=UnknownError message="an unexpected error has occurred"
+unknown access key stat(): threw Error/S3Error code=UnknownError message="an unexpected error has occurred"
+read-only identity text(): "Hello SeaweedFS"
+read-only identity write(): threw Error/S3Error code=AccessDenied message="Access Denied."
+read-only identity delete(): threw Error/S3Error code=AccessDenied message="Access Denied."
+missing bucket text(): threw Error/S3Error code=NoSuchBucket message="The specified bucket does not exist"
+missing bucket list(): threw Error/S3Error code=NoSuchBucket message="The specified bucket does not exist"
+missing bucket exists(): false
+read-only identity write to a missing bucket: threw Error/S3Error code=AccessDenied message="Access Denied."
+admin identity write to a missing bucket: 1
+admin identity text() back from that bucket: "x"
+
+== S10 requests Bun sends (capture server on 127.0.0.1, not SeaweedFS) ==
+file(k).text() → "xxxxx"
+    GET /cap-bucket/k range=null body=0 content-type=null
+slice(0, 5).text() → "xxxxx"
+    GET /cap-bucket/k range=bytes=0-4 body=0 content-type=null
+slice(6).text() → "xxxxx"
+    GET /cap-bucket/k range=bytes=6-4503599627370494 body=0 content-type=null
+slice(6, 9).text() → "xxxxx"
+    GET /cap-bucket/k range=bytes=6-8 body=0 content-type=null
+slice(-4).text() → "xxxxx"
+    GET /cap-bucket/k range=bytes=4503599627370491-4503599627370494 body=0 content-type=null
+exists(k) → true
+    HEAD /cap-bucket/k range=null body=0 content-type=null
+stat(k) → {"etag":"\"h\"","lastModified":"1970-01-01T00:00:00.000Z","size":0,"type":"","ctor":"S3Stat"}
+    HEAD /cap-bucket/k range=null body=0 content-type=null
+size(k) → 0
+    HEAD /cap-bucket/k range=null body=0 content-type=null
+delete(k) → true
+    DELETE /cap-bucket/k range=null body=0 content-type=null
+list({ prefix, maxKeys, continuationToken, delimiter, fetchOwner }) → "keyCount=0 maxKeys=3 isTruncated=false keys=[] next=undefined startAfter=undefined continuationToken=undefined commonPrefixes=undefined"
+    GET /cap-bucket/?continuation-token=tok&delimiter=/&fetch-owner=true&list-type=2&max-keys=3&prefix=l/ range=null body=0 content-type=null
+list({ startAfter }) → "keyCount=0 maxKeys=3 isTruncated=false keys=[] next=undefined startAfter=undefined continuationToken=undefined commonPrefixes=undefined"
+    GET /cap-bucket/?list-type=2&start-after=l/k02 range=null body=0 content-type=null
+write(k, "x", { type: "text/csv" }) → 1
+    PUT /cap-bucket/k.csv range=null body=1 content-type=text/csv
+write(k.json, string) with no type → 2
+    PUT /cap-bucket/k.json range=null body=2 content-type=application/json;charset=utf-8
+write(k, 12 MiB Uint8Array) → 12582912
+    PUT /cap-bucket/big.bin range=null body=12582912 content-type=application/octet-stream
+write(k, 12 MiB Blob) → 12582912
+    PUT /cap-bucket/big-blob.bin range=null body=12582912 content-type=application/octet-stream
+writer({ partSize: 5 MiB, queueSize: 2 }) 12 × 1 MiB → 12582912
+    POST /cap-bucket/big-writer.bin?uploads range=null body=0 content-type=application/octet-stream
+    PUT /cap-bucket/big-writer.bin?partNumber=1&uploadId=u1&x-id=UploadPart range=null body=5242880 content-type=null
+    PUT /cap-bucket/big-writer.bin?partNumber=2&uploadId=u1&x-id=UploadPart range=null body=5242880 content-type=null
+    PUT /cap-bucket/big-writer.bin?partNumber=3&uploadId=u1&x-id=UploadPart range=null body=2097152 content-type=null
+    POST /cap-bucket/big-writer.bin?uploadId=u1 range=null body=305 content-type=null
+writer() 1 MiB → 1048576
+    PUT /cap-bucket/small-writer.bin range=null body=1048576 content-type=application/octet-stream
+fetch("s3://cap-bucket/k", { s3, headers: { range: "bytes=0-4" } }) → 200
+    GET /cap-bucket/k range=bytes=0-4 body=0 content-type=null
+done
+exit 0

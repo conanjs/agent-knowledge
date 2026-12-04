@@ -1,0 +1,7 @@
+# no client deadline, back server works 5 s: the call just waits
+$ lab client -target 127.0.0.1:50051 -mode slow
+21:14:29.936324 [client] mode=slow result code=OK served-by=back elapsed~5s
+exit=0
+--- server log lines caused by this case:
+21:14:24.919797 [back] recv mode=slow grpc-previous-rpc-attempts=- deadline-remaining=none
+21:14:29.935712 [back] finished 5 s of work

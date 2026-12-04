@@ -1,0 +1,35 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-03T21:33:54Z | docker run  node dist/events.js
+# probe events | node v24.22.1 | @nestjs/event-emitter 12.0.3 | eventemitter2 6.4.9
+emit in onModuleInit returned false
+
+## case: event emitted in onModuleInit (before listeners are registered)
+seen: []
+
+## case: emit('order.created'): order of sync, priority, async and wildcard listeners
+emit returned true; seen right after emit: ["priority10(1)","plain(1)","wildcard order.*(1)","wildcard order.**(1)"]
+seen 50 ms later: ["priority10(1)","plain(1)","wildcard order.*(1)","wildcard order.**(1)","async+priority20(1)"]
+
+## case: emit('order.delayed.out_of_stock')
+seen: ["wildcard order.**(2)"]
+
+## case: listener throws, suppressErrors default
+[logger.error] listener failed (suppressErrors default) Error: listener failed (suppressErrors default)
+    at Listeners.failsSuppressed (/lab/dist/events.js:24:61)
+    at EventSubscribersLoader.wrapFunctionInTryCatchBlocks (file:///lab/node_modules/@nestjs/event-emitter/dist/event-subscribers.loader.js:151:46)
+    at EventEmitter.<anonymous> (file:///lab/node_modules/@nestjs/event-emitter/dist/event-subscribers.loader.js:84:61)
+    at EventEmitter.emit (/lab/node_modules/eventemitter2/lib/eventemitter2.js:1041:22)
+    at /lab/dist/events.js:115:63
+    at tryCase (/lab/dist/util.js:43:15)
+    at main (/lab/dist/events.js:115:30) Event
+emit returned true
+seen: ["failsSuppressed","wildcard order.*(3)","wildcard order.**(3)"]
+
+## case: emit vs emitAsync with an async listener (100 ms)
+after emit: ["wildcard order.*(5)","wildcard order.**(5)"]
+after await emitAsync: ["wildcard order.*(5)","wildcard order.**(5)","wildcard order.*(6)","wildcard order.**(6)","slow done(5)","slow done(6)"]; results=["slow-result",null,null]
+
+## case: listener throws, suppressErrors: false (last case: it may end the process)
+emit returned true
+uncaughtException: listener failed (suppressErrors: false)
+seen: ["failsLoud","wildcard order.*(4)","wildcard order.**(4)"]
+exit=0

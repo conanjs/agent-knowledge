@@ -1,0 +1,203 @@
+# require(esm) lab: win-24.22.1
+node v24.22.1 | v8 13.6.233.17-node.58 | win32 x64 | 10.0.26300
+run at 2026-12-03T18:08:23.127Z (UTC)
+
+## r01-namespace-shape
+$ node main.cjs   (cwd ns/)
+exit: 0
+--- stdout
+require(point.mjs): [Module: null prototype] {
+  __esModule: true,
+  default: [class Point],
+  distance: [Function: distance]
+}
+  keys: ["__esModule","default","distance"] | prototype: null | frozen-like (isSealed): true
+  typeof p: object | p.default === Point class: function | p.__esModule: true
+require(named-only.mjs): [Module: null prototype] { answer: 42 } | __esModule in n: false
+require(own-esmodule.mjs): [Module: null prototype] { __esModule: false, default: 'd' }
+import() namespace: [Module: null prototype] {
+  default: [class Point],
+  distance: [Function: distance]
+}
+same object as require(): false | same default class: true
+--- stderr
+
+
+## r02-tla-caught
+$ node main.cjs   (cwd tla/)
+exit: 0
+--- stdout
+caught: ERR_REQUIRE_ASYNC_MODULE | require() cannot be used on an ESM graph with top-level await. Use import() instead. To see where the top-level await comes from, use --experimental-print-required-tla.
+--- stderr
+
+
+## r03-tla-uncaught
+$ node uncaught.cjs   (cwd tla/)
+exit: 1
+--- stdout
+
+--- stderr
+node:internal/modules/esm/module_job:313
+    throw new ERR_REQUIRE_ASYNC_MODULE(filename, parent, locations);
+    ^
+
+Error [ERR_REQUIRE_ASYNC_MODULE]: require() cannot be used on an ESM graph with top-level await. Use import() instead. To see where the top-level await comes from, use --experimental-print-required-tla.
+Required module: <WORK>\tla\a.mjs
+Require stack:
+- <WORK>\tla\uncaught.cjs
+    at ModuleJobSync.throwIfAsyncGraph (node:internal/modules/esm/module_job:313:11)
+    at ModuleJobSync.runSync (node:internal/modules/esm/module_job:662:10)
+    at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:347:47)
+    at loadESMFromCJS (node:internal/modules/cjs/loader:1747:24)
+    at Module._compile (node:internal/modules/cjs/loader:1911:5)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12) {
+  code: 'ERR_REQUIRE_ASYNC_MODULE'
+}
+
+Node.js v24.22.1
+
+## r04-tla-print-required-tla
+$ node --experimental-print-required-tla uncaught.cjs   (cwd tla/)
+exit: 1
+--- stdout
+
+--- stderr
+<WORK>\tla\c.mjs:1
+
+await Promise.resolve();
+^
+
+Error [ERR_REQUIRE_ASYNC_MODULE]: require() cannot be used on an ESM graph with top-level await. Use import() instead.
+Required module: <WORK>\tla\a.mjs
+Require stack:
+- <WORK>\tla\uncaught.cjs
+    at ModuleJobSync.throwIfAsyncGraph (node:internal/modules/esm/module_job:313:11)
+    at ModuleJobSync.runSync (node:internal/modules/esm/module_job:662:10)
+    at ModuleLoader.importSyncForRequire (node:internal/modules/esm/loader:347:47)
+    at loadESMFromCJS (node:internal/modules/cjs/loader:1747:24)
+    at Module._compile (node:internal/modules/cjs/loader:1911:5)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12) {
+  code: 'ERR_REQUIRE_ASYNC_MODULE'
+}
+
+Node.js v24.22.1
+
+## r05-tla-require-after-import
+$ node after-import.cjs   (cwd tla/)
+exit: 0
+--- stdout
+require after import(): ERR_REQUIRE_ASYNC_MODULE
+--- stderr
+
+
+## r06-module-exports-string
+$ node main.cjs   (cwd mexp/)
+exit: 0
+--- stdout
+./plain.mjs: require() returns [class Point] | typeof distance = undefined | new v(1).x = 1
+./static.mjs: require() returns [class Point] { distance: [Function: distance] } | typeof distance = function | new v(1).x = 1
+--- stderr
+
+
+## r07-module-exports-string-import
+$ node main.mjs   (cwd mexp/)
+exit: 0
+--- stdout
+import * from plain.mjs keys: ["default","distance","module.exports"]
+--- stderr
+
+
+## r08-dual-package
+$ node main.mjs   (cwd dual/)
+exit: 0
+--- stdout
+dual-two: import gives esm, require gives cjs | same Thing class: false | new (import Thing) instanceof (require Thing): false | mark set via import seen via require: false
+esm-only: import gives esm, require gives esm | same Thing class: true | new (import Thing) instanceof (require Thing): true | mark set via import seen via require: true
+--- stderr
+
+
+## r09-features-default
+$ node main.cjs   (cwd flag/)
+exit: 0
+--- stdout
+process.features.require_module = true
+require(x.mjs): {"x":1}
+--- stderr
+
+
+## r10-features-no-require-module
+$ node --no-require-module main.cjs   (cwd flag/)
+exit: 0
+--- stdout
+process.features.require_module = false
+require(x.mjs) threw ERR_REQUIRE_ESM | require() of ES Module <WORK>\flag\x.mjs from <WORK>\flag\main.cjs not supported.
+--- stderr
+
+
+## r11-old-flag-name
+$ node --no-experimental-require-module main.cjs   (cwd flag/)
+exit: 0
+--- stdout
+process.features.require_module = false
+require(x.mjs) threw ERR_REQUIRE_ESM | require() of ES Module <WORK>\flag\x.mjs from <WORK>\flag\main.cjs not supported.
+--- stderr
+
+
+## r12-trace-require-module
+$ node --trace-require-module=all main.cjs   (cwd flag/)
+exit: 0
+--- stdout
+process.features.require_module = true
+require(x.mjs): {"x":1}
+--- stderr
+(node:<pid>) ExperimentalWarning: CommonJS module <WORK>\flag\main.cjs is loading ES Module <WORK>\flag\x.mjs using require().
+Support for loading ES Module in require() is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+## r13-import-commonjs
+$ node main.mjs   (cwd cjsimport/)
+exit: 0
+--- stdout
+import * from detectable.cjs: [Module: null prototype] {
+  default: { name: 'exported', other: 'also' },
+  'module.exports': { name: 'exported', other: 'also' },
+  name: 'exported',
+  other: 'also'
+}
+import * from opaque.cjs: [Module: null prototype] {
+  default: { name: 'built at run time' },
+  'module.exports': { name: 'built at run time' }
+}
+named import from opaque.cjs: SyntaxError | Named export 'name' not found. The requested module './opaque.cjs' is a CommonJS module, which may not support all module.exports as named exports.
+CommonJS modules can always be imported via the default export, for example using:
+
+import pkg from './opaque.cjs';
+const { name } = pkg;
+--- stderr
+
+
+## r14-syntax-detection
+$ node main.cjs   (cwd detect/)
+exit: 0
+--- stdout
+./untyped/lib.js -> {"kind":"esm syntax in .js, no type field"}
+./commonjs/lib.js -> threw SyntaxError  | Unexpected token 'export'
+--- stderr
+(node:<pid>) Warning: Failed to load the ES module: <WORK>\detect\commonjs\lib.js. Make sure to set "type": "module" in the nearest package.json file or use the .mjs extension.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+## r15-cycle
+$ node main.cjs   (cwd cycle/)
+exit: 0
+--- stdout
+caught: ERR_REQUIRE_CYCLE_MODULE | Cannot require() ES Module <WORK>\cycle\a.mjs in a cycle. (from <WORK>\cycle\main.cjs)
+--- stderr
+

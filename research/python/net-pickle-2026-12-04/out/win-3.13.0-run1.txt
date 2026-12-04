@@ -1,0 +1,64 @@
+$ /c/Users/doqua/.pyenv/pyenv-win/versions/3.13.0/python.exe -I -VV
+Python 3.13.0 (tags/v3.13.0:60403a5, Oct  7 2024, 09:38:07) [MSC v.1941 64 bit (AMD64)]
+$ /c/Users/doqua/.pyenv/pyenv-win/versions/3.13.0/python.exe -I probe_net.py work/certs
+N00 3.13.0 win32 OpenSSL 3.0.15 3 Sep 2024
+N00 socket.timeout is TimeoutError True getdefaulttimeout None
+N01 server recv() calls for 1,000,000 bytes 16 total 1000000 max chunk 65536
+N01 client got b'bye' then b'' (b'' = peer closed)
+N01 fileno after with -1
+N02 gettimeout 0.3 recv on silent peer ('builtins.TimeoutError: timed out',)
+N02 settimeout(0) recv ('builtins.BlockingIOError: [WinError 10035] A non-blocking socket operation could not be completed immediately',)
+N03 connect to closed port ('builtins.ConnectionRefusedError: [WinError 10061] No connection could be made because the target machine actively refused it',)
+N03 ConnectionRefusedError MRO ['ConnectionRefusedError', 'ConnectionError', 'OSError', 'Exception', 'BaseException', 'object']
+N04 framed messages received ['hello', '', 'worldworldworld']
+N05 lines back b'ONE\n' b'TWO\n'
+N10 status 200 type HTTPResponse ctype application/json body {'ok': True, 'ua': 'Python-urllib/3.13'}
+N11 redirect followed: final url path /json status 200
+N12 HTTPError code 404 is URLError True body b'{"error": "no such path"}' headers ctype application/json
+N13 Request with data: get_method POST
+N13 server saw {'method': 'POST', 'ctype': 'application/x-www-form-urlencoded', 'body': 'a=1'}
+N14 timeout 0.5 s on a 1.5 s response ('builtins.TimeoutError: timed out',)
+N15 refused port ('urllib.error.URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>',)
+N16 http.client 404: no exception, status 404 Not Found body b'{"error": "no such path"}'
+N20 default context: verify_mode CERT_REQUIRED check_hostname True minimum_version TLSv1_2
+N20 VERIFY_X509_STRICT set True VERIFY_X509_PARTIAL_CHAIN set True
+N21 system trust store vs test CA leaf ('SSLCertVerificationError', 20, 'unable to get local issuer certificate')
+N22 cafile=test CA, server_hostname=localhost ('ok', (b'HTTP/1.0 200 OK', 'TLSv1.3'))
+N23 cafile=test CA, wrong server_hostname ('SSLCertVerificationError', 62, "Hostname mismatch, certificate is not valid for 'wrong.invalid'.")
+N24 check_hostname without server_hostname ('builtins.ValueError: check_hostname requires server_hostname',)
+N25 leaf without Authority Key Identifier, default flags ('SSLCertVerificationError', 85, 'Missing Authority Key Identifier')
+N26 same leaf, VERIFY_X509_STRICT cleared ('ok', (b'HTTP/1.0 200 OK', 'TLSv1.3'))
+N27 urlopen https, context=trusted ('ok', b'pong')
+N28 urlopen https, default context ('urllib.error.URLError: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1020)>',)
+N29 CA without keyUsage, default flags ('SSLCertVerificationError', 92, 'CA cert does not include key usage extension')
+N30 same CA, VERIFY_X509_STRICT cleared ('ok', (b'HTTP/1.0 200 OK', 'TLSv1.3'))
+$ /c/Users/doqua/.pyenv/pyenv-win/versions/3.13.0/python.exe -I probe_pickle.py
+P00 3.13.0 DEFAULT_PROTOCOL 4 HIGHEST_PROTOCOL 5
+P01 protocol 0 bytes 109 head b'(dp0\nVid\np1\n' round trip equal True
+P01 protocol 1 bytes 107 head b'}q\x00(X\x02\x00\x00\x00idq' round trip equal True
+P01 protocol 2 bytes 108 head b'\x80\x02}q\x00(X\x02\x00\x00\x00i' round trip equal True
+P01 protocol 3 bytes 68 head b'\x80\x03}q\x00(X\x02\x00\x00\x00i' round trip equal True
+P01 protocol 4 bytes 54 head b'\x80\x04\x95+\x00\x00\x00\x00\x00\x00\x00}' round trip equal True
+P01 protocol 5 bytes 54 head b'\x80\x05\x95+\x00\x00\x00\x00\x00\x00\x00}' round trip equal True
+P01 dumps() with no protocol starts with b'\x80\x04'
+P02 top-level function ('ok', 'top')
+P02 lambda ("builtins.AttributeError: Can't get local object '<lambda>.<locals>.<lambda>'",)
+P02 nested class Outer.Inner ('ok', 'Outer.Inner')
+P02 bound method ('ok', 'm')
+P02 open file ("builtins.TypeError: cannot pickle 'BufferedReader' instances",)
+P02 socket ("builtins.TypeError: cannot pickle 'socket' object",)
+P02 generator ("builtins.TypeError: cannot pickle 'generator' object",)
+P02 function pickle text ["SHORT_BINUNICODE '__main__'", "SHORT_BINUNICODE 'top_level'", 'STACK_GLOBAL']
+P03 shared list still one object True cycle preserved True
+P04 dataclass Point(x=1, y=2) object.__getstate__ ('ok', {'x': 1, 'y': 2})
+P04 __getstate__/__setstate__ db://x socket
+P04 __reduce__ (<class '__main__.Temp'>, (21.5,)) 21.5
+P05 payload opcodes ['PROTO 4', 'FRAME 78', "SHORT_BINUNICODE 'builtins'", 'MEMOIZE', "SHORT_BINUNICODE 'print'", 'MEMOIZE', 'STACK_GLOBAL', 'MEMOIZE', "SHORT_BINUNICODE 'P05 >>> this line was printed by pickle.loads <<<'", 'MEMOIZE', 'TUPLE1', 'MEMOIZE', 'REDUCE', 'MEMOIZE', 'STOP']
+P05 >>> this line was printed by pickle.loads <<<
+P05 restricted unpickler ("_pickle.UnpicklingError: global 'builtins.print' is forbidden",)
+P05 restricted unpickler, plain data ('ok', True)
+P06 copyreg reducer applied on load 40
+P07 in-band size 1000013 out-of-band pickle size 4 buffers 1 round trip equal True
+P07 loads without buffers ('_pickle.UnpicklingError: pickle stream refers to out-of-band data but no *buffers* argument was given',)
+P08 error with location ("builtins.AttributeError: Can't get local object 'Box.__init__.<locals>.<lambda>'",)
+P09 object holding a socket ("builtins.TypeError: cannot pickle 'socket' object",)

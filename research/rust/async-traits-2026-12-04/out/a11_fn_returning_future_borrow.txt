@@ -1,0 +1,38 @@
+$ rustc --edition 2024 src/a11_fn_returning_future_borrow.rs -o build/a11_fn_returning_future_borrow.exe
+error[E0373]: async block may outlive the current function, but it borrows `x`, which is owned by the current function
+ --> src/a11_fn_returning_future_borrow.rs:9:34
+  |
+9 |     exec::block_on(run_twice(|x| async { log.push(x * 10); }));
+  |                                  ^^^^^            - `x` is borrowed here
+  |                                  |
+  |                                  may outlive borrowed value `x`
+  |
+note: async block is returned here
+ --> src/a11_fn_returning_future_borrow.rs:9:34
+  |
+9 |     exec::block_on(run_twice(|x| async { log.push(x * 10); }));
+  |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: to force the async block to take ownership of `x` (and any other referenced variables), use the `move` keyword
+  |
+9 |     exec::block_on(run_twice(|x| async move { log.push(x * 10); }));
+  |                                        ++++
+
+error: captured variable cannot escape `FnMut` closure body
+ --> src/a11_fn_returning_future_borrow.rs:9:34
+  |
+8 |     let mut log: Vec<u32> = Vec::new();
+  |         ------- variable defined here
+9 |     exec::block_on(run_twice(|x| async { log.push(x * 10); }));
+  |                                - ^^^^^^^^---^^^^^^^^^^^^^^^^
+  |                                | |       |
+  |                                | |       variable captured here
+  |                                | returns an `async` block that contains a reference to a captured variable, which then escapes the closure body
+  |                                inferred to be a `FnMut` closure
+  |
+  = note: `FnMut` closures only have access to their captured variables while they are executing...
+  = note: ...therefore, they cannot allow references to captured variables to escape
+
+error: aborting due to 2 previous errors
+
+For more information about this error, try `rustc --explain E0373`.
+[rustc exit code: 1]

@@ -1,0 +1,27 @@
+=== S1 server ssl=on, certificate CN=pg-server signed by c1-lab-ca; client has no ~/.postgresql/root.crt
+ls: cannot access '/root/.postgresql': No such file or directory
+host=pg-server sslmode=disable                             -> alice ssl=false 
+host=pg-server sslmode=allow                               -> alice ssl=false 
+host=pg-server sslmode=prefer                              -> alice ssl=true TLSv1.3 
+host=pg-server sslmode=require                             -> alice ssl=true TLSv1.3 
+host=pg-server sslmode=verify-ca                           -> psql: error: connection to server at "pg-server" (127.0.0.1), port 5432 failed: root certificate file "/root/.postgresql/root.crt" does not exist Either provide the file, use the system's trusted roots with sslrootcert=system, or change sslmode to disable server certificate verification. 
+host=pg-server sslmode=verify-full                         -> psql: error: connection to server at "pg-server" (127.0.0.1), port 5432 failed: root certificate file "/root/.postgresql/root.crt" does not exist Either provide the file, use the system's trusted roots with sslrootcert=system, or change sslmode to disable server certificate verification. 
+host=pg-server (no sslmode: default)                       -> alice ssl=true TLSv1.3 
+=== S2 with sslrootcert=/certs/ca.crt
+host=pg-server sslmode=require +rootcert                   -> alice ssl=true TLSv1.3 
+host=pg-server sslmode=verify-ca +rootcert                 -> alice ssl=true TLSv1.3 
+host=pg-server sslmode=verify-full +rootcert               -> alice ssl=true TLSv1.3 
+host=localhost sslmode=verify-ca +rootcert                 -> alice ssl=true TLSv1.3 
+host=localhost sslmode=verify-full +rootcert               -> psql: error: connection to server at "localhost" (::1), port 5432 failed: server certificate for "pg-server" does not match host name "localhost" 
+=== S3 a root.crt in the default location turns require into verify-ca
+host=pg-server sslmode=require, root.crt = wrong cert      -> psql: error: connection to server at "pg-server" (127.0.0.1), port 5432 failed: SSL error: certificate verify failed 
+=== S4 hostssl only: a client with sslmode=disable
+sslmode=disable                                            -> psql: error: connection to server at "pg-server" (127.0.0.1), port 5432 failed: FATAL:  no pg_hba.conf entry for host "127.0.0.1", user "alice", database "postgres", no encryption 
+sslmode=prefer                                             -> alice ssl=true TLSv1.3 
+=== S5 server ssl=off (downgrade): prefer and require
+ALTER SYSTEM
+off
+sslmode=prefer                                             -> alice ssl=false 
+sslmode=require                                            -> psql: error: connection to server at "pg-server" (127.0.0.1), port 5432 failed: server does not support SSL, but SSL was required 
+ALTER SYSTEM
+on

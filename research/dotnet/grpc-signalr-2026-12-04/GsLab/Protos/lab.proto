@@ -1,0 +1,17 @@
+syntax = "proto3";
+option csharp_namespace = "GsLab";
+package lab;
+
+service Greeter {
+  rpc SayHello (HelloRequest) returns (HelloReply);           // unary
+  rpc Slow (SlowRequest) returns (HelloReply);                // unary that waits, for deadlines
+  rpc Count (CountRequest) returns (stream CountReply);       // server streaming
+  rpc Fail (FailRequest) returns (HelloReply);                // error statuses
+}
+
+message HelloRequest { string name = 1; }
+message HelloReply { string message = 1; }
+message SlowRequest { int32 delay_ms = 1; bool honor_token = 2; }
+message CountRequest { int32 count = 1; int32 delay_ms = 2; }
+message CountReply { int32 n = 1; }
+message FailRequest { string kind = 1; }

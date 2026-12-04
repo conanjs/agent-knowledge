@@ -1,0 +1,16 @@
+# start background sleeps in the pod until fork fails (kubelet podPidsLimit=128); the image has no /tmp, so /dev/shm holds the counter
+$ kubectl exec -n pid pidtest -- sh -c echo "container cgroup pids.max=$(cat /sys/fs/cgroup/pids.max)"; sh -c "n=0; while [ \$n -lt 1000 ]; do sleep 30 & n=\$((n+1)); echo \$n > /dev/shm/n; done; echo loop-ended n=\$n" 2>/dev/shm/err; read n < /dev/shm/n; echo "background sleeps started=$n"; while read l; do echo "stderr: $l"; done < /dev/shm/err
+container cgroup pids.max=max
+background sleeps started=124
+stderr: sh: can't fork: Resource temporarily unavailable
+exit=0
+$ node d=$(find /sys/fs/cgroup/kubepods -maxdepth 2 -name podc307b280-2f76-4791-a33b-56d723c97909); echo pod cgroup=$d; echo pids.max=$(cat $d/pids.max) pids.current=$(cat $d/pids.current); cat $d/pids.events
+pod cgroup=/sys/fs/cgroup/kubepods/besteffort/podc307b280-2f76-4791-a33b-56d723c97909
+pids.max=128 pids.current=126
+max 1
+exit=0
+$ sleep 35
+exit=0
+$ kubectl exec -n pid pidtest -- sh -c echo "after the sleeps ended: processes=$(ps | wc -l)"
+error: Internal error occurred: Internal error occurred: error executing command in container: failed to exec in container: failed to start exec "fec594170eae820c688c16f6490c9e90f8301ed2cef4aba645d8d313b9d1f791": OCI runtime exec failed: exec failed: unable to start container process: error executing setns process: exit status 1; runc init error(s): nsexec-1[4309]: unable to spawn stage-2: Resource temporarily unavailable; nsexec-0[4307]: failed to sync with stage-1: next state (got 0 of 4 bytes)
+exit=1

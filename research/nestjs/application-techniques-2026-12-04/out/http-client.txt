@@ -1,0 +1,33 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-03T21:36:11Z | docker run  node dist/http-client.js
+# probe http-client | node v24.22.1 | @nestjs/http-client 0.0.3
+
+## case: baseUrl '/v1' + relative '/cats', params and query
+status=200 data={"path":"/v1/cats/a%20b?tag=x&tag=y","method":"GET"} url=<base>/v1/cats/a%20b?tag=x&tag=y
+
+## case: GET that fails twice with 503, default retry
+status=200 data={"ok":true,"attempt":3} upstream hits=3
+
+## case: POST that fails with 503
+threw HttpResponseError: POST http://127.0.0.1:37525/v1/flaky-post failed with 503 Service Unavailable
+second POST: HttpResponseError status=503 timeoutMs=undefined message=POST http://127.0.0.1:37525/v1/flaky-post failed with 503 Service Unavailable
+upstream hits for /flaky-post after two POST calls: 2
+
+## case: GET 404
+GET /missing: HttpResponseError status=404 timeoutMs=undefined message=GET http://127.0.0.1:37525/v1/missing failed with 404 Not Found
+instanceof HttpResponseError: true; body={"error":"no such cat","internal":"table cats_v2"}; hits=1
+
+## case: GET 404 with throwOnHttpError: false
+status=404 ok=false data={"error":"no such cat","internal":"table cats_v2"}
+
+## case: GET slow (500 ms) with timeout 200ms, default retry
+GET /slow: HttpTimeoutError status=undefined timeoutMs=200 message=GET http://127.0.0.1:37525/v1/slow timed out after 200ms
+instanceof HttpTimeoutError: true; upstream hits=3
+
+## case: toHttpException in a controller
+[logger.error] GET http://127.0.0.1:37525/v1/missing failed with 404 Not Found; answering 502 Bad Gateway HttpClient
+GET /proxy/missing -> 502 {"message":"Bad Gateway","statusCode":502}
+[logger.error] GET http://127.0.0.1:37525/v1/slow timed out after 200ms; answering 504 Gateway Timeout HttpClient
+GET /proxy/slow -> 504 {"message":"Gateway Timeout","statusCode":504}
+[logger.error] HttpResponseError: GET http://127.0.0.1:37525/v1/missing failed with 404 Not Found ExceptionsHandler
+GET /proxy/missing-raw -> 500 {"statusCode":500,"message":"Internal server error"}
+exit=0

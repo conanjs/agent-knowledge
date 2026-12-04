@@ -1,0 +1,141 @@
+Null display is "(null)".
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ datname  | datlocprovider | datcollate |  datctype  | datlocale | datcollversion 
+----------+----------------+------------+------------+-----------+----------------
+ postgres | c              | en_US.utf8 | en_US.utf8 | (null)    | 2.41
+(1 row)
+
+ server_encoding 
+-----------------
+ UTF8
+(1 row)
+
+=== O1 sort order of the same words under five collations
+CREATE TABLE
+INSERT 0 16
+-[ RECORD 1 ]-----+-----------------------------------
+C                 | -a 10 9 A B Z a a- b e f o Ö ß ä é
+pg_c_utf8         | -a 10 9 A B Z a a- b e f o Ö ß ä é
+pg_unicode_fast   | -a 10 9 A B Z a a- b e f o Ö ß ä é
+en_US.utf8 (libc) | 10 9 -a a a- A ä b B e é f o Ö ß Z
+en-US-x-icu       | -a 10 9 a A ä a- b B e é f o Ö ß Z
+
+=== O2 case mapping: upper, lower, casefold under the builtin and ICU collations
+   coll    | upper_strasse | lower_dotted_i | casefold 
+-----------+---------------+----------------+----------
+ pg_c_utf8 | STRAßE        | i              | straße
+(1 row)
+
+      coll       | upper_strasse | lower_dotted_i | casefold 
+-----------------+---------------+----------------+----------
+ pg_unicode_fast | STRASSE       | i̇              | strasse
+(1 row)
+
+    coll     | upper_strasse | lower_dotted_i | casefold 
+-------------+---------------+----------------+----------
+ en-US-x-icu | STRASSE       | i̇              | strasse
+(1 row)
+
+ coll | upper_strasse | lower_dotted_i | casefold 
+------+---------------+----------------+----------
+ C    | STRAßE        | İ              | straße
+(1 row)
+
+=== N1 a case-insensitive nondeterministic collation (ICU, level 2)
+CREATE COLLATION
+CREATE COLLATION
+ eq_case | eq_accent_level2 | eq_accent_level1 | eq_c 
+---------+------------------+------------------+------
+ t       | f                | t                | f
+(1 row)
+
+=== N2 LIKE, ILIKE, regular expressions, SIMILAR TO
+ like_eq | like_prefix | like_wild | like_wild_one_char 
+---------+-------------+-----------+--------------------
+ t       | t           | t         | f
+(1 row)
+
+psql:/lab/collations.sql:33: ERROR:  nondeterministic collations are not supported for ILIKE
+psql:/lab/collations.sql:34: ERROR:  nondeterministic collations are not supported for regular expressions
+psql:/lab/collations.sql:35: ERROR:  nondeterministic collations are not supported for regular expressions
+=== N3 UNIQUE, DISTINCT, GROUP BY under ci
+CREATE TABLE
+INSERT 0 1
+psql:/lab/collations.sql:39: ERROR:  duplicate key value violates unique constraint "users_ci_email_key"
+DETAIL:  Key (email)=(alice@example.COM) already exists.
+ rows_kept 
+-----------
+         1
+(1 row)
+
+ distinct_ci 
+-------------
+ Bob
+(1 row)
+
+ grp | count 
+-----+-------
+ Ann |     1
+ Bob |     3
+(2 rows)
+
+=== N4 B-tree deduplication: the same 200000 values (4 distinct) indexed under "C" and under ci
+CREATE TABLE
+INSERT 0 200000
+CREATE INDEX
+CREATE INDEX
+ relname |  bytes  |  size   
+---------+---------+---------
+ dup_c   | 1400832 | 1368 kB
+ dup_ci  | 4521984 | 4416 kB
+(2 rows)
+
+CREATE EXTENSION
+  idx   | allequalimage 
+--------+---------------
+ dup_c  | t
+ dup_ci | f
+(2 rows)
+
+=== N5 an index on a ci column for equality and for LIKE (sequential scans disabled)
+SET
+                      QUERY PLAN                      
+------------------------------------------------------
+ Index Only Scan using users_ci_email_key on users_ci
+   Index Cond: (email = 'ALICE@example.com'::text)
+(2 rows)
+
+                  QUERY PLAN                   
+-----------------------------------------------
+ Bitmap Heap Scan on users_ci
+   Filter: (email ~~ 'alice%'::text)
+   ->  Bitmap Index Scan on users_ci_email_key
+(3 rows)
+
+RESET
+=== N6 nondeterministic collation with the builtin or libc provider
+psql:/lab/collations.sql:58: ERROR:  nondeterministic collations not supported with this provider
+psql:/lab/collations.sql:59: ERROR:  nondeterministic collations not supported with this provider
+=== V1 recorded versus actual collation versions
+    collname     | collprovider | collversion | actual  
+-----------------+--------------+-------------+---------
+ C               | c            | (null)      | (null)
+ POSIX           | c            | (null)      | (null)
+ ci              | i            | 153.128     | 153.128
+ en-US-x-icu     | i            | 153.128     | 153.128
+ en_US.utf8      | c            | 2.41        | 2.41
+ pg_c_utf8       | b            | 1           | 1
+ pg_unicode_fast | b            | 1           | 1
+ ucs_basic       | b            | 1           | 1
+ und-x-icu       | i            | 153.128     | 153.128
+(9 rows)
+
+ datname  | datcollversion | actual 
+----------+----------------+--------
+ postgres | 2.41           | 2.41
+(1 row)
+

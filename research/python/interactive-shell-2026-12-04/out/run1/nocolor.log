@@ -1,0 +1,17 @@
+START argv=['python', '-q'] env_extra={'NO_COLOR': '1'}
+RAW   b'\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l>>> \x1b[?12l\x1b[?25h'
+TEXT  '>>> '
+
+SEND  b"x = 'text'\r"  # echo with NO_COLOR
+RAW   b"\x1b[1@x\x1b[1@ \x1b[1@=\x1b[1@ \x1b[1@'\x1b[1@t\x1b[1@e\x1b[1@x\x1b[1@t\x1b[1@'\x1b[14D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l>>> \x1b[?12l\x1b[?25h"
+TEXT  "x = 'text'\n\r>>> "
+
+SEND  b'1/0\r'  # traceback with NO_COLOR
+RAW   b'\x1b[1@1\x1b[1@/\x1b[1@0\x1b[7D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>Traceback (most recent call last):\r\n  File "<python-input-1>", line 1, in <module>\r\n    1/0\r\n    ~^~\r\nZeroDivisionError: division by zero\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l>>> \x1b[?12l\x1b[?25h'
+TEXT  '1/0\n\rTraceback (most recent call last):\r\n  File "<python-input-1>", line 1, in <module>\r\n    1/0\r\n    ~^~\r\nZeroDivisionError: division by zero\r\n>>> '
+
+SEND  b'\x04'  # Ctrl-D (EOF) on an empty line
+RAW   b'\x1b[4D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>'
+TEXT  '\n\r'
+EXIT  status=0
+

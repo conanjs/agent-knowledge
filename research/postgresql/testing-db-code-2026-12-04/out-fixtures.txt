@@ -1,0 +1,47 @@
+=== F1 a rolled-back test leaves no rows, but the identity sequence moved
+ rows_before | seq_before 
+-------------+------------
+           0 |          7
+(1 row)
+
+BEGIN
+INSERT 0 2
+ROLLBACK
+ rows_after | seq_after 
+------------+-----------
+          0 |         9
+(1 row)
+
+=== F2 a deferred foreign key is checked only at COMMIT: a test that rolls back never sees the violation
+BEGIN
+INSERT 0 1
+                  note                  
+----------------------------------------
+ insert accepted inside the transaction
+(1 row)
+
+ROLLBACK
+--- F2b the same with SET CONSTRAINTS ALL IMMEDIATE inside the test
+BEGIN
+SET CONSTRAINTS
+psql:/lab/fixtures.sql:17: ERROR:  insert or update on table "ledger" violates foreign key constraint "ledger_account_id_fkey"
+DETAIL:  Key (account_id)=(999999) is not present in table "accounts".
+ROLLBACK
+--- F2c the same, committed
+psql:/lab/fixtures.sql:20: ERROR:  insert or update on table "ledger" violates foreign key constraint "ledger_account_id_fkey"
+DETAIL:  Key (account_id)=(999999) is not present in table "accounts".
+=== F3 work committed on a second connection escapes the test transaction
+ rows_before 
+-------------
+           0
+(1 row)
+
+BEGIN
+INSERT 0 1
+INSERT 0 1
+ROLLBACK
+      tenant       
+-------------------
+ second-connection
+(1 row)
+

@@ -1,0 +1,13 @@
+### java -Djdk.tracePinnedThreads=full -cp classes Pinning monitor
+java.version=21.0.13.1 jdk.tracePinnedThreads=full case=monitor
+VirtualThread[#20,vt-monitor]/runnable@ForkJoinPool-1-worker-1 reason:MONITOR
+    java.base/java.lang.VirtualThread$VThreadContinuation.onPinned(VirtualThread.java:199)
+    java.base/jdk.internal.vm.Continuation.onPinned0(Continuation.java:393)
+    java.base/java.lang.VirtualThread.parkNanos(VirtualThread.java:635)
+    java.base/java.lang.VirtualThread.sleepNanos(VirtualThread.java:807)
+    java.base/java.lang.Thread.sleep(Thread.java:590)
+    Pinning.sleep(Pinning.java:20)
+    Pinning.lambda$main$0(Pinning.java:28) <== monitors:1
+    java.base/java.lang.VirtualThread.run(VirtualThread.java:329)
+case monitor finished
+exit 0

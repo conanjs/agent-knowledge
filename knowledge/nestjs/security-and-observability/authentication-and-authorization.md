@@ -1,0 +1,90 @@
+---
+schema: knowledge-doc/v1
+type: concept
+topic: nestjs/security-and-observability
+status: verified
+applies-to: ["NestJS 12.6.3", "@nestjs/authentication 0.1.8 (run)", "@nestjs/authorization (docs only)", "Node.js 24.22.1, TypeScript 6.0.3, CommonJS output", "docs.nestjs.com read 2026-12-04 (docs repo commit 6c3251a)"]
+last-verified: 2026-12-04
+last-updated: 2026-12-04
+derived-from: [nestjs/security-and-observability/security-reliability-observability-deep-dive.md]
+tags: [nestjs, authentication, authorization, sessions, jwt, guards, csrf]
+ranked-sources: true
+---
+
+# Authentication and authorization with @nestjs/authentication and @nestjs/authorization
+
+## Summary
+**TL;DR:** `@nestjs/authentication` registers a global guard: every route needs a signed-in user unless marked `@Public()`, and credential providers you write (session cookie, JWT bearer, API key) tell the guard who the caller is ✅[^docs-authn]. It ships sessions, password hashing, tokens and more on Node.js built-ins, keeps state in stores you register, and refuses to start without them when `NODE_ENV` is `production` (unless `allowInMemoryStorage: true`) ✅[^docs-authn][^lab]. (Corrected on 2026-12-04: this read "refuses to start in production without them"; the check reads `NODE_ENV` only, as the Edge cases table shows.) `@nestjs/authorization` adds policies, provider classes that answer "may this user do this?", and denies any handler that declares no check ✅[^docs-authz].
+**Use this when:** you add sign-in, bearer tokens or permissions to a NestJS 12 service, or replace a Passport-based setup.
+**Not this doc:** security headers, CORS, CSRF and rate limiting → `nestjs/security-and-observability/web-security-defaults.md`; guard order in the request pipeline → `nestjs/request-pipeline/request-lifecycle.md`.
+
+## Problem
+Hand-written authentication gets the details wrong: routes left open because a guard was forgotten, session fixation, login CSRF (a hostile page signing the victim into the attacker's account), tokens whose issuer or audience nobody checks, and state kept in one process's memory so a restart signs everyone out ✅[^docs-authn].
+
+## Mental model
+**Analogy:** a hotel. The front desk (global guard) asks each identification method in turn (credential providers in `order`): a room key card (session cookie), a booking code (JWT), a partner badge (API key). The first that recognises you wins. Without any, only the lobby (`@Public()`) is open. Floor staff (policies) then decide which rooms you may enter.
+
+**Artifact:**
+```ts
+@Injectable() class SessionAuth extends SessionCookieProvider<User> {
+  constructor(private users: Users, registry: AuthenticationRegistry) { super(); registry.registerProvider(this); }
+  validate(s: SessionRecord) { return this.users.byId(s.userId); }   // null ends the session
+}
+@Module({ imports: [AuthenticationModule.forRoot({ session: { absoluteTtl: '14d', idleTtl: '3d' } })],
+          providers: [Users, SessionAuth] })
+class AppModule {}
+```
+
+## How it works
+1. **Global guard.** Importing `AuthenticationModule` registers `AuthenticationGuard` globally (`globalGuard: true` by default); every route answers `401` to anonymous callers unless it has `@Public()` ✅[^docs-authn]. In the lab: `401` with `errorCode: missing_credentials` and `WWW-Authenticate: Bearer realm="lab"` ✅[^lab].
+2. **Providers.** Each provider returns a user or `null`; the guard asks them in ascending `order` and the first user wins ✅[^docs-authn]. `validate()` runs on every authenticated request, so a deleted user loses access at once ✅[^docs-authn].
+3. **Sign-in.** `SignInService.signIn(userId, { method })` creates the session and sets the `__Host-sid` cookie (`HttpOnly`, `Secure`, `SameSite=Lax`, a 256-bit token of which only the SHA-256 hash is stored), deletes the browser's previous session, and refuses a sign-in posted from another site with `403` ✅[^docs-authn]. With `cookie.secure: false` the cookie is `sid` ✅[^docs-authn][^lab].
+4. **Writes from other origins.** The module ignores the session cookie on `POST`, `PUT`, `PATCH`, `DELETE` and WebSocket handshakes from another origin; clients that send neither `Sec-Fetch-Site` nor `Origin` are unaffected ✅[^docs-authn].
+5. **Passwords.** `PasswordHasher.hash()` and `verify(password, hash)` use scrypt from `node:crypto` at OWASP's parameters (N=2^17, about 128 MiB per hash) on the libuv thread pool ✅[^docs-hashing][^docs-authn].
+6. **Tokens.** With `accessToken.key` (at least 32 bytes; HS256 for a secret), `TokenService.issue()` returns an access token and a rotating refresh token; `JwtBearerProvider` checks signature, `exp`, `iss`, `aud` ✅[^docs-authn][^lab].
+7. **Stores.** Sessions and tokens live in memory until a provider registers a store; with `NODE_ENV=production` startup fails unless `allowInMemoryStorage: true` ✅[^docs-authn][^lab].
+8. **Authorization.** Policies are providers; `@Can()` on a route calls a policy method; record checks go in services after loading the record; a handler without a check is denied and `@Public()` counts as a check; import `AuthenticationModule` first ✅[^docs-authz][^docs-authn].
+
+## Worked example
+One application with `SessionAuth` (order 0) and `JwtAuth` (order 1), `accessToken.ttl: '5m'` and a random 32-byte key per run ✅[^lab]:
+
+| Step | Result |
+|---|---|
+| `GET /me`, nothing sent | `401 {"message":"Unauthorized","statusCode":401,"errorCode":"missing_credentials"}` |
+| `GET /catalog` (`@Public()`) | `200` |
+| `POST /auth/sign-up` | `201`; `Set-Cookie: sid=<value>; Max-Age=3600; Path=/; HttpOnly; SameSite=Lax` |
+| `GET /me` with that cookie | `200` with the user |
+| `POST /auth/sign-in`, `Sec-Fetch-Site: cross-site` | `403 Cross-origin sign-in refused` |
+| `POST /auth/sign-in` sending the old cookie | `200`; the old cookie then gets `401` |
+| `POST /auth/token` | `accessToken`, `refreshToken`, `expiresIn`; header `{"alg":"HS256","typ":"JWT"}`; claims `iss`, `aud`, `jti`, `amr`, `sub`, `iat`, `exp`, with `exp − iat` = 300 |
+| `GET /me`, bearer token / tampered token | `200` / `401 invalid signature` |
+| Same app, `NODE_ENV=production`, `app.init()` | throws `AuthenticationStorage: no store is registered for sessions (SessionStore) and refreshTokens (RefreshTokenStore) …` |
+
+## Edge cases
+| Case | What happens | Why |
+|---|---|---|
+| `NODE_ENV` unset in production | Runs on in-memory stores; only a startup log line says so ✅[^docs-authn][^lab] | The refusal checks `NODE_ENV` only |
+| `AuthorizationModule` imported first | Fails at startup with `AuthenticationGuard` ✅[^docs-authn]; with another authentication guard, such as a subclass of Passport's `AuthGuard()`, it only logs an error, the app starts, and every `@Can()` check sees a guest ✅[^docs-authz] (corrected on 2026-12-04: said "Fails at startup" with no condition) | Global guards run in import order; authorization needs the user |
+| Two apps share users, only one configures `mfa` | A user signs in to the other with a password alone ✅[^docs-authn] | Each app decides from its own options |
+| Cached response on a route with record checks | Serves one user's record to another ✅[^docs-authz] | The cache answers before the policy runs |
+| `accessToken.key` missing | The application refuses to start, naming `accessToken.key` ✅[^docs-authn] | The key (at least 32 bytes) is required with `accessToken` ✅[^docs-authn] |
+
+## Takeaways
+- Keep the global guard on and mark open routes with `@Public()`; never add authentication route by route. [rule-candidate]
+- Register database stores and set `NODE_ENV=production` in every deployment. [rule-candidate]
+- Put record-level permission checks in services, after loading the record.
+
+## Verification status
+- Verified: 23 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+
+## References
+- [`research/nestjs/security-observability-2026-12-04/`](../../../research/nestjs/security-observability-2026-12-04/README.md) — the lab of 2026-12-04, `@nestjs/authentication` 0.1.8 on NestJS 12.6.3; raw outputs `out/probe-auth.txt`, `out/probe-auth-production.txt`, source `src/probe-auth.ts`. [^lab]
+- [Authentication](https://docs.nestjs.com/security/authentication) — NestJS, living. Rank 1. Backs: the guard, providers, sign-in, cookies, tokens, stores, production checklist, module options. [^docs-authn]
+- [Authorization](https://docs.nestjs.com/security/authorization) — NestJS, living. Rank 1. Backs: policies, denial without a check, caching warning. [^docs-authz]
+- [Encryption and Hashing](https://docs.nestjs.com/security/encryption-and-hashing) — NestJS, living. Rank 1. Backs: `PasswordHasher` parameters. [^docs-hashing]
+- `nestjs/security-and-observability/security-reliability-observability-deep-dive.md` — the deep dive this doc was synthesized from.
+
+## Related
+- `nestjs/security-and-observability/security-reliability-observability-deep-dive.md`
+- `nestjs/security-and-observability/web-security-defaults.md`
+- `nestjs/request-pipeline/request-lifecycle.md` — where guards run.

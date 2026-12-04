@@ -1,0 +1,10 @@
+mode=options runtime=.NET 10.0.12
+HealthCheckPublisherOptions defaults: Delay=00:00:05 Period=00:00:30 Timeout=00:00:30 Predicate=null
+HealthCheckOptions.ResultStatusCodes defaults: Healthy=200, Degraded=200, Unhealthy=503
+HealthCheckOptions.AllowCachingResponses default: False; Predicate: null
+HealthCheckRegistration with failureStatus null: FailureStatus=Unhealthy Timeout=-00:00:00.0010000 Delay=null Period=null
+set Period = 500 ms: ArgumentException: The Period must be greater than or equal to one second. (Parameter 'value')
+set Period = InfiniteTimeSpan: ArgumentException: The Period must be greater than or equal to one second. (Parameter 'value')
+set Delay = InfiniteTimeSpan: ArgumentException: The Delay must not be infinite. (Parameter 'value')
+set Timeout = InfiniteTimeSpan: accepted
+exit 0

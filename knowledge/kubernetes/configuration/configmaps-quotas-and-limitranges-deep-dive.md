@@ -1,0 +1,184 @@
+---
+schema: deep-dive/v1
+topic: kubernetes/configuration
+status: draft
+applies-to: ["Kubernetes v1.36.7+k3s1 (rancher/k3s:v1.36.7-k3s1, containerd 2.3.7, cgroup v2, cgroupfs driver) on Docker Desktop 29.9.2, WSL2 kernel 6.18.58.1", "kubernetes.io Configuration and Policies pages, retrieved 2026-12-04"]
+last-updated: 2026-12-04
+last-verified: 2026-12-04
+synthesized-into:
+  - { path: kubernetes/configuration/configmaps-quotas-and-limitranges.md, on: 2026-12-04 }
+tags: [kubernetes, configmap, limitrange, resourcequota, pid-limit, qos, fork-bomb, admission]
+---
+
+# ConfigMap updates, LimitRange, ResourceQuota and PID limits
+
+## Summary
+**TL;DR:** Four namespace- or node-level controls decide what a pod gets before and while it runs. A ConfigMap change reaches a **mounted file** after up to the kubelet sync period plus the cache delay (89 s in the lab), but never an **env var** or a **`subPath`** file until the pod is recreated. A **LimitRange** fills in missing requests and limits at admission, which changes the pod's QoS (quality of service) class. A **ResourceQuota** rejects a pod with 403 Forbidden when it would exceed the namespace total, or when it sets no requests or limits for a quota'd resource. A kubelet **PID limit** caps the processes per pod, so a fork bomb stops at the cap, and zombie processes keep holding their PIDs. ✅[^cm][^lr][^rq][^pid][^l11][^l21][^l31][^l41][^l42]
+
+**Use this when:** a config change "did not take effect"; pods get CPU and memory values nobody wrote; a Deployment stays below its replica count; a pod cannot start processes or `kubectl exec` fails with "Resource temporarily unavailable".
+
+**Depth:** ConfigMap consumption (env, volume, `subPath`, immutable) and the update path; LimitRange defaulting and validation and its effect on QoS; ResourceQuota admission for pods and for Deployments; the pod PID limit, where it is visible, fork bombs and zombies. One k3s lab, 18 cases.
+
+**Abbreviations.** PID: process ID. QoS: quality of service (Guaranteed, Burstable, BestEffort). API: application programming interface. TTL: time to live. CPU: central processing unit; `100m` = 0.1 CPU. MiB: mebibyte (1,048,576 bytes).
+
+## 1. Mental model
+
+**Analogy:** a namespace is a shared office floor. The ConfigMap is the notice board: people at their desks (mounted files) see a new notice after the next round of the person who pins notices, but a note someone copied into their notebook on day one (an env var) never changes. The LimitRange is the "standard desk kit" handed to anyone who arrives without one, plus a rule on the biggest desk allowed. The ResourceQuota is the floor's total budget: the receptionist refuses a new arrival who would push the floor over budget. The PID limit is the number of chairs per team: a team that keeps adding people runs out of chairs, and chairs left with coats on them (zombies) stay taken.
+
+**Artifact:** the four objects and the one kubelet setting the lab used:
+
+```yaml
+kind: LimitRange        # namespace lr
+spec: {limits: [{type: Container, default: {cpu: 500m, memory: 256Mi},
+                 defaultRequest: {cpu: 100m, memory: 64Mi}, max: {cpu: "1", memory: 512Mi}}]}
+---
+kind: ResourceQuota     # namespace rq
+spec: {hard: {pods: "3", requests.cpu: "1", requests.memory: 512Mi, limits.cpu: "2", limits.memory: 1Gi}}
+# kubelet: --pod-max-pids=128   (podPidsLimit in the kubelet config file)
+```
+
+## 2. Who acts, and when
+
+| Actor | Acts on | When | Effect |
+|---|---|---|---|
+| API server admission: LimitRanger | Pods (and PVCs) in a namespace with a LimitRange | Create | Sets default requests and limits, then rejects values outside min, max or ratio with 403 ✅[^lr] |
+| API server admission: ResourceQuota | Objects in a namespace with a quota | Create and update | Rejects with 403 if usage would exceed `hard`, or if a pod sets no value for a quota'd cpu or memory resource ✅[^rq] |
+| kubelet | Mounted ConfigMap volumes | Every pod sync | Refreshes the files from its cache ✅[^cm] |
+| kubelet + kernel pids controller | Every pod's cgroup | Pod start; every `fork` | Writes `pids.max`; the kernel refuses new processes past it ✅[^pid][^l40] |
+
+Admission runs only when an object is written: a LimitRange or quota added later leaves existing pods unchanged. ✅[^lr][^rq]
+
+## 3. ConfigMaps: which consumer sees an update
+
+### 3.1 Three ways to consume one key
+
+The lab pod `cm-reader` read the key `greeting` three ways: as the env var `GREETING`, as the file `/config/greeting` from a ConfigMap volume, and as `/sub/greeting`, the same volume mounted with `subPath: greeting`. ✅[^l10]
+
+### 3.2 The update path
+
+1. A client updates the ConfigMap (`kubectl patch … greeting=bonjour`). ✅[^l11]
+2. The kubelet's cache learns the new value; by default through a watch, or by TTL, or by reading the API server each time (`configMapAndSecretChangeDetectionStrategy`). ✅[^cm] The lab kubelet used `Watch`. ✅[^l00]
+3. On its next sync of the pod, the kubelet writes the new files into a new timestamped folder and switches the `..data` link to it. The documented worst case is the kubelet sync period plus the cache delay. ✅[^cm] The lab mount showed `..data -> ..2026_12_03_21_29…` before and a new timestamped folder after. ✅[^l10][^l11]
+4. The application must re-read the file; Kubernetes does not signal it. ⚠️ unverified (analysis, ours: none of the pages read describes a notification)
+
+Lab, `syncFrequency: 1m0s`, polling every 5 s: the file still read `hello` at `t+84s` and `bonjour` at `t+89s`. ✅[^l00][^l11] So "about a minute" is a typical wait, not a bound to rely on. ⚠️ unverified (analysis, ours: two runs, 89 s here and 74 s in the first run, whose output was overwritten and is recorded only in the lab README's run history ✅[^readme]; both exceed the 60 s sync period plus a watch delay, so some extra delay, such as jitter, is at work. Corrected on 2026-12-04: this said "one run")
+
+### 3.3 Results
+
+| Consumer | After the patch, same pod | After the pod is recreated | Source |
+|---|---|---|---|
+| Volume file `/config/greeting` | `bonjour` (after 89 s) | `bonjour` | ✅[^cm][^l11][^l12] |
+| Env var `GREETING` | `hello`: never updated | `bonjour` | ✅[^cm][^l11][^l12] |
+| `subPath` file `/sub/greeting` | `hello`: never updated | `bonjour` | ✅[^cm][^l11][^l12] |
+
+### 3.4 Immutable ConfigMaps
+
+`immutable: true` (available since v1.19) blocks changes to `data`, and cannot be reverted: delete and recreate the ConfigMap instead. The page gives the reason: the kubelet stops watching immutable ConfigMaps, which lowers API server load. ✅[^cm] Lab: both a data patch and `immutable: false` were refused with `Forbidden: field is immutable when \`immutable\` is set`. ✅[^l13]
+
+A ConfigMap holds at most 1 MiB. ✅[^cm]
+
+## 4. LimitRange
+
+### 4.1 What admission does
+
+First the LimitRange admission controller applies the default request and limit to containers that set none; then it checks min, max and the limit/request ratio, and rejects violations with 403 Forbidden. It checks only at admission. With two LimitRanges in one namespace, which default applies is not deterministic. ✅[^lr]
+
+### 4.2 Lab cases
+
+| Pod's `resources` | Result | QoS | Source |
+|---|---|---|---|
+| none, namespace with the LimitRange | requests 100m/64Mi, limits 500m/256Mi; annotation `LimitRanger plugin set: cpu, memory request for container app; cpu, memory limit for container app` | Burstable | ✅[^l21] |
+| none, namespace without a LimitRange | `{}` | BestEffort | ✅[^l21] |
+| limits 200m/128Mi only | requests 200m/128Mi, copied from the limits; no LimitRanger annotation | Guaranteed | ✅[^l22] |
+| limit cpu 2 | `Forbidden: maximum cpu usage per Container is 1, but limit is 2` | — | ✅[^l23] |
+| request cpu 700m, no limit | `Invalid value: "700m": must be less than or equal to cpu limit of 500m` | — | ✅[^l24] |
+
+Why the QoS changes: Guaranteed needs every container to have equal CPU and memory requests and limits; Burstable is anything with at least one request or limit that is not Guaranteed; BestEffort has none. ✅[^qos] A LimitRange whose defaults have request < limit turns every bare pod from BestEffort into Burstable. ✅[^l21] Under node pressure BestEffort pods are evicted first, then Burstable, then Guaranteed. ✅[^qos]
+
+The limits-only row: Kubernetes copies a limit into the request when "no admission-time mechanism has applied a default request". ✅[^res] In the lab the LimitRange had a `defaultRequest` of 100m, yet the request became 200m, the copy. ✅[^l22] Analysis, ours: the copy is API defaulting, which runs before admission, so the LimitRanger found a request already set. ⚠️ unverified
+
+The 700m row is the page's own example: a LimitRange does not check that its default limit is at least the pod's request, so the pod becomes invalid. ✅[^lr][^l24] Fix: set both request and limit in the pod. ✅[^lr]
+
+## 5. ResourceQuota
+
+### 5.1 What admission does
+
+The quota tracks the namespace's usage. A create or update that would exceed `hard` is rejected with 403 Forbidden and a message naming the constraint. If a quota covers `cpu` or `memory`, every new pod must set requests or limits for it, or it may be rejected. Quota changes do not touch existing objects. ✅[^rq] Compute resources count pods in a non-terminal state; `pods` counts pods whose phase is not `Failed` or `Succeeded`. ✅[^rq]
+
+### 5.2 Lab cases (quota: pods 3, requests.cpu 1, requests.memory 512Mi, limits.cpu 2, limits.memory 1Gi)
+
+| Step | Result | Source |
+|---|---|---|
+| Pod without resources | `failed quota: team-quota: must specify limits.cpu for: app; limits.memory for: app; requests.cpu for: app; requests.memory for: app` | ✅[^l31] |
+| p1, request 600m | created | ✅[^l32] |
+| p2, request 600m | `exceeded quota: team-quota, requested: requests.cpu=600m, used: requests.cpu=600m, limited: requests.cpu=1` | ✅[^l32] |
+| Deployment, 3 replicas of 100m | Deployment created, `2/3` ready; ReplicaSet events `FailedCreate … exceeded quota: team-quota, requested: pods=1, used: pods=3, limited: pods=3` | ✅[^l33] |
+
+The Deployment row is the trap the page warns about: the Deployment object itself is accepted, and the page says to check the Deployment's status, for example with `kubectl describe`. ✅[^rq] In the lab the Deployment showed only the count, `2/3`, and the quota message appeared in the ReplicaSet's `FailedCreate` events; the lab did not run `kubectl describe deployment`. ✅[^l33] (Corrected on 2026-12-04: this said the shortfall "shows only in its ReplicaSet's events and status", but `kubectl get deploy` itself showed `2/3`.) A LimitRange in the same namespace avoids the "must specify" rejection by filling in defaults. ✅[^rq]
+
+## 6. PID limits
+
+### 6.1 Where the limit lives
+
+The per-pod PID limit is a kubelet setting, `--pod-max-pids` or `podPidsLimit` in the kubelet config file; pods cannot set their own. Nodes can differ, so the same pod can get a different limit on another node. Node-level reservations use `pid=<n>` in `--system-reserved` and `--kube-reserved`. ✅[^pid]
+
+The lab started k3s with `--kubelet-arg=pod-max-pids=128`; the kubelet's live config reported `"podPidsLimit":128`. ✅[^l00] Inside the container, `/sys/fs/cgroup/pids.max` reads `max`, because the limit sits on the **pod** cgroup one level up; on the node the pod cgroup `…/kubepods/besteffort/pod<uid>/pids.max` reads `128`. ✅[^l00][^l40]
+
+### 6.2 Hitting the limit
+
+| Case | What happened | Source |
+|---|---|---|
+| Loop starting `sleep 30 &` until fork fails | 124 started, then `sh: can't fork: Resource temporarily unavailable`; pod cgroup `pids.current=126`, `pids.events` `max 1` | ✅[^l40] |
+| Classic fork bomb `b(){ b \| b & }; b` with a 200m CPU limit | after 20 s: `pids.max=128 pids.current=128`, `max 66` refused forks; node `Ready`, another pod's `kubectl exec` worked, all pods together held 283 PIDs against the kernel's `pid_max` of 4,194,304 | ✅[^l41] |
+| `kubectl exec` into the full pod | fails: `runc init … unable to spawn stage-2: Resource temporarily unavailable` | ✅[^l40][^l42] |
+
+This is the protection the page describes: one pod cannot exhaust the node's PIDs, though a per-pod limit does not protect the node agents themselves, and `pid.available` eviction is only a periodic signal, not a limit. ✅[^pid] What a workload does after a failed fork (crash, retry, fail its probes) decides whether the pod gets rescheduled; the page says it "may or may not lead to rescheduling". ✅[^pid] (Corrected on 2026-12-04: this said "restarted".)
+
+### 6.3 Zombies keep their PIDs
+
+When the loop's shell died, its 124 `sleep` children were re-parented to the container's PID 1, a plain `sleep` that never calls `wait`. 35 s after the 30 s sleeps started, so about 5 s after they ended, the pod still held 126 PIDs (corrected on 2026-12-04: this said "35 s after the sleeps ended"; `run.sh` waits 35 s after the loop that starts them), `cgroup.procs` listed only `sleep` and `pause`, and PID 1 had 124 children in state `Z` (zombie); `kubectl exec` still failed. ✅[^l42] Analysis, ours: a PID 1 that reaps children (an init such as `tini`, or a shell that waits) avoids this, and a zombie leak can exhaust a pod's PID limit with no CPU or memory use at all. ⚠️ unverified
+
+## 7. Edge cases and pitfalls
+
+| Case | What happens | Evidence |
+|---|---|---|
+| Config read from env vars | Changes need a pod restart (for example a rollout) | ✅[^cm][^l12] |
+| `subPath` mount of a ConfigMap | Never updated | ✅[^cm][^l11] |
+| App caches the file at start-up | Sees nothing new even though the file changed | ⚠️ unverified (analysis, ours) |
+| LimitRange added to a busy namespace | Existing pods unchanged; only new pods get defaults | ✅[^lr] |
+| Two LimitRanges in a namespace | Which default applies is not deterministic | ✅[^lr] |
+| Pod request above the LimitRange's default limit | Pod invalid | ✅[^lr][^l24] |
+| Quota on cpu/memory, no LimitRange, pod without values | Rejected | ✅[^rq][^l31] |
+| Deployment over the quota | Accepted; fewer pods; `FailedCreate` events | ✅[^rq][^l33] |
+| Reading `pids.max` inside the container | `max`: the limit is on the pod cgroup | ✅[^l00][^l40] |
+| PID 1 that does not reap | Zombies hold PIDs until the pod is deleted | ✅[^l42] |
+
+## References
+- [ConfigMaps](https://kubernetes.io/docs/concepts/configuration/configmap/) — Kubernetes project, living (retrieved 2026-12-04). Backs: §3 update path and delay, env and `subPath` not updated, immutable, 1 MiB. [^cm]
+- [Limit Ranges](https://kubernetes.io/docs/concepts/policy/limit-range/) — Kubernetes project, living (retrieved 2026-12-04). Backs: §4.1 defaults then validation, 403, admission only, non-deterministic defaults, the 700m example. [^lr]
+- [Resource Quotas](https://kubernetes.io/docs/concepts/policy/resource-quotas/) — Kubernetes project, living (retrieved 2026-12-04). Backs: §5.1 tracking, 403, must specify, existing objects, Deployments, `pods` count. [^rq]
+- [Process ID Limits And Reservations](https://kubernetes.io/docs/concepts/policy/pid-limiting/) — Kubernetes project, living (retrieved 2026-12-04). Backs: §6 kubelet setting, node reservations, what it protects, eviction signal. [^pid]
+- [Pod Quality of Service Classes](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/) — Kubernetes project, living (retrieved 2026-12-04). Backs: §4.2 QoS criteria and eviction order. [^qos]
+- [Resource Management for Pods and Containers](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) — Kubernetes project, living (retrieved 2026-12-04). Backs: §4.2 a limit is copied into a missing request. [^res]
+- [Lab README](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/README.md) — `research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/`: manifests, `run.sh`, `sources.md`, run history; `rancher/k3s:v1.36.7-k3s1@sha256:554a006738a9a290295ac4bcd3c14ec850e75da3bec7b112da4131d5f9ab202f`, 2026-12-04.
+- [Lab README, run history](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/README.md#run-history) — the first ConfigMap run's 74 s, output overwritten. [^readme]
+- [out/00-smoke.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/00-smoke.txt) — versions, kubelet settings. [^l00]
+- [out/10-configmap-before.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/10-configmap-before.txt) — three consumers before the change. [^l10]
+- [out/11-configmap-update.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/11-configmap-update.txt) — the change, polled. [^l11]
+- [out/12-configmap-new-pod.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/12-configmap-new-pod.txt) — recreated pod. [^l12]
+- [out/13-configmap-immutable.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/13-configmap-immutable.txt) — immutable ConfigMap. [^l13]
+- [out/21-lr-defaults-qos.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/21-lr-defaults-qos.txt) — defaults and QoS. [^l21]
+- [out/22-lr-limits-only.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/22-lr-limits-only.txt) — limits only. [^l22]
+- [out/23-lr-over-max.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/23-lr-over-max.txt) — over max. [^l23]
+- [out/24-lr-request-over-default-limit.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/24-lr-request-over-default-limit.txt) — request above the default limit. [^l24]
+- [out/31-rq-no-resources.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/31-rq-no-resources.txt) — must specify. [^l31]
+- [out/32-rq-p1-p2.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/32-rq-p1-p2.txt) — exceeded quota. [^l32]
+- [out/33-rq-deployment.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/33-rq-deployment.txt) — Deployment under quota. [^l33]
+- [out/40-pid-loop.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/40-pid-loop.txt) — fork loop. [^l40]
+- [out/41-pid-forkbomb.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/41-pid-forkbomb.txt) — fork bomb. [^l41]
+- [out/42-pid-zombies.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/42-pid-zombies.txt) — zombies. [^l42]
+
+## Related
+- [ConfigMaps, quotas, LimitRanges and PID limits](configmaps-quotas-and-limitranges.md): the reference doc distilled from this dive.
+- `kubernetes/volumes-secrets-and-projected.md`: the `..data` symlink scheme in detail, for Secrets and projected volumes.
+- `kubernetes/memory-limits-and-oom-kill.md`, `kubernetes/cpu-limits-and-throttling.md`: what requests and limits do at run time.

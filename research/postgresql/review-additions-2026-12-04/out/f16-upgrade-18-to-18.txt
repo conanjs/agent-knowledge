@@ -1,0 +1,231 @@
+### old binaries: postgres (PostgreSQL) 18.7 (Debian 18.7-1.pgdg13+5); new binaries: postgres (PostgreSQL) 18.7 (Debian 18.7-1.pgdg13+5)
+### initdb old (18, default options)
+initdb old exit 0
+Data page checksum version:           1
+old start exit 0
+-- F16 (pg-ops): data and statistics in the OLD cluster, before pg_upgrade
+SELECT version();
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+CREATE TABLE orders (id int PRIMARY KEY, tenant int, city text, zip text, note text);
+CREATE TABLE
+INSERT INTO orders SELECT g, g % 50, 'city' || (g % 100), 'zip' || (g % 100), md5(g::text) FROM generate_series(1, 20000) g;
+INSERT 0 20000
+CREATE INDEX orders_lower_note ON orders (lower(note));
+CREATE INDEX
+CREATE STATISTICS orders_city_zip (dependencies, ndistinct, mcv) ON city, zip FROM orders;
+CREATE STATISTICS
+CREATE TABLE plain_t (id int PRIMARY KEY, v int);
+CREATE TABLE
+INSERT INTO plain_t SELECT g, g % 10 FROM generate_series(1, 5000) g;
+INSERT 0 5000
+ANALYZE;
+ANALYZE
+\echo '== statistics present in the old cluster'
+== statistics present in the old cluster
+SELECT tablename, count(*) AS pg_stats_rows FROM pg_stats WHERE schemaname = 'public' GROUP BY 1 ORDER BY 1;
+     tablename     | pg_stats_rows 
+-------------------+---------------
+ orders            |             5
+ orders_lower_note |             1
+ plain_t           |             2
+(3 rows)
+
+SELECT statistics_name, n_distinct IS NOT NULL AS has_ndistinct, dependencies IS NOT NULL AS has_dependencies,
+       most_common_vals IS NOT NULL AS has_mcv FROM pg_stats_ext WHERE schemaname = 'public';
+ statistics_name | has_ndistinct | has_dependencies | has_mcv 
+-----------------+---------------+------------------+---------
+ orders_city_zip | t             | t                | t
+(1 row)
+
+SELECT relname, reltuples, relpages FROM pg_class WHERE relname IN ('orders', 'plain_t', 'orders_lower_note') ORDER BY 1;
+      relname      | reltuples | relpages 
+-------------------+-----------+----------
+ orders            |     20000 |      207
+ orders_lower_note |     20000 |      147
+ plain_t           |      5000 |       23
+(3 rows)
+
+\echo '== estimate that uses the extended statistics (functional dependency city -> zip)'
+== estimate that uses the extended statistics (functional dependency city -> zip)
+EXPLAIN SELECT * FROM orders WHERE city = 'city1' AND zip = 'zip1';
+                         QUERY PLAN                          
+-------------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..507.00 rows=200 width=52)
+   Filter: ((city = 'city1'::text) AND (zip = 'zip1'::text))
+(2 rows)
+
+old stop exit 0
+### initdb new (18, default options)
+initdb new exit 0
+Data page checksum version:           1
+### pg_upgrade --check
+Performing Consistency Checks
+-----------------------------
+Checking cluster versions                                     ok
+Checking database connection settings                         ok
+Checking database user is the install user                    ok
+Checking for prepared transactions                            ok
+Checking for contrib/isn with bigint-passing mismatch         ok
+Checking for valid logical replication slots                  ok
+Checking for subscription state                               ok
+Checking data type usage                                      ok
+Checking for objects affected by Unicode update               ok
+Checking for not-null constraint inconsistencies              ok
+Checking for presence of required libraries                   ok
+Checking database user is the install user                    ok
+Checking for prepared transactions                            ok
+Checking for new cluster tablespace directories               ok
+
+*Clusters are compatible*
+pg_upgrade --check exit 0
+### pg_upgrade
+Performing Consistency Checks
+-----------------------------
+Checking cluster versions                                     ok
+Checking database connection settings                         ok
+Checking database user is the install user                    ok
+Checking for prepared transactions                            ok
+Checking for contrib/isn with bigint-passing mismatch         ok
+Checking for valid logical replication slots                  ok
+Checking for subscription state                               ok
+Checking data type usage                                      ok
+Checking for objects affected by Unicode update               ok
+Checking for not-null constraint inconsistencies              ok
+Creating dump of global objects                               ok
+Creating dump of database schemas                             ok
+Checking for presence of required libraries                   ok
+Checking database user is the install user                    ok
+Checking for prepared transactions                            ok
+Checking for new cluster tablespace directories               ok
+
+If pg_upgrade fails after this point, you must re-initdb the
+new cluster before continuing.
+
+Performing Upgrade
+------------------
+Setting locale and encoding for new cluster                   ok
+Analyzing all rows in the new cluster                         ok
+Freezing all rows in the new cluster                          ok
+Deleting files from new pg_xact                               ok
+Copying old pg_xact to new server                             ok
+Setting oldest XID for new cluster                            ok
+Setting next transaction ID and epoch for new cluster         ok
+Deleting files from new pg_multixact/offsets                  ok
+Copying old pg_multixact/offsets to new server                ok
+Deleting files from new pg_multixact/members                  ok
+Copying old pg_multixact/members to new server                ok
+Setting next multixact ID and offset for new cluster          ok
+Resetting WAL archives                                        ok
+Setting frozenxid and minmxid counters in new cluster         ok
+Restoring global objects in the new cluster                   ok
+Restoring database schemas in the new cluster                 ok
+Copying user relation files                                   ok
+Setting next OID for new cluster                              ok
+Sync data directory to disk                                   ok
+Creating script to delete old cluster                         ok
+Checking for extension updates                                ok
+
+Upgrade Complete
+----------------
+Some statistics are not transferred by pg_upgrade.
+Once you start the new server, consider running these two commands:
+    /usr/lib/postgresql/18/bin/vacuumdb -U postgres --all --analyze-in-stages --missing-stats-only
+    /usr/lib/postgresql/18/bin/vacuumdb -U postgres --all --analyze-only
+Running this script will delete the old cluster's data files:
+    ./delete_old_cluster.sh
+pg_upgrade exit 0
+new start exit 0 (autovacuum=off so no automatic ANALYZE runs)
+-- F16 (pg-ops): the NEW cluster right after pg_upgrade, before any ANALYZE
+SELECT version();
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+SELECT tablename, count(*) AS pg_stats_rows FROM pg_stats WHERE schemaname = 'public' GROUP BY 1 ORDER BY 1;
+     tablename     | pg_stats_rows 
+-------------------+---------------
+ orders            |             5
+ orders_lower_note |             1
+ plain_t           |             2
+(3 rows)
+
+SELECT statistics_name, n_distinct IS NOT NULL AS has_ndistinct, dependencies IS NOT NULL AS has_dependencies,
+       most_common_vals IS NOT NULL AS has_mcv FROM pg_stats_ext WHERE schemaname = 'public';
+ statistics_name | has_ndistinct | has_dependencies | has_mcv 
+-----------------+---------------+------------------+---------
+(0 rows)
+
+SELECT stxname FROM pg_statistic_ext;
+     stxname     
+-----------------
+ orders_city_zip
+(1 row)
+
+SELECT relname, reltuples, relpages FROM pg_class WHERE relname IN ('orders', 'plain_t', 'orders_lower_note') ORDER BY 1;
+      relname      | reltuples | relpages 
+-------------------+-----------+----------
+ orders            |     20000 |      207
+ orders_lower_note |     20000 |      147
+ plain_t           |      5000 |       23
+(3 rows)
+
+SELECT relname, last_analyze, last_autoanalyze, analyze_count FROM pg_stat_user_tables ORDER BY 1;
+ relname | last_analyze | last_autoanalyze | analyze_count 
+---------+--------------+------------------+---------------
+ orders  |              |                  |             0
+ plain_t |              |                  |             0
+(2 rows)
+
+EXPLAIN SELECT * FROM orders WHERE city = 'city1' AND zip = 'zip1';
+                         QUERY PLAN                          
+-------------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..507.00 rows=2 width=52)
+   Filter: ((city = 'city1'::text) AND (zip = 'zip1'::text))
+(2 rows)
+
+### vacuumdb --all --analyze-in-stages --missing-stats-only
+vacuumdb: processing database "postgres": Generating minimal optimizer statistics (1 target)
+vacuumdb: processing database "template1": Generating minimal optimizer statistics (1 target)
+vacuumdb: processing database "postgres": Generating medium optimizer statistics (10 targets)
+vacuumdb: processing database "template1": Generating medium optimizer statistics (10 targets)
+vacuumdb: processing database "postgres": Generating default (full) optimizer statistics
+vacuumdb: processing database "template1": Generating default (full) optimizer statistics
+vacuumdb exit 0
+-- F16 (pg-ops): which tables the vacuumdb run analyzed, and the extended statistics afterwards
+SELECT relname, analyze_count, last_analyze IS NOT NULL AS analyzed FROM pg_stat_user_tables ORDER BY 1;
+ relname | analyze_count | analyzed 
+---------+---------------+----------
+ orders  |             3 | t
+ plain_t |             0 | f
+(2 rows)
+
+SELECT statistics_name, n_distinct IS NOT NULL AS has_ndistinct, dependencies IS NOT NULL AS has_dependencies,
+       most_common_vals IS NOT NULL AS has_mcv FROM pg_stats_ext WHERE schemaname = 'public';
+ statistics_name | has_ndistinct | has_dependencies | has_mcv 
+-----------------+---------------+------------------+---------
+ orders_city_zip | t             | t                | t
+(1 row)
+
+EXPLAIN SELECT * FROM orders WHERE city = 'city1' AND zip = 'zip1';
+                         QUERY PLAN                          
+-------------------------------------------------------------
+ Seq Scan on orders  (cost=0.00..507.00 rows=200 width=52)
+   Filter: ((city = 'city1'::text) AND (zip = 'zip1'::text))
+(2 rows)
+
+### vacuumdb --all --analyze-only
+vacuumdb: vacuuming database "postgres"
+vacuumdb: vacuuming database "template1"
+vacuumdb exit 0
+ relname | analyze_count 
+---------+---------------
+ orders  |             4
+ plain_t |             1
+(2 rows)
+
+new stop exit 0

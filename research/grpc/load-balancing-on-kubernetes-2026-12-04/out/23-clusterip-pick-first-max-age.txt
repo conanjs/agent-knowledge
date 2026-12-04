@@ -1,0 +1,10 @@
+# ClusterIP Service, pick_first, 60 s with MaxConnectionAge 10s
+$ client c23 -target grpc-echo.grpclab.svc.cluster.local:50051 -lb pick_first -duration 60s -interval 50ms -window 10s
+2026/12/03 21:46:24 target=grpc-echo.grpclab.svc.cluster.local:50051 lb=pick_first
+2026/12/03 21:46:34 window t+10s pods=1: grpc-echo-65566d7599-5zxcc=197
+2026/12/03 21:46:44 window t+20s pods=2: grpc-echo-65566d7599-5zxcc=14 grpc-echo-65566d7599-wvndm=181
+2026/12/03 21:46:54 window t+30s pods=2: grpc-echo-65566d7599-jbjfv=173 grpc-echo-65566d7599-wvndm=23
+2026/12/03 21:47:04 window t+40s pods=1: grpc-echo-65566d7599-jbjfv=195
+2026/12/03 21:47:14 window t+50s pods=1: grpc-echo-65566d7599-jbjfv=196
+2026/12/03 21:47:24 total pods=3: grpc-echo-65566d7599-5zxcc=211 grpc-echo-65566d7599-jbjfv=758 grpc-echo-65566d7599-wvndm=204 errors=0
+exit=0

@@ -1,0 +1,18 @@
+# 2026-12-03T22:15:30Z node image node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c
+## node dist/probe-ws.js
+# node v24.22.1; @nestjs/websockets@12.6.3 @nestjs/platform-socket.io@12.6.3 socket.io-client@4.8.4
+
+## 1 gateway on the HTTP port, return value is the ack
+echo ack -> {"echoed":{"n":1}}
+who ack -> {"id":"string"}
+
+## 2 WsResponse { event, data } is emitted as an event
+events -> ["reply {\"n\":2}"]
+
+## 3 WsException and a plain Error
+events -> ["exception {\"status\":\"error\",\"message\":\"bad cat\",\"cause\":{\"pattern\":\"fail\",\"data\":{}}}","exception {\"status\":\"error\",\"message\":\"Internal server error\",\"cause\":{\"pattern\":\"crash\",\"data\":{}}}"]
+
+## 4 guard returning false
+events -> ["exception {\"status\":\"error\",\"message\":\"Forbidden resource\",\"cause\":{\"pattern\":\"secret\",\"data\":{}}}"]
+with token ack -> the secret
+exit=0

@@ -1,0 +1,29 @@
+$ rustc --edition 2024 src/a02_send_problem.rs -o build/a02_send_problem.exe
+error: future cannot be sent between threads safely
+  --> src/a02_send_problem.rs:7:5
+   |
+ 7 |     exec::spawn(async move { s.load(7).await })
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ future created by async block is not `Send`
+   |
+   = help: within `{async block@src/a02_send_problem.rs:7:17: 7:27}`, the trait `Send` is not implemented for `impl Future<Output = String>`
+note: future is not `Send` as it awaits another future which is not `Send`
+  --> src/a02_send_problem.rs:7:30
+   |
+ 7 |     exec::spawn(async move { s.load(7).await })
+   |                              ^^^^^^^^^ await occurs here on type `impl Future<Output = String>`, which is not `Send`
+note: required by a bound in `exec::spawn`
+  --> src\exec.rs:32:21
+   |
+30 |     pub fn spawn<F>(fut: F) -> thread::JoinHandle<F::Output>
+31 |     where
+32 |         F: Future + Send + 'static,
+   |                     ^^^^ required by this bound in `spawn`
+help: `Send` can be made part of the associated future's guarantees for all implementations of `Store::load`
+   |
+ 5 - trait Store { async fn load(&self, key: u32) -> String; }
+ 5 + trait Store { fn load(&self, key: u32) -> impl std::future::Future<Output = String> + Send; }
+   |
+
+error: aborting due to 1 previous error
+
+[rustc exit code: 1]

@@ -1,0 +1,16 @@
+# scale 3 -> 5 while a headless round_robin client runs, no MAX_CONNECTION_AGE
+$ client -target dns:///grpc-echo-headless.grpclab.svc.cluster.local:50051 -lb round_robin -duration 80s -window 10s   (scaled to 5 replicas about 10 s in)
+$ kubectl scale deploy/grpc-echo -n grpclab --replicas=5
+deployment.apps/grpc-echo scaled
+exit=0
+$ kubectl logs pod/s22003 -n grpclab
+2026/12/03 21:47:39 target=dns:///grpc-echo-headless.grpclab.svc.cluster.local:50051 lb=round_robin
+2026/12/03 21:47:49 window t+10s pods=3: grpc-echo-7cd8b6b657-2nlrv=65 grpc-echo-7cd8b6b657-frflq=67 grpc-echo-7cd8b6b657-j8rd5=65
+2026/12/03 21:47:59 window t+20s pods=3: grpc-echo-7cd8b6b657-2nlrv=65 grpc-echo-7cd8b6b657-frflq=65 grpc-echo-7cd8b6b657-j8rd5=65
+2026/12/03 21:48:09 window t+30s pods=3: grpc-echo-7cd8b6b657-2nlrv=65 grpc-echo-7cd8b6b657-frflq=65 grpc-echo-7cd8b6b657-j8rd5=65
+2026/12/03 21:48:19 window t+40s pods=3: grpc-echo-7cd8b6b657-2nlrv=65 grpc-echo-7cd8b6b657-frflq=65 grpc-echo-7cd8b6b657-j8rd5=66
+2026/12/03 21:48:29 window t+50s pods=3: grpc-echo-7cd8b6b657-2nlrv=66 grpc-echo-7cd8b6b657-frflq=65 grpc-echo-7cd8b6b657-j8rd5=65
+2026/12/03 21:48:39 window t+60s pods=3: grpc-echo-7cd8b6b657-2nlrv=65 grpc-echo-7cd8b6b657-frflq=65 grpc-echo-7cd8b6b657-j8rd5=65
+2026/12/03 21:48:49 window t+70s pods=3: grpc-echo-7cd8b6b657-2nlrv=65 grpc-echo-7cd8b6b657-frflq=66 grpc-echo-7cd8b6b657-j8rd5=65
+2026/12/03 21:48:59 total pods=3: grpc-echo-7cd8b6b657-2nlrv=521 grpc-echo-7cd8b6b657-frflq=523 grpc-echo-7cd8b6b657-j8rd5=521 errors=0
+exit=0

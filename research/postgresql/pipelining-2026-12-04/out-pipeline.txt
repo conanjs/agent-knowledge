@@ -1,0 +1,115 @@
+psycopg 3.2.6 impl c libpq 190000
+PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+
+=== A1 implicit, one Sync for 4 inserts, 3rd fails; then a 2nd segment
+sent  : INSERT INTO t VALUES (1) | INSERT INTO t VALUES (2) | INSERT INTO t VALUES (1) | INSERT INTO t VALUES (3) | SYNC | INSERT INTO t VALUES (4) | SYNC
+  result 1: COMMAND_OK
+  result 2: COMMAND_OK
+  result 3: FATAL_ERROR (ERROR:  duplicate key value violates unique constraint "t_pkey")
+  result 4: PIPELINE_ABORTED
+  result 5: PIPELINE_SYNC
+  result 6: COMMAND_OK
+  result 7: PIPELINE_SYNC
+table t after: [4]
+
+=== A2 implicit, Sync after every insert, 3rd fails
+sent  : INSERT INTO t VALUES (1) | SYNC | INSERT INTO t VALUES (2) | SYNC | INSERT INTO t VALUES (1) | SYNC | INSERT INTO t VALUES (3) | SYNC
+  result 1: COMMAND_OK
+  result 2: PIPELINE_SYNC
+  result 3: COMMAND_OK
+  result 4: PIPELINE_SYNC
+  result 5: FATAL_ERROR (ERROR:  duplicate key value violates unique constraint "t_pkey")
+  result 6: PIPELINE_SYNC
+  result 7: COMMAND_OK
+  result 8: PIPELINE_SYNC
+table t after: [1, 2, 3]
+
+=== B one explicit BEGIN/COMMIT, 3rd insert fails; then a 2nd segment
+sent  : BEGIN | INSERT INTO t VALUES (1) | INSERT INTO t VALUES (2) | INSERT INTO t VALUES (1) | INSERT INTO t VALUES (3) | COMMIT | SYNC | INSERT INTO t VALUES (5) | SYNC
+  result 1: COMMAND_OK
+  result 2: COMMAND_OK
+  result 3: COMMAND_OK
+  result 4: FATAL_ERROR (ERROR:  duplicate key value violates unique constraint "t_pkey")
+  result 5: PIPELINE_ABORTED
+  result 6: PIPELINE_ABORTED
+  result 7: PIPELINE_SYNC
+  result 8: FATAL_ERROR (ERROR:  current transaction is aborted, commands ignored until end of transaction block)
+  result 9: PIPELINE_SYNC
+table t after: []
+
+=== C two explicit transactions before one Sync, the 2nd fails
+sent  : BEGIN | INSERT INTO t VALUES (1) | INSERT INTO t VALUES (2) | COMMIT | BEGIN | INSERT INTO t VALUES (3) | INSERT INTO t VALUES (1) | INSERT INTO t VALUES (4) | COMMIT | SYNC
+  result 1: COMMAND_OK
+  result 2: COMMAND_OK
+  result 3: COMMAND_OK
+  result 4: COMMAND_OK
+  result 5: COMMAND_OK
+  result 6: COMMAND_OK
+  result 7: FATAL_ERROR (ERROR:  duplicate key value violates unique constraint "t_pkey")
+  result 8: PIPELINE_ABORTED
+  result 9: PIPELINE_ABORTED
+  result 10: PIPELINE_SYNC
+table t after: [1, 2]
+
+=== C2 two explicit transactions, Sync after each COMMIT, the 1st fails
+sent  : BEGIN | INSERT INTO t VALUES (1) | INSERT INTO t VALUES (1) | COMMIT | SYNC | BEGIN | INSERT INTO t VALUES (3) | INSERT INTO t VALUES (4) | COMMIT | SYNC
+  result 1: COMMAND_OK
+  result 2: COMMAND_OK
+  result 3: FATAL_ERROR (ERROR:  duplicate key value violates unique constraint "t_pkey")
+  result 4: PIPELINE_ABORTED
+  result 5: PIPELINE_SYNC
+  result 6: FATAL_ERROR (ERROR:  current transaction is aborted, commands ignored until end of transaction block)
+  result 7: PIPELINE_ABORTED
+  result 8: PIPELINE_ABORTED
+  result 9: PIPELINE_ABORTED
+  result 10: PIPELINE_SYNC
+table t after: []
+
+=== C3 implicit insert, then BEGIN/insert/COMMIT, then a failing insert, one Sync
+sent  : INSERT INTO t VALUES (1) | BEGIN | INSERT INTO t VALUES (2) | COMMIT | INSERT INTO t VALUES (2) | SYNC
+  result 1: COMMAND_OK
+  result 2: COMMAND_OK
+  result 3: COMMAND_OK
+  result 4: COMMAND_OK
+  result 5: FATAL_ERROR (ERROR:  duplicate key value violates unique constraint "t_pkey")
+  result 6: PIPELINE_SYNC
+table t after: [1, 2]
+
+=== D1 CREATE DATABASE as the 2nd command after a Sync
+sent  : INSERT INTO t VALUES (1) | CREATE DATABASE pipe_db | SYNC
+  result 1: COMMAND_OK
+  result 2: FATAL_ERROR (ERROR:  CREATE DATABASE cannot run inside a transaction block)
+  result 3: PIPELINE_SYNC
+table t after: []
+
+=== D2 CREATE DATABASE as the 1st command after a Sync
+sent  : INSERT INTO t VALUES (1) | SYNC | CREATE DATABASE pipe_db | SYNC | DROP DATABASE pipe_db | SYNC
+  result 1: COMMAND_OK
+  result 2: PIPELINE_SYNC
+  result 3: COMMAND_OK
+  result 4: PIPELINE_SYNC
+  result 5: COMMAND_OK
+  result 6: PIPELINE_SYNC
+table t after: [1]
+
+=== E BEGIN/insert/COMMIT/Sync sent, connection closed before reading
+sent  : BEGIN | INSERT INTO t VALUES (7) | COMMIT | SYNC
+client: closed the connection without reading any result
+table t after: [7]
+
+=== F psycopg conn.pipeline(), autocommit, 3 inserts, 2nd fails
+  execute(1) queued, no exception yet
+  execute(1) queued, no exception yet
+  execute(2) queued, no exception yet
+  pipeline block exit raised psycopg.errors.UniqueViolation: duplicate key value violates unique constraint "t_pkey"
+table t after: []
+
+=== G psycopg conn.pipeline(), autocommit, p.sync() after each insert, 2nd fails
+  insert 1 + sync: ok
+  insert 1 + sync raised UniqueViolation
+  insert 2 + sync: ok
+table t after: [1, 2]
+
+=== H psycopg executemany (pipelined internally since 3.1), autocommit, duplicate in batch
+  executemany raised UniqueViolation
+table t after: []

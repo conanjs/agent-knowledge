@@ -1,0 +1,72 @@
+$ cargo run --offline   [cwd: build/ws]
+   Compiling cfglab v0.3.1 (D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws)
+warning: cfglab@0.3.1: TARGET=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: HOST=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: PROFILE=debug
+warning: cfglab@0.3.1: OPT_LEVEL=0
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_OS=windows
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_POINTER_WIDTH=64
+warning: cfglab@0.3.1: OUT_DIR ends with: ws/debug/build/cfglab/92f8ce2a36ade380/out
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.99s
+     Running `td-ws\debug\cfglab.exe`
+CARGO_PKG_NAME=cfglab CARGO_PKG_VERSION=0.3.1
+LAB_GREETING=from-ws-config
+cfg flags seen: ["from_target"]
+[exit code: 0]
+$ env RUSTFLAGS=--cfg from_env cargo run --offline   [cwd: build/ws]
+   Compiling cfglab v0.3.1 (D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws)
+warning: cfglab@0.3.1: TARGET=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: HOST=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: PROFILE=debug
+warning: cfglab@0.3.1: OPT_LEVEL=0
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_OS=windows
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_POINTER_WIDTH=64
+warning: cfglab@0.3.1: OUT_DIR ends with: ws/debug/build/cfglab/c3f5b49993d3a83c/out
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.79s
+     Running `td-ws\debug\cfglab.exe`
+CARGO_PKG_NAME=cfglab CARGO_PKG_VERSION=0.3.1
+LAB_GREETING=from-ws-config
+cfg flags seen: ["from_env"]
+[exit code: 0]
+$ env LAB_GREETING=from-process cargo run --offline   [cwd: build/ws]
+   Compiling cfglab v0.3.1 (D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws)
+warning: cfglab@0.3.1: TARGET=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: HOST=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: PROFILE=debug
+warning: cfglab@0.3.1: OPT_LEVEL=0
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_OS=windows
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_POINTER_WIDTH=64
+warning: cfglab@0.3.1: OUT_DIR ends with: ws/debug/build/cfglab/92f8ce2a36ade380/out
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.49s
+     Running `td-ws\debug\cfglab.exe`
+CARGO_PKG_NAME=cfglab CARGO_PKG_VERSION=0.3.1
+LAB_GREETING=from-process
+cfg flags seen: ["from_target"]
+[exit code: 0]
+$ env LAB_GREETING=from-process cargo run --offline --config ../force.toml   [cwd: build/ws]
+error: failed to merge key `env` between D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\.cargo\config.toml and D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\../force.toml
+
+Caused by:
+  failed to merge key `LAB_GREETING` between D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\.cargo\config.toml and D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\../force.toml
+
+Caused by:
+  failed to merge config value from `D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\../force.toml` into `D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws\.cargo\config.toml`: expected string, but found table
+[exit code: 101]
+$ grep LAB_GREETING .cargo/config.toml   [cwd: build/ws]
+LAB_GREETING = { value = "from-ws-config" }
+[exit code: 0]
+$ env LAB_GREETING=from-process cargo run --offline --config ../force.toml   [cwd: build/ws]
+   Compiling cfglab v0.3.1 (D:\Company\ak-wt\docs-a2\research\rust\cargo-config-2026-12-04\build\ws)
+warning: cfglab@0.3.1: TARGET=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: HOST=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: PROFILE=debug
+warning: cfglab@0.3.1: OPT_LEVEL=0
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_OS=windows
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_POINTER_WIDTH=64
+warning: cfglab@0.3.1: OUT_DIR ends with: ws/debug/build/cfglab/92f8ce2a36ade380/out
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.61s
+     Running `td-ws\debug\cfglab.exe`
+CARGO_PKG_NAME=cfglab CARGO_PKG_VERSION=0.3.1
+LAB_GREETING=forced-by-config
+cfg flags seen: ["from_target"]
+[exit code: 0]

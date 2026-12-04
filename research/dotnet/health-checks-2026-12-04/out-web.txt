@@ -1,0 +1,329 @@
+mode=web runtime=.NET 10.0.12
+[t+00.1s] LOG Information Microsoft.Hosting.Lifetime[14]: Now listening on: http://127.0.0.1:62316
+[t+00.2s] LOG Information Microsoft.Hosting.Lifetime[0]: Application started. Press Ctrl+C to shut down.
+[t+00.2s] LOG Information Microsoft.Hosting.Lifetime[0]: Hosting environment: Production
+[t+00.2s] LOG Information Microsoft.Hosting.Lifetime[0]: Content root path: D:\Company\ak-wt\docs-b1\research\dotnet\health-checks-2026-12-04
+[t+00.2s] ApplicationStarted
+[t+00.2s] listening on http://127.0.0.1:62316
+=== readiness before and after the 2 s startup task; liveness runs no check ===
+[t+00.2s] >>> GET /healthz/ready
+[t+00.2s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[39]: Connection id "0HNQHDC21P7DD" accepted.
+[t+00.2s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[1]: Connection id "0HNQHDC21P7DD" started.
+[t+00.2s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/ready - - -
+[t+00.2s] MW before-routing saw /healthz/ready
+[t+00.3s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/ready'
+[t+00.3s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+00.3s] MW after-routing saw /healthz/ready (endpoint: Health checks)
+[t+00.3s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+00.3s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+00.3s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check startup
+[t+00.3s] LOG Error Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check startup with status Unhealthy completed after 1.1387ms with message 'startup task still running'
+[t+00.3s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Unhealthy completed after 9.5159ms
+[t+00.3s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+00.3s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC21P7DD" completed keep alive response.
+[t+00.3s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/ready - 503 - text/plain 57.2297ms
+[t+00.3s] <<< 503 text/plain body=Unhealthy [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+[t+00.3s] >>> GET /healthz/live
+[t+00.3s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/live - - -
+[t+00.3s] MW before-routing saw /healthz/live
+[t+00.3s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/live'
+[t+00.3s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+00.3s] MW after-routing saw /healthz/live (endpoint: Health checks)
+[t+00.3s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+00.3s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+00.3s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Healthy completed after 0.1655ms
+[t+00.3s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+00.3s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC21P7DD" completed keep alive response.
+[t+00.3s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/live - 200 - text/plain 1.9247ms
+[t+00.3s] <<< 200 text/plain body=Healthy [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+[t+02.1s] startup task completed
+[t+02.8s] >>> GET /healthz/ready
+[t+02.8s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/ready - - -
+[t+02.8s] MW before-routing saw /healthz/ready
+[t+02.8s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/ready'
+[t+02.8s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+02.8s] MW after-routing saw /healthz/ready (endpoint: Health checks)
+[t+02.8s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check startup
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check startup with status Healthy completed after 0.0645ms with message 'startup task done'
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Healthy completed after 0.2639ms
+[t+02.8s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+02.8s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC21P7DD" completed keep alive response.
+[t+02.8s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/ready - 200 - text/plain 0.6070ms
+[t+02.8s] <<< 200 text/plain body=Healthy [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+=== all registered checks (one throws) ===
+[t+02.8s] >>> GET /healthz
+[t+02.8s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz - - -
+[t+02.8s] MW before-routing saw /healthz
+[t+02.8s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz'
+[t+02.8s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+02.8s] MW after-routing saw /healthz (endpoint: Health checks)
+[t+02.8s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check self
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check startup
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check startup with status Healthy completed after 0.0348ms with message 'startup task done'
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check self with status Healthy completed after 0.1363ms with message 'process is up'
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check counter
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check throws
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check degraded
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check throws-as-degraded
+[t+02.8s] CountingCheck run #1
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check counter with status Healthy completed after 0.2495ms with message 'counted'
+[t+02.8s] LOG Warning Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check degraded with status Degraded completed after 0.1701ms with message 'cache is cold'
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check explicit-unhealthy
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check uses-failure-status
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check slow
+[t+02.8s] LOG Error Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check explicit-unhealthy with status Unhealthy completed after 0.3391ms with message 'returned Unhealthy explicitly'
+[t+02.8s] LOG Warning Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check uses-failure-status with status Degraded completed after 0.305ms with message 'returned context.Registration.FailureStatus'
+[t+02.8s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[105]: Health check data for counter:
+    runs: 1
+    HealthCheckName: counter
+
+[t+02.8s] LOG Error Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[104]: Health check throws-as-degraded threw an unhandled exception after 0.2361ms (exception InvalidOperationException: database connection refused (simulated))
+[t+02.8s] LOG Error Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[104]: Health check throws threw an unhandled exception after 0.3476ms (exception InvalidOperationException: database connection refused (simulated))
+[t+03.3s] LOG Error Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[104]: Health check slow threw an unhandled exception after 514.1393ms (exception TaskCanceledException: A task was canceled.)
+[t+03.3s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Unhealthy completed after 515.3709ms
+[t+03.3s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+03.3s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC21P7DD" completed keep alive response.
+[t+03.3s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz - 503 - text/plain 515.6220ms
+[t+03.3s] <<< 503 text/plain body=Unhealthy [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+=== Degraded with default and custom ResultStatusCodes ===
+[t+03.3s] >>> GET /healthz/degraded
+[t+03.3s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/degraded - - -
+[t+03.3s] MW before-routing saw /healthz/degraded
+[t+03.3s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/degraded'
+[t+03.3s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+03.3s] MW after-routing saw /healthz/degraded (endpoint: Health checks)
+[t+03.3s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+03.3s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+03.3s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check degraded
+[t+03.3s] LOG Warning Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check degraded with status Degraded completed after 0.0242ms with message 'cache is cold'
+[t+03.3s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Degraded completed after 0.1037ms
+[t+03.3s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+03.3s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC21P7DD" completed keep alive response.
+[t+03.3s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/degraded - 200 - text/plain 0.2970ms
+[t+03.3s] <<< 200 text/plain body=Degraded [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+[t+03.3s] >>> GET /healthz/degraded-503
+[t+03.3s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/degraded-503 - - -
+[t+03.3s] MW before-routing saw /healthz/degraded-503
+[t+03.3s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/degraded-503'
+[t+03.3s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+03.3s] MW after-routing saw /healthz/degraded-503 (endpoint: Health checks)
+[t+03.3s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+03.3s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+03.3s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check degraded
+[t+03.3s] LOG Warning Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check degraded with status Degraded completed after 0.0293ms with message 'cache is cold'
+[t+03.3s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Degraded completed after 0.1203ms
+[t+03.3s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+03.3s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC21P7DD" completed keep alive response.
+[t+03.3s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/degraded-503 - 503 - text/plain 0.3028ms
+[t+03.3s] <<< 503 text/plain body=Degraded [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+=== exceptions, failureStatus, explicit results, timeout ===
+[t+03.3s] >>> GET /healthz/throws
+[t+03.3s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/throws - - -
+[t+03.3s] MW before-routing saw /healthz/throws
+[t+03.3s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/throws'
+[t+03.3s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+03.3s] MW after-routing saw /healthz/throws (endpoint: Health checks)
+[t+03.3s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+03.3s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+03.3s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check throws
+[t+03.3s] LOG Error Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[104]: Health check throws threw an unhandled exception after 0.0391ms (exception InvalidOperationException: database connection refused (simulated))
+[t+03.3s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Unhealthy completed after 0.1214ms
+[t+03.4s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+03.4s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC21P7DD" completed keep alive response.
+[t+03.4s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/throws - 503 - application/json 30.9587ms
+[t+03.4s] <<< 503 application/json body={"status":"Unhealthy","entries":{"throws":{"status":"Unhealthy","description":"database connection refused (simulated)","exception":"InvalidOperationException","data":{},"tags":["throws"]}}} [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+[t+03.4s] >>> GET /healthz/throws-degraded
+[t+03.4s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/throws-degraded - - -
+[t+03.4s] MW before-routing saw /healthz/throws-degraded
+[t+03.4s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/throws-degraded'
+[t+03.4s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+03.4s] MW after-routing saw /healthz/throws-degraded (endpoint: Health checks)
+[t+03.4s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+03.4s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+03.4s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check throws-as-degraded
+[t+03.4s] LOG Error Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[104]: Health check throws-as-degraded threw an unhandled exception after 0.0431ms (exception InvalidOperationException: database connection refused (simulated))
+[t+03.4s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Degraded completed after 0.143ms
+[t+03.4s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+03.4s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC21P7DD" completed keep alive response.
+[t+03.4s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/throws-degraded - 200 - application/json 0.4926ms
+[t+03.4s] <<< 200 application/json body={"status":"Degraded","entries":{"throws-as-degraded":{"status":"Degraded","description":"database connection refused (simulated)","exception":"InvalidOperationException","data":{},"tags":["throws-degraded"]}}} [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+[t+03.4s] >>> GET /healthz/explicit
+[t+03.4s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/explicit - - -
+[t+03.4s] MW before-routing saw /healthz/explicit
+[t+03.4s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/explicit'
+[t+03.4s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+03.4s] MW after-routing saw /healthz/explicit (endpoint: Health checks)
+[t+03.4s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+03.4s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+03.4s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check explicit-unhealthy
+[t+03.4s] LOG Error Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check explicit-unhealthy with status Unhealthy completed after 0.0277ms with message 'returned Unhealthy explicitly'
+[t+03.4s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Unhealthy completed after 0.0974ms
+[t+03.4s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+03.4s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC21P7DD" completed keep alive response.
+[t+03.4s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/explicit - 503 - application/json 0.3252ms
+[t+03.4s] <<< 503 application/json body={"status":"Unhealthy","entries":{"explicit-unhealthy":{"status":"Unhealthy","description":"returned Unhealthy explicitly","exception":null,"data":{},"tags":["explicit"]}}} [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+[t+03.4s] >>> GET /healthz/failure-status
+[t+03.4s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/failure-status - - -
+[t+03.4s] MW before-routing saw /healthz/failure-status
+[t+03.4s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/failure-status'
+[t+03.4s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+03.4s] MW after-routing saw /healthz/failure-status (endpoint: Health checks)
+[t+03.4s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+03.4s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+03.4s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check uses-failure-status
+[t+03.4s] LOG Warning Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check uses-failure-status with status Degraded completed after 0.0201ms with message 'returned context.Registration.FailureStatus'
+[t+03.4s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Degraded completed after 0.0813ms
+[t+03.4s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+03.4s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC21P7DD" completed keep alive response.
+[t+03.4s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/failure-status - 200 - application/json 0.2457ms
+[t+03.4s] <<< 200 application/json body={"status":"Degraded","entries":{"uses-failure-status":{"status":"Degraded","description":"returned context.Registration.FailureStatus","exception":null,"data":{},"tags":["failure-status"]}}} [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+[t+03.4s] >>> GET /healthz/slow
+[t+03.4s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/slow - - -
+[t+03.4s] MW before-routing saw /healthz/slow
+[t+03.4s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/slow'
+[t+03.4s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+03.4s] MW after-routing saw /healthz/slow (endpoint: Health checks)
+[t+03.4s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+03.4s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+03.4s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check slow
+[t+03.9s] LOG Error Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[104]: Health check slow threw an unhandled exception after 505.9947ms (exception TaskCanceledException: A task was canceled.)
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Unhealthy completed after 506.3472ms
+[t+03.9s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC21P7DD" completed keep alive response.
+[t+03.9s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/slow - 503 - application/json 506.7160ms
+[t+03.9s] <<< 503 application/json body={"status":"Unhealthy","entries":{"slow":{"status":"Unhealthy","description":"A timeout occurred while running check.","exception":"TaskCanceledException","data":{},"tags":["slow"]}}} [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+=== every probe runs the check again (no caching, no timer) ===
+[t+03.9s] >>> GET /healthz/count
+[t+03.9s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/count - - -
+[t+03.9s] MW before-routing saw /healthz/count
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/count'
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+03.9s] MW after-routing saw /healthz/count (endpoint: Health checks)
+[t+03.9s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check counter
+[t+03.9s] CountingCheck run #2
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check counter with status Healthy completed after 0.0664ms with message 'counted'
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[105]: Health check data for counter:
+    runs: 2
+    HealthCheckName: counter
+
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Healthy completed after 0.2401ms
+[t+03.9s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC21P7DD" completed keep alive response.
+[t+03.9s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/count - 200 - application/json 11.7541ms
+[t+03.9s] <<< 200 application/json body={"status":"Healthy","entries":{"counter":{"status":"Healthy","description":"counted","exception":null,"data":{"runs":2},"tags":["count"]}}} [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+[t+03.9s] >>> GET /healthz/count
+[t+03.9s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/count - - -
+[t+03.9s] MW before-routing saw /healthz/count
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/count'
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+03.9s] MW after-routing saw /healthz/count (endpoint: Health checks)
+[t+03.9s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check counter
+[t+03.9s] CountingCheck run #3
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check counter with status Healthy completed after 0.0304ms with message 'counted'
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[105]: Health check data for counter:
+    runs: 3
+    HealthCheckName: counter
+
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Healthy completed after 0.1608ms
+[t+03.9s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC21P7DD" completed keep alive response.
+[t+03.9s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/count - 200 - application/json 0.4067ms
+[t+03.9s] <<< 200 application/json body={"status":"Healthy","entries":{"counter":{"status":"Healthy","description":"counted","exception":null,"data":{"runs":3},"tags":["count"]}}} [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+[t+03.9s] >>> GET /healthz/count
+[t+03.9s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/count - - -
+[t+03.9s] MW before-routing saw /healthz/count
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/count'
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+03.9s] MW after-routing saw /healthz/count (endpoint: Health checks)
+[t+03.9s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check counter
+[t+03.9s] CountingCheck run #4
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check counter with status Healthy completed after 0.0294ms with message 'counted'
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[105]: Health check data for counter:
+    runs: 4
+    HealthCheckName: counter
+
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Healthy completed after 0.1106ms
+[t+03.9s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC21P7DD" completed keep alive response.
+[t+03.9s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/count - 200 - application/json 0.2907ms
+[t+03.9s] <<< 200 application/json body={"status":"Healthy","entries":{"counter":{"status":"Healthy","description":"counted","exception":null,"data":{"runs":4},"tags":["count"]}}} [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+=== cache headers: default versus AllowCachingResponses = true ===
+[t+03.9s] >>> GET /healthz/plain
+[t+03.9s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/plain - - -
+[t+03.9s] MW before-routing saw /healthz/plain
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/plain'
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+03.9s] MW after-routing saw /healthz/plain (endpoint: Health checks)
+[t+03.9s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check self
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check self with status Healthy completed after 0.0195ms with message 'process is up'
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Healthy completed after 0.0839ms
+[t+03.9s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC21P7DD" completed keep alive response.
+[t+03.9s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/plain - 200 - text/plain 0.2848ms
+[t+03.9s] <<< 200 text/plain body=Healthy [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+[t+03.9s] >>> GET /healthz/cache
+[t+03.9s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/cache - - -
+[t+03.9s] MW before-routing saw /healthz/cache
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/cache'
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+03.9s] MW after-routing saw /healthz/cache (endpoint: Health checks)
+[t+03.9s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check self
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check self with status Healthy completed after 0.023ms with message 'process is up'
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Healthy completed after 0.0964ms
+[t+03.9s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[9]: Connection id "0HNQHDC21P7DD" completed keep alive response.
+[t+03.9s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/cache - 200 - text/plain 0.3878ms
+[t+03.9s] <<< 200 text/plain body=Healthy [Cache-Control=- | Pragma=- | Expires=-]
+=== logs for a normal endpoint (Connection: close) ===
+[t+03.9s] >>> GET /healthz/plain
+[t+03.9s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/plain - - -
+[t+03.9s] MW before-routing saw /healthz/plain
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/plain'
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+03.9s] MW after-routing saw /healthz/plain (endpoint: Health checks)
+[t+03.9s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[0]: Executing endpoint 'Health checks'
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check self
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check self with status Healthy completed after 0.0321ms with message 'process is up'
+[t+03.9s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Healthy completed after 0.1349ms
+[t+03.9s] LOG Information Microsoft.AspNetCore.Routing.EndpointMiddleware[1]: Executed endpoint 'Health checks'
+[t+03.9s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/plain - 200 - text/plain 0.3681ms
+[t+03.9s] <<< 200 text/plain body=Healthy [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[10]: Connection id "0HNQHDC21P7DD" disconnecting.
+[t+03.9s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[2]: Connection id "0HNQHDC21P7DD" stopped.
+=== logs for the same checks behind ShortCircuit() (Connection: close) ===
+[t+04.2s] >>> GET /healthz/sc
+[t+04.2s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[39]: Connection id "0HNQHDC21P7DE" accepted.
+[t+04.2s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[1]: Connection id "0HNQHDC21P7DE" started.
+[t+04.2s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[1]: Request starting HTTP/1.1 GET http://127.0.0.1:62316/healthz/sc - - -
+[t+04.2s] MW before-routing saw /healthz/sc
+[t+04.2s] LOG Debug Microsoft.AspNetCore.Routing.Matching.DfaMatcher[1001]: 1 candidate(s) found for the request path '/healthz/sc'
+[t+04.2s] LOG Debug Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[1]: Request matched endpoint 'Health checks'
+[t+04.2s] LOG Information Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[4]: The endpoint 'Health checks' is being executed without running additional middleware.
+[t+04.2s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[100]: Running health checks
+[t+04.2s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[102]: Running health check self
+[t+04.2s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[103]: Health check self with status Healthy completed after 0.0181ms with message 'process is up'
+[t+04.2s] LOG Debug Microsoft.Extensions.Diagnostics.HealthChecks.DefaultHealthCheckService[101]: Health check processing with combined status Healthy completed after 0.0941ms
+[t+04.2s] LOG Information Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware[5]: The endpoint 'Health checks' has been executed without running additional middleware.
+[t+04.2s] LOG Information Microsoft.AspNetCore.Hosting.Diagnostics[2]: Request finished HTTP/1.1 GET http://127.0.0.1:62316/healthz/sc - 200 - text/plain 0.5152ms
+[t+04.2s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[10]: Connection id "0HNQHDC21P7DE" disconnecting.
+[t+04.2s] LOG Debug Microsoft.AspNetCore.Server.Kestrel.Connections[2]: Connection id "0HNQHDC21P7DE" stopped.
+[t+04.2s] <<< 200 text/plain body=Healthy [Cache-Control=no-store, no-cache | Pragma=no-cache | Expires=Thu, 01 Jan 1970 00:00:00 GMT]
+[t+04.5s] stopping
+[t+04.5s] LOG Information Microsoft.Hosting.Lifetime[0]: Application is shutting down...
+[t+04.5s] done
+exit 0

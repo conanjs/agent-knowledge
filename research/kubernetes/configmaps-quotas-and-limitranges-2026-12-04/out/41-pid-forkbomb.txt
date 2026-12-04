@@ -1,0 +1,29 @@
+# classic shell fork bomb b(){ b | b & }; b in a pod with cpu limit 200m
+$ kubectl apply -f manifests/41-pid-forkbomb.yaml
+pod/forkbomb created
+exit=0
+$ node d=$(find /sys/fs/cgroup/kubepods -maxdepth 2 -name pod57401454-6e27-4750-b586-ff04261bfd74); echo pod cgroup=$d; echo pids.max=$(cat $d/pids.max) pids.current=$(cat $d/pids.current); cat $d/pids.events
+pod cgroup=/sys/fs/cgroup/kubepods/pod57401454-6e27-4750-b586-ff04261bfd74
+pids.max=128 pids.current=128
+max 66
+exit=0
+$ kubectl get pods -n pid -o wide
+NAME       READY   STATUS    RESTARTS   AGE   IP           NODE           NOMINATED NODE   READINESS GATES
+forkbomb   1/1     Running   0          20s   10.42.0.13   0fbf51940c33   <none>           <none>
+pidtest    1/1     Running   0          87s   10.42.0.12   0fbf51940c33   <none>           <none>
+exit=0
+$ kubectl get nodes
+NAME           STATUS   ROLES           AGE   VERSION
+0fbf51940c33   Ready    control-plane   16m   v1.36.7+k3s1
+exit=0
+$ kubectl exec -n cfg cm-reader -- echo another pod still runs commands
+another pod still runs commands
+exit=0
+$ node cat /proc/sys/kernel/pid_max; echo node-level pids.current=$(cat /sys/fs/cgroup/kubepods/pids.current)
+4194304
+node-level pids.current=283
+exit=0
+$ kubectl delete pod forkbomb -n pid --grace-period=0 --force
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "forkbomb" force deleted from pid namespace
+exit=0

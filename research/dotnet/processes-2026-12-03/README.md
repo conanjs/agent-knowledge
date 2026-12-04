@@ -1,6 +1,6 @@
 # Child processes and signals lab, 2026-12-03
 
-Probes behind `[^lab]`, `[^lab11]` and `[^labwin]` in `knowledge/dotnet/io/processes-and-signals.md`. File-based apps
+Probes behind `[^lab]`, `[^lab11]`, `[^labwin]` and `[^labsigwin]` in `knowledge/dotnet/io/processes-and-signals.md`. File-based apps
 (`dotnet run <file>.cs`, .NET 10 and later), no NuGet packages; each file sets `#:property PublishAot=false`.
 
 | File | What it checks |
@@ -77,3 +77,35 @@ redirection, and prints the child's path as `<self>`.
 | 3 and 5 | `sleep 30` | `proc.exe sleep 30` |
 | 4 killing a tree | `sh -c 'sleep 30 & echo $! > F; wait'` | `proc.exe tree F`: starts `proc.exe sleep 30`, writes its process ID to F, waits for it |
 | 6 environment | `sh -c 'echo "LAB_VAR=… HOME_set=…"'`, `HOME` removed | `proc.exe env`, `USERPROFILE` removed with the lower-case key `userprofile` |
+
+## Windows signals (T-195, 2026-12-04)
+
+Same machine, SDK and runtime as T-185 (Windows 11 Pro 10.0.26300 x64, .NET SDK 10.0.401, runtime 10.0.12, PowerShell
+7.6.9). `sigwin.cs` checks `PosixSignalRegistration` against the Windows console control events; it is a behaviour check,
+not a timing measurement, and each case ran once.
+
+```powershell
+pwsh -NoProfile -File run-sigwin.ps1   # build output and child logs in D:\Company\labs-windows\round-1204\t195\artifacts
+```
+
+The script deletes that artifacts folder, then runs
+`cmd /c "dotnet run sigwin.cs --artifacts-path <folder> -- parent out-sig-windows.txt <folder>\logs > run-sigwin.stdout 2> run-sigwin.err"`
+with `NuGetAudit=false` and writes `run-sigwin.log` (date, OS, SDK, exit code, sizes). `run-sigwin.stdout` and
+`run-sigwin.err` are empty: the parent writes its results straight to `out-sig-windows.txt`, copying each child's log
+into it.
+
+How it works: the parent calls `FreeConsole` and `AllocConsole` so the events it sends reach only itself and its own
+children, clears an inherited "ignore Ctrl+C" flag (`SetConsoleCtrlHandler(NULL, FALSE)`) and installs its own handler
+that returns `TRUE`, so a Ctrl+C sent to the whole console does not end it. For each case it starts its own app host
+(`sigwin.exe child <log> <mode>`) with `CreateProcessW`, with or without `CREATE_NEW_PROCESS_GROUP`, waits for
+`ready`, waits 200 ms, calls `GenerateConsoleCtrlEvent` and reads the exit code with `GetExitCodeProcess`. The child calls
+`Create` for every `PosixSignal` member, keeps `SIGINT`, `SIGQUIT`, `SIGTERM` and `SIGHUP` registered (mode `none`
+keeps nothing), and logs each handler call with its thread; in mode `cancel` the handler sets `Cancel = true`.
+
+| Case | Child's process group | Event and target |
+|---|---|---|
+| `break-none`, `break-nocancel`, `break-cancel` | new (`CREATE_NEW_PROCESS_GROUP`) | `CTRL_BREAK_EVENT` to the child's group |
+| `c-to-group-cancel` | new | `CTRL_C_EVENT` to the child's group |
+| `c-shared-nocancel`, `c-shared-cancel` | the parent's | `CTRL_C_EVENT` to group 0 (every process on the console) |
+
+`SIGTERM` (`CTRL_SHUTDOWN_EVENT`) and `SIGHUP` (`CTRL_CLOSE_EVENT`, closing the console window) were not sent.

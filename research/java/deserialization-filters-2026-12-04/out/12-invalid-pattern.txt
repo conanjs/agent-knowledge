@@ -1,0 +1,9 @@
+# invalid jdk.serialFilter value
+$ java -cp cache/classes -Djdk.serialFilter=maxdepth=abc com.example.DeserLab read cache/streams/order.ser
+Dec 03, 2026 8:45:19 PM java.io.ObjectInputFilter$Config <clinit>
+SEVERE: Error configuring filter: java.lang.NumberFormatException: For input string: "abc"
+Exception in thread "main" java.lang.IllegalStateException: Invalid jdk.serialFilter: For input string: "abc"
+	at java.base/java.io.ObjectInputFilter$Config.getSerialFilter(ObjectInputFilter.java:716)
+	at com.example.DeserLab.read(DeserLab.java:97)
+	at com.example.DeserLab.main(DeserLab.java:67)
+exit=1

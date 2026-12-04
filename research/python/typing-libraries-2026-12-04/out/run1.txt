@@ -1,0 +1,174 @@
+Python 3.15.2 (main, Nov 24 2026, 07:44:16) [GCC 14.2.0]
+mypy 2.4.1 (compiled: yes)
+pyright 1.1.414
+== T01 build wheels with mkwheel.py
+built typedlib-1.0-py3-none-any.whl files: ['typedlib/__init__.py', 'typedlib/py.typed']
+built nomarker-1.0-py3-none-any.whl files: ['nomarker/__init__.py']
+built plainlib-1.0-py3-none-any.whl files: ['plainlib/__init__.py']
+built plainlib_stubs-1.0-py3-none-any.whl files: ['plainlib-stubs/__init__.pyi']
+== T02 install typedlib, nomarker, plainlib (no stubs yet)
+/tmp/venv/lib/python3.15/site-packages/nomarker:
+__init__.py
+__pycache__
+
+/tmp/venv/lib/python3.15/site-packages/typedlib:
+__init__.py
+__pycache__
+py.typed
+== T03 mypy consumer.py, no stubs
+consumer.py:1: error: Skipping analyzing "nomarker": module is installed, but missing library stubs or py.typed marker  [import-untyped]
+consumer.py:1: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports
+consumer.py:2: error: Skipping analyzing "plainlib": module is installed, but missing library stubs or py.typed marker  [import-untyped]
+consumer.py:5: note: Revealed type is "int"
+consumer.py:6: note: Revealed type is "str"
+consumer.py:7: note: Revealed type is "Any"
+consumer.py:8: note: Revealed type is "None"
+consumer.py:9: note: Revealed type is "Any"
+consumer.py:10: note: Revealed type is "Any"
+consumer.py:11: error: No overload variant of "parse" matches argument type "float"  [call-overload]
+consumer.py:11: note: Possible overload variants:
+consumer.py:11: note:     def parse(raw: str) -> int
+consumer.py:11: note:     def parse(raw: bytes) -> str
+Found 3 errors in 1 file (checked 1 source file)
+rc=1
+== T04 pyright consumer.py, no stubs
+/tmp/work/consumer/consumer.py
+  /tmp/work/consumer/consumer.py:5:13 - information: Type of "parse("1")" is "int"
+  /tmp/work/consumer/consumer.py:6:13 - information: Type of "parse(b"1")" is "str"
+  /tmp/work/consumer/consumer.py:7:13 - information: Type of "untyped_helper(3)" is "Unknown"
+  /tmp/work/consumer/consumer.py:8:13 - information: Type of "Point(1, 2).label" is "None"
+  /tmp/work/consumer/consumer.py:9:13 - information: Type of "nomarker.parse("1")" is "int"
+  /tmp/work/consumer/consumer.py:10:13 - information: Type of "plainlib.area(2, 3)" is "Literal[6]"
+  /tmp/work/consumer/consumer.py:11:1 - error: No overloads for "parse" match the provided arguments (reportCallIssue)
+  /tmp/work/consumer/consumer.py:11:7 - error: Argument of type "float" cannot be assigned to parameter "raw" of type "bytes" in function "parse"
+    "float" is not assignable to "bytes" (reportArgumentType)
+2 errors, 0 warnings, 6 informations
+rc=1
+== T05 install plainlib-stubs
+__init__.pyi
+== T06 mypy consumer.py, with plainlib-stubs
+consumer.py:1: error: Skipping analyzing "nomarker": module is installed, but missing library stubs or py.typed marker  [import-untyped]
+consumer.py:1: note: See https://mypy.readthedocs.io/en/stable/running_mypy.html#missing-imports
+consumer.py:5: note: Revealed type is "int"
+consumer.py:6: note: Revealed type is "str"
+consumer.py:7: note: Revealed type is "Any"
+consumer.py:8: note: Revealed type is "None"
+consumer.py:9: note: Revealed type is "Any"
+consumer.py:10: note: Revealed type is "int"
+consumer.py:11: error: No overload variant of "parse" matches argument type "float"  [call-overload]
+consumer.py:11: note: Possible overload variants:
+consumer.py:11: note:     def parse(raw: str) -> int
+consumer.py:11: note:     def parse(raw: bytes) -> str
+consumer.py:12: error: Argument 1 to "area" has incompatible type "str"; expected "int"  [arg-type]
+Found 3 errors in 1 file (checked 1 source file)
+rc=1
+== T07 pyright consumer.py, with plainlib-stubs
+/tmp/work/consumer/consumer.py
+  /tmp/work/consumer/consumer.py:5:13 - information: Type of "parse("1")" is "int"
+  /tmp/work/consumer/consumer.py:6:13 - information: Type of "parse(b"1")" is "str"
+  /tmp/work/consumer/consumer.py:7:13 - information: Type of "untyped_helper(3)" is "Unknown"
+  /tmp/work/consumer/consumer.py:8:13 - information: Type of "Point(1, 2).label" is "None"
+  /tmp/work/consumer/consumer.py:9:13 - information: Type of "nomarker.parse("1")" is "int"
+  /tmp/work/consumer/consumer.py:10:13 - information: Type of "plainlib.area(2, 3)" is "int"
+  /tmp/work/consumer/consumer.py:11:1 - error: No overloads for "parse" match the provided arguments (reportCallIssue)
+  /tmp/work/consumer/consumer.py:11:7 - error: Argument of type "float" cannot be assigned to parameter "raw" of type "bytes" in function "parse"
+    "float" is not assignable to "bytes" (reportArgumentType)
+  /tmp/work/consumer/consumer.py:12:15 - error: Argument of type "Literal['a']" cannot be assigned to parameter "w" of type "int" in function "area"
+    "Literal['a']" is not assignable to "int" (reportArgumentType)
+3 errors, 0 warnings, 6 informations
+rc=1
+== T08 stubtest plainlib
+error: plainlib.area is inconsistent, stub parameter "w" differs from runtime parameter "width"
+Stub: in file /tmp/venv/lib/python3.15/site-packages/plainlib-stubs/__init__.pyi:3
+def (w: int, h: int) -> int
+Runtime: in file /tmp/venv/lib/python3.15/site-packages/plainlib/__init__.py:4
+def (width, height)
+
+error: plainlib.area is inconsistent, stub parameter "h" differs from runtime parameter "height"
+Stub: in file /tmp/venv/lib/python3.15/site-packages/plainlib-stubs/__init__.pyi:3
+def (w: int, h: int) -> int
+Runtime: in file /tmp/venv/lib/python3.15/site-packages/plainlib/__init__.py:4
+def (width, height)
+
+Found 2 errors (checked 1 module)
+rc=1
+== T09 pyright --verifytypes typedlib
+Module name: "typedlib"
+Package directory: "/tmp/venv/lib/python3.15/site-packages/typedlib"
+Module directory: "/tmp/venv/lib/python3.15/site-packages/typedlib"
+Path of py.typed file: "/tmp/venv/lib/python3.15/site-packages/typedlib/py.typed"
+
+Public modules: 1
+   typedlib
+
+Symbols used in public interface:
+typedlib.untyped_helper
+  /tmp/venv/lib/python3.15/site-packages/typedlib/__init__.py:17:5 - error: Type annotation for parameter "x" is missing
+  /tmp/venv/lib/python3.15/site-packages/typedlib/__init__.py:17:5 - error: Type annotation for parameter "y" is missing
+  /tmp/venv/lib/python3.15/site-packages/typedlib/__init__.py:17:5 - error: Return type annotation is missing
+typedlib.Point.label
+  /tmp/venv/lib/python3.15/site-packages/typedlib/__init__.py:25:14 - error: Type is missing type annotation and could be inferred differently by type checkers
+    Inferred type is "None"
+
+Symbols exported by "typedlib": 7
+  With known type: 4
+  With ambiguous type: 2
+  With unknown type: 1
+
+Other symbols referenced but not exported by "typedlib": 0
+  With known type: 0
+  With ambiguous type: 0
+  With unknown type: 0
+
+Symbols without documentation:
+  Functions without docstring: 1
+  Functions without default param: 0
+  Classes without docstring: 1
+
+Type completeness score: 57.1%
+
+Completed in 0.563sec
+
+rc=1
+== T10 pyright --verifytypes nomarker
+Module name: "nomarker"
+Package directory: "/tmp/venv/lib/python3.15/site-packages/nomarker"
+Module directory: "/tmp/venv/lib/python3.15/site-packages/nomarker"
+   error: No py.typed file found
+
+Symbols used in public interface:
+
+Symbols exported by "nomarker": 0
+  With known type: 0
+  With ambiguous type: 0
+  With unknown type: 0
+
+Other symbols referenced but not exported by "nomarker": 0
+  With known type: 0
+  With ambiguous type: 0
+  With unknown type: 0
+
+Symbols without documentation:
+  Functions without docstring: 0
+  Functions without default param: 0
+  Classes without docstring: 0
+
+Type completeness score: 0%
+
+Completed in 0.174sec
+
+rc=1
+== T11 mypy --warn-unused-ignores typing_tests
+typing_tests/test_parse.py:12: error: Unused "type: ignore" comment  [unused-ignore]
+Found 1 error in 1 file (checked 1 source file)
+rc=1
+== T12 pyright typing_tests (reportUnnecessaryTypeIgnoreComment on)
+/tmp/work/consumer/typing_tests/test_parse.py
+  /tmp/work/consumer/typing_tests/test_parse.py:12:15 - error: Unnecessary "# type: ignore" comment (reportUnnecessaryTypeIgnoreComment)
+1 error, 0 warnings, 0 informations
+rc=1
+== T13 runtime view of the overloads
+parse("7") -> 7 | parse(b"x") -> 'x'
+get_overloads -> 2
+calling a function that has only @overload definitions -> NotImplementedError You should not call an overloaded function. A series of @overload-decorated functions outside a stub module should always be followed by an implementation that is not @overload-ed.
+== END

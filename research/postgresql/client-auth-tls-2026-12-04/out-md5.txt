@@ -1,0 +1,16 @@
+=== M1 method scram-sha-256: alice (SCRAM hash) and carol (MD5 hash)
+alice                                                      -> alice ssl=false 
+carol                                                      -> psql: error: connection to server at "127.0.0.1", port 5432 failed: FATAL:  password authentication failed for user "carol" 
+=== M2 method md5: both
+alice (SCRAM hash, md5 line)                               -> alice ssl=false 
+carol (MD5 hash, md5 line)                                 -> carol ssl=false 
+=== M3 which exchange ran: alice on the md5 line with a client that allows only SCRAM
+alice, require_auth=scram-sha-256                          -> alice ssl=false 
+carol, require_auth=scram-sha-256                          -> psql: error: connection to server at "127.0.0.1", port 5432 failed: authentication method requirement "scram-sha-256" failed: server requested a hashed password 
+carol, require_auth=md5                                    -> carol ssl=false 
+=== M4 migrate carol: password_encryption=scram-sha-256, set the password again, scram line
+ALTER ROLE
+alice stored as SCRAM-SHA-256
+bob stored as SCRAM-SHA-256
+carol stored as SCRAM-SHA-256
+carol after reset                                          -> carol ssl=false 
