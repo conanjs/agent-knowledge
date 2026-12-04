@@ -21,3 +21,4 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - waiting-on: npgsql/efcore.pg#4163, dotnet/efcore#39868 or Npgsql EF 11.0.1
 - from: 2026-12-03
 - updated: 2026-12-04
+- note: V, 2026-12-04: done as far as we can go; the rest waits on upstream (both PRs open, unmerged; do not build unmerged PR code). Docs already state current behaviour and the workaround (SQL script or bundle)
