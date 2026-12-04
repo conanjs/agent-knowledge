@@ -1,0 +1,27 @@
+--- bun: presign
+bun 1.4.5 (a7733435c) mode=put-presign
+put=http://s3w-weed:8333/lab-bucket/p/put.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=lab-key-id%2F<date>%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=<now>&X-Amz-Expires=600&X-Amz-Signature=<64 hex>&X-Amz-SignedHeaders=host
+get=http://s3w-weed:8333/lab-bucket/p/put.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=lab-key-id%2F<date>%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=<now>&X-Amz-Expires=600&X-Amz-Signature=<64 hex>&X-Amz-SignedHeaders=host
+put1s=http://s3w-weed:8333/lab-bucket/p/expired.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=lab-key-id%2F<date>%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=<now>&X-Amz-Expires=1&X-Amz-Signature=<64 hex>&X-Amz-SignedHeaders=host
+exit 0
+--- curl: PUT with the PUT URL (body 'uploaded by curl')
+
+http=200
+--- curl: GET with the GET URL
+uploaded by curl
+http=200
+--- curl: GET with the PUT URL (method not signed for GET)
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>SignatureDoesNotMatch</Code><Message>The request signature we calculated does not match the signature you provided. Check your key and signing method.</Message><Resource>/lab-bucket/p/put.txt</Resource><RequestId>18EDE6B14F9E52E637435613</RequestId><Key>p/put.txt</Key><BucketName>lab-bucket</BucketName></Error>
+http=403
+--- curl: PUT with the expiresIn=1 URL, after sleeping 3 s
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>AccessDenied</Code><Message>Request has expired</Message><Resource>/lab-bucket/p/expired.txt</Resource><RequestId>18EDE6B2300760BCA68221B3</RequestId><Key>p/expired.txt</Key><BucketName>lab-bucket</BucketName></Error>
+http=403
+
+--- bun: read back
+bun 1.4.5 (a7733435c) mode=put-check
+p/put.txt text(): "uploaded by curl"
+p/put.txt stat(): {"etag":"\"395e54e530f9c0d1d647c6278ef9a6b0\"","lastModified":"2026-12-04T00:51:13.000Z","size":16,"type":"application/x-www-form-urlencoded","ctor":"S3Stat"}
+p/expired.txt exists(): false
+exit 0

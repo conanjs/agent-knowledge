@@ -1,0 +1,15 @@
+# Attempt 1 (smoke, 2026-12-04): bucket named b1, with run.sh as it was then (-bucket=b1, alias b1.s3w-weed, no -master.telemetry=false). Kept because the rejection is a finding.
+--- out-smoke.txt
+bun 1.4.5 (a7733435c) mode=smoke
+S3Error: The specified bucket is not valid.
+ code: "InvalidBucketName"
+
+
+Bun v1.4.5 (Linux x64)
+exit 1
+--- out-weed-server.txt lines with 'bucket name'
+130:W1204 00:47:01.259765 mini.go:2480 invalid bucket name "b1": bucket name must be between 3 and 63 characters
+131-  Admin        ready     0.5s
+--
+160:W1204 00:47:05.437736 s3api_bucket_handlers.go:860 PutObjectHandler: auto-create bucket b1: invalid bucket name
+161-bucket name must be between 3 and 63 characters
