@@ -4,6 +4,19 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-207 Small leftovers from T-206
+- status: done
+- next: (1) const-evaluation-deep-dive.md:243 still has an unmarked '(analysis, ours)' clause: a table baked into the file grows the binary even if the code path is cold (check against the T-203 result that an unused table is not linked); (2) Node 24.22.1 permissions docs omit the node:permission-model:openssl-store channel (doc note only); (3) the full pnpm run validate-docs-urls now takes over 10 minutes
+- from: 2026-12-04
+- closed: 2026-12-04 · Done 2026-12-04: (1) const deep dive :243 clauses stated with the T-203 runs and scoped, label dropped; d04 citation 19-23 -> 2-6 fixed in 3 files; (2) openssl-store channel noted in node-permission deep dive section 3; (3) the slow full URL check is a tooling speed-up, not done: V decided to skip optimizing tools and validators
+
+### T-206 Follow-ups the T-203 and T-205 agents noticed outside their briefs
+- status: done
+- next: Running 2026-12-04 (V: run all): parts 1, 4, 5 on kb/t206-node; parts 2, 3, 6 on kb/t206-rust, then the :243 build timing once nothing else runs; integration kb/t206-plan
+- from: 2026-12-04
+- updated: 2026-12-04
+- closed: 2026-12-04 · Done 2026-12-04 on kb/t206-plan: enforce mode publishes on node:permission-model channels (corrected); openapi.md empty-document row; exit 139 = PID 1 ignores SIGABRT, glibc abort hlt, SIGSEGV (134 under --init); rss in bytes incl. ~45 MiB uncharged binary pages; zero-sized Box::pin exception; boxed async callback run; const deep dive :79 :124 settled, :243 timed (heavy table 10.7 s vs 0.4 s); async-traits and const-evaluation deep dives verified
+
 ### T-205 Finish the T-202 consistency leftovers in the PR #61 docs
 - status: done
 - next: Running 2026-12-04 on kb/t203-t205: ado-net heading and :167, node-diagnostics Step 6/Takeaway with a heap-limit lab, [^lab-pg-kill] line numbers, :133 labels, applying-migrations :213, child_process channel lab for deep dive :159

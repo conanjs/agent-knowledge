@@ -1,0 +1,29 @@
+# e1-pid1-report, run at 2026-12-04T14:57:16Z (UTC), image node:24.22.1-bookworm-slim
+$ docker run --name t206j-e1-pid1-report --network none --memory=128m --memory-swap=128m  -v <lab>:/lab -w /lab/cases node:24.22.1-bookworm-slim node --max-old-space-size=64 --report-on-fatalerror --report-exclude-env --report-exclude-network --report-directory=/lab/t206-rerun/out/reports-e1-pid1-report oom.js
+
+<--- Last few GCs --->
+
+[1:0x1a3d7000]      375 ms: Mark-Compact 63.2 (66.8) -> 63.2 (66.8) MB, pooled: 0 MB, 17.86 / 0.00 ms  (average mu = 0.133, current mu = 0.039) allocation failure; scavenge might not succeed
+
+FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+
+Writing Node.js report to file: report.20261204.145716.1.0.001.json
+Node.js report completed
+----- Native stack trace -----
+
+ 1: 0x942e80  [node]
+ 2: 0x75f71e node::OOMErrorHandler(char const*, v8::OOMDetails const&) [node]
+ 3: 0xc9a1e0  [node]
+ 4: 0xc9a2cf  [node]
+ 5: 0xf3dba5  [node]
+ 6: 0xf4f50c  [node]
+ 7: 0xf249c3  [node]
+ 8: 0xef9b14  [node]
+ 9: 0xee0ad7  [node]
+10: 0x1136683  [node]
+11: 0x1148cc9  [node]
+12: 0x1165118  [node]
+13: 0x116afd4  [node]
+14: 0x13de2b5  [node]
+15: 0x1b069b6  [node]
+exit (docker run): 139

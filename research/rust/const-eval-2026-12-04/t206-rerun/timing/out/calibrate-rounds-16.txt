@@ -1,0 +1,41 @@
+2026-12-04T22:25:27+07:00
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-pc-windows-msvc
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+6:const ROUNDS: u32 = 16;
+=== calibration, ROUNDS=16: heavy
+$ cargo clean --manifest-path heavy/Cargo.toml
+     Removed 16 files, 3.3MiB total
+[exit code: 0]
+cpu load before (%): 3
+$ cargo build --release --manifest-path heavy/Cargo.toml
+   Compiling t206_heavy v0.1.0 (D:\Company\ak-wt\t206-rust\research\rust\const-eval-2026-12-04\t206-rerun\timing\heavy)
+warning: constant evaluation is taking a long time
+  --> src\main.rs:15:13
+   |
+15 | /             while k < 8 {
+16 | |                 c = if c & 1 != 0 { 0xEDB8_8320 ^ (c >> 1) } else { c >> 1 };
+17 | |                 k += 1;
+18 | |             }
+   | |_____________^ the const evaluator is currently interpreting this expression
+   |
+help: the constant being evaluated
+  --> src\main.rs:26:1
+   |
+26 | static TABLE: [u32; N] = make_table();
+   | ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `t206_heavy` (bin "t206_heavy") generated 2 warnings (1 duplicate)
+    Finished `release` profile [optimized] target(s) in 10.16s
+[exit code: 0]
+wall ms: 10240
+cpu load after (%): 0
+$ heavy/target/release/t206_heavy.exe
+entries = 65536, TABLE[1] = 0xae689191, wrapping sum = 0xffff8000
+[exit code: 0]
+binary bytes: 392704

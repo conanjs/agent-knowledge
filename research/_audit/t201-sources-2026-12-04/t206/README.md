@@ -1,0 +1,38 @@
+# T-206 parts 1 and 5: source excerpts (2026-12-04)
+
+**What.** The sources read for two T-206 follow-ups:
+- Part 1: where Node.js 24.22.1 publishes on the `node:permission-model:<scope>` channels, and whether enforce mode (`--permission`) publishes too.
+- Part 5: why a Node.js 24.22.1 process that wrote a diagnostic report after a V8 heap out-of-memory (OOM) error ended with exit code 139 in a container, and what unit and what memory the report's `resourceUsage.rss` counts. The lab for part 5 is `research/js-runtime/node-diagnostics-channel-2026-12-04/t206-rerun/`.
+
+Each `.txt` file holds one or more sources at a pinned tag or man-pages release: the URL, how it was fetched, the date read, what it backs, and the quoted lines, numbered as in the fetched file.
+
+**Who and where.** A Claude Code subagent (Opus 5.5) on Windows 11 Pro 10.0.26300, worktree `kb/t206-node`, 2026-12-04.
+
+**How.**
+- Tags resolved with `git ls-remote`: Node.js `v24.22.1^{}` = `ce7aaf1cee78b8cf0ce17364260535c418d3ed26`; Linux `v6.18` (tag object `f7b88edb…`, commit `7d0a66e4bb9081d75c82ec4957c50034cb0ea449`); glibc `glibc-2.36` (commit `c804cd1c00adde061ca51711f63068c103e94eef`); libuv `v1.52.1` (commit `1cfa32ff59c076ffb6ed735bbc8c18361558661f`). Node.js `v24.22.1` tag object `d0128511…` also from `api.github.com/repos/nodejs/node/git/refs/tags/v24.22.1`.
+- Files fetched with `curl`, each HTTP 200: Node.js from `raw.githubusercontent.com/nodejs/node/v24.22.1/`; glibc from the GitHub mirror `bminor/glibc` at `glibc-2.36`; libuv from `raw.githubusercontent.com/libuv/libuv/v1.52.1/`; Linux from `git.kernel.org/…/plain/<path>?h=v6.18` (`raw.githubusercontent.com/torvalds/linux` answered HTTP 429); man pages from `man7.org` (HTML tags removed before quoting). The fetched files are not committed (whole source files); `make-excerpts.py` writes the excerpts from them: `python -I make-excerpts.py <folder of fetched files> <this folder>`, each Node.js file saved with `/` replaced by `_`.
+- Version gaps, stated in each excerpt: the lab's kernel is Microsoft's `6.18.58.1-microsoft-standard-WSL2`, whose own source was not read (upstream v6.18 quoted); the image's glibc is Debian's `2.36-9+deb12u14`, whose patches were not read (upstream `glibc-2.36` quoted). For glibc, the lab checked the binary itself: file offset `0x2650f` of the image's `libc.so.6` holds `0xf4` (HLT) inside the dynamic symbol `abort` (`t206-rerun/out/l1-libc-at.txt:7–8`).
+
+## Claims and results
+
+| # | Doc and claim (before) | Result | Excerpt |
+|---|---|---|---|
+| P1 | `knowledge/js-runtime/node-permission-model-deep-dive.md` §2 Actors row: `node:diagnostics_channel` "Carries audit-mode violations on `node:permission-model:<scope>`"; `node-permission-model.md` How it works, actors line "`node:diagnostics_channel` (audit messages)" | Corrected. `Permission::is_scope_granted` publishes `{ permission, resource }` on the scope's channel whenever a check fails and the channel has subscribers, without testing `warning_only_` (`permission.cc` 248–279). The guard macros call that check first and throw `ERR_ACCESS_DENIED` only when `warning_only()` is false (`permission.h` 32–61), so in enforce mode the message is published before the throw; `has()` goes through the same check (`permission.cc` 97–118). The 24.22.1 docs describe the messages for audit mode only (`permissions.md` 51–60, 143–172). The T-203 lab showed it: `research/js-runtime/node-permission-model-2026-12-04/t203-rerun/out/grants-results.txt:60, 115, 145` | `node-permission-publish.txt` |
+| P5a | `node-diagnostics-channel-and-reports-deep-dive.md` §3: "report written, then exit 139" with no reason; `t205-rerun/README.md`: "The lab did not look into why the process ends with that code" | Settled. Node.js's OOM handler writes the report and then calls `abort()` (`node_errors.cc` 617–651, `util.h` 132–151). glibc's `abort()` raises `SIGABRT`, then executes `hlt` if the signal did not end the process (`abort.c` 79–108, `abort-instr.h`). As the first process of the container's PID namespace, Node.js has `SIGNAL_UNKILLABLE` (`fork.c` 2383–2386), so the default-action `SIGABRT` (6) it sends itself is ignored (`signal.c` 84–104, 2950–2961; `pid_namespaces(7)` 113–117; `signal(7)` 422); `hlt` in user mode is a general protection fault, which the kernel logs and answers with a forced `SIGSEGV` (11, `signal(7)` 429) that clears `SIGNAL_UNKILLABLE` (`traps.c` 783–823, `signal.c` 1282–1327): 128 + 11 = 139. The lab confirmed each step (see its README) | `node-oom-abort-exit-code.txt` |
+| P5b | (contrast, no doc claim before) `--abort-on-uncaught-exception` exit code | Settled. V8 prints the stack and calls `base::OS::Abort()` (`isolate.cc` 2064–2086), which with `--hard-abort` (default true) runs `IMMEDIATE_CRASH()`, `int3` then `ud2` on x64, not `abort()` (`v8.cc` 173–177, `flag-definitions.h` 2615, `platform-posix.cc` 736–749, `immediate-crash.h` 45–59). The lab saw exit 133 = 128 + 5 (`SIGTRAP`, `signal(7)` 421) with and without `--init` | `v8-abort-on-uncaught-exception.txt` |
+| P5c | `t205-rerun/README.md`: the reports' `resourceUsage.rss` values above the 128 MiB limit, "not interpreted" | Settled for the unit and for what the value counts. `rss` is `uv_resident_set_memory()` (`node_report.cc` 645–649), which on Linux is `/proc/self/stat` field 24 times the page size (libuv `linux.c` 1640–1673): bytes, counting file-backed pages such as the `node` binary's text (`proc_pid_stat(5)` 241–247). `maxRss` is `ru_maxrss` (KiB, `getrusage(2)` 139–141) times 1024 (`node_report.cc` 673). The report docs state no unit (`report.md` 214–220). A page is charged to the cgroup that brought it in (`cgroup-v2.rst` 1938–1954); the lab measured `memory.stat` `file` 0 in the container while `RssFile` was about 45 MiB | `node-report-rss-unit.txt` |
+
+## Files
+
+| File | Content |
+|---|---|
+| `make-excerpts.py` | Writes the four excerpt files from the fetched sources |
+| `node-permission-publish.txt` | Node.js `src/permission/permission.cc` 35–56, 97–118, 248–279; `src/permission/permission.h` 32–61, 100–111; `doc/api/permissions.md` 51–60, 143–172, 187–188 |
+| `node-oom-abort-exit-code.txt` | Node.js `src/node_errors.cc` 405–410, 617–651; `src/util.h` 132–151; glibc `stdlib/abort.c` 46–122, `sysdeps/x86_64/abort-instr.h` 1–2; Linux `kernel/fork.c` 2383–2386, `kernel/signal.c` 84–104, 1282–1327, 1635–1646, 2950–2961, `arch/x86/kernel/traps.c` 227–239, 783–790, 815–823, `mm/memory.c` 7069–7090; `pid_namespaces(7)` 113–117; `signal(7)` 326, 350, 357, 405–414, 421–422, 429 |
+| `v8-abort-on-uncaught-exception.txt` | V8 in Node.js `deps/v8/`: `execution/isolate.cc` 2064–2086, `init/v8.cc` 173–177, `flags/flag-definitions.h` 2615, `base/platform/platform-posix.cc` 736–749, `base/immediate-crash.h` 45–59 |
+| `node-report-rss-unit.txt` | Node.js `src/node_report.cc` 629–657, 673; libuv `src/unix/linux.c` 1640–1673; Node.js `doc/api/report.md` 214–220; `getrusage(2)` 139–141; `proc_pid_stat(5)` 241–247; Linux `Documentation/admin-guide/cgroup-v2.rst` 1938–1954 |
+
+## Checks
+
+- `pnpm run validate-docs-urls`, run once after the part 1 and part 4 doc edits and before the part 5 edits: `out-validate-docs-urls.txt`, exit 1 from 2 FAILs in other topics (the `bun.report` placeholder, HTTP 404, and metacpan.org, HTTP 402) and 903 warnings (848 HTTP 429). No warning names `node-permission-model*.md` or `node-diagnostics-channel-and-reports*.md`; `dotnet/app-model/openapi.md` has only its old `http://localhost:<port>` placeholder warning.
+- The 17 external URLs added to the docs by T-206: `curl -sL` status of each, all 200: `out-curl-new-urls.txt`.

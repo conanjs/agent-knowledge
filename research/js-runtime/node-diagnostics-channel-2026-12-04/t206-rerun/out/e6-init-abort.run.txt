@@ -1,0 +1,13 @@
+# e6-init-abort, run at 2026-12-04T14:57:34Z (UTC), image node:24.22.1-bookworm-slim
+$ docker run --name t206j-e6-init-abort --network none --memory=128m --memory-swap=128m --init -v <lab>:/lab -w /lab/cases node:24.22.1-bookworm-slim node --abort-on-uncaught-exception -e throw new Error('t206 uncaught')
+Uncaught Error: t206 uncaught
+
+FROM
+[eval]:1:1
+runScriptInThisContext (node:internal/vm:219:10)
+node:internal/process/execution:451:12
+[eval]-wrapper:6:24
+runScriptInContext (node:internal/process/execution:449:60)
+evalFunction (node:internal/process/execution:283:30)
+evalTypeScript (node:internal/process/execution:295:3)
+node:internal/main/eval_string:71:3exit (docker run): 133

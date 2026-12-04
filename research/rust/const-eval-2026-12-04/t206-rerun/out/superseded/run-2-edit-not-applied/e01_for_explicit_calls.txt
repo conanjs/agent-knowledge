@@ -1,0 +1,21 @@
+$ rustc --edition 2024 src/e01_for_explicit_calls.rs -o build/e01.exe
+error[E0015]: cannot call non-const method `<std::ops::Range<u32> as IntoIterator>::into_iter` in constant functions
+ --> src/e01_for_explicit_calls.rs:5:20
+  |
+5 |     let mut iter = IntoIterator::into_iter(0..n);
+  |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: calls in constant functions are limited to constant functions, tuple structs and tuple variants
+
+error[E0015]: cannot call non-const method `<std::ops::Range<u32> as Iterator>::next` in constant functions
+ --> src/e01_for_explicit_calls.rs:6:25
+  |
+6 |     while let Some(i) = Iterator::next(&mut iter) { total += i; }
+  |                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: calls in constant functions are limited to constant functions, tuple structs and tuple variants
+
+error: aborting due to 2 previous errors
+
+For more information about this error, try `rustc --explain E0015`.
+[exit code: 1]

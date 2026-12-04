@@ -27,8 +27,3 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
-
-### T-206 Follow-ups the T-203 and T-205 agents noticed outside their briefs
-- status: open
-- next: (1) node-permission deep dive section 2 Actors row: enforce mode also publishes on node:permission-model channels (research/js-runtime/node-permission-model-2026-12-04/t203-rerun/out/grants-results.txt:60,115,145); (2) rust/async/pin-and-unpin.md:170 and futures-and-async-await.md:228 need the zero-sized-future exception (t203-rerun b01); (3) async-traits-and-closures-deep-dive :130/:161 boxed async callback needs one compile, then that deep dive can be verified; (4) openapi.md: add a troubleshooting row for an empty document after an early ApiExplorer read; (5) why a report run exits 139 and rss exceeds 128 MiB (node-diagnostics t205-rerun); const-evaluation-deep-dive :79, :124 and the :243 build-time clause (timing, quiet machine)
-- from: 2026-12-04
