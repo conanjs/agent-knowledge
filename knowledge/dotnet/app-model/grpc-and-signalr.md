@@ -47,7 +47,7 @@ Actors: the `.proto` contract and `Grpc.Tools`, the gRPC client (`GrpcChannel` p
 5. **Cancellation and errors.** Cancelling the call's token or disposing the call cancels the server's token ✅[^deadline] ✅[^lab]. A thrown `RpcException` reaches the client with its status, detail and trailers; any other exception arrives as `Unknown`, "Exception was thrown by handler." ✅[^lab]
 6. **Hub call.** A client's `InvokeAsync("Method", …)` creates a hub instance, runs the method and returns its result or a `HubException`; `SendAsync` only waits for the send ✅[^hubs] ✅[^sigclient] ✅[^lab]. The hub sends with `Clients.All`, `Caller`, `Group(name)` and others; with `Hub<T>` the client method name is the interface method's name, `Async` suffix kept ✅[^hubs] ✅[^lab].
 7. **Groups.** `Groups.AddToGroupAsync(connectionId, name)` records the connection ID in the server's memory ✅[^groups].
-8. **Reconnect.** With `WithAutomaticReconnect()` the client waits 0, 2, 10 and 30 s between attempts, raising `Reconnecting`, then `Reconnected` with a new connection ID, or `Closed` when the attempts run out ✅[^sigclient] ✅[^lab]. The new connection is in no group ✅[^groups] ✅[^lab]. A failed first `StartAsync` is not retried ✅[^sigclient] ✅[^lab].
+8. **Reconnect.** With `WithAutomaticReconnect()` the client waits 0, 2, 10 and 30 s between attempts ✅[^sigclient], raising `Reconnecting`, then `Reconnected` with a new connection ID, or `Closed` when the attempts run out ✅[^sigclient] ✅[^lab]. The lab used a custom list (0, 0.5, 1, 1, 2 s), so the default waits are documented, not measured ✅[^lab]. The new connection is in no group ✅[^groups] ✅[^lab]. A failed first `StartAsync` is not retried ✅[^sigclient] ✅[^lab].
 
 ## Worked example
 A dashboard service calls an inventory service over gRPC and pushes stock changes to browsers through a SignalR group per warehouse. Each step ran in the lab ✅[^lab]:
@@ -94,7 +94,7 @@ A dashboard service calls an inventory service over gRPC and pushes stock change
 - Keep no state in hub fields, and keep `Hub<T>` interface method names identical to the client's `On` names.
 
 ## Verification status
-- Verified: 73 claims (✅) · Unverified: 3 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 75 claims (✅) · Unverified: 3 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/dotnet/grpc-signalr-2026-12-04/` ([README](../../../research/dotnet/grpc-signalr-2026-12-04/README.md)) — lab of 2026-12-04, Windows 11 Pro 10.0.26300 x64, .NET SDK 10.0.401, runtime 10.0.12, Grpc.AspNetCore and Grpc.Net.Client 2.85.0, Google.Protobuf 3.36.2, Grpc.Tools 2.86.0, Microsoft.AspNetCore.SignalR.Client 10.0.12; project `GsLab`, `run-windows.ps1`; outputs `out-grpc.txt`, `out-signalr.txt`, `out-build.txt`, `out-downloads.txt`. [^lab]

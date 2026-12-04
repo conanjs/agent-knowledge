@@ -83,7 +83,7 @@ ranked-sources: true
    GET /healthz/ready  (at 2.8 s)  → 200 text/plain  Healthy
    ```
    Every response carries `Cache-Control: no-store, no-cache`, `Pragma: no-cache` and an `Expires` date of 1970 ✅[^lab].
-2. **Short-circuit:** with debug logging on, a request to a `ShortCircuit()` endpoint logs `The endpoint 'Health checks' is being executed without running additional middleware.` and no after-routing middleware runs ✅[^lab].
+2. **Short-circuit:** a request to a `ShortCircuit()` endpoint logs, at `Information` level from `Microsoft.AspNetCore.Routing.EndpointRoutingMiddleware`, `The endpoint 'Health checks' is being executed without running additional middleware.`, and no after-routing middleware runs ✅[^lab]. Corrected on 2026-12-04: this step said "with debug logging on"; `out-web.txt` logs the line at `Information`, so the default log level shows it.
 3. **Image settings before building** (no network; lab output for a web project ✅[^lab]):
    ```console
    dotnet msbuild -t:ComputeContainerConfig -getProperty:ContainerBaseImage -getProperty:ContainerRepository -getProperty:ContainerImageTag

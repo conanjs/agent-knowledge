@@ -16,7 +16,7 @@ ranked-sources: true
 ## Summary
 **TL;DR:** `AddHealthChecks()` registers checks and `MapHealthChecks(path, options)` exposes a subset of them as an HTTP (Hypertext Transfer Protocol) endpoint. Each request runs the selected checks again, with no timer and no cache ✅[^hc] ✅[^lab], and reports the worst result: `Healthy` and `Degraded` give HTTP 200, `Unhealthy` gives 503, unless `ResultStatusCodes` says otherwise ✅[^hc] ✅[^lab]. A check that throws or times out gets its registration's failure status (`Unhealthy` by default); an explicit result is never changed ✅[^hc] ✅[^lab]. An `IHealthCheckPublisher` adds a timer: first run after 5 s, then every 30 s ✅[^pubopts] ✅[^lab]. The .NET SDK (software development kit) builds a container image with `dotnet publish /t:PublishContainer` and no Dockerfile; it picks the base image from the project (`aspnet:10.0` for a web app, `runtime-deps` when self-contained, `-extra` for chiseled images unless globalization is invariant) ✅[^config] ✅[^lab], and it fetches that base image from the registry while building ✅[^lab].
 **Use this when:** you add liveness and readiness endpoints for an orchestrator, decide what a `Degraded` result should do, see probe noise in logs, push health to a monitoring system, or publish an ASP.NET Core service as an image without a Dockerfile.
-**Depth:** the check registration and report model; endpoint options (filter, status codes, writer, cache headers); failure status, exceptions and per-check timeouts; when checks run (probe versus publisher, defaults and validation); readiness versus liveness; logs and `ShortCircuit()`; the SDK's container properties and base-image inference for 12 property sets; what `PublishContainer` prints with no network; a lab of 18 requests and 3 timed publisher runs.
+**Depth:** the check registration and report model; endpoint options (filter, status codes, writer, cache headers); failure status, exceptions and per-check timeouts; when checks run (probe versus publisher, defaults and validation); readiness versus liveness; logs and `ShortCircuit()`; the SDK's container properties and base-image inference for 12 property sets; what `PublishContainer` prints with no network; a lab of 18 requests and 2 timed publisher runs (defaults, and Delay 1 s with Period 2 s). Corrected on 2026-12-04: this said "3 timed publisher runs"; the lab has two publisher outputs, `out-publisher-fast.txt` and `out-publisher-default.txt`.
 
 ## 1. Mental model
 
@@ -76,8 +76,8 @@ The target names come from the SDK's `Microsoft.NET.Build.Containers.targets` (S
 ### 3.1 Registration and the report
 1. `AddHealthChecks()` registers the health check services; `AddCheck<T>(name, failureStatus, tags)`, `AddCheck(name, delegate)`, `AddTypeActivatedCheck` and `Add(new HealthCheckRegistration(...))` add checks ✅[^hc].
 2. With no check registered, the app counts as healthy if it answers at the endpoint ✅[^hc].
-3. The overall `HealthReport.Status` is the worst entry: any `Unhealthy` → `Unhealthy`; else any `Degraded` → `Degraded`; else `Healthy` ✅[^hc]. The lab's `/healthz` (10 checks, some degraded, some throwing) answered `503 Unhealthy` ✅[^lab].
-4. The checks of one run ran concurrently: the lab log shows all ten started before any finished, and the whole run took about 515 ms, the length of the one 500 ms timeout ✅[^lab].
+3. The overall `HealthReport.Status` is the worst entry: any `Unhealthy` → `Unhealthy`; else any `Degraded` → `Degraded`; else `Healthy` ✅[^hc]. The lab's `/healthz` (9 checks, some degraded, some throwing) answered `503 Unhealthy` ✅[^lab]. Corrected on 2026-12-04: this said "10 checks"; `HcLab/Program.cs` registers 9 and `out-web.txt` shows 9 "Running health check" lines for `/healthz`.
+4. The checks of one run run concurrently: `DefaultHealthCheckService` starts each registration with `Task.Run` and awaits them with `Task.WhenAll` ✅[^hcsvc]. In the lab log the starts and ends interleave (for example `slow` started before `throws` finished), and the whole run took about 515 ms, the length of the one 500 ms timeout ✅[^lab]. Corrected on 2026-12-04: this said "the lab log shows all ten started before any finished"; `out-web.txt` shows `startup` and `self` finishing before `counter` started, and the run has 9 checks.
 
 ### 3.2 The endpoint and its options
 `MapHealthChecks(path, HealthCheckOptions)` maps an endpoint ✅[^hc]. Options:
@@ -118,7 +118,7 @@ The docs' pattern: a `StartupHealthCheck` singleton tagged `ready`, set by a `Ba
 4. Names: `ContainerRepository` defaults to `AssemblyName` ✅[^config] (lab: `HcLab` → `hclab`, lower-cased ✅[^lab]); `ContainerImageTag` defaults to `latest` from .NET 8 ✅[^config] ✅[^lab]; `ContainerWorkingDirectory` defaults to `/app` ✅[^config] (lab: `/app/` ✅[^lab]).
 5. Command: framework-dependent → `dotnet /app/HcLab.dll`; self-contained or AOT (ahead-of-time compiled) → `/app/HcLab` ✅[^lab].
 6. Values that come from the base image are empty before the build: `ContainerUser` and `@(ContainerPort)` were empty in every lab variant ✅[^lab]. The docs say the default user on .NET 8+ Microsoft Linux images is the rootless `app` user, referenced by its ID (`APP_UID`), and the port is inferred from `ASPNETCORE_URLS`, `ASPNETCORE_HTTP_PORTS` or `ASPNETCORE_HTTPS_PORTS` read from the base image ✅[^config]. That the .NET 8+ images set `ASPNETCORE_HTTP_PORTS=8080` and UID 1654 ⚠️ unverified (image not pulled, page not opened).
-7. Default labels: `org.opencontainers.image.created`, `.authors`, `.version`, `.base.name`, plus `net.dot.runtime.majorminor` and `net.dot.sdk.version` ✅[^config] ✅[^lab].
+7. Default labels: `org.opencontainers.image.created`, `.authors`, `.version`, `.base.name`, plus `net.dot.runtime.majorminor` and `net.dot.sdk.version` ✅[^config] ✅[^lab] (the lab output leaves the creation-time label out on purpose, so `created` is backed by the page only).
 
 ### 3.8 What `PublishContainer` does with no network
 1. The SDK needs no Docker to build an image; Docker or Podman only run it, or receive it by default ✅[^sdkpublish]. Destinations: local daemon (default), `ContainerRegistry`, or `ContainerArchiveOutputPath` (a `.tar.gz`, no daemon) ✅[^config] ✅[^sdkpublish].
@@ -134,7 +134,7 @@ The docs' pattern: a `StartupHealthCheck` singleton tagged `ready`, set by a `Ba
 | `/healthz/ready` at 0.3 s | `startup` | 503 | Unhealthy | Startup task still running |
 | `/healthz/live` | none | 200 | Healthy | `Predicate = _ => false` |
 | `/healthz/ready` at 2.8 s | `startup` | 200 | Healthy | Task done at 2.1 s |
-| `/healthz` | all 10 | 503 | Unhealthy | Worst entry wins |
+| `/healthz` | all 9 (corrected on 2026-12-04 from "all 10") | 503 | Unhealthy | Worst entry wins |
 | `/healthz/degraded` | `degraded` | 200 | Degraded | Default codes |
 | `/healthz/degraded-503` | `degraded` | 503 | Degraded | `ResultStatusCodes[Degraded] = 503` |
 | `/healthz/throws` | `throws` | 503 | JSON: Unhealthy, exception message | Failure status `null` → Unhealthy |
@@ -220,6 +220,7 @@ Invariants:
 ## References
 - `research/dotnet/health-checks-2026-12-04/` ([README](../../../research/dotnet/health-checks-2026-12-04/README.md)) — lab of 2026-12-04, Windows 11 Pro 10.0.26300 x64, .NET SDK 10.0.401, runtime 10.0.12, `Microsoft.AspNetCore.App` 10.0.12, offline: project `HcLab`, `run-windows.ps1`; outputs `out-options.txt`, `out-web.txt`, `out-publisher-fast.txt`, `out-publisher-default.txt`, `out-container-config.txt`, `out-publish-container.txt`. [^lab]
 - [Health checks in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks?view=aspnetcore-10.0) — Microsoft, 2026-10-28 (updated 2026-12-03). Rank 1. Backs: Summary, §1, §3.1–3.6, §5, §6. [^hc]
+- [DefaultHealthCheckService.cs, release/10.0](https://github.com/dotnet/aspnetcore/blob/release/10.0/src/HealthChecks/HealthChecks/src/DefaultHealthCheckService.cs) — ASP.NET Core team, living (opened 2026-12-04). Rank 1. Backs: §3.1. [^hcsvc]
 - [HealthCheckPublisherOptions.cs, release/10.0](https://github.com/dotnet/aspnetcore/blob/release/10.0/src/HealthChecks/HealthChecks/src/HealthCheckPublisherOptions.cs) — ASP.NET Core team, 2025. Rank 1. Backs: Summary, §1, §3.4, §5. [^pubopts]
 - [.NET SDK container creation overview](https://learn.microsoft.com/en-us/dotnet/core/containers/overview) — Microsoft, 2025-01-07. Rank 1. Backs: §3.7. [^overview]
 - [Containerize a .NET app reference](https://learn.microsoft.com/en-us/dotnet/core/containers/publish-configuration) — Microsoft, 2026-08-04. Rank 1. Backs: Summary, §1, §3.7, §3.8, §5, §6. [^config]

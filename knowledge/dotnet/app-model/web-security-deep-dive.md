@@ -63,7 +63,7 @@ The order of `UseCors` after `UseRouting` and before `UseAuthorization` comes fr
 
 ### 3.1 CORS
 1. The same-origin policy is the browser's; CORS lets a server relax it. It "relaxes security", the server runs the request, and the browser decides whether the page sees the response ✅[^cors].
-2. `AddCors` registers policies; `UseCors()` applies the default policy or endpoint metadata; with no default policy and no `RequireCors`, `UseCors()` alone enables nothing ✅[^cors]. Lab: `AddCors()` + `UseCors()` on an endpoint without metadata sent no CORS header for any origin ✅[^lab].
+2. `AddCors` registers policies; `UseCors()` applies the default policy or endpoint metadata; with no default policy and no `RequireCors`, `UseCors()` alone enables nothing ✅[^cors]. Lab: `AddCors()` + `UseCors()` on an endpoint without metadata sent no CORS header for the one origin tried, `https://app.example`, which the named policy would allow ✅[^lab]. Corrected on 2026-12-04: this said "for any origin"; `out-cors.txt` has a single request for this case.
 3. **Simple request** from an allowed origin: `Access-Control-Allow-Origin: <origin>`; from any other origin: `200` with the body and no CORS header ✅[^lab]. A cross-origin `POST` (`text/plain`) to an endpoint with no policy ran twice on the server (`hits=1`, `hits=2`) ✅[^lab].
 4. **Preflight** (`OPTIONS` with `Access-Control-Request-Method`) for an allowed origin, method and header: `204` with `Access-Control-Allow-Origin`, `-Methods`, `-Headers`, and `Access-Control-Max-Age: 600` from `SetPreflightMaxAge(10 min)` ✅[^cors] ✅[^lab].
 5. Denied preflights in the lab ✅[^lab]:
@@ -123,7 +123,7 @@ The order of `UseCors` after `UseRouting` and before `UseAuthorization` comes fr
 1. `dotnet user-secrets init` adds `<UserSecretsId>`; secrets go to `%APPDATA%\Microsoft\UserSecrets\<id>\secrets.json` (`~/.microsoft/usersecrets/<id>/secrets.json` on Linux and macOS) ✅[^secrets]. Lab: `set Lab:Key` wrote `{ "Lab:Key": "from user secrets" }` there ✅[^lab].
 2. The file is not encrypted and is for development only ✅[^secrets].
 3. `WebApplication.CreateBuilder` adds the user secrets source only in `Development` ✅[^secrets]. Lab: Production read `from appsettings.json`; Development read `from user secrets` ✅[^lab].
-4. Order observed in Development (later wins): `appsettings.json`, `appsettings.Development.json`, `SecLab.settings.json`, `SecLab.settings.Development.json`, `secrets.json`, environment variables, command line ✅[^lab]. Environment variables override earlier sources ✅[^secrets]; `Lab__Key` beat the secret, and `--Lab:Key=` beat both ✅[^lab]. The `<AppName>.settings.json` sources are new to us and not on the cited pages ⚠️ unverified (seen in `out-user-secrets.txt` only).
+4. Order observed in Development (later wins): `appsettings.json`, `appsettings.Development.json`, `SecLab.settings.json`, `SecLab.settings.Development.json`, `secrets.json`, environment variables, command line ✅[^lab]. Environment variables override earlier sources ✅[^secrets]; `Lab__Key` beat the secret, and `--Lab:Key=` beat both ✅[^lab]. The `<AppName>.settings.json` and `<AppName>.settings.<Environment>.json` sources come from the .NET 10 host defaults, which add them after the `appsettings` files when the application name is not empty ✅[^hostdefaults]. Corrected on 2026-12-04: this was marked ⚠️ unverified ("not on the cited pages, seen in `out-user-secrets.txt` only"); the host's source code now backs it.
 
 ## 4. Worked examples
 
@@ -185,6 +185,7 @@ Invariants:
 
 ## References
 - `research/dotnet/web-security-2026-12-04/` ([README](../../../research/dotnet/web-security-2026-12-04/README.md)) — lab of 2026-12-04, Windows 11 Pro 10.0.26300 x64, .NET SDK 10.0.401, runtime 10.0.12, `Microsoft.AspNetCore.App` 10.0.12, offline: project `SecLab`, `run-windows.ps1`; outputs `out-options.txt`, `out-cors.txt`, `out-antiforgery.txt`, `out-https.txt`, `out-dp.txt`, `out-user-secrets.txt`. [^lab]
+- [HostingHostBuilderExtensions.cs, release/10.0](https://github.com/dotnet/runtime/blob/release/10.0/src/libraries/Microsoft.Extensions.Hosting/src/HostingHostBuilderExtensions.cs) — .NET runtime team, living (opened 2026-12-04). Rank 1. Backs: §3.5 (`<AppName>.settings.json`). [^hostdefaults]
 - [Enable Cross-Origin Requests (CORS) in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/security/cors?view=aspnetcore-10.0) — Microsoft, 2026-05-12 (updated 2026-11-16). Rank 1. Backs: Summary, §1, §2, §3.1, §3.3, §4, §5, §6. [^cors]
 - [Prevent Cross-Site Request Forgery (XSRF/CSRF) attacks in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery?view=aspnetcore-10.0) — Microsoft, 2026-10-26 (updated 2026-11-11). Rank 1. Backs: Summary, §1, §2, §3.2, §5, §6. [^csrf]
 - [Enforce HTTPS in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/security/enforcing-ssl?view=aspnetcore-10.0) — Microsoft, 2026-10-27 (updated 2026-11-02). Rank 1. Backs: Summary, §2, §3.3, §5, §6. [^https]

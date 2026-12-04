@@ -98,7 +98,7 @@ Four actors take part:
 | No registration, new process group | `CTRL_BREAK_EVENT` to the child's group | none | `exit -1073741510 (0xC000013A)`, no `ProcessExit` |
 | All four, `Cancel` left false, new group | `CTRL_BREAK_EVENT` to the child's group | `SIGQUIT` | `exit -1073741510 (0xC000013A)`, no `ProcessExit` |
 | All four, `Cancel = true`, new group | `CTRL_BREAK_EVENT` to the child's group | `SIGQUIT` | `main continued after the signal`, `ProcessExit raised`, `exit 0` |
-| All four, `Cancel = true`, new group | `CTRL_C_EVENT` to the child's group (call returned `True`) | none, in the child or the parent | `no canceled signal within 8 s`, `exit 0` |
+| All four, `Cancel = true`, new group | `CTRL_C_EVENT` to the child's group (call returned `True`) | none, in the child or the parent | `no canceled signal within 8 s`, `ProcessExit raised`, `exit 0` (corrected on 2026-12-04: `ProcessExit raised`, in the raw log, was missing from this row) |
 | All four, `Cancel` left false, the parent's group | `CTRL_C_EVENT` to group 0 (the whole console) | `SIGINT`, and the parent's own handler | `exit -1073741510 (0xC000013A)`, no `ProcessExit` |
 | All four, `Cancel = true`, the parent's group | `CTRL_C_EVENT` to group 0 | `SIGINT`, and the parent's own handler | `main continued after the signal`, `ProcessExit raised`, `exit 0` |
 
