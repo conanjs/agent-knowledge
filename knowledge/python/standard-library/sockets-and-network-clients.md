@@ -82,7 +82,7 @@ A client calls a local HTTPS service whose certificate comes from a private test
 |---|---|---|
 | `socket` with your own framing | Full control of the protocol | You handle partial reads, timeouts and closing ✅[^socket] |
 | `urllib.request` | Standard library; redirects, proxies, HTTPS context | Three exception types to catch; the docs point to Requests for a higher-level interface ✅[^urllib] ✅[^lab] |
-| `http.client` | Every status is a response; one connection you control | No redirect or proxy handling ✅[^lab] ⚠️ unverified (not run: only the 404 case) |
+| `http.client` | Every status is a response; one connection you control | No redirect following: the docs' own example gets a `302 Found` back as the response, and the module has no code that reads `Location` ✅[^httpclient]. No proxy settings from the environment, but `set_tunnel()` runs the connection through an HTTP CONNECT proxy whose address you pass to the constructor ✅[^httpclient]. Corrected on 2026-12-04 (T-201): this read "No redirect or proxy handling", cited to the lab and marked unverified, "not run: only the 404 case"; the docs and source of 3.12.7 and 3.13.0 show the tunnel method, so "no proxy handling" was too strong |
 
 ## Takeaways
 - Always set a timeout on client sockets and on `urlopen()`. [rule-candidate]
@@ -91,7 +91,7 @@ A client calls a local HTTPS service whose certificate comes from a private test
 - Keep `check_hostname` on and pass `server_hostname`; fix a private CA's extensions instead of clearing `VERIFY_X509_STRICT`. [rule-candidate]
 
 ## Verification status
-- Verified: 59 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
+- Verified: 60 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/net-pickle-2026-12-04/` — `probe_net.py` N00 to N30 and `make_certs.sh`, two runs on 2026-12-04 on CPython 3.12.7 and 3.13.0 (Windows 11 x64, OpenSSL 3.0.15) and Ubuntu 24.04's 3.12.3 (WSL, OpenSSL 3.0.13), `-I`, loopback servers only; raw outputs in `out/`. Rank 1 (primary measurement). Backs: Summary, Problem, Mental model, How it works, Worked example, Edge cases, Trade-offs. [^lab]
@@ -99,6 +99,7 @@ A client calls a local HTTPS service whose certificate comes from a private test
 - [`socket` — Low-level networking interface](https://docs.python.org/3/library/socket.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: stream reads, `send`/`sendall`, helpers, timeouts, closing. [^socket]
 - [`ssl` — TLS/SSL wrapper for socket objects](https://docs.python.org/3/library/ssl.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: default context, `server_hostname`, verify flags. [^ssl]
 - [`urllib.request` — Extensible library for opening URLs](https://docs.python.org/3/library/urllib.request.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: `urlopen` return value and errors, POST, proxies, `context`. [^urllib]
+- [`http.client` — HTTP protocol client (Doc/library/http.client.rst at v3.13.0)](https://github.com/python/cpython/blob/v3.13.0/Doc/library/http.client.rst) — Python Software Foundation, 2024, read 2026-12-04; identical at v3.12.7, and the 3.15.2 page on docs.python.org still documents `set_tunnel`. Rank 1. Backs: Trade-offs: `set_tunnel` for HTTP CONNECT through a proxy (lines 350–357, 369–376), the `302 Found` example returned as a response (lines 612–624); `Lib/http/client.py` at the same tags has no `Location`, redirect-status or environment-proxy code (search recorded in the excerpt). Excerpt: `research/_audit/t201-sources-2026-12-04/sys/python-2-http-client.txt`. [^httpclient]
 - [What's New In Python 3.13](https://docs.python.org/3/whatsnew/3.13.html) — Python Software Foundation, 2024, retrieved 2026-12-04. Rank 1. Backs: strict verify flags. [^wn313]
 - [What's new in Python 3.14](https://docs.python.org/3/whatsnew/3.14.html) — Python Software Foundation, 2025, retrieved 2026-12-04. Rank 1. Backs: `URLopener` removed. [^wn314]
 - `python/standard-library/network-clients-and-pickle-deep-dive.md` — the deep dive this doc was synthesized from (local artifact, not a source of facts).

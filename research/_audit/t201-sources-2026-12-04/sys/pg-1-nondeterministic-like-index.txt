@@ -1,0 +1,90 @@
+T-201 source excerpt (sys group), read 2026-12-04
+Claim: knowledge/postgresql/collations-deep-dive.md §3.4: a prefix LIKE on a nondeterministic column does not get an index range
+
+========================================================================
+Source:  https://github.com/postgres/postgres/blob/REL_18_7/doc/src/sgml/charset.sgml
+Repo:    postgres/postgres
+Version: tag REL_18_7 (commit f5c41f6681c910b3f69951bf6fb97c6d74605d25), the release the labs ran (18.7)
+File:    doc/src/sgml/charset.sgml
+Read:    2026-12-04, gh api repos/postgres/postgres/contents/doc/src/sgml/charset.sgml?ref=REL_18_7 (raw)
+Lines:   1220-1226
+------------------------------------------------------------------------
+ 1220:      especially when considering the full power of Unicode and its many
+ 1221:      special cases, they also have some drawbacks.  Foremost, their use leads
+ 1222:      to a performance penalty.  Note, in particular, that B-tree cannot use
+ 1223:      deduplication with indexes that use a nondeterministic collation.  Also,
+ 1224:      certain operations are not possible with nondeterministic collations,
+ 1225:      such as some pattern matching operations.  Therefore, they should be used
+ 1226:      only in cases where they are specifically wanted.
+  ...
+
+========================================================================
+Source:  https://github.com/postgres/postgres/blob/REL_18_7/doc/src/sgml/func.sgml
+Repo:    postgres/postgres
+Version: tag REL_18_7 (commit f5c41f6681c910b3f69951bf6fb97c6d74605d25), the release the labs ran (18.7)
+File:    doc/src/sgml/func.sgml
+Read:    2026-12-04, gh api repos/postgres/postgres/contents/doc/src/sgml/func.sgml?ref=REL_18_7 (raw)
+Lines:   5594-5600
+------------------------------------------------------------------------
+ 5594:     <function>LIKE</function> pattern matching supports nondeterministic
+ 5595:     collations (see <xref linkend="collation-nondeterministic"/>), such as
+ 5596:     case-insensitive collations or collations that, say, ignore punctuation.
+ 5597:     So with a case-insensitive collation, one could have:
+ 5598: <programlisting>
+ 5599: 'AbC' LIKE 'abc' COLLATE case_insensitive    <lineannotation>true</lineannotation>
+ 5600: 'AbC' LIKE 'a%' COLLATE case_insensitive     <lineannotation>true</lineannotation>
+  ...
+
+========================================================================
+Source:  https://github.com/postgres/postgres/blob/REL_18_7/src/backend/utils/adt/like_support.c
+Repo:    postgres/postgres
+Version: tag REL_18_7 (commit f5c41f6681c910b3f69951bf6fb97c6d74605d25), the release the labs ran (18.7)
+File:    src/backend/utils/adt/like_support.c
+Read:    2026-12-04, gh api repos/postgres/postgres/contents/src/backend/utils/adt/like_support.c?ref=REL_18_7 (raw)
+Lines:   72-74, 382-420
+------------------------------------------------------------------------
+   72: /* non-collatable comparisons, eg for bytea, are always deterministic */
+   73: #define NONDETERMINISTIC(coll) \
+   74: 	(OidIsValid(coll) && !get_collation_isdeterministic(coll))
+  ...
+  382: 	/*
+  383: 	 * If we found an exact-match pattern, generate an "=" indexqual.
+  384: 	 *
+  385: 	 * Here and below, check to see whether the desired operator is actually
+  386: 	 * supported by the index opclass, and fail quietly if not.  This allows
+  387: 	 * us to not be concerned with specific opclasses (except for the legacy
+  388: 	 * "pattern" cases); any index that correctly implements the operators
+  389: 	 * will work.
+  390: 	 *
+  391: 	 * This case will work for LIKE/regex expressions with nondeterministic
+  392: 	 * collation, so long as the index's collation is the same.  If the
+  393: 	 * expression's collation is deterministic, we can even use an index whose
+  394: 	 * collation differs from the expression's.  All deterministic collations
+  395: 	 * agree on equality (it's bitwise), while we assume that an index with
+  396: 	 * nondeterministic collation will return a superset of the bitwise-equal
+  397: 	 * entries.  Since the "=" indexqual is marked as lossy by default, we'll
+  398: 	 * apply the LIKE/regex operator as a recheck, and that will filter out
+  399: 	 * any non-matching entries.
+  400: 	 */
+  401: 	if (pstatus == Pattern_Prefix_Exact)
+  402: 	{
+  403: 		if (!op_in_opfamily(eqopr, opfamily))
+  404: 			return NIL;
+  405: 		if (indexcollation != expr_coll && NONDETERMINISTIC(expr_coll))
+  406: 			return NIL;
+  407: 		expr = make_opclause(eqopr, BOOLOID, false,
+  408: 							 (Expr *) leftop, (Expr *) prefix,
+  409: 							 InvalidOid, indexcollation);
+  410: 		result = list_make1(expr);
+  411: 		return result;
+  412: 	}
+  413: 
+  414: 	/*
+  415: 	 * Anything other than Pattern_Prefix_Exact is not supported if the
+  416: 	 * expression collation is nondeterministic.  The optimized equality or
+  417: 	 * prefix tests use bytewise comparisons, which is not consistent with
+  418: 	 * nondeterministic collations.
+  419: 	 */
+  420: 	if (NONDETERMINISTIC(expr_coll))
+  ...
+

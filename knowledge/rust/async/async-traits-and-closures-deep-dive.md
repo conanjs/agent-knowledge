@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: rust/async
 status: draft
-applies-to: ["Rust 1.100.1, edition 2024", "x86_64-pc-windows-msvc host, Windows 11 x64 native", "std only: no tokio, async-trait or trait-variant"]
+applies-to: ["Rust 1.100.1, edition 2024", "x86_64-pc-windows-msvc host, Windows 11 x64 native", "std only: no tokio, async-trait or trait-variant", "async-trait README at tag 0.1.92 (read 2026-12-04, crate not compiled)"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
 synthesized-into:
@@ -118,7 +118,7 @@ spawned through dyn: mem-9
 size_of Box<dyn DynStore> = 16 bytes (data pointer + vtable pointer)
 ```
 
-Each call now allocates one box for the future (analysis, ours; not measured). The release post names `#[async_trait]` as the choice when dynamic dispatch is wanted ✅[^b175]; that the crate expands to this same boxed-future signature is ⚠️ unverified here (the crate was not downloaded, and none of the cited pages shows its expansion).
+Each call now allocates one box for the future (analysis, ours; not measured). The release post names `#[async_trait]` as the choice when dynamic dispatch is wanted ✅[^b175]; the crate's README (0.1.92) shows the same shape: each `async fn` becomes a method returning `Pin<Box<dyn Future<Output = T> + Send + 'async_trait>>` whose body is `Box::pin(async move { … })`, with a `where Self: Sync + 'async_trait` bound on a `&self` method in its example, and `#[async_trait(?Send)]` drops the `Send` bound ✅[^asynctrait]. This is the README's expansion, not one produced here: the crate was still not downloaded or compiled. (Updated on 2026-12-04, T-201: "that the crate expands to this same boxed-future signature" was marked unverified, "the crate was not downloaded, and none of the cited pages shows its expansion".)
 
 ### 3.5 Async closures
 
@@ -183,6 +183,7 @@ In the `where Self: Sized` row, `Box<dyn Store>` called the other method (`throu
 - [Announcing Rust 1.85.0](https://blog.rust-lang.org/2025/02/20/Rust-1.85.0/) — The Rust Release Team, 2025, retrieved 2026-12-04. Rank 1. Backs: §3.5, §5, §6. [^r185]
 - [Asynchronous Programming in Rust: Introduction](https://rust-lang.github.io/async-book/) — Rust Async Working Group, living, retrieved 2026-12-04. Rank 1. Backs: §1. [^ab]
 - [Asynchronous Programming in Rust: More async/await topics](https://rust-lang.github.io/async-book/part-guide/more-async-await.html) — Rust Async Working Group, living (draft outline), retrieved 2026-12-04. Rank 1. Backs: §1, §3.2. [^abm]
+- [Async trait methods (async-trait README at 0.1.92)](https://github.com/dtolnay/async-trait/blob/0.1.92/README.md) — David Tolnay, 2026 (tag 0.1.92, the latest release, published 2026-08-08), read 2026-12-04. Rank 1. Backs (the crate's own repository): §3.4: the expansion to `Pin<Box<dyn Future<Output = ()> + Send + 'async_trait>>` with `Box::pin(async move { … })` (lines 121–137) and `#[async_trait(?Send)]` (lines 146–148). Excerpt: `research/_audit/t201-sources-2026-12-04/sys/rust-1-async-trait-expansion.txt`. [^asynctrait]
 
 ## Related
 - `rust/async/async-traits-and-async-closures.md` — the concept doc synthesized from this dive.

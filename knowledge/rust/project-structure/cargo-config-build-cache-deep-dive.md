@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: rust/project-structure
 status: draft
-applies-to: ["Cargo 1.100.1, rustc 1.100.1", "x86_64-pc-windows-msvc host, Windows 11 x64 native"]
+applies-to: ["Cargo 1.100.1, rustc 1.100.1", "x86_64-pc-windows-msvc host, Windows 11 x64 native", "Cargo source and Cargo Book source at commit 3acc79c0c (Cargo 0.101.0), read 2026-12-04"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
 synthesized-into:
@@ -101,7 +101,14 @@ With `-v`, Cargo prints `Fresh` for an up-to-date unit and `Dirty … <reason>` 
 | Default `target` directory inside the package, no `rerun-if-changed` | second: `Fresh` ✅[^t200]: with no `target-dir` in any config, `cargo metadata` gave `…\build\ws-default\target` and the second `cargo build --offline -v` printed `Fresh cfglab v0.3.1 (…\build\ws-default)` (`t200-rerun/out/R1_default_target.txt:19, 43`). Corrected on 2026-12-04: this row was marked verified from the lab, but neither `run.sh` nor `out/03_fingerprint.txt` contains a build with the default `target` directory, so it was marked unverified until a re-run; the T-200 re-run the same day settled it |
 | A target dir set explicitly to `target` (`--config 'build.target-dir="target"'`), no `rerun-if-changed` | second: `Fresh` ✅[^t200] (`t200-rerun/out/R1b_named_target.txt:19, 43`) |
 
-The likely mechanism of the "always Dirty" row: a build script without `rerun-if-changed` is rerun whenever any file in the package changes, the build itself writes into `td-ws` inside the package, and the default `target` directory is excluded from that scan while a custom name is not ⚠️ unverified (none of the cited pages states it; the lab shows only the effect and both cures). The T-200 re-run adds one observation, not the mechanism: a target dir named `target` stayed `Fresh` whether it was Cargo's default or set with `--config`, while `td-ws` was `Dirty` again ✅[^t200]; Cargo's source was not read, and like the original lab the re-run built copies in a git-ignored folder, so a package tracked by git was not tried.
+The mechanism of the "always Dirty" row, from the Cargo Book and Cargo's source at the 1.100.1 commit (`3acc79c0c`):
+
+1. **Build script without `rerun-if`:** Cargo reruns it whenever any file in the package changes, scanning the whole package directory ✅[^bs].
+2. **Its fingerprint:** such a script gets a `Precalculated` fingerprint; for a path package that is the mtime (last modification time) and path of the newest file in the package's file list, and when the string differs from the last build Cargo reports "the precalculated components changed" ✅[^cargo-src].
+3. **The file list:** when no git repository tracks the package's `Cargo.toml`, Cargo walks the directory. The walk skips names starting with a dot, the manifest's `exclude` entries, sub-directories that hold their own `Cargo.toml`, and a directory named `target` directly in the package root: by that name only, not by the configured target dir ✅[^cargo-src].
+4. **The lab, read with steps 1–3:** `td-ws` inside the package was walked, each build wrote newer files into it, so the next build found a newer newest file and was `Dirty` again. A root directory named `target` was skipped whether it was Cargo's default or set with `--config`, which matches the T-200 re-run: both stayed `Fresh` while `td-ws` was `Dirty` ✅[^t200].
+
+Scope: the lab and the re-run built copies in a git-ignored folder, so the copy's `Cargo.toml` was not in git's index and the walk applied. For a package whose `Cargo.toml` git tracks, Cargo lists the files through git instead; that path was neither run nor read here. (Updated on 2026-12-04, T-201: this paragraph read "The likely mechanism of the "always Dirty" row: a build script without `rerun-if-changed` is rerun whenever any file in the package changes, the build itself writes into `td-ws` inside the package, and the default `target` directory is excluded from that scan while a custom name is not", marked unverified, "none of the cited pages states it; the lab shows only the effect and both cures", and said "Cargo's source was not read"; the Build Scripts chapter and Cargo's source now back each step, and step 3 makes "the default `target` directory" exact: any root directory named `target` is skipped.)
 
 ### 3.8 The build cache
 
@@ -193,6 +200,8 @@ The project config says `build.rustflags = ["--cfg", "from_build"]`, but the pro
 - [Source Replacement](https://doc.rust-lang.org/cargo/reference/source-replacement.html) — The Cargo Book (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: §2, §3.9, §4.2, §5, §6. [^sr]
 - [cargo build](https://doc.rust-lang.org/cargo/commands/cargo-build.html) — The Cargo Book (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: §2, §3.1, §3.8–3.10, §4.2, §5. [^cb]
 - [cargo vendor](https://doc.rust-lang.org/cargo/commands/cargo-vendor.html) — The Cargo Book (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: §3.9, §4.2, §6. [^cv]
+- [Build Scripts (Cargo Book source, doc/book/src/reference/build-scripts.md at 3acc79c0c)](https://github.com/rust-lang/cargo/blob/3acc79c0c841844675bc53a605922dbfc441e750/doc/book/src/reference/build-scripts.md) — The Cargo Book (Rust project), commit `3acc79c0c` = Cargo tag 0.101.0 = the `cargo 1.100.1` the lab ran, read 2026-12-04. Rank 1. Backs: §3.7: with no `rerun-if` line Cargo reruns the script when any file in the package changes and scans the whole package directory (lines 51–54, 396–401, 420–423). Excerpt: `research/_audit/t201-sources-2026-12-04/sys/rust-2-cargo-build-script-rerun.txt`. [^bs]
+- [Cargo source: src/sources/path.rs at 3acc79c0c](https://github.com/rust-lang/cargo/blob/3acc79c0c841844675bc53a605922dbfc441e750/src/sources/path.rs) — Rust project, commit `3acc79c0c` (Cargo 0.101.0, shipped as `cargo 1.100.1`), read 2026-12-04. Rank 1. Backs: §3.7: the package fingerprint is the newest file's mtime and path (lines 199–206, 973–998); dot-names excluded and git used only when it tracks `Cargo.toml` (lines 583–598, 639–647, 651–654, 685–694); the walk skips sub-packages and a root `target` by name (lines 871–911); and in `src/compiler/fingerprint/mod.rs` a build script without `rerun-if` gets `Precalculated` (lines 268–274, 1874–1892, 2093–2101), compared as "precalculated components changed" (lines 1128–1133; message in `dirty_reason.rs` lines 190–191). Excerpt: `research/_audit/t201-sources-2026-12-04/sys/rust-2-cargo-build-script-rerun.txt`. [^cargo-src]
 
 ## Related
 - `rust/project-structure/cargo-config-and-cross-compilation.md` — the reference doc synthesized from this dive.

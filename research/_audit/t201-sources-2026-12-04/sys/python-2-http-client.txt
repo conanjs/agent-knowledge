@@ -1,0 +1,93 @@
+T-201 source excerpt (sys group), read 2026-12-04
+Claim: knowledge/python/standard-library/sockets-and-network-clients.md Trade-offs: http.client has no redirect or proxy handling
+
+========================================================================
+Source:  https://github.com/python/cpython/blob/v3.13.0/Doc/library/http.client.rst
+Repo:    python/cpython
+Version: tag v3.13.0 (Doc/library/http.client.rst is identical at v3.12.7: `diff` printed nothing)
+File:    Doc/library/http.client.rst
+Read:    2026-12-04, gh api repos/python/cpython/contents/Doc/library/http.client.rst?ref=v3.13.0 (raw)
+Lines:   17-19, 350-357, 369-376, 612-624
+------------------------------------------------------------------------
+   17: This module defines classes that implement the client side of the HTTP and
+   18: HTTPS protocols.  It is normally not used directly --- the module
+   19: :mod:`urllib.request` uses it to handle URLs that use HTTP and HTTPS.
+  ...
+  350: .. method:: HTTPConnection.set_tunnel(host, port=None, headers=None)
+  351: 
+  352:    Set the host and the port for HTTP Connect Tunnelling. This allows running
+  353:    the connection through a proxy server.
+  354: 
+  355:    The *host* and *port* arguments specify the endpoint of the tunneled connection
+  356:    (i.e. the address included in the CONNECT request, *not* the address of the
+  357:    proxy server).
+  ...
+  369:    For example, to tunnel through a HTTPS proxy server running locally on port
+  370:    8080, we would pass the address of the proxy to the :class:`HTTPSConnection`
+  371:    constructor, and the address of the host that we eventually want to reach to
+  372:    the :meth:`~HTTPConnection.set_tunnel` method::
+  373: 
+  374:       >>> import http.client
+  375:       >>> conn = http.client.HTTPSConnection("localhost", 8080)
+  376:       >>> conn.set_tunnel("www.python.org")
+  ...
+  612: 
+  613:    >>> import http.client, urllib.parse
+  614:    >>> params = urllib.parse.urlencode({'@number': 12524, '@type': 'issue', '@action': 'show'})
+  615:    >>> headers = {"Content-type": "application/x-www-form-urlencoded",
+  616:    ...            "Accept": "text/plain"}
+  617:    >>> conn = http.client.HTTPConnection("bugs.python.org")
+  618:    >>> conn.request("POST", "", params, headers)
+  619:    >>> response = conn.getresponse()
+  620:    >>> print(response.status, response.reason)
+  621:    302 Found
+  622:    >>> data = response.read()
+  623:    >>> data
+  624:    b'Redirecting to <a href="https://bugs.python.org/issue12524">https://bugs.python.org/issue12524</a>'
+  ...
+
+========================================================================
+Source:  https://github.com/python/cpython/blob/v3.13.0/Lib/http/client.py
+Repo:    python/cpython
+Version: tag v3.13.0 (Lib/http/client.py is identical at v3.12.7: `diff` printed nothing)
+File:    Lib/http/client.py
+Read:    2026-12-04, gh api repos/python/cpython/contents/Lib/http/client.py?ref=v3.13.0 (raw)
+Lines:   783-793, 888-896
+------------------------------------------------------------------------
+  783: 
+  784:     def geturl(self):
+  785:         '''Return the real URL of the page.
+  786: 
+  787:         In some cases, the HTTP server redirects a client to another
+  788:         URL. The urlopen() function handles this transparently, but in
+  789:         some cases the caller needs to know which URL the client was
+  790:         redirected to. The geturl() method can be used to get at this
+  791:         redirected URL.
+  792: 
+  793:         '''
+  ...
+  888:     def set_tunnel(self, host, port=None, headers=None):
+  889:         """Set up host and port for HTTP CONNECT tunnelling.
+  890: 
+  891:         In a connection that uses HTTP CONNECT tunnelling, the host passed to
+  892:         the constructor is used as a proxy server that relays all communication
+  893:         to the endpoint passed to `set_tunnel`. This done by sending an HTTP
+  894:         CONNECT request to the proxy server when the connection is established.
+  895: 
+  896:         This method must be called before the HTTP connection has been
+  ...
+
+========================================================================
+Search and checks run on 2026-12-04 (commands and their output):
+------------------------------------------------------------------------
+$ grep -n -i -E "location|redirect|MOVED_PERMANENTLY|TEMPORARY_REDIRECT|PERMANENT_REDIRECT|SEE_OTHER|environ|getproxies" Lib/http/client.py   # v3.13.0
+787:        In some cases, the HTTP server redirects a client to another
+790:        redirected to. The geturl() method can be used to get at this
+791:        redirected URL.
+(exit 0)
+$ diff Lib/http/client.py v3.12.7 v3.13.0; diff Doc/library/http.client.rst v3.12.7 v3.13.0
+(both diffs empty, exit 0)
+$ curl https://docs.python.org/3/library/http.client.html  (HTTP 200, 101,648 bytes)
+<title>http.client — HTTP protocol client &#8212; Python 3.15.2 documentation
+count of id="http.client.HTTPConnection.set_tunnel": 1
+

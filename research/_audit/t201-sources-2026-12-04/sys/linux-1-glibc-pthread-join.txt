@@ -1,0 +1,91 @@
+T-201 source excerpt (sys group), read 2026-12-04
+Claim: knowledge/linux/processes/threads-and-futexes-deep-dive.md §3.1 step 5: a thread joiner waits on the CLONE_CHILD_CLEARTID word
+
+========================================================================
+Source:  https://github.com/bminor/glibc/blob/glibc-2.39/nptl/pthread_join.c
+Repo:    bminor/glibc (GitHub mirror of sourceware.org glibc.git; sourceware.org serves a bot challenge to automated reads)
+Version: tag glibc-2.39 (commit ef321e23c20eebc6d6fb4044425c00e6df27b05f)
+File:    nptl/pthread_join.c
+Read:    2026-12-04, gh api repos/bminor/glibc/contents/nptl/pthread_join.c?ref=glibc-2.39 (raw)
+Lines:   21-26
+------------------------------------------------------------------------
+   21: int
+   22: ___pthread_join (pthread_t threadid, void **thread_return)
+   23: {
+   24:   return __pthread_clockjoin_ex (threadid, thread_return, 0 /* Ignored */,
+   25: 				 NULL, true);
+   26: }
+  ...
+
+========================================================================
+Source:  https://github.com/bminor/glibc/blob/glibc-2.39/nptl/pthread_join_common.c
+Repo:    bminor/glibc (GitHub mirror of sourceware.org glibc.git; sourceware.org serves a bot challenge to automated reads)
+Version: tag glibc-2.39 (commit ef321e23c20eebc6d6fb4044425c00e6df27b05f)
+File:    nptl/pthread_join_common.c
+Read:    2026-12-04, gh api repos/bminor/glibc/contents/nptl/pthread_join_common.c?ref=glibc-2.39 (raw)
+Lines:   35-41, 84-104
+------------------------------------------------------------------------
+   35: int
+   36: __pthread_clockjoin_ex (pthread_t threadid, void **thread_return,
+   37:                         clockid_t clockid,
+   38:                         const struct __timespec64 *abstime, bool block)
+   39: {
+   40:   struct pthread *pd = (struct pthread *) threadid;
+   41: 
+  ...
+   84:   if (block)
+   85:     {
+   86:       /* During the wait we change to asynchronous cancellation.  If we
+   87: 	 are cancelled the thread we are waiting for must be marked as
+   88: 	 un-wait-ed for again.  */
+   89:       pthread_cleanup_push (cleanup, &pd->joinid);
+   90: 
+   91:       /* We need acquire MO here so that we synchronize with the
+   92:          kernel's store to 0 when the clone terminates. (see above)  */
+   93:       pid_t tid;
+   94:       while ((tid = atomic_load_acquire (&pd->tid)) != 0)
+   95:         {
+   96:          /* The kernel notifies a process which uses CLONE_CHILD_CLEARTID via
+   97: 	    futex wake-up when the clone terminates.  The memory location
+   98: 	    contains the thread ID while the clone is running and is reset to
+   99: 	    zero by the kernel afterwards.  The kernel up to version 3.16.3
+  100: 	    does not use the private futex operations for futex wake-up when
+  101: 	    the clone terminates.  */
+  102: 	  int ret = __futex_abstimed_wait_cancelable64 (
+  103: 	    (unsigned int *) &pd->tid, tid, clockid, abstime, LLL_SHARED);
+  104: 	  if (ret == ETIMEDOUT || ret == EOVERFLOW)
+  ...
+
+========================================================================
+Source:  https://github.com/bminor/glibc/blob/glibc-2.39/nptl/pthread_create.c
+Repo:    bminor/glibc (GitHub mirror of sourceware.org glibc.git; sourceware.org serves a bot challenge to automated reads)
+Version: tag glibc-2.39 (commit ef321e23c20eebc6d6fb4044425c00e6df27b05f)
+File:    nptl/pthread_create.c
+Read:    2026-12-04, gh api repos/bminor/glibc/contents/nptl/pthread_create.c?ref=glibc-2.39 (raw)
+Lines:   271-293
+------------------------------------------------------------------------
+  271: 
+  272:      CLONE_CHILD_CLEARTID
+  273: 	The kernels clears the thread ID of a thread that has called
+  274: 	sys_exit() in the location pointed to by the seventh parameter
+  275: 	to CLONE.
+  276: 
+  277:      The termination signal is chosen to be zero which means no signal
+  278:      is sent.  */
+  279:   const int clone_flags = (CLONE_VM | CLONE_FS | CLONE_FILES | CLONE_SYSVSEM
+  280: 			   | CLONE_SIGHAND | CLONE_THREAD
+  281: 			   | CLONE_SETTLS | CLONE_PARENT_SETTID
+  282: 			   | CLONE_CHILD_CLEARTID
+  283: 			   | 0);
+  284: 
+  285:   TLS_DEFINE_INIT_TP (tp, pd);
+  286: 
+  287:   struct clone_args args =
+  288:     {
+  289:       .flags = clone_flags,
+  290:       .pidfd = (uintptr_t) &pd->tid,
+  291:       .parent_tid = (uintptr_t) &pd->tid,
+  292:       .child_tid = (uintptr_t) &pd->tid,
+  293:       .stack = (uintptr_t) stackaddr,
+  ...
+

@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: postgresql
 status: draft
-applies-to: ["PostgreSQL 18.7 (postgres:18 image), glibc 2.41, ICU 76.1, measured 2026-12-04", "PostgreSQL 18 documentation: 23.1, 23.2, ALTER COLLATION, CREATE COLLATION, 9.7 (read 2026-12-04)", "Library-upgrade drift: simulated by editing the recorded version only; a real drift was not run"]
+applies-to: ["PostgreSQL 18.7 (postgres:18 image), glibc 2.41, ICU 76.1, measured 2026-12-04", "PostgreSQL 18 documentation: 23.1, 23.2, ALTER COLLATION, CREATE COLLATION, 9.7 (read 2026-12-04)", "PostgreSQL source at REL_18_7: like_support.c (read 2026-12-04)", "Library-upgrade drift: simulated by editing the recorded version only; a real drift was not run"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
 synthesized-into:
@@ -75,7 +75,7 @@ Provider list and builtin locales: ✅[^create] ✅[^locale]; the version number
 - `LIKE` supports nondeterministic collations in 18; `ILIKE`, `SIMILAR TO` and POSIX regular expressions do not ✅[^match]. Measured: `'AbC' LIKE 'abc' COLLATE ci` true; `ILIKE` failed with `not supported for ILIKE`, `~` and `SIMILAR TO` with `not supported for regular expressions` ✅[^lab]. The `_` wildcard matches exactly one character whatever the collation ✅[^match] ✅[^lab].
 - `UNIQUE` follows the collation: `alice@example.COM` was rejected after `Alice@Example.com`; `DISTINCT` and `GROUP BY` folded `Bob`, `BOB`, `bob` into one group ✅[^lab].
 - B-tree cannot deduplicate with a nondeterministic collation ✅[^coll]. Measured: 200,000 rows holding 4 values gave a 1,400,832-byte index under `"C"` and 4,521,984 bytes under `ci`, and `bt_metap().allequalimage` was true and false ✅[^lab].
-- Index use: with sequential scans disabled, equality on the `ci` index used an `Index Cond`; `LIKE 'alice%'` read the whole index and applied only a `Filter` ✅[^lab]. So a prefix `LIKE` on a nondeterministic column does not get an index range (analysis, ours, from that plan) ⚠️ unverified.
+- Index use: with sequential scans disabled, equality on the `ci` index used an `Index Cond`; `LIKE 'alice%'` read the whole index and applied only a `Filter` ✅[^lab]. So a prefix `LIKE` on a nondeterministic column does not get an index range, and the 18.7 planner source says why: its `LIKE` support turns only a pattern with no wildcard into an `=` index condition, and only on an index of the same collation; for any other pattern under a nondeterministic collation it builds no index condition, because its prefix and range tests compare bytes, which does not agree with such a collation ✅[^like-src]. The exact-pattern case was not run. The documentation says only that some pattern-matching operations are not possible with nondeterministic collations ✅[^coll]. (Updated on 2026-12-04, T-201: the sentence ended "(analysis, ours, from that plan)" and was marked unverified.)
 - Nondeterministic collations carry a performance penalty ✅[^coll].
 
 ### 3.5 Versions, drift and the repair sequence
@@ -132,6 +132,7 @@ Provider list and builtin locales: ✅[^create] ✅[^locale]; the version number
 - [PostgreSQL 18: CREATE COLLATION](https://www.postgresql.org/docs/18/sql-createcollation.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: §2, §3.1, §3.4. [^create]
 - [PostgreSQL 18: 9.7 Pattern Matching](https://www.postgresql.org/docs/18/functions-matching.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, §3.4, §6. [^match]
 - [src/backend/utils/adt/pg_locale.c at REL_18_7](https://github.com/postgres/postgres/blob/REL_18_7/src/backend/utils/adt/pg_locale.c) — PostgreSQL source, tag REL_18_7, 2026. Rank 1. Backs: §2, §6: `create_pg_locale` raises the version-mismatch warning, and `pg_newlocale_from_collation` caches the result for the backend's lifetime ("called only once per session"). [^src-locale]
+- [src/backend/utils/adt/like_support.c at REL_18_7](https://github.com/postgres/postgres/blob/REL_18_7/src/backend/utils/adt/like_support.c) — PostgreSQL source, tag REL_18_7, 2026, read 2026-12-04. Rank 1. Backs: §3.4: an exact pattern gives an `=` index condition only when the index collation matches a nondeterministic expression collation (lines 391–410), and any other pattern under a nondeterministic collation gives none, "The optimized equality or prefix tests use bytewise comparisons" (lines 414–420). Excerpt, with the matching `charset.sgml` and `func.sgml` lines: `research/_audit/t201-sources-2026-12-04/sys/pg-1-nondeterministic-like-index.txt`. [^like-src]
 
 ## Related
 - `postgresql/collations-and-text-ordering.md` — the concept doc distilled from this deep dive.
