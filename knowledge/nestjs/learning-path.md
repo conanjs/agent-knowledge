@@ -78,7 +78,7 @@ All paths in the last column are relative to `knowledge/nestjs/`.
 - Verified: 9 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
-- `nestjs/lab-setup.md` — the lab of 2026-12-01; here, `curl -s -o /dev/null -w '%{http_code}'` against docs.nestjs.com paths. `lab-setup.md` does not record this run; the review of 2026-12-04 repeated it (04:01 UTC): `/fundamentals/this-page-does-not-exist` → `200`. [^lab]
+- `nestjs/lab-setup.md` — the lab of 2026-12-01; here, `curl -s -o /dev/null -w '%{http_code}'` against docs.nestjs.com paths. `lab-setup.md` does not record this run; the review of 2026-12-04 repeated it (04:01 UTC): `/fundamentals/this-page-does-not-exist` → `200`, and the re-run kept as evidence is `research/nestjs/docs-site-status-2026-12-04/out-status.txt`. [^lab]
 - [nav-items.ts (docs.nestjs.com, commit e040060)](https://github.com/nestjs/docs.nestjs.com/blob/e04006092409624ca9e8931757a616932af82e01/src/app/shared/nav/nav-items.ts) — NestJS, 2026. Rank 1. Backs: the 26 sections and 192 entries that open a docs page; the four external links. [^nav]
 - [Comparing ec4a9e1...e040060 (docs.nestjs.com)](https://github.com/nestjs/docs.nestjs.com/compare/ec4a9e1cd35e2f5fb46cd86f4851eaffd1f66fdb...e04006092409624ca9e8931757a616932af82e01) — NestJS, 2026. Rank 1. Backs: the two menu entries added to `nav-items.ts` between the two commits. [^nav-diff]
 - [app.routes.ts (docs.nestjs.com, commit e040060)](https://github.com/nestjs/docs.nestjs.com/blob/e04006092409624ca9e8931757a616932af82e01/src/app/app.routes.ts) — NestJS, 2026. Rank 1. Backs: the `/enterprise` redirect to `/consulting` and its external URL; `components.md` (`ComponentsComponent`) served at `/providers`. [^routes]
