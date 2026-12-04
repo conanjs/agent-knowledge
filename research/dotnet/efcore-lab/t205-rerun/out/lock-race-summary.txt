@@ -1,0 +1,138 @@
+== win, lock-race-win-1.txt
+   app1 exit code = 0
+   app2 exit code = 0
+   app3 exit code = 1
+   -- app1
+      Applying migration '20261203034902_AddRating'.
+      [app1] Migrate() returned
+   -- app2
+      No migrations were applied. The database is already up to date.
+      [app2] Migrate() returned
+   -- app3
+      Applying migration '20261203034856_Initial'.
+      Applying migration '20261203034902_AddRating'.
+      [app3] Npgsql.PostgresException: 42701: column "Rating" of relation "Blogs" already exists
+5. state after all three returned
+[check] __EFMigrationsHistory: 
+    20261203034856_Initial | 10.0.15
+    20261203034902_AddRating | 10.0.15
+[check] Blogs columns: 
+    Id integer
+    Name text
+    Rating integer
+== win, lock-race-win-2.txt
+   app1 exit code = 1
+   app2 exit code = 0
+   app3 exit code = 0
+   -- app1
+      Applying migration '20261203034856_Initial'.
+      Applying migration '20261203034902_AddRating'.
+      [app1] Npgsql.PostgresException: 42701: column "Rating" of relation "Blogs" already exists
+   -- app2
+      No migrations were applied. The database is already up to date.
+      [app2] Migrate() returned
+   -- app3
+      Applying migration '20261203034902_AddRating'.
+      [app3] Migrate() returned
+5. state after all three returned
+[check] __EFMigrationsHistory: 
+    20261203034856_Initial | 10.0.15
+    20261203034902_AddRating | 10.0.15
+[check] Blogs columns: 
+    Id integer
+    Name text
+    Rating integer
+== win, lock-race-win-3.txt
+   app1 exit code = 1
+   app2 exit code = 0
+   app3 exit code = 0
+   -- app1
+      Applying migration '20261203034856_Initial'.
+      Applying migration '20261203034902_AddRating'.
+      [app1] Npgsql.PostgresException: 42701: column "Rating" of relation "Blogs" already exists
+   -- app2
+      Applying migration '20261203034902_AddRating'.
+      [app2] Migrate() returned
+   -- app3
+      No migrations were applied. The database is already up to date.
+      [app3] Migrate() returned
+5. state after all three returned
+[check] __EFMigrationsHistory: 
+    20261203034856_Initial | 10.0.15
+    20261203034902_AddRating | 10.0.15
+[check] Blogs columns: 
+    Id integer
+    Name text
+    Rating integer
+== lin, lock-race-lin-1.txt
+   app1 exit code = 0
+   app2 exit code = 1
+   app3 exit code = 0
+   -- app1
+      No migrations were applied. The database is already up to date.
+      [app1] Migrate() returned
+   -- app2
+      Applying migration '20261203034856_Initial'.
+      Applying migration '20261203034902_AddRating'.
+      [app2] Npgsql.PostgresException: 42701: column "Rating" of relation "Blogs" already exists
+   -- app3
+      Applying migration '20261203034902_AddRating'.
+      [app3] Migrate() returned
+5. state after all three returned
+Cannot load library libgssapi_krb5.so.2 
+Error: libgssapi_krb5.so.2: cannot open shared object file: No such file or directory
+[check] __EFMigrationsHistory: 
+    20261203034856_Initial | 10.0.15
+    20261203034902_AddRating | 10.0.15
+[check] Blogs columns: 
+    Id integer
+    Name text
+    Rating integer
+== lin, lock-race-lin-2.txt
+   app1 exit code = 0
+   app2 exit code = 0
+   app3 exit code = 1
+   -- app1
+      No migrations were applied. The database is already up to date.
+      [app1] Migrate() returned
+   -- app2
+      Applying migration '20261203034902_AddRating'.
+      [app2] Migrate() returned
+   -- app3
+      Applying migration '20261203034856_Initial'.
+      Applying migration '20261203034902_AddRating'.
+      [app3] Npgsql.PostgresException: 42701: column "Rating" of relation "Blogs" already exists
+5. state after all three returned
+Cannot load library libgssapi_krb5.so.2 
+Error: libgssapi_krb5.so.2: cannot open shared object file: No such file or directory
+[check] __EFMigrationsHistory: 
+    20261203034856_Initial | 10.0.15
+    20261203034902_AddRating | 10.0.15
+[check] Blogs columns: 
+    Id integer
+    Name text
+    Rating integer
+== lin, lock-race-lin-3.txt
+   app1 exit code = 0
+   app2 exit code = 1
+   app3 exit code = 0
+   -- app1
+      Applying migration '20261203034902_AddRating'.
+      [app1] Migrate() returned
+   -- app2
+      Applying migration '20261203034856_Initial'.
+      Applying migration '20261203034902_AddRating'.
+      [app2] Npgsql.PostgresException: 42701: column "Rating" of relation "Blogs" already exists
+   -- app3
+      No migrations were applied. The database is already up to date.
+      [app3] Migrate() returned
+5. state after all three returned
+Cannot load library libgssapi_krb5.so.2 
+Error: libgssapi_krb5.so.2: cannot open shared object file: No such file or directory
+[check] __EFMigrationsHistory: 
+    20261203034856_Initial | 10.0.15
+    20261203034902_AddRating | 10.0.15
+[check] Blogs columns: 
+    Id integer
+    Name text
+    Rating integer
