@@ -58,7 +58,7 @@ Result: PASS
 
  isolation options:  per-test ROLLBACK  │  CREATE DATABASE … TEMPLATE app_template  │  new container per suite
 ```
-pgTAP's script shape and `pg_prove`'s role: ✅[^pgtap]; one session per file, exit codes and output: ✅[^lab]; template cloning: ✅[^tmpl]; containers: ✅[^tc].
+pgTAP's script shape and `pg_prove`'s role: ✅[^pgtap]; exit codes and output: ✅[^lab]; `pg_prove` runs the tests by executing `psql` ✅[^pgprove], one session per file (analysis, ours) ⚠️ unverified (Corrected on 2026-12-04: "one session per file" was marked as lab-verified, but no lab output shows sessions); template cloning: ✅[^tmpl]; containers: ✅[^tc].
 
 ## 3. How it works
 
@@ -85,9 +85,9 @@ pgTAP's script shape and `pg_prove`'s role: ✅[^pgtap]; one session per file, e
 
 ### 3.5 Template databases
 - `CREATE DATABASE` copies `template1` by default, and any database can be named as the template; `datistemplate` lets any role with `CREATEDB` clone it ✅[^tmpl].
-- Measured: a template with the schema, the pgTAP extension and 2 fixture rows cloned into `test_run_1` (and with `STRATEGY = FILE_COPY` into `test_run_2`) with 2 rows, 1 policy and pgTAP 1.3.4 ✅[^lab].
+- Measured: a template with the schema, the pgTAP extension and 2 fixture rows cloned into `test_run_1` with 2 rows, 1 policy and pgTAP 1.3.4; a second clone with `STRATEGY = FILE_COPY` into `test_run_2` succeeded but was not inspected ✅[^lab]. Corrected on 2026-12-04: this credited the rows, policy and pgTAP version to both clones; only `test_run_1` was queried.
 - No other session may be connected to the source while it is copied; `CREATE DATABASE` fails if one exists when it starts ✅[^tmpl]. Measured: with one session sleeping on `app_template`, the clone failed with `source database "app_template" is being accessed by other users` / `There is 1 other session using the database.`; after that session ended it succeeded ✅[^lab].
-- Roles belong to the whole server, not to one database, so a template clone does not copy them and a schema script that creates roles must tolerate an existing role; the lab's `schema.sql` wraps `CREATE ROLE` in a block that ignores `duplicate_object` for this reason (analysis, ours) ⚠️ unverified.
+- Roles are global across a database cluster, not per database ✅[^roles], so a template clone has no roles to copy, and a schema script that creates roles must tolerate an existing role (analysis, ours) ⚠️ unverified. The lab's `schema.sql` wraps `CREATE ROLE` in a block that ignores `duplicate_object`; it completed (`DO`) when it ran a second time, in `app_template`, after the `testdb` run had created `app_user` ✅[^lab]. Corrected on 2026-12-04: the whole item was marked as unverified analysis; the roles page states the first part and the lab output shows the last.
 
 ### 3.6 Testcontainers (documentation only)
 - Install `@testcontainers/postgresql`, start `new PostgreSqlContainer(IMAGE).start()`, connect with `getConnectionUri()` ✅[^tc].
@@ -109,9 +109,9 @@ pgTAP's script shape and `pg_prove`'s role: ✅[^pgtap]; one session per file, e
 
 | Isolation | Resets | Does not reset | Source |
 |---|---|---|---|
-| Per-test `ROLLBACK` | rows, DDL inside the transaction | sequences, other connections' commits; deferred checks never run | ✅[^pgtap] ✅[^lab] |
+| Per-test `ROLLBACK` | rows ✅[^lab]; DDL inside the transaction (analysis, ours; not run) ⚠️ unverified | sequences, other connections' commits; deferred checks never run | ✅[^pgtap] ✅[^lab] (Corrected on 2026-12-04: the DDL entry was covered by these two markers, but neither the pgTAP page nor the lab shows DDL being rolled back) |
 | `runtests()` functions | each function rolled back | — (not run) | ✅[^pgtap] |
-| Template clone per run | the whole database | roles (server-wide, analysis, ours ⚠️ unverified) | ✅[^tmpl] ✅[^lab] |
+| Template clone per run | the whole database | roles, which are global to the cluster ✅[^roles] (Corrected on 2026-12-04: was "server-wide", marked as unverified analysis) | ✅[^tmpl] ✅[^lab] |
 | Testcontainers snapshot | the container database | — (not run) | ✅[^tc] |
 
 ## 6. Trade-offs, pitfalls & misconceptions
@@ -122,7 +122,7 @@ pgTAP's script shape and `pg_prove`'s role: ✅[^pgtap]; one session per file, e
 | "Constraint tests pass, so the constraint works" | A deferred foreign key was never checked in a rolled-back test ✅[^lab] |
 | Testing RLS as the superuser | Use a role the policy applies to; the lab switched with `SET LOCAL ROLE` ✅[^lab] |
 | "Clone the template while the app is still connected" | Fails: no other session may be connected ✅[^tmpl] ✅[^lab] |
-| "The template carries everything" | Roles are server-wide and not part of a database copy (analysis, ours) ⚠️ unverified |
+| "The template carries everything" | Roles are global across the cluster, not part of any one database ✅[^roles], so a database copy does not carry them. Corrected on 2026-12-04: this was marked as unverified analysis |
 | `throws_ok` without an error code | Pass the SQLSTATE so a different error does not pass the test ✅[^pgtap] |
 | Testcontainers snapshots on the `postgres` database | Not allowed ✅[^tc] |
 | Choosing rollback versus cloning versus containers | Rollback is cheapest per test, cloning gives real commits, containers give a fresh server (analysis, ours; not timed) ⚠️ unverified |
@@ -132,6 +132,8 @@ pgTAP's script shape and `pg_prove`'s role: ✅[^pgtap]; one session per file, e
 - [pgTAP documentation](https://pgtap.org/documentation.html) — pgTAP project, living. Rank 1. Backs: Summary, §1, §2, §3.1, §5, §6. [^pgtap]
 - [PostgreSQL 18: 22.3 Template Databases](https://www.postgresql.org/docs/18/manage-ag-templatedbs.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, §1, §2, §3.5, §5, §6. [^tmpl]
 - [Testcontainers for Node.js: PostgreSQL module](https://node.testcontainers.org/modules/postgresql/) — Testcontainers project, living. Rank 1. Backs: §1, §2, §3.6, §5, §6. [^tc]
+- [TAP::Parser::SourceHandler::pgTAP](https://metacpan.org/pod/TAP::Parser::SourceHandler::pgTAP) — pgTAP project, the CPAN distribution that provides `pg_prove`, version 3.37 (released 2025-03-30). Rank 1. Backs: §2 ("The pgTAP tests are run by executing `psql`"). [^pgprove]
+- [PostgreSQL 18: Chapter 21 Database Roles](https://www.postgresql.org/docs/18/database-roles.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: §3.5, §5, §6 ("Database roles are global across a database cluster installation (and not per individual database)"). [^roles]
 
 ## Related
 - `postgresql/testing-database-code.md` — the how-to distilled from this deep dive.

@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** the full measurement tables, case-mapping results and every nondeterministic case → `postgresql/collations-deep-dive.md`; upgrades in general → `postgresql/operations-and-migrations.md`.
 
 ## Problem
-- After moving a database to a new container image, a query using an index on a text column returns fewer rows than a sequential scan would. The new image's glibc or ICU orders some strings differently from the one that built the index; the docs call this index corruption ✅[^locale] (not reproduced here).
+- After moving a database to a new container image, a query using an index on a text column can return different rows from a sequential scan of the same table: the new image's glibc or ICU orders some strings differently from the one that built the index, and the docs call this index corruption ✅[^locale] (the wrong-rows symptom is our illustration; it was not reproduced here). Corrected on 2026-12-04: this read "returns fewer rows than a sequential scan would", a symptom no cited page or run shows.
 - A team silences `WARNING: collation "en-US-x-icu" has version mismatch` with `ALTER COLLATION … REFRESH VERSION` and keeps the corrupt indexes, because the command does not check whether anything was rebuilt ✅[^alter].
 - A sign-up form accepts `Alice@Example.com` and `alice@example.COM` as two users because the column compares bytes ✅[^coll].
 - A sorted list puts `Zebra` before `apple` under `C`, and puts `-a` in different places under libc and ICU English ✅[^lab].

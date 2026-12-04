@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** what each isolation method hides, failure output in full, and Testcontainers → `postgresql/testing-database-code-deep-dive.md`; RLS design → `postgresql/operations-and-migrations.md`.
 
 ## Goal & prerequisites
-**End state:** `pg_prove` runs every file in `t/` against a test database and exits 0 when all pass, 1 when any fails ✅[^lab].
+**End state:** `pg_prove` runs every file in `t/` against a test database and exits 0 when all pass, 1 when any fails (the lab's failing run had 2 of 2 tests failing) ✅[^lab].
 
 **Needs:** PostgreSQL 18 (measured on 18.7) and superuser access to a test database ✅[^pgtap]; the pgTAP extension and `pg_prove`. On Debian-based images with the PostgreSQL apt repository, the packages are `postgresql-18-pgtap` (1.3.4) and `libtap-parser-sourcehandler-pgtap-perl` (`pg_prove` 3.37) ✅[^lab]. Spelled-out terms: RLS = row-level security; TAP = Test Anything Protocol; SQLSTATE = the five-character error code PostgreSQL reports.
 
@@ -75,7 +75,7 @@ ranked-sources: true
    ```bash
    pg_prove -U postgres -d testdb -v t/*.sql
    ```
-   `pg_prove` runs a batch of test scripts ✅[^pgtap]; use its exit code as the CI (continuous integration) result ✅[^lab].
+   `pg_prove` runs a batch of test scripts ✅[^pgtap]; it exited 0 on the passing run and 1 on the failing run ✅[^lab], so use that exit code as the CI (continuous integration) result.
 8. **For tests that must commit, clone a template per run:**
    ```sql
    CREATE DATABASE app_template;            -- load schema.sql and fixture rows into it
