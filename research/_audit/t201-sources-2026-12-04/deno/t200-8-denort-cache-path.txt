@@ -1,0 +1,69 @@
+T-200 item 8 / case D8: where `deno compile` looks for the denort archive before downloading it
+Source: denoland/deno at tag v2.9.8 (commit fe7ed012d92c642fd8e5607ac5a45d517538b5c5), MIT licence.
+Read on 2026-12-04 through raw.githubusercontent.com/denoland/deno/v2.9.8/<path>; line numbers are the file's at that tag.
+Used by: research/deno/docker-ci-2026-12-04/t200-dl/d8/Dockerfile.compile (the zip copied to /deno-dir/dl/release/v2.9.8/).
+
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/standalone/binary.rs#L478-L505  (lines 478-505)
+  478      let target = resolve_compile_target(compile_flags);
+  479      let binary_name =
+  480        runtime_archive_name("denort", &compile_flags.engine, &target);
+  481  
+  482      let binary_path_suffix = match DENO_VERSION_INFO.release_channel {
+  483        ReleaseChannel::Canary => {
+  484          format!("canary/{}/{}", DENO_VERSION_INFO.git_hash, binary_name)
+  485        }
+  486        _ => {
+  487          format!("release/v{}/{}", DENO_VERSION_INFO.deno, binary_name)
+  488        }
+  489      };
+  490  
+  491      let download_directory = self.deno_dir.dl_folder_path();
+  492      let binary_path = download_directory.join(&binary_path_suffix);
+  493      log::debug!("Resolved denort: {}", binary_path.display());
+  494  
+  495      let read_file = |path: &Path| -> Result<Vec<u8>, AnyError> {
+  496        std::fs::read(path).with_context(|| format!("Reading {}", path.display()))
+  497      };
+  498      let archive_data = if binary_path.exists() {
+  499        read_file(&binary_path)?
+  500      } else {
+  501        self
+  502          .download_base_binary(&binary_path, &binary_path_suffix)
+  503          .await
+  504          .context("Setting up base binary.")?
+  505      };
+
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/standalone/binary.rs#L593-L599  (lines 593-599)
+  593    async fn download_base_binary(
+  594      &self,
+  595      output_path: &Path,
+  596      binary_path_suffix: &str,
+  597    ) -> Result<Vec<u8>, AnyError> {
+  598      let download_url = format!("https://dl.deno.land/{binary_path_suffix}");
+  599      let response = {
+
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/standalone/binary.rs#L1789-L1795  (lines 1789-1795)
+ 1789  fn runtime_archive_name(
+ 1790    prefix: &str,
+ 1791    engine: &JavaScriptEngine,
+ 1792    target: &str,
+ 1793  ) -> String {
+ 1794    format!("{prefix}{}-{target}.zip", engine.artifact_suffix())
+ 1795  }
+
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/standalone/binary.rs#L1797-L1810  (lines 1797-1810)
+ 1797  fn get_dev_binary_path() -> Option<OsString> {
+ 1798    env::var_os("DENORT_BIN").or_else(|| {
+ 1799      env::current_exe().ok().and_then(|exec_path| {
+ 1800        if exec_path
+ 1801          .components()
+ 1802          .any(|component| component == Component::Normal("target".as_ref()))
+ 1803        {
+ 1804          get_denort_path(exec_path)
+ 1805        } else {
+ 1806          None
+ 1807        }
+ 1808      })
+ 1809    })
+ 1810  }
+

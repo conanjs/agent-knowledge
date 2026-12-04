@@ -1,0 +1,623 @@
+T-200 item 10: why offline `deno ci` exits 0 when deno.lock lacks the jsr: entry
+Source: denoland/deno at tag v2.9.8 (commit fe7ed012d92c642fd8e5607ac5a45d517538b5c5), MIT licence.
+Read on 2026-12-04 through raw.githubusercontent.com/denoland/deno/v2.9.8/<path>; line numbers are the file's at that tag.
+Debug log being explained: research/deno/trust-policy-2026-12-04/t200-rerun/out/d4b-deno-ci-debug.txt
+  line 22: DEBUG RS - deno::file_fetcher:146 - Import 'https://jsr.io/@std/assert/meta.json' failed: ... Retrying...
+  line 23: DEBUG RS - deno::jsr:74 - no package info found for jsr:@std/assert
+Project: deno.json imports {"@std/assert": "jsr:@std/assert@1.0.13"}, "lock": {"frozen": true}; deno.lock = {"version": "5"}.
+
+[1] `deno ci` is the top-level `deno install` path after the lockfile check.
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/lib.rs#L239-L241  (lines 239-241)
+  239      DenoSubcommand::Ci(ci_flags) => spawn_subcommand(async {
+  240        tools::installer::ci_command(Arc::new(flags), ci_flags).await
+  241      }),
+
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/tools/installer/local.rs#L153-L231  (lines 153-231)
+  153  async fn install_top_level(
+  154    flags: Arc<Flags>,
+  155    top_level_flags: InstallTopLevelFlags,
+  156  ) -> Result<(), AnyError> {
+  157    let start_instant = std::time::Instant::now();
+  158    let factory = CliFactory::from_flags(flags);
+  159    // surface any errors in the package.json
+  160    factory
+  161      .npm_installer()
+  162      .await?
+  163      .ensure_no_pkg_json_dep_errors()?;
+  164    let npm_installer = factory.npm_installer().await?;
+  165    npm_installer.ensure_no_pkg_json_dep_errors()?;
+  166  
+  167    // the actual work
+  168    crate::tools::pm::cache_top_level_deps(
+  169      &factory,
+  170      None,
+  171      crate::tools::pm::CacheTopLevelDepsOptions {
+  172        lockfile_only: top_level_flags.lockfile_only,
+  173        additional_roots: vec![],
+  174      },
+  175    )
+  176    .await?;
+  177  
+  178    if let Some(lockfile) = factory.maybe_lockfile().await? {
+  179      lockfile.write_if_changed()?;
+  180    }
+  181  
+  182    let install_reporter = factory.install_reporter()?.unwrap().clone();
+  183    let workspace = factory.workspace_resolver().await?;
+  184    let npm_resolver = factory.npm_resolver().await?;
+  185    print_install_report(
+  186      &factory.sys(),
+  187      start_instant.elapsed(),
+  188      &install_reporter,
+  189      workspace,
+  190      npm_resolver,
+  191    );
+  192  
+  193    Ok(())
+  194  }
+  195  
+  196  pub async fn ci_command(
+  197    flags: Arc<Flags>,
+  198    ci_flags: CiFlags,
+  199  ) -> Result<(), AnyError> {
+  200    let factory = CliFactory::from_flags(flags.clone());
+  201    if factory.maybe_lockfile().await?.is_none() {
+  202      bail!(
+  203        "deno ci requires a lockfile, but none was found.\n  hint: run `deno install` to create one."
+  204      );
+  205    }
+  206    if let Some(node_modules_dir) = factory.node_modules_dir_path()?
+  207      && node_modules_dir.exists()
+  208    {
+  209      log::info!(
+  210        "{} {}",
+  211        deno_terminal::colors::gray("Removing"),
+  212        node_modules_dir.display()
+  213      );
+  214      std::fs::remove_dir_all(node_modules_dir).map_err(|err| {
+  215        deno_core::anyhow::anyhow!(
+  216          "failed to remove {}: {err}",
+  217          node_modules_dir.display()
+  218        )
+  219      })?;
+  220    }
+  221    drop(factory);
+  222    install_top_level(
+  223      flags,
+  224      InstallTopLevelFlags {
+  225        lockfile_only: false,
+  226        production: ci_flags.production,
+  227        skip_types: ci_flags.skip_types,
+  228      },
+  229    )
+  230    .await
+  231  }
+
+[2] cache_top_level_deps: the frozen check runs first; each jsr: import-map entry becomes a root only if a version was found.
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/tools/pm/cache_deps.rs#L40-L72  (lines 40-72)
+   40    let _clear_guard = factory
+   41      .text_only_progress_bar()
+   42      .deferred_keep_initialize_alive();
+   43    let npm_installer = factory.npm_installer().await?;
+   44    npm_installer
+   45      .ensure_top_level_package_json_install()
+   46      .await?;
+   47    if let Some(lockfile) = factory.maybe_lockfile().await? {
+   48      lockfile.error_if_changed()?;
+   49    }
+   50    // cache as many entries in the import map as we can
+   51    let resolver = factory.workspace_resolver().await?;
+   52  
+   53    let mut maybe_graph_error = Ok(());
+   54    let has_import_map = resolver.maybe_import_map().is_some();
+   55    if has_import_map || !options.additional_roots.is_empty() {
+   56      let jsr_resolver = if let Some(resolver) = jsr_resolver {
+   57        resolver
+   58      } else {
+   59        Arc::new(crate::jsr::JsrFetchResolver::new(
+   60          factory.file_fetcher()?.clone(),
+   61          factory.jsr_version_resolver()?.clone(),
+   62        ))
+   63      };
+   64      let mut graph_permit = factory
+   65        .main_module_graph_container()
+   66        .await?
+   67        .acquire_update_permit()
+   68        .await;
+   69      let graph = graph_permit.graph_mut();
+   70      if let Some(lockfile) = factory.maybe_lockfile().await? {
+   71        lockfile.fill_graph(graph);
+   72      }
+
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/tools/pm/cache_deps.rs#L106-L187  (lines 106-187)
+  106      for entry in import_map_entries {
+  107        let Some(specifier) = entry.value else {
+  108          continue;
+  109        };
+  110  
+  111        match specifier.scheme() {
+  112          "jsr" => {
+  113            let specifier_str = specifier.as_str();
+  114            let Ok(req_ref) = JsrPackageReqReference::from_str(specifier_str)
+  115            else {
+  116              continue;
+  117            };
+  118            if workspace_jsr_packages
+  119              .iter()
+  120              .any(|pkg| pkg.matches_req(req_ref.req()))
+  121            {
+  122              // do not install a workspace jsr package
+  123              continue;
+  124            }
+  125            if let Some(sub_path) = req_ref.sub_path() {
+  126              if sub_path.ends_with('/') {
+  127                continue;
+  128              }
+  129              roots.push(specifier.clone());
+  130              continue;
+  131            }
+  132            if !seen_reqs.insert(req_ref.req().clone()) {
+  133              continue;
+  134            }
+  135            if req_ref.req().version_req.tag().is_some() {
+  136              // JSR has no dist-tags, so this dependency can never resolve.
+  137              // Warn instead of failing so the rest of the project still
+  138              // installs; the graph build reports a proper error when the
+  139              // specifier is actually imported. Skipping here also keeps
+  140              // tagged reqs away from VersionReq::matches below, which
+  141              // panics on tags.
+  142              log::warn!(
+  143                "{} Ignoring \"jsr:{}\". Version tags are not supported in jsr specifiers.",
+  144                deno_terminal::colors::yellow("Warning"),
+  145                req_ref.req(),
+  146              );
+  147              continue;
+  148            }
+  149            let resolved_req = graph.packages.mappings().get(req_ref.req());
+  150            let resolved_req = resolved_req.and_then(|nv| {
+  151              // the version might end up being upgraded to a newer version that's already in
+  152              // the graph (due to a reverted change), in which case our exports could end up
+  153              // being wrong. to avoid that, see if there's a newer version that matches the version
+  154              // req.
+  155              let versions =
+  156                graph.packages.versions_by_name(&req_ref.req().name)?;
+  157              let mut best = nv;
+  158              for version in versions {
+  159                if version.version > best.version
+  160                  && req_ref.req().version_req.matches(&version.version)
+  161                {
+  162                  best = version;
+  163                }
+  164              }
+  165              Some(best)
+  166            });
+  167  
+  168            let jsr_resolver = jsr_resolver.clone();
+  169            info_futures.push(async move {
+  170              let nv = if let Some(nv) = resolved_req {
+  171                Cow::Borrowed(nv)
+  172              } else if let Some(nv) =
+  173                jsr_resolver.req_to_nv(req_ref.req()).await?
+  174              {
+  175                Cow::Owned(nv)
+  176              } else {
+  177                return Result::<
+  178                  Option<(Url, Arc<JsrPackageVersionInfo>)>,
+  179                  JsrPackageReqNotFoundError,
+  180                >::Ok(None);
+  181              };
+  182              if let Some(info) = jsr_resolver.package_version_info(&nv).await {
+  183                return Ok(Some((specifier.clone(), info)));
+  184              }
+  185              Ok(None)
+  186            });
+  187          }
+
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/tools/pm/cache_deps.rs#L227-L268  (lines 227-268)
+  227      while let Some(info_future) = info_futures.next().await {
+  228        if let Some((specifier, info)) = info_future? {
+  229          let exports = info.exports();
+  230          for (k, _) in exports {
+  231            if let Ok(spec) = specifier.join(k) {
+  232              roots.push(spec);
+  233            }
+  234          }
+  235        }
+  236      }
+  237      drop(info_futures);
+  238  
+  239      // Packages requested via `--no-save`: install them without declaring them.
+  240      roots.extend(options.additional_roots.iter().cloned());
+  241  
+  242      let graph_builder = factory.module_graph_builder().await?;
+  243      graph_builder
+  244        .build_graph_roots_with_npm_resolution(
+  245          graph,
+  246          roots.clone(),
+  247          BuildGraphWithNpmOptions {
+  248            loader: None,
+  249            is_dynamic: false,
+  250            npm_caching: NpmCachingStrategy::Manual,
+  251          },
+  252        )
+  253        .await?;
+  254      maybe_graph_error =
+  255        graph_builder.graph_roots_valid(graph, &roots, true, true);
+  256    }
+  257  
+  258    if options.lockfile_only {
+  259      // do a resolution install if the npm snapshot is in a
+  260      // pending state due to a config file change
+  261      npm_installer.install_resolution_if_pending().await?;
+  262    } else {
+  263      npm_installer.cache_packages(PackageCaching::All).await?;
+  264    }
+  265  
+  266    maybe_graph_error?;
+  267  
+  268    Ok(())
+
+[3] JsrFetchResolver: a failed meta.json fetch becomes Ok(None) with a debug line (the log's line 23 is jsr.rs:74).
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/jsr.rs#L56-L108  (lines 56-108)
+   56    pub async fn req_to_nv(
+   57      &self,
+   58      req: &PackageReq,
+   59    ) -> Result<Option<PackageNv>, JsrPackageReqNotFoundError> {
+   60      // JSR has no dist-tags, so a tag can never resolve to a name and version.
+   61      // Bail out before reaching deno_graph's version resolver, which panics in
+   62      // VersionReq::matches when given a tag. Callers that want to support a
+   63      // convention like "@latest" resolve it separately via latest_version.
+   64      if req.version_req.tag().is_some() {
+   65        return Ok(None);
+   66      }
+   67      if let Some(nv) = self.nv_by_req.get(req) {
+   68        return Ok(nv.value().clone());
+   69      }
+   70      let maybe_get_nv = || async {
+   71        let name = req.name.clone();
+   72        let package_info = self.package_info(&name).await;
+   73        let Some(package_info) = package_info else {
+   74          log::debug!("no package info found for jsr:{name}");
+   75          return Ok(None);
+   76        };
+   77        // Find the first matching version of the package.
+   78        let version_resolver = self
+   79          .jsr_version_resolver
+   80          .get_for_package(&req.name, &package_info);
+   81        let version = version_resolver.resolve_version(
+   82          req,
+   83          Vec::new().into_iter(),
+   84          &Default::default(),
+   85        );
+   86        let version = if let Ok(version) = version {
+   87          version.version.clone()
+   88        } else {
+   89          let package_info = self.force_refresh_package_info(&name).await;
+   90          let Some(package_info) = package_info else {
+   91            log::debug!("no package info found for jsr:{name}");
+   92            return Ok(None);
+   93          };
+   94          let version_resolver = self
+   95            .jsr_version_resolver
+   96            .get_for_package(&req.name, &package_info);
+   97          version_resolver
+   98            .resolve_version(req, Vec::new().into_iter(), &Default::default())?
+   99            .version
+  100            .clone()
+  101        };
+  102        Ok(Some(PackageNv { name, version }))
+  103      };
+  104      let nv = maybe_get_nv().await?;
+  105  
+  106      self.nv_by_req.insert(req.clone(), nv.clone());
+  107      Ok(nv)
+  108    }
+
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/jsr.rs#L139-L182  (lines 139-182)
+  139    pub async fn package_info(&self, name: &str) -> Option<Arc<JsrPackageInfo>> {
+  140      self.package_info_with_reason(name).await.ok()
+  141    }
+  142  
+  143    /// Like [`Self::package_info`], but preserves the reason the fetch failed
+  144    /// so callers can surface it instead of silently treating the package as
+  145    /// having no available versions.
+  146    pub async fn package_info_with_reason(
+  147      &self,
+  148      name: &str,
+  149    ) -> Result<Arc<JsrPackageInfo>, Arc<PackageInfoLoadError>> {
+  150      if let Some(info) = self.info_by_name.get(name) {
+  151        return info.value().clone();
+  152      }
+  153      let result =
+  154        self
+  155          .fetch_package_info(name)
+  156          .await
+  157          .map(Arc::new)
+  158          .map_err(|reason| {
+  159            Arc::new(PackageInfoLoadError {
+  160              registry_url: jsr_url().to_string(),
+  161              reason,
+  162            })
+  163          });
+  164      self.info_by_name.insert(name.to_string(), result.clone());
+  165      result
+  166    }
+  167  
+  168    async fn fetch_package_info(
+  169      &self,
+  170      name: &str,
+  171    ) -> Result<JsrPackageInfo, String> {
+  172      let meta_url = self
+  173        .meta_url(name)
+  174        .ok_or_else(|| format!("invalid package name: {name}"))?;
+  175      let file = self
+  176        .file_fetcher
+  177        .fetch_bypass_permissions(&meta_url)
+  178        .await
+  179        .map_err(|e| format!("{e:#}"))?;
+  180      serde_json::from_slice::<JsrPackageInfo>(&file.source)
+  181        .map_err(|e| format!("failed to parse package metadata: {e}"))
+  182    }
+
+[4] The file fetcher retries a connect error once (the log's line 22 is file_fetcher.rs:146), then returns an error without logging.
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/file_fetcher.rs#L138-L180  (lines 138-180)
+  138      async fn handle_request_or_server_error(
+  139        retried: &mut bool,
+  140        specifier: &Url,
+  141        err_str: String,
+  142      ) -> Result<(), ()> {
+  143        // Retry once, and bail otherwise.
+  144        if !*retried {
+  145          *retried = true;
+  146          log::debug!("Import '{}' failed: {}. Retrying...", specifier, err_str);
+  147          tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+  148          Ok(())
+  149        } else {
+  150          Err(())
+  151        }
+  152      }
+  153  
+  154      let mut maybe_progress_guard = None;
+  155      if let Some(pb) = self.progress_bar.as_ref() {
+  156        maybe_progress_guard = Some(pb.update(url.as_str()));
+  157      } else {
+  158        log::log!(
+  159          self.download_log_level,
+  160          "{} {}",
+  161          colors::green("Download"),
+  162          url
+  163        );
+  164      }
+  165  
+  166      let mut retried = false; // retry intermittent failures
+  167      loop {
+  168        let response = match self
+  169          .http_client_provider
+  170          .get_or_create()
+  171          .map_err(|err| SendError::Failed(err.into()))?
+  172          .send(url, headers.clone())
+  173          .await
+  174        {
+  175          Ok(response) => response,
+  176          Err(crate::http_util::SendError::Send(err)) => {
+  177            if err.is_connect_error() {
+  178              handle_request_or_server_error(&mut retried, url, err.to_string())
+  179                .await
+  180                .map_err(|()| SendError::Failed(err.into()))?;
+
+[5] The frozen check only fails when the lockfile content changed.
+----- https://github.com/denoland/deno/blob/v2.9.8/libs/resolver/lockfile.rs#L263-L274  (lines 263-274)
+  263    pub fn write_if_changed(&self) -> Result<(), LockfileWriteError> {
+  264      if self.skip_write {
+  265        return Ok(());
+  266      }
+  267  
+  268      self
+  269        .error_if_changed()
+  270        .map_err(LockfileWriteError::Changed)?;
+  271      let mut lockfile = self.lockfile.lock();
+  272      let Some(bytes) = lockfile.resolve_write_bytes() else {
+  273        return Ok(()); // nothing to do
+  274      };
+
+----- https://github.com/denoland/deno/blob/v2.9.8/libs/resolver/lockfile.rs#L557-L588  (lines 557-588)
+  557    pub fn error_if_changed(&self) -> Result<(), JsErrorBox> {
+  558      if !self.frozen {
+  559        return Ok(());
+  560      }
+  561      let lockfile = self.lockfile.lock();
+  562      if lockfile.has_content_changed {
+  563        let contents = self
+  564          .sys
+  565          .fs_read_to_string(&lockfile.filename)
+  566          .unwrap_or_default();
+  567        let new_contents = lockfile.as_json_string();
+  568        let diff = crate::display::diff(&contents, &new_contents);
+  569        // has an extra newline at the end
+  570        let diff = diff.trim_end();
+  571        const MAX_DIFF_LINES: usize = 50;
+  572        let truncated_diff = {
+  573          let lines: Vec<&str> = diff.lines().collect();
+  574          if lines.len() > MAX_DIFF_LINES {
+  575            let shown: String = lines[..MAX_DIFF_LINES].join("\n");
+  576            let remaining = lines.len() - MAX_DIFF_LINES;
+  577            format!("{shown}\n... {remaining} more lines omitted ...")
+  578          } else {
+  579            diff.to_string()
+  580          }
+  581        };
+  582        Err(JsErrorBox::generic(format!(
+  583          "The lockfile is out of date. Run `deno install --frozen=false`, or rerun with `--frozen=false` to update it.\nchanges:\n{truncated_diff}"
+  584        )))
+  585      } else {
+  586        Ok(())
+  587      }
+  588    }
+
+[6] Reading deno.json into an EMPTY lockfile does not count as a change (so the new jsr: dependency alone does not trip the frozen check).
+----- https://github.com/denoland/deno/blob/v2.9.8/libs/resolver/lockfile.rs#L503-L508  (lines 503-508)
+  503      lockfile.set_workspace_config(deno_lockfile::SetWorkspaceConfigOptions {
+  504        no_npm: flags.no_npm,
+  505        no_config: flags.no_config,
+  506        config,
+  507      });
+  508      Ok(Some(lockfile))
+
+----- https://github.com/denoland/deno/blob/v2.9.8/libs/lockfile/lib.rs#L650-L657  (lines 650-657)
+  650    }
+  651  
+  652    pub fn is_empty(&self) -> bool {
+  653      self.packages.is_empty()
+  654        && self.redirects.is_empty()
+  655        && self.remote.is_empty()
+  656        && self.workspace.is_empty()
+  657    }
+
+----- https://github.com/denoland/deno/blob/v2.9.8/libs/lockfile/lib.rs#L904-L909  (lines 904-909)
+  904      // If the lockfile is empty, it's most likely not created yet and so
+  905      // we don't want this information being added to the lockfile to cause
+  906      // a lockfile to be created. If this is the case, revert the lockfile back
+  907      // to !self.has_content_changed after populating it with this information
+  908      let allow_content_changed =
+  909        self.has_content_changed || !self.content.is_empty();
+
+----- https://github.com/denoland/deno/blob/v2.9.8/libs/lockfile/lib.rs#L1002-L1008  (lines 1002-1008)
+ 1002      // set the root
+ 1003      update_workspace_member(
+ 1004        &mut self.has_content_changed,
+ 1005        &mut removed_deps,
+ 1006        &mut self.content.workspace.root,
+ 1007        options.config.root,
+ 1008      );
+
+----- https://github.com/denoland/deno/blob/v2.9.8/libs/lockfile/lib.rs#L1066-L1087  (lines 1066-1087)
+ 1066      if !allow_content_changed {
+ 1067        // revert it back so this change doesn't by itself cause
+ 1068        // a lockfile to be created.
+ 1069        self.has_content_changed = false;
+ 1070      }
+ 1071    }
+ 1072  
+ 1073    /// Gets the bytes that should be written to the disk.
+ 1074    ///
+ 1075    /// Ideally when the caller should use an "atomic write"
+ 1076    /// when writing this—write to a temporary file beside the
+ 1077    /// lockfile, then rename to overwrite. This will make the
+ 1078    /// lockfile more resilient when multiple processes are
+ 1079    /// writing to it.
+ 1080    pub fn resolve_write_bytes(&mut self) -> Option<Vec<u8>> {
+ 1081      if !self.has_content_changed && !self.overwrite {
+ 1082        return None;
+ 1083      }
+ 1084  
+ 1085      self.has_content_changed = false;
+ 1086      Some(self.as_json_string().into_bytes())
+ 1087    }
+
+[6, addendum] The is_empty() at lib.rs:652 above is a method of LockfileContent (impl block from line 361):
+----- https://github.com/denoland/deno/blob/v2.9.8/libs/lockfile/lib.rs#L353-L361  (lines 353-361)
+  353  pub struct LockfileContent {
+  354    pub packages: PackagesContent,
+  355    pub redirects: BTreeMap<String, String>,
+  356    /// Mapping between URLs and their checksums for "http:" and "https:" deps
+  357    pub(crate) remote: BTreeMap<String, String>,
+  358    pub(crate) workspace: WorkspaceConfigContent,
+  359  }
+  360  
+  361  impl LockfileContent {
+
+[7] `deno ci` always turns the frozen check on.
+----- https://github.com/denoland/deno/blob/v2.9.8/libs/cli_parser/src/convert.rs#L2731-L2738  (lines 2731-2738)
+ 2731  fn ci_parse(result: &ParseResult, flags: &mut Flags) {
+ 2732    env_file_arg_parse(result, flags);
+ 2733    flags.frozen_lockfile = Some(true);
+ 2734    flags.subcommand = DenoSubcommand::Ci(CiFlags {
+ 2735      production: result.get_bool("prod"),
+ 2736      skip_types: result.get_bool("skip-types"),
+ 2737    });
+ 2738  }
+
+[8] With no deno.lock file at all (the docker-ci lab's last step), the lockfile path comes from the config and a missing file
+    gives an empty in-memory lockfile, so ci_command's 'requires a lockfile' bail (local.rs:201-205) does not fire and [6] applies.
+----- https://github.com/denoland/deno/blob/v2.9.8/libs/resolver/lockfile.rs#L340-L357  (lines 340-357)
+  340      if flags.no_lock {
+  341        return Ok(None);
+  342      }
+  343      let file_path = match flags.lock {
+  344        Some(path) => path,
+  345        None => match workspace.resolve_lockfile_path()? {
+  346          Some(path) => path,
+  347          None => return Ok(None),
+  348        },
+  349      };
+  350      let root_folder = workspace.root_folder_configs();
+  351      let frozen = flags.frozen_lockfile.unwrap_or_else(|| {
+  352        root_folder
+  353          .deno_json
+  354          .as_ref()
+  355          .and_then(|c| c.to_lock_config().ok().flatten().map(|c| c.frozen()))
+  356          .unwrap_or(false)
+  357      });
+
+----- https://github.com/denoland/deno/blob/v2.9.8/libs/resolver/lockfile.rs#L516-L541  (lines 516-541)
+  516      let lockfile = match sys.fs_read_to_string(&opts.file_path) {
+  517        Ok(text) => {
+  518          Lockfile::new(
+  519            deno_lockfile::NewLockfileOptions {
+  520              file_path: opts.file_path,
+  521              content: &text,
+  522              overwrite: false,
+  523            },
+  524            api,
+  525          )
+  526          .await?
+  527        }
+  528        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+  529          // Box the seeding future so its (multi-candidate) size stays off the
+  530          // stack of every caller that awaits a lockfile read, which would
+  531          // otherwise trip clippy's `large_futures` lint.
+  532          if opts.import_npm_lockfile
+  533            && let Some(seeded) =
+  534              Box::pin(try_import_npm_lockfile(&sys, &opts.file_path, api))
+  535                .await?
+  536          {
+  537            seeded
+  538          } else {
+  539            Lockfile::new_empty(opts.file_path, false)
+  540          }
+  541        }
+
+----- https://github.com/denoland/deno/blob/v2.9.8/libs/lockfile/lib.rs#L675-L682  (lines 675-682)
+  675    pub fn new_empty(filename: PathBuf, overwrite: bool) -> Lockfile {
+  676      Lockfile {
+  677        overwrite,
+  678        has_content_changed: false,
+  679        content: LockfileContent::default(),
+  680        filename,
+  681      }
+  682    }
+
+----- https://github.com/denoland/deno/blob/v2.9.8/libs/lockfile/lib.rs#L782-L803  (lines 782-803)
+  782      if opts.content.trim().is_empty() {
+  783        return Err(Box::new(LockfileError {
+  784          file_path: opts.file_path.display().to_string(),
+  785          source: LockfileErrorReason::Empty,
+  786        }));
+  787      }
+  788      let (content, resolved_conflict) = load_content(opts.content, provider)
+  789        .await
+  790        .map_err(|reason| LockfileError {
+  791          file_path: opts.file_path.display().to_string(),
+  792          source: reason,
+  793        })?;
+  794      Ok(Lockfile {
+  795        overwrite: opts.overwrite,
+  796        // A resolved merge conflict means the on-disk text still contains
+  797        // markers, so mark the content as changed to have it rewritten cleanly.
+  798        // In frozen mode this surfaces through the existing changed-lockfile
+  799        // check rather than silently rewriting.
+  800        has_content_changed: resolved_conflict,
+  801        content,
+  802        filename: opts.file_path,
+  803      })
+
