@@ -63,6 +63,6 @@ Read at 00:44 UTC with `gh` 2.105.0 and `curl`: npgsql/efcore.pg#4163 `OPEN`, `m
 
 ## Downloads
 
-- `mcr.microsoft.com/dotnet/sdk@sha256:df45bb838cf806ad4436aac1bf2246187824dd6b87c7c6d08b35238a33a57112`, pulled by digest on 2026-12-04 (no longer on the machine); linux/amd64, created 2026-12-02, 1,255,850,484 bytes unpacked as Docker reports it (`out/image-pull.txt`).
+- `mcr.microsoft.com/dotnet/sdk@sha256:df45bb838cf806ad4436aac1bf2246187824dd6b87c7c6d08b35238a33a57112`, pulled by digest on 2026-12-04 (the T-181 copy was no longer on the machine); linux/amd64, created 2026-12-02, 1,255,850,484 bytes unpacked as Docker reports it (`out/image-pull.txt`).
 - From nuget.org, by the restores in the container, twice (once into the smoke test's folder, once into the run's): the 9 packages above. `dotnet nuget verify --all` exited 0 for all 9 of the run's folder: `signatures=2` for the 7 Microsoft packages, `signatures=1` (repository only) for `Npgsql` and `Npgsql.EntityFrameworkCore.PostgreSQL` (`out/nuget-verify.txt`).
 - The PostgreSQL 18.7 build was already on the machine. Containers `ef11-smoke`, `ef11-rerun-a` and `ef11-rerun-b` ran with `--rm`; the image is kept.
