@@ -1,0 +1,37 @@
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26, 2026-10-20), the Node.js version of the lab
+File: lib/internal/child_process.js
+URL: https://github.com/nodejs/node/blob/v24.22.1/lib/internal/child_process.js
+Date read: 2026-12-04
+Backs: the module's only diagnostics channels are `child_process` (published in the ChildProcess constructor) and the tracing channel `child_process.spawn` (start and end published in ChildProcess.prototype.spawn, error on a spawn failure)
+Lines quoted: 67-69, 285, 337-341, 385, 426-428, 455-457, 480-482, 489-491
+
+    67 | const dc = require('diagnostics_channel');
+    68 | const childProcessChannel = dc.channel('child_process');
+    69 | const childProcessSpawn = dc.tracingChannel('child_process.spawn');
+
+   285 | function ChildProcess() {
+
+   337 |   if (childProcessChannel.hasSubscribers) {
+   338 |     childProcessChannel.publish({
+   339 |       process: this,
+   340 |     });
+   341 |   }
+
+   385 | ChildProcess.prototype.spawn = function spawn(options) {
+
+   426 |   if (childProcessSpawn.hasSubscribers) {
+   427 |     childProcessSpawn.start.publish({ process: this, options });
+   428 |   }
+
+   455 |     if (childProcessSpawn.hasSubscribers) {
+   456 |       childProcessSpawn.error.publish({
+   457 |         process: this,
+
+   480 |     if (childProcessSpawn.hasSubscribers) {
+   481 |       childProcessSpawn.error.publish({
+   482 |         process: this,
+
+   489 |     if (childProcessSpawn.hasSubscribers) {
+   490 |       childProcessSpawn.end.publish({ process: this });
+   491 |     }

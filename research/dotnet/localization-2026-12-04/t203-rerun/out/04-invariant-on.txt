@@ -1,0 +1,29 @@
+mode=invariant runtime=10.0.12 os=Microsoft Windows 10.0.26300
+env DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY=(unset)
+GlobalizationMode: Invariant=True PredefinedCulturesOnly=True UseNls=False
+CurrentCulture='' CurrentUICulture=''
+new CultureInfo("fr") -> CultureNotFoundException: Only the invariant culture is supported in globalization-invariant mode. See https://aka.ms/GlobalizationInvariantMode for more information. (Parameter 'name')
+fr is an invalid culture identifier.
+CultureInfo.GetCultureInfo("fr") -> CultureNotFoundException: Only the invariant culture is supported in globalization-invariant mode. See https://aka.ms/GlobalizationInvariantMode for more information. (Parameter 'name')
+fr is an invalid culture identifier.
+new CultureInfo("fr-FR") -> CultureNotFoundException: Only the invariant culture is supported in globalization-invariant mode. See https://aka.ms/GlobalizationInvariantMode for more information. (Parameter 'name')
+fr-FR is an invalid culture identifier.
+CultureInfo.GetCultureInfo("fr-FR") -> CultureNotFoundException: Only the invariant culture is supported in globalization-invariant mode. See https://aka.ms/GlobalizationInvariantMode for more information. (Parameter 'name')
+fr-fr is an invalid culture identifier.
+new CultureInfo("fr-CA") -> CultureNotFoundException: Only the invariant culture is supported in globalization-invariant mode. See https://aka.ms/GlobalizationInvariantMode for more information. (Parameter 'name')
+fr-CA is an invalid culture identifier.
+CultureInfo.GetCultureInfo("fr-CA") -> CultureNotFoundException: Only the invariant culture is supported in globalization-invariant mode. See https://aka.ms/GlobalizationInvariantMode for more information. (Parameter 'name')
+fr-ca is an invalid culture identifier.
+new CultureInfo("xx-YY") -> CultureNotFoundException: Only the invariant culture is supported in globalization-invariant mode. See https://aka.ms/GlobalizationInvariantMode for more information. (Parameter 'name')
+xx-YY is an invalid culture identifier.
+CultureInfo.GetCultureInfo("xx-YY") -> CultureNotFoundException: Only the invariant culture is supported in globalization-invariant mode. See https://aka.ms/GlobalizationInvariantMode for more information. (Parameter 'name')
+xx-yy is an invalid culture identifier.
+UI culture and culture fr: CultureNotFoundException: Only the invariant culture is supported in globalization-invariant mode. See https://aka.ms/GlobalizationInvariantMode for more information. (Parameter 'name')
+fr is an invalid culture identifier.
+UI culture and culture fr-CA: CultureNotFoundException: Only the invariant culture is supported in globalization-invariant mode. See https://aka.ms/GlobalizationInvariantMode for more information. (Parameter 'name')
+fr-CA is an invalid culture identifier.
+UI culture and culture fr-FR: CultureNotFoundException: Only the invariant culture is supported in globalization-invariant mode. See https://aka.ms/GlobalizationInvariantMode for more information. (Parameter 'name')
+fr-FR is an invalid culture identifier.
+loaded satellite assemblies: 
+1234.5m.ToString("C") under the invariant culture = ¤1,234.50
+exit 0

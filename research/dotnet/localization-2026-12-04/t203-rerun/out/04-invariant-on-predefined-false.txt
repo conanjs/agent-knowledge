@@ -1,0 +1,18 @@
+mode=invariant runtime=10.0.12 os=Microsoft Windows 10.0.26300
+env DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1 DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY=false
+GlobalizationMode: Invariant=True PredefinedCulturesOnly=False UseNls=False
+CurrentCulture='' CurrentUICulture=''
+new CultureInfo("fr") -> 'fr' IsNeutral=True Parent='' LCID=4096 CurrencySymbol='¤' NumberDecimalSeparator='.'
+CultureInfo.GetCultureInfo("fr") -> 'fr'
+new CultureInfo("fr-FR") -> 'fr-FR' IsNeutral=False Parent='' LCID=4096 CurrencySymbol='¤' NumberDecimalSeparator='.'
+CultureInfo.GetCultureInfo("fr-FR") -> 'fr-FR'
+new CultureInfo("fr-CA") -> 'fr-CA' IsNeutral=False Parent='' LCID=4096 CurrencySymbol='¤' NumberDecimalSeparator='.'
+CultureInfo.GetCultureInfo("fr-CA") -> 'fr-CA'
+new CultureInfo("xx-YY") -> 'xx-YY' IsNeutral=False Parent='' LCID=4096 CurrencySymbol='¤' NumberDecimalSeparator='.'
+CultureInfo.GetCultureInfo("xx-YY") -> 'xx-YY'
+UI culture and culture fr: ResourceManager.GetString(Greeting, fr)='Bonjour' IStringLocalizer Greeting='Bonjour' notFound=False Price='Total : ¤1,234.50'
+UI culture and culture fr-CA: ResourceManager.GetString(Greeting, fr-CA)='Allo' IStringLocalizer Greeting='Allo' notFound=False Price='Total: ¤1,234.50'
+UI culture and culture fr-FR: ResourceManager.GetString(Greeting, fr-FR)='Hello' IStringLocalizer Greeting='Hello' notFound=False Price='Total: ¤1,234.50'
+loaded satellite assemblies: LocLab.resources culture=fr, LocLab.resources culture=fr-CA
+1234.5m.ToString("C") under the invariant culture = ¤1,234.50
+exit 0

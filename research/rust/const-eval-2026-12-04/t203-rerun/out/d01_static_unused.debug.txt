@@ -1,0 +1,21 @@
+$ rustc --edition 2024  src/d01_static_unused.rs -o build/d01_static_unused.debug.exe
+warning: function `make_table` is never used
+ --> src/d01_static_unused.rs:4:10
+  |
+4 | const fn make_table() -> [u32; 256] {
+  |          ^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: static `TABLE` is never used
+  --> src/d01_static_unused.rs:19:8
+   |
+19 | static TABLE: [u32; 256] = make_table();
+   |        ^^^^^
+
+warning: 2 warnings emitted
+
+[rustc exit code: 0]
+$ build/d01_static_unused.debug.exe
+TABLE is never read
+[program exit code: 0]

@@ -1,0 +1,70 @@
+OapiLab processes before: 0
+== v0-afterstart-only (T203N_PROBES=afterstart T203N_READ=), http://127.0.0.1:59748: GET /typed -> 200, GET /openapi/v1.json -> 200, process stopped: True
+   PROBE [18404 OapiLab] T203N_PROBES=afterstart T203N_READ=(unset)
+   PROBE [18404 OapiLab] hosted services in start order: ProbeHostedService, GenericWebHostService
+   PROBE [18404 OapiLab] afterstart | Program.cs, after StartAsync: ApiDescriptionGroups version 0, 12 ApiDescriptions, 14 routing endpoints
+out\05-v0-afterstart-only-openapi-v1.json: openapi 3.1.1; 10 paths: /anon [get]; /poco [get]; /poco-async [get]; /text [get]; /typed [get]; /union/{id} [get]; /iresult [get]; /iresult-produces [get]; /todos [post]; /search [get]
+all path lists equal (same order): true
+== v1-beforestart (T203N_PROBES=beforestart,afterstart T203N_READ=), http://127.0.0.1:59760: GET /typed -> 200, GET /openapi/v1.json -> 200, process stopped: True
+   PROBE [7864 OapiLab] beforestart | Program.cs, after the Map calls, before StartAsync: ApiDescriptionGroups version 0, 0 ApiDescriptions, 0 routing endpoints
+   PROBE [7864 OapiLab] T203N_PROBES=beforestart,afterstart T203N_READ=(unset)
+   PROBE [7864 OapiLab] hosted services in start order: ProbeHostedService, GenericWebHostService
+   PROBE [7864 OapiLab] afterstart | Program.cs, after StartAsync: ApiDescriptionGroups version 0, 0 ApiDescriptions, 14 routing endpoints
+out\05-v1-beforestart-openapi-v1.json: openapi 3.1.1; 0 paths: 
+all path lists equal (same order): true
+== v2-afterbuild (T203N_PROBES=afterbuild,afterstart T203N_READ=), http://127.0.0.1:59763: GET /typed -> 200, GET /openapi/v1.json -> 200, process stopped: True
+   PROBE [12848 OapiLab] afterbuild | Program.cs, after builder.Build(), before the Map calls: ApiDescriptionGroups version 0, 0 ApiDescriptions, 0 routing endpoints
+   PROBE [12848 OapiLab] T203N_PROBES=afterbuild,afterstart T203N_READ=(unset)
+   PROBE [12848 OapiLab] hosted services in start order: ProbeHostedService, GenericWebHostService
+   PROBE [12848 OapiLab] afterstart | Program.cs, after StartAsync: ApiDescriptionGroups version 0, 0 ApiDescriptions, 14 routing endpoints
+out\05-v2-afterbuild-openapi-v1.json: openapi 3.1.1; 0 paths: 
+all path lists equal (same order): true
+== v3-hosted-starting (T203N_PROBES=starting,afterstart T203N_READ=), http://127.0.0.1:59784: GET /typed -> 200, GET /openapi/v1.json -> 200, process stopped: True
+   PROBE [24712 OapiLab] T203N_PROBES=starting,afterstart T203N_READ=(unset)
+   PROBE [24712 OapiLab] hosted services in start order: ProbeHostedService, GenericWebHostService
+   PROBE [24712 OapiLab] starting | hosted service StartingAsync: ApiDescriptionGroups version 0, 0 ApiDescriptions, 0 routing endpoints
+   PROBE [24712 OapiLab] afterstart | Program.cs, after StartAsync: ApiDescriptionGroups version 0, 0 ApiDescriptions, 14 routing endpoints
+out\05-v3-hosted-starting-openapi-v1.json: openapi 3.1.1; 0 paths: 
+all path lists equal (same order): true
+== v4-hosted-start (T203N_PROBES=start,afterstart T203N_READ=), http://127.0.0.1:59794: GET /typed -> 200, GET /openapi/v1.json -> 200, process stopped: True
+   PROBE [7772 OapiLab] T203N_PROBES=start,afterstart T203N_READ=(unset)
+   PROBE [7772 OapiLab] hosted services in start order: ProbeHostedService, GenericWebHostService
+   PROBE [7772 OapiLab] start | hosted service StartAsync: ApiDescriptionGroups version 0, 0 ApiDescriptions, 0 routing endpoints
+   PROBE [7772 OapiLab] afterstart | Program.cs, after StartAsync: ApiDescriptionGroups version 0, 0 ApiDescriptions, 14 routing endpoints
+out\05-v4-hosted-start-openapi-v1.json: openapi 3.1.1; 0 paths: 
+all path lists equal (same order): true
+== v5-filter-before (T203N_PROBES=filterbefore,afterstart T203N_READ=), http://127.0.0.1:59799: GET /typed -> 200, GET /openapi/v1.json -> 200, process stopped: True
+   PROBE [13052 OapiLab] T203N_PROBES=filterbefore,afterstart T203N_READ=(unset)
+   PROBE [13052 OapiLab] hosted services in start order: ProbeHostedService, GenericWebHostService
+   PROBE [13052 OapiLab] filterbefore | startup filter, before next(app): ApiDescriptionGroups version 0, 0 ApiDescriptions, 0 routing endpoints
+   PROBE [13052 OapiLab] afterstart | Program.cs, after StartAsync: ApiDescriptionGroups version 0, 0 ApiDescriptions, 14 routing endpoints
+out\05-v5-filter-before-openapi-v1.json: openapi 3.1.1; 0 paths: 
+all path lists equal (same order): true
+== v6-filter-after (T203N_PROBES=filterafter,afterstart T203N_READ=), http://127.0.0.1:59809: GET /typed -> 200, GET /openapi/v1.json -> 200, process stopped: True
+   PROBE [3016 OapiLab] T203N_PROBES=filterafter,afterstart T203N_READ=(unset)
+   PROBE [3016 OapiLab] hosted services in start order: ProbeHostedService, GenericWebHostService
+   PROBE [3016 OapiLab] filterafter | startup filter, after next(app): ApiDescriptionGroups version 0, 12 ApiDescriptions, 14 routing endpoints
+   PROBE [3016 OapiLab] afterstart | Program.cs, after StartAsync: ApiDescriptionGroups version 0, 12 ApiDescriptions, 14 routing endpoints
+out\05-v6-filter-after-openapi-v1.json: openapi 3.1.1; 10 paths: /anon [get]; /poco [get]; /poco-async [get]; /text [get]; /typed [get]; /union/{id} [get]; /iresult [get]; /iresult-produces [get]; /todos [post]; /search [get]
+all path lists equal (same order): true
+== v7-hosted-started (T203N_PROBES=started,afterstart T203N_READ=), http://127.0.0.1:59813: GET /typed -> 200, GET /openapi/v1.json -> 200, process stopped: True
+   PROBE [19052 OapiLab] T203N_PROBES=started,afterstart T203N_READ=(unset)
+   PROBE [19052 OapiLab] hosted services in start order: ProbeHostedService, GenericWebHostService
+   PROBE [19052 OapiLab] started | hosted service StartedAsync: ApiDescriptionGroups version 0, 12 ApiDescriptions, 14 routing endpoints
+   PROBE [19052 OapiLab] afterstart | Program.cs, after StartAsync: ApiDescriptionGroups version 0, 12 ApiDescriptions, 14 routing endpoints
+out\05-v7-hosted-started-openapi-v1.json: openapi 3.1.1; 10 paths: /anon [get]; /poco [get]; /poco-async [get]; /text [get]; /typed [get]; /union/{id} [get]; /iresult [get]; /iresult-produces [get]; /todos [post]; /search [get]
+all path lists equal (same order): true
+== v8-all-routes-only (T203N_PROBES= T203N_READ=routes), http://127.0.0.1:59823: GET /typed -> 200, GET /openapi/v1.json -> 200, process stopped: True
+   PROBE [22620 OapiLab] afterbuild | Program.cs, after builder.Build(), before the Map calls: 0 routing endpoints (ApiExplorer not read)
+   PROBE [22620 OapiLab] beforestart | Program.cs, after the Map calls, before StartAsync: 0 routing endpoints (ApiExplorer not read)
+   PROBE [22620 OapiLab] T203N_PROBES=(unset: all) T203N_READ=routes
+   PROBE [22620 OapiLab] hosted services in start order: ProbeHostedService, GenericWebHostService
+   PROBE [22620 OapiLab] starting | hosted service StartingAsync: 0 routing endpoints (ApiExplorer not read)
+   PROBE [22620 OapiLab] start | hosted service StartAsync: 0 routing endpoints (ApiExplorer not read)
+   PROBE [22620 OapiLab] filterbefore | startup filter, before next(app): 0 routing endpoints (ApiExplorer not read)
+   PROBE [22620 OapiLab] filterafter | startup filter, after next(app): 14 routing endpoints (ApiExplorer not read)
+   PROBE [22620 OapiLab] started | hosted service StartedAsync: 14 routing endpoints (ApiExplorer not read)
+   PROBE [22620 OapiLab] afterstart | Program.cs, after StartAsync: ApiDescriptionGroups version 0, 12 ApiDescriptions, 14 routing endpoints
+out\05-v8-all-routes-only-openapi-v1.json: openapi 3.1.1; 10 paths: /anon [get]; /poco [get]; /poco-async [get]; /text [get]; /typed [get]; /union/{id} [get]; /iresult [get]; /iresult-produces [get]; /todos [post]; /search [get]
+all path lists equal (same order): true
+OapiLab processes after: 0

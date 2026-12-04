@@ -1,0 +1,14 @@
+mode=web runtime=10.0.12 os=Microsoft Windows 10.0.26300
+env DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=(unset) DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY=(unset)
+GlobalizationMode: Invariant=False PredefinedCulturesOnly=False UseNls=False
+config C: SupportedCultures=[en-US,fr-FR,fr-CA] SupportedUICultures=[en-US,fr] default en-US
+no hints                             -> 200 culture=en-US ui=en-US provider=(default) greeting=Hello price=Total: $1,234.50  Content-Language=en-US
+Accept-Language fr-CA                -> 200 culture=fr-CA ui=fr provider=AcceptLanguageHeaderRequestCultureProvider greeting=Bonjour price=Total : 1 234,50 $  Content-Language=fr
+Accept-Language fr-CA,fr;q=0.9       -> 200 culture=fr-CA ui=fr provider=AcceptLanguageHeaderRequestCultureProvider greeting=Bonjour price=Total : 1 234,50 $  Content-Language=fr
+Accept-Language fr-FR                -> 200 culture=fr-FR ui=fr provider=AcceptLanguageHeaderRequestCultureProvider greeting=Bonjour price=Total : 1 234,50 €  Content-Language=fr
+Accept-Language fr                   -> 200 culture=en-US ui=fr provider=AcceptLanguageHeaderRequestCultureProvider greeting=Bonjour price=Total : $1,234.50  Content-Language=fr
+Accept-Language fr-BE (not listed)   -> 200 culture=en-US ui=fr provider=AcceptLanguageHeaderRequestCultureProvider greeting=Bonjour price=Total : $1,234.50  Content-Language=fr
+query culture=fr-CA                  -> 200 culture=fr-CA ui=fr provider=QueryStringRequestCultureProvider greeting=Bonjour price=Total : 1 234,50 $  Content-Language=fr
+flow, query culture=fr-CA            -> 200 handler: fr/fr-CA; Task.Run: fr/fr-CA; QueueUserWorkItem: fr/fr-CA; UnsafeQueueUserWorkItem: en-US/en-AU; after await Task.Delay: fr/fr-CA  Content-Language=fr
+flow, Accept-Language fr             -> 200 handler: fr/en-US; Task.Run: fr/en-US; QueueUserWorkItem: fr/en-US; UnsafeQueueUserWorkItem: en-US/en-AU; after await Task.Delay: fr/en-US  Content-Language=fr
+exit 0

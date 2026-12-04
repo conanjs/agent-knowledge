@@ -2,7 +2,7 @@
 schema: knowledge-doc/v1
 type: concept
 topic: rust/traits-and-generics
-status: draft
+status: verified
 applies-to: ["Rust 1.100.1", "edition 2024"]
 last-verified: 2026-12-04
 last-updated: 2026-12-04
@@ -78,7 +78,7 @@ The same lab's `Matrix<const R: usize, const C: usize>` shows the type-level sid
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
-| `static T = const_fn()` | Table ready in read-only data; no start-up work ✅[^lab] | The table is in the binary even if unused; heavy tables lengthen builds (analysis, ours) ⚠️ unverified |
+| `static T = const_fn()` | Table ready in read-only data; no start-up work ✅[^lab] | The table is computed by the compiler, so its cost is paid at build time ✅[^ce] ✅[^ce-src], even when the static is unused: an unused static whose initializer panics failed the build with E0080 in debug and `-O` ✅[^t203]. An unused table did not reach the linked `.exe` on `x86_64-pc-windows-msvc` (plain `rustc`, MSVC `link.exe`), in debug or `-O`, not even with `#[used]`, while a used one was there once ✅[^t203]; other targets and linkers were not run. Corrected on 2026-12-04 (T-203 re-run): this read "The table is in the binary even if unused; heavy tables lengthen builds (analysis, ours)", marked unverified; the unused table's bytes were in none of the four `.exe` files, and build time was not measured, so the second half now says only where the cost is paid |
 | `OnceLock` built on first use | Normal Rust (any API, `for`, heap) | More code, writable data, a once-check per access ✅[^lab] |
 | `const { assert!(..) }` in a generic fn | Checks each type actually used ✅[^blk] ✅[^lab] | Error appears at instantiation, far from the call site's intent |
 | `const _: () = assert!(..)` | Checked on every build ✅[^ci] | Cannot mention generic parameters ✅[^blk] |
@@ -91,13 +91,15 @@ The same lab's `Matrix<const R: usize, const C: usize>` shows the type-level sid
 - Build fixed lookup tables with a `const fn` into a `static`, using `while` loops. [rule-candidate]
 
 ## Verification status
-- Verified: 63 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
+- Verified: 67 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/rust/const-eval-2026-12-04/` — 17 programs, `run.sh`, raw compiler and program outputs, `rustc --print cfg`, the wasm32 attempt and the release assembly of the two table programs; Windows 11 x64 native, `rustc 1.100.1 (20ddd0171 2026-11-25)`, host `x86_64-pc-windows-msvc`, 2026-12-04. [^lab]
 - `research/rust/const-eval-2026-12-04/t200-rerun/` — the T-200 re-run of the overflow case: `const`/`static X: u8 = 255 + 1` (`out/c18_const_item_overflow.release.txt:2`, `out/c19_static_overflow.release.txt:2`), `add_one(255)` under `-O -C overflow-checks=on` (`out/c20_const_fn_overflow_checks.release-checks-on.txt:2`) and debug `-C overflow-checks=off` (`out/c20_const_fn_overflow_checks.debug-checks-off.txt:4`), and `--emit=mir` (`out/c21_mir_checked_adds.release.mir:23, 47–48`, `out/c21_mir_checked_adds.debug.mir:30–31`); same machine and toolchain, 2026-12-04. [^t200]
+- `research/rust/const-eval-2026-12-04/t203-rerun/` — the T-203 re-run, same machine and toolchain, 2026-12-04: an unused `static TABLE` (`d01`), the same with `#[used]` (`d02`) and the used `c06` as control, searched for the 1,024 table bytes in each linked `.exe` (`out/d_table_presence.txt:3–8`) and for `TABLE` in each `.s` file (`:12–40`); an unused static whose initializer panics (`out/d04_unused_static_evaluated.debug.txt:2–6`, `out/d04_unused_static_evaluated.release.txt:19–23`). [^t203]
 - `rust/traits-and-generics/const-evaluation-deep-dive.md` — the deep dive this doc was synthesized from (local artifact, not a fact source).
 - [Constant evaluation](https://doc.rust-lang.org/reference/const_eval.html) — The Rust Reference (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: How it works 1–5, Edge cases. [^ce]
+- [Constant evaluation, `src/const_eval.md` at commit `5fcb9cc`](https://github.com/rust-lang/reference/blob/5fcb9cc673aff2248e799ee1cfb7826a3ea62f60/src/const_eval.md) — The Rust Reference (Rust project), 2026-02-20, read 2026-12-04; excerpt `research/_audit/t201-sources-2026-12-04/t203-rust/rust-reference-const-eval.txt` (lines 5, 17, 248–251, 277). Rank 1. Backs: Trade-offs (a static's initializer is evaluated during compilation). [^ce-src]
 - [Constant items](https://doc.rust-lang.org/reference/items/constant-items.html) — The Rust Reference (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: How it works 6, Edge cases, Trade-offs. [^ci]
 - [Static items](https://doc.rust-lang.org/reference/items/static-items.html) — The Rust Reference (Rust project), living, retrieved 2026-12-04 (read from `rust-lang/reference` at commit `19330a51e1437f23a9379339902c735093c5b296`; excerpt `research/_audit/t201-sources-2026-12-04/t202/rust-reference-static-items.txt`). Rank 1. Backs: How it works 6. [^si]
 - [Generic parameters](https://doc.rust-lang.org/reference/items/generics.html) — The Rust Reference (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: How it works 8, Edge cases, Trade-offs. [^gen]

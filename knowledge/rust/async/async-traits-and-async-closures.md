@@ -2,7 +2,7 @@
 schema: knowledge-doc/v1
 type: concept
 topic: rust/async
-status: draft
+status: verified
 applies-to: ["Rust 1.100.1", "edition 2024"]
 last-verified: 2026-12-04
 last-updated: 2026-12-04
@@ -64,7 +64,7 @@ spawned through dyn: mem-9
 size_of Box<dyn DynStore> = 16 bytes (data pointer + vtable pointer)
 ```
 
-Every impl writes `async fn` once; the adapter turns it into the `dyn` form at the cost of one heap allocation per call (analysis, ours; not measured) ⚠️ unverified.
+Every impl writes `async fn` once; the adapter turns it into the `dyn` form at the cost of one heap allocation per call ✅[^t203]: over 1,000 calls through the adapter, a counting global allocator saw one 16-byte allocation per call (the size of the future) in debug and `-O` builds, also when the adapter was called on the concrete type without `dyn`, and none when the impl's future was a zero-sized type (a type with no data, size 0) ✅[^t203]. Settled on 2026-12-04 by the T-203 re-run: this was marked unverified, "(analysis, ours; not measured)".
 
 ## Edge cases
 | Case | What happens | Why |
@@ -81,7 +81,7 @@ Every impl writes `async fn` once; the adapter turns it into the `dyn` form at t
 |---|---|---|
 | `async fn` in the trait | Shortest; static dispatch | No `Send` promise, no `dyn` ✅[^b175] ✅[^lab] |
 | `-> impl Future<Output = T> + Send` | Spawnable from generic code; impls still use `async fn` ✅[^lab] | Every impl must be `Send` forever ✅[^lab] |
-| `-> Pin<Box<dyn Future + Send + '_>>` | `dyn` and spawnable ✅[^lab] | One allocation and an indirect call per invocation (analysis, ours) ⚠️ unverified |
+| `-> Pin<Box<dyn Future + Send + '_>>` | `dyn` and spawnable ✅[^lab] | One allocation per invocation (none when the future is zero-sized); through `&dyn`, an indirect call to the method, one to the future's `poll` for each poll, and one to the future's drop function when it has one (rustc 1.100.1 `-O` assembly on `x86_64-pc-windows-msvc`, a future ready on its first poll) ✅[^t203]. Corrected on 2026-12-04 (T-203 re-run): this read "One allocation and an indirect call per invocation (analysis, ours)", marked unverified; the `-O` assembly of one call through `&dyn` shows two or three indirect calls, not one |
 | `impl AsyncFnMut(..)` parameter | Future may borrow captures and arguments ✅[^r185] ✅[^lab] | Not usable as `dyn` ✅[^tr] |
 
 ## Takeaways
@@ -91,10 +91,11 @@ Every impl writes `async fn` once; the adapter turns it into the `dyn` form at t
 - Do not rely on return type notation on stable Rust 1.100.
 
 ## Verification status
-- Verified: 57 claims (✅) · Unverified: 2 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 60 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/rust/async-traits-2026-12-04/` — 16 std-only programs, the `exec.rs` executor, `run.sh` and raw outputs; Windows 11 x64 native, `rustc 1.100.1 (20ddd0171 2026-11-25)`, edition 2024, 2026-12-04. [^lab]
+- `research/rust/async-traits-2026-12-04/t203-rerun/` — the T-203 re-run on the same machine and toolchain, 2026-12-04: `b01_alloc_per_call.rs` counts allocations with a `#[global_allocator]` over 1,000 calls (`out/b01_alloc_per_call.debug.txt:8–14`, `out/b01_alloc_per_call.release.txt:5–14`), and its `-O` assembly shows the allocation inside the adapter and the indirect calls of one call through `&dyn` (`out/b01_alloc_per_call.release.asm-extract.txt`; `.s` lines 1737–1762 and 2064–2098); the lab README explains each line. [^t203]
 - `rust/async/async-traits-and-closures-deep-dive.md` — the deep dive this doc was synthesized from (local artifact, not a fact source).
 - [The Rust Reference: Traits, dyn compatibility](https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility) — Rust project, living, retrieved 2026-12-04. Rank 1. Backs: How it works 7–8, Edge cases, Trade-offs. [^tr]
 - [The Rust Reference: Impl trait](https://doc.rust-lang.org/reference/types/impl-trait.html) — Rust project, living, retrieved 2026-12-04. Rank 1. Backs: How it works 1. [^it]

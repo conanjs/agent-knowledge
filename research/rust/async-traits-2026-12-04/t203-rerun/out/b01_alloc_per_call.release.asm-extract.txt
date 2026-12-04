@@ -1,0 +1,192 @@
+# Functions of out/b01_alloc_per_call.release.s: drive_dyn, and the blanket adapter's methods (<Plus as DynNum>::get,
+# <Zst as DynNum>::get, <Mem as DynStore>::load). rustc 1.100.1 uses v0 mangling (_R...).
+# Each line starts with its line number in the .s file.
+== 1721: _RNvCs3h5dFb15ioG_18b01_alloc_per_call9drive_dyn:
+1722: .Lfunc_begin3:
+1723: .seh_proc _RNvCs3h5dFb15ioG_18b01_alloc_per_call9drive_dyn
+1724: 	.seh_handler __CxxFrameHandler3, @unwind, @except
+1725: 	pushq	%rbp
+1726: 	.seh_pushreg %rbp
+1727: 	pushq	%rsi
+1728: 	.seh_pushreg %rsi
+1729: 	pushq	%rdi
+1730: 	.seh_pushreg %rdi
+1731: 	subq	$96, %rsp
+1732: 	.seh_stackalloc 96
+1733: 	leaq	96(%rsp), %rbp
+1734: 	.seh_setframe %rbp, 96
+1735: 	.seh_endprologue
+1736: 	movq	$-2, -8(%rbp)
+1737: 	movq	%rdx, %rax
+1738: 	movl	%r8d, %edx
+1739: 	callq	*%rax
+1740: 	movq	%rdx, -24(%rbp)
+1741: 	movq	24(%rdx), %r8
+1742: 	leaq	anon.8c025b1188de21a43e617f0865de1134.3(%rip), %rcx
+1743: 	movq	%rcx, -56(%rbp)
+1744: 	movq	%rcx, -48(%rbp)
+1745: 	movq	$0, -40(%rbp)
+1746: .Ltmp28:
+1747: 	leaq	-56(%rbp), %rdx
+1748: 	movq	%rax, -16(%rbp)
+1749: 	movq	%rax, %rcx
+1750: 	callq	*%r8
+1751: 	nop
+1752: .Ltmp29:
+1753: 	testb	$1, %al
+1754: 	jne	.LBB9_2
+1755: 	movl	%edx, %esi
+1756: 	movq	-24(%rbp), %rax
+1757: 	movq	(%rax), %rax
+1758: 	testq	%rax, %rax
+1759: 	je	.LBB9_7
+1760: .Ltmp30:
+1761: 	movq	-16(%rbp), %rcx
+1762: 	callq	*%rax
+1763: 	nop
+1764: .Ltmp31:
+1765: .LBB9_7:
+1766: 	movq	-24(%rbp), %rax
+1767: 	cmpq	$0, 8(%rax)
+1768: 	je	.LBB9_12
+1769: 	cmpl	$17, 16(%rax)
+1770: 	jae	.LBB9_10
+1771: 	movq	-16(%rbp), %rdi
+1772: 	jmp	.LBB9_11
+1773: .LBB9_10:
+1774: 	movq	-16(%rbp), %rdi
+1775: 	movq	-8(%rdi), %rdi
+1776: .LBB9_11:
+1777: 	callq	_RNvNtNtNtCse32JJ5O6R1_3std3sys5alloc7windows16get_process_heap
+1778: 	movq	%rax, %rcx
+1779: 	xorl	%edx, %edx
+1780: 	movq	%rdi, %r8
+1781: 	callq	*__imp_HeapFree(%rip)
+1782: .LBB9_12:
+1783: 	movl	%esi, %eax
+1784: 	.seh_startepilogue
+1785: 	addq	$96, %rsp
+1786: 	popq	%rdi
+1787: 	popq	%rsi
+1788: 	popq	%rbp
+1789: 	.seh_endepilogue
+1790: 	retq
+1791: .LBB9_2:
+1792: .Ltmp32:
+1793: 	leaq	anon.8c025b1188de21a43e617f0865de1134.4(%rip), %rcx
+1794: 	leaq	anon.8c025b1188de21a43e617f0865de1134.6(%rip), %r8
+1795: 	movl	$99, %edx
+1796: 	callq	_RNvNtCs5tl1yFn7Ubu_4core9panicking9panic_fmt
+1797: 	nop
+1798: .Ltmp33:
+1799: 	ud2
+1800: 	.seh_handlerdata
+1801: 	.long	$cppxdata$_RNvCs3h5dFb15ioG_18b01_alloc_per_call9drive_dyn@IMGREL
+1802: 	.section	.text,"xr",one_only,_RNvCs3h5dFb15ioG_18b01_alloc_per_call9drive_dyn,unique,9
+1803: 	.seh_endproc
+== 2053: _RNvXs1_Cs3h5dFb15ioG_18b01_alloc_per_callNtB5_3ZstNtB5_6DynNum3getB5_:
+2054: 	leaq	anon.8c025b1188de21a43e617f0865de1134.19(%rip), %rdx
+2055: 	movl	$1, %eax
+2056: 	retq
+2057: 
+== 2064: _RNvXs1_Cs3h5dFb15ioG_18b01_alloc_per_callNtB5_4PlusNtB5_6DynNum3getB5_:
+2065: .seh_proc _RNvXs1_Cs3h5dFb15ioG_18b01_alloc_per_callNtB5_4PlusNtB5_6DynNum3getB5_
+2066: 	pushq	%rsi
+2067: 	.seh_pushreg %rsi
+2068: 	pushq	%rdi
+2069: 	.seh_pushreg %rdi
+2070: 	subq	$40, %rsp
+2071: 	.seh_stackalloc 40
+2072: 	.seh_endprologue
+2073: 	movl	%edx, %esi
+2074: 	movq	%rcx, %rdi
+2075: 	callq	_RNvCs6dWlJzLIJ2Z_7___rustc35___rust_no_alloc_shim_is_unstable_v2
+2076: 	lock		incq	_RNvCs3h5dFb15ioG_18b01_alloc_per_call6ALLOCS(%rip)
+2077: 	lock		addq	$16, _RNvCs3h5dFb15ioG_18b01_alloc_per_call5BYTES(%rip)
+2078: 	movl	$8, %ecx
+2079: 	movl	$16, %edx
+2080: 	callq	_RNvNtNtNtCse32JJ5O6R1_3std3sys5alloc7windows5alloc
+2081: 	testq	%rax, %rax
+2082: 	je	.LBB15_1
+2083: 	movq	%rdi, (%rax)
+2084: 	movl	%esi, 8(%rax)
+2085: 	movb	$0, 12(%rax)
+2086: 	leaq	anon.8c025b1188de21a43e617f0865de1134.8(%rip), %rdx
+2087: 	.seh_startepilogue
+2088: 	addq	$40, %rsp
+2089: 	popq	%rdi
+2090: 	popq	%rsi
+2091: 	.seh_endepilogue
+2092: 	retq
+2093: .LBB15_1:
+2094: 	movl	$8, %ecx
+2095: 	movl	$16, %edx
+2096: 	callq	_RNvNtCsgnJKlIo1UCU_5alloc5alloc18handle_alloc_error
+2097: 	ud2
+2098: 	.seh_endproc
+== 2167: _RNvXs_Cs3h5dFb15ioG_18b01_alloc_per_callNtB4_3MemNtB4_8DynStore4loadB4_:
+2168: .seh_proc _RNvXs_Cs3h5dFb15ioG_18b01_alloc_per_callNtB4_3MemNtB4_8DynStore4loadB4_
+2169: 	pushq	%rsi
+2170: 	.seh_pushreg %rsi
+2171: 	pushq	%rdi
+2172: 	.seh_pushreg %rdi
+2173: 	subq	$40, %rsp
+2174: 	.seh_stackalloc 40
+2175: 	.seh_endprologue
+2176: 	movl	%edx, %esi
+2177: 	movq	%rcx, %rdi
+2178: 	callq	_RNvCs6dWlJzLIJ2Z_7___rustc35___rust_no_alloc_shim_is_unstable_v2
+2179: 	lock		incq	_RNvCs3h5dFb15ioG_18b01_alloc_per_call6ALLOCS(%rip)
+2180: 	lock		addq	$16, _RNvCs3h5dFb15ioG_18b01_alloc_per_call5BYTES(%rip)
+2181: 	movl	$8, %ecx
+2182: 	movl	$16, %edx
+2183: 	callq	_RNvNtNtNtCse32JJ5O6R1_3std3sys5alloc7windows5alloc
+2184: 	testq	%rax, %rax
+2185: 	je	.LBB19_1
+2186: 	movq	%rdi, (%rax)
+2187: 	movl	%esi, 8(%rax)
+2188: 	movb	$0, 12(%rax)
+2189: 	leaq	anon.8c025b1188de21a43e617f0865de1134.16(%rip), %rdx
+2190: 	.seh_startepilogue
+2191: 	addq	$40, %rsp
+2192: 	popq	%rdi
+2193: 	popq	%rsi
+2194: 	.seh_endepilogue
+2195: 	retq
+2196: .LBB19_1:
+2197: 	movl	$8, %ecx
+2198: 	movl	$16, %edx
+2199: 	callq	_RNvNtCsgnJKlIo1UCU_5alloc5alloc18handle_alloc_error
+2200: 	ud2
+2201: 	.seh_endproc
+
+# Every call or jmp through a register or memory operand (an indirect call) in the whole file:
+36:	callq	*%rax
+172:	callq	*%rcx
+476:	callq	*__imp_HeapFree(%rip)
+505:	callq	*__imp_HeapFree(%rip)
+558:	callq	*__imp_HeapFree(%rip)
+625:	callq	*__imp_HeapFree(%rip)
+639:	callq	*%rsi
+649:	callq	*%r9
+663:	callq	*__imp_HeapFree(%rip)
+671:	callq	*%rax
+799:	callq	*__imp_HeapFree(%rip)
+812:	callq	*%rsi
+821:	callq	*%rax
+833:	callq	*%rax
+981:	callq	*__imp_HeapFree(%rip)
+1045:	callq	*__imp_HeapFree(%rip)
+1059:	callq	*%rsi
+1068:	callq	*%rax
+1080:	callq	*%rax
+1739:	callq	*%rax
+1750:	callq	*%r8
+1762:	callq	*%rax
+1781:	callq	*__imp_HeapFree(%rip)
+# Every call to the allocator entry points in the whole file:
+450:	callq	_RNvCs6dWlJzLIJ2Z_7___rustc35___rust_no_alloc_shim_is_unstable_v2
+477:	callq	_RNvCs6dWlJzLIJ2Z_7___rustc35___rust_no_alloc_shim_is_unstable_v2
+961:	callq	_RNvCs6dWlJzLIJ2Z_7___rustc35___rust_no_alloc_shim_is_unstable_v2
+2075:	callq	_RNvCs6dWlJzLIJ2Z_7___rustc35___rust_no_alloc_shim_is_unstable_v2
+2178:	callq	_RNvCs6dWlJzLIJ2Z_7___rustc35___rust_no_alloc_shim_is_unstable_v2

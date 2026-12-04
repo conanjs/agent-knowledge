@@ -2,7 +2,7 @@
 schema: knowledge-doc/v1
 type: concept
 topic: dotnet/app-model
-status: draft
+status: verified
 applies-to: [".NET 10 (SDK 10.0.401, runtime 10.0.12)", "Microsoft.Extensions.Localization and Microsoft.AspNetCore.Localization from the Microsoft.AspNetCore.App 10.0.12 shared framework", "lab: Windows 11 x64 native, ICU globalization"]
 last-verified: 2026-12-04
 last-updated: 2026-12-04
@@ -72,7 +72,7 @@ The `fr` request culture is neutral, so a currency formatted during it would sho
 | Marker class `MyApp.Resources.SharedResource` with `ResourcesPath = "Resources"` | Base name doubles `Resources`; nothing found ✅[^localization] ✅[^lab] | Relative type name plus `ResourcesPath` ✅[^localization] |
 | `GetAllStrings(true)` on a base name with no resources | `MissingManifestResourceException` ✅[^lab] ✅[^localizer-src] | Only the indexer swallows missing manifests ✅[^localizer-src] |
 | Invariant globalization (`DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`) | `new CultureInfo("fr")` throws `CultureNotFoundException`; text stays neutral ✅[^lab] | Only the invariant culture can be created by default ✅[^globalization] |
-| Supported culture is neutral (`fr`) | Text works, currency is `¤` ✅[^lab] | A neutral culture has no region, so no currency (analysis, ours) ⚠️ unverified |
+| Supported culture is neutral (`fr`) | Text works, currency is `¤` ✅[^lab] | A neutral culture has no region, so no currency: all 284 neutral cultures on the lab machine had the currency symbol `¤`, and `new RegionInfo(12)` (the LCID of `fr`) threw "Culture ID 12 (0x000C) is a neutral culture; a region cannot be created from it" ✅[^t203] (`t203-rerun/out/02-region.txt:21, 27`). `new RegionInfo("fr")` did not throw: it returned France, reading `fr` as the region code `FR` ✅[^t203] (`t203-rerun/out/02-region.txt:12–13`). The 9 specific cultures whose region is not a country, such as `en-001` (world) and `es-419` (Latin America), also had `¤` ✅[^t203] (`t203-rerun/out/02-region.txt:29–31`). Settled on 2026-12-04 by the T-203 re-run: this cause was marked "(analysis, ours)" and unverified |
 | Culture folder name case on Linux | `fr-ca` does not match `fr-CA` ✅[^deploy] | Case-sensitive file systems (not run here) |
 
 ## Trade-offs
@@ -92,10 +92,11 @@ The `fr` request culture is neutral, so a currency formatted during it would sho
 - Do not ship invariant globalization in an app that must translate.
 
 ## Verification status
-- Verified: 52 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
+- Verified: 55 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/dotnet/localization-2026-12-04/` ([README](../../../research/dotnet/localization-2026-12-04/README.md)) — lab of 2026-12-04, Windows 11 Pro 10.0.26300 x64, .NET SDK 10.0.401, runtime 10.0.12, offline; project `LocLab` and `run-windows.ps1`; outputs `out-console.txt`, `out-web.txt`, `out-invariant.txt`, `out-satellites.txt`. [^lab]
+- `research/dotnet/localization-2026-12-04/t203-rerun/` ([README](../../../research/dotnet/localization-2026-12-04/t203-rerun/README.md)) — T-203 re-run of 2026-12-04 on the same machine, SDK 10.0.401 and runtime 10.0.12 (`dotnet --info` identical to the lab's), the lab's project and `.resx` files with a new `Program.cs`, offline; plus the `mcr.microsoft.com/dotnet/runtime-deps` 10.0.12 image configs and one pulled image (`runtime-deps:10.0.12-alpine3.24`, digest `sha256:f23f2bc6…`): `run-t203.ps1`, `run-t203-images.sh`; outputs `out/02-region.txt`, `out/03-flow.txt`, `out/04-invariant-*.txt`, `out/05-web-*.txt`, `out/06-web-B-invariant-*.txt`, `out/07-images.txt`. [^t203]
 - `dotnet/app-model/localization-deep-dive.md` — the deep dive this doc was synthesized from (not a source of facts).
 - [Localization (.NET)](https://learn.microsoft.com/en-us/dotnet/core/extensions/localization) — Microsoft, 2026-03-12. Rank 1. Backs: How it works 1–2, Edge cases, Trade-offs. [^localization]
 - [Package and deploy resources in .NET apps](https://learn.microsoft.com/en-us/dotnet/core/extensions/package-and-deploy-resources) — Microsoft, 2023-03-13 (updated 2026-03-26). Rank 1. Backs: Summary, How it works 4–6, Edge cases, Trade-offs. [^deploy]

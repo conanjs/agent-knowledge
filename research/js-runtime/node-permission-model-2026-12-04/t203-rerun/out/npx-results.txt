@@ -1,0 +1,91 @@
+# T-203 permission-model re-run: npx
+node v24.22.1 | v8 13.6.233.17-node.58 | uv 1.52.1 | linux x64 | kernel 6.18.58.1-microsoft-standard-WSL2 | uid 0
+run at 2026-12-04T12:35:17.642Z (UTC)
+work folder: /tmp/work (shown as <WORK>)
+
+Setup:
+- npxproj: npm install --offline ../hello-src: exit 0
+- hello-src: npm pack --offline: exit 0, stdout "hello-bin-1.0.0.tgz"
+- npxproj-tgz: npm install --offline ../hello-bin-1.0.0.tgz: exit 0
+- npxproj/node_modules/hello-bin: symbolic link -> ../../hello-src (realpath <WORK>/hello-src)
+- npxproj/node_modules/.bin/hello-bin: symbolic link -> ../hello-bin/cli.js (realpath <WORK>/hello-src/cli.js)
+- npxproj-tgz/node_modules/hello-bin: directory (not a link)
+- npxproj-tgz/node_modules/.bin/hello-bin: symbolic link -> ../hello-bin/cli.js (realpath <WORK>/npxproj-tgz/node_modules/hello-bin/cli.js)
+
+## n01-npx-baseline-link
+$ node /usr/local/lib/node_modules/npm/bin/npx-cli.js --offline hello-bin   (cwd <WORK>/npxproj)
+exit: 0
+--- stdout
+hello-bin ran; lib.js loaded; permission object: undefined
+--- stderr
+
+
+## n02-npx-grant-project-link
+$ node /usr/local/lib/node_modules/npm/bin/npx-cli.js --offline '--node-options=--permission --allow-fs-read=<WORK>/npxproj' hello-bin   (cwd <WORK>/npxproj)
+exit: 1
+--- stdout
+
+--- stderr
+node:fs:2793
+    throw new ERR_ACCESS_DENIED(
+    ^
+
+Error [ERR_ACCESS_DENIED]: Access to this API has been restricted. Use --allow-fs-read to manage permissions.
+    at Object.realpathSync (node:fs:2793:11)
+    at toRealPath (node:internal/modules/helpers:67:13)
+    at resolveMainPath (node:internal/modules/run_main:41:16)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:146:20)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'ERR_ACCESS_DENIED',
+  permission: 'FileSystemRead',
+  resource: '<WORK>/hello-src/cli.js'
+}
+
+Node.js v24.22.1
+
+## n03-npx-baseline-tgz
+$ node /usr/local/lib/node_modules/npm/bin/npx-cli.js --offline hello-bin   (cwd <WORK>/npxproj-tgz)
+exit: 0
+--- stdout
+hello-bin ran; lib.js loaded; permission object: undefined
+--- stderr
+
+
+## n04-npx-grant-project-tgz
+$ node /usr/local/lib/node_modules/npm/bin/npx-cli.js --offline '--node-options=--permission --allow-fs-read=<WORK>/npxproj-tgz' hello-bin   (cwd <WORK>/npxproj-tgz)
+exit: 0
+--- stdout
+hello-bin ran; lib.js loaded; permission object: object
+--- stderr
+
+
+## n05-npx-grant-project-and-link-target
+$ node /usr/local/lib/node_modules/npm/bin/npx-cli.js --offline '--node-options=--permission --allow-fs-read=<WORK>/npxproj --allow-fs-read=<WORK>/hello-src' hello-bin   (cwd <WORK>/npxproj)
+exit: 0
+--- stdout
+hello-bin ran; lib.js loaded; permission object: object
+--- stderr
+
+
+## n06-npx-no-grant-tgz
+$ node /usr/local/lib/node_modules/npm/bin/npx-cli.js --offline --node-options=--permission hello-bin   (cwd <WORK>/npxproj-tgz)
+exit: 1
+--- stdout
+
+--- stderr
+node:fs:2793
+    throw new ERR_ACCESS_DENIED(
+    ^
+
+Error [ERR_ACCESS_DENIED]: Access to this API has been restricted. Use --allow-fs-read to manage permissions.
+    at Object.realpathSync (node:fs:2793:11)
+    at toRealPath (node:internal/modules/helpers:67:13)
+    at resolveMainPath (node:internal/modules/run_main:41:16)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:146:20)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'ERR_ACCESS_DENIED',
+  permission: 'FileSystemRead',
+  resource: '<WORK>/npxproj-tgz/node_modules/hello-bin/cli.js'
+}
+
+Node.js v24.22.1

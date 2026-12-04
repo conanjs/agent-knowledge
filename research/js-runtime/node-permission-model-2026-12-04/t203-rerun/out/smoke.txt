@@ -1,0 +1,39 @@
+# T-203 permission-model re-run: smoke
+node v24.22.1 | v8 13.6.233.17-node.58 | uv 1.52.1 | linux x64 | kernel 6.18.58.1-microsoft-standard-WSL2 | uid 0
+run at 2026-12-04T12:35:11.076Z (UTC)
+work folder: /tmp/work (shown as <WORK>)
+
+Setup:
+- npxproj: npm install --offline ../hello-src: exit 0
+- hello-src: npm pack --offline: exit 0, stdout "hello-bin-1.0.0.tgz"
+- npxproj-tgz: npm install --offline ../hello-bin-1.0.0.tgz: exit 0
+- npxproj/node_modules/hello-bin: symbolic link -> ../../hello-src (realpath <WORK>/hello-src)
+- npxproj/node_modules/.bin/hello-bin: symbolic link -> ../hello-bin/cli.js (realpath <WORK>/hello-src/cli.js)
+- npxproj-tgz/node_modules/hello-bin: directory (not a link)
+- npxproj-tgz/node_modules/.bin/hello-bin: symbolic link -> ../hello-bin/cli.js (realpath <WORK>/npxproj-tgz/node_modules/hello-bin/cli.js)
+
+## s01-version
+$ node -p 'process.version + " npm " + require(process.argv[1]).version' /usr/local/lib/node_modules/npm/package.json   (cwd <WORK>)
+exit: 0
+--- stdout
+v24.22.1 npm 11.19.1
+--- stderr
+
+
+## s02-flags-accepted
+$ node --permission --allow-fs-read=secret --allow-child-process --allow-worker -e 'console.log("flags accepted; has(child):", process.permission.has("child"), "has(worker):", process.permission.has("worker"))'   (cwd <WORK>)
+exit: 0
+--- stdout
+flags accepted; has(child): true has(worker): true
+--- stderr
+(node:<pid>) [PERM0002] SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:<pid>) [PERM0006] SecurityWarning: The flag --allow-worker must be used with extreme caution. It could invalidate the permission model.
+
+## s03-npx-baseline
+$ node /usr/local/lib/node_modules/npm/bin/npx-cli.js --offline hello-bin   (cwd <WORK>/npxproj)
+exit: 0
+--- stdout
+hello-bin ran; lib.js loaded; permission object: undefined
+--- stderr
+

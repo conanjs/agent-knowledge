@@ -1,0 +1,26 @@
+$ rustc --edition 2024  src/b05_closure_rc_across_await.rs -o build/b05_closure_rc_across_await.debug.exe
+error: future cannot be sent between threads safely
+  --> src/b05_closure_rc_across_await.rs:13:13
+   |
+13 |     let h = exec::spawn(async move { greet(1).await });
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ future created by async block is not `Send`
+   |
+   = help: within `{async block@src/b05_closure_rc_across_await.rs:13:25: 13:35}`, the trait `Send` is not implemented for `Rc<u32>`
+note: future is not `Send` as this value is used across an await
+  --> src/b05_closure_rc_across_await.rs:10:22
+   |
+ 9 |         let r = Rc::new(n);
+   |             - has type `Rc<u32>` which is not `Send`
+10 |         yield_once().await;
+   |                      ^^^^^ await occurs here, with `r` maybe used later
+note: required by a bound in `exec::spawn`
+  --> src\../../src/exec.rs:32:21
+   |
+30 |     pub fn spawn<F>(fut: F) -> thread::JoinHandle<F::Output>
+31 |     where
+32 |         F: Future + Send + 'static,
+   |                     ^^^^ required by this bound in `spawn`
+
+error: aborting due to 1 previous error
+
+[rustc exit code: 1]

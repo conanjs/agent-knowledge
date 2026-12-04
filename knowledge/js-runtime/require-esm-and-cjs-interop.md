@@ -2,8 +2,8 @@
 schema: knowledge-doc/v1
 type: concept
 topic: js-runtime
-status: draft
-applies-to: ["Node.js 24.22.1, measured 2026-12-04 on Windows 11 x64 and in node:24.22.1-bookworm-slim (linux amd64)", "Node.js 20.19+, 22.12+, 25 and 26.14.0 from the docs' history, not run"]
+status: verified
+applies-to: ["Node.js 24.22.1, measured 2026-12-04 on Windows 11 x64 and in node:24.22.1-bookworm-slim (linux amd64)", "Node.js 18.20.8 and 20.18.3: the dual and ESM-only packages only, measured 2026-12-04 in node:<version>-bookworm-slim (T-203)", "Node.js 20.19+, 22.12+, 25 and 26.14.0 from the docs' history, not run"]
 last-verified: 2026-12-04
 last-updated: 2026-12-04
 tags: [node, esm, commonjs, require-esm, interop, dual-package, top-level-await]
@@ -56,8 +56,8 @@ A CJS service on Node.js 24.22.1 needs a dependency that ships only ESM (lab fix
 ## Edge cases
 | Case | What happens (24.22.1) | Why |
 |---|---|---|
-| `require()` after `import()` already evaluated a graph with top-level `await` | Still `ERR_REQUIRE_ASYNC_MODULE` ✅[^lab] | The graph is checked, not its state (analysis, ours) ⚠️ unverified |
-| ESM imports CJS that `require()`s the same ESM | `ERR_REQUIRE_CYCLE_MODULE` ✅[^lab] | A cycle cannot be loaded synchronously (analysis, ours) ⚠️ unverified |
+| `require()` after `import()` already evaluated a graph with top-level `await` | Still `ERR_REQUIRE_ASYNC_MODULE` ✅[^lab] | The graph is checked, not its state: for a module already in the load cache and at least instantiated, `require()` calls `throwIfAsyncGraph` before it returns an evaluated module's namespace, and that check reads only `hasAsyncGraph`, V8's `IsGraphAsync()` for the graph, computed once ✅[^async-src] (settled on 2026-12-04 by T-203 from the v24.22.1 source; this read "(analysis, ours)", marked unverified) |
+| ESM imports CJS that `require()`s the same ESM | `ERR_REQUIRE_CYCLE_MODULE` ✅[^lab] | Node.js throws when `require()` reaches an ES module whose evaluation has not finished; the docs give the reason that ES modules cannot be evaluated while they are already being evaluated, and say a `require()` done lazily in an inner function avoids the error ✅[^errors24] ✅[^cycle-src] (corrected on 2026-12-04 by T-203, from the v24.22.1 docs and source: this read "A cycle cannot be loaded synchronously (analysis, ours)", marked unverified) |
 | Module exports its own `__esModule` | Kept as written (`false` stayed `false`) ✅[^lab] | Node.js adds the key only when absent ✅[^mod24] |
 | `export { P as 'module.exports' }` without static properties | `const { distance } = require(...)` is `undefined` ✅[^lab] | Named exports are dropped for CJS callers ✅[^mod24] |
 | `import { name } from './opaque.cjs'` where `module.exports = build()` | `SyntaxError: Named export 'name' not found …` ✅[^lab] | Static analysis cannot see run-time exports ✅[^esm24] |
@@ -67,8 +67,8 @@ A CJS service on Node.js 24.22.1 needs a dependency that ships only ESM (lab fix
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
-| Ship ESM only, no top-level `await` | One module instance for `import` and `require` callers ✅[^lab] | Unusable by `require()` on Node.js before 20.19 / 22.12 (on 20.17–20.18 and 22.0–22.11 only with `--experimental-require-module`) or with `--no-require-module` ✅[^mod24] ✅[^lab] |
-| Ship CJS and ESM through `"require"` / `"import"` | Works on old Node.js versions (analysis, ours) ⚠️ unverified | Dual package hazard ✅[^pkgex] ✅[^lab] |
+| Ship ESM only, no top-level `await` | One module instance for `import` and `require` callers ✅[^lab] | Unusable by `require()` on Node.js before 20.19 / 22.12 (on 20.17–20.18 and 22.0–22.11 only with `--experimental-require-module`) or with `--no-require-module` ✅[^mod24] ✅[^lab]. Measured on older lines: `require()` of the lab's ESM-only package threw `ERR_REQUIRE_ESM` on 18.20.8 and 20.18.3; 20.18.3 loaded it with `--experimental-require-module` and an `ExperimentalWarning`, and 18.20.8 rejected that flag as a bad option ✅[^t203] |
+| Ship CJS and ESM through `"require"` / `"import"` | Works on old Node.js versions: on 18.20.8 and 20.18.3, `require()` of the lab's dual package loaded its CJS file and `import` its ESM file, as two copies (`instanceof` across them `false`), as on 24.22.1; versions before 18 were not run ✅[^t203] (settled on 2026-12-04 by the T-203 re-run; this read "(analysis, ours)", marked unverified) | Dual package hazard ✅[^pkgex] ✅[^lab] |
 | ESM with `"module-sync"` condition | One ESM file matched by `import` and `require` ✅[^pkg24] | Throws for `require()` if its graph gains top-level `await` ✅[^pkg24] |
 
 ## Takeaways
@@ -78,7 +78,7 @@ A CJS service on Node.js 24.22.1 needs a dependency that ships only ESM (lab fix
 - Do not test `__esModule` in hand-written CJS; the docs reserve it for transpiler output.
 
 ## Verification status
-- Verified: 46 claims (✅) · Unverified: 3 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 51 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [Node.js modules docs, "Loading ECMAScript modules using `require()`" (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/modules.md#loading-ecmascript-modules-using-require) — Node.js project, 2026. Rank 1. Backs: Summary, Problem, How it works, Worked example, Edge cases, Trade-offs. [^mod24]
@@ -87,6 +87,10 @@ A CJS service on Node.js 24.22.1 needs a dependency that ships only ESM (lab fix
 - [Node.js command-line API (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/cli.md) — Node.js project, 2026. Rank 1. Backs: Edge cases (flag rename). [^cli24]
 - [Node.js package configuration guide, "Dual packages" (commit 01d632c)](https://github.com/nodejs/package-examples/blob/01d632c10d89067a44c4c22b264b2c5a4effce5a/guide/07-dual-packages/README.md) — Node.js package maintenance, pathfinders and loaders teams, 2026 (commit of 2026-04-06; title corrected on 2026-12-04: was "Node.js package shipping patterns, 'Dual CommonJS/ES module packages'", but the guide's `SUMMARY.md` names the guide "Node.js package configuration guide" and this chapter "Dual packages"; the page itself says it is the old `packages.md` text kept temporarily, not to be followed for new packages). Rank 1. Backs: Problem, Trade-offs (dual package hazard). [^pkgex]
 - Lab: `research/js-runtime/require-esm-2026-12-04/` (`run-lab.mjs`, `fixtures/`, `README.md`, `out/win-24.22.1/results.txt`, `out/linux-24.22.1/results.txt`), 2026-12-04, Node.js 24.22.1 on Windows 11 x64 and in `node:24.22.1-bookworm-slim`, 15 cases, one run each. Rank 1. Primary measurement. Backs: every ✅[^lab]. [^lab]
+- Lab re-run for T-203: `research/js-runtime/require-esm-2026-12-04/t203-rerun/` (`run.sh`, `run-t203.mjs`, `consumers/`, `README.md`), 2026-12-04: the lab's `dual-two` and `esm-only` packages loaded by `require()`, `import()` and static `import` in `node:18.20.8-bookworm-slim` (`sha256:f9ab18e3…`), `node:20.18.3-bookworm-slim` (`sha256:ffc11dbf…`) and, as the control, `node:24.22.1-bookworm-slim` (`sha256:be8204d4…`), linux amd64, `--network none`, one run per case. Raw outputs `out/linux-18.20.8/results.txt` and `out/linux-20.18.3/results.txt`: dual package lines 11 (CommonJS consumer) and 20 (static import); ESM-only `ERR_REQUIRE_ESM` line 12; with `--experimental-require-module`, 18.20.8 `bad option` line 30, 20.18.3 loaded line 30 with the warning at line 32. Rank 1. Primary measurement. Backs: every ✅[^t203]. [^t203]
+- [`lib/internal/modules/esm/loader.js` (v24.22.1), lines 260–294](https://github.com/nodejs/node/blob/v24.22.1/lib/internal/modules/esm/loader.js#L260-L294) — Node.js project, 2026. Rank 1. Backs: Edge cases (the async-graph check on a cached module), with `lib/internal/modules/esm/module_job.js` lines 300–314 and `src/module_wrap.cc` lines 270–278 at the same tag. Excerpt: `research/_audit/t201-sources-2026-12-04/t203-node/node-require-async-graph.txt`. [^async-src]
+- [`lib/internal/modules/cjs/loader.js` (v24.22.1), lines 1080–1089](https://github.com/nodejs/node/blob/v24.22.1/lib/internal/modules/cjs/loader.js#L1080-L1089) — Node.js project, 2026. Rank 1. Backs: Edge cases (where `ERR_REQUIRE_CYCLE_MODULE` is thrown: a required ES module not yet evaluated), with `lib/internal/modules/esm/loader.js` lines 318–334 at the same tag. Excerpt: `research/_audit/t201-sources-2026-12-04/t203-node/node-require-cycle.txt`. [^cycle-src]
+- [Node.js errors docs, `ERR_REQUIRE_CYCLE_MODULE` (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/errors.md#err_require_cycle_module) — Node.js project, 2026. Rank 1. Backs: Edge cases (why a cycle through `require(esm)` is refused, and the lazy-`require()` way out). Excerpt: `research/_audit/t201-sources-2026-12-04/t203-node/node-require-cycle.txt`. [^errors24]
 - `knowledge/js-runtime/require-esm-and-cjs-interop-deep-dive.md` — the deep dive this doc was synthesized from.
 
 ## Related

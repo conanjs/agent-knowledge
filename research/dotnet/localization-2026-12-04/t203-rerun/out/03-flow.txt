@@ -1,0 +1,16 @@
+mode=flow runtime=10.0.12 os=Microsoft Windows 10.0.26300
+env DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=(unset) DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY=(unset)
+GlobalizationMode: Invariant=False PredefinedCulturesOnly=False UseNls=False
+process start: culture en-US/en-AU on thread 2; DefaultThreadCurrentCulture=null; ThreadPool min worker threads 12
+warm-up: 16 distinct pool threads ran a work item that set de-DE/de-DE; after the warm-up the starting code sees en-US/en-AU
+ThreadPool.ThreadCount after warm-up: 16
+job start: set both cultures to fr-CA on thread 12
+Task.Run x32                                               fr-CA/fr-CA x32; 16 distinct threads, 16 of them warm-up threads
+ThreadPool.QueueUserWorkItem x32                           fr-CA/fr-CA x32; 15 distinct threads, 15 of them warm-up threads
+ThreadPool.UnsafeQueueUserWorkItem x32 (no ExecutionContext) en-US/en-AU x32; 15 distinct threads, 15 of them warm-up threads
+Task.Run x32 inside ExecutionContext.SuppressFlow()        en-US/en-AU x32; 16 distinct threads, 16 of them warm-up threads
+new Thread x4                                              fr-CA/fr-CA x4; 4 distinct threads, 0 of them warm-up threads
+continuation after await Task.Delay(10), x32 in sequence   fr-CA/fr-CA x32; 2 distinct threads, 2 of them warm-up threads
+continuation after await Task.Delay(10).ConfigureAwait(false) fr-CA/fr-CA x32; 2 distinct threads, 2 of them warm-up threads
+end of job: fr-CA/fr-CA on thread 9
+exit 0

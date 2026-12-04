@@ -1,0 +1,20 @@
+Repository: https://github.com/MicrosoftDocs/sdk-api
+Ref: branch docs (commit 656e9656bfaef34dd29cd7ee9e1146aec17e924c)
+File: sdk-api-src/content/shellapi/nf-shellapi-commandlinetoargvw.md (144 lines)
+URL: https://github.com/MicrosoftDocs/sdk-api/blob/656e9656bfaef34dd29cd7ee9e1146aec17e924c/sdk-api-src/content/shellapi/nf-shellapi-commandlinetoargvw.md
+Fetched from: https://raw.githubusercontent.com/MicrosoftDocs/sdk-api/656e9656bfaef34dd29cd7ee9e1146aec17e924c/sdk-api-src/content/shellapi/nf-shellapi-commandlinetoargvw.md
+Date read: 2026-12-04
+Backs: P1: a second documented Windows parser, CommandLineToArgvW: 'similar to' the C run-time argv; its backslash and quotation-mark rules (published as https://learn.microsoft.com/en-us/windows/win32/api/shellapi/nf-shellapi-commandlinetoargvw)
+Lines quoted: 58, 96-98, 103-107
+
+    58 | Parses a Unicode command line string and returns an array of pointers to the command line arguments, along with a count of such arguments, in a way that is similar to the standard C run-time <i>argv</i> and <i>argc</i> values.
+   ...
+    96 | <b>CommandLineToArgvW</b> has a special interpretation of backslash characters when they are followed by a quotation mark character ("). This interpretation assumes that any preceding argument is a valid file system path, or else it may behave unpredictably. 
+    97 | 
+    98 | This special interpretation controls the "in quotes" mode tracked by the parser. When this mode is off, whitespace terminates the current argument. When on, whitespace is added to the argument like all other characters.
+   ...
+   103 | <li>2<i>n</i> backslashes followed by a quotation mark produce <i>n</i> backslashes followed by begin/end quote. This does not become part of the parsed argument, but toggles the "in quotes" mode.</li>
+   104 | <li>(2<i>n</i>) + 1 backslashes followed by a quotation mark again produce <i>n</i> backslashes followed by a quotation mark literal ("). This does not toggle the "in quotes" mode.</li>
+   105 | <li><i>n</i> backslashes not followed by a quotation mark simply produce <i>n</i> backslashes.</li>
+   106 | </ul>
+   107 | <div class="alert"><b>Important</b>  <p class="note"><b>CommandLineToArgvW</b> treats whitespace outside of quotation marks as argument delimiters. However, if <i>lpCmdLine</i> starts with any amount of whitespace, <b>CommandLineToArgvW</b> will consider the first argument to be an empty string. Excess whitespace at the end of <i>lpCmdLine</i> is ignored.
