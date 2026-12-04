@@ -54,12 +54,12 @@ PEP 602 was amended so that full support lasts 24 months starting with 3.13; 3.9
 
 ### 3.4 Working the dates out
 
-The Developer's Guide gives first-release and end-of-life dates, but not the day a branch moves from bugfix to security. That day follows from the rule in §3.3 (analysis, ours):
+The Developer's Guide gives first-release and end-of-life dates, but not the day a branch moves from bugfix to security ✅[^devguide]. The rule in §3.3 gives it approximately; each branch's schedule PEP records the actual last bugfix release ✅[^pep693] ✅[^pep719]:
 
-| Branch | First release | Bugfix length | Bugfix to security (analysis, ours) | End of life (scheduled) |
+| Branch | First release | Bugfix length | Bugfix to security | End of life (scheduled) |
 |---|---|---|---|---|
-| 3.12 | 2023-10-02 ✅[^devguide] | 18 months ✅[^devguide] | about 2025-04 ⚠️ unverified (analysis, ours: 2023-10-02 + 18 months) | 2028-10 ✅[^devguide] |
-| 3.13 | 2024-10-07 ✅[^devguide] | 2 years ✅[^devguide] | about 2026-10 ⚠️ unverified (analysis, ours: 2024-10-07 + 24 months); the guide already lists 3.13 as security ✅[^devguide] | 2029-10 ✅[^devguide] |
+| 3.12 | 2023-10-02 ✅[^devguide] | 18 months ✅[^devguide] | 3.12.10 on 2025-04-08, the "final regular bugfix release with binary installers" ✅[^pep693] (the rule gives 2023-10-02 + 18 months = 2025-04-02) | 2028-10 ✅[^devguide] |
+| 3.13 | 2024-10-07 ✅[^devguide] | 2 years ✅[^devguide] | 3.13.16 on 2026-10-01, the final regular bugfix release ✅[^pep719] (the rule gives 2024-10-07 + 24 months = 2026-10-07); the guide already lists 3.13 as security ✅[^devguide] | 2029-10 ✅[^devguide] |
 
 The full branch table, with release managers, is in `python/python-versions-and-support.md` (Catalog, table 1).
 
@@ -112,12 +112,14 @@ None of these features was run in this lab: 3.14 and 3.15 are not on this machin
 | "`python3 -VV` on Ubuntu tells me which upstream fixes I have" | The version number and the build date disagree on Ubuntu 24.04 (3.12.3, built 2026-07-15), so the distribution's own changelog is the record | ✅[^lab] for the output; ⚠️ unverified (analysis, ours) for the reading |
 
 ## Verification status
-- Verified: 61 claims (✅) · Unverified: 6 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 66 claims (✅) · Unverified: 4 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/python-versions-2026-12-04/` — `run.sh` and `wsl_vv.sh` with their raw outputs `out/win-3.12.7.txt`, `out/win-3.13.0.txt`, `out/wsl-3.12.3.txt`; Windows 11 Pro 10.0.26300 x64 and WSL Ubuntu-24.04, 2026-12-04 01:22 local time; `-I -VV` only. Rank 1 (primary measurement). Backs: Summary, §4.1, §6. [^lab]
 - [Status of Python versions](https://devguide.python.org/versions/) — Python Developer's Guide, living, retrieved 2026-12-04. Rank 1. Backs: the five phases, the branch table, the 18-month rule before 3.13, italic dates. [^devguide]
-- [PEP 602 – Annual Release Cycle for Python](https://peps.python.org/pep-0602/) — Python core developers, created 2019-06-04, status Active, retrieved 2026-12-04. Rank 1. Backs: October cadence, 17-month development timeline, 24 months of full support from 3.13, five-year life, source-only security releases. [^pep602]
+- [PEP 602 – Annual Release Cycle for Python](https://peps.python.org/pep-0602/) — Łukasz Langa, created 2019-06-04, status Active, retrieved 2026-12-04 (corrected on 2026-12-04: the author was given as "Python core developers"; the PEP names Łukasz Langa). Rank 1. Backs: October cadence, 17-month development timeline, 24 months of full support from 3.13, five-year life, source-only security releases. [^pep602]
+- [PEP 693 – Python 3.12 Release Schedule](https://peps.python.org/pep-0693/) — Thomas Wouters, created 2022-05-24, status Active, retrieved 2026-12-04. Rank 1. Backs: the last 3.12 bugfix release. [^pep693]
+- [PEP 719 – Python 3.13 Release Schedule](https://peps.python.org/pep-0719/) — Thomas Wouters, created 2023-05-26, status Active, retrieved 2026-12-04. Rank 1. Backs: the last 3.13 bugfix release. [^pep719]
 - [What's New In Python 3.12](https://docs.python.org/3/whatsnew/3.12.html) — Python Software Foundation, 2023, retrieved 2026-12-04. Rank 1. Backs: §4.2 3.12 highlights. [^wn312]
 - [What's New In Python 3.13](https://docs.python.org/3/whatsnew/3.13.html) — Python Software Foundation, 2024, retrieved 2026-12-04. Rank 1. Backs: §3.3 support rule, §4.2 3.13 highlights. [^wn313]
 - [What's new in Python 3.14](https://docs.python.org/3/whatsnew/3.14.html) — Python Software Foundation, 2025, retrieved 2026-12-04. Rank 1. Backs: §4.2 3.14 highlights. [^wn314]
