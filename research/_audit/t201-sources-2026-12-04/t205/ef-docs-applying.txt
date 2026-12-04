@@ -1,0 +1,29 @@
+Repository: https://github.com/dotnet/EntityFramework.Docs
+Ref: commit bb42937f803f6bf9293d0a7a1c24a5d4b7adf7cb (the last commit touching this file on main, 2026-08-11, from `gh api repos/dotnet/EntityFramework.Docs/commits?path=...&per_page=1`)
+File: entity-framework/core/managing-schemas/migrations/applying.md
+URL: https://github.com/dotnet/EntityFramework.Docs/blob/bb42937f803f6bf9293d0a7a1c24a5d4b7adf7cb/entity-framework/core/managing-schemas/migrations/applying.md (rendered: https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/applying)
+Date read: 2026-12-04 (from GitHub; learn.microsoft.com not fetched)
+Backs: which ways use the migration lock; what the lock protects against (several instances migrating concurrently); SQL scripts are outside it
+Lines quoted: 22-29, 433-444
+
+    22 | | Strategy | Recommended use | Review SQL before execution | Requires SDK and source at execution | Uses EF migration locking | Runs EF seeding delegates |
+    23 | | --- | --- | :---: | :---: | :---: | :---: |
+    24 | | [SQL script](#sql-scripts) | DBA-controlled or review-gated deployment | Yes | No | No | No |
+    25 | | [Migration bundle](#bundles) | Automated deployment | No | No | Yes | Yes |
+    26 | | [EF command-line tools](#command-line-tools) | Local development and testing | No | Yes | Yes | Yes |
+    27 | | [Runtime migration](#apply-migrations-at-runtime) | Applications that accept startup migration tradeoffs | No | No | Yes | Yes |
+    28 | 
+    29 | EF Core 9 and later use migration locking. Synchronous operations and tooling invoke `UseSeeding`; asynchronous operations invoke `UseAsyncSeeding`.
+
+   433 | ## Migration locking
+   434 | 
+   435 | Starting with EF Core 9, <xref:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.MigrateAsync*> and <xref:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.Migrate*> automatically acquire a database-wide lock before applying any migrations. This protects against database corruption that could result from multiple application instances running migrations concurrently, which is a common scenario when [applying migrations at runtime](#apply-migrations-at-runtime). The lock is held for the duration of the migration execution, including any [seeding code](xref:core/modeling/data-seeding#use-seeding-method), and is automatically released when the operation completes.
+   436 | 
+   437 | Migration locking applies when migrations are applied using any of the following methods:
+   438 | 
+   439 | * `dotnet ef database update` (.NET CLI)
+   440 | * `Update-Database` (Package Manager Console)
+   441 | * [Migration bundles](#bundles)
+   442 | * <xref:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.MigrateAsync*> and <xref:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.Migrate*> (runtime migration)
+   443 | 
+   444 | [SQL scripts](#sql-scripts) are not affected by migration locking, since they are applied outside of EF Core.

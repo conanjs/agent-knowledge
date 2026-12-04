@@ -1,0 +1,23 @@
+Repository: https://github.com/dotnet/docs
+Ref: commit f513795f04edb537bf69455627736ac5c6eb3d93 (main on 2026-12-03T22:22:49Z, the pin of the T-201 .NET excerpts)
+File: docs/framework/data/adonet/ole-db-odbc-and-oracle-connection-pooling.md (last changed by 50b1d401e2e6dda7a3bbf323a4003853ed2ee93c, 2025-07-30)
+URL: https://github.com/dotnet/docs/blob/f513795f04edb537bf69455627736ac5c6eb3d93/docs/framework/data/adonet/ole-db-odbc-and-oracle-connection-pooling.md (rendered: https://learn.microsoft.com/en-us/dotnet/framework/data/adonet/ole-db-odbc-and-oracle-connection-pooling)
+Date read: 2026-12-04 (from GitHub)
+Backs: OLE DB pools through OLE DB session pooling, ODBC through the ODBC Driver Manager, Oracle in the provider; close or dispose returns a connection to the pool
+Lines quoted: 11-13, 21, 25-27, 31-33, 47
+
+    11 | ## OleDb
+    12 | 
+    13 | The .NET Framework Data Provider for OLE DB automatically pools connections using OLE DB session pooling. Connection string arguments can be used to enable or disable OLE DB services including pooling. For example, the following connection string disables OLE DB session pooling and automatic transaction enlistment.
+
+    21 |  We recommend that you always close or dispose of a connection when you're finished using it in order to return the connection to the pool. Connections that aren't explicitly closed might not get returned to the pool. For example, a connection that has gone out of scope but that has not been explicitly closed will only be returned to the connection pool if the maximum pool size is reached and the connection is still valid.
+
+    25 | ## ODBC
+    26 | 
+    27 |  Connection pooling for the .NET Framework Data Provider for ODBC is managed by the ODBC Driver Manager that's used for the connection, and is not affected by the .NET Framework Data Provider for ODBC.
+
+    31 | ## OracleClient
+    32 | 
+    33 |  The .NET Framework Data Provider for Oracle provides connection pooling automatically for your ADO.NET client application. You can also supply several connection string modifiers to control connection pooling behavior (see "Controlling Connection Pooling with Connection String Keywords," later in this article).
+
+    47 |  If the maximum pool size has been reached and no usable connection is available, the request is queued. The connection pooler satisfies these requests by reallocating connections as they are released back into the pool. Connections are released back into the pool when they are closed or disposed.

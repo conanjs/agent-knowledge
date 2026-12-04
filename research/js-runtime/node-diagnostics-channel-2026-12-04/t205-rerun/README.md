@@ -31,7 +31,7 @@
 ./run-heap.sh r2 64 96 112 120 122 124 126 128   # a second run of each limit up to 128
 ./run-cp.sh                         # first version: the Windows half failed (below); out/cp-linux.txt kept
 ./run-cp.sh win                     # the Windows half again, from a copy of cases/ outside the repo
-./rm-containers.sh                  # after the outputs are committed
+./rm-containers.sh                  # after the outputs were committed (commit 2eab94b); it removed the 19 t205-h* containers
 ```
 
 ## Results
@@ -43,9 +43,9 @@ One row per heap limit; every value is from `out/<case>.*` (`<case>` = `h<MiB>-<
 | `--max-old-space-size` | Runs | `docker run` exit | `OOMKilled ExitCode` | Node.js output | Reports | V8 limit (bytes) |
 |---|---|---|---|---|---|---|
 | 64 | r1, r2 | 139 (`h064-r1.run.txt:29`, `h064-r2.run.txt:29`) | `false 139` (each `.inspect-oomkilled-exitcode.txt:1`) | `FATAL ERROR: Reached heap limit …` (`.run.txt:8`), `Writing Node.js report …` (`:10`) | 1 each (`.reports.txt:1`) | 70254592 (`.reports.txt:7`) |
-| 96 | r1, r2 | 139 (`h096-r1.run.txt:24`, `h096-r2.run.txt:24`) | `false 139` | as above (`:8`, `:10`) | 1 each | 103809024 |
-| 112 | r1, r2 | 139 (`h112-r1.run.txt:25`, `h112-r2.run.txt:29`) | `false 139` | as above (r1 `:9`, `:11`; r2 `:8`, `:10`) | 1 each | 120586240 |
-| 120 | r1, r2 | 139 (`h120-r1.run.txt:29`, `h120-r2.run.txt:30`) | `false 139` | as above (r1 `:8`, `:10`; r2 `:9`, `:11`) | 1 each | 128974848 |
+| 96 | r1, r2 | 139 (`h096-r1.run.txt:24`, `h096-r2.run.txt:24`) | `false 139` | `FATAL ERROR: Ineffective mark-compacts near heap limit …` (`:8`), `Writing Node.js report …` (`:10`) | 1 each | 103809024 |
+| 112 | r1, r2 | 139 (`h112-r1.run.txt:25`, `h112-r2.run.txt:29`) | `false 139` | r1 `FATAL ERROR: Ineffective mark-compacts near heap limit …` (`:9`), r2 `FATAL ERROR: Reached heap limit …` (`:8`); `Writing Node.js report …` (r1 `:11`, r2 `:10`) | 1 each | 120586240 |
+| 120 | r1, r2 | 139 (`h120-r1.run.txt:29`, `h120-r2.run.txt:30`) | `false 139` | `FATAL ERROR: Reached heap limit …` (r1 `:8`, r2 `:9`), `Writing Node.js report …` (r1 `:10`, r2 `:11`) | 1 each | 128974848 |
 | 122 | r1, r2 | 137 (`h122-r1.run.txt:3`, `h122-r2.run.txt:3`) | `true 137` | none (`.docker-logs.txt:2`, `lines: 0`) | 0 (`.reports.txt:1`) | — |
 | 124 | r1, r2 | 137 (`.run.txt:3`) | `true 137` | none | 0 | — |
 | 126 | r1, r2 | 137 (`.run.txt:3`) | `true 137` | none | 0 | — |
@@ -54,7 +54,7 @@ One row per heap limit; every value is from `out/<case>.*` (`<case>` = `h<MiB>-<
 | 192 | r1 | 137 (`.run.txt:3`) | `true 137` | none | 0 | — |
 | 256 | r1 | 137 (`.run.txt:3`) | `true 137` | none | 0 | — |
 
-- Every report has `event` `Allocation failed - JavaScript heap out of memory`, `trigger` `OOMError` and `constrained_memory` `134217728` (`out/h*-r*.reports.txt:7`).
+- Both `FATAL ERROR` forms end in `Allocation failed - JavaScript heap out of memory` (5 runs `Reached heap limit`, 3 runs `Ineffective mark-compacts near heap limit`: both 96 MiB runs and 112 MiB r1). Every report has `event` `Allocation failed - JavaScript heap out of memory`, `trigger` `OOMError` and `constrained_memory` `134217728` (`out/h*-r*.reports.txt:7`).
 - Every container had `Memory` and `MemorySwap` 134217728, network `none`, `AutoRemove false` (`out/<case>.inspect-hostconfig.txt:1`).
 - So, for this script in this image: a report was written with heap limits up to 120 MiB, and none from 122 MiB up, in every run (2 of 2 at each limit from 64 to 128 MiB, 1 of 1 above). The step between 120 and 122 MiB is the edge measured for `oom.js` only; an application with more memory outside the V8 heap (buffers, native modules, threads) was not measured.
 - The exit code after a written report was 139 in every case, as in the original m04 run. The lab did not look into why the process ends with that code after `Node.js report completed`.

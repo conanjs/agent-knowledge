@@ -1,0 +1,15 @@
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26, 2026-10-20), the Node.js version of the lab
+File: doc/api/process.md
+URL: https://github.com/nodejs/node/blob/v24.22.1/doc/api/process.md
+Date read: 2026-12-04
+Backs: a fatal signal gives the exit code 128 plus the signal's number
+Lines quoted: 4614-4620
+
+  4614 | * `>128` **Signal Exits**: If Node.js receives a fatal signal such as
+  4615 |   `SIGKILL` or `SIGHUP`, then its exit code will be `128` plus the
+  4616 |   value of the signal code. This is a standard POSIX practice, since
+  4617 |   exit codes are defined to be 7-bit integers, and signal exits set
+  4618 |   the high-order bit, and then contain the value of the signal code.
+  4619 |   For example, signal `SIGABRT` has value `6`, so the expected exit
+  4620 |   code will be `128` + `6`, or `134`.

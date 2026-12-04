@@ -1,0 +1,76 @@
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26)
+Files: every lib/**/*.js at the tag: 376 paths from `gh api repos/nodejs/node/git/trees/v24.22.1?recursive=1` (not truncated), each fetched with curl from raw.githubusercontent.com; 376 fetched, 0 failed
+Date read: 2026-12-04
+Backs: the only channels whose name contains 'child_process' are created in lib/internal/child_process.js lines 68-69
+
+$ grep -rn "child_process" lib --include=*.js | grep -i "channel(\|tracingChannel("
+lib/internal/child_process.js:68:const childProcessChannel = dc.channel('child_process');
+lib/internal/child_process.js:69:const childProcessSpawn = dc.tracingChannel('child_process.spawn');
+
+$ grep -rnE "(dc|diagnostics_channel|diagnosticsChannel)\.(channel|tracingChannel)\(" lib --include=*.js   (every channel created through the module object, for context)
+lib/_http_client.js:102:const onClientRequestCreatedChannel = dc.channel('http.client.request.created');
+lib/_http_client.js:103:const onClientRequestStartChannel = dc.channel('http.client.request.start');
+lib/_http_client.js:104:const onClientRequestErrorChannel = dc.channel('http.client.request.error');
+lib/_http_client.js:105:const onClientResponseFinishChannel = dc.channel('http.client.response.finish');
+lib/_http_server.js:108:const onRequestStartChannel = dc.channel('http.server.request.start');
+lib/_http_server.js:109:const onResponseCreatedChannel = dc.channel('http.server.response.created');
+lib/_http_server.js:110:const onResponseFinishChannel = dc.channel('http.server.response.finish');
+lib/dgram.js:88:const udpSocketChannel = dc.channel('udp.socket');
+lib/internal/child_process.js:68:const childProcessChannel = dc.channel('child_process');
+lib/internal/child_process.js:69:const childProcessSpawn = dc.tracingChannel('child_process.spawn');
+lib/internal/http2/core.js:197:const onClientStreamCreatedChannel = dc.channel('http2.client.stream.created');
+lib/internal/http2/core.js:198:const onClientStreamStartChannel = dc.channel('http2.client.stream.start');
+lib/internal/http2/core.js:199:const onClientStreamErrorChannel = dc.channel('http2.client.stream.error');
+lib/internal/http2/core.js:200:const onClientStreamBodyChunkSentChannel = dc.channel('http2.client.stream.bodyChunkSent');
+lib/internal/http2/core.js:201:const onClientStreamBodySentChannel = dc.channel('http2.client.stream.bodySent');
+lib/internal/http2/core.js:202:const onClientStreamFinishChannel = dc.channel('http2.client.stream.finish');
+lib/internal/http2/core.js:203:const onClientStreamCloseChannel = dc.channel('http2.client.stream.close');
+lib/internal/http2/core.js:204:const onServerStreamCreatedChannel = dc.channel('http2.server.stream.created');
+lib/internal/http2/core.js:205:const onServerStreamStartChannel = dc.channel('http2.server.stream.start');
+lib/internal/http2/core.js:206:const onServerStreamErrorChannel = dc.channel('http2.server.stream.error');
+lib/internal/http2/core.js:207:const onServerStreamFinishChannel = dc.channel('http2.server.stream.finish');
+lib/internal/http2/core.js:208:const onServerStreamCloseChannel = dc.channel('http2.server.stream.close');
+lib/internal/locks.js:35:const lockRequestStartChannel = dc.channel('locks.request.start');
+lib/internal/locks.js:36:const lockRequestGrantChannel = dc.channel('locks.request.grant');
+lib/internal/locks.js:37:const lockRequestMissChannel = dc.channel('locks.request.miss');
+lib/internal/locks.js:38:const lockRequestEndChannel = dc.channel('locks.request.end');
+lib/internal/process/per_thread.js:58:const execveDiagnosticChannel = dc.channel('process.execve');
+lib/internal/process/pre_execution.js:627:    const channel = dc.channel(name);
+lib/internal/quic/diagnostics.js:10:const onEndpointListeningChannel = dc.channel('quic.endpoint.listen');
+lib/internal/quic/diagnostics.js:11:const onEndpointClosingChannel = dc.channel('quic.endpoint.closing');
+lib/internal/quic/diagnostics.js:12:const onEndpointClosedChannel = dc.channel('quic.endpoint.closed');
+lib/internal/quic/diagnostics.js:13:const onEndpointErrorChannel = dc.channel('quic.endpoint.error');
+lib/internal/quic/diagnostics.js:14:const onEndpointBusyChangeChannel = dc.channel('quic.endpoint.busy.change');
+lib/internal/quic/diagnostics.js:15:const onEndpointClientSessionChannel = dc.channel('quic.session.created.client');
+lib/internal/quic/diagnostics.js:16:const onEndpointServerSessionChannel = dc.channel('quic.session.created.server');
+lib/internal/quic/diagnostics.js:17:const onSessionApplicationChannel = dc.channel('quic.session.application');
+lib/internal/quic/diagnostics.js:18:const onSessionOpenStreamChannel = dc.channel('quic.session.open.stream');
+lib/internal/quic/diagnostics.js:19:const onSessionReceivedStreamChannel = dc.channel('quic.session.received.stream');
+lib/internal/quic/diagnostics.js:20:const onSessionSendDatagramChannel = dc.channel('quic.session.send.datagram');
+lib/internal/quic/diagnostics.js:21:const onSessionUpdateKeyChannel = dc.channel('quic.session.update.key');
+lib/internal/quic/diagnostics.js:22:const onSessionClosingChannel = dc.channel('quic.session.closing');
+lib/internal/quic/diagnostics.js:23:const onSessionClosedChannel = dc.channel('quic.session.closed');
+lib/internal/quic/diagnostics.js:24:const onSessionReceiveDatagramChannel = dc.channel('quic.session.receive.datagram');
+lib/internal/quic/diagnostics.js:25:const onSessionReceiveDatagramStatusChannel = dc.channel('quic.session.receive.datagram.status');
+lib/internal/quic/diagnostics.js:26:const onSessionPathValidationChannel = dc.channel('quic.session.path.validation');
+lib/internal/quic/diagnostics.js:27:const onSessionNewTokenChannel = dc.channel('quic.session.new.token');
+lib/internal/quic/diagnostics.js:28:const onSessionTicketChannel = dc.channel('quic.session.ticket');
+lib/internal/quic/diagnostics.js:29:const onSessionVersionNegotiationChannel = dc.channel('quic.session.version.negotiation');
+lib/internal/quic/diagnostics.js:30:const onSessionOriginChannel = dc.channel('quic.session.receive.origin');
+lib/internal/quic/diagnostics.js:31:const onSessionHandshakeChannel = dc.channel('quic.session.handshake');
+lib/internal/quic/diagnostics.js:32:const onSessionGoawayChannel = dc.channel('quic.session.goaway');
+lib/internal/quic/diagnostics.js:33:const onSessionEarlyRejectedChannel = dc.channel('quic.session.early.rejected');
+lib/internal/quic/diagnostics.js:34:const onStreamClosedChannel = dc.channel('quic.stream.closed');
+lib/internal/quic/diagnostics.js:35:const onStreamHeadersChannel = dc.channel('quic.stream.headers');
+lib/internal/quic/diagnostics.js:36:const onStreamTrailersChannel = dc.channel('quic.stream.trailers');
+lib/internal/quic/diagnostics.js:37:const onStreamInfoChannel = dc.channel('quic.stream.info');
+lib/internal/quic/diagnostics.js:38:const onStreamResetChannel = dc.channel('quic.stream.reset');
+lib/internal/quic/diagnostics.js:39:const onStreamBlockedChannel = dc.channel('quic.stream.blocked');
+lib/internal/quic/diagnostics.js:40:const onSessionErrorChannel = dc.channel('quic.session.error');
+lib/internal/quic/diagnostics.js:41:const onEndpointConnectChannel = dc.channel('quic.endpoint.connect');
+lib/internal/quic/diagnostics.js:9:const onEndpointCreatedChannel = dc.channel('quic.endpoint.created');
+lib/internal/worker.js:105:const workerThreadsChannel = dc.channel('worker_threads');
+lib/net.js:173:const netClientSocketChannel = dc.channel('net.client.socket');
+lib/net.js:174:const netServerSocketChannel = dc.channel('net.server.socket');
+lib/net.js:175:const netServerListen = dc.tracingChannel('net.server.listen');
