@@ -1,0 +1,114 @@
+Source: rust-lang/rust, library/alloc/src/boxed.rs at tag 1.100.1 (tag object cb66036c, commit 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf, the commit rustc -vV reports for rustc 1.100.1)
+URL: https://github.com/rust-lang/rust/blob/1.100.1/library/alloc/src/boxed.rs
+Read: 2026-12-04 with: gh api -H 'Accept: application/vnd.github.raw' 'repos/rust-lang/rust/contents/library/alloc/src/boxed.rs?ref=1.100.1' (2632 lines, 98542 bytes)
+Licence: MIT OR Apache-2.0. Lines are numbered as in the fetched file.
+Backs: Box::new (and so Box::pin, which is Box::new(x).into()) does not allocate for a zero-sized T.
+--- lines 54-66
+54: //! # Memory layout
+55: //!
+56: //! For non-zero-sized values, a [`Box<T, A>`] will use its allocator of type `A` for its allocation.
+57: //! It is valid to convert both ways between a `Box` and a raw pointer allocated with `A`, so long as:
+58: //! - the size of the pointee, as reported by [`size_of_val`], is non-zero,
+59: //! - the [`Layout::for_value`] of the pointee [*fits*](Allocator#memory-fitting) the memory block, and
+60: //! - the pointee is a valid instance of `T` (for the given metadata of the pointer).
+61: //!
+62: //! For zero-sized values, a [`Box<T, A>`] may use any sufficiently aligned non-null pointer.
+63: //! While it is sound to convert a zero-sized allocation from `A` into a `Box`, as
+64: //! long as it is backed by a valid value of `T`, doing so may lead to memory leaks, as
+65: //! the destructor of [`Box`] will not call [`deallocate`](Allocator::deallocate)
+66: //! on zero-sized values. It is recommended to use [`ptr::dangling`] instead.
+--- lines 248-262
+248: /// Monomorphic function for allocating an uninit `Box`.
+249: #[inline]
+250: // The is a separate function to avoid doing it in every generic version, but it
+251: // looks small to the mir inliner (particularly in panic=abort) so leave it to
+252: // the backend to decide whether pulling it in everywhere is worth doing.
+253: #[rustc_no_mir_inline]
+254: #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
+255: #[cfg(not(no_global_oom_handling))]
+256: #[rustc_const_unstable(feature = "const_heap", issue = "79597")]
+257: const fn box_new_uninit(layout: Layout) -> *mut u8 {
+258:     match Global.allocate(layout) {
+259:         Ok(ptr) => ptr.as_mut_ptr(),
+260:         Err(_) => handle_alloc_error(layout),
+261:     }
+262: }
+--- lines 281-307
+281: impl<T> Box<T> {
+282:     /// Allocates memory on the heap and then places `x` into it.
+283:     ///
+284:     /// This doesn't actually allocate if `T` is zero-sized.
+285:     /// See the [memory layout] section for more details.
+286:     ///
+287:     /// # Examples
+288:     ///
+289:     /// ```
+290:     /// let five = Box::new(5);
+291:     /// ```
+292:     ///
+293:     /// [memory layout]: self#memory-layout
+294:     #[cfg(not(no_global_oom_handling))]
+295:     #[inline(always)]
+296:     #[stable(feature = "rust1", since = "1.0.0")]
+297:     #[must_use]
+298:     #[rustc_diagnostic_item = "box_new"]
+299:     #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
+300:     pub fn new(x: T) -> Self {
+301:         // This is `Box::new_uninit` but inlined to avoid build time regressions.
+302:         let ptr = box_new_uninit(<T as SizedTypeProperties>::LAYOUT) as *mut T;
+303:         // Nothing below can panic so we do not have to worry about deallocating `ptr`.
+304:         // SAFETY: we just allocated the box to store `x`.
+305:         unsafe { core::intrinsics::write_via_move(ptr, x) };
+306:         // SAFETY: we just initialized the memory `ptr` points to.
+307:         unsafe { mem::transmute(ptr) }
+--- lines 360-374
+360: 
+361:     /// Constructs a new `Pin<Box<T>>`. If `T` does not implement [`Unpin`], then
+362:     /// `x` will be pinned in memory and unable to be moved.
+363:     ///
+364:     /// Constructing and pinning of the `Box` can also be done in two steps: `Box::pin(x)`
+365:     /// does the same as <code>[Box::into_pin]\([Box::new]\(x))</code>. Consider using
+366:     /// [`into_pin`](Box::into_pin) if you already have a `Box<T>`, or if you want to
+367:     /// construct a (pinned) `Box` in a different way than with [`Box::new`].
+368:     #[cfg(not(no_global_oom_handling))]
+369:     #[stable(feature = "pin", since = "1.33.0")]
+370:     #[must_use]
+371:     #[inline(always)]
+372:     pub fn pin(x: T) -> Pin<Box<T>> {
+373:         Box::new(x).into()
+374:     }
+
+Source: rust-lang/rust, library/alloc/src/alloc.rs at tag 1.100.1 (same commit)
+URL: https://github.com/rust-lang/rust/blob/1.100.1/library/alloc/src/alloc.rs
+Read: 2026-12-04 with gh api, ref=1.100.1 (729 lines)
+Backs: Global's run-time allocate path returns a dangling pointer for size 0 and calls the allocator (alloc) only for a non-zero size.
+--- lines 328-340
+328:     #[inline]
+329:     #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
+330:     fn alloc_impl_runtime(layout: Layout, zeroed: bool) -> Result<NonNull<[u8]>, AllocError> {
+331:         match layout.size() {
+332:             0 => Ok(layout.dangling_ptr().cast_slice(0)),
+333:             // SAFETY: `layout` is non-zero in size,
+334:             size => unsafe {
+335:                 let raw_ptr = if zeroed { alloc_zeroed(layout) } else { alloc(layout) };
+336:                 let ptr = NonNull::new(raw_ptr).ok_or(AllocError)?;
+337:                 Ok(ptr.cast_slice(size))
+338:             },
+339:         }
+340:     }
+--- lines 454-462
+454:     #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
+455:     #[rustc_const_unstable(feature = "const_heap", issue = "79597")]
+456:     const fn alloc_impl(&self, layout: Layout, zeroed: bool) -> Result<NonNull<[u8]>, AllocError> {
+457:         core::intrinsics::const_eval_select(
+458:             (layout, zeroed),
+459:             Global::alloc_impl_const,
+460:             Global::alloc_impl_runtime,
+461:         )
+462:     }
+--- lines 572-576
+572:     #[inline]
+573:     #[cfg_attr(miri, track_caller)] // even without panics, this helps for Miri backtraces
+574:     fn allocate(&self, layout: Layout) -> Result<NonNull<[u8]>, AllocError> {
+575:         self.alloc_impl(layout, false)
+576:     }

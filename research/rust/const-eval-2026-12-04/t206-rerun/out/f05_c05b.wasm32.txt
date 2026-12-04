@@ -1,0 +1,13 @@
+$ rustc --edition 2024 --crate-type lib --target wasm32-unknown-unknown -L build/wasm32-core ../src/c05b_wasm_lib.rs -o build/f05.rlib
+warning: visibility qualifiers have no effect on `const _` declarations
+ --> ../src/c05b_wasm_lib.rs:4:1
+  |
+4 | pub const _: () = assert!(usize::BITS == 32);
+  | ^^^ help: remove the qualifier
+  |
+  = note: `const _` does not declare a name, so there is nothing for the qualifier to apply to
+  = note: `#[warn(unused_visibilities)]` (part of `#[warn(unused)]`) on by default
+
+warning: 1 warning emitted
+
+[exit code: 0]

@@ -1,0 +1,34 @@
+$ env RUSTC_BOOTSTRAP=1 rustc --edition 2024 -Zunpretty=hir ../src/c17_for_in_const_fn.rs
+extern crate std;
+#[attr = PreludeImport]
+use std::prelude::rust_2024::*;
+// Expected: compile error, a `for` loop calls IntoIterator/Iterator methods, which are not const.
+const fn sum(n: u32)
+    ->
+        u32 {
+    let mut total = 0;
+    {
+        let _t =
+            match into_iter(Range { start: 0, end: n }) {
+                mut iter =>
+                    loop {
+                        match next(&mut iter) {
+                            None {} => break,
+                            Some {  0: i } => { total += i; }
+                        }
+                    },
+            };
+        _t
+    };
+    total
+}
+fn main() {
+    {
+        ::std::io::_print({
+                super let args = (&sum(4),);
+                super let args = [format_argument::new_display(args.0)];
+                unsafe { format_arguments::new(b"\xc0\x01\n\x00", &args) }
+            });
+    };
+}
+[exit code: 0]

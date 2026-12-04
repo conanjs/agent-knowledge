@@ -1,0 +1,137 @@
+Source: rust-lang/rust at tag 1.100.1 (commit 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf), the const checker in compiler/rustc_const_eval/src/
+URLs: https://github.com/rust-lang/rust/blob/1.100.1/compiler/rustc_const_eval/src/check_consts/check.rs
+      https://github.com/rust-lang/rust/blob/1.100.1/compiler/rustc_const_eval/src/check_consts/ops.rs
+      https://github.com/rust-lang/rust/blob/1.100.1/compiler/rustc_const_eval/src/diagnostics.rs
+Read: 2026-12-04 with gh api -H 'Accept: application/vnd.github.raw' ..?ref=1.100.1 (check.rs 975 lines, ops.rs 721 lines, diagnostics.rs 504 lines)
+Licence: MIT OR Apache-2.0. Lines are numbered as in each fetched file.
+Backs: a call to a trait method that is not const in a const fn is the FnCallNonConst error; when the call comes from a for-loop desugaring (into_iter or next), that error is worded 'cannot use for loop on <ty> in <kind>s', E0015, with the note 'calls in <kind>s are limited to constant functions, tuple structs and tuple variants'.
+=== check.rs
+--- lines 755-786
+755: 
+756:                 // Attempting to call a trait method?
+757:                 if let Some(trait_did) = tcx.trait_of_assoc(callee) {
+758:                     // We can't determine the actual callee (the underlying impl of the trait) here, so we have
+759:                     // to do different checks than usual.
+760: 
+761:                     trace!("attempting to call a trait method");
+762:                     let is_const =
+763:                         matches!(tcx.constness(callee), hir::Constness::Const { always: false });
+764: 
+765:                     // Only consider a trait to be const if the const conditions hold.
+766:                     // Otherwise, it's really misleading to call something "conditionally"
+767:                     // const when it's very obviously not conditionally const.
+768:                     if is_const && has_const_conditions == Some(ConstConditionsHold::Yes) {
+769:                         // Trait calls are always conditionally-const.
+770:                         self.check_op(ops::ConditionallyConstCall {
+771:                             callee,
+772:                             args: fn_args,
+773:                             span: *fn_span,
+774:                             call_source,
+775:                         });
+776:                         self.check_callee_stability(trait_did);
+777:                     } else {
+778:                         // Not even a const trait.
+779:                         self.check_op(ops::FnCallNonConst {
+780:                             callee,
+781:                             args: fn_args,
+782:                             span: *fn_span,
+783:                             call_source,
+784:                         });
+785:                     }
+786:                     // That's all we can check here.
+--- lines 893-902
+893:                 if !tcx.is_const_fn(callee) {
+894:                     self.check_op(ops::FnCallNonConst {
+895:                         callee,
+896:                         args: fn_args,
+897:                         span: *fn_span,
+898:                         call_source,
+899:                     });
+900:                     // If we allowed this, we're in miri-unleashed mode, so we might
+901:                     // as well skip the remaining checks.
+902:                     return;
+=== ops.rs
+--- lines 139-160
+139: /// A function call where the callee is not marked as `const`.
+140: #[derive(Debug, Clone, Copy)]
+141: pub(crate) struct FnCallNonConst<'tcx> {
+142:     pub callee: DefId,
+143:     pub args: GenericArgsRef<'tcx>,
+144:     pub span: Span,
+145:     pub call_source: CallSource,
+146: }
+147: 
+148: impl<'tcx> NonConstOp<'tcx> for FnCallNonConst<'tcx> {
+149:     fn build_error(&self, ccx: &ConstCx<'_, 'tcx>, _: Span) -> Diag<'tcx> {
+150:         let tcx = ccx.tcx;
+151:         let caller = ccx.def_id();
+152: 
+153:         let mut err = build_error_for_const_call(
+154:             ccx,
+155:             self.callee,
+156:             self.args,
+157:             self.span,
+158:             self.call_source,
+159:             "non",
+160:             |err, self_ty, trait_id| {
+--- lines 214-254
+214: /// Build an error message reporting that a function call is not const (or only
+215: /// conditionally const). In case that this call is desugared (like an operator
+216: /// or sugar from something like a `for` loop), try to build a better error message
+217: /// that doesn't call it a method.
+218: fn build_error_for_const_call<'tcx>(
+219:     ccx: &ConstCx<'_, 'tcx>,
+220:     callee: DefId,
+221:     args: ty::GenericArgsRef<'tcx>,
+222:     span: Span,
+223:     call_source: CallSource,
+224:     non_or_conditionally: &'static str,
+225:     note_trait_if_possible: impl FnOnce(&mut Diag<'tcx>, Ty<'tcx>, DefId),
+226: ) -> Diag<'tcx> {
+227:     let tcx = ccx.tcx;
+228: 
+229:     let call_kind =
+230:         call_kind(tcx, ccx.typing_env, callee, args, span, call_source.from_hir_call(), None);
+231: 
+232:     debug!(?call_kind);
+233: 
+234:     let mut err = match call_kind {
+235:         CallKind::Normal { desugaring: Some((kind, self_ty)), .. } => {
+236:             macro_rules! error {
+237:                 ($err:ident) => {
+238:                     tcx.dcx().create_err(diagnostics::$err {
+239:                         span,
+240:                         ty: self_ty,
+241:                         kind: ccx.const_kind(),
+242:                         non_or_conditionally,
+243:                     })
+244:                 };
+245:             }
+246: 
+247:             // Don't point at the trait if this is a desugaring...
+248:             // FIXME(const_trait_impl): we could perhaps do this for `Iterator`.
+249:             match kind {
+250:                 CallDesugaringKind::ForLoopIntoIter
+251:                 | CallDesugaringKind::ForLoopIntoAsyncIter
+252:                 | CallDesugaringKind::ForLoopNext => {
+253:                     error!(NonConstForLoopIntoIter)
+254:                 }
+--- lines 439-445
+439: 
+440:     err.note(format!(
+441:         "calls in {}s are limited to constant functions, tuple structs and tuple variants",
+442:         ccx.const_kind(),
+443:     ));
+444: 
+445:     err
+=== diagnostics.rs
+--- lines 366-374
+366: #[derive(Diagnostic)]
+367: #[diag(r#"cannot use `for` loop on `{$ty}` in {$kind}s"#, code = E0015)]
+368: pub(crate) struct NonConstForLoopIntoIter<'tcx> {
+369:     #[primary_span]
+370:     pub span: Span,
+371:     pub ty: Ty<'tcx>,
+372:     pub kind: ConstContext,
+373:     pub non_or_conditionally: &'static str,
+374: }

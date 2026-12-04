@@ -1,0 +1,110 @@
+Source: rust-lang/rust, the changes from tag 1.100.0 to tag 1.100.1
+URL: https://github.com/rust-lang/rust/compare/1.100.0...1.100.1
+Read: 2026-12-04 with: gh api repos/rust-lang/rust/compare/1.100.0...1.100.1 (the GitHub compare API; JSON, the parts below extracted with --jq)
+Licence: MIT OR Apache-2.0 (source and tests of rust-lang/rust).
+Backs: rustc 1.100.0 shipped an unstable const impl of Iterator for Range, which 1.100.1 reverted; the for-loop-in-const error changed from E0658 (feature gate) in 1.100.0 to E0015 in 1.100.1. Also: library/core differs between the two tags only in the four iter files and two slice files listed.
+
+=== commits (sha, first line of message)
+c9b6cad9165ad56cce958702d7e8fd15fa61e1a5 Add regression test for delegated Iterator impl
+2b9f2b6b9dc9d555a174d9a94e3329706666f598 Revert "implement const Iterator for Range"
+51ca5339c6fb3ce767ec1ef55b03ab714c58927c Workaround for aarch64-msvc
+7163827382b11d6cac87641357327b5cd7926999 Pin MSVC for all targets
+3dd2648f3ff094fc60459d16b5de2cc9282481d8 Rename msvc workaround script
+e1a37da1bd5a51cfe0df55ac3e891497b2473788 Use windows-2022 image
+e5278ab0ea832a942f8a9066f1f22759fe2bd26c sync RELEASES.md from main
+7213893eeb0a5cddafacca8e2fb5840cb79305cc 1.100.1 release
+20ddd01716a87c0fcf06ae4752d85a4abc15bcdf Auto merge of #166527 - JonathanBrouwer:stable-next, r=cuviper
+
+=== changed files (status, name)
+modified .github/workflows/ci.yml
+modified RELEASES.md
+modified library/core/src/iter/range.rs
+modified library/core/src/iter/traits/double_ended.rs
+modified library/core/src/iter/traits/iterator.rs
+modified library/core/src/iter/traits/marker.rs
+modified library/core/src/slice/cmp.rs
+modified library/core/src/slice/mod.rs
+modified src/ci/github-actions/jobs.yml
+added src/ci/scripts/pin-msvc.ps1
+modified src/version
+modified tests/codegen-llvm/array-cmp.rs
+modified tests/ui/consts/const-for-feature-gate.rs
+modified tests/ui/consts/const-for-feature-gate.stderr
+added tests/ui/consts/const-for.rs
+added tests/ui/consts/const-for.stderr
+modified tests/ui/consts/control-flow/loop.rs
+added tests/ui/consts/control-flow/loop.stderr
+added tests/ui/iterators/delegated.rs
+modified tests/ui/typeck/typeck_type_placeholder_item.rs
+modified tests/ui/typeck/typeck_type_placeholder_item.stderr
+
+=== patch of RELEASES.md, first hunk only (lines 1-13 of the new file)
+@@ -1,3 +1,13 @@
++Version 1.100.1 (2026-11-27)
++==========================
++
++<a id="1.100.1"></a>
++
++- [library: fix regression where some types were not inferred as having `Iterator` impls](https://github.com/rust-lang/rust/issues/166229)
++  - This backports a change to the unstable `const` version of `Iterator`, which
++    unintentionally caused existing code to not be seen as implementing `Iterator`
++    when a valid implementation was present.
++
+ Version 1.100.0 (2026-11-12)
+ ==========================
+ 
+
+=== patch of tests/ui/consts/const-for-feature-gate.stderr (the expected compiler output, before and after)
+@@ -1,48 +1,20 @@
+-error[E0658]: cannot use `for` loop on `std::ops::Range<i32>` in constants
++error[E0015]: cannot use `for` loop on `std::ops::Range<i32>` in constants
+   --> $DIR/const-for-feature-gate.rs:4:14
+    |
+ LL |     for _ in 0..5 {}
+    |              ^^^^
+    |
+    = note: calls in constants are limited to constant functions, tuple structs and tuple variants
+-   = note: see issue #143874 <https://github.com/rust-lang/rust/issues/143874> for more information
+-   = help: add `#![feature(const_trait_impl)]` to the crate attributes to enable
+-   = note: this compiler was built on YYYY-MM-DD; consider upgrading it if it is out of date
+ 
+-error: `IntoIterator` is not yet stable as a const trait
+-  --> $DIR/const-for-feature-gate.rs:4:14
+-   |
+-LL |     for _ in 0..5 {}
+-   |              ^^^^
+-   |
+-help: add `#![feature(const_iter)]` to the crate attributes to enable
+-   |
+-LL + #![feature(const_iter)]
+-   |
+-
+-error[E0658]: cannot use `for` loop on `std::ops::Range<i32>` in constants
++error[E0015]: cannot use `for` loop on `std::ops::Range<i32>` in constants
+   --> $DIR/const-for-feature-gate.rs:4:14
+    |
+ LL |     for _ in 0..5 {}
+    |              ^^^^
+    |
+    = note: calls in constants are limited to constant functions, tuple structs and tuple variants
+-   = note: see issue #143874 <https://github.com/rust-lang/rust/issues/143874> for more information
+-   = help: add `#![feature(const_trait_impl)]` to the crate attributes to enable
+-   = note: this compiler was built on YYYY-MM-DD; consider upgrading it if it is out of date
+    = note: duplicate diagnostic emitted due to `-Z deduplicate-diagnostics=no`
+ 
+-error: `Iterator` is not yet stable as a const trait
+-  --> $DIR/const-for-feature-gate.rs:4:14
+-   |
+-LL |     for _ in 0..5 {}
+-   |              ^^^^
+-   |
+-help: add `#![feature(const_iter)]` to the crate attributes to enable
+-   |
+-LL + #![feature(const_iter)]
+-   |
+-
+-error: aborting due to 4 previous errors
++error: aborting due to 2 previous errors
+ 
+-For more information about this error, try `rustc --explain E0658`.
++For more information about this error, try `rustc --explain E0015`.
