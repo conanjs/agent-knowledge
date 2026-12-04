@@ -4,7 +4,7 @@ type: how-to
 topic: java
 status: verified
 applies-to: ["Eclipse Temurin 21.0.13.1+2 and 25.0.5.1+2: Windows x64 zips on Windows 11 x64 native (Smart App Control off), and eclipse-temurin:21 and :25 images pinned by digest on Docker Desktop 29.9.2 (linux/amd64, cgroup v2)", "pgJDBC 42.7.8, PostgreSQL 18.7", "JDK 25 Migration Guide, JDK 22 to 25 release notes and JEPs; the JDK 27 rename in JEP 483 noted"]
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 last-verified: 2026-12-03
 derived-from: [java/upgrading-21-to-25.md]
 tags: [jdk-25, upgrade, migration, checklist, lts, jdeprscan, jdeps, aot-cache, cds, jlink, annotation-processing]
@@ -114,7 +114,7 @@ tags: [jdk-25, upgrade, migration, checklist, lts, jdeprscan, jdeps, aot-cache, 
 | Code that an annotation processor generates is missing after the build switch, with no error | Since JDK 23, `javac` does not run processors found only on the class path ✅[^win25][^rn23] | `-proc:full` or a processor path (step 7) |
 | On 21.0.13.1: `java.time.zone.ZoneRulesException: Unknown time-zone ID: America/Honolulu`, exit 1 | `-Dsun.timezone.ids.oldmapping=true` with `HST` ✅[^win21][^lin21][^tz21] | Remove the property; JDK 25 ignores it ✅[^win25][^rn24] |
 | `jstat -gc` shows Eden usage `0.0` with the Serial or Parallel collector | Since JDK 25 those PerfData counters update only after a collection ✅[^rn25] | Read the values from JFR or JMX ✅[^rn25] |
-| `-Djdk.tracePinnedThreads` prints nothing | JEP 491 removed the property; `synchronized` no longer pins, and the lab recorded zero `jdk.VirtualThreadPinned` events on 25 ✅[^win25][^jep491] | Remove the property; JEP 491 names the cases that still pin: blocking while a class is loaded or initialized, and native frames on the stack ✅[^jep491] |
+| `-Djdk.tracePinnedThreads` prints nothing | JEP 491 removed the property; `synchronized` no longer pins, and the lab recorded zero `jdk.VirtualThreadPinned` events on 25 ✅[^win25][^jep491] | Remove the property; JEP 491 names the cases that still pin: blocking while a class is loaded or initialized, and native frames on the stack ✅[^jep491]. To see those on 25, record JFR and read `jdk.VirtualThreadPinned`: a class-initializer case gave one event with `pinnedReason = "VM call to Pinning$SlowInit.<clinit> on stack"` ✅[^pinlab] |
 
 ## Rollback
 Going back to JDK 21 after a partial move:
@@ -130,7 +130,7 @@ Going back to JDK 21 after a partial move:
 - Rebuild CDS archives and AOT caches in the image build, with the JDK and the class path that the service runs with. [rule-candidate]
 
 ## Verification status
-- Verified: 61 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 62 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - [Removed APIs](https://docs.oracle.com/en/java/javase/25/migrate/removed-apis.html) — Oracle, JDK 25 Migration Guide. Backs: Troubleshooting, `Thread.countStackFrames` removed in 22; `Thread.suspend`/`resume` and `ThreadGroup.stop`/`resume`/`suspend` removed in 23. [^mig-removed]
@@ -148,6 +148,7 @@ Going back to JDK 21 after a partial move:
 - [JEP 514: Ahead-of-Time Command-Line Ergonomics](https://openjdk.org/jeps/514) — OpenJDK, JDK 25. Backs: Step 6, one-step `-XX:AOTCacheOutput` and the child JVM's heap. [^jep514]
 - [TimeZone.java at jdk-25+36](https://raw.githubusercontent.com/openjdk/jdk/jdk-25%2B36/src/java.base/share/classes/java/util/TimeZone.java) — OpenJDK, JDK 25 GA source. Backs: Step 4, the three-letter warning on every call. [^tz25]
 - [TimeZone.java at jdk-21+35](https://raw.githubusercontent.com/openjdk/jdk/jdk-21%2B35/src/java.base/share/classes/java/util/TimeZone.java) — OpenJDK, JDK 21 GA source. Backs: Troubleshooting, the old mapping of `HST` to `America/Honolulu`. [^tz21]
+- [Pinning detection lab](../../research/java/vthread-pinning-2026-12-04/README.md), 2026-12-04 — `eclipse-temurin:25-jdk@sha256:eb239215d8ac266fa3bee3a79b24274dcfb53ce7e762d24d2147685435b1aaec` (Temurin 25.0.5.1+2), Docker Desktop 29.9.2 linux/amd64: a virtual thread blocked 200 ms inside a class initializer; `jfr print --events jdk.VirtualThreadPinned` showed one event with that `pinnedReason` (`out/jdk25-jfr-clinit.txt` lines 11 and 17). Backs: Troubleshooting, the JFR route on 25. [^pinlab]
 - [UpgradeLab.java and the runners](../../research/java/upgrade-21-to-25/run.sh) — `research/java/upgrade-21-to-25/`: `UpgradeLab.java`, `run.sh` (one file per check, each command echoed as `$ …` with its output and `exit=<code>`), `container.sh`, `cross.sh`, `container-cross.sh`, `fixtures-jdbc.sh`, `fixtures-jdbc-native.ps1`; outputs under `out/`; 2026-12-03. Backs: Verify, re-running the lab. [^lab]
 - [out/win-21/](../../research/java/upgrade-21-to-25/out/win-21/00-env.txt) — Windows 11 x64 native (Smart App Control off), Temurin 21.0.13.1+2 Windows x64 zip, `run.sh` under Git Bash (Git for Windows 2.56.0), 2026-12-03 03:13–03:16 UTC. Backs: every JDK 21 result on Windows. [^win21]
 - [out/win-25/](../../research/java/upgrade-21-to-25/out/win-25/00-env.txt) — the same machine and script, Temurin 25.0.5.1+2 Windows x64 zip, 03:16–03:18 UTC. Backs: every JDK 25 result on Windows. [^win25]

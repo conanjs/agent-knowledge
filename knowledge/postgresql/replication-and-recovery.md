@@ -2,11 +2,11 @@
 schema: deep-dive/v1
 topic: postgresql
 status: verified
-applies-to: ["PostgreSQL 18 and named PostgreSQL 19 differences", "Physical and logical labs: 18.3 and 19.0"]
-last-updated: 2026-12-03
+applies-to: ["PostgreSQL 18 and named PostgreSQL 19 differences", "Physical and logical labs: 18.3 and 19.0", "Replica identity: 18.7 and 17.12 (2026-12-04)"]
+last-updated: 2026-12-04
 last-verified: 2026-12-01
 synthesized-into:
-  - { path: postgresql/field-map.md, on: 2026-12-03 }
+  - { path: postgresql/field-map.md, on: 2026-12-04 }
 tags: [wal, replication, cdc, durability, backup, restore, pitr, failover]
 ---
 
@@ -46,11 +46,36 @@ If `synchronous_standby_names` is empty, all four modes **other than `off`** giv
 | Mechanism | Unit and path | Fits | Boundary |
 |---|---|---|---|
 | Physical streaming | A cluster-level base backup + physical WAL, replayed by the standby | A standby and read load; primary and standby must have the same major version and the same hardware architecture | Cannot pick one table; an accidental delete is replayed too. Read queries on the standby can be cancelled, or the session terminated, when replay conflicts with them (§1). Avoid two primaries that both accept writes after a failover: fence off the old write path before switching the traffic. ✅[^standby][^hot][^fail] |
-| Logical publication/subscription | The publisher publishes changes; by default the subscriber copies the initial data, then applies the changes to the published tables | Moving part of the data, including between compatible major versions | `UPDATE`/`DELETE` need a *replica identity* to find the right row at the target, usually the primary key. If the source uses an identity other than `FULL`, the target also needs a matching identity on the same or fewer columns. `FULL` can cost more. DDL is not carried over; a constraint or schema error can stop the apply. ✅[^pub][^sub][^restr][^conf] |
+| Logical publication/subscription | The publisher publishes changes; by default the subscriber copies the initial data, then applies the changes to the published tables | Moving part of the data, including between compatible major versions | `UPDATE`/`DELETE` need a *replica identity* to find the right row at the target, usually the primary key. If the source uses an identity other than `FULL`, the target also needs a matching identity on the same or fewer columns. `FULL` can cost more. DDL is not carried over; a constraint or schema error can stop the apply. ✅[^pub][^sub][^restr][^conf] Without a usable identity, the `UPDATE`/`DELETE` fails **on the publisher**, in the application's own transaction (below). ✅[^pub][^lab1204] |
 | Change data capture (CDC), reading the change stream | A consumer uses logical decoding and stores the position it has processed | Building a search index or a projection outside PostgreSQL | After a crash it can receive records again; a slot retains WAL if the consumer falls behind. Monitor `restart_lsn`, `confirmed_flush_lsn`, the WAL size and the retention limit; trade the disk limit against the risk of having to resync. ✅[^decode][^repcfg] |
 | Business outbox | The application writes an intent with an `event_id`; a worker sends content with business meaning | For example "order approved", not just "UPDATE one row" | Needs a deduplication and ordering contract at the consumer; see [outbox](queues-and-events.md). |
 
 **Logical lab:** two databases in one cluster, with the target table **created beforehand**. The publication publishes only `sync_item`; after the initial copy, the target saw `before`, then `[after,second]`, then `[after]`. `ADD COLUMN extra` did not create the column at the target; the target's identity sequence had still not handed out any number, even though the id values in the rows had been copied. The lab creates the logical slot before it creates the subscription in the same cluster, so that it does not wait on the very transaction that creates the slot. ✅[^lab][^sub][^restr]
+
+**No replica identity: the source write fails.** A replica identity is the set of columns written to the WAL to say *which* row an `UPDATE` or `DELETE` changed, like the address on a change-of-details form; by default it is the primary key. A table in a publication that publishes updates or deletes, with identity `NOTHING`, or `DEFAULT` and no primary key, cannot take those statements: the error is raised on the publisher. `INSERT` works regardless. `FULL` makes the whole old row the identity, and the manual calls it a fallback, because without a suitable index the subscriber has to search for the row inefficiently. ✅[^pub][^alter] Lab on 18.7, same on 17.12 ✅[^lab1204]:
+
+```sql
+CREATE TABLE noid (a int, b text);               -- no primary key: identity DEFAULT finds no key
+CREATE PUBLICATION p_all FOR TABLE noid, pk_t;   -- publishes insert, update, delete, truncate
+INSERT INTO noid VALUES (3, 'z');                -- INSERT 0 1
+UPDATE noid SET b = 'x2' WHERE a = 1;
+-- ERROR:  55000: cannot update table "noid" because it does not have a replica identity and publishes updates
+-- HINT:  To enable updating the table, set REPLICA IDENTITY using ALTER TABLE.
+DELETE FROM noid WHERE a = 2;
+-- ERROR:  55000: cannot delete from table "noid" because it does not have a replica identity and publishes deletes
+ALTER TABLE noid REPLICA IDENTITY FULL;          -- then: UPDATE 1, DELETE 1
+```
+
+| Case | Result |
+|---|---|
+| The same `UPDATE`/`DELETE` on a table with a primary key, on a table in a publication with `publish = 'insert'`, on a table in no publication | `UPDATE 1`, `DELETE 1` |
+| The server's `wal_level` | The error came at the default `replica` too (where `CREATE PUBLICATION` only warns `"wal_level" is insufficient to publish logical changes`): the check is on publication membership |
+| `REPLICA IDENTITY USING INDEX` on a unique index over a nullable column | `42809: index "ui_a" cannot be used as replica identity because column "a" is nullable`; after `SET NOT NULL` the index is accepted and `UPDATE` works |
+| `REPLICA IDENTITY NOTHING` on a table that has a primary key | The same `55000` error |
+| End to end, `wal_level = logical`, a subscription in a second database of the same cluster: table with `FULL` and no key or index on either side | The subscriber applied the `UPDATE` and the `DELETE` |
+| End to end: primary key on the publisher only, no key or index on the subscriber | The initial copy arrived; the first `UPDATE` stopped the apply worker: `logical replication target relation "public.pk_pub_only" has neither REPLICA IDENTITY index nor PRIMARY KEY and published relation does not have REPLICA IDENTITY FULL`, repeated on each restart (`apply_error_count` 1 on 18.7, 2 on 17.12 when read) |
+
+So add the primary key (or a unique index on `NOT NULL` columns with `USING INDEX`) on both sides before a table joins a publication; keep `FULL` for tables that have no key, and give the subscriber an index it can use. ✅[^pub][^lab1204]
 
 **An important version difference:** with PostgreSQL **18**, native logical replication does not sync sequence values. PostgreSQL **19** can publish sequences: an initial copy, or on request with `ALTER SUBSCRIPTION ... REFRESH SEQUENCES`; it **does not stream every `nextval()` continuously**, and DDL still has to be coordinated. Do not take the **tables-only** publication result above as proof that PG19 lacks this feature. The sequence-refresh feature was checked against the manual, not run in the lab. ✅[^restr][^seq19][^rel19]
 
@@ -74,7 +99,8 @@ If `synchronous_standby_names` is empty, all four modes **other than `off`** giv
 - [The Cumulative Statistics System](https://www.postgresql.org/docs/18/monitoring-stats.html) — same author, living. Backs: the limits of the lag figures. [^mon]
 - [WAIT](https://www.postgresql.org/docs/19/sql-wait.html) — same author, living. Backs: the PG19-only command. [^wait]
 - [Failover](https://www.postgresql.org/docs/18/warm-standby-failover.html) — same author, living. Backs: fencing the old primary and restoring service. [^fail]
-- [Publication](https://www.postgresql.org/docs/18/logical-replication-publication.html) — same author, living. Backs: identity and table changes. [^pub]
+- [Publication](https://www.postgresql.org/docs/18/logical-replication-publication.html) — same author, living. Backs: identity and table changes; §2 `UPDATE`/`DELETE` without a usable replica identity fail on the publisher, `INSERT` always works, `FULL` as a fallback, a matching identity on the subscriber (read 2026-12-04). [^pub]
+- [ALTER TABLE](https://www.postgresql.org/docs/18/sql-altertable.html) — same author, living; read 2026-12-04. Backs: §2 `REPLICA IDENTITY` forms; the option matters only when logical replication is in use. [^alter]
 - [Restrictions](https://www.postgresql.org/docs/18/logical-replication-restrictions.html) — same author, living. Backs: DDL and sequences in 18. [^restr]
 - [Conflicts](https://www.postgresql.org/docs/18/logical-replication-conflicts.html) — same author, living. Backs: conflicts at the target. [^conf]
 - [Logical Decoding Concepts](https://www.postgresql.org/docs/18/logicaldecoding-explanation.html) — same author, living. Backs: the processed position, redelivery, slots. [^decode]
@@ -88,6 +114,7 @@ If `synchronous_standby_names` is empty, all four modes **other than `off`** giv
 - [Hot Standby](https://www.postgresql.org/docs/18/hot-standby.html) — same author, living. Backs: conflicts between standby queries and replay, `hot_standby_feedback`. [^hot]
 - [Recovery and replication experiment](../../research/postgresql/application-lab/run.sh) — the test on both versions. [^lab]
 - Review lab on 2026-12-01 — images `postgres:latest` (18.3) and `postgres:19` (19.0), primary and streaming standby in two containers on a private Docker network (`pg_basebackup -R -X stream -C -S sb1`, standby with `max_standby_streaming_delay=2s`): `INSERT` at each `synchronous_commit` level with `synchronous_standby_names` empty or `'*'`, with the standby's replay paused or the standby stopped, reading `wait_event` after 2–4 s, then `pg_cancel_backend`; a `REPEATABLE READ` transaction on the standby while the primary ran `DELETE` + `VACUUM`, with and without `hot_standby_feedback`. Rerun the same day on the same two images, with the standby as a second postmaster in the same container (`pg_basebackup -R -X stream -C -S sb1`, `max_standby_streaming_delay=2s`), a 1,000-row table, `autovacuum_enabled=off`, `psql` with `\set VERBOSITY verbose`: a standby session idle after `SELECT count(*)` → `FATAL: 40001: terminating connection due to conflict with recovery`; a session running `SELECT pg_sleep(6), count(*)` → `ERROR: 40001: canceling statement due to conflict with recovery`; feedback on, then `DELETE` + `VACUUM` after the standby had opened its snapshot → `500 are dead but not yet removable`, `pages: 0 removed`, and the standby transaction committed normally; feedback on, `DELETE` first, then a 12 s wait for the feedback to update, and only then a snapshot opened on the standby and `VACUUM` → `truncated 18 to 9 pages`, and the standby session was terminated with the detail "User was holding a relation lock for too long". Backs: §1 commits waiting for a synchronous standby, standby reads cancelled or terminated. [^rerun]
+- Review-additions lab, 2026-12-04 — [`research/postgresql/review-additions-2026-12-04/`](../../research/postgresql/review-additions-2026-12-04/README.md), `run.sh` on `postgres:18` (18.7, `sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328`) and `postgres:17` (17.12, `sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9`), Docker Desktop 29.9.2 linux/amd64. `out/f11-pg18.txt` (default `wal_level = replica`, line 12): lines 32 (the `wal_level` warning), 53 (`INSERT 0 1`), 55–56 and 59–60 (the two `55000` errors with their hints), 65–77 (key, insert-only publication, unpublished table: `UPDATE 1`/`DELETE 1`), 85–91 (`FULL`, then `UPDATE 1`, `DELETE 1`), 99 (`42809`), 110 (`USING INDEX` after `SET NOT NULL`), 116 (`NOTHING`); `out/f11-pg17.txt` lines 55 and 59. End to end (`wal_level = logical`): `out/f11-e2e-pg18.txt` lines 52 and 61–62 (publisher and subscriber rows after the `UPDATE` and `DELETE`), 82 (`apply_error_count` 1) and 92 (the apply error); `out/f11-e2e-pg17.txt` lines 61, 82 and 92. [^lab1204]
 
 ## Related
 - [Rerun the lab](reproduce-lab.md)

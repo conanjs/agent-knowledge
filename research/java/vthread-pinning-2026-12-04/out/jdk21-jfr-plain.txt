@@ -1,0 +1,11 @@
+### java -XX:StartFlightRecording:filename=/out/jdk21-jfr-plain.jfr,settings=default -cp classes Pinning plain
+[0.493s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[0.493s][info][jfr,startup] 
+[0.493s][info][jfr,startup] Use jcmd 341 JFR.dump name=1 to copy recording data to file.
+java.version=21.0.13.1 jdk.tracePinnedThreads=null case=plain
+case plain finished
+exit 0
+### jfr summary (VirtualThreadPinned line)
+ Event Type                              Count  Size (bytes) 
+ jdk.VirtualThreadPinned                     0             0
+### jfr print --stack-depth 12 --events jdk.VirtualThreadPinned

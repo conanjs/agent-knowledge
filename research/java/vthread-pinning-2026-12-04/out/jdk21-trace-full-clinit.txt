@@ -1,0 +1,15 @@
+### java -Djdk.tracePinnedThreads=full -cp classes Pinning clinit
+java.version=21.0.13.1 jdk.tracePinnedThreads=full case=clinit
+VirtualThread[#20,vt-clinit]/runnable@ForkJoinPool-1-worker-1 reason:NATIVE
+    java.base/java.lang.VirtualThread$VThreadContinuation.onPinned(VirtualThread.java:199)
+    java.base/jdk.internal.vm.Continuation.onPinned0(Continuation.java:393)
+    java.base/java.lang.VirtualThread.parkNanos(VirtualThread.java:635)
+    java.base/java.lang.VirtualThread.sleepNanos(VirtualThread.java:807)
+    java.base/java.lang.Thread.sleep(Thread.java:590)
+    Pinning.sleep(Pinning.java:20)
+    Pinning$SlowInit.<clinit>(Pinning.java:14)
+    Pinning.lambda$main$1(Pinning.java:29)
+    java.base/java.lang.VirtualThread.run(VirtualThread.java:329)
+SlowInit.VALUE=42
+case clinit finished
+exit 0

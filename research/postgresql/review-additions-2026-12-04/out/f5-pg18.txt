@@ -1,0 +1,146 @@
+-- F5 (pg-sql): PostgreSQL 18 PRIMARY KEY / UNIQUE (..., period WITHOUT OVERLAPS)
+\set VERBOSITY verbose
+SELECT version();
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+\echo '== F5.1 without btree_gist: text column in a WITHOUT OVERLAPS key'
+== F5.1 without btree_gist: text column in a WITHOUT OVERLAPS key
+CREATE TABLE booking_nogist (room text NOT NULL, period tstzrange NOT NULL,
+  PRIMARY KEY (room, period WITHOUT OVERLAPS));
+psql:/lab/f5-without-overlaps.sql:7: ERROR:  42704: data type text has no default operator class for access method "gist"
+HINT:  You must specify an operator class for the index or define a default operator class for the data type.
+LOCATION:  ResolveOpClass, indexcmds.c:2296
+\echo '== F5.2 integer column without btree_gist'
+== F5.2 integer column without btree_gist
+CREATE TABLE booking_int_nogist (room int NOT NULL, period tstzrange NOT NULL,
+  PRIMARY KEY (room, period WITHOUT OVERLAPS));
+psql:/lab/f5-without-overlaps.sql:11: ERROR:  42704: data type integer has no default operator class for access method "gist"
+HINT:  You must specify an operator class for the index or define a default operator class for the data type.
+LOCATION:  ResolveOpClass, indexcmds.c:2296
+\echo '== F5.3 with btree_gist'
+== F5.3 with btree_gist
+CREATE EXTENSION btree_gist;
+CREATE EXTENSION
+CREATE TABLE booking (room text NOT NULL, period tstzrange NOT NULL,
+  PRIMARY KEY (room, period WITHOUT OVERLAPS));
+CREATE TABLE
+SELECT conname, contype, conperiod, pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid = 'booking'::regclass;
+         conname         | contype | conperiod |            pg_get_constraintdef             
+-------------------------+---------+-----------+---------------------------------------------
+ booking_room_not_null   | n       | f         | NOT NULL room
+ booking_period_not_null | n       | f         | NOT NULL period
+ booking_pkey            | p       | t         | PRIMARY KEY (room, period WITHOUT OVERLAPS)
+(3 rows)
+
+SELECT indexrelid::regclass AS index, am.amname, indisunique, indisexclusion, pg_get_indexdef(indexrelid)
+  FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid JOIN pg_am am ON am.oid = c.relam
+ WHERE indrelid = 'booking'::regclass;
+    index     | amname | indisunique | indisexclusion |                               pg_get_indexdef                                
+--------------+--------+-------------+----------------+------------------------------------------------------------------------------
+ booking_pkey | gist   | t           | t              | CREATE UNIQUE INDEX booking_pkey ON public.booking USING gist (room, period)
+(1 row)
+
+\echo '== F5.4 back-to-back bookings, then an overlap, then the same range in another room'
+== F5.4 back-to-back bookings, then an overlap, then the same range in another room
+INSERT INTO booking VALUES ('blue', '[2026-12-04 09:00+00,2026-12-04 10:00+00)');
+INSERT 0 1
+INSERT INTO booking VALUES ('blue', '[2026-12-04 10:00+00,2026-12-04 11:00+00)');
+INSERT 0 1
+INSERT INTO booking VALUES ('blue', '[2026-12-04 09:59+00,2026-12-04 10:01+00)');
+psql:/lab/f5-without-overlaps.sql:25: ERROR:  23P01: conflicting key value violates exclusion constraint "booking_pkey"
+DETAIL:  Key (room, period)=(blue, ["2026-12-04 09:59:00+00","2026-12-04 10:01:00+00")) conflicts with existing key (room, period)=(blue, ["2026-12-04 09:00:00+00","2026-12-04 10:00:00+00")).
+SCHEMA NAME:  public
+TABLE NAME:  booking
+CONSTRAINT NAME:  booking_pkey
+LOCATION:  check_exclusion_or_unique_constraint, execIndexing.c:954
+INSERT INTO booking VALUES ('green', '[2026-12-04 09:59+00,2026-12-04 10:01+00)');
+INSERT 0 1
+\echo '== F5.5 empty range'
+== F5.5 empty range
+INSERT INTO booking VALUES ('blue', 'empty');
+psql:/lab/f5-without-overlaps.sql:29: ERROR:  23514: empty WITHOUT OVERLAPS value found in column "period" in relation "booking"
+LOCATION:  ExecWithoutOverlapsNotEmpty, execIndexing.c:1204
+\echo '== F5.6 UPDATE into an overlap'
+== F5.6 UPDATE into an overlap
+UPDATE booking SET period = '[2026-12-04 09:30+00,2026-12-04 10:30+00)' WHERE room = 'green';
+UPDATE 1
+SELECT room, period FROM booking ORDER BY room, period;
+ room  |                       period                        
+-------+-----------------------------------------------------
+ blue  | ["2026-12-04 09:00:00+00","2026-12-04 10:00:00+00")
+ blue  | ["2026-12-04 10:00:00+00","2026-12-04 11:00:00+00")
+ green | ["2026-12-04 09:30:00+00","2026-12-04 10:30:00+00")
+(3 rows)
+
+\echo '== F5.7 the same overlap under a plain UNIQUE (room, period)'
+== F5.7 the same overlap under a plain UNIQUE (room, period)
+CREATE TABLE booking_plain (room text NOT NULL, period tstzrange NOT NULL CHECK (NOT isempty(period)),
+  UNIQUE (room, period));
+CREATE TABLE
+INSERT INTO booking_plain VALUES ('blue', '[2026-12-04 09:00+00,2026-12-04 10:00+00)');
+INSERT 0 1
+INSERT INTO booking_plain VALUES ('blue', '[2026-12-04 09:59+00,2026-12-04 10:01+00)');
+INSERT 0 1
+INSERT INTO booking_plain VALUES ('blue', '[2026-12-04 09:00+00,2026-12-04 10:00+00)');
+psql:/lab/f5-without-overlaps.sql:40: ERROR:  23505: duplicate key value violates unique constraint "booking_plain_room_period_key"
+DETAIL:  Key (room, period)=(blue, ["2026-12-04 09:00:00+00","2026-12-04 10:00:00+00")) already exists.
+SCHEMA NAME:  public
+TABLE NAME:  booking_plain
+CONSTRAINT NAME:  booking_plain_room_period_key
+LOCATION:  _bt_check_unique, nbtinsert.c:666
+SELECT count(*) AS plain_rows FROM booking_plain;
+ plain_rows 
+------------
+          2
+(1 row)
+
+\echo '== F5.8 UNIQUE (not PRIMARY KEY) WITHOUT OVERLAPS and a NULL room'
+== F5.8 UNIQUE (not PRIMARY KEY) WITHOUT OVERLAPS and a NULL room
+CREATE TABLE booking_u (room text, period tstzrange,
+  UNIQUE (room, period WITHOUT OVERLAPS));
+CREATE TABLE
+SELECT conname, contype, conperiod, pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid = 'booking_u'::regclass;
+          conname          | contype | conperiod |          pg_get_constraintdef          
+---------------------------+---------+-----------+----------------------------------------
+ booking_u_room_period_key | u       | t         | UNIQUE (room, period WITHOUT OVERLAPS)
+(1 row)
+
+INSERT INTO booking_u VALUES (NULL, '[2026-12-04 09:00+00,2026-12-04 10:00+00)');
+INSERT 0 1
+INSERT INTO booking_u VALUES (NULL, '[2026-12-04 09:30+00,2026-12-04 10:30+00)');
+INSERT 0 1
+INSERT INTO booking_u VALUES ('blue', NULL);
+INSERT 0 1
+INSERT INTO booking_u VALUES ('blue', 'empty');
+psql:/lab/f5-without-overlaps.sql:50: ERROR:  23514: empty WITHOUT OVERLAPS value found in column "period" in relation "booking_u"
+LOCATION:  ExecWithoutOverlapsNotEmpty, execIndexing.c:1204
+SELECT count(*) AS u_rows FROM booking_u;
+ u_rows 
+--------
+      3
+(1 row)
+
+\echo '== F5.9 the hand-written exclusion constraint for comparison'
+== F5.9 the hand-written exclusion constraint for comparison
+CREATE TABLE booking_excl (room text NOT NULL, period tstzrange NOT NULL CHECK (NOT isempty(period)),
+  EXCLUDE USING gist (room WITH =, period WITH &&));
+CREATE TABLE
+INSERT INTO booking_excl VALUES ('blue', '[2026-12-04 09:00+00,2026-12-04 10:00+00)');
+INSERT 0 1
+INSERT INTO booking_excl VALUES ('blue', '[2026-12-04 09:59+00,2026-12-04 10:01+00)');
+psql:/lab/f5-without-overlaps.sql:57: ERROR:  23P01: conflicting key value violates exclusion constraint "booking_excl_room_period_excl"
+DETAIL:  Key (room, period)=(blue, ["2026-12-04 09:59:00+00","2026-12-04 10:01:00+00")) conflicts with existing key (room, period)=(blue, ["2026-12-04 09:00:00+00","2026-12-04 10:00:00+00")).
+SCHEMA NAME:  public
+TABLE NAME:  booking_excl
+CONSTRAINT NAME:  booking_excl_room_period_excl
+LOCATION:  check_exclusion_or_unique_constraint, execIndexing.c:954
+INSERT INTO booking_excl VALUES ('blue', 'empty');
+psql:/lab/f5-without-overlaps.sql:58: ERROR:  23514: new row for relation "booking_excl" violates check constraint "booking_excl_period_check"
+DETAIL:  Failing row contains (blue, empty).
+SCHEMA NAME:  public
+TABLE NAME:  booking_excl
+CONSTRAINT NAME:  booking_excl_period_check
+LOCATION:  ExecConstraints, execMain.c:2092

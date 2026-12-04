@@ -1,0 +1,29 @@
+### java -XX:StartFlightRecording:filename=/out/jdk21-jfr-clinit.jfr,settings=default -cp classes Pinning clinit
+[0.463s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[0.463s][info][jfr,startup] 
+[0.463s][info][jfr,startup] Use jcmd 220 JFR.dump name=1 to copy recording data to file.
+java.version=21.0.13.1 jdk.tracePinnedThreads=null case=clinit
+SlowInit.VALUE=42
+case clinit finished
+exit 0
+### jfr summary (VirtualThreadPinned line)
+ Event Type                              Count  Size (bytes) 
+ jdk.VirtualThreadPinned                     1            14
+### jfr print --stack-depth 12 --events jdk.VirtualThreadPinned
+jdk.VirtualThreadPinned {
+  startTime = 00:53:48.128 (2026-12-04)
+  duration = 199 ms
+  eventThread = "vt-clinit" (javaThreadId = 29, virtual)
+  stackTrace = [
+    java.lang.VirtualThread.parkOnCarrierThread(boolean, long) line: 689
+    java.lang.VirtualThread.parkNanos(long) line: 648
+    java.lang.VirtualThread.sleepNanos(long) line: 807
+    java.lang.Thread.sleep(Duration) line: 590
+    Pinning.sleep(long) line: 20
+    Pinning$SlowInit.<clinit>() line: 14
+    Pinning.lambda$main$1() line: 29
+    java.lang.VirtualThread.run(Runnable) line: 329
+    jdk.internal.vm.Continuation.enterSpecial(Continuation, boolean, boolean)
+  ]
+}
+

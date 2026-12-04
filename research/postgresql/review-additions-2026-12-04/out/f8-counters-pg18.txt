@@ -1,0 +1,42 @@
+### session: f8-counters-setup.sql
+-- F8 counters, session 1: two 1,000-row tables. c_check gets a validated CHECK (qty IS NOT NULL).
+CREATE TABLE c_scan (id int PRIMARY KEY, qty int);
+CREATE TABLE
+CREATE TABLE c_check (id int PRIMARY KEY, qty int);
+CREATE TABLE
+INSERT INTO c_scan SELECT g, g FROM generate_series(1, 1000) g;
+INSERT 0 1000
+INSERT INTO c_check SELECT g, g FROM generate_series(1, 1000) g;
+INSERT 0 1000
+ALTER TABLE c_check ADD CONSTRAINT c_check_qty_nn CHECK (qty IS NOT NULL);
+ALTER TABLE
+### session: f8-counters-read.sql
+-- F8 counters: read the cumulative sequential-scan counters (a new session, so earlier sessions have flushed)
+SELECT relname, seq_scan, seq_tup_read FROM pg_stat_user_tables
+ WHERE relname IN ('c_scan', 'c_check') ORDER BY relname;
+ relname | seq_scan | seq_tup_read 
+---------+----------+--------------
+ c_check |        2 |         1000
+ c_scan  |        1 |            0
+(2 rows)
+
+### session: f8-counters-alter.sql
+-- F8 counters, session 3: SET NOT NULL on both tables
+SET client_min_messages = debug1;
+SET
+ALTER TABLE c_scan ALTER COLUMN qty SET NOT NULL;
+psql:/lab/f8-counters-alter.sql:3: DEBUG:  verifying table "c_scan"
+ALTER TABLE
+ALTER TABLE c_check ALTER COLUMN qty SET NOT NULL;
+psql:/lab/f8-counters-alter.sql:4: DEBUG:  existing constraints on column "c_check.qty" are sufficient to prove that it does not contain nulls
+ALTER TABLE
+### session: f8-counters-read.sql
+-- F8 counters: read the cumulative sequential-scan counters (a new session, so earlier sessions have flushed)
+SELECT relname, seq_scan, seq_tup_read FROM pg_stat_user_tables
+ WHERE relname IN ('c_scan', 'c_check') ORDER BY relname;
+ relname | seq_scan | seq_tup_read 
+---------+----------+--------------
+ c_check |        2 |         1000
+ c_scan  |        2 |         1000
+(2 rows)
+

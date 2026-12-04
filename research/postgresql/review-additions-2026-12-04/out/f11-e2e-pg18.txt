@@ -1,0 +1,93 @@
+### session: f11-sub-setup-pub.sql (db pub)
+-- F11 end to end, publisher database "pub": FULL identity without a key; a key on the publisher only
+\set VERBOSITY verbose
+SHOW wal_level;
+ wal_level 
+-----------
+ logical
+(1 row)
+
+CREATE TABLE full_t (a int, b text);
+CREATE TABLE
+ALTER TABLE full_t REPLICA IDENTITY FULL;
+ALTER TABLE
+CREATE TABLE pk_pub_only (id int PRIMARY KEY, b text);
+CREATE TABLE
+INSERT INTO full_t VALUES (1, 'x'), (2, 'y'), (3, 'z');
+INSERT 0 3
+INSERT INTO pk_pub_only VALUES (1, 'x'), (2, 'y');
+INSERT 0 2
+CREATE PUBLICATION p_e2e FOR TABLE full_t, pk_pub_only;
+CREATE PUBLICATION
+-- the subscription lives in the same cluster, so create its slot first (CREATE SUBSCRIPTION manual)
+SELECT slot_name FROM pg_create_logical_replication_slot('s_e2e', 'pgoutput');
+ slot_name 
+-----------
+ s_e2e
+(1 row)
+
+### session: f11-sub-setup-sub.sql (db sub)
+-- F11 end to end, subscriber database "sub": same columns, no primary key, no index
+\set VERBOSITY verbose
+CREATE TABLE full_t (a int, b text);
+CREATE TABLE
+CREATE TABLE pk_pub_only (id int, b text);
+CREATE TABLE
+CREATE SUBSCRIPTION s_e2e CONNECTION 'dbname=pub user=postgres host=/var/run/postgresql'
+  PUBLICATION p_e2e WITH (create_slot = false, slot_name = 's_e2e');
+CREATE SUBSCRIPTION
+### tables in state r (ready): 2
+### session: f11-sub-change-pub.sql (db pub)
+-- F11 end to end, publisher: change rows after the initial copy
+\set VERBOSITY verbose
+UPDATE full_t SET b = 'x2' WHERE a = 1;
+UPDATE 1
+DELETE FROM full_t WHERE a = 2;
+DELETE 1
+UPDATE pk_pub_only SET b = 'x2' WHERE id = 1;
+UPDATE 1
+SELECT 'pub full_t' AS t, * FROM full_t ORDER BY a;
+     t      | a | b  
+------------+---+----
+ pub full_t | 1 | x2
+ pub full_t | 3 | z
+(2 rows)
+
+### session: f11-sub-read.sql (db sub)
+-- F11 end to end, subscriber: what arrived
+SELECT 'sub full_t' AS t, * FROM full_t ORDER BY a;
+     t      | a | b  
+------------+---+----
+ sub full_t | 1 | x2
+ sub full_t | 3 | z
+(2 rows)
+
+SELECT 'sub pk_pub_only' AS t, * FROM pk_pub_only ORDER BY id;
+        t        | id | b 
+-----------------+----+---
+ sub pk_pub_only |  1 | x
+ sub pk_pub_only |  2 | y
+(2 rows)
+
+SELECT srrelid::regclass, srsubstate FROM pg_subscription_rel ORDER BY 1;
+   srrelid   | srsubstate 
+-------------+------------
+ full_t      | r
+ pk_pub_only | r
+(2 rows)
+
+SELECT subname, apply_error_count, sync_error_count FROM pg_stat_subscription_stats;
+ subname | apply_error_count | sync_error_count 
+---------+-------------------+------------------
+ s_e2e   |                 1 |                0
+(1 row)
+
+### server log lines about logical replication
+2026-12-04 00:50:02.360 UTC [54] LOG:  background worker "logical replication launcher" (PID 63) exited with exit code 1
+2026-12-04 00:50:04.307 UTC [102] LOG:  logical replication apply worker for subscription "s_e2e" has started
+2026-12-04 00:50:04.313 UTC [104] LOG:  logical replication table synchronization worker for subscription "s_e2e", table "full_t" has started
+2026-12-04 00:50:04.323 UTC [106] LOG:  logical replication table synchronization worker for subscription "s_e2e", table "pk_pub_only" has started
+2026-12-04 00:50:04.347 UTC [104] LOG:  logical replication table synchronization worker for subscription "s_e2e", table "full_t" has finished
+2026-12-04 00:50:04.357 UTC [106] LOG:  logical replication table synchronization worker for subscription "s_e2e", table "pk_pub_only" has finished
+2026-12-04 00:50:05.029 UTC [102] ERROR:  logical replication target relation "public.pk_pub_only" has neither REPLICA IDENTITY index nor PRIMARY KEY and published relation does not have REPLICA IDENTITY FULL
+2026-12-04 00:50:05.031 UTC [1] LOG:  background worker "logical replication apply worker" (PID 102) exited with exit code 1
