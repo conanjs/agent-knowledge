@@ -1,0 +1,10 @@
+Repository: https://github.com/dotnet/runtime
+Ref: tag v10.0.12 (commit 4271d88e0aebf3d04f188f1334c2220d80555ef6, 2026-08-21), the .NET runtime version of the ADO.NET lab (runtime 10.0.12)
+File: src/libraries/System.Data.Common/src/System.Data.Common.csproj
+URL: https://github.com/dotnet/runtime/blob/v10.0.12/src/libraries/System.Data.Common/src/System.Data.Common.csproj
+Date read: 2026-12-04
+Backs: of the 269 <Compile Include> entries, the only lines with 'pool' (any case) are these two: DbConnectionPoolKey.cs, an internal key class (Common/src/System/Data/Common/DbConnectionPoolKey.cs lines 8-10: 'Base class implementation of a key to connection pool groups', 'internal sealed class DbConnectionPoolKey'). The pool class itself, DbConnectionPool (internal sealed class in System.Data.ProviderBase), is in the provider libraries: src/libraries/System.Data.Odbc/src/Common/System/Data/ProviderBase/DbConnectionPool.cs and src/libraries/System.Data.OleDb/src/System/Data/ProviderBase/DbConnectionPool.cs (lines 11-13 of each)
+Lines quoted: 208-209
+
+   208 |     <Compile Include="$(CommonPath)System\Data\Common\DbConnectionPoolKey.cs"
+   209 |              Link="System\Data\Common\DbConnectionPoolKey.cs" />

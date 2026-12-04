@@ -1,0 +1,17 @@
+Repository: https://github.com/dotnet/runtime
+Ref: tag v10.0.12 (commit 4271d88e0aebf3d04f188f1334c2220d80555ef6, 2026-08-21), the .NET runtime version of the ADO.NET lab (runtime 10.0.12)
+File: src/libraries/System.Data.Common/src/System/Data/Common/DbTransaction.cs
+URL: https://github.com/dotnet/runtime/blob/v10.0.12/src/libraries/System.Data.Common/src/System/Data/Common/DbTransaction.cs
+Date read: 2026-12-04
+Backs: the base Dispose(bool) is empty and Commit/Rollback are abstract, so a rollback on dispose is the provider's code
+Lines quoted: 9, 21, 41-43, 51
+
+     9 |     public abstract class DbTransaction : MarshalByRefObject, IDbTransaction, IAsyncDisposable
+
+    21 |         public abstract void Commit();
+
+    41 |         public void Dispose() => Dispose(true);
+    42 | 
+    43 |         protected virtual void Dispose(bool disposing) { }
+
+    51 |         public abstract void Rollback();

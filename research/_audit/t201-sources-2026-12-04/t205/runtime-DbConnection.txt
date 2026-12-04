@@ -1,0 +1,23 @@
+Repository: https://github.com/dotnet/runtime
+Ref: tag v10.0.12 (commit 4271d88e0aebf3d04f188f1334c2220d80555ef6, 2026-08-21), the .NET runtime version of the ADO.NET lab (runtime 10.0.12)
+File: src/libraries/System.Data.Common/src/System/Data/Common/DbConnection.cs
+URL: https://github.com/dotnet/runtime/blob/v10.0.12/src/libraries/System.Data.Common/src/System/Data/Common/DbConnection.cs
+Date read: 2026-12-04
+Backs: Open, Close, BeginDbTransaction and CreateDbCommand are abstract; DisposeAsync calls Dispose(). Checked on the whole file (344 lines): no line contains 'pool' (any case), and no 'Dispose(bool' override
+Lines quoted: 11, 51, 90, 105-109, 141, 320
+
+    11 |     public abstract class DbConnection : Component, IDbConnection, IAsyncDisposable
+
+    51 |         protected abstract DbTransaction BeginDbTransaction(IsolationLevel isolationLevel);
+
+    90 |         public abstract void Close();
+
+   105 |         public virtual ValueTask DisposeAsync()
+   106 |         {
+   107 |             Dispose();
+   108 |             return default;
+   109 |         }
+
+   141 |         protected abstract DbCommand CreateDbCommand();
+
+   320 |         public abstract void Open();

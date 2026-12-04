@@ -1,0 +1,19 @@
+Repository: https://github.com/dotnet/runtime
+Ref: tag v10.0.12 (commit 4271d88e0aebf3d04f188f1334c2220d80555ef6, 2026-08-21), the .NET runtime version of the ADO.NET lab (runtime 10.0.12)
+File: src/libraries/System.Data.Common/src/System/Data/Common/DbCommand.cs
+URL: https://github.com/dotnet/runtime/blob/v10.0.12/src/libraries/System.Data.Common/src/System/Data/Common/DbCommand.cs
+Date read: 2026-12-04
+Backs: parameter creation and every execute method are abstract. Checked on the whole file (251 lines): no line contains 'pool'
+Lines quoted: 11, 105-109, 223-225
+
+    11 |     public abstract class DbCommand : Component, IDbCommand, IAsyncDisposable
+
+   105 |         protected abstract DbParameter CreateDbParameter();
+   106 | 
+   107 |         protected abstract DbDataReader ExecuteDbDataReader(CommandBehavior behavior);
+   108 | 
+   109 |         public abstract int ExecuteNonQuery();
+
+   223 |         public abstract object? ExecuteScalar();
+   224 | 
+   225 |         public abstract void Prepare();

@@ -1,0 +1,34 @@
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26, 2026-10-20), the Node.js version of the lab
+File: lib/child_process.js
+URL: https://github.com/nodejs/node/blob/v24.22.1/lib/child_process.js
+Date read: 2026-12-04
+Backs: fork ends in spawn(); exec calls execFile, which calls spawn(); spawn() creates a ChildProcess and calls its spawn(); spawnSync takes another path (no ChildProcess)
+Lines quoted: 125, 174-175, 234-238, 326, 349, 805-813, 884
+
+   125 | function fork(modulePath, args = [], options) {
+
+   174 |   return spawn(options.execPath, args, options);
+   175 | }
+
+   234 | function exec(command, options, callback) {
+   235 |   const opts = normalizeExecArgs(command, options, callback);
+   236 |   return module.exports.execFile(opts.file,
+   237 |                                  opts.options,
+   238 |                                  opts.callback);
+
+   326 | function execFile(file, args, options, callback) {
+
+   349 |   const child = spawn(file, args, {
+
+   805 | function spawn(file, args, options) {
+   806 |   options = normalizeSpawnArguments(file, args, options);
+   807 |   validateTimeout(options.timeout);
+   808 |   validateAbortSignal(options.signal, 'options.signal');
+   809 |   const killSignal = sanitizeKillSignal(options.killSignal);
+   810 |   const child = new ChildProcess();
+   811 | 
+   812 |   debug('spawn', options);
+   813 |   child.spawn(options);
+
+   884 | function spawnSync(file, args, options) {
