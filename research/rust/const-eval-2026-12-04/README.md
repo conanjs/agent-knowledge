@@ -47,3 +47,7 @@ bash run.sh          # from this folder; writes out/*.txt, builds into build/ (g
 | The Rust Reference: Generic parameters | https://doc.rust-lang.org/reference/items/generics.html | const parameter types, standalone use, braces for expressions, inferred `_`, type/const ambiguity |
 | The Rust Reference: Block expressions, const blocks | https://doc.rust-lang.org/reference/expressions/block-expr.html#const-blocks | inline const desugaring, generic parameters in scope, evaluation when executed and in dead code |
 | Announcing Rust 1.79.0 | https://blog.rust-lang.org/2024/06/13/Rust-1.79.0/ | inline `const { }` stable in 1.79, `[const { None }; 100]` |
+
+## Re-run
+
+- `t200-rerun/` (2026-12-04, tracker item T-200): overflow in `const` and `static` initializers under debug and `-O` (`c18`, `c19`), `c03` under each `-C overflow-checks` setting (`c20`), and the MIR of checked and unchecked adds (`c21`). See its README.

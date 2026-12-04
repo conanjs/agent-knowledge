@@ -96,11 +96,12 @@ With `-v`, Cargo prints `Fresh` for an up-to-date unit and `Dirty … <reason>` 
 | Same build twice, target dir outside the package | second: `Fresh` ✅[^lab] |
 | `RUSTFLAGS="--cfg from_env"`, then back to no `RUSTFLAGS` | `Compiling` (no `Dirty` line), then `Fresh`: both variants stayed cached side by side ✅[^lab] |
 | `touch src/main.rs` | `Dirty cfglab …: the precalculated components changed` ✅[^lab] |
-| Target dir `td-ws` **inside** the package, `build.rs` without `rerun-if-changed`, same build twice | `Dirty … the precalculated components changed` on **every** build ✅[^lab] |
+| Target dir `td-ws` **inside** the package, `build.rs` without `rerun-if-changed`, same build twice | `Dirty … the precalculated components changed` on **every** build ✅[^lab]; the T-200 re-run on a fresh copy reproduced it: second build `Dirty cfglab v0.3.1 (…\build\ws-td): the precalculated components changed` ✅[^t200] (`t200-rerun/out/R1c_control_td_ws.txt:37`) |
 | Same, but `build.rs` prints `cargo::rerun-if-changed=build.rs` | second: `Fresh` ✅[^lab] |
-| Default `target` directory inside the package, no `rerun-if-changed` | second: `Fresh` ⚠️ unverified (corrected on 2026-12-04: this row was marked verified from the lab, but neither `run.sh` nor `out/03_fingerprint.txt` contains a build with the default `target` directory; it needs a re-run to settle) |
+| Default `target` directory inside the package, no `rerun-if-changed` | second: `Fresh` ✅[^t200]: with no `target-dir` in any config, `cargo metadata` gave `…\build\ws-default\target` and the second `cargo build --offline -v` printed `Fresh cfglab v0.3.1 (…\build\ws-default)` (`t200-rerun/out/R1_default_target.txt:19, 43`). Corrected on 2026-12-04: this row was marked verified from the lab, but neither `run.sh` nor `out/03_fingerprint.txt` contains a build with the default `target` directory, so it was marked unverified until a re-run; the T-200 re-run the same day settled it |
+| A target dir set explicitly to `target` (`--config 'build.target-dir="target"'`), no `rerun-if-changed` | second: `Fresh` ✅[^t200] (`t200-rerun/out/R1b_named_target.txt:19, 43`) |
 
-The likely mechanism of the "always Dirty" row: a build script without `rerun-if-changed` is rerun whenever any file in the package changes, the build itself writes into `td-ws` inside the package, and the default `target` directory is excluded from that scan while a custom name is not ⚠️ unverified (none of the cited pages states it; the lab shows only the effect and both cures).
+The likely mechanism of the "always Dirty" row: a build script without `rerun-if-changed` is rerun whenever any file in the package changes, the build itself writes into `td-ws` inside the package, and the default `target` directory is excluded from that scan while a custom name is not ⚠️ unverified (none of the cited pages states it; the lab shows only the effect and both cures). The T-200 re-run adds one observation, not the mechanism: a target dir named `target` stayed `Fresh` whether it was Cargo's default or set with `--config`, while `td-ws` was `Dirty` again ✅[^t200]; Cargo's source was not read, and like the original lab the re-run built copies in a git-ignored folder, so a package tracked by git was not tried.
 
 ### 3.8 The build cache
 
@@ -175,7 +176,7 @@ The project config says `build.rustflags = ["--cfg", "from_build"]`, but the pro
 | "`build.rustflags` adds to whatever else is set." | The first source found wins; a `target.<triple>.rustflags` entry or `RUSTFLAGS` silently replaces it ✅[^cfg] ✅[^lab]. |
 | "`[env]` sets the variable." | Only when the environment does not already have it, unless `force = true` ✅[^cfg] ✅[^lab]. |
 | "A config path is relative to where I run Cargo." | Relative to the parent of the config's directory; only environment values are relative to the current directory ✅[^cfg] ✅[^lab]. |
-| "A target dir with a custom name inside the project is harmless." | With a build script lacking `rerun-if-changed`, every build was `Dirty` ✅[^lab]. |
+| "A target dir with a custom name inside the project is harmless." | With a build script lacking `rerun-if-changed`, every build was `Dirty` ✅[^lab]; the default `target` dir in the same package stayed `Fresh` ✅[^t200]. |
 | "Changing `RUSTFLAGS` throws away the old build." | The old variant stayed cached and was `Fresh` again on switching back ✅[^lab]. |
 | "`cargo vendor` uses my mirror config." | Not unless `--respect-source-config` ✅[^cv] ✅[^lab]. |
 | "Vendored code can be patched in place." | Checksums reject it; use `[patch]` ✅[^sr] ✅[^lab]. |
@@ -185,6 +186,7 @@ The project config says `build.rustflags = ["--cfg", "from_build"]`, but the pro
 
 ## References
 - `research/rust/cargo-config-2026-12-04/` — packages `ws/` and `vend/` (with the hand-made directory source), `fixtures/cargo-home/config.toml`, `run.sh`, `README.md` (commands, sources, what was not run) and raw outputs `out/01_precedence.txt` … `out/06_vendor.txt`; Windows 11 Pro 10.0.26300 x64 native, `rustc 1.100.1 (20ddd0171 2026-11-25)`, `cargo 1.100.1 (3acc79c0c 2026-11-05)`, private `CARGO_HOME`, `CARGO_NET_OFFLINE=true`, 2026-12-04. [^lab]
+- `research/rust/cargo-config-2026-12-04/t200-rerun/` — the T-200 re-run of the fingerprint case (tracker item T-200): copies of `ws/` built twice with `-v` with the default `target` dir (R1), with `--config 'build.target-dir="target"'` (R1b) and with the original `td-ws` (R1c, control); `run.sh`, `README.md` and raw outputs `out/R1_default_target.txt`, `out/R1b_named_target.txt`, `out/R1c_control_td_ws.txt`, `out/summary.txt`; same machine and toolchain as the lab (`out/00_smoke.txt`: `rustc 1.100.1 (20ddd0171 2026-11-25)`, `cargo 1.100.1 (3acc79c0c 2026-11-05)`), private `CARGO_HOME` without `target-dir`, `CARGO_NET_OFFLINE=true`, 2026-12-04. [^t200]
 - [Configuration](https://doc.rust-lang.org/cargo/reference/config.html) — The Cargo Book (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: §2, §3.1–3.5, §3.9, §3.10, §4, §5, §6. [^cfg]
 - [Environment Variables](https://doc.rust-lang.org/cargo/reference/environment-variables.html) — The Cargo Book (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: §2, §3.3, §3.6, §5. [^env]
 - [Build Cache](https://doc.rust-lang.org/cargo/reference/build-cache.html) — The Cargo Book (Rust project), living, retrieved 2026-12-04. Rank 1. Backs: §2, §3.4, §3.8, §3.10, §5, §6. [^bc]
