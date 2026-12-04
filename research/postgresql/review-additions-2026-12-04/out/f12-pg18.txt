@@ -1,0 +1,116 @@
+### session A: f12-prepare.sql
+-- F12 (pg-tx), session A: transaction_timeout = 1s for the whole server; prepare a transaction, then idle past the limit
+\set VERBOSITY verbose
+SELECT version();
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+SHOW transaction_timeout;
+ transaction_timeout 
+---------------------
+ 1s
+(1 row)
+
+SHOW max_prepared_transactions;
+ max_prepared_transactions 
+---------------------------
+ 5
+(1 row)
+
+CREATE TABLE acct (id int PRIMARY KEY, bal int);
+CREATE TABLE
+INSERT INTO acct VALUES (1, 100);
+INSERT 0 1
+\echo '== F12.1 prepare a transaction that holds a row lock'
+== F12.1 prepare a transaction that holds a row lock
+BEGIN;
+BEGIN
+UPDATE acct SET bal = bal + 1 WHERE id = 1;
+UPDATE 1
+PREPARE TRANSACTION 'tx1';
+PREPARE TRANSACTION
+SELECT gid, owner, database FROM pg_prepared_xacts;
+ gid |  owner   | database 
+-----+----------+----------
+ tx1 | postgres | postgres
+(1 row)
+
+\echo '== F12.2 sleep 3 s in the shell (three times the limit), then look again from this session'
+== F12.2 sleep 3 s in the shell (three times the limit), then look again from this session
+\! sleep 3
+SELECT gid, now() - prepared > interval '1 second' AS prepared_longer_ago_than_limit FROM pg_prepared_xacts;
+ gid | prepared_longer_ago_than_limit 
+-----+--------------------------------
+ tx1 | t
+(1 row)
+
+\echo '== F12.3 control: an ordinary open transaction (no lock on acct) idle past the same limit'
+== F12.3 control: an ordinary open transaction (no lock on acct) idle past the same limit
+BEGIN;
+BEGIN
+SELECT count(*) FROM pg_class;
+ count 
+-------
+   417
+(1 row)
+
+\! sleep 3
+SELECT 'control transaction still alive';
+psql:/lab/f12-prepare.sql:22: FATAL:  25P04: terminating connection due to transaction timeout
+LOCATION:  ProcessInterrupts, postgres.c:3502
+psql:/lab/f12-prepare.sql:22: server closed the connection unexpectedly
+	This probably means the server terminated abnormally
+	before or while processing the request.
+psql:/lab/f12-prepare.sql:22: error: connection to server was lost
+### psql exit code: 2
+### session B: f12-check.sql
+-- F12 (pg-tx), session B (a new session, same server-wide transaction_timeout = 1s)
+\set VERBOSITY verbose
+SHOW transaction_timeout;
+ transaction_timeout 
+---------------------
+ 1s
+(1 row)
+
+\echo '== F12.4 the prepared transaction is still there and still holds its lock'
+== F12.4 the prepared transaction is still there and still holds its lock
+SELECT gid, now() - prepared > interval '3 seconds' AS prepared_longer_ago_than_3s FROM pg_prepared_xacts;
+ gid | prepared_longer_ago_than_3s 
+-----+-----------------------------
+ tx1 | t
+(1 row)
+
+SELECT l.locktype, l.mode, l.granted, l.pid, l.virtualtransaction
+  FROM pg_locks l WHERE l.relation = 'acct'::regclass OR l.locktype = 'transactionid' ORDER BY 1, 2;
+   locktype    |       mode       | granted | pid | virtualtransaction 
+---------------+------------------+---------+-----+--------------------
+ relation      | RowExclusiveLock | t       |     | 0/7
+ transactionid | ExclusiveLock    | t       |     | 0/7
+(2 rows)
+
+SET lock_timeout = '500ms';
+SET
+UPDATE acct SET bal = bal + 10 WHERE id = 1;
+psql:/lab/f12-check.sql:9: ERROR:  55P03: canceling statement due to lock timeout
+CONTEXT:  while updating tuple (0,1) in relation "acct"
+LOCATION:  ProcessInterrupts, postgres.c:3441
+\echo '== F12.5 only COMMIT PREPARED / ROLLBACK PREPARED ends it'
+== F12.5 only COMMIT PREPARED / ROLLBACK PREPARED ends it
+COMMIT PREPARED 'tx1';
+COMMIT PREPARED
+UPDATE acct SET bal = bal + 10 WHERE id = 1;
+UPDATE 1
+SELECT * FROM acct;
+ id | bal 
+----+-----
+  1 | 111
+(1 row)
+
+SELECT count(*) AS prepared_left FROM pg_prepared_xacts;
+ prepared_left 
+---------------
+             0
+(1 row)
+
