@@ -1,0 +1,35 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-04T06:36:55Z | docker run --rm --name t200-l7-fun-e2-serializer-nested-run --network none -v <this folder>:/rerun -w /rerun node:24.22.1-bookworm-slim sh -c 'node dist/e2-serializer-nested.js run'
+# probe e2-serializer-nested | node v24.22.1 | @nestjs/common 12.6.3 | @nestjs/core 12.6.3 | class-transformer 0.5.1
+
+## case: controls (original probe shapes)
+GET /s/instance -> 200 {"id":1,"email":"a@example.test","label":"user-1"}
+  password in body: 0 time(s)
+GET /s/plain -> 200 {"id":1,"email":"a@example.test","password":"secret-hash"}
+  password in body: 1 time(s)
+GET /s/wrapped -> 200 {"user":{"id":1,"email":"a@example.test","label":"user-1"}}
+  password in body: 0 time(s)
+
+## case: E2: instances inside arrays and nested plain objects
+GET /s/array-of-instances -> 200 [{"id":1,"email":"a@example.test","label":"user-1"},{"id":2,"email":"a@example.test","label":"user-2"}]
+  password in body: 0 time(s)
+GET /s/items -> 200 {"items":[{"id":1,"email":"a@example.test","label":"user-1"},{"id":2,"email":"a@example.test","label":"user-2"}]}
+  password in body: 0 time(s)
+GET /s/nested-2 -> 200 {"a":{"b":{"id":1,"email":"a@example.test","label":"user-1"}}}
+  password in body: 0 time(s)
+GET /s/nested-3 -> 200 {"a":{"b":{"c":{"id":1,"email":"a@example.test","label":"user-1"}}}}
+  password in body: 0 time(s)
+
+## case: E2: mixed arrays (one instance, one plain object with the same fields)
+GET /s/mixed-array -> 200 [{"id":1,"email":"a@example.test","label":"user-1"},{"id":2,"email":"a@example.test","password":"secret-hash"}]
+  password in body: 1 time(s)
+GET /s/mixed-items -> 200 {"items":[{"id":1,"email":"a@example.test","label":"user-1"},{"id":2,"email":"a@example.test","password":"secret-hash"}],"total":2}
+  password in body: 1 time(s)
+GET /s/array-in-array -> 200 {"pages":[[{"id":1,"email":"a@example.test","label":"user-1"}],[{"id":2,"email":"a@example.test","password":"secret-hash"}]]}
+  password in body: 1 time(s)
+
+## case: E2: mixed shapes with @SerializeOptions({ type: UserEntity })
+GET /s/typed-mixed-array -> 200 [{"id":1,"email":"a@example.test","label":"user-1"},{"id":2,"email":"a@example.test","label":"user-2"}]
+  password in body: 0 time(s)
+GET /s/typed-mixed-items -> 200 {"items":[{"id":1,"email":"a@example.test","label":"user-1"},{"id":2,"email":"a@example.test","password":"secret-hash"}],"total":2,"label":"user-undefined"}
+  password in body: 1 time(s)
+exit=0

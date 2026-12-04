@@ -16,7 +16,7 @@ How a NestJS 12 application is put together: modules and their exports, how the 
 | [injection-scopes.md](injection-scopes.md) | concept | Default, request and transient scopes, bubbling, `INQUIRER`, durable providers, no hooks on request-scoped classes, measured CPU cost | verified |
 | [lifecycle-events.md](lifecycle-events.md) | concept | v12 hook order by module distance and hierarchy level, parallel levels, shutdown sequence, signals and `enableShutdownHooks()` | verified |
 | [dynamic-modules-and-module-reference.md](dynamic-modules-and-module-reference.md) | concept | `register`/`forRoot`/`forFeature`, `ConfigurableModuleBuilder` and extras, async options and providers, `ModuleRef` `get`/`resolve`, lazy loading limits, `DiscoveryService` | verified |
-| [fundamentals-and-pipeline-deep-dive.md](fundamentals-and-pipeline-deep-dive.md) | deep-dive | From module options at build time to the shaped response: dynamic modules, container access, routing and v12 route conflicts, execution context, decorators, interceptors and serialization; three claims of our own analysis are marked ⚠️ | draft |
+| [fundamentals-and-pipeline-deep-dive.md](fundamentals-and-pipeline-deep-dive.md) | deep-dive | From module options at build time to the shaped response: dynamic modules, container access, routing and v12 route conflicts, execution context, decorators, interceptors and serialization; one claim of our own analysis is marked ⚠️ (updated on 2026-12-04 from "three": a lab re-run settled the nested-serialization and scoped-discovery ones) | draft |
 
 ## References
 - [Custom providers](https://docs.nestjs.com/fundamentals/custom-providers) — NestJS, living. Backs: subtopic scope (the first page of the documentation's Fundamentals section).

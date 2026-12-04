@@ -45,7 +45,7 @@ class IdGeneratorModule extends ConfigurableModuleClass {}
 7. **Discovery.** With `DiscoveryModule` imported, `DiscoveryService.getProviders()` and `getControllers()` return `InstanceWrapper`s (instance, token, class), optionally limited with `include: [Module]`; `DiscoveryService.createDecorator()` tags classes, and `getMetadataByDecorator()` reads the tag ✅[^docs-discovery].
 
 ## Worked example
-One `IdGeneratorModule` built with `ConfigurableModuleBuilder` and `setExtras({ isGlobal })`, plus a `ModuleRef` and a lazy module in a second app ✅[^lab]:
+One `IdGeneratorModule` built with `ConfigurableModuleBuilder` and `setExtras({ isGlobal })`, plus a `ModuleRef` and a lazy module in a second app ✅[^lab]. The last row comes from the 2026-12-04 re-run ✅[^rerun]:
 
 | Setup | Output |
 |---|---|
@@ -59,6 +59,7 @@ One `IdGeneratorModule` built with `ConfigurableModuleBuilder` and `setExtras({ 
 | `resolve(TransientService)` twice; then twice with one context id | `same instance: false`; `same instance: true` |
 | `lazyModuleLoader.load(() => LazyModule)` twice; `GET /lazy` | `same ModuleRef: true`; `LazyService constructed` but no `onModuleInit` or `onApplicationBootstrap` line; `404 Cannot GET /lazy` |
 | `DiscoveryService` with `@FeatureFlag('experimental')` on two providers and a controller | `flagged: name=SearchV2 flag=experimental`, `flagged: name=PerRequest flag=experimental isDependencyTreeStatic=false`, `controller XController flag=experimental` |
+| `PerRequest` (request-scoped, constructor sets `n`), its wrapper's `instance` kept in `onApplicationBootstrap`, then two `GET /r` to a controller that injects it | `instance: constructor=PerRequest instanceof PerRequest=true`, `instance.n=undefined`, `constructor runs so far: 0`; `{"n":1,…}`, `{"n":2,…}`; `request 1 instance === wrapper.instance at bootstrap: false`, the same for request 2 |
 
 ## Edge cases
 | Case | What happens | Why |
@@ -67,7 +68,7 @@ One `IdGeneratorModule` built with `ConfigurableModuleBuilder` and `setExtras({ 
 | Async options factory fails | The app does not start ✅[^lab] | Dependents wait for the promise ✅[^docs-async] |
 | `ModuleRef.get()` across modules | Fails by default, works with `strict: false` ✅[^lab] | Default lookup is the current module ✅[^docs-moduleref] |
 | Hooks or routes in a lazy module | Not run, and routes answer `404` ✅[^lab] | Documented limits of lazy loading ✅[^docs-lazy] |
-| Request-scoped provider seen through `DiscoveryService` | Listed, with `isDependencyTreeStatic() = false` ✅[^lab] | A new instance is created for each request ✅[^docs-scopes]; so check the flag before calling methods on `instance` (our advice, not tested; the deep dive's §6 keeps the reasoning as an open analysis). Corrected on 2026-12-04: this cell said "Its instances exist per request; check the flag before using `instance`" with the lab as its source, but the lab only printed the flag; the per-request instances are documented on the Injection scopes page |
+| Request-scoped provider seen through `DiscoveryService` | Listed, with `isDependencyTreeStatic() = false` ✅[^lab]; its `instance` is an object with the class's prototype whose constructor never ran (`n=undefined`), not the instance either of two requests got: they got two other instances, `n=1` and `n=2` ✅[^rerun] | A new instance is created for each request ✅[^docs-scopes]; at startup Nest 12.6.3 only creates the wrapper's object with `Object.create(prototype)` and skips loading request-scoped providers ✅[^rerun]; so check the flag before calling methods on `instance` (our advice, from that run). Updated on 2026-12-04: the advice read "(our advice, not tested; the deep dive's §6 keeps the reasoning as an open analysis)" before the re-run compared the instances. Corrected on 2026-12-04: this cell said "Its instances exist per request; check the flag before using `instance`" with the lab as its source, but the lab only printed the flag; the per-request instances are documented on the Injection scopes page |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -83,10 +84,11 @@ One `IdGeneratorModule` built with `ConfigurableModuleBuilder` and `setExtras({ 
 - Keep lazy modules to plain services; do not put controllers or hook-dependent code in them. [rule-candidate]
 
 ## Verification status
-- Verified: 33 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 36 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [`research/nestjs/fundamentals-pipeline-2026-12-04/`](../../../research/nestjs/fundamentals-pipeline-2026-12-04/README.md) — the lab of 2026-12-04: NestJS 12.6.3 on Node.js 24.22.1 in `node:24.22.1-bookworm-slim`; probes `src/dynamic-modules.ts`, `src/module-ref-lazy.ts`, `src/discovery.ts`, raw outputs `out/dynamic-modules.txt`, `out/module-ref-lazy.txt`, `out/discovery.txt`. [^lab]
+- [`research/nestjs/fundamentals-pipeline-2026-12-04/t200-rerun/`](../../../research/nestjs/fundamentals-pipeline-2026-12-04/t200-rerun/README.md) — lab re-run of 2026-12-04 for T-200, case E3, in the same image (`sha256:be8204d4…`, `--network none`), installed with `npm ci --offline` from the lab's unchanged `package-lock.json`; probe `src/e3-discovery-request-scope.ts`, raw output `out/e3-discovery-request-scope-run.txt`: the wrapper at bootstrap lines 5–9, the requests lines 12–13, identity lines 16–21; installed source `out/excerpts.txt` lines 44–61 (`instance-loader.js`), 63–75 and 85–94 (`injector.js`), 97–103 (`instance-wrapper.js`). [^rerun]
 - [Dynamic modules](https://docs.nestjs.com/fundamentals/dynamic-modules) — NestJS, living. Rank 1. Backs: `DynamicModule`, options as a provider, naming guidelines, `ConfigurableModuleBuilder`, `setClassMethodName`, `setExtras`, `useFactory`/`useClass`/`useExisting`. [^docs-dynamic]
 - [Asynchronous providers](https://docs.nestjs.com/fundamentals/async-providers) — NestJS, living. Rank 1. Backs: an async `useFactory` delays its dependents. [^docs-async]
 - [Module reference](https://docs.nestjs.com/fundamentals/module-ref) — NestJS, living. Rank 1. Backs: `get()`, `strict: false`, `resolve()` and context ids, `create()`. [^docs-moduleref]

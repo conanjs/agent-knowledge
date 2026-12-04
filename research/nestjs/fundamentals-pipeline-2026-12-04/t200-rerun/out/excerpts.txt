@@ -1,0 +1,104 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-04T06:38:08Z | docker run --rm --name t200-l7-fun-excerpts --network none -v <this folder>:/rerun -w /rerun node:24.22.1-bookworm-slim sh -c 'for f in node_modules/@nestjs/common/serializer/class-serializer.interceptor.js:53,78 node_modules/class-transformer/cjs/TransformOperationExecutor.js:118,130 node_modules/@nestjs/core/injector/instance-loader.js:21,38 node_modules/@nestjs/core/injector/injector.js:68,80 node_modules/@nestjs/core/injector/injector.js:925,930 node_modules/@nestjs/core/injector/injector.js:960,971 node_modules/@nestjs/core/injector/instance-wrapper.js:285,291; do p=${f%%:*}; r=${f#*:}; echo "## $p lines $r"; sed -n "${r}p" "$p" | nl -ba -v ${r%%,*}; done'
+## node_modules/@nestjs/common/serializer/class-serializer.interceptor.js lines 53,78
+    53	    /**
+    54	     * Serializes responses that are non-null objects nor streams.
+    55	     */
+    56	    serialize(response, options) {
+    57	        if (!isObject(response) ||
+    58	            response instanceof StreamableFile ||
+    59	            isStreamingBody(response)) {
+    60	            return response;
+    61	        }
+    62	        return Array.isArray(response)
+    63	            ? response.map(item => this.transformToPlain(item, options))
+    64	            : this.transformToPlain(response, options);
+    65	    }
+    66	    transformToPlain(plainOrClass, options) {
+    67	        if (!plainOrClass) {
+    68	            return plainOrClass;
+    69	        }
+    70	        if (!options.type) {
+    71	            return classTransformer.classToPlain(plainOrClass, options);
+    72	        }
+    73	        if (plainOrClass instanceof options.type) {
+    74	            return classTransformer.classToPlain(plainOrClass, options);
+    75	        }
+    76	        const instance = classTransformer.plainToInstance(options.type, plainOrClass, options);
+    77	        return classTransformer.classToPlain(instance, options);
+    78	    }
+## node_modules/class-transformer/cjs/TransformOperationExecutor.js lines 118,130
+   118	        }
+   119	        else if (typeof value === 'object' && value !== null) {
+   120	            // try to guess the type
+   121	            if (!targetType && value.constructor !== Object /* && TransformationType === TransformationType.CLASS_TO_PLAIN*/)
+   122	                if (!Array.isArray(value) && value.constructor === Array) {
+   123	                    // Somebody attempts to convert special Array like object to Array, eg:
+   124	                    // const evilObject = { '100000000': '100000000', __proto__: [] };
+   125	                    // This could be used to cause Denial-of-service attack so we don't allow it.
+   126	                    // See prevent-array-bomb.spec.ts for more details.
+   127	                }
+   128	                else {
+   129	                    // We are good we can use the built-in constructor
+   130	                    targetType = value.constructor;
+## node_modules/@nestjs/core/injector/instance-loader.js lines 21,38
+    21	    async createInstancesOfDependencies(modules = this.container.getModules()) {
+    22	        this.createPrototypes(modules);
+    23	        try {
+    24	            await this.createInstances(modules);
+    25	        }
+    26	        catch (err) {
+    27	            this.graphInspector.inspectModules(modules);
+    28	            this.graphInspector.registerPartial(err);
+    29	            throw err;
+    30	        }
+    31	        this.graphInspector.inspectModules(modules);
+    32	    }
+    33	    createPrototypes(modules) {
+    34	        modules.forEach(moduleRef => {
+    35	            this.createPrototypesOfProviders(moduleRef);
+    36	            this.createPrototypesOfInjectables(moduleRef);
+    37	            this.createPrototypesOfControllers(moduleRef);
+    38	        });
+## node_modules/@nestjs/core/injector/injector.js lines 68,80
+    68	    loadPrototype({ token }, collection, contextId = STATIC_CONTEXT) {
+    69	        if (!collection) {
+    70	            return;
+    71	        }
+    72	        const target = collection.get(token);
+    73	        const instance = target.createPrototype(contextId);
+    74	        if (instance) {
+    75	            // Update the wrapper in place instead of replacing it with a copy, as
+    76	            // hosts (e.g., the classes its enhancers are bound to) keep a reference
+    77	            // to it and must be notified of the dependencies it gets later.
+    78	            target.setInstanceByContextId(contextId, { instance });
+    79	        }
+    80	    }
+## node_modules/@nestjs/core/injector/injector.js lines 925,930
+   925	    /**
+   926	     * Request-scoped and transient providers are not created at bootstrap, so
+   927	     * their dependencies are only looked up here, without creating anything.
+   928	     * A missing dependency then fails at bootstrap rather than on first use.
+   929	     * Every lookup is awaited before the first failure is thrown.
+   930	     */
+## node_modules/@nestjs/core/injector/injector.js lines 960,971
+   960	    }
+   961	    shouldSkipProviderLoading(wrapper, resolutionContext) {
+   962	        const isStaticContext = resolutionContext.contextId === STATIC_CONTEXT;
+   963	        const hasNoInquirer = !resolutionContext.inquirer;
+   964	        const isTopLevelStaticTransientOrRequestProvider = hasNoInquirer && (wrapper.isTransient || wrapper.scope === Scope.REQUEST);
+   965	        const isStaticInquirerOutsideResolutionContext = !!resolutionContext.inquirer &&
+   966	            !this.isInContext(resolutionContext.inquirer, this.createResolutionContext(resolutionContext.contextId, resolutionContext.inquirer, undefined, resolutionContext.rootInquirer));
+   967	        const shouldSkipForStaticBootstrap = isStaticContext &&
+   968	            (isTopLevelStaticTransientOrRequestProvider ||
+   969	                isStaticInquirerOutsideResolutionContext);
+   970	        return shouldSkipForStaticBootstrap;
+   971	    }
+## node_modules/@nestjs/core/injector/instance-wrapper.js lines 285,291
+   285	    createPrototype(contextId) {
+   286	        const host = this.getInstanceByContextId(contextId);
+   287	        if (!this.isNewable() || host.isResolved) {
+   288	            return;
+   289	        }
+   290	        return Object.create(this.metatype.prototype);
+   291	    }
+exit=0
