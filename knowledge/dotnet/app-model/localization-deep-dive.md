@@ -195,7 +195,7 @@ In the lab the equivalent returned the key with `ResourceNotFound = True`; the d
 | A shared marker class in the `Resources` namespace | Base name doubles `Resources`; nothing is found ✅[^localization] ✅[^lab] |
 | Relying on `Accept-Language` alone | Only 3 values are tried ✅[^lab], and the docs say the header is not a reliable signal and apps should let users choose ✅[^select] |
 | Culture folders named `fr-ca` on Linux | Folder lookup is case-sensitive on Linux and macOS ✅[^deploy] (not run here) |
-| Invariant-globalization images | Cultures cannot be created, so resources stay neutral ✅[^globalization] ✅[^lab] |
+| Invariant-globalization images | With `PredefinedCulturesOnly` at its default, cultures cannot be created, so resources stay neutral ✅[^globalization] ✅[^lab]; `PredefinedCulturesOnly=false` was not run in the lab. Updated on 2026-12-04 (T-202): this cell read "Cultures cannot be created, so resources stay neutral", without the `PredefinedCulturesOnly` condition that the source states |
 | `SatelliteResourceLanguages` to drop your own languages | It did not drop the project's own satellite in the lab ✅[^lab] |
 
 | Choice | Gains | Costs |

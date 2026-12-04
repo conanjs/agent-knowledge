@@ -2,7 +2,7 @@
 schema: knowledge-doc/v1
 type: concept
 topic: js-runtime
-status: verified
+status: draft
 applies-to: ["Node.js 24.22.1, measured 2026-12-04 on Windows 11 x64 and in node:24.22.1-bookworm-slim (linux amd64)", "Node.js 22.13+, 25 and 26.14.0 from their docs and source, not run"]
 last-verified: 2026-12-04
 last-updated: 2026-12-04
@@ -72,7 +72,7 @@ Goal: run a report script that reads `./data` and writes `./out`, on Node.js 24.
 |---|---|---|
 | `--permission` with narrow grants | Catches accidental file, process and worker use with a clear error ✅[^lab] | No containment of hostile code; Node.js 24 leaves the network open ✅[^perm24] ✅[^lab] |
 | `--permission-audit` | Lists needed permissions without breaking a run ✅[^lab] | Must not be combined with `--permission` ✅[^lab]; `has()` adds false messages ✅[^lab] |
-| Operating-system isolation (separate user, container, seccomp, AppArmor) | The docs name separate OS users, OS-level isolation and seccomp or AppArmor as the way to stop `_debugProcess` reaching other processes ✅[^perm24]; that it contains untrusted code in general, and containers as one form of it, is our analysis (corrected on 2026-12-04: the cell read "Contains untrusted code, including `_debugProcess`" with only the docs as source) | More setup outside Node.js (analysis, ours) |
+| Operating-system isolation (separate user, container, seccomp, AppArmor) | The docs name separate OS users, OS-level isolation and seccomp or AppArmor as the way to stop `_debugProcess` reaching other processes ✅[^perm24]; that it contains untrusted code in general, and containers as one form of it, is our analysis (corrected on 2026-12-04: the cell read "Contains untrusted code, including `_debugProcess`" with only the docs as source) ⚠️ unverified | More setup outside Node.js (analysis, ours) |
 
 ## Takeaways
 - Do not run untrusted code under `--permission` alone; isolate it at the operating-system level. [rule-candidate]
@@ -81,7 +81,7 @@ Goal: run a report script that reads `./data` and writes `./out`, on Node.js 24.
 - Keep symbolic links out of granted folders, and drop grants by the exact path they were granted with.
 
 ## Verification status
-- Verified: 65 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 65 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [Node.js permissions docs (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/permissions.md) — Node.js project, 2026. Rank 1. Backs: Summary, Problem, Mental model, How it works, Worked example, Edge cases, Trade-offs. [^perm24]
