@@ -16,7 +16,7 @@ ranked-sources: true
 ## Summary
 **TL;DR:** Wrap your mux in `http.NewCrossOriginProtection().Handler(mux)` (Go ≥ 1.25): unsafe browser requests that `Sec-Fetch-Site` marks as `same-site` or `cross-site`, or whose `Origin` host differs from `Host`, get 403, while `GET`/`HEAD`/`OPTIONS`, same-origin requests and requests with neither header pass ✅[^pkg] ✅[^lab]. Add partners with `AddTrustedOrigin("https://partner.example")` (exact string, no trailing slash) and server-to-server endpoints with `AddInsecureBypassPattern`, which matches like `ServeMux` and does not cover paths the mux would redirect ✅[^pkg] ✅[^lab].
 **Use this when:** a Go web app authenticates browsers with cookies and has state-changing `POST`, `PUT`, `PATCH` or `DELETE` handlers, and you want CSRF (cross-site request forgery) protection without tokens.
-**Not this doc:** the decision algorithm and all 49 lab results → `go/standard-library/csrf-and-cross-origin-protection-deep-dive.md`; handlers, middleware and `ServeMux` patterns → `go/standard-library/net-http.md`; the review rule → `go/best-practices/security.md` (`GB-X8`).
+**Not this doc:** the decision algorithm and all 49 lab cases → `go/standard-library/csrf-and-cross-origin-protection-deep-dive.md`; handlers, middleware and `ServeMux` patterns → `go/standard-library/net-http.md`; the review rule → `go/best-practices/security.md` (`GB-X8`).
 
 ## Goal & prerequisites
 **End state:** every request to the app passes through the guard; a cross-site form post gets 403 (or your deny page), a same-origin post reaches the handler, a listed partner and listed webhook paths get through.

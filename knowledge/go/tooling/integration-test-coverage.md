@@ -65,7 +65,7 @@ ranked-sources: true
    mkdir merged && go tool covdata merge -i=cov1,cov2 -o merged
    ```
    Both gave the same percentages in the lab ✅[^lab].
-7. For a server that is stopped by a signal, either handle the signal and return from `main` (or call `os.Exit`), or build with `-covermode=atomic` and write snapshots from the program:
+7. For a server that is stopped by a signal, either handle the signal and return from `main` (or call `os.Exit`), which follows from the documented rule that counters are written when `main` returns or the program calls `os.Exit` ✅[^build-cover] (the handled-signal variant itself was not run in the lab), or build with `-covermode=atomic` and write snapshots from the program:
    ```go
    _ = coverage.WriteMetaDir(dir)     // runtime/coverage
    _ = coverage.WriteCountersDir(dir) // fails in -covermode=set builds
@@ -99,7 +99,7 @@ Build without `-cover`; nothing else changes. Delete the coverage directories.
 - Use one `-covermode` for every binary whose data you merge.
 
 ## Verification status
-- Verified: 23 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 24 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/go/integration-test-coverage-2026-12-04/` — lab of 2026-12-04 in `golang:1.27.4` (index digest `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, `--network none`): `main.go`, `greet/greet.go`, `run.sh`, raw output `out/run.txt`. [^lab]

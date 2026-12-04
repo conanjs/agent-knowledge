@@ -54,7 +54,7 @@ func (*sleeps) String() string { return "sleeps" }
 | Unit checker: `unitchecker` | The build system, one compilation unit per run, via a `.cfg` file | In summary files next to the build outputs | Only units whose inputs changed | `go vet`, `go test`'s vet step, `go fix`, Bazel's nogo ✅[^analysis] ✅[^unitchecker] |
 | Incremental server | gopls | Cached summary files | Changed packages | Editors ✅[^analysis] |
 
-A `singlechecker` or `multichecker` binary also speaks the unit-checker protocol, so the same binary works standalone and as `-vettool` ✅[^unitchecker] ✅[^singlechecker].
+A `singlechecker` or `multichecker` binary also speaks the unit-checker protocol, so the same binary works standalone and as `-vettool` ✅[^analysis] ✅[^unitchecker] ✅[^singlechecker].
 
 ## 3. How it works
 
@@ -81,12 +81,12 @@ A `singlechecker` or `multichecker` binary also speaks the unit-checker protocol
 
 1. `go vet -vettool=prog` replaces the built-in analyzers with `prog` ✅[^vet].
 2. The build system runs the unit checker once per compilation unit, dependencies first; each run reads the package's sources and one summary per direct import and writes its own summary, so the build system can cache it or skip it when no input changed ✅[^unitchecker].
-3. Protocol: `-V=full` and `-flags` describe the tool; `-json` writes diagnostics as JSON to standard output; the only argument is a `.cfg` file ✅[^unitchecker]. In go1.27.4 every run in `go vet -x` had the form `TERM='dumb' /tmp/bin/nosleep -json $WORK/b007/vet.cfg`, and `go vet` printed the diagnostics in plain text ✅[^lab].
+3. Protocol: `-V=full` and `-flags` describe the tool; `-json` writes diagnostics as JSON to standard output; the only argument is a `.cfg` file ✅[^unitchecker]. In go1.27.4 the first tool line that `go vet -x` printed was `TERM='dumb' /tmp/bin/nosleep -json $WORK/b007/vet.cfg` in run 1 and `… $WORK/b075/vet.cfg` in runs 3 and 4; all 74 tool lines of run 1 matched the pattern `/tmp/bin/nosleep.*vet.cfg`, and `go vet` printed the diagnostics in plain text ✅[^lab]. (Corrected on 2026-12-04: this said "every run … had the form `TERM='dumb' /tmp/bin/nosleep -json $WORK/b007/vet.cfg`"; the raw output keeps only the first tool line of each run and a count of lines matching that pattern, so `TERM='dumb'` and `-json` are shown for those first lines only.)
 4. Cache behaviour, `go vet -x` with a fresh `GOCACHE` ✅[^lab]:
 
 | Run | Change before it | Tool runs | Diagnostics printed |
 |---|---|---|---|
-| 1 | none (empty cache) | 74 (67 standard library, `lib`, `app`) | 3 |
+| 1 | none (empty cache) | 74: 67 in `GOROOT` package directories, 2 in the module (`lib`, `app`), 5 that the script's `grep -B2` for a `cd` line did not attribute | 3 |
 | 2 | none | 0 | the same 3, from the cache |
 | 3 | a comment appended to `lib/lib.go` | 1 (`lib`) | the same 3 |
 | 4 | `lib.Backoff` body emptied | 2 (`lib`, `app`) | 1 (`main.go:17`) |
@@ -137,7 +137,7 @@ Invariants: a pass never sees another package's syntax, only its types and facts
 - [Package unitchecker](https://pkg.go.dev/golang.org/x/tools/go/analysis/unitchecker@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: Summary, §2, §3.4, §5. [^unitchecker]
 - [Package singlechecker](https://pkg.go.dev/golang.org/x/tools/go/analysis/singlechecker@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: §2, §5. [^singlechecker]
 - [Package multichecker](https://pkg.go.dev/golang.org/x/tools/go/analysis/multichecker@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: §5. [^multichecker]
-- [Command vet](https://pkg.go.dev/cmd/vet) — Go team, go1.27.4 (with `go help vet` in the lab's `godoc/`). Rank 1. Backs: §1, §3.4, §5 (`-vettool`). [^vet]
+- [Command go: Report likely mistakes in packages](https://pkg.go.dev/cmd/go#hdr-Report_likely_mistakes_in_packages) — Go team, go1.27.4 (the same text as `go help vet`, saved in the lab's `godoc/analysis.txt`). Rank 1. Backs: §1, §3.4, §5 (`-vettool`). Corrected on 2026-12-04: this entry cited [Command vet](https://pkg.go.dev/cmd/vet), whose go1.27.4 page does not mention `-vettool`; the flag is documented under `go vet` in the `go` command's docs. [^vet]
 
 ## Related
 - `go/tooling/custom-analyzers-with-go-analysis.md` — the how-to distilled from this deep dive.

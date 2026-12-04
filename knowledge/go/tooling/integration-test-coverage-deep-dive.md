@@ -84,11 +84,13 @@ All from `research/go/integration-test-coverage-2026-12-04/out/run.txt` ✅[^lab
 `app -mode a`, `-mode b -name gopher`, `-mode b` into `d1`:
 
 ```
-covcounters.46a53f99….1905.1796331322264724766
-covcounters.46a53f99….1910.1796331322267539231
-covcounters.46a53f99….1915.1796331322270677128
+covcounters.46a53f99….1964.1796331476964474640
+covcounters.46a53f99….1969.1796331476966335696
+covcounters.46a53f99….1974.1796331476968399870
 covmeta.46a53f99187eb84316f05c0572b13d2c
 ```
+
+Corrected on 2026-12-04: the counter-file names listed process IDs 1905, 1910, 1915 and timestamps 1796331322264724766, 1796331322267539231, 1796331322270677128, which are not in the committed `out/run.txt`; the names above are the ones it holds (process IDs and timestamps change on every run).
 
 | Command | Output |
 |---|---|
@@ -106,8 +108,8 @@ covmeta.46a53f99187eb84316f05c0572b13d2c
 | `covdata merge -i=d1,d2 -o merged` | 1 `covmeta`, 1 `covcounters` with process ID 0 |
 | `covdata percent -i=merged` | `covlab 30.4%`, `covlab/greet 100.0%` |
 | `covdata percent -i=d1,d2` (no merge) | the same 30.4% and 100.0% |
-| `covdata subtract -i=d1,d2` then `func` | `Hello 100.0%`, `Bye 0.0%` (blocks only d1 covered) |
-| `covdata intersect -i=d1,d2` then `func` | `main 17.4%`, `Hello 0.0%`, `Bye 0.0%` |
+| `covdata subtract -i=d1,d2` then `func` | `main 8.7%`, `Hello 100.0%`, `Bye 0.0%`, total 26.7% (blocks only d1 covered) |
+| `covdata intersect -i=d1,d2` then `func` | `main 17.4%`, `Hello 0.0%`, `Bye 0.0%`, total 13.3% |
 
 ### 4.3 How the process ended
 
@@ -125,7 +127,7 @@ covmeta.46a53f99187eb84316f05c0572b13d2c
 | Item | Value |
 |---|---|
 | Build | `go build -cover [-covermode=set|count|atomic] [-coverpkg=patterns]` ✅[^cmd-go] ✅[^build-cover] |
-| Run | `GOCOVERDIR=<existing dir>` ✅[^build-cover] |
+| Run | `GOCOVERDIR=<dir>`, created beforehand as in every example of the build-cover page and every lab run ✅[^build-cover] ✅[^lab]; whether the binary creates a missing directory itself is ⚠️ unverified (the page does not say, and the lab did not try it). Corrected on 2026-12-04: this row said `GOCOVERDIR=<existing dir>` as if the page required it |
 | Report | `go tool covdata <mode> -i=<dir1,dir2,…> [-pkg=patterns] [-o=…]` ✅[^build-cover] |
 | Legacy profile | `covdata textfmt -o profile.txt`, then `go tool cover -func` or `-html` ✅[^build-cover] |
 | All non-standard dependencies | `go list -f '{{if not .Standard}}{{.ImportPath}}{{end}}' -deps . | paste -sd ","` into `-coverpkg` ✅[^build-cover] |

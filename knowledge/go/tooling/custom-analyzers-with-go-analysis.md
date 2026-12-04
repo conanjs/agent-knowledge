@@ -22,7 +22,7 @@ ranked-sources: true
 **End state:** a module `example.com/nosleep` with the analyzer, a passing `go test`, a `nosleep` command, and `go vet -vettool` reporting `time.Sleep in non-test code` in a target module.
 
 **Needs:**
-- Go 1.27 (the lab ran 1.27.4) and network access to the module proxy for `golang.org/x/tools` v0.53.0 ✅[^lab].
+- Go 1.27.4, the version the lab ran (earlier versions were not tried), and network access to the module proxy for `golang.org/x/tools` v0.53.0 ✅[^lab].
 - A target module to check (the lab's `sample`).
 
 | Term | Plain meaning | Everyday comparison |
@@ -32,12 +32,12 @@ ranked-sources: true
 | Vet tool | A checker binary that `go vet -vettool` runs once per package ✅[^unitchecker] | A hired inspector the building authority schedules |
 
 ## Steps
-1. Create the module and pin the framework:
+1. Create the module in a folder `analyzer/` next to the target module (the lab's layout: `analyzer/` and `sample/` side by side) and pin the framework:
    ```sh
    go mod init example.com/nosleep
    go get golang.org/x/tools@v0.53.0
    ```
-   `go mod tidy` added `golang.org/x/mod` v0.43.0 and `golang.org/x/sync` v0.25.0 as indirect requirements ✅[^lab].
+   After the code of steps 2 to 5 exists, run `go mod tidy`; in the lab it added `golang.org/x/mod` v0.43.0 and `golang.org/x/sync` v0.25.0 as indirect requirements ✅[^lab].
 2. Write the analyzer in `nosleep/nosleep.go`: declare `Requires: []*analysis.Analyzer{inspect.Analyzer}`, `FactTypes: []analysis.Fact{new(sleeps)}` and `Run`. In `Run`, take the inspector from `pass.ResultOf[inspect.Analyzer]`, visit `*ast.FuncDecl` nodes, skip files whose name ends in `_test.go`, resolve each call with `typeutil.StaticCallee(pass.TypesInfo, call)`, and:
    - for `time.Sleep`: `pass.Reportf(call.Pos(), "time.Sleep in non-test code")` and `pass.ExportObjectFact(fn, new(sleeps))`;
    - for a callee in another package: `if pass.ImportObjectFact(callee, new(sleeps)) { pass.Reportf(…) }`.
@@ -66,11 +66,11 @@ ranked-sources: true
    GOBIN=$PWD/bin go install ./cmd/nosleep
    cd ../sample && ../analyzer/bin/nosleep ./...
    ```
-7. Run it through `go vet`, which caches per package:
+7. Run it through `go vet`, which caches per package, still from `sample/`:
    ```sh
-   go vet -vettool=$(which nosleep) ./...
+   go vet -vettool="$PWD/../analyzer/bin/nosleep" ./...
    ```
-   ✅[^vet] ✅[^singlechecker]
+   ✅[^vet] ✅[^singlechecker] With the binary on `PATH` (a plain `go install`), `-vettool=$(which nosleep)` works the same way; the lab used an absolute path, `/tmp/bin/nosleep`. (Corrected on 2026-12-04: the command was `go vet -vettool=$(which nosleep) ./...`, which finds nothing after step 6 installs into `$PWD/bin`, a folder not on `PATH`.)
 
 ## Verify
 | Check | Expected (lab) |
@@ -78,7 +78,7 @@ ranked-sources: true
 | `go test ./nosleep` | `--- PASS: TestNoSleep` ✅[^lab] |
 | `nosleep ./...` in `sample` | `lib/lib.go:7:18: time.Sleep in non-test code`, `app/main.go:11:2: call to lib.Backoff, which calls time.Sleep`, `app/main.go:17:2: time.Sleep in non-test code`; nothing from `_test.go`; exit 3 ✅[^lab] |
 | `go vet -vettool=… ./...` | the same 3 diagnostics, exit 1 ✅[^lab] |
-| `go vet -x -vettool=… ./...` twice | first run: lines `… nosleep -json $WORK/bNNN/vet.cfg` (74 in the lab); second run: none, same diagnostics ✅[^lab] |
+| `go vet -x -vettool=… ./...` twice | first run: lines matching `nosleep … vet.cfg`, the first one `TERM='dumb' /tmp/bin/nosleep -json $WORK/b007/vet.cfg` (74 such lines in the lab); second run: none, same diagnostics ✅[^lab] (Corrected on 2026-12-04: the expected line was given as `… nosleep -json $WORK/bNNN/vet.cfg` for all 74; the raw output shows `-json` only on the first line it kept) |
 
 ## Troubleshooting
 | Symptom | Cause | Fix |
@@ -87,7 +87,7 @@ ranked-sources: true
 | CI passes although `nosleep -json` printed findings | With `-json` the standalone command exited 0 ✅[^lab] | Fail on the JSON content, or run without `-json` (exit 3) or through `go vet` (exit 1) |
 | The cross-package diagnostic is missing | The fact was not exported for the callee, or the type has no `FactTypes` entry ✅[^analysis] | Declare the fact type; export it from the pass of the package that declares the function |
 | First `go vet -vettool` run is slow | The tool runs on every dependency, standard library included, to compute facts: 74 runs for a 2-package module ✅[^analysis] ✅[^lab] | Expected; later runs are cached (0 runs when nothing changed) |
-| Diagnostics in test files although you skip them | Drivers also analyze the test variant of each package (`[sample/app.test]` in the JSON) ✅[^lab] | Skip by file name in `Run`, as in step 2 |
+| Diagnostics reported in `_test.go` files although you expected the driver to leave tests out | Drivers also analyze the test variant of each package (`[sample/app.test]` in the JSON) ✅[^lab] | Skip by file name in `Run`, as in step 2 |
 
 ## Rollback
 Remove the `-vettool` flag from CI; `go vet` returns to its built-in analyzers ✅[^vet].
@@ -107,7 +107,7 @@ Remove the `-vettool` flag from CI; `go vet` returns to its built-in analyzers �
 - [Package unitchecker](https://pkg.go.dev/golang.org/x/tools/go/analysis/unitchecker@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: prerequisites (one run per package). [^unitchecker]
 - [Package singlechecker](https://pkg.go.dev/golang.org/x/tools/go/analysis/singlechecker@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: Summary, Steps 5 and 7. [^singlechecker]
 - [Package multichecker](https://pkg.go.dev/golang.org/x/tools/go/analysis/multichecker@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: Step 5. [^multichecker]
-- [Command vet](https://pkg.go.dev/cmd/vet) — Go team, go1.27.4. Rank 1. Backs: Step 7, Rollback. [^vet]
+- [Command go: Report likely mistakes in packages](https://pkg.go.dev/cmd/go#hdr-Report_likely_mistakes_in_packages) — Go team, go1.27.4 (the same text as `go help vet`, saved in the lab's `godoc/analysis.txt`). Rank 1. Backs: Step 7, Rollback. Corrected on 2026-12-04: this entry cited [Command vet](https://pkg.go.dev/cmd/vet), whose go1.27.4 page does not mention `-vettool`. [^vet]
 - `go/tooling/custom-analyzers-with-go-analysis-deep-dive.md` — the deep dive this doc was synthesized from.
 
 ## Related

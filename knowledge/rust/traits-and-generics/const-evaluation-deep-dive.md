@@ -14,7 +14,7 @@ tags: [rust, const, const-fn, const-eval, const-context, inline-const, const-gen
 # Const evaluation, `const fn` and const generics: a lab deep dive
 
 ## Summary
-**TL;DR:** Rust runs a subset of the language inside the compiler. Code in a *const context* (an array length, a `const` or `static` initializer, an enum discriminant, a const generic argument, a `const { }` block) is always evaluated at compile time, and a `const fn` is an ordinary function that is also allowed there. Because the evaluation happens at compile time, overflow, out-of-bounds indexing and `panic!` in a const context become compile errors (E0080), while the same `const fn` called at run time panics in a debug build and wraps in a release build. The evaluator uses the **target's** sizes, not the host's. Seventeen programs ran on rustc 1.100.1 to show each rule, including a CRC-32 (cyclic redundancy check) lookup table that lands in read-only data ready-made, and a matrix type whose dimensions the type checker enforces.
+**TL;DR:** Rust runs a subset of the language inside the compiler. Code in a *const context* (an array length, a `const` or `static` initializer, an enum discriminant, a const generic argument, a `const { }` block) is always evaluated at compile time, and a `const fn` is an ordinary function that is also allowed there. Because the evaluation happens at compile time, a `panic!` or failed `assert!` in a const context becomes a compile error (E0080) in debug and release builds alike. Integer overflow inside a `const fn` became E0080 only in the debug build: with `rustc -O` the constant silently wrapped to 0, as the same function called at run time does (it panics in a debug build). Corrected on 2026-12-04: this sentence said overflow in a const context is always a compile error; the lab's own `-O` run (§3.4) shows otherwise. The evaluator uses the **target's** sizes, not the host's. Seventeen programs ran on rustc 1.100.1 to show each rule, including a CRC-32 (cyclic redundancy check) lookup table that lands in read-only data ready-made, and a matrix type whose dimensions the type checker enforces.
 **Use this when:** you decide what can be computed at compile time, read E0015 or E0080, want a compile-time assertion, build a lookup table or a fixed-size API, or wonder why a `const` value differs on another target.
 **Depth:** the five const contexts and the allowed expression list; `const fn` rules and its two lives (compile time and run time); errors at compile time against panics at run time; target-dependent evaluation, with the wasm32 build marked not run; const items against inline `const { }` blocks and when each is evaluated; const generic parameters, their argument syntax and limits; 17 programs with raw outputs; the misconceptions the runs settle.
 
@@ -54,6 +54,8 @@ The Reference defines constant evaluation as computing expressions during compil
                                    overflow → panic (debug) or wrap (release)
 ```
 
+The "error → E0080" branch holds for panics and failed assertions in both build modes; for overflow inside a `const fn` it held only in the debug build (§3.4) ✅[^lab].
+
 **Actors** and their jobs:
 
 - **The programmer** — their job: mark which functions are allowed in const contexts, via the `const` qualifier on `fn`.
@@ -88,11 +90,14 @@ Overflow and out-of-bounds indexing are compiler errors when the value must be e
 
 | Where it ran | Result |
 |---|---|
-| `const BOOM: u8 = add_one(255);` | E0080 "attempt to compute `u8::MAX + 1_u8`, which would overflow", pointing inside `add_one` |
+| `const BOOM: u8 = add_one(255);`, debug build | E0080 "attempt to compute `u8::MAX + 1_u8`, which would overflow", pointing inside `add_one` |
+| same, release build (`-O`) | builds; prints `0`, exit code 0 (the constant wrapped) |
 | `add_one(black_box(255))`, debug build | panic "attempt to add with overflow", exit code 101 |
 | same, release build (`-O`) | prints `result: 0`, exit code 0 (the addition wrapped) |
 
-The release row is plain `rustc -O`, which leaves run-time overflow checks off; Cargo's `overflow-checks` profile key (on in `dev`, off in `release`) is covered in `rust/project-structure/cargo-workspaces-features-and-profiles.md`. The const row does not depend on the build mode: the `-O` build of `c03` failed with the same E0080 ✅[^lab].
+The release rows are plain `rustc -O`, which leaves overflow checks off; Cargo's `overflow-checks` profile key (on in `dev`, off in `release`) is covered in `rust/project-structure/cargo-workspaces-features-and-profiles.md`. The const row **does** depend on the build mode: the `-O` build of `c03` compiled and printed `0` ✅[^lab]. Corrected on 2026-12-04: this paragraph said "The const row does not depend on the build mode: the `-O` build of `c03` failed with the same E0080"; `out/c03_overflow_const.release.txt` shows `[rustc exit code: 0]` and the output `0`.
+
+So the Reference's sentence that overflow is a compiler error in a const context ✅[^ce] did not hold for overflow inside a `const fn` body under `-O` on rustc 1.100.1 ✅[^lab]. The likely reason is that rustc compiles a `const fn` body with the crate's overflow-check setting, so without checks `x + 1` is a wrapping add that the evaluator never flags, while `const` and `static` initializers themselves are always built with checks ⚠️ unverified (not checked against the rustc source or docs; a direct `const X: u8 = 255 + 1;` under `-O` was not run). Panics are unaffected: `c09`, `c14` and `c16` failed with E0080 in both modes ✅[^lab].
 
 ### 3.5 The target, not the host
 
@@ -111,7 +116,7 @@ A `static`, by contrast, has one address; the lab uses `static TABLE: [u32; 256]
 A const block is a block whose body evaluates at compile time; it is also called an inline const, and unlike a `const` item its type is inferred ✅[^blk]. It desugars to a constant item with the surrounding generic parameters in scope, so it may use `T` and `N` where a free `const` cannot ✅[^blk]. Stable since Rust 1.79 ✅[^r179].
 
 When it is evaluated:
-- If the block is executed at run time, the constant is guaranteed to have been evaluated, even if its value is ignored ✅[^blk]. That makes `const { assert!(...) }` a compile-time check **per instantiation** of a generic function: `checked_size::<u64>()` built and printed 8, while `checked_size::<()>()` failed with E0080 "evaluation panicked: zero-sized type not allowed … while instantiating `fn checked_size::<()>`" ✅[^lab].
+- If the block is executed at run time, the constant is guaranteed to have been evaluated, even if its value is ignored ✅[^blk]. That makes `const { assert!(...) }` a compile-time check **per instantiation** of a generic function: `checked_size::<u64>()` built and printed 8, while `checked_size::<()>()` failed with E0080 "evaluation panicked: zero-sized type not allowed" in both modes, the debug build adding the note "the above error was encountered while instantiating `fn checked_size::<()>`" ✅[^lab].
 - If the block is not executed (dead code), it "may or may not" be evaluated ✅[^blk]. rustc 1.100.1 evaluated `if false { const { panic!(..) }; }` and failed the build in both debug and release ✅[^lab]; the Reference does not promise that, so do not rely on either outcome.
 
 A const block also fixes array repeat of non-`Copy` values: `[empty_vec; 3]` was E0277 "`Vec<u8>: Copy` is not satisfied", while `[const { Vec::new() }; 3]` built `[[], [], []]` ✅[^lab] ✅[^r179].
@@ -199,7 +204,7 @@ The first is evaluated even in an uncalled function ✅[^ci]; the second only fo
 | Const parameter types: integers, `char`, `bool` | — | ✅[^gen] |
 | A const parameter in a type or repeat length must stand alone | "generic parameters may not be used in const operations" | ✅[^gen] ✅[^lab] |
 | A const argument that is not a literal or single identifier needs `{ }` | — | ✅[^gen] |
-| Array repeat of a non-`Copy` value needs `const { }` | E0277 without it | ✅[^r179] ✅[^lab] |
+| Array repeat of a non-`Copy` value needs a `const { }` operand (or, outside repeat syntax, `core::array::from_fn`, which rustc's help suggests) | E0277 without it | ✅[^r179] ✅[^lab] |
 | A heap value cannot be a constant's value | "`Box::<T>::new_uninit` is not yet stable as a const fn" for `const V: Vec<u8> = vec![1, 2, 3]` | ✅[^lab] |
 | Evaluation uses the target's sizes | — | ✅[^ce] |
 
@@ -208,11 +213,11 @@ The first is evaluated even in an uncalled function ✅[^ci]; the second only fo
 | Belief | What the lab and sources show |
 |---|---|
 | "`const fn` runs at compile time." | Only in a const context; elsewhere it is a normal function ✅[^ce] ✅[^lab]. Wrap the call in `const { f(x) }` or a `const` item to force it. |
-| "Overflow in a `const fn` is caught the same way everywhere." | Compile error in a const context, panic in a debug run, silent wrap in a release run ✅[^lab]. |
+| "Overflow in a `const fn` is caught the same way everywhere." | Debug build: compile error in a const context, panic at run time. Release (`-O`) build: silent wrap in both places ✅[^lab]. (Corrected on 2026-12-04: the old text said "compile error in a const context" without the build-mode condition; the `-O` const build succeeded.) |
 | "A `const` computed on my machine is the value users get." | It is computed for the target being compiled, so `usize::MAX` and `size_of` follow the target ✅[^ce]. The wasm32 check itself was not run here. |
 | "An unused `const` costs nothing and is never checked." | Free constants are always evaluated, even in uncalled functions ✅[^ci] ✅[^lab]. |
 | "A `const { panic!() }` in dead code is safe to leave." | The Reference allows either outcome ✅[^blk]; 1.100.1 failed the build ✅[^lab]. |
-| "`[Vec::new(); 3]` needs `Clone`." | It needs `Copy`, or a `const { }` operand ✅[^lab] ✅[^r179]. |
+| "`[Vec::new(); 3]` needs `Clone`." | It needs `Copy`, or a `const { }` operand ✅[^lab] ✅[^r179]; rustc's help also points to `core::array::from_fn` ✅[^lab]. |
 | "`vec![]` works in a `const`." | Rejected on 1.100.1, with an "unstable const fn" message rather than a dedicated heap error ✅[^lab]. |
 | "`[u8; N + 1]` is fine in a generic fn." | Rejected: const parameters must stand alone in types ✅[^gen] ✅[^lab]. |
 | "`for` loops work in a `const fn`." | E0015 on 1.100.1; use `while` ✅[^lab]. |
