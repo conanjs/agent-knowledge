@@ -22,3 +22,8 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-03
 - updated: 2026-12-04
 - note: V, 2026-12-04: done as far as we can go; the rest waits on upstream (both PRs open, unmerged; do not build unmerged PR code). Docs already state current behaviour and the workaround (SQL script or bundle)
+
+### T-199 PR #61: run the review-knowledge-doc skill over its 168 changed docs
+- status: open
+- next: After the T-65 2 GiB run: split the 168 knowledge files changed in kb/docs-2026-12-04 vs kb/windows-round-2026-12-03 (125 new, 16,328 lines added) by topic across a few review agents; each runs the skill steps 1-5 (read every file in full, checks a-j, fix without erasing), then one validate-docs-urls run over the branch; needs V's go-ahead
+- from: 2026-12-04
