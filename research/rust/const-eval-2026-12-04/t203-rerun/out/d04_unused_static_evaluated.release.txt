@@ -1,0 +1,17 @@
+$ rustc --edition 2024 -O src/d04_unused_static_evaluated.rs -o build/d04_unused_static_evaluated.release.exe
+error[E0080]: evaluation panicked: the initializer of the unused static TABLE was evaluated
+ --> src/d04_unused_static_evaluated.rs:7:28
+  |
+7 | static TABLE: [u32; 256] = make_table_or_panic(true);
+  |                            ^^^^^^^^^^^^^^^^^^^^^^^^^ evaluation of `TABLE` failed inside this call
+  |
+note: inside `make_table_or_panic`
+ --> src/d04_unused_static_evaluated.rs:4:15
+  |
+4 |     if fail { panic!("the initializer of the unused static TABLE was evaluated"); }
+  |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the failure occurred here
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0080`.
+[rustc exit code: 1]

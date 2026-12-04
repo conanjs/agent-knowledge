@@ -2,7 +2,7 @@
 # T-203 re-run of the const-eval lab: does an unused `static TABLE = make_table()` stay in the binary
 # (d01, with c06 as the used control and d02 with #[used] as the counter-case), and does a static have
 # one address (d03)?
-# Usage (Git Bash on Windows, from any folder): bash run.sh smoke | bash run.sh main
+# Usage (Git Bash on Windows, from any folder): bash run.sh smoke | bash run.sh main | bash run.sh evaluated
 # Same setup as ../run.sh (rustc --edition 2024, debug and -O, host toolchain), plus a private CARGO_HOME
 # and CARGO_NET_OFFLINE=true as in ../t200-rerun/run.sh. Nothing is downloaded.
 set -u
@@ -82,5 +82,12 @@ main)
   build src/d03_static_address.rs d03_static_address debug
   build src/d03_static_address.rs d03_static_address release -O
   ;;
-*) echo "usage: bash run.sh smoke|main"; exit 2 ;;
+evaluated)
+  # Added after the main stage: is an unused static's initializer evaluated? (d04)
+  [ -f out/d_table_presence.txt ] || { echo "run the main stage first"; exit 1; }
+  if compgen -G 'out/d04*' >/dev/null; then echo "out/ already holds d04 output: move it to out/superseded/<name>/ first"; exit 1; fi
+  build src/d04_unused_static_evaluated.rs d04_unused_static_evaluated debug
+  build src/d04_unused_static_evaluated.rs d04_unused_static_evaluated release -O
+  ;;
+*) echo "usage: bash run.sh smoke|main|evaluated"; exit 2 ;;
 esac
