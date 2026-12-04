@@ -88,7 +88,7 @@ ConfigMap consumption and updates, LimitRange, ResourceQuota for pods, QoS class
 | `--pod-max-pids` / `podPidsLimit` | kubelet (per node; not in the pod spec) | 128 | ✅[^pid][^l00] |
 | `pid=<n>` in `--system-reserved`, `--kube-reserved` | kubelet: PIDs kept for the system and Kubernetes daemons | not set | ✅[^pid] |
 | `pids.max` inside the container | container cgroup | `max` | ✅[^l00][^l40] |
-| `pids.max` of `kubepods/<qos>/pod<uid>` on the node | pod cgroup | `128` | ✅[^l40][^l41] |
+| `pids.max` of the pod cgroup on the node: `kubepods/besteffort/pod<uid>` for the BestEffort `pidtest` pod, `kubepods/pod<uid>` for the fork-bomb pod, whose limits-only resources make it Guaranteed (corrected on 2026-12-04: this read `kubepods/<qos>/pod<uid>`) | pod cgroup | `128` | ✅[^l40][^l41] |
 | `pids.events` | pod cgroup: forks refused | `max 66` after 20 s of fork bomb | ✅[^l41] |
 | Fork past the limit | the workload | `sh: can't fork: Resource temporarily unavailable` | ✅[^pid][^l40] |
 | `kubectl exec` into a full pod | runc | `unable to spawn stage-2: Resource temporarily unavailable` | ✅[^l40] |
@@ -97,7 +97,7 @@ ConfigMap consumption and updates, LimitRange, ResourceQuota for pods, QoS class
 - LimitRange and ResourceQuota act only at admission: existing pods keep their values. ✅[^lr][^rq]
 - With a limits-only container, the request comes from the limit even when a LimitRange has a `defaultRequest`. ✅[^l22]
 - Zombie processes keep their PIDs: a container whose PID 1 never reaps children stayed at 126 of 128 PIDs after its children exited. ✅[^l42]
-- A quota rejection of a Deployment's pods appears only in the ReplicaSet's events, not as an error on `kubectl apply`. ✅[^l33]
+- A quota rejection of a Deployment's pods is not an error on `kubectl apply`: the Deployment shows fewer ready pods (`2/3`), and the quota message appears in the ReplicaSet's `FailedCreate` events. ✅[^l33] The lab did not run `kubectl describe deployment`, which the page suggests for the status. ✅[^rq] (Corrected on 2026-12-04: this said the rejection "appears only in the ReplicaSet's events".)
 
 ## Takeaways
 - Read config that must change at run time from a mounted ConfigMap file, re-read it, and never mount it with `subPath`; roll the pods for env-var config.
@@ -106,7 +106,7 @@ ConfigMap consumption and updates, LimitRange, ResourceQuota for pods, QoS class
 - Set `podPidsLimit` on every node, the same everywhere, and run a PID 1 that reaps children. [rule-candidate]
 
 ## Verification status
-- Verified: 39 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 40 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [ConfigMaps](https://kubernetes.io/docs/concepts/configuration/configmap/) — Kubernetes project, living (retrieved 2026-12-04). Backs: consumers and updates, immutable, size, cache modes. [^cm]
