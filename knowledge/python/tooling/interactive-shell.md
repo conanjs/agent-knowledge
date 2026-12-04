@@ -52,8 +52,8 @@ The default interactive shell that `python` starts with no script, `-c` or `-m` 
 | `FORCE_COLOR` | Color regardless of `TERM` ✅[^cmdline] | — |
 | `TERM=dumb` | No color ✅[^cmdline] | — |
 | `PYTHON_BASIC_COMPLETER` (any value) | Completion through `rlcompleter`, without colors (docs only) ✅[^cmdline] | 3.15 |
-| `PYTHONSTARTUP` | File run before the first prompt in the session's namespace; may set `sys.ps1`, `sys.ps2`, `sys.__interactivehook__`; not read with `-i` ✅[^cmdline]; a file setting `sys.ps1 = 'py> '` changed the prompt ✅[^lab] | — |
-| `PYTHONINSPECT` | Same as `-i`; uses PyREPL if possible, and then also runs `PYTHONSTARTUP` (docs only) ✅[^cmdline] | 3.13 change |
+| `PYTHONSTARTUP` | File run before the first prompt in the session's namespace; may set `sys.ps1`, `sys.ps2`, `sys.__interactivehook__` ✅[^cmdline]; a file setting `sys.ps1 = 'py> '` changed the prompt ✅[^lab]. With `-i` the page disagrees with itself: the `-i` entry says the file is not read, the `PYTHONINSPECT` entry (next row) says PyREPL also runs it (docs only, not run) ✅[^cmdline] | — |
+| `PYTHONINSPECT` | Same as `-i`; uses PyREPL if possible, and then also runs `PYTHONSTARTUP` (docs only; contradicts the `-i` entry, see the previous row) ✅[^cmdline] | 3.13 change |
 
 ### Version timeline
 
@@ -67,6 +67,7 @@ The default interactive shell that `python` starts with no script, `-c` or `-m` 
 - Color in the lab: prompt bold magenta, keywords bold blue, strings green, comments red, numbers yellow, built-ins such as `print` cyan ✅[^lab]; `_colorize.set_theme()` may change or disappear ✅[^wn314].
 - Completing `obj.attr` evaluates `obj`, which can run a `__getattr__()` ✅[^tut14].
 - Tutorial chapter 14 still describes completion and history through GNU Readline ✅[^tut14]; chapter 16 describes PyREPL ✅[^tut16].
+- What's New 3.15 says `from … import` + Tab imports standard-library modules automatically and asks only for other modules ✅[^wn315]; on 3.15.2, `from math import fl` + Tab still asked first (Catalog row) ✅[^lab].
 - A script that drives the shell must send the Up arrow as `ESC O A`: PyREPL switches the terminal to application cursor-key mode (`ESC [ ? 1 h`) ✅[^lab].
 
 ## Takeaways
@@ -75,7 +76,7 @@ The default interactive shell that `python` starts with no script, `-c` or `-m` 
 - Put interactive helpers in a `PYTHONSTARTUP` file; it runs only in interactive sessions.
 
 ## Verification status
-- Verified: 55 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 58 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/interactive-shell-2026-12-04/` — `drive_repl.py`, four pty sessions (PyREPL, basic REPL, `NO_COLOR`, `PYTHONSTARTUP`) run twice on 2026-12-04 in `python:3.15` (CPython 3.15.2); keystrokes and raw bytes in `out/run1/` and `out/run2/`. Rank 1 (primary measurement). Backs: Summary, Catalog, Lookup notes. [^lab]
