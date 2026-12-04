@@ -148,14 +148,14 @@ S15 sqlite3.version ('ok', '2.6.0', ['DeprecationWarning: version is deprecated 
 | S14 `connect(":memory:", 5.0)` | no warning ✅[^lab] | `DeprecationWarning: Passing more than 1 positional argument to sqlite3.connect() is deprecated ...` ✅[^lab] | no warning ✅[^lab] |
 | S08 `SELECT ?1, ?1` with `(7,)` | `(7, 7)`, no warning ✅[^lab] | `(7, 7)`, no warning ✅[^lab] | `(7, 7)` with `DeprecationWarning: Binding 1 ('?1') is a named parameter ...` (`out/wsl-3.12.3-run1.txt`) ✅[^lab] |
 
-The S13 warning matches the 3.13 change "A `ResourceWarning` is emitted if `close()` is not called" ✅[^sqlite3] ✅[^wn313]. The S08 difference is a patch-level fix inside 3.12: `bind_parameters()` in v3.12.3 warns whenever SQLite reports a parameter name (`if (name != NULL)`) ✅[^src3123], while v3.12.7 skips names that start with `?` (`if (name != NULL && name[0] != '?')`) ✅[^src3127]. Which 3.12 patch release made the change was not looked up ⚠️ unverified.
+The S13 warning matches the 3.13 change "A `ResourceWarning` is emitted if `close()` is not called" ✅[^sqlite3] ✅[^wn313]. The S08 difference is a patch-level fix inside 3.12: `bind_parameters()` in v3.12.3 warns whenever SQLite reports a parameter name (`if (name != NULL)`) ✅[^src3123], while v3.12.7 skips names that start with `?` (`if (name != NULL && name[0] != '?')`) ✅[^src3127]. The check first appears in the v3.12.4 tag ✅[^src3124]. (Corrected on 2026-12-04: this sentence said which 3.12 patch release made the change "was not looked up" and marked it unverified.)
 
 ### 4.7 Not run: 3.14 and 3.15
 
 From the docs only (not run on 3.14/3.15):
 
 - 3.14: a sequence with named placeholders raises `ProgrammingError` ✅[^wn314] ✅[^sqlite3]; `sqlite3.version` and `version_info` are removed (use `sqlite_version`) ✅[^wn314].
-- 3.15: every `connect()` parameter except `database` is keyword-only; negative sizes in `fetchmany()` and negative `arraysize` raise `ValueError`; deleting `row_factory` or `text_factory` is no longer allowed ✅[^sqlite3]. The 3.15 "What's New" sqlite3 entries read here cover the command-line interface (keyword and name completion, colours) ✅[^wn315]; the `autocommit` default is still `LEGACY_TRANSACTION_CONTROL` in the docs served on 2026-12-04 ✅[^sqlite3].
+- 3.15: every `connect()` parameter except `database` is keyword-only; negative sizes in `fetchmany()` and negative `arraysize` raise `ValueError`; deleting `row_factory` or `text_factory` is no longer allowed ✅[^sqlite3]. The 3.15 "What's New" page lists the `connect()` change under "Porting to Python 3.15", together with positional-only first parameters for `create_function()`, `create_aggregate()`, `set_authorizer()`, `set_progress_handler()` and `set_trace_callback()`; its sqlite3 module section covers the command-line interface (keyword and name completion, colours) ✅[^wn315]. (Corrected on 2026-12-04: this said the 3.15 "What's New" sqlite3 entries cover only the command-line interface; the porting section was missed.) the `autocommit` default is still `LEGACY_TRANSACTION_CONTROL` in the docs served on 2026-12-04 ✅[^sqlite3].
 
 ## 5. Reference & invariants
 
@@ -171,14 +171,14 @@ From the docs only (not run on 3.14/3.15):
 | Expecting `with sqlite3.connect(...) as con:` to close the file | The block commits or rolls back only; the connection stays open | ✅[^sqlite3] ✅[^lab] |
 | Forgetting `commit()` in legacy mode | The rows vanish at `close()` | ✅[^lab] |
 | Calling `commit()` after your own `BEGIN` with `autocommit=True` | Nothing is committed; `in_transaction` stays `True` | ✅[^lab] |
-| Building SQL with `%` or f-strings | Injection: `'x' OR '1'='1'` matched every row | ✅[^lab] |
+| Building SQL with `%` formatting (or f-strings, which build the same text) | Injection: `'x' OR '1'='1'` matched every row; only `%` was run | ✅[^lab] |
 | Relying on the default `date`/`datetime` adapters | Deprecated since 3.12; register your own | ✅[^wn312] |
 | Assuming 3.14 or 3.15 switched to `autocommit=False` by default | Not so: the docs still say the change will come in a future release | ✅[^sqlite3] |
-| Reading `?1` warnings on one 3.12 and not another as a code change | Patch-level difference between 3.12.3 and 3.12.7 | ✅[^src3123] ✅[^src3127] |
+| Seeing `?1` warn on one 3.12 and not on another, and suspecting your own code | The interpreters differ: the check that skips `?NNN` names arrived in 3.12.4, so 3.12.3 warns and 3.12.7 does not | ✅[^src3123] ✅[^src3124] ✅[^src3127] |
 | Sharing one connection across threads with `check_same_thread=False` and no lock | Allowed, but writes may need serializing by the caller | ✅[^sqlite3] |
 
 ## Verification status
-- Verified: 79 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
+- Verified: 81 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/sqlite3-2026-12-04/` — `probe_sqlite3.py` (S00 to S16), `run.sh`, `wsl_run.sh`, two runs on 2026-12-04 01:26 and 01:27 local time on CPython 3.12.7 and 3.13.0 (pyenv-win, Windows 11 Pro 10.0.26300 x64, SQLite 3.45.3) and Ubuntu 24.04's Python 3.12.3 (WSL, SQLite 3.45.1), `-I`; raw outputs in `out/`. Rank 1 (primary measurement). Backs: Summary, §1 to §6. [^lab]
@@ -188,6 +188,7 @@ From the docs only (not run on 3.14/3.15):
 - [What's new in Python 3.14](https://docs.python.org/3/whatsnew/3.14.html) — Python Software Foundation, 2025, retrieved 2026-12-04. Rank 1. Backs: named placeholders with a sequence raise; `version` removed. [^wn314]
 - [What's new in Python 3.15](https://docs.python.org/3/whatsnew/3.15.html) — Python Software Foundation, 2026, retrieved 2026-12-04. Rank 1. Backs: 3.15 sqlite3 entries read (command-line interface). [^wn315]
 - [CPython `Modules/_sqlite/cursor.c` at v3.12.3](https://github.com/python/cpython/blob/v3.12.3/Modules/_sqlite/cursor.c) — CPython core developers, 2024, read 2026-12-04. Rank 1. Backs: §4.6, the `if (name != NULL)` check. [^src3123]
+- [CPython `Modules/_sqlite/cursor.c` at v3.12.4](https://github.com/python/cpython/blob/v3.12.4/Modules/_sqlite/cursor.c) — CPython core developers, 2024, read 2026-12-04. Rank 1. Backs: §4.6, the first 3.12 tag with the `name[0] != '?'` check. [^src3124]
 - [CPython `Modules/_sqlite/cursor.c` at v3.12.7](https://github.com/python/cpython/blob/v3.12.7/Modules/_sqlite/cursor.c) — CPython core developers, 2024, read 2026-12-04. Rank 1. Backs: §4.6, the `name[0] != '?'` check. [^src3127]
 
 ## Related
