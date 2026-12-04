@@ -13,7 +13,7 @@ ranked-sources: true
 # C extensions and ctypes on CPython 3.15, measured
 
 ## Summary
-**TL;DR:** There are two ways to call C from CPython: compile an extension module against the C API, or load an ordinary shared library at run time with `ctypes` ✅[^ext] ✅[^ctypes]. For extensions, 3.15 adds a third way to define a module, the `PyModExport_<name>` hook that returns a slot array (PEP 793), and soft-deprecates single-phase `PyInit_` modules; multi-phase init with `Py_mod_gil` and `Py_mod_multiple_interpreters` slots is what free-threading and subinterpreters need ✅[^extmod] ✅[^capimod] ✅[^wn315]. With `ctypes`, nothing checks the C signature: in the lab a `double` function returned `1` and a 64-bit result was cut to `1` until `restype` was set ✅[^ctypes] ✅[^lab].
+**TL;DR:** There are two ways to call C from CPython: compile an extension module against the C API, or load an ordinary shared library at run time with `ctypes` ✅[^ext] ✅[^ctypes]. For extensions, 3.15 adds a third way to define a module, the `PyModExport_<name>` hook that returns a slot array (PEP 793), and soft-deprecates the `PyInit_` function, both its single-phase use and the multi-phase `PyModuleDef_Init()` form, with no plan to remove either; the `Py_mod_gil` and `Py_mod_multiple_interpreters` slots are how a module declares that it supports free-threading and interpreters with their own GIL (a single-phase module can declare only the first, with `PyUnstable_Module_SetGIL()`) ✅[^extmod] ✅[^capimod] ✅[^ftext] ✅[^wn315]. (Corrected on 2026-12-04: this sentence said 3.15 "soft-deprecates single-phase `PyInit_` modules", but the docs soft-deprecate the `PyInit_` function itself, and said the slots are "what free-threading and subinterpreters need", which left out the single-phase route.) With `ctypes`, nothing checks the C signature: in the lab a `double` function returned `1` and a 64-bit result was cut to `1` until `restype` was set ✅[^ctypes] ✅[^lab].
 **Use this when:** you choose between a C extension and `ctypes`, write or review a module's init code, decide between a version-specific build, `abi3` and `abi3t`, or debug wrong values, `ArgumentError` or crashes from `ctypes` calls.
 **Depth:** the three init styles and the slots that matter, per-module state, the Limited API and the two stable ABIs, the free-threading declarations, `ctypes` loading, signatures, structures, buffers, callbacks and `errno`, and the 3.14 and 3.15 `ctypes` changes; three modules and a C library compiled and probed (E00 to E06, two identical runs). The free-threaded build was not run.
 
@@ -35,7 +35,7 @@ print(lib.half(3.0))                 # 1.5
 | Piece | What it is | Source |
 |---|---|---|
 | Single-phase init | `PyInit_<name>` returns a finished module; with `m_size = -1` it keeps global state and does not support subinterpreters; soft deprecated since 3.15, no removal planned | ✅[^extmod] ✅[^capimod] |
-| Multi-phase init (PEP 489, 3.5) | `PyInit_<name>` returns `PyModuleDef_Init(&def)`; Python checks capabilities, creates the module, then runs `Py_mod_exec` | ✅[^extmod] |
+| Multi-phase init (PEP 489, 3.5) | `PyInit_<name>` returns `PyModuleDef_Init(&def)`; Python checks capabilities, creates the module, then runs `Py_mod_exec`. The `PyInit_` function is soft deprecated since 3.15 in favour of the export hook, with no removal planned | ✅[^extmod] |
 | Export hook (PEP 793, 3.15) | `PyModExport_<name>(void)` returns a static `PySlot` array, ended by `PySlot_END`; if both hooks exist, `PyInit_` is ignored | ✅[^extmod] ✅[^wn315] |
 | `Py_mod_multiple_interpreters` (3.12) | `NOT_SUPPORTED`, `SUPPORTED` (shared GIL only), `PER_INTERPRETER_GIL_SUPPORTED`; default `SUPPORTED` | ✅[^capimod] |
 | `Py_mod_gil` (3.13) | `Py_MOD_GIL_USED` (default) or `Py_MOD_GIL_NOT_USED`; ignored outside free-threaded builds | ✅[^capimod] |
@@ -100,7 +100,7 @@ PyModExport_spam315
 E06 spam315 | build PyModExport hook | doc 'Module defined by the PyModExport hook.' | add(40, 2) -> 42
 ```
 
-`spam315.c` has no `PyInit_` and no `PyModuleDef`: name, docstring, method table, exec function and the two capability slots are all entries of one `static PySlot` array ✅[^lab].
+`spam315.c` has no `PyInit_` and no `PyModuleDef`: `Py_mod_abi`, name, docstring, method table, exec function and the two capability slots are all entries of one `static PySlot` array ✅[^lab]. (Corrected on 2026-12-04: the list left out the `Py_mod_abi` entry.)
 
 ### 4.4 Subinterpreters (E02)
 
@@ -138,7 +138,9 @@ E04 fail_with_errno() -> -1 | ctypes.get_errno() 2
 
 ```text
 E05 memoryview_at(buf, 6) -> b'filled' | readonly False
+E05 c_float_complex _type_ = 'Zf'
 E05 c_double_complex _type_ = 'Zd'
+E05 c_longdouble_complex _type_ = 'Zg'
 E05 c_double_complex(1+2j).value -> (1+2j)
 E05 find_library('c') -> libc.so.6
 ```
@@ -158,7 +160,7 @@ E05 find_library('c') -> libc.so.6
 | `PyModExport_<name>` (3.15) wins over `PyInit_<name>` when both exist | ✅[^extmod] |
 | The slot array returned by the hook must stay valid until shutdown (static storage) | ✅[^extmod] |
 | Without `Py_mod_gil`, a module counts as needing the GIL | ✅[^capimod] |
-| Without `Py_mod_multiple_interpreters`, a multi-phase module counts as `SUPPORTED` | ✅[^capimod] |
+| Without `Py_mod_multiple_interpreters`, a multi-phase module counts as `SUPPORTED` (subinterpreters that share the main GIL only) | ✅[^capimod] |
 | `abi3` = non-free-threaded only; `abi3t` = free-threaded (and accepted by default builds) | ✅[^stable] ✅[^lab] |
 | `ctypes` default `restype` is `c_int` | ✅[^ctypes] ✅[^lab] |
 
@@ -177,7 +179,7 @@ E05 find_library('c') -> libc.so.6
 | Writing C when `ctypes` would do, or the reverse | `ctypes` needs no compiler but checks nothing; an extension is checked by the compiler and speaks Python objects ⚠️ unverified (analysis, ours) | |
 
 ## Verification status
-- Verified: 72 claims (✅) · Unverified: 2 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 73 claims (✅) · Unverified: 2 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/c-extensions-2026-12-04/` — `spam.c` (multi-phase, built version-specific and `abi3`), `spam315.c` (`PyModExport` hook), `demo.c` (C library for `ctypes`), `probe_ext.py` E00 to E06 and `run.sh`, two identical runs on 2026-12-04 in the official `python:3.15` image (CPython 3.15.2, gcc 14.2.0); raw outputs in `out/`. Rank 1 (primary measurement). Backs: §1, §4, §5, §6. [^lab]

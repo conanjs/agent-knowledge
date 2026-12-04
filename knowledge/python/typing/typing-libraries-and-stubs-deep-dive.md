@@ -37,7 +37,7 @@ mylib-stubs/           ← a separate distribution (stub-only)
 | Inline annotations | `.py` files of the package | `py.typed` required | Preferred: least effort, "always remains consistent with the implementation" ✅[^libs] |
 | Stubs inside the package | `.pyi` next to `.py` | `py.typed` required | Checkers read only the `.pyi`; suits extension modules ✅[^libs] |
 | Stub-only package | `<pkg>-stubs/` in a separate distribution | none needed, except `partial\n` for partial stubs | Develop types independently of the library ✅[^dist] ✅[^libs] ✅[^mypyinst] |
-| typeshed | third-party stubs maintained by the community | — | The `types-*` distribution prefix is reserved for typeshed ✅[^dist] |
+| typeshed | third-party stubs maintained by the community | — | Other stub distributions "SHOULD NOT" be named `types-*`, because typeshed's stub-only packages use that prefix by convention ✅[^dist]. Corrected on 2026-12-04: this row said the prefix is "reserved" for typeshed; the specification states a convention and a SHOULD NOT, not a reservation |
 
 ## 3. How it works
 
@@ -49,7 +49,7 @@ Pyright's own order for installed packages is stub packages, then inline `.pyi`,
 
 ### 3.2 `py.typed`
 
-The marker goes "inside the package, along with `__init__.py`" ✅[^libs], applies to every subpackage ✅[^dist], and for namespace packages belongs in the submodules ✅[^dist]. A stub-only package needs none; a partial one puts `partial\n` in a `py.typed`, and modules missing from it are then looked up in the inline package ✅[^dist]. mypy looks for typed packages only in the Python environment it runs for; `--python-executable` points it at another ✅[^mypyinst].
+The marker goes "inside the package, along with `__init__.py`" ✅[^libs], applies to every subpackage ✅[^dist], and for namespace packages belongs in the submodules ✅[^dist]. A stub-only package needs none; a partial one puts `partial\n` in a `py.typed`, and modules missing from it are then looked up in the inline package, or in third-party stubs the checker vendors ✅[^dist]. mypy looks for typed packages only in the Python environment it runs for; `--python-executable` points it at another ✅[^mypyinst].
 
 ### 3.3 What mypy does with an unmarked package
 
@@ -130,6 +130,7 @@ Found 2 errors (checked 1 module)
 ```text
 typedlib.untyped_helper
   …/typedlib/__init__.py:17:5 - error: Type annotation for parameter "x" is missing
+  …/typedlib/__init__.py:17:5 - error: Type annotation for parameter "y" is missing
   …/typedlib/__init__.py:17:5 - error: Return type annotation is missing
 typedlib.Point.label
   …/typedlib/__init__.py:25:14 - error: Type is missing type annotation and could be inferred differently by type checkers
@@ -149,7 +150,7 @@ typing_tests/test_parse.py:12: error: Unused "type: ignore" comment  [unused-ign
 typing_tests/test_parse.py:12:15 - error: Unnecessary "# type: ignore" comment (reportUnnecessaryTypeIgnoreComment)
 ```
 
-Both checkers passed the two `assert_type()` lines and the expected-failure line, and flagged the deliberately needless ignore ✅[^lab]. Pyright needed `"reportUnnecessaryTypeIgnoreComment": "error"` in `pyrightconfig.json` ✅[^lab].
+Both checkers passed the two `assert_type()` lines and the expected-failure line, and flagged the deliberately needless ignore ✅[^lab]. For pyright, `run.sh` wrote `"reportUnnecessaryTypeIgnoreComment": "error"` to `pyrightconfig.json` before T12 ✅[^lab]; the lab did not run T12 without it. Corrected on 2026-12-04: this sentence said pyright "needed" the setting, which the lab did not test.
 
 ### 4.8 Overloads at run time (T13)
 
@@ -165,7 +166,7 @@ calling a function that has only @overload definitions -> NotImplementedError Yo
 |---|---|
 | Inline types count only with `py.typed` next to `__init__.py` | ✅[^libs] ✅[^dist] |
 | A stub-only package is named `<pkg>-stubs` and needs no `py.typed` unless partial | ✅[^dist] ✅[^mypyinst] |
-| Stub packages outrank inline types | ✅[^dist] ✅[^pyright] ✅[^lab] |
+| Stub packages outrank inline types; the lab showed it only over an unmarked, unannotated package (pyright's `Literal[6]` became the stub's `int`, T04 and T07) | ✅[^dist] ✅[^pyright] ✅[^lab] |
 | `.pyi` beats `.py` in the same package | ✅[^dist] ✅[^mypyinst] |
 | Overloads: two or more, then one implementation in `.py`, none in `.pyi` | ✅[^overload] ✅[^stubs] |
 | `stubtest` compares stubs with the runtime by introspection | ✅[^stubs] ✅[^lab] |
@@ -180,7 +181,7 @@ calling a function that has only @overload definitions -> NotImplementedError Yo
 | `Any` for unknown types in stubs | The stub guide asks for `Incomplete` (a to-do) or `object` (accepts anything) instead | ✅[^stubs] |
 | An unannotated public helper | `Any` in mypy, `Unknown` in pyright, and a lower completeness score | ✅[^lab] |
 | An attribute set to `None` in `__init__` without a declaration | `--verifytypes` calls it ambiguous: "could be inferred differently by type checkers" | ✅[^lab] |
-| Naming your stub distribution `types-<pkg>` | Reserved for typeshed | ✅[^dist] |
+| Naming your stub distribution `types-<pkg>` | The specification says it "SHOULD NOT": typeshed's stub-only packages use that prefix by convention (Corrected on 2026-12-04: was "Reserved for typeshed") | ✅[^dist] |
 
 ## Verification status
 - Verified: 65 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04

@@ -74,7 +74,7 @@ A client calls a local HTTPS service whose certificate comes from a private test
 | Non-blocking `recv()` with nothing to read | `BlockingIOError`, `WinError 10035` on Windows, `Errno 11` on Ubuntu | Same class, OS-specific text ✅[^lab] |
 | `urlopen()` and a 404 | `HTTPError`; the body is readable from the exception | `HTTPError` is raised for error codes ✅[^urllib] ✅[^lab] |
 | `urlopen()` timeout while waiting for the response | `TimeoutError`, not `URLError` | Read errors are not wrapped ✅[^urllib] ✅[^lab] |
-| Default context's `minimum_version` | `TLSv1_2` on Windows builds, `MINIMUM_SUPPORTED` on Ubuntu 3.12.3 | Build-specific ✅[^lab]; the effective floor on Ubuntu was not checked ⚠️ unverified |
+| Default context's `minimum_version` | `TLSv1_2` on Windows builds, `MINIMUM_SUPPORTED` on Ubuntu 3.12.3 | Build-specific ✅[^lab], although the docs say client contexts use TLS 1.2 as the minimum since 3.10 ✅[^ssl]; the effective floor on Ubuntu was not checked ⚠️ unverified |
 | 3.14 `URLopener`, `FancyURLopener` | Removed; use `urlopen()` and `build_opener()` (not run on 3.14) | ✅[^wn314] |
 
 ## Trade-offs
@@ -91,7 +91,7 @@ A client calls a local HTTPS service whose certificate comes from a private test
 - Keep `check_hostname` on and pass `server_hostname`; fix a private CA's extensions instead of clearing `VERIFY_X509_STRICT`. [rule-candidate]
 
 ## Verification status
-- Verified: 57 claims (✅) · Unverified: 2 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 58 claims (✅) · Unverified: 2 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/net-pickle-2026-12-04/` — `probe_net.py` N00 to N30 and `make_certs.sh`, two runs on 2026-12-04 on CPython 3.12.7 and 3.13.0 (Windows 11 x64, OpenSSL 3.0.15) and Ubuntu 24.04's 3.12.3 (WSL, OpenSSL 3.0.13), `-I`, loopback servers only; raw outputs in `out/`. Rank 1 (primary measurement). Backs: Summary, Problem, Mental model, How it works, Worked example, Edge cases, Trade-offs. [^lab]

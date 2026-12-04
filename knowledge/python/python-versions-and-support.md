@@ -63,7 +63,7 @@ All rows ✅[^devguide]. Older branches (3.0 to 3.6, 2.6, 2.7) are end-of-life; 
 
 ## Lookup notes
 - The status column is the branch's, not a patch release's: a 3.13.0 install sits on a security-phase branch but lacks every later fix ⚠️ unverified (analysis, ours; the local example is in the deep dive §4.1).
-- The bugfix-to-security date is not printed on the versions page; derive it from the first release plus 18 months or 2 years ✅[^devguide].
+- The bugfix-to-security date is not printed on the versions page ✅[^devguide]; each branch's schedule PEP names its final regular bugfix release, for example 3.12.10 on 2025-04-08 and 3.13.16 on 2026-10-01 ✅[^pep693] ✅[^pep719]. The first release plus 18 months or 2 years gives it only approximately. (Corrected on 2026-12-04: this note said to derive the date from the first release plus 18 months or 2 years.)
 - Table 3 comes from the "What's New" pages only; none of it was run here, and 3.14 and 3.15 were not available in the lab (not run on 3.14/3.15).
 
 ## Takeaways
@@ -72,11 +72,13 @@ All rows ✅[^devguide]. Older branches (3.0 to 3.6, 2.6, 2.7) are end-of-life; 
 - Read the "What's New" page's Removed section before a version bump; 3.13 removed 19 modules and 3.14 changed the Unix start method.
 
 ## Verification status
-- Verified: 35 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
+- Verified: 37 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [Status of Python versions](https://devguide.python.org/versions/) — Python Developer's Guide, living, retrieved 2026-12-04. Rank 1. Backs: Summary, Tables 1 and 2, Lookup notes. [^devguide]
-- [PEP 602 – Annual Release Cycle for Python](https://peps.python.org/pep-0602/) — Python core developers, created 2019-06-04, status Active, retrieved 2026-12-04. Rank 1. Backs: Summary, Table 2. [^pep602]
+- [PEP 602 – Annual Release Cycle for Python](https://peps.python.org/pep-0602/) — Łukasz Langa, created 2019-06-04, status Active, retrieved 2026-12-04 (corrected on 2026-12-04: the author was given as "Python core developers"; the PEP names Łukasz Langa). Rank 1. Backs: Summary, Table 2. [^pep602]
+- [PEP 693 – Python 3.12 Release Schedule](https://peps.python.org/pep-0693/) — Thomas Wouters, created 2022-05-24, status Active, retrieved 2026-12-04. Rank 1. Backs: Lookup notes (last 3.12 bugfix release). [^pep693]
+- [PEP 719 – Python 3.13 Release Schedule](https://peps.python.org/pep-0719/) — Thomas Wouters, created 2023-05-26, status Active, retrieved 2026-12-04. Rank 1. Backs: Lookup notes (last 3.13 bugfix release). [^pep719]
 - [What's New In Python 3.12](https://docs.python.org/3/whatsnew/3.12.html) — Python Software Foundation, 2023, retrieved 2026-12-04. Rank 1. Backs: Table 3, 3.12. [^wn312]
 - [What's New In Python 3.13](https://docs.python.org/3/whatsnew/3.13.html) — Python Software Foundation, 2024, retrieved 2026-12-04. Rank 1. Backs: Table 3, 3.13. [^wn313]
 - [What's new in Python 3.14](https://docs.python.org/3/whatsnew/3.14.html) — Python Software Foundation, 2025, retrieved 2026-12-04. Rank 1. Backs: Table 3, 3.14. [^wn314]

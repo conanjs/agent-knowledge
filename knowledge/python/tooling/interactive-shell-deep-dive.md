@@ -34,7 +34,7 @@ The basic REPL is a typewriter: each line you type goes to the parser when you p
 | Version | What changed in the default shell | Source |
 |---|---|---|
 | 3.13 | New default shell from PyPy code: multiline editing with history, `help`/`exit`/`quit` without calling them, colored prompts and tracebacks, F1 help with its own history, F2 history browsing without output or prompts, F3 paste mode; `PYTHON_BASIC_REPL` turns it off | ✅[^wn313] |
-| 3.13 | New variables `PYTHON_BASIC_REPL`, `PYTHON_HISTORY`, `PYTHON_COLORS`; `PYTHONINSPECT` and `-i` use PyREPL if possible | ✅[^cmdline] |
+| 3.13 | New variables `PYTHON_BASIC_REPL`, `PYTHON_HISTORY`, `PYTHON_COLORS`; `PYTHONINSPECT` (equivalent to `-i`) uses PyREPL if possible, and then also runs `PYTHONSTARTUP` | ✅[^cmdline] |
 | 3.14 | Syntax highlighting, on unless `PYTHON_BASIC_REPL` or a variable that disables color is set; theme changeable through the experimental `_colorize.set_theme()`; completion of module names after `import` and `from … import`, but not of module attributes | ✅[^wn314] |
 | 3.15 | Tab completions colored by object kind; `PYTHON_BASIC_COMPLETER` falls back to `rlcompleter`; completion of module attributes in `from … import`; `pdb` uses the new shell for input | ✅[^wn315] ✅[^cmdline] |
 
@@ -44,7 +44,7 @@ The Tutorial's chapter 14 still describes completion and history in terms of GNU
 
 ### 3.1 Start-up
 
-With no interface option, `-i` is implied, `sys.argv[0]` is `""`, the current directory goes first on `sys.path`, and tab completion and history editing are enabled where the platform allows ✅[^cmdline]. `PYTHONSTARTUP` names a file run before the first prompt, in the namespace of the session; it can set `sys.ps1`, `sys.ps2` and `sys.__interactivehook__` ✅[^cmdline] ✅[^tut16]. With `-i` the startup file is not read ✅[^cmdline].
+With no interface option, `-i` is implied, `sys.argv[0]` is `""`, the current directory goes first on `sys.path`, and tab completion and history editing are enabled where the platform allows ✅[^cmdline]. `PYTHONSTARTUP` names a file run before the first prompt, in the namespace of the session; it can set `sys.ps1`, `sys.ps2` and `sys.__interactivehook__` ✅[^cmdline] ✅[^tut16]. The page's `-i` entry says the startup file is not read, while its `PYTHONINSPECT` entry ("equivalent to specifying the `-i` option") says that since 3.13, when PyREPL is used, `PYTHONSTARTUP` is also executed ✅[^cmdline]. Which of the two holds for `-i` with PyREPL was not run ⚠️ unverified. (Corrected on 2026-12-04: this sentence gave only the `-i` entry, and §5 credited it to the lab, which never ran `-i`.)
 
 ### 3.2 Switches
 
@@ -98,7 +98,7 @@ SEND  b'sys.ver\t\t'
 TEXT  'sys.version\nsys.version       sys.version_info'
 ```
 
-The first Tab on a non-unique prefix printed `[ not unique ]`; the second listed the candidates ✅[^lab]. For `from math import`, the first Tab asked before importing `math`, the second imported it and completed `floor` ✅[^lab].
+The first Tab on a non-unique prefix printed `[ not unique ]`; the second listed the candidates ✅[^lab]. For `from math import`, the first Tab asked before importing `math`, the second imported it and completed `floor` ✅[^lab]. This differs from What's New 3.15, which says standard-library modules are imported automatically and only other modules get the second-Tab offer ✅[^wn315]: `math` is a standard-library module, and 3.15.2 still asked (see §6).
 
 ### 4.4 History, Up arrow and F2
 
@@ -139,7 +139,7 @@ With `NO_COLOR=1` the prompt, the echoed code and the traceback carried no color
 | `exit`, `quit`, `help` work without parentheses in PyREPL only | ✅[^tut16] ✅[^lab] |
 | History file: `PYTHON_HISTORY`, else `.python_history` in the home directory | ✅[^cmdline] ✅[^lab] |
 | `PYTHON_COLORS` > `NO_COLOR` > `FORCE_COLOR` | ✅[^cmdline] |
-| `PYTHONSTARTUP` runs before the first prompt, not with `-i` | ✅[^cmdline] ✅[^lab] |
+| `PYTHONSTARTUP` runs before the first prompt ✅[^cmdline] ✅[^lab]; with `-i` the docs disagree (§3.1, not run) | ✅[^cmdline] |
 | F1 help, F2 history, F3 paste mode | ✅[^tut16] ✅[^lab] |
 
 ## 6. Trade-offs, pitfalls & misconceptions
@@ -152,10 +152,11 @@ With `NO_COLOR=1` the prompt, the echoed code and the traceback carried no color
 | Tab completion runs code | Completing a dotted expression evaluates it, which may call a `__getattr__()` | ✅[^tut14] |
 | Relying on `_colorize.set_theme()` | Experimental, no stability guarantee | ✅[^wn314] |
 | Escape codes in captured output | A script that captures PyREPL output gets repaint sequences; use `NO_COLOR`/`PYTHON_COLORS=0` or `PYTHON_BASIC_REPL` | ✅[^cmdline] ✅[^lab] |
+| Expecting `from <stdlib module> import <Tab>` to complete at once on 3.15 | What's New 3.15 says standard-library modules are imported automatically; on 3.15.2 `from math import fl` + Tab first printed `[ module not imported, press again to import it and propose attributes ]` | ✅[^wn315] ✅[^lab] |
 | Up arrow sent as `ESC [ A` by a test driver | PyREPL expects `ESC O A` after switching to application cursor keys | ✅[^lab] |
 
 ## Verification status
-- Verified: 63 claims (✅) · Unverified: 3 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 67 claims (✅) · Unverified: 4 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/interactive-shell-2026-12-04/` — `drive_repl.py` and `run.sh`, four pty sessions run twice on 2026-12-04 in the official `python:3.15` image (CPython 3.15.2); raw keystroke and byte logs in `out/run1/` and `out/run2/`. Rank 1 (primary measurement). Backs: §1, §4, §5, §6. [^lab]

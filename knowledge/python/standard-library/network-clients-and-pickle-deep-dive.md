@@ -60,7 +60,7 @@ A socket is a telephone line that carries a stream of sound, not letters: what o
 4. `__reduce__()` returns a string or a tuple of two to six items: a callable, its arguments, then optional state, list items, dict items and a state setter ✅[^pickle]. `__getstate__()` gives the state to store and `__setstate__()` receives it; `object` has a default `__getstate__()` since 3.11 ✅[^pickle].
 5. Unpickling can execute arbitrary code; overriding `Unpickler.find_class()` restricts which globals load ✅[^pickle].
 6. With protocol 5, a `buffer_callback` that returns a false value keeps a buffer out of band, and `loads(..., buffers=)` supplies it back ✅[^pickle].
-7. 3.14 adds exception notes to pickling errors that point at the source ✅[^wn314]; 3.15 adds pickling of private methods and nested classes ✅[^wn315] (both not run on 3.14/3.15).
+7. 3.14 adds exception notes to pickling errors that point at the source ✅[^wn314]; 3.15 adds "support for pickling private methods and nested classes" ✅[^wn315] (both not run on 3.14/3.15). Ordinary nested classes already pickle on 3.12 and 3.13: `Outer.Inner` round-tripped in P02 ✅[^lab], so the 3.15 entry is about private, name-mangled (`__name`) methods and classes (§6). (Corrected on 2026-12-04: this item said 3.15 "adds pickling of private methods and nested classes", which read as if nested classes could not be pickled before.)
 
 ## 4. Worked examples
 
@@ -124,6 +124,7 @@ P01 protocol 3 bytes 68 head b'\x80\x03}q\x00(X\x02\x00\x00\x00i' round trip equ
 P01 protocol 5 bytes 54 head b'\x80\x05\x95+\x00\x00\x00\x00\x00\x00\x00}' round trip equal True
 P01 dumps() with no protocol starts with b'\x80\x04'
 P02 lambda ("builtins.AttributeError: Can't get local object '<lambda>.<locals>.<lambda>'",)
+P02 nested class Outer.Inner ('ok', 'Outer.Inner')
 P02 open file ("builtins.TypeError: cannot pickle 'BufferedReader' instances",)
 P02 socket ("builtins.TypeError: cannot pickle 'socket' object",)
 P02 function pickle text ["SHORT_BINUNICODE '__main__'", "SHORT_BINUNICODE 'top_level'", 'STACK_GLOBAL']
@@ -165,9 +166,10 @@ P09 object holding a socket ("builtins.TypeError: cannot pickle 'socket' object"
 | Unpickling data from a network peer | Runs code named in the stream (P05) | ✅[^pickle] ✅[^lab] |
 | Pickling an object that holds a socket or file | `TypeError: cannot pickle 'socket' object` (P09); drop it in `__getstate__()` | ✅[^lab] |
 | Renaming or moving a pickled class or function | Loading needs the same module and name (pickled by name) | ✅[^pickle] |
+| Reading the 3.15 entry "pickling private methods and nested classes" as "nested classes did not pickle before" | `Outer.Inner` pickled on 3.12 and 3.13 (P02); the change comes from gh-77188, titled "Objects referencing private-mangled names do not roundtrip properly under pickling" | ✅[^wn315] ✅[^lab] ✅[^gh77188] |
 
 ## Verification status
-- Verified: 119 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
+- Verified: 123 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/net-pickle-2026-12-04/` — `probe_net.py` (N00 to N30), `probe_pickle.py` (P00 to P09), `make_certs.sh`, `run.sh`, `wsl_run.sh`; two runs on 2026-12-04 01:38 local time on CPython 3.12.7 and 3.13.0 (pyenv-win, Windows 11 Pro 10.0.26300 x64, OpenSSL 3.0.15) and Ubuntu 24.04's 3.12.3 (WSL, OpenSSL 3.0.13), `-I`; loopback servers only; raw outputs in `out/`. Rank 1 (primary measurement). Backs: Summary, §2 to §6. [^lab]
@@ -178,6 +180,7 @@ P09 object holding a socket ("builtins.TypeError: cannot pickle 'socket' object"
 - [What's New In Python 3.13](https://docs.python.org/3/whatsnew/3.13.html) — Python Software Foundation, 2024, retrieved 2026-12-04. Rank 1. Backs: the strict verify flags in `create_default_context()`. [^wn313]
 - [What's new in Python 3.14](https://docs.python.org/3/whatsnew/3.14.html) — Python Software Foundation, 2025, retrieved 2026-12-04. Rank 1. Backs: default pickle protocol 5, exception notes on pickling errors, `URLopener` removed. [^wn314]
 - [What's new in Python 3.15](https://docs.python.org/3/whatsnew/3.15.html) — Python Software Foundation, 2026, retrieved 2026-12-04. Rank 1. Backs: pickling private methods and nested classes. [^wn315]
+- [Objects referencing private-mangled names do not roundtrip properly under pickling (gh-77188)](https://github.com/python/cpython/issues/77188) — CPython issue tracker, 2018, read 2026-12-04. Rank 6. Backs: §6, what the 3.15 pickle entry is about. [^gh77188]
 
 ## Related
 - `python/standard-library/sockets-and-network-clients.md` — the typed concept doc on sockets, HTTP and TLS clients.

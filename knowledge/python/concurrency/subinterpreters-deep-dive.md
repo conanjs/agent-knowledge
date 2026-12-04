@@ -55,7 +55,7 @@ Each interpreter has its own runtime state: imports are not shared, and redirect
 
 ### 3.2 Sharing rules
 
-The library page names the objects that are "copied efficiently or shared directly": `None`, `bool`, `bytes`, `str`, `int`, `float`, and tuples of those ✅[^interp]. Only `memoryview` and `Queue` share mutable data ✅[^interp]. Other objects are "mostly copied via `pickle`", and `NotShareableError` is raised when an object cannot be sent ✅[^interp]. PEP 734 says the buffer under a `memoryview` is shared, not copied, and that the buffer protocol gives no protection against data races ✅[^pep734].
+The library page says nearly all immutable built-in objects "are either directly shared or copied efficiently", and lists `None`, `bool`, `bytes`, `str`, `int`, `float`, and tuples of those ✅[^interp]. Only `memoryview` and `Queue` share mutable data ✅[^interp]. Of other objects, "most are copied via pickle", and `NotShareableError` is raised when an object cannot be sent ✅[^interp]. (Corrected on 2026-12-04: the two quotes read "copied efficiently or shared directly" and "mostly copied via `pickle`", which are not the page's words.) PEP 734 says the buffer under a `memoryview` is shared, not copied, and that the buffer protocol gives no protection against data races ✅[^pep734].
 
 ### 3.3 Errors
 
@@ -63,7 +63,7 @@ An uncaught exception in `exec()` or `call()` raises `ExecutionFailed` in the ca
 
 ### 3.4 The executor
 
-`InterpreterPoolExecutor(max_workers=None, thread_name_prefix='', initializer=None, initargs=())` has no `**ctxkwargs`, and `map()`'s `chunksize` has no effect ✅[^futures]. The docs say the worker serializes the callable, its arguments and its return value with `pickle` ✅[^futures]. When a task raises, the worker "tries to preserve the exception as-is" and sets its `__cause__` to an `ExecutionFailed` ✅[^futures]. In the 3.15.2 source, the worker calls `interp.call(do_call, results, fn, args, kwargs)`; `do_call` puts the exception on a results `Queue`, and `WorkerContext.run()` catches `ExecutionFailed` and runs `raise exc from wrapper` ✅[^lab].
+`InterpreterPoolExecutor(max_workers=None, thread_name_prefix='', initializer=None, initargs=())` has no `**ctxkwargs`, and `map()`'s `chunksize` has no effect ✅[^futures]. The docs say the worker serializes the callable, its arguments and its return value with `pickle` ✅[^futures]. When a task raises, the worker "tries to preserve the exception as-is" and sets its `__cause__` to an `ExecutionFailed` ✅[^futures]. In the 3.15.2 source, `WorkerContext.run()` calls `self.interp.call(do_call, self.results, *task)`, catches `ExecutionFailed`, takes the exception from `self.results` and runs `raise exc from wrapper`; if the queue holds `None` instead, it re-raises the `ExecutionFailed` ✅[^lab]. `do_call(results, func, args, kwargs)` puts the caught exception on that results `Queue`, or `None` when the exception is not shareable, and then re-raises it ✅[^futsrc]. (Corrected on 2026-12-04: this paragraph quoted the call as `interp.call(do_call, results, fn, args, kwargs)` and credited `do_call`'s behaviour to the lab, whose saved lines 80 to 140 do not contain `do_call`.)
 
 ### 3.5 Extension modules
 
@@ -132,7 +132,7 @@ I12 _testsinglephase | imports in main | sub: ImportError | module _testsingleph
 I12 _testmultiphase | imports in main | sub: imported
 ```
 
-`legacyext.c` is 20 lines: a `PyModuleDef` with `m_size = -1` returned from `PyInit_legacyext()` by `PyModule_Create()` ✅[^lab]. The two `_test*` modules ship in the image's `lib-dynload` ✅[^lab].
+`legacyext.c` is 20 lines: a `PyModuleDef` with `m_size = -1` returned from `PyInit_legacyext()` by `PyModule_Create()` ✅[^lab]. The two `_test*` modules ship in the image's `lib-dynload` ✅[^lab]. `_testmultiphase` imports because its 3.15.2 source declares `Py_mod_multiple_interpreters` as `Py_MOD_PER_INTERPRETER_GIL_SUPPORTED`, not merely because it uses multi-phase init ✅[^tmpsrc]; a multi-phase module without the slot gets `Py_MOD_MULTIPLE_INTERPRETERS_SUPPORTED`, which covers only subinterpreters that share the main interpreter's GIL ✅[^capimod]. Whether such a module then fails to import in an interpreter from `concurrent.interpreters` (which has its own GIL) was not run ⚠️ unverified (inference from the two pages).
 
 ### 4.6 Not run
 
@@ -149,7 +149,7 @@ I12 _testmultiphase | imports in main | sub: imported
 | `NotShareableError` is a subclass of `TypeError` | ✅[^interp] ✅[^lab] |
 | `ExecutionFailed.excinfo` is a snapshot, not the exception | ✅[^interp] ✅[^lab] |
 | The executor re-raises the original exception `from` an `ExecutionFailed` when it can | ✅[^futures] ✅[^lab] |
-| Without `Py_mod_multiple_interpreters` a multi-phase module counts as `SUPPORTED` | ✅[^capimod] |
+| Without `Py_mod_multiple_interpreters` a multi-phase module counts as `SUPPORTED`, which covers only subinterpreters that share the main GIL | ✅[^capimod] |
 | A single-phase module (`m_size = -1`) fails to import in a subinterpreter | ✅[^capimod] ✅[^lab] |
 | Not available on WASI or WebAssembly | ✅[^interp] |
 
@@ -160,17 +160,20 @@ I12 _testmultiphase | imports in main | sub: imported
 | Treating subinterpreters as a sandbox | The docs say interpreters in one process "can technically never be strictly isolated" and not to use them "in security-sensitive situations" | ✅[^interp] |
 | Expecting shared state | A mutable object arrives as an independent copy; changes do not sync | ✅[^interp] ✅[^lab] |
 | `prepare_main()` with a list | Raised `NotShareableError` on 3.15.2, although the library page says values passed to it are shared or copied like other data; pass a tuple, or send the list through a `Queue` | ✅[^lab] |
-| Reading "pickled" as "lambdas fail" | The docs say the executor pickles the callable, yet a `lambda` crossed and ran, while a closure raised `NotShareableError`. Our reading: functions without free variables cross by a path other than `pickle` ⚠️ unverified (analysis, ours; the C code was not read) | ✅[^futures] ✅[^lab] |
+| Reading "pickled" as "lambdas fail" | The docs say the executor pickles the callable, yet a `lambda` crossed and ran, while a closure raised `NotShareableError` ✅[^futures] ✅[^lab]. The 3.15.2 C source explains it: when an object's type has no cross-interpreter handler, a function that passes the stateless check (no closure, no default values, no keyword defaults) is sent by marshalling its code object, and only if that fails is `pickle` tried ✅[^xisrc]. A closure fails the check, the `pickle` fallback fails too, and the source then raises the original `NotShareableError` (the lab shows `cause: None`). (Corrected on 2026-12-04: this row said "functions without free variables cross by a path other than `pickle`" as an unverified reading, since the C code had not been read; it now has.) | ✅[^futures] ✅[^lab] ✅[^xisrc] |
 | Catching your own exception type from `Interpreter.call()` | It raises `ExecutionFailed`; only the executor restores the original | ✅[^lab] |
 | Sharing a `memoryview` between threads | No GIL protects the buffer across interpreters; races are yours to prevent | ✅[^interp] ✅[^pep734] |
 | Third-party extension modules | Many PyPI extensions are not yet compatible; a single-phase one raises `ImportError` | ✅[^wn314] ✅[^lab] |
 | Forgetting `close()` | Exiting while a name still held an `Interpreter` printed `RuntimeWarning: remaining subinterpreters; close them with Interpreter.close()`; when the handle had been dropped, no warning appeared (I13b against I13a) | ✅[^lab] |
 
 ## Verification status
-- Verified: 77 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
+- Verified: 84 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/subinterpreters-2026-12-04/` — `probe_interp.py` I00 to I12, the I13 exit checks in `run.sh`, and `legacyext.c`, two runs on 2026-12-04 in the official `python:3.15` image (CPython 3.15.2, digest `sha256:9a432b7f…4741028`); raw outputs in `out/`, plus the executor's source lines 80 to 140 from the image. Rank 1 (primary measurement). Backs: §3.1, §3.3, §3.4, §4, §5, §6. [^lab]
+- [CPython `Lib/concurrent/futures/interpreter.py` at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Lib/concurrent/futures/interpreter.py) — CPython core developers, 2026, retrieved 2026-12-04. Rank 1. Backs: §3.4 (`do_call`). [^futsrc]
+- [CPython `Python/crossinterp.c` at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Python/crossinterp.c) (`_PyObject_GetXIData`), with [`Python/crossinterp_data_lookup.h`](https://github.com/python/cpython/blob/v3.15.2/Python/crossinterp_data_lookup.h) (`_PyFunction_GetXIData`) and [`Objects/funcobject.c`](https://github.com/python/cpython/blob/v3.15.2/Objects/funcobject.c) (`_PyFunction_VerifyStateless`) — CPython core developers, 2026, retrieved 2026-12-04. Rank 1. Backs: §6 (how a function crosses). [^xisrc]
+- [CPython `Modules/_testmultiphase.c` at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Modules/_testmultiphase.c) — CPython core developers, 2026, retrieved 2026-12-04. Rank 1. Backs: §4.5 (`main_slots`). [^tmpsrc]
 - [`concurrent.interpreters` — Multiple interpreters in the same process](https://docs.python.org/3/library/concurrent.interpreters.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: §1 to §3, §5, §6. [^interp]
 - [`concurrent.futures` — Launching parallel tasks, InterpreterPoolExecutor](https://docs.python.org/3/library/concurrent.futures.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: §1, §2, §3.1, §3.4, §5, §6. [^futures]
 - [PEP 734 – Multiple Interpreters in the Stdlib](https://peps.python.org/pep-0734/) — Eric Snow, 2023, Final, retrieved 2026-12-04. Rank 1. Backs: §1, §2, §3.1, §3.2, §6. [^pep734]

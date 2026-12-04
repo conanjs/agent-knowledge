@@ -22,7 +22,7 @@ ranked-sources: true
 `sqlite3` code that looks right loses data or breaks on upgrade:
 - In the default legacy mode an `INSERT` opens a transaction that nobody commits, and `close()` discards the row ✅[^lab].
 - `with sqlite3.connect("app.db") as con:` reads like it closes the file; it only commits or rolls back ✅[^sqlite3].
-- A query built with `%` or an f-string matched every row when given `x' OR '1'='1` (SQL injection, where data is run as SQL) ✅[^lab].
+- A query built with `%` formatting matched every row when given `x' OR '1'='1` (SQL injection, where data is run as SQL) ✅[^lab]; an f-string builds the same text. (Corrected on 2026-12-04: this said the lab built the query "with `%` or an f-string"; only `%` was run.)
 - Code that passes a tuple to `:name` placeholders only warns on 3.12 and 3.13 and raises `ProgrammingError` on 3.14 ✅[^lab] ✅[^wn314].
 
 ## Mental model
@@ -80,7 +80,7 @@ Output on 3.12.7, 3.13.0 and Ubuntu 3.12.3 (`worked_example.py`, raw in `out/wor
 | `close()` without `commit()`, legacy mode | Row lost (S02) | Implicit transaction never committed ✅[^lab] |
 | `with sqlite3.connect(...) as con:` then use `con` | Still open (S07) | The context manager does not close ✅[^sqlite3] |
 | Tuple with `:a, :b` placeholders | 3.12/3.13: works with `DeprecationWarning`; 3.14+: `ProgrammingError` (not run on 3.14) | ✅[^lab] ✅[^wn314] |
-| `SELECT ?1, ?1` with `(7,)` | `(7, 7)`; warns on Ubuntu 3.12.3, not on 3.12.7 or 3.13.0 | `?NNN` is read as named; v3.12.7 skips names starting with `?` ✅[^sqlite3] ✅[^src3127] ✅[^lab] |
+| `SELECT ?1, ?1` with `(7,)` | `(7, 7)`; warns on Ubuntu 3.12.3, not on 3.12.7 or 3.13.0 | `?NNN` is read as named; from 3.12.4 the warning skips names starting with `?` ✅[^sqlite3] ✅[^src3124] ✅[^src3127] ✅[^lab] |
 | Connection deleted without `close()` | `ResourceWarning: unclosed database` on 3.13.0 only | Added in 3.13 ✅[^wn313] ✅[^lab] |
 | `sqlite3.connect(":memory:", 5.0)` | `DeprecationWarning` on 3.13.0; keyword-only in 3.15 (not run on 3.15) | ✅[^lab] ✅[^sqlite3] |
 | `sqlite3.version` | `'2.6.0'` with `DeprecationWarning` on 3.12/3.13; removed in 3.14 (not run on 3.14) | ✅[^lab] ✅[^wn314] |
@@ -101,7 +101,7 @@ Output on 3.12.7, 3.13.0 and Ubuntu 3.12.3 (`worked_example.py`, raw in `out/wor
 - Register your own adapters and converters instead of the deprecated `date`/`datetime` defaults.
 
 ## Verification status
-- Verified: 57 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 58 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/sqlite3-2026-12-04/` — `probe_sqlite3.py` S00 to S16, two runs on 2026-12-04 on CPython 3.12.7 and 3.13.0 (Windows 11 x64, SQLite 3.45.3) and Ubuntu 24.04's 3.12.3 (WSL, SQLite 3.45.1), `-I`; raw outputs in `out/`. Rank 1 (primary measurement). Backs: Summary, Problem, Mental model, How it works, Worked example, Edge cases, Trade-offs. [^lab]
@@ -109,6 +109,7 @@ Output on 3.12.7, 3.13.0 and Ubuntu 3.12.3 (`worked_example.py`, raw in `out/wor
 - [What's New In Python 3.12](https://docs.python.org/3/whatsnew/3.12.html) — Python Software Foundation, 2023, retrieved 2026-12-04. Rank 1. Backs: `autocommit` added; default adapters deprecated. [^wn312]
 - [What's New In Python 3.13](https://docs.python.org/3/whatsnew/3.13.html) — Python Software Foundation, 2024, retrieved 2026-12-04. Rank 1. Backs: `ResourceWarning` for unclosed connections. [^wn313]
 - [What's new in Python 3.14](https://docs.python.org/3/whatsnew/3.14.html) — Python Software Foundation, 2025, retrieved 2026-12-04. Rank 1. Backs: named placeholders with a sequence raise; `version` removed. [^wn314]
+- [CPython `Modules/_sqlite/cursor.c` at v3.12.4](https://github.com/python/cpython/blob/v3.12.4/Modules/_sqlite/cursor.c) — CPython core developers, 2024, read 2026-12-04. Rank 1. Backs: Edge cases, the first 3.12 tag with the `name[0] != '?'` check. [^src3124]
 - [CPython `Modules/_sqlite/cursor.c` at v3.12.7](https://github.com/python/cpython/blob/v3.12.7/Modules/_sqlite/cursor.c) — CPython core developers, 2024, read 2026-12-04. Rank 1. Backs: Edge cases, `?NNN` names skipped. [^src3127]
 - `python/standard-library/sqlite3-databases-deep-dive.md` — the deep dive this doc was synthesized from (local artifact, not a source of facts).
 

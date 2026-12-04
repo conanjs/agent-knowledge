@@ -51,7 +51,7 @@ pickle.loads(pickle.dumps(Payload()))            # prints the line: code ran on 
 5. **`__reduce__`.** Returns a callable and its argument tuple, plus up to four optional items (state, list items, dict items, a state setter) ✅[^pickle]. For a class you cannot edit, `copyreg.pickle(cls, reducer)` registers one ✅[^lab].
 6. **Safety.** The docs state that `pickle` is not secure and that malicious data can execute arbitrary code during unpickling ✅[^pickle]. Overriding `Unpickler.find_class()` to allow only named globals blocked `builtins.print` (`UnpicklingError: global 'builtins.print' is forbidden`) and still loaded plain data ✅[^pickle] ✅[^lab].
 7. **Out-of-band buffers.** With protocol 5 and `buffer_callback`, large buffers stay outside the pickle; pass them back with `loads(..., buffers=...)` ✅[^pickle]. A 1,000,000-byte buffer left a 4-byte pickle; loading it without `buffers` raised `UnpicklingError` ✅[^lab].
-8. **Newer versions.** 3.14 adds exception notes that locate the failing part of an object ✅[^wn314]; 3.15 can pickle private methods and nested classes ✅[^wn315] (both not run on 3.14/3.15).
+8. **Newer versions.** 3.14 adds exception notes that locate the failing part of an object ✅[^wn314]; 3.15 adds "support for pickling private methods and nested classes" ✅[^wn315] (both not run on 3.14/3.15). Since `Outer.Inner` already pickled on 3.12 and 3.13 ✅[^lab], the 3.15 entry is about private, name-mangled (`__name`) methods and classes (Edge cases). (Corrected on 2026-12-04: this step said "3.15 can pickle private methods and nested classes", which contradicted step 2.)
 
 ## Worked example
 Sending a job object between processes that share the code, on 3.13.0 (steps from P09, P04 and P05 ✅[^lab]):
@@ -63,11 +63,12 @@ Sending a job object between processes that share the code, on 3.13.0 (steps fro
 ## Edge cases
 | Case | What happens | Why |
 |---|---|---|
-| Lambda or a function defined inside a function | `AttributeError` (`Can't get local object`) | Pickled by name, and the name is local ✅[^pickle] ✅[^lab] |
+| Lambda or a function defined inside a function | `AttributeError` (`Can't get local object` on 3.12.7 and 3.13.0, `Can't pickle local object` on Ubuntu 3.12.3) | Pickled by name, and the name is local ✅[^pickle] ✅[^lab] |
 | Open file, socket, generator | `TypeError: cannot pickle ...` | No pickled form ✅[^lab] |
 | Class renamed or moved after pickling | Loading looks up the stored module and name | Pickled by name ✅[^pickle] |
 | Pickle read by Python before 3.8 | Protocol 5 (3.14 default) is incompatible | ✅[^pickle] |
 | `pickle.loads()` on a protocol 5 pickle with out-of-band data and no `buffers` | `UnpicklingError` | ✅[^lab] |
+| Private (`__name`) method or nested class | Supported from 3.15 (not run on 3.15); an ordinary nested class such as `Outer.Inner` already pickled on 3.12 and 3.13 | The change comes from gh-77188, "Objects referencing private-mangled names do not roundtrip properly under pickling" ✅[^wn315] ✅[^lab] ✅[^gh77188] |
 | Error deep inside an object | 3.12/3.13 name only the lambda (`Box.__init__.<locals>.<lambda>`); 3.14 adds notes (not run on 3.14) | ✅[^lab] ✅[^wn314] |
 
 ## Trade-offs
@@ -84,13 +85,14 @@ Sending a job object between processes that share the code, on 3.13.0 (steps fro
 - Drop unpicklable resources in `__getstate__()` and rebuild them in `__setstate__()`.
 
 ## Verification status
-- Verified: 49 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 53 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/net-pickle-2026-12-04/` — `probe_pickle.py` P00 to P09, two runs on 2026-12-04 on CPython 3.12.7 and 3.13.0 (Windows 11 x64) and Ubuntu 24.04's 3.12.3 (WSL), `-I`; raw outputs in `out/`. Rank 1 (primary measurement). Backs: Summary, Problem, Mental model, How it works, Worked example, Edge cases, Trade-offs. [^lab]
 - [`pickle` — Python object serialization](https://docs.python.org/3/library/pickle.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: protocols, defaults, pickling by name, memo, `__reduce__`, state methods, security warning, `find_class`, out-of-band buffers, comparison with `json` and `marshal`. [^pickle]
 - [What's new in Python 3.14](https://docs.python.org/3/whatsnew/3.14.html) — Python Software Foundation, 2025, retrieved 2026-12-04. Rank 1. Backs: default protocol 5; exception notes. [^wn314]
 - [What's new in Python 3.15](https://docs.python.org/3/whatsnew/3.15.html) — Python Software Foundation, 2026, retrieved 2026-12-04. Rank 1. Backs: private methods and nested classes. [^wn315]
+- [Objects referencing private-mangled names do not roundtrip properly under pickling (gh-77188)](https://github.com/python/cpython/issues/77188) — CPython issue tracker, 2018, read 2026-12-04. Rank 6. Backs: Edge cases, what the 3.15 pickle entry is about. [^gh77188]
 - `python/standard-library/network-clients-and-pickle-deep-dive.md` — the deep dive this doc was synthesized from (local artifact, not a source of facts).
 
 ## Related
