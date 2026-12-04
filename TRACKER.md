@@ -25,7 +25,7 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-203 Run the 17 runnable '(analysis, ours)' claims T-202 marked (R list)
 - status: open
-- next: The 15 rows of 'R list' in research/_audit/t202-markers-2026-12-04/README.md: .NET localization (4 rows, one needs an Alpine runtime-deps image), openapi-deep-dive:100 (ApiExplorer timing), node-permission :129 and :139, require-esm :71 (older Node image: ask V), Rust async (4 rows) and const (2 rows) with rustc 1.100.1. node-diagnostics :133 is being settled in the T-202 follow-up. One lab per topic, review-knowledge-doc before each docs commit
+- next: Running 2026-12-04 (V approved all R rows and downloads if needed): .NET localization (4) and openapi-deep-dive:100 on kb/t203-dotnet; node-permission :129, :139 and require-esm :71 on kb/t203-node; Rust async (4) and const (2) on kb/t203-rust; integration branch kb/t203-plan. node-diagnostics :133 was already settled by the T-202 follow-up (OOMKilled=true)
 - from: 2026-12-04
 - updated: 2026-12-04
 
@@ -36,5 +36,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-205 Finish the T-202 consistency leftovers in the PR #61 docs
 - status: open
-- next: From the T-202 follow-up report: ado-net-deep-dive section 3.3 heading and :167 still state unmarked what :17/:57 mark unverified; node-diagnostics how-to Step 6 (:49) and Takeaway (:81) generalize from one 64 MiB-in-128 MiB run; [^lab-pg-kill] has no line numbers; node-diagnostics deep dive :133 keeps '(analysis, ours)' beside the new check marks; applying-migrations.md:213 disputed (A vs S); optional lab for node-diagnostics deep dive :159 (child_process channel for exec/execFile/fork). Review-knowledge-doc before the commit
+- next: Running 2026-12-04 on kb/t203-t205: ado-net heading and :167, node-diagnostics Step 6/Takeaway with a heap-limit lab, [^lab-pg-kill] line numbers, :133 labels, applying-migrations :213, child_process channel lab for deep dive :159
 - from: 2026-12-04
+- updated: 2026-12-04
