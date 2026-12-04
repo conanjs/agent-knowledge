@@ -52,8 +52,8 @@ The default interactive shell that `python` starts with no script, `-c` or `-m` 
 | `FORCE_COLOR` | Color regardless of `TERM` ✅[^cmdline] | — |
 | `TERM=dumb` | No color ✅[^cmdline] | — |
 | `PYTHON_BASIC_COMPLETER` (any value) | Completion through `rlcompleter`, without colors (docs only) ✅[^cmdline] | 3.15 |
-| `PYTHONSTARTUP` | File run before the first prompt in the session's namespace; may set `sys.ps1`, `sys.ps2`, `sys.__interactivehook__` ✅[^cmdline]; a file setting `sys.ps1 = 'py> '` changed the prompt ✅[^lab]. With `-i` the page disagrees with itself: the `-i` entry says the file is not read, the `PYTHONINSPECT` entry (next row) says PyREPL also runs it (docs only, not run) ✅[^cmdline] | — |
-| `PYTHONINSPECT` | Same as `-i`; uses PyREPL if possible, and then also runs `PYTHONSTARTUP` (docs only; contradicts the `-i` entry, see the previous row) ✅[^cmdline] | 3.13 change |
+| `PYTHONSTARTUP` | File run before the first prompt in the session's namespace; may set `sys.ps1`, `sys.ps2`, `sys.__interactivehook__` ✅[^cmdline]; a file setting `sys.ps1 = 'py> '` changed the prompt ✅[^lab]. With `-i` the page disagrees with itself: the `-i` entry says the file is not read, the `PYTHONINSPECT` entry (next row) says PyREPL also runs it ✅[^cmdline]. On 3.15.2 each entry held for one shell: after `-i -c …` or `-i script.py`, PyREPL ran the file and the basic REPL did not; with `-i` alone both ran it ✅[^rerun]. (Updated on 2026-12-04, T-200: this row ended "(docs only, not run)".) | — |
+| `PYTHONINSPECT` | Same as `-i`; uses PyREPL if possible, and then also runs `PYTHONSTARTUP` ✅[^cmdline]; on 3.15.2, `PYTHONINSPECT=1 python script.py` ran the startup file in PyREPL and not in the basic REPL, like `-i script.py` ✅[^rerun]. (Updated on 2026-12-04, T-200: this row said "(docs only; contradicts the `-i` entry, see the previous row)".) | 3.13 change |
 
 ### Version timeline
 
@@ -73,13 +73,14 @@ The default interactive shell that `python` starts with no script, `-c` or `-m` 
 ## Takeaways
 - Paste multi-line code with F3, so blank lines inside a block do not end it.
 - Set `NO_COLOR=1` or `PYTHON_COLORS=0` when capturing shell output, and `PYTHON_BASIC_REPL=1` when a tool needs line-by-line echo.
-- Put interactive helpers in a `PYTHONSTARTUP` file; it runs only in interactive sessions.
+- Put interactive helpers in a `PYTHONSTARTUP` file; it runs only in interactive sessions, and after `-i script.py` or `-i -c` only in PyREPL, not in the basic REPL (Catalog row).
 
 ## Verification status
-- Verified: 58 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 60 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/interactive-shell-2026-12-04/` — `drive_repl.py`, four pty sessions (PyREPL, basic REPL, `NO_COLOR`, `PYTHONSTARTUP`) run twice on 2026-12-04 in `python:3.15` (CPython 3.15.2); keystrokes and raw bytes in `out/run1/` and `out/run2/`. Rank 1 (primary measurement). Backs: Summary, Catalog, Lookup notes. [^lab]
+- Lab re-run for T-200: `research/python/interactive-shell-2026-12-04/t200-rerun/` — the original driver with new sessions: a `PYTHONSTARTUP` file with `-i`, `-i -c`, `-i script.py` and `PYTHONINSPECT`, each in PyREPL and in the basic REPL, run twice on 2026-12-04 in the same `python:3.15` image (CPython 3.15.2); logs `out/run1/p2a-pyrepl-i.log` to `p2h-basic-PYTHONINSPECT.log` (first prompt on line 3, `GREETING` on line 7 of each). Rank 1 (primary measurement). Backs: Catalog (`PYTHONSTARTUP`, `PYTHONINSPECT`). [^rerun]
 - [Command line and environment](https://docs.python.org/3/using/cmdline.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: environment variables, Ctrl-D. [^cmdline]
 - [The Python Tutorial, 14. Interactive Input Editing and History Substitution](https://docs.python.org/3/tutorial/interactive.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: basic completion, `__getattr__` note. [^tut14]
 - [The Python Tutorial, 16. Appendix](https://docs.python.org/3/tutorial/appendix.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: keys, `exit`, Ctrl-C. [^tut16]

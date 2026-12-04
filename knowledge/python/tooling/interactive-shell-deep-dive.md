@@ -15,7 +15,7 @@ ranked-sources: true
 ## Summary
 **TL;DR:** Since 3.13 `python` with no arguments starts PyREPL, a shell written in Python (from PyPy) with multiline editing, color, F1 help, F2 history browsing and F3 paste mode, and `exit`, `quit` and `help` that work without parentheses ✅[^wn313] ✅[^tut16]. 3.14 added syntax highlighting and module-name completion after `import`; 3.15 colors completions by kind and completes names after `from … import` ✅[^wn314] ✅[^wn315]. Driven through a pty on 3.15.2, every one of these showed up in the raw terminal bytes, and `PYTHON_BASIC_REPL=1` gave back the old parser-based shell with none of them ✅[^lab].
 **Use this when:** you want to know what the default shell does with a keystroke, why pasted code behaves differently, how to switch color or the whole new shell off, where history goes, or how to test a terminal program with `pty`.
-**Depth:** the features and switches by version (3.13 to 3.15), four scripted sessions (PyREPL, basic REPL, `NO_COLOR`, `PYTHONSTARTUP`) with every keystroke and the raw bytes, two identical runs, and how to read a PyREPL screen dump.
+**Depth:** the features and switches by version (3.13 to 3.15), four scripted sessions (PyREPL, basic REPL, `NO_COLOR`, `PYTHONSTARTUP`) with every keystroke and the raw bytes, two identical runs, and how to read a PyREPL screen dump; plus a T-200 re-run of twelve sessions (`PYTHONSTARTUP` with `-i` and `PYTHONINSPECT`, a block typed line by line, an indent typed by hand).
 
 ## 1. Mental model
 
@@ -44,7 +44,7 @@ The Tutorial's chapter 14 still describes completion and history in terms of GNU
 
 ### 3.1 Start-up
 
-With no interface option, `-i` is implied, `sys.argv[0]` is `""`, the current directory goes first on `sys.path`, and tab completion and history editing are enabled where the platform allows ✅[^cmdline]. `PYTHONSTARTUP` names a file run before the first prompt, in the namespace of the session; it can set `sys.ps1`, `sys.ps2` and `sys.__interactivehook__` ✅[^cmdline] ✅[^tut16]. The page's `-i` entry says the startup file is not read, while its `PYTHONINSPECT` entry ("equivalent to specifying the `-i` option") says that since 3.13, when PyREPL is used, `PYTHONSTARTUP` is also executed ✅[^cmdline]. Which of the two holds for `-i` with PyREPL was not run ⚠️ unverified. (Corrected on 2026-12-04: this sentence gave only the `-i` entry, and §5 credited it to the lab, which never ran `-i`.)
+With no interface option, `-i` is implied, `sys.argv[0]` is `""`, the current directory goes first on `sys.path`, and tab completion and history editing are enabled where the platform allows ✅[^cmdline]. `PYTHONSTARTUP` names a file run before the first prompt, in the namespace of the session; it can set `sys.ps1`, `sys.ps2` and `sys.__interactivehook__` ✅[^cmdline] ✅[^tut16]. The page's `-i` entry says the startup file is not read, while its `PYTHONINSPECT` entry ("equivalent to specifying the `-i` option") says that since 3.13, when PyREPL is used, `PYTHONSTARTUP` is also executed ✅[^cmdline]. On 3.15.2 each entry holds for one shell. After `-i -c …`, `-i script.py` or `PYTHONINSPECT=1` with a script, PyREPL ran the startup file (first prompt `py> `, `GREETING` defined), and the basic REPL did not (first prompt `>>> `, `NameError: name 'GREETING' is not defined`). With `-i` alone, no script and no `-c`, both shells ran it ✅[^rerun] (`t200-rerun/out/run1/`, sessions `p2a` to `p2h`, lines 3 and 7 of each log). (Settled on 2026-12-04 by the T-200 re-run: this sentence said which of the two holds for `-i` with PyREPL "was not run", marked unverified.) (Corrected on 2026-12-04: this sentence gave only the `-i` entry, and §5 credited it to the lab, which never ran `-i`.)
 
 ### 3.2 Switches
 
@@ -117,7 +117,7 @@ SEND  b'tri(5)\r'
 TEXT  'tri(5)\n\r10\r\n>>> '
 ```
 
-The blank line inside the function did not end the block in paste mode ✅[^lab]. In normal mode a blank line ends a block (§4.2), so the same text typed line by line would have stopped at `total = 0` ⚠️ unverified (analysis, ours; not run).
+The blank line inside the function did not end the block in paste mode ✅[^lab]. In normal mode a blank line ends a block (§4.2), so the same text typed line by line stops at `total = 0`. In the T-200 re-run, `def tri(n):`, then `total = 0` on PyREPL's auto-indent, then Enter on the indent alone returned to `>>> `; `tri(5)` printed nothing, and `inspect.getsource(tri)` gave `'def tri(n):\n    total = 0\n'` ✅[^rerun] (`t200-rerun/out/run1/p3b-pyrepl-typed-autoindent.log:15, 19, 23`). Typed with each line's own indent, the block also ended at the blank line, and each later line raised `IndentationError: unexpected indent`; the basic REPL did the same ✅[^rerun] (`p3a-pyrepl-typed-with-indent.log:15–27`, `p3c-basic-typed-with-indent.log:15–27`, same folder). (Settled on 2026-12-04 by the T-200 re-run: this sentence said the text "would have stopped at `total = 0`", marked unverified as our analysis, not run.)
 
 ### 4.6 F1 help, `exit`, Ctrl-C, Ctrl-D
 
@@ -125,7 +125,7 @@ F1 opened the `help>` utility, whose welcome text lists "F1: enter interactive h
 
 ### 4.7 `NO_COLOR` and `PYTHONSTARTUP`
 
-With `NO_COLOR=1` the prompt, the echoed code and the traceback carried no color codes (only `\x1b[0m` resets and cursor codes remained), while auto-indent and the rest of PyREPL stayed ✅[^lab]. With `PYTHONSTARTUP` pointing to a file that sets `sys.ps1 = 'py> '` and `GREETING = 'from PYTHONSTARTUP'`, the first prompt was `py> ` and `GREETING` printed `'from PYTHONSTARTUP'` ✅[^lab].
+With `NO_COLOR=1` the prompt, the echoed code and the traceback carried no color codes (only `\x1b[0m` resets and cursor codes remained), while auto-indent and the rest of PyREPL stayed ✅[^lab]. With `PYTHONSTARTUP` pointing to a file that sets `sys.ps1 = 'py> '` and `GREETING = 'from PYTHONSTARTUP'`, the first prompt was `py> ` and `GREETING` printed `'from PYTHONSTARTUP'` ✅[^lab]. The T-200 re-run used the same file with `-i` and `PYTHONINSPECT`; the result for each way of starting is in §3.1 ✅[^rerun].
 
 ### 4.8 Driving a shell through a pty
 
@@ -139,15 +139,16 @@ With `NO_COLOR=1` the prompt, the echoed code and the traceback carried no color
 | `exit`, `quit`, `help` work without parentheses in PyREPL only | ✅[^tut16] ✅[^lab] |
 | History file: `PYTHON_HISTORY`, else `.python_history` in the home directory | ✅[^cmdline] ✅[^lab] |
 | `PYTHON_COLORS` > `NO_COLOR` > `FORCE_COLOR` | ✅[^cmdline] |
-| `PYTHONSTARTUP` runs before the first prompt ✅[^cmdline] ✅[^lab]; with `-i` the docs disagree (§3.1, not run) | ✅[^cmdline] |
+| `PYTHONSTARTUP` runs before the first prompt ✅[^cmdline] ✅[^lab]; with `-i` the docs disagree (§3.1); on 3.15.2, after a script or `-c`, PyREPL ran it and the basic REPL did not (§3.1) ✅[^rerun]. (Updated on 2026-12-04, T-200: this row said "(§3.1, not run)".) | ✅[^cmdline] ✅[^rerun] |
 | F1 help, F2 history, F3 paste mode | ✅[^tut16] ✅[^lab] |
 
 ## 6. Trade-offs, pitfalls & misconceptions
 
 | Pitfall | What happens | Source |
 |---|---|---|
-| Pasting code with blank lines inside a block without F3 | A blank line ends a block in normal mode; F3 keeps them | ✅[^lab] |
-| Typing the body's indent yourself after a colon | PyREPL already inserted 4 spaces, so you get 8 ⚠️ unverified (analysis, ours; not run) | |
+| Pasting code with blank lines inside a block without F3 | A blank line ends a block in normal mode; F3 keeps them; typed line by line, the `tri` block stopped at `total = 0` and its later lines raised `IndentationError` (§4.5) | ✅[^lab] ✅[^rerun] |
+| Typing the body's indent yourself after a colon | PyREPL already inserted 4 spaces, so you get 8: after `def double(n):` and 4 typed spaces, `inspect.getsource(double)` gave `'def double(n):\n        return n * 2\n'`, and the next line's auto-indent was 8 spaces. `double(21)` still returned 42, since 8 spaces are a valid indent ✅[^rerun] (`t200-rerun/out/run1/p4-pyrepl-own-indent.log:10, 19, 23`). (Settled on 2026-12-04 by the T-200 re-run: the cell said "so you get 8", marked unverified as our analysis, not run.) | ✅[^rerun] |
+| Expecting `-i` to skip `PYTHONSTARTUP` | The cmdline page's `-i` entry says the startup file is not read ✅[^cmdline]; on 3.15.2 that held only for the basic REPL: PyREPL ran it after `-i -c` and `-i script.py` (§3.1) ✅[^rerun] | ✅[^cmdline] ✅[^rerun] |
 | Expecting `exit` without parentheses everywhere | Only PyREPL accepts it; the basic REPL prints a hint | ✅[^lab] |
 | Tab completion runs code | Completing a dotted expression evaluates it, which may call a `__getattr__()` | ✅[^tut14] |
 | Relying on `_colorize.set_theme()` | Experimental, no stability guarantee | ✅[^wn314] |
@@ -156,10 +157,11 @@ With `NO_COLOR=1` the prompt, the echoed code and the traceback carried no color
 | Up arrow sent as `ESC [ A` by a test driver | PyREPL expects `ESC O A` after switching to application cursor keys | ✅[^lab] |
 
 ## Verification status
-- Verified: 67 claims (✅) · Unverified: 4 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 80 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/interactive-shell-2026-12-04/` — `drive_repl.py` and `run.sh`, four pty sessions run twice on 2026-12-04 in the official `python:3.15` image (CPython 3.15.2); raw keystroke and byte logs in `out/run1/` and `out/run2/`. Rank 1 (primary measurement). Backs: §1, §4, §5, §6. [^lab]
+- Lab re-run for T-200: `research/python/interactive-shell-2026-12-04/t200-rerun/` — `drive_t200.py` (the original driver's `Shell` class, new sessions): `PYTHONSTARTUP` with `-i`, `-i -c`, `-i script.py` and `PYTHONINSPECT` in PyREPL and in the basic REPL, the F3 block typed line by line, and 4 spaces typed after a colon; twelve sessions run twice on 2026-12-04 in the same `python:3.15` image (CPython 3.15.2, digest `sha256:9a432b7f…4741028`), `--network none`, byte-identical logs in `out/run1/` and `out/run2/`. Rank 1 (primary measurement). Backs: §3.1, §4.5, §4.7, §5, §6. [^rerun]
 - [The Python Tutorial, 14. Interactive Input Editing and History Substitution](https://docs.python.org/3/tutorial/interactive.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: §2, §6. [^tut14]
 - [The Python Tutorial, 16. Appendix](https://docs.python.org/3/tutorial/appendix.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: §2, §3.1, §3.3, §5. [^tut16]
 - [Command line and environment](https://docs.python.org/3/using/cmdline.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: §2, §3.1, §3.2, §5, §6. [^cmdline]
