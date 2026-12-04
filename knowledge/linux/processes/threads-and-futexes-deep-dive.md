@@ -69,7 +69,7 @@ Each waiter is inside system call 202 with the mutex's address as `uaddr`, opera
 4. **Waker:** `FUTEX_WAKE(uaddr, n)` wakes at most `n` waiters (usually 1 or `INT_MAX`) and returns how many it woke; which waiters wake is not specified, not even by scheduling priority ✅[^fwake].
 5. **Spurious wake-ups:** a return of 0 from `FUTEX_WAIT` can come from unrelated code that used the same memory before, so callers re-check the word and wait again if needed ✅[^fwait].
 6. **No set-up:** the kernel keeps its internal futex object only while an operation such as a wait is in progress on that word; there is no init or destroy call ✅[^futex2].
-7. **Clock:** `FUTEX_CLOCK_REALTIME` makes the kernel measure the timeout against `CLOCK_REALTIME` instead of `CLOCK_MONOTONIC`; it is allowed with `FUTEX_WAIT_BITSET`, `FUTEX_WAIT_REQUEUE_PI`, `FUTEX_WAIT` (since 4.5) and `FUTEX_LOCK_PI2` ✅[^futex2].
+7. **Clock:** `FUTEX_CLOCK_REALTIME` makes the kernel measure the timeout against `CLOCK_REALTIME` instead of `CLOCK_MONOTONIC`; the flag exists since Linux 2.6.28 and is allowed with `FUTEX_WAIT_BITSET`, `FUTEX_WAIT_REQUEUE_PI`, `FUTEX_WAIT` (since 4.5) and `FUTEX_LOCK_PI2` (since 5.14) ✅[^futex2].
 
 ### 3.3 The glibc lock behind `pthread_mutex_t` (default type)
 
@@ -89,24 +89,26 @@ unlock:  old = exchange(word, 0); old > 1 ? ──► FUTEX_WAKE(word, 1)
                                    └──► done (no syscall)
 ```
 
+The diagram leaves out one shortcut: if the word already reads 2 when the slow path starts, `__lll_lock_wait` skips the first exchange and goes straight to `FUTEX_WAIT(word, 2)` ✅[^glibc-lll-c].
+
 1. **Fast path (thread, user space):** `__lll_lock` tries an atomic compare-and-swap (CAS) from 0 to 1; on success the lock is held and no kernel call is made ✅[^glibc-lll-h]. The man page states the same principle: uncontended lock changes are atomic instructions in user mode, and the kernel keeps no lock state ✅[^futex2].
 2. **Slow path (glibc):** on failure, `__lll_lock_wait` swaps the word to 2 and, while the old value was not 0, calls `futex_wait(word, 2)`, that is, "sleep only if the word is still 2" ✅[^glibc-lll-c].
 3. **Kernel:** parks the thread on that word (§3.2). In the lab each waiter showed operation `0x80` and expected value 2, and `wchan` (the kernel function a task sleeps in) `futex_do_wait` ✅[^lab].
 4. **Unlock (glibc):** `__lll_unlock` swaps the word to 0; only if the old value was >1 does it call the wake helper, which wakes 1 waiter ✅[^glibc-lll-h] ✅[^glibc-lll-c].
 5. **Woken waiter:** loops back to the swap-to-2 step, so the word stays >1 after a contended hand-off and the next unlock wakes again ✅[^glibc-lll-c] ✅[^glibc-lll-h].
 
-`0x80` is `FUTEX_WAIT` (0) with `FUTEX_PRIVATE_FLAG` (128): a default mutex is process-private ⚠️ unverified (constant values from `<linux/futex.h>`, which is not in this doc's source set; consistent with the lab).
+`0x80` is `FUTEX_WAIT` (0) with `FUTEX_PRIVATE_FLAG` (128) ✅[^uapi-futex]: a default mutex is process-private. (Updated on 2026-12-04: this was marked unverified because `<linux/futex.h>` was not in the source set; the v6.18 header now is.)
 
 ### 3.4 Timed and condition-style waits use `FUTEX_WAIT_BITSET`
 
-glibc's general waiting helper `__futex_abstimed_wait_common` builds its operation as `FUTEX_WAIT_BITSET`, plus `FUTEX_CLOCK_REALTIME` when the caller's clock is `CLOCK_REALTIME`, plus the private flag ✅[^glibc-futex]. In the lab, two threads blocked in CPython 3.12.3's `threading.Lock.acquire()` showed operation `0x189` and expected value 0 ✅[^lab]. `0x189` decodes as `FUTEX_WAIT_BITSET` (9) | `FUTEX_PRIVATE_FLAG` (0x80) | `FUTEX_CLOCK_REALTIME` (0x100) ⚠️ unverified (constant values not in the source set), which fits that helper called with `CLOCK_REALTIME`; which glibc function CPython calls to get there is ⚠️ unverified (CPython source not read).
+glibc's general waiting helper `__futex_abstimed_wait_common` builds its operation as `FUTEX_WAIT_BITSET`, plus `FUTEX_CLOCK_REALTIME` when the caller's clock is `CLOCK_REALTIME`, plus the private flag ✅[^glibc-futex]. In the lab, two threads blocked in CPython 3.12.3's `threading.Lock.acquire()` showed operation `0x189` and expected value 0 ✅[^lab]. `0x189` decodes as `FUTEX_WAIT_BITSET` (9) | `FUTEX_PRIVATE_FLAG` (0x80) | `FUTEX_CLOCK_REALTIME` (0x100) ✅[^uapi-futex] (updated on 2026-12-04: was unverified, "constant values not in the source set"), which fits that helper called with `CLOCK_REALTIME`; which glibc function CPython calls to get there is ⚠️ unverified (CPython source not read).
 
 ### 3.5 Robust futexes: what happens when the owner dies
 
-1. **glibc** registers each new thread's robust list head with `set_robust_list(&pd->robust_head, sizeof(struct robust_list_head))` in `start_thread` ✅[^glibc-create]; the kernel design note says this happens at most once per thread lifetime ✅[^krobust].
+1. **glibc** registers each new thread's robust list head with `set_robust_list(&pd->robust_head, sizeof(struct robust_list_head))` in `start_thread` ✅[^glibc-create], and the main thread's in `__tls_init_tp` at start-up ✅[^glibc-tls], whether or not the program uses robust mutexes; the kernel design note says this happens at most once per thread lifetime ✅[^krobust].
 2. **A robust lock** stores the owner's TID in the word; `FUTEX_WAITERS` and `FUTEX_OWNER_DIED` are flag bits OR'd onto it ✅[^glibc-lll-h] ✅[^krobust].
 3. **At thread exit** (and, since Linux 2.6.28, at `execve`) the kernel walks the list, sets `FUTEX_OWNER_DIED` in each lock the thread still holds, and wakes one waiter ✅[^robust2] ✅[^krobust].
-4. **The next locker** gets `EOWNERDEAD` from `pthread_mutex_lock` and must call `pthread_mutex_consistent` before unlocking; in the lab the return code was 130 (`EOWNERDEAD`) and both follow-up calls returned 0 ✅[^lab]. The `EOWNERDEAD`/`pthread_mutex_consistent` contract itself is ⚠️ unverified here (it is in `pthread_mutexattr_setrobust(3)`, not in this doc's source set).
+4. **The next locker** gets `EOWNERDEAD` from `pthread_mutex_lock` and should call `pthread_mutex_consistent` before using the mutex further; if it unlocks first, the mutex becomes permanently unusable and later locks fail with `ENOTRECOVERABLE` ✅[^setrobust]. In the lab the return code was 130 (`EOWNERDEAD`) and both follow-up calls returned 0 ✅[^lab]. (Updated on 2026-12-04: the contract was marked unverified because `pthread_mutexattr_setrobust(3)` was not in the source set; it now is, and "must call `pthread_mutex_consistent` before unlocking" now states what the page says happens otherwise.)
 5. **A per-thread `list_op_pending` field** covers the window between taking the lock and adding it to the list ✅[^krobust].
 
 ## 4. Worked examples
@@ -168,14 +170,14 @@ E4 parent pthread_mutex_lock rc: 130 (EOWNERDEAD)
 E4 word after parent lock == parent tid: True
 ```
 
-Every thread, including one started by Python, already had a registered robust list head of 24 bytes, a different one per thread ✅[^lab], as §3.5 step 1 predicts. A child process locked a process-shared robust mutex and exited without unlocking; the word then read exactly `0x40000000`: the owner-died bit set **and the TID bits cleared** ✅[^lab]. The parent's next lock returned `EOWNERDEAD` and stored the parent's TID ✅[^lab].
+Both threads checked, the main thread and one new thread started by Python, already had a registered robust list head of 24 bytes, a different one per thread ✅[^lab], as §3.5 step 1 predicts. (Corrected on 2026-12-04: this read "Every thread, including one started by Python"; the lab checked these two threads only.) A child process locked a process-shared robust mutex and exited without unlocking while no other task waited on it; the word then read exactly `0x40000000`: the owner-died bit set **and the TID bits cleared** ✅[^lab]. The parent's next lock returned `EOWNERDEAD` and stored the parent's TID ✅[^lab].
 
 ### 4.6 Not run
 
 | Planned step | Why not run |
 |---|---|
 | `perf stat -e 'syscalls:sys_enter_futex'` and `perf trace -s` to count futex calls with 1 and 4 threads | `/usr/bin/perf` is Ubuntu's wrapper and found no perf for kernel 6.18.58.1; the installed 6.8 perf binary reported "unknown tracepoint" and "Unable to find debugfs/tracefs" (tracefs is not mounted for the user, `perf_event_paranoid` is 2). Mounting tracefs or lowering the setting was out of scope ✅[^lab] |
-| `strace -f -c` with 1 and 8 contended threads, and a C program | No `strace` or `gcc` in the distribution; installing was out of scope |
+| `strace -f -c` with 1 and 8 contended threads, and a C program | No `strace` or `gcc` in the distribution; installing was out of scope ⚠️ unverified (no committed output shows the check; `run-all.sh` and `smoke.sh` do not test for either tool) |
 
 So the lab shows **where** a waiter sleeps and what the lock word holds, but not a count of futex calls per run. "No futex call on an uncontended lock" rests on the glibc source and futex(2) (§3.3), not on a lab count.
 
@@ -192,14 +194,14 @@ So the lab shows **where** a waiter sleeps and what the lock word holds, but not
 | Robust list size on x86-64 | 24 bytes (`get_robust_list` length) | ✅[^lab] |
 | `get_robust_list` permission | `PTRACE_MODE_READ_REALCREDS` check | ✅[^robust2] |
 | `CLONE_THREAD` needs | `CLONE_SIGHAND`, which needs `CLONE_VM` | ✅[^clone] |
-| Operation codes used in the lab | `FUTEX_WAIT` 0, `FUTEX_WAKE` 1, `FUTEX_WAIT_BITSET` 9, `FUTEX_PRIVATE_FLAG` 128, `FUTEX_CLOCK_REALTIME` 256 | ⚠️ unverified (from `<linux/futex.h>`, outside the source set; the kernel accepted each with the documented result in the lab) |
-| x86-64 syscall numbers used | `futex` 202, `gettid` 186, `get_robust_list` 274 | ⚠️ unverified (from the x86-64 syscall table, outside the source set; the calls returned the documented results) |
+| Operation codes used in the lab | `FUTEX_WAIT` 0, `FUTEX_WAKE` 1, `FUTEX_WAIT_BITSET` 9, `FUTEX_PRIVATE_FLAG` 128, `FUTEX_CLOCK_REALTIME` 256 | ✅[^uapi-futex] (updated on 2026-12-04: was unverified, "from `<linux/futex.h>`, outside the source set") |
+| x86-64 syscall numbers used | `futex` 202, `gettid` 186, `get_robust_list` 274 | ✅[^x86-syscalls] (updated on 2026-12-04: was unverified, "from the x86-64 syscall table, outside the source set") |
 
 ## 6. Trade-offs, pitfalls & misconceptions
 
 ### 6.1 "Many futex calls" means contention, not locking
 
-An uncontended glibc mutex never enters the kernel (§3.3), so futex calls in a trace come from the slow path: a waiter going to sleep or an unlock that saw waiters ✅[^glibc-lll-h]. Thread joining and the other NPTL synchronization primitives use futex too ✅[^pthreads], so a futex count alone does not say *which* lock; the `uaddr` argument does, as the `/proc/<tid>/syscall` lines in §4 show ✅[^lab].
+An uncontended default glibc mutex never enters the kernel (§3.3), so futex calls on a mutex's word come from the slow path: a waiter going to sleep, or an unlock that found the word above 1 ("maybe waiters"), which after a contended hand-off can happen with nobody left waiting ✅[^glibc-lll-h] ✅[^glibc-lll-c]. (Corrected on 2026-12-04: this read "futex calls in a trace come from the slow path: a waiter going to sleep or an unlock that saw waiters"; joins and other primitives also produce futex calls, as the next sentence says.) Thread joining and the other NPTL synchronization primitives use futex too ✅[^pthreads], so a futex count alone does not say *which* lock; the `uaddr` argument does, as the `/proc/<tid>/syscall` lines in §4 show ✅[^lab].
 
 ### 6.2 The private flag must match on both sides
 
@@ -207,7 +209,7 @@ In the lab, a wake **without** the private flag did not wake a waiter that used 
 
 ### 6.3 The robust "owner died" word is not "TID | bit"
 
-The kernel design note says the kernel *sets* `FUTEX_OWNER_DIED` in a held robust futex at exit ✅[^krobust]; in the lab the word became exactly `0x40000000`, so the dead owner's TID bits were cleared too ✅[^lab]. Code that recovers by reading the dead owner's TID from the word gets 0.
+The kernel design note says the kernel *sets* `FUTEX_OWNER_DIED` in a held robust futex at exit ✅[^krobust]; in the lab the word became exactly `0x40000000`, so the dead owner's TID bits were cleared too ✅[^lab]. Code that recovers by reading the dead owner's TID from the word gets 0. Scope: one run on Linux 6.18.58.1, where a child process was the owner and no other task waited when it exited; the word with a blocked waiter (whether `FUTEX_WAITERS` stays set) was not run.
 
 ### 6.4 Woken does not mean "you have it"
 
@@ -228,11 +230,15 @@ Plain futex locks do nothing about priority inversion; the PI (priority-inherita
 - [clone(2)](https://man7.org/linux/man-pages/man2/clone.2.html) — Linux man-pages project (man-pages 6.19), living. Rank 1. Backs: `CLONE_THREAD`, TGID and TID, flag dependencies, `CLONE_CHILD_CLEARTID`, exit and `execve` in a thread group. [^clone]
 - [pthreads(7)](https://man7.org/linux/man-pages/man7/pthreads.7.html) — Linux man-pages project (man-pages 6.19), living. Rank 1. Backs: NPTL is 1:1, uses `clone` and `futex`, one thread group per process. [^pthreads]
 - [get_robust_list(2)](https://man7.org/linux/man-pages/man2/set_robust_list.2.html) — Linux man-pages project (man-pages 6.19), living. Rank 1. Backs: per-thread list kept in user space, owner-died notification, `execve` since 2.6.28, permission check. [^robust2]
-- [Robust futexes: a new approach](https://docs.kernel.org/locking/robust-futexes.html) — Linux kernel documentation (Ingo Molnar), living. Rank 1. Backs: registration once per thread, exit-time walk, `list_op_pending`, `FUTEX_OWNER_DIED` and `FUTEX_WAITERS` values. [^krobust]
+- [A description of what robust futexes are](https://docs.kernel.org/locking/robust-futexes.html) — Linux kernel documentation (Ingo Molnar), living. Rank 1. Backs: registration once per thread, exit-time walk, `list_op_pending`, `FUTEX_OWNER_DIED` and `FUTEX_WAITERS` values. (Corrected on 2026-12-04: the title read "Robust futexes: a new approach"; the page's title is the one above, and "New approach to robust futexes" is a section heading.) [^krobust]
+- [pthread_mutexattr_setrobust(3)](https://man7.org/linux/man-pages/man3/pthread_mutexattr_setrobust.3.html) — Linux man-pages project (man-pages 6.19), living. Rank 1. Backs: `EOWNERDEAD`, `pthread_mutex_consistent`, `ENOTRECOVERABLE`. [^setrobust]
+- [include/uapi/linux/futex.h at v6.18](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/include/uapi/linux/futex.h?h=v6.18) — Linux kernel, 2025. Rank 1. Backs: operation and flag values in §3.3, §3.4 and §5. [^uapi-futex]
+- [arch/x86/entry/syscalls/syscall_64.tbl at v6.18](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/arch/x86/entry/syscalls/syscall_64.tbl?h=v6.18) — Linux kernel, 2025. Rank 1. Backs: x86-64 numbers of `futex`, `gettid`, `get_robust_list` (§5). [^x86-syscalls]
 - [sysdeps/nptl/lowlevellock.h at glibc-2.39](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=sysdeps/nptl/lowlevellock.h;hb=refs/tags/glibc-2.39) — GNU C Library, 2024. Rank 1. Backs: lock states, `__lll_lock` fast path, `__lll_unlock`, robust lock word. [^glibc-lll-h]
 - [nptl/lowlevellock.c at glibc-2.39](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=nptl/lowlevellock.c;hb=refs/tags/glibc-2.39) — GNU C Library, 2024. Rank 1. Backs: `__lll_lock_wait` swap-to-2 loop and `futex_wait(word, 2)`, wake 1. [^glibc-lll-c]
 - [nptl/futex-internal.c at glibc-2.39](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=nptl/futex-internal.c;hb=refs/tags/glibc-2.39) — GNU C Library, 2024. Rank 1. Backs: `FUTEX_WAIT_BITSET` with `FUTEX_CLOCK_REALTIME` for `CLOCK_REALTIME` waits. [^glibc-futex]
 - [nptl/pthread_create.c at glibc-2.39](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=nptl/pthread_create.c;hb=refs/tags/glibc-2.39) — GNU C Library, 2024. Rank 1. Backs: `set_robust_list` in `start_thread`. [^glibc-create]
+- [sysdeps/nptl/dl-tls_init_tp.c at glibc-2.39](https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=sysdeps/nptl/dl-tls_init_tp.c;hb=refs/tags/glibc-2.39) — GNU C Library, 2024. Rank 1. Backs: `set_robust_list` for the main thread in `__tls_init_tp`. [^glibc-tls]
 - `research/linux/threads-and-futexes-2026-12-04/run-all.out.txt` — full lab run (sections A–E, perf attempts), produced by `run-all.sh` and `futex_lab.py` in the same folder; `uname -a` and versions at the top. [^lab]
 - `research/linux/threads-and-futexes-2026-12-04/smoke-futex.out.txt` — the 1-minute smoke run (section A only). [^smoke]
 
