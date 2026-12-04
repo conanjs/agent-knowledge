@@ -45,8 +45,8 @@ print(bytes(buf))                               # b'ZZaa'             (the buffe
 2. **Parallelism.** Interpreters have not shared the GIL since 3.12, so threads that each run in their own interpreter use several cores ✅[^interp]. `exec()` and `call()` run in the calling thread; `call_in_thread()` returns a `threading.Thread` ✅[^interp] ✅[^lab].
 3. **Crossing.** `None`, `bool`, `bytes`, `str`, `int`, `float` and tuples of them cross as copies or shared immutable objects; `memoryview` and `Queue` share mutable data; most other objects are copied with `pickle`; an object that cannot be sent raises `NotShareableError`, a subclass of `TypeError` ✅[^interp] ✅[^lab].
 4. **Errors.** An uncaught exception raises `ExecutionFailed` in the caller, whose `excinfo` is a snapshot (names and message), not the exception ✅[^interp] ✅[^lab].
-5. **The executor.** `InterpreterPoolExecutor` is a `ThreadPoolExecutor` subclass whose threads each run tasks in their own interpreter; it sends callables, arguments and results across, and re-raises a task's exception as-is with `__cause__` set to an `ExecutionFailed` ✅[^futures] ✅[^lab].
-6. **Extension modules.** A module's `Py_mod_multiple_interpreters` slot decides whether it may load in a subinterpreter, defaulting to supported for multi-phase modules; a single-phase module with `m_size = -1` has global state and does not support subinterpreters ✅[^capimod] ✅[^lab].
+5. **The executor.** `InterpreterPoolExecutor` is a `ThreadPoolExecutor` subclass whose threads each run tasks in their own interpreter; it sends callables, arguments and results across, and re-raises a task's exception as-is with `__cause__` set to an `ExecutionFailed`; when the exception itself cannot be sent back, it raises the `ExecutionFailed` instead ✅[^futures] ✅[^lab].
+6. **Extension modules.** A module's `Py_mod_multiple_interpreters` slot decides whether it may load in a subinterpreter. A multi-phase module without the slot gets `Py_MOD_MULTIPLE_INTERPRETERS_SUPPORTED`, which covers only subinterpreters that share the main interpreter's GIL; a module that also supports interpreters with their own GIL, as `concurrent.interpreters` creates, declares `Py_MOD_PER_INTERPRETER_GIL_SUPPORTED`. A single-phase module with `m_size = -1` has global state and does not support subinterpreters ✅[^capimod] ✅[^interp] ✅[^lab]. (Corrected on 2026-12-04: this step said the slot defaults "to supported for multi-phase modules", leaving out that the default covers only interpreters that share the main GIL.)
 
 ## Worked example
 Two workers, five squares, one failing task and a `lambda`, on 3.15.2 (probe I11, `out/run1.txt` ✅[^lab]):
@@ -66,18 +66,18 @@ with InterpreterPoolExecutor(max_workers=2) as ex:
     print(ex.submit(lambda: 1).result())        # 1
 ```
 
-Eight tasks ran in interpreters 2 and 3 only, so the pool keeps one interpreter per worker thread ✅[^lab].
+Eight tasks ran in interpreters 2 and 3 only ✅[^lab], which fits the docs: each worker thread has its own interpreter and runs every task in it ✅[^futures].
 
 ## Edge cases
 | Case | What happens | Why |
 |---|---|---|
 | Closure, `threading.Lock` or generator put on a `Queue` | `NotShareableError: … does not support cross-interpreter data` | Not a shareable type and not sendable ✅[^interp] ✅[^lab] |
-| `lambda` without free variables | Crossed a `Queue` and the executor, returned `1` | Observed on 3.15.2, although the docs describe the executor's path as `pickle` ✅[^lab] ✅[^futures] |
+| `lambda` without free variables | Crossed a `Queue` and the executor, returned `1` | Observed on 3.15.2, although the docs describe the executor's path as `pickle` ✅[^lab] ✅[^futures]. In the 3.15.2 C source, a function with no closure and no default values is sent by marshalling its code object before `pickle` is tried ✅[^xisrc] |
 | `prepare_main(data=[...])` | `NotShareableError`; a tuple of basics works | Observed on 3.15.2 ✅[^lab] |
 | Exception from `Interpreter.call()` | `ExecutionFailed`, no `__cause__` | Only the executor restores the original ✅[^lab] |
 | Interpreter used after `close()` | `InterpreterNotFoundError: unrecognized interpreter ID 1` | The interpreter was destroyed ✅[^interp] ✅[^lab] |
 | Program exits while a name still holds an `Interpreter` | `RuntimeWarning: remaining subinterpreters; close them with Interpreter.close()` | Seen only when the handle was kept ✅[^lab] |
-| `_testmultiphase` imported in a subinterpreter | Imports | Multi-phase init, no global state ✅[^lab] |
+| `_testmultiphase` imported in a subinterpreter | Imports ✅[^lab] | Its source declares `Py_MOD_PER_INTERPRETER_GIL_SUPPORTED` ✅[^tmpsrc]. (Corrected on 2026-12-04: the reason given was "Multi-phase init, no global state"; multi-phase init alone gives only the shared-GIL default ✅[^capimod].) |
 | WASI or WebAssembly | Module not available | Platform limit ✅[^interp] |
 
 ## Trade-offs
@@ -96,10 +96,12 @@ Eight tasks ran in interpreters 2 and 3 only, so the pool keeps one interpreter 
 - Close interpreters you create (`close()`), or the exit warns.
 
 ## Verification status
-- Verified: 43 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 48 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/subinterpreters-2026-12-04/` — `probe_interp.py` I00 to I12, the I13 exit checks in `run.sh`, and `legacyext.c`, two runs on 2026-12-04 in the official `python:3.15` image (CPython 3.15.2, default build); raw outputs in `out/`. Rank 1 (primary measurement). Backs: Summary, Problem, Mental model, How it works, Worked example, Edge cases. [^lab]
+- [CPython `Python/crossinterp.c` at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Python/crossinterp.c) (`_PyObject_GetXIData`), with [`Python/crossinterp_data_lookup.h`](https://github.com/python/cpython/blob/v3.15.2/Python/crossinterp_data_lookup.h) (`_PyFunction_GetXIData`) and [`Objects/funcobject.c`](https://github.com/python/cpython/blob/v3.15.2/Objects/funcobject.c) (`_PyFunction_VerifyStateless`) — CPython core developers, 2026, retrieved 2026-12-04. Rank 1. Backs: Edge cases (how a function crosses). [^xisrc]
+- [CPython `Modules/_testmultiphase.c` at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Modules/_testmultiphase.c) — CPython core developers, 2026, retrieved 2026-12-04. Rank 1. Backs: Edge cases (`_testmultiphase`). [^tmpsrc]
 - [`concurrent.interpreters` — Multiple interpreters in the same process](https://docs.python.org/3/library/concurrent.interpreters.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: isolation, sharing rules, errors, security note, availability. [^interp]
 - [`concurrent.futures` — Launching parallel tasks](https://docs.python.org/3/library/concurrent.futures.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: `InterpreterPoolExecutor`, separate modules per interpreter, exception path. [^futures]
 - [PEP 734 – Multiple Interpreters in the Stdlib](https://peps.python.org/pep-0734/) — Eric Snow, 2023, Final, retrieved 2026-12-04. Rank 1. Backs: shared process-global state. [^pep734]
