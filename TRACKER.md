@@ -27,3 +27,8 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: After the T-65 2 GiB run: split the 168 knowledge files changed in kb/docs-2026-12-04 vs kb/windows-round-2026-12-03 (125 new, 16,328 lines added) by topic across a few review agents; each runs the skill steps 1-5 (read every file in full, checks a-j, fix without erasing), then one validate-docs-urls run over the branch; needs V's go-ahead
 - from: 2026-12-04
+
+### T-200 PR #61 review: lab re-runs to settle the claims the review left unverified
+- status: open
+- next: From the 2026-12-04 review-knowledge-doc pass (merge commits of kb/rev-a..g): Rust: Cargo fingerprint with the default target/ dir, 'const X: u8 = 255 + 1' under -O; Linux: robust mutex whose owner dies while another task is blocked; Python: multi-phase module without Py_mod_multiple_interpreters in an own-GIL interpreter, -i with PyREPL and PYTHONSTARTUP; PostgreSQL: pg_prove one session per file, DDL rolled back inside the pgTAP transaction; Deno: Debian and distroless images, 2.8.x register(), why offline jsr: deno ci exits 0; Node: native addons in permission audit mode on 24.22.1; NestJS: CQRS rethrowUnhandled. Give V a run table (tracker-status pattern) before running
+- from: 2026-12-04
