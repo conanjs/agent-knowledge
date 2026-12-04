@@ -17,7 +17,7 @@ tags: [kubernetes, crd, custom-resources, operator, controller, admission, webho
 
 **Use this when:** installing or writing an operator (cert-manager, a database operator); a CRD rejects an object; writes fail with `failed calling webhook`; choosing between a webhook and a ValidatingAdmissionPolicy.
 
-**Depth:** CRD schema validation and the status subresource rules; the control loop of a minimal client-go operator (create, update, drift repair, garbage collection); ValidatingAdmissionPolicy with CEL; a validating webhook with `failurePolicy` `Fail` and `Ignore` during an outage, scoped by `namespaceSelector`; good practices. One k3s lab, 14 cases.
+**Depth:** CRD schema validation and the status subresource rules; the control loop of a minimal client-go operator (create, update, drift repair, garbage collection); ValidatingAdmissionPolicy with CEL; a validating webhook with `failurePolicy` `Fail` and `Ignore` during an outage, scoped by `namespaceSelector`; good practices. One k3s lab, 14 cases, plus a 5-case re-run with a VAP and a failing webhook on one create.
 
 **Abbreviations.** CRD: CustomResourceDefinition. CEL: Common Expression Language. API: application programming interface. RBAC: role-based access control. TLS: Transport Layer Security. HTTPS: HTTP over TLS. VAP: ValidatingAdmissionPolicy.
 
@@ -38,7 +38,7 @@ kubectl apply widget ──► API server
                           operator: ensure ConfigMap widget-<name>, then PUT /status
 ```
 
-The order of steps 2 and 3 is ⚠️ unverified (analysis, ours: the lab never had both rules match one request).
+The order of steps 2 and 3 holds when both rules match one create. With a denying VAP and a `failurePolicy: Fail` webhook whose Service did not exist, the create got the VAP's message, `ValidatingAdmissionPolicy 'widget-size-not-7' with binding 'widget-size-not-7' denied request: size 7 is not allowed by policy`, and the API server's `/metrics` showed a VAP deny and no `apiserver_admission_webhook_*` series at all: the webhook was not called. ✅[^k1a] Registering the webhook before the VAP changed nothing. ✅[^k1c] With the binding switched to `validationActions: [Warn]`, the same create returned the VAP's warning and then the webhook's `failed calling webhook "widgets.lab.example.com": … service "widget-webhook-missing" not found`, and nothing was stored. ✅[^k1d] Each rule alone gave its own message. ✅[^k1b] Scope: Kubernetes v1.36.7+k3s1 with k3s's default admission plugins and a webhook that could not be reached; a reachable webhook and mutating webhooks were not tested. (Settled on 2026-12-04 by the T-200 re-run, which put both rules on one create; this said the order was unverified, "analysis, ours: the lab never had both rules match one request".)
 
 ## 2. Custom resources and CRDs
 
@@ -156,6 +156,11 @@ Analysis, ours: where the rule fits in CEL, a VAP avoids the outage class in §4
 - [out/42-webhook-down-fail.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/42-webhook-down-fail.txt) — outage with `Fail`. [^l42]
 - [out/43-webhook-down-ignore.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/43-webhook-down-ignore.txt) — outage with `Ignore`. [^l43]
 - [out/44-webhook-restore.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/44-webhook-restore.txt) — restored. [^l44]
+- [T-200 re-run README](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/t200-rerun/README.md) — `research/kubernetes/custom-resources-operators-webhooks-2026-12-04/t200-rerun/`: a VAP and a webhook with a missing Service on one create; same k3s image digest, 2026-12-04.
+- [t200-rerun/out/10-k1-both-match.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/t200-rerun/out/10-k1-both-match.txt) — both match: the VAP message at lines 16 and 23, the counters after the create at lines 18–20. [^k1a]
+- [t200-rerun/out/11-k1-webhook-only.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/t200-rerun/out/11-k1-webhook-only.txt) and [t200-rerun/out/12-k1-vap-only.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/t200-rerun/out/12-k1-vap-only.txt) — one rule each: the webhook error at line 3 and its `calling_webhook_error` counter at line 7; the VAP message at line 3. [^k1b]
+- [t200-rerun/out/13-k1-reverse-order.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/t200-rerun/out/13-k1-reverse-order.txt) — webhook registered first: the VAP message at line 19. [^k1c]
+- [t200-rerun/out/14-k1-vap-warn.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/t200-rerun/out/14-k1-vap-warn.txt) — binding on `Warn`: the warning and the webhook error at lines 6–7, no Widget at line 10. [^k1d]
 
 ## Related
 - [Custom resources, operators and admission webhooks](custom-resources-operators-and-webhooks.md): the concept doc distilled from this dive.
