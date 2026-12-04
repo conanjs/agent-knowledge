@@ -5,7 +5,7 @@ topic: rust/async
 status: verified
 applies-to: ["Rust 1.100.0", "edition 2024"]
 last-verified: 2026-11-24
-last-updated: 2026-11-24
+last-updated: 2026-12-04
 tags: [rust, async, pin, unpin, phantompinned, self-referential, pin-projection, future, miri]
 ---
 
@@ -167,7 +167,7 @@ size_of Box<Note> = 8, Pin<Box<Note>> = 8
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
-| `Box::pin(fut)` | Can be returned, stored in collections, used as `Pin<Box<dyn Future>>`; the result is `Unpin` | One heap allocation per future |
+| `Box::pin(fut)` | Can be returned, stored in collections, used as `Pin<Box<dyn Future>>`; the result is `Unpin` | One heap allocation per future, none when the future is zero-sized (a type with no data, size 0): `Box::pin(x)` is `Box::new(x).into()`, and `Box::new` "doesn't actually allocate if `T` is zero-sized" ✅[^10]; through `Box::pin`, 1,000 calls returning a hand-written zero-sized future made 0 allocations, against 1,000 for a 16-byte future (rustc 1.100.1, Windows x64) ✅[^11]. Updated on 2026-12-04 (T-206): this cell read "One heap allocation per future", with no exception |
 | `pin!(fut)` | No allocation; usually cheaper ✅[^4] | Cannot leave the enclosing scope |
 | By-hand projection with `unsafe` | No dependency | Must uphold the four structural rules; a mistake is UB |
 | `pin-project` / `pin-project-lite` | Safe, generated projections ✅[^7] | An extra dependency (and a proc macro for `pin-project`) |
@@ -180,7 +180,7 @@ size_of Box<Note> = 8, Pin<Box<Note>> = 8
 - Run hand-written pinning code under Miri.
 
 ## Verification status
-- Verified: 46 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-24
+- Verified: 48 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-24
 
 ## References
 - `linux/lab-setup.md` — the Rust 1.100.0 lab (`rustlab:1`) where every behaviour marked with this note ran on 2026-11-24. [^1]
@@ -192,6 +192,8 @@ size_of Box<Note> = 8, Pin<Box<Note>> = 8
 - [Pinning](https://rust-lang.github.io/async-book/part-reference/pinning.html) — Asynchronous Programming in Rust (Rust Async Working Group), living (draft chapter). Backs: why futures need pinning, `pin-project` and `pin-project-lite`. [^7]
 - [Await expressions](https://doc.rust-lang.org/reference/expressions/await-expr.html) — The Rust Reference (Rust project), living. Backs: the `.await` desugaring pins its operand with `Pin::new_unchecked`. [^8]
 - [Select](https://tokio.rs/tokio/tutorial/select) — Tokio project, living. Backs: awaiting a reference needs the value pinned or `Unpin`. [^9]
+- [`library/alloc/src/boxed.rs` at tag 1.100.1](https://github.com/rust-lang/rust/blob/1.100.1/library/alloc/src/boxed.rs) — Rust standard library source (Rust project), 2026, read 2026-12-04. Backs: `Box::new` does not allocate for a zero-sized `T` (line 284) and `Box::pin(x)` is `Box::new(x).into()` (lines 372–373); the file is unchanged since tag 1.100.0. Excerpt: `research/_audit/t201-sources-2026-12-04/t206-rust/rust-alloc-box-zst.txt`. [^10]
+- `research/rust/async-traits-2026-12-04/t203-rerun/` — the T-203 allocation count on Windows 11 x64 native, `rustc 1.100.1 (20ddd0171 2026-11-25)`, 2026-12-04: `src/b01_alloc_per_call.rs` boxes each future with `Box::pin` (line 55); a zero-sized future (`size_of_val` 0) made 0 allocations in 1,000 calls, a 16-byte one 1,000 (`out/b01_alloc_per_call.release.txt:6–7, 11, 14`, the same lines in `out/b01_alloc_per_call.debug.txt`). [^11]
 
 ## Related
 - `rust/async/futures-and-async-await.md` — `poll`, wakers and executors.

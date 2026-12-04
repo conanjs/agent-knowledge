@@ -1,7 +1,7 @@
 ---
 schema: deep-dive/v1
 topic: rust/async
-status: draft
+status: verified
 applies-to: ["Rust 1.100.1, edition 2024", "x86_64-pc-windows-msvc host, Windows 11 x64 native", "std only: no tokio, async-trait or trait-variant", "async-trait README at tag 0.1.92 (read 2026-12-04, crate not compiled)"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
@@ -127,7 +127,7 @@ Rust 1.85 added `async || {}` closures, which return futures and capture their e
 1. **Borrowing captures.** With a regular closure returning an `async` block, the future cannot borrow from the closure's captures ✅[^r185]. On 1.100.1, `run_twice(|x| async { log.push(x * 10); })` against `F: FnMut(u32) -> Fut` failed with E0373 and "captured variable cannot escape `FnMut` closure body … returns an `async` block that contains a reference to a captured variable" ✅[^lab]. With `impl AsyncFnMut(u32)` and `async |x| { log.push(x * 10); }` it ran: `log after AsyncFnMut closure: [10, 20]` ✅[^lab].
 2. **Higher-ranked signatures.** `F: Fn(&str) -> Fut` cannot accept a function whose future borrows its argument, because one `Fut` type would have to serve every lifetime ✅[^r185]. The lab's `total_len(len_of)` failed with E0308 "one type is more general than the other" and "implementation of `Fn` is not general enough" ✅[^lab]. With `impl AsyncFn(&str) -> usize`, both an async closure (`15`) and the `async fn` item `len_of` (`5`) were accepted ✅[^lab].
 
-**`AsyncFn*` as `dyn`.** The three traits are not dyn compatible ✅[^tr]; `Box<dyn AsyncFn(u32) -> u32>` was E0038, "contains generic associated type `CallRefFuture`" ✅[^lab]. For a stored, type-erased async callback, use a `Box<dyn Fn(..) -> BoxFuture<..>>` (analysis, ours; not run).
+**`AsyncFn*` as `dyn`.** The three traits are not dyn compatible ✅[^tr]; `Box<dyn AsyncFn(u32) -> u32>` was E0038, "contains generic associated type `CallRefFuture`" ✅[^lab]. For a stored, type-erased async callback, use a `Box<dyn Fn(..) -> BoxFuture<..>>` ✅[^t206]: three callbacks of different types (an `async fn` item boxed by a closure, a closure capturing an `Arc<String>` whose future returns `Pending` once, a closure returning an `async move` block) stored as `Box<dyn Fn(u32) -> BoxFuture<'static, String> + Send + Sync>` in one `Vec` each ran to the end under `block_on`, one was also called inside `exec::spawn`, and `Box<dyn for<'a> Fn(&'a str) -> BoxFuture<'a, usize> + Send + Sync>` accepted a function whose future borrows its argument, in debug and `-O` alike ✅[^t206]. Settled on 2026-12-04 by the T-206 re-run: this was "(analysis, ours; not run)", with no marker.
 
 **Send.** An `async move` closure capturing an `Arc<String>` produced futures that `exec::spawn` accepted: `worker #1 / worker #2` ✅[^lab]. Whether a closure's future is `Send` depends on what it captures and holds across `.await` ✅[^t203], as for any future (an impl's `Rc` across `.await` in §3.2 ✅[^lab]): an `async move` closure holding an `Rc<u32>` across `.await` was refused by `exec::spawn` with "future is not `Send` as this value is used across an await"; the same closure with the `Rc` dropped before the `.await` ran (`worker #1`); and the `Arc` program above with an `Rc<String>` capture in its place was E0277 "`Rc<String>` cannot be sent between threads safely" ✅[^t203]. Settled on 2026-12-04 by the T-203 re-run: this was marked unverified, "(analysis, ours)".
 
@@ -158,7 +158,7 @@ In the `where Self: Sized` row, `Box<dyn Store>` called the other method (`throu
 
 | Callback bound | Future may borrow captures | Future may borrow arguments | `dyn` | Since |
 |---|---|---|---|---|
-| `F: FnMut(A) -> Fut, Fut: Future` | No (E0373) ✅[^lab] | No for `&A` (E0308) ✅[^lab] | as `dyn Fn` with a boxed future | — |
+| `F: FnMut(A) -> Fut, Fut: Future` | No (E0373) ✅[^lab] | No for `&A` (E0308) ✅[^lab] | as `dyn Fn` with a boxed future ✅[^t206] | — |
 | `F: AsyncFnMut(A)` / `AsyncFn(&A) -> T` | Yes ✅[^lab] ✅[^r185] | Yes ✅[^lab] ✅[^r185] | No: E0038 ✅[^tr] ✅[^lab] | 1.85 ✅[^r185] |
 
 ## 6. Trade-offs, pitfalls & misconceptions
@@ -178,6 +178,7 @@ In the `where Self: Sized` row, `Box<dyn Store>` called the other method (`throu
 ## References
 - `research/rust/async-traits-2026-12-04/` — 16 programs and the std-only executor (`src/`), `run.sh`, `README.md` (commands, sources, what was not run) and raw outputs (`out/`); Windows 11 Pro 10.0.26300 x64 native, `rustc 1.100.1 (20ddd0171 2026-11-25)`, `cargo 1.100.1 (3acc79c0c 2026-11-05)`, edition 2024, 2026-12-04. [^lab]
 - `research/rust/async-traits-2026-12-04/t203-rerun/` — the T-203 re-run on the same machine and toolchain, 2026-12-04, `README.md` (what each line shows) and raw outputs: allocation counts (`out/b01_alloc_per_call.debug.txt:8–14`, `out/b01_alloc_per_call.release.txt:5–14`) and the `-O` assembly (`out/b01_alloc_per_call.release.asm-extract.txt`; `.s` lines 1737–1781, 2053–2098, 2297–2300, 2357–2359); the borrow of `self` (`out/b02_future_borrows_self.debug.txt:2–12`, `out/b03_future_borrows_self_unused.debug.txt:2–12`, `out/b04_future_self_kept.debug.txt:2–5`); `Send` of a closure's future (`out/b05_closure_rc_across_await.debug.txt:2–22`, `out/b06_closure_rc_dropped_before_await.debug.txt:2–5`, `out/b07_closure_captures_rc.debug.txt:2–12`); `BoxFuture` without `Send` (`out/b08_boxfuture_without_send.debug.txt:2–20`, `out/b09_boxfuture_without_send_no_spawn.debug.txt:2–6`). [^t203]
+- `research/rust/async-traits-2026-12-04/t206-rerun/` — the T-206 re-run on the same machine and toolchain, 2026-12-04, `README.md` and raw outputs: `src/g01_boxed_dyn_fn_callback.rs`, the boxed callbacks (`out/g01_boxed_dyn_fn_callback.debug.txt:2–10`, `out/g01_boxed_dyn_fn_callback.release.txt:12–20`), and `a13` again, E0038 (`out/a13_asyncfn_dyn.debug.txt:2–12`). [^t206]
 - [The Rust Reference: Traits, dyn compatibility](https://doc.rust-lang.org/reference/items/traits.html#dyn-compatibility) — Rust project, living, retrieved 2026-12-04. Rank 1. Backs: §2, §3.4, §3.5, §5, §6. [^tr]
 - [The Rust Reference: Impl trait](https://doc.rust-lang.org/reference/types/impl-trait.html) — Rust project, living, retrieved 2026-12-04. Rank 1. Backs: §3.1. [^it]
 - [Announcing `async fn` and return-position `impl Trait` in traits](https://blog.rust-lang.org/2023/12/21/async-fn-rpit-in-traits/) — Tyler Mandry for the Async Working Group, 2023, retrieved 2026-12-04. Rank 1. Backs: §2, §3.1–3.4, §5, §6. [^b175]
