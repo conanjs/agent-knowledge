@@ -1,0 +1,12 @@
+runtime: .NET 10.0.12 X64 Microsoft Windows 10.0.26300
+resolver: Windows DNS Client; ws2_32.dll exports GetAddrInfoExCancel: True; lab DNS server 127.203.21.53, web1 127.203.21.11, web2 127.203.21.12
+default proxy for http://api.lab.test/who: none (direct)
+fixed pause before each scenario: 2000 ms
+proxy env: HTTP_PROXY=(unset) http_proxy=(unset)
+DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=-1
+SocketsHttpHandler defaults: ConnectTimeout=-00:00:00.0010000 PooledConnectionLifetime=-00:00:00.0010000 PooledConnectionIdleTimeout=00:01:00
+== pending-infinite
+pending-infinite: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=1 AAAA=1 other=0 answered=0 pending=2
+pending-infinite: 8000 ms after the cancellation: released 10
+pending-infinite: 2 s after release: dns slow.lab.test A=5 AAAA=5 other=0 answered=10 pending=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+pending-infinite: request 2, same client -> server=web1 clientPort=61770; dns slow.lab.test A=5 AAAA=5 other=0 answered=10 pending=0; servers: server=web1 connections=1 requests=1; server=web2 connections=0 requests=0

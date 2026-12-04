@@ -1,0 +1,31 @@
+## host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack); image golang:1.27.4 (golang@sha256:205c7636d74e0ffbe3d007162df7d74f859f5a8c8322dfb9f907977686c126cf)
+## date: 2026-11-30T18:37:18Z  load: 9.06 11.78 13.04
+## mode: offline
+$ go version
+go version go1.27.4 linux/arm64
+[exit 0]
+$ cat go.mod
+module lab
+
+go 1.27.4
+[exit 0]
+$ go run .
+repetitive: 182 bytes, path 3 times, "failed to" 3 times
+  error: failed to start server: failed to load settings from /etc/app/settings.json: failed to read file /etc/app/settings.json: open /etc/app/settings.json: no such file or directory
+one fact per layer: 101 bytes, path 1 times
+  start server: load settings for tenant "t-42": open /etc/app/settings.json: no such file or directory
+both still match fs.ErrNotExist: true true
+%w at the end:   start server: load settings: open settings.json: no such file or directory
+%w at the front: open settings.json: no such file or directory: load settings: start server
+[exit 0]
+$ go vet ./...
+[exit 0]
+$ staticcheck -version
+staticcheck 2026.2.2 (0.8.2)
+[exit 0]
+$ staticcheck ./...
+bad/bad.go:9:18: error strings should not be capitalized (ST1005)
+bad/bad.go:9:18: error strings should not end with punctuation or newlines (ST1005)
+bad/bad.go:12:9: error strings should not be capitalized (ST1005)
+[exit 1]
+## docker exit: 0

@@ -1,0 +1,17 @@
+# Windows 11 x64 host, Docker linux/amd64; node:24.22.1-bookworm-slim (sha256 be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c), postgres:18.3 (sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db), redis:8.12.0 (sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed); 2026-12-03T14:13:38Z
+# FEATURE=overlap STORE=pg; two app instances app-a and app-b: node dist/main.js; versions: @nestjs/core 12.6.3, @nestjs/locks 0.0.6, @nestjs/idempotency 0.0.4, @nestjs/outbox 0.1.4, @nestjs/schedule 12.0.4, @nestjs/typeorm 12.0.3, typeorm 1.1.3, pg 8.23.1, ioredis 5.11.1
+## driver: node dist/driver.js wait-up overlap
+both instances answer
+exit=0
+## driver: node dist/driver.js overlap-window 20
+window: 19 ticks (seconds 1796307241..1796307259); every job fires every second and each run lasts SLOW_MS; counted: the runs that started in the window
+slowPlain: runs=38 by instance {"a":19,"b":19}; ticks with a run=19; max runs of the job in progress at once, both instances=10
+slowNoOverlap: runs=4 by instance {"b":3,"a":1}; ticks with a run=4; max runs of the job in progress at once, both instances=1
+   LocksContext.fencingToken in run order: b46 b65 b89 a110; distinct 4 of 4; strictly increasing: true
+slowOneNoOverlap: runs=4 by instance {"a":4}; ticks with a run=4; max runs of the job in progress at once, both instances=1
+   LocksContext.fencingToken in run order: a44 a67 a87 a113; distinct 4 of 4; strictly increasing: true
+skips reported by a in the window's seconds {"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":15,"OverlapJobs.slowNoOverlap:run-lock-unavailable":18}
+stats of a since its start {"skips":{"OverlapJobs.slowNoOverlap:run-lock-unavailable":26,"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":22},"events":{}}
+skips reported by b in the window's seconds {"OverlapJobs.slowOneNoOverlap:ownership-unavailable":19,"OverlapJobs.slowNoOverlap:run-lock-unavailable":16}
+stats of b since its start {"skips":{"OverlapJobs.slowNoOverlap:run-lock-unavailable":23,"OverlapJobs.slowOneNoOverlap:ownership-unavailable":27},"events":{}}
+exit=0

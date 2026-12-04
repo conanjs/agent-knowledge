@@ -1,0 +1,309 @@
+== 2026-12-03T01:44:12Z start; kernel 6.18.58.1-microsoft-standard-WSL2; x86_64
+go version go1.27.4 linux/amd64
+
+===== rand
+# go1.27.4, linux/amd64, GODEBUG="", SSL_CERT_FILE=""
+rand.Text: len=26 alphabetOK=true twoCallsDiffer=true
+rand.Read: n=32 err=<nil> allZero=false
+math/rand/v2 PCG token, seed 1764720000: e00ea5dfe2cfcc80d5432abc8c0965e7; attacker with same seed: e00ea5dfe2cfcc80d5432abc8c0965e7; equal=true
+ecdh.X25519().GenerateKey(zeroReader) twice: sameKey=false
+ed25519.GenerateKey(zeroReader) twice: sameKey=true
+ed25519.GenerateKey(nil) twice: sameKey=false
+exit=0
+
+===== rand, GODEBUG=cryptocustomrand=1
+# go1.27.4, linux/amd64, GODEBUG="cryptocustomrand=1", SSL_CERT_FILE=""
+rand.Text: len=26 alphabetOK=true twoCallsDiffer=true
+rand.Read: n=32 err=<nil> allZero=false
+math/rand/v2 PCG token, seed 1764720000: e00ea5dfe2cfcc80d5432abc8c0965e7; attacker with same seed: e00ea5dfe2cfcc80d5432abc8c0965e7; equal=true
+ecdh.X25519().GenerateKey(zeroReader) twice: sameKey=true
+ed25519.GenerateKey(zeroReader) twice: sameKey=true
+ed25519.GenerateKey(nil) twice: sameKey=false
+exit=0
+
+===== aead
+# go1.27.4, linux/amd64, GODEBUG="", SSL_CERT_FILE=""
+NewGCM: NonceSize=12 Overhead=16
+reused nonce: len(c1)=46 (=30+16 tag)
+reused nonce: c1 XOR c2 == p1 XOR p2: true
+reused nonce: p1 XOR (c1 XOR c2) = "pay 999 EUR to mallo, ref 6666"
+NewGCM Seal with an 8-byte nonce: panic "crypto/cipher: incorrect nonce length given to GCM"
+NewGCMWithRandomNonce: NonceSize=0 Overhead=28 len(sealed)=58
+NewGCMWithRandomNonce: first 12 bytes differ=true; body XOR == p1 XOR p2: false
+Open(original): "pay 100 EUR to alice, ref 0001" err=<nil>
+Open(one bit flipped): err=cipher: message authentication failed
+exit=0
+
+===== hmac
+# go1.27.4, linux/amd64, GODEBUG="", SSL_CERT_FILE=""
+HMAC-SHA-256 tag length: 32
+same tag                 hmac.Equal=true  bytes.Equal=true  subtle.ConstantTimeCompare=1
+first byte flipped       hmac.Equal=false bytes.Equal=false subtle.ConstantTimeCompare=0
+last byte flipped        hmac.Equal=false bytes.Equal=false subtle.ConstantTimeCompare=0
+first 16 bytes only      hmac.Equal=false bytes.Equal=false subtle.ConstantTimeCompare=0
+tag plus one byte        hmac.Equal=false bytes.Equal=false subtle.ConstantTimeCompare=0
+empty                    hmac.Equal=false bytes.Equal=false subtle.ConstantTimeCompare=0
+tag from another key     hmac.Equal=false bytes.Equal=false subtle.ConstantTimeCompare=0
+tag of another message   hmac.Equal=false bytes.Equal=false subtle.ConstantTimeCompare=0
+nil vs empty: hmac.Equal=true subtle=1
+upper-case hex tag: hmac.Equal on hex strings=false; on decoded bytes=true (decode err=<nil>)
+exit=0
+
+===== sign
+# go1.27.4, linux/amd64, GODEBUG="", SSL_CERT_FILE=""
+ed25519: len(pub)=32 len(priv)=64 len(sig)=64 sameSigTwice=true verify=true tampered=false
+ecdsa P-256: len(sigA)=72 len(sigB)=71 sameSigTwice=false verifyA=true verifyB=true otherDigest=false
+ecdsa SignASN1(zeroReader) twice: sameSig=false verify=true
+ecdsa PublicKey.Bytes: len=65 prefix=0x04 err=<nil>
+exit=0
+
+===== kex
+# go1.27.4, linux/amd64, GODEBUG="", SSL_CERT_FILE=""
+ecdh X25519: len(pub)=32 len(secret)=32 sameSecret=true errs=<nil>,<nil>
+ecdh P-256: len(pub)=65 len(secret)=32 sameSecret=true errs=<nil>,<nil>
+ecdh X25519 private with P-256 public: err=crypto/ecdh: private key and public key curves do not match
+ecdh P-256 NewPublicKey(0x04 then zeros): err=P256 point not on curve
+ecdh X25519 NewPublicKey(32 zero bytes): err=<nil>
+ecdh X25519 ECDH with that key: err=crypto/ecdh: bad X25519 remote ECDH input: low order point
+hkdf.Key: len=32 sameBothSides=true otherInfoDiffers=true errs=<nil>,<nil>
+A seals, B opens with its own derived key: "hello from A" err=<nil>
+mlkem768: len(ek)=1184 len(ct)=1088 len(shared)=32 sameShared=true err=<nil>
+mlkem768 Decapsulate(one bit flipped): err=<nil> sameShared=false
+mlkem768 after the flipped bit, receiver Opens the sender's AEAD message: err=cipher: message authentication failed
+mlkem768 Decapsulate(1000-byte ciphertext): err=mlkem: invalid ciphertext length
+exit=0
+
+===== pbkdf2
+# go1.27.4, linux/amd64, GODEBUG="", SSL_CERT_FILE=""
+stored: pbkdf2-sha256$600000$R... (87 chars)
+verify right=true wrong=false
+same password, new salt: sameKey=false
+keyLength 0: err=pbkdf2: keyLength must be larger than 0
+exit=0
+
+===== tls
+# go1.27.4, linux/amd64, GODEBUG="", SSL_CERT_FILE=""
+
+[1 default server; client trusts the lab CA, ServerName localhost]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 (0x11ec) helloRetryRequest=false verifiedChains=1
+  server sees client certificate: none; server LocalCertificate entries: 1
+
+[2 client RootCAs nil (host roots)]
+  client: handshake=tls: failed to verify certificate: x509: certificate signed by unknown authority; after handshake=ok
+  server: handshake=remote error: tls: bad certificate; after handshake=ok
+
+[3 client trusts the lab CA, ServerName wrong.example.test]
+  client: handshake=tls: failed to verify certificate: x509: certificate is valid for localhost, not wrong.example.test; after handshake=ok
+  server: handshake=remote error: tls: bad certificate; after handshake=ok
+
+[4 client InsecureSkipVerify, ServerName wrong.example.test]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 (0x11ec) helloRetryRequest=false verifiedChains=0
+  server sees client certificate: none; server LocalCertificate entries: 1
+
+[5 attacker's certificate; client trusts the lab CA]
+  client: handshake=tls: failed to verify certificate: x509: certificate signed by unknown authority; after handshake=ok
+  server: handshake=remote error: tls: bad certificate; after handshake=ok
+
+[6 attacker's certificate; client InsecureSkipVerify]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 (0x11ec) helloRetryRequest=false verifiedChains=0
+  server sees client certificate: none; server LocalCertificate entries: 1
+
+[7 attacker's certificate; InsecureSkipVerify + VerifyConnection re-verifying against the lab CA]
+  client: handshake=x509: certificate signed by unknown authority; after handshake=ok
+  server: handshake=remote error: tls: bad certificate; after handshake=ok
+
+[8 lab certificate; InsecureSkipVerify + VerifyConnection re-verifying against the lab CA]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 (0x11ec) helloRetryRequest=false verifiedChains=0
+  server sees client certificate: none; server LocalCertificate entries: 1
+
+[9 normal verification + VerifyConnection public-key pin, right pin]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 (0x11ec) helloRetryRequest=false verifiedChains=1
+  server sees client certificate: none; server LocalCertificate entries: 1
+
+[10 normal verification + VerifyConnection public-key pin, wrong pin]
+  client: handshake=public key pin mismatch; after handshake=ok
+  server: handshake=remote error: tls: bad certificate; after handshake=ok
+
+[11 server MinVersion TLS 1.3; client MaxVersion TLS 1.2]
+  client: handshake=remote error: tls: protocol version not supported; after handshake=ok
+  server: handshake=tls: client offered only unsupported versions: [303]; after handshake=ok
+
+[12 server MinVersion TLS 1.3; default client]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 (0x11ec) helloRetryRequest=false verifiedChains=1
+  server sees client certificate: none; server LocalCertificate entries: 1
+
+[13 default server; client MaxVersion TLS 1.2]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.2 suite=TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256 curve=X25519 (0x001d) helloRetryRequest=false verifiedChains=1
+  server sees client certificate: none; server LocalCertificate entries: 1
+
+[14 default server; client TLS 1.0 to 1.1 only]
+  client: handshake=remote error: tls: protocol version not supported; after handshake=ok
+  server: handshake=tls: client offered only unsupported versions: [302 301]; after handshake=ok
+
+[15 client CurvePreferences [X25519]]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519 (0x001d) helloRetryRequest=false verifiedChains=1
+  server sees client certificate: none; server LocalCertificate entries: 1
+
+[16 both CurvePreferences [X25519MLKEM768 X25519]]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 (0x11ec) helloRetryRequest=false verifiedChains=1
+  server sees client certificate: none; server LocalCertificate entries: 1
+
+[17 client CurvePreferences [SecP256r1MLKEM768]]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=SecP256r1MLKEM768 (0x11eb) helloRetryRequest=false verifiedChains=1
+  server sees client certificate: none; server LocalCertificate entries: 1
+
+[18 server requires a client certificate; client sends none]
+  client: handshake=ok; after handshake=remote error: tls: certificate required
+  server: handshake=tls: client didn't provide a certificate; after handshake=ok
+
+[19 server requires a client certificate; client sends client-1 from the lab CA]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 (0x11ec) helloRetryRequest=false verifiedChains=1
+  server sees client certificate: client-1; server LocalCertificate entries: 1
+
+[20 server requires a client certificate; client sends one from the attacker CA]
+  client: handshake=ok; after handshake=remote error: tls: certificate required
+  server: handshake=tls: client didn't provide a certificate; after handshake=ok
+
+[21 server requires a client certificate; GetClientCertificate forces the attacker CA's certificate]
+  client: handshake=ok; after handshake=remote error: tls: unknown certificate authority
+  server: handshake=tls: failed to verify certificate: x509: certificate signed by unknown authority; after handshake=ok
+exit=0
+
+===== tls, GODEBUG=tls10server=1 (a setting Go 1.27 removed)
+fatal error: removed GODEBUG "tls10server" set to old value "1" in environment (https://go.dev/doc/godebug#go-127)
+
+goroutine 1 [running, locked to thread]:
+runtime.fatal({0x3091fad14000, 0x65})
+	runtime/panic.go:1269 +0x74
+runtime.main()
+	runtime/proc.go:224 +0x2aa
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1
+exit=2
+
+===== go test -v -run TestSetGlobalRandom
+=== RUN   TestSetGlobalRandom
+    determinism_test.go:29: seed 1 twice: sameKey=true sameReadBytes=true; seed 2: sameKey=false sameReadBytes=false
+--- PASS: TestSetGlobalRandom (0.00s)
+PASS
+ok  	cryptolab	0.004s
+
+===== CA bundle of the image
+ca-certificates	20250419+deb13u1
+PEM blocks in /etc/ssl/certs/ca-certificates.crt: 148
+
+===== gen
+# go1.27.4, linux/amd64, GODEBUG="", SSL_CERT_FILE=""
+wrote ca.pem, server.pem, server-key.pem
+exit=0
+
+===== roots
+# go1.27.4, linux/amd64, GODEBUG="", SSL_CERT_FILE=""
+SystemCertPool: err=<nil> len(Subjects())=148
+
+[A RootCAs nil (host roots)]
+  client: handshake=tls: failed to verify certificate: x509: certificate signed by unknown authority; after handshake=ok
+  server: handshake=remote error: tls: bad certificate; after handshake=ok
+
+SystemCertPool + AppendCertsFromPEM(ca.pem): appended=true len(Subjects())=149
+
+[B RootCAs = SystemCertPool + lab CA]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 (0x11ec) helloRetryRequest=false verifiedChains=1
+  server sees client certificate: none; server LocalCertificate entries: 1
+
+[C RootCAs = NewCertPool with the lab CA only]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 (0x11ec) helloRetryRequest=false verifiedChains=1
+  server sees client certificate: none; server LocalCertificate entries: 1
+exit=0
+
+===== roots, SSL_CERT_FILE=<pki>/ca.pem
+# go1.27.4, linux/amd64, GODEBUG="", SSL_CERT_FILE="<pki>/ca.pem"
+SystemCertPool: err=<nil> len(Subjects())=149
+
+[A RootCAs nil (host roots)]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 (0x11ec) helloRetryRequest=false verifiedChains=1
+  server sees client certificate: none; server LocalCertificate entries: 1
+
+SystemCertPool + AppendCertsFromPEM(ca.pem): appended=true len(Subjects())=149
+
+[B RootCAs = SystemCertPool + lab CA]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 (0x11ec) helloRetryRequest=false verifiedChains=1
+  server sees client certificate: none; server LocalCertificate entries: 1
+
+[C RootCAs = NewCertPool with the lab CA only]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 (0x11ec) helloRetryRequest=false verifiedChains=1
+  server sees client certificate: none; server LocalCertificate entries: 1
+exit=0
+
+===== roots, SSL_CERT_FILE=<pki>/ca.pem, GODEBUG=x509sslcertoverrideplatform=0
+# go1.27.4, linux/amd64, GODEBUG="x509sslcertoverrideplatform=0", SSL_CERT_FILE="<pki>/ca.pem"
+SystemCertPool: err=<nil> len(Subjects())=149
+
+[A RootCAs nil (host roots)]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 (0x11ec) helloRetryRequest=false verifiedChains=1
+  server sees client certificate: none; server LocalCertificate entries: 1
+
+SystemCertPool + AppendCertsFromPEM(ca.pem): appended=true len(Subjects())=149
+
+[B RootCAs = SystemCertPool + lab CA]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 (0x11ec) helloRetryRequest=false verifiedChains=1
+  server sees client certificate: none; server LocalCertificate entries: 1
+
+[C RootCAs = NewCertPool with the lab CA only]
+  client: handshake=ok; after handshake=ok
+  server: handshake=ok; after handshake=ok
+  state: version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 (0x11ec) helloRetryRequest=false verifiedChains=1
+  server sees client certificate: none; server LocalCertificate entries: 1
+exit=0
+
+===== crypto/rand with /dev/urandom and /dev/random removed
+ls: cannot access '/dev/urandom': No such file or directory
+ls: cannot access '/dev/random': No such file or directory
+
+===== rand, no /dev/urandom
+# go1.27.4, linux/amd64, GODEBUG="", SSL_CERT_FILE=""
+rand.Text: len=26 alphabetOK=true twoCallsDiffer=true
+rand.Read: n=32 err=<nil> allZero=false
+math/rand/v2 PCG token, seed 1764720000: e00ea5dfe2cfcc80d5432abc8c0965e7; attacker with same seed: e00ea5dfe2cfcc80d5432abc8c0965e7; equal=true
+ecdh.X25519().GenerateKey(zeroReader) twice: sameKey=false
+ed25519.GenerateKey(zeroReader) twice: sameKey=true
+ed25519.GenerateKey(nil) twice: sameKey=false
+exit=0
+
+== 2026-12-03T01:44:50Z end

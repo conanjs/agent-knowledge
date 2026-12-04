@@ -1,0 +1,215 @@
+ASan runtime folder: C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Tools\MSVC\14.52.37025\bin\Hostx64\x64
+=== heap_oob, MSVC ASan DLL folder not on PATH
+$ cargo +nightly-2026-12-02 run -q --target x86_64-pc-windows-msvc --bin heap_oob
+exit=-1073741515
+=== with the folder on PATH, without -Zbuild-std
+$ cargo +nightly-2026-12-02 run -q --target x86_64-pc-windows-msvc --bin heap_oob
+=================================================================
+==12760==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x1219c16a00a0 at pc 0x7ff7ca2d1f90 bp 0x00f6d951f1a0 sp 0x00f6d951f1a8
+READ of size 4 at 0x1219c16a00a0 thread T0
+    #0 0x7ff7ca2d1f8f in heap_oob::main D:\Company\labs-windows\round-1203\b2-t120\sanlab\src\bin\heap_oob.rs:10
+    #1 0x7ff7ca2d3245 in <fn() as core::ops::function::FnOnce<()>>::call_once %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\core\src\ops\function.rs:250
+    #2 0x7ff7ca2d1958 in std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\sys\backtrace.rs:166
+    #3 0x7ff7ca2d2927 in std::rt::lang_start::<()>::{closure#0} %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\rt.rs:206
+    #4 0x7ff7ca2d6b06 in core::ops::function::impls::impl$2::call_once /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/core\src\ops\function.rs:287
+    #5 0x7ff7ca2d6b06 in std::panicking::catch_unwind::do_call /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:573
+    #6 0x7ff7ca2d6b06 in std::panicking::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:541
+    #7 0x7ff7ca2d6b06 in std::panic::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panic.rs:359
+    #8 0x7ff7ca2d6b06 in std::rt::lang_start_internal::closure$0 /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\rt.rs:175
+    #9 0x7ff7ca2d6b06 in std::panicking::catch_unwind::do_call /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:573
+    #10 0x7ff7ca2d6b06 in std::panicking::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:541
+    #11 0x7ff7ca2d6b06 in std::panic::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panic.rs:359
+    #12 0x7ff7ca2d6b06 in std::rt::lang_start_internal /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\rt.rs:171
+    #13 0x7ff7ca2d2890 in std::rt::lang_start::<()> %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\rt.rs:205
+    #14 0x7ff7ca2d24b8 in main (D:\Company\labs-windows\round-1203\b2-t120\_wintarget\asan\x86_64-pc-windows-msvc\debug\heap_oob.exe+0x1400024b8)
+    #15 0x7ff7ca2e9fde in invoke_main F:\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:78
+    #16 0x7ff7ca2e9fde in __scrt_common_main_seh F:\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288
+    #17 0x7ffc05d4dda6  (C:\WINDOWS\System32\KERNEL32.DLL+0x18002dda6)
+    #18 0x7ffc07499c5b  (C:\WINDOWS\SYSTEM32\ntdll.dll+0x1800c9c5b)
+
+0x1219c16a00a0 is located 0 bytes after 16-byte region [0x1219c16a0090,0x1219c16a00a0)
+allocated by thread T0 here:
+    #0 0x7ffb5897f155 in RtlAllocateHeap F:\1\s\src\vctools\asan\llvm\compiler-rt\lib\asan\asan_malloc_win.cpp:2178
+    #1 0x7ff7ca2d34b1 in alloc::alloc::alloc %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\alloc.rs:157
+    #2 0x7ff7ca2d34b1 in <alloc::alloc::Global>::alloc_impl_runtime %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\alloc.rs:334
+    #3 0x7ff7ca2d33d1 in alloc::alloc::Global::alloc_impl %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\alloc.rs:456
+    #4 0x7ff7ca2d33d1 in alloc::alloc::impl$3::allocate %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\alloc.rs:574
+    #5 0x7ff7ca2d33d1 in alloc::boxed::box_new_uninit %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\boxed.rs:326
+    #6 0x7ff7ca2d1c63 in alloc::boxed::impl$9::new_uninit %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\boxed.rs:402
+    #7 0x7ff7ca2d1c63 in heap_oob::main D:\Company\labs-windows\round-1203\b2-t120\sanlab\src\bin\heap_oob.rs:7
+    #8 0x7ff7ca2d3245 in <fn() as core::ops::function::FnOnce<()>>::call_once %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\core\src\ops\function.rs:250
+    #9 0x7ff7ca2d1958 in std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\sys\backtrace.rs:166
+    #10 0x7ff7ca2d2927 in std::rt::lang_start::<()>::{closure#0} %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\rt.rs:206
+    #11 0x7ff7ca2d6b06 in core::ops::function::impls::impl$2::call_once /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/core\src\ops\function.rs:287
+    #12 0x7ff7ca2d6b06 in std::panicking::catch_unwind::do_call /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:573
+    #13 0x7ff7ca2d6b06 in std::panicking::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:541
+    #14 0x7ff7ca2d6b06 in std::panic::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panic.rs:359
+    #15 0x7ff7ca2d6b06 in std::rt::lang_start_internal::closure$0 /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\rt.rs:175
+    #16 0x7ff7ca2d6b06 in std::panicking::catch_unwind::do_call /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:573
+    #17 0x7ff7ca2d6b06 in std::panicking::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:541
+    #18 0x7ff7ca2d6b06 in std::panic::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panic.rs:359
+    #19 0x7ff7ca2d6b06 in std::rt::lang_start_internal /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\rt.rs:171
+    #20 0x7ff7ca2d2890 in std::rt::lang_start::<()> %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\rt.rs:205
+    #21 0x7ff7ca2d24b8 in main (D:\Company\labs-windows\round-1203\b2-t120\_wintarget\asan\x86_64-pc-windows-msvc\debug\heap_oob.exe+0x1400024b8)
+    #22 0x7ff7ca2e9fde in invoke_main F:\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:78
+    #23 0x7ff7ca2e9fde in __scrt_common_main_seh F:\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288
+    #24 0x7ffc05d4dda6  (C:\WINDOWS\System32\KERNEL32.DLL+0x18002dda6)
+    #25 0x7ffc07499c5b  (C:\WINDOWS\SYSTEM32\ntdll.dll+0x1800c9c5b)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow D:\Company\labs-windows\round-1203\b2-t120\sanlab\src\bin\heap_oob.rs:10 in heap_oob::main
+Shadow bytes around the buggy address:
+  0x1219c169fe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x1219c169fe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x1219c169ff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x1219c169ff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x1219c16a0000: fa fa fd fd fa fa 00 fa fa fa fd fa fa fa fd fd
+=>0x1219c16a0080: fa fa 00 00[fa]fa fd fd fa fa fa fa fa fa fa fa
+  0x1219c16a0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x1219c16a0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x1219c16a0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x1219c16a0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x1219c16a0300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==12760==ABORTING
+exit=1
+$ cargo +nightly-2026-12-02 run -q --target x86_64-pc-windows-msvc --bin heap_oob ok
+v[3] = 40
+exit=0
+$ cargo +nightly-2026-12-02 run -q --target x86_64-pc-windows-msvc --bin use_after_free
+=================================================================
+==20940==ERROR: AddressSanitizer: heap-use-after-free on address 0x1196102a0090 at pc 0x7ff7805227c1 bp 0x0066e535f6e0 sp 0x0066e535f6e8
+READ of size 8 at 0x1196102a0090 thread T0
+    #0 0x7ff7805227c0 in core::ptr::read_volatile %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\core\src\ptr\mod.rs:2168
+    #1 0x7ff7805227c0 in use_after_free::main D:\Company\labs-windows\round-1203\b2-t120\sanlab\src\bin\use_after_free.rs:12
+    #2 0x7ff780521bf5 in <fn() as core::ops::function::FnOnce<()>>::call_once %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\core\src\ops\function.rs:250
+    #3 0x7ff780521008 in std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\sys\backtrace.rs:166
+    #4 0x7ff780522e67 in std::rt::lang_start::<()>::{closure#0} %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\rt.rs:206
+    #5 0x7ff780526b06 in core::ops::function::impls::impl$2::call_once /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/core\src\ops\function.rs:287
+    #6 0x7ff780526b06 in std::panicking::catch_unwind::do_call /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:573
+    #7 0x7ff780526b06 in std::panicking::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:541
+    #8 0x7ff780526b06 in std::panic::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panic.rs:359
+    #9 0x7ff780526b06 in std::rt::lang_start_internal::closure$0 /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\rt.rs:175
+    #10 0x7ff780526b06 in std::panicking::catch_unwind::do_call /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:573
+    #11 0x7ff780526b06 in std::panicking::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:541
+    #12 0x7ff780526b06 in std::panic::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panic.rs:359
+    #13 0x7ff780526b06 in std::rt::lang_start_internal /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\rt.rs:171
+    #14 0x7ff780522dd0 in std::rt::lang_start::<()> %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\rt.rs:205
+    #15 0x7ff780522ca8 in main (D:\Company\labs-windows\round-1203\b2-t120\_wintarget\asan\x86_64-pc-windows-msvc\debug\use_after_free.exe+0x140002ca8)
+    #16 0x7ff780539fce in invoke_main F:\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:78
+    #17 0x7ff780539fce in __scrt_common_main_seh F:\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288
+    #18 0x7ffc05d4dda6  (C:\WINDOWS\System32\KERNEL32.DLL+0x18002dda6)
+    #19 0x7ffc07499c5b  (C:\WINDOWS\SYSTEM32\ntdll.dll+0x1800c9c5b)
+
+0x1196102a0090 is located 0 bytes inside of 8-byte region [0x1196102a0090,0x1196102a0098)
+freed by thread T0 here:
+    #0 0x7ffb5973f980 in RtlFreeHeap F:\1\s\src\vctools\asan\llvm\compiler-rt\lib\asan\asan_malloc_win.cpp:2346
+    #1 0x7ff780523bbe in alloc::alloc::dealloc_nonnull %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\alloc.rs:204
+    #2 0x7ff780523bbe in alloc::alloc::Global::deallocate_impl_runtime %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\alloc.rs:353
+    #3 0x7ff780523bbe in alloc::alloc::Global::deallocate_impl %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\alloc.rs:468
+    #4 0x7ff780523bbe in <alloc::alloc::Global as core::alloc::Allocator>::deallocate %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\alloc.rs:587
+    #5 0x7ff780521b6c in alloc::boxed::impl$19::drop<u64,alloc::alloc::Global> %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\boxed.rs:2132
+    #6 0x7ff7805216c4 in core::ptr::drop_glue::<alloc::boxed::Box<u64>> %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\core\src\ptr\mod.rs:853
+    #7 0x7ff780523492 in core::mem::drop::<alloc::boxed::Box<u64>> %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\core\src\mem\mod.rs:1051
+    #8 0x7ff780522675 in use_after_free::main D:\Company\labs-windows\round-1203\b2-t120\sanlab\src\bin\use_after_free.rs:10
+    #9 0x7ff780521bf5 in <fn() as core::ops::function::FnOnce<()>>::call_once %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\core\src\ops\function.rs:250
+    #10 0x7ff780521008 in std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\sys\backtrace.rs:166
+    #11 0x7ff780522e67 in std::rt::lang_start::<()>::{closure#0} %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\rt.rs:206
+    #12 0x7ff780526b06 in core::ops::function::impls::impl$2::call_once /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/core\src\ops\function.rs:287
+    #13 0x7ff780526b06 in std::panicking::catch_unwind::do_call /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:573
+    #14 0x7ff780526b06 in std::panicking::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:541
+    #15 0x7ff780526b06 in std::panic::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panic.rs:359
+    #16 0x7ff780526b06 in std::rt::lang_start_internal::closure$0 /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\rt.rs:175
+    #17 0x7ff780526b06 in std::panicking::catch_unwind::do_call /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:573
+    #18 0x7ff780526b06 in std::panicking::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:541
+    #19 0x7ff780526b06 in std::panic::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panic.rs:359
+    #20 0x7ff780526b06 in std::rt::lang_start_internal /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\rt.rs:171
+    #21 0x7ff780522dd0 in std::rt::lang_start::<()> %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\rt.rs:205
+    #22 0x7ff780522ca8 in main (D:\Company\labs-windows\round-1203\b2-t120\_wintarget\asan\x86_64-pc-windows-msvc\debug\use_after_free.exe+0x140002ca8)
+    #23 0x7ff780539fce in invoke_main F:\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:78
+    #24 0x7ff780539fce in __scrt_common_main_seh F:\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288
+    #25 0x7ffc05d4dda6  (C:\WINDOWS\System32\KERNEL32.DLL+0x18002dda6)
+    #26 0x7ffc07499c5b  (C:\WINDOWS\SYSTEM32\ntdll.dll+0x1800c9c5b)
+
+previously allocated by thread T0 here:
+    #0 0x7ffb5973f155 in RtlAllocateHeap F:\1\s\src\vctools\asan\llvm\compiler-rt\lib\asan\asan_malloc_win.cpp:2178
+    #1 0x7ff780523ac1 in alloc::alloc::alloc %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\alloc.rs:157
+    #2 0x7ff780523ac1 in <alloc::alloc::Global>::alloc_impl_runtime %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\alloc.rs:334
+    #3 0x7ff780523531 in alloc::alloc::Global::alloc_impl %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\alloc.rs:456
+    #4 0x7ff780523531 in alloc::alloc::impl$3::allocate %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\alloc.rs:574
+    #5 0x7ff780523531 in alloc::boxed::box_new_uninit %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\boxed.rs:326
+    #6 0x7ff7805225ac in alloc::boxed::impl$9::new %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\alloc\src\boxed.rs:370
+    #7 0x7ff7805225ac in use_after_free::main D:\Company\labs-windows\round-1203\b2-t120\sanlab\src\bin\use_after_free.rs:5
+    #8 0x7ff780521bf5 in <fn() as core::ops::function::FnOnce<()>>::call_once %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\core\src\ops\function.rs:250
+    #9 0x7ff780521008 in std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\sys\backtrace.rs:166
+    #10 0x7ff780522e67 in std::rt::lang_start::<()>::{closure#0} %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\rt.rs:206
+    #11 0x7ff780526b06 in core::ops::function::impls::impl$2::call_once /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/core\src\ops\function.rs:287
+    #12 0x7ff780526b06 in std::panicking::catch_unwind::do_call /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:573
+    #13 0x7ff780526b06 in std::panicking::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:541
+    #14 0x7ff780526b06 in std::panic::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panic.rs:359
+    #15 0x7ff780526b06 in std::rt::lang_start_internal::closure$0 /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\rt.rs:175
+    #16 0x7ff780526b06 in std::panicking::catch_unwind::do_call /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:573
+    #17 0x7ff780526b06 in std::panicking::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panicking.rs:541
+    #18 0x7ff780526b06 in std::panic::catch_unwind /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\panic.rs:359
+    #19 0x7ff780526b06 in std::rt::lang_start_internal /rustc/852931e6d0b2fc1b2f3f353f1f004b77cc02409f/library/std\src\rt.rs:171
+    #20 0x7ff780522dd0 in std::rt::lang_start::<()> %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\rt.rs:205
+    #21 0x7ff780522ca8 in main (D:\Company\labs-windows\round-1203\b2-t120\_wintarget\asan\x86_64-pc-windows-msvc\debug\use_after_free.exe+0x140002ca8)
+    #22 0x7ff780539fce in invoke_main F:\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:78
+    #23 0x7ff780539fce in __scrt_common_main_seh F:\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288
+    #24 0x7ffc05d4dda6  (C:\WINDOWS\System32\KERNEL32.DLL+0x18002dda6)
+    #25 0x7ffc07499c5b  (C:\WINDOWS\SYSTEM32\ntdll.dll+0x1800c9c5b)
+
+SUMMARY: AddressSanitizer: heap-use-after-free %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\core\src\ptr\mod.rs:2168 in core::ptr::read_volatile
+Shadow bytes around the buggy address:
+  0x11961029fe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x11961029fe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x11961029ff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x11961029ff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x1196102a0000: fa fa fd fd fa fa 00 fa fa fa fd fa fa fa fd fd
+=>0x1196102a0080: fa fa[fd]fa fa fa fd fd fa fa fa fa fa fa fa fa
+  0x1196102a0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x1196102a0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x1196102a0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x1196102a0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x1196102a0300: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==20940==ABORTING
+exit=1
+$ cargo +nightly-2026-12-02 run -q --target x86_64-pc-windows-msvc --bin use_after_free ok
+value = 42
+exit=0

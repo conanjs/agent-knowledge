@@ -1,0 +1,28 @@
+--- psql -f script-idempotent.sql, run 1
+CREATE TABLE
+START TRANSACTION
+DO
+DO
+COMMIT
+START TRANSACTION
+DO
+DO
+COMMIT
+--- psql -f script-idempotent.sql, run 2
+psql:out/postgres/script-idempotent.sql:5: NOTICE:  relation "__EFMigrationsHistory" already exists, skipping
+CREATE TABLE
+START TRANSACTION
+DO
+DO
+COMMIT
+START TRANSACTION
+DO
+DO
+COMMIT
+[check] __EFMigrationsHistory: 
+    20261203034856_Initial | 10.0.15
+    20261203034902_AddRating | 10.0.15
+[check] Blogs columns: 
+    Id integer
+    Name text
+    Rating integer

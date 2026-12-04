@@ -2,12 +2,12 @@
 schema: topic-index/v1
 kind: subtopic
 topic: nestjs/concurrency
-last-updated: 2026-12-02
+last-updated: 2026-12-03
 ---
 
 # NestJS concurrency and synchronization
 
-How to keep a NestJS 12 service correct when requests run concurrently and the service runs on several replicas: the event loop and shared singletons, per-request context with `AsyncLocalStorage`, getting one transaction to every repository, the database guards that settle races (constraints, atomic and conditional updates, row, version and advisory locks), and scheduled jobs on replicas. The deep dive follows one write operation through all layers; the five typed docs are distilled from it. `@nestjs/locks`, `@nestjs/idempotency` and `@nestjs/outbox` are covered from their official docs only, not run in the lab. Not covered: concurrency concepts shared by every language (`concurrency/`) and PostgreSQL advisory locks in depth (`postgresql/advisory-locks.md`).
+How to keep a NestJS 12 service correct when requests run concurrently and the service runs on several replicas: the event loop and shared singletons, per-request context with `AsyncLocalStorage`, getting one transaction to every repository, the database guards that settle races (constraints, atomic and conditional updates, row, version and advisory locks), and scheduled jobs on replicas. The deep dive follows one write operation through all layers; the five typed docs are distilled from it. `@nestjs/locks`, `@nestjs/idempotency` and `@nestjs/outbox` are covered from their official docs, with the results of a lab run of two instances on 2026-12-03 in `choosing-a-concurrency-guard.md` and `replicas-and-scheduled-jobs.md`; the deep dive describes them from the docs only. Not covered: concurrency concepts shared by every language (`concurrency/`) and PostgreSQL advisory locks in depth (`postgresql/advisory-locks.md`).
 
 ## Docs
 | Doc | Type | Summary | Status |

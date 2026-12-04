@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: subtopic
 topic: bun/http-and-networking
-last-updated: 2026-11-25
+last-updated: 2026-12-03
 ---
 
 # Bun HTTP and networking
@@ -12,7 +12,7 @@ How Bun serves and sends network traffic in version 1.4.5: the `Bun.serve` HTTP 
 ## Docs
 | Doc | Type | Summary | Status |
 |---|---|---|---|
-| [bun-serve.md](bun-serve.md) | concept | `Bun.serve`: route precedence, per-method fallthrough, `fetch` and `error` handlers, development error page, idle timeout in 4 s steps, streaming and `sendfile` file bodies, `reusePort` (balanced on Linux, not on macOS), Unix sockets, `stop`/`reload`, experimental HTTP/2 and HTTP/3 (`http2`, `http3`, `http1: false`, `Alt-Svc`) | verified |
+| [bun-serve.md](bun-serve.md) | concept | `Bun.serve`: route precedence, per-method fallthrough, `fetch` and `error` handlers, development error page, idle timeout in 4 s steps, streaming and `sendfile` file bodies, `reusePort` (balanced on Linux, not on macOS), Unix sockets, `stop`/`reload`, experimental HTTP/2 and HTTP/3 (`http2`, `http3`, `http1: false`, `Alt-Svc`), a static route against a handler measured with oha (median 1.23 times, one Windows x64 session) | verified |
 | [websockets-and-pubsub.md](websockets-and-pubsub.md) | concept | `server.upgrade`, `ws.data`, the handler object, topics and `publishToSelf`, what `send()` and `publish()` return under backpressure, corking, `pause`/`resume`, compression on the wire and its memory cost, limits and close codes (Bun client and Chromium), the Bun client's `tls`, `proxy` and close timeout | verified |
 | [networking-apis-reference.md](networking-apis-reference.md) | reference | Catalog of `fetch` extensions (proxy variables, `protocol`, `FetchSession`), `Bun.listen`/`Bun.connect` (TLS, `upgradeTLS`, handlers, write buffering), `Bun.udpSocket` (multicast), `Bun.dns` (backends on Linux and macOS), `Bun.Cookie`/`CookieMap` and `Bun.serve` TLS options, with lab results | verified |
 

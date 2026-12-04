@@ -1,0 +1,25 @@
+## M6 model changed (v3 adds Blog.Url) but no migration added
+$ dotnet ef migrations has-pending-model-changes
+Changes have been made to the model since the last migration. Add a new migration.
+exit=1
+    0 Error(s)
+$ Migr migrate   (fresh database, v3 model)
+[v3] pending before: 20261203025251_Initial, 20261203025259_AddRating
+[v3] System.InvalidOperationException: An error was generated for warning 'Microsoft.EntityFrameworkCore.Migrations.PendingModelChangesWarning': The model for context 'AppDb' has pending changes. Add a new migration before updating the database. See https://aka.ms/efcore-docs-pending-changes. This exception can be suppressed or logged by passing event ID 'RelationalEventId.PendingModelChangesWarning' to the 'ConfigureWarnings' method in 'DbContext.OnConfiguring' or 'AddDbContext'.
+exit=1
+
+$ dotnet ef migrations has-pending-model-changes   (v2 model again)
+No changes have been made to the model since the last migration.
+exit=0
+
+## M7 EnsureCreated() and then Migrate() on a fresh database
+[ensure] EnsureCreated() = True
+[ensure] Microsoft.Data.Sqlite.SqliteException: SQLite Error 1: 'table "Blogs" already exists'.
+exit=1
+
+## M8 Migrate() inside an explicit transaction
+[tx] Migrate() inside an explicit transaction returned
+[tx] tables: Blogs; __EFMigrationsHistory; sqlite_sequence
+[tx] __EFMigrationsHistory: 20261203025251_Initial | 10.0.15; 20261203025259_AddRating | 10.0.15
+[tx] Blogs columns: Id INTEGER; Name TEXT; Rating INTEGER
+exit=0

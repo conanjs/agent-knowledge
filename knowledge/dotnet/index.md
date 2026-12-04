@@ -2,18 +2,18 @@
 schema: topic-index/v1
 kind: topic
 topic: dotnet
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 ---
 
 # C# and .NET
 
-The C# language and the .NET platform from the basics to the runtime, written in our own words from Microsoft's own sources: the C# guide and language reference, the C# standard, the .NET fundamentals and API docs, the ASP.NET Core docs, the `dotnet/runtime` design documents and the .NET release notes. Sixteen subtopics go from the platform and toolchain, through types, strings, pattern matching, classes, structs, records, generics, delegates, collections, LINQ and exceptions, to async/await, threads and the memory model, the JIT and the garbage collector, spans and allocation-free code, reflection, source generators and interop, the application model (dependency injection, configuration, logging, JSON, `HttpClient`, the ASP.NET Core pipeline), and testing and analyzers; streams, files, encodings and `System.IO.Pipelines`; and catalogs of best practices (naming and style, API and type design, exceptions, async, threads and synchronization, performance, secure coding, testing), each practice with the analyzer that finds it and its evidence. Behaviours were run on the .NET 10 SDK (C# 14; `lab-setup.md`), as a file-based app or, where an example needs one (test frameworks, analyzer settings), as a small project. Start with `learning-path.md`. .NET 11 and C# 15 behaviours were run in the official .NET 11 SDK container, and test frameworks, BenchmarkDotNet, `dotnet-counters`, the HTTP resilience handler and ReadyToRun with pinned packages kept in a lab folder (`lab-setup.md` Steps 11–13). Not covered: UI frameworks (WPF, WinForms, MAUI, Blazor), Entity Framework Core, the .NET Framework beyond how it differs, third-party libraries, and doc-comment conventions (see `code-documentation/`).
+The C# language and the .NET platform from the basics to the runtime, written in our own words from Microsoft's own sources: the C# guide and language reference, the C# standard, the .NET fundamentals and API docs, the ASP.NET Core docs, the `dotnet/runtime` design documents and the .NET release notes. Sixteen subtopics go from the platform and toolchain, through types, strings, pattern matching, classes, structs, records, generics, delegates, collections, LINQ and exceptions, to async/await, threads and the memory model, the JIT and the garbage collector, spans and allocation-free code, reflection, source generators and interop, the application model (dependency injection, configuration, logging, JSON, `HttpClient`, the ASP.NET Core pipeline), and testing and analyzers; streams, files, encodings and `System.IO.Pipelines`; and catalogs of best practices (naming and style, API and type design, exceptions, async, threads and synchronization, performance, secure coding, testing), each practice with the analyzer that finds it and its evidence. Behaviours were run on the .NET 10 SDK (C# 14; `lab-setup.md`), as a file-based app or, where an example needs one (test frameworks, analyzer settings), as a small project. Start with `learning-path.md`. .NET 11 and C# 15 behaviours were run in the official .NET 11 SDK container, and test frameworks, BenchmarkDotNet, `dotnet-counters`, the HTTP resilience handler and ReadyToRun with pinned packages kept in a lab folder (`lab-setup.md` Steps 11–13). Not covered: UI frameworks (WPF, WinForms, MAUI, Blazor), Entity Framework Core (its own topic: `ef-core/`), the .NET Framework beyond how it differs, third-party libraries, and doc-comment conventions (see `code-documentation/`).
 
 ## Docs
 | Doc | Type | Summary | Status |
 |---|---|---|---|
 | [learning-path.md](learning-path.md) | reference | Eleven stages from the platform to web apps and best-practice review, each with the docs to read, an exercise and a self-check, plus a map from Microsoft's documentation areas to these docs | verified |
-| [lab-setup.md](lab-setup.md) | how-to | Run every C# example as a file-based app (`dotnet run probe.cs`) on the .NET 10 SDK with no NuGet download, and read the SDK, runtime and C# versions; keep pinned packages and tools in lab folders, and run .NET 11 examples in the official SDK container | verified |
+| [lab-setup.md](lab-setup.md) | how-to | Run every C# example as a file-based app (`dotnet run probe.cs`) on the .NET 10 SDK with no NuGet download, and read the SDK, runtime and C# versions; keep pinned packages and tools in lab folders, and run .NET 11 examples in the official SDK container | draft |
 
 ## Subtopics
 | Subtopic | Summary |
@@ -44,4 +44,5 @@ The C# language and the .NET platform from the basics to the runtime, written in
 - `code-documentation/` — C# XML doc comments next to other languages' standards.
 - `concurrency/` — cross-language structured concurrency, blocking in async runtimes, data races.
 - `error-handling/` — cross-language error design.
+- `ef-core/` — Entity Framework Core: change tracking, loading related data, concurrency and migrations.
 - `rust/`, `javascript/` — the same basics-to-advanced curriculum for other languages.

@@ -1,0 +1,47 @@
+$ go vet . && go run . && go build -gcflags=-m -o /dev/null . 2>&1 | grep -E "^./main.go:(4[3-9]|5[0-9]|6[0-3]):.*(escapes to heap|does not escape)" | grep -v "func literal"
+go1.27.4 arm64
+any(int 7)                                       allocs/op 0
+any(int 255)                                     allocs/op 0
+any(int 256)                                     allocs/op 1
+any(int 1000000)                                 allocs/op 1
+any(float64 0)                                   allocs/op 0
+any(float64 1.5)                                 allocs/op 1
+any(bool)                                        allocs/op 0
+any(string "")                                   allocs/op 0
+any(string "hello")                              allocs/op 1
+any("hello") from a string constant              allocs/op 0
+any(point), 24-byte struct                       allocs/op 1
+any(&points[0]), a pointer                       allocs/op 0
+any(flag), 1-byte struct                         allocs/op 0
+any(empty{}), zero-size struct                   allocs/op 0
+count(a, b) ...any, a = 256, b = 1000000         allocs/op 0
+count(a, b) ...any, a = 7, b = 255               allocs/op 0
+fmt.Sprintf("%d-%d", 256, 1000000)               allocs/op 3
+fmt.Sprintf("%d-%d", 7, 255)                     allocs/op 1
+generic sum(ints), no interface                  allocs/op 0
+./main.go:43:40: ints[0] escapes to heap
+./main.go:44:42: ints[1] escapes to heap
+./main.go:45:42: ints[2] escapes to heap
+./main.go:46:46: ints[3] escapes to heap
+./main.go:47:46: floats[0] escapes to heap
+./main.go:48:48: floats[1] escapes to heap
+./main.go:49:40: bools[0] escapes to heap
+./main.go:50:46: strs[0] escapes to heap
+./main.go:51:51: strs[1] escapes to heap
+./main.go:52:63: "hello" escapes to heap
+./main.go:53:58: points[0] escapes to heap
+./main.go:55:55: flags[0] escapes to heap
+./main.go:56:61: empty{} escapes to heap
+./main.go:57:72: ... argument does not escape
+./main.go:57:77: ints[2] does not escape
+./main.go:57:86: ints[3] does not escape
+./main.go:58:66: ... argument does not escape
+./main.go:58:71: ints[0] does not escape
+./main.go:58:80: ints[1] does not escape
+./main.go:59:74: ... argument does not escape
+./main.go:59:88: ints[2] escapes to heap
+./main.go:59:97: ints[3] escapes to heap
+./main.go:60:68: ... argument does not escape
+./main.go:60:82: ints[0] escapes to heap
+./main.go:60:91: ints[1] escapes to heap
+

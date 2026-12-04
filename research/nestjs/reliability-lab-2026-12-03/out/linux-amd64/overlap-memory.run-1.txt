@@ -1,0 +1,17 @@
+# Windows 11 x64 host, Docker linux/amd64; node:24.22.1-bookworm-slim (sha256 be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c), postgres:18.3 (sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db), redis:8.12.0 (sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed); 2026-12-03T14:01:35Z
+# FEATURE=overlap STORE=memory; two app instances app-a and app-b: node dist/main.js; versions: @nestjs/core 12.6.3, @nestjs/locks 0.0.6, @nestjs/idempotency 0.0.4, @nestjs/outbox 0.1.4, @nestjs/schedule 12.0.4, @nestjs/typeorm 12.0.3, typeorm 1.1.3, pg 8.23.1, ioredis 5.11.1
+## driver: node dist/driver.js wait-up overlap
+both instances answer
+exit=0
+## driver: node dist/driver.js overlap-window 20
+window: 19 ticks (seconds 1796306531..1796306549); every job fires every second and each run lasts SLOW_MS; counted: the runs that started in the window
+slowPlain: runs=38 by instance {"b":19,"a":19}; ticks with a run=19; max runs of the job in progress at once, both instances=10
+slowNoOverlap: runs=7 by instance {"a":4,"b":3}; ticks with a run=7; max runs of the job in progress at once, both instances=2
+   LocksContext.fencingToken in run order: a8 b8 a10 b10 a13 b12 a15; distinct 5 of 7; strictly increasing: false
+slowOneNoOverlap: runs=7 by instance {"a":4,"b":3}; ticks with a run=7; max runs of the job in progress at once, both instances=2
+   LocksContext.fencingToken in run order: a9 b9 a11 b11 a12 b13 a14; distinct 5 of 7; strictly increasing: false
+skips reported by a in the window's seconds {"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":15,"OverlapJobs.slowNoOverlap:run-lock-unavailable":15}
+stats of a since its start {"skips":{"OverlapJobs.slowNoOverlap:run-lock-unavailable":26,"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":26},"events":{}}
+skips reported by b in the window's seconds {"OverlapJobs.slowNoOverlap:run-lock-unavailable":16,"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":16}
+stats of b since its start {"skips":{"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":25,"OverlapJobs.slowNoOverlap:run-lock-unavailable":25},"events":{}}
+exit=0

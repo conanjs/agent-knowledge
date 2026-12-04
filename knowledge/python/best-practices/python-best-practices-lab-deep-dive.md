@@ -2,20 +2,20 @@
 schema: deep-dive/v1
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), Homebrew, macOS 26.1 arm64 (Apple M2), lab of 2026-12-01", "python:3.15.2-slim container (Debian 13, arm64, Expat 2.9.0, pip 26.2.2) for the XML probe and the pip and metadata checks of PY-D1 and PY-D9, and for the review re-run of 2026-12-02", "CPython 3.13.7 (python.org installer), 3.13.13 and 3.14.5 (Homebrew), same host, for the version comparisons of the 2026-12-02 re-run", "CPython 3.15.2 free-threaded build (python3.15t, built from source) and default build in a python:3.15.2-slim based container, Linux x86-64 (Intel Core i7-10750H, Docker Desktop on Windows 11), 2026-12-02, for the free-threaded specialization and memory probes, and for the x86-64 quiet-pass timings of both builds (pinned to 8 virtual CPUs, 1-minute load average 0.05 to 0.87)", "CPython 3.15.2 (python.org build) on Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H), 2026-12-02, for the Windows security probes of §4.8, with a first run of the shell and file-mode probe in CPython 3.12.7", "CPython 3.15.2 default build (python.org `python` NuGet package) and free-threaded build (python.org `python-freethreaded` NuGet package), Windows 11 x64 native (Smart App Control off), same laptop, 2026-12-02 evening, two runs, for the behaviour and memory probes of §4 (§4.12)", "Both python.org builds of CPython 3.15.2 natively on Windows 11 x64, same laptop, quiet pass of 2026-12-03 (affinity on 8 logical CPUs, Windows CPU use below 15% at each start), for the timings of §4.3 and §4.6", "Python 3.15 documentation and PEPs as served on 2026-12-01, with the gc and ast pages and the CPython v3.15.2 source re-read on 2026-12-02"]
+applies-to: ["CPython 3.15.2 default build (python3.15) and free-threaded build (python3.15t), Homebrew, macOS 26.1 arm64 (Apple M2), lab of 2026-12-01", "python:3.15.2-slim container (Debian 13, arm64, Expat 2.9.0, pip 26.2.2) for the XML probe and the pip and metadata checks of PY-D1 and PY-D9, and for the review re-run of 2026-12-02", "CPython 3.13.7 (python.org installer), 3.13.13 and 3.14.5 (Homebrew), same host, for the version comparisons of the 2026-12-02 re-run", "CPython 3.15.2 free-threaded build (python3.15t, built from source) and default build in a python:3.15.2-slim based container, Linux x86-64 (Intel Core i7-10750H, Docker Desktop on Windows 11), 2026-12-02, for the free-threaded specialization and memory probes, and for the x86-64 quiet-pass timings of both builds (pinned to 8 virtual CPUs, 1-minute load average 0.05 to 0.87)", "CPython 3.15.2 (python.org build) on Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H), 2026-12-02, for the Windows security probes of §4.8, with a first run of the shell and file-mode probe in CPython 3.12.7", "CPython 3.15.2 default build (python.org `python` NuGet package) and free-threaded build (python.org `python-freethreaded` NuGet package), Windows 11 x64 native (Smart App Control off), same laptop, 2026-12-02 evening, two runs, for the behaviour and memory probes of §4 (§4.12)", "Both python.org builds of CPython 3.15.2 natively on Windows 11 x64, same laptop, quiet pass of 2026-12-03 (affinity on 8 logical CPUs, Windows CPU use below 15% at each start), for the timings of §4.3 and §4.6", "Both python.org builds of CPython 3.15.2 natively on Windows 11 x64 (Smart App Control off) and the python:3.15.2-slim linux/amd64 image, follow-ups of 2026-12-03 without timing: a CPU affinity probe (§4.13), the specialized instructions of three loops, and one CPython function compiled with MSVC 19.52 and GCC 14.2.0 for their vectorization reports (§4.14)", "Both python.org builds of CPython 3.15.2 natively on Windows 11 x64 (Smart App Control off; the default build also with PYTHONMALLOC=mimalloc and =malloc) and the python:3.15.2-slim linux/amd64 image (also with PYTHONMALLOC=mimalloc) in Docker Desktop's WSL 2 virtual machine pinned to 8 CPUs, same laptop, T-159 quiet pass of 2026-12-03 13:26-13:31, three runs per variant, for the absolute times of §4.14", "Python 3.15 documentation and PEPs as served on 2026-12-01, with the gc and ast pages and the CPython v3.15.2 source re-read on 2026-12-02, and the CPython v3.15.2 source tarball (SHA-256 checked) read on 2026-12-03 for §4.13 and §4.14"]
 last-updated: 2026-12-03
 last-verified: 2026-12-03
 synthesized-into:
-  - { path: python/best-practices/idioms-and-style.md, on: 2026-12-02 }
-  - { path: python/best-practices/functions-and-api-design.md, on: 2026-12-02 }
+  - { path: python/best-practices/idioms-and-style.md, on: 2026-12-03 }
+  - { path: python/best-practices/functions-and-api-design.md, on: 2026-12-03 }
   - { path: python/best-practices/classes-and-data-modeling.md, on: 2026-12-03 }
-  - { path: python/best-practices/errors-and-exceptions.md, on: 2026-12-02 }
-  - { path: python/best-practices/type-hints.md, on: 2026-12-02 }
+  - { path: python/best-practices/errors-and-exceptions.md, on: 2026-12-03 }
+  - { path: python/best-practices/type-hints.md, on: 2026-12-03 }
   - { path: python/best-practices/performance.md, on: 2026-12-03 }
   - { path: python/best-practices/memory.md, on: 2026-12-03 }
   - { path: python/best-practices/security.md, on: 2026-12-03 }
   - { path: python/best-practices/text-files-and-data-formats.md, on: 2026-12-03 }
-  - { path: python/best-practices/modules-packaging-and-projects.md, on: 2026-12-02 }
+  - { path: python/best-practices/modules-packaging-and-projects.md, on: 2026-12-03 }
   - { path: python/best-practices/testing-logging-and-debugging.md, on: 2026-12-03 }
 tags: [python, best-practices, lab, cpython, free-threading, performance, memory, security, idioms, pep-8, typing, testing, logging, packaging]
 ranked-sources: true
@@ -24,10 +24,10 @@ ranked-sources: true
 # Python best practices, measured: the lab notebook behind the catalogs
 
 ## Summary
-**TL;DR:** Sixteen probe scripts and three timing suites (plus one probe and a re-run from a review on 2026-12-02) checked the Python coding practices of eleven catalogs in CPython 3.15.2, on the default build and on the free-threaded build; each practice rests on a lab run, on an official source (the Python documentation, Python Enhancement Proposals (PEPs), the typing and packaging guides), or on both. Most advice held, some needed a condition, and a few well-known tips are now wrong: aliasing `append = out.append` made a loop 1.16–1.20 times slower because the specializing interpreter runs `out.append(x)` as a dedicated list-append instruction that the alias cannot use, as 3.13 and 3.14 did too ✅[^rerun], and 3.11 already had such an instruction (`PRECALL_NO_KW_LIST_APPEND`) ✅[^opcode311]; a `try` block costs nothing until it raises, so `try`/`except KeyError` beat `dict.get` at a 0% miss rate (0.77–0.79 of its time) and lost at 50% (2.36–2.41 times); `functools.total_ordering` made `>=` 1.62–1.69 times slower than a written method; and built-ins are not automatically faster, since a plain loop took 0.83–0.84 of the time of `max()` and `min()` on the default build and 0.46–0.53 of the time of `any()` or `all()` over a generator expression on both builds ✅[^lab]. The free-threaded build ran the same single-threaded benchmarks in a median 1.15 times the default build's time (0.48 to 2.06) ✅[^lab]. A quiet pass on an x86-64 laptop, in Linux containers pinned to 8 virtual CPUs, kept every direction of the default build while some sizes moved: the alias was 1.33–1.34 times slower, and the free-threaded build's median was 1.12 (0.78 to 3.04) ✅[^quiet-x86]. A native quiet pass on Windows on the same laptop kept most directions but reversed one: there `max()` and `min()` beat a plain loop (the loop took 1.69–1.79 times as long), and `s += p` took about 24 times as long as `join` instead of 8 ✅[^quiet-win].
+**TL;DR:** Sixteen probe scripts and three timing suites (plus one probe and a re-run from a review on 2026-12-02) checked the Python coding practices of eleven catalogs in CPython 3.15.2, on the default build and on the free-threaded build; each practice rests on a lab run, on an official source (the Python documentation, Python Enhancement Proposals (PEPs), the typing and packaging guides), or on both. Most advice held, some needed a condition, and a few well-known tips are now wrong: aliasing `append = out.append` made a loop 1.16–1.20 times slower because the specializing interpreter runs `out.append(x)` as a dedicated list-append instruction that the alias cannot use, as 3.13 and 3.14 did too ✅[^rerun], and 3.11 already had such an instruction (`PRECALL_NO_KW_LIST_APPEND`) ✅[^opcode311]; a `try` block costs nothing until it raises, so `try`/`except KeyError` beat `dict.get` at a 0% miss rate (0.77–0.79 of its time) and lost at 50% (2.36–2.41 times); `functools.total_ordering` made `>=` 1.62–1.69 times slower than a written method; and built-ins are not automatically faster, since a plain loop took 0.83–0.84 of the time of `max()` and `min()` on the default build and 0.46–0.53 of the time of `any()` or `all()` over a generator expression on both builds ✅[^lab]. The free-threaded build ran the same single-threaded benchmarks in a median 1.15 times the default build's time (0.48 to 2.06) ✅[^lab]. A quiet pass on an x86-64 laptop, in Linux containers pinned to 8 virtual CPUs, kept every direction of the default build while some sizes moved: the alias was 1.33–1.34 times slower, and the free-threaded build's median was 1.12 (0.78 to 3.04) ✅[^quiet-x86]. A native quiet pass on Windows on the same laptop kept most directions but reversed one: there `max()` and `min()` beat a plain loop (the loop took 1.69–1.79 times as long), and `s += p` took about 24 times as long as `join` instead of 8 ✅[^quiet-win]. Timed per item on the same CPU, the Windows build's `max()` took about half the Linux build's time while the loops cost the same, and `PYTHONMALLOC=mimalloc` cut the Windows default build's `s += p` to about a third, the free-threaded build's time, which points at the C library's `realloc` ✅[^quiet-t159].
 **Use this when:** you want the evidence behind a practice in `python/best-practices/` (each catalog row points to a part of §4), you want to re-run a check on a newer CPython, or you want to know which popular advice the lab found outdated (§6).
 **Not this doc:** the practices themselves, one row each → the catalogs listed in §2.1; synchronization and concurrency evidence → `python/concurrency/synchronization-deep-dive.md`; how the language works → the other `python/` subtopics (`python/learning-path.md`).
-**Depth:** the properties of Python the practices follow from; the catalog map and the lab method; the mechanisms behind them (specialization, zero-cost exceptions, container costs, object layout, the trust boundaries of the standard library, import paths, warning filters), each with its source; every probe script in full with its verbatim default-build output, plus the free-threaded output of the timing, specialization and memory probes; a timing suite run three times per build, and the other timed probes three times each, with the load recorded; Windows runs of the security probes in CPython 3.15.2 on x86-64 (§4.8) and a Linux x86-64 run of the free-threaded behaviour and memory probes (§2.2, §4.6, §4.7); native Windows runs of the behaviour and memory probes on both builds, with the places where Windows behaves differently (§4.12), and a native Windows quiet pass of the timings (§2.2, §4.3, §4.6); the misconceptions the lab overturned, and the limits of the lab.
+**Depth:** the properties of Python the practices follow from; the catalog map and the lab method; the mechanisms behind them (specialization, zero-cost exceptions, container costs, object layout, the trust boundaries of the standard library, import paths, warning filters), each with its source; every probe script in full with its verbatim default-build output, plus the free-threaded output of the timing, specialization and memory probes; a timing suite run three times per build, and the other timed probes three times each, with the load recorded; Windows runs of the security probes in CPython 3.15.2 on x86-64 (§4.8) and a Linux x86-64 run of the free-threaded behaviour and memory probes (§2.2, §4.6, §4.7); native Windows runs of the behaviour and memory probes on both builds, with the places where Windows behaves differently (§4.12), and a native Windows quiet pass of the timings (§2.2, §4.3, §4.6); why `os.process_cpu_count()` ignores the CPU affinity on Windows (§4.13), and what the CPython source and a quiet pass of absolute times on one CPU explain of the Windows timing differences (§4.14); the misconceptions the lab overturned, and the limits of the lab.
 
 ## 1. Mental model
 
@@ -290,7 +290,7 @@ The practices are not arbitrary taste. They follow from a few properties of Pyth
   ```
 
   The follow-up scripts at its end were added after the first run: they ran once by hand with the same interpreters, then again in the second run. Every probe exited with 0 in both runs except `probe_text.py` in the first run (stopped while hung, before the change above) and `sync_asyncio.py` in both (its last example uses `SIGUSR1`, which Windows lacks; synchronization deep dive §4.5). The timed lines in the outputs (for example `probe_classes.py`'s `total_ordering` medians) are left for the quiet pass.
-- **Native quiet pass on Windows (2026-12-03, 00:35:30 to 00:45:56 local time).** The timings then ran natively on the same laptop with nothing else running (AC power, power plan "Performance"), on both python.org builds of §4.12. The same 57 runs as the Linux quiet pass, plus `bench_manager.py` and `rr1_one_thread.py` of the synchronization deep dive (3 runs each on the default build): `bench_perf.py` and `bench_builtins.py` 3 times per build, `bench_passwords.py`, `probe_classes.py` and `probe_testing.py` 3 times on the default build, and the timed thread probes 3 times per build. Every run was its own process with `-I`, started from one folder holding the scripts. The runner set its own CPU affinity to logical CPUs 0 to 7 (mask `0xFF`), which each child process inherited, so each run had 8 logical CPUs like the M2 and the Linux pass; those are 4 cores with 2 hardware threads each, not 8 cores. `os.process_cpu_count()` still printed 12 under that affinity. Before each run the runner waited until the Windows CPU use averaged over 2 seconds was below 15%; every run started below it (4.6% to 15.0% at the starts as printed with one decimal, 5.1% to 23.5% at the ends), and every run exited with 0 ✅[^quiet-win]. The scripts are the ones this deep dive and the synchronization deep dive print, with one Windows change in the four timing scripts that log the load average: `os.getloadavg()` exists only on Unix ✅[^os], so the Windows copies print `nan` instead, for example in `bench_perf.py`:
+- **Native quiet pass on Windows (2026-12-03, 00:35:30 to 00:45:56 local time).** The timings then ran natively on the same laptop with nothing else running (AC power, power plan "Performance"), on both python.org builds of §4.12. The same 57 runs as the Linux quiet pass, plus `bench_manager.py` and `rr1_one_thread.py` of the synchronization deep dive (3 runs each on the default build): `bench_perf.py` and `bench_builtins.py` 3 times per build, `bench_passwords.py`, `probe_classes.py` and `probe_testing.py` 3 times on the default build, and the timed thread probes 3 times per build. Every run was its own process with `-I`, started from one folder holding the scripts. The runner set its own CPU affinity to logical CPUs 0 to 7 (mask `0xFF`), which each child process inherited, so each run had 8 logical CPUs like the M2 and the Linux pass; those are 4 cores with 2 hardware threads each, not 8 cores. `os.process_cpu_count()` still printed 12 under that affinity, because on Windows it is `os.cpu_count()` under another name and ignores the affinity (§4.13) ✅[^lab-affinity]. Before each run the runner waited until the Windows CPU use averaged over 2 seconds was below 15%; every run started below it (4.6% to 15.0% at the starts as printed with one decimal, 5.1% to 23.5% at the ends), and every run exited with 0 ✅[^quiet-win]. The scripts are the ones this deep dive and the synchronization deep dive print, with one Windows change in the four timing scripts that log the load average: `os.getloadavg()` exists only on Unix ✅[^os], so the Windows copies print `nan` instead, for example in `bench_perf.py`:
 
   ```diff
   -print(sys.version.split("\n")[0], "| GIL enabled:", sys._is_gil_enabled(), "| loadavg at start:", os.getloadavg())
@@ -2658,7 +2658,7 @@ What the native Windows quiet pass shows, next to the M2 and Linux x86-64 number
 - **`max()` and `min()` won on Windows.** A plain loop took 1.72–1.79 times as long as `max()` and 1.69–1.73 times as long as `min()` on the default build (1.40–1.43 free-threaded), where it took 0.83–0.87 of their time on the M2 and in Linux on the same CPU. The explicit loop still took 0.54–0.59 of the time of `any()` and `all()` over a generator expression on both builds, as elsewhere. `sum()` beat its loop 5.32–5.63 times (4.00–4.49 free-threaded), and `str.count` beat its loop 15.22–15.58 times on both builds, against 40.15–41.24 on the M2 and 77.29–81.62 in Linux (`PY-P6`).
 - **`s += p` cost more on the default build.** Without a second reference it took 23.57–24.46 times as long as `''.join` at both 1,000 and 10,000 parts, so it stayed linear, but at about three times the M2's ratio (8.2–8.6) and four times Linux's (5.69–6.58); the free-threaded build stayed at 8.43–8.92. With a second reference it took 294.6–311.9 times `join` at 10,000 parts (268.8–281.1 free-threaded) (`PY-P4`).
 - The free-threaded build took a median 1.13 times the default build's time over the 64 variants, from 0.34 (`s += p` with a second reference, 1,000 parts) to 2.76 (`chain.from_iterable` over 1,000 lists); the nested comprehension took 0.58–0.59 of the time of `chain.from_iterable` there (`PY-P14`, `PY-P17`).
-- These are ratios between forms in one build; the lab did not look for the cause of the Windows differences. The two Windows builds come from the same release as the other runs but from another compiler (`MSC v.1951` against Clang on macOS and GCC in Linux), so measure on the platform that runs the code.
+- These are ratios between forms in one build, and the quiet pass did not look for the cause of the Windows differences; §4.14 reads what the CPython source and the two compilers explain of them, and times the three cases in absolute terms on both systems on one CPU. The two Windows builds come from the same release as the other runs but from another compiler (`MSC v.1951` against Clang on macOS and GCC in Linux), so measure on the platform that runs the code.
 
 What it shows ✅[^lab]:
 - Membership in a list of 100,000 took 17,951 to 19,051 times as long as in a set; even with 10 items the list took 3.10 to 3.17 times as long for the last item (`PY-P2`).
@@ -4368,6 +4368,550 @@ What it shows ✅[^lab-win-native]:
 - **`PY-D1`:** `python -m venv` with pip works on the python.org Windows build, whose environments keep the interpreter in `Scripts\python.exe` rather than `bin/python`.
 - **`PY-Q13` and child environments:** a child interpreter started with `env={}` could not import `asyncio` on Windows (`OSError: [WinError 10106]` from `asyncio.windows_events`), so `doctest`, which imports `pdb` and through it `asyncio`, failed before testing anything; with only `SYSTEMROOT` set, the doctest reported the same failed example as on macOS. The `subprocess` documentation warns that on Windows an `env` must include a valid `%SystemRoot%` to run a side-by-side assembly ✅[^subprocess]. On Windows, pass `env={**os.environ, ...}` or at least `SYSTEMROOT` when a test isolates a child's environment. A plain `import random` worked with `env={}`, so the failure depends on which modules the child imports.
 
+### 4.13 CPU affinity and `os.process_cpu_count()` on Windows (2026-12-03)
+
+The Windows quiet pass limited each run to 8 logical CPUs, yet `os.process_cpu_count()` printed 12 (§2.2). The CPython 3.15.2 source explains why:
+
+1. `Lib/os.py` defines `process_cpu_count()` as `len(sched_getaffinity(0))` only when the module has `sched_getaffinity` and no `-X cpu_count` override is set; otherwise it sets `process_cpu_count = cpu_count`, commented "Just an alias to cpu_count()" ✅[^os-src]. `sched_getaffinity` belongs to the scheduler interface that the `os` documentation calls "only available on some Unix platforms" ✅[^os], and the python.org Windows builds do not have it: the probe below printed `hasattr(os, 'sched_getaffinity'): False` ✅[^lab-affinity].
+2. On Windows, `os.cpu_count()` returns `GetActiveProcessorCount(ALL_PROCESSOR_GROUPS)` unless `-X cpu_count` or `PYTHON_CPU_COUNT` gives a value ✅[^posixmodule]; that path never reads the process's affinity mask.
+3. The documentation of `os.process_cpu_count()` says it "can be less than" `cpu_count()` "depending on the CPU affinity", and that `-X cpu_count` or `PYTHON_CPU_COUNT` overrides it; it has no Windows note ✅[^os]. On Windows it is never less.
+4. Pools size themselves from it: by default `ThreadPoolExecutor` starts up to `min(32, (os.process_cpu_count() or 1) + 4)` threads and `ProcessPoolExecutor` `os.process_cpu_count()` processes ✅[^futures], and `multiprocessing.Pool` `os.process_cpu_count()` processes ✅[^multiprocessing].
+
+The probe, `affinity_probe.py`, reads the process's affinity mask through `GetProcessAffinityMask` (and can first narrow it with `SetProcessAffinityMask`), then prints both counts and the default pool sizes:
+
+```python
+"""T-160: does os.process_cpu_count() follow the CPU affinity on Windows?
+Prints the process's Windows affinity mask (GetProcessAffinityMask), os.cpu_count(), os.process_cpu_count(),
+whether os.sched_getaffinity exists, and the default worker counts of the two executors that use process_cpu_count().
+Run: python -I affinity_probe.py              (the affinity the process inherited or was started with)
+     python -I affinity_probe.py --set 0x3    (the script first restricts its own process with SetProcessAffinityMask)"""
+import concurrent.futures, ctypes, os, sys
+from ctypes import wintypes
+
+k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+k32.GetCurrentProcess.restype = wintypes.HANDLE
+k32.GetProcessAffinityMask.argtypes = [wintypes.HANDLE, ctypes.POINTER(ctypes.c_size_t), ctypes.POINTER(ctypes.c_size_t)]
+k32.GetProcessAffinityMask.restype = wintypes.BOOL
+k32.SetProcessAffinityMask.argtypes = [wintypes.HANDLE, ctypes.c_size_t]
+k32.SetProcessAffinityMask.restype = wintypes.BOOL
+k32.GetActiveProcessorCount.argtypes = [wintypes.WORD]
+k32.GetActiveProcessorCount.restype = wintypes.DWORD
+ALL_PROCESSOR_GROUPS = 0xFFFF
+
+
+def masks():
+    proc, system = ctypes.c_size_t(), ctypes.c_size_t()
+    if not k32.GetProcessAffinityMask(k32.GetCurrentProcess(), ctypes.byref(proc), ctypes.byref(system)):
+        raise ctypes.WinError(ctypes.get_last_error())
+    return proc.value, system.value
+
+
+if __name__ == "__main__":
+    if "--set" in sys.argv:
+        mask = int(sys.argv[sys.argv.index("--set") + 1], 0)
+        if not k32.SetProcessAffinityMask(k32.GetCurrentProcess(), mask):
+            raise ctypes.WinError(ctypes.get_last_error())
+    proc, system = masks()
+    print(sys.version.split()[0], "| GIL enabled:", sys._is_gil_enabled(), "| -X cpu_count:", sys._get_cpu_count_config())
+    print(f"process affinity mask {proc:#x} ({proc.bit_count()} CPUs) | system mask {system:#x} ({system.bit_count()} CPUs)"
+          f" | GetActiveProcessorCount(ALL_PROCESSOR_GROUPS) {k32.GetActiveProcessorCount(ALL_PROCESSOR_GROUPS)}")
+    print("os.cpu_count():", os.cpu_count(), "| os.process_cpu_count():", os.process_cpu_count(),
+          "| process_cpu_count is cpu_count:", os.process_cpu_count is os.cpu_count,
+          "| hasattr(os, 'sched_getaffinity'):", hasattr(os, "sched_getaffinity"))
+    with concurrent.futures.ThreadPoolExecutor() as tex:
+        t_workers = tex._max_workers
+    pex = concurrent.futures.ProcessPoolExecutor()
+    p_workers = pex._max_workers
+    pex.shutdown()
+    print("default max_workers: ThreadPoolExecutor", t_workers, "| ProcessPoolExecutor", p_workers)
+```
+
+Its runner, `run_affinity.ps1`, in PowerShell 7, narrows the affinity in four ways on each python.org build: none, `cmd`'s `start /affinity F` (4 CPUs), a parent PowerShell limited to `0xFF` (8 CPUs, as in the quiet pass of §2.2), and the probe's own `SetProcessAffinityMask(0x3)` (2 CPUs), then adds `-X cpu_count=5`:
+
+```powershell
+# T-160: os.process_cpu_count() against the Windows CPU affinity, both python.org CPython 3.15.2 builds.
+# Run from PowerShell 7: pwsh -NoProfile -File run_affinity.ps1   (writes affinity_probe.out next to this file)
+# Four ways to limit the affinity: none; cmd's start /affinity; inherited from a parent limited to 0xFF (as quiet_native.ps1
+# did); SetProcessAffinityMask called by the probe on its own process. Then the -X cpu_count override on top of the last.
+$ErrorActionPreference = 'Stop'
+$d = Split-Path -Parent $MyInvocation.MyCommand.Path
+$out = Join-Path $d 'affinity_probe.out'
+$py = @{
+    default = Join-Path $env:LOCALAPPDATA 'Programs\python-lab\3.15.2\python.exe'
+    ft      = Join-Path $env:LOCALAPPDATA 'Programs\python-lab\3.15.2-freethreaded\python3.15t.exe'
+}
+Set-Content $out ("== T-160 affinity probe, {0}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm'))
+Push-Location $d
+try {
+    foreach ($b in 'default', 'ft') {
+        $exe = $py[$b]
+        Add-Content $out "`n## $b : no restriction"
+        & $exe -I affinity_probe.py *>> $out
+        Add-Content $out "## $b : cmd start /affinity F (4 CPUs)"
+        cmd.exe /d /c "start `"`" /affinity F /b /wait `"$exe`" -I affinity_probe.py" *>> $out
+        Add-Content $out "## $b : inherited from a parent PowerShell limited to 0xFF (8 CPUs), as in quiet_native.ps1"
+        $child = "[Diagnostics.Process]::GetCurrentProcess().ProcessorAffinity = [IntPtr]0xFF; & '$exe' -I affinity_probe.py"
+        pwsh -NoProfile -Command $child *>> $out
+        Add-Content $out "## $b : SetProcessAffinityMask(0x3) by the probe itself (2 CPUs)"
+        & $exe -I affinity_probe.py --set 0x3 *>> $out
+        Add-Content $out "## $b : SetProcessAffinityMask(0x3) and -X cpu_count=5"
+        & $exe -I -X cpu_count=5 affinity_probe.py --set 0x3 *>> $out
+    }
+} finally { Pop-Location }
+Get-Content $out
+```
+
+Output of the default build, Windows 11 x64 native (Smart App Control off), 2026-12-03; the free-threaded build printed the same lines with `GIL enabled: False` ✅[^lab-affinity]:
+
+```text
+## default : no restriction
+3.15.2 | GIL enabled: True | -X cpu_count: -1
+process affinity mask 0xfff (12 CPUs) | system mask 0xfff (12 CPUs) | GetActiveProcessorCount(ALL_PROCESSOR_GROUPS) 12
+os.cpu_count(): 12 | os.process_cpu_count(): 12 | process_cpu_count is cpu_count: True | hasattr(os, 'sched_getaffinity'): False
+default max_workers: ThreadPoolExecutor 16 | ProcessPoolExecutor 12
+## default : cmd start /affinity F (4 CPUs)
+3.15.2 | GIL enabled: True | -X cpu_count: -1
+process affinity mask 0xf (4 CPUs) | system mask 0xfff (12 CPUs) | GetActiveProcessorCount(ALL_PROCESSOR_GROUPS) 12
+os.cpu_count(): 12 | os.process_cpu_count(): 12 | process_cpu_count is cpu_count: True | hasattr(os, 'sched_getaffinity'): False
+default max_workers: ThreadPoolExecutor 16 | ProcessPoolExecutor 12
+## default : inherited from a parent PowerShell limited to 0xFF (8 CPUs), as in quiet_native.ps1
+3.15.2 | GIL enabled: True | -X cpu_count: -1
+process affinity mask 0xff (8 CPUs) | system mask 0xfff (12 CPUs) | GetActiveProcessorCount(ALL_PROCESSOR_GROUPS) 12
+os.cpu_count(): 12 | os.process_cpu_count(): 12 | process_cpu_count is cpu_count: True | hasattr(os, 'sched_getaffinity'): False
+default max_workers: ThreadPoolExecutor 16 | ProcessPoolExecutor 12
+## default : SetProcessAffinityMask(0x3) by the probe itself (2 CPUs)
+3.15.2 | GIL enabled: True | -X cpu_count: -1
+process affinity mask 0x3 (2 CPUs) | system mask 0xfff (12 CPUs) | GetActiveProcessorCount(ALL_PROCESSOR_GROUPS) 12
+os.cpu_count(): 12 | os.process_cpu_count(): 12 | process_cpu_count is cpu_count: True | hasattr(os, 'sched_getaffinity'): False
+default max_workers: ThreadPoolExecutor 16 | ProcessPoolExecutor 12
+## default : SetProcessAffinityMask(0x3) and -X cpu_count=5
+3.15.2 | GIL enabled: True | -X cpu_count: 5
+process affinity mask 0x3 (2 CPUs) | system mask 0xfff (12 CPUs) | GetActiveProcessorCount(ALL_PROCESSOR_GROUPS) 12
+os.cpu_count(): 5 | os.process_cpu_count(): 5 | process_cpu_count is cpu_count: True | hasattr(os, 'sched_getaffinity'): False
+default max_workers: ThreadPoolExecutor 9 | ProcessPoolExecutor 5
+```
+
+The same question in Linux, in the `python:3.15.2-slim` linux/amd64 image of §2.2, in a container limited to 4 of the WSL 2 virtual machine's 12 CPUs:
+
+```bash
+docker run --rm --name r1203-w1-python-affinity --network none --cpuset-cpus=0-3 python@sha256:63bb298d2b7b88f176f51b5189f54ce6535c997682ea70885d2132f5d473a8a5 python3 -I -c "import os, sys, concurrent.futures as cf; print(sys.version.split()[0], sys.platform, '| os.cpu_count():', os.cpu_count(), '| os.process_cpu_count():', os.process_cpu_count(), '| len(os.sched_getaffinity(0)):', len(os.sched_getaffinity(0)), '| process_cpu_count is cpu_count:', os.process_cpu_count is os.cpu_count); ex = cf.ThreadPoolExecutor(); print('ThreadPoolExecutor default max_workers:', ex._max_workers)"
+```
+
+```text
+3.15.2 linux | os.cpu_count(): 12 | os.process_cpu_count(): 4 | len(os.sched_getaffinity(0)): 4 | process_cpu_count is cpu_count: False
+ThreadPoolExecutor default max_workers: 8
+```
+
+What it shows ✅[^lab-affinity]:
+- **On Windows the affinity changes nothing.** With 4, 8 or 2 CPUs allowed, set by `start /affinity`, inherited from the parent or set by the process itself, both builds printed 12 for `os.cpu_count()` and `os.process_cpu_count()`, `process_cpu_count is cpu_count: True`, and the default pools sized themselves for 12 CPUs: 16 threads and 12 processes.
+- **Only the override changes it.** With `-X cpu_count=5` both functions printed 5, and the pools took 9 threads and 5 processes. `PYTHON_CPU_COUNT` is the documented environment form of the same override ✅[^os].
+- **In Linux the count follows the affinity:** limited to 4 CPUs, `os.process_cpu_count()` printed 4 against `os.cpu_count()`'s 12, and `ThreadPoolExecutor` took 8 threads.
+- So on Windows a program started with a narrowed affinity sizes its default pools for every logical CPU of the machine. Pass `max_workers` or `processes` explicitly, or set `-X cpu_count` or `PYTHON_CPU_COUNT`, when the affinity is narrower than the machine. The lab narrowed the affinity with `start /affinity`, an inherited mask and `SetProcessAffinityMask`; it did not test a job object.
+
+### 4.14 Why `max()`, `s += p` and `str.count` differ on Windows: what the source and absolute times show (2026-12-03)
+
+Three ratios of the native Windows quiet pass differed from macOS and Linux (§4.6) ✅[^quiet-win]: a plain loop took 1.69–1.79 times as long as `max()` and `min()` on the default build, against 0.83–0.87 on the M2 and in Linux on the same CPU; `s += p` took 23.57–24.46 times as long as `''.join` on the default build, against 8.2–8.6 on the M2, 5.69–6.58 in Linux and 8.43–8.92 on the free-threaded Windows build; and `str.count` beat its loop 15.22–15.58 times, against 40.15–41.24 on the M2 and 77.29–81.62 in Linux. This section reads the CPython 3.15.2 source behind those three paths and the build settings of the two x86-64 builds. That reading times nothing; the only times it uses are the ones the quiet passes already printed. A quiet pass later the same day then timed the three cases in nanoseconds per item, on both Windows builds, on the Windows default build with two other allocators, and in Linux on the same CPU ("Absolute times on one CPU", at the end of this section) ✅[^quiet-t159].
+
+**The two builds.** The Windows numbers come from the python.org build, the Linux numbers from the `python:3.15.2-slim` image. The Linux column comes from `sysconfig` inside that image (`docker run --rm --network none <image of §2.2> python3 -I -c "import sysconfig; …"`, printing `CONFIG_ARGS`, `OPT`, `PY_CORE_CFLAGS`, `HAVE_COMPUTED_GOTOS`, `USE_COMPUTED_GOTOS` and `_Py_TAIL_CALL_INTERP`) and from `grep -n "COMPUTED_GOTOS\|TAIL_CALL" /usr/local/include/python3.15/pyconfig.h` in the same image ✅[^lab-t159]; the Windows build's `sysconfig` holds only 34 variables and none of these:
+
+| | python.org Windows build | `python:3.15.2-slim` image, Linux x86-64 |
+|---|---|---|
+| Compiler | MSVC, `MSC v.1951` in `sys.version` ✅[^quiet-win] | `[GCC 14.2.0]` ✅[^lab-t159] |
+| Optimization flags | `MaxSpeed` (`/O2`), whole-program optimization and link-time code generation outside debug builds ✅[^pyproject-props] | `-O3`, `-flto` ✅[^lab-t159] |
+| Profile-guided optimization (PGO) | `/GENPROFILE` for the instrumented build, `/USEPROFILE` for the final one ✅[^pyproject-props]; the release script trains it with `-m test -q --pgo` ✅[^buildrelease] | `--enable-optimizations`, `-fprofile-use -fprofile-correction` ✅[^lab-t159] |
+| How the interpreter jumps to the next instruction | The tail-calling interpreter: What's New in 3.15 says the official 64-bit Windows binaries use it, which MSVC 18 made possible ✅[^whatsnew315]; it needs `_MSC_VER` 1950 or later and uses `[[msvc::musttail]]` ✅[^ceval-macros], and the build turns it on through the `UseTailCallInterp` property ✅[^build-bat]. The release script in the tarball does not pass that option ✅[^buildrelease], and the binary does not report it, so the lab could not confirm it on this build | Computed gotos: `HAVE_COMPUTED_GOTOS` is 1 and `USE_COMPUTED_GOTOS` is left undefined in `pyconfig.h`, so `ceval_macros.h` sets it to 1; `_Py_TAIL_CALL_INTERP` is 0 ✅[^lab-t159] ✅[^ceval-macros] |
+| Frame pointers | not checked | `-fno-omit-frame-pointer -mno-omit-leaf-frame-pointer` ✅[^lab-t159], on by default since 3.15 (PEP 831) ✅[^whatsnew315] |
+| Allocator for Python objects | default build: pymalloc; free-threaded build: mimalloc ✅[^c-api-memory] | the same ✅[^c-api-memory] |
+
+**The instructions each loop runs.** `t159_dis.py` warms the three loops of `bench_builtins.py` and `bench_perf.py` up, then prints the specialized instructions of each loop body:
+
+```python
+"""T-159 (no timing): which instructions the interpreter runs for the loops of bench_builtins.py and bench_perf.py
+whose Windows ratios differed, after warm-up. Prints the specialized instruction names of each loop body.
+Run: python -I t159_dis.py   (and python3.15t -I t159_dis.py)"""
+import dis, random, sys
+
+random.seed(1)
+big = [random.randrange(1_000_000) for _ in range(100_000)]
+text = "".join(random.choice("abcdefg\n") for _ in range(100_000))
+parts = [f"{i:09d};" for i in range(1000)]
+
+
+def loop_max():
+    best = big[0]
+    for x in big:
+        if x > best: best = x
+    return best
+
+
+def loop_count():
+    n = 0
+    for ch in text:
+        if ch == "\n": n += 1
+    return n
+
+
+def plus_equal(parts):
+    s = ""
+    for p in parts: s += p
+    return s
+
+
+for _ in range(5):
+    loop_max(); loop_count(); plus_equal(parts)
+
+print(sys.version.split("\n")[0], "| GIL enabled:", sys._is_gil_enabled())
+for f in (loop_max, loop_count, plus_equal):
+    names = [i.opname for i in dis.get_instructions(f, adaptive=True)]
+    loop = names[names.index("FOR_ITER") if "FOR_ITER" in names else next(k for k, n in enumerate(names) if n.startswith("FOR_ITER")):]
+    print(f"{f.__name__:11s}", " ".join(n for n in loop if n not in ("CACHE", "NOT_TAKEN")))
+print("max(big) is", type(max).__name__, "| text.count is", type(text.count).__name__)
+```
+
+`python -I t159_dis.py` and `python3.15t.exe -I t159_dis.py`, Windows 11 x64 native (Smart App Control off), 2026-12-03 ✅[^lab-t159]:
+
+```text
+3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)] | GIL enabled: True
+loop_max    FOR_ITER_LIST STORE_FAST LOAD_FAST_BORROW_LOAD_FAST_BORROW COMPARE_OP_INT POP_JUMP_IF_TRUE JUMP_BACKWARD_NO_JIT LOAD_FAST STORE_FAST JUMP_BACKWARD_NO_JIT END_FOR POP_ITER LOAD_FAST_BORROW RETURN_VALUE
+loop_count  FOR_ITER_VIRTUAL STORE_FAST LOAD_FAST_BORROW LOAD_CONST COMPARE_OP_STR POP_JUMP_IF_TRUE JUMP_BACKWARD_NO_JIT LOAD_FAST_BORROW LOAD_SMALL_INT BINARY_OP_ADD_INT STORE_FAST JUMP_BACKWARD_NO_JIT END_FOR POP_ITER LOAD_FAST_BORROW RETURN_VALUE
+plus_equal  FOR_ITER_LIST STORE_FAST_LOAD_FAST LOAD_FAST_BORROW BINARY_OP_INPLACE_ADD_UNICODE STORE_FAST JUMP_BACKWARD_NO_JIT END_FOR POP_ITER LOAD_FAST_BORROW RETURN_VALUE
+max(big) is builtin_function_or_method | text.count is builtin_function_or_method
+3.15.2 free-threading build (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:19:11) [MSC v.1951 64 bit (AMD64)] | GIL enabled: False
+loop_max    FOR_ITER_LIST STORE_FAST LOAD_FAST_BORROW_LOAD_FAST_BORROW COMPARE_OP_INT POP_JUMP_IF_TRUE JUMP_BACKWARD_NO_JIT LOAD_FAST STORE_FAST JUMP_BACKWARD_NO_JIT END_FOR POP_ITER LOAD_FAST_BORROW RETURN_VALUE
+loop_count  FOR_ITER_VIRTUAL STORE_FAST LOAD_FAST_BORROW LOAD_CONST COMPARE_OP_STR POP_JUMP_IF_TRUE JUMP_BACKWARD_NO_JIT LOAD_FAST_BORROW LOAD_SMALL_INT BINARY_OP_ADD_INT STORE_FAST JUMP_BACKWARD_NO_JIT END_FOR POP_ITER LOAD_FAST_BORROW RETURN_VALUE
+plus_equal  FOR_ITER_LIST STORE_FAST_LOAD_FAST LOAD_FAST_BORROW BINARY_OP_INPLACE_ADD_UNICODE STORE_FAST JUMP_BACKWARD_NO_JIT END_FOR POP_ITER LOAD_FAST_BORROW RETURN_VALUE
+max(big) is builtin_function_or_method | text.count is builtin_function_or_method
+```
+
+**`max()` and `min()`.** Per item, the loop runs six specialized instructions, `FOR_ITER_LIST`, `STORE_FAST`, `LOAD_FAST_BORROW_LOAD_FAST_BORROW`, `COMPARE_OP_INT`, `POP_JUMP_IF_TRUE` and `JUMP_BACKWARD_NO_JIT`, plus `LOAD_FAST` and `STORE_FAST` when it finds a new maximum ✅[^lab-t159]. `COMPARE_OP_INT` reads the values of two compact integers and compares them inline, with no function call ✅[^bytecodes]. `max()` runs `min_max` in `bltinmodule.c`: for each item it calls `PyIter_Next`, takes a new reference, calls `PyObject_RichCompareBool(val, maxval, op)` and releases references ✅[^bltinmodule]; `PyObject_RichCompareBool` calls `PyObject_RichCompare`, which enters a recursion check, calls `do_richcompare` (the `int` type's comparison) and returns a `bool` object that the caller tests ✅[^object-c]. So this ratio sets the interpreter's dispatch of six specialized instructions against a chain of generic C calls, and both sides are machine code from the platform's compiler: the source cannot say which side the Windows build made faster or slower. The printed times only hint at it, on two different CPUs: per 100,000 items, `max()` took 0.842–0.875 ms on Windows and the loop 1.470–1.523 ms ✅[^quiet-win], against 0.821 ms and 0.691 ms in the M2's printed run ✅[^lab]. The same comparison on one CPU needs the absolute times of the Linux x86-64 quiet pass, whose raw outputs this notebook does not keep (§4.6 prints its ratio summary only), so the quiet pass at the end of this section timed both builds again on one CPU.
+
+**`s += p`.** Both Windows builds run `s += p` as `BINARY_OP_INPLACE_ADD_UNICODE` ✅[^lab-t159]. The specializer picks that instruction when the next instruction is a `STORE_FAST` into the local that holds the left operand ✅[^specialize]. The instruction drops the local's reference before it appends, so the string is left with one reference, then calls `PyUnicode_Append`; its comment says it extends the string in place to "avoid quadratic behavior when one neglects to use str.join()" ✅[^bytecodes]. `PyUnicode_Append` appends in place when the left string is modifiable: an exact `str`, uniquely referenced, with no cached hash and not interned; it then calls `unicode_resize`, which reaches `_PyUnicode_ResizeCompact` and `PyObject_Realloc` with the exact new size, `struct_size + (length + 1) * char_size`, once per append ✅[^unicodeobject]. What that `realloc` costs depends on the allocator:
+- **Default build:** `PyObject_Realloc` is pymalloc ✅[^c-api-memory], which handles blocks of up to 512 bytes and falls back to `PyMem_RawRealloc` above that ✅[^c-api-memory]: `pymalloc_realloc` leaves blocks it does not manage to the C allocator, and `_PyMem_RawRealloc` calls the C library's `realloc` ✅[^obmalloc]. An ASCII string of 471 characters takes 512 bytes and one of 472 takes 513 (`sys.getsizeof`), and each of the benchmark's parts has 10 characters (`f"{i:09d};"`) ✅[^lab-t159], so from about the 48th part on, every `s += p` is one call to the C library's `realloc`, 10 bytes larger each time: the Windows C runtime's on Windows, the C library's on macOS and Linux. Their `realloc` code was not read.
+- **Free-threaded build:** mimalloc serves every domain ✅[^c-api-memory] ✅[^obmalloc], and its object `realloc` returns the same block, without allocating or copying, whenever the new size fits in the block's usable size and is at least half of it ✅[^obmalloc].
+- **The printed times fit that reading:** per part, the Windows default build took 112–123 ns at 1,000 parts (111.6–122.9 µs per call) and 132–138 ns at 10,000, the free-threaded build 38–45 ns and 48–49 ns ✅[^quiet-win], and the M2's default build 38 ns and 37 ns (38.2 µs and 370.0 µs in its printed run) ✅[^lab]. The free-threaded build, slower than the default build at most things (median 1.13 times, §4.6), took 0.36–0.37 of its time here. The source does not prove that the C `realloc` is the slow step: running the default build with `PYTHONMALLOC=mimalloc` and `PYTHONMALLOC=malloc`, two documented values, would test it ✅[^cmdline] (with `-P -s` rather than `-I`, because `-I` implies `-E`, which ignores every `PYTHON*` variable ✅[^cmdline]). The quiet pass at the end of this section ran it.
+
+**`str.count`.** For a one-character needle in a one-byte string, `str.count` without a limit ends in `count_char_no_maxcount`, a copy of `count_char` without the early exit at a maximum count, whose comment says: "As a result, the compiler is able to vectorize the loop." ✅[^fastsearch]. Both functions, copied verbatim for one-byte strings into `count_char.c`, were compiled on their own to see what each compiler makes of the loop:
+
+```c
+/* T-159: the two str.count loops of CPython 3.15.2 Objects/stringlib/fastsearch.h, copied verbatim for one-byte
+   strings (STRINGLIB(x) = ucs1lib_x, STRINGLIB_CHAR = Py_UCS1), compiled on their own to see whether the compiler
+   vectorizes them. Not a timing. */
+#include <stddef.h>
+typedef unsigned char Py_UCS1;
+typedef ptrdiff_t Py_ssize_t;
+
+Py_ssize_t
+ucs1lib_count_char(const Py_UCS1 *s, Py_ssize_t n,
+                   const Py_UCS1 p0, Py_ssize_t maxcount)
+{
+    Py_ssize_t i, count = 0;
+    for (i = 0; i < n; i++) {
+        if (s[i] == p0) {
+            count++;
+            if (count == maxcount) {
+                return maxcount;
+            }
+        }
+    }
+    return count;
+}
+
+Py_ssize_t
+ucs1lib_count_char_no_maxcount(const Py_UCS1 *s, Py_ssize_t n,
+                               const Py_UCS1 p0)
+/* A specialized function of count_char that does not cut off at a maximum.
+   As a result, the compiler is able to vectorize the loop. */
+{
+    Py_ssize_t count = 0;
+    for (Py_ssize_t i = 0; i < n; i++) {
+        if (s[i] == p0) {
+            count++;
+        }
+    }
+    return count;
+}
+```
+
+With MSVC 19.52.37029 for x64 (Visual Studio Build Tools 2026), `cl /nologo /c /O2 /Qvec-report:2 /FAs /Facount_char_msvc_O2.asm count_char.c` ✅[^lab-t159]:
+
+```text
+count_char.c
+
+--- Analyzing function: ucs1lib_count_char_no_maxcount
+count_char.c(31) : info C5002: loop not vectorized due to reason '1100'
+
+--- Analyzing function: ucs1lib_count_char
+count_char.c(13) : info C5002: loop not vectorized due to reason '506'
+```
+
+The loop it generated for `ucs1lib_count_char_no_maxcount` handles one byte per pass:
+
+```text
+$LL10@ucs1lib_co:
+	cmp	BYTE PTR [r9+rcx], r8b
+	lea	r10, QWORD PTR [rax+1]
+	cmovne	r10, rax
+	inc	r9
+	mov	rax, r10
+	cmp	r9, rdx
+	jl	SHORT $LL10@ucs1lib_co
+```
+
+With GCC 14.2.0, installed from Debian's repository into a throwaway container of the `python:3.15.2-slim` image, `gcc -O3 -S -fopt-info-vec-optimized -fopt-info-vec-missed=gcc_vec_missed.txt -o count_char_gcc_O3.s count_char.c`, then the same at `-O2` ✅[^lab-t159]:
+
+```text
+gcc (Debian 14.2.0-19) 14.2.0
+cc1: warning: ignoring possibly conflicting option ‘-fopt-info-vec-missed=gcc_vec_missed.txt’
+count_char.c:31:30: optimized: loop vectorized using 16 byte vectors
+---- -O2:
+```
+
+At `-O3` the main loop of `ucs1lib_count_char_no_maxcount` loads 16 bytes per pass (`movdqu (%rax), %xmm1`, `addq $16, %rax`) and compares them in one instruction (`pcmpeqb %xmm4, %xmm1`); at `-O2` GCC printed no vectorization line ✅[^lab-t159]. The MSVC documentation lists reason 1100 as "Loop contains control flow—for example, "if" or "?:"" and reason 506 as a loop structural or canonical form failure ✅[^msvc-vec]. The printed times fit: `str.count` took 0.1455–0.1533 ms per 100,000 characters on both Windows builds (1.46–1.53 ns per character), against 0.0343 ms on the M2 ✅[^quiet-win] ✅[^lab]. Limits: the python.org build was compiled by MSVC 19.51 (`MSC v.1951`) with PGO and link-time code generation, not by this stand-alone `/O2` compile, and its `python315.dll` was not disassembled; the Linux image's own machine code, built with `-O3`, LTO and PGO, was not disassembled either; and the macOS build's compiler was not checked.
+
+What it shows:
+- **`str.count`:** the source counts on the compiler to vectorize the loop ✅[^fastsearch]; GCC 14.2.0 did at `-O3`, and MSVC 19.52 did not at `/O2`, reporting the loop's `if` as the reason ✅[^lab-t159] ✅[^msvc-vec]. That fits a Windows `str.count` 4.2 to 4.5 times slower per character than the M2's while its character loop is 1.6 times slower ✅[^quiet-win] ✅[^lab], but the shipped binary's loop was not inspected. Timed on one CPU (below), the character loop cost the same in the Windows and Linux builds, and only `str.count` differed ✅[^quiet-t159].
+- **`s += p`:** the in-place append works on both Windows builds, so it stays linear (§4.6); on the default build every append beyond 512 bytes is a C `realloc` call, while mimalloc on the free-threaded build keeps the block whenever the new size still fits ✅[^unicodeobject] ✅[^obmalloc]. That fits a default build almost three times slower than the free-threaded build here. The `PYTHONMALLOC` runs below tested it on this laptop: with mimalloc, the default build's `s += p` fell to the free-threaded build's time, and with `malloc` it stayed where pymalloc had it ✅[^quiet-t159].
+- **`max()` and `min()`:** the two forms run different code (specialized instructions against generic C calls) built by different compilers with different dispatch (tail calls or computed gotos) ✅[^lab-t159] ✅[^bytecodes] ✅[^bltinmodule]; the source cannot say which side moved, so the explanation waits for absolute times of both builds on one CPU. Those times (below) show that `max()` moved: on the same CPU the Windows build's `max()` took about half the Linux build's time per item while the two loops cost about the same; which build difference made it faster is still open ✅[^quiet-t159].
+
+**Absolute times on one CPU (2026-12-03, 13:26 to 13:31 local time).** The ratios above compare two forms within one build, so they cannot say which form moved. A quiet pass, run alone on the same laptop, timed the three cases again in nanoseconds per item (per list item, per character, per part), so that builds can be compared directly ✅[^quiet-t159]. `t159_quiet.py` uses the method of `bench_perf.py` (§2.2: 5 interleaved rounds, the best of 3 repeats per round, the median of the rounds) on the same data as `bench_builtins.py` and `bench_perf.py`; `min()` is not in it:
+
+```python
+"""T-159, timing for a quiet machine: absolute per-item costs of the three PY-P6 / PY-P4 cases whose Windows ratios
+differed, so that builds on the same CPU can be compared directly (the earlier passes printed only ratios).
+Same method as bench_perf.py: each group's variants run interleaved in ROUNDS rounds; a round keeps the best of
+3 repeats; printed is the median of the rounds, in nanoseconds per item (per list item, per character, per part).
+Also prints which allocator family the environment asks for, since PYTHONMALLOC is read only without -E / -I.
+Run (see the deep dive for the full runner): python -I t159_quiet.py
+     PYTHONMALLOC=mimalloc python -P -s t159_quiet.py      (env var honoured: no -E, so not -I)
+     python -I t159_quiet.py --smoke                        (tiny counts, correctness only)"""
+import os, platform, random, statistics, sys, timeit
+
+SMOKE = "--smoke" in sys.argv
+ROUNDS = 1 if SMOKE else 5
+SCALE = 100 if SMOKE else 1  # smoke: 100 times fewer calls per repeat
+random.seed(1)
+print(sys.version.split("\n")[0], "|", platform.system(), platform.machine(), "| GIL enabled:", sys._is_gil_enabled(),
+      "| PYTHONMALLOC:", os.environ.get("PYTHONMALLOC") if not sys.flags.ignore_environment else "(ignored, -E)",
+      "| cpu_count:", os.cpu_count(), "| smoke:", SMOKE)
+
+
+def group(name, items, number, variants):
+    number = max(1, number // SCALE)
+    timers = [(label, timeit.Timer(fn)) for label, fn in variants]
+    samples = {label: [] for label, _ in variants}
+    for _ in range(ROUNDS):
+        for label, t in timers:
+            samples[label].append(min(t.repeat(repeat=3, number=number)) / number)
+    for label, _ in variants:
+        med = statistics.median(samples[label])
+        print(f"RESULT {name} | {label} | {med * 1e9 / items:8.2f} ns per item | {med * 1e6:10.2f} us per call", flush=True)
+
+
+big = [random.randrange(1_000_000) for _ in range(100_000)]
+def loop_max():
+    best = big[0]
+    for x in big:
+        if x > best: best = x
+    return best
+group("PY-P6 max n=100000", len(big), 10, [("max()", lambda: max(big)), ("for loop", loop_max)])
+
+text = "".join(random.choice("abcdefg\n") for _ in range(100_000))
+def loop_count():
+    n = 0
+    for ch in text:
+        if ch == "\n": n += 1
+    return n
+group("PY-P6 count newlines n=100000", len(text), 10, [("str.count", lambda: text.count("\n")), ("for loop", loop_count)])
+
+def join_parts(parts): return "".join(parts)
+def plus_equal(parts):
+    s = ""
+    for p in parts: s += p
+    return s
+for n in (1000, 10000):
+    parts = [f"{i:09d};" for i in range(n)]
+    assert plus_equal(parts) == join_parts(parts)
+    group(f"PY-P4 build string n={n}", n, 300_000 // n, [("''.join", lambda: join_parts(parts)), ("s += p", lambda: plus_equal(parts))])
+```
+
+`run_t159_quiet.ps1` (PowerShell 7) ran it 3 times in six variants, the six interleaved within each run so that a slow drift hits all of them, each run its own process. The runner sets its own CPU affinity to `0xFF` (8 logical CPUs), which the Windows runs inherit, and gives each container `--cpuset-cpus=0-7`; before each run it waits until the Windows CPU use, averaged over 2 seconds, is below 15% ✅[^quiet-t159]. Its six variants:
+
+```powershell
+$variants = [ordered]@{
+    'win_default'          = { param($f) & $py -I t159_quiet.py @extra *> $f }
+    'win_default_mimalloc' = { param($f) $env:PYTHONMALLOC = 'mimalloc'; try { & $py -P -s t159_quiet.py @extra *> $f } finally { Remove-Item Env:PYTHONMALLOC } }
+    'win_default_malloc'   = { param($f) $env:PYTHONMALLOC = 'malloc'; try { & $py -P -s t159_quiet.py @extra *> $f } finally { Remove-Item Env:PYTHONMALLOC } }
+    'win_ft'               = { param($f) & $pyt -I t159_quiet.py @extra *> $f }
+    'linux_default'        = { param($f) docker run --rm --name r1203-quiet-t159 --network none --cpuset-cpus=0-7 -v "${here}:/w:ro" -w /w $image python3 -I t159_quiet.py @extra *> $f }
+    'linux_default_mimalloc' = { param($f) docker run --rm --name r1203-quiet-t159 --network none --cpuset-cpus=0-7 -e PYTHONMALLOC=mimalloc -v "${here}:/w:ro" -w /w $image python3 -P -s t159_quiet.py @extra *> $f }
+}
+```
+
+| Variant | Build and flags | Allocator for Python objects |
+|---|---|---|
+| `win_default` | python.org default build, `-I` | pymalloc, the default build's default ✅[^c-api-memory] |
+| `win_default_mimalloc` | the same build, `-P -s`, `PYTHONMALLOC=mimalloc` | mimalloc |
+| `win_default_malloc` | the same build, `-P -s`, `PYTHONMALLOC=malloc` | the C library's `malloc` |
+| `win_ft` | python.org free-threaded build, `-I` | mimalloc, the free-threaded build's default ✅[^c-api-memory] |
+| `linux_default` | `python:3.15.2-slim` image, `-I` | pymalloc |
+| `linux_default_mimalloc` | the same image, `-P -s`, `PYTHONMALLOC=mimalloc` | mimalloc |
+
+`-I` implies `-E`, `-P` and `-s`, and `-E` ignores every `PYTHON*` variable, so the `PYTHONMALLOC` runs keep only `-P` and `-s`; `PYTHONMALLOC=mimalloc` puts the "mem" and object domains on mimalloc and the raw domain on the C `malloc`, and `PYTHONMALLOC=malloc` puts all three domains on the C `malloc` ✅[^cmdline]. The first line of each output shows the value the interpreter saw: `PYTHONMALLOC: mimalloc` or `PYTHONMALLOC: malloc` in those runs, `PYTHONMALLOC: (ignored, -E)` in the `-I` runs ✅[^quiet-t159]. On the default build, the mimalloc object allocator's `realloc` is mimalloc's own `mi_realloc`; the free-threaded build's version of it, described above, is compiled only into the free-threaded build ✅[^obmalloc]. `mi_realloc` makes the same test: it returns the same block when the new size fits in the block's usable size and is at least half of it ✅[^mi-alloc].
+
+The load log, as the runner wrote it. Every run started below 15% (13.3% to 15.0% as printed), none is marked `BUSY`, and each took 3.7 to 5.2 s ✅[^quiet-t159]:
+
+```text
+== t159 quiet pass 2026-12-03 13:26:44 | affinity 0xFF
+win_default                run1 start 13:27:05 CPU 14.1% | end CPU 27.1% | 5.2 s
+win_default_mimalloc       run1 start 13:27:26 CPU 14.7% | end CPU 20.2% | 3.8 s
+win_default_malloc         run1 start 13:27:58 CPU 14.6% | end CPU 15.5% | 4.6 s
+win_ft                     run1 start 13:28:11 CPU 14.8% | end CPU 28.1% | 4.3 s
+linux_default              run1 start 13:28:17 CPU 14.5% | end CPU 17.4% | 4.7 s
+linux_default_mimalloc     run1 start 13:28:36 CPU 14.7% | end CPU 17.4% | 4.3 s
+win_default                run2 start 13:28:51 CPU 14.3% | end CPU 18.3% | 4.5 s
+win_default_mimalloc       run2 start 13:28:59 CPU 13.3% | end CPU 14.8% | 3.7 s
+win_default_malloc         run2 start 13:29:05 CPU 14.2% | end CPU 15.1% | 4.7 s
+win_ft                     run2 start 13:29:24 CPU 14.0% | end CPU 14.3% | 3.7 s
+linux_default              run2 start 13:29:33 CPU 14.1% | end CPU 15.9% | 4.5 s
+linux_default_mimalloc     run2 start 13:29:40 CPU 14.0% | end CPU 17.2% | 4.4 s
+win_default                run3 start 13:29:46 CPU 14.3% | end CPU 23.2% | 4.6 s
+win_default_mimalloc       run3 start 13:30:01 CPU 14.6% | end CPU 13.9% | 3.8 s
+win_default_malloc         run3 start 13:30:07 CPU 14.9% | end CPU 15.5% | 4.6 s
+win_ft                     run3 start 13:30:16 CPU 14.0% | end CPU 16.7% | 3.7 s
+linux_default              run3 start 13:30:35 CPU 14.7% | end CPU 14.5% | 4.5 s
+linux_default_mimalloc     run3 start 13:31:06 CPU 15.0% | end CPU 27.8% | 4.3 s
+== done 13:31:11
+```
+
+`summarize_t159.py` reads the 18 outputs and prints, per case and variant, the median of the 3 runs with the lowest and highest run, the ratio of the second form to the first within each run, and ratios of the medians between variants. It times nothing:
+
+```python
+"""T-159 (no timing): summarizes the 18 outputs of run_t159_quiet.ps1. For each case and variant it prints the median of
+the 3 runs in ns per item with the lowest and highest run, and the ratio of the second form to the first, taken within
+each run (median of the 3 runs' ratios, lowest-highest). Then ratios of the medians between variants.
+Run: python -I summarize_t159.py out-t159"""
+import pathlib, statistics, sys
+
+VARIANTS = ["win_default", "win_default_mimalloc", "win_default_malloc", "win_ft", "linux_default", "linux_default_mimalloc"]
+out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "out-t159")
+ns, forms = {}, {}  # ns: (variant, case, form) -> ns per item, one per run; forms: case -> its two forms in printed order
+for v in VARIANTS:
+    for run in (1, 2, 3):
+        for line in (out / f"{v}_run{run}.out").read_text().splitlines():
+            if line.startswith("RESULT "):
+                case, form, per_item, _ = (x.strip() for x in line[len("RESULT "):].split("|"))
+                ns.setdefault((v, case, form), []).append(float(per_item.split()[0]))
+                if form not in forms.setdefault(case, []):
+                    forms[case].append(form)
+
+
+def cell(xs):
+    return f"{statistics.median(xs):.2f} ({min(xs):.2f}-{max(xs):.2f})"
+
+
+print("T-159 quiet pass: ns per item, median of 3 runs (lowest-highest run); last column: second form / first form, per run")
+for case, (first, second) in forms.items():
+    print(f"\n{case:32s}{first:24s}{second:24s}{second} / {first}")
+    for v in VARIANTS:
+        a, b = ns[(v, case, first)], ns[(v, case, second)]
+        print(f"{v:32s}{cell(a):24s}{cell(b):24s}{cell([y / x for x, y in zip(a, b)])}")
+
+PAIRS = {"A": ("win_default_mimalloc", "win_default"), "B": ("win_default_malloc", "win_default"),
+         "C": ("win_ft", "win_default"), "D": ("linux_default_mimalloc", "linux_default"),
+         "E": ("win_default", "linux_default"), "F": ("win_default_mimalloc", "linux_default_mimalloc")}
+print("\nRatios of the medians:")
+for k, (a, b) in PAIRS.items():
+    print(f"  {k} = {a} / {b}")
+print(f"{'':42s}" + "".join(f"{k:>8s}" for k in PAIRS))
+for case, case_forms in forms.items():
+    for form in case_forms:
+        med = {v: statistics.median(ns[(v, case, form)]) for v in VARIANTS}
+        print(f"{case + ' | ' + form:42s}" + "".join(f"{med[a] / med[b]:8.2f}" for a, b in PAIRS.values()))
+```
+
+`python -I summarize_t159.py out-t159` ✅[^quiet-t159]:
+
+```text
+T-159 quiet pass: ns per item, median of 3 runs (lowest-highest run); last column: second form / first form, per run
+
+PY-P6 max n=100000              max()                   for loop                for loop / max()
+win_default                     9.21 (8.56-9.26)        15.26 (14.44-15.51)     1.68 (1.65-1.69)
+win_default_mimalloc            9.16 (9.11-9.88)        16.58 (16.19-16.92)     1.77 (1.71-1.82)
+win_default_malloc              9.98 (9.91-10.40)       18.41 (16.69-19.01)     1.83 (1.68-1.84)
+win_ft                          13.02 (12.51-13.10)     18.41 (18.18-18.78)     1.41 (1.39-1.50)
+linux_default                   17.46 (16.89-18.27)     14.28 (14.25-14.77)     0.82 (0.81-0.84)
+linux_default_mimalloc          16.81 (16.72-17.45)     14.19 (13.81-14.34)     0.82 (0.82-0.85)
+
+PY-P6 count newlines n=100000   str.count               for loop                for loop / str.count
+win_default                     1.59 (1.55-1.62)        24.71 (23.84-26.09)     15.54 (15.38-16.10)
+win_default_mimalloc            1.57 (1.56-1.68)        25.53 (25.23-25.85)     16.07 (15.20-16.57)
+win_default_malloc              1.56 (1.55-1.56)        24.80 (24.35-24.89)     15.90 (15.61-16.06)
+win_ft                          1.54 (1.52-1.58)        23.93 (23.88-24.37)     15.54 (15.42-15.71)
+linux_default                   0.29 (0.29-0.30)        24.12 (23.26-24.29)     80.40 (80.21-83.76)
+linux_default_mimalloc          0.29 (0.29-0.30)        23.69 (23.51-24.24)     81.07 (80.80-81.69)
+
+PY-P4 build string n=1000       ''.join                 s += p                  s += p / ''.join
+win_default                     5.86 (5.62-9.76)        144.99 (136.89-159.70)  23.36 (16.36-25.80)
+win_default_mimalloc            5.65 (5.62-5.78)        46.90 (46.59-47.48)     8.29 (8.21-8.30)
+win_default_malloc              5.59 (5.51-5.67)        135.42 (135.17-135.69)  24.18 (23.88-24.63)
+win_ft                          5.54 (5.48-5.65)        48.64 (45.03-49.34)     8.73 (8.13-8.88)
+linux_default                   14.63 (13.99-14.69)     80.79 (80.59-85.74)     5.77 (5.51-5.84)
+linux_default_mimalloc          15.12 (14.84-15.78)     63.54 (62.47-64.35)     4.21 (4.03-4.26)
+
+PY-P4 build string n=10000      ''.join                 s += p                  s += p / ''.join
+win_default                     6.09 (5.94-9.57)        139.47 (125.67-141.63)  21.16 (14.80-22.90)
+win_default_mimalloc            5.83 (5.82-5.86)        48.89 (48.67-49.03)     8.39 (8.31-8.42)
+win_default_malloc              6.22 (6.15-6.28)        132.66 (129.49-141.21)  21.12 (21.06-22.70)
+win_ft                          5.96 (5.93-6.09)        51.30 (50.50-51.32)     8.47 (8.43-8.65)
+linux_default                   14.40 (14.37-14.93)     90.04 (86.71-91.09)     6.10 (6.02-6.27)
+linux_default_mimalloc          15.85 (15.80-16.02)     65.52 (64.01-66.11)     4.15 (4.00-4.17)
+
+Ratios of the medians:
+  A = win_default_mimalloc / win_default
+  B = win_default_malloc / win_default
+  C = win_ft / win_default
+  D = linux_default_mimalloc / linux_default
+  E = win_default / linux_default
+  F = win_default_mimalloc / linux_default_mimalloc
+                                                 A       B       C       D       E       F
+PY-P6 max n=100000 | max()                    0.99    1.08    1.41    0.96    0.53    0.54
+PY-P6 max n=100000 | for loop                 1.09    1.21    1.21    0.99    1.07    1.17
+PY-P6 count newlines n=100000 | str.count     0.99    0.98    0.97    1.00    5.48    5.41
+PY-P6 count newlines n=100000 | for loop      1.03    1.00    0.97    0.98    1.02    1.08
+PY-P4 build string n=1000 | ''.join           0.96    0.95    0.95    1.03    0.40    0.37
+PY-P4 build string n=1000 | s += p            0.32    0.93    0.34    0.79    1.79    0.74
+PY-P4 build string n=10000 | ''.join          0.96    1.02    0.98    1.10    0.42    0.37
+PY-P4 build string n=10000 | s += p           0.35    0.95    0.37    0.73    1.55    0.75
+```
+
+The Windows and Linux default builds side by side, medians of the 3 runs in nanoseconds per item; the last column is column E above ✅[^quiet-t159]:
+
+| Case | Windows default build | Linux default build | Windows / Linux |
+|---|---|---|---|
+| `max()` over 100,000 integers | 9.21 | 17.46 | 0.53 |
+| its `for` loop | 15.26 | 14.28 | 1.07 |
+| `str.count` over 100,000 characters | 1.59 | 0.29 | 5.48 |
+| its `for` loop | 24.71 | 24.12 | 1.02 |
+| `''.join`, 1,000 parts | 5.86 | 14.63 | 0.40 |
+| `s += p`, 1,000 parts | 144.99 | 80.79 | 1.79 |
+| `''.join`, 10,000 parts | 6.09 | 14.40 | 0.42 |
+| `s += p`, 10,000 parts | 139.47 | 90.04 | 1.55 |
+
+What the times show, on this laptop ✅[^quiet-t159]:
+- **`max()`: the C side moved, not the loop.** The loop cost about the same per item in both builds (15.26 ns on Windows, 14.28 ns in Linux), while `max()` took 9.21 ns on Windows against 17.46 ns in Linux. So the loop took 1.68 times as long as `max()` on Windows (1.65–1.69 across the runs) and 0.82 of its time in Linux (0.81–0.84), the directions the quiet passes of §4.6 printed (1.72–1.79 and 0.83–0.87) ✅[^quiet-win] ✅[^quiet-x86]. The Windows build runs `min_max`'s chain of generic C calls in about half the Linux build's time. The two builds differ in compiler, profile training and dispatch, and perhaps in frame pointers, which the Windows build was not checked for (the table at the start of this section); they also link different C libraries, and the Linux side ran in a virtual machine. This pass does not separate these. On the free-threaded build `max()` took 13.02 ns and its loop 18.41 ns, 1.41 and 1.21 times the default build's, so the loop took 1.41 times as long as `max()` (1.39–1.50), as in §4.6 (1.43) ✅[^quiet-win].
+- **`str.count`: only the C loop differs.** The character loop cost 24.71 ns per character on Windows and 24.12 ns in Linux, while `str.count` took 1.59 ns against 0.29 ns, 5.48 times as long. That one difference makes the gap between the ratios: the loop took 15.54 times as long as `str.count` on Windows (15.38–16.10) and 80.40 times in Linux (80.21–83.76). It fits the vectorization reading above (GCC vectorized the stand-alone loop at `-O3`, MSVC did not at `/O2`), but the shipped binaries were still not disassembled. The allocator did not matter here: `str.count` took 1.54 to 1.59 ns in all four Windows variants, as expected of a loop that only reads the string (the C code above).
+- **`s += p`: the allocator decides it.** With `PYTHONMALLOC=mimalloc` the same Windows default build took 46.90 ns per part at 1,000 parts and 48.89 ns at 10,000, 0.32 and 0.35 of its time with pymalloc (144.99 and 139.47 ns), and about the free-threaded build's time in the same pass (48.64 and 51.30 ns; the earlier Windows quiet pass printed 38–45 and 48–49 ns for that build). With `PYTHONMALLOC=malloc` it took 135.42 and 132.66 ns, 0.93 and 0.95 of the pymalloc time. That is what the source reading above predicts: pymalloc hands every block above 512 bytes to the C library's `realloc`, so for these strings pymalloc and `malloc` do almost the same work, while mimalloc's `realloc` keeps the block whenever the new size still fits. With mimalloc on both systems, Windows took 0.74 and 0.75 of the Linux time (46.90 against 63.54 ns, 48.89 against 65.52 ns); with the default allocators, 1.79 and 1.55 times. So on this laptop the Windows default build's slow `s += p` lies in the C library's `realloc`, not in the interpreter. Why the Windows C runtime's `realloc` is slower than the Linux image's C library's for a block that grows by 10 bytes per call was neither profiled nor read. In Linux, mimalloc cut `s += p` to 0.79 and 0.73 of the default allocator's time.
+- **`''.join` moved the other way.** On Windows `''.join` took 5.86 and 6.09 ns per part, 0.40 and 0.42 of the Linux time (14.63 and 14.40 ns), and neither another allocator nor the free-threaded build changed it by more than 10% (0.95 to 1.10 times the time of the same system's default build with its default allocator). So the ratio of `s += p` to `''.join` on Windows is about 4 times Linux's for two reasons at once. With the medians: 144.99 / 5.86 = 24.7 on Windows and 80.79 / 14.63 = 5.5 in Linux, 4.5 times apart, and 1.79 (the `s += p` gap) / 0.40 (the `''.join` gap) = 4.5. Why `''.join` is slower in the container was not looked at.
+- **Two `''.join` outliers on the Windows default build.** Run 1 at 1,000 parts printed 9.76 ns and run 3 at 10,000 parts 9.57 ns, against 5.62 to 6.09 ns in the other four runs of those two cases. That is why that build's per-run `s += p` / `''.join` ratios spread from 16.36 to 25.80 and from 14.80 to 22.90; the median of 3 leaves each outlier out.
+- **The `max()` loop moved with the allocator too.** With mimalloc and with `malloc`, the Windows default build's loop took 16.58 and 18.41 ns, 1.09 and 1.21 times its pymalloc time, and `max()` 0.99 and 1.08 times; the `malloc` runs of the loop spread from 16.69 to 19.01 ns. The pass does not explain it. One untested reading (analysis, ours): the list's 100,000 `int` objects are created through the chosen allocator, so they may lie differently in memory.
+
+What these times do not show:
+- **A general Windows or Linux result.** They come from one laptop, one 5-minute session and 3 runs per variant. Absolute values move between sessions: the default build's `s += p` at 1,000 parts took 111.6 to 122.9 ns per part in the Windows quiet pass of §4.6 ✅[^quiet-win] and 136.89 to 159.70 ns here. Compare the variants within this pass rather than its values with other passes, and do not carry the values over to other builds or CPUs.
+- **Native Linux.** The Linux side is a container in Docker Desktop's WSL 2 virtual machine on the same CPU, not Linux installed on the laptop. The loops cost about the same in both (1.02 and 1.07 times), which suggests that the virtual machine adds little to interpreted code here, but this pass cannot tell how much of a difference in memory-heavy C work, such as `''.join` and `realloc`, comes from the virtual machine.
+- **Which build difference moved `max()` and `str.count`.** The times show which form moved, not whether the compiler, the profile training, the dispatch, the frame pointers, the C library or the virtual machine moved it.
+- **A controlled CPU.** The clock frequency was not recorded, and the runs started at 13.3% to 15.0% Windows CPU use, against 4.6% to 15.0% in the quiet pass of §4.6 ✅[^quiet-win].
+- **The other cases.** `min()`, `sum()`, `any()`, `all()` and `s += p` with a second reference were not in this pass.
+
 ## 5. Reference & invariants
 
 Rules that hold across all catalogs, with the evidence behind them:
@@ -4394,28 +4938,32 @@ Rules that hold across all catalogs, with the evidence behind them:
 | "`''.join(generator)` saves time" | 1.23–1.26 times slower than a list comprehension | §4.6, `PY-P16` |
 | "`s += piece` in a loop is always quadratic" | Linear in CPython while the string has one reference, quadratic as soon as another reference exists; PEP 8 says not to rely on the shortcut, which other implementations lack | §4.6, `PY-P4` |
 | "`total_ordering` and `order=True` are free" | `>=` took 1.62–1.69 times as long through `total_ordering`, and comparisons through `order=True` 1.82–2.10 times | §4.3, `PY-C12` |
-| "A built-in is always faster than the loop it replaces" | True for `sum()` (about 6 times) and `str.count` (about 40 times); false for `max()` and `min()` on the default build on macOS and Linux (the loop took 0.83–0.84 of their time on the M2), but true on Windows (the loop took 1.69–1.79 times as long), and false for `any()` and `all()` over a generator expression everywhere (the loop took 0.46–0.53 on the M2, 0.54–0.59 on Windows) | §4.6, `PY-P6` |
+| "A built-in is always faster than the loop it replaces" | True for `sum()` (about 6 times) and `str.count` (about 40 times); false for `max()` and `min()` on the default build on macOS and Linux (the loop took 0.83–0.84 of their time on the M2), but true on Windows (the loop took 1.69–1.79 times as long), because the python.org build's `max()` took about half the Linux build's time per item on the same CPU while the loops cost the same ✅[^quiet-t159], and false for `any()` and `all()` over a generator expression everywhere (the loop took 0.46–0.53 on the M2, 0.54–0.59 on Windows) | §4.6, §4.14, `PY-P6` |
 | "Setting attributes in varying order breaks key sharing and costs memory" | No difference with three attributes in 3.15; reading `vars(o)` cost 64 bytes per instance | §4.7 |
 | "`ast.literal_eval` is the safe `eval` for untrusted input" | Its documentation says it is "not free from attack" (a small input can exhaust memory or the C stack) and that calling it on untrusted data is not recommended ✅[^ast] | §3.4 |
 | "Nested JSON is limited by `sys.getrecursionlimit()`" | The C stack decides, so the depth depends on the platform: on the macOS lab host, whose CPython links a 16 MiB main-thread stack ✅[^rerun], 100,000 levels parsed and 1,000,000 failed with a C-stack `RecursionError` ("Stack overflow (used 16352 kB)") ✅[^lab]; in the Linux container (8 MiB stack) 100,000 levels already failed ("used 8160 kB"), and about 47,400 was the deepest that parsed ✅[^rerun]. Cap the input size instead of relying on a depth | §4.8 |
 | "Dicts that hold only atomic keys and values are not tracked by the garbage collector" | True up to 3.13: 3.13.7 left `{}` and `{'a': 1}` untracked, while 3.14.5 and 3.15.2 tracked both ✅[^rerun]. The `gc` page still names such dicts as its example of skipped tracking, while its own example shows `gc.is_tracked({"a": 1})` returning `True` ✅[^gc] | §3.3 |
+| "`os.process_cpu_count()` counts the CPUs the process may use" | In Linux it follows the CPU affinity (4 in a container limited to 4 CPUs); on Windows in 3.15.2 it is `os.cpu_count()` and printed 12 under every affinity tried, so the default pools sized themselves for 12 CPUs ✅[^lab-affinity] ✅[^os-src] | §4.13 |
 | "With UTF-8 as the default, `encoding=` is pointless" | Still needed for code that runs before 3.15, and `-X warn_default_encoding` still flags calls without it | §4.9 |
 | "The typing guide says to use `TypeAlias`" | The guide's best-practices page still shows `TypeAlias`, while the `typing` module documentation deprecates it since 3.12 in favour of the `type` statement; on 3.12 and later follow the module documentation | `type-hints.md` |
 
 Limits of this lab:
 - One machine (arm64) with other work running: macOS for the lab, and a Linux container on the same machine for the 2026-12-02 re-run, which kept every ratio's direction ✅[^rerun]; the timings are ratios with their ranges, and x86-64 may shift them. The free-threaded build was measured single-threaded here; its multi-threaded behaviour is in `python/concurrency/`.
 - On x86-64, the specialization and memory probes ran on both builds in a Linux container on 2026-12-02 and matched the macOS output (§4.6, §4.7) ✅[^lab-ft-linux]. The timings ran later that day in a quiet pass on the same machine, pinned to 8 virtual CPUs (§2.2, §4.3, §4.6) ✅[^quiet-x86]: one x86-64 laptop, inside a Linux virtual machine on Windows, so they show which results hold on a second architecture, not how every x86-64 machine behaves.
-- Windows behaviour was first run only for the security probes of §4.8, on 2026-12-02, in CPython 3.15.2 (the python.org build) on an x86-64 laptop, after a first run of the shell and file-mode probe in CPython 3.12.7 ✅[^lab-windows]. Later that day the other behaviour probes and the memory probe ran natively on the same laptop, on both python.org builds, twice (§4.12) ✅[^lab-win-native]. Those runs found Windows differences in `PY-T1`, `PY-T4`, `PY-T5`, `PY-D8`, `PY-D10` and in child processes started with an empty environment; the Windows-only rows of the catalogs that no probe covers stay documentation only. Those behaviour runs shared the machine with other work, so the timings ran natively in a separate quiet pass on 2026-12-03 (§2.2, §4.3, §4.6) ✅[^quiet-win]: one laptop and one Windows build each, so they show which results hold on Windows, not how every Windows machine behaves.
+- Windows behaviour was first run only for the security probes of §4.8, on 2026-12-02, in CPython 3.15.2 (the python.org build) on an x86-64 laptop, after a first run of the shell and file-mode probe in CPython 3.12.7 ✅[^lab-windows]. Later that day the other behaviour probes and the memory probe ran natively on the same laptop, on both python.org builds, twice (§4.12) ✅[^lab-win-native]. Those runs found Windows differences in `PY-T1`, `PY-T4`, `PY-T5`, `PY-D8`, `PY-D10` and in child processes started with an empty environment; the Windows-only rows of the catalogs that no probe covers stay documentation only. Those behaviour runs shared the machine with other work, so the timings ran natively in a separate quiet pass on 2026-12-03 (§2.2, §4.3, §4.6) ✅[^quiet-win]: one laptop and one Windows build each, so they show which results hold on Windows, not how every Windows machine behaves. Why three Windows ratios differ (`max()` and `min()`, `s += p`, `str.count`) was read from the source and two compilers on 2026-12-03, without timing (§4.14) ✅[^lab-t159]: it explained the `str.count` and `s += p` differences in part and left `max()` open, until the absolute times of the Windows and Linux builds on the same CPU, and of the default build with `PYTHONMALLOC=mimalloc` and `malloc`, were measured. A quiet pass measured them that afternoon (§4.14) ✅[^quiet-t159]: the loops cost about the same in both builds, while the Windows build's `max()` took 0.53 of the Linux build's time per item and its `str.count` 5.48 times as long, and `PYTHONMALLOC=mimalloc` cut the Windows default build's `s += p` to 0.32–0.35 of its time, the free-threaded build's level. Three runs per variant on one laptop, with the Linux side in a virtual machine, show which form moved there, not how every Windows or Linux build behaves.
 - TLS was checked through the default context's settings, without a network handshake.
 
 ## Verification status
-- Verified: 140 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 236 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`, default build, and `python3.15t -I`, free-threaded build), Homebrew, macOS 26.1 arm64 (Apple M2, 8 logical CPUs), runs of 2026-12-01; every timed run logged its load, a 1-minute load average between 3.10 and 4.64 (`bench_perf_loadlog.txt`, `bench_builtins_loadlog.txt` and `timing_loadlog.txt`, embedded in §4.3 and §4.6); setup as in `python/python-lab-setup.md`; every script and output in §4. Rank 1 (primary measurement). Backs: Summary, §1–§6. [^lab]
-- Windows lab: CPython 3.15.2 (python.org build from the `python` NuGet package, Authenticode-signed by the Python Software Foundation; `python -I`), Windows 11 Pro 10.0.26300 x64 (ASUS ROG Strix G512LI, Intel Core i7-10750H, 31.8 GB of memory, on AC power, power plan "Performance", Smart App Control on), 2026-12-02; scripts `probe_security_windows.py`, `probe_security_win.py` (the changes to `probe_security.py`), `json_depth_win.py` and `tar_drive_win.py` with their outputs in §4.8. A first run of `probe_security_windows.py` in CPython 3.12.7 (python.org build, through pyenv-win) printed the same lines apart from the version line, and `tar_drive_win.py` also ran in 3.12.7. uv's unsigned `python3.15.exe` launcher was blocked by Smart App Control on that machine. Rank 1 (primary measurement). Backs: §4.8 (Windows runs), §6. [^lab-windows]
-- Native Windows lab: 2026-12-02, 23:33–23:55 local time, the same laptop (ASUS ROG Strix G512LI, Intel Core i7-10750H, 6 cores and 12 threads, 31.8 GB of memory, on AC power, power plan "Performance"), Windows 11 Pro 10.0.26300 x64, Smart App Control off (`VerifiedAndReputablePolicyState` = 0). CPython 3.15.2 default build from the python.org `python` NuGet package (`python -I`) and free-threaded build from the python.org `python-freethreaded` NuGet package 3.15.2 (`python3.15t.exe -I`; SHA-512 matched nuget.org's catalog, nuget.org repository signature verified with `dotnet nuget verify --all`, binaries Authenticode-signed by the Python Software Foundation). Two runs through `run_native.ps1` (§2.2) with the Windows copies shown there, plus `replace_open_win.py` and `empty_env_win.py` (§4.12); outputs compared line by line with the macOS outputs of §4. Other agents' work kept the Windows CPU use at 34.8% to 100% around the runs, so no timing is reported. uv's unsigned `python3.15.exe` launcher, blocked earlier the same day, started (uv's CPython 3.15.1). Results in §4.6, §4.7 and §4.12. Rank 1 (primary measurement). Backs: §2.2, §4.6, §4.7, §4.12, §6. [^lab-win-native]
-- Native quiet pass on Windows: 2026-12-03, 00:35:30–00:45:56 local time, the same laptop with nothing else running (AC power, power plan "Performance"), Windows 11 Pro 10.0.26300 x64; CPython 3.15.2 python.org default build (`python -I`) and free-threaded build (`python3.15t.exe -I`) of §4.12; runner `quiet_native.ps1` (§2.2) with CPU affinity `0xFF` (8 logical CPUs) inherited by each run and a wait for Windows CPU use below 15% before each start (4.6% to 15.0% at the starts as printed, 5.1% to 23.5% at the ends); `bench_perf.py` and `bench_builtins.py` 3 times per build, `bench_passwords.py`, `probe_classes.py` and `probe_testing.py` 3 times on the default build, and the timed thread probes of `python/concurrency/synchronization-deep-dive.md`; 57 runs, every one exit 0, 627 s in all; summaries in §4.3 and §4.6. Rank 1 (primary measurement). Backs: Summary, §2.2, §4.3, §4.6, §6. [^quiet-win]
+- Windows lab: CPython 3.15.2 (python.org build from the `python` NuGet package, Authenticode-signed by the Python Software Foundation; `python -I`), Windows 11 Pro 10.0.26300 x64 (ASUS ROG Strix G512LI, Intel Core i7-10750H, 31.8 GB of memory, on AC power, power plan "Performance", Smart App Control on), 2026-12-02; scripts `probe_security_windows.py`, `probe_security_win.py` (the changes to `probe_security.py`), `json_depth_win.py` and `tar_drive_win.py` with their outputs in §4.8. A first run of `probe_security_windows.py` in CPython 3.12.7 (python.org build, through pyenv-win) printed the same lines apart from the version line, and `tar_drive_win.py` also ran in 3.12.7. uv's unsigned `python3.15.exe` launcher was blocked by Smart App Control on that machine. The lab's program and output files were lost (they were not on the lab machine when its evidence was committed on 2026-12-03); the brief the lab ran from is [`research/windows-lab-2026-12/briefs/windows-lab-brief.md`](../../../research/windows-lab-2026-12/briefs/windows-lab-brief.md). Rank 1 (primary measurement). Backs: §4.8 (Windows runs), §6. [^lab-windows]
+- Native Windows lab: 2026-12-02, 23:33–23:55 local time, the same laptop (ASUS ROG Strix G512LI, Intel Core i7-10750H, 6 cores and 12 threads, 31.8 GB of memory, on AC power, power plan "Performance"), Windows 11 Pro 10.0.26300 x64, Smart App Control off (`VerifiedAndReputablePolicyState` = 0). CPython 3.15.2 default build from the python.org `python` NuGet package (`python -I`) and free-threaded build from the python.org `python-freethreaded` NuGet package 3.15.2 (`python3.15t.exe -I`; SHA-512 matched nuget.org's catalog, nuget.org repository signature verified with `dotnet nuget verify --all`, binaries Authenticode-signed by the Python Software Foundation). Two runs through `run_native.ps1` (§2.2) with the Windows copies shown there, plus `replace_open_win.py` and `empty_env_win.py` (§4.12); outputs compared line by line with the macOS outputs of §4. Other agents' work kept the Windows CPU use at 34.8% to 100% around the runs, so no timing is reported. uv's unsigned `python3.15.exe` launcher, blocked earlier the same day, started (uv's CPython 3.15.1). Results in §4.6, §4.7 and §4.12. Re-check on 2026-12-03 with the same default build: `python -I -c "import sys; a = set(sys.modules); import asyncio; print(len(set(sys.modules) - a))"` printed 116, and `python -I -X importtime -c "import asyncio"` printed 148 module lines after its header, among them `nt`, `_winapi`, `msvcrt`, `_overlapped`, `asyncio.windows_events` and `posix`, `pwd`, `grp`, `fcntl`. Programs and outputs: [`research/python/best-practices-lab/windows-lab-2026-12-02/`](../../../research/python/best-practices-lab/windows-lab-2026-12-02/README.md). Rank 1 (primary measurement). Backs: §2.2, §4.6, §4.7, §4.12, §6. [^lab-win-native]
+- Native quiet pass on Windows: 2026-12-03, 00:35:30–00:45:56 local time, the same laptop with nothing else running (AC power, power plan "Performance"), Windows 11 Pro 10.0.26300 x64; CPython 3.15.2 python.org default build (`python -I`) and free-threaded build (`python3.15t.exe -I`) of §4.12; runner `quiet_native.ps1` (§2.2) with CPU affinity `0xFF` (8 logical CPUs) inherited by each run and a wait for Windows CPU use below 15% before each start (4.6% to 15.0% at the starts as printed, 5.1% to 23.5% at the ends); `bench_perf.py` and `bench_builtins.py` 3 times per build, `bench_passwords.py`, `probe_classes.py` and `probe_testing.py` 3 times on the default build, and the timed thread probes of `python/concurrency/synchronization-deep-dive.md`; 57 runs, every one exit 0, 627 s in all; summaries in §4.3 and §4.6. Programs and outputs: [`research/python/best-practices-lab/windows-lab-2026-12-02/`](../../../research/python/best-practices-lab/windows-lab-2026-12-02/README.md). Rank 1 (primary measurement). Backs: Summary, §2.2, §4.3, §4.6, §4.14 (absolute times of the runs' `RESULT` lines, in seconds per call: default build `max()` 0.000842100 to 0.000875050 and its loop 0.001470460 to 0.001523420; `str.count` 0.000145530 to 0.000153320 on both builds; `s += p` at 1,000 parts 0.000111633 to 0.000122867 on the default build and 0.000037667 to 0.000045000 free-threaded, at 10,000 parts 0.001320633 to 0.001381267 and 0.000477967 to 0.000494367), §6. [^quiet-win]
+- Affinity probe: 2026-12-03, 08:32 local time, the same laptop (Intel Core i7-10750H, 12 logical CPUs), Windows 11 Pro 10.0.26300 x64 native, Smart App Control off; both python.org builds of §4.12 (`3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]` and its free-threading build); `affinity_probe.py` through `run_affinity.ps1` (PowerShell 7), five cases per build, script and output in §4.13; and the `python:3.15.2-slim` linux/amd64 image of the digest below in a container `r1203-w1-python-affinity` with `--network none --cpuset-cpus=0-3` (Docker Desktop, WSL 2 virtual machine with 12 virtual CPUs). Not a timing. Programs and outputs: [`research/python/best-practices-lab/t159-quiet-2026-12-03/windows-lab-w1-python/`](../../../research/python/best-practices-lab/t159-quiet-2026-12-03/windows-lab-w1-python/README.md). Rank 1 (primary measurement). Backs: §2.2, §4.13, §6. [^lab-affinity]
+- Source and build follow-up for §4.14: 2026-12-03, no timing. `t159_dis.py` with both python.org builds natively on Windows 11 x64 (Smart App Control off); `python -I -c "import sys; print(sys.getsizeof('x'*471), sys.getsizeof('x'*472), len(f'{0:09d};'))"` printed `512 513 10` on the default build, whose `sysconfig.get_config_vars()` held 34 variables, none of them about tail calls, computed gotos or PGO; `sysconfig` and `pyconfig.h` read inside the `python:3.15.2-slim` linux/amd64 image of the digest below (containers `r1203-w1-python-sysconfig` and `r1203-w1-python-pyconfig`, `--network none`): `3.15.2 (main, Nov 24 2026, 04:57:38) [GCC 14.2.0] | x86_64`, `CONFIG_ARGS` with `--enable-optimizations` and `--with-lto`, `PY_CORE_CFLAGS` with `-fno-omit-frame-pointer -mno-omit-leaf-frame-pointer`, `-O3`, `-flto` and `-fprofile-use -fprofile-correction`, `#define HAVE_COMPUTED_GOTOS 1`, `/* #undef USE_COMPUTED_GOTOS */`, `/* #undef _Py_TAIL_CALL_INTERP */`; `count_char.c` (the two `str.count` loops of `Objects/stringlib/fastsearch.h`, copied verbatim) compiled with MSVC 19.52.37029 for x64 (Visual Studio Build Tools 2026) at `/O2 /Qvec-report:2`, and with GCC `(Debian 14.2.0-19) 14.2.0`, installed with `apt-get` from Debian's repository into a throwaway container `r1203-w1-python-gcc` of the same image, at `-O3` and `-O2` with `-fopt-info-vec-optimized`. Commands and outputs in §4.14; every container was removed. Programs and outputs: [`research/python/best-practices-lab/t159-quiet-2026-12-03/windows-lab-w1-python/`](../../../research/python/best-practices-lab/t159-quiet-2026-12-03/windows-lab-w1-python/README.md). Rank 1 (primary measurement). Backs: §4.14, §6. [^lab-t159]
+- T-159 quiet pass: 2026-12-03, 13:26:44–13:31:11 local time (UTC+7), the same laptop (Intel Core i7-10750H, 6 cores and 12 threads, 31.8 GB of memory, on AC power), Windows 11 Pro 10.0.26300 x64, with no other lab work running on the machine. `pwsh -NoProfile -File run_t159_quiet.ps1` (PowerShell 7) ran `t159_quiet.py` 3 times in each of six variants, interleaved within each run, each run its own process: Windows 11 x64 native (Smart App Control off) with the python.org default build (`3.15.2 (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:27:03) [MSC v.1951 64 bit (AMD64)]`) under `-I`, under `-P -s` with `PYTHONMALLOC=mimalloc` and under `-P -s` with `PYTHONMALLOC=malloc`, and the python.org free-threaded build (`3.15.2 free-threading build (tags/v3.15.2:5e58eaa, Oct 25 2026, 17:19:11) [MSC v.1951 64 bit (AMD64)]`) under `-I`, all with CPU affinity `0xFF` (8 logical CPUs) inherited from the runner; and the `python:3.15.2-slim` linux/amd64 image of the digest below (`3.15.2 (main, Nov 24 2026, 04:57:38) [GCC 14.2.0]`) under `-I` and under `-P -s` with `PYTHONMALLOC=mimalloc`, one container `r1203-quiet-t159` per run with `--rm --network none --cpuset-cpus=0-7`, in Docker Desktop 29.9.2's WSL 2 virtual machine (12 virtual CPUs). Each run started when the Windows CPU use (2 s average) was below 15%: 13.3% to 15.0% at the starts as printed, 13.9% to 28.1% at the ends, none marked `BUSY`, 3.7 to 5.2 s per run; each of the 18 outputs holds all 8 `RESULT` lines. Medians, ranges and ratios by `summarize_t159.py`, which times nothing. The script, runner, summarizer, the 18 outputs, the load log and the summary are in [`research/python/best-practices-lab/t159-quiet-2026-12-03/`](../../../research/python/best-practices-lab/t159-quiet-2026-12-03/README.md), and all but the 18 outputs are also printed in §4.14. Rank 1 (primary measurement). Backs: Summary, §4.6, §4.14, §6. [^quiet-t159]
 - Free-threaded lab on Linux x86-64: image `pylab-ft:3.15.2`, the linux/amd64 variant of the `python:3.15.2-slim` index digest below (Debian 13.8) plus `python3.15t` built from the 3.15.2 source tarball (SHA-256 checked) as §2.2 shows; Docker Desktop 29.9.2 on Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H, 6 cores and 12 threads, 12 CPUs in the container), `--network none`, `-I`, 2026-12-02, two runs; the results of `probe_specialize.py` and `probe_memory.py` on the image's `python3` and on `python3.15t` are in §4.6 and §4.7. Other agents' work ran on the machine at the same time (1-minute load average 1.96 to 7.04 inside the engine's virtual machine), so no timing is reported. The build left out only the optional modules `_dbm` and `_tkinter`. Docker Hub's `python` tag list, read through its API on 2026-12-02, had no free-threaded 3.15.2 tag. Rank 1 (primary measurement). Backs: §2.2, §4.6, §4.7, §6. [^lab-ft-linux]
 - Quiet pass on x86-64: 2026-12-02, 18:09–18:18 local time, the same laptop with nothing else running (AC power, power plan "Performance"); `bench_perf.py` and `bench_builtins.py` 3 times per build, `bench_passwords.py`, `probe_classes.py` and `probe_testing.py` 3 times on the default build, and the timed thread probes of `python/concurrency/synchronization-deep-dive.md` 3 times per build; the default build in the `python:3.15.2-slim` linux/amd64 image of the digest below, the free-threaded build in `pylab-ft:3.15.2`, one container per run, `--network none`, `--cpuset-cpus=0-7` (8 of the WSL 2 virtual machine's 12 virtual CPUs), `-I`; before and after each run, the virtual machine's 1-minute load average was 0.05 to 0.87 and the Windows CPU use 4.9% to 19.4%; runner, summaries and load logs in §2.2, §4.3 and §4.6. Every run exited with 0. Rank 1 (primary measurement). Backs: §2.2, §4.3, §4.6, §6. [^quiet-x86]
 - Lab container: `python:3.15.2-slim` (index digest `sha256:63bb298d2b7b88f176f51b5189f54ce6535c997682ea70885d2132f5d473a8a5`, CPython 3.15.2, Expat 2.9.0), run with `--network none` on 2026-12-01; scripts and outputs in §4.8 and §4.10. Rank 1 (primary measurement). Backs: §2.2, §4.8, §4.10. [^lab-container]
@@ -4435,7 +4983,7 @@ Limits of this lab:
 - [Glossary](https://docs.python.org/3/glossary.html) — Python Software Foundation, living. Rank 1. Backs: §1 (EAFP, LBYL). [^glossary]
 - [typing — Support for type hints](https://docs.python.org/3/library/typing.html) — Python Software Foundation, living. Rank 1. Backs: §1, §5. [^typing]
 - [PEP 659 – Specializing Adaptive Interpreter](https://peps.python.org/pep-0659/) — Mark Shannon, 2021. Rank 1. Backs: §1, §3.1. [^pep659]
-- [Python/bytecodes.c at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Python/bytecodes.c) — CPython source, 2026. Rank 1. Backs: §3.1, §6 (`CALL_LIST_APPEND` calls `_PyList_AppendTakeRef` on the list; `_CALL_BUILTIN_O`, commented "Builtin METH_O functions", calls the C function through its pointer; both are members of the `CALL` family). [^bytecodes]
+- [Python/bytecodes.c at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Python/bytecodes.c) — CPython source, 2026. Rank 1. Backs: §3.1, §6 (`CALL_LIST_APPEND` calls `_PyList_AppendTakeRef` on the list; `_CALL_BUILTIN_O`, commented "Builtin METH_O functions", calls the C function through its pointer; both are members of the `CALL` family), §4.14 (`_COMPARE_OP_INT` compares the values of two compact integers inline; `_BINARY_OP_INPLACE_ADD_UNICODE` drops the local's reference, then calls `PyUnicode_Append`; read on 2026-12-03 in the 3.15.2 source tarball). [^bytecodes]
 - [CPython source: Lib/opcode.py at v3.11.0](https://github.com/python/cpython/blob/v3.11.0/Lib/opcode.py) — CPython core developers, 2022. Rank 1. Backs: Summary (`PRECALL_NO_KW_LIST_APPEND` among 3.11's specialized instructions). [^opcode311]
 - [What’s New In Python 3.11](https://docs.python.org/3/whatsnew/3.11.html) — Python Software Foundation, 2022. Rank 1. Backs: §1, §3.1, §5 (zero-cost exceptions). [^whatsnew311]
 - [What’s New In Python 3.12](https://docs.python.org/3/whatsnew/3.12.html) — Python Software Foundation, 2023. Rank 1. Backs: §3.1 (Neumaier summation in `sum()`). [^whatsnew312]
@@ -4465,13 +5013,30 @@ Limits of this lab:
 - [pickle — Python object serialization](https://docs.python.org/3/library/pickle.html) — Python Software Foundation, living. Rank 1. Backs: §3.4, §5. [^pickle]
 - [ast — Abstract syntax trees](https://docs.python.org/3/library/ast.html) — Python Software Foundation, living. Rank 1. Backs: §3.4, §5, §6 (`literal_eval`). [^ast]
 - [subprocess — Subprocess management](https://docs.python.org/3/library/subprocess.html) — Python Software Foundation, living. Rank 1. Backs: §3.4; §4.12 (on Windows, `env` must include a valid `%SystemRoot%` to run a side-by-side assembly). [^subprocess]
-- [os — Miscellaneous operating system interfaces](https://docs.python.org/3/library/os.html) — Python Software Foundation, living. Rank 1. Backs: §2.2 (`os.getloadavg()`: "Availability: Unix."), §4.12 (`os.replace` replaces an existing file "silently if the user has permission"; removing a file in use on Windows raises an exception). [^os]
-- [CPython source: Modules/posixmodule.c at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Modules/posixmodule.c) — CPython core developers, 2026. Rank 1. Backs: §4.12 (`internal_rename` calls `MoveFileExW` on Windows, with `MOVEFILE_REPLACE_EXISTING` for `os.replace`; read on 2026-12-02). [^posixmodule]
+- [os — Miscellaneous operating system interfaces](https://docs.python.org/3/library/os.html) — Python Software Foundation, living. Rank 1. Backs: §2.2 (`os.getloadavg()`: "Availability: Unix."), §4.12 (`os.replace` replaces an existing file "silently if the user has permission"; removing a file in use on Windows raises an exception), §4.13 (`process_cpu_count()` "can be less than" `cpu_count()` "depending on the CPU affinity"; `-X cpu_count` and `PYTHON_CPU_COUNT` override both; the scheduler interface is "only available on some Unix platforms"). [^os]
+- [CPython source: Modules/posixmodule.c at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Modules/posixmodule.c) — CPython core developers, 2026. Rank 1. Backs: §4.12 (`internal_rename` calls `MoveFileExW` on Windows, with `MOVEFILE_REPLACE_EXISTING` for `os.replace`; read on 2026-12-02), §4.13 (`os_cpu_count_impl` returns the `-X cpu_count` value if one is set, and on Windows desktop builds otherwise `GetActiveProcessorCount(ALL_PROCESSOR_GROUPS)`; read on 2026-12-03 in the 3.15.2 source tarball). [^posixmodule]
+- [CPython source: Lib/os.py at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Lib/os.py) — CPython core developers, 2026. Rank 1. Backs: §4.13, §6 (`process_cpu_count` is `len(sched_getaffinity(0))` only where `sched_getaffinity` exists and `sys._get_cpu_count_config() < 0`, otherwise an alias of `cpu_count`; read on 2026-12-03 in the 3.15.2 source tarball). [^os-src]
+- [concurrent.futures — Launching parallel tasks](https://docs.python.org/3/library/concurrent.futures.html) — Python Software Foundation, living. Rank 1. Backs: §4.13 (`ThreadPoolExecutor` defaults to `min(32, (os.process_cpu_count() or 1) + 4)` workers, `ProcessPoolExecutor` to `os.process_cpu_count()`). [^futures]
+- [multiprocessing — Process-based parallelism](https://docs.python.org/3/library/multiprocessing.html) — Python Software Foundation, living. Rank 1. Backs: §4.13 (`Pool` uses `os.process_cpu_count()` processes when `processes` is `None`). [^multiprocessing]
+- [CPython source: Python/bltinmodule.c at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Python/bltinmodule.c) — CPython core developers, 2026. Rank 1. Backs: §4.14 (`min_max`: `PyIter_Next`, `PyObject_RichCompareBool` and reference counting per item; read on 2026-12-03 in the 3.15.2 source tarball). [^bltinmodule]
+- [CPython source: Objects/object.c at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Objects/object.c) — CPython core developers, 2026. Rank 1. Backs: §4.14 (`PyObject_RichCompareBool` calls `PyObject_RichCompare`, which wraps `do_richcompare` in a recursion check; read on 2026-12-03 in the 3.15.2 source tarball). [^object-c]
+- [CPython source: Python/specialize.c at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Python/specialize.c) — CPython core developers, 2026. Rank 1. Backs: §4.14 (`BINARY_OP_INPLACE_ADD_UNICODE` is chosen when the next instruction is a `STORE_FAST` into the local holding the left operand; read on 2026-12-03 in the 3.15.2 source tarball). [^specialize]
+- [CPython source: Objects/unicodeobject.c at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Objects/unicodeobject.c) — CPython core developers, 2026. Rank 1. Backs: §4.14 (`PyUnicode_Append`, `_PyUnicode_IsModifiable`, `unicode_resize` and `_PyUnicode_ResizeCompact`, which calls `PyObject_Realloc` with the exact new size; read on 2026-12-03 in the 3.15.2 source tarball). [^unicodeobject]
+- [CPython source: Objects/obmalloc.c at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Objects/obmalloc.c) — CPython core developers, 2026. Rank 1. Backs: §4.14 (`_PyMem_RawRealloc` calls `realloc`; `pymalloc_realloc` leaves blocks it does not manage to the C allocator; the free-threaded build uses mimalloc for the mem and obj domains, and its `_PyObject_MiRealloc` returns the same block when `nbytes <= mi_usable_size(ptr)` and `nbytes >= size / 2`; read on 2026-12-03 in the 3.15.2 source tarball. That test sits under `#ifdef Py_GIL_DISABLED`, and the `#else` branch, compiled into the default build, returns `mi_realloc(ptr, nbytes)`; the allocator `PYMEM_ALLOCATOR_MIMALLOC`, which `PYTHONMALLOC=mimalloc` selects, sets the object domain to `MIMALLOC_OBJALLOC`, whose `realloc` is `_PyObject_MiRealloc`; read on 2026-12-03 in the same tarball). [^obmalloc]
+- [CPython source: Objects/mimalloc/alloc.c at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Objects/mimalloc/alloc.c) — CPython core developers (mimalloc, vendored), 2026. Rank 1. Backs: §4.14 (`mi_realloc` calls `mi_heap_realloc`, which calls `_mi_heap_realloc_zero`; that returns `p` itself when `newsize <= size && newsize >= (size / 2) && newsize > 0`, commented "reallocation still fits and not more than 50% waste", and otherwise allocates a new block, copies and frees the old one; read on 2026-12-03 in the 3.15.2 source tarball). [^mi-alloc]
+- [Memory Management](https://docs.python.org/3/c-api/memory.html) — Python Software Foundation, living. Rank 1. Backs: §4.14 (default allocators per build; pymalloc handles objects of up to 512 bytes and falls back to `PyMem_RawMalloc` and `PyMem_RawRealloc` above that). [^c-api-memory]
+- [CPython source: Objects/stringlib/fastsearch.h at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Objects/stringlib/fastsearch.h) — CPython core developers, 2026. Rank 1. Backs: §4.14 (`count_char_no_maxcount` and its comment; `FASTSEARCH` calls it for a one-character count with `maxcount == PY_SSIZE_T_MAX`; read on 2026-12-03 in the 3.15.2 source tarball). [^fastsearch]
+- [CPython source: Python/ceval_macros.h at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Python/ceval_macros.h) — CPython core developers, 2026. Rank 1. Backs: §4.14 (`USE_COMPUTED_GOTOS` defaults to 1 where `HAVE_COMPUTED_GOTOS` is defined; the tail-calling interpreter needs `_MSC_VER` 1950 or later and uses `[[msvc::musttail]]` with MSVC; read on 2026-12-03 in the 3.15.2 source tarball). [^ceval-macros]
+- [CPython source: PCbuild/pyproject.props at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/PCbuild/pyproject.props) — CPython core developers, 2026. Rank 1. Backs: §4.14 (`<Optimization>MaxSpeed</Optimization>`, `<WholeProgramOptimization>true</WholeProgramOptimization>`, `UseLinkTimeCodeGeneration` outside debug builds, `/GENPROFILE` and `/USEPROFILE`; read on 2026-12-03 in the 3.15.2 source tarball). [^pyproject-props]
+- [CPython source: PCbuild/build.bat at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/PCbuild/build.bat) — CPython core developers, 2026. Rank 1. Backs: §4.14 (`--tail-call-interp` sets `UseTailCallInterp`, passed to MSBuild as `/p:UseTailCallInterp`; read on 2026-12-03 in the 3.15.2 source tarball). [^build-bat]
+- [CPython source: Tools/msi/buildrelease.bat at v3.15.2](https://github.com/python/cpython/blob/v3.15.2/Tools/msi/buildrelease.bat) — CPython core developers, 2026. Rank 1. Backs: §4.14 (`set PGO=-m test -q --pgo`, passed to `build.bat` as `--pgo-job`; no tail-call option; read on 2026-12-03 in the 3.15.2 source tarball). [^buildrelease]
+- [What’s New In Python 3.15](https://docs.python.org/3/whatsnew/3.15.html) — Python Software Foundation, 2026. Rank 1. Backs: §4.14 (64-bit builds with Visual Studio 2026 (MSVC 18) may use the tail-calling interpreter, which the official 64-bit Windows binaries on python.org use; PEP 831 frame pointers by default; read on 2026-12-03 in the 3.15.2 source tarball's `Doc/whatsnew/3.15.rst`). [^whatsnew315]
+- [Vectorizer and parallelizer messages](https://learn.microsoft.com/en-us/cpp/error-messages/tool-errors/vectorizer-and-parallelizer-messages) — Microsoft, living. Rank 1. Backs: §4.14 (reason codes 1100 and 506 of `C5002`). [^msvc-vec]
 - [locale — Internationalization services](https://docs.python.org/3/library/locale.html) — Python Software Foundation, living. Rank 1. Backs: §4.12 (`getencoding()` returns the ANSI code page on Windows). [^locale]
 - [Built-in Functions: open()](https://docs.python.org/3/library/functions.html#open) — Python Software Foundation, living. Rank 1. Backs: §4.12 (with `newline=None`, written `\n` characters become `os.linesep`). [^open-func]
 - [Using Python on Windows](https://docs.python.org/3/using/windows.html) — Python Software Foundation, living. Rank 1. Backs: §2.2 (the `python-freethreaded` NuGet package holds `python3.15t.exe` and `python.exe`, both free-threaded). [^using-windows]
 - [shlex — Simple lexical analysis](https://docs.python.org/3/library/shlex.html) — Python Software Foundation, living. Rank 1. Backs: §3.4. [^shlex]
-- [1. Command line and environment](https://docs.python.org/3/using/cmdline.html) — Python Software Foundation, living. Rank 1. Backs: §3.5, §5. [^cmdline]
+- [1. Command line and environment](https://docs.python.org/3/using/cmdline.html) — Python Software Foundation, living. Rank 1. Backs: §3.5, §5, §4.14 (`PYTHONMALLOC` accepts `malloc`, `pymalloc` and `mimalloc`; `-I` implies `-E`, which ignores every `PYTHON*` variable; read on 2026-12-03 in the 3.15.2 source tarball's `Doc/using/cmdline.rst`, where `-I` "also implies `-E`, `-P` and `-s`", `malloc` uses the C `malloc` "for all domains" (raw, mem and object), and `mimalloc` uses mimalloc for the mem and object domains and `malloc` for the raw domain). [^cmdline]
 - [warnings — Warning control](https://docs.python.org/3/library/warnings.html) — Python Software Foundation, living. Rank 1. Backs: §3.6. [^warnings]
 - [PEP 565 – Show DeprecationWarning in __main__](https://peps.python.org/pep-0565/) — Alyssa Coghlan, 2017. Rank 1. Backs: §3.6. [^pep565]
 - [Python Development Mode](https://docs.python.org/3/library/devmode.html) — Python Software Foundation, living. Rank 1. Backs: §3.6, §5. [^devmode]

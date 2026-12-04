@@ -1,0 +1,33 @@
+## host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack); image golang:1.27.4 (golang@sha256:205c7636d74e0ffbe3d007162df7d74f859f5a8c8322dfb9f907977686c126cf)
+## date: 2026-12-01T00:31:50Z  load: 19.55 15.25 10.49
+## mode: offline
+$ go version
+go version go1.27.4 linux/arm64
+[exit 0]
+$ cat go.mod
+module lab
+
+go 1.27.4
+[exit 0]
+$ go run .
+deadline: fetch price: Get "http://127.0.0.1:39125": context deadline exceeded
+  wrapped type under our message: *url.Error
+  err == context.DeadlineExceeded: false
+  errors.Is(err, context.DeadlineExceeded): true
+  classify: timed out: a timeout metric, maybe a retry
+cancel: fetch price: Get "http://127.0.0.1:39125": context canceled
+  err == context.Canceled: false
+  errors.Is(err, context.Canceled): true
+  classify: canceled by the caller: not a failure
+Client.Timeout: Get "http://127.0.0.1:39125": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+  errors.Is(err, context.DeadlineExceeded): true
+  errors.As(err, &te) && te.Timeout(): true
+  classify: timed out: a timeout metric, maybe a retry
+refused: fetch price: Get "http://127.0.0.1:1": dial tcp 127.0.0.1:1: connect: connection refused
+  classify: failure: log it and alert
+os.IsNotExist(unwrapped): true
+os.IsNotExist(wrapped): false   errors.Is(wrapped, fs.ErrNotExist): true
+[exit 0]
+$ go vet ./...
+[exit 0]
+## docker exit: 0

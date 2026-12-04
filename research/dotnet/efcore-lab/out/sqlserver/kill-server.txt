@@ -1,0 +1,80 @@
+1. [setup] database migr_kill_server dropped and created empty; apply Initial only:
+   [setup] Migrate("Initial") returned
+   [setup] __EFMigrationsHistory: 
+       20261203054700_Initial | 10.0.15
+   [setup] Blogs columns: 
+       Id int
+       Name nvarchar
+2. start app1 with a server-side pause: AddRating runs WAITFOR DELAY '00:00:25' after its ALTER TABLE
+3. app1 is inside AddRating's transaction; start app2 and app3
+4. after a fixed 3 s pause:
+[check] sessions (program_name | session status | request status:wait_type | application lock: mode, status, resource | open transactions | client batch): 
+    app1 | running | suspended:WAITFOR | X, GRANT, 0:[__EFMigrationsLock]:(3c77f64f) | 1 | WAITFOR DELAY '00:00:25'; 
+    app2 | running | suspended:LCK_M_X | X, WAIT, 0:[__EFMigrationsLock]:(3c77f64f) | 0 | DECLARE @result int; EXEC @result = sp_getapplock @Resource = '__EFMigrationsLock', @LockOwner = 'Se
+    app3 | running | suspended:LCK_M_X | X, WAIT, 0:[__EFMigrationsLock]:(3c77f64f) | 0 | DECLARE @result int; EXEC @result = sp_getapplock @Resource = '__EFMigrationsLock', @LockOwner = 'Se
+5. kill app1: taskkill /F /PID <app1's process id>
+   SUCCESS: The process with PID <pid> has been terminated.
+6. after a fixed 3 s pause:
+[check] sessions (program_name | session status | request status:wait_type | application lock: mode, status, resource | open transactions | client batch): (none)
+   app2: exited
+   app3: exited
+7. wait until no session of app1 remains (one check a second)
+[check] sessions (program_name | session status | request status:wait_type | application lock: mode, status, resource | open transactions | client batch): (none)
+   app2 exit code = 0
+   app3 exit code = 0
+   app1 exit code = 1 (killed)
+8. what each instance printed
+   ======== app1
+   [app1] process id 10424: calling Database.Migrate()
+   dbug: RelationalEventId.MigrateUsingConnection[20400] 
+         Migrating using database 'migr_kill_server' on server '127.0.0.1,14331'.
+   info: RelationalEventId.AcquiringMigrationLock[20411] 
+         Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+   info: RelationalEventId.MigrationApplying[20402] 
+         Applying migration '20261203054705_AddRating'.
+   ======== app2
+   [app2] process id 24316: calling Database.Migrate()
+   dbug: RelationalEventId.MigrateUsingConnection[20400] 
+         Migrating using database 'migr_kill_server' on server '127.0.0.1,14331'.
+   info: RelationalEventId.AcquiringMigrationLock[20411] 
+         Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+   info: RelationalEventId.MigrationApplying[20402] 
+         Applying migration '20261203054705_AddRating'.
+   [app2] Migrate() returned
+   [app2] __EFMigrationsHistory: 
+       20261203054700_Initial | 10.0.15
+       20261203054705_AddRating | 10.0.15
+   [app2] Blogs columns: 
+       Id int
+       Name nvarchar
+       Rating int
+   ======== app3
+   [app3] process id 23076: calling Database.Migrate()
+   dbug: RelationalEventId.MigrateUsingConnection[20400] 
+         Migrating using database 'migr_kill_server' on server '127.0.0.1,14331'.
+   info: RelationalEventId.AcquiringMigrationLock[20411] 
+         Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+   info: RelationalEventId.MigrationsNotApplied[20405] 
+         No migrations were applied. The database is already up to date.
+   [app3] Migrate() returned
+   [app3] __EFMigrationsHistory: 
+       20261203054700_Initial | 10.0.15
+       20261203054705_AddRating | 10.0.15
+   [app3] Blogs columns: 
+       Id int
+       Name nvarchar
+       Rating int
+9. server log lines written during this run, timestamps removed
+   spid58      [DBMgr::FindFreeDatabaseID] Next available DbId EX locked: 14
+   spid58      [14]. Feature Status: PVS: 0. CTR: 0. ConcurrentPFSUpdate: 1. ConcurrentGAMUpdate: 1. ConcurrentSGAMUpdate: 1, CleanupUnderUserTransaction: 0. TranLevelPVS: 0. NestIdBasedHP: 0. m_nestIdBasedHPOnTempDB: 0
+   spid58      Starting up database 'migr_kill_server'.
+   spid58      Parallel redo is started for database 'migr_kill_server' with worker pool size [6].
+   spid58      Parallel redo is shutdown for database 'migr_kill_server' with worker pool size [6].
+10. state
+[check] __EFMigrationsHistory: 
+    20261203054700_Initial | 10.0.15
+    20261203054705_AddRating | 10.0.15
+[check] Blogs columns: 
+    Id int
+    Name nvarchar
+    Rating int

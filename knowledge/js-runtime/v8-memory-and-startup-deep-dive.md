@@ -2,16 +2,16 @@
 schema: deep-dive/v1
 topic: js-runtime
 status: verified
-applies-to: ["Node.js 24.22.1 with V8 13.6.233.17-node.58, pointer compression off, image node:24.22.1-alpine, linux arm64 Docker VM with 8 CPUs and 8 GiB of memory on an Apple M2, no container memory limit", "Node.js documentation for v24.22.3; ECMAScript 2027 draft; V8 source at tag 13.6.233.17", "lab runs of 2026-11-26", "matrix re-run of 2026-11-27: macOS 26.1 arm64 with Node.js 24.22.1, 22.23.4 (V8 12.4) and 25.7.0 (V8 14.1), linux x64 emulated with Node.js 24.22.1, Electron 43.7.7 as Node (V8 15.0, pointer compression on), and an emulated linux x64 Node.js 24.22.3 build with pointer compression (V8 13.6)", "narrowing runs of 2026-11-27: Deno 2.9.8 (V8 15.0, linux arm64, pointer compression off) and Electron 38.8.6 as Node (V8 14.0, pointer compression on); Google Chrome 158.0.8127.89 (V8 15.8, macOS arm64, headless, pointer compression on)", "third run of the timing scripts (2026-11-28, evening, quiet machine)", "run of 2026-12-02: Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H, 31.8 GB) with Node.js 22.23.4, 24.22.1 and 25.7.0; Linux x64 in WSL 2 with Node.js 24.22.1, 24.22.3 and 24.22.3 with pointer compression (two timing scripts)"]
-last-updated: 2026-12-02
-last-verified: 2026-12-02
+applies-to: ["Node.js 24.22.1 with V8 13.6.233.17-node.58, pointer compression off, image node:24.22.1-alpine, linux arm64 Docker VM with 8 CPUs and 8 GiB of memory on an Apple M2, no container memory limit", "Node.js documentation for v24.22.3; ECMAScript 2027 draft; V8 source at tag 13.6.233.17", "lab runs of 2026-11-26", "matrix re-run of 2026-11-27: macOS 26.1 arm64 with Node.js 24.22.1, 22.23.4 (V8 12.4) and 25.7.0 (V8 14.1), linux x64 emulated with Node.js 24.22.1, Electron 43.7.7 as Node (V8 15.0, pointer compression on), and an emulated linux x64 Node.js 24.22.3 build with pointer compression (V8 13.6)", "narrowing runs of 2026-11-27: Deno 2.9.8 (V8 15.0, linux arm64, pointer compression off) and Electron 38.8.6 as Node (V8 14.0, pointer compression on); Google Chrome 158.0.8127.89 (V8 15.8, macOS arm64, headless, pointer compression on)", "third run of the timing scripts (2026-11-28, evening, quiet machine)", "run of 2026-12-02: Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H, 31.8 GB) with Node.js 22.23.4, 24.22.1 and 25.7.0; Linux x64 in WSL 2 with Node.js 24.22.1, 24.22.3 and 24.22.3 with pointer compression (two timing scripts)", "run of 2026-12-03 (E7w): Electron 45.6.0 from npm (not Authenticode-signed; Node.js 24.23.0 API, V8 15.6.75.63) as Node on Windows 11 x64 native, Smart App Control off: the scripts that print no timing, and later that day the timing scripts and `pretenure-count.mjs` three times each"]
+last-updated: 2026-12-03
+last-verified: 2026-12-03
 synthesized-into:
-  - { path: javascript/best-practices/browser-rendering-and-interaction.md, on: 2026-11-29 }
-  - { path: javascript/best-practices/measuring-performance.md, on: 2026-11-29 }
-  - { path: javascript/best-practices/memory-and-garbage-collection.md, on: 2026-11-29 }
-  - { path: javascript/best-practices/nodejs-heap-limits-and-containers.md, on: 2026-11-29 }
-  - { path: javascript/best-practices/nodejs-startup.md, on: 2026-11-29 }
-  - { path: javascript/best-practices/numbers-and-arrays.md, on: 2026-11-29 }
+  - { path: javascript/best-practices/browser-rendering-and-interaction.md, on: 2026-12-03 }
+  - { path: javascript/best-practices/measuring-performance.md, on: 2026-12-03 }
+  - { path: javascript/best-practices/memory-and-garbage-collection.md, on: 2026-12-03 }
+  - { path: javascript/best-practices/nodejs-heap-limits-and-containers.md, on: 2026-12-03 }
+  - { path: javascript/best-practices/nodejs-startup.md, on: 2026-12-03 }
+  - { path: javascript/best-practices/numbers-and-arrays.md, on: 2026-12-03 }
 tags: [v8, nodejs, garbage-collection, scavenger, mark-compact, orinoco, heap, memory-leak, closures, weakref, finalizationregistry, weakmap, external-memory, startup, lazy-parsing, code-cache, startup-snapshot, compile-cache]
 ranked-sources: true
 ---
@@ -456,7 +456,7 @@ The explicit compile hint `//# allFunctionsCalledOnLoad` as the first line, whic
 // Runs a tiny script under three flag sets and prints, per function, the parse and compile
 // events V8 logs with --log-function-events.
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { writeFileSync, readFileSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; const tmp = (name) => join(tmpdir(), name);
 console.log(`node ${process.version}, V8 ${process.versions.v8}, ${process.arch}`);
 const lines = [
   'function plain() { return 1; }',
@@ -464,19 +464,19 @@ const lines = [
   'function neverCalled() { return 3; }',
   'plain(); wrapped();',
 ];
-writeFileSync('/tmp/target.js', lines.join('\n'));
+writeFileSync(tmp('target.js'), lines.join('\n'));
 // The same file with the explicit compile hint magic comment as its first line.
-writeFileSync('/tmp/hinted.js', ['//# allFunctionsCalledOnLoad', ...lines].join('\n'));
+writeFileSync(tmp('hinted.js'), ['//# allFunctionsCalledOnLoad', ...lines].join('\n'));
 for (const [flags, file] of [[[], 'target.js'], [['--max-lazy'], 'target.js'], [['--no-lazy'], 'target.js'], [[], 'hinted.js']]) {
-  execFileSync(process.execPath, [...flags, '--log-function-events', '--logfile=/tmp/fe.log', '--no-logfile-per-isolate', `/tmp/${file}`]);
+  execFileSync(process.execPath, [...flags, '--log-function-events', `--logfile=${tmp('fe.log')}`, '--no-logfile-per-isolate', tmp(file)]);
   const events = {};
-  for (const line of readFileSync('/tmp/fe.log', 'utf8').split('\n')) {
+  for (const line of readFileSync(tmp('fe.log'), 'utf8').split('\n')) {
     const f = line.split(',');
     if (f[0] === 'function' && ['plain', 'wrapped', 'neverCalled'].includes(f[7])) (events[f[7]] ??= []).push(f[1]);
   }
   console.log(`${file}, flags: ${flags.join(' ') || '(default)'}`);
   for (const name of ['plain', 'wrapped', 'neverCalled']) console.log(`  ${name.padEnd(12)} ${events[name].join(' -> ')}`);
-  rmSync('/tmp/fe.log');
+  rmSync(tmp('fe.log'));
 }
 ```
 
@@ -506,24 +506,24 @@ hinted.js, flags: (default)
 
 ```js
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { writeFileSync, readFileSync, rmSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; const tmp = (name) => join(tmpdir(), name);
 const lines = ['function plain() { return 1; }','function neverCalled() { return 3; }','plain();'];
-writeFileSync('/tmp/h.js', ['//# allFunctionsCalledOnLoad', ...lines].join('\n'));
-writeFileSync('/tmp/h.mjs', ['//# allFunctionsCalledOnLoad', ...lines].join('\n'));
-writeFileSync('/tmp/n.js', lines.join('\n'));
-writeFileSync('/tmp/viavm.js', `const vm=require('vm');const fs=require('fs');new vm.Script(fs.readFileSync(process.argv[2],'utf8'),{filename:'/tmp/inner.js'}).runInThisContext();`);
-writeFileSync('/tmp/viareq.js', `require(process.argv[2]);`);
+writeFileSync(tmp('h.js'), ['//# allFunctionsCalledOnLoad', ...lines].join('\n'));
+writeFileSync(tmp('h.mjs'), ['//# allFunctionsCalledOnLoad', ...lines].join('\n'));
+writeFileSync(tmp('n.js'), lines.join('\n'));
+writeFileSync(tmp('viavm.js'), `const vm=require('vm');const fs=require('fs');new vm.Script(fs.readFileSync(process.argv[2],'utf8'),{filename:'/tmp/inner.js'}).runInThisContext();`);
+writeFileSync(tmp('viareq.js'), `require(process.argv[2]);`);
 function ev(args, label) {
-  execFileSync(process.execPath, ['--log-function-events','--logfile=/tmp/fe.log','--no-logfile-per-isolate',...args]);
-  const e={}; for (const l of readFileSync('/tmp/fe.log','utf8').split('\n')) { const f=l.split(','); if (f[0]==='function' && ['plain','neverCalled'].includes(f[7])) (e[f[7]]??=[]).push(f[1]); }
-  console.log(label.padEnd(34), 'plain:', e.plain?.join('>'), '| neverCalled:', e.neverCalled?.join('>')); rmSync('/tmp/fe.log');
+  execFileSync(process.execPath, ['--log-function-events',`--logfile=${tmp('fe.log')}`,'--no-logfile-per-isolate',...args]);
+  const e={}; for (const l of readFileSync(tmp('fe.log'),'utf8').split('\n')) { const f=l.split(','); if (f[0]==='function' && ['plain','neverCalled'].includes(f[7])) (e[f[7]]??=[]).push(f[1]); }
+  console.log(label.padEnd(34), 'plain:', e.plain?.join('>'), '| neverCalled:', e.neverCalled?.join('>')); rmSync(tmp('fe.log'));
 }
-ev(['/tmp/n.js'], 'CJS main, no hint');
-ev(['/tmp/h.js'], 'CJS main, hint');
-ev(['/tmp/viareq.js','/tmp/h.js'], 'require(hinted)');
-ev(['/tmp/h.mjs'], 'ESM main, hint');
-ev(['/tmp/viavm.js','/tmp/h.js'], 'vm.Script, hint');
-ev(['/tmp/viavm.js','/tmp/n.js'], 'vm.Script, no hint');
+ev([tmp('n.js')], 'CJS main, no hint');
+ev([tmp('h.js')], 'CJS main, hint');
+ev([tmp('viareq.js'),tmp('h.js')], 'require(hinted)');
+ev([tmp('h.mjs')], 'ESM main, hint');
+ev([tmp('viavm.js'),tmp('h.js')], 'vm.Script, hint');
+ev([tmp('viavm.js'),tmp('n.js')], 'vm.Script, no hint');
 ```
 
 ```text
@@ -621,7 +621,7 @@ The code that keeps a cache safe: key it by a hash of the source content (and th
 
 **Limits.** The building script is a single entry point that can load built-in modules but not other user-land modules ✅[^nodecli]. When loading, Node.js checks that the version, architecture and platform match exactly and that V8 flags and CPU features are compatible, and otherwise exits with status 1 ✅[^nodecli]. The 2015 post adds that the snapshot cannot capture interaction with the outside world, and that values like `Math.random()` are frozen at build time ✅[^snap15]. The snapshot build process is no longer experimental since Node.js 24.13.1, and the Startup Snapshot API is stable since 24.0.0 ✅[^nodecli][^nodev8].
 
-Measured here on Node.js 24.22.1, a program that spends its start building a table of 300,000 primes took a median of 187.4 ms from source and 20.1 ms from an 8.5 MiB snapshot, against 13.0 ms for `node -e 0` (§4.8) ✅[^lab]. Those are the first run (2026-11-26); the re-run (2026-11-28, after the restart, three runs, load not recorded per run) gave 181.0, 182.8 and 181.0 ms from source, 19.2, 18.6 and 20.6 ms from the same 8.5 MiB blob, and 13.0, 15.3 and 14.0 ms for `node -e 0`, so the snapshot start was 8.8 to 9.8 times faster in the re-run and 9.3 times in the first ✅[^lab-matrix]. The third run (2026-11-28, evening, quiet machine; loads 2.42, 2.44 and 1.99) gave 178.4, 175.2 and 177.4 ms from source, 18.2, 17.9 and 18.0 ms from the same 8.5 MiB blob and 14.2, 13.1 and 13.8 ms for `node -e 0`: 9.8 to 9.9 times faster (9.80, 9.79 and 9.86 run by run, against 8.79 to 9.83 in the re-run and 9.3 in the first run), so its range lies at the top of the re-run's, with both starts a little faster than in either earlier run ✅[^lab-matrix]. Electron 43 run as Node (`ELECTRON_RUN_AS_NODE=1`) could not build the snapshot: it ran the entry file as a plain script, and `setDeserializeMainFunction` threw `ERR_NOT_BUILDING_SNAPSHOT` ✅[^lab-matrix]. The Node.js 24.22.3 build with pointer compression built and ran the snapshot (a 6.5 MiB blob, against 8.4 MiB for the official x64 build of Node.js 24.22.1), so compression is not why ✅[^lab-matrix]. Electron 38.8.6 run as Node failed with the same error, so both Electron builds run did; Deno has no `--build-snapshot` and could not run the script ✅[^lab-matrix].
+Measured here on Node.js 24.22.1, a program that spends its start building a table of 300,000 primes took a median of 187.4 ms from source and 20.1 ms from an 8.5 MiB snapshot, against 13.0 ms for `node -e 0` (§4.8) ✅[^lab]. Those are the first run (2026-11-26); the re-run (2026-11-28, after the restart, three runs, load not recorded per run) gave 181.0, 182.8 and 181.0 ms from source, 19.2, 18.6 and 20.6 ms from the same 8.5 MiB blob, and 13.0, 15.3 and 14.0 ms for `node -e 0`, so the snapshot start was 8.8 to 9.8 times faster in the re-run and 9.3 times in the first ✅[^lab-matrix]. The third run (2026-11-28, evening, quiet machine; loads 2.42, 2.44 and 1.99) gave 178.4, 175.2 and 177.4 ms from source, 18.2, 17.9 and 18.0 ms from the same 8.5 MiB blob and 14.2, 13.1 and 13.8 ms for `node -e 0`: 9.8 to 9.9 times faster (9.80, 9.79 and 9.86 run by run, against 8.79 to 9.83 in the re-run and 9.3 in the first run), so its range lies at the top of the re-run's, with both starts a little faster than in either earlier run ✅[^lab-matrix]. Electron 43 run as Node (`ELECTRON_RUN_AS_NODE=1`) could not build the snapshot: it ran the entry file as a plain script, and `setDeserializeMainFunction` threw `ERR_NOT_BUILDING_SNAPSHOT` ✅[^lab-matrix]. The Node.js 24.22.3 build with pointer compression built and ran the snapshot (a 6.5 MiB blob, against 8.4 MiB for the official x64 build of Node.js 24.22.1), so compression is not why ✅[^lab-matrix]. Electron 38.8.6 run as Node failed with the same error, so both Electron builds run did; Deno has no `--build-snapshot` and could not run the script ✅[^lab-matrix]. On 2026-12-03 a third Electron build, 45.6.0 (V8 15.6) as Node natively on Windows 11 x64, failed with the same error in 3 of 3 runs (§6.5) ✅[^lab-windows-electron].
 
 ### 3.12 Module loading and the module compile cache
 
@@ -1070,7 +1070,7 @@ Reading it: in this generated file of 3,000 functions, wrapping every function i
 // Times loading (parse + compile + run) of a generated 3,000-function file in fresh processes.
 // One warm-up run, then 9 measured runs per row; the median is printed.
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; const tmp = (name) => join(tmpdir(), name);
 console.log(`node ${process.version}, V8 ${process.versions.v8}, ${process.arch}`);
 const N = 3000;
 const body = (i) => Array.from({ length: 20 }, (_, k) => `  x = (x * ${k + 3} + ${i}) % 1000003;`).join('\n');
@@ -1081,7 +1081,7 @@ function source(wrap, calledShare) {
   const calls = Array.from({ length: called }, (_, i) => `s += f${i}(${i});`);
   return `${defs.join('\n')}\nlet s = 0;\n${calls.join('\n')}\nmodule.exports = s;\n`;
 }
-writeFileSync('/tmp/child.js', `const t0 = performance.now(); require(process.argv[2]); console.log((performance.now() - t0).toFixed(2));`);
+writeFileSync(tmp('child.js'), `const t0 = performance.now(); require(process.argv[2]); console.log((performance.now() - t0).toFixed(2));`);
 const median = (a) => a.sort((x, y) => x - y)[a.length >> 1];
 const rows = [
   ['1% called, declarations', false, 0.01, []],
@@ -1094,9 +1094,9 @@ const rows = [
   ['all called, parenthesized', true, 1, ['--max-lazy']],
 ];
 for (const [label, wrap, share, flags] of rows) {
-  const file = `/tmp/gen-${wrap}-${share}.js`;
+  const file = tmp(`gen-${wrap}-${share}.js`);
   writeFileSync(file, source(wrap, share));
-  const run = () => +execFileSync(process.execPath, [...flags, '/tmp/child.js', file], { encoding: 'utf8' });
+  const run = () => +execFileSync(process.execPath, [...flags, tmp('child.js'), file], { encoding: 'utf8' });
   run(); // warm-up (file cache)
   const times = Array.from({ length: 9 }, run);
   console.log(`${label.padEnd(27)} ${(flags.join(' ') || '(default)').padEnd(11)} median ${median(times).toFixed(1).padStart(6)} ms  sorted runs [${times.map((t) => t.toFixed(1)).join(', ')}]`);
@@ -1127,14 +1127,14 @@ The 3,000-function script with every function called, compiled and run in fresh 
 // vm.Script code cache: produce it, accept it, and get it rejected; then time compile + run with and without it.
 // Each timed row: one warm-up, then 9 fresh processes; median printed.
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; const tmp = (name) => join(tmpdir(), name);
 console.log(`node ${process.version}, V8 ${process.versions.v8}, ${process.arch}`);
 const N = 3000;
 const body = (i) => Array.from({ length: 20 }, (_, k) => `  x = (x * ${k + 3} + ${i}) % 1000003;`).join('\n');
 const defs = Array.from({ length: N }, (_, i) => `function f${i}(x) {\n${body(i)}\n  return x;\n}`).join('\n');
 const calls = Array.from({ length: N }, (_, i) => `s += f${i}(${i});`).join('\n');
-writeFileSync('/tmp/app.js', `${defs}\nvar s = 0;\n${calls}\n`);
-writeFileSync('/tmp/cc-child.mjs', `
+writeFileSync(tmp('app.js'), `${defs}\nvar s = 0;\n${calls}\n`);
+writeFileSync(tmp('cc-child.mjs'), `
 import vm from 'node:vm';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 const [mode, cacheFile, srcFile] = process.argv.slice(2);
@@ -1148,25 +1148,25 @@ if (mode === 'make-before-run') writeFileSync(cacheFile, new vm.Script(src, { fi
 if (mode === 'make-after-run') writeFileSync(cacheFile, script.createCachedData());
 console.log(JSON.stringify({ ms, rejected: script.cachedDataRejected, bytes: cachedData?.length }));
 `);
-const child = (flags, ...args) => JSON.parse(execFileSync(process.execPath, [...flags, '/tmp/cc-child.mjs', ...args], { encoding: 'utf8' }));
-child([], 'make-before-run', '/tmp/before.cache', '/tmp/app.js');
-child([], 'make-after-run', '/tmp/after.cache', '/tmp/app.js');
-const r1 = child([], 'use', '/tmp/after.cache', '/tmp/app.js');
+const child = (flags, ...args) => JSON.parse(execFileSync(process.execPath, [...flags, tmp('cc-child.mjs'), ...args], { encoding: 'utf8' }));
+child([], 'make-before-run', tmp('before.cache'), tmp('app.js'));
+child([], 'make-after-run', tmp('after.cache'), tmp('app.js'));
+const r1 = child([], 'use', tmp('after.cache'), tmp('app.js'));
 console.log(`same source, same flags:   cachedDataRejected=${r1.rejected} (cache ${r1.bytes} bytes)`);
-writeFileSync('/tmp/app-edited.js', `${defs}\nvar s = 1;\n${calls}\n`);
-const r2 = child([], 'use', '/tmp/after.cache', '/tmp/app-edited.js');
+writeFileSync(tmp('app-edited.js'), `${defs}\nvar s = 1;\n${calls}\n`);
+const r2 = child([], 'use', tmp('after.cache'), tmp('app-edited.js'));
 console.log(`one character changed:     cachedDataRejected=${r2.rejected} (same length)`);
-writeFileSync('/tmp/app-longer.js', `${defs}\nvar s = 10;\n${calls}\n`);
-const r2b = child([], 'use', '/tmp/after.cache', '/tmp/app-longer.js');
+writeFileSync(tmp('app-longer.js'), `${defs}\nvar s = 10;\n${calls}\n`);
+const r2b = child([], 'use', tmp('after.cache'), tmp('app-longer.js'));
 console.log(`one character added:       cachedDataRejected=${r2b.rejected}`);
-const r3 = child(['--no-lazy'], 'use', '/tmp/after.cache', '/tmp/app.js');
+const r3 = child(['--no-lazy'], 'use', tmp('after.cache'), tmp('app.js'));
 console.log(`run with --no-lazy:        cachedDataRejected=${r3.rejected}`);
-const r4 = child([], 'use', '/tmp/before.cache', '/tmp/app.js');
+const r4 = child([], 'use', tmp('before.cache'), tmp('app.js'));
 console.log(`cache made before running: cachedDataRejected=${r4.rejected} (cache ${r4.bytes} bytes)`);
 const median = (a) => a.sort((x, y) => x - y)[a.length >> 1];
-for (const [label, mode, file] of [['no cache', 'none', ''], ['cache made before running', 'use', '/tmp/before.cache'], ['cache made after running', 'use', '/tmp/after.cache']]) {
-  child([], mode, file, '/tmp/app.js');
-  const t = Array.from({ length: 9 }, () => child([], mode, file, '/tmp/app.js').ms);
+for (const [label, mode, file] of [['no cache', 'none', ''], ['cache made before running', 'use', tmp('before.cache')], ['cache made after running', 'use', tmp('after.cache')]]) {
+  child([], mode, file, tmp('app.js'));
+  const t = Array.from({ length: 9 }, () => child([], mode, file, tmp('app.js')).ms);
   console.log(`${label.padEnd(26)} compile + run median ${median(t).toFixed(1).padStart(5)} ms  sorted runs [${t.map((x) => x.toFixed(1)).join(', ')}]`);
 }
 ```
@@ -1193,7 +1193,7 @@ cache made after running   compile + run median   3.1 ms  sorted runs [3.1, 3.1,
 // Startup snapshot: the same app started from source and from a snapshot blob built with --build-snapshot.
 // Each row: one warm-up, then 9 fresh processes, wall time from spawn to exit; median printed.
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, statSync } from 'node:fs';
+import { writeFileSync, statSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; const tmp = (name) => join(tmpdir(), name);
 console.log(`node ${process.version}, V8 ${process.versions.v8}, ${process.arch}`);
 // The app's start-up work: build a table of the first 300,000 primes.
 const init = `
@@ -1208,17 +1208,17 @@ function buildTable() {
 }
 function main(table) { process.stdout.write(String(table[table.length - 1])); }
 `;
-writeFileSync('/tmp/plain.js', `${init}\nmain(buildTable());\n`);
-writeFileSync('/tmp/snap-entry.js', `${init}
+writeFileSync(tmp('plain.js'), `${init}\nmain(buildTable());\n`);
+writeFileSync(tmp('snap-entry.js'), `${init}
 const v8 = require('node:v8');
 const table = buildTable();                         // runs once, while the snapshot is built
 v8.startupSnapshot.setDeserializeMainFunction(() => main(table));
 `);
-execFileSync(process.execPath, ['--snapshot-blob', '/tmp/snap.blob', '--build-snapshot', '/tmp/snap-entry.js']);
-console.log(`snapshot blob: ${(statSync('/tmp/snap.blob').size / 2 ** 20).toFixed(1)} MiB`);
+execFileSync(process.execPath, ['--snapshot-blob', tmp('snap.blob'), '--build-snapshot', tmp('snap-entry.js')]);
+console.log(`snapshot blob: ${(statSync(tmp('snap.blob')).size / 2 ** 20).toFixed(1)} MiB`);
 const wall = (args) => { const t0 = performance.now(); const out = execFileSync(process.execPath, args, { encoding: 'utf8' }); return [performance.now() - t0, out]; };
 const median = (a) => a.sort((x, y) => x - y)[a.length >> 1];
-for (const [label, args] of [['empty script (node -e 0)', ['-e', '0']], ['from source', ['/tmp/plain.js']], ['from snapshot', ['--snapshot-blob', '/tmp/snap.blob']]]) {
+for (const [label, args] of [['empty script (node -e 0)', ['-e', '0']], ['from source', [tmp('plain.js')]], ['from snapshot', ['--snapshot-blob', tmp('snap.blob')]]]) {
   const [, out] = wall(args);
   const t = Array.from({ length: 9 }, () => wall(args)[0]);
   console.log(`${label.padEnd(25)} prints ${(out || '-').padEnd(8)} median ${median(t).toFixed(1).padStart(6)} ms  sorted runs [${t.map((x) => x.toFixed(1)).join(', ')}]`);
@@ -1246,33 +1246,33 @@ Wall time from spawn to exit, medians of 9 runs after one warm-up, measured here
 // ES module with no cache, with an empty cache directory, and with a filled one.
 // Each timed row: 9 fresh processes; median printed (the "filled" row has one warm-up that fills the cache).
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, rmSync, readdirSync } from 'node:fs';
+import { writeFileSync, rmSync, readdirSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; const tmp = (name) => join(tmpdir(), name); import { pathToFileURL } from 'node:url';
 console.log(`node ${process.version}, V8 ${process.versions.v8}, ${process.arch}`);
 const N = 3000;
 const body = (i) => Array.from({ length: 20 }, (_, k) => `  x = (x * ${k + 3} + ${i}) % 1000003;`).join('\n');
 const defs = Array.from({ length: N }, (_, i) => `function f${i}(x) {\n${body(i)}\n  return x;\n}`).join('\n');
 const calls = Array.from({ length: N }, (_, i) => `s += f${i}(${i});`).join('\n');
-writeFileSync('/tmp/big.mjs', `${defs}\nlet s = 0;\n${calls}\nexport default s;\n`);
-writeFileSync('/tmp/entry.mjs', `
+writeFileSync(tmp('big.mjs'), `${defs}\nlet s = 0;\n${calls}\nexport default s;\n`);
+writeFileSync(tmp('entry.mjs'), `
 import module from 'node:module';
 const dir = process.argv[2];
 const status = dir === 'off' ? null : module.enableCompileCache(dir);
 const t0 = performance.now();
-await import('/tmp/big.mjs');
+await import(${JSON.stringify(pathToFileURL(tmp('big.mjs')).href)});
 const ms = performance.now() - t0;
 console.log(JSON.stringify({ ms, status: status && Object.keys(module.constants.compileCacheStatus).find((k) => module.constants.compileCacheStatus[k] === status.status) }));
 `);
-const run = (dir) => JSON.parse(execFileSync(process.execPath, ['/tmp/entry.mjs', dir], { encoding: 'utf8' }));
+const run = (dir) => JSON.parse(execFileSync(process.execPath, [tmp('entry.mjs'), dir], { encoding: 'utf8' }));
 const median = (a) => a.sort((x, y) => x - y)[a.length >> 1];
 const row = (label, fn) => { const r = Array.from({ length: 9 }, fn); const t = r.map((x) => x.ms);
   console.log(`${label.padEnd(24)} status ${String(r[0].status).padEnd(8)} median ${median(t).toFixed(1).padStart(5)} ms  sorted runs [${t.map((x) => x.toFixed(1)).join(', ')}]`); };
 run('off');
 row('no compile cache', () => run('off'));
-row('empty cache each time', () => { rmSync('/tmp/ncc', { recursive: true, force: true }); return run('/tmp/ncc'); });
-rmSync('/tmp/ncc', { recursive: true, force: true });
-run('/tmp/ncc');                                  // fills the cache
-row('cache already filled', () => run('/tmp/ncc'));
-console.log(`cache directory holds ${readdirSync('/tmp/ncc', { recursive: true }).length} entries`);
+row('empty cache each time', () => { rmSync(tmp('ncc'), { recursive: true, force: true }); return run(tmp('ncc')); });
+rmSync(tmp('ncc'), { recursive: true, force: true });
+run(tmp('ncc'));                                  // fills the cache
+row('cache already filled', () => run(tmp('ncc')));
+console.log(`cache directory holds ${readdirSync(tmp('ncc'), { recursive: true }).length} entries`);
 ```
 
 ```text
@@ -1508,7 +1508,7 @@ script on emulated E2 or E9 (its output was saved, not compared, or the script w
 | `Incremental Mark-Compact` for the V8-started major GC | `Incremental Mark-Compact` | `Mark-Compact` | comes with the V8 version, as above; `pooled:` with a decimal and one space was printed by both (the value varies, for example 0.5 MB in the E6 line quoted below), so that spelling was seen on V8 14.0, 14.1 and 15.0 |
 | a 4 MiB new space for garbage that dies at once | 4 MiB | 4 MiB | seen on V8 14.0 and 15.0 builds of three embedders, and not on Node.js 25.7.0 (V8 14.1: 2 MiB); no cause named |
 | 193 to 195 scavenges for that garbage | about 80 (counted from `--trace-gc` lines: Deno has no GC performance entries) | 110 to 114; re-run 2026-11-28: 111 to 114 | specific to Electron 43.7.7 among the builds run; cause not isolated (remaining: Electron 43's own build and its Node.js 24.21.0 layer). With `--max-semi-space-size=1`, E8 gave 228 (first run, 2026-11-27; re-run 2026-11-28: 227 in three runs), the same as or close to Electron 43's 228 or 229, and E6 158 like the baseline: common to the two Electron builds |
-| the startup snapshot does not build (`ERR_NOT_BUILDING_SNAPSHOT`) | cannot run: Deno has no `--build-snapshot` or `--snapshot-blob` | the same error | one run shows it on a second Electron build: common to Electron 38.8.6 and 43.7.7, and E9 already ruled out pointer compression |
+| the startup snapshot does not build (`ERR_NOT_BUILDING_SNAPSHOT`) | cannot run: Deno has no `--build-snapshot` or `--snapshot-blob` | the same error | one run shows it on a second Electron build: common to Electron 38.8.6 and 43.7.7, and E9 already ruled out pointer compression; Electron 45.6.0 on Windows x64 (E7w, 2026-12-03) failed the same way (§6.5) |
 
 **What Chrome 158 does differently from the baseline** (E10, Chrome 158.0.8127.89, V8 15.8) ✅[^lab-matrix]:
 
@@ -2231,7 +2231,8 @@ crossOriginIsolated=false, isSecureContext=true, typeof performance.measureUserA
 The 28 scripts ran again on 2026-12-02 on Windows x64 with Node.js 24.22.1, 22.23.4 and 25.7.0 (W). `lazy-timing.mjs` and `forced-gc.mjs`, the timing scripts §6.4 leaves `not run` on E2 and E9, also ran on native Linux x64 in WSL 2: with E2's build (E2n), with E9's build (E9n), and with the official Node.js 24.22.3 as its control (E9c) ✅[^lab-windows]. The builds, the machine, the start criterion of the timing runs and the Windows copies of the scripts are described in [v8-compiler-pipeline-deep-dive.md](v8-compiler-pipeline-deep-dive.md) §6.5. That machine is an Intel Core i7-10750H laptop with 31.8 GB of memory, on AC power; WSL 2 sees 15.5 GiB and 12 CPUs. In column W of the matrix, the first result is Windows 24.22.1 against the baseline, the second 22.23.4 against E3, the third 25.7.0 against E4.
 
 **On Windows** ✅[^lab-windows]:
-- **`/tmp/` paths.** As printed, `lazy-events.mjs` and `hint-variants.mjs` stop at their first write to `/tmp/`, which on Windows means `\tmp\` on the current drive, absent here. `code-cache.mjs`, `snapshot.mjs`, `compile-cache.mjs` and `lazy-timing.mjs` write there too and ran only as Windows copies, with a lab folder instead. In `compile-cache.mjs`, `import()` of an absolute Windows path fails (`ERR_UNSUPPORTED_ESM_URL_SCHEME`, "Received protocol 'd:'"), so its copy imports a `file:///` URL.
+- **`/tmp/` paths.** As printed on 2026-12-02, `lazy-events.mjs` and `hint-variants.mjs` stopped at their first write to `/tmp/`, which on Windows means `\tmp\` on the current drive, absent here. `code-cache.mjs`, `snapshot.mjs`, `compile-cache.mjs` and `lazy-timing.mjs` wrote there too and ran only as Windows copies, with a lab folder instead. In `compile-cache.mjs`, `import()` of an absolute Windows path fails (`ERR_UNSUPPORTED_ESM_URL_SCHEME`, "Received protocol 'd:'"), so its copy imports a `file:///` URL.
+  - **Since 2026-12-03** (tracker item T-151) the six scripts write to `os.tmpdir()` through a `tmp()` helper on their `node:fs` import line ✅[^node-os], and `compile-cache.mjs` imports the `file:` URL that `pathToFileURL()` makes ✅[^node-url]. Run as printed on 2026-12-03, natively on Windows with Node.js 24.22.1 and in `node:24.22.1-alpine` on linux/amd64, `lazy-events.mjs` and `hint-variants.mjs` printed the baseline's lines on both (`x64` in place of `arm64`), the same lines as the 2026-12-02 Windows copies and as their earlier text in that image ✅[^lab-t151]. The four timing scripts were stopped at their first timing row, so no timing was taken: `code-cache.mjs` printed the baseline's five accept and reject lines with its cache sizes, `snapshot.mjs` built an 8.4 MiB blob (as on Windows on 2026-12-02; 8.5 MiB on the arm64 baseline), and `compile-cache.mjs` (which imports its generated module in each timed child) and `lazy-timing.mjs` reached their first timing row with no error ✅[^lab-t151].
 - **Spaces and heap limits.**
   - 13 spaces (11 on 22.23.4, as on E3), and the 2,000,000-element array in `new_large_object_space` at 15,625 KB. `code_space` and `trusted_space` were larger at start (40 and 972 KB against 25 and 780).
   - The default `heap_size_limit` is 4,288 MiB on this 31.8 GB machine, as on the 16 GiB Mac (E1); 4,144 MiB on 22.23.4.
@@ -2251,6 +2252,27 @@ The 28 scripts ran again on 2026-12-02 on Windows x64 with Node.js 24.22.1, 22.2
 
   as on E0, E3 and E4.
 - **Retention.** Every retention, `WeakMap`, `WeakRef`, closure and sliced-string result held, with `heapUsed` about 0.3 MiB higher in every line.
+
+**Electron 45.6.0 on Windows (E7w, 2026-12-03)** ✅[^lab-windows-electron]. E7w is the npm Electron 45.6.0 run as Node (`ELECTRON_RUN_AS_NODE=1`; Node.js 24.23.0 API, V8 15.6.75.63) on the same laptop, Windows 11 x64 native, with the Windows copies of the scripts; the install and the build facts are in [v8-object-and-value-representation-deep-dive.md](v8-object-and-value-representation-deep-dive.md). It ran the 20 scripts of this doc that print no timing, once each (`external.mjs` three times): 19 gave E7's results, 1 differs.
+- **As E7.**
+  - 13 spaces, the 2,000,000-element array in `new_large_object_space` at 7,813 KB (pointer compression, as E7 and E9); `heap_size_limit` 4,192 MiB, 608 MiB with `--max-old-space-size=512` and 515 MiB with `--max-semi-space-size=1` added. As with Node.js on Windows, the spaces were larger at start (`new_space` 461 KB, `old_space` 1,664, `code_space` 51 and `trusted_space` 702, against E7's 389, 1,500, 39 and 652).
+  - `promotion.mjs`: still young after the first scavenge, old after the second, `old_space` +391 KB from the first scavenge to the second (from 1,718 KB; E7 from 1,545).
+  - Pretenuring: threshold 0.80, and the site reached `tenure` (memento counts differ from run to run); the trace prints addresses without `0x`, as W.
+  - `external.mjs`, three runs: `arrayBuffers` 0 in every row; `rss` −128 MiB (E7 −127) and `external` −128 only after the timer turn; `Buffer.poolSize` 65,536.
+  - Retention: closures 38.1 MiB, the timer job +3.8 and +7.6 MiB, the `WeakMap` entry about 7.7 MiB (E7 7.6); every `heapUsed` 0.2 or 0.3 MiB higher than E7's (10.0 for 9.7, 2.3 for 2.1), as with Node.js on Windows. `lazy-events.mjs`, `hint-variants.mjs`, the two cache checks, `closure-variants.mjs`, `sliced-string.mjs`, `weakmap-variants.mjs`, `weakmap-small.mjs` and `weakref.mjs` gave the result their row of the matrix table records for E7 (`same`), with pointer compression's halved sizes (`WeakMap` values of 10.0 MiB where the baseline prints 19.1).
+- **Differs: `alloc-rate.mjs`, in its scavenge counts only.** 187 minor GCs for the dying temporaries (E7 193 to 195; E8 110 to 114), 186 with `--max-semi-space-size=16` and `=64`, 227 with `=1` (E7 228 and 229). The window: 18 minor GCs and 1 major at a 64 MiB new space (E7 18 or 19 and 1, at 51 or 59 MiB), 376 and 3 with `=1` (E7 364 and 381), 15 and 1 at 128 MiB with `=64`, as E7. `reuse` (0) and `--min-semi-space-size=16` (14 at 32 MiB) as E7. One run each, so E7w's own spread is not known.
+- **Not run in that pass:** `gc-trace.mjs`, `gc-major.mjs`, `lazy-timing.mjs`, `code-cache.mjs`, `snapshot.mjs`, `compile-cache.mjs` and `forced-gc.mjs`, which print timings, and `pretenure-count.mjs`, which needs a quiet machine: other jobs ran on the machine. They ran later that day, below.
+
+**E7w timings (2026-12-03, 15:41 to 15:50).** The eight scripts above on the same build: Windows 11 x64, Electron 45.6.0 (V8 15.6.75.63) as Node, three runs each, every run started on its first try when a one-second CPU sample was below 20 % (start CPU 4.2 to 15.4 % for these 24 runs); ranges are over the three runs' medians ✅[^lab-windows-electron]. W 24.22.1 (Node.js on the same laptop, 2026-12-02) compares in milliseconds; E7 (Electron 43.7.7 on macOS arm64) only in ratios and verdicts.
+- **`gc-trace.mjs`, as E7.** E7's spelling (`pooled: 0.0 MB,` and one space before `(average mu`); the forced mark-compact paused 2.07 to 3.13 ms after 9 scavenges (W 24.22.1: 2.04 to 2.42 ms after 10) ✅[^lab-windows-electron].
+- **`gc-major.mjs`, as E7.** The V8-started major GC is `Incremental Mark-Compact`, as on E7: 20.59 to 35.38 ms in 7 to 10 incremental steps (W 24.22.1: `Mark-Compact`, 22.29 to 33.74 ms in 7 to 9; E7's third run: 14.14 to 20.34 ms in 6 to 10) ✅[^lab-windows-electron].
+- **`pretenure-count.mjs`, as E7.** 10 of 10 by default and 0 of 10 with `--no-allocation-site-pretenuring`, in 3 of 3 runs ✅[^lab-windows-electron].
+- **`lazy-timing.mjs`, as E7 (the order held).** With 1 % called: declarations 24.6 to 25.7 ms, parenthesized 56.9 to 59.8 ms (2.30 to 2.33 times, per run), parenthesized with `--max-lazy` 29.5 to 31.2 ms. With all called: parenthesized 59.9 to 61.5 against declarations 78.2 to 79.2 ms (0.77 to 0.78 times, so 22 to 23 % faster) ✅[^lab-windows-electron]. The macOS builds and E7, third run (§4.6): 1.9 to 2.0 times slower and 27 to 31 % faster; W 24.22.1: 2.07 to 2.15 times and 0.71 to 0.73 times.
+- **`code-cache.mjs`: the lines as E7, the sizes differ.** Every accept and reject line was E7's, and the caches were 366,464 and 2,032,992 bytes (V8 15.0 on E7: 377,400 and 2,429,536). Compile and run: no cache 77.7 to 80.9 ms, cache made before running 51.1 to 53.7 ms (0.66 to 0.68 times no cache, per run), cache made after running 4.3 to 4.6 ms (no cache took 17.6 to 18.1 times as long) ✅[^lab-windows-electron]; W 24.22.1: 0.67 to 0.68 and 17.2 to 17.8, the same ratios.
+- **`snapshot.mjs`: cannot run, as E7.** Exit code 1 in 3 of 3 runs: the child started with `--snapshot-blob … --build-snapshot …` threw `Error [ERR_NOT_BUILDING_SNAPSHOT]: Operation cannot be invoked when not building startup snapshot` at `setDeserializeMainFunction (node:internal/v8/startup_snapshot:110:3)`, and the parent then printed `Error: Command failed:` with that command line ✅[^lab-windows-electron]. That is E7's and E8's error (§6.4), now on a third Electron build (45.6.0, V8 15.6) and on Windows.
+- **`compile-cache.mjs`, as E7.** A filled cache was 28.5, 33.0 and 33.5 % faster than none, per run (28 to 34 % from the range ends: 53.1 to 57.4 against 79.8 to 80.4 ms), and an empty cache filled on every run was slower than none (82.7 to 86.4 ms) ✅[^lab-windows-electron]. E7's third run: 34.0 to 35.1 % per run, empty 40.2 to 44.6 against 38.5 to 39.6 ms; W 24.22.1: 26 to 32 %, empty slower too.
+- **`forced-gc.mjs`, as E7.** `heapUsed` 5, 26 and 76 MiB, E7's sizes (W 24.22.1: 9, 52 and 152); `gc()` blocked for 2.7 to 3.3, 19.8 to 20.6 and 52.1 to 57.0 ms, so the pause grew with the heap ✅[^lab-windows-electron]. With half the heap, the pauses at 26 and 76 MiB were longer than W 24.22.1's at 52 and 152 MiB (13.7 to 15.8 and 37.9 to 38.8 ms), as E9n's against E9c's below; E7w differs from W in more than pointer compression, so this run does not isolate it (analysis, ours).
+- **Against W 24.22.1, in milliseconds:** every row of `lazy-timing.mjs`, `code-cache.mjs` and `compile-cache.mjs` took 0.65 to 0.85 times W 24.22.1's time (from the range ends) ✅[^lab-windows-electron]; the cause was not examined.
 
 **Timings on native x64** (three runs each, the range of their medians) ✅[^lab-windows]:
 - **`forced-gc.mjs`.** `gc()` with 9, 52 and 152 MiB live:
@@ -2295,6 +2317,8 @@ The 28 scripts ran again on 2026-12-02 on Windows x64 with Node.js 24.22.1, 22.2
 - **The third run (2026-11-28, evening, quiet machine)**, 20:00 to 23:10, the timing scripts only (conditions in [How to read the timings](#3-how-it-works)): for this doc 93 runs of 8 scripts (`lazy-timing.mjs`, `code-cache.mjs`, `compile-cache.mjs` and `forced-gc.mjs` on E0, E1, E3, E4 and E7; `snapshot.mjs` on E0, E1, E3 and E4; `gc-trace.mjs` on E0 and E4; `gc-major.mjs` on E0, E7, E6 and E8; the `forced-gc` page on E10), three each, all 93 completed with exit code 0, at a one-minute load average of 1.64 to 2.98 at the start of the runs (median 2.44) ✅[^lab-matrix]. 32 timing places now carry three runs (each table row, sentence or output-block comment counted once). Every order that a conclusion of this doc rests on, and every "grew with the heap", held in all three runs; the one order that moved is not a conclusion: on E0 the run that fills an empty module compile cache was 0.1 and 0.7 ms faster than no cache in two of three third-run runs (§4.9; once already in the re-run, on E4). Values outside the range that the first run and the re-run span together, all of them lower except one: §3.3 the V8-started major GC on E0, 14.10 and 14.25 ms (14.6 to 49.23 before) in two of three runs; the forced `gc()` in `gc-trace.mjs` on E0, 1.48 and 1.69 ms (1.81 to 3.64), and its scavenges from 0.27 ms (0.31); the `gc-major.mjs` scavenges from 0.42 ms (0.43); §4.6 four rows by 0.1 to 0.3 ms below (1 % declarations 14.9, 1 % parenthesized 29.3, 1 % `--max-lazy` 16.1, all called `--no-lazy` 30.2 ms) and one above, 1 % called with `--no-lazy` 22.0 and 21.2 ms in two of three runs (19.0 to 20.4 before); §4.7 the cache made before running, 37.2 ms (38.2 to 39.9); §4.8 on E0 from source 175.2 to 178.4 ms (179.8 to 187.4) and from the snapshot 17.9 to 18.2 ms (18.4 to 20.6); on macOS the lowest medians, 182.4, 26.0 and 21.6 ms (187.3, 26.8 and 22.7); §4.9 on E0 the empty-cache row 47.9 ms (48.1) and the filled cache 38.7 ms (38.8); §6.1 `forced-gc.mjs` on E0 at 152 MiB 44.5 ms (44.7); §6.4 E4 `gc-trace.mjs` 0.85 to 0.91 ms (1.22 to 2.86), E7 `gc-major.mjs` 14.14 to 20.34 ms (23.99 to 79.16), E6 6.17 ms in one run (7.34 to 47.80), E8 11.08 to 12.71 ms (21.21 to 28.42), Chrome 158 at 25 MiB 6.1 ms (6.4) and at 74 MiB 17.2 to 17.4 ms (18.0 to 21.6), and E1 beside it 1.3 to 1.4, 6.6 to 7.2 and 18.0 to 20.1 ms (1.6 to 9.0, 8.0 to 23.0 and 21.7 to 55.4). So the re-run's higher Chrome and E1 `gc()` pauses, its 49.23 ms and 79.16 ms major GCs and E1's loaded `lazy-timing.mjs` pass went with the load: they came in runs made at a load average of 20 or more (20 to 37 for the Chrome runs) and did not come back in the third run, at a load under 3; the first run's 51.2 to 63.7 ms at 152 MiB on E0 was not reproduced by either later run. Effects of one earlier run, or new: `gc-major.mjs` on E0 printed 8 scavenges before the major GC in one of three runs (7 in the first run and the re-run); the `pooled: 0.5 MB` of a Deno line (§3.3) did not appear (0.0 MB in every E6 line); no other count of lines that this doc quotes changed ✅[^lab-matrix].
 - **Not checked:** whether Node.js reports idle periods to V8 (§3.4); why `//# allFunctionsCalledOnLoad` had no effect in Node.js 24.22.1 (§3.9); whether `Buffer.allocUnsafe` pools a size of exactly half the pool size (§3.8); why the top-level `WeakMap` test kept its value (§6.2); the contents of the module compile cache (§3.12); the exact default maximum semi-space size as a function of memory (only inferred for this machine from `heap_size_limit`, §3.7); behaviour on x64, on Linux hosts outside Docker, or under a container memory limit.
 - **Windows x64 and native Linux x64, run of 2026-12-02** (tracker items T-53, Node.js part, and T-55; §6.5): the 28 scripts with every command of §3 on Windows 11 x64 with Node.js 22.23.4, 24.22.1 and 25.7.0, as Windows copies (`lazy-events.mjs` and `hint-variants.mjs` also as printed, and the scripts that read a child's output with that output normalized), the timing scripts and `pretenure-count.mjs` three times on each version, and `lazy-timing.mjs` and `forced-gc.mjs` three times on E2n, E9c and E9n (native Linux x64 in WSL 2): 99 timing runs for this doc. Column W on 24.22.1: 23 same, 2 as E1 (`spaces.mjs`, `heap-limit.mjs`), 1 as E1 in its ratio (`compile-cache.mjs`), 2 differ (`external.mjs`, the `rss` fall after the timer turn; `snapshot.mjs`, a slower start-up on every path). Not run here: Chrome on Windows (tracker item T-53, another run), arm64 Windows.
+- **Electron 45.6.0 natively on Windows x64 (E7w), run of 2026-12-03** (tracker item T-53, Electron part; §6.5): the npm package `electron@45.6.0` (not Authenticode-signed) as Node on Windows 11 x64 with Smart App Control off: the 20 scripts that print no timing, as Windows copies, once each, `external.mjs` three times. Against E7: 19 as E7, 1 differs (`alloc-rate.mjs`, scavenge counts 186 and 187 against 193 to 195). The seven timing scripts and `pretenure-count.mjs`, not run in that pass because other jobs shared the machine, ran later that day (15:41 to 15:50): three runs each, every run started below 20 % CPU (start CPU 4.2 to 15.4 %). Against E7: 6 as E7 (`gc-trace.mjs`, `gc-major.mjs`, `pretenure-count.mjs`, `lazy-timing.mjs`, `compile-cache.mjs`, `forced-gc.mjs`), `code-cache.mjs` as E7 but for the cache sizes, `snapshot.mjs` cannot run with E7's error. Not run here: arm64 Windows.
+- **Portable scripts, run of 2026-12-03** (tracker item T-151; §6.5): the six scripts of this doc changed that day, once each as printed, natively on Windows 11 x64 with Node.js 24.22.1 and in `node:24.22.1-alpine` on linux/amd64, plus their earlier text in the same image. `lazy-events.mjs` and `hint-variants.mjs`: the baseline lines on both, and the earlier text's lines in the image. The four timing scripts: stopped at their first timing row on both, every line before it the same as the earlier text's in the image and as the 2026-12-02 Windows copies'; no timing taken. Not run here: Node.js 22.23.4 and 25.7.0, macOS.
 
 ## References
 
@@ -2306,6 +2330,8 @@ The 28 scripts ran again on 2026-12-02 on Windows x64 with Node.js 24.22.1, 22.2
 - [V8 module](https://nodejs.org/docs/latest-v24.x/api/v8.html) — Node.js, v24.22.3 docs. Rank 1. Backs: §1, §2, §3.1, §3.7, §3.11, §5.2 (heap statistics, Startup Snapshot API). [^nodev8]
 - [Buffer](https://nodejs.org/docs/latest-v24.x/api/buffer.html) — Node.js, v24.22.3 docs. Rank 1. Backs: §3.8, §6.1 (`Buffer.poolSize`, the pool, `allocUnsafeSlow`). [^nodebuf]
 - [Performance measurement APIs](https://nodejs.org/docs/latest-v24.x/api/perf_hooks.html) — Node.js, v24.22.3 docs. Rank 1. Backs: §4.5, §5.2 (`gc` entry kinds). [^nodeperf]
+- [URL | Node.js v24.23.0 Documentation](https://nodejs.org/docs/latest-v24.x/api/url.html) — Node.js project, v24.23.0 docs, read 2026-12-03. Rank 1. Backs: §6.5 (`url.pathToFileURL()` resolves a path absolutely and encodes it as a `file:` URL). [^node-url]
+- [OS | Node.js v24.23.0 Documentation](https://nodejs.org/docs/latest-v24.x/api/os.html) — Node.js project, v24.23.0 docs, read 2026-12-03. Rank 1. Backs: §6.5 (`os.tmpdir()`: `TEMP`, then `TMP` on Windows; `TMPDIR`, `TMP`, then `TEMP` elsewhere, else `/tmp`). [^node-os]
 - [Understanding and Tuning Memory](https://nodejs.org/en/learn/diagnostics/memory/understanding-and-tuning-memory) — Node.js learn guide, living. Rank 1. Backs: §6.1, the semi-space advice. [^nodelearn]
 - [src/heap/gc-tracer.cc at 13.6.233.17](https://github.com/v8/v8/blob/13.6.233.17/src/heap/gc-tracer.cc) — V8 project, 2025. Rank 1. Backs: §3.3, the `--trace-gc` fields. [^gctracer]
 - [src/objects/string.h at 13.6.233.17](https://github.com/v8/v8/blob/13.6.233.17/src/objects/string.h) — V8 project, 2025. Rank 1. Backs: §4.3, §5.3, sliced strings and `kMinLength = 13`. [^strh]
@@ -2325,7 +2351,9 @@ The 28 scripts ran again on 2026-12-02 on Windows x64 with Node.js 24.22.1, 22.2
 - [Grokking V8 closures for fun (and profit?)](https://mrale.ph/blog/2012/09/23/grokking-v8-closures-for-fun.html) — personal blog, 2012-09-23 (updated 2013, 2014). Rank 6. Backs: §6.1, the 2012 description of shared contexts. [^mraleph]
 - Lab: the scripts and outputs embedded in this doc, run on 2026-11-26 with Node.js 24.22.1 (V8 13.6.233.17-node.58) in the `node:24.22.1-alpine` image, arm64, 8 CPUs, 8 GiB, `--network none`; flag defaults from `node --v8-options` in the same image. Backs: every ✅[^lab]. [^lab]
 - Lab matrix: the same scripts re-run on 2026-11-27 on ten environments (E0 above; macOS 26.1 arm64 with Node.js 24.22.1, 22.23.4 and 25.7.0; linux x64 emulated with Node.js 24.22.1; Electron 43.7.7 as Node with V8 15.0 and pointer compression on; E9, Node.js 24.22.3 with V8 13.6 built with pointer compression, the Node.js project's unofficial `linux-x64-pointer-compression` build, emulated linux x64 and run beside E2; narrowing runs on E6, Deno 2.9.8 with V8 15.0.245.2, linux arm64, and E8, Electron 38.8.6 as Node with V8 14.0.365.10; E10, Google Chrome 158.0.8127.89 with V8 15.8.62.31, macOS arm64, headless, page variants as described in §6.4); outputs in the matrix blocks of §6.4. Rank 1, primary measurement. Backs: every ✅[^lab-matrix]. The heap-limit runs with `--max-old-space-size` also used a second Electron build with pointer compression on: Electron 38.8.6 run as Node (V8 14.0.365.10), macOS arm64. [^lab-matrix]
-- Lab, Windows x64 and native Linux x64, 2026-12-02: this doc's scripts on Windows 11 Pro 10.0.26300 x64 (ASUS ROG Strix G512LI, Intel Core i7-10750H, 31.8 GB, AC power, power plan "Performance") with the official Node.js 22.23.4, 24.22.1 and 25.7.0 `win-x64` zips, as Windows copies (`/tmp/` replaced by a lab folder) and, for two scripts, as printed; the timing scripts three times each, `lazy-timing.mjs` and `forced-gc.mjs` also in WSL 2 (Ubuntu 24.04.5) with Node.js 24.22.1 `linux-x64`, 24.22.3 `linux-x64` and 24.22.3 `linux-x64-pointer-compression` (tarballs checked against their SHASUMS256.txt); each timing run started with a one-second CPU sample below 15 %; method in `v8-compiler-pipeline-deep-dive.md` §6.5; outputs and run log kept with the lab, outside this repository. [^lab-windows]
+- Lab, Windows x64 and native Linux x64, 2026-12-02: this doc's scripts on Windows 11 Pro 10.0.26300 x64 (ASUS ROG Strix G512LI, Intel Core i7-10750H, 31.8 GB, AC power, power plan "Performance") with the official Node.js 22.23.4, 24.22.1 and 25.7.0 `win-x64` zips, as Windows copies (`/tmp/` replaced by a lab folder) and, for two scripts, as printed; the timing scripts three times each, `lazy-timing.mjs` and `forced-gc.mjs` also in WSL 2 (Ubuntu 24.04.5) with Node.js 24.22.1 `linux-x64`, 24.22.3 `linux-x64` and 24.22.3 `linux-x64-pointer-compression` (tarballs checked against their SHASUMS256.txt); each timing run started with a one-second CPU sample below 15 %; method in `v8-compiler-pipeline-deep-dive.md` §6.5; outputs and run log in [`research/js-runtime/v8-windows-lab-2026-12/matrix-w/`](../../research/js-runtime/v8-windows-lab-2026-12/matrix-w/README.md) and [`research/js-runtime/v8-windows-lab-2026-12/t55-wsl/`](../../research/js-runtime/v8-windows-lab-2026-12/t55-wsl/README.md). [^lab-windows]
+- Lab, Electron 45.6.0 on Windows x64, 2026-12-03: Windows 11 x64 native (Smart App Control off, `VerifiedAndReputablePolicyState` 0), the laptop of the 2026-12-02 run; `npm install electron` (45.6.0) in a lab folder, unpacked by the package's own `install.js` run with Node.js 24.22.1, from the cached `electron-v45.6.0-win32-x64.zip` (SHA-256 `db3d574a51ccedc5b113002b364a9f5d89def2764dc42f9c3bbcf4fb49759ce9`, the value in the package's `checksums.json`); `electron.exe` `NotSigned` (`Get-AuthenticodeSignature`); its fuse wire read from the file: `RunAsNode` on and every fuse at the default listed on Electron's Fuses page (read 2026-12-03; linked in the References of `v8-object-and-value-representation-deep-dive.md`); `process.versions`: electron 45.6.0, node 24.23.0, v8 15.6.75.63-electron.46fec525e2404bf6; run as Node with `ELECTRON_RUN_AS_NODE=1`, called directly, on the Windows copies of the scripts (method in `v8-compiler-pipeline-deep-dive.md` §6.5), once per script (three times where the 2026-12-02 run repeated one), while other jobs ran on the machine, so no timing script in that pass; later the same day, from 15:41 to 15:50, the timing scripts of this doc and `pretenure-count.mjs`, of the two other V8 deep dives and of the engine labs of `problem-classes-javascript-engine.md`, 87 runs (three per script), on AC power with the power plan "Performance", each run started on its first try when a one-second sample of `\Processor(_Total)\% Processor Time` was below 20 % (start CPU 4.2 to 15.4 %, median 7.9 %; the run log lists the processes running at each start); outputs and run log in [`research/js-runtime/v8-windows-lab-2026-12/electron-runs/`](../../research/js-runtime/v8-windows-lab-2026-12/electron-runs/README.md). [^lab-windows-electron]
+- Lab, portable scripts, 2026-12-03 (tracker item T-151): the six scripts changed that day (§6.5), each run once as printed: natively on Windows 11 Pro 10.0.26300 x64 (Smart App Control off; the laptop of the 2026-12-02 run) with the Node.js 24.22.1 on the `PATH`, called as `node <script>`, and in `node:24.22.1-alpine` (digest `sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53`, linux/amd64, `process.arch` `x64`, Docker Desktop 29.9.2 on that laptop) with `--network none`, next to the scripts as printed before the change in the same image; the four timing scripts were stopped at their first timing row. Each output was compared line by line with the quoted one, with the earlier text's output and with the 2026-12-02 Windows run of the same script on 24.22.1, after masking times and the architecture word. Other jobs shared the machine, so no timing was taken; outputs in [`research/js-runtime/v8-windows-lab-2026-12/t151-portable/`](../../research/js-runtime/v8-windows-lab-2026-12/t151-portable/README.md). [^lab-t151]
 
 ## Related
 

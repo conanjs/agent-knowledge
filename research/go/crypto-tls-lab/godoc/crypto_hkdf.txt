@@ -1,0 +1,12 @@
+package hkdf // import "crypto/hkdf"
+
+Package hkdf implements the HMAC-based Extract-and-Expand Key Derivation
+Function (HKDF) as defined in RFC 5869.
+
+HKDF is a cryptographic key derivation function (KDF) with the goal of expanding
+limited input keying material into one or more cryptographically strong secret
+keys.
+
+func Expand[H hash.Hash](h func() H, pseudorandomKey []byte, info string, keyLength int) ([]byte, error)
+func Extract[H hash.Hash](h func() H, secret, salt []byte) ([]byte, error)
+func Key[Hash hash.Hash](h func() Hash, secret, salt []byte, info string, keyLength int) ([]byte, error)

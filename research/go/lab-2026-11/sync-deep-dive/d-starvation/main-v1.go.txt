@@ -1,0 +1,98 @@
+// Example (d): how long does one waiter wait for a lock that another goroutine
+// re-takes in a tight loop? sync.Mutex (starvation mode after 1 ms),
+// a channel used as a lock (first-in, first-out hand-off) and a
+// compare-and-swap spin lock (no queue, no hand-off).
+// Run: go run .   (GOMAXPROCS = 8, the container default)
+package main
+
+import (
+	"fmt"
+	"runtime"
+	"slices"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+type locker interface {
+	Lock()
+	Unlock()
+}
+
+type chanLock chan struct{}
+
+func (c chanLock) Lock()   { c <- struct{}{} }
+func (c chanLock) Unlock() { <-c }
+
+type spinLock struct{ v atomic.Bool }
+
+func (s *spinLock) Lock() {
+	for !s.v.CompareAndSwap(false, true) {
+		runtime.Gosched()
+	}
+}
+func (s *spinLock) Unlock() { s.v.Store(false) }
+
+func run(name string, l locker, samples int) {
+	var stop atomic.Bool
+	var hogOps int64
+	shared := 0
+	var wg sync.WaitGroup
+	wg.Go(func() { // the hog: re-locks as soon as it unlocks
+		for !stop.Load() {
+			l.Lock()
+			for range 50 {
+				shared++
+			}
+			l.Unlock()
+			hogOps++
+		}
+	})
+	time.Sleep(10 * time.Millisecond)
+	waits := make([]time.Duration, 0, samples)
+	start := time.Now()
+	for range samples {
+		t0 := time.Now()
+		l.Lock()
+		w := time.Since(t0)
+		shared++
+		l.Unlock()
+		waits = append(waits, w)
+		time.Sleep(100 * time.Microsecond)
+	}
+	elapsed := time.Since(start)
+	stop.Store(true)
+	wg.Wait()
+
+	slices.Sort(waits)
+	pct := func(p float64) time.Duration { return waits[int(p*float64(len(waits)-1))] }
+	var b [5]int // <10µs, 10–100µs, 100µs–1ms, 1–2ms, >2ms
+	for _, w := range waits {
+		switch {
+		case w < 10*time.Microsecond:
+			b[0]++
+		case w < 100*time.Microsecond:
+			b[1]++
+		case w < time.Millisecond:
+			b[2]++
+		case w < 2*time.Millisecond:
+			b[3]++
+		default:
+			b[4]++
+		}
+	}
+	fmt.Printf("%-10s waits=%d p50=%v p90=%v p99=%v max=%v | <10µs:%d 10-100µs:%d 100µs-1ms:%d 1-2ms:%d >2ms:%d | hog %.1f M locks/s\n",
+		name, len(waits), pct(0.50).Round(100*time.Nanosecond), pct(0.90).Round(100*time.Nanosecond),
+		pct(0.99).Round(time.Microsecond), waits[len(waits)-1].Round(time.Microsecond),
+		b[0], b[1], b[2], b[3], b[4], float64(hogOps)/elapsed.Seconds()/1e6)
+}
+
+func main() {
+	fmt.Println("GOMAXPROCS", runtime.GOMAXPROCS(0), runtime.Version())
+	for round := 1; round <= 3; round++ {
+		fmt.Println("round", round)
+		run("mutex", &sync.Mutex{}, 2000)
+		run("chan-lock", make(chanLock, 1), 2000)
+		run("spin-lock", &spinLock{}, 2000)
+	}
+}

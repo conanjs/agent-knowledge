@@ -7,7 +7,7 @@ last-updated: 2026-11-24
 
 # Bun, the JavaScript toolkit
 
-Bun from the basics to advanced use, written in our own words: one binary that is a JavaScript and TypeScript runtime (built on JavaScriptCore, written in Zig up to 1.3 and in Rust since 1.4), a package manager, a bundler and a test runner. The subtopics follow that split, then go past it: the HTTP server and networking APIs, the system APIs (files, processes and the Bun Shell, SQLite and SQL, workers and FFI, built-in utilities), Node.js compatibility and migration, and the internals (the JavaScriptCore engine, the event loop, measured performance against Node.js 24). Every behaviour was run in Bun 1.4.5 in the `oven/bun:1.4.5` image of the lab described in `linux/lab-setup.md` (plus `bunlab:1`, the same image with git, a C toolchain and a Secret Service; PostgreSQL and MySQL containers; and a Mac for code signing), and compared with Node.js 24.22.1 where that sharpens a point. Start with `learning-path.md`. Not covered: frameworks built on Bun (Elysia, Hono, Next.js), hosting providers' deploy guides, and JavaScript language behaviour that is the same in every engine (see `javascript/`).
+Bun from the basics to advanced use, written in our own words: one binary that is a JavaScript and TypeScript runtime (built on JavaScriptCore, written in Zig up to 1.3 and in Rust since 1.4), a package manager, a bundler and a test runner. The subtopics follow that split, then go past it: the HTTP server and networking APIs, the system APIs (files, processes and the Bun Shell, SQLite and SQL, workers and FFI, built-in utilities), Node.js compatibility and migration, and the internals (the JavaScriptCore engine, the event loop, measured performance against Node.js 24). Every behaviour was run in Bun 1.4.5 in the `oven/bun:1.4.5` image of the lab described in `linux/lab-setup.md` (plus `bunlab:1`, the same image with git, a C toolchain and a Secret Service; PostgreSQL and MySQL containers; and a Mac for code signing), and compared with Node.js 24.22.1 where that sharpens a point. Some docs add later runs on Windows 11 x64 and on macOS, each named in that doc's references. Start with `learning-path.md`. Not covered: frameworks built on Bun (Elysia, Hono, Next.js), hosting providers' deploy guides, and JavaScript language behaviour that is the same in every engine (see `javascript/`).
 
 ## Docs
 | Doc | Type | Summary | Status |
@@ -33,4 +33,4 @@ Bun from the basics to advanced use, written in our own words: one binary that i
 ## Related
 - `js-runtime/` — V8 and Node.js runtime behaviour, the comparison point for Bun.
 - `javascript/` — the language itself, measured in Node.js 24.
-- `linux/lab-setup.md` — the lab every example ran in.
+- `linux/lab-setup.md` — the lab most examples ran in.

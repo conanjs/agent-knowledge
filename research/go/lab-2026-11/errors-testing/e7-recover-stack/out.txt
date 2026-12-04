@@ -1,0 +1,35 @@
+## host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack); image golang:1.27.4 (golang@sha256:205c7636d74e0ffbe3d007162df7d74f859f5a8c8322dfb9f907977686c126cf)
+## date: 2026-12-01T00:32:02Z  load: 17.39 14.93 10.43
+## mode: offline
+$ go version
+go version go1.27.4 linux/arm64
+[exit 0]
+$ cat go.mod
+module lab
+
+go 1.27.4
+[exit 0]
+$ go run .
+without the stack (1 line):
+job panicked: runtime error: index out of range [2] with length 1
+
+with debug.Stack (15 lines):
+job panicked: runtime error: index out of range [2] with length 1
+goroutine 1 [running]:
+runtime/debug.Stack()
+	/usr/local/go/src/runtime/debug/stack.go:26 +0x64
+main.runWithStack.func1()
+	/src/main.go:27 +0x34
+panic({0x16f7e0?, 0x40464d3c6060?})
+	/usr/local/go/src/runtime/panic.go:859 +0x120
+main.job.third(...)
+	/src/main.go:12
+main.runWithStack({{0x40464d437e38?, 0x40464d3b0030?, 0xb5754?}})
+	/src/main.go:30 +0x7c
+main.main()
+	/src/main.go:37 +0xc8
+
+[exit 0]
+$ go vet ./...
+[exit 0]
+## docker exit: 0

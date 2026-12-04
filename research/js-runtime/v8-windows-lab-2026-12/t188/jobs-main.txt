@@ -1,0 +1,110 @@
+# T-188 main jobs: 3 rounds; per round and case: perf record with call chains (rec), with LBR branch stacks (lbr), then
+# perf stat counter sets a and b on the short and the long run (T-152's long-minus-short method); c and n interleaved
+rec-literal-c-r1|c|bash rec.sh cyc rec-literal-c-r1 {NODE} --allow-natives-syntax proto-one.mjs literal
+rec-literal-n-r1|n|bash rec.sh cyc rec-literal-n-r1 {NODE} --allow-natives-syntax proto-one.mjs literal
+lbr-literal-c-r1|c|bash rec.sh lbr lbr-literal-c-r1 {NODE} --allow-natives-syntax proto-one.mjs literal
+lbr-literal-n-r1|n|bash rec.sh lbr lbr-literal-n-r1 {NODE} --allow-natives-syntax proto-one.mjs literal
+cnt-a-literal-1-c-r1|c|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs literal 1
+cnt-a-literal-1-n-r1|n|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs literal 1
+cnt-a-literal-8-c-r1|c|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs literal 8
+cnt-a-literal-8-n-r1|n|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs literal 8
+cnt-b-literal-1-c-r1|c|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs literal 1
+cnt-b-literal-1-n-r1|n|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs literal 1
+cnt-b-literal-8-c-r1|c|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs literal 8
+cnt-b-literal-8-n-r1|n|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs literal 8
+rec-spo-c-r1|c|bash rec.sh cyc rec-spo-c-r1 {NODE} --allow-natives-syntax proto-one.mjs spo
+rec-spo-n-r1|n|bash rec.sh cyc rec-spo-n-r1 {NODE} --allow-natives-syntax proto-one.mjs spo
+lbr-spo-c-r1|c|bash rec.sh lbr lbr-spo-c-r1 {NODE} --allow-natives-syntax proto-one.mjs spo
+lbr-spo-n-r1|n|bash rec.sh lbr lbr-spo-n-r1 {NODE} --allow-natives-syntax proto-one.mjs spo
+cnt-a-spo-1-c-r1|c|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs spo 1
+cnt-a-spo-1-n-r1|n|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs spo 1
+cnt-a-spo-8-c-r1|c|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs spo 8
+cnt-a-spo-8-n-r1|n|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs spo 8
+cnt-b-spo-1-c-r1|c|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs spo 1
+cnt-b-spo-1-n-r1|n|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs spo 1
+cnt-b-spo-8-c-r1|c|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs spo 8
+cnt-b-spo-8-n-r1|n|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs spo 8
+rec-slice-c-r1|c|bash rec.sh cyc rec-slice-c-r1 {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 100
+rec-slice-n-r1|n|bash rec.sh cyc rec-slice-n-r1 {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 100
+lbr-slice-c-r1|c|bash rec.sh lbr lbr-slice-c-r1 {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 100
+lbr-slice-n-r1|n|bash rec.sh lbr lbr-slice-n-r1 {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 100
+cnt-a-slice-1-c-r1|c|bash cnt.sh a {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 1
+cnt-a-slice-1-n-r1|n|bash cnt.sh a {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 1
+cnt-a-slice-101-c-r1|c|bash cnt.sh a {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 101
+cnt-a-slice-101-n-r1|n|bash cnt.sh a {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 101
+cnt-b-slice-1-c-r1|c|bash cnt.sh b {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 1
+cnt-b-slice-1-n-r1|n|bash cnt.sh b {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 1
+cnt-b-slice-101-c-r1|c|bash cnt.sh b {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 101
+cnt-b-slice-101-n-r1|n|bash cnt.sh b {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 101
+rec-literal-c-r2|c|bash rec.sh cyc rec-literal-c-r2 {NODE} --allow-natives-syntax proto-one.mjs literal
+rec-literal-n-r2|n|bash rec.sh cyc rec-literal-n-r2 {NODE} --allow-natives-syntax proto-one.mjs literal
+lbr-literal-c-r2|c|bash rec.sh lbr lbr-literal-c-r2 {NODE} --allow-natives-syntax proto-one.mjs literal
+lbr-literal-n-r2|n|bash rec.sh lbr lbr-literal-n-r2 {NODE} --allow-natives-syntax proto-one.mjs literal
+cnt-a-literal-1-c-r2|c|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs literal 1
+cnt-a-literal-1-n-r2|n|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs literal 1
+cnt-a-literal-8-c-r2|c|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs literal 8
+cnt-a-literal-8-n-r2|n|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs literal 8
+cnt-b-literal-1-c-r2|c|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs literal 1
+cnt-b-literal-1-n-r2|n|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs literal 1
+cnt-b-literal-8-c-r2|c|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs literal 8
+cnt-b-literal-8-n-r2|n|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs literal 8
+rec-spo-c-r2|c|bash rec.sh cyc rec-spo-c-r2 {NODE} --allow-natives-syntax proto-one.mjs spo
+rec-spo-n-r2|n|bash rec.sh cyc rec-spo-n-r2 {NODE} --allow-natives-syntax proto-one.mjs spo
+lbr-spo-c-r2|c|bash rec.sh lbr lbr-spo-c-r2 {NODE} --allow-natives-syntax proto-one.mjs spo
+lbr-spo-n-r2|n|bash rec.sh lbr lbr-spo-n-r2 {NODE} --allow-natives-syntax proto-one.mjs spo
+cnt-a-spo-1-c-r2|c|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs spo 1
+cnt-a-spo-1-n-r2|n|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs spo 1
+cnt-a-spo-8-c-r2|c|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs spo 8
+cnt-a-spo-8-n-r2|n|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs spo 8
+cnt-b-spo-1-c-r2|c|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs spo 1
+cnt-b-spo-1-n-r2|n|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs spo 1
+cnt-b-spo-8-c-r2|c|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs spo 8
+cnt-b-spo-8-n-r2|n|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs spo 8
+rec-slice-c-r2|c|bash rec.sh cyc rec-slice-c-r2 {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 100
+rec-slice-n-r2|n|bash rec.sh cyc rec-slice-n-r2 {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 100
+lbr-slice-c-r2|c|bash rec.sh lbr lbr-slice-c-r2 {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 100
+lbr-slice-n-r2|n|bash rec.sh lbr lbr-slice-n-r2 {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 100
+cnt-a-slice-1-c-r2|c|bash cnt.sh a {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 1
+cnt-a-slice-1-n-r2|n|bash cnt.sh a {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 1
+cnt-a-slice-101-c-r2|c|bash cnt.sh a {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 101
+cnt-a-slice-101-n-r2|n|bash cnt.sh a {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 101
+cnt-b-slice-1-c-r2|c|bash cnt.sh b {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 1
+cnt-b-slice-1-n-r2|n|bash cnt.sh b {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 1
+cnt-b-slice-101-c-r2|c|bash cnt.sh b {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 101
+cnt-b-slice-101-n-r2|n|bash cnt.sh b {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 101
+rec-literal-c-r3|c|bash rec.sh cyc rec-literal-c-r3 {NODE} --allow-natives-syntax proto-one.mjs literal
+rec-literal-n-r3|n|bash rec.sh cyc rec-literal-n-r3 {NODE} --allow-natives-syntax proto-one.mjs literal
+lbr-literal-c-r3|c|bash rec.sh lbr lbr-literal-c-r3 {NODE} --allow-natives-syntax proto-one.mjs literal
+lbr-literal-n-r3|n|bash rec.sh lbr lbr-literal-n-r3 {NODE} --allow-natives-syntax proto-one.mjs literal
+cnt-a-literal-1-c-r3|c|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs literal 1
+cnt-a-literal-1-n-r3|n|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs literal 1
+cnt-a-literal-8-c-r3|c|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs literal 8
+cnt-a-literal-8-n-r3|n|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs literal 8
+cnt-b-literal-1-c-r3|c|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs literal 1
+cnt-b-literal-1-n-r3|n|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs literal 1
+cnt-b-literal-8-c-r3|c|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs literal 8
+cnt-b-literal-8-n-r3|n|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs literal 8
+rec-spo-c-r3|c|bash rec.sh cyc rec-spo-c-r3 {NODE} --allow-natives-syntax proto-one.mjs spo
+rec-spo-n-r3|n|bash rec.sh cyc rec-spo-n-r3 {NODE} --allow-natives-syntax proto-one.mjs spo
+lbr-spo-c-r3|c|bash rec.sh lbr lbr-spo-c-r3 {NODE} --allow-natives-syntax proto-one.mjs spo
+lbr-spo-n-r3|n|bash rec.sh lbr lbr-spo-n-r3 {NODE} --allow-natives-syntax proto-one.mjs spo
+cnt-a-spo-1-c-r3|c|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs spo 1
+cnt-a-spo-1-n-r3|n|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs spo 1
+cnt-a-spo-8-c-r3|c|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs spo 8
+cnt-a-spo-8-n-r3|n|bash cnt.sh a {NODE} --allow-natives-syntax proto-one.mjs spo 8
+cnt-b-spo-1-c-r3|c|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs spo 1
+cnt-b-spo-1-n-r3|n|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs spo 1
+cnt-b-spo-8-c-r3|c|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs spo 8
+cnt-b-spo-8-n-r3|n|bash cnt.sh b {NODE} --allow-natives-syntax proto-one.mjs spo 8
+rec-slice-c-r3|c|bash rec.sh cyc rec-slice-c-r3 {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 100
+rec-slice-n-r3|n|bash rec.sh cyc rec-slice-n-r3 {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 100
+lbr-slice-c-r3|c|bash rec.sh lbr lbr-slice-c-r3 {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 100
+lbr-slice-n-r3|n|bash rec.sh lbr lbr-slice-n-r3 {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 100
+cnt-a-slice-1-c-r3|c|bash cnt.sh a {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 1
+cnt-a-slice-1-n-r3|n|bash cnt.sh a {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 1
+cnt-a-slice-101-c-r3|c|bash cnt.sh a {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 101
+cnt-a-slice-101-n-r3|n|bash cnt.sh a {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 101
+cnt-b-slice-1-c-r3|c|bash cnt.sh b {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 1
+cnt-b-slice-1-n-r3|n|bash cnt.sh b {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 1
+cnt-b-slice-101-c-r3|c|bash cnt.sh b {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 101
+cnt-b-slice-101-n-r3|n|bash cnt.sh b {NODE} --allow-natives-syntax protect-one.mjs elements slice 10000 smi 300 101

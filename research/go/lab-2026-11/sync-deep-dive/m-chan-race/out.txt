@@ -1,0 +1,29 @@
+# host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack), image golang:1.27.4
+# date: 2026-12-01 01:31:45 +0700
+# uptime before:  1:31  up 2 days, 16:27, 1 user, load averages: 12.98 14.07 13.98
+$ go version; grep "^go " go.mod; echo "--- go run -race . (sender keeps writing)"; go run -race .; echo "exit status: $?"; echo "--- go run -race . fixed"; go run -race . fixed; echo "exit status: $?"
+go version go1.27.4 linux/arm64
+go 1.27.4
+--- go run -race . (sender keeps writing)
+==================
+WARNING: DATA RACE
+Read at 0x00c0000ae018 by main goroutine:
+  main.main()
+      /src/main.go:28 +0x3a4
+
+Previous write at 0x00c0000ae018 by goroutine 8:
+  main.main.func1()
+      /src/main.go:22 +0x64
+
+Goroutine 8 (finished) created at:
+  main.main()
+      /src/main.go:20 +0x2dc
+==================
+total: 12
+Found 1 data race(s)
+exit status 66
+exit status: 1
+--- go run -race . fixed
+total: 11
+exit status: 0
+# uptime after:  1:32  up 2 days, 16:28, 1 user, load averages: 12.66 13.95 13.94

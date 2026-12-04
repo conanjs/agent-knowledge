@@ -1,0 +1,8 @@
+vm.mmap_rnd_bits=32
+$ /work/san-tsan/x86_64-unknown-linux-gnu/debug/data_race ok   (attempt 1)
+FATAL: ThreadSanitizer: encountered an incompatible memory layout but was unable to disable ASLR (perhaps sandboxing is enabled?).
+FATAL: Please rerun with lower ASLR entropy, ASLR disabled, and/or sandboxing disabled.
+exit=66
+$ setarch x86_64 -R true
+setarch: failed to set personality to x86_64: Operation not permitted
+exit=1

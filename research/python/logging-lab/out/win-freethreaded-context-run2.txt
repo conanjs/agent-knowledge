@@ -1,0 +1,43 @@
+== lab_context.py
+python 3.15.2 Windows AMD64 gil_enabled=False thread_inherit_context=1 default_start_method=spawn
+
+-- A. filter on the QueueHandler (runs in the logging task)
+  req-1 start    request_id=req-1  taskName=task-req-1  emitted in Thread-1 (_monitor)  ok
+  req-2 start    request_id=req-2  taskName=task-req-2  emitted in Thread-1 (_monitor)  ok
+  req-3 start    request_id=req-3  taskName=task-req-3  emitted in Thread-1 (_monitor)  ok
+  req-1 middle   request_id=req-1  taskName=task-req-1  emitted in Thread-1 (_monitor)  ok
+  req-2 middle   request_id=req-2  taskName=task-req-2  emitted in Thread-1 (_monitor)  ok
+  req-3 middle   request_id=req-3  taskName=task-req-3  emitted in Thread-1 (_monitor)  ok
+  req-1 end      request_id=req-1  taskName=task-req-1  emitted in Thread-1 (_monitor)  ok
+  req-2 end      request_id=req-2  taskName=task-req-2  emitted in Thread-1 (_monitor)  ok
+  req-3 end      request_id=req-3  taskName=task-req-3  emitted in Thread-1 (_monitor)  ok
+  records: 9, wrong request_id: 0
+
+-- B. filter on the handler behind the listener (runs in the listener thread)
+  req-1 start    request_id=-      taskName=task-req-1  emitted in Thread-2 (_monitor)  WRONG
+  req-2 start    request_id=-      taskName=task-req-2  emitted in Thread-2 (_monitor)  WRONG
+  req-3 start    request_id=-      taskName=task-req-3  emitted in Thread-2 (_monitor)  WRONG
+  req-1 middle   request_id=-      taskName=task-req-1  emitted in Thread-2 (_monitor)  WRONG
+  req-2 middle   request_id=-      taskName=task-req-2  emitted in Thread-2 (_monitor)  WRONG
+  req-3 middle   request_id=-      taskName=task-req-3  emitted in Thread-2 (_monitor)  WRONG
+  req-1 end      request_id=-      taskName=task-req-1  emitted in Thread-2 (_monitor)  WRONG
+  req-2 end      request_id=-      taskName=task-req-2  emitted in Thread-2 (_monitor)  WRONG
+  req-3 end      request_id=-      taskName=task-req-3  emitted in Thread-2 (_monitor)  WRONG
+  records: 9, wrong request_id: 9
+
+-- C. work handed to another thread from inside a request
+  req-1 Thread                     request_id=req-1  thread=Thread-4 (blocking_work)     ok
+  req-1 Thread(context=)           request_id=req-1  thread=Thread-5 (blocking_work)     ok
+  req-1 to_thread                  request_id=req-1  thread=asyncio_0                    ok
+  req-1 run_in_executor            request_id=req-1  thread=pool_0                       ok
+  req-1 executor+copy_context      request_id=req-1  thread=pool_0                       ok
+  req-2 Thread                     request_id=req-2  thread=Thread-6 (blocking_work)     ok
+  req-2 Thread(context=)           request_id=req-2  thread=Thread-7 (blocking_work)     ok
+  req-2 to_thread                  request_id=req-2  thread=asyncio_0                    ok
+  req-2 run_in_executor            request_id=req-1  thread=pool_0                       WRONG
+  req-2 executor+copy_context      request_id=req-2  thread=pool_0                       ok
+
+-- D. LoggerAdapter
+  merge_extra=False -> query sent conn=c-7 user=?
+  merge_extra=True  -> query sent conn=c-7 user=u-1
+exit code 0

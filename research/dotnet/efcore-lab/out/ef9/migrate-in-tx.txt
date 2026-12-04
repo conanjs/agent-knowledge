@@ -1,0 +1,54 @@
+dbug: RelationalEventId.TransactionStarting[20209] 
+      Beginning transaction with isolation level 'Unspecified'.
+dbug: RelationalEventId.TransactionStarted[20200] 
+      Began transaction with isolation level 'Serializable'.
+warn: RelationalEventId.MigrationsUserTransactionWarning[20412] 
+      A transaction was started before applying migrations. This prevents a database lock to be acquired and hence the database will not be protected from concurrent migration applications. The transactions and execution strategy are already managed by EF as needed. Remove the external transaction.
+dbug: RelationalEventId.MigrateUsingConnection[20400] 
+      Migrating using database 'main' on server 'D:\Company\labs-windows\round-1203\b3-ef-pg\work\ef9\intx.db'.
+info: RelationalEventId.CommandExecuted[20101] 
+      Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+          "MigrationId" TEXT NOT NULL CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY,
+          "ProductVersion" TEXT NOT NULL
+      );
+info: RelationalEventId.CommandExecuted[20101] 
+      Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT COUNT(*) FROM "sqlite_master" WHERE "name" = '__EFMigrationsHistory' AND "type" = 'table';
+info: RelationalEventId.CommandExecuted[20101] 
+      Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT "MigrationId", "ProductVersion"
+      FROM "__EFMigrationsHistory"
+      ORDER BY "MigrationId";
+info: RelationalEventId.MigrationApplying[20402] 
+      Applying migration '20261203025251_Initial'.
+info: RelationalEventId.CommandExecuted[20101] 
+      Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      CREATE TABLE "Blogs" (
+          "Id" INTEGER NOT NULL CONSTRAINT "PK_Blogs" PRIMARY KEY AUTOINCREMENT,
+          "Name" TEXT NOT NULL
+      );
+info: RelationalEventId.CommandExecuted[20101] 
+      Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+      VALUES ('20261203025251_Initial', '9.0.23');
+info: RelationalEventId.MigrationApplying[20402] 
+      Applying migration '20261203025259_AddRating'.
+info: RelationalEventId.CommandExecuted[20101] 
+      Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      ALTER TABLE "Blogs" ADD "Rating" INTEGER NOT NULL DEFAULT 0;
+info: RelationalEventId.CommandExecuted[20101] 
+      Executed DbCommand (_ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+      VALUES ('20261203025259_AddRating', '9.0.23');
+dbug: RelationalEventId.TransactionCommitting[20210] 
+      Committing transaction.
+dbug: RelationalEventId.TransactionCommitted[20202] 
+      Committed transaction.
+dbug: RelationalEventId.TransactionDisposed[20204] 
+      Disposing transaction.
+[tx] Migrate() inside an explicit transaction returned
+[tx] tables: Blogs; __EFMigrationsHistory; sqlite_sequence
+[tx] __EFMigrationsHistory: 20261203025251_Initial | 9.0.23; 20261203025259_AddRating | 9.0.23
+[tx] Blogs columns: Id INTEGER; Name TEXT; Rating INTEGER
+exit=0

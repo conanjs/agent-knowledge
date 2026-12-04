@@ -1,0 +1,144 @@
+$ cargo +nightly-2026-12-02 build -q -Zbuild-std --target x86_64-pc-windows-msvc --bin heap_oob
+error: failed to run `rustc` to learn about target-specific information
+
+Caused by:
+  process didn't exit successfully: `%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\bin\rustc.exe - --crate-name ___ --print=file-names -Zsanitizer=leak --target x86_64-pc-windows-msvc --crate-type bin --crate-type rlib --crate-type dylib --crate-type cdylib --crate-type staticlib --crate-type proc-macro --print=sysroot --print=split-debuginfo --print=crate-name --print=cfg -Wwarnings` (exit code: 1)
+  --- stdout
+  ___.exe
+  lib___.rlib
+  ___.dll
+  ___.dll
+  ___.lib
+  ___.dll
+  %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc
+  packed
+  ___
+  debug_assertions
+  fmt_debug="full"
+  overflow_checks
+  panic="unwind"
+  proc_macro
+  relocation_model="pic"
+  sanitize="leak"
+  target_abi=""
+  target_arch="x86_64"
+  target_endian="little"
+  target_env="msvc"
+  target_family="windows"
+  target_feature="cmpxchg16b"
+  target_feature="fxsr"
+  target_feature="lahfsahf"
+  target_feature="sse"
+  target_feature="sse2"
+  target_feature="sse3"
+  target_feature="x87"
+  target_has_atomic
+  target_has_atomic="128"
+  target_has_atomic="16"
+  target_has_atomic="32"
+  target_has_atomic="64"
+  target_has_atomic="8"
+  target_has_atomic="ptr"
+  target_has_atomic_load_store
+  target_has_atomic_load_store="128"
+  target_has_atomic_load_store="16"
+  target_has_atomic_load_store="32"
+  target_has_atomic_load_store="64"
+  target_has_atomic_load_store="8"
+  target_has_atomic_load_store="ptr"
+  target_has_atomic_primitive_alignment="128"
+  target_has_atomic_primitive_alignment="16"
+  target_has_atomic_primitive_alignment="32"
+  target_has_atomic_primitive_alignment="64"
+  target_has_atomic_primitive_alignment="8"
+  target_has_atomic_primitive_alignment="ptr"
+  target_has_reliable_f128
+  target_has_reliable_f16
+  target_has_reliable_f16_math
+  target_has_threads
+  target_object_format="coff"
+  target_os="windows"
+  target_pointer_width="64"
+  target_thread_local
+  target_vendor="pc"
+  ub_checks
+  windows
+
+  --- stderr
+  error: leak sanitizer is not supported for this target
+
+  error: aborting due to 1 previous error
+
+exit=101
+$ cargo +nightly-2026-12-02 build -q -Zbuild-std --target x86_64-pc-windows-msvc --bin heap_oob
+error: failed to run `rustc` to learn about target-specific information
+
+Caused by:
+  process didn't exit successfully: `%USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc\bin\rustc.exe - --crate-name ___ --print=file-names -Zsanitizer=memory --target x86_64-pc-windows-msvc --crate-type bin --crate-type rlib --crate-type dylib --crate-type cdylib --crate-type staticlib --crate-type proc-macro --print=sysroot --print=split-debuginfo --print=crate-name --print=cfg -Wwarnings` (exit code: 1)
+  --- stdout
+  ___.exe
+  lib___.rlib
+  ___.dll
+  ___.dll
+  ___.lib
+  ___.dll
+  %USERPROFILE%\.rustup\toolchains\nightly-2026-12-02-x86_64-pc-windows-msvc
+  packed
+  ___
+  debug_assertions
+  fmt_debug="full"
+  overflow_checks
+  panic="unwind"
+  proc_macro
+  relocation_model="pic"
+  sanitize="memory"
+  target_abi=""
+  target_arch="x86_64"
+  target_endian="little"
+  target_env="msvc"
+  target_family="windows"
+  target_feature="cmpxchg16b"
+  target_feature="fxsr"
+  target_feature="lahfsahf"
+  target_feature="sse"
+  target_feature="sse2"
+  target_feature="sse3"
+  target_feature="x87"
+  target_has_atomic
+  target_has_atomic="128"
+  target_has_atomic="16"
+  target_has_atomic="32"
+  target_has_atomic="64"
+  target_has_atomic="8"
+  target_has_atomic="ptr"
+  target_has_atomic_load_store
+  target_has_atomic_load_store="128"
+  target_has_atomic_load_store="16"
+  target_has_atomic_load_store="32"
+  target_has_atomic_load_store="64"
+  target_has_atomic_load_store="8"
+  target_has_atomic_load_store="ptr"
+  target_has_atomic_primitive_alignment="128"
+  target_has_atomic_primitive_alignment="16"
+  target_has_atomic_primitive_alignment="32"
+  target_has_atomic_primitive_alignment="64"
+  target_has_atomic_primitive_alignment="8"
+  target_has_atomic_primitive_alignment="ptr"
+  target_has_reliable_f128
+  target_has_reliable_f16
+  target_has_reliable_f16_math
+  target_has_threads
+  target_object_format="coff"
+  target_os="windows"
+  target_pointer_width="64"
+  target_thread_local
+  target_vendor="pc"
+  ub_checks
+  windows
+
+  --- stderr
+  error: memory sanitizer is not supported for this target
+
+  error: aborting due to 1 previous error
+
+exit=101

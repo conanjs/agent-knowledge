@@ -1,0 +1,53 @@
+# host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack), image golang:1.27.4
+# date: 2026-12-01 01:32:21 +0700
+# uptime before:  1:32  up 2 days, 16:28, 1 user, load averages: 11.62 13.58 13.80
+$ go version; test -f go.mod || go mod init lab >/dev/null 2>&1; grep "^go " go.mod; go run .
+go version go1.27.4 linux/arm64
+go 1.27.4
+go1.27.4
+which goroutine's stack each profile recorded: waiter (the blocked call), releaser (the goroutine that unblocked it), or none
+primitive            block profile      mutex profile     
+main.mutexWait       waiter             releaser          
+main.rwmutexWait     waiter             releaser          
+main.waitGroupWait   waiter             none              
+main.condWait        waiter             none              
+main.chanRecvWait    waiter             none              
+main.selectWait      waiter             none              
+main.onceWait        waiter             none              
+--- block profile records that name main (count line and first frames, debug=1) ---
+24176188 1
+#   sync.(*Mutex).Lock+0xc4
+#   main.mutexWait+0xc0
+#   main.main+0x3f
+23532137 1
+#   sync.(*Cond).Wait+0xa3
+#   main.condWait+0x147
+#   main.main+0x4b
+23489553 1
+#   sync.(*RWMutex).RLock+0xcf
+#   main.rwmutexWait+0x7c
+#   main.main+0x43
+23334258 1
+#   runtime.chanrecv1+0x13
+#   main.chanRecvWait+0x7f
+#   main.main+0x4f
+22799834 1
+#   sync.(*WaitGroup).Wait+0xa3
+#   main.waitGroupWait+0x43
+#   main.main+0x47
+22389828 1
+#   sync.(*Mutex).Lock+0x74
+#   sync.(*Once).doSlow+0x20
+#   sync.(*Once).Do+0xa3
+20249880 1
+#   runtime.selectgo+0x553
+#   main.selectWait+0xbf
+#   main.main+0x53
+--- mutex profile records that name main (count line and first frames, debug=1) ---
+23460636 1
+#   sync.(*RWMutex).Unlock+0x9f
+#   main.rwmutexWait.func1+0x33
+22133950 1
+#   sync.(*Mutex).Unlock+0x2c
+#   main.mutexWait.func1+0x18
+# uptime after:  1:32  up 2 days, 16:28, 1 user, load averages: 12.69 13.77 13.87

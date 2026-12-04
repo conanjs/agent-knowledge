@@ -1,0 +1,13 @@
+package ed25519 // import "crypto/ed25519"
+
+func GenerateKey(random io.Reader) (PublicKey, PrivateKey, error)
+    GenerateKey generates a public/private key pair using entropy from random.
+
+    If random is nil, a secure random source is used. (Before Go 1.26, a custom
+    crypto/rand.Reader was used if set by the application. That behavior can be
+    restored with GODEBUG=cryptocustomrand=1. This setting will be removed in a
+    future Go release. Instead, use testing/cryptotest.SetGlobalRandom.)
+
+    The output of this function is deterministic, and equivalent to reading
+    SeedSize bytes from random, and passing them to NewKeyFromSeed.
+

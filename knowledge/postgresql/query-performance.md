@@ -3,105 +3,105 @@ schema: deep-dive/v1
 topic: postgresql
 status: verified
 applies-to: ["PostgreSQL 18 planner manual", "Lab: 18.3 and 19.0"]
-last-updated: 2026-12-01
+last-updated: 2026-12-03
 last-verified: 2026-12-01
 synthesized-into:
-  - { path: postgresql/field-map.md, on: 2026-12-01 }
+  - { path: postgresql/field-map.md, on: 2026-12-03 }
 tags: [explain, buffers, index, planner, statistics, performance, hot]
 ---
 
-# Tìm và sửa lượng việc thừa trong một truy vấn
+# Finding and removing wasted work in a query
 
 ## Summary
-**TL;DR:** Bắt đầu từ truy vấn gây chờ cho người dùng, lấy kế hoạch với tham số đại diện, tìm chỗ số dòng ước tính khác số thực hoặc lượng việc vượt quá kết quả cần. Thử một thay đổi rồi so lại **cả kết quả lẫn chi phí đọc và ghi**. Không có chỉ mục hay kích thước bộ nhớ tối ưu cho mọi bảng. ✅[^ex][^stats][^mem]
+**TL;DR:** Start from the query that makes users wait, get its plan with representative parameters, and find where the estimated row count differs from the actual one, or where the work done exceeds the result needed. Try one change, then compare again **both the result and the cost of reads and writes**. No index or memory size is best for every table. ✅[^ex][^stats][^mem]
 
-**Use this when:** truy vấn chậm ở một số tenant, chậm sau nhập dữ liệu hoặc chỉ chậm khi chạy qua ứng dụng.
+**Use this when:** a query is slow for some tenants, slow after a data load, or slow only when it runs through the application.
 
-**Depth:** tách chờ khóa khỏi xử lý, hiểu scan/join/sort, chọn họ chỉ mục, kiểm tra plan chung/riêng và thống kê đa cột bằng số liệu.
+**Depth:** telling lock waits apart from processing, understanding scans, joins and sorts, choosing an index family, and checking generic and custom plans and multi-column statistics with numbers.
 
-## 1. Xác định đang chờ gì
+## 1. Find out what it is waiting for
 
-1. **Ứng dụng** tách thời gian đợi lấy kết nối, chạy SQL, đọc mạng và chuyển đổi kết quả; ghi kích thước trang, tần suất, phân vị 95 (95% yêu cầu không lâu hơn mức này) theo nhóm tham số. Đây là thiết kế đo lường; kế hoạch server không thay phép đo từ máy khách. ✅[^ex]
-2. **Người vận hành** nhìn `pg_stat_activity` (`state`, `wait_event_type`, `wait_event`) và `pg_blocking_pids(pid)`. Một kết nối đang chờ khóa không nhanh hơn chỉ vì tăng bộ nhớ sort. Không xuất SQL có dữ liệu nhạy cảm vào log chia sẻ. ✅[^mon][^admin]
-3. **Server** có thể gom truy vấn cùng cấu trúc bằng `pg_stat_statements`. Cần nạp vào `shared_preload_libraries` và tạo extension trong database dùng để đọc view; cần query identifier. `calls`, `total_exec_time`, `mean_exec_time`, `rows`, `shared_blks_read` giúp chọn mẫu; **trung bình không cho biết phân vị**, thống kê là tích lũy, không phải từng trace. Không reset bộ đếm dùng chung chỉ để đo thử. ✅[^pgss]
+1. The **application** separates the time spent waiting for a connection, running the SQL, reading from the network and converting the result; it records the page size, the frequency and the 95th percentile (95% of requests take no longer than this) per group of parameters. This is a measurement design; the server's plan does not replace a measurement from the client. ✅[^ex]
+2. The **operator** looks at `pg_stat_activity` (`state`, `wait_event_type`, `wait_event`) and `pg_blocking_pids(pid)`. A connection waiting on a lock does not get faster because you raise the sort memory. Do not export SQL that holds sensitive data into shared logs. ✅[^mon][^admin]
+3. The **server** can group queries of the same structure with `pg_stat_statements`. It must be loaded through `shared_preload_libraries`, and the extension created in the database you read the view from; it needs query identifiers. `calls`, `total_exec_time`, `mean_exec_time`, `rows` and `shared_blks_read` help pick candidates; **an average does not give percentiles**, and the statistics are cumulative, not per trace. Do not reset shared counters just for a trial measurement. ✅[^pgss]
 
 ```sql
--- Không hiển thị văn bản câu lệnh hoặc giá trị tham số.
+-- Does not show the statement text or parameter values.
 SELECT pid, wait_event_type, wait_event, pg_blocking_pids(pid) AS blockers
 FROM pg_stat_activity WHERE datname=current_database() AND state='active';
 ```
 
-## 2. Đọc kế hoạch từ dưới lên
+## 2. Read the plan from the bottom up
 
-Hình dung chuyền hàng `scan → join → sort → limit`; mỗi trạm xuất bao nhiêu kiện quan trọng hơn tên của trạm. `EXPLAIN` ước tính, `EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)` **thực thi** và thêm số thực; `TIMING OFF` bỏ thời gian từng nút, vẫn có thời gian tổng kết. `cost` là đơn vị mô hình, không phải mili giây. Với `loops>1`, `actual rows` là **số trung bình mỗi vòng**, nhân với số vòng để ước lượng đầu ra tổng. Số buffer của nút cha gồm cả con, không cộng dọc cây; `shared hit` không phải đọc đĩa, `shared read` cũng có thể trúng cache hệ điều hành. ✅[^ex][^sqlx][^mon]
+Picture an assembly line `scan → join → sort → limit`: how many parcels each station puts out matters more than the station's name. `EXPLAIN` estimates; `EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)` **executes** the query and adds the actual numbers; `TIMING OFF` drops the per-node timing but keeps the total time. `cost` is in the model's own units, not milliseconds. With `loops>1`, `actual rows` is the **average per loop**; multiply it by the number of loops to estimate the total output. A parent node's buffer counts include its children, so do not add them up the tree; `shared hit` is not a disk read, and a `shared read` may still be served from the operating-system cache. ✅[^ex][^sqlx][^mon]
 
-| Thấy gì ở nút | Diễn giải | Kiểm tra tiếp |
+| What you see at the node | What it means | Check next |
 |---|---|---|
-| `Seq Scan`, hoặc `Bitmap Heap Scan` | Đọc tuần tự có thể rẻ khi cần phần lớn **số dòng của một bảng**; bitmap gom địa chỉ heap theo trang, có thể kết hợp chỉ mục nhưng mất thứ tự chỉ mục. | Tỷ lệ khớp trên bảng thật; không ép tắt `enable_seqscan` như một bản sửa. ✅[^ex][^bitmap] |
-| `Rows Removed by Filter` lớn | Dữ liệu đã tới nút rồi mới bị loại; phân biệt `Filter` với `Index Cond` giới hạn tra cứu. | Có viết `date(col)=...` thay vì khoảng trên cột gốc? Bộ lọc và thứ tự có khớp chỉ mục? ✅[^ex][^expression] |
-| `Nested Loop`, inner `loops` rất lớn | Lặp đầu vào trong cho từng dòng ngoài; tốt khi ngoài nhỏ và trong tra được, tệ khi ngoài thực tế lớn hơn dự báo. | Xem **nút đầu tiên** ước sai; đừng thay mọi nested loop bằng hash join. ✅[^ex] |
-| `Hash Join` / `Merge Join` | Hash tạo bảng băm cho phía xây, dò phía kia; merge đi qua hai luồng đã sắp theo khóa ghép. | Hash `Batches>1`, sort ngoài bộ nhớ, chi phí sắp vs. tận dụng thứ tự có sẵn. ✅[^ex] |
-| `Sort Method: external merge`, `temp read/written` | Có dùng tệp tạm, không mặc nhiên là lỗi. `work_mem` mặc định 4 MB trên PG18, theo **phép toán**, không theo request; hash có thêm `hash_mem_multiplier`. Nhiều worker và kết nối nhân áp lực RAM. | Giảm dữ liệu đầu vào trước, thử `SET LOCAL work_mem` trong transaction thử nghiệm, không nâng toàn cụm vì một báo cáo. ✅[^mem][^ex] |
+| `Seq Scan`, or `Bitmap Heap Scan` | A sequential read can be cheap when you need most of **the rows of a table**; a bitmap groups heap addresses by page and can combine indexes, but loses the index order. | The share of rows that match in the real table; do not turn `enable_seqscan` off as a fix. ✅[^ex][^bitmap] |
+| A large `Rows Removed by Filter` | The data reached the node and was only then thrown away; tell `Filter` apart from `Index Cond`, which narrows the lookup. | Was it written as `date(col)=...` instead of a range on the original column? Do the filter and the order match the index? ✅[^ex][^expression] |
+| `Nested Loop` with a very large inner `loops` | Repeats the inner input for each outer row; good when the outer side is small and the inner side is a lookup, bad when the real outer side is bigger than predicted. | Find the **first node** with a wrong estimate; do not replace every nested loop with a hash join. ✅[^ex] |
+| `Hash Join` / `Merge Join` | Hash builds a hash table from the build side and probes it with the other side; merge walks two streams already sorted on the join key. | Hash `Batches>1`, sorts that spill out of memory, the cost of sorting against using an order that already exists. ✅[^ex] |
+| `Sort Method: external merge`, `temp read/written` | Temporary files were used; that is not automatically a fault. `work_mem` defaults to 4 MB on PG18 and applies **per operation**, not per request; hashing also has `hash_mem_multiplier`. Many workers and connections multiply the pressure on RAM. | Shrink the input first, try `SET LOCAL work_mem` in a test transaction, and do not raise it for the whole cluster because of one report. ✅[^mem][^ex] |
 
-`EXPLAIN ANALYZE` cho `UPDATE` vẫn cập nhật, chờ khóa và chạy trigger. `BEGIN ... ROLLBACK` có thể hoàn tác thay đổi dữ liệu có tính giao dịch, **không** hoàn tác số sequence đã cấp hoặc hành động ngoài database. Ngay cả `SELECT` có thể gọi hàm gây side effect. Dùng dữ liệu riêng, hạn chế thời gian câu lệnh; `EXPLAIN` không `ANALYZE` là bước đầu khi chưa thể thực thi an toàn. ✅[^sqlx][^seq]
+`EXPLAIN ANALYZE` on an `UPDATE` still updates, waits for locks and fires triggers. `BEGIN ... ROLLBACK` can undo transactional data changes; it does **not** undo sequence numbers already handed out or actions outside the database. Even a `SELECT` can call a function with side effects. Use separate data and limit the statement time; `EXPLAIN` without `ANALYZE` is the first step while you cannot yet execute the query safely. ✅[^sqlx][^seq]
 
-## 3. Chọn chỉ mục theo toán tử và số dòng
+## 3. Choose an index by operator and row count
 
-| Kiểu/kỹ thuật | Bài toán điển hình | Điều kiện hoặc giá phải trả |
+| Type or technique | Typical problem | Condition or price |
 |---|---|---|
-| B-tree; hash | B-tree cho `=`, khoảng và thứ tự; hash cho so bằng. | Khi đã có B-tree cho thứ tự/phạm vi, một hash bổ sung cần có lợi ích đo được. ✅[^types][^order] |
-| B-tree nhiều cột | `WHERE tenant_id=? ORDER BY created_at DESC,id DESC`. Bắt đầu bằng phần bằng, theo sau bằng khoảng/thứ tự cần quét. | “Thiếu cột trái là không dùng được” không đúng. PG18 có *skip scan*: có thể dò nhiều lần nếu ít giá trị phân biệt ở cột đầu và cách đó rẻ. Hướng hỗn hợp cần xét từng cột. ✅[^multi][^order] |
-| GIN; GiST, SP-GiST | GIN giống mục lục từ → tài liệu, hợp tìm phần tử `jsonb`/mảng với lớp toán tử tương ứng. GiST/SP-GiST là khung cho các kiểu tra cứu như phạm vi/vị trí. | Toán tử phải có lớp hỗ trợ; không thay thế B-tree để trả thứ tự scalar tùy ý. Một số lớp GiST/SP-GiST hỗ trợ tìm láng giềng gần theo toán tử khoảng cách. ✅[^types][^json] |
-| BRIN (*block range index*) | Tóm tắt từng nhóm trang, hữu ích khi thời gian tương quan với vị trí vật lý ở bảng lớn. | Nhỏ nhưng loại theo nhóm, cần kiểm tra lại dòng; thời gian phân bố ngẫu nhiên có thể loại được rất ít trang. ✅[^types] |
-| Chỉ mục biểu thức / một phần | `lower(email)` cho phép so trên kết quả chuẩn hóa; `WHERE state='open'` chỉ giữ nhóm hiếm. | Biểu thức được duy trì lúc ghi. Planner phải chứng minh bộ lọc truy vấn kéo theo điều kiện chỉ mục một phần ngay lúc lập plan. ✅[^expression][^partial] |
-| `INCLUDE` và `Index Only Scan` | Cột kèm là dữ liệu trả về chứ không phải khóa thu hẹp. Với access method phù hợp, đủ cột thì có thể đọc từ chỉ mục. | Nếu trang heap chưa đánh dấu **all-visible** (mọi tuple nhìn thấy cho mọi transaction), vẫn phải kiểm tra heap: xem `Heap Fetches`. Cột to làm chỉ mục to; đổi cột được index có thể mất cơ hội HOT. ✅[^cover][^hot] |
+| B-tree; hash | B-tree for `=`, ranges and order; hash for equality. | When a B-tree already serves the order or range, an extra hash index needs a measured benefit. ✅[^types][^order] |
+| Multi-column B-tree | `WHERE tenant_id=? ORDER BY created_at DESC,id DESC`. Start with the equality part, followed by the range or order to scan. | "Without the leftmost column it cannot be used" is not true. PG18 has *skip scan*: it can probe the index several times if the leading column has few distinct values and that is cheap. Mixed directions need checking column by column. ✅[^multi][^order] |
+| GIN; GiST, SP-GiST | GIN works like the word → page index at the back of a book; it suits finding elements of `jsonb` or arrays with the matching operator class. GiST and SP-GiST are frameworks for lookups such as ranges and positions. | The operator must have a supporting class; they do not replace a B-tree for returning an arbitrary scalar order. Some GiST and SP-GiST classes support nearest-neighbour search through a distance operator. ✅[^types][^json] |
+| BRIN (*block range index*) | Summarizes each group of pages; useful in a large table when time correlates with physical position. | Small, but it excludes whole groups and rows must be rechecked; randomly scattered times may exclude very few pages. ✅[^types] |
+| Expression or partial index | `lower(email)` lets you compare on the normalized result; `WHERE state='open'` keeps only the rare group. | The expression is maintained at write time. The planner must prove, while planning, that the query's filter implies the partial index's condition. ✅[^expression][^partial] |
+| `INCLUDE` and `Index Only Scan` | Included columns are data to return, not keys that narrow the search. With a suitable access method, if the index holds every column needed, the read can come from the index alone. | If a heap page is not yet marked **all-visible** (every tuple on it visible to every transaction), the heap must still be checked: look at `Heap Fetches`. Large columns make the index large; changing an indexed column can lose the chance of a HOT update. ✅[^cover][^hot] |
 
-HOT (*heap-only tuple*) có thể tránh ghi entry chỉ mục mới khi phiên bản mới vừa cùng trang và không đổi cột được chỉ mục tham chiếu, với ngoại lệ chỉ mục tóm tắt như BRIN trong PG18. Vì vậy “thêm chỉ mục để đọc nhanh” cũng là một quyết định trên đường **ghi**; đo số byte, độ trễ ghi và tần suất sử dụng chứ không chỉ một `SELECT`. ✅[^hot]
+HOT (*heap-only tuple*) can avoid writing new index entries when the new row version fits on the same page and no column that an index refers to changes, with an exception in PG18 for summarizing indexes such as BRIN. So "add an index to read faster" is also a decision on the **write** path; measure bytes, write latency and how often the index is used, not just one `SELECT`. ✅[^hot]
 
-## 4. Hai thí nghiệm phân biệt nguyên nhân
+## 4. Two experiments that tell causes apart
 
-**Cùng một truy vấn, khác lượng thông tin khi lập kế hoạch.** Trên 110.000 dòng, `state='open'` ở mỗi dòng thứ 100. Chỉ mục một phần: `(tenant_id,id) WHERE state='open'`. Truy vấn nhận hai tham số, trả 12 id đầu cho tenant 1. Lab ép `plan_cache_mode` riêng cho từng trường hợp để kiểm tra cơ chế; **không** suy ra ORM luôn chọn một trong hai. Ở mặc định `auto`, 5 lần thực thi đầu dùng plan theo giá trị thực (*custom*); sau đó server dùng plan dùng lại không biết giá trị (*generic*) nếu chi phí ước tính của nó không cao hơn nhiều so với trung bình các plan custom. ✅[^partial][^prep][^lab]
+**The same query, with different information at planning time.** On 110,000 rows, `state='open'` on every 100th row. Partial index: `(tenant_id,id) WHERE state='open'`. The query takes two parameters and returns the first 12 ids for tenant 1. The lab forces `plan_cache_mode` separately for each case to check the mechanism; it does **not** follow that an ORM always ends up with one of the two. At the default `auto`, the first 5 executions use a plan built for the actual values (*custom*); after that the server uses a reusable plan that does not know the values (*generic*) if its estimated cost is not much higher than the average of the custom plans. ✅[^partial][^prep][^lab]
 
-| Trường hợp thực chạy | Kế hoạch thấy trên cả 18.3 và 19.0 | Lý do |
+| Case actually run | Plan seen on both 18.3 and 19.0 | Reason |
 |---|---|---|
-| Ép custom, tham số là `'open'` | `Index Only Scan using feed_open`, trả 12 | Planner biết vị từ của chỉ mục đúng. |
-| Ép generic, vẫn truyền `'open'` | `Index Scan using feed_pkey`, trả 12, loại 1.188 dòng | `$2` cũng có thể là `'closed'`; plan dùng cho cả hai giá trị không thể dựa trên chỉ mục chỉ chứa `'open'`. |
+| Forced custom, parameter `'open'` | `Index Only Scan using feed_open`, returns 12 | The planner knows the index's predicate holds. |
+| Forced generic, still passing `'open'` | `Index Scan using feed_pkey`, returns 12, 1,188 rows removed | `$2` could also be `'closed'`; a plan used for both values cannot rely on an index that holds only `'open'`. |
 
-Khi để mặc định `auto`, chính câu lệnh này chuyển sang plan generic `feed_pkey` ở lần `EXECUTE` thứ 6 trên cả 18.3 và 19.0 (`pg_prepared_statements`: `custom_plans` 5, `generic_plans` 1). Với tenant 2, plan đó loại 101.188 dòng (1.023 buffer) để trả 12. Khi truy vấn chỉ chậm sau vài lần chạy qua ứng dụng, so `generic_plans`/`custom_plans` và plan từ lần thực thi thứ 6 trở đi **của cùng prepared statement trong cùng session**: `pg_prepared_statements` chỉ liệt kê prepared statement của session đang truy vấn nó. PostgreSQL 19 có thêm số lần dùng plan generic/custom cho từng truy vấn trong `pg_stat_statements` (`generic_plan_calls`, `custom_plan_calls`; 18.3 chưa có hai cột này). ✅[^prep][^autoplan][^rel19]
+At the default `auto`, this same statement switched to the generic `feed_pkey` plan at the 6th `EXECUTE` on both 18.3 and 19.0 (`pg_prepared_statements`: `custom_plans` 5, `generic_plans` 1). For tenant 2, that plan removed 101,188 rows (1,023 buffers) to return 12. When a query is slow only after a few runs through the application, compare `generic_plans`/`custom_plans` and the plan from the 6th execution on, **for the same prepared statement in the same session**: `pg_prepared_statements` lists only the prepared statements of the session that queries it. PostgreSQL 19 adds per-query counts of generic and custom plan use to `pg_stat_statements` (`generic_plan_calls`, `custom_plan_calls`; 18.3 does not have these two columns). ✅[^prep][^autoplan][^rel19]
 
-**Ước đúng hơn không đồng nghĩa nhanh hơn.** Tạo 100.000 dòng, `depot=g%100`, `region=depot/10` (chia số nguyên), mỗi depot có đúng 1.000 dòng. Lọc `region=2 AND depot=23`: hai điều kiện không độc lập. Sau `CREATE STATISTICS locality_corr (dependencies,mcv) ON region,depot FROM locality; ANALYZE locality;`, planner có thông tin tương quan. Một lần chạy cho kết quả dưới đây; `ANALYZE` lấy mẫu nên số ước tính sẽ khác khi chạy lại. Không có chỉ mục trong cả hai phép đo. ✅[^stats][^lab]
+**A better estimate does not mean a faster query.** Create 100,000 rows, `depot=g%100`, `region=depot/10` (integer division), so each depot has exactly 1,000 rows. Filter `region=2 AND depot=23`: the two conditions are not independent. After `CREATE STATISTICS locality_corr (dependencies,mcv) ON region,depot FROM locality; ANALYZE locality;`, the planner knows about the correlation. One run gave the results below; `ANALYZE` samples, so the estimates will differ when you run it again. Neither measurement had an index. ✅[^stats][^lab]
 
-| Phiên bản | Ước tính trước → sau | Thực tế | Loại scan |
+| Version | Estimate before → after | Actual | Scan type |
 |---|---:|---:|---|
-| 18.3 | 97 → 903 | 1.000 | tuần tự cả hai lần |
-| 19.0 | 94 → 983 | 1.000 | tuần tự cả hai lần |
+| 18.3 | 97 → 903 | 1,000 | sequential both times |
+| 19.0 | 94 → 983 | 1,000 | sequential both times |
 
-**Khi xác nhận tối ưu:** giữ nguyên dữ liệu/kết quả, thu plan cả khóa phổ biến và hiếm, trang đầu và sâu; ghi phiên bản, cấu hình, trạng thái cache, tải đồng thời. Đo nhiều lượt xen kẽ trước/sau và phân vị từ phía client. Tách thời gian chờ pool/khóa khỏi thời gian thực thi; không đổi `effective_cache_size` với kỳ vọng nó cấp thêm RAM (đó là ước tính dành cho planner). ✅[^ex][^cfg][^pgss]
+**When you confirm an optimization:** keep the data and the result the same; capture the plan for both common and rare keys, and for first and deep pages; record the version, the configuration, the cache state and the concurrent load. Measure several interleaved before and after rounds, with percentiles from the client side. Separate the time spent waiting for the pool or a lock from the execution time; do not change `effective_cache_size` expecting it to give the server more RAM (it is only an estimate for the planner). ✅[^ex][^cfg][^pgss]
 
 ## References
-- [Using EXPLAIN](https://www.postgresql.org/docs/18/using-explain.html) — PostgreSQL Global Development Group, living. Backs: các nút, vòng lặp, cost. [^ex]
-- [EXPLAIN](https://www.postgresql.org/docs/18/sql-explain.html) — cùng tác giả, living. Backs: buffers, timing và tác động thực thi. [^sqlx]
-- [The Cumulative Statistics System](https://www.postgresql.org/docs/18/monitoring-stats.html) — cùng tác giả, living. Backs: wait event và cache. [^mon]
-- [System Administration Functions](https://www.postgresql.org/docs/18/functions-admin.html) — cùng tác giả, living. Backs: tìm phiên chặn. [^admin]
-- [pg_stat_statements](https://www.postgresql.org/docs/18/pgstatstatements.html) — cùng tác giả, living. Backs: điều kiện bật và cách đọc bộ đếm. [^pgss]
-- [Resource Consumption](https://www.postgresql.org/docs/18/runtime-config-resource.html) — cùng tác giả, living. Backs: ngân sách sort/hash. [^mem]
-- [Combining Multiple Indexes](https://www.postgresql.org/docs/18/indexes-bitmap-scans.html) — cùng tác giả, living. Backs: bitmap và thứ tự. [^bitmap]
-- [Index Types](https://www.postgresql.org/docs/18/indexes-types.html) — cùng tác giả, living. Backs: họ chỉ mục và toán tử. [^types]
-- [Multicolumn Indexes](https://www.postgresql.org/docs/18/indexes-multicolumn.html) — cùng tác giả, living. Backs: skip scan, cột tiền tố. [^multi]
-- [Indexes and ORDER BY](https://www.postgresql.org/docs/18/indexes-ordering.html) — cùng tác giả, living. Backs: chiều và thứ tự. [^order]
-- [Indexes on Expressions](https://www.postgresql.org/docs/18/indexes-expressional.html) — cùng tác giả, living. Backs: tính biểu thức khi ghi. [^expression]
-- [Partial Indexes](https://www.postgresql.org/docs/18/indexes-partial.html) — cùng tác giả, living. Backs: suy ra vị từ. [^partial]
-- [JSON Types](https://www.postgresql.org/docs/18/datatype-json.html) — cùng tác giả, living. Backs: GIN và toán tử JSONB. [^json]
-- [Index-Only Scans and Covering Indexes](https://www.postgresql.org/docs/18/indexes-index-only-scans.html) — cùng tác giả, living. Backs: visibility map và INCLUDE. [^cover]
-- [Heap-Only Tuples](https://www.postgresql.org/docs/18/storage-hot.html) — cùng tác giả, living. Backs: điều kiện HOT. [^hot]
-- [PREPARE](https://www.postgresql.org/docs/18/sql-prepare.html) — cùng tác giả, living. Backs: generic/custom plan; prepared statement chỉ sống trong session, xem qua `pg_prepared_statements`. [^prep]
-- [Release 19](https://www.postgresql.org/docs/19/release-19.html) — cùng tác giả, 2026. Backs: `pg_stat_statements` thêm số lần dùng plan generic và custom. [^rel19]
-- [Statistics Used by the Planner](https://www.postgresql.org/docs/18/planner-stats.html) — cùng tác giả, living. Backs: lấy mẫu, thống kê đa cột. [^stats]
-- [Query Planning](https://www.postgresql.org/docs/18/runtime-config-query.html) — cùng tác giả, living. Backs: effective_cache_size. [^cfg]
-- [Sequence Manipulation Functions](https://www.postgresql.org/docs/18/functions-sequence.html) — cùng tác giả, living. Backs: hiệu ứng không rollback. [^seq]
-- [SQL đối chứng](../../research/postgresql/application-lab/planner-and-ddl.sql) — hai chế độ plan, dữ liệu tương quan. [^lab]
-- Lần chạy `plan_cache_mode = auto`, 2026-12-01 — PostgreSQL 18.3 (`postgres:latest`) và 19.0 (`postgres:19`), cụm Docker dùng một lần: dựng `feed`, `feed_page`, `VACUUM (ANALYZE)` như `core.sql` và `feed_open` như SQL đối chứng, `PREPARE upcoming` giữ nguyên, không đặt `plan_cache_mode`; 5 lần `EXECUTE upcoming(1,'open')` → `custom_plans` 5, `generic_plans` 0; lần thứ 6 → `Index Scan using feed_pkey`, `Filter: ((tenant_id = $1) AND (state = $2))`, `generic_plans` 1; `EXPLAIN (ANALYZE) EXECUTE upcoming(2,'open')` → `Rows Removed by Filter: 101188`, `Buffers: shared hit=1023`. Sau `CREATE EXTENSION pg_stat_statements`, `pg_attribute` của view có `generic_plan_calls` và `custom_plan_calls` trên 19.0, không có trên 18.3. [^autoplan]
+- [Using EXPLAIN](https://www.postgresql.org/docs/18/using-explain.html) — PostgreSQL Global Development Group, living. Backs: nodes, loops, cost. [^ex]
+- [EXPLAIN](https://www.postgresql.org/docs/18/sql-explain.html) — same author, living. Backs: buffers, timing and the effects of executing. [^sqlx]
+- [The Cumulative Statistics System](https://www.postgresql.org/docs/18/monitoring-stats.html) — same author, living. Backs: wait events and cache. [^mon]
+- [System Administration Functions](https://www.postgresql.org/docs/18/functions-admin.html) — same author, living. Backs: finding the blocking session. [^admin]
+- [pg_stat_statements](https://www.postgresql.org/docs/18/pgstatstatements.html) — same author, living. Backs: how to enable it and read its counters. [^pgss]
+- [Resource Consumption](https://www.postgresql.org/docs/18/runtime-config-resource.html) — same author, living. Backs: the sort and hash budget. [^mem]
+- [Combining Multiple Indexes](https://www.postgresql.org/docs/18/indexes-bitmap-scans.html) — same author, living. Backs: bitmaps and order. [^bitmap]
+- [Index Types](https://www.postgresql.org/docs/18/indexes-types.html) — same author, living. Backs: index families and operators. [^types]
+- [Multicolumn Indexes](https://www.postgresql.org/docs/18/indexes-multicolumn.html) — same author, living. Backs: skip scan, leading columns. [^multi]
+- [Indexes and ORDER BY](https://www.postgresql.org/docs/18/indexes-ordering.html) — same author, living. Backs: direction and order. [^order]
+- [Indexes on Expressions](https://www.postgresql.org/docs/18/indexes-expressional.html) — same author, living. Backs: the expression is computed at write time. [^expression]
+- [Partial Indexes](https://www.postgresql.org/docs/18/indexes-partial.html) — same author, living. Backs: proving the predicate. [^partial]
+- [JSON Types](https://www.postgresql.org/docs/18/datatype-json.html) — same author, living. Backs: GIN and the JSONB operators. [^json]
+- [Index-Only Scans and Covering Indexes](https://www.postgresql.org/docs/18/indexes-index-only-scans.html) — same author, living. Backs: the visibility map and INCLUDE. [^cover]
+- [Heap-Only Tuples](https://www.postgresql.org/docs/18/storage-hot.html) — same author, living. Backs: the conditions for HOT. [^hot]
+- [PREPARE](https://www.postgresql.org/docs/18/sql-prepare.html) — same author, living. Backs: generic and custom plans; a prepared statement lives only within its session and shows in `pg_prepared_statements`. [^prep]
+- [Release 19](https://www.postgresql.org/docs/19/release-19.html) — same author, 2026. Backs: `pg_stat_statements` adds counts of generic and custom plan use. [^rel19]
+- [Statistics Used by the Planner](https://www.postgresql.org/docs/18/planner-stats.html) — same author, living. Backs: sampling, multi-column statistics. [^stats]
+- [Query Planning](https://www.postgresql.org/docs/18/runtime-config-query.html) — same author, living. Backs: effective_cache_size. [^cfg]
+- [Sequence Manipulation Functions](https://www.postgresql.org/docs/18/functions-sequence.html) — same author, living. Backs: effects that a rollback does not undo. [^seq]
+- [Control SQL](../../research/postgresql/application-lab/planner-and-ddl.sql) — two plan modes, correlated data. [^lab]
+- `plan_cache_mode = auto` run, 2026-12-01 — PostgreSQL 18.3 (`postgres:latest`) and 19.0 (`postgres:19`), throwaway Docker clusters: built `feed`, `feed_page` and `VACUUM (ANALYZE)` as in `core.sql`, and `feed_open` as in the control SQL, `PREPARE upcoming` unchanged, `plan_cache_mode` not set; 5 runs of `EXECUTE upcoming(1,'open')` → `custom_plans` 5, `generic_plans` 0; the 6th → `Index Scan using feed_pkey`, `Filter: ((tenant_id = $1) AND (state = $2))`, `generic_plans` 1; `EXPLAIN (ANALYZE) EXECUTE upcoming(2,'open')` → `Rows Removed by Filter: 101188`, `Buffers: shared hit=1023`. After `CREATE EXTENSION pg_stat_statements`, the view's `pg_attribute` rows include `generic_plan_calls` and `custom_plan_calls` on 19.0, and not on 18.3. [^autoplan]
 
 ## Related
-- [Kế hoạch cho phân trang sâu](pagination.md)
-- [Chạy lại phép đo](reproduce-lab.md)
+- [Plans for deep pagination](pagination.md)
+- [Rerun the measurements](reproduce-lab.md)

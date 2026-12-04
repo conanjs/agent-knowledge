@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: python
-last-updated: 2026-12-02
+last-updated: 2026-12-03
 ---
 
 # Python, the language
@@ -20,7 +20,7 @@ The Python language and its standard library, from the basics to the internals, 
 |---|---|
 | [fundamentals/](fundamentals/index.md) | Objects, names and scalar types; control flow and `match`; functions, scopes and closures |
 | [data-structures/](data-structures/index.md) | Lists, tuples and sequences; dicts, sets and hashing; strings, bytes and formatting |
-| [modules-and-packaging/](modules-and-packaging/index.md) | Modules, packages and the import system; virtual environments, `pyproject.toml` and wheels |
+| [modules-and-packaging/](modules-and-packaging/index.md) | Modules, packages and the import system; virtual environments, `pyproject.toml` and wheels; building and publishing a package |
 | [errors-and-resources/](errors-and-resources/index.md) | Exceptions, chaining and exception groups; `with`, `contextlib` and file I/O |
 | [classes/](classes/index.md) | Classes, inheritance and the MRO; special methods; dataclasses, enums and ABCs |
 | [iteration-and-functional/](iteration-and-functional/index.md) | Iterators, generators and `itertools`; decorators and `functools` |
@@ -29,7 +29,7 @@ The Python language and its standard library, from the basics to the internals, 
 | [runtime/](runtime/index.md) | Reference counting and the garbage collector; bytecode, `.pyc` files and the adaptive interpreter |
 | [concurrency/](concurrency/index.md) | Threads, processes and the GIL; `asyncio` coroutines and tasks; synchronization primitives for threads, processes and tasks, with their lab evidence |
 | [typing/](typing/index.md) | Type hints, generics and annotations; protocols, `TypedDict` and narrowing |
-| [tooling/](tooling/index.md) | Testing, debugging, logging and profiling tools in the standard library |
+| [tooling/](tooling/index.md) | Testing, debugging, logging and profiling tools in the standard library; configuring logging for an application (`dictConfig`, queues, request IDs, several processes, rotation) |
 | [best-practices/](best-practices/index.md) | Practices for writing Python in twelve catalogs (idioms and style, functions, classes, errors, type hints, performance, memory, concurrency, security, text and data formats, projects, testing and logging), each backed by the CPython 3.15.2 lab (on both builds where threads, memory or speed are involved), an official source, or both |
 
 ## References

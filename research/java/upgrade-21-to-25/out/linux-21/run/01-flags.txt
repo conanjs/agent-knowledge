@@ -1,0 +1,152 @@
+$ java -Xshare:auto -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -Djava.security.manager=allow -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -Djava.security.manager -cp classes UpgradeLab noop
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -Djava.security.manager=disallow -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:+UseZGC -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[ZGC Cycles, ZGC Pauses]
+exit=0
+
+$ java -XX:+UseZGC -XX:+ZGenerational -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[ZGC Minor Cycles, ZGC Minor Pauses, ZGC Major Cycles, ZGC Major Pauses]
+exit=0
+
+$ java -XX:+UseZGC -XX:-ZGenerational -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[ZGC Cycles, ZGC Pauses]
+exit=0
+
+$ java -XX:+UseShenandoahGC -XX:ShenandoahGCMode=generational -cp classes UpgradeLab noop
+Error occurred during initialization of VM
+Unknown -XX:ShenandoahGCMode option
+exit=1
+
+$ java -XX:+UseCompactObjectHeaders -cp classes UpgradeLab noop
+Unrecognized VM option 'UseCompactObjectHeaders'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+
+$ java -XX:+UnlockExperimentalVMOptions -XX:+UseCompactObjectHeaders -cp classes UpgradeLab noop
+Unrecognized VM option 'UseCompactObjectHeaders'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+
+$ java -XX:AOTCache=missing.aot -cp classes UpgradeLab noop
+Unrecognized VM option 'AOTCache=missing.aot'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+
+$ java --sun-misc-unsafe-memory-access=allow -cp classes UpgradeLab noop
+Unrecognized option: --sun-misc-unsafe-memory-access=allow
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+
+$ java --enable-native-access=ALL-UNNAMED -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java --illegal-native-access=allow -cp classes UpgradeLab noop
+Unrecognized option: --illegal-native-access=allow
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+
+$ java -Djava.locale.providers=COMPAT -cp classes UpgradeLab noop
+Dec 03, 2026 3:15:11 AM sun.util.locale.provider.LocaleProviderAdapter <clinit>
+WARNING: COMPAT locale provider will be removed in a future release
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -Djava.locale.providers=COMPAT,CLDR -cp classes UpgradeLab noop
+Dec 03, 2026 3:15:11 AM sun.util.locale.provider.LocaleProviderAdapter <clinit>
+WARNING: COMPAT locale provider will be removed in a future release
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -Djdk.tracePinnedThreads=full -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java --finalization=disabled -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:+EnableDynamicAgentLoading -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:+AlwaysActAsServerClassMachine -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:+UseContainerSupport -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:-UseBiasedLocking -cp classes UpgradeLab noop
+Unrecognized VM option 'UseBiasedLocking'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+
+$ java -XX:LockingMode=2 -cp classes UpgradeLab noop
+Error: VM option 'LockingMode' is experimental and must be enabled via -XX:+UnlockExperimentalVMOptions.
+Error: The unlock option must precede 'LockingMode'.
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+
+$ java -XX:-UseCompressedClassPointers -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:PerfDataSamplingInterval=100 -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:+PrintGC -cp classes UpgradeLab noop
+[0.008s][warning][gc] -XX:+PrintGC is deprecated. Will use -Xlog:gc instead.
+[0.035s][info   ][gc] Using G1
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -XX:MaxPermSize=256m -cp classes UpgradeLab noop
+Unrecognized VM option 'MaxPermSize=256m'
+Error: Could not create the Java Virtual Machine.
+Error: A fatal exception has occurred. Program will exit.
+exit=1
+
+$ java -Xverify:none -cp classes UpgradeLab noop
+OpenJDK 64-Bit Server VM warning: Options -Xverify:none and -noverify were deprecated in JDK 13 and will likely be removed in a future release.
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -Xdebug -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -Xnoagent -cp classes UpgradeLab noop
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+
+$ java -verbosegc -cp classes UpgradeLab noop
+[0.016s][info][gc] Using G1
+noop ok: Dec 3, 2026 gc=[G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+exit=0
+

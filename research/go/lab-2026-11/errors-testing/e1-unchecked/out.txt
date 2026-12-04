@@ -1,0 +1,52 @@
+## host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack); image golang:1.27.4 (golang@sha256:205c7636d74e0ffbe3d007162df7d74f859f5a8c8322dfb9f907977686c126cf)
+## date: 2026-11-30T18:33:31Z  load: 14.85 14.24 14.04
+## mode: net
+$ go version
+go version go1.27.4 linux/arm64
+[exit 0]
+$ cat go.mod
+module lab
+
+go 1.27.4
+[exit 0]
+$ go run .
+saveUnchecked(/dev/full): <nil>
+saveChecked(/dev/full):   flush report: write /dev/full: no space left on device
+overwritten():            <nil>
+[exit 0]
+$ go vet ./...
+[exit 0]
+$ go install github.com/kisielk/errcheck@v1.30.0
+go: downloading github.com/kisielk/errcheck v1.30.0
+go: downloading golang.org/x/tools v0.51.0
+go: downloading golang.org/x/mod v0.41.0
+go: downloading golang.org/x/sync v0.23.0
+[exit 0]
+$ go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
+go: downloading honnef.co/go/tools v0.8.2
+go: downloading golang.org/x/exp/typeparams v0.0.0-20231108232855-2478ac86f678
+go: downloading github.com/BurntSushi/toml v1.4.1-0.20240526193622-a339e1f7089c
+go: downloading golang.org/x/exp v0.0.0-20231110203233-9a3e6036ecaa
+[exit 0]
+$ errcheck -version
+errcheck v1.30.0
+[exit 0]
+$ errcheck ./...
+main.go:23:15:	defer f.Close()
+main.go:25:27:	json.NewEncoder(w).Encode(r)
+main.go:26:9:	w.Flush()
+[exit 1]
+$ errcheck -blank ./...
+main.go:23:15:	defer f.Close()
+main.go:25:27:	json.NewEncoder(w).Encode(r)
+main.go:26:9:	w.Flush()
+main.go:67:2:	_ = os.Remove(tmp) // best effort: the file may already be gone
+[exit 1]
+$ staticcheck -version
+staticcheck 2026.2.2 (0.8.2)
+[exit 0]
+$ staticcheck ./...
+main.go:60:2: this value of err is never used (SA4006)
+main.go:60:9: step doesn't have side effects and its return value is ignored (SA4017)
+[exit 1]
+## docker exit: 0

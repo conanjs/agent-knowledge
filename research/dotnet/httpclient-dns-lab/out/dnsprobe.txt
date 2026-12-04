@@ -1,0 +1,76 @@
+runtime: .NET 10.0.15 X64 Ubuntu 24.04.5 LTS
+resolv.conf: nameserver 10.203.21.53 | options timeout:30 attempts:1
+proxy env: HTTP_PROXY=(unset) http_proxy=(unset)
+DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=(unset, default 5000)
+SocketsHttpHandler defaults: ConnectTimeout=-00:00:00.0010000 PooledConnectionLifetime=-00:00:00.0010000 PooledConnectionIdleTimeout=00:01:00
+== stale
+stale: request 1 -> server=web1 clientPort=46462; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+stale: DNS now answers 10.203.21.12 (TTL 1 s), 3 s later the same client -> server=web1 clientPort=46462; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+stale: a new HttpClient -> server=web2 clientPort=42030; dns api.lab.test A=2 AAAA=2 other=0 answered=4 pending=0
+stale: servers: server=web1 connections=1 requests=2; server=web2 connections=1 requests=1
+== lifetime
+lifetime: PooledConnectionLifetime=2 s, request 1 -> server=web1 clientPort=46466; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+lifetime: DNS now answers 10.203.21.12, 3 s later the same client -> server=web2 clientPort=42046; dns api.lab.test A=2 AAAA=2 other=0 answered=4 pending=0
+lifetime: servers: server=web1 connections=1 requests=1; server=web2 connections=1 requests=1
+== factory
+factory: primary handler System.Net.Http.SocketsHttpHandler PooledConnectionLifetime=00:00:02
+factory: HandlerLifetime=2 s, client 1 -> server=web1 clientPort=46474; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+factory: DNS now answers 10.203.21.12, 3 s later a new CreateClient -> server=web2 clientPort=35732; dns api.lab.test A=2 AAAA=2 other=0 answered=4 pending=0
+factory: the old client 1 again -> server=web2 clientPort=35734; dns api.lab.test A=3 AAAA=3 other=0 answered=6 pending=0
+factory: servers: server=web1 connections=1 requests=1; server=web2 connections=2 requests=2
+== factory-custom-primary
+factory-custom-primary: primary handler System.Net.Http.SocketsHttpHandler PooledConnectionLifetime=-00:00:00.0010000
+factory-custom-primary: HandlerLifetime=2 s, client 1 -> server=web1 clientPort=41886; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+factory-custom-primary: DNS now answers 10.203.21.12, 3 s later a new CreateClient -> server=web2 clientPort=35746; dns api.lab.test A=2 AAAA=2 other=0 answered=4 pending=0
+factory-custom-primary: the old client 1 again -> server=web1 clientPort=41886; dns api.lab.test A=2 AAAA=2 other=0 answered=4 pending=0
+factory-custom-primary: servers: server=web1 connections=1 requests=2; server=web2 connections=1 requests=1
+== timeout
+timeout: HttpClient.Timeout=1 s, DNS answer held -> System.Threading.Tasks.TaskCanceledException: The request was canceled due to the configured HttpClient.Timeout of 1 seconds elapsing. --> System.TimeoutException: A task was canceled. --> System.Threading.Tasks.TaskCanceledException: A task was canceled.
+timeout: dns at the exception: slow.lab.test A=1 AAAA=1 other=0 answered=0 pending=2
+timeout: released 2
+timeout: after release: dns slow.lab.test A=1 AAAA=1 other=0 answered=2 pending=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+== token
+token: token cancelled after 1 s, DNS answer held -> System.Threading.Tasks.TaskCanceledException: A task was canceled. --> System.Threading.Tasks.TaskCanceledException: A task was canceled.
+token: dns at the exception: slow.lab.test A=1 AAAA=1 other=0 answered=0 pending=2
+token: released 2
+token: after release: dns slow.lab.test A=1 AAAA=1 other=0 answered=2 pending=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+== connect-timeout
+connect-timeout: ConnectTimeout=1 s, HttpClient.Timeout infinite, DNS answer held; 6 s later the call has ended: False; dns slow.lab.test A=1 AAAA=1 other=0 answered=0 pending=2
+connect-timeout: released 2
+connect-timeout: after release -> System.Threading.Tasks.TaskCanceledException: The operation was canceled. --> System.TimeoutException: A connection could not be established within the configured ConnectTimeout.
+connect-timeout: dns slow.lab.test A=1 AAAA=1 other=0 answered=2 pending=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+== pending-release-1s
+pending-release-1s: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=1 AAAA=1 other=0 answered=0 pending=2
+pending-release-1s: 1000 ms after the cancellation: released 2
+pending-release-1s: 2 s after release: dns slow.lab.test A=1 AAAA=1 other=0 answered=2 pending=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+pending-release-1s: request 2, same client -> server=web1 clientPort=44244; dns slow.lab.test A=1 AAAA=1 other=0 answered=2 pending=0; servers: server=web1 connections=1 requests=1; server=web2 connections=0 requests=0
+== pending-release-8s
+pending-release-8s: request 1 cancelled by its token after 1 s -> System.Threading.Tasks.TaskCanceledException; dns slow.lab.test A=1 AAAA=1 other=0 answered=0 pending=2
+pending-release-8s: 8000 ms after the cancellation: released 2
+pending-release-8s: 2 s after release: dns slow.lab.test A=1 AAAA=1 other=0 answered=2 pending=0; servers: server=web1 connections=1 requests=0; server=web2 connections=0 requests=0
+pending-release-8s: request 2, same client -> server=web1 clientPort=33568; dns slow.lab.test A=2 AAAA=2 other=0 answered=4 pending=0; servers: server=web1 connections=2 requests=1; server=web2 connections=0 requests=0
+== serialized
+serialized: client X, slow.lab.test, token 1 s -> System.Threading.Tasks.TaskCanceledException
+serialized: dns after X: slow.lab.test A=1 AAAA=1 other=0 answered=0 pending=2
+serialized: client Z (own handler), api.lab.test meanwhile -> server=web2 clientPort=40730; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+serialized: client Y (own handler), slow.lab.test, 3 s after it started: ended=False; dns slow.lab.test A=1 AAAA=1 other=0 answered=0 pending=2
+serialized: released 2
+serialized: client Y after release -> server=web1 clientPort=33586; dns slow.lab.test A=2 AAAA=2 other=0 answered=4 pending=0
+serialized: dns log:
+set slow.lab.test -> 10.203.21.11 ttl=1 hold=True delayMs=0
+set api.lab.test -> 10.203.21.12 ttl=1 hold=False delayMs=0
+#81 recv slow.lab.test A from 10.203.21.100:58483
+#81 held slow.lab.test A
+#80 recv slow.lab.test AAAA from 10.203.21.100:58483
+#80 held slow.lab.test AAAA
+#82 recv api.lab.test AAAA from 10.203.21.100:56986
+#83 recv api.lab.test A from 10.203.21.100:56986
+#83 answer api.lab.test A -> 10.203.21.12
+#82 answer api.lab.test AAAA -> no data
+#81 answer slow.lab.test A -> 10.203.21.11
+#80 answer slow.lab.test AAAA -> no data
+release slow.lab.test: answered 2 held queries
+#84 recv slow.lab.test AAAA from 10.203.21.100:53237
+#85 recv slow.lab.test A from 10.203.21.100:53237
+#84 answer slow.lab.test AAAA -> no data
+#85 answer slow.lab.test A -> 10.203.21.11

@@ -1,0 +1,28 @@
+# 2026-12-03 re-run of sample/main.go (the original file of this lab) on the Mac, offline:
+# image golang@sha256:205c7636d74e0ffbe3d007162df7d74f859f5a8c8322dfb9f907977686c126cf (golang:1.27.4 of 2026-11-10),
+# golangci-lint v2.15.0, staticcheck 2026.2.2 (0.8.2), errcheck v1.30.0 from the lab's tool volume; sample/.golangci.yml removed for the default run,
+# and a config with issues.uniq-by-line: false for the second run.
+== go vet
+[exit 0]
+== golangci-lint run (default)
+main.go:23:15: Error return value of `f.Close` is not checked (errcheck)
+main.go:25:27: Error return value of `(*encoding/json.Encoder).Encode` is not checked (errcheck)
+main.go:26:9: Error return value of `w.Flush` is not checked (errcheck)
+main.go:60:2: ineffectual assignment to err (ineffassign)
+4 issues:
+* errcheck: 3
+* ineffassign: 1
+== golangci-lint run --uniq-by-line=false
+6 issues:
+* errcheck: 3
+* ineffassign: 1
+* staticcheck: 2
+== staticcheck
+main.go:60:2: this value of err is never used (SA4006)
+main.go:60:9: step doesn't have side effects and its return value is ignored (SA4017)
+[exit 1]
+== errcheck
+main.go:23:15:	defer f.Close()
+main.go:25:27:	json.NewEncoder(w).Encode(r)
+main.go:26:9:	w.Flush()
+[exit 1]

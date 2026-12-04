@@ -1,0 +1,7 @@
+package hkdf // import "crypto/hkdf"
+
+func Key[Hash hash.Hash](h func() Hash, secret, salt []byte, info string, keyLength int) ([]byte, error)
+    Key derives a key from the given hash, secret, salt and context info,
+    returning a []byte of length keyLength that can be used as cryptographic
+    key. Salt and info can be nil.
+

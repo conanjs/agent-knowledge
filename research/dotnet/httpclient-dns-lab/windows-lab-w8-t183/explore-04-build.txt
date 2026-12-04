@@ -1,0 +1,23 @@
+# 2026-12-03T21:59:33+07:00 smoke test 1: build the three programs in the SDK image, no network, src read-only
+$ docker run --rm --name r1203-w8-t183-build --network none -v D:\Company\ak-wt\t183\research\dotnet\httpclient-dns-lab\src:C:\lab\src:ro -v D:\Company\labs-windows\round-1203\w8-t183\wincontainer\bin:C:\lab\bin -e DOTNET_CLI_TELEMETRY_OPTOUT=1 -w C:\lab\src mcr.microsoft.com/dotnet/sdk:10.0.401-nanoserver-ltsc2025 cmd /c "dotnet --version & dotnet --list-runtimes & for %f in (dnsd web dnsprobe) do dotnet build %f.cs -c Release -o C:\lab\bin\%f"
+10.0.401
+Microsoft.AspNetCore.App 10.0.12 [C:\Program Files\dotnet\shared\Microsoft.AspNetCore.App]
+Microsoft.NETCore.App 10.0.12 [C:\Program Files\dotnet\shared\Microsoft.NETCore.App]
+Microsoft.WindowsDesktop.App 10.0.12 [C:\Program Files\dotnet\shared\Microsoft.WindowsDesktop.App]
+
+C:\lab\src>dotnet build dnsd.cs -c Release -o C:\lab\bin\dnsd 
+  Determining projects to restore...
+  Restored C:\lab\src\dnsd.cs.csproj (in 120 ms).
+  dnsd.cs -> C:\lab\bin\dnsd\dnsd.dll
+
+C:\lab\src>dotnet build web.cs -c Release -o C:\lab\bin\web 
+  Determining projects to restore...
+  Restored C:\lab\src\web.cs.csproj (in 110 ms).
+  web.cs -> C:\lab\bin\web\web.dll
+
+C:\lab\src>dotnet build dnsprobe.cs -c Release -o C:\lab\bin\dnsprobe 
+  Determining projects to restore...
+  Restored C:\lab\src\dnsprobe.cs.csproj (in 124 ms).
+C:\lab\src\dnsprobe.cs(174,20): warning ASP0000: Calling 'BuildServiceProvider' from application code results in an additional copy of singleton services being created. Consider alternatives such as dependency injecting services as parameters to 'Configure'. (https://aka.ms/AA5k895)
+  dnsprobe.cs -> C:\lab\bin\dnsprobe\dnsprobe.dll
+exit 0

@@ -5,7 +5,7 @@ topic: python/tooling
 status: verified
 applies-to: ["CPython 3.15", "Python language reference 3.15"]
 last-verified: 2026-11-24
-last-updated: 2026-11-24
+last-updated: 2026-12-03
 tags: [python, unittest, mock, doctest, pdb, breakpoint, faulthandler, traceback, dev-mode, warnings, logging, timeit, profiling, cprofile, tracemalloc, sys-monitoring]
 ranked-sources: true
 ---
@@ -205,3 +205,4 @@ Standard-library tools and interpreter options of CPython 3.15.2, with the 3.12�
 - `testing/characterization-tests.md` — pinning existing behaviour before a refactor.
 - `python/runtime/memory-management-and-garbage-collection.md` — what `tracemalloc` numbers mean.
 - `python/concurrency/asyncio-coroutines-and-tasks.md` — asyncio debug mode, which `-X dev` turns on.
+- `python/tooling/logging-configuration.md` — configuring logging for an application: `dictConfig`, `QueueHandler`, request IDs, worker processes, rotation.

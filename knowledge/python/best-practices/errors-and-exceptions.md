@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "CPython 3.15.2 in the python:3.15.2-slim container (linux arm64), re-run of 2026-12-02", "Python 3.15 documentation, PEP 8, PEP 654 and PEP 765 as served on 2026-12-01"]
-last-verified: 2026-12-02
-last-updated: 2026-12-02
+applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "CPython 3.15.2 in the python:3.15.2-slim container (linux arm64), re-run of 2026-12-02", "CPython 3.15.2 python.org default build, Windows 11 x64 native (Smart App Control off), two runs of 2026-12-02 that printed the macOS lines", "Python 3.15 documentation, PEP 8, PEP 654 and PEP 765 as served on 2026-12-01"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [python, best-practices, exceptions, try-except, bare-except, exception-chaining, raise-from, assert, finally, pep-765, contextlib-suppress, add-note, exceptiongroup, except-star, sys-exit, cancellederror, warnings]
 derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** how `try`, chaining and exception groups work → `python/errors-and-resources/exceptions-and-exception-groups.md`; language-neutral error design → `error-handling/handle-errors-once.md` and `error-handling/library-vs-application-errors.md`; the speed cost of raising → `python/best-practices/performance.md`; deprecation warnings for an application programming interface (API) → `python/best-practices/functions-and-api-design.md`; logging the error → `python/best-practices/testing-logging-and-debugging.md`.
 
 ## Scope
-Practices `PY-E1` to `PY-E13`, run in CPython 3.15.2 on 2026-12-01; the script and its full output are in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.4 ✅[^lab]. Applies values are defined in that deep dive, §2.3: `always` (default choice) · `hot path` · `large data` · `startup` · `untrusted input` · `library code` · `min version` · `free-threaded` · `no gain`.
+Practices `PY-E1` to `PY-E13`, run in CPython 3.15.2 on 2026-12-01; the script and its full output are in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.4 ✅[^lab]. On 2026-12-02 the script also ran natively on Windows 11 x64 with the python.org build, twice, and printed the macOS lines apart from the version line, file paths and object addresses (deep dive §4.12) ✅[^lab-win-native]. Applies values are defined in that deep dive, §2.3: `always` (default choice) · `hot path` · `large data` · `startup` · `untrusted input` · `library code` · `min version` · `free-threaded` · `no gain`.
 
 | Term | Plain meaning | Everyday comparison |
 |---|---|---|
@@ -123,11 +123,12 @@ Practices `PY-E1` to `PY-E13`, run in CPython 3.15.2 on 2026-12-01; the script a
 - Re-raise `asyncio.CancelledError` after cleanup; suppress it only deliberately, together with `uncancel()`. [rule-candidate]
 
 ## Verification status
-- Verified: 65 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 66 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`; child interpreters with `-I` and `-I -O`), macOS 26.1 arm64 (Apple M2), 2026-12-01; script `probe_errors.py` and its output in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.4. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
 - Review re-run: CPython 3.15.2 in the `python:3.15.2-slim` container (linux arm64, `python -I`, no network), 2026-12-02: `raise e` inside `except ZeroDivisionError as e` gave the traceback entries `raise e` then `1/0` in the same function, a bare `raise` only `1/0`; a `TaskGroup` with one task raising `ValueError` raised `ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)`, which `except ValueError` did not catch. Rank 1 (primary measurement). Backs: Lookup notes `PY-E3`, `PY-E9`. [^rerun]
+- Native Windows lab: CPython 3.15.2 python.org default build (`python` NuGet package, `python -I`), Windows 11 Pro 10.0.26300 x64 native (Intel Core i7-10750H, Smart App Control off), 2026-12-02, two runs of `probe_errors.py` (with its child interpreters started with `-I` and `-I -O`), each output compared line by line with the macOS output (`python/best-practices/python-best-practices-lab-deep-dive.md` §4.4 and §4.12). Programs and outputs: [`research/python/best-practices-lab/windows-lab-2026-12-02/`](../../../research/python/best-practices-lab/windows-lab-2026-12-02/README.md). Rank 1 (primary measurement). Backs: Scope. [^lab-win-native]
 - [PEP 8 – Style Guide for Python Code](https://peps.python.org/pep-0008/) — Guido van Rossum, Barry Warsaw, Alyssa Coghlan, 2001. Rank 1. Backs: Catalog `PY-E1`, `PY-E2`, `PY-E4`. [^pep8]
 - [Built-in Exceptions](https://docs.python.org/3/library/exceptions.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-E2` (`BaseException` subclasses), `PY-E8` (`add_note`). [^exceptions]
 - [8. Errors and Exceptions](https://docs.python.org/3/tutorial/errors.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-E3`, `PY-E4`. [^tut-errors]

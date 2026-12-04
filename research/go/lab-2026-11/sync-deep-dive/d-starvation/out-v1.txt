@@ -1,0 +1,20 @@
+# host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack), image golang:1.27.4
+# date: 2026-12-01 01:30:06 +0700
+# uptime before:  1:30  up 2 days, 16:26, 1 user, load averages: 12.45 14.05 13.95
+$ go version; grep "^go " go.mod; go run .
+go version go1.27.4 linux/arm64
+go 1.27.4
+GOMAXPROCS 8 go1.27.4
+round 1
+mutex      waits=2000 p50=96.3µs p90=3.574ms p99=14.315ms max=132.666ms | <10µs:920 10-100µs:83 100µs-1ms:284 1-2ms:182 >2ms:531 | hog 13.6 M locks/s
+chan-lock  waits=2000 p50=6.7µs p90=492.2µs p99=5.451ms max=97.919ms | <10µs:1188 10-100µs:500 100µs-1ms:172 1-2ms:57 >2ms:83 | hog 10.1 M locks/s
+spin-lock  waits=2000 p50=38.5µs p90=1.0358ms p99=14.381ms max=87.924ms | <10µs:560 10-100µs:754 100µs-1ms:481 1-2ms:67 >2ms:138 | hog 16.2 M locks/s
+round 2
+mutex      waits=2000 p50=258.9µs p90=4.3297ms p99=17.483ms max=137.654ms | <10µs:680 10-100µs:150 100µs-1ms:355 1-2ms:217 >2ms:598 | hog 10.1 M locks/s
+chan-lock  waits=2000 p50=7µs p90=1.9864ms p99=17.19ms max=68.073ms | <10µs:1143 10-100µs:426 100µs-1ms:166 1-2ms:68 >2ms:197 | hog 4.9 M locks/s
+spin-lock  waits=2000 p50=63.6µs p90=4.8187ms p99=47.161ms max=234.754ms | <10µs:513 10-100µs:623 100µs-1ms:445 1-2ms:84 >2ms:335 | hog 10.5 M locks/s
+round 3
+mutex      waits=2000 p50=129.4µs p90=2.7574ms p99=18.351ms max=169.636ms | <10µs:539 10-100µs:367 100µs-1ms:681 1-2ms:161 >2ms:252 | hog 8.3 M locks/s
+chan-lock  waits=2000 p50=9.3µs p90=2.7821ms p99=16.025ms max=190.718ms | <10µs:1034 10-100µs:483 100µs-1ms:146 1-2ms:79 >2ms:258 | hog 4.4 M locks/s
+spin-lock  waits=2000 p50=128.4µs p90=7.8791ms p99=76.918ms max=233.678ms | <10µs:545 10-100µs:402 100µs-1ms:541 1-2ms:115 >2ms:397 | hog 6.2 M locks/s
+# uptime after:  1:31  up 2 days, 16:27, 1 user, load averages: 15.73 14.63 14.17

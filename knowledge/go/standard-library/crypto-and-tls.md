@@ -5,7 +5,7 @@ topic: go/standard-library
 status: verified
 applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-12-01, linux/arm64 in the golang:1.27.4 image", "crypto/mlkem, crypto/hkdf, crypto/pbkdf2, crypto/sha3, cipher.NewGCMWithRandomNonce, GOFIPS140 and the fips140 GODEBUG: Go ≥ 1.24", "X25519MLKEM768 on by default: Go ≥ 1.24; SecP256r1MLKEM768 and SecP384r1MLKEM1024 on by default: Go ≥ 1.26; tls.MLKEM1024 (opt-in only) and crypto/mldsa: Go ≥ 1.27", "golang.org/x/crypto v0.59.0", "review re-run 2026-12-02: golang:1.27.4, linux/amd64 container on an Intel i7-10750H, shared host; ClientHello contents only", "follow-up run of 2026-12-02: Windows 11 x64 native, Go 1.27.4; ML-KEM-1024 handshakes and ML-DSA only"]
 last-verified: 2026-12-02
-last-updated: 2026-12-02
+last-updated: 2026-12-03
 tags: [go, golang, crypto, tls, aes-gcm, aead, nonce, argon2id, password-hashing, hkdf, pbkdf2, sha3, ml-kem, post-quantum, x509, root-certificates, fips-140-3]
 ranked-sources: true
 ---
@@ -138,8 +138,8 @@ cs := resp.TLS                                       // *tls.ConnectionState
 - Verified: 55 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
-- `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-11-30 and 2026-12-01, with `golang.org/x/crypto` v0.59.0 and `golang.org/x/crypto/x509roots/fallback` `v0.0.0-20261123192653-4dc4fb521066` from a local module proxy. [^lab]
-- Review re-run, 2026-12-02 — a new program (a TLS server recording each `ClientHelloInfo`, default client, then `GODEBUG=fips140=on`) run in `golang:1.27.4` (digest `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, linux/amd64) on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H, shared machine. Result: default ClientHello 13 suites, 10 of them TLS 1.2, curves `[X25519MLKEM768 SecP256r1MLKEM768 SecP384r1MLKEM1024 X25519 CurveP256 CurveP384 CurveP521]`; with `fips140=on` 6 suites (4 TLS 1.2 ECDHE AES-GCM, `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384`), no `X25519`, connection on `X25519MLKEM768`. [^rerun]
+- `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`, digest `sha256:205c7636d74e…`) where every behaviour marked with this note ran on 2026-11-30 and 2026-12-01, with `golang.org/x/crypto` v0.59.0 and `golang.org/x/crypto/x509roots/fallback` `v0.0.0-20261123192653-4dc4fb521066` from a local module proxy. Programs, scripts and outputs: `research/go/lab-2026-11/security/` (folders mapped in that lab's README.md). [^lab]
+- Review re-run, 2026-12-02 — a new program (a TLS server recording each `ClientHelloInfo`, default client, then `GODEBUG=fips140=on`) run in `golang:1.27.4` (digest `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, linux/amd64) on a Windows 11 x64 host, Docker linux/amd64, Intel i7-10750H, shared machine. Result: default ClientHello 13 suites, 10 of them TLS 1.2, curves `[X25519MLKEM768 SecP256r1MLKEM768 SecP384r1MLKEM1024 X25519 CurveP256 CurveP384 CurveP521]`; with `fips140=on` 6 suites (4 TLS 1.2 ECDHE AES-GCM, `TLS_AES_128_GCM_SHA256`, `TLS_AES_256_GCM_SHA384`), no `X25519`, connection on `X25519MLKEM768`. Work folders and outputs: [`research/_audit/windows-review-2026-12-02/windows-lab-review/`](../../../research/_audit/windows-review-2026-12-02/windows-lab-review/README.md). [^rerun]
 - Follow-up run on 2026-12-02 — Windows 11 x64 native, Go 1.27.4 (official `go1.27.4.windows-amd64.zip`, SHA-256 `178ab98950ac69ab25069307dc6ade79f3816e414cce95b4da166a115cde1e7e`, `go version go1.27.4 windows/amd64`), Intel i7-10750H, shared machine. Programs and outputs: `research/_audit/windows-review-2026-12-02/go-followup-lab/` (`n13`, `n14`). (1) `httptest` TLS server and its client, `CurvePreferences` set per case: default and default → TLS 1.3, `X25519MLKEM768`; default server, client `[MLKEM1024]` → `remote error: tls: handshake failure`; server `[MLKEM1024 X25519]`, client `[MLKEM1024]` → TLS 1.3, `MLKEM1024`; server `[MLKEM1024]`, default client → `remote error: tls: handshake failure`; `uint16(tls.MLKEM1024)` = 514. (2) `mldsa.GenerateKey(mldsa.MLDSA65())`, `Sign(nil, msg, nil)` → 3,309-byte signature, `err <nil>`; `mldsa.Verify` → `<nil>`; after flipping one bit of the message → `mldsa: invalid signature`. [^followup]
 - [Package crypto/cipher](https://pkg.go.dev/crypto/cipher) — Go team, Go 1.27. Rank 1. Backs: How it works (GCM nonces, `NewGCMWithRandomNonce`); Edge cases. [^cipher-pkg]
 - [Package crypto/subtle](https://pkg.go.dev/crypto/subtle) — Go team, Go 1.27. Rank 1. Backs: How it works (`ConstantTimeCompare`). [^subtle-pkg]
@@ -153,6 +153,7 @@ cs := resp.TLS                                       // *tls.ConnectionState
 - [Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) — OWASP, living. Rank 3. Backs: Problem (fast hashes allow many guesses quickly); How it works (password hashing parameters); Edge cases; Trade-offs. [^owasp-pw]
 
 ## Related
+- `go/standard-library/cryptography-and-tls.md` — the step-by-step how-to: exact calls, TLS server, client and mutual-TLS setups, root sets on Windows and Linux, error messages.
 - `go/best-practices/security.md` — the practices, with checks.
 - `go/standard-library/random-numbers-and-uuids.md` — `crypto/rand`.
 - `go/standard-library/net-http.md` — servers and clients that use TLS.

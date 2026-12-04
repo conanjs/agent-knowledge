@@ -1,0 +1,85 @@
+before: 89 files, 9526 bytes
+$ cargo +nightly-2026-12-02 fuzz cmin --target-dir /work/fuzz-target decode
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.06s
+    Finished `release` profile [optimized + partial debuginfo] target(s) in 0.05s
+     Running `/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode -artifact_prefix=/lab/fuzzlab/fuzz/artifacts/decode/ -merge=1 /lab/fuzzlab/fuzz/.tmp21qTeN/corpus /lab/fuzzlab/fuzz/corpus/decode`
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 3331304336
+INFO: Loaded 1 modules   (429 inline 8-bit counters): 429 [0x56e2395978f0, 0x56e239597a9d), 
+INFO: Loaded 1 PC tables (429 PCs): 429 [0x56e239597aa0,0x56e239599570), 
+MERGE-OUTER: 89 files, 0 in the initial corpus, 0 processed earlier
+MERGE-OUTER: attempt 1
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 3572332769
+INFO: Loaded 1 modules   (429 inline 8-bit counters): 429 [0x576789e0d8f0, 0x576789e0da9d), 
+INFO: Loaded 1 PC tables (429 PCs): 429 [0x576789e0daa0,0x576789e0f570), 
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 1048576 bytes
+MERGE-INNER: using the control file '/tmp/libFuzzerTemp.Merge3564.txt'
+MERGE-INNER: 89 total files; 0 processed earlier; will process 89 files now
+#1	pulse  cov: 38 ft: 39 exec/s: 0 rss: 33Mb
+
+thread '<unnamed>' (3577) panicked at /lab/fuzzlab/src/lib.rs:31:26:
+index out of bounds: the len is 2 but the index is 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+==3577== ERROR: libFuzzer: deadly signal
+    #0 0x576789c6ac01  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x125c01) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #1 0x576789db6b8a  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x271b8a) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #2 0x576789cacbf1  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x167bf1) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #3 0x7158dce41d6f  (/lib/x86_64-linux-gnu/libc.so.6+0x3fd6f) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #4 0x7158dce9669b  (/lib/x86_64-linux-gnu/libc.so.6+0x9469b) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #5 0x7158dce41c41  (/lib/x86_64-linux-gnu/libc.so.6+0x3fc41) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #6 0x7158dce2a4ab  (/lib/x86_64-linux-gnu/libc.so.6+0x284ab) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #7 0x576789de0c29  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29bc29) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #8 0x576789ddf8a9  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29a8a9) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #9 0x576789c959d4  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1509d4) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #10 0x576789ddfb31  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x29ab31) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #11 0x576789dce091  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x289091) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #12 0x576789dc70b8  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2820b8) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #13 0x576789dce77c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x28977c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #14 0x576789df2a4b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ada4b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #15 0x576789df287b  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x2ad87b) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #16 0x576789c949b0  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14f9b0) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #17 0x576789c921f5  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14d1f5) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #18 0x576789c93d0c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14ed0c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #19 0x576789c95564  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x150564) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #20 0x576789c96348  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x151348) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #21 0x576789c94c5d  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x14fc5d) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #22 0x576789cadab3  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x168ab3) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #23 0x576789d429ca  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1fd9ca) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #24 0x576789d0442c  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x1bf42c) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #25 0x576789dacebd  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x267ebd) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+    #26 0x7158dce2bca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #27 0x7158dce2bd64  (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #28 0x576789bcbf20  (/work/fuzz-target/x86_64-unknown-linux-gnu/release/decode+0x86f20) (BuildId: 0bb3224423fc0a313c17c49ac14eb651dc2db422)
+
+NOTE: libFuzzer has rudimentary signal handlers.
+      Combine libFuzzer with AddressSanitizer or similar for better crash reports.
+SUMMARY: libFuzzer: deadly signal
+MS: 0 ; base unit: 0000000000000000000000000000000000000000
+0x5c,0x78,
+\\x
+artifact_prefix='/lab/fuzzlab/fuzz/artifacts/decode/'; Test unit written to /lab/fuzzlab/fuzz/artifacts/decode/crash-fc9847dcc99e708ce77a85aa95896c79139e7dfe
+Base64: XHg=
+MERGE-OUTER: attempt 2
+INFO: Running with entropic power schedule (0xFF, 100).
+INFO: Seed: 3622516816
+INFO: Loaded 1 modules   (429 inline 8-bit counters): 429 [0x55730692b8f0, 0x55730692ba9d), 
+INFO: Loaded 1 PC tables (429 PCs): 429 [0x55730692baa0,0x55730692d570), 
+INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 1048576 bytes
+MERGE-INNER: using the control file '/tmp/libFuzzerTemp.Merge3564.txt'
+MERGE-INNER: '/lab/fuzzlab/fuzz/corpus/decode/fc9847dcc99e708ce77a85aa95896c79139e7dfe' caused a failure at the previous merge step
+MERGE-INNER: 89 total files; 2 processed earlier; will process 87 files now
+#1	pulse  cov: 41 ft: 42 exec/s: 0 rss: 33Mb
+#2	pulse  cov: 42 ft: 45 exec/s: 0 rss: 33Mb
+#4	pulse  cov: 47 ft: 57 exec/s: 0 rss: 33Mb
+#8	pulse  cov: 53 ft: 65 exec/s: 0 rss: 33Mb
+#16	pulse  cov: 60 ft: 77 exec/s: 0 rss: 34Mb
+#32	pulse  cov: 67 ft: 106 exec/s: 0 rss: 34Mb
+#64	pulse  cov: 68 ft: 143 exec/s: 0 rss: 35Mb
+#87	DONE   cov: 68 ft: 189 exec/s: 0 rss: 36Mb
+MERGE-OUTER: successful in 2 attempt(s)
+MERGE-OUTER: the control file has 10386 bytes
+MERGE-OUTER: consumed 0Mb (34Mb rss) to parse the control file
+MERGE-OUTER: 70 new files with 189 new features added; 68 new coverage edges
+exit=0
+after: 70 files, 9261 bytes

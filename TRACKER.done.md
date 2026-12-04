@@ -4,6 +4,643 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-147 Go KB: coverage for integration tests (build -cover, GOCOVERDIR, covdata)
+- status: dropped
+- priority: low
+- next: Write knowledge/go/tooling/integration-test-coverage.md (how-to). Gap: Today one row in go-command-and-build-reference.md mentions GOCOVERDIR. Teams that test the real binary (CLI or e2e tests) need the three-step flow: go build -cover with -coverpkg, run with GOCOVERDIR, then go tool covdata percent/textfmt/merge. They also need the trap that data is lost on unrecovered panics and fatal signals. Next: Read go.dev/doc/build-cover and go help testflag/buildflag. Lab in golang:1.27.4: build a two-package CLI with -cover and -coverpkg, run it 3 times with different flags into one GOCOVERDIR, check that one covmeta and 3 covcounters files exist, then run covdata percent, textfmt into go tool cover -func, and merge two directories. Show that a run ending in panic writes no counters, that os.Exit(1) does write them, and that GOCOVERDIR unset prints a warning. Sources opened in the 2026-12-02 topic survey: https://go.dev/doc/build-cover
+- from: 2026-12-02
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+
+### T-138 Linux KB: threads, futexes and NPTL doc
+- status: dropped
+- priority: low
+- next: Write knowledge/linux/processes/threads-and-futexes.md (concept). Gap: The Linux learning path lists this as a gap, with no tracker item. Lock contention shows up as futex calls in strace and perf, and runtime docs elsewhere in the KB (Go, .NET, Python free-threading) need a kernel-level explanation of the uncontended fast path in user space against the kernel slow path. Next: Read man7 futex(7), futex(2), pthreads(7), clone(2) and set_robust_list(2). Lab: in the Linux lab VM (kernel 6.17.8, linux/lab-setup.md), compile a C program with a pthread mutex. Run strace -f -c with 1 thread and with 8 contended threads to show no futex calls without contention and FUTEX_WAIT/FUTEX_WAKE under contention, then list the threads with /proc/<pid>/task and perf trace. Sources opened in the 2026-12-02 topic survey: https://man7.org/linux/man-pages/man7/futex.7.html
+- from: 2026-12-02
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+
+### T-133 PostgreSQL KB: testing database code (pgTAP, Testcontainers, transactional rollback fixtures)
+- status: dropped
+- priority: low
+- next: Write knowledge/postgresql/testing-database-code.md (how-to). Gap: Nothing tells practitioners how to test SQL, migrations, constraints, row-level security policies or triggers against a real PostgreSQL (pgTAP: 0, Testcontainers: 0). The existing lab docs measure engine behavior; they do not show how to write application tests. This also gives the other docs a pattern for verifying their claims. Next: Read pgtap.org documentation, the Testcontainers PostgreSQL module docs and regression tests chapter 31 (index entry only; not yet opened). Lab on postgres:19.0: install pgTAP from the PGXN extension, write tests for a CHECK constraint, a row-level security policy and a trigger, and run them with pg_prove; then do the same test from Testcontainers (Java 21 or Node 22), compare per-test rollback fixtures with template-database cloning (CREATE DATABASE ... TEMPLATE) and record timings. Sources opened in the 2026-12-02 topic survey: https://www.postgresql.org/docs/current/index.html
+- from: 2026-12-02
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+
+### T-124 Rust KB: async fn in traits, dyn compatibility and async closures doc
+- status: dropped
+- priority: low
+- next: Write knowledge/rust/async/async-traits-and-async-closures.md (concept). Gap: The Async Book itself says that some uses of async in traits are not yet well supported, and the group has no doc on async fn or return-position impl Trait in traits, the Send-bound problem, using an async trait as dyn (Box<dyn Future> or the async-trait crate), or async closures. People who design library APIs over async code meet these problems often. Next: Read the Async Book (the Development of Async Rust section and its async traits chapter), the Reference on associated functions and impl Trait in traits, and the Rust 1.75 and 1.85 release announcements (async fn in traits, async closures). Lab: rustlab:1 (Rust 1.100.0) with tokio 1.54.x. Write a trait with async fn and record the error when it is spawned on a multi-thread runtime without a Send bound. Fix it with return-type notation or an explicit -> impl Future + Send. Record the dyn-compatibility error for dyn Trait, then the workaround through the async-trait crate. Show where an AsyncFn closure compiles and an Fn() -> impl Future closure does not. Sources opened in the 2026-12-02 topic survey: https://rust-lang.github.io/async-book/
+- from: 2026-12-02
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+
+### T-119 Java KB: startup time and footprint in containers (CDS and AOT cache)
+- status: dropped
+- priority: low
+- next: Write knowledge/java/startup-and-footprint.md (deep-dive). Gap: Container autoscaling and short-lived jobs pay JVM startup and warm-up on every launch. JDK 24 and 25 add an AOT cache (ahead-of-time cache) on top of CDS (Class Data Sharing), and JDK 25 adds compact object headers, which lowers heap footprint. Both are measurable with a lab, and neither is covered by measuring-java-work or T-65. Next: Read the JDK 25 Java Virtual Machine Guide sections on Class Data Sharing, the java launcher man page (-XX:AOTCacheOutput, -XX:AOTMode, -XX:+UseCompactObjectHeaders), and JEPs 483, 514, 515 and 519. Lab on Temurin 25 in Docker: time startup of the service-lab jar, from launch to first request, over 10 runs each with no cache, default CDS and an AOT cache. Compare heap after a fixed allocation with and without compact object headers, using 'jcmd GC.heap_info'. Report medians and spread. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/
+- from: 2026-12-02
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+
+### T-110 dotnet KB: built-in OpenAPI document generation doc
+- status: dropped
+- priority: low
+- next: Write knowledge/dotnet/app-model/openapi.md (how-to). Gap: The app-model index lists OpenAPI as not covered, and the pipeline doc already recommends TypedResults for OpenAPI metadata without showing the output. Since .NET 9, Microsoft.AspNetCore.OpenApi replaced Swashbuckle in templates. Build-time generation and transformers are concrete behavior that a lab can diff. Next: Read the OpenAPI overview, the Generate OpenAPI documents (aspnetcore-openapi) page, and the transformers and include-metadata pages for .NET 10 and 11. Lab on .NET 10: AddOpenApi and MapOpenApi with Microsoft.AspNetCore.OpenApi 10.x and Microsoft.Extensions.ApiDescription.Server (NuGet download, V's OK). Compare the documents produced for a handler returning an anonymous value, TypedResults and Results<Ok<T>, NotFound>; check the OpenAPI version emitted by .NET 10 against .NET 11 (sdk:11.0 container); generate at build time with OpenApiGenerateDocumentsOnBuild; add a document transformer; check how .NET 10 validation attributes and nullable annotations show in the schema. Sources opened in the 2026-12-02 topic survey: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/overview
+- from: 2026-12-02
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+
+### T-94 dotnet KB: localization and resources doc
+- status: dropped
+- priority: low
+- next: Write an app-model doc on IStringLocalizer, resource files and satellite assemblies, with a lab run
+- from: 2026-12-01 · 2026-12-01 · learning-path not-yet-covered
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+
+### T-93 dotnet KB: gRPC and SignalR doc
+- status: dropped
+- priority: low
+- next: Write app-model docs for gRPC services and clients and for SignalR hubs, each run in the .NET 10 lab
+- from: 2026-12-01 · 2026-12-01 · learning-path not-yet-covered
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+
+### T-87 Python KB: versions and support-status doc
+- status: dropped
+- priority: low
+- next: From the devguide versions page and PEP 602, write python/python-versions-and-support.md with a feature-by-version table checked in the lab
+- done-when: exists knowledge/python/python-versions-and-support.md
+- from: 2026-12-01
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+
+### T-86 Python KB: sockets, network clients and pickle docs
+- status: dropped
+- priority: low
+- next: Write python/standard-library docs for socket/ssl/urllib clients and for pickle protocols and __reduce__, each with lab probes
+- done-when: exists knowledge/python/standard-library/sockets-and-network-clients.md
+- from: 2026-12-01
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+
+### T-85 Python KB: C extensions and ctypes subtopic
+- status: dropped
+- priority: low
+- next: Build a minimal C extension for python3.15 and python3.15t (Py_mod_gil, abi3) and probe ctypes; write a python/extending/ subtopic
+- done-when: exists knowledge/python/extending/index.md
+- from: 2026-12-01
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+
+### T-84 Python KB: sqlite3 databases doc
+- status: dropped
+- priority: low
+- next: Run sqlite3 probes on 3.15.2 (autocommit, transactions, placeholders, adapters, row factories) and write python/standard-library/sqlite3-databases.md
+- done-when: exists knowledge/python/standard-library/sqlite3-databases.md
+- from: 2026-12-01
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+
+### T-83 Python KB: interactive shell (PyREPL) doc
+- status: dropped
+- priority: low
+- next: Probe PyREPL on CPython 3.15.2 through a pty, write python/tooling/interactive-shell.md, then map Tutorial chapters 14 and 16 in python/learning-path.md
+- done-when: exists knowledge/python/tooling/interactive-shell.md
+- from: 2026-12-01
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+
+### T-81 Go standard library: containers, hashing and compression reference
+- status: dropped
+- priority: low
+- next: Write knowledge/go/standard-library/containers-hashing-and-compression.md (container/heap, list, ring; hash/maphash, fnv, crc32/crc64; math/big and math/bits; compress/gzip Close and footer, multistream; archive basics linking GB-X9) with each row run in golang:1.27.4
+- from: 2026-12-01 · 2026-12-01 Go best-practices session: planned with regexp, only the regexp part had lab evidence
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+
+### T-75 NestJS docs: testing, API styles, AI/MCP and tooling
+- status: dropped
+- priority: low
+- next: Cover unit and e2e testing (Jest on Node 24.9+, Vitest), OpenAPI, GraphQL, WebSockets, the AI and MCP modules, the CLI and monorepos, devtools, deployment and serverless, and coming from other frameworks
+- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
+
+### T-74 NestJS docs: security, reliability and observability
+- status: dropped
+- priority: low
+- next: Cover authentication and authorization, helmet, CORS, CSRF, rate limiting, encryption; resilience, durable workflows, health checks (Terminus v12), @nestjs/observe and OpenTelemetry
+- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-priority KB expansion, add again when a project needs it
+- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
+
+### T-197 Chrome on Windows: when the navigation effect ends (T-189 follow-up)
+- status: dropped
+- priority: low
+- next: After location.replace(), start the probe from timers of 250, 500, 1000, 2000 and 3000 ms, 3 runs each with phase4.ps1's gates; T-189 found Maglev at 0 ms and TurboFan at 10000 ms
+- from: 2026-12-03
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-value follow-up, not needed
+
+### T-196 Chrome on Windows: read the tier of tier-long.js's batch loop (T-189 follow-up)
+- status: dropped
+- priority: low
+- next: Add %GetOptimizationStatus of the batch function itself (and an OSR marker) to tier-long.js; rerun hidden, hidden no-eff and shown-again 3 times each with phase4.ps1's gates, to test whether on-stack replacement plus TurboFan inlining explains why status 25 runs at two speeds (51.7-67.3 ms with efficiency mode on, 26.7-31.0 ms off)
+- from: 2026-12-03
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-value follow-up, not needed
+
+### T-187 Quiet-wave leftovers: EF identity resolution, Java footprint gap, Rust release-build repeats
+- status: dropped
+- priority: low
+- next: From the 2026-12-03 quiet wave: find why AsNoTrackingWithIdentityResolution allocates more than tracking (knowledge/ef-core/dbcontext-and-change-tracking.md How it works 5); explain the ~2.86 MB gap between the Java footprint and the object-layout prediction (knowledge/java/upgrading-21-to-25.md section 13); repeat the Rust sqlx pool matrix several times with a release build and find where the 23-35 late requests waited (knowledge/rust/async/building-an-async-http-service.md Verify 7). Each timing run alone on a quiet machine
+- from: 2026-12-03
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-value follow-up, not needed
+
+### T-186 Python on Windows: explain the build differences behind max(), str.count and s += p
+- status: dropped
+- priority: low
+- next: From T-159's quiet pass (research/python/best-practices-lab/t159-quiet-2026-12-03/): find which python.org build difference makes max() about twice as fast as the Linux image (native Linux host, or profile or disassemble both builds); disassemble count_char_no_maxcount in python315.dll to see whether the loop is vectorized; explain the slow Windows CRT realloc for a block growing 10 bytes per call and the slower ''.join in the container; explain why the max() loop slows with mimalloc and malloc; time min(), sum(), any(), all(); optionally cite the PYTHONMALLOC result in item 9 of knowledge/python/runtime/memory-management-and-garbage-collection.md
+- from: 2026-12-03
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-value follow-up, not needed
+
+### T-169 Event-loop blocking: browser downloads over a delayed, lossy link
+- status: dropped
+- next: Mac part done 2026-12-03 with a user-level delay proxy (Chrome, RTT 20 and 50 ms, no loss; deep dive B §4 'Pages over a delayed link'). Left, on the Windows x64 PC: packet loss with clumsy (needs UAC, V's OK), plus Edge, Firefox and WebKit through the delay; add the values beside the Mac ones
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-108 on its branch)
+- updated: 2026-12-03
+- closed: 2026-12-04
+- why: Dropped 2026-12-04 at V's request to cut the tracker to needed work: low-value follow-up, not needed
+
+### T-188 JS/V8: settle the rest of the pointer-compression gap (T-152 follow-up)
+- status: done
+- priority: low
+- next: perf installed in Ubuntu-24.04 WSL on 2026-12-03 at V's request (linux-tools-generic 6.8.0-151, perf 6.8.12, D:\Company\labs-windows\round-1203\w9-t188\perf-install.log); perf_event_paranoid is 2, user-only sampling with --user-callchains -g works without changing it. Next, alone on a quiet machine: perf record -e cycles:u the T-152 prototype cases on the pointer-compression and plain builds to cut timer skid in the 28-41% cage-base shares; optionally a same-compiler build pair to split the remaining 60-71% between compression and GCC 15.1.0 vs 12.2.1
+- waiting-on: 
+- from: 2026-12-03 · T-152, 2026-12-03
+- updated: 2026-12-03
+- closed: 2026-12-04 · 7e27c6f; perf on T-152's cases, stub fix corrected T-152 and T-188 shares; same-compiler build pair not needed
+
+### T-189 Chrome on Windows: why hidden Maglev code runs about twice as slow (T-153 follow-up)
+- status: done
+- priority: low
+- next: On a quiet machine, run a visible tab with 1-second batch spacing in Maglev code against the hidden-tab case, to separate timer spacing from the renderer's low-priority/EcoQoS setting; also the macOS checks not yet run on Windows (timers 0 and 10,000 ms, cross-origin and cross-site navigation, workers loaded via location.replace())
+- from: 2026-12-03 · T-153, 2026-12-03
+- closed: 2026-12-03 · f79fcd5; hidden Maglev slowness follows V8 efficiency mode, research/js-runtime/v8-chrome-background-tabs-windows/results/20261203-221801
+
+### T-183 dotnet: HttpClient slow-DNS run in a Windows container, after reinstalling Docker Desktop for all users
+- status: done
+- next: Deferred by V on 2026-12-03 until V is at the machine: the all-users Docker Desktop installer needs an elevation (UAC) prompt, per docs.docker.com/desktop/setup/install/windows-install/. When V is ready: save the image list and check volumes, uninstall the per-user Docker Desktop (destroys local images and volumes), install for all users (V clicks UAC and Docker's licence), re-pull the lab images, switch to Windows containers, build research/dotnet/httpclient-dns-lab/src on a .NET 10 Windows image with dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, update How it works 14-15 and the learning-path row, switch back to Linux containers
+- waiting-on: V at the machine (UAC for the all-users installer)
+- from: 2026-12-03
+- updated: 2026-12-03
+- closed: 2026-12-03 · Done 2026-12-03 (7c71c63): Docker Desktop 4.96.3 reinstalled for all users (--always-run-service, V clicked UAC, logged out and accepted the licence); the DNS probe ran twice in Windows containers (aspnet:10.0.12-nanoserver-ltsc2025, Hyper-V isolation) on a nat network with disable_gatewaydns and --dns at dnsd: every outcome matches native Windows, no AAAA queries in the container (link-local IPv6 only); httpclient-and-ihttpclientfactory.md How it works 14-15 (Verified 139 -> 148) and the learning-path row updated. Not run: Docker's gateway resolver, process isolation, Server Core
+
+### T-172 NestJS docs: run the rest of @nestjs/locks and @nestjs/outbox in the reliability lab
+- status: done
+- next: Extend research/nestjs/reliability-lab-2026-12-03 (two instances, shared PostgreSQL and Redis, counts not timings): @WithoutOverlapping(), a fenced write that checks LocksContext.fencingToken after a lease is lost, the outbox local transport with @OnOutboxMessage(), and retry and dead-letter handling; add the results to knowledge/nestjs/concurrency/choosing-a-concurrency-guard.md and replicas-and-scheduled-jobs.md without erasing (the T-73 run of 2026-12-03 covered locks, idempotency and outbox publish only)
+- from: 2026-12-03
+- closed: 2026-12-03 · Ran on 2026-12-03 (b9db736), two runs each, counts only, local images: @WithoutOverlapping with a shared store 4 runs of 38 calls (max 1 at once; in-memory store 7-8, max 2); a frozen holder's unfenced write restored in_stock 12, the fenced write was refused (affected 0), signal.throwIfAborted stopped it with LockLostError; outbox local transport 40 of 40 per consumer, exhausted after 5 attempts, NonRetryable and retryIf rejected at attempt 1, a topic with no handler dead-lettered (outbox.md says retried). choosing-a-concurrency-guard.md (Verified 60 -> 78) and replicas-and-scheduled-jobs.md (48 -> 58)
+
+### T-185 dotnet processes doc: Windows run of proc.cs (arguments and redirection)
+- status: done
+- priority: low
+- next: On Windows 11 native, run research/dotnet/processes-2026-12-03/proc.cs's argument-quoting and redirection sections (the doc knowledge/dotnet/io/processes-and-signals.md documents signals and exit codes for macOS and Linux only); add the Windows rows and outputs next to the Unix ones
+- from: 2026-12-03
+- closed: 2026-12-03 · Ran on 2026-12-03 (7321a8c) natively on Windows 11 with .NET 10.0.401, three byte-identical outputs: ArgumentList quoting via one command line, cmd.exe expands %OS% and runs x&echo; stderr pipe 4096 bytes (a 4097-byte write blocks a sequential read); ExitCode 256/257/-1 kept in full; Kill() = TerminateProcess -1, entireProcessTree kills the grandchild; Environment keys case-insensitive. processes-and-signals.md gained Windows rows and a three-column output table (Verified 117 -> 178). Not run on Windows: the signal, pipe-size and .NET 11 programs
+
+### T-178 Java: synthesize the JDK 21 to 25 upgrade deep dive into typed docs
+- status: done
+- next: Synthesize knowledge/java/upgrading-21-to-25.md (deep-dive/v1) per frameworks/knowledge/schemas/_system.md: for example a reference for the launch-option table and a how-to checklist for the upgrade; record synthesized-into in the deep dive
+- from: 2026-12-03
+- closed: 2026-12-03 · Synthesized on 2026-12-03 (b1d31e5) into java/upgrade-service-jdk-21-to-25.md (how-to, 61 claims), java/jdk-25-launch-options.md (reference, 46) and java/jdk-21-to-25-behaviour-changes.md (reference, 108); synthesized-into recorded in the deep dive, decision-map row 12 added; gaps kept in the deep dive only: no fix for the three-letter time-zone warning, JDK 21 result for Thread.suspend() only
+
+### T-170 validate-knowledge crashes on native Windows (run-code-harness.mjs URL pathname)
+- status: done
+- next: Reproduce on Windows: node frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs fails at frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs:183 (a URL pathname used as a file path, likely /C:/...); fix with fileURLToPath and add a scenario; reported by the Windows session on 2026-12-03
+- from: 2026-12-03 · 2026-12-03 (event-loop-blocking session; was T-109 on its branch)
+- closed: 2026-12-03 · Fixed on the 2026-12-03 Windows round branch by 2ae4bd4 (run-code-harness.mjs compares realpaths through fileURLToPath); after merging main (98f1bff), node frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs ran natively on Windows 11 from Git Bash: PASS, 727 docs, 5 warnings
+
+### T-153 Chrome background tabs: keep the Windows runner and extend the cases
+- status: done
+- priority: low
+- next: Decide whether to keep D:\Company\labs-windows\chrome's browser-run.mjs and win32.ps1 in the repo; run the navigation case, a hidden tab shown again and workers; re-run the 12 runs that started at 15% CPU or more, with the fixed wait, on a quiet machine. Battery, Energy Saver and loaded-machine cases dropped by V on 2026-12-03
+- from: 2026-12-02
+- updated: 2026-12-03
+- closed: 2026-12-03 · 2026-12-03: Windows runner kept in the repo (research/js-runtime/v8-chrome-background-tabs-windows/, V's decision); 12 re-runs and 50 new runs (navigation, tab shown again, workers), all valid; navigation runs accepted under the Windows focus rule (V's decision), 19/19 checked from runs.jsonl; results in v8-compiler-pipeline-deep-dive.md 6.2 and two best-practice notes
+
+### T-152 JS/V8: why pointer compression slows the odd-squares loops and __proto__ literals on x64
+- status: done
+- priority: low
+- next: Profile E9n against E9c (the WSL Linux x64 builds) for those cases.
+- from: 2026-12-02
+- closed: 2026-12-03 · Profiled 2026-12-03 (native Linux x64 in WSL 2, E9c vs E9n): odd-squares gap = 31-bit Smi overflow plus reused feedback (confirmed; reduce rows had no gap); prototype and Object.prototype[0] gaps sit in V8's C++ runtime (confirmed), 28-41% on per-thread cage-base reads (partly confirmed); rest not split from the GCC 12.2.1 vs 15.1.0 change. Docs: problem-classes-javascript-engine.md, v8-compiler-pipeline-deep-dive.md 6.5, three best-practice notes
+
+### T-24 dotnet: measure Microsoft's headline performance figures
+- status: done
+- priority: low
+- next: With BenchmarkDotNet, measure the Dynamic PGO gain (default versus DOTNET_TieredPGO=0) on a few realistic benchmarks and check BenchmarkDotNet's MemoryDiagnoser accuracy claim; update knowledge/dotnet/runtime/jit-tiering-and-aot.md and performance/measuring-and-reducing-allocations.md, which cite those figures from Microsoft and BenchmarkDotNet only
+- from: 2026-11-24
+- updated: 2026-11-24
+- closed: 2026-12-03 · Measured 2026-12-03 on Windows 11 x64 (BenchmarkDotNet 0.15.8, .NET 10.0.12): Dynamic PGO ratios 0.19-0.59 on chosen cases, controls 1.00-1.02; MemoryDiagnoser 99.5% claim holds, mechanism is process-wide GC.GetTotalAllocatedBytes(precise: true) on .NET 6+; docs updated in jit-tiering-and-aot.md, measuring-and-reducing-allocations.md, lab-setup.md
+- note: Requires: BenchmarkDotNet 0.15.8 re-restored into a lab NUGET_PACKAGES folder (the 2026-11-24 copy is in a session scratchpad and will not persist); a project, not a file-based app (BenchmarkDotNet 0.15.8 cannot run from a file-based app); a quiet machine.
+
+### T-31 Bun docs: static-route speed with a real load generator
+- status: done
+- priority: low
+- next: V approved on 2026-12-03 pulling the official oha image ghcr.io/hatoo/oha (MIT, v1.17.0). Quiet wave, alone: rerun the 'static routes are at least 15% faster' check in knowledge/bun/http-and-networking/bun-serve.md with oha in its own container on its own CPUs (docker --cpuset-cpus), median of 5 or more; the in-container fetch client was the bottleneck (ratios 1.06 and 0.89)
+- from: 2026-11-25
+- updated: 2026-12-03
+- closed: 2026-12-03 · Measured 2026-12-03 13:33-13:37 (UTC+7) on Windows 11 x64, Docker Desktop 4.96.3/WSL 2: oven/bun:1.4.5 amd64 (sha256:3aa040e5...) on CPU 2, oha 1.17.0 (sha256:9e8cd746...) on CPUs 6-11, 7 alternating 10 s runs per route at -c 64. Medians /s 45,665 vs /h 37,112 req/s, ratio 1.23; 6 of 7 pairs favour /s (run 6 the other way); server-limited (docker stats 101.32% vs client 140.85% of 600%). Recorded in knowledge/bun/http-and-networking/bun-serve.md, files in research/bun/windows-serve-oha-2026-12-03/ (commit f3ccbe7).
+
+### T-159 Python on Windows: why max()/min(), s += p and str.count perform differently in the python.org build
+- status: done
+- priority: low
+- next: Source part done (lab deep dive 4.14, commit e83cd0a). Quiet wave, alone on the machine: pwsh -NoProfile -File D:\Company\labs-windows\round-1203\w1-python\run_t159_quiet.ps1 (3 interleaved runs of win_default, win_default_mimalloc, win_default_malloc, win_ft, linux_default, linux_default_mimalloc; outputs in out-t159\). Then compare ns per item of Windows and Linux default builds for max()/loop, and whether PYTHONMALLOC=mimalloc brings the Windows default build's s += p near the free-threaded 38-45 ns per part; record in 4.14.
+- from: 2026-12-03
+- updated: 2026-12-03
+- closed: 2026-12-03 · Quiet pass of 2026-12-03 13:26-13:31 recorded in lab deep dive 4.14 and performance.md (commit 0087bc3): on one CPU the loops cost the same on Windows and in Linux while the Windows build's max() took 0.53 of the Linux time and str.count 5.48 times; PYTHONMALLOC=mimalloc cut the Windows default build's s += p to 0.32-0.35 of pymalloc's, level with the free-threaded build, and =malloc did not. Causes behind max() and str.count (compiler, PGO, dispatch, C library, VM) still open.
+
+### T-173 Rust KB: sqlx pool load matrix for the async HTTP service (quiet wave)
+- status: done
+- next: Quiet machine, alone: recreate PostgreSQL per step 1 of research/rust/async-http-service-lab/README.md (network r1203-b2-t121-net, postgres:18.3 on 127.0.0.1:55421, setup.sql), build the lab with DATABASE_URL set, then run pwsh -NoProfile -File research/rust/async-http-service-lab/quiet-wave.ps1 -Bin <debug dir>: POOL_MAX 5 and 20 x acquire_timeout 1000 and 5000 ms, 200 concurrent GET /db/sleep/0.1; record the PoolTimedOut share and p50/p99 latency in the Verify section of knowledge/rust/async/building-an-async-http-service.md (its last paragraph says this is not measured yet)
+- from: 2026-12-03
+- closed: 2026-12-03 · Quiet-wave load matrix recorded in rust/async/building-an-async-http-service.md Verify 7 (be53bc9): 200 GET /db/sleep/0.1, debug build; 5x1000 ms 71 OK / 129 PoolTimedOut, 5x5000 200 OK, 20x1000 162 / 38, 20x5000 200 OK; outputs and server logs in research/rust/async-http-service-lab/out/
+
+### T-177 Java: JDK 21 against 25 startup and heap timing (quiet wave)
+- status: done
+- next: Quiet machine, alone, in Git Bash from the repo: bash research/java/upgrade-21-to-25/timing/timing.sh <Temurin 21.0.13.1 bin> <Temurin 25.0.5.1 bin> <output dir> 21 (startup for 21, 25 and 25 with an AOT cache; heap of 2,000,000 records for 21, 25 and 25 with -XX:+UseCompactObjectHeaders); record the results in section 13 of knowledge/java/upgrading-21-to-25.md. Temurin 25 is unpacked under D:\Company\labs-windows\round-1203\b2-t115\jdk\
+- from: 2026-12-03
+- closed: 2026-12-03 · Quiet-wave timing recorded in java/upgrading-21-to-25.md section 13 (be53bc9): start-up medians JDK 21 236 ms, JDK 25 201 ms, JDK 25 + AOT cache 161 ms; 2,000,000 records 53,138,560 / 53,138,600 / 37,138,472 bytes (compact headers save 8 bytes per record); outputs in research/java/upgrade-21-to-25/out/timing-win/
+
+### T-174 EF Core: tracking against no-tracking timing and allocations (quiet wave)
+- status: done
+- next: Quiet machine, alone: from a copy of research/dotnet/efcore-lab (run.sh makes one), in Git Bash run NUGET_PACKAGES=<lab>/nuget dotnet run src/efprobe.cs -c Release -- bench <lab>/work 50 (AsTracking, AsNoTracking, AsNoTrackingWithIdentityResolution over 20 blogs x 100 posts); add rows, allocated bytes and time per iteration to step 5 of knowledge/ef-core/dbcontext-and-change-tracking.md, which cites only Microsoft's benchmark now
+- from: 2026-12-03
+- closed: 2026-12-03 · Quiet-wave bench recorded in ef-core/dbcontext-and-change-tracking.md How it works 5 (be53bc9): round 2 medians AsTracking 16.500 ms / 2,657.8 KB, AsNoTracking 9.935 ms / 1,946.2 KB, AsNoTrackingWithIdentityResolution 19.044 ms / 3,378.4 KB per 2,000-post query; outputs in research/dotnet/efcore-lab/out/bench-quiet/
+
+### T-182 EF Core on SQL Server: rowversion and the migration lock
+- status: done
+- next: Running (agent in D:\Company\ak-wt\b4-t182, branch kb/b4-t182-sqlserver). V accepted on 2026-12-03 the SQL Server 2025 Developer image licence and the Microsoft Software License Terms of Microsoft.Data.SqlClient.SNI.runtime 6.0.3 and Microsoft.Identity.Client.NativeInterop 0.20.6, for this lab only (packages stay in the lab's NuGet folder, not committed). Merge the branch into the round when the agent reports
+- waiting-on: V
+- from: 2026-12-03
+- updated: 2026-12-03
+- closed: 2026-12-03 · Done in c590eda on kb/b4-t182-sqlserver (not pushed): SQL Server 2025 RTM-CU11 Developer container, EF Core SqlServer 10.0.15. rowversion conflicts, client wins and ReloadAsync confirmed; SNAPSHOT 3960 arrives as InvalidOperationException. Migration lock sp_getapplock (Session, Exclusive) held through 3 of 3 three-instance races and freed when a killed holder's session ended; gaps: CREATE DATABASE before the lock (1801, 2 of 3 instances) and the command timeout (SqlException -2). Licences approved by V on 2026-12-03 for this lab only: the SQL Server 2025 Developer edition image licence, and the Microsoft Software License Terms of Microsoft.Data.SqlClient.SNI.runtime 6.0.3 and Microsoft.Identity.Client.NativeInterop 0.20.6 (packages kept in the lab's NuGet folder, not committed)
+
+### T-181 EF Core on PostgreSQL: recheck npgsql/efcore.pg#4162 and try Npgsql 11
+- status: done
+- next: Check whether #4162 (concurrent Migrate() fails with 42701 column already exists) is fixed; rerun research/dotnet/efcore-lab/postgres/run.sh with Npgsql 11 and record how it maps concurrency errors and whether the race still happens, in knowledge/ef-core/
+- from: 2026-12-03
+- closed: 2026-12-03 · Done 2026-12-03 (commit d5db53f): #4162 still open, no release fixes it (fix PRs npgsql/efcore.pg#4163 and dotnet/efcore#39868 open); Npgsql 11.0.0 / EF Core 11.0.0 still fails the three-instance Migrate() race 3 of 3 (42701); C6 serialization failure now DbUpdateConcurrencyException. Docs: knowledge/ef-core/applying-migrations.md, optimistic-concurrency.md
+
+### T-193 dotnet: HttpClient behind a slow DNS server on Windows
+- status: done
+- next: Windows container run blocked: Docker Desktop here is a per-user install, which has no Windows engine (docker desktop engine use windows -> engine is disabled; no com.docker.service); Docker docs say Windows containers need the all-users install, and switching mode means uninstall and reinstall, which destroys local images and volumes, and makes docker-users members admin-equivalent. V decides: close T-193 on the native Windows and Linux container runs, or reinstall Docker Desktop for all users (UAC) after the quiet-wave timings and re-pull the lab images; the lab plan for the container run is unchanged (build research/dotnet/httpclient-dns-lab/src on a .NET 10 Windows image, dnsd as the container's DNS server, compare with out/dnsprobe-windows-pass*.txt, update How it works 14-15)
+- waiting-on: V
+- from: 2026-12-03
+- updated: 2026-12-03
+- closed: 2026-12-03 · Native Windows run (NRPT rule, dnsd at 127.203.21.53) and Linux container run recorded in How it works 13-15 of knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md; the Windows container run moved to its own item because Docker Desktop here is a per-user install with no Windows engine
+
+### T-180 Python KB: upload to TestPyPI and a Trusted Publishing release (needs V)
+- status: dropped
+- next: Needs V: a TestPyPI account and V's OK. (1) Upload the packaging lab's demo (research/python/packaging-lab/demo) to TestPyPI with a test token typed by V, then pip install it from TestPyPI; (2) set up a pending Trusted Publisher and a testpypi environment, push a tag on a throwaway repo and let the GitHub Actions release publish to TestPyPI over OIDC. Record both in knowledge/python/modules-and-packaging/building-and-publishing-packages.md, which marks them as read from the docs only
+- from: 2026-12-03
+- closed: 2026-12-03
+- why: V, 2026-12-03: what the docs record is enough; no TestPyPI upload
+
+### T-176 EF Core: does Migrate() inside an explicit transaction throw on EF Core 9?
+- status: done
+- next: The EF Core 9 breaking-change page says Migrate() in a user transaction throws; on 10.0.15 it only logged MigrationsUserTransactionWarning[20412] and applied the migrations (knowledge/ef-core/applying-migrations.md shows both). Run the migr project's migrate-in-tx mode against Microsoft.EntityFrameworkCore.Sqlite 9.0.x and record which it does
+- from: 2026-12-03
+- closed: 2026-12-03 · Done 2026-12-03: on Microsoft.EntityFrameworkCore.Sqlite 9.0.23, Migrate() inside BeginTransaction() only logged MigrationsUserTransactionWarning[20412], no exception, both migrations applied; the 9.0.0 and 9.0.23 default throw lists omit the warning. research/dotnet/efcore-lab/ef9, out/ef9; knowledge/ef-core/applying-migrations.md
+
+### T-175 EF Core: row versions and the migration lock on SQL Server or PostgreSQL
+- status: done
+- next: Repeat the concurrency (C2-C5) and migration-lock (held-lock.sh) checks of research/dotnet/efcore-lab on a server database in a container: SQL Server rowversion and sp_getapplock (is the lock released when the connection closes?), or PostgreSQL xmin and its advisory lock; update knowledge/ef-core/optimistic-concurrency.md and applying-migrations.md, which quote the official pages only for these providers. SQL Server images need V's OK for Microsoft's licence; PostgreSQL does not
+- from: 2026-12-03
+- closed: 2026-12-03 · Done 2026-12-03 on PostgreSQL 18.7 (native Windows build) with Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4 and EF Core 10.0.15: lost update, [ConcurrencyCheck], xmin as [Timestamp] uint with retry, 40001 under REPEATABLE READ; the Npgsql migration lock is LOCK TABLE in each migration's transaction, so three concurrent Migrate() calls re-applied AddRating (42701 in 3 of 3 runs); a killed holder's lock ends when the server notices the lost connection. research/dotnet/efcore-lab/postgres, out/postgres; knowledge/ef-core/optimistic-concurrency.md and applying-migrations.md. SQL Server not run (licence not approved), its rows stay docs-only
+
+### T-179 Rust KB: ThreadSanitizer in a container without the ASLR workaround
+- status: done
+- next: In the T-120 lab (research/rust/fuzz-sanitizer-lab), TSan failed to start in 9 of 10 bug runs ('incompatible memory layout but was unable to disable ASLR') because Docker's default seccomp profile blocks personality(ADDR_NO_RANDOMIZE) and the WSL 2 kernel has vm.mmap_rnd_bits=32. Needs V's OK first, since it relaxes a security setting for one lab container only: rerun with a seccomp profile that allows personality (or --security-opt seccomp=unconfined on that container), never a host or kernel change; record whether every start succeeds in knowledge/rust/best-practices/fuzzing-and-sanitizers.md
+- from: 2026-12-03
+- closed: 2026-12-03 · Rerun with a lab seccomp profile (Docker Engine 29.9.2's default plus personality(0x0040000)) on one container: data_race and data_race ok started 10 of 10 each (2 TSan warnings, exit 66; atomic counter = 20000, exit 0), the TSan fuzz binary 10 of 10, and cargo fuzz run -s thread --build-std found the planted panic; the default-profile control started 1 of 10 of each. Recorded in knowledge/rust/best-practices/fuzzing-and-sanitizers.md (step 11, Verify, Troubleshooting) and research/rust/fuzz-sanitizer-lab (seccomp/, steps 46-48).
+
+### T-121 Rust KB: async network service with tokio::net, axum and sqlx doc
+- status: done
+- priority: high
+- next: Write knowledge/rust/async/building-an-async-http-service.md (how-to). Gap: The async docs teach futures, Pin and Tokio cancellation, and the only server example is the Book's single-threaded std server. No doc covers the stack people ship: a TCP or HTTP server on tokio::net or axum, a database pool, timeouts, and graceful shutdown under load. The Async Book's async I/O chapters are still TODO, so this gap is not covered upstream either. Next: Read the Tokio tutorial (I/O and framing), the axum docs (Router, State, graceful shutdown) and the sqlx docs (pools, compile-time checked queries). Lab: rustlab:1 (Rust 1.100.0) with tokio 1.54.x, axum 0.8.x and sqlx 0.8.x against a postgres:17 container. Measure the effect of the pool size and acquire_timeout under 200 concurrent requests (oha or wrk), check that in-flight requests finish when SIGTERM arrives, and show the compile error from sqlx::query! when a column name is wrong. Sources opened in the 2026-12-02 topic survey: https://rust-lang.github.io/async-book/
+- from: 2026-12-02
+- closed: 2026-12-03 · e088302: knowledge/rust/async/building-an-async-http-service.md and research/rust/async-http-service-lab/; load matrix (quiet-wave.ps1) left for the quiet wave
+
+### T-107 dotnet KB: Entity Framework Core topic (DbContext, change tracking, queries, migrations, concurrency)
+- status: done
+- priority: high
+- next: Write knowledge/ef-core/index.md (first doc knowledge/ef-core/dbcontext-and-change-tracking.md) (concept). Gap: learning-path.md lists EF Core as a future topic of its own and T-92 covers only raw ADO.NET. The official overview names the production pitfalls (many Includes, lazy loading, migrations at startup, concurrency handling, default column types), and each can be shown with SQL logs in a lab. Next: Read the EF Core overview, then DbContext lifetime and pooling, Change tracking, Efficient querying (single versus split queries, N+1), Applying migrations, and Handling concurrency conflicts. Lab on .NET 10 with Microsoft.EntityFrameworkCore.Sqlite 10.x and the dotnet-ef tool (NuGet download, V's OK): log the generated SQL with LogTo, show N+1 against Include and AsSplitQuery, AsNoTracking memory and time, a DbUpdateConcurrencyException from a row-version token, a scoped DbContext against AddDbContextPool, and a migration bundle against Database.Migrate at startup. Build on the T-92 data/ subtopic if it lands first. Sources opened in the 2026-12-02 topic survey: https://learn.microsoft.com/en-us/ef/core/
+- from: 2026-12-02
+- closed: 2026-12-03 · Done 2026-12-03 on branch kb/b2-t107-efcore: knowledge/ef-core/ (index + 4 concept docs: dbcontext-and-change-tracking, loading-related-data, optimistic-concurrency, applying-migrations), registered in knowledge/index.md; lab in research/dotnet/efcore-lab/ (EF Core 10.0.15 + SQLite 3.53.3, Windows 11 native, four probes also in mcr.microsoft.com/dotnet/sdk:10.0). Left: the memory/time bench for a quiet machine (command in research/dotnet/efcore-lab/run.sh).
+
+### T-115 Java KB: upgrading services from JDK 21 to JDK 25 LTS
+- status: done
+- priority: high
+- next: Write knowledge/java/upgrading-21-to-25.md (deep-dive). Gap: Every doc pins Java 21, but JDK 25 is the current LTS (long-term support) release. Teams need to know what breaks: the Security Manager is permanently disabled, and removed APIs and internal-API use show up in jdeps. They also need to know which final features they can adopt now, such as scoped values, flexible constructor bodies and module import declarations, and what a lab shows instead of release notes. Next: Read the JDK 25 Migration Guide sections 'Significant Changes in the JDK', 'Security Updates', 'Removed APIs' and 'Preparing for Migration', plus the JEP pages for scoped values (JEP 506), flexible constructor bodies (JEP 513), module import declarations (JEP 511) and Security Manager removal (JEP 486). Lab: compile and run the existing research/java/service-practices fixtures on Temurin 21.0.13 and Temurin 25.0.x containers side by side. Run 'jdeps --jdk-internals' on the lab jar, then record every warning, behaviour difference and passing assertion. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/, https://docs.oracle.com/en/java/javase/25/migrate/getting-started.html
+- from: 2026-12-02
+- closed: 2026-12-03 · Done 2026-12-03: knowledge/java/upgrading-21-to-25.md (deep-dive/v1) and research/java/upgrade-21-to-25/ committed on kb/b2-t115-java25 (9db3bfc); Temurin 21.0.13.1+2 vs 25.0.5.1+2 on Windows native and Linux containers; timing/timing.sh left for the quiet wave
+
+### T-120 Rust KB: fuzzing and sanitizers (cargo-fuzz, ASan, TSan) doc
+- status: done
+- priority: high
+- next: Write knowledge/rust/best-practices/fuzzing-and-sanitizers.md (how-to). Gap: Parsers and unsafe or FFI code need bug-finding beyond unit tests, proptest and Miri, and the group mentions neither cargo-fuzz nor -Zsanitizer even once. Security and correctness work needs to know which sanitizer runs on which target, that the flag works only on nightly, and when Miri is the better tool. Next: Read the Unstable Book sanitizer page and the rust-fuzz book (cargo-fuzz, libFuzzer). Lab: in rustlab-bp:1 (Rust 1.100.0 plus nightly, aarch64-unknown-linux-gnu), run cargo +nightly fuzz on a small parser with a planted out-of-bounds bug and record the time to the first crash and the reproducer. Run the same unsafe bug under RUSTFLAGS=-Zsanitizer=address with -Zbuild-std, and a data race under -Zsanitizer=thread. Compare each result with Miri on the same code. Sources opened in the 2026-12-02 topic survey: https://doc.rust-lang.org/beta/unstable-book/compiler-flags/sanitizer.html
+- from: 2026-12-02
+- closed: 2026-12-03 · Done 2026-12-03 on kb/b2-t120-rust-fuzz (2ae7510): knowledge/rust/best-practices/fuzzing-and-sanitizers.md (how-to, verified) and research/rust/fuzz-sanitizer-lab/. Time to first crash not measured (quiet-wave command in the lab README). TSan in Docker ran only after retries under the default seccomp profile; a re-run with personality allowed or lower ASLR entropy needs V's approval.
+
+### T-111 Python KB: building and publishing a package to PyPI (TestPyPI, Trusted Publishing, dependency groups, inline script metadata)
+- status: done
+- priority: high
+- next: Write knowledge/python/modules-and-packaging/building-and-publishing-packages.md (how-to). Gap: The current packaging doc stops at building a wheel locally. Practitioners also need the release path and the newer metadata specs: building the sdist and wheel and checking them, uploading to TestPyPI and then PyPI, a GitHub Actions release that uses Trusted Publishing (OIDC, OpenID Connect) instead of API tokens, PEP 735 [dependency-groups], and PEP 723 inline script metadata. The KB mentions none of these (0 hits), and they touch both security and day-to-day operations. Next: Read the packaging.python.org tutorial 'Packaging Python Projects', 'Using TestPyPI', 'Publishing package distribution releases using GitHub Actions CI/CD workflows', 'Tool recommendations', and the specs 'Dependency Groups' and 'Inline script metadata'. Lab in the python:3.15.2-slim container: run python -m build on a demo project and inspect the wheel and sdist contents; resolve a [dependency-groups] table with pip install --group (pip 25.1 or later); run a PEP 723 script with a runner that supports it; upload to TestPyPI only with V's OK and a test token (otherwise mark Trusted Publishing unverified and cite only the docs). Sources opened in the 2026-12-02 topic survey: https://packaging.python.org/en/latest/guides/
+- from: 2026-12-02
+- closed: 2026-12-03 · Done 2026-12-03 on kb/b2-t111-pypi (833d432): knowledge/python/modules-and-packaging/building-and-publishing-packages.md (how-to, 139 claims verified) with the lab in research/python/packaging-lab (Windows 11 native and python:3.15.2-slim, two runs each, local pypiserver indexes). TestPyPI upload and a Trusted Publishing release were not run (docs only); they need V's account and OK.
+
+### T-190 JS/V8: bump the synthesized-into dates of the three V8 deep dives to clear DD-4
+- status: done
+- priority: low
+- next: In v8-compiler-pipeline (3 entries), v8-memory-and-startup (6) and v8-object-and-value-representation (5) deep dives, set each synthesized-into on: 2026-11-29 to 2026-12-03 (metadata only; the 9 typed docs were re-synthesized against 3e0467e on 2026-12-03 under T-150). Do it after T-151, which edits the same files. Then the validator shows no V8 DD-4 warning
+- from: 2026-12-03
+- closed: 2026-12-03 · Bumped the 14 synthesized-into dates (compiler-pipeline 3, memory-and-startup 6, object-and-value-representation 5) from 2026-11-29 to 2026-12-03 with V's OK in chat; T-150 re-synthesized the typed docs on 2026-12-03 and T-151's later deep-dive edits are lab-script portability whose pitfalls measuring-performance.md already states
+
+### T-192 Node.js KB: node:test on Node 26.14 (forbid-only, mock.module, subtest wait)
+- status: done
+- priority: low
+- next: Run research/js-runtime/node-test-lab-2026-12-03/run-lab.mjs on Node 26.14.0 (node:26.14.0-alpine and Windows native) and extend knowledge/js-runtime/node-test-runner.md with a 26.14.0 column: check --test-forbid-only and run({ forbidOnly }) (documented on the v26.14.0 test page, a bad option on 22.23.4, 24.22.1 and 25.7.0), what mock.module needs on 26, and whether 26 still has the 24.22.1-only features (randomize, tags, workerId, mock.module exports). T-125 ran 22/24/25 only
+- from: 2026-12-03
+- closed: 2026-12-03 · Ran the lab on Node 26.14.0 (Windows native and node:26.14.0-alpine) plus a new forbidonly case on all versions; node-test-runner.md now has a 26.14.0 column: --test-forbid-only and run({ forbidOnly }) work (an only test fails its whole file), mock.module still needs --experimental-test-module-mocks, randomize/tags/workerId/exports all present, watch mode Stable, folder arguments searched (26.8.0)
+
+### T-191 JS/V8: carry the engine catalogs' Windows and E7w results into the best-practice docs
+- status: done
+- priority: low
+- next: problem-classes-javascript-engine.md, problem-classes-javascript-language.md and problem-classes-nodejs-runtime.md gained Windows x64 (2026-12-02) and E7w (2026-12-03) results that T-150 did not carry over; add them to the notes that cite those catalogs (for example JE-F1, JE-F3, JE-O5, JE-O6, JE-N8) without erasing
+- from: 2026-12-03
+- closed: 2026-12-03 · Engine, language and Node.js runtime catalog results of Windows x64 (2026-12-02), native Linux x64 timings and pointer-compression cost, Electron 45.6.0 E7w (2026-12-03) and the T-151 Git Bash notes carried into ten best-practice docs (functions, objects, numbers, strings, measuring, language-patterns, async, event loop, streams, worker threads), qualified by platform; corrections: language-patterns JL-L6 spread limit at 120,000 on V8 12.4 is macOS arm64 only, objects-and-shapes Scope no longer says JE-O5/JE-O6 timings were not run on Windows, Machine/Not-run lines narrowed to their dates
+
+### T-194 Go learning path: add cryptography-and-tls.md to stage 11
+- status: done
+- priority: low
+- next: Add go/standard-library/cryptography-and-tls.md to stage 11 of knowledge/go/learning-path.md with one exercise (for example: dial a server with MinVersion TLS 1.3 from a client with MaxVersion TLS 1.2 and read both errors) and a self-check clause, and update the doc count in its intro; the answers are in the doc's Steps 7 to 9
+- from: 2026-12-03 · T-143, 2026-12-03
+- closed: 2026-12-03 · Done 2026-12-03 in the round integration: stage 11 lists cryptography-and-tls.md with a TLS version-mismatch exercise and self-check; Scope counts 62 docs
+
+### T-151 JS/V8: make the deep dives' lab scripts portable to Windows
+- status: done
+- priority: low
+- next: Use `fileURLToPath(import.meta.url)` and `os.tmpdir()`, accept CR-LF and addresses with or without `0x`, and widen the `.sh` address masks.
+- from: 2026-12-02
+- closed: 2026-12-03 · 2026-12-03: the printed scripts of the compiler (19), object (flags.mjs), memory (6) deep dives and engine problem classes (big.sh, constlet.sh, mega.sh) use fileURLToPath(import.meta.url), os.tmpdir(), split(/\r?\n/) and address patterns with or without 0x; run as printed natively on Windows (Node.js 24.22.1, Git Bash 2.56.0) and in node:24.22.1-alpine: alpine output same as the earlier text for 29 of 29; Windows output as recorded in each doc's §6.5. Trace order through a pipe on Windows (5 compiler scripts, overflow.sh) is not a script fix.
+
+### T-53 V8, Node.js and Chrome labs: run the matrix on Windows
+- status: done
+- next: Node.js part DONE on 2026-12-02 (branch kb/windows-js; Windows 11 x64, Intel i7-10750H; Node.js 22.23.4, 24.22.1, 25.7.0): column W in the six docs' matrices; Windows findings (scripts as printed fail on Windows: self re-run path, /tmp/, CR-LF and 0x-less addresses; V8 trace order lost in a pipe); process.memoryUsage() on Windows (rss falls only after the timer turn); the threadpool script; startup timings; the pointer-compression case in GitHub Desktop 3.6.10's signed Electron 44.9.1 (the npm Electron 45.6.0 is unsigned and Smart App Control blocks it); see the compiler deep dive section 6.5. Chrome part DONE on 2026-12-02 (branch kb/windows-chrome): every case of section 6.2 run on Windows 11 Pro 10.0.26300 x64 with Chrome 158.0.8127.37, 64 runs, recorded in knowledge/js-runtime/v8-compiler-pipeline-deep-dive.md section 6.2, bullet 'Chrome 158 on Windows 11 x64' (hidden tab, minimized and covered window: Maglev code as on macOS, renderer in IDLE_PRIORITY_CLASS with EcoQoS on; but TurboFan code in a hidden tab ran at front-tab speed and later batches did not slow). Electron part DONE natively on 2026-12-03 (branch kb/windows-t53-electron; Windows 11 x64, Smart App Control already off; no security setting changed by the run): the npm Electron 45.6.0 (not Authenticode-signed; Node.js 24.23.0 API, V8 15.6.75.63; default fuses, RunAsNode on) run as Node with ELECTRON_RUN_AS_NODE=1 on every script of the six docs that prints no timing, compared with E7 (Electron 43.7.7 on macOS) and with GitHub Desktop's Electron 44.9.1; recorded as E7w in the compiler, object and memory deep dives (section 6.5) and in the Lookup notes of the engine, language and Node.js runtime catalogs; outputs kept with the lab (out/electron-45.6.0); timing scripts not run (other jobs shared the machine). LEFT: arm64 Windows if one is at hand
+- from: 2026-11-27
+- updated: 2026-12-03
+- closed: 2026-12-03 · Electron part done natively 2026-12-03 with npm Electron 45.6.0 (E7w); arm64 Windows dropped by V on 2026-12-03 (no lab machine runs it). Timing scripts on E7w go to the quiet wave
+
+### T-104 Cloud Storage copy preconditions: re-run the live test
+- status: dropped
+- next: With credentials for a versioned development bucket, re-run the guarded and built-in copy sequence of knowledge/gcp/storage-copy-preconditions.md on @google-cloud/storage 5.20.5 and on 6.4.0 or later (the doc's 6.4.0 claim is from source only); record versions and results without bucket or identity identifiers
+- from: 2026-12-02
+- closed: 2026-12-03
+- why: Needs credentials for a real versioned cloud bucket. V's rule, 2026-12-03: native Mac, native Windows and Linux containers are enough; items needing other hardware, personal credentials, a person at the screen or long waits are closed
+
+### T-61 JavaScript best practices: build a compact skill index from the knowledge-base docs (only if V asks)
+- status: dropped
+- priority: low
+- next: V, 2026-11-28: the best practices live in knowledge/javascript/best-practices/ as documents and are not installed as skills or a plugin. If V later wants them as agent skills, build a separate, compact Markdown index from those docs: only the rules and a short explanation a person or an AI can follow, no evidence tables. Do nothing until V asks. Starting material from the first attempt (four SKILL.md wrappers with a 'How to apply' list for an agent, and 17 reference files): commit 03e5d51 of conanjs/agent-config-next, kept by GitHub as refs/pull/1/head of the closed pull request 1 after the branch skills/js-practices was deleted (git fetch origin pull/1/head). The knowledge-base docs are newer and more complete than those files: take rules and numbers from the docs, only the agent-facing wording from the old wrappers.
+- from: 2026-11-28
+- updated: 2026-11-28
+- closed: 2026-12-03
+- why: Conditional on V asking; reopen if V wants the skill index
+
+### T-35 Bun docs: the 24-hour default of Bun.CSRF
+- status: dropped
+- priority: low
+- next: Generate a Bun.CSRF token, keep it, and verify it again after 24 hours and 1 minute without maxAge (the system clock cannot be faked for it); record the result in knowledge/bun/system-apis/builtin-utilities-reference.md
+- from: 2026-11-25
+- closed: 2026-12-03
+- why: Needs a 24-hour wait with a real clock; the default stays cited to the docs. V's rule, 2026-12-03: native Mac, native Windows and Linux containers are enough; items needing other hardware, personal credentials, a person at the screen or long waits are closed
+
+### T-33 Bun docs: checks that need a person at the screen
+- status: dropped
+- priority: low
+- next: Open a Bun heap snapshot (Bun.generateHeapSnapshot and v8.writeHeapSnapshot) in Safari Web Inspector and Chrome DevTools (knowledge/bun/internals/javascriptcore-engine.md), and debug a script with the Bun VS Code extension (fundamentals/watch-hot-and-debugging.md); both need someone at the window, so V or a session with screen control
+- from: 2026-11-25
+- closed: 2026-12-03
+- why: Needs a person at the screen (DevTools, VS Code extension). V's rule, 2026-12-03: native Mac, native Windows and Linux containers are enough; items needing other hardware, personal credentials, a person at the screen or long waits are closed
+
+### T-29 Bun docs: GitHub Actions annotations on a real runner
+- status: dropped
+- priority: low
+- next: With V's OK to push, run a one-off workflow on a throwaway branch (oven-sh/setup-bun, bun test with one failing test and one load error) and record how the ::error lines Bun prints under GITHUB_ACTIONS=true render as annotations; update knowledge/bun/testing/test-config-coverage-reporters.md, then delete the branch
+- from: 2026-11-25
+- closed: 2026-12-03
+- why: Needs a push and a real GitHub Actions runner. V's rule, 2026-12-03: native Mac, native Windows and Linux containers are enough; items needing other hardware, personal credentials, a person at the screen or long waits are closed
+
+### T-28 Bun docs: sign and notarize a compiled executable with V's Developer ID
+- status: dropped
+- priority: low
+- next: With V's own Developer ID Application certificate (security find-identity -v -p codesigning): sign a bun build --compile binary with the entitlements of the Bun codesign guide, notarize it with xcrun notarytool, then check spctl --assess --type open --context context:primary-signature (expect 'Notarized Developer ID', as the Homebrew bun binary shows) and a quarantined download; record it in knowledge/bun/bundler/single-file-executables.md
+- from: 2026-11-25
+- closed: 2026-12-03
+- why: Needs V's own Apple Developer ID certificate and notarization. V's rule, 2026-12-03: native Mac, native Windows and Linux containers are enough; items needing other hardware, personal credentials, a person at the screen or long waits are closed
+
+### T-164 dotnet: VSTest with Microsoft's JavaScript adapter (licence acceptance)
+- status: dropped
+- priority: low
+- next: V decides on the Microsoft.JavaScript.UnitTest licence.
+- from: 2026-12-03
+- closed: 2026-12-03
+- why: Needs accepting the Microsoft.JavaScript.UnitTest licence; the Chutzpah adapter runs are recorded. V's rule, 2026-12-03: what native Mac, native Windows and Linux containers already show is enough; items that need other hardware, licences or power states are closed
+
+### T-163 dotnet: Microsoft Fakes needs a licensed Visual Studio Enterprise
+- status: dropped
+- priority: low
+- next: V decides on a licence or trial, then runs the Fakes example of tooling/testing.md. Split out of T-19.
+- from: 2026-12-03
+- closed: 2026-12-03
+- why: Microsoft Fakes needs a licensed Visual Studio Enterprise. V's rule, 2026-12-03: what native Mac, native Windows and Linux containers already show is enough; items that need other hardware, licences or power states are closed
+
+### T-161 Rust: Windows crash test of the RB-I7 recipe in a Hyper-V guest
+- status: dropped
+- priority: low
+- next: With V's OK for a Windows image and its licence, kill the guest with `Stop-VM -TurnOff` during writes. On NTFS the recipe's folder `sync_all` is refused; test the `FILE_FLAG_BACKUP_SEMANTICS` variant.
+- from: 2026-12-03
+- closed: 2026-12-03
+- why: Needs a licensed Windows guest image; the RB-I7 crash test already ran in Linux (WSL distro) and the NTFS folder-sync refusal is recorded natively. V's rule, 2026-12-03: what native Mac, native Windows and Linux containers already show is enough; items that need other hardware, licences or power states are closed
+
+### T-155 Bun: check that a Bun.cron task does not start on battery power
+- status: dropped
+- priority: low
+- next: Unplug the laptop and register a task with one UAC prompt. Task Scheduler's battery defaults were true.
+- from: 2026-12-03
+- closed: 2026-12-03
+- why: Battery-power case not needed. V's rule, 2026-12-03: what native Mac, native Windows and Linux containers already show is enough; items that need other hardware, licences or power states are closed
+
+### T-154 Bun: run the bun-windows-arm64 compiled executable on arm64 Windows
+- status: dropped
+- priority: low
+- next: On an arm64 Windows machine, run the bun-windows-arm64 .exe made by bun build --compile and record the result in knowledge/bun/bundler/single-file-executables.md
+- from: 2026-12-03
+- closed: 2026-12-03
+- why: Needs arm64 Windows; neither lab machine runs it. V's rule, 2026-12-03: what native Mac, native Windows and Linux containers already show is enough; items that need other hardware, licences or power states are closed
+
+### T-90 dotnet SIMD: measure AVX-512 on an x64 CPU that has it
+- status: done
+- priority: low
+- next: Native Windows x64 timings recorded 2026-12-03 (wave B, run-phase2-native.ps1 alone on a quiet machine) next to the container x64 and M2 rows in performance/simd-and-vectorization.md. Still open: the AVX-512 half; the i7-10750H has no AVX-512, so rebuild simd.cs, count.cs and pnse.cs on a CPU with AVX-512, run with and without its .NET 10 disable switch, and add those rows
+- from: 2026-12-01 · 2026-12-01 · f4a6c0b
+- updated: 2026-12-03
+- closed: 2026-12-03 · Native Windows x64 timings done 2026-12-03. AVX-512 half dropped by V on 2026-12-03: neither lab machine has AVX-512 (i7-10750H, Apple M2)
+
+### T-68 ORM and migration problem classes: update the queued ACCESS EXCLUSIVE note
+- status: done
+- next: knowledge/performance/code-review/problem-classes-orm-and-migrations.md Lookup notes says no PostgreSQL 19 page states that a waiting ACCESS EXCLUSIVE request blocks later readers; functions-info (pg_blocking_pids soft block) and src/backend/storage/lmgr/README do, and knowledge/postgresql/locking-deep-dive.md §3.4 and §4.1 measured it on 16.13–19.0. Rewrite that note with those sources and a link, then run review-knowledge-doc
+- from: 2026-12-01 · 2026-12-01 · locking-deep-dive review
+- closed: 2026-12-03 · Fixed 2026-12-03 (branch kb/w1-small): Lookup notes now cite pg_blocking_pids (functions-info, soft block) and src/backend/storage/lmgr/README at REL_19_0, plus a no-timing lab on postgres:19.0 (research/postgresql/concurrency-lab/queue-soft-block.sh): pg_blocking_pids(C) = {B_alter} only, NOWAIT reader fails once the ALTER queues, C ran after the ALTER; with lock_timeout the queued SELECT ran while the reader still held its lock. Links locking-deep-dive.md §3.4/§4.1
+
+### T-166 Go KB: fix go-command-and-build-reference.md
+- status: done
+- priority: low
+- next: Line 16 says "26 go fix modernizers"; line 53 should say that `-s` implies `-w`.
+- from: 2026-12-03
+- closed: 2026-12-03 · Fixed 2026-12-03 (branch kb/w1-small): TL;DR now says 26 go fix analyzers, 23 of them modernizers (go tool fix help natively on Windows, go1.27.4; suite/fix/fix.go and passes/modernize/modernize.go at tag go1.27.4); -ldflags row and a Lookup note say -s implies -w, negated by -w=0 (cmd/link docs, Go 1.22 release notes, native build lab in research/go/fix-and-ldflags-windows/)
+
+### T-67 PostgreSQL topic: translate the Vietnamese docs to English
+- status: done
+- next: Translate field-map, data-model-and-sql, pagination, query-performance, transactions-and-locks, queues-and-events, replication-and-recovery, operations-and-migrations, specialist-sql, statement-transition-tables, reproduce-lab and the postgresql/index.md intro to English without dropping any unit (KB-13); then drop the '(in Vietnamese)' notes in advisory-locks.md and the two deep dives
+- waiting-on: V: which session does it (session db752705 wrote them and is stopped)
+- from: 2026-12-01 · 2026-12-01 · V asked that KB docs be written in English
+- closed: 2026-12-03 · Translated field-map, data-model-and-sql, pagination, query-performance, transactions-and-locks, queues-and-events, replication-and-recovery, operations-and-migrations, specialist-sql, reproduce-lab and the postgresql/index.md intro to English with every claim, footnote, table row, code block and link kept (counts match per file); statement-transition-tables was already English; dropped the (in Vietnamese) notes in advisory-locks.md and transactions-and-isolation-deep-dive.md (locking-deep-dive had none); root index row updated
+
+### T-162 dotnet: find why Chutzpah's JsDom engine fails only under VSTest
+- status: done
+- priority: low
+- next: Run the JsDom case of dotnet/tooling/testing.md under vstest.console with /Diag logging and compare it with Chutzpah's own console runner; the Phantom engine runs under VSTest
+- from: 2026-12-03
+- updated: 2026-12-03
+- closed: 2026-12-03 · Root cause: Chutzpah's JsDom engine serves pages from in-process Kestrel 2.2, whose Kestrel.Core references System.Numerics.Vectors 4.1.3.0; chutzpah.console.exe.config redirects it to 4.1.4.0, but vstest.console.exe.config / testhost.exe.config (18.12.0) have no such redirect, so Kestrel throws FileLoadException, jsdom gets 'socket hang up', node exits 2. Adding the redirect to a VSTest config copy fixed it; removing it from Chutzpah's config reproduced it. Recorded in dotnet/tooling/testing.md Edge cases; lab in research/dotnet/chutzpah-jsdom-vstest-lab/.
+
+### T-143 Go KB: cryptography and TLS with the standard library
+- status: done
+- priority: high
+- next: Write knowledge/go/standard-library/cryptography-and-tls.md (how-to). Gap: Security-critical code has no doc at all: nothing explains which crypto package to use for a job (crypto/rand vs math/rand, AES-GCM AEAD and nonce reuse, HMAC with hmac.Equal / crypto/subtle constant-time compare, ed25519/ecdsa signing, the ML-KEM hybrid key exchange) or how to configure a crypto/tls server and client (MinVersion, certificates, InsecureSkipVerify risks). Backend developers need it to avoid the classic crypto mistakes. Next: Read pkg.go.dev/crypto, crypto/tls, crypto/cipher, crypto/hmac, crypto/subtle and crypto/mlkem, plus the Go 1.24-1.27 release notes for crypto changes. Lab in golang:1.27.4 with no network: (1) show that a reused GCM nonce lets XOR of the ciphertexts reveal XOR of the plaintexts; (2) compare hmac.Equal with bytes.Equal for correctness; (3) run a crypto/tls server and client over net.Pipe or loopback with a self-signed certificate, log ConnectionState (version, cipher suite, CurveID including X25519MLKEM768), and confirm that MinVersion: tls.VersionTLS13 rejects a TLS 1.2-only client. Sources opened in the 2026-12-02 topic survey: https://go.dev/doc/, https://go.dev/doc/security/best-practices, https://go.dev/doc/security/fips140
+- from: 2026-12-02
+- closed: 2026-12-03 · Done 2026-12-03: knowledge/go/standard-library/cryptography-and-tls.md (how-to, 11 steps, 156 claims verified). Lab research/go/crypto-tls-lab/ ran natively on Windows 11 x64 (Go 1.27.4) and in golang:1.27.4 (linux/amd64, no network): GCM nonce reuse, hmac.Equal vs bytes.Equal, 21 TLS cases (MinVersion TLS 1.3 rejects a TLS 1.2-only client, X25519MLKEM768 in ConnectionState), root sets per platform (Go 1.27 SSL_CERT_FILE on Windows), removed tls10server is fatal. Linked from crypto-and-tls.md and the standard-library index.
+
+### T-150 JS/V8: re-synthesize the best-practice docs derived from the updated V8 deep dives
+- status: done
+- priority: normal
+- next: Clear the DD-4 warnings, for example javascript/best-practices/browser-rendering-and-interaction.md, measuring-performance.md and functions-and-optimization.md. One example to fix: "a hidden tab's code ran slower from the script's fourth task on" holds on macOS only.
+- from: 2026-12-02
+- closed: 2026-12-03 · Re-synthesized on 2026-12-03 against the deep dives at 3e0467e (Windows x64 2026-12-02, E7w 2026-12-03): browser-rendering-and-interaction, measuring-performance, functions-and-optimization, memory-and-garbage-collection, nodejs-heap-limits-and-containers, nodejs-startup, numbers-and-arrays, objects-and-shapes, strings-and-collections; the hidden-tab fourth-task claim now names macOS and gives the Windows Chrome 158 results. The 14 DD-4 warnings clear only when the deep dives' synthesized-into dates are bumped (T-190), which this run was not allowed to do.
+
+### T-112 Python KB: logging configuration for applications (dictConfig, QueueHandler, multi-process, structured logging)
+- status: done
+- priority: high
+- next: Write knowledge/python/tooling/logging-configuration.md (how-to). Gap: The tooling doc covers only the basics of logging (levels, basicConfig, defaults). Production services need more than that: dictConfig, handlers that do not block (QueueHandler and QueueListener), adding context with LoggerAdapter, filters and contextvars, logging safely from several processes, file rotation, structured or JSON logging, and the cookbook's 'patterns to avoid' (for example, adding a handler other than NullHandler inside a library). The KB mentions dictConfig only 3 times and QueueHandler not at all. Next: Read the Logging HOWTO, the Logging Cookbook (dictConfig, QueueHandler, the contextvars and multiprocessing sections, structured logging, 'Patterns to avoid') and the logging.config reference. Lab on CPython 3.15.2 (and python3.15t): load a dictConfig with a QueueHandler (the 3.12+ 'listener' key) and check that it does not block; send ProcessPoolExecutor workers' output to one file through a queue; attach a request ID with a contextvars filter in asyncio tasks; show what goes wrong when two handlers rotate the same file. Sources opened in the 2026-12-02 topic survey: https://docs.python.org/3/howto/logging-cookbook.html
+- from: 2026-12-02
+- closed: 2026-12-03 · Done 2026-12-03: knowledge/python/tooling/logging-configuration.md (how-to, verified, 101 claims); lab programs and outputs in research/python/logging-lab/ (Windows 11 x64 native, CPython 3.15.2 default and free-threaded builds; python:3.15.2-slim container); Python index, tooling index and learning path updated.
+
+### T-156 Java lab scripts: make run.sh and bench.sh work under Git Bash on Windows
+- status: done
+- priority: low
+- next: Convert paths with `cygpath -m`, or pass the Docker mounts unconverted with `MSYS_NO_PATHCONV=1`; Git Bash's curl cannot write to the mktemp `/tmp` path.
+- from: 2026-12-03
+- closed: 2026-12-03 · run.sh and bench.sh now detect cygpath (Git Bash, MSYS2): export MSYS_NO_PATHCONV=1 and MSYS2_ARG_CONV_EXCL='*', pass docker -v and curl -o host paths through cygpath -m. Git Bash 2026-12-03: run.sh all exit 0 (45 PASS), bench.sh -f 1 -wi 0 -i 1 -r 100ms exit 0. Recorded in knowledge/java/service-lab.md.
+
+### T-157 PostgreSQL on Windows: node-postgres reports ECONNRESET after server-side timeouts
+- status: done
+- priority: normal
+- next: Find why, and why once 25P03 never arrived on 16.13. Check how Windows PostgreSQL closes the socket.
+- from: 2026-12-03
+- closed: 2026-12-03 · Root cause found (2026-12-03): the backend leaves its socket open until exit (pqcomm.c socket_close, same 16.13-19.0); Windows closes it abortively (RST) at process exit; on Windows an RST also discards received-but-unread data, and Node's libuv reads only when its loop thread runs, so a late loop loses the FATAL. Reproduced 105/105 with a blocked loop; Linux containers give FIN. Recorded in knowledge/postgresql/transactions-and-isolation-deep-dive.md section 3.7 and concurrency-lab/windows-reset/.
+
+### T-116 Java KB: diagnosing memory leaks, hangs and OutOfMemoryError with JDK tools
+- status: done
+- priority: high
+- next: Write knowledge/java/troubleshooting-leaks-and-hangs.md (how-to). Gap: The KB measures work but has no runbook for production incidents: heap that keeps growing, a stuck thread pool, an OOM kill in a container. On-call engineers need exact jcmd, jstack and heap-dump steps, plus how to read the results. Every step can be reproduced in a lab. Next: Read the JDK 25 Troubleshooting Guide part I pages 'Prepare Java for Troubleshooting', 'Diagnostic Tools' and 'Troubleshoot Memory Leaks', plus the jcmd man page from JDK Tool Specifications. Lab on Temurin 25 in Docker with --memory=512m: (1) a deliberately leaking map, captured with -XX:+HeapDumpOnOutOfMemoryError and 'jcmd GC.class_histogram', with the top class asserted; (2) a deadlock between two locks, found with 'jcmd Thread.print', with the deadlock report asserted; (3) NMT (Native Memory Tracking) summary output, comparing heap with direct buffers. Record the exact commands and outputs. Sources opened in the 2026-12-02 topic survey: https://docs.oracle.com/en/java/javase/25/troubleshoot/general-java-troubleshooting.html, https://docs.oracle.com/en/java/javase/25/
+- from: 2026-12-02
+- closed: 2026-12-03 · Done 2026-12-03 in f868e12: knowledge/java/troubleshooting-leaks-and-hangs.md (how-to, 78 claims verified); lab diagnose.sh 42 PASS on Windows 11 x64 native Temurin 21.0.13.1+2 and in eclipse-temurin:21/25 containers, container.sh 28 PASS; java index and decision map updated
+
+### T-125 Node.js KB: node:test runner, mocking, snapshots and coverage reference
+- status: done
+- priority: high
+- next: Write knowledge/js-runtime/node-test-runner.md (reference). Gap: The KB has no testing doc for plain Node: writing-and-testing-code.md mentions BDD only in a single line, and T-75 covers Jest and Vitest inside NestJS only. Practitioners need to know which node:test features are stable and which are still experimental or in early development (coverage, tags, randomization, global setup), and how mock.timers/Date, mock.module, snapshot files and process isolation actually behave. Next: Read nodejs.org/api/test.html in full (the page has more than 250k characters, so read it in offsets to reach mock.module and reporters) and nodejs.org/api/cli.html for the --test-* flags. Lab in a node:24.22.1 container and a node:26.14.0 container: (1) check that mock.timers.tick also advances Date.now; (2) check that mock.module needs --experimental-test-module-mocks on 24 and see what it needs on 26; (3) compare a shared global between --test-isolation=process and none; (4) confirm that coverage thresholds give exit code 1 and that lcov output is written; (5) confirm that --test-forbid-only fails on 26.14 and does not exist on 24. Sources opened in the 2026-12-02 topic survey: https://nodejs.org/api/test.html, https://nodejs.org/api/
+- from: 2026-12-02
+- closed: 2026-12-03 · Done 2026-12-03: knowledge/js-runtime/node-test-runner.md (knowledge-doc/v1 reference, 133 claims verified) from a lab run natively on Windows 11 x64 (Node 22.23.4, 24.22.1, 25.7.0) and in node:24.22.1-alpine; lab in research/js-runtime/node-test-lab-2026-12-03/. Node 26.14 checks moved to a new item.
+
+### T-106 dotnet KB: ASP.NET Core authentication and authorization doc
+- status: done
+- priority: high
+- next: Write knowledge/dotnet/app-model/authentication-and-authorization.md (concept). Gap: Every real ASP.NET Core service needs it and the app-model index lists it as not covered; the pipeline doc only shows a 401 problem-details response. Practitioners get 401 versus 403, scheme selection, middleware order and policy evaluation wrong, and all of it is observable in a lab. Next: Read the ASP.NET Core security overview, then the Authentication overview (aspnet/core/security/authentication/), Authorization introduction and policy-based authorization pages, and the JWT bearer configuration page. Lab on .NET 10 (Homebrew SDK 10.0.x, plus the sdk:11.0 container for .NET 11 differences): a minimal API with cookie authentication (shared framework, no download) and JWT bearer (Microsoft.AspNetCore.Authentication.JwtBearer 10.x, NuGet download, V's OK); probe 401 versus 403 with problem details, RequireAuthorization and AllowAnonymous on groups, policies with requirements and handlers, a default and a fallback policy, and the order UseAuthentication/UseAuthorization relative to routing and CORS. Sources opened in the 2026-12-02 topic survey: https://learn.microsoft.com/en-us/aspnet/core/security/
+- from: 2026-12-02
+- closed: 2026-12-03 · knowledge/dotnet/app-model/authentication-and-authorization.md (concept, verified, 120 claims) with the lab in research/dotnet/aspnet-auth-lab/: Windows 11 x64 native on .NET 10.0.12 and mcr.microsoft.com/dotnet/sdk:11.0 (11.0.0); app-model index updated
+
+### T-160 Python on Windows: os.process_cpu_count() ignores CPU affinity in 3.15.2
+- status: done
+- priority: low
+- next: Confirm in the CPython source and record it.
+- from: 2026-12-03
+- closed: 2026-12-03 · Commit e83cd0a: Lib/os.py makes process_cpu_count an alias of cpu_count where sched_getaffinity is missing (Windows); cpu_count uses GetActiveProcessorCount(ALL_PROCESSOR_GROUPS). Native probe: 12 under masks 0xf/0xff/0x3 on both builds, executors 16 threads/12 processes; -X cpu_count=5 gives 5; Linux container --cpuset-cpus=0-3 gives 4. Recorded in lab deep dive 4.13 and threads-processes-and-the-gil.md
+
+### T-158 Python KB: re-synthesize the catalogs flagged DD-4 after the Windows runs
+- status: done
+- priority: normal
+- next: modules-packaging-and-projects.md: PY-D1, PY-D8, PY-D10; synchronization-primitives.md and concurrency-and-synchronization.md: BoundedSemaphore and signals on Windows, plus the load caveat; a date bump for idioms-and-style.md, functions-and-api-design.md, errors-and-exceptions.md and type-hints.md
+- from: 2026-12-03
+- closed: 2026-12-03 · Commit e83cd0a on kb/w1-python: seven catalogs re-synthesized (PY-D1/D8/D10 Windows lines; BoundedSemaphore, signals, load caveat, Manager ratios in the two sync catalogs; Windows Scope line in idioms, functions, errors, type-hints); synthesized-into dates 2026-12-03; validator shows no python/ warnings
+
+### T-32 Bun docs: canary DOM test environment with happy-dom and jsdom
+- status: done
+- priority: low
+- next: In oven/bun:canary (1.4.6-canary.1 or later), bun add -d happy-dom jsdom, then check that [test] environment, --environment and the @vitest-environment comment give tests a document; update knowledge/bun/testing/bun-test-runner.md and test-config-coverage-reporters.md (only 'the key is read' is verified now)
+- from: 2026-11-25
+- closed: 2026-12-03 · 2026-12-03, oven/bun:canary 1.4.6-canary.1+c24943ad0 with happy-dom 21.0.4 and jsdom 31.0.1: [test] environment, --environment (flag beats the key) and @vitest-environment / top-of-file /** @jest-environment */ comments (beat both) give tests a document; same-environment files share one window unless --isolate; 1.4.5 still gives no document with both installed. Recorded in bun-test-runner.md and test-config-coverage-reporters.md
+
+### T-30 Bun docs: version-history checks that need more Bun images
+- status: done
+- priority: low
+- next: With V's OK to pull oven/bun:1.3.0, 1.3.2, 1.3.5, 1.3.10 and 1.3.11 (about 87 MB each), check the claims still cited only to release notes: the isolated-linker default by configVersion (1.3.0, 1.3.2), default trust only for npm packages and YAML 1.2 (1.3.5), the emitDecoratorMetadata change (1.3.11); files: knowledge/bun/package-manager/linkers-hoisted-and-isolated.md, lifecycle-scripts-and-supply-chain.md, fundamentals/module-resolution-and-loaders.md, running-code-and-transpilation.md
+- from: 2026-11-25
+- closed: 2026-12-03 · 2026-12-03, linux/amd64 containers on Windows 11: 1.3.0 made a fresh monorepo isolated with no configVersion, 1.3.2 wrote configVersion 1 and laid configVersion-0 or field-less lockfiles (1.3.0's included) out flat; a file: package named esbuild ran its postinstall in 1.3.0/1.3.2, blocked in 1.3.5; ignoreScripts ignored in 1.3.0, honoured in 1.3.2; YAML on/yes/no/off booleans in 1.3.0/1.3.2, strings in 1.3.5; standard decorators in 1.3.10 (legacy in 1.3.5); emitDecoratorMetadata alone gave standard decorators and no metadata in 1.3.10, legacy plus design:paramtypes in 1.3.11; global store env ignored in 1.3.11. Recorded in linkers-hoisted-and-isolated.md, lifecycle-scripts-and-supply-chain.md, module-resolution-and-loaders.md, running-code-and-transpilation.md
+
+### T-21 dotnet: HttpClient behind a slow DNS server, and the resilience rate limiter under load
+- status: done
+- priority: low
+- next: Run a local DNS server that delays answers, resolve a test host through it from a probe in a container, and measure the documented DNS caveats in knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md; then load the standard resilience pipeline until its rate limiter rejects and record where it sits in the order
+- from: 2026-11-24
+- closed: 2026-12-03 · Run 2026-12-03 in mcr.microsoft.com/dotnet/sdk:10.0 (runtime 10.0.15) behind a lab DNS server that holds answers: long-lived handler kept the old address after a DNS change; PooledConnectionLifetime and the .NET 9+ default factory primary handler re-resolve; HttpClient.Timeout and a token end the call while the lookup runs, ConnectTimeout alone waits for it; late lookups still open a connection (PendingConnectionTimeoutOnRequestCompletion); same-name lookups queue. Standard resilience rate limiter (11.0.1): 1,050 calls -> 1,000 served, 50 RateLimiterRejectedException, outermost, not retried, per client name. Recorded in knowledge/dotnet/app-model/httpclient-and-ihttpclientfactory.md; lab in research/dotnet/httpclient-dns-lab/.
+- note: Requires: a DNS server image that can add latency (for example CoreDNS or dnsmasq, a new Docker image download, V's OK), run on a private Docker network so the macOS resolver is untouched; Microsoft.Extensions.Http.Resilience 11.0.1 re-restored into a lab NUGET_PACKAGES folder.
+
+### T-73 NestJS docs: run @nestjs/locks, @nestjs/idempotency and @nestjs/outbox in the lab
+- status: done
+- priority: normal
+- next: Run two app instances against PostgreSQL and Redis for each package; replace the docs-only rows in nestjs/concurrency/choosing-a-concurrency-guard.md and replicas-and-scheduled-jobs.md with lab results
+- from: 2026-12-01 · 2026-12-01 NestJS knowledge session (branch kb/nestjs)
+- closed: 2026-12-03 · Lab run 2026-12-03 in research/nestjs/reliability-lab-2026-12-03/: @nestjs/locks 0.0.6, @nestjs/idempotency 0.0.4 and @nestjs/outbox 0.1.4 as two instances in node:24.22.1-bookworm-slim containers against postgres:18.3 and redis:8.12.0; docs-only rows replaced with the counts in nestjs/concurrency/choosing-a-concurrency-guard.md and replicas-and-scheduled-jobs.md; learning-path.md coverage, concurrency/index.md and best-practices.md NB-24 updated
+- note: Write verified knowledge-doc/v1 docs under knowledge/nestjs/ with lab probes, following the brief in the session that wrote nestjs/ (lab-setup.md lists the stack), then update nestjs/learning-path.md coverage
+
+### T-165 Go: commit the first lab's Go programs and outputs from the Mac
+- status: done
+- priority: normal
+- next: G5 and the F10 lint.go, from the PR #51 review.
+- from: 2026-12-03
+- closed: 2026-12-03 · Committed the first Go lab under research/go/lab-2026-11/ (programs, scripts, outputs; 13 [^lab] footnotes point there). F10: the original file re-run 2026-12-03 with the same image digest and tools gives 4 issues by default and 6 with uniq-by-line false; both staticcheck findings sit on the ineffassign line
+
 ### T-167 Event-loop blocking: re-run the Firefox download cases on a quiet machine
 - status: done
 - next: From research/javascript/event-loop-blocking, run the Firefox lines of download-browser/pass.sh (tools/resume-list.sh output filtered to firefox, or the 41 firefox-* lines) at night with the screen unlocked and LOAD_WAIT=120, into a separate out folder; then add the re-run values beside the first ones (29 of 41 first runs missed the load gate, load up to 15.3) in knowledge/js-runtime/event-loop-blocking/downloads-and-the-main-thread-deep-dive.md and its derived doc

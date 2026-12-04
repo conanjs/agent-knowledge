@@ -1,0 +1,14 @@
+#!/bin/busybox sh
+# PID 1 of the crash-test guest. crashmode=<writer mode> runs the writer until the VM is killed;
+# crashmode=check (the boot after the kill) reports the file and the kernel's ext4 messages, then powers off.
+/bin/busybox mount -t proc proc /proc
+/bin/busybox mount -t devtmpfs dev /dev 2>/dev/null
+MODE=check
+for x in $(/bin/busybox cat /proc/cmdline); do case "$x" in crashmode=*) MODE="${x#crashmode=}";; esac; done
+echo "guest: mode=$MODE; root mount: $(/bin/busybox grep ' / ' /proc/mounts)"
+if [ "$MODE" = check ]; then
+  /bin/busybox dmesg | /bin/busybox grep -E "EXT4-fs|recovery" | /bin/busybox sed 's/^/guest dmesg: /'
+  /crash check /data
+  /bin/busybox poweroff -f
+fi
+exec /crash "$MODE" /data

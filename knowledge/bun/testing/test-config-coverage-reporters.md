@@ -3,16 +3,16 @@ schema: knowledge-doc/v1
 type: reference
 topic: bun/testing
 status: verified
-applies-to: ["Bun 1.4.5"]
-last-verified: 2026-11-25
-last-updated: 2026-11-25
+applies-to: ["Bun 1.4.5", "Bun 1.4.6-canary.1+c24943ad0 (canary build; DOM test environments with happy-dom 21.0.4 and jsdom 31.0.1, linux/amd64)"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [bun, bun-test, cli-flags, bunfig, coverage, lcov, coverage-threshold, junit, reporters, github-actions, happy-dom, dom-testing]
 ---
 
 # `bun test` flags, `[test]` config keys, coverage, reporters and DOM setup
 
 ## Summary
-**TL;DR:** Bun 1.4.5's `bun test --help` lists 31 flags (plus `--check` in its examples), and `bunfig.toml` reads 17 keys under `[test]` plus `junit` and `dots` under `[test.reporter]`; keys it does not know, such as `timeout` or `environment`, and flags it does not know, such as `--environment`, are ignored without a warning ✅[^lab] ✅[^5]. Coverage (`--coverage`) prints a per-file table of function and line percentages or writes `coverage/lcov.info`; a `coverageThreshold` is checked **per file**, and a miss only shows as exit code 1 ✅[^lab] ✅[^3]. `--reporter=junit --reporter-outfile=<file>` writes JUnit XML (Extensible Markup Language), the test-report format CI (continuous integration) servers read, into a folder that must already exist; GitHub Actions gets `::error` annotations automatically, and a DOM (Document Object Model: `document`, `window`) comes from registering happy-dom in a preload script ✅[^lab] ✅[^4] ✅[^6].
+**TL;DR:** Bun 1.4.5's `bun test --help` lists 31 flags (plus `--check` in its examples), and `bunfig.toml` reads 17 keys under `[test]` plus `junit` and `dots` under `[test.reporter]`; keys it does not know, such as `timeout` or `environment`, and flags it does not know, such as `--environment`, are ignored without a warning ✅[^lab] ✅[^5]. Coverage (`--coverage`) prints a per-file table of function and line percentages or writes `coverage/lcov.info`; a `coverageThreshold` is checked **per file**, and a miss only shows as exit code 1 ✅[^lab] ✅[^3]. `--reporter=junit --reporter-outfile=<file>` writes JUnit XML (Extensible Markup Language), the test-report format CI (continuous integration) servers read, into a folder that must already exist; GitHub Actions gets `::error` annotations automatically, and a DOM (Document Object Model: `document`, `window`) comes from registering happy-dom in a preload script ✅[^lab] ✅[^4] ✅[^6]. The canary build `1.4.6-canary.1+c24943ad0` (a preview of the next release) also sets up happy-dom or jsdom by itself, from `[test] environment`, `--environment` or a `@vitest-environment` comment ✅[^canarylab] ✅[^18].
 **Use this when:** you look up a `bun test` flag or `[test]` key and its default, set up coverage gates or CI reports, or need `document` and `window` in tests.
 **Not this doc:** what the execution flags (`--isolate`, `--parallel`, `--concurrent`) do and why → [bun-test-runner.md](bun-test-runner.md); snapshot and mock behaviour → [mocks-snapshots-and-time.md](mocks-snapshots-and-time.md); `bunfig.toml` itself (file lookup, runtime keys) → `bun/fundamentals/configuration-and-environment.md`.
 
@@ -116,9 +116,29 @@ Bun 1.4.5 (`1.4.5+a7733435c`) in the `oven/bun:1.4.5` image. The flag list is th
 | Result | `(pass) dom test`, `1 pass`, `2 expect() calls`; `window.location.href` was `about:blank` and `navigator.userAgent` contained `HappyDOM` | ✅[^lab] |
 | Without the preload | `typeof document` is `"undefined"` | ✅[^lab] |
 
+### DOM test environments in the canary (measured, not in 1.4.5)
+Canary `1.4.6-canary.1+c24943ad0`, after `bun add -d happy-dom jsdom` (`installed happy-dom@21.0.4`, `installed jsdom@31.0.1`, `37 packages installed`, no script blocked). The test file sets `document.body.innerHTML`, clicks a button and logs `navigator.userAgent`, which names the package (`HappyDOM` or `jsdom`). Its `bun test --help` lists `--environment=<val>` with `'node' (default, no DOM), 'jsdom' or 'happy-dom'` ✅[^canarylab].
+
+| Setting | Result | Evidence |
+|---|---|---|
+| None | `typeof document` is `"undefined"` | ✅[^canarylab] ✅[^19] |
+| `[test] environment = "happy-dom"` or `"jsdom"` | That package's `document`; the click listener ran once; `location.href` was `http://localhost:3000/` (the preload setup above gave `about:blank`); `window === globalThis` was `true` | ✅[^canarylab] ✅[^18] ✅[^19] |
+| `--environment=happy-dom`, `--environment happy-dom`, `--environment=jsdom` | The same | ✅[^canarylab] ✅[^18] |
+| Flag and key disagree | The flag wins: `--environment=jsdom` with `environment = "happy-dom"` gave jsdom, and `--environment=node` gave no DOM. This is the opposite of `--seed` and `[test.reporter] junit` (Lookup notes) | ✅[^canarylab] ✅[^19] |
+| `// @vitest-environment happy-dom` or `jsdom` | That DOM, also when the comment was on line 2 after code; it beat both `environment = "happy-dom"` (a `jsdom` comment gave jsdom) and `--environment=jsdom` or `--environment=node` (a `happy-dom` comment gave happy-dom) | ✅[^canarylab] ✅[^18] ✅[^19] |
+| `/** @jest-environment jsdom */` or `happy-dom` on the first line | That DOM. The same tag in a `//` comment, or in a `/** */` comment after an `import` line, was ignored: no DOM, or the project's environment | ✅[^canarylab] ✅[^18] |
+| `// @vitest-environment node` with `environment = "happy-dom"` | No DOM for that file | ✅[^canarylab] ✅[^18] |
+| `@vitest-environment jsdom` plus `@vitest-environment-options { "url": "https://example.com/" }` in one `/** */` block | `location.href` was `https://example.com/` | ✅[^canarylab] ✅[^18] |
+| `// @vitest-environment edge-runtime` | `warn: The "edge-runtime" test environment requested by "…/vedge.test.ts" is not supported` and `note: the supported environments are "node", "jsdom" and "happy-dom"`; ran without a DOM, exit 0 | ✅[^canarylab] ✅[^18] |
+| `--environment=bogus` / `environment = "bogus"` | `error: --environment expects 'node', 'jsdom' or 'happy-dom', received "bogus"` / `error: expected "environment" to be "node", "jsdom" or "happy-dom" but received "bogus"` and `Invalid Bunfig: failed to load bunfig`; exit 1, no test ran | ✅[^canarylab] |
+| Package not installed (empty `node_modules`): `--environment=jsdom` / `// @vitest-environment jsdom` | `# Unhandled error between tests`, `error: Cannot set up the "jsdom" test environment for "…/plain.test.ts": cannot find package "jsdom"`, `note: to install it, run "bun add -d jsdom"`, exit 1 / the same text as a `warn:`, and the test ran without a DOM, exit 0 | ✅[^canarylab] ✅[^18] |
+| `oven/bun:1.4.5`, both packages installed: the key (`happy-dom`, `jsdom`, `node`, `bogus`), the flag (`happy-dom`, `jsdom`, `bogus`) and the four comment forms at the top of the file | No `document` in any run, exit 0; `bogus` raised no error | ✅[^canarylab] |
+
+Which files share a window, and what `--isolate` changes, is in [bun-test-runner.md](bun-test-runner.md) (Edge cases).
+
 ## Lookup notes
-- **Ignored without a warning in 1.4.5:** the `[test]` keys `timeout` (a 300 ms test passed with `timeout = 100`) and `environment = "happy-dom"`, the flags `--environment=happy-dom`, `--globals=vitest` and `--foo-bar`, and the comment `// @vitest-environment happy-dom` (all left `document` undefined, exit 0) ✅[^lab]. Use `--timeout` and a happy-dom preload instead.
-- **Present in `1.4.6-canary.1`, not in 1.4.5: `environment`, `--environment`, `--globals` and the `@vitest-environment` comment.** The live site documents them for a newer build ✅[^14] ✅[^15], and the `oven/bun:canary` image (Bun's preview build of the next release) reads them ✅[^lab]. With happy-dom and jsdom not installed (the lab installed no DOM package for this check), `environment = "happy-dom"` and `--environment=happy-dom` each failed the file with `Cannot set up the "happy-dom" test environment for "…/d.test.ts": cannot find package "happy-dom"` and `note: to install it, run "bun add -d happy-dom"`, exit 1; `// @vitest-environment happy-dom` and `/** @jest-environment jsdom */` printed the same text as a `warn:` and ran the file without a DOM; `--environment=node` ran normally; `--globals=vitest` made `globalThis.test` a function ✅[^lab]. The `timeout` key is on neither docs site, and the canary still ignored it, as it did `--foo-bar` ✅[^lab].
+- **Ignored without a warning in 1.4.5:** the `[test]` keys `timeout` (a 300 ms test passed with `timeout = 100`) and `environment = "happy-dom"`, the flags `--environment=happy-dom`, `--globals=vitest` and `--foo-bar`, and the comment `// @vitest-environment happy-dom` (all left `document` undefined, exit 0) ✅[^lab]. The same held on 2026-12-03 in `oven/bun:1.4.5` on linux/amd64 with happy-dom and jsdom both installed (last row of the canary table) ✅[^canarylab]. Use `--timeout` and a happy-dom preload instead.
+- **Present in `1.4.6-canary.1`, not in 1.4.5: `environment`, `--environment`, `--globals` and the `@vitest-environment` comment.** The live site documents them for a newer build ✅[^14] ✅[^15], and the `oven/bun:canary` image (Bun's preview build of the next release) reads them ✅[^lab]. With both packages installed, canary `1.4.6-canary.1+c24943ad0` gave tests a `document` (the canary table in the Catalog) ✅[^canarylab]. Earlier, in `1.4.6-canary.1+bd92f9bef`, with happy-dom and jsdom not installed (the lab installed no DOM package for this check), `environment = "happy-dom"` and `--environment=happy-dom` each failed the file with `Cannot set up the "happy-dom" test environment for "…/d.test.ts": cannot find package "happy-dom"` and `note: to install it, run "bun add -d happy-dom"`, exit 1; `// @vitest-environment happy-dom` and `/** @jest-environment jsdom */` printed the same text as a `warn:` and ran the file without a DOM; `--environment=node` ran normally; `--globals=vitest` made `globalThis.test` a function ✅[^lab]. The `timeout` key is on neither docs site, and the canary still ignored it, as it did `--foo-bar` ✅[^lab].
 - **`bun test --help` across versions:** 28 flags in Bun 1.3.14, 31 in 1.4.5 (new: `--no-isolate`, `--timings`, `--update-timings`), 37 in `1.4.6-canary.1` (new: `--environment`, `--globals`, `--files-from`, `--reporter-junit-suites`, `--react-compiler`, `--no-compile-function-source`; `--isolate` takes a value) ✅[^lab]. `--parallel`, `--isolate`, `--shard`, `--changed`, `--no-orphans` and `--pass-with-no-tests` were already in 1.3.14 ✅[^lab].
 - **`--seed` on the CLI did not override `seed` in `bunfig.toml`:** with `seed = 42` in the file, `--seed=7` still printed ` --seed=42` and the seed-42 order; without the key, `--seed=7` changed the order ✅[^lab]. The 1.4.5 docs say the flag overrides the key ✅[^2]. `1.4.6-canary.1` printed ` --seed=42` too ✅[^lab].
 - **Docs disagree on two defaults; the lab and the source settle them:** `coverageSkipTestFiles` is `true` (test files were absent until it was set to `false`, and the source default is `!ALLOW_ASSERT`, true in release builds), though the `bunfig.toml` page says `false` ✅[^lab] ✅[^12] ✅[^2]. A threshold with only `--coverage-reporter=lcov` exited 1, though the coverage page says such a run "currently exits 0 regardless of the threshold" ✅[^lab] ✅[^3]. Both held in `1.4.6-canary.1` ✅[^lab].
@@ -150,12 +170,13 @@ Bun 1.4.5 (`1.4.5+a7733435c`) in the `oven/bun:1.4.5` image. The flag list is th
 - After adding a `[test]` key or a `bun test` flag, prove it works with a deliberately failing case; Bun 1.4.5 ignores unknown keys and flags silently. [rule-candidate]
 - Gate coverage with `coverageThreshold` and check the exit code, not the log; the gate is per file, so one weak file fails the run. [rule-candidate]
 - Create the JUnit output folder before the run (`mkdir -p reports`); a failed report write does not change the exit code. [rule-candidate]
-- Set a DOM up with a happy-dom preload in 1.4.5; the `environment` key and `--environment` flag do nothing in this version.
+- Set a DOM up with a happy-dom preload in 1.4.5; the `environment` key and `--environment` flag do nothing in this version. Once a release has them (the canary `1.4.6-canary.1+c24943ad0` does), `environment` in `bunfig.toml` with the package installed replaces the preload, and a per-file comment overrides it.
 
 ## Verification status
-- Verified: 191 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-25
+- Verified: 220 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
+- Canary lab, 2026-12-03 — Windows 11 x64 (Smart App Control off), Docker Desktop 29.9.2, linux/amd64 containers: `oven/bun:canary` (`1.4.6-canary.1+c24943ad0`, `sha256:dc753128772690aadfbf935b4cf622a8d3028622950506732b3983a217585bd7`) and `oven/bun:1.4.5` (`1.4.5+a7733435c`, `sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18`); `bun add -d happy-dom jsdom` from registry.npmjs.org inside each container, then one shell script of `bun test` runs over a few one-test files. Programs and outputs: [`research/bun/windows-lab-w3-bun/`](../../../research/bun/windows-lab-w3-bun/README.md). [^canarylab]
 - `linux/lab-setup.md` — the Bun 1.4.5 lab (`oven/bun:1.4.5` image, and `bunlab:1` with git 2.47.3 for `--changed`, arm64) where every ✅[^lab] behaviour ran on 2026-11-24; happy-dom was installed inside the container only; `oven/bun:canary` (`1.4.6-canary.1+bd92f9bef`) ran the checks of features documented only on bun.com, and `oven/bun:1.3.14` (`1.3.14+0d9b296af`) the before-1.4 checks. [^lab]
 - [Test runner (docs at v1.4.5)](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/test/index.mdx) — Oven, 2026. Backs: positional filters, `--timeout`, `--retry`, `--concurrent`, `--max-concurrency`, randomize/seed, `--bail`, `--todo`, GitHub Actions, agent mode. [^1]
 - [bunfig.toml (docs at v1.4.5)](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/runtime/bunfig.mdx) — Oven, 2026. Backs: `[test]` keys and documented defaults. [^2]
@@ -174,6 +195,8 @@ Bun 1.4.5 (`1.4.5+a7733435c`) in the `oven/bun:1.4.5` image. The flag list is th
 - [DOM testing (live docs)](https://bun.com/docs/test/dom) — Bun documentation, living (read 2026-11-24). Backs: `--environment` and the `@vitest-environment` comment documented for a newer build. [^15]
 - [Test Reporters (live docs)](https://bun.com/docs/test/reporters) — Bun documentation, living (read 2026-11-24). Backs: the live claim that the JUnit reporter creates its folder. [^16]
 - [DOM testing (docs at v1.4.5)](https://github.com/oven-sh/bun/blob/bun-v1.4.5/docs/test/dom.mdx) — Oven, 2026. Backs: the `lib="dom"` directive for TypeScript. [^17]
+- [DOM testing (docs at the canary's commit c24943ad0)](https://github.com/oven-sh/bun/blob/c24943ad0faea045e4d04f3b49d4c0bd87c3d40c/docs/test/dom.mdx) — Oven, 2026 (commit of 2026-12-02). Backs: `environment`, `--environment`, comment placement for `@vitest-environment` and `@jest-environment`, `node`, unsupported names, missing packages, `@vitest-environment-options`, the default URL. [^18]
+- [Test configuration (docs at the canary's commit c24943ad0)](https://github.com/oven-sh/bun/blob/c24943ad0faea045e4d04f3b49d4c0bd87c3d40c/docs/test/configuration.mdx) — Oven, 2026 (commit of 2026-12-02). Backs: `environment` values and default, the flag overrides `bunfig.toml`, a comment overrides both. [^19]
 
 ## Related
 - `bun/testing/bun-test-runner.md` — what the execution flags do.

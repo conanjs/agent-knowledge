@@ -1,0 +1,21 @@
+== go build at tag v1.2.3, clean tree
+path=example.com/orders version=v1.2.3 go=go1.27.4 vcs="git" revision="79509e6fe605" time="2026-11-30T18:32:36Z" modified="false"
+== go run
+path=example.com/orders version=(devel) go=go1.27.4 vcs="" revision="" time="" modified=""
+== an untracked file in the checkout
+path=example.com/orders version=v1.2.3+dirty go=go1.27.4 vcs="git" revision="79509e6fe605" time="2026-11-30T18:32:36Z" modified="true"
+== an uncommitted edit
+path=example.com/orders version=v1.2.3+dirty go=go1.27.4 vcs="git" revision="79509e6fe605" time="2026-11-30T18:32:36Z" modified="true"
+== one commit after the tag, clean tree
+path=example.com/orders version=v1.2.4-0.20261130183239-bc18eb84dbd6 go=go1.27.4 vcs="git" revision="bc18eb84dbd6" time="2026-11-30T18:32:39Z" modified="false"
+== go build -buildvcs=false
+path=example.com/orders version=(devel) go=go1.27.4 vcs="" revision="" time="" modified=""
+== go version -m (vcs lines)
+	mod	example.com/orders	v1.2.4-0.20261130183239-bc18eb84dbd6	
+	build	vcs=git
+	build	vcs.revision=bc18eb84dbd61139db6dfa7ba5b2c536b830810e
+	build	vcs.time=2026-11-30T18:32:39Z
+	build	vcs.modified=false
+== go build in a checkout owned by another user
+error obtaining VCS status: exit status 128
+	Use -buildvcs=false to disable VCS stamping.

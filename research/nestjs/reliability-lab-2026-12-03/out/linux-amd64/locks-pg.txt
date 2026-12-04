@@ -1,0 +1,61 @@
+# Windows 11 x64 host, Docker linux/amd64; node:24.22.1-bookworm-slim (sha256 be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c), postgres:18.3 (sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db), redis:8.12.0 (sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed); 2026-12-03T02:22:32Z
+# FEATURE=locks STORE=pg; two app instances app-a and app-b: node dist/main.js; versions: @nestjs/core 12.6.3, @nestjs/locks 0.0.6, @nestjs/idempotency 0.0.4, @nestjs/outbox 0.1.4, @nestjs/schedule 12.0.4, @nestjs/typeorm 12.0.3, typeorm 1.1.3, pg 8.23.1, ioredis 5.11.1
+## driver: node dist/driver.js wait-up locks
+both instances answer
+exit=0
+## driver: node dist/driver.js locks-cron 8
+window: 7 ticks (seconds 1796264587..1796264593)
+runs: job=one instance=a runs=7 distinct_ticks=7
+runs: job=plain instance=a runs=7 distinct_ticks=7
+runs: job=plain instance=b runs=7 distinct_ticks=7
+ticks by runs: job=one runs_in_tick=1 ticks=7
+ticks by runs: job=plain runs_in_tick=2 ticks=7
+stats {"instance":"a","skips":{},"events":{}}
+stats {"instance":"b","skips":{"ownership-unavailable":22},"events":{}}
+exit=0
+## driver: node dist/driver.js locks-contend 5 10 500
+requests: 100 (5 rounds x 10 per instance x 2 instances, withLock() without wait, hold 500 ms)
+status by instance {"a:409":46,"b:201":1,"b:409":49,"a:201":4}
+sections run: 5, max holders at once: 1, distinct fencing tokens: 5
+example 409 body {"instance":"a","error":"LockNotAcquiredError","message":"Could not acquire the lock \"lab:critical\": another holder has it"}
+exit=0
+## driver: node dist/driver.js locks-wait 5 100
+requests: 10 (withLock() with wait 30s, hold 100 ms)
+status by instance {"a:201":5,"b:201":5}
+sections run: 10, max holders at once: 1
+fencing tokens in run order: a151 b177 a186 b194 a200 a204 b208 a213 b216 b219
+tokens strictly increasing in run order: true
+exit=0
+## driver: node dist/driver.js locks-acquire
+a (withLock, hold 3000 ms): 201 {"instance":"a","ran":true,"fencingToken":230,"holders":1}
+b acquire() while a holds it: 201 {"instance":"b","ran":false,"acquire":null}
+b withLock() without wait while a holds it: 409 {"instance":"b","error":"LockNotAcquiredError","message":"Could not acquire the lock \"lab:critical\": another holder has it"}
+exit=0
+OWNER=a
+last decorated run: instance=a tick=1796264640 fencing_token=1
+locks table [{"key":"lab:critical","held":false,"fencing_token":"230"},{"key":"lab:one:owner","held":true,"fencing_token":"1"}]
+## docker kill r1203-w3-t73-a (SIGKILL: no shutdown hooks)
+## driver: node dist/driver.js locks-handover a b
+killed=a; its last decorated run: tick=1796264640 fencing_token=1
+after the kill: instance=b runs=8 first_tick=1796264644 fencing_tokens=249..249
+ticks with more than one decorated run, whole run: 0
+stats {"instance":"b","skips":{"ownership-unavailable":70},"events":{}}
+exit=0
+## docker start r1203-w3-t73-a
+## driver: node dist/driver.js wait-one a locks
+a answers
+exit=0
+## driver: node dist/driver.js locks-sticky a
+after a restarted, from second 1796264685:
+runs: job=one instance=b runs=6
+runs: job=plain instance=a runs=6
+runs: job=plain instance=b runs=6
+stats of the restarted instance {"instance":"a","skips":{"ownership-unavailable":15},"events":{}}
+exit=0
+## locks table at the end
+      key      | held | fencing_token 
+---------------+------+---------------
+ lab:critical  | f    |           230
+ lab:one:owner | t    |           249
+(2 rows)
+

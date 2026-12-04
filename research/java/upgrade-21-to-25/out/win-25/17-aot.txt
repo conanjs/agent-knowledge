@@ -1,0 +1,43 @@
+$ java -XX:ArchiveClassesAtExit=dyn.jsa -cp app.jar UpgradeLab work
+work sum=15491500
+exit=0
+
+$ java -XX:SharedArchiveFile=dyn.jsa -Xlog:class+load:file=dyn-load.txt -cp app.jar UpgradeLab work
+work sum=15491500
+exit=0
+
+# class-load lines for UpgradeLab from the dynamic archive run:
+[info][class,load] UpgradeLab source: shared objects file (top)
+$ java -XX:AOTCacheOutput=app.aot -cp app.jar UpgradeLab work
+work sum=15491500
+Temporary AOTConfiguration recorded: app.aot.config
+Launching child process <jdk>\bin\java to assemble AOT cache app.aot using configuration app.aot.config
+Picked up JAVA_TOOL_OPTIONS: -Djava.class.path=app.jar -XX:AOTCacheOutput=app.aot -XX:AOTConfiguration=app.aot.config -XX:AOTMode=create
+Reading AOTConfiguration app.aot.config and writing AOTCache app.aot
+AOTCache creation is complete: app.aot 10420224 bytes
+Removed temporary AOT configuration file app.aot.config
+exit=0
+
+$ java -XX:AOTCache=app.aot -XX:AOTMode=on -Xlog:class+load:file=aot-load.txt -cp app.jar UpgradeLab work
+work sum=15491500
+exit=0
+
+# class-load lines for UpgradeLab from the AOT cache run:
+[info][class,load] UpgradeLab source: shared objects file
+$ java -XX:AOTCache=app.aot -XX:AOTMode=on -cp classes UpgradeLab work
+[0.055s][warning][aot] The name of app classpath [1] does not match: expected 'app.jar', got 'classes'
+[0.055s][error  ][aot] shared class paths mismatch (hint: enable -Xlog:class+path=info to diagnose the failure)
+[0.055s][error  ][aot] An error has occurred while processing the AOT cache. Run with -Xlog:aot for details.
+[0.055s][error  ][aot] unrecoverable error
+Error occurred during initialization of VM
+Unable to use AOT cache.
+exit=1
+
+$ java -XX:AOTCache=app.aot -cp classes UpgradeLab work
+[0.046s][warning][aot] The name of app classpath [1] does not match: expected 'app.jar', got 'classes'
+[0.046s][error  ][aot] An error has occurred while processing the AOT cache. Run with -Xlog:aot for details.
+[0.046s][error  ][aot] shared class paths mismatch (hint: enable -Xlog:class+path=info to diagnose the failure)
+[0.047s][error  ][aot] Unable to map shared spaces
+work sum=15491500
+exit=0
+

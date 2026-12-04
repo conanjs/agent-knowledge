@@ -1,0 +1,30 @@
+[Nest] 1  - 12/03/2026, 2:07:02 PM     LOG [NestFactory] Starting Nest application...
+[Nest] 1  - 12/03/2026, 2:07:03 PM     LOG [InstanceLoader] TypeOrmModule dependencies initialized +431ms
+[Nest] 1  - 12/03/2026, 2:07:03 PM     LOG [InstanceLoader] RedisModule dependencies initialized +1ms
+[Nest] 1  - 12/03/2026, 2:07:03 PM     LOG [InstanceLoader] DiscoveryModule dependencies initialized +0ms
+[Nest] 1  - 12/03/2026, 2:07:03 PM     LOG [InstanceLoader] ScheduleModule dependencies initialized +0ms
+[Nest] 1  - 12/03/2026, 2:07:03 PM     LOG [InstanceLoader] LocksModule dependencies initialized +1ms
+[Nest] 1  - 12/03/2026, 2:07:03 PM     LOG [InstanceLoader] TypeOrmCoreModule dependencies initialized +47ms
+[Nest] 1  - 12/03/2026, 2:07:03 PM     LOG [InstanceLoader] AppModule dependencies initialized +0ms
+[Nest] 1  - 12/03/2026, 2:07:03 PM     LOG [InstanceLoader] FenceLabModule dependencies initialized +1ms
+[Nest] 1  - 12/03/2026, 2:07:03 PM     LOG [RoutesResolver] FenceController {/fence}: +42ms
+[Nest] 1  - 12/03/2026, 2:07:03 PM     LOG [RouterExplorer] Mapped {/fence/stats, GET} route +4ms
+[Nest] 1  - 12/03/2026, 2:07:03 PM     LOG [LocksModule] LocksStorage: TypeOrmLockStore
+[Nest] 1  - 12/03/2026, 2:07:03 PM     LOG [NestApplication] Nest application successfully started +11ms
+instance=a feature=fence store=pg listening
+[Nest] 1  - 12/03/2026, 2:07:04 PM     LOG [Locks] StockJob.reconcile runs on this instance (lease "lab:stock:owner", fencing token 1)
+[Nest] 1  - 12/03/2026, 2:07:24 PM    WARN [Locks] Lost the lock "lab:stock" (fencing token 32): no renewal reached the store before it expired. Stop writing on its behalf, and fence what it guards with its token.
+[Nest] 1  - 12/03/2026, 2:07:24 PM    WARN [Locks] Lost the lock "lab:stock:owner" (fencing token 1): no renewal reached the store before it expired. Stop writing on its behalf, and fence what it guards with its token.
+[Nest] 1  - 12/03/2026, 2:07:49 PM     LOG [Locks] StockJob.reconcile runs on this instance (lease "lab:stock:owner", fencing token 120)
+[Nest] 1  - 12/03/2026, 2:08:24 PM    WARN [Locks] Lost the lock "lab:stock" (fencing token 199): no renewal reached the store before it expired. Stop writing on its behalf, and fence what it guards with its token.
+[Nest] 1  - 12/03/2026, 2:08:24 PM    WARN [Locks] Lost the lock "lab:stock:owner" (fencing token 120): no renewal reached the store before it expired. Stop writing on its behalf, and fence what it guards with its token.
+[Nest] 1  - 12/03/2026, 2:08:31 PM   ERROR [Scheduler] LockLostError: Lost the lock "lab:stock" (fencing token 199): no renewal reached the store before it expired
+    at Lock.lose (file:///lab/node_modules/@nestjs/locks/dist/lock/lock.js:154:23)
+    at Lock.tick (file:///lab/node_modules/@nestjs/locks/dist/lock/lock.js:101:18)
+    at Timeout._onTimeout (file:///lab/node_modules/@nestjs/locks/dist/lock/lock.js:92:50)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7) {
+  key: 'lab:stock',
+  fencingToken: 199,
+  detectedBy: 'deadline'
+}

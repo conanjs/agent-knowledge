@@ -1,0 +1,228 @@
+## host:  1:26  up 2 days, 16:22, 1 user, load averages: 15.61 15.35 14.22
+go version go1.27.4 linux/arm64
+### analyzer module (go.mod)
+module lab.example/isnotexist
+
+go 1.27.4
+
+require golang.org/x/tools v0.53.0
+
+require (
+	golang.org/x/mod v0.43.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+)
+### 1. analysistest
+$ go test ./...
+ok  	lab.example/isnotexist	1.198s
+?   	lab.example/isnotexist/cmd/isnotexist	[no test files]
+[exit status 0]
+$ go test -count=1 -v -run TestAnalyzer ./... | head -5
+=== RUN   TestAnalyzer
+--- PASS: TestAnalyzer (1.01s)
+PASS
+ok  	lab.example/isnotexist	1.024s
+?   	lab.example/isnotexist/cmd/isnotexist	[no test files]
+[exit status 0]
+$ go build -o /src/bin/isnotexist ./cmd/isnotexist
+[exit status 0]
+$ /src/bin/isnotexist -h 2>&1 | head -40
+isnotexist: report os.IsNotExist calls, which miss wrapped errors; suggest errors.Is(err, fs.ErrNotExist)
+
+Usage: isnotexist [-flag] [package]
+
+
+Flags:
+  -V	print version and exit
+  -all
+    	no effect (deprecated)
+  -c int
+    	display offending line with this many lines of context (default -1)
+  -cpuprofile string
+    	write CPU profile to this file
+  -debug string
+    	debug flags, any subset of "fpstv"
+  -diff
+    	with -fix, don't update the files, but print a unified diff
+  -fix
+    	apply all suggested fixes
+  -flags
+    	print analyzer flags in JSON
+  -json
+    	emit JSON output
+  -memprofile string
+    	write memory profile to this file
+  -source
+    	no effect (deprecated)
+  -tags string
+    	no effect (deprecated)
+  -test
+    	indicates whether test files should be analyzed, too (default true)
+  -trace string
+    	write trace log to this file
+  -v	no effect (deprecated)
+[exit status 0]
+### sample module (go.mod)
+module lab.example/sample
+
+go 1.27.4
+$ go run .
+os.IsNotExist(err):     true
+os.IsNotExist(wrapped): false
+[exit status 0]
+$ go vet ./...
+[exit status 0]
+### 2. singlechecker, whole-program mode
+$ /src/bin/isnotexist ./...
+/src/sample/gen.go:7:48: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+/src/sample/main.go:11:41: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+/src/sample/main.go:12:41: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+/src/sample/main_test.go:10:6: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+[exit status 3]
+$ /src/bin/isnotexist -test=false ./...
+/src/sample/gen.go:7:48: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+/src/sample/main.go:11:41: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+/src/sample/main.go:12:41: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+[exit status 3]
+$ GOOS=windows /src/bin/isnotexist ./...
+/src/sample/gen.go:7:48: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+/src/sample/main.go:11:41: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+/src/sample/main.go:12:41: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+/src/sample/only_windows.go:5:43: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+/src/sample/main_test.go:10:6: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+[exit status 3]
+$ /src/bin/isnotexist -diff ./...
+/src/sample/gen.go:7:48: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+/src/sample/main.go:11:41: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+/src/sample/main.go:12:41: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+/src/sample/main_test.go:10:6: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+[exit status 3]
+### 3. through go vet (package-at-a-time, unitchecker protocol)
+$ go vet -vettool=/src/bin/isnotexist ./...
+gen.go:7:48: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+main.go:11:41: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+main.go:12:41: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+main_test.go:10:6: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+[exit status 1]
+$ GOOS=windows go vet -vettool=/src/bin/isnotexist ./...
+gen.go:7:48: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+main.go:11:41: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+main.go:12:41: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+only_windows.go:5:43: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+main_test.go:10:6: os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)
+[exit status 1]
+$ go vet -vettool=/src/bin/isnotexist -json ./... 2>&1 | head -30
+{
+	"lab.example/sample": {
+		"isnotexist": [
+			{
+				"posn": "/src/sample/gen.go:7:48",
+				"end": "/src/sample/gen.go:7:66",
+				"message": "os.IsNotExist does not unwrap errors; use errors.Is(err, fs.ErrNotExist)",
+				"suggested_fixes": [
+					{
+						"message": "Replace with errors.Is(err, fs.ErrNotExist)",
+						"edits": [
+							{
+								"filename": "/src/sample/gen.go",
+								"start": 78,
+								"end": 78,
+								"new": "\nimport (\n\t\"errors\"\n\t\"io/fs\"\n)"
+							},
+							{
+								"filename": "/src/sample/gen.go",
+								"start": 127,
+								"end": 145,
+								"new": "errors.Is(err, fs.ErrNotExist)"
+							}
+						]
+					}
+				]
+			},
+			{
+				"posn": "/src/sample/main.go:11:41",
+				"end": "/src/sample/main.go:11:59",
+[exit status 0]
+### 4. through go fix (same binary as -fixtool)
+$ go fix -fixtool=/src/bin/isnotexist -diff ./...
+--- /src/sample/main.go (old)
++++ /src/sample/main.go (new)
+@@ -1,13 +1,15 @@
+ package main
+ 
+ import (
++	"errors"
+ 	"fmt"
++	"io/fs"
+ 	"os"
+ )
+ 
+ func main() {
+ 	_, err := os.Stat("/no/such/file")
+ 	wrapped := fmt.Errorf("load config: %w", err)
+-	fmt.Println("os.IsNotExist(err):    ", os.IsNotExist(err))
+-	fmt.Println("os.IsNotExist(wrapped):", os.IsNotExist(wrapped))
++	fmt.Println("os.IsNotExist(err):    ", errors.Is(err, fs.ErrNotExist))
++	fmt.Println("os.IsNotExist(wrapped):", errors.Is(wrapped, fs.ErrNotExist))
+ }
+--- /src/sample/main_test.go (old)
++++ /src/sample/main_test.go (new)
+@@ -1,13 +1,15 @@
+ package main
+ 
+ import (
++	"errors"
++	"io/fs"
+ 	"os"
+ 	"testing"
+ )
+ 
+ func TestMissing(t *testing.T) {
+ 	_, err := os.Stat("/no/such/file")
+-	if !os.IsNotExist(err) {
++	if !errors.Is(err, fs.ErrNotExist) {
+ 		t.Fatal("want a not-exist error")
+ 	}
+ }
+[exit status 1]
+$ go vet -vettool=/src/bin/isnotexist -fix -diff ./...
+--- /src/sample/main.go (old)
++++ /src/sample/main.go (new)
+@@ -1,13 +1,15 @@
+ package main
+ 
+ import (
++	"errors"
+ 	"fmt"
++	"io/fs"
+ 	"os"
+ )
+ 
+ func main() {
+ 	_, err := os.Stat("/no/such/file")
+ 	wrapped := fmt.Errorf("load config: %w", err)
+-	fmt.Println("os.IsNotExist(err):    ", os.IsNotExist(err))
+-	fmt.Println("os.IsNotExist(wrapped):", os.IsNotExist(wrapped))
++	fmt.Println("os.IsNotExist(err):    ", errors.Is(err, fs.ErrNotExist))
++	fmt.Println("os.IsNotExist(wrapped):", errors.Is(wrapped, fs.ErrNotExist))
+ }
+--- /src/sample/main_test.go (old)
++++ /src/sample/main_test.go (new)
+@@ -1,13 +1,15 @@
+ package main
+ 
+ import (
++	"errors"
++	"io/fs"
+ 	"os"
+ 	"testing"
+ )
+ 
+ func TestMissing(t *testing.T) {
+ 	_, err := os.Stat("/no/such/file")
+-	if !os.IsNotExist(err) {
++	if !errors.Is(err, fs.ErrNotExist) {
+ 		t.Fatal("want a not-exist error")
+ 	}
+ }
+[exit status 1]
+## host:  1:27  up 2 days, 16:23, 1 user, load averages: 16.69 15.68 14.39

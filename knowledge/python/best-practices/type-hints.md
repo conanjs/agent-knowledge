@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: python/best-practices
 status: verified
-applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "CPython 3.15.2 in the python:3.15.2-slim container (linux arm64), re-run of 2026-12-02", "typing module documentation 3.15, the typing guides and specification on typing.python.org, PEPs 612, 695, 742 and 749 as served on 2026-12-01"]
-last-verified: 2026-12-02
-last-updated: 2026-12-02
+applies-to: ["CPython 3.15.2 (python3.15), lab of 2026-12-01 on macOS 26.1 arm64", "CPython 3.15.2 in the python:3.15.2-slim container (linux arm64), re-run of 2026-12-02", "CPython 3.15.2 python.org default build, Windows 11 x64 native (Smart App Control off), two runs of 2026-12-02 that printed the macOS lines", "typing module documentation 3.15, the typing guides and specification on typing.python.org, PEPs 612, 695, 742 and 749 as served on 2026-12-01"]
+last-verified: 2026-12-03
+last-updated: 2026-12-03
 tags: [python, best-practices, typing, type-hints, annotations, generics, pep-695, typealias, typeis, typeguard, override, final, newtype, cast, type-checking, annotationlib, pep-749]
 derived-from: [python/best-practices/python-best-practices-lab-deep-dive.md]
 ranked-sources: true
@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** how annotations, generics, protocols and narrowing work → `python/typing/type-hints-and-generics.md` and `python/typing/protocols-typeddict-and-narrowing.md`; shipping `py.typed` → `python/best-practices/modules-packaging-and-projects.md`; signature design itself → `python/best-practices/functions-and-api-design.md`.
 
 ## Scope
-Practices `PY-Y1` to `PY-Y13`. Run-time behaviour was checked in CPython 3.15.2 on 2026-12-01; the script and its full output are in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.5 ✅[^lab]. What a type checker does with the annotations comes from the typing documentation, guides and specification, not from a lab run: the lab ran no type checker. Applies values are defined in that deep dive, §2.3: `always` (default choice) · `hot path` · `large data` · `startup` · `untrusted input` · `library code` · `min version` · `free-threaded` · `no gain`.
+Practices `PY-Y1` to `PY-Y13`. Run-time behaviour was checked in CPython 3.15.2 on 2026-12-01; the script and its full output are in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.5 ✅[^lab]. On 2026-12-02 the script also ran natively on Windows 11 x64 with the python.org build, twice, and printed the macOS lines apart from the version line, file paths and object addresses (deep dive §4.12) ✅[^lab-win-native]. What a type checker does with the annotations comes from the typing documentation, guides and specification, not from a lab run: the lab ran no type checker. Applies values are defined in that deep dive, §2.3: `always` (default choice) · `hot path` · `large data` · `startup` · `untrusted input` · `library code` · `min version` · `free-threaded` · `no gain`.
 
 | Term | Plain meaning | Everyday comparison |
 |---|---|---|
@@ -123,11 +123,12 @@ Practices `PY-Y1` to `PY-Y13`. Run-time behaviour was checked in CPython 3.15.2 
 - Use `cast` and `# type: ignore[code]` rarely, always with the narrowest form.
 
 ## Verification status
-- Verified: 67 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 68 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - Lab: CPython 3.15.2 (`python3.15 -I`), macOS 26.1 arm64 (Apple M2), 2026-12-01; script `probe_typing.py` and its output in `python/best-practices/python-best-practices-lab-deep-dive.md` §4.5. No type checker was run. Rank 1 (primary measurement). Backs: Summary, Scope, Catalog, Lookup notes. [^lab]
 - Review re-run: CPython 3.15.2 in the `python:3.15.2-slim` container (linux arm64, `python -I`, no network), 2026-12-02. (1) `if TYPE_CHECKING: from decimal import Decimal` and `def f(x: Decimal) -> None`: `f.__annotations__`, `typing.get_type_hints(f)` and `inspect.signature(f)` raised `NameError: name 'Decimal' is not defined`; `annotationlib.get_annotations(f, format=Format.FORWARDREF)` returned `{'x': ForwardRef('Decimal', ...), 'return': None}`; `@dataclass class Price: amount: Decimal` was created and `Price(1)` worked; `@show.register def _(x: Decimal)` on a `singledispatch` function raised `TypeError: Invalid annotation for 'x'. ForwardRef('Decimal', ...) is an unresolved forward reference`. (2) `def is_str_list_tg(val: list[object]) -> TypeGuard[list[str]]` returned `True` for `["a", "b"]` and `False` for `["a", 1]`, both of type `bool`. No type checker was run. Rank 1 (primary measurement). Backs: Catalog `PY-Y6`; Lookup notes `PY-Y6`, `PY-Y9`. [^rerun]
+- Native Windows lab: CPython 3.15.2 python.org default build (`python` NuGet package, `python -I`), Windows 11 Pro 10.0.26300 x64 native (Intel Core i7-10750H, Smart App Control off), 2026-12-02, two runs of `probe_typing.py`, each output compared line by line with the macOS output (`python/best-practices/python-best-practices-lab-deep-dive.md` §4.5 and §4.12). Programs and outputs: [`research/python/best-practices-lab/windows-lab-2026-12-02/`](../../../research/python/best-practices-lab/windows-lab-2026-12-02/README.md). Rank 1 (primary measurement). Backs: Scope. [^lab-win-native]
 - [typing — Support for type hints](https://docs.python.org/3/library/typing.html) — Python Software Foundation, living. Rank 1. Backs: Catalog `PY-Y2`, `PY-Y5`, `PY-Y7`–`PY-Y13`. [^typing]
 - [Typing Best Practices](https://typing.python.org/en/latest/reference/best_practices.html) — The Python Typing Team, living. Rank 1. Backs: Catalog `PY-Y2`–`PY-Y4`; Lookup notes `PY-Y5`. [^typing-bp]
 - [Typing Python Libraries](https://typing.python.org/en/latest/guides/libraries.html) — The Python Typing Team, living. Rank 1. Backs: Catalog `PY-Y1` (type completeness). [^typing-libraries]

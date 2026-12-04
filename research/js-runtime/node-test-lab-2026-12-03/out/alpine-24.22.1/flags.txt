@@ -1,0 +1,438 @@
+node:test lab, case output
+node under test: v24.22.1 linux x64
+os: Linux 6.18.58.1-microsoft-standard-WSL2 x64
+run at (UTC): 2026-12-03T01:48
+case: flags
+
+$ node --test --test-isolation=none --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --experimental-test-isolation=none --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-randomize --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 2
+pass trivial 1
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# Randomized test order seed: 1377802232
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-random-seed=42 --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 2
+pass trivial 1
+  pass trivial 4
+  pass trivial 3
+pass suite [suite]
+# Randomized test order seed: 42
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --experimental-test-tag-filter=db --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+stderr> (node:<pid>) ExperimentalWarning: Test tags is an experimental feature and might change at any time
+stderr> (Use `node --trace-warnings ...` to show where the warning was created)
+pass trivial.test.mjs
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+(node:<pid>) ExperimentalWarning: Test tags is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+$ node --test --test-forbid-only --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-forbid-only
+
+$ node --test --experimental-test-module-mocks --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --experimental-test-snapshots --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-update-snapshots --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-force-exit --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-shard=1/2 --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-skip-pattern=suite --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test '--test-name-pattern=trivial 1' --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-timeout=1000 --test-reporter=./lines-reporter.mjs trivial.test.mjs
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-random-seed=42 --test-reporter=./lines-reporter.mjs trivial.test.mjs    # same seed again
+exit: 0
+--- stdout
+pass trivial 2
+pass trivial 1
+  pass trivial 4
+  pass trivial 3
+pass suite [suite]
+# Randomized test order seed: 42
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-random-seed=7 --test-reporter=./lines-reporter.mjs trivial.test.mjs    # another seed
+exit: 0
+--- stdout
+pass trivial 1
+pass trivial 2
+  pass trivial 3
+  pass trivial 4
+pass suite [suite]
+# Randomized test order seed: 7
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs tags.test.mjs    # no tag filter
+exit: 0
+--- stdout
+stderr> (node:<pid>) ExperimentalWarning: Test tags is an experimental feature and might change at any time
+stderr> (Use `node --trace-warnings ...` to show where the warning was created)
+  pass reads a row
+  pass writes a row
+pass database [suite]
+pass untagged
+pass fast one
+# tests 4
+# suites 1
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --experimental-test-tag-filter=db --test-reporter=./lines-reporter.mjs tags.test.mjs
+exit: 0
+--- stdout
+stderr> (node:<pid>) ExperimentalWarning: Test tags is an experimental feature and might change at any time
+stderr> (Use `node --trace-warnings ...` to show where the warning was created)
+  pass reads a row
+  pass writes a row
+pass database [suite]
+# tests 2
+# suites 1
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+(node:<pid>) ExperimentalWarning: Test tags is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+$ node --test --experimental-test-tag-filter=fast --test-reporter=./lines-reporter.mjs tags.test.mjs
+exit: 0
+--- stdout
+stderr> (node:<pid>) ExperimentalWarning: Test tags is an experimental feature and might change at any time
+stderr> (Use `node --trace-warnings ...` to show where the warning was created)
+pass fast one
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+(node:<pid>) ExperimentalWarning: Test tags is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+$ node --test --experimental-test-tag-filter=db --experimental-test-tag-filter=integration --test-reporter=./lines-reporter.mjs tags.test.mjs
+exit: 0
+--- stdout
+stderr> (node:<pid>) ExperimentalWarning: Test tags is an experimental feature and might change at any time
+stderr> (Use `node --trace-warnings ...` to show where the warning was created)
+  pass writes a row
+pass database [suite]
+# tests 1
+# suites 1
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+(node:<pid>) ExperimentalWarning: Test tags is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+$ node --test --test-forbid-only --test-reporter=./lines-reporter.mjs only.test.mjs
+exit: 9
+--- stdout
+--- stderr
+<node>: bad option: --test-forbid-only
+
+$ node --test --test-global-setup=./setup.mjs --test-reporter=./lines-reporter.mjs logs.test.mjs
+exit: 0
+--- stdout
+pass logs its pid
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+--- setup.log (pids renamed)
+globalSetup pid=P1
+test body pid=P2
+globalTeardown pid=P1
+
+$ node --test --test-rerun-failures=rerun-state.json --test-reporter=./lines-reporter.mjs flaky.test.mjs    # rerun state, first run
+exit: 1
+--- stdout
+pass stable
+FAIL fails on the first run only failureType=testCodeFailure error="first run fails"
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-rerun-failures=rerun-state.json --test-reporter=./lines-reporter.mjs flaky.test.mjs    # rerun state, second run
+exit: 0
+--- stdout
+pass stable
+pass fails on the first run only
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+--- rerun-state.json
+[
+  {
+    "flaky.test.mjs:3:1": {
+      "name": "stable",
+      "children": [],
+      "passed_on_attempt": 0,
+      "duration_ms": <ms>
+    }
+  },
+  {
+    "flaky.test.mjs:3:1": {
+      "name": "stable",
+      "children": [],
+      "passed_on_attempt": 0,
+      "duration_ms": <ms>
+    },
+    "flaky.test.mjs:4:1": {
+      "name": "fails on the first run only",
+      "children": [],
+      "passed_on_attempt": 1,
+      "duration_ms": <ms>
+    }
+  }
+]
+--- rerun-bodies.log (which test bodies ran, both runs)
+stable body ran
+flaky body ran
+flaky body ran

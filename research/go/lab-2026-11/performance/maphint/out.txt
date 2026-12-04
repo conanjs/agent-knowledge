@@ -1,0 +1,9 @@
+$ go vet . && go run .
+go1.27.4 arm64
+n = 1000 inserts, map[int]int
+make(map[int]int)            allocs/call    22  bytes/call      74456  live map bytes      31656
+make(map[int]int, n)         allocs/call     6  bytes/call      36992  live map bytes      36768
+n = 100000 inserts, map[int]int
+make(map[int]int)            allocs/call   532  bytes/call    4730113  live map bytes    2364592
+make(map[int]int, n)         allocs/call   258  bytes/call    2364615  live map bytes    2364592
+

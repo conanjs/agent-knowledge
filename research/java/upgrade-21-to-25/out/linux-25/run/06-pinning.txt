@@ -1,0 +1,19 @@
+$ java -Djdk.virtualThreadScheduler.parallelism=1 -Djdk.virtualThreadScheduler.maxPoolSize=1 -Djdk.tracePinnedThreads=short -cp classes UpgradeLab pinning
+pinning vt-A inside synchronized: released by vt-B
+exit=0
+
+$ java -Djdk.virtualThreadScheduler.parallelism=1 -Djdk.virtualThreadScheduler.maxPoolSize=1 -cp classes UpgradeLab pinning-lock
+pinning vt-A holding a ReentrantLock: released by vt-B
+exit=0
+
+$ java -Djdk.virtualThreadScheduler.parallelism=1 -Djdk.virtualThreadScheduler.maxPoolSize=1 -XX:StartFlightRecording:filename=pin.jfr -cp classes UpgradeLab pinning
+[1.337s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[1.337s][info][jfr,startup] 
+[1.337s][info][jfr,startup] Use jcmd 1075 JFR.dump name=1 to copy recording data to file.
+pinning vt-A inside synchronized: released by vt-B
+exit=0
+
+$ jfr summary pin.jfr | grep -E 'jdk.VirtualThreadPinned'
+ jdk.VirtualThreadPinned                     0             0
+exit=0
+

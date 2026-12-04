@@ -1,0 +1,155 @@
+node:test lab, case output
+node under test: v26.14.0 linux x64
+os: Linux 6.18.58.1-microsoft-standard-WSL2 x64
+run at (UTC): 2026-12-03T02:07
+case: only
+
+$ node --test --test-reporter=./lines-reporter.mjs skip-todo.test.mjs
+exit: 0
+--- stdout
+pass plain pass
+pass skip option skip="not on this platform"
+FAIL t.skip() then throw skip="skipped at run time" failureType=testCodeFailure error="thrown after t.skip()"
+FAIL todo option, body throws todo="fix later" failureType=testCodeFailure error="todo failure"
+FAIL t.todo() then throw todo=true failureType=testCodeFailure error="thrown after t.todo()"
+pass skip and todo together skip=true
+pass skipped suite skip=true [suite]
+pass it.todo without body todo=true
+# tests 7
+# suites 1
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 3
+# todo 3
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs only.test.mjs    # no --test-only
+exit: 0
+--- stdout
+pass plain test (no only)
+  pass subtest of only test
+pass test.only
+# 'only' and 'runOnly' require the --test-only command-line option.
+  pass it.only inside
+  # 'only' and 'runOnly' require the --test-only command-line option.
+  pass sibling without only
+pass suite without only [suite]
+  pass child of describe.only
+pass describe.only [suite]
+# 'only' and 'runOnly' require the --test-only command-line option.
+# tests 6
+# suites 2
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-only --test-reporter=./lines-reporter.mjs only.test.mjs
+exit: 0
+--- stdout
+  pass subtest of only test
+pass test.only
+  pass it.only inside
+pass suite without only [suite]
+  pass child of describe.only
+pass describe.only [suite]
+# tests 4
+# suites 2
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test-reporter=./lines-reporter.mjs only.test.mjs    # file run directly, no --test
+exit: 0
+--- stdout
+  pass subtest of only test
+pass test.only
+  pass it.only inside
+pass suite without only [suite]
+  pass child of describe.only
+pass describe.only [suite]
+# tests 4
+# suites 2
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-isolation=none --test-reporter=./lines-reporter.mjs only.test.mjs
+exit: 0
+--- stdout
+  pass subtest of only test
+pass test.only
+  pass it.only inside
+pass suite without only [suite]
+  pass child of describe.only
+pass describe.only [suite]
+# tests 4
+# suites 2
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --experimental-test-isolation=none --test-reporter=./lines-reporter.mjs only.test.mjs
+exit: 0
+--- stdout
+  pass subtest of only test
+pass test.only
+  pass it.only inside
+pass suite without only [suite]
+  pass child of describe.only
+pass describe.only [suite]
+# tests 4
+# suites 2
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs xfail-option.test.mjs
+exit: 1
+--- stdout
+pass expectFailure option, body throws
+FAIL expectFailure option, body passes failureType=expectedFailure error="test was expected to fail but passed"
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs xfail-method.test.mjs
+exit: 0
+--- stdout
+pass it.expectFailure, body throws
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr

@@ -1,0 +1,14 @@
+### 2026-12-01T00:26:20Z host uptime: 10.60 9.13 6.91
+### cmd: go vet . && go run . && GODEBUG=zipinsecurepath=0 go run .   extra docker args: 
+### go version go1.27.4 linux/arm64; go line: go 1.27.4
+GODEBUG="" zip.NewReader err=<nil> (ErrInsecurePath: false)
+"ok.txt"         IsLocal=true  filepath.Join -> /tmp/out/ok.txt    os.Root.Create err=<nil>
+"../escape.txt"  IsLocal=false filepath.Join -> /tmp/escape.txt    os.Root.Create err=openat ../escape.txt: path escapes from parent
+"/abs.txt"       IsLocal=false filepath.Join -> /tmp/out/abs.txt   os.Root.Create err=openat /abs.txt: path escapes from parent
+"a/../../up.txt" IsLocal=false filepath.Join -> /tmp/up.txt        os.Root.Create err=openat a/../../up.txt: no such file or directory
+GODEBUG="zipinsecurepath=0" zip.NewReader err=zip: insecure file path (ErrInsecurePath: true)
+"ok.txt"         IsLocal=true  filepath.Join -> /tmp/out/ok.txt    os.Root.Create err=<nil>
+"../escape.txt"  IsLocal=false filepath.Join -> /tmp/escape.txt    os.Root.Create err=openat ../escape.txt: path escapes from parent
+"/abs.txt"       IsLocal=false filepath.Join -> /tmp/out/abs.txt   os.Root.Create err=openat /abs.txt: path escapes from parent
+"a/../../up.txt" IsLocal=false filepath.Join -> /tmp/up.txt        os.Root.Create err=openat a/../../up.txt: no such file or directory
+### exit status: 0

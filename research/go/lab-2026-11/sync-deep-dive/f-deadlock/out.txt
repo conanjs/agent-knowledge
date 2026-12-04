@@ -1,0 +1,490 @@
+# host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack), image golang:1.27.4
+# date: 2026-12-01 01:31:31 +0700
+# uptime before:  1:31  up 2 days, 16:27, 1 user, load averages: 13.79 14.26 14.04
+$ go version; grep "^go " go.mod;
+  echo "--- detected: go run ./detected"; go run ./detected; echo "exit status: $?";
+  echo "--- ticker: go build, then timeout -s QUIT 3"; go build -o /root/ticker ./ticker && timeout -s QUIT 3 /root/ticker; echo "exit status: $?";
+  echo "--- http: go build, then timeout -s QUIT 3"; go build -o /root/httpd ./http && timeout -s QUIT 3 /root/httpd; echo "exit status: $?";
+  echo "--- fixed: go run ./fixed"; go run ./fixed; echo "exit status: $?"
+go version go1.27.4 linux/arm64
+go 1.27.4
+--- detected: go run ./detected
+fatal error: all goroutines are asleep - deadlock!
+
+goroutine 1 [sync.WaitGroup.Wait]:
+sync.runtime_SemacquireWaitGroup(0x18ad00?, 0x8?)
+	/usr/local/go/src/runtime/sema.go:114 +0x38
+sync.(*WaitGroup).Wait(0xc771a784070)
+	/usr/local/go/src/sync/waitgroup.go:206 +0xa4
+main.main()
+	/src/detected/main.go:31 +0xf8
+
+goroutine 7 [sync.Mutex.Lock]:
+internal/sync.runtime_SemacquireMutex(0xc771a7baf68?, 0x88?, 0xc771a7baf68?)
+	/usr/local/go/src/runtime/sema.go:95 +0x28
+internal/sync.(*Mutex).lockSlow(0x1b0610)
+	/usr/local/go/src/internal/sync/mutex.go:149 +0x174
+internal/sync.(*Mutex).Lock(...)
+	/usr/local/go/src/internal/sync/mutex.go:70
+sync.(*Mutex).Lock(...)
+	/usr/local/go/src/sync/mutex.go:46
+main.main.func1()
+	/src/detected/main.go:19 +0x108
+sync.(*WaitGroup).Go.func1()
+	/usr/local/go/src/sync/waitgroup.go:258 +0x48
+created by sync.(*WaitGroup).Go in goroutine 1
+	/usr/local/go/src/sync/waitgroup.go:238 +0x78
+
+goroutine 8 [sync.Mutex.Lock]:
+internal/sync.runtime_SemacquireMutex(0xc771a7bb719?, 0xb8?, 0xc771a7bb768?)
+	/usr/local/go/src/runtime/sema.go:95 +0x28
+internal/sync.(*Mutex).lockSlow(0x1b0608)
+	/usr/local/go/src/internal/sync/mutex.go:149 +0x174
+internal/sync.(*Mutex).Lock(...)
+	/usr/local/go/src/internal/sync/mutex.go:70
+sync.(*Mutex).Lock(...)
+	/usr/local/go/src/sync/mutex.go:46
+main.main.func2()
+	/src/detected/main.go:27 +0x108
+sync.(*WaitGroup).Go.func1()
+	/usr/local/go/src/sync/waitgroup.go:258 +0x48
+created by sync.(*WaitGroup).Go in goroutine 1
+	/usr/local/go/src/sync/waitgroup.go:238 +0x78
+exit status 2
+exit status: 1
+--- ticker: go build, then timeout -s QUIT 3
+SIGQUIT: quit
+PC=0x8b17c m=0 sigcode=0
+
+goroutine 0 gp=0x18a860 m=0 mp=0x18b060 [idle]:
+runtime.futex(0x18b1b8, 0x80, 0x0, 0x0, 0x0, 0x0)
+	/usr/local/go/src/runtime/sys_linux_arm64.s:665 +0x1c fp=0xffffef2230a0 sp=0xffffef2230a0 pc=0x8b17c
+runtime.futexsleep(0x224c6cc55570?, 0x58440?, 0xffffef223128?)
+	/usr/local/go/src/runtime/os_linux.go:73 +0x28 fp=0xffffef2230f0 sp=0xffffef2230a0 pc=0x4df38
+runtime.notesleep(0x18b1b8)
+	/usr/local/go/src/runtime/lock_futex.go:47 +0x8c fp=0xffffef223130 sp=0xffffef2230f0 pc=0x260dc
+runtime.mPark(...)
+	/usr/local/go/src/runtime/proc.go:1985
+runtime.stopm()
+	/usr/local/go/src/runtime/proc.go:3023 +0x84 fp=0xffffef223160 sp=0xffffef223130 pc=0x58424
+runtime.findRunnable()
+	/usr/local/go/src/runtime/proc.go:3811 +0xf84 fp=0xffffef223330 sp=0xffffef223160 pc=0x5a114
+runtime.schedule()
+	/usr/local/go/src/runtime/proc.go:4179 +0x90 fp=0xffffef223370 sp=0xffffef223330 pc=0x5b410
+runtime.park_m(0x224c6cc31860)
+	/usr/local/go/src/runtime/proc.go:4319 +0x23c fp=0xffffef2233d0 sp=0xffffef223370 pc=0x5b88c
+runtime.mcall()
+	/usr/local/go/src/runtime/asm_arm64.s:319 +0x54 fp=0xffffef2233e0 sp=0xffffef2233d0 pc=0x88174
+
+goroutine 1 gp=0x224c6cc301e0 m=nil [sync.WaitGroup.Wait]:
+runtime.gopark(0x1935c0?, 0x21564?, 0x70?, 0x20?, 0x8f8dc?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x224c6cca6d80 sp=0x224c6cca6d60 pc=0x84808
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:480
+runtime.semacquire1(0x224c6cc3e078, 0x0, 0x1, 0x0, 0x19)
+	/usr/local/go/src/runtime/sema.go:192 +0x244 fp=0x224c6cca6dd0 sp=0x224c6cca6d80 pc=0x65424
+sync.runtime_SemacquireWaitGroup(0x7fa80?, 0x8?)
+	/usr/local/go/src/runtime/sema.go:114 +0x38 fp=0x224c6cca6e10 sp=0x224c6cca6dd0 pc=0x85938
+sync.(*WaitGroup).Wait(0x224c6cc3e070)
+	/usr/local/go/src/sync/waitgroup.go:206 +0xa4 fp=0x224c6cca6e40 sp=0x224c6cca6e10 pc=0x8f7d4
+main.main()
+	/src/ticker/main.go:38 +0x104 fp=0x224c6cca6ea0 sp=0x224c6cca6e40 pc=0xac4d4
+runtime.main()
+	/usr/local/go/src/runtime/proc.go:302 +0x380 fp=0x224c6cca6fd0 sp=0x224c6cca6ea0 pc=0x53810
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x224c6cca6fd0 sp=0x224c6cca6fd0 pc=0x8a114
+
+goroutine 2 gp=0x224c6cc30780 m=nil [force gc (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x224c6cc72f90 sp=0x224c6cc72f70 pc=0x84808
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:480
+runtime.forcegchelper()
+	/usr/local/go/src/runtime/proc.go:387 +0xb4 fp=0x224c6cc72fd0 sp=0x224c6cc72f90 pc=0x53af4
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x224c6cc72fd0 sp=0x224c6cc72fd0 pc=0x8a114
+created by runtime.init.7 in goroutine 1
+	/usr/local/go/src/runtime/proc.go:375 +0x24
+
+goroutine 3 gp=0x224c6cc30d20 m=nil [GC sweep wait]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x224c6cc73770 sp=0x224c6cc73750 pc=0x84808
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:480
+runtime.bgsweep(0x224c6cc92000)
+	/usr/local/go/src/runtime/mgcsweep.go:279 +0x9c fp=0x224c6cc737b0 sp=0x224c6cc73770 pc=0x4009c
+runtime.gcenable.gowrap1()
+	/usr/local/go/src/runtime/mgc.go:214 +0x20 fp=0x224c6cc737d0 sp=0x224c6cc737b0 pc=0x7d8c0
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x224c6cc737d0 sp=0x224c6cc737d0 pc=0x8a114
+created by runtime.gcenable in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:214 +0x6c
+
+goroutine 4 gp=0x224c6cc30f00 m=nil [GC scavenge wait]:
+runtime.gopark(0x224c6cc92000?, 0xb9760?, 0x1?, 0x0?, 0x224c6cc30f00?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x224c6cc73f60 sp=0x224c6cc73f40 pc=0x84808
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:480
+runtime.(*scavengerState).park(0x18a560)
+	/usr/local/go/src/runtime/mgcscavenge.go:425 +0x5c fp=0x224c6cc73f90 sp=0x224c6cc73f60 pc=0x3dd1c
+runtime.bgscavenge(0x224c6cc92000)
+	/usr/local/go/src/runtime/mgcscavenge.go:653 +0x44 fp=0x224c6cc73fb0 sp=0x224c6cc73f90 pc=0x3e224
+runtime.gcenable.gowrap2()
+	/usr/local/go/src/runtime/mgc.go:215 +0x20 fp=0x224c6cc73fd0 sp=0x224c6cc73fb0 pc=0x7d880
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x224c6cc73fd0 sp=0x224c6cc73fd0 pc=0x8a114
+created by runtime.gcenable in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:215 +0xac
+
+goroutine 5 gp=0x224c6cc314a0 m=nil [GOMAXPROCS updater (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x224c6cc74770 sp=0x224c6cc74750 pc=0x84808
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:480
+runtime.updateMaxProcsGoroutine()
+	/usr/local/go/src/runtime/proc.go:7146 +0xf4 fp=0x224c6cc747d0 sp=0x224c6cc74770 pc=0x61374
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x224c6cc747d0 sp=0x224c6cc747d0 pc=0x8a114
+created by runtime.defaultGOMAXPROCSUpdateEnable in goroutine 1
+	/usr/local/go/src/runtime/proc.go:7134 +0x48
+
+goroutine 6 gp=0x224c6cc31680 m=nil [finalizer wait]:
+runtime.gopark(0xffffb2c47a40?, 0x21564?, 0x60?, 0xb0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x224c6cc72580 sp=0x224c6cc72560 pc=0x84808
+runtime.runFinalizers()
+	/usr/local/go/src/runtime/mfinal.go:210 +0x100 fp=0x224c6cc727d0 sp=0x224c6cc72580 pc=0x315d0
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x224c6cc727d0 sp=0x224c6cc727d0 pc=0x8a114
+created by runtime.createfing in goroutine 1
+	/usr/local/go/src/runtime/mfinal.go:172 +0x78
+
+goroutine 7 gp=0x224c6cc31860 m=nil [chan receive]:
+runtime.gopark(0x224c6cc42240?, 0x224c6cc421c0?, 0x40?, 0x22?, 0x2ecd4f7408e?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x224c6cc74ee0 sp=0x224c6cc74ec0 pc=0x84808
+runtime.chanrecv(0x224c6cc421c0, 0x224c6cc74fb0, 0x1)
+	/usr/local/go/src/runtime/chan.go:667 +0x470 fp=0x224c6cc74f60 sp=0x224c6cc74ee0 pc=0x217b0
+runtime.chanrecv2(0x3b9aca00?, 0x0?)
+	/usr/local/go/src/runtime/chan.go:514 +0x14 fp=0x224c6cc74f90 sp=0x224c6cc74f60 pc=0x21324
+main.main.func1()
+	/src/ticker/main.go:17 +0x4c fp=0x224c6cc74fd0 sp=0x224c6cc74f90 pc=0xac90c
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x224c6cc74fd0 sp=0x224c6cc74fd0 pc=0x8a114
+created by main.main in goroutine 1
+	/src/ticker/main.go:15 +0x24
+
+goroutine 8 gp=0x224c6cc31a40 m=nil [sync.Mutex.Lock]:
+runtime.gopark(0x192fc0?, 0x5?, 0x10?, 0x23?, 0x8580c?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x224c6cc75690 sp=0x224c6cc75670 pc=0x84808
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:480
+runtime.semacquire1(0x1b0974, 0x0, 0x3, 0x2, 0x16)
+	/usr/local/go/src/runtime/sema.go:192 +0x244 fp=0x224c6cc756e0 sp=0x224c6cc75690 pc=0x65424
+internal/sync.runtime_SemacquireMutex(0x224c6cc75768?, 0x88?, 0x224c6cc75768?)
+	/usr/local/go/src/runtime/sema.go:95 +0x28 fp=0x224c6cc75720 sp=0x224c6cc756e0 pc=0x85868
+internal/sync.(*Mutex).lockSlow(0x1b0970)
+	/usr/local/go/src/internal/sync/mutex.go:149 +0x174 fp=0x224c6cc75770 sp=0x224c6cc75720 pc=0x8e114
+internal/sync.(*Mutex).Lock(...)
+	/usr/local/go/src/internal/sync/mutex.go:70
+sync.(*Mutex).Lock(...)
+	/usr/local/go/src/sync/mutex.go:46
+main.main.func2()
+	/src/ticker/main.go:26 +0x108 fp=0x224c6cc757a0 sp=0x224c6cc75770 pc=0xac7f8
+sync.(*WaitGroup).Go.func1()
+	/usr/local/go/src/sync/waitgroup.go:258 +0x48 fp=0x224c6cc757d0 sp=0x224c6cc757a0 pc=0x8fba8
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x224c6cc757d0 sp=0x224c6cc757d0 pc=0x8a114
+created by sync.(*WaitGroup).Go in goroutine 1
+	/usr/local/go/src/sync/waitgroup.go:238 +0x78
+
+goroutine 9 gp=0x224c6cc31c20 m=nil [sync.Mutex.Lock]:
+runtime.gopark(0x192f40?, 0x224c6cc52008?, 0x50?, 0x21?, 0x85938?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x224c6cc75e90 sp=0x224c6cc75e70 pc=0x84808
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:480
+runtime.semacquire1(0x1b096c, 0x0, 0x3, 0x2, 0x16)
+	/usr/local/go/src/runtime/sema.go:192 +0x244 fp=0x224c6cc75ee0 sp=0x224c6cc75e90 pc=0x65424
+internal/sync.runtime_SemacquireMutex(0x224c6cc75f19?, 0xb8?, 0x224c6cc75f68?)
+	/usr/local/go/src/runtime/sema.go:95 +0x28 fp=0x224c6cc75f20 sp=0x224c6cc75ee0 pc=0x85868
+internal/sync.(*Mutex).lockSlow(0x1b0968)
+	/usr/local/go/src/internal/sync/mutex.go:149 +0x174 fp=0x224c6cc75f70 sp=0x224c6cc75f20 pc=0x8e114
+internal/sync.(*Mutex).Lock(...)
+	/usr/local/go/src/internal/sync/mutex.go:70
+sync.(*Mutex).Lock(...)
+	/usr/local/go/src/sync/mutex.go:46
+main.main.func3()
+	/src/ticker/main.go:34 +0x108 fp=0x224c6cc75fa0 sp=0x224c6cc75f70 pc=0xac628
+sync.(*WaitGroup).Go.func1()
+	/usr/local/go/src/sync/waitgroup.go:258 +0x48 fp=0x224c6cc75fd0 sp=0x224c6cc75fa0 pc=0x8fba8
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x224c6cc75fd0 sp=0x224c6cc75fd0 pc=0x8a114
+created by sync.(*WaitGroup).Go in goroutine 1
+	/usr/local/go/src/sync/waitgroup.go:238 +0x78
+
+r0      0x18b1b8
+r1      0x80
+r2      0x0
+r3      0x0
+r4      0x0
+r5      0x0
+r6      0x0
+r7      0x2ed4c2cd48e
+r8      0x62
+r9      0x1
+r10     0x3598
+r11     0x8
+r12     0x8
+r13     0x0
+r14     0x1010
+r15     0x1018
+r16     0xffffef2137c0
+r17     0x1c3e5c
+r18     0x0
+r19     0x44a0
+r20     0xffffef223070
+r21     0x18b060
+r22     0x224c6cc32000
+r23     0x0
+r24     0x0
+r25     0x0
+r26     0x17a610
+r27     0x184000
+r28     0x18a860
+r29     0xffffef223098
+lr      0x4df38
+sp      0xffffef2230a0
+pc      0x8b17c
+fault   0x0
+exit status: 124
+--- http: go build, then timeout -s QUIT 3
+SIGQUIT: quit
+PC=0x1e4d0 m=0 sigcode=0
+
+goroutine 0 gp=0x53a720 m=0 mp=0x53b100 [idle]:
+internal/runtime/syscall/linux.Syscall6(0x16, 0x6, 0xffffc23996a8, 0x80, 0xffffffffffffffff, 0x0, 0x0)
+	/usr/local/go/src/internal/runtime/syscall/linux/asm_linux_arm64.s:17 +0x20 fp=0xffffc23995d0 sp=0xffffc23995d0 pc=0x1e4d0
+internal/runtime/syscall/linux.EpollWait(0x0?, {0xffffc23996a8?, 0x0?, 0x0?}, 0x0?, 0x0?)
+	/usr/local/go/src/internal/runtime/syscall/linux/syscall_linux.go:32 +0x50 fp=0xffffc2399640 sp=0xffffc23995d0 pc=0x1e300
+runtime.netpoll(0xffffffffffffffff)
+	/usr/local/go/src/runtime/netpoll_epoll.go:133 +0xfc fp=0xffffc2399ed0 sp=0xffffc2399640 pc=0x54bac
+runtime.findRunnable()
+	/usr/local/go/src/runtime/proc.go:3769 +0x9c8 fp=0xffffc239a0a0 sp=0xffffc2399ed0 pc=0x60f38
+runtime.schedule()
+	/usr/local/go/src/runtime/proc.go:4179 +0x90 fp=0xffffc239a0e0 sp=0xffffc239a0a0 pc=0x627f0
+runtime.park_m(0x243d95d243c0)
+	/usr/local/go/src/runtime/proc.go:4319 +0x23c fp=0xffffc239a140 sp=0xffffc239a0e0 pc=0x62c6c
+runtime.mcall()
+	/usr/local/go/src/runtime/asm_arm64.s:319 +0x54 fp=0xffffc239a150 sp=0xffffc239a140 pc=0x944f4
+
+goroutine 1 gp=0x243d95bb81e0 m=nil [sync.WaitGroup.Wait]:
+runtime.gopark(0x542680?, 0x2d360?, 0x0?, 0x60?, 0x9ef1c?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x243d95c0fd70 sp=0x243d95c0fd50 pc=0x8fa68
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:480
+runtime.semacquire1(0x243d95d1c018, 0x0, 0x1, 0x0, 0x19)
+	/usr/local/go/src/runtime/sema.go:192 +0x244 fp=0x243d95c0fdc0 sp=0x243d95c0fd70 pc=0x6dc84
+sync.runtime_SemacquireWaitGroup(0x88f70?, 0xd8?)
+	/usr/local/go/src/runtime/sema.go:114 +0x38 fp=0x243d95c0fe00 sp=0x243d95c0fdc0 pc=0x90fa8
+sync.(*WaitGroup).Wait(0x243d95d1c010)
+	/usr/local/go/src/sync/waitgroup.go:206 +0xa4 fp=0x243d95c0fe30 sp=0x243d95c0fe00 pc=0x9ee14
+main.main()
+	/src/http/main.go:40 +0x16c fp=0x243d95c0fea0 sp=0x243d95c0fe30 pc=0x1f6c5c
+runtime.main()
+	/usr/local/go/src/runtime/proc.go:302 +0x380 fp=0x243d95c0ffd0 sp=0x243d95c0fea0 pc=0x5ab50
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x243d95c0ffd0 sp=0x243d95c0ffd0 pc=0x965e4
+
+goroutine 2 gp=0x243d95bb8d20 m=nil [force gc (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x243d95bfcf90 sp=0x243d95bfcf70 pc=0x8fa68
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:480
+runtime.forcegchelper()
+	/usr/local/go/src/runtime/proc.go:387 +0xb4 fp=0x243d95bfcfd0 sp=0x243d95bfcf90 pc=0x5ae34
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x243d95bfcfd0 sp=0x243d95bfcfd0 pc=0x965e4
+created by runtime.init.7 in goroutine 1
+	/usr/local/go/src/runtime/proc.go:375 +0x24
+
+goroutine 3 gp=0x243d95bb92c0 m=nil [GC sweep wait]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x243d95bfd770 sp=0x243d95bfd750 pc=0x8fa68
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:480
+runtime.bgsweep(0x243d95c26000)
+	/usr/local/go/src/runtime/mgcsweep.go:279 +0x9c fp=0x243d95bfd7b0 sp=0x243d95bfd770 pc=0x4616c
+runtime.gcenable.gowrap1()
+	/usr/local/go/src/runtime/mgc.go:214 +0x20 fp=0x243d95bfd7d0 sp=0x243d95bfd7b0 pc=0x86cb0
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x243d95bfd7d0 sp=0x243d95bfd7d0 pc=0x965e4
+created by runtime.gcenable in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:214 +0x6c
+
+goroutine 4 gp=0x243d95bb94a0 m=nil [GC scavenge wait]:
+runtime.gopark(0x243d95c26000?, 0x26cb40?, 0x1?, 0x0?, 0x243d95bb94a0?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x243d95bfdf60 sp=0x243d95bfdf40 pc=0x8fa68
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:480
+runtime.(*scavengerState).park(0x53a360)
+	/usr/local/go/src/runtime/mgcscavenge.go:425 +0x5c fp=0x243d95bfdf90 sp=0x243d95bfdf60 pc=0x43dec
+runtime.bgscavenge(0x243d95c26000)
+	/usr/local/go/src/runtime/mgcscavenge.go:653 +0x44 fp=0x243d95bfdfb0 sp=0x243d95bfdf90 pc=0x442f4
+runtime.gcenable.gowrap2()
+	/usr/local/go/src/runtime/mgc.go:215 +0x20 fp=0x243d95bfdfd0 sp=0x243d95bfdfb0 pc=0x86c70
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x243d95bfdfd0 sp=0x243d95bfdfd0 pc=0x965e4
+created by runtime.gcenable in goroutine 1
+	/usr/local/go/src/runtime/mgc.go:215 +0xac
+
+goroutine 5 gp=0x243d95bb9a40 m=nil [GOMAXPROCS updater (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x243d95bfe770 sp=0x243d95bfe750 pc=0x8fa68
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:480
+runtime.updateMaxProcsGoroutine()
+	/usr/local/go/src/runtime/proc.go:7146 +0xf4 fp=0x243d95bfe7d0 sp=0x243d95bfe770 pc=0x68754
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x243d95bfe7d0 sp=0x243d95bfe7d0 pc=0x965e4
+created by runtime.defaultGOMAXPROCSUpdateEnable in goroutine 1
+	/usr/local/go/src/runtime/proc.go:7134 +0x48
+
+goroutine 6 gp=0x243d95c3e1e0 m=nil [finalizer wait]:
+runtime.gopark(0xffffb6f1ba40?, 0x4c6a00?, 0x0?, 0xb1?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x243d95bfc580 sp=0x243d95bfc560 pc=0x8fa68
+runtime.runFinalizers()
+	/usr/local/go/src/runtime/mfinal.go:210 +0x100 fp=0x243d95bfc7d0 sp=0x243d95bfc580 pc=0x37600
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x243d95bfc7d0 sp=0x243d95bfc7d0 pc=0x965e4
+created by runtime.createfing in goroutine 1
+	/usr/local/go/src/runtime/mfinal.go:172 +0x78
+
+goroutine 7 gp=0x243d95c3e3c0 m=nil [cleanup wait]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x243d95bfef50 sp=0x243d95bfef30 pc=0x8fa68
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:480
+runtime.(*cleanupQueue).dequeue(0x53a560)
+	/usr/local/go/src/runtime/mcleanup.go:522 +0x160 fp=0x243d95bfef90 sp=0x243d95bfef50 pc=0x34160
+runtime.runCleanups()
+	/usr/local/go/src/runtime/mcleanup.go:718 +0x40 fp=0x243d95bfefd0 sp=0x243d95bfef90 pc=0x348b0
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x243d95bfefd0 sp=0x243d95bfefd0 pc=0x965e4
+created by runtime.(*cleanupQueue).createGs in goroutine 1
+	/usr/local/go/src/runtime/mcleanup.go:672 +0x108
+
+goroutine 18 gp=0x243d95d24000 m=nil [IO wait]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x243d95c0aba0 sp=0x243d95c0ab80 pc=0x8fa68
+runtime.netpollblock(0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/netpoll.go:575 +0x150 fp=0x243d95c0abe0 sp=0x243d95c0aba0 pc=0x540d0
+internal/poll.runtime_pollWait(0xffff6e225000, 0x72)
+	/usr/local/go/src/runtime/netpoll.go:351 +0xa0 fp=0x243d95c0ac10 sp=0x243d95c0abe0 pc=0x8eca0
+internal/poll.(*pollDesc).wait(0x243d95d02000?, 0x901d4?, 0x0)
+	/usr/local/go/src/internal/poll/fd_poll_runtime.go:84 +0x28 fp=0x243d95c0ac50 sp=0x243d95c0ac10 pc=0xc94f8
+internal/poll.(*pollDesc).waitRead(...)
+	/usr/local/go/src/internal/poll/fd_poll_runtime.go:89
+internal/poll.(*FD).Accept(0x243d95d02000)
+	/usr/local/go/src/internal/poll/fd_unix.go:618 +0x210 fp=0x243d95c0ad00 sp=0x243d95c0ac50 pc=0xca540
+net.(*netFD).accept(0x243d95d02000)
+	/usr/local/go/src/net/fd_unix.go:149 +0x28 fp=0x243d95c0adc0 sp=0x243d95c0ad00 pc=0xf91a8
+net.(*TCPListener).accept(0x243d95d20000)
+	/usr/local/go/src/net/tcpsock_posix.go:159 +0x24 fp=0x243d95c0ae10 sp=0x243d95c0adc0 pc=0x1071b4
+net.(*TCPListener).Accept(0x243d95d20000)
+	/usr/local/go/src/net/tcpsock.go:387 +0x2c fp=0x243d95c0ae60 sp=0x243d95c0ae10 pc=0x10671c
+net/http.(*Server).Serve(0x243d95d28000, {0x4ed508, 0x243d95d20000})
+	/usr/local/go/src/net/http/server.go:3578 +0x2a8 fp=0x243d95c0af90 sp=0x243d95c0ae60 pc=0x1ee0f8
+net/http.Serve(...)
+	/usr/local/go/src/net/http/server.go:3042
+main.main.gowrap1()
+	/src/http/main.go:20 +0x3c fp=0x243d95c0afd0 sp=0x243d95c0af90 pc=0x1f709c
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x243d95c0afd0 sp=0x243d95c0afd0 pc=0x965e4
+created by main.main in goroutine 1
+	/src/http/main.go:20 +0x8c
+
+goroutine 19 gp=0x243d95d241e0 m=nil [sync.Mutex.Lock]:
+runtime.gopark(0x543d00?, 0x5?, 0xe0?, 0x60?, 0x90e1c?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x243d95bf8e90 sp=0x243d95bf8e70 pc=0x8fa68
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:480
+runtime.semacquire1(0x561484, 0x0, 0x3, 0x2, 0x16)
+	/usr/local/go/src/runtime/sema.go:192 +0x244 fp=0x243d95bf8ee0 sp=0x243d95bf8e90 pc=0x6dc84
+internal/sync.runtime_SemacquireMutex(0x243d95bf8f68?, 0x28?, 0x243d95bf8f68?)
+	/usr/local/go/src/runtime/sema.go:95 +0x28 fp=0x243d95bf8f20 sp=0x243d95bf8ee0 pc=0x90e78
+internal/sync.(*Mutex).lockSlow(0x561480)
+	/usr/local/go/src/internal/sync/mutex.go:149 +0x174 fp=0x243d95bf8f70 sp=0x243d95bf8f20 pc=0x9d1c4
+internal/sync.(*Mutex).Lock(...)
+	/usr/local/go/src/internal/sync/mutex.go:70
+sync.(*Mutex).Lock(...)
+	/usr/local/go/src/sync/mutex.go:46
+main.main.func1()
+	/src/http/main.go:28 +0x108 fp=0x243d95bf8fa0 sp=0x243d95bf8f70 pc=0x1f6f98
+sync.(*WaitGroup).Go.func1()
+	/usr/local/go/src/sync/waitgroup.go:258 +0x48 fp=0x243d95bf8fd0 sp=0x243d95bf8fa0 pc=0x9f0b8
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x243d95bf8fd0 sp=0x243d95bf8fd0 pc=0x965e4
+created by sync.(*WaitGroup).Go in goroutine 1
+	/usr/local/go/src/sync/waitgroup.go:238 +0x78
+
+goroutine 20 gp=0x243d95d243c0 m=nil [sync.Mutex.Lock]:
+runtime.gopark(0x543c80?, 0x243d95bf1008?, 0x70?, 0x60?, 0x90fa8?)
+	/usr/local/go/src/runtime/proc.go:474 +0xb8 fp=0x243d95bf9690 sp=0x243d95bf9670 pc=0x8fa68
+runtime.goparkunlock(...)
+	/usr/local/go/src/runtime/proc.go:480
+runtime.semacquire1(0x56147c, 0x0, 0x3, 0x2, 0x16)
+	/usr/local/go/src/runtime/sema.go:192 +0x244 fp=0x243d95bf96e0 sp=0x243d95bf9690 pc=0x6dc84
+internal/sync.runtime_SemacquireMutex(0x243d95bf9719?, 0x58?, 0x243d95bf9768?)
+	/usr/local/go/src/runtime/sema.go:95 +0x28 fp=0x243d95bf9720 sp=0x243d95bf96e0 pc=0x90e78
+internal/sync.(*Mutex).lockSlow(0x561478)
+	/usr/local/go/src/internal/sync/mutex.go:149 +0x174 fp=0x243d95bf9770 sp=0x243d95bf9720 pc=0x9d1c4
+internal/sync.(*Mutex).Lock(...)
+	/usr/local/go/src/internal/sync/mutex.go:70
+sync.(*Mutex).Lock(...)
+	/usr/local/go/src/sync/mutex.go:46
+main.main.func2()
+	/src/http/main.go:36 +0x108 fp=0x243d95bf97a0 sp=0x243d95bf9770 pc=0x1f6dc8
+sync.(*WaitGroup).Go.func1()
+	/usr/local/go/src/sync/waitgroup.go:258 +0x48 fp=0x243d95bf97d0 sp=0x243d95bf97a0 pc=0x9f0b8
+runtime.goexit({})
+	/usr/local/go/src/runtime/asm_arm64.s:1039 +0x4 fp=0x243d95bf97d0 sp=0x243d95bf97d0 pc=0x965e4
+created by sync.(*WaitGroup).Go in goroutine 1
+	/usr/local/go/src/sync/waitgroup.go:238 +0x78
+
+r0      0xfffffffffffffffc
+r1      0xffffc23996a8
+r2      0x80
+r3      0xffffffffffffffff
+r4      0x0
+r5      0x0
+r6      0x0
+r7      0x0
+r8      0x16
+r9      0xc94
+r10     0x3b9ac9ff
+r11     0x0
+r12     0x0
+r13     0x1008
+r14     0x1010
+r15     0x1018
+r16     0xffffc1b9b3a0
+r17     0xffffc23996c0
+r18     0xffffb715e000
+r19     0x4880
+r20     0xffffc2399640
+r21     0x53b100
+r22     0x1
+r23     0x84b36508ef7da167
+r24     0x0
+r25     0x0
+r26     0x4ef110
+r27     0x4f0000
+r28     0x53a720
+r29     0xffffc23995c8
+lr      0x1e300
+sp      0xffffc23995d0
+pc      0x1e4d0
+fault   0x0
+exit status: 124
+--- fixed: go run ./fixed
+done: 200000 a-then-b acquisitions, no deadlock
+exit status: 0
+# uptime after:  1:31  up 2 days, 16:27, 1 user, load averages: 12.98 14.07 13.98

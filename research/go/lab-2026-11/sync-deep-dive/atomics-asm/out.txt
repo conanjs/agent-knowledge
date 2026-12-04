@@ -1,0 +1,162 @@
+# host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack), image golang:1.27.4
+# date: 2026-12-01 01:32:00 +0700
+# uptime before:  1:32  up 2 days, 16:28, 1 user, load averages: 12.66 13.95 13.94
+$ go version; grep "^go " go.mod; go env GOARCH GOARM64;
+  echo "--- default GOARM64"; go build -o /root/prog . && /root/prog && go tool objdump -s "main\.(add|load|store|cas|lock)$" /root/prog;
+  echo "--- GOARM64=v8.1"; GOARM64=v8.1 go build -o /root/prog81 . && go tool objdump -s "main\.(add|load|store|cas)$" /root/prog81
+go version go1.27.4 linux/arm64
+go 1.27.4
+arm64
+v8.0
+--- default GOARM64
+2 2 true
+TEXT main.add(SB) /src/main.go
+  main.go:14		0xa2020			d503201f		NOOP			
+  type.go:128		0xa2024			d000087b		ADRP 1105920(PC), R27	
+  type.go:128		0xa2028			39563361		MOVBU 1420(R27), R1	
+  type.go:128		0xa202c			360000e1		TBZ $0, R1, 7(PC)	
+  type.go:128		0xa2030			b24003e1		ORR $1, ZR, R1		
+  type.go:128		0xa2034			d0000862		ADRP 1105920(PC), R2	
+  type.go:128		0xa2038			91182042		ADD $1544, R2, R2	
+  type.go:128		0xa203c			f8e10040		?			
+  type.go:128		0xa2040			8b010000		ADD R1, R0, R0		
+  type.go:128		0xa2044			14000008		JMP 8(PC)		
+  type.go:128		0xa2048			b24003e1		ORR $1, ZR, R1		
+  type.go:128		0xa204c			d0000862		ADRP 1105920(PC), R2	
+  type.go:128		0xa2050			91182042		ADD $1544, R2, R2	
+  type.go:128		0xa2054			c85ffc40		LDAXR (R2), R0		
+  type.go:128		0xa2058			8b010000		ADD R1, R0, R0		
+  type.go:128		0xa205c			c81bfc40		STLXR R0, (R2), R27	
+  type.go:128		0xa2060			b5ffffbb		CBNZ R27, -3(PC)	
+  main.go:14		0xa2064			d65f03c0		RET			
+  main.go:14		0xa2068			00000000		?			
+  main.go:14		0xa206c			00000000		?			
+
+TEXT main.load(SB) /src/main.go
+  main.go:17		0xa2070			d503201f		NOOP			
+  type.go:114		0xa2074			d0000861		ADRP 1105920(PC), R1	
+  type.go:114		0xa2078			91182021		ADD $1544, R1, R1	
+  type.go:114		0xa207c			c8dffc20		LDAR (R1), R0		
+  main.go:17		0xa2080			d65f03c0		RET			
+  main.go:17		0xa2084			00000000		?			
+  main.go:17		0xa2088			00000000		?			
+  main.go:17		0xa208c			00000000		?			
+
+TEXT main.store(SB) /src/main.go
+  main.go:20		0xa2090			d503201f		NOOP			
+  type.go:117		0xa2094			d0000861		ADRP 1105920(PC), R1	
+  type.go:117		0xa2098			91182021		ADD $1544, R1, R1	
+  type.go:117		0xa209c			c89ffc20		STLR R0, (R1)		
+  main.go:20		0xa20a0			d65f03c0		RET			
+  main.go:20		0xa20a4			00000000		?			
+  main.go:20		0xa20a8			00000000		?			
+  main.go:20		0xa20ac			00000000		?			
+
+TEXT main.cas(SB) /src/main.go
+  main.go:23		0xa20b0			d503201f		NOOP			
+  type.go:124		0xa20b4			d000087b		ADRP 1105920(PC), R27	
+  type.go:124		0xa20b8			39563362		MOVBU 1420(R27), R2	
+  type.go:124		0xa20bc			36000102		TBZ $0, R2, 8(PC)	
+  type.go:124		0xa20c0			d0000862		ADRP 1105920(PC), R2	
+  type.go:124		0xa20c4			91182042		ADD $1544, R2, R2	
+  type.go:124		0xa20c8			aa0003fb		MOVD R0, R27		
+  type.go:124		0xa20cc			c8fbfc41		?			
+  type.go:124		0xa20d0			eb00037f		CMP R0, R27		
+  type.go:124		0xa20d4			9a9f17e3		CSET EQ, R3		
+  type.go:124		0xa20d8			14000009		JMP 9(PC)		
+  type.go:124		0xa20dc			d0000862		ADRP 1105920(PC), R2	
+  type.go:124		0xa20e0			91182042		ADD $1544, R2, R2	
+  type.go:124		0xa20e4			c85ffc5b		LDAXR (R2), R27		
+  type.go:124		0xa20e8			eb00037f		CMP R0, R27		
+  type.go:124		0xa20ec			54000061		BNE 3(PC)		
+  type.go:124		0xa20f0			c81bfc41		STLXR R1, (R2), R27	
+  type.go:124		0xa20f4			b5ffff9b		CBNZ R27, -4(PC)	
+  type.go:124		0xa20f8			9a9f17e3		CSET EQ, R3		
+  main.go:23		0xa20fc			aa0303e0		MOVD R3, R0		
+  main.go:23		0xa2100			d65f03c0		RET			
+  main.go:23		0xa2104			00000000		?			
+  main.go:23		0xa2108			00000000		?			
+  main.go:23		0xa210c			00000000		?			
+
+TEXT main.lock(SB) /src/main.go
+  main.go:26		0xa2110			f9400b90		MOVD 16(R28), R16				
+  main.go:26		0xa2114			eb3063ff		CMP R16, RSP					
+  main.go:26		0xa2118			54000349		BLS 26(PC)					
+  main.go:26		0xa211c			f81e0ffe		MOVD.W R30, -32(RSP)				
+  main.go:26		0xa2120			f81f83fd		MOVD R29, -8(RSP)				
+  main.go:26		0xa2124			d10023fd		SUB $8, RSP, R29				
+  mutex.go:46		0xa2128			3980001b		MOVB (R0), R27					
+  mutex.go:63		0xa212c			d000087b		ADRP 1105920(PC), R27				
+  mutex.go:63		0xa2130			39563361		MOVBU 1420(R27), R1				
+  mutex.go:63		0xa2134			360000e1		TBZ $0, R1, 7(PC)				
+  mutex.go:63		0xa2138			b24003e1		ORR $1, ZR, R1					
+  mutex.go:63		0xa213c			2a1f03fb		MOVW ZR, R27					
+  mutex.go:63		0xa2140			88fbfc01		?						
+  mutex.go:63		0xa2144			6b1f037f		CMPW ZR, R27					
+  mutex.go:63		0xa2148			9a9f17e2		CSET EQ, R2					
+  mutex.go:63		0xa214c			14000008		JMP 8(PC)					
+  mutex.go:63		0xa2150			b24003e1		ORR $1, ZR, R1					
+  mutex.go:63		0xa2154			885ffc1b		LDAXRW (R0), R27				
+  mutex.go:63		0xa2158			6b1f037f		CMPW ZR, R27					
+  mutex.go:63		0xa215c			54000061		BNE 3(PC)					
+  mutex.go:63		0xa2160			881bfc01		STLXRW R1, (R0), R27				
+  mutex.go:63		0xa2164			b5ffff9b		CBNZ R27, -4(PC)				
+  mutex.go:63		0xa2168			9a9f17e2		CSET EQ, R2					
+  mutex.go:63		0xa216c			37000042		TBNZ $0, R2, 2(PC)				
+  mutex.go:70		0xa2170			97fface4		CALL internal/sync.(*Mutex).lockSlow(SB)	
+  main.go:26		0xa2174			f85f83fd		MOVD -8(RSP), R29				
+  main.go:26		0xa2178			f84207fe		MOVD.P 32(RSP), R30				
+  main.go:26		0xa217c			d65f03c0		RET						
+  main.go:26		0xa2180			f90007e0		MOVD R0, 8(RSP)					
+  main.go:26		0xa2184			aa1e03e3		MOVD R30, R3					
+  main.go:26		0xa2188			97ff95be		CALL runtime.morestack_noctxt.abi0(SB)		
+  main.go:26		0xa218c			f94007e0		MOVD 8(RSP), R0					
+  main.go:26		0xa2190			17ffffe0		JMP main.lock(SB)				
+  main.go:26		0xa2194			00000000		?						
+  main.go:26		0xa2198			00000000		?						
+  main.go:26		0xa219c			00000000		?						
+--- GOARM64=v8.1
+TEXT main.add(SB) /src/main.go
+  main.go:14		0x9e260			d503201f		NOOP			
+  type.go:128		0x9e264			b24003e1		ORR $1, ZR, R1		
+  type.go:128		0x9e268			d0000802		ADRP 1056768(PC), R2	
+  type.go:128		0x9e26c			91182042		ADD $1544, R2, R2	
+  type.go:128		0x9e270			f8e10040		?			
+  type.go:128		0x9e274			8b010000		ADD R1, R0, R0		
+  main.go:14		0x9e278			d65f03c0		RET			
+  main.go:14		0x9e27c			00000000		?			
+
+TEXT main.load(SB) /src/main.go
+  main.go:17		0x9e280			d503201f		NOOP			
+  type.go:114		0x9e284			d0000801		ADRP 1056768(PC), R1	
+  type.go:114		0x9e288			91182021		ADD $1544, R1, R1	
+  type.go:114		0x9e28c			c8dffc20		LDAR (R1), R0		
+  main.go:17		0x9e290			d65f03c0		RET			
+  main.go:17		0x9e294			00000000		?			
+  main.go:17		0x9e298			00000000		?			
+  main.go:17		0x9e29c			00000000		?			
+
+TEXT main.store(SB) /src/main.go
+  main.go:20		0x9e2a0			d503201f		NOOP			
+  type.go:117		0x9e2a4			d0000801		ADRP 1056768(PC), R1	
+  type.go:117		0x9e2a8			91182021		ADD $1544, R1, R1	
+  type.go:117		0x9e2ac			c89ffc20		STLR R0, (R1)		
+  main.go:20		0x9e2b0			d65f03c0		RET			
+  main.go:20		0x9e2b4			00000000		?			
+  main.go:20		0x9e2b8			00000000		?			
+  main.go:20		0x9e2bc			00000000		?			
+
+TEXT main.cas(SB) /src/main.go
+  main.go:23		0x9e2c0			d503201f		NOOP			
+  type.go:124		0x9e2c4			d0000802		ADRP 1056768(PC), R2	
+  type.go:124		0x9e2c8			91182042		ADD $1544, R2, R2	
+  type.go:124		0x9e2cc			aa0003fb		MOVD R0, R27		
+  type.go:124		0x9e2d0			c8fbfc41		?			
+  type.go:124		0x9e2d4			eb00037f		CMP R0, R27		
+  type.go:124		0x9e2d8			9a9f17e3		CSET EQ, R3		
+  main.go:23		0x9e2dc			aa0303e0		MOVD R3, R0		
+  main.go:23		0x9e2e0			d65f03c0		RET			
+  main.go:23		0x9e2e4			00000000		?			
+  main.go:23		0x9e2e8			00000000		?			
+  main.go:23		0x9e2ec			00000000		?			
+# uptime after:  1:32  up 2 days, 16:28, 1 user, load averages: 11.32 13.62 13.82

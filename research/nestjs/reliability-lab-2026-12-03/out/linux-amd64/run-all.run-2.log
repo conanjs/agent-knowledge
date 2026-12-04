@@ -1,0 +1,228 @@
+both instances answer
+window: 19 ticks (seconds 1796307186..1796307204); every job fires every second and each run lasts SLOW_MS; counted: the runs that started in the window
+slowPlain: runs=38 by instance {"b":19,"a":19}; ticks with a run=19; max runs of the job in progress at once, both instances=10
+slowNoOverlap: runs=8 by instance {"b":4,"a":4}; ticks with a run=4; max runs of the job in progress at once, both instances=2
+   LocksContext.fencingToken in run order: b6 a7 b9 a9 b10 a11 a12 b13; distinct 7 of 8; strictly increasing: false
+slowOneNoOverlap: runs=8 by instance {"a":4,"b":4}; ticks with a run=4; max runs of the job in progress at once, both instances=2
+   LocksContext.fencingToken in run order: a6 b7 b8 a8 a10 b11 b12 a13; distinct 7 of 8; strictly increasing: false
+skips reported by a in the window's seconds {"OverlapJobs.slowNoOverlap:run-lock-unavailable":15,"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":15}
+stats of a since its start {"skips":{"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":23,"OverlapJobs.slowNoOverlap:run-lock-unavailable":23},"events":{}}
+skips reported by b in the window's seconds {"OverlapJobs.slowNoOverlap:run-lock-unavailable":15,"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":15}
+stats of b since its start {"skips":{"OverlapJobs.slowNoOverlap:run-lock-unavailable":23,"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":23},"events":{}}
+both instances answer
+window: 19 ticks (seconds 1796307241..1796307259); every job fires every second and each run lasts SLOW_MS; counted: the runs that started in the window
+slowPlain: runs=38 by instance {"a":19,"b":19}; ticks with a run=19; max runs of the job in progress at once, both instances=10
+slowNoOverlap: runs=4 by instance {"b":3,"a":1}; ticks with a run=4; max runs of the job in progress at once, both instances=1
+   LocksContext.fencingToken in run order: b46 b65 b89 a110; distinct 4 of 4; strictly increasing: true
+slowOneNoOverlap: runs=4 by instance {"a":4}; ticks with a run=4; max runs of the job in progress at once, both instances=1
+   LocksContext.fencingToken in run order: a44 a67 a87 a113; distinct 4 of 4; strictly increasing: true
+skips reported by a in the window's seconds {"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":15,"OverlapJobs.slowNoOverlap:run-lock-unavailable":18}
+stats of a since its start {"skips":{"OverlapJobs.slowNoOverlap:run-lock-unavailable":26,"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":22},"events":{}}
+skips reported by b in the window's seconds {"OverlapJobs.slowOneNoOverlap:ownership-unavailable":19,"OverlapJobs.slowNoOverlap:run-lock-unavailable":16}
+stats of b since its start {"skips":{"OverlapJobs.slowNoOverlap:run-lock-unavailable":23,"OverlapJobs.slowOneNoOverlap:ownership-unavailable":27},"events":{}}
+both instances answer
+window: 19 ticks (seconds 1796307297..1796307315); every job fires every second and each run lasts SLOW_MS; counted: the runs that started in the window
+slowPlain: runs=38 by instance {"b":19,"a":19}; ticks with a run=19; max runs of the job in progress at once, both instances=10
+slowNoOverlap: runs=4 by instance {"b":4}; ticks with a run=4; max runs of the job in progress at once, both instances=1
+   LocksContext.fencingToken in run order: b6 b8 b11 b13; distinct 4 of 4; strictly increasing: true
+slowOneNoOverlap: runs=4 by instance {"b":4}; ticks with a run=4; max runs of the job in progress at once, both instances=1
+   LocksContext.fencingToken in run order: b7 b9 b10 b12; distinct 4 of 4; strictly increasing: true
+skips reported by a in the window's seconds {"OverlapJobs.slowNoOverlap:run-lock-unavailable":19,"OverlapJobs.slowOneNoOverlap:ownership-unavailable":19}
+stats of a since its start {"skips":{"OverlapJobs.slowNoOverlap:run-lock-unavailable":27,"OverlapJobs.slowOneNoOverlap:ownership-unavailable":28},"events":{}}
+skips reported by b in the window's seconds {"OverlapJobs.slowNoOverlap:run-lock-unavailable":15,"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":15}
+stats of b since its start {"skips":{"OverlapJobs.slowNoOverlap:run-lock-unavailable":23,"OverlapJobs.slowOneNoOverlap:run-lock-unavailable":22},"events":{}}
+both instances answer
+## docker pause r1203-w7-t172-a (freezes the process: no renewals, no writes)
+b took the job over; its first write: {"instance":"b","fencing_token":"39","read":9,"outcome":"written","affected":1,"in_stock_after":9,"token_after":"39"}
+stats of b {"instance":"b","skips":{"ownership-unavailable":13},"events":{}}
+## docker unpause r1203-w7-t172-a
+mode=unfenced: lab_writes in order (15 rows)
+   #1 b token=39 read=9 written affected=1 -> in_stock=9 token=39 signal_aborted=false
+   #2 b token=41 read=9 written affected=1 -> in_stock=9 token=41 signal_aborted=false
+   #3 b token=43 read=9 written affected=1 -> in_stock=9 token=43 signal_aborted=false
+   #4 b token=45 read=9 written affected=1 -> in_stock=9 token=45 signal_aborted=false
+   #5 b token=47 read=9 written affected=1 -> in_stock=9 token=47 signal_aborted=false
+   #6 b token=51 read=9 written affected=1 -> in_stock=9 token=51 signal_aborted=false
+   #7 b token=53 read=9 written affected=1 -> in_stock=9 token=53 signal_aborted=false
+   #8 b token=57 read=9 written affected=1 -> in_stock=9 token=57 signal_aborted=false
+   #9 b token=60 read=9 written affected=1 -> in_stock=9 token=60 signal_aborted=false
+   #10 b token=63 read=9 written affected=1 -> in_stock=9 token=63 signal_aborted=false
+   #11 b token=65 read=9 written affected=1 -> in_stock=9 token=65 signal_aborted=false
+   #12 b token=68 read=9 written affected=1 -> in_stock=9 token=68 signal_aborted=false
+   #13 a token=31 HELD read=12 written affected=1 -> in_stock=12 token=31 signal_aborted=true (LockLostError (detectedBy deadline): Lost the lock "lab:stock" (fencing token 31): no renewal reached the store before it expired)
+   #14 b token=72 read=9 written affected=1 -> in_stock=9 token=72 signal_aborted=false
+   #15 b token=75 read=9 written affected=1 -> in_stock=9 token=75 signal_aborted=false
+summary: held run on a, token 31, read 12: written, affected 1 row(s), in_stock after it 12; its signal aborted before the write: true
+         b wrote 12 time(s) before it, with tokens 39, 41, 43, 45, 47, 51, 53, 57, 60, 63, 65, 68, all greater than 31: true; rows by a other than the held run: 0
+lab_stock at the end {"in_stock":9,"fencing_token":"75","writer":"b"}
+stats of a {"instance":"a","skips":{"ownership-unavailable":11},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+stats of b {"instance":"b","skips":{"ownership-unavailable":13},"events":{}}
+## docker pause r1203-w7-t172-b (freezes the process: no renewals, no writes)
+a took the job over; its first write: {"instance":"a","fencing_token":"115","read":9,"outcome":"written","affected":1,"in_stock_after":9,"token_after":"115"}
+stats of a {"instance":"a","skips":{"ownership-unavailable":24},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+## docker unpause r1203-w7-t172-b
+mode=fenced: lab_writes in order (15 rows)
+   #16 a token=115 read=9 written affected=1 -> in_stock=9 token=115 signal_aborted=false
+   #17 a token=117 read=9 written affected=1 -> in_stock=9 token=117 signal_aborted=false
+   #18 a token=119 read=9 written affected=1 -> in_stock=9 token=119 signal_aborted=false
+   #19 a token=121 read=9 written affected=1 -> in_stock=9 token=121 signal_aborted=false
+   #20 a token=123 read=9 written affected=1 -> in_stock=9 token=123 signal_aborted=false
+   #21 a token=125 read=9 written affected=1 -> in_stock=9 token=125 signal_aborted=false
+   #22 a token=129 read=9 written affected=1 -> in_stock=9 token=129 signal_aborted=false
+   #23 a token=132 read=9 written affected=1 -> in_stock=9 token=132 signal_aborted=false
+   #24 a token=135 read=9 written affected=1 -> in_stock=9 token=135 signal_aborted=false
+   #25 a token=137 read=9 written affected=1 -> in_stock=9 token=137 signal_aborted=false
+   #26 a token=140 read=9 written affected=1 -> in_stock=9 token=140 signal_aborted=false
+   #27 a token=143 read=9 written affected=1 -> in_stock=9 token=143 signal_aborted=false
+   #28 b token=108 HELD read=12 refused affected=0 -> in_stock=9 token=143 signal_aborted=true (LockLostError (detectedBy deadline): Lost the lock "lab:stock" (fencing token 108): no renewal reached the store before it expired)
+   #29 a token=146 read=9 written affected=1 -> in_stock=9 token=146 signal_aborted=false
+   #30 a token=150 read=9 written affected=1 -> in_stock=9 token=150 signal_aborted=false
+summary: held run on b, token 108, read 12: refused, affected 0 row(s), in_stock after it 9; its signal aborted before the write: true
+         a wrote 12 time(s) before it, with tokens 115, 117, 119, 121, 123, 125, 129, 132, 135, 137, 140, 143, all greater than 108: true; rows by b other than the held run: 0
+lab_stock at the end {"in_stock":9,"fencing_token":"150","writer":"a"}
+stats of a {"instance":"a","skips":{"ownership-unavailable":24},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+stats of b {"instance":"b","skips":{"ownership-unavailable":24},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+## docker pause r1203-w7-t172-a (freezes the process: no renewals, no writes)
+b took the job over; its first write: {"instance":"b","fencing_token":"193","read":9,"outcome":"written","affected":1,"in_stock_after":9,"token_after":"193"}
+stats of b {"instance":"b","skips":{"ownership-unavailable":37},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+## docker unpause r1203-w7-t172-a
+mode=signal: lab_writes in order (15 rows)
+   #31 b token=193 read=9 written affected=1 -> in_stock=9 token=193 signal_aborted=false
+   #32 b token=195 read=9 written affected=1 -> in_stock=9 token=195 signal_aborted=false
+   #33 b token=197 read=9 written affected=1 -> in_stock=9 token=197 signal_aborted=false
+   #34 b token=199 read=9 written affected=1 -> in_stock=9 token=199 signal_aborted=false
+   #35 b token=201 read=9 written affected=1 -> in_stock=9 token=201 signal_aborted=false
+   #36 b token=203 read=9 written affected=1 -> in_stock=9 token=203 signal_aborted=false
+   #37 b token=206 read=9 written affected=1 -> in_stock=9 token=206 signal_aborted=false
+   #38 b token=210 read=9 written affected=1 -> in_stock=9 token=210 signal_aborted=false
+   #39 b token=212 read=9 written affected=1 -> in_stock=9 token=212 signal_aborted=false
+   #40 b token=215 read=9 written affected=1 -> in_stock=9 token=215 signal_aborted=false
+   #41 b token=219 read=9 written affected=1 -> in_stock=9 token=219 signal_aborted=false
+   #42 a token=186 HELD read=12 stopped by signal.throwIfAborted() signal_aborted=true (LockLostError (detectedBy deadline): Lost the lock "lab:stock" (fencing token 186): no renewal reached the store before it expired)
+   #43 b token=221 read=9 written affected=1 -> in_stock=9 token=221 signal_aborted=false
+   #44 b token=224 read=9 written affected=1 -> in_stock=9 token=224 signal_aborted=false
+   #45 b token=228 read=9 written affected=1 -> in_stock=9 token=228 signal_aborted=false
+summary: held run on a, token 186, read 12: stopped by signal.throwIfAborted(); its signal aborted before the write: true
+         b wrote 11 time(s) before it, with tokens 193, 195, 197, 199, 201, 203, 206, 210, 212, 215, 219, all greater than 186: true; rows by a other than the held run: 0
+lab_stock at the end {"in_stock":9,"fencing_token":"228","writer":"b"}
+stats of a {"instance":"a","skips":{"ownership-unavailable":35},"events":{"lock-lost:lab:stock:deadline":2,"lock-lost:lab:stock:owner:deadline":2}}
+stats of b {"instance":"b","skips":{"ownership-unavailable":37},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+both instances answer
+## docker pause r1203-w7-t172-a (freezes the process: no renewals, no writes)
+b took the job over; its first write: {"instance":"b","fencing_token":"12","read":9,"outcome":"written","affected":1,"in_stock_after":9,"token_after":"12"}
+stats of b {"instance":"b","skips":{"ownership-unavailable":11},"events":{}}
+## docker unpause r1203-w7-t172-a
+mode=unfenced: lab_writes in order (15 rows)
+   #1 b token=12 read=9 written affected=1 -> in_stock=9 token=12 signal_aborted=false
+   #2 b token=13 read=9 written affected=1 -> in_stock=9 token=13 signal_aborted=false
+   #3 b token=14 read=9 written affected=1 -> in_stock=9 token=14 signal_aborted=false
+   #4 b token=15 read=9 written affected=1 -> in_stock=9 token=15 signal_aborted=false
+   #5 b token=16 read=9 written affected=1 -> in_stock=9 token=16 signal_aborted=false
+   #6 b token=17 read=9 written affected=1 -> in_stock=9 token=17 signal_aborted=false
+   #7 b token=18 read=9 written affected=1 -> in_stock=9 token=18 signal_aborted=false
+   #8 b token=19 read=9 written affected=1 -> in_stock=9 token=19 signal_aborted=false
+   #9 b token=20 read=9 written affected=1 -> in_stock=9 token=20 signal_aborted=false
+   #10 b token=21 read=9 written affected=1 -> in_stock=9 token=21 signal_aborted=false
+   #11 b token=22 read=9 written affected=1 -> in_stock=9 token=22 signal_aborted=false
+   #12 b token=23 read=9 written affected=1 -> in_stock=9 token=23 signal_aborted=false
+   #13 a token=10 HELD read=12 written affected=1 -> in_stock=12 token=10 signal_aborted=true (LockLostError (detectedBy deadline): Lost the lock "lab:stock" (fencing token 10): no renewal reached the store before it expired)
+   #14 b token=24 read=9 written affected=1 -> in_stock=9 token=24 signal_aborted=false
+   #15 b token=25 read=9 written affected=1 -> in_stock=9 token=25 signal_aborted=false
+summary: held run on a, token 10, read 12: written, affected 1 row(s), in_stock after it 12; its signal aborted before the write: true
+         b wrote 12 time(s) before it, with tokens 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, all greater than 10: true; rows by a other than the held run: 0
+lab_stock at the end {"in_stock":9,"fencing_token":"25","writer":"b"}
+stats of a {"instance":"a","skips":{"ownership-unavailable":11},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+stats of b {"instance":"b","skips":{"ownership-unavailable":11},"events":{}}
+## docker pause r1203-w7-t172-b (freezes the process: no renewals, no writes)
+a took the job over; its first write: {"instance":"a","fencing_token":"40","read":9,"outcome":"written","affected":1,"in_stock_after":9,"token_after":"40"}
+stats of a {"instance":"a","skips":{"ownership-unavailable":26},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+## docker unpause r1203-w7-t172-b
+mode=fenced: lab_writes in order (14 rows)
+   #16 a token=40 read=9 written affected=1 -> in_stock=9 token=40 signal_aborted=false
+   #17 a token=41 read=9 written affected=1 -> in_stock=9 token=41 signal_aborted=false
+   #18 a token=42 read=9 written affected=1 -> in_stock=9 token=42 signal_aborted=false
+   #19 a token=43 read=9 written affected=1 -> in_stock=9 token=43 signal_aborted=false
+   #20 a token=44 read=9 written affected=1 -> in_stock=9 token=44 signal_aborted=false
+   #21 a token=45 read=9 written affected=1 -> in_stock=9 token=45 signal_aborted=false
+   #22 a token=46 read=9 written affected=1 -> in_stock=9 token=46 signal_aborted=false
+   #23 a token=47 read=9 written affected=1 -> in_stock=9 token=47 signal_aborted=false
+   #24 a token=48 read=9 written affected=1 -> in_stock=9 token=48 signal_aborted=false
+   #25 a token=49 read=9 written affected=1 -> in_stock=9 token=49 signal_aborted=false
+   #26 a token=50 read=9 written affected=1 -> in_stock=9 token=50 signal_aborted=false
+   #27 a token=51 read=9 written affected=1 -> in_stock=9 token=51 signal_aborted=false
+   #28 b token=38 HELD read=12 refused affected=0 -> in_stock=9 token=51 signal_aborted=true (LockLostError (detectedBy deadline): Lost the lock "lab:stock" (fencing token 38): no renewal reached the store before it expired)
+   #29 a token=52 read=9 written affected=1 -> in_stock=9 token=52 signal_aborted=false
+summary: held run on b, token 38, read 12: refused, affected 0 row(s), in_stock after it 9; its signal aborted before the write: true
+         a wrote 12 time(s) before it, with tokens 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, all greater than 38: true; rows by b other than the held run: 0
+lab_stock at the end {"in_stock":9,"fencing_token":"52","writer":"a"}
+stats of a {"instance":"a","skips":{"ownership-unavailable":26},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+stats of b {"instance":"b","skips":{"ownership-unavailable":21},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+## docker pause r1203-w7-t172-a (freezes the process: no renewals, no writes)
+b took the job over; its first write: {"instance":"b","fencing_token":"63","read":9,"outcome":"written","affected":1,"in_stock_after":9,"token_after":"63"}
+stats of b {"instance":"b","skips":{"ownership-unavailable":32},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+## docker unpause r1203-w7-t172-a
+mode=signal: lab_writes in order (14 rows)
+   #30 b token=63 read=9 written affected=1 -> in_stock=9 token=63 signal_aborted=false
+   #31 b token=64 read=9 written affected=1 -> in_stock=9 token=64 signal_aborted=false
+   #32 b token=65 read=9 written affected=1 -> in_stock=9 token=65 signal_aborted=false
+   #33 b token=66 read=9 written affected=1 -> in_stock=9 token=66 signal_aborted=false
+   #34 b token=67 read=9 written affected=1 -> in_stock=9 token=67 signal_aborted=false
+   #35 b token=68 read=9 written affected=1 -> in_stock=9 token=68 signal_aborted=false
+   #36 b token=69 read=9 written affected=1 -> in_stock=9 token=69 signal_aborted=false
+   #37 b token=70 read=9 written affected=1 -> in_stock=9 token=70 signal_aborted=false
+   #38 b token=71 read=9 written affected=1 -> in_stock=9 token=71 signal_aborted=false
+   #39 b token=72 read=9 written affected=1 -> in_stock=9 token=72 signal_aborted=false
+   #40 b token=73 read=9 written affected=1 -> in_stock=9 token=73 signal_aborted=false
+   #41 b token=74 read=9 written affected=1 -> in_stock=9 token=74 signal_aborted=false
+   #42 a token=61 HELD read=12 stopped by signal.throwIfAborted() signal_aborted=true (LockLostError (detectedBy deadline): Lost the lock "lab:stock" (fencing token 61): no renewal reached the store before it expired)
+   #43 b token=75 read=9 written affected=1 -> in_stock=9 token=75 signal_aborted=false
+summary: held run on a, token 61, read 12: stopped by signal.throwIfAborted(); its signal aborted before the write: true
+         b wrote 12 time(s) before it, with tokens 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, all greater than 61: true; rows by a other than the held run: 0
+lab_stock at the end {"in_stock":9,"fencing_token":"75","writer":"b"}
+stats of a {"instance":"a","skips":{"ownership-unavailable":36},"events":{"lock-lost:lab:stock:deadline":2,"lock-lost:lab:stock:owner:deadline":2}}
+stats of b {"instance":"b","skips":{"ownership-unavailable":32},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+both instances answer
+messages added: 40 (20 through a, 20 through b, concurrently), topic local.order, three consumers: lab-default (inbox), lab-in-tx (processInTransaction), lab-no-inbox (inbox: false)
+lab-default: calls=40 by instance {"a":18,"b":22} by attempt {"1":40}; effects=40 for 40 of 40 message ids, ids with more than one effect=0
+lab-in-tx: calls=40 by instance {"a":18,"b":22} by attempt {"1":40}; effects=40 for 40 of 40 message ids, ids with more than one effect=0
+lab-no-inbox: calls=40 by instance {"a":18,"b":22} by attempt {"1":40}; effects=40 for 40 of 40 message ids, ids with more than one effect=0
+nest_outbox.inbox rows by consumer {"lab-default":40,"lab-in-tx":40}
+stats {"instance":"a","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":0,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"published:local.order":18}}
+stats {"instance":"b","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":0,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"published:local.order":22}}
+## lab:hung:01a23c46-75f8-73df-b397-03f8d01dbe29 = a (3 of 3 handlers hung); docker kill r1203-w7-t172-a (SIGKILL while its relay holds the lease)
+message 01a23c46-75f8-73df-b397-03f8d01dbe29 (topic local.kill); a was killed while its three handlers hung after their effect (lab-in-tx: inside its open transaction)
+   call {"consumer":"lab-no-inbox","instance":"a","attempt":1}
+   call {"consumer":"lab-default","instance":"a","attempt":1}
+   call {"consumer":"lab-in-tx","instance":"a","attempt":1}
+   call {"consumer":"lab-no-inbox","instance":"b","attempt":1}
+   call {"consumer":"lab-default","instance":"b","attempt":1}
+   call {"consumer":"lab-in-tx","instance":"b","attempt":1}
+   effect {"consumer":"lab-no-inbox","instance":"a","attempt":1}
+   effect {"consumer":"lab-default","instance":"a","attempt":1}
+   effect {"consumer":"lab-no-inbox","instance":"b","attempt":1}
+   effect {"consumer":"lab-default","instance":"b","attempt":1}
+   effect {"consumer":"lab-in-tx","instance":"b","attempt":1}
+lab-default: calls=2 by instance {"a":1,"b":1} by attempt {"1":2}; effects=2 for 1 of 1 message ids, ids with more than one effect=1
+lab-in-tx: calls=2 by instance {"a":1,"b":1} by attempt {"1":2}; effects=1 for 1 of 1 message ids, ids with more than one effect=0
+lab-no-inbox: calls=2 by instance {"a":1,"b":1} by attempt {"1":2}; effects=2 for 1 of 1 message ids, ids with more than one effect=1
+nest_outbox.inbox rows by consumer {"lab-default":1,"lab-in-tx":1}
+nest_outbox.messages rows for it: 0, nest_outbox.dead_letters rows for it: 0
+## docker start r1203-w7-t172-a
+a answers
+fixed (lab:fixed:<id> set): local.always 01a23c47-1af9-7016-a3dc-11e36f31766a, local.partial-permanent 01a23c47-1b03-711d-ad0c-c69ed9aa1616; not fixed: local.reject 01a23c47-1b81-7250-9e54-02304d3cd1b6
+requeue through b {"instance":"b","id":"01a23c47-1af9-7016-a3dc-11e36f31766a","requeued":1}
+requeue through b {"instance":"b","id":"01a23c47-1b03-711d-ad0c-c69ed9aa1616","requeued":1}
+requeue through b {"instance":"b","id":"01a23c47-1b81-7250-9e54-02304d3cd1b6","requeued":1}
+local.always 01a23c47-1af9-7016-a3dc-11e36f31766a: published (gone from messages, not in dead_letters)
+   calls (consumer@instance#attempt, in order): lab-always@b#1 lab-always@b#2 lab-always@b#3 lab-always@b#4 lab-always@b#5 lab-always@b#1
+   effects: lab-always@b#1
+local.partial-permanent 01a23c47-1b03-711d-ad0c-c69ed9aa1616: published (gone from messages, not in dead_letters)
+   calls (consumer@instance#attempt, in order): lab-pp-permanent@b#1 lab-pp-transient@b#1 lab-pp-permanent@b#2 lab-pp-transient@b#2 lab-pp-permanent@b#1
+   effects: lab-pp-transient@b#2 lab-pp-permanent@b#1
+local.reject 01a23c47-1b81-7250-9e54-02304d3cd1b6: dead-lettered: reason=rejected attempts=1 history entries=2 last_error="NonRetryableMessageError: local.reject: retrying cannot help"
+   history: attempt 1: NonRetryableMessageError: local.reject: retrying cannot help
+   history: attempt 1: NonRetryableMessageError: local.reject: retrying cannot help
+   calls (consumer@instance#attempt, in order): lab-reject@a#1 lab-reject@b#1
+   effects: none
+stats {"instance":"a","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":3,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"retry-scheduled:local.flaky":1,"retry-scheduled:local.nohandler":2,"dead-lettered:local.reject":1,"retry-scheduled:local.mixed":1,"published:local.flaky":1}}
+stats {"instance":"b","relay":{"pending":0,"ready":0,"leased":0,"deadLetters":3,"oldestDueAt":null,"lagMs":0,"inFlight":0},"events":{"published:local.order":22,"published:local.kill":1,"retry-scheduled:local.always":4,"dead-lettered:local.retryif":1,"retry-scheduled:local.partial-permanent":1,"dead-lettered:local.partial-permanent":1,"retry-scheduled:local.flaky":1,"published:local.mixed":1,"retry-scheduled:local.nohandler":2,"dead-lettered:local.nohandler":1,"dead-lettered:local.always":1,"published:local.always":1,"published:local.partial-permanent":1,"dead-lettered:local.reject":1}}

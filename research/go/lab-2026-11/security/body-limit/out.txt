@@ -1,0 +1,22 @@
+### 2026-11-30T18:37:59Z host uptime: 10.75 11.79 12.98
+### cmd: go run .   extra docker args: 
+### go version go1.27.4 linux/arm64; go line: go 1.27.4
+== MaxBytesReader(1 KiB) + json.Decoder
+  client: 200 OK, resp.Close=false, body "decoded 1 keys"
+  handler: err="http: request body too large", *http.MaxBytesError Limit=1024
+  client: 413 Request Entity Too Large, resp.Close=true, body "request body too large"
+== io.LimitReader(1 KiB) instead
+  handler: io.LimitReader gave 1024 bytes, err=<nil>
+  handler: json.Unmarshal of the cut body: err=unexpected end of JSON input
+  client: 200 OK, resp.Close=false, body ""
+== ParseForm with no MaxBytesReader (10 MB cap)
+  handler: ParseForm err=<nil>, len(PostForm["a"][0])=9437184
+  client: 200 OK, resp.Close=false, body ""
+  handler: ParseForm err=http: POST too large, len(PostForm["a"][0])=0
+  client: 200 OK, resp.Close=true, body ""
+== Header limits (default Server: MaxHeaderBytes 1 MB, MaxHeaderValueCount 500)
+  900 KB header : HTTP/1.1 200 OK
+  1.2 MB header : HTTP/1.1 431 Request Header Fields Too Large
+  501 header lines: HTTP/1.1 431 Request Header Fields Too Large
+  499 header lines: HTTP/1.1 200 OK
+### exit status: 0

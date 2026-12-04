@@ -1,0 +1,14 @@
+package tls // import "crypto/tls"
+
+type Config struct {
+    // VerifyConnection, if not nil, is called after normal certificate verification
+    // and after VerifyPeerCertificate by either a TLS client or server. If it returns
+    // a non-nil error, the handshake is aborted and that error results.
+    // 
+    // If normal verification fails then the handshake will abort before considering
+    // this callback. This callback will run for all connections, including
+    // resumptions, regardless of InsecureSkipVerify or ClientAuth settings.
+    VerifyConnection func(ConnectionState) error
+
+    // ... other fields elided ...
+}

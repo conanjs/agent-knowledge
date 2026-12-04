@@ -1,0 +1,13 @@
+package ecdsa // import "crypto/ecdsa"
+
+func SignASN1(r io.Reader, priv *PrivateKey, hash []byte) ([]byte, error)
+    SignASN1 signs a hash (which should be the result of hashing a larger
+    message) using the private key, priv. If the hash is longer than the
+    bit-length of the private key's curve order, the hash will be truncated to
+    that length. It returns the ASN.1 encoded signature.
+
+    The signature is randomized. Since Go 1.26, a secure source of random bytes
+    is always used, and the Reader is ignored unless GODEBUG=cryptocustomrand=1
+    is set. This setting will be removed in a future Go release. Instead,
+    use testing/cryptotest.SetGlobalRandom.
+

@@ -1,0 +1,120 @@
+# Microsoft Windows NT 10.0.26300.0 X64, native, Smart App Control off; pwsh 7.6.9
+start 2026-12-03T03:11:38Z
+== versions
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+sqlx-cli-sqlx 0.9.1
+
+== 1. Online: query! with a misspelled column
+# DATABASE_URL=postgres://lab:labpw@127.0.0.1:55421/lab, SQLX_OFFLINE unset
+$ cargo build -q --features bad-column
+error: error returned from database: column "nmae" does not exist at line 3829
+   --> src\main.rs:310:13
+    |
+310 |     let _ = sqlx::query!("SELECT id, nmae FROM users")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: could not compile `async-http-lab` (bin "async-http-lab") due to 1 previous error
+exit=101
+
+== 2. Online: query_as! into a struct whose email is String (the column is nullable)
+# DATABASE_URL=postgres://lab:labpw@127.0.0.1:55421/lab, SQLX_OFFLINE unset
+$ cargo build -q --features bad-type
+error[E0277]: the trait bound `std::string::String: From<Option<std::string::String>>` is not satisfied
+   --> src\main.rs:326:13
+    |
+326 |     let _ = sqlx::query_as!(UserStrict, "SELECT id, name, email FROM users")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `From<Option<std::string::String>>` is not implemented for `std::string::String`
+    |
+    = help: `std::string::String` implements trait `From<T>`:
+              From<&mut str>
+              From<&std::string::String>
+              From<&str>
+              From<Box<str>>
+              From<Cow<'_, str>>
+              From<PgCiText>
+              From<char>
+              From<url::Url>
+    = note: required for `Option<std::string::String>` to implement `Into<std::string::String>`
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `async-http-lab` (bin "async-http-lab") due to 1 previous error
+exit=101
+
+== 3. Online: the crate as committed
+# DATABASE_URL=postgres://lab:labpw@127.0.0.1:55421/lab, SQLX_OFFLINE unset
+$ cargo build -q
+exit=0
+
+== 4. Write the offline query data
+# DATABASE_URL=postgres://lab:labpw@127.0.0.1:55421/lab, SQLX_OFFLINE unset
+$ cargo sqlx prepare
+    Checking async-http-lab v0.1.0 (<lab>)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.36s
+query data written to .sqlx in the current directory; please check this into version control
+exit=0
+$ Get-ChildItem .sqlx
+query-8395b6562226e1c775d578ebe20e7dc2c26854c89a7f6fc3a63fe8490a7a54b2.json  975 bytes
+
+== 5. Offline: DATABASE_URL unset, SQLX_OFFLINE=true, crate rebuilt from scratch
+# DATABASE_URL unset, SQLX_OFFLINE=true
+$ cargo clean -q -p async-http-lab; cargo build -q
+exit=0
+
+== 6. Offline: a new query! that is not in .sqlx
+# DATABASE_URL unset, SQLX_OFFLINE=true
+$ cargo build -q --features new-query
+error: `SQLX_OFFLINE=true` but there is no cached data for this query, run `cargo sqlx prepare` to update the query cache or unset `SQLX_OFFLINE`
+   --> src\main.rs:334:13
+    |
+334 |     let _ = sqlx::query!("SELECT count(*) AS n FROM users")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: could not compile `async-http-lab` (bin "async-http-lab") due to 1 previous error
+exit=101
+
+== 7. No DATABASE_URL and no SQLX_OFFLINE, .sqlx present
+# DATABASE_URL unset, SQLX_OFFLINE unset
+$ cargo clean -q -p async-http-lab; cargo build -q
+exit=0
+
+== 8. DATABASE_URL set to a port where nothing listens, SQLX_OFFLINE unset
+# DATABASE_URL=postgres://lab:labpw@127.0.0.1:55499/lab, SQLX_OFFLINE unset
+$ cargo clean -q -p async-http-lab; cargo build -q
+error: error communicating with database: No connection could be made because the target machine actively refused it. (os error 10061)
+   --> src\main.rs:263:16
+    |
+263 |     let user = sqlx::query_as!(User, "SELECT id, name, email FROM users WHERE id = $1", id)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query_as` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: could not compile `async-http-lab` (bin "async-http-lab") due to 1 previous error
+exit=101
+
+== 9. The same DATABASE_URL with SQLX_OFFLINE=true
+# DATABASE_URL=postgres://lab:labpw@127.0.0.1:55499/lab, SQLX_OFFLINE=true
+$ cargo clean -q -p async-http-lab; cargo build -q
+exit=0
+
+== 10. CI check: .sqlx up to date
+# DATABASE_URL=postgres://lab:labpw@127.0.0.1:55421/lab, SQLX_OFFLINE unset
+$ cargo sqlx prepare --check
+    Checking async-http-lab v0.1.0 (<lab>)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.24s
+exit=0
+
+== 11. CI check with the new query compiled in
+# DATABASE_URL=postgres://lab:labpw@127.0.0.1:55421/lab, SQLX_OFFLINE unset
+$ cargo sqlx prepare --check -- --features new-query
+    Checking async-http-lab v0.1.0 (<lab>)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.31s
+error: prepare check failed: .sqlx is missing one or more queries; you should re-run sqlx prepare
+exit=1
+
+end 2026-12-03T03:12:40Z

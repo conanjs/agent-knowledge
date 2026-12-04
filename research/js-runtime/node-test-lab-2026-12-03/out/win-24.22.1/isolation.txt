@@ -1,0 +1,77 @@
+node:test lab, case output
+node under test: v24.22.1 win32 x64
+os: Windows_NT 10.0.26300 x64
+run at (UTC): 2026-12-03T01:45
+case: isolation
+
+$ node --test --test-reporter=./lines-reporter.mjs
+exit: 0
+--- stdout
+pass iso-1 bumps a global counter
+pass iso-2 bumps a global counter
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+--- iso.log (pids renamed P1, P2 in order of appearance)
+iso-1 counter=1 pid=P1 workerId=1 NODE_TEST_CONTEXT=child-v8
+iso-2 counter=1 pid=P2 workerId=2 NODE_TEST_CONTEXT=child-v8
+
+$ node --test --test-isolation=process --test-reporter=./lines-reporter.mjs
+exit: 0
+--- stdout
+pass iso-1 bumps a global counter
+pass iso-2 bumps a global counter
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+--- iso.log (pids renamed P1, P2 in order of appearance)
+iso-1 counter=1 pid=P1 workerId=1 NODE_TEST_CONTEXT=child-v8
+iso-2 counter=1 pid=P2 workerId=2 NODE_TEST_CONTEXT=child-v8
+
+$ node --test --test-isolation=none --test-reporter=./lines-reporter.mjs
+exit: 0
+--- stdout
+pass iso-1 bumps a global counter
+pass iso-2 bumps a global counter
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+--- iso.log (pids renamed P1, P2 in order of appearance)
+iso-1 counter=1 pid=P1 workerId=1 NODE_TEST_CONTEXT=undefined
+iso-2 counter=2 pid=P1 workerId=1 NODE_TEST_CONTEXT=undefined
+
+$ node --test --experimental-test-isolation=none --test-reporter=./lines-reporter.mjs
+exit: 0
+--- stdout
+pass iso-1 bumps a global counter
+pass iso-2 bumps a global counter
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+--- iso.log (pids renamed P1, P2 in order of appearance)
+iso-1 counter=1 pid=P1 workerId=1 NODE_TEST_CONTEXT=undefined
+iso-2 counter=2 pid=P1 workerId=1 NODE_TEST_CONTEXT=undefined

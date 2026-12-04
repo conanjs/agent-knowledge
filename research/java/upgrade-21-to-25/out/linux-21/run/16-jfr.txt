@@ -1,0 +1,51 @@
+$ java -XX:StartFlightRecording:filename=ex.jfr -cp classes UpgradeLab exceptions
+[2.028s][info][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[2.028s][info][jfr,startup] 
+[2.028s][info][jfr,startup] Use jcmd 1296 JFR.dump name=1 to copy recording data to file.
+exceptions caught=20
+exit=0
+
+$ jfr summary ex.jfr | grep -E 'jdk.JavaExceptionThrow|jdk.JavaErrorThrow'
+ jdk.JavaErrorThrow                          1           113
+ jdk.JavaExceptionThrow                      0             0
+exit=0
+
+# jdk.FileRead in lib/jfr/default.jfc
+    <event name="jdk.FileRead">
+      <setting name="enabled">true</setting>
+      <setting name="stackTrace">true</setting>
+      <setting name="threshold" control="file-threshold">20 ms</setting>
+    </event>
+# jdk.SocketRead in lib/jfr/default.jfc
+    <event name="jdk.SocketRead">
+      <setting name="enabled">true</setting>
+      <setting name="stackTrace">true</setting>
+      <setting name="threshold" control="socket-threshold">20 ms</setting>
+    </event>
+# jdk.JavaExceptionThrow in lib/jfr/default.jfc
+    <event name="jdk.JavaExceptionThrow">
+      <setting name="enabled" control="enable-exceptions">false</setting>
+      <setting name="stackTrace">true</setting>
+    </event>
+$ java -XX:StartFlightRecording:method-timing=UpgradeLab::work,filename=mt.jfr -cp classes UpgradeLab work
+[0.420s][warning][jfr,start] The .jfc option/setting 'method-timing' doesn't exist.
+[1.798s][info   ][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[1.798s][info   ][jfr,startup] 
+[1.798s][info   ][jfr,startup] Use jcmd 1353 JFR.dump name=1 to copy recording data to file.
+work sum=15491500
+exit=0
+
+$ jfr print --events jdk.MethodTiming mt.jfr | grep -E 'method = |invocations = '
+exit=0
+
+$ java -XX:StartFlightRecording:jdk.CPUTimeSample#enabled=true,filename=cpu.jfr -cp classes UpgradeLab spin
+[0.462s][warning][jfr,start] The .jfc option/setting 'jdk.CPUTimeSample#enabled' doesn't exist.
+[2.049s][info   ][jfr,startup] Started recording 1. No limit specified, using maxsize=250MB as default.
+[2.049s][info   ][jfr,startup] 
+[2.049s][info   ][jfr,startup] Use jcmd 1406 JFR.dump name=1 to copy recording data to file.
+spin done true
+exit=0
+
+$ jfr summary cpu.jfr | grep -E 'jdk.CPUTimeSample'
+exit=0
+

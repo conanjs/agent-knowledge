@@ -1,0 +1,15 @@
+package ecdh // import "crypto/ecdh"
+
+func (k *PrivateKey) ECDH(remote *PublicKey) ([]byte, error)
+    ECDH performs an ECDH exchange and returns the shared secret. The PrivateKey
+    and PublicKey must use the same curve.
+
+    For NIST curves, this performs ECDH as specified in SEC 1, Version 2.0,
+    Section 3.3.1, and returns the x-coordinate encoded according to SEC 1,
+    Version 2.0, Section 2.3.5. The result is never the point at infinity.
+    This is also known as the Shared Secret Computation of the Ephemeral Unified
+    Model scheme specified in NIST SP 800-56A Rev. 3, Section 6.1.2.2.
+
+    For X25519, this performs ECDH as specified in RFC 7748, Section 6.1.
+    If the result is the all-zero value, ECDH returns an error.
+

@@ -1,0 +1,10 @@
+$ go vet . && go run .
+go1.27.4 arm64 keep a 10-byte prefix of each of 100 inputs of 1 MiB
+[]byte: b[:10]                           heap after GC  102409 KiB
+[]byte: bytes.Clone(b[:10])              heap after GC      24 KiB
+[]byte: slices.Clip(b[:10])              heap after GC  102404 KiB
+string: s[:10]                           heap after GC  102402 KiB
+string: strings.Clone(s[:10])            heap after GC       5 KiB
+string: string(b[:10])                   heap after GC       5 KiB
+0 100 id-0000099
+

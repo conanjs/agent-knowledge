@@ -1,0 +1,70 @@
+go: creating new go.mod: module lab
+go: to add module requirements and sums:
+	go mod tidy
+$ cat go.mod
+module lab
+
+go 1.27.4
+$ go version
+go version go1.27.4 linux/arm64
+$ staticcheck -version
+staticcheck 2026.2.2 (0.8.2)
+
+$ go build ./... && go vet ./...
+build and vet: no findings
+
+$ staticcheck ./...   (default checks)
+naming/naming.go:21:7: receiver name should be a reflection of its identity; don't use generic names such as "this" or "self" (ST1006)
+naming/naming.go:24:7: receiver name should be a reflection of its identity; don't use generic names such as "this" or "self" (ST1006)
+naming/naming.go:30:5: error var NotFound should have name of the form ErrFoo (ST1012)
+naming/naming.go:36:28: error strings should not be capitalized (ST1005)
+naming/naming.go:36:28: error strings should not end with punctuation or newlines (ST1005)
+exit status 1
+exit status 1
+
+$ staticcheck -checks inherit,ST1003,ST1016 ./...
+naming/naming.go:10:7: should not use ALL_CAPS in Go names; use CamelCase instead (ST1003)
+naming/naming.go:13:5: var userId should be userID (ST1003)
+naming/naming.go:16:6: type HttpClient should be HTTPClient (ST1003)
+naming/naming.go:17:2: struct field baseUrl should be baseURL (ST1003)
+naming/naming.go:21:7: receiver name should be a reflection of its identity; don't use generic names such as "this" or "self" (ST1006)
+naming/naming.go:21:25: methods on the same type should have the same receiver name (seen 1x "c", 1x "self", 1x "this") (ST1016)
+naming/naming.go:24:7: receiver name should be a reflection of its identity; don't use generic names such as "this" or "self" (ST1006)
+naming/naming.go:24:25: method Url should be URL (ST1003)
+naming/naming.go:27:22: method ServeHttp should be ServeHTTP (ST1003)
+naming/naming.go:30:5: error var NotFound should have name of the form ErrFoo (ST1012)
+naming/naming.go:36:28: error strings should not be capitalized (ST1005)
+naming/naming.go:36:28: error strings should not end with punctuation or newlines (ST1005)
+exit status 1
+exit status 1
+
+$ staticcheck -explain ST1016 | head -3
+Use consistent method receiver names
+
+Available since
+
+$ revive ./...   (no config file: revive defaults)
+go: downloading github.com/mgechev/revive v1.17.1
+go: downloading github.com/revive-lint/dots v1.1.0
+go: downloading github.com/fatih/color v1.19.0
+go: downloading github.com/hashicorp/go-version v1.9.0
+go: downloading github.com/spf13/afero v1.15.0
+go: downloading github.com/BurntSushi/toml v1.6.0
+go: downloading github.com/fatih/structtag v1.2.0
+go: downloading codeberg.org/chavacava/garif v0.2.1
+go: downloading golang.org/x/tools v0.50.0
+go: downloading github.com/mattn/go-colorable v0.1.14
+go: downloading github.com/mattn/go-isatty v0.0.22
+go: downloading golang.org/x/text v0.37.0
+go: downloading golang.org/x/sys v0.48.0
+naming/naming.go:10:7: don't use ALL_CAPS in Go names; use CamelCase
+naming/naming.go:13:5: var userId should be userID
+naming/naming.go:16:6: type HttpClient should be HTTPClient
+naming/naming.go:17:2: struct field baseUrl should be baseURL
+naming/naming.go:24:25: method Url should be URL
+naming/naming.go:27:22: method ServeHttp should be ServeHTTP
+naming/naming.go:30:5: error var NotFound should have name of the form ErrFoo
+naming/naming.go:36:39: error strings should not be capitalized or end with punctuation or a newline
+naming/naming.go:21:1: receiver name should be a reflection of its identity; don't use generic names such as "this" or "self"
+naming/naming.go:24:1: receiver name should be a reflection of its identity; don't use generic names such as "this" or "self"
+exit status 0

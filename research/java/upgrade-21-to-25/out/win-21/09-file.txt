@@ -1,0 +1,18 @@
+$ java -cp classes UpgradeLab file f1
+file new File(""): exists=false isDirectory=false canRead=false lastModified>0=false
+file createNewFile(readonly.txt)=true setReadOnly()=true
+file delete() on the read-only file returned true; exists afterwards=false
+file createNewFile("trailing ") returned true
+file mkdir("trailingdir ") returned true
+file directory now holds: [[trailing], [trailingdir]]
+exit=0
+
+$ java -Djdk.io.File.allowDeleteReadOnlyFiles=true -cp classes UpgradeLab file f2
+file new File(""): exists=false isDirectory=false canRead=false lastModified>0=false
+file createNewFile(readonly.txt)=true setReadOnly()=true
+file delete() on the read-only file returned true; exists afterwards=false
+file createNewFile("trailing ") returned true
+file mkdir("trailingdir ") returned true
+file directory now holds: [[trailing], [trailingdir]]
+exit=0
+

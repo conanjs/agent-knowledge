@@ -1,0 +1,32 @@
+# -XX:+UseSerialGC, allocating; three samples one second apart
+$ jstat -gc 1105
+    S0C         S1C         S0U         S1U          EC           EU           OC           OU          MC         MU       CCSC      CCSU     YGC     YGCT     FGC    FGCT     CGC    CGCT       GCT   
+     2176.0      2176.0       171.7         0.0      17472.0       5821.2      43712.0       1074.1      640.0      434.8     128.0      33.8      2     0.003     0     0.000     -         -     0.003
+exit=0
+
+$ jstat -gc 1105
+    S0C         S1C         S0U         S1U          EC           EU           OC           OU          MC         MU       CCSC      CCSU     YGC     YGCT     FGC    FGCT     CGC    CGCT       GCT   
+     2176.0      2176.0       171.7         0.0      17472.0       5821.2      43712.0       1074.1      640.0      434.8     128.0      33.8      2     0.003     0     0.000     -         -     0.003
+exit=0
+
+$ jstat -gc 1105
+    S0C         S1C         S0U         S1U          EC           EU           OC           OU          MC         MU       CCSC      CCSU     YGC     YGCT     FGC    FGCT     CGC    CGCT       GCT   
+     2176.0      2176.0       171.7         0.0      17472.0       5821.2      43712.0       1074.1      640.0      434.8     128.0      33.8      2     0.003     0     0.000     -         -     0.003
+exit=0
+
+# -XX:+UseG1GC, allocating; three samples one second apart
+$ jstat -gc 1197
+    S0C         S1C         S0U         S1U          EC           EU           OC           OU          MC         MU       CCSC      CCSU     YGC     YGCT     FGC    FGCT     CGC    CGCT       GCT   
+        0.0      1024.0         0.0       320.0      39936.0      11264.0      24576.0       1074.1      640.0      421.1     128.0      33.8      1     0.003     0     0.000     0     0.000     0.003
+exit=0
+
+$ jstat -gc 1197
+    S0C         S1C         S0U         S1U          EC           EU           OC           OU          MC         MU       CCSC      CCSU     YGC     YGCT     FGC    FGCT     CGC    CGCT       GCT   
+        0.0      1024.0         0.0       320.0      39936.0      11264.0      24576.0       1074.1      640.0      421.1     128.0      33.8      1     0.003     0     0.000     0     0.000     0.003
+exit=0
+
+$ jstat -gc 1197
+    S0C         S1C         S0U         S1U          EC           EU           OC           OU          MC         MU       CCSC      CCSU     YGC     YGCT     FGC    FGCT     CGC    CGCT       GCT   
+        0.0      1024.0         0.0       320.0      39936.0      11264.0      24576.0       1074.1      640.0      421.1     128.0      33.8      1     0.003     0     0.000     0     0.000     0.003
+exit=0
+

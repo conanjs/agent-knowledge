@@ -1,0 +1,307 @@
+node:test lab, case output
+node under test: v26.14.0 linux x64
+os: Linux 6.18.58.1-microsoft-standard-WSL2 x64
+run at (UTC): 2026-12-03T02:07
+case: forbidonly
+
+$ node --test --test-forbid-only --test-reporter=./lines-reporter.mjs clean.test.mjs    # no only anywhere
+exit: 0
+--- stdout
+pass no only here
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-forbid-only --test-reporter=./lines-reporter.mjs test-only.test.mjs
+exit: 1
+--- stdout
+stderr> node:internal/test_runner/test:586
+stderr>   throw new ERR_TEST_FAILURE(message, kTestCodeFailure);
+stderr>         ^
+stderr> 
+stderr> Error [ERR_TEST_FAILURE]: The only option is not allowed when forbidOnly is enabled
+stderr>     at file:///<WORK>/forbidonly/test-only.test.mjs:2:6
+stderr>     at TracingChannel.traceSync (node:diagnostics_channel:557:14) {
+stderr>   code: 'ERR_TEST_FAILURE',
+stderr>   failureType: 'testCodeFailure',
+stderr>   cause: 'The only option is not allowed when forbidOnly is enabled'
+stderr> }
+stderr> 
+stderr> Node.js v26.14.0
+FAIL test-only.test.mjs failureType=testCodeFailure error="test failed"
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-forbid-only --test-reporter=./lines-reporter.mjs describe-only.test.mjs
+exit: 1
+--- stdout
+stderr> node:internal/test_runner/test:586
+stderr>   throw new ERR_TEST_FAILURE(message, kTestCodeFailure);
+stderr>         ^
+stderr> 
+stderr> Error [ERR_TEST_FAILURE]: The only option is not allowed when forbidOnly is enabled
+stderr>     at file:///<WORK>/forbidonly/describe-only.test.mjs:2:10 {
+stderr>   code: 'ERR_TEST_FAILURE',
+stderr>   failureType: 'testCodeFailure',
+stderr>   cause: 'The only option is not allowed when forbidOnly is enabled'
+stderr> }
+stderr> 
+stderr> Node.js v26.14.0
+FAIL describe-only.test.mjs failureType=testCodeFailure error="test failed"
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-forbid-only --test-reporter=./lines-reporter.mjs run-only.test.mjs
+exit: 1
+--- stdout
+FAIL calls t.runOnly(true) failureType=testCodeFailure error="runOnly() is not allowed when forbidOnly is enabled"
+# runOnly() is not allowed when forbidOnly is enabled
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-forbid-only --test-reporter=./lines-reporter.mjs todo-only.test.mjs
+exit: 1
+--- stdout
+stderr> node:internal/test_runner/test:586
+stderr>   throw new ERR_TEST_FAILURE(message, kTestCodeFailure);
+stderr>         ^
+stderr> 
+stderr> Error [ERR_TEST_FAILURE]: The only option is not allowed when forbidOnly is enabled
+stderr>     at file:///<WORK>/forbidonly/todo-only.test.mjs:2:6
+stderr>     at TracingChannel.traceSync (node:diagnostics_channel:557:14) {
+stderr>   code: 'ERR_TEST_FAILURE',
+stderr>   failureType: 'testCodeFailure',
+stderr>   cause: 'The only option is not allowed when forbidOnly is enabled'
+stderr> }
+stderr> 
+stderr> Node.js v26.14.0
+FAIL todo-only.test.mjs failureType=testCodeFailure error="test failed"
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-forbid-only --test-reporter=./lines-reporter.mjs skipped-only.test.mjs
+exit: 0
+--- stdout
+pass skipped parent skip=true
+pass plain test
+# tests 2
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-forbid-only --test-only --test-reporter=./lines-reporter.mjs test-only.test.mjs    # with --test-only
+exit: 1
+--- stdout
+stderr> node:internal/test_runner/test:586
+stderr>   throw new ERR_TEST_FAILURE(message, kTestCodeFailure);
+stderr>         ^
+stderr> 
+stderr> Error [ERR_TEST_FAILURE]: The only option is not allowed when forbidOnly is enabled
+stderr>     at file:///<WORK>/forbidonly/test-only.test.mjs:2:6
+stderr>     at TracingChannel.traceSync (node:diagnostics_channel:557:14) {
+stderr>   code: 'ERR_TEST_FAILURE',
+stderr>   failureType: 'testCodeFailure',
+stderr>   cause: 'The only option is not allowed when forbidOnly is enabled'
+stderr> }
+stderr> 
+stderr> Node.js v26.14.0
+FAIL test-only.test.mjs failureType=testCodeFailure error="test failed"
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-forbid-only --test-isolation=none --test-reporter=./lines-reporter.mjs test-only.test.mjs
+exit: 1
+--- stdout
+FAIL test-only.test.mjs failureType=testCodeFailure error="The only option is not allowed when forbidOnly is enabled"
+# The only option is not allowed when forbidOnly is enabled
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-forbid-only --experimental-test-isolation=none --test-reporter=./lines-reporter.mjs test-only.test.mjs
+exit: 1
+--- stdout
+FAIL test-only.test.mjs failureType=testCodeFailure error="The only option is not allowed when forbidOnly is enabled"
+# The only option is not allowed when forbidOnly is enabled
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-forbid-only --test-name-pattern=plain --test-reporter=./lines-reporter.mjs test-only.test.mjs    # the name filter leaves out the only test
+exit: 1
+--- stdout
+stderr> node:internal/test_runner/test:586
+stderr>   throw new ERR_TEST_FAILURE(message, kTestCodeFailure);
+stderr>         ^
+stderr> 
+stderr> Error [ERR_TEST_FAILURE]: The only option is not allowed when forbidOnly is enabled
+stderr>     at file:///<WORK>/forbidonly/test-only.test.mjs:2:6
+stderr>     at TracingChannel.traceSync (node:diagnostics_channel:557:14) {
+stderr>   code: 'ERR_TEST_FAILURE',
+stderr>   failureType: 'testCodeFailure',
+stderr>   cause: 'The only option is not allowed when forbidOnly is enabled'
+stderr> }
+stderr> 
+stderr> Node.js v26.14.0
+FAIL test-only.test.mjs failureType=testCodeFailure error="test failed"
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test-forbid-only --test-reporter=./lines-reporter.mjs test-only.test.mjs    # file run directly, no --test
+exit: 7
+--- stdout
+--- stderr
+node:internal/test_runner/test:586
+  throw new ERR_TEST_FAILURE(message, kTestCodeFailure);
+        ^
+
+Error [ERR_TEST_FAILURE]: The only option is not allowed when forbidOnly is enabled
+    at file:///<WORK>/forbidonly/test-only.test.mjs:2:6
+    at TracingChannel.traceSync (node:diagnostics_channel:557:14) {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: 'The only option is not allowed when forbidOnly is enabled'
+}
+
+Node.js v26.14.0
+
+$ node run-forbid.mjs '{"files":["test-only.test.mjs"]}'
+exit: 0
+--- stdout
+pass test.only
+# 'only' and 'runOnly' require the --test-only command-line option.
+pass plain test
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+process.exitCode after run: unset
+--- stderr
+
+$ node run-forbid.mjs '{"files":["test-only.test.mjs"],"forbidOnly":true}'
+exit: 0
+--- stdout
+stderr> node:internal/test_runner/test:586
+stderr>   throw new ERR_TEST_FAILURE(message, kTestCodeFailure);
+stderr>         ^
+stderr> 
+stderr> Error [ERR_TEST_FAILURE]: The only option is not allowed when forbidOnly is enabled
+stderr>     at file:///<WORK>/forbidonly/test-only.test.mjs:2:6
+stderr>     at TracingChannel.traceSync (node:diagnostics_channel:557:14) {
+stderr>   code: 'ERR_TEST_FAILURE',
+stderr>   failureType: 'testCodeFailure',
+stderr>   cause: 'The only option is not allowed when forbidOnly is enabled'
+stderr> }
+stderr> 
+stderr> Node.js v26.14.0
+FAIL <WORK>/forbidonly/test-only.test.mjs failureType=testCodeFailure error="test failed"
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+process.exitCode after run: unset
+--- stderr
+
+$ node run-forbid.mjs '{"files":["clean.test.mjs"],"forbidOnly":true}'
+exit: 0
+--- stdout
+pass no only here
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+process.exitCode after run: unset
+--- stderr
+
+$ node run-forbid.mjs '{"files":["test-only.test.mjs"],"forbidOnly":true,"isolation":"none"}'
+exit: 1
+--- stdout
+FAIL <WORK>/forbidonly/test-only.test.mjs failureType=testCodeFailure error="The only option is not allowed when forbidOnly is enabled"
+# The only option is not allowed when forbidOnly is enabled
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+process.exitCode after run: 1
+--- stderr

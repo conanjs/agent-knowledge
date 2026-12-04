@@ -1,0 +1,43 @@
+== lab_queue.py
+python 3.15.2 Linux x86_64 gil_enabled=True thread_inherit_context=0 default_start_method=forkserver
+
+-- A. dictConfig creates the listener but does not start it
+queue handler: QueueHandler | listener: QueueListener | queue: queue.Queue
+before start(): handled = 0 | waiting in queue = 2
+after start() and stop(): handled = 2 | waiting in queue = 0
+
+-- B. through the queue: the call returns while emit() is blocked
+  Thread-2 (_monitor)    emit start 'record 1' (record made in MainThread)
+  MainThread             log call 1 returned; emit of record 1 is blocked
+  MainThread             log call 2 returned
+  MainThread             log call 3 returned
+  MainThread             opens the gate
+  Thread-2 (_monitor)    emit end 'record 1'
+  Thread-2 (_monitor)    emit start 'record 2' (record made in MainThread)
+  Thread-2 (_monitor)    emit end 'record 2'
+  Thread-2 (_monitor)    emit start 'record 3' (record made in MainThread)
+  Thread-2 (_monitor)    emit end 'record 3'
+calls 2 and 3 returned while emit of record 1 was blocked: True
+every emit ended after the gate opened: True
+emit threads: ['Thread-2 (_monitor)']
+
+-- C. attached directly: the call waits for emit()
+  MainThread             emit start 'record 1' (record made in MainThread)
+  opener                 opens the gate
+  MainThread             emit end 'record 1'
+  MainThread             log call 1 returned
+
+-- D. a WARNING-level handler behind a listener
+  key absent                   handler level WARNING: received ['an INFO record', 'a WARNING record']
+  respect_handler_level=False  handler level WARNING: received ['an INFO record', 'a WARNING record']
+  respect_handler_level=True   handler level WARNING: received ['a WARNING record']
+  attached directly            handler level WARNING: received ['a WARNING record']
+
+-- E. disable_existing_loggers
+  key absent                      lib.early.disabled=True received ['from a logger created after dictConfig']
+  disable_existing_loggers=False  lib.early.disabled=False received ['from a logger created before dictConfig', 'from a logger created after dictConfig']
+
+-- F. QueueListener as a context manager; start() twice
+  second start(): RuntimeError Listener already started
+  after the with block: handled ['inside with']
+exit code 0

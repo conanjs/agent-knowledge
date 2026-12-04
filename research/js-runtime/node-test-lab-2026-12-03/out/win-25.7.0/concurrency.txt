@@ -1,0 +1,126 @@
+node:test lab, case output
+node under test: v25.7.0 win32 x64
+os: Windows_NT 10.0.26300 x64
+run at (UTC): 2026-12-03T01:47
+case: concurrency
+
+$ node --test --test-reporter=./lines-reporter.mjs subtests.test.mjs
+exit: 1
+--- stdout
+  FAIL A waits for B failureType=testTimeoutFailure error="test timed out after 1000ms"
+  pass B opens the gate
+FAIL test() subtests, concurrency=undefined failureType=subtestsFailed error="1 subtest failed"
+  FAIL A waits for B failureType=testTimeoutFailure error="test timed out after 1000ms"
+  pass B opens the gate
+FAIL test() subtests, concurrency=false failureType=subtestsFailed error="1 subtest failed"
+  pass A waits for B
+  pass B opens the gate
+pass test() subtests, concurrency=true
+  pass A waits for B
+  pass B opens the gate
+pass test() subtests, concurrency=2
+  FAIL A waits for B failureType=testTimeoutFailure error="test timed out after 1000ms"
+  pass B opens the gate
+FAIL describe(), concurrency=undefined [suite] failureType=subtestsFailed error="1 subtest failed"
+  pass A waits for B
+  pass B opens the gate
+pass describe(), concurrency=true [suite]
+# tests 16
+# suites 2
+# pass 11
+# fail 2
+# cancelled 3
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs deadlock.test.mjs
+exit: 1
+--- stdout
+FAIL waits forever, timeout 1000 ms failureType=testTimeoutFailure error="test timed out after 1000ms"
+pass next test in the same file
+# tests 2
+# suites 0
+# pass 1
+# fail 0
+# cancelled 1
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-concurrency=1 --test-reporter=./lines-reporter.mjs
+exit: 1
+--- stdout
+FAIL a-waits sees the marker from b-writes failureType=testCodeFailure error="marker not found: b-writes did not run while a-waits was running"
+pass b-writes creates the marker
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-concurrency=2 --test-reporter=./lines-reporter.mjs
+exit: 0
+--- stdout
+pass a-waits sees the marker from b-writes
+pass b-writes creates the marker
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-reporter=./lines-reporter.mjs
+exit: 0
+--- stdout
+pass a-waits sees the marker from b-writes
+pass b-writes creates the marker
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --test-isolation=none --test-reporter=./lines-reporter.mjs
+exit: 1
+--- stdout
+FAIL a-waits sees the marker from b-writes failureType=testCodeFailure error="marker not found: b-writes did not run while a-waits was running"
+pass b-writes creates the marker
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr
+
+$ node --test --experimental-test-isolation=none --test-reporter=./lines-reporter.mjs
+exit: 1
+--- stdout
+FAIL a-waits sees the marker from b-writes failureType=testCodeFailure error="marker not found: b-writes did not run while a-waits was running"
+pass b-writes creates the marker
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms <ms>
+--- stderr

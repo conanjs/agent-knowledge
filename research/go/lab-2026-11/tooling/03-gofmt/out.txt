@@ -1,0 +1,63 @@
+### part 1: no network
+go version go1.27.4 linux/arm64
+module lab.example/fmtlab
+
+go 1.27.4
+$ go build ./... && go vet ./...
+[exit status 0]
+$ gofmt -l .
+bad.go
+[exit status 0]
+$ test -z "$(gofmt -l .)"
+[exit status 1]
+$ gofmt -d bad.go
+diff bad.go.orig bad.go
+--- bad.go.orig
++++ bad.go
+@@ -1,4 +1,5 @@
+ package main
+ 
+-func  Add(a int,b int)int{
+-return a+b}
++func Add(a int, b int) int {
++	return a + b
++}
+[exit status 1]
+### parse error (directory ../parseerr)
+$ gofmt -l ../parseerr
+../parseerr/x.go:3:14: expected ')', found '{'
+[exit status 2]
+$ test -z "$(gofmt -l ../parseerr)"
+../parseerr/x.go:3:14: expected ')', found '{'
+[exit status 0]
+$ out=$(gofmt -l ../parseerr 2>&1) && test -z "$out"
+[exit status 2]
+### go fmt rewrites in place (on the copy)
+$ go fmt ./...
+bad.go
+[exit status 0]
+$ gofmt -l . ; test -z "$(gofmt -l .)"
+[exit status 0]
+### part 2: goimports v0.53.0 (this run uses the module proxy)
+$ gofmt -l internal
+[exit status 0]
+$ go run golang.org/x/tools/cmd/goimports@v0.53.0 -l .
+bad.go
+internal/greet/greet.go
+[exit status 0]
+$ go run golang.org/x/tools/cmd/goimports@v0.53.0 -d internal/greet/greet.go
+diff -u internal/greet/greet.go.orig internal/greet/greet.go
+--- internal/greet/greet.go.orig	
++++ internal/greet/greet.go	
+@@ -2,8 +2,9 @@
+ 
+ import (
+ 	"fmt"
+-	"lab.example/fmtlab/internal/greet/words"
+ 	"strings"
++
++	"lab.example/fmtlab/internal/greet/words"
+ )
+ 
+ // Hello greets name.
+[exit status 0]

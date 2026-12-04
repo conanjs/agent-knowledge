@@ -1,0 +1,357 @@
+# host: MINGW64_NT-10.0-26300 x86_64; docker 29.9.2 (linux/amd64)
+# image: rust:1.100.0 rust@sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254 linux/amd64
+start 2026-12-03T03:19:43Z
+
+== 0. Build: cargo fetch with network, then cargo build --offline in a container with --network none
+cargo fetch exit=0
+$ docker run --network none -e SQLX_OFFLINE=true ... rust:1.100.0 cargo build --offline --locked
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+cargo build exit=0
+/target/debug/async-http-lab
+$ the same container, a query! that is not in .sqlx (--features new-query)
+error: `SQLX_OFFLINE=true` but there is no cached data for this query, run `cargo sqlx prepare` to update the query cache or unset `SQLX_OFFLINE`
+   --> src/main.rs:334:13
+    |
+334 |     let _ = sqlx::query!("SELECT count(*) AS n FROM users")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: this error originates in the macro `$crate::sqlx_macros::expand_query` which comes from the expansion of the macro `sqlx::query` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: could not compile `async-http-lab` (bin "async-http-lab") due to 1 previous error
+cargo build exit=101
+
+== 1. Request timeout and body limit (tower_http TimeoutLayer, RequestBodyLimitLayer)
+$ REQUEST_TIMEOUT_MS=1000 BODY_LIMIT=1024 async-http-lab   (server 'limits')
+$ curl http://127.0.0.1:3000/slow/200
+slept 200 ms
+[HTTP 200]
+curl exit=0
+$ curl -i http://127.0.0.1:3000/slow/3000
+HTTP/1.1 408 Request Timeout
+content-length: 0
+date: Thu, 03 Dec 2026 03:19:54 GMT
+
+[HTTP 408]
+curl exit=0
+$ curl -X POST --data-binary @/tmp/body-500.bin http://127.0.0.1:3000/upload
+received 500 bytes
+[HTTP 200]
+curl exit=0
+$ curl -i -X POST --data-binary @/tmp/body-2000.bin http://127.0.0.1:3000/upload
+HTTP/1.1 413 Payload Too Large
+content-type: text/plain; charset=utf-8
+content-length: 21
+date: Thu, 03 Dec 2026 03:19:55 GMT
+
+length limit exceeded[HTTP 413]
+curl exit=0
+$ curl -i -X POST -H 'Transfer-Encoding: chunked' --data-binary @/tmp/body-2000.bin http://127.0.0.1:3000/upload
+HTTP/1.1 413 Payload Too Large
+content-type: text/plain; charset=utf-8
+content-length: 56
+date: Thu, 03 Dec 2026 03:19:56 GMT
+
+Failed to buffer the request body: length limit exceeded[HTTP 413]
+curl exit=0
+$ kill -TERM <server pid>
+-- server log (limits)
+[server 01] listening on 127.0.0.1:3000 (workers=default, pool max=5, acquire_timeout=1000 ms, request timeout=1000 ms, body limit=1024 bytes, statement_timeout=0 ms)
+[server 02] GET /slow/200 started
+[server 03] GET /slow/200 finished
+[server 04] GET /slow/3000 started
+[server 05] GET /slow/3000: handler future dropped before it finished
+[server 06] POST /upload received 500 bytes
+[server 07] shutdown signal received (SIGTERM): stop accepting, let in-flight requests finish
+[server 08] axum::serve returned: every connection is closed
+[server 09] pool closed, exiting
+
+== 2. A blocking handler against spawn_blocking, on a runtime with one worker thread
+$ WORKERS=1 async-http-lab   (server 'blocking')
+$ curl http://127.0.0.1:3000/block/2000 &   (background: block)
+$ curl http://127.0.0.1:3000/health
+ok
+[HTTP 200]
+curl exit=0
+-- background request block:
+blocked a worker for 2000 ms
+[HTTP 200]
+curl exit=0
+$ curl http://127.0.0.1:3000/spawn-blocking/2000 &   (background: spawn-blocking)
+$ curl http://127.0.0.1:3000/health
+ok
+[HTTP 200]
+curl exit=0
+-- background request spawn-blocking:
+blocked a blocking-pool thread for 2000 ms
+[HTTP 200]
+curl exit=0
+$ kill -TERM <server pid>
+-- server log (blocking)
+[server 01] listening on 127.0.0.1:3000 (workers=1, pool max=5, acquire_timeout=1000 ms, request timeout=5000 ms, body limit=1024 bytes, statement_timeout=0 ms)
+[server 02] GET /block/2000 started: std::thread::sleep on a runtime worker thread
+[server 03] GET /block/2000 finished
+[server 04] GET /health served
+[server 05] GET /spawn-blocking/2000 started: std::thread::sleep inside spawn_blocking
+[server 06] GET /health served
+[server 07] GET /spawn-blocking/2000 finished
+[server 08] shutdown signal received (SIGTERM): stop accepting, let in-flight requests finish
+[server 09] axum::serve returned: every connection is closed
+[server 10] pool closed, exiting
+
+== 3. Pool exhausted: max_connections=2, acquire_timeout=1 s, three requests that each hold a connection for 3 s
+$ POOL_MAX=2 ACQUIRE_TIMEOUT_MS=1000 REQUEST_TIMEOUT_MS=10000 async-http-lab   (server 'pool')
+$ curl http://127.0.0.1:3000/db/sleep/3 &   (background: db-a)
+$ curl http://127.0.0.1:3000/db/sleep/3 &   (background: db-b)
+$ curl http://127.0.0.1:3000/db/sleep/3 &   (background: db-c)
+-- background request db-a:
+slept 3 s in PostgreSQL
+[HTTP 200]
+curl exit=0
+-- background request db-b:
+pool timed out while waiting for an open connection
+PoolTimedOut
+[HTTP 500]
+curl exit=0
+-- background request db-c:
+slept 3 s in PostgreSQL
+[HTTP 200]
+curl exit=0
+$ curl http://127.0.0.1:3000/db/stats
+pool size=2 idle=2
+[HTTP 200]
+curl exit=0
+$ kill -TERM <server pid>
+-- server log (pool)
+[server 01] listening on 127.0.0.1:3000 (workers=default, pool max=2, acquire_timeout=1000 ms, request timeout=10000 ms, body limit=1024 bytes, statement_timeout=0 ms)
+[server 02] GET /db/sleep/3: started (pool size=1, idle=1)
+[server 03] GET /db/sleep/3: started (pool size=1, idle=1)
+[server 04] GET /db/sleep/3: started (pool size=1, idle=1)
+[server 05] GET /db/sleep/3: error: pool timed out while waiting for an open connection
+[server 06] GET /db/sleep/3: finished
+[server 07] GET /db/sleep/3: finished
+[server 08] shutdown signal received (SIGTERM): stop accepting, let in-flight requests finish
+[server 09] axum::serve returned: every connection is closed
+[server 10] pool closed, exiting
+
+== 4a. Request cancelled by the timeout layer mid-query: max_connections=1, request timeout 2 s, pg_sleep(8)
+$ POOL_MAX=1 ACQUIRE_TIMEOUT_MS=1000 REQUEST_TIMEOUT_MS=2000 async-http-lab   (server 'cancel-timeout')
+$ curl http://127.0.0.1:3000/db/sleep/8
+[HTTP 408]
+curl exit=0
+$ psql -c "SELECT pid, state, wait_event, query FROM pg_stat_activity WHERE application_name = 'async-http-lab'"
+ pid | state  | wait_event |        query        
+-----+--------+------------+---------------------
+ 493 | active | PgSleep    | SELECT pg_sleep($1)
+(1 row)
+
+$ curl http://127.0.0.1:3000/db/stats
+pool size=1 idle=0
+[HTTP 200]
+curl exit=0
+$ curl http://127.0.0.1:3000/db/sleep/0
+pool timed out while waiting for an open connection
+PoolTimedOut
+[HTTP 500]
+curl exit=0
+(waiting 6 s for pg_sleep(8) to end on the server)
+$ psql -c "SELECT pid, state, wait_event, query FROM pg_stat_activity WHERE application_name = 'async-http-lab'"
+ pid | state | wait_event |        query        
+-----+-------+------------+---------------------
+ 493 | idle  | ClientRead | SELECT pg_sleep($1)
+(1 row)
+
+$ curl http://127.0.0.1:3000/db/stats
+pool size=1 idle=1
+[HTTP 200]
+curl exit=0
+$ curl http://127.0.0.1:3000/db/sleep/0
+slept 0 s in PostgreSQL
+[HTTP 200]
+curl exit=0
+$ kill -TERM <server pid>
+-- server log (cancel-timeout)
+[server 01] listening on 127.0.0.1:3000 (workers=default, pool max=1, acquire_timeout=1000 ms, request timeout=2000 ms, body limit=1024 bytes, statement_timeout=0 ms)
+[server 02] GET /db/sleep/8: started (pool size=1, idle=1)
+[server 03] GET /db/sleep/8: handler future dropped before it finished
+[server 04] GET /db/sleep/0: started (pool size=1, idle=0)
+[server 05] GET /db/sleep/0: error: pool timed out while waiting for an open connection
+[server 06] GET /db/sleep/0: started (pool size=1, idle=1)
+[server 07] GET /db/sleep/0: finished
+[server 08] shutdown signal received (SIGTERM): stop accepting, let in-flight requests finish
+[server 09] axum::serve returned: every connection is closed
+[server 10] pool closed, exiting
+
+== 4b. Client disconnects mid-query (curl --max-time 1), pg_sleep(6)
+$ POOL_MAX=1 ACQUIRE_TIMEOUT_MS=1000 REQUEST_TIMEOUT_MS=10000 async-http-lab   (server 'cancel-disconnect')
+$ curl --max-time 1 http://127.0.0.1:3000/db/sleep/6
+curl: (28) Operation timed out after 1001 milliseconds with 0 bytes received
+[HTTP 000]
+curl exit=28
+$ psql -c "SELECT pid, state, wait_event, query FROM pg_stat_activity WHERE application_name = 'async-http-lab'"
+ pid | state  | wait_event |        query        
+-----+--------+------------+---------------------
+ 509 | active | PgSleep    | SELECT pg_sleep($1)
+(1 row)
+
+$ curl http://127.0.0.1:3000/db/stats
+pool size=1 idle=0
+[HTTP 200]
+curl exit=0
+(waiting 6 s for pg_sleep(6) to end on the server)
+$ psql -c "SELECT pid, state, wait_event, query FROM pg_stat_activity WHERE application_name = 'async-http-lab'"
+ pid | state | wait_event |        query        
+-----+-------+------------+---------------------
+ 509 | idle  | ClientRead | SELECT pg_sleep($1)
+(1 row)
+
+$ curl http://127.0.0.1:3000/db/stats
+pool size=1 idle=1
+[HTTP 200]
+curl exit=0
+$ kill -TERM <server pid>
+-- server log (cancel-disconnect)
+[server 01] listening on 127.0.0.1:3000 (workers=default, pool max=1, acquire_timeout=1000 ms, request timeout=10000 ms, body limit=1024 bytes, statement_timeout=0 ms)
+[server 02] GET /db/sleep/6: started (pool size=1, idle=1)
+[server 03] GET /db/sleep/6: handler future dropped before it finished
+[server 04] shutdown signal received (SIGTERM): stop accepting, let in-flight requests finish
+[server 05] axum::serve returned: every connection is closed
+[server 06] pool closed, exiting
+
+== 4c. The fix: statement_timeout 1.5 s sent as a connection startup parameter, request timeout 5 s, pg_sleep(8)
+$ POOL_MAX=1 ACQUIRE_TIMEOUT_MS=1000 REQUEST_TIMEOUT_MS=5000 STATEMENT_TIMEOUT_MS=1500 async-http-lab   (server 'statement-timeout')
+$ curl http://127.0.0.1:3000/db/sleep/8
+error returned from database: canceling statement due to statement timeout at line 3443
+Database(PgDatabaseError { severity: Error, code: "57014", message: "canceling statement due to statement timeout", detail: None, hint: None, position: None, where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("postgres.c"), line: Some(3443), routine: Some("ProcessInterrupts") })
+[HTTP 500]
+curl exit=0
+$ psql -c "SELECT pid, state, wait_event, query FROM pg_stat_activity WHERE application_name = 'async-http-lab'"
+ pid | state | wait_event |        query        
+-----+-------+------------+---------------------
+ 524 | idle  | ClientRead | SELECT pg_sleep($1)
+(1 row)
+
+$ curl http://127.0.0.1:3000/db/stats
+pool size=1 idle=1
+[HTTP 200]
+curl exit=0
+$ curl http://127.0.0.1:3000/db/sleep/0
+slept 0 s in PostgreSQL
+[HTTP 200]
+curl exit=0
+$ kill -TERM <server pid>
+-- server log (statement-timeout)
+[server 01] listening on 127.0.0.1:3000 (workers=default, pool max=1, acquire_timeout=1000 ms, request timeout=5000 ms, body limit=1024 bytes, statement_timeout=1500 ms)
+[server 02] GET /db/sleep/8: started (pool size=1, idle=1)
+[server 03] GET /db/sleep/8: error: error returned from database: canceling statement due to statement timeout at line 3443
+[server 04] GET /db/sleep/0: started (pool size=1, idle=1)
+[server 05] GET /db/sleep/0: finished
+[server 06] shutdown signal received (SIGTERM): stop accepting, let in-flight requests finish
+[server 07] axum::serve returned: every connection is closed
+[server 08] pool closed, exiting
+
+== 5. Graceful shutdown: SIGTERM while GET /slow/3000 is in flight, then a new request
+$ async-http-lab   (server 'graceful')
+$ curl http://127.0.0.1:3000/slow/3000 &   (background: in-flight)
+$ kill -TERM <server pid>
+$ curl http://127.0.0.1:3000/health
+curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Could not connect to server
+[HTTP 000]
+curl exit=7
+-- background request in-flight:
+slept 3000 ms
+[HTTP 200]
+curl exit=0
+-- server log (graceful)
+[server 01] listening on 127.0.0.1:3000 (workers=default, pool max=5, acquire_timeout=1000 ms, request timeout=5000 ms, body limit=1024 bytes, statement_timeout=0 ms)
+[server 02] GET /slow/3000 started
+[server 03] shutdown signal received (SIGTERM): stop accepting, let in-flight requests finish
+[server 04] GET /slow/3000 finished
+[server 05] axum::serve returned: every connection is closed
+[server 06] pool closed, exiting
+
+== 5c. Graceful shutdown with a request longer than the request timeout (2 s): GET /slow/6000
+$ REQUEST_TIMEOUT_MS=2000 async-http-lab   (server 'graceful-timeout')
+$ curl http://127.0.0.1:3000/slow/6000 &   (background: in-flight-3)
+$ kill -TERM <server pid>
+-- server log (graceful-timeout)
+[server 01] listening on 127.0.0.1:3000 (workers=default, pool max=5, acquire_timeout=1000 ms, request timeout=2000 ms, body limit=1024 bytes, statement_timeout=0 ms)
+[server 02] GET /slow/6000 started
+[server 03] shutdown signal received (SIGTERM): stop accepting, let in-flight requests finish
+[server 04] GET /slow/6000: handler future dropped before it finished
+[server 05] axum::serve returned: every connection is closed
+[server 06] pool closed, exiting
+-- background request in-flight-3:
+[HTTP 408]
+curl exit=0
+
+== 6. Compile-time checked query against runtime queries
+$ async-http-lab   (server 'queries')
+$ curl http://127.0.0.1:3000/users/1
+Some(User { id: 1, name: "user-one", email: Some("one@example.com") })
+[HTTP 200]
+curl exit=0
+$ curl http://127.0.0.1:3000/users/2
+Some(User { id: 2, name: "user-two", email: None })
+[HTTP 200]
+curl exit=0
+$ curl http://127.0.0.1:3000/users/99
+None
+[HTTP 200]
+curl exit=0
+$ curl http://127.0.0.1:3000/runtime/users/2
+Some((2, "user-two", None))
+[HTTP 200]
+curl exit=0
+$ curl http://127.0.0.1:3000/runtime/bad-column
+error returned from database: column "nmae" does not exist at line 3829
+Database(PgDatabaseError { severity: Error, code: "42703", message: "column \"nmae\" does not exist", detail: None, hint: Some("Perhaps you meant to reference the column \"users.name\"."), position: Some(Original(12)), where: None, schema: None, table: None, column: None, data_type: None, constraint: None, file: Some("parse_relation.c"), line: Some(3829), routine: Some("errorMissingColumn") })
+[HTTP 500]
+curl exit=0
+$ curl http://127.0.0.1:3000/runtime/bad-type/1
+Some((1, "user-one", "one@example.com"))
+[HTTP 200]
+curl exit=0
+$ curl http://127.0.0.1:3000/runtime/bad-type/2
+error occurred while decoding column 2: unexpected null; try decoding as an `Option`
+ColumnDecode { index: "2", source: UnexpectedNullError }
+[HTTP 500]
+curl exit=0
+$ kill -TERM <server pid>
+-- server log (queries)
+[server 01] listening on 127.0.0.1:3000 (workers=default, pool max=5, acquire_timeout=1000 ms, request timeout=5000 ms, body limit=1024 bytes, statement_timeout=0 ms)
+[server 02] GET /runtime/bad-column: error: error returned from database: column "nmae" does not exist at line 3829
+[server 03] GET /runtime/bad-type: error: error occurred while decoding column 2: unexpected null; try decoding as an `Option`
+[server 04] shutdown signal received (SIGTERM): stop accepting, let in-flight requests finish
+[server 05] axum::serve returned: every connection is closed
+[server 06] pool closed, exiting
+
+== 7. docker stop: the server is PID 1 of its container, with a SIGTERM handler
+$ curl http://r1203-b2-t121-svc:3000/slow/3000 &   (background: in-flight-svc)
+$ docker stop -t 10 r1203-b2-t121-svc
+exit code: 0
+-- background request in-flight-svc:
+slept 3000 ms
+[HTTP 200]
+curl exit=0
+-- docker logs r1203-b2-t121-svc
+[server 01] listening on 0.0.0.0:3000 (workers=default, pool max=5, acquire_timeout=1000 ms, request timeout=5000 ms, body limit=1024 bytes, statement_timeout=0 ms)
+[server 02] GET /slow/3000 started
+[server 03] shutdown signal received (SIGTERM): stop accepting, let in-flight requests finish
+[server 04] GET /slow/3000 finished
+[server 05] axum::serve returned: every connection is closed
+[server 06] pool closed, exiting
+
+== 8. docker stop: the same, with only a Ctrl+C (SIGINT) handler (ONLY_CTRL_C=1), grace period 3 s
+$ curl http://r1203-b2-t121-svc:3000/slow/6000 &   (background: in-flight-svc2)
+$ docker stop -t 3 r1203-b2-t121-svc
+exit code: 137
+-- background request in-flight-svc2:
+curl: (52) Empty reply from server
+[HTTP 000]
+curl exit=52
+-- docker logs r1203-b2-t121-svc
+[server 01] listening on 0.0.0.0:3000 (workers=default, pool max=5, acquire_timeout=1000 ms, request timeout=5000 ms, body limit=1024 bytes, statement_timeout=0 ms)
+[server 02] GET /slow/6000 started
+
+end 2026-12-03T03:21:38Z

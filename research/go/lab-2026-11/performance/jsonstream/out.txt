@@ -1,0 +1,11 @@
+$ go vet . && go build -o app . && ./app gen && for m in readall-unmarshal decoder-whole decoder-stream v2-stream; do ./app $m; done && for m in readall-unmarshal decoder-whole decoder-stream v2-stream; do ./app $m; done; rm -f app data.json
+generated data.json: 200000 items, 18780001 bytes
+readall-unmarshal  sum(qty)=599994  peak RSS 71472 kB  allocated   92 MiB  GC cycles 6
+decoder-whole      sum(qty)=599994  peak RSS 95432 kB  allocated  120 MiB  GC cycles 6
+decoder-stream     sum(qty)=599994  peak RSS 8544 kB  allocated   12 MiB  GC cycles 3
+v2-stream          sum(qty)=599994  peak RSS 8244 kB  allocated   12 MiB  GC cycles 3
+readall-unmarshal  sum(qty)=599994  peak RSS 72920 kB  allocated   92 MiB  GC cycles 6
+decoder-whole      sum(qty)=599994  peak RSS 94852 kB  allocated  120 MiB  GC cycles 6
+decoder-stream     sum(qty)=599994  peak RSS 8504 kB  allocated   12 MiB  GC cycles 3
+v2-stream          sum(qty)=599994  peak RSS 8400 kB  allocated   12 MiB  GC cycles 3
+

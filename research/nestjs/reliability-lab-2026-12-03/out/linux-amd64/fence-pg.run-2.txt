@@ -1,0 +1,120 @@
+# Windows 11 x64 host, Docker linux/amd64; node:24.22.1-bookworm-slim (sha256 be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c), postgres:18.3 (sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db), redis:8.12.0 (sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed); 2026-12-03T14:15:30Z
+# FEATURE=fence STORE=pg; two app instances app-a and app-b: node dist/main.js; versions: @nestjs/core 12.6.3, @nestjs/locks 0.0.6, @nestjs/idempotency 0.0.4, @nestjs/outbox 0.1.4, @nestjs/schedule 12.0.4, @nestjs/typeorm 12.0.3, typeorm 1.1.3, pg 8.23.1, ioredis 5.11.1
+## driver: node dist/driver.js wait-up fence
+both instances answer
+exit=0
+## driver: node dist/driver.js fence-arm unfenced
+HOLDER=a
+mode=unfenced: warehouse count 12; the scenario's first run, on a, read 12 under fencing token 31 and holds it before writing; the count then changes to 9
+stats of a before the pause {"instance":"a","skips":{},"events":{}}
+stats of b before the pause {"instance":"b","skips":{"ownership-unavailable":10},"events":{}}
+## docker pause r1203-w7-t172-a (freezes the process: no renewals, no writes)
+## driver: node dist/driver.js fence-takeover a b
+b took the job over; its first write: {"instance":"b","fencing_token":"39","read":9,"outcome":"written","affected":1,"in_stock_after":9,"token_after":"39"}
+stats of b {"instance":"b","skips":{"ownership-unavailable":13},"events":{}}
+exit=0
+## docker unpause r1203-w7-t172-a
+## driver: node dist/driver.js fence-check unfenced a b
+mode=unfenced: lab_writes in order (15 rows)
+   #1 b token=39 read=9 written affected=1 -> in_stock=9 token=39 signal_aborted=false
+   #2 b token=41 read=9 written affected=1 -> in_stock=9 token=41 signal_aborted=false
+   #3 b token=43 read=9 written affected=1 -> in_stock=9 token=43 signal_aborted=false
+   #4 b token=45 read=9 written affected=1 -> in_stock=9 token=45 signal_aborted=false
+   #5 b token=47 read=9 written affected=1 -> in_stock=9 token=47 signal_aborted=false
+   #6 b token=51 read=9 written affected=1 -> in_stock=9 token=51 signal_aborted=false
+   #7 b token=53 read=9 written affected=1 -> in_stock=9 token=53 signal_aborted=false
+   #8 b token=57 read=9 written affected=1 -> in_stock=9 token=57 signal_aborted=false
+   #9 b token=60 read=9 written affected=1 -> in_stock=9 token=60 signal_aborted=false
+   #10 b token=63 read=9 written affected=1 -> in_stock=9 token=63 signal_aborted=false
+   #11 b token=65 read=9 written affected=1 -> in_stock=9 token=65 signal_aborted=false
+   #12 b token=68 read=9 written affected=1 -> in_stock=9 token=68 signal_aborted=false
+   #13 a token=31 HELD read=12 written affected=1 -> in_stock=12 token=31 signal_aborted=true (LockLostError (detectedBy deadline): Lost the lock "lab:stock" (fencing token 31): no renewal reached the store before it expired)
+   #14 b token=72 read=9 written affected=1 -> in_stock=9 token=72 signal_aborted=false
+   #15 b token=75 read=9 written affected=1 -> in_stock=9 token=75 signal_aborted=false
+summary: held run on a, token 31, read 12: written, affected 1 row(s), in_stock after it 12; its signal aborted before the write: true
+         b wrote 12 time(s) before it, with tokens 39, 41, 43, 45, 47, 51, 53, 57, 60, 63, 65, 68, all greater than 31: true; rows by a other than the held run: 0
+lab_stock at the end {"in_stock":9,"fencing_token":"75","writer":"b"}
+stats of a {"instance":"a","skips":{"ownership-unavailable":11},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+stats of b {"instance":"b","skips":{"ownership-unavailable":13},"events":{}}
+exit=0
+## driver: node dist/driver.js fence-arm fenced
+HOLDER=b
+mode=fenced: warehouse count 12; the scenario's first run, on b, read 12 under fencing token 108 and holds it before writing; the count then changes to 9
+stats of a before the pause {"instance":"a","skips":{"ownership-unavailable":21},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+stats of b before the pause {"instance":"b","skips":{"ownership-unavailable":13},"events":{}}
+## docker pause r1203-w7-t172-b (freezes the process: no renewals, no writes)
+## driver: node dist/driver.js fence-takeover b a
+a took the job over; its first write: {"instance":"a","fencing_token":"115","read":9,"outcome":"written","affected":1,"in_stock_after":9,"token_after":"115"}
+stats of a {"instance":"a","skips":{"ownership-unavailable":24},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+exit=0
+## docker unpause r1203-w7-t172-b
+## driver: node dist/driver.js fence-check fenced b a
+mode=fenced: lab_writes in order (15 rows)
+   #16 a token=115 read=9 written affected=1 -> in_stock=9 token=115 signal_aborted=false
+   #17 a token=117 read=9 written affected=1 -> in_stock=9 token=117 signal_aborted=false
+   #18 a token=119 read=9 written affected=1 -> in_stock=9 token=119 signal_aborted=false
+   #19 a token=121 read=9 written affected=1 -> in_stock=9 token=121 signal_aborted=false
+   #20 a token=123 read=9 written affected=1 -> in_stock=9 token=123 signal_aborted=false
+   #21 a token=125 read=9 written affected=1 -> in_stock=9 token=125 signal_aborted=false
+   #22 a token=129 read=9 written affected=1 -> in_stock=9 token=129 signal_aborted=false
+   #23 a token=132 read=9 written affected=1 -> in_stock=9 token=132 signal_aborted=false
+   #24 a token=135 read=9 written affected=1 -> in_stock=9 token=135 signal_aborted=false
+   #25 a token=137 read=9 written affected=1 -> in_stock=9 token=137 signal_aborted=false
+   #26 a token=140 read=9 written affected=1 -> in_stock=9 token=140 signal_aborted=false
+   #27 a token=143 read=9 written affected=1 -> in_stock=9 token=143 signal_aborted=false
+   #28 b token=108 HELD read=12 refused affected=0 -> in_stock=9 token=143 signal_aborted=true (LockLostError (detectedBy deadline): Lost the lock "lab:stock" (fencing token 108): no renewal reached the store before it expired)
+   #29 a token=146 read=9 written affected=1 -> in_stock=9 token=146 signal_aborted=false
+   #30 a token=150 read=9 written affected=1 -> in_stock=9 token=150 signal_aborted=false
+summary: held run on b, token 108, read 12: refused, affected 0 row(s), in_stock after it 9; its signal aborted before the write: true
+         a wrote 12 time(s) before it, with tokens 115, 117, 119, 121, 123, 125, 129, 132, 135, 137, 140, 143, all greater than 108: true; rows by b other than the held run: 0
+lab_stock at the end {"in_stock":9,"fencing_token":"150","writer":"a"}
+stats of a {"instance":"a","skips":{"ownership-unavailable":24},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+stats of b {"instance":"b","skips":{"ownership-unavailable":24},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+exit=0
+## driver: node dist/driver.js fence-arm signal
+HOLDER=a
+mode=signal: warehouse count 12; the scenario's first run, on a, read 12 under fencing token 186 and holds it before writing; the count then changes to 9
+stats of a before the pause {"instance":"a","skips":{"ownership-unavailable":24},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+stats of b before the pause {"instance":"b","skips":{"ownership-unavailable":34},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+## docker pause r1203-w7-t172-a (freezes the process: no renewals, no writes)
+## driver: node dist/driver.js fence-takeover a b
+b took the job over; its first write: {"instance":"b","fencing_token":"193","read":9,"outcome":"written","affected":1,"in_stock_after":9,"token_after":"193"}
+stats of b {"instance":"b","skips":{"ownership-unavailable":37},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+exit=0
+## docker unpause r1203-w7-t172-a
+## driver: node dist/driver.js fence-check signal a b
+mode=signal: lab_writes in order (15 rows)
+   #31 b token=193 read=9 written affected=1 -> in_stock=9 token=193 signal_aborted=false
+   #32 b token=195 read=9 written affected=1 -> in_stock=9 token=195 signal_aborted=false
+   #33 b token=197 read=9 written affected=1 -> in_stock=9 token=197 signal_aborted=false
+   #34 b token=199 read=9 written affected=1 -> in_stock=9 token=199 signal_aborted=false
+   #35 b token=201 read=9 written affected=1 -> in_stock=9 token=201 signal_aborted=false
+   #36 b token=203 read=9 written affected=1 -> in_stock=9 token=203 signal_aborted=false
+   #37 b token=206 read=9 written affected=1 -> in_stock=9 token=206 signal_aborted=false
+   #38 b token=210 read=9 written affected=1 -> in_stock=9 token=210 signal_aborted=false
+   #39 b token=212 read=9 written affected=1 -> in_stock=9 token=212 signal_aborted=false
+   #40 b token=215 read=9 written affected=1 -> in_stock=9 token=215 signal_aborted=false
+   #41 b token=219 read=9 written affected=1 -> in_stock=9 token=219 signal_aborted=false
+   #42 a token=186 HELD read=12 stopped by signal.throwIfAborted() signal_aborted=true (LockLostError (detectedBy deadline): Lost the lock "lab:stock" (fencing token 186): no renewal reached the store before it expired)
+   #43 b token=221 read=9 written affected=1 -> in_stock=9 token=221 signal_aborted=false
+   #44 b token=224 read=9 written affected=1 -> in_stock=9 token=224 signal_aborted=false
+   #45 b token=228 read=9 written affected=1 -> in_stock=9 token=228 signal_aborted=false
+summary: held run on a, token 186, read 12: stopped by signal.throwIfAborted(); its signal aborted before the write: true
+         b wrote 11 time(s) before it, with tokens 193, 195, 197, 199, 201, 203, 206, 210, 212, 215, 219, all greater than 186: true; rows by a other than the held run: 0
+lab_stock at the end {"in_stock":9,"fencing_token":"228","writer":"b"}
+stats of a {"instance":"a","skips":{"ownership-unavailable":35},"events":{"lock-lost:lab:stock:deadline":2,"lock-lost:lab:stock:owner:deadline":2}}
+stats of b {"instance":"b","skips":{"ownership-unavailable":37},"events":{"lock-lost:lab:stock:deadline":1,"lock-lost:lab:stock:owner:deadline":1}}
+exit=0
+## fence-pg.run-2-a.log, lines matching /Lost the lock|ERROR|runs on this instance/
+[Nest] 1  - 12/03/2026, 2:15:51 PM     LOG [Locks] StockJob.reconcile runs on this instance (lease "lab:stock:owner", fencing token 1)
+[Nest] 1  - 12/03/2026, 2:16:09 PM    WARN [Locks] Lost the lock "lab:stock" (fencing token 31): no renewal reached the store before it expired. Stop writing on its behalf, and fence what it guards with its token.
+[Nest] 1  - 12/03/2026, 2:16:09 PM    WARN [Locks] Lost the lock "lab:stock:owner" (fencing token 1): no renewal reached the store before it expired. Stop writing on its behalf, and fence what it guards with its token.
+[Nest] 1  - 12/03/2026, 2:16:33 PM     LOG [Locks] StockJob.reconcile runs on this instance (lease "lab:stock:owner", fencing token 113)
+[Nest] 1  - 12/03/2026, 2:17:07 PM    WARN [Locks] Lost the lock "lab:stock" (fencing token 186): no renewal reached the store before it expired. Stop writing on its behalf, and fence what it guards with its token.
+[Nest] 1  - 12/03/2026, 2:17:07 PM    WARN [Locks] Lost the lock "lab:stock:owner" (fencing token 113): no renewal reached the store before it expired. Stop writing on its behalf, and fence what it guards with its token.
+[Nest] 1  - 12/03/2026, 2:17:13 PM   ERROR [Scheduler] LockLostError: Lost the lock "lab:stock" (fencing token 186): no renewal reached the store before it expired
+## fence-pg.run-2-b.log, lines matching /Lost the lock|ERROR|runs on this instance/
+[Nest] 1  - 12/03/2026, 2:16:05 PM     LOG [Locks] StockJob.reconcile runs on this instance (lease "lab:stock:owner", fencing token 37)
+[Nest] 1  - 12/03/2026, 2:16:38 PM    WARN [Locks] Lost the lock "lab:stock" (fencing token 108): no renewal reached the store before it expired. Stop writing on its behalf, and fence what it guards with its token.
+[Nest] 1  - 12/03/2026, 2:16:38 PM    WARN [Locks] Lost the lock "lab:stock:owner" (fencing token 37): no renewal reached the store before it expired. Stop writing on its behalf, and fence what it guards with its token.
+[Nest] 1  - 12/03/2026, 2:17:02 PM     LOG [Locks] StockJob.reconcile runs on this instance (lease "lab:stock:owner", fencing token 191)

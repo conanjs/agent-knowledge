@@ -3,50 +3,50 @@ schema: deep-dive/v1
 topic: postgresql
 status: verified
 applies-to: ["PostgreSQL 18 manual", "Lab: PostgreSQL 18.3 and 19.0"]
-last-updated: 2026-12-01
+last-updated: 2026-12-03
 last-verified: 2026-12-01
 synthesized-into:
-  - { path: postgresql/field-map.md, on: 2026-12-01 }
+  - { path: postgresql/field-map.md, on: 2026-12-03 }
 tags: [pagination, keyset, offset, cursor, snapshot, btree]
 ---
 
-# Phân trang: đi tới một vị trí hay đi tiếp sau một dòng
+# Pagination: jump to a position, or continue after a row
 
 ## Summary
-**TL;DR:** `OFFSET` đếm từ đầu kết quả; phân trang theo khóa (*keyset*) bắt đầu sau bộ giá trị của dòng cuối đã trả. Cả hai cần thứ tự duy nhất. Khóa tiếp trang xác định **ranh giới**, không đóng băng **tập dữ liệu**. ✅[^limit][^row][^iso]
+**TL;DR:** `OFFSET` counts from the start of the result; key-based pagination (*keyset*) starts after the values of the last row returned. Both need a unique order. The continuation key fixes a **boundary**; it does not freeze the **data set**. ✅[^limit][^row][^iso]
 
-**Use this when:** thiết kế danh sách tải thêm, nút lùi, trang có số hoặc xuất báo cáo trong khi dữ liệu vẫn thay đổi.
+**Use this when:** designing a load-more list, a back button, numbered pages, or a report export while the data keeps changing.
 
-**Depth:** hợp đồng thứ tự, chỉ mục, truy vấn hai chiều, hợp đồng với máy khách, thay đổi đồng thời và số dòng thực đọc.
+**Depth:** the ordering contract, indexes, queries in both directions, the contract with the client, concurrent changes and the number of rows actually read.
 
-## Chọn theo điều người đọc cần
+## Choose by what the reader needs
 
-| Yêu cầu | Cách phù hợp | Đổi lại |
+| Need | Approach that fits | Trade-off |
 |---|---|---|
-| Nhảy thẳng đến trang 7 của danh mục ngắn | `ORDER BY ... LIMIT $1 OFFSET $2` | Đơn giản; vị trí có thể dịch giữa hai lần đọc, chi phí tăng với phần bỏ qua. ✅[^limit][^iso] |
-| Cuộn tiếp qua lịch sử dài | Keyset trên khóa sắp xếp ít thay đổi, cộng cột phân xử duy nhất | Cần ranh giới từ trang trước. Không biết sẵn khóa bắt đầu trang 7. ✅[^row][^idx] |
-| Xuất đúng ảnh dữ liệu tại một thời điểm | Transaction `REPEATABLE READ READ ONLY` đủ ngắn, hoặc tạo bản xuất riêng | Giữ kết nối và ảnh đọc lâu có thể cản dọn bản ghi cũ; bản xuất tốn dung lượng. ✅[^iso][^vac] |
-| Muốn giữ vị trí đọc phía máy chủ | `DECLARE ... CURSOR` rồi `FETCH` trên cùng session | Cursor SQL không phải token HTTP. Không `WITH HOLD` thì kết thúc theo transaction; `WITH HOLD` còn sau commit thành công nhưng vẫn thuộc session, và khi transaction tạo nó commit, PostgreSQL chép các dòng mà cursor đại diện vào tệp tạm hoặc bộ nhớ: tốn kém nếu chỉ để giữ vị trí trên một tập lớn. ✅[^declare] |
+| Jump straight to page 7 of a short catalog | `ORDER BY ... LIMIT $1 OFFSET $2` | Simple; positions can shift between two reads, and the cost grows with the part skipped. ✅[^limit][^iso] |
+| Keep scrolling through a long history | Keyset on a sort key that rarely changes, plus a unique tie-breaker column | Needs the boundary from the previous page. The key where page 7 starts is not known in advance. ✅[^row][^idx] |
+| Export the data exactly as it was at one moment | A short enough `REPEATABLE READ READ ONLY` transaction, or a separate export | Holding the connection and the snapshot for a long time can hold back the cleanup of old row versions; an export costs storage. ✅[^iso][^vac] |
+| Keep the read position on the server | `DECLARE ... CURSOR`, then `FETCH` in the same session | An SQL cursor is not an HTTP token. Without `WITH HOLD` it ends with the transaction; `WITH HOLD` survives a successful commit but still belongs to the session, and when the transaction that created it commits, PostgreSQL copies the rows the cursor represents into a temporary file or memory: expensive if all you want is to keep a position in a large set. ✅[^declare] |
 
-## Thiết kế thứ tự trước khi thiết kế token
+## Design the order before the token
 
-Ví dụ bảng `feed`: mỗi dòng có `tenant_id` (nhóm được phép xem), `created_at timestamptz NOT NULL` (thời điểm), `id bigint PRIMARY KEY` (phân xử khi trùng thời điểm). Hình dung tra danh bạ theo *họ, rồi tên*: chỉ ghi nhớ họ sẽ bỏ sót người cùng họ. Ở đây `id` là phần thứ hai của mục đánh dấu. Mặc định `ASC NULLS LAST`; `DESC` mặc định `NULLS FIRST`. Thứ tự vật lý của bảng hoặc của các dòng bằng nhau không phải hợp đồng giao cho máy khách. ✅[^sort][^limit][^idx]
+Example table `feed`: each row has `tenant_id` (the group allowed to see it), `created_at timestamptz NOT NULL` (the instant) and `id bigint PRIMARY KEY` (the tie-breaker when instants are equal). Think of a phone book sorted by *surname, then first name*: if you remember only the surname, you skip the other people with that surname. Here `id` is the second part of the bookmark. The default is `ASC NULLS LAST`; `DESC` defaults to `NULLS FIRST`. The physical order of the table, or the order of equal rows, is not a contract you can give the client. ✅[^sort][^limit][^idx]
 
 ```sql
 CREATE INDEX feed_page ON feed (tenant_id, created_at DESC, id DESC);
--- Trang đầu: $1 là tenant lấy từ ngữ cảnh đã xác thực; $2 là kích thước trang + 1.
+-- First page: $1 is the tenant taken from the authenticated context; $2 is the page size + 1.
 SELECT created_at, id FROM feed WHERE tenant_id = $1
 ORDER BY created_at DESC, id DESC LIMIT $2;
 
--- Trang sau: $2 và $3 là cặp của dòng cuối ĐÃ TRẢ, $4 là kích thước + 1.
+-- Next page: $2 and $3 are the pair of the last row RETURNED, $4 is the size + 1.
 SELECT created_at, id FROM feed
 WHERE tenant_id = $1 AND (created_at,id) < ($2::timestamptz,$3::bigint)
 ORDER BY created_at DESC, id DESC LIMIT $4;
 ```
 
-Ba thành phần: **máy khách** giữ token; **dịch vụ** kiểm tra token, quyền và tham số rồi chọn một mẫu SQL cố định; **PostgreSQL** so bộ khóa từ trái sang phải và trả dòng theo thứ tự. Sơ đồ: `máy khách → token → dịch vụ → SELECT có tham số → PostgreSQL → dòng → dịch vụ → trang + token`. Dấu `<` là *sau* vì cả hai cột đang **giảm dần**. Đọc `n+1` dòng, trả tối đa `n`; dòng dư chỉ trả lời “còn nữa ở lần đọc này”. Nếu dùng dòng dư làm token, trang tiếp theo sẽ bỏ qua chính dòng đó. ✅[^row][^limit]
+Three parts take part: the **client** keeps the token; the **service** checks the token, the permissions and the parameters, then picks one fixed SQL template; **PostgreSQL** compares the key tuple from left to right and returns the rows in order. Diagram: `client → token → service → parameterized SELECT → PostgreSQL → rows → service → page + token`. The `<` sign means *after* because both columns are **descending**. Read `n+1` rows and return at most `n`; the extra row only answers "there is more, as of this read". If you use the extra row as the token, the next page skips that very row. ✅[^row][^limit]
 
-**Đi lùi:** dùng cặp của dòng **đầu** trang hiện tại. Lọc `>` rồi lấy các hàng gần ranh giới nhất theo chiều tăng. Ví dụ lấy đúng `n` hàng để hiển thị (nếu đọc thêm một hàng để dò, bỏ hàng xa nhất *trước* khi đảo lại):
+**Going back:** use the pair of the **first** row of the current page. Filter with `>`, then take the rows nearest the boundary in ascending order. This example takes exactly `n` rows to display (if you read one extra row to probe, drop the farthest row *before* reversing the order):
 
 ```sql
 SELECT created_at,id FROM (
@@ -56,56 +56,56 @@ SELECT created_at,id FROM (
 ) AS prev ORDER BY created_at DESC,id DESC;
 ```
 
-**Khuyến nghị cho giao diện dịch vụ:** token có thể mang `{"v":1,"sort":"new","at":"2026-01-01T01:23:20.000000Z","id":"50001","filter":"open"}`. Giữ đủ phần giây và dùng chuỗi thập phân cho `bigint` nếu máy khách không giữ nguyên được số; không chuyển qua kiểu ngày chỉ có mili giây. Khi giải mã, kiểm tra phiên bản, kiểu, hướng sắp xếp, bộ lọc và phạm vi người dùng; áp quyền lại trong `WHERE`, giới hạn kích thước trang; dùng chữ ký nếu muốn phát hiện token đã bị sửa. Base64 chỉ là biểu diễn, không phải quyền truy cập. Không cần tra lại dòng neo: bộ giá trị trong token vẫn so sánh được khi dòng neo bị xóa. Đây là thiết kế ứng dụng dựa trên độ chính xác của kiểu thời gian và phép so hàng. ✅[^time][^row]
+**Recommendation for the service interface:** the token can carry `{"v":1,"sort":"new","at":"2026-01-01T01:23:20.000000Z","id":"50001","filter":"open"}`. Keep all the fractional seconds, and use a decimal string for the `bigint` if the client cannot hold the number exactly; do not pass the time through a date type that keeps only milliseconds. When decoding, check the version, the type, the sort direction, the filter and the user's scope; apply the permissions again in `WHERE` and cap the page size; sign the token if you want to detect tampering. Base64 is only an encoding, not access control. There is no need to look the anchor row up again: the values in the token still compare correctly after the anchor row is deleted. This is an application design built on the precision of the time type and on row comparison. ✅[^time][^row]
 
-## Một lần phân trang có người ghi chen vào
+## One pagination run with a writer cutting in
 
-`k` dưới đây là số nguyên thay thời điểm cho dễ nhìn. Đầu vào `(id,k)`: `(105,12),(104,12),(103,11),(102,10),(101,10)`. Mỗi trang hai dòng, `ORDER BY k DESC,id DESC`; hai session thực, mức `READ COMMITTED`. ✅[^lab][^iso]
+Below, `k` is an integer that stands in for the instant, to keep it easy to read. Input `(id,k)`: `(105,12),(104,12),(103,11),(102,10),(101,10)`. Two rows per page, `ORDER BY k DESC,id DESC`; two real sessions at `READ COMMITTED`. ✅[^lab][^iso]
 
-| Bước | Ai làm gì | Kết quả |
+| Step | Who does what | Result |
 |---|---|---|
-| 1 | A đọc trang đầu | `[105,104]`, neo `(12,104)` |
-| 2 | B thêm `(106,13)` và commit | Thứ tự mới `[106,105,104,103,102,101]` |
-| 3 | A đọc trang 2 bằng `OFFSET 2` | `[104,103]`: lặp 104 vì vị trí dịch một chỗ |
-| 4 | A đọc trang 2 bằng `(k,id)<(12,104)` | `[103,102]`; đi lùi từ `(11,103)` trả `[105,104]` |
-| 5 | B đổi `k` của 102 thành 14; A thử lại từ neo bước 1 | `[103,101]`: dòng 102 đã nhảy qua ranh giới. Keyset không chữa được mọi thay đổi |
+| 1 | A reads the first page | `[105,104]`, anchor `(12,104)` |
+| 2 | B inserts `(106,13)` and commits | New order `[106,105,104,103,102,101]` |
+| 3 | A reads page 2 with `OFFSET 2` | `[104,103]`: 104 repeats because the positions shifted by one |
+| 4 | A reads page 2 with `(k,id)<(12,104)` | `[103,102]`; going back from `(11,103)` returns `[105,104]` |
+| 5 | B changes the `k` of 102 to 14; A retries from the anchor of step 1 | `[103,101]`: row 102 jumped across the boundary. Keyset does not fix every change |
 
-Trong phép thử ảnh đọc riêng, A đọc 6 dòng; B chèn và commit một dòng. A ở `REPEATABLE READ READ ONLY` vẫn đếm 6, transaction mới đếm 7. Một token gửi lại sau khi connection đã trả về pool không thể tự tái tạo ảnh đó. ✅[^lab][^iso]
+In a separate snapshot test, A read 6 rows; B inserted and committed one row. A, at `REPEATABLE READ READ ONLY`, still counted 6; a new transaction counted 7. A token sent again after the connection has gone back to the pool cannot rebuild that snapshot by itself. ✅[^lab][^iso]
 
-## Những biên làm truy vấn đúng ở trang đầu nhưng sai ở trang sau
+## Boundaries that make a query right on the first page but wrong on later ones
 
-| Biên | Cách xử lý và lý do |
+| Boundary | How to handle it, and why |
 |---|---|
-| Mọi dòng cùng `created_at` | Chỉ dùng `< last_time` bỏ hết dòng bằng thời điểm đó; dùng cặp và `<`, không dùng `<=` lặp dòng neo. ✅[^row] |
-| `ORDER BY score DESC, id ASC` | Sau `(s,i)` là `score < s OR (score=s AND id > i)` với khóa không null. Phép `< (s,i)` trên cả cặp là sai hướng ở phần bằng điểm. Với B-tree `(tenant_id, score DESC, id ASC)`, thêm điều kiện thừa `score <= s`: nếu chỉ có vế `OR`, 18.3/19.0 dùng nó làm `Filter` và quét từ đầu tenant (lần thử 100.000 dòng, neo `(7,2)` đứng trước mọi dòng điểm 7: loại 84.000 dòng trước trang, như `OFFSET`); có `score <= s` thì nó thành `Index Cond` (cùng neo `(7,2)`: 4 buffer, cùng kết quả). Vế `score = s AND id > i` vẫn là `Filter`: neo nằm sâu trong một nhóm cùng điểm vẫn đọc lại phần đầu nhóm (neo `(7,50007)`, nhóm 2.000 dòng: loại 1.001 dòng). Nếu nhóm bằng điểm lớn, đọc riêng `score = s AND id > i` (cả ba cột là `Index Cond`) rồi mới đọc tiếp `score < s`. ✅[^row][^idx][^multi][^mixplan] |
-| `ORDER BY score DESC NULLS LAST, id DESC`, điểm có thể trống | Neo có điểm: `score IS NULL OR score < s OR (score=s AND id<i)`. Neo null: `score IS NULL AND id<i`. So hàng dừng ở cặp null có thể cho `UNKNOWN`, bị `WHERE` bỏ. Biểu thức `OR` có `IS NULL` này cũng chỉ là `Filter` (lần thử: loại 77.000 dòng); muốn dùng chỉ mục `(tenant_id, score DESC NULLS LAST, id DESC)`, tách hai truy vấn: phần có điểm thêm `score <= s`, nếu chưa đủ trang thì đọc tiếp nhóm `score IS NULL` (trên 18.3 và 19.0 cả hai là `Index Cond`). Đặt `NOT NULL` nếu đúng nghiệp vụ sẽ đơn giản hơn. ✅[^row][^sort][^multi][^mixplan] |
-| Có một dòng cha, nhiều dòng con | Phân trang **id cha trước**, rồi mới tải các con và khôi phục thứ tự cha; `LIMIT` sau join giới hạn số dòng đã ghép, không phải số cha. ✅[^join] |
-| Muốn tổng số dòng chính xác | `count(*)` chính xác phải làm việc trên tập nhìn thấy; `count(*) OVER()` trên toàn tập có thể làm mất lợi ích dừng sớm. Đếm riêng ở `READ COMMITTED` có thể thấy ảnh khác; cân nhắc chỉ trả `has_more`. ✅[^agg][^iso] |
-| Muốn dùng `max(id)` thay snapshot | Lab: A nhận 1 nhưng chưa commit; B nhận 2, commit rồi đọc `id<=2` chỉ thấy `[2]`. Sau khi A commit, vẫn mốc 2 nhưng thấy `[1,2]`. Mốc trên chặn id mới lớn hơn nó, không đóng băng các dòng ở dưới nó. ✅[^seq][^iso][^edges] |
+| Every row has the same `created_at` | Using only `< last_time` drops every row with that instant; use the pair with `<`, not `<=`, which repeats the anchor row. ✅[^row] |
+| `ORDER BY score DESC, id ASC` | After `(s,i)` comes `score < s OR (score=s AND id > i)`, for keys that are not null. `< (s,i)` on the whole pair goes the wrong way among equal scores. With the B-tree `(tenant_id, score DESC, id ASC)`, add the redundant condition `score <= s`: with only the `OR` expression, 18.3/19.0 use it as a `Filter` and scan from the start of the tenant (a test on 100,000 rows, anchor `(7,2)` sitting before every row with score 7: 84,000 rows removed before the page, as with `OFFSET`); with `score <= s` it becomes an `Index Cond` (same anchor `(7,2)`: 4 buffers, same result). The part `score = s AND id > i` is still a `Filter`: an anchor deep inside a group of equal scores still rereads the start of that group (anchor `(7,50007)`, a group of 2,000 rows: 1,001 rows removed). If groups of equal scores are large, read `score = s AND id > i` on its own (all three columns are `Index Cond`) before reading on with `score < s`. ✅[^row][^idx][^multi][^mixplan] |
+| `ORDER BY score DESC NULLS LAST, id DESC`, and the score may be empty | Anchor with a score: `score IS NULL OR score < s OR (score=s AND id<i)`. Anchor with a null score: `score IS NULL AND id<i`. A row comparison that stops at a null pair can give `UNKNOWN`, which `WHERE` drops. This `OR` expression with `IS NULL` is also only a `Filter` (test: 77,000 rows removed); to use the index `(tenant_id, score DESC NULLS LAST, id DESC)`, split it into two queries: the part with scores gets `score <= s`, and if the page is not full yet, read on into the `score IS NULL` group (on 18.3 and 19.0 both are `Index Cond`). Declaring `NOT NULL`, where the business rules allow it, is simpler. ✅[^row][^sort][^multi][^mixplan] |
+| One parent row, many child rows | Paginate the **parent ids first**, then load the children and restore the parents' order; a `LIMIT` after the join limits joined rows, not parents. ✅[^join] |
+| You want an exact total row count | An exact `count(*)` has to work over the whole visible set; `count(*) OVER()` over the whole set can lose the benefit of stopping early. A separate count at `READ COMMITTED` can see a different snapshot; consider returning only `has_more`. ✅[^agg][^iso] |
+| You want to use `max(id)` instead of a snapshot | Lab: A took 1 but had not committed; B took 2, committed, then read `id<=2` and saw only `[2]`. After A committed, with the same bound 2, the read saw `[1,2]`. An upper bound keeps out new ids above it; it does not freeze the rows below it. ✅[^seq][^iso][^edges] |
 
-Lab cũng chạy hai trường hợp `score`: từ neo `(7,2)` với điểm giảm, id tăng, trang kế chứa id `[3,4]`; với điểm giảm `NULLS LAST`, id giảm, từ `(5,4)` đi vào nhóm null trả `[6,5]`, từ `(NULL,6)` chỉ còn `[5]`. Cả ba truy vấn vẫn lọc tenant trước khi lấy trang. ✅[^edges]
+The lab also ran two `score` cases: from anchor `(7,2)`, with scores descending and ids ascending, the next page holds ids `[3,4]`; with scores descending `NULLS LAST` and ids descending, going from `(5,4)` into the null group returns `[6,5]`, and from `(NULL,6)` only `[5]` is left. All three queries still filter by tenant before taking the page. ✅[^edges]
 
-## Kiểm chứng chi phí
+## Checking the cost
 
-Trên 110.000 dòng, trong đó 100.000 thuộc tenant 1, đã `VACUUM (ANALYZE)`, mỗi 10 id cùng thời điểm, cả hai truy vấn trả `50000 … 49981`. Nút **dưới** `Limit` xuất `50.020` dòng với `OFFSET 50000` (50.000 bỏ + 20 trả), so với `20` khi đã có neo `50001`. Cả hai dùng cùng `Index Only Scan`, một vòng, không đọc thêm tuple từ heap trong lần đo này. Đây là lượng việc của nút thực thi, không phải cam kết thời gian phản hồi hay số lần đọc đĩa. Nếu phải tìm neo bằng chính `OFFSET 50000` ở **mỗi** request thì chỉ chuyển chi phí sang truy vấn khác. ✅[^lab][^limit][^idx]
+On 110,000 rows, 100,000 of them in tenant 1, after `VACUUM (ANALYZE)`, with every 10 ids sharing one instant, both queries return `50000 … 49981`. The node **below** `Limit` emits `50,020` rows with `OFFSET 50000` (50,000 skipped + 20 returned), against `20` once the anchor `50001` is known. Both use the same `Index Only Scan`, one loop, and read no extra tuples from the heap in this measurement. This is the work of the executor node, not a promise about response time or disk reads. If every request has to find the anchor with that same `OFFSET 50000`, the cost has only moved to another query. ✅[^lab][^limit][^idx]
 
 ## References
-- [LIMIT and OFFSET](https://www.postgresql.org/docs/18/queries-limit.html) — PostgreSQL Global Development Group, living. Backs: chi phí, thứ tự duy nhất. [^limit]
-- [Sorting Rows (ORDER BY)](https://www.postgresql.org/docs/18/queries-order.html) — cùng tác giả, living. Backs: chiều và null. [^sort]
-- [Row and Array Comparisons](https://www.postgresql.org/docs/18/functions-comparisons.html) — cùng tác giả, living. Backs: điều kiện ranh giới. [^row]
-- [Indexes and ORDER BY](https://www.postgresql.org/docs/18/indexes-ordering.html) — cùng tác giả, living. Backs: B-tree, hướng quét. [^idx]
-- [Multicolumn Indexes](https://www.postgresql.org/docs/18/indexes-multicolumn.html) — cùng tác giả, living. Backs: điều kiện bằng ở cột đầu và bất đẳng thức ở cột kế tiếp giới hạn phần chỉ mục được quét. [^multi]
-- [Transaction Isolation](https://www.postgresql.org/docs/18/transaction-iso.html) — cùng tác giả, living. Backs: ảnh đọc. [^iso]
-- [Routine Vacuuming](https://www.postgresql.org/docs/18/routine-vacuuming.html) — cùng tác giả, living. Backs: transaction dài và dọn dẹp. [^vac]
-- [DECLARE](https://www.postgresql.org/docs/18/sql-declare.html) — cùng tác giả, living. Backs: vòng đời cursor phía server. [^declare]
-- [Date/Time Types](https://www.postgresql.org/docs/18/datatype-datetime.html) — cùng tác giả, living. Backs: độ chính xác thời gian. [^time]
-- [Table Expressions](https://www.postgresql.org/docs/18/queries-table-expressions.html) — cùng tác giả, living. Backs: số dòng sau join. [^join]
-- [Aggregate Functions](https://www.postgresql.org/docs/18/functions-aggregate.html) — cùng tác giả, living. Backs: chi phí đếm. [^agg]
-- [Sequence Manipulation Functions](https://www.postgresql.org/docs/18/functions-sequence.html) — cùng tác giả, living. Backs: cấp số và rollback. [^seq]
-- [Lab SQL và dữ liệu sinh](../../research/postgresql/application-lab/core.sql) — ranh giới, ảnh đọc, hai kế hoạch trên 18.3 và 19.0. [^lab]
-- [Các ca biên của khóa tiếp trang](../../research/postgresql/application-lab/boundary-contracts.sql) — khóa hỗn hợp, null và id commit muộn. [^edges]
-- Lần chạy plan keyset hướng hỗn hợp, 2026-12-01 — PostgreSQL 18.3 (`postgres:latest`) và 19.0 (`postgres:19`), cụm Docker dùng một lần. Bảng 100.000 dòng tenant 1, `score = g % 50`, chỉ mục `(tenant_id, score DESC, id ASC)`, `VACUUM ANALYZE`, `EXPLAIN (ANALYZE, TIMING OFF)` cho 20 dòng sau neo `(7,2)`: chỉ vế `OR` → `Index Cond: (tenant_id = 1)`, `Filter: ((score < 7) OR ((score = 7) AND (id > 2)))`, `Rows Removed by Filter: 84000`, 325 buffer; thêm `score <= 7` → `Index Cond: ((tenant_id = 1) AND (score <= 7))`, 4 buffer, cùng 20 id. Neo `(7,50007)` nằm giữa nhóm điểm 7 (2.000 dòng): có `score <= 7` vẫn `Rows Removed by Filter: 1001`; truy vấn `score = 7 AND id > 50007` → `Index Cond: ((tenant_id = 1) AND (score = 7) AND (id > 50007))`, không dòng nào bị lọc (kiểm lại cùng ngày trên 18.3 và 19.0). Biến thể `score` null ở mỗi id chia hết cho 10, chỉ mục `(tenant_id, score DESC NULLS LAST, id DESC)`, neo `(7,50000)`: vế `OR` có `score IS NULL` → `Rows Removed by Filter: 77000` (cả hai bản); trên 18.3 và 19.0, truy vấn `score <= 7 AND (score < 7 OR (score = 7 AND id < 50000))` có `Index Cond ... (score <= 7)` và truy vấn `score IS NULL AND id < 50000` có `Index Cond ... (score IS NULL) AND (id < 50000)`. [^mixplan]
+- [LIMIT and OFFSET](https://www.postgresql.org/docs/18/queries-limit.html) — PostgreSQL Global Development Group, living. Backs: cost, unique order. [^limit]
+- [Sorting Rows (ORDER BY)](https://www.postgresql.org/docs/18/queries-order.html) — same author, living. Backs: direction and nulls. [^sort]
+- [Row and Array Comparisons](https://www.postgresql.org/docs/18/functions-comparisons.html) — same author, living. Backs: boundary conditions. [^row]
+- [Indexes and ORDER BY](https://www.postgresql.org/docs/18/indexes-ordering.html) — same author, living. Backs: B-tree, scan direction. [^idx]
+- [Multicolumn Indexes](https://www.postgresql.org/docs/18/indexes-multicolumn.html) — same author, living. Backs: equality on the leading column and an inequality on the next column bound the part of the index that is scanned. [^multi]
+- [Transaction Isolation](https://www.postgresql.org/docs/18/transaction-iso.html) — same author, living. Backs: snapshots. [^iso]
+- [Routine Vacuuming](https://www.postgresql.org/docs/18/routine-vacuuming.html) — same author, living. Backs: long transactions and cleanup. [^vac]
+- [DECLARE](https://www.postgresql.org/docs/18/sql-declare.html) — same author, living. Backs: the lifetime of a server-side cursor. [^declare]
+- [Date/Time Types](https://www.postgresql.org/docs/18/datatype-datetime.html) — same author, living. Backs: time precision. [^time]
+- [Table Expressions](https://www.postgresql.org/docs/18/queries-table-expressions.html) — same author, living. Backs: row counts after a join. [^join]
+- [Aggregate Functions](https://www.postgresql.org/docs/18/functions-aggregate.html) — same author, living. Backs: the cost of counting. [^agg]
+- [Sequence Manipulation Functions](https://www.postgresql.org/docs/18/functions-sequence.html) — same author, living. Backs: handing out numbers, and rollback. [^seq]
+- [Lab SQL and generated data](../../research/postgresql/application-lab/core.sql) — boundaries, snapshots, two plans on 18.3 and 19.0. [^lab]
+- [Edge cases of the continuation key](../../research/postgresql/application-lab/boundary-contracts.sql) — mixed keys, nulls and ids that commit late. [^edges]
+- Mixed-direction keyset plan run, 2026-12-01 — PostgreSQL 18.3 (`postgres:latest`) and 19.0 (`postgres:19`), throwaway Docker clusters. A table of 100,000 rows in tenant 1, `score = g % 50`, index `(tenant_id, score DESC, id ASC)`, `VACUUM ANALYZE`, `EXPLAIN (ANALYZE, TIMING OFF)` for 20 rows after the anchor `(7,2)`: only the `OR` expression → `Index Cond: (tenant_id = 1)`, `Filter: ((score < 7) OR ((score = 7) AND (id > 2)))`, `Rows Removed by Filter: 84000`, 325 buffers; with `score <= 7` added → `Index Cond: ((tenant_id = 1) AND (score <= 7))`, 4 buffers, the same 20 ids. Anchor `(7,50007)` in the middle of the score-7 group (2,000 rows): with `score <= 7`, still `Rows Removed by Filter: 1001`; the query `score = 7 AND id > 50007` → `Index Cond: ((tenant_id = 1) AND (score = 7) AND (id > 50007))`, no row filtered (rechecked the same day on 18.3 and 19.0). Variant with a null `score` on every id divisible by 10, index `(tenant_id, score DESC NULLS LAST, id DESC)`, anchor `(7,50000)`: the `OR` expression with `score IS NULL` → `Rows Removed by Filter: 77000` (both versions); on 18.3 and 19.0 the query `score <= 7 AND (score < 7 OR (score = 7 AND id < 50000))` has `Index Cond ... (score <= 7)`, and the query `score IS NULL AND id < 50000` has `Index Cond ... (score IS NULL) AND (id < 50000)`. [^mixplan]
 
 ## Related
-- [Đọc kế hoạch và chọn chỉ mục](query-performance.md)
-- [Chạy lại phép đo](reproduce-lab.md)
+- [Reading plans and choosing indexes](query-performance.md)
+- [Rerun the measurements](reproduce-lab.md)

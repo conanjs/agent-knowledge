@@ -2,13 +2,13 @@
 schema: deep-dive/v1
 topic: js-runtime
 status: verified
-applies-to: ["Node.js 24.22.1 with V8 13.6.233.17-node.58, linux arm64, pointer compression off (image node:24.22.1-alpine in Docker on an Apple M2)", "V8 source at tag 13.6.233.17", "lab runs of 2026-11-26", "matrix re-run of 2026-11-27: macOS 26.1 arm64 with Node.js 24.22.1, 22.23.4 (V8 12.4) and 25.7.0 (V8 14.1), linux x64 emulated with Node.js 24.22.1, Electron 43.7.7 as Node (V8 15.0, pointer compression on), Node.js 24.22.3 linux x64 emulated with pointer compression on (V8 13.6), Deno 2.9.8 (V8 15.0) and Electron 38.8.6 (V8 14.0) for the narrowing runs, Google Chrome 158.0.8127.89 headless (V8 15.8)", "Chrome 158.0.8127.89 runs of 2026-11-28 on macOS 26.1 arm64: a visible window (front tab), a hidden tab, a minimized window, a covered window, a hidden tab shown again, a dedicated and a shared worker, V8's battery saver flag and Chrome's Energy Saver preference; all Chrome runs repeated on 2026-11-28 with one browser window at a time; on the evening of 2026-11-28 a front tab hidden later, a visible window without the focus, and visible tabs with spaced batches", "third run (2026-11-28, evening, quiet machine) of the timing scripts only: E0, E1, E3, E4, E6, E7, E8 and Chrome 158 headless and in a window", "run of 2026-12-02: Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H) with Node.js 22.23.4, 24.22.1 and 25.7.0; Linux x64 in WSL 2 with Node.js 24.22.1, 24.22.3 and 24.22.3 with pointer compression (timing scripts)", "Chrome 158.0.8127.37 (V8 15.8.62.31) runs of 2026-12-02 on Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H, AC power): the probe in a front tab, a tab behind another tab, a minimized window, a covered window, a window without the focus and headless, with and without the backgrounding flags; a front tab hidden later; the 20-second hidden-tab variant; the renderer's priority class and EcoQoS state"]
-last-updated: 2026-12-02
-last-verified: 2026-12-02
+applies-to: ["Node.js 24.22.1 with V8 13.6.233.17-node.58, linux arm64, pointer compression off (image node:24.22.1-alpine in Docker on an Apple M2)", "V8 source at tag 13.6.233.17", "lab runs of 2026-11-26", "matrix re-run of 2026-11-27: macOS 26.1 arm64 with Node.js 24.22.1, 22.23.4 (V8 12.4) and 25.7.0 (V8 14.1), linux x64 emulated with Node.js 24.22.1, Electron 43.7.7 as Node (V8 15.0, pointer compression on), Node.js 24.22.3 linux x64 emulated with pointer compression on (V8 13.6), Deno 2.9.8 (V8 15.0) and Electron 38.8.6 (V8 14.0) for the narrowing runs, Google Chrome 158.0.8127.89 headless (V8 15.8)", "Chrome 158.0.8127.89 runs of 2026-11-28 on macOS 26.1 arm64: a visible window (front tab), a hidden tab, a minimized window, a covered window, a hidden tab shown again, a dedicated and a shared worker, V8's battery saver flag and Chrome's Energy Saver preference; all Chrome runs repeated on 2026-11-28 with one browser window at a time; on the evening of 2026-11-28 a front tab hidden later, a visible window without the focus, and visible tabs with spaced batches", "third run (2026-11-28, evening, quiet machine) of the timing scripts only: E0, E1, E3, E4, E6, E7, E8 and Chrome 158 headless and in a window", "run of 2026-12-02: Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H) with Node.js 22.23.4, 24.22.1 and 25.7.0; Linux x64 in WSL 2 with Node.js 24.22.1, 24.22.3 and 24.22.3 with pointer compression (timing scripts)", "Chrome 158.0.8127.37 (V8 15.8.62.31) runs of 2026-12-02 on Windows 11 Pro 10.0.26300 x64 (Intel Core i7-10750H, AC power): the probe in a front tab, a tab behind another tab, a minimized window, a covered window, a window without the focus and headless, with and without the backgrounding flags; a front tab hidden later; the 20-second hidden-tab variant; the renderer's priority class and EcoQoS state", "Chrome 158.0.8127.89 (V8 15.8.62.31) runs of 2026-12-03 on Windows 11 Pro 10.0.26300 x64 (the laptop of 2026-12-02, AC power), each started below 15 % CPU use: the 12 runs of 2026-12-02 that started at 15 % or more, again; the navigation case in a focused front tab; a hidden tab shown again; a dedicated and a shared worker", "Chrome 158.0.8127.89 (V8 15.8.62.31) runs of 2026-12-03, evening (T-189), on the same Windows 11 x64 laptop, each started below 20 % Get-Counter CPU use: hidden and visible Maglev code with V8's efficiency mode, the renderer's priority class, EcoQoS and the timer spacing changed one at a time; the navigation case with 0 and 10 000 ms timers, another origin, another site and the 20-second variant; workers created after a navigation", "run of 2026-12-03 (E7w): Electron 45.6.0 from npm (not Authenticode-signed; Node.js 24.23.0 API, V8 15.6.75.63) as Node on Windows 11 x64 native, Smart App Control off: the scripts that print no timing, and later that day the three timing scripts three times each (two of them also as 14.1-mask copies)", "run of 2026-12-03 (T-152): Node.js 24.22.3 linux x64 with and without pointer compression (V8 13.6.233.17-node.63), natively in WSL 2 on Windows 11 x64: why the odd-squares rows are slower"]
+last-updated: 2026-12-03
+last-verified: 2026-12-03
 synthesized-into:
-  - { path: javascript/best-practices/browser-rendering-and-interaction.md, on: 2026-11-29 }
-  - { path: javascript/best-practices/functions-and-optimization.md, on: 2026-11-29 }
-  - { path: javascript/best-practices/measuring-performance.md, on: 2026-11-29 }
+  - { path: javascript/best-practices/browser-rendering-and-interaction.md, on: 2026-12-03 }
+  - { path: javascript/best-practices/functions-and-optimization.md, on: 2026-12-03 }
+  - { path: javascript/best-practices/measuring-performance.md, on: 2026-12-03 }
 tags: [v8, nodejs, jit, ignition, sparkplug, maglev, turbofan, turboshaft, inline-caches, deoptimization, osr, inlining, escape-analysis, performance]
 ranked-sources: true
 ---
@@ -94,7 +94,7 @@ The Maglev post (2023-12-05) puts Maglev's compile speed at "roughly 10x slower 
 
 ```js
 // Run: node --allow-natives-syntax toobig.mjs   (a function over --max-optimized-bytecode-size: TurboFan, forced)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 if (process.argv[2]) {
   const k = Number(process.argv[2]);
   const f = new Function('a', 'let t = a;' + 't = (t * 3 + 1) | 0;'.repeat(k) + 'return t;');
@@ -102,7 +102,7 @@ if (process.argv[2]) {
   console.log(`TurboFan=${!!(%GetOptimizationStatus(f) & 64)}`);
 } else {
   for (const flags of [[], ['--max-optimized-bytecode-size=200000']]) for (const k of [3100, 3200, 3250, 3400]) {
-    const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--print-bytecode', ...flags, new URL(import.meta.url).pathname, String(k)], { encoding: 'utf8', maxBuffer: 1 << 29 });
+    const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--print-bytecode', ...flags, fileURLToPath(import.meta.url), String(k)], { encoding: 'utf8', maxBuffer: 1 << 29 });
     const lens = [...r.stdout.matchAll(/Bytecode length: (\d+)/g)].map((m) => Number(m[1]));
     console.log(`${(flags[0] ?? '(default)').padEnd(40)} ${k} statements, bytecode ${Math.max(...lens)}: ${r.stdout.match(/TurboFan=(true|false)/)?.[0]}`);
   }
@@ -138,7 +138,7 @@ const names = ['sparkplug', 'maglev', 'turbofan', 'turboshaft', 'concurrent-reco
   'max-inlined-bytecode-size-cumulative', 'max-maglev-inlined-bytecode-size', 'turbo-inline-array-builtins',
   'turbo-escape', 'maglev-escape-analysis'];
 for (const n of names) {
-  const m = text.match(new RegExp(`\\n  --${n} \\(.*\\)\\n\\s+type: \\w+  default: (\\S+)`));
+  const m = text.match(new RegExp(`\\n  --${n} \\(.*\\)\\r?\\n\\s+type: \\w+  default: (\\S+)`));
   console.log(m ? m[1] : `--${n}: not found`);
 }
 for (const n of ['max-deopt-count', 'trace-ic', 'log-ic', 'trace-deopt', 'trace-opt', 'trace-osr', 'trace-turbo-inlining'])
@@ -193,7 +193,7 @@ The names say "invocation count", but the lab shows that a function with a loop 
 
 ```js
 // Run: node --allow-natives-syntax tierup.mjs   (re-runs itself; natural tier-up, no %Optimize... calls)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 if (process.argv[2] === 'child') {
   const tier = (s) => s & 64 ? 'TurboFan' : s & 32 ? 'Maglev' : s & 32768 ? 'Sparkplug' : s & 128 ? 'Ignition' : 'none';
   function sum(arr) { let t = 0; for (let i = 0; i < arr.length; i++) t += arr[i]; return t; }
@@ -208,7 +208,7 @@ if (process.argv[2] === 'child') {
   console.log(seen.join(' -> '));
 } else {
   const run = (flags, mode) => spawnSync(process.execPath, ['--allow-natives-syntax', ...flags,
-    new URL(import.meta.url).pathname, 'child', mode], { encoding: 'utf8' }).stdout.trim();
+    fileURLToPath(import.meta.url), 'child', mode], { encoding: 'utf8' }).stdout.trim();
   console.log('--single-threaded:            ', run(['--single-threaded'], 'calls'));
   console.log('--single-threaded --no-maglev:', run(['--single-threaded', '--no-maglev'], 'calls'));
   console.log('--single-threaded --no-maglev --no-turbofan:', run(['--single-threaded', '--no-maglev', '--no-turbofan'], 'calls'));
@@ -238,7 +238,7 @@ A feedback vector holds, for each operation of a function, what it has seen: the
 
 ```js
 // Run: node --allow-natives-syntax fv.mjs   (after how many calls does a feedback vector exist? binary search over child runs)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const src = { short: 'return a + 1;', long: 'let t = a;' + 't = (t * 3 + 1) | 0;'.repeat(60) + 'return t;',
   loop8: 'let t = 0; for (let i = 0; i < 8; i++) t += i; return t + a;' };
 if (process.argv[2]) {
@@ -248,7 +248,7 @@ if (process.argv[2]) {
   %DebugPrint(f);
 } else {
   const has = (flags, name, n) => !/No feedback vector/.test(spawnSync(process.execPath, ['--allow-natives-syntax', ...flags,
-    new URL(import.meta.url).pathname, name, String(n)], { encoding: 'utf8' }).stdout.match(/feedback vector: .*/)?.[0] ?? 'No feedback vector');
+    fileURLToPath(import.meta.url), name, String(n)], { encoding: 'utf8' }).stdout.match(/feedback vector: .*/)?.[0] ?? 'No feedback vector');
   for (const flags of [[], ['--invocation-count-for-feedback-allocation=2'], ['--invocation-count-for-feedback-allocation=40']]) {
     const row = [];
     for (const name of Object.keys(src)) {
@@ -274,7 +274,7 @@ Run: `docker run --rm --network none -v "$PWD:/work" -w /work node:24.22.1-alpin
 
 ```js
 // Run: node --allow-natives-syntax feedback.mjs   (re-runs itself with --trace-turbo-inlining)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const warmups = Number(process.argv[2]);
 if (warmups) {
   function addOne(a) { return a + 1; }
@@ -285,9 +285,9 @@ if (warmups) {
 } else {
   for (const n of ['2', '20']) {
     const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-turbo-inlining',
-      new URL(import.meta.url).pathname, n], { encoding: 'utf8' });
+      fileURLToPath(import.meta.url), n], { encoding: 'utf8' });
     console.log(`--- ${n} warm-up calls before %OptimizeFunctionOnNextCall`);
-    console.log(r.stdout.trim().split('\n').map((l) => l.replace(/0x[0-9a-f]+ \{0x[0-9a-f]+ /g, '{').replace(/0x[0-9a-f]+ /g, '')).join('\n'));
+    console.log(r.stdout.trim().split(/\r?\n/).map((l) => l.replace(/(?:0x[0-9a-f]+|[0-9A-F]{16}) \{(?:0x[0-9a-f]+|[0-9A-F]{16}) /g, '{').replace(/(?:0x[0-9a-f]+|[0-9A-F]{16}) /g, '')).join('\n'));
   }
 }
 ```
@@ -327,8 +327,8 @@ A site goes megamorphic when the number of valid maps reaches `--max-valid-polym
 
 ```js
 // Run: node ic.mjs   (re-runs itself with --log-ic and prints the state changes of the sites below)
-import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
 if (process.argv[2] === 'child') {
   function getX(o) { return o.x; }        // line 5: a property load
   function setY(o, v) { o.y = v; }        // line 6: a property store (y already exists)
@@ -337,10 +337,10 @@ if (process.argv[2] === 'child') {
   for (let i = 0; i < 12; i++) { getX(shapes[0]); setY(shapes[0], i); } // warm-up: one shape
   for (const o of shapes) { console.log(`feeding shape ${shapes.indexOf(o) + 1}`); getX(o); setY(o, 1); }
 } else {
-  const log = '/tmp/ic-lab.log';
+  const log = join(tmpdir(), 'ic-lab.log');
   const r = spawnSync(process.execPath, ['--log-ic', `--logfile=${log}`, '--no-logfile-per-isolate',
-    new URL(import.meta.url).pathname, 'child'], { encoding: 'utf8' });
-  console.log('child stdout:', r.stdout.trim().split('\n').join(' / '));
+    fileURLToPath(import.meta.url), 'child'], { encoding: 'utf8' });
+  console.log('child stdout:', r.stdout.trim().split(/\r?\n/).join(' / '));
   // Columns of an IC line: kind, pc, time, line, column, old state, new state, map, key, ...
   for (const l of readFileSync(log, 'utf8').split('\n')) {
     const f = l.split(',');
@@ -380,7 +380,7 @@ Maglev and TurboFan compile for what the feedback says, and put a check before e
 
 ```js
 // Run: node --allow-natives-syntax deoptframe.mjs   (re-runs itself with --trace-deopt-verbose)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 if (process.argv[2] === 'child') {
   function getX(o) { return o.x; }
   %PrepareFunctionForOptimization(getX);
@@ -389,10 +389,10 @@ if (process.argv[2] === 'child') {
   getX({ y: 0, x: 4 });                       // another shape: the TurboFan code deopts here
 } else {
   const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-deopt-verbose',
-    new URL(import.meta.url).pathname, 'child'], { encoding: 'utf8' });
-  for (const l of r.stdout.split('\n'))
+    fileURLToPath(import.meta.url), 'child'], { encoding: 'utf8' });
+  for (const l of r.stdout.split(/\r?\n/))
     if (/\[bailout \(|reading input frame|translating interpreted frame|bailout end/.test(l))
-      console.log(l.trim().replace(/0x[0-9a-f]+ /g, '').replace(/ \(sfi = 0x[0-9a-f]+\)/g, '')
+      console.log(l.trim().replace(/(?:0x[0-9a-f]+|[0-9A-F]{16}) /g, '').replace(/ \(sfi = (?:0x[0-9a-f]+|[0-9A-F]{16})\)/g, '')
         .replace(/, FP to SP delta.*\]$/, ']').replace(/took [0-9.]+ ms/, 'took … ms').replace(/; inputs:$/, ''));
 }
 ```
@@ -423,7 +423,7 @@ The script below forces TurboFan on six small functions, then calls each with a 
 
 ```js
 // Run: node --allow-natives-syntax deopt.mjs   (it re-runs itself once per case with --allow-natives-syntax --trace-deopt-verbose)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const cases = {
   wrongMap() {
     function getX(o) { return o.x; }
@@ -485,9 +485,9 @@ if (name) { cases[name](); }
 else {
   for (const c of Object.keys(cases)) {
     const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-deopt-verbose',
-      new URL(import.meta.url).pathname, c], { encoding: 'utf8' });
-    const lines = r.stdout.split('\n').filter((l) => /\[bailout \(|deoptimize at|marking dependent/.test(l))
-      .map((l) => l.trim().replace(/0x[0-9a-f]+ /g, '').replace(/ \(sfi = 0x[0-9a-f]+\)/g, '')
+      fileURLToPath(import.meta.url), c], { encoding: 'utf8' });
+    const lines = r.stdout.split(/\r?\n/).filter((l) => /\[bailout \(|deoptimize at|marking dependent/.test(l))
+      .map((l) => l.trim().replace(/(?:0x[0-9a-f]+|[0-9A-F]{16}) /g, '').replace(/ \(sfi = (?:0x[0-9a-f]+|[0-9A-F]{16})\)/g, '')
         .replace(/, FP to SP delta.*\]$/, ']').replace(/file:\/\/\S*\//, ''));
     console.log(`--- ${c}\n${lines.join('\n')}`);
   }
@@ -548,7 +548,7 @@ A deopt loop would be optimize, deopt, optimize, deopt, without end. This build 
 
 ```js
 // Run: node deoptloop.mjs   (re-runs itself with --single-threaded --trace-opt --trace-deopt)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 if (process.argv[2] === 'child') {
   function getX(o) { return o.x; }
   // Phase k feeds objects of k different shapes, 20 000 calls per phase.
@@ -561,8 +561,8 @@ if (process.argv[2] === 'child') {
   }
 } else {
   const r = spawnSync(process.execPath, ['--single-threaded', '--trace-opt', '--trace-deopt',
-    new URL(import.meta.url).pathname, 'child'], { encoding: 'utf8' });
-  for (const l of r.stdout.split('\n')) {
+    fileURLToPath(import.meta.url), 'child'], { encoding: 'utf8' });
+  for (const l of r.stdout.split(/\r?\n/)) {
     if (/^phase/.test(l)) console.log(l);
     else if (/getX/.test(l) && /completed compiling|bailout \(/.test(l))
       console.log('  ' + (l.match(/target (\w+)/)?.[0] ?? l.match(/reason: [^)]*\)/)?.[0].replace(/\)$/, '')));
@@ -602,7 +602,7 @@ phase 8: 8 shape(s)
 
 ```js
 // Run: node deoptloop-var.mjs   (deopts per phase for other site kinds, shape builders and phase lengths)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const sites = {
   load:      new Function('return function probe(o) { return o.x; }')(),
   store:     new Function('return function probe(o, v) { o.x = v; return v; }')(),
@@ -632,9 +632,9 @@ if (process.argv[2] === 'child') {
   }
 } else {
   for (const site of Object.keys(sites)) for (const builder of ['firstKey', 'order', 'classes']) for (const perPhase of ['20000', '3000']) {
-    const r = spawnSync(process.execPath, ['--single-threaded', '--trace-deopt', new URL(import.meta.url).pathname, 'child', site, builder, perPhase], { encoding: 'utf8' });
+    const r = spawnSync(process.execPath, ['--single-threaded', '--trace-deopt', fileURLToPath(import.meta.url), 'child', site, builder, perPhase], { encoding: 'utf8' });
     const perP = Array(9).fill(0); let ph = 0;
-    for (const l of r.stdout.split('\n')) {
+    for (const l of r.stdout.split(/\r?\n/)) {
       const m = l.match(/^phase (\d)/); if (m) { ph = Number(m[1]); continue; }
       if (/bailout \(/.test(l) && /JSFunction probe/.test(l)) perP[ph]++;
     }
@@ -683,7 +683,7 @@ A function called once with a long loop never reaches its call-count budget. V8 
 
 ```js
 // Run: node osr.mjs   (re-runs itself with --single-threaded --trace-osr --trace-opt --trace-deopt)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 if (process.argv[2] === 'child') {
   function longLoop(n) {                       // called once: only OSR can optimize it
     let t = 0;
@@ -694,13 +694,13 @@ if (process.argv[2] === 'child') {
 } else {
   for (const n of ['1000', '5000000']) {
     const r = spawnSync(process.execPath, ['--single-threaded', '--trace-osr', '--trace-opt', '--trace-deopt',
-      new URL(import.meta.url).pathname, 'child', n], { encoding: 'utf8' });
+      fileURLToPath(import.meta.url), 'child', n], { encoding: 'utf8' });
     console.log(`--- n = ${n}`);
     let prev = '', count = 0;
     const flush = () => { if (prev) console.log(prev + (count > 1 ? `   (x${count})` : '')); };
-    for (const l of r.stdout.split('\n')) {
+    for (const l of r.stdout.split(/\r?\n/)) {
       if (!/longLoop|^result/.test(l)) continue;
-      const m = l.replace(/0x[0-9a-f]+ /g, '').replace(/ \(sfi = 0x[0-9a-f]+\)/g, '')
+      const m = l.replace(/(?:0x[0-9a-f]+|[0-9A-F]{16}) /g, '').replace(/ \(sfi = (?:0x[0-9a-f]+|[0-9A-F]{16})\)/g, '')
         .replace(/ - took .*$/, '').replace(/, old urgency: \d+, new urgency: \d+/, '');
       if (m === prev) count++; else { flush(); prev = m; count = 1; }
     }
@@ -741,7 +741,7 @@ TurboFan inlines a callee when the call site's feedback names a target, the call
 
 ```js
 // Run: node --allow-natives-syntax inline.mjs   (re-runs each case with --trace-turbo-inlining)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const warm = (caller, arg) => {
   %PrepareFunctionForOptimization(caller);
   for (let i = 0; i < 20; i++) caller(arg);
@@ -794,9 +794,9 @@ const name = process.argv[2];
 if (name) cases[name]();
 else for (const c of Object.keys(cases)) {
   const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-turbo-inlining',
-    new URL(import.meta.url).pathname, c], { encoding: 'utf8' });
-  const out = r.stdout.split('\n').filter((l) => l && !/SharedFunctionInfo warm>/.test(l))
-    .map((l) => l.replace(/0x[0-9a-f]+ \{0x[0-9a-f]+ /g, '{').replace(/0x[0-9a-f]+ /g, ''));
+    fileURLToPath(import.meta.url), c], { encoding: 'utf8' });
+  const out = r.stdout.split(/\r?\n/).filter((l) => l && !/SharedFunctionInfo warm>/.test(l))
+    .map((l) => l.replace(/(?:0x[0-9a-f]+|[0-9A-F]{16}) \{(?:0x[0-9a-f]+|[0-9A-F]{16}) /g, '{').replace(/(?:0x[0-9a-f]+|[0-9A-F]{16}) /g, ''));
   console.log(`--- ${c}\n${out.join('\n')}`);
 }
 ```
@@ -833,7 +833,7 @@ Inlining {<SharedFunctionInfo m>} into {<SharedFunctionInfo caller>}
 
 ```js
 // Run: node --allow-natives-syntax inline-var.mjs   (inlining limit: where the 460 comes from, and what a comment does)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const arg = process.argv[2];
 const mk = (k) => new Function('a', 'let t = a;' + 't = (t * 3 + 1) | 0;'.repeat(k) + 'return t;');
 const bodies = {
@@ -854,8 +854,8 @@ else for (const flags of [[], ['--max-inlined-bytecode-size=2000']]) {
   console.log(`--- flags: ${flags.join(' ') || '(default)'}`);
   for (const n of Object.keys(bodies)) {
     const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-turbo-inlining', '--print-bytecode', ...flags,
-      new URL(import.meta.url).pathname, n], { encoding: 'utf8', maxBuffer: 1 << 28 });
-    const out = r.stdout.split('\n');
+      fileURLToPath(import.meta.url), n], { encoding: 'utf8', maxBuffer: 1 << 28 });
+    const out = r.stdout.split(/\r?\n/);
     // bytecode length of the callee: the anonymous function made by new Function
     // the callee (made by new Function) is compiled before `run` starts, so its block is the one right before the block of `run`
     const heads = out.map((l, i) => (/\[generated bytecode for function:/.test(l) ? i : -1)).filter((i) => i >= 0);
@@ -909,7 +909,7 @@ When TurboFan has inlined enough to see an object's whole life, and the object n
 
 ```js
 // Run: node --allow-natives-syntax escape.mjs   (re-runs itself with --trace-gc, with and without escape analysis)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 if (process.argv[2] === 'child') {
   function dist(x, y) { const p = { x, y }; return Math.sqrt(p.x * p.x + p.y * p.y); } // p never leaves
   function total(n) { let t = 0; for (let i = 0; i < n; i++) t += dist(i * 0.5, 1.5); return t; }
@@ -926,9 +926,9 @@ if (process.argv[2] === 'child') {
   for (const [label, flags, which] of [['escape analysis on (default)', [], 'clean'],
     ['--no-turbo-escape', ['--no-turbo-escape'], 'clean'], ['object stored outside', [], 'leaky']]) {
     const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-gc', ...flags,
-      new URL(import.meta.url).pathname, 'child', which], { encoding: 'utf8' });
-    const scavenges = r.stdout.split('\n').filter((l) => /Scavenge/.test(l)).length;
-    const status = r.stdout.split('\n').find((l) => l.startsWith('status'));
+      fileURLToPath(import.meta.url), 'child', which], { encoding: 'utf8' });
+    const scavenges = r.stdout.split(/\r?\n/).filter((l) => /Scavenge/.test(l)).length;
+    const status = r.stdout.split(/\r?\n/).find((l) => l.startsWith('status'));
     console.log(`${label.padEnd(30)} ${status}, scavenges: ${scavenges > 20 ? 'more than 20' : scavenges}`);
   }
 }
@@ -955,7 +955,7 @@ Calling with fewer arguments assigns `undefined` to the missing parameters; extr
 
 ```js
 // Run: node --allow-natives-syntax calls.mjs   (re-runs each case with --trace-turbo-inlining --trace-deopt)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const sloppyArgs = new Function('a', 'a = 2; return arguments[0];');   // sloppy mode: arguments aliases a
 let kept;
 const T = {
@@ -986,10 +986,10 @@ if (name) {
 } else {
   for (const c of Object.keys(T)) {
     const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-turbo-inlining', '--trace-deopt',
-      new URL(import.meta.url).pathname, c], { encoding: 'utf8' });
-    const lines = r.stdout.split('\n');
+      fileURLToPath(import.meta.url), c], { encoding: 'utf8' });
+    const lines = r.stdout.split(/\r?\n/);
     const status = lines.find((l) => l.startsWith('STATUS')).slice(7);
-    const inlined = lines.filter((l) => /^Inlining 0x/.test(l)).map((l) => l.match(/<SharedFunctionInfo ?(\w*)>/)[1] || '(anonymous)').filter((n) => n !== 'call');
+    const inlined = lines.filter((l) => /^Inlining (?:0x[0-9a-f]+|[0-9A-F]{16})/.test(l)).map((l) => l.match(/<SharedFunctionInfo ?(\w*)>/)[1] || '(anonymous)').filter((n) => n !== 'call');
     const deopts = lines.filter((l) => /\[bailout/.test(l)).map((l) => l.match(/reason: ([^)]*)\)/)[1]);
     console.log(`${c.padEnd(17)} caller ${status}; target inlined: ${inlined.join(', ') || 'none'}; deopts: ${deopts.join(', ') || 'none'}`);
   }
@@ -1026,8 +1026,8 @@ const { spawnSync } = require('node:child_process');
 if (process.argv[2] !== 'child') {
   const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-turbo-inlining', __filename, 'child'], { encoding: 'utf8' });
   let inlined = false;
-  for (const l of r.stdout.split('\n')) {
-    if (/^Inlining 0x.*sum3/.test(l)) inlined = true;
+  for (const l of r.stdout.split(/\r?\n/)) {
+    if (/^Inlining (?:0x[0-9a-f]+|[0-9A-F]{16}).*sum3/.test(l)) inlined = true;
     const m = l.match(/^(\w+) +(TurboFan|not TurboFan)$/);
     if (m) { console.log(`${m[1].padEnd(15)} ${m[2]}, sum3 inlined: ${inlined ? 'yes' : 'no'}`); inlined = false; }
   }
@@ -1121,7 +1121,7 @@ withStatement   TurboFan
 
 ```js
 // Run: node --allow-natives-syntax natural.mjs   (natural tier-up: no %Optimize... call; status read after every call)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const S = {
   controlPlain: [function plain(a) { return a < 0 ? 0 : a; }, (f) => f(1)],
   controlLoop: [function plainLoop(n) { let s = 0; for (let i = 0; i < n; i++) s += i; return s; }, (f) => f(20)],
@@ -1155,8 +1155,8 @@ if (name) {
   }
   console.log(`first TurboFan at call ${first || 'never'}; status after 40000 calls: ${last}`);
 } else for (const n of Object.keys(S)) {
-  const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--single-threaded', '--no-turbo-inlining', '--no-maglev-inlining', new URL(import.meta.url).pathname, n], { encoding: 'utf8' });
-  console.log(`${n.padEnd(27)} ${r.stdout.trim() || r.stderr.split('\n')[0]}`);
+  const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--single-threaded', '--no-turbo-inlining', '--no-maglev-inlining', fileURLToPath(import.meta.url), n], { encoding: 'utf8' });
+  console.log(`${n.padEnd(27)} ${r.stdout.trim() || r.stderr.split(/\r?\n/)[0]}`);
 }
 ```
 
@@ -1195,7 +1195,7 @@ Array methods are built-ins, but TurboFan can inline the method and its callback
 
 ```js
 // Run: node --allow-natives-syntax builtins-inline.mjs   (re-runs itself with --trace-turbo-inlining)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const forms = {
   forEach: (a) => { let s = 0; a.forEach(function cbForEach(v) { s += v; }); return s; },
   map: (a) => a.map(function cbMap(v) { return v * 2; }).length,
@@ -1216,10 +1216,10 @@ if (name) {
 } else {
   for (const n of Object.keys(forms)) {
     const r = spawnSync(process.execPath, ['--allow-natives-syntax', '--trace-turbo-inlining', '--trace-deopt',
-      new URL(import.meta.url).pathname, n], { encoding: 'utf8' });
-    const inl = r.stdout.split('\n').filter((l) => /^Inlining 0x/.test(l)).map((l) => l.match(/<SharedFunctionInfo (\w+)>/)?.[1]);
-    const st = r.stdout.split('\n').find((l) => l.startsWith('STATUS')).slice(7);
-    const deopts = r.stdout.split('\n').filter((l) => /\[bailout/.test(l)).map((l) => l.match(/reason: ([^)]*)\)/)[1]);
+      fileURLToPath(import.meta.url), n], { encoding: 'utf8' });
+    const inl = r.stdout.split(/\r?\n/).filter((l) => /^Inlining (?:0x[0-9a-f]+|[0-9A-F]{16})/.test(l)).map((l) => l.match(/<SharedFunctionInfo (\w+)>/)?.[1]);
+    const st = r.stdout.split(/\r?\n/).find((l) => l.startsWith('STATUS')).slice(7);
+    const deopts = r.stdout.split(/\r?\n/).filter((l) => /\[bailout/.test(l)).map((l) => l.match(/reason: ([^)]*)\)/)[1]);
     console.log(`${n.padEnd(8)} caller ${st}; callback inlined: ${inl.some((x) => x?.startsWith('cb')) ? 'yes' : 'no'}; deopts: ${deopts.join(', ') || 'none'}`);
   }
 }
@@ -1324,7 +1324,7 @@ after %NeverOptimizeFunction          129 IsFunction|Interpreted
 
 ```js
 // Run: node --allow-natives-syntax bits-extra.mjs   (re-runs itself; shows the status bits that tiers.mjs did not reach)
-import { spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const BITS = ['IsFunction','NeverOptimize','AlwaysOptimize','MaybeDeopted','Optimized','Maglevved',
   'TurboFanned','Interpreted','MarkedForOptimization','MarkedForConcurrentOptimization',
   'OptimizingConcurrently','IsExecuting','TopmostFrameIsTurboFanned','LiteMode',
@@ -1370,8 +1370,8 @@ if (process.argv[2] === 'child') {
   for (const flags of [[], ['--always-turbofan'], ['--deopt-every-n-times=100'], ['--lite-mode'], ['--jitless'],
     ['--optimize-on-next-call-optimizes-to-maglev'], ['--optimize-maglev-optimizes-to-turbofan']]) {
     console.log(`--- flags: ${flags.join(' ') || '(none)'}`);
-    const r = spawnSync(process.execPath, ['--allow-natives-syntax', ...flags, new URL(import.meta.url).pathname, 'child', flags.length ? 'flag' : 'default'], { encoding: 'utf8' });
-    console.log(r.stdout.trimEnd() || r.stderr.split('\n')[0]);
+    const r = spawnSync(process.execPath, ['--allow-natives-syntax', ...flags, fileURLToPath(import.meta.url), 'child', flags.length ? 'flag' : 'default'], { encoding: 'utf8' });
+    console.log(r.stdout.trimEnd() || r.stderr.split(/\r?\n/)[0]);
   }
 }
 ```
@@ -1829,8 +1829,8 @@ checksum 1638000087
 </details>
 
 - **Background tabs run slower code.** In these runs, JavaScript that kept computing in a tab that was not in front (behind another tab, in a minimized window or under another window) ran as Maglev code. The probe's 200 000 timed calls took 38.4 to 48.3 ms there against 23.5 to 25.7 ms in the front tab in the first run (2026-11-28; load not recorded), and 39.2 to 58.5 ms (39.2 to 41.6 at a load average of about 3) against 23.0 to 27.5 ms in the re-run (2026-11-28, after the restart). The index loop of `loops-bench.mjs` took 25.2 to 25.9 ms per round in workload B against 13.8 to 13.9 in the first run, and 24.6 to 24.7 against 13.5 to 14.3 in the re-run (§4.2). Over both runs, a tab not in front took about 1.4 to 2.1 times as long as the front tab in the probe (first run 38.4 to 48.3 against 23.5 to 25.7 ms; re-run on the quiet machine 39.2 to 41.6 against 23.0 to 27.5 ms) and 1.7 to 1.9 times in the index loop, and up to 2.5 times in the re-run's loaded runs (58.5 against 23.0 ms), the two front-tab runs under load aside (corrected on 2026-11-28 from the saved outputs: the range "1.4 to 2.1" did not cover the loaded re-run runs) ✅[^lab-matrix]. In the third run (2026-11-28, evening, quiet machine; one-minute load average 1.88 to 2.76 at the starts) the probe took 40.4 to 47.9 ms not in front against 23.4 to 24.5 ms in the front tab (1.6 to 2.0 times), and the index loop 24.5 to 26.0 ms against 13.1 to 13.2 ms (1.9 to 2.0 times); so over the three runs a tab not in front took about 1.4 to 2.1 times as long in the probe and 1.7 to 2.0 times in the index loop on a machine that was not loaded, and the re-run's 39.2 to 41.6 ms was not what a quiet machine gives ✅[^lab-matrix]. These background-tab figures come from inline scripts of a navigated page, which by itself gives Maglev code in a front tab: see "What this means for the hidden-tab results above" below; the control without that effect kept Maglev code in 15 of 15 hidden runs, 42.6 to 58.0 ms with a wait of up to 3 seconds. So judge a benchmark or a long computation only in the tab in front, and do not compare it with a figure taken in a background tab. This was measured for one probe and one timing script, in Chrome 158 on macOS arm64, and the longest wait was 19.9 seconds (5 460 000 calls) ✅[^lab-matrix].
-- **A hidden tab shown again reaches TurboFan, about 8 seconds later.** `tier-long.js` (below) calls the probe's function in batches of 100 000 on a 250 ms timer for about 16 s; the page started hidden (hidden-tab method above) and the runner brought its tab to the front again about 6 seconds after the script started (the DevTools protocol's `Target.activateTarget`). In 5 of 5 runs of the re-run (2026-11-28, after the restart; load not recorded), `--js-flags=--allow-natives-syntax`: every reading was `25` (Maglev code) while hidden (7 batches); the page reported `visible` from 6.6 to 6.9 s; the status stayed `25` for 28 more batches and became `41` (TurboFan code) at batch 36 in every run, 7.8 to 7.9 s after the tab was shown (7.9, 7.8 and 8.1 s in three more runs of an independent reviewer, corrected on 2026-11-28 from the saved outputs: was "7.8, 7.8 and 8.1"; one-minute load average 3.31 to 4.42 logged at the end of each, also at batch 36, the page `visible` from 5.8 to 6.9 s), after 3 500 000 calls in all (2 800 000 of them after it was shown). The batch time dropped when the tab was shown, not when TurboFan came: medians 107 to 140 ms per batch while hidden (after the first batch), 26 to 35 ms visible in Maglev code, 31 to 39 ms visible in TurboFan code (6 or 7 batches per run); the reviewer's three runs: 102 to 140, 28 to 36 and 27 to 39 ms. A median here is the middle value, the higher of the two middle ones for an even count, as the `median` of this doc's scripts computes it (corrected on 2026-11-28 from the saved outputs: the reviewer's figures were given as averaged medians, 102 to 138, 28 to 35 and 27 to 36) ✅[^lab-matrix]. Both sets agree: the batch time dropped when the tab was shown, not when TurboFan came. So code that ran in a background tab gets TurboFan code back, but only after many more calls, not at once. The other direction, a tab hidden after its code reached TurboFan, was run later the same day with a runner mode that opens the second tab (`Target.createTarget`) only after the script has started: the bullet "A front tab that is then hidden" below (run of 2026-11-28, evening) ✅[^lab-matrix].
-- **Workers of a hidden page run Maglev code too.** The probe inside a dedicated `Worker` of the page (`worker-probe.js`, below), five runs each (re-run, 2026-11-28, after the restart; load not recorded): in the front tab, TurboFan code at the end in 5 of 5 (`537` at the first reading in four), 25.3 to 30.0 ms for the 200 000 timed calls; in a hidden tab, `25` (Maglev code) at all twelve readings in 5 of 5, 156.6 to 212.8 ms, slower than the page's own thread in a hidden tab (39.2 to 58.5 ms). An independent reviewer's three runs each (one-minute load average 3.83 to 4.43 logged at the end of each run): front tab, TurboFan code in 3 of 3 (`537` at the first reading in two), 25.2 to 27.1 ms; hidden tab, Maglev code at all readings in 3 of 3, 161.1 to 165.7 ms. A `SharedWorker` can be created from a `blob:` URL on a page from 127.0.0.1 (`sw-probe.js`, below), three runs each: front tab, TurboFan code in 3 of 3, 30.0 to 36.3 ms (24.0 to 31.9 ms in three more runs of the reviewer, one-minute load average 4.94 to 5.51 logged at the end of each); hidden tab, Maglev code at all readings in 3 of 3, 165.1 to 542.7 ms (146.1 to 195.3 ms in three more). The re-run's first shared-worker runs (36.3 and 542.7 ms) ran in the loaded part of the re-run: the front-tab one beside the E6 and E8 runs whose log read 27.09 to 19.87, the hidden-tab one about a minute after the last line of that log (load not recorded); its other runs: load not recorded (corrected on 2026-11-28 from the saved outputs: was "logged a load average of 19.87 to 28.13" for both) ✅[^lab-matrix]. Which process the shared worker ran in was not read ✅[^lab-matrix]. The hidden-tab workers were created by the first script of a navigated page, which by itself gives the page's own script Maglev code in a front tab: see "What this means for the hidden-tab results above" below; whether that reaches a worker's own isolate was not tested, and the control without the navigation effect was run for the page's own script only.
+- **A hidden tab shown again reaches TurboFan, about 8 seconds later.** `tier-long.js` (below) calls the probe's function in batches of 100 000 on a 250 ms timer for about 16 s; the page started hidden (hidden-tab method above) and the runner brought its tab to the front again about 6 seconds after the script started (the DevTools protocol's `Target.activateTarget`). In 5 of 5 runs of the re-run (2026-11-28, after the restart; load not recorded), `--js-flags=--allow-natives-syntax`: every reading was `25` (Maglev code) while hidden (7 batches); the page reported `visible` from 6.6 to 6.9 s; the status stayed `25` for 28 more batches and became `41` (TurboFan code) at batch 36 in every run, 7.8 to 7.9 s after the tab was shown (7.9, 7.8 and 8.1 s in three more runs of an independent reviewer, corrected on 2026-11-28 from the saved outputs: was "7.8, 7.8 and 8.1"; one-minute load average 3.31 to 4.42 logged at the end of each, also at batch 36, the page `visible` from 5.8 to 6.9 s), after 3 500 000 calls in all (2 800 000 of them after it was shown). The batch time dropped when the tab was shown, not when TurboFan came: medians 107 to 140 ms per batch while hidden (after the first batch), 26 to 35 ms visible in Maglev code, 31 to 39 ms visible in TurboFan code (6 or 7 batches per run); the reviewer's three runs: 102 to 140, 28 to 36 and 27 to 39 ms. A median here is the middle value, the higher of the two middle ones for an even count, as the `median` of this doc's scripts computes it (corrected on 2026-11-28 from the saved outputs: the reviewer's figures were given as averaged medians, 102 to 138, 28 to 35 and 27 to 36) ✅[^lab-matrix]. Both sets agree: the batch time dropped when the tab was shown, not when TurboFan came. So code that ran in a background tab gets TurboFan code back, but only after many more calls, not at once. The other direction, a tab hidden after its code reached TurboFan, was run later the same day with a runner mode that opens the second tab (`Target.createTarget`) only after the script has started: the bullet "A front tab that is then hidden" below (run of 2026-11-28, evening) ✅[^lab-matrix]. On Windows 11 x64 (Chrome 158.0.8127.89, 2026-12-03) TurboFan code also came at batch 36, in 5 of 5 runs, 8.0 to 8.4 s after the first batch that read `visible`: bullet "Chrome 158 on Windows 11 x64, second run" below ✅[^lab-windows-chrome-1203]. On Windows the drop in batch time before TurboFan came followed V8's efficiency mode, not the batch spacing or the renderer's priority: with `--js-flags=--efficiency-mode` the tab shown again ran its Maglev code as slowly after the showing as before it (2026-12-03, evening; bullet "Chrome 158 on Windows 11 x64, third run" below) ✅[^lab-windows-chrome-t189].
+- **Workers of a hidden page run Maglev code too.** The probe inside a dedicated `Worker` of the page (`worker-probe.js`, below), five runs each (re-run, 2026-11-28, after the restart; load not recorded): in the front tab, TurboFan code at the end in 5 of 5 (`537` at the first reading in four), 25.3 to 30.0 ms for the 200 000 timed calls; in a hidden tab, `25` (Maglev code) at all twelve readings in 5 of 5, 156.6 to 212.8 ms, slower than the page's own thread in a hidden tab (39.2 to 58.5 ms). An independent reviewer's three runs each (one-minute load average 3.83 to 4.43 logged at the end of each run): front tab, TurboFan code in 3 of 3 (`537` at the first reading in two), 25.2 to 27.1 ms; hidden tab, Maglev code at all readings in 3 of 3, 161.1 to 165.7 ms. A `SharedWorker` can be created from a `blob:` URL on a page from 127.0.0.1 (`sw-probe.js`, below), three runs each: front tab, TurboFan code in 3 of 3, 30.0 to 36.3 ms (24.0 to 31.9 ms in three more runs of the reviewer, one-minute load average 4.94 to 5.51 logged at the end of each); hidden tab, Maglev code at all readings in 3 of 3, 165.1 to 542.7 ms (146.1 to 195.3 ms in three more). The re-run's first shared-worker runs (36.3 and 542.7 ms) ran in the loaded part of the re-run: the front-tab one beside the E6 and E8 runs whose log read 27.09 to 19.87, the hidden-tab one about a minute after the last line of that log (load not recorded); its other runs: load not recorded (corrected on 2026-11-28 from the saved outputs: was "logged a load average of 19.87 to 28.13" for both) ✅[^lab-matrix]. Which process the shared worker ran in was not read ✅[^lab-matrix]. The hidden-tab workers were created by the first script of a navigated page, which by itself gives the page's own script Maglev code in a front tab: see "What this means for the hidden-tab results above" below; whether that reaches a worker's own isolate was not tested, and the control without the navigation effect was run for the page's own script only. On Windows 11 x64 (2026-12-03) the workers of a hidden tab whose script was inserted without a navigation also ran Maglev code (5 of 5 dedicated, 3 of 3 shared), so there the hiding alone keeps a worker in Maglev code: bullet "Chrome 158 on Windows 11 x64, second run" below ✅[^lab-windows-chrome-1203]. Whether the navigation effect reaches a worker was then tested on Windows (2026-12-03, evening): a dedicated and a shared worker created by the first script of a page reached by `location.replace()` ran TurboFan code in the focused front tab (3 of 3 each) while that page's own inline probe ran Maglev code (3 of 3), so there it did not reach the worker; in a tab behind another tab the same workers ran Maglev code (3 of 3 each): bullet "Chrome 158 on Windows 11 x64, third run" below ✅[^lab-windows-chrome-t189].
 - **Battery saver turns TurboFan off, in V8 and through Chrome's Energy Saver.** The probe in the front tab of a visible window, three runs each. With the V8 flag `--battery-saver-mode` (`--js-flags=--allow-natives-syntax,--battery-saver-mode`): `25` (Maglev code) at all twelve readings in 3 of 3, 39.7 to 40.5 ms, while the page reported `visible` and had focus. With Chrome's own Energy Saver turned on in the throwaway profile and no V8 flag: `25` at all readings in 3 of 3, 39.4 to 41.5 ms; the same runner with the preference set to off gave TurboFan code in 2 of 2, 23.5 and 27.2 ms (re-run, 2026-11-28, after the restart; load not recorded). An independent reviewer's runs (one-minute load average 6.09 to 6.82 logged at the end of each run) gave the same: `--battery-saver-mode` Maglev code in 3 of 3, 39.8 to 40.1 ms; Energy Saver on, Maglev code in 3 of 3, 39.6 to 40.3 ms; off, TurboFan code in 2 of 2, 23.6 and 24.0 ms. The machine was on mains power. No command-line switch turns Energy Saver on (the only switch in the manager's source, `--force-device-has-battery`, only makes Chrome act as if the device had a battery) ✅[^cr-bsm-manager], so the preference was seeded: the file `Local State` of the empty profile folder was written before Chrome started with `{"performance_tuning":{"battery_saver_mode":{"state":3}}}`, the key and the value `kEnabled = 3` of `BatterySaverModeState` ✅[^cr-tuning-prefs], a Local State preference ✅[^cr-tuning-prefs-cc]; it still read `3` when the browser closed. V8 15.8 decides this in `ShouldOptimize`, which returns "do not optimize" for TurboFan whenever `BatterySaverModeEnabled()` is true, with no call-count delay as in efficiency mode ✅[^v8-tiering-158]; Chrome passes the mode to each renderer (`SetBatterySaverMode`) ✅[^cr-bsm-manager], and the renderer to all its V8 isolates ✅[^cr-render-thread]. So with Energy Saver on, even the front tab times Maglev code, and a battery-powered laptop below its threshold can do the same by default (the preference's default is `kEnabledBelowThreshold`, an inference from the source: no run was made on battery power) ✅[^lab-matrix].
 - **A hidden tab slows long work by about 5 times, from its fourth task on.** The 20-second variant above with `--no-efficiency-mode`, so that the tier is not the cause (TurboFan code at every reading), three runs of the re-run (2026-11-28, after the restart; load not recorded): batches 1 to 3 took 25.1 to 27.6 ms; from batch 4 on, the batches took 30.5 to 243.9 ms, medians 122.3, 130.5 and 130.2 ms, 4.83, 4.98 and 4.88 times the median of the first three: the ratio is, per run, the median of batches 4 to 26 divided by the median of batches 1 to 3 of the same run (corrected on 2026-11-28 from the saved outputs: was "4.7 to 4.9 times"). Three more runs of a reviewer, one-minute load average 2.90 to 4.55 logged at the end of each: medians 129.0, 130.0 and 136.4 ms, 5.00, 5.35 and 5.15 times. With the default flags (Maglev code, three runs of the re-run, load not recorded), formed the same way: medians 181.6, 222.2 and 241.9 ms against 43.0 to 44.8, 4.22, 4.96 and 5.60 times ✅[^lab-matrix]. The first run (2026-11-28; load not recorded) had two runs of this variant: the later batches took 32.7 to 187.3 ms against 24.7 to 28.4 ms in batches 1 to 3; it gave no medians. The slowdown began at batch 4 in 3 of 3 runs, 0.1 s after the script started and about 3.3 s after the tab was hidden. One run with the script started 15 seconds after the tab was hidden (`--settle=15000`): batches 1 to 3 were again fast (25.9 to 27.2 ms) and batch 4 slow (111.6 ms; median of batches 4 to 26: 126.4 ms, 4.86 times); the reviewer's run of it gave 23.9 to 27.5 ms and 122.2 ms (median 141.3 ms, 5.81 times; load average 2.49 logged at its end), so the slowdown does not come with the time since the tab was hidden but with the script's fourth task, its third timer callback (an inference from four runs; the reviewer's four runs of the same two cases also slowed from batch 4 on). With `--disable-renderer-backgrounding` the fourth task was not slow, but later batches were about 2 times slower than the first three from the seventh batch on in 3 of 3 runs of a reviewer (medians 46.5, 47.8 and 50.6 ms against 23.5 to 28.1 ms in batches 1 to 6, 1.94 to 2.12 times the median of batches 1 to 3; corrected on 2026-11-28 from the saved outputs: was "against 23.8 to 28.1"; load average 2.13 logged at the end of the first, the other two not logged; the re-run's own run: 22.7 to 42.6 ms per batch; the one first-run run of 2026-11-28: 21.4 to 57.6 ms); its cause, the 1-second spacing of the hidden tab's timer tasks, is in the bullet "With `--disable-renderer-backgrounding`, the smaller slowdown" below (run of 2026-11-28, evening). What the sources say: on macOS, Chromium's lowest process priority, `kBestEffort`, puts the process in the background role with suppression on, which sets a low CPU priority and throttles timers ✅[^cr-process-mac], and with `--disable-renderer-backgrounding` the renderer process "is kept visible" and the priority override is ignored ✅[^cr-rphi]. Which priority a hidden renderer gets was not read, so that this priority is the cause of the slowdown is an inference; why it starts with the fourth task was not examined ✅[^lab-matrix]. On Windows 11 x64 (2026-12-02) the hidden renderer was read in the idle priority class with EcoQoS on, and the later batches did not slow down: the bullet "Chrome 158 on Windows 11 x64" below.
 
@@ -2103,7 +2103,7 @@ status every 5000 calls: 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 200k c
 status every 5000 calls: 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 200k calls ms 23.7 | visibility visible hasFocus false 78000009
 ```
 </details>
-- **A page reached by a same-site navigation can run its first script as Maglev code even in the focused front tab; from its next task on, TurboFan comes as usual.** The question: can a benchmark page that navigates before it measures miss TurboFan in the front tab, or did the smoke setup of the bullet "A visible window without the focus" cause it? Method: the probe of this section in the front tab of a visible window with the focus, served from 127.0.0.1, in four ways: (a) the control, the probe inserted as a `<script>` element without navigation (runner mode `focused`); (b) Chrome started on a waiting page that polls every 200 ms until `document.visibilityState` is `visible` and `document.hasFocus()` is `true`, waits 3 000 ms with that state holding and then calls `location.replace()` with the address of the page that holds the probe as an inline script, on the same origin (runner mode `focused-nav --nav=replace`, the smoke runs' sequence); (c) the same with `location.href = …` (`--nav=href`); (d) no waiting page: Chrome started on the probe page's address (`direct`). Each run counts only if the page reported `visible` and the focus when the probe started and when it ended. Run of 2026-11-29, morning (Chrome 158.0.8127.89 on macOS 26.1 arm64, Apple M2, on AC power; screen unlocked, one browser window at a time, each run inside the machine-wide lab lock; one-minute load average 2.18 to 6.82 at the start of the runs), `--js-flags=--allow-natives-syntax`, 54 valid runs, 8 runs marked invalid (the page had no focus) and repeated: (a) TurboFan code at the end in 5 of 5, 23.1 to 35.8 ms for the 200 000 timed calls (load 2.18 to 3.28); (b) `25` (Maglev code) at all twelve readings in 5 of 5, 46.9 to 49.9 ms (2.47 to 3.28); (c) Maglev code in 2 of 5 (41.2 and 48.4 ms), TurboFan code in 3 of 5 (29.8 to 30.6 ms) (2.28 to 3.50); (d) TurboFan code in 5 of 5, 23.6 to 34.4 ms (2.18 to 5.22) ✅[^lab-matrix]. So the smoke observation reproduced. Second set (2026-11-29, morning, by a second agent, the same runner modes, `--js-flags=--allow-natives-syntax`, 3 valid runs each, 1 more marked invalid for no focus and repeated; one-minute load average at the start in brackets): (a) TurboFan code in 3 of 3, 28.6 to 34.8 ms (2.27 to 2.68); (b) Maglev code at all twelve readings in 4 of 5 runs, 44.6 to 47.0 ms, and TurboFan code in 1 of 5 (31.7 ms), counting two extra runs made because the first three were 2 of 3 (1.75 to 2.62); (d) TurboFan code in 3 of 3, 23.5 to 23.6 ms, with `537` at the first readings (2.19 to 2.81); (b) with the probe started from a timer of 3 000 ms: TurboFan code in 3 of 3, 32.7 to 36.4 ms (2.19 to 2.81). So the order of the first set held and the claim of (b) is weaker than its first count: Maglev code in 9 of the 10 (b) runs of both sets, not in all of them ✅[^lab-matrix]. What it depends on, (b) with one change at a time, three runs each: the probe started from a timer instead of running as the page's inline script, `setTimeout` 0, 3 000 or 10 000 ms after the script began: TurboFan code in 9 of 9 (28.5 to 35.5 ms); the 20-second variant of the probe: its inline probe was Maglev code in 2 of 3 (45.6 and 46.3 ms), but every one of its 791 to 794 later batches, the first of them started by `setTimeout(more, 0)` right after, read `41` (medians 20.3 to 20.5 ms); `--js-flags=--allow-natives-syntax,--no-efficiency-mode`: TurboFan code in 3 of 3; `--disable-renderer-backgrounding`: 3 of 3; a navigation to 127.0.0.1 on another port (another origin, the same site): Maglev code in 2 of 3; to `localhost` on another port (another site): TurboFan code in 3 of 3; (b) unchanged in the same batch: Maglev code in 3 of 3, and the control (a) TurboFan code in 3 of 3 ✅[^lab-matrix]. So it is the code of the navigated document's first task, after a same-site navigation, and the two flags that switch efficiency mode off remove it: that the renderer is briefly treated as not visible while the new document commits is an inference from those two flags; which signal does it was not read in the source. The renderer that used the most CPU during the run already existed before the navigation in every run, also for `localhost`, so whether the process changed is not settled (Chrome may keep a spare renderer), and `ps` read priority 4 for that renderer in two runs of (b) and two of (a) alike, so the operating system's priority does not separate the two outcomes. For a benchmark: start the timed code from a timer or an event after the page has loaded, not in the inline script of a page reached by a same-site navigation (measured only in Chrome 158 on macOS arm64, with a same-origin and a same-site navigation; a navigation to another site was tried in 3 runs only, all TurboFan code; other browsers, other operating systems and a cold start of the browser on a loaded machine were not examined) ✅[^lab-matrix].
+- **A page reached by a same-site navigation can run its first script as Maglev code even in the focused front tab; from its next task on, TurboFan comes as usual.** The question: can a benchmark page that navigates before it measures miss TurboFan in the front tab, or did the smoke setup of the bullet "A visible window without the focus" cause it? Method: the probe of this section in the front tab of a visible window with the focus, served from 127.0.0.1, in four ways: (a) the control, the probe inserted as a `<script>` element without navigation (runner mode `focused`); (b) Chrome started on a waiting page that polls every 200 ms until `document.visibilityState` is `visible` and `document.hasFocus()` is `true`, waits 3 000 ms with that state holding and then calls `location.replace()` with the address of the page that holds the probe as an inline script, on the same origin (runner mode `focused-nav --nav=replace`, the smoke runs' sequence); (c) the same with `location.href = …` (`--nav=href`); (d) no waiting page: Chrome started on the probe page's address (`direct`). Each run counts only if the page reported `visible` and the focus when the probe started and when it ended. Run of 2026-11-29, morning (Chrome 158.0.8127.89 on macOS 26.1 arm64, Apple M2, on AC power; screen unlocked, one browser window at a time, each run inside the machine-wide lab lock; one-minute load average 2.18 to 6.82 at the start of the runs), `--js-flags=--allow-natives-syntax`, 54 valid runs, 8 runs marked invalid (the page had no focus) and repeated: (a) TurboFan code at the end in 5 of 5, 23.1 to 35.8 ms for the 200 000 timed calls (load 2.18 to 3.28); (b) `25` (Maglev code) at all twelve readings in 5 of 5, 46.9 to 49.9 ms (2.47 to 3.28); (c) Maglev code in 2 of 5 (41.2 and 48.4 ms), TurboFan code in 3 of 5 (29.8 to 30.6 ms) (2.28 to 3.50); (d) TurboFan code in 5 of 5, 23.6 to 34.4 ms (2.18 to 5.22) ✅[^lab-matrix]. So the smoke observation reproduced. Second set (2026-11-29, morning, by a second agent, the same runner modes, `--js-flags=--allow-natives-syntax`, 3 valid runs each, 1 more marked invalid for no focus and repeated; one-minute load average at the start in brackets): (a) TurboFan code in 3 of 3, 28.6 to 34.8 ms (2.27 to 2.68); (b) Maglev code at all twelve readings in 4 of 5 runs, 44.6 to 47.0 ms, and TurboFan code in 1 of 5 (31.7 ms), counting two extra runs made because the first three were 2 of 3 (1.75 to 2.62); (d) TurboFan code in 3 of 3, 23.5 to 23.6 ms, with `537` at the first readings (2.19 to 2.81); (b) with the probe started from a timer of 3 000 ms: TurboFan code in 3 of 3, 32.7 to 36.4 ms (2.19 to 2.81). So the order of the first set held and the claim of (b) is weaker than its first count: Maglev code in 9 of the 10 (b) runs of both sets, not in all of them ✅[^lab-matrix]. What it depends on, (b) with one change at a time, three runs each: the probe started from a timer instead of running as the page's inline script, `setTimeout` 0, 3 000 or 10 000 ms after the script began: TurboFan code in 9 of 9 (28.5 to 35.5 ms); the 20-second variant of the probe: its inline probe was Maglev code in 2 of 3 (45.6 and 46.3 ms), but every one of its 791 to 794 later batches, the first of them started by `setTimeout(more, 0)` right after, read `41` (medians 20.3 to 20.5 ms); `--js-flags=--allow-natives-syntax,--no-efficiency-mode`: TurboFan code in 3 of 3; `--disable-renderer-backgrounding`: 3 of 3; a navigation to 127.0.0.1 on another port (another origin, the same site): Maglev code in 2 of 3; to `localhost` on another port (another site): TurboFan code in 3 of 3; (b) unchanged in the same batch: Maglev code in 3 of 3, and the control (a) TurboFan code in 3 of 3 ✅[^lab-matrix]. So it is the code of the navigated document's first task, after a same-site navigation, and the two flags that switch efficiency mode off remove it: that the renderer is briefly treated as not visible while the new document commits is an inference from those two flags; which signal does it was not read in the source. The renderer that used the most CPU during the run already existed before the navigation in every run, also for `localhost`, so whether the process changed is not settled (Chrome may keep a spare renderer), and `ps` read priority 4 for that renderer in two runs of (b) and two of (a) alike, so the operating system's priority does not separate the two outcomes. For a benchmark: start the timed code from a timer or an event after the page has loaded, not in the inline script of a page reached by a same-site navigation (measured only in Chrome 158 on macOS arm64, with a same-origin and a same-site navigation; a navigation to another site was tried in 3 runs only, all TurboFan code; other browsers, other operating systems and a cold start of the browser on a loaded machine were not examined) ✅[^lab-matrix]. On Windows 11 x64 with Chrome 158.0.8127.89 (2026-12-03) the inline probe was Maglev code in 5 of 5 runs after `location.replace()` and in 5 of 5 after `location.href = …`, and TurboFan code without the navigation, from a 3 000 ms timer and with either flag; those runs were judged by a changed validity rule, because there the probe page's first script read `hasFocus()` `false`: bullet "Chrome 158 on Windows 11 x64, second run" below ✅[^lab-windows-chrome-1203]. The one-change runs of this bullet, run on Windows that evening, showed the effect reaching further there: Maglev code with the probe started from a 0 ms timer (3 of 3) and after a navigation to another origin and to another site (3 of 3 each, the other site in another renderer process), TurboFan code from a 10 000 ms timer (3 of 3); bullet "Chrome 158 on Windows 11 x64, third run" below ✅[^lab-windows-chrome-t189].
 
 <details><summary>The navigation cases: the runner modes, the delayed probe and the first output of each case</summary>
 
@@ -2169,7 +2169,7 @@ minimized window 2: status every 5000 calls: 25 25 25 25 25 25 25 25 25 25 25 25
 minimized window 3: status every 5000 calls: 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 200k calls ms 45.8 | visibility visible hasFocus true 78000009
 ```
 </details>
-- **Chrome 158 on Windows 11 x64: a tab behind another tab, a minimized window and a covered window ran Maglev code, as on macOS, and their renderer process got the idle priority class with EcoQoS on; but TurboFan code in a hidden tab ran at its front-tab speed, and the later batches of a hidden tab did not slow down.** The question (tracker item T-53): lowering a hidden renderer's priority is operating-system code (`process_mac.cc` on macOS, above), so does "a hidden tab stays in Maglev code and runs slower" hold on Windows? Machine: an ASUS ROG Strix G512LI laptop, Intel Core i7-10750H (Comet Lake, 6 cores and 12 threads, 2.6 GHz base, SSE4.2 and AVX2, no AVX-512, no efficiency cores), 31.8 GB of memory, Windows 11 Pro 10.0.26300 x64, on AC power with the power plan "Performance", screen 1920 × 1080 at 125 % scaling. Build: Google Chrome 158.0.8127.37 as installed (Authenticode signature valid, signed by Google LLC), which reports V8 15.8.62.31, the V8 version of the macOS runs (Chrome 158.0.8127.89 there). Run of 2026-12-02, evening (13:09 to 13:22 UTC), `--js-flags=--allow-natives-syntax`, a new empty profile folder per run, one browser at a time, the session unlocked and the display on before and after every run: 64 runs, all valid (the page reported the state of its mode when the script started and when it ended), none refused ✅[^lab-windows-chrome]. Load: Windows has no load average, so the runner read the whole machine's CPU use over the second before each run: 5.0 to 44.3 %, median 11.5 %, 12 of the 64 runs at 15 % or more (another agent was writing documents on the machine; the batch was meant to wait for less than 15 % before each run, but a script error passed that option to the runner as single characters, so it never waited; found after the run) ✅[^lab-windows-chrome]. Two Windows terms the results use. A process's *priority class* sets the base priority of its threads: a thread of normal priority in an `IDLE_PRIORITY_CLASS` process has base priority 4, in a `NORMAL_PRIORITY_CLASS` process 8, and the scheduler runs the highest-priority ready thread first ✅[^ms-sched-prio]; so an idle-class process is like a standby passenger, who gets a seat only when no regular passenger wants it. *EcoQoS* is Windows 11's "eco mode" that a process can ask for: Windows then always picks the most efficient CPU frequency for it and schedules it on efficient cores ✅[^ms-qos]. The results, the probe of this section first ("ms" is the time of its 200 000 timed calls; "renderer" is the priority class and EcoQoS state of the test page's renderer process, read 1 s after the page reached its state and again after the result; the macOS column summarizes the runs above):
+- **Chrome 158 on Windows 11 x64: a tab behind another tab, a minimized window and a covered window ran Maglev code, as on macOS, and their renderer process got the idle priority class with EcoQoS on; but TurboFan code in a hidden tab ran at its front-tab speed, and the later batches of a hidden tab did not slow down.** The question (tracker item T-53): lowering a hidden renderer's priority is operating-system code (`process_mac.cc` on macOS, above), so does "a hidden tab stays in Maglev code and runs slower" hold on Windows? Machine: an ASUS ROG Strix G512LI laptop, Intel Core i7-10750H (Comet Lake, 6 cores and 12 threads, 2.6 GHz base, SSE4.2 and AVX2, no AVX-512, no efficiency cores), 31.8 GB of memory, Windows 11 Pro 10.0.26300 x64, on AC power with the power plan "Performance", screen 1920 × 1080 at 125 % scaling. Build: Google Chrome 158.0.8127.37 as installed (Authenticode signature valid, signed by Google LLC), which reports V8 15.8.62.31, the V8 version of the macOS runs (Chrome 158.0.8127.89 there). Run of 2026-12-02, evening (13:09 to 13:22 UTC), `--js-flags=--allow-natives-syntax`, a new empty profile folder per run, one browser at a time, the session unlocked and the display on before and after every run: 64 runs, all valid (the page reported the state of its mode when the script started and when it ended), none refused ✅[^lab-windows-chrome]. Load: Windows has no load average, so the runner read the whole machine's CPU use over the second before each run: 5.0 to 44.3 %, median 11.5 %, 12 of the 64 runs at 15 % or more (another agent was writing documents on the machine; the batch was meant to wait for less than 15 % before each run, but a script error passed that option to the runner as single characters, so it never waited; found after the run) ✅[^lab-windows-chrome]. Those 12 runs were run again on 2026-12-03 with the wait working: the next bullet. Two Windows terms the results use. A process's *priority class* sets the base priority of its threads: a thread of normal priority in an `IDLE_PRIORITY_CLASS` process has base priority 4, in a `NORMAL_PRIORITY_CLASS` process 8, and the scheduler runs the highest-priority ready thread first ✅[^ms-sched-prio]; so an idle-class process is like a standby passenger, who gets a seat only when no regular passenger wants it. *EcoQoS* is Windows 11's "eco mode" that a process can ask for: Windows then always picks the most efficient CPU frequency for it and schedules it on efficient cores ✅[^ms-qos]. The results, the probe of this section first ("ms" is the time of its 200 000 timed calls; "renderer" is the priority class and EcoQoS state of the test page's renderer process, read 1 s after the page reached its state and again after the result; the macOS column summarizes the runs above):
 
   | Case (runs on Windows) | Windows: tier at the end; ms | Windows: renderer | macOS (above) |
   |---|---|---|---|
@@ -2195,7 +2195,7 @@ minimized window 3: status every 5000 calls: 25 25 25 25 25 25 25 25 25 25 25 25
   | The same with `--disable-renderer-backgrounding` (3) | `41` at every reading; 22, 23 and 23 batches, about 1 s apart from the second or the third; 42.5 to 67.8 ms; median ratio of batches 7 on to batches 1 to 6: 1.05, 1.03 and 1.13 | normal, unset | `41`; batches 1 to 6 back to back, then about 1 s apart; ratio 1.75 to 2.03 |
   | The same with `--disable-renderer-backgrounding` and `--disable-background-timer-throttling` (3) | `41`; 386, 391 and 382 batches back to back; 41.8 to 75.4 ms; median ratio of batches 4 on to batches 1 to 3: 0.96, 0.82 and 0.96 | normal, unset | `41`; 792 to 797 batches back to back; no slowdown |
 
-  Both tables are the records of these 64 runs ✅[^lab-windows-chrome]. What the readings and the source say. At tag 158.0.8127.37, `Process::SetPriority` on Windows gives a process `IDLE_PRIORITY_CLASS` only for `kBestEffort` and `NORMAL_PRIORITY_CLASS` for `kUserVisible` and `kUserBlocking`, and it turns EcoQoS on for every priority except `kUserBlocking`, for which it unsets it; the EcoQoS part is behind the feature `kUseEcoQoSForBackgroundProcess`, on by default ✅[^cr-process-win-158-37]. `kUserBlocking` would get `ABOVE_NORMAL_PRIORITY_CLASS` only with `kUserBlockingAboveNormalPriority`, off by default ✅[^cr-base-features-158-37]. The browser sends `kUserVisible` as `kUserBlocking` while `kUserVisibleProcessPriority` is off, its default, and with `--disable-renderer-backgrounding` it keeps the renderer process visible ✅[^cr-rphi-158-37]. So the readings fit the defaults: a hidden renderer was set to `kBestEffort` (no other priority maps to the idle class in that file, so this is a deduction from the reading and the source; field trials could change the defaults, and the readings show they did not here), and a visible one, a headless one and one under `--disable-renderer-backgrounding` to `kUserBlocking` ✅[^lab-windows-chrome]. The macOS runs left open which priority a hidden renderer gets (bullet "A hidden tab slows long work" above); on Windows it is `kBestEffort`. What decides the tier: with `--no-efficiency-mode` the hidden renderer stayed in the idle class with EcoQoS on and still got TurboFan code, and with `--disable-background-timer-throttling` alone it kept Maglev code ✅[^lab-windows-chrome], so on Windows the tier follows V8's efficiency mode, which the renderer sets from the hidden state in platform-independent code (§6.4), not the operating system's priority. What decides the speed: TurboFan code in the idle-class, EcoQoS renderer ran about as fast as in the front tab (`f1` after the hiding: hidden over visible 0.99 to 1.19; `--no-efficiency-mode`: 39.7 and 53.0 ms, inside the focused front tab's 40.0 to 65.0, and 75.3 ms in the run that started at 44.3 % CPU use), and the hidden tab's timer spacing of about 1 s did not make the later batches slower (ratios 0.91 to 1.18 with the default flags, 1.03 to 1.13 with `--disable-renderer-backgrounding`) ✅[^lab-windows-chrome]. So on this machine, with little else running, the hidden probe was slower because of its tier, not its process priority: `f2`'s median (Maglev code) was 2.31 to 2.41 times `f1`'s hidden median (TurboFan code) in the same run (43.3 / 18.5, 48.0 / 20.8, 47.9 / 19.9, 47.5 / 19.9, 44.3 / 18.5), and the probe in a tab not in front (87.4 to 124.9 ms) was 1.3 to 3.1 times the focused front tab's (40.0 to 65.0 ms) ✅[^lab-windows-chrome]. That the idle class costs nothing while no other thread wants the core, and that EcoQoS did not lower the clock enough to measure on this Intel CPU, which has no efficiency cores, on AC power with the "Performance" plan, are inferences: no reading of the clock or the core was made, and no run was made under load or on battery. They fit the macOS difference (priority 4 and slower batches on the Apple M2, which has efficiency cores; bullet "With `--disable-renderer-backgrounding`, the smaller slowdown" above), which is an inference too. One more difference: on Windows the probe run as the first script of the page Chrome was started on (front tab, headless: 70.2 to 86.4 ms) took longer than the probe inserted after the 3-second wait (focused, unfocused, hidden with `--disable-renderer-backgrounding`: 40.0 to 65.0 ms), all TurboFan code; on macOS it was the other way round (bullet "A visible window without the focus" above). So compare Windows rows only with rows loaded the same way; the cause was not examined ✅[^lab-windows-chrome]. The screen: on Windows, Chrome's occlusion tracker marks every window that is not minimized as occluded while the session is locked or the display is off, and recalculates when the session is unlocked or the display comes on ✅[^cr-occl-win-158-37]. So a locked screen hides even the front tab there, unlike the macOS runs with the screen locked (bullet above), and the runner refuses to run while the session is locked or the display is off; no run with a locked session was made on Windows. Not run on Windows: the navigation case in a focused front tab, a hidden tab shown again, workers, battery saver and Energy Saver, the timing pages of §4.2, a loaded machine, battery power, Windows on arm64 ✅[^lab-windows-chrome].
+  Both tables are the records of these 64 runs ✅[^lab-windows-chrome]. What the readings and the source say. At tag 158.0.8127.37, `Process::SetPriority` on Windows gives a process `IDLE_PRIORITY_CLASS` only for `kBestEffort` and `NORMAL_PRIORITY_CLASS` for `kUserVisible` and `kUserBlocking`, and it turns EcoQoS on for every priority except `kUserBlocking`, for which it unsets it; the EcoQoS part is behind the feature `kUseEcoQoSForBackgroundProcess`, on by default ✅[^cr-process-win-158-37]. `kUserBlocking` would get `ABOVE_NORMAL_PRIORITY_CLASS` only with `kUserBlockingAboveNormalPriority`, off by default ✅[^cr-base-features-158-37]. The browser sends `kUserVisible` as `kUserBlocking` while `kUserVisibleProcessPriority` is off, its default, and with `--disable-renderer-backgrounding` it keeps the renderer process visible ✅[^cr-rphi-158-37]. So the readings fit the defaults: a hidden renderer was set to `kBestEffort` (no other priority maps to the idle class in that file, so this is a deduction from the reading and the source; field trials could change the defaults, and the readings show they did not here), and a visible one, a headless one and one under `--disable-renderer-backgrounding` to `kUserBlocking` ✅[^lab-windows-chrome]. The macOS runs left open which priority a hidden renderer gets (bullet "A hidden tab slows long work" above); on Windows it is `kBestEffort`. What decides the tier: with `--no-efficiency-mode` the hidden renderer stayed in the idle class with EcoQoS on and still got TurboFan code, and with `--disable-background-timer-throttling` alone it kept Maglev code ✅[^lab-windows-chrome], so on Windows the tier follows V8's efficiency mode, which the renderer sets from the hidden state in platform-independent code (§6.4), not the operating system's priority. What decides the speed: TurboFan code in the idle-class, EcoQoS renderer ran about as fast as in the front tab (`f1` after the hiding: hidden over visible 0.99 to 1.19; `--no-efficiency-mode`: 39.7 and 53.0 ms, inside the focused front tab's 40.0 to 65.0, and 75.3 ms in the run that started at 44.3 % CPU use), and the hidden tab's timer spacing of about 1 s did not make the later batches slower (ratios 0.91 to 1.18 with the default flags, 1.03 to 1.13 with `--disable-renderer-backgrounding`) ✅[^lab-windows-chrome]. So on this machine, with little else running, the hidden probe was slower because of its tier, not its process priority: `f2`'s median (Maglev code) was 2.31 to 2.41 times `f1`'s hidden median (TurboFan code) in the same run (43.3 / 18.5, 48.0 / 20.8, 47.9 / 19.9, 47.5 / 19.9, 44.3 / 18.5), and the probe in a tab not in front (87.4 to 124.9 ms) was 1.3 to 3.1 times the focused front tab's (40.0 to 65.0 ms) ✅[^lab-windows-chrome]. On 2026-12-03, `tier-long.js` ran its Maglev code about twice as slow while its tab was hidden as after it was shown, so for that code the tier was not the whole cause: the next bullet ✅[^lab-windows-chrome-1203]. That the idle class costs nothing while no other thread wants the core, and that EcoQoS did not lower the clock enough to measure on this Intel CPU, which has no efficiency cores, on AC power with the "Performance" plan, are inferences: no reading of the clock or the core was made, and no run was made under load or on battery. They fit the macOS difference (priority 4 and slower batches on the Apple M2, which has efficiency cores; bullet "With `--disable-renderer-backgrounding`, the smaller slowdown" above), which is an inference too. One more difference: on Windows the probe run as the first script of the page Chrome was started on (front tab, headless: 70.2 to 86.4 ms) took longer than the probe inserted after the 3-second wait (focused, unfocused, hidden with `--disable-renderer-backgrounding`: 40.0 to 65.0 ms), all TurboFan code; on macOS it was the other way round (bullet "A visible window without the focus" above). So compare Windows rows only with rows loaded the same way; the cause was not examined ✅[^lab-windows-chrome]. The screen: on Windows, Chrome's occlusion tracker marks every window that is not minimized as occluded while the session is locked or the display is off, and recalculates when the session is unlocked or the display comes on ✅[^cr-occl-win-158-37]. So a locked screen hides even the front tab there, unlike the macOS runs with the screen locked (bullet above), and the runner refuses to run while the session is locked or the display is off; no run with a locked session was made on Windows. Not run on Windows: the navigation case in a focused front tab, a hidden tab shown again, workers, battery saver and Energy Saver, the timing pages of §4.2, a loaded machine, battery power, Windows on arm64 ✅[^lab-windows-chrome]. The first three were run on 2026-12-03, with Chrome 158.0.8127.89: the next bullet.
 
 <details><summary>Chrome on Windows: what replaced the macOS parts of the runner, and the first output of each case</summary>
 
@@ -2308,6 +2308,230 @@ batch 14 at 12.8 s: 200k calls ms 109.3, status 25, visibility hidden
 batch 15 at 13.8 s: 200k calls ms 154.5, status 25, visibility hidden
 batch 16 at 21.4 s: 200k calls ms 110.4, status 25, visibility hidden
 checksum 1038000057
+```
+</details>
+- **Chrome 158 on Windows 11 x64, second run (2026-12-03): after a same-site navigation the inline probe ran as Maglev code in 10 of 10 runs in the focused front tab; a hidden tab shown again reached TurboFan code at the same batch as on macOS; workers of a hidden tab stayed in Maglev code without any navigation; the 12 runs of 2026-12-02 that started at 15 % CPU use or more kept their tiers.** Every result in this bullet: Windows 11 x64, Chrome 158.0.8127.89, V8 15.8.62.31, 2026-12-03. The question (tracker item T-153): do the three cases the bullet above lists as not run on Windows (the navigation case, a hidden tab shown again, workers) behave there as on macOS, and do the 12 runs of 2026-12-02 that started at 15 % CPU use or more give the same results when the runner waits for a quiet machine? Machine and settings: those of the bullet above (the same laptop, AC power, power plan "Performance"). Build: the installed Chrome had changed from 158.0.8127.37 to 158.0.8127.89, the build of the macOS runs (the lab installed nothing), and `Browser.getVersion` reported V8 15.8.62.31, as the day before. Runner: the one of the bullet above, with the additions in the details block below; since 2026-12-03 it is in this repository with its batch scripts and probes, `research/js-runtime/v8-chrome-background-tabs-windows/`. Two batches, `--js-flags=--allow-natives-syntax`, a new empty profile per run, one browser at a time, the session unlocked and the display on before and after every run, each run started only once the whole machine's CPU use over one second was below 15 %: first the 12 runs again (08:54 to 08:56 UTC; CPU use before them 5.8 to 11.8 %, median 7.3 %; the runner waited 1 007 and 4 029 ms before two of them), then 50 runs of the new cases (09:04 to 09:11 UTC; 5.4 to 14.9 %, median 8.9 %; it waited 1 010 to 1 012 ms before three). All 62 runs were valid and none was refused or repeated: the second batch's records and its log's verdict lines both number 50, and neither log has a retry line ✅[^lab-windows-chrome-1203]. Two smoke batches before them (29 tries with `smoke.js` and the new probes, not counted) showed that the validity rule had to change for navigated runs.
+
+  **The validity rule for navigated runs.** A run counts only if the page was in the state of its mode when the probe ran; for the navigation case the two systems check it as follows:
+
+  | Check | macOS runs (2026-11-29, bullet "A page reached by a same-site navigation" above) | Windows navigated runs (2026-12-03) |
+  |---|---|---|
+  | Before the navigation | The waiting page polls every 200 ms until `visible` and the focus have held for 3 000 ms, then navigates | The same; in the 19 timing runs the state held for 3 032 to 3 089 ms (one `ready` event per run, never lost) before the waiting page navigated |
+  | The probe page's first script | Must report `visible` and the focus | Must report `visible`; its focus is recorded (the record's `probeStart` field), not required |
+  | When the probe has ended | `visible` and the focus | `visible` and the focus, read by the page's next script |
+  | The screen | Unlocked | Unlocked and the display on, before and after the run |
+
+  Why Windows differs: there `document.hasFocus()` read `false` in the first script of every page reached by a navigation in the focused front tab, 13 to 22 ms after the new document began, in 39 of 39 tries (the 19 timing runs and 20 smoke tries), while the window kept the focus. The probe's own output line, printed when it ends, still read `false` in all 16 runs whose probe ran inline; the page's next script read `true`, 137 to 168 ms after the document began in (b) and (c) and 78 to 89 ms in the two flag variants, whose TurboFan probe ended sooner; and the probe started from a 3 000 ms timer read `true` in 3 of 3. On macOS the first runs of (b) and (c) printed `hasFocus true` (the first outputs of the navigation bullet above). The first smoke batch applied the macOS rule and marked all 15 navigated tries invalid, so the runner was changed to the rule above before any timing run. Under the macOS rule none of the 19 navigated timing runs would count; under the new rule all 19 do, and each of them meets the four rows when re-checked from its raw events rather than from the runner's verdict. The one navigated run of the re-run (`location.replace()` in a tab behind another tab) was judged by the runner of 2026-12-02, which checks the waiting page's state at the navigation and the end state; its probe page reported `hidden` at its first script, so it meets both rules ✅[^lab-windows-chrome-1203]. Why the focus reaches the new document late was not examined; that the focus change arrives as a task that runs only after the page's first scripts is an inference from the `true` readings in the next script and after the timer. **That the missing focus does not cause the Maglev code is an inference too,** from three sets of runs: the two flag variants below lacked the focus in the same way (`false` at the first script and in the probe line) and reached TurboFan code in 6 of 6; a visible window without the focus got TurboFan code (Windows 5 of 5 on 2026-12-02 and 1 of 1 in the re-run below; macOS 8 of 8); and on macOS, where the probe page had the focus, (b) still gave Maglev code in 9 of 10. No Windows run gave the navigated page the focus from its first script, so the direct test is missing ✅[^lab-windows-chrome-1203].
+
+  The navigation case: the probe of this section in the focused front tab of a visible window, served from 127.0.0.1, the waiting page navigating to `/page` on the same origin ("ms" is the time of the 200 000 timed calls; the test page's renderer was in the normal priority class with EcoQoS unset in every run of this table; the CPU use before the runs in brackets):
+
+  | Case (runs on Windows) | Windows, 2026-12-03 | macOS, 2026-11-29, both sets (bullet above) |
+  |---|---|---|
+  | (a) Probe inserted as a `<script>` element after the focused state held 3 s, no navigation (5) | TurboFan code in 5 of 5, `41` at all twelve readings; 40.7 to 42.7 (6.8 to 10.1 %) | TurboFan code in 8 of 8; 23.1 to 35.8 |
+  | (b) Inline probe after `location.replace()` (5) | Maglev code in 5 of 5, `25` at all twelve readings; 90.9 to 99.6 (6.6 to 13.1 %) | Maglev code in 9 of 10, 44.6 to 49.9; TurboFan code once, 31.7 |
+  | (c) Inline probe after `location.href = …` (5) | Maglev code in 5 of 5, `25` at all; 92.5 to 109.2 (6.9 to 10.6 %) | Maglev code in 2 of 5 (41.2 and 48.4), TurboFan code in 3 of 5 (29.8 to 30.6) |
+  | (d) Chrome started on the probe's page (5) | TurboFan code in 5 of 5, `537` at the first reading in 2; 66.2 to 71.5 (7.7 to 11.1 %) | TurboFan code in 8 of 8; 23.5 to 34.4 |
+  | (b) with the probe started from a 3 000 ms timer, `tier-after-3000.js` (3) | TurboFan code in 3 of 3, `41` at all; 36.1 to 36.8 (8.3 to 10.2 %) | TurboFan code in 3 of 3, 32.7 to 36.4 (9 of 9 over the 0, 3 000 and 10 000 ms timers, 28.5 to 35.5) |
+  | (b) with `--no-efficiency-mode` added to the V8 flags (3) | TurboFan code in 3 of 3, `41` at all; 44.0 to 53.9 (7.4 to 8.8 %) | TurboFan code in 3 of 3 |
+  | (b) with `--disable-renderer-backgrounding` (3) | TurboFan code in 3 of 3, `41` at all; 42.7 to 46.5 (8.1 to 10.3 %) | TurboFan code in 3 of 3 |
+
+  So the navigation effect of the macOS runs holds on Windows, and more regularly: Maglev code in 10 of 10 navigated runs (5 of 5 after `location.href = …`, where macOS had 2 of 5), and TurboFan code without the navigation, on a page Chrome was started on, from a timer and with either flag. (b) and (c) took 2.1 to 2.7 times the control (90.9 to 109.2 against 40.7 to 42.7 ms, range against range), where macOS (b) took 1.2 to 2.2 times (44.6 to 49.9 against 23.1 to 35.8 ms). (d) took longer than (a) again (66.2 to 71.5 against 40.7 to 42.7 ms), as on 2026-12-02 ✅[^lab-windows-chrome-1203]. The advice of the navigation bullet, to start the timed code from a timer or an event after the page has loaded, holds on Windows as well.
+
+  A hidden tab shown again and workers: the probes of the bullets "A hidden tab shown again" and "Workers of a hidden page" above, unchanged. On Windows the hidden tab is a tab behind another tab whose script was inserted without a navigation, and the front tab is Chrome started on the probe's page; "renderer" is the test page's renderer process:
+
+  | Case (runs on Windows) | Windows, 2026-12-03 | Windows: renderer | macOS (bullets above, with the reviewer's runs) |
+  |---|---|---|---|
+  | `tier-long.js` in a tab behind another tab, its tab brought to the front 6 000 ms after the script started (5) | `25` at all 7 hidden batches; the first batch that read `visible` at 6.3 s (batch 8); `25` in the 28 visible batches 8 to 35, then `41` from batch 36 to the end in 5 of 5, at 14.3 to 14.7 s, 8.0 to 8.4 s after the first visible batch, after 3 500 000 calls (2 800 000 of them visible); batch medians 53.2 to 57.9 ms hidden (after the first batch), 25.8 to 36.9 ms visible in Maglev code (28 batches), 27.1 to 34.0 ms visible in TurboFan code (6 or 7 batches) (5.4 to 9.8 %) | idle class, EcoQoS on while hidden; normal, unset from 1 s after the tab was shown to the end | `41` from batch 36 in 8 of 8, 7.8 to 8.1 s after the tab was shown; medians 102 to 140 ms hidden, 26 to 36 ms visible in Maglev code, 27 to 39 ms in TurboFan code |
+  | Dedicated worker, front tab (5) | TurboFan code in 5 of 5, `41` at all; 50.9 to 69.1 (8.3 to 10.0 %) | normal, unset | TurboFan code in 8 of 8; 25.2 to 30.0 |
+  | Dedicated worker, tab behind another tab (5) | Maglev code in 5 of 5, `25` at all; 79.3 to 87.3 (8.9 to 14.9 %) | idle, on | Maglev code in 8 of 8; 156.6 to 212.8 |
+  | Shared worker, front tab (3) | TurboFan code in 3 of 3, `41` at all; 55.7 to 63.1 (7.4 to 13.9 %) | normal, unset | TurboFan code in 6 of 6; 24.0 to 36.3 |
+  | Shared worker, tab behind another tab (3) | Maglev code in 3 of 3, `25` at all; 85.4 to 135.4 (8.0 to 14.3 %) | idle, on | Maglev code in 6 of 6; 146.1 to 542.7 |
+
+  What the readings say. A tab shown again got TurboFan code back at the same batch as on macOS, 36 in all 13 runs of both systems, so after the same number of calls (8.0 to 8.4 s against 7.8 to 8.1 s), not at once. As on macOS the batch time fell while the status still read `25`: in every run the first two visible batches, 0.3 s apart, were still slow (51.2 to 92.1 ms) and the third, 0.6 to 0.7 s after the first, was fast (25.9 to 28.4 ms) ✅[^lab-windows-chrome-1203]. So on Windows the same tier ran slower in the hidden tab: per run, the hidden median over the visible Maglev median was 2.05, 2.01, 2.06, 1.44 and 2.08 (on macOS the ranges of the medians give 2.8 to 5.4). That narrows the bullet above, which found TurboFan code as fast hidden as in front: for this Maglev code the hiding itself cost time. Its cause is open: the hidden batches ran about 1 s apart (the hidden tab's timer) and the visible ones about 0.3 s apart, the renderer went from the idle class with EcoQoS on to the normal class (read only 1 s after the tab was shown), and whether V8 replaced the Maglev code when the tab was shown was not read ✅[^lab-windows-chrome-1203]. The third run that evening changed these one at a time (next bullet): the time followed V8's efficiency mode, not the spacing, the priority class or EcoQoS ✅[^lab-windows-chrome-t189]. Workers: a hidden tab's dedicated and shared workers ran Maglev code although their page had not navigated (its script was inserted), so on Windows the hiding alone keeps a worker's code in Maglev; on macOS the hidden workers were created by a navigated page's first script, and that question stays open there. The hidden workers took about as long as the page's own thread in that day's hidden re-runs below (79.3 to 87.3 against 75.4 to 84.8 ms), where on macOS they took 2.7 to 5.4 times as long (156.6 to 212.8 against 39.2 to 58.5 ms) ✅[^lab-windows-chrome-1203]. The renderer readings are those of the test page's process; that the workers ran in that process is an inference from process CPU time: from Chrome's start to the result that process gained 0.14 to 0.17 s with a dedicated worker and 0.17 to 0.22 s with a shared one, against 0.12 to 0.15 s when the probe ran on the page's own thread, while the busiest other renderer gained no more than in runs without a worker (0.12 to 0.32 against 0.13 to 0.29 s) ✅[^lab-windows-chrome-1203].
+
+  The 12 runs of 2026-12-02 that started at 15 % CPU use or more, run again with the same runner and batch script and the CPU wait working ("ms" as above; for the 20-second variant the inline probe's time, its batch count and the median ratio of the later batches as in the second table of the bullet above):
+
+  | Run (case and run number of 2026-12-02) | 2026-12-02, Chrome 158.0.8127.37: CPU use before; tier; ms | 2026-12-03, Chrome 158.0.8127.89: CPU use before; tier; ms | 2026-12-03 over 2026-12-02 |
+  |---|---|---|---|
+  | Front tab, Chrome started on the probe's page, run 1 | 15.5 %; TurboFan code; 78.1 | 7.3 %; TurboFan code (`537` at the first reading); 59.7 | 0.76 |
+  | The same, run 4 | 22.8 %; TurboFan code; 75.2 | 7.0 %; TurboFan code; 60.3 | 0.80 |
+  | The same, run 5 | 17.1 %; TurboFan code; 73.7 | 7.9 %; TurboFan code; 63.2 | 0.86 |
+  | Visible window without the focus, run 3 | 22.4 %; TurboFan code; 43.4 | 6.0 %; TurboFan code; 44.4 | 1.02 |
+  | Tab behind another tab, run 4 | 22.7 %; Maglev code; 102.1 | 11.8 %; Maglev code; 84.8 | 0.83 |
+  | Minimized window, run 3 | 18.0 %; Maglev code; 99.6 | 7.2 %; Maglev code; 75.4 | 0.76 |
+  | Window covered by another window, run 3 | 23.0 %; Maglev code; 89.3 | 7.6 %; Maglev code; 76.1 | 0.85 |
+  | Tab behind another tab, `location.replace()`, run 3 | 17.6 %; Maglev code; 104.7 | 10.0 %; Maglev code; 80.9 | 0.77 |
+  | Tab behind another tab, `--no-efficiency-mode`, run 2 | 19.4 %; TurboFan code; 39.7 | 9.8 %; TurboFan code; 39.3 | 0.99 |
+  | The same, run 3 | 44.3 %; TurboFan code; 75.3 | 6.1 %; TurboFan code; 36.7 | 0.49 |
+  | 20-second variant, tab behind another tab, run 3 | 15.1 %; Maglev code at every reading, 17 batches; 106.1; ratio 0.91 | 6.7 %; Maglev code at every reading, 21 batches; 88.1; ratio 1.02 | 0.83 |
+  | 20-second variant, `--disable-renderer-backgrounding` and `--disable-background-timer-throttling`, run 1 | 16.9 %; TurboFan code at every reading, 386 batches; 43.5; ratio 0.96 | 5.8 %; TurboFan code at every reading, 404 batches; 37.0; ratio 1.02 | 0.85 |
+
+  All 12 kept their tier, and the renderer readings were those of 2026-12-02 (the idle class with EcoQoS on in the hidden modes, also with `--no-efficiency-mode`; the normal class with EcoQoS unset in the visible ones and with both flags). The time fell in 10 of the 12, to 0.49 to 0.86 times, and stayed in 2 (0.99 and 1.02). The CPU wait does not explain the fall alone: the runs of 2026-12-02 of the same cases that had started below 15 % were slower too (a minimized window 92.1 to 124.9 ms and a covered window 88.1 to 102.9 ms, against 75.4 and 76.1 ms; Chrome started on the probe's page 71.2 to 74.3 ms, against 59.7 to 63.2 ms in the re-runs and 66.2 to 71.5 ms in the five runs of (d) above). **A confound:** Chrome changed from 158.0.8127.37 to 158.0.8127.89 between the two days (V8 15.8.62.31 on both), so a change of time between the days cannot be put on the CPU wait, the Chrome build or the day; compare Windows times only within one day. The tiers, from which the bullet above draws its conclusions, did not change ✅[^lab-windows-chrome-1203].
+
+  Not run on Windows in this second run: battery saver and Energy Saver, battery power and a loaded machine (dropped from the tracker item on 2026-12-03; no Windows or Chrome setting was changed), the timing pages of §4.2, Windows on arm64, a locked session (the runner refuses to start); of the navigation case, the 0 and 10 000 ms timers, the 20-second variant and a navigation to another origin or another site; a visible tab with spaced batches; and the 12 runs on Chrome 158.0.8127.37 with the wait (the lab did not install that build again) ✅[^lab-windows-chrome-1203]. The navigation-case items of this list, and a visible tab with spaced batches in Maglev code, were run that evening: the next bullet ✅[^lab-windows-chrome-t189].
+
+<details><summary>Chrome on Windows, second run: what the runner added, and the first output of each case</summary>
+
+The runner is the one of the bullet above, kept since 2026-12-03 in `research/js-runtime/v8-chrome-background-tabs-windows/` with a README on how to run it. What 2026-12-03 added:
+
+1. **A tab shown again** (`--mode=hidden-then-visible --show-after=6000`): the tab behind another tab of `hidden-tab`; 6 000 ms after the page reported the start, the runner activates the test tab (`Target.activateTarget`) and samples the renderer 1 s later (the sample `shown+1s`). The runs activated it 6 019 to 6 023 ms after the start event.
+2. **`--load=href`**: the waiting page sets `location.href` instead of calling `location.replace()`. With either navigation the waiting page now reports its state as a `navigate` event, the probe page's first script reports `start`, and the verdict follows the rule above, with the probe page's start state kept as `probeStart`.
+3. **The record** also holds V8's version (`Browser.getVersion`, `jsVersion`) and the time the tab was shown; `summarize.mjs` also reads the workers' lines, `probeStart` and the batches of a tab shown again.
+4. **The CPU wait.** `phase2.ps1` passes `--wait-quiet` to the runner since its script error of 2026-12-02 (bullet above) was fixed, and the 12 runs again came from it; `phase3.ps1` is the batch of the new cases. `--wait-quiet=15` waits, up to 180 s, until the whole machine's CPU use over one second (`os.cpus()` times) is below 15 %, and records the reading and the wait.
+
+The first run of each probe case, in the order of the tables (the navigation cases, then the workers):
+
+```text
+status every 5000 calls: 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 200k calls ms 40.7 | visibility visible hasFocus true 78000009
+status every 5000 calls: 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 200k calls ms 90.9 | visibility visible hasFocus false 78000009
+status every 5000 calls: 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 200k calls ms 98.4 | visibility visible hasFocus false 78000009
+status every 5000 calls: 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 200k calls ms 67.4 | visibility visible hasFocus true 78000009
+status every 5000 calls: 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 200k calls ms 36.2 | visibility visible hasFocus true 78000009
+status every 5000 calls: 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 200k calls ms 44.0 | visibility visible hasFocus false 78000009
+status every 5000 calls: 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 200k calls ms 42.7 | visibility visible hasFocus false 78000009
+worker: status every 5000 calls: 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 200k calls ms 69.1 | 78000009
+worker: status every 5000 calls: 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 200k calls ms 85.2 | 78000009
+shared worker: status every 5000 calls: 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 200k calls ms 55.7 | 78000009
+shared worker: status every 5000 calls: 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 200k calls ms 117.4 | 78000009
+```
+
+Each worker line was followed by the page's `page visibility: visible` (front tab) or `page visibility: hidden` (tab behind another tab). The first run of `tier-long.js` (CPU use 8.3 % before it; seconds since the script started, `document.visibilityState`, status, batch time):
+
+```text
+0.0s hidden 25 50.6ms
+1.0s hidden 25 51.8ms
+2.0s hidden 25 53.4ms
+3.0s hidden 25 53.6ms
+4.0s hidden 25 52.9ms
+5.0s hidden 25 53.5ms
+6.0s hidden 25 56.2ms
+6.3s visible 25 54.4ms
+6.6s visible 25 52.7ms
+6.9s visible 25 26.4ms
+7.2s visible 25 31.8ms
+7.5s visible 25 24.7ms
+7.8s visible 25 25.2ms
+8.1s visible 25 33.4ms
+8.4s visible 25 26.1ms
+8.7s visible 25 35.1ms
+9.0s visible 25 28.0ms
+9.2s visible 25 26.0ms
+9.5s visible 25 26.9ms
+9.8s visible 25 25.2ms
+10.1s visible 25 27.4ms
+10.4s visible 25 29.4ms
+10.7s visible 25 24.8ms
+10.9s visible 25 25.0ms
+11.2s visible 25 26.1ms
+11.5s visible 25 26.2ms
+11.8s visible 25 25.9ms
+12.1s visible 25 25.1ms
+12.3s visible 25 24.7ms
+12.6s visible 25 26.7ms
+12.9s visible 25 27.0ms
+13.2s visible 25 26.0ms
+13.4s visible 25 24.8ms
+13.7s visible 25 24.8ms
+14.0s visible 25 25.7ms
+14.3s visible 41 25.8ms
+14.6s visible 41 29.8ms
+14.8s visible 41 32.3ms
+15.1s visible 41 26.5ms
+15.4s visible 41 27.4ms
+15.7s visible 41 33.0ms
+16.0s visible 41 27.2ms
+calls 4200000 checksum 1260000000
+```
+</details>
+- **Chrome 158 on Windows 11 x64, third run (2026-12-03, evening): the hidden tab's Maglev code ran about twice as slow because of V8's efficiency mode, not because of the timer spacing, the idle priority class or EcoQoS; after a navigation the probe stayed Maglev code when started from a 0 ms timer and after a navigation to another origin or another site; workers created by a navigated page's first script reached TurboFan code in the focused front tab.** Every result in this bullet: Windows 11 x64, Chrome 158.0.8127.89, V8 15.8.62.31, 2026-12-03, 22:18 to 22:38 local time (UTC+7). The questions (tracker item T-189): when the tab of the bullet above was shown again, three things changed together, the batch spacing (from 1.0 s, set by the hidden tab's timer, to 0.3 s), the renderer (from the idle class with EcoQoS on to the normal class with EcoQoS unset) and V8's efficiency mode (on while hidden); which of them made the hidden Maglev code about twice as slow? And do the macOS checks of the navigation case that Windows had not run (the 0 and 10 000 ms timers, another origin, another site, the 20-second variant, workers created after `location.replace()`) give the macOS results? Machine, settings and build: those of the bullet above. Runner: the one of the bullet above with the additions in the details block below. 63 runs, three per case, the cases of each part interleaved (every case once, then a second time, then a third), `--js-flags=--allow-natives-syntax` plus the flags of each case, a new empty profile per run, one browser at a time, the session unlocked and the display on before and after every run, no other agent on the machine. A run started only when two CPU gates passed: Get-Counter's `\Processor(_Total)\% Processor Time`, the mean of two samples 1 s apart, below 20 % with the chrome.exe processes below 15 % of the machine, then the one-second `os.cpus()` reading of the bullet above below 15 %. Before the runs Get-Counter read 4.5 to 16.2 % (median 8.2 %) and chrome.exe 0.0 %, and `os.cpus()` 6.1 to 14.6 % (median 10.8 %); one run waited for Get-Counter (39.8 %, then 11.9 %, 4.9 s in all) and ten waited 1.0 to 6.2 s for `os.cpus()`. All 63 runs were valid on the first try; none was refused or repeated ✅[^lab-windows-chrome-t189]. A smoke batch before them (24 tries: each case once, one retry and one run to another site started by hand; on a machine shared with other agents; not counted) checked that each flag gave the renderer state it was chosen for. Every figure of this bullet was computed by the script `analyze-t189.mjs` from the batch's `runs.jsonl` (footnote).
+
+  Part A: `tier-long.js` (bullet "A hidden tab shown again" above: one small function called in batches of 100 000 on a 250 ms timer for about 16 s, its status and the batch time per batch) and `tier-long-paced.js`, the same except that while visible the next batch starts 1 000 ms after the last one started, the spacing the hidden tab's timer gives. "Renderer" is the test page's renderer process: priority class, EcoQoS, and the base priority of its main thread (`CrRendererMain`, at relative priority above normal in every part A run, its own power throttling left to the system); "ms" is, per run, the median batch time with the run's first batch left out, the higher middle value for an even count; the range is over the three runs; Get-Counter's reading before the runs in brackets:
+
+  | Case (3 runs each) | What differs from the first row | Batch spacing (median) | Renderer | Status | ms per 100 000 calls |
+  |---|---|---|---|---|---|
+  | Hidden: tab behind another tab, `tier-long.js` | nothing: the hidden state of the bullet above | 1.0 s | idle class, EcoQoS on; main thread 5 | `25` at all 17 batches | 57.6 to 67.3 (6.2 to 9.0 %) |
+  | Hidden, with `--js-flags=--efficiency-mode` | V8's efficiency mode forced on (the hiding turns it on anyway) | 1.0 s | idle, on; 5 | `25` at all 17 | 55.9 to 56.5 (7.0 to 12.6 %) |
+  | Visible: focused front tab, `tier-long-paced.js`, `--efficiency-mode` | visible, normal class | 1.0 s | normal, unset; 9 | `25` at all 17 | 53.0 to 58.4 (8.2 to 13.3 %) |
+  | Visible, with `tier-long.js` | visible, normal class, the visible spacing | 0.3 s | normal, unset; 9 | `25` at all 51 or 52 | 55.4 to 60.2 (6.0 to 13.8 %) |
+  | Hidden in the normal class: `--disable-renderer-backgrounding`, `--efficiency-mode` | normal class while hidden | 1.0 s | normal, unset; 9 | `25` at all 17 | 53.2 to 58.7 (5.3 to 15.8 %) |
+  | Hidden, with `--disable-features=UseEcoQoSForBackgroundProcess` | EcoQoS not set | 1.0 s | idle, unset; 5 | `25` at all 17 | 52.2 to 58.5 (6.6 to 7.9 %) |
+  | Hidden, with `--disable-background-timer-throttling` | the visible spacing while hidden | 0.3 s | idle, on; 5 | `25` at all 51 or 52 | 53.8 to 57.9 (9.0 to 14.3 %) |
+  | Hidden, with `--js-flags=--no-efficiency-mode` (control) | V8's efficiency mode forced off | 1.0 s | idle, on; 5 | `41` at all 17 | TurboFan code: 26.0 to 29.4 (8.0 to 10.0 %) |
+  | Tab shown again 6 000 ms after the script started, `tier-long.js` (the case of the bullet above) | all three change at the showing | 1.0 s hidden, 0.3 s visible | idle, on; 5 while hidden; normal, unset; 9 from 1 s after the showing | `25` while hidden and to batch 35, `41` from batch 36 | hidden 51.7 to 56.6; visible Maglev code 26.7 to 31.0; TurboFan code 27.1 to 29.1 (6.2 to 10.4 %) |
+  | The same with `tier-long-paced.js` and `--efficiency-mode` | only the renderer and the visibility change at the showing | 1.0 s hidden and visible | as the row above | `25` at all 18 | hidden 53.2 to 59.2; visible 52.7 to 58.3 (4.5 to 7.1 %) |
+
+  What the readings say. Every Maglev run median taken while V8's efficiency mode was on, whether the hiding turned it on or `--efficiency-mode` forced it, lay between 51.7 and 67.3 ms (30 run medians over the ten case-and-state cells of the table, median 55.9 ms): hidden or visible, in the idle or the normal class, with EcoQoS on or unset, with the batches 1.0 or 0.3 s apart. The only Maglev code that ran with efficiency mode off, the visible part of the tab shown again without the flag, took 26.7 to 31.0 ms, as fast as the TurboFan code of the same runs (27.1 to 29.1 ms) and of the hidden tab with `--no-efficiency-mode` (26.0 to 29.4 ms); the median of the 30 efficiency-mode run medians (55.9 ms) is 2.06 times that of the three visible Maglev run medians without it (27.2 ms). With `--efficiency-mode` the tab shown again stayed as slow after the showing as before it, hidden over visible 1.02, 1.01 and 0.94 per run, against 1.83, 1.97 and 1.90 without the flag (2.05, 2.01, 2.06, 1.44 and 2.08 in the five runs of the bullet above ✅[^lab-windows-chrome-1203]), although its renderer and main thread changed as they did without the flag. As in the bullet above, the first two visible batches without the flag were still slow (50.9 to 58.5 ms) and `41` came at batch 36, 8.0 to 8.2 s after the first visible batch ✅[^lab-windows-chrome-t189]. So, of the three changes at the showing, neither the timer spacing nor the renderer's priority class or EcoQoS changed the speed of this Maglev code on this machine, and the change of V8's efficiency mode did (analysis, ours, from the one-change rows: with efficiency mode on, the median of the three run medians was 55.8 ms at 1.0 s and 55.8 ms at 0.3 s spacing in a visible tab, 55.4 ms in the normal class and 56.1 ms in the idle class while hidden, 54.7 ms with EcoQoS unset, 53.9 ms with the hidden batches 0.3 s apart). The hidden tab of the bullet above was therefore slowed not by the hiding as such but by the efficiency mode the hiding turns on (analysis, ours). The default hidden case, the first row, spread the widest (57.6 to 67.3 ms; the 27 run medians of the other efficiency-mode cells lay between 51.7 and 60.2 ms); with three runs we read no cause into that (analysis, ours). Why the same status `25` ran at two speeds was not read. Our reading, not tested: the probe reads the status of the timed function only, while its 100 000 calls run in a loop inside the batch function, whose own code was not read; V8 can compile such a loop while it runs (on-stack replacement, OSR), and TurboFan code for that loop may contain the timed function inlined; efficiency mode delays TurboFan ✅[^v8-tiering-158], which would leave the loop in a lower tier while efficiency mode is on. That the visible "Maglev" batches without efficiency mode ran at TurboFan speed fits this reading; reading the batch function's own status would test it (analysis, ours).
+
+  Part B, the navigation case of the bullet above (the probe of this section, 200 000 timed calls, in the focused front tab of a visible window unless the row says otherwise; served from 127.0.0.1; the validity rule for navigated runs of the bullet above; Get-Counter's reading before the runs in brackets):
+
+  | Case (3 runs each) | Windows, 2026-12-03, evening | macOS (bullets "A page reached by a same-site navigation", 2026-11-29, and "Workers of a hidden page", 2026-11-28, above) |
+  |---|---|---|
+  | (a) Probe inserted as a `<script>` element, no navigation (control) | TurboFan code in 3 of 3, `41` at all twelve readings; 45.8 to 48.5 (7.5 to 12.0 %) | TurboFan code in 3 of 3 in the same batch |
+  | (b) Inline probe after `location.replace()` (control) | Maglev code in 3 of 3, `25` at all twelve; 89.4 to 106.5 (7.2 to 16.2 %) | Maglev code in 3 of 3 in the same batch |
+  | (b) with the probe started from a 0 ms timer, `tier-after-0.js` | Maglev code in 3 of 3, `25` at all twelve; 90.9 to 106.3 (12.6 to 13.4 %) | TurboFan code (9 of 9 over the 0, 3 000 and 10 000 ms timers) |
+  | (b) with the probe started from a 10 000 ms timer, `tier-after-10000.js` | TurboFan code in 3 of 3 (`537` at the first reading in 1); 41.0 to 59.7 (5.2 to 9.6 %) | TurboFan code |
+  | (b) to 127.0.0.1 on another port (another origin, the same site) | Maglev code in 3 of 3, `25` at all twelve; 88.9 to 92.0 (6.8 to 9.3 %) | Maglev code in 2 of 3 |
+  | (b) to `localhost` on another port (another site) | Maglev code in 3 of 3, `25` at all twelve; 94.3 to 96.1 (6.9 to 10.0 %); the probe page's renderer process was not among the renderers read before the navigation, in 3 of 3 | TurboFan code in 3 of 3 |
+  | (b) with the 20-second variant, `probe20.js` | inline probe Maglev code in 3 of 3, 95.0 to 97.4; then 392 to 396 batches per run, every one `41`, run medians 43.9 to 44.2 ms per 200 000 calls (5.6 to 7.0 %) | inline probe Maglev code in 2 of 3; every later batch `41` |
+  | Dedicated worker created by the inline script after `location.replace()`, tab behind another tab | Maglev code in 3 of 3, `25` at all twelve; 80.8 to 88.0 (5.5 to 7.3 %) | Maglev code in 8 of 8 |
+  | Shared worker, the same | Maglev code in 3 of 3; 79.1 to 100.6 (5.2 to 10.4 %) | Maglev code in 6 of 6 |
+  | Dedicated worker, the same in the focused front tab | TurboFan code in 3 of 3, `41` at all twelve; 45.4 to 50.8 (6.4 to 11.6 %) | not run |
+  | Shared worker, the same in the focused front tab | TurboFan code in 3 of 3; 40.1 to 41.9 (5.2 to 9.5 %) | not run |
+
+  What the readings say. On Windows the navigation effect reached further than on macOS: a 0 ms timer did not end it (macOS: TurboFan code from every timer), a 3 000 ms timer (the bullet above, 3 of 3) and a 10 000 ms timer did; a navigation to another origin gave Maglev code in 3 of 3 (macOS 2 of 3) and one to another site too (macOS TurboFan code in 3 of 3), although the probe page then ran in another renderer process than the waiting page ✅[^lab-windows-chrome-t189]. When between 0 and 3 000 ms the effect ends was not measured. As on macOS, only the inline probe of the 20-second variant was Maglev code; its later batches, the first of them started by `setTimeout(more, 0)` right after the probe, read `41` from the first batch on, while the probe of `tier-after-0.js`, whose function is defined and first called inside its 0 ms timer, stayed Maglev code; what separates the two was not examined. The inference of the bullet above that the missing focus does not cause the Maglev code gains one direct run: in the third run to another site the probe page's first script read `hasFocus()` `true`, and the probe still ran as Maglev code; in the three 0 ms timer runs the probe's own line read the focus at its end, also with Maglev code ✅[^lab-windows-chrome-t189]. Workers: created by the first script of a navigated page, they ran Maglev code in a tab behind another tab, as on macOS, and TurboFan code in the focused front tab, where the page's own inline probe after the same navigation ran Maglev code; so on Windows the navigation effect did not reach the worker's own isolate, and the hidden workers' Maglev code comes from the hiding, as the runs without a navigation of the bullet above showed (analysis, ours). For a benchmark on Windows: start the timed code from a timer of 3 000 ms or more after a navigation (TurboFan code in 3 of 3 with 3 000 and with 10 000 ms), not from a 0 ms timer, and not in the inline script of a page reached by a navigation to the same origin, another origin or another site (analysis, ours, from these runs and the 3 000 ms runs of the bullet above).
+
+  Not run on Windows in this third run: the status of the batch function (the test of our reading above); a visible tab with spaced batches in TurboFan code (macOS: the bullet "With `--disable-renderer-backgrounding`, the smaller slowdown in a hidden tab comes from the 1-second spacing"; on Windows only the hidden 20-second variant with `--disable-renderer-backgrounding`, bullet "Chrome 158 on Windows 11 x64"); when between 0 and 3 000 ms after a navigation the effect ends; and the other items of the list of the bullet above (battery saver and Energy Saver, battery power, a loaded machine, the timing pages of §4.2, Windows on arm64, a locked session, the 12 runs on Chrome 158.0.8127.37 with the wait) ✅[^lab-windows-chrome-t189].
+
+<details><summary>Chrome on Windows, third run: what the runner added, and the first output of each case</summary>
+
+The runner is the one of the bullet above, in `research/js-runtime/v8-chrome-background-tabs-windows/`; its README has the cases, the commands and the sources the flags rest on. What the third run added:
+
+1. **`phase4.ps1`**, the batch of this bullet: part A and part B, three runs per case, interleaved; it retries an INVALID run at most twice (none was needed).
+2. **The Get-Counter gate** (`--gate=20 --gate-chrome=15`): before Chrome starts, `win32.ps1 cpucounter` reads `\Processor(_Total)\% Processor Time` and `\Process(chrome*)\% Processor Time` twice, 1 s apart, and the runner repeats until both means are below their thresholds (the chrome.exe value is the processes' sum divided by the 12 logical processors); every reading is kept in the record's `gate` field. The `os.cpus()` check of the bullet above follows.
+3. **`--nav-to=origin|site`**: the waiting page calls `location.replace()` with the address of the runner's second server, on 127.0.0.1 (another origin) or `localhost` (another site) with another port.
+4. **The renderer's main thread**: `win32.ps1` finds the renderer's thread named `CrRendererMain` and reads its base and current priority and its own power-throttling state (`GetThreadInformation` with `ThreadPowerThrottling`) at the samples `ready`, `shown+1s` and `end`.
+5. **New probes**: `tier-long-paced.js`, and `tier-after-0.js` and `tier-after-10000.js` (the 3 000 ms probe with the other delays).
+6. **`analyze-t189.mjs`** computes every figure of this bullet from the batch's `runs.jsonl`; its output is `analysis-t189.txt` in the batch folder.
+
+The first run of each part B case, in the order of the table:
+
+```text
+status every 5000 calls: 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 200k calls ms 48.5 | visibility visible hasFocus true 78000009
+status every 5000 calls: 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 200k calls ms 97.9 | visibility visible hasFocus false 78000009
+status every 5000 calls: 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 200k calls ms 106.3 | visibility visible hasFocus true 78000009
+status every 5000 calls: 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 200k calls ms 56.9 | visibility visible hasFocus true 78000009
+status every 5000 calls: 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 200k calls ms 92.0 | visibility visible hasFocus false 78000009
+status every 5000 calls: 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 200k calls ms 94.4 | visibility visible hasFocus false 78000009
+probe: status every 5000 calls: 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 200k calls ms 96.9 | visibility visible
+batch 1 at 0.0 s: 200k calls ms 56.7, status 41, visibility visible
+worker: status every 5000 calls: 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 200k calls ms 83.7 | 78000009
+shared worker: status every 5000 calls: 25 25 25 25 25 25 25 25 25 25 25 25 | final 25 | 200k calls ms 81.7 | 78000009
+worker: status every 5000 calls: 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 200k calls ms 45.4 | 78000009
+shared worker: status every 5000 calls: 41 41 41 41 41 41 41 41 41 41 41 41 | final 41 | 200k calls ms 41.3 | 78000009
+```
+
+The 20-second run printed 392 batch lines in all (the first shown); each worker line was followed by the page's `page visibility: hidden` (tab behind another tab) or `page visibility: visible` (front tab). The first run of the tab shown again with `--efficiency-mode` (`tier-long-paced.js`; Get-Counter 7.1 % before it; seconds since the script started, `document.visibilityState`, status, batch time):
+
+```text
+0.0s hidden 25 62.8ms
+1.0s hidden 25 57.9ms
+2.0s hidden 25 59.2ms
+3.0s hidden 25 66.8ms
+4.0s hidden 25 56.3ms
+5.0s hidden 25 59.7ms
+6.0s hidden 25 58.8ms
+6.3s visible 25 58.3ms
+7.3s visible 25 59.1ms
+8.3s visible 25 59.5ms
+9.3s visible 25 62.2ms
+10.3s visible 25 54.9ms
+11.4s visible 25 58.9ms
+12.4s visible 25 57.7ms
+13.4s visible 25 58.4ms
+14.4s visible 25 55.5ms
+15.4s visible 25 57.4ms
+16.4s visible 25 57.7ms
+calls 1800000 checksum 540000001
 ```
 </details>
 - **One-call benchmarks measure OSR code.** In workload A of §4.2 every function stayed Sparkplug code at entry and its loop ran in OSR code ✅[^lab]. In Electron 43 and Deno 2.9.8 (both V8 15.0) the index loop and `for…of` were TurboFan code at entry after the same 200 calls, and in Chrome 158 (V8 15.8, flagged headless runs and a visible window) the index loop in every run and `for…of` in some ✅[^lab-matrix].
@@ -3059,17 +3283,27 @@ The scripts ran again on 2026-12-02 on one x64 laptop: all twenty-five on Window
 | W | Node.js 24.22.1, 22.23.4 and 25.7.0, the official `win-x64` zips (SHA-256 checked), Windows 11 Pro 10.0.26300 x64; pointer compression off, sandbox off | the operating system and the CPU architecture, native; 24.22.1 is compared with E0, 22.23.4 with E3, 25.7.0 with E4 | `%LOCALAPPDATA%\Programs\node-lab\<version>\node.exe`, called directly |
 | E2n | Node.js 24.22.1 `linux-x64` (E2's build), WSL 2, Ubuntu 24.04.5, kernel 6.18.58.1-microsoft-standard-WSL2 | E2 without the emulation | `~/node-lab/node-v24.22.1-linux-x64/bin/node` |
 | E9c | Node.js 24.22.3 `linux-x64`, the official build, same WSL 2 | E9's Node.js version with pointer compression off: the control for E9n | `~/node-lab/node-v24.22.3-linux-x64/bin/node` |
-| E9n | Node.js 24.22.3 `linux-x64-pointer-compression` (E9's build, from unofficial-builds.nodejs.org), same WSL 2 | E9 without the emulation; against E9c, pointer compression on only | `~/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node` |
+| E9n | Node.js 24.22.3 `linux-x64-pointer-compression` (E9's build, from unofficial-builds.nodejs.org), same WSL 2 | E9 without the emulation; against E9c, pointer compression on only (in the build settings; built with GCC, the GNU Compiler Collection, 15.1.0 against E9c's 12.2.1, found on 2026-12-03: end of this section) | `~/node-pc/node-v24.22.3-linux-x64-pointer-compression/bin/node` |
 
 The machine: an ASUS ROG Strix G512LI laptop with an Intel Core i7-10750H (Comet Lake, 6 cores and 12 threads, 2.6 GHz base; SSE4.2 and AVX2, no AVX-512) and 31.8 GB of memory (WSL 2 sees 12 CPUs and 15.5 GiB), on AC power, Windows power plan "Performance". The three Linux tarballs matched the SHA-256 sums published next to them. Timing runs: three per script and build, round by round (run 1 of everything, then run 2, then run 3), one at a time, from 19:20 to 20:08; each started only when a one-second sample of the Windows counter `\Processor(_Total)\% Processor Time` was below 15 %, which it was at 3.5 to 14.3 % (median 7.6 %) at the start of the 450 timing runs of the six V8 and Node.js docs; no other lab job ran. The behaviour runs ran earlier the same day, with other jobs loading the CPU; they print tiers, traces and counts, not times.
 
-**The scripts as printed do not work on Windows**, on all three versions ✅[^lab-windows]:
-- The 17 scripts that re-run themselves pass `new URL(import.meta.url).pathname` to the child. On Windows that is `/D:/…`, and the child fails with `Cannot find module 'D:\D:\…'`; the parent then prints nothing, wrong lines or an error. `ic.mjs` also writes `/tmp/ic-lab.log`, which on Windows means `\tmp\` on the current drive, absent here.
-- The child's lines end in CR-LF, because the C runtime opens `stdout` in text mode ✅[^ms-text-mode], which turns LF into CR-LF on output ✅[^ms-fopen]. So `flags.mjs`, whose patterns contain `\)\n`, prints `not found` for every flag.
-- V8 prints addresses as 16 upper-case hex digits without `0x` (for example `0000022BA04D4F71`), so the scripts' patterns `/^Inlining 0x/` and `/ \(sfi = 0x[0-9a-f]+\)/` never match: `calls.mjs` prints `target inlined: none` for every case.
+**The scripts as printed on 2026-12-02 did not work on Windows**, on all three versions ✅[^lab-windows]:
+- The 17 scripts that re-run themselves passed `new URL(import.meta.url).pathname` to the child. On Windows that is `/D:/…`, and the child fails with `Cannot find module 'D:\D:\…'`; the parent then printed nothing, wrong lines or an error. `ic.mjs` also wrote `/tmp/ic-lab.log`, which on Windows means `\tmp\` on the current drive, absent here.
+- The child's lines end in CR-LF, because the C runtime opens `stdout` in text mode ✅[^ms-text-mode], which turns LF into CR-LF on output ✅[^ms-fopen]. So `flags.mjs`, whose patterns contained `\)\n`, printed `not found` for every flag.
+- V8 prints addresses as 16 upper-case hex digits without `0x` (for example `0000022BA04D4F71`), so the scripts' patterns `/^Inlining 0x/` and `/ \(sfi = 0x[0-9a-f]+\)/` never matched: `calls.mjs` printed `target inlined: none` for every case.
 - The order of V8's trace lines against the script's own `console.log` lines is lost (below).
 
 For the runs below, each script was copied with two changes, each on its own line so that no line number moved: `process.argv[1]` instead of the pathname, and a lab folder instead of `/tmp/`. The scripts that parse a child's output ran with a preload (`node --import=<file>`) that turns CR-LF into LF and such addresses into the `0x` form in the strings the parent receives. Neither changes what V8 does. Node.js 25.7.0 also ran the twelve 14.1-mask copies of §6.4, as E4 did.
+
+**The printed scripts since 2026-12-03** (tracker item T-151). The failures above are those of the text printed on 2026-12-02. Since 2026-12-03 the scripts carry the fixes themselves, each on a line they already had, so no line or column that a trace prints moved; a new import joins the existing import line:
+- the 17 scripts pass `fileURLToPath(import.meta.url)` to the child. Node.js documents it as a valid absolute path on every platform, `C:\path\` on Windows, and marks `new URL('file:///C:/path/').pathname`, which gives `/C:/path/`, as incorrect ✅[^node-url];
+- `ic.mjs` writes its log to `os.tmpdir()`: `TEMP` or `TMP` on Windows; elsewhere `TMPDIR`, `TMP` or `TEMP`, else `/tmp` ✅[^node-os];
+- every split of a child's output is `split(/\r?\n/)`, and `flags.mjs` matches `\)\r?\n`;
+- every address pattern takes both forms, `(?:0x[0-9a-f]+|[0-9A-F]{16})`, because one Windows trace line can hold both: `Inlining 0000026844FB1CE8 {0x001bb80d5099 <SharedFunctionInfo addOne>} …` ✅[^lab-t151].
+
+The 19 changed scripts (those 17, `callforms.js` and `flags.mjs`) ran once each on 2026-12-03, as printed and without a preload ✅[^lab-t151]:
+- in `node:24.22.1-alpine` on linux/amd64 (Docker Desktop on the same laptop), each printed the same lines as its earlier text in the same image (addresses and times masked), and the baseline's lines except the x64 frame sizes of `deoptframe.mjs` (`variable_frame_size=8, frame_size=88`, as on W);
+- natively on Windows with Node.js 24.22.1, 11 printed the baseline's lines. `deopt.mjs` and `deoptframe.mjs` differed only in the opt id and those frame sizes. `tierup.mjs`'s default-flags line had a `none` step, a variant §2.2 records. The five scripts of the next paragraph were still unreadable, with the same symptoms: the fixes do not change how V8's output reaches the pipe.
 
 **Trace order lost in a pipe on Windows.** On Windows, V8 writes its trace text with the C runtime's `vfprintf(stdout, …)` whenever standard output is a console, a pipe or a file ✅[^v8-win32]. The C runtime buffers a stream in 4 KB blocks and flushes `stdout` when the buffer is full, or after each call only when it writes to a character device ✅[^ms-stream-io]. Node.js turns that buffering off at start-up only in its POSIX code, with the comment "Disable stdio buffering, it interacts poorly with printf() calls elsewhere in the program (e.g., any logging from V8.)" ✅[^node-cc]. So on Windows the trace reaches the pipe in blocks, after `console.log` lines written later (an inference from these three sources and the runs). Five scripts pair a marker line with the trace lines after it, and their output cannot be read on Windows ✅[^lab-windows]:
 - `deoptloop.mjs` lost its `phase 5` line inside a block;
@@ -3089,7 +3323,33 @@ For the runs below, each script was copied with two changes, each on its own lin
 - `natural.mjs`: 22.23.4 subjects reached TurboFan between call 290 and call 4 458, as on E3.
 - As written, `bits-extra.mjs` never ends on 25.7.0: its wait for bit 64 does not end with V8 14.1's bits. It was stopped after 24 minutes; the 14.1-mask copy ended at once.
 
-**Timings on native x64 (W, E2n, E9c, E9n).** These are the timing cells that §6.4 leaves `not run` on E2 and E9. Three runs per build, the range of their medians ✅[^lab-windows].
+**Electron 45.6.0 on Windows (E7w, 2026-12-03).** E7w plays E7's part on Windows: the npm package `electron@45.6.0` run as Node (`ELECTRON_RUN_AS_NODE=1`; Node.js 24.23.0 API, V8 15.6.75.63-electron.46fec525e2404bf6, pointer compression and the V8 sandbox on), natively on the same laptop with Smart App Control off. It ran the 22 scripts that print no timing once each, the ten 14.1-mask copies of those scripts, `flags.mjs` with the output preload, and `smi30.js` ✅[^lab-windows-electron]. The 14.1 masks still decode the status bits on V8 15.6: `tiers.mjs` and `bits-extra.mjs` printed E4's lines. Against E7:
+- **As E7, 16 scripts:**
+  - `tierup.mjs`: Sparkplug at call 21, Maglev at 70, TurboFan at 3091. The default-flags line had one step with no tier bit set: `Ignition -> none -> Sparkplug -> Maglev -> TurboFan`;
+  - `fv.mjs` cannot run: `%DebugPrint` prints one line, so the search ends at its upper bound, `400`, everywhere;
+  - `deoptframe.mjs` ends with `code_invalidation: invalidated`, with the x64 frame sizes of W;
+  - `deopt.mjs`: `smiOverflow` deopts with `not a Smi`; `smi.mjs` and `smi30.js` printed E7's lines;
+  - `deoptloop.mjs`, read from the counts because the pipe loses the order: 5 × `target MAGLEV`, 4 × `reason: wrong map`, 1 × `target TURBOFAN_JS`;
+  - `inline.mjs`: `reason: exceeds bytecode limit`, and `twoClassesOneMethodName` printed its two `Considering` lines twice;
+  - `callforms.js`, read from the `into` names of the child's own trace, because the script's column is mixed up by the pipe: `sum3` was inlined into every form except `applyArguments` and `spreadRest`;
+  - `natural.mjs`: every subject reached TurboFan code, between call 2 321 and call 25 180;
+  - `builtins-inline.mjs`: the `sort` comparator was inlined;
+  - `feedback.mjs`, `inline-var.mjs`, `calls.mjs`, `self.mjs`, `tiers.mjs` and `bits-extra.mjs`.
+- **Unreadable, as on W:** `deoptloop-var.mjs` and `escape.mjs` (trace order); their outputs are the same as W 24.22.1's.
+- **Different from E7, 4 scripts:**
+  - `flags.mjs`: `--osr-from-maglev=3`. On V8 15.6 the flag is a number whose bits choose when OSR from Maglev to TurboFan happens (its help text: 0 off, 1 on an OSR compile, 2 if the loop was OSR'd, 4 always); E7 and the baseline print it off. The other 16 rows of the defaults table in §6.4 are as E7: `--max-inlined-bytecode-size-small=30`, no `--polymorphic-inlining`, Maglev inlining limit 100;
+  - `toobig.mjs`: about 10 bytes of bytecode per statement (31,006 at 3 100 statements, 34,006 at 3 400), against about 18.8 on E7 and the baseline (63,838 at 3 400). So forced TurboFan succeeded at all four sizes; the limit, 61,440 bytes, did not change. This fits Chrome 158 (V8 15.8) compiling up to 6 000 statements (§6.4);
+  - `ic.mjs`: the load site goes `P -> H` at the fifth shape, not `P -> N`, and its last entry is `X -> X`; the store site goes `P -> N`, as before. `H` is V8's HOMOMORPHIC state: "Many receiver types have been seen with the same handler" ✅[^v8-ic-states]. The six shapes of the script keep `x` in the same slot;
+  - `osr.mjs`: OSR at offset 32 instead of 35; the urgency lines are cut by the pipe, as on W.
+- **New output, same verdicts:** under `--trace-turbo-inlining`, each child of `feedback.mjs` and `inline.mjs` also printed `Begin compiling method isPathSeparator using Maglev` and the same for `normalizeString` (two functions of Node.js's `lib/path.js`), and feedback vectors print as `FeedbackVector[0]`.
+
+**E7w timings (2026-12-03, 15:41 to 15:50).** The three timing scripts ran later the same day on the same build: Windows 11 x64, Electron 45.6.0 (V8 15.6.75.63) as Node, three runs each, every run started on its first try when a one-second CPU sample was below 20 % (start CPU 5.4 to 13.6 % for these 15 runs). `loops-bench.mjs` and `loops-var.mjs` ran three times as printed and three times as 14.1-mask copies; the tiers below are those of the mask copies, because the copies as printed decode V8 15.6's status bits wrongly ✅[^lab-windows-electron]. W (Node.js 24.22.1, 2026-12-02) ran on the same laptop, so its milliseconds compare; E7 (Electron 43.7.7) ran on macOS arm64, so only its ratios and verdicts compare.
+- **`loops-bench.mjs`, B** (all TurboFan code): the index loop at 9.7 to 10.1 ms per round; `for…of` 1.26 to 1.29, `forEach` 5.13 to 5.65 and `reduce` 1.10 to 1.12 times the index loop, per run (from the range ends of the medians, as in the table below: 1.24 to 1.31, 4.93 to 5.89, 1.08 to 1.16); the copies as printed gave 1.29 to 1.37, 5.13 to 5.29 and 1.11 to 1.14 ✅[^lab-windows-electron]. That is W's x64 order (the index loop, `reduce`, `for…of`, `forEach`), with `forEach` at about 5 times against W 24.22.1's 3.58 to 3.62 per run, where E7's third run had `for…of` 0.96, `forEach` 2.70 to 2.72 and `reduce` 1.00 to 1.01. Verdict: differs from E7; against W, the same order and a higher `forEach` ratio.
+- **`loops-bench.mjs`, A** (1 000 000 items): in all three mask-copy runs the index loop and `for…of` were TurboFan code at entry and `forEach` and `reduce` Sparkplug code, as on E7 (W 24.22.1: all four Sparkplug code). The index loop took 11.8 to 14.1 ms per round (W 20.6 to 21.3). `for…of` took 12.6 ms (0.98 times the index loop) in one run, and 87.0 and 181.1 ms (7.4 and 12.8 times) in the other two; the copies as printed gave 14.4, 82.3 and 186.6 ms (0.91, 7.0 and 18.1 times). So `for…of` was about as fast as the index loop, as on E7 (0.83 to 0.84 in its third run), in 2 of 6 runs. `forEach` and `reduce` took 160.6 to 176.5 ms per round, 11.4 to 14.9 times the index loop (W 24.22.1: 162.1 to 174.3 ms, 7.8 to 8.3 times) ✅[^lab-windows-electron]. The cause of the `for…of` spread was not examined. Verdict: the tiers as E7, the `for…of` result in 2 of 6 runs only.
+- **`loops-var.mjs`:** the tiers at the end were E7's in every row of the three mask-copy runs: the index loop TurboFan code in all eight rows; `forEach` and `reduce` Sparkplug code at 1 000 000 items for `sum` and Ignition for `odd squares`, Maglev code at 100 000 items, TurboFan code at 10 000 and 100 items ✅[^lab-windows-electron]. Where all three were TurboFan code, `forEach` took 4.49 to 5.24 times the index loop for `sum` (one run 13.23, at 10 000 items: 128.3 ms) and 4.13 to 5.06 for `odd squares`, `reduce` 1.06 to 1.15 and 0.94 to 1.03 ✅[^lab-windows-electron]. E7, third run: `forEach` 2.71 to 3.16 and 4.75 to 6.30, `reduce` 1.00 to 1.01 and 1.26 to 1.43. W 24.22.1 in the same rows: `forEach` 2.89 to 3.82 and 1.58 to 1.71, `reduce` 0.94 to 1.12 and 1.11 to 1.21, with the index loop Sparkplug code at 1 000 000 items. At 100 000 items (Maglev code), `reduce` took 16.22 to 17.30 times the index loop for `sum` and 11.78 to 12.34 for `odd squares` (W 24.22.1: 13.70 to 13.90 and 11.90 to 12.31) ✅[^lab-windows-electron]. Verdict: the tiers as E7, other ratios (`forEach` higher for `sum`, `reduce` lower for `odd squares`); differs from W.
+- **`warmup.mjs`:** `reduce` dropped after round 9 (115 to 117 ms) to 10 to 13 ms per round from round 10 in all three runs, E7's round (W 24.22.1: round 7). `forEach` dropped after round 1 (81 to 88 ms) to about 50 ms per round (46 to 57, one round of 62) from round 2 and had no later step, where E7 stepped down at round 10 (to 36 to 37 ms in its third run) and W 24.22.1 at round 7 (to about 42 ms). The index loop took 9 to 12 ms per round (one round of 18) ✅[^lab-windows-electron]. Verdict: `reduce` as E7; `forEach` differs from E7 and W.
+
+**Timings on native x64 (W, E2n, E9c, E9n).** These are the timing cells that §6.4 leaves `not run` on E2 and E9. Three runs per build, the range of their medians ✅[^lab-windows]. The E7w row of the table below comes from the E7w timings above ✅[^lab-windows-electron].
 
 `loops-bench.mjs`, B (1 000 items × 20 000 calls), each form against the index loop; all TurboFan code:
 
@@ -3102,8 +3362,9 @@ For the runs below, each script was copied with two changes, each on its own lin
 | E2n | 11.5 to 12.2 | 1.55 to 1.70 | 3.38 to 3.66 | 0.99 to 1.09 |
 | E9c | 11.8 | 1.65 to 1.68 | 3.52 to 3.63 | 1.04 to 1.08 |
 | E9n | 9.9 to 10.3 | 1.86 to 1.99 | 3.86 to 4.12 | 1.07 to 1.14 |
+| E7w (Electron 45.6.0, V8 15.6; 14.1 masks; 2026-12-03) | 9.7 to 10.1 | 1.24 to 1.31 | 4.93 to 5.89 | 1.08 to 1.16 |
 
-On x64 the order of B is: the index loop, then `reduce` (about 1.0 times the index loop), then `for…of`, then `forEach` (3.4 to 4.1 times). On the arm64 baseline, `reduce` was faster than the index loop and `forEach` about 1.9 times. Only Node.js 22.23.4 kept `reduce` below the index loop on x64, and its index loop was the slowest. In A (1 000 000 items, all Sparkplug code) the order was the baseline's on every x64 build:
+On x64 the order of B is: the index loop, then `reduce` (about 1.0 times the index loop), then `for…of`, then `forEach` (3.4 to 4.1 times; on E7w 4.9 to 5.9 times). On the arm64 baseline, `reduce` was faster than the index loop and `forEach` about 1.9 times. Only Node.js 22.23.4 kept `reduce` below the index loop on x64, and its index loop was the slowest. In A (1 000 000 items, all Sparkplug code) the order was the baseline's on every x64 build of this paragraph's title (E7w, where the index loop and `for…of` were TurboFan code at entry, is in the E7w timings above):
 - W 24.22.1: index loop 20.6 to 21.3 ms; `for…of` 9.5 to 10.0 times, `forEach` 7.6 to 8.2 times, `reduce` 7.9 to 8.5 times the index loop (baseline 9.5, 7.1, 7.0).
 
 `warmup.mjs`: on W 24.22.1, `forEach` (about 42 ms) and `reduce` (about 12 ms) settled from round 7, the baseline's round. The same on E2n, E9c and E9n. 22.23.4 settled from round 3, and 25.7.0 `reduce` from round 10, as E3 and E4 did.
@@ -3113,17 +3374,49 @@ On x64 the order of B is: the index loop, then `reduce` (about 1.0 times the ind
 - 100 000 items: `reduce` 13.7 to 13.9 times, in Maglev code as on the baseline (10.04);
 - 1 000 000 items: `forEach` 7.39 to 7.55 times (6.59).
 
-**The compute cost of pointer compression** (T-55): E9n against E9c, the same Node.js 24.22.3 and V8 13.6 with only pointer compression switched, on native x64 ✅[^lab-windows]:
+**The compute cost of pointer compression** (T-55): E9n against E9c, the same Node.js 24.22.3 and V8 13.6 with only pointer compression switched (in the build settings; the binaries also come from different GCC versions, found on 2026-12-03: below), on native x64 ✅[^lab-windows]:
 - Faster with it on:
   - the index loop, by 13 to 16 % in `loops-bench.mjs` B (9.9 to 10.3 against 11.8 ms) and 20 to 25 % in A (16.3 to 16.6 against 20.8 to 21.6 ms);
   - A `for…of` (192.7 to 193.4 against 214.3 to 218.1 ms);
   - every `sum` row of `loops-var.mjs` (index loop 4.1 to 4.2 against 5.0 to 5.6 ms at 1 000 000 items, 10.1 to 10.4 against 12.3 ms at 100 000).
-- Slower with it on: every `odd squares` row of `loops-var.mjs`:
+- Slower with it on: every `odd squares` row of `loops-var.mjs` (corrected on 2026-12-03: every row of the index loop and of `forEach`, but `reduce` only in the two rows where it is not TurboFan code):
   - index loop 20.4 to 21.5 against 13.6 to 14.6 ms at 10 000 and 100 000 items;
-  - `forEach` 61.3 to 62.6 against 22.4 to 22.8 ms at 10 000 items.
+  - `forEach` 61.3 to 62.6 against 22.4 to 22.8 ms at 10 000 items;
+  - `reduce` 46.2 to 48.5 against 42.0 to 43.9 ms at 1 000 000 items (Ignition code) and 184.6 to 190.1 against 167.9 to 175.8 ms at 100 000 (Maglev code), but not slower in the two rows where all three forms end as TurboFan code: 16.1 to 16.5 against 15.7 to 16.3 ms at 10 000 items, 18.9 to 19.2 against 18.1 to 18.7 ms at 100 (read again from this run's outputs on 2026-12-03) ✅[^lab-windows].
 
-  Cause not examined.
+  Cause not examined in that run; examined on 2026-12-03 (tracker item T-152) in the paragraph after this list.
 - `warmup.mjs` settled at the same round with and without it.
+
+**Why the `odd squares` rows are slower (tracker item T-152, 2026-12-03): the 31-bit small-integer range and reused type feedback, not compression itself (confirmed).** E9c and E9n again, both V8 13.6.233.17-node.63, natively on Linux x64 in WSL 2 on Windows 11 x64, on the same Intel Core i7-10750H laptop; every run started on its first try when a two-second CPU sample was below 20 % ✅[^lab-t152]. Besides pointer compression, the two binaries differ in compiler (GCC 12.2.1 against 15.1.0) and in two more build settings, `v8_enable_external_code_space` and `v8_enable_31bit_smis_on_64bit_arch` ✅[^lab-t152]; the cases that run in V8's C++ runtime, where that matters, are in [problem-classes-javascript-engine.md](../performance/code-review/problem-classes-javascript-engine.md), Lookup notes. *Confirmed* here means the variants below made the gap appear and vanish as the explanation predicts.
+- **Reproduced** (three runs per build, the range of their medians; `for` / `forEach` / `reduce` in ms) ✅[^lab-t152]:
+
+| Row (tiers at the end: `for`, `forEach`, `reduce`) | E9c | E9n |
+|---|---|---|
+| 1 000 000 items × 5 calls (Sparkplug, Ignition, Ignition) | 7.0 to 7.7 / 38.9 to 44.5 / 42.6 to 50.9 | 13.1 to 14.9 / 45.3 to 52.7 / 47.4 to 55.9 |
+| 100 000 × 200 (TurboFan, Maglev, Maglev) | 13.7 to 14.4 / 47.3 to 49.2 / 167.7 to 173.4 | 20.7 to 21.3 / 67.4 to 69.7 / 180.3 to 184.3 |
+| 10 000 × 2 000 (TurboFan for all three) | 13.6 to 13.7 / 22.2 to 22.7 / 16.0 to 16.6 | 20.0 to 20.5 / 60.9 to 63.0 / 15.7 to 16.0 |
+| 100 × 200 000 (TurboFan for all three) | 16.2 to 16.8 / 26.2 to 27.4 / 18.3 | 22.6 to 23.7 / 62.7 to 64.4 / 18.7 to 19.1 |
+
+  The `sum` rows were faster on E9n, as on 2026-12-02 (index loop 4.1 to 4.2 against 5.3 to 5.6 ms at 1 000 000 items) ✅[^lab-t152].
+- **The mechanism.**
+  - E9n's small integers end at 2 ** 30 − 1 (1 073 741 823), E9c's at 2 ** 31 − 1 (§1.1). The items are `i % 100`, so in the first row (1 000 000 items) the sum `s` of the odd squares reaches 1 666 500 000: a small integer on E9c, a heap number on E9n (`%IsSmi` `true` and `false`) ✅[^lab-t152].
+  - After five calls over that row, `%DebugPrint` of the feedback vectors shows `BinaryOp:Number` for the add in all three forms on E9n (slot #6 of the `for` function, slot #1 of the `forEach` and the `reduce` callback), and no slot with `BinaryOp:Number` on E9c ✅[^lab-t152].
+  - `loops-var.mjs` runs every row with the same three functions, so the later rows, whose sums fit, keep that feedback (§2.3). TurboFan then compiles the add for doubles: the optimized code of the functions named `for` (`--print-opt-code-filter=for`, both workloads) holds 13 `vcvtlsi2sd` (integer to double) and 3 `vaddsd` (double add) instructions on E9n and none on E9c. `odd.mjs`, the lab's copy of the `odd squares` rows, logged 3 deoptimizations with reason `not a Smi` under `--trace-deopt` on E9n and none on E9c ✅[^lab-t152].
+  - The `forEach` form lost most: `odd.mjs` ran 414 scavenges on E9n against 78 on E9c (`--trace-gc`) ✅[^lab-t152]. That the callback's write to the captured `s` allocates a new heap number for each odd item is our reading of those counts, not traced (analysis, ours).
+- **Variants** (`odd.mjs`: the three functions and the timing of `loops-var.mjs`, with the item range, the rows and fresh functions as parameters; the 10 000-item row, `for` / `forEach` in ms, three runs per build) ✅[^lab-t152]:
+
+| Variant | Largest sum of a call | E9c | E9n | Gap |
+|---|---|---|---|---|
+| as `loops-var.mjs` (items `i % 100`) | 1 666 500 000 | 13.0 to 14.1 / 21.9 to 23.0 | 20.0 to 20.5 / 61.3 to 62.4 | yes |
+| items `i % 64` | 682 500 000, a small integer on both | 13.5 to 13.7 / 21.8 to 22.5 | 14.3 to 14.9 / 24.3 to 24.6 | mostly gone |
+| items `i % 128` | 2 730 368 928, a heap number on both | 19.2 to 19.7 / 56.4 to 56.6 | 20.5 to 21.2 / 61.7 to 62.6 | mostly gone: E9c slows to near E9n |
+| without the 1 000 000-item row | 166 650 000 | 13.7 to 13.9 / 22.2 to 22.9 | 14.2 to 14.4 / 24.4 to 25.1 | mostly gone |
+| new functions for every row (an empty feedback vector per row) | 1 666 500 000 | 13.3 to 13.7 / 22.0 to 22.6 | 14.5 to 14.8 / 24.4 to 24.8 | mostly gone |
+
+  In the first row, `i % 64` made E9n's index loop faster (6.4 to 6.7 against 7.2 to 7.5 ms), while with new functions per row it stayed slower (13.4 to 13.5 against 7.0 to 7.3 ms), because that row's own sum still passes 2 ** 30 − 1 ✅[^lab-t152].
+- **Correction: `reduce`.** "Every `odd squares` row" (2026-12-02) does not hold for `reduce` in the two rows where all three forms end as TurboFan code: on 2026-12-03 it took 15.7 to 16.0 against 16.0 to 16.6 ms at 10 000 items and 18.7 to 19.1 against 18.3 ms at 100, as on 2026-12-02 (above) ✅[^lab-t152]. Why it shows no gap, though its callback's slot reads `BinaryOp:Number` too, was not examined.
+- **Ruled out:** that pointer compression slows integer or array loops in general: the `sum` rows and the variants whose sums fit were equal or faster on E9n, apart from the small remainder below ✅[^lab-t152].
+- **Not examined:** the remaining 2 to 13 % at 10 000 items in the variants without an overflow on E9n (`for` 14.2 to 14.9 against 13.3 to 13.9 ms, `forEach` 24.3 to 25.1 against 21.8 to 22.9 ms).
 
 ## Verification status
 
@@ -3137,7 +3430,12 @@ On x64 the order of B is: the index loop, then `reduce` (about 1.0 times the ind
 - **Read only:** the V8 source at tag 13.6.233.17 (`runtime.h`, `runtime-test.cc`, `deoptimize-reason.h`, `bailout-reason.h`, `tiering-manager.cc`, `ic.cc`, `shared-function-info.h`, `js-inlining-heuristic.cc`, `escape-analysis.h`), v8.dev posts and docs, the Node.js 24.0.0 release notes, and three Rank 6 sources that record the old beliefs (§6.1). The V8 source files were re-read at tag 13.6.233.17 in the review.
 - **Not checked:** call-site IC states (`--log-ic` logs no call sites here); whether a polymorphic (`P`) site is slower than a monomorphic one (not timed here); Maglev inlining; the bit `MarkedForDeoptimization`; functions larger than a few hundred bytes of bytecode with the features of §3.8; TurboFan OSR from a loop that did not first enter Maglev; Turboshaft's own phases (there is no trace of them in the scripts above); the speed of `await`; the effect of `eval` on surrounding variables; a pointer-compression build on arm64 other than Chrome and Electron (see the matrix bullet; Windows and native x64 with Node.js: §6.5); on Windows, the per-phase split of the five trace scripts whose trace order a pipe loses (§6.5); in Chrome, everything the 15 scripts that read V8's own output show; in a visible Chrome window, every script except the small probe of §6.2, `loops-bench.mjs`, `natural.mjs`, `tierup.mjs` and `warmup.mjs`; Chrome on Windows as of 2026-11-29 (run on 2026-12-02: §6.2, bullet "Chrome 158 on Windows 11 x64") and on a Linux desktop with real tabs (headless Chromium 155 on Linux arm64: §6.2), Chrome's Energy Saver on battery power or set through its settings page, and phones; why a hidden tab slows from its fourth task on (§6.2; on macOS, while on Windows on 2026-12-02 the later batches of a hidden tab did not slow: §6.2); why a hidden tab kept Maglev code past the delay that V8's source describes (§6.4).
 - **Windows x64 and native Linux x64, run of 2026-12-02** (tracker items T-53, Node.js part, and T-55; §6.5): the 25 scripts on Windows 11 x64 with Node.js 22.23.4, 24.22.1 and 25.7.0 (the twelve 14.1-mask copies also on 25.7.0), as printed and as Windows copies, the 15 that re-run themselves also with the output preload; the three timing scripts three times on each Windows version and on E2n, E9c and E9n (native Linux x64 in WSL 2): 45 timing runs for this doc; machine, start criterion and CPU load in §6.5. Column W on 24.22.1: 17 same (`warmup.mjs` among them), 1 differs (x64 frame sizes), 5 cannot be read (trace order in a pipe), 2 timing scripts with other ratios (`loops-bench.mjs`, `loops-var.mjs`); on 22.23.4 and 25.7.0, apart from the same x64 frame sizes and x64 timing ratios, every readable cell gave E3's or E4's result. Sources read for the trace-order cause: V8's `platform-win32.cc` at 13.6.233.17, Node.js's `src/node.cc` at v24.22.1, and Microsoft's C runtime pages on stream I/O, `fopen` and text mode. Not run here: Chrome on Windows (tracker item T-53, another run; run on 2026-12-02 with Chrome 158.0.8127.37: §6.2, bullet "Chrome 158 on Windows 11 x64"), arm64 Windows.
-- Verified: 405 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- **Electron 45.6.0 natively on Windows x64 (E7w), run of 2026-12-03** (tracker item T-53, Electron part; §6.5): the npm package `electron@45.6.0` (not Authenticode-signed) as Node on Windows 11 x64 with Smart App Control off: the 22 scripts that print no timing once each, the ten 14.1-mask copies of those scripts, `flags.mjs` with the output preload, `smi30.js`, and the child of `callforms.js` alone to read its `into` names. Against E7: 16 as E7, 2 unreadable as on W (trace order), 4 differ (`flags.mjs`, `toobig.mjs`, `ic.mjs`, `osr.mjs`). Source read for the `H` state: V8's `globals.h` and `ic.cc` on the main branch. The three timing scripts, not run in that pass because other jobs shared the machine, ran later that day (15:41 to 15:50): three runs each, `loops-bench.mjs` and `loops-var.mjs` also as 14.1-mask copies, every run started below 20 % CPU (start CPU 5.4 to 13.6 %). `loops-bench.mjs` and `loops-var.mjs` differ from E7 (x64 ratios; the tiers as E7); `warmup.mjs` settles `reduce` at E7's round 10, but `forEach` has no step at round 10. Not run here: arm64 Windows.
+- **Portable scripts, run of 2026-12-03** (tracker item T-151; §6.5): the 19 scripts changed that day, once each as printed, natively on Windows 11 x64 with Node.js 24.22.1 and in `node:24.22.1-alpine` on linux/amd64, plus their earlier text in the same image. In the image: 19 of 19 as their earlier text, 18 as the baseline, 1 differs (x64 frame sizes). On Windows: 11 as the baseline, 3 differ (opt id, frame sizes, the `none` step), 5 unreadable as on 2026-12-02 (trace order). Not run here: Node.js 22.23.4 and 25.7.0, macOS, the scripts not changed.
+- **Why the `odd squares` rows are slower, run of 2026-12-03** (tracker item T-152; §6.5): E9c and E9n natively in WSL 2 on the laptop of the 2026-12-02 run: `loops-var.mjs` three times per build; `odd.mjs` with five variants (item range, rows, fresh functions) three times per build; `odd-feedback.mjs` (`%DebugPrint` of the feedback vectors), `--print-opt-code`, `--trace-deopt` and `--trace-gc` once per build; every run started on its first try below 20 % CPU. Every figure in the §6.5 paragraph was re-derived from the saved outputs by a script before writing, and the `reduce` values of 2026-12-02 were read again from that run's outputs. Results: the 31-bit small-integer range with reused feedback confirmed as the cause; the 2026-12-02 statement "every `odd squares` row" corrected for `reduce`. Not examined: why `reduce` shows no gap in the TurboFan rows, and the 2 to 13 % left without an overflow. The C++ cases of the same task are recorded in the engine catalog (`../performance/code-review/problem-classes-javascript-engine.md`).
+- **Chrome on Windows, second run of 2026-12-03** (tracker item T-153; §6.2, bullet "Chrome 158 on Windows 11 x64, second run"): Chrome 158.0.8127.89 (V8 15.8.62.31) on the laptop of the 2026-12-02 run, each run started below 15 % whole-machine CPU use: the 12 runs of 2026-12-02 that had started at 15 % or more (the same tier in 12 of 12), and 50 runs of the navigation case in a focused front tab, a hidden tab shown again and a dedicated and a shared worker; 62 runs, all valid, none refused or repeated, plus 29 smoke tries not counted. The 19 navigated timing runs were judged by a changed rule (the probe page's focus at its first script recorded, not required) and re-checked against it from their raw events. Not run: the list at the end of that bullet.
+- **Chrome on Windows, third run of 2026-12-03, evening** (tracker item T-189; §6.2, bullet "Chrome 158 on Windows 11 x64, third run"): Chrome 158.0.8127.89 (V8 15.8.62.31) on the same laptop, 22:18 to 22:38 local time, each run started once Get-Counter read below 20 % for the whole machine and below 15 % for chrome.exe and `os.cpus()` below 15 %: 30 runs of `tier-long.js` and `tier-long-paced.js` with V8's efficiency mode, the renderer's priority class, EcoQoS and the batch spacing changed one at a time, and 33 runs of the navigation case's remaining checks (0 and 10 000 ms timers, another origin, another site, the 20-second variant, a dedicated and a shared worker after `location.replace()` in a hidden and a focused front tab); 63 runs, all valid on the first try, plus 24 smoke tries not counted. Every figure of that bullet was computed by `analyze-t189.mjs` from the batch's `runs.jsonl` (output `analysis-t189.txt`, committed with the records). Not run: the list at the end of that bullet.
+- Verified: 460 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - [src/runtime/runtime.h at 13.6.233.17](https://github.com/v8/v8/blob/13.6.233.17/src/runtime/runtime.h) — V8 project, 2025. Rank 1. Backs: §4.1, §5.1 (the status bits). [^runtime-h]
@@ -3146,13 +3444,14 @@ On x64 the order of B is: the index loop, then `reduce` (about 1.0 times the ind
 - [src/codegen/bailout-reason.h at 13.6.233.17](https://github.com/v8/v8/blob/13.6.233.17/src/codegen/bailout-reason.h) — V8 project, 2025. Rank 1. Backs: §3.3, §3.8 (reasons not to optimize). [^bailout-reason]
 - [src/execution/tiering-manager.cc at 13.6.233.17](https://github.com/v8/v8/blob/13.6.233.17/src/execution/tiering-manager.cc) — V8 project, 2025. Rank 1. Backs: §2.2, §2.3, §3.3, §3.4, §5.4 (budgets, Sparkplug batching, OSR urgency, no deopt counter). [^tiering]
 - [src/ic/ic.cc at 13.6.233.17](https://github.com/v8/v8/blob/13.6.233.17/src/ic/ic.cc) — V8 project, 2025. Rank 1. Backs: §3.1 (state marks, megamorphic limit). [^ic-cc]
+- [V8 source: src/common/globals.h and src/ic/ic.cc on the main branch](https://github.com/v8/v8/blob/main/src/common/globals.h) — V8 project, living, read 2026-12-03. Rank 1. Backs: the `H` state of the 2026-12-03 Electron 45.6.0 run (`InlineCacheState::HOMOMORPHIC`, "Many receiver types have been seen with the same handler"; `IC::TransitionMarkFromState` in `src/ic/ic.cc` logs it as `H`); the V8 15.6 tag itself was not read. [^v8-ic-states]
 - [src/objects/shared-function-info.h at 13.6.233.17](https://github.com/v8/v8/blob/13.6.233.17/src/objects/shared-function-info.h) — V8 project, 2025. Rank 1. Backs: §3.5 (`Inlineability`, reason 5). [^sfi-h]
 - [src/compiler/js-inlining-heuristic.cc at 13.6.233.17](https://github.com/v8/v8/blob/13.6.233.17/src/compiler/js-inlining-heuristic.cc) — V8 project, 2025. Rank 1. Backs: §2.3, §3.5 (small functions, cumulative budget, trace strings). [^inl-heur]
 - [src/compiler/escape-analysis.h at 13.6.233.17](https://github.com/v8/v8/blob/13.6.233.17/src/compiler/escape-analysis.h) — V8 project, 2025. Rank 1. Backs: §3.6. [^escape-h]
 - [Ignition](https://v8.dev/docs/ignition) — V8 team, living. Rank 1. Backs: §2.2. [^ignition-docs]
 - [Node.js 24.0.0 release notes](https://nodejs.org/en/blog/release/v24.0.0) — Node.js project, 2025. Rank 1. Backs: §5.3 (V8 13.6). [^node24]
 - [src/execution/isolate.h at 15.8.62.31](https://github.com/v8/v8/blob/15.8.62.31/src/execution/isolate.h) — V8 project, 2026. Rank 1. Backs: §6.4 (`EfficiencyModeEnabled()`). [^v8-isolate-158]
-- [src/execution/tiering-manager.cc at 15.8.62.31](https://github.com/v8/v8/blob/15.8.62.31/src/execution/tiering-manager.cc) — V8 project, 2026. Rank 1. Backs: §6.4 (the TurboFan delay and synchronous compiles in efficiency mode), §6.2 (no TurboFan in battery saver mode). [^v8-tiering-158]
+- [src/execution/tiering-manager.cc at 15.8.62.31](https://github.com/v8/v8/blob/15.8.62.31/src/execution/tiering-manager.cc) — V8 project, 2026. Rank 1. Backs: §6.4 (the TurboFan delay and synchronous compiles in efficiency mode), §6.2 (no TurboFan in battery saver mode; the TurboFan delay, in the third Windows run). [^v8-tiering-158]
 - [src/flags/flag-definitions.h at 15.8.62.31](https://github.com/v8/v8/blob/15.8.62.31/src/flags/flag-definitions.h) — V8 project, 2026. Rank 1. Backs: §6.4 (efficiency-mode flag defaults). [^v8-flags-158]
 - [content/renderer/render_thread_impl.cc on main](https://chromium.googlesource.com/chromium/src/+/main/content/renderer/render_thread_impl.cc) — Chromium project, read 2026-11-28 (the `main` branch, not Chrome 158). Rank 1. Backs: §6.4 (isolate priority when the renderer is hidden or visible), §6.2 (battery saver passed to every isolate). [^cr-render-thread]
 - [content/public/common/content_switches.cc on main](https://chromium.googlesource.com/chromium/src/+/main/content/public/common/content_switches.cc) — Chromium project, read 2026-11-28 (the `main` branch, not Chrome 158). Rank 1. Backs: §6.4 (`--disable-renderer-backgrounding`). [^cr-switches]
@@ -3173,6 +3472,8 @@ On x64 the order of B is: the index loop, then `reduce` (about 1.0 times the ind
 - [Stream I/O](https://learn.microsoft.com/en-us/cpp/c-runtime-library/stream-i-o) — Microsoft, living. Rank 1. Backs: §6.5 (4 KB stream buffers; `stdout` flushed when full, or after each call to a character device). [^ms-stream-io]
 - [fopen, _wfopen](https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/fopen-wfopen) — Microsoft, living. Rank 1. Backs: §6.5 (text mode turns LF into CR-LF on output). [^ms-fopen]
 - [Text and Binary Mode File I/O](https://learn.microsoft.com/en-us/cpp/c-runtime-library/text-and-binary-mode-file-i-o) — Microsoft, living. Rank 1. Backs: §6.5 (`stdout` opens in text mode by default). [^ms-text-mode]
+- [URL | Node.js v24.23.0 Documentation](https://nodejs.org/docs/latest-v24.x/api/url.html) — Node.js project, v24.23.0 docs, read 2026-12-03. Rank 1. Backs: §6.5 (`url.fileURLToPath()` returns a valid absolute path on every platform: `C:\path\` on Windows for `file:///C:/path/`, where `new URL('file:///C:/path/').pathname` gives `/C:/path/`). [^node-url]
+- [OS | Node.js v24.23.0 Documentation](https://nodejs.org/docs/latest-v24.x/api/os.html) — Node.js project, v24.23.0 docs, read 2026-12-03. Rank 1. Backs: §6.5 (`os.tmpdir()`: `TEMP`, then `TMP` on Windows; `TMPDIR`, `TMP`, then `TEMP` elsewhere, else `/tmp`). [^node-os]
 - [base/process/process_win.cc at 158.0.8127.37](https://chromium.googlesource.com/chromium/src/+/refs/tags/158.0.8127.37/base/process/process_win.cc) — Chromium project, tag 158.0.8127.37 (the Chrome measured on Windows), read 2026-12-02. Rank 1. Backs: §6.2 (line 41: `kUseEcoQoSForBackgroundProcess` on by default; lines 316 to 326: EcoQoS unset for `kUserBlocking`, enabled for every other priority; lines 328 to 343: `IDLE_PRIORITY_CLASS` for `kBestEffort`, `NORMAL_PRIORITY_CLASS` for `kUserVisible` and for `kUserBlocking` unless `kUserBlockingAboveNormalPriority` is on). [^cr-process-win-158-37]
 - [base/features.cc at 158.0.8127.37](https://chromium.googlesource.com/chromium/src/+/refs/tags/158.0.8127.37/base/features.cc) — Chromium project, tag 158.0.8127.37, read 2026-12-02. Rank 1. Backs: §6.2 (lines 219 to 222: `kUserBlockingAboveNormalPriority`, Windows only, off by default). [^cr-base-features-158-37]
 - [content/browser/renderer_host/render_process_host_impl.cc at 158.0.8127.37](https://chromium.googlesource.com/chromium/src/+/refs/tags/158.0.8127.37/content/browser/renderer_host/render_process_host_impl.cc) — Chromium project, tag 158.0.8127.37, read 2026-12-02. Rank 1. Backs: §6.2 (lines 1284 to 1287: `kUserVisibleProcessPriority` off by default; lines 1450 to 1464: `ComputeAppliedPriority` keeps the process visible under `--disable-renderer-backgrounding`; lines 6112 to 6117: `kUserVisible` sent as `kUserBlocking` while that feature is off). [^cr-rphi-158-37]
@@ -3196,8 +3497,13 @@ On x64 the order of B is: the index loop, then `reduce` (about 1.0 times the ind
 - [[turbofan] Don't take into account source size for inlining heuristics](https://codereview.chromium.org/2361813002) — Chromium code review (Benedikt Meurer), 2016. Rank 6. Backs: §6.1. [^cr-2361813002]
 - Lab: the twenty-five scripts embedded in this doc (`flags.mjs`, `toobig.mjs`, `tierup.mjs`, `fv.mjs`, `feedback.mjs`, `ic.mjs`, `deoptframe.mjs`, `deopt.mjs`, `smi.mjs`, `deoptloop.mjs`, `deoptloop-var.mjs`, `osr.mjs`, `inline.mjs`, `inline-var.mjs`, `escape.mjs`, `calls.mjs`, `callforms.js`, `self.mjs`, `natural.mjs`, `builtins-inline.mjs`, `tiers.mjs`, `bits-extra.mjs`, and the timings `loops-bench.mjs`, `loops-var.mjs`, `warmup.mjs`), run on 2026-11-26 in `node:24.22.1-alpine` (Node.js 24.22.1, V8 13.6.233.17-node.58, linux arm64, Docker on an Apple M2) with `--network none`; outputs quoted in each `<details>` block. [^lab]
 - Lab matrix: the same twenty-five scripts re-run on 2026-11-27 on ten builds: E0 the baseline above; E1 macOS 26.1 arm64 with Node.js 24.22.1; E2 linux x64 emulated in Docker (`node:24.22.1-alpine-amd64`, Node.js 24.22.1); E3 macOS arm64 with Node.js 22.23.4 (V8 12.4.254.21-node.57); E4 macOS arm64 with Node.js 25.7.0 (V8 14.1.146.11-node.20); E7 Electron 43.7.7 run as Node on macOS arm64 (V8 15.0.245.31-electron.0, pointer compression and the V8 sandbox on); E9 linux x64 emulated in Docker with the Node.js project's unofficial build `node-v24.22.3-linux-x64-pointer-compression` (V8 13.6.233.17-node.63, pointer compression on, sandbox off), the 22 scripts without timing; E6 Deno 2.9.8 in Docker on linux arm64 (V8 15.0.245.2) and E8 Electron 38.8.6 run as Node on macOS arm64 (V8 14.0.365.10-electron.0), the scripts of the E7-only differences; E10 Google Chrome 158.0.8127.89 (V8 15.8.62.31) headless on macOS arm64, the 10 scripts that run in a page, 7 of them as page variants; on 2026-11-28 the same Chrome in a visible window: the probe of §6.2 in the front tab, a hidden tab, a minimized window and a covered window, a 20-second hidden-tab variant, `loops-bench.mjs` in a hidden tab and the front tab, and `natural.mjs`, `tierup.mjs` and `warmup.mjs` in the front tab; later on 2026-11-28, after a restart of the lab machine, every Chrome result re-run with one browser window at a time, and new runs: a hidden tab brought to the front again (`tier-long.js`), the probe in a dedicated and a shared worker (`worker-probe.js`, `sw-probe.js`), with V8's `--battery-saver-mode` and with Chrome's Energy Saver preference seeded in the throwaway profile, the hidden-tab slowdown with `--no-efficiency-mode`, and the seven-case status probe of §6.4; in the evening of 2026-11-28, a front tab hidden after its code reached TurboFan (`front-then-hidden.js`), a visible window without the focus, and the hidden-tab slowdown with `--disable-renderer-backgrounding` against visible tabs with spaced batches (`probe20-gap.js`, `tier-long-1s.js`). Rank 1, primary measurement; outputs of the differences quoted in §6.4. [^lab-matrix]
-- Lab, Windows x64 and native Linux x64, 2026-12-02: the twenty-five scripts on Windows 11 Pro 10.0.26300 x64 (ASUS ROG Strix G512LI, Intel Core i7-10750H, 31.8 GB, AC power, power plan "Performance") with the official Node.js 22.23.4, 24.22.1 and 25.7.0 `win-x64` zips, as printed and as Windows copies (pathname and `/tmp/` replaced, child output normalized by a preload; §6.5), and the three timing scripts three times each on Windows and in WSL 2 (Ubuntu 24.04.5, kernel 6.18.58.1-microsoft-standard-WSL2) with Node.js 24.22.1 `linux-x64`, 24.22.3 `linux-x64` and 24.22.3 `linux-x64-pointer-compression`, the tarballs checked against their SHASUMS256.txt; each timing run started with a one-second CPU sample below 15 %; outputs and the run log (CPU, AC power, power plan before each run) kept with the lab, outside this repository. [^lab-windows]
-- Lab, Windows (tracker item T-53, Chrome part): on 2026-12-02, Google Chrome 158.0.8127.37 (V8 15.8.62.31) on Windows 11 Pro 10.0.26300 x64, an ASUS ROG Strix G512LI laptop with an Intel Core i7-10750H and 31.8 GB of memory, on AC power with the power plan "Performance": 64 runs (the probe of §6.2 in twelve cases, `front-then-hidden.js`, and the 20-second variant in three cases) through a Windows runner written from §6.2's method text (Node.js 24.22.1 and a PowerShell 7.6 helper for the Win32 calls; what it does is in the details block of the Windows bullet of §6.2). Each run's record holds the page's state at start and end, the renderer readings, the screen check and the CPU use before it; the runner and the records were kept in the lab folder, not in this repository. Rank 1, primary measurement; outputs quoted in §6.2. [^lab-windows-chrome]
+- Lab, Windows x64 and native Linux x64, 2026-12-02: the twenty-five scripts on Windows 11 Pro 10.0.26300 x64 (ASUS ROG Strix G512LI, Intel Core i7-10750H, 31.8 GB, AC power, power plan "Performance") with the official Node.js 22.23.4, 24.22.1 and 25.7.0 `win-x64` zips, as printed and as Windows copies (pathname and `/tmp/` replaced, child output normalized by a preload; §6.5), and the three timing scripts three times each on Windows and in WSL 2 (Ubuntu 24.04.5, kernel 6.18.58.1-microsoft-standard-WSL2) with Node.js 24.22.1 `linux-x64`, 24.22.3 `linux-x64` and 24.22.3 `linux-x64-pointer-compression`, the tarballs checked against their SHASUMS256.txt; each timing run started with a one-second CPU sample below 15 %; outputs and the run log (CPU, AC power, power plan before each run) in [`research/js-runtime/v8-windows-lab-2026-12/matrix-w/`](../../research/js-runtime/v8-windows-lab-2026-12/matrix-w/README.md), [`research/js-runtime/v8-windows-lab-2026-12/electron-runs/`](../../research/js-runtime/v8-windows-lab-2026-12/electron-runs/README.md) and [`research/js-runtime/v8-windows-lab-2026-12/t55-wsl/`](../../research/js-runtime/v8-windows-lab-2026-12/t55-wsl/README.md). [^lab-windows]
+- Lab, why the `odd squares` rows are slower with pointer compression (tracker item T-152), 2026-12-03: E9c (the official Node.js 24.22.3 `linux-x64`, GCC 12.2.1) and E9n (`linux-x64-pointer-compression` from unofficial-builds.nodejs.org, GCC 15.1.0), both V8 13.6.233.17-node.63, natively in WSL 2 (Ubuntu 24.04.5) on Windows 11 Pro 10.0.26300 x64, the Intel Core i7-10750H laptop of the 2026-12-02 run; `loops-var.mjs` as printed in §4.2, and the lab's `odd.mjs` (the odd-squares half of `loops-var.mjs` with the item range, the rows and fresh functions as parameters) and `odd-feedback.mjs`, three runs per build for timings, one for traces; each run started on its first try when a two-second sample of `\Processor(_Total)\% Processor Time` was below 20 %; outputs, scripts and the run log in [`research/js-runtime/v8-windows-lab-2026-12/t152/`](../../research/js-runtime/v8-windows-lab-2026-12/t152/README.md). Rank 1 (primary measurement). Backs: §6.5, the paragraph "Why the `odd squares` rows are slower". [^lab-t152]
+- Lab, Electron 45.6.0 on Windows x64, 2026-12-03: Windows 11 x64 native (Smart App Control off, `VerifiedAndReputablePolicyState` 0), the laptop of the 2026-12-02 run; `npm install electron` (45.6.0) in a lab folder, unpacked by the package's own `install.js` run with Node.js 24.22.1, from the cached `electron-v45.6.0-win32-x64.zip` (SHA-256 `db3d574a51ccedc5b113002b364a9f5d89def2764dc42f9c3bbcf4fb49759ce9`, the value in the package's `checksums.json`); `electron.exe` `NotSigned` (`Get-AuthenticodeSignature`); its fuse wire read from the file: `RunAsNode` on and every fuse at the default listed on Electron's Fuses page (read 2026-12-03; linked in the References of `v8-object-and-value-representation-deep-dive.md`); `process.versions`: electron 45.6.0, node 24.23.0, v8 15.6.75.63-electron.46fec525e2404bf6; run as Node with `ELECTRON_RUN_AS_NODE=1`, called directly, on the Windows copies of the scripts (method in §6.5), once per script (three times where the 2026-12-02 run repeated one), while other jobs ran on the machine, so no timing script in that pass; later the same day, from 15:41 to 15:50, the timing scripts of this doc, of the two other V8 deep dives and of the engine labs of `problem-classes-javascript-engine.md`, 87 runs (three per script; `loops-bench.mjs` and `loops-var.mjs` of this doc also as 14.1-mask copies), on AC power with the power plan "Performance", each run started on its first try when a one-second sample of `\Processor(_Total)\% Processor Time` was below 20 % (start CPU 4.2 to 15.4 %, median 7.9 %; the run log lists the processes running at each start); outputs and run log in [`research/js-runtime/v8-windows-lab-2026-12/electron-runs/`](../../research/js-runtime/v8-windows-lab-2026-12/electron-runs/README.md). [^lab-windows-electron]
+- Lab, portable scripts, 2026-12-03 (tracker item T-151): the scripts changed that day (§6.5), each run once as printed: natively on Windows 11 Pro 10.0.26300 x64 (Smart App Control off; the laptop of the 2026-12-02 run) with the Node.js 24.22.1 on the `PATH`, called as `node <flags> <script>` without a preload, and in `node:24.22.1-alpine` (digest `sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53`, linux/amd64, `process.arch` `x64`, Docker Desktop 29.9.2 on that laptop) with the doc's `docker run` command, next to the scripts as printed before the change in the same image. Each output was compared line by line with the quoted one, with the earlier text's output and with the 2026-12-02 Windows run of the same script on 24.22.1, after masking addresses, script paths and times. Other jobs shared the machine, so no timing was taken; outputs in [`research/js-runtime/v8-windows-lab-2026-12/t151-portable/`](../../research/js-runtime/v8-windows-lab-2026-12/t151-portable/README.md). [^lab-t151]
+- Lab, Windows (tracker item T-53, Chrome part): on 2026-12-02, Google Chrome 158.0.8127.37 (V8 15.8.62.31) on Windows 11 Pro 10.0.26300 x64, an ASUS ROG Strix G512LI laptop with an Intel Core i7-10750H and 31.8 GB of memory, on AC power with the power plan "Performance": 64 runs (the probe of §6.2 in twelve cases, `front-then-hidden.js`, and the 20-second variant in three cases) through a Windows runner written from §6.2's method text (Node.js 24.22.1 and a PowerShell 7.6 helper for the Win32 calls; what it does is in the details block of the Windows bullet of §6.2). Each run's record holds the page's state at start and end, the renderer readings, the screen check and the CPU use before it. Runner, batch script (`phase2.ps1`), probes and run records (batch `results/20261202-200935`: `runs.jsonl`, `run.log`, `summary.txt`; its console `results/phase2-console.log`; the smoke runs in `smoke/`): [`research/js-runtime/v8-chrome-background-tabs-windows/`](../../research/js-runtime/v8-chrome-background-tabs-windows/README.md); the runner moved there from the lab folder on 2026-12-03 with that day's additions, and the records were copied in unchanged later that day. Rank 1, primary measurement; outputs quoted in §6.2. [^lab-windows-chrome]
+- Lab, Windows, second run (tracker item T-153, Chrome part): on 2026-12-03, Google Chrome 158.0.8127.89 (V8 15.8.62.31, read with `Browser.getVersion`) on the laptop and settings of the 2026-12-02 run (Windows 11 Pro 10.0.26300 x64, Intel Core i7-10750H, AC power, power plan "Performance"): 62 runs, each started below 15 % whole-machine CPU use, the 12 runs of 2026-12-02 that had started at 15 % or more and 50 runs of the navigation case in a focused front tab, a hidden tab shown again and a dedicated and a shared worker, plus two smoke batches (29 tries, not counted). Runner, batch scripts (`phase2.ps1`, `phase3.ps1`), `summarize.mjs`, probes and run records (`runs.jsonl`, `run.log` and `summary.txt` of the batches `results/20261203-155402`, the 12 runs again, and `results/20261203-160433`, the 50 new runs; the two smoke batches in `smoke/`): [`research/js-runtime/v8-chrome-background-tabs-windows/`](../../research/js-runtime/v8-chrome-background-tabs-windows/README.md), with a README on how to run them; the records were copied in unchanged from the lab folder on 2026-12-03. Rank 1, primary measurement; outputs quoted in §6.2. [^lab-windows-chrome-1203]
+- Lab, Windows, third run (tracker item T-189, Chrome part): on 2026-12-03, evening (22:18 to 22:38 local time, UTC+7), Google Chrome 158.0.8127.89 (V8 15.8.62.31) on the laptop and settings of the 2026-12-02 run (Windows 11 Pro 10.0.26300 x64, Intel Core i7-10750H, AC power, power plan "Performance"), no other agent on the machine: 63 runs, three per case, each started once Get-Counter's `\Processor(_Total)\% Processor Time` read below 20 % (mean of two samples 1 s apart) with chrome.exe below 15 % and then a one-second `os.cpus()` reading below 15 %: `tier-long.js` and `tier-long-paced.js` with V8's efficiency mode, the renderer's priority class, EcoQoS and the batch spacing changed one at a time, and the navigation case with 0 and 10 000 ms timers, another origin, another site, the 20-second variant and workers after `location.replace()`; plus a smoke batch (24 tries, not counted). Runner, `phase4.ps1`, probes, run records (batch `results/20261203-221801`: `runs.jsonl`, `run.log`, `summary.txt`, `console.log`; smoke runs in `smoke/`) and the analysis script `analyze-t189.mjs` with its output `analysis-t189.txt`: [`research/js-runtime/v8-chrome-background-tabs-windows/`](../../research/js-runtime/v8-chrome-background-tabs-windows/README.md). Rank 1, primary measurement; outputs quoted in §6.2. [^lab-windows-chrome-t189]
 
 ## Related
 - [v8-rules-on-spidermonkey-and-javascriptcore-deep-dive.md](v8-rules-on-spidermonkey-and-javascriptcore-deep-dive.md) — which of the rules measured on V8 also hold on SpiderMonkey (Firefox 161) and JavaScriptCore (the macOS framework's shell, Bun, a WebKit page): 33 engine-neutral checks.

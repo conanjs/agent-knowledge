@@ -1,0 +1,27 @@
+package tls // import "crypto/tls"
+
+type Config struct {
+    // VerifyPeerCertificate, if not nil, is called after normal certificate
+    // verification by either a TLS client or server. It receives the raw ASN.1
+    // certificates provided by the peer and also any verified chains that normal
+    // processing found. If it returns a non-nil error, the handshake is aborted and
+    // that error results.
+    // 
+    // If normal verification fails then the handshake will abort before considering
+    // this callback. If normal verification is disabled (on the client when
+    // InsecureSkipVerify is set, or on a server when ClientAuth is RequestClientCert
+    // or RequireAnyClientCert), then this callback will be considered but the
+    // verifiedChains argument will always be nil. When ClientAuth is NoClientCert,
+    // this callback is not called on the server. rawCerts may be empty on the server
+    // if ClientAuth is RequestClientCert or VerifyClientCertIfGiven.
+    // 
+    // This callback is not invoked on resumed connections. WARNING: this
+    // includes connections resumed across Configs returned by Config.Clone or
+    // Config.GetConfigForClient and their parents. If that is not intended, use
+    // Config.VerifyConnection instead, or set Config.SessionTicketsDisabled.
+    // 
+    // verifiedChains and its contents should not be modified.
+    VerifyPeerCertificate func(rawCerts [][]byte, verifiedChains [][]*x509.Certificate) error
+
+    // ... other fields elided ...
+}

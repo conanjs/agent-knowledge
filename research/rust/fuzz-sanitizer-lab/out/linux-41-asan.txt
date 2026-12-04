@@ -1,0 +1,258 @@
+$ cargo +nightly-2026-12-02 build -q -Zbuild-std --target x86_64-unknown-linux-gnu --bins
+exit=0
+=== heap_oob (bug)
+$ cargo +nightly-2026-12-02 run -q -Zbuild-std --target x86_64-unknown-linux-gnu --bin heap_oob
+=================================================================
+==4526==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x6e60541e0020 at pc 0x653603d8f06d bp 0x7ffebe9ca8d0 sp 0x7ffebe9ca8c8
+READ of size 4 at 0x6e60541e0020 thread T0
+    #0 0x653603d8f06c  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x22506c) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #1 0x653603d8e72a  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x22472a) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #2 0x653603d8fee5  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x225ee5) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #3 0x653603d90118  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x226118) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #4 0x653603e67297  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x2fd297) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #5 0x653603dddc8b  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x273c8b) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #6 0x653603de841a  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x27e41a) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #7 0x653603ddd40f  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x27340f) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #8 0x653603e97edd  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x32dedd) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #9 0x653603e98443  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x32e443) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #10 0x653603dddaf7  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x273af7) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #11 0x653603de841a  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x27e41a) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #12 0x653603ddd1d7  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x2731d7) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #13 0x653603e97e5b  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x32de5b) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #14 0x653603e9b81f  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x33181f) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #15 0x653603d9008d  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x22608d) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #16 0x653603d8f2dd  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x2252dd) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #17 0x724054dd4ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #18 0x724054dd4d64  (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #19 0x653603cc8f70  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x15ef70) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+
+0x6e60541e0020 is located 0 bytes after 16-byte region [0x6e60541e0010,0x6e60541e0020)
+allocated by thread T0 here:
+    #0 0x653603d60224  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x1f6224) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #1 0x653603e1324f  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x2a924f) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #2 0x653603e86c45  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x31cc45) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #3 0x653603d9027a  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x22627a) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #4 0x653603d90157  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x226157) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #5 0x653603d8ed8b  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x224d8b) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #6 0x653603d8e72a  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x22472a) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #7 0x653603e97edd  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x32dedd) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #8 0x653603dddaf7  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x273af7) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #9 0x653603de841a  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x27e41a) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #10 0x653603e97e5b  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x32de5b) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #11 0x653603e9b81f  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x33181f) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #12 0x653603d9008d  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x22608d) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+    #13 0x653603d8f2dd  (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x2252dd) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow (/work/san-asan/x86_64-unknown-linux-gnu/debug/heap_oob+0x22506c) (BuildId: 89e980d4188845f26b011cf83c5058aa2e2ff952) 
+Shadow bytes around the buggy address:
+  0x6e60541dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x6e60541dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x6e60541dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x6e60541dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x6e60541dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x6e60541e0000: fa fa 00 00[fa]fa fa fa fa fa fa fa fa fa fa fa
+  0x6e60541e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x6e60541e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x6e60541e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x6e60541e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x6e60541e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==4526==ABORTING
+exit=1
+=== heap_oob ok (control)
+$ cargo +nightly-2026-12-02 run -q -Zbuild-std --target x86_64-unknown-linux-gnu --bin heap_oob ok
+v[3] = 40
+exit=0
+=== use_after_free (bug)
+$ cargo +nightly-2026-12-02 run -q -Zbuild-std --target x86_64-unknown-linux-gnu --bin use_after_free
+=================================================================
+==4570==ERROR: AddressSanitizer: heap-use-after-free on address 0x7ab4c59e0010 at pc 0x60ee11849c49 bp 0x7ffd5d703430 sp 0x7ffd5d703428
+READ of size 8 at 0x7ab4c59e0010 thread T0
+    #0 0x60ee11849c48  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x225c48) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #1 0x60ee1184a482  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x226482) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #2 0x60ee11848dc5  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x224dc5) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #3 0x60ee118486f8  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x2246f8) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #4 0x60ee11920d97  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x2fcd97) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #5 0x60ee1189796b  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x27396b) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #6 0x60ee118a20fa  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x27e0fa) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #7 0x60ee118970ef  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x2730ef) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #8 0x60ee1195197d  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x32d97d) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #9 0x60ee11951ee3  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x32dee3) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #10 0x60ee118977d7  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x2737d7) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #11 0x60ee118a20fa  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x27e0fa) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #12 0x60ee11896eb7  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x272eb7) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #13 0x60ee119518fb  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x32d8fb) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #14 0x60ee119552bf  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x3312bf) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #15 0x60ee1184866d  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x22466d) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #16 0x60ee11849e6d  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x225e6d) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #17 0x7e94c6741ca7  (/lib/x86_64-linux-gnu/libc.so.6+0x29ca7) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #18 0x7e94c6741d64  (/lib/x86_64-linux-gnu/libc.so.6+0x29d64) (BuildId: 93f70d1a8ae34f8e63c223f1500327fbd717f871)
+    #19 0x60ee11782e40  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x15ee40) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+
+0x7ab4c59e0010 is located 0 bytes inside of 8-byte region [0x7ab4c59e0010,0x7ab4c59e0018)
+freed by thread T0 here:
+    #0 0x60ee11819b26  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x1f5b26) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #1 0x60ee118ccf86  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x2a8f86) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #2 0x60ee118491bd  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x2251bd) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #3 0x60ee11848eb4  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x224eb4) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #4 0x60ee1184a295  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x226295) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #5 0x60ee11849acb  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x225acb) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #6 0x60ee1184a482  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x226482) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #7 0x60ee1195197d  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x32d97d) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #8 0x60ee118977d7  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x2737d7) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #9 0x60ee118a20fa  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x27e0fa) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #10 0x60ee119518fb  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x32d8fb) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #11 0x60ee119552bf  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x3312bf) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #12 0x60ee1184866d  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x22466d) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #13 0x60ee11849e6d  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x225e6d) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+
+previously allocated by thread T0 here:
+    #0 0x60ee1181a0f4  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x1f60f4) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #1 0x60ee118ccf1f  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x2a8f1f) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #2 0x60ee119406e5  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x31c6e5) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #3 0x60ee11848fda  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x224fda) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #4 0x60ee11848e87  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x224e87) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #5 0x60ee11849a21  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x225a21) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #6 0x60ee1184a482  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x226482) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #7 0x60ee1195197d  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x32d97d) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #8 0x60ee118977d7  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x2737d7) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #9 0x60ee118a20fa  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x27e0fa) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #10 0x60ee119518fb  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x32d8fb) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #11 0x60ee119552bf  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x3312bf) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #12 0x60ee1184866d  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x22466d) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+    #13 0x60ee11849e6d  (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x225e6d) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5)
+
+SUMMARY: AddressSanitizer: heap-use-after-free (/work/san-asan/x86_64-unknown-linux-gnu/debug/use_after_free+0x225c48) (BuildId: 913f39f64b4dab19a30aa6e574e41ea1f62010f5) 
+Shadow bytes around the buggy address:
+  0x7ab4c59dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ab4c59dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ab4c59dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ab4c59dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7ab4c59dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x7ab4c59e0000: fa fa[fd]fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ab4c59e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ab4c59e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ab4c59e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ab4c59e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x7ab4c59e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==4570==ABORTING
+exit=1
+=== use_after_free ok (control)
+$ cargo +nightly-2026-12-02 run -q -Zbuild-std --target x86_64-unknown-linux-gnu --bin use_after_free ok
+value = 42
+exit=0
+=== heap_oob with ASAN_OPTIONS=allow_addr2line=1 (symbolized through binutils addr2line)
+$ cargo +nightly-2026-12-02 run -q -Zbuild-std --target x86_64-unknown-linux-gnu --bin heap_oob
+=================================================================
+==4614==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x79b0595e0020 at pc 0x55702aa6c06d bp 0x7ffd0b7959b0 sp 0x7ffd0b7959a8
+READ of size 4 at 0x79b0595e0020 thread T0
+    #0 0x55702aa6c06c in heap_oob::main /lab/sanlab/src/bin/heap_oob.rs:10
+    #1 0x55702aa6b72a in <fn() as core::ops::function::FnOnce<()>>::call_once /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ops/function.rs:250
+    #2 0x55702aa6cee5 in std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/backtrace.rs:166
+    #3 0x55702aa6d118 in std::rt::lang_start::<()>::{closure#0} /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/rt.rs:206
+    #4 0x55702ab44297 in <&dyn core::ops::function::Fn<(), Output = i32> + core::marker::Sync + core::panic::unwind_safe::RefUnwindSafe as core::ops::function::FnOnce<()>>::call_once /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ops/function.rs:287
+    #5 0x55702aabac8b in std::panicking::catch_unwind::do_call::<&dyn core::ops::function::Fn<(), Output = i32> + core::marker::Sync + core::panic::unwind_safe::RefUnwindSafe, i32> /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panicking.rs:573
+    #6 0x55702aac541a in __rust_try std.b1a35b6acf35ba8d-cgu.03:?
+    #7 0x55702aaba40f in std::panicking::catch_unwind::<i32, &dyn core::ops::function::Fn<(), Output = i32> + core::marker::Sync + core::panic::unwind_safe::RefUnwindSafe> /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panicking.rs:541
+    #8 0x55702ab74edd in std::panic::catch_unwind::<&dyn core::ops::function::Fn<(), Output = i32> + core::marker::Sync + core::panic::unwind_safe::RefUnwindSafe, i32> /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panic.rs:359
+    #9 0x55702ab75443 in std::rt::lang_start_internal::{closure#0} /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/rt.rs:175
+    #10 0x55702aabaaf7 in std::panicking::catch_unwind::do_call::<std::rt::lang_start_internal::{closure#0}, isize> /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panicking.rs:573
+    #11 0x55702aac541a in __rust_try std.b1a35b6acf35ba8d-cgu.03:?
+    #12 0x55702aaba1d7 in std::panicking::catch_unwind::<isize, std::rt::lang_start_internal::{closure#0}> /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panicking.rs:541
+    #13 0x55702ab74e5b in std::panic::catch_unwind::<std::rt::lang_start_internal::{closure#0}, isize> /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panic.rs:359
+    #14 0x55702ab7881f in std::rt::lang_start_internal /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/rt.rs:171
+    #15 0x55702aa6d08d in std::rt::lang_start::<()> /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/rt.rs:205
+    #16 0x55702aa6c2dd in main ??:?
+    #17 0x7d905a28dca7 in __libc_init_first ??:?
+    #18 0x7d905a28dd64 in __libc_start_main ??:?
+    #19 0x55702a9a5f70 in _start ??:?
+
+0x79b0595e0020 is located 0 bytes after 16-byte region [0x79b0595e0010,0x79b0595e0020)
+allocated by thread T0 here:
+    #0 0x55702aa3d224 in malloc ??:?
+    #1 0x55702aaf024f in std::sys::alloc::unix::alloc /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/sys/alloc/unix.rs:31
+    #2 0x55702ab63c45 in __rustc::__rdl_alloc /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/alloc.rs:491
+    #3 0x55702aa6d27a in <alloc::alloc::Global>::alloc_impl_runtime /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/alloc.rs:334
+    #4 0x55702aa6d157 in <alloc::alloc::Global>::alloc_impl /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/alloc.rs:456
+    #5 0x55702aa6bd8b in heap_oob::main /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/boxed.rs:402
+    #6 0x55702aa6bd8b in heap_oob::main /lab/sanlab/src/bin/heap_oob.rs:7
+    #7 0x55702aa6b72a in <fn() as core::ops::function::FnOnce<()>>::call_once /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ops/function.rs:250
+    #8 0x55702ab74edd in std::panic::catch_unwind::<&dyn core::ops::function::Fn<(), Output = i32> + core::marker::Sync + core::panic::unwind_safe::RefUnwindSafe, i32> /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panic.rs:359
+    #9 0x55702aabaaf7 in std::panicking::catch_unwind::do_call::<std::rt::lang_start_internal::{closure#0}, isize> /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panicking.rs:573
+    #10 0x55702aac541a in __rust_try std.b1a35b6acf35ba8d-cgu.03:?
+    #11 0x55702ab74e5b in std::panic::catch_unwind::<std::rt::lang_start_internal::{closure#0}, isize> /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/panic.rs:359
+    #12 0x55702ab7881f in std::rt::lang_start_internal /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/rt.rs:171
+    #13 0x55702aa6d08d in std::rt::lang_start::<()> /usr/local/rustup/toolchains/nightly-2026-12-02-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std/src/rt.rs:205
+    #14 0x55702aa6c2dd in main ??:?
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow /lab/sanlab/src/bin/heap_oob.rs:10 in heap_oob::main
+Shadow bytes around the buggy address:
+  0x79b0595dfd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x79b0595dfe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x79b0595dfe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x79b0595dff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x79b0595dff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x79b0595e0000: fa fa 00 00[fa]fa fa fa fa fa fa fa fa fa fa fa
+  0x79b0595e0080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x79b0595e0100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x79b0595e0180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x79b0595e0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x79b0595e0280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==4614==ABORTING
+exit=1

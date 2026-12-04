@@ -1,0 +1,45 @@
+runtime: .NET 10.0.12 X64 Microsoft Windows 10.0.26300
+resolver: Windows DNS Client; ws2_32.dll exports GetAddrInfoExCancel: True; lab DNS server 127.203.21.53, web1 127.203.21.11, web2 127.203.21.12
+default proxy for http://api.lab.test/who: none (direct)
+fixed pause before each scenario: 2000 ms
+proxy env: HTTP_PROXY=(unset) http_proxy=(unset)
+DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_PENDINGCONNECTIONTIMEOUTONREQUESTCOMPLETION=(unset, default 5000)
+SocketsHttpHandler defaults: ConnectTimeout=-00:00:00.0010000 PooledConnectionLifetime=-00:00:00.0010000 PooledConnectionIdleTimeout=00:01:00
+== dns-direct
+dns-direct: lookup X of slow.lab.test, token cancelled after 1 s; 3 s after it started: ended=True status=Canceled -> System.Threading.Tasks.TaskCanceledException: A task was canceled.; dns slow.lab.test A=3 AAAA=3 other=0 answered=0 pending=6
+dns-direct: lookup Z of api.lab.test meanwhile: ended=True -> 127.203.21.12; dns api.lab.test A=1 AAAA=1 other=0 answered=2 pending=0
+dns-direct: lookup Y of slow.lab.test, no token, 3 s after it started: ended=False ; dns slow.lab.test A=4 AAAA=4 other=0 answered=0 pending=8
+dns-direct: released 8
+dns-direct: lookup Y after release: ended=True -> 127.203.21.11; dns slow.lab.test A=4 AAAA=4 other=0 answered=8 pending=0
+dns-direct: dns log:
+set slow.lab.test -> 127.203.21.11 ttl=1 hold=True delayMs=0
+set api.lab.test -> 127.203.21.12 ttl=1 hold=False delayMs=0
+#60 recv slow.lab.test A id=0a82 from 127.0.0.1:59035
+#60 held slow.lab.test A
+#61 recv slow.lab.test AAAA id=ec2b from 127.0.0.1:51268
+#61 held slow.lab.test AAAA
+#63 recv slow.lab.test AAAA id=ec2b from 127.0.0.1:51268
+#62 recv slow.lab.test A id=0a82 from 127.0.0.1:59035
+#63 held slow.lab.test AAAA
+#62 held slow.lab.test A
+#64 recv slow.lab.test A id=0a82 from 127.0.0.1:59035
+#65 recv slow.lab.test AAAA id=ec2b from 127.0.0.1:51268
+#64 held slow.lab.test A
+#65 held slow.lab.test AAAA
+#66 recv api.lab.test A id=41e1 from 127.0.0.1:50289
+#66 answer api.lab.test A -> 127.203.21.12
+#67 recv api.lab.test AAAA id=c924 from 127.0.0.1:64349
+#67 answer api.lab.test AAAA -> no data
+#68 recv slow.lab.test AAAA id=ec2b from 127.0.0.1:51268
+#69 recv slow.lab.test A id=0a82 from 127.0.0.1:59035
+#68 held slow.lab.test AAAA
+#69 held slow.lab.test A
+#60 answer slow.lab.test A -> 127.203.21.11
+#61 answer slow.lab.test AAAA -> no data
+#63 answer slow.lab.test AAAA -> no data
+#62 answer slow.lab.test A -> 127.203.21.11
+#64 answer slow.lab.test A -> 127.203.21.11
+#65 answer slow.lab.test AAAA -> no data
+#68 answer slow.lab.test AAAA -> no data
+#69 answer slow.lab.test A -> 127.203.21.11
+release slow.lab.test: answered 8 held queries

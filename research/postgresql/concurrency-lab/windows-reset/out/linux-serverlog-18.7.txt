@@ -1,0 +1,340 @@
+********************************************************************************
+WARNING: POSTGRES_HOST_AUTH_METHOD has been set to "trust". This will allow
+         anyone with access to the Postgres port to access your database without
+         a password, even if POSTGRES_PASSWORD is set. See PostgreSQL
+         documentation about "trust":
+         https://www.postgresql.org/docs/current/auth-trust.html
+         In Docker's default configuration, this is effectively any other
+         container on the same system.
+
+         It is not recommended to use POSTGRES_HOST_AUTH_METHOD=trust. Replace
+         it with "-e POSTGRES_PASSWORD=password" instead to set a password in
+         "docker run".
+********************************************************************************
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "en_US.utf8".
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are enabled.
+
+fixing permissions on existing directory /var/lib/postgresql/18/docker ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... Etc/UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /var/lib/postgresql/18/docker -l logfile start
+
+initdb: warning: enabling "trust" authentication for local connections
+initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+waiting for server to start....2026-12-03 01:48:43.327 UTC [54] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-03 01:48:43.331 UTC [54] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-03 01:48:43.343 UTC [60] LOG:  database system was shut down at 2026-12-03 01:48:42 UTC
+2026-12-03 01:48:43.350 UTC [54] LOG:  database system is ready to accept connections
+ done
+server started
+
+/usr/local/bin/docker-entrypoint.sh: ignoring /docker-entrypoint-initdb.d/*
+
+2026-12-03 01:48:43.455 UTC [54] LOG:  received fast shutdown request
+waiting for server to shut down....2026-12-03 01:48:43.458 UTC [54] LOG:  aborting any active transactions
+2026-12-03 01:48:43.461 UTC [54] LOG:  background worker "logical replication launcher" (PID 63) exited with exit code 1
+2026-12-03 01:48:43.461 UTC [58] LOG:  shutting down
+2026-12-03 01:48:43.464 UTC [58] LOG:  checkpoint starting: shutdown immediate
+2026-12-03 01:48:43.481 UTC [58] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.005 s, sync=0.002 s, total=0.020 s; sync files=2, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=0 kB; lsn=0/1773E98, redo lsn=0/1773E98
+2026-12-03 01:48:43.497 UTC [54] LOG:  database system is shut down
+ done
+server stopped
+
+PostgreSQL init process complete; ready for start up.
+
+2026-12-03 01:48:43.595 UTC [1] LOG:  starting PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+2026-12-03 01:48:43.596 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-03 01:48:43.596 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-03 01:48:43.601 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2026-12-03 01:48:43.611 UTC [74] LOG:  database system was shut down at 2026-12-03 01:48:43 UTC
+2026-12-03 01:48:43.617 UTC [1] LOG:  database system is ready to accept connections
+2026-12-03 01:48:46.247 UTC [78] DEBUG:  io 1         |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb
+2026-12-03 01:48:46.247 UTC [78] DEBUG:  io 1         |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb
+2026-12-03 01:48:46.247 UTC [78] DEBUG:  io 1         |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8)
+2026-12-03 01:48:46.247 UTC [78] DEBUG:  io 1         |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0)
+2026-12-03 01:48:46.247 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192
+2026-12-03 01:48:46.247 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192
+2026-12-03 01:48:46.250 UTC [78] DEBUG:  io 1         |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8)
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0)
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8)
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0)
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8)
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0)
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8)
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0)
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192
+2026-12-03 01:48:46.251 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192
+2026-12-03 01:48:46.253 UTC [78] DEBUG:  io 1         |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.254 UTC [78] DEBUG:  io 1         |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.255 UTC [78] DEBUG:  io 1         |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.255 UTC [78] DEBUG:  io 1         |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.255 UTC [78] DEBUG:  io 1         |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.255 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.255 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.255 UTC [78] DEBUG:  io 1         |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.255 UTC [78] DEBUG:  io 1         |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.255 UTC [78] DEBUG:  io 1         |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.255 UTC [78] DEBUG:  io 1         |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.255 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.255 UTC [78] DEBUG:  io 1         |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.256 UTC [78] DEBUG:  shmem_exit(0): 5 before_shmem_exit callbacks to make
+2026-12-03 01:48:46.256 UTC [78] DEBUG:  shmem_exit(0): 7 on_shmem_exit callbacks to make
+2026-12-03 01:48:46.256 UTC [78] DEBUG:  proc_exit(0): 3 callbacks to make
+2026-12-03 01:48:46.256 UTC [78] LOG:  disconnection: session time: 0:00:00.023 user=postgres database=postgres host=127.0.0.1 port=41290
+2026-12-03 01:48:46.256 UTC [78] DEBUG:  exit(0)
+2026-12-03 01:48:46.256 UTC [78] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2026-12-03 01:48:46.256 UTC [78] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2026-12-03 01:48:46.256 UTC [78] DEBUG:  proc_exit(-1): 0 callbacks to make
+2026-12-03 01:48:46.286 UTC [79] DEBUG:  io 64        |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.286 UTC [79] DEBUG:  io 64        |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.286 UTC [79] DEBUG:  io 64        |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.286 UTC [79] DEBUG:  io 64        |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8)
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0)
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192
+2026-12-03 01:48:46.287 UTC [79] DEBUG:  io 64        |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb
+2026-12-03 01:48:46.288 UTC [79] DEBUG:  io 64        |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb
+2026-12-03 01:48:46.288 UTC [79] DEBUG:  io 64        |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8)
+2026-12-03 01:48:46.288 UTC [79] DEBUG:  io 64        |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0)
+2026-12-03 01:48:46.288 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192
+2026-12-03 01:48:46.288 UTC [79] DEBUG:  io 64        |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192
+2026-12-03 01:48:46.586 UTC [79] ERROR:  canceling statement due to statement timeout
+2026-12-03 01:48:46.586 UTC [79] STATEMENT:  SELECT pg_sleep(1)
+2026-12-03 01:48:46.589 UTC [79] DEBUG:  shmem_exit(0): 5 before_shmem_exit callbacks to make
+2026-12-03 01:48:46.589 UTC [79] DEBUG:  shmem_exit(0): 7 on_shmem_exit callbacks to make
+2026-12-03 01:48:46.589 UTC [79] DEBUG:  proc_exit(0): 3 callbacks to make
+2026-12-03 01:48:46.589 UTC [79] LOG:  disconnection: session time: 0:00:00.309 user=postgres database=postgres host=127.0.0.1 port=41304
+2026-12-03 01:48:46.589 UTC [79] DEBUG:  exit(0)
+2026-12-03 01:48:46.589 UTC [79] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2026-12-03 01:48:46.589 UTC [79] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2026-12-03 01:48:46.589 UTC [79] DEBUG:  proc_exit(-1): 0 callbacks to make
+2026-12-03 01:48:47.302 UTC [80] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:48:47.302 UTC [80] DEBUG:  shmem_exit(1): 5 before_shmem_exit callbacks to make
+2026-12-03 01:48:47.303 UTC [80] DEBUG:  shmem_exit(1): 7 on_shmem_exit callbacks to make
+2026-12-03 01:48:47.303 UTC [80] DEBUG:  proc_exit(1): 3 callbacks to make
+2026-12-03 01:48:47.303 UTC [80] LOG:  disconnection: session time: 0:00:00.506 user=postgres database=postgres host=127.0.0.1 port=43336
+2026-12-03 01:48:47.303 UTC [80] DEBUG:  exit(1)
+2026-12-03 01:48:47.303 UTC [80] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2026-12-03 01:48:47.303 UTC [80] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2026-12-03 01:48:47.303 UTC [80] DEBUG:  proc_exit(-1): 0 callbacks to make
+2026-12-03 01:48:48.812 UTC [81] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:48:48.812 UTC [81] DEBUG:  shmem_exit(1): 5 before_shmem_exit callbacks to make
+2026-12-03 01:48:48.812 UTC [81] DEBUG:  shmem_exit(1): 7 on_shmem_exit callbacks to make
+2026-12-03 01:48:48.812 UTC [81] DEBUG:  proc_exit(1): 3 callbacks to make
+2026-12-03 01:48:48.812 UTC [81] LOG:  disconnection: session time: 0:00:00.506 user=postgres database=postgres host=127.0.0.1 port=43340
+2026-12-03 01:48:48.812 UTC [81] DEBUG:  exit(1)
+2026-12-03 01:48:48.812 UTC [81] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2026-12-03 01:48:48.812 UTC [81] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2026-12-03 01:48:48.812 UTC [81] DEBUG:  proc_exit(-1): 0 callbacks to make
+2026-12-03 01:48:50.819 UTC [82] FATAL:  terminating connection due to idle-session timeout
+2026-12-03 01:48:50.819 UTC [82] DEBUG:  shmem_exit(1): 5 before_shmem_exit callbacks to make
+2026-12-03 01:48:50.819 UTC [82] DEBUG:  shmem_exit(1): 7 on_shmem_exit callbacks to make
+2026-12-03 01:48:50.819 UTC [82] DEBUG:  proc_exit(1): 3 callbacks to make
+2026-12-03 01:48:50.819 UTC [82] LOG:  disconnection: session time: 0:00:00.504 user=postgres database=postgres host=127.0.0.1 port=43342
+2026-12-03 01:48:50.819 UTC [82] DEBUG:  exit(1)
+2026-12-03 01:48:50.819 UTC [82] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2026-12-03 01:48:50.819 UTC [82] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2026-12-03 01:48:50.819 UTC [82] DEBUG:  proc_exit(-1): 0 callbacks to make
+2026-12-03 01:48:51.831 UTC [84] DEBUG:  parse <unnamed>: SELECT pg_terminate_backend($1)
+2026-12-03 01:48:51.831 UTC [84] DEBUG:  io 384       |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8) at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0) at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192 at character 8
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  bind <unnamed> to <unnamed>
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op invalid|target invalid|state HANDED_OUT      : adding cb #1, id 2/aio_shared_buffer_readv_cb
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op invalid|target smgr|state HANDED_OUT      : adding cb #2, id 1/aio_md_readv_cb
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op readv|target smgr|state DEFINED         : calling cb #1 2/aio_shared_buffer_readv_cb->stage(8)
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op readv|target smgr|state STAGED          : staged (synchronous: 1, in_batch: 0)
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op readv|target smgr|state COMPLETED_IO    : after shared completion: distilled result: (status OK, id 0, error_data: 0, result 1), raw_result: 8192
+2026-12-03 01:48:51.832 UTC [84] DEBUG:  io 384       |op readv|target smgr|state COMPLETED_SHARED: after local completion: result: (status OK, id 0, error_data 0, result 1), raw_result: 8192
+2026-12-03 01:48:51.833 UTC [83] FATAL:  terminating connection due to administrator command
+2026-12-03 01:48:51.833 UTC [83] DEBUG:  shmem_exit(1): 5 before_shmem_exit callbacks to make
+2026-12-03 01:48:51.833 UTC [83] DEBUG:  shmem_exit(1): 7 on_shmem_exit callbacks to make
+2026-12-03 01:48:51.833 UTC [83] DEBUG:  proc_exit(1): 3 callbacks to make
+2026-12-03 01:48:51.833 UTC [83] LOG:  disconnection: session time: 0:00:00.010 user=postgres database=postgres host=127.0.0.1 port=43350
+2026-12-03 01:48:51.833 UTC [83] DEBUG:  exit(1)
+2026-12-03 01:48:51.833 UTC [83] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2026-12-03 01:48:51.833 UTC [83] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2026-12-03 01:48:51.833 UTC [83] DEBUG:  proc_exit(-1): 0 callbacks to make
+2026-12-03 01:48:51.833 UTC [84] DEBUG:  shmem_exit(0): 5 before_shmem_exit callbacks to make
+2026-12-03 01:48:51.834 UTC [84] DEBUG:  shmem_exit(0): 7 on_shmem_exit callbacks to make
+2026-12-03 01:48:51.834 UTC [84] DEBUG:  proc_exit(0): 3 callbacks to make
+2026-12-03 01:48:51.834 UTC [84] LOG:  disconnection: session time: 0:00:00.006 user=postgres database=postgres host=127.0.0.1 port=43354
+2026-12-03 01:48:51.834 UTC [84] DEBUG:  exit(0)
+2026-12-03 01:48:51.834 UTC [84] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2026-12-03 01:48:51.834 UTC [84] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2026-12-03 01:48:51.834 UTC [84] DEBUG:  proc_exit(-1): 0 callbacks to make
+2026-12-03 01:48:53.344 UTC [85] FATAL:  terminating connection due to transaction timeout
+2026-12-03 01:48:53.344 UTC [85] DEBUG:  shmem_exit(1): 5 before_shmem_exit callbacks to make
+2026-12-03 01:48:53.344 UTC [85] DEBUG:  shmem_exit(1): 7 on_shmem_exit callbacks to make
+2026-12-03 01:48:53.344 UTC [85] DEBUG:  proc_exit(1): 3 callbacks to make
+2026-12-03 01:48:53.344 UTC [85] LOG:  disconnection: session time: 0:00:00.504 user=postgres database=postgres host=127.0.0.1 port=43358
+2026-12-03 01:48:53.344 UTC [85] DEBUG:  exit(1)
+2026-12-03 01:48:53.344 UTC [85] DEBUG:  shmem_exit(-1): 0 before_shmem_exit callbacks to make
+2026-12-03 01:48:53.344 UTC [85] DEBUG:  shmem_exit(-1): 0 on_shmem_exit callbacks to make
+2026-12-03 01:48:53.344 UTC [85] DEBUG:  proc_exit(-1): 0 callbacks to make
+2026-12-03 01:48:59.349 UTC [87] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:49:00.860 UTC [88] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:49:02.370 UTC [89] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:49:03.879 UTC [90] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:49:05.387 UTC [91] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:49:06.895 UTC [92] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:49:08.907 UTC [93] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:49:10.913 UTC [94] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:49:12.928 UTC [95] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:49:14.941 UTC [97] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:49:16.949 UTC [98] FATAL:  terminating connection due to transaction timeout
+2026-12-03 01:49:18.455 UTC [99] FATAL:  terminating connection due to transaction timeout
+2026-12-03 01:49:19.964 UTC [100] FATAL:  terminating connection due to transaction timeout
+2026-12-03 01:49:21.473 UTC [101] FATAL:  terminating connection due to transaction timeout
+2026-12-03 01:49:22.981 UTC [102] FATAL:  terminating connection due to transaction timeout
+2026-12-03 01:49:25.641 UTC [104] ERROR:  canceling statement due to statement timeout
+2026-12-03 01:49:25.641 UTC [104] STATEMENT:  SELECT pg_sleep(1)
+2026-12-03 01:49:26.370 UTC [105] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:49:27.921 UTC [106] FATAL:  terminating connection due to idle-in-transaction timeout
+2026-12-03 01:49:29.454 UTC [107] FATAL:  terminating connection due to administrator command

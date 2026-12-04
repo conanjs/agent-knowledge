@@ -1,0 +1,42 @@
+goos: linux
+goarch: arm64
+pkg: lab
+               │    mutex     │               rwmutex               │
+               │    sec/op    │   sec/op     vs base                │
+Read/cs=1         8.177n ± 2%   8.181n ± 3%        ~ (p=0.971 n=10)
+Read/cs=1-8       43.14n ± 8%   63.62n ± 2%  +47.47% (p=0.000 n=10)
+Read/cs=16        8.179n ± 1%   8.248n ± 1%        ~ (p=0.055 n=10)
+Read/cs=16-8      46.36n ± 5%   64.42n ± 9%  +38.98% (p=0.000 n=10)
+Read/cs=256       91.89n ± 1%   91.72n ± 0%        ~ (p=0.725 n=10)
+Read/cs=256-8    154.10n ± 3%   83.73n ± 2%  -45.66% (p=0.000 n=10)
+Read/cs=4096      1.307µ ± 7%   1.354µ ± 1%   +3.64% (p=0.017 n=10)
+Read/cs=4096-8   1498.5n ± 2%   314.2n ± 9%  -79.03% (p=0.000 n=10)
+geomean           88.34n        74.05n       -16.18%
+
+               │    mutex     │               rwmutex               │
+               │     B/op     │    B/op     vs base                 │
+Read/cs=1        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Read/cs=1-8      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Read/cs=16       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Read/cs=16-8     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Read/cs=256      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Read/cs=256-8    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Read/cs=4096     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Read/cs=4096-8   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+geomean                     ²               +0.00%                ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+
+               │    mutex     │               rwmutex               │
+               │  allocs/op   │ allocs/op   vs base                 │
+Read/cs=1        0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Read/cs=1-8      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Read/cs=16       0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Read/cs=16-8     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Read/cs=256      0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Read/cs=256-8    0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Read/cs=4096     0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Read/cs=4096-8   0.000 ± 0%     0.000 ± 0%       ~ (p=1.000 n=10) ¹
+geomean                     ²               +0.00%                ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean

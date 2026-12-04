@@ -1,0 +1,20 @@
+# host: Apple M2, 8 cores, macOS host, Linux arm64 container (OrbStack), image golang:1.27.4
+# date: 2026-12-01 01:45:43 +0700
+# uptime before:  1:45  up 2 days, 16:41, 1 user, load averages: 4.74 8.71 11.14
+$ go run .
+go version go1.27.4 linux/arm64
+go 1.27.4
+GOMAXPROCS 8 go1.27.4
+round 1
+mutex     wait p50=1µs p99=2.999ms max=4.099ms (>2ms: 71 of 2000) | hog locks while waiting p50=8 p99=64029 max=97421 | hog 37.9 M locks/s
+chan-lock wait p50=1µs p99=16µs max=3.019ms (>2ms: 2 of 2000) | hog locks while waiting p50=3 p99=196 max=80295 | hog 25.9 M locks/s
+spin-lock wait p50=1µs p99=32µs max=7.032ms (>2ms: 5 of 2000) | hog locks while waiting p50=11 p99=258 max=330305 | hog 45.5 M locks/s
+round 2
+mutex     wait p50=1µs p99=3.351ms max=4.433ms (>2ms: 155 of 2000) | hog locks while waiting p50=9 p99=75820 max=93347 | hog 41.8 M locks/s
+chan-lock wait p50=1µs p99=19µs max=3.001ms (>2ms: 2 of 2000) | hog locks while waiting p50=3 p99=176 max=80122 | hog 25.9 M locks/s
+spin-lock wait p50=5µs p99=90µs max=6.094ms (>2ms: 3 of 2000) | hog locks while waiting p50=68 p99=1066 max=291351 | hog 45.8 M locks/s
+round 3
+mutex     wait p50=1µs p99=3.41ms max=4.496ms (>2ms: 83 of 2000) | hog locks while waiting p50=8 p99=71145 max=101462 | hog 44.1 M locks/s
+chan-lock wait p50=1µs p99=309µs max=4.396ms (>2ms: 4 of 2000) | hog locks while waiting p50=4 p99=606 max=49746 | hog 24.2 M locks/s
+spin-lock wait p50=5µs p99=103µs max=7.035ms (>2ms: 7 of 2000) | hog locks while waiting p50=70 p99=1549 max=186931 | hog 45.5 M locks/s
+# uptime after:  1:46  up 2 days, 16:42, 1 user, load averages: 3.46 7.74 10.64
