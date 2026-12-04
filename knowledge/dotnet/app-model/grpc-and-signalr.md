@@ -47,7 +47,7 @@ Actors: the `.proto` contract and `Grpc.Tools`, the gRPC client (`GrpcChannel` p
 5. **Cancellation and errors.** Cancelling the call's token or disposing the call cancels the server's token ✅[^deadline] ✅[^lab]. A thrown `RpcException` reaches the client with its status, detail and trailers; any other exception arrives as `Unknown`, "Exception was thrown by handler." ✅[^lab]
 6. **Hub call.** A client's `InvokeAsync("Method", …)` creates a hub instance, runs the method and returns its result or a `HubException`; `SendAsync` only waits for the send ✅[^hubs] ✅[^sigclient] ✅[^lab]. The hub sends with `Clients.All`, `Caller`, `Group(name)` and others; with `Hub<T>` the client method name is the interface method's name, `Async` suffix kept ✅[^hubs] ✅[^lab].
 7. **Groups.** `Groups.AddToGroupAsync(connectionId, name)` records the connection ID in the server's memory ✅[^groups].
-8. **Reconnect.** With `WithAutomaticReconnect()` the client waits 0, 2, 10 and 30 s between attempts ✅[^sigclient], raising `Reconnecting`, then `Reconnected` with a new connection ID, or `Closed` when the attempts run out ✅[^sigclient] ✅[^lab]. The lab used a custom list (0, 0.5, 1, 1, 2 s), so the default waits are documented, not measured ✅[^lab]. The new connection is in no group ✅[^groups] ✅[^lab]. A failed first `StartAsync` is not retried ✅[^sigclient] ✅[^lab].
+8. **Reconnect.** With `WithAutomaticReconnect()` the client waits 0, 2, 10 and 30 s between attempts ✅[^sigclient], raising `Reconnecting`, then `Reconnected` with a new connection ID, or `Closed` when the attempts run out ✅[^sigclient] ✅[^lab]. The lab used a custom list (0, 0.5, 1, 1, 2 s), so the default waits are documented, not measured ✅[^lab]. The new connection is in no group ✅[^groups] ✅[^lab]. Calling `Join` again in the client's `Reconnected` handler, or adding the connection in `OnConnectedAsync` from its query string (`?room=room1`), restored group messages after both a dropped connection and a server restart, while a client that did neither got nothing ✅[^rerun] (`t200-rerun/out/n3-rejoin.txt:45–46, 104–105`). A failed first `StartAsync` is not retried ✅[^sigclient] ✅[^lab].
 
 ## Worked example
 A dashboard service calls an inventory service over gRPC and pushes stock changes to browsers through a SignalR group per warehouse. Each step ran in the lab ✅[^lab]:
@@ -94,10 +94,11 @@ A dashboard service calls an inventory service over gRPC and pushes stock change
 - Keep no state in hub fields, and keep `Hub<T>` interface method names identical to the client's `On` names.
 
 ## Verification status
-- Verified: 75 claims (✅) · Unverified: 3 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 76 claims (✅) · Unverified: 3 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/dotnet/grpc-signalr-2026-12-04/` ([README](../../../research/dotnet/grpc-signalr-2026-12-04/README.md)) — lab of 2026-12-04, Windows 11 Pro 10.0.26300 x64, .NET SDK 10.0.401, runtime 10.0.12, Grpc.AspNetCore and Grpc.Net.Client 2.85.0, Google.Protobuf 3.36.2, Grpc.Tools 2.86.0, Microsoft.AspNetCore.SignalR.Client 10.0.12; project `GsLab`, `run-windows.ps1`; outputs `out-grpc.txt`, `out-signalr.txt`, `out-build.txt`, `out-downloads.txt`. [^lab]
+- `research/dotnet/grpc-signalr-2026-12-04/t200-rerun/` ([README](../../../research/dotnet/grpc-signalr-2026-12-04/t200-rerun/README.md)) — T-200 re-run of 2026-12-04 on the same machine, SDK, runtime and packages (restored offline): SignalR groups after a dropped connection and after a server restart, with no rejoin, a rejoin in `Reconnected`, and a join in `OnConnectedAsync` from the query string; output `out/n3-rejoin.txt`. Backs: How it works 8. [^rerun]
 - `dotnet/app-model/grpc-and-signalr-deep-dive.md` — the deep dive this doc was synthesized from (not a source of facts).
 - [gRPC services with ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/grpc/aspnetcore?view=aspnetcore-10.0) — Microsoft, 2023-09-21 (updated 2026-12-02). Rank 1. Backs: Summary, How it works 1–2, Trade-offs. [^grpcsvc]
 - [Call gRPC services with the .NET client](https://learn.microsoft.com/en-us/aspnet/core/grpc/client?view=aspnetcore-10.0) — Microsoft, 2025-03-06 (updated 2026-12-02). Rank 1. Backs: Summary, How it works 1, 3, Edge cases, Trade-offs. [^grpcclient]

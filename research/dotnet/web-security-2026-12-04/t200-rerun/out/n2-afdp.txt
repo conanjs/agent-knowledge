@@ -1,0 +1,71 @@
+=== A1 same key folder on restart (volume): control ===
+mode=afdp 1 D:\Company\labs-windows\round-1204\t200-l8\sec\dp\k-af-vol D:\Company\labs-windows\round-1204\t200-l8\sec\dp\rootA D:\Company\labs-windows\round-1204\t200-l8\sec\dp\k-af-vol.state runtime=.NET 10.0.12
+phase 1: keys dir D:\Company\labs-windows\round-1204\t200-l8\sec\dp\k-af-vol; content root D:\Company\labs-windows\round-1204\t200-l8\sec\dp\rootA; ApplicationDiscriminator = D:\Company\labs-windows\round-1204\t200-l8\sec\dp\rootA\
+key files before start: []
+    LOG Information Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[58]: Creating key {8a449a7c-2267-4a3e-b9b2-04da9e851030} with creation date 2026-12-04 06:29:35Z, activation date 2026-12-04 06:29:35Z, and expiration date 2027-03-04 06:29:35Z.
+    LOG Warning Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]: No XML encryptor configured. Key {8a449a7c-2267-4a3e-b9b2-04da9e851030} may be persisted to storage in unencrypted form.
+    LOG Information Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository[39]: Writing data to file 'D:\Company\labs-windows\round-1204\t200-l8\sec\dp\k-af-vol\key-8a449a7c-2267-4a3e-b9b2-04da9e851030.xml'.
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[5]: A new antiforgery cookie token was created.
+GET /token (run 1) -> 200; cookie name=.AspNetCore.Antiforgery.-NRvgWD13bI (value 155 chars, not shown); request token 155 chars (not shown)
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[2]: Antiforgery successfully validated a request.
+>>> [run 1: cookie + token from run 1] POST /todo Cookie: <191 chars>
+<<< 200 [] body=saved milk
+cookie and token saved for run 2
+key files after stop: [8a449a7c-2267-4a3e-b9b2-04da9e851030]
+exit 0
+mode=afdp 2 D:\Company\labs-windows\round-1204\t200-l8\sec\dp\k-af-vol D:\Company\labs-windows\round-1204\t200-l8\sec\dp\rootA D:\Company\labs-windows\round-1204\t200-l8\sec\dp\k-af-vol.state runtime=.NET 10.0.12
+phase 2: keys dir D:\Company\labs-windows\round-1204\t200-l8\sec\dp\k-af-vol; content root D:\Company\labs-windows\round-1204\t200-l8\sec\dp\rootA; ApplicationDiscriminator = D:\Company\labs-windows\round-1204\t200-l8\sec\dp\rootA\
+key files before start: [8a449a7c-2267-4a3e-b9b2-04da9e851030]
+cookie name from run 1: .AspNetCore.Antiforgery.-NRvgWD13bI
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[2]: Antiforgery successfully validated a request.
+>>> [run 2: cookie + token from run 1] POST /todo Cookie: <191 chars>
+<<< 200 [] body=saved milk
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[2]: Antiforgery successfully validated a request.
+    /manual saw IAntiforgeryValidationFeature: IsValid=True
+>>> [run 2: cookie + token from run 1, metadata-only endpoint] POST /manual Cookie: <191 chars>
+<<< 200 [] body=endpoint ran; IsValid=True
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[5]: A new antiforgery cookie token was created.
+GET /token (run 2, fresh pair) -> 200; cookie name=.AspNetCore.Antiforgery.-NRvgWD13bI (value 155 chars, not shown); request token 155 chars (not shown)
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[2]: Antiforgery successfully validated a request.
+>>> [run 2: fresh cookie + token from run 2] POST /todo Cookie: <191 chars>
+<<< 200 [] body=saved milk
+key files after stop: [8a449a7c-2267-4a3e-b9b2-04da9e851030]
+exit 0
+
+=== A2 key folder replaced by a new, empty one on restart (container without a volume) ===
+mode=afdp 1 D:\Company\labs-windows\round-1204\t200-l8\sec\dp\k-af-run1 D:\Company\labs-windows\round-1204\t200-l8\sec\dp\rootA D:\Company\labs-windows\round-1204\t200-l8\sec\dp\k-af-run1.state runtime=.NET 10.0.12
+phase 1: keys dir D:\Company\labs-windows\round-1204\t200-l8\sec\dp\k-af-run1; content root D:\Company\labs-windows\round-1204\t200-l8\sec\dp\rootA; ApplicationDiscriminator = D:\Company\labs-windows\round-1204\t200-l8\sec\dp\rootA\
+key files before start: []
+    LOG Information Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[58]: Creating key {bd529555-20d4-4d19-92f0-bc5e0d457d20} with creation date 2026-12-04 06:29:36Z, activation date 2026-12-04 06:29:36Z, and expiration date 2027-03-04 06:29:36Z.
+    LOG Warning Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]: No XML encryptor configured. Key {bd529555-20d4-4d19-92f0-bc5e0d457d20} may be persisted to storage in unencrypted form.
+    LOG Information Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository[39]: Writing data to file 'D:\Company\labs-windows\round-1204\t200-l8\sec\dp\k-af-run1\key-bd529555-20d4-4d19-92f0-bc5e0d457d20.xml'.
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[5]: A new antiforgery cookie token was created.
+GET /token (run 1) -> 200; cookie name=.AspNetCore.Antiforgery.-NRvgWD13bI (value 155 chars, not shown); request token 155 chars (not shown)
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[2]: Antiforgery successfully validated a request.
+>>> [run 1: cookie + token from run 1] POST /todo Cookie: <191 chars>
+<<< 200 [] body=saved milk
+cookie and token saved for run 2
+key files after stop: [bd529555-20d4-4d19-92f0-bc5e0d457d20]
+exit 0
+mode=afdp 2 D:\Company\labs-windows\round-1204\t200-l8\sec\dp\k-af-run2 D:\Company\labs-windows\round-1204\t200-l8\sec\dp\rootA D:\Company\labs-windows\round-1204\t200-l8\sec\dp\k-af-run1.state runtime=.NET 10.0.12
+phase 2: keys dir D:\Company\labs-windows\round-1204\t200-l8\sec\dp\k-af-run2; content root D:\Company\labs-windows\round-1204\t200-l8\sec\dp\rootA; ApplicationDiscriminator = D:\Company\labs-windows\round-1204\t200-l8\sec\dp\rootA\
+key files before start: []
+    LOG Information Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[58]: Creating key {6f7c001d-0371-4ee9-a706-d78cb43826b6} with creation date 2026-12-04 06:29:36Z, activation date 2026-12-04 06:29:36Z, and expiration date 2027-03-04 06:29:36Z.
+    LOG Warning Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]: No XML encryptor configured. Key {6f7c001d-0371-4ee9-a706-d78cb43826b6} may be persisted to storage in unencrypted form.
+    LOG Information Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository[39]: Writing data to file 'D:\Company\labs-windows\round-1204\t200-l8\sec\dp\k-af-run2\key-6f7c001d-0371-4ee9-a706-d78cb43826b6.xml'.
+cookie name from run 1: .AspNetCore.Antiforgery.-NRvgWD13bI
+    LOG Debug Microsoft.AspNetCore.Http.RequestDelegateFactory[9]: Invalid anti-forgery token found when reading parameter "string name" from the request body as form. (exception AntiforgeryValidationException: The antiforgery token could not be decrypted.)
+>>> [run 2: cookie + token from run 1] POST /todo Cookie: <191 chars>
+<<< 400 [] body=
+    /manual saw IAntiforgeryValidationFeature: IsValid=False; Error AntiforgeryValidationException: The antiforgery token could not be decrypted.; inner CryptographicException: The key {bd529555-20d4-4d19-92f0-bc5e0d457d20} was not found in the key ring. For more information go to https://aka.ms/aspnet/dataprotectionwarning
+>>> [run 2: cookie + token from run 1, metadata-only endpoint] POST /manual Cookie: <191 chars>
+<<< 200 [] body=endpoint ran; IsValid=False
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[5]: A new antiforgery cookie token was created.
+GET /token (run 2, fresh pair) -> 200; cookie name=.AspNetCore.Antiforgery.-NRvgWD13bI (value 155 chars, not shown); request token 155 chars (not shown)
+    LOG Debug Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery[2]: Antiforgery successfully validated a request.
+>>> [run 2: fresh cookie + token from run 2] POST /todo Cookie: <191 chars>
+<<< 200 [] body=saved milk
+key files after stop: [6f7c001d-0371-4ee9-a706-d78cb43826b6]
+exit 0
+
+SecLab processes still running after the runs: 0
