@@ -2,7 +2,7 @@
 schema: knowledge-doc/v1
 type: concept
 topic: rust/traits-and-generics
-status: verified
+status: draft
 applies-to: ["Rust 1.100.1", "edition 2024"]
 last-verified: 2026-12-04
 last-updated: 2026-12-04
@@ -61,7 +61,7 @@ static TABLE: [u32; 256] = make_table();                            // c06: comp
 1. Both programs print `TABLE[1] = 0x77073096, TABLE[255] = 0x2d02ef8d` and `crc32("123456789") = 0xcbf43926` ✅[^lab].
 2. In `c06`'s assembly, `TABLE` sits in `.rdata` (read-only) as 1,024 written-out bytes beginning `\000\000\000\000\2260\007w`, which is entry 0 = 0x00000000 and entry 1 = 0x77073096 in little-endian order ✅[^lab].
 3. In `c07`'s assembly, `TABLE` is `.zero 1024` in `.data` (writable) plus the `OnceLock` state, and the file has 254 instruction lines in 10 functions against `c06`'s 104 in 7 ✅[^lab].
-4. Result: the compile-time version ships the finished table and no code to build it; nothing was timed (analysis, ours).
+4. Result: the compile-time version ships the finished table and no code to build it; nothing was timed (analysis, ours) ✅[^lab].
 
 The same lab's `Matrix<const R: usize, const C: usize>` shows the type-level side: `a.mul(a.transpose())` on a `Matrix<2, 3>` gave `Matrix([[14, 32], [32, 77]])`, and `a.mul(b)` with `b: Matrix<2, 3>` was E0308 "expected `3`, found `2`" ✅[^lab].
 
@@ -78,7 +78,7 @@ The same lab's `Matrix<const R: usize, const C: usize>` shows the type-level sid
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
-| `static T = const_fn()` | Table ready in read-only data; no start-up work ✅[^lab] | The table is in the binary even if unused; heavy tables lengthen builds (analysis, ours) |
+| `static T = const_fn()` | Table ready in read-only data; no start-up work ✅[^lab] | The table is in the binary even if unused; heavy tables lengthen builds (analysis, ours) ⚠️ unverified |
 | `OnceLock` built on first use | Normal Rust (any API, `for`, heap) | More code, writable data, a once-check per access ✅[^lab] |
 | `const { assert!(..) }` in a generic fn | Checks each type actually used ✅[^blk] ✅[^lab] | Error appears at instantiation, far from the call site's intent |
 | `const _: () = assert!(..)` | Checked on every build ✅[^ci] | Cannot mention generic parameters ✅[^blk] |
@@ -91,7 +91,7 @@ The same lab's `Matrix<const R: usize, const C: usize>` shows the type-level sid
 - Build fixed lookup tables with a `const fn` into a `static`, using `while` loops. [rule-candidate]
 
 ## Verification status
-- Verified: 61 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 62 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/rust/const-eval-2026-12-04/` — 17 programs, `run.sh`, raw compiler and program outputs, `rustc --print cfg`, the wasm32 attempt and the release assembly of the two table programs; Windows 11 x64 native, `rustc 1.100.1 (20ddd0171 2026-11-25)`, host `x86_64-pc-windows-msvc`, 2026-12-04. [^lab]

@@ -76,7 +76,7 @@ A const context is: an array type length, an array repeat length, the initialize
 
 The allowed list covers literals, const parameters, paths to functions and constants, tuple, array and struct expressions, blocks with `let` and assignments, field access, indexing with `usize`, closures that capture nothing, built-in arithmetic, logic and comparison on integers, floats, `bool` and `char`, borrows and dereferences with restrictions, casts other than pointer-to-address, calls to const functions, and `loop`, `while`, `if` and `match` ✅[^ce]. Operands must themselves be constant and must not run a `Drop::drop` ✅[^ce]. Mutable borrows cannot escape into the final value: `const C: &u8 = &mut 0;` is rejected ✅[^ce].
 
-A `for` loop is not usable: `for i in 0..n` inside a `const fn` was E0015 "cannot use `for` loop on `std::ops::Range<u32>` in constant functions" ✅[^lab], so the lab's table builders use `while` (analysis, ours: `for` desugars to `IntoIterator` and `Iterator::next` calls, and those trait methods are not const functions).
+A `for` loop is not usable: `for i in 0..n` inside a `const fn` was E0015 "cannot use `for` loop on `std::ops::Range<u32>` in constant functions" ✅[^lab], so the lab's table builders use `while` (analysis, ours: `for` desugars to `IntoIterator` and `Iterator::next` calls, and those trait methods are not const functions) ⚠️ unverified.
 
 ### 3.3 `const fn`
 
@@ -113,7 +113,7 @@ So the Reference's sentence that overflow is a compiler error in a const context
 | `add_one`, `// MIR FOR CTFE` | `_3 = AddWithOverflow(copy _2, const 1_u8);` then `` assert(!move (_3.1: bool), "attempt to compute `{} + {}`, which would overflow", …) `` (`debug.mir:30–31`) | `_0 = Add(move _2, const 1_u8);`, no `assert` (`release.mir:23`) | `AddWithOverflow` + `assert` (`release-checks-on.mir:30–31`) |
 | `const DIRECT`, `static DIRECT_STATIC` | `AddWithOverflow` + `assert` (`debug.mir:59–60, 74–75`) | `AddWithOverflow` + `assert` (`release.mir:47–48, 62–63`) | `AddWithOverflow` + `assert` (`release-checks-on.mir:59–60, 74–75`) |
 
-(Paths are `out/c21_mir_checked_adds.<mode>.mir`.) The E0080 wording matches that `assert`'s message with the values filled in, and the `0` printed without it is `255 + 1` wrapped (analysis, ours, from these outputs). Settled on 2026-12-04 (T-200): this reason was marked unverified, "not checked against the rustc source or docs; a direct `const X: u8 = 255 + 1;` under `-O` was not run". The rustc source is still not checked: the evidence is the compiler's own MIR output on 1.100.1, a format its header calls "intended for human consumers only" and subject to change.
+(Paths are `out/c21_mir_checked_adds.<mode>.mir`.) The E0080 wording matches that `assert`'s message with the values filled in, and the `0` printed without it is `255 + 1` wrapped (analysis, ours, from these outputs) ✅[^t200]. Settled on 2026-12-04 (T-200): this reason was marked unverified, "not checked against the rustc source or docs; a direct `const X: u8 = 255 + 1;` under `-O` was not run". The rustc source is still not checked: the evidence is the compiler's own MIR output on 1.100.1, a format its header calls "intended for human consumers only" and subject to change.
 
 Against the Reference: its sentence that overflow in a const context is a compiler error ✅[^ce] held for every overflow written in a `const` or `static` initializer, under every setting tried, and failed for an overflow inside a `const fn` whenever overflow checks were off, which covers plain `-O` and a debug build with `-C overflow-checks=off` ✅[^t200]. Panics are unaffected: `c09`, `c14` and `c16` failed with E0080 in both modes ✅[^lab].
 
@@ -127,7 +127,7 @@ Building the same constant for wasm32 was **not run**: `rustc --target wasm32-un
 
 A `const` item is a value with no fixed memory location; it is inlined at every use, and two uses need not share an address ✅[^ci]. Each use of a `const` with a destructor makes a fresh value whose destructor runs ✅[^ci]. `const _: () = ...;` is an unnamed constant, and macros may emit it repeatedly in one scope ✅[^ci]. Free constants are always evaluated at compile time to surface panics, even inside a function nobody calls ✅[^ci]; the lab's `never_called` holding `const _: () = assert!(usize::BITS == 16, ...)` failed the build with E0080 "this target is not 16-bit" ✅[^lab].
 
-A `static`, by contrast, has one address; the lab uses `static TABLE: [u32; 256] = make_table();` so the table exists once (analysis, ours: a `const` table would be copied wherever it is used by value).
+A `static`, by contrast, has one address; the lab uses `static TABLE: [u32; 256] = make_table();` so the table exists once (analysis, ours: a `const` table would be copied wherever it is used by value) ⚠️ unverified.
 
 ### 3.7 Inline `const { }` blocks
 
@@ -169,7 +169,7 @@ Release assembly (`rustc -O --emit=asm`), from `out/c06_c07_asm_size.txt` ✅[^l
 | Functions (`.text` sections) | 7 | 10 (adds the `OnceLock` initializer and its closures) |
 | Where `TABLE` lives | `.rdata` (read-only), its 1,024 bytes written out: `.ascii "\000\000\000\000\2260\007w…"` | `.data` (writable): `.zero 1024`, plus the `OnceLock` state |
 
-The first eight bytes `00 00 00 00 96 30 07 77` are entries 0 and 1 in little-endian order (`\226` is octal for 0x96, `0` is 0x30, `\007` 0x07, `w` 0x77), so the evaluated table, not code to build it, is in the binary ✅[^lab]. The trade: 1,024 bytes of data are in the file either way, the run-time version adds code, a writable section and a once-check on every `crc32` call (analysis, ours; not timed, by design of this lab).
+The first eight bytes `00 00 00 00 96 30 07 77` are entries 0 and 1 in little-endian order (`\226` is octal for 0x96, `0` is 0x30, `\007` 0x07, `w` 0x77), so the evaluated table, not code to build it, is in the binary ✅[^lab]. The trade: 1,024 bytes of data are in the file either way, the run-time version adds code, a writable section and a once-check on every `crc32` call (analysis, ours; not timed, by design of this lab) ✅[^lab].
 
 ### 4.2 A fixed-size API
 
@@ -240,7 +240,7 @@ The first is evaluated even in an uncalled function ✅[^ci]; the second only fo
 | "`[u8; N + 1]` is fine in a generic fn." | Rejected: const parameters must stand alone in types ✅[^gen] ✅[^lab]. |
 | "`for` loops work in a `const fn`." | E0015 on 1.100.1; use `while` ✅[^lab]. |
 
-**Costs of moving work to compile time** (analysis, ours): longer builds for heavy tables; a table baked into the file grows the binary even if the code path is cold; errors surface at the definition rather than at the use. Benefits: no initialization at start-up, read-only placement, and invariants (sizes, dimensions) checked before the program exists.
+**Costs of moving work to compile time** (analysis, ours): longer builds for heavy tables ⚠️ unverified; a table baked into the file grows the binary even if the code path is cold; errors surface at the definition rather than at the use. Benefits: no initialization at start-up, read-only placement, and invariants (sizes, dimensions) checked before the program exists.
 
 ## References
 - `research/rust/const-eval-2026-12-04/` — the 17 programs (`src/`), `run.sh`, `README.md` (commands, sources table) and raw outputs (`out/`: compiler messages with exit codes, program outputs, `rustc --print cfg`, the wasm32 attempt, the two `.s` files and the size summary). Windows 11 Pro 10.0.26300 x64 native, `rustc 1.100.1 (20ddd0171 2026-11-25)`, `cargo 1.100.1 (3acc79c0c 2026-11-05)`, host `x86_64-pc-windows-msvc`, LLVM 23.1.5, 2026-12-04. [^lab]

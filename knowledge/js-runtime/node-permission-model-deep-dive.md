@@ -1,7 +1,7 @@
 ---
 schema: deep-dive/v1
 topic: js-runtime
-status: verified
+status: draft
 applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1), measured 2026-12-04 natively on Windows 11 Pro x64 and in node:24.22.1-bookworm-slim (linux amd64, Docker Desktop on WSL2)", "Node.js 22.x, 25.x and 26.14.0: docs and source only, not run"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
@@ -126,7 +126,7 @@ channel node:permission-model:worker: {"permission":"WorkerThreads","resource":"
 worker ran
 ```
 
-(lab case c04 on Linux; `<node>` is the binary path) ✅[^lab]. Turning each message into a grant gives `--allow-fs-read=secret --allow-child-process --allow-worker`; the `has()` caveat above means messages from `has()` calls should be ignored (analysis, ours).
+(lab case c04 on Linux; `<node>` is the binary path) ✅[^lab]. Turning each message into a grant gives `--allow-fs-read=secret --allow-child-process --allow-worker` ⚠️ unverified; the `has()` caveat above means messages from `has()` calls should be ignored (analysis, ours).
 
 ### `npx` with `--node-options=--permission`
 
@@ -136,7 +136,7 @@ worker ran
 | `npx --node-options=--permission hello-bin` | Exit 1: `ERR_ACCESS_DENIED`, `FileSystemRead` on `<project>/node_modules/hello-bin`, thrown from `realpathSync` while the loader resolved the main path ✅[^lab] |
 | `npx "--node-options=--permission --allow-fs-read=<work folder>" hello-bin` | Ran, with `process.permission` present ✅[^lab] |
 
-The docs predict this error and suggest granting `$(npm prefix -g)` or `$(npm config get cache)`; `--node-options` sets `NODE_OPTIONS` for the Node.js processes `npx` starts, not for `npx` itself ✅[^perm24]. For a local bin the folder to grant is the project's (analysis, ours, from the error's `resource`).
+The docs predict this error and suggest granting `$(npm prefix -g)` or `$(npm config get cache)`; `--node-options` sets `NODE_OPTIONS` for the Node.js processes `npx` starts, not for `npx` itself ✅[^perm24]. For a local bin the folder to grant is the project's (analysis, ours, from the error's `resource`) ⚠️ unverified.
 
 ## 5. Reference & invariants
 

@@ -77,7 +77,7 @@ Each key `foo.bar` can be given as `CARGO_FOO_BAR`: upper-case, dots and dashes 
 
 ### 3.4 `rustflags`: four sources, the first one wins
 
-The sources are checked in order and the first found is used: `CARGO_ENCODED_RUSTFLAGS`, `RUSTFLAGS`, all matching `target.<triple>.rustflags` and `target.<cfg>.rustflags` joined, then `build.rustflags` ✅[^cfg]. The lab's config had `build.rustflags = ["--cfg", "from_build"]` and `[target.x86_64-pc-windows-msvc] rustflags = ["--cfg", "from_target"]`: the program saw `["from_target"]` only; with `RUSTFLAGS="--cfg from_env"` it saw `["from_env"]` only ✅[^lab]. Flags do not add up across sources (analysis, ours, from the observed output). With `--target`, build scripts and proc macros are built separately for the host and do not get `RUSTFLAGS` ✅[^bc].
+The sources are checked in order and the first found is used: `CARGO_ENCODED_RUSTFLAGS`, `RUSTFLAGS`, all matching `target.<triple>.rustflags` and `target.<cfg>.rustflags` joined, then `build.rustflags` ✅[^cfg]. The lab's config had `build.rustflags = ["--cfg", "from_build"]` and `[target.x86_64-pc-windows-msvc] rustflags = ["--cfg", "from_target"]`: the program saw `["from_target"]` only; with `RUSTFLAGS="--cfg from_env"` it saw `["from_env"]` only ✅[^lab]. Flags do not add up across sources (analysis, ours, from the observed output) ✅[^cfg] ✅[^lab]. With `--target`, build scripts and proc macros are built separately for the host and do not get `RUSTFLAGS` ✅[^bc].
 
 ### 3.5 `[env]`
 

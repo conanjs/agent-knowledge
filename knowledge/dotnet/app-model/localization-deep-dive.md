@@ -1,7 +1,7 @@
 ---
 schema: deep-dive/v1
 topic: dotnet/app-model
-status: verified
+status: draft
 applies-to: [".NET 10 (SDK 10.0.401, runtime 10.0.12) with Microsoft.Extensions.Localization and Microsoft.AspNetCore.Localization from the Microsoft.AspNetCore.App 10.0.12 shared framework", "lab: Windows 11 x64 native, ICU globalization"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
@@ -93,7 +93,7 @@ Fallback is per key, not per file: `fr-CA` got `Greeting` from its own file and 
 2. **Base name.** With `ResourcesPath` set, `Create(Type)` takes the type's name relative to the root namespace and puts `ResourcesPath` in front ✅[^localization]. In the lab, `IStringLocalizer<LocLab.Messages>` with `ResourcesPath = "Resources"` searched `LocLab.Resources.Messages` ✅[^lab].
 3. **The shared-resource trap.** A marker class inside the `Resources` namespace gets `Resources` twice ✅[^localization]. In the lab, `IStringLocalizer<LocLab.Resources.Shared>` searched `LocLab.Resources.Resources.Shared` and returned the key, while `factory.Create("Shared", "LocLab")` searched `LocLab.Resources.Shared` and found `shared value` ✅[^lab].
 4. **Root namespace.** When the assembly name differs from the root namespace, `[assembly: RootNamespace("…")]` tells the factory which to use ✅[^localization].
-5. **Missing keys.** The indexer returns `new LocalizedString(name, value ?? name, resourceNotFound: value == null, searchedLocation: baseName)` ✅[^localizer-src]. In the lab, `loc["Missing"]` gave the value `Missing`, `ResourceNotFound = True` and `SearchedLocation = LocLab.Resources.Messages` in every culture ✅[^lab]. Nothing throws, so a typo in a key shows up only as untranslated text (analysis, ours).
+5. **Missing keys.** The indexer returns `new LocalizedString(name, value ?? name, resourceNotFound: value == null, searchedLocation: baseName)` ✅[^localizer-src]. In the lab, `loc["Missing"]` gave the value `Missing`, `ResourceNotFound = True` and `SearchedLocation = LocLab.Resources.Messages` in every culture ✅[^lab]. Nothing throws, so a typo in a key shows up only as untranslated text (analysis, ours) ✅[^localizer-src] ✅[^lab].
 6. **Arguments.** `loc[name, args]` formats with `string.Format(CultureInfo.CurrentCulture, format ?? name, args)` ✅[^localizer-src]; a missing key becomes the format: `loc["No {0} here", 42]` gave `No 42 here` with `ResourceNotFound = True` ✅[^lab].
 7. **Lookup culture.** Without an explicit culture, the lookup uses `CultureInfo.CurrentUICulture` ✅[^localizer-src]. A `MissingManifestResourceException` during lookup is caught and remembered per key and culture, so the localizer returns the key rather than throwing ✅[^localizer-src].
 8. **`GetAllStrings`.** With `includeParentCultures: true` it merges the culture chain; under `fr-CA` it returned four strings (`Greeting=Allo` plus three inherited); with `false`, only `Greeting=Allo` ✅[^lab]. On a base name with no resources at all, `GetAllStrings(true)` threw `MissingManifestResourceException: No manifests exist for the current culture.` ✅[^lab] ✅[^localizer-src].
@@ -113,7 +113,7 @@ Fallback is per key, not per file: `fr-CA` got `Greeting` from its own file and 
 The docs show the same split for `fr-CA` with no `fr-CA` resources: English text with French-Canadian date and currency, which they call partial localization ✅[^localization].
 
 ### 3.5 Culture flow
-In the lab, after setting both cultures to `fr-CA`, code inside `Task.Run` and a newly started `Thread` both saw `fr-CA/fr-CA` ✅[^lab]. Setting the culture at the start of a request or a job therefore reaches the work it starts on this runtime; we did not test pool threads that were already running other work (analysis, ours).
+In the lab, after setting both cultures to `fr-CA`, code inside `Task.Run` and a newly started `Thread` both saw `fr-CA/fr-CA` ✅[^lab]. Setting the culture at the start of a request or a job therefore reaches the work it starts on this runtime; we did not test pool threads that were already running other work (analysis, ours) ⚠️ unverified.
 
 ### 3.6 Request localization in ASP.NET Core
 1. **Placement.** `UseRequestLocalization` must run before any middleware that reads the request culture ✅[^select]; with `RouteDataRequestCultureProvider`, after `UseRouting` ✅[^select].
@@ -142,7 +142,7 @@ Lab, supported cultures `en-US` and `fr`, default `en-US` ✅[^lab]:
 ### 3.7 Invariant globalization
 - `InvariantGlobalization=true` (or `DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1`) runs without culture data, and with `PredefinedCulturesOnly` at its default no culture except the invariant one can be created ✅[^globalization].
 - In the lab with the variable set, `new CultureInfo("fr-FR")` and `new CultureInfo("fr")` threw `CultureNotFoundException`, `CurrentUICulture` was the invariant culture, strings came from the neutral resources and `1234.5m.ToString("C")` gave `¤1,234.50`; without it the same calls gave `fr-FR`, `fr` and `$1,234.50` ✅[^lab].
-- So a container image built with invariant globalization (common for small images) cannot serve translations unless that setting is turned off (analysis, ours).
+- So a container image built with invariant globalization (common for small images) cannot serve translations unless that setting is turned off (analysis, ours) ⚠️ unverified.
 - On Windows 10 May 2019 Update and later, .NET 5+ uses ICU (International Components for Unicode) rather than NLS (National Language Support) for culture data, unless `UseNls` is set ✅[^globalization].
 
 ## 4. Worked examples
@@ -153,7 +153,7 @@ A browser sends `GET /` with `Accept-Language: fr-CA,fr;q=0.9` to an app support
 2. The `Accept-Language` provider tries `fr-CA`; it is not supported, but its parent `fr` is, and parent fallback is on, so the request culture becomes `fr` ✅[^lab].
 3. The middleware sets `CurrentCulture` and `CurrentUICulture` to `fr` and writes `Content-Language: fr` ✅[^lab].
 4. The handler's `IStringLocalizer<Messages>["Greeting"]` looks in `fr\LocLab.resources.dll` and returns `Bonjour` ✅[^lab].
-5. A price formatted in this request would show `¤`, because `fr` is a neutral culture ✅[^lab]; listing `fr-FR` (or `fr-CA`) as a supported culture gives real currency formats (analysis, ours).
+5. A price formatted in this request would show `¤`, because `fr` is a neutral culture ✅[^lab]; listing `fr-FR` (or `fr-CA`) as a supported culture gives real currency formats (analysis, ours) ⚠️ unverified.
 
 ### 4.2 The shared-resource class
 ```csharp
