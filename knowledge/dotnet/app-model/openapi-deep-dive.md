@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: dotnet/app-model
 status: draft
-applies-to: ["ASP.NET Core 10 (Microsoft.AspNetCore.App 10.0.12, SDK 10.0.401) with Microsoft.AspNetCore.OpenApi 10.x", "lab: Windows 11 x64 native, shared framework only (the OpenAPI packages were not in the local NuGet cache)", "ASP.NET Core 11 differences from the docs only"]
+applies-to: ["ASP.NET Core 10 (Microsoft.AspNetCore.App 10.0.12, SDK 10.0.401) with Microsoft.AspNetCore.OpenApi 10.x", "lab: Windows 11 x64 native, shared framework only (the OpenAPI packages were not in the local NuGet cache)", "T-200 re-run: Windows 11 x64 native, Microsoft.AspNetCore.OpenApi 10.0.12, Microsoft.OpenApi 2.12.0 and Microsoft.Extensions.ApiDescription.Server 10.0.12 from nuget.org (§3.2 IResult response, §5 OpenApiGenerateDocumentsOnBuild)", "ASP.NET Core 11 differences from the docs only"]
 last-updated: 2026-12-04
 synthesized-into:
   - { path: dotnet/app-model/openapi.md, on: 2026-12-04 }
@@ -15,7 +15,7 @@ ranked-sources: true
 ## Summary
 **TL;DR:** OpenAPI is a language-neutral format that describes an HTTP (Hypertext Transfer Protocol) API (application programming interface) as one JSON (JavaScript Object Notation) or YAML document: its paths, operations, parameters and response bodies ✅[^overview]. Since .NET 9, ASP.NET Core builds that document itself with the `Microsoft.AspNetCore.OpenApi` package (`AddOpenApi` plus `MapOpenApi`) ✅[^generate]; the .NET 10 SDK's `webapi` template references that package at 10.0.12 and no Swagger package ✅[^lab]. The generator does not inspect your code: it reads the ApiExplorer descriptions that routing metadata produces ✅[^docsvc-src], so what the document says about a response is exactly what the handler's return type and its `Produces…` calls put into metadata. In the lab, a handler typed `IResult` produced a 200 response with type `Void` and no content type, while `TypedResults` and `Results<Ok<T>, NotFound>` produced typed `200` and `404` entries ✅[^lab].
 **Use this when:** you add OpenAPI to a .NET 10 API, wonder why a response has no schema, want the document as a build artifact, need to change the document with transformers, or move from Swashbuckle.
-**Depth:** the three layers (endpoint metadata, ApiExplorer, the document service); what each handler shape contributes, measured through ApiExplorer on .NET 10.0.12; document names, groups and `ShouldInclude`; transformer kinds and order; schema reuse; build-time generation and the `GetDocument.Insider` entry point; the .NET 10 to .NET 11 version change; UIs. The generated JSON itself was not produced here, because the packages were not cached (see §4.3).
+**Depth:** the three layers (endpoint metadata, ApiExplorer, the document service); what each handler shape contributes, measured through ApiExplorer on .NET 10.0.12; document names, groups and `ShouldInclude`; transformer kinds and order; schema reuse; build-time generation and the `GetDocument.Insider` entry point; the .NET 10 to .NET 11 version change; UIs. The generated JSON itself was not produced here, because the packages were not cached (see §4.3); a later T-200 re-run with the packages produced it for the `IResult` response (§3.2) and build-time generation (§5).
 
 ## 1. Mental model
 
@@ -88,7 +88,7 @@ The OpenAPI service is downstream of ApiExplorer ✅[^docsvc-src], so the lab pr
 
 All rows ✅[^lab]. This matches the documented rules: the status code defaults to 200, the body schema comes from the return type when it can be inferred, and JSON is the default content type ✅[^metadata]; `TypedResults` adds response metadata automatically, and each member of `Results<…>` that implements `IEndpointMetadataProvider` contributes one response ✅[^metadata]; `Produces` and `[ProducesResponseType]` only set metadata and do not change what the handler returns ✅[^metadata].
 
-What the generator then writes for the `Void` 200 of an `IResult` handler (a response with no content schema) is our reading of the source, not run: `GetResponseAsync` builds a schema only when the response type is set ⚠️ unverified (analysis, ours; the JSON was not generated, §4.3).
+The generator writes the `Void` 200 of an `IResult` handler as a response with a description and no `content`, so no media type and no schema: `"200": { "description": "OK" }`. In the same document, `TypedResults.Ok(todo)` and the 200 of `Results<Ok<Todo>, NotFound>` get `content` with `application/json` and `$ref: #/components/schemas/Todo`, and the union's 404 is `{ "description": "Not Found" }` ✅[^rerun] (`t200-dl/out/03-dev-openapi-v1.json:142–153`; `t200-dl/out/03-runtime.txt:9–43`; `Microsoft.AspNetCore.OpenApi` 10.0.12). (Settled on 2026-12-04 by the T-200 re-run: this read "is our reading of the source, not run: `GetResponseAsync` builds a schema only when the response type is set", marked "(analysis, ours; the JSON was not generated, §4.3)" and unverified. The source reading itself was not re-checked.)
 
 ### 3.3 Metadata from `With…` calls (measured)
 `WithName("CreateTodo")`, `WithSummary`, `WithDescription` and `WithTags("todos")` all arrived in the endpoint metadata that ApiExplorer exposes ✅[^lab]. The docs map them to the operation's `operationId`, `summary`, `description` and `tags` ✅[^metadata].
@@ -149,6 +149,8 @@ The local NuGet cache (`%USERPROFILE%\.nuget\packages`) did not exist, and the l
 | `OpenApiGenerateDocumentsOnBuild`, the output file name and folder, `GetDocument.Insider` | `Microsoft.Extensions.ApiDescription.Server` 10.0.x |
 | The 3.2 default | `mcr.microsoft.com/dotnet/sdk:11.0` and the 11.0 package |
 
+Run later: the T-200 re-run (`t200-dl/`, 2026-12-04) downloaded `Microsoft.AspNetCore.OpenApi` 10.0.12, `Microsoft.OpenApi` 2.12.0 and `Microsoft.Extensions.ApiDescription.Server` 10.0.12 and checked two rows of this table in part: the `openapi` field (`3.1.1`) and the JSON of the `IResult` handler and its typed contrasts (§3.2), and `OpenApiGenerateDocumentsOnBuild` unset, `true` and `false`, whose default output file was `obj/OapiLab.json` (§5) ✅[^rerun]. Still not checked: the schemas for nullable and validated properties (they are in the re-run's JSON but were not compared), transformer order, `--file-name` and `OpenApiDocumentsDirectory`, the `GetDocument.Insider` guard, and the 3.2 default.
+
 ## 5. Reference & invariants
 
 | API or setting | Default | Effect |
@@ -158,7 +160,7 @@ The local NuGet cache (`%USERPROFILE%\.nuget\packages`) did not exist, and the l
 | `OpenApiOptions.ShouldInclude` | `GroupName == null || GroupName == DocumentName` | Which `ApiDescription`s enter the document ✅[^generate] |
 | `OpenApiOptions.CreateSchemaReferenceId` | Type name | Component name, or `null` to inline ✅[^customize] |
 | `MapOpenApi(string pattern)` | `/openapi/{documentName}.json` | `.yaml`/`.yml` suffix gives YAML ✅[^generate] |
-| `OpenApiGenerateDocumentsOnBuild` | The generate page says the package generates on build once installed ✅[^generate]; the overview's sample sets the property to `true` explicitly ✅[^overview]. Whether it must be set was not run ⚠️ unverified | Build-time file |
+| `OpenApiGenerateDocumentsOnBuild` | The generate page says the package generates on build once installed ✅[^generate]; the overview's sample sets the property to `true` explicitly ✅[^overview]. It need not be set: with `Microsoft.Extensions.ApiDescription.Server` 10.0.12 referenced and no such property, `dotnet build` ran the `GenerateOpenApiDocuments` target and wrote `obj/OapiLab.json` (`"openapi": "3.1.1"`), byte-identical to the build with `true`; with `false` the target did not run and no document was written. The package's targets default it to `$(OpenApiGenerateDocuments)`, itself `true` when unset ✅[^rerun] (`t200-dl/out/05-buildtime.txt:10–14, 42–52`; `t200-dl/out/05-build-A-no-property.txt:71–80`). (Settled on 2026-12-04 by the T-200 re-run: this read "Whether it must be set was not run", marked unverified.) | Build-time file |
 | `OpenApiDocumentsDirectory` | Output folder (`obj` per the overview) ✅[^overview] ✅[^generate] | Where the file goes |
 | `OpenApiGenerateDocumentsOptions` | — | `--file-name`, `--document-name`, `--openapi-version` ✅[^generate] |
 
@@ -189,6 +191,7 @@ The local NuGet cache (`%USERPROFILE%\.nuget\packages`) did not exist, and the l
 
 ## References
 - `research/dotnet/openapi-2026-12-04/` ([README](../../../research/dotnet/openapi-2026-12-04/README.md)) — lab of 2026-12-04, Windows 11 Pro 10.0.26300 x64, .NET SDK 10.0.401, runtime and `Microsoft.AspNetCore.App` 10.0.12, offline: `apiexplorer.cs` (ApiExplorer output per handler shape, `out-apiexplorer.txt`; before start, `out-apiexplorer-nostart.txt`), `noopenapi.cs` (`CS1061`, `out-noopenapi.txt`), the `webapi` template and its failed offline restore (`out-template-webapi.txt`), shared-framework contents (`out-sharedfx.txt`). [^lab]
+- `research/dotnet/openapi-2026-12-04/t200-dl/` ([README](../../../research/dotnet/openapi-2026-12-04/t200-dl/README.md)) — T-200 re-run of 2026-12-04 on the same machine and SDK (`dotnet --info` identical to the lab's), with `Microsoft.AspNetCore.OpenApi` 10.0.12, `Microsoft.OpenApi` 2.12.0 and `Microsoft.Extensions.ApiDescription.Server` 10.0.12 downloaded from nuget.org: the `webapi` template's `Program.cs` with the lab's endpoints; `GET /openapi/v1.json` in Development and Production (`out/03-runtime.txt`, `out/03-dev-openapi-v1.json`); `dotnet build` with `OpenApiGenerateDocumentsOnBuild` unset, `true` and `false` (`out/05-buildtime.txt`, `out/05-build-*.txt`); `run-t200.ps1`. Backs: §3.2 (`IResult` response), §4.3, §5 (`OpenApiGenerateDocumentsOnBuild`). [^rerun]
 - [Overview of OpenAPI support in ASP.NET Core API apps](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/overview?view=aspnetcore-10.0) — Microsoft, 2026-08-28. Rank 1. Backs: Summary, §1, §3.1, §3.7 (`obj` default). [^overview]
 - [Generate OpenAPI documents](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/aspnetcore-openapi?view=aspnetcore-10.0) — Microsoft, 2026-11-24. Rank 1. Backs: Summary, §2, §3.1, §3.4, §3.7, §3.8, §5, §6. [^generate]
 - [Customize OpenAPI documents](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/openapi/customize-openapi?view=aspnetcore-10.0) — Microsoft, 2026-11-23. Rank 1. Backs: §1, §3.5, §3.6, §5. [^customize]
