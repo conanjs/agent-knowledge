@@ -1,0 +1,53 @@
+== Microsoft.Extensions.ApiDescription.Server 10.0.12: lines naming OpenApiGenerateDocuments in its build files
+  build\Microsoft.Extensions.ApiDescription.Server.props:12: <OpenApiGenerateDocumentsOptions Condition=" '$(OpenApiGenerateDocumentsOptions)' == '' " />
+  build\Microsoft.Extensions.ApiDescription.Server.props:16: documents. Otherwise, this feature is completely disabled. This controls whether the 'OpenApiGenerateDocuments'
+  build\Microsoft.Extensions.ApiDescription.Server.props:18: $(OpenApiGenerateDocumentsOnBuild) default.
+  build\Microsoft.Extensions.ApiDescription.Server.props:20: <OpenApiGenerateDocuments Condition=" '$(OpenApiGenerateDocuments)' == '' " />
+  build\Microsoft.Extensions.ApiDescription.Server.props:23: If 'true' (the default if $(OpenApiGenerateDocuments) is 'true'), will generate OpenAPI documents after every
+  build\Microsoft.Extensions.ApiDescription.Server.props:26: <OpenApiGenerateDocumentsOnBuild Condition=" '$(OpenApiGenerateDocumentsOnBuild)' == '' " />
+  build\Microsoft.Extensions.ApiDescription.Server.props:32: <OpenApiDocumentsDirectory
+  build\Microsoft.Extensions.ApiDescription.Server.props:33: Condition=" '$(OpenApiDocumentsDirectory)' == '' ">$(BaseIntermediateOutputPath)</OpenApiDocumentsDirectory>
+  build\Microsoft.Extensions.ApiDescription.Server.targets:8: <PropertyGroup Condition=" '$(OpenApiGenerateDocuments)' == '' ">
+  build\Microsoft.Extensions.ApiDescription.Server.targets:9: <OpenApiGenerateDocuments>true</OpenApiGenerateDocuments>
+  build\Microsoft.Extensions.ApiDescription.Server.targets:10: <OpenApiGenerateDocuments Condition=" $(_IsMicrosoftNETCoreApp20OrOlder) " />
+  build\Microsoft.Extensions.ApiDescription.Server.targets:12: <PropertyGroup Condition=" '$(OpenApiGenerateDocumentsOnBuild)' == '' ">
+  build\Microsoft.Extensions.ApiDescription.Server.targets:13: <OpenApiGenerateDocumentsOnBuild>$(OpenApiGenerateDocuments)</OpenApiGenerateDocumentsOnBuild>
+  build\Microsoft.Extensions.ApiDescription.Server.targets:19: <ItemGroup Condition=" '$(OpenApiGenerateDocuments)' == 'true' ">
+  build\Microsoft.Extensions.ApiDescription.Server.targets:20: <ProjectCapability Include="OpenApiGenerateDocuments" />
+  build\Microsoft.Extensions.ApiDescription.Server.targets:25: <Error Condition=" '$(OpenApiGenerateDocuments)' != 'true' "
+  build\Microsoft.Extensions.ApiDescription.Server.targets:26: Text="OpenAPI document generation is disabled. Add '&lt;OpenApiGenerateDocuments>true&lt;/OpenApiGenerateDocuments>' to the project." />
+  build\Microsoft.Extensions.ApiDescription.Server.targets:27: <!-- E.g. project set $(OpenApiGenerateDocuments) to 'true' but TFM is not supported. -->
+  build\Microsoft.Extensions.ApiDescription.Server.targets:31: <!-- E.g. project set $(OpenApiGenerateDocumentsOnBuild) to 'false' but did not invoke GenerateOpenApiDocuments. -->
+  build\Microsoft.Extensions.ApiDescription.Server.targets:33: Text="$(_OpenApiDocumentsCache) file does not exist. Add '&lt;OpenApiGenerateDocumentsOnBuild>true&lt;/OpenApiGenerateDocumentsOnBuild>' to the project or call the GenerateOpenApiDocuments target." />
+  build\Microsoft.Extensions.ApiDescription.Server.targets:45: <!-- E.g. project sets $(OpenApiGenerateDocumentsOnBuild) to 'true' but $(OpenApiGenerateDocuments) is 'false'. -->
+  build\Microsoft.Extensions.ApiDescription.Server.targets:46: <Error Condition=" '$(OpenApiGenerateDocuments)' != 'true' "
+  build\Microsoft.Extensions.ApiDescription.Server.targets:47: Text="OpenAPI document generation is disabled. Add '&lt;OpenApiGenerateDocuments>true&lt;/OpenApiGenerateDocuments>' to the project." />
+  build\Microsoft.Extensions.ApiDescription.Server.targets:48: <!-- E.g. project sets $(OpenApiGenerateDocuments) to 'true' but TFM is not supported. -->
+  build\Microsoft.Extensions.ApiDescription.Server.targets:54: <_DotNetGetDocumentOutputPath>$([System.IO.Path]::GetFullPath('$(OpenApiDocumentsDirectory)').TrimEnd('\'))</_DotNetGetDocumentOutputPath>
+  build\Microsoft.Extensions.ApiDescription.Server.targets:62: <_DotNetGetDocumentCommand>$(_DotNetGetDocumentCommand) $(OpenApiGenerateDocumentsOptions)</_DotNetGetDocumentCommand>
+  build\Microsoft.Extensions.ApiDescription.Server.targets:74: Condition=" '$(OpenApiGenerateDocumentsOnBuild)' == 'true' AND ('$(TargetFramework)' == '' OR '$(TargetFrameworks)' == '') "
+  buildMultiTargeting\Microsoft.Extensions.ApiDescription.Server.targets:4: <!-- Default value may lead to an inner build error if $(OpenApiGenerateDocuments) is explicitly set to 'true'. -->
+  buildMultiTargeting\Microsoft.Extensions.ApiDescription.Server.targets:5: <_OpenApiGenerateDocumentsTFM>$(TargetFrameworks.Trim(';').Split(';')[0])</_OpenApiGenerateDocumentsTFM>
+  buildMultiTargeting\Microsoft.Extensions.ApiDescription.Server.targets:13: <_OpenApiGenerateDocumentsTFM
+  buildMultiTargeting\Microsoft.Extensions.ApiDescription.Server.targets:14: Condition=" '$(_Temporary)' != '' ">$(_Temporary.Split(';')[0])</_OpenApiGenerateDocumentsTFM>
+  buildMultiTargeting\Microsoft.Extensions.ApiDescription.Server.targets:16: <OpenApiGenerateDocuments
+  buildMultiTargeting\Microsoft.Extensions.ApiDescription.Server.targets:17: Condition=" '$(OpenApiGenerateDocuments)' == '' AND '$(_Temporary)' != '' ">true</OpenApiGenerateDocuments>
+  buildMultiTargeting\Microsoft.Extensions.ApiDescription.Server.targets:18: <OpenApiGenerateDocumentsOnBuild
+  buildMultiTargeting\Microsoft.Extensions.ApiDescription.Server.targets:19: Condition=" '$(OpenApiGenerateDocumentsOnBuild)' == '' ">$(OpenApiGenerateDocuments)</OpenApiGenerateDocumentsOnBuild>
+  buildMultiTargeting\Microsoft.Extensions.ApiDescription.Server.targets:24: <ItemGroup Condition=" '$(OpenApiGenerateDocuments)' == 'true' ">
+  buildMultiTargeting\Microsoft.Extensions.ApiDescription.Server.targets:25: <ProjectCapability Include="OpenApiGenerateDocuments" />
+  buildMultiTargeting\Microsoft.Extensions.ApiDescription.Server.targets:31: Properties="TargetFramework=$(_OpenApiGenerateDocumentsTFM)"
+  buildMultiTargeting\Microsoft.Extensions.ApiDescription.Server.targets:37: Condition=" '$(OpenApiGenerateDocumentsOnBuild)' == 'true' "
+  buildMultiTargeting\Microsoft.Extensions.ApiDescription.Server.targets:43: Properties="TargetFramework=$(_OpenApiGenerateDocumentsTFM)"
+== A-no-property: build exit 0 (log: out\05-build-A-no-property.txt)
+   log lines naming GetDocument or OpenApi: 7
+   files with an "openapi" field: 1
+   obj\OapiLab.json (8073 bytes, copied to out\05-A-no-property-OapiLab.json): openapi=3.1.1
+== B-property-true: build exit 0 (log: out\05-build-B-property-true.txt)
+   log lines naming GetDocument or OpenApi: 7
+   files with an "openapi" field: 1
+   obj\OapiLab.json (8073 bytes, copied to out\05-B-property-true-OapiLab.json): openapi=3.1.1
+== C-property-false: build exit 0 (log: out\05-build-C-property-false.txt)
+   log lines naming GetDocument or OpenApi: 3
+   files with an "openapi" field: 0
+OapiLab processes after: 0
