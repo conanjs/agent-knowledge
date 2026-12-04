@@ -2,11 +2,11 @@
 schema: deep-dive/v1
 topic: postgresql
 status: verified
-applies-to: ["PostgreSQL 18 manual", "Range, recursion, full text, pruning, refresh: 18.3 and 19.0"]
-last-updated: 2026-12-03
+applies-to: ["PostgreSQL 18 manual", "Range, recursion, full text, pruning, refresh: 18.3 and 19.0", "WITHOUT OVERLAPS keys: 18.7 and 17.12 (2026-12-04)"]
+last-updated: 2026-12-04
 last-verified: 2026-12-01
 synthesized-into:
-  - { path: postgresql/field-map.md, on: 2026-12-03 }
+  - { path: postgresql/field-map.md, on: 2026-12-04 }
 tags: [range, gist, recursion, full-text-search, partitioning, materialized-view, function, trigger, fdw]
 ---
 
@@ -17,7 +17,7 @@ tags: [range, gist, recursion, full-text-search, partitioning, materialized-view
 
 **Use this when:** preventing double bookings, walking a hierarchy, searching words in a given language, managing data by month, or trading report freshness for read speed.
 
-**Depth:** five cases with real inputs and run results, and the boundaries of programming inside the database, extensions and foreign tables.
+**Depth:** five cases with real inputs and run results (the booking case also with PostgreSQL 18's `WITHOUT OVERLAPS` key), and the boundaries of programming inside the database, extensions and foreign tables.
 
 ## 1. Do two bookings take the same room at the same time?
 
@@ -30,6 +30,32 @@ CREATE EXTENSION btree_gist; -- provides a GiST operator class for text, so it c
 ```
 
 An *exclusion* constraint forbids two rows for which **both** comparisons are true; `&&` means "overlaps". Lab: room `blue` takes `[09:00,10:00)` and `[10:00,11:00)`; adding `[09:59,10:01)` is rejected with `23P01`. If the business needs finite bounds, or always the `[)` form, add a constraint on the bounds; `NOT isempty` alone does not forbid infinite ranges or other kinds of bounds. ✅[^range][^btree][^lab]
+
+**PostgreSQL 18: declare the rule as a key instead.** `PRIMARY KEY (room, period WITHOUT OVERLAPS)` (or `UNIQUE (…)`) checks the last column for overlap instead of equality. The manual says such a key behaves like `EXCLUDE USING GIST (room WITH =, period WITH &&)` and is backed by a GiST index; the `WITHOUT OVERLAPS` column must be a range or multirange, empty ranges are not allowed, and a `text` or `integer` column in the key needs `btree_gist`, as with the hand-written constraint. ✅[^createtable][^rel18] Lab on 18.7 ✅[^lab1204]:
+
+```sql
+CREATE EXTENSION btree_gist;
+CREATE TABLE booking (room text NOT NULL, period tstzrange NOT NULL,
+  PRIMARY KEY (room, period WITHOUT OVERLAPS));
+INSERT INTO booking VALUES ('blue', '[2026-12-04 09:00+00,2026-12-04 10:00+00)');  -- INSERT 0 1
+INSERT INTO booking VALUES ('blue', '[2026-12-04 10:00+00,2026-12-04 11:00+00)');  -- INSERT 0 1: touching is not overlapping
+INSERT INTO booking VALUES ('blue', '[2026-12-04 09:59+00,2026-12-04 10:01+00)');
+-- ERROR:  23P01: conflicting key value violates exclusion constraint "booking_pkey"
+-- DETAIL:  Key (room, period)=(blue, ["2026-12-04 09:59:00+00","2026-12-04 10:01:00+00")) conflicts with
+--          existing key (room, period)=(blue, ["2026-12-04 09:00:00+00","2026-12-04 10:00:00+00")).
+INSERT INTO booking VALUES ('blue', 'empty');
+-- ERROR:  23514: empty WITHOUT OVERLAPS value found in column "period" in relation "booking"
+```
+
+| Case | Result on 18.7 |
+|---|---|
+| The same `CREATE TABLE` without `btree_gist` | `42704: data type text has no default operator class for access method "gist"` (the same error, naming `integer`, for an `integer` column) |
+| What the key creates | `pg_constraint`: `contype p`, `conperiod t`; index `booking_pkey` uses GiST with `indisunique` and `indisexclusion` both true |
+| The overlapping range in another room (`green`) | Accepted |
+| `UNIQUE (room, period WITHOUT OVERLAPS)` on nullable columns | Two overlapping rows with a NULL `room` are both accepted, and so is a NULL `period`; only `'empty'` is rejected. Use `PRIMARY KEY` or declare the columns `NOT NULL` |
+| The same statements on 17.12 | `42601: syntax error at or near "WITHOUT"`: the feature is new in 18 |
+
+Compared with the hand-written `EXCLUDE`, the key rejects `'empty'` without a separate `CHECK (NOT isempty(period))`, and it reads as what it is: the identity of a booking. The `EXCLUDE` form is still the one that works before 18, and the one to use for a rule that is not a key (for example "no overlap unless one booking is cancelled", with a `WHERE` clause). ✅[^createtable][^constraints][^lab1204]
 
 ## 2. Which graph has a cycle?
 
@@ -77,6 +103,8 @@ An ordinary view stores the query; a *materialized view* stores the result, like
 ## References
 - [Range Types](https://www.postgresql.org/docs/18/rangetypes.html) — PostgreSQL Global Development Group, living. Backs: bounds and operators. [^range]
 - [Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html) — same author, living. Backs: exclusion. [^constraints]
+- [CREATE TABLE](https://www.postgresql.org/docs/18/sql-createtable.html) — same author, living; read 2026-12-04. Backs: §1 `PRIMARY KEY`/`UNIQUE (…, column WITHOUT OVERLAPS)` behaves like `EXCLUDE USING GIST (… WITH =, … WITH &&)`, uses a GiST index, needs a range or multirange, rejects empty ranges, needs `btree_gist` for non-range columns; `EXCLUDE … WHERE (predicate)`. [^createtable]
+- [Release 18](https://www.postgresql.org/docs/18/release-18.html) — same author, 2025 (released 2025-09-25); read 2026-12-04. Backs: §1 non-overlapping `PRIMARY KEY` and `UNIQUE` constraints are new in 18. [^rel18]
 - [btree_gist](https://www.postgresql.org/docs/18/btree-gist.html) — same author, living. Backs: scalar operator classes in GiST. [^btree]
 - [WITH Queries](https://www.postgresql.org/docs/18/queries-with.html) — same author, living. Backs: recursion and cycles. [^with]
 - [Controlling Text Search](https://www.postgresql.org/docs/18/textsearch-controls.html) — same author, living. Backs: normalization and ranking. [^text]
@@ -93,6 +121,7 @@ An ordinary view stores the query; a *materialized view* stores the result, like
 - [postgres_fdw](https://www.postgresql.org/docs/18/postgres-fdw.html) — same author, living. Backs: remote queries and transaction management. [^fdw]
 - [Specialist SQL lab](../../research/postgresql/application-lab/specialist.sql) — bookings, graph, search, partitions, refresh. [^lab]
 - Trigger and `postgres_fdw` run, 2026-12-01 — PostgreSQL 18.3 (`postgres:latest`) and 19.0 (`postgres:19`), throwaway Docker clusters, same results on both versions. (1) A 3-row table with an `AFTER DELETE FOR EACH ROW` trigger that writes to a log table; `DELETE` of 1 row → 1 log row; `TRUNCATE` of the 2 remaining rows → still 1; insert 1 row, `SET session_replication_role = replica`, `DELETE` that row → still 1; after `ALTER TABLE … ENABLE ALWAYS TRIGGER`, insert and then `DELETE` 1 more row in the same mode → 2. (2) Two databases `r1`, `r2` behind two `postgres_fdw` servers, each table with `UNIQUE … DEFERRABLE INITIALLY DEFERRED` and an existing row 100; one local transaction inserts a new row on one side and a duplicate row 100 on the other: `COMMIT` fails with `duplicate key value violates unique constraint` and `CONTEXT: remote SQL command: COMMIT TRANSACTION`, but the other side keeps the new row (on 18.3 when the duplicate side was `r2`, on 19.0 when it was `r1`; the commit order between the two servers is not fixed). [^rerun]
+- Review-additions lab, 2026-12-04 — [`research/postgresql/review-additions-2026-12-04/`](../../research/postgresql/review-additions-2026-12-04/README.md): `f5-without-overlaps.sql` run by `run.sh` on `postgres:18` (18.7, `sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328`) and `postgres:17` (17.12, `sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9`), Docker Desktop 29.9.2 linux/amd64. Raw output `out/f5-pg18.txt`: lines 13 and 20 (`42704` for `text` and `integer` without `btree_gist`), 35 (`contype p`, `conperiod t`), 43 (GiST, `indisunique`, `indisexclusion`), 49–54 (touching range accepted; the `23P01` error and its `DETAIL`), 59–60 (other room accepted), 64 (`23514` for `empty`), 111–118 (NULL `room` and NULL `period` accepted under `UNIQUE`, `empty` rejected); `out/f5-pg17.txt` line 13 (`42601` on 17.12). [^lab1204]
 
 ## Related
 - [Data model and SQL](data-model-and-sql.md)
