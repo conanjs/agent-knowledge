@@ -9,11 +9,11 @@ export MSYS_NO_PATHCONV=1
 KC="$(pwd -W)/cache/kubeconfig"; export KUBECONFIG="$KC"
 K=kubectl; M=manifests; NODE=t200-l10-k3s; mkdir -p out
 case_() { # case_ <file> <description> <command...>: one file per case, command echoed, stdout+stderr kept
-  f=out/$1; shift; d=$1; shift
+  local f=out/$1; shift; local d=$1; shift
   { echo "# $d"; echo "\$ $*"; } > "$f"
   "$@" >> "$f" 2>&1; echo "exit=$?" >> "$f"
 }
-add() { f=out/$1; shift; echo "\$ $*" >> "$f"; "$@" >> "$f" 2>&1; echo "exit=$?" >> "$f"; }
+add() { local f=out/$1; shift; echo "\$ $*" >> "$f"; "$@" >> "$f" 2>&1; echo "exit=$?" >> "$f"; }
 waitpod() { $K wait --for=condition=Ready --timeout=90s "$@" > /dev/null; }
 node() { docker exec $NODE sh -c "$1"; }
 el() { awk -v a="$1" -v b="$2" 'BEGIN{printf "%.1f", b-a}'; }
