@@ -1,0 +1,44 @@
+Source: rust-lang/reference, src/expressions/loop-expr.md at commit a7fa544c62e5b1be5dbf2bb62eaa7628228b2626 (2026-02-16), the last commit on master touching the file, from gh api 'repos/rust-lang/reference/commits?path=src/expressions/loop-expr.md&per_page=1'
+URL: https://github.com/rust-lang/reference/blob/a7fa544c62e5b1be5dbf2bb62eaa7628228b2626/src/expressions/loop-expr.md (rendered: https://doc.rust-lang.org/reference/expressions/loop-expr.html#iterator-loops)
+Read: 2026-12-04 with gh api -H 'Accept: application/vnd.github.raw' (461 lines, 13839 bytes). doc.rust-lang.org was not fetched.
+Licence: MIT OR Apache-2.0. Lines are numbered as in the fetched file.
+Backs: a for loop desugars to IntoIterator::into_iter and Iterator::next calls on the standard library items.
+--- lines 167-169
+167: r[expr.loop.for.intro]
+168: A `for` expression is a syntactic construct for looping over elements provided by an implementation of `std::iter::IntoIterator`.
+169: 
+--- lines 193-226
+193: r[expr.loop.for.desugar]
+194: A `for` loop is equivalent to a `loop` expression containing a [`match` expression] as follows:
+195: 
+196: <!-- ignore: expansion example -->
+197: ```rust,ignore
+198: 'label: for PATTERN in iter_expr {
+199:     /* loop body */
+200: }
+201: ```
+202: 
+203: is equivalent to
+204: 
+205: <!-- ignore: expansion example -->
+206: ```rust,ignore
+207: {
+208:     let result = match IntoIterator::into_iter(iter_expr) {
+209:         mut iter => 'label: loop {
+210:             let mut next;
+211:             match Iterator::next(&mut iter) {
+212:                 Option::Some(val) => next = val,
+213:                 Option::None => break,
+214:             };
+215:             let PATTERN = next;
+216:             let () = { /* loop body */ };
+217:         },
+218:     };
+219:     result
+220: }
+221: ```
+222: 
+223: r[expr.loop.for.lang-items]
+224: `IntoIterator`, `Iterator`, and `Option` are always the standard library items here, not whatever those names resolve to in the current scope.
+225: 
+226: The variable names `next`, `iter`, and `val` are for exposition only, they do not actually have names the user can type.

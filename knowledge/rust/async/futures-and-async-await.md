@@ -5,7 +5,7 @@ topic: rust/async
 status: verified
 applies-to: ["Rust 1.100.0", "edition 2024", "futures 0.3.34", "tokio 1.54"]
 last-verified: 2026-11-24
-last-updated: 2026-11-24
+last-updated: 2026-12-04
 tags: [rust, async, await, future, poll, waker, executor, reactor, state-machine, join, select, stream]
 ---
 
@@ -225,7 +225,7 @@ result = "ring", elapsed >= 50 ms: true
 |---|---|---|
 | `join!` / `select` inside one task | No allocation, no `Send` or `'static` bound, borrows locals freely | No parallelism; one blocking future stalls all of them ✅[^14] |
 | Spawning a task per future | Runs in parallel on a multi-threaded runtime, scheduled independently | `Send + 'static` bounds and an allocation per task (see `rust/async/tokio-runtime-tasks-and-cancellation.md`) |
-| `Box::pin` a large child future | Parent stays small (8 bytes for the child) ✅[^1] | One heap allocation per call |
+| `Box::pin` a large child future | Parent stays small (8 bytes for the child) ✅[^1] | One heap allocation per call. The one exception is a zero-sized future (a type with no data, size 0): `Box::pin` is `Box::new` underneath, which does not allocate for a zero-sized type ✅[^24], and 1,000 `Box::pin` calls on a hand-written zero-sized future made 0 allocations (rustc 1.100.1, Windows x64) ✅[^25]. A large child future is never zero-sized, and even `tick()`, the smallest `async fn` future in the size table above, is 1 byte ✅[^1]. Updated on 2026-12-04 (T-206): this cell read "One heap allocation per call", with no exception |
 
 ## Takeaways
 - Every future must be `.await`ed, spawned or explicitly dropped; deny `unused_must_use` so a forgotten `.await` fails the build. [rule-candidate]
@@ -235,7 +235,7 @@ result = "ring", elapsed >= 50 ms: true
 - Use `join!` for a fixed set of concurrent futures in one task; spawn tasks when you need parallelism.
 
 ## Verification status
-- Verified: 56 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-24
+- Verified: 59 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-24
 
 ## References
 - `linux/lab-setup.md` — the Rust 1.100.0 lab (`rustlab:1`) where every behaviour marked with this note ran on 2026-11-24. [^1]
@@ -261,6 +261,8 @@ result = "ring", elapsed >= 50 ms: true
 - [StreamExt in futures::stream](https://docs.rs/futures/0.3.34/futures/stream/trait.StreamExt.html) — futures crate 0.3.34 docs, 2026. Backs: `next` and `map`. [^21]
 - [Receiver in futures::channel::mpsc](https://docs.rs/futures/0.3.34/futures/channel/mpsc/struct.Receiver.html) — futures crate 0.3.34 docs, 2026. Backs: the receiver implements `Stream`. [^22]
 - [Async in depth](https://tokio.rs/tokio/tutorial/async) — Tokio project, living. Backs: a future returning `Pending` must ensure its waker is signalled. [^23]
+- [`library/alloc/src/boxed.rs` at tag 1.100.1](https://github.com/rust-lang/rust/blob/1.100.1/library/alloc/src/boxed.rs) — Rust standard library source (Rust project), 2026, read 2026-12-04. Backs: `Box::new` does not allocate for a zero-sized `T` (line 284) and `Box::pin(x)` is `Box::new(x).into()` (lines 372–373); the file is unchanged since tag 1.100.0. Excerpt: `research/_audit/t201-sources-2026-12-04/t206-rust/rust-alloc-box-zst.txt`. [^24]
+- `research/rust/async-traits-2026-12-04/t203-rerun/` — the T-203 allocation count on Windows 11 x64 native, `rustc 1.100.1 (20ddd0171 2026-11-25)`, 2026-12-04: `src/b01_alloc_per_call.rs` boxes each future with `Box::pin` (line 55); a zero-sized future (`size_of_val` 0) made 0 allocations in 1,000 calls, a 16-byte one 1,000 (`out/b01_alloc_per_call.release.txt:6–7, 11, 14`, the same lines in `out/b01_alloc_per_call.debug.txt`). [^25]
 - [Fundamentals of Asynchronous Programming: Async, Await, Futures, and Streams](https://doc.rust-lang.org/book/ch17-00-async-await.html) — The Rust Programming Language (Rust project), living. Background: concurrency versus parallelism.
 
 ## Related
