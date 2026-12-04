@@ -1,0 +1,22 @@
+Repository: https://github.com/rust-lang/reference
+Ref: commit 5fcb9cc673aff2248e799ee1cfb7826a3ea62f60 (2026-02-20, the last commit touching this file on master, from `gh api repos/rust-lang/reference/commits?path=src/const_eval.md&per_page=1`)
+File: src/const_eval.md
+URL: https://github.com/rust-lang/reference/blob/5fcb9cc673aff2248e799ee1cfb7826a3ea62f60/src/const_eval.md (rendered: https://doc.rust-lang.org/reference/const_eval.html)
+Date read: 2026-12-04 (raw file read with `gh api -H 'Accept: application/vnd.github.raw' repos/rust-lang/reference/contents/src/const_eval.md?ref=5fcb9cc673aff2248e799ee1cfb7826a3ea62f60`)
+Backs: constant evaluation happens during compilation; a static's initializer is a const context, always evaluated at compile time; a const fn called there is interpreted by the compiler
+Lines quoted: 4-5, 16-17, 248-251, 276-277
+
+     4 | r[const-eval.intro]
+     5 | Constant evaluation is the process of computing the result of [expressions] during compilation. Only a subset of all expressions can be evaluated at compile-time.
+     ...
+    16 | r[const-eval.const-expr.evaluation]
+    17 | Expressions in const contexts are always evaluated at compile time.
+     ...
+   248 | r[const-eval.const-context.init]
+   249 | * The initializer of
+   250 |   * [constants]
+   251 |   * [statics]
+     ...
+   276 | r[const-eval.const-fn.const-context]
+   277 | When called from a const context, a const function is interpreted by the compiler at compile time. The interpretation happens in the environment of the compilation target and not the host. So `usize` is `32` bits if you are compiling against a `32` bit system, irrelevant of whether you are building on a `64` bit or a `32` bit system.
+     ...

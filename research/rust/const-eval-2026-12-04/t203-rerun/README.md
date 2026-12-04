@@ -64,7 +64,7 @@ bash run.sh evaluated  # d04, added after the main stage: is an unused static's 
 | `d02`, unused `#[used] static TABLE` | debug | yes (`:35–36`) | **0** |
 | `d02` | `-O` | yes (`:39–40`; data at `out/d02_static_unused_used_attr.release.s:150–151`) | **0** |
 
-`d01` warned "static `TABLE` is never used" and "function `make_table` is never used" in both modes (`out/d01_static_unused.release.txt:2–14`); `d02` gave no warning. The link commands (`out/d01_static_unused.debug.link-args.txt:15`, `….release.link-args.txt:15`, and the `d02` files' line 1) pass `/OPT:REF,NOICF` in debug and `/OPT:REF,ICF` in `-O`.
+`d01` warned "static `TABLE` is never used" and "function `make_table` is never used" in both modes (`out/d01_static_unused.release.txt:2–16`); `d02` gave no warning. The link commands (`out/d01_static_unused.debug.link-args.txt:15`, `….release.link-args.txt:15`, and the `d02` files' line 1) pass `/OPT:REF,NOICF` in debug and `/OPT:REF,ICF` in `-O`.
 
 So on this target the unused table did **not** reach the `.exe` in any of the four builds, `#[used]` included; the claim "the table is in the binary even if unused" is contradicted. In the debug and `#[used]` builds rustc emitted the table into its output, and the linked file did not hold it. Not checked: why the linker dropped it. Our reading, not verified against the linker's documentation: each static is its own COMDAT section (`one_only` in the `.s` files) and `/OPT:REF` removes unreferenced COMDATs. Other targets and linkers (for example ELF with `ld` or `lld`, or a library crate whose static is `pub`) were not run.
 
@@ -81,7 +81,7 @@ Not run: build time can only be measured, and timing is not allowed while other 
 | debug (`out/d03_static_address.debug.txt:4–10`) | `0x7ff725d38934` / `0x7ff725d38934`, equal | `0x7ff725d383c0` / `0x7ff725d383c0`, equal | false |
 | `-O` (`out/d03_static_address.release.txt:4–10`) | `0x7ff62a1d83c0` / `0x7ff62a1d83c0`, equal | `0x7ff62a1d83c0` / `0x7ff62a1d83c0`, equal | **true** |
 
-The two `&TABLE` addresses were equal in both builds, as the Reference requires for a static. The `&CTABLE` addresses were also equal in both builds, and in the `-O` build they equal the static's address. The Reference promises neither for a constant ("need not share an address"), so the run shows that the static's single address held, not that a constant's addresses differ. Not checked: which step merged them in `-O` (the `-O` link command has `/OPT:REF,ICF`).
+The two `&TABLE` addresses were equal in both builds, as the Reference requires for a static. The `&CTABLE` addresses were also equal in both builds, and in the `-O` build they equal the static's address. The Reference promises neither for a constant (two uses of a constant need not share an address), so the run shows that the static's single address held, not that a constant's addresses differ. Not checked: which step merged them in `-O` (the `-O` link command has `/OPT:REF,ICF`).
 
 ## What this does not show
 
