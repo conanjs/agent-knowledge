@@ -1,0 +1,326 @@
+### date
+2026-12-04T06:09:44Z
+### uname -a
+Linux conanjs 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+### versions
+Python 3.12.3 (main, Jul 15 2026, 23:46:41) [GCC 13.3.0]
+glibc 2.39
+NPTL 2.39
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.8) 2.39
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+libc6 2.39-0ubuntu8.8
+libssl3t64 3.0.13-0ubuntu3.15
+openssl 3.0.13-0ubuntu3.15
+procps 2:4.0.4-4ubuntu3.3
+python3.12 3.12.3-1ubuntu0.16
+OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+### X1 baseline: ../futex_lab.py e (owner dies, no waiter; same as the original section E)
+== E: robust futexes ==
+E1 main get_robust_list(0) ret, head!=0, len: (0, True, 24)
+E1 new thread get_robust_list(0) ret, head!=0, len, head differs from main: (0, True, 24, True)
+E2 setpshared(PTHREAD_PROCESS_SHARED): 0
+E2 setrobust(PTHREAD_MUTEX_ROBUST): 0
+E2 pthread_mutex_init: 0
+E3 child lock rc, child tid: (0, 26)
+E3 word after child exited holding it: 0x40000000
+E3 word & FUTEX_TID_MASK == child tid: False
+E3 FUTEX_OWNER_DIED bit set: True
+E4 parent pthread_mutex_lock rc: 130 (EOWNERDEAD)
+E4 word after parent lock == parent tid: True
+E4 pthread_mutex_consistent: 0
+E4 pthread_mutex_unlock: 0
+E4 word after unlock: 0
+exit=0
+### X1: x1_robust_waiter.py x1a x1b (owner dies while a waiter is blocked)
+== X1a: pthread_mutex_lock waiter blocked when the owner dies ==
+X1a setpshared, setrobust, init: (0, 0, 0)
+X1a child lock rc, child tid: (0, 29)
+X1a word, child holds it, no waiter: 0x0000001d tid_bits=29 WAITERS=False OWNER_DIED=False
+X1a mutex address: 0x77516d87a000
+X1a waiter 30 /proc syscall (nr uaddr op val): 202 0x77516d87a000 0x0 0x8000001d
+X1a waiter 30 wchan: futex_do_wait
+X1a word while the waiter is blocked: 0x8000001d tid_bits=29 WAITERS=True OWNER_DIED=False
+X1a word tid bits == child tid: True
+X1a child exit code (it held the mutex): 0
+X1a waiter thread finished: True
+X1a waiter pthread_mutex_lock rc: 130 (EOWNERDEAD)
+X1a word as the waiter sees it after its lock returned: 0x8000001e tid_bits=30 WAITERS=True OWNER_DIED=False
+X1a word tid bits == waiter tid: True
+X1a pthread_mutex_consistent: 0
+X1a word after consistent: 0x8000001e tid_bits=30 WAITERS=True OWNER_DIED=False
+X1a pthread_mutex_unlock: 0
+X1a word after unlock: 0x00000000 tid_bits=0 WAITERS=False OWNER_DIED=False
+== X1b: raw shared FUTEX_WAIT waiter blocked when the owner dies ==
+X1b setpshared, setrobust, init: (0, 0, 0)
+X1b child lock rc, child tid: (0, 31)
+X1b word, child holds it, no waiter: 0x0000001f tid_bits=31 WAITERS=False OWNER_DIED=False
+X1b word after setting FUTEX_WAITERS by hand: 0x8000001f tid_bits=31 WAITERS=True OWNER_DIED=False
+X1b waiter 32 /proc syscall (nr uaddr op val): 202 0x77516d87a000 0x0 0xffffffff8000001f
+X1b child exit code (it held the mutex): 0
+X1b raw FUTEX_WAIT result (0 = woken, ETIMEDOUT = not woken in 5 s): (0, '-')
+X1b word as the kernel left it, read by the woken waiter: 0xc0000000 tid_bits=0 WAITERS=True OWNER_DIED=True
+X1b parent pthread_mutex_lock rc: 130 (EOWNERDEAD)
+X1b word after parent lock: 0x8000001c tid_bits=28 WAITERS=True OWNER_DIED=False
+X1b word tid bits == parent tid: True
+X1b pthread_mutex_consistent: 0
+X1b pthread_mutex_unlock: 0
+X1b word after unlock: 0x00000000 tid_bits=0 WAITERS=False OWNER_DIED=False
+exit=0
+### X2: strace and gcc
+strace: command -v exit=127
+gcc: command -v exit=127
+dpkg-query: no packages found matching strace
+dpkg-query: no packages found matching gcc
+dpkg-query exit=1
+### X3: ps -L and top -H on a 2-thread Python process
+shell $! = 34
+pid=34 main_tid=34 worker_tid=36
+--- ps -L -o pid,lwp,comm -p 34
+    PID     LWP COMMAND
+     34      34 python3
+     34      36 python3
+--- ps -L -p 34 (default columns)
+    PID     LWP TTY          TIME CMD
+     34      34 pts/0    00:00:00 python3
+     34      36 pts/0    00:00:00 python3
+--- top -H -b -n1 -w 200 -p 34
+top - 06:09:44 up 8 min,  0 user,  load average: 0.29, 0.10, 0.03
+Threads:   2 total,   0 running,   2 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  4.7 us,  0.8 sy,  0.0 ni, 91.4 id,  0.8 wa,  0.0 hi,  2.3 si,  0.0 st 
+MiB Mem :  15886.8 total,  14479.7 free,    867.5 used,    757.9 buff/cache     
+MiB Swap:   4096.0 total,   4096.0 free,      0.0 used.  15019.2 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+     34 vinh      20   0   89108  10268   6432 S   0.0   0.1   0:00.01 python3
+     36 vinh      20   0   89108  10268   6432 S   0.0   0.1   0:00.00 python3
+top exit=0
+### X4: zcat /usr/share/doc/python3.12/changelog.Debian.gz | head -60
+python3.12 (3.12.3-1ubuntu0.16) noble; urgency=medium
+
+  * d/p/lp-2157534-ssl-memory-leak.patch: Fixes a memory leak
+    in ssl.SSLSocket.session. (LP: #2157534)
+
+ -- Finn Rayk Gartner <finn.gartner@canonical.com>  Thu, 16 Jul 2026 01:46:41 +0200
+
+python3.12 (3.12.3-1ubuntu0.15) noble-security; urgency=medium
+
+  * SECURITY UPDATE: incorrect normalization in tarfile module
+    - debian/patches/CVE-2025-13462.patch: Skip TarInfo DIRTYPE normalization
+      during GNU long name handling in Lib/tarfile.py,
+      Lib/test/test_tarfile.py.
+    - CVE-2025-13462
+  * SECURITY UPDATE: crash in Markdown parsing
+    - debian/patches/CVE-2025-69534-1.patch: Fix parsing start and end tags in
+      HTMLParser according to the HTML5 standard in Lib/html/parser.py,
+      Lib/test/support/__init__.py, Lib/test/test_htmlparser.py.
+    - debian/patches/CVE-2025-69534-2.patch: Fix comment parsing in HTMLParser
+      according to the HTML5 standard in Lib/html/parser.py,
+      Lib/test/test_htmlparser.py.
+    - debian/patches/CVE-2025-69534-3.patch: Fix parsing attributes with
+      whitespaces around the "=" separator in HTMLParser in Lib/html/parser.py,
+      Lib/test/test_htmlparser.py.
+    - debian/patches/CVE-2025-69534-4.patch: Fix support of elements "textarea"
+      and "title" in HTMLParser in Lib/html/parser.py,
+      Lib/test/test_htmlparser.py.
+    - debian/patches/CVE-2025-69534-5.patch: Fix CDATA section parsing in
+      HTMLParser in Lib/html/parser.py, Lib/test/test_htmlparser.py.
+    - debian/patches/CVE-2025-69534-6.patch: Support more RAWTEXT and PLAINTEXT
+      elements in HTMLParser in Doc/library/html.parser.rst, Lib/html/parser.py,
+      Lib/test/test_htmlparser.py.
+    - CVE-2025-69534
+  * SECURITY UPDATE: incorrect newlines quoting in email module
+    - debian/patches/CVE-2026-1299.patch: email: verify headers are sound in
+      BytesGenerator in Lib/email/generator.py,
+      Lib/test/test_email/test_generator.py, Lib/test/test_email/test_policy.py.
+    - CVE-2026-1299
+  * SECURITY UPDATE:HTTP proxy via "CONNECT" tunneling doesn't sanitize CR/LF
+    - debian/patches/CVE-2026-1502.patch: Reject CR/LF in HTTP tunnel request
+      headers in Lib/http/client.py, Lib/test/test_httplib.py.
+    - CVE-2026-1502
+  * SECURITY UPDATE: missing audit event for legacy *.pyc files
+    - debian/patches/CVE-2026-2297.patch: Ensure SourcelessFileLoader uses
+      io.open_code in Lib/importlib/_bootstrap_external.py.
+    - CVE-2026-2297
+  * SECURITY UPDATE: unicodedata.normalize() can take excessive CPU time
+    - debian/patches/CVE-2026-3276.patch: Fix O(n^2) canonical ordering in
+      unicodedata.normalize() in Lib/test/test_unicodedata.py,
+      Modules/unicodedata.c.
+    - CVE-2026-3276
+  * SECURITY UPDATE: Incomplete fix for CVE-2026-0672
+    - debian/patches/CVE-2026-3644.patch: Reject control characters in
+      http.cookies.Morsel.update() in Lib/http/cookies.py,
+      Lib/test/test_http_cookies.py.
+    - CVE-2026-3644
+  * SECURITY UPDATE: Overflow in Expat parser
+    - debian/patches/CVE-2026-4224.patch: Avoid unbound C recursion in
+      conv_content_model in pyexpat.c in Lib/test/test_pyexpat.py,
+      Modules/pyexpat.c.
+### X4: every entry header in the file (grep -n '^python3.12 (')
+1:python3.12 (3.12.3-1ubuntu0.16) noble; urgency=medium
+8:python3.12 (3.12.3-1ubuntu0.15) noble-security; urgency=medium
+102:python3.12 (3.12.3-1ubuntu0.13) noble; urgency=medium
+112:python3.12 (3.12.3-1ubuntu0.12) noble-security; urgency=medium
+130:python3.12 (3.12.3-1ubuntu0.11) noble-security; urgency=medium
+174:python3.12 (3.12.3-1ubuntu0.10) noble-security; urgency=medium
+184:python3.12 (3.12.3-1ubuntu0.9) noble-security; urgency=medium
+199:python3.12 (3.12.3-1ubuntu0.8) noble-security; urgency=medium
+212:python3.12 (3.12.3-1ubuntu0.7) noble-security; urgency=medium
+228:python3.12 (3.12.3-1ubuntu0.6) noble-security; urgency=medium
+246:python3.12 (3.12.3-1ubuntu0.5) noble-security; urgency=medium
+257:python3.12 (3.12.3-1ubuntu0.4) noble-security; urgency=medium
+267:python3.12 (3.12.3-1ubuntu0.3) noble-security; urgency=medium
+279:python3.12 (3.12.3-1ubuntu0.2) noble-security; urgency=medium
+314:python3.12 (3.12.3-1ubuntu0.1) noble-security; urgency=medium
+324:python3.12 (3.12.3-1) unstable; urgency=medium
+330:python3.12 (3.12.2-5) unstable; urgency=medium
+344:python3.12 (3.12.2-4) unstable; urgency=medium
+357:python3.12 (3.12.2-3) unstable; urgency=medium
+363:python3.12 (3.12.2-2) unstable; urgency=medium
+375:python3.12 (3.12.2-1) unstable; urgency=medium
+383:python3.12 (3.12.1-2) unstable; urgency=medium
+389:python3.12 (3.12.1-1) unstable; urgency=high
+399:python3.12 (3.12.0-7) unstable; urgency=medium
+409:python3.12 (3.12.0-6) unstable; urgency=medium
+415:python3.12 (3.12.0-5) unstable; urgency=medium
+426:python3.12 (3.12.0-4) unstable; urgency=medium
+432:python3.12 (3.12.0-3) unstable; urgency=medium
+446:python3.12 (3.12.0-1) unstable; urgency=medium
+452:python3.12 (3.12.0~rc2-1) unstable; urgency=medium
+458:python3.12 (3.12.0~rc1-2) unstable; urgency=medium
+469:python3.12 (3.12.0~rc1-1) unstable; urgency=medium
+476:python3.12 (3.12.0~b4-1) unstable; urgency=medium
+483:python3.12 (3.12.0~b3-1) unstable; urgency=medium
+489:python3.12 (3.12.0~b2-3) unstable; urgency=medium
+505:python3.12 (3.12.0~b2-2) unstable; urgency=medium
+512:python3.12 (3.12.0~b2-1) unstable; urgency=medium
+518:python3.12 (3.12.0~b1-1) unstable; urgency=medium
+526:python3.12 (3.12.0~a7-1) experimental; urgency=medium
+546:python3.12 (3.12.0~a5-1) experimental; urgency=medium
+### X5: /etc/ssl/openssl.cnf protocol, cipher and system_default lines
+OPENSSL_CONF=unset
+17:openssl_conf = openssl_init
+grep exit=0
+### X5: libssl3t64 changelog lines on security level
+576:      + tests-use-seclevel-1.patch
+577:    - Drop patch since -DOPENSSL_TLS_SECURITY_LEVEL=2 is now hard-coded:
+581:    - Mention Debian as defaulting to SECLEVEL=2 in addition to Ubuntu:
+582:      + tls1.2-min-seclevel2.patch
+594:  * Correct comment as to which TLS version is disabled with our seclevel:
+595:    - skip_tls1.1_seclevel3_tests.patch
+624:  * Compile with OPENSSL_TLS_SECURITY_LEVEL=2 (Closes: #918727).
+656:      minimum" & "Increase default security level from 1 to 2".
+657:    - Set OPENSSL_TLS_SECURITY_LEVEL=2 as compiled-in minimum security
+658:      level. Change meaning of SECURITY_LEVEL=2 to prohibit TLS versions
+660:      by calling SSL_CTX_set_security_level(), SSL_set_security_level() or
+661:      using ':@SECLEVEL=1' CipherString value in openssl.cfg.
+663:    - d/p/skip_tls1.1_seclevel3_tests.patch: new Ubuntu-specific patch for the
+666:      on Ubuntu to make it easier for user to change security level
+711:      minimum" & "Increase default security level from 1 to 2".
+712:    - Set OPENSSL_TLS_SECURITY_LEVEL=2 as compiled-in minimum security
+713:      level. Change meaning of SECURITY_LEVEL=2 to prohibit TLS versions
+715:      by calling SSL_CTX_set_security_level(), SSL_set_security_level() or
+716:      using ':@SECLEVEL=1' CipherString value in openssl.cfg.
+718:    - d/p/skip_tls1.1_seclevel3_tests.patch: new Ubuntu-specific patch for the
+721:      on Ubuntu to make it easier for user to change security level
+785:      minimum" & "Increase default security level from 1 to 2".
+786:    - Set OPENSSL_TLS_SECURITY_LEVEL=2 as compiled-in minimum security
+787:      level. Change meaning of SECURITY_LEVEL=2 to prohibit TLS versions
+789:      by calling SSL_CTX_set_security_level(), SSL_set_security_level() or
+790:      using ':@SECLEVEL=1' CipherString value in openssl.cfg.
+792:    - d/p/skip_tls1.1_seclevel3_tests.patch: new Ubuntu-specific patch for the
+796:    Ubuntu to make it easier for user to change security level (LP: #1972056)
+896:  * d/p/skip_tls1.1_seclevel3_tests.patch: new Ubuntu-specific patch for the
+944:      minimum" & "Increase default security level from 1 to 2".
+946:    - Set OPENSSL_TLS_SECURITY_LEVEL=2 as compiled-in minimum security
+947:      level. Change meaning of SECURITY_LEVEL=2 to prohibit TLS versions
+949:      by calling SSL_CTX_set_security_level(), SSL_set_security_level() or
+950:      using ':@SECLEVEL=1' CipherString value in openssl.cfg.
+1096:      minimum" & "Increase default security level from 1 to 2".
+1101:    - Set OPENSSL_TLS_SECURITY_LEVEL=2 as compiled-in minimum security
+1102:      level. Change meaning of SECURITY_LEVEL=2 to prohibit TLS versions
+1104:      by calling SSL_CTX_set_security_level(), SSL_set_security_level() or
+1105:      using ':@SECLEVEL=1' CipherString value in openssl.cfg.
+1140:      minimum" & "Increase default security level from 1 to 2".
+1145:    - Set OPENSSL_TLS_SECURITY_LEVEL=2 as compiled-in minimum security
+1146:      level. Change meaning of SECURITY_LEVEL=2 to prohibit TLS versions
+1148:      by calling SSL_CTX_set_security_level(), SSL_set_security_level() or
+1149:      using ':@SECLEVEL=1' CipherString value in openssl.cfg.
+1261:      minimum" & "Increase default security level from 1 to 2".
+1266:    - Set OPENSSL_TLS_SECURITY_LEVEL=2 as compiled-in minimum security
+1267:      level. Change meaning of SECURITY_LEVEL=2 to prohibit TLS versions
+1269:      by calling SSL_CTX_set_security_level(), SSL_set_security_level() or
+1270:      using ':@SECLEVEL=1' CipherString value in openssl.cfg.
+1325:      minimum" & "Increase default security level from 1 to 2".
+1330:  * Set OPENSSL_TLS_SECURITY_LEVEL=2 as compiled-in minimum security
+1331:    level. Change meaning of SECURITY_LEVEL=2 to prohibit TLS versions
+1333:    by calling SSL_CTX_set_security_level(), SSL_set_security_level() or
+1334:    using ':@SECLEVEL=1' CipherString value in openssl.cfg.
+grep exit=0
+### X5: libssl3t64 changelog, installed entry header, then lines 568-583 and 643-661 (sed -n)
+openssl (3.0.13-0ubuntu3.15) noble-security; urgency=medium
+---
+openssl (3.0.7-1ubuntu1) lunar; urgency=medium
+
+  * Merge 3.0.7 from Debian unstable (LP: #1998942)
+    - Drop patches merged upstream:
+      + CVE-2022-3358.patch
+      + CVE-2022-3602-1.patch
+      + CVE-2022-3602-2.patch
+    - Shrink patch since upstream fixed some tests in the patch above:
+      + tests-use-seclevel-1.patch
+    - Drop patch since -DOPENSSL_TLS_SECURITY_LEVEL=2 is now hard-coded:
+      + Set-systemwide-default-settings-for-libssl-users.patch
+    - Drop Debian patch not needed anymore:
+      + TEST-Provide-a-default-openssl.cnf-for-tests.patch
+    - Mention Debian as defaulting to SECLEVEL=2 in addition to Ubuntu:
+      + tls1.2-min-seclevel2.patch
+    - Remaining changes:
+---
+
+openssl (3.0.5-2ubuntu1) kinetic; urgency=low
+
+  * Merge from Debian unstable (LP: #1987047). Remaining changes:
+    - Replace duplicate files in the doc directory with symlinks.
+    - d/libssl3.postinst: Revert Debian deletion
+      + Skip services restart & reboot notification if needrestart is in-use.
+      + Bump version check to to 1.1.1.
+      + Use a different priority for libssl1.1/restart-services depending
+        on whether a desktop, or server dist-upgrade is being performed.
+      + Import libraries/restart-without-asking template as used by above.
+    - Add support for building with noudeb build profile.
+    - Revert "Enable system default config to enforce TLS1.2 as a
+      minimum" & "Increase default security level from 1 to 2".
+    - Set OPENSSL_TLS_SECURITY_LEVEL=2 as compiled-in minimum security
+      level. Change meaning of SECURITY_LEVEL=2 to prohibit TLS versions
+      below 1.2 and update documentation. Previous default of 1, can be set
+      by calling SSL_CTX_set_security_level(), SSL_set_security_level() or
+      using ':@SECLEVEL=1' CipherString value in openssl.cfg.
+### X5: x5_tls_floor.py
+X5 ssl.OPENSSL_VERSION: OpenSSL 3.0.13 30 Jan 2024
+X5 default context minimum_version: <TLSVersion.MINIMUM_SUPPORTED: -2>
+X5 default context maximum_version: <TLSVersion.MAXIMUM_SUPPORTED: -1>
+X5 default context security_level: 2
+X5 default context OP_NO_TLSv1, OP_NO_TLSv1_1 set: (False, False)
+X5 SSLContext(PROTOCOL_TLS_CLIENT) minimum_version: <TLSVersion.MINIMUM_SUPPORTED: -2>
+X5 cert command: openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 1 -subj /CN=localhost -addext subjectAltName=DNS:localhost
+X5 cert command exit: 0
+/mnt/d/Company/ak-wt/t200-l2/research/linux/threads-and-futexes-2026-12-04/t200-rerun/./x5_tls_floor.py:47: DeprecationWarning: ssl.TLSVersion.TLSv1_1 is deprecated
+  s.minimum_version = version
+/mnt/d/Company/ak-wt/t200-l2/research/linux/threads-and-futexes-2026-12-04/t200-rerun/./x5_tls_floor.py:48: DeprecationWarning: ssl.TLSVersion.TLSv1_1 is deprecated
+  s.maximum_version = version
+X5 c1 setup: server TLSv1_1 only, @SECLEVEL=0; client create_default_context(cafile)
+X5 c1 client: ssl.SSLError: [SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1000)
+X5 c1 server: ssl.SSLError: [SSL: UNSUPPORTED_PROTOCOL] unsupported protocol (_ssl.c:1000)
+X5 c2 setup: same server; client default + set_ciphers('DEFAULT:@SECLEVEL=0'): security_level 0, minimum_version <TLSVersion.MINIMUM_SUPPORTED: -2>
+X5 c2 client: ok TLSv1.1
+X5 c2 server: ok TLSv1.1
+/mnt/d/Company/ak-wt/t200-l2/research/linux/threads-and-futexes-2026-12-04/t200-rerun/./x5_tls_floor.py:97: DeprecationWarning: ssl.TLSVersion.TLSv1 is deprecated
+  c3.minimum_version = ssl.TLSVersion.TLSv1
+X5 c3 setup: same server; client default + minimum_version=TLSv1: security_level 2, minimum_version <TLSVersion.TLSv1: 769>
+X5 c3 client: ssl.SSLError: [SSL: TLSV1_ALERT_PROTOCOL_VERSION] tlsv1 alert protocol version (_ssl.c:1000)
+X5 c3 server: ssl.SSLError: [SSL: UNSUPPORTED_PROTOCOL] unsupported protocol (_ssl.c:1000)
+X5 c4 setup: server TLSv1_2 only, default ciphers; client create_default_context(cafile)
+X5 c4 client: ok TLSv1.2
+X5 c4 server: ok TLSv1.2
+X5 temporary certificate directory removed: True
+exit=0

@@ -81,7 +81,7 @@ Python 3.12.3 (main, Jul 15 2026, 23:46:41) [GCC 13.3.0]                        
 | pyenv-win 3.13.0, Windows 11 x64 | 3.13: security ✅[^devguide] | 2029-10 ✅[^devguide] |
 | WSL Ubuntu-24.04 `python3` 3.12.3 | 3.12: security ✅[^devguide] | 2028-10 ✅[^devguide] |
 
-Two things the output shows. First, 3.13.0 is the first release of its branch, built on 2024-10-07, the same day as the branch's first release in the guide ✅[^lab] ✅[^devguide]; every fix released later on that branch is missing from it ⚠️ unverified (analysis, ours, from the bugfix rule in §3.1). Second, the Ubuntu interpreter reports 3.12.3 but a build date of 2026-07-15 ✅[^lab]: a Linux distribution can rebuild and patch its own Python without changing the version number ⚠️ unverified (analysis, ours; not checked against Ubuntu's sources).
+Two things the output shows. First, 3.13.0 is the first release of its branch, built on 2024-10-07, the same day as the branch's first release in the guide ✅[^lab] ✅[^devguide]; every fix released later on that branch is missing from it ⚠️ unverified (analysis, ours, from the bugfix rule in §3.1). Second, the Ubuntu interpreter reports 3.12.3 but a build date of 2026-07-15 ✅[^lab]: a Linux distribution can rebuild and patch its own Python without changing the version number ✅[^t200-x4]. The installed package's changelog (`/usr/share/doc/python3.12/changelog.Debian.gz`, package `3.12.3-1ubuntu0.16`) lists 15 Ubuntu revisions of 3.12.3, from `3.12.3-1ubuntu0.1` to `0.16` (there is no `0.14`), 13 of them uploaded to `noble-security`; the `0.15` entry, for example, adds CVE patches such as the one for CVE-2025-13462 in `Lib/tarfile.py`; the newest entry, `0.16`, is dated `Thu, 16 Jul 2026 01:46:41 +0200`, which is 2026-07-15 23:46:41 UTC, the same date and time as the `Jul 15 2026, 23:46:41` that `-VV` prints ✅[^t200-x4]. (Updated on 2026-12-04, T-200: this was marked unverified, "analysis, ours; not checked against Ubuntu's sources"; the T-200 re-run read the changelog on the same WSL interpreter.)
 
 ### 4.2 What a version bump brings
 
@@ -109,13 +109,14 @@ None of these features was run in this lab: 3.14 and 3.15 are not on this machin
 | "A security-phase branch still gets Windows installers" | No more binaries are released in the security phase | ✅[^devguide] |
 | "Every branch gets two years of bug fixes" | Only 3.13 and later; 3.9 to 3.12 got 18 months | ✅[^pep602] |
 | "The end-of-life month is fixed" | Scheduled dates are in italics and can be adjusted | ✅[^devguide] |
-| "`python3 -VV` on Ubuntu tells me which upstream fixes I have" | The version number and the build date disagree on Ubuntu 24.04 (3.12.3, built 2026-07-15), so the distribution's own changelog is the record | ✅[^lab] for the output; ⚠️ unverified (analysis, ours) for the reading |
+| "`python3 -VV` on Ubuntu tells me which upstream fixes I have" | The version number and the build date disagree on Ubuntu 24.04 (3.12.3, built 2026-07-15), so the distribution's own changelog is the record | ✅[^lab] for the output; ✅[^t200-x4] for the reading: Ubuntu's `changelog.Debian.gz` for `python3.12` lists each package revision and the patches it added (§4.1). (Updated on 2026-12-04, T-200: the reading was marked unverified, "analysis, ours".) |
 
 ## Verification status
-- Verified: 66 claims (✅) · Unverified: 4 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 69 claims (✅) · Unverified: 2 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/python-versions-2026-12-04/` — `run.sh` and `wsl_vv.sh` with their raw outputs `out/win-3.12.7.txt`, `out/win-3.13.0.txt`, `out/wsl-3.12.3.txt`; Windows 11 Pro 10.0.26300 x64 and WSL Ubuntu-24.04, 2026-12-04 01:22 local time; `-I -VV` only. Rank 1 (primary measurement). Backs: Summary, §4.1, §6. [^lab]
+- Lab: `research/linux/threads-and-futexes-2026-12-04/t200-rerun/run-all.out.txt` lines 97–198 — T-200 re-run of 2026-12-04 on the same WSL Ubuntu-24.04 `python3` (`-VV` on line 6, package `python3.12 3.12.3-1ubuntu0.16` on line 15): the first 60 lines of `/usr/share/doc/python3.12/changelog.Debian.gz` (newest entry line 98, its date line 103, a CVE patch line 111) and every entry header in the file (lines 159–198). Rank 1 (primary measurement). Backs: §4.1, §6. [^t200-x4]
 - [Status of Python versions](https://devguide.python.org/versions/) — Python Developer's Guide, living, retrieved 2026-12-04. Rank 1. Backs: the five phases, the branch table, the 18-month rule before 3.13, italic dates. [^devguide]
 - [PEP 602 – Annual Release Cycle for Python](https://peps.python.org/pep-0602/) — Łukasz Langa, created 2019-06-04, status Active, retrieved 2026-12-04 (corrected on 2026-12-04: the author was given as "Python core developers"; the PEP names Łukasz Langa). Rank 1. Backs: October cadence, 17-month development timeline, 24 months of full support from 3.13, five-year life, source-only security releases. [^pep602]
 - [PEP 693 – Python 3.12 Release Schedule](https://peps.python.org/pep-0693/) — Thomas Wouters, created 2022-05-24, status Active, retrieved 2026-12-04. Rank 1. Backs: the last 3.12 bugfix release. [^pep693]
