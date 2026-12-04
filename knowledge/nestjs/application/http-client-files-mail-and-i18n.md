@@ -55,8 +55,8 @@ ranked-sources: true
 |---|---|
 | Model | Mail classes render a subject and body from typed data; `MailModule` is global and provides `Mailer` and `MailEvents` ✅[^docs-mail] |
 | Escaping | Double-brace placeholders and the `html` helper escape values, so a name like `<limited edition>` becomes `&lt;limited edition&gt;` ✅[^docs-mail] |
-| Transports | `FileMailTransport` (development), `SmtpTransport`, `ResendTransport`; a missing transport or invalid `from` stops startup; tests replace `MailTransport` ✅[^docs-mail] |
-| With an outbox | Delivery is at least once, so an `idempotencyKey` identifies a mail across redeliveries ✅[^docs-mail] |
+| Transports | `FileMailTransport` (development), `SmtpTransport`, `ResendTransport`, and also `PostmarkTransport`, `SendGridTransport` and `SesTransport` over their HTTP APIs (added on 2026-12-04: the earlier list named only the first three); a missing transport or invalid `from` stops startup; tests replace `MailTransport` ✅[^docs-mail] |
+| With an outbox | Delivery is at least once, so an `idempotencyKey` identifies a mail across redeliveries; only `ResendTransport` passes it to the provider as an idempotency key, so with Postmark, SendGrid or SES a redelivery can reach the recipient twice ✅[^docs-mail] |
 
 ### `@nestjs/i18n`
 | Topic | Behaviour |

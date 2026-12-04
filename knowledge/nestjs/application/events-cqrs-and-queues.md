@@ -14,7 +14,7 @@ ranked-sources: true
 # NestJS events, CQRS and queues
 
 ## Summary
-**TL;DR:** Three ways to hand work to other code, in order of durability. `@nestjs/event-emitter` calls in-process listeners, mostly inside `emit()` itself; an event emitted before `onApplicationBootstrap` is lost, and `emit()` does not wait for async listeners while `emitAsync()` does ✅[^docs-events][^lab]. `@nestjs/cqrs` routes commands and queries to exactly one handler each and events to any number, in memory, and the default publisher does not wait for event handlers, whose errors go to the `UnhandledExceptionBus`, not to the caller ✅[^docs-cqrs][^lab]. `@nestjs/bullmq` stores jobs in Redis (or a PostgreSQL backend), so they survive restarts and can be processed by other processes ✅[^docs-queues]; the lab did not run it.
+**TL;DR:** Three ways to hand work to other code, in order of durability. `@nestjs/event-emitter` calls in-process listeners, mostly inside `emit()` itself; an event emitted before or during `onApplicationBootstrap` may be missed (in the lab, one emitted from `onModuleInit` reached no listener), and `emit()` does not wait for async listeners while `emitAsync()` does ✅[^docs-events][^lab]. `@nestjs/cqrs` routes commands and queries to exactly one handler each and events to any number, in memory, and the default publisher does not wait for event handlers, whose errors go to the `UnhandledExceptionBus`, not to the caller ✅[^docs-cqrs][^lab]. `@nestjs/bullmq` stores jobs in Redis (or a PostgreSQL backend), so they survive restarts and can be processed by other processes ✅[^docs-queues]; the lab did not run it.
 **Use this when:** you decouple modules with events, adopt CQRS, or decide whether a side effect needs a durable queue.
 **Not this doc:** publishing events after a database commit (the outbox) → `nestjs/concurrency/choosing-a-concurrency-guard.md`; messages between services → `nestjs/microservices/`.
 
@@ -59,7 +59,7 @@ Lab runs of the event emitter (`wildcard: true`) and CQRS; BullMQ was not run �
 ## Edge cases
 | Case | What happens | Why |
 |---|---|---|
-| Emitting during startup hooks | Lost silently ✅[^lab] | Listeners register in `onApplicationBootstrap` ✅[^docs-events] |
+| Emitting during startup hooks | From `onModuleInit` (the case the lab ran): lost silently, `emit()` returned `false` ✅[^lab]; the docs say any event emitted before or during `onApplicationBootstrap` may be missed ✅[^docs-events] | Listeners register in `onApplicationBootstrap` ✅[^docs-events] |
 | `priority` on an `async: true` listener | Still runs after every sync listener ✅[^lab] | Deferred listeners leave the priority order ✅[^docs-events] |
 | `suppressErrors: false` | The error does not reach `emit()`'s caller; the process saw an `uncaughtException` ✅[^lab] | The error was raised after `emit()` had already returned ✅[^lab] |
 | Command succeeds, event handler fails | The caller gets success ✅[^lab] | Event handlers are asynchronous; failures go to `UnhandledExceptionBus` ✅[^docs-cqrs] |
@@ -70,7 +70,7 @@ Lab runs of the event emitter (`wildcard: true`) and CQRS; BullMQ was not run �
 |---|---|---|
 | Event emitter | Simple decoupling in one process ✅[^docs-events] | No persistence, startup gap, errors only logged by default ✅[^docs-events] |
 | CQRS buses | Typed commands and queries, aggregates, sagas ✅[^docs-cqrs] | Event handlers fail out of the caller's sight ✅[^docs-cqrs] |
-| BullMQ queue | Jobs persist and are retried across processes ✅[^docs-queues] | Needs Redis or PostgreSQL; jobs must be serializable ✅[^docs-queues] |
+| BullMQ queue | Jobs persist and can be consumed by other processes; they are retried only when `attempts` is above its default of 1 ✅[^docs-queues] | Needs Redis or PostgreSQL; jobs must be serializable ✅[^docs-queues] |
 
 ## Takeaways
 - Do not emit events from constructors or `onModuleInit`; wait for `EventEmitterReadinessWatcher.waitUntilReady()`. [rule-candidate]
@@ -78,7 +78,7 @@ Lab runs of the event emitter (`wildcard: true`) and CQRS; BullMQ was not run �
 - Put side effects that must happen (emails, payments) in a durable queue or an outbox, not in in-memory events. [rule-candidate]
 
 ## Verification status
-- Verified: 30 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 31 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [`research/nestjs/application-techniques-2026-12-04/`](../../../research/nestjs/application-techniques-2026-12-04/README.md) — the lab of 2026-12-04: `@nestjs/event-emitter` 12.0.3 and `@nestjs/cqrs` 12.1.3 on NestJS 12.6.3 and Node.js 24.22.1 in `node:24.22.1-bookworm-slim`; probes `src/events.ts`, `src/cqrs.ts`, raw outputs `out/events.txt`, `out/cqrs.txt`. [^lab]
