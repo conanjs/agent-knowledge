@@ -1,0 +1,23 @@
+== go version
+go version go1.27.4 linux/amd64
+== uname -r (kernel of the Docker VM)
+6.18.58.1-microsoft-standard-WSL2
+== page size
+4096
+== GOROOT/lib/fips140
+Makefile
+README.md
+certified.txt
+fips140.sum
+inprocess.txt
+v1.0.0-c2097c7c.zip
+v1.0.0.txt
+v1.26.0.zip
+== go vet
+vet ok
+== smoke: GOFIPS140=off build and one run
+[start] VmHWM=5880 kB VmRSS=5880 kB RssAnon=1044 kB RssFile=4836 kB VmData=119556 kB | drbg.memory: no symbol in this binary
+  fips140.Enabled()=false Version()="latest" GODEBUG=""
+[after rand.Read 32 B] VmHWM=6044 kB VmRSS=6044 kB RssAnon=1080 kB RssFile=4964 kB VmData=119560 kB | drbg.memory: no symbol in this binary
+  handshake ok version=TLS 1.3 suite=TLS_AES_128_GCM_SHA256 curve=X25519MLKEM768 | server: <nil>
+[after TLS handshake] VmHWM=7940 kB VmRSS=7940 kB RssAnon=1636 kB RssFile=6304 kB VmData=119816 kB | drbg.memory: no symbol in this binary
