@@ -108,3 +108,8 @@ was still not run, so its answer stays unknown.
   upload (only the URL was built); `writer()` `retry` after a failed part; `stream()` of a large object; `acl`,
   `contentDisposition` and `sessionToken`; SeaweedFS with no credentials ("Allow All" mode).
 - Valkey; Redis with a password or TLS; `idleTimeout`; auto-pipelining; timing of reconnects (no timing was measured).
+
+**T-200 re-run, 2026-12-04** (`t200-rerun/`, same images; the lists above are kept as they were): an upload with the
+presigned `POST` URL now ran (SeaweedFS answered `405` `MethodNotAllowed`, nothing stored), as did a subscriber that
+re-subscribes in `onconnect` across a Redis restart, and `stat()` followed by `slice(size - 4)`. Results in
+`t200-rerun/README.md`.

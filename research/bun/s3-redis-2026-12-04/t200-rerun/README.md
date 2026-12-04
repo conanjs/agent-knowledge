@@ -85,3 +85,4 @@ signature first.
 | `out/b3-post-presign.txt` | B3 |
 | `out/weed-server.txt` | The SeaweedFS log of the full run (the `slice(-4)` range error at line 168) |
 | `out/run-all.console.txt` | Console of `bash run.sh` (empty: no error) |
+| `out/review-urls.txt` | Review step: `validate-knowledge.mjs --urls` run on a temporary copy holding only the two changed docs (the full-repo `pnpm run validate-docs-urls` did not finish within 600 s and was stopped). 14 of 15 URLs answered; the one `warn` is the example host `d2-minio`, which never existed. The 3 `TI-7` failures come from the copy having no `index.md` files |
