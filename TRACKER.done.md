@@ -4,6 +4,13 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-206 Follow-ups the T-203 and T-205 agents noticed outside their briefs
+- status: done
+- next: Running 2026-12-04 (V: run all): parts 1, 4, 5 on kb/t206-node; parts 2, 3, 6 on kb/t206-rust, then the :243 build timing once nothing else runs; integration kb/t206-plan
+- from: 2026-12-04
+- updated: 2026-12-04
+- closed: 2026-12-04 · Done 2026-12-04 on kb/t206-plan: enforce mode publishes on node:permission-model channels (corrected); openapi.md empty-document row; exit 139 = PID 1 ignores SIGABRT, glibc abort hlt, SIGSEGV (134 under --init); rss in bytes incl. ~45 MiB uncharged binary pages; zero-sized Box::pin exception; boxed async callback run; const deep dive :79 :124 settled, :243 timed (heavy table 10.7 s vs 0.4 s); async-traits and const-evaluation deep dives verified
+
 ### T-205 Finish the T-202 consistency leftovers in the PR #61 docs
 - status: done
 - next: Running 2026-12-04 on kb/t203-t205: ado-net heading and :167, node-diagnostics Step 6/Takeaway with a heap-limit lab, [^lab-pg-kill] line numbers, :133 labels, applying-migrations :213, child_process channel lab for deep dive :159

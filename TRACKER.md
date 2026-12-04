@@ -28,8 +28,7 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
 
-### T-206 Follow-ups the T-203 and T-205 agents noticed outside their briefs
+### T-207 Small leftovers from T-206
 - status: open
-- next: Running 2026-12-04 (V: run all): parts 1, 4, 5 on kb/t206-node; parts 2, 3, 6 on kb/t206-rust, then the :243 build timing once nothing else runs; integration kb/t206-plan
+- next: (1) const-evaluation-deep-dive.md:243 still has an unmarked '(analysis, ours)' clause: a table baked into the file grows the binary even if the code path is cold (check against the T-203 result that an unused table is not linked); (2) Node 24.22.1 permissions docs omit the node:permission-model:openssl-store channel (doc note only); (3) the full pnpm run validate-docs-urls now takes over 10 minutes
 - from: 2026-12-04
-- updated: 2026-12-04
