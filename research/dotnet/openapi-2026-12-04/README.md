@@ -54,3 +54,7 @@ under one minute.
 | Document, operation and schema transformers; transformer order | `Microsoft.AspNetCore.OpenApi` 10.0.12 |
 | Validation attributes and nullable annotations in the schema (`minimum`, `maxLength`, `type: ["null","string"]`) | `Microsoft.AspNetCore.OpenApi` 10.0.12 |
 | OpenAPI 3.2 default on .NET 11 | the `mcr.microsoft.com/dotnet/sdk:11.0` container image and the 11.0 package |
+
+Run later: the T-200 re-run in `t200-dl/` (2026-12-04, with the three packages downloaded from nuget.org on V's approval)
+covers the `openapi` version field, the JSON for the `IResult` handler and its typed contrasts, the Production 404 of the
+template's `MapOpenApi`, and `OpenApiGenerateDocumentsOnBuild` unset, `true` and `false`; see `t200-dl/README.md`.
