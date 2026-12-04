@@ -23,18 +23,18 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - updated: 2026-12-04
 - note: V, 2026-12-04: done as far as we can go; the rest waits on upstream (both PRs open, unmerged; do not build unmerged PR code). Docs already state current behaviour and the workaround (SQL script or bundle)
 
-### T-200 PR #61 review: lab re-runs to settle the claims the review left unverified
-- status: open
-- next: Done 2026-12-04: the 11 local labs (L1-L10, L12) settled T-200 items 1-7, 11, 12 and most of 10, plus about 40 more claims; results and corrections in research/_audit/t200-plan-2026-12-04/README.md 'Results'. Left: #8 and #9 need the L5-dl downloads (Deno debian/distroless 2.9.8 and alpine 2.8.1/2.8.3 images, about 221 MiB compressed, plus denort): ask V; #10's 'why exit 0' needs a read of the Deno 2.9.8 source. Optional with V's OK: L8-dl (OpenAPI packages, about 6.2 MB), L11 (22 MB of Go modules)
-- from: 2026-12-04
-- updated: 2026-12-04
-
-### T-201 Settle the 38 source-only claims PR #61 left unverified (T-200 plan B list)
-- status: open
-- next: Work through research/_audit/t200-plan-2026-12-04/README.md section 4: open each named doc or source file, cite it, turn the marker into a check mark or a correction; no lab runs needed; review-knowledge-doc before each docs commit
-- from: 2026-12-04
-
 ### T-202 Mark the '(analysis, ours)' lines without a warning marker in the PR #61 docs
 - status: open
 - next: 78 lines in the 168 PR #61 files say '(analysis, ours)' with no warning marker (T-200 plan section 7 flag 2); some are runnable behaviour claims (require-esm-and-cjs-interop.md:64, node-diagnostics-channel-and-reports-deep-dive.md:133, ado-net-deep-dive.md:64): add the marker or settle them, consistently
+- from: 2026-12-04
+
+### T-203 Run the 17 runnable '(analysis, ours)' claims T-202 marked (R list)
+- status: open
+- next: The 15 rows of 'R list' in research/_audit/t202-markers-2026-12-04/README.md: .NET localization (4 rows, one needs an Alpine runtime-deps image), openapi-deep-dive:100 (ApiExplorer timing), node-permission :129 and :139, require-esm :71 (older Node image: ask V), Rust async (4 rows) and const (2 rows) with rustc 1.100.1. node-diagnostics :133 is being settled in the T-202 follow-up. One lab per topic, review-knowledge-doc before each docs commit
+- from: 2026-12-04
+- updated: 2026-12-04
+
+### T-204 Settle the 3 T-200 D-list claims that need outside resources
+- status: open
+- next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04

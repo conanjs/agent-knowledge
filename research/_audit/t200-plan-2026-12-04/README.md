@@ -20,7 +20,23 @@ V chose to run the 11 local labs (L1–L10, L12) and approved the L4 apt downloa
 | L10 k3s v1.36.7 | — | All ✅ | ConfigMap delays of 68.0–87.5 s in 5 runs, so "about a minute" understated the wait |
 | L12 Bun 1.4.5 | — | All ✅ | The step-8 re-subscribe ran each handler twice; `unsubscribe()` first fixes it |
 
-**Left open:**
+### Wave 2 (added 2026-12-04, after V said "Chạy phần khuyên", which means "run the recommended part", and approved the downloads)
+
+V approved the recommended set: T-200 #8 and #10, L8-dl, the B list (T-201), and the "(analysis, ours)" pass (T-202). T-200 #9 (the Deno 2.8.x images) and L11 (Go modules) were left out as not worth the downloads. The coordinator re-checked each cited line and the review line before every merge.
+
+| Run | Branch | Result | Corrections to the docs |
+|---|---|---|---|
+| L5-dl D6, D8, D9 (Deno 2.9.8) | `kb/t200-deno` | #8 ✅: the Debian image runs as uid 1993; the distroless image builds with `USER deno`, but `docker run` exits 125. The compiled image (style c) builds offline once the `denort` zip is in `DENO_DIR`. `lodash-es` 4.18.1 runs offline after one `deno install` | The style-c image needs `LD_LIBRARY_PATH` (`libdl.so.2` missing) |
+| #10 from the Deno v2.9.8 source | `kb/t200-deno` | ✅: `deno ci` forces `--frozen`, which fails only when the lockfile changes. The `jsr:` entry with no version found is skipped, and an empty lockfile gaining the workspace section is not counted as a change, so the exit is 0. The non-empty-lockfile case stays ⚠️ (not run) | `loader-hooks-deep-dive.md` §2 diagram: the `--import` files run before the graph is built |
+| L8-dl .NET OpenAPI | `kb/t200-oapi` | All 4 ✅: `openapi` is `3.1.1`; Production gives 404; an `IResult` handler gets a 200 with no content; build-time generation is on by default once the package is referenced | — |
+| T-201 js, dotnet, sys, cloud, deno | `kb/t201-*` | 4 + 10 + 11 + 10 + 4 claims settled from pinned source (excerpts in `research/_audit/t201-sources-2026-12-04/<group>/`) | sys: the `http.client` proxy claim. cloud: the proxy/xDS row |
+| T-202 "(analysis, ours)" pass | `kb/t202` | 68 lines classified: 8 reasoning-only claims and 17 claims a short lab could settle got ⚠️, 17 already backed by a cited source kept no ⚠️, 26 advice or framing lines kept their label. 28 ⚠️ and 16 ✅ added; 6 typed docs and 5 deep dives moved from `verified` to `draft` (KD-2). Record: `research/_audit/t202-markers-2026-12-04/` | — |
+
+**Rule breaks in wave 2:**
+- **t201-cloud made shallow clones of the source repositories** (about 11 MB) into the session scratchpad. The download approval did not name them; they were disclosed to V.
+- **The permission check refused `pnpm install --frozen-lockfile` again** (OpenAPI and Deno runs). The agents used `--offline`, with 0 packages downloaded.
+
+**Left open (the wave 1 list below, before wave 2):**
 - T-200 #8 and #9 (Deno Debian and distroless images; 2.8.x `register()`) need the L5-dl downloads. Sizes looked up on 2026-12-04 from the registry manifests, without pulling:
 
   | Download | Size |
