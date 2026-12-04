@@ -1,0 +1,33 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-04T06:32:48Z | docker run --rm --name t200-l7-app-e1-cqrs-rethrow-control --network none -v <this folder>:/rerun -w /rerun node:24.22.1-bookworm-slim sh -c 'node dist/e1-cqrs-rethrow.js control'
+# probe e1-cqrs-rethrow | node v24.22.1 | @nestjs/cqrs 12.1.3 | @nestjs/core 12.6.3 | rxjs 7.8.2
+# mode control | rethrowUnhandled not set | handler sync | process listeners installed
+
+## case: 1. commandBus.execute(FailPaymentCommand p-1): the aggregate commits PaymentFailedEvent
+[1] command handler p-1: before commit()
+[2] FailingHandler call #1 for p-1 (sync throw)
+[3] UnhandledExceptionBus: handler failed for p-1 (cause PaymentFailedEvent)
+[logger.error] "FailingHandler" has thrown an unhandled exception. EventBus
+[4] HealthyHandler call #1 for p-1
+[5] command handler p-1: commit() returned
+[6] execute() resolved with {"paymentId":"p-1","status":"failed-recorded"}
+[7] after 200 ms: process alive; FailingHandler calls 1, HealthyHandler calls 1
+
+## case: 2. a second command p-2, same event type: which handlers still receive it?
+[8] command handler p-2: before commit()
+[9] FailingHandler call #2 for p-2 (sync throw)
+[10] UnhandledExceptionBus: handler failed for p-2 (cause PaymentFailedEvent)
+[logger.error] "FailingHandler" has thrown an unhandled exception. EventBus
+[11] HealthyHandler call #2 for p-2
+[12] command handler p-2: commit() returned
+[13] execute() resolved with {"paymentId":"p-2","status":"failed-recorded"}
+[14] after 200 ms: FailingHandler calls 2, HealthyHandler calls 2
+
+## case: 3. eventBus.publish(PaymentFailedEvent p-3) directly
+[15] FailingHandler call #3 for p-3 (sync throw)
+[16] UnhandledExceptionBus: handler failed for p-3 (cause PaymentFailedEvent)
+[logger.error] "FailingHandler" has thrown an unhandled exception. EventBus
+[17] HealthyHandler call #3 for p-3
+[18] publish() returned without throwing
+[19] after 200 ms: FailingHandler calls 3, HealthyHandler calls 3
+[20] app.close() done; end of main()
+exit=0
