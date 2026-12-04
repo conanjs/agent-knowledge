@@ -34,7 +34,7 @@ End state: one script prints the channel events of an outgoing `http.get`, a `fe
      dc.subscribe(n, (msg) => console.log(n, Object.keys(msg)));
    }
    ```
-   Keep the `undici:*` names: `fetch` publishes only those, never `http.client.*` ✅[^lab] ✅[^undici].
+   Keep the `undici:*` names: for one loopback `fetch` on 24.22.1, `fetch` published undici's `undici:*` channels plus `net.client.socket`, never `http.client.*` ✅[^lab] ✅[^undici]. Corrected on 2026-12-04: this sentence said "`fetch` publishes only those"; the lab's d01 log also shows `net.client.socket` for the `fetch`.
 2. **Wrap your own async function in a `TracingChannel`**, created once at module top level, named `tracing:<module>.<function>:<event>` by passing `'<module>.<function>'` ✅[^dc24]:
    ```js
    const tc = dc.tracingChannel('mylib.fetchUser');
@@ -47,7 +47,7 @@ End state: one script prints the channel events of an outgoing `http.get`, a `fe
 4. **Carry a request ID** with `AsyncLocalStorage`: `tc.start.bindStore(als, (ctx) => ({ requestId: ctx.id }))`; `tracePromise` runs the function through `runStores` on `start`, so `als.getStore()` holds the value inside the function, before and after its `await` ✅[^dc24] ✅[^lab].
 5. **Turn on crash reports** at start-up: `node --report-uncaught-exception --report-on-fatalerror --report-directory=/var/reports --report-exclude-env --report-exclude-network app.js`. The two exclude flags keep environment variables and network interfaces out of the file ✅[^report24] ✅[^lab].
 6. **In a container, set the heap limit below the memory limit**, for example `--max-old-space-size=64` under `docker run --memory=128m --memory-swap=128m` ✅[^lab]. Without it, Node.js 24.22.1 picked a 259 MiB heap limit in a 128 MiB container and was killed by the kernel first ✅[^lab].
-7. **Optional, Linux and macOS only:** `--report-on-signal` writes a report on `SIGUSR2` from a running process; Windows does not support it ✅[^report24] ✅[^lab].
+7. **Optional, Linux and macOS only:** `--report-on-signal` writes a report on `SIGUSR2` from a running process; Windows does not support it ✅[^report24] ✅[^lab]. The lab ran this step on Linux only; the Windows limit comes from the docs, and macOS was not run.
 
 ## Verify
 | Check | Command or action | Expected result (24.22.1 lab) |

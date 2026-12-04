@@ -38,7 +38,7 @@ ranked-sources: true
 
 | Actor | Role |
 |---|---|
-| CommonJS loader (`require`) | Synchronous. Since require(esm), it hands ESM files to the ESM loader and waits synchronously ✅[^mod24] |
+| CommonJS loader (`require`) | Synchronous. Since require(esm), it hands ESM files to the ESM loader and waits synchronously ✅[^mod24]; the lab's stack shows the hand-off as `loadESMFromCJS` → `ModuleLoader.importSyncForRequire` ✅[^lab] |
 | ESM loader (`import`, `import()`) | Asynchronous. Builds a namespace wrapper for CommonJS modules and detects named exports by static analysis ✅[^esm24] |
 | Package `"exports"` conditions | Choose the file per caller: `"import"`, `"require"`, `"module-sync"`, `"default"` and others ✅[^pkg24] |
 | Switches | `--no-require-module` turns require(esm) off; `process.features.require_module` reports it; `--trace-require-module` prints its uses ✅[^mod24] ✅[^cli24] ✅[^proc24] |
@@ -145,7 +145,7 @@ Analysis, ours, from the cases above: on Node.js 20.19+, 22.12+ and 24, `const l
 - **"require(esm) returns the default export."** It returns the namespace; use `.default`, or have the module export `'module.exports'` ✅[^mod24] ✅[^lab].
 - **"Checking `__esModule` is a safe way to detect ESM."** The docs mark the property experimental and meant for transpiler output; a module can also export its own `__esModule` ✅[^mod24] ✅[^lab].
 - **"Once a module was `import()`ed, `require()` of it works."** Not with top-level `await` in its graph ✅[^lab].
-- **"Shipping both CJS and ESM files is the safe choice."** It is what causes two copies; an ESM-only package without top-level `await` reached both callers as one module ✅[^lab] ✅[^pkgex]. The cost (analysis, ours): consumers on Node.js older than 20.19 or 22.12, or running with `--no-require-module`, cannot `require()` it.
+- **"Shipping both CJS and ESM files is the safe choice."** It is what causes two copies; an ESM-only package without top-level `await` reached both callers as one module ✅[^lab] ✅[^pkgex]. The cost (analysis, ours): consumers on Node.js older than 20.19 or 22.12, or running with `--no-require-module`, cannot `require()` it; on 20.17–20.18 and 22.0–22.11 they can only with `--experimental-require-module` ✅[^mod24] (corrected on 2026-12-04: the flag-gated releases were not mentioned).
 - **"`--trace-require-module` output means the feature is still experimental."** The warning text says "experimental" on 24.22.1 although the docs list it as stable since 24.15.0 ✅[^lab] ✅[^mod24].
 - Results come from one run per case on 24.22.1; versions 20, 22, 25 and 26 were not run ✅[^lab].
 
@@ -156,7 +156,7 @@ Analysis, ours, from the cases above: on Node.js 20.19+, 22.12+ and 24, `const l
 - [Node.js packages docs, "Conditional exports" (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/packages.md#conditional-exports) — Node.js project, 2026. Rank 1. Backs: §2, §5: conditions including `"module-sync"`. [^pkg24]
 - [Node.js command-line API (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/cli.md) — Node.js project, 2026. Rank 1. Backs: §2: `--no-require-module` rename, `--experimental-print-required-tla` change, `--trace-require-module`. [^cli24]
 - [Node.js process docs, `process.features.require_module` (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/process.md#processfeaturesrequire_module) — Node.js project, 2026. Rank 1. Backs: §2. [^proc24]
-- [Node.js package shipping patterns, "Dual CommonJS/ES module packages" (commit 01d632c)](https://github.com/nodejs/package-examples/blob/01d632c10d89067a44c4c22b264b2c5a4effce5a/guide/07-dual-packages/README.md) — Node.js package maintenance, pathfinders and loaders teams, 2026. Rank 1. Backs: §4, §6: dual package hazard, the note that the old advice is outdated since `require(esm)`. [^pkgex]
+- [Node.js package configuration guide, "Dual packages" (commit 01d632c)](https://github.com/nodejs/package-examples/blob/01d632c10d89067a44c4c22b264b2c5a4effce5a/guide/07-dual-packages/README.md) — Node.js package maintenance, pathfinders and loaders teams, 2026 (commit of 2026-04-06; title corrected on 2026-12-04: was "Node.js package shipping patterns, 'Dual CommonJS/ES module packages'", but the guide's `SUMMARY.md` names the guide "Node.js package configuration guide" and this chapter "Dual packages"; the page itself says it is the old `packages.md` text kept temporarily, not to be followed for new packages). Rank 1. Backs: §4, §6: dual package hazard, the note that the old advice is outdated since `require(esm)`. [^pkgex]
 - Lab: `research/js-runtime/require-esm-2026-12-04/` (`run-lab.mjs`, `fixtures/`, `README.md`, raw outputs in `out/win-24.22.1/results.txt` and `out/linux-24.22.1/results.txt`), 2026-12-04: Node.js 24.22.1 natively on Windows 11 Pro x64 and in `node:24.22.1-bookworm-slim` (linux amd64, `--network none`), 15 cases, one run each, identical results on both. Rank 1. Primary measurement. Backs: every ✅[^lab]. [^lab]
 
 ## Related
