@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-97 Decide on the scope additions the 2026-12-01 doc review did not apply
+- status: done
+- next: Read the 'Not applied' lists in research/_audit/copilot-docs-review-2026-12-01/fixes/*.md (e.g. PostgreSQL 18 WITHOUT OVERLAPS, NOT NULL NOT VALID, failover slots and incremental backup, pg_upgrade statistics step, transaction_timeout not covering prepared transactions, virtual-thread pinning flags); ask V which to add, then add them with sources or a lab run and run the review-knowledge-doc skill
+- from: 2026-12-01
+- closed: 2026-12-04 · Added 2026-12-04 with labs (research/postgresql/review-additions-2026-12-04/, research/java/vthread-pinning-2026-12-04/): PG18 WITHOUT OVERLAPS (specialist-sql), NOT NULL NOT VALID and SET NOT NULL scan skip, pg_upgrade 17->18 statistics (operations-and-migrations), transaction_timeout vs PREPARE TRANSACTION (transactions deep dive), missing replica identity (replication-and-recovery), virtual-thread pinning detection JDK 21 vs 25 (synchronization-and-virtual-threads). Left out per V's 2026-12-04 choice (note only): failover slots and incremental backup, PG19 full-text/pg_trgm, pg_stat_statements plan counts, EXPLAIN IO, HOT/fillfactor, remote 2PC isolation, CIC on partitioned tables, PG19 sequence publication, key-registry design, JB-9 key id
+
 ### T-140 Bun KB: S3 and Redis clients against real servers doc
 - status: done
 - priority: high

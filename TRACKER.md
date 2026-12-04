@@ -21,11 +21,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - updated: 2026-12-04
 - note: 2026-12-04: 3 of 5 branches done
 
-### T-97 Decide on the scope additions the 2026-12-01 doc review did not apply
-- status: open
-- next: Read the 'Not applied' lists in research/_audit/copilot-docs-review-2026-12-01/fixes/*.md (e.g. PostgreSQL 18 WITHOUT OVERLAPS, NOT NULL NOT VALID, failover slots and incremental backup, pg_upgrade statistics step, transaction_timeout not covering prepared transactions, virtual-thread pinning flags); ask V which to add, then add them with sources or a lab run and run the review-knowledge-doc skill
-- from: 2026-12-01
-
 ### T-184 EF Core on PostgreSQL: recheck the concurrent Migrate() race after an upstream fix
 - status: waiting
 - priority: low
@@ -33,3 +28,8 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - waiting-on: npgsql/efcore.pg#4163, dotnet/efcore#39868 or Npgsql EF 11.0.1
 - from: 2026-12-03
 - updated: 2026-12-04
+
+### T-198 ORM problem classes: cite the measured SET NOT NULL lock
+- status: open
+- next: knowledge/performance/code-review/problem-classes-orm-and-migrations.md:123 says the manual does not state which lock SET NOT NULL takes when it validates a NOT VALID not-null constraint; cite research/postgresql/review-additions-2026-12-04/out/f8-pg18.txt lines 99 and 105 (AccessExclusiveLock with a full scan, PG 18.7)
+- from: 2026-12-04
