@@ -1,0 +1,198 @@
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26)
+File: src/permission/permission.cc
+URL: https://github.com/nodejs/node/blob/v24.22.1/src/permission/permission.cc
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/src/permission/permission.cc (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: the channel name per scope (35-56); has() calls is_granted (97-118); is_scope_granted publishes { permission, resource, drop } on the scope's channel whenever the check fails and the channel has subscribers, with no test of warning_only_ (248-279)
+Lines quoted: 35-56, 97-118, 248-279
+
+    35 | constexpr std::string_view GetDiagnosticsChannelName(PermissionScope scope) {
+    36 |   switch (scope) {
+    37 |     case PermissionScope::kFileSystem:
+    38 |     case PermissionScope::kFileSystemRead:
+    39 |     case PermissionScope::kFileSystemWrite:
+    40 |       return "node:permission-model:fs";
+    41 |     case PermissionScope::kChildProcess:
+    42 |       return "node:permission-model:child";
+    43 |     case PermissionScope::kWorkerThreads:
+    44 |       return "node:permission-model:worker";
+    45 |     case PermissionScope::kInspector:
+    46 |       return "node:permission-model:inspector";
+    47 |     case PermissionScope::kWASI:
+    48 |       return "node:permission-model:wasi";
+    49 |     case PermissionScope::kAddon:
+    50 |       return "node:permission-model:addon";
+    51 |     case PermissionScope::kOpenSSLStore:
+    52 |       return "node:permission-model:openssl-store";
+    53 |     default:
+    54 |       return {};
+    55 |   }
+    56 | }
+
+    97 | static void Has(const FunctionCallbackInfo<Value>& args) {
+    98 |   Environment* env = Environment::GetCurrent(args);
+    99 |   CHECK(args[0]->IsString());
+   100 | 
+   101 |   const std::string deny_scope = Utf8Value(env->isolate(), args[0]).ToString();
+   102 |   PermissionScope scope = Permission::StringToPermission(deny_scope);
+   103 |   if (scope == PermissionScope::kPermissionsRoot) {
+   104 |     return args.GetReturnValue().Set(false);
+   105 |   }
+   106 | 
+   107 |   if (args.Length() > 1 && !args[1]->IsUndefined()) {
+   108 |     Utf8Value utf8_arg(env->isolate(), args[1]);
+   109 |     if (utf8_arg.length() == 0) {
+   110 |       args.GetReturnValue().Set(false);
+   111 |       return;
+   112 |     }
+   113 |     return args.GetReturnValue().Set(
+   114 |         env->permission()->is_granted(env, scope, utf8_arg.ToStringView()));
+   115 |   }
+   116 | 
+   117 |   return args.GetReturnValue().Set(env->permission()->is_granted(env, scope));
+   118 | }
+
+   248 | bool Permission::is_scope_granted(Environment* env,
+   249 |                                   const PermissionScope permission,
+   250 |                                   const std::string_view& res) const {
+   251 |   CHECK(permission != PermissionScope::kPermissionsRoot &&
+   252 |         permission != PermissionScope::kPermissionsCount);
+   253 |   auto perm_node = nodes_.find(permission);
+   254 |   bool result = false;
+   255 |   if (perm_node != nodes_.end()) {
+   256 |     result = perm_node->second->is_granted(env, permission, res);
+   257 |   }
+   258 | 
+   259 |   if (!result && !publishing_) {
+   260 |     auto ch = GetOrCreateChannel(env, permission);
+   261 |     if (ch && ch->HasSubscribers()) {
+   262 |       publishing_ = true;
+   263 |       v8::Isolate* isolate = env->isolate();
+   264 |       v8::HandleScope handle_scope(isolate);
+   265 |       v8::Local<v8::Context> context = env->context();
+   266 |       v8::MaybeLocal<v8::Value> values[] = {
+   267 |           PermissionToString(env, permission),
+   268 |           ToV8Value(context, res),
+   269 |           Undefined(isolate),
+   270 |       };
+   271 |       ch->Publish(
+   272 |           env,
+   273 |           GetPermissionDiagnosicsTemplate(env)->NewInstance(context, values));
+   274 |       publishing_ = false;
+   275 |     }
+   276 |   }
+   277 | 
+   278 |   return result;
+   279 | }
+
+====================================================================================================
+
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26)
+File: src/permission/permission.h
+URL: https://github.com/nodejs/node/blob/v24.22.1/src/permission/permission.h
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/src/permission/permission.h (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: the guard macros call is_granted first, and throw ERR_ACCESS_DENIED only when warning_only() is false (32-61); is_granted returns true at once when the model is off, else calls is_scope_granted (100-107)
+Lines quoted: 32-61, 100-111
+
+    32 | #define THROW_IF_INSUFFICIENT_PERMISSIONS(env, perm, resource, ...)            \
+    33 |   do {                                                                         \
+    34 |     node::Environment* env__ = (env);                                          \
+    35 |     const node::permission::PermissionScope perm__ = (perm);                   \
+    36 |     const auto resource__ = (resource);                                        \
+    37 |     if (!env__->permission()->is_granted(env__, perm__, resource__))           \
+    38 |         [[unlikely]] {                                                         \
+    39 |       if (!env__->permission()->warning_only()) {                              \
+    40 |         node::permission::Permission::ThrowAccessDenied(                       \
+    41 |             env__, perm__, resource__);                                        \
+    42 |         return __VA_ARGS__;                                                    \
+    43 |       }                                                                        \
+    44 |     }                                                                          \
+    45 |   } while (0)
+    46 | 
+    47 | #define ASYNC_THROW_IF_INSUFFICIENT_PERMISSIONS(                               \
+    48 |     env, wrap, perm, resource, ...)                                            \
+    49 |   do {                                                                         \
+    50 |     node::Environment* env__ = (env);                                          \
+    51 |     const node::permission::PermissionScope perm__ = (perm);                   \
+    52 |     const auto resource__ = (resource);                                        \
+    53 |     if (!env__->permission()->is_granted(env__, perm__, resource__))           \
+    54 |         [[unlikely]] {                                                         \
+    55 |       if (!env__->permission()->warning_only()) {                              \
+    56 |         node::permission::Permission::AsyncThrowAccessDenied(                  \
+    57 |             env__, (wrap), perm__, resource__);                                \
+    58 |         return __VA_ARGS__;                                                    \
+    59 |       }                                                                        \
+    60 |     }                                                                          \
+    61 |   } while (0)
+
+   100 |   FORCE_INLINE bool is_granted(Environment* env,
+   101 |                                const PermissionScope permission,
+   102 |                                const std::string_view& res = "") const {
+   103 |     if (!enabled_) [[likely]] {
+   104 |       return true;
+   105 |     }
+   106 |     return is_scope_granted(env, permission, res);
+   107 |   }
+   108 | 
+   109 |   FORCE_INLINE bool enabled() const { return enabled_; }
+   110 | 
+   111 |   FORCE_INLINE bool warning_only() const { return warning_only_; }
+
+====================================================================================================
+
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26)
+File: doc/api/permissions.md
+URL: https://github.com/nodejs/node/blob/v24.22.1/doc/api/permissions.md
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/doc/api/permissions.md (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: the docs describe the channel messages for audit mode only (51-60, 143-172) and say --permission takes precedence over --permission-audit (187-188); they say nothing about enforce mode publishing
+Lines quoted: 51-60, 143-172, 187-188
+
+    51 | The Permission Model has two operational modes:
+    52 | 
+    53 | * **Enforce mode** (default when using [`--permission`][]): Access is denied and
+    54 |   an `ERR_ACCESS_DENIED` error is thrown for any operation the process has not
+    55 |   been granted permission to perform.
+    56 | * **Audit mode** (when using [`--permission-audit`][]): Permission checks are
+    57 |   performed and violations are published through the diagnostics channel, but
+    58 |   access is **not** denied. Execution continues normally. This mode is useful
+    59 |   for discovering what permissions your application requires before deploying
+    60 |   with enforce mode.
+
+   143 | #### Audit Mode
+   144 | 
+   145 | The [`--permission-audit`][] flag enables audit mode for the Permission Model.
+   146 | In audit mode, permission checks are performed but access is **not** denied —
+   147 | no `ERR_ACCESS_DENIED` error is thrown. Instead, each permission violation is
+   148 | published through the `node:diagnostics_channel` module, allowing the
+   149 | application to observe and log which operations would be denied under enforce
+   150 | mode. Execution continues normally.
+   151 | 
+   152 | Audit mode is useful for discovering what permissions your application
+   153 | requires before deploying with [`--permission`][]. It can also be combined
+   154 | with the [`--allow-fs-read`][], [`--allow-fs-write`][],
+   155 | [`--allow-child-process`][], [`--allow-worker`][], [`--allow-addons`][], and
+   156 | [`--allow-wasi`][] flags to audit a subset of permissions while granting
+   157 | others.
+   158 | 
+   159 | When a permission check fails in audit mode, a message is published to the
+   160 | diagnostics channel corresponding to the denied scope. The channel names are:
+   161 | 
+   162 | * `node:permission-model:fs` — File System (read and write)
+   163 | * `node:permission-model:child` — Child Process
+   164 | * `node:permission-model:worker` — Worker Threads
+   165 | * `node:permission-model:inspector` — Inspector
+   166 | * `node:permission-model:wasi` — WASI
+   167 | * `node:permission-model:addon` — Native Addons
+   168 | 
+   169 | Each message is an object with the following properties:
+   170 | 
+   171 | * `permission` {string} The name of the denied permission scope.
+   172 | * `resource` {string} The resource that access was denied to (e.g. a file path).
+
+   187 | If both [`--permission`][] and [`--permission-audit`][] are specified,
+   188 | `--permission` takes precedence and the Permission Model runs in enforce mode.

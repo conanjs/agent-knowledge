@@ -1,0 +1,436 @@
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26)
+File: src/node_errors.cc
+URL: https://github.com/nodejs/node/blob/v24.22.1/src/node_errors.cc
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/src/node_errors.cc (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: OOMErrorHandler prints FATAL ERROR, writes the report when --report-on-fatalerror is set, then ABORT_WITH_DETAILS (617-651); the default abort handler prints the native and JavaScript backtraces, then ABORT_NO_BACKTRACE (405-410)
+Lines quoted: 405-410, 617-651
+
+   405 | void DefaultAbortHandler(const char* /*location*/, const char* /*message*/) {
+   406 |   DumpNativeBacktrace(stderr);
+   407 |   DumpJavaScriptBacktrace(stderr);
+   408 |   fflush(stderr);
+   409 |   ABORT_NO_BACKTRACE();
+   410 | }
+
+   617 | void OOMErrorHandler(const char* location, const v8::OOMDetails& details) {
+   618 |   // We should never recover from this handler so once it's true it's always
+   619 |   // true.
+   620 |   is_in_oom.store(true);
+   621 |   const char* message =
+   622 |       details.is_heap_oom ? "Allocation failed - JavaScript heap out of memory"
+   623 |                           : "Allocation failed - process out of memory";
+   624 |   if (location) {
+   625 |     FPrintF(stderr, "FATAL ERROR: %s %s\n", location, message);
+   626 |   } else {
+   627 |     FPrintF(stderr, "FATAL ERROR: %s\n", message);
+   628 |   }
+   629 |   if (details.detail != nullptr) {
+   630 |     FPrintF(stderr, "Reason: %s\n", details.detail);
+   631 |   }
+   632 | 
+   633 |   Isolate* isolate = Isolate::TryGetCurrent();
+   634 |   bool report_on_fatalerror;
+   635 |   {
+   636 |     Mutex::ScopedLock lock(node::per_process::cli_options_mutex);
+   637 |     report_on_fatalerror = per_process::cli_options->report_on_fatalerror;
+   638 |   }
+   639 | 
+   640 |   if (report_on_fatalerror) {
+   641 |     // Trigger report with the isolate. Environment::GetCurrent may return
+   642 |     // nullptr here:
+   643 |     // - If the OOM is reported by a young generation space allocation,
+   644 |     //   Isolate::GetCurrentContext returns an empty handle.
+   645 |     // - Otherwise, Isolate::GetCurrentContext returns a non-empty handle.
+   646 |     TriggerNodeReport(isolate, message, "OOMError", "", Local<Object>());
+   647 |   }
+   648 | 
+   649 |   fflush(stderr);
+   650 |   ABORT_WITH_DETAILS(location, message);
+   651 | }
+
+====================================================================================================
+
+Repository: https://github.com/nodejs/node
+Ref: tag v24.22.1 (tag object d01285110044365f0ad4fec24482a585646640e2, commit ce7aaf1cee78b8cf0ce17364260535c418d3ed26)
+File: src/util.h
+URL: https://github.com/nodejs/node/blob/v24.22.1/src/util.h
+Fetched: https://raw.githubusercontent.com/nodejs/node/v24.22.1/src/util.h (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: ABORT_NO_BACKTRACE() is abort() outside Windows; ABORT_WITH_DETAILS calls the abort handler, then ABORT_NO_BACKTRACE (132-151)
+Lines quoted: 132-151
+
+   132 | // Windows 8+ does not like abort() in Release mode
+   133 | #ifdef _WIN32
+   134 | #define ABORT_NO_BACKTRACE() _exit(static_cast<int>(node::ExitCode::kAbort))
+   135 | #else
+   136 | #define ABORT_NO_BACKTRACE() abort()
+   137 | #endif
+   138 | 
+   139 | // Caller of this macro must not be marked as [[noreturn]]. Printing of
+   140 | // backtraces may not work correctly in [[noreturn]] functions because
+   141 | // when generating code for them the compiler can choose not to
+   142 | // maintain the frame pointers or link registers that are necessary for
+   143 | // correct backtracing.
+   144 | // `ABORT` and `ABORT_WITH_DETAILS` must be a macro and not a [[noreturn]]
+   145 | // function to make sure the backtrace is correct.
+   146 | #define ABORT() ABORT_WITH_DETAILS(__FILE__ ":" STRINGIFY(__LINE__), nullptr)
+   147 | #define ABORT_WITH_DETAILS(location, message)                                  \
+   148 |   do {                                                                         \
+   149 |     node::GetAbortHandler()(location, message);                                \
+   150 |     ABORT_NO_BACKTRACE();                                                      \
+   151 |   } while (0)
+
+====================================================================================================
+
+Repository: https://sourceware.org/git/glibc.git (read from the GitHub mirror bminor/glibc)
+Ref: tag glibc-2.36 (tag object 340c063213cc1a112ce3009550fbcf66f8184fe4, commit c804cd1c00adde061ca51711f63068c103e94eef); the image has Debian's libc6 2.36-9+deb12u14, whose patches were not read
+File: stdlib/abort.c
+URL: https://github.com/bminor/glibc/blob/glibc-2.36/stdlib/abort.c
+Fetched: https://raw.githubusercontent.com/bminor/glibc/glibc-2.36/stdlib/abort.c (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: abort(): raise(SIGABRT) (79), then again with the default action restored (86-101), then ABORT_INSTRUCTION (104-108), then _exit(127) (111-115)
+Lines quoted: 46-122
+
+    46 | /* Cause an abnormal program termination with core-dump.  */
+    47 | void
+    48 | abort (void)
+    49 | {
+    50 |   struct sigaction act;
+    51 | 
+    52 |   /* First acquire the lock.  */
+    53 |   __libc_lock_lock_recursive (lock);
+    54 | 
+    55 |   /* Now it's for sure we are alone.  But recursive calls are possible.  */
+    56 | 
+    57 |   /* Unblock SIGABRT.  */
+    58 |   if (stage == 0)
+    59 |     {
+    60 |       ++stage;
+    61 |       internal_sigset_t sigs;
+    62 |       internal_sigemptyset (&sigs);
+    63 |       internal_sigaddset (&sigs, SIGABRT);
+    64 |       internal_sigprocmask (SIG_UNBLOCK, &sigs, NULL);
+    65 |     }
+    66 | 
+    67 |   /* Send signal which possibly calls a user handler.  */
+    68 |   if (stage == 1)
+    69 |     {
+    70 |       /* This stage is special: we must allow repeated calls of
+    71 | 	 `abort' when a user defined handler for SIGABRT is installed.
+    72 | 	 This is risky since the `raise' implementation might also
+    73 | 	 fail but I don't see another possibility.  */
+    74 |       int save_stage = stage;
+    75 | 
+    76 |       stage = 0;
+    77 |       __libc_lock_unlock_recursive (lock);
+    78 | 
+    79 |       raise (SIGABRT);
+    80 | 
+    81 |       __libc_lock_lock_recursive (lock);
+    82 |       stage = save_stage + 1;
+    83 |     }
+    84 | 
+    85 |   /* There was a handler installed.  Now remove it.  */
+    86 |   if (stage == 2)
+    87 |     {
+    88 |       ++stage;
+    89 |       memset (&act, '\0', sizeof (struct sigaction));
+    90 |       act.sa_handler = SIG_DFL;
+    91 |       __sigfillset (&act.sa_mask);
+    92 |       act.sa_flags = 0;
+    93 |       __sigaction (SIGABRT, &act, NULL);
+    94 |     }
+    95 | 
+    96 |   /* Try again.  */
+    97 |   if (stage == 3)
+    98 |     {
+    99 |       ++stage;
+   100 |       raise (SIGABRT);
+   101 |     }
+   102 | 
+   103 |   /* Now try to abort using the system specific command.  */
+   104 |   if (stage == 4)
+   105 |     {
+   106 |       ++stage;
+   107 |       ABORT_INSTRUCTION;
+   108 |     }
+   109 | 
+   110 |   /* If we can't signal ourselves and the abort instruction failed, exit.  */
+   111 |   if (stage == 5)
+   112 |     {
+   113 |       ++stage;
+   114 |       _exit (127);
+   115 |     }
+   116 | 
+   117 |   /* If even this fails try to use the provided instruction to crash
+   118 |      or otherwise make sure we never return.  */
+   119 |   while (1)
+   120 |     /* Try for ever and ever.  */
+   121 |     ABORT_INSTRUCTION;
+   122 | }
+
+====================================================================================================
+
+Repository: https://sourceware.org/git/glibc.git (read from the GitHub mirror bminor/glibc)
+Ref: tag glibc-2.36 (tag object 340c063213cc1a112ce3009550fbcf66f8184fe4, commit c804cd1c00adde061ca51711f63068c103e94eef); the image has Debian's libc6 2.36-9+deb12u14, whose patches were not read
+File: sysdeps/x86_64/abort-instr.h
+URL: https://github.com/bminor/glibc/blob/glibc-2.36/sysdeps/x86_64/abort-instr.h
+Fetched: https://raw.githubusercontent.com/bminor/glibc/glibc-2.36/sysdeps/x86_64/abort-instr.h (curl, HTTP 200)
+Date read: 2026-12-04
+Backs: on x86_64 ABORT_INSTRUCTION is hlt
+Lines quoted: 1-2
+
+     1 | /* An instruction which should crash any program is `hlt'.  */
+     2 | #define ABORT_INSTRUCTION asm ("hlt")
+
+====================================================================================================
+
+Repository: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git
+Ref: tag v6.18 (tag object f7b88edb52c8dd01b7e576390d658ae6eef0e134, commit 7d0a66e4bb9081d75c82ec4957c50034cb0ea449); the lab's kernel is 6.18.58.1-microsoft-standard-WSL2, Microsoft's WSL 2 kernel based on 6.18, whose own source was not read
+File: kernel/fork.c
+URL: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/kernel/fork.c?h=v6.18
+Fetched: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/kernel/fork.c?h=v6.18 (curl, HTTP 200; raw.githubusercontent.com answered HTTP 429)
+Date read: 2026-12-04
+Backs: the first process of a PID namespace (its child reaper) gets SIGNAL_UNKILLABLE
+Lines quoted: 2383-2386
+
+  2383 | 			if (is_child_reaper(pid)) {
+  2384 | 				ns_of_pid(pid)->child_reaper = p;
+  2385 | 				p->signal->flags |= SIGNAL_UNKILLABLE;
+  2386 | 			}
+
+====================================================================================================
+
+Repository: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git
+Ref: tag v6.18 (tag object f7b88edb52c8dd01b7e576390d658ae6eef0e134, commit 7d0a66e4bb9081d75c82ec4957c50034cb0ea449); the lab's kernel is 6.18.58.1-microsoft-standard-WSL2, Microsoft's WSL 2 kernel based on 6.18, whose own source was not read
+File: kernel/signal.c
+URL: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/kernel/signal.c?h=v6.18
+Fetched: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/kernel/signal.c?h=v6.18 (curl, HTTP 200; raw.githubusercontent.com answered HTTP 429)
+Date read: 2026-12-04
+Backs: a signal with the default action sent to a SIGNAL_UNKILLABLE task is ignored unless forced and SIGKILL/SIGSTOP (84-104); a forced signal (force_sig) resets the action to default and clears SIGNAL_UNKILLABLE (1282-1327, 1635-1646); get_signal drops other signals for such a task (2950-2961)
+Lines quoted: 84-104, 1282-1327, 1635-1646, 2950-2961
+
+    84 | static bool sig_task_ignored(struct task_struct *t, int sig, bool force)
+    85 | {
+    86 | 	void __user *handler;
+    87 | 
+    88 | 	handler = sig_handler(t, sig);
+    89 | 
+    90 | 	/* SIGKILL and SIGSTOP may not be sent to the global init */
+    91 | 	if (unlikely(is_global_init(t) && sig_kernel_only(sig)))
+    92 | 		return true;
+    93 | 
+    94 | 	if (unlikely(t->signal->flags & SIGNAL_UNKILLABLE) &&
+    95 | 	    handler == SIG_DFL && !(force && sig_kernel_only(sig)))
+    96 | 		return true;
+    97 | 
+    98 | 	/* Only allow kernel generated signals to this kthread */
+    99 | 	if (unlikely((t->flags & PF_KTHREAD) &&
+   100 | 		     (handler == SIG_KTHREAD_KERNEL) && !force))
+   101 | 		return true;
+   102 | 
+   103 | 	return sig_handler_ignored(handler, sig);
+   104 | }
+
+  1282 | /*
+  1283 |  * Force a signal that the process can't ignore: if necessary
+  1284 |  * we unblock the signal and change any SIG_IGN to SIG_DFL.
+  1285 |  *
+  1286 |  * Note: If we unblock the signal, we always reset it to SIG_DFL,
+  1287 |  * since we do not want to have a signal handler that was blocked
+  1288 |  * be invoked when user space had explicitly blocked it.
+  1289 |  *
+  1290 |  * We don't want to have recursive SIGSEGV's etc, for example,
+  1291 |  * that is why we also clear SIGNAL_UNKILLABLE.
+  1292 |  */
+  1293 | static int
+  1294 | force_sig_info_to_task(struct kernel_siginfo *info, struct task_struct *t,
+  1295 | 	enum sig_handler handler)
+  1296 | {
+  1297 | 	unsigned long int flags;
+  1298 | 	int ret, blocked, ignored;
+  1299 | 	struct k_sigaction *action;
+  1300 | 	int sig = info->si_signo;
+  1301 | 
+  1302 | 	spin_lock_irqsave(&t->sighand->siglock, flags);
+  1303 | 	action = &t->sighand->action[sig-1];
+  1304 | 	ignored = action->sa.sa_handler == SIG_IGN;
+  1305 | 	blocked = sigismember(&t->blocked, sig);
+  1306 | 	if (blocked || ignored || (handler != HANDLER_CURRENT)) {
+  1307 | 		action->sa.sa_handler = SIG_DFL;
+  1308 | 		if (handler == HANDLER_EXIT)
+  1309 | 			action->sa.sa_flags |= SA_IMMUTABLE;
+  1310 | 		if (blocked)
+  1311 | 			sigdelset(&t->blocked, sig);
+  1312 | 	}
+  1313 | 	/*
+  1314 | 	 * Don't clear SIGNAL_UNKILLABLE for traced tasks, users won't expect
+  1315 | 	 * debugging to leave init killable. But HANDLER_EXIT is always fatal.
+  1316 | 	 */
+  1317 | 	if (action->sa.sa_handler == SIG_DFL &&
+  1318 | 	    (!t->ptrace || (handler == HANDLER_EXIT)))
+  1319 | 		t->signal->flags &= ~SIGNAL_UNKILLABLE;
+  1320 | 	ret = send_signal_locked(sig, info, t, PIDTYPE_PID);
+  1321 | 	/* This can happen if the signal was already pending and blocked */
+  1322 | 	if (!task_sigpending(t))
+  1323 | 		signal_wake_up(t, 0);
+  1324 | 	spin_unlock_irqrestore(&t->sighand->siglock, flags);
+  1325 | 
+  1326 | 	return ret;
+  1327 | }
+
+  1635 | void force_sig(int sig)
+  1636 | {
+  1637 | 	struct kernel_siginfo info;
+  1638 | 
+  1639 | 	clear_siginfo(&info);
+  1640 | 	info.si_signo = sig;
+  1641 | 	info.si_errno = 0;
+  1642 | 	info.si_code = SI_KERNEL;
+  1643 | 	info.si_pid = 0;
+  1644 | 	info.si_uid = 0;
+  1645 | 	force_sig_info(&info);
+  1646 | }
+
+  2950 | 		 * Global init gets no signals it doesn't want.
+  2951 | 		 * Container-init gets no signals it doesn't want from same
+  2952 | 		 * container.
+  2953 | 		 *
+  2954 | 		 * Note that if global/container-init sees a sig_kernel_only()
+  2955 | 		 * signal here, the signal must have been generated internally
+  2956 | 		 * or must have come from an ancestor namespace. In either
+  2957 | 		 * case, the signal cannot be dropped.
+  2958 | 		 */
+  2959 | 		if (unlikely(signal->flags & SIGNAL_UNKILLABLE) &&
+  2960 | 				!sig_kernel_only(signr))
+  2961 | 			continue;
+
+====================================================================================================
+
+Repository: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git
+Ref: tag v6.18 (tag object f7b88edb52c8dd01b7e576390d658ae6eef0e134, commit 7d0a66e4bb9081d75c82ec4957c50034cb0ea449); the lab's kernel is 6.18.58.1-microsoft-standard-WSL2, Microsoft's WSL 2 kernel based on 6.18, whose own source was not read
+File: arch/x86/kernel/traps.c
+URL: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/arch/x86/kernel/traps.c?h=v6.18
+Fetched: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/arch/x86/kernel/traps.c?h=v6.18 (curl, HTTP 200; raw.githubusercontent.com answered HTTP 429)
+Date read: 2026-12-04
+Backs: a general protection fault in user mode logs 'traps: <comm>[<pid>] general protection fault … in <file>[…]' and sends a forced SIGSEGV (227-239, 783-790, 815-823)
+Lines quoted: 227-239, 783-790, 815-823
+
+   227 | static void show_signal(struct task_struct *tsk, int signr,
+   228 | 			const char *type, const char *desc,
+   229 | 			struct pt_regs *regs, long error_code)
+   230 | {
+   231 | 	if (show_unhandled_signals && unhandled_signal(tsk, signr) &&
+   232 | 	    printk_ratelimit()) {
+   233 | 		pr_info("%s[%d] %s%s ip:%lx sp:%lx error:%lx",
+   234 | 			tsk->comm, task_pid_nr(tsk), type, desc,
+   235 | 			regs->ip, regs->sp, error_code);
+   236 | 		print_vma_addr(KERN_CONT " in ", regs->ip);
+   237 | 		pr_cont("\n");
+   238 | 	}
+   239 | }
+
+   783 | static void gp_user_force_sig_segv(struct pt_regs *regs, int trapnr,
+   784 | 				   unsigned long error_code, const char *str)
+   785 | {
+   786 | 	current->thread.error_code = error_code;
+   787 | 	current->thread.trap_nr = trapnr;
+   788 | 	show_signal(current, SIGSEGV, "", str, regs, error_code);
+   789 | 	force_sig(SIGSEGV);
+   790 | }
+
+   815 | 	if (user_mode(regs)) {
+   816 | 		if (fixup_iopl_exception(regs))
+   817 | 			goto exit;
+   818 | 
+   819 | 		if (fixup_vdso_exception(regs, X86_TRAP_GP, error_code, 0))
+   820 | 			goto exit;
+   821 | 
+   822 | 		gp_user_force_sig_segv(regs, X86_TRAP_GP, error_code, desc);
+   823 | 		goto exit;
+
+====================================================================================================
+
+Repository: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git
+Ref: tag v6.18 (tag object f7b88edb52c8dd01b7e576390d658ae6eef0e134, commit 7d0a66e4bb9081d75c82ec4957c50034cb0ea449); the lab's kernel is 6.18.58.1-microsoft-standard-WSL2, Microsoft's WSL 2 kernel based on 6.18, whose own source was not read
+File: mm/memory.c
+URL: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/mm/memory.c?h=v6.18
+Fetched: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/mm/memory.c?h=v6.18 (curl, HTTP 200; raw.githubusercontent.com answered HTTP 429)
+Date read: 2026-12-04
+Backs: the '<file>[<offset>,<start>+<size>]' part of that log line: the offset is ip - vm_start + vm_pgoff pages, an offset into the file
+Lines quoted: 7069-7090
+
+  7069 | void print_vma_addr(char *prefix, unsigned long ip)
+  7070 | {
+  7071 | 	struct mm_struct *mm = current->mm;
+  7072 | 	struct vm_area_struct *vma;
+  7073 | 
+  7074 | 	/*
+  7075 | 	 * we might be running from an atomic context so we cannot sleep
+  7076 | 	 */
+  7077 | 	if (!mmap_read_trylock(mm))
+  7078 | 		return;
+  7079 | 
+  7080 | 	vma = vma_lookup(mm, ip);
+  7081 | 	if (vma && vma->vm_file) {
+  7082 | 		struct file *f = vma->vm_file;
+  7083 | 		ip -= vma->vm_start;
+  7084 | 		ip += vma->vm_pgoff << PAGE_SHIFT;
+  7085 | 		printk("%s%pD[%lx,%lx+%lx]", prefix, f, ip,
+  7086 | 				vma->vm_start,
+  7087 | 				vma->vm_end - vma->vm_start);
+  7088 | 	}
+  7089 | 	mmap_read_unlock(mm);
+  7090 | }
+
+====================================================================================================
+
+Repository: Linux man-pages (man7.org)
+Ref: Linux man-pages 6.19, 2026-05-13
+File: man7/pid_namespaces.7
+URL: https://man7.org/linux/man-pages/man7/pid_namespaces.7.html
+Fetched: the same URL (curl, HTTP 200), HTML tags removed
+Date read: 2026-12-04
+Backs: only signals for which the namespace's init has a handler can be sent to it by members of the namespace
+Lines quoted: 113-117
+
+   113 |        Only signals for which the "init" process has established a signal
+   114 |        handler can be sent to the "init" process by other members of the
+   115 |        PID namespace.  This restriction applies even to privileged
+   116 |        processes, and prevents other members of the PID namespace from
+   117 |        accidentally killing the "init" process.
+
+====================================================================================================
+
+Repository: Linux man-pages (man7.org)
+Ref: Linux man-pages 6.19, 2026-02-08
+File: man7/signal.7
+URL: https://man7.org/linux/man-pages/man7/signal.7.html
+Fetched: the same URL (curl, HTTP 200), HTML tags removed
+Date read: 2026-12-04
+Backs: signal numbers on x86 (first number column): SIGTRAP 5, SIGABRT 6, SIGSEGV 11; SIGABRT comes from abort(3), SIGSEGV is an invalid memory reference
+Lines quoted: 326-326, 350-350, 357-357, 405-414, 421-422, 429-429
+
+   326 |        SIGABRT      P1990      Core    Abort signal from abort(3)
+
+   350 |        SIGSEGV      P1990      Core    Invalid memory reference
+
+   357 |        SIGTRAP      P2001      Core    Trace/breakpoint trap
+
+   405 | 
+   406 |    Signal numbering for standard signals
+   407 |        The numeric value for each signal is given in the table below.  As
+   408 |        shown in the table, many signals have different numeric values on
+   409 |        different architectures.  The first numeric value in each table
+   410 |        row shows the signal number on x86, ARM, and most other
+   411 |        architectures; the second value is for Alpha and SPARC; the third
+   412 |        is for MIPS; and the last is for PARISC.  A dash (-) denotes that
+   413 |        a signal is absent on the corresponding architecture.
+   414 |        Signal        x86/ARM     Alpha/   MIPS   PARISC   Notes
+
+   421 |        SIGTRAP          5           5       5       5
+   422 |        SIGABRT          6           6       6       6
+
+   429 |        SIGSEGV         11          11      11      11

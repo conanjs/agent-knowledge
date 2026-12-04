@@ -1,0 +1,29 @@
+# e3-init-report, run at 2026-12-04T14:57:23Z (UTC), image node:24.22.1-bookworm-slim
+$ docker run --name t206j-e3-init-report --network none --memory=128m --memory-swap=128m --init -v <lab>:/lab -w /lab/cases node:24.22.1-bookworm-slim node --max-old-space-size=64 --report-on-fatalerror --report-exclude-env --report-exclude-network --report-directory=/lab/t206-rerun/out/reports-e3-init-report oom.js
+
+<--- Last few GCs --->
+
+[7:0xa147000]      333 ms: Mark-Compact (reduce) 62.5 (65.5) -> 61.7 (64.5) MB, pooled: 0 MB, 28.20 / 0.00 ms  (+ 0.0 ms in 1 steps since start of marking, biggest step 0.0 ms, walltime since start of marking 30 ms) (average mu = 0.329, current mu = 0.107[7:0xa147000]      353 ms: Mark-Compact 62.5 (65.3) -> 62.4 (66.3) MB, pooled: 0 MB, 19.24 / 0.00 ms  (average mu = 0.233, current mu = 0.040) allocation failure; scavenge might not succeed
+
+FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+
+Writing Node.js report to file: report.20261204.145724.7.0.001.json
+Node.js report completed
+----- Native stack trace -----
+
+ 1: 0x942e80  [node]
+ 2: 0x75f71e node::OOMErrorHandler(char const*, v8::OOMDetails const&) [node]
+ 3: 0xc9a1e0  [node]
+ 4: 0xc9a2cf  [node]
+ 5: 0xf3dba5  [node]
+ 6: 0xf4f50c  [node]
+ 7: 0xf249c3  [node]
+ 8: 0xef9b14  [node]
+ 9: 0xee0ad7  [node]
+10: 0x1136683  [node]
+11: 0x1148cc9  [node]
+12: 0x1165118  [node]
+13: 0x116afd4  [node]
+14: 0x13de2b5  [node]
+15: 0x1b069b6  [node]
+exit (docker run): 134

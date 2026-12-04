@@ -1,0 +1,101 @@
+# kernel log, OOM-kill blocks, read at 2026-12-04T14:59:58Z (UTC)
+$ wsl -d docker-desktop dmesg | awk '/invoked oom-killer/{on=1} on{print NR": "$0} /Killed process/{on=0}'
+554: [  180.952749] MainThread invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=0
+555: [  180.953800] CPU: 7 UID: 0 PID: 1332 Comm: MainThread Not tainted 6.18.58.1-microsoft-standard-WSL2 #1 PREEMPT(none) 
+556: [  180.953817] Call Trace:
+557: [  180.953819]  <TASK>
+558: [  180.953822]  dump_stack_lvl+0x5f/0x80
+559: [  180.953903]  dump_stack+0x14/0x20
+560: [  180.953905]  dump_header+0x48/0x170
+561: [  180.954010]  oom_kill_process+0x106/0x230
+562: [  180.954012]  out_of_memory+0x255/0x570
+563: [  180.954014]  mem_cgroup_out_of_memory+0xc1/0x100
+564: [  180.954038]  try_charge_memcg+0x443/0x6b0
+565: [  180.954041]  charge_memcg+0x34/0x80
+566: [  180.954042]  __mem_cgroup_charge+0x31/0x90
+567: [  180.954044]  do_anonymous_page+0x3e1/0xa70
+568: [  180.954067]  ? ___pte_offset_map+0x20/0x150
+569: [  180.954109]  __handle_mm_fault+0x7f2/0x870
+570: [  180.954112]  handle_mm_fault+0x175/0x340
+571: [  180.954113]  do_user_addr_fault+0x174/0x710
+572: [  180.954117]  exc_page_fault+0x6d/0x140
+573: [  180.954119]  asm_exc_page_fault+0x2b/0x30
+574: [  180.954120] RIP: 0033:0xee0b3c
+575: [  180.954126] Code: 00 00 49 3b 95 38 02 00 00 0f 84 9f 00 00 00 48 8d 42 08 49 8d 7c 24 10 49 89 85 30 02 00 00 4c 89 32 49 8b 85 a0 02 00 00 fc <f3> 48 ab 48 83 c4 18 48 89 d0 5b 41 5c 41 5d 41 5e 41 5f 5d c3 0f
+576: [  180.954127] RSP: 002b:00007ffd08e4b5f0 EFLAGS: 00010287
+577: [  180.954128] RAX: 000028fddcc40011 RBX: 000186a000000000 RCX: 00000000000082a4
+578: [  180.954129] RDX: 0000000013693198 RSI: 00000000000c3510 RDI: 00003ae4c4d82000
+579: [  180.954130] RBP: 00007ffd08e4b630 R08: 00000000000c3500 R09: 0000000000000000
+580: [  180.954131] R10: 0000000000000000 R11: 0000000000000000 R12: 00003ae4c4d00010
+581: [  180.954131] R13: 0000000013621000 R14: 00003ae4c4d00011 R15: 00000000000c3510
+582: [  180.954133]  </TASK>
+583: [  180.954134] memory: usage 131072kB, limit 131072kB, failcnt 20
+584: [  180.964921] swap: usage 0kB, limit 0kB, failcnt 0
+585: [  180.965214] Memory cgroup stats for /wsl-user/distro-175/docker/2a36bab48f46e4363d3ecf33fcb123b145189f613606e999e6558597c87cfb61:
+586: [  180.965235] anon 131248128
+587: [  180.966190] file 0
+588: [  180.966346] kernel 2822144
+589: [  180.966515] kernel_stack 114688
+590: [  180.966765] pagetables 2334720
+591: [  180.966992] sec_pagetables 0
+592: [  180.967190] percpu 4984
+593: [  180.967343] sock 0
+594: [  180.967495] vmalloc 16384
+595: [  180.967651] shmem 0
+596: [  180.967810] file_mapped 0
+597: [  180.967955] file_dirty 0
+598: [  180.968088] file_writeback 0
+599: [  180.968285] swapcached 0
+600: [  180.968433] anon_thp 0
+601: [  180.968567] file_thp 0
+602: [  180.968692] shmem_thp 0
+603: [  180.968816] inactive_anon 131043328
+604: [  180.968998] active_anon 4096
+605: [  180.969179] inactive_file 0
+606: [  180.969305] active_file 0
+607: [  180.969437] unevictable 0
+608: [  180.969559] slab_reclaimable 62392
+609: [  180.969730] slab_unreclaimable 275312
+610: [  180.969911] slab 337704
+611: [  180.970039] workingset_refault_anon 0
+612: [  180.970227] workingset_refault_file 0
+613: [  180.970419] workingset_activate_anon 0
+614: [  180.970595] workingset_activate_file 0
+615: [  180.970782] workingset_restore_anon 0
+616: [  180.971020] workingset_restore_file 0
+617: [  180.971214] workingset_nodereclaim 0
+618: [  180.971459] pgdemote_kswapd 0
+619: [  180.971721] pgdemote_direct 0
+620: [  180.971977] pgdemote_khugepaged 0
+621: [  180.972230] pgdemote_proactive 0
+622: [  180.972440] pgscan 2
+623: [  180.972592] pgsteal 1
+624: [  180.972726] pswpin 0
+625: [  180.972865] pswpout 0
+626: [  180.972994] pgscan_kswapd 0
+627: [  180.973120] pgscan_direct 2
+628: [  180.973243] pgscan_khugepaged 0
+629: [  180.973446] pgscan_proactive 0
+630: [  180.973631] pgsteal_kswapd 0
+631: [  180.973815] pgsteal_direct 1
+632: [  180.974005] pgsteal_khugepaged 0
+633: [  180.974210] pgsteal_proactive 0
+634: [  180.974437] pgfault 36306
+635: [  180.974571] pgmajfault 1
+636: [  180.974701] pgrefill 1
+637: [  180.974837] pgactivate 1
+638: [  180.975022] pgdeactivate 1
+639: [  180.975171] pglazyfree 0
+640: [  180.975329] pglazyfreed 0
+641: [  180.975504] swpin_zero 0
+642: [  180.975716] swpout_zero 0
+643: [  180.975902] thp_fault_alloc 0
+644: [  180.976220] thp_collapse_alloc 0
+645: [  180.976436] thp_swpout 0
+646: [  180.976574] thp_swpout_fallback 0
+647: [  180.976792] Tasks state (memory values in pages):
+648: [  180.977050] [  pid  ]   uid  tgid total_vm      rss rss_anon rss_file rss_shmem pgtables_bytes swapents oom_score_adj name
+649: [  180.977635] [   1332]     0  1332   381181    43534    31923    11611         0  2289664        0             0 MainThread
+650: [  180.978240] oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=2a36bab48f46e4363d3ecf33fcb123b145189f613606e999e6558597c87cfb61,mems_allowed=0,oom_memcg=/wsl-user/distro-175/docker/2a36bab48f46e4363d3ecf33fcb123b145189f613606e999e6558597c87cfb61,task_memcg=/wsl-user/distro-175/docker/2a36bab48f46e4363d3ecf33fcb123b145189f613606e999e6558597c87cfb61,task=MainThread,pid=1332,uid=0
+651: [  180.980549] Memory cgroup out of memory: Killed process 1332 (MainThread) total-vm:1524724kB, anon-rss:127692kB, file-rss:46444kB, shmem-rss:0kB, UID:0 pgtables:2236kB oom_score_adj:0
+exit: 0

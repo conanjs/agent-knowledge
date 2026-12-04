@@ -1,0 +1,11 @@
+# smoke, run at 2026-12-04T14:57:11Z (UTC)
+image: sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c ["node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c"]
+docker: server 29.9.2 linux/amd64, client 29.9.2
+host: kernel 6.18.58.1-microsoft-standard-WSL2, Docker Desktop, cgroup v2
+$ docker run --rm --name t206j-smoke --network none --memory=128m --memory-swap=128m --init node:24.22.1-bookworm-slim sh -c 'node --version; echo pid1=$(cat /proc/1/comm); getconf PAGESIZE; ls /sys/fs/cgroup/memory.peak /sys/fs/cgroup/memory.stat'
+v24.22.1
+pid1=docker-init
+4096
+/sys/fs/cgroup/memory.peak
+/sys/fs/cgroup/memory.stat
+exit: 0
