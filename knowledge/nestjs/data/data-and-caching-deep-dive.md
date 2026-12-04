@@ -98,7 +98,7 @@ Stored `{ tags, at: Date, price: Money }`: the default store returned the same o
 | MikroORM | `@mikro-orm/nestjs` | MikroORM team ✅[^docs-overview] | forked `EntityManager` ✅[^docs-mikroorm] |
 | Sequelize | `@nestjs/sequelize` | Nest team ✅[^docs-overview] | Sequelize `t` ✅[^docs-sequelize] |
 
-Invariants: a query joins a transaction only through that transaction's handle ✅[^docs-drizzle][^docs-prisma][^lab]; every connection but one needs a unique name ✅[^docs-typeorm][^docs-drizzle]; cache TTLs are milliseconds ✅[^docs-caching]. The full option tables are in the synthesized docs.
+Invariants: in TypeORM, Drizzle and Prisma, a query joins a transaction only through that transaction's handle (or a handle carried for you, such as by `nestjs-cls`; MikroORM's `@Transactional()` also falls back to the current context) ✅[^docs-drizzle][^docs-prisma][^docs-mikroorm][^lab]; every connection but one needs a unique name ✅[^docs-typeorm][^docs-drizzle]; cache TTLs are milliseconds ✅[^docs-caching]. The full option tables are in the synthesized docs.
 
 ## 6. Trade-offs, pitfalls & misconceptions
 | Pitfall | What happens |
@@ -109,7 +109,7 @@ Invariants: a query joins a transaction only through that transaction's handle �
 | Mutating an object after `cache.set()` with the default store | The cached value changes too ✅[^docs-caching][^lab] |
 | Expecting class instances or `Date`s back from a Keyv store | They come back as plain objects and strings ✅[^docs-caching][^lab] |
 | Expecting `null` for a miss | `cache-manager` 7 returns `undefined`; v6 returned `null` ✅[^docs-caching][^lab] |
-| In-memory cache on several replicas | Each process has its own entries ✅[^lab]; use a shared store |
+| In-memory cache on several replicas | Each application has its own entries ✅[^lab] (lab: two Nest applications in one Node.js process; separate replicas were not run); use a shared store |
 | `CacheInterceptor` in GraphQL | Interceptors run per field resolver, so it does not work properly there ✅[^docs-caching] |
 | Installing `prisma@latest` | The docs warn `latest` pointed to a Prisma 8 pre-release without `migrate` and `generate`; pin 7 ✅[^docs-prisma] |
 
