@@ -1,0 +1,28 @@
+== out/c21_mir_checked_adds.debug.mir
+10: [fn add_one(_1: u8) -> u8 {]         _2 = AddWithOverflow(copy _1, const 1_u8);
+11: [fn add_one(_1: u8) -> u8 {]         assert(!move (_2.1: bool), "attempt to compute `{} + {}`, which would overflow", copy _1, const 1_u8) -> [success: bb1, unwind continue];
+30: [fn add_one(_1: u8) -> u8 {]         _3 = AddWithOverflow(copy _2, const 1_u8);
+31: [fn add_one(_1: u8) -> u8 {]         assert(!move (_3.1: bool), "attempt to compute `{} + {}`, which would overflow", move _2, const 1_u8) -> [success: bb1, unwind continue];
+59: [const DIRECT: u8 = {]         _1 = AddWithOverflow(const VIA_FN, const 1_u8);
+60: [const DIRECT: u8 = {]         assert(!move (_1.1: bool), "attempt to compute `{} + {}`, which would overflow", const VIA_FN, const 1_u8) -> [success: bb1, unwind continue];
+74: [static DIRECT_STATIC: u8 = {]         _1 = AddWithOverflow(const DIRECT, const 1_u8);
+75: [static DIRECT_STATIC: u8 = {]         assert(!move (_1.1: bool), "attempt to compute `{} + {}`, which would overflow", const DIRECT, const 1_u8) -> [success: bb1, unwind continue];
+== out/c21_mir_checked_adds.release-checks-on.mir
+10: [fn add_one(_1: u8) -> u8 {]         _2 = AddWithOverflow(copy _1, const 1_u8);
+11: [fn add_one(_1: u8) -> u8 {]         assert(!move (_2.1: bool), "attempt to compute `{} + {}`, which would overflow", copy _1, const 1_u8) -> [success: bb1, unwind continue];
+30: [fn add_one(_1: u8) -> u8 {]         _3 = AddWithOverflow(copy _2, const 1_u8);
+31: [fn add_one(_1: u8) -> u8 {]         assert(!move (_3.1: bool), "attempt to compute `{} + {}`, which would overflow", move _2, const 1_u8) -> [success: bb1, unwind continue];
+59: [const DIRECT: u8 = {]         _1 = AddWithOverflow(const VIA_FN, const 1_u8);
+60: [const DIRECT: u8 = {]         assert(!move (_1.1: bool), "attempt to compute `{} + {}`, which would overflow", const VIA_FN, const 1_u8) -> [success: bb1, unwind continue];
+74: [static DIRECT_STATIC: u8 = {]         _1 = AddWithOverflow(const DIRECT, const 1_u8);
+75: [static DIRECT_STATIC: u8 = {]         assert(!move (_1.1: bool), "attempt to compute `{} + {}`, which would overflow", const DIRECT, const 1_u8) -> [success: bb1, unwind continue];
+196: [fn main() -> () {]         _15 = AddWithOverflow(copy _5, const 1_u8);
+197: [fn main() -> () {]         assert(!move (_15.1: bool), "attempt to compute `{} + {}`, which would overflow", copy _5, const 1_u8) -> [success: bb3, unwind continue];
+== out/c21_mir_checked_adds.release.mir
+9: [fn add_one(_1: u8) -> u8 {]         _0 = Add(copy _1, const 1_u8);
+23: [fn add_one(_1: u8) -> u8 {]         _0 = Add(move _2, const 1_u8);
+47: [const DIRECT: u8 = {]         _1 = AddWithOverflow(const VIA_FN, const 1_u8);
+48: [const DIRECT: u8 = {]         assert(!move (_1.1: bool), "attempt to compute `{} + {}`, which would overflow", const VIA_FN, const 1_u8) -> [success: bb1, unwind continue];
+62: [static DIRECT_STATIC: u8 = {]         _1 = AddWithOverflow(const DIRECT, const 1_u8);
+63: [static DIRECT_STATIC: u8 = {]         assert(!move (_1.1: bool), "attempt to compute `{} + {}`, which would overflow", const DIRECT, const 1_u8) -> [success: bb1, unwind continue];
+182: [fn main() -> () {]         _4 = Add(copy _5, const 1_u8);

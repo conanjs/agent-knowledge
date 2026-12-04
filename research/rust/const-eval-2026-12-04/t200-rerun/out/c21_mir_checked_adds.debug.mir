@@ -1,0 +1,190 @@
+// WARNING: This output format is intended for human consumers only
+// and is subject to change without notice. Knock yourself out.
+// HINT: See also -Z dump-mir for MIR at specific points during compilation.
+fn add_one(_1: u8) -> u8 {
+    debug x => _1;
+    let mut _0: u8;
+    let mut _2: (u8, bool);
+
+    bb0: {
+        _2 = AddWithOverflow(copy _1, const 1_u8);
+        assert(!move (_2.1: bool), "attempt to compute `{} + {}`, which would overflow", copy _1, const 1_u8) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = move (_2.0: u8);
+        return;
+    }
+}
+
+// MIR FOR CTFE
+fn add_one(_1: u8) -> u8 {
+    debug x => _1;
+    let mut _0: u8;
+    let mut _2: u8;
+    let mut _3: (u8, bool);
+
+    bb0: {
+        StorageLive(_2);
+        _2 = copy _1;
+        _3 = AddWithOverflow(copy _2, const 1_u8);
+        assert(!move (_3.1: bool), "attempt to compute `{} + {}`, which would overflow", move _2, const 1_u8) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = move (_3.0: u8);
+        StorageDead(_2);
+        return;
+    }
+}
+
+const VIA_FN: u8 = {
+    let mut _0: u8;
+
+    bb0: {
+        ConstEvalCounter;
+        _0 = add_one(const 7_u8) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        return;
+    }
+}
+
+const DIRECT: u8 = {
+    let mut _0: u8;
+    let mut _1: (u8, bool);
+
+    bb0: {
+        _1 = AddWithOverflow(const VIA_FN, const 1_u8);
+        assert(!move (_1.1: bool), "attempt to compute `{} + {}`, which would overflow", const VIA_FN, const 1_u8) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = move (_1.0: u8);
+        return;
+    }
+}
+
+static DIRECT_STATIC: u8 = {
+    let mut _0: u8;
+    let mut _1: (u8, bool);
+
+    bb0: {
+        _1 = AddWithOverflow(const DIRECT, const 1_u8);
+        assert(!move (_1.1: bool), "attempt to compute `{} + {}`, which would overflow", const DIRECT, const 1_u8) -> [success: bb1, unwind continue];
+    }
+
+    bb1: {
+        _0 = move (_1.0: u8);
+        return;
+    }
+}
+
+fn main() -> () {
+    let mut _0: ();
+    let _1: ();
+    let mut _2: std::fmt::Arguments<'_>;
+    let _3: (&u8, &u8, &u8, &u8);
+    let mut _4: &u8;
+    let _5: u8;
+    let mut _6: u8;
+    let mut _7: &u8;
+    let mut _8: &u8;
+    let mut _9: &u8;
+    let mut _11: core::fmt::rt::Argument<'_>;
+    let mut _12: core::fmt::rt::Argument<'_>;
+    let mut _13: core::fmt::rt::Argument<'_>;
+    let mut _14: core::fmt::rt::Argument<'_>;
+    let mut _15: &[u8; 13];
+    let _16: &[core::fmt::rt::Argument<'_>; 4];
+    let mut _17: &u8;
+    let mut _18: &u8;
+    let mut _19: &u8;
+    let mut _20: &u8;
+    scope 1 {
+        debug args => _3;
+        let _10: [core::fmt::rt::Argument<'_>; 4];
+        scope 2 {
+            debug args => _10;
+        }
+    }
+
+    bb0: {
+        _6 = std::hint::black_box::<u8>(const 1_u8) -> [return: bb1, unwind continue];
+    }
+
+    bb1: {
+        _5 = add_one(move _6) -> [return: bb2, unwind continue];
+    }
+
+    bb2: {
+        _4 = &_5;
+        _7 = const main::promoted[1];
+        _8 = const main::promoted[0];
+        _9 = const {alloc3: &u8};
+        _3 = (move _4, move _7, move _8, move _9);
+        _17 = no_retag copy (_3.1: &u8);
+        _11 = core::fmt::rt::Argument::<'_>::new_display::<u8>(copy _17) -> [return: bb3, unwind continue];
+    }
+
+    bb3: {
+        _18 = no_retag copy (_3.2: &u8);
+        _12 = core::fmt::rt::Argument::<'_>::new_display::<u8>(copy _18) -> [return: bb4, unwind continue];
+    }
+
+    bb4: {
+        _19 = no_retag copy (_3.3: &u8);
+        _13 = core::fmt::rt::Argument::<'_>::new_display::<u8>(copy _19) -> [return: bb5, unwind continue];
+    }
+
+    bb5: {
+        _20 = no_retag copy (_3.0: &u8);
+        _14 = core::fmt::rt::Argument::<'_>::new_display::<u8>(copy _20) -> [return: bb6, unwind continue];
+    }
+
+    bb6: {
+        _10 = [move _11, move _12, move _13, move _14];
+        _15 = const b"\xc0\x01 \xc0\x01 \xc0\x01 \xc0\x01\n\x00";
+        _16 = &_10;
+        _2 = Arguments::<'_>::new::<13, 4>(move _15, copy _16) -> [return: bb7, unwind continue];
+    }
+
+    bb7: {
+        _1 = std::io::_print(move _2) -> [return: bb8, unwind continue];
+    }
+
+    bb8: {
+        return;
+    }
+}
+
+alloc4 (size: 13, align: 1) {
+    c0 01 20 c0 01 20 c0 01 20 c0 01 0a 00          │ .. .. .. ....
+}
+
+alloc3 (static: DIRECT_STATIC, size: 1, align: 1) {
+    0a                                              │ .
+}
+
+const main::promoted[0]: &u8 = {
+    let mut _0: &u8;
+    let mut _1: u8;
+
+    bb0: {
+        _1 = const DIRECT;
+        _0 = &_1;
+        return;
+    }
+}
+
+const main::promoted[1]: &u8 = {
+    let mut _0: &u8;
+    let mut _1: u8;
+
+    bb0: {
+        _1 = const VIA_FN;
+        _0 = &_1;
+        return;
+    }
+}

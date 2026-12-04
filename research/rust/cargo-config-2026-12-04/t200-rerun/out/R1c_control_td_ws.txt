@@ -1,0 +1,54 @@
+$ cat .cargo/config.toml   [cwd: build/ws-td]
+# Workspace-level config: deeper than CARGO_HOME, so it wins over it.
+[build]
+target-dir = "td-ws"
+rustflags = ["--cfg", "from_build"]
+
+[target.x86_64-pc-windows-msvc]
+rustflags = ["--cfg", "from_target"]
+
+[target.x86_64-unknown-linux-musl]
+linker = "rust-lld"
+
+[target.aarch64-unknown-linux-musl]
+linker = "rust-lld"
+
+[env]
+LAB_GREETING = "from-ws-config"
+[exit code: 0]
+$ tdir   [cwd: build/ws-td]
+"target_directory":"D:\\Company\\ak-wt\\t200-l1\\research\\rust\\cargo-config-2026-12-04\\t200-rerun\\build\\ws-td\\td-ws"
+[exit code: 0]
+$ cargo build --offline -v   [cwd: build/ws-td]
+   Compiling cfglab v0.3.1 (D:\Company\ak-wt\t200-l1\research\rust\cargo-config-2026-12-04\t200-rerun\build\ws-td)
+     Running `C:\Users\doqua\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name build_script_build --edition=2024 build.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-info,link -C embed-bitcode=no --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=632d64edcd620e40 --out-dir 'D:\Company\ak-wt\t200-l1\research\rust\cargo-config-2026-12-04\t200-rerun\build\ws-td\td-ws\debug\build\cfglab/558bd96b4cbd261a\out' -C 'incremental=D:\Company\ak-wt\t200-l1\research\rust\cargo-config-2026-12-04\t200-rerun\build\ws-td\td-ws\debug\incremental' --cfg from_target --force-warn=unused_crate_dependencies`
+     Running `D:\Company\ak-wt\t200-l1\research\rust\cargo-config-2026-12-04\t200-rerun\build\ws-td\td-ws\debug\build\cfglab/558bd96b4cbd261a\out\build_script_build`
+warning: cfglab@0.3.1: TARGET=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: HOST=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: PROFILE=debug
+warning: cfglab@0.3.1: OPT_LEVEL=0
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_OS=windows
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_POINTER_WIDTH=64
+warning: cfglab@0.3.1: OUT_DIR ends with: ws/debug/build/cfglab/92f8ce2a36ade380/out
+     Running `C:\Users\doqua\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name cfglab --edition=2024 'src\main.rs' --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=92a52282c0a47f72 --out-dir 'D:\Company\ak-wt\t200-l1\research\rust\cargo-config-2026-12-04\t200-rerun\build\ws-td\td-ws\debug\build\cfglab/b96b058ad4572e48\out' -C 'incremental=D:\Company\ak-wt\t200-l1\research\rust\cargo-config-2026-12-04\t200-rerun\build\ws-td\td-ws\debug\incremental' --cfg from_target --force-warn=unused_crate_dependencies --check-cfg 'cfg(from_env, from_target, from_build)'`
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.72s
+[exit code: 0]
+$ cargo build --offline -v   [cwd: build/ws-td]
+       Dirty cfglab v0.3.1 (D:\Company\ak-wt\t200-l1\research\rust\cargo-config-2026-12-04\t200-rerun\build\ws-td): the precalculated components changed
+   Compiling cfglab v0.3.1 (D:\Company\ak-wt\t200-l1\research\rust\cargo-config-2026-12-04\t200-rerun\build\ws-td)
+     Running `D:\Company\ak-wt\t200-l1\research\rust\cargo-config-2026-12-04\t200-rerun\build\ws-td\td-ws\debug\build\cfglab/558bd96b4cbd261a\out\build_script_build`
+warning: cfglab@0.3.1: TARGET=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: HOST=x86_64-pc-windows-msvc
+warning: cfglab@0.3.1: PROFILE=debug
+warning: cfglab@0.3.1: OPT_LEVEL=0
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_OS=windows
+warning: cfglab@0.3.1: CARGO_CFG_TARGET_POINTER_WIDTH=64
+warning: cfglab@0.3.1: OUT_DIR ends with: ws/debug/build/cfglab/92f8ce2a36ade380/out
+     Running `C:\Users\doqua\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe --crate-name cfglab --edition=2024 'src\main.rs' --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type bin --emit=dep-info,link -C embed-bitcode=no -C debuginfo=2 --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=92a52282c0a47f72 --out-dir 'D:\Company\ak-wt\t200-l1\research\rust\cargo-config-2026-12-04\t200-rerun\build\ws-td\td-ws\debug\build\cfglab/b96b058ad4572e48\out' -C 'incremental=D:\Company\ak-wt\t200-l1\research\rust\cargo-config-2026-12-04\t200-rerun\build\ws-td\td-ws\debug\incremental' --cfg from_target --force-warn=unused_crate_dependencies --check-cfg 'cfg(from_env, from_target, from_build)'`
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.48s
+[exit code: 0]
+$ bash -c ls -d */   [cwd: build/ws-td]
+src/
+sub/
+td-ws/
+[exit code: 0]
