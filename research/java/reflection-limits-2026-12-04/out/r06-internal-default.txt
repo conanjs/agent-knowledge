@@ -1,0 +1,7 @@
+# public method of jdk.internal.misc.VM (package not exported); no flag
+$ java -cp cache/build/unnamed ReflectLab internal
+caller module: unnamed module @2b2fa4f7
+Class.forName jdk.internal.misc.VM: OK class jdk.internal.misc.VM
+VM.isBooted() via reflection: java.lang.IllegalAccessException: class ReflectLab cannot access class jdk.internal.misc.VM (in module java.base) because module java.base does not export jdk.internal.misc to unnamed module @2b2fa4f7
+VM.isBooted() after setAccessible(true): java.lang.reflect.InaccessibleObjectException: Unable to make public static boolean jdk.internal.misc.VM.isBooted() accessible: module java.base does not "exports jdk.internal.misc" to unnamed module @2b2fa4f7
+exit=0

@@ -1,0 +1,8 @@
+# compile lab.lib (exports) and lab.app
+$ sh -c cat cache/build/src/exports/lab.lib/module-info.java && javac -d cache/build/mod/exports/lab.lib $(find cache/build/src/exports/lab.lib -name '*.java') && javac -p cache/build/mod/exports -d cache/build/mod/exports/lab.app $(find modular/app -name '*.java') && echo built
+// lab.lib: the package is exported (public types and members only)
+module lab.lib {
+    exports lab.lib.internal;
+}
+built
+exit=0

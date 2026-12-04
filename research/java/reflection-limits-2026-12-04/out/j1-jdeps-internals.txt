@@ -1,0 +1,17 @@
+# jdeps --jdk-internals on both class folders (static references only)
+$ jdeps --jdk-internals cache/build/unnamed cache/build/direct
+direct -> java.base
+   DirectInternal                                     -> jdk.internal.misc.VM                               JDK internal API (java.base)
+unnamed -> jdk.unsupported
+   ReflectLab                                         -> sun.misc.Unsafe                                    JDK internal API (jdk.unsupported)
+
+Warning: JDK internal APIs are unsupported and private to JDK implementation that are
+subject to be removed or changed incompatibly and could break your application.
+Please modify your code to eliminate dependence on any JDK internal APIs.
+For the most recent update on JDK internal API replacements, please check:
+https://wiki.openjdk.org/display/JDK8/Java+Dependency+Analysis+Tool
+
+JDK Internal API                         Suggested Replacement
+----------------                         ---------------------
+sun.misc.Unsafe                          See https://openjdk.org/jeps/260
+exit=0
