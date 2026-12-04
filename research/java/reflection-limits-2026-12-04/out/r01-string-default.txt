@@ -1,0 +1,10 @@
+# String.value: canAccess, trySetAccessible, setAccessible, get; no flag
+$ java -cp cache/build/unnamed ReflectLab string
+caller module: unnamed module @2b2fa4f7
+getDeclaredField: OK private final byte[] java.lang.String.value
+canAccess before: OK false
+trySetAccessible: OK false
+setAccessible(true): java.lang.reflect.InaccessibleObjectException: Unable to make field private final byte[] java.lang.String.value accessible: module java.base does not "opens java.lang" to unnamed module @2b2fa4f7
+get: java.lang.IllegalAccessException: class ReflectLab cannot access a member of class java.lang.String (in module java.base) with modifiers "private final"
+public String.length via reflection: OK 5
+exit=0

@@ -1,0 +1,37 @@
+# compile ReflectLab (class path)
+$ javac -d cache/build/unnamed unnamed/ReflectLab.java
+unnamed/ReflectLab.java:123: warning: Unsafe is internal proprietary API and may be removed in a future release
+    static sun.misc.Unsafe unsafe() throws Exception {
+                   ^
+unnamed/ReflectLab.java:124: warning: Unsafe is internal proprietary API and may be removed in a future release
+        Field f = sun.misc.Unsafe.class.getDeclaredField("theUnsafe");
+                          ^
+unnamed/ReflectLab.java:126: warning: Unsafe is internal proprietary API and may be removed in a future release
+        return (sun.misc.Unsafe) f.get(null);
+                        ^
+unnamed/ReflectLab.java:131: warning: [removal] addressSize() in Unsafe has been deprecated and marked for removal
+        step("Unsafe.addressSize (not a memory-access method)", () -> unsafe().addressSize());
+                                                                              ^
+unnamed/ReflectLab.java:136: warning: Unsafe is internal proprietary API and may be removed in a future release
+            sun.misc.Unsafe u = unsafe();
+                    ^
+unnamed/ReflectLab.java:137: warning: [removal] allocateMemory(long) in Unsafe has been deprecated and marked for removal
+            long a = u.allocateMemory(16);
+                      ^
+unnamed/ReflectLab.java:138: warning: [removal] freeMemory(long) in Unsafe has been deprecated and marked for removal
+            u.freeMemory(a);
+             ^
+unnamed/ReflectLab.java:142: warning: Unsafe is internal proprietary API and may be removed in a future release
+            sun.misc.Unsafe u = unsafe();
+                    ^
+unnamed/ReflectLab.java:143: warning: [removal] allocateMemory(long) in Unsafe has been deprecated and marked for removal
+            u.freeMemory(u.allocateMemory(16));
+                          ^
+unnamed/ReflectLab.java:143: warning: [removal] freeMemory(long) in Unsafe has been deprecated and marked for removal
+            u.freeMemory(u.allocateMemory(16));
+             ^
+unnamed/ReflectLab.java:149: warning: [removal] objectFieldOffset(Field) in Unsafe has been deprecated and marked for removal
+        step("Unsafe.objectFieldOffset", () -> unsafe().objectFieldOffset(ReflectLab.class.getDeclaredField("secret")));
+                                                       ^
+11 warnings
+exit=0

@@ -1,0 +1,10 @@
+# closed, with --add-opens lab.lib/lab.lib.internal=lab.app
+$ java --add-opens lab.lib/lab.lib.internal=lab.app -p cache/build/mod/closed -m lab.app/lab.app.Main
+caller module: module lab.app
+descriptor of lab.lib: module { name: lab.lib, [mandated java.base (@25.0.5.1)] }
+public static Secret.hello() via reflection: OK public hello
+private Secret.token setAccessible(true) + get: OK lib-private
+private Secret.token trySetAccessible: OK true
+privateLookupIn(Secret) + findVarHandle(token): OK lib-private
+java.lang.String.value setAccessible(true): java.lang.reflect.InaccessibleObjectException: Unable to make field private final byte[] java.lang.String.value accessible: module java.base does not "opens java.lang" to module lab.app
+exit=0
