@@ -66,7 +66,7 @@ impl Future for Seven {
 struct Zst;
 impl SendNum for Zst { fn get(&self, _key: u32) -> impl Future<Output = u32> + Send { Seven } }
 
-fn ready<F: Future>(fut: Pin<&mut F>) -> F::Output {
+fn ready<F: Future + ?Sized>(fut: Pin<&mut F>) -> F::Output {
     match fut.poll(&mut Context::from_waker(Waker::noop())) {
         Poll::Ready(v) => v,
         Poll::Pending => panic!("expected the future to be ready on the first poll"),

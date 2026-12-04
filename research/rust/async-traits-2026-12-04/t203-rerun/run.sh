@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # T-203 re-run of the async-traits lab: allocation and indirect calls of the dyn adapter (b01),
 # the borrow of self (b02-b04), Send of an async closure's future (b05-b07), Send in BoxFuture (b08-b09).
-# Usage (Git Bash on Windows, from any folder): bash run.sh smoke | bash run.sh main
+# Usage (Git Bash on Windows, from any folder): bash run.sh smoke | bash run.sh main | bash run.sh extract
 # Same setup as ../run.sh (rustc --edition 2024, host toolchain, include!("exec.rs")), plus a private
 # CARGO_HOME and CARGO_NET_OFFLINE=true as in ../../const-eval-2026-12-04/t200-rerun/run.sh.
 # Nothing is downloaded.
@@ -37,6 +37,24 @@ fn_asm() {
   ' "$1"
 }
 
+# extract_asm: from the release .s of b01, the functions drive_dyn and the blanket adapter's
+# methods, every indirect call and every allocator call, into out/b01_alloc_per_call.release.asm-extract.txt.
+extract_asm() {
+  local s=out/b01_alloc_per_call.release.s
+  {
+    echo "# Functions of $s: drive_dyn, and the blanket adapter's methods (<Plus as DynNum>::get,"
+    echo "# <Zst as DynNum>::get, <Mem as DynStore>::load). rustc 1.100.1 uses v0 mangling (_R...)."
+    echo "# Each line starts with its line number in the .s file."
+    fn_asm "$s" '_RNvCs[A-Za-z0-9]+_18b01_alloc_per_call9drive_dyn'
+    fn_asm "$s" '_RNvX.*Dyn(Num3get|Store4load)'
+    echo
+    echo "# Every call or jmp through a register or memory operand (an indirect call) in the whole file:"
+    grep -nE '^\s+(call|jmp)[a-z]*\s+\*' "$s"
+    echo "# Every call to the allocator entry points in the whole file:"
+    grep -nE '^\s+(call|jmp)[a-z]*\s+.*(__rust_alloc|__rust_dealloc|__rust_no_alloc_shim|__rg_alloc|__rdl_alloc)' "$s"
+  } > out/b01_alloc_per_call.release.asm-extract.txt 2>&1
+}
+
 case "$STAGE" in
 smoke)
   rm -rf build out && mkdir -p build out "$CARGO_HOME"
@@ -55,30 +73,24 @@ smoke)
   ;;
 main)
   [ -f out/00_smoke.txt ] || { echo "run the smoke stage first"; exit 1; }
-  rm -f out/b*.txt out/b*.s
+  if ls out/b0* >/dev/null 2>&1; then echo "out/ already holds main-stage output: move it to out/superseded/<name>/ first"; exit 1; fi
   # Claim 1: allocations per call, debug and release; release assembly of the call path.
   build src/b01_alloc_per_call.rs b01_alloc_per_call debug
   build src/b01_alloc_per_call.rs b01_alloc_per_call release -O
   log=out/b01_alloc_per_call.release.emit-asm.txt
   rustc --edition 2024 -O --emit=asm src/b01_alloc_per_call.rs -o out/b01_alloc_per_call.release.s > "$log" 2>&1
   echo "[rustc --edition 2024 -O --emit=asm exit code: $?]" >> "$log"
-  s=out/b01_alloc_per_call.release.s
-  {
-    echo "# Functions of $s: drive_dyn, and every blanket-adapter method <T as DynNum>::get / <T as DynStore>::load"
-    echo "# (legacy mangling: \$LT\$ = <, \$GT\$ = >, \$u20\$ = space). Line numbers are those of the .s file."
-    fn_asm "$s" '_ZN[0-9]+b01_alloc_per_call9drive_dyn'
-    fn_asm "$s" '_ZN[0-9]+_[$]LT[$]T[$]u20[$]as[$]u20[$]b01_alloc_per_call[.][.]Dyn(Num|Store)[$]GT[$]'
-    echo
-    echo "# Every call or jmp through a register or memory operand (an indirect call) in the whole file:"
-    grep -nE '^\s+(call|jmp)[a-z]*\s+\*' "$s"
-    echo "# Every call to the allocator entry points in the whole file:"
-    grep -nE '^\s+(call|jmp)[a-z]*\s+.*(__rust_alloc|__rust_dealloc|__rust_no_alloc_shim|__rg_alloc|__rdl_alloc)' "$s"
-  } > out/b01_alloc_per_call.release.asm-extract.txt 2>&1
+  extract_asm
   # Claims 2-4: compile errors and their contrasts, debug as in ../run.sh.
   for f in src/b0[2-9]*.rs; do
     n=$(basename "$f" .rs)
     build "$f" "$n" debug
   done
   ;;
-*) echo "usage: bash run.sh smoke|main"; exit 2 ;;
+extract)
+  # Re-reads the existing .s only; used after the extraction regexes were fixed (README, "Superseded").
+  [ -f out/b01_alloc_per_call.release.s ] || { echo "run the main stage first"; exit 1; }
+  extract_asm
+  ;;
+*) echo "usage: bash run.sh smoke|main|extract"; exit 2 ;;
 esac

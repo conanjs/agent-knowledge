@@ -1,0 +1,125 @@
+$ rustc --edition 2024 -O src/b01_alloc_per_call.rs -o build/b01_alloc_per_call.release.exe
+error[E0277]: the size for values of type `dyn Future<Output = u32> + Send` cannot be known at compilation time
+  --> src/b01_alloc_per_call.rs:81:11
+   |
+81 |     ready(fut.as_mut())
+   |     ----- ^^^^^^^^^^^^ doesn't have a size known at compile-time
+   |     |
+   |     required by a bound introduced by this call
+   |
+   = help: the trait `Sized` is not implemented for `dyn Future<Output = u32> + Send`
+note: required by an implicit `Sized` bound in `ready`
+  --> src/b01_alloc_per_call.rs:69:10
+   |
+69 | fn ready<F: Future>(fut: Pin<&mut F>) -> F::Output {
+   |          ^ required by the implicit `Sized` requirement on this type parameter in `ready`
+help: consider removing this method call, as the receiver has type `Pin<Box<dyn Future<Output = u32> + Send>>` and `Pin<Box<dyn Future<Output = u32> + Send>>: Sized` trivially holds
+   |
+81 -     ready(fut.as_mut())
+81 +     ready(fut)
+   |
+help: consider relaxing the implicit `Sized` restriction
+   |
+69 | fn ready<F: Future + ?Sized>(fut: Pin<&mut F>) -> F::Output {
+   |                    ++++++++
+
+error[E0277]: the size for values of type `dyn Future<Output = String> + Send` cannot be known at compilation time
+   --> src/b01_alloc_per_call.rs:110:92
+    |
+110 |     count("2 Mem, adapter through &dyn DynStore", |k| { let mut f = mem_dyn.load(k); ready(f.as_mut()).len() as u64 });
+    |                                                                                      ----- ^^^^^^^^^^ doesn't have a size known at compile-time
+    |                                                                                      |
+    |                                                                                      required by a bound introduced by this call
+    |
+    = help: the trait `Sized` is not implemented for `dyn Future<Output = String> + Send`
+note: required by an implicit `Sized` bound in `ready`
+   --> src/b01_alloc_per_call.rs:69:10
+    |
+ 69 | fn ready<F: Future>(fut: Pin<&mut F>) -> F::Output {
+    |          ^ required by the implicit `Sized` requirement on this type parameter in `ready`
+help: consider removing this method call, as the receiver has type `Pin<Box<dyn Future<Output = String> + Send>>` and `Pin<Box<dyn Future<Output = String> + Send>>: Sized` trivially holds
+    |
+110 -     count("2 Mem, adapter through &dyn DynStore", |k| { let mut f = mem_dyn.load(k); ready(f.as_mut()).len() as u64 });
+110 +     count("2 Mem, adapter through &dyn DynStore", |k| { let mut f = mem_dyn.load(k); ready(f).len() as u64 });
+    |
+help: consider relaxing the implicit `Sized` restriction
+    |
+ 69 | fn ready<F: Future + ?Sized>(fut: Pin<&mut F>) -> F::Output {
+    |                    ++++++++
+
+error[E0277]: the size for values of type `dyn Future<Output = u32> + Send` cannot be known at compilation time
+   --> src/b01_alloc_per_call.rs:113:91
+    |
+113 |     count("4 Plus, adapter through &dyn DynNum", |k| { let mut f = plus_dyn.get(k); ready(f.as_mut()) as u64 });
+    |                                                                                     ----- ^^^^^^^^^^ doesn't have a size known at compile-time
+    |                                                                                     |
+    |                                                                                     required by a bound introduced by this call
+    |
+    = help: the trait `Sized` is not implemented for `dyn Future<Output = u32> + Send`
+note: required by an implicit `Sized` bound in `ready`
+   --> src/b01_alloc_per_call.rs:69:10
+    |
+ 69 | fn ready<F: Future>(fut: Pin<&mut F>) -> F::Output {
+    |          ^ required by the implicit `Sized` requirement on this type parameter in `ready`
+help: consider removing this method call, as the receiver has type `Pin<Box<dyn Future<Output = u32> + Send>>` and `Pin<Box<dyn Future<Output = u32> + Send>>: Sized` trivially holds
+    |
+113 -     count("4 Plus, adapter through &dyn DynNum", |k| { let mut f = plus_dyn.get(k); ready(f.as_mut()) as u64 });
+113 +     count("4 Plus, adapter through &dyn DynNum", |k| { let mut f = plus_dyn.get(k); ready(f) as u64 });
+    |
+help: consider relaxing the implicit `Sized` restriction
+    |
+ 69 | fn ready<F: Future + ?Sized>(fut: Pin<&mut F>) -> F::Output {
+    |                    ++++++++
+
+error[E0277]: the size for values of type `dyn Future<Output = u32> + Send` cannot be known at compilation time
+   --> src/b01_alloc_per_call.rs:115:137
+    |
+115 | ...let mut f = DynNum::get(&plus, k); ready(f.as_mut()) as u64 });
+    |                                       ----- ^^^^^^^^^^ doesn't have a size known at compile-time
+    |                                       |
+    |                                       required by a bound introduced by this call
+    |
+    = help: the trait `Sized` is not implemented for `dyn Future<Output = u32> + Send`
+note: required by an implicit `Sized` bound in `ready`
+   --> src/b01_alloc_per_call.rs:69:10
+    |
+ 69 | fn ready<F: Future>(fut: Pin<&mut F>) -> F::Output {
+    |          ^ required by the implicit `Sized` requirement on this type parameter in `ready`
+help: consider removing this method call, as the receiver has type `Pin<Box<dyn Future<Output = u32> + Send>>` and `Pin<Box<dyn Future<Output = u32> + Send>>: Sized` trivially holds
+    |
+115 -     count("6 Plus, adapter called on the concrete type (DynNum::get(&plus, k), no dyn)", |k| { let mut f = DynNum::get(&plus, k); ready(f.as_mut()) as u64 });
+115 +     count("6 Plus, adapter called on the concrete type (DynNum::get(&plus, k), no dyn)", |k| { let mut f = DynNum::get(&plus, k); ready(f) as u64 });
+    |
+help: consider relaxing the implicit `Sized` restriction
+    |
+ 69 | fn ready<F: Future + ?Sized>(fut: Pin<&mut F>) -> F::Output {
+    |                    ++++++++
+
+error[E0277]: the size for values of type `dyn Future<Output = u32> + Send` cannot be known at compilation time
+   --> src/b01_alloc_per_call.rs:117:89
+    |
+117 |     count("7 Zst, adapter through &dyn DynNum", |k| { let mut f = zst_dyn.get(k); ready(f.as_mut()) as u64 });
+    |                                                                                   ----- ^^^^^^^^^^ doesn't have a size known at compile-time
+    |                                                                                   |
+    |                                                                                   required by a bound introduced by this call
+    |
+    = help: the trait `Sized` is not implemented for `dyn Future<Output = u32> + Send`
+note: required by an implicit `Sized` bound in `ready`
+   --> src/b01_alloc_per_call.rs:69:10
+    |
+ 69 | fn ready<F: Future>(fut: Pin<&mut F>) -> F::Output {
+    |          ^ required by the implicit `Sized` requirement on this type parameter in `ready`
+help: consider removing this method call, as the receiver has type `Pin<Box<dyn Future<Output = u32> + Send>>` and `Pin<Box<dyn Future<Output = u32> + Send>>: Sized` trivially holds
+    |
+117 -     count("7 Zst, adapter through &dyn DynNum", |k| { let mut f = zst_dyn.get(k); ready(f.as_mut()) as u64 });
+117 +     count("7 Zst, adapter through &dyn DynNum", |k| { let mut f = zst_dyn.get(k); ready(f) as u64 });
+    |
+help: consider relaxing the implicit `Sized` restriction
+    |
+ 69 | fn ready<F: Future + ?Sized>(fut: Pin<&mut F>) -> F::Output {
+    |                    ++++++++
+
+error: aborting due to 5 previous errors
+
+For more information about this error, try `rustc --explain E0277`.
+[rustc exit code: 1]
