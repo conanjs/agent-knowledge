@@ -88,7 +88,7 @@ evaluate main.mjs: import "x" ────────────────�
 1. The docs say Deno does not implement the asynchronous `module.register()` API and point to `registerHooks()` instead ✅[^hooks].
 2. In 2.9.8 the named export still exists: `typeof register` printed `function`, and calling it did not throw ✅[^run]. Its hooks never ran: an `import("virtual:async")` that only the registered file could serve failed with `Unsupported scheme "virtual"`, and the hook's log line never printed ✅[^run]. `Module.register` and the default export's `register` were `undefined` ✅[^run]; 2.8.3 removed a `Module.register` stub ✅[^v283].
 3. So feature detection on `typeof register === "function"` gives a false positive in 2.9.8 ✅[^run]; check for `registerHooks` instead.
-4. The 2.8.0 and 2.8.1 release notes list `register()` fixes, including an `--experimental-loader` flag (§3.6) ✅[^v280] ✅[^v281]. Whether asynchronous `register()` hooks ran in any 2.8.x release, or whether `--experimental-loader` still works in 2.9.8, was not tested; the "not implemented" statement above holds for the docs page and the 2.9.8 lab.
+4. The 2.8.0 and 2.8.1 release notes list `register()` fixes, including an `--experimental-loader` flag (§3.6) ✅[^v280] ✅[^v281]. Whether asynchronous `register()` hooks ran in any 2.8.x release was not tested (it needs a 2.8.x image). In 2.9.8, `deno run` does not accept the flag: `--experimental-loader ./hooks.mjs`, `--experimental-loader=./hooks.mjs` and `--loader ./hooks.mjs` each failed with `error: unexpected argument '…' found`, exit 1, and neither `deno --help` nor `deno run --help` mentions a loader ✅[^rerun]. Given through `NODE_OPTIONS="--experimental-loader ./hooks.mjs"`, or as Node-style arguments to a spawned `process.execPath`, the flag was dropped without a message: the program ran, and the async hooks never served `virtual:async` ✅[^rerun]. The "not implemented" statement above holds for the docs page and the 2.9.8 lab. (Updated on 2026-12-04 from the T-200 re-run, case D5: this read "Whether asynchronous `register()` hooks ran in any 2.8.x release, or whether `--experimental-loader` still works in 2.9.8, was not tested; the 'not implemented' statement above holds for the docs page and the 2.9.8 lab.")
 
 ### 3.6 Version history (release notes)
 | Version | Change | Source |
@@ -211,6 +211,7 @@ In the swapped run, A is last registered, runs first, calls `nextLoad` (B, which
 | Same, with the name in `imports` but offline and never installed | Same error, naming the mapped version (`lodash-es@4`) ✅[^run] | The package was not fetched; the online fix was not run |
 | Hook serves a file outside the static graph | `Requires read access to "<path>"` until `--allow-read` ✅[^run] | Not part of the checked graph ⚠️ unverified (analysis, ours) |
 | `module.register("./hooks.mjs", import.meta.url)` | Returns, no error, hooks never run ✅[^run] | Async API not implemented ✅[^hooks] |
+| `deno run --experimental-loader ./hooks.mjs main.mjs` (Node.js style) | `error: unexpected argument '--experimental-loader' found`, exit 1; through `NODE_OPTIONS` or a spawned `process.execPath`, ignored without a message ✅[^rerun] | `deno run` in 2.9.8 accepts no such flag, and `deno --help` lists none ✅[^rerun]; preload a `registerHooks()` file with `--import` ✅[^hooks] |
 | Two loaders both override the same file | The one registered last wins unless it delegates ✅[^run] | LIFO ✅[^hooks] |
 | Hook neither calls `next*()` nor short-circuits | Error | Required by the contract ✅[^hooks] ✅[^node]; not run in the lab |
 
@@ -238,6 +239,7 @@ In the swapped run, A is last registered, runs first, calls `nextLoad` (B, which
 - [Deno v2.8.3 release notes](https://github.com/denoland/deno/releases/tag/v2.8.3) — Deno project, 2026. Rank 1. Backs: `Module.register` stub removed. [^v283]
 - [Deno v2.9.0 release notes](https://github.com/denoland/deno/releases/tag/v2.9.0) — Deno project, 2026. Rank 1. Backs: `registerHooks` fixes in 2.9.0. [^v290]
 - [Deno v2.9.2 release notes](https://github.com/denoland/deno/releases/tag/v2.9.2) — Deno project, 2026. Rank 1. Backs: preload under `--watch`. [^v292]
+- `research/deno/loader-hooks-2026-12-04/t200-rerun/` — lab re-run of 2026-12-04 for T-200, case D5, on the same `denoland/deno:alpine-2.9.8` image (`sha256:75749604…`, linux/amd64, `--network none`; Deno 2.9.8), one run per case, with the lab's async `c6/hooks.mjs`: `run.sh`, `d5-steps.sh`, `d5/`, `README.md`; raw output `out/smoke.txt` (no "loader" in `deno --help` or `deno run --help`, lines 11–15) and `out/d5.txt` (`register()` baseline lines 6–8; `--experimental-loader` both forms lines 11–17; `--loader` lines 20–22; `NODE_OPTIONS` lines 25–27; spawned `process.execPath` lines 30–35). [^rerun]
 
 ## Related
 - `deno/advanced/loader-hooks.md` — the how-to synthesized from this dive.

@@ -1,0 +1,99 @@
+## D2: the docs' HEALTHCHECK (app500/Dockerfile.alpine, unchanged) against a /health that answers 500
+$ docker build --pull=false --network none --progress=plain -f app500/Dockerfile.alpine -t t200-l5-health:local app500
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.alpine
+#1 transferring dockerfile: 593B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/denoland/deno:alpine-2.9.8
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 91B done
+#3 DONE 0.0s
+
+#4 [1/6] FROM docker.io/denoland/deno:alpine-2.9.8@sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01
+#4 resolve docker.io/denoland/deno:alpine-2.9.8@sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.21kB done
+#5 DONE 0.0s
+
+#6 [2/6] WORKDIR /app
+#6 CACHED
+
+#7 [3/6] COPY deno.json deno.lock* ./
+#7 CACHED
+
+#8 [4/6] RUN deno ci
+#8 CACHED
+
+#9 [5/6] COPY . .
+#9 DONE 0.0s
+
+#10 [6/6] RUN deno cache main.ts
+#10 DONE 0.3s
+
+#11 exporting to image
+#11 exporting layers 0.1s done
+#11 exporting manifest sha256:e6ff5cf72edbe8ea0d54c60e54346835c37e30602b5f9ae0f460d777a42c2990 0.0s done
+#11 exporting config sha256:d47f9815ceccd4691196cb70c969d5502964281133831d2cad18cc89a02a5336 0.0s done
+#11 exporting attestation manifest sha256:2ea65abd9e96ddc387272e17dd2966561b6bd748b86f5d2b246baaf41ed66a2a 0.0s done
+#11 exporting manifest list sha256:ab1828038023abe37bd4b5ee6ff91cfd56ba7d222c503bc140a9970a0814901a 0.0s done
+#11 naming to docker.io/library/t200-l5-health:local done
+#11 unpacking to docker.io/library/t200-l5-health:local 0.1s done
+#11 DONE 0.4s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/f1inl3e7rrl6q7e8p6ufnnx9c
+[exit 0]
+
+$ docker image inspect t200-l5-health:local --format {{json .Config.Healthcheck}}
+{"Test":["CMD-SHELL","deno eval \"try { await fetch('http://localhost:8000/health'); } catch { Deno.exit(1); }\""],"Interval":5000000000,"Timeout":3000000000}
+[exit 0]
+
+## D2a: run with the image's own HEALTHCHECK (interval 5s, timeout 3s, default retries 3)
+$ docker run -d --name t200-l5-d2 --network none t200-l5-health:local
+f9ee4a82be5c1f6da3e9afe94b54bfdaed3bf950bd4df9147c8b00c13707c20e
+[exit 0]
+
+health log entries after polling: 5
+
+$ docker exec t200-l5-d2 deno eval const r = await fetch("http://localhost:8000/health"); console.log(r.status, await r.text())
+500 broken
+[exit 0]
+
+$ docker inspect --format {{.State.Health.Status}} failingStreak={{.State.Health.FailingStreak}} t200-l5-d2
+healthy failingStreak=0
+[exit 0]
+
+$ docker inspect --format {{range .State.Health.Log}}exit={{.ExitCode}} output={{printf "%q" .Output}}{{println}}{{end}} t200-l5-d2
+exit=0 output=""
+exit=0 output=""
+exit=0 output=""
+exit=0 output=""
+exit=0 output=""
+
+[exit 0]
+
+$ docker logs t200-l5-d2
+Listening on http://0.0.0.0:8000/ (http://localhost:8000/)
+[exit 0]
+
+## D2b: contrast, same image, a health command that also checks the status (r.ok); interval 2s, retries 3
+$ docker run -d --name t200-l5-d2b --network none --health-interval 2s --health-timeout 3s --health-retries 3 --health-cmd deno eval "const r = await fetch('http://localhost:8000/health'); if (!r.ok) Deno.exit(1);" t200-l5-health:local
+293b5bb389cb33cb2c0db0a22a23b0c33a4e3fa78eb6e4e4b3181711525374cd
+[exit 0]
+
+$ docker inspect --format {{.State.Health.Status}} failingStreak={{.State.Health.FailingStreak}} t200-l5-d2b
+unhealthy failingStreak=3
+[exit 0]
+
+$ docker inspect --format {{range .State.Health.Log}}exit={{.ExitCode}} output={{printf "%q" .Output}}{{println}}{{end}} t200-l5-d2b
+exit=1 output=""
+exit=1 output=""
+exit=1 output=""
+
+[exit 0]
+

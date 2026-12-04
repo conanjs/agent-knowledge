@@ -1,0 +1,116 @@
+deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+v8 15.0.245.2-rusty
+typescript 6.0.3
+
+DENO_DIR=/deno-dir/
+$ ls -A $DENO_DIR
+
+## D4a: deno ci, plain (as the original t4)
+$ cat deno.json
+{
+  "imports": { "@std/assert": "jsr:@std/assert@1.0.13" },
+  "lock": { "frozen": true }
+}
+[exit 0]
+
+$ cat deno.lock
+{
+  "version": "5"
+}
+[exit 0]
+
+$ deno ci
+Download https://jsr.io/@std/assert/meta.json
+[exit 0]
+
+$ diff -u /w/d4/deno.lock deno.lock
+[diff exit 0]
+
+$ ls -A
+deno.json
+deno.lock
+main.ts
+
+$ find $DENO_DIR -type f | sort
+/deno-dir/dep_analysis_cache_v2
+/deno-dir/dep_analysis_cache_v2-shm
+/deno-dir/dep_analysis_cache_v2-wal
+/deno-dir/node_analysis_cache_v2
+/deno-dir/node_analysis_cache_v2-shm
+/deno-dir/node_analysis_cache_v2-wal
+
+## D4b: deno ci -L debug
+$ deno ci -L debug > out/d4b-deno-ci-debug.txt 2>&1
+[exit 0]
+lines in log: 23
+
+$ diff -u /w/d4/deno.lock deno.lock
+[diff exit 0]
+
+$ ls -A
+deno.json
+deno.lock
+main.ts
+
+$ find $DENO_DIR -type f | sort
+/deno-dir/dep_analysis_cache_v2
+/deno-dir/dep_analysis_cache_v2-shm
+/deno-dir/dep_analysis_cache_v2-wal
+/deno-dir/node_analysis_cache_v2
+/deno-dir/node_analysis_cache_v2-shm
+/deno-dir/node_analysis_cache_v2-wal
+
+## D4c: deno install --frozen -L debug
+$ deno install --frozen -L debug > out/d4c-install-frozen-debug.txt 2>&1
+[exit 0]
+lines in log: 18
+
+$ diff -u /w/d4/deno.lock deno.lock
+[diff exit 0]
+
+$ ls -A
+deno.json
+deno.lock
+main.ts
+
+$ find $DENO_DIR -type f | sort
+/deno-dir/dep_analysis_cache_v2
+/deno-dir/dep_analysis_cache_v2-shm
+/deno-dir/dep_analysis_cache_v2-wal
+/deno-dir/node_analysis_cache_v2
+/deno-dir/node_analysis_cache_v2-shm
+/deno-dir/node_analysis_cache_v2-wal
+
+## D4d: after deno ci, does the program run? (deno run main.ts)
+$ deno ci
+Download https://jsr.io/@std/assert/meta.json
+[exit 0]
+
+$ deno run main.ts
+Download https://jsr.io/@std/assert/meta.json
+error: JSR package manifest for '@std/assert' failed to load. Import 'https://jsr.io/@std/assert/meta.json' failed.
+    at file:///tmp/d4/main.ts:1:24
+[exit 1]
+
+## D4e: contrast, deno install without --frozen (lockfile may be updated)
+$ deno install --frozen=false
+Download https://jsr.io/@std/assert/meta.json
+[exit 0]
+
+$ diff -u /w/d4/deno.lock deno.lock
+[diff exit 0]
+
+$ ls -A
+deno.json
+deno.lock
+main.ts
+
+$ find $DENO_DIR -type f | sort
+/deno-dir/dep_analysis_cache_v2
+/deno-dir/dep_analysis_cache_v2-shm
+/deno-dir/dep_analysis_cache_v2-wal
+/deno-dir/node_analysis_cache_v2
+/deno-dir/node_analysis_cache_v2-shm
+/deno-dir/node_analysis_cache_v2-wal
+
+[docker run exit 0]
