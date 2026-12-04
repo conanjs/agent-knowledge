@@ -69,7 +69,7 @@ evaluate main.mjs: import "x" ────────────────�
 5. The hooks are synchronous and run in the same thread as the application, for both ES modules (ECMAScript modules, `import`) and CommonJS (`require()`) ✅[^hooks].
 
 ### 3.2 Installing the hooks before anything imports
-1. Hooks can be registered in the entry file, but the docs recommend a separate loader file preloaded with `--import`, an alias of `--preload`, so the hooks exist before any import runs ✅[^hooks]. The lab confirmed the alias: `--preload ./loader.mjs` and `--import ./loader.mjs` gave the same result ✅[^run].
+1. Hooks can be registered in the entry file, but the docs recommend a separate loader file preloaded with `--import`, an alias of `--preload`, so the hooks exist before any import runs ✅[^hooks]. The lab confirmed only that 2.9.8 accepts the alias: `--preload ./loader.mjs` and `--import ./loader.mjs` gave the same output in case c1 ✅[^run]. (Corrected on 2026-12-04: this read as proof that `--preload` installs the hooks, but in c1 both runs fail at the graph step, before any hook can run, so the identical output says nothing about the hooks; that `--preload` preloads them rests on the docs.)
 2. The flag is available on `deno run`, `deno test`, `deno bench` and `deno serve`, and it can be repeated; loaders register in the order given ✅[^hooks]. The lab ran a mock loader under `deno test --import` (case c3) ✅[^run].
 3. The `--preload`/`--import` flag itself arrived in 2.4.0 ✅[^v240]; 2.6.0 made `deno compile` honour `--preload` ✅[^v260]; 2.8.1 allowed `npm:` specifiers in `--preload` and `--import` ✅[^v281]; 2.9.2 made preload modules run under `--watch` ✅[^v292].
 
@@ -80,7 +80,7 @@ evaluate main.mjs: import "x" ────────────────�
 ### 3.4 Why Deno's module graph limits hooks
 1. Deno analyses the module graph before execution, so `jsr:`, `npm:` and `https:` specifiers that appear only in hook-generated source are not resolved automatically; the error reads `Could not find constraint '<name>' in the list of packages.` ✅[^hooks].
 2. The documented fix is to declare the package in the `imports` map of `deno.json` and import the mapped name; the docs call the error working as designed, because dependency resolution is driven by the lockfile ✅[^hooks].
-3. The same ahead-of-time step also rejects a static import of a bare name that `deno.json` does not declare: case c1 failed with `error: Import "greeting" not a dependency` both with and without the loader, so the resolve hook never ran ✅[^run]. That the cause is the graph step is our reading of the two outputs being identical ⚠️ unverified (analysis, ours). Two ways round it worked: declare the bare name in `imports` and let the hook re-point it (case c1map), or reach it through dynamic `import()` (case c1, `main-dynamic.mjs`) ✅[^run].
+3. The same ahead-of-time step also rejects a static import of a bare name that `deno.json` does not declare: case c1 failed with `error: Import "greeting" not a dependency` both with and without the loader, so the resolve hook never ran ✅[^run] (inferred: c1's loader logs nothing, and the error is identical to the run without it; had the hook run, it would have re-pointed `greeting`). That the cause is the graph step is our reading of the two outputs being identical ⚠️ unverified (analysis, ours). Two ways round it worked: declare the bare name in `imports` and let the hook re-point it (case c1map), or reach it through dynamic `import()` (case c1, `main-dynamic.mjs`) ✅[^run].
 4. A module that only the hooks know about is outside the statically checked graph, so reading it needs `--allow-read`: the dynamic `import("greeting")` failed with `Requires read access to "/w/c1/greeting-impl.mjs"` until the flag was added ✅[^run].
 5. A `virtual:` specifier in a static import passed the graph step and was served by the hooks (case c2) ✅[^run].
 
@@ -88,14 +88,15 @@ evaluate main.mjs: import "x" ────────────────�
 1. The docs say Deno does not implement the asynchronous `module.register()` API and point to `registerHooks()` instead ✅[^hooks].
 2. In 2.9.8 the named export still exists: `typeof register` printed `function`, and calling it did not throw ✅[^run]. Its hooks never ran: an `import("virtual:async")` that only the registered file could serve failed with `Unsupported scheme "virtual"`, and the hook's log line never printed ✅[^run]. `Module.register` and the default export's `register` were `undefined` ✅[^run]; 2.8.3 removed a `Module.register` stub ✅[^v283].
 3. So feature detection on `typeof register === "function"` gives a false positive in 2.9.8 ✅[^run]; check for `registerHooks` instead.
+4. The 2.8.0 and 2.8.1 release notes list `register()` fixes, including an `--experimental-loader` flag (§3.6) ✅[^v280] ✅[^v281]. Whether asynchronous `register()` hooks ran in any 2.8.x release, or whether `--experimental-loader` still works in 2.9.8, was not tested; the "not implemented" statement above holds for the docs page and the 2.9.8 lab.
 
 ### 3.6 Version history (release notes)
 | Version | Change | Source |
 |---|---|---|
 | 2.4.0 | `--preload` / `--import` flag added | ✅[^v240] |
 | 2.6.0 | `deno compile` supports `--preload` | ✅[^v260] |
-| 2.8.0 | `module.registerHooks()` for CommonJS, then ESM `import()` support; `registerHooks()` in compiled binaries; fix for custom file type loaders | ✅[^v280] |
-| 2.8.1 | `npm:` specifiers allowed in `--preload` and `--import` | ✅[^v281] |
+| 2.8.0 | `module.registerHooks()` for CommonJS, then ESM `import()` support; `registerHooks()` in compiled binaries; fix for custom file type loaders. The same notes also list `module.register()` fixes: no panic when importing built-ins after `register()` (#33920), and `register()` hooks run in worker threads with a new `--experimental-loader` flag (#33906) | ✅[^v280] |
+| 2.8.1 | `npm:` specifiers allowed in `--preload` and `--import`; `register` attached as a static on `Module` (#34305) | ✅[^v281] |
 | 2.8.3 | `Module.register` stub no longer exposed; static module loads unblocked when `registerHooks` is active | ✅[^v283] |
 | 2.9.0 | `registerHooks` with no hook allowed; import attributes and custom module types in ESM hooks; resolve hook works for nested imports | ✅[^v290] |
 | 2.9.2 | Preload modules run under `--watch` | ✅[^v292] |

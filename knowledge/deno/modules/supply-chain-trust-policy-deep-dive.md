@@ -13,7 +13,7 @@ ranked-sources: true
 # Deno's npm publishing-trust policy, end to end
 
 ## Summary
-**TL;DR:** Since Deno 2.9.0, `trust-policy=no-downgrade` in `.npmrc` makes the npm resolver refuse a version whose publishing-trust evidence is weaker than that of any earlier-published version of the same package. Deno 2.9.8 ranks three signals from npm's package metadata: staged publish (3), trusted publishing backed by provenance (2), provenance alone (1); anything else is "no trust evidence" (0). Run against a local fake registry with no network, 2.9.8 blocked a plain release after a staged one and after a provenance one, even on the very first install, accepted an excluded package and a release older than `trust-policy-ignore-after`, wrote no `trust` field to `deno.lock`, and let `deno ci` install a downgraded version that was already locked. The supply-chain docs page describes a lockfile-based baseline with a `trust` field and counts trusted publishing on its own; the 2.9.8 source and the lab do not.
+**TL;DR:** Since Deno 2.9.0, `trust-policy=no-downgrade` in `.npmrc` makes the npm resolver refuse a version whose publishing-trust evidence is weaker than that of any earlier-published version of the same package. Deno 2.9.8 ranks three signals from npm's package metadata: staged publish (3), trusted publishing backed by provenance (2), provenance alone (1); anything else is "no trust evidence" (0). Run against a local fake registry with no network, 2.9.8 blocked a plain release after a staged one, and a release carrying only a trusted-publisher flag (which counts as no evidence) after a provenance one, even on the very first install (corrected on 2026-12-04: this read "blocked a plain release after a staged one and after a provenance one"; in case r5 the later release was not plain, it had a trusted-publisher flag without provenance), accepted an excluded package and a release older than `trust-policy-ignore-after`, wrote no `trust` field to `deno.lock`, and let `deno ci` install a downgraded version that was already locked. The supply-chain docs page describes a lockfile-based baseline with a `trust` field and counts trusted publishing on its own; the 2.9.8 source and the lab do not.
 **Use this when:** you review a Deno project's defences against a stolen npm maintainer token, configure `.npmrc` for CI, or need to know what the trust policy, the minimum release age and `deno ci` each catch.
 **Depth:** the three signals and their ranking in the source; every `.npmrc` key the policy reads; the exact error; the publish-date comparison; nine trust cases, six age cases and three `deno ci` cases run in 2.9.8 against a local registry; offline behaviour; `deno audit`; the docs-versus-source disagreements; a failure matrix.
 
@@ -35,7 +35,7 @@ Four actors take part when `deno install` picks an npm version with the policy o
 
 - **`.npmrc`** — its job: switch the policy on and tune it, via `trust-policy`, `trust-policy-ignore-after` and `trust-policy-exclude[]`.
 - **The npm registry** — its job: serve the full packument with publish times and trust signals, via `GET /<package>`.
-- **Deno's npm resolver** — its job: choose the highest matching version that passes the minimum age, then check its trust rank against every earlier-published version, via `check_trust_policy`.
+- **Deno's npm resolver** — its job: choose the highest matching version that passes the minimum age (or the `latest` dist-tag directly when it satisfies the range ✅[^src-common]), then check its trust rank against every earlier-published version, via `check_trust_policy`.
 - **`deno.lock`** — its job: pin the chosen version and integrity hash, via its `npm` section; it holds no trust data in 2.9.8.
 
 ```
@@ -84,7 +84,7 @@ The docs page does not mention `trust-policy-ignore-after` or `trust-policy-excl
 ### 3.5 Version history
 | Version | Change | Source |
 |---|---|---|
-| 2.6.0 | `deno audit` socket.dev integration | ✅[^v260] |
+| 2.6.0 | `deno audit` socket.dev integration (listed as `feat(unstable)`) | ✅[^v260] |
 | 2.8.0 | `.npmrc` `min-release-age`; `deno ci`; `deno audit --fix` | ✅[^v280] |
 | 2.9.0 | Publishing-trust ranking and the `no-downgrade` policy; minimum dependency age on by default | ✅[^v290] |
 | 2.9.1 | `trust-policy-exclude` matches case-insensitively | ✅[^v291] |
@@ -145,14 +145,15 @@ $ grep -A6 '"npm"' deno.lock
 | Default | Off | ✅[^supply] ✅[^src-npmrc] |
 | Ranks | staged 3 > trusted publishing with provenance 2 > provenance 1 > none 0 | ✅[^src-registry] |
 | Compared against | Strongest evidence on any earlier-published version, by publish date | ✅[^src-common] ✅[^run] |
-| Prereleases | Skipped when looking for earlier evidence, per the resolver | ✅[^src-common] |
+| Prereleases | Skipped when looking for earlier evidence, unless the version being checked is itself a prerelease (corrected on 2026-12-04: the condition was missing; the row read only "Skipped when looking for earlier evidence, per the resolver") | ✅[^src-common] |
+| Version with no publish time in the packument | Accepted: the check fails open, and an earlier version without a publish time is left out of the comparison | ✅[^src-common] |
 | Exemptions | `trust-policy-exclude[]=<name>` (case-insensitive), `trust-policy-ignore-after=<minutes>` | ✅[^src-npmrc] ✅[^v291] ✅[^run] |
 | Lockfile | No trust data written | ✅[^run] ✅[^src-lockfile] |
 | Locked versions | Not re-checked by `deno ci` | ✅[^run] |
 | Exit code on downgrade | 1 | ✅[^run] |
 
 **Invariants:**
-- The policy can only reject a version during resolution; it never changes which version a lockfile pins ✅[^run].
+- The policy can only reject a version during resolution; it never changes which version a lockfile pins ✅[^run], and it does not fall back to an older version that would pass: the resolver returns the error ✅[^src-common].
 - The minimum age filter runs first, then the trust check on the version it picked ✅[^src-common].
 
 ## 6. Trade-offs, pitfalls & misconceptions
@@ -166,10 +167,10 @@ $ grep -A6 '"npm"' deno.lock
 | A downgraded version already in `deno.lock` | Installs, exit 0 ✅[^run] | The check runs only when a version is resolved ✅[^run] |
 | Any `trust-policy` value other than `no-downgrade` | Silently off ✅[^supply] ✅[^run] | Unknown values fall back to off ✅[^src-npmrc] |
 | Old packages published before provenance existed | Pass only if no earlier version had evidence; otherwise use `trust-policy-ignore-after` ✅[^src-common] | The comparison is per package history |
-| A package whose maintainers moved back to token publishing | Blocked until excluded ✅[^run] | Indistinguishable from a stolen token |
+| A package whose maintainers moved back to token publishing | Blocked until excluded ✅[^run], or until the new release is older than `trust-policy-ignore-after` ✅[^src-common] ✅[^run] | Indistinguishable from a stolen token |
 | `--minimum-dependency-age=3days` | Exit 0, resolved as with the 24-hour default ✅[^run] | An invalid flag value was not rejected; the same kind of bad value in `deno.json` (`"soon"`) failed with `Unsupported "minimumDependencyAge" value.` ✅[^run] |
 | Offline `deno ci` with a lockfile missing a `jsr:` entry | Printed `Download https://jsr.io/@std/assert/meta.json`, exit 0, lockfile unchanged ✅[^run] | A frozen check needs a resolved entry, and resolution failed quietly offline ⚠️ unverified (analysis, ours) |
-| Offline `deno install` with the policy on | Fails on the registry download, nothing about the policy printed; debug log shows only `.npmrc found at` ✅[^run] | The check needs the full packument ✅[^supply] |
+| Offline `deno install` with the policy on | Fails on the registry download, nothing about the policy printed; the debug log, filtered for `.npmrc`, trust and age, shows only two `.npmrc` lines (`.npmrc found at: '/w/t1/.npmrc'` and `Only project .npmrc file found`) and nothing about trust or age (corrected on 2026-12-04: this read "debug log shows only `.npmrc found at`"; the raw output has a second `.npmrc` line) ✅[^run] | The check needs the full packument ✅[^supply] |
 | `deno ci` in a `deno.json`-only project | Exit 0, no `node_modules` ✅[^run] | Packages stay in the global cache unless `node_modules` mode is on (see `deno/modules/dependency-management.md`) |
 
 **Misconceptions:**
@@ -193,7 +194,7 @@ $ grep -A6 '"npm"' deno.lock
 - [deno ci](https://docs.deno.com/runtime/reference/cli/ci/) — Deno project, living, retrieved 2026-12-04. Rank 1. Backs: lockfile required, `node_modules` wiped, `--frozen`. [^ci]
 - [deno audit](https://docs.deno.com/runtime/reference/cli/audit/) — Deno project, living, retrieved 2026-12-04. Rank 1. Backs: flags, `--fix`. [^audit]
 - [libs/npm/registry.rs at v2.9.8](https://github.com/denoland/deno/blob/v2.9.8/libs/npm/registry.rs) — Deno project, 2026. Rank 1. Backs: `TrustEvidence`, ranks, `get_trust_evidence`. [^src-registry]
-- [libs/npm/resolution/common.rs at v2.9.8](https://github.com/denoland/deno/blob/v2.9.8/libs/npm/resolution/common.rs) — Deno project, 2026. Rank 1. Backs: publish-date comparison, prerelease skip, ignore-after cutoff, error text. [^src-common]
+- [libs/npm/resolution/common.rs at v2.9.8](https://github.com/denoland/deno/blob/v2.9.8/libs/npm/resolution/common.rs) — Deno project, 2026. Rank 1. Backs: publish-date comparison, prerelease skip and its exception, ignore-after cutoff, error text, fail-open without a publish time, the `latest` dist-tag shortcut, no fallback to an older version; re-read on 2026-12-04. [^src-common]
 - [libs/npmrc/lib.rs at v2.9.8](https://github.com/denoland/deno/blob/v2.9.8/libs/npmrc/lib.rs) — Deno project, 2026. Rank 1. Backs: `.npmrc` keys and fallback to off. [^src-npmrc]
 - [libs/lockfile at v2.9.8](https://github.com/denoland/deno/tree/v2.9.8/libs/lockfile) — Deno project, 2026. Rank 1. Backs: no `trust` key in the lockfile code. [^src-lockfile]
 - [Deno v2.6.0 release notes](https://github.com/denoland/deno/releases/tag/v2.6.0) — Deno project, 2025. Rank 1. Backs: audit socket.dev integration. [^v260]
