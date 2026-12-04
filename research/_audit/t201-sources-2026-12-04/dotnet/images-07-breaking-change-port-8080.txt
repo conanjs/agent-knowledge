@@ -1,0 +1,20 @@
+Repository: https://github.com/dotnet/docs
+Ref: main (commit f513795f04edb537bf69455627736ac5c6eb3d93)
+File: docs/core/compatibility/containers/8.0/aspnet-port.md (107 lines)
+URL: https://github.com/dotnet/docs/blob/f513795f04edb537bf69455627736ac5c6eb3d93/docs/core/compatibility/containers/8.0/aspnet-port.md
+Fetched from: https://raw.githubusercontent.com/dotnet/docs/f513795f04edb537bf69455627736ac5c6eb3d93/docs/core/compatibility/containers/8.0/aspnet-port.md
+Date read: 2026-12-04
+Backs: C8: .NET 8 changed the container default port from 80 to 8080
+Lines quoted: 2-4, 8-10, 22-24
+
+     2 | title: "Breaking change: Default ASP.NET Core port changed from 80 to 8080"
+     3 | description: Learn about the breaking change in containers where the default ASP.NET Core port changed from 80 to 8080.
+     4 | ms.date: 07/12/2023
+     ...
+     8 | The default ASP.NET Core port configured in .NET container images has been updated from port 80 to 8080.
+     9 | 
+    10 | We also added the new `ASPNETCORE_HTTP_PORTS` environment variable as a simpler alternative to `ASPNETCORE_URLS`. The new variable expects a semicolon delimited list of ports numbers, while the older variable expects a more complicated syntax.
+     ...
+    22 | ## New behavior
+    23 | 
+    24 | Starting with .NET 8, if you map to port 80 in the container without explicitly setting the ASP.NET Core port used in the container to 80, any attempt to connect to that mapped port will fail.

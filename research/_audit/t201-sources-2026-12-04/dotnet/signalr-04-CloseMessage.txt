@@ -1,0 +1,32 @@
+Repository: https://github.com/dotnet/aspnetcore
+Ref: tag v10.0.12 (commit cb21a42eafcd44cc35fad48d99dc82ff7512ce2f)
+File: src/SignalR/common/SignalR.Common/src/Protocol/CloseMessage.cs (52 lines)
+URL: https://github.com/dotnet/aspnetcore/blob/v10.0.12/src/SignalR/common/SignalR.Common/src/Protocol/CloseMessage.cs
+Fetched from: https://raw.githubusercontent.com/dotnet/aspnetcore/v10.0.12/src/SignalR/common/SignalR.Common/src/Protocol/CloseMessage.cs
+Date read: 2026-12-04
+Backs: C1, C2: meaning of CloseMessage.AllowReconnect; CloseMessage.Empty has it false
+Lines quoted: 14-27, 39-46
+
+    14 |     /// <summary>
+    15 |     /// An empty close message with no error and <see cref="AllowReconnect"/> set to <see langword="false"/>.
+    16 |     /// </summary>
+    17 |     public static readonly CloseMessage Empty = new CloseMessage(error: null, allowReconnect: false);
+    18 | 
+    19 |     /// <summary>
+    20 |     /// Gets the optional error message.
+    21 |     /// </summary>
+    22 |     public string? Error { get; }
+    23 | 
+    24 |     /// <summary>
+    25 |     /// If <see langword="false"/>, clients with automatic reconnects enabled should not attempt to automatically reconnect after receiving the <see cref="CloseMessage"/>.
+    26 |     /// </summary>
+    27 |     public bool AllowReconnect { get; }
+     ...
+    39 |     /// Initializes a new instance of the <see cref="CloseMessage"/> class with an optional error message and a <see cref="bool"/> indicating whether or not a client with
+    40 |     /// automatic reconnects enabled should attempt to reconnect upon receiving the message.
+    41 |     /// </summary>
+    42 |     /// <param name="error">An optional error message.</param>
+    43 |     /// <param name="allowReconnect">
+    44 |     /// <see langword="true"/>, if client with automatic reconnects enabled should attempt to reconnect after receiving the <see cref="CloseMessage"/>;
+    45 |     /// <see langword="false"/>, if the client should not try to reconnect whether or not automatic reconnects are enabled.
+    46 |     /// </param>
