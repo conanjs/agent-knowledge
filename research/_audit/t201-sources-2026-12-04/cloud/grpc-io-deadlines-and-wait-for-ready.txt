@@ -1,0 +1,29 @@
+# grpc.io guides "Deadlines" (https://grpc.io/docs/guides/deadlines/) and "Wait-for-Ready" (https://grpc.io/docs/guides/wait-for-ready/), read as source from grpc/grpc.io at main commit 88ec59ee360ea23b1212ed6bbb12959747ac88e3
+# Read on 2026-12-04 (Windows 11, Git Bash) from the files named below; line numbers are the source file's own.
+
+== https://github.com/grpc/grpc.io/blob/88ec59ee360ea23b1212ed6bbb12959747ac88e3/content/en/docs/guides/deadlines.md#L25-L27
+   25  By default, gRPC does not set a deadline which means it is possible for a
+   26  client to end up waiting for a response effectively forever. To avoid this you
+   27  should always explicitly set a realistic deadline in your clients. To determine
+
+== https://github.com/grpc/grpc.io/blob/88ec59ee360ea23b1212ed6bbb12959747ac88e3/content/en/docs/guides/wait-for-ready.md#L9-L18
+    9  This is a feature which can be used on a stub which will cause the RPCs to wait
+   10  for the server to become available before sending the request.  This allows
+   11  for robust batch workflows since transient server problems won't cause failures.
+   12  The deadline still applies, so the wait will be interrupted if the deadline is
+   13  passed.
+   14  
+   15  When an RPC is created when the channel has failed to connect to the server,
+   16  without Wait-for-Ready it will immediately return a failure; with Wait-for-Ready
+   17  it will simply be queued until the connection becomes ready.  The default is
+   18  **without** Wait-for-Ready.
+
+== https://github.com/grpc/grpc.io/blob/88ec59ee360ea23b1212ed6bbb12959747ac88e3/content/en/docs/guides/wait-for-ready.md#L47-L53
+   47  else Channel state: TRANSIENT_FAILURE
+   48    alt with Wait-for-Ready
+   49      CH-->>CH: Wait for channel<br>becoming READY<br>(or a permanent failure)
+   50      CH->>S: Send message
+   51    else without Wait-for-Ready
+   52      CH->>A: Failure
+   53    end
+

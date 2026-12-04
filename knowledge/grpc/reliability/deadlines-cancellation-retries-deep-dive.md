@@ -152,7 +152,7 @@ By default an RPC started while the channel has failed to connect fails at once;
 | Default | `Unavailable (14)`, "connect: connection refused", immediately | ✅[^l14] |
 | `grpc.WaitForReady(true)` | `DeadlineExceeded (4)` after ~2 s; the message keeps the last connection error | ✅[^l15] |
 
-Wait-for-ready without a deadline would queue forever while the server is down. ⚠️ unverified (analysis, ours: the guide says the deadline is what interrupts the wait)
+Wait-for-ready without a deadline would queue forever while the server is down: the call stays queued until the channel becomes ready or fails permanently, and the deadline is what the guide names to interrupt that wait ✅[^wfr]; gRPC sets no deadline by default ✅[^dl]. The client can still cancel the call (§4). Not run in the lab. (Settled on 2026-12-04 from the grpc.io Wait-for-Ready and Deadlines guides, excerpt `research/_audit/t201-sources-2026-12-04/cloud/grpc-io-deadlines-and-wait-for-ready.txt`; this was "⚠️ unverified (analysis, ours: the guide says the deadline is what interrupts the wait)".)
 
 ## 7. Choosing a status code
 
@@ -196,12 +196,12 @@ Seven codes are **never** produced by the library: `INVALID_ARGUMENT`, `NOT_FOUN
 6. Retry only at one layer of a chain. ⚠️ unverified (analysis, ours)
 
 ## References
-- [Deadlines](https://grpc.io/docs/guides/deadlines/) — gRPC project, living (retrieved 2026-12-04). Backs: §3 no default, client `DEADLINE_EXCEEDED`, server cancels, handler must stop, propagation in Go/Java/C++, timeout with elapsed time deducted, choosing a value. [^dl]
+- [Deadlines](https://grpc.io/docs/guides/deadlines/) — gRPC project, living (retrieved 2026-12-04). Backs: §3 no default, client `DEADLINE_EXCEEDED`, server cancels, handler must stop, propagation in Go/Java/C++, timeout with elapsed time deducted, choosing a value; §6 no default deadline (excerpt read 2026-12-04: `research/_audit/t201-sources-2026-12-04/cloud/grpc-io-deadlines-and-wait-for-ready.txt`). [^dl]
 - [Cancellation](https://grpc.io/docs/guides/cancellation/) — gRPC project, living (retrieved 2026-12-04). Backs: §4 causes, propagation, handler must check, automatic outgoing cancellation, reason stays on the client. [^can]
 - [Retry](https://grpc.io/docs/guides/retry/) — gRPC project, living (retrieved 2026-12-04). Backs: §5 on by default with no default policy, transparent retry, policy example, jitter, throttling, commit on headers. [^rt]
 - [Status Codes](https://grpc.io/docs/guides/status-codes/) — gRPC project, living (retrieved 2026-12-04). Backs: §7 codes and meanings, codes never produced by the library; §3.2 `DEADLINE_EXCEEDED` after success. [^sc]
 - [gRFC A6: gRPC Retry Design](https://github.com/grpc/proposal/blob/master/A6-client-retries.md) — gRPC project, 2017, living (retrieved 2026-12-04 as raw Markdown). Backs: §5 field rules, cap of 5, backoff formula, deadline across attempts, commit rules, transparent retries, `grpc-previous-rpc-attempts`, pushback, throttling scope; §5.5 hedging and Go not implementing it. [^a6]
-- [Wait-for-Ready](https://grpc.io/docs/guides/wait-for-ready/) — gRPC project, living (retrieved 2026-12-04). Backs: §6. [^wfr]
+- [Wait-for-Ready](https://grpc.io/docs/guides/wait-for-ready/) — gRPC project, living (retrieved 2026-12-04). Backs: §6, including the wait ending at ready, a permanent failure or the deadline (excerpt read 2026-12-04: `research/_audit/t201-sources-2026-12-04/cloud/grpc-io-deadlines-and-wait-for-ready.txt`). [^wfr]
 - [context package](https://pkg.go.dev/context) — The Go Authors, living (retrieved 2026-12-04, go1.27.4). Backs: §3.3 `Background` has no deadline and is never canceled; §3.4 a child context keeps the parent's earlier deadline; §8. [^goctx]
 - [Lab README](../../../research/grpc/deadlines-cancellation-retries-2026-12-04/README.md) — `research/grpc/deadlines-cancellation-retries-2026-12-04/`: `main.go`, `run.sh`, the service configs, `go.mod`, `go.sum`, `sources.md`; grpc-go v1.85.0, go1.27.4 in `golang:1.27.4`, Docker Desktop 29.9.2 linux/amd64, 2026-12-04.
 - [out/03-no-deadline-slow.txt](../../../research/grpc/deadlines-cancellation-retries-2026-12-04/out/03-no-deadline-slow.txt) — no deadline, 5 s handler. Backs: §3.1. [^l03]

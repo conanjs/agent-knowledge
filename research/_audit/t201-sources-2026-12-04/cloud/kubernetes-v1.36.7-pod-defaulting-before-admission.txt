@@ -1,0 +1,128 @@
+# kubernetes/kubernetes v1.36.7 (tag object d3c95db541247f43235f42a57bda49eeb15a1eba, commit 496e42aee60ca4016d24780737a885cdfabee2a7): Pod defaulting copies limits to requests; the create handler decodes (and defaults) before mutating admission; LimitRanger only fills requests that are missing
+# Read on 2026-12-04 (Windows 11, Git Bash) from the files named below; line numbers are the source file's own.
+
+== https://github.com/kubernetes/kubernetes/blob/v1.36.7/pkg/apis/core/v1/defaults.go#L164-L180
+  164  func SetDefaults_Pod(obj *v1.Pod) {
+  165  	// If limits are specified, but requests are not, default requests to limits
+  166  	// This is done here rather than a more specific defaulting pass on v1.ResourceRequirements
+  167  	// because we only want this defaulting semantic to take place on a v1.Pod and not a v1.PodTemplate
+  168  	for i := range obj.Spec.Containers {
+  169  		// set requests to limits if requests are not specified, but limits are
+  170  		if obj.Spec.Containers[i].Resources.Limits != nil {
+  171  			if obj.Spec.Containers[i].Resources.Requests == nil {
+  172  				obj.Spec.Containers[i].Resources.Requests = make(v1.ResourceList)
+  173  			}
+  174  			for key, value := range obj.Spec.Containers[i].Resources.Limits {
+  175  				if _, exists := obj.Spec.Containers[i].Resources.Requests[key]; !exists {
+  176  					obj.Spec.Containers[i].Resources.Requests[key] = value.DeepCopy()
+  177  				}
+  178  			}
+  179  		}
+  180  	}
+
+== https://github.com/kubernetes/kubernetes/blob/v1.36.7/pkg/apis/core/v1/zz_generated.defaults.go#L207-L209
+  207  func SetObjectDefaults_Pod(in *corev1.Pod) {
+  208  	SetDefaults_Pod(in)
+  209  	SetDefaults_PodSpec(&in.Spec)
+
+== https://github.com/kubernetes/kubernetes/blob/v1.36.7/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/create.go#L125-L127
+  125  		decoder := scope.Serializer.DecoderToVersion(decodeSerializer, scope.HubGroupVersion)
+  126  		span.AddEvent("About to convert to expected version")
+  127  		obj, gvk, err := decoder.Decode(body, &defaultGVK, original)
+
+== https://github.com/kubernetes/kubernetes/blob/v1.36.7/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/create.go#L181-L191
+  181  		span.AddEvent("About to store object in database")
+  182  		admissionAttributes := admission.NewAttributesRecord(obj, nil, scope.Kind, namespace, name, scope.Resource, scope.Subresource, admission.Create, options, dryrun.IsDryRun(options.DryRun), userInfo)
+  183  		requestFunc := func() (runtime.Object, error) {
+  184  			return r.Create(
+  185  				ctx,
+  186  				name,
+  187  				obj,
+  188  				rest.AdmissionToValidateObjectFunc(admit, admissionAttributes, scope),
+  189  				options,
+  190  			)
+  191  		}
+
+== https://github.com/kubernetes/kubernetes/blob/v1.36.7/staging/src/k8s.io/apiserver/pkg/endpoints/handlers/create.go#L199-L209
+  199  			obj = scope.FieldManager.UpdateNoErrors(liveObj, obj, managerOrUserAgent(options.FieldManager, req.UserAgent()))
+  200  			admit = fieldmanager.NewManagedFieldsValidatingAdmissionController(admit)
+  201  
+  202  			if mutatingAdmission, ok := admit.(admission.MutationInterface); ok && mutatingAdmission.Handles(admission.Create) {
+  203  				if err := mutatingAdmission.Admit(ctx, admissionAttributes, scope); err != nil {
+  204  					return nil, err
+  205  				}
+  206  			}
+  207  			// Dedup owner references again after mutating admission happens
+  208  			dedupOwnerReferencesAndAddWarning(obj, req.Context(), true)
+  209  			result, err := requestFunc()
+
+== https://github.com/kubernetes/kubernetes/blob/v1.36.7/staging/src/k8s.io/apimachinery/pkg/runtime/serializer/codec_factory.go#L279-L293
+  279  func (f CodecFactory) CodecForVersions(encoder runtime.Encoder, decoder runtime.Decoder, encode runtime.GroupVersioner, decode runtime.GroupVersioner) runtime.Codec {
+  280  	// TODO: these are for backcompat, remove them in the future
+  281  	if encode == nil {
+  282  		encode = runtime.DisabledGroupVersioner
+  283  	}
+  284  	if decode == nil {
+  285  		decode = runtime.InternalGroupVersioner
+  286  	}
+  287  	return versioning.NewDefaultingCodecForScheme(f.scheme, encoder, decoder, encode, decode)
+  288  }
+  289  
+  290  // DecoderToVersion returns a decoder that targets the provided group version.
+  291  func (f CodecFactory) DecoderToVersion(decoder runtime.Decoder, gv runtime.GroupVersioner) runtime.Decoder {
+  292  	return f.CodecForVersions(nil, decoder, nil, gv)
+  293  }
+
+== https://github.com/kubernetes/kubernetes/blob/v1.36.7/staging/src/k8s.io/apimachinery/pkg/runtime/serializer/versioning/versioning.go#L32-L41
+   32  func NewDefaultingCodecForScheme(
+   33  	// TODO: I should be a scheme interface?
+   34  	scheme *runtime.Scheme,
+   35  	encoder runtime.Encoder,
+   36  	decoder runtime.Decoder,
+   37  	encodeVersion runtime.GroupVersioner,
+   38  	decodeVersion runtime.GroupVersioner,
+   39  ) runtime.Codec {
+   40  	return NewCodec(encoder, decoder, runtime.UnsafeObjectConvertor(scheme), scheme, scheme, scheme, encodeVersion, decodeVersion, scheme.Name())
+   41  }
+
+== https://github.com/kubernetes/kubernetes/blob/v1.36.7/staging/src/k8s.io/apimachinery/pkg/runtime/serializer/versioning/versioning.go#L166-L171
+  166  	// if we specify a target, use generic conversion.
+  167  	if into != nil {
+  168  		// perform defaulting if requested
+  169  		if c.defaulter != nil {
+  170  			c.defaulter.Default(obj)
+  171  		}
+
+== https://github.com/kubernetes/kubernetes/blob/v1.36.7/plugin/pkg/admission/limitranger/admission.go#L110-L113
+  110  // Admit admits resources into cluster that do not violate any defined LimitRange in the namespace
+  111  func (l *LimitRanger) Admit(ctx context.Context, a admission.Attributes, o admission.ObjectInterfaces) (err error) {
+  112  	return l.runLimitFunc(a, l.actions.MutateLimit)
+  113  }
+
+== https://github.com/kubernetes/kubernetes/blob/v1.36.7/plugin/pkg/admission/limitranger/admission.go#L252-L258
+  252  	for k, v := range defaultRequirements.Requests {
+  253  		_, found := container.Resources.Requests[k]
+  254  		if !found {
+  255  			container.Resources.Requests[k] = v.DeepCopy()
+  256  			setRequests = append(setRequests, string(k))
+  257  		}
+  258  	}
+
+== https://github.com/kubernetes/kubernetes/blob/v1.36.7/plugin/pkg/admission/limitranger/admission.go#L478-L481
+  478  func PodMutateLimitFunc(limitRange *corev1.LimitRange, pod *api.Pod) error {
+  479  	defaultResources := defaultContainerResourceRequirements(limitRange)
+  480  	mergePodResourceRequirements(pod, &defaultResources)
+  481  	return nil
+
+== https://github.com/kubernetes/kubernetes/blob/v1.36.7/pkg/registry/core/rest/storage_core_generic.go#L72-L75
+   72  		Scheme:                       legacyscheme.Scheme,
+   73  		ParameterCodec:               legacyscheme.ParameterCodec,
+   74  		NegotiatedSerializer:         legacyscheme.Codecs,
+   75  	}
+
+== https://github.com/kubernetes/kubernetes/blob/v1.36.7/pkg/api/legacyscheme/scheme.go#L30-L33
+   30  	Scheme = runtime.NewScheme()
+   31  
+   32  	// Codecs provides access to encoding and decoding for the scheme
+   33  	Codecs = serializer.NewCodecFactory(Scheme)
+
