@@ -67,7 +67,7 @@ A shop's browser app on `https://app.example` calls its API; the API signs users
 | Case | What happens | Why |
 |---|---|---|
 | `AllowAnyOrigin().AllowCredentials()` as a named policy | App fails at start: `InvalidOperationException` ✅[^lab] | "The CORS protocol does not allow specifying a wildcard (any) origin and credentials at the same time." ✅[^lab]; the CORS spec forbids `*` with credentials ✅[^cors] |
-| Same, inside `RequireCors(p => …)` | Throws at the `RequireCors` call; the endpoint stays mapped and answers with no CORS headers ✅[^lab] | The inline policy is built when the endpoint is mapped (analysis, ours) ⚠️ unverified |
+| Same, inside `RequireCors(p => …)` | Throws at the `RequireCors` call; the endpoint stays mapped and answers with no CORS headers ✅[^lab] | The inline policy is built when the endpoint is mapped ✅[^requirecors]: `RequireCors(Action<CorsPolicyBuilder>)` runs the delegate and calls `CorsPolicyBuilder.Build()` inside the call, and only then adds the convention that attaches the policy; `Build()` throws for any origin plus credentials, so the throw comes before the convention is added and the endpoint keeps no CORS metadata ✅[^requirecors]. (Settled on 2026-12-04 by T-201 from the ASP.NET Core v10.0.12 source, excerpts `research/_audit/t201-sources-2026-12-04/dotnet/cors-02-RequireCors.txt` to `cors-04-Resources-resx.txt`: this cell read "The inline policy is built when the endpoint is mapped (analysis, ours)", marked unverified.) |
 | `SetIsOriginAllowed(_ => true).AllowCredentials()` | Echoes any origin with credentials ✅[^lab] | Allowed by the code, insecure per the docs ✅[^cors] |
 | `WithOrigins("https://app.example/")` | Never matches ✅[^cors] ✅[^lab] | Trailing slash |
 | Preflight for a method or header outside the policy | `204` listing only the allowed values ✅[^lab] | The docs describe this case as `204` with no CORS headers ✅[^cors]; in 10.0.12 the browser does the comparison ✅[^lab] |
@@ -102,7 +102,7 @@ A shop's browser app on `https://app.example` calls its API; the API signs users
 - Keep user secrets for development; production secrets come from environment variables or a secret store.
 
 ## Verification status
-- Verified: 86 claims (✅) · Unverified: 2 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 88 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/dotnet/web-security-2026-12-04/` ([README](../../../research/dotnet/web-security-2026-12-04/README.md)) — lab of 2026-12-04, Windows 11 Pro 10.0.26300 x64, .NET SDK 10.0.401, runtime 10.0.12, offline; project `SecLab` and `run-windows.ps1`; outputs `out-cors.txt`, `out-antiforgery.txt`, `out-https.txt`, `out-dp.txt`, `out-user-secrets.txt`, `out-options.txt`. [^lab]
@@ -113,6 +113,7 @@ A shop's browser app on `https://app.example` calls its API; the API signs users
 - [Enforce HTTPS in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/security/enforcing-ssl?view=aspnetcore-10.0) — Microsoft, 2026-10-27 (updated 2026-11-02). Rank 1. Backs: Summary, How it works 1–2, Edge cases, Trade-offs. [^https]
 - [Data Protection key management and lifetime in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/default-settings?view=aspnetcore-10.0) — Microsoft, 2016-10-14 (updated 2026-11-18). Rank 1. Backs: Summary, How it works 5, Edge cases, Trade-offs. [^dpkeys]
 - [Configure ASP.NET Core Data Protection](https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview?view=aspnetcore-10.0) — Microsoft, 2025-10-08 (updated 2026-11-02). Rank 1. Backs: Summary, How it works 5, Edge cases. [^dpconfig]
+- [CorsEndpointConventionBuilderExtensions.cs, v10.0.12](https://github.com/dotnet/aspnetcore/blob/v10.0.12/src/Middleware/CORS/src/Infrastructure/CorsEndpointConventionBuilderExtensions.cs) — ASP.NET Core team, 2026 (tag v10.0.12, opened 2026-12-04). Rank 1. Backs: Edge cases (`RequireCors(Action<CorsPolicyBuilder>)` calls `Build()` at line 60, before `builder.Add` at lines 62–65; `CorsPolicyBuilder.Build()` throws `InvalidOperationException(Resources.InsecureConfiguration)` for any origin plus credentials, `CorsPolicyBuilder.cs` lines 228–236, message in `Resources.resx` lines 120–122); excerpts `research/_audit/t201-sources-2026-12-04/dotnet/cors-02-RequireCors.txt`, `cors-03-CorsPolicyBuilder-Build.txt`, `cors-04-Resources-resx.txt`. [^requirecors]
 - [Safe storage of app secrets in development in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets?view=aspnetcore-10.0) — Microsoft, 2026-05-13 (updated 2026-11-02). Rank 1. Backs: Summary, How it works 6, Edge cases, Trade-offs. [^secrets]
 
 ## Related

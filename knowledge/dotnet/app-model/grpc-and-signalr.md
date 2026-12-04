@@ -72,7 +72,7 @@ A dashboard service calls an inventory service over gRPC and pushes stock change
 | `HubException("quota exceeded…")` | Client text: "An unexpected error occurred invoking 'Fail' on the server. HubException: quota exceeded for room1" ✅[^lab] | Only `HubException` messages are sent ✅[^hubs] |
 | Unknown hub method | "Failed to invoke 'NoSuchMethod' … Method does not exist."; still `Connected` ✅[^lab] | Hub errors do not close the connection ✅[^hubs] |
 | Server drops one TCP connection | In-flight `InvokeAsync` fails with `WebSocketException`; client reconnects, out of its groups ✅[^lab] | Membership is per connection ✅[^groups] |
-| `Context.Abort()` | Client `Closed` with no error, no reconnect ✅[^lab] | Not explained on the pages read ⚠️ unverified |
+| `Context.Abort()` | Client `Closed` with no error, no reconnect ✅[^lab] | `Abort()` sets the connection's `AllowReconnect` to `false`, the server's close message carries it ✅[^sigctx] ✅[^sigconn] ✅[^sighandler], and the .NET client then stops instead of reconnecting ✅[^sigcli]. (Settled on 2026-12-04 by T-201 from the ASP.NET Core v10.0.12 source; this cell read "Not explained on the pages read", marked unverified.) |
 | Client without `WithAutomaticReconnect` | `Closed`, stays `Disconnected` ✅[^lab] | Off by default ✅[^sigclient] |
 | `OnDisconnectedAsync` on server-caused closes | `exception=null` for shutdown and both aborts ✅[^lab] | `null` means an intentional close ✅[^hubs] |
 
@@ -94,7 +94,7 @@ A dashboard service calls an inventory service over gRPC and pushes stock change
 - Keep no state in hub fields, and keep `Hub<T>` interface method names identical to the client's `On` names.
 
 ## Verification status
-- Verified: 76 claims (✅) · Unverified: 3 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 80 claims (✅) · Unverified: 2 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/dotnet/grpc-signalr-2026-12-04/` ([README](../../../research/dotnet/grpc-signalr-2026-12-04/README.md)) — lab of 2026-12-04, Windows 11 Pro 10.0.26300 x64, .NET SDK 10.0.401, runtime 10.0.12, Grpc.AspNetCore and Grpc.Net.Client 2.85.0, Google.Protobuf 3.36.2, Grpc.Tools 2.86.0, Microsoft.AspNetCore.SignalR.Client 10.0.12; project `GsLab`, `run-windows.ps1`; outputs `out-grpc.txt`, `out-signalr.txt`, `out-build.txt`, `out-downloads.txt`. [^lab]
@@ -106,6 +106,10 @@ A dashboard service calls an inventory service over gRPC and pushes stock change
 - [Use hubs in ASP.NET Core SignalR](https://learn.microsoft.com/en-us/aspnet/core/signalr/hubs?view=aspnetcore-10.0) — Microsoft, 2026-09-24 (updated 2026-12-02). Rank 1. Backs: Summary, How it works 1, 6, Edge cases, Trade-offs. [^hubs]
 - [ASP.NET Core SignalR .NET client](https://learn.microsoft.com/en-us/aspnet/core/signalr/dotnet-client?view=aspnetcore-10.0) — Microsoft, 2026-10-27 (updated 2026-12-02). Rank 1. Backs: Summary, How it works 1, 6, 8, Edge cases, Trade-offs. [^sigclient]
 - [Manage users and groups in SignalR](https://learn.microsoft.com/en-us/aspnet/core/signalr/groups?view=aspnetcore-10.0) — Microsoft, 2024-04-04 (updated 2026-12-02). Rank 1. Backs: Summary, How it works 7–8, Edge cases, Trade-offs. [^groups]
+- [DefaultHubCallerContext.cs, v10.0.12](https://github.com/dotnet/aspnetcore/blob/v10.0.12/src/SignalR/server/Core/src/Internal/DefaultHubCallerContext.cs) — ASP.NET Core team, 2026 (tag v10.0.12, opened 2026-12-04). Rank 1. Backs: Edge cases (`Context.Abort()` calls the connection's `Abort()`, line 40); excerpt `research/_audit/t201-sources-2026-12-04/dotnet/signalr-01-DefaultHubCallerContext.txt`. [^sigctx]
+- [HubConnectionContext.cs, v10.0.12](https://github.com/dotnet/aspnetcore/blob/v10.0.12/src/SignalR/server/Core/src/HubConnectionContext.cs) — ASP.NET Core team, 2026 (tag v10.0.12, opened 2026-12-04). Rank 1. Backs: Edge cases (`Abort()` sets `_allowReconnect = false`, lines 497–508); excerpt `research/_audit/t201-sources-2026-12-04/dotnet/signalr-02-HubConnectionContext.txt`. [^sigconn]
+- [HubConnectionHandler.cs, v10.0.12](https://github.com/dotnet/aspnetcore/blob/v10.0.12/src/SignalR/server/Core/src/HubConnectionHandler.cs) — ASP.NET Core team, 2026 (tag v10.0.12, opened 2026-12-04). Rank 1. Backs: Edge cases (the close message sent on disconnect carries `connection.AllowReconnect`, lines 216–217 and 239–256); excerpts `research/_audit/t201-sources-2026-12-04/dotnet/signalr-03-HubConnectionHandler.txt`, `signalr-04-CloseMessage.txt`. [^sighandler]
+- [HubConnection.cs (.NET client), v10.0.12](https://github.com/dotnet/aspnetcore/blob/v10.0.12/src/SignalR/clients/csharp/Client.Core/src/HubConnection.cs) — ASP.NET Core team, 2026 (tag v10.0.12, opened 2026-12-04). Rank 1. Backs: Edge cases (a close message with `AllowReconnect` false sets `Stopping`, which skips `ReconnectAsync`, lines 1669–1673 and 1750–1767); excerpt `research/_audit/t201-sources-2026-12-04/dotnet/signalr-06-HubConnection-client.txt`. [^sigcli]
 
 ## Related
 - `dotnet/app-model/grpc-and-signalr-deep-dive.md` — all 21 lab cases, the reconnect sequences and the pitfalls table.
