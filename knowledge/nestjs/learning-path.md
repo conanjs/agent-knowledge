@@ -3,8 +3,8 @@ schema: knowledge-doc/v1
 type: reference
 topic: nestjs
 status: verified
-applies-to: ["NestJS 12.6.3", "docs.nestjs.com menu and routes at docs repo commit e040060 (2026-12-01), 192 menu entries that open a docs page"]
-last-verified: 2026-12-02
+applies-to: ["NestJS 12.6.3", "docs.nestjs.com menu and routes at docs repo commit e040060 (2026-12-01), unchanged at 6c3251a (checked 2026-12-04), 192 menu entries that open a docs page"]
+last-verified: 2026-12-04
 last-updated: 2026-12-04
 tags: [nestjs, learning-path, map, documentation, coverage]
 ranked-sources: true
@@ -18,7 +18,7 @@ ranked-sources: true
 **Not this doc:** version requirements and v12 changes → `nestjs/versions-and-migration.md`; running the examples → `nestjs/lab-setup.md`.
 
 ## Scope
-At docs repository commit e040060 (2026-12-01), the sidebar defined in `nav-items.ts` had 192 entries that open a docs page, in 26 sections; the four links to other sites (API Reference, Official courses, FAQ → Examples, Discover → Jobs board) are not counted ✅[^nav]. The map below follows that commit; its two entries newer than commit ec4a9e1, which other `nestjs/` docs cite, are FAQ → Batteries included and Coming to Nest → From Laravel ✅[^nav-diff]. One route outside the menu, `/enterprise`, is not a docs page: it redirects to `/consulting`, which sends the browser to the external consulting site ✅[^routes]. "Covered" below means a doc here explains the topic with its own sources and lab runs; it does not replace the official page's tutorials and API details.
+At docs repository commit e040060 (2026-12-01), the sidebar defined in `nav-items.ts` had 192 entries that open a docs page, in 26 sections; the four links to other sites (API Reference, Official courses, FAQ → Examples, Discover → Jobs board) are not counted ✅[^nav]. On 2026-12-04, `nav-items.ts` and `app.routes.ts` at commit 6c3251a (2026-12-02, then the docs repository's latest) were byte-identical to e040060's, and the 26 sections and 192 entries were recounted from the file ✅[^nav]. The map below follows that commit; its two entries newer than commit ec4a9e1, which other `nestjs/` docs cite, are FAQ → Batteries included and Coming to Nest → From Laravel ✅[^nav-diff]. One route outside the menu, `/enterprise`, is not a docs page: it redirects to `/consulting`, which sends the browser to the external consulting site ✅[^routes]. "Covered" below means a doc here explains the topic with its own sources and lab runs; it does not replace the official page's tutorials and API details.
 
 ## Catalog
 ### Reading order
@@ -75,10 +75,10 @@ All paths in the last column are relative to `knowledge/nestjs/`.
 - When a topic shows "not yet", read the official page; do not infer behaviour from a neighbouring topic.
 
 ## Verification status
-- Verified: 8 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 9 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
-- `nestjs/lab-setup.md` — the lab of 2026-12-01; here, `curl -s -o /dev/null -w '%{http_code}'` against docs.nestjs.com paths. [^lab]
+- `nestjs/lab-setup.md` — the lab of 2026-12-01; here, `curl -s -o /dev/null -w '%{http_code}'` against docs.nestjs.com paths. `lab-setup.md` does not record this run; the review of 2026-12-04 repeated it (04:01 UTC): `/fundamentals/this-page-does-not-exist` → `200`. [^lab]
 - [nav-items.ts (docs.nestjs.com, commit e040060)](https://github.com/nestjs/docs.nestjs.com/blob/e04006092409624ca9e8931757a616932af82e01/src/app/shared/nav/nav-items.ts) — NestJS, 2026. Rank 1. Backs: the 26 sections and 192 entries that open a docs page; the four external links. [^nav]
 - [Comparing ec4a9e1...e040060 (docs.nestjs.com)](https://github.com/nestjs/docs.nestjs.com/compare/ec4a9e1cd35e2f5fb46cd86f4851eaffd1f66fdb...e04006092409624ca9e8931757a616932af82e01) — NestJS, 2026. Rank 1. Backs: the two menu entries added to `nav-items.ts` between the two commits. [^nav-diff]
 - [app.routes.ts (docs.nestjs.com, commit e040060)](https://github.com/nestjs/docs.nestjs.com/blob/e04006092409624ca9e8931757a616932af82e01/src/app/app.routes.ts) — NestJS, 2026. Rank 1. Backs: the `/enterprise` redirect to `/consulting` and its external URL; `components.md` (`ComponentsComponent`) served at `/providers`. [^routes]
