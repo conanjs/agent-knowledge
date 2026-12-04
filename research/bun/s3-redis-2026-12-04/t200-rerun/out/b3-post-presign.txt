@@ -1,0 +1,43 @@
+--- bun: presign POST, GET and PUT for t200/post.txt
+bun 1.4.5 (a7733435c) mode=b3-presign
+post=http://t200-l12-weed:8333/lab-bucket/t200/post.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=lab-key-id%2F<date>%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=<now>&X-Amz-Expires=600&X-Amz-Signature=<64 hex>&X-Amz-SignedHeaders=host
+get=http://t200-l12-weed:8333/lab-bucket/t200/post.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=lab-key-id%2F<date>%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=<now>&X-Amz-Expires=600&X-Amz-Signature=<64 hex>&X-Amz-SignedHeaders=host
+put=http://t200-l12-weed:8333/lab-bucket/t200/post.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=lab-key-id%2F<date>%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=<now>&X-Amz-Expires=600&X-Amz-Signature=<64 hex>&X-Amz-SignedHeaders=host
+same X-Amz-Date for all three: true
+POST signature equals GET signature: false; equals PUT signature: false; GET equals PUT: false
+exit 0
+--- curl: POST with the POST URL (body 'uploaded by post'), response headers and body
+HTTP/1.1 405 Method Not Allowed
+Accept-Ranges: bytes
+Content-Length: 253
+Content-Type: application/xml
+X-Amz-Request-Id: 18EDF91F1C6503B4B91DD214
+Date: Fri, 04 Dec 2026 06:28:58 GMT
+
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>MethodNotAllowed</Code><Message>The specified method is not allowed against this resource.</Message><Resource>/lab-bucket/t200/post.txt</Resource><RequestId>18EDF91F1C6503B4B91DD214</RequestId></Error>
+http=405
+--- bun: what is stored after the POST
+bun 1.4.5 (a7733435c) mode=b3-check
+exists(t200/post.txt): false
+file(t200/post.txt).text(): threw Error/S3Error code=NoSuchKey message="The specified key does not exist."
+list({ prefix: "t200/" }) keys: ["t200/bin.dat","t200/hello.txt","t200/smoke.txt"]
+exit 0
+--- curl: PUT with the POST URL (body 'put with the post url')
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>SignatureDoesNotMatch</Code><Message>The request signature we calculated does not match the signature you provided. Check your key and signing method.</Message><Resource>/lab-bucket/t200/post.txt</Resource><RequestId>18EDF91F6FF54BF1BD17FE52</RequestId><Key>t200/post.txt</Key><BucketName>lab-bucket</BucketName></Error>
+http=403
+--- curl: GET with the POST URL
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>SignatureDoesNotMatch</Code><Message>The request signature we calculated does not match the signature you provided. Check your key and signing method.</Message><Resource>/lab-bucket/t200/post.txt</Resource><RequestId>18EDF91F96ED31794A704D29</RequestId><Key>t200/post.txt</Key><BucketName>lab-bucket</BucketName></Error>
+http=403
+--- curl: GET with the GET URL
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>NoSuchKey</Code><Message>The specified key does not exist.</Message><Resource>/lab-bucket/t200/post.txt</Resource><RequestId>18EDF91FBFD1B9118D26835F</RequestId><Key>t200/post.txt</Key><BucketName>lab-bucket</BucketName></Error>
+http=404
+--- bun: what is stored after the PUT with the POST URL
+bun 1.4.5 (a7733435c) mode=b3-check
+exists(t200/post.txt): false
+file(t200/post.txt).text(): threw Error/S3Error code=NoSuchKey message="The specified key does not exist."
+list({ prefix: "t200/" }) keys: ["t200/bin.dat","t200/hello.txt","t200/smoke.txt"]
+exit 0
