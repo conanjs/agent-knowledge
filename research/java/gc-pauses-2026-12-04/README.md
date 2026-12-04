@@ -1,6 +1,6 @@
 # Lab: G1 vs ZGC pauses on Temurin 25 (T-65)
 
-Status: **timed runs done** (2026-12-04 01:05–01:19 UTC, on a quiet machine: the other labs had finished and `docker ps` was empty before each set; `out/main/host.txt` and `out/main-200/host.txt` lines 2–3). The smoke runs (`out/smoke*`) shared the machine with other labs and are not results.
+Status: **timed runs done** (2026-12-04 01:05–01:19 UTC, on a quiet machine: the other labs had finished and `docker ps` was empty before each set; `out/main/host.txt` and `out/main-200/host.txt` lines 2–3). Set 3 (heap 2 GiB) ran later the same day, 03:40:55Z to 03:47:17Z, also with `docker ps` empty before it; V had said no other heavy work would start during it (`out/main-2g/host.txt` lines 2–3, `driver.txt`). The smoke runs (`out/smoke*`) shared the machine with other labs and are not results.
 
 Corrected on 2026-12-04: this README first said "prepared, smoke only" (true at commit `d166f30`); the timed sets below ran afterwards.
 
@@ -16,8 +16,8 @@ Date: 2026-12-04 (local, UTC+7; smoke 2026-12-04 00:56–01:01 UTC). Host: Windo
 
 | Item | Value | Why |
 |---|---|---|
-| Container | `--cpus=2 --memory=2g --memory-swap=2g`, one container per run, named `j2-gc-<run>`, `--rm` | fixed CPU and memory; inside it `nproc` = 2, `cpu.max` = `200000 100000`, `memory.max` = 2147483648 (`out/smoke/smoke-g1/env.txt` lines 2–4) |
-| Heap, both collectors | `-Xms1g -Xmx1g -XX:+AlwaysPreTouch` | the same heap for both; fixed size and pre-touched so heap growth and page faults are not measured (the ZGC guide suggests the same for low latency) |
+| Container | `--cpus=2 --memory=2g --memory-swap=2g`, one container per run, named `j2-gc-<run>`, `--rm` | fixed CPU and memory; inside it `nproc` = 2, `cpu.max` = `200000 100000`, `memory.max` = 2147483648 (`out/smoke/smoke-g1/env.txt` lines 2–4). Set 3: `--memory=3g --memory-swap=3g`, `memory.max` = 3221225472, containers `j3-gc-<run>` (`out/main-2g/r1-g1/env.txt` line 4) |
+| Heap, both collectors | `-Xms1g -Xmx1g -XX:+AlwaysPreTouch`; set 3: `-Xms2g -Xmx2g -XX:+AlwaysPreTouch` | the same heap for both; fixed size and pre-touched so heap growth and page faults are not measured (the ZGC guide suggests the same for low latency) |
 | Collectors | `-XX:+UseG1GC`, `-XX:+UseZGC`; all other GC options default | G1 got `MaxGCPauseMillis=200`, `ParallelGCThreads=2`, `ConcGCThreads=1` (`flags.txt`) |
 | Workload (`GcLoad.java`) | 300 MB live set of 1 KiB arrays; 400 MB/s allocation in 10 ms slices from 2 threads; 1 allocation in 10 replaces a live-set slot (old objects die), 9 are short-lived 64–2048 B arrays | a **fixed rate**, so both collectors get the same work and CPU time is comparable; "late slices" counts when a thread fell behind |
 | Hiccup thread | parks 1 ms in a loop and records how late it woke | what an application thread saw, pauses and CPU contention included |
@@ -44,6 +44,7 @@ sh run-gc.sh main      # writes out/main/<r1-g1|r1-zgc|…>/ and out/main/summar
 |---|---|---|---|---|
 | 1 (planned) | `sh run-gc.sh main` | 400 MB/s, 300 MB live set, 1 GB heap, 2 CPUs | `out/main/` | 01:05:23Z to 01:11:42Z (`driver.txt`) |
 | 2 (second configuration) | `sh run-gc.sh main-200` | 200 MB/s, everything else the same | `out/main-200/` | 01:12:19Z to 01:18:36Z |
+| 3 (third configuration) | `sh run-gc.sh main-2g` | 400 MB/s, 300 MB live set, **2 GiB heap**, 2 CPUs, `--memory=3g` | `out/main-2g/` | 03:40:55Z to 03:47:17Z |
 
 Why set 2: in set 1 every G1 run still had evacuation failures (26–27) and Full GCs (6–7), as in the smokes (`out/main/summary.md` lines 23–24). The coordinator asked for one extra set at half the allocation rate, live set unchanged. In set 2 G1 still had 11–13 evacuation failures and 1–2 Full GCs per run (`out/main-200/summary.md` lines 23–24), so the halved rate did not reach a regime without them; no further set was run (budget: about 15 minutes of runs). For set 2, `in-container.sh` gained an optional 4th argument (allocation MB/s, default 400) and `run-gc.sh` the mode `main-200`; set 1 ran before that change with the hard-coded 400, which the default reproduces.
 
@@ -64,13 +65,15 @@ sh run-gc.sh smoke-2g   # out/smoke-2g/
 sh run-gc.sh main-2g    # out/main-2g/  (stops if docker ps is not empty)
 ```
 
+Result (`out/main-2g/summary.md`): G1 ran clean. Every G1 run had 0 evacuation failures and 0 Full GCs (lines 23–24; `grep -c` on each `r*-g1/gc.log` gives 0 and 0), and completed one concurrent cycle (`Concurrent Start`, `Remark`, `Cleanup`, 1 `Prepare Mixed`, 5 `Mixed` pauses) with a second `Concurrent Start` at 60.0 s, the end of the run (lines 42, 44, 46; `r1-g1/gc.log` lines 264, 277, 284, 473). All 6 runs exited 0 with no OOM event; peak memory 2,258,944,000 to 2,303,188,992 bytes of 3,221,225,472 (`r*-*/cgroup-memory-after.txt` lines 1–2, `oom 0` and `oom_kill 0` on lines 6–7). Only one complete G1 old-generation cycle fits in 60 s, so longer runs are not covered. Medians are in the "Median across runs" table (line 49 on) and in `knowledge/java/g1-vs-zgc-pauses.md` §6.
+
 Medians across the 3 repeats are in each `summary.md` under "Median across runs, per collector" (from line 49); the per-run table is lines 7–38; `summary.csv` has the same per-run values. Results are written up in `knowledge/java/g1-vs-zgc-pauses.md` §6 and `knowledge/java/g1-vs-zgc.md`.
 
 ## Files
 
 - `GcLoad.java`: the workload (above).
-- `in-container.sh`: one run inside the container: `env.txt`, `flags.txt`, `javac.txt`, `cgroup-cpu-before.txt`, `gc.log`, `stdout.txt`, `threads-cpu.txt`, `perfcounters.txt`, `cgroup-cpu-after.txt`.
-- `run-gc.sh`: host driver, `smoke` (G1 then ZGC, 20 s), `main` (the plan above) or `main-200` (the same at 200 MB/s); writes `out/<mode>/host.txt` and `driver.txt`, then runs the parser.
+- `in-container.sh`: one run inside the container: `env.txt`, `flags.txt`, `javac.txt`, `cgroup-cpu-before.txt`, `gc.log`, `stdout.txt`, `threads-cpu.txt`, `perfcounters.txt`, `cgroup-cpu-after.txt`, and (set 3 on) `cgroup-memory-after.txt`. Arguments: out-dir, collector, seconds, optional allocation MB/s (default 400), optional heap size (default `1g`).
+- `run-gc.sh`: host driver, `smoke` (G1 then ZGC, 20 s), `main` (the plan above), `main-200` (the same at 200 MB/s), `smoke-2g` or `main-2g` (heap 2g, `--memory=3g`); writes `out/<mode>/host.txt` and `driver.txt`, then runs the parser.
 - `parse_gc.py`: per-run and per-collector-median tables (`summary.md`, `summary.csv`): GC-logged pauses (count, sum, p50, p99, max, max after 10 s), GC safepoints (count, p50, p99, max of "Total"), longest time to reach a safepoint, G1 evacuation failures and Full GCs, ZGC allocation stalls, allocated MB, late slices, hiccup p50/p99/p99.9/max, CPU figures. Percentiles are nearest-rank. Python 3.13 standard library, run on the host.
 - `sources.md`: the official pages read for the deep dive.
 
