@@ -38,7 +38,7 @@ only, no timing.
 | F1 | rows 0 → 0 after `BEGIN; INSERT 2 rows; ROLLBACK`, but `accounts_id_seq.last_value` 7 → 9 |
 | F2 | a `DEFERRABLE INITIALLY DEFERRED` foreign key violation is accepted inside the transaction and never reported when the test rolls back; `SET CONSTRAINTS ALL IMMEDIATE` or a commit raises it |
 | F3 | a row inserted and committed on a second connection survives the test's `ROLLBACK` |
-| T2 | `CREATE DATABASE test_run_1 TEMPLATE app_template` (and `STRATEGY = FILE_COPY`): 2 fixture rows, 1 policy, pgTAP 1.3.4 copied |
+| T2 | `CREATE DATABASE test_run_1 TEMPLATE app_template` (and `STRATEGY = FILE_COPY`): 2 fixture rows, 1 policy, pgTAP 1.3.4 copied (corrected on 2026-12-04: these counts were queried in `test_run_1` only; `test_run_2` was created with `STRATEGY = FILE_COPY` and only listed, `out-templates.txt` lines 18–33) |
 | T3/T4 | with one other session on the template: `source database "app_template" is being accessed by other users`; after it ended: success |
 
 ## Run
