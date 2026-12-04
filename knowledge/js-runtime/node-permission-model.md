@@ -47,7 +47,7 @@ Actors: the command-line flags (set once at start), the C++ permission checks, `
 Goal: run a report script that reads `./data` and writes `./out`, on Node.js 24.22.1 (paths as in the lab: `secret/` stands for files the script should not touch). The `report.js`, `data` and `out` commands are the recipe, not a run: each result quoted comes from the lab case named in that step, where the script was a lab case file and the grant was `granted` (corrected on 2026-12-04: the steps read as one measured run of `report.js`, which the lab never ran).
 
 1. Discover: `node --permission-audit report.js` with a subscriber on `node:permission-model:fs` printed one message per access, for example `{"permission":"FileSystemRead","resource":"secret/secret.txt"}`, and the script ran to the end (case c04, `app/audit.js`) ✅[^lab].
-2. Ignore messages caused by `has()` calls: in audit mode `has('fs.read', 'secret/secret.txt')` returned `false` and published a message (0 before, 1 after; case c06c) ✅[^lab].
+2. Ignore messages caused by `has()` calls: in audit mode `has('fs.read', 'secret/secret.txt')` returned `false` and published a message (0 before, 1 after; case c06c) ✅[^lab]. This is not limited to audit mode: in the re-run, `has('addon')` published an `Addon` message under `--permission` as well as under `--permission-audit` ✅[^n2].
 3. Enforce: `node --permission --allow-fs-read=data --allow-fs-write=out report.js`, without `--permission-audit` (with both flags, a read of `secret/secret.txt` succeeded; cases c06 and c06b) ✅[^lab].
 4. Check the grants' folders contain no symbolic links pointing out: a link `granted/link-rel -> ../secret/secret.txt` was followed and `has()` said `true` (case c07, Linux) ✅[^lab] ✅[^perm24].
 5. After start-up, `process.permission.drop('fs.read', 'data')` blocks later reads by path, but a file descriptor opened earlier still reads: in case c12, `drop('fs.read', 'granted')` made `readFileSync('granted/inside.txt')` throw while an fd opened before the drop still read the file ✅[^lab].
@@ -81,7 +81,7 @@ Goal: run a report script that reads `./data` and writes `./out`, on Node.js 24.
 - Keep symbolic links out of granted folders, and drop grants by the exact path they were granted with.
 
 ## Verification status
-- Verified: 64 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 65 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [Node.js permissions docs (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/permissions.md) — Node.js project, 2026. Rank 1. Backs: Summary, Problem, Mental model, How it works, Worked example, Edge cases, Trade-offs. [^perm24]
@@ -90,7 +90,7 @@ Goal: run a report script that reads `./data` and writes `./out`, on Node.js 24.
 - [Node.js command-line API (current, v26.14.0)](https://nodejs.org/api/cli.html) — Node.js project, living (read 2026-12-04, v26.14.0). Rank 1. Backs: How it works 2–3, Edge cases (network from v25.0.0, entry-point grant backport). [^cli26]
 - [`src/env.cc` (v24.22.1), lines 1060–1075](https://github.com/nodejs/node/blob/v24.22.1/src/env.cc#L1060-L1075) — Node.js project, 2026. Rank 1. Backs: Summary, How it works 5. [^env-src]
 - Lab: `research/js-runtime/node-permission-model-2026-12-04/` (`run-lab.mjs`, `cases/`, `README.md`, `out/linux-24.22.1/results.txt`, `out/win-24.22.1/results.txt`), 2026-12-04, Node.js 24.22.1 on Windows 11 x64 and in `node:24.22.1-bookworm-slim`, 25 cases, one run each. Rank 1. Primary measurement. Backs: every ✅[^lab]. [^lab]
-- Lab re-run for T-200, case N2: `research/js-runtime/node-permission-model-2026-12-04/t200-rerun/`, 2026-12-04, Node.js 24.22.1 in `node:24.22.1-bookworm-slim` (`sha256:be8204d4…`, `--network none`), `process.dlopen()` of the image's glibc (not a Node.js addon), one run per flag set. Raw output `out/n2-results.txt`: `--permission-audit` gives `ERR_DLOPEN_DISABLED` and 0 messages at lines 45–47; `--permission-audit --allow-addons` gives `ERR_DLOPEN_FAILED` (`Module did not self-register`) at lines 62–64. Rank 1. Primary measurement. Backs: How it works 5. [^n2]
+- Lab re-run for T-200, case N2: `research/js-runtime/node-permission-model-2026-12-04/t200-rerun/`, 2026-12-04, Node.js 24.22.1 in `node:24.22.1-bookworm-slim` (`sha256:be8204d4…`, `--network none`), `process.dlopen()` of the image's glibc (not a Node.js addon), one run per flag set. Raw output `out/n2-results.txt`: `--permission-audit` gives `ERR_DLOPEN_DISABLED` and 0 messages at lines 45–47; `--permission-audit --allow-addons` gives `ERR_DLOPEN_FAILED` (`Module did not self-register`) at lines 62–64; `has('addon')` publishing an `Addon` message under `--permission` at lines 31–32 and under `--permission-audit` at lines 48–49. Rank 1. Primary measurement. Backs: How it works 5, Worked example 2. [^n2]
 - `knowledge/js-runtime/node-permission-model-deep-dive.md` — the deep dive this doc was synthesized from.
 
 ## Related
