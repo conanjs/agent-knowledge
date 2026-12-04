@@ -1,0 +1,17 @@
+diff of out/postgres/script-idempotent.sql (Npgsql 10.0.4, <) and rerun-2026-12-04/out/script-idempotent.sql (Npgsql 11.0.0, >)
+after masking process ids, server-log backend ids, the product version, the server address and psql's output folder
+1c1,5
+< ﻿CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+---
+> ﻿DO $EFHistory$
+> BEGIN
+>     IF pg_catalog.to_regclass('"__EFMigrationsHistory"') IS NULL THEN
+>         BEGIN
+>             CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+5a10,15
+>         EXCEPTION WHEN duplicate_schema OR duplicate_table OR duplicate_object OR unique_violation THEN
+>             NULL;
+>         END;
+>         PERFORM 1 FROM pg_catalog.pg_class LIMIT 1;
+>     END IF;
+> END $EFHistory$;

@@ -1,0 +1,22 @@
+diff of out/postgres/kill-server.txt (Npgsql 10.0.4, <) and rerun-2026-12-04/out/kill-server.txt (Npgsql 11.0.0, >)
+after masking process ids, server-log backend ids, the product version, the server address and psql's output folder
+16,17c16,17
+< 5. kill app1: taskkill /F /PID <app1's process id>
+<    SUCCESS: The process with PID <pid> has been terminated.
+---
+> 5. kill app1: kill -9 <app1's process id>
+>    kill -9 exit code = 0
+30c30
+<    app1 exit code = 1 (killed)
+---
+>    app1 exit code = 137 (killed)
+73,79c73
+<    [<pid>] setup ERROR:  relation "__EFMigrationsHistory" does not exist at character 46
+<    [<pid>] setup STATEMENT:  SELECT "MigrationId", "ProductVersion"
+< 	FROM "__EFMigrationsHistory"
+< 	ORDER BY "MigrationId"
+<    [<pid>] app1 LOG:  could not send data to client: An existing connection was forcibly closed by the remote host.
+< 	
+<    [<pid>] app1 FATAL:  connection to client lost
+---
+>    [<pid>] app1 LOG:  unexpected EOF on client connection with an open transaction
