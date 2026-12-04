@@ -28,8 +28,3 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - waiting-on: npgsql/efcore.pg#4163, dotnet/efcore#39868 or Npgsql EF 11.0.1
 - from: 2026-12-03
 - updated: 2026-12-04
-
-### T-198 ORM problem classes: cite the measured SET NOT NULL lock
-- status: open
-- next: knowledge/performance/code-review/problem-classes-orm-and-migrations.md:123 says the manual does not state which lock SET NOT NULL takes when it validates a NOT VALID not-null constraint; cite research/postgresql/review-additions-2026-12-04/out/f8-pg18.txt lines 99 and 105 (AccessExclusiveLock with a full scan, PG 18.7)
-- from: 2026-12-04

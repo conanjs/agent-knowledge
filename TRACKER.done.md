@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-198 ORM problem classes: cite the measured SET NOT NULL lock
+- status: done
+- next: knowledge/performance/code-review/problem-classes-orm-and-migrations.md:123 says the manual does not state which lock SET NOT NULL takes when it validates a NOT VALID not-null constraint; cite research/postgresql/review-additions-2026-12-04/out/f8-pg18.txt lines 99 and 105 (AccessExclusiveLock with a full scan, PG 18.7)
+- from: 2026-12-04
+- closed: 2026-12-04 · Lookup note now cites research/postgresql/review-additions-2026-12-04/out/f8-pg18.txt lines 98-105 (AccessExclusiveLock with a full scan, PG 18.7) and links operations-and-migrations.md §3; the manual-gap sentence kept
+
 ### T-97 Decide on the scope additions the 2026-12-01 doc review did not apply
 - status: done
 - next: Read the 'Not applied' lists in research/_audit/copilot-docs-review-2026-12-01/fixes/*.md (e.g. PostgreSQL 18 WITHOUT OVERLAPS, NOT NULL NOT VALID, failover slots and incremental backup, pg_upgrade statistics step, transaction_timeout not covering prepared transactions, virtual-thread pinning flags); ask V which to add, then add them with sources or a lab run and run the review-knowledge-doc skill

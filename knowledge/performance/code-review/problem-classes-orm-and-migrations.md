@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: performance/code-review
 status: verified
-applies-to: ["Entity Framework Core 10 (Microsoft Learn pages updated 2025–2026), Hibernate ORM 7.4.17.Final, Django 6.1, SQLAlchemy 2.1.9, Mongoose 9.13.0, Prisma ORM v7, PostgreSQL 19, MySQL 8.4, SQLite (living limits page), SQL Server 2016 and later; all read 2026-11-26", "PostgreSQL 19 lock queue: functions-info, explicit-locking and runtime-config-client pages and src/backend/storage/lmgr/README at REL_19_0, read 2026-12-03; lab on PostgreSQL 19.0 (postgres:19.0, linux/amd64), 2026-12-03"]
+applies-to: ["Entity Framework Core 10 (Microsoft Learn pages updated 2025–2026), Hibernate ORM 7.4.17.Final, Django 6.1, SQLAlchemy 2.1.9, Mongoose 9.13.0, Prisma ORM v7, PostgreSQL 19, MySQL 8.4, SQLite (living limits page), SQL Server 2016 and later; all read 2026-11-26", "PostgreSQL 19 lock queue: functions-info, explicit-locking and runtime-config-client pages and src/backend/storage/lmgr/README at REL_19_0, read 2026-12-03; lab on PostgreSQL 19.0 (postgres:19.0, linux/amd64), 2026-12-03", "SET NOT NULL lock: lab on PostgreSQL 18.7 (postgres:18, linux/amd64), 2026-12-04"]
 last-verified: 2026-12-03
-last-updated: 2026-12-03
+last-updated: 2026-12-04
 tags: [performance, code-review, orm, entity-framework-core, hibernate, django, sqlalchemy, mongoose, migrations, ddl, postgresql, mysql, locks]
 ranked-sources: true
 ---
@@ -120,7 +120,7 @@ Terms:
   - The PostgreSQL 19 Explicit Locking page describes no wait queue: it says only that a transaction seeking a lock waits indefinitely for conflicting locks while no deadlock is detected ✅[^pg-locks]. The queue rule is on the `pg_blocking_pids` entry and in the lock manager's README (see "A queued migration stops later readers" above). MySQL 8.4 states the metadata-lock form of the same effect ✅[^mysql-perf]. Neither the `lock_timeout` entry nor the Explicit Locking page says that the requests queued behind a statement are released when its `lock_timeout` fires ✅[^pg-client][^pg-locks]; the lab above shows it for one case.
   - The EF Core benchmark numbers come from one machine and one shape (10 blogs with 20 posts) ✅[^ef-efficient]; the page gives no general ratio. The Mongoose sizes are the page's example ✅[^mongoose-lean].
   - Prisma ORM v7's `relationLoadStrategy` (Preview) defaults to `join`, a `LATERAL JOIN` with JSON aggregation on PostgreSQL, and `query` sends one query per table ✅[^prisma-rel]; the page does not say whether `join` multiplies sibling collections, so Prisma is not listed in `sibling-collection-join`.
-  - The PostgreSQL page does not state which lock `SET NOT NULL` takes when it validates a not-null constraint added `NOT VALID`, so the fix above uses `VALIDATE CONSTRAINT`, whose lock the page gives ✅[^pg-alter]. No page read today says what EF Core 10 does when a `Contains` list has more values than the database's parameter limit.
+  - The PostgreSQL page does not state which lock `SET NOT NULL` takes when it validates a not-null constraint added `NOT VALID`, so the fix above uses `VALIDATE CONSTRAINT`, whose lock the page gives ✅[^pg-alter]. Measured on 2026-12-04 (PostgreSQL 18.7, not 19): `SET NOT NULL` on a column whose not-null constraint was still `NOT VALID` scanned the table (`verifying table "m3"`) while holding `AccessExclusiveLock` ✅[^pg-notnull-lab]; the route with `VALIDATE CONSTRAINT` and its weaker lock is in [Operations and migrations](../../postgresql/operations-and-migrations.md) §3. No page read today says what EF Core 10 does when a `Contains` list has more values than the database's parameter limit.
   - The Hibernate 7.4 user guide's batch-insert chapter could not be read in full today; the claims above come from the Hibernate 7.4 short guide only, and the `flush()` then `clear()` fix is the usual pattern, not a quoted one.
 
 **Calibration state (2026-11-26).** Each class of this catalog has one known-bad sample in round 3 of the review-agent calibration, and some of its "Not a problem when" rows have a trap sample. In that round (one run per arm) the agent with the skill filed all 96 planted problems of the thirteen domain catalogs under the right class id, and without the skill 86 of them. Results per catalog, and the limits of the round: [perf-reviewer-calibration.md](perf-reviewer-calibration.md) §6.5.
@@ -131,7 +131,7 @@ Terms:
 - In a migration on a large table, name the lock each statement takes and whether it rewrites or scans: prefer metadata-only adds, `CONCURRENTLY`, `NOT VALID` then `VALIDATE`, and a batched backfill outside the migration transaction. [rule-candidate]
 
 ## Verification status
-- Verified: 110 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 111 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - [Single vs. Split Queries](https://learn.microsoft.com/en-us/ef/core/querying/single-split-queries) — Microsoft Learn, EF Core (updated 2026-07-13). Rank 1. Backs: Catalog, sibling-collection-join; Lookup notes. [^ef-split]
@@ -157,6 +157,7 @@ Terms:
 - [System Information Functions and Operators](https://www.postgresql.org/docs/19/functions-info.html) — PostgreSQL Global Development Group, 19 (read 2026-12-03). Rank 1. Backs: Catalog, table-rewriting-ddl; Lookup notes, `pg_blocking_pids` hard and soft blocks. [^pg-info]
 - [src/backend/storage/lmgr/README at REL_19_0](https://github.com/postgres/postgres/blob/REL_19_0/src/backend/storage/lmgr/README) — PostgreSQL source, tag REL_19_0, 2026 (read 2026-12-03). Rank 1. Backs: Lookup notes, when a lock request is granted at once, where a waiter joins the queue, and wake-up in order of arrival. [^pg-lmgr]
 - `research/postgresql/concurrency-lab/` — lock-queue lab, `queue-soft-block.sh` (bash and `psql` inside the container, each step started when `pg_stat_activity` shows the previous one idle in transaction or waiting on a lock; no timing), PostgreSQL 19.0 in image `postgres:19.0` (`sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e`, linux/amd64, default settings) on Windows 11 x64 with Docker Desktop 29.9.2, 2026-12-03 01:29 UTC, run twice with the same output apart from process ids and the table's OID (`out-queue/`, section "Lock-queue soft block" of the lab README). Backs: Catalog, table-rewriting-ddl; Lookup notes, the queued-migration lab. [^pg-queue-lab]
+- `research/postgresql/review-additions-2026-12-04/` — review-additions lab, `f8-not-null.sql` run by `run.sh` with `psql` and `client_min_messages = debug1` in PostgreSQL 18.7 (image `postgres:18`, `sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328`) on Windows 11 x64 with Docker Desktop, 2026-12-04; `out/f8-pg18.txt` lines 98–105 (`verifying table "m3"`, then `pg_locks` shows `AccessExclusiveLock`). No timing. Backs: Lookup notes, the `SET NOT NULL` lock. [^pg-notnull-lab]
 - [Implementation Limits For SQLite](https://www.sqlite.org/limits.html) — SQLite, living. Rank 1. Backs: Catalog, unbounded-statement-size. [^sqlite-limits]
 - [Online DDL Operations](https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-operations.html) — Oracle, MySQL 8.4. Rank 1. Backs: Catalog, migration classes; Lookup notes. [^mysql-ops]
 - [Online DDL Performance and Concurrency](https://dev.mysql.com/doc/refman/8.4/en/innodb-online-ddl-performance.html) — Oracle, MySQL 8.4. Rank 1. Backs: Catalog, write-blocking-index-build; Lookup notes. [^mysql-perf]
