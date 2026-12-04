@@ -70,7 +70,7 @@ The Async Book itself says that some uses of async in traits are not yet well su
 
 Every `impl Trait` in the return type of a trait's associated function is desugared to an anonymous associated type, and the type in each impl's signature decides its value ✅[^it]. `async fn` has the same limits because it desugars to `-> impl Future` ✅[^b175]. Both have been stable since Rust 1.75 ✅[^b175]. The compiler names the hidden type in messages: `SendStore::load::{anon_assoc#0}` ✅[^lab].
 
-Return-position `impl Trait` captures all in-scope generic parameters, lifetimes included ✅[^it]; a `use<..>` bound in a trait method must list all of the trait's generic parameters, including the implicit `Self` ✅[^it]. In practice the future of `load(&self, ..)` borrows `self` (analysis, ours, from the capture rule).
+Return-position `impl Trait` captures all in-scope generic parameters, lifetimes included ✅[^it]; that holds for trait methods in every edition and for all functions in edition 2024, while before edition 2024 free functions and inherent methods do not capture lifetimes that are absent from the bounds ✅[^it] (scope added on 2026-12-04); a `use<..>` bound in a trait method must list all of the trait's generic parameters, including the implicit `Self` ✅[^it]. In practice the future of `load(&self, ..)` borrows `self` (analysis, ours, from the capture rule).
 
 ### 3.2 The `Send` problem
 
