@@ -1,0 +1,63 @@
+# grpc-go v1.85.0 (tag commit c9ab42cdb0a2b3e7b9d5510ebbc999638ee41eb7): DNS resolver re-resolution rule
+# Read on 2026-12-04 (Windows 11, Git Bash) from the files named below; line numbers are the source file's own.
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/internal/resolver/dns/dns_resolver.go#L50-L52
+   50  	// MinResolutionInterval is the minimum interval at which re-resolutions are
+   51  	// allowed. This helps to prevent excessive re-resolution.
+   52  	MinResolutionInterval = 30 * time.Second
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/internal/resolver/dns/dns_resolver.go#L150-L154
+  150  	}
+  151  
+  152  	d.wg.Add(1)
+  153  	go d.watcher()
+  154  	return d, nil
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/internal/resolver/dns/dns_resolver.go#L191-L198
+  191  // ResolveNow invoke an immediate resolution of the target that this
+  192  // dnsResolver watches.
+  193  func (d *dnsResolver) ResolveNow(resolver.ResolveNowOptions) {
+  194  	select {
+  195  	case d.rn <- struct{}{}:
+  196  	default:
+  197  	}
+  198  }
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/internal/resolver/dns/dns_resolver.go#L206-L241
+  206  func (d *dnsResolver) watcher() {
+  207  	defer d.wg.Done()
+  208  	backoffIndex := 1
+  209  	for {
+  210  		state, err := d.lookup()
+  211  		if err != nil {
+  212  			// Report error to the underlying grpc.ClientConn.
+  213  			d.cc.ReportError(err)
+  214  		} else {
+  215  			err = d.cc.UpdateState(*state)
+  216  		}
+  217  
+  218  		var nextResolutionTime time.Time
+  219  		if err == nil {
+  220  			// Success resolving, wait for the next ResolveNow. However, also wait 30
+  221  			// seconds at the very least to prevent constantly re-resolving.
+  222  			backoffIndex = 1
+  223  			nextResolutionTime = internal.TimeNowFunc().Add(MinResolutionInterval)
+  224  			select {
+  225  			case <-d.ctx.Done():
+  226  				return
+  227  			case <-d.rn:
+  228  			}
+  229  		} else {
+  230  			// Poll on an error found in DNS Resolver or an error received from
+  231  			// ClientConn.
+  232  			nextResolutionTime = internal.TimeNowFunc().Add(backoff.DefaultExponential.Backoff(backoffIndex))
+  233  			backoffIndex++
+  234  		}
+  235  		select {
+  236  		case <-d.ctx.Done():
+  237  			return
+  238  		case <-internal.TimeAfterFunc(internal.TimeUntilFunc(nextResolutionTime)):
+  239  		}
+  240  	}
+  241  }
+

@@ -1,0 +1,33 @@
+# Kubernetes docs "Garbage Collection" (https://kubernetes.io/docs/concepts/architecture/garbage-collection/) and "Owners and Dependents" (https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/), read as source from kubernetes/website at main commit d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f
+# Read on 2026-12-04 (Windows 11, Git Bash) from the files named below; line numbers are the source file's own.
+
+== https://github.com/kubernetes/website/blob/d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f/content/en/docs/concepts/architecture/garbage-collection.md#L25-L29
+   25  Many objects in Kubernetes link to each other through [*owner references*](/docs/concepts/overview/working-with-objects/owners-dependents/).
+   26  Owner references tell the control plane which objects are dependent on others.
+   27  Kubernetes uses owner references to give the control plane, and other API
+   28  clients, the opportunity to clean up related resources before deleting an
+   29  object. In most cases, Kubernetes manages owner references automatically.
+
+== https://github.com/kubernetes/website/blob/d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f/content/en/docs/concepts/architecture/garbage-collection.md#L60-L63
+   60  Kubernetes checks for and deletes objects that no longer have owner
+   61  references, like the pods left behind when you delete a ReplicaSet. When you
+   62  delete an object, you can control whether Kubernetes deletes the object's
+   63  dependents automatically, in a process called *cascading deletion*. There are
+
+== https://github.com/kubernetes/website/blob/d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f/content/en/docs/concepts/architecture/garbage-collection.md#L100-L105
+  100  In background cascading deletion, the Kubernetes API server deletes the owner
+  101  object immediately and the garbage collector controller (custom or default)
+  102  cleans up the dependent objects in the background.
+  103  If a finalizer exists, it ensures that objects are not deleted until all necessary clean-up tasks are completed.
+  104  By default, Kubernetes uses background cascading deletion unless
+  105  you manually use foreground deletion or choose to orphan the dependent objects.
+
+== https://github.com/kubernetes/website/blob/d1d4cc6b9a60eb78e6943a64cea4b2da99ae0f4f/content/en/docs/concepts/overview/working-with-objects/owners-dependents.md#L22-L28
+   22  ## Owner references in object specifications
+   23  
+   24  Dependent objects have a `metadata.ownerReferences` field that references their
+   25  owner object. A valid owner reference consists of the object name and a {{<glossary_tooltip text="UID" term_id="uid">}} 
+   26  within the same {{<glossary_tooltip text="namespace" term_id="namespace">}} as the dependent object. Kubernetes sets the value of
+   27  this field automatically for objects that are dependents of other objects like
+   28  ReplicaSets, DaemonSets, Deployments, Jobs and CronJobs, and ReplicationControllers.
+

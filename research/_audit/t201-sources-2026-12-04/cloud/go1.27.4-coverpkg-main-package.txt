@@ -1,0 +1,182 @@
+# golang/go go1.27.4 (tag commit 7b2881024c95a11ddb86663a616340aa3a88b67f): -coverpkg selection, and how the coverage runtime starts in the main package
+# Read on 2026-12-04 (Windows 11, Git Bash) from the files named below; line numbers are the source file's own.
+
+== https://github.com/golang/go/blob/go1.27.4/src/cmd/go/internal/load/pkg.go#L3560-L3585
+ 3560  func SelectCoverPackages(s *modload.Loader, roots []*Package, match []func(*modload.Loader, *Package) bool, op string) []*Package {
+ 3561  	var warntag string
+ 3562  	var includeMain bool
+ 3563  	switch op {
+ 3564  	case "build":
+ 3565  		warntag = "built"
+ 3566  		includeMain = true
+ 3567  	case "test":
+ 3568  		warntag = "tested"
+ 3569  	default:
+ 3570  		panic("internal error, bad mode passed to SelectCoverPackages")
+ 3571  	}
+ 3572  
+ 3573  	covered := []*Package{}
+ 3574  	matched := make([]bool, len(match))
+ 3575  	for _, p := range roots {
+ 3576  		haveMatch := false
+ 3577  		for i := range match {
+ 3578  			if match[i](s, p) {
+ 3579  				matched[i] = true
+ 3580  				haveMatch = true
+ 3581  			}
+ 3582  		}
+ 3583  		if !haveMatch {
+ 3584  			continue
+ 3585  		}
+
+== https://github.com/golang/go/blob/go1.27.4/src/cmd/go/internal/load/pkg.go#L3621-L3636
+ 3621  		cmode := cfg.BuildCoverMode
+ 3622  		if cfg.BuildRace && p.Standard && objabi.LookupPkgSpecial(p.ImportPath).Runtime {
+ 3623  			cmode = "regonly"
+ 3624  		}
+ 3625  
+ 3626  		// If -coverpkg is in effect and for some reason we don't want
+ 3627  		// coverage data for the main package, make sure that we at
+ 3628  		// least process it for registration hooks.
+ 3629  		if includeMain && p.Name == "main" && !haveMatch {
+ 3630  			haveMatch = true
+ 3631  			cmode = "regonly"
+ 3632  		}
+ 3633  
+ 3634  		// Mark package for instrumentation.
+ 3635  		p.Internal.Cover.Mode = cmode
+ 3636  		covered = append(covered, p)
+
+== https://github.com/golang/go/blob/go1.27.4/src/cmd/go/internal/work/action.go#L710-L724
+  710  		// Create a cover action if we need to instrument the code for coverage.
+  711  		// The cover action always runs in the same go build invocation as the build,
+  712  		// and is not cached separately, so it can use the same objdir.
+  713  		var coverAction *Action
+  714  		if p.Internal.Cover.Mode != "" {
+  715  			coverAction = b.cacheAction("cover", p, func() *Action {
+  716  				return &Action{
+  717  					Mode:    "cover",
+  718  					Package: p,
+  719  					Actor:   &coverActor{buildAction: a, covMetaFileName: covMetaFileName},
+  720  					Objdir:  a.Objdir,
+  721  					Deps:    []*Action{cacheAction},
+  722  				}
+  723  			})
+  724  			a.Deps = append(a.Deps, coverAction)
+
+== https://github.com/golang/go/blob/go1.27.4/src/cmd/go/internal/work/action.go#L579-L579
+  579  	pr, err := b.runCover(a, ca.buildAction, a.Objdir, a.Package.GoFiles, a.Package.CgoFiles)
+
+== https://github.com/golang/go/blob/go1.27.4/src/cmd/go/internal/work/exec.go#L641-L641
+  641  func (b *Builder) runCover(a, buildAction *Action, objdir string, gofiles, cgofiles []string) (*coverProvider, error) {
+
+== https://github.com/golang/go/blob/go1.27.4/src/cmd/go/internal/work/exec.go#L707-L711
+  707  		mode := a.Package.Internal.Cover.Mode
+  708  		if mode == "" {
+  709  			panic("covermode should be set at this point")
+  710  		}
+  711  		if newoutfiles, err := b.cover(a, infiles, outfiles, coverVar, mode); err != nil {
+
+== https://github.com/golang/go/blob/go1.27.4/src/cmd/go/internal/work/exec.go#L2100-L2100
+ 2100  func (b *Builder) cover(a *Action, infiles, outfiles []string, varName string, mode string) ([]string, error) {
+
+== https://github.com/golang/go/blob/go1.27.4/src/cmd/go/internal/work/exec.go#L2106-L2106
+ 2106  	if err := b.writeCoverPkgInputs(a, pkgcfg, covoutputs, outfiles); err != nil {
+
+== https://github.com/golang/go/blob/go1.27.4/src/cmd/go/internal/work/exec.go#L2123-L2126
+ 2123  func (b *Builder) writeCoverPkgInputs(a *Action, pconfigfile string, covoutputsfile string, outfiles []string) error {
+ 2124  	sh := b.Shell(a)
+ 2125  	p := a.Package
+ 2126  	p.Internal.Cover.Cfg = a.Objdir + "coveragecfg"
+
+== https://github.com/golang/go/blob/go1.27.4/src/cmd/go/internal/work/gc.go#L115-L117
+  115  	if p.Internal.Cover.Cfg != "" {
+  116  		defaultGcFlags = append(defaultGcFlags, "-coveragecfg="+p.Internal.Cover.Cfg)
+  117  	}
+
+== https://github.com/golang/go/blob/go1.27.4/src/cmd/compile/internal/coverage/cover.go#L41-L44
+   41  func Fixup() {
+   42  	if base.Flag.Cfg.CoverageInfo == nil {
+   43  		return // not using coverage
+   44  	}
+
+== https://github.com/golang/go/blob/go1.27.4/src/cmd/compile/internal/coverage/cover.go#L120-L122
+  120  	if base.Ctxt.Pkgpath == "main" {
+  121  		addInitHookCall(cnames.InitFn, cnames.CounterMode)
+  122  	}
+
+== https://github.com/golang/go/blob/go1.27.4/src/cmd/compile/internal/coverage/cover.go#L187-L191
+  187  // addInitHookCall generates a call to runtime/coverage.initHook() and
+  188  // inserts it into the package main init function, which will kick off
+  189  // the process for coverage data writing (emit meta data, and register
+  190  // an exit hook to emit counter data).
+  191  func addInitHookCall(initfn *ir.Func, cmode coverage.CounterMode) {
+
+== https://github.com/golang/go/blob/go1.27.4/src/runtime/coverage/coverage.go#L14-L18
+   14  // initHook is invoked from main.init in programs built with -cover.
+   15  // The call is emitted by the compiler.
+   16  func initHook(istest bool) {
+   17  	cfile.InitHook(istest)
+   18  }
+
+== https://github.com/golang/go/blob/go1.27.4/src/internal/coverage/cfile/hooks.go#L9-L16
+    9  // InitHook is invoked from the main package "init" routine in
+   10  // programs built with "-cover". This function is intended to be
+   11  // called only by the compiler (via runtime/coverage.initHook).
+   12  //
+   13  // If 'istest' is false, it indicates we're building a regular program
+   14  // ("go build -cover ..."), in which case we immediately try to write
+   15  // out the meta-data file, and register emitCounterData as an exit
+   16  // hook.
+
+== https://github.com/golang/go/blob/go1.27.4/src/internal/coverage/cfile/hooks.go#L28-L38
+   28  func InitHook(istest bool) {
+   29  	// Note: hooks are run in reverse registration order, so
+   30  	// register the counter data hook before the meta-data hook
+   31  	// (in the case where two hooks are needed).
+   32  	exithook.Add(exithook.Hook{F: emitCounterData, RunOnFailure: true})
+   33  	if istest {
+   34  		exithook.Add(exithook.Hook{F: emitMetaData, RunOnFailure: true})
+   35  	} else {
+   36  		emitMetaData()
+   37  	}
+   38  }
+
+== https://github.com/golang/go/blob/go1.27.4/src/internal/coverage/cfile/emit.go#L117-L137
+  117  func emitMetaData() {
+  118  	if covProfileAlreadyEmitted {
+  119  		return
+  120  	}
+  121  	ml, err := prepareForMetaEmit()
+  122  	if err != nil {
+  123  		fmt.Fprintf(os.Stderr, "error: coverage meta-data prep failed: %v\n", err)
+  124  		if os.Getenv("GOCOVERDEBUG") != "" {
+  125  			panic("meta-data write failure")
+  126  		}
+  127  	}
+  128  	if len(ml) == 0 {
+  129  		fmt.Fprintf(os.Stderr, "program not built with -cover\n")
+  130  		return
+  131  	}
+  132  
+  133  	goCoverDir = os.Getenv("GOCOVERDIR")
+  134  	if goCoverDir == "" {
+  135  		fmt.Fprintf(os.Stderr, "warning: GOCOVERDIR not set, no coverage data emitted\n")
+  136  		return
+  137  	}
+
+== https://github.com/golang/go/blob/go1.27.4/src/cmd/compile/internal/base/flag.go#L141-L141
+  141  		CoverageInfo *covcmd.CoverFixupConfig // set by -coveragecfg
+
+== https://github.com/golang/go/blob/go1.27.4/src/cmd/compile/internal/base/flag.go#L552-L561
+  552  func readCoverageCfg(file string) {
+  553  	var cfg covcmd.CoverFixupConfig
+  554  	data, err := os.ReadFile(file)
+  555  	if err != nil {
+  556  		log.Fatalf("-coveragecfg: %v", err)
+  557  	}
+  558  	if err := json.Unmarshal(data, &cfg); err != nil {
+  559  		log.Fatalf("error reading -coveragecfg file %q: %v", file, err)
+  560  	}
+  561  	Flag.Cfg.CoverageInfo = &cfg
+

@@ -1,0 +1,63 @@
+# grpc-go v1.85.0 (tag commit c9ab42cdb0a2b3e7b9d5510ebbc999638ee41eb7): MaxConnectionAge and MaxConnectionAgeGrace
+# Read on 2026-12-04 (Windows 11, Git Bash) from the files named below; line numbers are the source file's own.
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/keepalive/keepalive.go#L70-L77
+   70  	// MaxConnectionAge is a duration for the maximum amount of time a
+   71  	// connection may exist before it will be closed by sending a GoAway. A
+   72  	// random jitter of +/-10% will be added to MaxConnectionAge to spread out
+   73  	// connection storms.
+   74  	MaxConnectionAge time.Duration // The current default value is infinity.
+   75  	// MaxConnectionAgeGrace is an additive period after MaxConnectionAge after
+   76  	// which the connection will be forcibly closed.
+   77  	MaxConnectionAgeGrace time.Duration // The current default value is infinity.
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/internal/transport/http2_server.go#L1200-L1205
+ 1200  // keepalive running in a separate goroutine does the following:
+ 1201  // 1. Gracefully closes an idle connection after a duration of keepalive.MaxConnectionIdle.
+ 1202  // 2. Gracefully closes any connection after a duration of keepalive.MaxConnectionAge.
+ 1203  // 3. Forcibly closes a connection after an additive period of keepalive.MaxConnectionAgeGrace over keepalive.MaxConnectionAge.
+ 1204  // 4. Makes sure a connection is alive by sending pings with a frequency of keepalive.Time and closes a non-responsive connection
+ 1205  // after an additional duration of keepalive.Timeout.
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/internal/transport/http2_server.go#L1247-L1260
+ 1247  			idleTimer.Reset(val)
+ 1248  		case <-ageTimer.C:
+ 1249  			t.Drain("max_age")
+ 1250  			ageTimer.Reset(t.kp.MaxConnectionAgeGrace)
+ 1251  			select {
+ 1252  			case <-ageTimer.C:
+ 1253  				// Close the connection after grace period.
+ 1254  				if t.logger.V(logLevel) {
+ 1255  					t.logger.Infof("Closing server transport due to maximum connection age")
+ 1256  				}
+ 1257  				t.controlBuf.put(closeConnection{})
+ 1258  			case <-t.done:
+ 1259  			}
+ 1260  			return
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/internal/transport/controlbuf.go#L274-L280
+  274  // closeConnection is an instruction to tell the loopy writer to flush the
+  275  // framer and exit, which will cause the transport's connection to be closed
+  276  // (by the client or server).  The transport itself will close after the reader
+  277  // encounters the EOF caused by the connection closure.
+  278  type closeConnection struct {
+  279  	nonTransportResponseFrame
+  280  }
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/internal/transport/controlbuf.go#L982-L985
+  982  	case closeConnection:
+  983  		// Just return a non-I/O error and run() will flush and close the
+  984  		// connection.
+  985  		return ErrConnClosing
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/internal/transport/defaults.go#L37-L37
+   37  	defaultMaxConnectionAgeGrace  = infinity
+
+== https://github.com/grpc/grpc-go/blob/v1.85.0/internal/transport/http2_server.go#L232-L237
+  232  	}
+  233  	// Add a jitter to MaxConnectionAge.
+  234  	kp.MaxConnectionAge += getJitter(kp.MaxConnectionAge)
+  235  	if kp.MaxConnectionAgeGrace == 0 {
+  236  		kp.MaxConnectionAgeGrace = defaultMaxConnectionAgeGrace
+  237  	}
+
