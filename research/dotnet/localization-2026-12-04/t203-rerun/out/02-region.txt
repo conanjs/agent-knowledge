@@ -1,0 +1,32 @@
+mode=region runtime=10.0.12 os=Microsoft Windows 10.0.26300
+env DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=(unset) DOTNET_SYSTEM_GLOBALIZATION_PREDEFINED_CULTURES_ONLY=(unset)
+GlobalizationMode: Invariant=False PredefinedCulturesOnly=False UseNls=False
+CultureInfo("fr"): IsNeutralCulture=True LCID=12 CurrencySymbol='¤' 1234.5m.ToString("C")='1 234,50 ¤'
+CultureInfo("fr-FR"): IsNeutralCulture=False LCID=1036 CurrencySymbol='€' 1234.5m.ToString("C")='1 234,50 €'
+CultureInfo("fr-CA"): IsNeutralCulture=False LCID=3084 CurrencySymbol='$' 1234.5m.ToString("C")='1 234,50 $'
+CultureInfo("en"): IsNeutralCulture=True LCID=9 CurrencySymbol='¤' 1234.5m.ToString("C")='¤1,234.50'
+CultureInfo("de"): IsNeutralCulture=True LCID=7 CurrencySymbol='¤' 1234.5m.ToString("C")='1.234,50 ¤'
+CultureInfo("sr-Cyrl"): IsNeutralCulture=True LCID=27674 CurrencySymbol='¤' 1234.5m.ToString("C")='1.234,50 ¤'
+CultureInfo("zh-Hans"): IsNeutralCulture=True LCID=4 CurrencySymbol='¤' 1234.5m.ToString("C")='¤1,234.50'
+-- new RegionInfo(string)
+new RegionInfo("fr"): Name=FR EnglishName=France ISOCurrencySymbol=EUR CurrencySymbol='€'
+new RegionInfo("FR"): Name=FR EnglishName=France ISOCurrencySymbol=EUR CurrencySymbol='€'
+new RegionInfo("fr-FR"): Name=FR EnglishName=France ISOCurrencySymbol=EUR CurrencySymbol='€'
+new RegionInfo("fr-CA"): Name=CA EnglishName=Canada ISOCurrencySymbol=CAD CurrencySymbol='$'
+new RegionInfo("en"): ArgumentException: The region name en should not correspond to neutral culture; a specific culture name is required. (Parameter 'name')
+new RegionInfo("de"): Name=DE EnglishName=Germany ISOCurrencySymbol=EUR CurrencySymbol='€'
+new RegionInfo("sr-Cyrl"): ArgumentException: The region name sr-Cyrl should not correspond to neutral culture; a specific culture name is required. (Parameter 'name')
+new RegionInfo("zh-Hans"): ArgumentException: The region name zh-Hans should not correspond to neutral culture; a specific culture name is required. (Parameter 'name')
+-- new RegionInfo(int culture) with the LCID of a culture
+new RegionInfo(12) [LCID of fr]: ArgumentException: Culture ID 12 (0x000C) is a neutral culture; a region cannot be created from it. (Parameter 'culture')
+new RegionInfo(1036) [LCID of fr-FR]: Name=FR ISOCurrencySymbol=EUR
+new RegionInfo(7) [LCID of de]: ArgumentException: Culture ID 7 (0x0007) is a neutral culture; a region cannot be created from it. (Parameter 'culture')
+new RegionInfo(27674) [LCID of sr-Cyrl]: ArgumentException: Culture ID 27674 (0x6C1A) is a neutral culture; a region cannot be created from it. (Parameter 'culture')
+CultureInfo.CreateSpecificCulture("fr").Name = fr-FR
+-- every neutral and every specific culture on this machine
+neutral: 284 cultures; CurrencySymbol '¤' in 284; new RegionInfo(name) succeeds for 93
+   neutral cultures whose CurrencySymbol is not '¤' (0): 
+specific: 605 cultures; CurrencySymbol '¤' in 9; new RegionInfo(name) succeeds for 605
+   specific cultures whose CurrencySymbol is not '¤' (596): aa-DJ='Fdj' aa-ER='Nfk' aa-ET='Br' af-NA='$' af-ZA='R' agq-CM='FCFA' ak-GH='GH₵' am-ET='ብር' ar-AE='د.إ.‏' ar-BH='د.ب.‏' ar-DJ='Fdj' ar-DZ='د.ج.‏' ar-EG='ج.م.‏' ar-ER='Nfk' ar-IL='₪' ar-IQ='د.ع.‏' ar-JO='د.أ.‏' ar-KM='CF' ar-KW='د.ك.‏' ar-LB='ل.ل.‏' ar-LY='د.ل.‏' ar-MA='د.م.‏' ar-MR='أ.م.' ar-OM='ر.ع.‏' ar-PS='₪' ar-QA='ر.ق.‏' ar-SA='ر.س.‏' ar-SD='ج.س.' ar-SO='S' ar-SS='£' ar-SY='ل.س.‏' ar-TD='FCFA' ar-TN='د.ت.‏' ar-YE='ر.ي.‏' arn-CL='CLP' as-IN='₹' asa-TZ='TSh' ast-ES='€' az-Cyrl-AZ='₼' az-Latn-AZ='₼' …
+   specific cultures with '¤' (9): ar-001 en-001 en-150 eo-001 es-419 ia-001 prg-001 vo-001 yi-001
+exit 0

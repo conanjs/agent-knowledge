@@ -1,0 +1,50 @@
+Repository: https://github.com/dotnet/runtime
+Ref: tag v10.0.12 (commit 4271d88e0aebf3d04f188f1334c2220d80555ef6)
+File: src/libraries/System.Private.CoreLib/src/System/PasteArguments.cs (98 lines)
+URL: https://github.com/dotnet/runtime/blob/v10.0.12/src/libraries/System.Private.CoreLib/src/System/PasteArguments.cs
+Fetched from: https://raw.githubusercontent.com/dotnet/runtime/v10.0.12/src/libraries/System.Private.CoreLib/src/System/PasteArguments.cs
+Date read: 2026-12-04
+Backs: P1: AppendArgument and the parsing rules it writes for; an argument is quoted only for whitespace, a quote or empty
+Lines quoted: 10-27, 65-72, 81-93
+
+    10 |         internal static void AppendArgument(ref ValueStringBuilder stringBuilder, string argument)
+    11 |         {
+    12 |             if (stringBuilder.Length != 0)
+    13 |             {
+    14 |                 stringBuilder.Append(' ');
+    15 |             }
+    16 | 
+    17 |             // Parsing rules for non-argv[0] arguments:
+    18 |             //   - Backslash is a normal character except followed by a quote.
+    19 |             //   - 2N backslashes followed by a quote ==> N literal backslashes followed by unescaped quote
+    20 |             //   - 2N+1 backslashes followed by a quote ==> N literal backslashes followed by a literal quote
+    21 |             //   - Parsing stops at first whitespace outside of quoted region.
+    22 |             //   - (post 2008 rule): A closing quote followed by another quote ==> literal quote, and parsing remains in quoting mode.
+    23 |             if (argument.Length != 0 && ContainsNoWhitespaceOrQuotes(argument))
+    24 |             {
+    25 |                 // Simple case - no quoting or changes needed.
+    26 |                 stringBuilder.Append(argument);
+    27 |             }
+   ...
+    65 |                     if (c == Quote)
+    66 |                     {
+    67 |                         // Escape the quote so it appears as a literal. This also guarantees that we won't end up generating a closing quote followed
+    68 |                         // by another quote (which parses differently pre-2008 vs. post-2008.)
+    69 |                         stringBuilder.Append(Backslash);
+    70 |                         stringBuilder.Append(Quote);
+    71 |                         continue;
+    72 |                     }
+   ...
+    81 |         private static bool ContainsNoWhitespaceOrQuotes(string s)
+    82 |         {
+    83 |             for (int i = 0; i < s.Length; i++)
+    84 |             {
+    85 |                 char c = s[i];
+    86 |                 if (char.IsWhiteSpace(c) || c == Quote)
+    87 |                 {
+    88 |                     return false;
+    89 |                 }
+    90 |             }
+    91 | 
+    92 |             return true;
+    93 |         }

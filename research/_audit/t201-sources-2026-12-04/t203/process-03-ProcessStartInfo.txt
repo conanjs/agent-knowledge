@@ -1,0 +1,28 @@
+Repository: https://github.com/dotnet/runtime
+Ref: tag v10.0.12 (commit 4271d88e0aebf3d04f188f1334c2220d80555ef6)
+File: src/libraries/System.Diagnostics.Process/src/System/Diagnostics/ProcessStartInfo.cs (218 lines)
+URL: https://github.com/dotnet/runtime/blob/v10.0.12/src/libraries/System.Diagnostics.Process/src/System/Diagnostics/ProcessStartInfo.cs
+Fetched from: https://raw.githubusercontent.com/dotnet/runtime/v10.0.12/src/libraries/System.Diagnostics.Process/src/System/Diagnostics/ProcessStartInfo.cs
+Date read: 2026-12-04
+Backs: P1: every ArgumentList item goes through PasteArguments.AppendArgument
+Lines quoted: 198-216
+
+   198 |         internal void AppendArgumentsTo(ref ValueStringBuilder stringBuilder)
+   199 |         {
+   200 |             if (_argumentList != null && _argumentList.Count > 0)
+   201 |             {
+   202 |                 foreach (string argument in _argumentList)
+   203 |                 {
+   204 |                     PasteArguments.AppendArgument(ref stringBuilder, argument);
+   205 |                 }
+   206 |             }
+   207 |             else if (!string.IsNullOrEmpty(Arguments))
+   208 |             {
+   209 |                 if (stringBuilder.Length > 0)
+   210 |                 {
+   211 |                     stringBuilder.Append(' ');
+   212 |                 }
+   213 | 
+   214 |                 stringBuilder.Append(Arguments);
+   215 |             }
+   216 |         }

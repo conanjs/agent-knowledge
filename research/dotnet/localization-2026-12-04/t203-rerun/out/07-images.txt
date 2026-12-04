@@ -1,0 +1,96 @@
+date: 2026-12-04T12:38:40Z
+docker client/server: 29.9.2 / 29.9.2
+
+== 1. image config of each 10.0.12 variant, linux/amd64 (config only, no layers pulled)
+10.0.12  index digest "sha256:12dd273c196e92aa91542749b8df0996f497f812811abba9e6613b484f681dd0"
+   Env: [
+  "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+  "APP_UID=1654",
+  "ASPNETCORE_HTTP_PORTS=8080",
+  "DOTNET_RUNNING_IN_CONTAINER=true"
+]
+10.0.12-noble  index digest "sha256:12dd273c196e92aa91542749b8df0996f497f812811abba9e6613b484f681dd0"
+   Env: [
+  "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+  "APP_UID=1654",
+  "ASPNETCORE_HTTP_PORTS=8080",
+  "DOTNET_RUNNING_IN_CONTAINER=true"
+]
+10.0.12-noble-chiseled  index digest "sha256:dc5cd0c7d0a39b825312b4f0986d99b9adf9b6a3af69bc23cd345c27d9ed916a"
+   Env: [
+  "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+  "APP_UID=1654",
+  "ASPNETCORE_HTTP_PORTS=8080",
+  "DOTNET_RUNNING_IN_CONTAINER=true",
+  "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=true"
+]
+10.0.12-noble-chiseled-extra  index digest "sha256:566a1d5613279cf96a70bc456b85a5e1dda0cc53f394209680d54b55e4d13cf7"
+   Env: [
+  "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+  "APP_UID=1654",
+  "ASPNETCORE_HTTP_PORTS=8080",
+  "DOTNET_RUNNING_IN_CONTAINER=true"
+]
+10.0.12-alpine3.24  index digest "sha256:f23f2bc63f69aca51ae93beccf344123d9a0d79c114a5c4f24835bdbc43b9101"
+   Env: [
+  "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+  "APP_UID=1654",
+  "ASPNETCORE_HTTP_PORTS=8080",
+  "DOTNET_RUNNING_IN_CONTAINER=true",
+  "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=true"
+]
+10.0.12-alpine3.24-extra  index digest "sha256:f05f01590c4da01ae5d20d420e21a25fc061b054a5f9d23239aeed4ae7830062"
+   Env: [
+  "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+  "APP_UID=1654",
+  "ASPNETCORE_HTTP_PORTS=8080",
+  "DOTNET_RUNNING_IN_CONTAINER=true"
+]
+10.0.12-azurelinux3.0  index digest "sha256:e5312c5dd45d80a1f240ad7e43086ca720128998fc7fcd852b1d0dadcf46c1ae"
+   Env: [
+  "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+  "APP_UID=1654",
+  "ASPNETCORE_HTTP_PORTS=8080",
+  "DOTNET_RUNNING_IN_CONTAINER=true"
+]
+10.0.12-azurelinux3.0-distroless  index digest "sha256:e9b86b33357a8d94f2e3a9c6ee0afb6b6ad60f0f626a29500698bb5a865c3d14"
+   Env: [
+  "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+  "APP_UID=1654",
+  "ASPNETCORE_HTTP_PORTS=8080",
+  "DOTNET_RUNNING_IN_CONTAINER=true",
+  "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=true"
+]
+10.0.12-azurelinux3.0-distroless-extra  index digest "sha256:ae4a45d3ddc5dbc5fe31b5baffa1776f0c078adfd311dedf821c5c8145e663e0"
+   Env: [
+  "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+  "APP_UID=1654",
+  "ASPNETCORE_HTTP_PORTS=8080",
+  "DOTNET_RUNNING_IN_CONTAINER=true"
+]
+
+== 2. docker pull mcr.microsoft.com/dotnet/runtime-deps:10.0.12-alpine3.24 (linux/amd64)
+10.0.12-alpine3.24: Pulling from dotnet/runtime-deps
+ced1434afb6c: Pulling fs layer
+e2de96513ba9: Pulling fs layer
+f4dfe0232f4f: Pulling fs layer
+e2de96513ba9: Already exists
+ced1434afb6c: Download complete
+f4dfe0232f4f: Download complete
+f4dfe0232f4f: Pull complete
+ced1434afb6c: Pull complete
+Digest: sha256:f23f2bc63f69aca51ae93beccf344123d9a0d79c114a5c4f24835bdbc43b9101
+Status: Downloaded newer image for mcr.microsoft.com/dotnet/runtime-deps:10.0.12-alpine3.24
+mcr.microsoft.com/dotnet/runtime-deps:10.0.12-alpine3.24
+exit 0
+-- docker image inspect
+Id=sha256:f23f2bc63f69aca51ae93beccf344123d9a0d79c114a5c4f24835bdbc43b9101
+RepoDigests=["mcr.microsoft.com/dotnet/runtime-deps@sha256:f23f2bc63f69aca51ae93beccf344123d9a0d79c114a5c4f24835bdbc43b9101"]
+Os/Arch=linux/amd64 Created=2026-09-18T01:32:27.406911542Z Size=17117913
+Env=["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","APP_UID=1654","ASPNETCORE_HTTP_PORTS=8080","DOTNET_RUNNING_IN_CONTAINER=true","DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=true"]
+-- DOTNET_SYSTEM_GLOBALIZATION_INVARIANT inside a container, and ICU libraries (libicu*) in the image
+DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=true
+3.24.2
+libicu* files: 0
+apk: no package named *icu*
+exit 0
