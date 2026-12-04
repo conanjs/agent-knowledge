@@ -111,7 +111,7 @@ With `DataTableReader`, the `DbDataReader` in `System.Data` ✅[^lab]:
 | `CreateCommand("noop")` | 1 | 0 | 0 | 0 |
 | first `ExecuteNonQuery` | 1 | 1 | 1 | 0 |
 | second `ExecuteNonQuery` | 1 | 2 | 2 | 0 |
-| `ExecuteReader` (behaviour passed: `CloseConnection`) | 1 | 3 | closed when the reader was disposed | 0 |
+| `ExecuteReader` (behaviour passed: `CloseConnection`) | 1 | 3 | closed when the reader was disposed (the counter went from 2 to 4: two `Close` calls) | 0 |
 | command disposed | 1 | 3 | — | 1 |
 
 4. The wrapper refuses `Connection` and `Transaction` (`NotSupportedException` in the lab) ✅[^ds-src] ✅[^lab], so a data-source command cannot join a transaction; use `OpenConnection` and `BeginTransaction` for that (analysis, ours).
