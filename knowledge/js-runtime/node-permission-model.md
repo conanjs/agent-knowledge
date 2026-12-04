@@ -33,12 +33,12 @@ read secret/secret.txt: ERR_ACCESS_DENIED permission=FileSystemRead resource=sec
 ```
 
 ## How it works
-Actors: the command-line flags (set once at start), the C++ permission checks, `node:diagnostics_channel` (audit messages) and `process.permission` (JavaScript view).
+Actors: the command-line flags (set once at start), the C++ permission checks, `node:diagnostics_channel` (one message per failed check, in audit and in enforce mode; step 4) and `process.permission` (JavaScript view). Corrected on 2026-12-04 (T-206): the channel's role read "(audit messages)".
 
 1. **Start.** Node.js sets up the environment, then enables the model; anything read before that, such as `--env-file` and `--openssl-config`, is not checked ✅[^perm24].
 2. **Default deny.** With `--permission`, the `fs` module, child processes, worker threads, addons, WASI, the inspector and OpenSSL STORE loaders are denied ✅[^perm24]. Node.js 24 has no network scope; `--allow-net` arrives in v25.0.0 ✅[^cli26] ✅[^lab].
 3. **Grants.** `--allow-fs-read` / `--allow-fs-write` take `*`, relative or absolute paths, one path per flag; an existing folder becomes `folder/*` ✅[^perm24]. The entry file and `-r` modules are readable implicitly (v24.2.0 / v22.17.0) ✅[^cli26]; only that file, not its folder ✅[^lab].
-4. **Check.** Each guarded call throws `ERR_ACCESS_DENIED` with `permission` (for example `FileSystemRead`) and `resource` ✅[^perm24] ✅[^lab].
+4. **Check.** Each guarded call throws `ERR_ACCESS_DENIED` with `permission` (for example `FileSystemRead`) and `resource` ✅[^perm24] ✅[^lab]. Just before it throws, the failed check publishes `{ permission, resource }` on `node:permission-model:<scope>` if that channel has a subscriber, because the check that publishes is the one audit mode uses, and the mode is tested only afterwards ✅[^perm-src]; under `--permission` with no grants, a subscriber printed `{"permission":"FileSystemRead","resource":"secret/secret.txt"}` and then the read threw ✅[^t203]. The 24.22.1 docs mention these messages for audit mode only ✅[^perm24] (added on 2026-12-04, T-206).
 5. **Audit instead of enforce.** `--permission-audit` (v24.20.0 on the 24 line) runs the same checks but never throws; each violation is published on `node:permission-model:<scope>` as `{ permission, resource }` ✅[^perm24] ✅[^cli24]. That is the docs' wording, and the lab's file, child-process and worker calls fit it; on 24.22.1 the source still turns native addons off in audit mode ✅[^env-src], and in a re-run in the Linux container `process.dlopen()` under `--permission-audit` threw `ERR_DLOPEN_DISABLED` and published nothing on `node:permission-model:addon`, while `--allow-addons` let the call past that gate ✅[^n2]. The library loaded was glibc, not a Node.js addon, so this shows the gate, not a real addon load ([deep dive §3](node-permission-model-deep-dive.md#audit-mode), step 5; updated on 2026-12-04: this read "so an addon load probably fails instead (analysis, ours, from the source; not run; …)"). The source enables this warning-only mode whenever the audit flag is present, so it wins over `--permission`, although the docs say the reverse ✅[^env-src] ✅[^perm24] ✅[^lab].
 6. **Asking and giving up.** `process.permission.has(scope[, path])` asks; `drop(scope[, path])` (Stability 1.1) removes the exact grant for future checks only ✅[^proc24].
 7. **Inheritance.** Child processes get the flags through `NODE_OPTIONS` (spawn) or `execArgv` (`fork`) and stay restricted ✅[^lab] ✅[^cli24]. Workers do not: the model "does not inherit to a worker thread" ✅[^perm24], and the lab's worker read outside the grants even with `--permission` in its `execArgv` ✅[^lab].
@@ -81,7 +81,7 @@ Goal: run a report script that reads `./data` and writes `./out`, on Node.js 24.
 - Keep symbolic links out of granted folders, and drop grants by the exact path they were granted with.
 
 ## Verification status
-- Verified: 67 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 70 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [Node.js permissions docs (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/permissions.md) — Node.js project, 2026. Rank 1. Backs: Summary, Problem, Mental model, How it works, Worked example, Edge cases, Trade-offs. [^perm24]
@@ -92,10 +92,12 @@ Goal: run a report script that reads `./data` and writes `./out`, on Node.js 24.
 - Lab: `research/js-runtime/node-permission-model-2026-12-04/` (`run-lab.mjs`, `cases/`, `README.md`, `out/linux-24.22.1/results.txt`, `out/win-24.22.1/results.txt`), 2026-12-04, Node.js 24.22.1 on Windows 11 x64 and in `node:24.22.1-bookworm-slim`, 25 cases, one run each. Rank 1. Primary measurement. Backs: every ✅[^lab]. [^lab]
 - Lab re-run for T-200, case N2: `research/js-runtime/node-permission-model-2026-12-04/t200-rerun/`, 2026-12-04, Node.js 24.22.1 in `node:24.22.1-bookworm-slim` (`sha256:be8204d4…`, `--network none`), `process.dlopen()` of the image's glibc (not a Node.js addon), one run per flag set. Raw output `out/n2-results.txt`: `--permission-audit` gives `ERR_DLOPEN_DISABLED` and 0 messages at lines 45–47; `--permission-audit --allow-addons` gives `ERR_DLOPEN_FAILED` (`Module did not self-register`) at lines 62–64; `has('addon')` publishing an `Addon` message under `--permission` at lines 31–32 and under `--permission-audit` at lines 48–49. Rank 1. Primary measurement. Backs: How it works 5, Worked example 2. [^n2]
 - [Node.js security policy and threat model, `SECURITY.md` (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/SECURITY.md) — Node.js project, 2026. Rank 1. Backs: Trade-offs (no mention of containers in the threat model). Excerpt: `research/_audit/t201-sources-2026-12-04/t203-node/node-permission-isolation.txt`. [^sec24]
+- [`src/permission/permission.cc` (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/src/permission/permission.cc) and [`src/permission/permission.h` (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/src/permission/permission.h) — Node.js project, 2026. Rank 1. Backs: How it works 4: a failed check publishes on its scope's channel without testing the mode (`permission.cc` 248–279), and the guard macros throw only afterwards, when `warning_only()` is false (`permission.h` 32–61). Excerpt: `research/_audit/t201-sources-2026-12-04/t206/node-permission-publish.txt`. [^perm-src]
+- Lab re-run for T-203: `research/js-runtime/node-permission-model-2026-12-04/t203-rerun/`, 2026-12-04, Node.js 24.22.1 in `node:24.22.1-bookworm-slim` (`sha256:be8204d4…`, `--network none`), one run per case. Raw output `out/grants-results.txt`: under `--permission` with no grants, the subscriber's `FileSystemRead` message (line 60) and then `ERR_ACCESS_DENIED` for the same resource (lines 56–79). Rank 1. Primary measurement. Backs: How it works 4. [^t203]
 - `knowledge/js-runtime/node-permission-model-deep-dive.md` — the deep dive this doc was synthesized from.
 
 ## Related
 - [node-permission-model-deep-dive.md](node-permission-model-deep-dive.md)
-- [node-diagnostics-channel-and-reports.md](node-diagnostics-channel-and-reports.md) — the channel mechanism audit mode publishes on
+- [node-diagnostics-channel-and-reports.md](node-diagnostics-channel-and-reports.md) — the channel mechanism the permission checks publish on (audit mode, and enforce mode before each denial)
 - [windows-home-links-and-modes.md](windows-home-links-and-modes.md) — symbolic links and junctions on Windows
 - [js-runtime index](index.md)
