@@ -8,6 +8,7 @@
 #   build [tag]      npx tsc, --network none, output out/build[-tag].txt
 #   smoke            the original lab's smoke probe (dist/smoke.js), --network none
 #   probe <name> <mode>  node dist/<name>.js <mode>, --network none, output out/<name>-<mode>.txt
+#   excerpts         the installed library source lines that explain the result (out/excerpts.txt)
 # Every output goes to out/<stage>.txt by redirection; an existing output is never overwritten (the stage stops).
 set -uo pipefail
 export MSYS_NO_PATHCONV=1
@@ -65,5 +66,8 @@ case $stage in
     name=${2:?probe name}; mode=${3:?mode}
     guard "$name-$mode"
     dr "$name-$mode" --network none -- "node dist/$name.js $mode" > "out/$name-$mode.txt" 2>&1 ;;
+  excerpts)
+    guard excerpts
+    dr excerpts --network none -- 'for f in node_modules/@nestjs/cqrs/dist/event-bus.js:114,139 node_modules/@nestjs/cqrs/dist/helpers/default-pubsub.js:1,12 node_modules/@nestjs/cqrs/dist/interfaces/cqrs-module-options.interface.d.ts:36,41 node_modules/rxjs/dist/cjs/internal/util/reportUnhandledError.js:1,20; do p=${f%%:*}; r=${f#*:}; echo "## $p lines $r"; sed -n "${r}p" "$p" | nl -ba -v ${r%%,*}; done' > out/excerpts.txt 2>&1 ;;
   *) echo "unknown stage $stage" >&2; exit 2 ;;
 esac

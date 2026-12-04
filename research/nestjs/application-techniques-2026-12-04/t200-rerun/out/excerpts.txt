@@ -1,0 +1,67 @@
+# image node:24.22.1-bookworm-slim@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c | 2026-12-04T06:34:56Z | docker run --rm --name t200-l7-app-excerpts --network none -v <this folder>:/rerun -w /rerun node:24.22.1-bookworm-slim sh -c 'for f in node_modules/@nestjs/cqrs/dist/event-bus.js:114,139 node_modules/@nestjs/cqrs/dist/helpers/default-pubsub.js:1,12 node_modules/@nestjs/cqrs/dist/interfaces/cqrs-module-options.interface.d.ts:36,41 node_modules/rxjs/dist/cjs/internal/util/reportUnhandledError.js:1,20; do p=${f%%:*}; r=${f#*:}; echo "## $p lines $r"; sed -n "${r}p" "$p" | nl -ba -v ${r%%,*}; done'
+## node_modules/@nestjs/cqrs/dist/event-bus.js lines 114,139
+   114	    bind(handler, id) {
+   115	        const deferred = handler.isDependencyTreeStatic()
+   116	            ? (event) => () => {
+   117	                return Promise.resolve(handler.instance.handle(event));
+   118	            }
+   119	            : (event) => async () => {
+   120	                const asyncContext = AsyncContext.of(event) ?? new AsyncContext();
+   121	                this.moduleRef.registerRequestByContextId(asyncContext, asyncContext.id);
+   122	                const instance = await this.moduleRef.resolve(handler.metatype, asyncContext.id, {
+   123	                    strict: false,
+   124	                });
+   125	                return instance.handle(event);
+   126	            };
+   127	        const eventOperator = pipe(this.filterEventWithId(id), mergeMap((event) => defer(deferred(event)).pipe(catchError((error) => {
+   128	            if (this.options?.rethrowUnhandled) {
+   129	                throw error;
+   130	            }
+   131	            const unhandledError = this.mapToUnhandledErrorInfo(event, error);
+   132	            this.unhandledExceptionBus.publish(unhandledError);
+   133	            this._logger.error(`"${handler.instance?.constructor.name ?? handler.name}" has thrown an unhandled exception.`, error);
+   134	            return of();
+   135	        }))));
+   136	        this.eventOperators.push(eventOperator);
+   137	        const subscription = this.subject$.pipe(eventOperator).subscribe();
+   138	        this.subscriptions.push(subscription);
+   139	    }
+## node_modules/@nestjs/cqrs/dist/helpers/default-pubsub.js lines 1,12
+     1	export class DefaultPubSub {
+     2	    constructor(subject$) {
+     3	        this.subject$ = subject$;
+     4	    }
+     5	    publish(event) {
+     6	        this.subject$.next(event);
+     7	    }
+     8	    bridgeEventsTo(subject) {
+     9	        this.subject$ = subject;
+    10	    }
+    11	}
+## node_modules/@nestjs/cqrs/dist/interfaces/cqrs-module-options.interface.d.ts lines 36,41
+    36	    eventIdProvider?: EventIdProvider;
+    37	    /**
+    38	     * Whether to rethrow unhandled exceptions.
+    39	     * @default false
+    40	     */
+    41	    rethrowUnhandled?: boolean;
+## node_modules/rxjs/dist/cjs/internal/util/reportUnhandledError.js lines 1,20
+     1	"use strict";
+     2	Object.defineProperty(exports, "__esModule", { value: true });
+     3	exports.reportUnhandledError = void 0;
+     4	var config_1 = require("../config");
+     5	var timeoutProvider_1 = require("../scheduler/timeoutProvider");
+     6	function reportUnhandledError(err) {
+     7	    timeoutProvider_1.timeoutProvider.setTimeout(function () {
+     8	        var onUnhandledError = config_1.config.onUnhandledError;
+     9	        if (onUnhandledError) {
+    10	            onUnhandledError(err);
+    11	        }
+    12	        else {
+    13	            throw err;
+    14	        }
+    15	    });
+    16	}
+    17	exports.reportUnhandledError = reportUnhandledError;
+    18	//# sourceMappingURL=reportUnhandledError.js.map
+exit=0
