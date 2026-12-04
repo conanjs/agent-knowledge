@@ -91,7 +91,7 @@ Under `on`, every call in this table succeeded ✅[^lab].
 |---|---|
 | OpenBSD, Wasm (WebAssembly), AIX, 32-bit Windows | Mode not supported ✅[^fips-doc]; go1.27.4 still built these targets with `GOFIPS140=latest` ✅[^lab] |
 | `GOEXPERIMENT=boringcrypto` | Incompatible ✅[^fips-doc]; `go: cannot use GOFIPS140 with GOEXPERIMENT=boringcrypto`, and a panic at start with `fips140=on` ✅[^lab] |
-| v1.26.0 memory | 32 MiB BSS (zero-initialized memory) for CPU-jitter entropy ✅[^fips-doc]; symbol `drbg.memory`, 33,554,432 bytes ✅[^lab] |
+| v1.26.0 memory | 32 MiB BSS (zero-initialized memory) for CPU-jitter entropy ✅[^fips-doc]; symbol `drbg.memory`, 33,554,432 bytes ✅[^lab]. go1.27.4's `off` and `latest` builds carry the same symbol; the v1.0.0 build has none. On Linux the pages were not resident at the start of `main`; in FIPS mode the first `crypto/rand.Read` made about 32 MiB of them resident, and with the mode off they stayed non-resident (go1.27.4, one run per case) ✅[^g3] |
 
 ## Lookup notes
 - `fips140=on` does not block MD5 or SHA-1 in your own code; only `only` does ✅[^lab].
@@ -105,10 +105,11 @@ Under `on`, every call in this table succeeded ✅[^lab].
 - Drop `GOEXPERIMENT=boringcrypto` before turning on native FIPS mode. [rule-candidate]
 
 ## Verification status
-- Verified: 45 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 46 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/go/fips-140-3-mode-2026-12-04/` — lab of 2026-12-04 in `golang:1.27.4` (index digest `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, `--network none`): `main.go`, `tls.go`, `run.sh`, raw output `out/run.txt`. [^lab]
+- `research/go/fips-140-3-mode-2026-12-04/t200-rerun/` — lab re-run of 2026-12-04 for T-200, case G3, in the same `golang:1.27.4` image (`sha256:6c84d962…`, linux/amd64, `--network none`) on Docker Desktop's WSL 2 kernel 6.18.58.1, one run per case on a machine shared with other labs: `fipsmem/main.go` (reads `/proc/self/status` and the `drbg.memory` pages in `/proc/self/pagemap`), `run.sh`, `run-g3.sh`, `README.md`, raw output `out/main.txt`: symbols per build lines 18–38; `off` build lines 39–59, `latest` 60–80, `v1.0.0` 81–101, `v1.26.0` 102–122 (for example `v1.26.0`, `GODEBUG` unset: 0 pages and `VmRSS` 6,396 kB at the start of `main` line 103, 8,191 pages and 39,484 kB after `rand.Read` line 105). [^g3]
 - [FIPS 140-3 Compliance](https://go.dev/doc/security/fips140) — Go team, living. Rank 1. Backs: Summary, Catalog, Lookup notes. [^fips-doc]
 - [Package crypto/fips140](https://pkg.go.dev/crypto/fips140) — Go team, go1.27.4. Rank 1. Backs: Catalog (`crypto/fips140`), Lookup notes. [^pkg]
 - [Go 1.26 Release Notes](https://go.dev/doc/go1.26) — Go team, 2026. Rank 1. Backs: Catalog (v1.26.0 selectable, `Enforced`, `WithoutEnforcement`). [^go126]

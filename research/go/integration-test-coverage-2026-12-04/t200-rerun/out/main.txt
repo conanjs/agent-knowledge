@@ -1,0 +1,123 @@
+== go version
+go version go1.27.4 linux/amd64
+== go env GOVERSION GOOS GOARCH GOFLAGS GOTOOLCHAIN
+go1.27.4
+linux
+amd64
+
+local
+== main.go differs from the original lab's only by the notify modes:
+2a3,6
+> //
+> // T-200 re-run copy of ../main.go: identical except for the two modes
+> // notify-return and notify-exit (case G2), which catch SIGTERM with
+> // signal.NotifyContext and then return from main or call os.Exit(3).
+5a10
+> 	"context"
+9a15
+> 	"os/signal"
+10a17
+> 	"syscall"
+17c24
+< 	mode := flag.String("mode", "a", "a | b | c | panic | exit1 | fatal | sleep | snapshot")
+---
+> 	mode := flag.String("mode", "a", "a | b | c | panic | exit1 | fatal | sleep | snapshot | notify-return | notify-exit")
+49a57,73
+> 	case "notify-return", "notify-exit":
+> 		// G2: catch SIGTERM, then leave through main returning or os.Exit.
+> 		ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM)
+> 		fmt.Println(greet.Hello(*name, false))
+> 		fmt.Println("ready")
+> 		select {
+> 		case <-ctx.Done():
+> 			fmt.Println("caught:", context.Cause(ctx))
+> 		case <-time.After(30 * time.Second):
+> 			fmt.Println("timeout: no signal")
+> 		}
+> 		stop()
+> 		if *mode == "notify-exit" {
+> 			fmt.Println("calling os.Exit(3)")
+> 			os.Exit(3)
+> 		}
+> 		fmt.Println("returning from main")
+== build: go build -cover -coverpkg=covlab/... -o /tmp/app .
+build ok
+== G1: GOCOVERDIR names a directory that does not exist
+-- before: ls -ld /tmp/missing
+ls: cannot access '/tmp/missing': No such file or directory
+ls exit=2
+-- GOCOVERDIR=/tmp/missing /tmp/app -mode a: exit=0
+-- stdout:
+hello, world
+-- stderr:
+error: coverage meta-data emit failed: output directory "/tmp/missing" inaccessible (err: stat /tmp/missing: no such file or directory); no coverage data written
+error: coverage counter data emit failed: output directory "/tmp/missing" inaccessible (err: stat /tmp/missing: no such file or directory); no coverage data written
+-- after: ls -ld /tmp/missing
+ls: cannot access '/tmp/missing': No such file or directory
+ls exit=2
+-- covmeta/covcounters files anywhere under /tmp and /tmp/work:
+(none)
+-- relative: GOCOVERDIR=missing-rel (cwd /tmp/work)
+exit=0
+-- stdout:
+hello, world
+-- stderr:
+error: coverage meta-data emit failed: output directory "missing-rel" inaccessible (err: stat missing-rel: no such file or directory); no coverage data written
+error: coverage counter data emit failed: output directory "missing-rel" inaccessible (err: stat missing-rel: no such file or directory); no coverage data written
+-- after: ls -ld missing-rel
+ls: cannot access 'missing-rel': No such file or directory
+ls exit=2
+-- control: mkdir /tmp/missing, then the same run
+hello, world
+exit=0 files: covcounters.cf33f4f7b6eb28138c9ea67658ba6b46.1229.1796364674721779180 covmeta.cf33f4f7b6eb28138c9ea67658ba6b46 
+== G2 control: default SIGTERM handling (mode sleep, as the original lab's STEP 5)
+Terminated
+-- mode=sleep SIGTERM exit=143 files: covmeta.cf33f4f7b6eb28138c9ea67658ba6b46 
+-- covmeta files: 1  covcounters files: 0
+-- program output:
+hello, world
+== G2a: SIGTERM caught with signal.NotifyContext, then main returns
+-- ready seen after 1 polls of 0.1 s (50 = not seen)
+-- mode=notify-return SIGTERM exit=0 files: covcounters.cf33f4f7b6eb28138c9ea67658ba6b46.1258.1796364675852913740 covmeta.cf33f4f7b6eb28138c9ea67658ba6b46 
+-- covmeta files: 1  covcounters files: 1
+-- program output:
+hello, world
+ready
+caught: terminated signal received
+returning from main
+-- covdata percent:
+	covlab		coverage: 35.3% of statements
+	covlab/greet		coverage: 71.4% of statements
+-- textfmt lines of main.go for the notify case (count > 0 = ran):
+mode: set
+covlab/main.go:56.3,56.31 1 0
+covlab/main.go:59.3,62.10 4 1
+covlab/main.go:64.4,64.46 1 1
+covlab/main.go:66.4,66.37 1 0
+covlab/main.go:68.3,69.29 2 1
+covlab/main.go:70.4,72.1 2 0
+covlab/main.go:73.3,73.37 1 1
+covlab/main.go:75.3,75.30 1 0
+== G2b: SIGTERM caught with signal.NotifyContext, then os.Exit(3)
+-- ready seen after 1 polls of 0.1 s (50 = not seen)
+-- mode=notify-exit SIGTERM exit=3 files: covcounters.cf33f4f7b6eb28138c9ea67658ba6b46.1580.1796364677608226493 covmeta.cf33f4f7b6eb28138c9ea67658ba6b46 
+-- covmeta files: 1  covcounters files: 1
+-- program output:
+hello, world
+ready
+caught: terminated signal received
+calling os.Exit(3)
+-- covdata percent:
+	covlab		coverage: 38.2% of statements
+	covlab/greet		coverage: 71.4% of statements
+-- textfmt lines of main.go for the notify case (count > 0 = ran):
+mode: set
+covlab/main.go:56.3,56.31 1 0
+covlab/main.go:59.3,62.10 4 1
+covlab/main.go:64.4,64.46 1 1
+covlab/main.go:66.4,66.37 1 0
+covlab/main.go:68.3,69.29 2 1
+covlab/main.go:70.4,72.1 2 1
+covlab/main.go:73.3,73.37 1 0
+covlab/main.go:75.3,75.30 1 0
+== done

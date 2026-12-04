@@ -37,7 +37,7 @@ ranked-sources: true
    go build -cover -coverpkg=covlab/... -o app .
    ```
    Add more import paths with commas, for example `-coverpkg=covlab/...,strings` ✅[^lab]. To cover every non-standard dependency, generate the list with `go list -f '{{if not .Standard}}{{.ImportPath}}{{end}}' -deps . | paste -sd ","` ✅[^build-cover].
-2. Create the directory before the first run (the lab always did):
+2. Create the directory before the first run (the lab always did). The binary does not create it: with a missing directory a go1.27.4 binary (Linux container) printed two `error: coverage … emit failed: output directory … inaccessible` lines, wrote nothing and still exited 0 ✅[^g12].
    ```sh
    mkdir -p cov
    ```
@@ -65,7 +65,7 @@ ranked-sources: true
    mkdir merged && go tool covdata merge -i=cov1,cov2 -o merged
    ```
    Both gave the same percentages in the lab ✅[^lab].
-7. For a server that is stopped by a signal, either handle the signal and return from `main` (or call `os.Exit`), which follows from the documented rule that counters are written when `main` returns or the program calls `os.Exit` ✅[^build-cover] (the handled-signal variant itself was not run in the lab), or build with `-covermode=atomic` and write snapshots from the program:
+7. For a server that is stopped by a signal, either handle the signal and return from `main` (or call `os.Exit`), which follows from the documented rule that counters are written when `main` returns or the program calls `os.Exit` ✅[^build-cover], or build with `-covermode=atomic` and write snapshots from the program. A re-run of the lab on 2026-12-04 caught `SIGTERM` with `signal.NotifyContext(ctx, syscall.SIGTERM)`: returning from `main` (exit 0) and `os.Exit(3)` both wrote a `covcounters` file, where the default handling (exit 143) wrote none ✅[^g12]. (Updated on 2026-12-04: this step said "the handled-signal variant itself was not run in the lab", before that re-run.) The snapshot calls:
    ```go
    _ = coverage.WriteMetaDir(dir)     // runtime/coverage
    _ = coverage.WriteCountersDir(dir) // fails in -covermode=set builds
@@ -84,8 +84,9 @@ ranked-sources: true
 | Symptom | Cause | Fix |
 |---|---|---|
 | `warning: GOCOVERDIR not set, no coverage data emitted` on stderr | `GOCOVERDIR` missing from the child's environment ✅[^build-cover] ✅[^lab] | Pass it to every process the tests start |
+| `error: coverage meta-data emit failed: output directory "…" inaccessible (err: stat …: no such file or directory); no coverage data written` (and the same for counter data), exit status unchanged | `GOCOVERDIR` names a directory that does not exist; the binary does not create it ✅[^g12] | `mkdir -p` the directory before the run (Step 2) |
 | Directory stays empty, no warning even without `GOCOVERDIR` | `-coverpkg` did not include the main package; in the lab such a binary wrote nothing ✅[^lab] | Add the main package's import path (or `<module>/...`) |
-| Only `covmeta`, no `covcounters`, for a run | The run ended in a panic or a fatal signal such as `SIGTERM` ✅[^build-cover] ✅[^lab] | Recover and exit with `os.Exit`, handle the signal, or snapshot with `runtime/coverage` |
+| Only `covmeta`, no `covcounters`, for a run | The run ended in a panic or a fatal signal such as `SIGTERM` ✅[^build-cover] ✅[^lab] | Recover and exit with `os.Exit`, handle the signal (with `signal.NotifyContext`, then return or `os.Exit`, the counters were written ✅[^g12]), or snapshot with `runtime/coverage` |
 | `WriteCountersDir invoked for program built with -covermode=set (please use -covermode=atomic)` | Snapshots need atomic counters ✅[^lab] | Build with `-covermode=atomic` |
 | `warning: no packages being built depend on matches for pattern main` | `-coverpkg` takes import paths, not package names ✅[^build-cover] ✅[^lab] | Use the import path, for example `covlab` |
 | `counter mode clash … previous file had set, new file has count` when reading merged data | Directories built with different `-covermode` were merged ✅[^lab] | Build every binary with the same mode |
@@ -99,10 +100,11 @@ Build without `-cover`; nothing else changes. Delete the coverage directories.
 - Use one `-covermode` for every binary whose data you merge.
 
 ## Verification status
-- Verified: 24 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 28 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/go/integration-test-coverage-2026-12-04/` — lab of 2026-12-04 in `golang:1.27.4` (index digest `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, `--network none`): `main.go`, `greet/greet.go`, `run.sh`, raw output `out/run.txt`. [^lab]
+- `research/go/integration-test-coverage-2026-12-04/t200-rerun/` — lab re-run of 2026-12-04 for T-200, cases G1 and G2, in the same `golang:1.27.4` image (`sha256:6c84d962…`, `--network none`), one run per case: raw output `out/main.txt`, missing `GOCOVERDIR` lines 46–69 (stderr lines 53–54), default `SIGTERM` lines 73–78, `signal.NotifyContext` then return lines 79–100, then `os.Exit(3)` lines 101–122. [^g12]
 - [Coverage profiling support for integration tests](https://go.dev/doc/build-cover) — Go team, living. Rank 1. Backs: Summary, prerequisites, Steps 1 and 5, Troubleshooting. [^build-cover]
 - [Package runtime/coverage](https://pkg.go.dev/runtime/coverage) — Go team, go1.27.4. Rank 1. Backs: Step 7. [^rtcov]
 - `go/tooling/integration-test-coverage-deep-dive.md` — the deep dive this doc was synthesized from.

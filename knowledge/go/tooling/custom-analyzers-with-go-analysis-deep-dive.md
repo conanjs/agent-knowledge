@@ -68,7 +68,7 @@ A `singlechecker` or `multichecker` binary also speaks the unit-checker protocol
 
 1. An analyzer that uses facts declares their types in `FactTypes`; facts must be serializable with `encoding/gob`, deterministic (they may land in a content-addressed build cache), and stateless ✅[^analysis].
 2. A pass may export facts only about its own package and its objects, and import facts about any package it depends on ✅[^analysis].
-3. Drivers should analyze the whole transitive closure, standard library included, because a package's facts exist only if it was analyzed ✅[^analysis]. Lab: the first `go vet` run started the tool 74 times, 67 of them in `GOROOT` package directories, for a module of 2 packages ✅[^lab].
+3. Drivers should analyze the whole transitive closure, standard library included, because a package's facts exist only if it was analyzed ✅[^analysis]. Lab: the first `go vet` run started the tool 74 times for a module of 2 packages ✅[^lab]; the action graph of a re-run shows 72 of them on standard-library packages and 2 on the module's ✅[^g4]. (Corrected on 2026-12-04: this read "74 times, 67 of them in `GOROOT` package directories"; 67 was what the lab script's `grep -B2` for a preceding `cd` line could attribute, and the same script gave 67, 71 and 71 in three passes of the re-run.)
 4. Analyzers must not share information between packages by any other means ✅[^analysis].
 
 ### 3.3 Testing with `analysistest`
@@ -86,12 +86,17 @@ A `singlechecker` or `multichecker` binary also speaks the unit-checker protocol
 
 | Run | Change before it | Tool runs | Diagnostics printed |
 |---|---|---|---|
-| 1 | none (empty cache) | 74: 67 in `GOROOT` package directories, 2 in the module (`lib`, `app`), 5 that the script's `grep -B2` for a `cd` line did not attribute | 3 |
+| 1 | none (empty cache) | 74: 67 in `GOROOT` package directories, 2 in the module (`lib`, `app`), 5 that the script's `grep -B2` for a `cd` line did not attribute; the re-run's action graph: 72 standard-library packages and 2 module packages ✅[^g4] | 3 |
 | 2 | none | 0 | the same 3, from the cache |
 | 3 | a comment appended to `lib/lib.go` | 1 (`lib`) | the same 3 |
 | 4 | `lib.Backoff` body emptied | 2 (`lib`, `app`) | 1 (`main.go:17`) |
 
-In run 3 `lib`'s summary came out unchanged, so `app` was served from the cache; in run 4 `lib`'s fact disappeared, so `app` was analyzed again and lost the `call to lib.Backoff` diagnostic ⚠️ unverified (analysis, ours: inferred from which units re-ran; the cache keys were not inspected).
+The go1.27.4 source builds each vet action's cache key from, among other inputs, `pkg` (the action ID of the package's build action) and one `vetout <import path> <hash>` line per dependency's facts file ✅[^g4]. A re-run of the four runs with `GODEBUG=gocachehash=1`, which prints those inputs, and `-debug-actiongraph` showed ✅[^g4]:
+
+- **Run 3:** `lib`'s key changed with its source and the tool ran for `lib`, but the facts file it wrote hashed the same as before (`vetout "sample/lib" SEEZcl4qRWaYhGUPBp0-` in runs 1, 2 and 3). `app`'s `pkg` input was also unchanged, so `app`'s key stayed `bc2772f2…` and `app` was served from the cache, with no command.
+- **Run 4:** `lib`'s facts hash changed (`LCK_Wrersgb8p9Wkv1QZ`), `app` got a new key and was analyzed again, and lost the `call to lib.Backoff` diagnostic. In the same run `app`'s `pkg` input changed too, so two inputs of `app`'s key changed at once.
+
+Run 3 thus shows that, in go1.27.4, an unchanged summary kept a dependent package cached ✅[^g4]. That run 4's fact change alone, with `app`'s build unchanged, would have re-run `app` is ⚠️ unverified (analysis, ours: follows from the key's `vetout` input, but no run isolated it). (Updated on 2026-12-04: this paragraph read "In run 3 `lib`'s summary came out unchanged, so `app` was served from the cache; in run 4 `lib`'s fact disappeared, so `app` was analyzed again and lost the `call to lib.Backoff` diagnostic ⚠️ unverified (analysis, ours: inferred from which units re-ran; the cache keys were not inspected)".)
 
 ## 4. Worked examples
 
@@ -124,7 +129,7 @@ Invariants: a pass never sees another package's syntax, only its types and facts
 | Belief or trap | What is true |
 |---|---|
 | "`analysistest` only checks diagnostics" | It also checks facts: an exported fact without a `want` expectation failed the test ✅[^analysistest] ✅[^lab] |
-| "My analyzer only runs on my module under `go vet`" | It also ran on 67 standard-library packages, because facts must exist for every dependency ✅[^analysis] ✅[^lab] |
+| "My analyzer only runs on my module under `go vet`" | It also ran on 72 standard-library packages, because facts must exist for every dependency ✅[^analysis] ✅[^g4] (Corrected on 2026-12-04: this said 67, the lab script's `grep` count; the re-run's action graph counts 72) |
 | "`-json` reports failure through the exit status" | Standalone `-json` exited 0 with findings; plain output exited 3 ✅[^lab]. Fail CI (continuous integration) on the JSON content, not the status |
 | "Test files are skipped by default" | Drivers analyze test variants (`[sample/app.test]`); skipping `_test.go` files was the analyzer's own job here ✅[^lab] |
 | "Facts can hold any Go value" | They must be gob-serializable, deterministic and stateless ✅[^analysis] |
@@ -132,6 +137,7 @@ Invariants: a pass never sees another package's syntax, only its types and facts
 
 ## References
 - `research/go/custom-analyzers-2026-12-04/` — lab of 2026-12-04 in `golang:1.27.4` (index digest `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, linux/amd64) with `golang.org/x/tools` v0.53.0: `analyzer/` (analyzer, test data, two commands, `go.mod`, `go.sum`), `sample/`, `run.sh`, raw output `out/run.txt`, `go doc` text `godoc/analysis.txt`. [^lab]
+- `research/go/custom-analyzers-2026-12-04/t200-rerun/` — lab re-run of 2026-12-04 for T-200, case G4, in the same `golang:1.27.4` image (`sha256:6c84d962…`, linux/amd64, `--network none`, `GOPROXY=off`, `golang.org/x/tools` v0.53.0 from the `c2-gomodcache` volume): the four `go vet -x -vettool` runs again with `GODEBUG=gocachehash=1` and `-debug-actiongraph`. `run.sh`, `run-g4.sh`, `agsum/` (action-graph summary), `README.md`; summary `out/main.txt` (run 1 lines 12–124, action-graph counts lines 123–124; run 2 lines 125–161; run 3 lines 162–202; run 4 lines 203–243), raw `out/vet/vet1.txt` … `vet4.txt` and `vet1.actiongraph.json` … `vet4.actiongraph.json`; the vet action's cache key in the image's `cmd/go/internal/work/exec.go` lines 1357–1417, saved as `out/exec-go-vet-src.txt`. [^g4]
 - [Package analysis](https://pkg.go.dev/golang.org/x/tools/go/analysis@v0.53.0) — Go team, v0.53.0 (also read as `go doc` output in the lab's `godoc/`). Rank 1. Backs: Summary, §1, §2, §3.1, §3.2, §5, §6. [^analysis]
 - [Package analysistest](https://pkg.go.dev/golang.org/x/tools/go/analysis/analysistest@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: §3.3, §5, §6. [^analysistest]
 - [Package unitchecker](https://pkg.go.dev/golang.org/x/tools/go/analysis/unitchecker@v0.53.0) — Go team, v0.53.0. Rank 1. Backs: Summary, §2, §3.4, §5. [^unitchecker]
