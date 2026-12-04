@@ -1,0 +1,50 @@
+Repository: https://github.com/dotnet/aspnetcore
+Ref: tag v10.0.12 (commit cb21a42eafcd44cc35fad48d99dc82ff7512ce2f)
+File: src/SignalR/clients/csharp/Client.Core/src/HubConnection.cs (2548 lines)
+URL: https://github.com/dotnet/aspnetcore/blob/v10.0.12/src/SignalR/clients/csharp/Client.Core/src/HubConnection.cs
+Fetched from: https://raw.githubusercontent.com/dotnet/aspnetcore/v10.0.12/src/SignalR/clients/csharp/Client.Core/src/HubConnection.cs
+Date read: 2026-12-04
+Backs: C1, C2: the .NET client stops (no reconnect) on a CloseMessage with AllowReconnect=false
+Lines quoted: 1661-1675, 1746-1767, 2149-2150
+
+  1661 |                             if (closeMessage != null)
+  1662 |                             {
+  1663 |                                 // Closing because we got a close frame, possibly with an error in it.
+  1664 |                                 if (closeMessage.Error != null)
+  1665 |                                 {
+  1666 |                                     connectionState.CloseException = new HubException($"The server closed the connection with the following error: {closeMessage.Error}");
+  1667 |                                 }
+  1668 | 
+  1669 |                                 // Stopping being true indicates the client shouldn't try to reconnect even if automatic reconnects are enabled.
+  1670 |                                 if (!closeMessage.AllowReconnect)
+  1671 |                                 {
+  1672 |                                     connectionState.Stopping = true;
+  1673 |                                 }
+  1674 | 
+  1675 |                                 break;
+     ...
+  1746 |             // Cancel any outstanding invocations within the connection lock
+  1747 |             connectionState.CancelOutstandingInvocations(connectionState.CloseException);
+  1748 |             connectionState.Cleanup();
+  1749 | 
+  1750 |             if (connectionState.Stopping || _reconnectPolicy == null)
+  1751 |             {
+  1752 |                 if (connectionState.CloseException != null)
+  1753 |                 {
+  1754 |                     Log.ShutdownWithError(_logger, connectionState.CloseException);
+  1755 |                 }
+  1756 |                 else
+  1757 |                 {
+  1758 |                     Log.ShutdownConnection(_logger);
+  1759 |                 }
+  1760 | 
+  1761 |                 _state.ChangeState(HubConnectionState.Connected, HubConnectionState.Disconnected);
+  1762 |                 CompleteClose(connectionState.CloseException);
+  1763 |             }
+  1764 |             else
+  1765 |             {
+  1766 |                 _state.ReconnectTask = ReconnectAsync(connectionState.CloseException);
+  1767 |             }
+     ...
+  2149 |         // Indicates the connection is stopping AND the client should NOT attempt to reconnect even if automatic reconnects are enabled.
+  2150 |         // This means either HubConnection.DisposeAsync/StopAsync was called OR a CloseMessage with AllowReconnects set to false was received.

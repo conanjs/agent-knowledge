@@ -1,0 +1,30 @@
+Repository: https://github.com/dotnet/aspnetcore
+Ref: tag v10.0.12 (commit cb21a42eafcd44cc35fad48d99dc82ff7512ce2f)
+File: src/SignalR/server/Core/src/HubConnectionHandler.cs (364 lines)
+URL: https://github.com/dotnet/aspnetcore/blob/v10.0.12/src/SignalR/server/Core/src/HubConnectionHandler.cs
+Fetched from: https://raw.githubusercontent.com/dotnet/aspnetcore/v10.0.12/src/SignalR/server/Core/src/HubConnectionHandler.cs
+Date read: 2026-12-04
+Backs: C1, C2: the close message sent on disconnect carries connection.AllowReconnect
+Lines quoted: 216-217, 239-256
+
+   216 |         // send close message before aborting the connection
+   217 |         await SendCloseAsync(connection, exception, connection.AllowReconnect);
+     ...
+   239 |     private async Task SendCloseAsync(HubConnectionContext connection, Exception? exception, bool allowReconnect)
+   240 |     {
+   241 |         var closeMessage = CloseMessage.Empty;
+   242 | 
+   243 |         if (exception != null)
+   244 |         {
+   245 |             var errorMessage = ErrorMessageHelper.BuildErrorMessage("Connection closed with an error.", exception, _enableDetailedErrors);
+   246 |             closeMessage = new CloseMessage(errorMessage, allowReconnect);
+   247 |         }
+   248 |         else if (allowReconnect)
+   249 |         {
+   250 |             closeMessage = new CloseMessage(error: null, allowReconnect);
+   251 |         }
+   252 | 
+   253 |         try
+   254 |         {
+   255 |             await connection.WriteAsync(closeMessage, ignoreAbort: true);
+   256 |         }

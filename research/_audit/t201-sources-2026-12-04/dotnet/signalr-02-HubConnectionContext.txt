@@ -1,0 +1,39 @@
+Repository: https://github.com/dotnet/aspnetcore
+Ref: tag v10.0.12 (commit cb21a42eafcd44cc35fad48d99dc82ff7512ce2f)
+File: src/SignalR/server/Core/src/HubConnectionContext.cs (847 lines)
+URL: https://github.com/dotnet/aspnetcore/blob/v10.0.12/src/SignalR/server/Core/src/HubConnectionContext.cs
+Fetched from: https://raw.githubusercontent.com/dotnet/aspnetcore/v10.0.12/src/SignalR/server/Core/src/HubConnectionContext.cs
+Date read: 2026-12-04
+Backs: C1, C2: Abort() sets _allowReconnect to false before aborting; AbortAllowReconnect() alone leaves it true (the default)
+Lines quoted: 46, 84-88, 155-156, 494-512
+
+    46 |     private volatile bool _allowReconnect = true;
+     ...
+    84 |         if (connectionContext.Features.Get<IConnectionLifetimeNotificationFeature>() is IConnectionLifetimeNotificationFeature lifetimeNotification)
+    85 |         {
+    86 |             // This feature is used by HttpConnectionManager to close the connection with a non-errored closed message on authentication expiration.
+    87 |             _closedRequestedRegistration = lifetimeNotification.ConnectionClosedRequested.Register(static (state) => ((HubConnectionContext)state!).AbortAllowReconnect(), this);
+    88 |         }
+     ...
+   155 |     // Used by HubConnectionHandler to determine whether to set CloseMessage.AllowReconnect.
+   156 |     internal bool AllowReconnect => _allowReconnect;
+     ...
+   494 |     /// <summary>
+   495 |     /// Aborts the connection.
+   496 |     /// </summary>
+   497 |     public virtual void Abort()
+   498 |     {
+   499 | #pragma warning disable CA2252 // This API requires opting into preview features
+   500 |         if (_useStatefulReconnect && _connectionContext.Features.Get<IStatefulReconnectFeature>() is IStatefulReconnectFeature feature)
+   501 |         {
+   502 |             feature.DisableReconnect();
+   503 |         }
+   504 | #pragma warning restore CA2252 // This API requires opting into preview features
+   505 | 
+   506 |         _allowReconnect = false;
+   507 |         AbortAllowReconnect();
+   508 |     }
+   509 | 
+   510 |     private void AbortAllowReconnect()
+   511 |     {
+   512 |         _connectionAborted = true;

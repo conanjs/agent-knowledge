@@ -1,0 +1,23 @@
+Repository: https://github.com/dotnet/dotnet-docker
+Ref: commit f5e48d530e5b86baebb87e555673fa074b5ee3f1 (2026-09-08, "Update .NET 10.0 to 10.0.401 SDK / 10.0.12 Runtime")
+Files: every src/runtime-deps/10.0/<os>/amd64/Dockerfile in the tree at that commit
+How: gh api repos/dotnet/dotnet-docker/git/trees/f5e48d530e5b86baebb87e555673fa074b5ee3f1?recursive=1, paths matching ^src/runtime-deps/10\.0/[^/]+/amd64/Dockerfile$;
+     each fetched from https://raw.githubusercontent.com/dotnet/dotnet-docker/f5e48d530e5b86baebb87e555673fa074b5ee3f1/<path>
+Date read: 2026-12-04
+Backs: C8: every Linux .NET 10 runtime-deps image (the base of runtime and aspnet) sets APP_UID=1654 and ASPNETCORE_HTTP_PORTS=8080
+Files found: 13
+
+path | line:APP_UID | line:ASPNETCORE_HTTP_PORTS
+src/runtime-deps/10.0/alpine3.23-extra/amd64/Dockerfile | 5:APP_UID=1654 | 7:ASPNETCORE_HTTP_PORTS=8080
+src/runtime-deps/10.0/alpine3.23/amd64/Dockerfile | 5:APP_UID=1654 | 7:ASPNETCORE_HTTP_PORTS=8080
+src/runtime-deps/10.0/alpine3.24-extra/amd64/Dockerfile | 5:APP_UID=1654 | 7:ASPNETCORE_HTTP_PORTS=8080
+src/runtime-deps/10.0/alpine3.24/amd64/Dockerfile | 5:APP_UID=1654 | 7:ASPNETCORE_HTTP_PORTS=8080
+src/runtime-deps/10.0/azurelinux3.0-distroless-extra/amd64/Dockerfile | 62:APP_UID=1654 | 64:ASPNETCORE_HTTP_PORTS=8080
+src/runtime-deps/10.0/azurelinux3.0-distroless/amd64/Dockerfile | 60:APP_UID=1654 | 62:ASPNETCORE_HTTP_PORTS=8080
+src/runtime-deps/10.0/azurelinux3.0/amd64/Dockerfile | 5:APP_UID=1654 | 7:ASPNETCORE_HTTP_PORTS=8080
+src/runtime-deps/10.0/noble-chiseled-extra/amd64/Dockerfile | 49:APP_UID=1654 | 51:ASPNETCORE_HTTP_PORTS=8080
+src/runtime-deps/10.0/noble-chiseled/amd64/Dockerfile | 46:APP_UID=1654 | 48:ASPNETCORE_HTTP_PORTS=8080
+src/runtime-deps/10.0/noble/amd64/Dockerfile | 5:APP_UID=1654 | 7:ASPNETCORE_HTTP_PORTS=8080
+src/runtime-deps/10.0/resolute-chiseled-extra/amd64/Dockerfile | 49:APP_UID=1654 | 51:ASPNETCORE_HTTP_PORTS=8080
+src/runtime-deps/10.0/resolute-chiseled/amd64/Dockerfile | 46:APP_UID=1654 | 48:ASPNETCORE_HTTP_PORTS=8080
+src/runtime-deps/10.0/resolute/amd64/Dockerfile | 5:APP_UID=1654 | 7:ASPNETCORE_HTTP_PORTS=8080
