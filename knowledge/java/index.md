@@ -37,6 +37,7 @@ Start with the [decision map](decision-map.md) to pick a question, or [run the l
 | [modules-and-jlink.md](modules-and-jlink.md) | deep-dive | `jdeps --print-module-deps` and `jlink` for one modular app: image size and module count, the boot-layer error for a missing module, the logging change, the `--compress` warning on 25. | verified |
 | [reflection-and-strong-encapsulation.md](reflection-and-strong-encapsulation.md) | deep-dive | Reflection on Temurin 25: `setAccessible` into `java.*` failing with `InaccessibleObjectException` and fixed by `--add-opens` (command line, `JDK_JAVA_OPTIONS`, `Add-Opens` with `java -jar`), `--add-opens` vs `--add-exports`, `trySetAccessible`, final and record fields, named modules with `exports`/`opens`/`open module`, `privateLookupIn`, the `sun.misc.Unsafe` warning, and JDK 26's final-field warning. | verified |
 | [reflection-access-errors.md](reflection-access-errors.md) | reference | Exact JDK 25 error and warning texts from reflection, `privateLookupIn`, compiled internal references and `Unsafe`, each with its cause and fix, and where an opening can be declared. | verified |
+| [g1-vs-zgc-pauses.md](g1-vs-zgc-pauses.md) | deep-dive | What a GC pause is, G1 as the default and its soft `MaxGCPauseMillis` goal, generational-only ZGC on 25, how to read G1 and ZGC pause and safepoint lines in `-Xlog:gc*`, and a fixed-rate container lab to compare them. Timed results not run yet. | draft |
 
 ## References
 - [JDK 21 Documentation](https://docs.oracle.com/en/java/javase/21/) — Oracle, Java SE 21. Backs: version and scope.
