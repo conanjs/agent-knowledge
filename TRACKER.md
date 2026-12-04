@@ -26,14 +26,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Read the 'Not applied' lists in research/_audit/copilot-docs-review-2026-12-01/fixes/*.md (e.g. PostgreSQL 18 WITHOUT OVERLAPS, NOT NULL NOT VALID, failover slots and incremental backup, pg_upgrade statistics step, transaction_timeout not covering prepared transactions, virtual-thread pinning flags); ask V which to add, then add them with sources or a lab run and run the review-knowledge-doc skill
 - from: 2026-12-01
 
-### T-140 Bun KB: S3 and Redis clients against real servers doc
-- status: open
-- priority: high
-- next: Redis part and offline S3 checks done 2026-12-04 (research/bun/s3-redis-2026-12-04/). Left: run the S3 cases (put, get, list and paging, multipart, presigned PUT) against a real S3-compatible server; minio/minio is gone from Docker Hub (404), so V picks another server image first
-- from: 2026-12-02
-- updated: 2026-12-04
-- note: 2026-12-04: S3 server cases not run
-
 ### T-184 EF Core on PostgreSQL: recheck the concurrent Migrate() race after an upstream fix
 - status: waiting
 - priority: low

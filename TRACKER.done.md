@@ -4,6 +4,15 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-140 Bun KB: S3 and Redis clients against real servers doc
+- status: done
+- priority: high
+- next: Redis part and offline S3 checks done 2026-12-04 (research/bun/s3-redis-2026-12-04/). Left: run the S3 cases (put, get, list and paging, multipart, presigned PUT) against a real S3-compatible server; minio/minio is gone from Docker Hub (404), so V picks another server image first
+- from: 2026-12-02
+- updated: 2026-12-04
+- closed: 2026-12-04 · S3 cases that need a server ran 2026-12-04 against SeaweedFS 4.56's S3 gateway with Bun 1.4.5 (research/bun/s3-redis-2026-12-04/s3-server/): reads, ranges, list paging, writer() multipart, presigned PUT via curl, s3:// fetch, regions, error codes; SeaweedFS-only behaviour labelled as such in s3-and-redis-clients.md and the deep dive. Not tried: presigned POST upload, writer() retries, stream bodies, acl/sessionToken; no AWS S3 run
+- note: 2026-12-04: S3 server cases not run
+
 ### T-75 NestJS docs: testing, API styles, AI/MCP and tooling
 - status: done
 - priority: low
