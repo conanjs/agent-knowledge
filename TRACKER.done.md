@@ -4,6 +4,20 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-205 Finish the T-202 consistency leftovers in the PR #61 docs
+- status: done
+- next: Running 2026-12-04 on kb/t203-t205: ado-net heading and :167, node-diagnostics Step 6/Takeaway with a heap-limit lab, [^lab-pg-kill] line numbers, :133 labels, applying-migrations :213, child_process channel lab for deep dive :159
+- from: 2026-12-04
+- updated: 2026-12-04
+- closed: 2026-12-04 · Done 2026-12-04 on kb/t203-plan: ado-net settled from dotnet/runtime v10.0.12, heap-limit lab (120 MiB of 128 wrote a report, 122+ OOMKilled), child_process channel lab (exec/execFile/fork publish), [^lab-pg-kill] line numbers, applying-migrations :213 class S, :122 run on Windows and Linux, :238 narrowed
+
+### T-203 Run the 17 runnable '(analysis, ours)' claims T-202 marked (R list)
+- status: done
+- next: Running 2026-12-04 (V approved all R rows and downloads if needed): .NET localization (4) and openapi-deep-dive:100 on kb/t203-dotnet; node-permission :129, :139 and require-esm :71 on kb/t203-node; Rust async (4) and const (2) on kb/t203-rust; integration branch kb/t203-plan. node-diagnostics :133 was already settled by the T-202 follow-up (OOMKilled=true)
+- from: 2026-12-04
+- updated: 2026-12-04
+- closed: 2026-12-04 · Done 2026-12-04 on kb/t203-plan: every R row run (.NET localization 4 + openapi :100, Node permission 2 + require-esm on 18.20.8 and 20.18.3, Rust async 4 + const 2); corrected: RegionInfo("fr") reads FR, openapi early ApiExplorer read empties the document, npx with a linked package needs the link target granted, adapter makes several indirect calls, unused static is dropped by the MSVC linker; plus the M rows, so the 12 docs T-202 turned draft are verified again with 0 markers
+
 ### T-202 Mark the '(analysis, ours)' lines without a warning marker in the PR #61 docs
 - status: done
 - next: 78 lines in the 168 PR #61 files say '(analysis, ours)' with no warning marker (T-200 plan section 7 flag 2); some are runnable behaviour claims (require-esm-and-cjs-interop.md:64, node-diagnostics-channel-and-reports-deep-dive.md:133, ado-net-deep-dive.md:64): add the marker or settle them, consistently

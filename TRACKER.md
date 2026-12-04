@@ -23,19 +23,12 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - updated: 2026-12-04
 - note: V, 2026-12-04: done as far as we can go; the rest waits on upstream (both PRs open, unmerged; do not build unmerged PR code). Docs already state current behaviour and the workaround (SQL script or bundle)
 
-### T-203 Run the 17 runnable '(analysis, ours)' claims T-202 marked (R list)
-- status: open
-- next: Running 2026-12-04 (V approved all R rows and downloads if needed): .NET localization (4) and openapi-deep-dive:100 on kb/t203-dotnet; node-permission :129, :139 and require-esm :71 on kb/t203-node; Rust async (4) and const (2) on kb/t203-rust; integration branch kb/t203-plan. node-diagnostics :133 was already settled by the T-202 follow-up (OOMKilled=true)
-- from: 2026-12-04
-- updated: 2026-12-04
-
 ### T-204 Settle the 3 T-200 D-list claims that need outside resources
 - status: open
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
 
-### T-205 Finish the T-202 consistency leftovers in the PR #61 docs
+### T-206 Follow-ups the T-203 and T-205 agents noticed outside their briefs
 - status: open
-- next: Running 2026-12-04 on kb/t203-t205: ado-net heading and :167, node-diagnostics Step 6/Takeaway with a heap-limit lab, [^lab-pg-kill] line numbers, :133 labels, applying-migrations :213, child_process channel lab for deep dive :159
+- next: (1) node-permission deep dive section 2 Actors row: enforce mode also publishes on node:permission-model channels (research/js-runtime/node-permission-model-2026-12-04/t203-rerun/out/grants-results.txt:60,115,145); (2) rust/async/pin-and-unpin.md:170 and futures-and-async-await.md:228 need the zero-sized-future exception (t203-rerun b01); (3) async-traits-and-closures-deep-dive :130/:161 boxed async callback needs one compile, then that deep dive can be verified; (4) openapi.md: add a troubleshooting row for an empty document after an early ApiExplorer read; (5) why a report run exits 139 and rss exceeds 128 MiB (node-diagnostics t205-rerun); const-evaluation-deep-dive :79, :124 and the :243 build-time clause (timing, quiet machine)
 - from: 2026-12-04
-- updated: 2026-12-04
