@@ -28,6 +28,15 @@ P2 = {
     "p2h-basic-PYTHONINSPECT":   (["python", "-q", SCRIPT], {**BASIC, "PYTHONINSPECT": "1"}),
 }
 
+# P5 (follow-up): which entries does the history file keep, per way of ending the session?
+P5 = {
+    "p5a-pyrepl-exit-call":   ({}, b"exit()" + ENTER),
+    "p5b-pyrepl-exit-bare":   ({}, b"exit" + ENTER),
+    "p5c-pyrepl-ctrl-d":      ({}, b"\x04"),
+    "p5d-basic-exit-call":    (BASIC, b"exit()" + ENTER),
+    "p5e-pyrepl-exit-call-existing-file": ({}, b"exit()" + ENTER),   # history file holds 2 entries at start
+}
+
 # The text the original lab pasted in F3 mode (pyrepl.log), one line per Enter.
 TRI_LINES = [b"def tri(n):", b"    total = 0", b"", b"    for i in range(n):", b"        total += i", b"    return total"]
 GETSRC = b"import inspect; print(repr(inspect.getsource(%s)))"
@@ -71,6 +80,15 @@ def session(name):
         s.send(b"double(21)" + ENTER, "call it")
         s.send(GETSRC % b"double" + ENTER, "the source the shell recorded for double")
         s.send(b"exit()" + ENTER, "exit")
+    elif name in P5:
+        env, ending = P5[name]
+        if name.endswith("existing-file"):
+            with open(hist, "w", encoding="utf-8", newline="\n") as f:
+                f.write("old1 = 1\nold2 = 2\n")
+        s = Shell(log, {**env, "PYTHON_HISTORY": hist})
+        for i in (1, 2, 3):
+            s.send(b"x%d = %d" % (i, i) + ENTER, f"entry {i}")
+        s.send(ending, "end the session")
     else:
         raise SystemExit(f"unknown session {name}")
     s.finish()

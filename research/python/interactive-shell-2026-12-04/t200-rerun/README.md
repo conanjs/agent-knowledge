@@ -89,8 +89,45 @@ So on 3.15.2, after a script or `-c` (with `-i` or with `PYTHONINSPECT`), PyREPL
 | 19 | `double(21)` printed `42`: the 8-space body is valid Python |
 | 23 | Recorded source: `'def double(n):\n        return n * 2\n'`, 8 spaces |
 
-## Seen but outside the cases
+## Seen but outside the cases (followed up as P5)
 
-In every PyREPL session of this run, the history file at exit lacked the session's first entry (for example `p2a-pyrepl-i.log` line 19 has no `GREETING`, `p4-pyrepl-own-indent.log` line 31 has no `def double` block), while the basic REPL session `p3c` kept all its entries (line 47). The original lab's `pyrepl` session, which ended with `exit` rather than `exit()`, kept its first entry (`../out/run1/pyrepl.log:111`). Not investigated: it is not one of this row's cases.
+In every PyREPL session of this run, the history file at exit lacked the session's first entry (for example `p2a-pyrepl-i.log` line 19 has no `GREETING`, `p4-pyrepl-own-indent.log` line 31 has no `def double` block), while the basic REPL session `p3c` kept all its entries (line 47). The original lab's `pyrepl` session, which ended with `exit` rather than `exit()`, kept its first entry (`../out/run1/pyrepl.log:111`). The coordinator then asked for case P5, below.
+
+## P5 (follow-up, same day): which history entries survive each way of ending
+
+**What and why.** `knowledge/python/tooling/interactive-shell.md` (`PYTHON_HISTORY` row) and the deep dive's §4.4 said the history file "held each entry". The sessions above contradicted that for PyREPL sessions ending with `exit()`. P5 types three entries (`x1 = 1`, `x2 = 2`, `x3 = 3`), ends the session, and dumps the history file. Each session has its own file, which does not exist at start, except in `p5e`, whose file holds `old1 = 1` and `old2 = 2` before the shell starts. Same driver, image and settings as above. Run-time estimate: under 2 min for two runs.
+
+**Commands** (same folder as above):
+
+```sh
+for n in 1 2; do
+  mkdir -p t200-rerun/out/p5-run$n
+  MSYS_NO_PATHCONV=1 timeout 200 docker run --rm --network none --name t200-l3-p5-run$n \
+    -v "$(pwd -W):/lab:ro" -v "$(pwd -W)/t200-rerun/out/p5-run$n:/out" python:3.15 \
+    sh /lab/t200-rerun/run_p5.sh > t200-rerun/out/p5-run$n/console.txt 2>&1
+done
+# source lines behind the result, copied from the image with their line numbers
+MSYS_NO_PATHCONV=1 docker run --rm --network none --name t200-l3-p5-src python:3.15 sh -c 'cd /usr/local/lib/python3.15; python -VV; x(){ echo "== $1 lines $2-$3"; sed -n "$2,$3p" $1 | nl -ba -v$2; }; x site.py 917 953; x _pyrepl/readline.py 185 192; x _pyrepl/readline.py 358 365; x _pyrepl/readline.py 435 497; x _pyrepl/simple_interact.py 71 78; x _pyrepl/simple_interact.py 117 162; x code.py 78 95' > t200-rerun/out/p5-source-excerpts.txt 2>&1
+```
+
+Every file in `out/p5-run1/` is byte-identical to `out/p5-run2/`, and every session exited with status 0 (`console.txt`, and line 20 of each log). An earlier first attempt with sessions `p5a` to `p5d` only gave the same four results. It was deleted and re-run with `p5e` added, so only the five-session runs are kept.
+
+**Files:** `run_p5.sh` (runs the five sessions), the `P5` sessions in `drive_t200.py`, `out/p5-run1/`, `out/p5-run2/`, `out/p5-source-excerpts.txt`.
+
+| Session (`out/p5-run1/`) | Shell, ending | History file at exit (line 23) | Entries kept |
+|---|---|---|---|
+| `p5a-pyrepl-exit-call.log` | PyREPL, `exit()` | `'x2 = 2\nx3 = 3\nexit()\n'` | `x1` lost; `exit()` added |
+| `p5b-pyrepl-exit-bare.log` | PyREPL, `exit` | `'x1 = 1\nx2 = 2\nx3 = 3\n'` | all 3 |
+| `p5c-pyrepl-ctrl-d.log` | PyREPL, Ctrl-D (`\x04`) | `'x1 = 1\nx2 = 2\nx3 = 3\n'` | all 3 |
+| `p5d-basic-exit-call.log` | basic REPL, `exit()` | `'x1 = 1\nx2 = 2\nx3 = 3\nexit()\n'` | all 3, plus `exit()` |
+| `p5e-pyrepl-exit-call-existing-file.log` | PyREPL, `exit()`, file held `old1`, `old2` | `'old2 = 2\nx1 = 1\nx2 = 2\nx3 = 3\nexit()\n'` | `old1` (the file's oldest) lost; `exit()` added |
+
+**Why, from the 3.15.2 source in the image** (`out/p5-source-excerpts.txt`; the files are under `/usr/local/lib/python3.15/`):
+- After each entry runs, `_pyrepl/simple_interact.py:155–158` calls `append_history_file()`, which writes the entries not yet saved and raises `saved_history_length` by their number (`_pyrepl/readline.py:486–497`; excerpt lines 110–121, 170–173).
+- `exit()` is an ordinary statement: `code.py:92–93` re-raises its `SystemExit` out of `console.push()` (excerpt lines 193–194), so the append on line 158 never runs for it, while the reader's history already holds it.
+- At exit, the `atexit` hook registered in `site.py:940–953` (excerpt lines 26–39) calls `write_history_file()`. That rewrites the file with the last `saved_history_length` entries only (`_pyrepl/readline.py:476–484`, `get_trimmed_history` at `:185–192`; excerpt lines 41–48, 100–108). Since the history holds one entry more than the count, the oldest entry is cut.
+- Bare `exit` is a REPL command, popped from the history before it runs (`_pyrepl/simple_interact.py:119–128`, line 123; excerpt lines 134–143). Ctrl-D raises `EOFError`, which ends the loop (`:148–149`; excerpt lines 163–164). Neither leaves an uncounted entry, so nothing is cut.
+
+This reading of the source matches all five sessions. It was not checked against a debugger or extra prints.
 
 **Limits.** One pty size and `TERM`; the driver writes each step's keystrokes in one `os.write()` (the original's `slow` option was not used, as in all of the original lab's sessions). Default (GIL) build only.
