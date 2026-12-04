@@ -157,3 +157,4 @@ Outputs were captured with `cmd /c` redirection (CRLF) and converted to LF befor
 | `out/05-web-A.txt`, `-B.txt`, `-C.txt` | Claim 4 and the request part of claim 2 |
 | `out/06-web-B-invariant-*.txt` | Claim 3, web app |
 | `out/07-images.txt` | Claim 3, images |
+| `out/08-validate-docs-urls.txt` | `pnpm run validate-docs-urls` over the whole knowledge base, run during the docs review (before the last wording fixes): exit 1 from 73 FAILs in docs this change does not touch (71 `ar5iv.labs.arxiv.org` HTTP 503, the `bun.report` placeholder 404, metacpan.org 402); the four changed docs had only HTTP 429 warnings (35 learn.microsoft.com URLs, not checked by that run) |
