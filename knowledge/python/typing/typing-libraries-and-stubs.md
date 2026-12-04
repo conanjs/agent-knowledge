@@ -70,9 +70,9 @@ ranked-sources: true
 |---|---|---|
 | Users' mypy: `Skipping analyzing "mylib": module is installed, but missing library stubs or py.typed marker [import-untyped]` | No `py.typed` in the installed package ✅[^mypyrun] ✅[^lab] | Steps 2 and 3; users can meanwhile set `follow_untyped_imports` or `ignore_missing_imports` for that module ✅[^mypyrun] |
 | pyright shows your types but mypy says `Any` | pyright read the unmarked package's annotations anyway; mypy does not ✅[^lab] | Add `py.typed`; test with both checkers |
-| Your inline types are ignored | An installed `<pkg>-stubs` package outranks inline types ✅[^dist] ✅[^lab] | Fix or remove the stub package |
+| Your inline types are ignored | An installed `<pkg>-stubs` package outranks inline types ✅[^dist]; the lab showed a stub package winning only over an unannotated package without `py.typed` ✅[^lab] | Fix or remove the stub package |
 | Checker errors name parameters your code does not have | The stub's names differ from the runtime's; checkers report the stub's ✅[^lab] | Run `stubtest` and fix the `.pyi` ✅[^stubs] |
-| `--verifytypes`: `error: No py.typed file found` | The package has no marker, or pyright did not find the environment ✅[^lab] | Add `py.typed`; run pyright from the activated environment |
+| `--verifytypes`: `error: No py.typed file found` | The installed package has no marker ✅[^lab]. Corrected on 2026-12-04: this cell also said "or pyright did not find the environment"; the lab ran only the no-marker case, so that cause is not shown | Add `py.typed`; run pyright from the environment the package is installed in (the lab put the virtual environment's `bin` first on `PATH`) ✅[^lab] |
 | `--verifytypes`: "could be inferred differently by type checkers" | A public attribute without a declared type, such as `self.label = None` ✅[^lab] | Declare it, for example `self.label: str \| None = None` |
 | `NotImplementedError: You should not call an overloaded function` | Overloads without an implementation in a `.py` file ✅[^overload] ✅[^lab] | Add the implementation after the overloads |
 
@@ -84,7 +84,7 @@ ranked-sources: true
 - Gate on `pyright --verifytypes` to keep the public API fully typed.
 
 ## Verification status
-- Verified: 41 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 42 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/typing-libraries-2026-12-04/` — four wheels (`typedlib` with `py.typed`, `nomarker` without, untyped `plainlib`, stub-only `plainlib-stubs`), a consumer and annotation tests, `run.sh` T01 to T13, two runs on 2026-12-04 in `python:3.15` (CPython 3.15.2) with mypy 2.4.1 and pyright 1.1.414; raw outputs in `out/`. Rank 1 (primary measurement). Backs: Summary, Goal & prerequisites, Steps, Verify, Troubleshooting. [^lab]
