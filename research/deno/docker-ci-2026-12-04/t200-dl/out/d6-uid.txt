@@ -1,0 +1,11 @@
+## D6e supplement: the process uid of the numeric-USER distroless container (docker top in d6 lacked the pid column)
+$ docker run -d --name t200-deno-d6e --network none t200-deno-d6:numeric
+0bbf45dc9b6688b42f3d366fa2f43bf0cc9fb58c5783db37af6b12dac4929e9a
+[exit 0]
+
+$ docker top t200-deno-d6e -o pid,uid,gid,args
+PID                 UID                 GID                 COMMAND
+1771                1000                1000                /tini -- /bin/deno run --allow-net=0.0.0.0:8000 main.ts
+1784                1000                1000                /bin/deno run --allow-net=0.0.0.0:8000 main.ts
+[exit 0]
+

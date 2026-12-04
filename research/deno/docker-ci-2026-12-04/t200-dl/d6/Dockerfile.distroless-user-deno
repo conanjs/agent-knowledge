@@ -1,0 +1,7 @@
+# T-200 D6d: the distroless image with USER deno (the image creates no deno user).
+FROM denoland/deno:distroless-2.9.8
+WORKDIR /app
+COPY deno.json handler.ts main.ts ./
+USER deno
+EXPOSE 8000
+CMD ["run", "--allow-net=0.0.0.0:8000", "main.ts"]
