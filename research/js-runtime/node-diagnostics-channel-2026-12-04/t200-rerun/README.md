@@ -27,7 +27,19 @@ The coordinator named m03 (`--max-old-space-size=512`). m02 (no heap flag, so th
 
 ## Results
 
-_Filled in after the run._
+Run on 2026-12-04, from 09:36:23 to 09:36:26 UTC, one run per case:
+
+| Case | Heap flag | `docker run` exit | `OOMKilled ExitCode` | Node.js output | Reports |
+|---|---|---|---|---|---|
+| m03 | `--max-old-space-size=512` | 137 (`out/m03.run.txt:3`) | `true 137` (`out/m03.inspect-oomkilled-exitcode.txt:1`) | none: no heap OOM message, no `FATAL ERROR` (`out/m03.run.txt` has only the header, the command and the exit line; `out/m03.docker-logs.txt:2`, `lines: 0`) | 0 (`out/m03.reports.txt:1`) |
+| m02 | none (default heap limit, 259 MiB in the original run) | 137 (`out/m02.run.txt:3`) | `true 137` (`out/m02.inspect-oomkilled-exitcode.txt:1`) | none (`out/m02.docker-logs.txt:2`, `lines: 0`) | 0 (`out/m02.reports.txt:1`) |
+
+- The full State JSON (`out/<case>.inspect-state.json:1`) has `"OOMKilled":true`, `"ExitCode":137` and `"Error":""` for both cases.
+- Both containers had `Memory` and `MemorySwap` 134217728, network `none` and `AutoRemove false` (`out/<case>.inspect-hostconfig.txt:1`).
+- So exit 137 in both cases was the kernel's out-of-memory kill of the container's process, which Docker records as `OOMKilled`. V8 never reached its own heap limit, and so it printed nothing.
+- The empty `out/reports-m03/` and `out/reports-m02/` folders are not kept by git; `out/<case>.reports.txt` records the listing.
+
+The containers were removed with `rm-containers.sh` after this commit.
 
 ## Files
 
@@ -35,4 +47,10 @@ _Filled in after the run._
 |---|---|
 | `smoke.sh`, `out/smoke.txt` | Smoke step: versions, `v24.22.1`, exit 0, `OOMKilled false`, limits `134217728 134217728 none false` |
 | `run-oom.sh` | The m03 and m02 runs and their `docker inspect` captures |
+| `out/m03.run.txt`, `out/m02.run.txt` | The command and its full output (none from node), then the `docker run` exit code |
+| `out/<case>.inspect-oomkilled-exitcode.txt` | `docker inspect -f '{{.State.OOMKilled}} {{.State.ExitCode}}'` |
+| `out/<case>.inspect-state.json` | `docker inspect -f '{{json .State}}'` |
+| `out/<case>.inspect-hostconfig.txt` | Memory, memory swap, network mode, AutoRemove |
+| `out/<case>.reports.txt` | Report count and folder listing |
+| `out/<case>.docker-logs.txt` | `docker logs` of the kept container (empty) |
 | `rm-containers.sh` | Removes `t202-m03` and `t202-m02` |
