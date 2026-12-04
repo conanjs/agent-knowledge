@@ -1,7 +1,7 @@
 ---
 schema: deep-dive/v1
 topic: js-runtime
-status: verified
+status: draft
 applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1, undici 7.30.1), measured 2026-12-04 natively on Windows 11 Pro x64 and in node:24.22.1-bookworm-slim (linux amd64), with and without a 128 MiB container memory limit", "Node.js 26.14.0: docs only, not run"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
@@ -130,7 +130,7 @@ Other built-ins measured: `child_process.spawn()` published `child_process`, `tr
 | 128 MiB | `--max-old-space-size=512` | exit 137 | none ✅[^lab] |
 | 128 MiB | `--max-old-space-size=64` | `FATAL ERROR: Reached heap limit`, report written, then exit 139 | yes, `trigger` `OOMError`, `constrained_memory` 134217728 ✅[^lab] |
 
-Exit 137 is 128 + 9, a `SIGKILL`; with `--memory-swap` equal to `--memory`, that is the kernel's out-of-memory killer acting before V8 reached its own limit (analysis, ours). `--report-on-fatalerror` covers "internal errors within the Node.js runtime, such as out of memory" ✅[^report24]; a kernel kill is outside Node.js, so the heap limit has to sit below the container limit for a report to exist (analysis, ours, backed by the three rows above).
+Exit 137 is 128 + 9, a `SIGKILL`; with `--memory-swap` equal to `--memory`, that is the kernel's out-of-memory killer acting before V8 reached its own limit (analysis, ours) ⚠️ unverified. `--report-on-fatalerror` covers "internal errors within the Node.js runtime, such as out of memory" ✅[^report24]; a kernel kill is outside Node.js, so the heap limit has to sit below the container limit for a report to exist (analysis, ours, backed by the three rows above) ⚠️ unverified.
 
 ## 4. Worked examples
 

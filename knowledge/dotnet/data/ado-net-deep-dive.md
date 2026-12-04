@@ -1,7 +1,7 @@
 ---
 schema: deep-dive/v1
 topic: dotnet/data
-status: verified
+status: draft
 applies-to: [".NET 10 (SDK 10.0.401, runtime 10.0.12), System.Data.Common", "provider behaviour (pooling, transactions, parameters) from the Microsoft.Data.SqlClient and ADO.NET docs; not run", "lab: Windows 11 x64 native, base classes only, with a do-nothing provider"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
@@ -54,14 +54,14 @@ after Dispose on a provider that does not override Dispose(bool): State=Open, Cl
 ```
 
 - **Registration.** On .NET (Core), configuration files do not register providers; call `DbProviderFactories.RegisterFactory` before `GetFactory`, a method that does not exist on .NET Framework ✅[^factories]. In the lab no invariant name was registered at start, and `GetFactory("Mini.Data")` threw `ArgumentException` until `RegisterFactory` was called ✅[^lab].
-- **Base classes are hooks.** `DbConnection` declares `OpenAsync`, `BeginTransactionAsync`, `CloseAsync`, `DisposeAsync` and batching as virtual members with synchronous or "not supported" defaults ✅[^dbconn-src]; real I/O, pooling and protocol work are in the provider (analysis, ours, from the defaults above).
+- **Base classes are hooks.** `DbConnection` declares `OpenAsync`, `BeginTransactionAsync`, `CloseAsync`, `DisposeAsync` and batching as virtual members with synchronous or "not supported" defaults ✅[^dbconn-src]; real I/O, pooling and protocol work are in the provider (analysis, ours, from the defaults above) ⚠️ unverified.
 
 ## 3. How it works
 
 ### 3.1 Async defaults
 1. `DbConnection.OpenAsync` returns a canceled task for an already-canceled token; otherwise it calls `Open()` and returns `Task.CompletedTask`, or a faulted task on an exception ✅[^dbconn-src].
 2. In the lab, `OpenAsync`, `ExecuteNonQueryAsync`, `ExecuteScalarAsync`, `ExecuteReaderAsync` and `BeginTransactionAsync` on a provider that did not override them all returned completed tasks, and `Open` ran on the calling thread ✅[^lab]. With a canceled token, `OpenAsync` returned a canceled task without calling `Open` ✅[^lab].
-3. So `await connection.OpenAsync()` is only asynchronous if the provider overrides it; with a sync-only provider it blocks the caller for the whole open (analysis, ours).
+3. So `await connection.OpenAsync()` is only asynchronous if the provider overrides it; with a sync-only provider it blocks the caller for the whole open (analysis, ours) ✅[^dbconn-src] ✅[^lab].
 4. `DisposeAsync` calls `Dispose()` and `CloseAsync` calls `Close()` by default ✅[^dbconn-src].
 
 ### 3.2 Dispose and Close

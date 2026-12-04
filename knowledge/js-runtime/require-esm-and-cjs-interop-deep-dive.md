@@ -1,7 +1,7 @@
 ---
 schema: deep-dive/v1
 topic: js-runtime
-status: verified
+status: draft
 applies-to: ["Node.js 24.22.1 (V8 13.6.233.17), measured 2026-12-04 natively on Windows 11 Pro x64 and in node:24.22.1-bookworm-slim (linux amd64)", "Node.js 20.19, 22.12+, 25.4+ and 26.14.0: docs history only, not run"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
@@ -86,7 +86,7 @@ An ES module can choose what `require()` returns by exporting a value under the 
 1. If the required module, or any module it imports, contains top-level `await`, `require()` throws `ERR_REQUIRE_ASYNC_MODULE`; the docs say to use `import()` instead ✅[^mod24].
 2. Measured with `a.mjs → b.mjs → c.mjs` and the `await` in `c.mjs`: the error message was `require() cannot be used on an ESM graph with top-level await. Use import() instead. To see where the top-level await comes from, use --experimental-print-required-tla.`, followed by `Required module:` (`a.mjs`) and the `Require stack:` ✅[^lab].
 3. With `--experimental-print-required-tla`, the uncaught error was preceded by the location `c.mjs:1` and the line `await Promise.resolve();` ✅[^lab]. The flag acts only on an uncaught error ✅[^mod24].
-4. `require()` of the same graph after an `import()` of it had finished still threw `ERR_REQUIRE_ASYNC_MODULE` ✅[^lab]: the check is on the graph, not on whether evaluation is done (analysis, ours, from the stack frame `ModuleJobSync.throwIfAsyncGraph`).
+4. `require()` of the same graph after an `import()` of it had finished still threw `ERR_REQUIRE_ASYNC_MODULE` ✅[^lab]: the check is on the graph, not on whether evaluation is done (analysis, ours, from the stack frame `ModuleJobSync.throwIfAsyncGraph`) ⚠️ unverified.
 
 ### Cycles
 
