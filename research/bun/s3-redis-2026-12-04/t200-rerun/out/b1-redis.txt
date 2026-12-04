@@ -1,0 +1,47 @@
+bun 1.4.5 (a7733435c)
+  event: c.onconnect (#1)
+set k v → "OK"
+server: redis_version:8.12.0
+B1a first listen() → 1
+B1b subscribe → 1
+B1c first listenC() → 1
+
+== before the restart ==
+PUBSUB NUMSUB news news-ctl news-c → ["news",1,"news-ctl",1,"news-c",1]
+  sub received channel=news message=before
+  ctl received channel=news-ctl message=before
+publish "before" → receivers news=1 news-ctl=1 news-c=1
+  subC received channel=news-c message=before
+delivered: {"news":["before"],"news-ctl":["before"],"news-c":["before"]}
+
+== restart ==
+RESTART-NOW
+  event: noAuto.onclose (server went away)
+server gone seen: true; sub.connected=false ctl.connected=false subC.connected=false
+  event: subC.onconnect (#1), calling unsubscribe() then listenC()
+  event: ctl.onconnect (#1), no re-subscribe
+  event: sub.onconnect (#1), calling listen()
+  event: c.onconnect (#2)
+  sub re-subscribe resolved → 1
+  subC unsubscribe resolved → undefined
+c.get("k") through the offline queue → "v"
+onconnect counts after the restart: c=2 sub=1 ctl=1 subC=1
+  subC re-subscribe resolved → 1
+
+== after the restart ==
+sub.connected=true ctl.connected=true subC.connected=true
+PUBSUB NUMSUB news news-ctl news-c → ["news",1,"news-ctl",0,"news-c",1]
+  sub received channel=news message=after-restart
+  sub received channel=news message=after-restart
+publish "after-restart" → receivers news=1 news-ctl=0 news-c=1
+  subC received channel=news-c message=after-restart
+delivered: {"news":["before","after-restart","after-restart"],"news-ctl":["before"],"news-c":["before","after-restart"]}
+HOST-CHECK-NOW
+4 s later: sub.connected=true ctl.connected=true subC.connected=true; PUBSUB NUMSUB → ["news",1,"news-ctl",0,"news-c",1]
+  sub received channel=news message=later
+  sub received channel=news message=later
+publish "later" → receivers news=1 news-ctl=0 news-c=1
+  subC received channel=news-c message=later
+delivered: {"news":["before","after-restart","after-restart","later","later"],"news-ctl":["before"],"news-c":["before","after-restart","later"]}
+count per channel: news=5 news-ctl=1 news-c=3
+done
