@@ -2,7 +2,7 @@
 schema: knowledge-doc/v1
 type: concept
 topic: nestjs/testing-apis-and-tooling
-status: verified
+status: draft
 applies-to: ["NestJS 12.6.3", "@nestjs/testing 12.6.3", "Jest 30.5.2, Vitest 5.1.2, Supertest 7.3.2 (run)", "Node.js 24.22.1, TypeScript 6.0.3, CommonJS output", "docs.nestjs.com read 2026-12-04 (docs repo commit 6c3251a)"]
 last-verified: 2026-12-04
 last-updated: 2026-12-04
@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** testing MCP tools → `nestjs/testing-apis-and-tooling/ai-mcp-and-tooling.md`; request-scoped providers in depth → `nestjs/fundamentals/`.
 
 ## Problem
-A unit test that builds classes with `new` skips dependency injection, so it cannot catch a provider missing from a module; an e2e test that starts the whole app on a port needs real databases and is slow to set up ✅[^docs-testing]. After the v12 upgrade, a Jest suite that loaded fine can fail before running a test, because the framework packages are now ESM ✅[^docs-migration][^lab].
+A unit test that builds classes with `new` skips dependency injection ✅[^docs-testing], so it cannot catch a provider missing from a module; an e2e test that starts the whole app on a port needs real databases and is slow to set up ⚠️ unverified (general experience: the Testing page says only that manual end-to-end testing gets hard as an application grows; reviewed 2026-12-04). After the v12 upgrade, a Jest suite that loaded fine can fail before running a test, because the framework packages are now ESM ✅[^docs-migration][^lab].
 
 ## Mental model
 **Analogy:** a stage rehearsal. The testing module is the real stage with the real script (your modules); an override is an understudy standing in for one actor; `useMocker()` is a stand-in agency that sends someone for every role nobody cast; `createNestApplication()` opens the doors so an audience (Supertest) can watch the full show.
@@ -56,8 +56,8 @@ The `CapturingLogger` entry read back: `{"level":"warn","context":"CatsService",
 ## Edge cases
 | Case | What happens | Why |
 |---|---|---|
-| Jest on Node.js below 24.9 | `ERR_REQUIRE_ASYNC_MODULE` ✅[^docs-migration] | Older Node cannot `require()` these ESM packages |
-| Jest 30.5.2 on Node.js 24.22.1 without the flag | Suite does not load ✅[^lab] | Jest takes its require(esm) path only when `vm.SourceTextModule` exists, which needs `--experimental-vm-modules` ✅[^lab] |
+| Jest on Node.js below 24.9 | `ERR_REQUIRE_ASYNC_MODULE` ✅[^docs-migration] | Jest can load the ESM-only packages only on Node.js 24.9+; Node.js itself `require()`s them from 20.19 and 22.12 ✅[^docs-migration]. Corrected on 2026-12-04: this cell read "Older Node cannot `require()` these ESM packages", which contradicts the migration guide's Node.js 20.19 / 22.12 floor for `require(esm)` |
+| Jest 30.5.2 on Node.js 24.22.1 without the flag | Suite does not load ✅[^lab] | Jest takes its require(esm) path only when `vm.SourceTextModule?.prototype.hasAsyncGraph` is a function (`supportsSyncEvaluate`) ✅[^jest-src]; `vm.SourceTextModule` exists only with `--experimental-vm-modules`, and `hasAsyncGraph()` was added in Node.js 24.9.0 ✅[^node-vm]. Corrected on 2026-12-04: this check was cited to the lab (`[^lab]`), but the lab read it in `node_modules`, which is not committed; it now cites Jest's source at the tag the lab ran |
 | Global guard registered with `useClass` under `APP_GUARD` | `overrideProvider(Guard)` cannot reach it ✅[^docs-testing] | Register `useExisting: Guard` and list `Guard` as a provider ✅[^docs-testing] |
 | `overrideModule()` on a dynamic module | Must receive the same object the app registered ✅[^docs-testing] | Modules are matched by reference; calling the factory again makes a new one |
 | Vitest with `emitDecoratorMetadata: false` | Injection by type still worked in the lab, cause not found ✅[^lab] | Vite's Oxc transform called directly does follow the setting ✅[^lab] |
@@ -69,18 +69,20 @@ The `CapturingLogger` entry read back: `{"level":"warn","context":"CatsService",
 | Jest | Default for CommonJS projects ✅[^docs-cli] | Needs Node 24.9+ ✅[^docs-migration] and, in the lab, an experimental Node flag ✅[^lab] |
 
 ## Takeaways
-- On NestJS 12 with Jest, run `NODE_OPTIONS=--experimental-vm-modules jest` on Node 24.9+, or move to Vitest. [rule-candidate]
+- On NestJS 12 with Jest, run `NODE_OPTIONS=--experimental-vm-modules jest` on Node 24.9+ (measured with Jest 30.5.2 on Node.js 24.22.1; a later Jest may not need the flag), or move to Vitest. [rule-candidate]
 - Register global enhancers with `useExisting` so tests can override them. [rule-candidate]
 - Keep `emitDecoratorMetadata: true` in `tsconfig.json`, as the migration guide's config does.
 
 ## Verification status
-- Verified: 31 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 33 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [`research/nestjs/testing-apis-tooling-2026-12-04/`](../../../research/nestjs/testing-apis-tooling-2026-12-04/README.md) — the lab of 2026-12-04; raw outputs `out/test-jest-dist.txt`, `out/test-jest-dist-vm-modules.txt`, `out/test-vitest-dist.txt`, `out/test-vitest-src.txt`, `out/test-vitest-src-no-metadata.txt`, `out/check-oxc.txt`; spec `src/tests/cats.spec.ts`; Jest's check in `node_modules/jest-runtime/build/index.js` line 4442. [^lab]
 - [Testing](https://docs.nestjs.com/fundamentals/testing) — NestJS, living. Rank 1. Backs: the testing module, overrides, `useMocker`, `get`/`resolve`, `CapturingLogger`, e2e, adapters, global enhancers. [^docs-testing]
 - [Migration guide](https://docs.nestjs.com/migration-guide) — NestJS, living. Rank 1. Backs: Vitest default, Jest's Node 24.9 floor and `ERR_REQUIRE_ASYNC_MODULE`, migration checklist. [^docs-migration]
 - [CLI overview](https://docs.nestjs.com/cli/overview) — NestJS, living. Rank 1. Backs: `nest new` picks Vitest for ESM, Jest for CommonJS. [^docs-cli]
+- [jest-runtime `nodeCapabilities.ts` at v30.5.2](https://github.com/jestjs/jest/blob/v30.5.2/packages/jest-runtime/src/internals/nodeCapabilities.ts) — Jest project, 2026. Rank 1. Backs: Edge cases, Jest's `supportsSyncEvaluate` check (re-opened 2026-12-04). [^jest-src]
+- [VM (executing JavaScript), Node.js v24 docs](https://nodejs.org/docs/latest-v24.x/api/vm.html) — Node.js project, living. Rank 1. Backs: Edge cases, `vm.SourceTextModule` behind `--experimental-vm-modules`, `hasAsyncGraph()` added in v24.9.0 (read at tag v24.22.1, 2026-12-04). [^node-vm]
 - `nestjs/testing-apis-and-tooling/testing-apis-and-tooling-deep-dive.md` — the deep dive this doc was synthesized from.
 
 ## Related

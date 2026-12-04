@@ -43,7 +43,7 @@ canActivate(ctx: ExecutionContext) {
 3. **`ExecutionContext`.** It extends `ArgumentsHost` with `getHandler()`, a reference to the handler method, and `getClass()`, the controller class (not an instance) ✅[^docs-context].
 4. **Writing metadata.** `Reflector.createDecorator<T>()` makes a typed decorator; `@SetMetadata(key, value)` attaches a value under a string key, and the docs recommend wrapping it in your own decorator rather than using it on routes directly ✅[^docs-context].
 5. **Reading metadata.** `reflector.get(decorator or key, target)` reads one target; `getAllAndOverride(decorator, [handler, class])` returns the first defined value in the order given; `getAllAndMerge` merges arrays and objects from all targets ✅[^docs-context].
-6. **Parameter decorators.** `createParamDecorator((data, ctx) => …)` returns a decorator; the `data` argument is what you pass in `@User('email')` ✅[^docs-decorators]. `ValidationPipe` does not validate arguments of custom decorators unless `validateCustomDecorators: true` ✅[^docs-decorators]; v12 custom decorators also accept the `schema` option, validated by a `StandardSchemaValidationPipe` with that same option ✅[^docs-decorators].
+6. **Parameter decorators.** `createParamDecorator((data, ctx) => …)` returns a decorator; the `data` argument is what you pass in `@User('email')` ✅[^docs-decorators]. `ValidationPipe` does not validate arguments of custom decorators unless `validateCustomDecorators: true` ✅[^docs-decorators]; v12 custom decorators also accept the `schema` option, validated by a `StandardSchemaValidationPipe` with `validateCustomDecorators` enabled ✅[^docs-decorators].
 7. **Composition.** `applyDecorators(...)` combines several decorators into one, for example metadata plus `@UseGuards()` ✅[^docs-decorators]; `@ApiHideProperty()` from `@nestjs/swagger` does not work inside it ✅[^docs-decorators].
 
 ## Worked example
@@ -58,8 +58,8 @@ One controller with `@Roles(['user'])` on the class and a guard that prints what
 | `GET /deco/ops` with `@Auth('ops')` = `applyDecorators(SetMetadata('auth-roles', ['ops']), UseGuards(RolesGuard))` | the user has only `reader` | `403 Forbidden resource` |
 | `GET /deco/reader` with `@Auth('reader')` | — | `200 reader ok` |
 | `POST /deco/builtin` `@Body() dto: EmailDto`, bad email | — | `400 ["email must be an email"]` |
-| `POST /deco/custom` `@RawBody() dto: EmailDto` (custom decorator), bad email | handler got a plain object, not an `EmailDto` | `201`: not validated |
-| `POST /deco/custom-validated` with `new ValidationPipe({ validateCustomDecorators: true })` | — | `400 ["email must be an email"]` |
+| `POST /deco/custom` `@RawBody() dto: EmailDto`, where `RawBody` is the lab's own `createParamDecorator` returning `req.body` (not v12's built-in `@RawBody()`), bad email | handler got a plain object, not an `EmailDto` | `201`: not validated |
+| `POST /deco/custom-validated`, the same decorator given `new ValidationPipe({ validateCustomDecorators: true })` as its argument | — | `400 ["email must be an email"]` |
 
 ## Edge cases
 | Case | What happens | Why |
@@ -67,7 +67,7 @@ One controller with `@Roles(['user'])` on the class and a guard that prints what
 | Handler sets roles, class sets others, guard uses `get(Roles, ctx.getHandler())` | Only the handler's value; a handler without it gets `undefined`, not the class default ✅[^lab] | `get()` reads one target ✅[^docs-context] |
 | `getAllAndOverride` with `[class, handler]` | The class value wins | It returns the first defined value in the order passed ✅[^docs-context] |
 | Custom param decorator with a DTO type and a global `ValidationPipe` | Not validated, invalid data reaches the handler ✅[^lab] | Opt-in `validateCustomDecorators` ✅[^docs-decorators] |
-| Guard written for HTTP bound to a message handler | `switchToHttp().getRequest()` is the wrong object | Branch on `getType()` first ✅[^docs-context] |
+| Guard written for HTTP bound to a message handler | `switchToHttp().getRequest()` returns argument 0, which for a message handler is the message data, not a request ✅[^src-context] | Branch on `getType()` first ✅[^docs-context] |
 
 ## Takeaways
 - Read route metadata with `getAllAndOverride(…, [handler, class])` when a handler value should replace the controller default, and `getAllAndMerge` when both should apply. [rule-candidate]
@@ -75,12 +75,13 @@ One controller with `@Roles(['user'])` on the class and a guard that prints what
 - Set `validateCustomDecorators: true` on the pipe of any custom parameter decorator whose value must be validated. [rule-candidate]
 
 ## Verification status
-- Verified: 22 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 23 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [`research/nestjs/fundamentals-pipeline-2026-12-04/`](../../../research/nestjs/fundamentals-pipeline-2026-12-04/README.md) — the lab of 2026-12-04: NestJS 12.6.3 on Node.js 24.22.1 in `node:24.22.1-bookworm-slim`, class-validator 0.15.1; probe `src/context-decorators.ts`, raw output `out/context-decorators.txt`. [^lab]
 - [Execution context](https://docs.nestjs.com/fundamentals/execution-context) — NestJS, living. Rank 1. Backs: `ArgumentsHost` contents, `getType()`, `switchTo*()`, `getHandler()` and `getClass()`, `Reflector.createDecorator`, `@SetMetadata`, `get`, `getAllAndOverride`, `getAllAndMerge`. [^docs-context]
-- [Custom decorators](https://docs.nestjs.com/custom-decorators) — NestJS, living. Rank 1. Backs: `createParamDecorator` and `data`, `validateCustomDecorators`, the `schema` option, `applyDecorators`, the `@ApiHideProperty()` warning. [^docs-decorators]
+- [Custom route decorators](https://docs.nestjs.com/custom-decorators) — NestJS, living. Rank 1. Backs: `createParamDecorator` and `data`, `validateCustomDecorators`, the `schema` option, `applyDecorators`, the `@ApiHideProperty()` warning. [^docs-decorators]
+- [nestjs/nest `packages/core/helpers/execution-context-host.ts` at v12.6.3](https://github.com/nestjs/nest/blob/v12.6.3/packages/core/helpers/execution-context-host.ts) — NestJS, 2026. Rank 1. Backs: Edge cases, `switchToHttp().getRequest()` and `switchToRpc().getData()` both read argument 0. [^src-context]
 - `nestjs/fundamentals/fundamentals-and-pipeline-deep-dive.md` — the deep dive this doc was synthesized from.
 
 ## Related

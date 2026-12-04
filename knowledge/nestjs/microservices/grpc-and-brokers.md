@@ -40,7 +40,7 @@ NestFactory.createMicroservice(AppModule, { transport: Transport.NATS, options: 
 3. **Field names.** The gRPC client does not send fields with an underscore unless `loader.keepCase: true` is set ✅[^docs-grpc]; with the default loader the JavaScript name is the `camelCase` form ✅[^lab].
 4. **NATS v3.** v12 targets NATS v3 through `@nats-io/transport-node`; the old `nats` package is uninstalled ✅[^docs-nats]. Nest serializes NATS packets as JSON strings, and custom deserializers receive the full message ✅[^migration].
 5. **NATS messaging.** Request-response does not use NATS's request-reply API: the client publishes with a unique reply subject ✅[^docs-nats]. Events use publish-subscribe, so every subscriber gets each message; a `queue` option puts servers in a queue group that shares the messages; subjects can use wildcards such as `time.us.*`, and `NatsContext.getSubject()` gives the actual subject ✅[^docs-nats].
-6. **Kafka `RegExp` patterns (v12).** `@MessagePattern()` and `@EventPattern()` accept a `RegExp` on Kafka only; Nest forwards it to KafkaJS `subscribe()` and matches incoming topics against it; other transporters match by exact value ✅[^docs-kafka]. A handler that throws makes KafkaJS redeliver the message, as its offset is not committed ✅[^docs-kafka].
+6. **Kafka `RegExp` patterns (v12).** `@MessagePattern()` and `@EventPattern()` accept a `RegExp` on Kafka only; Nest forwards it to KafkaJS `subscribe()` and matches incoming topics against it; other transporters match by exact value ✅[^docs-kafka]. An unhandled exception in an event handler makes KafkaJS redeliver the message, as its offset is not committed; a `@MessagePattern()` handler answering a Nest client gets this only by throwing `KafkaRetriableException`, while a message without the `kafka_correlationId` and `kafka_replyTopic` headers is handled as an event even in a `@MessagePattern()` handler ✅[^docs-kafka]. (Corrected on 2026-12-04: this sentence said "A handler that throws makes KafkaJS redeliver the message" for every handler; the Kafka page limits it to event handlers by default and to `KafkaRetriableException` in message handlers.)
 
 ## Worked example
 gRPC service `HeroesService.FindOne` from `proto/hero.proto`, server with and without `GrpcExceptionFilter`; NATS with `nats-server` 2.15.3 and two Nest servers A and B ✅[^lab]:
@@ -62,11 +62,11 @@ gRPC service `HeroesService.FindOne` from `proto/hero.proto`, server with and wi
 
 | NATS case | Result |
 |---|---|
-| `send('math.sum', [1,2,3])` with dispatch-hook metadata | `{"sum":6,"meta":{"x-correlation-id":"corr-7"}}` |
-| `send('time.us.east')` to a `time.us.*` handler | `{"subject":"time.us.east"}` |
+| `send('math.sum', [1,2,3])` with dispatch-hook metadata | `{"by":"B","subject":"math.sum","sum":6,"meta":{"x-correlation-id":"corr-7"}}` (corrected on 2026-12-04 to the full line of `out/nats.txt`; it read `{"sum":6,"meta":{"x-correlation-id":"corr-7"}}`, with `by` and `subject` left out) |
+| `send('time.us.east')` to a `time.us.*` handler | `{"by":"B","subject":"time.us.east"}` (corrected on 2026-12-04 to the full line of `out/nats.txt`; it read `{"subject":"time.us.east"}`) |
 | A and B without a queue group, 4 `emit('order.created')` | 8 deliveries: each server got all 4 |
 | A and B in queue group `orders`, 6 emits; then 6 `send()` | 6 deliveries (A: 1, 3, 4; B: 2, 5, 6); requests answered by B, B, B, A, A, A |
-| no server listening, `send('math.sum')` | `EmptyResponseException: Empty response. There are no subscribers listening to that message ("math.sum")` |
+| no server listening, `send('math.sum')` piped through `timeout(3000)` | `EmptyResponseException: Empty response. There are no subscribers listening to that message ("math.sum")` |
 
 ## Edge cases
 | Case | What happens | Why |

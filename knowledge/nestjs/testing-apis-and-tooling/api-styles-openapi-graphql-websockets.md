@@ -34,19 +34,19 @@ NestJS 12.6.3 on Express. **OpenAPI** is a machine-readable description of a RES
 | Inheritance | `class Cat extends CreateCatDto` kept the parent's properties and `required` list ✅[^lab] |
 | Path parameters | `@Param('id')` → required `string` path parameter ✅[^lab] |
 | Auth | `addBearerAuth()` → `bearer` scheme, `bearerFormat: JWT` ✅[^lab] |
-| CLI plugin | Opt-in, Nest CLI builds only; adds `@ApiProperty()`, `required` from `?`, types, defaults, response types; files `*.dto.ts`, `*.entity.ts` by default ✅[^docs-openapi-plugin] |
+| CLI plugin | Opt-in; runs in Nest CLI builds, in a custom webpack build through `ts-loader`'s `getCustomTransformers`, under `ts-jest` with an AST transformer file, and with the SWC builder only with type checking (`nest start -b swc --type-check`); a plain `tsc` build does not run it. Corrected on 2026-12-04: this cell read "Nest CLI builds only", but the plugin page documents the webpack, `ts-jest` and SWC routes too. Adds `@ApiProperty()`, `required` from `?`, types, defaults, response types; files `*.dto.ts`, `*.entity.ts` by default ✅[^docs-openapi-plugin] |
 | Mapped types | Import `PartialType` and the others from `@nestjs/swagger` so the plugin sees them ✅[^docs-openapi-plugin] |
 | Standard Schema | Zod 4.2+ converted by Nest; Valibot through `@valibot/to-json-schema` ✅[^docs-openapi] |
 
 ### GraphQL with `@nestjs/graphql` (docs only)
 | Item | Value ✅[^docs-graphql][^docs-migration] |
 |---|---|
-| Packages, Express + Apollo | `@nestjs/graphql @nestjs/apollo @apollo/server graphql` |
+| Packages, Express + Apollo | `@nestjs/graphql @nestjs/apollo @apollo/server @as-integrations/express5 graphql` (Corrected on 2026-12-04: the list lacked `@as-integrations/express5`, which the quick start's install command includes) |
 | Other drivers | Fastify + Apollo with `@as-integrations/fastify`; Fastify + Mercurius with `@nestjs/mercurius mercurius` |
 | Apollo version | `@nestjs/apollo` 14 requires Apollo Server 5 |
 | Registration | `GraphQLModule.forRoot<ApolloDriverConfig>({ driver: ApolloDriver, … })`; options pass through to the driver |
 | Approaches | Code first (decorated classes generate the schema) or schema first (SDL files generate TypeScript types) |
-| IDE | GraphiQL by default; `playground` is a deprecated alias for it |
+| IDE | GraphiQL is the only built-in IDE in `@nestjs/graphql` 14; with the Apollo driver it is on by default only when `NODE_ENV` is not `production`; `playground` is a deprecated alias for it |
 | Subscriptions | `graphql-ws`; `subscriptions-transport-ws` removed |
 
 ### WebSocket gateways

@@ -14,7 +14,7 @@ ranked-sources: true
 # NestJS configuration and logging in v12
 
 ## Summary
-**TL;DR:** `@nestjs/config` 12 validates environment variables with any Standard Schema library (Zod, Valibot, ArkType, or Joi 18+), fails at startup with every error at once, and serves the schema's output, so `PORT` declared as `z.coerce.number()` reads as a number while `process.env.PORT` stays a string ✅[^docs-config][^lab]. Variables already in the process environment beat the `.env` file ✅[^lab]. The built-in `ConsoleLogger` treats plain objects after the message as structured params of the same entry (on by default in v12), prints JSON with `json: true`, spreads params with `flattenParams`, and masks keys listed in `redact` ✅[^docs-logger][^lab].
+**TL;DR:** `@nestjs/config` 12 validates environment variables with any Standard Schema library (Zod, Valibot, ArkType, or Joi 18+), fails at startup with every error at once, and serves the schema's output, so `PORT` declared as `z.coerce.number()` reads as a number while `process.env.PORT` stays a string ✅[^docs-config][^lab]. Variables already in the process environment beat the `.env` file ✅[^lab], unless `override: true` is set ✅[^docs-config]. The built-in `ConsoleLogger` treats plain objects after the message as structured params of the same entry (on by default in v12), prints JSON with `json: true`, spreads params with `flattenParams`, and masks keys listed in `redact` ✅[^docs-logger][^lab].
 **Use this when:** you set up configuration and its validation, upgrade a Joi-based config to v12, or want parseable logs without a third-party logger.
 **Not this doc:** dynamic module patterns such as `forRootAsync` → `nestjs/fundamentals/dynamic-modules-and-module-reference.md`; v11 → v12 changes in general → `nestjs/versions-and-migration.md`.
 
@@ -39,9 +39,9 @@ logger.log('Payment captured', { orderId: 'o1', amount: 4200 });
 ```
 
 ## How it works
-1. **Loading.** `ConfigModule.forRoot()` reads `.env` from the working directory (or `envFilePath`, first file wins for a key), merges it with `process.env` and stores the result; `ignoreEnvFile: true` skips files ✅[^docs-config]. A variable set in the process environment kept its value over the `.env` file's, and a key found only in the file was copied into `process.env` ✅[^lab].
+1. **Loading.** `ConfigModule.forRoot()` reads `.env` from the working directory (or `envFilePath`, first file wins for a key), merges it with `process.env` and stores the result; `ignoreEnvFile: true` skips files ✅[^docs-config]. A variable set in the process environment kept its value over the `.env` file's, and a key found only in the file was copied into `process.env` ✅[^lab] (lab: default options, `envFilePath` only); `override: true` makes the file's values win instead ✅[^docs-config].
 2. **Validation (v12).** `validationSchema` takes any Standard Schema schema; a custom `validate()` function is the other way ✅[^docs-config]. Unknown variables do not fail validation, every failing variable is reported, and each error reads `PATH: message`, joined by newlines ✅[^docs-config]. `ConfigService` serves the schema's output, so coercions and defaults apply to what the app reads ✅[^docs-config].
-3. **Joi.** Joi still works from v18 (its first Standard Schema release), and Joi options such as `allowUnknown` and `abortEarly` move under `validationOptions.libraryOptions` ✅[^docs-config].
+3. **Joi.** Joi still works, but only from v18, which implements the Standard Schema specification (Corrected on 2026-12-04: the earlier text called v18 "its first Standard Schema release"; the docs page says only that v18 or later is required, so that part was not confirmed), and Joi options such as `allowUnknown` and `abortEarly` move under `validationOptions.libraryOptions` ✅[^docs-config].
 4. **Predefined variables.** Variables already in `process.env` before the module loads are validated unless `validatePredefined: false` ✅[^docs-config].
 5. **Custom files and namespaces.** `load: [factory]` adds config objects; `registerAs('database', factory)` reads as `database.host`; these files are not checked by `validationSchema`, which covers environment variables only ✅[^docs-config]. `getOrThrow()` throws when the value is `undefined` ✅[^docs-config].
 6. **Structured params (v12).** Plain objects after the message become params of the same entry, merged when there are several; arrays, strings, numbers, class instances and `null` stay separate messages; a last string argument is still the context; `structuredParams: false` restores the old behaviour ✅[^docs-logger].
@@ -67,7 +67,7 @@ Configuration, one process per row, `ignoreEnvFile: true` except the last row; l
 | Case | What happens | Why |
 |---|---|---|
 | Code reads `process.env.PORT` directly | Gets the string, not the coerced number ✅[^lab] | Coercion applies to what `ConfigService` serves ✅[^docs-config] |
-| `.env` and the process environment disagree | The process environment wins ✅[^lab] | The file is merged into `process.env` without overwriting set keys ✅[^lab] |
+| `.env` and the process environment disagree | The process environment wins by default ✅[^lab]; with `override: true` the file wins ✅[^docs-config] | The file is merged into `process.env` without overwriting set keys unless `override` is set ✅[^lab][^docs-config] |
 | A value in a `load` file is wrong | Not caught by `validationSchema` ✅[^docs-config] | Validate inside the factory ✅[^docs-config] |
 | Log parsers that expect one record per object (pre-v12) | Records change shape after upgrading ✅[^docs-logger][^lab] | Structured params are on by default ✅[^docs-logger] |
 | A secret inside the message string | Printed unmasked ✅[^docs-logger] | `redact` covers params and non-string messages only ✅[^docs-logger] |
@@ -78,11 +78,11 @@ Configuration, one process per row, `ignoreEnvFile: true` except the last row; l
 - In production, log JSON with structured params and a `redact` list; never put secrets in message strings. [rule-candidate]
 
 ## Verification status
-- Verified: 26 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 29 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [`research/nestjs/application-techniques-2026-12-04/`](../../../research/nestjs/application-techniques-2026-12-04/README.md) — the lab of 2026-12-04: NestJS 12.6.3, `@nestjs/config` 12.1.1, Zod 4.6.7 on Node.js 24.22.1 in `node:24.22.1-bookworm-slim`; probes `src/config.ts` and `src/logger.ts`, raw outputs `out/config-valid.txt`, `out/config-invalid.txt`, `out/config-namespaces.txt`, `out/config-envfile.txt`, `out/logger.txt`. [^lab]
-- [Configuration](https://docs.nestjs.com/application/configuration) — NestJS, living. Rank 1. Backs: loading, `envFilePath`, Standard Schema validation and its error format, Joi 18 and `libraryOptions`, `validatePredefined`, `load` and `registerAs`, `getOrThrow`. [^docs-config]
+- [Configuration](https://docs.nestjs.com/application/configuration) — NestJS, living. Rank 1. Backs: loading, `envFilePath`, `override`, Standard Schema validation and its error format, Joi 18 and `libraryOptions`, `validatePredefined`, `load` and `registerAs`, `getOrThrow`. [^docs-config]
 - [Logger](https://docs.nestjs.com/application/logger) — NestJS, living. Rank 1. Backs: structured params and their rules, `structuredParams`, JSON mode, `flattenParams`, `redact`. [^docs-logger]
 - `nestjs/application/application-techniques-deep-dive.md` — the deep dive this doc was synthesized from.
 

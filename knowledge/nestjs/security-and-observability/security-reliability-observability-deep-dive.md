@@ -49,7 +49,7 @@ await app.listen(3000);
 1. `AuthenticationModule.forRoot()` takes plain values only; credential providers (`SessionCookieProvider`, `JwtBearerProvider`, `ApiKeyProvider` subclasses) register themselves with `AuthenticationRegistry` from their constructors ✅[^docs-authn]. The lab's startup log listed `providers SessionAuth, JwtAuth` ✅[^lab].
 2. `SignInService.signIn()` creates the session, sets the cookie, deletes the browser's previous session and refuses a sign-in posted from another site ✅[^docs-authn]; in the lab, the sign-up cookie stopped working after a sign-in that sent it, and a cross-site sign-in got `403 Cross-origin sign-in refused` ✅[^lab].
 3. `TokenService.issue()` returns an access and a refresh token; with a secret key the access token is HS256 and carries `iss`, `aud` and `exp` checked on each request ✅[^docs-authn][^lab].
-4. Without a registered store, state is in memory; with `NODE_ENV=production` the module refuses to start ✅[^docs-authn][^lab].
+4. Without a registered store, state is in memory; with `NODE_ENV=production` the module refuses to start, unless `allowInMemoryStorage: true` is set ✅[^docs-authn][^lab]. (Corrected on 2026-12-04: the `allowInMemoryStorage` exception was missing.)
 5. `@nestjs/authorization` policies are providers; the guard denies handlers with no check, `@Public()` counts as one ✅[^docs-authn][^docs-authz].
 
 ### 3.2 Browser-facing defaults

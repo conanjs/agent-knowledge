@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** other ORMs → `nestjs/data/orm-integrations-side-by-side.md`; passing one transaction through several services → `nestjs/concurrency/transactions-and-unit-of-work.md`.
 
 ## Problem
-A TypeORM setup in Nest fails in ways that look unrelated to their cause: a missing entity fails the whole startup, a wrong data source name silently injects the default database's repository, a query inside a transaction callback that uses the injected repository runs outside the transaction, and turning `synchronize` off in production leaves an empty database ✅[^docs-typeorm][^lab].
+A TypeORM setup in Nest fails in ways that look unrelated to their cause: a missing entity fails the whole startup, a data source `name` placed inside the `forRootAsync()` factory's result silently replaces the default data source (Corrected on 2026-12-04: the earlier text said "a wrong data source name silently injects the default database's repository", which is not what the lab's case 5 showed), a query inside a transaction callback that uses the injected repository runs outside the transaction, and turning `synchronize` off in production leaves an empty database ✅[^docs-typeorm][^lab].
 
 ## Mental model
 **Analogy:** `forRoot()` opens a library branch (a data source with its connection pool); `forFeature()` puts a librarian for one shelf (a repository for one entity) at a module's desk. A transaction is a reading room with its own librarian: books moved there are seen only by that room's librarian until the room closes (commit).
@@ -64,7 +64,7 @@ One probe, PostgreSQL 18.7, databases `lab` and `lab_analytics` ✅[^lab]:
 |---|---|---|
 | Two `forRoot()` without names, or with the same name | They override each other ✅[^docs-typeorm] | Same injection token |
 | `forRootAsync()` with `name` only inside the factory's result, next to an unnamed `forRoot()` | It took the `default` token: the injected `DataSource` was the `inner` one on `lab_analytics`, replacing the default on `lab`, and `getDataSourceToken('inner')` threw `UnknownElementException` ✅[^lab] | The docs require `name` outside `useFactory` ✅[^docs-typeorm]; the token is chosen before the factory runs |
-| Injected repository used inside `dataSource.transaction()` | Runs on another connection; does not see uncommitted writes ✅[^lab] | Only the callback's `manager` holds the transaction ✅[^docs-typeorm] |
+| Injected repository used inside `dataSource.transaction()` | Runs on another connection; does not see uncommitted writes ✅[^lab] | Only the callback's `manager` holds the transaction ✅[^lab] (Corrected on 2026-12-04: this was cited to the NestJS TypeORM page, which only shows queries through `manager` and does not state that other queries run outside the transaction; the lab's count of 1 through the injected repository backs it) |
 | `synchronize: true` in production | Can lose data ✅[^docs-typeorm] | The schema is altered to match the entities |
 | `synchronize` off, no migrations | No tables; first query fails ✅[^docs-typeorm][^lab] | Nothing created the schema |
 | Database down at startup | Startup waits `retryAttempts × retryDelay`, then fails ✅[^docs-typeorm][^lab] | Default 10 × 3 s |
@@ -72,7 +72,7 @@ One probe, PostgreSQL 18.7, databases `lab` and `lab_analytics` ✅[^lab]:
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
-| `QueryRunner` | Full control: several commits, savepoints, release ✅[^docs-typeorm] | You must always release it; harder to mock, so the docs suggest a small factory class ✅[^docs-typeorm] |
+| `QueryRunner` | Full control over the transaction, the docs' reason for recommending it ✅[^docs-typeorm] (Corrected on 2026-12-04: the earlier text listed "several commits, savepoints, release"; the NestJS page does not name commits or savepoints) | You must always release it; harder to mock, so the docs suggest a small factory class ✅[^docs-typeorm] |
 | `dataSource.transaction()` | Commit and rollback handled for you ✅[^docs-typeorm][^lab] | The `manager` must reach every query |
 | `autoLoadEntities` | Entities stay in their modules ✅[^docs-typeorm] | Relation-only entities must still be listed ✅[^lab] |
 

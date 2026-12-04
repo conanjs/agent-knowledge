@@ -38,7 +38,7 @@ NestJS 12.6.3 and the docs pages `data/typeorm`, `data/drizzle`, `data/prisma`, 
 | TypeORM | `QueryRunner` (recommended for full control) or `dataSource.transaction(m => …)` ✅[^docs-typeorm] | `name` on every data source but one; pass it to `forFeature()` and `@InjectRepository()`; with `forRootAsync()`, `name` outside `useFactory` ✅[^docs-typeorm][^lab] | `getRepositoryToken(Entity[, name])` ✅[^docs-typeorm] |
 | Drizzle | `db.transaction(async tx => …)`; rolls back on throw or `tx.rollback()` ✅[^docs-drizzle][^lab] | `name` on every database but one; `@InjectDrizzle(name)` ✅[^docs-drizzle][^lab] | `getDrizzleToken([name])` ✅[^docs-drizzle] |
 | Prisma | nested writes; `$transaction([…])`; `$transaction(async tx => …)` with `maxWait`, `timeout`, `isolationLevel` ✅[^docs-prisma] | not covered on the Prisma page | the `PrismaService` class |
-| MikroORM | `em.flush()` (one transaction per flush), `em.transactional()`, `@Transactional()` ✅[^docs-mikroorm] | `contextName` on each `forRoot()` (next to `useFactory` with `forRootAsync()`); `forFeature([Album], 'albums')` ✅[^docs-mikroorm] | `getRepositoryToken(Entity[, contextName])` ✅[^docs-mikroorm] |
+| MikroORM | `em.flush()` (one transaction per flush), `em.transactional()`, `@Transactional()` ✅[^docs-mikroorm] | `contextName` on each `forRoot()` (next to `useFactory` with `forRootAsync()`); `forFeature([Album], 'albums')`; `registerRequestContext: false` on every connection plus one `MikroOrmModule.forMiddleware()`, because the default middleware works only with a single unnamed connection ✅[^docs-mikroorm] | `getRepositoryToken(Entity[, contextName])` ✅[^docs-mikroorm] |
 | Mongoose | `connection.startSession()` then `session.startTransaction()` ✅[^docs-mongo] | `connectionName` on each `forRoot()`; `forFeature([...], 'cats')`, `@InjectModel(Cat.name, 'cats')` ✅[^docs-mongo] | `getModelToken(Cat.name[, connectionName])`; connection: `getConnectionToken([name])` ✅[^docs-mongo] |
 | Sequelize | `sequelize.transaction(async t => …)` with `{ transaction: t }` per call ✅[^docs-sequelize] | connection naming is mandatory with several connections ✅[^docs-sequelize] | `getModelToken(Model)` (the `<ModelName>Model` token) ✅[^docs-sequelize] |
 
@@ -52,7 +52,7 @@ NestJS 12.6.3 and the docs pages `data/typeorm`, `data/drizzle`, `data/prisma`, 
 
 ## Lookup notes
 - Auto-loading (`autoLoadEntities`, MikroORM's equivalent, Sequelize's `autoLoadModels`) adds only entities passed to `forFeature()`, never one reached only through a relation ✅[^docs-typeorm][^docs-mikroorm][^docs-sequelize].
-- Inside a transaction, a query through the injected repository or database runs on another connection and does not see the transaction's writes ✅[^lab].
+- Inside a transaction, a query through the injected repository or database runs on another connection and does not see the transaction's writes: measured for TypeORM (`dataSource.transaction()`) and Drizzle (`db.transaction()`) ✅[^lab]; the Prisma page says the same of queries sent through `this.prisma` inside `$transaction()` ✅[^docs-prisma]. MikroORM, Mongoose and Sequelize were not checked.
 - The Drizzle page uses Drizzle v1 from the `rc` tag; `@nestjs/drizzle` also supports v0.35 and later, where relations differ ✅[^docs-drizzle].
 - Prisma 7 needs a driver adapter (or Accelerate) to create a client, and a CommonJS project sets `moduleFormat = "cjs"` in the generator ✅[^docs-prisma].
 
@@ -62,7 +62,7 @@ NestJS 12.6.3 and the docs pages `data/typeorm`, `data/drizzle`, `data/prisma`, 
 - Name every connection but one, and pass the name everywhere it is injected.
 
 ## Verification status
-- Verified: 55 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 56 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [`research/nestjs/data-caching-2026-12-04/`](../../../research/nestjs/data-caching-2026-12-04/README.md) — the lab of 2026-12-04 (NestJS 12.6.3, TypeORM 1.1.4, drizzle-orm 1.0.0-rc.6, pg 8.23.1, PostgreSQL 18.7, Node.js 24.22.1); `out/probe-typeorm.txt`, `out/probe-drizzle.txt`, `out/prisma-generate.txt`. [^lab]

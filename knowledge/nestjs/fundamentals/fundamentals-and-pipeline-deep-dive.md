@@ -57,7 +57,7 @@ A `register()` method returns `{ module, providers, exports, … }`; the options
 `ModuleRef.get()` returns a singleton from the current module (or anywhere with `strict: false`); scoped providers need `resolve()`, which builds a new sub-tree per call unless a context id is shared ✅[^docs-moduleref]. `LazyModuleLoader.load()` builds a module on demand and caches it, but skips lifecycle hooks and cannot add controllers, middleware or global enhancers ✅[^docs-lazy]. `DiscoveryService` lists every provider and controller wrapper and reads tags set with its `createDecorator()` ✅[^docs-discovery].
 
 ### 3.3 One handler per request
-Express matches the first registered route, and Nest registers in declaration order, so a parametric route declared first shadows a literal one ✅[^docs-controllers]. Fastify and the Node adapter rank by specificity themselves ✅[^docs-controllers]. v12 adds `routeConflictPolicy` (report `duplicate` and `shadow` pairs at startup, as `warn` or `error`) and `routeResolutionStrategy: 'specificity'` (sort before registering), both off by default ✅[^docs-controllers].
+Express matches the first registered route, and Nest registers in declaration order, so a parametric route declared first shadows a literal one ✅[^docs-controllers]. Fastify and the Node adapter rank by specificity themselves ✅[^docs-controllers]. v12 adds `routeConflictPolicy` (report `duplicate` and `shadow` pairs at startup, as `warn` or `error`) and `routeResolutionStrategy: 'specificity'` (sort before registering), both opt-in: the defaults are `'off'` for each kind of conflict and `'declaration'` ✅[^docs-controllers]. (Corrected on 2026-12-04: this said "both off by default"; `routeResolutionStrategy` has no `'off'` value, its default is `'declaration'`.)
 
 ### 3.4 Context and metadata
 Guards, interceptors and filters get an `ArgumentsHost` (the raw arguments and `getType()`) or an `ExecutionContext` (plus `getHandler()` and `getClass()`) ✅[^docs-context]. Decorators only write metadata; `Reflector.get`, `getAllAndOverride` and `getAllAndMerge` read it from the handler, the class, or both ✅[^docs-context]. Parameter decorators compute a handler argument from the context, and pipes skip them unless told otherwise ✅[^docs-decorators].
@@ -78,7 +78,7 @@ All rows come from `research/nestjs/fundamentals-pipeline-2026-12-04/out/` ✅[^
 | `ModuleRef.get()` of another module's provider; with `strict: false` | `UnknownElementException`; found |
 | `get()` of a transient; `resolve()` ×2; `resolve()` ×2 with one context id | `InvalidClassScopeException`; two instances; one instance |
 | `LazyModuleLoader.load()` ×2, then `GET /lazy` | same `ModuleRef`; constructor ran, no hooks; `404` |
-| `DiscoveryService.createDecorator()` tag on two providers and a controller | all three found; the request-scoped one has `isDependencyTreeStatic() = false` |
+| `DiscoveryService.createDecorator()` tag: `'experimental'` on two providers and a controller, `'stable'` on a third provider | all four found with their flag; the request-scoped one has `isDependencyTreeStatic() = false` (corrected on 2026-12-04: this row said "tag on two providers and a controller, all three found"; the probe also tags `Billing` with `'stable'`, and the run lists it) |
 
 ### 4.2 Request time
 | Probe case | Observed |
@@ -87,7 +87,7 @@ All rows come from `research/nestjs/fundamentals-pipeline-2026-12-04/out/` ✅[^
 | `shadow: 'warn'` / `'error'`; `duplicate: 'error'` | a warning naming both handlers / `RouteConflictException` at startup / `RouteConflictException` listing `DupA#a` and `DupB#b` |
 | Fastify, `/names/:id` and `/names/:username` | Nest warns, then Fastify refuses to start: `Method 'GET' already declared` |
 | class `@Roles(['user'])`, handler `@Roles(['admin'])` | `getAllAndOverride` → `["admin"]`; `getAllAndMerge` → `["admin","user"]` |
-| custom param decorator with a DTO type, global `ValidationPipe` | invalid body accepted (`201`) unless `validateCustomDecorators: true` (`400`) |
+| custom param decorator with a DTO type, global `ValidationPipe` | invalid body accepted (`201`); with `new ValidationPipe({ validateCustomDecorators: true })` passed to the decorator itself: `400` |
 | global, controller and method interceptors | before: global → controller → method; after: method → controller → global; on a throw, no `map`, but `tap({ error })` and `finalize` in each |
 | `@Res()` with a mapping interceptor | mapping skipped; `passthrough: true` restores it |
 | `ClassSerializerInterceptor` with a plain object; with `@SerializeOptions({ type })` | `password` leaked; `password` removed |
@@ -102,7 +102,7 @@ All rows come from `research/nestjs/fundamentals-pipeline-2026-12-04/out/` ✅[^
 | Lazy modules: cached, no lifecycle hooks, no controllers, middleware, global modules or global enhancers | ✅[^docs-lazy][^lab] |
 | `getAllAndOverride(key, [handler, class])`: handler value first; `getAllAndMerge`: both | ✅[^docs-context][^lab] |
 | `ValidationPipe` ignores custom param decorators unless `validateCustomDecorators: true` | ✅[^docs-decorators][^lab] |
-| Interceptor order out is the reverse of order in | ✅[^lab] |
+| Interceptors run global → controller → route on the way in, and route → controller → global on the way out (documented; the lab ran one global, one controller and one method interceptor) | ✅[^docs-lifecycle][^lab] |
 | `ClassSerializerInterceptor` needs class instances, or `@SerializeOptions({ type })` | ✅[^docs-serialization][^lab] |
 | Express matches in registration order; `routeConflictPolicy` and `routeResolutionStrategy` default to `'off'` and `'declaration'` | ✅[^docs-controllers] |
 
@@ -121,11 +121,12 @@ All rows come from `research/nestjs/fundamentals-pipeline-2026-12-04/out/` ✅[^
 - [Dynamic modules](https://docs.nestjs.com/fundamentals/dynamic-modules) — NestJS, living. Rank 1. Backs: §3.1, naming guidelines, `ConfigurableModuleBuilder`. [^docs-dynamic]
 - [Asynchronous providers](https://docs.nestjs.com/fundamentals/async-providers) — NestJS, living. Rank 1. Backs: async factories delay dependents. [^docs-async]
 - [Module reference](https://docs.nestjs.com/fundamentals/module-ref) — NestJS, living. Rank 1. Backs: §3.2 `ModuleRef`. [^docs-moduleref]
-- [Lazy-loading modules](https://docs.nestjs.com/fundamentals/lazy-loading-modules) — NestJS, living. Rank 1. Backs: §3.2 lazy loading and its limits. [^docs-lazy]
+- [Lazy loading modules](https://docs.nestjs.com/fundamentals/lazy-loading-modules) — NestJS, living. Rank 1. Backs: §3.2 lazy loading and its limits. [^docs-lazy]
 - [Discovery service](https://docs.nestjs.com/fundamentals/discovery-service) — NestJS, living. Rank 1. Backs: §3.2 discovery. [^docs-discovery]
 - [Execution context](https://docs.nestjs.com/fundamentals/execution-context) — NestJS, living. Rank 1. Backs: §3.4 context and `Reflector`. [^docs-context]
-- [Custom decorators](https://docs.nestjs.com/custom-decorators) — NestJS, living. Rank 1. Backs: §3.4 parameter decorators. [^docs-decorators]
+- [Custom route decorators](https://docs.nestjs.com/custom-decorators) — NestJS, living. Rank 1. Backs: §3.4 parameter decorators. [^docs-decorators]
 - [Interceptors](https://docs.nestjs.com/interceptors) — NestJS, living. Rank 1. Backs: §3.5 interceptors. [^docs-interceptors]
+- [Request lifecycle](https://docs.nestjs.com/faq/request-lifecycle) — NestJS, living. Rank 1. Backs: §5 interceptor order in and out. [^docs-lifecycle]
 - [Serialization](https://docs.nestjs.com/application/serialization) — NestJS, living. Rank 1. Backs: §3.5 serializers. [^docs-serialization]
 
 ## Related

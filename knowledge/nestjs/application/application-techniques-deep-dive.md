@@ -25,9 +25,9 @@ A service is a shop. **Configuration** is the opening checklist: if anything req
 
 ```
 startup ──► config validated ──► providers built ──► listeners registered (onApplicationBootstrap)
-                │ fails? app stops                                 │ events before this are lost
+                │ fails? app stops                                 │ events before this may be missed
 request ──► i18n resolves locale ──► handler ──► CommandBus ──► one handler (awaited)
-                                         │             └──► EventBus ──► handlers (NOT awaited) ──► UnhandledExceptionBus
+                                         │             └──► EventBus ──► handlers (NOT awaited, default publisher) ──► UnhandledExceptionBus
                                          ├──► HttpClient ──► retries (idempotent only) ──► HttpResponseError / HttpTimeoutError
                                          ├──► upload (multer, memory) ──► ParseFilePipe ──► storage disk
                                          └──► queue.add() ──► Redis/PostgreSQL ──► WorkerHost.process() (other process)
@@ -38,7 +38,7 @@ request ──► i18n resolves locale ──► handler ──► CommandBus �
 |---|---|---|---|
 | `@nestjs/config` | At startup, with every invalid variable listed ✅[^docs-config][^lab] | — | `nestjs/application/configuration-and-logging.md` |
 | `ConsoleLogger` | Does not fail; format choices decide what a log platform can query ✅[^docs-logger] | — | same |
-| `@nestjs/event-emitter` | Listener errors logged by default; events before bootstrap lost ✅[^docs-events][^lab] | No | `nestjs/application/events-cqrs-and-queues.md` |
+| `@nestjs/event-emitter` | Listener errors logged by default; events emitted before or during `onApplicationBootstrap` may be missed (lost in the lab's `onModuleInit` case) ✅[^docs-events][^lab] | No | `nestjs/application/events-cqrs-and-queues.md` |
 | `@nestjs/cqrs` | Commands: in the caller; events and sagas: in the background ✅[^docs-cqrs][^lab] | No (in memory) ✅[^docs-cqrs] | same |
 | `@nestjs/bullmq` | In the worker, with `attempts` ✅[^docs-queues] | Yes (Redis or PostgreSQL) ✅[^docs-queues] | same |
 | `@nestjs/http-client` | In the call, after retries ✅[^docs-http][^lab] | — | `nestjs/application/http-client-files-mail-and-i18n.md` |
@@ -46,7 +46,7 @@ request ──► i18n resolves locale ──► handler ──► CommandBus �
 
 ## 3. How it works
 ### 3.1 Configuration
-`ConfigModule.forRoot()` merges `.env` files into `process.env`, validates with a Standard Schema schema and serves the schema's output through `ConfigService` ✅[^docs-config]. Values set in the process environment were kept over the file's ✅[^lab].
+`ConfigModule.forRoot()` merges `.env` files into `process.env`, validates with a Standard Schema schema and serves the schema's output through `ConfigService` ✅[^docs-config]. Values set in the process environment were kept over the file's ✅[^lab]; `override: true` makes the file win instead ✅[^docs-config].
 
 ### 3.2 Logging
 Plain objects after the message become params of the same record; JSON mode nests them under `params` or flattens them; `redact` masks named keys in params ✅[^docs-logger].
@@ -84,7 +84,7 @@ All rows come from `research/nestjs/application-techniques-2026-12-04/out/` ✅[
 | `load` files are not validated by `validationSchema` | ✅[^docs-config] |
 | Structured params: plain objects only; a last string is the context | ✅[^docs-logger][^lab] |
 | Deferred event listeners run after all synchronous ones | ✅[^docs-events][^lab] |
-| CQRS event handler errors never reach the command's caller | ✅[^docs-cqrs][^lab] |
+| With the default in-memory publisher and without `rethrowUnhandled`, CQRS event handler errors do not reach the command's caller (Corrected on 2026-12-04: the earlier text said "never", without these two conditions) | ✅[^docs-cqrs][^lab] |
 | BullMQ `attempts` defaults to 1 | ✅[^docs-queues] |
 | HTTP client: `POST` and `PATCH` are not retried by default | ✅[^docs-http][^lab] |
 | multer sets no file size limit by default | ✅[^docs-upload] |

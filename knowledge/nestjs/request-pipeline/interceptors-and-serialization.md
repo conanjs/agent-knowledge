@@ -14,7 +14,7 @@ ranked-sources: true
 # NestJS interceptors and response serialization
 
 ## Summary
-**TL;DR:** An interceptor wraps the handler: code before `next.handle()` runs on the way in, RxJS operators on the returned `Observable` run on the way out, and not calling `handle()` skips the handler ✅[^docs-interceptors][^lab]. Bound globally, on a controller and on a method, they nest like layers: global, controller, method on the way in, the reverse on the way out ✅[^lab]. Serialization is two interceptors: `ClassSerializerInterceptor` applies class-transformer decorators such as `@Exclude()` and only to class instances, and v12's `StandardSchemaSerializerInterceptor` runs the response through a schema (Zod, Valibot, ArkType), which acts as an allowlist and turns a mismatch into a `500` ✅[^docs-serialization][^lab].
+**TL;DR:** An interceptor wraps the handler: code before `next.handle()` runs on the way in, RxJS operators on the returned `Observable` run on the way out, and not calling `handle()` skips the handler ✅[^docs-interceptors][^lab]. Bound globally, on a controller and on a method, they nest like layers: global, controller, method on the way in, the reverse on the way out ✅[^docs-lifecycle][^lab]. Serialization is two interceptors: `ClassSerializerInterceptor` applies class-transformer decorators such as `@Exclude()` and only to class instances, and v12's `StandardSchemaSerializerInterceptor` runs the response through a schema (Zod, Valibot, ArkType), which acts as an allowlist and turns a mismatch into a `500` ✅[^docs-serialization][^lab].
 **Use this when:** you wrap responses, add timeouts or caching around handlers, or must keep fields such as password hashes out of responses.
 **Not this doc:** where interceptors sit relative to guards, pipes and filters → `nestjs/request-pipeline/request-lifecycle.md`; reading route metadata inside an interceptor → `nestjs/request-pipeline/execution-context-and-custom-decorators.md`.
 
@@ -92,6 +92,7 @@ Interceptors that print `before`, `after (map)` and `finalize`; a `UserEntity` w
 ## References
 - [`research/nestjs/fundamentals-pipeline-2026-12-04/`](../../../research/nestjs/fundamentals-pipeline-2026-12-04/README.md) — the lab of 2026-12-04: NestJS 12.6.3 on Node.js 24.22.1 in `node:24.22.1-bookworm-slim`, rxjs 7.8.2, class-transformer 0.5.1, Zod 4.6.7; probe `src/interceptors-serialization.ts`, raw output `out/interceptors-serialization.txt`. [^lab]
 - [Interceptors](https://docs.nestjs.com/interceptors) — NestJS, living. Rank 1. Backs: `handle()`, subscription, `async` intercept, `map`/`tap`, `tap` on errors, binding and `APP_INTERCEPTOR`, `@Res()` and `passthrough`. [^docs-interceptors]
+- [Request lifecycle](https://docs.nestjs.com/faq/request-lifecycle) — NestJS, living. Rank 1. Backs: Summary, interceptors run global → controller → route on the way in and in reverse on the way out. [^docs-lifecycle]
 - [Serialization](https://docs.nestjs.com/application/serialization) — NestJS, living. Rank 1. Backs: the two interceptors, `instanceToPlain()`, instances only, `type`, the `type` warning, schema serialization rules, errors as `500`, other transports. [^docs-serialization]
 - `nestjs/fundamentals/fundamentals-and-pipeline-deep-dive.md` — the deep dive this doc was synthesized from.
 

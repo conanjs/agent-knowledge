@@ -73,9 +73,9 @@ Then, through `CACHE_MANAGER` ✅[^lab]:
 ## Edge cases
 | Case | What happens | Why |
 |---|---|---|
-| Per-user `GET` route behind a global interceptor | Users can get each other's cached body; the docs show `trackBy()` keyed by `Authorization` to identify such profile routes ✅[^docs-caching] | The key is the URL and ignores headers unless `trackBy()` adds them ✅[^docs-caching] |
+| Per-user `GET` route behind a global interceptor | Users can get each other's cached body (inferred from the URL key; not run in the lab); the docs show `trackBy()` keyed by `Authorization` to identify such profile routes ✅[^docs-caching] | The key is the URL and ignores headers unless `trackBy()` adds them ✅[^docs-caching] |
 | Caching in GraphQL | Does not work properly ✅[^docs-caching] | Interceptors run per field resolver |
-| Several replicas with the default store | Each keeps its own entries ✅[^lab] | The store is process memory |
+| Several replicas with the default store | Each keeps its own entries ✅[^lab] (lab: two Nest applications in one Node.js process; separate replicas were not run) | The store is process memory |
 | `@CacheKey()` on a `POST` that changes data | The second call is answered from the cache and the handler does not run ✅[^lab]; never cache business operations ✅[^docs-caching] | The explicit key bypasses the `GET` check |
 | Redis store loses its connection without an `'error'` listener | Can crash the application ✅[^docs-caching] | Keyv throws on an unhandled `'error'` event |
 
@@ -83,7 +83,7 @@ Then, through `CACHE_MANAGER` ✅[^lab]:
 | Store | Gains | Costs |
 |---|---|---|
 | Default in memory | No dependency; values keep their type ✅[^lab] | Per process; shared references ✅[^docs-caching][^lab] |
-| Shared Keyv store (Redis, PostgreSQL) | One cache for all replicas ✅[^lab] | JSON round trip loses types ✅[^docs-caching][^lab]; a network call per read |
+| Shared Keyv store (Redis, PostgreSQL) | One cache for all replicas ✅[^lab] (lab: `@keyv/postgres`, two applications in one process; Redis not run) | JSON round trip loses types ✅[^docs-caching][^lab]; a network call per read |
 | Memory first, shared store as fallback (`stores: [memory, redis]`) | Fast local reads with a shared backing store ✅[^docs-caching] | Two stores to run and configure |
 
 ## Takeaways
