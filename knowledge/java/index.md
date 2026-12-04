@@ -7,7 +7,7 @@ last-updated: 2026-12-04
 
 # Java for service engineers
 
-Start with the [decision map](decision-map.md) to pick a question, or [run the lab](service-lab.md) to see the outputs first. Docs target Java 21 without preview features and keep three kinds of evidence apart: what the specification promises, what HotSpot did in a measured run, and what PostgreSQL did. No framework, ORM or specific company system is assumed. To move a service to Java 25, follow the [upgrade checklist](upgrade-service-jdk-21-to-25.md) and look up options and changes in [JDK 25 launch options](jdk-25-launch-options.md) and [JDK 21 to 25 behaviour changes](jdk-21-to-25-behaviour-changes.md); the evidence behind all three is in [upgrading from JDK 21 to JDK 25](upgrading-21-to-25.md).
+Start with the [decision map](decision-map.md) to pick a question, or [run the lab](service-lab.md) to see the outputs first. Docs target Java 21 without preview features, except the upgrade docs and the lab-backed deep dives added on 2026-12-04 (HTTP client, logging, `jlink`, reflection, deserialization, TLS, start-up and footprint, GC), which ran on Temurin 25.0.5.1+2 and say so in their scope; all keep three kinds of evidence apart: what the specification promises, what HotSpot did in a measured run, and what PostgreSQL did. No framework, ORM or specific company system is assumed. To move a service to Java 25, follow the [upgrade checklist](upgrade-service-jdk-21-to-25.md) and look up options and changes in [JDK 25 launch options](jdk-25-launch-options.md) and [JDK 21 to 25 behaviour changes](jdk-21-to-25-behaviour-changes.md); the evidence behind all three is in [upgrading from JDK 21 to JDK 25](upgrading-21-to-25.md).
 
 ## Docs
 | Doc | Type | Summary | Status |

@@ -57,7 +57,7 @@ Configuration belongs to the backend: the `System.Logger` API has no level sette
 | Situation | Effect | Source |
 |---|---|---|
 | Expect `DEBUG` output with no JUL configuration | Nothing printed: `isLoggable(DEBUG)` is `false` | ✅[^l1] |
-| `jlink` image built from `jdeps --print-module-deps`, which printed `java.base,java.net.http` | No `java.logging`, so JUL configuration files are ignored and only `INFO` and above print | ✅[^j2][^j4] |
+| `jlink` image built from `jdeps --print-module-deps`, which printed `java.base,java.net.http` | No `java.logging`, so there is no JUL to configure and only `INFO` and above print; the simple loggers' configuration is "implementation dependent" (LoggerFinder API). Corrected on 2026-12-04: this cell said "JUL configuration files are ignored"; the lab passed no configuration file to the image | ✅[^j2][^j4][^lf] |
 | An application logging framework is in use | Without a `System.LoggerFinder` that routes to it, `System.Logger` output goes to JUL beside it; providing one replaces the backend | ✅[^lf][^l3] |
 
 ## References

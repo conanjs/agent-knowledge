@@ -54,12 +54,12 @@ tags: [startup, footprint, aot-cache, cds, compact-object-headers, containers, j
 ## Troubleshooting
 | Symptom | Cause | Fix |
 |---|---|---|
-| `[warning][aot] Required classpath entry does not exist: app.jar`, `shared class paths mismatch`, `Unable to map shared spaces`, and the service runs slow | The run's class path differs from training's ✅[^claot] | Use the training class path; extra entries may only be appended ✅[^jep483] |
+| `[warning][aot] Required classpath entry does not exist: app.jar`, `shared class paths mismatch`, `Unable to map shared spaces`, and the JVM starts without the cache (corrected on 2026-12-04: this cell said "and the service runs slow"; the lab ran `java -version` with the mismatched cache, which printed the version and exited normally, and did not time a service) ✅[^claot] | The run's class path differs from training's ✅[^claot] | Use the training class path; extra entries may only be appended ✅[^jep483] |
 | The cache is ignored with a warning, and the command line has `--add-opens` or `--add-exports` | These options are not allowed with an AOT cache ✅[^jep483] | Remove them (fix the code or library that needs them), or run without the cache |
 | The JVM exits at start-up with an AOT error | `-XX:AOTMode=on` and a cache that cannot load ✅[^man] | Fix the mismatch, or drop `AOTMode=on` in production |
 | Training fails or is killed in a small build container | The one-step form needs twice the heap ✅[^jep514] | Raise the build container's memory, or use the two-step `AOTMode=record` / `create` form |
 | `[warning][aot] Skipping …: JFR event class` during training | Expected; the cache is still created ✅[^train] | None |
-| `-XX:AOTMode=on` stops working on a later JDK | Renamed `required` in JDK 27 ✅[^jep483] | Update the launch script with the JDK |
+| `-XX:AOTMode=on` in a launch script on JDK 27 or later | JEP 483 notes `on` is now `required` as of JDK 27 ✅[^jep483]; the JDK 27 `java` manual keeps `on` as an alias for `required`, discouraged, whose support "may be deprecated and removed in future releases" ✅[^man27]. Corrected on 2026-12-04: this row said "`-XX:AOTMode=on` stops working on a later JDK" because `on` was "Renamed `required` in JDK 27"; on JDK 27 it still works | Write `required` when the script moves to JDK 27, or leave `AOTMode` at `auto` in production ✅[^man] |
 
 ## Rollback
 Remove `-XX:AOTCache` (and `-XX:+UseCompactObjectHeaders`) from the command line; the JVM falls back to the default CDS archive, which stays on unless `-Xshare:off` is given. ✅[^cds]
@@ -70,11 +70,12 @@ Remove `-XX:AOTCache` (and `-XX:+UseCompactObjectHeaders`) from the command line
 - Measure start-up and heap with at most 3 interleaved runs per configuration and report medians, then decide.
 
 ## Verification status
-- Verified: 25 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 28 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [Class Data Sharing](https://docs.oracle.com/en/java/javase/25/vm/class-data-sharing.html) — Oracle, JDK 25 HotSpot Virtual Machine Guide. Backs: Rollback. [^cds]
 - [The java Command](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html) — Oracle, JDK 25. Backs: Steps 2–3, `JDK_AOT_VM_OPTIONS`, `AOTMode` behaviour. [^man]
+- [The java Command, JDK 27](https://docs.oracle.com/en/java/javase/27/docs/specs/man/java.html) — Oracle, JDK 27 (retrieved 2026-12-04). Backs: Troubleshooting, `on` is a discouraged alias for `required`. [^man27]
 - [JEP 483: Ahead-of-Time Class Loading & Linking](https://openjdk.org/jeps/483) — OpenJDK, JDK 24. Backs: prerequisites, Steps 1 and 5, Troubleshooting. [^jep483]
 - [JEP 514: Ahead-of-Time Command-Line Ergonomics](https://openjdk.org/jeps/514) — OpenJDK, JDK 25. Backs: Step 2 heap. [^jep514]
 - [JEP 519: Compact Object Headers](https://openjdk.org/jeps/519) — OpenJDK, JDK 25. Backs: Step 4. [^jep519]
