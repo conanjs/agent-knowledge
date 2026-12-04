@@ -1,0 +1,10 @@
+run 2026-12-04T16:33:35Z
+curl 8.7.1 (x86_64-apple-darwin25.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.67.1
+JSON, pass secret 1x, dummy token                          -> {"challenge_ts":"2026-12-04T16:33:36.210Z","error-codes":[],"hostname":"example.com","metadata":{"result_with_testing_key":true},"success":true}
+form, pass secret 1x, dummy token                          -> {"challenge_ts":"2026-12-04T16:33:36.343Z","error-codes":[],"hostname":"example.com","metadata":{"result_with_testing_key":true},"success":true}
+JSON, fail secret 2x, dummy token                          -> {"error-codes":["invalid-input-response"],"success":false,"messages":[],"metadata":{"result_with_testing_key":true}}
+JSON, spent secret 3x, dummy token                         -> {"error-codes":["timeout-or-duplicate"],"success":false,"messages":[],"metadata":{"result_with_testing_key":true}}
+JSON, pass secret 1x, a non-dummy token                    -> {"challenge_ts":"2026-12-04T16:33:36.763Z","error-codes":[],"hostname":"example.com","metadata":{"result_with_testing_key":true},"success":true}
+JSON, empty secret, dummy token                            -> {"error-codes":["missing-input-secret"],"success":false,"messages":[]}
+JSON, pass secret 1x, no response field                    -> {"error-codes":["missing-input-response"],"success":false,"messages":[]}
+JSON, made-up secret, a non-dummy token                    -> {"error-codes":["invalid-input-secret"],"success":false,"messages":[]}
