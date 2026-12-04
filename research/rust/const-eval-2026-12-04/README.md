@@ -51,3 +51,4 @@ bash run.sh          # from this folder; writes out/*.txt, builds into build/ (g
 ## Re-run
 
 - `t200-rerun/` (2026-12-04, tracker item T-200): overflow in `const` and `static` initializers under debug and `-O` (`c18`, `c19`), `c03` under each `-C overflow-checks` setting (`c20`), and the MIR of checked and unchecked adds (`c21`). See its README.
+- `t203-rerun/` (2026-12-04, tracker item T-203): an unused `static` table in the linked `.exe` (`d01`, `d02` with `#[used]`, `c06` as control), whether an unused static is evaluated (`d04`), and the address of a `static` against a `const` (`d03`). See its README.

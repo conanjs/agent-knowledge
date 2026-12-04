@@ -52,3 +52,7 @@ bash run.sh          # from this folder; writes out/*.txt, builds into build/ (g
 | The Rust Reference: Impl trait | https://doc.rust-lang.org/reference/types/impl-trait.html | `impl Trait` in a trait method desugars to an anonymous associated type; captures; `use<..>` in traits |
 | Announcing `async fn` and return-position `impl Trait` in traits | https://blog.rust-lang.org/2023/12/21/async-fn-rpit-in-traits/ | stable in 1.75, the Send problem, the public-trait warning and its rewrite, `trait_variant::make`, not object safe, `#[async_trait]` for dyn, refinement |
 | Announcing Rust 1.85.0 | https://blog.rust-lang.org/2025/02/20/Rust-1.85.0/ | async closures, `AsyncFn`/`AsyncFnMut`/`AsyncFnOnce`, borrowing from captures, higher-ranked signatures |
+
+## Re-run
+
+- `t203-rerun/` (2026-12-04, tracker item T-203): allocations and indirect calls of the `a07` adapter (`b01`), the borrow of `self` by `load`'s future (`b02`–`b04`), `Send` of an async closure's future (`b05`–`b07`) and `BoxFuture` without `Send` (`b08`–`b09`). See its README.
