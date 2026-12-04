@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-199 PR #61: run the review-knowledge-doc skill over its 168 changed docs
+- status: done
+- next: After the T-65 2 GiB run: split the 168 knowledge files changed in kb/docs-2026-12-04 vs kb/windows-round-2026-12-03 (125 new, 16,328 lines added) by topic across a few review agents; each runs the skill steps 1-5 (read every file in full, checks a-j, fix without erasing), then one validate-docs-urls run over the branch; needs V's go-ahead
+- from: 2026-12-04
+- closed: 2026-12-04 · All 166 PR #61 knowledge files reviewed with review-knowledge-doc by 7 topic agents (merges of kb/rev-a..g) plus the GC docs (62b05fd); validate-docs-urls run once: 1 FAIL (bun.report placeholder from PR #60), 643 URLs unchecked (HTTP 429); record in research/_audit/pr61-review-2026-12-04/; re-runs tracked as T-200
+
 ### T-65 java: cover the lookup-only Java branches with labs
 - status: done
 - next: HttpClient timeouts, System.Logger/JUL and modules/jlink are lab-backed since 2026-12-04 (research/java/lookup-branches-2026-12-04/). Left: reflection limits and the G1 vs ZGC pause comparison, still lookup-only in knowledge/java/decision-map.md
