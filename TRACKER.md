@@ -27,8 +27,3 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
-
-### T-207 Small leftovers from T-206
-- status: open
-- next: (1) const-evaluation-deep-dive.md:243 still has an unmarked '(analysis, ours)' clause: a table baked into the file grows the binary even if the code path is cold (check against the T-203 result that an unused table is not linked); (2) Node 24.22.1 permissions docs omit the node:permission-model:openssl-store channel (doc note only); (3) the full pnpm run validate-docs-urls now takes over 10 minutes
-- from: 2026-12-04
