@@ -14,13 +14,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: V's plan (2026-11-26): when a perf-reviewer agent is set up per kind of repo (client, server, data), give each an index with only its rows. Build the split from skills/perf-patterns/SKILL.md (its domain groups), run arm S with each smaller index on the samples of its domains, and compare class ids, trap results and USD per review with round 3 (0.084 USD with 135 rows; calibration doc 6.5). Calibration runs cost money: get V's go-ahead with an estimate first
 - from: 2026-11-26
 
-### T-65 java: cover the lookup-only Java branches with labs
-- status: open
-- next: HttpClient timeouts, System.Logger/JUL and modules/jlink are lab-backed since 2026-12-04 (research/java/lookup-branches-2026-12-04/). Left: reflection limits and the G1 vs ZGC pause comparison, still lookup-only in knowledge/java/decision-map.md
-- from: 2026-12-01
-- updated: 2026-12-04
-- note: 2026-12-04: 3 of 5 branches done
-
 ### T-184 EF Core on PostgreSQL: recheck the concurrent Migrate() race after an upstream fix
 - status: waiting
 - priority: low

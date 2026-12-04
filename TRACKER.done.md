@@ -4,6 +4,14 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-65 java: cover the lookup-only Java branches with labs
+- status: done
+- next: HttpClient timeouts, System.Logger/JUL and modules/jlink are lab-backed since 2026-12-04 (research/java/lookup-branches-2026-12-04/). Left: reflection limits and the G1 vs ZGC pause comparison, still lookup-only in knowledge/java/decision-map.md
+- from: 2026-12-01
+- updated: 2026-12-04
+- closed: 2026-12-04 · Reflection limits (research/java/reflection-limits-2026-12-04/, 38 cases on Temurin 25) and G1 vs ZGC pauses (research/java/gc-pauses-2026-12-04/, quiet machine, 2 CPUs, 1 GiB heap, 400 and 200 MB/s, 3 repeats each; medians re-derived from gc.log: G1 max pause 94.3/91.5 ms with evacuation failures and Full GCs in both sets, ZGC max 0.039/0.042 ms, ZGC +14.5-16.8% process CPU) now lab-backed; decision-map rows moved. Not covered: other heap sizes, more CPUs, tuned G1
+- note: 2026-12-04: 3 of 5 branches done
+
 ### T-198 ORM problem classes: cite the measured SET NOT NULL lock
 - status: done
 - next: knowledge/performance/code-review/problem-classes-orm-and-migrations.md:123 says the manual does not state which lock SET NOT NULL takes when it validates a NOT VALID not-null constraint; cite research/postgresql/review-additions-2026-12-04/out/f8-pg18.txt lines 99 and 105 (AccessExclusiveLock with a full scan, PG 18.7)
