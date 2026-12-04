@@ -1,0 +1,166 @@
+# T-203 permission-model re-run: grants
+node v24.22.1 | v8 13.6.233.17-node.58 | uv 1.52.1 | linux x64 | kernel 6.18.58.1-microsoft-standard-WSL2 | uid 0
+run at 2026-12-04T12:35:15.625Z (UTC)
+work folder: /tmp/work (shown as <WORK>)
+
+Setup:
+- (work folder with app/ and secret/ only)
+
+## g01-c04-audit-repeat
+$ node --permission-audit app/audit.js   (cwd <WORK>)
+exit: 0
+--- stdout
+channel node:permission-model:fs: {"permission":"FileSystemRead","resource":"secret/secret.txt"}
+read: secret outside the grant
+channel node:permission-model:child: {"permission":"ChildProcess","resource":"<node>"}
+spawnSync status: 0
+channel node:permission-model:worker: {"permission":"WorkerThreads","resource":""}
+worker ran
+channel node:permission-model:fs: {"permission":"FileSystemRead","resource":"secret/secret.txt"}
+has fs.read secret/secret.txt: false | end of script reached
+--- stderr
+
+
+## g02-enforce-claim-grants
+$ node --permission --allow-fs-read=secret --allow-child-process --allow-worker app/audit.js   (cwd <WORK>)
+exit: 0
+--- stdout
+read: secret outside the grant
+spawnSync status: 0
+worker ran
+has fs.read secret/secret.txt: true | end of script reached
+--- stderr
+(node:<pid>) [PERM0002] SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:<pid>) [PERM0006] SecurityWarning: The flag --allow-worker must be used with extreme caution. It could invalidate the permission model.
+(node:<pid>) [PERM0002] SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:<pid>) [PERM0006] SecurityWarning: The flag --allow-worker must be used with extreme caution. It could invalidate the permission model.
+
+## g03-enforce-claim-grants-plus-app
+$ node --permission --allow-fs-read=secret --allow-fs-read=app --allow-child-process --allow-worker app/audit.js   (cwd <WORK>)
+exit: 0
+--- stdout
+read: secret outside the grant
+spawnSync status: 0
+worker ran
+has fs.read secret/secret.txt: true | end of script reached
+--- stderr
+(node:<pid>) [PERM0002] SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:<pid>) [PERM0006] SecurityWarning: The flag --allow-worker must be used with extreme caution. It could invalidate the permission model.
+(node:<pid>) [PERM0002] SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:<pid>) [PERM0006] SecurityWarning: The flag --allow-worker must be used with extreme caution. It could invalidate the permission model.
+
+## g04-enforce-no-grants
+$ node --permission app/audit.js   (cwd <WORK>)
+exit: 1
+--- stdout
+channel node:permission-model:fs: {"permission":"FileSystemRead","resource":"secret/secret.txt"}
+--- stderr
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.
+    at Object.readFileSync (node:fs:483:20)
+    at Object.<anonymous> (<WORK>/app/audit.js:10:25)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'ERR_ACCESS_DENIED',
+  permission: 'FileSystemRead',
+  resource: 'secret/secret.txt'
+}
+
+Node.js v24.22.1
+
+## g05-enforce-without-fs-read
+$ node --permission --allow-child-process --allow-worker app/audit.js   (cwd <WORK>)
+exit: 1
+--- stdout
+channel node:permission-model:fs: {"permission":"FileSystemRead","resource":"secret/secret.txt"}
+--- stderr
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: Access to this API has been restricted. Use --allow-fs-read to manage permissions.
+    at Object.readFileSync (node:fs:483:20)
+    at Object.<anonymous> (<WORK>/app/audit.js:10:25)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'ERR_ACCESS_DENIED',
+  permission: 'FileSystemRead',
+  resource: 'secret/secret.txt'
+}
+
+Node.js v24.22.1
+
+## g06-enforce-without-child
+$ node --permission --allow-fs-read=secret --allow-worker app/audit.js   (cwd <WORK>)
+exit: 1
+--- stdout
+read: secret outside the grant
+channel node:permission-model:child: {"permission":"ChildProcess","resource":"<node>"}
+--- stderr
+node:internal/child_process:1177
+  const result = spawn_sync.spawn(options);
+                            ^
+
+Error: Access to this API has been restricted. Use --allow-child-process to manage permissions.
+    at Object.spawnSync (node:internal/child_process:1177:29)
+    at Object.spawnSync (node:child_process:929:24)
+    at Object.<anonymous> (<WORK>/app/audit.js:12:37)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'ERR_ACCESS_DENIED',
+  permission: 'ChildProcess',
+  resource: '<node>'
+}
+
+Node.js v24.22.1
+
+## g07-enforce-without-worker
+$ node --permission --allow-fs-read=secret --allow-child-process app/audit.js   (cwd <WORK>)
+exit: 1
+--- stdout
+read: secret outside the grant
+spawnSync status: 0
+channel node:permission-model:worker: {"permission":"WorkerThreads","resource":""}
+--- stderr
+node:internal/worker:280
+    this[kHandle] = new WorkerImpl(url,
+                    ^
+
+Error: Access to this API has been restricted. Use --allow-worker to manage permissions.
+    at new Worker (node:internal/worker:280:21)
+    at Object.<anonymous> (<WORK>/app/audit.js:14:11)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  code: 'ERR_ACCESS_DENIED',
+  permission: 'WorkerThreads',
+  resource: ''
+}
+
+Node.js v24.22.1

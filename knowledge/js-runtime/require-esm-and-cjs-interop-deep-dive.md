@@ -1,8 +1,8 @@
 ---
 schema: deep-dive/v1
 topic: js-runtime
-status: draft
-applies-to: ["Node.js 24.22.1 (V8 13.6.233.17), measured 2026-12-04 natively on Windows 11 Pro x64 and in node:24.22.1-bookworm-slim (linux amd64)", "Node.js 20.19, 22.12+, 25.4+ and 26.14.0: docs history only, not run"]
+status: verified
+applies-to: ["Node.js 24.22.1 (V8 13.6.233.17), measured 2026-12-04 natively on Windows 11 Pro x64 and in node:24.22.1-bookworm-slim (linux amd64)", "Node.js 18.20.8 and 20.18.3: the dual and ESM-only packages only, measured 2026-12-04 in node:<version>-bookworm-slim (T-203)", "Node.js 20.19, 22.12+, 25.4+ and 26.14.0: docs history only, not run"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
 synthesized-into:
@@ -86,7 +86,7 @@ An ES module can choose what `require()` returns by exporting a value under the 
 1. If the required module, or any module it imports, contains top-level `await`, `require()` throws `ERR_REQUIRE_ASYNC_MODULE`; the docs say to use `import()` instead ✅[^mod24].
 2. Measured with `a.mjs → b.mjs → c.mjs` and the `await` in `c.mjs`: the error message was `require() cannot be used on an ESM graph with top-level await. Use import() instead. To see where the top-level await comes from, use --experimental-print-required-tla.`, followed by `Required module:` (`a.mjs`) and the `Require stack:` ✅[^lab].
 3. With `--experimental-print-required-tla`, the uncaught error was preceded by the location `c.mjs:1` and the line `await Promise.resolve();` ✅[^lab]. The flag acts only on an uncaught error ✅[^mod24].
-4. `require()` of the same graph after an `import()` of it had finished still threw `ERR_REQUIRE_ASYNC_MODULE` ✅[^lab]: the check is on the graph, not on whether evaluation is done (analysis, ours, from the stack frame `ModuleJobSync.throwIfAsyncGraph`) ⚠️ unverified.
+4. `require()` of the same graph after an `import()` of it had finished still threw `ERR_REQUIRE_ASYNC_MODULE` ✅[^lab]: the check is on the graph, not on whether evaluation is done: when `require()` finds the module already in the load cache and at least instantiated, it calls `throwIfAsyncGraph` before it would return an evaluated module's namespace, and `throwIfAsyncGraph` (defined on `ModuleJobBase`) tests only `hasAsyncGraph`, which `src/module_wrap.cc` computes once from V8's `Module::IsGraphAsync()` ✅[^async-src] (settled on 2026-12-04 by T-203 from the v24.22.1 source; this read "(analysis, ours, from the stack frame `ModuleJobSync.throwIfAsyncGraph`)", marked unverified).
 
 ### Cycles
 
@@ -123,6 +123,8 @@ Two packages, each exporting a class `Thing` and an object `state`, loaded throu
 
 This is the dual package hazard: the instance from `require('pkg')` is not the one from `import pkg from 'pkg'`, so `instanceof` fails and state set on one copy is missing on the other ✅[^pkgex]. The Node.js package guide now flags its own old dual-package advice as outdated since `require(esm)` ✅[^pkgex].
 
+On the older lines 18.20.8 and 20.18.3 (T-203 re-run, a CommonJS consumer calling `require()` and `import()`), `dual-two` behaved as on 24.22.1: the CJS file for `require()`, the ESM file for `import`, two copies with `instanceof` `false`. `require('esm-only')` threw `ERR_REQUIRE_ESM` on both; with `--experimental-require-module`, 20.18.3 loaded it as one module with an `ExperimentalWarning`, and 18.20.8 rejected the flag (`bad option`, exit 9). `process.features.require_module` was `undefined` on both ✅[^t203].
+
 ### Porting a CJS library's consumer to an ESM-only dependency
 
 Analysis, ours, from the cases above: on Node.js 20.19+, 22.12+ and 24, `const lib = require('esm-only-lib')` works if the dependency's graph has no top-level `await`; read `lib.default` for a default export unless the dependency exports `'module.exports'`; if it throws `ERR_REQUIRE_ASYNC_MODULE`, run once with `--experimental-print-required-tla` to find the `await`, then switch that call to `await import()`.
@@ -145,9 +147,9 @@ Analysis, ours, from the cases above: on Node.js 20.19+, 22.12+ and 24, `const l
 - **"require(esm) returns the default export."** It returns the namespace; use `.default`, or have the module export `'module.exports'` ✅[^mod24] ✅[^lab].
 - **"Checking `__esModule` is a safe way to detect ESM."** The docs mark the property experimental and meant for transpiler output; a module can also export its own `__esModule` ✅[^mod24] ✅[^lab].
 - **"Once a module was `import()`ed, `require()` of it works."** Not with top-level `await` in its graph ✅[^lab].
-- **"Shipping both CJS and ESM files is the safe choice."** It is what causes two copies; an ESM-only package without top-level `await` reached both callers as one module ✅[^lab] ✅[^pkgex]. The cost (analysis, ours): consumers on Node.js older than 20.19 or 22.12, or running with `--no-require-module`, cannot `require()` it; on 20.17–20.18 and 22.0–22.11 they can only with `--experimental-require-module` ✅[^mod24] (corrected on 2026-12-04: the flag-gated releases were not mentioned).
+- **"Shipping both CJS and ESM files is the safe choice."** It is what causes two copies; an ESM-only package without top-level `await` reached both callers as one module ✅[^lab] ✅[^pkgex]. The cost (analysis, ours): consumers on Node.js older than 20.19 or 22.12, or running with `--no-require-module`, cannot `require()` it; on 20.17–20.18 and 22.0–22.11 they can only with `--experimental-require-module` ✅[^mod24] (corrected on 2026-12-04: the flag-gated releases were not mentioned). Measured on 18.20.8 and 20.18.3: `ERR_REQUIRE_ESM` without the flag, and on 20.18.3 a load with it ✅[^t203] (updated on 2026-12-04 by the T-203 re-run).
 - **"`--trace-require-module` output means the feature is still experimental."** The warning text says "experimental" on 24.22.1 although the docs list it as stable since 24.15.0 ✅[^lab] ✅[^mod24].
-- Results come from one run per case on 24.22.1; versions 20, 22, 25 and 26 were not run ✅[^lab].
+- Results come from one run per case on 24.22.1; versions 20, 22, 25 and 26 were not run ✅[^lab]. The T-203 re-run added 18.20.8 and 20.18.3 for the dual and ESM-only packages only, one run per case; 20.19+, 22, 25 and 26 are still not run ✅[^t203] (updated on 2026-12-04).
 
 ## References
 - [Node.js modules docs, "Loading ECMAScript modules using `require()`" (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/modules.md#loading-ecmascript-modules-using-require) — Node.js project, 2026. Rank 1. Backs: §1–§6: version history, conditions for ESM, namespace, `__esModule`, `'module.exports'`, top-level `await`, `--experimental-print-required-tla`, `--no-require-module` and conditions. [^mod24]
@@ -158,6 +160,8 @@ Analysis, ours, from the cases above: on Node.js 20.19+, 22.12+ and 24, `const l
 - [Node.js process docs, `process.features.require_module` (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/process.md#processfeaturesrequire_module) — Node.js project, 2026. Rank 1. Backs: §2. [^proc24]
 - [Node.js package configuration guide, "Dual packages" (commit 01d632c)](https://github.com/nodejs/package-examples/blob/01d632c10d89067a44c4c22b264b2c5a4effce5a/guide/07-dual-packages/README.md) — Node.js package maintenance, pathfinders and loaders teams, 2026 (commit of 2026-04-06; title corrected on 2026-12-04: was "Node.js package shipping patterns, 'Dual CommonJS/ES module packages'", but the guide's `SUMMARY.md` names the guide "Node.js package configuration guide" and this chapter "Dual packages"; the page itself says it is the old `packages.md` text kept temporarily, not to be followed for new packages). Rank 1. Backs: §4, §6: dual package hazard, the note that the old advice is outdated since `require(esm)`. [^pkgex]
 - Lab: `research/js-runtime/require-esm-2026-12-04/` (`run-lab.mjs`, `fixtures/`, `README.md`, raw outputs in `out/win-24.22.1/results.txt` and `out/linux-24.22.1/results.txt`), 2026-12-04: Node.js 24.22.1 natively on Windows 11 Pro x64 and in `node:24.22.1-bookworm-slim` (linux amd64, `--network none`), 15 cases, one run each, identical results on both. Rank 1. Primary measurement. Backs: every ✅[^lab]. [^lab]
+- Lab re-run for T-203: `research/js-runtime/require-esm-2026-12-04/t203-rerun/` (`run.sh`, `run-t203.mjs`, `consumers/`, `README.md`), 2026-12-04: the lab's `dual-two` and `esm-only` packages loaded by `require()`, `import()` and static `import` in `node:18.20.8-bookworm-slim` (`sha256:f9ab18e3…`), `node:20.18.3-bookworm-slim` (`sha256:ffc11dbf…`) and, as the control, `node:24.22.1-bookworm-slim` (`sha256:be8204d4…`), linux amd64, `--network none`, one run per case. Raw outputs `out/linux-18.20.8/results.txt` and `out/linux-20.18.3/results.txt`: `process.features.require_module` line 10; dual package lines 11 and 20; ESM-only `ERR_REQUIRE_ESM` line 12; with `--experimental-require-module`, 18.20.8 `bad option` and exit 9 lines 26 and 30, 20.18.3 loaded line 30 with the warning at line 32. Rank 1. Primary measurement. Backs: every ✅[^t203]. [^t203]
+- [`lib/internal/modules/esm/loader.js` (v24.22.1), lines 260–294](https://github.com/nodejs/node/blob/v24.22.1/lib/internal/modules/esm/loader.js#L260-L294) — Node.js project, 2026. Rank 1. Backs: §3 Top-level `await` item 4 (the async-graph check on a cached module), with `lib/internal/modules/esm/module_job.js` lines 243 and 300–314 and `src/module_wrap.cc` lines 270–278 and 984–997 at the same tag. Excerpt: `research/_audit/t201-sources-2026-12-04/t203-node/node-require-async-graph.txt`. [^async-src]
 
 ## Related
 - [require-esm-and-cjs-interop.md](require-esm-and-cjs-interop.md) — the concept doc synthesized from this deep dive

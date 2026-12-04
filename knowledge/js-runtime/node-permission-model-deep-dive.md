@@ -1,7 +1,7 @@
 ---
 schema: deep-dive/v1
 topic: js-runtime
-status: draft
+status: verified
 applies-to: ["Node.js 24.22.1 (V8 13.6.233.17, libuv 1.52.1), measured 2026-12-04 natively on Windows 11 Pro x64 and in node:24.22.1-bookworm-slim (linux amd64, Docker Desktop on WSL2)", "Node.js 22.x, 25.x and 26.14.0: docs and source only, not run"]
 last-updated: 2026-12-04
 last-verified: 2026-12-04
@@ -126,7 +126,7 @@ channel node:permission-model:worker: {"permission":"WorkerThreads","resource":"
 worker ran
 ```
 
-(lab case c04 on Linux; `<node>` is the binary path) ✅[^lab]. Turning each message into a grant gives `--allow-fs-read=secret --allow-child-process --allow-worker` ⚠️ unverified; the `has()` caveat above means messages from `has()` calls should be ignored (analysis, ours).
+(lab case c04 on Linux; `<node>` is the binary path) ✅[^lab]. Turning each message into a grant gives `--allow-fs-read=secret --allow-child-process --allow-worker` ✅[^t203]: under `--permission` with exactly these three grants, `app/audit.js` read the file, ran `spawnSync` and the worker with no `ERR_ACCESS_DENIED`; the app folder needed no grant of its own (the entry file is granted implicitly); and with any one of the three left out, that call threw `ERR_ACCESS_DENIED` ✅[^t203] (settled on 2026-12-04 by the T-203 re-run; this was marked unverified). The `has()` caveat above means messages from `has()` calls should be ignored (analysis, ours).
 
 ### `npx` with `--node-options=--permission`
 
@@ -136,7 +136,7 @@ worker ran
 | `npx --node-options=--permission hello-bin` | Exit 1: `ERR_ACCESS_DENIED`, `FileSystemRead` on `<project>/node_modules/hello-bin`, thrown from `realpathSync` while the loader resolved the main path ✅[^lab] |
 | `npx "--node-options=--permission --allow-fs-read=<work folder>" hello-bin` | Ran, with `process.permission` present ✅[^lab] |
 
-The docs predict this error and suggest granting `$(npm prefix -g)` or `$(npm config get cache)`; `--node-options` sets `NODE_OPTIONS` for the Node.js processes `npx` starts, not for `npx` itself ✅[^perm24]. For a local bin the folder to grant is the project's (analysis, ours, from the error's `resource`) ⚠️ unverified.
+The docs predict this error and suggest granting `$(npm prefix -g)` or `$(npm config get cache)`; `--node-options` sets `NODE_OPTIONS` for the Node.js processes `npx` starts, not for `npx` itself ✅[^perm24]. For a local bin, granting the project's folder is enough only when the package is a real folder inside the project's `node_modules`: with `hello-bin` installed from a tarball, `npx "--node-options=--permission --allow-fs-read=<project>" hello-bin` ran; with the lab's own install (`npm install ../hello-src`, which npm made a symbolic link to `../../hello-src`, outside the project), the same grant failed with `ERR_ACCESS_DENIED` on the link's target `<WORK>/hello-src/cli.js`, and granting that folder too made it run. The npm cache, outside every grant, needed none in either run ✅[^t203]. `npm link`, workspaces, registry installs and Windows were not run (corrected on 2026-12-04 by the T-203 re-run: this read "For a local bin the folder to grant is the project's (analysis, ours, from the error's `resource`)", marked unverified).
 
 ## 5. Reference & invariants
 
@@ -165,13 +165,13 @@ The docs predict this error and suggest granting `$(npm prefix -g)` or `$(npm co
 
 ## 6. Trade-offs, pitfalls & misconceptions
 
-- **"`--permission` sandboxes untrusted code."** No: the docs call it a seat belt for trusted code and point at the security policy, which trusts any code Node.js is asked to run ✅[^perm24]. For untrusted code use operating-system isolation: separate OS users per process, OS-level process isolation, or seccomp or AppArmor profiles, which the docs name for the `_debugProcess` case ✅[^perm24]; containers are one form of that isolation (analysis, ours; corrected on 2026-12-04: the list read "separate users, containers, seccomp or AppArmor" as if the docs named containers, which they do not) ⚠️ unverified.
+- **"`--permission` sandboxes untrusted code."** No: the docs call it a seat belt for trusted code and point at the security policy, which trusts any code Node.js is asked to run ✅[^perm24]. For untrusted code use operating-system isolation: separate OS users per process, OS-level process isolation, or seccomp or AppArmor profiles, which the docs name for the `_debugProcess` case, adding "OS-level isolation mechanisms outside of Node.js" for developers who rely on `--permission` to sandbox untrusted code ✅[^perm24]. Neither the permissions docs nor the threat model in `SECURITY.md` at v24.22.1 name containers; `SECURITY.md` says the model is "**not** to act as a security boundary against intentional misuse" ✅[^perm24] ✅[^sec24] (corrected on 2026-12-04: the list read "separate users, containers, seccomp or AppArmor" as if the docs named containers, which they do not; corrected again on 2026-12-04 by T-203, narrowed to what the sources name: the sentence ended "; containers are one form of that isolation (analysis, ours; …)", marked unverified).
 - **"Add `--permission-audit` next to `--permission` to log and enforce."** On 24.22.1 the pair does not enforce anything ✅[^lab] ✅[^env-src]. Docs say otherwise ✅[^perm24]; the source agrees with the lab. Use one flag per run.
 - **"`--allow-worker` only allows creating workers."** On 24.22.1 it allows code in the worker to read any file ✅[^lab]. Treat it as `--allow-fs-read=*` (analysis, ours).
 - **"Dropping a file inside a granted folder revokes it."** It is a silent no-op ✅[^lab] ✅[^proc24].
 - **"Node.js 24 blocks outbound connections."** Only from 25.0.0 ✅[^cli26] ✅[^lab].
 - **Windows error resources** are absolute `\\?\` paths, while Linux shows the path as passed ✅[^lab]: compare paths after normalizing, not as strings (analysis, ours).
-- Every measured result comes from one run per case on 24.22.1 only ✅[^lab] ✅[^n2].
+- Every measured result comes from one run per case on 24.22.1 only ✅[^lab] ✅[^n2] ✅[^t203] (updated on 2026-12-04: `✅[^t203]` added for the T-203 re-run).
 
 ## References
 - [Node.js permissions docs (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/doc/api/permissions.md) — Node.js project, 2026. Rank 1. Backs: §1–§6: seat belt, modes, channels and message shape, `drop()`, grants and wildcards, fd operations, config file, `npx`, constraints, `_debugProcess`, symbolic links, `node:sqlite`. [^perm24]
@@ -184,6 +184,8 @@ The docs predict this error and suggest granting `$(npm prefix -g)` or `$(npm co
 - [`src/env.cc` (v26.14.0), lines 1110–1130](https://github.com/nodejs/node/blob/v26.14.0/src/env.cc#L1110-L1130) — Node.js project, 2026. Rank 1. Backs: §3 the same audit precedence on 26.14.0, and addon loading kept on in audit mode (Audit mode step 5). [^env-src26]
 - Lab: `research/js-runtime/node-permission-model-2026-12-04/` (`run-lab.mjs`, `cases/`, `README.md`, raw outputs in `out/linux-24.22.1/results.txt` and `out/win-24.22.1/results.txt`), 2026-12-04: Node.js 24.22.1 natively on Windows 11 Pro 10.0.26300 x64 and in `node:24.22.1-bookworm-slim` (linux amd64, `--network none`), 25 cases, one run each. Rank 1. Primary measurement. Backs: every ✅[^lab]. [^lab]
 - Lab re-run for T-200, case N2: `research/js-runtime/node-permission-model-2026-12-04/t200-rerun/` (`run.sh`, `run-n2.mjs`, `cases/dlopen.js`, `README.md`), 2026-12-04: Node.js 24.22.1 in `node:24.22.1-bookworm-slim` (`sha256:be8204d4…`, linux amd64, `--network none`), `process.dlopen()` of `/usr/lib/x86_64-linux-gnu/libc.so.6` (glibc 2.36, not a Node.js addon) under four flag sets, one run each. Raw output `out/n2-results.txt`: audit mode `ERR_DLOPEN_DISABLED` and 0 messages lines 45–47, `has('addon')` message lines 48–49; enforce mode lines 28–30 and its `has('addon')` message lines 31–32; `--allow-addons` `ERR_DLOPEN_FAILED` lines 62–64; no flags lines 13–15. Rank 1. Primary measurement. Backs: every ✅[^n2]. [^n2]
+- Lab re-run for T-203: `research/js-runtime/node-permission-model-2026-12-04/t203-rerun/` (`run.sh`, `run-t203.mjs`, `README.md`), 2026-12-04: Node.js 24.22.1 and npm 11.19.1 in `node:24.22.1-bookworm-slim` (`sha256:be8204d4…`, linux amd64, `--network none`), one run per case. Raw output `out/grants-results.txt`: c04 repeated in audit mode lines 13–20; the three grants in enforce mode lines 25–31 (and with `--allow-fs-read=app` added, 41–47); each grant left out lines 84–106, 111–135, 140–164. Raw output `out/npx-results.txt`: install layout lines 10–13; project grant with the linked install lines 24–42; project grant with the tarball install lines 55–58; project plus link target lines 63–66. Rank 1. Primary measurement. Backs: every ✅[^t203]. [^t203]
+- [Node.js security policy and threat model, `SECURITY.md` (v24.22.1)](https://github.com/nodejs/node/blob/v24.22.1/SECURITY.md) — Node.js project, 2026. Rank 1. Backs: §6 the permission model is not a security boundary against intentional misuse; no mention of containers. Excerpt: `research/_audit/t201-sources-2026-12-04/t203-node/node-permission-isolation.txt`. [^sec24]
 
 ## Related
 - [node-permission-model.md](node-permission-model.md) — the concept doc synthesized from this deep dive
