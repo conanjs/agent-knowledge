@@ -39,7 +39,7 @@ emit(pattern, data) ─ hot ─────────────► (no reply
 | Hybrid app | HTTP plus listeners; global enhancers not inherited by default ✅[^docs-hybrid] | same |
 | gRPC transport | `.proto` contract, `@GrpcMethod`, `ClientGrpc`, v12 status exceptions ✅[^docs-grpc] | `nestjs/microservices/grpc-and-brokers.md` |
 | NATS (v3 driver) | Reply subjects, fan-out, queue groups, wildcards ✅[^docs-nats] | same |
-| Kafka | v12 `RegExp` patterns, redelivery on throw ✅[^docs-kafka] | same |
+| Kafka | v12 `RegExp` patterns; redelivery when an event handler throws, or a message handler throws `KafkaRetriableException` ✅[^docs-kafka] (corrected on 2026-12-04: read "redelivery on throw", without the handler kind) | same |
 
 ## 3. How it works
 ### 3.1 From client to handler
@@ -52,7 +52,7 @@ emit(pattern, data) ─ hot ─────────────► (no reply
 A hybrid app connects microservice listeners to an HTTP app; its global enhancers apply to them only with `inheritAppConfig: true` ✅[^docs-hybrid][^lab].
 
 ### 3.4 Brokers decide fan-out
-On NATS, events go to every subscriber, and a `queue` group gives each message to one member; requests go out with a reply subject, and a request no one subscribes to fails at once with `EmptyResponseException` ✅[^docs-nats][^lab]. Kafka maps topics to handlers, now also by `RegExp` ✅[^docs-kafka].
+On NATS, events go to every subscriber, and a `queue` group gives each message to one member; requests go out with a reply subject ✅[^docs-nats], and a request no one subscribes to fails with `EmptyResponseException` rather than the caller's `timeout(3000)` ✅[^lab] (corrected on 2026-12-04: this said it "fails at once"; the lab only watched a 3-second window and measured no time, and the NATS page does not describe this case). Kafka maps topics to handlers, now also by `RegExp` ✅[^docs-kafka].
 
 ## 4. Worked examples
 All rows come from `research/nestjs/microservices-grpc-2026-12-04/out/` ✅[^lab].

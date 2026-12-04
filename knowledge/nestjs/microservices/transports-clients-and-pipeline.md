@@ -59,7 +59,7 @@ One TCP microservice with two pre-request hooks, a guard, an interceptor and a p
 | handler throws `RpcException({ code: 'E_RATE', retryAfter: 5 })` | error `{"code":"E_RATE","retryAfter":5}` |
 | handler throws `ForbiddenException('nope')` | error `{"status":"error","message":"Internal server error"}` |
 | handler never resolves, `.pipe(timeout(300))` | `TimeoutError` `Timeout has occurred` |
-| `send('meta')`, handler returns `ctx.getMetadata()` | `{"x-correlation-id":"corr-42"}` |
+| `send('meta')`, handler returns `{ metadata: ctx.getMetadata() }` | `{"metadata":{"x-correlation-id":"corr-42"}}` (corrected on 2026-12-04: this row said the handler returned `ctx.getMetadata()` and showed `{"x-correlation-id":"corr-42"}`; `src/tcp-pipeline.ts` wraps the value in `metadata`, and `out/tcp-pipeline.txt` prints the wrapped object) |
 | `send('pipeline', { n: 1 })` | order: hook 1 → hook 2 → guard (`type=rpc`) → interceptor before → pipe → handler → interceptor after |
 | `send('pipeline', { deny: true })` | hooks → guard, then error `Forbidden resource` |
 | `send('pipeline', { block: true })`, hook 2 returns `of({ blockedByHook: true })` without `next()` | `{"blockedByHook":true}`; no guard, pipe or handler ran |
@@ -80,7 +80,7 @@ One TCP microservice with two pre-request hooks, a guard, an interceptor and a p
 | Option | Gains | Costs |
 |---|---|---|
 | Request-response (`send`) | Caller learns the result and errors ✅[^docs-basics] | Two channels, timeouts to manage ✅[^docs-basics] |
-| Events (`emit`) | No waiting; one-to-many on brokers ✅[^docs-basics] | No reply and no error path back ✅[^docs-filters] |
+| Events (`emit`) | No waiting ✅[^docs-basics]; one-to-many on brokers such as NATS ✅[^docs-nats] | No reply and no error path back ✅[^docs-filters] |
 | Pre-request hook | Runs before guards, for context such as `AsyncLocalStorage` ✅[^docs-hooks] | Must be registered before initialization ✅[^docs-hooks] |
 
 ## Takeaways
@@ -90,7 +90,7 @@ One TCP microservice with two pre-request hooks, a guard, an interceptor and a p
 - Register pre-request hooks before `listen()`, and pass `deferInitialization: true` to `connectMicroservice()` when hooks are needed in a hybrid app.
 
 ## Verification status
-- Verified: 40 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 41 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [`research/nestjs/microservices-grpc-2026-12-04/`](../../../research/nestjs/microservices-grpc-2026-12-04/README.md) — the lab of 2026-12-04: `@nestjs/microservices` 12.6.3 on Node.js 24.22.1 in `node:24.22.1-bookworm-slim`; probes `src/tcp-pipeline.ts`, `src/hybrid.ts`, raw outputs `out/tcp-pipeline.txt`, `out/hybrid.txt`. [^lab]
@@ -100,6 +100,7 @@ One TCP microservice with two pre-request hooks, a guard, an interceptor and a p
 - [Microservices: pipes](https://docs.nestjs.com/microservices/pipes) — NestJS, living. Rank 1. Backs: `HttpException` becomes `Internal server error`. [^docs-pipes]
 - [Microservices: guards](https://docs.nestjs.com/microservices/guards) — NestJS, living. Rank 1. Backs: a `false` guard throws `RpcException` `Forbidden resource`. [^docs-guards]
 - [Hybrid application](https://docs.nestjs.com/faq/hybrid-application) — NestJS, living. Rank 1. Backs: `connectMicroservice`, `startAllMicroservices` order, `inheritAppConfig`. [^docs-hybrid]
+- [NATS](https://docs.nestjs.com/microservices/nats) — NestJS, living. Rank 1. Backs: Trade-offs, events fan out to every subscriber on a broker. [^docs-nats]
 - `nestjs/microservices/microservices-deep-dive.md` — the deep dive this doc was synthesized from.
 
 ## Related
