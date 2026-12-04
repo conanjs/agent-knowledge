@@ -14,7 +14,7 @@ ranked-sources: true
 # Go coverage for integration tests deep dive: what a -cover binary writes, when, and how covdata reads it
 
 ## Summary
-**TL;DR:** Since Go 1.20 a program built with `go build -cover` counts which statements ran and, when `GOCOVERDIR` names a directory, writes one meta-data file per binary and one counter file per run when the process ends; `go tool covdata` then reports, converts and merges those files ✅[^build-cover]. In the go1.27.4 lab, three runs gave 1 `covmeta` and 3 `covcounters` files; `os.Exit(1)` and `log.Fatal` still wrote counters, but a panic and a `SIGTERM` lost them, and an unset `GOCOVERDIR` only printed a warning ✅[^lab]. Two traps the docs do not spell out showed up: `runtime/coverage.WriteCountersDir` refused a default (`set`-mode) build, and a `-coverpkg` list without the main package produced no data at all, without any warning ✅[^lab].
+**TL;DR:** Since Go 1.20 a program built with `go build -cover` counts which statements ran and, when `GOCOVERDIR` names a directory, writes one meta-data file per binary and one counter file per run when the process ends; `go tool covdata` then reports, converts and merges those files ✅[^build-cover]. In the go1.27.4 lab, three runs gave 1 `covmeta` and 3 `covcounters` files; `os.Exit(1)` and `log.Fatal` still wrote counters, but a panic and a `SIGTERM` with the default handling lost them, and an unset `GOCOVERDIR` only printed a warning ✅[^lab]; a `SIGTERM` caught with `signal.NotifyContext`, followed by a return from `main` or `os.Exit`, kept them ✅[^g12]. Two traps the docs do not spell out showed up: `runtime/coverage.WriteCountersDir` refused a default (`set`-mode) build, and a `-coverpkg` list without the main package produced no data at all, without any warning ✅[^lab].
 **Use this when:** you measure coverage of end-to-end, CLI (command-line interface) or service tests that run the real binary; you combine unit-test and integration coverage; a coverage directory stays empty.
 **Depth:** the build, run and report steps; package selection (`-coverpkg`, default, main package, standard library); the end-of-process rules for return, `os.Exit`, `log.Fatal`, panic and signals; `runtime/coverage` snapshots for servers; every `covdata` mode used on real data; cover modes and a mode clash.
 
@@ -64,7 +64,7 @@ go tool covdata percent -i=cov                  # 3. report
 
 1. The meta-data file is written once per binary build: repeated runs add only counter files ✅[^build-cover] ✅[^lab].
 2. Counters are written when `main.main` returns or the program calls `os.Exit`; an unrecovered panic or a fatal exception loses the counters ✅[^build-cover]. Lab: `os.Exit(1)` and `log.Fatal` (exit 1) wrote counters; `panic` (exit 2) left only `covmeta` ✅[^lab].
-3. A `SIGTERM` with the default handling (exit 143) also left only `covmeta` ✅[^lab]. The build-cover page does not mention signals; a program that should keep coverage on `SIGTERM` must catch the signal and return from `main` or call `os.Exit` ⚠️ unverified (analysis, ours: the handled-signal variant was not run).
+3. A `SIGTERM` with the default handling (exit 143) also left only `covmeta` ✅[^lab]. The build-cover page does not mention signals. A program that should keep coverage on `SIGTERM` can catch the signal and then return from `main` or call `os.Exit`: with `signal.NotifyContext(ctx, syscall.SIGTERM)`, both a return from `main` (exit 0) and `os.Exit(3)` (exit 3) wrote a `covcounters` file next to `covmeta`, and the counters included the handler's own statements (go1.27.4 in a Linux container, one run each) ✅[^g12]. The other way out is a `runtime/coverage` snapshot (§3.3). (Updated on 2026-12-04: this step read "a program that should keep coverage on `SIGTERM` must catch the signal and return from `main` or call `os.Exit` ⚠️ unverified (analysis, ours: the handled-signal variant was not run)", before the re-run that ran it.)
 4. Without `GOCOVERDIR` the binary runs normally and prints `warning: GOCOVERDIR not set, no coverage data emitted` ✅[^build-cover] ✅[^lab].
 
 ### 3.3 Snapshots for long-running programs
@@ -77,7 +77,7 @@ The default is `set`, or `atomic` with `-race` ✅[^cmd-go]. `textfmt` printed `
 
 ## 4. Worked examples
 
-All from `research/go/integration-test-coverage-2026-12-04/out/run.txt` ✅[^lab].
+All from `research/go/integration-test-coverage-2026-12-04/out/run.txt` ✅[^lab], except the two `signal.NotifyContext` rows of §4.3, which come from the re-run's `t200-rerun/out/main.txt` ✅[^g12].
 
 ### 4.1 Three runs, one directory
 
@@ -120,6 +120,8 @@ Corrected on 2026-12-04: the counter-file names listed process IDs 1905, 1910, 1
 | `log.Fatal` | 1 | `covmeta` + `covcounters` |
 | `panic("boom")` | 2 | `covmeta` only |
 | `kill -TERM` during `time.Sleep` | 143 | `covmeta` only |
+| `kill -TERM` caught by `signal.NotifyContext`, then return from `main` | 0 | `covmeta` + `covcounters` |
+| `kill -TERM` caught by `signal.NotifyContext`, then `os.Exit(3)` | 3 | `covmeta` + `covcounters` |
 | `WriteCountersDir` (atomic build), then panic | 2 | snapshot dir: `covmeta` + `covcounters`; `GOCOVERDIR`: `covmeta` only |
 
 ## 5. Reference & invariants
@@ -127,7 +129,7 @@ Corrected on 2026-12-04: the counter-file names listed process IDs 1905, 1910, 1
 | Item | Value |
 |---|---|
 | Build | `go build -cover [-covermode=set|count|atomic] [-coverpkg=patterns]` ✅[^cmd-go] ✅[^build-cover] |
-| Run | `GOCOVERDIR=<dir>`, created beforehand as in every example of the build-cover page and every lab run ✅[^build-cover] ✅[^lab]; whether the binary creates a missing directory itself is ⚠️ unverified (the page does not say, and the lab did not try it). Corrected on 2026-12-04: this row said `GOCOVERDIR=<existing dir>` as if the page required it |
+| Run | `GOCOVERDIR=<dir>`, created beforehand as in every example of the build-cover page and every lab run ✅[^build-cover] ✅[^lab]. The go1.27.4 binary does not create a missing directory: with `GOCOVERDIR=/tmp/missing` it printed `error: coverage meta-data emit failed: output directory "/tmp/missing" inaccessible (err: stat /tmp/missing: no such file or directory); no coverage data written` and the same line for counter data, wrote no file, left the directory absent and still exited 0; a relative missing path behaved the same (Linux container, one run each) ✅[^g12]. (Updated on 2026-12-04: this read "whether the binary creates a missing directory itself is ⚠️ unverified (the page does not say, and the lab did not try it)".) Corrected on 2026-12-04: this row said `GOCOVERDIR=<existing dir>` as if the page required it |
 | Report | `go tool covdata <mode> -i=<dir1,dir2,…> [-pkg=patterns] [-o=…]` ✅[^build-cover] |
 | Legacy profile | `covdata textfmt -o profile.txt`, then `go tool cover -func` or `-html` ✅[^build-cover] |
 | All non-standard dependencies | `go list -f '{{if not .Standard}}{{.ImportPath}}{{end}}' -deps . | paste -sd ","` into `-coverpkg` ✅[^build-cover] |
@@ -140,7 +142,8 @@ Invariants: one meta file per build hash; one counter file per completed run ✅
 | Belief or trap | What is true |
 |---|---|
 | "`os.Exit` skips coverage like it skips defers" | Counters were written on `os.Exit(1)` and `log.Fatal` ✅[^build-cover] ✅[^lab] |
-| "A crash still leaves partial data" | A panic or `SIGTERM` left only the meta file: the run's counters are lost ✅[^build-cover] ✅[^lab] |
+| "A crash still leaves partial data" | A panic or an uncaught `SIGTERM` left only the meta file: the run's counters are lost ✅[^build-cover] ✅[^lab] |
+| "A missing `GOCOVERDIR` makes the test fail" | The binary printed two `error: coverage … emit failed` lines on stderr, wrote nothing and kept its own exit status (0) ✅[^g12]: check that the directory holds files, not only the exit status |
 | "`-coverpkg=./internal/...` is enough" | Without the main package nothing was written ✅[^lab] |
 | "`WriteCountersDir` works in any `-cover` build" | It needed `-covermode=atomic` in go1.27.4 ✅[^lab] |
 | "Merging different modes fails at merge time" | `merge` succeeded; the clash appeared when the result was read ✅[^lab] |
@@ -149,6 +152,7 @@ Invariants: one meta file per build hash; one counter file per completed run ✅
 
 ## References
 - `research/go/integration-test-coverage-2026-12-04/` — lab of 2026-12-04 in `golang:1.27.4` (index digest `sha256:6c84d962396dfb090cedb41e7ec9e9f979888641bb159a317a2bcb11c4f99bd5`, linux/amd64, `--network none`): `main.go`, `greet/greet.go`, `run.sh`, raw output `out/run.txt`, doc and help text `godoc/coverage.txt`. [^lab]
+- `research/go/integration-test-coverage-2026-12-04/t200-rerun/` — lab re-run of 2026-12-04 for T-200, cases G1 and G2, in the same `golang:1.27.4` image (`sha256:6c84d962…`, linux/amd64, `--network none`), one run per case: `main.go` (the lab's program plus the modes `notify-return` and `notify-exit`), `run.sh`, `run-g12.sh`, `README.md`, raw output `out/main.txt`: missing `GOCOVERDIR` lines 46–69 (stderr lines 53–54), default `SIGTERM` lines 73–78, `NotifyContext` then return lines 79–100, then `os.Exit(3)` lines 101–122. [^g12]
 - [Coverage profiling support for integration tests](https://go.dev/doc/build-cover) — Go team, living. Rank 1. Backs: Summary, §1, §2, §3.1, §3.2, §5, §6. [^build-cover]
 - [Package runtime/coverage](https://pkg.go.dev/runtime/coverage) — Go team, go1.27.4 (also read as `go doc` output in the lab's `godoc/`). Rank 1. Backs: §2, §3.3. [^rtcov]
 - [Command go: compile packages and dependencies](https://pkg.go.dev/cmd/go#hdr-Compile_packages_and_dependencies) — Go team, go1.27.4 (also read as `go help build` in the lab's `godoc/`). Rank 1. Backs: §1, §3.4, §5, §6 (`-cover`, `-covermode` default and cost). [^cmd-go]

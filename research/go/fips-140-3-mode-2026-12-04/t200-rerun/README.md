@@ -76,7 +76,7 @@ Every handshake succeeded (TLS 1.3, `TLS_AES_128_GCM_SHA256`, `X25519MLKEM768`) 
 **Reading.**
 
 - On this Linux kernel the 32 MiB buffer is reserved but not resident at the start of `main`, in FIPS mode too: 0 of 8,193 pages in all nine runs of the three builds that have it.
-- In FIPS mode (`fips140=on`, or a non-`off` build with `GODEBUG` unset), the first 32-byte `crypto/rand.Read` made 8,189–8,191 of the 8,193 pages resident, and `VmRSS` rose by about 33 MB (for example 6,396 → 39,484 kB, v1.26.0 build, `GODEBUG` unset). The TLS handshake after it added about 1.5 MB, the same as in the other modes.
+- In FIPS mode (`fips140=on`, or a non-`off` build with `GODEBUG` unset), the first 32-byte `crypto/rand.Read` made 8,189–8,191 of the 8,193 pages resident, and `VmRSS` rose by about 32 MiB (for example 6,396 → 39,484 kB, v1.26.0 build, `GODEBUG` unset; `/proc` counts these "kB" in KiB). The TLS handshake after it added 1,420–1,584 kB. In the runs where the buffer stayed untouched, `VmRSS` grew by 1,584–2,292 kB from the start of `main` to after the handshake.
 - With the mode off, the pages stayed non-resident through the `rand.Read` and the handshake, in every build that has the symbol, and `VmRSS` stayed at or below 8,108 kB.
 - In go1.27.4 the buffer is not specific to `GOFIPS140=v1.26.0`: the `off` and `latest` builds (the module source of the Go tree itself) carry the same 32 MiB BSS symbol. Only the v1.0.0 snapshot has none, and its runs stayed at or below 8,012 kB in FIPS mode too.
 
