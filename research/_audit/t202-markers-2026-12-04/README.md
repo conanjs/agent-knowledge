@@ -146,7 +146,7 @@ The topic indexes' Status column changed to match (`dotnet/app-model`, `dotnet/d
 
 ## Review
 
-Three review agents (Claude, general-purpose, read-only) ran `review-knowledge-doc` on the changed files, one group each (.NET and EF Core; Node.js; Rust), with every changed file read in full. Validator: PASS (the 5 old warnings in other topics); `pnpm run verify-before-commit`: PASS (128 scenarios). URL check: `out-validate-docs-urls.txt`. Checks a, b, c, d, f, h, i: no finding (the change only appends markers and changes status, counts and one index date). Check g: nothing erased.
+Three review agents (Claude, general-purpose, read-only) ran `review-knowledge-doc` on the changed files, one group each (.NET and EF Core; Node.js; Rust), with every changed file read in full. Validator: PASS (the 5 old warnings in other topics); `pnpm run verify-before-commit`: PASS (128 scenarios). URL check: `out-validate-docs-urls.txt`, 6,844 URLs, exit 1 from two FAILs in docs this change does not touch: the known `bun.report` placeholder in `bun/fundamentals/configuration-and-environment.md` and an HTTP 402 from metacpan.org in `postgresql/testing-database-code-deep-dive.md`. The changed docs had no FAIL; 31 of their URLs got HTTP 429 (rate limited, not checked by this run). The change adds no URL. Checks a, b, c, d, f, h, i: no finding (the change only appends markers and changes status, counts and one index date). Check g: nothing erased.
 
 **Fixed after review:**
 - `applying-migrations.md:91`, `async-traits-and-async-closures.md:44`, `async-traits-and-closures-deep-dive.md:87`: M → S (rows above).
