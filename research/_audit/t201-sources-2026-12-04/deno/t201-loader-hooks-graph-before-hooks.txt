@@ -1,0 +1,629 @@
+T-201: Deno loader hooks and the module graph (deno/advanced/loader-hooks-deep-dive.md §3.4 item 3, §6 rows
+"Static import of a bare name not in deno.json" and "Hook serves a file outside the static graph";
+deno/advanced/loader-hooks.md Troubleshooting row `error: Import "greeting" not a dependency`).
+Sources: denoland/deno at tag v2.9.8 (commit fe7ed012d92c642fd8e5607ac5a45d517538b5c5) and denoland/deno_graph at tag
+0.111.1 (the version Deno v2.9.8 pins: Cargo.toml line 100, deno_graph = { version = "=0.111.1" ... }). MIT licence.
+Read on 2026-12-04 through raw.githubusercontent.com/<repo>/<tag>/<path>; line numbers are the file's at that tag.
+Lab cases explained: research/deno/loader-hooks-2026-12-04/output-2026-12-04.txt lines 6-18 (c1: static `import { hello }
+from "greeting"`, loader with a resolve hook only, error identical with and without `--import`).
+
+[A] Order in `deno run`: the --import (preload) files are evaluated first, then the main module is loaded.
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/tools/run/mod.rs#L207-L211  (lines 207-211)
+  207    let main_module = cli_options
+  208      .resolve_main_module_with_resolver(Some(&main_module_resolver))?;
+  209    let preload_modules =
+  210      cli_options.preload_modules_with_resolver(Some(&main_module_resolver))?;
+  211    let require_modules = cli_options.require_modules()?;
+
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/tools/run/mod.rs#L231-L246  (lines 231-246)
+  231    let mut worker = worker_factory
+  232      .create_main_worker_with_unconfigured_runtime(
+  233        mode,
+  234        main_module.clone(),
+  235        preload_modules,
+  236        require_modules,
+  237        unconfigured_runtime,
+  238      )
+  239      .await
+  240      .inspect_err(|e| deno_telemetry::report_event("boot_failure", e))?;
+  241    crate::boot_phase("after create_main_worker");
+  242  
+  243    let exit_code = worker
+  244      .run()
+  245      .await
+  246      .inspect_err(|e| deno_telemetry::report_event("uncaught_exception", e))?;
+
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/lib/worker.rs#L984-L1016  (lines 984-1016)
+  984    pub async fn execute_preload_modules(&mut self) -> Result<(), CoreError> {
+  985      for preload_module_url in self.preload_modules.iter() {
+  986        let id = self.worker.preload_side_module(preload_module_url).await?;
+  987        self.worker.evaluate_module(id).await?;
+  988        self.worker.run_event_loop(false).await?;
+  989      }
+  990      // Even though we load as ESM here, these files will be forced to be loaded as CJS
+  991      // because of checks in get_known_mode_with_is_script
+  992      for require_module_url in self.require_modules.iter() {
+  993        let id = self.worker.preload_side_module(require_module_url).await?;
+  994        self.worker.evaluate_module(id).await?;
+  995        self.worker.run_event_loop(false).await?;
+  996      }
+  997      Ok(())
+  998    }
+  999  
+ 1000    /// The "load phase": run any preload/require modules, then load and
+ 1001    /// first-evaluate the main module and fire the `load` event. This is
+ 1002    /// everything that happens before the steady-state event loop begins.
+ 1003    ///
+ 1004    /// It is factored out of [`Self::run`] so callers that need to treat
+ 1005    /// load-phase failures differently from steady-state failures (the desktop
+ 1006    /// runtime tags them as a `DesktopStartupError`) can wrap just this call
+ 1007    /// without hand-copying the rest of `run`.
+ 1008    pub async fn execute_load_phase(&mut self) -> Result<(), CoreError> {
+ 1009      // Run preload modules first if they were defined
+ 1010      self.execute_preload_modules().await?;
+ 1011  
+ 1012      self.execute_main_module().await?;
+ 1013      self.worker.dispatch_load_event()?;
+ 1014  
+ 1015      Ok(())
+ 1016    }
+
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/lib/worker.rs#L950-L952  (lines 950-952)
+  950    pub async fn execute_main_module(&mut self) -> Result<(), CoreError> {
+  951      let id = self.worker.preload_main_module(&self.main_module).await?;
+  952      self.worker.evaluate_module(id).await?;
+
+[B] registerHooks() sets load_active only when a load hook is given; a resolve hook is kept as a V8 callback.
+----- https://github.com/denoland/deno/blob/v2.9.8/ext/node/ops/module_hooks.rs#L255-L267  (lines 255-267)
+  255  /// Mark hooks as active. Called from JS when `registerHooks()` is invoked.
+  256  #[op2]
+  257  pub fn op_module_hooks_register(
+  258    state: &mut OpState,
+  259    #[scoped] resolve_callback: Option<v8::Global<v8::Function>>,
+  260    has_load: bool,
+  261  ) {
+  262    let registry = state.borrow::<LoaderHookRegistry>().clone();
+  263    let has_resolve = resolve_callback.is_some();
+  264    *registry.resolve_callback.borrow_mut() = resolve_callback;
+  265    registry.load_active.set(has_load);
+  266    registry.hooks_active.set(has_resolve || has_load);
+  267  }
+
+----- https://github.com/denoland/deno/blob/v2.9.8/ext/node/ops/module_hooks.rs#L115-L125  (lines 115-125)
+  115    pub fn resolve(
+  116      &self,
+  117      scope: &mut v8::PinScope,
+  118      specifier: &str,
+  119      referrer: &str,
+  120      import_attributes: &HashMap<String, String>,
+  121    ) -> Result<Option<String>, JsErrorBox> {
+  122      let callbacks = self.resolve_callback.borrow();
+  123      let Some(callback) = callbacks.as_ref() else {
+  124        return Ok(None);
+  125      };
+
+[C] Loading a module: with no load hook active, prepare_load builds the module graph with Deno's own resolver and validates its roots;
+    an error there fails the load. With a load hook active, the same preparation is best-effort and its errors are swallowed.
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/module_loader.rs#L1581-L1590  (lines 1581-1590)
+ 1581    fn prepare_load(
+ 1582      &self,
+ 1583      specifier: &ModuleSpecifier,
+ 1584      _maybe_referrer: Option<String>,
+ 1585      maybe_code: Option<String>,
+ 1586      options: ModuleLoadOptions,
+ 1587    ) -> Pin<Box<dyn Future<Output = Result<(), ModuleLoaderError>>>> {
+ 1588      // always call this first unconditionally because it will be
+ 1589      // decremented unconditionally in "finish_load"
+ 1590      self.0.shared.in_flight_loads_tracker.increase();
+
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/module_loader.rs#L1614-L1630  (lines 1614-1630)
+ 1614      // When ESM hooks are active, attempt graph preparation best-effort.
+ 1615      // A user hook may have resolved this specifier to a virtual URL the
+ 1616      // graph builder cannot fetch; in that case the load itself will be
+ 1617      // serviced entirely by hooks, so failure here is fine and must not
+ 1618      // abort the load.
+ 1619      if self.0.hook_registry.load_active.get() {
+ 1620        self.0.shared.has_js_execution_started_flag.raise();
+ 1621        let specifier = specifier.clone();
+ 1622        let inner = self.0.clone();
+ 1623        let is_dynamic_import = options.is_dynamic_import;
+ 1624        return Box::pin(async move {
+ 1625          inner
+ 1626            .prepare_hooked_specifier(&specifier, is_dynamic_import)
+ 1627            .await;
+ 1628          Ok(())
+ 1629        });
+ 1630      }
+
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/module_loader.rs#L1685-L1740  (lines 1685-1740)
+ 1685        let is_dynamic = options.is_dynamic_import || inner.is_worker; // consider workers as dynamic for permissions
+ 1686        let lib = inner.lib;
+ 1687        let mut update_permit = graph_container.acquire_update_permit().await;
+ 1688        // For a blob/object-URL worker root, inject the captured blob's content
+ 1689        // and media type so the graph builds from the synchronously-captured
+ 1690        // bytes even if the object URL has since been revoked. Otherwise fall
+ 1691        // back to any caller-provided source code.
+ 1692        let captured_blob =
+ 1693          inner
+ 1694            .maybe_main_module_blob
+ 1695            .as_ref()
+ 1696            .filter(|(blob_specifier, _)| {
+ 1697              maybe_code.is_none() && *blob_specifier == specifier
+ 1698            });
+ 1699        let (file_overrides, header_overrides) =
+ 1700          if let Some((blob_specifier, blob)) = captured_blob {
+ 1701            let bytes = blob.read_all().await;
+ 1702            (
+ 1703              HashMap::from([(blob_specifier.clone(), Arc::from(bytes))]),
+ 1704              HashMap::from([(
+ 1705                blob_specifier.clone(),
+ 1706                HashMap::from([(
+ 1707                  "content-type".to_string(),
+ 1708                  blob.media_type.clone(),
+ 1709                )]),
+ 1710              )]),
+ 1711            )
+ 1712          } else {
+ 1713            let file_overrides = maybe_code
+ 1714              .map(|code| {
+ 1715                HashMap::from([(specifier.clone(), Arc::from(code.into_bytes()))])
+ 1716              })
+ 1717              .unwrap_or_default();
+ 1718            (file_overrides, HashMap::new())
+ 1719          };
+ 1720        let specifiers = &[specifier];
+ 1721        {
+ 1722          let graph = update_permit.graph_mut();
+ 1723          module_load_preparer
+ 1724            .prepare_module_load(
+ 1725              graph,
+ 1726              specifiers,
+ 1727              PrepareModuleLoadOptions {
+ 1728                is_dynamic,
+ 1729                lib,
+ 1730                permissions: permissions.clone(),
+ 1731                file_permission_api_name: None,
+ 1732                ext_overwrite: None,
+ 1733                allow_unknown_media_types: false,
+ 1734                skip_graph_roots_validation: is_dynamic,
+ 1735                file_content_overrides: file_overrides,
+ 1736                file_header_overrides: header_overrides,
+ 1737              },
+ 1738            )
+ 1739            .await
+ 1740            .map_err(JsErrorBox::from_err)?;
+
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/module_loader.rs#L187-L261  (lines 187-261)
+  187    /// This method must be called for a module or a static importer of that
+  188    /// module before attempting to `load()` it from a `JsRuntime`. It will
+  189    /// populate the graph data in memory with the necessary source code, write
+  190    /// emits where necessary or report any module graph / type checking errors.
+  191    pub async fn prepare_module_load(
+  192      &self,
+  193      graph: &mut ModuleGraph,
+  194      roots: &[ModuleSpecifier],
+  195      options: PrepareModuleLoadOptions<'_>,
+  196    ) -> Result<(), PrepareModuleLoadError> {
+  197      log::debug!("Preparing module load.");
+  198      let PrepareModuleLoadOptions {
+  199        is_dynamic,
+  200        lib,
+  201        permissions,
+  202        file_permission_api_name,
+  203        ext_overwrite,
+  204        allow_unknown_media_types,
+  205        skip_graph_roots_validation,
+  206        file_content_overrides,
+  207        file_header_overrides,
+  208      } = options;
+  209      let _pb_clear_guard = self.progress_bar.deferred_keep_initialize_alive();
+  210  
+  211      let mut loader = self
+  212        .module_graph_builder
+  213        .create_graph_loader_with_permissions(
+  214          permissions,
+  215          file_permission_api_name,
+  216        );
+  217      if !file_content_overrides.is_empty() {
+  218        loader.set_file_content_overrides(file_content_overrides);
+  219      }
+  220      for (specifier, headers) in file_header_overrides {
+  221        loader.insert_file_header_override(specifier, headers);
+  222      }
+  223      if let Some(ext) = ext_overwrite {
+  224        let maybe_content_type = match ext.as_str() {
+  225          "ts" => Some("text/typescript"),
+  226          "tsx" => Some("text/tsx"),
+  227          "js" => Some("text/javascript"),
+  228          "jsx" => Some("text/jsx"),
+  229          _ => None,
+  230        };
+  231        if let Some(content_type) = maybe_content_type {
+  232          for root in roots {
+  233            loader.insert_file_header_override(
+  234              root.clone(),
+  235              std::collections::HashMap::from([(
+  236                "content-type".to_string(),
+  237                content_type.to_string(),
+  238              )]),
+  239            );
+  240          }
+  241        }
+  242      }
+  243      log::debug!("Building module graph.");
+  244      let has_type_checked = !graph.roots.is_empty();
+  245  
+  246      self
+  247        .module_graph_builder
+  248        .build_graph_roots_with_npm_resolution(
+  249          graph,
+  250          roots.to_vec(),
+  251          BuildGraphWithNpmOptions {
+  252            is_dynamic,
+  253            loader: Some(&loader),
+  254            npm_caching: self.options.default_npm_caching_strategy(),
+  255          },
+  256        )
+  257        .await?;
+  258  
+  259      if !skip_graph_roots_validation {
+  260        self.graph_roots_valid(graph, roots, allow_unknown_media_types, false)?;
+  261      }
+
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/module_loader.rs#L707-L750  (lines 707-750)
+  707  impl<TGraphContainer: ModuleGraphContainer>
+  708    CliModuleLoaderInner<TGraphContainer>
+  709  {
+  710    /// Best-effort prepare a specifier through the module graph when ESM
+  711    /// hooks are active. Used both for the initial load preparation and for
+  712    /// redirects introduced by a load hook calling `nextLoad(newUrl)`.
+  713    /// Failures are intentionally swallowed: a user hook may resolve to a
+  714    /// virtual URL the graph builder cannot fetch, in which case the load
+  715    /// is serviced entirely by hooks.
+  716    async fn prepare_hooked_specifier(
+  717      &self,
+  718      specifier: &ModuleSpecifier,
+  719      is_dynamic_import: bool,
+  720    ) {
+  721      let permissions = if is_dynamic_import {
+  722        &self.permissions
+  723      } else {
+  724        &self.parent_permissions
+  725      };
+  726      let is_dynamic = is_dynamic_import || self.is_worker;
+  727      let mut update_permit = self.graph_container.acquire_update_permit().await;
+  728      let graph = update_permit.graph_mut();
+  729      let _ = self
+  730        .shared
+  731        .module_load_preparer
+  732        .prepare_module_load(
+  733          graph,
+  734          std::slice::from_ref(specifier),
+  735          PrepareModuleLoadOptions {
+  736            is_dynamic,
+  737            lib: self.lib,
+  738            permissions: permissions.clone(),
+  739            file_permission_api_name: None,
+  740            ext_overwrite: None,
+  741            allow_unknown_media_types: false,
+  742            skip_graph_roots_validation: true,
+  743            file_content_overrides: HashMap::new(),
+  744            file_header_overrides: HashMap::new(),
+  745          },
+  746        )
+  747        .await;
+  748      graph.prune_types();
+  749      update_permit.commit();
+  750    }
+
+[D] The JS resolve hook is consulted in the V8 resolve callback (resolve_with_scope), not by the graph builder above.
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/module_loader.rs#L1308-L1364  (lines 1308-1364)
+ 1308    fn resolve_with_scope(
+ 1309      &self,
+ 1310      scope: &mut deno_core::v8::PinScope,
+ 1311      specifier: &str,
+ 1312      referrer: &str,
+ 1313      kind: deno_core::ResolutionKind,
+ 1314      import_attributes: &std::collections::HashMap<String, String>,
+ 1315    ) -> deno_core::ModuleResolveResponse {
+ 1316      // CJS modules generated by Deno import `node:module` internally. Node does
+ 1317      // not expose that implementation detail to resolve hooks, so only bypass
+ 1318      // hooks for CJS referrers. User ESM imports of `node:module` still go
+ 1319      // through hooks.
+ 1320      if specifier == "node:module"
+ 1321        && let Ok(referrer) = ModuleSpecifier::parse(referrer)
+ 1322        && self.0.shared.cjs_tracker.get_referrer_kind(&referrer)
+ 1323          == ResolutionMode::Require
+ 1324      {
+ 1325        return self
+ 1326          .0
+ 1327          .inner_resolve(specifier, referrer.as_str(), kind, false);
+ 1328      }
+ 1329      if specifier == "node:module"
+ 1330        && let Ok(referrer) = ModuleSpecifier::parse(referrer)
+ 1331      {
+ 1332        let media_type = MediaType::from_specifier(&referrer);
+ 1333        if self
+ 1334          .0
+ 1335          .shared
+ 1336          .cjs_tracker
+ 1337          .is_maybe_cjs(&referrer, media_type)
+ 1338          .unwrap_or(false)
+ 1339        {
+ 1340          return self
+ 1341            .0
+ 1342            .inner_resolve(specifier, referrer.as_str(), kind, false);
+ 1343        }
+ 1344      }
+ 1345      let resolved = if let Some(url) = self.0.hook_registry.resolve(
+ 1346        scope,
+ 1347        specifier,
+ 1348        referrer,
+ 1349        import_attributes,
+ 1350      )? {
+ 1351        ModuleSpecifier::parse(&url).map_err(JsErrorBox::from_err)
+ 1352      } else {
+ 1353        self.0.inner_resolve(specifier, referrer, kind, false)
+ 1354      };
+ 1355      // Stash the full import attributes against the resolved URL so the load
+ 1356      // hook (which V8 only hands the `type` attribute) can recover them.
+ 1357      if let Ok(resolved) = &resolved {
+ 1358        self
+ 1359          .0
+ 1360          .hook_registry
+ 1361          .record_resolved_attributes(resolved.as_str(), import_attributes);
+ 1362      }
+ 1363      resolved
+ 1364    }
+
+[E] The c1 hint text belongs to Deno's module-graph error formatting (graph_roots_valid -> graph_valid -> enhance_graph_error).
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/graph_util.rs#L1223-L1259  (lines 1223-1259)
+ 1223    pub fn graph_roots_valid(
+ 1224      &self,
+ 1225      graph: &ModuleGraph,
+ 1226      roots: &[ModuleSpecifier],
+ 1227      allow_unknown_media_types: bool,
+ 1228      allow_unknown_jsr_exports: bool,
+ 1229    ) -> Result<(), JsErrorBox> {
+ 1230      let will_type_check = self.cli_options.type_check_mode().is_true();
+ 1231      let collect_bare_importable_pkg_names = || {
+ 1232        self
+ 1233          .cli_options
+ 1234          .workspace()
+ 1235          .resolver_jsr_pkgs()
+ 1236          .map(|pkg| pkg.name)
+ 1237          .collect::<Vec<_>>()
+ 1238      };
+ 1239      graph_valid(
+ 1240        graph,
+ 1241        &self.sys,
+ 1242        roots,
+ 1243        GraphValidOptions {
+ 1244          kind: if will_type_check {
+ 1245            GraphKind::All
+ 1246          } else {
+ 1247            GraphKind::CodeOnly
+ 1248          },
+ 1249          will_type_check,
+ 1250          check_js: CheckJsOption::Custom(
+ 1251            self.compiler_options_resolver.as_ref(),
+ 1252          ),
+ 1253          exit_integrity_errors: true,
+ 1254          allow_unknown_media_types,
+ 1255          allow_unknown_jsr_exports,
+ 1256          collect_bare_importable_pkg_names: &collect_bare_importable_pkg_names,
+ 1257        },
+ 1258      )
+ 1259    }
+
+----- https://github.com/denoland/deno/blob/v2.9.8/libs/resolver/graph.rs#L699-L714  (lines 699-714)
+  699  pub fn enhance_graph_error(
+  700    sys: &(impl sys_traits::FsMetadata + Clone),
+  701    error: ModuleGraphError,
+  702    mode: EnhanceGraphErrorMode,
+  703    // Names of packages importable by bare specifier (workspace members and
+  704    // packages linked via the "links" field). Used to produce a better hint
+  705    // when a bare import almost matches one of them.
+  706    bare_importable_pkg_names: &[String],
+  707  ) -> EnhancedGraphError {
+  708    let mut message = match &error {
+  709      ModuleGraphError::ResolutionError(resolution_error) => {
+  710        enhanced_resolution_error_message(
+  711          resolution_error,
+  712          bare_importable_pkg_names,
+  713        )
+  714      }
+
+----- https://github.com/denoland/deno/blob/v2.9.8/libs/resolver/graph.rs#L769-L820  (lines 769-820)
+  769  pub fn enhanced_resolution_error_message(
+  770    error: &ResolutionError,
+  771    bare_importable_pkg_names: &[String],
+  772  ) -> String {
+  773    let mut message = format_deno_graph_error(error);
+  774  
+  775    let maybe_hint = if let Some(specifier) =
+  776      get_resolution_error_bare_node_specifier(error)
+  777    {
+  778      Some(format!(
+  779        "If you want to use a built-in Node module, add a \"node:\" prefix (ex. \"node:{specifier}\")."
+  780      ))
+  781    } else {
+  782      get_import_prefix_missing_error(error).map(|specifier| {
+  783        // If the specifier looks like a workspace member or linked package whose
+  784        // declared name is scoped (e.g. importing "foo" when "@scope/foo" is
+  785        // linked), point at the real name instead of suggesting `deno add`.
+  786        if let Some(name) =
+  787          maybe_matching_bare_pkg_name(specifier, bare_importable_pkg_names)
+  788        {
+  789          format!(
+  790            "\"{name}\" is available in this workspace (via a workspace member or the \"links\" field). Import it by its full name.",
+  791          )
+  792        } else if specifier.starts_with("@std/") {
+  793          format!(
+  794            "If you want to use the JSR package, try running `deno add jsr:{}`",
+  795            specifier
+  796          )
+  797        } else if specifier.starts_with('@') {
+  798          format!(
+  799            "If you want to use a JSR or npm package, try running `deno add jsr:{0}` or `deno add npm:{0}`",
+  800            specifier
+  801          )
+  802        } else {
+  803          format!(
+  804            "If you want to use the npm package, try running `deno add npm:{0}`",
+  805            specifier
+  806          )
+  807        }
+  808      })
+  809    };
+  810  
+  811    if let Some(hint) = maybe_hint {
+  812      message.push_str(&format!(
+  813        "\n  {} {}",
+  814        deno_terminal::colors::cyan("hint:"),
+  815        hint
+  816      ));
+  817    }
+  818  
+  819    message
+  820  }
+
+[F] Read permission for a hook-resolved file (deep dive §6 row 'Hook serves a file outside the static graph').
+    A dynamic import whose target is not yet in the graph is prepared as a new graph root with is_dynamic = true;
+    deno_graph marks such roots was_dynamic_root; the file loader turns that into CheckSpecifierKind::Dynamic, and
+    check_specifier skips the read check only for Static (or when read is allowed for all).
+----- https://github.com/denoland/deno/blob/v2.9.8/cli/module_loader.rs#L1642-L1683  (lines 1642-1683)
+ 1642      let specifier = specifier.clone();
+ 1643      let inner = self.0.clone();
+ 1644      let is_synchronous = options.is_synchronous;
+ 1645  
+ 1646      let future = async move {
+ 1647        let graph_container = &inner.graph_container;
+ 1648        let module_load_preparer = &inner.shared.module_load_preparer;
+ 1649        let permissions = if options.is_dynamic_import {
+ 1650          &inner.permissions
+ 1651        } else {
+ 1652          &inner.parent_permissions
+ 1653        };
+ 1654  
+ 1655        if options.is_dynamic_import {
+ 1656          // This doesn't acquire a graph update permit because that will
+ 1657          // clone the graph which is a bit slow.
+ 1658          let mut graph = graph_container.graph();
+ 1659          // When the specifier is already in the graph then it means it
+ 1660          // was previously loaded, so we can skip that and only check if
+ 1661          // this part of the graph is valid.
+ 1662          if !graph.roots.is_empty() && graph.get(&specifier).is_some() {
+ 1663            let did_reload = inner
+ 1664              .maybe_reload_dynamic(&graph, &specifier, permissions)
+ 1665              .await
+ 1666              .map_err(JsErrorBox::from_err)?;
+ 1667            if did_reload {
+ 1668              graph = inner.graph_container.graph();
+ 1669            }
+ 1670  
+ 1671            log::debug!("Skipping prepare module load.");
+ 1672            // roots are already validated so we can skip those
+ 1673            if did_reload || !graph.roots.contains(&specifier) {
+ 1674              module_load_preparer.graph_roots_valid(
+ 1675                &graph,
+ 1676                &[specifier],
+ 1677                false,
+ 1678                false,
+ 1679              )?;
+ 1680            }
+ 1681            return Ok(());
+ 1682          }
+ 1683        }
+
+----- https://github.com/denoland/deno_graph/blob/0.111.1/src/graph.rs#L4669-L4672  (lines 4669-4672)
+ 4669        in_dynamic_branch: options.is_dynamic,
+ 4670        skip_dynamic_deps: options.skip_dynamic_deps,
+ 4671        was_dynamic_root: options.is_dynamic,
+ 4672        unstable_bytes_imports: options.unstable_bytes_imports,
+
+----- https://github.com/denoland/deno_graph/blob/0.111.1/src/source/mod.rs#L296-L303  (lines 296-303)
+  296  pub struct LoadOptions {
+  297    /// If the specifier being loaded is part of a dynamic branch.
+  298    pub in_dynamic_branch: bool,
+  299    /// If the root specifier building the graph was in a dynamic branch.
+  300    ///
+  301    /// This can be useful for telling if a dynamic load is statically analyzable
+  302    /// where `is_dynamic_branch` is `true`` and `was_dynamic_root` is `false`.
+  303    pub was_dynamic_root: bool,
+
+----- https://github.com/denoland/deno/blob/v2.9.8/libs/resolver/file_fetcher.rs#L564-L600  (lines 564-600)
+  564      let file_fetcher = self.file_fetcher.clone();
+  565      let permissions = self.permissions.clone();
+  566      let file_permission_api_name = self.file_permission_api_name;
+  567      let is_statically_analyzable = !options.was_dynamic_root;
+  568  
+  569      async move {
+  570        let maybe_cache_setting = match options.cache_setting {
+  571          LoaderCacheSetting::Use => None,
+  572          LoaderCacheSetting::Reload => {
+  573            if matches!(file_fetcher.cache_setting(), CacheSetting::Only) {
+  574              return Err(load_error(JsErrorBox::generic(
+  575                "Could not resolve version constraint using only cached data. Try running again without --cached-only"
+  576              )));
+  577            } else {
+  578              Some(CacheSetting::ReloadAll)
+  579            }
+  580          }
+  581          LoaderCacheSetting::Only => Some(CacheSetting::Only),
+  582        };
+  583        let result = strategy
+  584          .handle_fetch_or_cache_no_follow(
+  585            &specifier,
+  586            match (&permissions, file_permission_api_name) {
+  587              (Some(permissions), file_permission_api_name) => {
+  588                let kind = if is_statically_analyzable {
+  589                  CheckSpecifierKind::Static
+  590                } else {
+  591                  CheckSpecifierKind::Dynamic
+  592                };
+  593                match file_permission_api_name {
+  594                  Some(api_name) => {
+  595                    FetchPermissionsOptionRef::RestrictedWithFileApiName(
+  596                      permissions,
+  597                      kind,
+  598                      api_name,
+  599                    )
+  600                  }
+
+----- https://github.com/denoland/deno/blob/v2.9.8/runtime/permissions/lib.rs#L4264-L4297  (lines 4264-4297)
+ 4264    pub fn check_specifier(
+ 4265      &self,
+ 4266      specifier: &Url,
+ 4267      kind: CheckSpecifierKind,
+ 4268    ) -> Result<(), PermissionCheckError> {
+ 4269      let mut inner = self.inner.lock();
+ 4270      match specifier.scheme() {
+ 4271        "file" => {
+ 4272          if inner.read.is_allow_all() {
+ 4273            if kind != CheckSpecifierKind::Static {
+ 4274              write_audit(ReadQueryDescriptor::flag_name(), specifier);
+ 4275            }
+ 4276  
+ 4277            return Ok(());
+ 4278          }
+ 4279          if kind == CheckSpecifierKind::Static {
+ 4280            return Ok(());
+ 4281          }
+ 4282  
+ 4283          match url_to_file_path(specifier) {
+ 4284            Ok(path) => inner
+ 4285              .read
+ 4286              .check(
+ 4287                // a file: specifier will always go to absolute
+ 4288                &PathQueryDescriptor::new_known_absolute(Cow::Owned(path))
+ 4289                  .into_read(),
+ 4290                Some("import()"),
+ 4291              )
+ 4292              .map_err(ignored_to_not_found),
+ 4293            Err(_) => {
+ 4294              Err(PermissionCheckError::InvalidFilePath(specifier.clone()))
+ 4295            }
+ 4296          }
+ 4297        }
+

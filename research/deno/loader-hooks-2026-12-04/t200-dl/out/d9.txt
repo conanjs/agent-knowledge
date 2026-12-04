@@ -1,0 +1,24 @@
+## D9 step 2, --network none: the c4b case of ../run.sh, on the populated DENO_DIR
+GEN_SRC=import _ from "lodash-es"; export default _;
+$ deno run --allow-env --import ./loader.mjs main.mjs
+loaded: [ "default" ]
+[exit 0]
+
+GEN_SRC=import { chunk } from "lodash-es"; console.log(JSON.stringify(chunk([1, 2, 3, 4], 2))); export const ok = true;
+$ deno run --allow-env --import ./loader.mjs main.mjs
+[[1,2],[3,4]]
+loaded: [ "ok" ]
+[exit 0]
+
+[docker run exit 0]
+
+## D9 control, --network none: the same first command with an empty DENO_DIR (no volume), deno.lock kept
+$ ls -A $DENO_DIR
+
+error: Uncaught (in promise) TypeError: [ERR_MODULE_NOT_FOUND] Cannot find module 'file:///deno-dir/npm/registry.npmjs.org/lodash-es/4.18.1/index.js' imported from 'virtual:uses-npm'
+const m = await import("virtual:uses-npm");
+          ^
+    at async file:///w/d9run/main.mjs:1:11
+[exit 1]
+[docker run exit 0]
+

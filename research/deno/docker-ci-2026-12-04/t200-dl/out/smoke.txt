@@ -1,0 +1,31 @@
+## docker
+server 29.9.2
+github.com/docker/buildx v0.38.1 0dbe87f36ed472fe36b6796c3f70b4210a731fc5
+
+$ docker image inspect denoland/deno:alpine-2.9.8 --format {{.Id}} {{json .RepoDigests}} {{.Os}}/{{.Architecture}} size={{.Size}}{{println}}Config={{json .Config}}
+sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01 ["denoland/deno@sha256:75749604f68aea01d39bead15fd1c86343639e44eb8c58ab051da8a924799d01"] linux/amd64 size=160750655
+Config={"ArgsEscaped":true,"Cmd":["eval","console.log('Welcome to Deno!')"],"Entrypoint":["/tini","--","docker-entrypoint.sh"],"Env":["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","DENO_USE_CGROUPS=1","DENO_DIR=/deno-dir/","DENO_INSTALL_ROOT=/usr/local","DENO_VERSION=2.9.8"],"Labels":{"org.opencontainers.image.description":"Deno Docker image (Alpine)","org.opencontainers.image.licenses":"MIT","org.opencontainers.image.source":"https://github.com/denoland/deno_docker","org.opencontainers.image.title":"Deno","org.opencontainers.image.url":"https://github.com/denoland/deno_docker","org.opencontainers.image.version":"2.9.8"},"WorkingDir":"/"}
+[exit 0]
+
+$ docker image inspect denoland/deno:debian-2.9.8 --format {{.Id}} {{json .RepoDigests}} {{.Os}}/{{.Architecture}} size={{.Size}}{{println}}Config={{json .Config}}
+sha256:a0d88a7fcbd44f062cba2748e19df67d30290ad12aa203c7c1e0b12462c483f0 ["denoland/deno@sha256:a0d88a7fcbd44f062cba2748e19df67d30290ad12aa203c7c1e0b12462c483f0"] linux/amd64 size=256811894
+Config={"ArgsEscaped":true,"Cmd":["eval","console.log('Welcome to Deno!')"],"Entrypoint":["/tini","--","docker-entrypoint.sh"],"Env":["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","DENO_USE_CGROUPS=1","DENO_DIR=/deno-dir/","DENO_INSTALL_ROOT=/usr/local","DENO_VERSION=2.9.8"],"Labels":{"org.opencontainers.image.description":"Deno Docker image (Debian)","org.opencontainers.image.licenses":"MIT","org.opencontainers.image.source":"https://github.com/denoland/deno_docker","org.opencontainers.image.title":"Deno","org.opencontainers.image.url":"https://github.com/denoland/deno_docker","org.opencontainers.image.version":"2.9.8"}}
+[exit 0]
+
+$ docker image inspect denoland/deno:distroless-2.9.8 --format {{.Id}} {{json .RepoDigests}} {{.Os}}/{{.Architecture}} size={{.Size}}{{println}}Config={{json .Config}}
+sha256:88882a0c54683c0953cdc26684e02111aa93c1f66e8c489900281ae4a3f5c8ad ["denoland/deno@sha256:88882a0c54683c0953cdc26684e02111aa93c1f66e8c489900281ae4a3f5c8ad"] linux/amd64 size=182124656
+Config={"ArgsEscaped":true,"Cmd":["eval","console.log('Welcome to Deno!')"],"Entrypoint":["/tini","--","/bin/deno"],"Env":["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt","DENO_USE_CGROUPS=1","DENO_DIR=/deno-dir/","DENO_INSTALL_ROOT=/usr/local","DENO_VERSION=2.9.8"],"Labels":{"org.opencontainers.image.description":"Deno Docker image (Distroless)","org.opencontainers.image.licenses":"MIT","org.opencontainers.image.source":"https://github.com/denoland/deno_docker","org.opencontainers.image.title":"Deno","org.opencontainers.image.url":"https://github.com/denoland/deno_docker","org.opencontainers.image.version":"2.9.8"},"User":"0","WorkingDir":"/"}
+[exit 0]
+
+$ docker run --rm --name t200-deno-smoke1 --network none denoland/deno:debian-2.9.8 --version
+deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+v8 15.0.245.2-rusty
+typescript 6.0.3
+[exit 0]
+
+$ docker run --rm --name t200-deno-smoke2 --network none denoland/deno:distroless-2.9.8 --version
+deno 2.9.8 (stable, release, x86_64-unknown-linux-gnu)
+v8 15.0.245.2-rusty
+typescript 6.0.3
+[exit 0]
+
