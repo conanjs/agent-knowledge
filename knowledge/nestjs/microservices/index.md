@@ -12,7 +12,7 @@ Service-to-service messaging in NestJS 12: transporters and patterns, the `Clien
 ## Docs
 | Doc | Type | Summary | Status |
 |---|---|---|---|
-| [microservices-deep-dive.md](microservices-deep-dive.md) | deep-dive | From `send()` to the handler and back across TCP, gRPC and NATS, with the v12 changes; two claims of our own analysis are marked ⚠️ | draft |
+| [microservices-deep-dive.md](microservices-deep-dive.md) | deep-dive | From `send()` to the handler and back across TCP, gRPC and NATS, with the v12 changes; one claim of our own analysis is marked ⚠️ (the other was settled from the Kafka, RabbitMQ and Redis docs on 2026-12-04) | draft |
 | [transports-clients-and-pipeline.md](transports-clients-and-pipeline.md) | concept | Transporters, patterns, cold `send()` and hot `emit()`, timeouts, metadata, pre-request hooks, `RpcException`, hybrid apps and `inheritAppConfig` | verified |
 | [grpc-and-brokers.md](grpc-and-brokers.md) | concept | gRPC status codes with v12 `GrpcExceptionFilter`, `keepCase`, NATS v3 fan-out, queue groups and no-responders, Kafka `RegExp` patterns | verified |
 
