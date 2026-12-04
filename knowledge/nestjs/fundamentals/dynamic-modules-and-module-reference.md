@@ -67,13 +67,13 @@ One `IdGeneratorModule` built with `ConfigurableModuleBuilder` and `setExtras({ 
 | Async options factory fails | The app does not start ✅[^lab] | Dependents wait for the promise ✅[^docs-async] |
 | `ModuleRef.get()` across modules | Fails by default, works with `strict: false` ✅[^lab] | Default lookup is the current module ✅[^docs-moduleref] |
 | Hooks or routes in a lazy module | Not run, and routes answer `404` ✅[^lab] | Documented limits of lazy loading ✅[^docs-lazy] |
-| Request-scoped provider seen through `DiscoveryService` | Listed, with `isDependencyTreeStatic() = false` ✅[^lab] | Its instances exist per request; check the flag before using `instance` ✅[^lab] |
+| Request-scoped provider seen through `DiscoveryService` | Listed, with `isDependencyTreeStatic() = false` ✅[^lab] | A new instance is created for each request ✅[^docs-scopes]; so check the flag before calling methods on `instance` (our advice, not tested; the deep dive's §6 keeps the reasoning as an open analysis). Corrected on 2026-12-04: this cell said "Its instances exist per request; check the flag before using `instance`" with the lab as its source, but the lab only printed the flag; the per-request instances are documented on the Injection scopes page |
 
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
 | Hand-written `register()` | Full control ✅[^docs-dynamic] | Async variants are complex to write ✅[^docs-dynamic] |
-| `ConfigurableModuleBuilder` | `register` and `registerAsync`, generated token, extras ✅[^docs-dynamic] | Options shape fixed by the builder's generic type |
+| `ConfigurableModuleBuilder` | `register` and `registerAsync`, generated token, extras ✅[^docs-dynamic] | Options shape fixed by the builder's generic type (`new ConfigurableModuleBuilder<IdGeneratorModuleOptions>()`) ✅[^docs-dynamic] |
 | Lazy modules | Load rarely used code on demand, cached after the first load ✅[^docs-lazy] | No hooks, controllers, middleware or global enhancers ✅[^docs-lazy] |
 
 ## Takeaways
@@ -83,15 +83,16 @@ One `IdGeneratorModule` built with `ConfigurableModuleBuilder` and `setExtras({ 
 - Keep lazy modules to plain services; do not put controllers or hook-dependent code in them. [rule-candidate]
 
 ## Verification status
-- Verified: 32 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 33 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [`research/nestjs/fundamentals-pipeline-2026-12-04/`](../../../research/nestjs/fundamentals-pipeline-2026-12-04/README.md) — the lab of 2026-12-04: NestJS 12.6.3 on Node.js 24.22.1 in `node:24.22.1-bookworm-slim`; probes `src/dynamic-modules.ts`, `src/module-ref-lazy.ts`, `src/discovery.ts`, raw outputs `out/dynamic-modules.txt`, `out/module-ref-lazy.txt`, `out/discovery.txt`. [^lab]
 - [Dynamic modules](https://docs.nestjs.com/fundamentals/dynamic-modules) — NestJS, living. Rank 1. Backs: `DynamicModule`, options as a provider, naming guidelines, `ConfigurableModuleBuilder`, `setClassMethodName`, `setExtras`, `useFactory`/`useClass`/`useExisting`. [^docs-dynamic]
 - [Asynchronous providers](https://docs.nestjs.com/fundamentals/async-providers) — NestJS, living. Rank 1. Backs: an async `useFactory` delays its dependents. [^docs-async]
 - [Module reference](https://docs.nestjs.com/fundamentals/module-ref) — NestJS, living. Rank 1. Backs: `get()`, `strict: false`, `resolve()` and context ids, `create()`. [^docs-moduleref]
-- [Lazy-loading modules](https://docs.nestjs.com/fundamentals/lazy-loading-modules) — NestJS, living. Rank 1. Backs: `LazyModuleLoader`, caching, no hooks, no global modules or enhancers, no controllers or middleware. [^docs-lazy]
+- [Lazy loading modules](https://docs.nestjs.com/fundamentals/lazy-loading-modules) — NestJS, living. Rank 1. Backs: `LazyModuleLoader`, caching, no hooks, no global modules or enhancers, no controllers or middleware. [^docs-lazy]
 - [Discovery service](https://docs.nestjs.com/fundamentals/discovery-service) — NestJS, living. Rank 1. Backs: `DiscoveryModule`, `getProviders`, `getControllers`, `include`, `createDecorator`, `getMetadataByDecorator`. [^docs-discovery]
+- [Injection scopes](https://docs.nestjs.com/fundamentals/injection-scopes) — NestJS, living. Rank 1. Backs: Edge cases, a request-scoped provider gets a new instance per request. [^docs-scopes]
 - `nestjs/fundamentals/fundamentals-and-pipeline-deep-dive.md` — the deep dive this doc was synthesized from.
 
 ## Related
