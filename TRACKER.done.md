@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-202 Mark the '(analysis, ours)' lines without a warning marker in the PR #61 docs
+- status: done
+- next: 78 lines in the 168 PR #61 files say '(analysis, ours)' with no warning marker (T-200 plan section 7 flag 2); some are runnable behaviour claims (require-esm-and-cjs-interop.md:64, node-diagnostics-channel-and-reports-deep-dive.md:133, ado-net-deep-dive.md:64): add the marker or settle them, consistently
+- from: 2026-12-04
+- closed: 2026-12-04 · Done 2026-12-04: 68 lines classified (record research/_audit/t202-markers-2026-12-04/); 28 warning markers and 16 check marks added; the exit 137 claim settled by docker inspect OOMKilled=true for m02 and m03 (node-diagnostics t200-rerun/); consistency fixes in localization, ado-net, const, cargo-config, applying-migrations (2 corrected). Runnable claims moved to T-203, leftovers to T-205
+
 ### T-200 PR #61 review: lab re-runs to settle the claims the review left unverified
 - status: done
 - next: Done 2026-12-04: the 11 local labs (L1-L10, L12) settled T-200 items 1-7, 11, 12 and most of 10, plus about 40 more claims; results and corrections in research/_audit/t200-plan-2026-12-04/README.md 'Results'. Left: #8 and #9 need the L5-dl downloads (Deno debian/distroless 2.9.8 and alpine 2.8.1/2.8.3 images, about 221 MiB compressed, plus denort): ask V; #10's 'why exit 0' needs a read of the Deno 2.9.8 source. Optional with V's OK: L8-dl (OpenAPI packages, about 6.2 MB), L11 (22 MB of Go modules)
