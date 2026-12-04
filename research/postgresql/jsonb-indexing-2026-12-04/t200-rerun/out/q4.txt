@@ -1,0 +1,29 @@
+                                                      version                                                       
+--------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+DROP TABLE
+psql:/lab/q4.sql:3: NOTICE:  table "q4" does not exist, skipping
+CREATE TABLE
+INSERT 0 2
+Null display is "<NULL>".
+=== Q4.1 per row: the strict and lax @? results and their negations
+ id |   doc    | strict_b | not_strict_b | strict_b_is_not_true | lax_b | not_lax_b 
+----+----------+----------+--------------+----------------------+-------+-----------
+  1 | {"a": 1} | <NULL>   | <NULL>       | t                    | f     | t
+  2 | {"b": 1} | t        | f            | f                    | t     | f
+(2 rows)
+
+=== Q4.2 counts of rows "without b"
+ where_not_strict | where_strict_is_not_true | where_not_lax 
+------------------+--------------------------+---------------
+                0 |                        1 |             1
+(1 row)
+
+=== Q4.3 the same with @@ and a wrong-type comparison ({"a":"x"} @@ $.a > 1 is suppressed to NULL)
+ at_at  | not_at_at | at_at_is_not_true 
+--------+-----------+-------------------
+ <NULL> | <NULL>    | t
+(1 row)
+

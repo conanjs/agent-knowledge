@@ -29,7 +29,7 @@ ranked-sources: true
    SELECT rolname FROM pg_authid WHERE rolpassword LIKE 'md5%';
    ```
    Stored passwords live in `pg_authid` ✅[^pw]; an MD5 verifier begins with `md5` and a SCRAM one with `SCRAM-SHA-256` ✅[^lab].
-2. **Store new passwords as SCRAM.** Keep `password_encryption = 'scram-sha-256'` (the default in the lab ✅[^lab]); it applies when a password is set ✅[^pw].
+2. **Store new passwords as SCRAM.** Keep `password_encryption = 'scram-sha-256'` (the default in the lab ✅[^lab]); it applies when a password is set ✅[^pw]. Changing it, per session or server-wide with a reload, left an already stored verifier unchanged ✅[^rerun], so existing MD5 passwords need step 3.
    ```sql
    SHOW password_encryption;            -- scram-sha-256
    ```
@@ -109,10 +109,11 @@ ranked-sources: true
 - Reset MD5 passwords before removing the last `md5` line.
 
 ## Verification status
-- Verified: 62 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 63 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/postgresql/client-auth-tls-2026-12-04/` ([README](../../research/postgresql/client-auth-tls-2026-12-04/README.md)) — lab of 2026-12-04: `postgres:18` (18.7), OpenSSL 3.5.9, throwaway certificates inside the container; outputs `out-hba.txt`, `out-md5.txt`, `out-ssl.txt`, `out-clientcert.txt`, `out-reload.txt`, `out-server-log.txt`. [^lab]
+- `research/postgresql/client-auth-tls-2026-12-04/t200-rerun/` ([README](../../research/postgresql/client-auth-tls-2026-12-04/t200-rerun/README.md)) — lab re-run of 2026-12-04 for T-200, case Q3, same image: `out/q3.txt` (the SCRAM verifier unchanged after a session `SET password_encryption = 'md5'` and after `ALTER SYSTEM` with a reload, lines 9, 17; MD5 only after `ALTER ROLE … PASSWORD`, line 23). [^rerun]
 - `postgresql/client-authentication-deep-dive.md` — the deep dive this doc was synthesized from (not a source of facts).
 - [PostgreSQL 18: 20.1 The pg_hba.conf File](https://www.postgresql.org/docs/18/auth-pg-hba-conf.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, Steps 5–6, 8, Verify, Troubleshooting, Rollback. [^hba]
 - [PostgreSQL 18: 20.5 Password Authentication](https://www.postgresql.org/docs/18/auth-password.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, Goal & prerequisites, Steps 1–3, Troubleshooting, Rollback. [^pw]
