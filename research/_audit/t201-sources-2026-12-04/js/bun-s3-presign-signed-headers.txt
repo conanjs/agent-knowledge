@@ -1,0 +1,71 @@
+Claim: bun/system-apis/s3-and-redis-deep-dive.md §4.3 (plan line :149): with X-Amz-SignedHeaders=host the uploader picks the content type; signing more than host would pin it.
+
+Part 1. Bun source. oven-sh/bun at tag bun-v1.4.5 (commit a7733435cf40429e3b35c36072769df2052b80f1), MIT licence.
+Read: 2026-12-04, raw file from raw.githubusercontent.com/oven-sh/bun/a7733435cf40429e3b35c36072769df2052b80f1/src/s3_signing/credentials.rs.
+
+== https://github.com/oven-sh/bun/blob/bun-v1.4.5/src/s3_signing/credentials.rs#L464-L469 (a presigned URL, sign_query, signs the host header only)
+  464          let mut signed_headers_buf = [0u8; 256];
+  465          let signed_headers: &[u8] = if sign_query {
+  466              b"host"
+  467          } else {
+  468              SignedHeaders::get(header_key, &mut signed_headers_buf)
+  469          };
+
+== https://github.com/oven-sh/bun/blob/bun-v1.4.5/src/s3_signing/credentials.rs#L607 and #L632-L640 (X-Amz-SignedHeaders=host; the canonical request holds one header, host)
+  607                      query_parts.push(alloc_print!("X-Amz-SignedHeaders=host"));
+
+  632  
+  633                      break 'brk_canonical buf_print(
+  634                          &mut tmp_buffer,
+  635                          format_args!(
+  636                              "{}\n{}\n{}\nhost:{}\n\nhost\n{}",
+  637                              method_name,
+  638                              BStr::new(normalized_path),
+  639                              BStr::new(&query_string),
+  640                              BStr::new(&host),
+
+== https://github.com/oven-sh/bun/blob/bun-v1.4.5/src/s3_signing/credentials.rs#L614-L616 (a content type given to the signer of a presigned URL becomes the response-content-type query parameter, not a signed header)
+  614                      if let Some(ct) = encoded_content_type {
+  615                          query_parts.push(alloc_print!("response-content-type={}", BStr::new(ct)));
+  616                      }
+
+
+Part 2. AWS docs (copyrighted; short excerpts only).
+Page: https://docs.aws.amazon.com/IAM/latest/UserGuide/create-signed-request.html
+Title: Create a signed AWS API request - AWS Identity and Access Management (IAM User Guide, living). Read 2026-12-04, HTTP 200, 57,829 bytes.
+Line numbers are those of the page converted to text (tags stripped, one block per line) with the scratch script h2t.py.
+
+  163  CanonicalHeaders list must include the following:
+  164  HTTP host header.
+  165  If the Content-Type header is present in the request, you
+  166  must add it to the CanonicalHeaders list.
+
+  196  You must include the host header (HTTP/1.1) or the :authority header
+  197  (HTTP/2), and any x-amz-* headers in the signature. You can
+  198  optionally include other standard headers in the signature, such as
+  199  content-type.
+
+  207  Note
+  208  For the purpose of calculating an authorization signature, only the host
+  209  and any x-amz-* headers are required; however, in order to
+  210  prevent data tampering, you should consider including additional headers in
+  211  the signature calculation.
+
+  221  SignedHeaders – An alphabetically sorted,
+  222  semicolon-separated list of lowercase request header names. The request headers
+  223  in the list are the same headers that you included in the
+  224  CanonicalHeaders string. For the previous example, the value of
+
+Note: lines 165-166 say a Content-Type present in the request must be in the canonical headers, while lines 196-199 and 208-211 say only host and x-amz-* are required and content-type is optional. A presigned URL is signed before the request exists, so its signer cannot know a later Content-Type. SeaweedFS 4.56 accepted the unsigned Content-Type (research/bun/s3-redis-2026-12-04/s3-server/out-s3-presign-curl.txt:3, :7-9). Whether AWS S3 itself accepts it was not tested.
+
+Page: https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html
+Title: Uploading objects with presigned URLs - Amazon Simple Storage Service (S3 User Guide, living). Read 2026-12-04, HTTP 200, 24,014 bytes. Same conversion.
+
+   93  "ContentType": args.content_type # Specify content type
+
+  107  You can now upload the file using the generated presigned URL with curl. Make sure to include the same content type that was used when generating the URL:
+  108  curl -X PUT -T "path/to/your/local/file" -H "Content-Type: application/octet-stream" "generated-presigned-url"
+
+  117  Make sure the content type in your upload request matches the content type specified when generating the URL
+
+Note: the page's sample output URL (line 106 of the conversion) has the older AWSAccessKeyId/Signature/Expires form, not X-Amz-SignedHeaders, so this page shows that a content type fixed when the URL is made must be repeated by the uploader, without naming the signature version.

@@ -1,0 +1,73 @@
+Claim: nestjs/microservices/microservices-deep-dive.md §6 'Replicas and events' (plan line :92): other brokers than NATS share or copy events between replicas by their own consumer-group rules.
+
+Part 1. NestJS docs, source of docs.nestjs.com: nestjs/docs.nestjs.com at commit 6c3251a0c6e36a9ffcd53ff7ac8e35d45bf272ea (2026-12-02), the commit the deep dive's other references use.
+Read: 2026-12-04, raw files from raw.githubusercontent.com/nestjs/docs.nestjs.com/6c3251a/content/microservices/<page>.md.
+Last commits touching each page (GitHub API, 2026-12-04): kafka.md 3c1c2af (2026-11-30), rabbitmq.md d8e374b (2026-11-26), redis.md addd154 (2026-11-16); all before 6c3251a, so docs.nestjs.com showed the same text on 2026-12-04.
+Short excerpts (the docs are MIT-licensed in that repository; kept short anyway).
+
+== https://github.com/nestjs/docs.nestjs.com/blob/6c3251a0c6e36a9ffcd53ff7ac8e35d45bf272ea/content/microservices/kafka.md#L402 and #L410-L416 (https://docs.nestjs.com/microservices/kafka, 'Naming conventions')
+  402  The Kafka microservice components append a description of their role to the `client.clientId` and `consumer.groupId` options to prevent collisions between Nest microservice client and server components. By default, the `ClientKafkaProxy` components append `-client` and the `ServerKafka` components append `-server` to both options. The comments below show how the provided values are transformed.
+
+  410        clientId: 'hero', // hero-server
+  411        brokers: ['localhost:9092'],
+  412      },
+  413      consumer: {
+  414        groupId: 'hero-consumer' // hero-consumer-server
+  415      },
+  416    }
+
+== https://github.com/nestjs/docs.nestjs.com/blob/6c3251a0c6e36a9ffcd53ff7ac8e35d45bf272ea/content/microservices/kafka.md#L182 (consumers join the consumer group)
+  182  When new `ClientKafkaProxy` instances launch, they join the consumer group and subscribe to their respective topics. This triggers a rebalance of the topic partitions assigned to the consumers in the group.
+
+== https://github.com/nestjs/docs.nestjs.com/blob/6c3251a0c6e36a9ffcd53ff7ac8e35d45bf272ea/content/microservices/rabbitmq.md#L20-L28 (https://docs.nestjs.com/microservices/rabbitmq, the server consumes from one named queue)
+   20  @@filename(main)
+   21  const app = await NestFactory.createMicroservice<MicroserviceOptions>(AppModule, {
+   22    transport: Transport.RMQ,
+   23    options: {
+   24      urls: ['amqp://localhost:5672'],
+   25      queue: 'cats_queue',
+   26      queueOptions: {
+   27        durable: false
+   28      },
+
+== https://github.com/nestjs/docs.nestjs.com/blob/6c3251a0c6e36a9ffcd53ff7ac8e35d45bf272ea/content/microservices/rabbitmq.md#L56-L57 (option table)
+   56      <td><code>queue</code></td>
+   57      <td>Name of the queue your server listens to</td>
+
+== https://github.com/nestjs/docs.nestjs.com/blob/6c3251a0c6e36a9ffcd53ff7ac8e35d45bf272ea/content/microservices/redis.md#L3 (https://docs.nestjs.com/microservices/redis)
+    3  The [Redis](https://redis.io/) transporter implements the publish/subscribe messaging paradigm and uses the [Pub/Sub](https://redis.io/topics/pubsub) feature of Redis. Published messages are categorized in channels, without the publisher knowing which subscribers (if any) will receive them. Each microservice can subscribe to any number of channels, and a single message can be received by multiple subscribers. Messages exchanged through channels are **fire-and-forget**: if a message is published and no subscriber is interested in it, the message is removed and can't be recovered. As a result, there is no guarantee that a message or event is handled by at least one service.
+
+== https://github.com/nestjs/docs.nestjs.com/blob/6c3251a0c6e36a9ffcd53ff7ac8e35d45bf272ea/content/microservices/redis.md#L46-L74 option names (no queue or group option is listed)
+   46      <td><code>host</code></td>
+   50      <td><code>port</code></td>
+   54      <td><code>retryAttempts</code></td>
+   58      <td><code>retryDelay</code></td>
+   62      <td><code>wildcards</code></td>
+   66      <td><code>maxWildcardChannelLength</code></td>
+   70      <td><code>gracefulShutdown</code></td>
+   74      <td><code>gracePeriod</code></td>
+
+Part 2. Apache Kafka docs, from the project's repository: apache/kafka at tag 4.4.0 (latest release tag on 2026-12-04, from git ls-remote), docs/design/design.md, docs/getting-started/introduction.md and clients/src/main/java/org/apache/kafka/clients/CommonClientConfigs.java (Apache-2.0).
+Read: 2026-12-04, raw.githubusercontent.com/apache/kafka/4.4.0/<path>. kafka.apache.org/documentation/ is rendered by JavaScript and gave no text to curl, so the repository copy was used.
+
+== https://github.com/apache/kafka/blob/4.4.0/docs/design/design.md#L157 (cut after the first sentence)
+  157  Kafka handles this differently. Our topic is divided into a set of totally ordered partitions, each of which is consumed by exactly one consumer within each subscribing consumer group at any given time.
+
+== https://github.com/apache/kafka/blob/4.4.0/docs/getting-started/introduction.md#L83 (cut after the sentence on where a new event goes)
+   83  Topics are **partitioned** , meaning a topic is spread over a number of "buckets" located on different Kafka brokers. This distributed placement of your data is very important for scalability because it allows client applications to both read and write the data from/to many brokers at the same time. When a new event is published to a topic, it is actually appended to one of the topic's partitions.
+
+== https://github.com/apache/kafka/blob/4.4.0/clients/src/main/java/org/apache/kafka/clients/CommonClientConfigs.java#L193 (the group.id description used in the consumer configuration docs; Apache-2.0 source)
+  193      public static final String GROUP_ID_DOC = "A unique string that identifies the consumer group this consumer belongs to. This property is required if the consumer uses either the group management functionality by using <code>subscribe(topic)</code> or the Kafka-based offset management strategy.";
+
+Part 3. RabbitMQ docs (copyrighted; short excerpts). Docs version selector on the page: 4.4.
+Page: https://www.rabbitmq.com/docs/consumers, title 'Consumers | RabbitMQ'. Read 2026-12-04, HTTP 200, 90,832 bytes. Line numbers from the same text conversion as the AWS pages (h2t.py).
+
+  346  Normally, active consumers connected to a queue receive messages from it in a round-robin fashion.
+
+Page: https://www.rabbitmq.com/tutorials/tutorial-two-javascript, 'Work Queues (using the amqp.node client)'. Read 2026-12-04, HTTP 200, 107,351 bytes.
+
+  139  By default, RabbitMQ will send each message to the next consumer,
+  140  in sequence. On average every consumer will get the same number of
+  141  messages. This way of distributing messages is called round-robin. Try
+
+Not checked: MQTT (the NestJS MQTT page mentions shared subscriptions only in passing, mqtt.md:40), and whether a Kafka or RabbitMQ setting outside the NestJS defaults changes this.
