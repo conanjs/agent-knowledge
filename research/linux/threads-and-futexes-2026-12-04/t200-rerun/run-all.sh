@@ -45,5 +45,11 @@ echo "OPENSSL_CONF=${OPENSSL_CONF-unset}"
 grep -n -i -E 'MinProtocol|MaxProtocol|CipherString|SECLEVEL|system_default|ssl_conf' /etc/ssl/openssl.cnf; echo "grep exit=$?"
 echo "### X5: libssl3t64 changelog lines on security level"
 zcat /usr/share/doc/libssl3t64/changelog.Debian.gz | grep -n -i -E 'seclevel|security level|security_level'; echo "grep exit=$?"
+echo "### X5: libssl3t64 changelog, installed entry header, then lines 568-583 and 643-661 (sed -n)"
+zcat /usr/share/doc/libssl3t64/changelog.Debian.gz | sed -n '1p'
+echo "---"
+zcat /usr/share/doc/libssl3t64/changelog.Debian.gz | sed -n '568,583p'
+echo "---"
+zcat /usr/share/doc/libssl3t64/changelog.Debian.gz | sed -n '643,661p'
 echo "### X5: x5_tls_floor.py"
 timeout 60 python3 ./x5_tls_floor.py; echo "exit=$?"
