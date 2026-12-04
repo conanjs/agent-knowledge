@@ -14,7 +14,7 @@ ranked-sources: true
 # NestJS routing and v12 route conflicts
 
 ## Summary
-**TL;DR:** On the default Express adapter, Nest registers routes in declaration order, so `@Get(':id')` declared before `@Get('me')` answers `GET /users/me` with `id = "me"`, and nothing warns at startup ✅[^docs-controllers][^lab]. NestJS 12 adds two opt-in options to `NestFactory.create()`: `routeConflictPolicy` reports duplicate or shadowed routes at startup (`warn`) or refuses to start (`error`), and `routeResolutionStrategy: 'specificity'` registers literal segments before parameters before wildcards ✅[^docs-controllers][^lab]. Fastify already ranks routes by specificity, so the order problem is Express's ✅[^docs-controllers][^lab].
+**TL;DR:** On the default Express adapter, Nest registers routes in declaration order, so `@Get(':id')` declared before `@Get('me')` answers `GET /users/me` with `id = "me"`, and no route-conflict warning appears at startup ✅[^docs-controllers][^lab] (corrected on 2026-12-04: this said "nothing warns at startup", but the lab's default Express run did log one warning, the unrelated `LegacyRouteConverter` warning for `/files/*`). NestJS 12 adds two opt-in options to `NestFactory.create()`: `routeConflictPolicy` reports duplicate or shadowed routes at startup (`warn`) or refuses to start (`error`), and `routeResolutionStrategy: 'specificity'` registers literal segments before parameters before wildcards ✅[^docs-controllers][^lab]. Fastify already ranks routes by specificity, so the order problem is Express's ✅[^docs-controllers][^lab].
 **Use this when:** a request reaches the wrong handler, you add a literal route next to a parametric one, or you turn on route conflict checks when upgrading to v12.
 **Not this doc:** what runs around the handler once a route matched → `nestjs/request-pipeline/request-lifecycle.md`; the full v11 → v12 change list → `nestjs/versions-and-migration.md`.
 
@@ -65,7 +65,7 @@ const app = await NestFactory.create(AppModule, {
 |---|---|---|
 | `ParseIntPipe` on the shadowing `:id` | Does not send `me` to `findMe()` ✅[^docs-controllers] | The handler is chosen before pipes run ✅[^docs-controllers] |
 | `shadow: 'warn'` left on in production | The app starts and keeps the old routing ✅[^lab] | `warn` only logs ✅[^docs-controllers] |
-| Two params that differ only by name on Fastify | The app fails at startup, with or without Nest's policy ✅[^lab] | Fastify's own router rejects the second route ✅[^lab] |
+| Two params that differ only by name on Fastify, run with `shadow: 'warn'` | The app fails at startup ✅[^lab] | Fastify's own router rejects the second route (`FastifyError: Method 'GET' already declared …`) ✅[^lab]; Fastify raises it while the route is added, as `FST_ERR_DUPLICATED_ROUTE` in `lib/route.js` ✅[^fastify-route]. Corrected on 2026-12-04: the case said "with or without Nest's policy", but the lab ran it only with `shadow: 'warn'`; the error comes from Fastify's route registration, not from the policy |
 | Unnamed `@Get('*')` on Express | Works, with a startup warning ✅[^lab] | Nest's compatibility layer converts it to a named wildcard ✅[^docs-controllers][^lab] |
 
 ## Trade-offs
@@ -81,11 +81,12 @@ const app = await NestFactory.create(AppModule, {
 - Write wildcards as named wildcards (`{*path}`) so the Express compatibility layer has nothing to convert.
 
 ## Verification status
-- Verified: 27 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 28 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [`research/nestjs/fundamentals-pipeline-2026-12-04/`](../../../research/nestjs/fundamentals-pipeline-2026-12-04/README.md) — the lab of 2026-12-04: NestJS 12.6.3 on Node.js 24.22.1 in `node:24.22.1-bookworm-slim`, Express 5.3.0, Fastify 5.12.8; probe `src/routes.ts`, raw output `out/routes.txt`. [^lab]
 - [Controllers](https://docs.nestjs.com/controllers) — NestJS, living. Rank 1. Backs: declaration order, shadowing, pipes run after routing, `routeConflictPolicy` and its kinds, severities and `RouteConflictException`, `routeResolutionStrategy`, adapter differences, wildcards. [^docs-controllers]
+- [fastify/fastify `lib/route.js` at v5.12.8](https://github.com/fastify/fastify/blob/v5.12.8/lib/route.js) — Fastify, 2026. Rank 1. Backs: Edge cases, the duplicate-route error is raised by Fastify's route registration. [^fastify-route]
 - `nestjs/fundamentals/fundamentals-and-pipeline-deep-dive.md` — the deep dive this doc was synthesized from.
 
 ## Related
