@@ -25,5 +25,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-200 PR #61 review: lab re-runs to settle the claims the review left unverified
 - status: open
-- next: From the 2026-12-04 review-knowledge-doc pass (merge commits of kb/rev-a..g): Rust: Cargo fingerprint with the default target/ dir, 'const X: u8 = 255 + 1' under -O; Linux: robust mutex whose owner dies while another task is blocked; Python: multi-phase module without Py_mod_multiple_interpreters in an own-GIL interpreter, -i with PyREPL and PYTHONSTARTUP; PostgreSQL: pg_prove one session per file, DDL rolled back inside the pgTAP transaction; Deno: Debian and distroless images, 2.8.x register(), why offline jsr: deno ci exits 0; Node: native addons in permission audit mode on 24.22.1; NestJS: CQRS rethrowUnhandled. Give V a run table (tracker-status pattern) before running
+- next: Plan written 2026-12-04: research/_audit/t200-plan-2026-12-04/README.md (125 live unverified markers in 47 of PR #61's files: 52 a run settles, 15 of them after a download; 38 settled by a doc or source; 32 our own analysis; 3 need outside resources; plus 5 T-200 lines with no marker). Labs L1-L12, about 50 min of runs and about 11 h of writing and review. Wait for V to pick the labs and approve each download, then run one lab per stage, smoke first, review-knowledge-doc before each docs commit
 - from: 2026-12-04
+- updated: 2026-12-04
