@@ -1,0 +1,31 @@
+START argv=['python', '-q'] env_extra={'PYTHON_HISTORY': '/tmp/home/hist-p3b-pyrepl-typed-autoindent'}
+RAW   b'\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '>>> '
+
+SEND  b'def tri(n):\r'  # the shell inserts the indent
+RAW   b'\x1b[1@d\x1b[1@e\x1b[?25l\x1b[2D\x1b[1;34mdef\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@ \x1b[1@\x1b[1mt\x1b[0m\x1b[1@\x1b[1mr\x1b[0m\x1b[1@\x1b[1mi\x1b[0m\x1b[1@\x1b[0m(\x1b[0m\x1b[1@n\x1b[1@\x1b[0m)\x1b[0m\x1b[1@\x1b[0m:\x1b[0m\x1b[?25l\x1b[15D\n\x1b[1;35m... \x1b[0m    \x1b[?12l\x1b[?25h'
+TEXT  'dedef tri(n):\n...     '
+
+SEND  b'total = 0\r'  # body line, no indent typed
+RAW   b'\x1b[1@t\x1b[1@o\x1b[1@t\x1b[1@a\x1b[1@l\x1b[1@ \x1b[1@\x1b[0m=\x1b[0m\x1b[1@ \x1b[1@\x1b[33m0\x1b[0m\x1b[?25l\x1b[17D\n\x1b[1;35m... \x1b[0m    \x1b[?12l\x1b[?25h'
+TEXT  'total = 0\n...     '
+
+SEND  b'\r'  # the blank line of the F3 block
+RAW   b'\x1b[8D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  '\n\r>>> '
+
+SEND  b'tri(5)\r'  # nothing printed if tri ended at total = 0
+RAW   b'\x1b[1@t\x1b[1@r\x1b[1@i\x1b[1@\x1b[0m(\x1b[0m\x1b[1@\x1b[33m5\x1b[0m\x1b[1@\x1b[0m)\x1b[0m\x1b[10D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h'
+TEXT  'tri(5)\n\r>>> '
+
+SEND  b'import inspect; print(repr(inspect.getsource(tri)))\r'  # the source the shell recorded for tri
+RAW   b"\x1b[1@i\x1b[1@m\x1b[1@p\x1b[1@o\x1b[1@r\x1b[?25l\x1b[5D\x1b[1;34mimport\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@ \x1b[1@i\x1b[?25l\x1b[1D\x1b[1;34min\x1b[0m\x1b[?12l\x1b[?25h\x1b[?25l\x1b[2Dins\x1b[?12l\x1b[?25h\x1b[1@p\x1b[1@e\x1b[1@c\x1b[1@t\x1b[1@\x1b[0m;\x1b[0m\x1b[1@ \x1b[1@p\x1b[1@r\x1b[1@i\x1b[1@n\x1b[?25l\x1b[4D\x1b[36mprint\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@\x1b[0m(\x1b[0m\x1b[1@r\x1b[1@e\x1b[1@p\x1b[?25l\x1b[3D\x1b[36mrepr\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@\x1b[0m(\x1b[0m\x1b[1@i\x1b[?25l\x1b[1D\x1b[1;34min\x1b[0m\x1b[?12l\x1b[?25h\x1b[?25l\x1b[2Dins\x1b[?12l\x1b[?25h\x1b[1@p\x1b[1@e\x1b[1@c\x1b[1@t\x1b[1@\x1b[0m.\x1b[0m\x1b[1@g\x1b[1@e\x1b[1@t\x1b[1@s\x1b[1@o\x1b[1@u\x1b[1@r\x1b[1@c\x1b[1@e\x1b[1@\x1b[0m(\x1b[0m\x1b[1@t\x1b[1@r\x1b[1@i\x1b[1@\x1b[0m)\x1b[0m\x1b[1@\x1b[0m)\x1b[0m\x1b[1@\x1b[0m)\x1b[0m\x1b[55D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>'def tri(n):\\n    total = 0\\n'\r\n\x1b[?2004h\x1b[?1h\x1b=\x1b[?25l\x1b[1;35m>>> \x1b[0m\x1b[?12l\x1b[?25h"
+TEXT  "imporimport iininspect; prinprint(reprepr(iininspect.getsource(tri)))\n\r'def tri(n):\\n    total = 0\\n'\r\n>>> "
+
+SEND  b'exit()\r'  # exit
+RAW   b'\x1b[1@e\x1b[1@x\x1b[1@i\x1b[?25l\x1b[3D\x1b[36mexit\x1b[0m\x1b[?12l\x1b[?25h\x1b[1@\x1b[0m(\x1b[0m\x1b[1@\x1b[0m)\x1b[0m\x1b[10D\x1b[0m\n\r\x1b[?2004l\x1b[0m\x1b[?1l\x1b>'
+TEXT  'exiexit()\n\r'
+EXIT  status=0
+
+HISTORY FILE /tmp/home/hist-p3b-pyrepl-typed-autoindent:
+'tri(5)\nimport inspect; print(repr(inspect.getsource(tri)))\nexit()\n'

@@ -46,7 +46,7 @@ PyMODINIT_FUNC PyInit_spam(void) { return PyModuleDef_Init(&spam_def); }
 ## How it works
 1. **Finding the file.** `import spam` looks on `sys.path` for `spam` plus a suffix from `importlib.machinery.EXTENSION_SUFFIXES` ✅[^extmod]; on 3.15.2 for Linux these were `.cpython-315-x86_64-linux-gnu.so`, `.abi3-x86_64-linux-gnu.so`, `.abi3.so`, `.abi3t-x86_64-linux-gnu.so`, `.abi3t.so` and `.so` ✅[^lab].
 2. **The hook.** Python calls `PyModExport_spam()` (3.15) if present, else `PyInit_spam()`; with both, `PyInit_` is ignored, and since 3.15 the `PyInit_` function is soft deprecated, with no plan to remove it ✅[^extmod]. In the lab the two modules exported `PyInit_spam` and `PyModExport_spam315` respectively ✅[^lab].
-3. **Capability check.** `Py_mod_abi`, `Py_mod_gil` and `Py_mod_multiple_interpreters` are checked before any module code runs ✅[^extmod]. Defaults: `Py_MOD_GIL_USED` and `Py_MOD_MULTIPLE_INTERPRETERS_SUPPORTED` ✅[^capimod].
+3. **Capability check.** `Py_mod_abi`, `Py_mod_gil` and `Py_mod_multiple_interpreters` are checked before any module code runs ✅[^extmod]. Defaults: `Py_MOD_GIL_USED` and `Py_MOD_MULTIPLE_INTERPRETERS_SUPPORTED` ✅[^capimod]. For the second, on 3.15.2 a multi-phase module without the slot behaved like one declaring `Py_MOD_MULTIPLE_INTERPRETERS_SUPPORTED`: `ImportError` in a `concurrent.interpreters` interpreter (own GIL), imported in subinterpreters sharing the main GIL ✅[^p1rerun] (`research/python/subinterpreters-2026-12-04/t200-rerun/out/run1.txt:10, 11, 13–24`).
 4. **Create and execute.** Python creates the module, inserts it in `sys.modules`, and runs `Py_mod_exec` ✅[^extmod]. Because a module can be instantiated more than once (re-import, subinterpreters), state lives in per-module state ✅[^extmod].
 5. **Calls.** Each C function parses its arguments (`PyArg_ParseTuple(args, "ll", &a, &b)`) and returns a new object, or `NULL` with an exception set ✅[^ext]; in the lab a wrong argument type raised `TypeError` and the module's own exception reached Python ✅[^lab].
 6. **ABI target.** Defining `Py_LIMITED_API` (for example `0x030F0000`) before `Python.h` restricts the code to the Limited API and produces an `abi3` module that runs on that version and later, non-free-threaded builds; `abi3t` (3.15) is the free-threaded counterpart ✅[^stable]. The same `spam.c` built both ways and behaved the same ✅[^lab].
@@ -106,10 +106,11 @@ lib.apply(keep, 4)               # 41
 - Ship `abi3t` alongside or instead of `abi3` if free-threaded users matter.
 
 ## Verification status
-- Verified: 49 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 50 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/c-extensions-2026-12-04/` — `spam.c` (multi-phase, version-specific and `abi3`), `spam315.c` (`PyModExport`), `demo.c` (C library), `probe_ext.py` E00 to E06, two identical runs on 2026-12-04 in `python:3.15` (CPython 3.15.2, gcc 14.2.0); raw outputs in `out/`. Rank 1 (primary measurement). Backs: Summary, Problem, Mental model, How it works, Worked example, Edge cases. [^lab]
+- Lab re-run for T-200 (subinterpreters lab): `research/python/subinterpreters-2026-12-04/t200-rerun/` — a multi-phase module (`multiphase.c`) built without `Py_mod_multiple_interpreters` and with each of two slot values, imported in main, in `concurrent.interpreters` interpreters and in shared-GIL subinterpreters; two identical runs on 2026-12-04 in `python:3.15` (CPython 3.15.2, gcc 14.2.0); raw outputs in `out/`. Rank 1 (primary measurement). Backs: How it works step 3 (`Py_mod_multiple_interpreters` default). [^p1rerun]
 - [Extending Python with C or C++](https://docs.python.org/3/extending/extending.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: argument parsing, error returns. [^ext]
 - [Defining extension modules](https://docs.python.org/3/c-api/extension-modules.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: hooks, init phases, per-module state, file names. [^extmod]
 - [Module Objects](https://docs.python.org/3/c-api/module.html) — Python Software Foundation, living (3.15 docs), retrieved 2026-12-04. Rank 1. Backs: slot defaults, `m_size = -1`. [^capimod]
