@@ -1,0 +1,12 @@
+# smoke, run at 2026-12-04T09:36:00Z (UTC)
+image: sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c ["node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c"]
+docker: server 29.9.2 linux/amd64, client 29.9.2
+host: kernel 6.18.58.1-microsoft-standard-WSL2, Docker Desktop, cgroup v2
+$ docker run --name t202-smoke --network none --memory=128m --memory-swap=128m node:24.22.1-bookworm-slim node -e "console.log(process.version)"
+v24.22.1
+exit: 0
+$ docker inspect -f "{{.State.OOMKilled}} {{.State.ExitCode}}" t202-smoke
+false 0
+$ docker inspect -f "{{.HostConfig.Memory}} {{.HostConfig.MemorySwap}} {{.HostConfig.NetworkMode}} {{.HostConfig.AutoRemove}}" t202-smoke
+134217728 134217728 none false
+t202-smoke
