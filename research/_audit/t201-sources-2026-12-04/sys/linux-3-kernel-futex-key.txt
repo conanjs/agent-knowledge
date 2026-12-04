@@ -1,0 +1,172 @@
+T-201 source excerpt (sys group), read 2026-12-04
+Claim: knowledge/linux/processes/threads-and-futexes-deep-dive.md §6.2: private and shared futex operations look up different keys, so mixing them never matches
+
+========================================================================
+Source:  https://github.com/torvalds/linux/blob/v6.18/kernel/futex/futex.h
+Repo:    torvalds/linux
+Version: tag v6.18 (commit 7d0a66e4bb9081d75c82ec4957c50034cb0ea449)
+File:    kernel/futex/futex.h
+Read:    2026-12-04, gh api repos/torvalds/linux/contents/kernel/futex/futex.h?ref=v6.18 (raw)
+Lines:   29-30, 45-57, 248-260
+------------------------------------------------------------------------
+   29: #ifdef CONFIG_MMU
+   30: # define FLAGS_SHARED		0x0010
+  ...
+   45: static inline unsigned int futex_to_flags(unsigned int op)
+   46: {
+   47: 	unsigned int flags = FLAGS_SIZE_32;
+   48: 
+   49: 	if (!(op & FUTEX_PRIVATE_FLAG))
+   50: 		flags |= FLAGS_SHARED;
+   51: 
+   52: 	if (op & FUTEX_CLOCK_REALTIME)
+   53: 		flags |= FLAGS_CLOCKRT;
+   54: 
+   55: 	return flags;
+   56: }
+   57: 
+  ...
+  248: /**
+  249:  * futex_match - Check whether two futex keys are equal
+  250:  * @key1:	Pointer to key1
+  251:  * @key2:	Pointer to key2
+  252:  *
+  253:  * Return 1 if two futex_keys are equal, 0 otherwise.
+  254:  */
+  255: static inline int futex_match(union futex_key *key1, union futex_key *key2)
+  256: {
+  257: 	return (key1 && key2
+  258: 		&& key1->both.word == key2->both.word
+  259: 		&& key1->both.ptr == key2->both.ptr
+  260: 		&& key1->both.offset == key2->both.offset);
+  ...
+
+========================================================================
+Source:  https://github.com/torvalds/linux/blob/v6.18/include/linux/futex.h
+Repo:    torvalds/linux
+Version: tag v6.18 (commit 7d0a66e4bb9081d75c82ec4957c50034cb0ea449)
+File:    include/linux/futex.h
+Read:    2026-12-04, gh api repos/torvalds/linux/contents/include/linux/futex.h?ref=v6.18 (raw)
+Lines:   14-30
+------------------------------------------------------------------------
+   14: /*
+   15:  * Futexes are matched on equal values of this key.
+   16:  * The key type depends on whether it's a shared or private mapping.
+   17:  * Don't rearrange members without looking at hash_futex().
+   18:  *
+   19:  * offset is aligned to a multiple of sizeof(u32) (== 4) by definition.
+   20:  * We use the two low order bits of offset to tell what is the kind of key :
+   21:  *  00 : Private process futex (PTHREAD_PROCESS_PRIVATE)
+   22:  *       (no reference on an inode or mm)
+   23:  *  01 : Shared futex (PTHREAD_PROCESS_SHARED)
+   24:  *	mapped on a file (reference on the underlying inode)
+   25:  *  10 : Shared futex (PTHREAD_PROCESS_SHARED)
+   26:  *       (but private mapping on an mm, and reference taken on it)
+   27: */
+   28: 
+   29: #define FUT_OFF_INODE    1 /* We set bit 0 if key has a reference on inode */
+   30: #define FUT_OFF_MMSHARED 2 /* We set bit 1 if key has a reference on mm */
+  ...
+
+========================================================================
+Source:  https://github.com/torvalds/linux/blob/v6.18/kernel/futex/core.c
+Repo:    torvalds/linux
+Version: tag v6.18 (commit 7d0a66e4bb9081d75c82ec4957c50034cb0ea449)
+File:    kernel/futex/core.c
+Read:    2026-12-04, gh api repos/torvalds/linux/contents/kernel/futex/core.c?ref=v6.18 (raw)
+Lines:   135-142, 521-546, 608-631, 705-729, 760-764
+------------------------------------------------------------------------
+  135: 
+  136: static inline bool futex_key_is_private(union futex_key *key)
+  137: {
+  138: 	/*
+  139: 	 * Relies on get_futex_key() to set either bit for shared
+  140: 	 * futexes -- see comment with union futex_key.
+  141: 	 */
+  142: 	return !(key->both.offset & (FUT_OFF_INODE | FUT_OFF_MMSHARED));
+  ...
+  521: /**
+  522:  * get_futex_key() - Get parameters which are the keys for a futex
+  523:  * @uaddr:	virtual address of the futex
+  524:  * @flags:	FLAGS_*
+  525:  * @key:	address where result is stored.
+  526:  * @rw:		mapping needs to be read/write (values: FUTEX_READ,
+  527:  *              FUTEX_WRITE)
+  528:  *
+  529:  * Return: a negative error code or 0
+  530:  *
+  531:  * The key words are stored in @key on success.
+  532:  *
+  533:  * For shared mappings (when @fshared), the key is:
+  534:  *
+  535:  *   ( inode->i_sequence, page offset within mapping, offset_within_page )
+  536:  *
+  537:  * [ also see get_inode_sequence_number() ]
+  538:  *
+  539:  * For private mappings (or when !@fshared), the key is:
+  540:  *
+  541:  *   ( current->mm, address, 0 )
+  542:  *
+  543:  * This allows (cross process, where applicable) identification of the futex
+  544:  * without keeping the page pinned for the duration of the FUTEX_WAIT.
+  545:  *
+  546:  * lock_page() might sleep, the caller should not hold a spinlock.
+  ...
+  608: 	key->both.node = node;
+  609: 
+  610: 	/*
+  611: 	 * PROCESS_PRIVATE futexes are fast.
+  612: 	 * As the mm cannot disappear under us and the 'key' only needs
+  613: 	 * virtual address, we dont even have to find the underlying vma.
+  614: 	 * Note : We do have to check 'uaddr' is a valid user address,
+  615: 	 *        but access_ok() should be faster than find_vma()
+  616: 	 */
+  617: 	if (!fshared) {
+  618: 		/*
+  619: 		 * On no-MMU, shared futexes are treated as private, therefore
+  620: 		 * we must not include the current process in the key. Since
+  621: 		 * there is only one address space, the address is a unique key
+  622: 		 * on its own.
+  623: 		 */
+  624: 		if (IS_ENABLED(CONFIG_MMU))
+  625: 			key->private.mm = mm;
+  626: 		else
+  627: 			key->private.mm = NULL;
+  628: 
+  629: 		key->private.address = address;
+  630: 		return 0;
+  631: 	}
+  ...
+  705: 
+  706: 	/*
+  707: 	 * Private mappings are handled in a simple way.
+  708: 	 *
+  709: 	 * If the futex key is stored in anonymous memory, then the associated
+  710: 	 * object is the mm which is implicitly pinned by the calling process.
+  711: 	 *
+  712: 	 * NOTE: When userspace waits on a MAP_SHARED mapping, even if
+  713: 	 * it's a read-only handle, it's expected that futexes attach to
+  714: 	 * the object not the particular process.
+  715: 	 */
+  716: 	if (folio_test_anon(folio)) {
+  717: 		/*
+  718: 		 * A RO anonymous page will never change and thus doesn't make
+  719: 		 * sense for futex operations.
+  720: 		 */
+  721: 		if (unlikely(should_fail_futex(true)) || ro) {
+  722: 			err = -EFAULT;
+  723: 			goto out;
+  724: 		}
+  725: 
+  726: 		key->both.offset |= FUT_OFF_MMSHARED; /* ref taken on mm */
+  727: 		key->private.mm = mm;
+  728: 		key->private.address = address;
+  729: 
+  ...
+  760: 
+  761: 		key->both.offset |= FUT_OFF_INODE; /* inode-based key */
+  762: 		key->shared.i_seq = get_inode_sequence_number(inode);
+  763: 		key->shared.pgoff = page_pgoff(folio, page);
+  764: 		rcu_read_unlock();
+  ...
+

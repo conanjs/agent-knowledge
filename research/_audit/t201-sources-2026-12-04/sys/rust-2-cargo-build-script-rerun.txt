@@ -1,0 +1,272 @@
+T-201 source excerpt (sys group), read 2026-12-04
+Claim: knowledge/rust/project-structure/cargo-config-build-cache-deep-dive.md §3.7: the mechanism of the "always Dirty" row (build script without rerun-if, which directories the package scan skips)
+
+========================================================================
+Source:  https://github.com/rust-lang/cargo/blob/3acc79c0c841844675bc53a605922dbfc441e750/doc/book/src/reference/build-scripts.md
+Repo:    rust-lang/cargo
+Version: commit 3acc79c0c841844675bc53a605922dbfc441e750 = tag 0.101.0 = the src/tools/cargo submodule of rust-lang/rust tag 1.100.1 (`cargo 1.100.1 (3acc79c0c 2026-11-05)`)
+File:    doc/book/src/reference/build-scripts.md
+Read:    2026-12-04, gh api repos/rust-lang/cargo/contents/doc/book/src/reference/build-scripts.md?ref=3acc79c0c841844675bc53a605922dbfc441e750 (raw)
+Lines:   51-54, 395-404, 419-424
+------------------------------------------------------------------------
+   51: By default, Cargo will re-run the build script if any of the files in the
+   52: package changes. Typically it is best to use the `rerun-if` commands,
+   53: described in the [change detection](#change-detection) section below, to
+   54: narrow the focus of what triggers a build script to run again.
+  ...
+  395: 
+  396: When rebuilding a package, Cargo does not necessarily know if the build script
+  397: needs to be run again. By default, it takes a conservative approach of always
+  398: re-running the build script if any file within the package is changed (or the
+  399: list of files controlled by the [`exclude` and `include` fields]). For most
+  400: cases, this is not a good choice, so it is recommended that every build script
+  401: emit at least one of the `rerun-if` instructions (described below). If these
+  402: are emitted, then Cargo will only re-run the script if the given value has
+  403: changed. If Cargo is re-running the build scripts of your own crate or a
+  404: dependency and you don't know why, see ["Why is Cargo rebuilding my code?" in the
+  ...
+  419: 
+  420: If the build script inherently does not need to re-run under any circumstance,
+  421: then emitting `cargo::rerun-if-changed=build.rs` is a simple way to prevent it
+  422: from being re-run (otherwise, the default if no `rerun-if` instructions are
+  423: emitted is to scan the entire package directory for changes). Cargo
+  424: automatically handles whether or not the script itself needs to be recompiled,
+  ...
+
+========================================================================
+Source:  https://github.com/rust-lang/cargo/blob/3acc79c0c841844675bc53a605922dbfc441e750/src/compiler/fingerprint/mod.rs
+Repo:    rust-lang/cargo
+Version: commit 3acc79c0c841844675bc53a605922dbfc441e750 = tag 0.101.0 = the src/tools/cargo submodule of rust-lang/rust tag 1.100.1 (`cargo 1.100.1 (3acc79c0c 2026-11-05)`)
+File:    src/compiler/fingerprint/mod.rs
+Read:    2026-12-04, gh api repos/rust-lang/cargo/contents/src/compiler/fingerprint/mod.rs?ref=3acc79c0c841844675bc53a605922dbfc441e750 (raw)
+Lines:   258-274, 818-824, 1124-1135, 1863-1893, 2093-2101
+------------------------------------------------------------------------
+  258: //! #### Rustdoc mtime handling
+  259: //!
+  260: //! Rustdoc does not emit a dep-info file, so Cargo currently has a relatively
+  261: //! simple system for detecting rebuilds. [`LocalFingerprint::Precalculated`] is
+  262: //! used for rustdoc units. For registry packages, this is the package
+  263: //! version. For git packages, it is the git hash. For path packages, it is
+  264: //! a string of the mtime of the newest file in the package.
+  265: //!
+  266: //! There are some known bugs with how this works, so it should be improved at
+  267: //! some point.
+  268: //!
+  269: //! #### Build script mtime handling
+  270: //!
+  271: //! Build script mtime handling runs in different modes. There is the "old
+  272: //! style" where the build script does not emit any `rerun-if` directives. In
+  273: //! this mode, Cargo will use [`LocalFingerprint::Precalculated`]. See the
+  274: //! "rustdoc" section above how it works.
+  ...
+  818:     /// hash as usual. This variant is primarily used for rustdoc where we
+  819:     /// don't have a dep-info file to compare against.
+  820:     ///
+  821:     /// This is also used for build scripts with no `rerun-if-*` statements, but
+  822:     /// that's overall a mistake and causes bugs in Cargo. We shouldn't use this
+  823:     /// for build scripts.
+  824:     Precalculated(String),
+  ...
+ 1124:             return DirtyReason::LocalLengthsChanged;
+ 1125:         }
+ 1126:         for (new, old) in my_local.iter().zip(old_local.iter()) {
+ 1127:             match (new, old) {
+ 1128:                 (LocalFingerprint::Precalculated(a), LocalFingerprint::Precalculated(b)) => {
+ 1129:                     if a != b {
+ 1130:                         return DirtyReason::PrecalculatedComponentsChanged {
+ 1131:                             old: b.to_string(),
+ 1132:                             new: a.to_string(),
+ 1133:                         };
+ 1134:                     }
+ 1135:                 }
+  ...
+ 1863:     // closure. Our returned closure classifies the build script based on
+ 1864:     // whether it prints `rerun-if-*`. If it *doesn't* print this it's where the
+ 1865:     // magical second argument comes into play, which fingerprints a whole
+ 1866:     // package. Remember that the fact that this is an `Option` is a bug, but a
+ 1867:     // longstanding bug, in Cargo. Recent refactorings just made it painfully
+ 1868:     // obvious.
+ 1869:     let pkg_root = unit.pkg.root().to_path_buf();
+ 1870:     let build_dir = build_root(build_runner);
+ 1871:     let env_config = Arc::clone(build_runner.bcx.gctx.env_config()?);
+ 1872:     let calculate =
+ 1873:         move |deps: &BuildDeps, pkg_fingerprint: Option<&dyn Fn() -> CargoResult<String>>| {
+ 1874:             if deps.rerun_if_changed.is_empty() && deps.rerun_if_env_changed.is_empty() {
+ 1875:                 match pkg_fingerprint {
+ 1876:                     // FIXME: this is somewhat buggy with respect to docker and
+ 1877:                     // weird filesystems. The `Precalculated` variant
+ 1878:                     // constructed below will, for `path` dependencies, contain
+ 1879:                     // a stringified version of the mtime for the local crate.
+ 1880:                     // This violates one of the things we describe in this
+ 1881:                     // module's doc comment, never hashing mtimes. We should
+ 1882:                     // figure out a better scheme where a package fingerprint
+ 1883:                     // may be a string (like for a registry) or a list of files
+ 1884:                     // (like for a path dependency). Those list of files would
+ 1885:                     // be stored here rather than the mtime of them.
+ 1886:                     Some(f) => {
+ 1887:                         let s = f()?;
+ 1888:                         debug!(
+ 1889:                             "old local fingerprints deps {:?} precalculated={:?}",
+ 1890:                             pkg_root, s
+ 1891:                         );
+ 1892:                         return Ok(Some(vec![LocalFingerprint::Precalculated(s)]));
+ 1893:                     }
+  ...
+ 2093: fn pkg_fingerprint(bcx: &BuildContext<'_, '_>, pkg: &Package) -> CargoResult<String> {
+ 2094:     let source_id = pkg.package_id().source_id();
+ 2095:     let sources = bcx.packages.sources();
+ 2096: 
+ 2097:     let source = sources
+ 2098:         .get(source_id)
+ 2099:         .ok_or_else(|| internal("missing package source"))?;
+ 2100:     source.fingerprint(pkg)
+ 2101: }
+  ...
+
+========================================================================
+Source:  https://github.com/rust-lang/cargo/blob/3acc79c0c841844675bc53a605922dbfc441e750/src/compiler/fingerprint/dirty_reason.rs
+Repo:    rust-lang/cargo
+Version: commit 3acc79c0c841844675bc53a605922dbfc441e750 = tag 0.101.0 = the src/tools/cargo submodule of rust-lang/rust tag 1.100.1 (`cargo 1.100.1 (3acc79c0c 2026-11-05)`)
+File:    src/compiler/fingerprint/dirty_reason.rs
+Read:    2026-12-04, gh api repos/rust-lang/cargo/contents/src/compiler/fingerprint/dirty_reason.rs?ref=3acc79c0c841844675bc53a605922dbfc441e750 (raw)
+Lines:   190-191
+------------------------------------------------------------------------
+  190:             DirtyReason::PrecalculatedComponentsChanged { .. } => {
+  191:                 s.dirty_because(unit, "the precalculated components changed")
+  ...
+
+========================================================================
+Source:  https://github.com/rust-lang/cargo/blob/3acc79c0c841844675bc53a605922dbfc441e750/src/sources/path.rs
+Repo:    rust-lang/cargo
+Version: commit 3acc79c0c841844675bc53a605922dbfc441e750 = tag 0.101.0 = the src/tools/cargo submodule of rust-lang/rust tag 1.100.1 (`cargo 1.100.1 (3acc79c0c 2026-11-05)`)
+File:    src/sources/path.rs
+Read:    2026-12-04, gh api repos/rust-lang/cargo/contents/src/sources/path.rs?ref=3acc79c0c841844675bc53a605922dbfc441e750 (raw)
+Lines:   199-206, 583-598, 639-647, 651-654, 685-694, 866-911, 973-998
+------------------------------------------------------------------------
+  199:     fn fingerprint(&self, pkg: &Package) -> CargoResult<String> {
+  200:         let (max, max_path) = self.last_modified_file(pkg)?;
+  201:         // Note that we try to strip the prefix of this package to get a
+  202:         // relative path to ensure that the fingerprint remains consistent
+  203:         // across entire project directory renames.
+  204:         let max_path = max_path.strip_prefix(&self.path).unwrap_or(&max_path);
+  205:         Ok(format!("{} ({})", max, max_path.display()))
+  206:     }
+  ...
+  583: fn _list_files(pkg: &Package, gctx: &GlobalContext) -> CargoResult<Vec<PathEntry>> {
+  584:     let root = pkg.root();
+  585:     let no_include_option = pkg.manifest().include().is_empty();
+  586:     let git_repo = if no_include_option {
+  587:         discover_gix_repo(root)?
+  588:     } else {
+  589:         None
+  590:     };
+  591: 
+  592:     let mut exclude_builder = GitignoreBuilder::new(root);
+  593:     if no_include_option && git_repo.is_none() {
+  594:         // no include option and not git repo discovered (see rust-lang/cargo#7183).
+  595:         exclude_builder.add_line(None, ".*")?;
+  596:     }
+  597:     for rule in pkg.manifest().exclude() {
+  598:         exclude_builder.add_line(None, rule)?;
+  ...
+  639: 
+  640:     // Attempt Git-prepopulate only if no `include` (see rust-lang/cargo#4135).
+  641:     if no_include_option {
+  642:         if let Some(repo) = git_repo {
+  643:             return list_files_gix(pkg, &repo, &filter, gctx);
+  644:         }
+  645:     }
+  646:     let mut ret = Vec::new();
+  647:     list_files_walk(pkg.root(), &mut ret, true, &filter, gctx)?;
+  ...
+  651: /// Returns [`Some(gix::Repository)`](gix::Repository) if the discovered repository
+  652: /// (searched upwards from `root`) contains a tracked `<root>/Cargo.toml`.
+  653: /// Otherwise, the caller should fall back on full file list.
+  654: fn discover_gix_repo(root: &Path) -> CargoResult<Option<gix::Repository>> {
+  ...
+  685:     let manifest_path = gix::path::join_bstr_unix_pathsep(
+  686:         gix::path::to_unix_separators_on_windows(gix::path::into_bstr(repo_relative_path)),
+  687:         "Cargo.toml",
+  688:     );
+  689:     if index.entry_index_by_path(&manifest_path).is_ok() {
+  690:         return Ok(Some(repo));
+  691:     }
+  692:     // Package Cargo.toml is not in git, don't use git to guide our selection.
+  693:     Ok(None)
+  694: }
+  ...
+  866: /// Lists files relevant to building this package inside this source by
+  867: /// walking the filesystem from the package root path.
+  868: ///
+  869: /// This is a fallback for [`list_files_gix`] when the package
+  870: /// is not tracked under a Git repository.
+  871: fn list_files_walk(
+  872:     path: &Path,
+  873:     ret: &mut Vec<PathEntry>,
+  874:     is_root: bool,
+  875:     filter: &dyn Fn(&Path, bool) -> bool,
+  876:     gctx: &GlobalContext,
+  877: ) -> CargoResult<()> {
+  878:     let walkdir = WalkDir::new(path)
+  879:         .follow_links(true)
+  880:         // While this is the default, set it explicitly.
+  881:         // We need walkdir to visit the directory tree in depth-first order,
+  882:         // so we can ensure a path visited later be under a certain directory.
+  883:         .contents_first(false)
+  884:         .into_iter()
+  885:         .filter_entry(|entry| {
+  886:             let path = entry.path();
+  887:             let at_root = is_root && entry.depth() == 0;
+  888:             let is_dir = entry.file_type().is_dir();
+  889: 
+  890:             if !at_root && !filter(path, is_dir) {
+  891:                 return false;
+  892:             }
+  893: 
+  894:             if !is_dir {
+  895:                 return true;
+  896:             }
+  897: 
+  898:             // Don't recurse into any sub-packages that we have.
+  899:             if !at_root && path.join("Cargo.toml").exists() {
+  900:                 return false;
+  901:             }
+  902: 
+  903:             // Skip root Cargo artifacts.
+  904:             if is_root
+  905:                 && entry.depth() == 1
+  906:                 && path.file_name().and_then(|s| s.to_str()) == Some("target")
+  907:             {
+  908:                 return false;
+  909:             }
+  910: 
+  911:             true
+  ...
+  973: /// Gets the last modified file in a package.
+  974: fn last_modified_file(
+  975:     path: &Path,
+  976:     pkg: &Package,
+  977:     gctx: &GlobalContext,
+  978: ) -> CargoResult<(FileTime, PathBuf)> {
+  979:     let mut max = FileTime::zero();
+  980:     let mut max_path = PathBuf::new();
+  981:     for file in list_files(pkg, gctx).with_context(|| {
+  982:         format!(
+  983:             "failed to determine the most recently modified file in {}",
+  984:             pkg.root().display()
+  985:         )
+  986:     })? {
+  987:         // An `fs::stat` error here is either because path is a
+  988:         // broken symlink, a permissions error, or a race
+  989:         // condition where this path was `rm`-ed -- either way,
+  990:         // we can ignore the error and treat the path's `mtime`
+  991:         // as `0`.
+  992:         let mtime = paths::mtime(&file).unwrap_or_else(|_| FileTime::zero());
+  993:         if mtime > max {
+  994:             max = mtime;
+  995:             max_path = file.into_path_buf();
+  996:         }
+  997:     }
+  998:     trace!("last modified file {}: {}", path.display(), max);
+  ...
+

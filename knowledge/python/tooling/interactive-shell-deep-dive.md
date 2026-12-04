@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: python/tooling
 status: draft
-applies-to: ["CPython 3.15.2 (official python:3.15 image, Debian 13), driven through a pty on 2026-12-04", "Python 3.13 to 3.15 documentation (Tutorial chapters 14 and 16, command line and environment, What's New) as served on 2026-12-04"]
+applies-to: ["CPython 3.15.2 (official python:3.15 image, Debian 13), driven through a pty on 2026-12-04", "Python 3.13 to 3.15 documentation (Tutorial chapters 14 and 16, command line and environment, What's New) as served on 2026-12-04", "XTerm Control Sequences, updated for XTerm Patch 413 (read 2026-12-04)"]
 last-updated: 2026-12-04
 synthesized-into:
   - { path: python/tooling/interactive-shell.md, on: 2026-12-04 }
@@ -145,7 +145,7 @@ With `NO_COLOR=1` the prompt, the echoed code and the traceback carried no color
 
 ### 4.8 Driving a shell through a pty
 
-`pty.fork()` gives the child a terminal, so `sys.stdin.isatty()` is true and PyREPL starts; `fcntl.ioctl(fd, termios.TIOCSWINSZ, …)` sets the window size ✅[^lab]. PyREPL switched the terminal to application cursor-key mode (`\x1b[?1h`), in which the Up arrow is `ESC O A` ✅[^lab]; it also sent `\x1b[?2004h`, the xterm code that turns on bracketed paste ⚠️ unverified (meaning of the code from general terminal knowledge, not from a cited page).
+`pty.fork()` gives the child a terminal, so `sys.stdin.isatty()` is true and PyREPL starts; `fcntl.ioctl(fd, termios.TIOCSWINSZ, …)` sets the window size ✅[^lab]. PyREPL switched the terminal to application cursor-key mode (`\x1b[?1h`), in which the Up arrow is `ESC O A` ✅[^lab]; it also sent `\x1b[?2004h` ✅[^lab], which is `CSI ? 2004 h` (`ESC [` is the control sequence introducer, CSI), a DEC Private Mode Set (DECSET) with mode 2004, which turns on xterm's bracketed paste mode; in that mode the terminal sends pasted text between `ESC [ 200 ~` and `ESC [ 201 ~`, so the program can tell it from typed text ✅[^xterm]. (Updated on 2026-12-04, T-201: the meaning of the code was marked unverified, "from general terminal knowledge, not from a cited page".)
 
 ## 5. Reference & invariants
 
@@ -174,7 +174,7 @@ With `NO_COLOR=1` the prompt, the echoed code and the traceback carried no color
 | Up arrow sent as `ESC [ A` by a test driver | PyREPL expects `ESC O A` after switching to application cursor keys | ✅[^lab] |
 
 ## Verification status
-- Verified: 83 claims (✅) · Unverified: 1 claim (⚠️) · Last verified: 2026-12-04
+- Verified: 85 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - Lab: `research/python/interactive-shell-2026-12-04/` — `drive_repl.py` and `run.sh`, four pty sessions run twice on 2026-12-04 in the official `python:3.15` image (CPython 3.15.2); raw keystroke and byte logs in `out/run1/` and `out/run2/`. Rank 1 (primary measurement). Backs: §1, §4, §5, §6. [^lab]
@@ -185,6 +185,7 @@ With `NO_COLOR=1` the prompt, the echoed code and the traceback carried no color
 - [What's New In Python 3.13](https://docs.python.org/3/whatsnew/3.13.html) — Python Software Foundation, 2024, retrieved 2026-12-04. Rank 1. Backs: §1, §2, §5. [^wn313]
 - [What's new in Python 3.14](https://docs.python.org/3/whatsnew/3.14.html) — Python Software Foundation, 2025, retrieved 2026-12-04. Rank 1. Backs: §2, §6. [^wn314]
 - [What's new in Python 3.15](https://docs.python.org/3/whatsnew/3.15.html) — Python Software Foundation, 2026, retrieved 2026-12-04. Rank 1. Backs: §2. [^wn315]
+- [XTerm Control Sequences (page title "ctlseqs(ms)")](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html) — Edward Moy, Stephen Gildea and Thomas Dickey (xterm maintainer), living ("updated for XTerm Patch #413 (2026/12/01)"), read 2026-12-04. Rank 1. Backs (the xterm project's own documentation): §4.8: `ESC [` is CSI (HTML lines 207–208), `CSI ? Pm h` is DECSET (939–940), mode 2004 sets bracketed paste mode (1065), and what that mode sends (2851–2858). Excerpt: `research/_audit/t201-sources-2026-12-04/sys/python-3-xterm-bracketed-paste.txt`. [^xterm]
 
 ## Related
 - `python/tooling/interactive-shell.md` — the reference synthesized from this deep dive.

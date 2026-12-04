@@ -1,0 +1,52 @@
+T-201 source excerpt (sys group), read 2026-12-04
+Claim: knowledge/python/extending/c-extensions-and-ctypes-deep-dive.md §4.5: a double comes back in a floating-point register, an int in the integer register (x86-64 Linux, the python:3.15 amd64 image)
+
+========================================================================
+Source:  https://gitlab.com/x86-psABIs/x86-64-ABI/-/blob/e1ce098331da5dbd66e1ffc74162380bcc213236/x86-64-ABI/low-level-sys-info.tex
+Repo:    x86-psABIs/x86-64-ABI on gitlab.com (System V Application Binary Interface, AMD64 Architecture Processor Supplement, LaTeX source)
+Version: master at commit e1ce098331da5dbd66e1ffc74162380bcc213236 (2025-03-12), the newest commit on 2026-12-04
+File:    x86-64-ABI/low-level-sys-info.tex
+Read:    2026-12-04, curl of https://gitlab.com/x86-psABIs/x86-64-ABI/-/raw/e1ce098331da5dbd66e1ffc74162380bcc213236/x86-64-ABI/low-level-sys-info.tex
+Lines:   576-582, 736-742, 758-759, 806-825
+------------------------------------------------------------------------
+  576: \begin{itemize}
+  577: \item Arguments of types (signed and unsigned) \code{_Bool}, \code{char},
+  578:   \code{short}, \code{int}, \code{long}, \code{long long}, and
+  579:   pointers are in the INTEGER class.
+  580: \item Arguments of types \code{_Float16}, \code{float}, \code{double},
+  581:   \code{_Decimal32},
+  582:   \code{_Decimal64} and \code{__m64} are in class SSE.
+  ...
+  736:       \multicolumn{1}{c}{Register} &
+  737:       \multicolumn{1}{c}{Usage}&
+  738:       \multicolumn{1}{l}{saved}\\
+  739:       \hline
+  740: \RAX & temporary register; with variable arguments passes
+  741: information about the number of vector registers used; 1$^{\rm st}$
+  742: return register & No \\
+  ...
+  758: \reg{xmm0}--\reg{xmm1} & used to pass and return floating point
+  759: arguments & No\\
+  ...
+  806: \paragraph{Returning of Values}
+  807: The returning of values is done according to the following algorithm:
+  808: \begin{enumerate}
+  809: \item Classify the return type with the classification algorithm.
+  810: 
+  811: \item If the type has class MEMORY, then the caller provides space for
+  812:    the return value and passes the address of this storage in \RDI as
+  813:    if it were the first argument to the function.  In effect, this
+  814:    address becomes a ``hidden'' first argument.  This storage must
+  815:    not overlap any data visible to the callee through other names
+  816:    than this argument.
+  817: 
+  818:    On return \RAX will contain the address that has been passed in by
+  819:    the caller in \RDI.
+  820: 
+  821: \item If the class is INTEGER, the next available register of the
+  822:    sequence \RAX, \RDX is used.
+  823: 
+  824: \item If the class is SSE, the next available vector register of the
+  825:    sequence \reg{xmm0}, \reg{xmm1} is used.
+  ...
+
