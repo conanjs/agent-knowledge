@@ -98,7 +98,7 @@ ranked-sources: true
 
 ## Rollback
 - `pg_hba.conf`: restore the previous file and run `SELECT pg_reload_conf();` ✅[^hba].
-- TLS: `ALTER SYSTEM RESET ssl;` then `SELECT pg_reload_conf();` (the lab turned `ssl` off and on with a reload ✅[^lab]); clients on `verify-full` or `require` then fail ✅[^lab].
+- TLS: `ALTER SYSTEM RESET ssl;` then `SELECT pg_reload_conf();` (the lab turned `ssl` off and on with a reload ✅[^lab]); clients on `require` then fail ✅[^lab]; `verify-ca` and `verify-full` also insist on TLS ✅[^libpqssl], so they fail too (not run against `ssl=off`). Corrected on 2026-12-04: this read "clients on `verify-full` or `require` then fail", marked as lab-verified; the lab ran only `require` against `ssl=off`.
 - Passwords cannot be turned back into MD5 without resetting them under `password_encryption = 'md5'`, which 18 deprecates ✅[^pw] ✅[^lab].
 
 ## Takeaways
@@ -109,7 +109,7 @@ ranked-sources: true
 - Reset MD5 passwords before removing the last `md5` line.
 
 ## Verification status
-- Verified: 61 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 62 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/postgresql/client-auth-tls-2026-12-04/` ([README](../../research/postgresql/client-auth-tls-2026-12-04/README.md)) — lab of 2026-12-04: `postgres:18` (18.7), OpenSSL 3.5.9, throwaway certificates inside the container; outputs `out-hba.txt`, `out-md5.txt`, `out-ssl.txt`, `out-clientcert.txt`, `out-reload.txt`, `out-server-log.txt`. [^lab]
@@ -117,7 +117,7 @@ ranked-sources: true
 - [PostgreSQL 18: 20.1 The pg_hba.conf File](https://www.postgresql.org/docs/18/auth-pg-hba-conf.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, Steps 5–6, 8, Verify, Troubleshooting, Rollback. [^hba]
 - [PostgreSQL 18: 20.5 Password Authentication](https://www.postgresql.org/docs/18/auth-password.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, Goal & prerequisites, Steps 1–3, Troubleshooting, Rollback. [^pw]
 - [PostgreSQL 18: 20.12 Certificate Authentication](https://www.postgresql.org/docs/18/auth-cert.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Step 8, Troubleshooting. [^cert]
-- [PostgreSQL 18: 32.19 SSL Support](https://www.postgresql.org/docs/18/libpq-ssl.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, Goal & prerequisites, Steps 7–8, Troubleshooting. [^libpqssl]
+- [PostgreSQL 18: 32.19 SSL Support](https://www.postgresql.org/docs/18/libpq-ssl.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, Goal & prerequisites, Steps 7–8, Troubleshooting, Rollback. [^libpqssl]
 
 ## Related
 - `postgresql/client-authentication-deep-dive.md` — the full matrix, client-certificate variants, OAuth and the reload behaviour.

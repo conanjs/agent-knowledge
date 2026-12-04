@@ -97,7 +97,7 @@ The operator lists come from the GIN built-in operator class table ✅[^gin] and
 
 ## 4. Worked examples
 
-1,000,000 documents, 200 MB table, everything in cache, parallel query off; buffers are the index node's shared hits ✅[^lab].
+1,000,000 documents, 200 MB table, the table in cache, parallel query off; buffers are the index node's shared buffers, all hits except the Q5 B-tree's 11, which were reads ✅[^lab]. Corrected on 2026-12-04: this read "everything in cache … buffers are the index node's shared hits"; `out-indexes.txt` shows `Buffers: shared read=11` on the Q5 B-tree index node.
 
 | Query | Rows | No index | GIN `jsonb_ops` | GIN `jsonb_path_ops` | B-tree `(doc->>'status')` + GIN `(doc->'tags')` |
 |---|---|---|---|---|---|

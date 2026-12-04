@@ -51,7 +51,7 @@ en-US-x-icu       | -a 10 9 a A ä a- b B e é f o Ö ß Z
  pg_collation.collversion (recorded)  vs  pg_collation_actual_version(oid) (library now)
         differ ──► WARNING on first use in a session ──► REINDEX dependents ──► ALTER COLLATION … REFRESH VERSION
 ```
-Provider list and builtin locales: ✅[^create] ✅[^locale]; the version numbers are the lab's ✅[^lab]; the warning and repair order: ✅[^alter].
+Provider list and builtin locales: ✅[^create] ✅[^locale]; the version numbers are the lab's ✅[^lab]; the warning and repair order: ✅[^alter]; once per session, because the backend builds each collation's locale once and caches it: ✅[^src-locale].
 
 ## 3. How it works
 
@@ -102,7 +102,7 @@ Provider list and builtin locales: ✅[^create] ✅[^locale]; the version number
 | Collation | Provider | Order | Case mapping | Stability | Source |
 |---|---|---|---|---|---|
 | `C` / `POSIX` | libc | byte | ASCII only | all versions, per encoding | ✅[^coll] ✅[^lab] |
-| `ucs_basic` | builtin | code point | — | all versions | ✅[^coll] |
+| `ucs_basic` | builtin | code point | — | all versions | ✅[^coll] ✅[^lab] (provider `b`) |
 | `pg_c_utf8` | builtin | code point | simple | within a major version | ✅[^coll] ✅[^lab] |
 | `pg_unicode_fast` | builtin | code point | full | within a major version | ✅[^coll] ✅[^lab] |
 | `en_US.utf8` | libc | language | — | follows glibc | ✅[^locale] ✅[^lab] |
@@ -121,8 +121,8 @@ Provider list and builtin locales: ✅[^create] ✅[^locale]; the version number
 | Case-insensitive search with `ILIKE` on a `ci` column | Error; use `LIKE` ✅[^match] ✅[^lab] |
 | `citext`-style uniqueness with a nondeterministic collation | Works ✅[^lab]; indexes are larger (no deduplication) ✅[^coll] ✅[^lab] |
 | `upper()` for case-insensitive comparison | Depends on the mapping: `ß` stays under simple mapping ✅[^lab] |
-| A version warning that appears only sometimes | It appears on first comparing use in a session ✅[^alter] ✅[^lab] |
-| Choosing a provider for a new database | Code point order with builtin avoids library drift but gives non-linguistic order (analysis, ours) ⚠️ unverified |
+| A version warning that appears only sometimes | It appears on the first comparing use in a session ✅[^lab]: the check runs when the collation is used ✅[^alter], and the backend builds each collation's locale once and caches it for the session ✅[^src-locale]. Corrected on 2026-12-04: this cell cited only [^alter] and [^lab]; the `ALTER COLLATION` page does not mention sessions |
+| Choosing a provider for a new database | The builtin provider uses built-in operations, not an external library ✅[^locale]; its collations sort by Unicode code point rather than natural language order, and `pg_c_utf8` and `pg_unicode_fast` are stable within a PostgreSQL major version ✅[^coll]: no library drift, but non-linguistic order, and behaviour may change at a major upgrade. Corrected on 2026-12-04: this cell read "Code point order with builtin avoids library drift but gives non-linguistic order", marked as unverified analysis; both pages state it |
 
 ## References
 - `research/postgresql/collations-2026-12-04/` ([README](../../research/postgresql/collations-2026-12-04/README.md)) — lab of 2026-12-04: `postgres:18` (18.7, digest `sha256:64c8b0d3…`), glibc 2.41, ICU 76.1; `collations.sql`, `drift.sql`, `drift2.sql`, `drift3.sql`, `run.sh`; outputs `out-collations.txt`, `out-drift.txt`, `out-env.txt`. [^lab]
@@ -131,6 +131,7 @@ Provider list and builtin locales: ✅[^create] ✅[^locale]; the version number
 - [PostgreSQL 18: ALTER COLLATION](https://www.postgresql.org/docs/18/sql-altercollation.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, §1, §2, §3.5, §6. [^alter]
 - [PostgreSQL 18: CREATE COLLATION](https://www.postgresql.org/docs/18/sql-createcollation.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: §2, §3.1, §3.4. [^create]
 - [PostgreSQL 18: 9.7 Pattern Matching](https://www.postgresql.org/docs/18/functions-matching.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, §3.4, §6. [^match]
+- [src/backend/utils/adt/pg_locale.c at REL_18_7](https://github.com/postgres/postgres/blob/REL_18_7/src/backend/utils/adt/pg_locale.c) — PostgreSQL source, tag REL_18_7, 2026. Rank 1. Backs: §2, §6: `create_pg_locale` raises the version-mismatch warning, and `pg_newlocale_from_collation` caches the result for the backend's lifetime ("called only once per session"). [^src-locale]
 
 ## Related
 - `postgresql/collations-and-text-ordering.md` — the concept doc distilled from this deep dive.

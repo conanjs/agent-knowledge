@@ -45,7 +45,7 @@ PostgreSQL 18 documentation (sections 8.14.4, 9.16 and 65.4.2) and a lab on Post
 |---|---|---|
 | GIN `jsonb_ops` on `doc` | 77,422,592 bytes ✅[^lab] | 276 ✅[^lab] |
 | GIN `jsonb_path_ops` on `doc` | 70,434,816 bytes ✅[^lab] | 8 ✅[^lab] |
-| B-tree on `(doc->>'status')` | 6,987,776 bytes ✅[^lab] | — (`->>` query: 11) ✅[^lab] |
+| B-tree on `(doc->>'status')` | 6,987,776 bytes ✅[^lab] | — (`->>` query: 11, reads from disk, not hits) ✅[^lab] |
 | GIN on `(doc->'tags')` | 4,202,496 bytes ✅[^lab] | — (`doc->'tags' @> '["t7"]'`: 9) ✅[^lab] |
 
 ### Index DDL

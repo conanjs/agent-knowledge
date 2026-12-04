@@ -146,7 +146,7 @@ All on 18.7, one container, TCP to `127.0.0.1` or `pg-server` ✅[^lab]:
 |---|---|
 | "A `reject` line anywhere blocks that user" | Only if no earlier line matches ✅[^hba] ✅[^lab] |
 | "If the password fails, the next line is tried" | Never ✅[^hba] ✅[^lab] |
-| A `trust` line for `host all all all` left from setup | Anyone who reaches the port gets in as any role (analysis, ours, from the method's definition ✅[^hba]) ⚠️ unverified |
+| A `trust` line for `host all all all` left from setup | Anyone who can connect gets in as any role they wish, with no password ✅[^hba]. Corrected on 2026-12-04: this cell was marked as unverified analysis ("analysis, ours, from the method's definition"); section 20.1 states it for `trust` directly |
 | Switching lines to `scram-sha-256` before resetting MD5 passwords | Those users are locked out ✅[^pw] ✅[^lab] |
 | "The default `sslmode` encrypts" | Only if the server offers TLS; with `ssl=off` it connected in clear text, no error ✅[^lab] |
 | "`allow` means TLS when possible" | It tried without TLS first and connected in clear text against a TLS server ✅[^lab] |

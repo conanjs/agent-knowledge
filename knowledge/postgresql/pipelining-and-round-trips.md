@@ -21,7 +21,7 @@ ranked-sources: true
 ## Problem
 - A request handler that sends many small `INSERT`s to a distant server waits one network round trip per statement; pipelining helps most when that latency is high ✅[^libpq].
 - After turning on pipelining in autocommit mode, one duplicate key in a batch leaves no rows at all, although the earlier statements had already returned success ✅[^lab].
-- After one failed transaction in a pipeline, every later statement on the connection fails with `current transaction is aborted` ✅[^lab].
+- After one failed explicit transaction in a pipeline, the next segment's first statement failed with `current transaction is aborted` and the rest of that segment was skipped ✅[^lab]. Corrected on 2026-12-04: this read "every later statement on the connection fails"; the lab measured only the next segment.
 - `CREATE DATABASE` works in `psql` but fails in the pipelined migration runner with `cannot run inside a transaction block` ✅[^lab].
 
 ## Mental model
@@ -84,7 +84,7 @@ Table `t (id int PRIMARY KEY)`, emptied before each run; "dup" inserts an id tha
 |---|---|---|
 | One Sync per batch | Fewest messages; the batch is all-or-nothing ✅[^proto] | One bad row discards the batch ✅[^lab] |
 | A Sync per statement or per unit of work | Each unit commits on its own ✅[^proto] ✅[^lab] | More `ReadyForQuery` messages to track ✅[^proto] |
-| Explicit `BEGIN … COMMIT` blocks in the pipeline | Clear transaction scope ✅[^libpq] | A failed block must be rolled back before the connection is usable ✅[^lab] |
+| Explicit `BEGIN … COMMIT` blocks in the pipeline | Clear transaction scope ✅[^libpq] | A failed block stays aborted after its Sync, and the next segment is refused ✅[^lab]; a `ROLLBACK` restores the session, as the protocol page states for a failed block left by a simple Query message ✅[^proto] (not measured in a pipeline). Corrected on 2026-12-04: this read "A failed block must be rolled back before the connection is usable", marked as lab-verified; the lab never sent `ROLLBACK` |
 | A single set-based statement instead of a pipeline | One statement, server-side ✅[^libpq] | Needs the work to fit one statement ✅[^libpq] |
 | Pipelining at all | Fewer round trips when latency is high ✅[^libpq] | More memory on client and server ✅[^libpq] |
 
@@ -96,7 +96,7 @@ Table `t (id int PRIMARY KEY)`, emptied before each run; "dup" inserts an id tha
 - Expect psycopg to raise a pipeline error at a sync point or block exit, not on the failing `execute`.
 
 ## Verification status
-- Verified: 53 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 54 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - `research/postgresql/pipelining-2026-12-04/` ([README](../../research/postgresql/pipelining-2026-12-04/README.md)) — lab of 2026-12-04: `postgres:18` (18.7), psycopg 3.2.6, libpq 19.0; `pipeline_lab.py`, `run.sh`; outputs `out-pipeline.txt`, `out-env.txt`. [^lab]
@@ -106,6 +106,6 @@ Table `t (id int PRIMARY KEY)`, emptied before each run; "dup" inserts an id tha
 - [psycopg 3: Pipeline mode support](https://www.psycopg.org/psycopg3/docs/advanced/pipeline.html) — psycopg project, living. Rank 1. Backs: How it works 6, Edge cases. [^psycopg]
 
 ## Related
-- `postgresql/pipelining-deep-dive.md` — all eleven measured cases with full result lists.
+- `postgresql/pipelining-deep-dive.md` — all twelve measured cases (corrected on 2026-12-04: was "eleven") with full result lists.
 - `postgresql/transactions-and-isolation-deep-dive.md` — the aborted transaction state.
 - `postgresql/data-model-and-sql.md` — parameter binding and batch writes.

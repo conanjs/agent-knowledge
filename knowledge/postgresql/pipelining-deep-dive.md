@@ -16,7 +16,7 @@ ranked-sources: true
 ## Summary
 **TL;DR:** Pipeline mode lets a client send many statements before reading any result, so a batch costs one network round trip instead of one per statement ✅[^libpq]. The unit of failure is the stretch between two Sync messages: an error makes the server skip every later command until the next Sync, and a Sync closes an implicit transaction with a commit or a rollback, but leaves a `BEGIN` block open ✅[^proto] ✅[^lab]. Measured on PostgreSQL 18.7: four inserts behind one Sync with the third failing committed nothing; the same four with a Sync after each committed three; and an explicit block that failed stayed aborted after its Sync, so the next segment was refused too ✅[^lab].
 **Use this when:** you turn on pipelining (libpq, psycopg `conn.pipeline()`, `executemany`) and must know which statements committed after an error, where to put sync points, or why a statement fails only inside a pipeline.
-**Depth:** the extended query messages (Parse, Bind, Execute, Sync), the implicit transaction and its boundaries, error skipping, eleven measured cases (implicit, one and two explicit transactions, a Sync after each, mixing implicit and explicit, `CREATE DATABASE`, a `COMMIT` whose result was never read, and psycopg's high-level API), the restrictions of pipeline mode, and the client-side rules. Not measured: the latency saving (no timing in this lab).
+**Depth:** the extended query messages (Parse, Bind, Execute, Sync), the implicit transaction and its boundaries, error skipping, twelve measured cases (corrected on 2026-12-04: was "eleven"; the lab has A1, A2, B, C, C2, C3, D1, D2, E, F, G, H) (implicit, one and two explicit transactions, a Sync after each, mixing implicit and explicit, `CREATE DATABASE`, a `COMMIT` whose result was never read, and psycopg's high-level API), the restrictions of pipeline mode, and the client-side rules. Not measured: the latency saving (no timing in this lab).
 
 ## 1. Mental model
 
@@ -95,7 +95,7 @@ A client "must not assume that work is committed when it sends a COMMIT"; only t
 - Query strings with several SQL commands, `COPY`, `PQsendQuery` (simple query protocol) and synchronous calls such as `PQexec` are not allowed ✅[^libpq].
 - libpq recommends non-blocking mode; in blocking mode the client and server can deadlock when both buffers fill ✅[^libpq].
 - Pipelining uses more memory on both client and server ✅[^libpq].
-- psycopg needs libpq 14 or later (`Pipeline.is_supported()`) and calls its pipeline support experimental ✅[^psycopg]. The lab's psycopg 3.2.6 reported `True` with libpq 19.0 ✅[^lab].
+- psycopg needs libpq 14 or later (`Pipeline.is_supported()`) and calls its pipeline support experimental ✅[^psycopg]. The lab's psycopg 3.2.6 (C implementation) ran on libpq 19.0 (`psycopg 3.2.6 impl c libpq 190000`) and its pipelines worked (cases F to H) ✅[^lab]; `is_supported()` itself was not called. Corrected on 2026-12-04: this read "The lab's psycopg 3.2.6 reported `True` with libpq 19.0"; the lab never printed `is_supported()`.
 
 ## 4. Worked examples
 
@@ -147,7 +147,7 @@ Case F matches psycopg's warning that the line raising the error depends on when
 | "Count command results to know when the batch is done" | Count ReadyForQuery (sync results) instead ✅[^proto] |
 | "The error is raised on the line that caused it" | psycopg raises it when results arrive, often at a sync or block exit ✅[^psycopg] ✅[^lab] |
 | "A lost connection after sending `COMMIT` means nothing was written" | Case E committed though no result was read ✅[^lab] |
-| `CREATE DATABASE`, `VACUUM` and similar inside a pipeline | Must be first after a Sync ✅[^proto]; `VACUUM` was not run here |
+| `CREATE DATABASE`, `VACUUM` and similar inside a pipeline | Commands that cannot run inside a transaction block, such as `CREATE DATABASE`, must be first after a Sync ✅[^proto]; `VACUUM` is one of them ✅[^vacuum] and was not run here. Corrected on 2026-12-04: `VACUUM` was attributed to [^proto], which names only `CREATE DATABASE` |
 | Pipelining a read-modify-write loop | Often a single set-based statement is better ✅[^libpq] |
 | Sync after every statement to isolate errors | Isolates failures; the libpq page does not say what it costs, and this lab did not time it ⚠️ unverified |
 
@@ -156,6 +156,7 @@ Case F matches psycopg's warning that the line raising the error depends on when
 - [PostgreSQL 18: 32.5 Pipeline Mode](https://www.postgresql.org/docs/18/libpq-pipeline-mode.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, §1, §2, §3.2, §3.3, §3.5–§3.7, §5, §6. [^libpq]
 - [PostgreSQL 18: 54.2 Message Flow](https://www.postgresql.org/docs/18/protocol-flow.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: Summary, §1, §3.1–§3.5, §5, §6. [^proto]
 - [psycopg 3: Pipeline mode support](https://www.psycopg.org/psycopg3/docs/advanced/pipeline.html) — psycopg project, living. Rank 1. Backs: §3.2, §3.5, §3.7, §4, §5, §6. [^psycopg]
+- [PostgreSQL 18: VACUUM](https://www.postgresql.org/docs/18/sql-vacuum.html) — PostgreSQL Global Development Group, 2025. Rank 1. Backs: §6 ("`VACUUM` cannot be executed inside a transaction block"). [^vacuum]
 
 ## Related
 - `postgresql/pipelining-and-round-trips.md` — the concept doc distilled from this deep dive.
