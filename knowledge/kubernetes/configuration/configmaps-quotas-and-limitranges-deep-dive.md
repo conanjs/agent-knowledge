@@ -61,7 +61,7 @@ The lab pod `cm-reader` read the key `greeting` three ways: as the env var `GREE
 3. On its next sync of the pod, the kubelet writes the new files into a new timestamped folder and switches the `..data` link to it. The documented worst case is the kubelet sync period plus the cache delay. ✅[^cm] The lab mount showed `..data -> ..2026_12_03_21_29…` before and a new timestamped folder after. ✅[^l10][^l11]
 4. The application must re-read the file; Kubernetes does not signal it. ⚠️ unverified (analysis, ours: none of the pages read describes a notification)
 
-Lab, `syncFrequency: 1m0s`, polling every 5 s: the file still read `hello` at `t+84s` and `bonjour` at `t+89s`. ✅[^l00][^l11] So "about a minute" is a typical wait, not a bound to rely on. ⚠️ unverified (analysis, ours: one run; the 89 s exceeds the 60 s sync period plus a watch delay, so some extra delay, such as jitter, is at work)
+Lab, `syncFrequency: 1m0s`, polling every 5 s: the file still read `hello` at `t+84s` and `bonjour` at `t+89s`. ✅[^l00][^l11] So "about a minute" is a typical wait, not a bound to rely on. ⚠️ unverified (analysis, ours: two runs, 89 s here and 74 s in the first run, whose output was overwritten and is recorded only in the lab README's run history ✅[^readme]; both exceed the 60 s sync period plus a watch delay, so some extra delay, such as jitter, is at work. Corrected on 2026-12-04: this said "one run")
 
 ### 3.3 Results
 
@@ -114,7 +114,7 @@ The quota tracks the namespace's usage. A create or update that would exceed `ha
 | p2, request 600m | `exceeded quota: team-quota, requested: requests.cpu=600m, used: requests.cpu=600m, limited: requests.cpu=1` | ✅[^l32] |
 | Deployment, 3 replicas of 100m | Deployment created, `2/3` ready; ReplicaSet events `FailedCreate … exceeded quota: team-quota, requested: pods=1, used: pods=3, limited: pods=3` | ✅[^l33] |
 
-The Deployment row is the trap the page warns about: the Deployment object itself is accepted, and the shortfall shows only in its ReplicaSet's events and status. ✅[^rq][^l33] A LimitRange in the same namespace avoids the "must specify" rejection by filling in defaults. ✅[^rq]
+The Deployment row is the trap the page warns about: the Deployment object itself is accepted, and the page says to check the Deployment's status, for example with `kubectl describe`. ✅[^rq] In the lab the Deployment showed only the count, `2/3`, and the quota message appeared in the ReplicaSet's `FailedCreate` events; the lab did not run `kubectl describe deployment`. ✅[^l33] (Corrected on 2026-12-04: this said the shortfall "shows only in its ReplicaSet's events and status", but `kubectl get deploy` itself showed `2/3`.) A LimitRange in the same namespace avoids the "must specify" rejection by filling in defaults. ✅[^rq]
 
 ## 6. PID limits
 
@@ -132,11 +132,11 @@ The lab started k3s with `--kubelet-arg=pod-max-pids=128`; the kubelet's live co
 | Classic fork bomb `b(){ b \| b & }; b` with a 200m CPU limit | after 20 s: `pids.max=128 pids.current=128`, `max 66` refused forks; node `Ready`, another pod's `kubectl exec` worked, all pods together held 283 PIDs against the kernel's `pid_max` of 4,194,304 | ✅[^l41] |
 | `kubectl exec` into the full pod | fails: `runc init … unable to spawn stage-2: Resource temporarily unavailable` | ✅[^l40][^l42] |
 
-This is the protection the page describes: one pod cannot exhaust the node's PIDs, though a per-pod limit does not protect the node agents themselves, and `pid.available` eviction is only a periodic signal, not a limit. ✅[^pid] What a workload does after a failed fork (crash, retry, fail its probes) decides whether the pod gets restarted. ✅[^pid]
+This is the protection the page describes: one pod cannot exhaust the node's PIDs, though a per-pod limit does not protect the node agents themselves, and `pid.available` eviction is only a periodic signal, not a limit. ✅[^pid] What a workload does after a failed fork (crash, retry, fail its probes) decides whether the pod gets rescheduled; the page says it "may or may not lead to rescheduling". ✅[^pid] (Corrected on 2026-12-04: this said "restarted".)
 
 ### 6.3 Zombies keep their PIDs
 
-When the loop's shell died, its 124 `sleep` children were re-parented to the container's PID 1, a plain `sleep` that never calls `wait`. 35 s after the sleeps ended, the pod still held 126 PIDs, `cgroup.procs` listed only `sleep` and `pause`, and PID 1 had 124 children in state `Z` (zombie); `kubectl exec` still failed. ✅[^l42] Analysis, ours: a PID 1 that reaps children (an init such as `tini`, or a shell that waits) avoids this, and a zombie leak can exhaust a pod's PID limit with no CPU or memory use at all. ⚠️ unverified
+When the loop's shell died, its 124 `sleep` children were re-parented to the container's PID 1, a plain `sleep` that never calls `wait`. 35 s after the 30 s sleeps started, so about 5 s after they ended, the pod still held 126 PIDs (corrected on 2026-12-04: this said "35 s after the sleeps ended"; `run.sh` waits 35 s after the loop that starts them), `cgroup.procs` listed only `sleep` and `pause`, and PID 1 had 124 children in state `Z` (zombie); `kubectl exec` still failed. ✅[^l42] Analysis, ours: a PID 1 that reaps children (an init such as `tini`, or a shell that waits) avoids this, and a zombie leak can exhaust a pod's PID limit with no CPU or memory use at all. ⚠️ unverified
 
 ## 7. Edge cases and pitfalls
 
@@ -161,6 +161,7 @@ When the loop's shell died, its 124 `sleep` children were re-parented to the con
 - [Pod Quality of Service Classes](https://kubernetes.io/docs/concepts/workloads/pods/pod-qos/) — Kubernetes project, living (retrieved 2026-12-04). Backs: §4.2 QoS criteria and eviction order. [^qos]
 - [Resource Management for Pods and Containers](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) — Kubernetes project, living (retrieved 2026-12-04). Backs: §4.2 a limit is copied into a missing request. [^res]
 - [Lab README](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/README.md) — `research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/`: manifests, `run.sh`, `sources.md`, run history; `rancher/k3s:v1.36.7-k3s1@sha256:554a006738a9a290295ac4bcd3c14ec850e75da3bec7b112da4131d5f9ab202f`, 2026-12-04.
+- [Lab README, run history](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/README.md#run-history) — the first ConfigMap run's 74 s, output overwritten. [^readme]
 - [out/00-smoke.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/00-smoke.txt) — versions, kubelet settings. [^l00]
 - [out/10-configmap-before.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/10-configmap-before.txt) — three consumers before the change. [^l10]
 - [out/11-configmap-update.txt](../../../research/kubernetes/configmaps-quotas-and-limitranges-2026-12-04/out/11-configmap-update.txt) — the change, polled. [^l11]

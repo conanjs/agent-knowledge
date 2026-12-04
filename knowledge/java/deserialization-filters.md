@@ -121,7 +121,7 @@ Filter actions go to the `java.io.serialization` logger: level `FINE` logs rejec
 
 ## 8. What patterns cannot do
 
-A pattern filter cannot allow different array sizes per class, cannot match by supertype or interface, and keeps no state between classes; it is called for interfaces named in the stream, not for interfaces that the read classes implement. A custom `ObjectInputFilter` (a lambda over `FilterInfo`) can do the first three. ✅[^pat]
+A pattern filter cannot allow different array sizes per class, cannot match by supertype or interface, and keeps no state between classes; it is called for interfaces named in the stream, not for interfaces that the read classes implement. ✅[^pat] A custom `ObjectInputFilter` (a lambda over `FilterInfo`) is ordinary code called for each check with the `Class` (`serialClass()`) and the array length (`arrayLength()`) ✅[^oif], so it can set a size per class, test a supertype on the `Class` object, and keep state in its own fields: the first three. The lab did not run a custom filter. (Corrected on 2026-12-04: this sentence shared the ✅[^pat] of the sentence before, but the pattern-filter guide does not say it; it now rests on the `ObjectInputFilter` API.)
 
 ## 9. Checklist for a review
 

@@ -82,7 +82,7 @@ JEP 515's profiles target warm-up, the period until hot methods are JIT-compiled
 | Configuration | `Runtime` used after GC (bytes) | `jcmd GC.heap_info` used | Runs |
 |---|---|---|---|
 | default headers | 58,249,664 | 57,877K | identical in all 3 of both sessions |
-| `-XX:+UseCompactObjectHeaders` | 42,145,000 (42,145,008 once) | 42,150K | identical in all 3 |
+| `-XX:+UseCompactObjectHeaders` | 42,145,000 (42,145,008 once) | 42,150K | `jcmd` figure identical in all 3 of both sessions; `Runtime` bytes 42,145,008 in run 3 of the first session, 42,145,000 in the other five |
 
 ✅[^fp][^med][^qmed]
 
@@ -99,7 +99,7 @@ JEP 515's profiles target warm-up, the period until hot methods are JIT-compiled
 | The cache records header and pointer modes | `created with … UseCompactObjectHeaders = 0`: the lab's cache was trained without compact headers | ✅[^aotlog] |
 | One-step training with a large heap | Needs twice the heap: the child gets the same size | ✅[^jep514] |
 
-The `java` manual recommends the default `AOTMode=auto` for production, because a cache that fails to load is then skipped, and calls `AOTMode=on` a fail-fast debugging aid. ✅[^man] JEP 483 notes that `on` is renamed `required` in JDK 27. ✅[^jep483] The lab did not test whether a cache trained without compact headers loads in a run that enables them; train with the flags production uses.
+The `java` manual recommends the default `AOTMode=auto` for production, because a cache that fails to load is then skipped, and calls `AOTMode=on` a fail-fast debugging aid. ✅[^man] JEP 483 notes that `on` is renamed `required` in JDK 27. ✅[^jep483] The JDK 27 `java` manual keeps `on` as an alias for `required`: its use is discouraged and its support "may be deprecated and removed in future releases", so the manual still accepts `on` on JDK 27 (not run in the lab). ✅[^man27] The lab did not test whether a cache trained without compact headers loads in a run that enables them; train with the flags production uses.
 
 ## 6. What to do with this
 
@@ -112,6 +112,7 @@ The steps are in [add an AOT cache and compact headers to a service](add-aot-cac
 ## References
 - [Class Data Sharing](https://docs.oracle.com/en/java/javase/25/vm/class-data-sharing.html) — Oracle, JDK 25 HotSpot Virtual Machine Guide. Backs: §1 default archive, `-Xshare:off`, sharing between JVMs. [^cds]
 - [The java Command](https://docs.oracle.com/en/java/javase/25/docs/specs/man/java.html) — Oracle, JDK 25. Backs: §1 options off by default; §4 4 bytes per object on average; §5 `AOTMode` values, `auto` for production, `on` exits. [^man]
+- [The java Command, JDK 27](https://docs.oracle.com/en/java/javase/27/docs/specs/man/java.html) — Oracle, JDK 27 (retrieved 2026-12-04). Backs: §5 `on` is a discouraged alias for `required`. [^man27]
 - [JEP 483: Ahead-of-Time Class Loading & Linking](https://openjdk.org/jeps/483) — OpenJDK, JDK 24. Backs: §1, §2 consistency rules, §3 the 42% figures, §5 the JDK 27 rename. [^jep483]
 - [JEP 514: Ahead-of-Time Command-Line Ergonomics](https://openjdk.org/jeps/514) — OpenJDK, JDK 25. Backs: §2 one-step training and its heap, §5. [^jep514]
 - [JEP 515: Ahead-of-Time Method Profiling](https://openjdk.org/jeps/515) — OpenJDK, JDK 25. Backs: §1 profiles in the cache, §3 warm-up not measured. [^jep515]

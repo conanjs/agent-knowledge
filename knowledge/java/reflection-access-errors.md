@@ -70,7 +70,7 @@ Abbreviations: JDK, Java Development Kit; JVM, Java Virtual Machine; JEP, JDK En
 ## Lookup notes
 - `getDeclaredField` and `Class.forName` succeed whatever the module rules; the error comes at `setAccessible`, `get`, `set` or `invoke`. ✅[^r01][^m1]
 - `trySetAccessible()` returns `false` where `setAccessible(true)` would throw; it never grants more. ✅[^ao][^r01][^r03]
-- `sun.misc.Unsafe` itself is reachable: `setAccessible` on `Unsafe.theUnsafe` worked with no flag and no warning, because `jdk.unsupported` keeps `sun.misc` open. Only the memory-access methods warn. ✅[^u01][^jep403]
+- `sun.misc.Unsafe` itself is reachable: `setAccessible` on `Unsafe.theUnsafe` worked with no flag and no warning, because `jdk.unsupported` keeps `sun.misc` open. Only the memory-access methods warn. ✅[^u01][^jep403] `Unsafe.addressSize()` is an exception seen in the lab: JEP 471 lists it among the memory-access methods ✅[^jep471], yet it printed no warning on Temurin 25.0.5.1 ✅[^u01].
 - `jdeps --jdk-internals` lists compiled references (`jdk.internal.misc.VM`, `sun.misc.Unsafe`) but not reflection by name; tests on the new JDK find the rest. ✅[^j1]
 - Setting a final instance field worked on 25, but code that read a constant final field kept the compiled value (`42` by reflection, `1` in code). ✅[^r13][^field]
 
@@ -81,10 +81,11 @@ Abbreviations: JDK, Java Development Kit; JVM, Java Virtual Machine; JEP, JDK En
 - Treat every `--add-opens` added during an upgrade as a debt on the library that needs it, and grep start-up logs for `Unknown module`, `not in` and `sun.misc.Unsafe`.
 
 ## Verification status
-- Verified: 59 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 61 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [JEP 403: Strongly Encapsulate JDK Internals](https://openjdk.org/jeps/403) — OpenJDK, JDK 17, read 2026-12-04. Backs: `--illegal-access` obsolete; `sun.misc` open in `jdk.unsupported`. [^jep403]
+- [JEP 471: Deprecate the Memory-Access Methods in sun.misc.Unsafe for Removal](https://openjdk.org/jeps/471) — OpenJDK, JDK 23, read 2026-12-04. Backs: `addressSize` is on the list of memory-access methods. [^jep471]
 - [JEP 498: Warn upon Use of Memory-Access Methods in sun.misc.Unsafe](https://openjdk.org/jeps/498) — OpenJDK, JDK 24, read 2026-12-04. Backs: default `warn`, one warning per run. [^jep498]
 - [JEP 500: Prepare to Make Final Mean Final](https://openjdk.org/jeps/500) — OpenJDK, delivered in JDK 26, read 2026-12-04. Backs: the JDK 26 warning text, options and JFR event. [^jep500]
 - [AccessibleObject](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/reflect/AccessibleObject.html) — Oracle, Java SE 25 API, read 2026-12-04. Backs: when `setAccessible` succeeds; non-modifiable finals; `trySetAccessible`. [^ao]

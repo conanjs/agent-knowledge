@@ -27,14 +27,16 @@ Teams install operators and webhooks every day, and the failure modes are not ob
 ## Mental model
 **Analogy:** the API server is a records office. A CRD adds a new form with filling-in rules; the operator is the clerk who carries out each form and stamps the "status" box, which only clerks may write. Admission is the counter: a ValidatingAdmissionPolicy is a checklist the counter clerk reads; a webhook is a phone call to another office, and under "Fail", no answer means the form is refused.
 
-**Artifact:** the lab's webhook registration (abridged) ✅[^l40]:
+**Artifact:** the lab's webhook registration (abridged; `sideEffects` and `admissionReviewVersions` left out; corrected on 2026-12-04: it showed only the `widgets` rule, without the `configmaps` rule that the Edge case "ConfigMaps in the namespace too" depends on) ✅[^l40][^m41]:
 
 ```yaml
 kind: ValidatingWebhookConfiguration
 webhooks:
 - name: widgets.lab.example.com
   clientConfig: {service: {name: widget-webhook, namespace: ext-system, path: /validate}, caBundle: <CA>}
-  rules: [{apiGroups: [lab.example.com], resources: [widgets], operations: [CREATE, UPDATE], apiVersions: [v1]}]
+  rules:
+  - {apiGroups: [lab.example.com], resources: [widgets], operations: [CREATE, UPDATE], apiVersions: [v1]}
+  - {apiGroups: [""], resources: [configmaps], operations: [CREATE, UPDATE], apiVersions: [v1]}   # why ConfigMap writes fail too (Edge cases)
   namespaceSelector: {matchLabels: {webhook-demo: "on"}}
   failurePolicy: Fail      # the default
   timeoutSeconds: 5        # default 10
@@ -105,6 +107,7 @@ k3s v1.36.7, CRD `widgets.lab.example.com` (size 1 to 10, color red or blue, sta
 - [out/22-controller-drift.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/22-controller-drift.txt) — lab. [^l22]
 - [out/23-controller-gc.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/23-controller-gc.txt) — lab. [^l23]
 - [out/30-vap.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/30-vap.txt) — lab. [^l30]
+- [manifests/41-webhook-config.template.yaml](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/manifests/41-webhook-config.template.yaml) — lab manifest, the full webhook registration. [^m41]
 - [out/40-webhook-deploy.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/40-webhook-deploy.txt) — lab. [^l40]
 - [out/41-webhook-deny.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/41-webhook-deny.txt) — lab. [^l41]
 - [out/42-webhook-down-fail.txt](../../../research/kubernetes/custom-resources-operators-webhooks-2026-12-04/out/42-webhook-down-fail.txt) — lab. [^l42]

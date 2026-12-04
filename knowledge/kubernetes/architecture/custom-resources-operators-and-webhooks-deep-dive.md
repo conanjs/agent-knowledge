@@ -77,8 +77,8 @@ Operators are software extensions that use custom resources to manage applicatio
 |---|---|---|
 | Controller starts with `w1` present | `Ready`, `widget-w1`, observedGeneration 1; ConfigMap `{"color":"red","size":"3"}`, owner `Widget/w1`, `controller=true` | ✅[^l20] |
 | `spec.size` 3 → 5 | generation 2, observedGeneration 2, ConfigMap size 5 | ✅[^l21] |
-| ConfigMap deleted by hand | recreated within the 10 s resync (log `created configmap widget-w1`, 5 s later) | ✅[^l22][^l23] |
-| Widget deleted | ConfigMap gone 5 s later | ✅[^l23] |
+| ConfigMap deleted by hand | recreated on the next 10 s resync: log `created configmap widget-w1` at 21:37:16, 10 s after the controller started; `kubectl get` 15 s after the delete showed `AGE 14s`, so about 1 s after the delete (corrected on 2026-12-04: this cell said "5 s later", which was the gap to the update log line at 21:37:11, not to the delete) | ✅[^l22][^l23] |
+| Widget deleted | ConfigMap gone when listed 5 s after the delete; when the garbage collector removed it was not timed (corrected on 2026-12-04: this cell said "gone 5 s later") | ✅[^l23] |
 
 `observedGeneration` is how a user tells whether the controller has acted on the latest spec: equal to `generation` means "seen". ⚠️ unverified (analysis, ours: a convention, not stated on the pages read)
 

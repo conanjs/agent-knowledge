@@ -22,7 +22,7 @@ tags: [security, serialization, deserialization, objectinputfilter, jdk.serialFi
 ## Goal & prerequisites
 **End state:** classes outside your list are rejected before their `readObject` runs, oversized or overly deep graphs are rejected, and a log line shows each rejection.
 
-**Needs:** JDK 17 or later for filter factories (JDK 9 for the rest); the list of classes and packages your streams legitimately carry; and a test stream that contains one class outside that list. ✅[^jep415]
+**Needs:** JDK 17 or later for filter factories and for `ObjectInputFilter.merge` and `rejectUndecidedClass`, used in step 4 and in Troubleshooting ✅[^oif] (JDK 9 for the rest; corrected on 2026-12-04: this said "JDK 17 or later for filter factories (JDK 9 for the rest)", but both methods are "Since 17" in the API); the list of classes and packages your streams legitimately carry; and a test stream that contains one class outside that list. ✅[^jep415]
 
 **Abbreviations.** JDK: Java Development Kit. JVM: Java Virtual Machine. JEP: JDK Enhancement Proposal.
 
@@ -71,7 +71,7 @@ tags: [security, serialization, deserialization, objectinputfilter, jdk.serialFi
 |---|---|---|
 | An unlisted class is read | The list has no `!*`, so the class is undecided, and undecided classes are accepted ✅[^oif][^l05] | End the list with `!*`, or wrap the composed filter in `rejectUndecidedClass` |
 | A listed class fails with `filter status: REJECTED` | A limit is too low, or a factory wrapped a limits-only filter in `rejectUndecidedClass` before merging ✅[^l11b] | Read the `FINE` log line for depth, references and bytes; apply `rejectUndecidedClass` only to the final filter |
-| `IllegalStateException: Invalid jdk.serialFilter: …` at the first stream, exit 1 | The property value does not parse, for example `maxdepth=abc`; then no deserialization is possible ✅[^cfg][^l12] | Fix the value; check it once with `Config.createFilter` in a test |
+| `IllegalStateException: Invalid jdk.serialFilter: …` at the first get or set of the filter or the first new `ObjectInputStream` (in the lab, from `Config.getSerialFilter`), exit 1 (corrected on 2026-12-04: this said "at the first stream") | The property value does not parse, for example `maxdepth=abc`; then no deserialization is possible ✅[^cfg][^l12] | Fix the value; check it once with `Config.createFilter` in a test |
 | `IllegalStateException: filter can not be set after an object has been read` | `setObjectInputFilter` was called after `readObject` ✅[^l13] | Set the filter right after constructing the stream |
 | `IllegalStateException: Cannot replace filter factory` | `setSerialFilterFactory` ran after a stream existed, or a second time ✅[^cfg][^l13] | Set it once, at start-up, or use `-Djdk.serialFilterFactory` |
 | A large `int[]` passes despite `!*` | Class patterns match the element type, and a primitive element type stays undecided ✅[^l07][^oif] | Set `maxarray` |
@@ -87,7 +87,7 @@ Remove `-Djdk.serialFilter` (or the `setObjectInputFilter` call) and restart. Th
 - Test the filter with one rejected stream and the `java.io.serialization` log, not by reading the configuration.
 
 ## Verification status
-- Verified: 21 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 22 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [Creating Pattern-Based Filters](https://docs.oracle.com/en/java/javase/25/core/creating-pattern-based-filters.html) — Oracle, Java SE 25 Core Libraries. Backs: Steps 1–2. [^pat]
