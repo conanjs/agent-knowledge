@@ -130,6 +130,7 @@ after cleanup ✅[^4][^5].
 | Source content changes under the same key | A destination precondition does not pin the source generation | Source-generation selectors/preconditions are separate API parameters ✅[^2] |
 | Newer or different SDK | From 6.4.0, `File.copy` moves `preconditionOpts.ifGenerationMatch` into the rewrite query; 6.3.0 and earlier, including 5.20.5, send it in the body | Read in the SDK source and changelog, not live-tested here; the live finding above covers 5.20.5, so test the exact version you install ✅[^3][^7] |
 | Wrapper versus working built-in | No inherent speed benefit from the wrapper | Both use server-side rewrite in this comparison; the difference is enforcing the guard ✅[^2][^3] |
+| Copy latency at attachment scale | 50 parallel `File.copy` calls of 2 MiB each took 0.15–0.17 s per run (3 runs); a single cold call took about 0.58 s; every call returned `done: true` on the first request | Same-bucket, same-location, same-storage-class rewrite completes server-side without moving bytes through the client, so latency is per request round trip, not per megabyte; upload of the same 100 MiB took 41 s from the same machine. From a workload in the bucket region, the same 50 copies took 83–222 ms and the upload 2.4 s ✅[^10] |
 
 ## Takeaways
 
@@ -145,7 +146,7 @@ after cleanup ✅[^4][^5].
   Google advises replacing with a more secure alternative whenever possible ✅[^8].
 
 ## Verification status
-- Verified: 23 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 24 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 
@@ -158,6 +159,7 @@ after cleanup ✅[^4][^5].
 - [Node.js Storage v6.4.0 File implementation](https://github.com/googleapis/nodejs-storage/blob/v6.4.0/src/file.ts) and [v6.4.0 changelog](https://github.com/googleapis/nodejs-storage/blob/v6.4.0/CHANGELOG.md) — Google APIs source, v6.4.0 (released 2022-08-10), checked 2026-12-02 together with v6.3.0, whose `copy` has no such step. Backs: from 6.4.0, `File.copy` sets `query.ifGenerationMatch` from `preconditionOpts.ifGenerationMatch` and removes `preconditionOpts` from the body ("add functionality for passing preconditions at the function level"). [^7]
 - [Best practices for managing service account keys](https://docs.cloud.google.com/iam/docs/best-practices-for-managing-service-account-keys) — Google Cloud, living, checked 2026-12-02. Backs: choose a more secure alternative to service account keys whenever possible. [^8]
 - [Node.js Storage v5.20.5 Bucket implementation](https://github.com/googleapis/nodejs-storage/blob/v5.20.5/src/bucket.ts) — Google APIs source, v5.20.5, checked 2026-12-02. Backs: `Bucket.request` is documented `@private` and adds `userProject` to the query. [^9]
+- Live benchmark, 2026-12-02, Node.js 24.22.1 / Storage SDK 5.20.5, from a local machine in Vietnam with Application Default Credentials against one development bucket (ASIA-SOUTHEAST1, STANDARD, versioned). 50 random 2 MiB objects uploaded in parallel, then copied 3 times with `Promise.allSettled` over `File.copy` (the application pattern); all 150 copies matched source size and MD5; a separate single copy reported `done: true` and `totalBytesRewritten` equal to `objectSize`. Timings include laptop-to-region network latency. The same benchmark, passed over stdin to an application pod in the bucket region (GKE asia-southeast1, the application's own key file), uploaded 50 x 2 MiB in 2.44 s, copied 50 files in 222, 116 and 83 ms, matched all 150 copies by size and MD5, and deleted all 200 objects afterwards. Bucket and run identifiers are omitted. [^10]
 
 ## Related
 
