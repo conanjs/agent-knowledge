@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: subtopic
 topic: javascript/browser
-last-updated: 2026-11-10
+last-updated: 2026-12-05
 ---
 
 # The browser platform
@@ -18,6 +18,7 @@ JavaScript in the browser, covering all 64 lessons of javascript.info Parts 2–
 | [element-geometry-and-scrolling.md](element-geometry-and-scrolling.md) | concept | `offset*`, `client*`, `scroll*`, window and document size, `scrollTo`/`scrollIntoView`, window vs document coordinates, `elementFromPoint` | verified |
 | [ui-events-mouse-pointer-keyboard.md](ui-events-mouse-pointer-keyboard.md) | concept | Handler forms, mouse event order, over/out vs enter/leave, drag-and-drop, pointer events and capture, `code` vs `key`, scroll | verified |
 | [forms-focus-and-selection.md](forms-focus-and-selection.md) | concept | `form.elements`, select/option, focus and `focusin`, `input` vs `change`, clipboard, submit vs `requestSubmit`, Range and Selection | verified |
+| [label-activation-and-event-order.md](label-activation-and-event-order.md) | concept | Clicking a `<label>`: focus moves at `mousedown` (so `blur` sees the old value), the label's `click` forwards a `click` to the control, which toggles and fires `input`/`change`; React checkbox `onChange` rides on `click` | verified |
 | [resource-loading-windows-and-frames.md](resource-loading-windows-and-frames.md) | concept | `load`/`error` on resources, "Script error.", popups, same-origin access, `postMessage`, `sandbox`, clickjacking defences | verified |
 | [binary-data-blobs-and-files.md](binary-data-blobs-and-files.md) | concept | `ArrayBuffer`, typed arrays, `DataView` endianness, `TextEncoder`/`TextDecoder`, Blob and object URLs, File, FileReader | verified |
 | [network-requests-in-depth.md](network-requests-in-depth.md) | concept | FormData, download progress, abort, fetch options, XMLHttpRequest, upload progress, resumable upload, WebSocket, Server-Sent Events | verified |

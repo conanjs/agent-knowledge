@@ -1,7 +1,7 @@
 ---
 schema: topic-index/v1
 kind: root
-last-updated: 2026-12-04
+last-updated: 2026-12-05
 ---
 
 # Global knowledge
@@ -32,6 +32,7 @@ New docs follow `../frameworks/knowledge/schemas/_system.md`. Topics marked *leg
 | [concurrency/](concurrency/index.md) | Cross-language concurrency: structured concurrency, blocking inside async runtimes, shared state and data races (Go, Python, Rust, TypeScript) | topic index |
 | [postgresql/](postgresql/index.md) | Application PostgreSQL: modeling and SQL, pagination, plans and indexes, transactions, advisory locks and `55P03`, queues and outboxes, replication, backup and point-in-time recovery, live schema changes, access policies and specialist queries; a field guide with executable PostgreSQL 18.3/19.0 labs; docs on advisory locks, on lock modes, lock queues and deadlocks, and on isolation levels, measured on PostgreSQL 16.13–19.0, and on statement transition tables (18.7); client authentication and TLS, collations, JSONB querying and indexing, pipeline mode, and testing database code with pgTAP (18.7) | 16 deep dives + 3 concepts + 2 references + 3 how-tos (corrected on 2026-12-04: was "11 deep dives + 1 concept + 1 reference + 1 how-to", counted before the 18.7 docs were listed in `postgresql/index.md`) |
 | [nestjs/](nestjs/index.md) | NestJS 12 from the official docs and source, behaviours run in a lab (NestJS 12.6.3, Node.js 24, PostgreSQL 17): modules and dependency injection, injection scopes and their cost, lifecycle hooks and shutdown; the request pipeline order, validation and error responses; synchronization (deep dive): the event loop and shared singletons, request context with AsyncLocalStorage, transactions and the unit of work, concurrency guards (constraints, atomic updates, row, version and advisory locks), scheduled jobs on replicas; v12 migration, a map of the official docs and 24 best practices | 3 subtopics + 4 docs |
+| [react-hook-form/](react-hook-form/index.md) | react-hook-form 7.56.0: validation modes (`mode`, `reValidateMode`, why a skipped event keeps a stale error) and keeping a checkbox's error current with `trigger` — run in Chromium 156 | 1 concept + 1 how-to |
 | [error-handling/](error-handling/index.md) | Cross-language error design: handle errors once, library vs. application errors | topic index |
 | [linux/](linux/index.md) | Linux internals from the system-call boundary to containers: system calls, boot, permissions, modules and udev, KVM, processes, signals, EEVDF scheduling, IPC, virtual memory, page cache and OOM killer, VFS, `fsync`, ext4 and LVM, the packet path, netfilter/NAT, TCP states, epoll and io_uring, namespaces, cgroups v2, overlayfs, container networking and isolation (with a build-a-container-by-hand deep dive), LSMs and Landlock, systemd, observability, eBPF and triage; a learning path and a lab, with outputs captured on Linux 6.17 | 8 subtopics + 1 reference + 1 how-to |
 | [macos/](macos/index.md) | macOS behavior a developer hits: launchd and the environment apps get, shell startup and PATH, Homebrew, code signing and Gatekeeper, TCC privacy permissions, SIP and the App Sandbox, Keychain, APFS volumes, diagnostics tools; captured on macOS 26.1 | 5 concepts, 2 how-tos, 3 references |
