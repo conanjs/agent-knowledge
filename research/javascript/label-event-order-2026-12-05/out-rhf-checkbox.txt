@@ -1,0 +1,76 @@
+chromium 156.0.8078.4, react 18.3.1, react-dom 18.3.1, react-hook-form 7.56.0, 2026-12-05
+
+Sequence A: tick, untick, click outside, tick again, click outside
+  mode=onSubmit wiring=spread
+    click label (tick)               checked=true  error=""
+    click label (untick)             checked=false error=""
+    click outside                    checked=false error=""
+    click label (tick)               checked=true  error=""
+    click outside                    checked=true  error=""
+  mode=onBlur wiring=spread
+    click label (tick)               checked=true  error=""
+    click label (untick)             checked=false error=""
+    click outside                    checked=false error="Please accept"
+    click label (tick)               checked=true  error="Please accept"
+    click outside                    checked=true  error=""
+  mode=onChange wiring=spread
+    click label (tick)               checked=true  error=""
+    click label (untick)             checked=false error="Please accept"
+    click outside                    checked=false error="Please accept"
+    click label (tick)               checked=true  error=""
+    click outside                    checked=true  error=""
+  mode=onTouched wiring=spread
+    click label (tick)               checked=true  error=""
+    click label (untick)             checked=false error="Please accept"
+    click outside                    checked=false error="Please accept"
+    click label (tick)               checked=true  error=""
+    click outside                    checked=true  error=""
+  mode=all wiring=spread
+    click label (tick)               checked=true  error=""
+    click label (untick)             checked=false error="Please accept"
+    click outside                    checked=false error="Please accept"
+    click label (tick)               checked=true  error=""
+    click outside                    checked=true  error=""
+  mode=onBlur wiring=trigger-on-change
+    click label (tick)               checked=true  error=""
+    click label (untick)             checked=false error="Please accept"
+    click outside                    checked=false error="Please accept"
+    click label (tick)               checked=true  error=""
+    click outside                    checked=true  error=""
+  mode=onBlur wiring=trigger-keep-blur
+    click label (tick)               checked=true  error=""
+    click label (untick)             checked=false error="Please accept"
+    click outside                    checked=false error="Please accept"
+    click label (tick)               checked=true  error=""
+    click outside                    checked=true  error=""
+
+Sequence B: submit empty, then tick
+  mode=onSubmit wiring=spread
+    click Submit with the box empty  checked=false error="Please accept"
+    click label (tick)               checked=true  error=""
+  mode=onBlur wiring=spread
+    click Submit with the box empty  checked=false error="Please accept"
+    click label (tick)               checked=true  error=""
+  mode=onChange wiring=spread
+    click Submit with the box empty  checked=false error="Please accept"
+    click label (tick)               checked=true  error=""
+  mode=onTouched wiring=spread
+    click Submit with the box empty  checked=false error="Please accept"
+    click label (tick)               checked=true  error=""
+  mode=all wiring=spread
+    click Submit with the box empty  checked=false error="Please accept"
+    click label (tick)               checked=true  error=""
+
+Sequence C: box focused, mouse held down on the label (state read before release), then released
+  mode=onBlur wiring=trigger-on-change start=ticked: checked=true  error=""
+    button held on label             checked=true  error=""
+    released                         checked=false error="Please accept"
+  mode=onBlur wiring=trigger-on-change start=unticked: checked=false error="Please accept"
+    button held on label             checked=false error="Please accept"
+    released                         checked=true  error=""
+  mode=onBlur wiring=trigger-keep-blur start=ticked: checked=true  error=""
+    button held on label             checked=true  error=""
+    released                         checked=false error="Please accept"
+  mode=onBlur wiring=trigger-keep-blur start=unticked: checked=false error="Please accept"
+    button held on label             checked=false error="Please accept"
+    released                         checked=true  error=""

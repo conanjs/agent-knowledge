@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>label activation event order</title>
+<style>body{font:16px sans-serif;padding:20px} .row{margin:24px 0}</style>
+<div class="row"><input id="name" placeholder="text field"></div>
+<div class="row"><input id="explicit" type="checkbox"> <label id="explicit-label" for="explicit">Explicit label (for=)</label></div>
+<div class="row"><label id="implicit-label"><input id="implicit" type="checkbox"> <span id="implicit-text">Implicit label (wraps the input)</span></label></div>
+<div class="row" id="outside" style="height:40px">outside</div>
+<script>
+  window.log = [];
+  const name = (el) => el === document ? 'document' : el === window ? 'window' : (el.id || el.tagName.toLowerCase());
+  const box = (id) => document.getElementById(id);
+  const types = ['keydown','keyup','pointerdown','mousedown','focus','blur','pointerup','mouseup','click','input','change'];
+  for (const t of types) {
+    window.addEventListener(t, (e) => {
+      const el = e.target;
+      if (!(el instanceof Element) || el.id === 'outside' || el.tagName === 'BODY' || el.tagName === 'HTML') return;
+      const cb = el.id.startsWith('explicit') ? box('explicit') : el.id.startsWith('implicit') ? box('implicit') : null;
+      const checked = cb ? String(cb.checked) : '-';
+      log.push(`${t.padEnd(11)} target=${name(el).padEnd(14)} checked=${checked.padEnd(5)} trusted=${e.isTrusted} active=${name(document.activeElement)}`);
+    }, true);
+  }
+  window.blockLabel = (type) => {
+    for (const id of ['explicit-label','implicit-label']) box(id).addEventListener(type, (e) => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
+  };
+</script>
