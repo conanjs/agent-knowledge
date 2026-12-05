@@ -86,7 +86,7 @@ Counting futex calls per run was not done: `perf` failed on this machine and `st
 | Robust process-shared mutex | Survivors learn the owner died ✅[^robust2] | The next locker must handle `EOWNERDEAD` and call `pthread_mutex_consistent`, or the mutex becomes unusable ✅[^setrobust]; glibc keeps each held robust lock on the thread's user-space list ✅[^krobust]. (Corrected on 2026-12-04: this cell read "One extra system call per thread lifetime to register the list"; glibc 2.39 makes that call for every thread whether or not it uses robust mutexes ✅[^glibc-create] ✅[^glibc-tls], so choosing them adds none.) |
 
 ## Takeaways
-- Group `futex` calls by their address argument first; many calls on a mutex's address mean contention on that lock, while joins and condition variables also wait in futex. (Corrected on 2026-12-04: read "Read many `futex` calls as contention, and group them by their address argument to find the lock".) [rule-candidate]
+- Group `futex` calls by their address argument first; many calls on a mutex's address mean contention on that lock, while joins and condition variables also wait in futex. (Corrected on 2026-12-04: read "Read many `futex` calls as contention, and group them by their address argument to find the lock"; thread joins and condition variables also wait in futex, so not every call is contention, see the Summary's correction and How it works; reason added on 2026-12-04.) [rule-candidate]
 - In `/proc`, a per-thread `Pid:` is a TID; the process is the `Tgid:`.
 - Never mix the private flag between waiter and waker; a futex in shared memory across processes must not use it.
 - Use robust mutexes for locks in memory shared between processes that may crash, and handle `EOWNERDEAD`. [rule-candidate]

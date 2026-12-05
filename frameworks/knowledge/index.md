@@ -94,7 +94,7 @@ draft ──(sources checked, claims marked)──► verified ──(applies-to
 | `schemas/knowledge-doc.schema.md` | Shape of every structured `<slug>.md` |
 | `schemas/deep-dive.schema.md` | Envelope of free-form deep dives, and the synthesis procedure |
 | `schemas/topic-index.schema.md` | Shape of every `index.md` |
-| `tools/validate-knowledge/` | The validator and its scenarios (`tests/`). Checks every v1 doc and index (legacy skipped): `node tools/validate-knowledge/validate-knowledge.mjs [knowledge-root] [--urls]`; from the repo root, `pnpm run validate-docs`. CI runs `pnpm run verify-before-commit` |
+| `tools/validate-knowledge/` | The validator and its scenarios (`tests/`). Checks every v1 doc and index (legacy skipped): `node tools/validate-knowledge/validate-knowledge.mjs [knowledge-root] [--urls [--changed[=<ref>]] [--no-cache]]`; from the repo root, `pnpm run validate-docs`. CI runs `pnpm run verify-before-commit` |
 | `tools/cucumber-support/` | The shared Cucumber World and steps every tool's scenarios use |
 
 ## References

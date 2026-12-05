@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // validate-knowledge.mjs — checks the knowledge base (knowledge/) against the knowledge framework schemas.
 //
-// Usage: node validate-knowledge.mjs [knowledge-root] [--urls]
+// Usage: node validate-knowledge.mjs [knowledge-root] [--urls [--changed[=<ref>]] [--no-cache]]
 //   knowledge-root  default: knowledge/ at the root of this repo
-//   --urls          also run KB-3: every external URL in a v1 doc must answer HTTP < 400 (network; slow)
+//   --urls          also run KB-3: every external URL in a v1 doc must answer HTTP < 400 (network)
+//   --changed       with --urls: only URLs cited by docs that differ from <ref> (default main)
+//   --no-cache      with --urls: probe again URLs that answered < 400 in the last 7 days (.cache/url-check.json)
 //
 // Only v1 docs are checked (front-matter `schema:` = knowledge-doc/v1 | deep-dive/v1 | topic-index/v1).
 // Legacy docs (no such schema) are skipped: schemas/_system.md §6, no retrofit.
@@ -25,14 +27,29 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { classify, loadRules, referenceEntries } from '../classify-source/classify-source.mjs';
 import { blocksOf } from '../run-code-harness/run-code-harness.mjs';
 
 const args = process.argv.slice(2);
-const checkUrls = args.includes('--urls'); if (checkUrls) args.splice(args.indexOf('--urls'), 1);
+const flag = (name) => { const i = args.findIndex((a) => a === name || a.startsWith(`${name}=`)); if (i < 0) return null; const [a] = args.splice(i, 1); return a.includes('=') ? a.slice(a.indexOf('=') + 1) : true; };
+const checkUrls = Boolean(flag('--urls'));
+const changedRef = flag('--changed'); // true (= main) or a git ref
+const useCache = !flag('--no-cache');
 const here = fs.realpathSync(path.dirname(fileURLToPath(import.meta.url)));
 const fwRoot = path.resolve(here, '..', '..');
 const kRoot = fs.realpathSync(path.resolve(args[0] ?? path.join(fwRoot, '..', '..', 'knowledge')));
+
+// --changed[=<ref>]: probe only the URLs cited by docs that differ from <ref> (default main): committed since
+// the merge base, staged, unstaged or untracked.
+let changedDocs = null;
+if (changedRef) {
+  const ref = changedRef === true ? 'main' : changedRef;
+  const git = (...a) => execFileSync('git', ['-C', kRoot, ...a], { encoding: 'utf8' }).split('\n').filter(Boolean);
+  const top = git('rev-parse', '--show-toplevel')[0];
+  const names = [...git('diff', '--name-only', `${ref}...HEAD`), ...git('diff', '--name-only', 'HEAD'), ...git('ls-files', '--others', '--exclude-standard')];
+  changedDocs = new Set(names.map((n) => fs.existsSync(path.join(top, n)) ? fs.realpathSync(path.join(top, n)) : path.join(top, n)));
+}
 
 const fails = []; const warns = [];
 const fail = (code, msg) => fails.push(`  ${code}  ${msg}`);
@@ -246,6 +263,7 @@ for (const f of walk(kRoot)) {
 
 // ---- per-doc checks -----------------------------------------------------------------------------
 const urls = new Map(); // url -> first file
+const urlDocs = new Map(); // url -> every file that cites it (for --changed)
 const fences = new Map(); // normalized fenced block -> [files]
 for (const [f, { fm, text }] of docs) {
   const b = body(text);
@@ -253,6 +271,8 @@ for (const [f, { fm, text }] of docs) {
   for (const m of stripFences(b).matchAll(/\]\((https?:\/\/[^)\s]+)\)|<(https?:\/\/[^>\s]+)>|(?:^|\s)(https?:\/\/[^\s)>|`]+)/g)) {
     const u = (m[1] || m[2] || m[3]).replace(/[.,;]+$/, '');
     if (!urls.has(u)) urls.set(u, f);
+    if (!urlDocs.has(u)) urlDocs.set(u, new Set());
+    urlDocs.get(u).add(f);
   }
   if (!/^# \S/m.test(stripFences(b))) fail('KB-11', `${rel(f)}: no "# Title"`);
   checkKeys(f, fm);
@@ -389,18 +409,87 @@ for (const f of docs.keys()) {
 }
 
 // ---- KB-3 (optional, network) ------------------------------------------------------------------
+// A pool of MAX_CONN requests at once, at most PER_HOST per host, so one slow or rate-limiting host no longer
+// holds up the rest. HEAD first; GET only when HEAD got a status ≥ 400 other than 429, or a network error other
+// than a timeout. A 429 drops that host to 1 request at a time, pauses it for its Retry-After (default 5 s,
+// at most 60 s) and requeues the URL, up to RETRIES times (loopback hosts: no retry). After STRIKES 429s in a row
+// the host counts as blocked: its remaining URLs are reported as not requested instead of waiting. A URL that answered < 400 is cached for CACHE_DAYS in
+// <knowledge-root>/../.cache/url-check.json (not for loopback hosts; --no-cache ignores the cache).
+let urlStats = null;
 if (checkUrls) {
-  const list = [...urls];
+  const MAX_CONN = 32, PER_HOST = 4, TIMEOUT_MS = 10000, CACHE_DAYS = 7, RETRIES = 2, STRIKES = 6;
+  const cacheFile = path.join(path.dirname(kRoot), '.cache', 'url-check.json');
+  let cache = {};
+  if (useCache) { try { cache = JSON.parse(fs.readFileSync(cacheFile, 'utf8')); } catch { cache = {}; } }
+  const fresh = (u) => cache[u] && Date.now() - Date.parse(cache[u]) < CACHE_DAYS * 864e5;
+  const hostOf = (u) => { try { return new URL(u).hostname; } catch { return ''; } };
+  const loopback = (h) => h === 'localhost' || h === '::1' || h === '[::1]' || h.startsWith('127.');
+  let list = [...urls];
+  if (changedDocs) list = list.filter(([u]) => [...urlDocs.get(u)].some((f) => changedDocs.has(f)));
+  const inScope = list.length;
+  if (useCache) list = list.filter(([u]) => !fresh(u));
+  urlStats = { inScope, cached: inScope - list.length, probed: list.length };
+
+  const opts = (method) => ({ method, redirect: 'follow', signal: AbortSignal.timeout(TIMEOUT_MS), headers: { 'user-agent': 'Mozilla/5.0 validate-knowledge' } });
+  const limit = new Map(); const pausedUntil = new Map(); const tries = new Map(); const strikes = new Map(); const blocked = new Set();
+  const ok = (u) => { strikes.delete(hostOf(u)); if (!loopback(hostOf(u))) cache[u] = new Date().toISOString(); };
+  // true = requeue the URL after the host's pause; false = report the 429
+  const rateLimited = (u, res) => {
+    const h = hostOf(u); limit.set(h, 1);
+    strikes.set(h, (strikes.get(h) ?? 0) + 1);
+    if (strikes.get(h) >= STRIKES && !loopback(h)) blocked.add(h);
+    if (loopback(h) || blocked.has(h) || (tries.get(u) ?? 0) >= RETRIES) return false;
+    tries.set(u, (tries.get(u) ?? 0) + 1);
+    const ra = Number(res.headers.get('retry-after'));
+    const ms = Math.min(60, Number.isFinite(ra) && ra > 0 ? ra : 5) * 1000;
+    pausedUntil.set(h, Math.max(pausedUntil.get(h) ?? 0, Date.now() + ms));
+    setTimeout(wake, ms + 10);
+    return true;
+  };
   const probe = async ([u, f]) => {
-    for (const method of ['HEAD', 'GET']) {
-      try {
-        const res = await fetch(u, { method, redirect: 'follow', signal: AbortSignal.timeout(15000), headers: { 'user-agent': 'Mozilla/5.0 validate-knowledge' } });
-        if (res.status < 400) return;
-        if (method === 'GET') (res.status === 403 || res.status === 429 ? warn : fail)('KB-3', `${rel(f)}: ${u} → HTTP ${res.status}`);
-      } catch (e) { if (method === 'GET') warn('KB-3', `${rel(f)}: ${u} → ${e.name}: ${e.message}`); }
+    try {
+      const res = await fetch(u, opts('HEAD'));
+      await res.body?.cancel();
+      if (res.status < 400) return ok(u);
+      if (res.status === 429) return rateLimited(u, res) ? 'retry' : warn('KB-3', `${rel(f)}: ${u} → HTTP 429`);
+    } catch (e) {
+      if (e.name === 'TimeoutError') return warn('KB-3', `${rel(f)}: ${u} → ${e.name}: ${e.message}`);
+    }
+    try {
+      const res = await fetch(u, opts('GET'));
+      await res.body?.cancel();
+      if (res.status < 400) return ok(u);
+      if (res.status === 429 && rateLimited(u, res)) return 'retry';
+      (res.status === 403 || res.status === 429 ? warn : fail)('KB-3', `${rel(f)}: ${u} → HTTP ${res.status}`);
+    } catch (e) { warn('KB-3', `${rel(f)}: ${u} → ${e.name}: ${e.message}`); }
+  };
+
+  const queues = new Map();
+  for (const item of list) { const h = hostOf(item[0]); if (!queues.has(h)) queues.set(h, []); queues.get(h).push(item); }
+  const hosts = [...queues.keys()]; const active = new Map(); const waiting = [];
+  const wake = () => waiting.splice(0).forEach((r) => r());
+  let left = list.length; let rr = 0;
+  const take = () => {
+    for (let k = 0; k < hosts.length; k++) {
+      const h = hosts[(rr + k) % hosts.length]; const q = queues.get(h); const a = active.get(h) ?? 0;
+      if (blocked.has(h) && q.length) {
+        for (const [u, f] of q.splice(0)) { left--; warn('KB-3', `${rel(f)}: ${u} → HTTP 429 (not requested: ${h} answered 429 ${STRIKES} times in a row)`); }
+        continue;
+      }
+      if (q.length && a < (limit.get(h) ?? PER_HOST) && (pausedUntil.get(h) ?? 0) <= Date.now()) { rr = (rr + k + 1) % hosts.length; active.set(h, a + 1); left--; return [h, q.shift()]; }
+    }
+    return null;
+  };
+  const worker = async () => {
+    for (;;) {
+      const next = take();
+      if (!next) { if (left === 0) { wake(); return; } await new Promise((r) => waiting.push(r)); continue; }
+      try { if (await probe(next[1]) === 'retry') { queues.get(next[0]).unshift(next[1]); left++; } }
+      finally { active.set(next[0], active.get(next[0]) - 1); wake(); }
     }
   };
-  for (let i = 0; i < list.length; i += 8) await Promise.all(list.slice(i, i + 8).map(probe));
+  await Promise.all(Array.from({ length: Math.min(MAX_CONN, list.length) }, worker));
+  if (useCache) { fs.mkdirSync(path.dirname(cacheFile), { recursive: true }); fs.writeFileSync(cacheFile, JSON.stringify(cache, null, 1)); }
 }
 
 // dedupe (the index-required check can repeat per doc)
@@ -408,7 +497,7 @@ const uniq = (a) => [...new Set(a)];
 const F = uniq(fails); const W = uniq(warns);
 const counts = { 'knowledge-doc/v1': 0, 'deep-dive/v1': 0, 'topic-index/v1': 0 };
 for (const { fm } of docs.values()) counts[fm.schema]++;
-console.log(`knowledge validate: ${counts['knowledge-doc/v1']} docs, ${counts['deep-dive/v1']} deep dives, ${counts['topic-index/v1']} indexes${checkUrls ? `, ${urls.size} URLs probed` : ''} (legacy docs skipped) — ${today}`);
+console.log(`knowledge validate: ${counts['knowledge-doc/v1']} docs, ${counts['deep-dive/v1']} deep dives, ${counts['topic-index/v1']} indexes${urlStats ? `, ${urlStats.probed} URLs probed${urlStats.cached ? ` (${urlStats.cached} more OK in the cache)` : ''}${changedDocs ? ` from changed docs (${urls.size} URLs in all)` : ''}` : ''} (legacy docs skipped) — ${today}`);
 for (const w of W) console.log(w);
 if (F.length) { console.log(`FAIL (${F.length})`); for (const x of F) console.log(x); process.exit(1); }
 console.log(`PASS (${W.length} warning(s))`);
