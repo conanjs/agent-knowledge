@@ -1,0 +1,11 @@
+== before (staged diff adds bill-validator.ts)
+avoid-term 'bill':
+2:+// Billing module: validate a bill before sending.
+3:+export class BillValidator {
+4:+  validateBill(bill: Invoice, billId: string): boolean { return bill.invoiceId === billId; }
+avoid-term 'validate':
+2:+// Billing module: validate a bill before sending.
+4:+  validateBill(bill: Invoice, billId: string): boolean { return bill.invoiceId === billId; }
+exit 1
+== after (staged diff renames to invoice-approver.ts)
+exit 0

@@ -27,3 +27,13 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
+
+### T-208 Read SWEBOK v4 Security, Operations and SCM knowledge areas
+- status: open
+- next: computer.org returned 403 on 2026-12-07; fetch the v4 PDF chapters and replace the Wikipedia (Rank 5) claims in software-engineering/security-in-the-sdlc.md, operations-and-observability.md and delivery-release-and-configuration.md
+- from: 2026-12-07
+
+### T-209 Check whether NIST SSDF v1.2 (SP 800-218r1) is final
+- status: open
+- next: csrc.nist.gov returned 503 on 2026-12-07; if final, update software-engineering/security-in-the-sdlc.md (PO.6, PS.4 now governing)
+- from: 2026-12-07
