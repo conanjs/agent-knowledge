@@ -3,7 +3,7 @@ schema: deep-dive/v1
 topic: ai-agents
 status: draft
 applies-to: ["MCP specification 2026-07-28 (current) and 2025-11-25 (legacy)", "@modelcontextprotocol/sdk 1.32.2, @modelcontextprotocol/server 2.4.0", "sources read 2026-11-21"]
-last-updated: 2026-11-22
+last-updated: 2026-12-08
 synthesized-into: []
 tags: [mcp, model-context-protocol, json-rpc, transports, oauth, security]
 ---
@@ -27,6 +27,8 @@ Researched 2026-11-21. Marking: ✅ = checked against the cited source, ⚠️ =
 
 **Read this first: there are two protocol "eras", and the current spec is the new one.**
 The current spec revision is **2026-07-28** ✅[1][2]. It removed the `initialize` handshake and protocol-level sessions ✅[3]. The previous revision, **2025-11-25**, is what most older tutorials describe, and it still has the handshake ✅[4]. A reader who wants to run an MCP session today must know both, because servers and clients of both eras are deployed and the spec defines how they interoperate ✅[5]. This document describes the current era first and the legacy era beside it.
+
+**Who stewards it.** Anthropic contributed MCP to the Agentic AI Foundation (AAIF), formed under the Linux Foundation and announced on 2025-12-09, together with Block's goose and OpenAI's `AGENTS.md` ✅[32]. Checked 2026-12-08 against the press release.
 
 Plain-English analogy used below: the legacy protocol is a phone call (dial, say hello, agree on language, talk, hang up). The 2026-07-28 protocol is a stream of self-addressed letters (every letter says which language it is written in and what the sender can read, so any clerk can answer it with no memory of earlier letters).
 
@@ -414,6 +416,7 @@ All fetched 2026-11-21.
 - [29] https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations
 - [30] https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices (same page as [25])
 - [31] https://modelcontextprotocol.io/specification/2026-07-28 (Security and Trust & Safety section)
+- [32] https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation — The Linux Foundation, 2025-12-09. Backs: stewardship by the AAIF.
 - [E1]-[E6] local experiments, section 6.
 
 ## Related

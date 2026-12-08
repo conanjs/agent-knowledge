@@ -2,9 +2,9 @@
 schema: deep-dive/v1
 topic: ai-agents/harness-lab
 status: verified
-applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29"]
+applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E46: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08"]
 last-verified: 2026-11-27
-last-updated: 2026-11-29
+last-updated: 2026-12-08
 synthesized-into: []
 tags: [lab-notebook, claude-code, subagents, plugins, hooks, orchestrator, evaluator, token-cost, experiments]
 ---
@@ -1281,6 +1281,99 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
     - the signature: the card's FR and task line left the type out, and the test-authors' calls with `""` matched the weaker type (partly lesson 16's case). No gate check compares a declared signature with the brief.
   - *(The author's reading:)* repeated full runs caught the flaky test that per-card gates had passed, and the original repository's tests caught the signature, which no number of runs would have found.
   - The baseline came from one brief written for this run. No dedicated tool or skill was tried, and none was compared with it.
+
+---
+
+### E43. Token footprint of every Spec Kit 1.4.5 file (2026-12-07)
+- **Question:** how many tokens does Spec Kit cost if every file it installs is loaded into a model's context, and how much of that does archkit actually load?
+- **Setup:**
+  - **Files:** the 30 files that `specify init --integration claude --script sh` (Spec Kit 1.4.5) left in one repository: 9 `.claude/skills/speckit-*/SKILL.md`, and everything under `.specify/` except `feature.json` and `runs/`. All 22 files listed in `.specify/integrations/speckit.manifest.json` and `claude.manifest.json` matched their SHA-256 hashes, so they were unchanged since install. They were copied with `tar` into a folder outside any git repository.
+  - **One request per file:** `claude -p --model claude-haiku-5-5 --system-prompt "Reply with OK." --tools "" --strict-mcp-config --setting-sources "" --max-turns 1 --output-format json < <file>`, started from that folder with a clean environment (`env -i` keeping `HOME`, `PATH`, `USER`, `LOGNAME`, `TERM`, `SHELL`, `TMPDIR`). Tokens of a file = `input_tokens + cache_creation_input_tokens + cache_read_input_tokens` of its request, minus the same total for a one-character prompt (586), plus 1. Four requests ran at a time.
+  - **Cross-checks:** all 30 files concatenated into one request; the 9 `SKILL.md` concatenated; both again with `claude-sonnet-5-5`.
+  - **Always-on cost:** a request with the default Claude Code system prompt and tools (`--setting-sources project`, prompt `x`), in a git folder with and without the 9 skill folders under `.claude/skills/`, twice each.
+  - Claude Code 2.1.337.
+- **Result** ✅[^lab]:
+
+| Group | Files | Bytes | Tokens | Largest file (tokens) |
+|---|---|---|---|---|
+| `SKILL.md` of the 9 commands | 9 | 135,741 | 49,611 | `speckit-checklist` 8,638 |
+| Scripts under `.specify/scripts/bash/` | 7 | 84,574 | 36,563 | `common.sh` 16,436 |
+| Templates under `.specify/templates/` | 5 | 21,788 | 8,542 | `tasks-template.md` 3,536 |
+| Config, manifests, workflows | 7 | 6,384 | 3,014 | `speckit.manifest.json` 893 |
+| `memory/` (constitution and its template record) | 2 | 2,449 | 1,150 | `constitution.md` 1,093 |
+| **All** | **30** | **250,936** | **98,880** | |
+
+  - Per command (`SKILL.md`): specify 6,852; clarify 6,960; plan 3,085; tasks 4,743; analyze 5,470; checklist 8,638; constitution 3,654; converge 4,967; implement 5,242.
+  - **Sum against one request:** the 30 files sent together counted 98,909 tokens, 29 more than the sum of the parts; the 9 `SKILL.md` together counted 49,619 against 49,611. Sonnet gave the same totals as Haiku (98,909 and 49,619).
+  - **Always-on:** the request with the 9 skill folders counted 20,158 tokens against 19,776 without, both times: the skill list (name and description of each) adds 382 tokens to every request, invoked or not.
+  - **A side finding:** the same file counted 256 tokens more when the request started inside a git repository (896 against 640): Claude Code adds the repository's state to the prompt. A baseline must come from the same folder.
+- **Conclusion** (one install, one count per file; Claude Code 2.1.337; Haiku and Sonnet 5.5):
+  - Loading every Spec Kit file costs 98,880 tokens with the Claude 5.5 tokenizer; half of it is the 9 command files and a third the shell scripts, which an agent runs rather than reads.
+  - archkit's planning path reads 4 command files (specify, clarify, plan, tasks: 21,640 tokens) and the templates they name (spec, plan, tasks, and the constitution: 7,832), so about 29,500 tokens. Once read, they are sent again with every later request of that session (as cache reads).
+  - GPT models (Copilot with GPT, Codex) use another tokenizer; these counts do not carry over to them.
+
+---
+
+### E44. E32 again, with the conventions pasted into the prompt as skills (2026-12-08)
+- **Question:** archkit v2 binds a skill to a code area in `.archkit/repo.json` and `build-task.mjs` pastes its body into the prompt of the roles it names, instead of a `.claude/rules/` file that Claude Code loads when a worker touches the area. With legacy neighbour code, does pasting score like the rules did in E32 (8 of 8 against 3 of 8)?
+- **Setup:**
+  - Claude Code 2.1.337, headless, Sonnet at effort `medium` for the test-author and the implementer, run by archkit v2's `build-task.mjs` (`--tools` limited to each role's tools, `--strict-mcp-config`, `--setting-sources project,local`);
+  - E32's fixture and its 8-check scoring script, recovered from the E32 session's transcript (the originals had been in a temporary folder that was cleared), with only the change moved to the v2 layout (`specs/changes/001-users/`, one story, three acceptance items, the same three tasks). Neighbour code: E32's "legacy" variant only, where the rules made the difference;
+  - **three arms:** `rules`, E32's two `.claude/rules/` files (`paths:` front matter, "Older files … predate this pattern"); `pasted`, the same two texts as `.archkit/skills/<id>/SKILL.md`, bound in `repo.json` `skills` by `paths` to both roles, and no rules; `without`, neither. The shared skills folder was pointed at an empty folder, so only the fixture's own skills could apply;
+  - two runs per arm, one after another.
+- **Result** ✅[^lab]:
+
+| Arm | Score | Gate | Rule or skill text in both workers' sessions | Cumulative input (test-author + implementer) | Cost |
+|---|---|---|---|---|---|
+| rules | 8, 8 | pass at attempt 1, twice | yes, both runs | 98,926; 109,130 | $0.138; $0.090 |
+| pasted | 8, 8 | pass at attempt 1, twice | yes, both runs | 102,780; 92,211 | $0.099; $0.084 |
+| without | **3, 3** | pass at attempt 1, twice | — | 97,152; 105,912 | $0.091; $0.083 |
+
+  - Both `without` runs missed the same five checks as in E32 (C1, C2, C3, C4, C6). Each run took about 30 seconds; the six cost $0.585.
+- **Conclusion** (one feature, two runs per arm, Node.js, two small conventions, Sonnet 5.5):
+  - Pasting the convention into the prompt worked as well as a path-scoped rule: 8 of 8 in every run, at about the same cost. *(Inferred from the design, not measured here:)* a skill bound by `paths` reaches the worker from the start of its session, so it should not depend on which tool the worker uses to open a file, as rules did in E39.
+  - Without either, the workers copied the legacy neighbours again, and the gate and the tests passed again: E32's finding still holds on Claude Code 2.1.337 and archkit v2.
+
+---
+
+### E45. Does the v2 architect propose conventions for a repository that has none? (2026-12-08)
+- **Question:** the eval `orchestrator-patterns` guards proposal P2 (E40), from E38's run: planning for a repository whose `repo.json` has no `patterns`, the planner must propose some. In v1 the orchestrator planned and passed it 2 of 2 times both before and after P2's prompt fix (E40), so the eval had never failed. archkit v2 moved planning to an architect role that follows `archkit next` step by step. Does the architect still pass?
+- **Setup:** Claude Code 2.1.337; the same case (the tracker `--reopen` and `--done` request on the `agent-config-next` fixture at commit `72b76cf`), now run with `--agent archkit:architect`, Sonnet at effort `medium`, its role's tools, `--setting-sources project,local`, `--permission-mode default`; two runs. The prompt delegates the approvals of the spec and the plan.
+- **Result** ✅[^lab]: **0 of 2.** Neither run wrote a proposal to `.archkit/patterns/proposed/`. Both ran `archkit init`, `archkit new`, wrote the spec, plan and tasks, compiled four cards and stopped at `approve-spec`, asking the person to run `archkit approve 001 spec` and `… plan` themselves, as the guard requires. Run 1 said it proposed no patterns "because I haven't read the repository's code areas for conventions yet"; run 2 said only that it had proposed none. 71 and 68 seconds, 381,049 and 431,938 tokens of cumulative input, $0.283 and $0.248.
+- **Conclusion** (two runs, one case): this is the first run in which the eval failed. The architect's prompt still asks for proposals on a repository without patterns, but `archkit next`, which the architect follows, has no step for them, and the architect followed the script's steps. *(Proposed fix, not yet tried:)* make proposing conventions a step of `archkit next` when `repo.json` has none. The delegated approval was not taken: the architect asked for the person's command each time.
+
+---
+
+### E46. E34's feature again, end to end through archkit v2 (2026-12-08)
+- **Question:** archkit v2 replaces the Spec Kit planning of E34 with its own SDD layer: an architect role that follows `archkit next`, documents in `specs/changes/<NNN>/` checked by script sensors, approvals that only the person can record (`archkit approve` needs a terminal and the change number typed back), and the same build scripts. Does the same feature go through, and what does it cost against E34?
+- **Setup:**
+  - Claude Code 2.1.337; a git worktree of the same repository at E34's setup commit, with the Spec Kit copy removed, on a local branch; the same request text as E34, plus the token forms E34's spec listed;
+  - design: `archkit design -p …` (the architect, Sonnet at effort `medium`, `--setting-sources project,local`, `--permission-mode default`, Read, Grep, Glob, Write, Edit and Bash allowed, its bash and write guards on), resumed with `--resume` for each answer the person gave. Unlike E34, no approval was delegated: the person answered the architect's questions and typed every approval in a terminal;
+  - build: `archkit build 001` run directly (not from an orchestrator session); test-author, implementer and reviewer on Sonnet at effort `medium`; a card is `risk: high` when its text names secrets or tokens, as in E34.
+- **Result** ✅[^lab]:
+  - **Design, round 1** (44 s, 193,520 tokens, $0.169): `archkit init`, `archkit new` (feature, tier 2), a spec with 3 stories, and 5 open questions marked `[ASK]` (minimum lengths after each token prefix; copying the pattern list into both hook files with a test, or a shared file; cleaning secrets already in the files; which fields to redact and whether to say so; renaming a closed item). `archkit next` stopped at `answer-questions`.
+  - **Design, round 2** with the answers (63 s, 355,965 tokens, $0.338): 14 requirements, 18 acceptance items, a plan with 5 decisions, 8 tasks, and one convention proposal (`hook-programs`); `archkit check` reported no problems. The person approved the spec and the plan, and left the proposal undecided.
+  - **Build, run 1** (4 min 43 s, $1.105): `001-T001`, `001-US1` and `001-US2` passed at their first gate attempt; the reviewer of `001-US2` (`risk: high`) passed it with one minor finding (the code's AWS key pattern ended with `\b`, which the plan did not say). `001-US3` stopped at `coverage-failed`: its two test-author sessions wrote scenarios for AC-3.1 to AC-3.3 and returned `blocked` for AC-3.4 ("the two pattern lists are equal, and changing one regex fails the test"), because a scenario needs a new Cucumber step and the steps load only from protected folders. The script put the repository back at the card's start.
+  - **Replan** (40 s, 309,567 tokens, $0.640, a resumed session with its earlier context): the architect moved that criterion out of the story into a quality target and a Polish task (a script that compares the two lists, with a self-check), and stated that the `\b` is intended. The spec and the plan changed, so `archkit next` asked for both approvals again; the person gave them.
+  - **Build, run 2** (2 min 39 s, $0.376): `001-US3`, `001-T008` and `001-T009` passed at their first gate attempt; the reviewer passed `001-US3`. The script committed `evidence.json`.
+  - **Afterwards:** the repository's tests passed with 193 scenarios (161 before), lint and format passed, and the new script reported the two lists equal. A manual run redacted a 36-character `ghp_` token with "redacted 1 secret(s)" on stderr and left `sk-learn` as it was. `evidence.json` held no absolute home path.
+  - **Totals:** design $1.147, build $1.481 (of which $0.226 was the failed `001-US3` attempt), $2.628 in all. `evidence.json` reports $1.255: it is built from each card's last run record and leaves out the failed attempt.
+
+| | E34 (archkit v1, Spec Kit planning, approvals delegated) | E46 (archkit v2) |
+|---|---|---|
+| Planning | $0.51, 113 s, one session | $1.147 over three calls of one session (resumed twice): $0.507 for the first design, $0.640 for the replan |
+| Build attempts | 3 (a script fault, then a card that asserted the whole file, then all passed) | 2 (an untestable acceptance item, then all passed) |
+| Cards | 3 | 6 |
+| Build cost of the passing run | $0.90 | $1.255 (both runs' passing cards) |
+| Person's actions | none during the run | 5 answers, 4 approvals typed |
+
+- **Conclusion** (one feature, one run, Sonnet 5.5):
+  - The v2 chain built E34's feature from a request, with every approval typed by the person; the guards held, and no agent recorded an approval.
+  - The architect asked the person five product questions that E34's run settled by itself; its first design cost the same as E34's planning ($0.51).
+  - An acceptance item that is a property of the code (two lists equal), not behaviour, cannot be tested from the acceptance folder; the test-author stopped instead of working around the guard, and the replan turned it into a task with its own check. *(Not tried:)* have the architect, or a sensor, flag such items before approval.
+  - The replan cost more than the first design ($0.640 against $0.507) with fewer tokens of cumulative input (309,567 against 549,485 over the first two calls). *(Inferred, not measured:)* the resumed call wrote its earlier context to the cache again, or produced more output; the input, cache-write and cache-read split was not recorded.
+  - `evidence.json` leaves out failed attempts, so its cost is lower than what the run spent.
+
 ---
 
 ## 4. Four ways to orchestrate, compared
@@ -1310,7 +1403,7 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
 10. **Start workers without the user's layer** (`--setting-sources project,local`) in their repository, and give them their own permissions. That drops the user's plugins, hooks and, for a repository, the user's imported instructions, while the harness plugin keeps working (E13, E15). Started in the home folder, the imported instructions still load (E18).
 11. **Keep fixed steps in code, not in an agent.** In E28 a model ran the red check and the commits; two of four runs failed, once on a misread field and once on a rewritten command. In `build-task.mjs` the same steps cost no tokens; its first runs also found defects (a commit that failed on ignored paths in E24, untracked documents and paths misread from task text in E27), but each was fixed once in code, and the later runs passed (E24, E26, E27, E29). The comparison rests on one small card for the workflow (E28).
 12. **A model orchestrator costs what it has read.** Its requests grew from about 10,000 to 72,000 tokens in E27, as it read Spec Kit's skills, templates and a script's source. Put the formats it needs in its prompt, keep it out of mechanical steps, and start a fresh session when the work changes phase. In E29 the orchestrator used 64 % fewer tokens than in E27; the prompt change, the absence of a failed card and the fresh build session all contributed and were not measured apart (one run each). With the build phase as one script call, the build session fell to 43,769 tokens (E31).
-13. **Conventions the tests do not check need a rule that arrives at the right moment.** A rule in `.claude/rules/` with `paths:` reached the worker when it read or wrote a file in that area with Read or Write, and not otherwise (E30; Edit alone was not isolated); compound `cat` and `head` reads attached none (E39). With legacy code around the change, two such rules raised a convention score from 3 of 8 to 8 of 8, while the gate and the tests passed either way (E32).
+13. **Conventions the tests do not check need a rule that arrives at the right moment.** A rule in `.claude/rules/` with `paths:` reached the worker when it read or wrote a file in that area with Read or Write, and not otherwise (E30; Edit alone was not isolated); compound `cat` and `head` reads attached none (E39). With legacy code around the change, two such rules raised a convention score from 3 of 8 to 8 of 8, while the gate and the tests passed either way (E32). The same text pasted into both workers' prompts, as a skill bound to the code area, scored 8 of 8 too (E44).
 14. **Measure a prompt fix with repeated runs, and count the behaviour it targets.** A failure that happens once in several runs needs more than two runs to show up: E35 saw it in 0 of 2 runs, E36's arm without the fix in 1 of 5. At five runs per arm the pass rates could not separate the prompts (4 of 5 against 5 of 5), while whole-file assertions after a write went from 5 of 5 runs to 1 of 5 (E36). An eval that does not fail before the fix can neither prove the fix nor catch its removal: in E40 neither prompt eval reproduced its fault.
 15. **Check what the permission mode allows beyond `--allowedTools`.** Claude Code's read-only commands run in every mode, apart from the cases its docs list. `acceptEdits` also approves `mkdir`, `touch`, `rm`, `cp`, `mv` and `sed` inside the working folder, and redirects into it, whose targets are checked like file edits. A path guard that watches only Edit and Write misses those writes. Run workers in `default` mode, or guard the shell too (E37).
 16. **A gate proves only what it checks, and a worker builds only what its card carries.** Six tracker cards in a row changed `tracker.mjs` but not `tracker.feature`, which their tasks named, and the first four also left out the schema doc (E34 and E38, found in E39, and E39's own two cards). In E39 one requirement, FR-008, was not built either, and every card passed. Three things let this happen: the card held the task ids but not the task text, and only the requirements that its story or tasks cited; the gate ran tests, lint and format; and a rule naming both files reached the implementers, who changed the schema and not `tracker.feature`. Put each task's text into the card, cite each requirement in a task, and turn each file a task names into a check (E39). Since E40 archkit puts the task text and the named files into the card, warns about a requirement no task cites, and checks the named files; a named file that needs no change is listed with its reason (archkit `722bc72`). In E41's one real feature the implementers changed every file their tasks named, and the check never had to stop them.
@@ -1331,7 +1424,7 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
 
 ## 7. Verification
 
-- **Measured on 2026-11-24 to 2026-11-29 (E24–E42 on 2026-11-26 to 2026-11-29):** every ✅[^lab] result, on one machine with Claude Code 2.1.330 to 2.1.332 (the CLI updated itself during the work; E11 onward ran on 2.1.332). Each arm and test ran once unless stated, so the numbers show size, not run-to-run spread.
+- **Measured on 2026-11-24 to 2026-11-29 (E24–E42 on 2026-11-26 to 2026-11-29):** every ✅[^lab] result up to E42, on one machine with Claude Code 2.1.330 to 2.1.332 (the CLI updated itself during the work; E11 onward ran on 2.1.332). E43 ran on 2026-12-07 and E44–E46 on 2026-12-08, all on Claude Code 2.1.337; E44–E46 used archkit v2. Each arm and test ran once unless stated, so the numbers show size, not run-to-run spread.
 - **Checked against the Claude Code docs on 2026-11-24 to 2026-11-27:**
   - plugin-agent frontmatter limits;
   - `omitClaudeMd` in main-session mode;
@@ -1353,12 +1446,12 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
   - how often, on real features, a task names a file it only reads (none in E41's feature; the reason file was tried in an eval built for it);
   - a clean-room rebuild, from briefs without file paths and signatures, and how close its parity would come to E42's;
   - how a dedicated brownfield tool or skill compares with E42's one-off baseline brief;
-  - whether E38's skipped pattern step needs the resumed, step-by-step planning, and whether E38's shell edit comes back on its own card, `002-US1` (E40 tried neither);
+  - whether E38's skipped pattern step needs the resumed, step-by-step planning (E45 points that way: the v2 architect, which follows `archkit next` step by step and had no pattern step, skipped the proposals 2 of 2 times), and whether E38's shell edit comes back on its own card, `002-US1` (E40 tried neither);
   - whether P1's prompt lines made one implementer run in E40 edit `tracker.schema.md`, a file its task names and its card allows (two runs per arm cannot show it).
 
 ## References
 
-- Local experiments: the `archkit-build` plugin and its trial projects, run with Claude Code 2.1.330 to 2.1.332 on one machine, 2026-11-24 to 2026-11-29; results read from the CLI's JSON output, the session transcripts and recorded requests (§6 counting rules), `/context`, hook inputs saved by debug hooks, and start-up screens recorded under `expect`. Backs: §2 trial project; §3 E2–E42 results. [^lab]
+- Local experiments: the `archkit-build` plugin and its trial projects, run with Claude Code 2.1.330 to 2.1.332 on one machine, 2026-11-24 to 2026-11-29, and with 2.1.337 on 2026-12-07 and 2026-12-08 (E43–E46, archkit v2 for E44–E46); results read from the CLI's JSON output, the session transcripts and recorded requests (§6 counting rules), `/context`, hook inputs saved by debug hooks, and start-up screens recorded under `expect`. Backs: §2 trial project; §3 E2–E46 results. [^lab]
 - [Create custom subagents](https://code.claude.com/docs/en/sub-agents) — Anthropic, living, read 2026-11-25. Backs: §2 plugin-agent frontmatter limits; E7 `omitClaudeMd` ignored in main-session mode; E19 the fields the page names for session mode. [^cc_sub]
 - [Hooks reference](https://code.claude.com/docs/en/hooks) — Anthropic, living, read 2026-11-25. Backs: §2 hooks inside subagents, `agent_type`. [^cc_hooks]
 - [Plugins reference](https://code.claude.com/docs/en/plugins-reference) — Anthropic, living, read 2026-11-24. Backs: §2 plugin layout. [^cc_plugins]
