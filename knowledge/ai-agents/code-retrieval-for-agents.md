@@ -6,7 +6,7 @@ status: verified
 applies-to: ["Claude Code 2.1.337 (docs read 2026-12-08)", "Codex CLI prompt at tag rust-v0.174.0", "GitHub Copilot and VS Code docs read 2026-12-08", "Cursor blog 2025-11-06; Grok Build docs served at Cursor's docs URLs, updated 2026-11-23", "lab: Python 3.13.7 on macOS, 2026-12-08"]
 last-verified: 2026-12-08
 last-updated: 2026-12-08
-tags: [retrieval, rag, embeddings, semantic-search, agentic-search, grep, ripgrep, codebase-indexing, ast, codemod, lsp, refactoring, cursorrules]
+tags: [hidden-files, retrieval, rag, embeddings, semantic-search, agentic-search, grep, ripgrep, codebase-indexing, ast, codemod, lsp, refactoring, cursorrules]
 ranked-sources: true
 ---
 
@@ -93,6 +93,7 @@ Renaming the function `total` in `cart/total.py` to `cart_total`, in a three-fil
 | Search returns hundreds of hits | The agent reads them one by one and runs out of budget ✅[^swe-agent] | Cap and summarise results; ask for a narrower query ✅[^swe-agent] |
 | Copilot on GitHub Enterprise Server | Remote indexing "is not supported for GitHub Enterprise Server", and external ingest is not available there either ✅[^vs-ws] | Semantic search then has no index; check the Copilot status bar item for the index status before relying on it ✅[^vs-ws] |
 | Embedded `grep` in Claude Code is ugrep | Patterns go to ugrep, and the calls reach hooks and permission rules as Bash calls ✅[^cc-tools] | A hook that watches the Grep tool sees nothing on macOS, Linux or WSL by default ✅[^cc-tools] |
+| Specs kept in a dot-folder (`.archkit/`, `.specify/`, `.kiro/`) | With the same line in `.archkit/spec/a.md` and `spec/a.md`, `rg -l` (ripgrep 14.1.1) listed only `spec/a.md`; `rg --hidden`, `grep -r` and `git grep --untracked` listed both ✅[^lab] | ripgrep skips hidden folders by default. Claude Code's tools reference says its Grep tool is built on ripgrep and skips gitignored files, but does not say whether it searches hidden folders ✅[^cc-tools] |
 | Rename by text in a dynamic language | Strings, comments, attributes of other objects and module paths change too ✅[^lab] | Text has no idea which name a word refers to; a parser or language server does ✅[^lsp] |
 
 ## Trade-offs
@@ -111,7 +112,7 @@ Renaming the function `total` in `cart/total.py` to `cart_total`, in a three-fil
 - Replace a root `.cursorrules` with a project rule or `AGENTS.md`.
 
 ## Verification status
-- Verified: 67 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-08
+- Verified: 69 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-08
 
 ## References
 - [Tools reference](https://code.claude.com/docs/en/tools-reference) — Anthropic, Claude Code docs, living, read 2026-12-08. Rank 1. Backs: agentic search, Edge cases. [^cc-tools]
@@ -134,7 +135,7 @@ Renaming the function `total` in `cart/total.py` to `cart_total`, in a three-fil
 - [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) — Anthropic, 2025-09-29. Rank 4. Backs: Summary, agentic search, Edge cases, Trade-offs. [^ant-ctx]
 - [Improving agent with semantic search](https://cursor.com/blog/semsearch) — Stefan Heule, Emily Jia, Naman Jain, Cursor, 2025-11-06. Rank 4. Backs: Summary, Problem, RAG, Cursor, Edge cases, Trade-offs. [^cursor-sem]
 - [Claude Code: Anthropic's Agent in Your Terminal](https://www.latent.space/p/claude-code) — Latent Space podcast with Boris Cherny and Cat Wu, 2025-05-07. Rank 6. Backs: Edge cases, Trade-offs. [^latent]
-- `research/ai-agents/code-rename-lab-2026-12-08/` ([README](../../research/ai-agents/code-rename-lab-2026-12-08/README.md)) — lab of 2026-12-08: Python 3.13.7 on macOS, a three-file package, `run.sh` renames by text and by `ast` and runs `check.py` on each; also the shell-function observation in Claude Code 2.1.337. [^lab]
+- `research/ai-agents/code-rename-lab-2026-12-08/` ([README](../../research/ai-agents/code-rename-lab-2026-12-08/README.md)) — lab of 2026-12-08: Python 3.13.7 on macOS, a three-file package, `run.sh` renames by text and by `ast` and runs `check.py` on each; also the shell-function observation in Claude Code 2.1.337, and `hidden-folders.sh` (ripgrep 14.1.1 against `grep -r` and `git grep` on a dot-folder). [^lab]
 
 ## Related
 - `ai-agents/context-engineering-deep-dive.md` — just-in-time versus pre-retrieval in the general context budget.

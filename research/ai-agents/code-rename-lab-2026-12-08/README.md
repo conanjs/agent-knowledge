@@ -24,3 +24,23 @@ The first run used BSD `sed -E 's/[[:<:]]total[[:>:]]/cart_total/g'`; `run.sh` u
 ## Side observation: search commands inside Claude Code's shell
 
 In the same Claude Code 2.1.337 Bash session on macOS, `type grep find` printed `grep is a shell function` and `find is a shell function`, both defined in Claude Code's shell snapshot file, and `type rg` showed a function that runs the Claude Code binary with `argv0` set to `rg`. This matches the tools reference: on macOS, Linux and WSL the Grep and Glob tools are off by default and `grep` and `find` in Claude's shell run embedded versions of ugrep and bfs.
+
+## Second case: files inside hidden folders (2026-12-08)
+
+`hidden-folders.sh` makes a fresh git repo with two untracked files holding the same line `FR-001 reset link`: `.archkit/spec/a.md` (inside a dot-folder) and `spec/a.md`. Its steps were run directly in the same Claude Code 2.1.337 Bash session (zsh), where `rg` is ripgrep 14.1.1 and `grep` is the embedded ugrep; git 2.50.1. Run as `sh hidden-folders.sh`, the script finds no `rg` on this Mac, because Claude Code's `rg` and `grep` are zsh functions that a child `sh` does not inherit; there `grep` is the system `/usr/bin/grep`, which also listed both files.
+
+```text
+--- rg -l FR-001
+spec/a.md
+--- rg -l --hidden FR-001
+.archkit/spec/a.md
+spec/a.md
+--- grep -rl FR-001 .
+./.archkit/spec/a.md
+./spec/a.md
+--- git grep -l --untracked
+.archkit/spec/a.md
+spec/a.md
+```
+
+ripgrep with its defaults skips the hidden folder; `--hidden`, `grep -r` and `git grep --untracked` find both files. First observed by another session in the same project with the same ripgrep version; re-run here with identical results.
