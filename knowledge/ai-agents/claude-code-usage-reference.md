@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: ai-agents
 status: verified
-applies-to: ["Claude Code 2.1.278–2.1.308 (local tests)", "Claude Code docs read 2026-10-30 (features up to v2.1.307)", "Claude Code 2.1.318 (local test 2026-11-09)", "Claude Code 2.1.319 (transcripts and docs read 2026-11-10)", "Claude Code desktop app on Windows 11 (local test 2026-12-02)"]
-last-verified: 2026-12-02
-last-updated: 2026-12-02
+applies-to: ["Claude Code 2.1.278–2.1.308 (local tests)", "Claude Code docs read 2026-10-30 (features up to v2.1.307)", "Claude Code 2.1.318 (local test 2026-11-09)", "Claude Code 2.1.319 (transcripts and docs read 2026-11-10)", "Claude Code desktop app on Windows 11 (local test 2026-12-02)", "Claude Code 2.1.337 (local test 2026-12-06)", "@anthropic-ai/claude-agent-sdk 0.3.337 (local test 2026-12-07)"]
+last-verified: 2026-12-07
+last-updated: 2026-12-07
 tags: [claude-code, tokens, usage, cost, prompt-caching, compaction, opentelemetry, subagents, agent-teams, workflows]
 ---
 
@@ -73,6 +73,38 @@ Claude Code's own usage reporting, context and cache controls, and multi-agent o
 | OpenTelemetry metrics | `claude_code.token.usage` (`type` = input, output, cacheRead, cacheCreation), `claude_code.cost.usage` (USD), plus session, lines-of-code, commit, PR, active-time counters; attributes include `model`, `effort`, `agent.name`, `skill.name`, `mcp_server.name` | ✅[^4] |
 | OpenTelemetry events | `claude_code.api_request` (`input_tokens`, `output_tokens`, `cache_read_tokens`, `cache_creation_tokens`, `cost_usd`, `duration_ms`), `claude_code.tool_result` (sizes, duration), `api_error`, `user_prompt` (redacted by default) | ✅[^4] |
 | Enable OpenTelemetry | `CLAUDE_CODE_ENABLE_TELEMETRY=1`, `OTEL_METRICS_EXPORTER`, `OTEL_LOGS_EXPORTER`, `OTEL_EXPORTER_OTLP_PROTOCOL`, `OTEL_EXPORTER_OTLP_ENDPOINT`; metrics every 60 s, logs every 5 s by default; temporality `delta` by default | ✅[^4] |
+
+### Giving a headless worker its role, and knowing it finished
+
+Each row is a `claude -p --output-format json` run with Haiku, `--setting-sources project,local`, in a throwaway git folder; the role was a short body with a codeword.
+
+| Need | What worked | Status |
+|---|---|---|
+| Four ways to give the role | (1) `--plugin-dir <dir> --agent <plugin>:<role>` with an agent file holding only `name`, `description` and the body; (2) `--agents '<json>' --agent <role>`; (3) `--system-prompt-file <role.md>`; (4) `--append-system-prompt-file <role.md>`. All four followed the role. The first request was 4,315 input tokens for (1), (2) and (3) (in (3), 3,138 of them were cache reads, so the prompt was the same as (1)) and 7,687 for (4), which keeps the default system prompt | ✅[^24] |
+| An agent with no `tools` | Inherits every tool: without `--tools`, methods (1)–(3) had 36 tools (Artifact, Cron, Workflow, the account's MCP tools…), about 28k tokens in `/context`; (4) had 28. `--tools "Read,Edit,Write,Bash"` cut all four methods to those four. `--tools` decides which built-in tools exist; `--allowedTools` only approves calls to tools that exist | ✅[^24] |
+| Account MCP tools arriving later | With `--tools Read,Bash`, the account's MCP tools still arrived on the second request ("The following tools just became available…"); `--strict-mcp-config` stopped that (one run, 2 requests) | ✅[^24] |
+| Tool names are not portable | An agent file with Copilot-style `tools: [read, edit]` got 0 tools in Claude Code, with no warning. The reverse works: Copilot CLI maps Claude names (`copilot-usage-reference.md`) | ✅[^24] |
+| File name | `agents/<x>.agent.md` (Copilot's suffix) also loads, named by its front matter | ✅[^24] |
+| A finished run | One JSON object: `type: "result"`, `subtype: "success"`, `is_error: false`, `stop_reason: "end_turn"`, `terminal_reason: "completed"`, exit 0 | ✅[^24] |
+| A run cut short | `--max-turns 1` (works, but not listed in `--help`) on a three-step task: `subtype: "error_max_turns"`, `is_error: true`, `terminal_reason: "max_turns"`, `errors: ["Reached maximum number of turns (1)"]`, exit 1 | ✅[^24] |
+| A background shell | The model started `sleep 20 && echo BG-DONE > bg.txt` with `run_in_background` and replied "STARTED". The process did not exit: after about 25 s it got the task notification, ran one more model turn and exited 0. The JSON `result` held only that last turn's text, with `num_turns: 1`; the earlier text is only in the transcript | ✅[^24] |
+
+### Driving a worker through the Agent SDK
+
+`@anthropic-ai/claude-agent-sdk` 0.3.337 (TypeScript), installed in a throwaway folder, Node.js 24.22.1, Haiku. Every run started from a clean environment (`env -i` keeping `HOME`, `PATH`, `USER`, `LOGNAME`, `TERM`, `SHELL`, `TMPDIR`), because a Claude Code session sets `ANTHROPIC_BASE_URL` and about 30 `CLAUDE_CODE_*` variables that a child would inherit.
+
+| Need | What worked | Status |
+|---|---|---|
+| Sign-in | With no `ANTHROPIC_API_KEY` or `ANTHROPIC_BASE_URL`, `query()` used the subscription login of the installed Claude Code: the init message showed `apiKeySource: "none"` and the run succeeded | ✅[^25] |
+| Binary | The package bundles its own `claude` binary (400 MB of 465 MB in `node_modules`), here version 2.1.337 like the installed CLI. `pathToClaudeCodeExecutable` ran another binary; the arguments the SDK passed were `--output-format stream-json --verbose --input-format stream-json --max-turns=… --model=… --permission-prompt-tool=stdio --allowedTools=… --tools=… --setting-sources= --strict-mcp-config` | ✅[^25] |
+| Isolation | `settingSources: []` and `['project','local']` both left out the user's `CLAUDE.md` (first request 4,073 input tokens); with `'user'` added, the reply greeted the user as the user's instructions say (6,174). `strictMcpConfig: true` with `mcpServers: {}` gave no MCP servers. Built-in plugin and skill names still appeared in the init list with `[]` | ✅[^25] |
+| Role and tools | `systemPrompt` (a string) carried the role; `tools` set the tool list. A plugin agent also worked: `plugins: [{type: 'local', path}]` with `agent: '<plugin>:<name>'`, tools cut to the agent's front matter, first request 1,961 input tokens | ✅[^25] |
+| Guard in-process | A JavaScript `PreToolUse` hook returning `{hookSpecificOutput: {hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason}}` denied a write outside `src/`, `ls`, and a shell redirect into `docs/`; the model got the reason as an error tool result, and `permission_denials` in the result listed each call. Paths arrive resolved (`/private/tmp/…` for `/tmp/…`), so compare real paths. A hook that throws lets the call go ahead unless the matcher sets `onFailure: 'block'` | ✅[^25] |
+| `canUseTool` | Not called for tools covered by `allowedTools` (the SDK warns so at start), nor for Read; hooks run before it. So a guard belongs in a `PreToolUse` hook | ✅[^25] |
+| Gate in-process | A JavaScript `Stop` hook returning `{decision: 'block', reason}` kept the same session working; the next stop came with `stop_hook_active: true` and passed. When the reason read like a demand outside the task (write PASS to satisfy a gate), Haiku refused in 3 runs and kept stopping, so the reason must state the requirement as part of the task | ✅[^25] |
+| Finish, cut, abort | The `result` message carries `subtype`, `is_error`, `num_turns`, `total_cost_usd`, `usage` (main loop), `modelUsage`, `session_id`, `permission_denials`, `errors`. With `maxTurns: 1` it yields `error_max_turns` and **then the iterator throws** ("Claude Code returned an error result…"). `abortController.abort()` makes it throw `AbortError`; the child process was gone within 3 s. A tool outside `allowedTools` with no `canUseTool` was denied, not left waiting | ✅[^25] |
+| Session id and resume | `sessionId` set before the run was used as is; `resume: <id>` with a new prompt kept the context under the same id | ✅[^25] |
+| `env` | Replaces the whole environment of the child | ✅[^25] |
 
 ### Hooks for per-turn reporting and for guarding subagent launches
 
@@ -176,7 +208,7 @@ Claude Code's own usage reporting, context and cache controls, and multi-agent o
 - _Not cited by any rule yet._
 
 ## Verification status
-- Verified: 104 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 122 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-07
 
 ## References
 - [Manage costs effectively](https://code.claude.com/docs/en/costs) — Anthropic, living. Backs: `/usage`, `/insights`, levers, background usage, agent team costs, `modelPricing`. [^1]
@@ -204,6 +236,10 @@ Claude Code's own usage reporting, context and cache controls, and multi-agent o
 - [Manage Claude's memory](https://code.claude.com/docs/en/memory) — Anthropic, living, read 2026-11-09, re-read 2026-11-19. Backs: external imports in a project need a one-time approval and stay disabled if declined; user-scope memory files load without it; `claudeMdExcludes` skips files by absolute path or glob; block-level HTML comments are stripped. [^19]
 - Local check, 2026-11-22, Claude Code 2.1.330 in the desktop app: a nested-subagent test (three levels, each answered); the `WebSearch` tool's own schema, which lists `allowed_domains` and `blocked_domains`; agents linked into `~/.claude/agents/` mid-session (not found at once, announced about 7 minutes later); and a subagent's refused write of `report.md`. [^22]
 - Local check, 2026-12-02, Claude Code in the desktop app on Windows 11 Pro 10.0.26300, Node.js 24.22.1, Git for Windows 2.56.0.windows.3: the Code Integrity log (`Microsoft-Windows-CodeIntegrity/Operational`), the `CI\Policy` registry value, Authenticode status of the two `bash.exe` files (`Git\bin` signed, `Git\usr\bin` not signed), the hook errors seen in the session, and Node `spawnSync` of `powershell.exe` and `pwsh.exe` with a hook command and JSON on stdin. Docs: [Hooks reference](https://code.claude.com/docs/en/hooks) (`shell` field) and [Customize your status line](https://code.claude.com/docs/en/statusline) ("Windows configuration"), read the same day. [^23]
+
+- Role-delivery and completion probe, local test, 2026-12-06: Claude Code 2.1.337, Haiku, 7 billed `claude -p` runs plus free `/context` runs in a throwaway git folder: `--plugin-dir`/`--agent`, `--agents` JSON, `--system-prompt-file`, `--append-system-prompt-file`, each with and without `--tools`; `--strict-mcp-config`; an agent file with Copilot-style tool names; `--max-turns 1`; a background `sleep` started with `run_in_background`. [^24]
+
+- Agent SDK probe, local test, 2026-12-07: `@anthropic-ai/claude-agent-sdk` 0.3.337 installed in a throwaway folder with V's approval, Node.js 24.22.1, Haiku, 13 `query()` calls (about 10 billed turns, about $0.012 by `total_cost_usd`) from a clean environment: sign-in without an API key, `pathToClaudeCodeExecutable` with an argument-logging wrapper, `settingSources` variants, `strictMcpConfig`, `systemPrompt`, a local plugin agent, in-process `PreToolUse` and `Stop` hooks, `canUseTool`, `maxTurns: 1`, abort, `sessionId` and `resume`; option names from the package's `sdk.d.ts`. [^25]
 
 ## Related
 - `ai-agents/agent-token-accounting.md`

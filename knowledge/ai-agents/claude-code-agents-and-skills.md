@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: ai-agents
 status: verified
-applies-to: ["Claude Code 2.1.129 (CLI), and the docs read 2026-10-29", "plugin-agent session and plugin hook rows: Claude Code 2.1.330, 2026-11-25", "skills rows: Claude Code 2.1.332, 2026-11-25"]
-last-verified: 2026-11-25
-last-updated: 2026-11-25
+applies-to: ["Claude Code 2.1.129 (CLI), and the docs read 2026-10-29", "plugin-agent session and plugin hook rows: Claude Code 2.1.330, 2026-11-25", "skills rows: Claude Code 2.1.332, 2026-11-25", "plugin manifest rows: docs read 2026-12-08"]
+last-verified: 2026-12-08
+last-updated: 2026-12-08
 tags: [claude-code, subagents, skills, install, synced]
 ---
 
@@ -35,6 +35,9 @@ Claude Code's user and project agent folders, the four ways to call an agent, an
 | Skill listing and the `Skill` tool | Before any skill runs, Claude Code puts a listing of skill names and descriptions in the context, budgeted at about 1 % of the context window, with each description cut at 1,536 characters. An agent whose `tools` leave out `Skill` got no listing (`/context` shows no Skills row), so its start was smaller. Adding `Skill` to such an agent brought the listing back: with the default settings sources, the first request went from 3,803 to 10,548 tokens, and `/context` showed a 6k Skills row (lab notebook, E19). The size depends on how many skills the session can see. A path to a reference file written in the agent's prompt costs only the path; the file's text enters the context once, when the agent reads it | ✅ [^4][^5] |
 | `~/.claude/skills/synced/` | The skills enabled on claude.ai, downloaded per account (`synced/<account>/<skill>/`); the `syncClaudeAiSkills` setting turns the download off | ✅ [^2] |
 | Moving `synced/` away | Not downloaded again by the next session: tested 2026-10-29 by replacing `~/.claude/skills` with a link (the folder went to a backup) and running `claude -p` with 2.1.129; no `synced/` appeared within a minute | ✅ |
+| Plugin manifest: custom paths | `agents` takes an `.md` file or a list of them, "Directories aren't accepted", and it replaces the default `agents/` scan; `commands` also replaces its default; `skills` lists directories that load alongside the default `skills/`; `hooks` is merged with `hooks/hooks.json` | ✅ [^6] |
+| `${CLAUDE_PLUGIN_ROOT}` in the Bash tool | "The variables aren't present in the environment of commands Claude runs through the Bash tool, in the main session or in a subagent." Hook commands get it as an environment variable; in skill, command and agent Markdown it is substituted into the text | ✅ [^6] |
+| A plugin's `bin/` folder | "Files here are on the Bash tool's `PATH` while the plugin is enabled": the documented way to call plugin scripts from Bash | ✅ [^6] |
 
 ## Lookup notes
 - **Current-doc clarification (2026-11-07):** the failed re-download observation in the Catalog belongs to 2.1.129, not all future releases. Current [skills documentation](https://code.claude.com/docs/en/skills#where-synced-skills-load) describes terminal background sync from v2.1.273 (the [changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md) lists the feature under 2.1.275, so treat 2.1.275 as the safe minimum), conditional on authentication and feature flags; short non-interactive runs can finish before download. This is source-checked behavior, not a rerun of the historical experiment. For current cross-host execution semantics, see [subagent execution boundaries](subagent-execution-boundaries.md).
@@ -46,7 +49,7 @@ Claude Code's user and project agent folders, the four ways to call an agent, an
 - Use `@agent-<name>` when a specific agent must answer; plain requests let Claude choose.
 
 ## Verification status
-- Verified: 12 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-25
+- Verified: 15 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-08
 
 ## References
 - [Extend Claude with skills](https://code.claude.com/docs/en/skills) — Anthropic, living, read 2026-11-07. Backs: current-doc clarification of sync scope; earlier local tests remain dated.
@@ -56,6 +59,7 @@ Claude Code's user and project agent folders, the four ways to call an agent, an
 - [Extend Claude with skills](https://code.claude.com/docs/en/skills) and [Create custom subagents](https://code.claude.com/docs/en/sub-agents) — Anthropic, living, read 2026-11-25. Backs: skill listing and its budget; the `skills` field's subagent wording. [^4]
 - [Harness lab notebook](harness-lab/lab-notebook.md) — local experiments, Claude Code 2.1.332, 2026-11-25: entries E8 and E19. Backs: `skills:` as session versus subagent; the listing's dependence on the `Skill` tool and its size. [^5]
 - `specs/011-installer-link-each/research.md` in agent-config — the test of moving `synced/`, and why `link-each` was added.
+- [Plugin manifest reference](https://code.claude.com/docs/en/plugins/manifest-reference) — Anthropic, living, read 2026-12-08. Backs: the three plugin rows (custom paths, `${CLAUDE_PLUGIN_ROOT}` in Bash, `bin/` on `PATH`). [^6]
 
 ## Related
 - `ai-agents/graph-engineering-study-guide.md`
