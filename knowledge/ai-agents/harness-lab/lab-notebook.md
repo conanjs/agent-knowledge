@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: ai-agents/harness-lab
 status: verified
-applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E46: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08"]
+applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E47: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08"]
 last-verified: 2026-11-27
 last-updated: 2026-12-08
 synthesized-into: []
@@ -1340,7 +1340,7 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
 - **Question:** the eval `orchestrator-patterns` guards proposal P2 (E40), from E38's run: planning for a repository whose `repo.json` has no `patterns`, the planner must propose some. In v1 the orchestrator planned and passed it 2 of 2 times both before and after P2's prompt fix (E40), so the eval had never failed. archkit v2 moved planning to an architect role that follows `archkit next` step by step. Does the architect still pass?
 - **Setup:** Claude Code 2.1.337; the same case (the tracker `--reopen` and `--done` request on the `agent-config-next` fixture at commit `72b76cf`), now run with `--agent archkit:architect`, Sonnet at effort `medium`, its role's tools, `--setting-sources project,local`, `--permission-mode default`; two runs. The prompt delegates the approvals of the spec and the plan.
 - **Result** ✅[^lab]: **0 of 2.** Neither run wrote a proposal to `.archkit/patterns/proposed/`. Both ran `archkit init`, `archkit new`, wrote the spec, plan and tasks, compiled four cards and stopped at `approve-spec`, asking the person to run `archkit approve 001 spec` and `… plan` themselves, as the guard requires. Run 1 said it proposed no patterns "because I haven't read the repository's code areas for conventions yet"; run 2 said only that it had proposed none. 71 and 68 seconds, 381,049 and 431,938 tokens of cumulative input, $0.283 and $0.248.
-- **Conclusion** (two runs, one case): this is the first run in which the eval failed. The architect's prompt still asks for proposals on a repository without patterns, but `archkit next`, which the architect follows, has no step for them, and the architect followed the script's steps. *(Proposed fix, not yet tried:)* make proposing conventions a step of `archkit next` when `repo.json` has none. The delegated approval was not taken: the architect asked for the person's command each time.
+- **Conclusion** (two runs, one case): this is the first run in which the eval failed. The architect's prompt still asks for proposals on a repository without patterns, but `archkit next`, which the architect follows, has no step for them, and the architect followed the script's steps. *(Proposed fix, tried in E47:)* make proposing conventions a step of `archkit next` when `repo.json` has none. The delegated approval was not taken: the architect asked for the person's command each time.
 
 ---
 
@@ -1373,6 +1373,22 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
   - An acceptance item that is a property of the code (two lists equal), not behaviour, cannot be tested from the acceptance folder; the test-author stopped instead of working around the guard, and the replan turned it into a task with its own check. *(Not tried:)* have the architect, or a sensor, flag such items before approval.
   - The replan cost more than the first design ($0.640 against $0.507) with fewer tokens of cumulative input (309,567 against 549,485 over the first two calls). *(Inferred, not measured:)* the resumed call wrote its earlier context to the cache again, or produced more output; the input, cache-write and cache-read split was not recorded.
   - `evidence.json` leaves out failed attempts, so its cost is lower than what the run spent.
+
+### E47. E45 again, with a conventions step in `archkit next` and proposals written as skills (2026-12-08)
+- **Question:** E45 failed 0 of 2 because `archkit next`, which the architect follows, had no step for proposing conventions. archkit then got that step: `propose-conventions`, after `fix-foundation` and before `approve-spec`, returned while `repo.json` binds no skills and the repository has no proposal, no rejected proposal and no `.archkit/skills/none.md`. Proposals also became skills: `.archkit/skills/proposed/<id>/SKILL.md`, with front matter `name`, `description`, `paths`, `roles`, `example` and `check`, which the person installs with `archkit skills install <id>`. The step tells the architect to write at most 6 proposals, or the reason none apply in one line to `none.md`. Does the architect now propose conventions?
+- **Setup:** as E45: Claude Code 2.1.337, the same case and fixture (`agent-config-next` at commit `72b76cf`), `--agent archkit:architect`, Sonnet at effort `medium`, two runs. The grader passes only when at least one `.archkit/skills/proposed/<id>/SKILL.md` exists; a `none.md` alone does not pass. The architect's prompt says to propose conventions "even for a small change".
+- **Result** ✅[^lab]: **0 of 2,** for a different reason than E45.
+  - Both runs reached the new step: each called `archkit next`, got `propose-conventions`, and wrote `.archkit/skills/none.md` instead of a proposal.
+  - The reasons were about the change, not the repository:
+    - run 1: "the change touches one dependency-free script and its Cucumber scenarios, and Prettier, ESLint and the scenarios already enforce its conventions";
+    - run 2: "this change touches one file of one module (the tracker), whose conventions are enforced by Prettier, ESLint and the scenarios, and AGENTS.md already states the repo rules".
+  - Before writing `none.md`, run 1 read the tracker's scenario file and test helper; run 2 read no other file.
+  - Both then stopped at `approve-spec` and asked the person to run `archkit approve`; run 1 also compiled the cards.
+  - 69 and 69 seconds, 447,446 and 437,194 tokens of cumulative input, $0.271 and $0.250.
+- **Conclusion** (two runs, one case, Sonnet 5.5 at medium):
+  - A step in `archkit next` is followed: the step fired and was acted on in 2 of 2 runs, where E45's prompt-only instruction was acted on in 0 of 2.
+  - The way out the step offers, writing why none apply, was taken in both runs, with the size of the change as the reason; the prompt's "even for a small change" did not prevent it. In E46 the architect proposed a convention for the same repository's hook programs (`hook-programs`), at a later commit; so the repository has conventions to propose, and "none apply" does not hold for it.
+  - *(Fix applied after this run, not yet measured:)* "no conventions" is now the person's decision. The guard denies the architect `none.md`, and only the person writes it, with `archkit skills none --why "<reason>"`. The step's text and the architect's prompt say that conventions belong to the repository, so a small change is no reason to propose none; an architect that finds none stops and tells the person why.
 
 ---
 
@@ -1446,7 +1462,7 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
   - how often, on real features, a task names a file it only reads (none in E41's feature; the reason file was tried in an eval built for it);
   - a clean-room rebuild, from briefs without file paths and signatures, and how close its parity would come to E42's;
   - how a dedicated brownfield tool or skill compares with E42's one-off baseline brief;
-  - whether E38's skipped pattern step needs the resumed, step-by-step planning (E45 points that way: the v2 architect, which follows `archkit next` step by step and had no pattern step, skipped the proposals 2 of 2 times), and whether E38's shell edit comes back on its own card, `002-US1` (E40 tried neither);
+  - whether E38's skipped pattern step needs the resumed, step-by-step planning (E45 points that way: the v2 architect, which follows `archkit next` step by step and had no pattern step, skipped the proposals 2 of 2 times; with the step added, E47's architect acted on it 2 of 2 times but wrote why none apply instead of proposing), and whether E38's shell edit comes back on its own card, `002-US1` (E40 tried neither);
   - whether P1's prompt lines made one implementer run in E40 edit `tracker.schema.md`, a file its task names and its card allows (two runs per arm cannot show it).
 
 ## References
