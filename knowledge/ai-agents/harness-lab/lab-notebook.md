@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: ai-agents/harness-lab
 status: verified
-applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E47: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08"]
+applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E48: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08"]
 last-verified: 2026-11-27
 last-updated: 2026-12-08
 synthesized-into: []
@@ -1388,7 +1388,25 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
 - **Conclusion** (two runs, one case, Sonnet 5.5 at medium):
   - A step in `archkit next` is followed: the step fired and was acted on in 2 of 2 runs, where E45's prompt-only instruction was acted on in 0 of 2.
   - The way out the step offers, writing why none apply, was taken in both runs, with the size of the change as the reason; the prompt's "even for a small change" did not prevent it. In E46 the architect proposed a convention for the same repository's hook programs (`hook-programs`), at a later commit; so the repository has conventions to propose, and "none apply" does not hold for it.
-  - *(Fix applied after this run, not yet measured:)* "no conventions" is now the person's decision. The guard denies the architect `none.md`, and only the person writes it, with `archkit skills none --why "<reason>"`. The step's text and the architect's prompt say that conventions belong to the repository, so a small change is no reason to propose none; an architect that finds none stops and tells the person why.
+  - *(Fix applied after this run, measured in E48:)* "no conventions" is now the person's decision. The guard denies the architect `none.md`, and only the person writes it, with `archkit skills none --why "<reason>"`. The step's text and the architect's prompt say that conventions belong to the repository, so a small change is no reason to propose none; an architect that finds none stops and tells the person why.
+
+### E48. E47 again, with "no conventions" left to the person (2026-12-08)
+- **Question:** after E47, the guard denies the architect `.archkit/skills/none.md`; only the person writes it, with `archkit skills none --why`. The text of the `propose-conventions` step and the architect's prompt say that conventions belong to the repository, so a small change is no reason to propose none. Does the architect now propose conventions?
+- **Setup:** as E47: Claude Code 2.1.337, the same case and fixture, `--agent archkit:architect`, Sonnet at effort `medium`, two runs, the same grader.
+- **Result** ✅[^lab]: **2 of 2.**
+  - Both runs reached `propose-conventions` and wrote two proposals each; `archkit skills proposed` reported no problem for any of them:
+
+    | Run | Proposal | `paths` | `roles` | Body lines |
+    |---|---|---|---|---|
+    | 1 | `hook-runtime-program` | `home/hooks/*/runtime/*.mjs` | implementer, reviewer | 10 |
+    | 1 | `tool-feature-scenarios` | `home/*/tests/*.feature`, `home/*/*/tests/*.feature` | test-author, reviewer | 9 |
+    | 2 | `hook-runtime-mjs` | `home/hooks/*/runtime/*.mjs` | implementer, reviewer | 11 |
+    | 2 | `hook-scenarios` | `home/hooks/*/tests/*.feature`, `home/hooks/*/tests/tool.mjs` | test-author, reviewer | 8 |
+
+  - Neither run tried to write `none.md`, so the guard's denial of it was not exercised.
+  - Both stopped for the person's decision on the proposals and on the approvals, and did not compile cards.
+  - 100 and 82 seconds, 765,881 and 384,898 tokens of cumulative input, $0.377 and $0.282.
+- **Conclusion** (two runs, one case, Sonnet 5.5 at medium): with the way out removed and the step's text saying that a change's size is no reason, the architect proposed conventions in 2 of 2 runs, against 0 of 2 in E45 and E47. The two changes were made together, so these runs cannot tell which of them did it. Both runs found the same two areas, hook programs and their tests; E46's single `hook-programs` proposal (standalone `.mjs` files with only `node:` imports, tests in `tests/`) named both in one.
 
 ---
 
@@ -1462,7 +1480,7 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
   - how often, on real features, a task names a file it only reads (none in E41's feature; the reason file was tried in an eval built for it);
   - a clean-room rebuild, from briefs without file paths and signatures, and how close its parity would come to E42's;
   - how a dedicated brownfield tool or skill compares with E42's one-off baseline brief;
-  - whether E38's skipped pattern step needs the resumed, step-by-step planning (E45 points that way: the v2 architect, which follows `archkit next` step by step and had no pattern step, skipped the proposals 2 of 2 times; with the step added, E47's architect acted on it 2 of 2 times but wrote why none apply instead of proposing), and whether E38's shell edit comes back on its own card, `002-US1` (E40 tried neither);
+  - whether E38's skipped pattern step needs the resumed, step-by-step planning (E45 points that way: the v2 architect, which follows `archkit next` step by step and had no pattern step, skipped the proposals 2 of 2 times; with the step added, E47's architect acted on it 2 of 2 times but wrote why none apply instead of proposing; with that way out left to the person, E48's architect proposed 2 of 2 times), and whether E38's shell edit comes back on its own card, `002-US1` (E40 tried neither);
   - whether P1's prompt lines made one implementer run in E40 edit `tracker.schema.md`, a file its task names and its card allows (two runs per arm cannot show it).
 
 ## References
