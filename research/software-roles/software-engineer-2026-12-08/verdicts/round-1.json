@@ -1,0 +1,1109 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 1
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": null
+    },
+    {
+      "heading": "## Related",
+      "role": null
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^swebok]",
+      "url": "https://www.computer.org/education/bodies-of-knowledge/software-engineering",
+      "cache": "cache/807bd4ae1595.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the SWEBOK Guide (its editions, purposes, KAs)",
+      "rank_basis": "tier B, rule 2: IEEE Computer Society's own page for its SWEBOK Guide (page: 'published by the IEEE Computer Society')"
+    },
+    {
+      "ref": "[^sevocab]",
+      "url": "https://pascal.computer.org/sev_display/search.action?term=software",
+      "cache": "cache/fe53e576b45c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "definitions recorded in the IEEE CS / ISO/IEC/IEEE 24765 vocabulary",
+      "rank_basis": "tier B, rule 2: the vocabulary's own online home on computer.org, each entry citing its source standard"
+    },
+    {
+      "ref": "[^ddat]",
+      "url": "https://ddat-capability-framework.service.gov.uk/role/software-developer",
+      "cache": "cache/2ff046e8a3fa.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the UK DDaT capability framework",
+      "rank_basis": "tier B, rule 2: the framework's own service.gov.uk site"
+    },
+    {
+      "ref": "[^ethics]",
+      "url": "https://www.computer.org/education/code-of-ethics",
+      "cache": "cache/05935a707577.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the IEEE-CS/ACM Software Engineering Code of Ethics",
+      "rank_basis": "tier B, rule 2: the Code's text on the IEEE Computer Society's own site"
+    },
+    {
+      "ref": "[^sfia-levels]",
+      "url": "https://sfia-online.org/en/sfia-9/responsibilities",
+      "cache": "cache/6aac79dedaba.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "SFIA",
+      "rank_basis": "tier B, rule 2: SFIA Foundation's own framework site"
+    },
+    {
+      "ref": "[^sfia-how]",
+      "url": "https://sfia-online.org/en/about-sfia/how-sfia-works",
+      "cache": "cache/ed42a3aeaa13.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "SFIA",
+      "rank_basis": "tier B, rule 2: SFIA Foundation's own framework site"
+    },
+    {
+      "ref": "[^sfia-self]",
+      "url": "https://sfia-online.org/en/tools-and-resources/using-sfia/sfia-assessment/self-assessment-guidelines",
+      "cache": "cache/6b5fe27f8a8f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "SFIA",
+      "rank_basis": "tier B, rule 2: SFIA Foundation's own framework site"
+    },
+    {
+      "ref": "[^bls]",
+      "url": "https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm",
+      "cache": "cache/acc5e43da9b2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "BLS occupational descriptions and codes",
+      "rank_basis": "tier B, rule 2: the US Bureau of Labor Statistics' own Occupational Outlook Handbook, describing its own occupation categories"
+    },
+    {
+      "ref": "[^gcr]",
+      "url": "https://google.github.io/eng-practices/review/reviewer/standard.html",
+      "cache": "cache/a14b9c36bfb1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Google's code review guide (eng-practices)",
+      "rank_basis": "tier B, rule 2: Google's own published eng-practices guide (page refers to 'Google's code base')"
+    },
+    {
+      "ref": "[^dora-metrics]",
+      "url": "https://dora.dev/guides/dora-metrics/",
+      "cache": "cache/0c65873b24c3.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "DORA's metrics and research",
+      "rank_basis": "tier B, rule 2: DORA's own site ('DORA is a program run by Google Cloud'); outside that scope, class rank 4 (company engineering guidance)"
+    },
+    {
+      "ref": "[^dora-ci]",
+      "url": "https://dora.dev/capabilities/continuous-integration/",
+      "cache": "cache/d97315421670.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "DORA's capabilities and research",
+      "rank_basis": "tier B, rule 2: DORA's own site; for claims outside DORA (e.g. Kent Beck's definition of CI) class rank 4, still allowed in role 3"
+    },
+    {
+      "ref": "[^sweg-1]",
+      "url": "https://abseil.io/resources/swe-book/html/ch01.html",
+      "cache": "cache/d4d5cfab36bc.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B, class: a published book by Google engineers (rank 3) or company engineering literature (rank 4); two ranks fit, take 4"
+    },
+    {
+      "ref": "[^sweg-7]",
+      "url": "https://abseil.io/resources/swe-book/html/ch07.html",
+      "cache": "cache/4d08883177b2.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B, class: book / company engineering literature; two ranks fit (3, 4), take 4"
+    },
+    {
+      "ref": "[^sweg-9]",
+      "url": "https://abseil.io/resources/swe-book/html/ch09.html",
+      "cache": "cache/d3503fe92d3b.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B, class: book / company engineering literature; two ranks fit (3, 4), take 4"
+    },
+    {
+      "ref": "[^sei]",
+      "url": "https://www.sei.cmu.edu/blog/programmer-moneyball-challenging-the-myth-of-individual-programmer-productivity",
+      "cache": "cache/ae8255da2e89.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B, class: research institute's engineering blog (SEI blog); originator rule not applied because the page says the results first appeared in an IEEE Software column"
+    },
+    {
+      "ref": "[^space]",
+      "url": "https://readwise.io/reader/shared/01gnypc0grc53sq537afc7nawa",
+      "cache": "cache/59f5d4949b84.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, class: third-party reader copy ('annotated by Rag') of an ACM Queue article; the copy's provenance is unvetted"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 50,
+    "checked_roles_1_5": 50,
+    "claims_role_6": 27,
+    "checked_role_6": 19,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "Public frameworks set levels by responsibility and skills, not by years: SFIA says it does not align years of work experience to its levels",
+      "source": "[^sfia-self]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "While SFIA does not align years of work experience to SFIA levels; it is natural that to build up experience to match the higher SFIA levels will take time and opportunity.",
+      "note": "Only SFIA is cited; the generalisation to 'public frameworks' (plural) is a wider scope than the cited page."
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The difference between programming and software engineering is time, scale and trade-offs",
+      "source": "[^sweg-1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We see three critical differences between programming and software engineering: time, scale, and the trade-offs at play.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Programming is the immediate act of producing code; software engineering is the set of policies, practices and tools that make that code useful for as long as it needs to be used and allow collaboration across a team",
+      "source": "[^sweg-1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Programming is the immediate act of producing code. Software engineering is the set of policies, practices, and tools that are necessary to make that code useful for as long as it needs to be used",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Code life spans differ by a factor of at least 100,000, so the same best practices do not apply at both ends",
+      "source": "[^sweg-1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There is a factor of at least 100,000 times between the life spans of short-lived code and long-lived code. It is silly to assume that the same best practices apply universally on both ends",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "SWEBOK Guide published by IEEE CS, consensus-driven, 18 KAs; Version 4.0, 2024, ed. H. Washizaki; 25 September 2025 minor revisions, now SWEBOK v4.0a; Agile and DevOps integrated; three new KAs",
+      "source": "[^swebok]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "25 September 2025 Update: SWEBOK v4.0 document has been updated with some minor revisions. To clearly distinguish this updated release, it is now identified as SWEBOK v4.0a.",
+      "note": "Other parts at lines 96, 98, 138 of the cache."
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The Guide clarifies boundaries with other disciplines, supports certification and licensing; aims to identify the core, not everything; clear distinction between body of knowledge and curricula",
+      "source": "[^swebok]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Clarifies the boundaries of software engineering in relation to other disciplines; ... Supports certification and licensing of software engineers.",
+      "note": "Core and curricula distinction at cache line 256."
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Two senses of software engineering in ISO/IEC/IEEE 24765, sourced to ISO/IEC 2382:2015 and to ISO/IEC TR 19759:2016 and ISO/IEC/IEEE 12207:2026, synonyms SE and SWE",
+      "source": "[^sevocab]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "(ISO/IEC TR 19759:2016 Software Engineering -- Guide to the Software Engineering Body of Knowledge (SWEBOK)) (ISO/IEC/IEEE 12207:2026 Systems and software engineering--Software life cycle processes, 3.1.52) Syn: SE, SWE",
+      "note": "Both definition texts match verbatim."
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Software developer is a 'person who creates software', often for a software manufacturer or in-house; developer (ISO/IEC 25000:2014) performs development activities incl. requirements analysis, design, testing through acceptance",
+      "source": "[^sevocab]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "individual or organization that performs development activities (including requirements analysis, design, testing through acceptance) during the system or software life-cycle process",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "DDaT names the role software developer, who 'designs, runs and improves software that meets user needs'; core programming skill 'Programming and build (software engineering)'",
+      "source": "[^ddat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A software developer designs, runs and improves software that meets user needs.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "BLS lists software engineers as one type of software developer ...; software developers are one occupation, code 15-1252 in the Standard Occupational Classification (SOC)",
+      "source": "[^bls]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "Software engineers take a broad view of a project's system and software requirements, planning its scope and order of work. ... 'SOC Code' ... 15-1252",
+      "note": "Name gap: the page only has the column label 'SOC Code'; 'Standard Occupational Classification' was searched for ('classification') and not found. The rest of the row is entailed."
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Software engineers are 'those who contribute by direct participation or by teaching...'; the Code applies to 'anyone claiming to be or aspiring to be a software engineer'",
+      "source": "[^ethics]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Code prescribes these as obligations of anyone claiming to be or aspiring to be a software engineer.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Software Engineering at Google separates programming tasks (development) from software engineering tasks (development, modification, maintenance)",
+      "source": "[^sweg-1]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "If you accept this distinction, it also becomes clear that we might need to delineate between programming tasks (development) and software engineering tasks (development, modification, maintenance).",
+      "note": "The page hedges ('might need to delineate', conditional on accepting the distinction); the doc states it as a plain fact."
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The Code has a short version stating aspirations and a full version whose clauses give examples and details; together they form the code",
+      "source": "[^ethics]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the clauses that are included in the full version give examples and details of how these aspirations change the way we act",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "SFIA has seven levels of responsibility, Level 1 (lowest) to Level 7 (highest), each representing increasing responsibility, accountability and impact",
+      "source": "[^sfia-how]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ranging from Level 1 (the lowest) to Level 7 (the highest). Each level represents increasing responsibility, accountability and impact in the workplace.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "code review, whose primary purpose in Google's guide is to make sure the overall code health of the code base improves over time",
+      "source": "[^gcr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The primary purpose of code review is to make sure that the overall code health of Google's code base is improving over time.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "continuous integration, where developers integrate all their work into the main version of the code base (trunk, main or mainline) regularly",
+      "source": "[^dora-ci]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "your developers integrate all their work into the main version of the code base (known as trunk, main, or mainline) on a regular basis.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Five generic attributes apply at each level; autonomy, influence and complexity together describe level of responsibility and typically rise together",
+      "source": "[^sfia-how]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "As professionals advance through SFIA levels, they typically experience a coordinated increase in all three generic attributes.",
+      "note": "Five attributes listed at cache lines 210-218."
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Individuals must demonstrate both professional skills and generic attributes for a level; not all skills exist at all seven levels",
+      "source": "[^sfia-how]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For effective performance at a specific level, individuals must demonstrate both the professional skills and the corresponding generic attributes required for that level.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Each DDaT role level lists typical responsibilities and skills; each skill carries one of four ascending skill levels",
+      "source": "[^ddat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Practitioner is the third of four ascending skill levels",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Two forces are balanced: developers must make progress; reviewer has duty that each CL does not decrease overall code health over time",
+      "source": "[^gcr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it is the duty of the reviewer to make sure that each CL is of such a quality that the overall code health of their codebase is not decreasing as time goes on.",
+      "note": "The gloss of CL as a change under review is borne out by the page's own use of the term."
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A reviewer can deny approval for a feature they do not want, even if well designed",
+      "source": "[^gcr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if a CL adds a feature that the reviewer doesn't want in their system, then the reviewer can certainly deny approval even if the code is well-designed.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "On disagreement, author and reviewer first try to reach consensus; if that fails, they escalate (...), and the CL should not be left sitting",
+      "source": "[^gcr]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "If that doesn't resolve the situation, the most common way to resolve it would be to escalate.",
+      "note": "The page gives escalation as 'the most common way', not as what always happens; it also places a face-to-face meeting step before escalation."
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Bugs caught by static analysis and code review before commit are much cheaper than bugs that reach production",
+      "source": "[^sweg-1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Bugs that are caught by static analysis and code review before they are committed are much cheaper than bugs that make it to production.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "2015 State of DevOps Report: teams perform better merging into trunk at least daily; tests before and after merge; team stops and fixes immediately",
+      "source": "[^dora-ci]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The 2015 State of DevOps Report (PDF) shows that teams perform better when developers merge their work into trunk at least daily.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Each commit should trigger a build and automated tests giving feedback in a few minutes",
+      "source": "[^dora-ci]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each commit should trigger a series of automated tests that provide feedback in a few minutes.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "CI as defined by Kent Beck and XP also includes trunk-based development and fixing a broken build takes priority",
+      "source": "[^dora-ci]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An agreement that when the build breaks, fixing it should take priority over any other work.",
+      "note": "Outside DORA's rank-1 scope; class rank 4 still allowed in role 3."
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "CI lets teams produce high-quality software, reduce cost, raise productivity; research shows higher deployment frequency, more stable systems, higher quality",
+      "source": "[^dora-ci]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "research (PDF) shows that it leads to higher deployment frequency, more stable systems, and higher quality software.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Five metrics split into throughput (three) and instability (two)",
+      "source": "[^dora-metrics]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "DORA uses three factors to measure software delivery throughput ... DORA uses two factors to measure software delivery instability",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Speed and stability are not trade-offs; correlated for most teams; top performers do well on all five; best applied to one application or service at a time",
+      "source": "[^dora-metrics]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These metrics work for any type of technology your organization is delivering, but are best suited for measuring one application or service at a time.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Level 3 developer: Programming and build at Practitioner, 'use the agreed specifications to design, code, test and document programs or scripts of medium-to-high complexity...'",
+      "source": "[^ddat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "use the agreed specifications to design, code, test and document programs or scripts of medium-to-high complexity, using the right standards and tools",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Level 6 lead developer: skill rises to Expert, incl. 'set the team-based standards for programming tools and techniques'",
+      "source": "[^ddat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "provide technical advice to stakeholders and set the team-based standards for programming tools and techniques",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Level 7 lead developer - management: description repeats lead developer's, programming skill at Practitioner",
+      "source": "[^ddat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "7. Lead developer - management. A lead developer leads development on one or a small number of related project teams. ... Level: Practitioner",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "SEI PSP data: 494 C students completing all 10 exercises, mostly industry professionals, avg 3.7 years; total effort ranged 23 to 393, half within factor of 2",
+      "source": "[^sei]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The range of 23 to 393 suggests a large gap in performance. But there are very few extremes. Half are clustered to within a factor of 2.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Single tasks: best/worst ratios 55:1 and 21:1, consistent with early studies; about half the variation within the individual",
+      "source": "[^sei]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "About half the overall variation in assignment performance was within individual programmer rather than between the programmers.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The 18 chapters of V4.0 in order (table), three marked new in V4",
+      "source": "[^swebok]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The table of contents for Version 4 is below. ... Chapter 18: Engineering Foundations",
+      "note": "Chapter order matches cache lines 154-188."
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "'Generally accepted' knowledge is defined by SWEBOK's Industrial Advisory Board as knowledge for a licensing exam a graduate would pass after four years of work experience",
+      "source": "[^swebok]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "The Industrial Advisory Board for the 2004 SWEBOK guide better defines \"generally accepted\" as knowledge to be included in the study material of a software engineering licensing exam",
+      "note": "Second hit on the page narrows the definition to the 2004 guide's board; the doc places it under the V4.0 reference section without that qualifier. The page also presents it as one of two complementary definitions."
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Short version preamble: engineers shall adhere to Eight Principles; table of the eight principles and duties",
+      "source": "[^ethics]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In accordance with their commitment to the health, safety and welfare of the public, software engineers shall adhere to the following Eight Principles",
+      "note": "All eight rows match cache lines 79-93."
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Concern for public health, safety, welfare is primary; Code is not a simple ethical algorithm; engineer must use ethical judgment when standards are in tension",
+      "source": "[^ethics]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These situations require the software engineer to use ethical judgment to act in a manner which is most consistent with the spirit of the Code",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Clause 3.04: engineers shall ensure they are qualified for any project by an appropriate combination of education and training, and experience",
+      "source": "[^ethics]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "In particular, software engineers shall, as appropriate: ... 3.04. Ensure that they are qualified for any project on which they work or propose to work",
+      "note": "Drops the leading qualifier 'as appropriate' and widens 'any project on which they work or propose to work' to 'any project'."
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "DDaT four ascending skill levels; nine role levels with descriptions and Programming and build level (table)",
+      "source": "[^ddat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There are 9 software developer role levels, from apprentice developer to principal developer - management.",
+      "note": "Each row's description and skill level checked (Working, Working, Practitioner x3, Expert, Practitioner, Expert, Practitioner)."
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "SFIA 9 is the current standard; seven levels with guiding phrases and essence statements (table)",
+      "source": "[^sfia-levels]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "SFIA version 9 Framework status: Current standard",
+      "note": "All seven essence statements match the page."
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "R1: reviewers should favor approving a CL once it definitely improves overall code health; the senior principle",
+      "source": "[^gcr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "That is the senior principle among all of the code review guidelines.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "R2: should not require polishing every tiny piece; seek continuous improvement; minor comments prefixed 'Nit:'",
+      "source": "[^gcr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if it's not very important, prefix it with something like \"Nit: \" to let the author know that it's just a point of polish that they could choose to ignore.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "R3: nothing justifies checking in CLs that definitely worsen code health; only exception an emergency",
+      "source": "[^gcr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Nothing in this document justifies checking in CLs that definitely worsen the overall code health of the system. The only time you would do that would be in an emergency.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "R4: facts and data overrule opinions; style guide is absolute authority; reviewer should accept author's preference when approaches equally valid",
+      "source": "[^gcr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the author can demonstrate (either through data or based on solid engineering principles) that several approaches are equally valid, then the reviewer should accept the preference of the author.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "R5: at Google small changes should generally be about 200 lines; most changes expected to get initial feedback within about a day",
+      "source": "[^sweg-9]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Small\" changes should generally be limited to about 200 lines of code. ... Most changes at Google are expected to be reviewed within about a day.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "DORA names five metrics; moved from four keys to five-metric model, including move from mean time to restore (MTTR) to failed deployment recovery time; guide dated January 5, 2026, no report year",
+      "source": "[^dora-metrics]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "To understand the research behind changes like the move from MTTR to Failed Deployment Recovery Time, read A history of DORA's software delivery metrics.",
+      "note": "Name gap: the page writes only 'MTTR'; 'mean time to restore' not found on it. The only cached expansion of MTTR (SPACE page) says 'mean time to repair'. Date and five-metric parts are entailed."
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Definitions table of the five metrics with groups",
+      "source": "[^dora-metrics]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Failed deployment recovery time: The time it takes to recover from a deployment that fails and requires immediate intervention.",
+      "note": "All five definitions and their groups match."
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Builds should be numbered and repeatable, run successfully at least daily; unit tests must run in a few minutes or less; upper limit about 10 minutes",
+      "source": "[^dora-ci]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The tests must also run in a few minutes or less.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "If a broken build cannot be fixed in a few minutes, the breaking change should be identified and reverted; everything needed should be in the repository",
+      "source": "[^dora-ci]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the build can't be fixed in a few minutes, the change that caused the build to break should be identified and reverted.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "SPACE names 'productivity is all about developer activity' as one of the most common myths...; activity metrics should never be used in isolation to reward or penalize",
+      "source": "[^space]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Activity metrics alone do not reveal which of these is the case, so they should never be used in isolation either to reward or to penalize developers.",
+      "note": "Rank 6 source, role 6 only."
+    },
+    {
+      "id": "C52",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Software Engineering at Google says lines of code 'won't do'; imprecise metric results are uninterpretable; quotes Dijkstra",
+      "source": "[^sweg-7]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Clearly, lines of code (LOC) won't do",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Counts of pull requests, commits or code reviews have data gaps and measurement errors and miss collaboration such as pair programming",
+      "source": "[^space]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "are prone to errors because of gaps in data and measurement errors, and systems that report these metrics will miss the benefits of collaboration seen in peer programming or brainstorming.",
+      "note": "'Prone to errors' written as 'have'; the page says 'peer programming', not 'pair programming'."
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A team rated only on story points optimizes its own points at the expense of invisible work others depend on",
+      "source": "[^space]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "members will focus on optimizing their own points, to the detriment of completing potentially invisible work",
+      "note": "The page says the members optimize their own points, not the team; it also drops 'potentially'."
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Capture several metrics across at least three SPACE dimensions, at least one perceptual",
+      "source": "[^space]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "should capture several metrics across multiple dimensions of the framework—at least three are recommended.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "SPACE rejects 'productivity is only about individual performance'; a developer optimizing only their own productivity may hurt the team's",
+      "source": "[^space]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A developer who optimizes only for their own personal productivity may hurt the productivity of the team.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Stop measuring individuals and measure the aggregate effect, the only way to make these measurements work",
+      "source": "[^sweg-7]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The only way to make these measurements work is to let go of the idea of measuring individuals and embrace measuring the aggregate effect.",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "SPACE agrees teams should report only anonymized aggregate results, but individual-level analysis may help developers who opt in",
+      "source": "[^space]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "report only anonymized, aggregate results at the team or group level. ... Developers can opt in to these types of analyses, gaining valuable insights",
+      "note": "Disagreement with [^sweg-7] recorded with ranks; rank 4 governs."
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "SPACE says it is a myth that one universal metric can score and compare teams across an organization or industry",
+      "source": "[^space]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this \"one metric that matters\" can be used to score teams on their overall work and to compare teams across an organization and even an industry. This isn't true.",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Cover all five QUANTS components so improving one does not drive another down",
+      "source": "[^sweg-7]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Select metrics that cover all parts of productivity (QUANTS). By doing this, you ensure that you aren't improving one aspect of productivity (like developer velocity) at the cost of another",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Assess against responsibilities in current work, not potential or aspirations",
+      "source": "[^sfia-self]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the focus is on responsibilities based on your current work experience; not what you have potential or aspirations towards.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Studies from Sackman et al. 1968, summarized by McConnell, Glass and others, estimated 10:1 to 28:1; none separated between- and within-developer variation",
+      "source": "[^sei]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "to the best of our knowledge, none of these original studies separated the variations between developers from the productivity variations of individual programmers",
+      "note": "Drops the qualifier 'to the best of our knowledge'."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Ranking on individual productivity is mostly noise; hiring the best is less effective than expected: not much more productive on routine tasks, few available",
+      "source": "[^sei]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "caution managers not to rank their programmers on individual productivity because the measurements are mostly noise.",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Most friction and delay comes from the organization's chosen implementation of code review, not code review itself",
+      "source": "[^sweg-9]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Most of these issues are not problems with code review per se, but with their chosen implementation of code review.",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "SPACE: review can cause challenges if it interrupts workflow or delays constrain the system; suggests batching; measuring review timing is important",
+      "source": "[^space]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Code review is important but can cause challenges if it interrupts workflow or if delays cause constraints in the system.",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Review does not need to be perfect to work: one layer of defense-in-depth, not a panacea",
+      "source": "[^sweg-9]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A code review is neither a panacea nor the only check for such correctness, but it is an element of a defense-in-depth",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Separate development branches per team or feature have built-in scaling problems; overhead grows with organization and branches",
+      "source": "[^sweg-1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The traditional use of development branches is another example of policy that has built-in scaling problems.",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "DDaT: 'you will: be responsible for writing clean, secure code following a test-driven approach'",
+      "source": "[^ddat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "be responsible for writing clean, secure code following a test-driven approach",
+      "note": "Open-conflict side A."
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "BLS: 'Although writing code is not their primary responsibility...'; developers design and work with programmers; some write code themselves",
+      "source": "[^bls]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Although writing code is not their primary responsibility, developers must have a strong background in computer programming.",
+      "note": "Open-conflict side B."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Whether writing code is the developer's primary job",
+      "winner": "none: [^ddat] rank 1 (DDaT scope) vs [^bls] rank 1 (BLS scope)",
+      "loser": "n/a: left open",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.10, marked open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "Individual-level productivity analysis",
+      "winner": "[^sweg-7] rank 4",
+      "loser": "[^space] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.2)",
+      "ok": true
+    },
+    {
+      "topic": "Expansion of MTTR",
+      "winner": "[^dora-metrics] rank 1 gives no expansion",
+      "loser": "doc's 'mean time to restore' (no cached source); [^space] rank 6 uses 'mean time to repair'",
+      "where_loser_is": "## 5. Reference & invariants (5.6)",
+      "ok": false
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 2. Concept architecture",
+      "rule": "grounding",
+      "evidence": "C10: 'Standard Occupational Classification' is not on the BLS page, which only labels the column 'SOC Code'."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C47: 'mean time to restore' is not on the DORA metrics page, which writes only 'MTTR'; the only cached expansion (SPACE) says 'mean time to repair'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "S1: 'Public frameworks' (plural) generalised from one cited framework (SFIA)."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 2. Concept architecture",
+      "rule": "grounding",
+      "evidence": "C12: the book says 'we might need to delineate'; the doc writes 'Separates'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C22: escalation is 'the most common way' in the guide, written as what always happens next."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C36: the page attributes the four-years definition to 'the Industrial Advisory Board for the 2004 SWEBOK guide'; the doc gives it under V4.0 without that qualifier."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C39: clause 3.04 sits under 'shall, as appropriate' and covers projects 'on which they work or propose to work'; both qualifiers dropped."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C53: 'prone to errors' written as 'have'; 'peer programming' written as 'pair programming'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C54: the page says members optimize their own points, and the invisible work is 'potentially' invisible."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C66: drops 'to the best of our knowledge'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "structure",
+      "evidence": "Role 6 gives misconceptions as prose blocks with no decision table; §3.2, §5.5 and §6.7 repeat the same code review rules."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 2. Concept architecture",
+      "action": "In the BLS row of the 2.2 table, replace 'code 15-1252 in the Standard Occupational Classification (SOC)' with 'listed under SOC code 15-1252' (the page's own label, [^bls]), or move the expansion outside the ✅ claim and cite a source that gives it."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In 5.6, replace 'mean time to restore (MTTR)' with 'MTTR', as [^dora-metrics] writes it, or cache and cite DORA's 'A history of DORA's software delivery metrics' page for the expansion."
+    },
+    {
+      "section": "## Summary",
+      "action": "Narrow 'Public frameworks set levels by responsibility and skills, not by years' to 'SFIA sets levels by responsibility, not by years', or add [^ddat] for the DDaT half and keep 'not by years' tied to SFIA only ([^sfia-self])."
+    },
+    {
+      "section": "## 2. Concept architecture",
+      "action": "In the Software Engineering at Google row, write 'Suggests delineating programming tasks (development) from software engineering tasks (development, modification, maintenance)' per [^sweg-1] ('we might need to delineate')."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "In 3.2 step 4, write 'if that fails (a face-to-face or video meeting can help first), the most common way to resolve it is to escalate' per [^gcr]."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In 5.1, write 'defined by the Industrial Advisory Board of the 2004 SWEBOK guide, as one of two complementary definitions (the other from PMI)' per [^swebok]."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In 5.2, write 'Clause 3.04: engineers shall, as appropriate, ensure they are qualified for any project on which they work or propose to work, by an appropriate combination of education and training, and experience' per [^ethics]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In 6.1 harm, write 'are prone to errors because of gaps in data and measurement errors, and miss collaboration such as peer programming or brainstorming'; for story points write 'members focus on optimizing their own points, to the detriment of potentially invisible work' per [^space]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In 6.5 origin, add 'to the SEI author's knowledge' before 'none of these original studies separated...' per [^sei]."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 69,
+    "claims": 69,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

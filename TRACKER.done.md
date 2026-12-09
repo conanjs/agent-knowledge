@@ -4,6 +4,30 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-211 Software roles KB: decide the proposed source-ranks.json rules
+- status: done
+- next: Each research/software-roles/*-2026-12-08/report.md lists proposed host rules (e.g. scrumguides.org 1, ddat-capability-framework.service.gov.uk 1, www.gov.uk/service-manual/ 1, dora.dev 1 or 4 - runs disagree); V picks which to add to frameworks/knowledge/tools/classify-source/source-ranks.json
+- from: 2026-12-09
+- closed: 2026-12-09
+
+### T-210 Software roles KB: product-owner backlog-ordering how-to
+- status: done
+- next: Find a seeded Rank 1-4 source on ordering a Product Backlog toward a Product Goal (run research-orchestrator with SEEDS), then write knowledge/software-roles/product-owner/order-a-product-backlog.md
+- from: 2026-12-09
+- closed: 2026-12-09
+
+### T-209 Software roles KB: fill the project-manager PMI and risk-register gap
+- status: done
+- next: V decides whether archived (Wayback) copies of refused pages are acceptable (the permission classifier refused them in research/software-roles/project-manager-2026-12-08); if yes or with new seeds, rerun the project-manager research for PMI PMBOK/Agile Practice Guide accountabilities and risk-register practice, then write build-and-maintain-a-risk-register.md
+- from: 2026-12-09
+- closed: 2026-12-09
+
+### T-208 Software roles KB: settle plan decisions D1-D6 and run the scrum master pilot
+- status: done
+- next: V answers D1-D6 in research/software-roles/research-plan.md section 2; then scaffold knowledge/software-roles/index.md and start research-orchestrator for scrum-master (full-verified, CAP 4)
+- from: 2026-12-08
+- closed: 2026-12-09
+
 ### T-207 Small leftovers from T-206
 - status: done
 - next: (1) const-evaluation-deep-dive.md:243 still has an unmarked '(analysis, ours)' clause: a table baked into the file grows the binary even if the code path is cold (check against the T-203 result that an unused table is not linked); (2) Node 24.22.1 permissions docs omit the node:permission-model:openssl-store channel (doc note only); (3) the full pnpm run validate-docs-urls now takes over 10 minutes
