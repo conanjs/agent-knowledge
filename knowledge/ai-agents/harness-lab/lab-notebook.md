@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: ai-agents/harness-lab
 status: verified
-applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09"]
+applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09"]
 last-verified: 2026-11-27
 last-updated: 2026-12-09
 synthesized-into: []
@@ -1571,6 +1571,26 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
   - The safety net held: no worker changed an earlier test without a tag. The miss surfaced as a named file and a replan line, and cost one failed card attempt ($0.230), one architect call ($0.423) and two approvals.
   - Weak spots, tracked in archkit T-27, not yet fixed: the gate kept retrying after the implementer had stopped with a replan; the retire session's note about AC-2.8 reached no one; the architect's prompt does not yet tell it to tag every earlier scenario that prints an output the change alters.
   - A usage spec checks a command line's syntax only. Here the breaking change was in the output, so the plan had to declare it, with an ADR, without a tool to confirm it.
+
+### E54. E53's two misses replayed after the T-27 fixes (2026-12-09)
+- **Question:** after E53, archkit changed three things (T-27). An implementer that cannot pass now writes `.archkit/runs/<card>/blocked.json` with its reason, and the gate then runs no checks and lets it stop. The retire session's notes and the stop reason now reach the build summary as `retire_notes` and `why`. The architect's prompt now says to tag every earlier test that checks an output or a file format the change alters, and `archkit check` warns about untagged tests that share a file with a tagged one. With a model, does the card that failed in E53 now stop as `replan` without retries, and does the architect now tag 002:AC-2.8 itself?
+- **Setup:** E53's repository, archkit with the T-27 fixes, Claude Code 2.1.337, Sonnet 5.5 at effort `medium`; two new git worktrees on new local branches:
+  - **A, build:** at E53's first spec (before its AC-1.4 adjusted 002:AC-2.8), already approved. `archkit check` there now warns that `done.feature` also tests AC-2.4 to AC-2.8, untagged. `archkit build 003 --next` built card `003-US1` alone.
+  - **B, design:** at E53's setup commit, with E53's request word for word. One `archkit design` call, the same flags as E53.
+- **Result** ✅[^lab]:
+  - **A** ($0.173, 76 seconds): the card ended with result `replan`, not `gate-failed`.
+    - The sessions: retire test-author (5 turns, $0.044); test-author (5, $0.052); implementer (10, $0.076, one gate block).
+    - The gate's first run failed 2 of 219 scenarios: 002:AC-2.8 in `tests/acceptance/002-US2/done.feature`, and a copy of 002's AC-2.1 to AC-2.3 in the tool's own `tracker.feature`. The implementer then wrote `blocked.json` and stopped; the gate's second attempt ran no checks (`blocked: true`, `checks: []`). E53 had run three full attempts.
+    - The summary carried `why` (`replan: 003-US1: conflicts with tests/acceptance/002-US2/done.feature (AC-2.8 and one more scenario pin the old … line …)`) and `retire_notes`, the retire session's remark that AC-2.8 still expects the old line.
+  - **B** ($0.267, 24 turns, 294,822 tokens of cumulative input, 45 seconds): the spec tagged `(replaces 002:AC-2.1)`, `(replaces 002:AC-2.2)`, `(replaces 002:AC-2.3)` and `(adjusts 002:AC-2.8, behaviour unchanged)`.
+    - The architect read `done.feature` and searched the repository for `--done` and the old line's dates before its first write of the spec, and that first write already held the AC-2.8 tag; so the prompt rule, not the check warning, led to it.
+    - Its reply answered the warning: 002's AC-2.4 to AC-2.7 check only empty output and exit codes, so it left them untagged.
+    - It differs from E53 in one tag: AC-2.3 is `replaces` here, `adjusts` in E53.
+    - One shell command was refused: `archkit next 003; ls specs/changes`, a chain; the next call ran `archkit next 003` alone.
+- **Conclusion** (one replay each, Sonnet 5.5 at medium through Claude Code 2.1.337):
+  - The stop works as designed: one checks run instead of three, and the reason and the retire note reach whoever reads the summary.
+  - The architect tagged the item it missed in E53. One run does not show how often it would; E53 and E54 are one run each of the old and new prompt.
+  - The check warning named five tests where one needed a tag; the architect sorted them correctly here.
 
 ---
 
