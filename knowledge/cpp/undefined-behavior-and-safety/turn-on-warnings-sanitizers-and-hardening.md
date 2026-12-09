@@ -25,12 +25,12 @@ ranked-sources: true
 
 **Prerequisites:**
 - GCC (the GNU Compiler Collection) for the warning flags as steps 1 to 4 spell them; the flag descriptions there are GCC's own ✅[^gcc-warn].
-- Clang for the sanitizer flags as steps 5 to 9 spell them; the three sanitizer pages are part of the Clang documentation, and each tells you to use `clang` or `clang++`, not `ld`, for the final link ✅[^asan] ✅[^ubsan] ✅[^msan].
+- Clang for the sanitizer flags as steps 5 to 9 spell them; the three sanitizer pages are part of the Clang documentation, and each tells you to use `clang` or `clang++`, not `ld`, for the final link (for UBSan, unless all enabled checks use trap mode) ✅[^asan] ✅[^ubsan] ✅[^msan].
 - A supported operating system (OS): ASan lists Linux, macOS, iOS Simulator, Android, NetBSD, FreeBSD and Windows 8.1+ ✅[^asan]; MSan lists only Linux, NetBSD and FreeBSD ✅[^msan].
 - `llvm-symbolizer` in `PATH` if you want file names and line numbers in sanitizer reports ✅[^asan] ✅[^msan].
 - Knowing which standard library the project links: libc++ (step 10) or libstdc++ (step 11). Their macros differ.
 
-No command on this page was run for this doc; every command and output below is quoted from the cited page.
+No command on this page was run for this doc; every command and output below is quoted from the cited page, except the two marked illustrative (step 4 and the libstdc++ row of Verify).
 
 ## Steps
 
@@ -100,13 +100,13 @@ The commands and outputs are the cited pages' own examples, not runs made for th
 
 | Check | Command | Expected result |
 |---|---|---|
-| Which option produced a warning | Read the compiler's message | GCC's message for each controllable warning includes the option that controls it ✅[^gcc-warn] |
+| Which option produced a warning | Read the compiler's message | GCC's message for each controllable warning includes the option that controls it, unless `-fno-diagnostics-show-option` disables that ✅[^gcc-warn] |
 | ASan is active and reports | Build the page's `example_UseAfterFree.cc` with the step 5 command, then `./a.out` | An error message on stderr starting `==9442== ERROR: AddressSanitizer heap-use-after-free on address …`, ending `==9442== ABORTING`, and a non-zero exit code; ASan exits on the first detected error ✅[^asan] |
 | ASan is compiled in | Guard a line with the page's `#if defined(__has_feature)` / `# if __has_feature(address_sanitizer)` test | The guarded code is built only under AddressSanitizer ✅[^asan] |
 | UBSan reports | `clang++ -fsanitize=undefined test.cc` on the page's `test.cc`, then `./a.out` | `test.cc:3:5: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'` ✅[^ubsan] |
 | UBSan prints a stack trace | Compile with `-g`, `-fno-sanitize-merge` and `-fno-omit-frame-pointer`; run with `UBSAN_OPTIONS=print_stacktrace=1`; `llvm-symbolizer` in `PATH` | A symbolized stack trace for each error report ✅[^ubsan] |
 | MSan reports | Build the page's `umr.cc` with the step 9 command, then `./a.out` | `WARNING: MemorySanitizer: use-of-uninitialized-value` followed by a stack trace, and a non-zero exit code ✅[^msan] |
-| libc++ hardening fires | Trigger a checked precondition in a test build | fast and extensive: the program traps at once, with no detail other than the stack trace. debug: the program terminates and writes the associated error message to the error output ✅[^libcxx] |
+| libc++ hardening fires | Trigger a checked precondition in a test build | By default (no `_LIBCPP_ASSERTION_SEMANTIC` override and no vendor handler): fast and extensive: the program traps at once, with no detail other than the stack trace. debug: the program terminates and writes the associated error message to the error output ✅[^libcxx] |
 | libstdc++ macro is defined | Illustrative, not run: add `#ifndef _GLIBCXX_ASSERTIONS` / `#error assertions off` / `#endif` after a standard header in one file of the optimized build | The file compiles |
 
 ## Troubleshooting

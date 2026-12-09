@@ -13,7 +13,7 @@ ranked-sources: true
 # Template, constexpr and performance rules: catalog by guide
 
 ## Summary
-**TL;DR:** The C++ Core Guidelines open their performance section with "Don't optimize without reason" (Per.1), "Don't optimize prematurely" (Per.2) and "Don't make claims about performance without measurements" (Per.6) ✅[^cg]. For containers they say to prefer `vector` by default (SL.con.2) ✅[^cg], and LLVM's Programmer's Manual calls `std::list` "an extremely inefficient class that is rarely useful" ✅[^llvm-pm]. The tables below give each template, `constexpr`, `auto`, `inline` and performance rule with its guide, its id, the verb the guide uses and the guide's own reason.
+**TL;DR:** The C++ Core Guidelines open their performance section with "Don't optimize without reason" (Per.1) and "Don't optimize prematurely" (Per.2), and Per.6 adds "Don't make claims about performance without measurements" ✅[^cg]. For containers they say to prefer `vector` by default (SL.con.2) ✅[^cg], and LLVM's Programmer's Manual calls `std::list` "an extremely inefficient class that is rarely useful" ✅[^llvm-pm]. The tables below give each template, `constexpr`, `auto`, `inline` and performance rule with its guide, its id, the verb the guide uses and the guide's own reason.
 **Use this when:** you need the exact rule id, its strength ("don't", "prefer", "avoid", "use") and its stated reason before you cite it in a review, or you want the clang-tidy check whose name matches a rule.
 **Not this doc:** how concepts and `constexpr` fit together → [generic-code-with-concepts-and-constexpr.md](generic-code-with-concepts-and-constexpr.md); constraining one template step by step → [constrain-a-template-with-a-concept.md](constrain-a-template-with-a-concept.md); measuring and tuning in general → [../../performance/index.md](../../performance/index.md).
 
@@ -113,7 +113,7 @@ ranked-sources: true
 | Core Guidelines T.124 | Prefer to use standard-library TMP facilities | Standard facilities such as `conditional`, `enable_if` and `tuple` are portable and can be assumed to be known | — | ✅[^cg] |
 | Core Guidelines T.125 | If you need to go beyond the standard-library TMP facilities, use an existing library | Advanced TMP facilities are not easy to get; write your own "only if you really have to" | — | ✅[^cg] |
 | Google guide, "Template Metaprogramming" | Avoid complicated template programming | The techniques are often obscure to anyone but language experts; such code is often unreadable and hard to debug or maintain, and gives extremely poor compile-time error messages | — | ✅[^google] |
-| Google guide, "Concepts and Constraints" | Use concepts sparingly; in general use them only where templates would have been used prior to C++20; prefer constraints over template metaprogramming; avoid `std::enable_if` | Concepts can make code significantly more complex and difficult to understand, and at API boundaries increase code coupling, rigidity and ossification | `modernize-use-constraints` | ✅[^google][^tidy-list] |
+| Google guide, "Concepts and Constraints" | Use concepts sparingly; in general use them only where templates would have been used prior to C++20; prefer constraints over template metaprogramming; avoid `std::enable_if` and the `template<Concept T>` syntax, and use `requires(Concept<T>)` instead | Concepts can make code significantly more complex and difficult to understand, and at API boundaries increase code coupling, rigidity and ossification | `modernize-use-constraints` | ✅[^google][^tidy-list] |
 
 ### `constexpr`
 
@@ -157,6 +157,7 @@ ranked-sources: true
 ## Lookup notes
 - **"`inline` makes code faster."** No source here says the keyword does that. F.5 limits it to functions that are "very small and time-critical", says not to rely on optimizers inlining without hints, and to measure ✅[^cg]. The Google guide uses `inline` as the marker that makes a header definition ODR-safe, and says a header definition "can lead to more efficient object code" for small functions because the compiler is then able to expand it inline ✅[^google].
 - **"`constexpr` means it runs at compile time."** F.4 says `constexpr` does not guarantee compile-time evaluation of a function: it only guarantees the function can be evaluated at compile time for constant-expression arguments when the programmer requires it or the compiler chooses to ✅[^cg]. Per.11 adds that the ideal is not to execute everything at compile time, because complex compile-time computation can seriously increase compile times and complicate debugging ✅[^cg].
+- **Concept syntax: two rules.** T.13 prefers the shorthand (`template<sortable T>`, `sortable auto&`) ✅[^cg]; the Google guide says to avoid the `template<Concept T>` syntax and use `requires(Concept<T>)` ✅[^google]. Cite the rule of the guide your project follows.
 - **"`std::list` is faster for inserts."** SL.con.2 says that even where a `list` seems more suited, for efficient insertion in the middle, a `vector` will usually still perform better for containers up to a few KB (kilobytes) in size ✅[^cg]. LLVM's manual names what `std::list` gives in exchange for its cost: efficient access to both ends, and inserting or removing an element does not invalidate iterators or pointers to other elements ✅[^llvm-pm].
 - **"Optimize first."** Per.1, Per.2 and Per.3 say the opposite, and Per.6 asks for measurements before any claim. Per.6's notes suggest a few simple microbenchmarks to dispel the most obvious myths, and a profiler to find which parts are performance critical ✅[^cg]. Per.3 gives the arithmetic: with 4% of processing time in computation A and 40% in B, a 50% improvement on A is only as impactful as a 5% improvement on B ✅[^cg].
 - **`auto`: three rules, not one.** ES.11 recommends `auto` to remove repeated type names; the Google guide allows deduction only when it makes code clearer or safer and not for convenience; LLVM allows it "if and only if" it helps readability or maintenance. Each is in the `auto` table with its own reason, and the sources do not rank them. Cite the rule of the guide your project follows.
@@ -167,12 +168,12 @@ ranked-sources: true
 ## Takeaways
 - Cite a performance rule with its id and the guide's verb: Per.1, Per.2 and Per.6 are "don't" rules about when to optimize, not techniques. [rule-candidate]
 - Default to `std::vector` (SL.con.2) or `std::array` (SL.con.1) unless there is a stated reason for another container; a project that follows LLVM's manual reaches for `SmallVector` first.
-- Treat `inline` and `constexpr` as statements about linkage and constant evaluation: F.5 says measure, and F.4 says `constexpr` does not guarantee compile-time evaluation.
+- Do not treat `inline` and `constexpr` as speed switches: F.5 limits `inline` to very small, time-critical functions and says measure (the Google guide also uses it for ODR safety of header definitions), and F.4 says `constexpr` does not guarantee compile-time evaluation.
 - For `auto`, name the guide: ES.11, the Google type-deduction rule and the LLVM rule give different limits.
 - Six Per rules (Per.12 to Per.15, Per.17, Per.30) and T.67 have no stated reason yet; do not quote a reason for them.
 
 ## Verification status
-- Verified: 96 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-09
+- Verified: 98 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-09
 
 ## References
 - [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) — isocpp, editors Bjarne Stroustrup and Herb Sutter, living. Rank 1. Backs: Summary, Scope, the Per, SL.con, T, F.4, F.5, Con.5 and ES.11 rows, Lookup notes. [^cg]

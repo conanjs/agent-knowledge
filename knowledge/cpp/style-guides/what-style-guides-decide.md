@@ -13,7 +13,7 @@ ranked-sources: true
 # What C++ style guides decide
 
 ## Summary
-**TL;DR:** The four public guides people cite most are different kinds of document. The C++ Core Guidelines are safety and design guidelines whose main intended use is to be targets for tools, and they say they are "less concerned" with naming and indentation ✅[^cg]. The Google C++ Style Guide describes the conventions that govern Google's own C++ code ✅[^google], the LLVM Coding Standards describe the standards used in the LLVM project ✅[^llvm], and Chromium follows the Google guide unless it lists an exception ✅[^chromium]. A style guide decides five kinds of thing: naming, formatting, headers, allowed language features and comments.
+**TL;DR:** The four public guides people cite most are different kinds of document. The C++ Core Guidelines are safety and design guidelines whose main intended use is to be targets for tools, and they say they are "less concerned" with naming and indentation ✅[^cg]. The Google C++ Style Guide describes the conventions that govern Google's own C++ code ✅[^google], the LLVM Coding Standards describe the standards used in the LLVM project ✅[^llvm], and Chromium follows the Google guide unless it lists an exception ✅[^chromium]. This doc groups what the guides decide into five kinds: naming, formatting, headers, allowed language features and comments (one example of each is in How it works, section 2).
 **Use this when:** you are choosing or writing a C++ style for a project, someone says "just follow the standard C++ style", or you need to know how binding a guide says its own rules are before you cite one.
 **Not this doc:** the rule-by-rule comparison of the guides → [style-guide-comparison.md](style-guide-comparison.md); setting up the tools → [enforce-a-style-with-clang-format-and-clang-tidy.md](enforce-a-style-with-clang-format-and-clang-tidy.md).
 
@@ -79,7 +79,7 @@ One example per kind, each from a different part of the guides. The full side-by
 2. **Not every rule is checkable.** Some rules can be completely enforced, but others are based on heuristics ✅[^cg]. In the naming and layout section, the Enforcement of NL.4 (maintain a consistent indentation style) is "Use a tool", and the Enforcement of NL.10 (prefer underscore_style names) is "Impossible" ✅[^cg].
 3. **Rules are grouped and can be suppressed.** Related rules are labelled as "profiles"; the first ones are type, bounds and lifetime ✅[^cg]. Tools that implement the rules shall respect the attribute `[[gsl::suppress("tag")]]` to explicitly suppress a rule ✅[^cg].
 4. **Google: a checker plus people.** The guide says to use `cpplint.py` to detect style errors, and adds that the tool is not perfect and has both false positives and false negatives ✅[^google]. For rules against tricky constructs, a waiver can be sought by asking the project leads when in doubt ✅[^google].
-5. **Chromium: the formatter decides layout.** A checkout provides clang-format to format C++ code automatically ✅[^chromium].
+5. **Chromium: the formatter decides layout.** A checkout should give you clang-format to format C++ code automatically, and by policy its formatting should always be accepted in code reviews ✅[^chromium].
 6. **LLVM: the surrounding code decides.** The golden rule above applies, and the project explicitly does not want patches that do large-scale reformatting of existing code ✅[^llvm].
 
 Setting up a formatter and a checker is in [enforce-a-style-with-clang-format-and-clang-tidy.md](enforce-a-style-with-clang-format-and-clang-tidy.md).
@@ -121,7 +121,7 @@ Result: three names (`open_file`, `OpenFile...`, `openFile`) and two answers on 
 - The Core Guidelines do not replace a house style: pair them with a naming and layout convention of your own or a borrowed one.
 - Check a borrowed rule's reason against your own project: a reason such as "our existing code is not exception-tolerant" may not hold for new code.
 - Inside existing code, match the local style first; all three main guides say so.
-- A style guide makes five kinds of decision (naming, formatting, headers, allowed features, comments); a guide that is silent on one of them leaves that decision to you.
+- This doc groups a style guide's decisions into five kinds (naming, formatting, headers, allowed features, comments); a guide that is silent on one of them leaves that decision to you.
 
 ## Verification status
 - Verified: 79 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-09

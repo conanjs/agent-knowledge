@@ -54,7 +54,7 @@ R.1 says of its own version of this function that all resource cleanup is automa
 - **R.5:** prefer scoped objects, don't heap-allocate unnecessarily. A scoped object is a local object, a global object or a member; it has no separate allocation and deallocation cost, and its constructor and destructor manage its members' lifetimes ✅[^cg].
 
 ### 3. Raw pointers and references: non-owning
-- **R.3:** a raw pointer (a `T*`) is non-owning. **R.4:** a raw reference (a `T&`) is non-owning. The reason given for both: nothing in the C++ standard or in most code says otherwise, most raw pointers and references are non-owning, and owners must be identifiable so that objects can be deleted reliably and efficiently ✅[^cg].
+- **R.3:** a raw pointer (a `T*`) is non-owning. **R.4:** a raw reference (a `T&`) is non-owning. The reason given for both: nothing in the C++ standard or in most code says otherwise, most raw pointers and references are non-owning, and the guidelines want owners identified so that the objects they point to can be deleted reliably and efficiently ✅[^cg].
 - **F.7:** for general use, take `T*` or `T&` arguments rather than smart pointers. Passing a smart pointer transfers or shares ownership and "should only be used when ownership semantics are intended"; a function that does not manipulate lifetime should take raw pointers or references ✅[^cg]. Two more stated reasons: a smart-pointer parameter restricts the function to callers that use smart pointers, and passing a shared smart pointer implies a run-time cost ✅[^cg].
 - **I.11:** never transfer ownership by a raw pointer (`T*`) or reference (`T&`) ✅[^cg].
 
@@ -91,7 +91,7 @@ Decision, in the guide's own strength words:
 1. If dynamic allocation is necessary, prefer to keep ownership with the code that allocated it ✅[^google].
 2. If other code needs access, consider passing it a copy, or passing a pointer or reference without transferring ownership ✅[^google].
 3. Prefer `std::unique_ptr` to make ownership transfer explicit ✅[^google].
-4. Do not design code to use shared ownership without a very good reason. One such reason is avoiding expensive copies, but only if the performance benefits are significant and the underlying object is immutable (`std::shared_ptr<const Foo>`). If you do share, prefer `std::shared_ptr` ✅[^google].
+4. Do not design code to use shared ownership without a very good reason. One such reason is avoiding expensive copies, but you should only do this if the performance benefits are significant and the underlying object is immutable (`std::shared_ptr<const Foo>`). If you do share, prefer `std::shared_ptr` ✅[^google].
 5. Never use `std::auto_ptr`; use `std::unique_ptr` instead ✅[^google].
 
 Both guides agree on the order: a single owner first, shared ownership only with a reason. They differ in wording, not in direction: the Core Guidelines say "prefer `unique_ptr` ... unless you need to share ownership" (R.21), the Google guide says not to design for shared ownership "without a very good reason".
@@ -118,12 +118,12 @@ void f()
 | Line | Owner or names | What happens | Source |
 |---|---|---|---|
 | 1 | `w` owns the `Widget` | R.20 labels this form "good, unique ownership" | ✅[^cg] |
-| 2 | `w` is erased as a name; `p` inside `sink` is the single name | ES.56 comments this call "ok, give to sink()". The `Widget` is deleted when the owning `unique_ptr` goes out of scope, here `p` at the end of `sink` | ✅[^cg] ✅[^tip55] ✅[^google] |
+| 2 | `w` is erased as a name; `p` inside `sink` is the single name | ES.56 comments this call "ok, give to sink()". The `Widget` is deleted when the owning `unique_ptr` goes out of scope: here `p` at the end of `sink`, unless `sink` moves `p` on to another owner | ✅[^cg] ✅[^tip55] ✅[^google] |
 | 3 | would be two names, `w` and `p` | Compile error: ES.56 says `unique_ptr` is designed so that it cannot be copied; Tip 55 shows the compiler reporting a call to a deleted constructor | ✅[^cg] ✅[^tip55] |
 | 4 | `str` and `v[0]` each hold their own text | The `const T&` overload copies; the page prints `After copy, str is "Salut"` | ✅[^cppref-move] |
 | 5 | `v[1]` takes the text of `str` | The `T&&` overload moves the contents; the page's possible output is `After move, str is ""` and the vector holds `{"Salut", "Salut"}`. Its comment says `str` "might now be empty", not that it is | ✅[^cppref-move] |
 
-After line 5 the only safe moves on `str` are the ones section 5 lists: assign to it or let it be destroyed.
+After line 5 the safe default for `str` is what section 5 lists: assign to it or let it be destroyed. The Edge cases table names the calls without preconditions (`empty()`, `clear()`) that are also fine.
 
 ## Edge cases
 | Case | What happens | Why |
@@ -145,7 +145,7 @@ After line 5 the only safe moves on `str` are the ones section 5 lists: assign t
 |---|---|---|
 | Scoped object or value (no pointer) | No separate allocation and deallocation cost (R.5) ✅[^cg]; value semantics are simpler than pointer semantics ✅[^google] | A copy may be expensive or impossible: the Google guide lists as a pro that transferring ownership can be cheaper than copying, if copying is even possible ✅[^google] |
 | `unique_ptr` (sole owner) | Simpler, predictable destruction time, no use count (R.21) ✅[^cg] | Ownership transfer uses move semantics, which "can be complex and may confuse some programmers" ✅[^google] |
-| `shared_ptr` (shared owner) | The last owner deletes the object (F.27) ✅[^cg]; for `const` objects a simple and efficient alternative to deep copying ✅[^google] | Run-time bookkeeping, with cyclic references, objects that may never be deleted, and a design whose ownership is obscured ✅[^google] |
+| `shared_ptr` (shared owner) | The last owner deletes the object (F.27) ✅[^cg]; for `const` objects a simple and efficient alternative to deep copying ✅[^google] | Run-time bookkeeping, with cyclic references, objects that may never be deleted, and, when shared ownership stands in for careful ownership design, an obfuscated system design ✅[^google] |
 | Raw pointer or reference (borrow) | The function accepts any object, however its lifetime is managed (F.7) ✅[^cg] | The two users must coordinate the object's lifetime ✅[^google]; a mistake is a dangling pointer (F.43) ✅[^cg] |
 
 Picking among these for one concrete variable, member or parameter is the subject of [choose-how-to-hold-a-resource.md](choose-how-to-hold-a-resource.md).
@@ -164,10 +164,10 @@ Picking among these for one concrete variable, member or parameter is the subjec
 - [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) — Bjarne Stroustrup and Herb Sutter (editors), living. Rank 1. Backs: Summary; Problem; Mental model; How it works §1–§5 (R section introduction, R.1, R.3, R.4, R.5, R.20, R.21, F.7, F.26, F.27, I.11, ES.56, C.64); Worked example; Edge cases (R.24, F.43); Trade-offs. [^cg]
 - [Google C++ Style Guide: Ownership and Smart Pointers](https://google.github.io/styleguide/cppguide.html) — Google, living. Rank 1. Backs: How it works §1, §4, §6; Worked example; Edge cases; Trade-offs. [^google]
 - [clang-tidy: Clang-Tidy Checks](https://clang.llvm.org/extra/clang-tidy/checks/list.html) — LLVM project, living. Rank 1. Backs: Edge cases, the `bugprone-use-after-move` check exists. [^tidy-list]
+- [RAII](https://en.cppreference.com/w/cpp/language/raii) — cppreference.com (community wiki), living. Rank 3. Backs: Mental model; Edge cases. [^cppref-raii]
+- [std::move](https://en.cppreference.com/w/cpp/utility/move) — cppreference.com (community wiki), living. Rank 3. Backs: Worked example; Edge cases. [^cppref-move]
 - [Tip of the Week #55: Name Counting and unique_ptr](https://abseil.io/tips/55) — Titus Winters (Abseil), 2013, updated 2017. Rank 4. Backs: How it works §5; Worked example; Edge cases. [^tip55]
 - [Tip of the Week #77: Temporaries, Moves, and Copies](https://abseil.io/tips/77) — Titus Winters (Abseil), 2014, updated 2017. Rank 4. Backs: Summary; How it works §5; Edge cases. [^tip77]
-- [RAII](https://en.cppreference.com/w/cpp/language/raii) — cppreference.com (community wiki), living. Rank 5. Backs: Mental model; Edge cases. [^cppref-raii]
-- [std::move](https://en.cppreference.com/w/cpp/utility/move) — cppreference.com (community wiki), living. Rank 5. Backs: Worked example; Edge cases. [^cppref-move]
 - `research/cpp/sources-2026-12-09/cache/` — the saved page texts every claim was checked against.
 
 ## Related

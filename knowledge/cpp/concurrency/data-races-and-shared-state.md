@@ -23,7 +23,7 @@ Code that is correct with one thread can break when a second thread arrives. The
 Three things make this hard:
 
 - **It is not visible at the call site.** CP.2 notes that local static variables are a common source of data races, and shows a race on data that lives on the stack ✅[^cg].
-- **The result is not bounded.** CP.2 shows a `switch` on a variable another thread can change: the compiler most likely builds a jump table with five entries, and a value outside the range makes execution jump to an address that could be anywhere in the program ✅[^cg].
+- **The result is not bounded.** CP.2 shows a `switch` on a variable another thread can change: a compiler that does not know the variable can change most likely builds a jump table with five entries, and a value outside the range makes execution jump to an address that could be anywhere in the program ✅[^cg].
 - **Testing finds it late.** CP.9 says compile-time checking, run-time checks and testing are less effective at finding concurrency errors than at finding errors in sequential code ✅[^cg].
 
 ## Mental model
@@ -49,7 +49,7 @@ The comment is added here. CP.2 calls the increment "an example of a data race" 
 
 1. **Conflict.** Two expression evaluations conflict if one of them modifies a memory location, or starts or ends the lifetime of an object in it, and the other reads or modifies the same memory location, or starts or ends the lifetime of an object whose storage overlaps it ✅[^draft].
 2. **Potentially concurrent.** Two actions are potentially concurrent if different threads perform them (a second case covers signal handlers) ✅[^draft].
-3. **Data race.** An execution contains a data race if it contains two potentially concurrent conflicting actions, at least one of which is not atomic, and neither happens before the other. "Any such data race results in undefined behavior" ✅[^draft].
+3. **Data race.** An execution contains a data race if it contains two potentially concurrent conflicting actions, at least one of which is not atomic, and neither happens before the other, except for a special case for signal handlers (see Edge cases). "Any such data race results in undefined behavior" ✅[^draft].
 
 The Core Guidelines give the same idea "in a nutshell": two threads can access the same object concurrently without synchronization, and at least one is a writer, meaning it performs a non-`const` operation ✅[^cg].
 
@@ -155,7 +155,7 @@ CP.8's advice on choosing: use atomic types where another language would use `vo
 | Misconception: "`shared_ptr` is thread-safe, so the object is" | Only the pointer's own bookkeeping is covered | cppreference words the guarantee for `shared_ptr` member functions called on different `shared_ptr` objects, even when they are copies sharing ownership; unsynchronized access to the same `shared_ptr` object through a non-const member function is a data race ✅[^cppref-sp]. The managed object follows the ordinary rule above |
 | Writing the same value that is already there | Still a conflict | A draft note: a modification can conflict even if it does not alter the value of any bits ✅[^draft] |
 | Two threads write neighbouring bit-fields | They can share one memory location, so they conflict | In cppreference's example the adjacent bit-fields `b` and `c` are one memory location, while a `char` member next to them is another ✅[^cppref-mm] |
-| Two threads write different members in separate memory locations | No conflict by definition | A draft note says compiler transformations that introduce assignments to a potentially shared memory location are generally precluded, including a member assignment that overwrites adjacent members in separate memory locations ✅[^draft]. It can still be slow: see [false sharing](../../performance/hardware/false-sharing.md) |
+| Two threads write different members in separate memory locations | No conflict by definition | A draft note says compiler transformations that introduce assignments to a potentially shared memory location that the abstract machine would not modify are generally precluded, including a member assignment that overwrites adjacent members in separate memory locations ✅[^draft]. It can still be slow: see [false sharing](../../performance/hardware/false-sharing.md) |
 | Relaxed atomic operations | No data race, but no ordering either | A draft note: "relaxed" atomic operations are not synchronization operations even though they cannot contribute to data races ✅[^draft]. CP.100 says atomics can be used simply and safely as long as you use the default, sequentially consistent `memory_order_seq_cst` ✅[^cg] |
 | Code "known" never to run multi-threaded | CP.1's stated exception, with a warning | Such code has often ended up in a multi-threaded program years later; it should be clearly labelled and ideally come with compile-time or run-time enforcement ✅[^cg] |
 | `volatile std::sig_atomic_t` and a signal handler | Two accesses to the same non-bit-field object of that type are not a data race if both occur in the same thread, even if one or more occurs in a signal handler | The draft's special case for signal handlers ✅[^draft] |
@@ -169,7 +169,7 @@ CP.8's advice on choosing: use atomic types where another language would use `vo
 | Mutex with an RAII lock | Protects data together with its invariants ✅[^absl] | Waiting on a lock (CP.3) ✅[^cg]; `absl::Mutex`, like `std::mutex`, is not re-entrant, so re-acquiring a held mutex self-deadlocks ✅[^absl] |
 | Atomics | A single operation becomes atomic (CP.8) ✅[^cg] | CP.100: lock-free programming is error-prone and requires expert-level knowledge; don't use it unless you absolutely have to ✅[^cg]. Abseil: avoid atomics ✅[^absl] |
 | Static checking (Clang Thread Safety Analysis) | Completely static, with no run-time overhead ✅[^tsa] | CP.9: like many static tools it can present false negatives ✅[^cg] |
-| Dynamic checking (ThreadSanitizer) | CP.9: a reported problem is effectively always an actual data race ✅[^cg] | It only identifies races seen in a given execution ✅[^cg]. Clang's own page gives a typical slowdown of about 5x-15x and memory overhead of about 5x-10x ✅[^tsan]; CP.9 quotes 5-10x memory in most cases and a 2-20x CPU slowdown ✅[^cg]. The tool's own page is the originator for these figures |
+| Dynamic checking (ThreadSanitizer) | CP.9: a reported problem is effectively always an actual data race ✅[^cg] | It only identifies races seen in a given execution ✅[^cg]. Clang's own page gives a typical slowdown of about 5x-15x and memory overhead of about 5x-10x ✅[^tsan]; CP.9 quotes 5-10x memory in most cases and a 2-20x CPU slowdown ✅[^cg]. The two Rank 1 sources differ on the slowdown; this doc follows the tool's own page, the project's documentation, over CP.9's secondary quote |
 
 ## Takeaways
 - Treat any unsynchronized access to shared data where at least one side writes as undefined behaviour, not as a tolerable glitch. [rule-candidate]
@@ -189,8 +189,8 @@ CP.8's advice on choosing: use atomic types where another language would use `vo
 - [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) — Google, living. Rank 1. Backs: How it works, `thread_local`; Trade-offs. [^google]
 - [Thread Safety Analysis](https://clang.llvm.org/docs/ThreadSafetyAnalysis.html) — Clang (LLVM project), living. Rank 1. Backs: How it works, `GUARDED_BY`; Trade-offs. [^tsa]
 - [ThreadSanitizer](https://clang.llvm.org/docs/ThreadSanitizer.html) — Clang (LLVM project), living. Rank 1. Backs: Trade-offs, overhead figures. [^tsan]
-- [Memory model](https://en.cppreference.com/w/cpp/language/memory_model) — cppreference.com, living. Rank 5. Backs: Mental model, memory location; Edge cases, bit-fields. [^cppref-mm]
-- [std::shared_ptr](https://en.cppreference.com/w/cpp/memory/shared_ptr) — cppreference.com, living. Rank 5. Backs: Edge cases, `shared_ptr`. [^cppref-sp]
+- [Memory model](https://en.cppreference.com/w/cpp/language/memory_model) — cppreference.com, living. Rank 3. Backs: Mental model, memory location; Edge cases, bit-fields. [^cppref-mm]
+- [std::shared_ptr](https://en.cppreference.com/w/cpp/memory/shared_ptr) — cppreference.com, living. Rank 3. Backs: Edge cases, `shared_ptr`. [^cppref-sp]
 - `research/cpp/sources-2026-12-09/` — the saved page texts these claims were checked against (`cache/`, and `extra/data-races-and-shared-state/` for the working draft).
 
 ## Related

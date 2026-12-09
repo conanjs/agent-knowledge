@@ -93,7 +93,7 @@ No compiler was run for this doc. The checks below are the ones the saved pages 
 
 | Check | How | Expected result |
 |---|---|---|
-| A class that is meant to match a concept does match it | Core Guidelines T.150: check that a class matches a concept using `static_assert`, somewhere in the code (possibly in an implementation file), for example `static_assert(Default_constructible<X>);` then build as usual ✅[^cg] | The build succeeds. If the class does not match, the build stops at that line; the guideline's example annotates the failing line `// error: X has no default constructor` ✅[^cg] |
+| A class that is meant to match a concept does match it | Core Guidelines T.150: check that a class matches a concept using `static_assert`, somewhere in the code (possibly in an implementation file), for example `static_assert(Default_constructible<X>);` then build as usual ✅[^cg] | Each `static_assert` whose condition holds compiles without a diagnostic. One that fails is a compile error at that line; T.150's example marks both failing lines, `// error: X has no default constructor` and `// error: we forgot to define X's move constructor` ✅[^cg] |
 | The check is in place early | Add the `static_assert` next to the class, before users instantiate templates with it | T.150's stated reason: "If you intend for a class to match a concept, verifying that early saves users’ pain." ✅[^cg] |
 | No template argument is left unconstrained by accident | Review against T.10's enforcement line: "Flag template type arguments without concepts" ✅[^cg] | Every `typename` or `auto` left bare is one of the rare "it's a type" cases of step 2 |
 | No single-operation concept is used directly | Review against T.20's enforcement line: flag single-operation concepts when used outside the definition of other concepts ✅[^cg] | Single-operation concepts appear only as building blocks |
@@ -131,7 +131,7 @@ A limit to keep in mind: T.150's own Enforcement entry reads "Not feasible.", so
 ## References
 - [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) — Bjarne Stroustrup and Herb Sutter (editors), Standard C++ Foundation, living (edition dated Jun 14, 2026). Rank 1. Backs: Summary; Goal & prerequisites; Steps 1–7 (T.1, T.2, T.3, T.10, T.11, T.12, T.13, T.20, T.21, T.22, T.23, T.25, T.26, T.41); Verify (T.150 and the Enforcement lines of T.10, T.20, T.25); Troubleshooting (T.20, T.22, T.23, T.24, T.25, T.41, T.47). [^cg]
 - [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) — Google, living (its own statement of Google's style). Rank 1. Backs: Summary; Goal & prerequisites; Steps 1–4 and 6 (the "Template Metaprogramming" and "Concepts and Constraints" sections); Verify; Troubleshooting. [^google]
-- [Constraints and concepts (since C++20)](https://en.cppreference.com/w/cpp/language/constraints) — cppreference.com (community wiki), living. Rank 5. Backs: Summary; Goal & prerequisites; Troubleshooting (error-message illustration, the ambiguous-overload example). [^cppref-constraints]
+- [Constraints and concepts (since C++20)](https://en.cppreference.com/w/cpp/language/constraints) — cppreference.com (community wiki), living. Rank 3. Backs: Summary; Goal & prerequisites; Troubleshooting (error-message illustration, the ambiguous-overload example). [^cppref-constraints]
 - `research/cpp/sources-2026-12-09/` — the saved page texts (`cache/`) every claim was checked against (local artifact, not a fact source).
 
 ## Related

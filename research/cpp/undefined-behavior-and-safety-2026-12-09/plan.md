@@ -1,6 +1,6 @@
 # Plan: undefined behaviour in C++ and what catches it
 
-Run: `research/cpp/undefined-behavior-and-safety-2026-12-09` · written 2026-12-09 · status: **awaiting V's approval** (the master plan `research/cpp/research-plan.md` takes V's chat message of 2026-12-09 as approval of a plan that follows its section 4; this plan follows it, except the CAP of 5 for `practitioner`, decision P1 below)
+Run: `research/cpp/undefined-behavior-and-safety-2026-12-09` · written 2026-12-09 · status: **approved** (relayed by the coordinator as `APPROVED: yes` on 2026-12-09, from V's request in chat; CAP 4 for every worker, decision P1 refused)
 
 ## 1. Question
 
@@ -14,12 +14,12 @@ The deep dive will later be synthesized into a concept (what UB is and why it is
 |---|---|
 | `taxonomy` | The exact terms and their definitions, from the C++ standard (working draft, `[intro.defs]` / `[defns.*]`) or a near-official source (cppreference): undefined behaviour, unspecified behaviour, implementation-defined behaviour, ill-formed program, ill-formed no diagnostic required (IFNDR), and erroneous behaviour if the source states it (C++26) with the standard version that introduced it. The names the sources use for the kinds of UB (lifetime / dangling / use after free / use after move, out-of-bounds access, uninitialized read, signed integer overflow, invalid shift, null pointer dereference, strict aliasing / type punning, data race), the Core Guidelines' profile names (type, bounds, lifetime safety profiles), and the libc++ hardening mode names. Which source names which term. |
 | `ground-truth` | What the authoritative rules state, each with its rule id, modal verb and stated reason: the C++ Core Guidelines' "Pro: Profiles" section (type, bounds, lifetime) and rules in ES and SL (for example: always initialize an object, avoid casts, do not overflow or shift out of range, prefer `gsl::span` / `std::span`, use `at()` or checked access); the SEI CERT C++ Coding Standard's rules for the same kinds (lifetime, container access, uninitialized memory, moved-from objects, integer and pointer rules), where its pages can be saved; what the standard library hardening modes guarantee (libc++ Hardening modes and what each checks; libstdc++ `_GLIBCXX_ASSERTIONS` and related macros). Plus why a compiler may assume UB never happens, with one sourced example (cppreference's examples, or the standard's own wording on UB). |
-| `practitioner` | How UB is caught in practice, per tool, each with what it detects, what it misses and its stated cost (slowdown, memory, build flags, what cannot be combined): GCC warnings (`-Wall`, `-Wextra` and what they do not enable or cannot see), Clang AddressSanitizer, UndefinedBehaviorSanitizer (its check groups, trap versus runtime mode), MemorySanitizer (its requirement that all code be instrumented), and clang-tidy checks relevant to UB (for example `bugprone-use-after-move`, `cppcoreguidelines-*`, the Clang Static Analyzer `clang-analyzer-*` checks). Exact flags and option names as each doc gives them. |
+| `practitioner` | How UB is caught in practice, per tool, each with what it detects, what it misses and its stated cost (slowdown, memory, build flags, what cannot be combined): GCC warnings (`-Wall`, `-Wextra` and what they do not enable or cannot see), Clang AddressSanitizer, UndefinedBehaviorSanitizer (its check groups, trap versus runtime mode), MemorySanitizer (its requirement that all code be instrumented). clang-tidy and the Clang Static Analyzer only where one of these four pages states something about them (P1). Exact flags and option names as each doc gives them. |
 | `pitfall` | What developers believe about UB that is wrong, what acting on it breaks and what to do instead, with a source that refutes each: (a) "undefined means implementation-defined"; (b) "it only matters if the path runs wrongly" (UB affecting code before it, "time travel"); (c) "passing tests prove there is none"; (d) "sanitizers find all of it"; (e) "it works on my compiler". Plus other misconceptions the sources record (for example that signed overflow wraps, or that `-Wall` enables all warnings). |
 
 ## 3. Scope
 
-In scope: the five categories of behaviour; why compilers exploit UB; the kinds listed in the taxonomy row; the Core Guidelines and SEI CERT C++ rules for them; warnings, ASan, UBSan, MSan, libc++ and libstdc++ hardening, clang-tidy and the Clang Static Analyzer, each with detects / misses / cost; the five misconceptions.
+In scope: the five categories of behaviour; why compilers exploit UB; the kinds listed in the taxonomy row; the Core Guidelines and SEI CERT C++ rules for them; warnings, ASan, UBSan, MSan, libc++ and libstdc++ hardening, each with detects / misses / cost; the five misconceptions.
 
 Out of scope:
 - Data races and ThreadSanitizer in depth: the `cpp/concurrency` run. Here only that a data race is UB, with one source, and a link.
@@ -41,10 +41,10 @@ Already in `knowledge/`, linked from `## Related`, not repeated:
 |---|---|
 | Doc `topic:` | `cpp/undefined-behavior-and-safety` (folder exists, empty index) |
 | `MODE` | `full-verified` |
-| `CAP` | 4 per profile; **5 for `practitioner`** (decision P1) |
+| `CAP` | 4 per profile (P1 refused) |
 | Probes | none (no C++ runtime) |
 
-**P1 (needs V's yes or no).** The tools V named need six pages (GCC warnings, ASan, UBSan, MSan, clang-tidy, the two hardening pages). The hardening pages go to `ground-truth` (they state guarantees), which leaves five for `practitioner`. With CAP 4 there, clang-tidy and the static analyzer drop out and are listed as not covered. Cost of CAP 5: about 35k tokens more.
+**P1 (refused).** A CAP of 5 for `practitioner` was asked for, to add clang-tidy; it was not granted. `practitioner` keeps the four tool pages V named. clang-tidy and the Clang Static Analyzer are covered only where a saved source states something about them; otherwise the report lists them as not covered.
 
 ## 5. Seeds per profile
 
@@ -54,7 +54,7 @@ V's seeds are marked (V); seeds marked (O) are the orchestrator's candidates fro
 |---|---|
 | `taxonomy` | https://en.cppreference.com/w/cpp/language/ub (V); https://eel.is/c++draft/intro.defs (O, the standard's working draft, for the exact definitions); https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines (V, section "Pro: Profiles", for the profile names); https://libcxx.llvm.org/Hardening.html (V, for the mode names) |
 | `ground-truth` | https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines (V, sections "Pro: Profiles", ES, SL.con; saved once, searched, never read whole); https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=88046682 (V, SEI CERT C++, and its rule pages for the kinds in scope); https://libcxx.llvm.org/Hardening.html (V); https://gcc.gnu.org/onlinedocs/libstdc++/manual/using_macros.html (V). The cppreference UB page may also be cited for the optimization example. |
-| `practitioner` | https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html (V); https://clang.llvm.org/docs/AddressSanitizer.html (V); https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html (V); https://clang.llvm.org/docs/MemorySanitizer.html (V); https://clang.llvm.org/extra/clang-tidy/checks/list.html (O, with P1) |
+| `practitioner` | https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html (V); https://clang.llvm.org/docs/AddressSanitizer.html (V); https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html (V); https://clang.llvm.org/docs/MemorySanitizer.html (V) |
 | `pitfall` | https://blog.llvm.org/2011/05/what-every-c-programmer-should-know.html (V; parts 2 and 3 of the series are the same publisher's pages, O); https://devblogs.microsoft.com/oldnewthing/20140627-00/?p=633 (O, "Undefined behavior can result in time travel"); https://en.cppreference.com/w/cpp/language/ub (V) |
 
 Rank: none of these hosts has a rule in `source-ranks.json`, so all are tier B and the judge ranks them. The report lists the judge's ranks and proposes rules for single-publisher host and path prefixes; none is added.
@@ -63,10 +63,10 @@ Rank: none of these hosts has a rule in `source-ranks.json`, so all are tier B a
 
 | Part | Estimate |
 |---|---|
-| 4 workers at about 135k each, plus about 35k for P1 | about 575k |
+| 4 workers at about 135k each | about 540k |
 | Judge: at most 80 claims × about 2,600 per claim, per round | about 210k per round; 1 to 3 rounds = 210k to 630k |
 | Orchestrator (reading passages, writing, scripts, patches) | about 150k to 200k |
-| **Total** | **about 0.95M** with one judge round, **up to about 1.4M** with two patch rounds |
+| **Total** | **about 0.9M** with one judge round, **up to about 1.35M** with two patch rounds |
 
 ## 7. Risks
 

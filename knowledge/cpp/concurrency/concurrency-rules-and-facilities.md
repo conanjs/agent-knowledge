@@ -23,7 +23,7 @@ ranked-sources: true
 - **Strength column:** the verb the source uses in the rule title or sentence ("never", "don't", "prefer", "use", "minimize", "should", "must").
 - **Enforcement column:** what the guide's own "Enforcement" paragraph says. "???" is the guide's own placeholder; "none stated" means the rule has no Enforcement paragraph.
 - **State of the source:** the Core Guidelines say of their own concurrency section that it "needs a lot of work" and that they expect some library-related guidance to change significantly over time ✅[^cg].
-- **Abbreviations:** RAII = resource acquisition is initialization (a resource is taken in a constructor and released in the destructor); UB = undefined behaviour; GSL = Guidelines Support Library (the `gsl::` names); TSan = ThreadSanitizer; ASLR = address space layout randomization; FIFO = first in, first out.
+- **Abbreviations:** RAII = resource acquisition is initialization (a resource is taken in a constructor and released in the destructor); TSan = ThreadSanitizer; ASLR = address space layout randomization.
 - **No code was run** for this doc. Every row was read in a saved copy of the source page.
 
 ## Catalog
@@ -83,7 +83,7 @@ ranked-sources: true
 | CP.par: Parallelism | The rule summary is "???" twice, then two unnumbered items: prefer the standard-library parallel algorithms where appropriate, and use algorithms designed for parallelism ✅[^cg] |
 | CP.vec: Vectorization | A short description, then a rule summary of "???" twice; no numbered rule ✅[^cg] |
 | CP.mess: Message passing | CP.60 and CP.61, then unnumbered items "message queues" and "messaging libraries" and two open "???" questions about `std::async` ✅[^cg] |
-| CP.free: Lock-free programming | CP.100 to CP.111, with unnumbered items between them: how and when to use atomics, avoid starvation, use a lock-free data structure rather than hand-crafting one, how and when to compare and swap ✅[^cg] |
+| CP.free: Lock-free programming | CP.100 to CP.111; three unnumbered items sit between CP.102 and CP.110 (how and when to use atomics, avoid starvation, use a lock-free data structure rather than hand-crafting one), and one follows CP.111 (how and when to compare and swap) ✅[^cg] |
 
 ### Google C++ Style Guide: rules that mention threads
 
@@ -105,7 +105,7 @@ ranked-sources: true
 | The `MutexLock` wrapper, which acquires in its constructor and releases at scope exit (RAII) | offered ("to make … easier") | Forgetting to acquire and release locks often leads to errors ✅[^absl] | none |
 | Conditional critical sections (`Condition`, `Mutex::Await()`, `Mutex::LockWhen()`) over separate condition variables (`CondVar`) | generally prefer | Separate condition variables have "proven to be error prone". Exception: in rare cases with threads waiting on distinctly different conditions, several `CondVar`s may be more efficient ✅[^absl] | none |
 | With a `CondVar`: call `Signal()` or `SignalAll()` inside the critical section that makes the condition true | should | The guide calls the `while` loop around `Wait()` "mandatory", to recheck the condition after waking ✅[^absl] | none |
-| Use a `Mutex` as a simple mutex first; add reader locks only when you know there is lock contention and writes are infrequent | recommend | Most locks are not contended enough for reader locks to matter, and a mutation inside a reader critical section causes subtle race conditions ✅[^absl] | none |
+| Use a `Mutex` as a simple mutex first; add reader locks only when you know there is lock contention and writes are infrequent | recommend | Most locks are not contended enough for reader locks to matter, and a mistaken mutation inside a reader critical section "can lead to subtle race conditions" ✅[^absl] | none |
 | Annotate every data object that needs a mutex with `GUARDED_BY` | should | The annotations name which mutex guards which variable, and the constraints are checked at compile time; the guide says the mechanism "is not foolproof" ✅[^absl] | Thread annotations in `base/thread_annotations.h` |
 | When a thread can hold two mutexes at once, annotate one or both with `ACQUIRED_BEFORE` or `ACQUIRED_AFTER` | should | An inconsistent acquisition order may result in deadlock ✅[^absl] | Thread annotations; deadlock detection |
 | Annotate or comment each routine with the mutexes that must and must not be held on entry | should; "We strongly recommend" | Implementers can edit a routine without reading its call sites, and callers can use it without reading its body ✅[^absl] | Thread annotations |
@@ -158,11 +158,11 @@ ranked-sources: true
 - **What static annotations miss.** CP.9 says static annotation can present false negatives: cases that should have been caught but were allowed ✅[^cg].
 - **Open question within one source: when Abseil's deadlock detector is on.** One paragraph says it is enabled by default in most non-opt build modes; the Deadlock Detection section says it is enabled only in debug mode with `-synch_deadlock_detection` non-zero ✅[^absl]. Both can hold if the flag defaults to non-zero in debug builds, but the page does not give the flag's default. Check your build before relying on it.
 - **Old and new annotation names.** The Abseil guide writes `EXCLUSIVE_LOCKS_REQUIRED`, `SHARED_LOCKS_REQUIRED` and `LOCKS_EXCLUDED` ✅[^absl]; Clang's page lists those as the previous names of `REQUIRES`, `REQUIRES_SHARED` and `EXCLUDES` ✅[^tsa].
-- **Plain lock and unlock: the guides differ.** CP.20 says never use plain `lock()`/`unlock()` ✅[^cg]. The Abseil guide says its client rules are best followed by bracketing a region with matching `Lock()` and `Unlock()` calls in the same procedure, and adds that much Google code uses `MutexLock` ✅[^absl]. Neither source comments on the other.
-- **Atomics: the guides differ in emphasis.** CP.100's exception says atomic variables can be used "simply and safely" with the default sequentially consistent memory model ✅[^cg]; the Abseil guide lists the complicated rules for atomics as a reason "you should avoid atomics" ✅[^absl].
+- **⚖️ open conflict: plain lock and unlock (both Rank 1).** CP.20 says never use plain `lock()`/`unlock()` ✅[^cg]. The Abseil guide says its client rules are best followed by bracketing a region with matching `Lock()` and `Unlock()` calls in the same procedure, and adds that much Google code uses `MutexLock` ✅[^absl]. Neither source comments on the other; each rule binds only its own project's code.
+- **⚖️ open conflict: atomics (both Rank 1).** CP.100's exception says atomic variables can be used "simply and safely" with the default sequentially consistent memory model ✅[^cg]; the Abseil guide lists the complicated rules for atomics as a reason "you should avoid atomics" ✅[^absl].
 - **Waiting on a condition: two answers to the same risk.** CP.42 says do not wait without a condition ✅[^cg]; Abseil generally prefers `Condition` so that the client writes neither the `while` loop nor the `Signal()` call ✅[^absl].
 - **A "???" enforcement is not "no tool exists".** The saved clang-tidy check list contains checks named `cppcoreguidelines-avoid-capturing-lambda-coroutines`, `cppcoreguidelines-avoid-reference-coroutine-parameters`, `cppcoreguidelines-no-suspend-with-lock`, `modernize-use-scoped-lock`, `bugprone-unused-raii`, `bugprone-spuriously-wake-up-functions` and `concurrency-mt-unsafe` ✅[^tidy]. The list page gives names only; which CP rule each check enforces is not stated there, so read the check's own page before citing it as the enforcement of a rule.
-- **Standard-library names, from a community wiki (Rank 5).** cppreference lists `std::jthread` as C++20, "`std::thread` with support for auto-joining and cancellation", and `std::scoped_lock` as C++17, a "deadlock-avoiding RAII wrapper for multiple mutexes" ✅[^cppref]. These match the versions CP.25 and CP.21 give.
+- **Standard-library names, from a community wiki (Rank 3).** cppreference lists `std::jthread` as C++20, "`std::thread` with support for auto-joining and cancellation", and `std::scoped_lock` as C++17, a "deadlock-avoiding RAII wrapper for multiple mutexes" ✅[^cppref]. These match the versions CP.25 and CP.21 give.
 
 ## Takeaways
 - Cite a Core Guidelines concurrency rule with its id and its own verb: "never" (CP.20, CP.22), "don't" (CP.8, CP.26, CP.42, CP.100) and "prefer" (CP.25) are not the same strength. [rule-candidate]
@@ -182,7 +182,7 @@ ranked-sources: true
 - [Thread Safety Analysis](https://clang.llvm.org/docs/ThreadSafetyAnalysis.html) — LLVM Project, Clang documentation, living. Rank 1. Backs: Summary; Catalog, Thread Safety Analysis; Lookup notes. [^tsa]
 - [Options to Request or Suppress Warnings](https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html) — GCC, Free Software Foundation, living. Rank 1. Backs: Catalog, ThreadSanitizer (`-Wno-tsan`). [^gcc]
 - [clang-tidy: Clang-Tidy Checks](https://clang.llvm.org/extra/clang-tidy/checks/list.html) — LLVM Project, Extra Clang Tools documentation, living. Rank 1. Backs: Lookup notes, check names. [^tidy]
-- [Concurrency support library](https://en.cppreference.com/w/cpp/thread) — cppreference.com (community wiki), living. Rank 5. Backs: Lookup notes, standard-library names. [^cppref]
+- [Concurrency support library](https://en.cppreference.com/w/cpp/thread) — cppreference.com (community wiki), living. Rank 3. Backs: Lookup notes, standard-library names. [^cppref]
 - `research/cpp/sources-2026-12-09/cache/` — the saved text of the pages above, read on 2026-12-09.
 
 ## Related

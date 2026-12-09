@@ -1,0 +1,1258 @@
+{
+ "verdict": "FAIL",
+ "overall_score": 4.5,
+ "judge": {
+  "model": "claude-opus-5-5",
+  "prompt_sha": "af565c2",
+  "scope": "all"
+ },
+ "section_map": [
+  {
+   "heading": "## Summary",
+   "role": "envelope (no ✅ claims)"
+  },
+  {
+   "heading": "## Problem",
+   "role": 1
+  },
+  {
+   "heading": "## Mental model",
+   "role": 1
+  },
+  {
+   "heading": "## How it works",
+   "role": 3
+  },
+  {
+   "heading": "### 1. The standard describes an abstract machine, and only observable behaviour binds the compiler",
+   "role": 3
+  },
+  {
+   "heading": "### 2. The categories",
+   "role": 5
+  },
+  {
+   "heading": "### 3. What \"no requirements\" covers in one run",
+   "role": 3
+  },
+  {
+   "heading": "### 4. Why a compiler may assume UB never happens (LLVM's account)",
+   "role": 3
+  },
+  {
+   "heading": "### 5. The Core Guidelines' answer: profiles",
+   "role": 5
+  },
+  {
+   "heading": "## Worked example",
+   "role": 4
+  },
+  {
+   "heading": "## Edge cases",
+   "role": 6
+  },
+  {
+   "heading": "## Trade-offs",
+   "role": 6
+  },
+  {
+   "heading": "## Takeaways",
+   "role": 5
+  },
+  {
+   "heading": "## Verification status",
+   "role": "envelope"
+  },
+  {
+   "heading": "## References",
+   "role": "envelope"
+  },
+  {
+   "heading": "## Related",
+   "role": "envelope"
+  }
+ ],
+ "sources": [
+  {
+   "ref": "[^std-defs]",
+   "url": "https://eel.is/c++draft/intro.defs",
+   "cache": "cache/6202d2df0bb2.txt",
+   "tier": "B",
+   "rank": 1,
+   "rank_basis": "class: specification (C++ working draft text, [intro.defs])"
+  },
+  {
+   "ref": "[^std-abstract]",
+   "url": "https://eel.is/c++draft/intro.abstract",
+   "cache": "cache/6fa488a8c9e0.txt",
+   "tier": "B",
+   "rank": 1,
+   "rank_basis": "class: specification (C++ working draft text, [intro.abstract])"
+  },
+  {
+   "ref": "[^std-compliance]",
+   "url": "https://eel.is/c++draft/intro.compliance.general",
+   "cache": "cache/ff6ad11205bf.txt",
+   "tier": "B",
+   "rank": 1,
+   "rank_basis": "class: specification (C++ working draft text, [intro.compliance.general])"
+  },
+  {
+   "ref": "[^cg]",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: isocpp.github.io/cppcoreguidelines/"
+  },
+  {
+   "ref": "[^ubsan]",
+   "url": "https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html",
+   "cache": "cache/7e2542a2d987.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/docs/"
+  },
+  {
+   "ref": "[^asan]",
+   "url": "https://clang.llvm.org/docs/AddressSanitizer.html",
+   "cache": "cache/2943f06c7bde.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/docs/"
+  },
+  {
+   "ref": "[^llvm-blog]",
+   "url": "https://blog.llvm.org/2011/05/what-every-c-programmer-should-know.html",
+   "cache": "cache/51510be452c7.txt",
+   "tier": "A",
+   "rank": 4,
+   "rank_basis": "tier A: blog.llvm.org/"
+  },
+  {
+   "ref": "[^cppref]",
+   "url": "https://en.cppreference.com/w/cpp/language/ub",
+   "cache": "cache/3e7cc7dd3d32.txt",
+   "tier": "B",
+   "rank": 5,
+   "rank_basis": "class: community-edited reference wiki; fits Rank 3 (curated reference) and Rank 5 (wiki overview like Wikipedia), so the higher number, 5, is taken"
+  }
+ ],
+ "deterministic_checks": {
+  "checked_by": "judge",
+  "sections_present": true,
+  "zero_orphan_citations": true,
+  "rank_quarantine_intact": true,
+  "core_claims_cited": true
+ },
+ "rubric_scores": {
+  "citation_integrity": 5,
+  "rank_compliance": 3,
+  "factual_grounding": 5,
+  "diataxis_rigor": 5
+ },
+ "coverage": {
+  "sampled": false,
+  "claims_roles_1_5": 57,
+  "checked_roles_1_5": 57,
+  "claims_role_6": 38,
+  "checked_role_6": 38,
+  "no_cache": 0,
+  "not_checkable": 0
+ },
+ "claim_checks": [
+  {
+   "id": "C1",
+   "section": "## Problem",
+   "role": 1,
+   "claim": "C++ code can compile without a diagnostic and still have no defined meaning: implementations are not required to diagnose UB, and the compiled program is not required to do anything meaningful",
+   "source": "[^cppref]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Implementations are not required to diagnose undefined behavior (although many simple situations are diagnosed), and the compiled program is not required to do anything meaningful.",
+   "note": "Entails cppref (line 557). But see the KB-17 violation: the Rank 1 draft [intro.abstract] still requires the observable behaviour of the defined prefix, so this Rank 5 wording governs role 1 against a higher-ranked source; the doc itself rules this conflict for the draft in Edge cases row 2."
+  },
+  {
+   "id": "C2",
+   "section": "## Problem",
+   "role": 1,
+   "claim": "Many seemingly reasonable things in C have UB, a common source of bugs; any UB gives license to do completely unexpected things; C++ directly inherited plenty of issues",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "many seemingly reasonable things in C actually have undefined behavior, and this is a common source of bugs ... C++ and Objective-C have directly inherited plenty of issues from it.",
+   "note": ""
+  },
+  {
+   "id": "C3",
+   "section": "## Problem",
+   "role": 1,
+   "claim": "Core Guidelines: valid ISO C++ does not guarantee portability, let alone correctness; avoid dependence on UB; be aware of implementation-defined constructs",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Using valid ISO C++ does not guarantee portability (let alone correctness). Avoid dependence on undefined behavior",
+   "note": "P.2 note."
+  },
+  {
+   "id": "C4",
+   "section": "## Mental model",
+   "role": 1,
+   "claim": "cppreference shows foo 'may be compiled as' a function that only returns 1 (mov eax, 1; ret)",
+   "source": "[^cppref]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "return x + 1 > x; // either true or UB due to signed overflow ... may be compiled as (demo) foo(int): mov eax, 1 ret",
+   "note": ""
+  },
+  {
+   "id": "C5",
+   "section": "## Mental model",
+   "role": 1,
+   "claim": "LLVM blog: knowing INT_MAX+1 is undefined allows optimizing X+1 > X to true",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "knowing that INT_MAX+1 is undefined allows optimizing \"X+1 > X\" to \"true\".",
+   "note": ""
+  },
+  {
+   "id": "C6",
+   "section": "### 1. The standard describes an abstract machine, and only observable behaviour binds the compiler",
+   "role": 3,
+   "claim": "Semantic descriptions define a parameterized nondeterministic abstract machine; implementations need not copy its structure; required to emulate only its observable behaviour",
+   "source": "[^std-abstract]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "conforming implementations are required to emulate (only) the observable behavior of the abstract machine",
+   "note": ""
+  },
+  {
+   "id": "C7",
+   "section": "### 1. The standard describes an abstract machine, and only observable behaviour binds the compiler",
+   "role": 3,
+   "claim": "Footnote calls this the as-if rule: free to disregard any requirement as long as the result is as if obeyed, as far as observable behaviour can tell",
+   "source": "[^std-abstract]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "sometimes called the \"as-if\" rule, because an implementation is free to disregard any requirement of this document as long as the result is as if",
+   "note": ""
+  },
+  {
+   "id": "C8",
+   "section": "### 2. The categories",
+   "role": 5,
+   "claim": "Implementation-defined: behaviour for a well-formed construct and correct data that depends on the implementation and each implementation documents",
+   "source": "[^std-defs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "behavior, for a well-formed program construct and correct data, that depends on the implementation and that each implementation documents",
+   "note": ""
+  },
+  {
+   "id": "C9",
+   "section": "### 2. The categories",
+   "role": 5,
+   "claim": "Implementation-defined must be documented: each implementation 'shall include documentation'",
+   "source": "[^std-abstract]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "each implementation shall include documentation describing its characteristics and behavior in these respects.",
+   "note": ""
+  },
+  {
+   "id": "C10",
+   "section": "### 2. The categories",
+   "role": 5,
+   "claim": "Implementation-defined example: sizeof(int)",
+   "source": "[^std-abstract]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "described in this document as implementation-defined behavior (e.g., sizeof(int))",
+   "note": ""
+  },
+  {
+   "id": "C11",
+   "section": "### 2. The categories",
+   "role": 5,
+   "claim": "Unspecified: behaviour for a well-formed construct and correct data that depends on the implementation",
+   "source": "[^std-defs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "behavior, for a well-formed program ([defns.well.formed]) construct and correct data, that depends on the implementation",
+   "note": ""
+  },
+  {
+   "id": "C12",
+   "section": "### 2. The categories",
+   "role": 5,
+   "claim": "Unspecified need not be documented; range usually delineated by the standard",
+   "source": "[^std-defs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The implementation is not required to document which behavior occurs. The range of possible behaviors is usually delineated by this document.",
+   "note": ""
+  },
+  {
+   "id": "C13",
+   "section": "### 2. The categories",
+   "role": 5,
+   "claim": "Unspecified example: order of evaluation of arguments in a function call",
+   "source": "[^std-abstract]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "unspecified behavior (e.g., order of evaluation of arguments in a function call ([expr.call]))",
+   "note": ""
+  },
+  {
+   "id": "C14",
+   "section": "### 2. The categories",
+   "role": 5,
+   "claim": "Undefined: behaviour for which the standard imposes no requirements",
+   "source": "[^std-defs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "behavior for which this document imposes no requirements",
+   "note": ""
+  },
+  {
+   "id": "C15",
+   "section": "### 2. The categories",
+   "role": 5,
+   "claim": "UB need not be diagnosed: rules resulting in UB are excluded from diagnosable rules",
+   "source": "[^std-compliance]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "except for those rules containing an explicit notation that \"no diagnostic is required\" or which are described as resulting in \"undefined behavior\".",
+   "note": ""
+  },
+  {
+   "id": "C16",
+   "section": "### 2. The categories",
+   "role": 5,
+   "claim": "UB example: attempting to modify a const object",
+   "source": "[^std-abstract]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "undefined behavior (e.g., the effect of attempting to modify a const object).",
+   "note": ""
+  },
+  {
+   "id": "C17",
+   "section": "### 2. The categories",
+   "role": 5,
+   "claim": "Ill-formed program: not well-formed; well-formed = constructed per syntax and semantic rules",
+   "source": "[^std-defs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "program that is not well-formed ... C++ program constructed according to the syntax and semantic rules",
+   "note": ""
+  },
+  {
+   "id": "C18",
+   "section": "### 2. The categories",
+   "role": 5,
+   "claim": "Ill-formed must be diagnosed: for a violation of any diagnosable rule, shall issue at least one diagnostic",
+   "source": "[^std-compliance]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "a violation of any diagnosable rule, ... a conforming implementation shall issue at least one diagnostic message.",
+   "note": ""
+  },
+  {
+   "id": "C19",
+   "section": "### 2. The categories",
+   "role": 5,
+   "claim": "IFNDR: rule with 'no diagnostic is required' notation; standard places no requirement on implementations for that program",
+   "source": "[^std-compliance]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If a program contains a violation of a rule for which no diagnostic is required, this document places no requirement on implementations with respect to that program.",
+   "note": ""
+  },
+  {
+   "id": "C20",
+   "section": "### 2. The categories",
+   "role": 5,
+   "claim": "Erroneous behaviour: well-defined behaviour recommended to diagnose; always the consequence of incorrect code; allowed but not required to diagnose",
+   "source": "[^std-defs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "well-defined behavior that the implementation is recommended to diagnose ... Implementations are allowed, but not required, to diagnose it",
+   "note": ""
+  },
+  {
+   "id": "C21",
+   "section": "### 2. The categories",
+   "role": 5,
+   "claim": "Erroneous behaviour: implementations permitted to terminate the execution",
+   "source": "[^std-abstract]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the implementation is permitted to issue a diagnostic and is permitted to terminate the execution of the program.",
+   "note": ""
+  },
+  {
+   "id": "C22",
+   "section": "### 2. The categories",
+   "role": 5,
+   "claim": "Runtime-undefined behaviour: undefined except during constant evaluation",
+   "source": "[^std-defs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "behavior that is undefined except when it occurs during constant evaluation",
+   "note": ""
+  },
+  {
+   "id": "C23",
+   "section": "### 3. What \"no requirements\" covers in one run",
+   "role": 3,
+   "claim": "Permissible UB ranges from ignoring the situation, to documented environment-characteristic behaviour, to terminating with a diagnostic",
+   "source": "[^std-defs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Permissible undefined behavior ranges from ignoring the situation completely with unpredictable results, to behaving during translation or program execution in a documented manner",
+   "note": ""
+  },
+  {
+   "id": "C24",
+   "section": "### 3. What \"no requirements\" covers in one run",
+   "role": 3,
+   "claim": "Implementation shall produce observable behaviour of the defined prefix; definition of defined prefix via observable checkpoints",
+   "source": "[^std-abstract]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The defined prefix of an execution comprises the operations O for which for every undefined operation U there is an observable checkpoint C",
+   "note": ""
+  },
+  {
+   "id": "C25",
+   "section": "### 3. What \"no requirements\" covers in one run",
+   "role": 3,
+   "claim": "If the selected execution contains an undefined operation, the implementation may produce arbitrary additional observable behaviour afterwards",
+   "source": "[^std-abstract]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "may produce arbitrary additional observable behavior afterwards.",
+   "note": ""
+  },
+  {
+   "id": "C26",
+   "section": "### 3. What \"no requirements\" covers in one run",
+   "role": 3,
+   "claim": "UB from a data race occurs on all participating threads",
+   "source": "[^std-abstract]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The undefined behavior that arises from a data race ([intro.races]) occurs on all participating threads.",
+   "note": ""
+  },
+  {
+   "id": "C27",
+   "section": "### 4. Why a compiler may assume UB never happens (LLVM's account)",
+   "role": 3,
+   "claim": "Post by Chris Lattner on the LLVM Project Blog, about C, stating C++ directly inherited these issues",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "By Chris Lattner ... C++ and Objective-C have directly inherited plenty of issues from it.",
+   "note": ""
+  },
+  {
+   "id": "C28",
+   "section": "### 4. Why a compiler may assume UB never happens (LLVM's account)",
+   "role": 3,
+   "claim": "Why UB exists: C designers wanted efficiency; Java eschewed UB for safe reproducible behaviour, sacrificing performance",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the designers of C wanted it to be an extremely efficient low-level programming language. In contrast, languages like Java ... willing to sacrifice performance",
+   "note": ""
+  },
+  {
+   "id": "C29",
+   "section": "### 4. Why a compiler may assume UB never happens (LLVM's account)",
+   "role": 3,
+   "claim": "Read each case as 'optimizations enabled' or 'overhead avoided'",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "You can look at this either as \"optimizations enabled\" by the class of undefined behavior or as the \"overhead avoided\"",
+   "note": ""
+  },
+  {
+   "id": "C30",
+   "section": "### 4. Why a compiler may assume UB never happens (LLVM's account)",
+   "role": 3,
+   "claim": "Uninitialized variable: no zero-init; defining needs memset of stack arrays and malloc'd memory usually completely overwritten",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "stack arrays and malloc'd memory would incur a memset of the storage, which could be quite costly, particularly since the storage is usually completely overwritten.",
+   "note": ""
+  },
+  {
+   "id": "C31",
+   "section": "### 4. Why a compiler may assume UB never happens (LLVM's account)",
+   "role": 3,
+   "claim": "Signed overflow: X*2/2 to X; <= loop iterates exactly N+1 times; wrapping forces possibly-infinite assumption when N is INT_MAX",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the compiler must assume that the loop is possibly infinite (which happens if N is INT_MAX) - which then disables these important loop optimizations.",
+   "note": ""
+  },
+  {
+   "id": "C32",
+   "section": "### 4. Why a compiler may assume UB never happens (LLVM's account)",
+   "role": 3,
+   "claim": "Oversized shift: no masking; defining costs an extra operation like an and for variable shifts",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the compiler would have to emit an extra operation (like an 'and') for variable shifts",
+   "note": ""
+  },
+  {
+   "id": "C33",
+   "section": "### 4. Why a compiler may assume UB never happens (LLVM's account)",
+   "role": 3,
+   "claim": "Wild pointer and out-of-bounds: no range check; defining needs range checks and an ABI change",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "array accesses would have to each be range checked, and the ABI would have to be changed to make sure that range information follows around any pointers",
+   "note": ""
+  },
+  {
+   "id": "C34",
+   "section": "### 4. Why a compiler may assume UB never happens (LLVM's account)",
+   "role": 3,
+   "claim": "Null dereference: enables a broad range of optimizations incl. simple scalar optimizations from macro expansion and inlining; Java contrast",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "NULL being undefined enables a large number of simple scalar optimizations that are exposed as a result of macro expansion and inlining.",
+   "note": ""
+  },
+  {
+   "id": "C35",
+   "section": "### 4. Why a compiler may assume UB never happens (LLVM's account)",
+   "role": 3,
+   "claim": "Type rules: TBAA turns the loop into memset(P, 0, 40000); with -fno-strict-aliasing Clang must emit 10000 4-byte stores, several times slower",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Clang is required to compile this loop into 10000 4-byte stores (which is several times slower)",
+   "note": ""
+  },
+  {
+   "id": "C36",
+   "section": "### 5. The Core Guidelines' answer: profiles",
+   "role": 5,
+   "claim": "A profile is a set of deterministic, portably enforceable rules for a specific guarantee; deterministic = local analysis, could be in a compiler",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "\"Deterministic\" means they require only local analysis and could be implemented in a compiler (though they don't need to be).",
+   "note": ""
+  },
+  {
+   "id": "C37",
+   "section": "### 5. The Core Guidelines' answer: profiles",
+   "role": 5,
+   "claim": "Warning-free code conforms and is safe by construction; not root cause of errors for that property, though others might introduce them",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Conforming code will not be the root cause of errors for that property, although such errors might be introduced into a program by other code, libraries or the external environment.",
+   "note": ""
+  },
+  {
+   "id": "C38",
+   "section": "### 5. The Core Guidelines' answer: profiles",
+   "role": 5,
+   "claim": "Enabling a profile is implementation defined, typically in the analysis tool; suppress annotation; suppression should be very rare",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Enabling a profile is implementation defined; typically, it is set in the analysis tool used. ... Obviously, suppression should be very rare.",
+   "note": ""
+  },
+  {
+   "id": "C39",
+   "section": "### 5. The Core Guidelines' answer: profiles",
+   "role": 5,
+   "claim": "Type safety property: variable not used in a way that does not obey its type's rules",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "type-safety is defined to be the property that a variable is not used in a way that doesn't obey the rules for the type of its definition.",
+   "note": ""
+  },
+  {
+   "id": "C40",
+   "section": "### 5. The Core Guidelines' answer: profiles",
+   "role": 5,
+   "claim": "Type.1 to Type.8 rules",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Type.1: Avoid casts ... Type.7: Avoid naked union: Use variant instead. Type.8: Avoid varargs",
+   "note": "All eight rules match the summary list."
+  },
+  {
+   "id": "C41",
+   "section": "### 5. The Core Guidelines' answer: profiles",
+   "role": 5,
+   "claim": "Bounds safety property: no access outside the range allocated",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "a program does not use an object to access memory outside of the range that was allocated for it.",
+   "note": ""
+  },
+  {
+   "id": "C42",
+   "section": "### 5. The Core Guidelines' answer: profiles",
+   "role": 5,
+   "claim": "Bounds.1 to Bounds.4 rules",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Bounds.2: Only index into arrays using constant expressions",
+   "note": ""
+  },
+  {
+   "id": "C43",
+   "section": "### 5. The Core Guidelines' answer: profiles",
+   "role": 5,
+   "claim": "Lifetime safety: no access through a pointer that doesn't point to anything (uninitialized, nullptr, beyond array, deleted)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "For example, a pointer might be uninitialized, the nullptr, point beyond the range of an array, or to a deleted object.",
+   "note": ""
+  },
+  {
+   "id": "C44",
+   "section": "### 5. The Core Guidelines' answer: profiles",
+   "role": 5,
+   "claim": "Lifetime.1 don't dereference a possibly invalid pointer",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Lifetime.1: Don't dereference a possibly invalid pointer: detect or avoid.",
+   "note": ""
+  },
+  {
+   "id": "C45",
+   "section": "### 5. The Core Guidelines' answer: profiles",
+   "role": 5,
+   "claim": "Type safety can be complete only if bounds and lifetime hold; bounds complete only combined with the other two",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Note that this type-safety can be complete only if we also have Bounds safety and Lifetime safety.",
+   "note": ""
+  },
+  {
+   "id": "C46",
+   "section": "## Worked example",
+   "role": 4,
+   "claim": "cppreference lists memory access outside of array bounds among its UB examples",
+   "source": "[^cppref]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Some examples of undefined behavior are data races, memory accesses outside of array bounds",
+   "note": ""
+  },
+  {
+   "id": "C47",
+   "section": "## Worked example",
+   "role": 4,
+   "claim": "exists_in_table 'may be compiled as' a function that only returns 1; loop, comparison and return false gone",
+   "source": "[^cppref]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "// return true in one of the first 4 iterations or UB due to out-of-bounds access ... May be compiled as (demo) exists_in_table(int): mov eax, 1 ret",
+   "note": ""
+  },
+  {
+   "id": "C48",
+   "section": "## Worked example",
+   "role": 4,
+   "claim": "The compiled form cppreference shows returns 1 for every input",
+   "source": "[^cppref]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "exists_in_table(int): mov eax, 1 ret",
+   "note": ""
+  },
+  {
+   "id": "C49",
+   "section": "## Worked example",
+   "role": 4,
+   "claim": "exists_in_table(7) may answer true; nothing crashed, no diagnostic required, matching 'ignoring the situation completely with unpredictable results'",
+   "source": "[^std-defs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Permissible undefined behavior ranges from ignoring the situation completely with unpredictable results",
+   "note": ""
+  },
+  {
+   "id": "C50",
+   "section": "## Worked example",
+   "role": 4,
+   "claim": "Bounds.2 allows only constant-expression indexes, so table[i] with a loop variable is non-conforming",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Bounds.2: Only index into arrays using constant expressions",
+   "note": ""
+  },
+  {
+   "id": "C51",
+   "section": "## Worked example",
+   "role": 4,
+   "claim": "UBSan lists 'Array subscript out of bounds, where the bounds can be statically determined'",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Array subscript out of bounds, where the bounds can be statically determined",
+   "note": ""
+  },
+  {
+   "id": "C52",
+   "section": "## Worked example",
+   "role": 4,
+   "claim": "ASan lists out-of-bounds accesses to heap, stack and globals",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Out-of-bounds accesses to heap, stack and globals",
+   "note": ""
+  },
+  {
+   "id": "C53",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Implementation-defined is documented and exists only for a well-formed construct and correct data; UB has no requirements",
+   "source": "[^std-defs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "behavior, for a well-formed program construct and correct data, that depends on the implementation and that each implementation documents",
+   "note": ""
+  },
+  {
+   "id": "C54",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Shift example: x86 truncates to 5 bits, PowerPC to 6; shift by 32 not guaranteed zero on PowerPC",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "shifting by 32-bits on PowerPC could format your hard drive, it is *not* guaranteed to produce zero",
+   "note": ""
+  },
+  {
+   "id": "C55",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Only the defined prefix is guaranteed; data-race UB occurs on all participating threads",
+   "source": "[^std-abstract]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "shall produce the observable behavior of the defined prefix ... occurs on all participating threads.",
+   "note": "Row records a disagreement: always checked."
+  },
+  {
+   "id": "C56",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "cppreference's summary line: UB 'renders the entire program meaningless'",
+   "source": "[^cppref]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Renders the entire program meaningless if certain rules of the language are violated.",
+   "note": "Loser side of the conflict, correctly placed in role 6 with its rank."
+  },
+  {
+   "id": "C57",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "The draft (Rank 1) still requires the observable behaviour of the defined prefix",
+   "source": "[^std-abstract]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A conforming implementation executing a well-formed program shall produce the observable behavior of the defined prefix",
+   "note": "Winner side of the conflict."
+  },
+  {
+   "id": "C58",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "cppreference example: dereference then if (!p); may compile to return 0 with no test; 'Either UB above or this branch is never taken'",
+   "source": "[^cppref]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "return x; // Either UB above or this branch is never taken ... foo(int*): xor eax, eax ret",
+   "note": ""
+  },
+  {
+   "id": "C59",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "'Ignoring the situation completely' is a permitted outcome",
+   "source": "[^std-defs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Permissible undefined behavior ranges from ignoring the situation completely with unpredictable results",
+   "note": ""
+  },
+  {
+   "id": "C60",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Correct execution can include UB 'depending on the data being processed'",
+   "source": "[^std-compliance]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "\"Correct execution\" can include undefined behavior and erroneous behavior, depending on the data being processed",
+   "note": ""
+  },
+  {
+   "id": "C61",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Core Guidelines uninitialized built-in member example: might appear to work but relies on UB",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Beware that your compiler might default initialize local built-in variables, whereas an optimized build will not. Thus, code like the example above might appear to work",
+   "note": ""
+  },
+  {
+   "id": "C62",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Clang and GCC both 'nail down a few behaviors' the C standard leaves undefined",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "both Clang and GCC nail down a few behaviors that the C standard leaves undefined.",
+   "note": ""
+  },
+  {
+   "id": "C63",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "cppreference marks one output as 'observed on an older version of gcc'",
+   "source": "[^cppref]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The output shown was observed on an older version of gcc",
+   "note": ""
+  },
+  {
+   "id": "C64",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Unspecified behaviour need not even be documented",
+   "source": "[^std-defs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The implementation is not required to document which behavior occurs.",
+   "note": ""
+  },
+  {
+   "id": "C65",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "INT_MAX+1 'is not guaranteed to be INT_MIN'",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "One example is that \"INT_MAX+1\" is not guaranteed to be INT_MIN.",
+   "note": ""
+  },
+  {
+   "id": "C66",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "UBSan catches 'various kinds' of UB 'during program execution'",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "UBSan modifies the program at compile-time to catch various kinds of undefined behavior during program execution",
+   "note": ""
+  },
+  {
+   "id": "C67",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "ASan lists specific memory bug types incl. leaks as experimental",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use-after-scope ... Double-free, invalid free ... Memory leaks (experimental)",
+   "note": ""
+  },
+  {
+   "id": "C68",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "UBSan limits: array check where bounds statically determined; null, alignment, object-size, local-bounds, vptr checks don't apply to volatile pointers",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The null, alignment, object-size, local-bounds, and vptr checks do not apply to pointers to types with the volatile qualifier.",
+   "note": ""
+  },
+  {
+   "id": "C69",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "ASan exits on first error; container-overflow false positives and negatives; init-order not supported on macOS",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "AddressSanitizer exits on the first detected error. ... can cause both false positives and negatives. ... Note that this option is not supported on macOS.",
+   "note": ""
+  },
+  {
+   "id": "C70",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "unsigned-integer-overflow and nullability checks described as not UB, but often unintentional",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Unlike signed integer overflow, this is not undefined behavior, but it is often unintentional.",
+   "note": ""
+  },
+  {
+   "id": "C71",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Unsigned overflow is defined as wrapping, 'so you can always use them'",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "unsigned overflow is guaranteed to be defined as 2's complement (wrapping) overflow, so you can always use them.",
+   "note": ""
+  },
+  {
+   "id": "C72",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Dereferencing null in C is undefined; 'It is not defined to trap'",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "dereferencing a null pointer in C is undefined. It is not defined to trap",
+   "note": ""
+  },
+  {
+   "id": "C73",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Follows from the rules that forbid dereferencing wild pointers and NULL as a sentinel",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This falls out of the rules that forbid dereferencing wild pointers and the use of NULL as a sentinel.",
+   "note": ""
+  },
+  {
+   "id": "C74",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Extensions: may not alter well-formed programs; must diagnose ill-formed programs using them; then can compile and execute",
+   "source": "[^std-compliance]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Implementations are required to diagnose programs that use such extensions that are ill-formed ... Having done so, however, they can compile and execute such programs.",
+   "note": ""
+  },
+  {
+   "id": "C75",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "GCC compiles a narrowing list-initialization with only a warning unless --pedantic-errors",
+   "source": "[^cppref]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "unless language extensions are disabled via --pedantic-errors, GCC will compile the following example with only a warning",
+   "note": ""
+  },
+  {
+   "id": "C76",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "cppreference: IFNDR program executed has undefined behaviour; ODR or link-time errors example",
+   "source": "[^cppref]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "(e.g. violations of the ODR or other errors that are only detectable at link time). The behavior is undefined if such program is executed.",
+   "note": ""
+  },
+  {
+   "id": "C77",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Draft places no requirement on implementations for an IFNDR program",
+   "source": "[^std-compliance]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "this document places no requirement on implementations with respect to that program.",
+   "note": ""
+  },
+  {
+   "id": "C78",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Constant expression evaluation never exhibits behaviour explicitly specified as undefined in [intro] through [cpp]",
+   "source": "[^std-defs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Evaluation of a constant expression ([expr.const.core]) never exhibits behavior explicitly specified as undefined in Clause [intro] through Clause [cpp].",
+   "note": ""
+  },
+  {
+   "id": "C79",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Stated in the note to the definition of undefined behaviour",
+   "source": "[^std-defs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "3.66 [defns.undefined] undefined behavior ... [Note 1: ... Evaluation of a constant expression ... end note]",
+   "note": ""
+  },
+  {
+   "id": "C80",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "Saving one cycle in a critical loop can make some codec 10% faster",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "saving just one cycle out of a critical loop can make some codec run 10% faster or take 10% less power.",
+   "note": ""
+  },
+  {
+   "id": "C81",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "Any UB gives the implementation license to do unexpected things",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "any undefined behavior in C gives license to the implementation (the compiler and runtime) to produce code that ... does completely unexpected things",
+   "note": ""
+  },
+  {
+   "id": "C82",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "-fwrapv (signed overflow defined except INT_MIN / -1) or -fno-strict-aliasing: those classes stop being undefined for that build",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Both Clang and GCC accept the \"-fwrapv\" flag which forces the compiler to treat signed integer overflow as defined (other than divide of INT_MIN by -1).",
+   "note": "-fno-strict-aliasing: 'This class of undefined behavior can be disabled by passing the -fno-strict-aliasing flag'."
+  },
+  {
+   "id": "C83",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "Costs: many sign extensions inside loops on 64-bit targets; type-rule example becomes 10000 stores",
+   "source": "[^llvm-blog]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "a common symptom is a ton of sign extensions inside of loops on 64-bit targets",
+   "note": ""
+  },
+  {
+   "id": "C84",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "Conforming code is safe by construction for the targeted property",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Conforming code is considered to be safe by construction with regard to the safety properties targeted by that profile.",
+   "note": ""
+  },
+  {
+   "id": "C85",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "Lifetime profile, once completely enforced, lists avoiding UB and removing redundant 'paranoia' checks among impacts",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "improves performance by eliminating redundant \"paranoia\" checks ... avoids undefined behavior by enforcing a key C++ language rule",
+   "note": ""
+  },
+  {
+   "id": "C86",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "Restrictions such as no pointer arithmetic and no variable array index",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Bounds.1: Don't use pointer arithmetic. ... Bounds.2: Only index into arrays using constant expressions",
+   "note": ""
+  },
+  {
+   "id": "C87",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "Guidelines expect gradual adoption in large code bases",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the rules support gradual adoption: It is typically infeasible to completely convert a large code base all at once.",
+   "note": ""
+  },
+  {
+   "id": "C88",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "UB an executed path triggers is reported at run time, e.g. runtime error: signed integer overflow",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "test.cc:3:5: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+   "note": ""
+  },
+  {
+   "id": "C89",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "ASan typical slowdown 2x, more real memory, up to 3x more stack",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Typical slowdown introduced by AddressSanitizer is 2x. ... AddressSanitizer uses more stack memory. We have seen up to 3x increase.",
+   "note": ""
+  },
+  {
+   "id": "C90",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "ASan runtime not meant for production executables; UBSan runtime meant for testing; consider minimal runtime or trap mode for security-sensitive apps",
+   "source": "[^asan] [^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "its runtime is not meant to be linked against production executables (ASan); For security-sensitive applications consider using Minimal Runtime or trap mode for all checks (UBSan)",
+   "note": ""
+  },
+  {
+   "id": "C91",
+   "section": "## Takeaways",
+   "role": 5,
+   "claim": "Name the category: implementation-defined (documented), unspecified (not required to document; range usually delineated), undefined (no requirements), ill-formed (diagnostic required), IFNDR",
+   "source": "[^std-defs] [^std-compliance]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The implementation is not required to document which behavior occurs. ... a conforming implementation shall issue at least one diagnostic message.",
+   "note": ""
+  },
+  {
+   "id": "C92",
+   "section": "## Takeaways",
+   "role": 5,
+   "claim": "Never accept tests pass / works on my compiler / sanitizers clean as proof of no UB; each covers only the runs, compiler and checks used",
+   "source": "[^std-defs] [^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "ignoring the situation completely with unpredictable results (std-defs); catch various kinds of undefined behavior during program execution (ubsan)",
+   "note": "Advice resting on the permissible-range note and UBSan's run-time scope; both premises are in the pages."
+  },
+  {
+   "id": "C93",
+   "section": "## Takeaways",
+   "role": 5,
+   "claim": "Treat 'optimizer removed my check' as a sign the run may contain UB before or after the check: only the defined prefix is guaranteed",
+   "source": "[^std-abstract]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The defined prefix of an execution comprises the operations O for which for every undefined operation U there is an observable checkpoint C",
+   "note": ""
+  },
+  {
+   "id": "C94",
+   "section": "## Takeaways",
+   "role": 5,
+   "claim": "Type, bounds and lifetime profiles ban the constructs the guidelines name as primary or major sources; bounds wording 'the primary sources of bounds violations: pointer arithmetic and array indexing'",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It does so by focusing on removing the primary sources of bounds violations: pointer arithmetic and array indexing.",
+   "note": "Type: 'primary sources of type violations, including unsafe uses of casts and unions'; lifetime: 'a major source of errors'."
+  },
+  {
+   "id": "C95",
+   "section": "## Takeaways",
+   "role": 5,
+   "claim": "Avoid dependence on UB and be aware of implementation-defined constructs (P.2 note)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Avoid dependence on undefined behavior (e.g., undefined order of evaluation) and be aware of constructs with implementation defined meaning",
+   "note": ""
+  }
+ ],
+ "conflicts": [
+  {
+   "topic": "Whether a run with UB keeps any required behaviour: cppreference says UB 'renders the entire program meaningless' and 'the compiled program is not required to do anything meaningful'; the draft requires the observable behaviour of the defined prefix",
+   "winner": "[^std-abstract] rank 1",
+   "loser": "[^cppref] rank 5",
+   "where_loser_is": "## Edge cases",
+   "ok": true
+  },
+  {
+   "topic": "Same conflict: the loser's wording ('still have no defined meaning', 'the compiled program is not required to do anything meaningful') governs a role 1 bullet whose ✅ cites only cppreference",
+   "winner": "[^std-abstract] rank 1",
+   "loser": "[^cppref] rank 5",
+   "where_loser_is": "## Problem",
+   "ok": false
+  },
+  {
+   "topic": "Same conflict in the uncited analogy: 'no promise covers this run' contradicts the defined-prefix guarantee",
+   "winner": "[^std-abstract] rank 1",
+   "loser": "uncited analogy (echoes [^cppref] rank 5)",
+   "where_loser_is": "## Mental model",
+   "ok": false
+  }
+ ],
+ "criteria_checks": [],
+ "violations": [
+  {
+   "severity": "CRITICAL_FAIL",
+   "section": "## Problem",
+   "rule": "KB-17",
+   "evidence": "Problem bullet 1 (C1) states as fact, citing only [^cppref] (Rank 5), that code with UB has 'no defined meaning' and 'the compiled program is not required to do anything meaningful'. The Rank 1 draft [^std-abstract] says a conforming implementation 'shall produce the observable behavior of the defined prefix' and may add arbitrary behaviour only 'afterwards'. The doc's own Edge cases row 2 rules this conflict for the draft, yet role 1 still carries the loser's wording."
+  },
+  {
+   "severity": "WARN",
+   "section": "## Mental model",
+   "rule": "KB-17",
+   "evidence": "Analogy (no ✅): 'That is UB: not \"the result is some odd value\", but \"no promise covers this run\".' The draft still promises the defined prefix of the run [^std-abstract]; the Summary states this correctly."
+  }
+ ],
+ "patch_instructions": [
+  {
+   "section": "## Problem",
+   "action": "Replace bullet 1 with: '- C++ code can compile without a diagnostic and still misbehave: implementations are not required to diagnose undefined behaviour ✅[^cppref], and once an execution contains an undefined operation the draft guarantees only the observable behaviour of its defined prefix and allows \"arbitrary additional observable behavior afterwards\" ✅[^std-abstract].' Optionally add cppreference's 'the compiled program is not required to do anything meaningful' to the Edge cases row '\"It only matters on the path that runs wrongly\"' beside 'renders the entire program meaningless', as Rank 5 wording the draft narrows."
+  },
+  {
+   "section": "## Mental model",
+   "action": "Replace 'but \"no promise covers this run\".' with 'but \"no promise covers this run past the last observable checkpoint before the undefined operation\": only the defined prefix before that point is still owed (How it works §3) ✅[^std-abstract].'"
+  }
+ ]
+}

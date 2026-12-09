@@ -1,0 +1,1291 @@
+{
+ "verdict": "PASS",
+ "overall_score": 4.5,
+ "judge": {
+  "model": "claude-opus-5-5",
+  "prompt_sha": "af565c2",
+  "scope": "all"
+ },
+ "section_map": [
+  {
+   "heading": "## Summary",
+   "role": 5,
+   "note": "summarizes the Catalog (role 5) and Lookup notes (role 6); strictest is role 5"
+  },
+  {
+   "heading": "## Scope",
+   "role": 1
+  },
+  {
+   "heading": "## Catalog (and its ### subsections: C++ standard version and extensions; Naming; Line length and indentation; Header files; Exceptions and RTTI; auto and lambdas; Macros; Namespaces and using directives; Comments; Tool names the saved pages give for these guides)",
+   "role": 5
+  },
+  {
+   "heading": "## Lookup notes",
+   "role": 6
+  },
+  {
+   "heading": "## Takeaways",
+   "role": 6
+  },
+  {
+   "heading": "## Verification status",
+   "role": "envelope"
+  },
+  {
+   "heading": "## References",
+   "role": "envelope"
+  },
+  {
+   "heading": "## Related",
+   "role": "envelope"
+  }
+ ],
+ "sources": [
+  {
+   "ref": "[^cg]",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: isocpp.github.io/cppcoreguidelines/"
+  },
+  {
+   "ref": "[^google]",
+   "url": "https://google.github.io/styleguide/cppguide.html",
+   "cache": "cache/d9aa0560315f.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: google.github.io/styleguide/cppguide"
+  },
+  {
+   "ref": "[^llvm]",
+   "url": "https://llvm.org/docs/CodingStandards.html",
+   "cache": "cache/d38d82ee5721.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: llvm.org/docs/"
+  },
+  {
+   "ref": "[^chromium]",
+   "url": "https://chromium.googlesource.com/chromium/src/+/main/styleguide/c++/c++.md",
+   "cache": "cache/f664903e09b5.txt",
+   "tier": "B",
+   "rank": 1,
+   "rank_scope": "the Chromium project's own C++ style",
+   "rank_basis": "step 2 rule 2 (project's own home): the page is styleguide/c++/c++.md in the chromium/src repository, titled 'Chromium C++ style guide'; every claim citing it is about Chromium style"
+  },
+  {
+   "ref": "[^tidy]",
+   "url": "https://clang.llvm.org/extra/clang-tidy/",
+   "cache": "cache/1cfcb129aa5d.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/"
+  },
+  {
+   "ref": "[^tidy-list]",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+   "cache": "cache/a7146e59534c.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/"
+  },
+  {
+   "ref": "[^cf-opts]",
+   "url": "https://clang.llvm.org/docs/ClangFormatStyleOptions.html",
+   "cache": "cache/7867cb52c1a5.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/docs/"
+  },
+  {
+   "ref": "(no footnote)",
+   "url": "research/cpp/sources-2026-12-09/cache/",
+   "cache": null,
+   "tier": "B",
+   "rank": "local",
+   "rank_basis": "local path; cited by no claim"
+  }
+ ],
+ "deterministic_checks": {
+  "checked_by": "judge",
+  "sections_present": true,
+  "zero_orphan_citations": true,
+  "rank_quarantine_intact": true,
+  "core_claims_cited": true
+ },
+ "rubric_scores": {
+  "citation_integrity": 5,
+  "rank_compliance": 5,
+  "factual_grounding": 4,
+  "diataxis_rigor": 4
+ },
+ "coverage": {
+  "sampled": false,
+  "claims_roles_1_5": 83,
+  "checked_roles_1_5": 83,
+  "claims_role_6": 17,
+  "checked_role_6": 17,
+  "no_cache": 0,
+  "not_checkable": 0
+ },
+ "claim_checks": [
+  {
+   "id": "C1",
+   "section": "## Summary",
+   "role": 5,
+   "claim": "the Core Guidelines say to throw",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "E.2: Throw an exception to signal that a function can't perform its assigned task",
+   "note": ""
+  },
+  {
+   "id": "C2",
+   "section": "## Summary",
+   "role": 5,
+   "claim": "Google ... do not use exceptions",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "We do not use C++ exceptions.",
+   "note": ""
+  },
+  {
+   "id": "C3",
+   "section": "## Summary",
+   "role": 5,
+   "claim": "LLVM do[es] not use exceptions",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "In an effort to reduce code and executable size, LLVM does not use exceptions or RTTI",
+   "note": ""
+  },
+  {
+   "id": "C4",
+   "section": "## Scope",
+   "role": 1,
+   "claim": "the C++ Core Guidelines (a living document that describes itself as written for C++20 and C++17)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This is a set of core guidelines for modern C++ (currently C++20 and C++17) ... This is a living document under continuous improvement.",
+   "note": ""
+  },
+  {
+   "id": "C5",
+   "section": "## Catalog > C++ standard version and extensions",
+   "role": 5,
+   "claim": "CG version targeted: \"modern C++ (currently C++20 and C++17)\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This is a set of core guidelines for modern C++ (currently C++20 and C++17)",
+   "note": ""
+  },
+  {
+   "id": "C6",
+   "section": "## Catalog > C++ standard version and extensions",
+   "role": 5,
+   "claim": "Google: code \"should target C++20, i.e., should not use C++23 features\"; version \"will advance (aggressively) over time\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Currently, code should target C++20, i.e., should not use C++23 features. The C++ version targeted by this guide will advance (aggressively) over time.",
+   "note": ""
+  },
+  {
+   "id": "C7",
+   "section": "## Catalog > C++ standard version and extensions",
+   "role": 5,
+   "claim": "LLVM: unless otherwise documented, subprojects are written in standard C++17, limited to features available in the major toolchains supported as host compilers",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Unless otherwise documented, LLVM subprojects are written using standard C++17 ... restrict ourselves to features which are available in the major toolchains supported as host compilers",
+   "note": ""
+  },
+  {
+   "id": "C8",
+   "section": "## Catalog > C++ standard version and extensions",
+   "role": 5,
+   "claim": "P.2 \"Write in ISO Standard C++\"; where extensions are necessary, localize their use; extensions often lack rigorously defined semantics, which hurts portability",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "localize the use of necessary extensions ... Extensions often do not have rigorously defined semantics ... expected portability will be impacted.",
+   "note": ""
+  },
+  {
+   "id": "C9",
+   "section": "## Catalog > C++ standard version and extensions",
+   "role": 5,
+   "claim": "Google: \"Do not use non-standard extensions.\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Do not use non-standard extensions.",
+   "note": ""
+  },
+  {
+   "id": "C10",
+   "section": "## Catalog > C++ standard version and extensions",
+   "role": 5,
+   "claim": "LLVM: code avoids \"unnecessary vendor-specific extensions\"",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "written using standard C++17 code and avoid unnecessary vendor-specific extensions.",
+   "note": ""
+  },
+  {
+   "id": "C11",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "NL.8 \"Use a consistent naming style\"; NL.10 \"Prefer underscore_style names\", a default \"to use only if you have a choice\"; reason: original C/C++ style used by the standard library",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This rule is a default to use only if you have a choice. ... the original C and C++ style and used in the C++ Standard Library.",
+   "note": ""
+  },
+  {
+   "id": "C12",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "Google naming rules called \"pretty arbitrary\"; consistency over preference; \"the rules are the rules\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Style rules about naming are pretty arbitrary, but we feel that consistency is more important than individual preferences ... the rules are the rules.",
+   "note": ""
+  },
+  {
+   "id": "C13",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "LLVM: \"In general, names should be in camel case\"; inconsistent capitalization makes clients memorize or look up spelling",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "In general, names should be in camel case ... inconsistency requires clients to either memorize the APIs or to look it up",
+   "note": ""
+  },
+  {
+   "id": "C14",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "CG types: NL.10's example, ISO style \"but with upper case used for your own types and concepts\" (My_map)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Stroustrup: ISO Standard, but with upper case used for your own types and concepts: ... My_map",
+   "note": ""
+  },
+  {
+   "id": "C15",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "Google types: capital letter, capital for each new word, no underscores (MyExcitingClass)",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Type names start with a capital letter and have a capital letter for each new word, with no underscores: MyExcitingClass",
+   "note": ""
+  },
+  {
+   "id": "C16",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "LLVM types \"should be nouns and start with an upper-case letter\" (TextFileReader)",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "should be nouns and start with an upper-case letter (e.g. TextFileReader).",
+   "note": ""
+  },
+  {
+   "id": "C17",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "Google functions: \"Ordinarily, functions follow PascalCase\"; accessors/mutators \"may be named like variables\" in snake_case",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Ordinarily, functions follow PascalCase ... Accessors and mutators (get and set functions) may be named like variables, in snake_case.",
+   "note": ""
+  },
+  {
+   "id": "C18",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "LLVM functions \"should be verb phrases\", camel case starting lowercase (openFile())",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Function names should be verb phrases ... camel case, and start with a lowercase letter (e.g. openFile() or isFoo()).",
+   "note": ""
+  },
+  {
+   "id": "C19",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "Google variables snake_case; class (not struct) data members get trailing underscore",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "snake_case ... Data members of classes (but not structs) additionally have trailing underscores.",
+   "note": ""
+  },
+  {
+   "id": "C20",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "LLVM variables \"should be nouns\", camel case starting upper-case (Leader, Boats)",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Variable names should be nouns ... camel case, and start with an upper-case letter (e.g. Leader or Boats).",
+   "note": ""
+  },
+  {
+   "id": "C21",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "CG constants: NL.9 \"Use ALL_CAPS for macro names only\", so a constant is not in capitals; reason: avoid confusing macros with names obeying scope and type rules",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To avoid confusing macros with names that obey scope and type rules. ... const int SIZE{1000}; // Bad, use 'size' instead",
+   "note": ""
+  },
+  {
+   "id": "C22",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "Google constants: Variables declared constexpr or const whose value is fixed for the duration of the program: a leading \"k\" followed by mixed case (kDaysInAWeek)",
+   "source": "[^google]",
+   "verdict": "overstates",
+   "severity": "WARN",
+   "page_says": "All such variables with static storage duration should be named this way ... This convention is optional for variables of other storage classes, e.g., automatic variables",
+   "note": "Dropped condition: the page narrows the first sentence further down. The k-prefix is required for such variables with static storage duration and optional for automatic and other storage classes; the cell states it for all fixed-value const variables."
+  },
+  {
+   "id": "C23",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "CG enumerators: Enum.5 \"Don't use ALL_CAPS for enumerators\"; reason: avoid clashes with macros",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Enum.5: Don't use ALL_CAPS for enumerators ... Avoid clashes with macros.",
+   "note": ""
+  },
+  {
+   "id": "C24",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "Google enumerators \"should be named like constants, not like macros\"; macro style until January 2009 caused collisions",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Until January 2009, the style was to name enum values like macros. This caused problems with name collisions between enum values and macros.",
+   "note": ""
+  },
+  {
+   "id": "C25",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "LLVM enumerators: Start with an upper-case letter; unless the enumerators sit in their own small namespace or inside a class, they \"should have a prefix corresponding to the enum declaration name\" (VK_Argument)",
+   "source": "[^llvm]",
+   "verdict": "overstates",
+   "severity": "WARN",
+   "page_says": "Enumerators (e.g. enum { Foo, Bar }) and public member variables should start with an upper-case letter, just like types. ... convenience constants are exempt from the requirement for a prefix",
+   "note": "The page's SHOULD is written as a bare imperative (\"Start with\"), against the doc's own rule of keeping each guide's verb; the cell also drops the exemption of convenience-constant enumerators from the prefix requirement."
+  },
+  {
+   "id": "C26",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "CG macros: ES.32 \"Use ALL_CAPS for all macro names\"; ES.33 \"If you must use macros, give them unique names\"; reason: macros do not obey scope rules",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "ES.33: If you must use macros, give them unique names ... Macros do not obey scope rules.",
+   "note": ""
+  },
+  {
+   "id": "C27",
+   "section": "## Catalog > Naming",
+   "role": 5,
+   "claim": "Google macros, if absolutely needed: \"named with all capitals and underscores, and with a project-specific prefix\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "if they are absolutely needed, then they should be named with all capitals and underscores, and with a project-specific prefix.",
+   "note": ""
+  },
+  {
+   "id": "C28",
+   "section": "## Catalog > Line length and indentation",
+   "role": 5,
+   "claim": "Google: each line \"should be at most 80 characters long\"; rule controversial but consistency important",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Each line of text in your code should be at most 80 characters long. We recognize that this rule is controversial",
+   "note": ""
+  },
+  {
+   "id": "C29",
+   "section": "## Catalog > Line length and indentation",
+   "role": 5,
+   "claim": "LLVM: \"Write your code to fit within 80 columns.\" side-by-side files on a modest display; 80 is a standard",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Write your code to fit within 80 columns. ... multiple files side-by-side in windows on a modest display",
+   "note": ""
+  },
+  {
+   "id": "C30",
+   "section": "## Catalog > Line length and indentation",
+   "role": 5,
+   "claim": "CG NL.4 \"Maintain a consistent indentation style\"; readability, \"silly mistakes\"; Enforcement \"Use a tool.\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Readability. Avoidance of \"silly mistakes.\" ... Enforcement Use a tool.",
+   "note": ""
+  },
+  {
+   "id": "C31",
+   "section": "## Catalog > Line length and indentation",
+   "role": 5,
+   "claim": "Google: \"Use only spaces, and indent 2 spaces at a time.\" Do not use tabs",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use only spaces, and indent 2 spaces at a time. We use spaces for indentation. Do not use tabs in your code.",
+   "note": ""
+  },
+  {
+   "id": "C32",
+   "section": "## Catalog > Line length and indentation",
+   "role": 5,
+   "claim": "LLVM: \"In all cases, prefer spaces to tabs\"; editors expand tabs differently; different indentation levels fine",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "In all cases, prefer spaces to tabs in source files. People have different preferred indentation levels ... this is fine.",
+   "note": ""
+  },
+  {
+   "id": "C33",
+   "section": "## Catalog > Header files",
+   "role": 5,
+   "claim": "SF.8 \"Use #include guards for all header files\"; add a differentiator (LIBRARY_FOOBAR_H)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "do not just name the guard after the filename. Be sure to also include a key and good differentiator",
+   "note": ""
+  },
+  {
+   "id": "C34",
+   "section": "## Catalog > Header files",
+   "role": 5,
+   "claim": "Google: \"All header files should have #define guards\", <PROJECT>_<PATH>_<FILE>_H_; full path guarantees uniqueness",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To guarantee uniqueness, they should be based on the full path in a project's source tree.",
+   "note": ""
+  },
+  {
+   "id": "C35",
+   "section": "## Catalog > Header files",
+   "role": 5,
+   "claim": "LLVM guard \"should be the all-caps path that a user of this header would #include\" (LLVM_ANALYSIS_UTILS_LOCAL_H)",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The header file's guard should be the all-caps path that a user of this header would #include, using '_' instead of path separator",
+   "note": ""
+  },
+  {
+   "id": "C36",
+   "section": "## Catalog > Header files",
+   "role": 5,
+   "claim": "CG #pragma once: vendor extension that \"is not standard and it is not portable\"; write ISO C++ (P.2)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It is not standard and it is not portable. ... Our recommendation is to write in ISO C++: See rule P.2.",
+   "note": ""
+  },
+  {
+   "id": "C37",
+   "section": "## Catalog > Header files",
+   "role": 5,
+   "claim": "Google: \"Do not use #pragma once; instead use the standard Google include guards.\" (Windows Code section)",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Do not use #pragma once; instead use the standard Google include guards.",
+   "note": ""
+  },
+  {
+   "id": "C38",
+   "section": "## Catalog > Header files",
+   "role": 5,
+   "claim": "CG: no ordering rule; SF.12 prefers quoted form for relative files, angle brackets elsewhere",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "SF.12: Prefer the quoted form of #include for files relative to the including file and the angle bracket form everywhere else",
+   "note": ""
+  },
+  {
+   "id": "C39",
+   "section": "## Catalog > Header files",
+   "role": 5,
+   "claim": "Google include order (related, C system, C++ std, other libraries, project); related header first makes breaks show for the right people",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Include headers in the following order: Related header, C system headers, C++ standard library headers, other libraries' headers, your project's headers.",
+   "note": ""
+  },
+  {
+   "id": "C40",
+   "section": "## Catalog > Header files",
+   "role": 5,
+   "claim": "LLVM \"We prefer\" order: main module, local/private, LLVM project, system; sorted lexicographically; main header first avoids hidden dependencies",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "We prefer these #includes to be listed in this order: Main Module Header ... sorted lexicographically by the full path.",
+   "note": ""
+  },
+  {
+   "id": "C41",
+   "section": "## Catalog > Header files",
+   "role": 5,
+   "claim": "Google: \"Avoid using forward declarations where possible\"; \"Do not use forward declarations of entities that your project does not own\"; can hide dependency, can silently change meaning",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Forward declarations can hide a dependency ... Replacing an #include with a forward declaration can silently change the meaning of code",
+   "note": ""
+  },
+  {
+   "id": "C42",
+   "section": "## Catalog > Header files",
+   "role": 5,
+   "claim": "LLVM \"#include as Little as Possible\": not \"unless you have to, especially in header files\"; pointer/reference needs no header; hurts compile time",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "#include hurts compile time performance. Don't do it unless you have to, especially in header files.",
+   "note": ""
+  },
+  {
+   "id": "C43",
+   "section": "## Catalog > Exceptions and RTTI",
+   "role": 5,
+   "claim": "E.2 \"Throw an exception ...\"; reason \"To make error handling systematic, robust, and non-repetitive.\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To make error handling systematic, robust, and non-repetitive.",
+   "note": ""
+  },
+  {
+   "id": "C44",
+   "section": "## Catalog > Exceptions and RTTI",
+   "role": 5,
+   "claim": "Google \"We do not use C++ exceptions.\"; existing code not exception-tolerant; grounds practical, not \"philosophical or moral\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Given that Google's existing code is not exception-tolerant ... not predicated on philosophical or moral grounds, but practical ones.",
+   "note": ""
+  },
+  {
+   "id": "C45",
+   "section": "## Catalog > Exceptions and RTTI",
+   "role": 5,
+   "claim": "LLVM \"does not use exceptions or RTTI\"; \"In an effort to reduce code and executable size\"",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "In an effort to reduce code and executable size, LLVM does not use exceptions or RTTI",
+   "note": ""
+  },
+  {
+   "id": "C46",
+   "section": "## Catalog > Exceptions and RTTI",
+   "role": 5,
+   "claim": "E.25 simulate RAII; E.26 \"consider failing fast\"; E.27 \"use error codes systematically\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "E.26: If you can't throw exceptions, consider failing fast ... E.27: If you can't throw exceptions, use error codes systematically",
+   "note": ""
+  },
+  {
+   "id": "C47",
+   "section": "## Catalog > Exceptions and RTTI",
+   "role": 5,
+   "claim": "Google alternatives: error codes and assertions, not believed to \"introduce a significant burden\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "We don't believe that the available alternatives to exceptions, such as error codes and assertions, introduce a significant burden.",
+   "note": ""
+  },
+  {
+   "id": "C48",
+   "section": "## Catalog > Exceptions and RTTI",
+   "role": 5,
+   "claim": "C.146 \"Use dynamic_cast where class hierarchy navigation is unavoidable\"; checked at run time",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "C.146: Use dynamic_cast where class hierarchy navigation is unavoidable ... dynamic_cast is checked at run time.",
+   "note": ""
+  },
+  {
+   "id": "C49",
+   "section": "## Catalog > Exceptions and RTTI",
+   "role": 5,
+   "claim": "Google \"Avoid using run-time type information (RTTI).\" freely in unit tests; flawed hierarchy; prone to abuse",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "RTTI has legitimate uses but is prone to abuse ... You may use it freely in unit tests, but avoid it when possible in other code.",
+   "note": ""
+  },
+  {
+   "id": "C50",
+   "section": "## Catalog > Exceptions and RTTI",
+   "role": 5,
+   "claim": "LLVM: no language RTTI; \"a hand-rolled form of RTTI\" with isa<>, cast<>, dyn_cast<>, opt-in per class",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "a hand-rolled form of RTTI that use templates like isa<>, cast<>, and dyn_cast<>. This form of RTTI is opt-in and can be added to any class.",
+   "note": ""
+  },
+  {
+   "id": "C51",
+   "section": "## Catalog > auto and lambdas",
+   "role": 5,
+   "claim": "ES.11 \"Use auto to avoid redundant repetition of type names\"; \"Simple repetition is tedious and error-prone.\"; exception for initializer lists and conversions",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Avoid auto for initializer lists and in cases where you know exactly which type you want and where an initializer might require conversion.",
+   "note": ""
+  },
+  {
+   "id": "C52",
+   "section": "## Catalog > auto and lambdas",
+   "role": 5,
+   "claim": "Google \"Use type deduction only if it makes the code clearer ... or safer\"; not merely to avoid writing a type; readers not on your team",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "your readers are not necessarily on your team, or familiar with your project, so types ... will very often provide useful information to others.",
+   "note": ""
+  },
+  {
+   "id": "C53",
+   "section": "## Catalog > auto and lambdas",
+   "role": 5,
+   "claim": "LLVM \"Use auto if and only if it makes the code more readable or easier to maintain.\"; not \"almost always\"; use with cast<Foo>(...)",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use auto if and only if it makes the code more readable or easier to maintain. Don't \"almost always\" use auto, but do use auto with initializers like cast<Foo>(...)",
+   "note": ""
+  },
+  {
+   "id": "C54",
+   "section": "## Catalog > auto and lambdas",
+   "role": 5,
+   "claim": "ES.11 example: auto makes a copy, auto& avoids it",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "auto z1 = v[3]; // makes copy of DataRecord auto& z2 = v[3]; // avoids copy",
+   "note": ""
+  },
+  {
+   "id": "C55",
+   "section": "## Catalog > auto and lambdas",
+   "role": 5,
+   "claim": "LLVM \"Use auto & for values and auto * for pointers unless you need to make a copy.\"; default auto is a copy, costly in range-based for",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "its default behavior is a copy. Particularly in range-based for loops, careless copies are expensive.",
+   "note": ""
+  },
+  {
+   "id": "C56",
+   "section": "## Catalog > auto and lambdas",
+   "role": 5,
+   "claim": "F.50 \"Use a lambda when a function won't do ...\"; if either works, prefer a function",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If either will work, prefer writing a function; use the simplest tool necessary.",
+   "note": ""
+  },
+  {
+   "id": "C57",
+   "section": "## Catalog > auto and lambdas",
+   "role": 5,
+   "claim": "Google \"Use lambda expressions where appropriate.\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use lambda expressions where appropriate.",
+   "note": ""
+  },
+  {
+   "id": "C58",
+   "section": "## Catalog > auto and lambdas",
+   "role": 5,
+   "claim": "LLVM: format a multi-line lambda \"like a block of code\"; generic lambdas where you would have used a template",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "When formatting a multi-line lambda, format it like a block of code. ... Use these where you would have used a template.",
+   "note": ""
+  },
+  {
+   "id": "C59",
+   "section": "## Catalog > auto and lambdas",
+   "role": 5,
+   "claim": "F.52 prefer by-reference for local lambdas (efficiency, correctness); F.53 avoid by-reference for non-local (references to locals must not outlive scope)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "For efficiency and correctness, you nearly always want to capture by reference ... Pointers and references to locals shouldn't outlive their scope.",
+   "note": ""
+  },
+  {
+   "id": "C60",
+   "section": "## Catalog > auto and lambdas",
+   "role": 5,
+   "claim": "Google \"Prefer explicit captures when the lambda will escape the current scope.\" [&] only when lifetime obviously shorter",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use default capture by reference ([&]) only when the lifetime of the lambda is obviously shorter than any potential captures.",
+   "note": ""
+  },
+  {
+   "id": "C61",
+   "section": "## Catalog > auto and lambdas",
+   "role": 5,
+   "claim": "F.54: capturing this or members, \"don't use [=] default capture\"; looks like by-value but captures members by reference",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Writing [=] in a member function appears to capture by value, but actually captures data members by reference",
+   "note": ""
+  },
+  {
+   "id": "C62",
+   "section": "## Catalog > auto and lambdas",
+   "role": 5,
+   "claim": "Google: [=] only to bind a few variables for a short lambda, set obvious, this not captured implicitly",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use default capture by value ([=]) only as a means of binding a few variables for a short lambda ... does not result in capturing this implicitly.",
+   "note": ""
+  },
+  {
+   "id": "C63",
+   "section": "## Catalog > Macros",
+   "role": 5,
+   "claim": "ES.30/ES.31; macros a major source of bugs, do not obey scope and type rules",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Macros are a major source of bugs. Macros don't obey the usual scope and type rules.",
+   "note": ""
+  },
+  {
+   "id": "C64",
+   "section": "## Catalog > Macros",
+   "role": 5,
+   "claim": "Google \"Avoid defining macros, especially in headers; prefer inline functions, enums, and const variables.\" no macros for C++ API; code seen differs; global scope",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Macros mean that the code you see is not the same as the code the compiler sees. ... macros have global scope.",
+   "note": ""
+  },
+  {
+   "id": "C65",
+   "section": "## Catalog > Namespaces and using directives",
+   "role": 5,
+   "claim": "SF.6 directive \"for transition, for foundation libraries (such as std), or within a local scope (only)\"; name clashes, sparingly; .cpp is local scope",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "using namespace can lead to name clashes, so it should be used sparingly. ... A .cpp file is a form of local scope.",
+   "note": ""
+  },
+  {
+   "id": "C66",
+   "section": "## Catalog > Namespaces and using directives",
+   "role": 5,
+   "claim": "Google \"Do not use using-directives (e.g., using namespace foo).\" example forbidden, pollutes namespace",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Do not use using-directives (e.g., using namespace foo). ... // Forbidden -- This pollutes the namespace.",
+   "note": ""
+  },
+  {
+   "id": "C67",
+   "section": "## Catalog > Namespaces and using directives",
+   "role": 5,
+   "claim": "LLVM \"we never use 'using namespace std;' in LLVM\"; clearer and more portable; .cpp may use own namespace and parents \"but should not use any others\"",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "As such, we never use 'using namespace std;' in LLVM. ... may use that namespace (and its parents'), but should not use any others.",
+   "note": ""
+  },
+  {
+   "id": "C68",
+   "section": "## Catalog > Namespaces and using directives",
+   "role": 5,
+   "claim": "SF.7 \"Don't write using namespace at global scope in a header file\"; removes includer's disambiguation; order-dependent headers",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "takes away an #includer's ability to effectively disambiguate ... makes #included headers order-dependent",
+   "note": ""
+  },
+  {
+   "id": "C69",
+   "section": "## Catalog > Namespaces and using directives",
+   "role": 5,
+   "claim": "LLVM: using namespace in a header \"pollutes the namespace of any source file\" that includes it",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "In header files, adding a 'using namespace XXX' directive pollutes the namespace of any source file that #includes the header",
+   "note": ""
+  },
+  {
+   "id": "C70",
+   "section": "## Catalog > Namespaces and using directives",
+   "role": 5,
+   "claim": "SF.21 none in a header; SF.22 \"Use an unnamed (anonymous) namespace for all internal/non-exported entities\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "SF.21: Don't use an unnamed (anonymous) namespace in a header ... SF.22: Use an unnamed (anonymous) namespace for all internal/non-exported entities",
+   "note": ""
+  },
+  {
+   "id": "C71",
+   "section": "## Catalog > Namespaces and using directives",
+   "role": 5,
+   "claim": "Google internal linkage \"encouraged\" in .cc; \"Do not use internal linkage in .h files.\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use of internal linkage in .cc files is encouraged for all code that does not need to be referenced elsewhere. Do not use internal linkage in .h files.",
+   "note": ""
+  },
+  {
+   "id": "C72",
+   "section": "## Catalog > Namespaces and using directives",
+   "role": 5,
+   "claim": "LLVM \"make anonymous namespaces as small as possible, and only use them for class declarations\"; indentation, locality",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "make anonymous namespaces as small as possible, and only use them for class declarations.",
+   "note": ""
+  },
+  {
+   "id": "C73",
+   "section": "## Catalog > Comments",
+   "role": 5,
+   "claim": "NL.1 \"Don't say in comments what can be clearly stated in code\"; compilers do not read comments; NL.2 \"State intent in comments\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Compilers do not read comments. Comments are less precise than code. Comments are not updated as consistently as code.",
+   "note": ""
+  },
+  {
+   "id": "C74",
+   "section": "## Catalog > Comments",
+   "role": 5,
+   "claim": "Google comments \"absolutely vital\", \"the best code is self-documenting\"; almost every function declaration should have a comment before it",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Almost every function declaration should have comments immediately preceding it that describe what the function does and how to use it.",
+   "note": ""
+  },
+  {
+   "id": "C75",
+   "section": "## Catalog > Comments",
+   "role": 5,
+   "claim": "LLVM: Write comments \"as English prose\", with proper capitalization and punctuation; describe what the code is trying to do and why, not how at a micro level",
+   "source": "[^llvm]",
+   "verdict": "overstates",
+   "severity": "WARN",
+   "page_says": "write them as English prose, using proper capitalization, punctuation, etc. Aim to describe what the code is trying to do and why, not how it does it at a micro level.",
+   "note": "Dropped qualifier: the page says \"Aim to describe\"; the cell turns the aim into a plain directive (\"describe\")."
+  },
+  {
+   "id": "C76",
+   "section": "## Catalog > Comments",
+   "role": 5,
+   "claim": "Google \"Use either the // or /* */ syntax, as long as you are consistent.\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use either the // or /* */ syntax, as long as you are consistent.",
+   "note": ""
+  },
+  {
+   "id": "C77",
+   "section": "## Catalog > Comments",
+   "role": 5,
+   "claim": "LLVM \"In general, prefer C++-style comments\" (// normal, /// doxygen)",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "In general, prefer C++-style comments (// for normal comments, /// for doxygen documentation comments).",
+   "note": ""
+  },
+  {
+   "id": "C78",
+   "section": "## Catalog > Comments",
+   "role": 5,
+   "claim": "Google \"Start each file with license boilerplate.\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Start each file with license boilerplate.",
+   "note": ""
+  },
+  {
+   "id": "C79",
+   "section": "## Catalog > Comments",
+   "role": 5,
+   "claim": "LLVM \"Every source file should have a header on it that describes the basic purpose of the file.\"",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Every source file should have a header on it that describes the basic purpose of the file.",
+   "note": ""
+  },
+  {
+   "id": "C80",
+   "section": "## Catalog > Tool names",
+   "role": 5,
+   "claim": "clang-tidy groups cppcoreguidelines-, google-, llvm- and their descriptions",
+   "source": "[^tidy]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines- | Checks related to C++ Core Guidelines. ... google- | Checks related to Google coding conventions. ... llvm- | Checks related to the LLVM coding conventions.",
+   "note": ""
+  },
+  {
+   "id": "C81",
+   "section": "## Catalog > Tool names",
+   "role": 5,
+   "claim": "check list includes llvm-header-guard, llvm-include-order, llvm-qualified-auto, google-build-using-namespace, google-readability-todo, cppcoreguidelines-macro-usage, portability-avoid-pragma-once, readability-identifier-naming, modernize-use-auto",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "llvm-header-guard ... llvm-include-order (all nine names found in the saved list page)",
+   "note": ""
+  },
+  {
+   "id": "C82",
+   "section": "## Catalog > Tool names",
+   "role": 5,
+   "claim": "BasedOnStyle values include LLVM (\"A style complying with the LLVM coding standards\"), Google and Chromium",
+   "source": "[^cf-opts]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "LLVM A style complying with the LLVM coding standards Google A style complying with Google's C++ style guide Chromium",
+   "note": ""
+  },
+  {
+   "id": "C83",
+   "section": "## Catalog > Tool names",
+   "role": 5,
+   "claim": "Google guide: use cpplint.py to detect style errors; false positives and false negatives",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use cpplint.py to detect style errors. ... It is not perfect, and has both false positives and false negatives",
+   "note": ""
+  },
+  {
+   "id": "C84",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "CG naming/layout rules ones \"you might use if you have no better ideas, but the real aim is consistency\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "we present a set of rules that you might use if you have no better ideas, but the real aim is consistency, rather than any particular rule set.",
+   "note": ""
+  },
+  {
+   "id": "C85",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "LLVM: no coding standard an absolute requirement; golden rule keep existing style",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "no coding standards should be regarded as absolute requirements ... Always follow the golden rule: ... use the style that is already being used",
+   "note": ""
+  },
+  {
+   "id": "C86",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "CG E.2; exceptions \"the only complete and systematic way of handling non-local errors in C++\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Error handling using exceptions is the only complete and systematic way of handling non-local errors in C++.",
+   "note": ""
+  },
+  {
+   "id": "C87",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Google: existing code not exception-tolerant",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Given that Google's existing code is not exception-tolerant",
+   "note": ""
+  },
+  {
+   "id": "C88",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "LLVM: code and executable size",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "In an effort to reduce code and executable size",
+   "note": ""
+  },
+  {
+   "id": "C89",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Google: benefits of exceptions outweigh costs, \"especially in new projects\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "On their face, the benefits of using exceptions outweigh the costs, especially in new projects.",
+   "note": ""
+  },
+  {
+   "id": "C90",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "CG allows directive for foundation libraries \"such as std\" (SF.6)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "for foundation libraries (such as std)",
+   "note": ""
+  },
+  {
+   "id": "C91",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "LLVM never uses using namespace std",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "we never use 'using namespace std;' in LLVM.",
+   "note": ""
+  },
+  {
+   "id": "C92",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Google bans all using-directives",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "using-directives (which we ban)",
+   "note": ""
+  },
+  {
+   "id": "C93",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "ES.11 says \"use\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "ES.11: Use auto to avoid redundant repetition of type names",
+   "note": ""
+  },
+  {
+   "id": "C94",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "LLVM \"if and only if\" readability/maintenance",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use auto if and only if it makes the code more readable or easier to maintain.",
+   "note": ""
+  },
+  {
+   "id": "C95",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Google \"only if\" clearer or safer",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use type deduction only if it makes the code clearer to readers who aren't familiar with the project, or if it makes the code safer.",
+   "note": ""
+  },
+  {
+   "id": "C96",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Chromium follows Google \"unless an exception is listed below\"",
+   "source": "[^chromium]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Chromium follows the Google C++ Style Guide unless an exception is listed below.",
+   "note": ""
+  },
+  {
+   "id": "C97",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Chromium targets C++23 vs Google C++20 (as of 01/2026); \"prefers forward declarations to #includes where possible\", unlike Google, to reduce compile times and recompilation",
+   "source": "[^chromium]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Chromium style targets C++23, whereas Google style targets C++20 (as of 01/2026). ... Unlike the Google style guide, Chromium style prefers forward declarations to #includes where possible.",
+   "note": ""
+  },
+  {
+   "id": "C98",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Chromium keeps no #pragma once; historically unsupported, does not seem to outperform guards",
+   "source": "[^chromium]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Do not use #pragma once; historically it was not supported on all platforms, and it does not seem to outperform #include guards",
+   "note": ""
+  },
+  {
+   "id": "C99",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Simple accessors are named with snake_case(), and clang-format's output \"should always be accepted in code reviews\"",
+   "source": "[^chromium]",
+   "verdict": "overstates",
+   "severity": "SOFT_WARN",
+   "page_says": "Simple accessors should generally be the only inline functions. These should be named using snake_case(). ... Clang's formatting of code should always be accepted in code reviews.",
+   "note": "The accessor naming is a SHOULD on the page (\"These should be named using snake_case()\"), written in the doc as a plain statement of fact; the clang-format half is quoted correctly."
+  },
+  {
+   "id": "C100",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "LLVM page gives no general rule on defining macros, yet tells readers to use the assert macro \"to its fullest\"",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use the \"assert\" macro to its fullest. Check all of your preconditions and assumptions.",
+   "note": ""
+  }
+ ],
+ "conflicts": [],
+ "criteria_checks": [],
+ "violations": [
+  {
+   "severity": "WARN",
+   "section": "## Catalog > Naming (Constants row, Google column)",
+   "rule": "grounding",
+   "evidence": "C22: the k-prefix is stated for all fixed-value const/constexpr variables; the Google page requires it for static storage duration and calls it optional for automatic and other storage classes."
+  },
+  {
+   "severity": "WARN",
+   "section": "## Catalog > Naming (Enumerators row, LLVM column)",
+   "rule": "grounding",
+   "evidence": "C25: the page's 'should start with an upper-case letter' is written as the bare imperative 'Start with', and the convenience-constant exemption from the prefix is dropped."
+  },
+  {
+   "severity": "WARN",
+   "section": "## Catalog > Comments (What to write row, LLVM column)",
+   "rule": "grounding",
+   "evidence": "C75: the page's 'Aim to describe what the code is trying to do and why' is written as the plain directive 'describe'."
+  },
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Lookup notes (Chromium bullet)",
+   "rule": "grounding",
+   "evidence": "C99: 'Simple accessors are named with snake_case()' states as fact what the Chromium page gives as 'These should be named using snake_case()'."
+  },
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Takeaways",
+   "rule": "structure",
+   "evidence": "The Takeaways bullets largely restate the Lookup notes (exceptions, naming, using namespace, header order, Chromium deltas) without adding a decision table or new trade-off; repetition lowers diataxis_rigor to 4."
+  }
+ ],
+ "patch_instructions": [
+  {
+   "section": "## Catalog > Naming (Constants row, Google column)",
+   "action": "Replace the cell with: Variables declared `constexpr` or `const` whose value is fixed for the duration of the program are named with a leading \"k\" followed by mixed case (`kDaysInAWeek`); all such variables with static storage duration \"should be named this way\", and the convention \"is optional for variables of other storage classes, e.g., automatic variables\" ✅[^google]"
+  },
+  {
+   "section": "## Catalog > Naming (Enumerators row, LLVM column)",
+   "action": "Replace the cell with: Enumerators \"should start with an upper-case letter, just like types\"; unless they sit in their own small namespace or inside a class, they \"should have a prefix corresponding to the enum declaration name\" (`VK_Argument`); enumerators that are just convenience constants are exempt from the prefix ✅[^llvm]"
+  },
+  {
+   "section": "## Catalog > Comments (What to write row, LLVM column)",
+   "action": "Replace the cell with: Write comments \"as English prose\", with proper capitalization and punctuation; \"Aim to describe what the code is trying to do and why, not how it does it at a micro level\" ✅[^llvm]"
+  },
+  {
+   "section": "## Lookup notes (Chromium bullet, last sentence)",
+   "action": "Replace 'Simple accessors are named with `snake_case()`, and clang-format's output \"should always be accepted in code reviews\" ✅[^chromium].' with: Simple accessors \"should generally be the only inline functions\" and \"should be named using snake_case()\", and by policy clang-format's output \"should always be accepted in code reviews\" ✅[^chromium]."
+  },
+  {
+   "section": "## Takeaways",
+   "action": "Delete the second bullet ('Name the guide a project follows before applying a row: ...') and the third bullet ('A project that \"follows Google style\" may still differ ...'); both restate the Lookup notes' 'Direct disagreement' and 'Chromium is the Google guide plus listed exceptions' bullets."
+  }
+ ]
+}

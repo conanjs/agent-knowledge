@@ -1,0 +1,963 @@
+{
+ "verdict": "PASS",
+ "overall_score": 4.5,
+ "judge": {
+  "model": "claude-opus-5-5",
+  "prompt_sha": "af565c2",
+  "scope": "all"
+ },
+ "section_map": [
+  {
+   "heading": "## Summary",
+   "role": "envelope (Summary; its claims judged as role 3, the strictest role it summarizes)"
+  },
+  {
+   "heading": "## Problem",
+   "role": 1
+  },
+  {
+   "heading": "## Mental model",
+   "role": 1
+  },
+  {
+   "heading": "## How it works",
+   "role": 3
+  },
+  {
+   "heading": "## Worked example",
+   "role": 4
+  },
+  {
+   "heading": "## Edge cases",
+   "role": 6
+  },
+  {
+   "heading": "## Trade-offs",
+   "role": 6
+  },
+  {
+   "heading": "## Takeaways",
+   "role": "envelope (restates body rules, no check marks)"
+  },
+  {
+   "heading": "## Verification status",
+   "role": "envelope"
+  },
+  {
+   "heading": "## References",
+   "role": "envelope"
+  },
+  {
+   "heading": "## Related",
+   "role": "envelope"
+  }
+ ],
+ "sources": [
+  {
+   "ref": "[^cg]",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: isocpp.github.io/cppcoreguidelines/"
+  },
+  {
+   "ref": "[^google]",
+   "url": "https://google.github.io/styleguide/cppguide.html",
+   "cache": "cache/d9aa0560315f.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: google.github.io/styleguide/cppguide"
+  },
+  {
+   "ref": "[^tidy-list]",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+   "cache": "cache/a7146e59534c.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/"
+  },
+  {
+   "ref": "[^tip55]",
+   "url": "https://abseil.io/tips/55",
+   "cache": "cache/64d85b282ad8.txt",
+   "tier": "A",
+   "rank": 4,
+   "rank_basis": "tier A: abseil.io/tips/"
+  },
+  {
+   "ref": "[^tip77]",
+   "url": "https://abseil.io/tips/77",
+   "cache": "cache/cd40ab0b833b.txt",
+   "tier": "A",
+   "rank": 4,
+   "rank_basis": "tier A: abseil.io/tips/"
+  },
+  {
+   "ref": "[^cppref-raii]",
+   "url": "https://en.cppreference.com/w/cpp/language/raii",
+   "cache": "cache/b41d38fef74c.txt",
+   "tier": "B",
+   "rank": 5,
+   "rank_basis": "Rules 1-3 do not apply: the page did not originate RAII (it cites Stroustrup's FAQ), cppreference is not the C++ project's own home, and it is not a maintainer's post. By class it is an openly editable community wiki (the page shows 'Create account', 'View source', 'View history'). It fits rank 3 (curated reference) and rank 5 (wiki overview, like Wikipedia); the rule takes the higher number, 5. Rank 5 is allowed where it is cited: role 1 (Mental model) and role 6."
+  },
+  {
+   "ref": "[^cppref-move]",
+   "url": "https://en.cppreference.com/w/cpp/utility/move",
+   "cache": "cache/a8d43fc7622e.txt",
+   "tier": "B",
+   "rank": 5,
+   "rank_basis": "Same as [^cppref-raii]: an openly editable community wiki that fits rank 3 or rank 5; the rule takes the higher number, 5. Rank 5 is allowed where it is cited: role 4 (Worked example) and role 6."
+  }
+ ],
+ "deterministic_checks": {
+  "checked_by": "judge",
+  "sections_present": true,
+  "zero_orphan_citations": true,
+  "rank_quarantine_intact": true,
+  "core_claims_cited": true
+ },
+ "rubric_scores": {
+  "citation_integrity": 5,
+  "rank_compliance": 5,
+  "factual_grounding": 4,
+  "diataxis_rigor": 4
+ },
+ "coverage": {
+  "sampled": false,
+  "claims_roles_1_5": 58,
+  "checked_roles_1_5": 58,
+  "claims_role_6": 34,
+  "checked_role_6": 12,
+  "no_cache": 0,
+  "not_checkable": 0
+ },
+ "claim_checks": [
+  {
+   "id": "C1",
+   "section": "## Summary",
+   "role": 3,
+   "claim": "The guides give every resource one answer to \"who releases this?\": its owner, the entity responsible for releasing it",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "An entity that is responsible for releasing a resource is called an owner.",
+   "note": ""
+  },
+  {
+   "id": "C2",
+   "section": "## Summary",
+   "role": 3,
+   "claim": "A raw pointer or reference then means \"not the owner\" (R.3, R.4), unique_ptr and shared_ptr mean \"owner\" (R.20)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "R.3: A raw pointer (a T*) is non-owning ... R.4: A raw reference (a T&) is non-owning ... R.20: Use unique_ptr or shared_ptr to represent ownership",
+   "note": ""
+  },
+  {
+   "id": "C3",
+   "section": "## Summary",
+   "role": 3,
+   "claim": "std::move only marks an object as movable: the move constructor or move assignment does the transfer",
+   "source": "[^tip77]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "it's just a cast to an rvalue-reference. It's only the use of that reference by a move constructor or move assignment that does the work.",
+   "note": ""
+  },
+  {
+   "id": "C4",
+   "section": "## Problem",
+   "role": 1,
+   "claim": "R.1 bad example: the author must remember unlock, close and delete on all paths, each exactly once; if the code in between throws, the object is leaked and the mutex remains locked",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "you have to remember to unlock, close_port, and delete on all paths, and do each exactly once. Further, if any of the code marked ... throws an exception, then x is leaked",
+   "note": ""
+  },
+  {
+   "id": "C5",
+   "section": "## Problem",
+   "role": 1,
+   "claim": "The R.3 example marks a class member T* p as bad because \"it is unclear whether p is owning or not\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "T* p; // bad: it is unclear whether p is owning or not",
+   "note": ""
+  },
+  {
+   "id": "C6",
+   "section": "## Problem",
+   "role": 1,
+   "claim": "I.11's reason: if there is any doubt whether the caller or the callee owns an object, leaks or premature destruction will occur",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If there is any doubt whether the caller or the callee owns an object, leaks or premature destruction will occur.",
+   "note": ""
+  },
+  {
+   "id": "C7",
+   "section": "## Mental model",
+   "role": 1,
+   "claim": "R.1 says of its own version that all resource cleanup is automatic, performed once on all paths whether or not there is an exception, and that the unique_ptr parameter advertises that the function takes over ownership",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Now all resource cleanup is automatic, performed once on all paths whether or not there is an exception. As a bonus, the function now advertises that it takes over ownership",
+   "note": ""
+  },
+  {
+   "id": "C8",
+   "section": "## Mental model",
+   "role": 1,
+   "claim": "cppreference: RAII binds the life cycle of a resource that must be acquired before use to the lifetime of an object",
+   "source": "[^cppref-raii]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "which binds the life cycle of a resource that must be acquired before use (allocated heap memory, ...) to the lifetime of an object.",
+   "note": ""
+  },
+  {
+   "id": "C9",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "A resource is anything that must be acquired and (explicitly or implicitly) released, such as memory, file handles, sockets and locks",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A resource is anything that must be acquired and (explicitly or implicitly) released, such as memory, file handles, sockets, and locks.",
+   "note": ""
+  },
+  {
+   "id": "C10",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "It must be released because it can typically be in short supply, so even delayed release might do harm",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The reason it must be released is typically that it can be in short supply, so even delayed release might do harm.",
+   "note": ""
+  },
+  {
+   "id": "C11",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "An owner is an entity that is responsible for releasing a resource",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "An entity that is responsible for releasing a resource is called an owner.",
+   "note": ""
+  },
+  {
+   "id": "C12",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "The stated aim is to leak no resource and to hold no resource longer than needed",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The fundamental aim is to ensure that we don't leak any resources and that we don't hold a resource longer than we need to.",
+   "note": ""
+  },
+  {
+   "id": "C13",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Google defines ownership as a bookkeeping technique for managing dynamically allocated memory (and other resources); the owner is an object or function responsible for ensuring the object is deleted when no longer needed",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "\"Ownership\" is a bookkeeping technique for managing dynamically allocated memory (and other resources). The owner ... is an object or function that is responsible for ensuring that it is deleted",
+   "note": ""
+  },
+  {
+   "id": "C14",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "R.1: manage resources automatically using resource handles and RAII; reason: to avoid leaks and the complexity of manual resource management",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "R.1: Manage resources automatically using resource handles and RAII ... To avoid leaks and the complexity of manual resource management.",
+   "note": ""
+  },
+  {
+   "id": "C15",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Constructor/destructor symmetry mirrors acquire/release pairs (fopen/fclose, lock/unlock, new/delete), so put the resource in an object that acquires it in its constructor and releases it in its destructor",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "constructor/destructor symmetry mirrors the symmetry inherent in resource acquire/release function pairs such as fopen/fclose, lock/unlock, and new/delete",
+   "note": ""
+  },
+  {
+   "id": "C16",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "A resource with no destructor (R.1: \"ill-behaved\"): wrap it in a class or use finally",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Where a resource is \"ill-behaved\" in that it isn't represented as a class with a destructor, wrap it in a class or use finally",
+   "note": ""
+  },
+  {
+   "id": "C17",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "R.5: a scoped object is a local, a global or a member; no separate allocation and deallocation cost; its constructor and destructor manage its members' lifetimes",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A scoped object is a local object, a global object, or a member. This implies that there is no separate allocation and deallocation cost in excess of that already used",
+   "note": "The word 'separate' carries the page's qualifier 'in excess of that already used for the containing scope or object'."
+  },
+  {
+   "id": "C18",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "R.3/R.4 reason: nothing in the standard or most code says otherwise, most raw pointers and references are non-owning, and owners must be identifiable so that objects can be deleted reliably and efficiently",
+   "source": "[^cg]",
+   "verdict": "overstates",
+   "severity": "WARN",
+   "page_says": "We want owning pointers identified so that we can reliably and efficiently delete the objects pointed to by owning pointers.",
+   "note": "The page states a wish ('We want ... identified', in R.3 and R.4); the doc turns it into a necessity ('must be identifiable'). Searched both rules' Reason text: neither says 'must'."
+  },
+  {
+   "id": "C19",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "F.7: passing a smart pointer transfers or shares ownership and should only be used when ownership semantics are intended; a function that does not manipulate lifetime should take raw pointers or references",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Passing a smart pointer transfers or shares ownership and should only be used when ownership semantics are intended. A function that does not manipulate lifetime should take raw pointers",
+   "note": ""
+  },
+  {
+   "id": "C20",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "F.7: a smart-pointer parameter restricts the function to callers that use smart pointers, and passing a shared smart pointer implies a run-time cost",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Passing by smart pointer restricts the use of a function to callers that use smart pointers. ... Passing a shared smart pointer (e.g., std::shared_ptr) implies a run-time cost.",
+   "note": ""
+  },
+  {
+   "id": "C21",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "I.11: never transfer ownership by a raw pointer (T*) or reference (T&)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "I.11: Never transfer ownership by a raw pointer (T*) or reference (T&)",
+   "note": ""
+  },
+  {
+   "id": "C22",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "R.20: use unique_ptr or shared_ptr to represent ownership; reason: they can prevent resource leaks",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "R.20: Use unique_ptr or shared_ptr to represent ownership ... They can prevent resource leaks.",
+   "note": ""
+  },
+  {
+   "id": "C23",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "R.21: prefer unique_ptr unless you need to share ownership; unique_ptr is conceptually simpler and more predictable and faster (no implicitly maintained use count)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A unique_ptr is conceptually simpler and more predictable (you know when destruction happens) and faster (you don't implicitly maintain a use count).",
+   "note": ""
+  },
+  {
+   "id": "C24",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "F.26 names unique_ptr the cheapest way to pass a pointer safely; F.27 names shared_ptr the standard way to represent shared ownership, where the last owner deletes the object",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Using unique_ptr is the cheapest way to pass a pointer safely. ... Using std::shared_ptr is the standard way to represent shared ownership. That is, the last owner deletes the object.",
+   "note": ""
+  },
+  {
+   "id": "C25",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "I.11: consider returning the result by value; passing ownership by smart pointer is less elegant and often less efficient, so use smart pointers only if reference semantics are needed",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "However, that is less elegant and often less efficient than returning the object itself, so use smart pointers only if reference semantics are needed.",
+   "note": ""
+  },
+  {
+   "id": "C26",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Google: std::unique_ptr expresses exclusive ownership, deletes the object when it goes out of scope, cannot be copied but can be moved to represent ownership transfer",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "expresses exclusive ownership of a dynamically allocated object; the object is deleted when the std::unique_ptr goes out of scope. It cannot be copied, but can be moved",
+   "note": ""
+  },
+  {
+   "id": "C27",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Google: std::shared_ptr can be copied, all copies share ownership, and the object is deleted when the last std::shared_ptr is destroyed",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "std::shared_ptrs can be copied; ownership of the object is shared among all copies, and the object is deleted when the last std::shared_ptr is destroyed.",
+   "note": ""
+  },
+  {
+   "id": "C28",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Giving a second name to the same data is a copy; with one name, as in returning a local variable, it is a move",
+   "source": "[^tip77]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "if you're giving a second name to the same data, it's a copy. ... One Name: It's a Move ... return is the easy case to identify.",
+   "note": ""
+  },
+  {
+   "id": "C29",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "A value held in a std::unique_ptr may have only one name at any time, so anything that looks like a copy does not compile",
+   "source": "[^tip55]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "can only be referred to by a single distinct name. Anything that looks like a copy introducing an additional name is forbidden and won't compile",
+   "note": ""
+  },
+  {
+   "id": "C30",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "ES.56: std::move is \"a cast to && in disguise; it doesn't itself move anything, but marks a named object as a candidate that can be moved from\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "std::move() is a cast to && in disguise; it doesn't itself move anything, but marks a named object as a candidate that can be moved from.",
+   "note": ""
+  },
+  {
+   "id": "C31",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Tip 77: the move constructor or move assignment using that reference does the work, and a bare std::move(foo); statement does nothing",
+   "source": "[^tip77]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It's only the use of that reference by a move constructor or move assignment that does the work. ... std::move(foo); // Does nothing.",
+   "note": ""
+  },
+  {
+   "id": "C32",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Tip 55 calls std::move a \"name-eraser\": a promise not to read from the name again until a new value is assigned to it",
+   "source": "[^tip55]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The call to std::move() is effectively a name-eraser ... we promise that we will not read from \"h\" again until we assign a new value to it.",
+   "note": ""
+  },
+  {
+   "id": "C33",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "ES.56: write std::move only to explicitly move an object to another scope, notably to a sink function and inside move and swap operations; moving is implicit when the source is an rvalue such as a returned value",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Explicit move is needed to explicitly move an object to another scope, notably to pass it to a \"sink\" function and in the implementations of the move operations themselves",
+   "note": ""
+  },
+  {
+   "id": "C34",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "C.64: a move operation should move and leave its source in a valid state",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "C.64: A move operation should move and leave its source in a valid state",
+   "note": ""
+  },
+  {
+   "id": "C35",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "C.64: ideally the moved-from state is the type's default value; the standard requires only that it can be destroyed, and the standard library assumes it can be assigned to",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Ideally, that moved-from should be the default value of the type. ... The standard requires only that the moved-from object can be destroyed.",
+   "note": ""
+  },
+  {
+   "id": "C36",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "ES.56: assume the object has been moved from and do not read its state again until you first set it to a new value",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "assume the object has been moved from (see C.64) and don't read its state again until you first set it to a new value.",
+   "note": ""
+  },
+  {
+   "id": "C37",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Tip 77: most standard library types are left in a \"valid but unspecified state\": re-assign to them or let them go out of scope, assume nothing else",
+   "source": "[^tip77]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "For most standard library types, such a value is left in a \"valid but unspecified state.\" ... you are allowed to re-assign to them, or let them go out of scope",
+   "note": ""
+  },
+  {
+   "id": "C38",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Google rule: \"Prefer to have single, fixed owners for dynamically allocated objects. Prefer to transfer ownership with smart pointers.\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Prefer to have single, fixed owners for dynamically allocated objects. Prefer to transfer ownership with smart pointers.",
+   "note": ""
+  },
+  {
+   "id": "C39",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Pro: managing dynamically allocated memory without some ownership logic is virtually impossible",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It's virtually impossible to manage dynamically allocated memory without some sort of ownership logic.",
+   "note": ""
+  },
+  {
+   "id": "C40",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Con: ownership must be represented and transferred via pointers, whose semantics are more complicated than value semantics: aliasing, lifetime and mutability also need thought",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Ownership must be represented and transferred via pointers (whether smart or plain). Pointer semantics are more complicated than value semantics",
+   "note": ""
+  },
+  {
+   "id": "C41",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Pro: transferring ownership can be cheaper than copying, if copying is possible at all",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Transferring ownership of an object can be cheaper than copying it (if copying it is even possible).",
+   "note": ""
+  },
+  {
+   "id": "C42",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Con: the performance costs of value semantics are often overestimated, so the benefit of ownership transfer might not justify its readability and complexity costs",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The performance costs of value semantics are often overestimated, so the performance benefits of ownership transfer might not justify the readability and complexity costs.",
+   "note": ""
+  },
+  {
+   "id": "C43",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Pro: transferring ownership can be simpler than borrowing a pointer or reference, because it reduces the need to coordinate the object's lifetime between two users",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Transferring ownership can be simpler than 'borrowing' a pointer or reference, because it reduces the need to coordinate the lifetime of the object between the two users.",
+   "note": ""
+  },
+  {
+   "id": "C44",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Con: APIs that transfer ownership force their clients into a single memory management model",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "APIs that transfer ownership force their clients into a single memory management model.",
+   "note": ""
+  },
+  {
+   "id": "C45",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Pro: smart pointers can improve readability by making ownership logic explicit, self-documenting and unambiguous, and can eliminate manual ownership bookkeeping",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Smart pointers can improve readability by making ownership logic explicit, self-documenting, and unambiguous. Smart pointers can eliminate manual ownership bookkeeping",
+   "note": ""
+  },
+  {
+   "id": "C46",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Con: code using smart pointers is less explicit about where resources are released",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Code using smart pointers is less explicit about where the resource releases take place.",
+   "note": ""
+  },
+  {
+   "id": "C47",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Pro: for const objects, shared ownership can be a simple and efficient alternative to deep copying",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "For const objects, shared ownership can be a simple and efficient alternative to deep copying.",
+   "note": ""
+  },
+  {
+   "id": "C48",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Con: shared ownership can be a tempting alternative to careful design, needs run-time bookkeeping that can be costly, and with cyclic references objects may never be deleted",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Shared ownership requires explicit bookkeeping at run-time, which can be costly. In some cases (e.g., cyclic references), objects with shared ownership may never be deleted.",
+   "note": ""
+  },
+  {
+   "id": "C49",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Decision 1: if dynamic allocation is necessary, prefer to keep ownership with the code that allocated it",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If dynamic allocation is necessary, prefer to keep ownership with the code that allocated it.",
+   "note": ""
+  },
+  {
+   "id": "C50",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Decision 2: if other code needs access, consider passing it a copy, or a pointer or reference without transferring ownership",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If other code needs access to the object, consider passing it a copy, or passing a pointer or reference without transferring ownership.",
+   "note": ""
+  },
+  {
+   "id": "C51",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Decision 3: prefer std::unique_ptr to make ownership transfer explicit",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Prefer to use std::unique_ptr to make ownership transfer explicit.",
+   "note": ""
+  },
+  {
+   "id": "C52",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Decision 4 (under 'in the guide's own strength words'): do not design for shared ownership without a very good reason; one such reason is avoiding expensive copies, but only if the benefits are significant and the object is immutable; if you share, prefer std::shared_ptr",
+   "source": "[^google]",
+   "verdict": "overstates",
+   "severity": "WARN",
+   "page_says": "One such reason is to avoid expensive copy operations, but you should only do this if the performance benefits are significant, and the underlying object is immutable",
+   "note": "The guide's 'you should only do this if' becomes a bare 'but only if', although the list promises the guide's own strength words. The SHOULD condition loses its modal."
+  },
+  {
+   "id": "C53",
+   "section": "## How it works",
+   "role": 3,
+   "claim": "Decision 5: never use std::auto_ptr; use std::unique_ptr instead",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Never use std::auto_ptr. Instead, use std::unique_ptr.",
+   "note": ""
+  },
+  {
+   "id": "C54",
+   "section": "## Worked example",
+   "role": 4,
+   "claim": "Line 1: w owns the Widget; R.20 labels this form \"good, unique ownership\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "auto p2 = make_unique<X>(); // good, unique ownership",
+   "note": ""
+  },
+  {
+   "id": "C55",
+   "section": "## Worked example",
+   "role": 4,
+   "claim": "Line 2: w is erased as a name; p inside sink is the single name. ES.56 comments this call \"ok, give to sink()\". The Widget is deleted when the owning unique_ptr goes out of scope, here p at the end of sink",
+   "source": "[^cg] [^tip55] [^google]",
+   "verdict": "overstates",
+   "severity": "WARN",
+   "page_says": "sink(std::move(w)); // ok, give to sink() [cg]; the object is deleted when the std::unique_ptr goes out of scope [google]",
+   "note": "Searched cg (ES.56), tip55 and google. They support the comment, the name erasure and the general deletion rule. None says the Widget is deleted at the end of sink: sink's body is not shown, and that holds only if sink does not move p on to another owner. The condition is dropped."
+  },
+  {
+   "id": "C56",
+   "section": "## Worked example",
+   "role": 4,
+   "claim": "Line 3: compile error; ES.56 says unique_ptr is designed so that it cannot be copied; Tip 55 shows the compiler reporting a call to a deleted constructor",
+   "source": "[^cg] [^tip55]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "sink(w); // Error: unique_ptr is carefully designed so that you cannot copy it [cg]; error: call to deleted constructor of std::unique_ptr<Foo>' [tip55]",
+   "note": ""
+  },
+  {
+   "id": "C57",
+   "section": "## Worked example",
+   "role": 4,
+   "claim": "Line 4: the const T& overload copies; the page prints After copy, str is \"Salut\"",
+   "source": "[^cppref-move]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "// uses the push_back(const T&) overload, which means // we'll incur the cost of copying str ... After copy, str is \"Salut\"",
+   "note": ""
+  },
+  {
+   "id": "C58",
+   "section": "## Worked example",
+   "role": 4,
+   "claim": "Line 5: the T&& overload moves the contents; possible output After move, str is \"\" and the vector holds {\"Salut\", \"Salut\"}; the comment says str \"might now be empty\"",
+   "source": "[^cppref-move]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the contents of str will be moved into the vector. This is less expensive, but also means str might now be empty. ... After move, str is \"\"",
+   "note": ""
+  },
+  {
+   "id": "C59",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "[role-6 item 1] R.21 prefers unique_ptr unless ownership must be shared",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "R.21: Prefer unique_ptr over shared_ptr unless you need to share ownership",
+   "note": ""
+  },
+  {
+   "id": "C60",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "[role-6 item 4] A raw pointer is the guidelines' way to say non-owning (R.3), and F.7 asks for T* or T& parameters in general use",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "R.3: A raw pointer (a T*) is non-owning ... F.7: For general use, take T* or T& arguments rather than smart pointers",
+   "note": ""
+  },
+  {
+   "id": "C61",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "[role-6 item 7] std::move is exactly equivalent to a static_cast to an rvalue reference type; an overload that receives the result has the option, but is not required, to move resources",
+   "source": "[^cppref-move]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It is exactly equivalent to a static_cast to an rvalue reference type. ... these overloads have the option, but aren't required, to move any resources held by the argument.",
+   "note": ""
+  },
+  {
+   "id": "C62",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "[role-6 item 10] The state is valid but unspecified. Tip 77 names the clang-tidy check bugprone-use-after-move and warns that static analysis will never catch every case",
+   "source": "[^tip77] [^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "to catch use-after move with the bugprone-use-after-move check. However, static-analysis won't ever be able to catch all of these [tip77]; the check list names bugprone-use-after-move (line 341)",
+   "note": ""
+  },
+  {
+   "id": "C63",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "[role-6 item 13] F.43: never (directly or indirectly) return a pointer or a reference to a local object; the reason given is crashes and data corruption",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To avoid the crashes and data corruption that can result from the use of such a dangling pointer.",
+   "note": ""
+  },
+  {
+   "id": "C64",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "[role-6 item 16] Tip 55 calls this outsmarting the compiler: several unique_ptr names for one pointer may compile, but give a run-time memory problem",
+   "source": "[^tip55]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Any time where you \"outsmart\" the compiler ... and introduce multiple std::unique_ptr names, it may compile (for now) but you'll get a run-time memory problem.",
+   "note": ""
+  },
+  {
+   "id": "C65",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "[role-6 item 19] Legacy and C-compatible code with owning T*: R.3 lists it as a major exception; such code cannot all be rewritten",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A major class of exception is legacy code, especially code that must remain compilable as C ... This code cannot all be rewritten",
+   "note": ""
+  },
+  {
+   "id": "C66",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "[role-6 item 22] Acceptable leak: the stated reason is performance and ease of programming, on condition of enough memory for the largest input and a good error message if not",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the optimal strategy (for performance and ease of programming) is sometimes simply never to delete anything. If you have enough memory to handle your largest input, leak away",
+   "note": ""
+  },
+  {
+   "id": "C67",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "[role-6 item 25] Scoped object or value: value semantics are simpler than pointer semantics",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Pointer semantics are more complicated than value semantics, especially in APIs",
+   "note": ""
+  },
+  {
+   "id": "C68",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "[role-6 item 28] unique_ptr cost: ownership transfer uses move semantics, which \"can be complex and may confuse some programmers\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "std::unique_ptr expresses ownership transfer using move semantics, which can be complex and may confuse some programmers.",
+   "note": ""
+  },
+  {
+   "id": "C69",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "[role-6 item 31] shared_ptr costs: run-time bookkeeping, with cyclic references objects that may never be deleted, and a design whose ownership is obscured",
+   "source": "[^google]",
+   "verdict": "overstates",
+   "severity": "SOFT_WARN",
+   "page_says": "Shared ownership can be a tempting alternative to careful ownership design, obfuscating the design of a system.",
+   "note": "The page ties the obscured design to the case where shared ownership replaces careful ownership design ('can be a tempting alternative'). The doc lists it as an unconditional cost, and says ownership is obscured where the page says the system's design is."
+  },
+  {
+   "id": "C70",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "[role-6 item 34] Raw pointer or reference: a mistake is a dangling pointer (F.43)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To avoid the crashes and data corruption that can result from the use of such a dangling pointer.",
+   "note": ""
+  }
+ ],
+ "conflicts": [],
+ "criteria_checks": [],
+ "violations": [
+  {
+   "severity": "WARN",
+   "section": "## How it works",
+   "rule": "grounding",
+   "evidence": "C18 (section 3, R.3/R.4 reason): 'owners must be identifiable' turns the page's 'We want owning pointers identified' (R.3) and 'We want owners identified' (R.4) into a necessity."
+  },
+  {
+   "severity": "WARN",
+   "section": "## How it works",
+   "rule": "grounding",
+   "evidence": "C52 (section 6, Decision 4): the guide's 'you should only do this if the performance benefits are significant...' is written as a bare 'but only if', under a heading that promises 'the guide's own strength words'."
+  },
+  {
+   "severity": "WARN",
+   "section": "## Worked example",
+   "rule": "grounding",
+   "evidence": "C55 (line 2): 'The Widget is deleted ... here p at the end of sink'. No cited page says so. sink's body is not shown, and this holds only if sink does not pass p on; the condition is dropped."
+  },
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Trade-offs",
+   "rule": "grounding",
+   "evidence": "C69 (shared_ptr costs): 'a design whose ownership is obscured' drops the guide's condition. The guide says shared ownership obfuscates a system's design when it is used as 'a tempting alternative to careful ownership design'."
+  },
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Worked example",
+   "rule": "structure",
+   "evidence": "Role 4 is labelled 'Illustrative, not run'. Only the cppreference half (lines 4-5) quotes real ('possible') output; the unique_ptr half (lines 1-3) is a trace that was never run."
+  }
+ ],
+ "patch_instructions": [
+  {
+   "section": "## How it works",
+   "action": "Section 3, R.3/R.4 bullet: replace 'and owners must be identifiable so that objects can be deleted reliably and efficiently ✅[^cg]' with 'and the guidelines want owners identified so that the objects they point to can be deleted reliably and efficiently ✅[^cg]'. Source, R.3: 'We want owning pointers identified so that we can reliably and efficiently delete the objects pointed to by owning pointers.'"
+  },
+  {
+   "section": "## How it works",
+   "action": "Section 6, Decision item 4: replace 'One such reason is avoiding expensive copies, but only if the performance benefits are significant and the underlying object is immutable (`std::shared_ptr<const Foo>`).' with 'One such reason is avoiding expensive copies, but you should only do this if the performance benefits are significant and the underlying object is immutable (`std::shared_ptr<const Foo>`).' Source, Google Decision: 'but you should only do this if the performance benefits are significant'."
+  },
+  {
+   "section": "## Worked example",
+   "action": "Row 2, 'What happens' cell: replace 'The `Widget` is deleted when the owning `unique_ptr` goes out of scope, here `p` at the end of `sink`' with 'The `Widget` is deleted when the owning `unique_ptr` goes out of scope: here `p` at the end of `sink`, unless `sink` moves `p` on to another owner'. Source, Google Definition: 'the object is deleted when the std::unique_ptr goes out of scope'."
+  },
+  {
+   "section": "## Trade-offs",
+   "action": "Row `shared_ptr` (shared owner), Costs cell: replace 'and a design whose ownership is obscured ✅[^google]' with 'and, when shared ownership stands in for careful ownership design, an obfuscated system design ✅[^google]'. Source, Google Cons: 'Shared ownership can be a tempting alternative to careful ownership design, obfuscating the design of a system.'"
+  },
+  {
+   "section": "## Worked example",
+   "action": "Structure (optional): compile and run the function and record its real output with the compiler and version. If it stays unrun, retitle the lines 1-3 part as a trace and keep the cppreference 'Possible output' quote only for lines 4-5."
+  }
+ ]
+}

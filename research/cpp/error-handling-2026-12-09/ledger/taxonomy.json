@@ -1,0 +1,1117 @@
+{
+  "profile": "taxonomy",
+  "question": "What are the exact terms the C++ standard library reference and the main guides use for C++ error handling, and which guide names which rule? Definitions in the source's own wording for exception, throw/catch, stack unwinding; exception safety levels; noexcept specifier vs noexcept operator and std::terminate; std::optional; std::expected and std::unexpected; std::error_code, std::error_condition, std::system_error; assert and NDEBUG; contract assertions (pre, post, contract_assert); LLVM Error, Expected<T>, llvm_unreachable; and the rule-id scheme of each guide.",
+  "terms": [
+    "exception handling",
+    "throw expression",
+    "try block",
+    "handler",
+    "std::terminate",
+    "stack unwinding",
+    "exception guarantee",
+    "nothrow (nofail) exception guarantee",
+    "strong exception guarantee",
+    "basic exception guarantee",
+    "no exception guarantee",
+    "exception-neutral",
+    "noexcept specifier",
+    "noexcept operator",
+    "non-throwing function",
+    "potentially-throwing function",
+    "std::expected",
+    "std::unexpected",
+    "std::bad_expected_access",
+    "std::optional",
+    "std::error_code",
+    "std::error_condition",
+    "std::error_category",
+    "std::system_error",
+    "logic errors",
+    "runtime errors",
+    "assert",
+    "contract assertion",
+    "pre",
+    "post",
+    "contract_assert",
+    "evaluation semantic (ignore, observe, enforce, quick-enforce)",
+    "contract-violation handler",
+    "contract-terminated",
+    "rule reference number",
+    "programmatic errors",
+    "recoverable errors",
+    "llvm::Error",
+    "llvm::Expected<T>",
+    "llvm_unreachable",
+    "ErrorOr<T>"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://en.cppreference.com/w/cpp/language/exceptions",
+      "cache": "cache/fc4e78fbec75.txt",
+      "fetched": "2026-12-09T09:27:32Z",
+      "tier": "B",
+      "rank": 3,
+      "rule": null,
+      "rank_basis": "tier B: class (curated reference like MDN; not the standard text itself)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://en.cppreference.com/w/cpp/language/noexcept_spec",
+      "cache": "cache/44d51ae223dd.txt",
+      "fetched": "2026-12-09T09:27:33Z",
+      "tier": "B",
+      "rank": 3,
+      "rule": null,
+      "rank_basis": "tier B: class (curated reference like MDN; not the standard text itself)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://en.cppreference.com/w/cpp/utility/expected",
+      "cache": "cache/df55eab4b13b.txt",
+      "fetched": "2026-12-09T09:27:33Z",
+      "tier": "B",
+      "rank": 3,
+      "rule": null,
+      "rank_basis": "tier B: class (curated reference like MDN; not the standard text itself)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://en.cppreference.com/w/cpp/language/contracts",
+      "cache": "cache/1da5a9dd9b13.txt",
+      "fetched": "2026-12-09T09:27:33Z",
+      "tier": "B",
+      "rank": 3,
+      "rule": null,
+      "rank_basis": "tier B: class (curated reference like MDN; not the standard text itself)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "fetched": "2026-12-09T09:28:11Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "isocpp.github.io/cppcoreguidelines/",
+      "rank_basis": "tier A: isocpp.github.io/cppcoreguidelines/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://llvm.org/docs/ProgrammersManual.html",
+      "cache": "cache/3b6a83b99da0.txt",
+      "fetched": "2026-12-09T09:28:12Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "llvm.org/docs/",
+      "rank_basis": "tier A: llvm.org/docs/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "fetched": "2026-12-09T09:28:13Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "google.github.io/styleguide/cppguide",
+      "rank_basis": "tier A: google.github.io/styleguide/cppguide",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://en.cppreference.com/w/cpp/error",
+      "cache": "cache/d51707c76bbb.txt",
+      "fetched": "2026-12-09T09:28:13Z",
+      "tier": "B",
+      "rank": 3,
+      "rule": null,
+      "rank_basis": "tier B: class (curated reference like MDN; not the standard text itself)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "cppreference defines exception handling as transferring control and information to a handler at a point the execution previously passed, i.e. up the call stack.",
+      "quote": "Exception handling provides a way of transferring control and information from some point in the execution of a program to a handler associated with a point previously passed by the execution (in other words, exception handling transfers control up the call stack).",
+      "loc": {
+        "heading": "Exceptions",
+        "lines": [
+          417,
+          417
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "An exception is thrown by evaluating a throw expression; it can also be thrown in other contexts.",
+      "quote": "Evaluating a throw expression will throw an exception. Exceptions can also be thrown in other contexts.",
+      "loc": {
+        "heading": "Exceptions",
+        "lines": [
+          419,
+          419
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "To be caught, the throw expression must be inside a try block whose handler matches the type of the exception object.",
+      "quote": "In order for an exception to be caught, the throw expression has to be inside a try block, and the try block has to contain a handler that matches the type of the exception object.",
+      "loc": {
+        "heading": "Exceptions",
+        "lines": [
+          421,
+          421
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Errors during exception handling are handled by std::terminate, and (until C++17) by the old std::unexpected function.",
+      "quote": "Errors that arise during exception handling are handled by std::terminate and std::unexpected(until C++17).",
+      "loc": {
+        "heading": "Exceptions",
+        "lines": [
+          435,
+          435
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The page lists four generally recognized levels of exception guarantee, each a strict superset of the next.",
+      "quote": "The following four levels of exception guarantee are generally recognized[4][5][6], which are strict supersets of each other:",
+      "loc": {
+        "heading": "Exception safety",
+        "lines": [
+          471,
+          471
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Nothrow (or nofail) guarantee: the function never throws; nothrow is expected of destructors and other functions that may be called during stack unwinding, and destructors are noexcept by default since C++11.",
+      "quote": "Nothrow (or nofail) exception guarantee — the function never throws exceptions. Nothrow (errors are reported by other means or concealed) is expected of destructors and other functions that may be called during stack unwinding. The destructors are noexcept by default.(since C++11)",
+      "loc": {
+        "heading": "Exception safety",
+        "lines": [
+          473,
+          473
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Strong exception guarantee: if the function throws, program state is rolled back to just before the call; std::vector::push_back is the example.",
+      "quote": "Strong exception guarantee — If the function throws an exception, the state of the program is rolled back to the state just before the function call (for example, std::vector::push_back).",
+      "loc": {
+        "heading": "Exception safety",
+        "lines": [
+          475,
+          475
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Basic exception guarantee: if the function throws, the program stays in a valid state, with no leaks and all invariants intact.",
+      "quote": "Basic exception guarantee — If the function throws an exception, the program is in a valid state. No resources are leaked, and all objects' invariants are intact.",
+      "loc": {
+        "heading": "Exception safety",
+        "lines": [
+          477,
+          477
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "No exception guarantee: after a throw the program may be in an invalid state (leaks, memory corruption, broken invariants).",
+      "quote": "No exception guarantee — If the function throws an exception, the program may not be in a valid state: resource leaks, memory corruption, or other invariant-destroying errors may have occurred.",
+      "loc": {
+        "heading": "Exception safety",
+        "lines": [
+          479,
+          479
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Generic components may also offer an exception-neutral guarantee: exceptions from a template parameter are propagated unchanged to the caller.",
+      "quote": "Generic components may, in addition, offer exception-neutral guarantee: if an exception is thrown from a template parameter (e.g. from the Compare function object of std::sort or from the constructor of T in std::make_shared), it is propagated, unchanged, to the caller.",
+      "loc": {
+        "heading": "Exception safety",
+        "lines": [
+          481,
+          481
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "The page scopes the \"errors\" exceptions signal to failures to meet postconditions, preconditions of a called function, or a class invariant.",
+      "quote": "Throwing an exception is used to signal errors from functions, where \"errors\" are typically limited to only the following[1][2][3]: Failures to meet the postconditions, such as failing to produce a valid return value object. Failures to meet the preconditions of another function that must be called. (for non-private member functions) Failures to (re)establish a class invariant.",
+      "loc": {
+        "heading": "Error handling",
+        "lines": [
+          457,
+          463
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "The noexcept specifier specifies whether a function could throw exceptions.",
+      "quote": "Specifies whether a function could throw exceptions.",
+      "loc": {
+        "heading": "noexcept specifier (since C++11)",
+        "lines": [
+          417,
+          417
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Syntax forms: plain noexcept is the same as noexcept(true); noexcept(expression) declares no exceptions when the expression evaluates to true.",
+      "quote": "1) Same as noexcept(true) … 2) If expression evaluates to true, the function is declared not to throw any exceptions.",
+      "loc": {
+        "heading": "Syntax",
+        "lines": [
+          469,
+          471
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "The page classifies every C++ function as either non-throwing or potentially throwing.",
+      "quote": "Every function in C++ is either non-throwing or potentially throwing:",
+      "loc": {
+        "heading": "Explanation",
+        "lines": [
+          499,
+          499
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "If the search for a handler reaches the outermost block of a non-throwing function, std::terminate is called.",
+      "quote": "Whenever an exception is thrown and the search for a handler encounters the outermost block of a non-throwing function, the function std::terminate is called:",
+      "loc": {
+        "heading": "Explanation",
+        "lines": [
+          568,
+          568
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "The noexcept specification is not a compile-time check; the separate noexcept operator checks at compile time whether an expression is declared to throw.",
+      "quote": "Note that a noexcept specification on a function is not a compile-time check; it is merely a method for a programmer to inform the compiler whether or not a function should throw exceptions. The compiler can use this information to enable certain optimizations on non-throwing functions as well as enable the noexcept operator, which can check at compile time if a particular expression is declared to throw any exceptions.",
+      "loc": {
+        "heading": "Notes",
+        "lines": [
+          657,
+          657
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "Unlike pre-C++17 throw(), noexcept does not call std::unexpected, may or may not unwind the stack, and calls std::terminate.",
+      "quote": "Unlike pre-C++17 throw(), noexcept will not call std::unexpected, may or may not unwind the stack, and will call std::terminate",
+      "loc": {
+        "heading": "Notes",
+        "lines": [
+          661,
+          661
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "The See also list names the noexcept operator (C++11) as the construct that determines if an expression throws.",
+      "quote": "noexcept operator(C++11) … determines if an expression throws any exceptions",
+      "loc": {
+        "heading": "See also",
+        "lines": [
+          744,
+          746
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "std::expected (C++23, header <expected>) holds either an expected value of type T or an unexpected value of type E, and is never valueless.",
+      "quote": "The class template std::expected provides a way to represent either of two values: an expected value of type T, or an unexpected value of type E. expected is never valueless.",
+      "loc": {
+        "heading": "std::expected",
+        "lines": [
+          588,
+          588
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "std::expected is defined in header <expected>, since C++23.",
+      "quote": "Defined in header <expected> … template< class T, class E > class expected;",
+      "loc": {
+        "heading": "std::expected",
+        "lines": [
+          565,
+          576
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Helper class std::unexpected (C++23) is the class template for a value represented as an unexpected value.",
+      "quote": "unexpected … (C++23) … represented as an unexpected value",
+      "loc": {
+        "heading": "Helper classes",
+        "lines": [
+          846,
+          851
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "std::bad_expected_access (C++23) is the exception for checked access to an expected that holds an unexpected value.",
+      "quote": "exception indicating checked access to an expected that contains an unexpected value",
+      "loc": {
+        "heading": "Helper classes",
+        "lines": [
+          855,
+          860
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Feature-test macro __cpp_lib_expected has value 202202L for C++23.",
+      "quote": "__cpp_lib_expected | 202202L | (C++23) |",
+      "loc": {
+        "heading": "Notes",
+        "lines": [
+          886,
+          889
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "The See also entry describes std::optional (C++17) as a wrapper that may or may not hold an object.",
+      "quote": "a wrapper that may or may not hold an object",
+      "loc": {
+        "heading": "See also",
+        "lines": [
+          1004,
+          1009
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "The official name is contract assertions (since C++26): properties of program state expected to hold at certain points during execution.",
+      "quote": "Contract assertions allow the programmer to specify properties of the state of the program that are expected to hold at certain points during execution.",
+      "loc": {
+        "heading": "Contract assertions (since C++26)",
+        "lines": [
+          449,
+          450
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "Contract assertions come from function contract specifiers and contract_assert statements; each has a bool predicate.",
+      "quote": "Contract assertions are introduced by function contract specifiers and contract_assert statements. Each contract assertion has a predicate",
+      "loc": {
+        "heading": "Explanation",
+        "lines": [
+          476,
+          476
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "The keywords are contract_assert, pre and post; function contract specifiers specify preconditions (pre) and postconditions (post).",
+      "quote": "contract_assert, pre, post … function contract specifiers (C++26) … specifies preconditions (pre) and postconditions (post)",
+      "loc": {
+        "heading": "Keywords",
+        "lines": [
+          682,
+          695
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "Each evaluation uses one evaluation semantic, and which one is implementation-defined; the page's table names ignore, observe, enforce and quick-enforce.",
+      "quote": "It is implementation-defined which evaluation semantic is used for any given evaluation of a contract assertion.",
+      "loc": {
+        "heading": "Evaluating contract assertions",
+        "lines": [
+          517,
+          518
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "The evaluation-semantic table lists observe, enforce and quick-enforce as checking semantics (ignore is the fourth, see F72).",
+      "quote": "observe … enforce … quick-enforce",
+      "loc": {
+        "heading": "Evaluating contract assertions",
+        "lines": [
+          496,
+          510
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S4",
+      "summary": "Under the ignore semantic, evaluating a contract assertion has no effect.",
+      "quote": "If the “ignore” semantic is used, the evaluation of a contract assertion has no effect.",
+      "loc": {
+        "heading": "Evaluating contract assertions",
+        "lines": [
+          521,
+          521
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "Outside constant evaluation, quick-enforce makes the program contract-terminated; enforce and observe call the contract-violation handler.",
+      "quote": "If the evaluation semantic is “quick-enforce”, the program is contract-terminated. … If the evaluation semantic is “enforce” or “observe”, the contract-violation handler is invoked",
+      "loc": {
+        "heading": "Handling contract violations",
+        "lines": [
+          549,
+          551
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "A contract-terminated program ends by std::terminate, std::abort, or plain termination, implementation-defined.",
+      "quote": "it is implementation-defined (depending on context) whether std::terminate is called, std::abort is called, or execution is terminated (no further execution steps occur).",
+      "loc": {
+        "heading": "Contract-terminated programs",
+        "lines": [
+          559,
+          566
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "The contract-violation handler is a function named ::handle_contract_violation.",
+      "quote": "The contract-violation handler of a program is a function named ::handle_contract_violation:",
+      "loc": {
+        "heading": "Contract-violation handler",
+        "lines": [
+          570,
+          570
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "Feature-test macro __cpp_contracts has value 202502L for C++26.",
+      "quote": "__cpp_contracts | 202502L | (C++26) |",
+      "loc": {
+        "heading": "Notes",
+        "lines": [
+          664,
+          666
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "Core Guidelines rule ids are a section letter plus a number (e.g. C.7); gaps in numbering are left on purpose.",
+      "quote": "A rule reference number – e.g., C.7 (the 7th rule related to classes). Since the major sections are not inherently ordered, we use letters as the first part of a rule reference “number”. We leave gaps in the numbering to minimize “disruption” when we add or remove rules.",
+      "loc": {
+        "heading": "In.struct: The structure of this document",
+        "lines": [
+          495,
+          497
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "Section E is titled \"Error handling\" and frames it as detecting errors, transmitting them to a handler, preserving a valid state and avoiding leaks.",
+      "quote": "E: Error handling … Error handling involves: … Detecting an error … Transmitting information about an error to some handler code … Preserving a valid state of the program … Avoiding resource leaks",
+      "loc": {
+        "heading": "E: Error handling",
+        "lines": [
+          16549,
+          16557
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "Rule E.2 says to throw an exception when a function cannot perform its assigned task.",
+      "quote": "E.2: Throw an exception to signal that a function can’t perform its assigned task",
+      "loc": {
+        "heading": "E: Error handling",
+        "lines": [
+          16581,
+          16581
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "Rule E.12 says to use noexcept when exiting a function by a throw is impossible or unacceptable.",
+      "quote": "E.12: Use noexcept when exiting a function because of a throw is impossible or unacceptable",
+      "loc": {
+        "heading": "E: Error handling",
+        "lines": [
+          16595,
+          16595
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "Rules E.14 and E.15 cover exception types: use purpose-designed user-defined types, throw by value and catch by reference.",
+      "quote": "E.14: Use purpose-designed user-defined types as exceptions (not built-in types) … E.15: Throw by value, catch exceptions from a hierarchy by reference",
+      "loc": {
+        "heading": "E: Error handling",
+        "lines": [
+          16599,
+          16601
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "Rule E.16 lists operations that must never fail: destructors, deallocation, swap, and exception-type copy/move construction.",
+      "quote": "E.16: Destructors, deallocation, swap, and exception type copy/move construction must never fail",
+      "loc": {
+        "heading": "E: Error handling",
+        "lines": [
+          16603,
+          16603
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "Rules E.25 to E.27 cover code that cannot throw: simulate RAII, consider failing fast, use error codes systematically; E.28 avoids global error state such as errno.",
+      "quote": "E.25: If you can’t throw exceptions, simulate RAII for resource management … E.26: If you can’t throw exceptions, consider failing fast … E.27: If you can’t throw exceptions, use error codes systematically … E.28: Avoid error handling based on global state (e.g. errno)",
+      "loc": {
+        "heading": "E: Error handling",
+        "lines": [
+          16611,
+          16617
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "Rule F.6 says to declare a function noexcept if it must not throw, because such a program should terminate as soon as possible on that error.",
+      "quote": "F.6: If your function must not throw, declare it noexcept … If an exception is not supposed to be thrown, the program cannot be assumed to cope with the error and should be terminated as soon as possible.",
+      "loc": {
+        "heading": "F: Functions",
+        "lines": [
+          2950,
+          2954
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "Rules C.36 and C.37: a destructor must not fail, and destructors should be noexcept.",
+      "quote": "C.36: A destructor must not fail … C.37: Make destructors noexcept",
+      "loc": {
+        "heading": "C: Classes and class hierarchies",
+        "lines": [
+          5240,
+          5242
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "Rule I.10 says to use exceptions to signal a failure to perform a required task.",
+      "quote": "I.10: Use exceptions to signal a failure to perform a required task",
+      "loc": {
+        "heading": "I: Interfaces",
+        "lines": [
+          1422,
+          1422
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "Under F.21 the guide names optional<T> and expected<T, error_code> as alternatives to pair or tuple for returned values.",
+      "quote": "Another option is to use optional<T> or expected<T, error_code>, rather than pair or tuple.",
+      "loc": {
+        "heading": "F.21: To return multiple “out” values, prefer returning a struct",
+        "lines": [
+          3614,
+          3614
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "The guide uses the names \"basic guarantee\" and \"strong guarantee\" when discussing copy assignment.",
+      "quote": "By writing directly to the target elements, we will get only the basic guarantee rather than the strong guarantee offered by the swap technique.",
+      "loc": {
+        "heading": "C.60: Make copy assignment non-virtual, take the parameter by const&, and return by non-const&",
+        "lines": [
+          6623,
+          6623
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "The guide quotes C++03: a destructor that exits with an exception during stack unwinding causes terminate to be called.",
+      "quote": "If a destructor called during stack unwinding exits with an exception, terminate is called (15.5.1). So destructors should generally catch exceptions and not let them propagate out of the destructor. –[C++03] §15.2(3)",
+      "loc": {
+        "heading": "Discussion: Destructors, deallocation, and swap must never fail",
+        "lines": [
+          23568,
+          23568
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "LLVM's manual sorts errors into two categories, programmatic and recoverable, each with its own handling strategy.",
+      "quote": "Errors fall into two broad categories: programmatic and recoverable, with different strategies for handling and reporting.",
+      "loc": {
+        "heading": "Error handling",
+        "lines": [
+          999,
+          1001
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "Programmatic errors are violations of program invariants or API contracts, i.e. bugs in the program itself.",
+      "quote": "Programmatic errors are violations of program invariants or API contracts, and represent bugs within the program itself.",
+      "loc": {
+        "heading": "Programmatic Errors",
+        "lines": [
+          1005,
+          1006
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "The tools for programmatic errors are assertions and llvm_unreachable; assertions should carry a message describing the invariant.",
+      "quote": "The fundamental tools for handling programmatic errors are assertions and the llvm_unreachable function. Assertions are used to express invariant conditions, and should include a message describing the invariant:",
+      "loc": {
+        "heading": "Programmatic Errors",
+        "lines": [
+          1010,
+          1012
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "llvm_unreachable documents control flow that should never be entered if invariants hold.",
+      "quote": "The llvm_unreachable function can be used to document areas of control flow that should never be entered if the program invariants hold:",
+      "loc": {
+        "heading": "Programmatic Errors",
+        "lines": [
+          1016,
+          1017
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "Recoverable errors come from the program's environment (missing file, dropped connection, malformed input).",
+      "quote": "Recoverable errors represent an error in the program’s environment, for example, a resource failure (a missing file, a dropped network connection, etc.), or malformed input.",
+      "loc": {
+        "heading": "Recoverable Errors",
+        "lines": [
+          1044,
+          1046
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "Recoverable errors use LLVM's Error scheme: return values, where the Error class is a lightweight wrapper for user-defined error types.",
+      "quote": "Recoverable errors are modeled using LLVM’s Error scheme. This scheme represents errors using function return values, similar to classic C integer error codes, or C++’s std::error_code. However, the Error class is actually a lightweight wrapper for user-defined error types",
+      "loc": {
+        "heading": "Recoverable Errors",
+        "lines": [
+          1060,
+          1063
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "Error converts to bool as true for error, false for success.",
+      "quote": "Error values can be implicitly converted to bool: true for error, false for success",
+      "loc": {
+        "heading": "Recoverable Errors",
+        "lines": [
+          1106,
+          1107
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "Expected<T> is for fallible functions that return a value; it holds a T or an Error and converts to bool with the opposite convention (true for success).",
+      "quote": "For functions that can fail but need to return a value the Expected<T> utility can be used. Values of this type can be constructed with either a T, or an Error. Expected<T> values are also implicitly convertible to boolean, but with the opposite convention to Error: true for success, false for error.",
+      "loc": {
+        "heading": "Recoverable Errors",
+        "lines": [
+          1117,
+          1121
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "Every Error, success or failure, must be checked or moved from before destruction; an unchecked Error aborts the program in its destructor.",
+      "quote": "All Error instances, whether success or failure, must be either checked or moved from (via std::move or a return) before they are destructed. Accidentally discarding an unchecked error will cause a program to abort at the point where the unchecked value’s destructor is run",
+      "loc": {
+        "heading": "Recoverable Errors",
+        "lines": [
+          1198,
+          1201
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "Older LLVM APIs use std::error_code and ErrorOr<T>, which plays Expected<T>'s role but wraps a std::error_code.",
+      "quote": "Many existing LLVM APIs use std::error_code and its partner ErrorOr<T> (which plays the same role as Expected<T>, but wraps a std::error_code",
+      "loc": {
+        "heading": "Interoperability with std::error_code and ErrorOr",
+        "lines": [
+          1310,
+          1311
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S7",
+      "summary": "The Google guide's section \"Exceptions\" opens with its rule that Google does not use C++ exceptions.",
+      "quote": "We do not use C++ exceptions.",
+      "loc": {
+        "heading": "Exceptions",
+        "lines": [
+          2595,
+          2595
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S7",
+      "summary": "Google names the \"basic exception safety guarantee\": callers of a newly throwing function must give it or never catch and accept termination.",
+      "quote": "Either they must make at least the basic exception safety guarantee, or they must never catch the exception and be happy with the program terminating as a result.",
+      "loc": {
+        "heading": "Cons",
+        "lines": [
+          2619,
+          2621
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S7",
+      "summary": "The ban also covers std::exception_ptr and std::nested_exception, and Windows code is an exception to the rule.",
+      "quote": "This prohibition also applies to exception handling related features such as std::exception_ptr and std::nested_exception. … There is an exception to this rule (no pun intended) for Windows code.",
+      "loc": {
+        "heading": "Decision",
+        "lines": [
+          2671,
+          2675
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "The Google section \"noexcept\" states the rule: specify noexcept when it is useful and correct.",
+      "quote": "Specify noexcept when it is useful and correct.",
+      "loc": {
+        "heading": "noexcept",
+        "lines": [
+          2679,
+          2679
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S7",
+      "summary": "Google defines the noexcept specifier (escape means crash via std::terminate) separately from the noexcept operator (compile-time check).",
+      "quote": "The noexcept specifier is used to specify whether a function will throw exceptions or not. If an exception escapes from a function marked noexcept, the program crashes via std::terminate. … The noexcept operator performs a compile-time check that returns true if an expression is declared to not throw any exceptions.",
+      "loc": {
+        "heading": "Definition",
+        "lines": [
+          2683,
+          2688
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S7",
+      "summary": "noexcept may be used for performance only when it matches the intended semantics: a throw from the body would be a fatal error.",
+      "quote": "You may use noexcept when it is useful for performance if it accurately reflects the intended semantics of your function, i.e., that if an exception is somehow thrown from within the function body then it represents a fatal error.",
+      "loc": {
+        "heading": "Decision",
+        "lines": [
+          2712,
+          2714
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S8",
+      "summary": "Header <exception> provides the classes and functions related to exception handling.",
+      "quote": "The header <exception> provides several classes and functions related to exception handling in C++ programs.",
+      "loc": {
+        "heading": "Exception handling",
+        "lines": [
+          390,
+          390
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S8",
+      "summary": "std::terminate is the function called when exception handling fails.",
+      "quote": "terminate … function called when exception handling fails",
+      "loc": {
+        "heading": "Handling of failures in exception handling",
+        "lines": [
+          496,
+          499
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S8",
+      "summary": "The old std::unexpected function (deprecated C++11, removed C++17) was called when a dynamic exception specification was violated.",
+      "quote": "unexpected … (deprecated in C++11)(removed in C++17) … function called when dynamic exception specification is violated",
+      "loc": {
+        "heading": "Handling of exception specification violations (until C++17)",
+        "lines": [
+          537,
+          542
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S8",
+      "summary": "<stdexcept> classes split into logic errors (faulty program logic, may be preventable) and runtime errors (events beyond the program's scope).",
+      "quote": "These classes can be divided into two categories: logic errors and runtime errors. Logic errors are a consequence of faulty logic within the program and may be preventable. Runtime errors are due to events beyond the scope of the program and cannot easily be predicted.",
+      "loc": {
+        "heading": "Exception categories",
+        "lines": [
+          575,
+          575
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S8",
+      "summary": "Header <system_error> (since C++11) holds types for error conditions from the OS, stream I/O, std::future and other low-level APIs.",
+      "quote": "The header <system_error> defines types and functions used to report error conditions originating from the operating system, streams I/O, std::future, or other low-level APIs.",
+      "loc": {
+        "heading": "System error (since C++11)",
+        "lines": [
+          675,
+          675
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S8",
+      "summary": "std::error_condition (C++11) holds a portable error code.",
+      "quote": "error_condition … holds a portable error code",
+      "loc": {
+        "heading": "System error (since C++11)",
+        "lines": [
+          708,
+          713
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S8",
+      "summary": "std::error_code (C++11) holds a platform-dependent error code.",
+      "quote": "error_code … holds a platform-dependent error code",
+      "loc": {
+        "heading": "System error (since C++11)",
+        "lines": [
+          726,
+          731
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S8",
+      "summary": "std::system_error (C++11) is the exception class for reporting conditions that have an error_code.",
+      "quote": "system_error … exception class used to report conditions that have an error_code",
+      "loc": {
+        "heading": "System error (since C++11)",
+        "lines": [
+          735,
+          740
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S8",
+      "summary": "std::error_category is the base class for error categories.",
+      "quote": "error_category … base class for error categories",
+      "loc": {
+        "heading": "System error (since C++11)",
+        "lines": [
+          681,
+          686
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S8",
+      "summary": "Assertions (header <cassert>) help check preconditions; assert aborts if the condition is false and may be disabled for release builds.",
+      "quote": "Assertions help to implement checking of preconditions in programs. … assert … aborts the program if the user-specified condition is not true. May be disabled for release builds.",
+      "loc": {
+        "heading": "Assertions",
+        "lines": [
+          746,
+          755
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "what does a throw out of a noexcept function do to the stack?",
+      "facts": [
+        "F17",
+        "F61"
+      ],
+      "note": "cppreference says noexcept may or may not unwind the stack before std::terminate; Google says only that the program crashes via std::terminate, leaving out the unwinding condition"
+    },
+    {
+      "id": "X2",
+      "topic": "the name std::unexpected names two different things",
+      "facts": [
+        "F4",
+        "F65",
+        "F21"
+      ],
+      "note": "the pre-C++17 std::unexpected is a function for violated dynamic exception specifications; the C++23 std::unexpected is the class template used with std::expected"
+    }
+  ]
+}

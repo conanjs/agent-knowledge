@@ -13,7 +13,7 @@ ranked-sources: true
 # Smart pointers and special member functions: the rules by guide
 
 ## Summary
-**TL;DR:** The C++ Core Guidelines give resource management two rule families: the R rules (who owns an object, which smart pointer holds it, how a smart pointer is passed to a function) and the C rules for the special member functions (destructor, copy and move operations). Their centre is C.20, "If you can avoid defining default operations, do" (the rule of zero), and C.21, define or `=delete` all of them once you define or `=delete` any (the rule of five) ✅[^cg]. The Google C++ Style Guide states its own rules on the same ground and differs from the Core Guidelines on how many copy and move operations a class has to declare ✅[^google][^cg]; Abseil tip 126 adds rules on creating owners (`make_unique`, `WrapUnique`) ✅[^totw126].
+**TL;DR:** Two Core Guidelines rule families cover this ground: the R rules in the "Resource management" section (who owns an object, which smart pointer holds it, how a smart pointer is passed to a function) and the C rules on the default operations in the "Classes and class hierarchies" section (destructor, copy and move operations). Two of the C rules have names: C.20, "If you can avoid defining default operations, do" (the rule of zero), and C.21, define or `=delete` all of them once you define or `=delete` any (the rule of five) ✅[^cg]. The Google C++ Style Guide states its own rules on the same ground and differs from the Core Guidelines on how many copy and move operations a class has to declare ✅[^google][^cg]; Abseil tip 126 adds rules on creating owners (`make_unique`, `WrapUnique`) ✅[^totw126].
 **Use this when:** you need the exact rule, its id, how binding its wording is and the reason its guide gives, before you cite it in a review, a team standard or a clang-tidy configuration.
 **Not this doc:** the ownership model and its misconceptions → [ownership-and-raii.md](ownership-and-raii.md); picking a holder for one resource step by step → [choose-how-to-hold-a-resource.md](choose-how-to-hold-a-resource.md).
 
@@ -26,12 +26,14 @@ ranked-sources: true
 
 ## Catalog
 
+The clang-tidy check column is sourced in "clang-tidy checks named above".
+
 ### Core Guidelines: owners and allocation (R.1 to R.11)
 
 | Rule id | Rule | Strength | Stated reason | clang-tidy check | Source |
 |---|---|---|---|---|---|
 | R.1 | Manage resources automatically using resource handles and RAII | do | "To avoid leaks and the complexity of manual resource management"; acquire in a constructor, release in the destructor | none named | ✅[^cg] |
-| R.3 | A raw pointer (a `T*`) is non-owning | fact | Nothing in the standard or in most code says otherwise, and owning pointers have to be identified so that their objects can be deleted reliably and efficiently. Stated exception: legacy code, especially code that must stay compilable as C or meet C through ABIs | `cppcoreguidelines-owning-memory` (implements) | ✅[^cg] |
+| R.3 | A raw pointer (a `T*`) is non-owning | fact | Nothing in the standard or in most code says otherwise, and the guide wants owning pointers identified so that their objects can be deleted reliably and efficiently. Stated exception: legacy code, especially code that must stay compilable as C or meet C through ABIs | `cppcoreguidelines-owning-memory` (implements) | ✅[^cg] |
 | R.4 | A raw reference (a `T&`) is non-owning | fact | Same reason as R.3, for references; enforcement is "See the raw pointer rule" | none named | ✅[^cg] |
 | R.5 | Prefer scoped objects, don't heap-allocate unnecessarily | prefer | A scoped object (a local object, a global object or a member) has no separate allocation and deallocation cost beyond its containing scope or object. Stated exception: with limited stack space a local `const unique_ptr<BigObject>` is OK | none named | ✅[^cg] |
 | R.10 | Avoid `malloc()` and `free()` | avoid | They do not support construction and destruction and do not mix well with `new` and `delete` | `cppcoreguidelines-no-malloc` (by name) | ✅[^cg] |
@@ -99,7 +101,7 @@ ranked-sources: true
 |---|---|---|---|---|---|
 | C.80 | Use `=default` if you have to be explicit about using the default semantics | do, if | The compiler is more likely to get the default semantics right, "and you cannot implement these functions better than the compiler" | `modernize-use-equals-default` (by name) | ✅[^cg] |
 | C.81 | Use `=delete` when you want to disable default behavior (without wanting an alternative) | do, when | "In a few cases, a default operation is not desirable" | `modernize-use-equals-delete` (by name) | ✅[^cg] |
-| C.82 | Don't call virtual functions in constructors and destructors | do not | The function called is that of the object constructed so far, not a possibly overriding one in a derived class; a call to an unimplemented pure virtual function from a constructor or destructor is UB | none named | ✅[^cg] |
+| C.82 | Don't call virtual functions in constructors and destructors | do not | The function called is that of the object constructed so far, not a possibly overriding one in a derived class; a call to an unimplemented pure virtual function from a constructor or destructor is UB | `clang-analyzer-optin.cplusplus.VirtualCall`, `clang-analyzer-cplusplus.PureVirtualCall` (by name) | ✅[^cg][^tidy-list] |
 
 ### Google C++ Style Guide: Ownership and Smart Pointers
 
@@ -142,11 +144,12 @@ ranked-sources: true
 | `cppcoreguidelines-noexcept-destructor`, `cppcoreguidelines-noexcept-move-operations` | by name (C.37, C.66); the list gives them as aliases that redirect to `performance-noexcept-destructor` and `performance-noexcept-move-constructor` | yes, both | ✅[^tidy-list] |
 | `cppcoreguidelines-c-copy-assignment-signature` | by name (C.60); an alias that redirects to `misc-unconventional-assign-operator` | no | ✅[^tidy-list] |
 | `modernize-use-equals-default`, `modernize-use-equals-delete` | by name (C.80, C.81) | yes, both | ✅[^tidy-list] |
+| `clang-analyzer-optin.cplusplus.VirtualCall`, `clang-analyzer-cplusplus.PureVirtualCall` | by name (C.82); the list gives them as aliases of the Clang Static Analyzer checks `optin.cplusplus.VirtualCall` and `cplusplus.PureVirtualCall` | no, both | ✅[^tidy-list] |
 | `cppcoreguidelines-no-malloc`, `cppcoreguidelines-slicing`, `bugprone-unhandled-self-assignment` | by name (R.10, C.67, C.62) | no, all three | ✅[^tidy-list] |
 | `bugprone-use-after-move`, `misc-uniqueptr-reset-release`, `readability-uniqueptr-delete-release`, `bugprone-shared-ptr-array-mismatch` | Also in the list for moves and smart pointers; no rule in this catalog is matched to them | `bugprone-use-after-move` no; the other three yes | ✅[^tidy-list] |
 
 ## Lookup notes
-- **The rule of three, five and zero, as cppreference words them (Rank 5).** Three: a class that requires a user-defined destructor, copy constructor or copy assignment operator "almost certainly requires all three". Five: because a user-defined destructor, copy constructor or copy assignment operator prevents the implicit move constructor and move assignment, a class for which move semantics are desirable has to declare all five. Zero: classes with custom destructors, copy or move operations should deal exclusively with ownership, and other classes should not have them; cppreference points to C.20 for it ✅[^cppref-r35]. The Core Guidelines name only two of these: C.20 is "the rule of zero" and C.21 "the rule of five" ✅[^cg].
+- **The rule of three, five and zero, as cppreference words them (Rank 3).** Three: a class that requires a user-defined destructor, copy constructor or copy assignment operator "almost certainly requires all three". Five: because a user-defined destructor, copy constructor or copy assignment operator prevents the implicit move constructor and move assignment, a class for which move semantics are desirable has to declare all five. Zero: classes with custom destructors, copy or move operations should deal exclusively with ownership, and other classes should not have them; cppreference points to C.20 for it ✅[^cppref-r35]. The Core Guidelines name only two of these: C.20 is "the rule of zero" and C.21 "the rule of five" ✅[^cg].
 - **Misconception: "every class needs all five".** C.21 is conditional (it starts with "If you define or `=delete` any"), C.20 says to avoid defining any when you can, the destructor section says that for most classes the answer to "does this class need a destructor?" is no, and a C.21 note ends: "To avoid the tedium and the possibility of errors, try to follow the rule of zero" ✅[^cg]. cppreference adds that, unlike the rule of three, leaving out the move operations "is usually not an error, but a missed optimization opportunity" ✅[^cppref-r35].
 - **The guides differ on how much to declare.** The Core Guidelines ask for all of the copy, move and destructor functions once one is declared (C.21) ✅[^cg]. The Google guide asks only that copyability and movability be clear, and says declaring or deleting all four copy and move operations is "permitted, but not required" ✅[^google]. Each is its own project's rule; neither source ranks the other. The clang-tidy check for C.21 has options for this: `AllowMissingMoveFunctions` (default false) stops it flagging classes that define no move operations at all, and `AllowMissingMoveFunctionsWhenCopyIsDeleted` (default false) is described as related to the Google guide's "Copyable and Movable Types" ✅[^tidy-smf].
 - **A virtual destructor is a declared destructor.** C.21's example defines it as `virtual ~AbstractBase() = default;` and, to prevent slicing as per C.67, makes the copy and move operations protected or `=delete`d ✅[^cg]. With `AllowSoleDefaultDtor` set to true (default false), the C.21 check triggers on a destructor only if it is defined and not defaulted ✅[^tidy-smf].
@@ -163,18 +166,18 @@ ranked-sources: true
 - Cite each rule with its own verb: C.31 and C.36 say "must", C.35 and C.67 "should", R.21 "prefer", and in the two Google sections read here "never" is used for `std::auto_ptr`.
 
 ## Verification status
-- Verified: 87 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-09
+- Verified: 88 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-09
 
 ## References
 - [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) — Bjarne Stroustrup and Herb Sutter (editors), Standard C++ Foundation, living (page dated Jun 14, 2026). Rank 1. Backs: Summary; Catalog, all R and C rule tables; Lookup notes. [^cg]
 - [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) — Google, living. Rank 1. Backs: Summary; Catalog, the two Google tables; Lookup notes. [^google]
-- [Tip of the Week #126: `make_unique` is the new `new`](https://abseil.io/tips/126) — Abseil (James Dennett, from a post by Titus Winters), 2016. Rank 1. Backs: Catalog, Abseil table; Lookup notes. [^totw126]
 - [clang-tidy: Clang-Tidy Checks (list)](https://clang.llvm.org/extra/clang-tidy/checks/list.html) — LLVM project, living. Rank 1. Backs: Catalog, checks table; Lookup notes. [^tidy-list]
 - [Clang-Tidy](https://clang.llvm.org/extra/clang-tidy/) — LLVM project, living. Rank 1. Backs: Scope, the `cppcoreguidelines-` prefix. [^tidy-main]
 - [clang-tidy: cppcoreguidelines-special-member-functions](https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/special-member-functions.html) — LLVM project, living. Rank 1. Backs: Catalog, checks table; Lookup notes, check options. [^tidy-smf]
 - [clang-tidy: cppcoreguidelines-owning-memory](https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/owning-memory.html) — LLVM project, living. Rank 1. Backs: Catalog, checks table. [^tidy-own]
 - [clang-tidy: cppcoreguidelines-virtual-class-destructor](https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/virtual-class-destructor.html) — LLVM project, living. Rank 1. Backs: Catalog, checks table. [^tidy-vcd]
-- [The rule of three/five/zero](https://en.cppreference.com/w/cpp/language/rule_of_three) — cppreference.com (community wiki), living. Rank 5. Backs: Lookup notes, the three rules and the misconception. [^cppref-r35]
+- [The rule of three/five/zero](https://en.cppreference.com/w/cpp/language/rule_of_three) — cppreference.com (community wiki), living. Rank 3. Backs: Lookup notes, the three rules and the misconception. [^cppref-r35]
+- [Tip of the Week #126: `make_unique` is the new `new`](https://abseil.io/tips/126) — Abseil (James Dennett, from a post by Titus Winters), 2016. Rank 4. Backs: Catalog, Abseil table; Lookup notes. [^totw126]
 - `research/cpp/sources-2026-12-09/` — the saved page texts (`cache/`), and the three clang-tidy check pages fetched for this doc (`extra/smart-pointers-and-special-members/`).
 
 ## Related
