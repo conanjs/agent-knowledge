@@ -1,0 +1,1836 @@
+{
+ "profile": "practitioner",
+ "question": "How are the C++ function and class design rules applied and checked in practice? Find: the clang-tidy checks that enforce them (for example cppcoreguidelines-*, google-*, modernize-*, performance-* and misc-* checks on pass-by-value, explicit constructors, override, slicing, virtual destructors, const parameters, enum and operator rules), compiler warnings that catch them (for example -Wnon-virtual-dtor, -Wsuggest-override, -Wreorder), and Abseil Tips that apply the rules with concrete code (pass-by-value and copy elision, return values versus output parameters, explicit on multi-parameter constructors). For each: the exact check or flag name, what it flags, and an example input and output (code and diagnostic or fix) quoted from the page.",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+   "cache": "cache/a7146e59534c.txt",
+   "fetched": "2026-12-09T08:29:06Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, LLVM project, 24.0.0git in-progress docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://abseil.io/tips/",
+   "cache": "cache/66ebeb359073.txt",
+   "fetched": "2026-12-09T08:29:06Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (Google engineering guidance published as Abseil Tips of the Week; company engineering literature)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/pass-by-value.html",
+   "cache": "cache/c66ff816f261.txt",
+   "fetched": "2026-12-09T08:29:31Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, LLVM project, 24.0.0git in-progress docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/misc/explicit-constructor.html",
+   "cache": "cache/5d6a862c7297.txt",
+   "fetched": "2026-12-09T08:29:32Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, LLVM project, 24.0.0git in-progress docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/google/explicit-constructor.html",
+   "cache": "cache/35608535d9d6.txt",
+   "fetched": "2026-12-09T08:29:32Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, LLVM project, 24.0.0git in-progress docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/use-override.html",
+   "cache": "cache/9c139468d5f0.txt",
+   "fetched": "2026-12-09T08:29:33Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, LLVM project, 24.0.0git in-progress docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/slicing.html",
+   "cache": "cache/42148f55befa.txt",
+   "fetched": "2026-12-09T08:29:34Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, LLVM project, 24.0.0git in-progress docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S8",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/virtual-class-destructor.html",
+   "cache": "cache/029729776ae1.txt",
+   "fetched": "2026-12-09T08:29:35Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, LLVM project, 24.0.0git in-progress docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S9",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/readability/avoid-const-params-in-decls.html",
+   "cache": "cache/284e40ea5908.txt",
+   "fetched": "2026-12-09T08:29:35Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, LLVM project, 24.0.0git in-progress docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S10",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/performance/unnecessary-value-param.html",
+   "cache": "cache/2ff55048d726.txt",
+   "fetched": "2026-12-09T08:29:36Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, LLVM project, 24.0.0git in-progress docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S11",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/misc/unconventional-assign-operator.html",
+   "cache": "cache/807cb212cb56.txt",
+   "fetched": "2026-12-09T08:29:37Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, LLVM project, 24.0.0git in-progress docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S12",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/use-enum-class.html",
+   "cache": "cache/f5f949f7354d.txt",
+   "fetched": "2026-12-09T08:29:38Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, LLVM project, 24.0.0git in-progress docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S13",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/misc/non-private-member-variables-in-classes.html",
+   "cache": "cache/2d64fdebea67.txt",
+   "fetched": "2026-12-09T08:29:38Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, LLVM project, 24.0.0git in-progress docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S14",
+   "url": "https://abseil.io/tips/117",
+   "cache": "cache/53a628f7bb93.txt",
+   "fetched": "2026-12-09T08:29:40Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (Google engineering guidance published as Abseil Tips of the Week; company engineering literature)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S15",
+   "url": "https://abseil.io/tips/176",
+   "cache": "cache/197d2014f762.txt",
+   "fetched": "2026-12-09T08:31:32Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (Google engineering guidance published as Abseil Tips of the Week; company engineering literature)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S16",
+   "url": "https://abseil.io/tips/142",
+   "cache": "cache/cc84887594d2.txt",
+   "fetched": "2026-12-09T08:29:40Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (Google engineering guidance published as Abseil Tips of the Week; company engineering literature)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S17",
+   "url": "https://abseil.io/tips/234",
+   "cache": "cache/d07ddf5e0889.txt",
+   "fetched": "2026-12-09T08:31:32Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (Google engineering guidance published as Abseil Tips of the Week; company engineering literature)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S18",
+   "url": "https://abseil.io/tips/109",
+   "cache": "cache/c8d64ec5086f.txt",
+   "fetched": "2026-12-09T08:31:04Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (Google engineering guidance published as Abseil Tips of the Week; company engineering literature)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S19",
+   "url": "https://abseil.io/tips/86",
+   "cache": "cache/7880741edca9.txt",
+   "fetched": "2026-12-09T08:31:05Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (Google engineering guidance published as Abseil Tips of the Week; company engineering literature)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S20",
+   "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/C_002b_002b-Dialect-Options.html",
+   "cache": "cache/9e8b3836e9e0.txt",
+   "fetched": "2026-12-09T08:30:30Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (GCC 15.2.0 manual, release-versioned)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S21",
+   "url": "https://releases.llvm.org/21.1.0/tools/clang/docs/DiagnosticsReference.html",
+   "cache": "cache/7aa946248298.txt",
+   "fetched": "2026-12-09T08:30:32Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Clang 21.1.0 release documentation)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "The clang-tidy check list saved here is the in-progress 24.0.0git documentation, not a release.",
+   "quote": "Extra Clang Tools 24.0.0git (In-Progress) Release Notes",
+   "loc": {
+    "heading": "Extra Clang Tools",
+    "lines": [
+     31,
+     31
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "In the check-aliases table, cppcoreguidelines-explicit-constructor redirects to misc-explicit-constructor.",
+   "quote": "cppcoreguidelines-explicit-constructor | misc-explicit-constructor",
+   "loc": {
+    "heading": "Check aliases#",
+    "lines": [
+     4833,
+     4836
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "In the check-aliases table, cppcoreguidelines-c-copy-assignment-signature redirects to misc-unconventional-assign-operator.",
+   "quote": "cppcoreguidelines-c-copy-assignment-signature | misc-unconventional-assign-operator",
+   "loc": {
+    "heading": "Check aliases#",
+    "lines": [
+     4825,
+     4828
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "In the check-aliases table, cppcoreguidelines-explicit-virtual-functions redirects to modernize-use-override.",
+   "quote": "cppcoreguidelines-explicit-virtual-functions | modernize-use-override",
+   "loc": {
+    "heading": "Check aliases#",
+    "lines": [
+     4842,
+     4845
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S2",
+   "summary": "The Abseil tips index lists #109 (meaningful const in function declarations) and #117 (copy elision and pass-by-value); #176 and #234 appear at lines 259 and 293.",
+   "quote": "TotW #109: Meaningful `const` in Function Declarations … TotW #117: Copy Elision and Pass-by-value",
+   "loc": {
+    "heading": "C++ Tips",
+    "lines": [
+     187,
+     193
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S3",
+   "summary": "modernize-pass-by-value states its transformation usually pays off when callers pass an rvalue and moving is cheap.",
+   "quote": "The transformation is usually beneficial when the calling code passes an rvalue and assumes the move construction is a cheap operation.",
+   "loc": {
+    "heading": "modernize-pass-by-value#",
+    "lines": [
+     1278,
+     1280
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S3",
+   "summary": "The page shows an lvalue argument to a by-value parameter is copy-constructed and a prvalue is move-constructed.",
+   "quote": "foo(str); // lvalue -> copy construction foo(get_str()); // prvalue -> move construction",
+   "loc": {
+    "heading": "modernize-pass-by-value#",
+    "lines": [
+     1286,
+     1287
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S3",
+   "summary": "The check currently rewrites only constructors.",
+   "quote": "Currently, only constructors are transformed to make use of pass-by-value.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     1292,
+     1292
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S3",
+   "summary": "It replaces const-reference constructor parameters that are copied into fields with by-value parameters moved with std::move(), adding <utility> if needed.",
+   "quote": "Replaces the uses of const-references constructor parameters that are copied into class fields. The parameter is then moved with std::move().",
+   "loc": {
+    "heading": "Pass-by-value in constructors#",
+    "lines": [
+     1297,
+     1298
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S3",
+   "summary": "Example fix (shown as a -/+ diff): the copied parameter becomes by-value and std::move-d; the parameter bound to a reference member stays const&.",
+   "quote": "- Foo(const std::string &Copied, const std::string &ReadOnly) … + Foo(std::string Copied, const std::string &ReadOnly) … + : Copied(std::move(Copied)), ReadOnly(ReadOnly)",
+   "loc": {
+    "heading": "Pass-by-value in constructors#",
+    "lines": [
+     1308,
+     1311
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S3",
+   "summary": "A parameter used more than once is left unchanged.",
+   "quote": "If the parameter is used more than once no transformation is performed since moved objects have an undefined state.",
+   "loc": {
+    "heading": "Pass-by-value in constructors#",
+    "lines": [
+     1328,
+     1329
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S3",
+   "summary": "Limitation: the fix can change behaviour when the referenced object is modified through a hidden reference (for example a base constructor) before the member init; the example field changes from \"bar\" to \"foo\".",
+   "quote": "A situation where the generated code can be wrong is when the object referenced is modified before the assignment in the init-list through a “hidden” reference.",
+   "loc": {
+    "heading": "Limitations#",
+    "lines": [
+     1346,
+     1347
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S3",
+   "summary": "With delayed template parsing (default on Windows) constructors in templated contexts are not transformed.",
+   "quote": "Delayed template parsing is enabled by default on Windows as a Microsoft extension",
+   "loc": {
+    "heading": "Note about delayed template parsing#",
+    "lines": [
+     1376,
+     1378
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S3",
+   "summary": "Option ValuesOnly (default false) limits warnings to copied parameters already passed by value.",
+   "quote": "When true, the check only warns about copied parameters that are already passed by value. Default is false.",
+   "loc": {
+    "heading": "ValuesOnly#",
+    "lines": [
+     1408,
+     1409
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S4",
+   "summary": "misc-explicit-constructor flags constructors callable with one argument and conversion operators that are not explicit.",
+   "quote": "Checks that constructors callable with a single argument and conversion operators are marked explicit to avoid the risk of unintentional implicit conversions.",
+   "loc": {
+    "heading": "misc-explicit-constructor#",
+    "lines": [
+     1272,
+     1274
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S4",
+   "summary": "Its example: two S objects with a non-explicit operator bool compare equal because both convert to bool.",
+   "quote": "The function will return true, since the objects are implicitly converted to bool before comparison, which is unlikely to be the intent.",
+   "loc": {
+    "heading": "misc-explicit-constructor#",
+    "lines": [
+     1289,
+     1290
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S4",
+   "summary": "Copy and move constructors and single initializer_list constructors should not be explicit.",
+   "quote": "However, copy and move constructors should not be explicit, as well as constructors taking a single initializer_list argument.",
+   "loc": {
+    "heading": "misc-explicit-constructor#",
+    "lines": [
+     1293,
+     1295
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S4",
+   "summary": "explicit(false) declarations (C++20) are treated as deliberately implicit and not diagnosed.",
+   "quote": "Declarations marked explicit(false) (since C++20) are treated as deliberately implicit and are not diagnosed",
+   "loc": {
+    "heading": "misc-explicit-constructor#",
+    "lines": [
+     1296,
+     1296
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S4",
+   "summary": "Fix example: explicit is added to S(int) and operator bool, and removed from the copy constructor.",
+   "quote": "struct S { S(int a); explicit S(const S&); operator bool() const; ... will become struct S { explicit S(int a); S(const S&); explicit operator bool() const;",
+   "loc": {
+    "heading": "misc-explicit-constructor#",
+    "lines": [
+     1300,
+     1311
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S5",
+   "summary": "google-explicit-constructor is now an alias of misc-explicit-constructor (in these in-progress docs).",
+   "quote": "This check is an alias for misc-explicit-constructor.",
+   "loc": {
+    "heading": "google-explicit-constructor#",
+    "lines": [
+     1272,
+     1273
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S5",
+   "summary": "The alias page points to the Google style guide section on explicit constructors.",
+   "quote": "See https://google.github.io/styleguide/cppguide.html#Explicit_Constructors",
+   "loc": {
+    "heading": "google-explicit-constructor#",
+    "lines": [
+     1275,
+     1275
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S6",
+   "summary": "modernize-use-override adds override to overriding virtual functions and removes the redundant virtual.",
+   "quote": "Adds override (introduced in C++11) to overridden virtual functions and removes virtual from those functions as it is not required.",
+   "loc": {
+    "heading": "modernize-use-override#",
+    "lines": [
+     1272,
+     1273
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S6",
+   "summary": "override lets the compiler error when the base signature changes or the override signature is wrong.",
+   "quote": "This can be useful as compilers can generate a compile time error when: The base class implementation function signature changes. The user has not created the override with the correct signature.",
+   "loc": {
+    "heading": "modernize-use-override#",
+    "lines": [
+     1284,
+     1288
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S6",
+   "summary": "Option IgnoreDestructors (default false) skips destructors.",
+   "quote": "If set to true, this check will not diagnose destructors. Default is false.",
+   "loc": {
+    "heading": "IgnoreDestructors#",
+    "lines": [
+     1294,
+     1294
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S6",
+   "summary": "By default the check treats override as redundant with final; AllowOverrideAndFinal keeps both, for builds using GCC -Wsuggest-override or -Werror=suggest-override.",
+   "quote": "If set to true, this check will not diagnose override as redundant with final. This is useful when code will be compiled by a compiler with warning/error checking flags requiring override explicitly on overridden members, such as GCC’s -Wsuggest-override or -Werror=suggest-override. Default is false.",
+   "loc": {
+    "heading": "AllowOverrideAndFinal#",
+    "lines": [
+     1303,
+     1310
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S6",
+   "summary": "Option AllowVirtualAndOverride (default false) stops flagging virtual as redundant with override.",
+   "quote": "If set to true, this check will not diagnose virtual as redundant with override. Default is false.",
+   "loc": {
+    "heading": "AllowVirtualAndOverride#",
+    "lines": [
+     1314,
+     1315
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S7",
+   "summary": "cppcoreguidelines-slicing flags copying a derived object into a base object, which discards derived members and virtual overrides.",
+   "quote": "Flags slicing of member variables or vtable. Slicing happens when copying a derived object into a base object: the members of the derived object (both member variables and virtual member functions) will be discarded.",
+   "loc": {
+    "heading": "cppcoreguidelines-slicing#",
+    "lines": [
+     1272,
+     1274
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S7",
+   "summary": "Example: passing a D to a by-value B parameter slices it, and b.f() calls B::f.",
+   "quote": "void use(B b) { // Missing reference, intended? b.f(); // Calls B::f. } D d; use(d); // Slice.",
+   "loc": {
+    "heading": "cppcoreguidelines-slicing#",
+    "lines": [
+     1280,
+     1285
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S7",
+   "summary": "The check implements Core Guidelines ES.63 and C.145.",
+   "quote": "This check implements ES.63 and C.145 from the C++ Core Guidelines.",
+   "loc": {
+    "heading": "cppcoreguidelines-slicing#",
+    "lines": [
+     1287,
+     1289
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S8",
+   "summary": "cppcoreguidelines-virtual-class-destructor flags classes with virtual functions whose destructor is neither public+virtual nor protected+non-virtual (Core Guidelines C.35).",
+   "quote": "Finds virtual classes whose destructor is neither public and virtual nor protected and non-virtual.",
+   "loc": {
+    "heading": "cppcoreguidelines-virtual-class-destructor#",
+    "lines": [
+     1272,
+     1273
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S8",
+   "summary": "It diagnoses any class with a virtual method, whether or not it is used as a base.",
+   "quote": "Note that this check will diagnose a class with a virtual method regardless of whether the class is used as a base class or not.",
+   "loc": {
+    "heading": "cppcoreguidelines-virtual-class-destructor#",
+    "lines": [
+     1280,
+     1281
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S8",
+   "summary": "Fixes exist for public non-virtual and protected virtual destructors; none for private destructors.",
+   "quote": "Fixes are available for user-declared and implicit destructors that are either public and non-virtual or protected and virtual. No fixes are offered for private destructors.",
+   "loc": {
+    "heading": "cppcoreguidelines-virtual-class-destructor#",
+    "lines": [
+     1283,
+     1285
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S8",
+   "summary": "Example: a protected virtual destructor is flagged and the fix removes virtual.",
+   "quote": "struct Foo { // NOK, protected destructor should not be virtual … struct Foo { // OK, destructor is not virtual anymore virtual void f(); protected: ~Foo(){}",
+   "loc": {
+    "heading": "Example#",
+    "lines": [
+     1294,
+     1311
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S8",
+   "summary": "Example: a public non-virtual destructor is flagged and the fix makes it virtual.",
+   "quote": "class Bar { // NOK, public destructor should be virtual … class Bar { // OK, destructor is now virtual virtual void f(); public: virtual ~Bar(){}",
+   "loc": {
+    "heading": "Example#",
+    "lines": [
+     1300,
+     1317
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S9",
+   "summary": "readability-avoid-const-params-in-decls flags top-level const on parameters in function declarations, since it does not affect the signature.",
+   "quote": "Checks whether a function declaration has parameters that are top level const. const values in declarations do not affect the signature of a function, so they should not be put there.",
+   "loc": {
+    "heading": "readability-avoid-const-params-in-decls#",
+    "lines": [
+     1272,
+     1276
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S9",
+   "summary": "Example: const string by value is flagged; const string& is not top-level const.",
+   "quote": "void f(const string); // Bad: const is top level. void f(const string&); // Good: const is not top level.",
+   "loc": {
+    "heading": "readability-avoid-const-params-in-decls#",
+    "lines": [
+     1280,
+     1281
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S9",
+   "summary": "Option IgnoreMacros defaults to true for this check.",
+   "quote": "If set to true, the check will not give warnings inside macros. Default is true.",
+   "loc": {
+    "heading": "IgnoreMacros#",
+    "lines": [
+     1287,
+     1288
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S10",
+   "summary": "performance-unnecessary-value-param flags by-value parameters of expensive-to-copy types where a const reference would do.",
+   "quote": "Flags value parameter declarations of expensive to copy types that are copied for each invocation but it would suffice to pass them by const reference.",
+   "loc": {
+    "heading": "performance-unnecessary-value-param#",
+    "lines": [
+     1272,
+     1273
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S10",
+   "summary": "Expensive to copy means not trivially copyable or having a non-trivial copy constructor or destructor.",
+   "quote": "which means they are not trivially copyable or have a non-trivial copy constructor or destructor.",
+   "loc": {
+    "heading": "performance-unnecessary-value-param#",
+    "lines": [
+     1276,
+     1277
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S10",
+   "summary": "Example: a parameter only used through const methods and copies gets a suggestion to become a const reference.",
+   "quote": "void g(ExpensiveToCopy Value) { … // The warning will suggest making Value a const reference. Value.ConstMethd(); ExpensiveToCopy Copy(Value);",
+   "loc": {
+    "heading": "performance-unnecessary-value-param#",
+    "lines": [
+     1294,
+     1297
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S10",
+   "summary": "A non-const parameter copied or assigned once, with a non-trivial move, gets a suggestion to std::move it instead.",
+   "quote": "If the parameter is not const, only copied or assigned once and has a non-trivial move-constructor or move-assignment operator respectively the check will suggest to move it.",
+   "loc": {
+    "heading": "performance-unnecessary-value-param#",
+    "lines": [
+     1300,
+     1302
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S10",
+   "summary": "Example fix: Field = Value becomes Field = std::move(Value) with #include <utility>.",
+   "quote": "#include <utility> void setValue(string Value) { Field = std::move(Value);",
+   "loc": {
+    "heading": "performance-unnecessary-value-param#",
+    "lines": [
+     1312,
+     1315
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S10",
+   "summary": "The fix-it changes the function signature and may break builds when the function is used across translation units.",
+   "quote": "Because the fix-it needs to change the signature of the function, it may break builds if the function is used in multiple translation units or some codes depends on function signatures.",
+   "loc": {
+    "heading": "performance-unnecessary-value-param#",
+    "lines": [
+     1318,
+     1320
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S10",
+   "summary": "Option AllowedTypes takes a semicolon-separated list (regex allowed) of types allowed by value; default empty.",
+   "quote": "A semicolon-separated list of names of types allowed to be passed by value.",
+   "loc": {
+    "heading": "AllowedTypes#",
+    "lines": [
+     1331,
+     1331
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S10",
+   "summary": "Option IgnoreCoroutines defaults to true because reference parameters in coroutines may be unsafe.",
+   "quote": "A Boolean specifying whether the check should suggest passing parameters by reference in coroutines.",
+   "loc": {
+    "heading": "IgnoreCoroutines#",
+    "lines": [
+     1340,
+     1341
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S11",
+   "summary": "misc-unconventional-assign-operator flags assignment operators with wrong return or argument types, or definitions that return something other than *this.",
+   "quote": "Finds declarations of assign operators with the wrong return and/or argument types and definitions with good return type but wrong return statements.",
+   "loc": {
+    "heading": "misc-unconventional-assign-operator#",
+    "lines": [
+     1272,
+     1273
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S11",
+   "summary": "The return type must be Class&.",
+   "quote": "The return type must be Class&.",
+   "loc": {
+    "heading": "misc-unconventional-assign-operator#",
+    "lines": [
+     1275,
+     1275
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S11",
+   "summary": "Allowed parameter forms: by value, const lvalue reference, non-const rvalue reference, or another type.",
+   "quote": "The assignment may be from the class type by value, const lvalue reference, non-const rvalue reference, or from a completely different type (e.g. int).",
+   "loc": {
+    "heading": "misc-unconventional-assign-operator#",
+    "lines": [
+     1277,
+     1279
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S11",
+   "summary": "Private and deleted operators are ignored; the operator must always return *this.",
+   "quote": "Private and deleted operators are ignored. The operator must always return *this.",
+   "loc": {
+    "heading": "misc-unconventional-assign-operator#",
+    "lines": [
+     1281,
+     1283
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S12",
+   "summary": "cppcoreguidelines-use-enum-class flags unscoped named enums and suggests enum class (Core Guidelines Enum.3); unnamed enums are ignored.",
+   "quote": "Finds unscoped (non-class) enum declarations and suggests using enum class instead. Unnamed enums are ignored",
+   "loc": {
+    "heading": "cppcoreguidelines-use-enum-class#",
+    "lines": [
+     1272,
+     1273
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S12",
+   "summary": "Example: enum E {} is flagged with the suggestion enum class E {}.",
+   "quote": "enum E {}; // use \"enum class E {};\" instead enum class E {}; // OK",
+   "loc": {
+    "heading": "cppcoreguidelines-use-enum-class#",
+    "lines": [
+     1280,
+     1281
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S12",
+   "summary": "Option IgnoreUnscopedEnumsInClasses (default false) skips unscoped enums declared inside classes.",
+   "quote": "When true, ignores unscoped enum declarations in classes. Default is false.",
+   "loc": {
+    "heading": "IgnoreUnscopedEnumsInClasses#",
+    "lines": [
+     1296,
+     1297
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S13",
+   "summary": "cppcoreguidelines-non-private-member-variables-in-classes is an alias of misc-non-private-member-variables-in-classes.",
+   "quote": "cppcoreguidelines-non-private-member-variables-in-classes redirects here as an alias for this check.",
+   "loc": {
+    "heading": "misc-non-private-member-variables-in-classes#",
+    "lines": [
+     1272,
+     1273
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S13",
+   "summary": "The check targets classes having both data members and user-declared member functions; the page says it diagnoses members with a \"non-public\" access specifier and that members should be private.",
+   "quote": "Finds classes that contain non-static data members in addition to user-declared non-static member functions and diagnose all data members declared with a non-public access specifier. The data members should be declared as private",
+   "loc": {
+    "heading": "misc-non-private-member-variables-in-classes#",
+    "lines": [
+     1275,
+     1278
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S13",
+   "summary": "Options IgnoreClassesWithAllMemberVariablesBeingPublic and IgnorePublicMemberVariables both default to false.",
+   "quote": "When true, allows to completely ignore classes if all the member variables in that class declared with a public access specifier. Default is false.",
+   "loc": {
+    "heading": "IgnoreClassesWithAllMemberVariablesBeingPublic#",
+    "lines": [
+     1285,
+     1287
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S14",
+   "summary": "Tip 117 contrasts a const& constructor that copies with a by-value constructor that moves into the member.",
+   "quote": "// First constructor version explicit Widget(const std::string& name) : name_(name) {} … // Second constructor version explicit Widget(std::string name) : name_(std::move(name)) {}",
+   "loc": {
+    "heading": "Tip of the Week #117: Copy Elision and Pass-by-value",
+    "lines": [
+     318,
+     324
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S14",
+   "summary": "With a temporary argument (Widget widget(absl::StrCat(bar, baz))), copy elision means the string is never copied, only moved once.",
+   "quote": "this is called copy elision. Thanks to this optimization, the string is never copied, but only moved once, which is a cheap constant-time operation.",
+   "loc": {
+    "heading": "Tip of the Week #117: Copy Elision and Pass-by-value",
+    "lines": [
+     345,
+     346
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S14",
+   "summary": "With an lvalue argument both versions copy, and the by-value version also moves.",
+   "quote": "In this case, both versions of the code make a copy of the string, but the second version also moves the string.",
+   "loc": {
+    "heading": "Tip of the Week #117: Copy Elision and Pass-by-value",
+    "lines": [
+     353,
+     354
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S14",
+   "summary": "The technique applies only to parameters that must be copied; otherwise it is useless or harmful.",
+   "quote": "this technique applies only to parameters that need to be copied; it will be useless at best and harmful at worst when applied to parameters that don’t need to be copied, or only need to be copied conditionally.",
+   "loc": {
+    "heading": "When to Use Copy Elision",
+    "lines": [
+     378,
+     381
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S14",
+   "summary": "For copy assignment (a setter), pass-by-reference can reuse the member buffer where pass-by-value allocates.",
+   "quote": "When the copy in question is a copy assignment (for example if we wanted to add a set_name() method to Widget), the pass-by-reference version can sometimes avoid memory allocation by reusing name_’s existing buffer, in cases where the pass-by-value version would allocate new memory.",
+   "loc": {
+    "heading": "When to Use Copy Elision",
+    "lines": [
+     393,
+     396
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S14",
+   "summary": "Tip 117 keeps const& as the default and recommends by-value only in performance-sensitive code or when benchmarks show parameter copying costs.",
+   "quote": "passing by const reference is simpler and safer, so it’s still a good default choice.",
+   "loc": {
+    "heading": "When to Use Copy Elision",
+    "lines": [
+     407,
+     408
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S14",
+   "summary": "The footnote says compilers are not strictly required to perform this copy elision.",
+   "quote": "Strictly speaking the compiler is not required to perform copy elision",
+   "loc": {
+    "heading": "When to Use Copy Elision",
+    "lines": [
+     413,
+     413
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S15",
+   "summary": "Tip 176 starting example: a function returning bool with two pointer output parameters.",
+   "quote": "bool ExtractSpecs(Doodad doodad, FooSpec* foo_spec, BarSpec* bar_spec);",
+   "loc": {
+    "heading": "The problem",
+    "lines": [
+     311,
+     311
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S15",
+   "summary": "Output-parameter signatures leave open whether parameters are out or in/out, nullability, lifetimes and failure state, and the compiler cannot enforce these.",
+   "quote": "One cannot answer any of these questions from the function signature alone, and cannot rely on the C++ compiler to enforce these contracts.",
+   "loc": {
+    "heading": "The problem",
+    "lines": [
+     333,
+     334
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S15",
+   "summary": "Rewritten API: a result struct returned in std::optional, with nullopt for invalid input.",
+   "quote": "struct ExtractSpecsResult { FooSpec foo_spec; BarSpec bar_spec; }; … std::optional<ExtractSpecsResult> ExtractSpecs(Doodad doodad);",
+   "loc": {
+    "heading": "The solution",
+    "lines": [
+     350,
+     356
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S15",
+   "summary": "On failure the outputs cannot be accessed because nullopt is returned.",
+   "quote": "There are no questions about what happens to foo_spec and bar_spec in case of failure because they cannot even be accessed if nullopt is returned.",
+   "loc": {
+    "heading": "The solution",
+    "lines": [
+     370,
+     372
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S15",
+   "summary": "The approach does not work for in-out parameters; a variant takes the value by value, mutates and returns it, depending on use and movability.",
+   "quote": "This approach doesn’t work for in-out parameters.",
+   "loc": {
+    "heading": "Caveats",
+    "lines": [
+     383,
+     383
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S15",
+   "summary": "Returning values can be slower (repeated allocation in a loop) or faster thanks to (N)RVO and no aliasing.",
+   "quote": "In some cases returning values can be less efficient, for example if it leads to repeated allocation in a loop.",
+   "loc": {
+    "heading": "Caveats",
+    "lines": [
+     402,
+     403
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S15",
+   "summary": "Recommendations: prefer return values to output parameters, use a struct for multiple values, avoid std::pair/std::tuple for this.",
+   "quote": "Prefer return values to output parameters whenever possible. … Use a struct to return multiple values from a function. … Resist the temptation to use std::pair or std::tuple for this purpose.",
+   "loc": {
+    "heading": "Recommendations",
+    "lines": [
+     416,
+     430
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S16",
+   "summary": "Tip 142 summary: most constructors should be explicit.",
+   "quote": "Most constructors should be explicit.",
+   "loc": {
+    "heading": "TL;DR:",
+    "lines": [
+     312,
+     312
+    ]
+   }
+  },
+  {
+   "id": "F71",
+   "source": "S16",
+   "summary": "Since C++11, explicit also matters for multi-parameter constructors, for copy-list-initialization such as f({1, 2}).",
+   "quote": "In C++11, explicit became meaningful for copy-initialization from braced lists, such as when calling a function void f(std::pair<int, int>) with f({1, 2})",
+   "loc": {
+    "heading": "Introduction",
+    "lines": [
+     323,
+     325
+    ]
+   }
+  },
+  {
+   "id": "F72",
+   "source": "S16",
+   "summary": "Example where implicit is fine: a non-explicit Coordinate2D(double, double) accepts {3.0, 4.0} as an argument or with = initialization.",
+   "quote": "double norm = EuclideanNorm({3.0, 4.0}); // passing a function argument Coordinate2D origin = {0.0, 0.0}; // initializing with `=`",
+   "loc": {
+    "heading": "Constructors That Change Types, But Not Values",
+    "lines": [
+     356,
+     357
+    ]
+   }
+  },
+  {
+   "id": "F73",
+   "source": "S16",
+   "summary": "Example where explicit is needed: a Line constructor with a precondition is declared explicit.",
+   "quote": "// REQUIRES: p1 != p2 explicit Line(Coordinate2D p1, Coordinate2D p2);",
+   "loc": {
+    "heading": "Constructors That Do More",
+    "lines": [
+     386,
+     387
+    ]
+   }
+  },
+  {
+   "id": "F74",
+   "source": "S16",
+   "summary": "std::unique_ptr's explicit constructor turns an implicit raw-pointer ownership transfer into a compile error.",
+   "quote": "v.push_back(p); // error: cannot convert int* to std::unique_ptr<int>",
+   "loc": {
+    "heading": "Constructors That Do More",
+    "lines": [
+     409,
+     409
+    ]
+   }
+  },
+  {
+   "id": "F75",
+   "source": "S16",
+   "summary": "Copy and move constructors should never be explicit.",
+   "quote": "Copy constructors and move constructors should never be explicit.",
+   "loc": {
+    "heading": "Recommendations",
+    "lines": [
+     420,
+     420
+    ]
+   }
+  },
+  {
+   "id": "F76",
+   "source": "S16",
+   "summary": "Make a constructor explicit unless its arguments are the value of the new object; the Google style guide requires all single-argument constructors to be explicit.",
+   "quote": "Make a constructor explicit unless its arguments “are” the value of the newly created object. (Note: the Google style guide currently requires all single-argument constructors to be explicit).",
+   "loc": {
+    "heading": "Recommendations",
+    "lines": [
+     422,
+     425
+    ]
+   }
+  },
+  {
+   "id": "F77",
+   "source": "S16",
+   "summary": "Constructors with preconditions should be explicit.",
+   "quote": "Constructors that impose additional constraints on values (i.e., that have preconditions) should be explicit.",
+   "loc": {
+    "heading": "Recommendations",
+    "lines": [
+     430,
+     431
+    ]
+   }
+  },
+  {
+   "id": "F78",
+   "source": "S16",
+   "summary": "std::vector<char> bad = {\"hello\", \"world\"} compiles via the non-explicit iterator-range constructor and has undefined behaviour.",
+   "quote": "As it is, explicit was omitted, and this example code gives undefined behavior as the second iterator is not reachable from the first.",
+   "loc": {
+    "heading": "Closing Remarks",
+    "lines": [
+     454,
+     456
+    ]
+   }
+  },
+  {
+   "id": "F79",
+   "source": "S17",
+   "summary": "Default when no rule applies: const reference for required input parameters, pointer for optional ones.",
+   "quote": "If none of them apply, a safe option is to pass by reference-to-const for required parameters, and by pointer for optional ones.",
+   "loc": {
+    "heading": "Guidelines",
+    "lines": [
+     414,
+     416
+    ]
+   }
+  },
+  {
+   "id": "F80",
+   "source": "S17",
+   "summary": "Numeric and enumeration types should usually be passed by value.",
+   "quote": "Specifically, the types listed below should usually be passed by value: Numeric and enumeration types (including protobuf enums).",
+   "loc": {
+    "heading": "Pass by Value",
+    "lines": [
+     426,
+     428
+    ]
+   }
+  },
+  {
+   "id": "F81",
+   "source": "S17",
+   "summary": "Types with an efficient move constructor go by value only if the callee needs its own copy; callers std::move or pass a temporary.",
+   "quote": "Types that provide an efficient move constructor, only if the called function needs its own copy of the value.",
+   "loc": {
+    "heading": "Pass by Value",
+    "lines": [
+     434,
+     435
+    ]
+   }
+  },
+  {
+   "id": "F82",
+   "source": "S17",
+   "summary": "Example: a constructor taking std::vector<int> by value and moving it into the member instead of copying from const&.",
+   "quote": "Foo(const std::vector<int>& bar) : bar_(bar) {} … Foo(std::vector<int> bar) : bar_(std::move(bar)) {}",
+   "loc": {
+    "heading": "Pass by Value",
+    "lines": [
+     450,
+     454
+    ]
+   }
+  },
+  {
+   "id": "F83",
+   "source": "S17",
+   "summary": "Small trivially copyable types up to 16 bytes go by value (the trailing 1 is a footnote marker: x86-64 Linux; on Windows only 8 bytes or fewer go in registers).",
+   "quote": "T, where sizeof(T) <= 161 and T is either a scalar type such as an integer or a pointer type",
+   "loc": {
+    "heading": "Pass by Value",
+    "lines": [
+     459,
+     460
+    ]
+   }
+  },
+  {
+   "id": "F84",
+   "source": "S17",
+   "summary": "The footnote for the size limit: on Windows only types of 8 bytes or fewer are passed in registers.",
+   "quote": "On Windows, only types that are 8 bytes or fewer are passed in registers.",
+   "loc": {
+    "heading": "Closing Words",
+    "lines": [
+     577,
+     578
+    ]
+   }
+  },
+  {
+   "id": "F85",
+   "source": "S17",
+   "summary": "Do not pass by reference an argument that must outlive the call.",
+   "quote": "Note: If an argument x in a call f(x) is required to outlive the function call, do not pass it by reference.",
+   "loc": {
+    "heading": "Pass by Reference or by Pointer",
+    "lines": [
+     497,
+     499
+    ]
+   }
+  },
+  {
+   "id": "F86",
+   "source": "S17",
+   "summary": "Protocol buffers should not be passed by value by default.",
+   "quote": "you shouldn’t pass protos by value by default (even if they don’t have many fields) because they do not promise that they can be trivially copied",
+   "loc": {
+    "heading": "Pass by Reference or by Pointer",
+    "lines": [
+     536,
+     539
+    ]
+   }
+  },
+  {
+   "id": "F87",
+   "source": "S17",
+   "summary": "For string inputs, an absl::string_view parameter accepts std::string, string_view and const char*.",
+   "quote": "defining the parameter as an absl::string_view is efficient and supports all of these inputs types",
+   "loc": {
+    "heading": "Pass a View (by Value)",
+    "lines": [
+     549,
+     551
+    ]
+   }
+  },
+  {
+   "id": "F88",
+   "source": "S18",
+   "summary": "Top-level const on a parameter does not change the signature: F(const int) redeclares F(int).",
+   "quote": "void F(int); // 1: declaration of F(int) void F(const int); // 2: re-declaration of F(int)",
+   "loc": {
+    "heading": "Tip of the Week #109: Meaningful `const` in Function Declarations",
+    "lines": [
+     307,
+     308
+    ]
+   }
+  },
+  {
+   "id": "F89",
+   "source": "S18",
+   "summary": "Only top-level const of the parameter type is ignored; const inside pointer or reference types is significant.",
+   "quote": "only top-level, or outermost, const qualifications of the parameter type specification are ignored.",
+   "loc": {
+    "heading": "Meaningful const in Function Declarations",
+    "lines": [
+     361,
+     363
+    ]
+   }
+  },
+  {
+   "id": "F90",
+   "source": "S18",
+   "summary": "Examples of ignored const: const int x declares F(int); int* const x declares F(int*).",
+   "quote": "void F(const int x); // 1: declares F(int) void F(int* const x); // 2: declares F(int*)",
+   "loc": {
+    "heading": "Meaningful const in Function Declarations",
+    "lines": [
+     368,
+     369
+    ]
+   }
+  },
+  {
+   "id": "F91",
+   "source": "S18",
+   "summary": "Never put top-level const on parameters in declarations that are not definitions.",
+   "quote": "Never use top-level const on function parameters in declarations that are not definitions",
+   "loc": {
+    "heading": "Rules of Thumb",
+    "lines": [
+     384,
+     385
+    ]
+   }
+  },
+  {
+   "id": "F92",
+   "source": "S18",
+   "summary": "Top-level const on parameters in definitions is left to the team's discretion; the tip says the Google style guide gives no official guidance.",
+   "quote": "Do use top-level const on function parameters in definitions at your (or your team’s) discretion.",
+   "loc": {
+    "heading": "Rules of Thumb",
+    "lines": [
+     389,
+     390
+    ]
+   }
+  },
+  {
+   "id": "F93",
+   "source": "S19",
+   "summary": "Unscoped enumerators convert implicitly to int.",
+   "quote": "int i = kRight; // OK: enumerator converts to int",
+   "loc": {
+    "heading": "Unscoped Enumerations",
+    "lines": [
+     320,
+     320
+    ]
+   }
+  },
+  {
+   "id": "F94",
+   "source": "S19",
+   "summary": "enum class enumerators are scoped and do not convert implicitly to integers.",
+   "quote": "In a scoped enum, introduced by the keywords enum class, the enumerators are: only local to the enum (they are not exported into the enum’s scope), and not implicitly convertible to integer types.",
+   "loc": {
+    "heading": "Scoped Enumerations",
+    "lines": [
+     345,
+     349
+    ]
+   }
+  },
+  {
+   "id": "F95",
+   "source": "S19",
+   "summary": "Example errors with enum class: unqualified enumerator not in scope; no conversion to int.",
+   "quote": "CursorDirection d = kLeft; // error: kLeft not in this scope CursorDirection d2 = CursorDirection::kLeft; // OK int i = CursorDirection::kRight; // error: no conversion",
+   "loc": {
+    "heading": "Scoped Enumerations",
+    "lines": [
+     354,
+     356
+    ]
+   }
+  },
+  {
+   "id": "F96",
+   "source": "S19",
+   "summary": "With enum class an explicit cast is needed for integer use such as logging or bitwise flags.",
+   "quote": "Using a scoped enum does mean that you’ll have to explicitly cast to an integer type should you still want such a conversion",
+   "loc": {
+    "heading": "Scoped Enumerations",
+    "lines": [
+     366,
+     367
+    ]
+   }
+  },
+  {
+   "id": "F97",
+   "source": "S19",
+   "summary": "An underlying type can be given (for example char); an enumerator value out of its range is a compile error.",
+   "quote": "The compiler will issue an error if an enumerator value exceeds the range of the underlying type.",
+   "loc": {
+    "heading": "Underlying Enumeration Types",
+    "lines": [
+     388,
+     389
+    ]
+   }
+  },
+  {
+   "id": "F98",
+   "source": "S20",
+   "summary": "-Wdelete-non-virtual-dtor (in -Wall) warns at a delete of a class with virtual functions and a non-virtual destructor.",
+   "quote": "Warn when delete is used to destroy an instance of a class that has virtual functions and non-virtual destructor.",
+   "loc": {
+    "heading": "-Wdelete-non-virtual-dtor (C++ and Objective-C++ only) &para;",
+    "lines": [
+     954,
+     958
+    ]
+   }
+  },
+  {
+   "id": "F99",
+   "source": "S20",
+   "summary": "-Wnon-virtual-dtor warns for classes with virtual functions and an accessible non-virtual destructor; it is enabled by -Weffc++.",
+   "quote": "Warn when a class has virtual functions and an accessible non-virtual destructor itself or in an accessible polymorphic base class",
+   "loc": {
+    "heading": "-Wnon-virtual-dtor (C++ and Objective-C++ only) &para;",
+    "lines": [
+     1182,
+     1186
+    ]
+   }
+  },
+  {
+   "id": "F100",
+   "source": "S20",
+   "summary": "GCC recommends -Wdelete-non-virtual-dtor over -Wnon-virtual-dtor because it has no false positives.",
+   "quote": "The -Wdelete-non-virtual-dtor option (enabled by -Wall) should be preferred because it warns about the unsafe cases without false positives.",
+   "loc": {
+    "heading": "-Wnon-virtual-dtor (C++ and Objective-C++ only) &para;",
+    "lines": [
+     1187,
+     1189
+    ]
+   }
+  },
+  {
+   "id": "F101",
+   "source": "S20",
+   "summary": "-Wreorder warns when member initializers are written in a different order from declaration order; example A(): j (0), i (1).",
+   "quote": "Warn when the order of member initializers given in the code does not match the order in which they must be executed. For instance: struct A { int i; int j; A(): j (0), i (1) { } };",
+   "loc": {
+    "heading": "-Wreorder (C++ and Objective-C++ only) &para;",
+    "lines": [
+     1201,
+     1208
+    ]
+   }
+  },
+  {
+   "id": "F102",
+   "source": "S20",
+   "summary": "GCC rearranges the initializers to declaration order and warns; -Wreorder is enabled by -Wall.",
+   "quote": "The compiler rearranges the member initializers for i and j to match the declaration order of the members, emitting a warning to that effect. This warning is enabled by -Wall.",
+   "loc": {
+    "heading": "-Wreorder (C++ and Objective-C++ only) &para;",
+    "lines": [
+     1210,
+     1212
+    ]
+   }
+  },
+  {
+   "id": "F103",
+   "source": "S20",
+   "summary": "-Weffc++ checks Effective C++ guidelines and enables -Wnon-virtual-dtor extended to non-polymorphic bases.",
+   "quote": "This option also enables -Wnon-virtual-dtor, which is also one of the effective C++ recommendations. However, the check is extended to warn about the lack of virtual destructor in accessible non-polymorphic bases classes too.",
+   "loc": {
+    "heading": "-Weffc++ (C++ and Objective-C++ only) &para;",
+    "lines": [
+     1352,
+     1355
+    ]
+   }
+  },
+  {
+   "id": "F104",
+   "source": "S20",
+   "summary": "-Weffc++ guideline list includes operator= returning *this and never overloading &&, || or comma.",
+   "quote": "Have operator= return a reference to *this. … Never overload &&, ||, or ,.",
+   "loc": {
+    "heading": "-Weffc++ (C++ and Objective-C++ only) &para;",
+    "lines": [
+     1343,
+     1350
+    ]
+   }
+  },
+  {
+   "id": "F105",
+   "source": "S20",
+   "summary": "-Woverloaded-virtual warns when a derived declaration hides a base virtual; example B::f(int) hides A::f(), fix with using A::f.",
+   "quote": "Warn when a function declaration hides virtual functions from a base class. For example, in: struct A { virtual void f(); }; struct B: public A { void f(int); // does not override };",
+   "loc": {
+    "heading": "-Woverloaded-virtual (C++ and Objective-C++ only) &para;",
+    "lines": [
+     1395,
+     1404
+    ]
+   }
+  },
+  {
+   "id": "F106",
+   "source": "S20",
+   "summary": "The fix GCC gives for intentional hiding is a using-declaration that un-hides the base function.",
+   "quote": "In cases where the different signatures are not an accident, the simplest solution is to add a using-declaration to the derived class to un-hide the base function, e.g. add using A::f; to B.",
+   "loc": {
+    "heading": "-Woverloaded-virtual (C++ and Objective-C++ only) &para;",
+    "lines": [
+     1414,
+     1416
+    ]
+   }
+  },
+  {
+   "id": "F107",
+   "source": "S20",
+   "summary": "-Woverloaded-virtual alone means level 2; level 1 is in -Wall.",
+   "quote": "-Woverloaded-virtual by itself selects level 2. Level 1 is included in -Wall.",
+   "loc": {
+    "heading": "-Woverloaded-virtual (C++ and Objective-C++ only) &para;",
+    "lines": [
+     1436,
+     1437
+    ]
+   }
+  },
+  {
+   "id": "F108",
+   "source": "S20",
+   "summary": "-Wsuggest-override warns about overriding virtual functions not marked override.",
+   "quote": "Warn about overriding virtual functions that are not marked with the override keyword.",
+   "loc": {
+    "heading": "-Wsuggest-override &para;",
+    "lines": [
+     1817,
+     1818
+    ]
+   }
+  },
+  {
+   "id": "F109",
+   "source": "S20",
+   "summary": "-Wsuggest-final-types suggests final on types with virtual methods to help devirtualization, more effective with LTO.",
+   "quote": "Warn about types with virtual methods where code quality would be improved if the type were declared with the C++11 final specifier",
+   "loc": {
+    "heading": "-Wsuggest-final-types &para;",
+    "lines": [
+     1794,
+     1796
+    ]
+   }
+  },
+  {
+   "id": "F110",
+   "source": "S21",
+   "summary": "Clang -Wnon-virtual-dtor diagnostic text.",
+   "quote": "warning: A has virtual functions but non-virtual destructor",
+   "loc": {
+    "heading": "-Wnon-virtual-dtor¶",
+    "lines": [
+     15306,
+     15306
+    ]
+   }
+  },
+  {
+   "id": "F111",
+   "source": "S21",
+   "summary": "In Clang, -Weffc++ is only a synonym for -Wnon-virtual-dtor.",
+   "quote": "Synonym for -Wnon-virtual-dtor.",
+   "loc": {
+    "heading": "-Weffc++¶",
+    "lines": [
+     8419,
+     8419
+    ]
+   }
+  },
+  {
+   "id": "F112",
+   "source": "S21",
+   "summary": "Clang -Wdelete-non-abstract-non-virtual-dtor diagnostic text at a delete of a non-final class with virtual functions.",
+   "quote": "called on non-final B that has virtual functions but non-virtual destructor",
+   "loc": {
+    "heading": "-Wdelete-non-abstract-non-virtual-dtor¶",
+    "lines": [
+     6972,
+     6972
+    ]
+   }
+  },
+  {
+   "id": "F113",
+   "source": "S21",
+   "summary": "-Winconsistent-missing-override is on by default and uses the same message as -Wsuggest-override.",
+   "quote": "This diagnostic is enabled by default. Diagnostic text: warning: A overrides a member function but is not marked ‘override’",
+   "loc": {
+    "heading": "-Winconsistent-missing-override¶",
+    "lines": [
+     12680,
+     12684
+    ]
+   }
+  },
+  {
+   "id": "F114",
+   "source": "S21",
+   "summary": "Clang -Wsuggest-override diagnostic text.",
+   "quote": "warning: A overrides a member function but is not marked ‘override’",
+   "loc": {
+    "heading": "-Wsuggest-override¶",
+    "lines": [
+     20762,
+     20762
+    ]
+   }
+  },
+  {
+   "id": "F115",
+   "source": "S21",
+   "summary": "Clang -Woverloaded-virtual diagnostic text.",
+   "quote": "warning: A hides overloaded virtual",
+   "loc": {
+    "heading": "-Woverloaded-virtual¶",
+    "lines": [
+     16830,
+     16830
+    ]
+   }
+  },
+  {
+   "id": "F116",
+   "source": "S21",
+   "summary": "-Wreorder controls -Wreorder-ctor, whose message says a field or base will be initialized after another.",
+   "quote": "Controls -Wreorder-ctor, -Wreorder-init-list.",
+   "loc": {
+    "heading": "-Wreorder¶",
+    "lines": [
+     19385,
+     19385
+    ]
+   }
+  },
+  {
+   "id": "F117",
+   "source": "S21",
+   "summary": "-Wmost (controlled by -Wall) includes -Wdelete-non-virtual-dtor, -Woverloaded-virtual and -Wreorder.",
+   "quote": "Controls -Warray-parameter, -Wbool-operation, -Wcast-of-sel-type, -Wchar-subscripts, -Wcomment, -Wdelete-non-virtual-dtor",
+   "loc": {
+    "heading": "-Wmost¶",
+    "lines": [
+     14965,
+     14965
+    ]
+   }
+  },
+  {
+   "id": "F118",
+   "source": "S21",
+   "summary": "-Wall controls -Wmost.",
+   "quote": "Controls -Wmisleading-indentation, -Wmost, -Wpacked-non-pod",
+   "loc": {
+    "heading": "-Wall¶",
+    "lines": [
+     2553,
+     2553
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "when is pass-by-value plus std::move worth it",
+   "facts": [
+    "F6",
+    "F59",
+    "F60",
+    "F61"
+   ],
+   "note": "clang-tidy calls the rewrite usually beneficial for rvalue callers; Tip 117 keeps const& as default and warns it can be harmful (setter/copy-assignment case)"
+  },
+  {
+   "id": "X2",
+   "topic": "which constructors should be explicit",
+   "facts": [
+    "F15",
+    "F76"
+   ],
+   "note": "misc-explicit-constructor only checks single-argument constructors; Tip 142 asks for explicit on multi-parameter constructors too unless arguments are the value"
+  },
+  {
+   "id": "X3",
+   "topic": "class-site versus delete-site virtual destructor checks",
+   "facts": [
+    "F31",
+    "F99",
+    "F100"
+   ],
+   "note": "clang-tidy and GCC -Wnon-virtual-dtor flag the class regardless of use; GCC recommends -Wdelete-non-virtual-dtor to avoid false positives"
+  },
+  {
+   "id": "X4",
+   "topic": "what -Weffc++ means",
+   "facts": [
+    "F103",
+    "F111"
+   ],
+   "note": "GCC -Weffc++ checks several Effective C++ rules; Clang treats it as a synonym for -Wnon-virtual-dtor"
+  }
+ ]
+}

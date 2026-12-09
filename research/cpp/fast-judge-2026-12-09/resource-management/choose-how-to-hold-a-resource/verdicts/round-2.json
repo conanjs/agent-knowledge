@@ -1,0 +1,386 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3
+    },
+    {
+      "heading": "## Goal & prerequisites",
+      "role": 1
+    },
+    {
+      "heading": "## Steps",
+      "role": 3
+    },
+    {
+      "heading": "## Verify",
+      "role": 4
+    },
+    {
+      "heading": "## Troubleshooting",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "Tier B, rule 2: the Guidelines' own published document; every sampled claim reports what a Guidelines rule says.",
+      "rank_scope": "C++ Core Guidelines (what the Guidelines' rules say)"
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "Tier B, rule 2: the style guide's own home; the doc cites it only for what Google's guide says.",
+      "rank_scope": "Google C++ Style Guide (its own rules)"
+    },
+    {
+      "ref": "[^tip55]",
+      "url": "https://abseil.io/tips/55",
+      "cache": "cache/64d85b282ad8.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Tier B, rule 4 (class): an Abseil project tip about std::unique_ptr and std::move, not about the Abseil library itself, so rule 2 does not apply; a project's engineering article is Rank 4. The doc's own 'Rank 1' label overrates it; Rank 4 is still allowed in every role where it is cited (3 and 6)."
+    },
+    {
+      "ref": "[^tip126]",
+      "url": "https://abseil.io/tips/126",
+      "cache": "cache/fe7ca9f938fb.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "Tier B, rule 2 for claims about Abseil's own functions; its general claim in Step 2 (an object may need to outlive its scope) falls to class Rank 4, allowed in role 3.",
+      "rank_scope": "Abseil (absl::make_unique, absl::WrapUnique)"
+    },
+    {
+      "ref": "[^tidy-main]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/",
+      "cache": "cache/1cfcb129aa5d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "Tier B, rule 2: clang-tidy's own docs.",
+      "rank_scope": "clang-tidy"
+    },
+    {
+      "ref": "[^tidy-list]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+      "cache": "cache/a7146e59534c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "Tier B, rule 2: clang-tidy's own docs.",
+      "rank_scope": "clang-tidy"
+    },
+    {
+      "ref": "[^tidy-mu]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/make-unique.html",
+      "cache": "cache/c4e0aa027f0a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "Tier B, rule 2: clang-tidy's own docs. Its use for 'make_unique was introduced in C++14' (Goal & prerequisites) is outside that scope; by class an official project docs page on a standard-library fact is at worst Rank 3, allowed in role 1.",
+      "rank_scope": "clang-tidy"
+    },
+    {
+      "ref": "[^tidy-smf]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/special-member-functions.html",
+      "cache": "cache/804b180796be.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "Tier B, rule 2: clang-tidy's own docs. The definition of special members (S2) is a language fact outside the scope; by class at worst Rank 3, allowed in role 1.",
+      "rank_scope": "clang-tidy"
+    },
+    {
+      "ref": "[^tidy-uam]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/use-after-move.html",
+      "cache": "cache/534907d5b2ab.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "Tier B, rule 2: clang-tidy's own docs.",
+      "rank_scope": "clang-tidy"
+    },
+    {
+      "ref": "[^gcc-warn]",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html",
+      "cache": "cache/14554ce3fafa.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "Tier B, rule 2: the GCC manual.",
+      "rank_scope": "GCC"
+    },
+    {
+      "ref": "[^asan]",
+      "url": "https://clang.llvm.org/docs/AddressSanitizer.html",
+      "cache": "cache/2943f06c7bde.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "Tier B, rule 2: Clang's own AddressSanitizer docs.",
+      "rank_scope": "AddressSanitizer (Clang)"
+    },
+    {
+      "ref": "research/cpp/sources-2026-12-09/",
+      "url": "",
+      "cache": "",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "Local folder of saved pages; carries no footnote and backs no claim."
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 55,
+    "checked_roles_1_5": 10,
+    "claims_role_6": 28,
+    "checked_role_6": 5,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Type each function parameter by what the function does with ownership (F.7, R.32 to R.36), and, where you can, write the class so it needs no hand-written copy, move or destructor (C.20) ✅[^cg]",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "C.20: If you can avoid defining default operations, do ... F.7: For general use, take T* or T& arguments rather than smart pointers; R.32 ... R.36 titles each name a parameter type by ownership intent",
+      "note": "Summary takes the strictest summarized role (Steps, role 3). F.7, R.32-R.36 and C.20 all found in cache/8117f6cdcbd0.txt (lines 3017, 10536-10623, 5317)."
+    },
+    {
+      "id": "S2",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "- **Special members**: the copy constructor, copy assignment operator, move constructor, move assignment operator and destructor that the compiler defines by default ✅[^tidy-smf]",
+      "source": "[^tidy-smf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default the compiler defines a copy constructor, copy assignment operator, move constructor, move assignment operator and destructor.",
+      "note": "cache/804b180796be.txt line 1275."
+    },
+    {
+      "id": "S3",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "R.21: prefer `unique_ptr` over `shared_ptr` unless you need to share ownership; the stated reason is that `unique_ptr` is conceptually simpler, more predictable (you know when destruction happens) and faster (no use count is maintained) ✅[^cg]",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A unique_ptr is conceptually simpler and more predictable (you know when destruction happens) and faster (you don't implicitly maintain a use count).",
+      "note": "R.21 title and Reason, cache line 10383-10387; read the bad example and Enforcement that follow, nothing narrows it."
+    },
+    {
+      "id": "S4",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "R.32: this both documents and enforces the ownership transfer ✅[^cg]",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Using unique_ptr in this way both documents and enforces the function call's ownership transfer.",
+      "note": "R.32 Reason, cache line 10540."
+    },
+    {
+      "id": "S5",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "R.33 ✅[^cg]",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "R.33: Take a unique_ptr<widget>& parameter to express that a function reseats the widget",
+      "note": "Row: reseats the caller's unique pointer -> unique_ptr<widget>&; matches R.33 title (line 10552)."
+    },
+    {
+      "id": "S6",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "R.35 ✅[^cg]",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "R.35: Take a shared_ptr<widget>& parameter to express that a function might reseat the shared pointer",
+      "note": "Row keeps the rule's 'might' (line 10597)."
+    },
+    {
+      "id": "S7",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "**Design the class so it needs no custom special members.** C.20: \"If you can avoid defining default operations, do\", known as the rule of zero ✅[^cg]",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "C.20: If you can avoid defining default operations, do ... This is known as \"the rule of zero\".",
+      "note": "Quote matches the rule body (line 5317); the table of contents at line 5222 words it 'any default operations', same meaning."
+    },
+    {
+      "id": "S8",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "**If one special member is needed, handle all of them.** C.21: if you define or `=delete` any copy, move or destructor function, define or `=delete` them all ✅[^cg]",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "C.21: If you define or =delete any copy, move, or destructor function, define or =delete them all",
+      "note": "Line 5350; the Reason says 'if one needs to be declared, the odds are that others need consideration too', consistent with the step heading."
+    },
+    {
+      "id": "S9",
+      "section": "## Verify",
+      "role": 4,
+      "claim": "The check list names `modernize-make-shared` next to it and marks both as offering fixes ✅[^tidy-list]",
+      "source": "[^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "modernize-make-shared | Yes | modernize-make-unique | Yes (table under 'Offers fixes')",
+      "note": "cache/a7146e59534c.txt lines 1268-1280 and 2716-2726: the two checks are adjacent and both marked Yes for Offers fixes."
+    },
+    {
+      "id": "S10",
+      "section": "## Verify",
+      "role": 4,
+      "claim": "The Guidelines' own Enforcement notes for R.21, R.32 to R.36 and F.7 describe further warnings (for example, a copyable smart-pointer parameter on which the function only calls `operator*`, `operator->` or `get()`) ✅[^cg]",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "(Simple) Warn if a function takes a parameter of a smart pointer type ... that is copyable but the function only calls any of: operator*, operator-> or get().",
+      "note": "F.7 Enforcement, line 3086; R.21 Enforcement (line ~10413) and R.32-R.36 Enforcement notes (lines 10546-10630) also describe warnings."
+    },
+    {
+      "id": "S11",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "The call tries to copy a `unique_ptr`, which would give one pointer value two names ✅[^tip55]",
+      "source": "[^tip55]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the unique pointer allocated with NewFoo() has two names which refer to it ... Anything that looks like a copy introducing an additional name is forbidden and won't compile",
+      "note": "cache/64d85b282ad8.txt lines 352-361; error text 'call to deleted constructor of std::unique_ptr<Foo>' at line 361."
+    },
+    {
+      "id": "S12",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "`AcceptFoo(std::move(g))`: Abseil tip 55 describes `std::move` as a name eraser, a promise not to read from `g` again until it is assigned a new value ✅[^tip55]",
+      "source": "[^tip55]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The call to std::move() is effectively a name-eraser ... By using std::move() we promise that we will not read from \"h\" again until we assign a new value to it.",
+      "note": "Lines 377-382; the page's variable is h, the doc's row uses g; same promise."
+    },
+    {
+      "id": "S13",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "A move typically leaves behind an empty object, which ES.56 says can be surprising or even dangerous ✅[^cg]",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A move typically leaves behind an empty object (C.64), which can be surprising or even dangerous, so we try to avoid moving from lvalues",
+      "note": "ES.56 Reason, line 12973."
+    },
+    {
+      "id": "S14",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Replace the raw owning member with a scoped member or smart pointer so that C.20 applies, or define or `=delete` all five (C.21) ✅[^cg]",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Often the simplest way to get a destructor is to replace the pointer with a smart pointer (e.g., std::unique_ptr) and let the compiler arrange for proper destruction",
+      "note": "C.33 Note (line ~5700) supports the smart-pointer replacement; C.20 Enforcement suggests converting a (pointer, size) member to a vector; C.21 'define or =delete them all' and 'the rule of five'."
+    },
+    {
+      "id": "S15",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Declare all of them explicitly (C.21) ✅[^cg]",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "So as soon as any of these are declared, the others should all be declared to avoid unwanted effects like turning all potential moves into more expensive copies, or making a class move-only.",
+      "note": "C.21 Reason, lines 5360-5368; the claim is an imperative fix in role 6, matching the page's 'should'."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "How freely to use shared_ptr: Core Guidelines R.21 'prefer unique_ptr unless you need to share' vs Google 'do not design your code to use shared ownership without a very good reason'",
+      "winner": "[^cg] rank 1 (Guidelines scope) and [^google] rank 1 (Google scope)",
+      "loser": "none: the doc keeps each rule attributed to its own project ('The Google guide is stricter than R.21'), so no source's claim is stated as the other's",
+      "where_loser_is": "## Steps (step 5), attributed",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Verify",
+      "rule": "structure",
+      "evidence": "Mapped to role 4, but the section states 'nothing here was run for this doc' and the Steps example is 'illustrative, not run': expected results come from tool documentation, not observed runs."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## References",
+      "rule": "KB-15",
+      "evidence": "[^tip55] is labelled Rank 1, but Abseil tip 55 is about std::unique_ptr and std::move, not the Abseil project, so it rates Rank 4 (project engineering article). Rank 4 is allowed wherever it is cited (Steps, Troubleshooting), so no quarantine breach."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## References",
+      "action": "Change the [^tip55] entry's 'Rank 1' to 'Rank 4' (Abseil engineering tip on std::unique_ptr name counting, not Abseil's own API)."
+    },
+    {
+      "section": "## Verify",
+      "action": "Optionally run the five commands on the Steps example (or a small widget.cpp) and record the actual output with tool versions, so the section shows observed results rather than documented expectations."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

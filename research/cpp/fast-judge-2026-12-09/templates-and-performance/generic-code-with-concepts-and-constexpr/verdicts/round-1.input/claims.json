@@ -1,0 +1,142 @@
+{
+ "doc_claims": 78,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   3,
+   1
+  ],
+  "## Problem": [
+   3,
+   1
+  ],
+  "## Mental model": [
+   2,
+   0
+  ],
+  "## How it works": [
+   43,
+   8
+  ],
+  "## Worked example": [
+   4,
+   1
+  ],
+  "## Edge cases": [
+   16,
+   3
+  ],
+  "## Trade-offs": [
+   7,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "`constexpr` allows compile-time evaluation and does not guarantee it (F.4) ✅[^cg]",
+   "context": "**TL;DR:** The C++ Core Guidelines want a template to express an algorithm or container over many types, a concept to state what the template needs from each argument (T.10), and a `constexpr` function, not template metaprogramming, to compute a value at compile time (T.123) ✅[^cg]. `constexpr` allows compile-time evaluation and does not guarantee it (F.4) ✅[^cg]. The Google C++ Style Guide is more cautious for its own code: \"Use concepts sparingly\" and \"Avoid complicated template programming\" ✅[^google]."
+  },
+  {
+   "id": "S2",
+   "line": 21,
+   "heading": "## Problem",
+   "claim": "cppreference describes what constraints change: violations are detected at compile time, early in template instantiation, which leads to error messages that are easy to follow ✅[^cppref-constraints]",
+   "context": "A template written as `template<typename T>` says nothing about what `T` must be able to do. The Core Guidelines describe the result: template programming has suffered from a weak distinction between a template's interface and its implementation, and before concepts that distinction had no direct language support ✅[^cg]. The reader pays in error messages: Google's guide says template metaprogramming often leads to extremely poor compile-time error messages, because the complicated implementation details become visible when the user does something wrong ✅[^google]. cppreference describes what constraints change: violations are detected at compile time, early in template instantiation, which leads to error messages that are easy to follow ✅[^cppref-constraints]."
+  },
+  {
+   "id": "S3",
+   "line": 51,
+   "heading": "## How it works",
+   "claim": "The bad alternative shown is a `void*` container with casts, which hides the structure of the program from the type system and the optimizer ✅[^cg]",
+   "context": "3. **T.3, \"Use templates to express containers and ranges\".** A container needs an element type, and passing it as a template argument is general, reusable and type safe ✅[^cg]. The bad alternative shown is a `void*` container with casts, which hides the structure of the program from the type system and the optimizer ✅[^cg]. The stated exception: for an ABI-stable interface you might have to provide a base implementation and express the type-safe template in terms of it ✅[^cg]."
+  },
+  {
+   "id": "S4",
+   "line": 56,
+   "heading": "## How it works",
+   "claim": "**T.20, \"Avoid “concepts” without meaningful semantics\".** Concepts are meant to express semantic notions such as \"a number\" or \"a range\"; simple constraints such as \"has a `+` operator\" should be used only as building blocks for meaningful concepts, rather than in user code ✅[^cg]",
+   "context": "3. **T.20, \"Avoid “concepts” without meaningful semantics\".** Concepts are meant to express semantic notions such as \"a number\" or \"a range\"; simple constraints such as \"has a `+` operator\" should be used only as building blocks for meaningful concepts, rather than in user code ✅[^cg]. A concept with several operations has a far lower chance of accidentally matching a type than a single-operation concept ✅[^cg]."
+  },
+  {
+   "id": "S5",
+   "line": 56,
+   "heading": "## How it works",
+   "claim": "A concept with several operations has a far lower chance of accidentally matching a type than a single-operation concept ✅[^cg]",
+   "context": "3. **T.20, \"Avoid “concepts” without meaningful semantics\".** Concepts are meant to express semantic notions such as \"a number\" or \"a range\"; simple constraints such as \"has a `+` operator\" should be used only as building blocks for meaningful concepts, rather than in user code ✅[^cg]. A concept with several operations has a far lower chance of accidentally matching a type than a single-operation concept ✅[^cg]."
+  },
+  {
+   "id": "S6",
+   "line": 59,
+   "heading": "## How it works",
+   "claim": "For concepts that differ only in semantics, T.24 says to use tag classes or traits ✅[^cg]",
+   "context": "6. **T.23 and T.24.** A refined concept is told apart from its general case by adding new use patterns, because otherwise the compiler cannot distinguish them automatically; two concepts with exactly the same requirements are logically equivalent ✅[^cg]. For concepts that differ only in semantics, T.24 says to use tag classes or traits ✅[^cg]."
+  },
+  {
+   "id": "S7",
+   "line": 60,
+   "heading": "## How it works",
+   "claim": "**T.25, \"Avoid complementary constraints\".** Reason: clarity and maintainability; functions with complementary requirements expressed using negation are brittle ✅[^cg]",
+   "context": "7. **T.25, \"Avoid complementary constraints\".** Reason: clarity and maintainability; functions with complementary requirements expressed using negation are brittle ✅[^cg]."
+  },
+  {
+   "id": "S8",
+   "line": 66,
+   "heading": "## How it works",
+   "claim": "**T.120, \"Use template metaprogramming only when you really need to\".** TMP \"is hard to get right, slows down compilation, and is often very hard to maintain\"; the same rule grants that there are real-world examples where it performs better than any alternative short of expert-level assembly code ✅[^cg]",
+   "context": "2. **T.120, \"Use template metaprogramming only when you really need to\".** TMP \"is hard to get right, slows down compilation, and is often very hard to maintain\"; the same rule grants that there are real-world examples where it performs better than any alternative short of expert-level assembly code ✅[^cg]. It lists `enable_if` as a bad example with the advice to use concepts instead, and gives the alternative: if the result is a value rather than a type, use a `constexpr` function ✅[^cg]."
+  },
+  {
+   "id": "S9",
+   "line": 74,
+   "heading": "## How it works",
+   "claim": "The promise is limited: the function can be evaluated at compile time for constant-expression arguments if the programmer requires it or the compiler decides to do so to optimize ✅[^cg]",
+   "context": "2. The promise is limited: the function can be evaluated at compile time for constant-expression arguments if the programmer requires it or the compiler decides to do so to optimize ✅[^cg]."
+  },
+  {
+   "id": "S10",
+   "line": 82,
+   "heading": "## How it works",
+   "claim": "**Concepts and constraints: \"Use concepts sparingly.\"** In general they should only be used where templates would have been used prior to C++20; avoid introducing new concepts in headers unless the headers are marked internal to the library; prefer constraints over template metaprogramming ✅[^google]",
+   "context": "2. **Concepts and constraints: \"Use concepts sparingly.\"** In general they should only be used where templates would have been used prior to C++20; avoid introducing new concepts in headers unless the headers are marked internal to the library; prefer constraints over template metaprogramming ✅[^google]. Predefined standard-library concepts should be preferred to type traits when equivalent ones exist, and existing concepts or traits are not to be re-implemented by hand ✅[^google]. New concept declarations \"should be rare\" and defined only internally within a library, not exposed at API boundaries ✅[^google]. Google's default is to leave code as an ordinary template unless you can demonstrate that concepts or constraints give a significant improvement for that case ✅[^google]."
+  },
+  {
+   "id": "S11",
+   "line": 105,
+   "heading": "## Worked example",
+   "claim": "Called with the strings \"7\" and \"9\", it returns \"79\": `string` has a `+` too, so the concept accepts it ✅[^cg]",
+   "context": "3. Called with the strings \"7\" and \"9\", it returns \"79\": `string` has a `+` too, so the concept accepts it ✅[^cg]. The guideline's comment: \"Maybe the concatenation was expected. More likely, it was an accident.\" ✅[^cg]"
+  },
+  {
+   "id": "S12",
+   "line": 112,
+   "heading": "## Edge cases",
+   "claim": "F.4: `constexpr` \"does not guarantee compile-time evaluation\" ✅[^cg]",
+   "context": "| \"`constexpr` means the call runs at compile time\" | False for a function: see Run 1 (`m1` \"probably\", `m3` at run time) | F.4: `constexpr` \"does not guarantee compile-time evaluation\" ✅[^cg]. cppreference words the specifier as declaring that it is possible to evaluate the value at compile time ✅[^cppref-constexpr] |"
+  },
+  {
+   "id": "S13",
+   "line": 116,
+   "heading": "## Edge cases",
+   "claim": "T.23: the compiler determines refinement from the sets of required operations ✅[^cg]",
+   "context": "| Two overloads with different constraints | The more constrained one is selected, but only when one constraint can be proven to imply the other from identical atomic constraints; expressions are not analyzed for equivalence, so `N > 0` does not subsume `N >= 0` ✅[^cppref-constraints] | T.23: the compiler determines refinement from the sets of required operations ✅[^cg] |"
+  },
+  {
+   "id": "S14",
+   "line": 119,
+   "heading": "## Edge cases",
+   "claim": "; the Guidelines' reason is that the ability to specify meaningful semantics is what defines a true concept, as opposed to a syntactic constraint ✅[^cg]",
+   "context": "| Semantic requirements (for example, \"addition is commutative\") | The two guides differ. The Guidelines want concepts to carry semantics and axioms (T.20, T.22). Google: \"Do not use any concept whose primary benefits would come from a semantic (or otherwise unenforced) constraint\"; requirements unenforced at compile time should be imposed via comments, assertions or tests ✅[^google] | Google's reason is that concepts should be statically verifiable by the compiler ✅[^google]; the Guidelines' reason is that the ability to specify meaningful semantics is what defines a true concept, as opposed to a syntactic constraint ✅[^cg]. Neither source rules on the other |"
+  },
+  {
+   "id": "S15",
+   "line": 128,
+   "heading": "## Trade-offs",
+   "claim": "The Guidelines call the `template<input_iterator Iter>` form equivalent and more succinct (T.10), and T.13 prefers the shorthand notation for simple, single-type argument concepts, for readability ✅[^cg]",
+   "context": "| Syntax: `template<Concept T>` or `requires(Concept<T>)` | The Guidelines call the `template<input_iterator Iter>` form equivalent and more succinct (T.10), and T.13 prefers the shorthand notation for simple, single-type argument concepts, for readability ✅[^cg] | Google says to avoid the `template<Concept T>` syntax and use `requires(Concept<T>)`; among its cons, concepts appear similar to class types at their usage sites, which can confuse readers ✅[^google] |"
+  }
+ ]
+}

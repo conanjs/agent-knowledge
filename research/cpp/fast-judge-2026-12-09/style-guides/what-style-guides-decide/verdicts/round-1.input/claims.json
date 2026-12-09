@@ -1,0 +1,138 @@
+{
+ "doc_claims": 79,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   4,
+   1
+  ],
+  "## Mental model": [
+   2,
+   1
+  ],
+  "## How it works": [
+   39,
+   7
+  ],
+  "## Worked example": [
+   10,
+   2
+  ],
+  "## Edge cases": [
+   13,
+   2
+  ],
+  "## Trade-offs": [
+   11,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": ", the LLVM Coding Standards describe the standards used in the LLVM project ✅[^llvm]",
+   "context": "**TL;DR:** The four public guides people cite most are different kinds of document. The C++ Core Guidelines are safety and design guidelines whose main intended use is to be targets for tools, and they say they are \"less concerned\" with naming and indentation ✅[^cg]. The Google C++ Style Guide describes the conventions that govern Google's own C++ code ✅[^google], the LLVM Coding Standards describe the standards used in the LLVM project ✅[^llvm], and Chromium follows the Google guide unless it lists an exception ✅[^chromium]. A style guide decides five kinds of thing: naming, formatting, headers, allowed language features and comments."
+  },
+  {
+   "id": "S2",
+   "line": 30,
+   "heading": "## Mental model",
+   "claim": "✅[^llvm]",
+   "context": "**Artifact:** the same three declarations under two house styles. The names are the guides' own examples ✅[^google] ✅[^llvm]; the layout is illustrative, not run."
+  },
+  {
+   "id": "S3",
+   "line": 54,
+   "heading": "## How it works",
+   "claim": "No coding standards \"should be regarded as absolute requirements to be followed in all instances\"; its guidance on mechanical formatting and whitespace is \"not fixed standards\" ✅[^llvm]",
+   "context": "| LLVM Coding Standards | A description of \"coding standards that are used in the LLVM project\" ✅[^llvm] | \"to increase the readability and maintainability of our common source base\" ✅[^llvm] | No coding standards \"should be regarded as absolute requirements to be followed in all instances\"; its guidance on mechanical formatting and whitespace is \"not fixed standards\" ✅[^llvm] |"
+  },
+  {
+   "id": "S4",
+   "line": 54,
+   "heading": "## How it works",
+   "claim": "A description of \"coding standards that are used in the LLVM project\" ✅[^llvm]",
+   "context": "| LLVM Coding Standards | A description of \"coding standards that are used in the LLVM project\" ✅[^llvm] | \"to increase the readability and maintainability of our common source base\" ✅[^llvm] | No coding standards \"should be regarded as absolute requirements to be followed in all instances\"; its guidance on mechanical formatting and whitespace is \"not fixed standards\" ✅[^llvm] |"
+  },
+  {
+   "id": "S5",
+   "line": 55,
+   "heading": "## How it works",
+   "claim": "One listed difference: Chromium style targets C++23, whereas Google style targets C++20 (as of 01/2026) ✅[^chromium]",
+   "context": "| Chromium C++ style guide | A list of exceptions: Chromium follows the Google C++ Style Guide unless an exception is listed ✅[^chromium] | Not stated separately. One listed difference: Chromium style targets C++23, whereas Google style targets C++20 (as of 01/2026) ✅[^chromium] | By policy, clang-format's formatting of code should always be accepted in code reviews ✅[^chromium] |"
+  },
+  {
+   "id": "S6",
+   "line": 70,
+   "heading": "## How it works",
+   "claim": "Google, stated as fact ✅[^google]",
+   "context": "| Naming | Type names start with a capital letter and have a capital letter for each new word, with no underscores (`MyExcitingClass`) | Google, stated as fact ✅[^google] | The style of a name immediately tells the reader what sort of thing the entity is, without a search for its declaration ✅[^google] |"
+  },
+  {
+   "id": "S7",
+   "line": 72,
+   "heading": "## How it works",
+   "claim": "Enforcement: flag `.h` files without `#include` guards ✅[^cg]",
+   "context": "| Headers | SF.8: use `#include` guards for all header files | Core Guidelines, imperative ✅[^cg] | To avoid files being `#include`d several times. Enforcement: flag `.h` files without `#include` guards ✅[^cg] |"
+  },
+  {
+   "id": "S8",
+   "line": 74,
+   "heading": "## How it works",
+   "claim": "LLVM, \"should\" ✅[^llvm]",
+   "context": "| Comments | Every source file should have a header that describes the basic purpose of the file | LLVM, \"should\" ✅[^llvm] | Comments are important for readability and maintainability ✅[^llvm] |"
+  },
+  {
+   "id": "S9",
+   "line": 79,
+   "heading": "## How it works",
+   "claim": "In the naming and layout section, the Enforcement of NL.4 (maintain a consistent indentation style) is \"Use a tool\", and the Enforcement of NL.10 (prefer underscore_style names) is \"Impossible\" ✅[^cg]",
+   "context": "2. **Not every rule is checkable.** Some rules can be completely enforced, but others are based on heuristics ✅[^cg]. In the naming and layout section, the Enforcement of NL.4 (maintain a consistent indentation style) is \"Use a tool\", and the Enforcement of NL.10 (prefer underscore_style names) is \"Impossible\" ✅[^cg]."
+  },
+  {
+   "id": "S10",
+   "line": 90,
+   "heading": "## Worked example",
+   "claim": "Failure: E.2 says to throw an exception to signal that a function can't perform its assigned task, to make error handling systematic, robust and non-repetitive ✅[^cg]",
+   "context": "1. **Core Guidelines.** Name: NL.10 says to prefer underscore_style names, so `open_file`; the rule's note says it is a default to use only if you have a choice ✅[^cg]. Failure: E.2 says to throw an exception to signal that a function can't perform its assigned task, to make error handling systematic, robust and non-repetitive ✅[^cg]."
+  },
+  {
+   "id": "S11",
+   "line": 91,
+   "heading": "## Worked example",
+   "claim": "**Google C++ Style Guide.** Name: functions ordinarily follow PascalCase; one of the guide's own examples is `OpenFileOrDie()` ✅[^google]",
+   "context": "2. **Google C++ Style Guide.** Name: functions ordinarily follow PascalCase; one of the guide's own examples is `OpenFileOrDie()` ✅[^google]. Failure: \"We do not use C++ exceptions\" ✅[^google]."
+  },
+  {
+   "id": "S12",
+   "line": 104,
+   "heading": "## Edge cases",
+   "claim": "The Abstract says \"We are less concerned with low-level issues, such as naming conventions and indentation style\" ✅[^cg]",
+   "context": "| Misconception: \"the Core Guidelines are a style guide like the others\" | They do not fix a house style. A project that adopts them still has to choose naming and layout | The Abstract says \"We are less concerned with low-level issues, such as naming conventions and indentation style\" ✅[^cg]. NL.8 says to choose a \"house style\" but leave \"imported\" libraries with their original style ✅[^cg] |"
+  },
+  {
+   "id": "S13",
+   "line": 107,
+   "heading": "## Edge cases",
+   "claim": "LLVM says its naming convention is not uniformly followed because it is relatively new; the long-term goal is for the entire code base to follow it, but not through large-scale reformatting patches ✅[^llvm]",
+   "context": "| A convention newer than most of the code | The code base is not uniform, and stays so for a while | LLVM says its naming convention is not uniformly followed because it is relatively new; the long-term goal is for the entire code base to follow it, but not through large-scale reformatting patches ✅[^llvm] |"
+  },
+  {
+   "id": "S14",
+   "line": 113,
+   "heading": "## Trade-offs",
+   "claim": "The Google guide warns that consistency should not generally be used as a justification to do things in an old style without considering the benefits of the new style ✅[^google]",
+   "context": "| Fix one answer for an arbitrary choice (a name style, a line length) | Using one style consistently lets a team focus on other issues, and tools that format code only work properly when the code matches their expectations ✅[^google] | The Google guide warns that consistency should not generally be used as a justification to do things in an old style without considering the benefits of the new style ✅[^google] |"
+  },
+  {
+   "id": "S15",
+   "line": 114,
+   "heading": "## Trade-offs",
+   "claim": "The Google guide's answer is that the benefit of a rule must be large enough to justify asking all of its engineers to remember it ✅[^google]",
+   "context": "| Many rules | The Core Guidelines hold that the ideal is to use all rules, which gives the greatest benefits ✅[^cg] | People don't like to read lots of rules and can't remember many; enforcement of all rules is possible only for a small weak set of rules or for a specific user community ✅[^cg]. The Google guide's answer is that the benefit of a rule must be large enough to justify asking all of its engineers to remember it ✅[^google] |"
+  }
+ ]
+}

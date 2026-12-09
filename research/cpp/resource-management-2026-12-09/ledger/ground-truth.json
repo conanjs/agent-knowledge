@@ -1,0 +1,1216 @@
+{
+ "profile": "ground-truth",
+ "question": "What does each guide state about owning and releasing resources in C++, with rule id, modal verb and stated reason? Core Guidelines section R, C.20-C.22, C.ctor/C.copy/C.move incl. C.64/C.65, F.7, F.26, F.27, I.11, ES.56; Google C++ Style Guide Ownership and Smart Pointers, Copyable and Movable Types; cppreference definitions of unique_ptr, shared_ptr, weak_ptr, make_unique/make_shared, std::move and copy elision, with the standard version each arrived in.",
+ "terms": [
+  "RAII (Resource Acquisition Is Initialization)",
+  "owner<T*> (GSL)",
+  "non-owning raw pointer / raw reference",
+  "default operations",
+  "rule of zero",
+  "rule of five",
+  "copyable / movable / move-only type",
+  "moved-from state",
+  "valid but unspecified state",
+  "copy elision",
+  "guaranteed copy elision (C++17)"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "fetched": "2026-12-09T08:25:25Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (the C++ Core Guidelines document, for facts about its own rules)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://google.github.io/styleguide/cppguide.html",
+   "cache": "cache/d9aa0560315f.txt",
+   "fetched": "2026-12-09T08:25:38Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Google C++ Style Guide, for facts about its own rules)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://en.cppreference.com/w/cpp/memory/unique_ptr",
+   "cache": "cache/fd58a0343a6a.txt",
+   "fetched": "2026-12-09T08:30:21Z",
+   "tier": "B",
+   "rank": 3,
+   "rule": null,
+   "rank_basis": "tier B: class (curated reference, like MDN); seed kept below the profile ranks",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://en.cppreference.com/w/cpp/memory/shared_ptr",
+   "cache": "cache/ff09ee6a2065.txt",
+   "fetched": "2026-12-09T08:30:21Z",
+   "tier": "B",
+   "rank": 3,
+   "rule": null,
+   "rank_basis": "tier B: class (curated reference, like MDN); seed kept below the profile ranks",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://eel.is/c++draft/util.smartptr.weak",
+   "cache": "cache/7f519effdd3f.txt",
+   "fetched": "2026-12-09T08:31:00Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: class (spec: C++ working draft [util.smartptr.weak], eel.is rendering)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://eel.is/c++draft/forward",
+   "cache": "cache/2670a747f20c.txt",
+   "fetched": "2026-12-09T08:31:02Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: class (spec: C++ working draft [forward], eel.is rendering)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://timsong-cpp.github.io/cppwp/n4659/class.copy",
+   "cache": "cache/8f78ae029cc2.txt",
+   "fetched": "2026-12-09T08:31:30Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: class (spec: N4659, the C++17 working draft, [class.copy])",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S8",
+   "url": "https://timsong-cpp.github.io/cppwp/n4659/dcl.init",
+   "cache": "cache/028a4d158394.txt",
+   "fetched": "2026-12-09T08:31:30Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: class (spec: N4659, the C++17 working draft, [dcl.init])",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "R.1 is titled \"Manage resources automatically using resource handles and RAII\"; its stated reason is avoiding leaks and the complexity of manual resource management.",
+   "quote": "R.1: Manage resources automatically using resource handles and RAII (Resource Acquisition Is Initialization) … Reason … To avoid leaks and the complexity of manual resource management.",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     9899,
+     9903
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "R.1 says to wrap any paired acquire/release resource in an object that acquires it in its constructor and releases it in its destructor.",
+   "quote": "Whenever you deal with a resource that needs paired acquire/release function calls, encapsulate that resource in an object that enforces pairing for you – acquire the resource in its constructor, and release it in its destructor.",
+   "loc": {
+    "heading": "R.1: Manage resources automatically using resource handles and RAII (Resource Acquisition Is Initialization)",
+    "lines": [
+     9905,
+     9905
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "R.3 states a raw T* is non-owning; reason: most raw pointers are non-owning and owning pointers should be identified so their objects can be deleted reliably.",
+   "quote": "R.3: A raw pointer (a T*) is non-owning … Reason … There is nothing (in the C++ standard or in most code) to say otherwise and most raw pointers are non-owning. We want owning pointers identified so that we can reliably and efficiently delete the objects pointed to by owning pointers.",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10004,
+     10009
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "Under R.3, owner<T*> adds no semantics beyond T*; it is only an indicator for programmers and analysis tools.",
+   "quote": "owner<T*> has no default semantics beyond T*. It can be used without changing any code using it and without affecting ABIs. It is simply an indicator to programmers and analysis tools.",
+   "loc": {
+    "heading": "R.3: A raw pointer (a T*) is non-owning",
+    "lines": [
+     10062,
+     10063
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "R.4 states a raw reference T& is non-owning, with the same reason as R.3.",
+   "quote": "R.4: A raw reference (a T&) is non-owning … There is nothing (in the C++ standard or in most code) to say otherwise and most raw references are non-owning.",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10112,
+     10116
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "R.5 says to prefer scoped objects (local, global or member) and not heap-allocate unnecessarily; scoped objects add no separate allocation/deallocation cost.",
+   "quote": "R.5: Prefer scoped objects, don’t heap-allocate unnecessarily … A scoped object is a local object, a global object, or a member. This implies that there is no separate allocation and deallocation cost in excess of that already used for the containing scope or object.",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10134,
+     10139
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "R.10 is \"Avoid malloc() and free()\": they do not support construction/destruction and do not mix well with new/delete.",
+   "quote": "R.10: Avoid malloc() and free() … malloc() and free() do not support construction and destruction, and do not mix well with new and delete.",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10178,
+     10182
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "R.11 is \"Avoid calling new and delete explicitly\": the pointer from new should belong to a resource handle, or the object can leak.",
+   "quote": "R.11: Avoid calling new and delete explicitly … The pointer returned by new should belong to a resource handle (that can call delete). If the pointer returned by new is assigned to a plain/naked pointer, the object can be leaked.",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10225,
+     10230
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "R.20 says to use unique_ptr or shared_ptr to represent ownership, because they can prevent resource leaks.",
+   "quote": "R.20: Use unique_ptr or shared_ptr to represent ownership … They can prevent resource leaks.",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10358,
+     10362
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "R.21 prefers unique_ptr over shared_ptr unless ownership must be shared: simpler, predictable destruction, and no use count to maintain.",
+   "quote": "R.21: Prefer unique_ptr over shared_ptr unless you need to share ownership … A unique_ptr is conceptually simpler and more predictable (you know when destruction happens) and faster (you don’t implicitly maintain a use count).",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10383,
+     10387
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "R.22 says to use make_shared(): more concise, can place the use counts next to the object in one allocation, and gives exception safety in complex expressions in pre-C++17 code.",
+   "quote": "R.22: Use make_shared() to make shared_ptrs … make_shared gives a more concise statement of the construction. It also gives an opportunity to eliminate a separate allocation for the reference counts, by placing the shared_ptr’s use counts next to its object. It also ensures exception safety in complex expressions (in pre-C++17 code).",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10413,
+     10419
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "R.23 says to use make_unique(): more concise, and exception-safe in complex expressions in pre-C++17 code.",
+   "quote": "R.23: Use make_unique() to make unique_ptrs … make_unique gives a more concise statement of the construction. It also ensures exception safety in complex expressions (in pre-C++17 code).",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10434,
+     10439
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S1",
+   "summary": "R.24 says to use std::weak_ptr to break shared_ptr cycles, because a cycle's use count never reaches zero.",
+   "quote": "R.24: Use std::weak_ptr to break cycles of shared_ptrs … shared_ptrs rely on use counting and the use count for a cyclic structure never goes to zero, so we need a mechanism to be able to destroy a cyclic structure.",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10451,
+     10456
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S1",
+   "summary": "R.30 (take smart pointers as parameters only to express lifetime semantics) has no reason text of its own; it points to F.7.",
+   "quote": "R.30: Take smart pointers as parameters only to explicitly express lifetime semantics … See F.7.",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10498,
+     10500
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S1",
+   "summary": "R.32: a unique_ptr<widget> parameter expresses that the function takes ownership; it documents and enforces the transfer.",
+   "quote": "R.32: Take a unique_ptr<widget> parameter to express that a function assumes ownership of a widget … Using unique_ptr in this way both documents and enforces the function call’s ownership transfer.",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10536,
+     10540
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S1",
+   "summary": "R.33: a unique_ptr<widget>& parameter expresses that the function reseats the widget.",
+   "quote": "R.33: Take a unique_ptr<widget>& parameter to express that a function reseats the widget … Using unique_ptr in this way both documents and enforces the function call’s reseating semantics.",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10552,
+     10556
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S1",
+   "summary": "R.34: a shared_ptr<widget> parameter expresses shared ownership, making the sharing explicit.",
+   "quote": "R.34: Take a shared_ptr<widget> parameter to express shared ownership … This makes the function’s ownership sharing explicit.",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10570,
+     10574
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S1",
+   "summary": "R.35: a shared_ptr<widget>& parameter expresses that the function might reseat the shared pointer.",
+   "quote": "R.35: Take a shared_ptr<widget>& parameter to express that a function might reseat the shared pointer … This makes the function’s reseating explicit.",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10597,
+     10601
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S1",
+   "summary": "R.36 (const shared_ptr<widget>& parameter) is unfinished on the page: its title ends in \"???\" and its reason has a \"???\" placeholder.",
+   "quote": "R.36: Take a const shared_ptr<widget>& parameter to express that it might retain a reference count to the object ??? … This makes the function’s ??? explicit.",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10623,
+     10627
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S1",
+   "summary": "R.37 forbids passing a pointer or reference obtained from an aliased smart pointer; the page calls this the top cause of lost reference counts and dangling pointers.",
+   "quote": "R.37: Do not pass a pointer or reference obtained from an aliased smart pointer … Violating this rule is the number one cause of losing reference counts and finding yourself with a dangling pointer.",
+   "loc": {
+    "heading": "R: Resource management",
+    "lines": [
+     10645,
+     10649
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S1",
+   "summary": "C.20 says that if you can avoid defining default operations you should, because it is simplest and gives the cleanest semantics.",
+   "quote": "C.20: If you can avoid defining default operations, do … It’s the simplest and gives the cleanest semantics.",
+   "loc": {
+    "heading": "C.defop: Default Operations",
+    "lines": [
+     5317,
+     5321
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S1",
+   "summary": "The C.20 note names the practice \"the rule of zero\".",
+   "quote": "This is known as “the rule of zero”.",
+   "loc": {
+    "heading": "C.20: If you can avoid defining default operations, do",
+    "lines": [
+     5343,
+     5343
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S1",
+   "summary": "In the rule index, C.20 is worded with \"any\" (\"If you can avoid defining any default operations, do\"), unlike its section heading.",
+   "quote": "C.20: If you can avoid defining any default operations, do",
+   "loc": {
+    "heading": "C: Classes and class hierarchies",
+    "lines": [
+     5222,
+     5222
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S1",
+   "summary": "C.21: if you define or =delete any copy, move or destructor function, define or =delete them all, because their semantics are closely related.",
+   "quote": "C.21: If you define or =delete any copy, move, or destructor function, define or =delete them all … The semantics of copy, move, and destruction are closely related, so if one needs to be declared, the odds are that others need consideration too.",
+   "loc": {
+    "heading": "C.defop: Default Operations",
+    "lines": [
+     5350,
+     5354
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S1",
+   "summary": "C.21 explains the mechanism: declaring any copy/move/destructor suppresses implicit move operations, and declaring a move operation makes implicit copy operations deleted; so all should be declared.",
+   "quote": "Declaring any copy/move/destructor function, even as =default or =delete, will suppress the implicit declaration of a move constructor and move assignment operator. Declaring a move constructor or move assignment operator, even as =default or =delete, will cause an implicitly generated copy constructor or implicitly generated copy assignment operator to be defined as deleted. So as soon as any of these are declared, the others should all be declared",
+   "loc": {
+    "heading": "C.21: If you define or =delete any copy, move, or destructor function, define or =delete them all",
+    "lines": [
+     5356,
+     5363
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S1",
+   "summary": "The C.21 note names this \"the rule of five\".",
+   "quote": "This is known as “the rule of five.”",
+   "loc": {
+    "heading": "C.21: If you define or =delete any copy, move, or destructor function, define or =delete them all",
+    "lines": [
+     5390,
+     5390
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S1",
+   "summary": "C.22: make default operations consistent, because they are a matched set and users are surprised when they diverge.",
+   "quote": "C.22: Make default operations consistent … The default operations are conceptually a matched set. Their semantics are interrelated.",
+   "loc": {
+    "heading": "C.defop: Default Operations",
+    "lines": [
+     5458,
+     5462
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S1",
+   "summary": "C.64: a move operation should move and leave its source in a valid state; after y = std::move(x), y should hold x's old value and x should be valid.",
+   "quote": "C.64: A move operation should move and leave its source in a valid state … That is the generally assumed semantics. After y = std::move(x) the value of y should be the value x had and x should be in a valid state.",
+   "loc": {
+    "heading": "C.copy: Copy and move",
+    "lines": [
+     6792,
+     6797
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S1",
+   "summary": "C.64 notes the standard only requires a moved-from object to be destroyable, while the guideline says always to leave it in a specified valid state, ideally the default value.",
+   "quote": "Ideally, that moved-from should be the default value of the type. … The standard requires only that the moved-from object can be destroyed. … Always leave the moved-from object in some (necessarily specified) valid state.",
+   "loc": {
+    "heading": "C.64: A move operation should move and leave its source in a valid state",
+    "lines": [
+     6831,
+     6836
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S1",
+   "summary": "C.65: make move assignment safe for self-assignment, because std::swap uses moves and swapping an object with itself would otherwise be a subtle error.",
+   "quote": "C.65: Make move assignment safe for self-assignment … However, std::swap is implemented using move operations so if you accidentally do swap(a, b) where a and b refer to the same object, failing to handle self-move could be a serious and subtle error.",
+   "loc": {
+    "heading": "C.copy: Copy and move",
+    "lines": [
+     6846,
+     6850
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S1",
+   "summary": "A C.65 note says the ISO standard guarantees only a \"valid but unspecified\" state for standard-library containers; the guideline is stricter.",
+   "quote": "The ISO standard guarantees only a “valid but unspecified” state for the standard-library containers. … The rule here is more caution and insists on complete safety.",
+   "loc": {
+    "heading": "C.65: Make move assignment safe for self-assignment",
+    "lines": [
+     6878,
+     6878
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S1",
+   "summary": "F.7: for general use take T* or T& rather than smart pointers, since passing a smart pointer transfers or shares ownership and should be used only when that is intended.",
+   "quote": "F.7: For general use, take T* or T& arguments rather than smart pointers … Passing a smart pointer transfers or shares ownership and should only be used when ownership semantics are intended. A function that does not manipulate lifetime should take raw pointers or references instead.",
+   "loc": {
+    "heading": "F.def: Function definitions",
+    "lines": [
+     3017,
+     3022
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S1",
+   "summary": "F.7 also gives two further reasons: smart-pointer parameters restrict callers, and passing a shared_ptr has a run-time cost.",
+   "quote": "Passing by smart pointer restricts the use of a function to callers that use smart pointers. … Passing a shared smart pointer (e.g., std::shared_ptr) implies a run-time cost.",
+   "loc": {
+    "heading": "F.7: For general use, take T* or T& arguments rather than smart pointers",
+    "lines": [
+     3024,
+     3027
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S1",
+   "summary": "F.26: use unique_ptr<T> to transfer ownership where a pointer is needed, as the cheapest safe way to pass a pointer.",
+   "quote": "F.26: Use a unique_ptr<T> to transfer ownership where a pointer is needed … Using unique_ptr is the cheapest way to pass a pointer safely.",
+   "loc": {
+    "heading": "F.call: Parameter passing",
+    "lines": [
+     3863,
+     3867
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S1",
+   "summary": "F.27: use shared_ptr<T> to share ownership; it is the standard way, and the last owner deletes the object.",
+   "quote": "F.27: Use a shared_ptr<T> to share ownership … Using std::shared_ptr is the standard way to represent shared ownership. That is, the last owner deletes the object.",
+   "loc": {
+    "heading": "F.call: Parameter passing",
+    "lines": [
+     3893,
+     3897
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S1",
+   "summary": "I.11: never transfer ownership by raw pointer or reference, because doubt about who owns the object leads to leaks or premature destruction.",
+   "quote": "I.11: Never transfer ownership by a raw pointer (T*) or reference (T&) … If there is any doubt whether the caller or the callee owns an object, leaks or premature destruction will occur.",
+   "loc": {
+    "heading": "I: Interfaces",
+    "lines": [
+     2060,
+     2064
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S1",
+   "summary": "ES.56: write std::move() only to explicitly move an object to another scope; a move typically leaves an empty object, so avoid moving from lvalues that might be used later.",
+   "quote": "ES.56: Write std::move() only when you need to explicitly move an object to another scope … We move, rather than copy, to avoid duplication and for improved performance. A move typically leaves behind an empty object (C.64), which can be surprising or even dangerous, so we try to avoid moving from lvalues (they might be accessed later).",
+   "loc": {
+    "heading": "ES.expr: Expressions",
+    "lines": [
+     12967,
+     12973
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S1",
+   "summary": "ES.56 notes moving happens implicitly from rvalues such as returned values, so std::move should not be written there.",
+   "quote": "Moving is done implicitly when the source is an rvalue (e.g., value in a return treatment or a function result), so don’t pointlessly complicate code in those cases by writing move explicitly.",
+   "loc": {
+    "heading": "ES.56: Write std::move() only when you need to explicitly move an object to another scope",
+    "lines": [
+     12977,
+     12977
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S1",
+   "summary": "ES.56 lists where explicit std::move is needed: passing to a sink function, and implementing move operations and swap.",
+   "quote": "Explicit move is needed to explicitly move an object to another scope, notably to pass it to a “sink” function and in the implementations of the move operations themselves (move constructor, move assignment operator) and swap operations.",
+   "loc": {
+    "heading": "ES.56: Write std::move() only when you need to explicitly move an object to another scope",
+    "lines": [
+     12981,
+     12981
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S2",
+   "summary": "Google prefers single, fixed owners for dynamically allocated objects and prefers transferring ownership with smart pointers.",
+   "quote": "Prefer to have single, fixed owners for dynamically allocated objects. Prefer to transfer ownership with smart pointers.",
+   "loc": {
+    "heading": "Ownership and Smart Pointers",
+    "lines": [
+     2408,
+     2409
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S2",
+   "summary": "Google defines ownership as bookkeeping: the owner is the object or function responsible for deleting the object when no longer needed.",
+   "quote": "“Ownership” is a bookkeeping technique for managing dynamically allocated memory (and other resources). The owner of a dynamically allocated object is an object or function that is responsible for ensuring that it is deleted when no longer needed.",
+   "loc": {
+    "heading": "Definition",
+    "lines": [
+     2413,
+     2416
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S2",
+   "summary": "Google describes std::unique_ptr as exclusive ownership, deleted at scope end, not copyable but movable to transfer ownership.",
+   "quote": "std::unique_ptr is a smart pointer type which expresses exclusive ownership of a dynamically allocated object; the object is deleted when the std::unique_ptr goes out of scope. It cannot be copied, but can be moved to represent ownership transfer.",
+   "loc": {
+    "heading": "Definition",
+    "lines": [
+     2423,
+     2426
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S2",
+   "summary": "Google describes std::shared_ptr as shared ownership among copies, with the object deleted when the last copy is destroyed.",
+   "quote": "std::shared_ptr is a smart pointer type that expresses shared ownership of a dynamically allocated object. std::shared_ptrs can be copied; ownership of the object is shared among all copies, and the object is deleted when the last std::shared_ptr is destroyed.",
+   "loc": {
+    "heading": "Definition",
+    "lines": [
+     2427,
+     2431
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S2",
+   "summary": "Among the cons, Google notes that objects with shared ownership may never be deleted when references are cyclic.",
+   "quote": "In some cases (e.g., cyclic references), objects with shared ownership may never be deleted.",
+   "loc": {
+    "heading": "Cons",
+    "lines": [
+     2480,
+     2481
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S2",
+   "summary": "Google's decision: keep ownership with the allocating code when possible, pass copies or non-owning pointers/references otherwise, and prefer std::unique_ptr to make ownership transfer explicit.",
+   "quote": "If dynamic allocation is necessary, prefer to keep ownership with the code that allocated it. If other code needs access to the object, consider passing it a copy, or passing a pointer or reference without transferring ownership. Prefer to use std::unique_ptr to make ownership transfer explicit.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     2487,
+     2490
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S2",
+   "summary": "Google says not to design for shared ownership without a very good reason; avoiding expensive copies qualifies only with significant performance benefit and an immutable object (shared_ptr<const Foo>).",
+   "quote": "Do not design your code to use shared ownership without a very good reason. One such reason is to avoid expensive copy operations, but you should only do this if the performance benefits are significant, and the underlying object is immutable (i.e., std::shared_ptr<const Foo>). If you do use shared ownership, prefer to use std::shared_ptr.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     2495,
+     2499
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S2",
+   "summary": "Google forbids std::auto_ptr and says to use std::unique_ptr instead.",
+   "quote": "Never use std::auto_ptr. Instead, use std::unique_ptr.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     2501,
+     2501
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S2",
+   "summary": "Google requires a class's public API to make clear whether it is copyable, move-only, or neither.",
+   "quote": "A class’s public API must make clear whether the class is copyable, move-only, or neither copyable nor movable. Support copying and/or moving if these operations are clear and meaningful for your type.",
+   "loc": {
+    "heading": "Copyable and Movable Types",
+    "lines": [
+     1765,
+     1767
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S2",
+   "summary": "Google defines a movable type (initializable/assignable from temporaries) and a copyable type (from any object of the type, source unchanged); unique_ptr<int> is movable but not copyable.",
+   "quote": "A movable type is one that can be initialized and assigned from temporaries. A copyable type is one that can be initialized or assigned from any other object of the same type (so is also movable by definition), with the stipulation that the value of the source does not change. std::unique_ptr<int> is an example of a movable but not copyable type",
+   "loc": {
+    "heading": "Definition",
+    "lines": [
+     1771,
+     1776
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S2",
+   "summary": "Google: a copyable class should declare the copy operations, a move-only class the move operations, a non-copyable/movable class should delete the copy operations; declaring all four is permitted but not required; an assignment operator needs the matching constructor.",
+   "quote": "Specifically, a copyable class should explicitly declare the copy operations, a move-only class should explicitly declare the move operations, and a non-copyable/movable class should explicitly delete the copy operations. A copyable class may also declare move operations in order to support efficient moves. Explicitly declaring or deleting all four copy/move operations is permitted, but not required. If you provide a copy or move assignment operator, you must also provide the corresponding constructor.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     1838,
+     1844
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S2",
+   "summary": "Google notes that declaring or deleting one copy operation makes the other non-obvious, so it must also be declared or deleted; same for move.",
+   "quote": "Note that if you explicitly declare or delete either the constructor or assignment operation for copy, the other copy operation is not obvious and must be declared or deleted. Likewise for move operations.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     1890,
+     1892
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S2",
+   "summary": "Google says to avoid defining move operations for copyable types unless they are significantly more efficient than the copies.",
+   "quote": "Move operations for copyable types are strictly a performance optimization and are a potential source of bugs and complexity, so avoid defining them unless they are significantly more efficient than the corresponding copy operations.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     1895,
+     1898
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S3",
+   "summary": "cppreference lists std::unique_ptr (single-object and array forms) in header <memory>, since C++11.",
+   "quote": "Defined in header <memory> … > class unique_ptr; … (since C++11) |",
+   "loc": {
+    "heading": "std::unique_ptr",
+    "lines": [
+     655,
+     668
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S3",
+   "summary": "cppreference defines std::unique_ptr as a smart pointer that owns and manages an object via a pointer and disposes of it when the unique_ptr goes out of scope.",
+   "quote": "std::unique_ptr is a smart pointer that owns (is responsible for) and manages another object via a pointer and subsequently disposes of that object when the unique_ptr goes out of scope.",
+   "loc": {
+    "heading": "std::unique_ptr",
+    "lines": [
+     681,
+     681
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S3",
+   "summary": "The object is disposed of when the unique_ptr is destroyed or is assigned another pointer via operator= or reset().",
+   "quote": "The object is disposed of, using the associated deleter, when either of the following happens: … the managing unique_ptr object is destroyed. … the managing unique_ptr object is assigned another pointer via operator= or reset().",
+   "loc": {
+    "heading": "std::unique_ptr",
+    "lines": [
+     683,
+     687
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S3",
+   "summary": "unique_ptr is MoveConstructible and MoveAssignable but neither CopyConstructible nor CopyAssignable.",
+   "quote": "The class satisfies the requirements of MoveConstructible and MoveAssignable, but of neither CopyConstructible nor CopyAssignable.",
+   "loc": {
+    "heading": "std::unique_ptr",
+    "lines": [
+     699,
+     699
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S3",
+   "summary": "Only a non-const unique_ptr can transfer ownership; an object owned by a const unique_ptr lives only in that scope.",
+   "quote": "Only non-const unique_ptr can transfer the ownership of the managed object to another unique_ptr. If an object's lifetime is managed by a const std::unique_ptr, it is limited to the scope in which the pointer was created.",
+   "loc": {
+    "heading": "Notes",
+    "lines": [
+     739,
+     739
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S3",
+   "summary": "unique_ptr may be built for an incomplete type (pImpl), but with the default deleter T must be complete where the deleter is invoked (destructor, move assignment, reset).",
+   "quote": "unique_ptr may be constructed for an incomplete type T, such as to facilitate the use as a handle in the pImpl idiom. If the default deleter is used, T must be complete at the point in code where the deleter is invoked, which happens in the destructor, move assignment operator, and reset member function of unique_ptr.",
+   "loc": {
+    "heading": "Notes",
+    "lines": [
+     751,
+     751
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S3",
+   "summary": "make_unique is listed as a non-member function marked C++14 (make_unique_for_overwrite C++20) that creates a unique pointer managing a new object.",
+   "quote": "make_uniquemake_unique_for_overwrite … (C++14)(C++20) … creates a unique pointer that manages a new object",
+   "loc": {
+    "heading": "Non-member functions",
+    "lines": [
+     888,
+     893
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S4",
+   "summary": "cppreference lists std::shared_ptr in header <memory>, since C++11.",
+   "quote": "Defined in header <memory> … template< class T > class shared_ptr; … (since C++11) |",
+   "loc": {
+    "heading": "std::shared_ptr",
+    "lines": [
+     703,
+     713
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S4",
+   "summary": "cppreference defines shared_ptr as retaining shared ownership; the object is destroyed when the last owning shared_ptr is destroyed or reassigned via operator= or reset().",
+   "quote": "std::shared_ptr is a smart pointer that retains shared ownership of an object through a pointer. Several shared_ptr objects may own the same object. The object is destroyed and its memory deallocated when either of the following happens: … the last remaining shared_ptr owning the object is destroyed;",
+   "loc": {
+    "heading": "std::shared_ptr",
+    "lines": [
+     717,
+     719
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S4",
+   "summary": "shared_ptr meets CopyConstructible and CopyAssignable.",
+   "quote": "All specializations of shared_ptr meet the requirements of CopyConstructible, CopyAssignable, and LessThanComparable and are contextually convertible to bool.",
+   "loc": {
+    "heading": "std::shared_ptr",
+    "lines": [
+     729,
+     729
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S4",
+   "summary": "Unsynchronized access to the same shared_ptr object, with any non-const member call, is a data race; std::atomic<shared_ptr> prevents it.",
+   "quote": "If multiple threads of execution access the same shared_ptr object without synchronization and any of those accesses uses a non-const member function of shared_ptr then a data race will occur; the std::atomic<shared_ptr> can be used to prevent the data race.",
+   "loc": {
+    "heading": "std::shared_ptr",
+    "lines": [
+     731,
+     731
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S4",
+   "summary": "make_shared / allocate_shared allocate the control block and the object in one allocation; the shared_ptr constructors allocate them separately.",
+   "quote": "When shared_ptr is created by calling std::make_shared or std::allocate_shared, the memory for both the control block and the managed object is created with a single allocation.",
+   "loc": {
+    "heading": "Notes",
+    "lines": [
+     1043,
+     1043
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S4",
+   "summary": "When the shared-owner count reaches zero the object is destroyed, but the control block stays until the weak_ptr count also reaches zero.",
+   "quote": "The destructor of shared_ptr decrements the number of shared owners of the control block. If that counter reaches zero, the control block calls the destructor of the managed object. The control block does not deallocate itself until the std::weak_ptr counter reaches zero as well.",
+   "loc": {
+    "heading": "Notes",
+    "lines": [
+     1047,
+     1047
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S4",
+   "summary": "The make_shared row carries only a C++20 marker (for make_shared_for_overwrite); the page gives make_shared itself no version marker.",
+   "quote": "make_sharedmake_shared_for_overwrite … (C++20) … creates a shared pointer that manages a new object",
+   "loc": {
+    "heading": "Non-member functions",
+    "lines": [
+     900,
+     905
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S5",
+   "summary": "The standard defines weak_ptr as storing a weak reference to an object already managed by a shared_ptr; access is via lock(), which converts it to a shared_ptr.",
+   "quote": "The weak_ptr class template stores a weak reference to an object that is already managed by a shared_ptr. To access the object, a weak_ptr can be converted to a shared_ptr using the member function lock.",
+   "loc": {
+    "heading": "20.4.2.3.1 General [util.smartptr.weak.general]",
+    "lines": [
+     35,
+     40
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S5",
+   "summary": "Destroying a weak_ptr has no effect on the pointed-to object.",
+   "quote": "Effects: Destroys this weak_ptr object but has no effect on the object its stored pointer points to.",
+   "loc": {
+    "heading": "20.4.2.3.3 Destructor [util.smartptr.weak.dest]",
+    "lines": [
+     182,
+     183
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S5",
+   "summary": "weak_ptr::use_count() returns the number of shared_ptr instances sharing ownership, or 0 if empty.",
+   "quote": "Returns: 0 if *this is empty; otherwise, the number of shared_ptr instances that share ownership with *this.",
+   "loc": {
+    "heading": "20.4.2.3.6 Observers [util.smartptr.weak.obs]",
+    "lines": [
+     256,
+     258
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S5",
+   "summary": "expired() returns use_count() == 0.",
+   "quote": "constexpr bool expired() const noexcept; … Returns: use_count() == 0.",
+   "loc": {
+    "heading": "20.4.2.3.6 Observers [util.smartptr.weak.obs]",
+    "lines": [
+     261,
+     267
+    ]
+   }
+  },
+  {
+   "id": "F71",
+   "source": "S5",
+   "summary": "lock() returns an empty shared_ptr if expired, otherwise a shared_ptr sharing ownership, executed atomically.",
+   "quote": "Returns: expired() ? shared_ptr<T>() : shared_ptr<T>(*this), executed atomically.",
+   "loc": {
+    "heading": "20.4.2.3.6 Observers [util.smartptr.weak.obs]",
+    "lines": [
+     276,
+     276
+    ]
+   }
+  },
+  {
+   "id": "F72",
+   "source": "S6",
+   "summary": "The standard specifies std::move as returning static_cast<remove_reference_t<T>&&>(t), a cast to an rvalue reference.",
+   "quote": "template<class T> constexpr remove_reference_t<T>&& move(T&& t) noexcept; … Returns: static_cast<remove_reference_t<T>&&>(t).",
+   "loc": {
+    "heading": "22.2.4 Forward/move helpers [forward]",
+    "lines": [
+     133,
+     139
+    ]
+   }
+  },
+  {
+   "id": "F73",
+   "source": "S6",
+   "summary": "The forward/move helpers exist to simplify applying move semantics to an lvalue and implementing forwarding functions.",
+   "quote": "The library provides templated helper functions to simplify applying move semantics to an lvalue and to simplify the implementation of forwarding functions.",
+   "loc": {
+    "heading": "22.2.4 Forward/move helpers [forward]",
+    "lines": [
+     17,
+     19
+    ]
+   }
+  },
+  {
+   "id": "F74",
+   "source": "S6",
+   "summary": "In the standard's example, std::move(a) makes a forwarded as an rvalue so it binds to the move constructor A(A&&), which then moves the value.",
+   "quote": "In the second call to factory, because of the call std​::​move(a), A1 is deduced as A, so a is forwarded as an rvalue. This binds to the constructor A(A&&), which moves the value from a.",
+   "loc": {
+    "heading": "22.2.4 Forward/move helpers [forward]",
+    "lines": [
+     169,
+     175
+    ]
+   }
+  },
+  {
+   "id": "F75",
+   "source": "S7",
+   "summary": "C++17 [class.copy]: if a class declares a move constructor or move assignment, the implicit copy constructor is deleted; otherwise it is defaulted, which is deprecated when a copy assignment or destructor is user-declared.",
+   "quote": "If the class definition declares a move constructor or move assignment operator, the implicitly declared copy constructor is defined as deleted; otherwise, it is defined as defaulted. The latter case is deprecated if the class has a user-declared copy assignment operator or a user-declared destructor.",
+   "loc": {
+    "heading": "15.8.1 Copy/move constructors [class.copy.ctor]",
+    "lines": [
+     173,
+     178
+    ]
+   }
+  },
+  {
+   "id": "F76",
+   "source": "S7",
+   "summary": "A move constructor is implicitly declared only if there is no user-declared copy constructor, copy assignment, move assignment or destructor.",
+   "quote": "If the definition of a class X does not explicitly declare a move constructor, a non-explicit one will be implicitly declared as defaulted if and only if … X does not have a user-declared copy constructor, … X does not have a user-declared copy assignment operator, … X does not have a user-declared move assignment operator, and … X does not have a user-declared destructor.",
+   "loc": {
+    "heading": "15.8.1 Copy/move constructors [class.copy.ctor]",
+    "lines": [
+     208,
+     226
+    ]
+   }
+  },
+  {
+   "id": "F77",
+   "source": "S7",
+   "summary": "Without an implicit or explicit move constructor, expressions that would move may invoke the copy constructor instead.",
+   "quote": "When the move constructor is not implicitly declared or explicitly supplied, expressions that otherwise would have invoked the move constructor may instead invoke a copy constructor.",
+   "loc": {
+    "heading": "15.8.1 Copy/move constructors [class.copy.ctor]",
+    "lines": [
+     228,
+     230
+    ]
+   }
+  },
+  {
+   "id": "F78",
+   "source": "S7",
+   "summary": "Copy elision: under certain criteria an implementation is allowed to omit a copy/move construction even if the constructor or destructor has side effects.",
+   "quote": "When certain criteria are met, an implementation is allowed to omit the copy/move construction of a class object, even if the constructor selected for the copy/move operation and/or the destructor for the object have side effects.",
+   "loc": {
+    "heading": "15.8.3 Copy/move elision [class.copy.elision]",
+    "lines": [
+     777,
+     781
+    ]
+   }
+  },
+  {
+   "id": "F79",
+   "source": "S7",
+   "summary": "The named-return case (NRVO): returning a named non-volatile automatic object of the return type may be elided by constructing it directly in the return object; this elision is permitted, not required.",
+   "quote": "This elision of copy/move operations, called copy elision, is permitted in the following circumstances … in a return statement in a function with a class return type, when the expression is the name of a non-volatile automatic object (other than a function parameter or a variable introduced by the exception-declaration of a handler ([except.handle])) with the same type (ignoring cv-qualification) as the function return type, the copy/move operation can be omitted",
+   "loc": {
+    "heading": "15.8.3 Copy/move elision [class.copy.elision]",
+    "lines": [
+     790,
+     805
+    ]
+   }
+  },
+  {
+   "id": "F80",
+   "source": "S7",
+   "summary": "Copy elision is required in constant-expression contexts and constant initialization, and might not be performed elsewhere.",
+   "quote": "Copy elision is required where an expression is evaluated in a context requiring a constant expression and in constant initialization.",
+   "loc": {
+    "heading": "15.8.3 Copy/move elision [class.copy.elision]",
+    "lines": [
+     832,
+     835
+    ]
+   }
+  },
+  {
+   "id": "F81",
+   "source": "S7",
+   "summary": "In return statements and throw expressions naming a local object, a move might be used instead of a copy.",
+   "quote": "In the following copy-initialization contexts, a move operation might be used instead of a copy operation:",
+   "loc": {
+    "heading": "15.8.3 Copy/move elision [class.copy.elision]",
+    "lines": [
+     902,
+     902
+    ]
+   }
+  },
+  {
+   "id": "F82",
+   "source": "S7",
+   "summary": "The rvalue-then-lvalue overload resolution happens whether or not elision occurs, and the selected constructor must be accessible even if the call is elided.",
+   "quote": "This two-stage overload resolution must be performed regardless of whether copy elision will occur. It determines the constructor to be called if elision is not performed, and the selected constructor must be accessible even if the call is elided.",
+   "loc": {
+    "heading": "15.8.3 Copy/move elision [class.copy.elision]",
+    "lines": [
+     928,
+     931
+    ]
+   }
+  },
+  {
+   "id": "F83",
+   "source": "S8",
+   "summary": "C++17 [dcl.init]: a prvalue initializer of the same class type initializes the destination object directly; T x = T(T(T())) calls only the default constructor.",
+   "quote": "If the initializer expression is a prvalue and the cv-unqualified version of the source type is the same class as the class of the destination, the initializer expression is used to initialize the destination object. [&thinsp;Example: T x = T(T(T())); calls the T default constructor to initialize x.",
+   "loc": {
+    "heading": "11.6 Initializers [dcl.init]",
+    "lines": [
+     485,
+     490
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "must a class that declares one copy/move/destructor function declare all of them?",
+   "facts": [
+    "F24",
+    "F50"
+   ],
+   "note": "Core Guidelines C.21 says define or =delete them all; Google says declaring or deleting all four copy/move operations is permitted but not required."
+  },
+  {
+   "id": "X2",
+   "topic": "when to use shared ownership / shared_ptr",
+   "facts": [
+    "F35",
+    "F46"
+   ],
+   "note": "Core Guidelines F.27 states shared_ptr for shared ownership with no further condition; Google adds a very-good-reason condition and immutability (shared_ptr<const Foo>) for the copy-avoidance case."
+  }
+ ]
+}

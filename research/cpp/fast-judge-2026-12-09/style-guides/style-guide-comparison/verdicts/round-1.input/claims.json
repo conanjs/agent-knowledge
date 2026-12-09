@@ -1,0 +1,130 @@
+{
+ "doc_claims": 100,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   3,
+   1
+  ],
+  "## Scope": [
+   1,
+   1
+  ],
+  "## Catalog": [
+   79,
+   11
+  ],
+  "## Lookup notes": [
+   17,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "; Google and LLVM do not use exceptions ✅[^google]",
+   "context": "**TL;DR:** The three guides agree on little beyond \"be consistent\". They disagree outright on exceptions (the Core Guidelines say to throw ✅[^cg]; Google and LLVM do not use exceptions ✅[^google] ✅[^llvm]), on naming (`underscore_style`, `PascalCase` functions with `snake_case` variables, or camel case with upper-case variables) and on `using namespace std`. Each table below gives one rule per row, in each guide's own wording strength, with the reason that guide states."
+  },
+  {
+   "id": "S2",
+   "line": 22,
+   "heading": "## Scope",
+   "claim": "- **Guides and versions:** the C++ Core Guidelines (a living document that describes itself as written for C++20 and C++17 ✅[^cg]",
+   "context": "- **Guides and versions:** the C++ Core Guidelines (a living document that describes itself as written for C++20 and C++17 ✅[^cg]), the Google C++ Style Guide and the LLVM Coding Standards, each as saved on 2026-12-09. The Chromium C++ style guide appears only in Lookup notes."
+  },
+  {
+   "id": "S3",
+   "line": 34,
+   "heading": "## Catalog",
+   "claim": "Code \"should target C++20, i.e., should not use C++23 features\"; the targeted version \"will advance (aggressively) over time\" ✅[^google]",
+   "context": "| Version targeted | \"modern C++ (currently C++20 and C++17)\" ✅[^cg] | Code \"should target C++20, i.e., should not use C++23 features\"; the targeted version \"will advance (aggressively) over time\" ✅[^google] | Unless otherwise documented, subprojects are written in standard C++17, limited to features available in the major toolchains supported as host compilers ✅[^llvm] |"
+  },
+  {
+   "id": "S4",
+   "line": 44,
+   "heading": "## Catalog",
+   "claim": "`snake_case`; data members of classes (not structs) also get a trailing underscore: `a_class_data_member_` ✅[^google]",
+   "context": "| Variables | No variable-specific naming rule in the saved page; NL.8 and NL.10 apply | `snake_case`; data members of classes (not structs) also get a trailing underscore: `a_class_data_member_` ✅[^google] | \"should be nouns\", camel case starting with an upper-case letter (`Leader`, `Boats`) ✅[^llvm] |"
+  },
+  {
+   "id": "S5",
+   "line": 60,
+   "heading": "## Catalog",
+   "claim": "The guard \"should be the all-caps path that a user of this header would #include\", with `_` in place of the path separator and extension marker (`LLVM_ANALYSIS_UTILS_LOCAL_H`) ✅[^llvm]",
+   "context": "| Include guards | SF.8: \"Use #include guards for all header files\". Reason: avoid a file being included several times. Do not name the guard after the filename alone; add a differentiator such as the library or component name (`LIBRARY_FOOBAR_H`) ✅[^cg] | \"All header files should have #define guards\", named `<PROJECT>_<PATH>_<FILE>_H_`. Reason: basing the name on the full path in the source tree guarantees uniqueness ✅[^google] | The guard \"should be the all-caps path that a user of this header would #include\", with `_` in place of the path separator and extension marker (`LLVM_ANALYSIS_UTILS_LOCAL_H`) ✅[^llvm] |"
+  },
+  {
+   "id": "S6",
+   "line": 61,
+   "heading": "## Catalog",
+   "claim": "\"Do not use #pragma once; instead use the standard Google include guards.\" (stated in the guide's Windows Code section) ✅[^google]",
+   "context": "| `#pragma once` | SF.8 note: a vendor extension that \"is not standard and it is not portable\"; the recommendation is to write in ISO C++ (P.2) ✅[^cg] | \"Do not use #pragma once; instead use the standard Google include guards.\" (stated in the guide's Windows Code section) ✅[^google] | Not stated in the saved page |"
+  },
+  {
+   "id": "S7",
+   "line": 62,
+   "heading": "## Catalog",
+   "claim": "SF.12 covers the form only: \"Prefer the quoted form of #include for files relative to the including file and the angle bracket form everywhere else\" ✅[^cg]",
+   "context": "| Include order | No ordering rule in the saved page. SF.12 covers the form only: \"Prefer the quoted form of #include for files relative to the including file and the angle bracket form everywhere else\" ✅[^cg] | Related header, C system headers, C++ standard library headers, other libraries' headers, your project's headers. Reason: with the related header first, a header that omits a needed include breaks the build for the people working on those files, not for other packages ✅[^google] | \"We prefer\" this order: main module header, local/private headers, LLVM project/subproject headers, system includes; each category sorted lexicographically by full path. Reason: including a header first in the `.cpp` file that implements it ensures it has no hidden dependencies ✅[^llvm] |"
+  },
+  {
+   "id": "S8",
+   "line": 78,
+   "heading": "## Catalog",
+   "claim": "ES.11's example shows `auto` making a copy and `auto&` avoiding it ✅[^cg]",
+   "context": "| `auto` and copies | ES.11's example shows `auto` making a copy and `auto&` avoiding it ✅[^cg] | No rule on `auto` and copies in the saved page | \"Use auto & for values and auto * for pointers unless you need to make a copy.\" Reason: the default behaviour of `auto` is a copy, which is expensive when careless, particularly in range-based `for` loops ✅[^llvm] |"
+  },
+  {
+   "id": "S9",
+   "line": 80,
+   "heading": "## Catalog",
+   "claim": "Reason: references to locals should not outlive their scope ✅[^cg]",
+   "context": "| Captures | F.52: prefer capturing by reference in lambdas used locally. F.53: avoid capturing by reference in lambdas used non-locally (returned, stored on the heap, passed to another thread). Reason: references to locals should not outlive their scope ✅[^cg] | \"Prefer explicit captures when the lambda will escape the current scope.\" Use `[&]` only when the lambda's lifetime is obviously shorter than any potential captures ✅[^google] | Not stated in the saved page |"
+  },
+  {
+   "id": "S10",
+   "line": 80,
+   "heading": "## Catalog",
+   "claim": "\"Prefer explicit captures when the lambda will escape the current scope.\" Use `[&]` only when the lambda's lifetime is obviously shorter than any potential captures ✅[^google]",
+   "context": "| Captures | F.52: prefer capturing by reference in lambdas used locally. F.53: avoid capturing by reference in lambdas used non-locally (returned, stored on the heap, passed to another thread). Reason: references to locals should not outlive their scope ✅[^cg] | \"Prefer explicit captures when the lambda will escape the current scope.\" Use `[&]` only when the lambda's lifetime is obviously shorter than any potential captures ✅[^google] | Not stated in the saved page |"
+  },
+  {
+   "id": "S11",
+   "line": 94,
+   "heading": "## Catalog",
+   "claim": "A `using namespace` directive in a header \"pollutes the namespace of any source file\" that includes it ✅[^llvm]",
+   "context": "| In headers | SF.7: \"Don't write using namespace at global scope in a header file\". Reason: it removes the includer's ability to disambiguate and makes headers order-dependent ✅[^cg] | Covered by the ban above | A `using namespace` directive in a header \"pollutes the namespace of any source file\" that includes it ✅[^llvm] |"
+  },
+  {
+   "id": "S12",
+   "line": 103,
+   "heading": "## Catalog",
+   "claim": "\"Every source file should have a header on it that describes the basic purpose of the file.\" ✅[^llvm]",
+   "context": "| File header | Not stated in the saved page | \"Start each file with license boilerplate.\" ✅[^google] | \"Every source file should have a header on it that describes the basic purpose of the file.\" ✅[^llvm] |"
+  },
+  {
+   "id": "S13",
+   "line": 112,
+   "heading": "## Catalog",
+   "claim": "The Google guide says to use it to detect style errors and notes it has both false positives and false negatives ✅[^google]",
+   "context": "| `cpplint.py` | The Google guide says to use it to detect style errors and notes it has both false positives and false negatives ✅[^google] |"
+  },
+  {
+   "id": "S14",
+   "line": 115,
+   "heading": "## Lookup notes",
+   "claim": "The LLVM page says no coding standard should be regarded as an absolute requirement, and its \"golden rule\" is to keep the style already used in the code you are extending or fixing ✅[^llvm]",
+   "context": "- **The guides differ in how binding they claim to be.** The Core Guidelines' naming and layout section calls its rules ones \"you might use if you have no better ideas, but the real aim is consistency\" ✅[^cg]. The LLVM page says no coding standard should be regarded as an absolute requirement, and its \"golden rule\" is to keep the style already used in the code you are extending or fixing ✅[^llvm]. Read an NL rule or an LLVM formatting rule as a default, not a ban."
+  },
+  {
+   "id": "S15",
+   "line": 116,
+   "heading": "## Lookup notes",
+   "claim": ", and code and executable size ✅[^llvm]",
+   "context": "- **Direct disagreement: exceptions.** The Core Guidelines say to throw (E.2) and call exceptions \"the only complete and systematic way of handling non-local errors in C++\" ✅[^cg]. Google and LLVM do not use them, for different stated reasons: existing code that is not exception-tolerant ✅[^google], and code and executable size ✅[^llvm]. The Google guide itself says that, on their face, the benefits of exceptions outweigh the costs, \"especially in new projects\" ✅[^google]. None of the saved pages picks a winner for other projects; see [error handling](../error-handling/index.md)."
+  }
+ ]
+}

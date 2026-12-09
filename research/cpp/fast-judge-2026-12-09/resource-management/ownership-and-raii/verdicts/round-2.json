@@ -1,0 +1,351 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3,
+      "note": "Summary takes the strictest role it summarizes (How it works, role 3)"
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "C++ Core Guidelines: its own rules, reasons and examples",
+      "rank_basis": "Step 2 rule 2: the page is the Core Guidelines project's own document and the claims cited to it report what its rules (R.x, F.x, ES.x, I.x, C.x) say. Outside that scope (plain C++ language facts) it would fall to class: authoritative secondary, rank 3."
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Google C++ Style Guide: what the guide itself states and decides",
+      "rank_basis": "Step 2 rule 2: the guide's own home, for claims about what the guide says. Outside that scope (e.g. a plain fact about std::unique_ptr in the Worked example) class rank 4, a company's published engineering guidance; role 4 allows it."
+    },
+    {
+      "ref": "[^tidy-list]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+      "cache": "cache/a7146e59534c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy and its checks",
+      "rank_basis": "Step 2 rule 2: LLVM project's own documentation, cited for the existence of a clang-tidy check."
+    },
+    {
+      "ref": "[^tip55]",
+      "url": "https://abseil.io/tips/55",
+      "cache": "cache/64d85b282ad8.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Class: a project's engineering blog (Abseil Tip of the Week). Rule 2 does not apply because the claims are about C++ unique_ptr/std::move, not about the Abseil project; no evidence in the input that the author originated 'name counting'."
+    },
+    {
+      "ref": "[^tip77]",
+      "url": "https://abseil.io/tips/77",
+      "cache": "cache/cd40ab0b833b.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Class: a project's engineering blog (Abseil Tip of the Week); claims are about C++ move semantics, not about Abseil."
+    },
+    {
+      "ref": "[^cppref-raii]",
+      "url": "https://en.cppreference.com/w/cpp/language/raii",
+      "cache": "cache/b41d38fef74c.txt",
+      "tier": "B",
+      "rank": 5,
+      "rank_basis": "Class: cppreference is a community-edited wiki; it fits rank 3 (curated reference) and rank 5 (wiki/tertiary), so the higher number is taken. Cited only in roles 1 and 6, which allow 5."
+    },
+    {
+      "ref": "[^cppref-move]",
+      "url": "https://en.cppreference.com/w/cpp/utility/move",
+      "cache": "cache/a8d43fc7622e.txt",
+      "tier": "B",
+      "rank": 5,
+      "rank_basis": "Same as [^cppref-raii]: community wiki, rank 3 or 5 fit, take 5. Cited only in roles 4 and 6, which allow 5."
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 61,
+    "checked_roles_1_5": 12,
+    "claims_role_6": 35,
+    "checked_role_6": 4,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "A raw pointer or reference then means \"not the owner\" (R.3, R.4), unique_ptr and shared_ptr mean \"owner\" (R.20)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "R.3: A raw pointer (a T*) is non-owning / R.4: A raw reference (a T&) is non-owning / R.20: Use unique_ptr or shared_ptr to represent ownership",
+      "note": "Rule titles at cache lines 9849-9873."
+    },
+    {
+      "id": "S2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "std::move only marks an object as movable: the move constructor or move assignment does the transfer",
+      "source": "[^tip77]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a call to std::move() isn't actually a move itself, it's just a cast to an rvalue-reference. It's only the use of that reference by a move constructor or move assignment that does the work.",
+      "note": "'Marks as movable' is a fair paraphrase of 'just a cast to an rvalue-reference'."
+    },
+    {
+      "id": "S3",
+      "section": "## Problem",
+      "role": 1,
+      "claim": "The R.3 example marks a class member T* p as bad because \"it is unclear whether p is owning or not\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "T* p; // bad: it is unclear whether p is owning or not",
+      "note": "Inside class template X in the R.3 example (line 10027)."
+    },
+    {
+      "id": "S4",
+      "section": "## Mental model",
+      "role": 1,
+      "claim": "RAII binds the life cycle of a resource that must be acquired before use to the lifetime of an object",
+      "source": "[^cppref-raii]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "binds the life cycle of a resource that must be acquired before use (allocated heap memory, ...) to the lifetime of an object.",
+      "note": "Rank 5 allowed in role 1."
+    },
+    {
+      "id": "S5",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Passing a smart pointer transfers or shares ownership and \"should only be used when ownership semantics are intended\"; a function that does not manipulate lifetime should take raw pointers or references",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Passing a smart pointer transfers or shares ownership and should only be used when ownership semantics are intended. A function that does not manipulate lifetime should take raw pointers or references instead.",
+      "note": "F.7 reason; modal 'should' kept."
+    },
+    {
+      "id": "S6",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "A smart-pointer parameter restricts the function to callers that use smart pointers, and passing a shared smart pointer implies a run-time cost",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Passing by smart pointer restricts the use of a function to callers that use smart pointers. ... Passing a shared smart pointer (e.g., std::shared_ptr) implies a run-time cost.",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "std::unique_ptr expresses exclusive ownership, deletes the object when it goes out of scope, and cannot be copied but can be moved to represent ownership transfer",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "expresses exclusive ownership of a dynamically allocated object; the object is deleted when the std::unique_ptr goes out of scope. It cannot be copied, but can be moved to represent ownership transfer.",
+      "note": ""
+    },
+    {
+      "id": "S8",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "ES.56 calls std::move \"a cast to && in disguise; it doesn't itself move anything, but marks a named object as a candidate that can be moved from\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "std::move() is a cast to && in disguise; it doesn't itself move anything, but marks a named object as a candidate that can be moved from.",
+      "note": "Exact quote, ES.56 Notes (line 13033)."
+    },
+    {
+      "id": "S9",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Tip 77 says the same for most standard library types, which are left in a \"valid but unspecified state\": re-assign to them or let them go out of scope, and assume nothing else",
+      "source": "[^tip77]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For most standard library types, such a value is left in a \"valid but unspecified state.\" ... you are allowed to re-assign to them, or let them go out of scope, but don't make any other assumptions",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Code using smart pointers is less explicit about where resources are released",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Code using smart pointers is less explicit about where the resource releases take place.",
+      "note": "Listed under Cons."
+    },
+    {
+      "id": "S11",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Never use std::auto_ptr; use std::unique_ptr instead",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Never use std::auto_ptr. Instead, use std::unique_ptr.",
+      "note": ""
+    },
+    {
+      "id": "S12",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Row 2: w is erased as a name; p inside sink is the single name; ES.56 comments this call \"ok, give to sink()\"; the Widget is deleted when the owning unique_ptr goes out of scope",
+      "source": "[^cg] [^tip55] [^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Tip 55: The call to std::move() is effectively a name-eraser ... within the call to AcceptFoo() there is again only a single name (\"f\"). CG: sink(std::move(w)); // ok, give to sink()",
+      "note": "Google: 'the object is deleted when the std::unique_ptr goes out of scope'. That part is a fact about std::unique_ptr, outside Google's rank_scope; at class rank 4 it is still allowed in role 4. The example is illustrative, not run, and says so."
+    },
+    {
+      "id": "S13",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "On a const object the move is silently transformed into a copy, so ES.56 says never to write it there",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Never write std::move() on a const object, it is silently transformed into a copy (see Item 23 in Meyers15)",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "return std::move(local); ES.56: never write it",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Never write return move(local_variable);, because the language already knows the variable is a move candidate.",
+      "note": "In ES.56 Notes; F.48 also exists."
+    },
+    {
+      "id": "S15",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The Core Guidelines name a few cases, such as a program that only turns an input into an output with memory proportional to the input size, where never deleting can be the optimal strategy; the R section then sets these cases aside",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the optimal strategy (for performance and ease of programming) is sometimes simply never to delete anything. ... Here, we ignore such cases.",
+      "note": "'can be' matches 'sometimes'."
+    },
+    {
+      "id": "S16",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "shared_ptr costs: run-time bookkeeping, cycles that are never freed, and a design whose ownership is obscured",
+      "source": "[^google]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Shared ownership requires explicit bookkeeping at run-time, which can be costly. In some cases (e.g., cyclic references), objects with shared ownership may never be deleted.",
+      "note": "The page hedges the cycle cost with 'may' and 'in some cases'; the doc states 'cycles that are never freed' as definite. Bookkeeping and obfuscated design are supported ('obfuscating the design of a system')."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Trade-offs",
+      "rule": "grounding",
+      "evidence": "S16: 'cycles that are never freed' drops the Google guide's hedge 'In some cases (e.g., cyclic references), objects with shared ownership may never be deleted'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Verification status",
+      "rule": "structure",
+      "evidence": "The section counts 95 verified claims; the claim sampler counted 96 ✅ claims in the doc."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Trade-offs",
+      "action": "In the shared_ptr row, Costs cell, change 'cycles that are never freed' to 'with cyclic references, objects that may never be deleted' to match the Google guide's Cons ([^google])."
+    },
+    {
+      "section": "## Verification status",
+      "action": "Recount the ✅ marks and correct 'Verified: 95 claims' (the sampler found 96)."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 16,
+    "claims": 16,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -1,0 +1,389 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 1,
+      "note": "Summary; strictest role of the sections it summarizes would be 5 (Catalog), but its claims are overview statements; judged against role 1-5 severity rules either way"
+    },
+    {
+      "heading": "## Scope",
+      "role": 1
+    },
+    {
+      "heading": "## Catalog",
+      "role": 5
+    },
+    {
+      "heading": "### Core Guidelines: general rules (CP.1 to CP.9)",
+      "role": 5
+    },
+    {
+      "heading": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+      "role": 5
+    },
+    {
+      "heading": "### Core Guidelines: coroutines, message passing, lock-free and others (CP.51 to CP.201)",
+      "role": 5
+    },
+    {
+      "heading": "### Core Guidelines: placeholder subsections",
+      "role": 5
+    },
+    {
+      "heading": "### Google C++ Style Guide: rules that mention threads",
+      "role": 5
+    },
+    {
+      "heading": "### Abseil synchronization guide: `absl::Mutex` advice",
+      "role": 5
+    },
+    {
+      "heading": "### Tool: ThreadSanitizer",
+      "role": 5
+    },
+    {
+      "heading": "### Tool: Clang Thread Safety Analysis",
+      "role": 5
+    },
+    {
+      "heading": "## Lookup notes",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": "envelope",
+      "note": "restates Catalog and Lookup notes as advice; carries no check marks"
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the C++ Core Guidelines (what the guidelines themselves say)",
+      "rank_basis": "rule 2: the guidelines' own published home (isocpp.github.io/CppCoreGuidelines); every sampled claim citing it reports what the guidelines say. Outside that scope (e.g. TSan's actual cost) it falls to the class rules, a curated secondary reference, rank 3"
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the Google C++ Style Guide",
+      "rank_basis": "rule 2: the style guide's own published home, claims are about the guide's rules"
+    },
+    {
+      "ref": "[^absl]",
+      "url": "https://abseil.io/docs/cpp/guides/synchronization",
+      "cache": "cache/e5ebffa1f857.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Abseil (absl::Mutex and the synchronization library)",
+      "rank_basis": "rule 2: Abseil's own documentation site, claims are about Abseil"
+    },
+    {
+      "ref": "[^tsan]",
+      "url": "https://clang.llvm.org/docs/ThreadSanitizer.html",
+      "cache": "cache/0a753f2547ec.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Clang ThreadSanitizer",
+      "rank_basis": "rule 2: Clang's own documentation, claims are about Clang's ThreadSanitizer"
+    },
+    {
+      "ref": "[^tsa]",
+      "url": "https://clang.llvm.org/docs/ThreadSafetyAnalysis.html",
+      "cache": "cache/c1ad6637905b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Clang Thread Safety Analysis",
+      "rank_basis": "rule 2: Clang's own documentation, claims are about Clang's Thread Safety Analysis"
+    },
+    {
+      "ref": "[^gcc]",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html",
+      "cache": "cache/14554ce3fafa.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "GCC warning options",
+      "rank_basis": "rule 2: GCC's own manual, cited for the GCC -Wno-tsan option"
+    },
+    {
+      "ref": "[^tidy]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+      "cache": "cache/a7146e59534c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy check names",
+      "rank_basis": "rule 2: clang-tidy's own documentation, cited for its check list"
+    },
+    {
+      "ref": "[^cppref]",
+      "url": "https://en.cppreference.com/w/cpp/thread",
+      "cache": "cache/0276a94b20b5.txt",
+      "tier": "B",
+      "rank": 5,
+      "rank_basis": "rule 4 (class): community-edited wiki reference; curated secondary (3) and tertiary overview (5) both fit, so the higher number is taken. Cited only in Lookup notes (role 6), which allows any rank"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 91,
+    "checked_roles_1_5": 13,
+    "claims_role_6": 15,
+    "checked_role_6": 2,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "Abseil's synchronization guide gives advice for `absl::Mutex`",
+      "source": "[^absl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "absl::Mutex and std::mutex ... Mutex provides most of the functionality of std::mutex but adds the following additional features:",
+      "note": "The page is the Abseil synchronization guide and its body is advice on absl::Mutex use."
+    },
+    {
+      "id": "S2",
+      "section": "## Scope",
+      "role": 1,
+      "claim": "The Abseil guide says of `absl::Mutex` that it is not necessarily meant to compete with `std::mutex`",
+      "source": "[^absl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We are not necessarily intending to compete with std::mutex itself; if you find the features usable within your code base, consider absl::Mutex and its utilities.",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+      "role": 5,
+      "claim": "If a thread is detached, only pointers to static and free-store objects can be passed safely; even static objects might race with their destruction at program end",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a thread is detached, we can safely pass pointers to static and free store objects (only). ... might be running concurrently with the destruction of objects with static storage duration",
+      "note": "CP.24 Note: 'if the thread continues until the end of the program' ... 'accesses to such objects might race'; modal 'might' kept."
+    },
+    {
+      "id": "S4",
+      "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+      "role": 5,
+      "claim": "The guide adds that defining \"small amount\" precisely is impossible",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Defining “small amount” precisely is impossible.",
+      "note": "CP.31 Note."
+    },
+    {
+      "id": "S5",
+      "section": "### Tool: ThreadSanitizer",
+      "role": 5,
+      "claim": "Slowdown: Typically about 5x to 15x",
+      "source": "[^tsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Typical slowdown introduced by ThreadSanitizer is about 5x-15x.",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "### Tool: ThreadSanitizer",
+      "role": 5,
+      "claim": "It generally requires all code to be compiled with the flag; with uninstrumented code (such as pre-compiled dynamic libraries) it may miss races or report false positives",
+      "source": "[^tsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ThreadSanitizer generally requires all code to be compiled with -fsanitize=thread. If some code (such as pre-compiled dynamic libraries) is not compiled with the flag, TSan may fail to detect races or may report false positives.",
+      "note": "'generally' and 'may' kept."
+    },
+    {
+      "id": "S7",
+      "section": "### Tool: ThreadSanitizer",
+      "role": 5,
+      "claim": "Static linking of libc or libstdc++ is not supported, and non-position-independent executables are not supported",
+      "source": "[^tsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Libc/libstdc++ static linking is not supported. Non-position-independent executables are not supported.",
+      "note": ""
+    },
+    {
+      "id": "S8",
+      "section": "### Tool: ThreadSanitizer",
+      "role": 5,
+      "claim": "It maps (but does not reserve) a lot of virtual address space, so tools like `ulimit` may not work as expected; on Linux, disabling ASLR may make it fail to allocate shadow memory",
+      "source": "[^tsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ThreadSanitizer maps (but does not reserve) a lot of virtual address space. This means that tools like ulimit may not work as usually expected. ... On Linux, disabling ASLR may cause ThreadSanitizer to fail to allocate shadow memory",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "### Tool: ThreadSanitizer",
+      "role": 5,
+      "claim": "Set in the `TSAN_OPTIONS` environment variable; `detect_deadlocks` defaults to true, and the default exit code on an error is 66",
+      "source": "[^tsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "can be specified in the TSAN_OPTIONS environment variable ... detect_deadlocks (default: true) ... exitcode (default: 66): Override the exit status if an error is found.",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "section": "### Tool: Clang Thread Safety Analysis",
+      "role": 5,
+      "claim": "A C++ language extension that warns about potential race conditions; completely static (compile time), with no run-time overhead",
+      "source": "[^tsa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Clang Thread Safety Analysis is a C++ language extension which warns about potential race conditions in code. The analysis is completely static (i.e. compile-time); there is no run-time overhead.",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "section": "### Tool: Clang Thread Safety Analysis",
+      "role": 5,
+      "claim": "`-Wthread-safety`, an umbrella for `-Wthread-safety-attributes`, `-analysis`, `-precise`, `-reference` and `-pointer`; `-Wthread-safety-negative` and `-Wthread-safety-beta` are off by default",
+      "source": "[^tsa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "-Wthread-safety: Umbrella flag which turns on the following: ... -Wthread-safety-negative: Negative capabilities. Off by default. ... -Wthread-safety-beta: New features. Off by default.",
+      "note": "The five sub-flags listed under the umbrella match: attributes, analysis, precise, reference, pointer."
+    },
+    {
+      "id": "S12",
+      "section": "### Tool: Clang Thread Safety Analysis",
+      "role": 5,
+      "claim": "Where attributes go: In the header: attributes in the `.cpp` file are not visible outside the translation unit, \"which leads to false negatives and false positives\"",
+      "source": "[^tsa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "should always go in the header ... Attributes in the .cpp file are not visible outside of the immediate translation unit, which leads to false negatives and false positives.",
+      "note": ""
+    },
+    {
+      "id": "S13",
+      "section": "### Tool: Clang Thread Safety Analysis",
+      "role": 5,
+      "claim": "Attributes follow C++ access rules, so a private mutex can leak into the public interface of a class",
+      "source": "[^tsa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "private mutexes can sometimes leak into the public interface of a class. Thread safety attributes follow normal C++ access restrictions",
+      "note": "'can' keeps the possibility the page's 'can sometimes' states; the causal link matches the page's Private Mutexes section."
+    },
+    {
+      "id": "S14",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "CP.9 says static annotation can present false negatives: cases that should have been caught but were allowed",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, as with many static tools, it can often present false negatives; cases that should have been caught but were allowed.",
+      "note": "CP.9, static enforcement tools paragraph."
+    },
+    {
+      "id": "S15",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "Abseil's deadlock detector is described two ways on the same page: enabled by default in most non-opt build modes; enabled only in debug mode with `-synch_deadlock_detection` non-zero",
+      "source": "[^absl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The deadlock detector is enabled by default in most non-opt build modes ... detection is enabled only when the application is compiled in debug mode and the flag -synch_deadlock_detection is non-zero.",
+      "note": "Both passages found, at lines 283 and 766 of the saved page."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "ThreadSanitizer slowdown and memory cost",
+      "winner": "[^tsan] rank 1 (Clang's own docs, in scope)",
+      "loser": "[^cg] CP.9 figures (2-20x CPU); outside its Core Guidelines scope it drops to rank 3",
+      "where_loser_is": "## Lookup notes",
+      "ok": true
+    },
+    {
+      "topic": "Abseil deadlock detector default (same page, two descriptions)",
+      "winner": "[^absl] Deadlock Detection section, quoted in the Catalog row",
+      "loser": "[^absl] overview paragraph ('enabled by default in most non-opt build modes')",
+      "where_loser_is": "## Lookup notes",
+      "ok": true
+    },
+    {
+      "topic": "Plain lock()/unlock(): CP.20 vs Abseil's client rules",
+      "winner": "none needed: each project's own rule, stated per source in its own Catalog rows",
+      "loser": "n/a",
+      "where_loser_is": "## Lookup notes",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Takeaways",
+      "rule": "structure",
+      "evidence": "Takeaways repeats Catalog and Lookup notes content and states facts (e.g. which CP rules have '???' enforcement) without a check mark or citation; it adds little beyond the sections it restates."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Takeaways",
+      "action": "Either trim Takeaways to advice that points to the Catalog rows, or mark its factual statements (the list CP.3, CP.4, CP.31, CP.32, CP.40, CP.41, CP.60, CP.61 with '???' enforcement) with a check mark and [^cg]."
+    },
+    {
+      "section": "## Lookup notes",
+      "action": "Optional: label the Abseil deadlock-detector note as an open question within one source (the two passages, overview paragraph and Deadlock Detection section of [^absl], may both hold if the flag defaults to non-zero in debug builds; the page does not give the flag's default)."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

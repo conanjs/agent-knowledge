@@ -1,0 +1,338 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3,
+      "note": "summarizes Steps (role 3) and Verify (role 5); both allow ranks 1-4"
+    },
+    {
+      "heading": "## Goal & prerequisites",
+      "role": 1
+    },
+    {
+      "heading": "## Steps",
+      "role": 3
+    },
+    {
+      "heading": "## Verify",
+      "role": 5
+    },
+    {
+      "heading": "## Troubleshooting",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "C++ Core Guidelines (their own rules, reasons and examples)",
+      "rank_basis": "tier B, rule 2: the Core Guidelines' own published document; every cited claim is about what the Guidelines say"
+    },
+    {
+      "ref": "[^tsa]",
+      "url": "https://clang.llvm.org/docs/ThreadSafetyAnalysis.html",
+      "cache": "cache/c1ad6637905b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Clang Thread Safety Analysis",
+      "rank_basis": "tier B, rule 2: Clang's own documentation, cited for claims about Clang's analysis"
+    },
+    {
+      "ref": "[^tsan]",
+      "url": "https://clang.llvm.org/docs/ThreadSanitizer.html",
+      "cache": "cache/0a753f2547ec.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Clang ThreadSanitizer",
+      "rank_basis": "tier B, rule 2: Clang's own documentation, cited for claims about ThreadSanitizer"
+    },
+    {
+      "ref": "[^absl]",
+      "url": "https://abseil.io/docs/cpp/guides/synchronization",
+      "cache": "cache/e5ebffa1f857.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Abseil (absl::Mutex and Abseil's own advice)",
+      "rank_basis": "tier B, rule 2: Abseil's own docs site, cited only for Abseil's own rules and absl::Mutex"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 45,
+    "checked_roles_1_5": 9,
+    "claims_role_6": 33,
+    "checked_role_6": 6,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Then check the result twice: at compile time with Clang's Thread Safety Analysis (`-Wthread-safety`), which has no run-time overhead",
+      "source": "[^tsa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The analysis is completely static (i.e. compile-time); there is no run-time overhead.",
+      "note": ""
+    },
+    {
+      "id": "S2",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "it works with any threading library, but it \"does require that the threading API be wrapped in classes and methods which have the appropriate annotations\"",
+      "source": "[^tsa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Thread safety analysis can be used with any threading library, but it does require that the threading API be wrapped in classes and methods which have the appropriate annotations.",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "On a helper that expects its caller to hold the lock, put `REQUIRES`: the calling thread must have exclusive access on entry, and still have it on exit",
+      "source": "[^tsa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "declares that the calling thread must have exclusive access to the given capabilities. ... must be held on entry to the function, and must still be held on exit.",
+      "note": ""
+    },
+    {
+      "id": "S4",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Its reason: it \"should be obvious to a reader that the data is to be guarded and how\", which lowers the chance that the wrong mutex, or no mutex, is locked",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It should be obvious to a reader that the data is to be guarded and how. This decreases the chance of the wrong mutex being locked, or the mutex not being locked.",
+      "note": "CP.50 reason"
+    },
+    {
+      "id": "S5",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "The unknown function might call back into the locking function and deadlock on the same mutex, or lock a different mutex and not return in a reasonable time",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it might call do_this (recursively) and cause a deadlock on my_mutex. Maybe it will lock on a different mutex and not return in a reasonable time",
+      "note": "the claim keeps the page's 'might'"
+    },
+    {
+      "id": "S6",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Never call unknown code while holding a lock (CP.22). The rule names a callback as the example; its reason: \"If you don't know what a piece of code does, you are risking deadlock.\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "CP.22: Never call unknown code while holding a lock (e.g., a callback) ... If you don't know what a piece of code does, you are risking deadlock.",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## Verify",
+      "role": 5,
+      "claim": "Older macro names (`EXCLUSIVE_LOCKS_REQUIRED` for `REQUIRES`, `LOCKS_EXCLUDED` for `EXCLUDES`, `LOCKABLE` for `CAPABILITY`) are still in use",
+      "source": "[^tsa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The prior names are still in use ... REQUIRES ... Previously: EXCLUSIVE_LOCKS_REQUIRED; EXCLUDES ... Previously: LOCKS_EXCLUDED; CAPABILITY ... Previously: LOCKABLE",
+      "note": "each mapping checked under its own attribute heading"
+    },
+    {
+      "id": "S8",
+      "section": "## Verify",
+      "role": 5,
+      "claim": "The attributes only control the analysis' assumptions and warnings; they do not affect generated code or run-time behaviour",
+      "source": "[^tsa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The attributes only control assumptions made by thread safety analysis and the warnings it issues. They don't affect generated code or behavior at run-time.",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "## Verify",
+      "role": 5,
+      "claim": "Run-time flags go in the `TSAN_OPTIONS` environment variable, for example `TSAN_OPTIONS=\"history_size=7 halt_on_error=1\" ./myprogram`; `halt_on_error` (default false) exits after the first reported error",
+      "source": "[^tsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "can be specified in the TSAN_OPTIONS environment variable ... $ TSAN_OPTIONS=\"history_size=7 halt_on_error=1\" ./myprogram ... halt_on_error (default: false): Exit after the first reported error.",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "`EXCLUDES` declares that a caller must not hold a capability, and is used to prevent this deadlock",
+      "source": "[^tsa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "declares that the caller must not hold the given capabilities. This annotation is used to prevent deadlock.",
+      "note": "the page later notes EXCLUDES is optional and can give false negatives; the claim does not say it guarantees prevention"
+    },
+    {
+      "id": "S11",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "The Core Guidelines add that such a problem \"can often be solved by using a `recursive_mutex`\", and then the object's invariant must hold before the call",
+      "source": "[^cg]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Such problem can often be solved by using a recursive_mutex. ... If, as it is likely, f() invokes operations on *this, we must make sure that the object's invariant holds before the call.",
+      "note": "dropped condition: the page requires the invariant only if the callback invokes operations on *this; the claim states it unconditionally"
+    },
+    {
+      "id": "S12",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "`NO_THREAD_SAFETY_ANALYSIS` is the page's escape hatch for functions that are thread-safe but too complicated for the analysis; it goes on the function definition, not the declaration",
+      "source": "[^tsa]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "is not part of the interface of a function, and should thus be placed on the function definition (in the .cc or .cpp file) rather than on the function declaration",
+      "note": "the page says 'should'; the claim states placement as a plain rule ('it goes on'). The escape-hatch part entails (case 2 of the page's two cases)"
+    },
+    {
+      "id": "S13",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Lock through the `MutexLock` wrapper, which uses RAII to acquire the mutex and release it when it goes out of scope",
+      "source": "[^absl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The class uses RAII to acquire the mutex and automatically releases it when the class goes out of scope.",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Every data object that requires protection from a mutex \"should have an annotation `GUARDED_BY`\", and every mutex \"should have a complementary comment\" naming the variables and non-obvious invariants it protects",
+      "source": "[^absl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "which requires protection from a mutex should have an annotation GUARDED_BY ... Every mutex should have a complementary comment indicating which variables and also any non-obvious invariants it protects",
+      "note": "modal 'should' kept"
+    },
+    {
+      "id": "S15",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "`absl::Mutex` has its own deadlock detector for mutexes acquired in an inconsistent order: it keeps an acquired-before graph and reports a cycle",
+      "source": "[^absl]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Such detection is enabled only when the application is compiled in debug mode and the flag -synch_deadlock_detection is non-zero. ... maintains an acquired-before graph ... An error is generated if potential deadlock (a cycle) is detected",
+      "note": "dropped condition: the page says this detection runs only in debug builds with -synch_deadlock_detection non-zero (elsewhere: 'enabled by default in most non-opt build modes'); the claim states the graph-keeping and reporting with no condition"
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Waiting: Core Guidelines CP.42 (condition variable with a predicate) vs Abseil's preference for Mutex::Await/LockWhen over condition variables",
+      "winner": "[^cg] rank 1 (C++ Core Guidelines scope)",
+      "loser": "[^absl] rank 1 (Abseil scope)",
+      "where_loser_is": "## Troubleshooting",
+      "ok": true,
+      "note": "not a true contradiction: Abseil's advice is scoped to absl::Mutex and kept in role 6, labelled as that project's own rules"
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Troubleshooting",
+      "rule": "grounding",
+      "evidence": "S11: the recursive_mutex fix's invariant requirement drops the page's condition 'If, as it is likely, f() invokes operations on *this'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Troubleshooting",
+      "rule": "grounding",
+      "evidence": "S12: 'it goes on the function definition' states as a rule what the page says 'should thus be placed on the function definition'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Troubleshooting",
+      "rule": "grounding",
+      "evidence": "S15: absl::Mutex deadlock detection is stated with no condition; the page says it is enabled only in debug mode with -synch_deadlock_detection non-zero."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Steps",
+      "rule": "structure",
+      "evidence": "No section holds a real run: both code blocks are marked 'illustrative, not run' and the Verify table gives expected results from the pages, not observed output."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Troubleshooting",
+      "action": "Row 'A thread hangs inside a callback...': change 'and then the object's invariant must hold before the call' to 'and if the callback, as is likely, operates on the object, its invariant must hold before the call' [^cg] (CP.22, second example)."
+    },
+    {
+      "section": "## Troubleshooting",
+      "action": "Row '-Wthread-safety says a mutex is not held...': change 'it goes on the function definition, not the declaration' to 'the page says it should be placed on the function definition (in the .cc/.cpp file), not on the declaration in the header, because it is not part of the function's interface' [^tsa]."
+    },
+    {
+      "section": "## Troubleshooting",
+      "action": "Abseil bullet on deadlock detection: add the condition, e.g. '`absl::Mutex` has its own deadlock detector, enabled only in debug builds with `-synch_deadlock_detection` non-zero: it keeps an acquired-before graph and reports a cycle' [^absl] (Deadlock Detection section)."
+    },
+    {
+      "section": "## Steps",
+      "action": "Optional: compile and run the JobQueue/Counter examples (with -Wthread-safety and -fsanitize=thread) and record the real output, with compiler version, so the doc holds at least one observed run."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -1,0 +1,134 @@
+{
+ "doc_claims": 83,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   2,
+   1
+  ],
+  "## Goal & prerequisites": [
+   9,
+   1
+  ],
+  "## Steps": [
+   32,
+   6
+  ],
+  "## Verify": [
+   12,
+   2
+  ],
+  "## Troubleshooting": [
+   28,
+   5
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "Type each function parameter by what the function does with ownership (F.7, R.32 to R.36), and, where you can, write the class so it needs no hand-written copy, move or destructor (C.20) ✅[^cg]",
+   "context": "**TL;DR:** Walk the choices in order and stop at the first that fits: a scoped object with no pointer at all (R.5), then `std::unique_ptr` (R.21), then `std::shared_ptr` only when ownership really is shared (R.20, R.21), with `std::weak_ptr` to break cycles (R.24) ✅[^cg]. Type each function parameter by what the function does with ownership (F.7, R.32 to R.36), and, where you can, write the class so it needs no hand-written copy, move or destructor (C.20) ✅[^cg]."
+  },
+  {
+   "id": "S2",
+   "line": 28,
+   "heading": "## Goal & prerequisites",
+   "claim": "- **Special members**: the copy constructor, copy assignment operator, move constructor, move assignment operator and destructor that the compiler defines by default ✅[^tidy-smf]",
+   "context": "- **Special members**: the copy constructor, copy assignment operator, move constructor, move assignment operator and destructor that the compiler defines by default ✅[^tidy-smf]."
+  },
+  {
+   "id": "S3",
+   "line": 39,
+   "heading": "## Steps",
+   "claim": "R.21: prefer `unique_ptr` over `shared_ptr` unless you need to share ownership; the stated reason is that `unique_ptr` is conceptually simpler, more predictable (you know when destruction happens) and faster (no use count is maintained) ✅[^cg]",
+   "context": "3. **Hold the heap object in a smart pointer, `unique_ptr` first.** R.20: use `unique_ptr` or `shared_ptr` to represent ownership, because they can prevent resource leaks ✅[^cg]. R.21: prefer `unique_ptr` over `shared_ptr` unless you need to share ownership; the stated reason is that `unique_ptr` is conceptually simpler, more predictable (you know when destruction happens) and faster (no use count is maintained) ✅[^cg]."
+  },
+  {
+   "id": "S4",
+   "line": 48,
+   "heading": "## Steps",
+   "claim": "R.32: this both documents and enforces the ownership transfer ✅[^cg]",
+   "context": "| takes ownership (a \"sink\") | `unique_ptr<widget>` by value | R.32: this both documents and enforces the ownership transfer ✅[^cg] |"
+  },
+  {
+   "id": "S5",
+   "line": 49,
+   "heading": "## Steps",
+   "claim": "R.33 ✅[^cg]",
+   "context": "| reseats the caller's unique pointer | `unique_ptr<widget>&` | R.33 ✅[^cg] |"
+  },
+  {
+   "id": "S6",
+   "line": 51,
+   "heading": "## Steps",
+   "claim": "R.35 ✅[^cg]",
+   "context": "| might reseat the caller's shared pointer | `shared_ptr<widget>&` | R.35 ✅[^cg] |"
+  },
+  {
+   "id": "S7",
+   "line": 55,
+   "heading": "## Steps",
+   "claim": "**Design the class so it needs no custom special members.** C.20: \"If you can avoid defining default operations, do\", known as the rule of zero ✅[^cg]",
+   "context": "8. **Design the class so it needs no custom special members.** C.20: \"If you can avoid defining default operations, do\", known as the rule of zero ✅[^cg]. The Guidelines' example class holds a `string` and a `map`, declares no copy, move or destructor function, and needs no further work because its members already have all the special functions ✅[^cg]. Its Enforcement note gives the pattern to look for: a class with a (pointer, size) pair of members and a destructor that deletes the pointer could probably be converted to a `vector` ✅[^cg]."
+  },
+  {
+   "id": "S8",
+   "line": 56,
+   "heading": "## Steps",
+   "claim": "**If one special member is needed, handle all of them.** C.21: if you define or `=delete` any copy, move or destructor function, define or `=delete` them all ✅[^cg]",
+   "context": "9. **If one special member is needed, handle all of them.** C.21: if you define or `=delete` any copy, move or destructor function, define or `=delete` them all ✅[^cg]. Write `=default` for a function whose default implementation you want, to show it is intentional, and `=delete` to suppress one you do not want ✅[^cg]."
+  },
+  {
+   "id": "S9",
+   "line": 89,
+   "heading": "## Verify",
+   "claim": "The check list names `modernize-make-shared` next to it and marks both as offering fixes ✅[^tidy-list]",
+   "context": "| Steps 4 and 5: no smart pointer is built from `new` | `clang-tidy widget.cpp -checks=-*,modernize-make-unique,modernize-make-shared` | No diagnostic. `modernize-make-unique` finds a `std::unique_ptr` created by calling the constructor with a `new` expression, and `reset()` calls with a `new` expression, and replaces them with `std::make_unique` ✅[^tidy-mu]. The check list names `modernize-make-shared` next to it and marks both as offering fixes ✅[^tidy-list] |"
+  },
+  {
+   "id": "S10",
+   "line": 95,
+   "heading": "## Verify",
+   "claim": "The Guidelines' own Enforcement notes for R.21, R.32 to R.36 and F.7 describe further warnings (for example, a copyable smart-pointer parameter on which the function only calls `operator*`, `operator->` or `get()`) ✅[^cg]",
+   "context": "How to read the `-checks=` value: it is a comma-separated list of globs, where `-*` disables all default checks and each following name adds one check ✅[^tidy-main]. The `cppcoreguidelines-` group holds the checks related to the C++ Core Guidelines ✅[^tidy-main]. The Guidelines' own Enforcement notes for R.21, R.32 to R.36 and F.7 describe further warnings (for example, a copyable smart-pointer parameter on which the function only calls `operator*`, `operator->` or `get()`) ✅[^cg]; no saved page names a clang-tidy check for them, so review those by hand against the table in step 7."
+  },
+  {
+   "id": "S11",
+   "line": 102,
+   "heading": "## Troubleshooting",
+   "claim": "The call tries to copy a `unique_ptr`, which would give one pointer value two names ✅[^tip55]",
+   "context": "| `AcceptFoo(g)` fails to compile with \"call to deleted constructor\" of `std::unique_ptr` | The call tries to copy a `unique_ptr`, which would give one pointer value two names ✅[^tip55] | `AcceptFoo(std::move(g))`: Abseil tip 55 describes `std::move` as a name eraser, a promise not to read from `g` again until it is assigned a new value ✅[^tip55] |"
+  },
+  {
+   "id": "S12",
+   "line": 102,
+   "heading": "## Troubleshooting",
+   "claim": "`AcceptFoo(std::move(g))`: Abseil tip 55 describes `std::move` as a name eraser, a promise not to read from `g` again until it is assigned a new value ✅[^tip55]",
+   "context": "| `AcceptFoo(g)` fails to compile with \"call to deleted constructor\" of `std::unique_ptr` | The call tries to copy a `unique_ptr`, which would give one pointer value two names ✅[^tip55] | `AcceptFoo(std::move(g))`: Abseil tip 55 describes `std::move` as a name eraser, a promise not to read from `g` again until it is assigned a new value ✅[^tip55] |"
+  },
+  {
+   "id": "S13",
+   "line": 103,
+   "heading": "## Troubleshooting",
+   "claim": "A move typically leaves behind an empty object, which ES.56 says can be surprising or even dangerous ✅[^cg]",
+   "context": "| An object is empty or surprising after `std::move(x)` (use after move) | A move typically leaves behind an empty object, which ES.56 says can be surprising or even dangerous ✅[^cg] | ES.56: write `std::move()` only when you need to explicitly move an object to another scope, such as passing it to a sink ✅[^cg]. Assign a new value before reading the object again; `bugprone-use-after-move` reports the remaining cases ✅[^tidy-uam] |"
+  },
+  {
+   "id": "S14",
+   "line": 109,
+   "heading": "## Troubleshooting",
+   "claim": "Replace the raw owning member with a scoped member or smart pointer so that C.20 applies, or define or `=delete` all five (C.21) ✅[^cg]",
+   "context": "| Double deletion after `x = y` on a class that has only a destructor | An incomplete set of copy, move and destructor operations: when the destructor needed special attention, the implicitly defined copy and move assignments are unlikely to be correct, and in C.21's bad example they give double deletion ✅[^cg] | Replace the raw owning member with a scoped member or smart pointer so that C.20 applies, or define or `=delete` all five (C.21) ✅[^cg] |"
+  },
+  {
+   "id": "S15",
+   "line": 110,
+   "heading": "## Troubleshooting",
+   "claim": "Declare all of them explicitly (C.21) ✅[^cg]",
+   "context": "| Moves silently became copies, or the class became move-only | Declaring any copy, move or destructor function, even as `=default` or `=delete`, suppresses the implicit move constructor and move assignment operator; declaring a move operation makes the implicit copy operations deleted ✅[^cg] | Declare all of them explicitly (C.21) ✅[^cg]; `cppcoreguidelines-special-member-functions` finds the classes ✅[^tidy-smf] |"
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "doc_claims": 80,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   4,
+   1
+  ],
+  "## Catalog": [
+   61,
+   11
+  ],
+  "## Lookup notes": [
+   15,
+   3
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "; LLVM does not use exceptions or RTTI (run-time type information) and reports recoverable errors through its `Error` and `Expected<T>` return types ✅[^llvm-cs]",
+   "context": "**TL;DR:** Three published guides give three different rule sets for reporting failure. The C++ Core Guidelines' primary guideline is \"use exceptions and RAII\" (RAII = resource acquisition is initialization) ✅[^cg]; the Google C++ Style Guide says \"We do not use C++ exceptions\" ✅[^google]; LLVM does not use exceptions or RTTI (run-time type information) and reports recoverable errors through its `Error` and `Expected<T>` return types ✅[^llvm-cs] ✅[^llvm-pm]. The tables below give each rule with its id, its strength as the guide words it, the guide's own reason and the check the guide proposes."
+  },
+  {
+   "id": "S2",
+   "line": 38,
+   "heading": "## Catalog",
+   "claim": "Flag classes with private state without a constructor ✅[^cg]",
+   "context": "| E.5 | Let a constructor establish an invariant, and throw if it cannot | imperative | An object left without its invariant \"is asking for trouble\"; not all member functions can be called | Flag classes with private state without a constructor ✅[^cg] |"
+  },
+  {
+   "id": "S3",
+   "line": 64,
+   "heading": "## Catalog",
+   "claim": "Flag throwing default constructors ✅[^cg]",
+   "context": "| C.44 | Prefer default constructors to be simple and non-throwing | \"prefer\" | Setting a value to \"the default\" without operations that might fail simplifies error handling and reasoning about move operations | Flag throwing default constructors ✅[^cg] |"
+  },
+  {
+   "id": "S4",
+   "line": 76,
+   "heading": "## Catalog",
+   "claim": "Prioritize interface simplicity over supporting every possible throwing scenario ✅[^google]",
+   "context": "| noexcept | Prefer unconditional `noexcept` if exceptions are completely disabled; otherwise use conditional `noexcept` specifiers with simple conditions | \"prefer\" | Prioritize interface simplicity over supporting every possible throwing scenario ✅[^google] |"
+  },
+  {
+   "id": "S5",
+   "line": 85,
+   "heading": "## Catalog",
+   "claim": "It is printed when the assertion trips and helps whoever debugs it ✅[^llvm-cs]",
+   "context": "| same | Put some kind of error message in the assertion statement | \"make sure\" | It is printed when the assertion trips and helps whoever debugs it ✅[^llvm-cs] |"
+  },
+  {
+   "id": "S6",
+   "line": 88,
+   "heading": "## Catalog",
+   "claim": "These errors represent bugs within the program itself ✅[^llvm-pm]",
+   "context": "| Programmer's Manual, \"Programmatic Errors\" | Violations of program invariants or API contracts are bugs: document the invariants and abort quickly at the point of failure, using assertions and `llvm_unreachable` | stated aim | These errors represent bugs within the program itself ✅[^llvm-pm] |"
+  },
+  {
+   "id": "S7",
+   "line": 92,
+   "heading": "## Catalog",
+   "claim": "A new error type elsewhere can make a formerly exhaustive handler list non-exhaustive, risking unexpected termination ✅[^llvm-pm]",
+   "context": "| same | `handleAllErrors` \"should generally be avoided\"; where possible use `handleErrors` and propagate unknown errors up the stack | \"should generally be avoided\" | A new error type elsewhere can make a formerly exhaustive handler list non-exhaustive, risking unexpected termination ✅[^llvm-pm] |"
+  },
+  {
+   "id": "S8",
+   "line": 93,
+   "heading": "## Catalog",
+   "claim": "The `Error` scheme is the ideal throughout LLVM; some places have not been practical to convert ✅[^llvm-pm]",
+   "context": "| same | Calling `reportFatalUsageError` for a non-programmatic error where the `Error` model is not workable \"is discouraged\" | \"discouraged\" | The `Error` scheme is the ideal throughout LLVM; some places have not been practical to convert ✅[^llvm-pm] |"
+  },
+  {
+   "id": "S9",
+   "line": 101,
+   "heading": "## Catalog",
+   "claim": "Google guide ✅[^google]",
+   "context": "| `noexcept` operator | Performs a compile-time check that returns true if an expression is declared to not throw any exceptions | Google guide ✅[^google] |"
+  },
+  {
+   "id": "S10",
+   "line": 105,
+   "heading": "## Catalog",
+   "claim": "Core Guidelines E.15 ✅[^cg]",
+   "context": "| Rethrow | To rethrow a caught exception use `throw;` not `throw e;`, which would throw a new copy of `e` sliced to its static type | Core Guidelines E.15 ✅[^cg] |"
+  },
+  {
+   "id": "S11",
+   "line": 106,
+   "heading": "## Catalog",
+   "claim": "Google guide (listed as a pro of exceptions) ✅[^google]",
+   "context": "| Exceptions and constructors | \"Exceptions are the only way for a constructor to fail\"; a factory function or an `Init()` method can simulate it, at the price of heap allocation or a new \"invalid\" state | Google guide (listed as a pro of exceptions) ✅[^google] |"
+  },
+  {
+   "id": "S12",
+   "line": 118,
+   "heading": "## Catalog",
+   "claim": "`misc-throw-by-value-catch-by-reference` ✅[^tidy-list]",
+   "context": "| `cert-err09-cpp`, `cert-err61-cpp` | `misc-throw-by-value-catch-by-reference` ✅[^tidy-list] | E.15 |"
+  },
+  {
+   "id": "S13",
+   "line": 125,
+   "heading": "## Lookup notes",
+   "claim": "- **The Core Guidelines accept that some code cannot throw.** They name hard-real-time systems without timing tools and code with ill-defined ownership as cases, and E.25–E.28 are written for them: simulate RAII, fail fast, use error codes systematically, avoid global error state ✅[^cg]",
+   "context": "- **The Core Guidelines accept that some code cannot throw.** They name hard-real-time systems without timing tools and code with ill-defined ownership as cases, and E.25–E.28 are written for them: simulate RAII, fail fast, use error codes systematically, avoid global error state ✅[^cg]. So a no-exceptions project still has Core Guidelines rules to follow."
+  },
+  {
+   "id": "S14",
+   "line": 128,
+   "heading": "## Lookup notes",
+   "claim": "- **An ignored error.** The Core Guidelines say \"Signaling errors in a way that cannot be ignored requires exceptions\" and suggest `[[nodiscard]]` to encourage checking a returned error indicator ✅[^cg]",
+   "context": "- **An ignored error.** The Core Guidelines say \"Signaling errors in a way that cannot be ignored requires exceptions\" and suggest `[[nodiscard]]` to encourage checking a returned error indicator ✅[^cg]. LLVM's `Error` takes a different route without exceptions: an unchecked `Error` aborts the program at run time when it is destructed, even if it held a success value ✅[^llvm-pm]."
+  },
+  {
+   "id": "S15",
+   "line": 129,
+   "heading": "## Lookup notes",
+   "claim": "`reportFatalInternalError` is the LLVM tool for reporting an invariant violation even in builds without assertions ✅[^llvm-pm]",
+   "context": "- **Assertions vanish in release builds.** With assertions disabled, `llvm_unreachable` becomes a hint to the compiler to skip generating code for that branch ✅[^llvm-cs], and the behaviour of `cantFail` on a failure value is undefined ✅[^llvm-pm]. `reportFatalInternalError` is the LLVM tool for reporting an invariant violation even in builds without assertions ✅[^llvm-pm]."
+  }
+ ]
+}

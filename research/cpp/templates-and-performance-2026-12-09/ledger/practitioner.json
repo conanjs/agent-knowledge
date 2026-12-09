@@ -1,0 +1,947 @@
+{
+  "profile": "practitioner",
+  "question": "How do experienced C++ teams apply and enforce the rules on templates, concepts, constexpr, auto and performance, with worked examples? Find: (1) clang-tidy checks that enforce these rules and exactly what each flags; (2) Abseil C++ Tips and Abseil's performance guidance on measuring before optimizing, copies and moves, return by value and copy elision, container choice, code size and build time; (3) concrete worked examples with real code inputs and stated outcomes.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://abseil.io/tips/",
+      "cache": "cache/66ebeb359073.txt",
+      "fetched": "2026-12-09T08:31:05Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (company engineering literature: Google's C++ Tips of the Week index)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://abseil.io/fast/",
+      "cache": "cache/0a4043bffd4e.txt",
+      "fetched": "2026-12-09T08:31:11Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (company engineering literature: Google's Performance Tips of the Week index)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://abseil.io/tips/77",
+      "cache": "cache/cd40ab0b833b.txt",
+      "fetched": "2026-12-09T08:31:41Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (company engineering literature; tip followed from seed index abseil.io/tips/)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://abseil.io/tips/117",
+      "cache": "cache/53a628f7bb93.txt",
+      "fetched": "2026-12-09T08:31:41Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (company engineering literature; tip followed from seed index abseil.io/tips/)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://abseil.io/tips/232",
+      "cache": "cache/a82e8fbc08f7.txt",
+      "fetched": "2026-12-09T08:31:42Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (company engineering literature; tip followed from seed index abseil.io/tips/)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://abseil.io/fast/hints",
+      "cache": "cache/6b6ce1c483c5.txt",
+      "fetched": "2026-12-09T08:31:42Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (company engineering literature; Performance Hints page followed from seed index abseil.io/fast/)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/performance/unnecessary-copy-initialization.html",
+      "cache": "cache/cb6f314ad9e1.txt",
+      "fetched": "2026-12-09T08:31:43Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (clang-tidy docs on clang.llvm.org, for facts about clang-tidy)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/performance/move-const-arg.html",
+      "cache": "cache/b0fe1762e41c.txt",
+      "fetched": "2026-12-09T08:31:44Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (clang-tidy docs on clang.llvm.org, for facts about clang-tidy)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S9",
+      "url": "https://en.cppreference.com/w/cpp/language/constraints",
+      "cache": "cache/75ae1542b60e.txt",
+      "fetched": "2026-12-09T08:25:24Z",
+      "tier": "B",
+      "rank": 3,
+      "rule": null,
+      "rank_basis": "tier B: class (curated reference, like MDN)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S10",
+      "url": "https://en.cppreference.com/w/cpp/language/constexpr",
+      "cache": "cache/3563839a22c3.txt",
+      "fetched": "2026-12-09T08:25:23Z",
+      "tier": "B",
+      "rank": 3,
+      "rule": null,
+      "rank_basis": "tier B: class (curated reference, like MDN)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Abseil says the C++ Tips of the Week give advice and design preferences and are cited thousands of times per week in Google code reviews.",
+      "quote": "Not only do we discuss the finer points of the language, but in true “tip” fashion, offer our advice or design preferences. The collective set of C++ TotW has become a canon within Google itself, cited thousands of times per week in code reviews and internal mailing list discussions.",
+      "loc": {
+        "heading": "C++ Tips of the Week",
+        "lines": [
+          303,
+          306
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The tips index warns that some tips may carry historical information reflecting usage at the time of writing.",
+      "quote": "Some tips may include historical information that, though accurate, may reflect philosophy and/or usage at the time the tip was originally written.",
+      "loc": {
+        "heading": "C++ Tips of the Week",
+        "lines": [
+          323,
+          324
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S2",
+      "summary": "The Abseil Performance Guide is a selection of Google's Performance Tips of the Week: do's and don'ts from optimizing production systems in Google data centers.",
+      "quote": "The Performance Tips of the Week form a sort of “Effective analysis and optimization of production performance and resource usage”: a gallery of “do”s and “don’t”s gathered from the hard-learned lessons of optimizing performance of production systems running on machines in Google data centers.",
+      "loc": {
+        "heading": "Performance Guide",
+        "lines": [
+          131,
+          136
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S2",
+      "summary": "The published fast tips include episodes on microbenchmarking and on estimation.",
+      "quote": "Fast TotW #75: How to microbenchmark … Fast TotW #90: How to estimate",
+      "loc": {
+        "heading": "Fast Tips",
+        "lines": [
+          105,
+          115
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S3",
+      "summary": "Tip 77's name-counting rule: giving a second name to the same data makes a copy; assigning into a map element counts as a second name.",
+      "quote": "if you’re giving a second name to the same data, it’s a copy. … my_map[5] = forty_two; // Also a copy: my_map[5] counts as a name.",
+      "loc": {
+        "heading": "Two Names: It’s a Copy",
+        "lines": [
+          324,
+          332
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S3",
+      "summary": "Worked example: returning a local vector by value and initializing foo from the call is a move, not a copy.",
+      "quote": "std::vector<int> GetSomeInts() { std::vector<int> ret = {1, 2, 3, 4}; return ret; } Just a move: either \"ret\" or \"foo\" has the data, but never both at once. std::vector<int> foo = GetSomeInts();",
+      "loc": {
+        "heading": "One Name: It’s a Move",
+        "lines": [
+          341,
+          347
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S3",
+      "summary": "Avoiding names avoids copies: a returned vector passed straight to a const-reference parameter is moved into a temporary, with no copies.",
+      "quote": "Temporaries are also special: if you want to avoid copies, avoid providing names to variables.",
+      "loc": {
+        "heading": "Zero Names: It’s a Temporary",
+        "lines": [
+          363,
+          364
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S3",
+      "summary": "Moved-from standard library objects are in a valid but unspecified state; the tip says only re-assign them or let them go out of scope.",
+      "quote": "For most standard library types, such a value is left in a “valid but unspecified state.” Non-standard types usually hold to the same rule. The safe approach is to stay away from these objects: you are allowed to re-assign to them, or let them go out of scope, but don’t make any other assumptions about their state.",
+      "loc": {
+        "heading": "Beware: Zombies",
+        "lines": [
+          384,
+          389
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S3",
+      "summary": "Tip 77 names clang-tidy's bugprone-use-after-move check as a partial guard and says static analysis will never catch all such uses; call them out in code review.",
+      "quote": "Clang-tidy provides some some static-checking to catch use-after move with the bugprone-use-after-move check. However, static-analysis won’t ever be able to catch all of these - be on the lookout. Call these out in code review, and avoid them in your own code.",
+      "loc": {
+        "heading": "Beware: Zombies",
+        "lines": [
+          391,
+          394
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S3",
+      "summary": "std::move() itself moves nothing: it is a cast to an rvalue reference, and only a move constructor or move assignment does the work.",
+      "quote": "a call to std::move() isn’t actually a move itself, it’s just a cast to an rvalue-reference. It’s only the use of that reference by a move constructor or move assignment that does the work.",
+      "loc": {
+        "heading": "Wait, std::move Doesn’t Move?",
+        "lines": [
+          399,
+          402
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S3",
+      "summary": "Tip 77's rule of thumb for move-aware value types: two names means a copy, fewer means no copy.",
+      "quote": "we can do away with all of the discussions of “Is this a copy? Is this efficient?” and just rely on name counting: two names, a copy. Fewer than that: no copy.",
+      "loc": {
+        "heading": "Aaaagh! It’s All Complicated! Why!?!",
+        "lines": [
+          416,
+          418
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S3",
+      "summary": "Tip 77 prefers returning by value over output parameters because value semantics are easier to reason about.",
+      "quote": "Value semantics are easier for a reader to reason about than input/output parameters, where you need to think about (and document) what happens to existing data",
+      "loc": {
+        "heading": "Aaaagh! It’s All Complicated! Why!?!",
+        "lines": [
+          434,
+          436
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S4",
+      "summary": "Tip 117 explains copy elision: when a temporary copy-constructs an object, the compiler uses the same storage for both, so the copy is free.",
+      "quote": "When the compiler sees a temporary being used to copy-construct an object, the compiler will1 simply use the same storage for both the temporary and the new object, so that copying from the one to the other is literally free; this is called copy elision.",
+      "loc": {
+        "heading": "Tip of the Week #117: Copy Elision and Pass-by-value",
+        "lines": [
+          341,
+          345
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S4",
+      "summary": "Worked example: with the by-value constructor Widget(std::string name) : name_(std::move(name)), a temporary from absl::StrCat is never copied; it is moved once.",
+      "quote": "Widget widget(absl::StrCat(bar, baz)); … Thanks to this optimization, the string is never copied, but only moved once, which is a cheap constant-time operation.",
+      "loc": {
+        "heading": "Tip of the Week #117: Copy Elision and Pass-by-value",
+        "lines": [
+          334,
+          346
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S4",
+      "summary": "With a named (non-temporary) argument, both constructor versions copy, and the by-value version also does one extra move.",
+      "quote": "In this case, both versions of the code make a copy of the string, but the second version also moves the string.",
+      "loc": {
+        "heading": "Tip of the Week #117: Copy Elision and Pass-by-value",
+        "lines": [
+          353,
+          354
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S4",
+      "summary": "Pass-by-value for elision applies only to parameters that must be copied; otherwise it is useless or harmful.",
+      "quote": "this technique applies only to parameters that need to be copied; it will be useless at best and harmful at worst when applied to parameters that don’t need to be copied, or only need to be copied conditionally.",
+      "loc": {
+        "heading": "When to Use Copy Elision",
+        "lines": [
+          378,
+          381
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S4",
+      "summary": "Whether pass-by-value pays off depends on the use case (for example short strings or rarely-temporary arguments); the tip says to measure when in doubt.",
+      "quote": "if the arguments to Widget() are almost always very short, or are almost never temporaries, this technique may be harmful on balance. As always when considering optimization tradeoffs, when in doubt, measure.",
+      "loc": {
+        "heading": "When to Use Copy Elision",
+        "lines": [
+          388,
+          391
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S4",
+      "summary": "For copy assignment (a setter), pass-by-reference can reuse the member's existing buffer where pass-by-value would allocate.",
+      "quote": "When the copy in question is a copy assignment (for example if we wanted to add a set_name() method to Widget), the pass-by-reference version can sometimes avoid memory allocation by reusing name_’s existing buffer, in cases where the pass-by-value version would allocate new memory.",
+      "loc": {
+        "heading": "When to Use Copy Elision",
+        "lines": [
+          393,
+          396
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S4",
+      "summary": "Tip 117 says to prefer simpler code unless there is concrete evidence a complex version is faster and that it matters; const reference stays the default.",
+      "quote": "Generally speaking, you should prefer simpler, safer, more readable code, and only go for something more complex if you have concrete evidence that the complex version performs better and that the difference matters. That principle certainly applies to this technique: passing by const reference is simpler and safer, so it’s still a good default choice.",
+      "loc": {
+        "heading": "When to Use Copy Elision",
+        "lines": [
+          404,
+          408
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S4",
+      "summary": "Tip 117's footnote (2016) says the compiler is not strictly required to perform copy elision, though it is very unlikely any compiler skips it.",
+      "quote": "Strictly speaking the compiler is not required to perform copy elision, but it is such a powerful and vitally important optimization that it is extremely unlikely that you will ever encounter a compiler that doesn’t do it.",
+      "loc": {
+        "heading": "When to Use Copy Elision",
+        "lines": [
+          413,
+          416
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S5",
+      "summary": "Tip 232 quotes the Google style guide: use type deduction only when it makes code clearer to unfamiliar readers or safer, not just to avoid writing a type.",
+      "quote": "Use type deduction only if it makes the code clearer to readers who aren’t familiar with the project, or if it makes the code safer. Do not use it merely to avoid the inconvenience of writing an explicit type.",
+      "loc": {
+        "heading": "Tip of the Week #232: When to Use auto for Variable Declarations",
+        "lines": [
+          311,
+          313
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S5",
+      "summary": "Worked example: looping over a flat_hash_map with const std::pair<std::string, DogBreed>& copies every element, because value_type is pair<const Key, Value> and an implicit conversion occurs.",
+      "quote": "// `name_and_breed` is copy-constructed for each element of the map. … Because std::pair::first_type here is std::string and the map entry here has std::pair::first_type of const std::string, the pairs are not the same type and an implicit conversion occurs, copying the contents of the pair despite name_and_breed being declared as a reference.",
+      "loc": {
+        "heading": "Range-Based For Loops Over a Map",
+        "lines": [
+          339,
+          351
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S5",
+      "summary": "The fix in tip 232 is const auto& with structured bindings, which it says is safer and more performant.",
+      "quote": "Using auto, possibly in conjunction with structured bindings (Tip #169), can make the code safer and more performant: … for (const auto& [name, breed] : dog_breeds_by_name) {",
+      "loc": {
+        "heading": "Range-Based For Loops Over a Map",
+        "lines": [
+          353,
+          360
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S5",
+      "summary": "When the container type is not visible locally, tip 232 prefers spelling out the iterator or element type.",
+      "quote": "When the container type is not visible locally, prefer to spell out the full iterator type or element type:",
+      "loc": {
+        "heading": "Iterators",
+        "lines": [
+          403,
+          404
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S5",
+      "summary": "auto can hide constness, pointer-ness and whether a copy is made; the tip's example is auto breed = ...detailed_breed() silently copying a returned reference.",
+      "quote": "auto may also hide basic semantics like constness, whether a type is a pointer, and whether a copy is being made (Tip #44). … auto breed = cat.pedigree().detailed_breed();",
+      "loc": {
+        "heading": "Otherwise: Avoid Using auto",
+        "lines": [
+          457,
+          463
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S5",
+      "summary": "Tip 232's summary: use auto when writing the type risks correctness or performance problems, or to remove locally visible redundancy; in generic code only rarely; avoid it otherwise.",
+      "quote": "Use auto when manually writing out a more specific type would incur a high risk of correctness or performance problems. … For some generic code where the type is impossible or very difficult to specify, auto may be appropriate; these situations should be rare.",
+      "loc": {
+        "heading": "Summary of Recommendations",
+        "lines": [
+          470,
+          477
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S6",
+      "summary": "The Performance Hints page says writing code simply and leaving performance until profiling is often wrong, since it ends in a flat profile.",
+      "quote": "Many people will say “let’s write down the code in as simple a way as possible and deal with performance later when we can profile”. However, this approach is often wrong: If you disregard all performance concerns when developing a large system, you will end up with a flat profile where there are no obvious hotspots because performance is lost all over the place.",
+      "loc": {
+        "heading": "The importance of thinking about performance",
+        "lines": [
+          125,
+          131
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S6",
+      "summary": "Its stated default: pick the faster alternative when it does not significantly hurt readability or complexity.",
+      "quote": "Instead, we suggest that when writing code, try to choose the faster alternative if it does not impact readability/complexity of the code significantly.",
+      "loc": {
+        "heading": "The importance of thinking about performance",
+        "lines": [
+          148,
+          149
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S6",
+      "summary": "For library code, the page gives the container example of using absl::InlinedVector instead of std::vector for vectors that usually hold few elements.",
+      "quote": "For example, if you need to store a vector that usually has a small number of elements, use an absl::InlinedVector instead of std::vector.",
+      "loc": {
+        "heading": "Estimation",
+        "lines": [
+          170,
+          172
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S6",
+      "summary": "Back-of-the-envelope estimation: count the low-level operations of each kind, multiply each by its rough cost, and add.",
+      "quote": "Estimate how many low-level operations of various kinds are required, e.g., number of disk seeks, number of network round-trips, bytes transmitted etc. Multiply each kind of expensive operation with its rough cost, and add the results together.",
+      "loc": {
+        "heading": "Estimation",
+        "lines": [
+          188,
+          192
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S6",
+      "summary": "The page's latency table gives rough costs: L1 0.5 ns, L2 3 ns, branch mispredict 5 ns, uncontended mutex 15 ns, main memory 50 ns.",
+      "quote": "L1 cache reference 0.5 ns L2 cache reference 3 ns Branch mispredict 5 ns Mutex lock/unlock (uncontended) 15 ns Main memory reference 50 ns",
+      "loc": {
+        "heading": "Estimation",
+        "lines": [
+          206,
+          210
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S6",
+      "summary": "Worked estimate: quicksorting a billion 4-byte numbers costs about 82.5 s, dominated by 75 s of branch mispredictions.",
+      "quote": "Multiplying by 5 ns per misprediction, we get a misprediction cost of 75 seconds. … Adding up the previous numbers, we get an estimate of ~82.5 seconds.",
+      "loc": {
+        "heading": "Example: Time to quicksort a billion 4 byte numbers",
+        "lines": [
+          242,
+          246
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S6",
+      "summary": "Before making improvements or facing a trade-off, measure or estimate the benefit; measurement is called the number one tool.",
+      "quote": "before you actually start making improvements, or run into a tradeoff involving various things like performance, simplicity, etc. you will want to measure or estimate potential performance benefits. Being able to measure things effectively is the number one tool you’ll want to have in your arsenal when doing performance-related work.",
+      "loc": {
+        "heading": "Measurement",
+        "lines": [
+          284,
+          288
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S6",
+      "summary": "Write a microbenchmark for the code being improved when possible, but microbenchmarks may not represent full-system performance.",
+      "quote": "If you can, write a microbenchmark that covers the code you are improving. … However microbenchmarks can have pitfalls that make them non-representative of full system performance.",
+      "loc": {
+        "heading": "Profiling tools and tips",
+        "lines": [
+          309,
+          314
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S6",
+      "summary": "Container choice: avoid node-per-element containers such as std::map and std::unordered_map; prefer flat ones such as std::vector or absl::flat_hash_map/set for cache behaviour and less allocator overhead.",
+      "quote": "Avoid data structures that allocate a separate object per stored element (e.g., std::map, std::unordered_map in C++). Instead, consider types that use chunked or flat representations to store multiple elements in close proximity in memory (e.g., std::vector, absl::flat_hash_{map,set} in C++). Such types tend to have much better cache behavior. Furthermore, they encounter less allocator overhead.",
+      "loc": {
+        "heading": "Batched storage",
+        "lines": [
+          945,
+          950
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S6",
+      "summary": "Inlined-storage containers suit containers that usually hold few elements, but not when sizeof(T) is large.",
+      "quote": "If a container will typically contain a small number of elements consider using one of the inlined storage types, e.g., InlinedVector. Caveat: if sizeof(T) is large, inlined storage containers may not be the best choice since the inlined backing store will be large.",
+      "loc": {
+        "heading": "Inlined storage",
+        "lines": [
+          967,
+          971
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S6",
+      "summary": "Pre-size a container with resize or reserve when its maximum or expected maximum size is known in advance.",
+      "quote": "When the maximum or expected maximum size of a vector (or some other container types) is known in advance, pre-size the container’s backing store (e.g., using resize or reserve in C++).",
+      "loc": {
+        "heading": "Resize or reserve containers",
+        "lines": [
+          1188,
+          1190
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S6",
+      "summary": "Prefer moving to copying, and when lifetime allows, store pointers or indices instead of copies in transient structures.",
+      "quote": "Prefer moving to copying data structures when possible. If lifetime is not an issue, store pointers or indices instead of copies of objects in transient data structures.",
+      "loc": {
+        "heading": "Avoid copying when possible",
+        "lines": [
+          1224,
+          1227
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S6",
+      "summary": "Large code size lengthens compile and link times and adds icache pressure; this matters most for widely used library code and templates instantiated for many types.",
+      "quote": "Large code size means longer compile and link times, bloated binaries, more memory usage, more icache pressure, and other sometimes negative effects on microarchitectural structures like branch predictors, etc. Thinking about these issues is especially important when writing low-level library code that will be used in many places, or when writing templated code that you expect will be instantiated for many different types.",
+      "loc": {
+        "heading": "Code size considerations",
+        "lines": [
+          2792,
+          2799
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S6",
+      "summary": "Worked example: turning a bool template parameter of a large routine into a run-time argument cut its instantiations from 287 to 143.",
+      "quote": "Changed a large routine templated on a bool to instead take the bool as an extra argument. (The bool was only being used once to select one of two string constants, so a run-time check was just fine.) This reduced the # of instantiations of the large routine from 287 to 143.",
+      "loc": {
+        "heading": "Reduce template instantiations",
+        "lines": [
+          3114,
+          3117
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "Templated code can be duplicated for every combination of template arguments it is instantiated with.",
+      "quote": "Templated code can be duplicated for every possible combination of template arguments when it is instantiated.",
+      "loc": {
+        "heading": "Reduce template instantiations",
+        "lines": [
+          3109,
+          3110
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S7",
+      "summary": "performance-unnecessary-copy-initialization flags local variables copy-constructed from a non-trivially-copyable type where a const reference would suffice.",
+      "quote": "Finds local variable declarations that are initialized using the copy constructor of a non-trivially-copyable type but it would suffice to obtain a const reference.",
+      "loc": {
+        "heading": "performance-unnecessary-copy-initialization#",
+        "lines": [
+          1272,
+          1274
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S7",
+      "summary": "The check fires only when replacing the copy is safe: the variable is const, or only const methods/operators are used on it, or it is passed as const reference or by value.",
+      "quote": "The check is only applied if it is safe to replace the copy by a const reference. This is the case when the variable is const qualified or when it is only used as a const, i.e. only const methods or operators are invoked on it, or it is used as const reference or value argument in constructors or function calls.",
+      "loc": {
+        "heading": "performance-unnecessary-copy-initialization#",
+        "lines": [
+          1276,
+          1280
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S7",
+      "summary": "Worked example: const string UnnecessaryCopy = constReference(); gets a warning suggesting a const reference.",
+      "quote": "// The warning will suggest making this a const reference. const string UnnecessaryCopy = constReference();",
+      "loc": {
+        "heading": "performance-unnecessary-copy-initialization#",
+        "lines": [
+          1286,
+          1287
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S7",
+      "summary": "Option AllowedTypes: semicolon-separated type names (regex allowed) that may be copy-initialized; default is empty.",
+      "quote": "A semicolon-separated list of names of types allowed to be initialized by copying. Regular expressions are accepted",
+      "loc": {
+        "heading": "AllowedTypes#",
+        "lines": [
+          1307,
+          1308
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S7",
+      "summary": "Option ExcludedContainerTypes: types whose methods may return the const reference copied from, so the check stays silent (for example non-owning views); default is empty.",
+      "quote": "A semicolon-separated list of names of types whose methods are allowed to return the const reference the variable is copied from. When an expensive to copy variable is copy initialized by the return value from a type on this list the check does not trigger.",
+      "loc": {
+        "heading": "ExcludedContainerTypes#",
+        "lines": [
+          1316,
+          1319
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S7",
+      "summary": "Limitation: the check does no lifetime analysis, so its suggested const reference can dangle, for example after Vec.erase(It).",
+      "quote": "This check does not perform lifetime analysis and may suggest replacing copies with const references that could become dangling. Be cautious when the referenced object might be invalidated by subsequent operations.",
+      "loc": {
+        "heading": "Limitations#",
+        "lines": [
+          1329,
+          1331
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S8",
+      "summary": "performance-move-const-arg warns on std::move() of a const argument, of a trivially-copyable argument, and when its result binds to a const-reference parameter; the fix removes std::move().",
+      "quote": "if std::move() is called with a constant argument, if std::move() is called with an argument of a trivially-copyable type, if the result of std::move() is passed as a const reference argument. In all three cases, the check will suggest a fix that removes the std::move().",
+      "loc": {
+        "heading": "performance-move-const-arg#",
+        "lines": [
+          1274,
+          1281
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S8",
+      "summary": "Worked examples with the warning texts the check emits for each of the three cases.",
+      "quote": "return std::move(s); // Warning: std::move of the const variable has no effect … return std::move(x); // Warning: std::move of the variable of a trivially-copyable type has no effect … f(std::move(s)); // Warning: passing result of std::move as a const reference argument; no move will actually happen",
+      "loc": {
+        "heading": "performance-move-const-arg#",
+        "lines": [
+          1286,
+          1293
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S8",
+      "summary": "Options CheckTriviallyCopyableMove and CheckMoveToConstRef both default to true.",
+      "quote": "CheckTriviallyCopyableMove# If true, enables detection of trivially copyable types that do not have a move constructor. Default is true. CheckMoveToConstRef# If true, enables detection of std::move() passed as a const reference argument. Default is true.",
+      "loc": {
+        "heading": "Options#",
+        "lines": [
+          1297,
+          1305
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S9",
+      "summary": "A concept is a compile-time predicate that becomes part of a template's interface when used as a constraint.",
+      "quote": "Each concept is a predicate, evaluated at compile time, and becomes a part of the interface of a template where it is used as a constraint",
+      "loc": {
+        "heading": "Constraints and concepts (since C++20)",
+        "lines": [
+          707,
+          707
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S9",
+      "summary": "Worked example: concept Hashable is satisfied when std::hash<T>{}(a) compiles and its result converts to std::size_t.",
+      "quote": "concept Hashable = requires(T a) { { std::hash<T>{}(a) } -> std::convertible_to<std::size_t>; };",
+      "loc": {
+        "heading": "Constraints and concepts (since C++20)",
+        "lines": [
+          720,
+          723
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S9",
+      "summary": "The same constraint can be written as a requires clause before or after the declarator, or as an abbreviated Hashable auto parameter.",
+      "quote": "requires Hashable<T> void f(T) {} template<typename T> void f(T) requires Hashable<T> {} void f(Hashable auto /* parameter-name */) {}",
+      "loc": {
+        "heading": "Constraints and concepts (since C++20)",
+        "lines": [
+          733,
+          739
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S9",
+      "summary": "Constraint violations are caught early in instantiation; the page contrasts about 50 lines of std::sort-on-std::list errors with a short 'concept RandomAccessIterator was not satisfied' note.",
+      "quote": "Violations of constraints are detected at compile time, early in the template instantiation process, which leads to easy to follow error messages: … error: cannot call std::sort with std::_List_iterator<int> note: concept RandomAccessIterator<std::_List_iterator<int>> was not satisfied",
+      "loc": {
+        "heading": "Constraints and concepts (since C++20)",
+        "lines": [
+          749,
+          762
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S9",
+      "summary": "Concepts are meant to model semantic categories, not syntactic restrictions, citing Core Guideline T.20.",
+      "quote": "The intent of concepts is to model semantic categories (Number, Range, RegularFunction) rather than syntactic restrictions (HasPlus, Array).",
+      "loc": {
+        "heading": "Constraints and concepts (since C++20)",
+        "lines": [
+          764,
+          764
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S10",
+      "summary": "constexpr declares that an entity can be evaluated at compile time, so it can be used where constant expressions are required, given suitable arguments.",
+      "quote": "The constexpr specifier declares that it is possible to evaluate the value of the entities at compile time. Such entities can then be used where only compile time constant expressions are allowed (provided that appropriate function arguments are given).",
+      "loc": {
+        "heading": "constexpr specifier (since C++11)",
+        "lines": [
+          575,
+          575
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S10",
+      "summary": "constexpr on the first declaration of a function (or, since C++17, a static data member) implies inline.",
+      "quote": "A constexpr specifier used in the first declaration of a function or static data member(since C++17) implies inline.",
+      "loc": {
+        "heading": "constexpr specifier (since C++11)",
+        "lines": [
+          579,
+          579
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S10",
+      "summary": "Worked example: factorial(4) as a template argument is computed at compile time, while factorial(k) with a volatile k is computed at run time.",
+      "quote": "constN<factorial(4)> out1; // computed at compile time … std::cout << k << \"! = \" << factorial(k) << '\\n'; // computed at run time",
+      "loc": {
+        "heading": "Example",
+        "lines": [
+          944,
+          947
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S10",
+      "summary": "The example prints 4! = 24, 8! = 40320, and counts 9 lowercase letters in \"Hello, world!\" at compile time.",
+      "quote": "4! = 24 8! = 40320 The number of lowercase letters in \"Hello, world!\" is 9",
+      "loc": {
+        "heading": "Example",
+        "lines": [
+          963,
+          965
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S10",
+      "summary": "C++11 constexpr functions use recursion in a single return statement; since C++14 they may use local variables and loops.",
+      "quote": "// C++11 constexpr functions use recursion rather than iteration … // C++14 constexpr functions may use local variables and loops",
+      "loc": {
+        "heading": "Example",
+        "lines": [
+          888,
+          894
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S6",
+      "summary": "Do not use resize or reserve to grow one element at a time (quadratic); when element construction is expensive, prefer reserve followed by push_back/emplace_back over resize, which doubles constructor calls.",
+      "quote": "Caveat: Do not use resize or reserve to grow one element at a time since that may lead to quadratic behavior. Also, if element construction is expensive, prefer an initial reserve call followed by several push_back or emplace_back calls instead of an initial resize since that will double the number of constructor calls.",
+      "loc": {
+        "heading": "Resize or reserve containers",
+        "lines": [
+          1216,
+          1220
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S9",
+      "summary": "Worked outcome: the constrained function template template<Hashable T> void f(T) accepts std::string but a call with struct meow is a compile error.",
+      "quote": "template<Hashable T> void f(T) {} … f(\"abc\"s); // OK, std::string satisfies Hashable f(meow{}); // Error: meow does not satisfy Hashable",
+      "loc": {
+        "heading": "Constraints and concepts (since C++20)",
+        "lines": [
+          728,
+          746
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "write simple code first and optimize only with evidence, or pick the faster option up front?",
+      "facts": [
+        "F19",
+        "F27",
+        "F28"
+      ],
+      "note": "Tip 117 says go complex only with concrete evidence; Performance Hints says 'simple now, profile later' is often wrong and to choose the faster alternative when readability cost is small"
+    }
+  ]
+}
