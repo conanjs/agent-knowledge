@@ -4,6 +4,18 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-212 Software roles KB: add PMI material to the project-manager docs
+- status: done
+- next: pmi.org refuses the fetch tool and web.archive.org returned HTTP 429 to every request on 2026-12-09 (research/software-roles/project-risk-and-pmi-2026-12-09/report.md). Retry at another time or network: research PMBOK principles and performance domains, Talent Triangle, Agile Practice Guide roles, PMI risk-response names; then add PMI rows to knowledge/software-roles/project-manager/role-and-accountabilities.md and practices-and-artifacts.md
+- from: 2026-12-09
+- closed: 2026-12-09
+
+### T-213 Software roles KB: decide 7 more proposed source-ranks.json rules
+- status: done
+- next: Proposed by the 2026-12-09 follow-up runs (their report.md files): gov.uk/government/publications/orange-book/ 1, gov.uk/government/publications/functional-standards-common-glossary/ 1, gao.gov/assets/ 4, nao.org.uk/reports/ 4, agilebusiness.org/dsdm-project-framework/ 1, framework.scaledagile.com/ 1, blackswanfarming.com/ 6; also dora.dev (runs rated 1 and 4) and cognitect.com/blog/ (left out: it would downgrade Nygard, cited as ADR originator)
+- from: 2026-12-09
+- closed: 2026-12-09
+
 ### T-211 Software roles KB: decide the proposed source-ranks.json rules
 - status: done
 - next: Each research/software-roles/*-2026-12-08/report.md lists proposed host rules (e.g. scrumguides.org 1, ddat-capability-framework.service.gov.uk 1, www.gov.uk/service-manual/ 1, dora.dev 1 or 4 - runs disagree); V picks which to add to frameworks/knowledge/tools/classify-source/source-ranks.json

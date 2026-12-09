@@ -3,11 +3,11 @@ schema: knowledge-doc/v1
 type: concept
 topic: software-roles/project-manager
 status: verified
-applies-to: ["ISO 21502:2020 (Scope clause only)", "PRINCE2 7 (PeopleCert certification summaries)", "UK Government Digital and Data Profession Capability Framework, delivery manager page last updated 2026-08-28", "GOV.UK Service Manual, service team roles page last updated 2023-11-06", "PMBOK Guide 8th edition (2025), described from secondary sources"]
+applies-to: ["ISO 21502:2020 (Scope clause only)", "PRINCE2 7 (PeopleCert certification summaries)", "UK Government Digital and Data Profession Capability Framework, delivery manager page last updated 2026-08-28", "GOV.UK Service Manual, service team roles page last updated 2023-11-06", "PMI's public pages on project management and the project manager, as read on 2026-12-09", "PMBOK Guide Eighth Edition (November 2025), from PMI's public product page; its project definition from Wikipedia", "PMI Code of Ethics and Professional Conduct effective 17 November 2025, from PMI's ethics guidelines page only"]
 last-verified: 2026-12-09
 last-updated: 2026-12-09
-tags: [project-manager, delivery-manager, accountability, decision-rights, iso-21502, prince2, ddat, gov-uk-service-manual, risk-ownership, status-reporting, stakeholders, software-roles]
-derived-from: [software-roles/project-manager/project-manager-deep-dive.md]
+tags: [project-manager, delivery-manager, accountability, decision-rights, iso-21502, prince2, ddat, gov-uk-service-manual, pmi, pmbok, predictive, adaptive, hybrid, code-of-ethics, risk-ownership, status-reporting, stakeholders, software-roles]
+derived-from: [software-roles/project-manager/project-manager-deep-dive.md, software-roles/project-manager/pmi-project-management-deep-dive.md]
 ranked-sources: true
 ---
 
@@ -15,10 +15,10 @@ ranked-sources: true
 
 ## Summary
 **TL;DR:** ISO 21502:2020 (a standard from the International Organization for Standardization, ISO) gives project management guidance for any organization and any type of project, agile delivery included ✅[^iso]. In UK Government digital teams the nearest role is the delivery manager, which the government's capability framework makes accountable for the delivery of products and services ✅[^ddat]; in a GOV.UK service team the product manager orders the work and the service owner holds the decision-making authority over the project ✅[^svcman]. A failure the sources document well is biased status reporting: in one study of 56 experienced software project managers, reports were biased 60% of the time ✅[^sloan].
-**Use this when:** you need to state what a project or delivery manager is accountable for and what they do not decide, settle who owns project risk, explain why "everything is green" reports go wrong, or answer the claim that agile teams need no project management.
-**Not this doc:** the delivery manager's four levels and nine skills → [skills-by-level.md](skills-by-level.md); planning, stakeholder-engagement and status-reporting practices and their artifacts → [practices-and-artifacts.md](practices-and-artifacts.md); the Scrum Master's side of the boundary → [../scrum-master/role-and-accountabilities.md](../scrum-master/role-and-accountabilities.md).
+**Use this when:** you need to state what a project or delivery manager is accountable for and what they do not decide, quote the Project Management Institute's (PMI) definition, duties, approaches or ethics values, settle who owns project risk, explain why "everything is green" reports go wrong, or answer the claim that agile teams need no project management.
+**Not this doc:** the delivery manager's four levels and nine skills, and PMI's CAPM and PMP certifications → [skills-by-level.md](skills-by-level.md); planning, stakeholder-engagement and status-reporting practices and their artifacts → [practices-and-artifacts.md](practices-and-artifacts.md); the Scrum Master's side of the boundary → [../scrum-master/role-and-accountabilities.md](../scrum-master/role-and-accountabilities.md).
 
-**Sources note:** the Project Management Institute's (PMI) own texts, the PMBOK Guide (Project Management Body of Knowledge) and the Agile Practice Guide, were not read: PMI's pages could not be fetched in the research run. PMBOK facts below come from Wikipedia and are used only where Rank 5 is allowed.
+**Sources note:** PMI's public pages on project management, the project manager, the PMBOK Guide (A Guide to the Project Management Body of Knowledge) and its Code of Ethics were read through a browser on 2026-12-09 and their text saved, because PMI's site refuses the research fetch tool. The full texts of the PMBOK Guide, the Agile Practice Guide and PMI's risk practice guide were not read. The Eighth Edition's definition of a project is on none of the saved PMI pages, so it still comes from Wikipedia (Rank 5), in the Mental model only.
 
 ## Problem
 Without a clear statement of what the project manager owns, two things go wrong. First, the work lands on the wrong person: Noll et al. found that Scrum Masters also perform other roles, most importantly as project managers, and that this results in tension and a conflict of interest that could hurt the performance of the whole team ✅[^noll]. Second, the people who fund the project stop hearing the truth: in a study of 56 experienced software project managers, reports were biased 60% of the time, and the bias was more than twice as likely to be optimistic as pessimistic ✅[^sloan]. Titles do not settle it either: the GOV.UK Service Manual's list of the seven roles a government service team needs includes a delivery manager, a product manager and a service owner, but no role called project manager ✅[^svcman].
@@ -26,7 +26,7 @@ Without a clear statement of what the project manager owns, two things go wrong.
 ## Mental model
 **Analogy** (this doc's own, not a source's): a theatre production. The producer funds the show and fixes the budget and the opening night. The director decides what appears on stage and in what order. The stage manager runs rehearsals to the timetable, clears whatever blocks the cast, and tells the producer early when opening night is at risk. The project or delivery manager is the stage manager: accountable for the show getting delivered and for the truth about its state, not for what the show is.
 
-What is being managed: the PMBOK Guide's eighth edition defines a project as a "temporary initiative in a unique context undertaken to create value" ✅[^wpmbok].
+What is being managed: per Wikipedia (Rank 5; no saved PMI page states it), the PMBOK Guide's eighth edition defines a project as a "temporary initiative in a unique context undertaken to create value" ✅[^wpmbok]. What managing it means, in PMI's own words: "Project management is the application of knowledge, skills, tools, and techniques to project activities to meet project requirements" ✅[^pm].
 
 **Artifact:** a decision map for a UK Government service team, with Schwaber's Scrum split (as Noll et al. cite it) beside it. Each row is sourced in How it works and Edge cases below.
 
@@ -64,6 +64,13 @@ Read it by row: the delivery manager's rows are about how the team works and per
 
 The responses the sources recommend are listed, with their modal verbs, in [practices-and-artifacts.md](practices-and-artifacts.md).
 
+**8. PMI's frame: duties, approaches and ethics.** PMI describes its PMBOK Guide as defining "the global standard for project management" ✅[^pmbok]; the Eighth Edition's principles and performance domains are catalogued in [practices-and-artifacts.md](practices-and-artifacts.md).
+- **Key aspects of the work.** PMI names defining project scope, identifying deliverables, managing risks and effective communication across teams ✅[^pm].
+- **The project manager's duties.** PMI says Project Managers are responsible for various things on the job, "including" these eight: identifying project goals and scope; planning and documenting project tasks; ensuring deliverables are delivered on time; managing all project resources; communicating effectively with stakeholders; eliminating blockers and potential risks; documenting the project's process with project management tools; and ensuring top-quality results and project success ✅[^pmgr]. The word "including" makes the list open, not complete.
+- **Three approaches.** Because every project needs to be tailored to its unique needs, PMI says Project Managers "often rely on one of three primary approaches" ✅[^pm]. Predictive is best when project and product requirements are well-defined and stable at the beginning, and completes each phase before the next begins. Adaptive is ideal when requirements face high uncertainty and volatility and are likely to change; it works iteratively and incrementally. Hybrid combines the two, for projects with varying degrees of certainty and flexibility ✅[^pm].
+- **Who chooses the approach.** "It's up to Project Managers and their teams to decide" which approach will lead to the most effective and successful completion of their project ✅[^pm].
+- **The Code of Ethics.** PMI members have determined that honesty, responsibility, respect and fairness are the four values that drive ethical conduct for the profession ✅[^ethics]. The updated Code of Ethics and Professional Conduct is effective from 17 November 2025, and "All PMI members, volunteers, certification holders, and certification applicants must comply with the Code" ✅[^ethics].
+
 ## Worked example
 HealthCare.gov in 2013, read as one status-reporting chain from warning to launch:
 
@@ -82,7 +89,8 @@ HealthCare.gov in 2013, read as one status-reporting chain from warning to launc
 | The project manager also decides the order of the work | One person holds both sides of the balance between "business" and "technical" interests | In Scrum, prioritizing is supposed to be the Product Owner's responsibility; a Scrum Master may facilitate it but is not supposed to perform it, because Scrum relies on that balance of power to set realistic sprint goals ✅[^noll]. In a GOV.UK team the product manager prioritises the user stories ✅[^svcman] |
 | A Scrum Master acting as manager estimates alone | Moe et al. observed a Scrum Master who also did the estimates without involving the whole team: developers worked alone, team cohesion was poor, and problems emerged at the end of the sprint instead of the beginning ✅[^noll] | Estimation is supposed to be performed by the Scrum Team members ✅[^noll] |
 | A junior team member spots a risk | In a case APM reports, a risk was buried out of fear of raising it; about six months later it had become a significant issue that almost made the project fail, through reputation damage and financial implications ✅[^apmspeak] | The risk had been spotted up to nine months earlier but never reached the project board, because the junior team members who found it did not feel safe to speak up ✅[^apmspeak] |
-| Tension: who owns project risk? | The GOV.UK Service Manual gives the service owner the job of identifying and mitigating risks to the project ✅[^svcman]. DDaT expects delivery managers at every level to actively address risks, issues and dependencies (How it works 5) ✅[^ddat] | Both are Rank 1 and neither page refers to the other, so they do not settle which role owns a given risk. Fix: write down the owner of each risk |
+| Tension: who owns project risk? | The GOV.UK Service Manual gives the service owner the job of identifying and mitigating risks to the project ✅[^svcman]. DDaT expects delivery managers at every level to actively address risks, issues and dependencies (How it works 5) ✅[^ddat]. PMI lists eliminating blockers and potential risks among the Project Manager's duties ✅[^pmgr] | All three are Rank 1 and none of the pages refers to the others, so they do not settle which role owns a given risk. Fix: write down the owner of each risk |
+| A certification holder or applicant who is not a PMI member | Still bound by PMI's Code of Ethics ✅[^ethics] | PMI's ethics page presents the Code under "PMI members' ethics commitments", but the same page says members, volunteers, certification holders and certification applicants must all comply ✅[^ethics]. The page does not state the consequence of a breach |
 | Tension: can PRINCE2's principles be tailored? | Wikipedia (Rank 5) states that the seven principles cannot be tailored and that a project not adhering to them is not managed using PRINCE2 ✅[^wp2]. It adds that tailoring can omit many essential elements, sometimes producing a "PINO" project (PRINCE in Name Only) ✅[^wp2] | PeopleCert (Rank 1) speaks of applying and tailoring the method to a project's specific needs, size, complexity and context, and says nothing either way about tailoring the principles ✅[^p2en]; its French page lists "tailor to the project" as one of the principles ✅[^p2fr]. The two do not conflict, but the "cannot be tailored" rule rests only on Rank 5 here |
 
 ## Trade-offs
@@ -95,13 +103,14 @@ HealthCare.gov in 2013, read as one status-reporting chain from warning to launc
 
 ## Takeaways
 - Name the holder of each decision before work starts: authority over the project, the order of the work, and how the team works. [rule-candidate]
-- Write down the owner of each project risk; GOV.UK and DDaT assign risk work to different roles. [rule-candidate]
+- Write down the owner of each project risk; GOV.UK, DDaT and PMI assign risk work to different roles. [rule-candidate]
+- Choose predictive, adaptive or hybrid from how stable the requirements are, and record that the project manager and the team made the choice, as PMI's page puts it.
 - Agile delivery does not remove project-management work; it spreads it across roles, so check that every activity has an owner.
 - Treat a uniformly green status report as a question to verify, not an answer.
 - Do not hand project-manager duties to the Scrum Master: Noll et al. document the conflict of interest it creates.
 
 ## Verification status
-- Verified: 60 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-09
+- Verified: 72 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-09
 
 ## References
 - [Delivery manager — Government Digital and Data Profession Capability Framework](https://ddat-capability-framework.service.gov.uk/role/delivery-manager) — UK Government, 2026. Rank 1. Backs: Summary; How it works 3 and 5; Edge cases, nine skills and risk ownership. [^ddat]
@@ -109,18 +118,25 @@ HealthCare.gov in 2013, read as one status-reporting chain from warning to launc
 - [PRINCE2 Project Management Foundation (Version 7)](https://www.peoplecert.org/browse-certifications/project-programme-and-portfolio-management/PRINCE2-2/PRINCE2-7-foundation-3579) — PeopleCert, living. Rank 1. Backs: How it works 2; Edge cases, tailoring. [^p2en]
 - [PRINCE2 Project Management Foundation (Version 7), French certification page](https://www.peoplecert.org/france-competences/prince2-project-management-foundation-fr) — PeopleCert, 2024. Rank 1. Backs: How it works 2, principle names; Edge cases, tailoring. [^p2fr]
 - [ISO 21502:2020 — Project, programme and portfolio management — Guidance on project management (store page with the Scope clause)](https://bsmd.moic.gov.bh/store/standards/iso:pub:std:IS:74947/ISO%2021502:2020?lang=en) — ISO, reproduced by Bahrain's national standards body, 2020. Rank 1. Backs: Summary; How it works 1. [^iso]
+- [What Is Project Management](https://www.pmi.org/about/what-is-project-management) — Project Management Institute, living (read 2026-12-09). Rank 1. Backs: Mental model, PMI's definition; How it works 8, key aspects, the three approaches and who chooses. [^pm]
+- [What is a Project Manager?](https://www.pmi.org/about/what-is-a-project-manager) — Project Management Institute, living (read 2026-12-09). Rank 1. Backs: How it works 8, duties; Edge cases, risk ownership. [^pmgr]
+- [PMBOK® Guide](https://www.pmi.org/standards/pmbok) — Project Management Institute, living (read 2026-12-09). Rank 1. Backs: How it works 8, the guide as PMI's standard. [^pmbok]
+- [Ethics Guidelines](https://www.pmi.org/about/ethics/guidelines) — Project Management Institute, living (read 2026-12-09). Rank 1. Backs: How it works 8, the Code's four values, effective date and who must comply; Edge cases, non-members. [^ethics]
 - [A Study of the Scrum Master's Role](https://arxiv.org/html/1712.01177v1) — John Noll, Mohammad Abdur Razzak, Julian M. Bass, Sarah Beecham, arXiv, 2017. Rank 2. Backs: Problem; Edge cases; Trade-offs, command and control and project managers as Product Owners. [^noll]
 - [Plan it — 4th principle of stakeholder engagement](https://www.apm.org.uk/resources/find-a-resource/stakeholder-engagement/key-principles/plan-it/) — Association for Project Management, living. Rank 4. Backs: How it works 6. [^apmstake]
 - [The Pitfalls of Project Status Reporting](https://sloanreview.mit.edu/article/the-pitfalls-of-project-status-reporting) — Mark Keil, H. Jeff Smith, Charalambos L. Iacovou, Ronald L. Thompson, MIT Sloan Management Review, 2014. Rank 4. Backs: Summary; Problem; How it works 7; Worked example steps 1 and 3; Trade-offs, auditing and sponsors. [^sloan]
 - [How to speak up the right way](https://www.apm.org.uk/blog/how-to-speak-up-the-right-way/) — Dave Waller, APM Project magazine, 2026. Rank 4. Backs: How it works 7; Worked example steps 2 and 4; Edge cases, the buried risk. [^apmspeak]
 - [Planning beyond the Gantt chart](https://www.apm.org.uk/blog/planning-beyond-the-gantt-chart/) — Association for Project Management, 2023. Rank 4. Backs: How it works 6; Edge cases, planning versus scheduling. [^apmgantt]
-- [Project Management Body of Knowledge](https://en.wikipedia.org/wiki/Project_Management_Body_of_Knowledge) — Wikipedia, living. Rank 5. Backs: Mental model, the eighth-edition project definition. [^wpmbok]
+- [Project Management Body of Knowledge](https://en.wikipedia.org/wiki/Project_Management_Body_of_Knowledge) — Wikipedia, living. Rank 5. Backs: Mental model, the eighth-edition project definition, which none of the saved PMI pages states. [^wpmbok]
 - [PRINCE2](https://en.wikipedia.org/wiki/PRINCE2) — Wikipedia, living. Rank 5. Backs: Edge cases, tailoring limits and PINO. [^wp2]
-- `knowledge/software-roles/project-manager/project-manager-deep-dive.md` — the verified deep dive this doc was synthesized from (local artifact, not a fact source).
-- `research/software-roles/project-manager-2026-12-08/` — the research run: saved page texts (`cache/`), the fact ledgers and the run report.
+- `knowledge/software-roles/project-manager/project-manager-deep-dive.md` — the verified deep dive this doc was first synthesized from (local artifact, not a fact source).
+- `knowledge/software-roles/project-manager/pmi-project-management-deep-dive.md` — the verified deep dive the PMI material was synthesized from (local artifact, not a fact source).
+- `research/software-roles/project-manager-2026-12-08/` — the first research run: saved page texts (`cache/`), the fact ledgers and the run report.
+- `research/software-roles/pmi-project-management-2026-12-09/` — the PMI research run: the saved pmi.org page texts (`cache/`, read through a browser), the ledgers and the run report.
 
 ## Related
 - [project-manager-deep-dive.md](project-manager-deep-dive.md) — the full investigation, with the framework map and every misconception.
+- [pmi-project-management-deep-dive.md](pmi-project-management-deep-dive.md) — PMI's own pages in full: publications, certifications, risk, ethics and misconceptions.
 - [skills-by-level.md](skills-by-level.md) — the delivery manager's levels, grades and skills.
 - [practices-and-artifacts.md](practices-and-artifacts.md) — planning, stakeholder engagement, status reporting and PRINCE2 7's parts.
 - [Project manager subtopic](index.md) and [Software delivery roles](../index.md).

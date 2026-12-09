@@ -28,12 +28,7 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
 
-### T-212 Software roles KB: add PMI material to the project-manager docs
+### T-214 Software roles KB: decide pmi.org rank rules and save more PMI pages
 - status: open
-- next: pmi.org refuses the fetch tool and web.archive.org returned HTTP 429 to every request on 2026-12-09 (research/software-roles/project-risk-and-pmi-2026-12-09/report.md). Retry at another time or network: research PMBOK principles and performance domains, Talent Triangle, Agile Practice Guide roles, PMI risk-response names; then add PMI rows to knowledge/software-roles/project-manager/role-and-accountabilities.md and practices-and-artifacts.md
-- from: 2026-12-09
-
-### T-213 Software roles KB: decide 7 more proposed source-ranks.json rules
-- status: open
-- next: Proposed by the 2026-12-09 follow-up runs (their report.md files): gov.uk/government/publications/orange-book/ 1, gov.uk/government/publications/functional-standards-common-glossary/ 1, gao.gov/assets/ 4, nao.org.uk/reports/ 4, agilebusiness.org/dsdm-project-framework/ 1, framework.scaledagile.com/ 1, blackswanfarming.com/ 6; also dora.dev (runs rated 1 and 4) and cognitect.com/blog/ (left out: it would downgrade Nygard, cited as ADR originator)
+- next: Proposed by run pmi-project-management-2026-12-09 (report.md): www.pmi.org /standards/, /certifications/, /about/ at Rank 1 (not /learning/library/). Pages to save through the built-in browser for a follow-up: PMP new-exam page and Exam Content Outline (domain weights), rest of the PMP page (training options), Talent Triangle update FAQs, /standards/pmbok/about, Code of Ethics PDF
 - from: 2026-12-09
