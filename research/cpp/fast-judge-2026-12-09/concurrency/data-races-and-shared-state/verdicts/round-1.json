@@ -1,0 +1,357 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "—",
+      "note": "envelope; its claims take role 3, the strictest role of what it summarizes (the draft's definition and the Core Guidelines' model in How it works)"
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": "—",
+      "note": "envelope; no ✅ marks"
+    },
+    {
+      "heading": "## Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    },
+    {
+      "heading": "## Related",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^draft]",
+      "url": "https://eel.is/c++draft/intro.races",
+      "cache": "cache/0c98e36ebe21.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B, class rule: the text of the ISO C++ working draft (a specification), [intro.races], rendered at eel.is"
+    },
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "C++ Core Guidelines (what its rules CP.* say and their stated reasons/examples)",
+      "rank_basis": "tier B, rule 2: the project's own home for claims about the Core Guidelines; every sampled [^cg] claim reports what a CP rule says"
+    },
+    {
+      "ref": "[^absl]",
+      "url": "https://abseil.io/docs/cpp/guides/synchronization",
+      "cache": "cache/e5ebffa1f857.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Abseil (absl::Mutex and Abseil's synchronization guidance)",
+      "rank_basis": "tier B, rule 2: Abseil's own documentation, claims framed as Abseil's advice/rules"
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Google C++ Style Guide (its rules and listed pros/cons)",
+      "rank_basis": "tier B, rule 2: the style guide's own published home, claims framed as Google's rule"
+    },
+    {
+      "ref": "[^tsa]",
+      "url": "https://clang.llvm.org/docs/ThreadSafetyAnalysis.html",
+      "cache": "cache/c1ad6637905b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Clang Thread Safety Analysis",
+      "rank_basis": "tier B, rule 2: Clang's own documentation of its feature"
+    },
+    {
+      "ref": "[^tsan]",
+      "url": "https://clang.llvm.org/docs/ThreadSanitizer.html",
+      "cache": "cache/0a753f2547ec.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "ThreadSanitizer (Clang)",
+      "rank_basis": "tier B, rule 2: Clang's own documentation of ThreadSanitizer"
+    },
+    {
+      "ref": "[^cppref-mm]",
+      "url": "https://en.cppreference.com/w/cpp/language/memory_model",
+      "cache": "cache/76f7559854e7.txt",
+      "tier": "B",
+      "rank": 5,
+      "rank_basis": "tier B, class rule: cppreference is a community-edited wiki reference; ranks 3 (curated reference) and 5 (wiki overview) both fit, so the higher number 5 is taken, matching the doc's own label. Allowed in role 1 (Mental model) and role 6 (Edge cases) where it is cited"
+    },
+    {
+      "ref": "[^cppref-sp]",
+      "url": "https://en.cppreference.com/w/cpp/memory/shared_ptr",
+      "cache": "cache/ff09ee6a2065.txt",
+      "tier": "B",
+      "rank": 5,
+      "rank_basis": "tier B, class rule: as [^cppref-mm]; cited only in Edge cases (role 6)"
+    },
+    {
+      "ref": "(local) research/cpp/sources-2026-12-09/",
+      "url": "",
+      "cache": "",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local artifact listed in References without a footnote; not cited for any claim"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 43,
+    "checked_roles_1_5": 9,
+    "claims_role_6": 31,
+    "checked_role_6": 6,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "the C++ Core Guidelines' rule CP.2 (\"Avoid data races\") gives the reason that otherwise \"nothing is guaranteed to work\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "CP.2: Avoid data races / Reason / Unless you do, nothing is guaranteed to work and subtle errors will persist.",
+      "note": "cache line 15024-15028"
+    },
+    {
+      "id": "S2",
+      "section": "## Problem",
+      "role": 1,
+      "claim": "The Core Guidelines show a function that caches its last result in two static variables: it \"works perfectly in a single-threaded environment\", and in a multi-threaded one the two statics result in data races and thus undefined behaviour",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Although cached_computation works perfectly in a single-threaded environment, in a multi-threaded environment the two static variables result in data races and thus undefined behavior.",
+      "note": "CP.1 Example, bad (cached_x, cached_result statics); line 14976"
+    },
+    {
+      "id": "S3",
+      "section": "## Mental model",
+      "role": 1,
+      "claim": "CP.2 calls the increment \"an example of a data race\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The increment here is an example of a data race. This can go wrong in many ways,",
+      "note": "line 15046, directly after the get_id() example"
+    },
+    {
+      "id": "S4",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "A note in the draft says a call that acquires a mutex performs an acquire operation on the locations comprising the mutex, and a call that releases it performs a release operation on the same locations",
+      "source": "[^draft]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[Note 3: For example, a call that acquires a mutex will perform an acquire operation on the locations comprising the mutex. Correspondingly, a call that releases the same mutex will perform a release operation on those same locations.",
+      "note": "Correctly attributed to a note; lines 84-89"
+    },
+    {
+      "id": "S5",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "all operations on a given mutex occur in a single total order, and each acquisition \"reads the value written\" by the last release",
+      "source": "[^draft]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All operations on a given mutex occur in a single total order. Each mutex acquisition “reads the value written” by the last mutex release.",
+      "note": "lines 155-158, within a note; stated plainly there too"
+    },
+    {
+      "id": "S6",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "The rule applies most urgently to library code and least urgently to stand-alone applications",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that this rule applies most urgently to library code and least urgently to stand-alone applications.",
+      "note": "CP.1 Reason, line 14958"
+    },
+    {
+      "id": "S7",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "\"Unless you do, nothing is guaranteed to work and subtle errors will persist\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unless you do, nothing is guaranteed to work and subtle errors will persist.",
+      "note": "CP.2 Reason, exact quote"
+    },
+    {
+      "id": "S8",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Clients of absl::Mutex must obey three rules: each acquire is later followed by a release; a thread may not release a mutex it does not hold; a thread may not acquire an exclusive lock on a mutex it already holds",
+      "source": "[^absl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Clients of Mutex must obey these rules: Each time a thread acquires a Mutex it must later release it. A thread may not attempt to release a Mutex unless it holds it.",
+      "note": "Third rule at lines 332-333: 'may not attempt to acquire an exclusive lock on a Mutex it already holds'. Modal 'must' matches the page"
+    },
+    {
+      "id": "S9",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "CP.8's advice on choosing: use atomic types where another language would use volatile, and use a mutex for more complicated examples",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Alternative / Use atomic types where you might have used volatile in some other language. Use a mutex for more complicated examples.",
+      "note": "CP.8 Alternative, lines 15232-15235"
+    },
+    {
+      "id": "S10",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The draft makes every data race undefined behaviour, and notes that most single-threaded program transformations stay possible exactly because a program that would notice them has undefined behaviour",
+      "source": "[^draft]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Any such data race results in undefined behavior ... In fact, most single-threaded program transformations remain possible, since any program that behaves differently as a result has undefined behavior.",
+      "note": "lines 368 and 387-389 (Note 18). Read all 'undefined' hits; the signal-handler case is excluded from the definition of a data race, so 'every data race' holds"
+    },
+    {
+      "id": "S11",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "CP.2: \"all bets are off\", and the stray jump can be a security risk",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Really, “all bets are off” if you get a data race. Actually, it can be worse still: ... you might be able to determine where the stray jump will go ... this can be a security risk.",
+      "note": "lines 15097-15099; 'can be' kept"
+    },
+    {
+      "id": "S12",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Abseil's example: two counters that are each thread-safe, where one thread assumes the first was updated because it saw the second; unless the operations are also synchronization operations, that check may fail",
+      "source": "[^absl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, unless Add() and value() are also synchronization operations, none of the operations in thread1 need necessarily happen before any of the operations in thread2, and that CHECK() may fail.",
+      "note": "foo::counter first, second example, lines 239-258; the page states thread-safety as a hypothesis ('Even if foo::counter were thread-safe'), which the claim's framing of the example is consistent with"
+    },
+    {
+      "id": "S13",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "Google's listed drawbacks: effectively global variables with all their drawbacks other than lack of thread-safety; memory scales with the number of running threads in the worst case; use-after-free during thread exit when destructors are complex",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "thread_local variables are effectively global variables, and have all the drawbacks of global variables other than lack of thread-safety. The memory consumed ... scales with the number of running threads (in the worst case)",
+      "note": "Use-after-free with complex destructors at lines 1578-1581; destruction at thread exit at line 1612. The claim lists three of the page's cons, not all of them; no item is misstated"
+    },
+    {
+      "id": "S14",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "CP.9: a reported problem is effectively always an actual data race",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Workload matters: When TSAN identifies a problem, it is effectively always an actual data race, but it can only identify races seen in a given execution.",
+      "note": "CP.9 Enforcement, line 15272; the row is about ThreadSanitizer, matching the page's subject"
+    },
+    {
+      "id": "S15",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "Clang's own page gives a typical slowdown of about 5x-15x and memory overhead of about 5x-10x",
+      "source": "[^tsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Typical slowdown introduced by ThreadSanitizer is about 5x-15x. Typical memory overhead introduced by ThreadSanitizer is about 5x-10x.",
+      "note": "lines 352-354; other overhead hits (lines 519-520, 790) are about specific settings and do not narrow the typical figures"
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "ThreadSanitizer overhead: Clang's page gives about 5x-15x slowdown and 5x-10x memory; CP.9 gives 2-20x CPU slowdown and 5-10x memory in most cases",
+      "winner": "[^tsan] rank 1 (originator, Clang's own page for its tool)",
+      "loser": "[^cg] rank 1 for the Core Guidelines only; for ThreadSanitizer figures it is outside its rank_scope",
+      "where_loser_is": "## Trade-offs",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Worked example",
+      "rule": "structure",
+      "evidence": "The worked example is a hand trace marked 'Illustrative, not run' rather than a recorded run with real inputs and outputs; the doc explains why (the behaviour is undefined, so a run proves nothing), so this is one weak section, not a missing one. Concept architecture (role 2) and reference (role 5) content is folded into Mental model and How it works, as the knowledge-doc/v1 concept layout does."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Worked example",
+      "action": "Optional: add one recorded run of the racy get_id() under ThreadSanitizer (compiler, flags, version, and the TSan report excerpt) next to the hand trace, so the role-4 section holds a real input and output; keep the 'not a guaranteed outcome' caveat, citing [^tsan] for what TSan reports."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

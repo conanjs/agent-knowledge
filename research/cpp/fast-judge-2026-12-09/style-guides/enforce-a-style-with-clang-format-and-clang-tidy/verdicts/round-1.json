@@ -1,0 +1,330 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3
+    },
+    {
+      "heading": "## Goal & prerequisites",
+      "role": 1
+    },
+    {
+      "heading": "## Steps",
+      "role": 3
+    },
+    {
+      "heading": "## Verify",
+      "role": 4
+    },
+    {
+      "heading": "## Troubleshooting",
+      "role": 6
+    },
+    {
+      "heading": "## Rollback",
+      "role": 3
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cf]",
+      "url": "https://clang.llvm.org/docs/ClangFormat.html",
+      "cache": "cache/3d525c532e9a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-format (LLVM project)",
+      "rank_basis": "tier B, rule 2: the project's own documentation site (clang.llvm.org/docs); the page itself documents clang-format's location in clang/tools and its --help output"
+    },
+    {
+      "ref": "[^cfso]",
+      "url": "https://clang.llvm.org/docs/ClangFormatStyleOptions.html",
+      "cache": "cache/7867cb52c1a5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-format / LibFormat (LLVM project)",
+      "rank_basis": "tier B, rule 2: the project's own style-options reference on clang.llvm.org"
+    },
+    {
+      "ref": "[^tidy]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/",
+      "cache": "cache/1cfcb129aa5d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy (LLVM Extra Clang Tools)",
+      "rank_basis": "tier B, rule 2: the project's own documentation, including clang-tidy --help text"
+    },
+    {
+      "ref": "[^checks]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+      "cache": "cache/a7146e59534c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy checks (LLVM Extra Clang Tools)",
+      "rank_basis": "tier B, rule 2: the project's own check list"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 52,
+    "checked_roles_1_5": 11,
+    "claims_role_6": 19,
+    "checked_role_6": 4,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Both tools can print the configuration they actually use, which is how you confirm a file was picked up",
+      "source": "[^cf] [^tidy]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "[^cf]: \"--dump-config - Dump configuration options to stdout and exit. Can be used with -style option.\" Searched [^cf] and [^cfso] for dump-config: no statement that it reflects the found .clang-format file.",
+      "note": "The clang-tidy half is supported ([^tidy]: 'The configuration used for this file will be printed'). For clang-format, the cited page says only that --dump-config dumps configuration options (and can be used with -style); it does not say the output is the configuration in effect from a discovered .clang-format, nor that this confirms the file was picked up. Wider scope than the page."
+    },
+    {
+      "id": "S2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "(same sentence, the ✅[^tidy] mark) Both tools can print the configuration they actually use",
+      "source": "[^tidy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The effective configuration can be inspected using --dump-config\"; \"--dump-config ... can be used along with a file name ... The configuration used for this file will be printed.\"",
+      "note": "Judged for the clang-tidy part this mark backs; the clang-format gap is recorded once, under S1."
+    },
+    {
+      "id": "S3",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "both config files are written in YAML (a key: value text format)",
+      "source": "[^cfso] [^tidy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^cfso]: \"The .clang-format file uses YAML format: key1: value1\"; [^tidy]: \"The .clang-tidy file is specified in YAML format.\"",
+      "note": ""
+    },
+    {
+      "id": "S4",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "With -i and file names, the files are edited in place; without -i the result goes to standard output",
+      "source": "[^cf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"If -i is specified together with <file>s, the files are edited in-place. Otherwise, the result is written to the standard output.\"",
+      "note": ""
+    },
+    {
+      "id": "S5",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "--dry-run (alias -n) does not make the formatting changes, and --Werror changes formatting warnings to errors",
+      "source": "[^cf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"--Werror - If set, changes formatting warnings to errors\"; \"--dry-run - If set, do not actually make the formatting changes\"; \"-n - Alias for --dry-run\"",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "clang-tidy reads, for each source file, the .clang-tidy file in the closest parent directory",
+      "source": "[^tidy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"clang-tidy attempts to read configuration for each source file from a .clang-tidy file located in the closest parent directory of the source file.\"",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Checks takes a comma-separated list of globs processed in order: a glob without - adds matching checks, a glob with a - prefix removes them, so a leading -* disables all default checks",
+      "source": "[^tidy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Globs are processed in order of appearance in the list. Globs without '-' prefix add checks ... with the '-' prefix remove checks\"; \"will disable all default checks (-*)\"",
+      "note": "Checks is documented as 'Same as --checks'."
+    },
+    {
+      "id": "S8",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "FormatStyle: file makes clang-tidy format the code around applied fixes with the .clang-format file; the default, none, turns that formatting off",
+      "source": "[^tidy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"--format-style=<string> - Style for formatting code around applied fixes: - 'none' (default) turns off formatting - 'file' ... uses .clang-format file in the closest parent directory\"",
+      "note": "FormatStyle is 'Same as --format-style'."
+    },
+    {
+      "id": "S9",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Each [NOLINT, NOLINTNEXTLINE, NOLINTBEGIN/END] may carry check names or globs in parentheses",
+      "source": "[^tidy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"All comments can be followed by an optional list of check names in parentheses ... The list of check names supports globbing\"",
+      "note": "The page adds that negative globs are ignored; this does not narrow the claim, which says only 'may carry'."
+    },
+    {
+      "id": "S10",
+      "section": "## Verify",
+      "role": 4,
+      "claim": "clang-tidy --list-checks: All enabled checks, then exit",
+      "source": "[^tidy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"--list-checks - List all enabled checks and exit.\"",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "No .clang-format was found in a parent directory, so it fell back to --fallback-style, which defaults to LLVM",
+      "source": "[^cf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"--fallback-style ... used as a fallback in case clang-format is invoked with -style=file, but can not find the .clang-format file to use. Defaults to 'LLVM'.\"",
+      "note": ""
+    },
+    {
+      "id": "S12",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Start it with BasedOnStyle: InheritParentConfig, which uses the parent directory's file and applies the changes on top",
+      "source": "[^cfso]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"InheritParentConfig Not a real style, but allows to use the .clang-format file from the parent directory ... you can overwrite some parts of your main style for your subdirectories.\"",
+      "note": ""
+    },
+    {
+      "id": "S13",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "The intro of the style-options page lists six (no GNU); the BasedOnStyle value list and --help list seven",
+      "source": "[^cfso] [^cf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^cfso]: \"the predefined styles (LLVM, Google, Chromium, Mozilla, WebKit, Microsoft)\"; BasedOnStyle values end with \"GNU\"; [^cf]: \"A preset: LLVM, GNU, Google, Chromium, Microsoft, Mozilla, WebKit.\"",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Before merging significant changes, run on the whole affected files or the whole project with run-clang-tidy.py",
+      "source": "[^tidy]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "\"For comprehensive analysis, especially before merging significant changes, consider running clang-tidy on the entire affected files or the whole project using run-clang-tidy.py.\"",
+      "note": "The page says 'consider running'; the doc gives a plain instruction 'run', dropping the softer wording."
+    },
+    {
+      "id": "S15",
+      "section": "## Rollback",
+      "role": 3,
+      "claim": "Stop formatting one language: a Language: section with DisableFormat: true, as the docs' example does for .proto files",
+      "source": "[^cfso]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Language: Proto # Don't format .proto files. DisableFormat: true\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Number of predefined clang-format styles (six in the style-options intro vs seven in the BasedOnStyle list and --help)",
+      "winner": "[^cfso] BasedOnStyle value list and [^cf] --help, rank 1",
+      "loser": "[^cfso] intro sentence, rank 1",
+      "where_loser_is": "## Troubleshooting",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "S1: 'Both tools can print the configuration they actually use, which is how you confirm a file was picked up' - [^cf] only says --dump-config dumps configuration options to stdout (usable with -style); it does not say the output reflects the discovered .clang-format file."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Troubleshooting",
+      "rule": "grounding",
+      "evidence": "S14: Fix column says 'run' on the whole affected files or project; [^tidy] says 'consider running'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Verify",
+      "rule": "structure",
+      "evidence": "Role 4 section holds expected results taken from help text, not real runs with inputs and outputs (the doc states no command was run)."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Summary",
+      "action": "Reword the last TL;DR sentence so the clang-format half matches [^cf]: e.g. 'clang-tidy prints the configuration used for a given file with --dump-config ✅[^tidy]; clang-format's --dump-config dumps its configuration options to standard output ✅[^cf].' Drop or mark ⚠️ the claim that clang-format's dump shows the file actually picked up, unless a cited page states it."
+    },
+    {
+      "section": "## Troubleshooting",
+      "action": "In the clang-tidy-diff.py row's Fix cell, write 'Consider running clang-tidy on the whole affected files or the whole project with run-clang-tidy.py, especially before merging significant changes ✅[^tidy]'."
+    },
+    {
+      "section": "## Verify",
+      "action": "Optionally add real runs (command, input file, captured output with tool version) for at least --dump-config and --dry-run --Werror, or relabel the table as expected results from the documented help text."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -1,0 +1,134 @@
+{
+ "doc_claims": 59,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   3,
+   1
+  ],
+  "## Goal & prerequisites": [
+   3,
+   1
+  ],
+  "## Steps": [
+   29,
+   7
+  ],
+  "## Verify": [
+   8,
+   2
+  ],
+  "## Troubleshooting": [
+   16,
+   4
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "The C++ Core Guidelines say to specify a concept for every template argument (T.10), to take it from the standard library whenever possible (T.11), and, when one must be defined, to give it meaningful semantics and a complete set of operations (T.20, T.21) ✅[^cg]",
+   "context": "**TL;DR:** A concept is a named set of requirements on a template argument, checked at compile time ✅[^cppref-constraints]. The C++ Core Guidelines say to specify a concept for every template argument (T.10), to take it from the standard library whenever possible (T.11), and, when one must be defined, to give it meaningful semantics and a complete set of operations (T.20, T.21) ✅[^cg]. The Google C++ Style Guide is more restrictive for Google's own code: \"Use concepts sparingly.\" ✅[^google]"
+  },
+  {
+   "id": "S2",
+   "line": 26,
+   "heading": "## Goal & prerequisites",
+   "claim": "Each concept is a predicate evaluated at compile time, and it becomes part of the interface of the template that uses it ✅[^cppref-constraints]",
+   "context": "- Plain-English picture: a concept is a job advert for a type. It lists what an applicant must be able to do, and the compiler turns away a type that cannot, before it starts work inside the template. Each concept is a predicate evaluated at compile time, and it becomes part of the interface of the template that uses it ✅[^cppref-constraints]."
+  },
+  {
+   "id": "S3",
+   "line": 36,
+   "heading": "## Steps",
+   "claim": "- Google's own rule: \"Avoid complicated template programming.\" Its stated reasons: code that uses templates in complicated ways is often unreadable and hard to debug or maintain, and template metaprogramming often leads to extremely poor compile-time error messages ✅[^google]",
+   "context": "- Google's own rule: \"Avoid complicated template programming.\" Its stated reasons: code that uses templates in complicated ways is often unreadable and hard to debug or maintain, and template metaprogramming often leads to extremely poor compile-time error messages ✅[^google]."
+  },
+  {
+   "id": "S4",
+   "line": 40,
+   "heading": "## Steps",
+   "claim": "- T.10's note: plain `typename` (or `auto`) is the least constraining concept, and should be used only rarely, when nothing more than \"it's a type\" can be assumed ✅[^cg]",
+   "context": "- T.10's note: plain `typename` (or `auto`) is the least constraining concept, and should be used only rarely, when nothing more than \"it's a type\" can be assumed ✅[^cg]."
+  },
+  {
+   "id": "S5",
+   "line": 41,
+   "heading": "## Steps",
+   "claim": "- Google's rule points the other way for Google's code: prefer to leave code as an ordinary template unless you can demonstrate that concepts or constraints give a significant improvement for that particular case, such as in the error messages for a deeply nested or non-obvious requirement ✅[^google]",
+   "context": "- Google's rule points the other way for Google's code: prefer to leave code as an ordinary template unless you can demonstrate that concepts or constraints give a significant improvement for that particular case, such as in the error messages for a deeply nested or non-obvious requirement ✅[^google]. The saved pages do not arbitrate between the two; follow the guide your project has adopted."
+  },
+  {
+   "id": "S6",
+   "line": 45,
+   "heading": "## Steps",
+   "claim": "- Google agrees on this point: predefined concepts in the standard library \"should be preferred to type traits, when equivalent ones exist\" (its example: `std::integral` where `std::is_integral_v` would have been used before C++20) ✅[^google]",
+   "context": "- Google agrees on this point: predefined concepts in the standard library \"should be preferred to type traits, when equivalent ones exist\" (its example: `std::integral` where `std::is_integral_v` would have been used before C++20) ✅[^google]."
+  },
+  {
+   "id": "S7",
+   "line": 49,
+   "heading": "## Steps",
+   "claim": "Its note: concepts with multiple operations have a far lower chance of accidentally matching a type than a single-operation concept ✅[^cg]",
+   "context": "- T.20's example of the risk: a one-operation `Addable` concept accepts two strings, so calling `algo` on the strings `\"7\"` and `\"9\"` yields `\"79\"` ✅[^cg]. Its note: concepts with multiple operations have a far lower chance of accidentally matching a type than a single-operation concept ✅[^cg]."
+  },
+  {
+   "id": "S8",
+   "line": 51,
+   "heading": "## Steps",
+   "claim": "C++ does not support axioms, so the guideline writes them as comments ✅[^cg]",
+   "context": "- T.22: specify axioms for concepts. C++ does not support axioms, so the guideline writes them as comments ✅[^cg]."
+  },
+  {
+   "id": "S9",
+   "line": 60,
+   "heading": "## Steps",
+   "claim": "The guideline's replacement is one unconstrained general template plus one constrained with `requires C<T>`; the compiler will choose the unconstrained one only when `C<T>` is unsatisfied ✅[^cg]",
+   "context": "- T.25: avoid complementary constraints (a pair of overloads requiring `C<T>` and `!C<T>`). Reason: clarity and maintainability; functions with complementary requirements expressed using negation are brittle ✅[^cg]. The guideline's replacement is one unconstrained general template plus one constrained with `requires C<T>`; the compiler will choose the unconstrained one only when `C<T>` is unsatisfied ✅[^cg]."
+  },
+  {
+   "id": "S10",
+   "line": 99,
+   "heading": "## Verify",
+   "claim": "Review against T.20's enforcement line: flag single-operation concepts when used outside the definition of other concepts ✅[^cg]",
+   "context": "| No single-operation concept is used directly | Review against T.20's enforcement line: flag single-operation concepts when used outside the definition of other concepts ✅[^cg] | Single-operation concepts appear only as building blocks |"
+  },
+  {
+   "id": "S11",
+   "line": 100,
+   "heading": "## Verify",
+   "claim": "Review against T.25's enforcement line: flag pairs of functions with `C<T>` and `!C<T>` constraints ✅[^cg]",
+   "context": "| No complementary pair exists | Review against T.25's enforcement line: flag pairs of functions with `C<T>` and `!C<T>` constraints ✅[^cg] | No such pair |"
+  },
+  {
+   "id": "S12",
+   "line": 109,
+   "heading": "## Troubleshooting",
+   "claim": "The implementation uses an operation that the concept does not guarantee; T.41 says we then \"might get a late compile-time error\" ✅[^cg]",
+   "context": "| The template is constrained, yet a use still fails late, at instantiation | The implementation uses an operation that the concept does not guarantee; T.41 says we then \"might get a late compile-time error\" ✅[^cg] | If the property is essential, add it to the concept. If it is not (debug output, for example), T.41 accepts the late check as a worthwhile tradeoff (step 5) |"
+  },
+  {
+   "id": "S13",
+   "line": 110,
+   "heading": "## Troubleshooting",
+   "claim": "T.24: use tag classes or traits to differentiate concepts that differ only in semantics ✅[^cg]",
+   "context": "| A call to an overloaded constrained function is ambiguous | The two concepts require the same syntax. T.24: two concepts requiring the same syntax but having different semantics lead to ambiguity unless the programmer differentiates them ✅[^cg] | T.24: use tag classes or traits to differentiate concepts that differ only in semantics ✅[^cg] |"
+  },
+  {
+   "id": "S14",
+   "line": 112,
+   "heading": "## Troubleshooting",
+   "claim": "T.47: an unconstrained template argument is a perfect match for anything, so such a template can be preferred over more specific types that require minor conversions ✅[^cg]",
+   "context": "| An unconstrained function template with a common name wins over a more specific function | T.47: an unconstrained template argument is a perfect match for anything, so such a template can be preferred over more specific types that require minor conversions ✅[^cg] | T.47: avoid highly visible unconstrained templates with common names ✅[^cg] |"
+  },
+  {
+   "id": "S15",
+   "line": 114,
+   "heading": "## Troubleshooting",
+   "claim": "A single-operation concept matched by accident, as `Addable` matches strings in T.20 ✅[^cg]",
+   "context": "| A type that should not be accepted is accepted | A single-operation concept matched by accident, as `Addable` matches strings in T.20 ✅[^cg] | Define the concept with its full set of operations (T.20, T.21, step 4) |"
+  }
+ ]
+}

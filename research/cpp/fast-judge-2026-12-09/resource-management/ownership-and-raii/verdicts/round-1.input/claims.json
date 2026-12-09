@@ -1,0 +1,142 @@
+{
+ "doc_claims": 95,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   2,
+   1
+  ],
+  "## Problem": [
+   3,
+   1
+  ],
+  "## Mental model": [
+   2,
+   1
+  ],
+  "## How it works": [
+   45,
+   7
+  ],
+  "## Worked example": [
+   8,
+   1
+  ],
+  "## Edge cases": [
+   24,
+   3
+  ],
+  "## Trade-offs": [
+   11,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "A raw pointer or reference then means \"not the owner\" (R.3, R.4), `unique_ptr` and `shared_ptr` mean \"owner\" (R.20), and `std::move` only marks an object as movable: the move constructor or move assignment does the transfer ✅[^tip77]",
+   "context": "**TL;DR:** The guides give every resource one answer to \"who releases this?\": its owner, the entity responsible for releasing it ✅[^cg]. RAII (resource acquisition is initialization) makes an object the owner, so the release runs in its destructor on every path. A raw pointer or reference then means \"not the owner\" (R.3, R.4), `unique_ptr` and `shared_ptr` mean \"owner\" (R.20), and `std::move` only marks an object as movable: the move constructor or move assignment does the transfer ✅[^tip77]."
+  },
+  {
+   "id": "S2",
+   "line": 27,
+   "heading": "## Problem",
+   "claim": "- **Doubt has two outcomes, both bugs.** I.11's reason: if there is any doubt whether the caller or the callee owns an object, leaks or premature destruction will occur ✅[^cg]",
+   "context": "- **Doubt has two outcomes, both bugs.** I.11's reason: if there is any doubt whether the caller or the callee owns an object, leaks or premature destruction will occur ✅[^cg]."
+  },
+  {
+   "id": "S3",
+   "line": 41,
+   "heading": "## Mental model",
+   "claim": "cppreference states the same idea as a definition: RAII binds the life cycle of a resource that must be acquired before use to the lifetime of an object ✅[^cppref-raii]",
+   "context": "R.1 says of its own version of this function that all resource cleanup is automatic, performed once on all paths whether or not there is an exception, and that the `unique_ptr` parameter advertises that the function takes over ownership ✅[^cg]. cppreference states the same idea as a definition: RAII binds the life cycle of a resource that must be acquired before use to the lifetime of an object ✅[^cppref-raii]."
+  },
+  {
+   "id": "S4",
+   "line": 47,
+   "heading": "## How it works",
+   "claim": "- An owner is an entity that is responsible for releasing a resource ✅[^cg]",
+   "context": "- An owner is an entity that is responsible for releasing a resource ✅[^cg]. The stated aim is to leak no resource and to hold no resource longer than needed ✅[^cg]."
+  },
+  {
+   "id": "S5",
+   "line": 58,
+   "heading": "## How it works",
+   "claim": "Passing a smart pointer transfers or shares ownership and \"should only be used when ownership semantics are intended\"; a function that does not manipulate lifetime should take raw pointers or references ✅[^cg]",
+   "context": "- **F.7:** for general use, take `T*` or `T&` arguments rather than smart pointers. Passing a smart pointer transfers or shares ownership and \"should only be used when ownership semantics are intended\"; a function that does not manipulate lifetime should take raw pointers or references ✅[^cg]. Two more stated reasons: a smart-pointer parameter restricts the function to callers that use smart pointers, and passing a shared smart pointer implies a run-time cost ✅[^cg]."
+  },
+  {
+   "id": "S6",
+   "line": 58,
+   "heading": "## How it works",
+   "claim": "Two more stated reasons: a smart-pointer parameter restricts the function to callers that use smart pointers, and passing a shared smart pointer implies a run-time cost ✅[^cg]",
+   "context": "- **F.7:** for general use, take `T*` or `T&` arguments rather than smart pointers. Passing a smart pointer transfers or shares ownership and \"should only be used when ownership semantics are intended\"; a function that does not manipulate lifetime should take raw pointers or references ✅[^cg]. Two more stated reasons: a smart-pointer parameter restricts the function to callers that use smart pointers, and passing a shared smart pointer implies a run-time cost ✅[^cg]."
+  },
+  {
+   "id": "S7",
+   "line": 74,
+   "heading": "## How it works",
+   "claim": "Tip 77 adds that the move constructor or move assignment using that reference does the work, and that a bare `std::move(foo);` statement does nothing ✅[^tip77]",
+   "context": "- **What `std::move` does:** ES.56 calls it \"a cast to `&&` in disguise; it doesn't itself move anything, but marks a named object as a candidate that can be moved from\" ✅[^cg]. Tip 77 adds that the move constructor or move assignment using that reference does the work, and that a bare `std::move(foo);` statement does nothing ✅[^tip77]. Tip 55 calls `std::move` a \"name-eraser\": a promise not to read from the name again until a new value is assigned to it ✅[^tip55]."
+  },
+  {
+   "id": "S8",
+   "line": 80,
+   "heading": "## How it works",
+   "claim": "Prefer to transfer ownership with smart pointers.\" ✅[^google]",
+   "context": "Rule: \"Prefer to have single, fixed owners for dynamically allocated objects. Prefer to transfer ownership with smart pointers.\" ✅[^google] The guide lists pros and cons before deciding:"
+  },
+  {
+   "id": "S9",
+   "line": 88,
+   "heading": "## How it works",
+   "claim": "For `const` objects, shared ownership can be a simple and efficient alternative to deep copying ✅[^google]",
+   "context": "| For `const` objects, shared ownership can be a simple and efficient alternative to deep copying ✅[^google] | Shared ownership can be a tempting alternative to careful ownership design, needs run-time bookkeeping that can be costly, and with cyclic references objects may never be deleted ✅[^google] |"
+  },
+  {
+   "id": "S10",
+   "line": 91,
+   "heading": "## How it works",
+   "claim": "If dynamic allocation is necessary, prefer to keep ownership with the code that allocated it ✅[^google]",
+   "context": "1. If dynamic allocation is necessary, prefer to keep ownership with the code that allocated it ✅[^google]."
+  },
+  {
+   "id": "S11",
+   "line": 121,
+   "heading": "## Worked example",
+   "claim": "✅[^google]",
+   "context": "| 2 | `w` is erased as a name; `p` inside `sink` is the single name | ES.56 comments this call \"ok, give to sink()\". The `Widget` is deleted when the owning `unique_ptr` goes out of scope, here `p` at the end of `sink` | ✅[^cg] ✅[^tip55] ✅[^google] |"
+  },
+  {
+   "id": "S12",
+   "line": 133,
+   "heading": "## Edge cases",
+   "claim": "On a `const` object the move is silently transformed into a copy, so ES.56 says never to write it there ✅[^cg]",
+   "context": "| Misconception: \"`std::move` moves\" | It is exactly equivalent to a `static_cast` to an rvalue reference type; an overload that receives the result has the option, but is not required, to move resources ✅[^cppref-move] | On a `const` object the move is silently transformed into a copy, so ES.56 says never to write it there ✅[^cg] |"
+  },
+  {
+   "id": "S13",
+   "line": 135,
+   "heading": "## Edge cases",
+   "claim": "The language already knows the local is a move candidate, and on some compilers the explicit move interferes with RVO ✅[^cg]",
+   "context": "| `return std::move(local);` | ES.56: never write it ✅[^cg] | The language already knows the local is a move candidate, and on some compilers the explicit move interferes with RVO ✅[^cg] |"
+  },
+  {
+   "id": "S14",
+   "line": 140,
+   "heading": "## Edge cases",
+   "claim": "The stated reason is performance and ease of programming, on condition that there is enough memory for the largest input and a good error message if there is not ✅[^cg]",
+   "context": "| A leak that is acceptable | The Core Guidelines name a few cases, such as a program that only turns an input into an output with memory proportional to the input size, where never deleting can be the optimal strategy; the R section then sets these cases aside ✅[^cg] | The stated reason is performance and ease of programming, on condition that there is enough memory for the largest input and a good error message if there is not ✅[^cg] |"
+  },
+  {
+   "id": "S15",
+   "line": 147,
+   "heading": "## Trade-offs",
+   "claim": "Simpler, predictable destruction time, no use count (R.21) ✅[^cg]",
+   "context": "| `unique_ptr` (sole owner) | Simpler, predictable destruction time, no use count (R.21) ✅[^cg] | Ownership transfer uses move semantics, which \"can be complex and may confuse some programmers\" ✅[^google] |"
+  }
+ ]
+}

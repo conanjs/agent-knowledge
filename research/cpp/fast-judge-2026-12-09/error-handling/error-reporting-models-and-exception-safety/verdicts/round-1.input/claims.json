@@ -1,0 +1,146 @@
+{
+ "doc_claims": 73,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   3,
+   1
+  ],
+  "## Problem": [
+   2,
+   1
+  ],
+  "## Mental model": [
+   5,
+   1
+  ],
+  "## How it works": [
+   26,
+   5
+  ],
+  "## Worked example": [
+   4,
+   1
+  ],
+  "## Edge cases": [
+   18,
+   3
+  ],
+  "## Trade-offs": [
+   9,
+   2
+  ],
+  "## Takeaways": [
+   6,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "; Google's guide says \"We do not use C++ exceptions\" because its existing code is not exception-tolerant ✅[^google]",
+   "context": "**TL;DR:** C++ has two ways for a function to report failure: throw an exception, or return an error value that every caller tests. The C++ Core Guidelines make \"use exceptions and RAII\" (resource acquisition is initialization) the primary guideline ✅[^cg]; Google's guide says \"We do not use C++ exceptions\" because its existing code is not exception-tolerant ✅[^google]; LLVM uses neither exceptions nor RTTI (run-time type information), to reduce code and executable size ✅[^llvm]. The guides split on their code bases and costs, not on whether exceptions work."
+  },
+  {
+   "id": "S2",
+   "line": 21,
+   "heading": "## Problem",
+   "claim": ", and Google's guide says that introducing exceptions into existing code has implications for all dependent code ✅[^google]",
+   "context": "A reader who meets \"throw an exception\" in one guide and \"we do not use exceptions\" in another cannot tell which to follow without each guide's reason. The choice is also hard to change later: the Core Guidelines say a consistent and complete strategy for errors and resource leaks is hard to retrofit into a system ✅[^cg], and Google's guide says that introducing exceptions into existing code has implications for all dependent code ✅[^google]. Three misconceptions make it worse: \"exceptions are always slow\", \"Google bans exceptions because exceptions are bad\", and \"a destructor may throw like any other function\"."
+  },
+  {
+   "id": "S3",
+   "line": 41,
+   "heading": "## Mental model",
+   "claim": "If it throws, the program state is rolled back to the state just before the call (example given: `std::vector::push_back`) ✅[^cppref-exc]",
+   "context": "| Strong | If it throws, the program state is rolled back to the state just before the call (example given: `std::vector::push_back`) ✅[^cppref-exc] |"
+  },
+  {
+   "id": "S4",
+   "line": 64,
+   "heading": "## How it works",
+   "claim": "**Frames in between → their resources, via destructors:** rule E.6 says to use RAII to prevent leaks, because manual release is error-prone; a resource held by a handle such as `make_unique` is released even when the throw happens inside a called function ✅[^cg]",
+   "context": "3. **Frames in between → their resources, via destructors:** rule E.6 says to use RAII to prevent leaks, because manual release is error-prone; a resource held by a handle such as `make_unique` is released even when the throw happens inside a called function ✅[^cg]."
+  },
+  {
+   "id": "S5",
+   "line": 68,
+   "heading": "## How it works",
+   "claim": "The caller has to remember to test it, and the Core Guidelines suggest considering `[[nodiscard]]` to encourage that ✅[^cg]",
+   "context": "The function returns an error indicator next to its result, which in general means returning two values; the indicator can be part of the object (a `valid()` member) or one half of a pair ✅[^cg]. The caller has to remember to test it, and the Core Guidelines suggest considering `[[nodiscard]]` to encourage that ✅[^cg]."
+  },
+  {
+   "id": "S6",
+   "line": 74,
+   "heading": "## How it works",
+   "claim": "- **Why exceptions:** the guidelines' \"fundamental arguments\" are that exceptions clearly separate an erroneous return from an ordinary one, cannot be forgotten or ignored, and can be used systematically ✅[^cg]",
+   "context": "- **Why exceptions:** the guidelines' \"fundamental arguments\" are that exceptions clearly separate an erroneous return from an ordinary one, cannot be forgotten or ignored, and can be used systematically ✅[^cg]."
+  },
+  {
+   "id": "S7",
+   "line": 86,
+   "heading": "## How it works",
+   "claim": "The decision text says that on their face the benefits of exceptions outweigh the costs, especially in new projects, but that most existing C++ code at Google is not prepared to deal with exceptions, so new code that generates them is comparatively difficult to adopt ✅[^google]",
+   "context": "The decision text says that on their face the benefits of exceptions outweigh the costs, especially in new projects, but that most existing C++ code at Google is not prepared to deal with exceptions, so new code that generates them is comparatively difficult to adopt ✅[^google]. The guide extends the advice to Google's open-source projects, because Google wants to use them internally ✅[^google]."
+  },
+  {
+   "id": "S8",
+   "line": 89,
+   "heading": "## How it works",
+   "claim": "The LLVM Coding Standards say LLVM does not use exceptions or RTTI, \"in an effort to reduce code and executable size\" ✅[^llvm]",
+   "context": "The LLVM Coding Standards say LLVM does not use exceptions or RTTI, \"in an effort to reduce code and executable size\" ✅[^llvm]. LLVM instead uses its own opt-in form of RTTI through templates such as `isa<>`, `cast<>` and `dyn_cast<>` ✅[^llvm]."
+  },
+  {
+   "id": "S9",
+   "line": 124,
+   "heading": "## Worked example",
+   "claim": "With `noexcept`: in cppreference's example, `void g() noexcept { f(); throw 42; }` is valid code, and the `throw 42` is \"effectively a call to std::terminate\" ✅[^cppref-noexcept]",
+   "context": "4. With `noexcept`: in cppreference's example, `void g() noexcept { f(); throw 42; }` is valid code, and the `throw 42` is \"effectively a call to std::terminate\" ✅[^cppref-noexcept]."
+  },
+  {
+   "id": "S10",
+   "line": 129,
+   "heading": "## Edge cases",
+   "claim": "The Core Guidelines ask \"Compared to what?\" and tell you to compare programs that handle the same errors equivalently ✅[^cg]",
+   "context": "| Misconception: \"exceptions are always slow\" | The FAQ answers \"Not really\": overhead is a few percent (it says 3%) compared with no error handling, and all the cost is incurred when an exception is thrown ✅[^faq]. The Core Guidelines ask \"Compared to what?\" and tell you to compare programs that handle the same errors equivalently ✅[^cg] | The cost claims are about the throwing path and about poor implementations. Google's and LLVM's stated costs are different ones: data added to each binary ✅[^google] and code and executable size ✅[^llvm] |"
+  },
+  {
+   "id": "S11",
+   "line": 129,
+   "heading": "## Edge cases",
+   "claim": "and code and executable size ✅[^llvm]",
+   "context": "| Misconception: \"exceptions are always slow\" | The FAQ answers \"Not really\": overhead is a few percent (it says 3%) compared with no error handling, and all the cost is incurred when an exception is thrown ✅[^faq]. The Core Guidelines ask \"Compared to what?\" and tell you to compare programs that handle the same errors equivalently ✅[^cg] | The cost claims are about the throwing path and about poor implementations. Google's and LLVM's stated costs are different ones: data added to each binary ✅[^google] and code and executable size ✅[^llvm] |"
+  },
+  {
+   "id": "S12",
+   "line": 129,
+   "heading": "## Edge cases",
+   "claim": "Google's and LLVM's stated costs are different ones: data added to each binary ✅[^google]",
+   "context": "| Misconception: \"exceptions are always slow\" | The FAQ answers \"Not really\": overhead is a few percent (it says 3%) compared with no error handling, and all the cost is incurred when an exception is thrown ✅[^faq]. The Core Guidelines ask \"Compared to what?\" and tell you to compare programs that handle the same errors equivalently ✅[^cg] | The cost claims are about the throwing path and about poor implementations. Google's and LLVM's stated costs are different ones: data added to each binary ✅[^google] and code and executable size ✅[^llvm] |"
+  },
+  {
+   "id": "S13",
+   "line": 144,
+   "heading": "## Trade-offs",
+   "claim": "; a failing constructor needs a factory function or `Init()` method ✅[^google]",
+   "context": "| Error values, no exceptions (Google, LLVM) | New code fits existing exception-free code ✅[^google]; smaller code and executables is LLVM's aim ✅[^llvm] | More code, no implicit propagation, and checks can be forgotten ✅[^cg]; a failing constructor needs a factory function or `Init()` method ✅[^google] |"
+  },
+  {
+   "id": "S14",
+   "line": 145,
+   "heading": "## Trade-offs",
+   "claim": "The program stops: in systems with many processes or computers, crashing leaves error handling to the next level of the system ✅[^cg]",
+   "context": "| Fail fast (E.26) | You get out before too much consequential damage is done ✅[^cg] | The program stops: in systems with many processes or computers, crashing leaves error handling to the next level of the system ✅[^cg] |"
+  },
+  {
+   "id": "S15",
+   "line": 149,
+   "heading": "## Takeaways",
+   "claim": "- When citing a \"no exceptions\" rule, cite its reason with it: existing exception-intolerant code for Google ✅[^google]",
+   "context": "- When citing a \"no exceptions\" rule, cite its reason with it: existing exception-intolerant code for Google ✅[^google], code and executable size for LLVM ✅[^llvm]."
+  }
+ ]
+}

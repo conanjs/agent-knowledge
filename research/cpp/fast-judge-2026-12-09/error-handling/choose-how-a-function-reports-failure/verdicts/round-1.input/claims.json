@@ -1,0 +1,134 @@
+{
+ "doc_claims": 86,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   6,
+   1
+  ],
+  "## Goal & prerequisites": [
+   2,
+   1
+  ],
+  "## Steps": [
+   49,
+   8
+  ],
+  "## Verify": [
+   7,
+   1
+  ],
+  "## Troubleshooting": [
+   22,
+   4
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "✅[^llvm-pm]",
+   "context": "**TL;DR:** First find out whether the project uses exceptions: the C++ Core Guidelines do, while the Google C++ Style Guide and LLVM do not, each for a stated reason ✅[^cg] ✅[^google] ✅[^llvm-cs]. Then separate a bug (a broken precondition or invariant: assert it) from a failure the caller can handle ✅[^llvm-pm]. With exceptions, throw a purpose-designed type and let RAII (resource acquisition is initialization) clean up; without them, return an error value and make it hard to ignore: `[[nodiscard]]`, or a type such as LLVM's `Error`, which must be checked ✅[^cg] ✅[^llvm-pm]."
+  },
+  {
+   "id": "S2",
+   "line": 25,
+   "heading": "## Goal & prerequisites",
+   "claim": "The Core Guidelines tell you to state both (E.7, E.8), \"to avoid interface errors\" ✅[^cg]",
+   "context": "- The function's contract: what it requires of its arguments (preconditions) and what it promises on return (postconditions). The Core Guidelines tell you to state both (E.7, E.8), \"to avoid interface errors\" ✅[^cg]."
+  },
+  {
+   "id": "S3",
+   "line": 33,
+   "heading": "## Steps",
+   "claim": "- **Google C++ Style Guide: no.** \"We do not use C++ exceptions.\" ✅[^google]",
+   "context": "- **Google C++ Style Guide: no.** \"We do not use C++ exceptions.\" ✅[^google] The stated reason is practical: most existing C++ code at Google is not prepared to deal with exceptions, so adopting code that generates them is comparatively difficult ✅[^google]. The guide also says that, on their face, the benefits of exceptions outweigh the costs, especially in new projects ✅[^google]."
+  },
+  {
+   "id": "S4",
+   "line": 33,
+   "heading": "## Steps",
+   "claim": "The stated reason is practical: most existing C++ code at Google is not prepared to deal with exceptions, so adopting code that generates them is comparatively difficult ✅[^google]",
+   "context": "- **Google C++ Style Guide: no.** \"We do not use C++ exceptions.\" ✅[^google] The stated reason is practical: most existing C++ code at Google is not prepared to deal with exceptions, so adopting code that generates them is comparatively difficult ✅[^google]. The guide also says that, on their face, the benefits of exceptions outweigh the costs, especially in new projects ✅[^google]."
+  },
+  {
+   "id": "S5",
+   "line": 35,
+   "heading": "## Steps",
+   "claim": "Recoverable errors are errors in the program's environment, such as a missing file, a dropped network connection or malformed input, and should be communicated to a level of the program that can handle them ✅[^llvm-pm]",
+   "context": "2. **Classify the failure: a bug, or a failure the caller can handle.** LLVM's Programmer's Manual splits errors into two categories. Programmatic errors are violations of program invariants or API (application programming interface) contracts and are bugs in the program itself ✅[^llvm-pm]. Recoverable errors are errors in the program's environment, such as a missing file, a dropped network connection or malformed input, and should be communicated to a level of the program that can handle them ✅[^llvm-pm]. The Core Guidelines define an error as the function not being able to achieve its advertised purpose, including establishing its postconditions (I.10) ✅[^cg]. Their example of a non-error: failing to connect to a remote server is not by itself an error, so the natural thing is to return a result that the caller should always check (I.10) ✅[^cg]."
+  },
+  {
+   "id": "S6",
+   "line": 48,
+   "heading": "## Steps",
+   "claim": "Do not use a `throw` as simply an alternative way of returning a value from a function (note under E.2) ✅[^cg]",
+   "context": "4. **With exceptions: throw when the function cannot do its job.** E.2: throw an exception to signal that a function can't perform its assigned task; the reason given is \"to make error handling systematic, robust, and non-repetitive\" ✅[^cg]. Do not use a `throw` as simply an alternative way of returning a value from a function (note under E.2) ✅[^cg]."
+  },
+  {
+   "id": "S7",
+   "line": 49,
+   "heading": "## Steps",
+   "claim": "Library types derived from `std::exception` can be used as generic exceptions if no useful information can be added at the point of detection ✅[^cg]",
+   "context": "5. **Throw a purpose-designed type.** E.14: use purpose-designed user-defined types as exceptions, not built-in types, because a user-defined type can better transmit information about the error to a handler and is unlikely to clash with other people's exceptions ✅[^cg]. E.14 marks `throw 7;`, `throw \"something bad\";` and `throw std::exception{};` as bad ✅[^cg]. Library types derived from `std::exception` can be used as generic exceptions if no useful information can be added at the point of detection ✅[^cg]. Throw by value and catch exceptions from a hierarchy by reference (E.15) ✅[^cg]."
+  },
+  {
+   "id": "S8",
+   "line": 67,
+   "heading": "## Steps",
+   "claim": "E.28: avoid error handling based on global state such as `errno` ✅[^cg]",
+   "context": "- E.27: use error codes systematically, because systematic use of any error-handling strategy minimizes the chance of forgetting to handle an error ✅[^cg]. E.28: avoid error handling based on global state such as `errno` ✅[^cg]."
+  },
+  {
+   "id": "S9",
+   "line": 74,
+   "heading": "## Steps",
+   "claim": "If a constructor throws, the object's destructor is not run, so anything that needs to be undone must be remembered by a data member inside the object; the FAQ's example is a smart-pointer member whose destructor deletes the memory ✅[^faq]",
+   "context": "- With exceptions: C.42: if a constructor cannot construct a valid object, throw an exception, because \"leaving behind an invalid object is asking for trouble\" ✅[^cg]. The FAQ agrees: you should throw an exception from a constructor whenever you cannot properly initialize the object ✅[^faq]. If a constructor throws, the object's destructor is not run, so anything that needs to be undone must be remembered by a data member inside the object; the FAQ's example is a smart-pointer member whose destructor deletes the memory ✅[^faq]."
+  },
+  {
+   "id": "S10",
+   "line": 75,
+   "heading": "## Steps",
+   "claim": "- Google (no exceptions): avoid initialization that can fail if you can't signal an error; terminating the program may be an appropriate response, otherwise consider a factory function or an `Init()` method ✅[^google]",
+   "context": "- Google (no exceptions): avoid initialization that can fail if you can't signal an error; terminating the program may be an appropriate response, otherwise consider a factory function or an `Init()` method ✅[^google]."
+  },
+  {
+   "id": "S11",
+   "line": 88,
+   "heading": "## Verify",
+   "claim": "Review against E.16's enforcement line: catch such operations that throw, and such operations that are not `noexcept` ✅[^cg]",
+   "context": "| Destructors, deallocation and swaps cannot fail | Review against E.16's enforcement line: catch such operations that throw, and such operations that are not `noexcept` ✅[^cg] | Each is `noexcept` and contains no escaping throw |"
+  },
+  {
+   "id": "S12",
+   "line": 96,
+   "heading": "## Troubleshooting",
+   "claim": "The FAQ: catching by value makes a copy, and the copy can have different behaviour from what was thrown ✅[^faq]",
+   "context": "| The handler sees only the base-class part of an exception | It catches by value: E.15 says throwing by value and catching by reference \"prevents copying, especially slicing base subobjects\" ✅[^cg]. The FAQ: catching by value makes a copy, and the copy can have different behaviour from what was thrown ✅[^faq] | Catch by reference, and E.15 calls a `const` reference typically better still ✅[^cg]. To rethrow, write `throw;`, not `throw e;` ✅[^cg] |"
+  },
+  {
+   "id": "S13",
+   "line": 96,
+   "heading": "## Troubleshooting",
+   "claim": "It catches by value: E.15 says throwing by value and catching by reference \"prevents copying, especially slicing base subobjects\" ✅[^cg]",
+   "context": "| The handler sees only the base-class part of an exception | It catches by value: E.15 says throwing by value and catching by reference \"prevents copying, especially slicing base subobjects\" ✅[^cg]. The FAQ: catching by value makes a copy, and the copy can have different behaviour from what was thrown ✅[^faq] | Catch by reference, and E.15 calls a `const` reference typically better still ✅[^cg]. To rethrow, write `throw;`, not `throw e;` ✅[^cg] |"
+  },
+  {
+   "id": "S14",
+   "line": 97,
+   "heading": "## Troubleshooting",
+   "claim": "A destructor threw during the stack unwinding of another exception; the language guarantees a call to `terminate()` at that point ✅[^faq]",
+   "context": "| The process dies while an exception is being handled | A destructor threw during the stack unwinding of another exception; the language guarantees a call to `terminate()` at that point ✅[^faq] | Never let an exception leave a destructor ✅[^faq]. C.36: if a destructor uses operations that could fail, it can catch the exceptions itself; if a resource cannot be released, consider that a fundamental design error and terminate ✅[^cg] |"
+  },
+  {
+   "id": "S15",
+   "line": 99,
+   "heading": "## Troubleshooting",
+   "claim": "F.6's `collect()` example shows the same: marked `noexcept`, it crashes the program when it runs out of memory ✅[^cg]",
+   "context": "| The program terminates instead of reaching a `catch` | An exception escaped a `noexcept` function: \"If an exception escapes from a function marked noexcept, the program crashes via std::terminate.\" ✅[^google] F.6's `collect()` example shows the same: marked `noexcept`, it crashes the program when it runs out of memory ✅[^cg] | E.12 reserves `noexcept` for functions where exiting because of a throw is impossible or unacceptable ✅[^cg]. If the crash is not acceptable, handle the failure inside the function or do not mark it `noexcept` |"
+  }
+ ]
+}

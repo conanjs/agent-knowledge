@@ -1,0 +1,1285 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (its one ✅ claim restates R.1: judged as role 1)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the C++ Core Guidelines' own rules, wording and notes",
+      "rank_basis": "rule 2: the guide's own home (page shows editors Bjarne Stroustrup and Herb Sutter); every citing claim reports what the guide says"
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the Google C++ Style Guide's own rules",
+      "rank_basis": "rule 2: the style guide's own home; every citing claim reports the guide's rules"
+    },
+    {
+      "ref": "[^std-weak]",
+      "url": "https://eel.is/c++draft/util.smartptr.weak",
+      "cache": "cache/7f519effdd3f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "rule 4 class: specification text (rendering of the C++ working draft)"
+    },
+    {
+      "ref": "[^std-move]",
+      "url": "https://eel.is/c++draft/forward",
+      "cache": "cache/2670a747f20c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "rule 4 class: specification text (rendering of the C++ working draft)"
+    },
+    {
+      "ref": "[^n4659-copy]",
+      "url": "https://timsong-cpp.github.io/cppwp/n4659/class.copy",
+      "cache": "cache/8f78ae029cc2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "rule 4 class: specification text (rendering of C++17 draft N4659)"
+    },
+    {
+      "ref": "[^ct-list]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+      "cache": "cache/a7146e59534c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "rule 2: LLVM project's own documentation, claims about clang-tidy"
+    },
+    {
+      "ref": "[^ct-owning]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/owning-memory.html",
+      "cache": "cache/87550d3e7637.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "rule 2: LLVM project's own documentation"
+    },
+    {
+      "ref": "[^ct-smf]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/special-member-functions.html",
+      "cache": "cache/804b180796be.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "rule 2: LLVM project's own documentation"
+    },
+    {
+      "ref": "[^ct-make-unique]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/make-unique.html",
+      "cache": "cache/c4e0aa027f0a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "rule 2: LLVM project's own documentation"
+    },
+    {
+      "ref": "[^ct-make-shared]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/make-shared.html",
+      "cache": "cache/2a8e41464950.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "rule 2: LLVM project's own documentation"
+    },
+    {
+      "ref": "[^ct-uam]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/use-after-move.html",
+      "cache": "cache/534907d5b2ab.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "rule 2: LLVM project's own documentation"
+    },
+    {
+      "ref": "[^ct-move-const]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/performance/move-const-arg.html",
+      "cache": "cache/b0fe1762e41c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "rule 2: LLVM project's own documentation"
+    },
+    {
+      "ref": "[^cpp-raii]",
+      "url": "https://en.cppreference.com/w/cpp/language/raii",
+      "cache": "cache/b41d38fef74c.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "rule 4 class: curated reference (cppreference, MDN-like)"
+    },
+    {
+      "ref": "[^cpp-rule3]",
+      "url": "https://en.cppreference.com/w/cpp/language/rule_of_three",
+      "cache": "cache/cf7ed7281d9b.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "rule 4 class: curated reference"
+    },
+    {
+      "ref": "[^cpp-elision]",
+      "url": "https://en.cppreference.com/w/cpp/language/copy_elision",
+      "cache": "cache/c919daf75c8b.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "rule 4 class: curated reference"
+    },
+    {
+      "ref": "[^cpp-movector]",
+      "url": "https://en.cppreference.com/w/cpp/language/move_constructor",
+      "cache": "cache/86ecc9e4bbc9.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "rule 4 class: curated reference"
+    },
+    {
+      "ref": "[^cpp-unique]",
+      "url": "https://en.cppreference.com/w/cpp/memory/unique_ptr",
+      "cache": "cache/fd58a0343a6a.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "rule 4 class: curated reference"
+    },
+    {
+      "ref": "[^cpp-shared]",
+      "url": "https://en.cppreference.com/w/cpp/memory/shared_ptr",
+      "cache": "cache/ff09ee6a2065.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "rule 4 class: curated reference"
+    },
+    {
+      "ref": "[^cpp-move]",
+      "url": "https://en.cppreference.com/w/cpp/utility/move",
+      "cache": "cache/a8d43fc7622e.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "rule 4 class: curated reference"
+    },
+    {
+      "ref": "[^totw11]",
+      "url": "https://abseil.io/tips/11",
+      "cache": "cache/d77245faee06.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "rule 4 class: project engineering tips (Abseil/Google); claims are about C++ in general, not about Abseil, so rule 2 does not apply"
+    },
+    {
+      "ref": "[^totw77]",
+      "url": "https://abseil.io/tips/77",
+      "cache": "cache/cd40ab0b833b.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "rule 4 class: project engineering tips (Abseil/Google)"
+    },
+    {
+      "ref": "[^totw117]",
+      "url": "https://abseil.io/tips/117",
+      "cache": "cache/53a628f7bb93.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "rule 4 class: project engineering tips (Abseil/Google); posted 2016, pre-C++17"
+    },
+    {
+      "ref": "[^totw120]",
+      "url": "https://abseil.io/tips/120",
+      "cache": "cache/c0eda34bf5ff.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "rule 4 class: project engineering tips (Abseil/Google)"
+    },
+    {
+      "ref": "[^totw187]",
+      "url": "https://abseil.io/tips/187",
+      "cache": "cache/3d5a574b05a2.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "rule 4 class: project engineering tips (Abseil/Google)"
+    },
+    {
+      "ref": "[^totw188]",
+      "url": "https://abseil.io/tips/188",
+      "cache": "cache/59ce66b1b53b.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "rule 4 class: project engineering tips (Abseil/Google)"
+    },
+    {
+      "ref": "[^oldnewthing]",
+      "url": "https://devblogs.microsoft.com/oldnewthing/20230815-00/?p=108602",
+      "cache": "cache/5b1e9d7de8cc.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "rule 4 class: company engineering blog (Microsoft devblogs); lines 213 on are reader comments, Rank 6, and no claim rests on them"
+    },
+    {
+      "ref": "[^gotw91]",
+      "url": "https://herbsutter.com/2013/06/05/gotw-91-solution-smart-pointer-parameters/",
+      "cache": "cache/63220734db7a.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "rule 4 class: personal blog; no input evidence that the author originated the concept cited; lines 198 on are reader comments (Rank 6), cited passages lie above them"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 3,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 60,
+    "checked_roles_1_5": 60,
+    "claims_role_6": 20,
+    "checked_role_6": 20,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "R.1: encapsulate a resource that needs paired acquire/release calls in an object that acquires it in its constructor and releases it in its destructor (RAII), to avoid leaks and the complexity of manual resource management",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To avoid leaks and the complexity of manual resource management. ... encapsulate that resource in an object that enforces pairing for you – acquire the resource in its constructor, and release it in its destructor.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Core Guidelines define a resource as anything acquired and later released (memory, file handles, sockets, locks); released because in short supply; the entity responsible for releasing it is its owner",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A resource is anything that must be acquired and (explicitly or implicitly) released, such as memory, file handles, sockets, and locks.",
+      "note": "Also: 'typically that it can be in short supply' and 'An entity that is responsible for releasing a resource is called an owner.'"
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Google: ownership is a technique for managing dynamically allocated memory and other resources, and the owner is the object or function responsible for deleting an object when it is no longer needed",
+      "source": "[^google]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "The owner of a dynamically allocated object is an object or function that is responsible for ensuring that it is deleted when no longer needed.",
+      "note": "Dropped qualifier: the guide defines the owner of a dynamically allocated object; the doc widens it to 'an object'."
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "cppreference: RAII (also SBRM) binds a resource's life cycle to an object's lifetime; constructor acquires (or throws), destructor releases and never throws",
+      "source": "[^cpp-raii]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the constructor acquires the resource and establishes all class invariants or throws an exception if that cannot be done, the destructor releases the resource and never throws exceptions",
+      "note": "SBRM name and 'binds the life cycle' also on the page (line 399, 401)."
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "R.1 title and reason; constructor/destructor pairing mirrors fopen/fclose, lock/unlock, new/delete",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "C++’s language-enforced constructor/destructor symmetry mirrors the symmetry inherent in resource acquire/release function pairs such as fopen/fclose, lock/unlock, and new/delete.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "References are never owners, owner<T&> discouraged; owner<T*> marks owning pointers that cannot be converted (cost, ABI, inside a handle), still needs explicit delete; owner<T*> has no meaning beyond T*, changes no code or ABI, an indicator",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "owner<T&> does not make sense and is discouraged. ... An owner<T> differs from a resource handle for a T by still requiring an explicit delete.",
+      "note": "R.3 note: 'owner<T*> has no default semantics beyond T*... simply an indicator to programmers and analysis tools.'"
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "unique_ptr: <memory>, since C++11, make_unique since C++14; owns one object or array, disposes when out of scope; move-only",
+      "source": "[^cpp-unique]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The class satisfies the requirements of MoveConstructible and MoveAssignable, but of neither CopyConstructible nor CopyAssignable.",
+      "note": "Header, (since C++11), make_unique (C++14) and the array version all on the page."
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "shared_ptr: <memory>, since C++11; several may own the same object; copy-constructible and copy-assignable",
+      "source": "[^cpp-shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Several shared_ptr objects may own the same object. ... All specializations of shared_ptr meet the requirements of CopyConstructible, CopyAssignable",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "weak_ptr stores a weak reference to an object managed by a shared_ptr, converted with lock; specializations shall be Cpp17CopyConstructible and Cpp17CopyAssignable",
+      "source": "[^std-weak]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Specializations of weak_ptr shall be Cpp17CopyConstructible and Cpp17CopyAssignable, allowing their use in standard containers.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Six default operations; the compiler defines each if used, and the default can be suppressed",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, the compiler defines each of these operations if it is used, but the default can be suppressed.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Rule of three: a class needing a user-defined destructor, copy constructor or copy assignment almost certainly needs all three",
+      "source": "[^cpp-rule3]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a class requires a user-defined destructor, a user-defined copy constructor, or a user-defined copy assignment operator, it almost certainly requires all three.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Rule of five: a user-declared destructor/copy ctor/copy assignment (even =default or =delete) prevents implicit moves, so a class wanting move semantics has to declare all five",
+      "source": "[^cpp-rule3]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "prevents implicit definition of the move constructor and the move assignment operator, any class for which move semantics are desirable, has to declare all five special member functions",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Rule of zero: classes with custom destructors or copy/move operations should deal only with ownership; other classes should have none",
+      "source": "[^cpp-rule3]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Classes that have custom destructors, copy/move constructors or copy/move assignment operators should deal exclusively with ownership",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Google: movable = initialized/assigned from temporaries; copyable = from any object without changing the source; unique_ptr<int> movable not copyable",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A movable type is one that can be initialized and assigned from temporaries. ... std::unique_ptr<int> is an example of a movable but not copyable type",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "std::move(t) returns static_cast<remove_reference_t<T>&&>(t)",
+      "source": "[^std-move]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Returns: static_cast<remove_reference_t<T>&&>(t).",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Copy elision allowed even with side effects; N4659 also requires it in constant-expression contexts and constant initialization",
+      "source": "[^n4659-copy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Copy elision is required where an expression is evaluated in a context requiring a constant expression and in constant initialization.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "RAII releases all resources at end of the controlling object's lifetime in reverse order of acquisition; on constructor throw, fully constructed members and bases released in reverse order of initialization",
+      "source": "[^cpp-raii]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "all resources acquired by every fully-constructed member and base subobject are released in reverse order of initialization.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "unique_ptr disposes via deleter on destruction or operator=/reset(); default deleter uses delete; only non-const unique_ptr transfers; const unique_ptr limits lifetime to its scope",
+      "source": "[^cpp-unique]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Only non-const unique_ptr can transfer the ownership of the managed object to another unique_ptr. If an object's lifetime is managed by a const std::unique_ptr, it is limited to the scope",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Object destroyed when last shared_ptr destroyed or reassigned; make_shared one allocation, constructors separate; control block freed only when weak count also zero",
+      "source": "[^cpp-shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If that counter reaches zero, the control block calls the destructor of the managed object. The control block does not deallocate itself until the std::weak_ptr counter reaches zero as well.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Destroying a weak_ptr has no effect on the object; lock() returns empty if expired, else a sharing shared_ptr, executed atomically",
+      "source": "[^std-weak]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Returns: expired() ? shared_ptr<T>() : shared_ptr<T>(*this), executed atomically.",
+      "note": "Destructor: 'has no effect on the object its stored pointer points to.'"
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "N4659: implicit move ctor only without user-declared copy ctor/copy assign/move assign/destructor, else copy may be used; declared move makes implicit copy ctor deleted, otherwise defaulted, deprecated with user-declared copy assign or dtor",
+      "source": "[^n4659-copy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the class definition declares a move constructor or move assignment operator, the implicitly declared copy constructor is defined as deleted; otherwise, it is defined as defaulted.",
+      "note": "The ✅ closes the two-bullet list under 'In the C++17 draft (N4659):'; both bullets checked (8.1-8.4 and its note)."
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "std::move only produces an rvalue; rvalue-reference overloads are chosen for rvalues and may, but are not required to, move resources",
+      "source": "[^cpp-move]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the argument identifies a resource-owning object, these overloads have the option, but aren't required, to move any resources held by the argument.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Move constructors typically leave the argument valid but otherwise indeterminate; for unique_ptr the moved-from state is fully specified",
+      "source": "[^cpp-movector]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "leave the argument in some valid but otherwise indeterminate state. ... For some types, such as std::unique_ptr, the moved-from state is fully specified.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Standard library moved-from objects are valid but unspecified unless otherwise specified; invariants hold, so functions without preconditions are safe",
+      "source": "[^cpp-move]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unless otherwise specified, all standard library objects that have been moved from are placed in a \"valid but unspecified state\", meaning the object's class invariants hold",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "NRVO conditions; the C++17 draft permits, not requires, this elision",
+      "source": "[^n4659-copy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "when the expression is the name of a non-volatile automatic object (other than a function parameter or a variable introduced by the exception-declaration of a handler",
+      "note": "'This elision ... is permitted in the following circumstances'."
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Since C++17 a prvalue is materialized only when needed, built in its final storage, needs no accessible copy/move ctor; the standard does not call this copy elision",
+      "source": "[^cpp-elision]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the Standard does not formally describe it as “copy elision” (because nothing is being elided)",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "If elision conditions are met but not performed, or the source is a parameter, return/throw attempt the move ctor (until C++23; since C++23 operand is an rvalue)",
+      "source": "[^cpp-elision]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the compiler will attempt to use the move constructor even if the source operand is designated by an lvalue(until C++23) the source operand will be treated as an rvalue(since C++23)",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Named_map needs no special members because map and string have them all; C.20 calls this the rule of zero",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Since std::map and string have all the special functions, no further work is needed.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "C.21 bad example M2: implicit copy/move assignments unlikely correct; x = y gives double deletion",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the likelihood that the implicitly-defined copy and move assignment operators will be correct is low (here, we would get double deletion).",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Tip #188: a function that does not affect ownership takes a reference; smart-pointer parameters are for taking or sharing ownership (Adopt)",
+      "source": "[^totw188]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If ownership is not being transferred or modified, avoid having smart pointers as function parameters.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "R.37: number one cause of lost reference counts and dangling pointers; fix is a local copy of the shared_ptr",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Violating this rule is the number one cause of losing reference counts and finding yourself with a dangling pointer.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Tip #117: with a temporary argument version 2 never copies and moves once; with a named argument both copy; footnote: strictly the compiler is not required to perform this elision",
+      "source": "[^totw117]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Strictly speaking the compiler is not required to perform copy elision, but it is such a powerful and vitally important optimization that it is extremely unlikely",
+      "note": "The tip says this, so grounding passes; but the 2016 tip is pre-C++17, and for this prvalue argument [^cpp-elision] (Rank 3) says that since C++17 the prvalue is built directly in its destination. That is an unarbitrated conflict, recorded under KB-17."
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "back() has precondition !empty(), which a moved-from string may not meet",
+      "source": "[^cpp-move]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "str.back(); // undefined behavior if size() == 0: back() has a precondition !empty()",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "R.3, R.4 titles and reason",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There is nothing (in the C++ standard or in most code) to say otherwise and most raw references are non-owning. We want owners identified so that we can reliably and efficiently delete",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "R.5: scoped object is a local, global or member; no allocation beyond its containing scope",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A scoped object is a local object, a global object, or a member. This implies that there is no separate allocation and deallocation cost in excess of that already used",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "R.10, R.11 reasons; enforcement warns on explicit new/delete, suggests make_unique",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "(Simple) Warn on any explicit use of new and delete. Suggest using make_unique instead.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "R.20, R.21 titles and reasons",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A unique_ptr is conceptually simpler and more predictable (you know when destruction happens) and faster (you don’t implicitly maintain a use count).",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "R.22, R.23 reasons including pre-C++17 exception safety",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It also gives an opportunity to eliminate a separate allocation for the reference counts ... It also ensures exception safety in complex expressions (in pre-C++17 code).",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "R.24: cyclic use count never reaches zero; enforcement 'probably impossible'",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the use count for a cyclic structure never goes to zero ... ??? probably impossible.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "F.7 title and reason (R.30 points here)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Passing a smart pointer transfers or shares ownership and should only be used when ownership semantics are intended.",
+      "note": "R.30: 'See F.7.'"
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "R.32 to R.35 parameter forms and their meaning; each makes the ownership effect explicit",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "R.35: Take a shared_ptr<widget>& parameter to express that a function might reseat the shared pointer ... This makes the function’s reseating explicit.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "R.36 is unfinished: title ends in ??? and reason has a ??? placeholder",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "R.36: Take a const shared_ptr<widget>& parameter to express that it might retain a reference count to the object ??? ... This makes the function’s ??? explicit.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "I.11 title and reason",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If there is any doubt whether the caller or the callee owns an object, leaks or premature destruction will occur.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "F.26, F.27 titles and reasons",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Using std::shared_ptr is the standard way to represent shared ownership. That is, the last owner deletes the object.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "C.20: simplest, cleanest semantics; rule of zero; not enforceable",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It’s the simplest and gives the cleanest semantics. ... This is known as “the rule of zero”. ... (Not enforceable)",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "C.21: semantics closely related; declaring one changes which others are implicitly declared; rule of five; enforcement: a class declares all or none of them, =delete included",
+      "source": "[^cg]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "(Simple) A class should have a declaration (even a =delete one) for either all or none of the copy/move/destructor functions.",
+      "note": "The guide's enforcement note says SHOULD; the doc writes it as a plain statement ('a class declares'). Also, a declared move makes the implicit copy operations deleted, not undeclared."
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "C.64: after y = std::move(x) y holds x's value and x is valid; standard requires only destructibility; always leave a specified valid state, ideally the default",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The standard requires only that the moved-from object can be destroyed. ... Always leave the moved-from object in some (necessarily specified) valid state.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ES.56: a move typically leaves an empty object; avoid moving from lvalues used later; explicit moves for sink functions, move operations and swap",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Explicit move is needed to explicitly move an object to another scope, notably to pass it to a “sink” function and in the implementations of the move operations themselves",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: prefer single fixed owners and smart-pointer transfer; keep ownership with the allocating code; pass copy or pointer/reference; prefer unique_ptr",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If dynamic allocation is necessary, prefer to keep ownership with the code that allocated it.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: no shared ownership without a very good reason; avoid-copies reason only if significant and immutable; prefer shared_ptr; never auto_ptr",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you should only do this if the performance benefits are significant, and the underlying object is immutable (i.e., std::shared_ptr<const Foo>).",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: API must make copyability clear; which operations each kind declares; declaring all four permitted not required; assignment needs matching constructor",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Explicitly declaring or deleting all four copy/move operations is permitted, but not required. If you provide a copy or move assignment operator, you must also provide the corresponding constructor.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: move operations for copyable types are a performance optimization and potential bug source; avoid unless significantly more efficient",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Move operations for copyable types are strictly a performance optimization and are a potential source of bugs and complexity, so avoid defining them unless they are significantly more efficient",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Appendix D lists clang-tidy cppcoreguidelines-* and Microsoft's C++ Core Check as enforcing the guidelines",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Clang-tidy has a set of rules that specifically enforce the C++ Core Guidelines. ... The Microsoft compiler’s C++ code analysis contains a set of rules specifically aimed at enforcement",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "clang-tidy pages were saved from the in-progress 24.0.0git documentation",
+      "source": "[^ct-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Extra Clang Tools 24.0.0git (In-Progress) Release Notes",
+      "note": "Same header on all six check pages. 'Options may differ' is a hedge, not a factual claim."
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "owning-memory: type-based owner<T*> semantics for I.11, C.33, R.3, GSL.Views; not flow-sensitive",
+      "source": "[^ct-owning]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This check implements I.11, C.33, R.3 and GSL.Views ... All checks are purely type based and not (yet) flow sensitive.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "special-member-functions: finds classes defining some but not all; =delete counts; implements C.21",
+      "source": "[^ct-smf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Finds classes where some but not all of the special member functions are defined. ... defining a function with = delete is considered to be a definition.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "modernize-make-unique replaces unique_ptr from new and reset(new) with make_unique (C++14)",
+      "source": "[^ct-make-unique]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "replaces it with a call to std::make_unique, introduced in C++14. ... This check also finds calls to std::unique_ptr::reset() with a new expression",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "modernize-make-shared does the same for shared_ptr",
+      "source": "[^ct-make-shared]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Finds the creation of std::shared_ptr objects by explicitly calling the constructor and a new expression, and replaces it with a call to std::make_shared.",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "use-after-move warns unless reinitialized; smart pointers' moved-from state is null and only *, -> and [] count",
+      "source": "[^ct-uam]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the moved-from objects have a well-defined state of being nullptrs, and only operator*, operator-> and operator[] are considered bad accesses",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "move-const-arg warns on const argument, trivially copyable type, or result passed as const reference; suggests removing std::move",
+      "source": "[^ct-move-const]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In all three cases, the check will suggest a fix that removes the std::move().",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Pervasive shared_ptr has measurable aggregate cost from atomic refcount ops; alternative: a single (scoped) owner",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "pervasive use of shared_ptr has a cost (atomic operations on the shared_ptr’s reference count have a measurable aggregate cost).",
+      "note": "F.27 note and Alternative."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Google cons of shared ownership: tempting alternative to design, run-time bookkeeping, cycles may never delete",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Shared ownership requires explicit bookkeeping at run-time, which can be costly. In some cases (e.g., cyclic references), objects with shared ownership may never be deleted.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "GotW #91: non-owning * and & are fine for observing an object whose lifetime exceeds theirs, usually true for parameters",
+      "source": "[^gotw91]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Non-owning raw * pointers and & references are okay to observe an object whose lifetime we know exceeds that of the pointer or reference, which is usually true for function parameters.",
+      "note": "Rank 6, allowed in role 6; passage is in the article (line 97), above the comments line 198."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Passing by smart pointer restricts callers; passing shared_ptr implies run-time cost",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Passing by smart pointer restricts the use of a function to callers that use smart pointers. ... Passing a shared smart pointer (e.g., std::shared_ptr) implies a run-time cost.",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "ES.56: std::move() is a cast to && in disguise; marks a named object as a move candidate",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "std::move() is a cast to && in disguise; it doesn’t itself move anything, but marks a named object as a candidate that can be moved from.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Tip #77: std::move(foo); alone does nothing; only a move ctor/assignment does the work",
+      "source": "[^totw77]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It’s only the use of that reference by a move constructor or move assignment that does the work. ... std::move(foo); // Does nothing.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Write std::move only to move to another scope, never just because it's more efficient",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Never write std::move() just because you’ve heard “it’s more efficient.”",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "⚖️ side A: F.48 says explicit std::move on a returned local is always a pessimization because it prevents RVO",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An explicit std::move is always a pessimization, because it prevents Return Value Optimization (RVO),",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "⚖️ side B: ES.56 says it can be detrimental because on some compilers it interferes with RVO",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "can actually be detrimental because on some compilers it interferes with RVO (the return value optimization)",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "C++17 draft: named-return elision permitted only when the returned expression is the name of a non-volatile automatic object",
+      "source": "[^n4659-copy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "is permitted in the following circumstances ... in a return statement in a function with a class return type, when the expression is the name of a non-volatile automatic object",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "C.21: a minor mistake can lead to errors or warnings; follow the rule of zero",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A minor mistake (such as a misspelling, leaving out a const, using & instead of &&, or leaving out a special function) can lead to errors or warnings.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Omitting move operations is usually not an error but a missed optimization",
+      "source": "[^cpp-rule3]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unlike Rule of Three, failing to provide move constructor and move assignment is usually not an error, but a missed optimization opportunity.",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "F.43: avoid crashes and data corruption from dangling pointers; applies to references; most modern compilers warn on the simple case",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Fortunately, most (all?) modern compilers catch and warn against this simple case. ... This applies to references as well:",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Tip #77: moved-from values valid but unspecified; only assign or let go out of scope; use-after-move catches some, never all; call out in review",
+      "source": "[^totw77]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "static-analysis won’t ever be able to catch all of these - be on the lookout. Call these out in code review",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "use-after-move is flow- but not path-sensitive; only std::move of locals and parameters",
+      "source": "[^ct-uam]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The check currently only considers calls of std::move on local variables or function parameters. It does not check moves of member variables or global variables.",
+      "note": "'the analysis is flow-sensitive but not path-sensitive.'"
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "With make_shared a straggler weak_ptr keeps the whole block; matters only for long-lived weak refs and large or numerous objects",
+      "source": "[^oldnewthing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a straggler weak pointer ... prevents the entire combo memory block from being freed. By comparison, only the control block remains in memory with the two-allocation version.",
+      "note": "Article text, line 181-183, above the comments line 213."
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Tip #187: a unique_ptr never moved likely should not be one: unused transferable ownership, null state, heap cost; use a stack object",
+      "source": "[^totw187]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If it is never std::moved to or from another std::unique_ptr, it likely should not be a std::unique_ptr.",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Tip #11 says all modern compilers perform RVO by default, even in debug builds",
+      "source": "[^totw11]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Fortunately, all modern C++ compilers perform RVO by default, even in debug builds, even for non-inlined functions.",
+      "note": "The doc correctly places this Rank 4 claim below the Rank 1 draft."
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Abseil's later Tip #120: rely on NRVO for performance but not correctness, since compiler options and implementation quality decide",
+      "source": "[^totw120]",
+      "verdict": "contradicted",
+      "severity": "SOFT_WARN",
+      "page_says": "Originally posted as TotW #120 on August 16, 2012",
+      "note": "The rule itself is entailed ('rely on NRVO for performance ... but not correctness'), but 'later' is not: Tip #11's page shows the same date, 'Originally posted as TotW #11 on August 16, 2012'."
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "GotW #91: use const shared_ptr& only when unsure whether the function will copy and share ownership; otherwise widget* or widget&",
+      "source": "[^gotw91]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use a const shared_ptr& as a parameter only if you’re not sure whether or not you’ll take a copy and share ownership; otherwise use widget* instead (or if not nullable, a widget&).",
+      "note": "Rank 6 in role 6, article text (line 178)."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Does return std::move(local) always cost the elision? (F.48 'always a pessimization' vs ES.56 'on some compilers')",
+      "winner": "none: open conflict, [^cg] rank 1 vs [^cg] rank 1",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (marked ⚖️ open conflict, each side quoted with its source)",
+      "ok": true
+    },
+    {
+      "topic": "All modern compilers do RVO (Tip #11) vs NRVO only permitted (N4659)",
+      "winner": "[^n4659-copy] rank 1",
+      "loser": "[^totw11] rank 4",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "const shared_ptr& parameters: Tip #188 vs GotW #91 (R.36 unfinished)",
+      "winner": "[^totw188] rank 4",
+      "loser": "[^gotw91] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "C.21 (all or none) vs Google (declare what the class supports; all four permitted, not required)",
+      "winner": "none: two style guides' own rules, each Rank 1 within its own scope",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions; §5.1 and §5.2 state each rule only as that guide's rule",
+      "ok": true
+    },
+    {
+      "topic": "F.27 vs Google on shared ownership",
+      "winner": "none: the doc shows them compatible (Google narrows when, F.27 says how)",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Is the copy elision for a prvalue argument in Tip #117's example optional? Tip #117 (2016) footnote: 'the compiler is not required to perform copy elision'; cppreference: since C++17 a prvalue is constructed directly in its final destination, no copy/move",
+      "winner": "[^cpp-elision] rank 3 (for C++17 and later)",
+      "loser": "[^totw117] rank 4 (holds only before C++17)",
+      "where_loser_is": "## 4. Worked examples (§4.5), stated with no version and no arbitration, although the doc's applies-to covers C++11 to C++23 and its own §3.6 states the C++17 prvalue rule",
+      "ok": false
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 4. Worked examples",
+      "rule": "KB-17",
+      "evidence": "§4.5 reports Tip #117's footnote ('strictly speaking, the compiler is not required to perform this copy elision') for Widget widget(absl::StrCat(bar, baz)), a prvalue argument. [^cpp-elision] (Rank 3, line 492): 'Since C++17, a prvalue is not materialized until needed, and then it is constructed directly into the storage of its final destination.' The Rank 4 pre-C++17 statement stands in role 4 without a version qualifier or arbitration."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 1. Mental model",
+      "rule": "grounding",
+      "evidence": "C3: the Google guide defines 'The owner of a dynamically allocated object'; the doc drops 'dynamically allocated' ('responsible for deleting an object')."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C46: the C.21 enforcement note says 'A class should have a declaration (even a =delete one) for either all or none'; the doc writes 'enforcement: a class declares all or none of them', dropping SHOULD."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C79: 'Abseil's later Tip #120'. The saved pages show Tips #11 and #120 both 'Originally posted ... on August 16, 2012'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "No example was compiled or run. §4 holds code quoted from sources with outcomes described by those sources, not real runs with observed output. Role 3 also states two mechanism sentences with no mark or citation (§3.3 step 3, the cycle; the 'consequence for class authors' line after §3.4)."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 4. Worked examples",
+      "action": "In §4.5, qualify the footnote by version. Write that Tip #117 (2016, before C++17) says the compiler is not required to elide, and that since C++17 the prvalue from absl::StrCat is constructed directly in the parameter with no copy or move ([^cpp-elision], 'Since C++17, a prvalue is not materialized until needed...'). Alternatively, move the footnote to §6 'Where the sources disagree' as a Rank 4 pre-C++17 claim overruled by [^cpp-elision] (Rank 3) for C++17 and later."
+    },
+    {
+      "section": "## 1. Mental model",
+      "action": "Change 'the owner is the object or function responsible for deleting an object when it is no longer needed' to 'the owner of a dynamically allocated object is the object or function responsible for ensuring that it is deleted when no longer needed' ([^google], Ownership and Smart Pointers, Definition)."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In the C.21 row, change 'enforcement: a class declares all or none of them, `=delete` included' to 'enforcement: a class should have a declaration (even `=delete`) for all or none of them' ([^cg], C.21 Enforcement). Optionally write 'declaring a move operation makes the implicit copy operations deleted' rather than 'changes which others are implicitly declared'."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "Drop 'later' from 'Abseil's later Tip #120': both saved pages give 'Originally posted ... on August 16, 2012' ([^totw11], [^totw120])."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "Give §3.3 step 3 (shared_ptr cycles never destroyed) a citation and mark, for example ✅[^cg] (R.24: 'the use count for a cyclic structure never goes to zero'), or mark it ⚠️."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

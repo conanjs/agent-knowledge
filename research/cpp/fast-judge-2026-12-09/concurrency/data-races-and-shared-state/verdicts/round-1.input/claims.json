@@ -1,0 +1,142 @@
+{
+ "doc_claims": 74,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   3,
+   1
+  ],
+  "## Problem": [
+   4,
+   1
+  ],
+  "## Mental model": [
+   3,
+   1
+  ],
+  "## How it works": [
+   28,
+   5
+  ],
+  "## Worked example": [
+   5,
+   1
+  ],
+  "## Edge cases": [
+   15,
+   3
+  ],
+  "## Trade-offs": [
+   16,
+   3
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": ", and the C++ Core Guidelines' rule CP.2 (\"Avoid data races\") gives the reason that otherwise \"nothing is guaranteed to work\" ✅[^cg]",
+   "context": "**TL;DR:** In C++ a data race is not a \"stale read\": the working draft says any data race results in undefined behaviour (UB) ✅[^draft], and the C++ Core Guidelines' rule CP.2 (\"Avoid data races\") gives the reason that otherwise \"nothing is guaranteed to work\" ✅[^cg]. The Core Guidelines' model is to assume multi-threaded use (CP.1), share as little writable data as possible (CP.3), and guard what is shared with a mutex held through a resource acquisition is initialization (RAII) lock (CP.20) ✅[^cg]."
+  },
+  {
+   "id": "S2",
+   "line": 21,
+   "heading": "## Problem",
+   "claim": "The Core Guidelines show a function that caches its last result in two `static` variables: it \"works perfectly in a single-threaded environment\", and in a multi-threaded one the two statics result in data races and thus undefined behaviour ✅[^cg]",
+   "context": "Code that is correct with one thread can break when a second thread arrives. The Core Guidelines show a function that caches its last result in two `static` variables: it \"works perfectly in a single-threaded environment\", and in a multi-threaded one the two statics result in data races and thus undefined behaviour ✅[^cg]."
+  },
+  {
+   "id": "S3",
+   "line": 44,
+   "heading": "## Mental model",
+   "claim": "CP.2 calls the increment \"an example of a data race\" ✅[^cg]",
+   "context": "The comment is added here. CP.2 calls the increment \"an example of a data race\" ✅[^cg]."
+  },
+  {
+   "id": "S4",
+   "line": 72,
+   "heading": "## How it works",
+   "claim": "A note in the draft says a call that acquires a mutex performs an acquire operation on the locations comprising the mutex, and a call that releases it performs a release operation on the same locations ✅[^draft]",
+   "context": "1. Thread A (lock): acquires the mutex. A note in the draft says a call that acquires a mutex performs an acquire operation on the locations comprising the mutex, and a call that releases it performs a release operation on the same locations ✅[^draft]."
+  },
+  {
+   "id": "S5",
+   "line": 74,
+   "heading": "## How it works",
+   "claim": "The mutex (ordering): all operations on a given mutex occur in a single total order, and each acquisition \"reads the value written\" by the last release ✅[^draft]",
+   "context": "3. The mutex (ordering): all operations on a given mutex occur in a single total order, and each acquisition \"reads the value written\" by the last release ✅[^draft]."
+  },
+  {
+   "id": "S6",
+   "line": 87,
+   "heading": "## How it works",
+   "claim": "The rule applies most urgently to library code and least urgently to stand-alone applications ✅[^cg]",
+   "context": "| CP.1 | Assume that your code will run as part of a multi-threaded program | It is hard to be certain concurrency is not used now or will not be later; code gets reused. The rule applies most urgently to library code and least urgently to stand-alone applications ✅[^cg] |"
+  },
+  {
+   "id": "S7",
+   "line": 88,
+   "heading": "## How it works",
+   "claim": "\"Unless you do, nothing is guaranteed to work and subtle errors will persist\" ✅[^cg]",
+   "context": "| CP.2 | Avoid data races | \"Unless you do, nothing is guaranteed to work and subtle errors will persist\" ✅[^cg] |"
+  },
+  {
+   "id": "S8",
+   "line": 100,
+   "heading": "## How it works",
+   "claim": "- Clients of `absl::Mutex` must obey three rules: each acquire is later followed by a release; a thread may not release a mutex it does not hold; a thread may not acquire an exclusive lock on a mutex it already holds ✅[^absl]",
+   "context": "- Clients of `absl::Mutex` must obey three rules: each acquire is later followed by a release; a thread may not release a mutex it does not hold; a thread may not acquire an exclusive lock on a mutex it already holds ✅[^absl]."
+  },
+  {
+   "id": "S9",
+   "line": 145,
+   "heading": "## Worked example",
+   "claim": "CP.8's advice on choosing: use atomic types where another language would use `volatile`, and use a mutex for more complicated examples ✅[^cg]",
+   "context": "CP.8's advice on choosing: use atomic types where another language would use `volatile`, and use a mutex for more complicated examples ✅[^cg]. The steps for Fix A on a real class are in [protect-shared-state-with-a-mutex.md](protect-shared-state-with-a-mutex.md)."
+  },
+  {
+   "id": "S10",
+   "line": 152,
+   "heading": "## Edge cases",
+   "claim": "The draft makes every data race undefined behaviour, and notes that most single-threaded program transformations stay possible exactly because a program that would notice them has undefined behaviour ✅[^draft]",
+   "context": "| Misconception: \"a race only gives a stale value\" | Any outcome is permitted, including a wild jump | The draft makes every data race undefined behaviour, and notes that most single-threaded program transformations stay possible exactly because a program that would notice them has undefined behaviour ✅[^draft]. CP.2: \"all bets are off\", and the stray jump can be a security risk ✅[^cg] |"
+  },
+  {
+   "id": "S11",
+   "line": 152,
+   "heading": "## Edge cases",
+   "claim": "CP.2: \"all bets are off\", and the stray jump can be a security risk ✅[^cg]",
+   "context": "| Misconception: \"a race only gives a stale value\" | Any outcome is permitted, including a wild jump | The draft makes every data race undefined behaviour, and notes that most single-threaded program transformations stay possible exactly because a program that would notice them has undefined behaviour ✅[^draft]. CP.2: \"all bets are off\", and the stray jump can be a security risk ✅[^cg] |"
+  },
+  {
+   "id": "S12",
+   "line": 153,
+   "heading": "## Edge cases",
+   "claim": "Abseil's example: two counters that are each thread-safe, where one thread assumes the first was updated because it saw the second; unless the operations are also synchronization operations, that check may fail ✅[^absl]",
+   "context": "| Misconception: \"make each variable atomic and the structure is thread-safe\" | No data race, yet the logic can still be wrong | Abseil's example: two counters that are each thread-safe, where one thread assumes the first was updated because it saw the second; unless the operations are also synchronization operations, that check may fail ✅[^absl]. An invariant such as `a + b == 0` holds only on state observed within a single critical section ✅[^absl] |"
+  },
+  {
+   "id": "S13",
+   "line": 168,
+   "heading": "## Trade-offs",
+   "claim": "Google's listed drawbacks: effectively global variables with all their drawbacks other than lack of thread-safety; memory scales with the number of running threads in the worst case; use-after-free during thread exit when destructors are complex ✅[^google]",
+   "context": "| `thread_local` | Inherently safe from races ✅[^google] | Google's listed drawbacks: effectively global variables with all their drawbacks other than lack of thread-safety; memory scales with the number of running threads in the worst case; use-after-free during thread exit when destructors are complex ✅[^google] |"
+  },
+  {
+   "id": "S14",
+   "line": 172,
+   "heading": "## Trade-offs",
+   "claim": "CP.9: a reported problem is effectively always an actual data race ✅[^cg]",
+   "context": "| Dynamic checking (ThreadSanitizer) | CP.9: a reported problem is effectively always an actual data race ✅[^cg] | It only identifies races seen in a given execution ✅[^cg]. Clang's own page gives a typical slowdown of about 5x-15x and memory overhead of about 5x-10x ✅[^tsan]; CP.9 quotes 5-10x memory in most cases and a 2-20x CPU slowdown ✅[^cg]. The tool's own page is the originator for these figures |"
+  },
+  {
+   "id": "S15",
+   "line": 172,
+   "heading": "## Trade-offs",
+   "claim": "Clang's own page gives a typical slowdown of about 5x-15x and memory overhead of about 5x-10x ✅[^tsan]",
+   "context": "| Dynamic checking (ThreadSanitizer) | CP.9: a reported problem is effectively always an actual data race ✅[^cg] | It only identifies races seen in a given execution ✅[^cg]. Clang's own page gives a typical slowdown of about 5x-15x and memory overhead of about 5x-10x ✅[^tsan]; CP.9 quotes 5-10x memory in most cases and a 2-20x CPU slowdown ✅[^cg]. The tool's own page is the originator for these figures |"
+  }
+ ]
+}

@@ -1,0 +1,378 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (Summary; claims judged at role 5, the strictest role it summarizes)"
+    },
+    {
+      "heading": "## Scope",
+      "role": 1
+    },
+    {
+      "heading": "## Catalog",
+      "role": 5
+    },
+    {
+      "heading": "### Defect kinds: the rule that prevents each and the check that detects it",
+      "role": 5
+    },
+    {
+      "heading": "### libc++ hardening modes: what each one checks",
+      "role": 5
+    },
+    {
+      "heading": "### Stated cost and limits of each tool",
+      "role": 5
+    },
+    {
+      "heading": "## Lookup notes",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 6
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the C++ Core Guidelines' own rules and profiles",
+      "rank_basis": "rule 2: the Guidelines project's own document, cited for its own rules. For claims about other tools (the TSan cost and limits in Lookup notes) it is a secondary guideline text, class rank 3; those claims sit in role 6, where any rank is allowed."
+    },
+    {
+      "ref": "[^asan]",
+      "url": "https://clang.llvm.org/docs/AddressSanitizer.html",
+      "cache": "cache/2943f06c7bde.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Clang AddressSanitizer",
+      "rank_basis": "rule 2: Clang's own documentation, cited for ASan"
+    },
+    {
+      "ref": "[^ubsan]",
+      "url": "https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html",
+      "cache": "cache/7e2542a2d987.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Clang UndefinedBehaviorSanitizer",
+      "rank_basis": "rule 2: Clang's own documentation, cited for UBSan"
+    },
+    {
+      "ref": "[^msan]",
+      "url": "https://clang.llvm.org/docs/MemorySanitizer.html",
+      "cache": "cache/488edf30fbf1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Clang MemorySanitizer",
+      "rank_basis": "rule 2: Clang's own documentation, cited for MSan"
+    },
+    {
+      "ref": "[^tsan]",
+      "url": "https://clang.llvm.org/docs/ThreadSanitizer.html",
+      "cache": "cache/0a753f2547ec.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Clang ThreadSanitizer",
+      "rank_basis": "rule 2: Clang's own documentation, cited for TSan"
+    },
+    {
+      "ref": "[^clang-um]",
+      "url": "https://clang.llvm.org/docs/UsersManual.html",
+      "cache": "cache/260084f7b674.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Clang",
+      "rank_basis": "rule 2: Clang's own user manual, cited for Clang flags"
+    },
+    {
+      "ref": "[^libcxx]",
+      "url": "https://libcxx.llvm.org/Hardening.html",
+      "cache": "cache/d87fa9638834.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "libc++",
+      "rank_basis": "rule 2: libc++'s own documentation, cited for libc++ hardening"
+    },
+    {
+      "ref": "[^libstdcxx]",
+      "url": "https://gcc.gnu.org/onlinedocs/libstdc++/manual/using_macros.html",
+      "cache": "cache/0bac1e563d96.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "libstdc++",
+      "rank_basis": "rule 2: the libstdc++ manual, cited for its macros"
+    },
+    {
+      "ref": "[^gcc]",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html",
+      "cache": "cache/14554ce3fafa.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "GCC",
+      "rank_basis": "rule 2: GCC's own manual, cited for GCC warning options"
+    },
+    {
+      "ref": "[^tidy]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+      "cache": "cache/a7146e59534c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "rule 2: clang-tidy's own check list, cited for its check names"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 86,
+    "checked_roles_1_5": 13,
+    "claims_role_6": 13,
+    "checked_role_6": 2,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "MemorySanitizer finds uninitialized reads",
+      "source": "[^msan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "MemorySanitizer is a detector of uninitialized memory use.",
+      "note": ""
+    },
+    {
+      "id": "S2",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "GCC -Warray-bounds: out-of-bounds subscripts or offsets into arrays, enabled by -Wall",
+      "source": "[^gcc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Warn about out of bounds subscripts or offsets into arrays. This warning is enabled by -Wall.",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Bounds profile: Bounds.1 no pointer arithmetic, Bounds.2 constant-expression indexing, Bounds.3 no array-to-pointer decay, Bounds.4 no non-bounds-checked standard-library functions and types",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Bounds.1: Don't use pointer arithmetic. ... Bounds.2: Only index into arrays using constant expressions ... Bounds.3: No array-to-pointer decay ... Bounds.4: Don't use standard-library functions and types that are not bounds-checked",
+      "note": "Lines 22202-22211."
+    },
+    {
+      "id": "S4",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Lifetime.1: \"Don't dereference a possibly invalid pointer\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Lifetime.1: Don't dereference a possibly invalid pointer:",
+      "note": ""
+    },
+    {
+      "id": "S5",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "GCC -Wmaybe-uninitialized: some path from function entry reaches the use without an initialization and the compiler cannot prove that path is not executed",
+      "source": "[^gcc]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "if there exists a path from the function entry to a use of the object that is initialized, but there exist some other paths for which the object is not initialized",
+      "note": "Dropped condition: the page requires that at least one path to the use is initialized (otherwise it is -Wuninitialized's case), and limits the object to automatic or allocated storage; the claim omits both, so it reads wider than the page."
+    },
+    {
+      "id": "S6",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "ES.20 \"Always initialize an object\", to \"avoid used-before-set errors and their associated undefined behavior\"; enforcement: flag every uninitialized variable, but not variables of user-defined types with default constructors",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Avoid used-before-set errors and their associated undefined behavior. ... Flag every uninitialized variable. Don't flag variables of user-defined types with default constructors.",
+      "note": "Lines 11428-11615."
+    },
+    {
+      "id": "S7",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Fast mode: security-critical checks with relatively little overhead in constant time, intended for production; \"We recommend most projects adopt this\"",
+      "source": "[^libcxx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "security-critical checks that can be done with relatively little overhead in constant time and are intended to be used in production. We recommend most projects adopt this.",
+      "note": ""
+    },
+    {
+      "id": "S8",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Extensive mode: production builds that need more checks than fast; affects performance more than fast; the page recommends benchmarking",
+      "source": "[^libcxx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Production builds requiring a broader set of checks than fast mode should consider enabling extensive mode. The additional rigour impacts performance more than fast mode: we recommend benchmarking",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Debug mode: everything in extensive, plus semantic-requirement (often heuristic and possibly expensive) and internal",
+      "source": "[^libcxx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this would often be a heuristic check and it might be quite expensive.",
+      "note": "Mapping table: semantic-requirement and internal are on in debug only; every other category on in extensive is also on in debug."
+    },
+    {
+      "id": "S10",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "ASan platforms: Linux, macOS, iOS Simulator, Android, NetBSD, FreeBSD, Windows 8.1+",
+      "source": "[^asan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "AddressSanitizer is supported on: Linux macOS iOS Simulator Android NetBSD FreeBSD Windows 8.1+",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "MSan: 2x more real memory than a native run, 3x with origin tracking",
+      "source": "[^msan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "MemorySanitizer uses 2x more real memory than a native run, 3x with origin tracking.",
+      "note": ""
+    },
+    {
+      "id": "S12",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Enabling hardening has no impact on the ABI, but a user-set mode does not change the vendor's pre-built components, and iterator checks need bounded iterators enabled in the ABI",
+      "source": "[^libcxx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Enabling hardening has no impact on the ABI. ... setting this macro will have no impact on the hardening mode for the pre-built components. ... bounded iterators must be enabled in the ABI.",
+      "note": ""
+    },
+    {
+      "id": "S13",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "-Warray-bounds more effective with -ftree-vrp (default at -O2 and above); by default no warning for trailing zero-length or one-element arrays of a structure; level 2 may give more false positives and is off by default",
+      "source": "[^gcc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "out of bounds subscripts or offsets into zero-length arrays or one-element arrays are not warned by default. ... may give a larger number of false positives and is deactivated by default.",
+      "note": "Also: 'more effective when -ftree-vrp is active (the default for -O2 and above)'."
+    },
+    {
+      "id": "S14",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "The ASan page describes running ASan with integrated LeakSanitizer or UBSan, each reading its own options",
+      "source": "[^asan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When running AddressSanitizer with integrated LeakSanitizer or UndefinedBehaviorSanitizer: ... are all evaluated independently by the runtime.",
+      "note": ""
+    },
+    {
+      "id": "S15",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "UBSan's bounds needs a bound the compiler can determine statically",
+      "source": "[^ubsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "-fsanitize=bounds: Out of bounds array indexing, in cases where the array bound can be statically determined.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "ThreadSanitizer slowdown: 5x-15x (TSan page) versus 2x-20x CPU and 5x-10x memory (Core Guidelines)",
+      "winner": "[^tsan] rank 1 (Clang's own TSan page)",
+      "loser": "[^cg] rank 3 for claims about TSan (outside its rank_scope)",
+      "where_loser_is": "## Lookup notes",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Catalog",
+      "rule": "grounding",
+      "evidence": "S5: -Wmaybe-uninitialized is described without the page's condition that some other path to the use is initialized (and the automatic or allocated storage limit)."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Lookup notes",
+      "rule": "structure",
+      "evidence": "Two bullets ('Profile rules as clang-tidy check names', 'The Core Guidelines' own split') are reference lookups, not pitfalls or trade-offs; they would sit better in the Catalog."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Catalog",
+      "action": "In the Uninitialized read row, reword the -Wmaybe-uninitialized cell to: 'for an object with automatic or allocated storage, some paths to a use initialize it and others do not, and the compiler cannot prove the uninitialized paths are not executed' [^gcc] (GCC Warning Options, -Wmaybe-uninitialized)."
+    },
+    {
+      "section": "## Lookup notes",
+      "action": "Optionally move the clang-tidy check names and the three-profile split into the Catalog, keeping Lookup notes for pitfalls and conflicts."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -1,0 +1,1397 @@
+{
+ "profile": "pitfall",
+ "question": "What false beliefs about designing C++ functions and classes do the sources refute, and what does each break? (pass everything by const&; getters and setters make a class encapsulated; inheritance is for code reuse; const is only documentation; output parameters are faster than return values; plus base class without virtual destructor, slicing, implicit single-argument constructors, member initialization order, surprising overloaded operators, virtual calls in constructors)",
+ "terms": [
+  "\"in\" parameters",
+  "\"in-out\" parameters",
+  "\"will-move-from\" parameters",
+  "\"out\" output values",
+  "output parameters",
+  "invariant",
+  "class hierarchy",
+  "interface inheritance",
+  "implementation inheritance",
+  "polymorphic class",
+  "slicing",
+  "explicit",
+  "Operator Overloading",
+  "const-correctness"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "fetched": "2026-12-09T08:25:17Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (the C++ Core Guidelines' own published document, for facts about what its rules, reasons and examples state); same rank as the taxonomy ledger",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://isocpp.org/wiki/faq/const-correctness",
+   "cache": "cache/6113c845e8b4.txt",
+   "fetched": "2026-12-09T08:29:27Z",
+   "tier": "B",
+   "rank": 3,
+   "rule": null,
+   "rank_basis": "tier B: class (curated reference: the Standard C++ Foundation's C++ Super-FAQ, const-correctness section)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://isocpp.org/wiki/faq/virtual-functions",
+   "cache": "cache/45feca7497d6.txt",
+   "fetched": "2026-12-09T08:29:29Z",
+   "tier": "B",
+   "rank": 3,
+   "rule": null,
+   "rank_basis": "tier B: class (curated reference: the Standard C++ Foundation's C++ Super-FAQ, virtual functions section)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://isocpp.org/wiki/faq/strange-inheritance",
+   "cache": "cache/24b93417a664.txt",
+   "fetched": "2026-12-09T08:29:28Z",
+   "tier": "B",
+   "rank": 3,
+   "rule": null,
+   "rank_basis": "tier B: class (curated reference: the Standard C++ Foundation's C++ Super-FAQ, inheritance: what your mother never told you)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://isocpp.org/wiki/faq/operator-overloading",
+   "cache": "cache/503695f7cd7f.txt",
+   "fetched": "2026-12-09T08:29:29Z",
+   "tier": "B",
+   "rank": 3,
+   "rule": null,
+   "rank_basis": "tier B: class (curated reference: the Standard C++ Foundation's C++ Super-FAQ, operator overloading section)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://abseil.io/tips/234",
+   "cache": "cache/d07ddf5e0889.txt",
+   "fetched": "2026-12-09T08:31:32Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (company engineering literature: Google's Abseil C++ Tip of the Week #234, picked from the seed index abseil.io/tips/)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://abseil.io/tips/176",
+   "cache": "cache/197d2014f762.txt",
+   "fetched": "2026-12-09T08:31:32Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (company engineering literature: Google's Abseil C++ Tip of the Week #176, picked from the seed index abseil.io/tips/)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S8",
+   "url": "https://abseil.io/tips/117",
+   "cache": "cache/53a628f7bb93.txt",
+   "fetched": "2026-12-09T08:29:40Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (company engineering literature: Google's Abseil C++ Tip of the Week #117, picked from the seed index abseil.io/tips/)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S9",
+   "url": "https://devblogs.microsoft.com/oldnewthing/?p=39443",
+   "cache": "cache/36e4e38769e0.txt",
+   "fetched": "2026-12-09T08:30:01Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (company engineering blog: Microsoft Dev Blogs, The Old New Thing)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S10",
+   "url": "https://devblogs.microsoft.com/oldnewthing/?p=39613",
+   "cache": "cache/031947f5d011.txt",
+   "fetched": "2026-12-09T08:30:02Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (company engineering blog: Microsoft Dev Blogs, The Old New Thing)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S11",
+   "url": "https://herbsutter.com/2013/05/24/gotw-6a-const-correctness-part-1-3/",
+   "cache": "cache/af337ea93a3a.txt",
+   "fetched": "2026-12-09T08:30:48Z",
+   "tier": "B",
+   "rank": 6,
+   "rule": null,
+   "rank_basis": "tier B: class (personal blog: Herb Sutter's Sutter's Mill, GotW #6a solution)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S12",
+   "url": "https://www.fluentcpp.com/2018/04/17/pass-polymorphic-object-stl-algorithm/",
+   "cache": "cache/4048378278b3.txt",
+   "fetched": "2026-12-09T08:30:49Z",
+   "tier": "B",
+   "rank": 6,
+   "rule": null,
+   "rank_basis": "tier B: class (personal blog: Jonathan Boccara's Fluent C++)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "F.16 states that what counts as cheap to copy depends on the architecture, and that two or three words are usually best passed by value.",
+   "quote": "What is “cheap to copy” depends on the machine architecture, but two or three words (doubles, pointers, references) are usually best passed by value.",
+   "loc": {
+    "heading": "F.16: For “in” parameters, pass cheaply-copied types by value and others by reference to const",
+    "lines": [
+     3262,
+     3262
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "F.16 states that for small objects passing by value is also faster than passing by reference, because there is no extra indirection.",
+   "quote": "for small objects (up to two or three words) it is also faster than passing by reference because it does not require an extra indirection to access from the function.",
+   "loc": {
+    "heading": "F.16: For “in” parameters, pass cheaply-copied types by value and others by reference to const",
+    "lines": [
+     3263,
+     3263
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "F.16 marks a const int& parameter as bad because of access overhead in the function.",
+   "quote": "void f4(const int& x); // bad: overhead on access in f4()",
+   "loc": {
+    "heading": "F.16: For “in” parameters, pass cheaply-copied types by value and others by reference to const",
+    "lines": [
+     3273,
+     3273
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "F.16 states that when a function keeps a copy of an argument to pass elsewhere, it should take const& for lvalues plus an && overload that std::moves the argument.",
+   "quote": "If the function is going to keep a copy of the argument to pass to another destination (to another function, or store in a non-local location), in addition to passing by const& (for lvalues), add an overload that passes the parameter by && (for rvalues) and in the body std::moves it to its destination.",
+   "loc": {
+    "heading": "F.16: For “in” parameters, pass cheaply-copied types by value and others by reference to const",
+    "lines": [
+     3281,
+     3282
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "F.16 says to avoid passing arguments as T&& for efficiency, calling most performance rumors about && false or brittle.",
+   "quote": "Avoid “esoteric techniques” such as passing arguments as T&& “for efficiency”. Most rumors about performance advantages from passing by && are false or brittle (but see F.18 and F.19).",
+   "loc": {
+    "heading": "F.16: For “in” parameters, pass cheaply-copied types by value and others by reference to const",
+    "lines": [
+     3295,
+     3296
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "F.20 states that a return value documents itself, while a reference parameter could be in-out or out-only and can be misused.",
+   "quote": "A return value is self-documenting, whereas an & could be either in-out or out-only and is liable to be misused.",
+   "loc": {
+    "heading": "F.20: For “out” output values, prefer return values to output parameters",
+    "lines": [
+     3448,
+     3448
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "F.20 states the rule includes large objects such as standard containers, which use implicit move operations.",
+   "quote": "This includes large objects like standard containers that use implicit move operations for performance and to avoid explicit memory management.",
+   "loc": {
+    "heading": "F.20: For “out” output values, prefer return values to output parameters",
+    "lines": [
+     3450,
+     3450
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "F.20 lists exceptions: a type that is expensive to move may be returned via a handle or filled through a reference out-parameter; an object carrying capacity reused in an inner loop may be passed by reference as in/out.",
+   "quote": "If a type is expensive to move (e.g., array<BigTrivial>), consider allocating it on the free store and return a handle (e.g., unique_ptr), or passing it in a reference to non-const target object to fill (to be used as an out-parameter). … To reuse an object that carries capacity (e.g., std::string, std::vector) across multiple calls to the function in an inner loop: treat it as an in/out parameter and pass by reference.",
+   "loc": {
+    "heading": "F.20: For “out” output values, prefer return values to output parameters",
+    "lines": [
+     3470,
+     3472
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "C.131 states that a trivial getter or setter adds no semantic value, as the data item could just as well be public.",
+   "quote": "A trivial getter or setter adds no semantic value; the data item could just as well be public.",
+   "loc": {
+    "heading": "C.131: Avoid trivial getters and setters",
+    "lines": [
+     8215,
+     8215
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "C.131 suggests making a class with only trivial getters and setters a struct with public data.",
+   "quote": "Consider making such a class a struct – that is, a behaviorless bunch of variables, all public data and no member functions.",
+   "loc": {
+    "heading": "C.131: Avoid trivial getters and setters",
+    "lines": [
+     8231,
+     8231
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "C.131 says a getter or setter is non-trivial when it maintains a class invariant or converts between an internal type and an interface type.",
+   "quote": "The key to this rule is whether the semantics of the getter/setter are trivial. While it is not a complete definition of “trivial”, consider whether there would be any difference beyond syntax if the getter/setter was a public data member instead. Examples of non-trivial semantics would be: maintaining a class invariant or converting between an internal type and an interface type.",
+   "loc": {
+    "heading": "C.131: Avoid trivial getters and setters",
+    "lines": [
+     8242,
+     8242
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "C.2 defines an invariant as a condition a constructor establishes for the public member functions to assume, and states that no invariant is possible when all members vary independently.",
+   "quote": "An invariant is a logical condition for the members of an object that a constructor must establish for the public member functions to assume. … If all data members can vary independently of each other, no invariant is possible.",
+   "loc": {
+    "heading": "C.2: Use class if the class has an invariant; use struct if the data members can vary independently",
+    "lines": [
+     4655,
+     4659
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S1",
+   "summary": "C.120 says not to use inheritance when a data member will do; inheritance is usually warranted when the derived type must override a virtual function or needs a protected member.",
+   "quote": "Do not use inheritance when simply having a data member will do. Usually this means that the derived type needs to override a base virtual function or needs access to a protected member.",
+   "loc": {
+    "heading": "C.120: Use class hierarchies to represent concepts with inherent hierarchical structure (only)",
+    "lines": [
+     7674,
+     7674
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S1",
+   "summary": "C.129 states that implementation details in an interface make it brittle, so users may have to recompile after implementation changes, and data in a base class can lead to replicated code.",
+   "quote": "Implementation details in an interface make the interface brittle; that is, make its users vulnerable to having to recompile after changes in the implementation. Data in a base class increases the complexity of implementing the base and can lead to replication of code.",
+   "loc": {
+    "heading": "C.129: When designing a class hierarchy, distinguish between implementation inheritance and interface inheritance",
+    "lines": [
+     7947,
+     7949
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S1",
+   "summary": "C.129's bad Shape example states that adding a data member to the base forces review, change and recompilation of all derived classes and all users.",
+   "quote": "Add a data member to Shape (e.g., drawing style or canvas) and all classes derived from Shape and all code using Shape will need to be reviewed, possibly changed, and probably recompiled.",
+   "loc": {
+    "heading": "C.129: When designing a class hierarchy, distinguish between implementation inheritance and interface inheritance",
+    "lines": [
+     8018,
+     8019
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S1",
+   "summary": "C.129 states that the more code and data shared in a base for implementation inheritance, the more benefit but the less stable the hierarchy.",
+   "quote": "The more code there is in such base class member function implementations and the more data is shared by placing it in the base, the more benefits we gain - and the less stable the hierarchy is.",
+   "loc": {
+    "heading": "C.129: When designing a class hierarchy, distinguish between implementation inheritance and interface inheritance",
+    "lines": [
+     8023,
+     8024
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S1",
+   "summary": "C.35 states that destroying a derived object through a base pointer is undefined when the base destructor is public and non-virtual.",
+   "quote": "To prevent undefined behavior. If the destructor is public, then calling code can attempt to destroy a derived class object through a base class pointer, and the result is undefined if the base class’s destructor is non-virtual.",
+   "loc": {
+    "heading": "C.35: A base class destructor should be either public and virtual, or protected and non-virtual",
+    "lines": [
+     5717,
+     5718
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S1",
+   "summary": "C.35's bad example says destroying a unique_ptr<Base> holding a D calls ~Base() not ~D(), leaking D's members.",
+   "quote": "p's destruction calls ~Base(), not ~D(), which leaks D::s and possibly more",
+   "loc": {
+    "heading": "C.35: A base class destructor should be either public and virtual, or protected and non-virtual",
+    "lines": [
+     5742,
+     5742
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S1",
+   "summary": "C.35 gives the alternative: a protected destructor stops destruction through a base pointer and then need not be virtual, but must be protected, not private.",
+   "quote": "If the destructor is protected, then calling code cannot destroy through a base class pointer and the destructor does not need to be virtual; it does need to be protected, not private, so that derived destructors can invoke it.",
+   "loc": {
+    "heading": "C.35: A base class destructor should be either public and virtual, or protected and non-virtual",
+    "lines": [
+     5719,
+     5719
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S1",
+   "summary": "C.46 says single-argument constructors should be explicit to avoid unintended conversions, with String s = 10 producing a string of size 10 as the surprise.",
+   "quote": "To avoid unintended conversions. … String s = 10; // surprise: string of size 10",
+   "loc": {
+    "heading": "C.46: By default, declare single-argument constructors explicit",
+    "lines": [
+     6256,
+     6266
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S1",
+   "summary": "C.46 makes an exception when an implicit conversion from the argument type is really wanted, as for Complex from double.",
+   "quote": "If you really want an implicit conversion from the constructor argument type to the class type, don’t use explicit:",
+   "loc": {
+    "heading": "C.46: By default, declare single-argument constructors explicit",
+    "lines": [
+     6270,
+     6270
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S1",
+   "summary": "C.47 states members are initialized in declaration order regardless of the initializer list order, and its example yields m1 == m2 == 2.",
+   "quote": "That is the order in which the initialization happens (independent of the order of member initializers). … Foo(int x) :m2{x}, m1{++x} { } // BAD: misleading initializer order … Foo x(1); // surprise: x.m1 == x.m2 == 2",
+   "loc": {
+    "heading": "C.47: Define and initialize data members in the order of member declaration",
+    "lines": [
+     6294,
+     6306
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S1",
+   "summary": "C.67 states that a polymorphic class passed by value with implicit copy operations risks slicing: only the base portion is copied and polymorphic behavior is corrupted.",
+   "quote": "If it is accidentally passed by value, with the implicitly generated copy constructor and assignment, we risk slicing: only the base portion of a derived object will be copied, and the polymorphic behavior will be corrupted.",
+   "loc": {
+    "heading": "C.67: A polymorphic class should suppress public copy/move",
+    "lines": [
+     6948,
+     6948
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S1",
+   "summary": "C.67 says to =delete the copy/move functions of a polymorphic class with no data, otherwise make them protected; its bad example's copy returns 'B'.",
+   "quote": "If the class has no data, =delete the copy/move functions. Otherwise, make them protected. … auto b2 = b; // oops, slices the object; b2.m() will return 'B'",
+   "loc": {
+    "heading": "C.67: A polymorphic class should suppress public copy/move",
+    "lines": [
+     6950,
+     6968
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S1",
+   "summary": "ES.63 defines slicing as copying only part of an object by assignment or initialization and says it most often leads to errors.",
+   "quote": "Slicing – that is, copying only part of an object using assignment or initialization – most often leads to errors because the object was meant to be considered as a whole.",
+   "loc": {
+    "heading": "ES.63: Don’t slice",
+    "lines": [
+     13175,
+     13176
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S1",
+   "summary": "ES.63 says the result of its slicing example is meaningless, the first defense is a base class that does not allow it, and deliberate slicing should use an explicit operation.",
+   "quote": "The result will be meaningless because the center and radius will not be copied from c into s. The first defense against this is to define the base class Shape not to allow this. … If you mean to slice, define an explicit operation to do so.",
+   "loc": {
+    "heading": "ES.63: Don’t slice",
+    "lines": [
+     13201,
+     13206
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S1",
+   "summary": "C.82 states a virtual call in a constructor or destructor calls the function of the object constructed so far, and a call to an unimplemented pure virtual function is undefined behavior.",
+   "quote": "The function called will be that of the object constructed so far, rather than a possibly overriding function in a derived class. This can be most confusing. Worse, a direct or indirect call to an unimplemented pure virtual function from a constructor or destructor results in undefined behavior.",
+   "loc": {
+    "heading": "C.82: Don’t call virtual functions in constructors and destructors",
+    "lines": [
+     7117,
+     7119
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S1",
+   "summary": "C.82 notes such calls are type safe and not inherently wrong, but rarely needed, confusing to maintainers and a source of novice errors; it points to factory functions instead.",
+   "quote": "There is nothing inherently wrong with calling virtual functions from constructors and destructors. The semantics of such calls is type safe. However, experience shows that such calls are rarely needed, easily confuse maintainers, and become a source of errors when used by novices.",
+   "loc": {
+    "heading": "C.82: Don’t call virtual functions in constructors and destructors",
+    "lines": [
+     7158,
+     7160
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S1",
+   "summary": "C.167 states operators have strong conventions (comparison, arithmetic, access, assignment) and must not be defined unconventionally.",
+   "quote": "There are strong and vigorous conventions for the meaning of most operators, such as … Don’t define those unconventionally and don’t invent your own names for them.",
+   "loc": {
+    "heading": "C.167: Use an operator for an operation with its conventional meaning",
+    "lines": [
+     9180,
+     9190
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S1",
+   "summary": "Con.2 states a member function should be const unless it changes observable state, giving clearer intent, more compiler-caught errors and sometimes more optimization.",
+   "quote": "A member function should be marked const unless it changes the object’s observable state. This gives a more precise statement of design intent, better readability, more errors caught by the compiler, and sometimes more optimization opportunities.",
+   "loc": {
+    "heading": "Con.2: By default, make member functions const",
+    "lines": [
+     17670,
+     17671
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S1",
+   "summary": "Con.3 says to pass pointers and references to const by default so a called function does not unexpectedly change the value, and not to cast away const.",
+   "quote": "To avoid a called function unexpectedly changing the value. It’s far easier to reason about programs when called functions don’t modify state. … Do not cast away const.",
+   "loc": {
+    "heading": "Con.3: By default, pass pointers and references to consts",
+    "lines": [
+     17752,
+     17767
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S1",
+   "summary": "Con.1 makes an exception: a returned local that is cheaper to move than copy should not be const, since const can force an unnecessary copy.",
+   "quote": "A local variable that is returned by value and is cheaper to move than copy should not be declared const because it can force an unnecessary copy.",
+   "loc": {
+    "heading": "Con.1: By default, make objects immutable",
+    "lines": [
+     17645,
+     17646
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S2",
+   "summary": "The FAQ states the const check is done entirely at compile time with no run-time space or speed cost.",
+   "quote": "This check is done entirely at compile-time: there is no run-time space or speed cost for the const.",
+   "loc": {
+    "heading": "What is “const correctness”?",
+    "lines": [
+     89,
+     90
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S2",
+   "summary": "The FAQ states const-correctness prevents inadvertent modification and gives information the compiler uses to prevent mistakes, besides documentation for programmers.",
+   "quote": "The benefit of const correctness is that it prevents you from inadvertently modifying something you didn’t expect would be modified. … information that the compiler uses to prevent mistakes and other programmers use as documentation.",
+   "loc": {
+    "heading": "How is “const correctness” related to ordinary type safety?",
+    "lines": [
+     129,
+     132
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S2",
+   "summary": "The FAQ says to add const at the very beginning, because back-patching it snowballs.",
+   "quote": "Back-patching const correctness results in a snowball effect: every const you add “over here” requires four more to be added “over there.”",
+   "loc": {
+    "heading": "Should I try to get things const correct “sooner” or “later”?",
+    "lines": [
+     143,
+     144
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S2",
+   "summary": "The FAQ states an inspector returning part of the object's logical state must not return a non-const pointer or reference to it.",
+   "quote": "An inspector method that returns part of the this object’s logical / abstract / meaningwise state must not return a non-const pointer (or reference) to that part,",
+   "loc": {
+    "heading": "What is the relationship between a return-by-reference and a const member function?",
+    "lines": [
+     312,
+     313
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S2",
+   "summary": "The FAQ states constness of a member function should follow the object's logical state, not its physical state.",
+   "quote": "“The constness of a method must make sense to the object’s users, and those users can see only the object’s logical state.”",
+   "loc": {
+    "heading": "Should the constness of my public member functions be based on what the method does to the object’s logical state, or physical state?",
+    "lines": [
+     457,
+     457
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S2",
+   "summary": "The FAQ says to use mutable instead of const_cast, and that modifying a non-mutable member of a const object is illegal and will probably fail on another compiler or version.",
+   "quote": "If you ever want to use const_cast, use mutable instead. … it is illegal according to the language and your code will probably fail on a different compiler or even a different version (an upgrade) of the same compiler.",
+   "loc": {
+    "heading": "What do I do if I want a const member function to make an “invisible” change to a data member?",
+    "lines": [
+     511,
+     519
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S2",
+   "summary": "The FAQ states const_cast costs optimization in theory but not in practice, because the compiler would have to solve aliasing anyway.",
+   "quote": "In theory, yes; in practice, no. Even if the language outlawed const_cast, the only way to avoid flushing the register cache across a const member function call would be to solve the aliasing problem",
+   "loc": {
+    "heading": "Does const_cast mean lost optimization opportunities?",
+    "lines": [
+     524,
+     527
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S2",
+   "summary": "The FAQ states a pointer-to-const is a promise by the pointer, not by the object: another non-const alias can still change it.",
+   "quote": "Because “const int* p” means “p promises not to change the *p,” not “*p promises not to change.”",
+   "loc": {
+    "heading": "Why does the compiler allow me to change an int after I’ve pointed at it with a const int*?",
+    "lines": [
+     535,
+     535
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S3",
+   "summary": "The FAQ states a destructor must be virtual when someone will delete a derived-class object through a base-class pointer.",
+   "quote": "When someone will delete a derived-class object via a base-class pointer.",
+   "loc": {
+    "heading": "When should my destructor be virtual?",
+    "lines": [
+     486,
+     486
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S3",
+   "summary": "The FAQ gives a rule of thumb: make the destructor virtual if the class has any virtual function, as it usually costs no extra per-object space.",
+   "quote": "Here’s a simplified rule of thumb that usually protects you and usually doesn’t cost you anything: make your destructor virtual if your class has any virtual functions.",
+   "loc": {
+    "heading": "When should my destructor be virtual?",
+    "lines": [
+     497,
+     498
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S3",
+   "summary": "The FAQ states that deleting a Derived through a Base pointer without a virtual destructor makes the program undefined.",
+   "quote": "In fact, violating that rule makes your program undefined.",
+   "loc": {
+    "heading": "When should my destructor be virtual?",
+    "lines": [
+     516,
+     517
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S3",
+   "summary": "The FAQ states that without a virtual Base destructor, Derived's destructor would not run, so resources Derived owns may not be freed.",
+   "quote": "Had Base’s destructor not been virtual, Derived’s destructor would not have been called – with likely bad effects, such as resources owned by Derived not being freed.",
+   "loc": {
+    "heading": "Why are destructors not virtual by default?",
+    "lines": [
+     541,
+     541
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S4",
+   "summary": "The FAQ states that in a constructor the virtual call mechanism is disabled because objects are built base before derived.",
+   "quote": "You can call a virtual function in a constructor, but be careful. It may not do what you expect. In a constructor, the virtual call mechanism is disabled because overriding from derived classes hasn’t yet happened. Objects are constructed from the base up, “base before derived”.",
+   "loc": {
+    "heading": "When my base class’s constructor calls a virtual function on its this object, why doesn’t my derived class’s override of that virtual function get invoked?",
+    "lines": [
+     321,
+     321
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S4",
+   "summary": "The FAQ's example prints B::f, not D::f, and explains that calling D::f before D's constructor ran would touch an uninitialized member and likely crash.",
+   "quote": "Because the constructor D::D() hadn’t yet been run, D::f() would try to assign its argument to an uninitialized string s. The result would most likely be an immediate crash.",
+   "loc": {
+    "heading": "When my base class’s constructor calls a virtual function on its this object, why doesn’t my derived class’s override of that virtual function get invoked?",
+    "lines": [
+     354,
+     354
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S4",
+   "summary": "The FAQ states destruction runs derived before base, so virtual calls in destructors also use only the local definitions.",
+   "quote": "Destruction is done “derived class before base class”, so virtual functions behave as in constructors: Only the local definitions are used",
+   "loc": {
+    "heading": "When my base class’s constructor calls a virtual function on its this object, why doesn’t my derived class’s override of that virtual function get invoked?",
+    "lines": [
+     356,
+     356
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S4",
+   "summary": "The FAQ states the rule is not an implementation artifact: otherwise no virtual function could rely on invariants established by base classes.",
+   "quote": "It has been suggested that this rule is an implementation artifact. It is not so. … However, that would imply that no virtual function could be written to rely on invariants established by base classes.",
+   "loc": {
+    "heading": "When my base class’s constructor calls a virtual function on its this object, why doesn’t my derived class’s override of that virtual function get invoked?",
+    "lines": [
+     360,
+     360
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S4",
+   "summary": "The FAQ points to the Dynamic Binding During Initialization Idiom to get the effect of dynamic binding during construction.",
+   "quote": "you can get the effect as if dynamic binding worked on the this object even during a constructor via The Dynamic Binding During Initialization Idiom.",
+   "loc": {
+    "heading": "When my base class’s constructor calls a virtual function on its this object, why doesn’t my derived class’s override of that virtual function get invoked?",
+    "lines": [
+     318,
+     319
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S5",
+   "summary": "The FAQ states operator overloading exists to reduce cost and defect rate for users, and operators that confuse users defeat that purpose.",
+   "quote": "Remember the purpose of operator overloading: to reduce the cost and defect rate in code that uses your class. If you create operators that confuse your users",
+   "loc": {
+    "heading": "The previous FAQs tell me which operators I can override; but which operators should I override?",
+    "lines": [
+     280,
+     281
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S5",
+   "summary": "The FAQ says constructive operators should return by value; returning by reference probably causes ownership and lifetime problems.",
+   "quote": "If you provide constructive operators, they should return their result by value. For example, x + y should return its result by value. If it returns by reference, you will probably run into lots of problems figuring out who owns the referent and when the referent will get destructed.",
+   "loc": {
+    "heading": "What are some guidelines / “rules of thumb” for overloading operators?",
+    "lines": [
+     312,
+     314
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S5",
+   "summary": "The FAQ says constructive operators should not change their operands, and names defining x + y as x += y for speed as a common mistake.",
+   "quote": "If you provide constructive operators, they should not change their operands. For example, x + y should not change x. For some crazy reason, programmers often define x + y to be logically the same as x += y because the latter is faster.",
+   "loc": {
+    "heading": "What are some guidelines / “rules of thumb” for overloading operators?",
+    "lines": [
+     317,
+     319
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S5",
+   "summary": "The FAQ says to avoid overloading && and ||, because the overloads evaluate both operands and do not short-circuit.",
+   "quote": "Avoid overloading short-circuiting operators: x || y or x && y. The overloaded versions of these do not short-circuit — they evaluate both operands even if the left-hand operand “determines” the outcome, so that confuses users.",
+   "loc": {
+    "heading": "What are some guidelines / “rules of thumb” for overloading operators?",
+    "lines": [
+     380,
+     382
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S5",
+   "summary": "The FAQ says to avoid overloading the comma operator, which loses its ordering properties when overloaded.",
+   "quote": "Avoid overloading the comma operator: x, y. The overloaded comma operator does not have the same ordering properties that it has when it is not overloaded, and that confuses users.",
+   "loc": {
+    "heading": "What are some guidelines / “rules of thumb” for overloading operators?",
+    "lines": [
+     384,
+     385
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S5",
+   "summary": "The FAQ names the Doctrine of Least Surprise and gives myStack << x as an operator not to define.",
+   "quote": "Don’t overload an operator that is non-intuitive to your users. This is called the Doctrine of Least Surprise.",
+   "loc": {
+    "heading": "What are some guidelines / “rules of thumb” for overloading operators?",
+    "lines": [
+     387,
+     387
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S5",
+   "summary": "The FAQ says the list holds guidelines with exceptions, not hard rules.",
+   "quote": "Caveat: the list contains guidelines, not hard and fast rules.",
+   "loc": {
+    "heading": "What are some guidelines / “rules of thumb” for overloading operators?",
+    "lines": [
+     399,
+     399
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S6",
+   "summary": "Tip #234 states that an unnecessary const T& on small types such as int adds visual clutter.",
+   "quote": "The astute reader might wonder what the issues are with always passing by reference. First off, having unnecessary const T& (e.g., Add(const int& a, const int& b)) adds visual clutter.",
+   "loc": {
+    "heading": "Why Do We Care About Passing by Value?",
+    "lines": [
+     363,
+     365
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S6",
+   "summary": "Tip #234 states a reference carries the overhead of a memory lookup unless optimized away, whereas small values can pass in registers.",
+   "quote": "with the associated overhead of a memory lookup when we want to use it unless the compiler is able to optimize that away. By passing small types by value, we can pass them in registers instead of needing to store them on the stack.",
+   "loc": {
+    "heading": "Why Do We Care About Passing by Value?",
+    "lines": [
+     368,
+     371
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S6",
+   "summary": "Tip #234 states that a reference-to-const does not guarantee the object stays unchanged during the call, because of aliasing.",
+   "quote": "since the function does not have an exclusive copy of the object, we have no guarantees that the object will remain unchanged throughout the lifetime of the function, even if we have a reference-to-const (which is only a promise that we will not mutate it through that particular parameter).",
+   "loc": {
+    "heading": "Why Do We Care About Passing by Value?",
+    "lines": [
+     389,
+     393
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S6",
+   "summary": "Tip #234 says that when none of its rules apply, a safe option is reference-to-const for required parameters and pointer for optional ones.",
+   "quote": "If none of them apply, a safe option is to pass by reference-to-const for required parameters, and by pointer for optional ones.",
+   "loc": {
+    "heading": "Guidelines",
+    "lines": [
+     414,
+     416
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S6",
+   "summary": "Tip #234 says types with an efficient move constructor should be passed by value, with std::move at the call site, only when the function needs its own copy.",
+   "quote": "Types that provide an efficient move constructor, only if the called function needs its own copy of the value. … In these cases, you should pass by value, and std::move at the callsite when needed",
+   "loc": {
+    "heading": "Pass by Value",
+    "lines": [
+     434,
+     440
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S6",
+   "summary": "Tip #234 says an argument that must outlive the call should not be passed by reference.",
+   "quote": "Note: If an argument x in a call f(x) is required to outlive the function call, do not pass it by reference.",
+   "loc": {
+    "heading": "Pass by Reference or by Pointer",
+    "lines": [
+     497,
+     499
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S7",
+   "summary": "Tip #176 states that with output parameters the contract questions cannot be answered from the signature or enforced by the compiler.",
+   "quote": "One cannot answer any of these questions from the function signature alone, and cannot rely on the C++ compiler to enforce these contracts.",
+   "loc": {
+    "heading": "The problem",
+    "lines": [
+     333,
+     334
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S7",
+   "summary": "Tip #176 states output parameters inflict boilerplate on every call site, which must allocate the outputs in advance.",
+   "quote": "Furthermore, this approach inflicts boilerplate on every callsite: the caller has to allocate FooSpec and BarSpec objects in advance in order to call the function.",
+   "loc": {
+    "heading": "The problem",
+    "lines": [
+     339,
+     341
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S7",
+   "summary": "Tip #176 states returning a struct in std::optional removes questions about null pointers, lifetimes and state on failure, reducing bugs.",
+   "quote": "There are no questions about null pointers because there are no pointers. … This in turn reduces the likelihood of bugs and reduces cognitive load on the developer.",
+   "loc": {
+    "heading": "The solution",
+    "lines": [
+     365,
+     375
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S7",
+   "summary": "Tip #176 states return values can be less efficient when they cause repeated allocation in a loop, but may be more efficient than output parameters thanks to (N)RVO and no aliasing.",
+   "quote": "In some cases returning values can be less efficient, for example if it leads to repeated allocation in a loop. … It might even be more efficient than output parameters because the optimizer doesn’t have to worry about aliasing.",
+   "loc": {
+    "heading": "Caveats",
+    "lines": [
+     402,
+     408
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S7",
+   "summary": "Tip #176 states the return-value approach does not work for in-out parameters.",
+   "quote": "This approach doesn’t work for in-out parameters.",
+   "loc": {
+    "heading": "Caveats",
+    "lines": [
+     383,
+     383
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S7",
+   "summary": "Tip #176 recommends return values over output parameters whenever possible, a struct for multiple values, and resisting std::pair or std::tuple.",
+   "quote": "Prefer return values to output parameters whenever possible. … Use a struct to return multiple values from a function. … Resist the temptation to use std::pair or std::tuple for this purpose.",
+   "loc": {
+    "heading": "Recommendations",
+    "lines": [
+     416,
+     430
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S8",
+   "summary": "Tip #117 states passing by value can sometimes be much more efficient than passing by reference, thanks to copy elision.",
+   "quote": "sometimes passing by value (as we’ll see, it’s not really “by copy”) can be much more efficient than passing by reference.",
+   "loc": {
+    "heading": "Tip of the Week #117: Copy Elision and Pass-by-value",
+    "lines": [
+     329,
+     330
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S8",
+   "summary": "Tip #117 states the pass-by-value technique applies only to parameters that must be copied and is useless or harmful otherwise.",
+   "quote": "this technique applies only to parameters that need to be copied; it will be useless at best and harmful at worst when applied to parameters that don’t need to be copied, or only need to be copied conditionally.",
+   "loc": {
+    "heading": "When to Use Copy Elision",
+    "lines": [
+     378,
+     381
+    ]
+   }
+  },
+  {
+   "id": "F71",
+   "source": "S8",
+   "summary": "Tip #117 states that for a copy assignment, pass-by-reference can reuse the member's existing buffer where pass-by-value would allocate.",
+   "quote": "the pass-by-reference version can sometimes avoid memory allocation by reusing name_’s existing buffer, in cases where the pass-by-value version would allocate new memory.",
+   "loc": {
+    "heading": "When to Use Copy Elision",
+    "lines": [
+     394,
+     396
+    ]
+   }
+  },
+  {
+   "id": "F72",
+   "source": "S8",
+   "summary": "Tip #117 states passing by const reference is simpler and safer and still a good default, with pass-by-value for performance-sensitive code backed by evidence.",
+   "quote": "passing by const reference is simpler and safer, so it’s still a good default choice.",
+   "loc": {
+    "heading": "When to Use Copy Elision",
+    "lines": [
+     407,
+     408
+    ]
+   }
+  },
+  {
+   "id": "F73",
+   "source": "S9",
+   "summary": "The post states that without a virtual destructor, delete p calls the destructor of the pointer's class rather than the most derived type.",
+   "quote": "Since Sample does not have a virtual destructor, the delete p invokes the destructor of the class of the pointer (Sample::~Sample()), rather than the destructor of the most derived type (Derived::~Derived()).",
+   "loc": {
+    "heading": "When should your destructor be virtual?",
+    "lines": [
+     131,
+     131
+    ]
+   }
+  },
+  {
+   "id": "F74",
+   "source": "S9",
+   "summary": "The post states a class needs a virtual destructor when code does delete p and p may point to a derived class.",
+   "quote": "A class must have a virtual destructor if it meets both of the following criteria: … You do a delete p. … It is possible that p actually points to a derived class.",
+   "loc": {
+    "heading": "When should your destructor be virtual?",
+    "lines": [
+     135,
+     139
+    ]
+   }
+  },
+  {
+   "id": "F75",
+   "source": "S9",
+   "summary": "The post states that needing a virtual destructor if and only if a class has a virtual method is wrong in both directions.",
+   "quote": "Some people say that you need a virtual destructor if and only if you have a virtual method. This is wrong in both directions.",
+   "loc": {
+    "heading": "When should your destructor be virtual?",
+    "lines": [
+     141,
+     141
+    ]
+   }
+  },
+  {
+   "id": "F76",
+   "source": "S9",
+   "summary": "The post's example of a class with no virtual methods shows delete through the base leaking the derived member stream.",
+   "quote": "The delete p will invoke Sample::~Sample instead of Derived::~Derived, resulting in a leak of the stream m_p.",
+   "loc": {
+    "heading": "When should your destructor be virtual?",
+    "lines": [
+     155,
+     155
+    ]
+   }
+  },
+  {
+   "id": "F77",
+   "source": "S9",
+   "summary": "The post states a class with virtual methods needs no virtual destructor when deletion uses the actual object's type, as with COM objects.",
+   "quote": "Since the object deletion occurs from the pointer type that matches the type of the actual object, the correct destructor will be invoked.",
+   "loc": {
+    "heading": "When should your destructor be virtual?",
+    "lines": [
+     164,
+     164
+    ]
+   }
+  },
+  {
+   "id": "F78",
+   "source": "S10",
+   "summary": "The post states C++ objects change type during construction, unlike C# objects.",
+   "quote": "C# objects exist as their final type before construction begins, whereas C++ objects change type during the construction process.",
+   "loc": {
+    "heading": "What is __purecall?",
+    "lines": [
+     96,
+     97
+    ]
+   }
+  },
+  {
+   "id": "F79",
+   "source": "S10",
+   "summary": "The post's example shows constructing a Derived whose Base constructor calls virtual f() prints 12, not 22.",
+   "quote": "In other words, constructing a Derived object prints “12”.",
+   "loc": {
+    "heading": "What is __purecall?",
+    "lines": [
+     125,
+     126
+    ]
+   }
+  },
+  {
+   "id": "F80",
+   "source": "S10",
+   "summary": "The post states a base constructor calling a pure virtual function raises the pure virtual function call error and terminates the program (R6025).",
+   "quote": "When this happens, the “pure virtual function call” error is raised and the program is terminated.",
+   "loc": {
+    "heading": "What is __purecall?",
+    "lines": [
+     175,
+     176
+    ]
+   }
+  },
+  {
+   "id": "F81",
+   "source": "S10",
+   "summary": "The post states the pure virtual call usually happens deep in the constructor's call stack, not directly.",
+   "quote": "Of course, the mistake is rarely as obvious as this. Typically, the call to the pure virtual function occurs deep inside the call stack of the constructor.",
+   "loc": {
+    "heading": "What is __purecall?",
+    "lines": [
+     178,
+     180
+    ]
+   }
+  },
+  {
+   "id": "F82",
+   "source": "S10",
+   "summary": "The post states that with the novtable optimization, calling virtual methods in the base constructor or destructor is undefined behavior.",
+   "quote": "If you use this optimization, then calling virtual methods during the base class’s constructor or destructor will result in undefined behavior.",
+   "loc": {
+    "heading": "What is __purecall?",
+    "lines": [
+     195,
+     197
+    ]
+   }
+  },
+  {
+   "id": "F83",
+   "source": "S11",
+   "summary": "The post states that since C++11 const on a possibly shared variable means read-only or as good as read-only, and concurrent const operations must be safe without external synchronization.",
+   "quote": "Starting with C++11, const on a variable that is possibly shared means “read-only or as good as read-only” for the purposes of concurrency. Concurrent const operations on the same object are required to be safe without the calling code doing external synchronization.",
+   "loc": {
+    "heading": "2. What do const and mutable mean on shared variables?",
+    "lines": [
+     47,
+     47
+    ]
+   }
+  },
+  {
+   "id": "F84",
+   "source": "S11",
+   "summary": "The post states each const member function must be bitwise const or internally synchronized, and types that are not cannot be used with the standard library.",
+   "quote": "truly physically/bitwise const with respect to this object, meaning that they perform no writes to the object’s data; or else … internally synchronized so that if it does perform any actual writes to the object’s data, that data is correctly protected with a mutex or equivalent … Types that do not respect this cannot be used with the standard library",
+   "loc": {
+    "heading": "2. What do const and mutable mean on shared variables?",
+    "lines": [
+     51,
+     55
+    ]
+   }
+  },
+  {
+   "id": "F85",
+   "source": "S11",
+   "summary": "The post gives the M&M rule: mutable and mutex (or atomic) go together for a member variable.",
+   "quote": "Guideline: Remember the “M&M rule”: For a member variable, mutable and mutex (or atomic) go together.",
+   "loc": {
+    "heading": "2. What do const and mutable mean on shared variables?",
+    "lines": [
+     67,
+     67
+    ]
+   }
+  },
+  {
+   "id": "F86",
+   "source": "S11",
+   "summary": "The post states the C++98 'logically const' definition is not sufficient for concurrency.",
+   "quote": "With C++98, we taught a generation of C++ developers that “const means logically const, not physically/bitwise const.” … That definition is not sufficient for concurrency.",
+   "loc": {
+    "heading": "3. How are const and mutable different in C++98 and C++11?",
+    "lines": [
+     81,
+     83
+    ]
+   }
+  },
+  {
+   "id": "F87",
+   "source": "S11",
+   "summary": "The post states consistent const is necessary for correctly synchronized code, and documents interfaces and invariants better than a comment.",
+   "quote": "Using const consistently is simply necessary for correctly-synchronized code. … It lets you document interfaces and invariants far more effectively than any mere /* I promise not to change this */ comment can accomplish.",
+   "loc": {
+    "heading": "Summary",
+    "lines": [
+     91,
+     91
+    ]
+   }
+  },
+  {
+   "id": "F88",
+   "source": "S12",
+   "summary": "The article's example passes a Derived through Base const& to std::transform and the output shows only the base override runs.",
+   "quote": "Base class called. Base class called. Base class called.",
+   "loc": {
+    "heading": "How to Pass a Polymorphic Object to an STL Algorithm",
+    "lines": [
+     106,
+     108
+    ]
+   }
+  },
+  {
+   "id": "F89",
+   "source": "S12",
+   "summary": "The article explains std::transform takes the function object by value, so a copy of a Base const& referring to a Derived creates a Base object: the object is sliced.",
+   "quote": "Look closely at the last parameter (the function) and notice that it is passed by value. … polymorphic objects get sliced off when we pass them by value: even if the Base const& reference base was referring to a Derived object, making a copy of base creates a Base object, and not a Derived object.",
+   "loc": {
+    "heading": "How to Pass a Polymorphic Object to an STL Algorithm",
+    "lines": [
+     115,
+     117
+    ]
+   }
+  },
+  {
+   "id": "F90",
+   "source": "S12",
+   "summary": "The article's fix wraps the object with std::ref (or a lambda capturing by reference) so the algorithm copies a reference instead.",
+   "quote": "std::transform(begin(v), end(v), begin(v), std::ref(base)); … It has the same effect as the lambda.",
+   "loc": {
+    "heading": "A compact solution: using std::ref",
+    "lines": [
+     151,
+     153
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "what happens on delete through a base pointer whose destructor is non-virtual",
+   "facts": [
+    "F73",
+    "F17",
+    "F43"
+   ],
+   "note": "The Old New Thing says the base destructor is invoked; Core Guidelines C.35 and the FAQ say the behavior is undefined"
+  },
+  {
+   "id": "X2",
+   "topic": "when a destructor must be virtual",
+   "facts": [
+    "F75",
+    "F42"
+   ],
+   "note": "The Old New Thing calls 'virtual destructor iff virtual method' wrong both ways; the FAQ's rule of thumb ties it to having any virtual function"
+  },
+  {
+   "id": "X3",
+   "topic": "result of calling a pure virtual function from a base constructor",
+   "facts": [
+    "F80",
+    "F27"
+   ],
+   "note": "The Old New Thing describes the MSVC runtime error R6025 and termination; Core Guidelines C.82 calls it undefined behavior"
+  },
+  {
+   "id": "X4",
+   "topic": "how to take an input parameter the function stores a copy of",
+   "facts": [
+    "F4",
+    "F61",
+    "F69"
+   ],
+   "note": "Core Guidelines F.16 says const& plus an && overload; Abseil Tips #234 and #117 say pass by value and std::move"
+  },
+  {
+   "id": "X5",
+   "topic": "default for input parameters: const& or by value",
+   "facts": [
+    "F72",
+    "F60",
+    "F3"
+   ],
+   "note": "Abseil #117 calls const& a good default; #234 and F.16 restrict that to types not cheap to copy, small types by value"
+  },
+  {
+   "id": "X6",
+   "topic": "what const on a member function means: logical constness or thread-safe read",
+   "facts": [
+    "F37",
+    "F86"
+   ],
+   "note": "The FAQ bases constness on logical state; Sutter says the logical-const definition is not sufficient for concurrency since C++11"
+  }
+ ]
+}

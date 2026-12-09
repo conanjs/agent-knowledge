@@ -1,0 +1,149 @@
+{
+ "doc_claims": 96,
+ "sample_size": 16,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   3,
+   2
+  ],
+  "## Problem": [
+   3,
+   1
+  ],
+  "## Mental model": [
+   2,
+   1
+  ],
+  "## How it works": [
+   45,
+   7
+  ],
+  "## Worked example": [
+   8,
+   1
+  ],
+  "## Edge cases": [
+   24,
+   3
+  ],
+  "## Trade-offs": [
+   11,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "A raw pointer or reference then means \"not the owner\" (R.3, R.4), `unique_ptr` and `shared_ptr` mean \"owner\" (R.20) ✅[^cg]",
+   "context": "**TL;DR:** The guides give every resource one answer to \"who releases this?\": its owner, the entity responsible for releasing it ✅[^cg]. RAII (resource acquisition is initialization) makes an object the owner, so the release runs in its destructor on every path. A raw pointer or reference then means \"not the owner\" (R.3, R.4), `unique_ptr` and `shared_ptr` mean \"owner\" (R.20) ✅[^cg], and `std::move` only marks an object as movable: the move constructor or move assignment does the transfer ✅[^tip77]."
+  },
+  {
+   "id": "S2",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": ", and `std::move` only marks an object as movable: the move constructor or move assignment does the transfer ✅[^tip77]",
+   "context": "**TL;DR:** The guides give every resource one answer to \"who releases this?\": its owner, the entity responsible for releasing it ✅[^cg]. RAII (resource acquisition is initialization) makes an object the owner, so the release runs in its destructor on every path. A raw pointer or reference then means \"not the owner\" (R.3, R.4), `unique_ptr` and `shared_ptr` mean \"owner\" (R.20) ✅[^cg], and `std::move` only marks an object as movable: the move constructor or move assignment does the transfer ✅[^tip77]."
+  },
+  {
+   "id": "S3",
+   "line": 26,
+   "heading": "## Problem",
+   "claim": "- **A bare pointer does not say who deletes.** The R.3 example marks a class member `T* p` as bad because \"it is unclear whether p is owning or not\" ✅[^cg]",
+   "context": "- **A bare pointer does not say who deletes.** The R.3 example marks a class member `T* p` as bad because \"it is unclear whether p is owning or not\" ✅[^cg]."
+  },
+  {
+   "id": "S4",
+   "line": 41,
+   "heading": "## Mental model",
+   "claim": "cppreference states the same idea as a definition: RAII binds the life cycle of a resource that must be acquired before use to the lifetime of an object ✅[^cppref-raii]",
+   "context": "R.1 says of its own version of this function that all resource cleanup is automatic, performed once on all paths whether or not there is an exception, and that the `unique_ptr` parameter advertises that the function takes over ownership ✅[^cg]. cppreference states the same idea as a definition: RAII binds the life cycle of a resource that must be acquired before use to the lifetime of an object ✅[^cppref-raii]."
+  },
+  {
+   "id": "S5",
+   "line": 58,
+   "heading": "## How it works",
+   "claim": "Passing a smart pointer transfers or shares ownership and \"should only be used when ownership semantics are intended\"; a function that does not manipulate lifetime should take raw pointers or references ✅[^cg]",
+   "context": "- **F.7:** for general use, take `T*` or `T&` arguments rather than smart pointers. Passing a smart pointer transfers or shares ownership and \"should only be used when ownership semantics are intended\"; a function that does not manipulate lifetime should take raw pointers or references ✅[^cg]. Two more stated reasons: a smart-pointer parameter restricts the function to callers that use smart pointers, and passing a shared smart pointer implies a run-time cost ✅[^cg]."
+  },
+  {
+   "id": "S6",
+   "line": 58,
+   "heading": "## How it works",
+   "claim": "Two more stated reasons: a smart-pointer parameter restricts the function to callers that use smart pointers, and passing a shared smart pointer implies a run-time cost ✅[^cg]",
+   "context": "- **F.7:** for general use, take `T*` or `T&` arguments rather than smart pointers. Passing a smart pointer transfers or shares ownership and \"should only be used when ownership semantics are intended\"; a function that does not manipulate lifetime should take raw pointers or references ✅[^cg]. Two more stated reasons: a smart-pointer parameter restricts the function to callers that use smart pointers, and passing a shared smart pointer implies a run-time cost ✅[^cg]."
+  },
+  {
+   "id": "S7",
+   "line": 68,
+   "heading": "## How it works",
+   "claim": "- The Google guide describes the two types the same way: `std::unique_ptr` expresses exclusive ownership, deletes the object when it goes out of scope, and cannot be copied but can be moved to represent ownership transfer ✅[^google]",
+   "context": "- The Google guide describes the two types the same way: `std::unique_ptr` expresses exclusive ownership, deletes the object when it goes out of scope, and cannot be copied but can be moved to represent ownership transfer ✅[^google]; `std::shared_ptr` can be copied, all copies share ownership, and the object is deleted when the last `std::shared_ptr` is destroyed ✅[^google]."
+  },
+  {
+   "id": "S8",
+   "line": 74,
+   "heading": "## How it works",
+   "claim": "- **What `std::move` does:** ES.56 calls it \"a cast to `&&` in disguise; it doesn't itself move anything, but marks a named object as a candidate that can be moved from\" ✅[^cg]",
+   "context": "- **What `std::move` does:** ES.56 calls it \"a cast to `&&` in disguise; it doesn't itself move anything, but marks a named object as a candidate that can be moved from\" ✅[^cg]. Tip 77 adds that the move constructor or move assignment using that reference does the work, and that a bare `std::move(foo);` statement does nothing ✅[^tip77]. Tip 55 calls `std::move` a \"name-eraser\": a promise not to read from the name again until a new value is assigned to it ✅[^tip55]."
+  },
+  {
+   "id": "S9",
+   "line": 77,
+   "heading": "## How it works",
+   "claim": "Tip 77 says the same for most standard library types, which are left in a \"valid but unspecified state\": re-assign to them or let them go out of scope, and assume nothing else ✅[^tip77]",
+   "context": "- **How to treat it:** ES.56 says to assume the object has been moved from and not to read its state again until you first set it to a new value ✅[^cg]. Tip 77 says the same for most standard library types, which are left in a \"valid but unspecified state\": re-assign to them or let them go out of scope, and assume nothing else ✅[^tip77]."
+  },
+  {
+   "id": "S10",
+   "line": 87,
+   "heading": "## How it works",
+   "claim": "Code using smart pointers is less explicit about where resources are released ✅[^google]",
+   "context": "| Smart pointers can improve readability by making ownership logic explicit, self-documenting and unambiguous, and can eliminate manual ownership bookkeeping ✅[^google] | Code using smart pointers is less explicit about where resources are released ✅[^google] |"
+  },
+  {
+   "id": "S11",
+   "line": 95,
+   "heading": "## How it works",
+   "claim": "Never use `std::auto_ptr`; use `std::unique_ptr` instead ✅[^google]",
+   "context": "5. Never use `std::auto_ptr`; use `std::unique_ptr` instead ✅[^google]."
+  },
+  {
+   "id": "S12",
+   "line": 121,
+   "heading": "## Worked example",
+   "claim": "✅[^tip55]",
+   "context": "| 2 | `w` is erased as a name; `p` inside `sink` is the single name | ES.56 comments this call \"ok, give to sink()\". The `Widget` is deleted when the owning `unique_ptr` goes out of scope, here `p` at the end of `sink` | ✅[^cg] ✅[^tip55] ✅[^google] |"
+  },
+  {
+   "id": "S13",
+   "line": 133,
+   "heading": "## Edge cases",
+   "claim": "On a `const` object the move is silently transformed into a copy, so ES.56 says never to write it there ✅[^cg]",
+   "context": "| Misconception: \"`std::move` moves\" | It is exactly equivalent to a `static_cast` to an rvalue reference type; an overload that receives the result has the option, but is not required, to move resources ✅[^cppref-move] | On a `const` object the move is silently transformed into a copy, so ES.56 says never to write it there ✅[^cg] |"
+  },
+  {
+   "id": "S14",
+   "line": 135,
+   "heading": "## Edge cases",
+   "claim": "ES.56: never write it ✅[^cg]",
+   "context": "| `return std::move(local);` | ES.56: never write it ✅[^cg] | The language already knows the local is a move candidate, and on some compilers the explicit move interferes with RVO ✅[^cg] |"
+  },
+  {
+   "id": "S15",
+   "line": 140,
+   "heading": "## Edge cases",
+   "claim": "The Core Guidelines name a few cases, such as a program that only turns an input into an output with memory proportional to the input size, where never deleting can be the optimal strategy; the R section then sets these cases aside ✅[^cg]",
+   "context": "| A leak that is acceptable | The Core Guidelines name a few cases, such as a program that only turns an input into an output with memory proportional to the input size, where never deleting can be the optimal strategy; the R section then sets these cases aside ✅[^cg] | The stated reason is performance and ease of programming, on condition that there is enough memory for the largest input and a good error message if there is not ✅[^cg] |"
+  },
+  {
+   "id": "S16",
+   "line": 148,
+   "heading": "## Trade-offs",
+   "claim": "Run-time bookkeeping, cycles that are never freed, and a design whose ownership is obscured ✅[^google]",
+   "context": "| `shared_ptr` (shared owner) | The last owner deletes the object (F.27) ✅[^cg]; for `const` objects a simple and efficient alternative to deep copying ✅[^google] | Run-time bookkeeping, cycles that are never freed, and a design whose ownership is obscured ✅[^google] |"
+  }
+ ]
+}

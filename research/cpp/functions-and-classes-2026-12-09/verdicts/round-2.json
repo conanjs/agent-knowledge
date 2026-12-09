@@ -1,0 +1,1146 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (its one ✅ claim judged as role 5, the strictest section it summarizes)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the C++ Core Guidelines' own rules and text",
+      "rank_basis": "tier B rule 2: the Core Guidelines project's own document, cited for what its rules say. For claims about C++ language behaviour (§3.1, §3.5-§3.7) it is outside that scope and falls to class Rank 3 (curated reference); role 3 allows Rank 3, so no breach. The input shows no originator evidence (only 'Editors: Bjarne Stroustrup, Herb Sutter')."
+    },
+    {
+      "ref": "[^gsg]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the Google C++ Style Guide's own rules",
+      "rank_basis": "tier B rule 2: the style guide's own home; every citation reports what the guide says."
+    },
+    {
+      "ref": "[^llvm]",
+      "url": "https://llvm.org/docs/CodingStandards.html",
+      "cache": "cache/d38d82ee5721.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the LLVM Coding Standards (LLVM project)",
+      "rank_basis": "tier B rule 2: the project's own docs, cited for that project."
+    },
+    {
+      "ref": "[^tidy-list]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+      "cache": "cache/a7146e59534c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "tier B rule 2: the project's own docs, cited for that project."
+    },
+    {
+      "ref": "[^tidy-pbv]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/pass-by-value.html",
+      "cache": "cache/c66ff816f261.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "tier B rule 2: the project's own docs, cited for that project."
+    },
+    {
+      "ref": "[^tidy-explicit]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/misc/explicit-constructor.html",
+      "cache": "cache/5d6a862c7297.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "tier B rule 2: the project's own docs, cited for that project."
+    },
+    {
+      "ref": "[^tidy-override]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/use-override.html",
+      "cache": "cache/9c139468d5f0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "tier B rule 2: the project's own docs, cited for that project."
+    },
+    {
+      "ref": "[^tidy-slicing]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/slicing.html",
+      "cache": "cache/42148f55befa.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "tier B rule 2: the project's own docs, cited for that project. §4.3 cites it for the check's own example."
+    },
+    {
+      "ref": "[^tidy-vdtor]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/virtual-class-destructor.html",
+      "cache": "cache/029729776ae1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "tier B rule 2: the project's own docs, cited for that project."
+    },
+    {
+      "ref": "[^tidy-valueparam]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/performance/unnecessary-value-param.html",
+      "cache": "cache/2ff55048d726.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "tier B rule 2: the project's own docs, cited for that project."
+    },
+    {
+      "ref": "[^gcc]",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc-15.2.0/gcc/C_002b_002b-Dialect-Options.html",
+      "cache": "cache/9e8b3836e9e0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "GCC 15.2.0 options",
+      "rank_basis": "tier B rule 2: the project's own docs, cited for that project."
+    },
+    {
+      "ref": "[^faq-const]",
+      "url": "https://isocpp.org/wiki/faq/const-correctness",
+      "cache": "cache/6113c845e8b4.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "tier B rule 4: Standard C++ Foundation FAQ, a curated reference (Rank 3)."
+    },
+    {
+      "ref": "[^faq-virt]",
+      "url": "https://isocpp.org/wiki/faq/virtual-functions",
+      "cache": "cache/45feca7497d6.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "tier B rule 4: curated reference (Rank 3)."
+    },
+    {
+      "ref": "[^faq-ctor]",
+      "url": "https://isocpp.org/wiki/faq/strange-inheritance",
+      "cache": "cache/24b93417a664.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "tier B rule 4: curated reference (Rank 3)."
+    },
+    {
+      "ref": "[^faq-op]",
+      "url": "https://isocpp.org/wiki/faq/operator-overloading",
+      "cache": "cache/503695f7cd7f.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "tier B rule 4: curated reference (Rank 3)."
+    },
+    {
+      "ref": "[^totw117]",
+      "url": "https://abseil.io/tips/117",
+      "cache": "cache/53a628f7bb93.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B rule 4: Abseil project engineering tips (Rank 4); the claims are about C++ in general, not about Abseil, so rule 2 does not apply."
+    },
+    {
+      "ref": "[^totw176]",
+      "url": "https://abseil.io/tips/176",
+      "cache": "cache/197d2014f762.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B rule 4: Abseil engineering tips (Rank 4)."
+    },
+    {
+      "ref": "[^totw142]",
+      "url": "https://abseil.io/tips/142",
+      "cache": "cache/cc84887594d2.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B rule 4: Abseil engineering tips (Rank 4)."
+    },
+    {
+      "ref": "[^totw234]",
+      "url": "https://abseil.io/tips/234",
+      "cache": "cache/d07ddf5e0889.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B rule 4: Abseil engineering tips (Rank 4)."
+    },
+    {
+      "ref": "[^totw109]",
+      "url": "https://abseil.io/tips/109",
+      "cache": "cache/c8d64ec5086f.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B rule 4: Abseil engineering tips (Rank 4)."
+    },
+    {
+      "ref": "[^totw86]",
+      "url": "https://abseil.io/tips/86",
+      "cache": "cache/7880741edca9.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B rule 4: Abseil engineering tips (Rank 4)."
+    },
+    {
+      "ref": "[^chen-dtor]",
+      "url": "https://devblogs.microsoft.com/oldnewthing/?p=39443",
+      "cache": "cache/36e4e38769e0.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B rule 4: Microsoft company engineering blog (Rank 4); reader comments from line 196 are Rank 6 and are not relied on."
+    },
+    {
+      "ref": "[^chen-pure]",
+      "url": "https://devblogs.microsoft.com/oldnewthing/?p=39613",
+      "cache": "cache/031947f5d011.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B rule 4: Microsoft company engineering blog (Rank 4); reader comments from line 249 are Rank 6 and are not relied on."
+    },
+    {
+      "ref": "[^sutter]",
+      "url": "https://herbsutter.com/2013/05/24/gotw-6a-const-correctness-part-1-3/",
+      "cache": "cache/af337ea93a3a.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B rule 4: personal blog (Rank 6); not a post on a project's official list, so rule 3 does not apply. Comments from line 115 are also Rank 6."
+    },
+    {
+      "ref": "[^fluent]",
+      "url": "https://www.fluentcpp.com/2018/04/17/pass-polymorphic-object-stl-algorithm/",
+      "cache": "cache/4048378278b3.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B rule 4: personal blog (Rank 6)."
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 58,
+    "checked_roles_1_5": 58,
+    "claims_role_6": 22,
+    "checked_role_6": 14,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "L16: The Core Guidelines call an interface \"a contract between two parts of a program\" and choose each parameter's passing form by what the function does with it: read, change, move from, forward, or produce it",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An interface is a contract between two parts of a program. ... F.18: For “will-move-from” parameters, pass by X&& and std::move the parameter",
+      "note": "Summary claim judged as role 5 (strictest of §2.1/§5.1 it summarizes); Rank 1 in scope."
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "L24: Section I opens with \"An interface is a contract between two parts of a program\"; I.1 asks to make interfaces explicit because unstated assumptions are easily overlooked and hard to test",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "I.1: Make interfaces explicit ... Correctness. Assumptions not stated in an interface are easily overlooked and hard to test.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "L26: F.16: by value and by reference to const both let the caller know the function will not modify the argument; F.17: non-const reference makes clear the object is assumed modified",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Both let the caller know that a function will not modify the argument ... This makes it clear to callers that the object is assumed to be modified.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "L30: Core Guidelines say \"currently C++20\" and almost all recommendations also apply to C++17, C++14 and C++11",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "(currently C++20, but almost all of our recommendations also apply to C++17, C++14 and C++11).",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "L30: Google guide says code should target C++20 and not use C++23 features",
+      "source": "[^gsg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Currently, code should target C++20, i.e., should not use C++23 features.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "L30: LLVM subprojects are written in standard C++17 unless otherwise documented",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unless otherwise documented, LLVM subprojects are written using standard C++17 code and avoid unnecessary vendor-specific extensions.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "L36: Parameter kinds table: in / in-out / will-move-from / forward / out, each with its passing form (F.16-F.21)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "F.17: For “in-out” parameters, pass by reference to non-const ... F.19: For “forward” parameters, pass by TP&& and only std::forward the parameter",
+      "note": "All five rows checked against the F.16-F.21 titles and bodies."
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "L46: \"Sink\" is not a parameter kind: the page uses sink as an example function name (F.16) and, in ES.56, as a descriptive term",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "void sink(unique_ptr<widget>); // input only, and moves ownership of the widget ... notably to pass it to a “sink” function",
+      "note": "Searched every 'sink' hit on the page; none names it a parameter kind."
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "L50: An invariant is a logical condition a constructor must establish for public member functions to assume; if all members vary independently no invariant is possible",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An invariant is a logical condition for the members of an object that a constructor must establish for the public member functions to assume.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "L54: A class hierarchy represents hierarchically organized concepts (only); base classes typically act as interfaces; two major uses: implementation and interface inheritance",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A class hierarchy is constructed to represent a set of hierarchically organized concepts (only). Typically base classes act as interfaces.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "L55: C.129 defines interface inheritance and implementation inheritance (\"programming by difference\") by purpose",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "interface inheritance is the use of inheritance to separate users from implementations, in particular to allow derived classes to be added and changed without affecting the users of base classes.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "L56: Google: interface inheritance is inheritance from a pure abstract base class (no state or defined methods); all other is implementation inheritance",
+      "source": "[^gsg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "“Interface inheritance” is inheritance from a pure abstract base class (one with no state or defined methods); all other inheritance is “implementation inheritance”.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "L60: Plain enum enumerators sit in the enum's scope and convert implicitly to int; enum class enumerators are local and not implicitly convertible",
+      "source": "[^totw86]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "int i = kRight; // OK: enumerator converts to int ... only local to the enum ... not implicitly convertible to integer types.",
+      "note": "Rank 4 allowed in role 2."
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "L66: Members are initialized in declaration order, independent of member-initializer order; C.47 example yields x.m1 == x.m2 == 2",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "That is the order in which the initialization happens (independent of the order of member initializers). ... Foo x(1); // surprise: x.m1 == x.m2 == 2",
+      "note": "Language-behaviour claim: outside the Core Guidelines' own-rules scope the page ranks 3 (curated reference); role 3 allows it."
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "L70: TotW #117: with a temporary argument the string \"is never copied, but only moved once\"; with an lvalue both versions copy and the by-value one also moves",
+      "source": "[^totw117]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Thanks to this optimization, the string is never copied, but only moved once ... both versions of the code make a copy of the string, but the second version also moves the string.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "L74: TotW #176: returning values can be less efficient (repeated allocation in a loop) or more efficient thanks to (N)RVO (named return value optimization), even more than output parameters (no aliasing worry)",
+      "source": "[^totw176]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "In other cases, returning values might be more efficient than you think, thanks to (N)RVO (Tip #11, Tip #166). It might even be more efficient than output parameters",
+      "note": "The page writes (N)RVO, i.e. RVO or NRVO; the doc's gloss 'named return value optimization' narrows it to NRVO, a reading the page does not give. The rest of the claim is entailed."
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "L78: Top-level const on a parameter is not part of the function's type: void F(const int); re-declares void F(int); only top-level const is ignored; never put it in non-defining declarations",
+      "source": "[^totw109]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "void F(const int); // 2: re-declaration of F(int) ... only top-level, or outermost, const qualifications of the parameter type specification are ignored.",
+      "note": "The 'never' rule is attributed to the tip, which states it as its guideline."
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "L82: A polymorphic class defines or inherits at least one virtual function; passed by value with implicit copy, only the base portion of a derived object is copied and polymorphic behaviour is corrupted",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we risk slicing: only the base portion of a derived object will be copied, and the polymorphic behavior will be corrupted.",
+      "note": "The claim conditions on a derived object, which is the case the page's 'risk' names."
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "L86: In a constructor or destructor a virtual call reaches the function of the object constructed so far; calling an unimplemented pure virtual from them is undefined behaviour",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The function called will be that of the object constructed so far, rather than a possibly overriding function in a derived class.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "L90: If a base destructor is public, code can destroy a derived object through a base pointer, undefined if that destructor is non-virtual",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "calling code can attempt to destroy a derived class object through a base class pointer, and the result is undefined if the base class’s destructor is non-virtual.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "L98: TotW #176 rewrites ExtractSpecs with out-params into std::optional<ExtractSpecsResult>; no questions about null pointers or lifetimes; outputs cannot be accessed if nullopt",
+      "source": "[^totw176]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There are no questions about null pointers because there are no pointers. ... they cannot even be accessed if nullopt is returned.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "L102: modernize-pass-by-value, which currently transforms only constructors, rewrites a constructor parameter copied into a field (diff shown)",
+      "source": "[^tidy-pbv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Currently, only constructors are transformed to make use of pass-by-value. ... + Foo(std::string Copied, const std::string &ReadOnly)",
+      "note": "Diff matches the page apart from whitespace."
+    },
+    {
+      "id": "C23",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "L115: cppcoreguidelines-slicing implements ES.63 and C.145; use(B b) called as use(d) slices d and b.f() calls B::f",
+      "source": "[^tidy-slicing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "void use(B b) { // Missing reference, intended? b.f(); // Calls B::f. } ... This check implements ES.63 and C.145",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "L119: std::vector<char> bad = {\"hello\", \"world\"}; compiles via the non-explicit iterator-range constructor and gives undefined behaviour",
+      "source": "[^totw142]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "As it is, explicit was omitted, and this example code gives undefined behavior as the second iterator is not reachable from the first.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L129: F.15/F.16: prefer simple ways; advanced techniques only after demonstrating need; two or three words usually by value; enforcement thresholds 4*sizeof(void*) and 2*sizeof(void*)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Warn when a parameter being passed by value has a size greater than 4 * sizeof(void*). ... size less or equal than 2 * sizeof(void*).",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L130: F.16 advanced: keep a copy for another destination -> const& plus && overload that std::moves; avoid T&& 'for efficiency'",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "in addition to passing by const& (for lvalues), add an overload that passes the parameter by && (for rvalues) and in the body std::moves it to its destination.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L131: F.17 in-out by non-const reference, span/iterators may be passed by value; F.19 forward by TP&& only in that case and essentially always std::forward",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In that case, and only that case, make the parameter TP&& ... should essentially always be passed onward via std::forward",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L132: F.18 will-move-from: X&& and std::move; caller must write explicit std::move for an lvalue; exception for move-only cheap-to-move owners like unique_ptr",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "X&& binds to rvalues, which requires an explicit std::move at the call site if passing an lvalue.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L133: F.20/F.21: prefer return values (self-documenting), includes large containers; listed exceptions; several values: prefer a struct, named if possible",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A return value is self-documenting, whereas an & could be either in-out or out-only and is liable to be misused.",
+      "note": "All three exceptions and 'Prefer using a named struct if possible' found."
+    },
+    {
+      "id": "C30",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L134: Google Inputs and Outputs: prefer return values; return by value else reference; input/output parameter forms; inputs before outputs, 'not a hard-and-fast rule'",
+      "source": "[^gsg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Prefer using return values over output parameters: they improve readability, and often provide the same or better performance.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L135: Google: avoid functions requiring a reference parameter to outlive the call; no rvalue references except listed cases; consume a parameter by value; overload pair allowed but by value usually preferred",
+      "source": "[^gsg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you want to “consume” an ordinary function parameter, prefer to pass it by value. ... Usually the preferred solution is just to pass by value",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L136: TotW #234: numeric and enum types usually by value; efficient-move types by value only if the callee needs its own copy; else const& for required, pointer for optional",
+      "source": "[^totw234]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Types that provide an efficient move constructor, only if the called function needs its own copy of the value.",
+      "note": "Rank 4 allowed in role 5; fallback rule also found: 'pass by reference-to-const for required parameters, and by pointer for optional ones'."
+    },
+    {
+      "id": "C33",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L142: C.2/C.8/C.9/C.133: class if invariant, struct if independent; class if any member non-public; minimize exposure; avoid protected data",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Alternative formulation: Make member data public or (preferably) private. ... protected data complicates the statement of invariants.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L143: Google Structs vs. Classes: struct only for passive data; all fields public; no invariants; 'If in doubt, make it a class.'",
+      "source": "[^gsg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All fields must be public. The struct type itself must not have invariants that imply relationships between different fields",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L144: LLVM: struct when all members public; all declarations and definitions of a class use the same keyword",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All declarations and definitions of a given class or struct must use the same keyword. ... struct should be used when all members are declared public.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L145: Google Access Control: data members private unless constants; test-fixture exception in .cc files",
+      "source": "[^gsg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Make classes’ data members private, unless they are constants.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L146: C.46-C.49: explicit single-argument constructors by default; Complex(double) exception; copy/move not explicit; declaration order; default member initializers; initialization over assignment",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Copy and move constructors should not be made explicit because they do not perform conversions.",
+      "note": "Also found: 'Prevents “use before set” errors.' (C.49)."
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L147: Google Implicit Conversions: conversion operators and single-argument constructors must be explicit; waiver via project leads; initializer_list constructors omit explicit",
+      "source": "[^gsg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Type conversion operators, and constructors that are callable with a single argument, must be marked explicit in the class definition.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L153: C.10/C.120: prefer concrete types; need a reason (use cases) for a hierarchy; no inheritance when a data member will do",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You need a reason (use cases) for using a hierarchy. ... Do not use inheritance when simply having a data member will do.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L154: I.25/C.121: prefer empty abstract classes as interfaces; pure abstract base; public pure virtuals plus default/empty virtual destructor",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Interfaces should normally be composed entirely of public pure virtual functions and a default/empty virtual destructor.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L155: Google Inheritance: composition often more appropriate; all inheritance public; is-a; private data; final allowed; multiple implementation inheritance strongly discouraged",
+      "source": "[^gsg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All inheritance should be public. If you want to do private inheritance, you should be including an instance of the base class as a member instead.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L156: C.128/C.132/C.139: exactly one of virtual, override, final; more than one redundant; no virtual without reason; final on classes sparingly",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, writing more than one of these three is both redundant and a potential source of errors.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L157: Google: annotate overrides with exactly one of override or (less frequently) final; no virtual on an override; non-override marked override will not compile",
+      "source": "[^gsg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Explicitly annotate overrides of virtual functions or virtual destructors with exactly one of an override or (less frequently) final specifier.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L158: C.35/C.67: base destructor public+virtual or protected+non-virtual; polymorphic class suppresses public copy/move (=delete if no data, else protected)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the class has no data, =delete the copy/move functions. Otherwise, make them protected.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L159: LLVM: a header class with a vtable must have at least one out-of-line virtual method, else vtable and RTTI are copied into every object file",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it must always have at least one out-of-line virtual method in the class. Without this, the compiler will copy the vtable and RTTI into every .o file",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L165: C.160/C.161/C.164/C.167/C.168 operator rules (conventional meaning, symmetric non-members, no implicit conversion operators, namespace of operands for ADL)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unless you use a non-member function for (say) ==, a == b and b == a will be subtly different.",
+      "note": "Claim says 'can be', weaker than the page's 'will be'."
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L166: Google Operator Overloading decision: obvious meaning, own types, same headers/namespaces, non-member binary ops, non-member operator==, no &&, ||, comma, unary &, no UDLs",
+      "source": "[^gsg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Do not overload &&, ||, , (comma), or unary &. Do not overload operator\"\", i.e., do not introduce user-defined literals.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L172: Con.1/2/3/5 with the Con.1 exceptions (returned local, by-value parameters not enforced)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A member function should be marked const unless it changes the object’s observable state.",
+      "note": "Con.1 exceptions found: returned local 'should not be declared const'; 'don’t enforce this rule for function parameters'."
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L173: Google const/constexpr decision: const in APIs; not on by-value params in declarations; const methods unless logical state change or unsafe concurrently; constexpr not to force inlining",
+      "source": "[^gsg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Declare methods to be const unless they alter the logical state of the object ... or they can’t safely be invoked concurrently.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L174: Enum.3/5/7: prefer class enums; no ALL_CAPS (macro clashes); underlying type only when necessary, e.g. forward declaration",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Specifying the underlying type is necessary to forward-declare an enum or enum class",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L175: Google: name enumerators like constants (kEnumName), not macros; macro style caused name collisions",
+      "source": "[^gsg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This caused problems with name collisions between enum values and macros.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L176: LLVM: no default label in a fully covered switch, else -Wswitch will not fire for new enumerators",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you write a default label on a fully covered switch over an enumeration then the -Wswitch warning won’t fire when new elements are added",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L180: The clang-tidy pages are the in-progress 24.0.0git documentation, not a release",
+      "source": "[^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Extra Clang Tools 24.0.0git (In-Progress) Release Notes",
+      "note": "Shown in the page's navigation as the version of the documentation set."
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L184: modernize-use-override adds override and removes virtual",
+      "source": "[^tidy-override]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Adds override (introduced in C++11) to overridden virtual functions and removes virtual from those functions as it is not required.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L185: misc-explicit-constructor flags non-explicit single-argument constructors and conversion operators; copy/move and initializer_list constructors should not be explicit",
+      "source": "[^tidy-explicit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, copy and move constructors should not be explicit, as well as constructors taking a single initializer_list argument.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L186: cppcoreguidelines-virtual-class-destructor flags classes with virtual functions whose destructor is neither public+virtual nor protected+non-virtual, used as base or not",
+      "source": "[^tidy-vdtor]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that this check will diagnose a class with a virtual method regardless of whether the class is used as a base class or not.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L187: performance-unnecessary-value-param flags expensive by-value params where const& suffices; suggests std::move when only copied/assigned once with non-trivial move",
+      "source": "[^tidy-valueparam]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the parameter is not const, only copied or assigned once and has a non-trivial move-constructor or move-assignment operator respectively the check will suggest to move it.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "L188: GCC -Wdelete-non-virtual-dtor (-Wall), -Wnon-virtual-dtor, -Wreorder (rearranges, -Wall), -Wsuggest-override",
+      "source": "[^gcc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The compiler rearranges the member initializers for i and j to match the declaration order of the members, emitting a warning to that effect. This warning is enabled by -Wall.",
+      "note": "All four option entries read."
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "L194: F.16 marks f4(const int&) 'bad: overhead on access'; small objects copy faster than by reference (no extra indirection)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "void f4(const int& x); // bad: overhead on access in f4()",
+      "note": "Sample: first of the remaining role-6 claims (k = 2)."
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "L196: C.131: trivial getters/setters add no semantic value; could be a struct; accessor justified by invariant maintenance or type conversion",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A trivial getter or setter adds no semantic value; the data item could just as well be public.",
+      "note": "Sample."
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "L198: Google: with implementation inheritance the sub-class code is spread between base and sub-class, harder to understand",
+      "source": "[^gsg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "because the code implementing a sub-class is spread between the base and the sub-class, it can be more difficult to understand an implementation.",
+      "note": "Sample."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "L202: TotW #176: return values may be more/less efficient; output params leave contract unanswerable from the signature, unenforced, and add call-site boilerplate",
+      "source": "[^totw176]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "One cannot answer any of these questions from the function signature alone, and cannot rely on the C++ compiler to enforce these contracts.",
+      "note": "Sample."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "L206: ES.63: slicing most often leads to errors; example result meaningless; first defense is a base class that disallows it",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The result will be meaningless because the center and radius will not be copied from c into s. The first defense against this is to define the base class Shape not to allow this.",
+      "note": "Sample."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "L206: std::transform takes its function object by value, so a Base const& to a Derived is copied as Base; std::ref fixes it",
+      "source": "[^fluent]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "making a copy of base creates a Base object, and not a Derived object.",
+      "note": "Rank 6 citation in role 6: allowed; checked because it cites Rank 6."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "L210: isocpp FAQ: overloading should reduce cost and defect rate; && and || do not short-circuit; comma loses ordering; x + y as x += y breaks expectations",
+      "source": "[^faq-op]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The overloaded versions of these do not short-circuit",
+      "note": "Sample. Also found: 'to reduce the cost and defect rate in code that uses your class'."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "L214: Members initialized in declaration order; C.47 reason 'to minimize confusion and errors'; example x.m1 == x.m2 == 2",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To minimize confusion and errors. That is the order in which the initialization happens (independent of the order of member initializers).",
+      "note": "Sample."
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "L218: Chen: delete p invokes the pointer class's destructor; 'virtual destructor iff virtual method' is wrong in both directions (COM example)",
+      "source": "[^chen-dtor]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Some people say that you need a virtual destructor if and only if you have a virtual method. This is wrong in both directions.",
+      "note": "Conflict claim; passage is above the reader-comments line 196."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "L218: The FAQ gives 'virtual if any virtual function' only as a rule of thumb that usually protects you; its condition is deletion through a base pointer",
+      "source": "[^faq-virt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Here’s a simplified rule of thumb that usually protects you and usually doesn’t cost you anything: make your destructor virtual if your class has any virtual functions.",
+      "note": "Conflict claim."
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "L219: Chen describes the 'pure virtual function call' error being raised and the program terminated",
+      "source": "[^chen-pure]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When this happens, the “pure virtual function call” error is raised and the program is terminated.",
+      "note": "Conflict claim; passage above reader-comments line 249."
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "L220: TotW #117 passes a stored copy by value, limits it to parameters that must be copied, calls const& simpler, safer and a good default, setter caveat",
+      "source": "[^totw117]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "passing by const reference is simpler and safer, so it’s still a good default choice.",
+      "note": "Conflict claim."
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "L221: Sutter: since C++11 const on a possibly shared object means 'read-only, or safe to read concurrently'; bitwise const or internally synchronized",
+      "source": "[^sutter]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const now really does mean “read-only, or safe to read concurrently”—either truly physically/bitwise const, or internally synchronized",
+      "note": "Rank 6 source in a role-6 conflict bullet; passage at line 83, above reader-comments line 115."
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "L240: modernize-pass-by-value can generate wrong code when the referenced object is modified through a hidden reference before the init-list assignment",
+      "source": "[^tidy-pbv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A situation where the generated code can be wrong is when the object referenced is modified before the assignment in the init-list through a “hidden” reference.",
+      "note": "Sample."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Result of delete through a base pointer with a non-virtual destructor",
+      "winner": "[^cg] C.35 (rank 3 for language behaviour) and [^faq-virt] rank 3: undefined behaviour",
+      "loser": "[^chen-dtor] rank 4: the pointer class's destructor runs",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.2)",
+      "ok": true
+    },
+    {
+      "topic": "Calling a pure virtual function from a base constructor",
+      "winner": "[^cg] C.82: undefined behaviour",
+      "loser": "[^chen-pure] rank 4: 'pure virtual function call' error and termination (one runtime)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.2)",
+      "ok": true
+    },
+    {
+      "topic": "Passing an input the function stores a copy of",
+      "winner": "[^cg] F.16 rank 1 (own-rules scope): const& plus && overload",
+      "loser": "[^totw117] rank 4: by value",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.2); §3.2 only describes the copy-elision mechanism and §5.1 states F.16",
+      "ok": true
+    },
+    {
+      "topic": "Meaning of const on a member function",
+      "winner": "[^gsg] rank 1 states both conditions (§5.5); [^cg] Con.2 observable state",
+      "loser": "[^sutter] rank 6: bitwise const or internally synchronized",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.2)",
+      "ok": true
+    },
+    {
+      "topic": "Rule differences between the Core Guidelines, Google and LLVM (consumed parameter, accessors, struct/class, override specifier, explicit waiver, final)",
+      "winner": "none needed: each §5 row is attributed to its own guide and is true of that guide",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.3 table)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "§3.3 (line 74) glosses TotW #176's '(N)RVO' as 'named return value optimization'; the page writes '(N)RVO (Tip #11, Tip #166)', which covers both RVO and NRVO, so the gloss narrows the term."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "The examples are quoted from their pages, not run (the doc says so). §4.1 is a before/after API rewrite with no input and result, and §4.2 is a tool diff; only §4.3 and §4.4 pair a concrete input with its result."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 3. How it works",
+      "action": "In §3.3, change '(N)RVO (named return value optimization)' to '(N)RVO (return value optimization, named or unnamed)', matching [^totw176], which writes '(N)RVO (Tip #11, Tip #166)'."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: in §4.1, add a concrete call and its result from [^totw176] (an invalid doodad returns nullopt, and the caller then cannot access foo_spec or bar_spec), so each example pairs an input with an output."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 72,
+    "claims": 72,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

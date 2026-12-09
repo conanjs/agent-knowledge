@@ -1,0 +1,130 @@
+{
+ "doc_claims": 85,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   2,
+   1
+  ],
+  "## Scope": [
+   1,
+   1
+  ],
+  "## Catalog": [
+   67,
+   11
+  ],
+  "## Lookup notes": [
+   15,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "The Google C++ Style Guide and Abseil tip 126 state their own rules on the same ground, and they differ from the Core Guidelines on how many copy and move operations a class has to declare ✅[^google]",
+   "context": "**TL;DR:** The C++ Core Guidelines give resource management two rule families: the R rules (who owns an object, which smart pointer holds it, how a smart pointer is passed to a function) and the C rules for the special member functions (destructor, copy and move operations). Their centre is C.20, \"If you can avoid defining default operations, do\" (the rule of zero), and C.21, define or `=delete` all of them once you define or `=delete` any (the rule of five) ✅[^cg]. The Google C++ Style Guide and Abseil tip 126 state their own rules on the same ground, and they differ from the Core Guidelines on how many copy and move operations a class has to declare ✅[^google]."
+  },
+  {
+   "id": "S2",
+   "line": 23,
+   "heading": "## Scope",
+   "claim": "\"by name\" means the check list names a check whose name matches the rule; the list page itself gives only check names, whether a check offers fixes, and aliases, and the `cppcoreguidelines-` prefix is described as \"Checks related to C++ Core Guidelines\" ✅[^tidy-main]",
+   "context": "- **Check column:** \"implements\" means the check's own page says it implements that rule. \"by name\" means the check list names a check whose name matches the rule; the list page itself gives only check names, whether a check offers fixes, and aliases, and the `cppcoreguidelines-` prefix is described as \"Checks related to C++ Core Guidelines\" ✅[^tidy-main]. The check pages of the \"by name\" checks were not read."
+  },
+  {
+   "id": "S3",
+   "line": 37,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| R.10 | Avoid `malloc()` and `free()` | avoid | They do not support construction and destruction and do not mix well with `new` and `delete` | `cppcoreguidelines-no-malloc` (by name) | ✅[^cg] |"
+  },
+  {
+   "id": "S4",
+   "line": 54,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| R.30 | Take smart pointers as parameters only to explicitly express lifetime semantics | do, \"only\" | The rule's body is \"See F.7\". F.7 (for general use, take `T*` or `T&` arguments rather than smart pointers): passing a smart pointer transfers or shares ownership, and it restricts the function to callers that use smart pointers | none named | ✅[^cg] |"
+  },
+  {
+   "id": "S5",
+   "line": 77,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| C.32 | If a class has a raw pointer (`T*`) or reference (`T&`), consider whether it might be owning | consider | \"There is a lot of code that is non-specific about ownership\" | none named | ✅[^cg] |"
+  },
+  {
+   "id": "S6",
+   "line": 89,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| C.62 | Make copy assignment safe for self-assignment | do | If `x = x` changes the value of `x`, \"people will be surprised and bad errors will occur (often including leaks)\" | `bugprone-unhandled-self-assignment` (by name) | ✅[^cg] |"
+  },
+  {
+   "id": "S7",
+   "line": 93,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| C.66 | Make move operations `noexcept` | do | A throwing move violates most people's reasonable assumptions; a non-throwing move is used more efficiently by standard-library and language facilities | `cppcoreguidelines-noexcept-move-operations` (by name) | ✅[^cg] |"
+  },
+  {
+   "id": "S8",
+   "line": 94,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| C.67 | A polymorphic class should suppress public copy/move | should | Passed by value by accident, it risks slicing: only the base portion is copied. If the class has no data, `=delete` the copy and move functions; otherwise make them protected. Stated exception: exception classes must be polymorphic and copy-constructible | `cppcoreguidelines-slicing` (by name) | ✅[^cg] |"
+  },
+  {
+   "id": "S9",
+   "line": 108,
+   "heading": "## Catalog",
+   "claim": "✅[^google]",
+   "context": "| Have single, fixed owners for dynamically allocated objects, and transfer ownership with smart pointers | prefer | Smart pointers make ownership logic \"explicit, self-documenting, and unambiguous\" and remove manual ownership bookkeeping | ✅[^google] |"
+  },
+  {
+   "id": "S10",
+   "line": 109,
+   "heading": "## Catalog",
+   "claim": "✅[^google]",
+   "context": "| If dynamic allocation is necessary, keep ownership with the code that allocated it; if other code needs access, consider passing a copy, or a pointer or reference without transferring ownership | prefer; consider | Pointer semantics are more complicated than value semantics, and the guide says the performance costs of value semantics \"are often overestimated\" | ✅[^google] |"
+  },
+  {
+   "id": "S11",
+   "line": 110,
+   "heading": "## Catalog",
+   "claim": "✅[^google]",
+   "context": "| Use `std::unique_ptr` to make ownership transfer explicit, for example `std::unique_ptr<Foo> FooFactory();` and `void FooConsumer(std::unique_ptr<Foo> ptr);` | prefer | The rule's own purpose clause: \"to make ownership transfer explicit\" | ✅[^google] |"
+  },
+  {
+   "id": "S12",
+   "line": 129,
+   "heading": "## Catalog",
+   "claim": "✅[^totw126]",
+   "context": "| Use smart pointers (most commonly `std::unique_ptr`) instead of raw pointers when dynamically allocating objects | should prefer | A consistent story around allocation and ownership transfer, and a clearer visual signal where code needs closer inspection for ownership issues | ✅[^totw126] |"
+  },
+  {
+   "id": "S13",
+   "line": 140,
+   "heading": "## Catalog",
+   "claim": "✅[^tidy-vcd]",
+   "context": "| `cppcoreguidelines-virtual-class-destructor` | Its page: implements C.35; it diagnoses a class with a virtual method whether or not the class is used as a base class | yes ✅[^tidy-list] | ✅[^tidy-vcd] |"
+  },
+  {
+   "id": "S14",
+   "line": 152,
+   "heading": "## Lookup notes",
+   "claim": "- **A virtual destructor is a declared destructor.** C.21's example defines it as `virtual ~AbstractBase() = default;` and, to prevent slicing as per C.67, makes the copy and move operations protected or `=delete`d ✅[^cg]",
+   "context": "- **A virtual destructor is a declared destructor.** C.21's example defines it as `virtual ~AbstractBase() = default;` and, to prevent slicing as per C.67, makes the copy and move operations protected or `=delete`d ✅[^cg]. With `AllowSoleDefaultDtor` set to true (default false), the C.21 check triggers on a destructor only if it is defined and not defaulted ✅[^tidy-smf]."
+  },
+  {
+   "id": "S15",
+   "line": 156,
+   "heading": "## Lookup notes",
+   "claim": "- **\"by name\" is weaker than \"implements\".** Before turning on a \"by name\" check for a rule, read that check's own page: the check list does not say what a check flags ✅[^tidy-list]",
+   "context": "- **\"by name\" is weaker than \"implements\".** Before turning on a \"by name\" check for a rule, read that check's own page: the check list does not say what a check flags ✅[^tidy-list]."
+  }
+ ]
+}

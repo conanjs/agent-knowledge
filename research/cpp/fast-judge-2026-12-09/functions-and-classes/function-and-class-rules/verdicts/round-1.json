@@ -1,0 +1,363 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 5,
+      "note": "Summary of the Catalog (role 5) and Lookup notes (role 6); takes the strictest role, 5"
+    },
+    {
+      "heading": "## Scope",
+      "role": 1
+    },
+    {
+      "heading": "## Catalog",
+      "role": 5
+    },
+    {
+      "heading": "### Functions: definitions (Core Guidelines)",
+      "role": 5
+    },
+    {
+      "heading": "### Functions: parameter passing in outline (Core Guidelines)",
+      "role": 5
+    },
+    {
+      "heading": "### Functions: return values (Core Guidelines)",
+      "role": 5
+    },
+    {
+      "heading": "### Functions: lambdas and default arguments (Core Guidelines)",
+      "role": 5
+    },
+    {
+      "heading": "### Classes and constructors (Core Guidelines)",
+      "role": 5
+    },
+    {
+      "heading": "### Class hierarchies (Core Guidelines)",
+      "role": 5
+    },
+    {
+      "heading": "### Overloaded operators (Core Guidelines)",
+      "role": 5
+    },
+    {
+      "heading": "### `const` (Core Guidelines)",
+      "role": 5
+    },
+    {
+      "heading": "### Enumerations (Core Guidelines)",
+      "role": 5
+    },
+    {
+      "heading": "### Google C++ Style Guide on the same points",
+      "role": 5
+    },
+    {
+      "heading": "### What the LLVM Coding Standards add",
+      "role": 5
+    },
+    {
+      "heading": "## Lookup notes",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "C++ Core Guidelines (the rules and their stated reasons)",
+      "rank_basis": "step 2 rule 2: the guidelines project's own published document; claims are about that document's rules"
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Google C++ Style Guide (its own rules)",
+      "rank_basis": "step 2 rule 2: the style guide's own home; claims are about that guide's rules"
+    },
+    {
+      "ref": "[^llvm]",
+      "url": "https://llvm.org/docs/CodingStandards.html",
+      "cache": "cache/d38d82ee5721.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "LLVM Coding Standards (LLVM project)",
+      "rank_basis": "step 2 rule 2: LLVM project's own docs; claims are about LLVM's coding standards"
+    },
+    {
+      "ref": "[^tidy-list]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+      "cache": "cache/a7146e59534c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy (check names, aliases, fix flags)",
+      "rank_basis": "step 2 rule 2: clang-tidy's own docs; claims are about clang-tidy's check list"
+    },
+    {
+      "ref": "[^tidy]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/",
+      "cache": "cache/1cfcb129aa5d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy (check groups)",
+      "rank_basis": "step 2 rule 2: clang-tidy's own docs; claim is about clang-tidy's check group prefixes"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 116,
+    "checked_roles_1_5": 13,
+    "claims_role_6": 25,
+    "checked_role_6": 2,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "while Google's guide says \"When in doubt, use overloads\"",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In some other cases, default arguments can improve the readability ... so they are allowed. When in doubt, use overloads.",
+      "note": "Exact quote in the Default Arguments decision (line 2321)."
+    },
+    {
+      "id": "S2",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Both tell the caller the function will not modify the argument, and both allow initialization by rvalues",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Both let the caller know that a function will not modify the argument, and both allow initialization by rvalues.",
+      "note": "F.16 Reason."
+    },
+    {
+      "id": "S3",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Confusing: `[=]` looks like capture by value but captures data members by reference, through the `this` pointer",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Writing [=] in a member function appears to capture by value, but actually captures data members by reference because it actually captures the invisible this pointer by value.",
+      "note": "F.54 Reason."
+    },
+    {
+      "id": "S4",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Less coupling, fewer functions that can modify object state, fewer functions to change after a change of representation",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Less coupling than with member functions, fewer functions that can cause trouble by modifying object state, reduces the number of functions that need to be modified after a change in representation.",
+      "note": "C.4 Reason; faithful paraphrase."
+    },
+    {
+      "id": "S5",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "A constructor establishes the invariant; a user should be able to assume a constructed object is usable",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A constructor establishes the invariant for a class. A user of a class should be able to assume that a constructed object is usable.",
+      "note": "C.41 Reason."
+    },
+    {
+      "id": "S6",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "`cppcoreguidelines-virtual-class-destructor`",
+      "source": "[^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cppcoreguidelines-virtual-class-destructor",
+      "note": "Check name present in the list (lines 743 and 2273); the doc pairs checks by name only, as its Scope says."
+    },
+    {
+      "id": "S7",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Capping a hierarchy with `final` classes is rarely needed for logical reasons and can damage the hierarchy's extensibility",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Capping a hierarchy with final classes is rarely needed for logical reasons and can be damaging to the extensibility of a hierarchy.",
+      "note": "C.139 Reason."
+    },
+    {
+      "id": "S8",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "To avoid a called function unexpectedly changing the value",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To avoid a called function unexpectedly changing the value.",
+      "note": "Con.3 Reason."
+    },
+    {
+      "id": "S9",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "A virtual call takes its defaults from the static type of the target object, and overrides are not guaranteed to declare the same defaults",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The defaults for arguments in a virtual function call are determined by the static type of the target object, and there's no guarantee that all overrides of a given function declare the same defaults.",
+      "note": "Default Arguments, Cons."
+    },
+    {
+      "id": "S10",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "`google-default-arguments`",
+      "source": "[^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "google-default-arguments",
+      "note": "Check name present in the list (lines 773 and 2336)."
+    },
+    {
+      "id": "S11",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Direct user access to the fields may break such invariants",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The struct type itself must not have invariants that imply relationships between different fields, since direct user access to those fields may break those invariants",
+      "note": "Structs vs. Classes; the row's 'must' strength also matches the page."
+    },
+    {
+      "id": "S12",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Composition is often more appropriate; with implementation inheritance the code of a sub-class is spread between base and sub-class",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Composition is often more appropriate than inheritance. ... For implementation inheritance, because the code implementing a sub-class is spread between the base and the sub-class",
+      "note": "Inheritance summary and Cons."
+    },
+    {
+      "id": "S13",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Without it the compiler copies the vtable and RTTI into every `.o` file that includes the header, bloating `.o` sizes and increasing link times",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Without this, the compiler will copy the vtable and RTTI into every .o file that #includes the header, bloating .o file sizes and increasing link times.",
+      "note": "Provide a Virtual Method Anchor for Classes in Headers; the row's 'must' matches 'it must always have'."
+    },
+    {
+      "id": "S14",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "Google bans defaults on virtual functions altogether",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Default arguments are banned on virtual functions, where they don't work properly",
+      "note": "Default Arguments, Decision."
+    },
+    {
+      "id": "S15",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "Google keys on \"passive objects that carry data\" with all fields public and no cross-field invariants, and allows `struct` for stateless types such as traits \"for consistency with STL\"",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "structs should be used for passive objects that carry data ... All fields must be public. ... For consistency with STL, you can use struct instead of class for stateless types, such as traits",
+      "note": "Structs vs. Classes; all three parts found."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Default arguments versus overloads (F.51 vs Google)",
+      "winner": "none needed: each guide's rule is stated as that guide's own (both rank 1 in their own scope)",
+      "loser": "n/a",
+      "where_loser_is": "## Lookup notes",
+      "ok": true
+    },
+    {
+      "topic": "struct versus class tests (Core Guidelines, Google, LLVM)",
+      "winner": "none needed: attributed per guide",
+      "loser": "n/a",
+      "where_loser_is": "## Lookup notes",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Lookup notes",
+      "rule": "structure",
+      "evidence": "Role-6 content is sound but given as prose bullets rather than a decision table; Takeaways partly repeats Lookup notes. Roles 2-4 are absent, which suits a reference-type doc."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Lookup notes",
+      "action": "Optional: add a small decision table (point of disagreement | Core Guidelines | Google | LLVM | pick when) summarizing the bullets, keeping each cell's existing citation ([^cg], [^google], [^llvm])."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -1,0 +1,378 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 5
+    },
+    {
+      "heading": "## Scope",
+      "role": 1
+    },
+    {
+      "heading": "## Catalog",
+      "role": 5
+    },
+    {
+      "heading": "### C++ Core Guidelines: section E (error handling)",
+      "role": 5
+    },
+    {
+      "heading": "### C++ Core Guidelines: related rules outside section E",
+      "role": 5
+    },
+    {
+      "heading": "### Google C++ Style Guide",
+      "role": 5
+    },
+    {
+      "heading": "### LLVM Coding Standards and Programmer's Manual",
+      "role": 5
+    },
+    {
+      "heading": "### Standard facilities, as these guides describe them",
+      "role": 5
+    },
+    {
+      "heading": "### clang-tidy checks on this topic, by name",
+      "role": 5
+    },
+    {
+      "heading": "## Lookup notes",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the C++ Core Guidelines' own rules and what they state",
+      "rank_basis": "tier B, rule 2: the guideline project's own published document, cited for its own rules. Outside that scope (plain C++ language facts) it falls to class: curated reference, Rank 3."
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the Google C++ Style Guide's own rules and statements",
+      "rank_basis": "tier B, rule 2: the style guide's own home, cited for its own rules. Outside that scope, class: company engineering literature, Rank 4."
+    },
+    {
+      "ref": "[^llvm-cs]",
+      "url": "https://llvm.org/docs/CodingStandards.html",
+      "cache": "cache/d38d82ee5721.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the LLVM project",
+      "rank_basis": "tier B, rule 2: LLVM's own docs, cited for LLVM's own coding rules."
+    },
+    {
+      "ref": "[^llvm-pm]",
+      "url": "https://llvm.org/docs/ProgrammersManual.html",
+      "cache": "cache/3b6a83b99da0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the LLVM project",
+      "rank_basis": "tier B, rule 2: LLVM's own docs, cited for LLVM's error-handling scheme."
+    },
+    {
+      "ref": "[^tidy-list]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+      "cache": "cache/a7146e59534c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy (Extra Clang Tools)",
+      "rank_basis": "tier B, rule 2: the project's own docs, cited for its own check names and aliases."
+    },
+    {
+      "ref": "[^cppref-expected]",
+      "url": "https://en.cppreference.com/w/cpp/utility/expected",
+      "cache": "cache/df55eab4b13b.txt",
+      "tier": "B",
+      "rank": 5,
+      "rank_basis": "tier B, class: a community-edited wiki reference. Rank 3 (curated reference) and Rank 5 (tertiary) both fit; the higher number is taken because the page is community-edited, not formally vetted."
+    },
+    {
+      "ref": "[^cppref-noexcept]",
+      "url": "https://en.cppreference.com/w/cpp/language/noexcept_spec",
+      "cache": "cache/44d51ae223dd.txt",
+      "tier": "B",
+      "rank": 5,
+      "rank_basis": "tier B, class: same as [^cppref-expected]."
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 65,
+    "checked_roles_1_5": 12,
+    "claims_role_6": 15,
+    "checked_role_6": 3,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "LLVM does not use exceptions or RTTI (run-time type information) and reports recoverable errors through its `Error` and `Expected<T>` return types",
+      "source": "[^llvm-cs] [^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "llvm-cs: \"LLVM does not use exceptions or RTTI (runtime type information\"; llvm-pm: \"Recoverable errors are modeled using LLVM's Error scheme. This scheme represents errors using function return values\"",
+      "note": "Expected<T> is described in llvm-pm line 1117 for functions that can fail but need to return a value. Judged against both citations of the sentence together."
+    },
+    {
+      "id": "S2",
+      "section": "### C++ Core Guidelines: section E (error handling)",
+      "role": 5,
+      "claim": "E.5 Enforcement: Flag classes with private state without a constructor",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Flag classes with private state without a constructor (public, protected, or private).",
+      "note": "Under E.5's Enforcement heading."
+    },
+    {
+      "id": "S3",
+      "section": "### C++ Core Guidelines: related rules outside section E",
+      "role": 5,
+      "claim": "C.44 Enforcement: Flag throwing default constructors",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Enforcement / Flag throwing default constructors",
+      "note": "Directly before the C.45 heading, so it is C.44's Enforcement."
+    },
+    {
+      "id": "S4",
+      "section": "### Google C++ Style Guide",
+      "role": 5,
+      "claim": "Prioritize interface simplicity over supporting every possible throwing scenario",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Even for other potential failures you should prioritize interface simplicity over supporting all possible exception throwing scenarios",
+      "note": "Given as the row's stated reason; the row's Strength column keeps the guide's \"prefer\"."
+    },
+    {
+      "id": "S5",
+      "section": "### LLVM Coding Standards and Programmer's Manual",
+      "role": 5,
+      "claim": "Put an error message in the assertion statement: it is printed when the assertion trips and helps whoever debugs it",
+      "source": "[^llvm-cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "make sure to put some kind of error message in the assertion statement, which is printed if the assertion is tripped. This helps the poor debugger make sense",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "### LLVM Coding Standards and Programmer's Manual",
+      "role": 5,
+      "claim": "These errors represent bugs within the program itself",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Programmatic errors are violations of program invariants or API contracts, and represent bugs within the program itself.",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "### LLVM Coding Standards and Programmer's Manual",
+      "role": 5,
+      "claim": "A new error type elsewhere can make a formerly exhaustive handler list non-exhaustive, risking unexpected termination",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the introduction of a new error type elsewhere in the program can easily turn a formerly exhaustive list of errors into a non-exhaustive list, risking unexpected program termination",
+      "note": ""
+    },
+    {
+      "id": "S8",
+      "section": "### LLVM Coding Standards and Programmer's Manual",
+      "role": 5,
+      "claim": "The `Error` scheme is the ideal throughout LLVM; some places have not been practical to convert",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "While it would be ideal to use this error handling scheme throughout LLVM, there are places where this hasn't been practical to apply.",
+      "note": "Paraphrase keeps the meaning."
+    },
+    {
+      "id": "S9",
+      "section": "### Standard facilities, as these guides describe them",
+      "role": 5,
+      "claim": "`noexcept` operator: performs a compile-time check that returns true if an expression is declared to not throw any exceptions (Google guide)",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The noexcept operator performs a compile-time check that returns true if an expression is declared to not throw any exceptions.",
+      "note": "The table frames it as what the guide states, so it is inside the guide's Rank 1 scope; even as a language fact the guide's class rank (4) is allowed in role 5."
+    },
+    {
+      "id": "S10",
+      "section": "### Standard facilities, as these guides describe them",
+      "role": 5,
+      "claim": "To rethrow a caught exception use `throw;` not `throw e;`, which would throw a new copy of `e` sliced to its static type (Core Guidelines E.15)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To rethrow a caught exception use throw; not throw e;. Using throw e; would throw a new copy of e (sliced to the static type std::exception, when",
+      "note": "In E.15's Note. The page's example names the static type std::exception; the claim states the same thing generally."
+    },
+    {
+      "id": "S11",
+      "section": "### Standard facilities, as these guides describe them",
+      "role": 5,
+      "claim": "\"Exceptions are the only way for a constructor to fail\"; a factory function or an `Init()` method can simulate it, at the price of heap allocation or a new \"invalid\" state (listed as a pro of exceptions)",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Exceptions are the only way for a constructor to fail. We can simulate this with a factory function or an Init() method, but these require heap allocation or a new \"invalid\" state",
+      "note": "Sits under the Exceptions section's Pros heading (line 2597)."
+    },
+    {
+      "id": "S12",
+      "section": "### clang-tidy checks on this topic, by name",
+      "role": 5,
+      "claim": "`cert-err09-cpp` and `cert-err61-cpp` are aliases of `misc-throw-by-value-catch-by-reference`",
+      "source": "[^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Check aliases table: cert-err09-cpp | misc-throw-by-value-catch-by-reference; cert-err61-cpp | misc-throw-by-value-catch-by-reference",
+      "note": "Both rows appear in the \"Check aliases\" table (from line 3561)."
+    },
+    {
+      "id": "S13",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "The Core Guidelines accept that some code cannot throw. They name hard-real-time systems without timing tools and code with ill-defined ownership as cases, and E.25–E.28 are written for them: simulate RAII, fail fast, use error codes systematically, avoid global error state",
+      "source": "[^cg]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "This section deals with the cases where you either do not have an efficient implementation of exceptions, or have such a rat's nest of old-style code (e.g., lots of pointers, ill-defined ownership",
+      "note": "The cases are in E.25's Note, and E.25–E.27 are titled \"If you can't throw exceptions\". E.28 is not: it is a general rule (\"Avoid error handling based on global state\") that the page does not limit to code that cannot throw. Saying E.28 is written for no-throw code widens what the page says."
+    },
+    {
+      "id": "S14",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "The Core Guidelines say \"Signaling errors in a way that cannot be ignored requires exceptions\" and suggest `[[nodiscard]]` to encourage checking a returned error indicator",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Signaling errors in a way that cannot be ignored requires exceptions. ... the caller now has to remember to test the return value. To encourage doing so, consider adding a [[nodiscard]].",
+      "note": "Both passages are in E.25 (lines 17249 and 17292)."
+    },
+    {
+      "id": "S15",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "`reportFatalInternalError` is the LLVM tool for reporting an invariant violation even in builds without assertions",
+      "source": "[^llvm-pm]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Additionally, reportFatalInternalError can be used to report invariant violations even in builds that do not enable assertions",
+      "note": "The page says it \"can be used\", as an addition. It does not say it is the one tool for this, which \"the LLVM tool\" implies."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Whether to use C++ exceptions: Core Guidelines (use exceptions and RAII) vs Google (no exceptions, existing code) vs LLVM (no exceptions, code size)",
+      "winner": "none needed: each is Rank 1 only for its own project's rules",
+      "loser": "none",
+      "where_loser_is": "## Lookup notes (each position stated with its own source and reason; the doc says no common winner)",
+      "ok": true
+    },
+    {
+      "topic": "noexcept violation: Google says the program crashes via std::terminate; cppreference adds the stack may or may not be unwound",
+      "winner": "[^google] rank 1 for its own statement; [^cppref-noexcept] rank 5 adds detail",
+      "loser": "none (complementary, not contradictory)",
+      "where_loser_is": "## Lookup notes",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Lookup notes",
+      "rule": "grounding",
+      "evidence": "S13: says E.25–E.28 are written for code that cannot throw; on the page only E.25–E.27 carry that condition, and E.28 is a general rule."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Lookup notes",
+      "rule": "grounding",
+      "evidence": "S15: calls reportFatalInternalError \"the LLVM tool\" for this; the Programmer's Manual only says it \"can be used\", introduced with \"Additionally\"."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Takeaways",
+      "rule": "structure",
+      "evidence": "Takeaways mostly restate the Catalog and add an uncited statement (Google believes move constructors should not throw except on allocation failure). The statement is true per the Google page but carries no citation."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Lookup notes",
+      "action": "In the second bullet, write \"E.25–E.27 are written for them (simulate RAII, fail fast, use error codes systematically), and E.28 adds a general rule to avoid global error state such as errno\" [^cg]."
+    },
+    {
+      "section": "## Lookup notes",
+      "action": "In the 'Assertions vanish in release builds' bullet, replace \"`reportFatalInternalError` is the LLVM tool for reporting\" with \"`reportFatalInternalError` can be used to report\" [^llvm-pm]."
+    },
+    {
+      "section": "## Takeaways",
+      "action": "Cite [^google] after \"the Google guide also believes move constructors should not throw except on allocation failure\" (the guide's noexcept section, \"we believe move constructors should not throw except due to allocation failure\")."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}
