@@ -98,7 +98,7 @@ No command in this doc was run for it: every flag and behaviour is as the cited 
 14. **In review or CI, report only changed lines.** `clang-tidy-diff.py` reads a diff and reports diagnostics only for the changed lines ✅[^tidy]. See Troubleshooting for what this misses.
 
 ## Verify
-Each row is a documented flag and what its help text says it prints.
+Each row is a documented flag and what its help text says it prints; none was run for this doc.
 
 | Check | Command | Expected result |
 |---|---|---|

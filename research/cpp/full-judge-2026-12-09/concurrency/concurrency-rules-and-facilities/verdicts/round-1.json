@@ -1,0 +1,1412 @@
+{
+ "verdict": "PASS",
+ "overall_score": 4.25,
+ "judge": {
+  "model": "claude-opus-5-5",
+  "prompt_sha": "af565c2",
+  "scope": "all"
+ },
+ "section_map": [
+  {
+   "heading": "## Summary",
+   "role": 5,
+   "note": "summarizes the Catalog (role 5), the strictest role it covers"
+  },
+  {
+   "heading": "## Scope",
+   "role": 1
+  },
+  {
+   "heading": "## Catalog",
+   "role": 5
+  },
+  {
+   "heading": "### Core Guidelines: general rules (CP.1 to CP.9)",
+   "role": 5
+  },
+  {
+   "heading": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+   "role": 5
+  },
+  {
+   "heading": "### Core Guidelines: coroutines, message passing, lock-free and others (CP.51 to CP.201)",
+   "role": 5
+  },
+  {
+   "heading": "### Core Guidelines: placeholder subsections",
+   "role": 5
+  },
+  {
+   "heading": "### Google C++ Style Guide: rules that mention threads",
+   "role": 5
+  },
+  {
+   "heading": "### Abseil synchronization guide: `absl::Mutex` advice",
+   "role": 5
+  },
+  {
+   "heading": "### Tool: ThreadSanitizer",
+   "role": 5
+  },
+  {
+   "heading": "### Tool: Clang Thread Safety Analysis",
+   "role": 5
+  },
+  {
+   "heading": "## Lookup notes",
+   "role": 6
+  },
+  {
+   "heading": "## Takeaways",
+   "role": "—",
+   "note": "envelope: restates Catalog guidance, no ✅ claims"
+  },
+  {
+   "heading": "## Verification status",
+   "role": "—"
+  },
+  {
+   "heading": "## References",
+   "role": "—"
+  },
+  {
+   "heading": "## Related",
+   "role": "—"
+  }
+ ],
+ "sources": [
+  {
+   "ref": "[^cg]",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: isocpp.github.io/cppcoreguidelines/"
+  },
+  {
+   "ref": "[^google]",
+   "url": "https://google.github.io/styleguide/cppguide.html",
+   "cache": "cache/d9aa0560315f.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: google.github.io/styleguide/cppguide"
+  },
+  {
+   "ref": "[^absl]",
+   "url": "https://abseil.io/docs/cpp/guides/synchronization",
+   "cache": "cache/e5ebffa1f857.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: abseil.io/docs/"
+  },
+  {
+   "ref": "[^tsan]",
+   "url": "https://clang.llvm.org/docs/ThreadSanitizer.html",
+   "cache": "cache/0a753f2547ec.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/docs/"
+  },
+  {
+   "ref": "[^tsa]",
+   "url": "https://clang.llvm.org/docs/ThreadSafetyAnalysis.html",
+   "cache": "cache/c1ad6637905b.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/docs/"
+  },
+  {
+   "ref": "[^gcc]",
+   "url": "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html",
+   "cache": "cache/14554ce3fafa.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: gcc.gnu.org/onlinedocs/"
+  },
+  {
+   "ref": "[^tidy]",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+   "cache": "cache/a7146e59534c.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/"
+  },
+  {
+   "ref": "[^cppref]",
+   "url": "https://en.cppreference.com/w/cpp/thread",
+   "cache": "cache/0276a94b20b5.txt",
+   "tier": "B",
+   "rank": 5,
+   "rank_basis": "Tier B. Rules 1-3 do not apply: it is not the originator, not the project's own home, and not a maintainer's post. By class it is a community-edited wiki: it could fit Rank 3 (curated reference) or Rank 5 (Wikipedia-style tertiary). Where two ranks fit, the higher number applies, so Rank 5. It is cited only in Lookup notes (role 6), which allows any rank."
+  }
+ ],
+ "deterministic_checks": {
+  "checked_by": "judge",
+  "sections_present": true,
+  "zero_orphan_citations": true,
+  "rank_quarantine_intact": true,
+  "core_claims_cited": true
+ },
+ "rubric_scores": {
+  "citation_integrity": 5,
+  "rank_compliance": 4,
+  "factual_grounding": 4,
+  "diataxis_rigor": 4
+ },
+ "coverage": {
+  "sampled": false,
+  "claims_roles_1_5": 91,
+  "checked_roles_1_5": 91,
+  "claims_role_6": 15,
+  "checked_role_6": 15,
+  "no_cache": 0,
+  "not_checkable": 0
+ },
+ "claim_checks": [
+  {
+   "id": "C1",
+   "section": "## Summary",
+   "role": 5,
+   "claim": "The C++ Core Guidelines list 33 numbered concurrency rules (CP.1 to CP.201), and several of them have \"???\" where the enforcement or example should be",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Rule summaries list CP.1-4, 8, 9, 20-26, 31, 32, 40-44, 50-53, 60, 61, 100-102, 110, 111, 200, 201 (33 ids); e.g. CP.3 'Enforcement ???'",
+   "note": ""
+  },
+  {
+   "id": "C2",
+   "section": "## Summary",
+   "role": 5,
+   "claim": "The Google C++ Style Guide adds rules for thread_local and static variables",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "thread_local variables that aren’t declared inside a function must be initialized with a true compile-time constant ... Objects with static storage duration are forbidden unless they are trivially destructible.",
+   "note": ""
+  },
+  {
+   "id": "C3",
+   "section": "## Summary",
+   "role": 5,
+   "claim": "Abseil's synchronization guide gives advice for absl::Mutex",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Abseil provides its own Mutex class, and within Google, we use this class instead of the similar std::mutex.",
+   "note": ""
+  },
+  {
+   "id": "C4",
+   "section": "## Summary",
+   "role": 5,
+   "claim": "ThreadSanitizer finds data races at run time with -fsanitize=thread",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "ThreadSanitizer is a tool that detects data races. ... Simply compile and link your program with -fsanitize=thread.",
+   "note": ""
+  },
+  {
+   "id": "C5",
+   "section": "## Summary",
+   "role": 5,
+   "claim": "Thread Safety Analysis warns at compile time with -Wthread-safety",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The analysis is completely static (i.e. compile-time); there is no run-time overhead. ... simply compile with the -Wthread-safety flag",
+   "note": ""
+  },
+  {
+   "id": "C6",
+   "section": "## Scope",
+   "role": 1,
+   "claim": "The Abseil guide says of absl::Mutex that it is not necessarily meant to compete with std::mutex",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "We are not necessarily intending to compete with std::mutex itself",
+   "note": ""
+  },
+  {
+   "id": "C7",
+   "section": "## Scope",
+   "role": 1,
+   "claim": "The Core Guidelines say of their own concurrency section that it \"needs a lot of work\" and that they expect some library-related guidance to change significantly over time",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "We expect some of the library-related guidance here to change significantly over time. This section needs a lot of work (obviously).",
+   "note": ""
+  },
+  {
+   "id": "C8",
+   "section": "### Core Guidelines: general rules (CP.1 to CP.9)",
+   "role": 5,
+   "claim": "CP.1: hard to be certain concurrency is not used now or later; code gets reused; most urgent for library code; exception: code never run multi-threaded",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "this rule applies most urgently to library code and least urgently to stand-alone applications. ... Exception Code that is never run in a multi-threaded environment.",
+   "note": ""
+  },
+  {
+   "id": "C9",
+   "section": "### Core Guidelines: general rules (CP.1 to CP.9)",
+   "role": 5,
+   "claim": "CP.2: unless you avoid data races, nothing is guaranteed to work and subtle errors will persist",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Unless you do, nothing is guaranteed to work and subtle errors will persist.",
+   "note": ""
+  },
+  {
+   "id": "C10",
+   "section": "### Core Guidelines: general rules (CP.1 to CP.9)",
+   "role": 5,
+   "claim": "CP.3: no shared writable data, no data race; less sharing means less waiting on locks",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If you don’t share writable data, you can’t have a data race. ... The less sharing you do, the less chance you have to wait on a lock",
+   "note": ""
+  },
+  {
+   "id": "C11",
+   "section": "### Core Guidelines: general rules (CP.1 to CP.9)",
+   "role": 5,
+   "claim": "CP.4: a thread is an implementation concept, a task an application notion; application concepts are easier to reason about",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A thread is an implementation concept, a way of thinking about the machine. A task is an application notion ... Application concepts are easier to reason about.",
+   "note": ""
+  },
+  {
+   "id": "C12",
+   "section": "### Core Guidelines: general rules (CP.1 to CP.9)",
+   "role": 5,
+   "claim": "CP.8: volatile does not provide atomicity, synchronize or prevent reordering; alternative atomic types or a mutex",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "volatile does not provide atomicity, does not synchronize between threads, and does not prevent instruction reordering ... Use a mutex for more complicated examples.",
+   "note": ""
+  },
+  {
+   "id": "C13",
+   "section": "### Core Guidelines: general rules (CP.1 to CP.9)",
+   "role": 5,
+   "claim": "CP.9: compile-time checking, run-time checks and testing are less effective for concurrency errors; names static annotations (Clang, some older GCC) and Thread Sanitizer",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "compile-time checking, run-time checks, and testing are less effective at finding concurrency errors than they are at finding errors in sequential code.",
+   "note": ""
+  },
+  {
+   "id": "C14",
+   "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+   "role": 5,
+   "claim": "CP.20: avoids errors from unreleased locks",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Avoids nasty errors from unreleased locks.",
+   "note": ""
+  },
+  {
+   "id": "C15",
+   "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+   "role": 5,
+   "claim": "CP.21: to avoid deadlocks on multiple mutexes; the example calls scoped_lock 'better, but C++17 only'",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To avoid deadlocks on multiple mutexes. ... or (better, but C++17 only):",
+   "note": ""
+  },
+  {
+   "id": "C16",
+   "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+   "role": 5,
+   "claim": "CP.22: if you do not know what a piece of code does, you risk deadlock",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If you don’t know what a piece of code does, you are risking deadlock.",
+   "note": ""
+  },
+  {
+   "id": "C17",
+   "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+   "role": 5,
+   "claim": "CP.23: if a thread joins, pointers to objects in its scope and enclosing scopes can be passed safely",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If a thread joins, we can safely pass pointers to objects in the scope of the thread and its enclosing scopes.",
+   "note": ""
+  },
+  {
+   "id": "C18",
+   "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+   "role": 5,
+   "claim": "CP.24: if detached, only pointers to static and free-store objects are safe; static objects might race with their destruction at program end",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "we can safely pass pointers to static and free store objects (only). ... might be running concurrently with the destruction of objects with static storage duration",
+   "note": ""
+  },
+  {
+   "id": "C19",
+   "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+   "role": 5,
+   "claim": "CP.25: a joining_thread joins at the end of its scope; detached threads are hard to monitor",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A joining_thread is a thread that joins at the end of its scope. Detached threads are hard to monitor.",
+   "note": ""
+  },
+  {
+   "id": "C20",
+   "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+   "role": 5,
+   "claim": "CP.26: detaching makes it harder to monitor and communicate, and harder (not impossible) to ensure it completed as expected",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "it is harder (though not impossible) to ensure that the thread completed as expected or lives for as long as expected.",
+   "note": ""
+  },
+  {
+   "id": "C21",
+   "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+   "role": 5,
+   "claim": "CP.31: small data is cheaper to copy than to share with locking; copying gives unique ownership and removes data races; 'small amount' cannot be defined precisely",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A small amount of data is cheaper to copy and access than to share it using some locking mechanism. ... Defining “small amount” precisely is impossible.",
+   "note": ""
+  },
+  {
+   "id": "C22",
+   "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+   "role": 5,
+   "claim": "CP.32: for unrelated threads sharing free-store memory that must be deleted, shared_ptr (or equivalent) is the only safe way",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "a shared_ptr (or equivalent) is the only safe way to ensure proper deletion.",
+   "note": ""
+  },
+  {
+   "id": "C23",
+   "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+   "role": 5,
+   "claim": "CP.40: 'Context switches are expensive.' The example is '???'",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Context switches are expensive. Example ??? Enforcement ???",
+   "note": ""
+  },
+  {
+   "id": "C24",
+   "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+   "role": 5,
+   "claim": "CP.41: thread creation is expensive; use a good thread pool or message queue if the system has one",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Thread creation is expensive. ... If your system has a good thread pool, use it. If your system has a good message queue, use it.",
+   "note": ""
+  },
+  {
+   "id": "C25",
+   "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+   "role": 5,
+   "claim": "CP.42: a wait without a condition can miss a wakeup, or wake to find no work",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A wait without a condition can miss a wakeup or wake up simply to find that there is no work to do.",
+   "note": ""
+  },
+  {
+   "id": "C26",
+   "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+   "role": 5,
+   "claim": "CP.43: less time holding a mutex, less waiting; suspension and resumption are expensive",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The less time is spent with a mutex taken, the less chance that another thread has to wait, and thread suspension and resumption are expensive.",
+   "note": ""
+  },
+  {
+   "id": "C27",
+   "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+   "role": 5,
+   "claim": "CP.44: an unnamed local object is a temporary that immediately goes out of scope",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "An unnamed local object is a temporary that immediately goes out of scope.",
+   "note": ""
+  },
+  {
+   "id": "C28",
+   "section": "### Core Guidelines: threads and locks (CP.20 to CP.50)",
+   "role": 5,
+   "claim": "CP.50: it should be obvious the data is guarded and how; lowers chance of wrong mutex or none",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It should be obvious to a reader that the data is to be guarded and how. This decreases the chance of the wrong mutex being locked",
+   "note": ""
+  },
+  {
+   "id": "C29",
+   "section": "### Core Guidelines: coroutines, message passing, lock-free and others (CP.51 to CP.201)",
+   "role": 5,
+   "claim": "CP.51: captured variables are accessed as freed memory after the first suspension point, even for refcounted smart pointers and copyable types",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "capturing variables will result in accessing freed memory after the first suspension point, even for refcounted smart pointers and copyable types.",
+   "note": ""
+  },
+  {
+   "id": "C30",
+   "section": "### Core Guidelines: coroutines, message passing, lock-free and others (CP.51 to CP.201)",
+   "role": 5,
+   "claim": "CP.52: significant risk of deadlock; completing on a different thread from the one that acquired the lock is undefined behaviour",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This pattern creates a significant risk of deadlocks. ... If the coroutine completes on a different thread from the thread that acquired the lock then that is undefined behavior.",
+   "note": ""
+  },
+  {
+   "id": "C31",
+   "section": "### Core Guidelines: coroutines, message passing, lock-free and others (CP.51 to CP.201)",
+   "role": 5,
+   "claim": "CP.53: after the first suspension point the synchronous part has returned, so reference parameters dangle",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Once a coroutine reaches the first suspension point, such as a co_await, the synchronous portion returns. After that point any parameters passed by reference are dangling.",
+   "note": ""
+  },
+  {
+   "id": "C32",
+   "section": "### Core Guidelines: coroutines, message passing, lock-free and others (CP.51 to CP.201)",
+   "role": 5,
+   "claim": "CP.60: a future keeps call-return semantics; no explicit locking; value and exception return handled simply; example and note are '???'",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "There is no explicit locking and both correct (value) return and error (exception) return are handled simply. Example ??? Note ???",
+   "note": ""
+  },
+  {
+   "id": "C33",
+   "section": "### Core Guidelines: coroutines, message passing, lock-free and others (CP.51 to CP.201)",
+   "role": 5,
+   "claim": "CP.61: avoid raw threads and promises; std::async 'is not perfect', no thread pool, may fail from resource exhaustion; prefer own future-returning factory",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "std::async is not perfect. For example, it doesn’t use a thread pool, which means that it might fail due to resource exhaustion",
+   "note": ""
+  },
+  {
+   "id": "C34",
+   "section": "### Core Guidelines: coroutines, message passing, lock-free and others (CP.51 to CP.201)",
+   "role": 5,
+   "claim": "CP.100: error-prone, needs expert knowledge; exception seq_cst atomics; alternative library lock-free structures",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Atomic variables can be used simply and safely, as long as you are using the sequentially consistent memory model (memory_order_seq_cst), which is the default.",
+   "note": ""
+  },
+  {
+   "id": "C35",
+   "section": "### Core Guidelines: coroutines, message passing, lock-free and others (CP.51 to CP.201)",
+   "role": 5,
+   "claim": "CP.101: low-level hardware interfaces are among the hardest to implement well with the most subtle portability problems",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "among the hardest to implement well and among the areas where the most subtle portability problems occur.",
+   "note": ""
+  },
+  {
+   "id": "C36",
+   "section": "### Core Guidelines: coroutines, message passing, lock-free and others (CP.51 to CP.201)",
+   "role": 5,
+   "claim": "CP.102: apart from atomics and a few standard patterns, lock-free is expert-only: 'Become an expert before shipping lock-free code for others to use'",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "With the exception of atomics and a few other standard patterns, lock-free programming is really an expert-only topic. Become an expert before shipping lock-free code for others to use.",
+   "note": ""
+  },
+  {
+   "id": "C37",
+   "section": "### Core Guidelines: coroutines, message passing, lock-free and others (CP.51 to CP.201)",
+   "role": 5,
+   "claim": "CP.110: since C++11 static locals are initialized thread-safely; std::call_once achieves the same; use either",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Since C++11, static local variables are now initialized in a thread-safe way. ... std::call_once can also achieve the same purpose.",
+   "note": ""
+  },
+  {
+   "id": "C38",
+   "section": "### Core Guidelines: coroutines, message passing, lock-free and others (CP.51 to CP.201)",
+   "role": 5,
+   "claim": "CP.111: double-checked locking is easy to get wrong",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Double-checked locking is easy to mess up.",
+   "note": ""
+  },
+  {
+   "id": "C39",
+   "section": "### Core Guidelines: coroutines, message passing, lock-free and others (CP.51 to CP.201)",
+   "role": 5,
+   "claim": "CP.200: volatile refers to objects shared with non-C++ code or hardware outside the C++ memory model",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "volatile is used to refer to objects that are shared with “non-C++” code or hardware that does not follow the C++ memory model.",
+   "note": ""
+  },
+  {
+   "id": "C40",
+   "section": "### Core Guidelines: coroutines, message passing, lock-free and others (CP.51 to CP.201)",
+   "role": 5,
+   "claim": "CP.201: title is a placeholder; body notes it might be worth reminding how little is async-signal-safe",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "???UNIX signal handling???. Might be worth reminding how little is async-signal-safe",
+   "note": ""
+  },
+  {
+   "id": "C41",
+   "section": "### Core Guidelines: placeholder subsections",
+   "role": 5,
+   "claim": "CP.par: rule summary '???' twice, then two unnumbered items (parallel algorithms; algorithms designed for parallelism)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Parallelism rule summary: ??? ??? Where appropriate, prefer the standard-library parallel algorithms",
+   "note": ""
+  },
+  {
+   "id": "C42",
+   "section": "### Core Guidelines: placeholder subsections",
+   "role": 5,
+   "claim": "CP.vec: short description, then rule summary of '???' twice; no numbered rule",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Vectorization rule summary: ??? ???",
+   "note": ""
+  },
+  {
+   "id": "C43",
+   "section": "### Core Guidelines: placeholder subsections",
+   "role": 5,
+   "claim": "CP.mess: CP.60 and CP.61, unnumbered 'message queues' and 'messaging libraries', two open '???' questions about std::async",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "CP.61: Use async() to spawn concurrent tasks message queues messaging libraries ???? should there be a “use X rather than std::async”",
+   "note": ""
+  },
+  {
+   "id": "C44",
+   "section": "### Core Guidelines: placeholder subsections",
+   "role": 5,
+   "claim": "CP.free: CP.100 to CP.111, with unnumbered items between them: how and when to use atomics, avoid starvation, use a lock-free data structure rather than hand-crafting one, how and when to compare and swap",
+   "source": "[^cg]",
+   "verdict": "overstates",
+   "severity": "WARN",
+   "page_says": "CP.102 ... how/when to use atomics, avoid starvation, use a lock-free data structure ..., CP.110 ..., CP.111 ..., how/when to compare and swap",
+   "note": "The page's rule summary puts three unnumbered items between CP.102 and CP.110, but 'how/when to compare and swap' comes after CP.111, so it is not 'between' CP.100 and CP.111 as the claim says. The claim stretches 'between them' to an item outside that range."
+  },
+  {
+   "id": "C45",
+   "section": "### Google C++ Style Guide: rules that mention threads",
+   "role": 5,
+   "claim": "thread_local at class or namespace scope: outside a function they are subject to the same initialization-order issues as static variables",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "other thread_local variables are subject to the same initialization-order issues as static variables (and more besides).",
+   "note": ""
+  },
+  {
+   "id": "C46",
+   "section": "### Google C++ Style Guide: rules that mention threads",
+   "role": 5,
+   "claim": "Prefer thread_local: thread-local data is inherently safe from races; thread_local is the only standard-supported way",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Thread-local data is inherently safe from races ... thread_local is the only standard-supported way of creating thread-local data.",
+   "note": ""
+  },
+  {
+   "id": "C47",
+   "section": "### Google C++ Style Guide: rules that mention threads",
+   "role": 5,
+   "claim": "Prefer trivial types for thread_local: destroyed when a thread exits; destructor referring to destroyed thread_local gives hard-to-diagnose use-after-free",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "thread_local variables will be destroyed whenever a thread exits. If the destructor ... refers to any other (potentially-destroyed) thread_local we will suffer from hard to diagnose use-after-free bugs.",
+   "note": ""
+  },
+  {
+   "id": "C48",
+   "section": "### Google C++ Style Guide: rules that mention threads",
+   "role": 5,
+   "claim": "Static storage forbidden unless trivially destructible: threads not joined at exit may access such objects after their destructor has run",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "when a program starts threads that are not joined at exit, those threads may attempt to access objects after their lifetime has ended if their destructor has already run.",
+   "note": ""
+  },
+  {
+   "id": "C49",
+   "section": "### Google C++ Style Guide: rules that mention threads",
+   "role": 5,
+   "claim": "const operations safe to invoke concurrently, else documented 'thread-unsafe': stated among const rules with no separate reason",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "All of a class’s const operations should be safe to invoke concurrently with each other. If that’s not feasible, the class must be clearly documented as “thread-unsafe”.",
+   "note": ""
+  },
+  {
+   "id": "C50",
+   "section": "### Google C++ Style Guide: rules that mention threads",
+   "role": 5,
+   "claim": "Class comment documents synchronization assumptions: so the reader knows how and when to use the class",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "enough information to know how and when to use the class ... Document the synchronization assumptions the class makes, if any.",
+   "note": ""
+  },
+  {
+   "id": "C51",
+   "section": "### Abseil synchronization guide: `absl::Mutex` advice",
+   "role": 5,
+   "claim": "absl::Mutex instead of std::mutex: adds conditional critical sections, built-in deadlock detection and reader-writer locking",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "absl::Mutex adds conditional critical sections ... Mutex intrinsically supports deadlock detection ... absl::Mutex can act as a reader-writer lock",
+   "note": ""
+  },
+  {
+   "id": "C52",
+   "section": "### Abseil synchronization guide: `absl::Mutex` advice",
+   "role": 5,
+   "claim": "Three client rules (must): to prevent concurrent access and avoid deadlock; the mutex is not re-entrant",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "These rules must be followed both to prevent concurrent access to the protected resource and avoid deadlock ... Abseil’s Mutex is not re-entrant",
+   "note": ""
+  },
+  {
+   "id": "C53",
+   "section": "### Abseil synchronization guide: `absl::Mutex` advice",
+   "role": 5,
+   "claim": "MutexLock wrapper (RAII): forgetting to acquire and release locks often leads to errors",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Forgetting to acquire and release locks on a Mutex often leads to errors in your code.",
+   "note": ""
+  },
+  {
+   "id": "C54",
+   "section": "### Abseil synchronization guide: `absl::Mutex` advice",
+   "role": 5,
+   "claim": "Prefer Condition over CondVar: separate condition variables 'proven to be error prone'; rare cases several CondVars may be more efficient",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "use of separate condition variables has proven to be error prone. ... in rare cases ... a battery of CondVars may be more efficient.",
+   "note": ""
+  },
+  {
+   "id": "C55",
+   "section": "### Abseil synchronization guide: `absl::Mutex` advice",
+   "role": 5,
+   "claim": "CondVar: Signal inside the critical section; the while loop around Wait() is 'mandatory' to recheck the condition",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the thread will reacquire the mu, and go around the mandatory while-loop to recheck cond_expr.",
+   "note": ""
+  },
+  {
+   "id": "C56",
+   "section": "### Abseil synchronization guide: `absl::Mutex` advice",
+   "role": 5,
+   "claim": "Use Mutex as a simple mutex first; most locks are not contended enough for reader locks to matter, and a mutation inside a reader critical section causes subtle race conditions",
+   "source": "[^absl]",
+   "verdict": "overstates",
+   "severity": "WARN",
+   "page_says": "most locks are not contended enough for this to make a difference. ... any mistakes here can lead to subtle race conditions.",
+   "note": "The page says mistakes in reader critical sections 'can lead to' subtle race conditions. The claim drops the modal and says a mutation 'causes' them, which turns a possibility into a plain statement of behaviour."
+  },
+  {
+   "id": "C57",
+   "section": "### Abseil synchronization guide: `absl::Mutex` advice",
+   "role": 5,
+   "claim": "GUARDED_BY on every guarded data object: annotations name the guarding mutex, checked at compile time; 'is not foolproof'",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "These constraints are then checked at compile time, and although this mechanism is not foolproof, it does catch many common Mutex usage errors.",
+   "note": ""
+  },
+  {
+   "id": "C58",
+   "section": "### Abseil synchronization guide: `absl::Mutex` advice",
+   "role": 5,
+   "claim": "ACQUIRED_BEFORE/ACQUIRED_AFTER when two mutexes held: inconsistent acquisition order may result in deadlock",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If the mutex acquisition order is not consistent, deadlock may result.",
+   "note": ""
+  },
+  {
+   "id": "C59",
+   "section": "### Abseil synchronization guide: `absl::Mutex` advice",
+   "role": 5,
+   "claim": "Annotate each routine with mutexes that must and must not be held: implementers edit without reading call sites, callers use without reading body",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "These annotations allow implementors to edit routines without examining their call sites, and allows clients to use routines without reading their bodies.",
+   "note": ""
+  },
+  {
+   "id": "C60",
+   "section": "### Abseil synchronization guide: `absl::Mutex` advice",
+   "role": 5,
+   "claim": "Deadlock detection only in debug mode with -synch_deadlock_detection non-zero (1 prints, 2 aborts); 'introduces significant overhead'",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "enabled only when the application is compiled in debug mode and the flag -synch_deadlock_detection is non-zero. ... deadlock detection introduces significant overhead",
+   "note": ""
+  },
+  {
+   "id": "C61",
+   "section": "### Abseil synchronization guide: `absl::Mutex` advice",
+   "role": 5,
+   "claim": "Atomic operations, should avoid: rules for applying them properly 'are quite complicated'",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the rules for properly applying atomic operations are quite complicated, which is one of many reasons you should avoid atomics.",
+   "note": ""
+  },
+  {
+   "id": "C62",
+   "section": "### Abseil synchronization guide: `absl::Mutex` advice",
+   "role": 5,
+   "claim": "absl::call_once(): runs the function at most once across all threads; other callers wait for it to finish",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "other calls with the same once_flag argument will not run the function, but will wait for the provided function to finish running (if it is still running).",
+   "note": ""
+  },
+  {
+   "id": "C63",
+   "section": "### Tool: ThreadSanitizer",
+   "role": 5,
+   "claim": "Detects data races; compiler instrumentation module plus run-time library",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "ThreadSanitizer is a tool that detects data races. It consists of a compiler instrumentation module and a run-time library.",
+   "note": ""
+  },
+  {
+   "id": "C64",
+   "section": "### Tool: ThreadSanitizer",
+   "role": 5,
+   "claim": "Compile and link with -fsanitize=thread; -O1 or higher; -g for file names and line numbers",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Simply compile and link your program with -fsanitize=thread. To get a reasonable performance add -O1 or higher. Use -g to get file names and line numbers",
+   "note": ""
+  },
+  {
+   "id": "C65",
+   "section": "### Tool: ThreadSanitizer",
+   "role": 5,
+   "claim": "Slowdown typically about 5x to 15x",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Typical slowdown introduced by ThreadSanitizer is about 5x-15x.",
+   "note": ""
+  },
+  {
+   "id": "C66",
+   "section": "### Tool: ThreadSanitizer",
+   "role": 5,
+   "claim": "Memory overhead typically 5x-10x; default 5x plus 1 MB per thread; 3x and 9x settings",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "At the default settings the memory overhead is 5x plus 1Mb per each thread. Settings with 3x (less accurate analysis) and 9x (more accurate analysis)",
+   "note": ""
+  },
+  {
+   "id": "C67",
+   "section": "### Tool: ThreadSanitizer",
+   "role": 5,
+   "claim": "Supported platforms list; 32-bit support 'is problematic and is not planned'",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Android aarch64, x86_64 Darwin arm64, x86_64 FreeBSD Linux aarch64, x86_64, powerpc64, powerpc64le NetBSD ... Support for 32-bit platforms is problematic and is not planned.",
+   "note": ""
+  },
+  {
+   "id": "C68",
+   "section": "### Tool: ThreadSanitizer",
+   "role": 5,
+   "claim": "Generally requires all code compiled with the flag; uninstrumented code may miss races or report false positives",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "ThreadSanitizer generally requires all code to be compiled with -fsanitize=thread. ... TSan may fail to detect races or may report false positives.",
+   "note": ""
+  },
+  {
+   "id": "C69",
+   "section": "### Tool: ThreadSanitizer",
+   "role": 5,
+   "claim": "Static linking of libc/libstdc++ and non-PIE executables not supported",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Libc/libstdc++ static linking is not supported. Non-position-independent executables are not supported.",
+   "note": ""
+  },
+  {
+   "id": "C70",
+   "section": "### Tool: ThreadSanitizer",
+   "role": 5,
+   "claim": "Maps (does not reserve) much virtual address space; ulimit may not work; on Linux disabling ASLR may fail shadow allocation",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "ThreadSanitizer maps (but does not reserve) a lot of virtual address space. ... On Linux, disabling ASLR may cause ThreadSanitizer to fail to allocate shadow memory",
+   "note": ""
+  },
+  {
+   "id": "C71",
+   "section": "### Tool: ThreadSanitizer",
+   "role": 5,
+   "claim": "'ThreadSanitizer is in beta stage'; runtime not meant for production executables",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "its runtime is not meant to be linked against production executables. ... ThreadSanitizer is in beta stage.",
+   "note": ""
+  },
+  {
+   "id": "C72",
+   "section": "### Tool: ThreadSanitizer",
+   "role": 5,
+   "claim": "TSAN_OPTIONS; detect_deadlocks defaults true; default exit code 66",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "detect_deadlocks (default: true) ... for ThreadSanitizer the default exitcode is 66, unlike other sanitizers.",
+   "note": ""
+  },
+  {
+   "id": "C73",
+   "section": "### Tool: ThreadSanitizer",
+   "role": 5,
+   "claim": "no_sanitize(\"thread\") disables instrumentation of plain (non-atomic) loads and stores in that function",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "function attribute no_sanitize(\"thread\") to disable instrumentation of plain (non-atomic) loads/stores in a particular function.",
+   "note": ""
+  },
+  {
+   "id": "C74",
+   "section": "### Tool: ThreadSanitizer",
+   "role": 5,
+   "claim": "GCC: ThreadSanitizer does not support std::atomic_thread_fence and can report false positives; -Wno-tsan disables the warning",
+   "source": "[^gcc]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "-Wno-tsan Disable warnings about unsupported features in ThreadSanitizer. ThreadSanitizer does not support std::atomic_thread_fence and can report false positives.",
+   "note": ""
+  },
+  {
+   "id": "C75",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "C++ language extension warning about potential race conditions; completely static, no run-time overhead",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Clang Thread Safety Analysis is a C++ language extension which warns about potential race conditions in code. The analysis is completely static (i.e. compile-time); there is no run-time overhead.",
+   "note": ""
+  },
+  {
+   "id": "C76",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "-Wthread-safety umbrella for -attributes, -analysis, -precise, -reference, -pointer; -negative and -beta off by default",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "-Wthread-safety: Umbrella flag which turns on the following ... -Wthread-safety-negative: Negative capabilities. Off by default. ... -Wthread-safety-beta: New features. Off by default.",
+   "note": ""
+  },
+  {
+   "id": "C77",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "Attributes do not affect generated code or run-time behaviour; users 'strongly advised' to define macros; mutex.h examples",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Users are strongly advised to define macros ...; example definitions can be found in mutex.h ... They don’t affect generated code or behavior at run-time.",
+   "note": ""
+  },
+  {
+   "id": "C78",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "GUARDED_BY: member protected by capability; reads shared, writes exclusive; PT_GUARDED_BY for pointed-to data",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Read operations on the data require shared access, while write operations require exclusive access. ... PT_GUARDED_BY ... the data that it points to is protected",
+   "note": ""
+  },
+  {
+   "id": "C79",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "REQUIRES/REQUIRES_SHARED: capability held on entry and exit; earlier names EXCLUSIVE_LOCKS_REQUIRED, SHARED_LOCKS_REQUIRED",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Previously: EXCLUSIVE_LOCKS_REQUIRED, SHARED_LOCKS_REQUIRED ... The capabilities must be held on entry to the function, and must still be held on exit.",
+   "note": ""
+  },
+  {
+   "id": "C80",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "ACQUIRE: not held on entry, held on exit; RELEASE: held on entry, not held on exit",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Users are strongly advised to define macros for the various attributes ... They don’t affect generated code or behavior at run-time.",
+   "note": ""
+  },
+  {
+   "id": "C81",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "EXCLUDES: caller must not hold; prevents deadlock; optional and 'can easily produce false negatives'; earlier name LOCKS_EXCLUDED",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the caller must not hold the given capabilities. This annotation is used to prevent deadlock. ... EXCLUDES can easily produce false negatives",
+   "note": ""
+  },
+  {
+   "id": "C82",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "ACQUIRED_BEFORE/AFTER on mutex declarations: order of acquisition to prevent deadlock",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "attributes on member declarations, specifically declarations of mutexes ... enforce a particular order in which the mutexes must be acquired, in order to prevent deadlock.",
+   "note": ""
+  },
+  {
+   "id": "C83",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "SCOPED_CAPABILITY on RAII-locking classes: acquire in constructor, release in destructor",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "SCOPED_CAPABILITY is an attribute on classes that implement RAII-style locking, in which a capability is acquired in the constructor, and released in the destructor.",
+   "note": ""
+  },
+  {
+   "id": "C84",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "NO_THREAD_SAFETY_ANALYSIS turns checking off for one function; escape hatch for deliberately unsafe or too-complicated code",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "turns off thread safety checking for that method. It provides an escape hatch for functions which are either (1) deliberately thread-unsafe, or (2) ... too complicated",
+   "note": ""
+  },
+  {
+   "id": "C85",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "Attributes go in the header: in the .cpp they are not visible outside the TU, 'which leads to false negatives and false positives'",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "should always go in the header ... Attributes in the .cpp file are not visible outside of the immediate translation unit, which leads to false negatives and false positives.",
+   "note": ""
+  },
+  {
+   "id": "C86",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "Lexical scope: mutex declared before use in an attribute; use before declaration fine within a single class",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "mutexes and other capabilities must be declared before they can be used in an attribute. Use-before-declaration is okay within a single class",
+   "note": ""
+  },
+  {
+   "id": "C87",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "Private mutexes: attributes follow C++ access rules, so a private mutex can leak into the public interface",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "private mutexes can sometimes leak into the public interface of a class. Thread safety attributes follow normal C++ access restrictions",
+   "note": ""
+  },
+  {
+   "id": "C88",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "No conditionally held locks: must know at every point whether held; might-be-held code gives spurious warnings",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Thus, sections of code where a lock might be held will generate spurious warnings (false positives).",
+   "note": ""
+  },
+  {
+   "id": "C89",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "No checking inside constructors and destructors; treated as NO_THREAD_SAFETY_ANALYSIS",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The analysis currently does not do any checking inside constructors or destructors. ... treated as if it was annotated with NO_THREAD_SAFETY_ANALYSIS.",
+   "note": ""
+  },
+  {
+   "id": "C90",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "No inlining: strictly intra-procedural, relies only on declared attributes",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Thread safety analysis is strictly intra-procedural, just like ordinary type checking. It relies only on the declared attributes of a function",
+   "note": ""
+  },
+  {
+   "id": "C91",
+   "section": "### Tool: Clang Thread Safety Analysis",
+   "role": 5,
+   "claim": "No alias analysis: aliases not tracked, two pointers to the same mutex give false positives",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The analysis currently does not track pointer aliases. Thus, there can be false positives if two pointers both point to the same mutex.",
+   "note": ""
+  },
+  {
+   "id": "C92",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Clang's own page says about 5x to 15x slowdown and 5x to 10x memory",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Typical slowdown introduced by ThreadSanitizer is about 5x-15x. Typical memory overhead introduced by ThreadSanitizer is about 5x-10x.",
+   "note": ""
+  },
+  {
+   "id": "C93",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Core Guidelines CP.9 says 'memory (5-10x in most cases) and CPU slowdown (2-20x)'",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The cost for this is both memory (5-10x in most cases) and CPU slowdown (2-20x).",
+   "note": ""
+  },
+  {
+   "id": "C94",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "CP.9: a reported problem is effectively always an actual race, but it 'can only identify races seen in a given execution'; best for integration tests, canary pushes, multi-threaded unit tests",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "When TSAN identifies a problem, it is effectively always an actual data race, but it can only identify races seen in a given execution.",
+   "note": ""
+  },
+  {
+   "id": "C95",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "CP.9 says static annotation can present false negatives",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "as with many static tools, it can often present false negatives; cases that should have been caught but were allowed.",
+   "note": ""
+  },
+  {
+   "id": "C96",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Abseil deadlock detector: enabled by default in most non-opt build modes vs enabled only in debug mode with the flag non-zero",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The deadlock detector is enabled by default in most non-opt build modes ... enabled only when the application is compiled in debug mode and the flag -synch_deadlock_detection is non-zero.",
+   "note": ""
+  },
+  {
+   "id": "C97",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "The Abseil guide writes EXCLUSIVE_LOCKS_REQUIRED, SHARED_LOCKS_REQUIRED and LOCKS_EXCLUDED",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The annotations EXCLUSIVE_LOCKS_REQUIRED, SHARED_LOCKS_REQUIRED, and LOCKS_EXCLUDED are used to document such information.",
+   "note": ""
+  },
+  {
+   "id": "C98",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Clang's page lists those as previous names of REQUIRES, REQUIRES_SHARED and EXCLUDES",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "REQUIRES(…), REQUIRES_SHARED(…) Previously: EXCLUSIVE_LOCKS_REQUIRED, SHARED_LOCKS_REQUIRED ... EXCLUDES(…) Previously: LOCKS_EXCLUDED",
+   "note": ""
+  },
+  {
+   "id": "C99",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "CP.20 says never use plain lock()/unlock()",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "CP.20: Use RAII, never plain lock()/unlock()",
+   "note": ""
+  },
+  {
+   "id": "C100",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Abseil: client rules best followed by bracketing with matching Lock()/Unlock() in the same procedure; much Google code uses MutexLock",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "best followed by bracketing regions of code with matching calls to Lock() and Unlock() a mutex in the same procedure. ... Much Google C++ code uses ... MutexLock",
+   "note": ""
+  },
+  {
+   "id": "C101",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "CP.100's exception: atomics can be used 'simply and safely' with seq_cst",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Atomic variables can be used simply and safely, as long as you are using the sequentially consistent memory model (memory_order_seq_cst), which is the default.",
+   "note": ""
+  },
+  {
+   "id": "C102",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Abseil lists complicated rules for atomics as a reason 'you should avoid atomics'",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the rules for properly applying atomic operations are quite complicated, which is one of many reasons you should avoid atomics.",
+   "note": ""
+  },
+  {
+   "id": "C103",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "CP.42 says do not wait without a condition",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "CP.42: Don’t wait without a condition",
+   "note": ""
+  },
+  {
+   "id": "C104",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Abseil generally prefers Condition so the client writes neither the while loop nor the Signal() call",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Generally, prefer use of Condition ... the client need not write the while-loop, nor need they use Signal().",
+   "note": ""
+  },
+  {
+   "id": "C105",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "The saved clang-tidy list contains the seven named checks",
+   "source": "[^tidy]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "concurrency-mt-unsafe ... cppcoreguidelines-no-suspend-with-lock ... (all seven names found in the check list)",
+   "note": ""
+  },
+  {
+   "id": "C106",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "cppreference lists std::jthread (C++20) 'std::thread with support for auto-joining and cancellation' and std::scoped_lock (C++17) 'deadlock-avoiding RAII wrapper for multiple mutexes'",
+   "source": "[^cppref]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "jthread (C++20) std::thread with support for auto-joining and cancellation ... scoped_lock (C++17) deadlock-avoiding RAII wrapper for multiple mutexes",
+   "note": ""
+  }
+ ],
+ "conflicts": [
+  {
+   "topic": "ThreadSanitizer slowdown and memory cost (5x-15x and 5x-10x, against 2-20x CPU and 5-10x memory)",
+   "winner": "[^tsan] rank 1 (the tool's own project docs)",
+   "loser": "[^cg] rank 1 (CP.9)",
+   "where_loser_is": "## Lookup notes",
+   "ok": true,
+   "note": "Both sources are Rank 1. The Catalog uses the tool's own Rank 1 page and says why. CP.9's figures appear only in role 6."
+  },
+  {
+   "topic": "When Abseil's deadlock detector is on (default in most non-opt builds, or only in debug mode with the flag non-zero)",
+   "winner": "[^absl] rank 1 (Deadlock Detection section, quoted in Catalog)",
+   "loser": "[^absl] rank 1 (overview paragraph)",
+   "where_loser_is": "## Lookup notes",
+   "ok": true,
+   "note": "The tension is inside one source and the two statements can both hold. Lookup notes records it as an open question, with both passages."
+  },
+  {
+   "topic": "Plain lock()/unlock(): CP.20 says never; Abseil says bracket regions with matching Lock()/Unlock()",
+   "winner": "none (same rank, different projects' own rules)",
+   "loser": "none",
+   "where_loser_is": "## Lookup notes",
+   "ok": false,
+   "note": "Role 5 states each rule only with its own source attribution, so roles 1-5 hold no unarbitrated conflict. In role 6 it is left open, but without the required '⚖️ open conflict' marker (SOFT_WARN)."
+  },
+  {
+   "topic": "Atomics: CP.100 says seq_cst atomics are simple and safe; Abseil says to avoid atomics",
+   "winner": "none (same rank)",
+   "loser": "none",
+   "where_loser_is": "## Lookup notes",
+   "ok": false,
+   "note": "Same as above: each side is attributed in role 5, and role 6 leaves it open without the '⚖️ open conflict' marker (SOFT_WARN)."
+  }
+ ],
+ "criteria_checks": [],
+ "violations": [
+  {
+   "severity": "WARN",
+   "section": "### Core Guidelines: placeholder subsections",
+   "rule": "grounding",
+   "evidence": "C44: CP.free row says all four unnumbered items lie 'between' CP.100 and CP.111; the page lists 'how/when to compare and swap' after CP.111."
+  },
+  {
+   "severity": "WARN",
+   "section": "### Abseil synchronization guide: `absl::Mutex` advice",
+   "rule": "grounding",
+   "evidence": "C56: claim says a mutation in a reader critical section 'causes' subtle race conditions; the page says mistakes there 'can lead to subtle race conditions'."
+  },
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Lookup notes",
+   "rule": "KB-17",
+   "evidence": "Two Rank 1 disagreements are left open without the '⚖️ open conflict' marker: 'Plain lock and unlock: the guides differ' (CP.20 against Abseil) and 'Atomics: the guides differ in emphasis' (CP.100 against Abseil)."
+  },
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Lookup notes",
+   "rule": "structure",
+   "evidence": "Role 6 is a list of notes, not a decision table, and Takeaways mostly restates the Catalog."
+  }
+ ],
+ "patch_instructions": [
+  {
+   "section": "### Core Guidelines: placeholder subsections",
+   "action": "In the CP.free row, replace 'CP.100 to CP.111, with unnumbered items between them: how and when to use atomics, avoid starvation, use a lock-free data structure rather than hand-crafting one, how and when to compare and swap ✅[^cg]' with 'CP.100 to CP.111; three unnumbered items sit between CP.102 and CP.110 (how and when to use atomics, avoid starvation, use a lock-free data structure rather than hand-crafting one), and one follows CP.111 (how and when to compare and swap) ✅[^cg]'. Source: [^cg] Lock-free programming rule summary."
+  },
+  {
+   "section": "### Abseil synchronization guide: `absl::Mutex` advice",
+   "action": "In the reader-locks row, replace 'and a mutation inside a reader critical section causes subtle race conditions ✅[^absl]' with 'and a mistaken mutation inside a reader critical section \"can lead to subtle race conditions\" ✅[^absl]'. Source: [^absl] Reader-Writer Locks note."
+  },
+  {
+   "section": "## Lookup notes",
+   "action": "Change '- **Plain lock and unlock: the guides differ.**' to '- **⚖️ open conflict: plain lock and unlock (both Rank 1).**', and change '- **Atomics: the guides differ in emphasis.**' to '- **⚖️ open conflict: atomics (both Rank 1).**'. Keep each side's citation ([^cg] Rank 1, [^absl] Rank 1). Add a sentence saying that each rule binds only its own project's code."
+  },
+  {
+   "section": "## Lookup notes",
+   "action": "Optional (structure): add a decision table with the columns 'Situation | Core Guidelines says | Abseil says | Which applies' for lock/unlock, atomics and waiting on a condition, built from the existing bullets and citations."
+  }
+ ]
+}

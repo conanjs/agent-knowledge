@@ -111,3 +111,14 @@ V asked in chat: "tell Judge to run fast in 5 minutes". The four judges already 
 Judged deep dives finished so far: `templates-and-performance` (PASS 4.5) and `concurrency` (PASS 4.5); their reports are in the run folders. Neither is promoted to `knowledge/` yet.
 
 After the rounds, V asked for the judges' wording fixes to be applied; they were, in 14 docs, and no judge has read those changes (see the end of the report above). The `functions-and-classes` deep dive also finished: PASS 4.5 in round 2.
+
+## 10. Follow-ups after the merge (2026-12-09)
+
+V asked in chat to promote the judged deep dives and to resolve the caveats left by sections 8 and 9, using Opus or Sonnet agents.
+
+- **Rank rules:** 14 rules added to `frameworks/knowledge/tools/classify-source/source-ranks.json` for the C++ source hosts (Core Guidelines, the Google C++ guide, LLVM, Clang, clang-tidy, libc++, GCC and Abseil library docs at Rank 1; the isocpp.org FAQ at Rank 3; Abseil tips, Abseil "fast" pages, the LLVM blog and the two Microsoft blogs at Rank 4). No rule for cppreference or eel.is: the judges rated them differently, and V has not picked a rank. The rules changed six rank labels in three docs (Abseil tips, Rank 1 to Rank 4) and one in `knowledge/performance/code-review/problem-classes-language-runtimes.md` (Core Guidelines, Rank 3 to Rank 1).
+- **Deep dives promoted:** `templates-and-performance`, `concurrency`, `functions-and-classes` (PASS 4.5 each) and `resource-management` (PASS 4.25 in round 3) are in `knowledge/cpp/<subtopic>/<subtopic>-deep-dive.md`. The typed docs were not written from them, so they carry no `derived-from` links.
+- **Pre-commit read-through:** 21 Sonnet agents, one per typed doc, checked `review-knowledge-doc` rows a, b, c, d, h, i and j. 11 docs needed nothing, 3 needed rank labels, 8 needed a small scope fix (an unscoped "never", "only" or "every" that the same doc contradicted).
+- **Full judge round:** every typed doc was judged on all its claims, not a sample. All 21 pass after at most three rounds; see [full-judge-2026-12-09/report.md](full-judge-2026-12-09/report.md).
+- **The three missing deep dives:** `error-handling` (PASS 4.5, one round), `style-guides` (PASS 4.75, round 2) and `undefined-behavior-and-safety` (PASS 4.25, round 2) ran as full orchestrator runs and are promoted beside the other four. Each run folder has a `report.md` with the warnings its PASS left in the doc and the rank rules its judge proposed (cppreference, eel.is, open-std.org papers, SEI CERT, Chromium, Firefox Source Docs and others); none of those rules was added.
+- **Agents:** read-through and patches on Sonnet, judges on claude-opus-5-5, per V's instruction not to use Fable agents for this work.

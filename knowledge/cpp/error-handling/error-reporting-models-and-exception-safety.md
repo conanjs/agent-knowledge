@@ -102,7 +102,7 @@ The LLVM Coding Standards say LLVM does not use exceptions or RTTI, "in an effor
 - **Guarantees in the two guides:** the Core Guidelines note that the swap technique for copy assignment gives the strong guarantee, while writing directly into the target elements gives only the basic one ✅[^cg]. Neither guide defines the guarantees; the definitions in the Mental model come from cppreference.
 
 ## Worked example
-One function, called with `i = 5`, in three versions. The first two are the Core Guidelines' E.6 example (shortened, quoted from the source) ✅[^cg]:
+One function, called with `i = 5`, in four variants. The first two (code below) are the Core Guidelines' E.6 example (shortened, quoted from the source) ✅[^cg]:
 
 ```cpp
 void f1(int i)   // Bad: possible leak
@@ -120,14 +120,14 @@ void f3(int i)   // OK: resource management done by a handle
 
 1. `f1(5)`: 5 is less than 17, so `Bad` is thrown and the 12 `int`s are never deleted. A leak breaks the "no resources are leaked" condition of the basic guarantee as cppreference words it ✅[^cppref-exc].
 2. `f3(5)`: the same throw, but the handle releases the array, so nothing leaks.
-3. Without exceptions, the E.25 pattern: construct the object, test `valid()`, and return an error indicator, where zero indicates "good" ✅[^cg]. The caller must now test that return value.
-4. With `noexcept`: in cppreference's example, `void g() noexcept { f(); throw 42; }` is valid code, and the `throw 42` is "effectively a call to std::terminate" ✅[^cppref-noexcept].
+3. Without exceptions, the E.25 pattern: construct the object, test `valid()`, and return an error indicator, where zero indicates "good" ✅[^cg]. If `Gadget g{arg}` fails to construct, `func(arg)` returns `gadget_construction_error`; otherwise it returns 0 ("good") ✅[^cg]. The caller must now test that return value.
+4. With `noexcept`: in cppreference's example, `void g() noexcept { f(); throw 42; }` is valid code, and the `throw 42` is "effectively a call to std::terminate" ✅[^cppref-noexcept]. In the same page's `baz()` example (`void baz() noexcept { throw 42; }`), calling `baz()` compiles, but at run time it calls `std::terminate` ✅[^cppref-noexcept].
 
 ## Edge cases
 | Case | What happens | Why |
 |---|---|---|
-| Misconception: "exceptions are always slow" | The FAQ answers "Not really": overhead is a few percent (it says 3%) compared with no error handling, and all the cost is incurred when an exception is thrown ✅[^faq]. The Core Guidelines ask "Compared to what?" and tell you to compare programs that handle the same errors equivalently ✅[^cg] | The cost claims are about the throwing path and about poor implementations. Google's and LLVM's stated costs are different ones: data added to each binary ✅[^google] and code and executable size ✅[^llvm] |
-| Exceptions used as control flow | The FAQ says this will be slow and will confuse C++ programmers ✅[^faq] | Implementations are optimized on the assumption that exceptions are used for error handling ✅[^faq] |
+| Misconception: "exceptions are always slow" | The FAQ answers "Not really": modern C++ implementations reduce the overhead to a few percent (it says 3%) compared with no error handling, and all the cost is incurred when an exception is thrown ✅[^faq]. The Core Guidelines ask "Compared to what?" and tell you to compare programs that handle the same errors equivalently ✅[^cg] | The cost claims are about the throwing path and about poor implementations. Google's and LLVM's stated costs are different ones: data added to each binary ✅[^google] and code and executable size ✅[^llvm] |
+| Exceptions used as control flow | The FAQ says this will be slow and will confuse most C++ programmers ✅[^faq] | Implementations are optimized on the assumption that exceptions are used for error handling ✅[^faq] |
 | Misconception: "Google bans exceptions because exceptions are bad" | The guide says its advice is "not predicated on philosophical or moral grounds, but practical ones", and that things would probably be different if Google had to start from scratch ✅[^google] | The stated reason is the existing code that is not exception-tolerant |
 | Misconception: "destructors may throw" | C.36: a destructor must not fail. E.16: destructors, deallocation, swap, and exception type copy/move construction must never fail ✅[^cg] | The standard library assumes destructors, deallocation functions and swap do not throw; if they do, basic standard-library invariants are broken ✅[^cg] |
 | A destructor throws during stack unwinding | The language calls `terminate()` ✅[^faq] | Two exceptions are in flight and either choice of handler loses information ✅[^faq] |
@@ -148,11 +148,11 @@ void f3(int i)   // OK: resource management done by a handle
 - Decide the error-handling strategy early; the Core Guidelines say it is hard to retrofit ✅[^cg]. [rule-candidate]
 - When citing a "no exceptions" rule, cite its reason with it: existing exception-intolerant code for Google ✅[^google], code and executable size for LLVM ✅[^llvm].
 - Never let an exception leave a destructor (C.36, E.16) ✅[^cg]. [rule-candidate]
-- Use `noexcept` when leaving the function by a throw is impossible or unacceptable (E.12); the author of such a function accepts a crash instead ✅[^cg]. [rule-candidate]
+- Use `noexcept` when leaving the function by a throw is impossible or unacceptable (E.12); on a function that can still fail, for example by failing to allocate, `noexcept` states that the author accepts crashing the program instead ✅[^cg]. [rule-candidate]
 - Before rejecting exceptions on cost, measure, and compare against error-code code that handles the same errors ✅[^cg].
 
 ## Verification status
-- Verified: 73 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-09
+- Verified: 75 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-09
 
 ## References
 - [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) — Bjarne Stroustrup and Herb Sutter (editors), Standard C++ Foundation, 2026. Rank 1. Backs: rules E.1, E.2, E.3, E.6, E.12, E.16, E.25 to E.27, C.36, C.60, NR.3. [^cg]

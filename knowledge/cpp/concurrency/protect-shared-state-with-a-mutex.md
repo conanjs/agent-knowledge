@@ -25,7 +25,7 @@ ranked-sources: true
 - C++17 for `std::scoped_lock`; the Core Guidelines call that form "better, but C++17 only" ✅[^cg].
 - Clang, for both checks. Thread Safety Analysis is a Clang C++ language extension ✅[^tsa]; its example macros erase the attributes when another compiler is used ✅[^tsa].
 - A mutex type the analysis understands: it works with any threading library, but it "does require that the threading API be wrapped in classes and methods which have the appropriate annotations" ✅[^tsa]. The Clang page gives a `mutex.h` with such a `Mutex`, a `MutexLocker` guard and the macros ✅[^tsa].
-- A platform ThreadSanitizer supports: Android, Darwin, FreeBSD, Linux or NetBSD (the page lists the architectures for each); support for 32-bit platforms "is problematic and is not planned" ✅[^tsan].
+- A platform ThreadSanitizer supports: Android, Darwin, FreeBSD, Linux or NetBSD (the page lists architectures for Android, Darwin and Linux; FreeBSD and NetBSD have none listed); support for 32-bit platforms "is problematic and is not planned" ✅[^tsan].
 
 ## Steps
 1. **Decide what is shared, and reduce it (CP.3).** The rule is "Minimize explicit sharing of writable data"; its reason: "If you don't share writable data, you can't have a data race." ✅[^cg] Less sharing also means less chance to forget to synchronize and less chance to wait on a lock ✅[^cg]. Data that is immutable can be shared safely without locking: "You can't have a data race on a constant." ✅[^cg] Whatever is left after this step is what the mutex has to guard.
@@ -120,8 +120,8 @@ What the flags and names are:
 
 ## Takeaways
 - Declare each mutex beside the data it guards and mark the data `GUARDED_BY` that mutex. [rule-candidate]
-- Never call `lock()` or `unlock()` directly; take every lock through a named guard object. [rule-candidate]
-- Take two or more mutexes in one `std::scoped_lock` (or `std::lock()`), never one after the other. [rule-candidate]
+- In application code, do not call `lock()` or `unlock()` by hand (CP.20); take every lock through a named guard object. [rule-candidate]
+- When one thread needs two or more mutexes at once, take them in one `std::scoped_lock` (or `std::lock()`) instead of one after the other, unless a declared lock order (`ACQUIRED_BEFORE`) is checked instead. [rule-candidate]
 - Do not call callbacks or virtual functions while a lock is held. [rule-candidate]
 - Every condition-variable `wait` gets a predicate. [rule-candidate]
 - The static analysis and ThreadSanitizer cover different gaps: the first skips constructors, destructors and aliases; the second only sees instrumented code. Run both.

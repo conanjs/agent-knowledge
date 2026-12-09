@@ -30,7 +30,7 @@ Each case has the same root: a promise (what the arguments mean, when an object 
 ## Mental model
 **Analogy:** a `struct` is a paper form: any box can hold any value, and changing one box never makes another box wrong. A `class` is a sealed thermostat: the factory ships it already working, and the few buttons on the front are the only way to change it, each of which leaves it working. The "always working" condition is the invariant; the buttons are the interface.
 
-**Terms:** an invariant is a logical condition on an object's members that a constructor must establish so that the public member functions can assume it ✅[^cg]. Every member function called from outside the class must re-establish it on exit ✅[^cg].
+**Terms:** an invariant is a logical condition on an object's members that a constructor must establish so that the public member functions can assume it ✅[^cg]. Every member function called from outside the class must re-establish it on exit (I.5 note) ✅[^cg].
 
 **Artifact** (adapted from the example under Core Guidelines rule C.2; illustrative, not run):
 ```cpp
@@ -155,11 +155,11 @@ The guides disagree at these points; each row gives the option and what its own 
 |---|---|---|
 | Core Guidelines: `class` exactly when there is an invariant; plain data becomes a `struct` with public members (C.2, C.131) | The keyword tells the reader whether an invariant exists; no accessor boilerplate ✅[^cg] | Any user of the struct can change its members arbitrarily and independently, and in a large code base it is hard to find which code does so (C.9) ✅[^cg] |
 | Google: `struct` only for passive data; a class is also the better fit when the type has wide visibility and is expected to evolve; "if in doubt", a class with private data members | Simpler reasoning about invariants ✅[^google] | "Some easy boilerplate in the form of accessors" ✅[^google] |
-| Core Guidelines: a constructor that cannot build a valid object throws (C.42) | A constructed object is always usable (C.41) ✅[^cg] | Not available where a project forbids exceptions (next row) |
-| Google: avoid initialization that can fail if you cannot signal an error; consider a factory function or an `Init()` method | Works where exceptions are forbidden, as the guide's text says they are ✅[^google] | A constructor whose work fails may leave an object in an unusual state that needs an `IsValid()`-style check, which is easy to forget to call ✅[^google] |
+| Core Guidelines: a constructor that cannot build a valid object throws (C.42) | A user of the class can assume that a constructed object is usable (C.41) ✅[^cg] | Not available where a project forbids exceptions (next row) |
+| Google: avoid initialization that can fail if you cannot signal an error; consider a factory function or an `Init()` method | Works where exceptions are forbidden, as the guide's text says they are ✅[^google]; avoids what the guide lists as a con of fallible constructor work: an object in an unusual state that needs an `IsValid()`-style check, which is easy to forget to call ✅[^google] | The guide says to avoid `Init()` methods on objects with no other states that affect which public methods may be called, since such semi-constructed objects are particularly hard to work with correctly ✅[^google] |
 | Core Guidelines C.46: leave out `explicit` when you really want the implicit conversion | Unsurprising conversions such as `Complex z = 10.7;` stay short ✅[^cg] | The guideline itself says good non-explicit single-argument constructors are rare in most code bases ✅[^cg] |
 | Google: `explicit` is a must; an implicit conversion needs a waiver from the project leads | Removes what the guide lists as a con: no reliable way to tell an intended implicit conversion from a forgotten `explicit` ✅[^google] | Loses what the guide lists as pros of implicit conversions: a type can be more usable and expressive when naming the type is obviously unnecessary ✅[^google] |
-| `const` throughout an API | Compiler-checked statement of what an operation can mutate ✅[^google] | Google's listed con: `const` is viral, a particular problem when calling library functions ✅[^google] |
+| `const` throughout an API | Consistent, mostly compiler-verified documentation of what objects an operation can mutate ✅[^google] | Google's listed con: `const` is viral, a particular problem when calling library functions ✅[^google] |
 
 ## Takeaways
 - Put meaning into parameter types; a signature of several `int` or `bool` values or a `void*` leaves the promise unstated (I.1, I.4). [rule-candidate]
@@ -172,7 +172,7 @@ The guides disagree at these points; each row gives the option and what its own 
 - Polymorphic classes suppress public copy and move, and are used through pointers and references, so they cannot be sliced (C.67, C.145).
 
 ## Verification status
-- Verified: 67 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-09
+- Verified: 68 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-09
 
 ## References
 - [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) — Standard C++ Foundation (isocpp), living. Rank 1. Backs: rules I.1, I.4, I.5, C.2, C.8, C.9, C.35, C.40, C.41, C.42, C.46, C.67, C.120, C.121, C.122, C.128, C.129, C.131, C.145, Con.1, Con.2, ES.63 with their reasons and examples. [^cg]

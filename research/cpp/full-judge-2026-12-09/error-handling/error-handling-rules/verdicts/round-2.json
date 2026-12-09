@@ -1,0 +1,1054 @@
+{
+ "verdict": "PASS",
+ "overall_score": 4.5,
+ "judge": {
+  "model": "claude-opus-5-5",
+  "prompt_sha": "af565c2",
+  "scope": "all"
+ },
+ "section_map": [
+  {
+   "heading": "## Summary",
+   "role": 5,
+   "note": "Summarizes the Catalog (role 5); takes its strictest role."
+  },
+  {
+   "heading": "## Scope",
+   "role": 1
+  },
+  {
+   "heading": "## Catalog (all ### tables: Core Guidelines E, related rules, Google, LLVM, standard facilities, clang-tidy)",
+   "role": 5
+  },
+  {
+   "heading": "## Lookup notes",
+   "role": 6,
+   "note": "Holds the disagreements between guides, counter-notes, build-mode edge cases and the gaps filled from Rank 5 pages."
+  },
+  {
+   "heading": "## Takeaways",
+   "role": 5,
+   "note": "Summary-like; restates Catalog rules, so it takes role 5."
+  },
+  {
+   "heading": "## Verification status",
+   "role": "envelope"
+  },
+  {
+   "heading": "## References",
+   "role": "envelope"
+  },
+  {
+   "heading": "## Related",
+   "role": "envelope"
+  }
+ ],
+ "sources": [
+  {
+   "ref": "[^cg]",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: isocpp.github.io/cppcoreguidelines/"
+  },
+  {
+   "ref": "[^google]",
+   "url": "https://google.github.io/styleguide/cppguide.html",
+   "cache": "cache/d9aa0560315f.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: google.github.io/styleguide/cppguide"
+  },
+  {
+   "ref": "[^llvm-cs]",
+   "url": "https://llvm.org/docs/CodingStandards.html",
+   "cache": "cache/d38d82ee5721.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: llvm.org/docs/"
+  },
+  {
+   "ref": "[^llvm-pm]",
+   "url": "https://llvm.org/docs/ProgrammersManual.html",
+   "cache": "cache/3b6a83b99da0.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: llvm.org/docs/"
+  },
+  {
+   "ref": "[^tidy-list]",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+   "cache": "cache/a7146e59534c.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/"
+  },
+  {
+   "ref": "[^cppref-expected]",
+   "url": "https://en.cppreference.com/w/cpp/utility/expected",
+   "cache": "cache/df55eab4b13b.txt",
+   "tier": "B",
+   "rank": 5,
+   "rank_basis": "Tier B, rule 4 (class). Not the originator or the standard's own home; a community-edited wiki ('[edit]' links on the saved page). It fits Rank 3 (curated reference) and Rank 5 (tertiary overview, like Wikipedia); the higher number is taken. Matches the doc's written rank 5."
+  },
+  {
+   "ref": "[^cppref-noexcept]",
+   "url": "https://en.cppreference.com/w/cpp/language/noexcept_spec",
+   "cache": "cache/44d51ae223dd.txt",
+   "tier": "B",
+   "rank": 5,
+   "rank_basis": "Tier B, rule 4 (class), same reasoning as [^cppref-expected]: community-edited wiki, Rank 3 or 5 fits, higher number taken."
+  }
+ ],
+ "deterministic_checks": {
+  "checked_by": "judge",
+  "sections_present": true,
+  "zero_orphan_citations": true,
+  "rank_quarantine_intact": true,
+  "core_claims_cited": true,
+  "notes": "All 7 footnote labels resolve to References entries and each is cited in the body. Roles 1-5 cite only Rank 1 sources; the two Rank 5 cppreference pages are cited only in Lookup notes (role 6). Every ✅ in roles 1-5 carries a citation. 82 ✅ marks in the body (matching 'Verified: 82'); the Summary's adjacent ✅[^llvm-cs] ✅[^llvm-pm] close one claim, so 81 claims."
+ },
+ "rubric_scores": {
+  "citation_integrity": 5,
+  "rank_compliance": 5,
+  "factual_grounding": 4,
+  "diataxis_rigor": 4
+ },
+ "coverage": {
+  "sampled": false,
+  "claims_roles_1_5": 66,
+  "checked_roles_1_5": 66,
+  "claims_role_6": 15,
+  "checked_role_6": 15,
+  "no_cache": 0,
+  "not_checkable": 0,
+  "note": "No claims.json given. Role 6 has 15 claims; after the disagreement claims, k = ceil(remaining/15) = 1, so every role-6 claim was checked. Round-1 targets: C74 (Lookup notes, llvm_unreachable with assertions disabled), C80 (Takeaways, E.16/C.36/C.37/C.66 carry no condition) and the new Takeaways mark C81 (Google move-constructor quote) are all checked."
+ },
+ "claim_checks": [
+  {
+   "id": "C1",
+   "section": "## Summary",
+   "role": 5,
+   "claim": "*TL;DR:** Three published guides give three different rule sets for reporting failure. The C++ Core Guidelines' primary guideline is \"use exceptions and RAII\" (RAII = resource acquisition is initialization)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cg: So, the primary guideline for error handling is “use exceptions and RAII.”",
+   "note": ""
+  },
+  {
+   "id": "C2",
+   "section": "## Summary",
+   "role": 5,
+   "claim": "the Google C++ Style Guide says \"We do not use C++ exceptions\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "google: We do not use C++ exceptions.",
+   "note": ""
+  },
+  {
+   "id": "C3",
+   "section": "## Summary",
+   "role": 5,
+   "claim": "LLVM does not use exceptions or RTTI (run-time type information) and reports recoverable errors through its `Error` and `Expected<T>` return types",
+   "source": "[^llvm-cs] [^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "llvm-cs: LLVM does not use exceptions or RTTI (runtime type information, for example, dynamic_cast<>). llvm-pm: Recoverable errors are modeled using LLVM’s Error scheme ... the Expected<T> utility can be used.",
+   "note": ""
+  },
+  {
+   "id": "C4",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.1 | Develop an error-handling strategy early in a design | imperative | A consistent and complete strategy for errors and resource leaks is hard to retrofit | None stated",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Reason: A consistent and complete strategy for handling errors and resource leaks is hard to retrofit into a system. (no Enforcement paragraph before E.2)",
+   "note": ""
+  },
+  {
+   "id": "C5",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.2 | Throw an exception to signal that a function can't perform its assigned task | imperative; hard-real-time systems \"can use exceptions only if\" a tool predicts the maximum time to recover from a throw | Makes error handling systematic, robust and non-repetitive | None stated",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Such systems can use exceptions only if there is tool support for accurately predicting the maximum time to recover from a throw. / To make error handling systematic, robust, and non-repetitive.",
+   "note": ""
+  },
+  {
+   "id": "C6",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.3 | Use exceptions for error handling only | \"only\" | Keeps error handling apart from ordinary code; implementations tend to be optimized on the assumption that exceptions are rare | \"Would need to be heuristic\": look for exception values leaked out of `catch` clauses",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "C++ implementations tend to be optimized based on the assumption that exceptions are rare. ... Would need to be heuristic. Look for exception values “leaked” out of catch clauses.",
+   "note": ""
+  },
+  {
+   "id": "C7",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.4 | Design your error-handling strategy around invariants | imperative | An object must be in a valid state to be used, and to recover from an error every object not destroyed must be in a valid state | \"???\" (none)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "to recover from an error every object not destroyed must be in a valid state. ... Enforcement ???",
+   "note": ""
+  },
+  {
+   "id": "C8",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.5 | Let a constructor establish an invariant, and throw if it cannot | imperative | An object left without its invariant \"is asking for trouble\"; not all member functions can be called | Flag classes with private state without a constructor",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Leaving an object without its invariant established is asking for trouble. Not all member functions can be called. ... Flag classes with private state without a constructor",
+   "note": ""
+  },
+  {
+   "id": "C9",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.6 | Use RAII to prevent leaks | imperative; a note adds \"Prefer to use exceptions\" over simulated RAII | Leaks are typically unacceptable, manual release is error-prone, RAII is the simplest and most systematic prevention | \"???\" (none)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "RAII (“Resource Acquisition Is Initialization”) is the simplest, most systematic way of preventing leaks. ... Prefer to use exceptions. ... Enforcement ???",
+   "note": ""
+  },
+  {
+   "id": "C10",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.7, E.8 | State your preconditions; state your postconditions | imperative | To avoid interface errors | None stated",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "E.7: State your preconditions ... Reason To avoid interface errors. (E.8 same; no Enforcement paragraph)",
+   "note": ""
+  },
+  {
+   "id": "C11",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.12 | Use `noexcept` when exiting a function because of a `throw` is impossible or unacceptable | imperative | Makes error handling systematic, robust and efficient | None stated",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To make error handling systematic, robust, and efficient. (no Enforcement paragraph before E.13)",
+   "note": ""
+  },
+  {
+   "id": "C12",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.13 | Never throw while being the direct owner of an object | \"never\" | \"That would be a leak.\" | None stated",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "E.13: Never throw while being the direct owner of an object. Reason: That would be a leak.",
+   "note": ""
+  },
+  {
+   "id": "C13",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.14 | Use purpose-designed user-defined types as exceptions (not built-in types) | imperative | A user-defined type carries more information to the handler and is unlikely to clash with other people's exceptions | Catch `throw` of built-in types and of `std::exception`",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the type is unlikely to clash with other people’s exceptions. ... Catch throw of built-in types and std::exception.",
+   "note": ""
+  },
+  {
+   "id": "C14",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.15 | Throw by value, catch exceptions from a hierarchy by reference | imperative; catch by value \"can be appropriate\" for a small value type such as an enum value | Prevents copying, especially slicing of base subobjects | Flag catching by value of a type that has a virtual function; flag throwing raw pointers",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Catch by value can be appropriate for a small value type such as an enum value. ... Flag catching by value of a type that has a virtual function. Flag throwing raw pointers.",
+   "note": ""
+  },
+  {
+   "id": "C15",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.16 | Destructors, deallocation, `swap`, and exception type copy/move construction must never fail | \"must never\" | Nobody knows how to write reliable programs if one of these exits by an exception or does not perform its required action | Catch destructors, deallocation operations and swaps that throw, and those that are not `noexcept`",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "We don’t know how to write reliable programs if a destructor, a swap, a memory deallocation ... fails; ... To the best of our knowledge nobody has found a general way",
+   "note": "'Nobody knows' read as the guide's generic 'we', backed by its note that nobody has found a general way; accepted as a faithful paraphrase."
+  },
+  {
+   "id": "C16",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.17 | Don't try to catch every exception in every function | \"don't\" | Catching where no meaningful recovery is possible leads to complexity and waste; let the exception propagate and let RAII do the cleanup | Flag nested try-blocks; flag source files with a too high ratio of try-blocks to functions (the guide notes \"too high\" is undefined)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Catching an exception in a function that cannot take a meaningful recovery action leads to complexity and waste. ... Flag source code files with a too high ratio of try-blocks to functions. (??? Problem: define “too high”)",
+   "note": ""
+  },
+  {
+   "id": "C17",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.18 | Minimize the use of explicit `try`/`catch` | \"minimize\" | `try`/`catch` is verbose, non-trivial uses are error-prone, and it can be a sign of unsystematic or low-level resource management or error handling | \"??? hard, needs a heuristic\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "try/catch can be a sign of unsystematic and/or low-level resource management or error handling. ... ??? hard, needs a heuristic",
+   "note": ""
+  },
+  {
+   "id": "C18",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.19 | Use a `final_action` object to express cleanup if no suitable resource handle is available | conditional (\"if no suitable resource handle\"); a note says \"Consider `finally` a last resort\" | `finally` from the GSL is less verbose and harder to get wrong than `try`/`catch` | Heuristic: detect `goto exit;`",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "finally from the GSL is less verbose and harder to get wrong than try/catch. ... Consider finally a last resort. ... Heuristic: Detect goto exit;",
+   "note": ""
+  },
+  {
+   "id": "C19",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.25 | If you can't throw exceptions, simulate RAII for resource management | conditional | Even without exceptions, RAII is usually the best and most systematic way of dealing with resources | Possible only for specific versions, for example a systematic test of `valid()` after constructing a resource handle",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Even without exceptions, RAII is usually the best and most systematic way of dealing with resources. ... Possible (only) for specific versions of this idea",
+   "note": ""
+  },
+  {
+   "id": "C20",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.26 | If you can't throw exceptions, consider failing fast | \"consider\" | If you cannot recover well, at least get out before too much consequential damage is done | \"Awkward\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If you can’t do a good job at recovering, at least you can get out before too much consequential damage is done. ... Awkward",
+   "note": ""
+  },
+  {
+   "id": "C21",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.27 | If you can't throw exceptions, use error codes systematically | conditional | Systematic use of any strategy minimizes the chance of forgetting to handle an error | \"Awkward.\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Systematic use of any error-handling strategy minimizes the chance of forgetting to handle an error. ... Awkward.",
+   "note": ""
+  },
+  {
+   "id": "C22",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.28 | Avoid error handling based on global state (e.g. `errno`) | \"avoid\"; a note says C-style handling rests on `errno`, so avoiding it completely is \"essentially impossible\" | Global state is hard to manage and easy to forget to check | \"Awkward.\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Global state is hard to manage and it is easy to forget to check it. ... it is essentially impossible to avoid this style completely.",
+   "note": ""
+  },
+  {
+   "id": "C23",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.30 | Don't use exception specifications | \"don't\"; a note adds: if no exception can be thrown, use `noexcept` | They make error handling brittle, impose a run-time cost and have been removed from the C++ standard | Flag every exception specification",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Exception specifications make error handling brittle, impose a run-time cost, and have been removed from the C++ standard. ... If no exception can be thrown, use noexcept. ... Flag every exception specification.",
+   "note": ""
+  },
+  {
+   "id": "C24",
+   "section": "### C++ Core Guidelines: section E (error handling)",
+   "role": 5,
+   "claim": "E.31 | Properly order your `catch`-clauses | imperative | Clauses are evaluated in the order they appear and one clause can hide another | Flag all \"hiding handlers\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "catch-clauses are evaluated in the order they appear and one clause can hide another. ... Flag all “hiding handlers”.",
+   "note": ""
+  },
+  {
+   "id": "C25",
+   "section": "### C++ Core Guidelines: related rules outside section E",
+   "role": 5,
+   "claim": "I.10 | Use exceptions to signal a failure to perform a required task | imperative; calling traditional interfaces that report through error codes such as `errno` \"does not violate the rule\"; where exceptions cannot be used, \"consider\" returning a pair of values | It should not be possible to ignore an error, because that could leave the system or a computation in an undefined or unexpected stat...",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "calling these does not violate the rule. ... consider using a style that returns a pair of values ... (Not enforceable) ... Look for errno.",
+   "note": ""
+  },
+  {
+   "id": "C26",
+   "section": "### C++ Core Guidelines: related rules outside section E",
+   "role": 5,
+   "claim": "F.6 | If your function must not throw, declare it `noexcept` | conditional imperative; a note warns \"don't just sprinkle `noexcept` all over the place\" and says it is most useful for frequently used, low-level functions | If an exception is not supposed to be thrown, the program cannot be assumed to cope and should be terminated as soon as possible; `noexcept` also helps optimizers by reducing ...",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "don’t just sprinkle noexcept all over the place ... most useful (and most clearly correct) for frequently used, low-level functions. ... (hard) Flag low-level functions that are not noexcept, yet cannot throw.",
+   "note": ""
+  },
+  {
+   "id": "C27",
+   "section": "### C++ Core Guidelines: related rules outside section E",
+   "role": 5,
+   "claim": "C.36 | A destructor must not fail | \"must not\" | In general nobody knows how to write error-free code if a destructor should fail; the standard library requires destructors that do not exit by throwing | \"(Simple)\" A destructor should be declared `noexcept` if it could throw",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "In general we do not know how to write error-free code if a destructor should fail. The standard library requires that all classes it deals with have destructors that do not exit by throwing.",
+   "note": "'Nobody knows' is backed by the note 'None have succeeded to come up with a general scheme'."
+  },
+  {
+   "id": "C28",
+   "section": "### C++ Core Guidelines: related rules outside section E",
+   "role": 5,
+   "claim": "C.37 | Make destructors `noexcept` | imperative; \"if in doubt, declare a destructor `noexcept`\" | A destructor must not fail; one that tries to exit with an exception is a bad design error and the program had better terminate | \"(Simple)\" A destructor should be declared `noexcept` if it could throw",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If a destructor tries to exit with an exception, it’s a bad design error and the program had better terminate. ... So, if in doubt, declare a destructor noexcept.",
+   "note": ""
+  },
+  {
+   "id": "C29",
+   "section": "### C++ Core Guidelines: related rules outside section E",
+   "role": 5,
+   "claim": "C.44 | Prefer default constructors to be simple and non-throwing | \"prefer\" | Setting a value to \"the default\" without operations that might fail simplifies error handling and reasoning about move operations | Flag throwing default constructors",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Being able to set a value to “the default” without operations that might fail simplifies error handling and reasoning about move operations. ... Flag throwing default constructors",
+   "note": ""
+  },
+  {
+   "id": "C30",
+   "section": "### C++ Core Guidelines: related rules outside section E",
+   "role": 5,
+   "claim": "C.66 | Make move operations `noexcept` | imperative | A throwing move violates most people's reasonable assumptions; a non-throwing move is used more efficiently by standard-library and language facilities | \"(Simple)\" A move operation should be marked `noexcept`",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A throwing move violates most people’s reasonable assumptions. A non-throwing move will be used more efficiently by standard-library and language facilities. ... (Simple) A move operation should be marked noexcept.",
+   "note": ""
+  },
+  {
+   "id": "C31",
+   "section": "### Google C++ Style Guide",
+   "role": 5,
+   "claim": "Exceptions | \"We do not use C++ exceptions.\" | flat statement of practice; the guide calls it a \"prohibition\" and \"advice against using exceptions\" | Most of the project's existing C++ code is not prepared to deal with exceptions, so adopting code that generates them is comparatively difficult, and converting would be slow and error-prone",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Because most existing C++ code at Google is not prepared to deal with exceptions, it is comparatively difficult to adopt new code that generates exceptions. ... The conversion process would be slow and error-prone.",
+   "note": ""
+  },
+  {
+   "id": "C32",
+   "section": "### Google C++ Style Guide",
+   "role": 5,
+   "claim": "Exceptions | The prohibition also covers exception-handling related features such as `std::exception_ptr` and `std::nested_exception` | \"also applies\" | Same decision",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This prohibition also applies to exception handling related features such as std::exception_ptr and std::nested_exception.",
+   "note": ""
+  },
+  {
+   "id": "C33",
+   "section": "### Google C++ Style Guide",
+   "role": 5,
+   "claim": "Exceptions | Windows code is an exception to the rule | stated exception | Not given in this section",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "There is an exception to this rule (no pun intended) for Windows code.",
+   "note": ""
+  },
+  {
+   "id": "C34",
+   "section": "### Google C++ Style Guide",
+   "role": 5,
+   "claim": "noexcept | Specify `noexcept` when it is useful and correct | \"may use\" it when useful for performance and when it accurately reflects the intended semantics: an exception thrown from the body would be a fatal error | Con the guide lists: `noexcept` is hard, if not impossible, to undo because it removes a guarantee callers may rely on",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "You may use noexcept when it is useful for performance if it accurately reflects the intended semantics of your function ... It’s hard, if not impossible, to undo noexcept",
+   "note": ""
+  },
+  {
+   "id": "C35",
+   "section": "### Google C++ Style Guide",
+   "role": 5,
+   "claim": "noexcept | `noexcept` on move constructors can be assumed to have a meaningful performance benefit; for a significant benefit claimed on some other function, discuss it with the project leads | \"can assume\"; \"please discuss\" | Performance: for example `std::vector<T>::resize()` moves rather than copies when `T`'s move constructor is `noexcept`",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "You can assume that noexcept on move constructors has a meaningful performance benefit. If you think there is significant performance benefit from specifying noexcept on some other function, please discuss it with your project leads.",
+   "note": ""
+  },
+  {
+   "id": "C36",
+   "section": "### Google C++ Style Guide",
+   "role": 5,
+   "claim": "noexcept | Prefer unconditional `noexcept` if exceptions are completely disabled; otherwise use conditional `noexcept` specifiers with simple conditions | \"prefer\" | Prioritize interface simplicity over supporting every possible throwing scenario",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Prefer unconditional noexcept if exceptions are completely disabled ... Otherwise, use conditional noexcept specifiers with simple conditions ... prioritize interface simplicity over supporting all possible exception throwing scenarios",
+   "note": ""
+  },
+  {
+   "id": "C37",
+   "section": "### LLVM Coding Standards and Programmer's Manual",
+   "role": 5,
+   "claim": "Coding Standards, \"Do not use RTTI or Exceptions\" | LLVM does not use exceptions or RTTI (for example `dynamic_cast<>`) | \"Do not use\" (heading) | \"In an effort to reduce code and executable size\"",
+   "source": "[^llvm-cs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "In an effort to reduce code and executable size, LLVM does not use exceptions or RTTI (runtime type information, for example, dynamic_cast<>).",
+   "note": ""
+  },
+  {
+   "id": "C38",
+   "section": "### LLVM Coding Standards and Programmer's Manual",
+   "role": 5,
+   "claim": "same | LLVM uses its own hand-rolled, opt-in form of RTTI: the templates `isa<>`, `cast<>` and `dyn_cast<>` | statement of practice | Not given",
+   "source": "[^llvm-cs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "LLVM does make extensive use of a hand-rolled form of RTTI that use templates like isa<>, cast<>, and dyn_cast<>. This form of RTTI is opt-in",
+   "note": ""
+  },
+  {
+   "id": "C39",
+   "section": "### LLVM Coding Standards and Programmer's Manual",
+   "role": 5,
+   "claim": "Coding Standards, \"Assert Liberally\" | Use the `assert` macro to its fullest: check all of your preconditions and assumptions | imperative | A bug may be caught early by an assertion, which reduces debugging time dramatically",
+   "source": "[^llvm-cs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use the “assert” macro to its fullest. Check all of your preconditions and assumptions. ... caught early by an assertion, which reduces debugging time dramatically.",
+   "note": ""
+  },
+  {
+   "id": "C40",
+   "section": "### LLVM Coding Standards and Programmer's Manual",
+   "role": 5,
+   "claim": "same | Put some kind of error message in the assertion statement | \"make sure\" | It is printed when the assertion trips and helps whoever debugs it",
+   "source": "[^llvm-cs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "make sure to put some kind of error message in the assertion statement, which is printed if the assertion is tripped.",
+   "note": ""
+  },
+  {
+   "id": "C41",
+   "section": "### LLVM Coding Standards and Programmer's Manual",
+   "role": 5,
+   "claim": "same | Use `llvm_unreachable` to mark a point in code that should never be reached; an `assert` \"should always\" include a testable predicate, not `assert(false)` | imperative; \"should always\" | With `assert(0 && ...)` some compilers might not understand the assertion, or warn about a missing return where assertions are compiled out",
+   "source": "[^llvm-cs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "some compilers might not understand the assertion, or warn about a missing return in builds where assertions are compiled out. ... Use of assert should always include a testable predicate (as opposed to assert(false)).",
+   "note": ""
+  },
+  {
+   "id": "C42",
+   "section": "### LLVM Coding Standards and Programmer's Manual",
+   "role": 5,
+   "claim": "same | If user input can trigger the error condition, the recoverable error mechanism \"should be used instead\"; where that is not practical, `report_fatal_error` \"may be used\" | \"should\"; \"may\" | `llvm_unreachable` is for a code path whose reaching is unconditionally a bug, not one originating from user input",
+   "source": "[^llvm-cs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the recoverable error mechanism described in LLVM Programmer’s Manual should be used instead. In cases where this is not practical, report_fatal_error may be used.",
+   "note": ""
+  },
+  {
+   "id": "C43",
+   "section": "### LLVM Coding Standards and Programmer's Manual",
+   "role": 5,
+   "claim": "Programmer's Manual, \"Programmatic Errors\" | Violations of program invariants or API contracts are bugs: document the invariants and abort quickly at the point of failure, using assertions and `llvm_unreachable` | stated aim | These errors represent bugs within the program itself",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Programmatic errors are violations of program invariants or API contracts, and represent bugs within the program itself. Our aim is to document invariants, and to abort quickly at the point of failure",
+   "note": ""
+  },
+  {
+   "id": "C44",
+   "section": "### LLVM Coding Standards and Programmer's Manual",
+   "role": 5,
+   "claim": "Programmer's Manual, \"Recoverable Errors\" | Errors in the program's environment (a missing file, a dropped connection, malformed input) \"should be\" detected and communicated to a level of the program that can handle them, using the `Error` scheme: errors as function return values wrapping user-defined error types | \"should\" | Handling may be as simple as reporting to the user, or may involve re...",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "These errors should be detected and communicated to a level of the program that can handle them appropriately. ... Recoverable errors are modeled using LLVM’s Error scheme.",
+   "note": ""
+  },
+  {
+   "id": "C45",
+   "section": "### LLVM Coding Standards and Programmer's Manual",
+   "role": 5,
+   "claim": "same | Every `Error` instance, success or failure, \"must be\" either checked or moved from before it is destructed; discarding an unchecked one aborts the program where its destructor runs | \"must\" | The abort makes violations easy to identify and fix",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "All Error instances, whether success or failure, must be either checked or moved from ... before they are destructed. Accidentally discarding an unchecked error will cause a program to abort",
+   "note": ""
+  },
+  {
+   "id": "C46",
+   "section": "### LLVM Coding Standards and Programmer's Manual",
+   "role": 5,
+   "claim": "same | A function that can fail but needs to return a value can use `Expected<T>`: it holds a `T` or an `Error`, converts to `true` for success (the opposite of `Error`), and gives the error through `takeError()` | \"can be used\" | Not given",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Expected<T> values are also implicitly convertible to boolean, but with the opposite convention to Error: true for success ... extracted using the takeError() method.",
+   "note": ""
+  },
+  {
+   "id": "C47",
+   "section": "### LLVM Coding Standards and Programmer's Manual",
+   "role": 5,
+   "claim": "same | `handleAllErrors` \"should generally be avoided\"; where possible use `handleErrors` and propagate unknown errors up the stack | \"should generally be avoided\" | A new error type elsewhere can make a formerly exhaustive handler list non-exhaustive, risking unexpected termination",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The handleAllErrors function should generally be avoided: the introduction of a new error type elsewhere ... risking unexpected program termination. Where possible, use handleErrors",
+   "note": ""
+  },
+  {
+   "id": "C48",
+   "section": "### LLVM Coding Standards and Programmer's Manual",
+   "role": 5,
+   "claim": "same | Calling `reportFatalUsageError` for a non-programmatic error where the `Error` model is not workable \"is discouraged\" | \"discouraged\" | The `Error` scheme is the ideal throughout LLVM; some places have not been practical to convert",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "While it would be ideal to use this error handling scheme throughout LLVM ... The use of reportFatalUsageError in this case is discouraged.",
+   "note": ""
+  },
+  {
+   "id": "C49",
+   "section": "### LLVM Coding Standards and Programmer's Manual",
+   "role": 5,
+   "claim": "same | Use of the `cantFail` functions \"should be rare\" in library code | \"should be rare\" | `cantFail` only asserts success; clients must be certain the wrapped call cannot fail with the given arguments",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use of the cantFail functions should be rare in library code ... clients must be certain that a cantFail wrapped call really can not fail with the given arguments.",
+   "note": ""
+  },
+  {
+   "id": "C50",
+   "section": "### Standard facilities, as these guides describe them",
+   "role": 5,
+   "claim": "`noexcept` specifier | If an exception escapes from a function marked `noexcept`, the program crashes via `std::terminate` | Google guide",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If an exception escapes from a function marked noexcept, the program crashes via std::terminate.",
+   "note": ""
+  },
+  {
+   "id": "C51",
+   "section": "### Standard facilities, as these guides describe them",
+   "role": 5,
+   "claim": "`noexcept` operator | Performs a compile-time check that returns true if an expression is declared to not throw any exceptions | Google guide",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The noexcept operator performs a compile-time check that returns true if an expression is declared to not throw any exceptions.",
+   "note": ""
+  },
+  {
+   "id": "C52",
+   "section": "### Standard facilities, as these guides describe them",
+   "role": 5,
+   "claim": "`noexcept` on a function that can throw | Allowed: in the guide's `collect()` example, running out of memory crashes the program, which \"might be just the right thing to do\" unless the program is crafted to survive memory exhaustion | Core Guidelines F.6",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If collect() runs out of memory, the program crashes. Unless the program is crafted to survive memory exhaustion, that might be just the right thing to do",
+   "note": ""
+  },
+  {
+   "id": "C53",
+   "section": "### Standard facilities, as these guides describe them",
+   "role": 5,
+   "claim": "Implicit `noexcept` on destructors | A destructor is implicitly `noexcept` if all members of its class have `noexcept` destructors; one member with a throwing destructor makes it implicitly `noexcept(false)` | Core Guidelines C.37",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "implicitly declared noexcept ... if all of the members of its class have noexcept destructors ... ~X() { } // implicitly noexcept(false); aka can throw",
+   "note": ""
+  },
+  {
+   "id": "C54",
+   "section": "### Standard facilities, as these guides describe them",
+   "role": 5,
+   "claim": "Exception specifications (`throw(X, Y)`) | Removed from the C++ standard; in the guide's example, throwing an exception outside the list invokes the unexpected handler, which by default terminates | Core Guidelines E.30",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If f() throws an exception different from X and Y the unexpected handler is invoked, which by default terminates. ... have been removed from the C++ standard.",
+   "note": ""
+  },
+  {
+   "id": "C55",
+   "section": "### Standard facilities, as these guides describe them",
+   "role": 5,
+   "claim": "Rethrow | To rethrow a caught exception use `throw;` not `throw e;`, which would throw a new copy of `e` sliced to its static type | Core Guidelines E.15",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To rethrow a caught exception use throw; not throw e;. Using throw e; would throw a new copy of e (sliced to the static type std::exception",
+   "note": ""
+  },
+  {
+   "id": "C56",
+   "section": "### Standard facilities, as these guides describe them",
+   "role": 5,
+   "claim": "Exceptions and constructors | \"Exceptions are the only way for a constructor to fail\"; a factory function or an `Init()` method can simulate it, at the price of heap allocation or a new \"invalid\" state | Google guide (listed as a pro of exceptions)",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Exceptions are the only way for a constructor to fail. We can simulate this with a factory function or an Init() method, but these require heap allocation or a new “invalid” state",
+   "note": ""
+  },
+  {
+   "id": "C57",
+   "section": "### Standard facilities, as these guides describe them",
+   "role": 5,
+   "claim": "`optional<T>`, `expected<T, error_code>` | \"Another option\" for returning several values, rather than `pair` or `tuple`; used appropriately they convey more about what the members mean | Core Guidelines F.21 (note)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Another option is to use optional<T> or expected<T, error_code>, rather than pair or tuple. When used appropriately these types convey more information about what the members mean",
+   "note": ""
+  },
+  {
+   "id": "C58",
+   "section": "### clang-tidy checks on this topic, by name",
+   "role": 5,
+   "claim": "`cppcoreguidelines-noexcept-destructor` | `performance-noexcept-destructor` | C.37",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Check aliases table: cppcoreguidelines-noexcept-destructor | performance-noexcept-destructor",
+   "note": ""
+  },
+  {
+   "id": "C59",
+   "section": "### clang-tidy checks on this topic, by name",
+   "role": 5,
+   "claim": "`cppcoreguidelines-noexcept-move-operations` | `performance-noexcept-move-constructor` | C.66",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Check aliases table: cppcoreguidelines-noexcept-move-operations | performance-noexcept-move-constructor",
+   "note": ""
+  },
+  {
+   "id": "C60",
+   "section": "### clang-tidy checks on this topic, by name",
+   "role": 5,
+   "claim": "`cppcoreguidelines-noexcept-swap` | `performance-noexcept-swap` | E.16",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Check aliases table: cppcoreguidelines-noexcept-swap | performance-noexcept-swap",
+   "note": ""
+  },
+  {
+   "id": "C61",
+   "section": "### clang-tidy checks on this topic, by name",
+   "role": 5,
+   "claim": "`cert-err09-cpp`, `cert-err61-cpp` | `misc-throw-by-value-catch-by-reference` | E.15",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Check aliases table: cert-err09-cpp | misc-throw-by-value-catch-by-reference; cert-err61-cpp | misc-throw-by-value-catch-by-reference",
+   "note": ""
+  },
+  {
+   "id": "C62",
+   "section": "### clang-tidy checks on this topic, by name",
+   "role": 5,
+   "claim": "`cert-err60-cpp` | `bugprone-exception-copy-constructor-throws` | E.16",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Check aliases table: cert-err60-cpp | bugprone-exception-copy-constructor-throws",
+   "note": ""
+  },
+  {
+   "id": "C63",
+   "section": "### clang-tidy checks on this topic, by name",
+   "role": 5,
+   "claim": "`cert-err58-cpp` | `bugprone-throwing-static-initialization` | none",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Check aliases table: cert-err58-cpp | bugprone-throwing-static-initialization",
+   "note": ""
+  },
+  {
+   "id": "C64",
+   "section": "### clang-tidy checks on this topic, by name",
+   "role": 5,
+   "claim": "`bugprone-exception-escape`, `modernize-use-noexcept`, `cppcoreguidelines-avoid-goto` | not aliases: listed as checks of their own | E.16 and F.6; E.30; E.19",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "bugprone-exception-escape (line 171), modernize-use-noexcept (981), cppcoreguidelines-avoid-goto (667) are in the main list; none appears as a name in the Check aliases table (from line 3561).",
+   "note": ""
+  },
+  {
+   "id": "C65",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "**Exceptions: three positions, three reasons.** The Core Guidelines call exceptions \"the only complete and systematic way of handling non-local errors in C++\" and add \"We don't consider 'performance' a valid reason not to use exceptions\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Error handling using exceptions is the only complete and systematic way of handling non-local errors in C++. ... We don’t consider “performance” a valid reason not to use exceptions.",
+   "note": ""
+  },
+  {
+   "id": "C66",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "The Google guide bans them because its existing code is not exception-tolerant, says its advice is \"not predicated on philosophical or moral grounds, but practical ones\", and concedes that on their face the benefits outweigh the costs, \"especially in new projects\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Given that Google’s existing code is not exception-tolerant ... not predicated on philosophical or moral grounds, but practical ones ... On their face, the benefits of using exceptions outweigh the costs, especially in new projects.",
+   "note": ""
+  },
+  {
+   "id": "C67",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "LLVM's stated reason is code and executable size",
+   "source": "[^llvm-cs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "In an effort to reduce code and executable size, LLVM does not use exceptions or RTTI",
+   "note": ""
+  },
+  {
+   "id": "C68",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "**The Core Guidelines accept that some code cannot throw.** They name hard-real-time systems without timing tools and code with ill-defined ownership as cases, and E.25–E.27 are written for them (simulate RAII, fail fast, use error codes systematically), and E.28 adds a general rule to avoid global error state such as `errno`",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Some hard-real-time systems are an example ... ill-defined ownership ... infeasible to introduce simple and systematic exception handling. E.28: Avoid error handling based on global state (e.g. errno)",
+   "note": ""
+  },
+  {
+   "id": "C69",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "**How much `noexcept`.** Core Guidelines F.6 says most functions in most programs can throw, so `noexcept` should not be added without considering whether the possible exceptions can be handled",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "In most programs, most functions can throw ... so don’t just sprinkle noexcept all over the place without considering whether the possible exceptions can be handled.",
+   "note": ""
+  },
+  {
+   "id": "C70",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "The Google guide allows it when useful for performance and asks for a discussion with project leads beyond move constructors",
+   "source": "[^google]",
+   "verdict": "overstates",
+   "severity": "SOFT_WARN",
+   "page_says": "You may use noexcept when it is useful for performance if it accurately reflects the intended semantics ... If you think there is significant performance benefit from specifying noexcept on some other function, please discuss it",
+   "note": "Drops both conditions: use is allowed when useful for performance only 'if it accurately reflects the intended semantics', and the discussion with project leads is asked only 'if you think there is significant performance benefit' on another function. The Catalog rows 74-75 keep both conditions."
+  },
+  {
+   "id": "C71",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "**C.37 has a counter-note.** The same rule that says \"if in doubt, declare a destructor `noexcept`\" also answers \"Why not then declare all destructors noexcept?\" with: that would in many cases be \"distracting clutter\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Why not then declare all destructors noexcept? Because that would in many cases – especially simple cases – be distracting clutter.",
+   "note": ""
+  },
+  {
+   "id": "C72",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "**An ignored error.** The Core Guidelines say \"Signaling errors in a way that cannot be ignored requires exceptions\" and suggest `[[nodiscard]]` to encourage checking a returned error indicator",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Signaling errors in a way that cannot be ignored requires exceptions. ... To encourage doing so, consider adding a [[nodiscard]].",
+   "note": ""
+  },
+  {
+   "id": "C73",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "LLVM's `Error` takes a different route without exceptions: an unchecked `Error` aborts the program at run time when it is destructed, even if it held a success value",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the following code will always cause an abort, even if mayFail returns a success value ... Accidentally discarding an unchecked error will cause a program to abort at the point where the unchecked value’s destructor is run",
+   "note": ""
+  },
+  {
+   "id": "C74",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "**What changes in release builds.** With assertions disabled, `llvm_unreachable` becomes a hint to the compiler to skip generating code for that branch, or falls back to the \"abort\" implementation if the compiler does not support the hint",
+   "source": "[^llvm-cs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "When assertions are disabled (i.e. in release builds), llvm_unreachable becomes a hint to compilers to skip generating code for this branch. If the compiler does not support this, it will fall back to the “abort” implementation.",
+   "note": ""
+  },
+  {
+   "id": "C75",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "and the behaviour of `cantFail` on a failure value is undefined",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "In release builds, the behavior of cantFail for failure values is undefined.",
+   "note": "The bullet is headed 'release builds'; the claim matches the page's own scope."
+  },
+  {
+   "id": "C76",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "`reportFatalInternalError` can be used to report an invariant violation even in builds without assertions",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Additionally, reportFatalInternalError can be used to report invariant violations even in builds that do not enable assertions",
+   "note": ""
+  },
+  {
+   "id": "C77",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "**\"???\" and \"Awkward\" in the Enforcement column are the guide's own words**: the Core Guidelines have no check to propose for E.4, E.6, E.18, E.26, E.27 and E.28",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "E.4, E.6: Enforcement ???; E.18: ??? hard, needs a heuristic; E.26: Awkward; E.27: Awkward.; E.28: Awkward.",
+   "note": ""
+  },
+  {
+   "id": "C78",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "**`std::expected` beyond the one-line mention.** The saved guides say nothing more about it than the F.21 note. cppreference (Rank 5) describes `std::expected` as a class template, marked \"(since C++23)\" and defined in header `<expected>`, that represents either an expected value of type `T` or an unexpected value of type `E`, and is never valueless",
+   "source": "[^cppref-expected]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The class template std::expected provides a way to represent either of two values: an expected value of type T, or an unexpected value of type E. expected is never valueless. (Defined in header <expected>; (since C++23))",
+   "note": ""
+  },
+  {
+   "id": "C79",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "**`noexcept` and stack unwinding.** cppreference (Rank 5) adds that when the search for a handler reaches the outermost block of a non-throwing function, `std::terminate` is called, and that `noexcept` \"may or may not unwind the stack\"",
+   "source": "[^cppref-noexcept]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the search for a handler encounters the outermost block of a non-throwing function, the function std::terminate is called ... noexcept ... may or may not unwind the stack",
+   "note": ""
+  },
+  {
+   "id": "C80",
+   "section": "## Takeaways",
+   "role": 5,
+   "claim": "Whatever the strategy, E.16 (destructors, deallocation, `swap` and exception copy/move \"must never fail\"), C.36, C.37 and C.66 carry no condition, so they apply with or without exceptions",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "E.16 ... must never fail; C.36: A destructor must not fail; C.37: Make destructors noexcept; C.66: Make move operations noexcept (titles carry no condition)",
+   "note": "'So they apply with or without exceptions' is the plain consequence of an unconditional rule; E.16's reason also covers a failure that 'simply doesn't perform its required action'."
+  },
+  {
+   "id": "C81",
+   "section": "## Takeaways",
+   "role": 5,
+   "claim": "The Google guide says \"we believe move constructors should not throw except due to allocation failure\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Note in many cases the only possible cause for an exception is allocation failure (we believe move constructors should not throw except due to allocation failure)",
+   "note": ""
+  }
+ ],
+ "conflicts": [
+  {
+   "topic": "Whether to use exceptions (Core Guidelines: use exceptions and RAII; Google: do not use C++ exceptions; LLVM: does not use exceptions)",
+   "winner": "none needed: [^cg], [^google], [^llvm-cs] are all rank 1 and each states policy for its own code base",
+   "loser": "n/a",
+   "where_loser_is": "## Lookup notes (positions compared; 'The sources pick no common winner; each rule holds for its own code base')",
+   "ok": true,
+   "note": "Not a factual contradiction: the Catalog and Summary attribute each position to its guide, and Google itself concedes the benefits outweigh the costs in new projects."
+  },
+  {
+   "topic": "What happens when an exception leaves a noexcept function",
+   "winner": "[^google] rank 1 ('crashes via std::terminate') and [^cppref-noexcept] rank 5 agree on std::terminate",
+   "loser": "n/a",
+   "where_loser_is": "## Lookup notes",
+   "ok": true,
+   "note": "cppreference adds that unwinding may or may not happen; this refines rather than contradicts the Google wording, and stays in role 6."
+  }
+ ],
+ "criteria_checks": [],
+ "violations": [
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Lookup notes",
+   "rule": "grounding",
+   "evidence": "C70: 'The Google guide allows it when useful for performance and asks for a discussion with project leads beyond move constructors' drops two conditions the page states: 'if it accurately reflects the intended semantics of your function' and 'If you think there is significant performance benefit from specifying noexcept on some other function'."
+  }
+ ],
+ "patch_instructions": [
+  {
+   "section": "## Lookup notes",
+   "action": "In the bullet '**How much `noexcept`.**', replace 'The Google guide allows it when useful for performance and asks for a discussion with project leads beyond move constructors ✅[^google].' with 'The Google guide allows it when it is useful for performance and accurately reflects the function's intended semantics, and asks you to discuss it with your project leads if you think `noexcept` on a function other than a move constructor has a significant performance benefit ✅[^google].' (Google guide, noexcept > Decision: 'You may use noexcept when it is useful for performance if it accurately reflects the intended semantics of your function ... If you think there is significant performance benefit from specifying noexcept on some other function, please discuss it with your project leads.')"
+  }
+ ]
+}

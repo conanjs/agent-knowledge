@@ -1,0 +1,956 @@
+{
+ "verdict": "PASS",
+ "overall_score": 4.5,
+ "judge": {
+  "model": "claude-opus-5-5",
+  "prompt_sha": "af565c2",
+  "scope": "all"
+ },
+ "section_map": [
+  {
+   "heading": "## Summary",
+   "role": "envelope (claims judged at role 3, the strictest role it summarizes)"
+  },
+  {
+   "heading": "## Problem",
+   "role": 1
+  },
+  {
+   "heading": "## Mental model",
+   "role": 1
+  },
+  {
+   "heading": "## How it works",
+   "role": 3
+  },
+  {
+   "heading": "### 1. A function signature states its assumptions (Core Guidelines I.1, I.4)",
+   "role": 3
+  },
+  {
+   "heading": "### 2. `class` announces an invariant, `struct` announces none (C.2, C.8, C.9)",
+   "role": 3
+  },
+  {
+   "heading": "### 3. The constructor establishes the invariant (C.40, C.41, C.42, C.46)",
+   "role": 3
+  },
+  {
+   "heading": "### 4. `const` is part of the interface (Con.1, Con.2)",
+   "role": 3
+  },
+  {
+   "heading": "### 5. Inheritance: interface versus implementation (C.120 to C.122, C.129, C.35, C.128)",
+   "role": 3
+  },
+  {
+   "heading": "### 6. What the Google C++ Style Guide says, with its reasons",
+   "role": 5
+  },
+  {
+   "heading": "### 7. What the LLVM Coding Standards say",
+   "role": 5
+  },
+  {
+   "heading": "## Worked example",
+   "role": 4
+  },
+  {
+   "heading": "## Edge cases",
+   "role": 6
+  },
+  {
+   "heading": "## Trade-offs",
+   "role": 6
+  },
+  {
+   "heading": "## Takeaways",
+   "role": 1
+  },
+  {
+   "heading": "## Verification status",
+   "role": "envelope"
+  },
+  {
+   "heading": "## References",
+   "role": "envelope"
+  },
+  {
+   "heading": "## Related",
+   "role": "envelope"
+  }
+ ],
+ "sources": [
+  {
+   "ref": "[^cg]",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: isocpp.github.io/cppcoreguidelines/"
+  },
+  {
+   "ref": "[^google]",
+   "url": "https://google.github.io/styleguide/cppguide.html",
+   "cache": "cache/d9aa0560315f.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: google.github.io/styleguide/cppguide"
+  },
+  {
+   "ref": "[^llvm]",
+   "url": "https://llvm.org/docs/CodingStandards.html",
+   "cache": "cache/d38d82ee5721.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: llvm.org/docs/"
+  },
+  {
+   "ref": "[^tidy]",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+   "cache": "cache/a7146e59534c.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/"
+  }
+ ],
+ "deterministic_checks": {
+  "checked_by": "judge",
+  "sections_present": true,
+  "zero_orphan_citations": true,
+  "rank_quarantine_intact": true,
+  "core_claims_cited": true
+ },
+ "rubric_scores": {
+  "citation_integrity": 5,
+  "rank_compliance": 5,
+  "factual_grounding": 4,
+  "diataxis_rigor": 4
+ },
+ "coverage": {
+  "sampled": false,
+  "claims_roles_1_5": 42,
+  "checked_roles_1_5": 42,
+  "claims_role_6": 25,
+  "checked_role_6": 25,
+  "no_cache": 0,
+  "not_checkable": 0
+ },
+ "claim_checks": [
+  {
+   "id": "C1",
+   "section": "## Summary",
+   "role": 3,
+   "claim": "The C++ Core Guidelines ask that the promise be explicit and carried by precise types (I.1, I.4)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "I.1: Make interfaces explicit ... I.4: Make interfaces precisely and strongly typed",
+   "note": ""
+  },
+  {
+   "id": "C2",
+   "section": "## Summary",
+   "role": 3,
+   "claim": "that a class exist to hold an invariant which its constructor establishes, and a struct be used when the members can vary independently (C.2, C.40, C.41)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "C.2: Use class if the class has an invariant; use struct if the data members can vary independently ... A constructor establishes the invariant for a class.",
+   "note": ""
+  },
+  {
+   "id": "C3",
+   "section": "## Problem",
+   "role": 1,
+   "claim": "draw_rect(100, 200, 100, 500) compiles, yet the reader must guess what the four int values mean, since an int can carry values of many units",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "an int can carry arbitrary forms of information, including values of many units, so we must guess about the meaning of the four ints.",
+   "note": ""
+  },
+  {
+   "id": "C4",
+   "section": "## Problem",
+   "role": 1,
+   "claim": "A class whose comment says call init() before any other function can be read from before init() runs, giving a crash or a bad read; the remark is 'Compilers do not read comments.'",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "FILE* f; // call init() before any other function ... file.read(); // crash or bad read! ... Compilers do not read comments.",
+   "note": "C.41 example."
+  },
+  {
+   "id": "C5",
+   "section": "## Problem",
+   "role": 1,
+   "claim": "A constructor String(int) makes String s = 10; compile and produce a string of size 10, a conversion the author did not intend",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "String(int); // BAD ... String s = 10; // surprise: string of size 10",
+   "note": "C.46 reason: to avoid unintended conversions."
+  },
+  {
+   "id": "C6",
+   "section": "## Problem",
+   "role": 1,
+   "claim": "A base class with an implicit public non-virtual destructor lets a unique_ptr<Base> destroy a derived object through ~Base(), which leaks the derived object's members",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "struct Base { // BAD: implicitly has a public non-virtual destructor ... p's destruction calls ~Base(), not ~D(), which leaks D::s and possibly more",
+   "note": "C.35 example."
+  },
+  {
+   "id": "C7",
+   "section": "## Mental model",
+   "role": 1,
+   "claim": "an invariant is a logical condition on an object's members that a constructor must establish so that the public member functions can assume it",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "An invariant is a logical condition for the members of an object that a constructor must establish for the public member functions to assume.",
+   "note": "C.2 note."
+  },
+  {
+   "id": "C8",
+   "section": "## Mental model",
+   "role": 1,
+   "claim": "Every member function called from outside the class must re-establish it on exit",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "That invariant is established by a constructor and must be reestablished upon exit by every member function called from outside the class.",
+   "note": "I.5 note (cache line 1789)."
+  },
+  {
+   "id": "C9",
+   "section": "### 1. A function signature states its assumptions (Core Guidelines I.1, I.4)",
+   "role": 3,
+   "claim": "I.1: the stated reason is correctness: assumptions not stated in an interface are easily overlooked and hard to test",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Correctness. Assumptions not stated in an interface are easily overlooked and hard to test.",
+   "note": ""
+  },
+  {
+   "id": "C10",
+   "section": "### 1. A function signature states its assumptions (Core Guidelines I.1, I.4)",
+   "role": 3,
+   "claim": "The rule's alternative wording is to avoid passing information across an interface through non-local or implicit state, such as a global variable that changes what a function returns",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Alternative formulation: Avoid passing information across an interface through non-local or implicit state.",
+   "note": "The global round_up example shows a global changing round()'s result."
+  },
+  {
+   "id": "C11",
+   "section": "### 1. A function signature states its assumptions (Core Guidelines I.1, I.4)",
+   "role": 3,
+   "claim": "I.4: types are the simplest and best documentation and are checked at compile time",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Types are the simplest and best documentation, improve legibility due to their well-defined meaning, and are checked at compile time.",
+   "note": ""
+  },
+  {
+   "id": "C12",
+   "section": "### 1. A function signature states its assumptions (Core Guidelines I.1, I.4)",
+   "role": 3,
+   "claim": "The guideline calls a void* parameter 'weak and under-qualified', because callers cannot tell which types are allowed or whether the data may be mutated",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "void pass(void* data); // weak and under-qualified type void* is suspicious ... Callers are unsure what types are allowed and if the data may be mutated",
+   "note": ""
+  },
+  {
+   "id": "C13",
+   "section": "### 1. A function signature states its assumptions (Core Guidelines I.1, I.4)",
+   "role": 3,
+   "claim": "Its fix for the draw_rect call is draw_rectangle(Point top_left, Point bottom_right) or (Point top_left, Size height_width)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "void draw_rectangle(Point top_left, Point bottom_right); void draw_rectangle(Point top_left, Size height_width);",
+   "note": ""
+  },
+  {
+   "id": "C14",
+   "section": "### 2. `class` announces an invariant, `struct` announces none (C.2, C.8, C.9)",
+   "role": 3,
+   "claim": "C.2: use class if the class has an invariant; use struct if members vary independently; reason readability; class alerts the programmer to the need for an invariant; 'a useful convention'",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Readability. Ease of comprehension. The use of class alerts the programmer to the need for an invariant. This is a useful convention.",
+   "note": ""
+  },
+  {
+   "id": "C15",
+   "section": "### 2. `class` announces an invariant, `struct` announces none (C.2, C.8, C.9)",
+   "role": 3,
+   "claim": "If a class has any private data, a user cannot completely initialize an object without a constructor, so the definer provides one and must specify its meaning, in effect defining an invariant",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If a class has any private data, a user cannot completely initialize an object without the use of a constructor. ... This effectively means the definer needs to define an invariant.",
+   "note": ""
+  },
+  {
+   "id": "C16",
+   "section": "### 2. `class` announces an invariant, `struct` announces none (C.2, C.8, C.9)",
+   "role": 3,
+   "claim": "C.8: use class rather than struct if any member is non-public, to make it clear that something is being hidden",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "C.8: Use class rather than struct if any member is non-public ... To make it clear that something is being hidden/abstracted.",
+   "note": ""
+  },
+  {
+   "id": "C17",
+   "section": "### 2. `class` announces an invariant, `struct` announces none (C.2, C.8, C.9)",
+   "role": 3,
+   "claim": "C.9: to enforce a relation among members, make them private and enforce the relation through constructors and member functions",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "if we want to enforce a relation among members, we need to make them private and enforce that relation (invariant) through constructors and member functions.",
+   "note": ""
+  },
+  {
+   "id": "C18",
+   "section": "### 3. The constructor establishes the invariant (C.40, C.41, C.42, C.46)",
+   "role": 3,
+   "claim": "C.40: define a constructor if a class has an invariant; the reason given is 'That's what constructors are for.'",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "C.40: Define a constructor if a class has an invariant ... Reason ... That's what constructors are for.",
+   "note": ""
+  },
+  {
+   "id": "C19",
+   "section": "### 3. The constructor establishes the invariant (C.40, C.41, C.42, C.46)",
+   "role": 3,
+   "claim": "C.41: a constructor should create a fully initialized object, because a user should be able to assume a constructed object is usable; exception: use a factory function",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A user of a class should be able to assume that a constructed object is usable. ... If a valid object cannot conveniently be constructed by a constructor, use a factory function.",
+   "note": ""
+  },
+  {
+   "id": "C20",
+   "section": "### 3. The constructor establishes the invariant (C.40, C.41, C.42, C.46)",
+   "role": 3,
+   "claim": "C.42: if a constructor cannot construct a valid object, throw an exception; leaving behind an invalid object is asking for trouble",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "C.42: If a constructor cannot construct a valid object, throw an exception ... Leaving behind an invalid object is asking for trouble.",
+   "note": ""
+  },
+  {
+   "id": "C21",
+   "section": "### 3. The constructor establishes the invariant (C.40, C.41, C.42, C.46)",
+   "role": 3,
+   "claim": "C.46: declare single-argument constructors explicit by default to avoid unintended conversions; exception Complex(double); copy and move constructors should not be explicit because they do not perform conversions",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To avoid unintended conversions. ... Complex(double d); // OK ... Copy and move constructors should not be made explicit because they do not perform conversions.",
+   "note": ""
+  },
+  {
+   "id": "C22",
+   "section": "### 4. `const` is part of the interface (Con.1, Con.2)",
+   "role": 3,
+   "claim": "Con.1: by default, make objects immutable; make an object non-const only when there is a need to change its value",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Immutable objects are easier to reason about, so make objects non-const only when there is a need to change their value.",
+   "note": ""
+  },
+  {
+   "id": "C23",
+   "section": "### 4. `const` is part of the interface (Con.1, Con.2)",
+   "role": 3,
+   "claim": "Con.2: a member function should be marked const unless it changes observable state; gains: precise design intent, readability, more errors caught by the compiler, sometimes more optimization",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A member function should be marked const unless it changes the object's observable state. This gives a more precise statement of design intent, better readability, more errors caught by the compiler",
+   "note": ""
+  },
+  {
+   "id": "C24",
+   "section": "### 4. `const` is part of the interface (Con.1, Con.2)",
+   "role": 3,
+   "claim": "A function taking a plain T* or T& must be assumed to modify the object referred to",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A reader of code must assume that a function that takes a “plain” T* or T& will modify the object referred to.",
+   "note": ""
+  },
+  {
+   "id": "C25",
+   "section": "### 4. `const` is part of the interface (Con.1, Con.2)",
+   "role": 3,
+   "claim": "A const member function can still modify a mutable member or an object reached through a pointer member (cached string); constness is not transitive; the class must do such mutation only when it fits its invariants",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Another way of saying this is that constness is not transitive. ... It is the job of the class to ensure such mutation is done only when it makes sense according to the semantics (invariants)",
+   "note": ""
+  },
+  {
+   "id": "C26",
+   "section": "### 5. Inheritance: interface versus implementation (C.120 to C.122, C.129, C.35, C.128)",
+   "role": 3,
+   "claim": "C.120: use class hierarchies to represent concepts with inherent hierarchical structure (only); do not use inheritance when simply having a data member will do",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Do not use inheritance when simply having a data member will do.",
+   "note": ""
+  },
+  {
+   "id": "C27",
+   "section": "### 5. Inheritance: interface versus implementation (C.120 to C.122, C.129, C.35, C.128)",
+   "role": 3,
+   "claim": "C.129 defines interface inheritance and implementation inheritance and asks designers to distinguish them, because implementation details in an interface make it brittle",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "interface inheritance is the use of inheritance to separate users from implementations ... Implementation details in an interface make the interface brittle;",
+   "note": ""
+  },
+  {
+   "id": "C28",
+   "section": "### 5. Inheritance: interface versus implementation (C.120 to C.122, C.129, C.35, C.128)",
+   "role": 3,
+   "claim": "C.121: if a base class is used as an interface, make it a pure abstract class; interfaces should normally be composed entirely of public pure virtual functions and a default or empty virtual destructor",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Interfaces should normally be composed entirely of public pure virtual functions and a default/empty virtual destructor.",
+   "note": ""
+  },
+  {
+   "id": "C29",
+   "section": "### 5. Inheritance: interface versus implementation (C.120 to C.122, C.129, C.35, C.128)",
+   "role": 3,
+   "claim": "C.122: use abstract classes as interfaces when complete separation of interface and implementation is needed, such as on an ABI boundary",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "C.122: Use abstract classes as interfaces when complete separation of interface and implementation is needed ... Such as on an ABI (link) boundary.",
+   "note": ""
+  },
+  {
+   "id": "C30",
+   "section": "### 5. Inheritance: interface versus implementation (C.120 to C.122, C.129, C.35, C.128)",
+   "role": 3,
+   "claim": "C.35: a base class destructor should be public and virtual or protected and non-virtual; with a public destructor, destroying through a base pointer is undefined if the base destructor is non-virtual",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If the destructor is public, then calling code can attempt to destroy a derived class object through a base class pointer, and the result is undefined if the base class's destructor is non-virtual.",
+   "note": ""
+  },
+  {
+   "id": "C31",
+   "section": "### 5. Inheritance: interface versus implementation (C.120 to C.122, C.129, C.35, C.128)",
+   "role": 3,
+   "claim": "C.128: virtual functions specify exactly one of virtual, override or final; virtual means a new virtual function, override a non-final overrider; writing one lets the compiler catch mismatches",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Writing explicit virtual, override, or final is self-documenting and enables the compiler to catch mismatch of types and/or names between base and derived classes.",
+   "note": ""
+  },
+  {
+   "id": "C32",
+   "section": "### 6. What the Google C++ Style Guide says, with its reasons",
+   "role": 5,
+   "claim": "Google: struct only for passive objects that carry data; all fields public; no invariants implying relationships between fields because direct access may break them; 'If in doubt, make it a class.'",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The struct type itself must not have invariants that imply relationships between different fields, since direct user access to those fields may break those invariants",
+   "note": "Searched d9aa0560315f.txt, Structs vs. Classes."
+  },
+  {
+   "id": "C33",
+   "section": "### 6. What the Google C++ Style Guide says, with its reasons",
+   "role": 5,
+   "claim": "Google: make data members private unless they are constants; this simplifies reasoning about invariants at the cost of some accessor boilerplate",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Make classes' data members private, unless they are constants. This simplifies reasoning about invariants, at the cost of some easy boilerplate in the form of accessors",
+   "note": ""
+  },
+  {
+   "id": "C34",
+   "section": "### 6. What the Google C++ Style Guide says, with its reasons",
+   "role": 5,
+   "claim": "Google: composition often more appropriate; all inheritance public; restrict to is-a; multiple inheritance permitted, multiple implementation inheritance strongly discouraged",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "All inheritance should be public. ... Try to restrict use of inheritance to the “is-a” case ... multiple implementation inheritance is strongly discouraged.",
+   "note": ""
+  },
+  {
+   "id": "C35",
+   "section": "### 6. What the Google C++ Style Guide says, with its reasons",
+   "role": 5,
+   "claim": "Google: annotate overrides with exactly one of override or (less frequently) final, no virtual on an override; a marked non-override will not compile; without a specifier the reader checks all ancestors",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A function or destructor marked override or final that is not an override of a base class virtual function will not compile",
+   "note": ""
+  },
+  {
+   "id": "C36",
+   "section": "### 6. What the Google C++ Style Guide says, with its reasons",
+   "role": 5,
+   "claim": "Google: type conversion operators and single-argument constructors must be explicit; copy and move constructors should not be; reasons include hidden type-mismatch bugs and no reliable way to tell intent from a forgotten keyword",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Type conversion operators, and constructors that are callable with a single argument, must be marked explicit in the class definition.",
+   "note": "The Cons list holds both reasons."
+  },
+  {
+   "id": "C37",
+   "section": "### 6. What the Google C++ Style Guide says, with its reasons",
+   "role": 5,
+   "claim": "Google strongly recommends const in APIs wherever meaningful and accurate, calling it consistent, mostly compiler-verified documentation of what objects an operation can mutate",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "We strongly recommend using const in APIs (i.e., on function parameters, methods, and non-local variables) wherever it is meaningful and accurate.",
+   "note": ""
+  },
+  {
+   "id": "C38",
+   "section": "### 6. What the Google C++ Style Guide says, with its reasons",
+   "role": 5,
+   "claim": "Methods are declared const unless they alter logical state (or enable the user to), or cannot safely be invoked concurrently; all const operations should be safe to invoke concurrently with each other",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "All of a class's const operations should be safe to invoke concurrently with each other.",
+   "note": "The 'Declare methods to be const unless ...' sentence matches too."
+  },
+  {
+   "id": "C39",
+   "section": "### 7. What the LLVM Coding Standards say",
+   "role": 5,
+   "claim": "LLVM: struct should be used when all members are declared public, and all declarations and definitions of a given class or struct must use the same keyword",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "All declarations and definitions of a given class or struct must use the same keyword. ... struct should be used when all members are declared public.",
+   "note": ""
+  },
+  {
+   "id": "C40",
+   "section": "## Worked example",
+   "role": 4,
+   "claim": "TemperatureRange broken{8.0, 2.0} reaches the throw, so no object with low_ > high_ exists; this is C.42's point about not leaving an invalid object behind",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Leaving behind an invalid object is asking for trouble.",
+   "note": "The trace is the doc's own reasoning; the cited part is C.42's reason."
+  },
+  {
+   "id": "C41",
+   "section": "## Worked example",
+   "role": 4,
+   "claim": "an explicit constructor can only be used when the destination type is explicit at the point of use",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "to ensure that it can only be used when the destination type is explicit at the point of use, e.g., with a cast.",
+   "note": ""
+  },
+  {
+   "id": "C42",
+   "section": "## Worked example",
+   "role": 4,
+   "claim": "in the Core Guidelines' own example a getter that was not marked const fails to compile when called through a const reference",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "int x = pt.getx(); // ERROR, doesn't compile because getx was not marked const",
+   "note": ""
+  },
+  {
+   "id": "C43",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Avoid trivial getters and setters (C.131); consider a struct with public data; trivial accessors add no semantic value; non-trivial semantics include maintaining an invariant or converting types",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Examples of non-trivial semantics would be: maintaining a class invariant or converting between an internal type and an interface type.",
+   "note": ""
+  },
+  {
+   "id": "C44",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Core Guidelines: the idea in the base class has to match all derived types exactly, and inheritance is tight coupling",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Make sure the idea represented in the base class exactly matches all derived types and there is not a better way to express it than using the tight coupling of inheritance.",
+   "note": ""
+  },
+  {
+   "id": "C45",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Google: with implementation inheritance the code of a sub-class is spread between base and sub-class, which can make an implementation harder to understand",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "because the code implementing a sub-class is spread between the base and the sub-class, it can be more difficult to understand an implementation.",
+   "note": ""
+  },
+  {
+   "id": "C46",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "The compiler rejects a call to a non-const member function through a const reference (the Con.2 example)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "int x = pt.getx(); // ERROR, doesn't compile because getx was not marked const",
+   "note": ""
+  },
+  {
+   "id": "C47",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Google additionally reads const on a method as a statement about concurrent use",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "or they can't safely be invoked concurrently. ... All of a class's const operations should be safe to invoke concurrently with each other.",
+   "note": ""
+  },
+  {
+   "id": "C48",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "A const member function may still change mutable members and objects reached through non-const pointers; constness is not transitive",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It is possible for a const member function to change the value of mutable members and the value of objects accessed through non-const pointers.",
+   "note": ""
+  },
+  {
+   "id": "C49",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Slicing copies only the base part; in the C.67 example auto b2 = b; gives an object whose m() returns 'B'; ES.63 defines slicing and says it most often leads to errors",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Slicing – that is, copying only part of an object using assignment or initialization – most often leads to errors because the object was meant to be considered as a whole.",
+   "note": "C.67: auto b2 = b; // oops, slices the object; b2.m() will return 'B'."
+  },
+  {
+   "id": "C50",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "C.67 suppress public copy/move (=delete if no data, else protected); C.145 pointers and references; ES.63 explicit slicing operation; with copying suppressed the compiler detects the inadvertent copy",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If the class has no data, =delete the copy/move functions. Otherwise, make them protected. ... compiler will detect inadvertent copying, and protest",
+   "note": ""
+  },
+  {
+   "id": "C51",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Core Guidelines: C.8 has checkers flag a struct with a private member; private data hidden far from public data decreases readability",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The private data is hidden far from the public data. ... All of this decreases readability ... Flag classes declared with struct if there is a private or protected member.",
+   "note": ""
+  },
+  {
+   "id": "C52",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "LLVM: struct is for the case where all members are declared public; its example says to avoid struct there and use class",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "struct should be used when all members are declared public. // Avoid using `struct` here, use `class` instead.",
+   "note": ""
+  },
+  {
+   "id": "C53",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "Google: constructors should never call virtual functions; the calls will not get dispatched to the subclass implementations",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If the work calls virtual functions, these calls will not get dispatched to the subclass implementations. ... Constructors should never call virtual functions.",
+   "note": ""
+  },
+  {
+   "id": "C54",
+   "section": "## Edge cases",
+   "role": 6,
+   "claim": "The clang-tidy check list has entries google-explicit-constructor, modernize-use-override, cppcoreguidelines-virtual-class-destructor and cppcoreguidelines-slicing",
+   "source": "[^tidy]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines-slicing ... cppcoreguidelines-virtual-class-destructor ... google-explicit-constructor ... modernize-use-override",
+   "note": "All four names found in a7146e59534c.txt (lines 735, 743, 775, 985)."
+  },
+  {
+   "id": "C55",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "Core Guidelines option (C.2, C.131) gains: the keyword tells the reader whether an invariant exists; no accessor boilerplate",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The use of class alerts the programmer to the need for an invariant. ... A trivial getter or setter adds no semantic value",
+   "note": ""
+  },
+  {
+   "id": "C56",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "Core Guidelines option costs: any user of the struct can change its members arbitrarily and independently, and in a large code base it is hard to find which code does so (C.9)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "an arbitrary user of a pair can arbitrarily and independently change its a and b. In a large code base, we cannot easily find which code does what to the members of pair.",
+   "note": ""
+  },
+  {
+   "id": "C57",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "Google option gains: simpler reasoning about invariants",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This simplifies reasoning about invariants",
+   "note": "Access Control."
+  },
+  {
+   "id": "C58",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "Google option costs: 'Some easy boilerplate in the form of accessors'",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "at the cost of some easy boilerplate in the form of accessors (usually const) if necessary.",
+   "note": ""
+  },
+  {
+   "id": "C59",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "Core Guidelines C.42 option gains: A constructed object is always usable (C.41)",
+   "source": "[^cg]",
+   "verdict": "overstates",
+   "severity": "SOFT_WARN",
+   "page_says": "A user of a class should be able to assume that a constructed object is usable.",
+   "note": "C.41 states a goal ('should be able to assume'); the doc turns it into 'always usable'."
+  },
+  {
+   "id": "C60",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "Google factory/Init() option gains: works where exceptions are forbidden, as the guide's text says they are",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "There is no easy way for constructors to signal errors, short of crashing the program (not always appropriate) or using exceptions (which are forbidden).",
+   "note": ""
+  },
+  {
+   "id": "C61",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "Google factory/Init() option costs: a constructor whose work fails may leave an object in an unusual state that needs an IsValid()-style check, which is easy to forget to call",
+   "source": "[^google]",
+   "verdict": "unsupported",
+   "severity": "SOFT_WARN",
+   "page_says": "If the work fails, we now have an object whose initialization code failed, so it may be an unusual state requiring a bool IsValid() state checking mechanism",
+   "note": "The page lists this as a con of fallible work inside a constructor, which the Google option avoids, not as a cost of the factory/Init() option. The page's cost of Init() is that semi-constructed objects are particularly hard to work with correctly."
+  },
+  {
+   "id": "C62",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "C.46 option gains: unsurprising conversions such as Complex z = 10.7; stay short",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Complex z = 10.7; // unsurprising conversion",
+   "note": ""
+  },
+  {
+   "id": "C63",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "C.46 option costs: the guideline says good non-explicit single-argument constructors are rare in most code bases",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Good single argument non-explicit constructors are rare in most code bases.",
+   "note": ""
+  },
+  {
+   "id": "C64",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "Google explicit option gains: removes the con that there is no reliable way to tell an intended implicit conversion from a forgotten explicit",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "there's no reliable way to tell whether it's intended to define an implicit conversion, or the author simply forgot to mark it.",
+   "note": ""
+  },
+  {
+   "id": "C65",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "Google explicit option costs: loses the pro that a type can be more usable and expressive when naming the type is obviously unnecessary",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Implicit conversions can make a type more usable and expressive by eliminating the need to explicitly name a type when it's obvious.",
+   "note": ""
+  },
+  {
+   "id": "C66",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "const throughout an API gains: compiler-checked statement of what an operation can mutate",
+   "source": "[^google]",
+   "verdict": "overstates",
+   "severity": "SOFT_WARN",
+   "page_says": "This provides consistent, mostly compiler-verified documentation of what objects an operation can mutate.",
+   "note": "Dropped qualifier: the page says 'mostly compiler-verified'; the doc says 'compiler-checked'."
+  },
+  {
+   "id": "C67",
+   "section": "## Trade-offs",
+   "role": 6,
+   "claim": "const throughout an API costs: const is viral, a particular problem when calling library functions",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "const is viral: if you pass a const variable to a function, that function must have const in its prototype ... This can be a particular problem when calling library functions.",
+   "note": ""
+  }
+ ],
+ "conflicts": [
+  {
+   "topic": "struct vs class line: Core Guidelines C.2/C.8 (invariant; any non-public member) vs Google (passive data only) vs LLVM (all members public)",
+   "winner": "none needed: [^cg], [^google], [^llvm] are all rank 1 and each is stated as its own guide's house rule, not as a fact about C++",
+   "loser": "n/a",
+   "where_loser_is": "## Trade-offs",
+   "ok": true
+  },
+  {
+   "topic": "constructor failure: Core Guidelines C.42 (throw) vs Google (exceptions forbidden; factory function or Init())",
+   "winner": "none needed: both rank 1 and each attributed to its own guide",
+   "loser": "n/a",
+   "where_loser_is": "## Trade-offs",
+   "ok": true
+  },
+  {
+   "topic": "explicit: Core Guidelines C.46 (by default, with a Complex(double) exception) vs Google (must; a waiver from project leads)",
+   "winner": "none needed: both rank 1 and each attributed to its own guide",
+   "loser": "n/a",
+   "where_loser_is": "## Trade-offs",
+   "ok": true
+  }
+ ],
+ "criteria_checks": [],
+ "violations": [
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Trade-offs",
+   "rule": "grounding",
+   "evidence": "C59: 'A constructed object is always usable (C.41)' overstates C.41, which says a user 'should be able to assume that a constructed object is usable'."
+  },
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Trade-offs",
+   "rule": "grounding",
+   "evidence": "C61: Google lists the IsValid() problem as a con of fallible work inside a constructor, which the Google option avoids; the page does not give it as a cost of the factory/Init() option."
+  },
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Trade-offs",
+   "rule": "grounding",
+   "evidence": "C66: 'Compiler-checked statement' drops Google's qualifier 'mostly compiler-verified'."
+  },
+  {
+   "severity": "SOFT_WARN",
+   "section": "## References",
+   "rule": "citation",
+   "evidence": "The [^cg] entry lists I.5 among the rules it backs, but the body never names I.5 (the re-establish-on-exit note used in Mental model sits under I.5, cache line 1789, without the doc naming the rule)."
+  },
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Worked example",
+   "rule": "structure",
+   "evidence": "The example is marked 'Illustrative, not run': steps 1-4 give hand-traced outcomes, with no compiler or runtime output."
+  }
+ ],
+ "patch_instructions": [
+  {
+   "section": "## Trade-offs",
+   "action": "In the row 'Core Guidelines: a constructor that cannot build a valid object throws (C.42)', replace 'A constructed object is always usable (C.41) ✅[^cg]' with 'A user of the class can assume that a constructed object is usable (C.41) ✅[^cg]'. Source: C.41 Reason, cache/8117f6cdcbd0.txt line 5925."
+  },
+  {
+   "section": "## Trade-offs",
+   "action": "In the row 'Google: avoid initialization that can fail ...', replace the Costs cell with 'The guide says to avoid `Init()` methods on objects with no other states that affect which public methods may be called, since such semi-constructed objects are particularly hard to work with correctly ✅[^google]'. If the IsValid() point is kept, move it to Gains as 'Avoids what the guide lists as a con of fallible constructor work: an object in an unusual state that needs an `IsValid()`-style check, which is easy to forget to call ✅[^google]'. Source: Google, Doing Work in Constructors, Cons and Decision, cache/d9aa0560315f.txt lines 1651-1665."
+  },
+  {
+   "section": "## Trade-offs",
+   "action": "In the row '`const` throughout an API', replace 'Compiler-checked statement of what an operation can mutate ✅[^google]' with 'Consistent, mostly compiler-verified documentation of what objects an operation can mutate ✅[^google]'. Source: Google, Use of const, Decision, cache/d9aa0560315f.txt line 3021."
+  },
+  {
+   "section": "## References",
+   "action": "Either name the rule in Mental model ('Every member function called from outside the class must re-establish it on exit (I.5 note) ✅[^cg]') or delete 'I.5, ' from the [^cg] entry's Backs list. Source: cache/8117f6cdcbd0.txt line 1789."
+  },
+  {
+   "section": "## Worked example",
+   "action": "Add a probe that compiles the TemperatureRange example, constructs {2.0, 8.0}, catches std::invalid_argument for {8.0, 2.0}, and shows that safe_to_store(Celsius{5.0}, Celsius{5.0}) is rejected; then replace 'Illustrative, not run.' with 'Run with <compiler and version>; output below.' followed by the recorded output. Otherwise keep the label and accept the weaker role-4 rating."
+  }
+ ]
+}

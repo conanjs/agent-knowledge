@@ -1,0 +1,687 @@
+{
+  "profile": "practitioner",
+  "question": "How are C++ error-handling rules applied and enforced in practice, and what do exceptions cost as the sources state it? Find: how -fno-exceptions (and the RTTI flag) is documented by the compiler or LLVM project and what it does; clang-tidy checks that enforce error-handling rules (for example bugprone-exception-escape, performance-noexcept-move-constructor, and the cppcoreguidelines-* or hicpp-* checks on exceptions) with what each reports; how assert behaves when NDEBUG is defined; how std::expected and std::error_code are used to return a failure from a function; and the cost model of exceptions in the sources' own words (the isocpp.org FAQ: what costs what, when, and compared with what).",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://isocpp.org/wiki/faq/exceptions",
+      "cache": "cache/e1817cfdab99.txt",
+      "fetched": "2026-12-09T09:33:28Z",
+      "tier": "A",
+      "rank": 3,
+      "rule": "isocpp.org/wiki/faq/",
+      "rank_basis": "tier A: isocpp.org/wiki/faq/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://en.cppreference.com/w/cpp/error/assert",
+      "cache": "cache/70854003b018.txt",
+      "fetched": "2026-12-09T09:34:02Z",
+      "tier": "B",
+      "rank": 3,
+      "rule": null,
+      "rank_basis": "tier B: class (curated reference, cppreference)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/exception-escape.html",
+      "cache": "cache/0470a584972f.txt",
+      "fetched": "2026-12-09T09:34:03Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "clang.llvm.org/extra/clang-tidy/",
+      "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/performance/noexcept-move-constructor.html",
+      "cache": "cache/5642c1d868a1.txt",
+      "fetched": "2026-12-09T09:34:04Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "clang.llvm.org/extra/clang-tidy/",
+      "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://gcc.gnu.org/onlinedocs/libstdc++/manual/using_exceptions.html",
+      "cache": "cache/6ca7dd9be100.txt",
+      "fetched": "2026-12-09T09:34:05Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "gcc.gnu.org/onlinedocs/",
+      "rank_basis": "tier A: gcc.gnu.org/onlinedocs/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/C_002b_002b-Dialect-Options.html",
+      "cache": "cache/85fa26901804.txt",
+      "fetched": "2026-12-09T09:34:05Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "gcc.gnu.org/onlinedocs/",
+      "rank_basis": "tier A: gcc.gnu.org/onlinedocs/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The FAQ answers the claim that exceptions are expensive: modern implementations bring the overhead to a few percent (about 3%), measured against having no error handling at all.",
+      "quote": "“But exceptions are expensive!” Not really. Modern C++ implementations reduce the overhead of using exceptions to a few percent (say, 3%) and that’s compared to no error handling.",
+      "loc": {
+        "heading": "Why use exceptions?",
+        "lines": [
+          104,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "It states that the not-thrown path is very cheap (free on some implementations), that all cost is paid when an exception is thrown, and that normal code is faster than code with error-return codes and tests.",
+      "quote": "As a rule of thumb, exception handling is extremely cheap when you don’t throw an exception. It costs nothing on some implementations. All the cost is incurred when you throw an exception: that is, “normal code” is faster than code using error-return codes and tests. You incur cost only when you have an error.",
+      "loc": {
+        "heading": "Why use exceptions?",
+        "lines": [
+          104,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "It states that writing code with error-return codes and tests also has a cost.",
+      "quote": "Writing code with error-return codes and tests is not free either.",
+      "loc": {
+        "heading": "Why use exceptions?",
+        "lines": [
+          104,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "It explains the JSF++ ban on exceptions as a hard-real-time constraint: response times cannot be guaranteed for exceptions with current tools.",
+      "quote": "JSF++ is for hard-real time and safety-critical applications (flight control software). If a computation takes too long someone may die. For that reason, we have to guarantee response times, and we can’t – with the current level of tool support – do that for exceptions.",
+      "loc": {
+        "heading": "Why use exceptions?",
+        "lines": [
+          106,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "It says throw is only for signalling that a function could not do what it advertised or establish its postconditions.",
+      "quote": "Use throw only to signal an error (which means specifically that the function couldn’t do what it advertised, and establish its postconditions).",
+      "loc": {
+        "heading": "What shouldn’t I use exceptions for?",
+        "lines": [
+          155,
+          155
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "It says coding errors in a function's use and invariant violations should go to assert (or another mechanism that stops the process), not throw.",
+      "quote": "Do not use throw to indicate a coding error in usage of a function. Use assert or other mechanism to either send the process into a debugger or to crash the process and collect the crash dump for the developer to debug.",
+      "loc": {
+        "heading": "What shouldn’t I use exceptions for?",
+        "lines": [
+          159,
+          159
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "It says using exceptions for control flow is slow, because implementations are optimized on the assumption that exceptions are used for error handling.",
+      "quote": "In particular, do not use exceptions for control flow. throw is not simply an alternative way of returning a value from a function (similar to return). Doing so will be slow",
+      "loc": {
+        "heading": "What shouldn’t I use exceptions for?",
+        "lines": [
+          165,
+          165
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "It states that implementations are optimized on the assumption that exceptions are used for error handling.",
+      "quote": "those implementations are optimized based on the assumption that exceptions are used for error handling",
+      "loc": {
+        "heading": "What shouldn’t I use exceptions for?",
+        "lines": [
+          163,
+          163
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "It says a destructor must not throw during stack unwinding, because the language then calls terminate(), which kills the process.",
+      "quote": "So the C++ language guarantees that it will call terminate() at this point, and terminate() kills the process.",
+      "loc": {
+        "heading": "How can I handle a destructor that fails?",
+        "lines": [
+          879,
+          879
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "It advises catching by reference unless there is a good reason not to, since catching by value copies the exception.",
+      "quote": "unless there’s a good reason not to, catch by reference. Avoid catching by value, since that causes a copy to be made and the copy can have different behavior from what was thrown.",
+      "loc": {
+        "heading": "What should I catch?",
+        "lines": [
+          1023,
+          1025
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "It lists non-performance costs: exception handling needs discipline and is not one-size-fits-all; some conditions should still be reported by return code.",
+      "quote": "Even when you have decided to use exceptions rather than return codes, that doesn’t mean you use them for everything. This is part of the discipline: you need to know when a condition should be reported via return-code and when it should be reported via an exception.",
+      "loc": {
+        "heading": "I’m interpreting the previous FAQs as saying exception handling is easy and simple; did I get it right?",
+        "lines": [
+          658,
+          660
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "assert's behaviour depends on the macro NDEBUG, which the standard library does not define.",
+      "quote": "The definition of the macro assert depends on another macro, NDEBUG, which is not defined by the standard library.",
+      "loc": {
+        "heading": "Defined in header <cassert>",
+        "lines": [
+          406,
+          406
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "If NDEBUG is defined where <cassert> or <assert.h> is included, assert does nothing; the disabled form is defined as ((void)0).",
+      "quote": "If NDEBUG is defined as a macro name at the point in the source code where <cassert> or <assert.h> is included, the assertion is disabled: assert does nothing.",
+      "loc": {
+        "heading": "Defined in header <cassert>",
+        "lines": [
+          408,
+          408
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "When enabled and the condition is false, assert writes a diagnostic to standard error and calls std::abort().",
+      "quote": "Otherwise, assert creates a diagnostic on the standard error stream and calls std::abort().",
+      "loc": {
+        "heading": "Defined in header <cassert>",
+        "lines": [
+          416,
+          416
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The diagnostic format is implementation-defined but includes the condition text, __FILE__, __LINE__ and __func__.",
+      "quote": "The diagnostic information has an implementation-defined format, but it always includes the following information:",
+      "loc": {
+        "heading": "Defined in header <cassert>",
+        "lines": [
+          430,
+          430
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Because assert is a function-like macro, unparenthesized commas (template argument lists, list-initialization) split the argument; extra parentheses fix it.",
+      "quote": "Because assert is a function-like macro, commas anywhere in the argument that are not protected by parentheses are interpreted as macro argument separators.",
+      "loc": {
+        "heading": "Notes",
+        "lines": [
+          480,
+          480
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "There is no standard way to add a message; the page shows the comma operator or && with a string literal.",
+      "quote": "There is no standardized interface to add an additional message to assert errors. A portable way to include one is to use a comma operator provided it has not been overloaded, or use && with a string literal:",
+      "loc": {
+        "heading": "Notes",
+        "lines": [
+          493,
+          493
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "The page's example output shows a failed assert printing file, line, function and condition, then \"Aborted\".",
+      "quote": "main.cpp:23: int main(): Assertion `((void)\"Failed\", 2 + 2 == 5)' failed. Aborted",
+      "loc": {
+        "heading": "Example",
+        "lines": [
+          540,
+          541
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "The page notes that the Microsoft CRT assert does not conform to C++11 and later, since its underlying function does not take __func__.",
+      "quote": "The implementation of assert in Microsoft CRT does not conform to C++11 and later revisions, because its underlying function (_wassert) takes neither __func__ nor an equivalent replacement.",
+      "loc": {
+        "heading": "Notes",
+        "lines": [
+          498,
+          498
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "bugprone-exception-escape reports functions that may throw, directly or indirectly, when they should not.",
+      "quote": "Finds functions which may throw an exception directly or indirectly, but they should not.",
+      "loc": {
+        "heading": "bugprone-exception-escape#",
+        "lines": [
+          1272,
+          1273
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "The functions checked: destructors, move constructors and move assignment, main(), swap()/iter_swap()/iter_move(), functions marked throw() or noexcept, and functions named in an option.",
+      "quote": "Destructors … Move constructors … Move assignment operators … The main() functions … swap() functions … Functions marked with throw() or noexcept … Other functions given as option",
+      "loc": {
+        "heading": "bugprone-exception-escape#",
+        "lines": [
+          1275,
+          1291
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "The page gives the reason: a throwing destructor may cause undefined behavior, leaks or termination; throwing moves may cause undefined behavior or leaks; a throwing main() terminates unexpectedly.",
+      "quote": "A destructor throwing an exception may result in undefined behavior, resource leaks or unexpected termination of the program. Throwing move constructor or move assignment also may result in undefined behavior or resource leak.",
+      "loc": {
+        "heading": "bugprone-exception-escape#",
+        "lines": [
+          1293,
+          1295
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Functions explicitly declared noexcept(false) or throw(exception) are excluded; bugprone-unsafe-to-allow-exceptions checks whether such special functions are marked potentially throwing.",
+      "quote": "Functions declared explicitly with noexcept(false) or throw(exception) will be excluded from the analysis",
+      "loc": {
+        "heading": "bugprone-exception-escape#",
+        "lines": [
+          1301,
+          1302
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "The check is noted as possibly expensive on large source files.",
+      "quote": "WARNING! This check may be expensive on large source files.",
+      "loc": {
+        "heading": "bugprone-exception-escape#",
+        "lines": [
+          1310,
+          1310
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Options CheckDestructors, CheckMoveMemberFunctions, CheckMain and CheckNothrowFunctions all default to true.",
+      "quote": "When true, functions marked with noexcept or throw() exception specifications are analyzed to not throw exceptions. Default value is true.",
+      "loc": {
+        "heading": "CheckNothrowFunctions#",
+        "lines": [
+          1331,
+          1332
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "CheckedSwapFunctions defaults to swap,iter_swap,iter_move; FunctionsThatShouldNotThrow (e.g. WinMain) and IgnoredExceptions default to empty.",
+      "quote": "Comma-separated list of swap function names which should not throw exceptions. Default value is swap,iter_swap,iter_move.",
+      "loc": {
+        "heading": "CheckedSwapFunctions#",
+        "lines": [
+          1336,
+          1337
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "TreatFunctionsWithoutSpecificationAsThrowing takes None (default: only visible definitions deduced to throw), OnlyUndefined (declaration-only functions count as throwing) or All.",
+      "quote": "The check will consider functions without an explicit exception specification as throwing only if they have a visible definition which can be deduced to throw.",
+      "loc": {
+        "heading": "TreatFunctionsWithoutSpecificationAsThrowing#",
+        "lines": [
+          1358,
+          1360
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "With All, every function without an explicit exception specification counts as throwing even when its definition has no throwing statement; the default is None.",
+      "quote": "The check will consider all functions without an explicit exception specification (such as noexcept) as throwing, even if they have a visible definition and do not contain any throwing statements. … Default value is None.",
+      "loc": {
+        "heading": "TreatFunctionsWithoutSpecificationAsThrowing#",
+        "lines": [
+          1369,
+          1373
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "performance-noexcept-move-constructor flags user-defined move constructors and move assignment operators that are not noexcept, or are noexcept(expr) with expr false (but not a literal false).",
+      "quote": "The check flags user-defined move constructors and assignment operators not marked with noexcept or marked with noexcept(expr) where expr evaluates to false (but is not a false literal itself).",
+      "loc": {
+        "heading": "performance-noexcept-move-constructor#",
+        "lines": [
+          1272,
+          1274
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "The page gives the reason: types used with STL containers should have noexcept moves, or the STL may copy instead.",
+      "quote": "Move constructors of all the types used with STL containers, for example, should be declared noexcept. Otherwise STL may choose copy constructors instead.",
+      "loc": {
+        "heading": "performance-noexcept-move-constructor#",
+        "lines": [
+          1276,
+          1278
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "GNU C++ offers -fno-exceptions as an optional language extension that removes the generated support for try, catch and thrown objects.",
+      "quote": "GNU C++ provides an optional language extension, spelled -fno-exceptions, as a way to excise the implicitly generated magic necessary to support try and catch blocks and thrown objects.",
+      "loc": {
+        "heading": "Doing without",
+        "lines": [
+          186,
+          190
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "-fno-exceptions breaks exceptions passing through code built with it, even code without try/catch; code that might throw or uses try/catch should not use the flag.",
+      "quote": "it will break exceptions trying to pass through code compiled with -fno-exceptions whether or not that code has any try or catch constructs. If you might have some code that throws, you shouldn't use -fno-exceptions.",
+      "loc": {
+        "heading": "Doing without",
+        "lines": [
+          196,
+          201
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "The manual measures exception-handling overhead in binary size: about 7% combined code and data, and says -Os -fexceptions may save up to twice that while keeping error checking.",
+      "quote": "the combined code and data size overhead for enabling exception handling is around 7%. Of course, if code size is of singular concern then using the appropriate optimizer setting with exception handling enabled (ie, -Os -fexceptions) may save up to twice that, and preserve error checking.",
+      "loc": {
+        "heading": "Doing without",
+        "lines": [
+          210,
+          215
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "libstdc++ replaces try, catch and throw with macros __try, __catch and __throw_exception_again that become if(true)/if(false)/nothing when __cpp_exceptions is not set.",
+      "quote": "define __try if (true) … define __catch(X) if (false)",
+      "loc": {
+        "heading": "Doing without",
+        "lines": [
+          237,
+          238
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "Without exceptions, the library's __throw_* helpers (e.g. __throw_bad_exception) call abort() instead of throwing.",
+      "quote": "void __throw_bad_exception() { abort(); }",
+      "loc": {
+        "heading": "Doing without",
+        "lines": [
+          250,
+          251
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "User code that uses throw, try or catch fails to compile under -fno-exceptions, and code that expects error checking from the library should be reviewed.",
+      "quote": "User code that uses C++ keywords like throw, try, and catch will produce errors even if the user code has included libstdc++ headers",
+      "loc": {
+        "heading": "Doing without",
+        "lines": [
+          266,
+          269
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "Known issues remain: code paths are not equivalent and catch blocks are not evaluated.",
+      "quote": "Code paths are not equivalent, in particular catch blocks are not evaluated.",
+      "loc": {
+        "heading": "Doing without",
+        "lines": [
+          277,
+          278
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "Exception neutrality: exceptions should propagate unless handled; a terminating catch(...) block should rethrow.",
+      "quote": "propagating exceptions should not be swallowed in gratuitous catch(...) blocks. … If a terminating catch(...) block exists then it should end with a throw to re-throw the current exception.",
+      "loc": {
+        "heading": "Exception Neutrality",
+        "lines": [
+          70,
+          77
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "Unwinding into a frame with no exception-handling data aborts at run time, and running out of unwind info before finding a handler calls std::terminate(); C code called from C++ should use -fexceptions.",
+      "quote": "In particular, unwinding into a frame with no exception handling data will cause a runtime abort. If the unwinder runs out of unwind info before it finds a handler, std::terminate() is called.",
+      "loc": {
+        "heading": "With C",
+        "lines": [
+          310,
+          313
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "A thrown exception needs storage for a __cxa_exception header plus the object; libstdc++ uses malloc with an emergency buffer if malloc fails.",
+      "quote": "When the program throws an exception the runtime will obtain storage for a __cxa_exception header and the thrown object itself. Libstdc++ will try to use malloc to obtain storage, but provides an emergency buffer to be used if malloc fails",
+      "loc": {
+        "heading": "Memory allocation",
+        "lines": [
+          120,
+          123
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "-fno-rtti stops generating per-class run-time type information used by dynamic_cast and typeid, to save space; exception handling uses the same information but G++ generates it as needed.",
+      "quote": "Disable generation of information about every class with virtual functions for use by the C++ run-time type identification features (dynamic_cast and typeid). If you don’t use those parts of the language, you can save some space by using this flag. Note that exception handling uses the same information, but G++ generates it as needed.",
+      "loc": {
+        "heading": "-fno-rtti &para;",
+        "lines": [
+          699,
+          704
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "Under -fno-rtti, dynamic_cast still works for casts that need no RTTI (to void* or to unambiguous bases).",
+      "quote": "The dynamic_cast operator can still be used for casts that do not require run-time type information, i.e. casts to void * or to unambiguous base classes.",
+      "loc": {
+        "heading": "-fno-rtti &para;",
+        "lines": [
+          704,
+          706
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "Mixing -frtti and -fno-rtti code may fail, for example at link time when a -fno-rtti class is a base of a -frtti class.",
+      "quote": "Mixing code compiled with -frtti with that compiled with -fno-rtti may not work. For example, programs may fail to link if a class compiled with -fno-rtti is used as a base for a class compiled with -frtti.",
+      "loc": {
+        "heading": "-fno-rtti &para;",
+        "lines": [
+          708,
+          711
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "-fnothrow-opt treats throw() like noexcept to cut text-size overhead; an exception escaping then calls terminate rather than unexpected.",
+      "quote": "Treat a throw() exception specification as if it were a noexcept specification to reduce or eliminate the text size overhead relative to a function with no exception specification.",
+      "loc": {
+        "heading": "-fnothrow-opt &para;",
+        "lines": [
+          650,
+          652
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "The page says the exception specification can make a function with non-trivially destructible locals smaller, since EH cleanups for them can be optimized away.",
+      "quote": "If the function has local variables of types with non-trivial destructors, the exception specification actually makes the function smaller because the EH cleanups for those variables can be optimized away.",
+      "loc": {
+        "heading": "-fnothrow-opt &para;",
+        "lines": [
+          652,
+          656
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "how large is the overhead of exception handling?",
+      "facts": [
+        "F1",
+        "F2",
+        "F33"
+      ],
+      "note": "isocpp FAQ (Rank 3): about 3% against no error handling, zero on some implementations when nothing is thrown; libstdc++ manual (Rank 1): about 7% combined code and data size; the two measure different things (overall overhead vs binary size)."
+    },
+    {
+      "id": "X2",
+      "topic": "what goes wrong when a destructor throws?",
+      "facts": [
+        "F9",
+        "F22"
+      ],
+      "note": "FAQ states terminate() during stack unwinding only; the clang-tidy page says undefined behavior, resource leaks or unexpected termination, without the unwinding condition."
+    }
+  ]
+}
