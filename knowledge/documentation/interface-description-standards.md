@@ -6,7 +6,7 @@ status: verified
 applies-to: ["OpenAPI 3.2.0", "AsyncAPI 3.1.0", "OpenRPC 1.4.x", "OpenCLI 0.1 (opencli.org, draft)", "OpenCLI 1.0.0-alpha.16 (opencli.dev)", "usage 7.1.5 (jdx)", "JSON Schema 2020-12", "API Extractor", "IEEE Std 1003.1-2024", "Backstage catalog descriptor v1alpha1", "checked 2026-11-03"]
 derived-from: [documentation/opencli-deep-dive.md, documentation/usage-spec-deep-dive.md, documentation/cli-description-formats-deep-dive.md]
 last-verified: 2026-11-03
-last-updated: 2026-11-14
+last-updated: 2026-12-09
 tags: [interfaces, contracts, openapi, asyncapi, openrpc, opencli, cli, json-schema, api-extractor, backstage, documentation]
 ---
 
@@ -50,7 +50,8 @@ Formats that describe an interface so that a person or a program can use it with
 - **Kinds with no standard format:** environment variables a program reads, the hook protocols of coding agents (each agent documents its own JSON), and a project's file layout. Describe them in prose tables in the repo's interface catalog, and the JSON parts with JSON Schema.
 - **"OpenCLI" names two unrelated specs.** `"opencli": "0.1"` is opencli.org; `opencliVersion: 1.0.0-alpha.16` is opencli.dev. Name the site, never just "OpenCLI" (`opencli-deep-dive.md`).
 - **No CLI format describes stdin.** A program that reads JSON on stdin (a hook handler) needs a JSON Schema for it beside its CLI description.
-- **usage covers the most** of any CLI format checked: exit codes, outputs with schemas, `effect`, and a breaking-change check (`usage-spec-deep-dive.md`); the full matrix and a decision guide are in `cli-description-formats-deep-dive.md`.
+- **usage covers the most** of any CLI format checked: exit codes, outputs with schemas, `effect`, and a breaking-change check (`usage-spec-deep-dive.md`); the full matrix and a decision guide are in `cli-description-formats-deep-dive.md`. Its `usage diff -b <old> <new>` exits 1 on a breaking change and 0 otherwise, so it gates CI with no wrapper (measured with usage 7.1.5 on 2026-12-09; the run is in `usage-spec-deep-dive.md`).
+- **oasdiff gates OpenAPI changes only with `--fail-on`.** Measured 2026-12-09 with oasdiff 1.42.0 (Homebrew core, macOS) on a small OpenAPI 3.1 file: adding a `429` response printed `No breaking changes to report` and exited 0; adding a required request property `captcha` printed `error [new-required-request-property]` and exited 1 with `oasdiff breaking --fail-on ERR <old> <new>`, but exited 0 without `--fail-on`. A CI or tool gate must pass the flag.
 - **A description is only useful while it matches the code.** The usual guard is a check in CI: generate the help text or types from the description, or test that the program's commands, flags and exit codes equal the description's (the same idea as API Extractor's committed report).
 - **One catalog per repo, many description files.** Backstage's model: the catalog lists each interface with its kind, owner, lifecycle and a link to its description document.
 

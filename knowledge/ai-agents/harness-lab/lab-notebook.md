@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: ai-agents/harness-lab
 status: verified
-applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09"]
+applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09"]
 last-verified: 2026-11-27
 last-updated: 2026-12-09
 synthesized-into: []
@@ -1508,6 +1508,69 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
   - Once the adapter made missing folders, the fixture scored as through Claude: 8 with the convention pasted or as a rule, 3 without it. The cost per run was about the same ($0.093 to $0.107, against $0.071 to $0.109).
   - An `onPreToolUse` callback that returns `permissionDecision: "deny"` stops the write. An `onAgentStop` callback that returns `decision: "block"` keeps the agent working in the same session, and `sendAndWait` waits for that work.
   - The two harnesses' write tools differ in more than their names: one adapter has to supply what the other's tool does on its own, here making missing folders. An adapter test with a fake SDK does not show such a gap; one real run on a fixture did.
+
+### E52. E49's change rebuilt with every worker on Copilot (2026-12-09)
+- **Question:** E51 built one card of a small fixture through the Copilot adapter. Does a whole feature build, with skills, test-authors and implementers on Copilot, pass on a real repository, and what does it cost against the same change built through Claude (E49)?
+- **Setup:**
+  - E49's repository, a new git worktree at the commit that holds change 002's approved spec, plan, tasks and cards (the commit before E49's build), on a new local branch. The cards, the installed skills (`tracker-scenarios`, `tracker-tool`) and `tasks.md` are E49's; `tasks.md` still has the story tasks that write scenarios, from before the T-25 fix.
+  - `archkit build 002` with `--role test-author=copilot:claude-sonnet-5.5`, the same for the implementer and the reviewer; effort `medium` from the run file; the Copilot adapter as after E51 (`@microsoft/copilot-sdk` 2.0.8, runtime 1.0.121).
+- **Result** ✅[^lab]:
+  - 4 of 4 cards passed, each at the first gate attempt; no reviewer ran (all cards `risk: normal`); 6 worker sessions, 1,185,204 tokens of cumulative input, $0.694, 283 seconds of session time.
+
+    | Card | Sessions (turns, cumulative input, cost) | E49 on Claude |
+    |---|---|---|
+    | `002-T001` | implementer (6, 96,554, $0.076) | implementer (9, 58,283, $0.082) |
+    | `002-US1` | test-author (13, 251,381, $0.139); implementer (10, 255,952, $0.150) | test-author (17, 254,708, $0.220); implementer (15, 205,405, $0.186) |
+    | `002-US2` | test-author (11, 217,269, $0.126); implementer (11, 238,363, $0.131) | test-author (14, 151,228, $0.150); implementer (19, 240,724, $0.194) |
+    | `002-T006` | implementer (7, 125,685, $0.072) | implementer (8, 63,881, $0.063) |
+
+  - Each session's prompt carried only its role's skill (`tracker-scenarios` for the test-authors, `tracker-tool` for the implementers), as in E49.
+  - The test-authors wrote `tests/acceptance/002-US1/reopen.feature` (7 scenarios) and `tests/acceptance/002-US2/done.feature` (8 scenarios); E49's had 8 and 8. After the build the repository's test command passed 214 scenarios; after E49's build it passes 218.
+  - 9 shell commands were refused in 5 of the 6 sessions, each a read command chain such as `cd <repo> && ls specs/` or `cd …; sed -n 60,110p …`. The record kept only the first 60 characters, and the shell rules allow every one of those starts, so the refused part was later in each chain; which part is not known. The adapter now records the reason, which names the refused part.
+  - The build's `harness_versions` listed only `claude`, because it came from the run file, written without the flag-chosen harness; each session recorded Copilot 1.0.121. Fixed: a harness picked by flag now gets its version in the build's result.
+- **Conclusion** (one change, one run each, Sonnet 5.5 at medium through Copilot against E49 through Claude Code 2.1.337):
+  - The feature passed through Copilot as it did through Claude, with the same cards, skills and gates. It cost 22% less ($0.694 against $0.894), with more cumulative input (1,185,204 against 974,229 tokens). Every session counted fewer turns, but the two harnesses count differently (Copilot's `assistant.turn_end` events, Claude's `num_turns`), so the turn numbers do not compare as like for like.
+  - The four-scenario difference in the final count was not traced; both builds pass all of their own and the repository's scenarios.
+  - *(Not checked:)* the cost with the reviewer on, and a change whose tasks went through the T-25 fix.
+
+### E53. A third change that rewrites what change 002 built, with contracts and supersede tags (2026-12-09)
+- **Question:** archkit's T-26 fixes add contracts in standard formats and tags that let a change replace, remove or adjust the acceptance tests of an earlier change (`(replaces 002:AC-2.1)`, `(removes 002:US2)`, `(adjusts 002:AC-2.3, behaviour unchanged)`); an earlier test that fails without a tag stops the card and asks for a replan. On a real repository, does the architect write the tags, does the retire step change only the tagged tests, and does an untagged break reach a replan?
+- **Setup:**
+  - E49's repository after change 002 (its evidence commit), in a new git worktree on a new local branch. Added first: `home/hooks/tracker/runtime/tracker.usage.kdl`, a usage spec of the tracker CLI as it was (`usage lint`: 0 errors), and `contract_checks.usage = "usage diff -b {old} {new}"` in `.archkit/repo.json`. The repository's test command passed 218 scenarios.
+  - archkit v2 with the T-26 fixes; Claude Code 2.1.337; Sonnet 5.5 at effort `medium` for every role; usage 7.1.5.
+  - The request: "`--done` should put the date first (`<date> <id> <title> closed|dropped`), and gain `--json`: one JSON object per line with id, title, status and date." It named no earlier change, no AC and no tag.
+  - The person ran every `archkit approve` in their own terminal. Claude answered the architect's two product questions in their place: the new line is a breaking change recorded in ADR 0001, with no flag for the old format; the JSON date is the date only. Claude's attempt to type an approval through a pseudo-terminal, as in E49, was refused by Claude Code's auto-mode classifier.
+  - A first architect call without `--allowedTools` could run no `archkit` command and wrote nothing (a setup error; its cost was not recorded).
+- **Result** ✅[^lab]:
+  - **Design, 4 calls, $1.193:**
+    - call 1 ($0.203, 15 turns, 184,707 tokens of cumulative input): the spec, tier 2, two stories. US1's AC carried `(replaces 002:AC-2.1)`, `(replaces 002:AC-2.2)` and `(adjusts 002:AC-2.3, behaviour unchanged)`. US1 stated `(no error case: …)`; US2 had three "If …, then" requirements. Two `[ASK]` questions;
+    - call 2 ($0.229, 5 turns, 108,085): the answers written in;
+    - call 3 ($0.338, 14 turns, 288,628): plan with decisions D1–D4; contract `CT1` `contracts/tracker.usage.kdl` → `home/hooks/tracker/runtime/tracker.usage.kdl` `(breaking: yes → ADR 0001)`, for the text line; ADR 0001; four tasks citing `D` and `CT` ids; an empty Foundation and no task that writes scenarios. `archkit check` reported no problem. `usage diff -b` from the repository's file to the contract exited 0: it compares how the command line parses, not what the program prints;
+    - call 4 ($0.423, 9 turns, 249,729): the replan below.
+  - **Build 1, card `003-US1`, gate-failed, $0.230:**
+    - the retire session (6 turns, $0.068) deleted the scenarios of 002:AC-2.1 and AC-2.2 and changed AC-2.3's expected lines to the new format, in one commit of its own. Its reply added that AC-2.8 in the same file "still expects the old line format";
+    - 002:AC-2.8 checks that `--done` changes no file, and its scenario also compares the printed line `T-4 Old one closed 2026-12-01`. It had no tag, so after the implementer's change it failed. `gate.json` listed `tests/acceptance/002-US2/done.feature` under `earlier_tests_failing`, and the implementer replied `status: blocked` with `replan: 003-US1: conflicts with tests/acceptance/002-US2/done.feature`;
+    - the gate still ran its second and third attempts, so the card ended `gate-failed`; the work tree went back to the card's base.
+  - **Replan:** the architect added `AC-1.4 (adjusts 002:AC-2.8, behaviour unchanged)`, searched change 002's other scenarios for the old line and found no other one to tag. The person approved the spec and the plan again.
+  - **Build 2:** 3 of 3 cards passed, each at the first gate attempt; 7 sessions, 580,044 tokens of cumulative input, $0.552, 3 minutes 23 seconds.
+
+    | Card | Sessions (turns, cumulative input, cost) |
+    |---|---|
+    | `003-US1` | test-author, retire (6, 33,664, $0.069); test-author (5, 44,300, $0.059); implementer (13, 111,792, $0.087); reviewer (13, 158,762, $0.110) |
+    | `003-US2` | test-author (9, 108,353, $0.090); implementer (14, 84,090, $0.101) |
+    | `003-T004` | implementer (5, 39,083, $0.036) |
+
+    - The retire commit names four entries: `replaces 002:AC-2.1, replaces 002:AC-2.2, adjusts 002:AC-2.3, adjusts 002:AC-2.8`. The diff deletes the two replaced scenarios and changes only the expected lines of the two adjusted ones.
+    - The reviewer ran because the card adjusts earlier tests: verdict `pass`, one minor finding (the schema doc still showed the old line, outside the card's paths; card `003-T004` updated it).
+    - `003-US2`'s gate ran the contract check: the repository's `tracker.usage.kdl` equals the approved contract. `usage diff` from the setup's file to it: 0 breaking, 1 compatible (`--json` added), 1 metadata change (`--done` help text).
+    - The repository's test command passed 227 scenarios (218, minus the 2 replaced, plus 4 and 7 new). `evidence.json` counts the failed attempt: $0.552 for the passing runs, $0.782 with it.
+    - One shell command of `003-US2`'s implementer was refused; the record does not say which.
+  - **The change cost $1.975 in all** ($1.193 design, $0.782 build).
+- **Conclusion** (one change, one run, Sonnet 5.5 at medium through Claude Code 2.1.337):
+  - From its prompt alone, the architect tagged the earlier acceptance items whose rule the change alters (three of four). It missed the one whose rule stays but whose test prints the changed output.
+  - The safety net held: no worker changed an earlier test without a tag. The miss surfaced as a named file and a replan line, and cost one failed card attempt ($0.230), one architect call ($0.423) and two approvals.
+  - Weak spots, tracked in archkit T-27, not yet fixed: the gate kept retrying after the implementer had stopped with a replan; the retire session's note about AC-2.8 reached no one; the architect's prompt does not yet tell it to tag every earlier scenario that prints an output the change alters.
+  - A usage spec checks a command line's syntax only. Here the breaking change was in the output, so the plan had to declare it, with an ADR, without a tool to confirm it.
 
 ---
 
