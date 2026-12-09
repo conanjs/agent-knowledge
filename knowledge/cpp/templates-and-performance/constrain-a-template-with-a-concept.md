@@ -131,7 +131,7 @@ A limit to keep in mind: T.150's own Enforcement entry reads "Not feasible.", so
 ## References
 - [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) — Bjarne Stroustrup and Herb Sutter (editors), Standard C++ Foundation, living (edition dated Jun 14, 2026). Rank 1. Backs: Summary; Goal & prerequisites; Steps 1–7 (T.1, T.2, T.3, T.10, T.11, T.12, T.13, T.20, T.21, T.22, T.23, T.25, T.26, T.41); Verify (T.150 and the Enforcement lines of T.10, T.20, T.25); Troubleshooting (T.20, T.22, T.23, T.24, T.25, T.41, T.47). [^cg]
 - [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) — Google, living (its own statement of Google's style). Rank 1. Backs: Summary; Goal & prerequisites; Steps 1–4 and 6 (the "Template Metaprogramming" and "Concepts and Constraints" sections); Verify; Troubleshooting. [^google]
-- [Constraints and concepts (since C++20)](https://en.cppreference.com/w/cpp/language/constraints) — cppreference.com (community wiki), living. Rank 5. Backs: Summary; Goal & prerequisites; Troubleshooting (error-message illustration, the ambiguous-overload example). [^cppref-constraints]
+- [Constraints and concepts (since C++20)](https://en.cppreference.com/w/cpp/language/constraints) — cppreference.com (community wiki), living. Rank 3. Backs: Summary; Goal & prerequisites; Troubleshooting (error-message illustration, the ambiguous-overload example). [^cppref-constraints]
 - `research/cpp/sources-2026-12-09/` — the saved page texts (`cache/`) every claim was checked against (local artifact, not a fact source).
 
 ## Related

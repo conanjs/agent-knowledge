@@ -162,7 +162,7 @@ ranked-sources: true
 - **⚖️ open conflict: atomics (both Rank 1).** CP.100's exception says atomic variables can be used "simply and safely" with the default sequentially consistent memory model ✅[^cg]; the Abseil guide lists the complicated rules for atomics as a reason "you should avoid atomics" ✅[^absl].
 - **Waiting on a condition: two answers to the same risk.** CP.42 says do not wait without a condition ✅[^cg]; Abseil generally prefers `Condition` so that the client writes neither the `while` loop nor the `Signal()` call ✅[^absl].
 - **A "???" enforcement is not "no tool exists".** The saved clang-tidy check list contains checks named `cppcoreguidelines-avoid-capturing-lambda-coroutines`, `cppcoreguidelines-avoid-reference-coroutine-parameters`, `cppcoreguidelines-no-suspend-with-lock`, `modernize-use-scoped-lock`, `bugprone-unused-raii`, `bugprone-spuriously-wake-up-functions` and `concurrency-mt-unsafe` ✅[^tidy]. The list page gives names only; which CP rule each check enforces is not stated there, so read the check's own page before citing it as the enforcement of a rule.
-- **Standard-library names, from a community wiki (Rank 5).** cppreference lists `std::jthread` as C++20, "`std::thread` with support for auto-joining and cancellation", and `std::scoped_lock` as C++17, a "deadlock-avoiding RAII wrapper for multiple mutexes" ✅[^cppref]. These match the versions CP.25 and CP.21 give.
+- **Standard-library names, from a community wiki (Rank 3).** cppreference lists `std::jthread` as C++20, "`std::thread` with support for auto-joining and cancellation", and `std::scoped_lock` as C++17, a "deadlock-avoiding RAII wrapper for multiple mutexes" ✅[^cppref]. These match the versions CP.25 and CP.21 give.
 
 ## Takeaways
 - Cite a Core Guidelines concurrency rule with its id and its own verb: "never" (CP.20, CP.22), "don't" (CP.8, CP.26, CP.42, CP.100) and "prefer" (CP.25) are not the same strength. [rule-candidate]
@@ -182,7 +182,7 @@ ranked-sources: true
 - [Thread Safety Analysis](https://clang.llvm.org/docs/ThreadSafetyAnalysis.html) — LLVM Project, Clang documentation, living. Rank 1. Backs: Summary; Catalog, Thread Safety Analysis; Lookup notes. [^tsa]
 - [Options to Request or Suppress Warnings](https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html) — GCC, Free Software Foundation, living. Rank 1. Backs: Catalog, ThreadSanitizer (`-Wno-tsan`). [^gcc]
 - [clang-tidy: Clang-Tidy Checks](https://clang.llvm.org/extra/clang-tidy/checks/list.html) — LLVM Project, Extra Clang Tools documentation, living. Rank 1. Backs: Lookup notes, check names. [^tidy]
-- [Concurrency support library](https://en.cppreference.com/w/cpp/thread) — cppreference.com (community wiki), living. Rank 5. Backs: Lookup notes, standard-library names. [^cppref]
+- [Concurrency support library](https://en.cppreference.com/w/cpp/thread) — cppreference.com (community wiki), living. Rank 3. Backs: Lookup notes, standard-library names. [^cppref]
 - `research/cpp/sources-2026-12-09/cache/` — the saved text of the pages above, read on 2026-12-09.
 
 ## Related

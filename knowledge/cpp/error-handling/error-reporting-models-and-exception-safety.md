@@ -159,8 +159,8 @@ void f3(int i)   // OK: resource management done by a handle
 - [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) — Google, living. Rank 1. Backs: the Exceptions and noexcept sections (Google's own rules and reasons). [^google]
 - [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html) — LLVM Project, living. Rank 1. Backs: "Do not use RTTI or Exceptions". [^llvm]
 - [Exceptions and Error Handling](https://isocpp.org/wiki/faq/exceptions) — Standard C++ Foundation, living. Rank 3. Backs: the argument for exceptions, stack unwinding, cost claims, destructors. [^faq]
-- [Exceptions](https://en.cppreference.com/w/cpp/language/exceptions) — cppreference.com, living. Rank 5. Backs: the four exception-safety guarantees. [^cppref-exc]
-- [noexcept specifier](https://en.cppreference.com/w/cpp/language/noexcept_spec) — cppreference.com, living. Rank 5. Backs: `noexcept` is not a compile-time check; the `std::terminate` example. [^cppref-noexcept]
+- [Exceptions](https://en.cppreference.com/w/cpp/language/exceptions) — cppreference.com, living. Rank 3. Backs: the four exception-safety guarantees. [^cppref-exc]
+- [noexcept specifier](https://en.cppreference.com/w/cpp/language/noexcept_spec) — cppreference.com, living. Rank 3. Backs: `noexcept` is not a compile-time check; the `std::terminate` example. [^cppref-noexcept]
 
 ## Related
 - [Error handling subtopic](index.md) and [C++ best practices and style guides](../index.md).

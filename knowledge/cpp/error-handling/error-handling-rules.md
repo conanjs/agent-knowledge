@@ -128,8 +128,8 @@ The check list page gives check names and aliases only; it states no rule ids an
 - **An ignored error.** The Core Guidelines say "Signaling errors in a way that cannot be ignored requires exceptions" and suggest `[[nodiscard]]` to encourage checking a returned error indicator ✅[^cg]. LLVM's `Error` takes a different route without exceptions: an unchecked `Error` aborts the program at run time when it is destructed, even if it held a success value ✅[^llvm-pm].
 - **What changes in release builds.** With assertions disabled, `llvm_unreachable` becomes a hint to the compiler to skip generating code for that branch, or falls back to the "abort" implementation if the compiler does not support the hint ✅[^llvm-cs], and the behaviour of `cantFail` on a failure value is undefined ✅[^llvm-pm]. `reportFatalInternalError` can be used to report an invariant violation even in builds without assertions ✅[^llvm-pm].
 - **"???" and "Awkward" in the Enforcement column are the guide's own words**: the Core Guidelines have no check to propose for E.4, E.6, E.18, E.26, E.27 and E.28 ✅[^cg].
-- **`std::expected` beyond the one-line mention.** The saved guides say nothing more about it than the F.21 note. cppreference (Rank 5) describes `std::expected` as a class template, marked "(since C++23)" and defined in header `<expected>`, that represents either an expected value of type `T` or an unexpected value of type `E`, and is never valueless ✅[^cppref-expected].
-- **`noexcept` and stack unwinding.** cppreference (Rank 5) adds that when the search for a handler reaches the outermost block of a non-throwing function, `std::terminate` is called, and that `noexcept` "may or may not unwind the stack" ✅[^cppref-noexcept]. The Google guide's own wording is only "crashes via `std::terminate`".
+- **`std::expected` beyond the one-line mention.** The saved guides say nothing more about it than the F.21 note. cppreference (Rank 3) describes `std::expected` as a class template, marked "(since C++23)" and defined in header `<expected>`, that represents either an expected value of type `T` or an unexpected value of type `E`, and is never valueless ✅[^cppref-expected].
+- **`noexcept` and stack unwinding.** cppreference (Rank 3) adds that when the search for a handler reaches the outermost block of a non-throwing function, `std::terminate` is called, and that `noexcept` "may or may not unwind the stack" ✅[^cppref-noexcept]. The Google guide's own wording is only "crashes via `std::terminate`".
 
 ## Takeaways
 - Cite a rule with its id and its own strength: E.16 and C.36 say "must", E.13 says "never", C.44 says "prefer", E.26 says "consider"; the Google `noexcept` rule says "may". [rule-candidate]
@@ -146,8 +146,8 @@ The check list page gives check names and aliases only; it states no rule ids an
 - [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html) — LLVM Project, living (24.0.0git docs). Rank 1. Backs: Summary; Catalog, LLVM table; Lookup notes. [^llvm-cs]
 - [LLVM Programmer's Manual](https://llvm.org/docs/ProgrammersManual.html) — LLVM Project, living (24.0.0git docs). Rank 1. Backs: Summary; Catalog, LLVM table; Lookup notes. [^llvm-pm]
 - [Clang-Tidy Checks](https://clang.llvm.org/extra/clang-tidy/checks/list.html) — LLVM Project, Extra Clang Tools, living (24.0.0git docs). Rank 1. Backs: Catalog, clang-tidy table. [^tidy-list]
-- [std::expected](https://en.cppreference.com/w/cpp/utility/expected) — cppreference.com (community wiki), living. Rank 5. Backs: Lookup notes, `std::expected`. [^cppref-expected]
-- [noexcept specifier](https://en.cppreference.com/w/cpp/language/noexcept_spec) — cppreference.com (community wiki), living. Rank 5. Backs: Lookup notes, `noexcept` and unwinding. [^cppref-noexcept]
+- [std::expected](https://en.cppreference.com/w/cpp/utility/expected) — cppreference.com (community wiki), living. Rank 3. Backs: Lookup notes, `std::expected`. [^cppref-expected]
+- [noexcept specifier](https://en.cppreference.com/w/cpp/language/noexcept_spec) — cppreference.com (community wiki), living. Rank 3. Backs: Lookup notes, `noexcept` and unwinding. [^cppref-noexcept]
 - `research/cpp/sources-2026-12-09/cache/` — the saved page texts every row was read from.
 
 ## Related

@@ -142,8 +142,8 @@ The first three rows are where the two guides differ (⚖️ open conflict: Core
 ## References
 - [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) — Bjarne Stroustrup and Herb Sutter (editors), Standard C++ Foundation, living (edition dated Jun 14, 2026). Rank 1. Backs: Summary; Problem; Mental model; How it works 1–4; Worked example; Edge cases; Trade-offs (rules T.1–T.3, T.5, T.10, T.11, T.13, T.20–T.26, T.41, T.48, T.80, T.84, T.120–T.124, F.4, Per.11). [^cg]
 - [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) — Google, living. Rank 1. Backs: Summary; Problem; How it works 5; Edge cases; Trade-offs (sections "Template Metaprogramming", "Concepts and Constraints", "Use of constexpr, constinit, and consteval", "C++ Version"). [^google]
-- [constexpr specifier (since C++11)](https://en.cppreference.com/w/cpp/language/constexpr) — cppreference.com (community wiki), living. Rank 5. Backs: Edge cases, what the specifier declares and what a constexpr variable requires. [^cppref-constexpr]
-- [Constraints and concepts (since C++20)](https://en.cppreference.com/w/cpp/language/constraints) — cppreference.com (community wiki), living. Rank 5. Backs: Problem, error messages; Edge cases, subsumption. [^cppref-constraints]
+- [constexpr specifier (since C++11)](https://en.cppreference.com/w/cpp/language/constexpr) — cppreference.com (community wiki), living. Rank 3. Backs: Edge cases, what the specifier declares and what a constexpr variable requires. [^cppref-constexpr]
+- [Constraints and concepts (since C++20)](https://en.cppreference.com/w/cpp/language/constraints) — cppreference.com (community wiki), living. Rank 3. Backs: Problem, error messages; Edge cases, subsumption. [^cppref-constraints]
 - `research/cpp/sources-2026-12-09/cache/` — the saved page texts every claim was checked against (local artifact).
 
 ## Related

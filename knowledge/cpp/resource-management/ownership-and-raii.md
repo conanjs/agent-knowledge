@@ -164,10 +164,10 @@ Picking among these for one concrete variable, member or parameter is the subjec
 - [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) — Bjarne Stroustrup and Herb Sutter (editors), living. Rank 1. Backs: Summary; Problem; Mental model; How it works §1–§5 (R section introduction, R.1, R.3, R.4, R.5, R.20, R.21, F.7, F.26, F.27, I.11, ES.56, C.64); Worked example; Edge cases (R.24, F.43); Trade-offs. [^cg]
 - [Google C++ Style Guide: Ownership and Smart Pointers](https://google.github.io/styleguide/cppguide.html) — Google, living. Rank 1. Backs: How it works §1, §4, §6; Worked example; Edge cases; Trade-offs. [^google]
 - [clang-tidy: Clang-Tidy Checks](https://clang.llvm.org/extra/clang-tidy/checks/list.html) — LLVM project, living. Rank 1. Backs: Edge cases, the `bugprone-use-after-move` check exists. [^tidy-list]
+- [RAII](https://en.cppreference.com/w/cpp/language/raii) — cppreference.com (community wiki), living. Rank 3. Backs: Mental model; Edge cases. [^cppref-raii]
+- [std::move](https://en.cppreference.com/w/cpp/utility/move) — cppreference.com (community wiki), living. Rank 3. Backs: Worked example; Edge cases. [^cppref-move]
 - [Tip of the Week #55: Name Counting and unique_ptr](https://abseil.io/tips/55) — Titus Winters (Abseil), 2013, updated 2017. Rank 4. Backs: How it works §5; Worked example; Edge cases. [^tip55]
 - [Tip of the Week #77: Temporaries, Moves, and Copies](https://abseil.io/tips/77) — Titus Winters (Abseil), 2014, updated 2017. Rank 4. Backs: Summary; How it works §5; Edge cases. [^tip77]
-- [RAII](https://en.cppreference.com/w/cpp/language/raii) — cppreference.com (community wiki), living. Rank 5. Backs: Mental model; Edge cases. [^cppref-raii]
-- [std::move](https://en.cppreference.com/w/cpp/utility/move) — cppreference.com (community wiki), living. Rank 5. Backs: Worked example; Edge cases. [^cppref-move]
 - `research/cpp/sources-2026-12-09/cache/` — the saved page texts every claim was checked against.
 
 ## Related

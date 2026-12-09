@@ -189,8 +189,8 @@ CP.8's advice on choosing: use atomic types where another language would use `vo
 - [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) — Google, living. Rank 1. Backs: How it works, `thread_local`; Trade-offs. [^google]
 - [Thread Safety Analysis](https://clang.llvm.org/docs/ThreadSafetyAnalysis.html) — Clang (LLVM project), living. Rank 1. Backs: How it works, `GUARDED_BY`; Trade-offs. [^tsa]
 - [ThreadSanitizer](https://clang.llvm.org/docs/ThreadSanitizer.html) — Clang (LLVM project), living. Rank 1. Backs: Trade-offs, overhead figures. [^tsan]
-- [Memory model](https://en.cppreference.com/w/cpp/language/memory_model) — cppreference.com, living. Rank 5. Backs: Mental model, memory location; Edge cases, bit-fields. [^cppref-mm]
-- [std::shared_ptr](https://en.cppreference.com/w/cpp/memory/shared_ptr) — cppreference.com, living. Rank 5. Backs: Edge cases, `shared_ptr`. [^cppref-sp]
+- [Memory model](https://en.cppreference.com/w/cpp/language/memory_model) — cppreference.com, living. Rank 3. Backs: Mental model, memory location; Edge cases, bit-fields. [^cppref-mm]
+- [std::shared_ptr](https://en.cppreference.com/w/cpp/memory/shared_ptr) — cppreference.com, living. Rank 3. Backs: Edge cases, `shared_ptr`. [^cppref-sp]
 - `research/cpp/sources-2026-12-09/` — the saved page texts these claims were checked against (`cache/`, and `extra/data-races-and-shared-state/` for the working draft).
 
 ## Related
