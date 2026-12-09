@@ -1,0 +1,569 @@
+{
+  "profile": "pitfall",
+  "question": "Which beliefs about software engineers are wrong, what harm do they cause, and what should be done instead? (1) productivity equals lines of code, commits or tickets closed (SPACE, DORA, Software Engineering at Google); (2) seniority equals years of experience (SFIA, UK DDaT); (3) the 10x engineer (Sackman, Erikson and Grant 1968 and later analyses); (4) other misconceptions about code review or the developer-versus-engineer titles.",
+  "terms": [
+    "SPACE framework",
+    "developer productivity",
+    "activity metrics",
+    "lines of code",
+    "x10 programmer",
+    "SFIA levels of responsibility",
+    "code review"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://readwise.io/reader/shared/01gnypc0grc53sq537afc7nawa",
+      "cache": "cache/59f5d4949b84.txt",
+      "fetched": "2026-12-08T16:40:00Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (third-party annotated reader copy of the seed article, Forsgren et al., 'The SPACE of Developer Productivity', ACM Queue 19(1), 2021; the seed URL queue.acm.org/detail.cfm?id=3454124 and the cacm.acm.org and dl.acm.org copies all returned 403, so the text was saved from this copy and ranked by its host)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://abseil.io/resources/swe-book/html/ch07.html",
+      "cache": "cache/4d08883177b2.txt",
+      "fetched": "2026-12-08T16:39:29Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (Software Engineering at Google, ch. 7, Google engineers' account of their own practice; textbook 3 and company engineering literature 4 both fit, the higher number taken)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://abseil.io/resources/swe-book/html/ch09.html",
+      "cache": "cache/d3503fe92d3b.txt",
+      "fetched": "2026-12-08T16:39:29Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (Software Engineering at Google, ch. 9, Google engineers' account of their own practice; textbook 3 and company engineering literature 4 both fit, the higher number taken)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://www.sei.cmu.edu/blog/programmer-moneyball-challenging-the-myth-of-individual-programmer-productivity",
+      "cache": "cache/ae8255da2e89.txt",
+      "fetched": "2026-12-08T16:39:36Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (Software Engineering Institute research blog, vetted engineering literature, derived from the author's IEEE Software column)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://sfia-online.org/en/tools-and-resources/using-sfia/sfia-assessment/self-assessment-guidelines",
+      "cache": "cache/6b5fe27f8a8f.txt",
+      "fetched": "2026-12-08T16:39:39Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (SFIA Foundation's own guidance, for facts about SFIA levels); Rank 1 is outside the pitfall profile's ranks but kept because QUESTION item (2) asks to quote SFIA",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "SPACE names 'productivity is all about developer activity' as one of the most common myths and says it causes undesirable outcomes and developer dissatisfaction.",
+      "quote": "This is one of the most common myths, and it can cause undesirable outcomes and developer dissatisfaction.",
+      "loc": {
+        "heading": "Myth: Productivity is all about developer activity",
+        "lines": [
+          50,
+          52
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "SPACE says high activity can mean developers brute-forcing work around bad systems or poor planning, so activity metrics alone must never be used to reward or penalize developers.",
+      "quote": "Activity metrics alone do not reveal which of these is the case, so they should never be used in isolation either to reward or to penalize developers.",
+      "loc": {
+        "heading": "Myth: Productivity is all about developer activity",
+        "lines": [
+          52,
+          54
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "SPACE says counts of pull requests, commits or code reviews suffer from data gaps and measurement errors and miss collaboration such as pair programming.",
+      "quote": "Even straightforward metrics such as number of pull requests, commits, or code reviews are prone to errors because of gaps in data and measurement errors, and systems that report these metrics will miss the benefits of collaboration seen in peer programming or brainstorming.",
+      "loc": {
+        "heading": "Myth: Productivity is all about developer activity",
+        "lines": [
+          54,
+          54
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "SPACE rejects 'productivity is only about individual performance': a developer who optimizes only personal productivity may hurt the team's.",
+      "quote": "A developer who optimizes only for their own personal productivity may hurt the productivity of the team.",
+      "loc": {
+        "heading": "Myth: Productivity is only about individual performance",
+        "lines": [
+          56,
+          58
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "SPACE rejects the myth that one universal metric can score teams and compare them across an organization or industry.",
+      "quote": "this \"one metric that matters\" can be used to score teams on their overall work and to compare teams across an organization and even an industry. This isn't true.",
+      "loc": {
+        "heading": "Myth: One productivity metric can tell us everything",
+        "lines": [
+          60,
+          62
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "SPACE says producing a large amount of code does not mean producing high-quality code, and that software is written by teams, which makes individual performance hard to evaluate.",
+      "quote": "A developer who produces a large amount of code may not be producing high-quality code. … In many companies and organizations, software is written by teams, not individuals.",
+      "loc": {
+        "heading": "Performance",
+        "lines": [
+          92,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "SPACE says activity counts (PRs, commits, reviews) should never be used in isolation to decide individual or team productivity.",
+      "quote": "they should never be used in isolation to make decisions about individual or team productivity because of their known limitations",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          112,
+          112
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "SPACE recommends capturing several metrics across at least three of its dimensions instead of one.",
+      "quote": "To measure developer productivity, teams and leaders (and even individuals) should capture several metrics across multiple dimensions of the framework—at least three are recommended.",
+      "loc": {
+        "heading": "How to Use the Framework",
+        "lines": [
+          174,
+          176
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "SPACE calls 'productivity = lines of code' a problematic metric and states that metrics shape behavior.",
+      "quote": "Metrics shape behavior, so by adding and valuing just two metrics, you've helped shape a change in your team and organization.",
+      "loc": {
+        "heading": "How to Use the Framework",
+        "lines": [
+          186,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "SPACE says teams should report only anonymized, aggregate team-level results (individual reporting is illegal in some countries), though individual analysis may help developers who opt in.",
+      "quote": "Teams and organizations should be cognizant of developer privacy and report only anonymized, aggregate results at the team or group level. (In some countries, reporting on individual productivity isn't legal.) Individual-level productivity analysis, however, may be insightful for developers.",
+      "loc": {
+        "heading": "What to Watch For",
+        "lines": [
+          190,
+          196
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "SPACE says code review is important but can cause problems when it interrupts workflow or its delays constrain the system; it suggests batching reviews and measuring review timing.",
+      "quote": "Code review is important but can cause challenges if it interrupts workflow or if delays cause constraints in the system.",
+      "loc": {
+        "heading": "Framework in Action",
+        "lines": [
+          168,
+          168
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "The authors state they built SPACE because without it pervasive and potentially harmful productivity myths would persist.",
+      "quote": "We developed the SPACE framework to capture different dimensions of productivity, because without it, pervasive and potentially harmful myths about productivity may persist.",
+      "loc": {
+        "heading": "Why This Matters Now",
+        "lines": [
+          234,
+          236
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Software Engineering at Google says that using productivity metrics to evaluate individual engineers or performance reviews is counterproductive because engineers will game them; measure the aggregate instead.",
+      "quote": "There is a temptation to use such metrics to evaluate individual engineers, or perhaps even to identify high and low performers. Doing so would be counterproductive, though. If productivity metrics are used for performance reviews, engineers will be quick to game the metrics, and they will no longer be useful for measuring and improving productivity across the organization.",
+      "loc": {
+        "heading": "TL;DRs",
+        "lines": [
+          369,
+          369
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "The book says the way to make productivity measurement work is to stop measuring individuals and measure the aggregate effect.",
+      "quote": "The only way to make these measurements work is to let go of the idea of measuring individuals and embrace measuring the aggregate effect.",
+      "loc": {
+        "heading": "TL;DRs",
+        "lines": [
+          369,
+          369
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The book rules out lines of code as a productivity metric and says results from such imprecise proxies are uninterpretable.",
+      "quote": "Clearly, lines of code (LOC) won’t do,4 but how do we actually measure engineering productivity?",
+      "loc": {
+        "heading": "Selecting Meaningful Metrics with Goals and Signals",
+        "lines": [
+          87,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "When better metrics are missing, the book warns that proxies like lines of code written give uninterpretable results.",
+      "quote": "it can be tempting to measure using other metrics that are less precise (lines of code written, for example). However, any results from these metrics will be uninterpretable.",
+      "loc": {
+        "heading": "The only metrics available are not precise enough to measure the problem and can be confounded by other factors",
+        "lines": [
+          81,
+          83
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The book quotes Dijkstra that counting lines of code as programmer productivity encourages insipid code and that lines should be counted as 'spent', not 'produced'.",
+      "quote": "This is a very costly measuring unit because it encourages the writing of insipid code",
+      "loc": {
+        "heading": "TL;DRs",
+        "lines": [
+          359,
+          359
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "The book warns that optimizing one productivity aspect such as velocity can drive another such as code quality down, so metrics should cover all five QUANTS components.",
+      "quote": "Select metrics that cover all parts of productivity (QUANTS). By doing this, you ensure that you aren’t improving one aspect of productivity (like developer velocity) at the cost of another (like code quality).",
+      "loc": {
+        "heading": "TL;DRs",
+        "lines": [
+          347,
+          347
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "Illustration of a metric becoming a target: review velocity could be made very fast by removing code reviews entirely.",
+      "quote": "I can make your review velocity very fast: just remove code reviews entirely.",
+      "loc": {
+        "heading": "Goals",
+        "lines": [
+          115,
+          115
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "Google's code review chapter concedes that mandatory review slows the introduction of code and time-to-production, and says these are common engineer complaints.",
+      "quote": "This mandate does have a cost and effect on engineering velocity given that it does slow down the introduction of new code into a codebase and can impact time-to-production for any given code change. (Both of these are common complaints by software engineers of strict code review processes.)",
+      "loc": {
+        "heading": "Code Review Benefits",
+        "lines": [
+          93,
+          93
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "The chapter attributes most review friction and delay to how an organization implements review, not to code review itself.",
+      "quote": "Code review can, admittedly, introduce friction and delay to an organization. Most of these issues are not problems with code review per se, but with their chosen implementation of code review.",
+      "loc": {
+        "heading": "Code Review Best Practices",
+        "lines": [
+          169,
+          171
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "Google limits small changes to about 200 lines and expects initial review feedback within about a day.",
+      "quote": "“Small” changes should generally be limited to about 200 lines of code. … Most changes at Google are expected to be reviewed within about a day.",
+      "loc": {
+        "heading": "Write Small Changes",
+        "lines": [
+          193,
+          193
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "The chapter says seeking extra reviewers or unanimous consent gives diminishing returns: the first LGTM matters most and extra reviewers' cost soon outweighs their value.",
+      "quote": "the most important LGTM is the first one, and subsequent ones don’t add as much as you might think to the equation. The cost of additional reviewers quickly outweighs their value.",
+      "loc": {
+        "heading": "Keep Reviewers to a Minimum",
+        "lines": [
+          207,
+          211
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "The chapter says review does not need to be perfect: it is one layer of a defense-in-depth, not a panacea.",
+      "quote": "A code review is neither a panacea nor the only check for such correctness, but it is an element of a defense-in-depth against such problems in software.",
+      "loc": {
+        "heading": "Code Correctness",
+        "lines": [
+          121,
+          121
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "The SEI post states the belief in the x10 programmer whose talent has outsized influence on an organization's success, as a pervasive belief it challenges.",
+      "quote": "A pervasive belief in the field of software engineering is that some programmers are much, much better than others (the times-10, or x10, programmer), and that the skills, abilities, and talents of these programmers exert an outsized influence on that organization's success or failure.",
+      "loc": {
+        "heading": "Programmer Moneyball: Challenging the Myth of Individual Programmer Productivity",
+        "lines": [
+          196,
+          196
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "The post traces the belief to Sackman et al. 1968, later summarized by McConnell and Glass, with top-to-average ratios of 10:1 to 28:1.",
+      "quote": "Belief in the salience and criticality of individual programmer skill within software engineering has a long history, beginning with studies in 1968 by Sackman et al. and later summarized by McConnell (chapter 30), Glass, and others. Estimates of top performers vs. average performers in these studies ranged from 10:1 to 28:1.",
+      "loc": {
+        "heading": "Programmer Moneyball: Challenging the Myth of Individual Programmer Productivity",
+        "lines": [
+          212,
+          212
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "The post says none of the original studies separated differences between developers from one developer's variation across programs.",
+      "quote": "none of these original studies separated the variations between developers from the productivity variations of individual programmers from program to program.",
+      "loc": {
+        "heading": "Programmer Moneyball: Challenging the Myth of Individual Programmer Productivity",
+        "lines": [
+          214,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "In the SEI study only half the variation in effort came from programmer skill; the rest was day-to-day variation, most differences came from a few very low performances, and studies showing x10 conflate the two.",
+      "quote": "most of the differences resulted from a few very low performances, rather than exceptional high performance. … only half the variation in program-development effort can be attributed to inherent programmer skill; the other half is within the individual developer's day-to-day variation. … The many studies that seem to show a x10 performance range conflate differences between programmers with normal programmer day-to-day variation.",
+      "loc": {
+        "heading": "Programmer Moneyball: Challenging the Myth of Individual Programmer Productivity",
+        "lines": [
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "The study data: 494 students who used C and completed all 10 PSP exercises, mostly industry professionals averaging 3.7 years of experience.",
+      "quote": "this study included only the 494 who used the C programming language and who also completed all 10 programming exercises. Most students were professionals from industry with experience ranging from less than a year (half of the subjects) to 36 years, with an average of 3.7 years.",
+      "loc": {
+        "heading": "The Study",
+        "lines": [
+          226,
+          226
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "Single-task best/worst ratios reached 55:1 and 21:1, matching early studies, but across the whole body of work evidence for super programmers looks weak.",
+      "quote": "we see, maximum/minimum ratios as large as 55:1 and 21:1 These ranges from a single task are consistent with some of the more extreme results reported in the early studies cited above. … When we consider the entire body of work, not just the outliers, the evidence for super programmers looks weak.",
+      "loc": {
+        "heading": "The Study",
+        "lines": [
+          238,
+          240
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "The author cautions managers not to rank programmers on individual productivity because the measurements are mostly noise.",
+      "quote": "this result prompts us to caution managers not to rank their programmers on individual productivity because the measurements are mostly noise.",
+      "loc": {
+        "heading": "The Study",
+        "lines": [
+          260,
+          260
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "The post says hiring 'the best programmers' is less effective than thought: the best are not much more productive than the merely good on routine tasks, and few are available.",
+      "quote": "Our study suggests that hiring \"the best programmers\" will not be as effective or simple as we might think. … The best are not that much more productive than merely good (on routine tasks). … There just aren't that many \"best performers\" available.",
+      "loc": {
+        "heading": "Implications for Management",
+        "lines": [
+          266,
+          276
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "Instead of focusing on hiring the best, managers should rely on a productive environment and developing talent with capable programmers.",
+      "quote": "Since software project managers have limited ability to evaluate individual developer capability, they should rely on a productive environment and developing talent.",
+      "loc": {
+        "heading": "Programmer Moneyball: Challenging the Myth of Individual Programmer Productivity",
+        "lines": [
+          210,
+          210
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "The post lists other management tools: keep tasks small, plan margins, provide quiet workplaces, encourage frequent peer review, automate routine tasks, train.",
+      "quote": "Keep tasks small. … Provide a quiet work place so that programmers can focus. … Encourage frequent peer review. … Automate routine tasks such as regression test and deployment.",
+      "loc": {
+        "heading": "Implications for Management",
+        "lines": [
+          280,
+          296
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "SFIA states it does not align years of work experience to its levels, while noting that reaching higher levels naturally takes time and opportunity.",
+      "quote": "While SFIA does not align years of work experience to SFIA levels; it is natural that to build up experience to match the higher SFIA levels will take time and opportunity.",
+      "loc": {
+        "heading": "Find my SFIA level of responsibility",
+        "lines": [
+          449,
+          449
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "SFIA self-assessment focuses on responsibilities in current work, not potential or aspirations.",
+      "quote": "Remember, at this stage the focus is on responsibilities based on your current work experience; not what you have potential or aspirations towards.",
+      "loc": {
+        "heading": "Find my SFIA level of responsibility",
+        "lines": [
+          447,
+          447
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "SFIA has 7 levels of responsibility, each described by 5 generic responsibilities: autonomy, influence, complexity, knowledge and business skills.",
+      "quote": "There are 7 levels of responsibility in SFIA; each are described by 5 generic responsibilities. … The generic responsibilities describe five important attributes of responsibility called autonomy, influence, complexity, knowledge and business skills.",
+      "loc": {
+        "heading": "Find my SFIA level of responsibility",
+        "lines": [
+          429,
+          433
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "do individual developer metrics have any legitimate use?",
+      "facts": [
+        "F10",
+        "F14"
+      ],
+      "note": "SPACE allows individual-level analysis when developers opt in for their own insight; Software Engineering at Google says to let go of measuring individuals altogether"
+    }
+  ]
+}

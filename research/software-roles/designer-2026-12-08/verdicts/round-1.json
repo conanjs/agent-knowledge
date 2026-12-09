@@ -1,0 +1,1168 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^dd]",
+      "url": "https://www.designcouncil.org.uk/our-resources/the-double-diamond/",
+      "cache": "cache/6890cadeb383.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the Double Diamond",
+      "rank_basis": "Rule 1 (originator): the page says 'The Double Diamond by the Design Council' and its history section tells how the Design Council team codified it in 2003."
+    },
+    {
+      "ref": "[^ffi]",
+      "url": "https://www.designcouncil.org.uk/our-resources/framework-for-innovation/",
+      "cache": "cache/6a1f3a0e0e36.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the Design Council's Framework for Innovation and Double Diamond",
+      "rank_basis": "Rule 1 (originator): the page calls the Double Diamond 'Design Council's design methodology' and presents the Framework for Innovation as the Council's own work."
+    },
+    {
+      "ref": "[^wcag]",
+      "url": "https://www.w3.org/TR/WCAG22/",
+      "cache": "cache/a3b0aa493d7c.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: w3.org/TR/"
+    },
+    {
+      "ref": "[^iso]",
+      "url": "https://committee.iso.org/standard/77520.html",
+      "cache": "cache/c7f606b6d19c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "ISO 9241-210:2019",
+      "rank_basis": "Rule 2 (the project's own home): ISO's own page for its standard, cited only for claims about that standard."
+    },
+    {
+      "ref": "[^ddat-id]",
+      "url": "https://ddat-capability-framework.service.gov.uk/role/interaction-designer",
+      "cache": "cache/b5c9329ce8a4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "UK Government Digital and Data Profession Capability Framework",
+      "rank_basis": "Rule 2: the framework's own official site, cited for claims about the framework's roles."
+    },
+    {
+      "ref": "[^ddat-sd]",
+      "url": "https://ddat-capability-framework.service.gov.uk/role/service-designer",
+      "cache": "cache/ca8ed33256ab.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "UK Government Digital and Data Profession Capability Framework",
+      "rank_basis": "Rule 2: the framework's own official site."
+    },
+    {
+      "ref": "[^ddat-ur]",
+      "url": "https://ddat-capability-framework.service.gov.uk/role/user-researcher",
+      "cache": "cache/bbffc3868359.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "UK Government Digital and Data Profession Capability Framework",
+      "rank_basis": "Rule 2: the framework's own official site."
+    },
+    {
+      "ref": "[^occ]",
+      "url": "https://occupational-maps.skillsengland.education.gov.uk/maps/occupation/OCC0470",
+      "cache": "cache/e455ecf52a22.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Skills England occupational map entry OCC0470 and its standard",
+      "rank_basis": "Rule 2: Skills England's own occupational-map site, cited for claims about that occupation entry."
+    },
+    {
+      "ref": "[^gds-a11y]",
+      "url": "https://www.gov.uk/service-manual/helping-people-to-use-your-service/making-your-service-accessible-an-introduction",
+      "cache": "cache/f3ce05561b44.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "GOV.UK Service Manual guidance and UK government service requirements",
+      "rank_basis": "Rule 2: the official GOV.UK Service Manual, cited for its own requirements."
+    },
+    {
+      "ref": "[^sm-ut]",
+      "url": "https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing",
+      "cache": "cache/f8c2af3167d9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "GOV.UK Service Manual guidance",
+      "rank_basis": "Rule 2: the official GOV.UK Service Manual."
+    },
+    {
+      "ref": "[^sm-proto]",
+      "url": "https://www.gov.uk/service-manual/design/making-prototypes",
+      "cache": "cache/da03308c336c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "GOV.UK Service Manual guidance and the GOV.UK Prototype Kit",
+      "rank_basis": "Rule 2: the official GOV.UK Service Manual."
+    },
+    {
+      "ref": "[^heur]",
+      "url": "https://www.nngroup.com/articles/ten-usability-heuristics/",
+      "cache": "cache/e17bbd264207.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Nielsen's 10 usability heuristics",
+      "rank_basis": "Rule 1 (originator): the page, by Jakob Nielsen, says 'I originally developed the heuristics ... in collaboration with Rolf Molich in 1990'."
+    },
+    {
+      "ref": "[^five]",
+      "url": "https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/",
+      "cache": "cache/2f1cb8932c69.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the Nielsen-Landauer problem-discovery model and Nielsen's test-sample-size guidance",
+      "rank_basis": "Rule 1 (originator): the page, by Jakob Nielsen, says 'Tom Landauer and I showed' the formula and cites their INTERCHI'93 paper."
+    },
+    {
+      "ref": "[^arxiv]",
+      "url": "https://arxiv.org/html/2601.14131v1",
+      "cache": "cache/7f2edbe73dce.txt",
+      "tier": "A",
+      "rank": 2,
+      "rank_basis": "tier A: arxiv.org/"
+    },
+    {
+      "ref": "[^wai]",
+      "url": "https://www.w3.org/WAI/fundamentals/accessibility-usability-inclusion/",
+      "cache": "cache/7cea1e057cc7.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "W3C WAI's own accessibility definitions and WCAG",
+      "rank_basis": "Rule 2: W3C Web Accessibility Initiative's own page (EOWG), for claims about WAI's definitions and WCAG. For the quoted ISO 9241-11 definition (outside the scope) it is Rank 3 by class (curated reference); every use is in a role that allows Rank 3."
+    },
+    {
+      "ref": "[^triad]",
+      "url": "https://www.nngroup.com/articles/the-product-triad-designs-role/",
+      "cache": "cache/fb63992c308a.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Class: a consultancy's published article (Nielsen Norman Group); vetted practitioner literature. No originator evidence for the product triad on the page (it credits IDEO for DVF)."
+    },
+    {
+      "ref": "[^listen]",
+      "url": "https://www.nngroup.com/articles/first-rule-of-usability-dont-listen-to-users/",
+      "cache": "cache/4b7bc61aba20.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Class: Nielsen Norman Group article; used only in role 6, so a higher rank would change nothing."
+    },
+    {
+      "ref": "[^ds]",
+      "url": "https://www.nngroup.com/articles/design-systems-101/",
+      "cache": "cache/a6e5d5fbcb14.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Class: Nielsen Norman Group article (Therese Fessenden, 4 December 2026); vetted practitioner literature."
+    },
+    {
+      "ref": "[^a11y-blog]",
+      "url": "https://accessibility.blog.gov.uk/2025/02/28/unlocking-accessibility-key-misconceptions-common-issues-and-tools-used-by-accessibility-specialists/",
+      "cache": "cache/bc92e04e4f54.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Class: an official government blog with named specialists' answers; comparable to an organisation's engineering blog. No reader comments in the saved text."
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 4,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 60,
+    "checked_roles_1_5": 60,
+    "claims_role_6": 20,
+    "checked_role_6": 11,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "A product triad whose designer does not use user-centred insights to drive stakeholder alignment ends up acting on stakeholder assumptions and building the wrong thing",
+      "source": "[^triad]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Triads in which the designer does not use user-centered insights to drive stakeholder alignment end up acting based on stakeholder assumptions and building the wrong thing.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "To be desirable a product must be both usable and useful, and products that rely entirely on visual appeal rarely succeed",
+      "source": "[^triad]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To be desirable, the product must be both usable and useful ... Products that rely entirely on visual appeal to attract and retain users rarely succeed.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "ISO 9241-210:2019 gives requirements and recommendations for human-centred design principles and activities throughout the life cycle of computer-based interactive systems",
+      "source": "[^iso]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This document provides requirements and recommendations for human-centred design principles and activities throughout the life cycle of computer-based interactive systems.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The UK government framework lists graphic designer as its own role among the user-centred design roles, next to accessibility specialist, content designer, content strategist, interaction designer, service designer, technical writer and user researcher",
+      "source": "[^ddat-id]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "User-centred design roles / Accessibility specialist / Content designer / Content strategist / Graphic designer / Interaction designer / Service designer / Technical writer / User researcher",
+      "note": "Navigation list, lines 135-151."
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "ISO 9241-11, as quoted by WAI, defines usability as the extent to which a product can be used by specified users ...",
+      "source": "[^wai]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ISO 9241-11 , defines usability as: The “extent to which a product can be used by specified users to achieve specified goals effectively, efficiently and with satisfaction in a specified context of use”.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "WAI's accessibility definition; the ISO usability definition covers accessibility only when 'specified users' includes people with a range of disabilities and the context includes assistive technologies; 'usable accessibility' or accessible UX",
+      "source": "[^wai]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "This could address accessibility when: “specified users” includes people with a range of disabilities, and “specified context of use” includes accessibility considerations such as assistive technologies.",
+      "note": "The page says the definition 'could address' accessibility when these hold; the doc writes it as a definite necessary condition ('covers accessibility only when'). The WAI definition and 'usable accessibility' parts entail."
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Interaction designer: works out the best way to let users interact with services, both the overall flow and individual design elements",
+      "source": "[^ddat-id]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An interaction designer works out the best way to let users interact with services, in terms of both overall flow and at the level of individual design elements.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Service designer: designs the end-to-end journey of a service, so a user completes their goal and government delivers a policy intent, across digital and offline channels",
+      "source": "[^ddat-sd]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Service designers design the end-to-end journey of a service. ... In this role, your work may involve the creation of, or change to, transactions, products and content across both digital and offline channels",
+      "note": "The cross-channel part is hedged by 'may involve' on the page; the doc states it as a fixed part of the role."
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "User researcher: plans, designs and carries out research with users; informs policy, proposition, service, content and interaction design",
+      "source": "[^ddat-ur]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "User researchers plan, design and carry out research activities with users ... This research informs policy, proposition, service, content and interaction design",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Product designer (industry title): in a product triad, most likely a product designer with a holistic skillset spanning user research and high-fidelity UI design, who may rely on specialist researchers, content designers and design ops",
+      "source": "[^triad]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the designer in the product triad is most likely to be a product designer — bringing a holistic design skillset that encompasses both user research and high-fidelity UI design.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "England's occupational map: 'Digital user experience (UX) professional', SOC 2020 sub-group 2141/02, typical titles including experience designer, interaction designer, UI designer, user researcher and UX designer/engineer",
+      "source": "[^occ]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "SOC 2020 sub unit groups: 2141/02 UI and UX designers and researchers ... Typical job titles include: Experience designer Interaction designer Ui (user interface) designer User researcher",
+      "note": "Searched for 'product designer' across all cached pages: only the triad article has it."
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "In the product triad the designer keeps the product aligned with user needs, defines the desired experience ...; they do not build the product but work closely with every role that does; they articulate the user problem and become the authority on user needs",
+      "source": "[^triad]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "While the designer in the triad will not need to build any part of the product themselves, they do have to work closely with every role involved in doing so",
+      "note": "The page says the designer is not required to build; the doc says flatly that they do not build. The other parts entail."
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The occupational standard makes the role responsible for leading user-centred design across the full lifecycle, from research and development through continuous improvement to retirement",
+      "source": "[^occ]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "responsible for leading the application of user-centred design methodologies, tools and techniques across the full lifecycle of digital product/service design and delivery, from research and development, through continuous improvement, to product/service retirement.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The Double Diamond is a visual representation of the design and innovation process, a simple way to describe the steps in any design and innovation project, irrespective of methods and tools",
+      "source": "[^dd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Double Diamond is a visual representation of the design and innovation process. It’s a simple way to describe the steps taken in any design and innovation project, irrespective of methods and tools used.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "It sits at the heart of the Framework for Innovation, which also includes key principles, design methods and the working culture needed",
+      "source": "[^ffi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "framework for innovation also includes the key principles and design methods that designers and non-designers need to take, and the ideal working culture needed",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "WCAG gives layered guidance: principles, guidelines, testable success criteria, and sufficient and advisory techniques",
+      "source": "[^wcag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All of these layers of guidance (principles, guidelines, success criteria, and sufficient and advisory techniques) work together",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Each diamond is a stretch of exploring an issue more widely or deeply (divergent thinking) followed by focused action (convergent thinking)",
+      "source": "[^ffi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The two diamonds represent a process of exploring an issue more widely or deeply (divergent thinking) and then taking focused action (convergent thinking).",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The four phases Discover, Define, Develop, Deliver as the Design Council describes them",
+      "source": "[^dd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Delivery involves testing out different solutions at small-scale, rejecting those that will not work and improving the ones that will.",
+      "note": "All four phase descriptions match lines 145-159."
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Not a linear process: teams learn things that send them back to the beginning, making and testing early ideas can be part of discovery, no idea is ever finished",
+      "source": "[^ffi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is not a linear process as the arrows on the diagram show. ... Making and testing very early stage ideas can be part of discovery.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Its four principles: put people first; communicate visually and inclusively; collaborate and co-create; iterate, iterate, iterate",
+      "source": "[^ffi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Put people first. ... Communicate visually and inclusively. ... Collaborate and co-create. ... Iterate, iterate, iterate.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Teams must make prototypes before committing to build, can discard those that do not test well, must use prototypes in alpha; continue using them in beta and live",
+      "source": "[^sm-proto]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You must use prototypes in the alpha phase of your service to explore and test different approaches to the design of the service.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Prototype fidelity ranges from pen-and-paper sketch to fully interactive code; sketches suit basic ideas with colleagues; code prototypes are better for user research",
+      "source": "[^sm-proto]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Code prototypes are better for user research because they’re more realistic.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Moderated usability testing: watching participants try specific tasks while thinking aloud; most useful in alpha, beta and live; can be used in discovery",
+      "source": "[^sm-ut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Moderated usability testing is most useful in the alpha, beta and live phases to test prototypes or the service you’ve built.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The best results come from testing no more than 5 users and running as many small tests as you can afford",
+      "source": "[^five]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The best results come from testing no more than 5 users and running as many small tests as you can afford.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A second test shows whether the fixes worked, catches new problems, and can probe deeper issues such as information architecture and task flow",
+      "source": "[^five]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A second test will discover whether the fixes worked or whether they didn't.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Preparation steps 1-3: agree research questions; recruit actual or likely users; observers and note-taker; task qualities; discussion guide",
+      "source": "[^sm-ut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "do not give away ‘the answer’ or hint at how a participant might complete them",
+      "note": "All three steps match lines 159-207."
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Session steps 4-5 ... Interrupt only to ask about something interesting, to help a completely stuck participant, or to ask open-ended questions about their opinions",
+      "source": "[^sm-ut]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Occasionally, you may want to interrupt a participant. For example, you can:",
+      "note": "The page gives the three cases as examples of when you may interrupt; the doc turns them into a closed list ('only')."
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Own data gives more engagement and learning ...; with dummy data participants are less engaged ...; the researcher should understand screen readers or magnifiers beforehand",
+      "source": "[^sm-ut]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "They’re likely to be more engaged in the task and you’ll probably learn more ... It’s helpful to understand how assistive technologies (like screen readers or screen magnifiers) work",
+      "note": "The hedges are dropped ('likely', 'probably' become plain statements; 'less engaged' loses 'likely to be'), and 'it's helpful' becomes 'should'."
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Accessibility is not one person's responsibility: everyone on the team is responsible, including developers, content designers and interaction designers",
+      "source": "[^gds-a11y]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Accessibility is not the responsibility of one person. Everyone on your team is responsible for making your service accessible.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Heading structures, colour contrast and text alternatives can be built into designs, reducing accessibility issues at go-live",
+      "source": "[^a11y-blog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "heading structures, colour contrast and text alternatives for images can all be incorporated into the designs. This will reduce the number of accessibility issues when the website or app goes live",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Lead engineer takes part in design; designer in backend definition; design evolves with development as engineers find edge cases; only close collaboration lets the designer fix gaps in time",
+      "source": "[^triad]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Only close collaboration can ensure that the designer catches and fixes these gaps in a timely manner.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A designer can work with a developer to make tested prototype code clearer, or build prototypes with developers; prototype code need not be secure or perform well, and must not just be copied into production",
+      "source": "[^sm-proto]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it does not need to be secure or to perform well with large volumes of traffic. ... Do not just copy prototype code into production.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The model counts problems found with n users from L; L averaged 31%; at least 15 users to find all problems; spend a 15-user budget on 3 studies of 5",
+      "source": "[^five]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The typical value of L is 31%, averaged across a large number of projects we studied.",
+      "note": "15 users and 3x5 at lines 142-144."
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Round table: round 1 finds 85%; round 2 most of the remaining 15% plus whether fixes worked; round 3 the last 2%",
+      "source": "[^five]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the second study with 5 users will discover most of the remaining 15% ... (There will still be 2% of the original problems left — they will have to wait until the third study",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Sessions usually take 30-60 minutes; no more than 6 one-hour sessions a day, at least 15 minutes between plus lunch; personalise tasks (nursery example)",
+      "source": "[^sm-ut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Plan for no more than 6 one-hour sessions a day and allow at least 15 minutes between sessions, plus additional time for lunch.",
+      "note": "The derived schedule after the mark is checked separately (see violations)."
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Children and parents must both be tested; 3-4 users from each of two groups, 3 from each for three or more groups",
+      "source": "[^five]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "3–4 users from each category if testing two groups of users",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The saved version is the W3C Recommendation of 12 December 2024",
+      "source": "[^wcag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "W3C Recommendation 12 December 2024",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "WCAG is also the international standard ISO/IEC 40500",
+      "source": "[^wai]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Web Content Accessibility Guidelines (WCAG, which is the international standard ISO/IEC 40500.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The four principles table (Perceivable, Operable, Understandable, Robust)",
+      "source": "[^wcag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Content must be robust enough that it can be interpreted by a wide variety of user agents, including assistive technologies.",
+      "note": "All four rows match lines 519, 1035, 1638, 1956."
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "13 guidelines, not testable; testable success criteria; levels A, AA, AAA; level definitions incl. conforming alternate version",
+      "source": "[^wcag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The 13 guidelines provide the basic goals ... The guidelines are not testable",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Conformance is for full pages only ...; each variation a responsive page presents for different screen sizes must conform; complete processes",
+      "source": "[^wcag]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Each of these variations needs to conform (or needs to have a conforming alternate version) in order for the entire page to conform.",
+      "note": "The doc drops the 'or needs to have a conforming alternate version' path. The §4.4 example inherits the gap."
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Only accessibility-supported ways are relied upon; 1.4.2, 2.1.2, 2.3.1 and 2.2.2 apply to all content on the page",
+      "source": "[^wcag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the following success criteria apply to all content on the page, including content that is not otherwise relied upon to meet conformance",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Conformance claims are not required; a claim must include date, title/version/URI, level and page description; AAA not recommended as general site policy",
+      "source": "[^wcag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Conformance claims are not required. Authors can conform to WCAG 2.2 without making a claim.",
+      "note": "The listed components are all required, but the list leaves out one required component (see the SOFT_WARN)."
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "2.2 is backwards compatible with 2.1, adds requirements, removes 4.1.1 Parsing because AT no longer needs to parse HTML; 2.0/2.1 authors may need to test 4.1.1",
+      "source": "[^wcag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WCAG 2.2 has removed one success criterion, 4.1.1 Parsing. ... may need to continue to test and report 4.1.1.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The nine new 2.2 criteria with levels; the Working Group recommends adopting 2.2 even if obligations mention earlier versions",
+      "source": "[^wcag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Accessibility Guidelines Working Group recommends that sites adopt WCAG 2.2 as their new conformance target, even if formal obligations mention previous versions",
+      "note": "All nine criteria and levels match lines 481-498."
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A service must be accessible to everyone who needs it; you may be breaking the law otherwise",
+      "source": "[^gds-a11y]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Your service must be accessible to everyone who needs it. You may be breaking the law if you do not make your service accessible.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Digital services must meet WCAG 2.2 AA minimum, work on most commonly used AT, include disabled people in research, have an accessibility statement published at public beta; meeting these meets the 2018 regulations",
+      "source": "[^gds-a11y]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "meet level AA of the Web Content Accessibility Guidelines (WCAG) 2.2 as a minimum",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Before public beta a service must get an accessibility audit; statement contents; review at least once a year",
+      "source": "[^gds-a11y]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Before you move into public beta, you must get an accessibility audit.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Edition 2, published 2019, reviewed and confirmed in 2025, remains current; CHF 179",
+      "source": "[^iso]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This publication was last reviewed and confirmed in 2025. Therefore this version remains current.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Intended for those managing design processes; covers web sites and applications; overview not detailed methods; detailed usability and accessibility issues in other ISO 9241 parts and ISO 6385; Annex B checklist",
+      "source": "[^iso]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Annex B provides a checklist that can be used to support claims of conformance with this document.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Six interaction designer levels with most common grades; four ascending skill levels Awareness, Working, Practitioner, Expert",
+      "source": "[^ddat-id]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Practitioner is the third of four ascending skill levels",
+      "note": "The grades the table gives match the page. Its junior row says '(not read)', but the saved page lists EO and HEO (see the structure WARN)."
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The seven interaction designer skills, all shared with the content designer role",
+      "source": "[^ddat-id]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Content designer ... Design communication Designing for everyone Designing strategically Designing together Evidence-based design Iterative design Leading design",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "'Designing for everyone' rises Awareness (associate) - Working (junior) - Expert (head); at lead level 'Designing strategically' is Practitioner",
+      "source": "[^ddat-id]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ensure your design work meets appropriate standards and guidance, for example accessibility regulations, with support",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Service designer: six levels; associate AO or EO, level 3 HEO or SEO, lead G7 or G6, head G6; level-3 and lead descriptions match the interaction designer's",
+      "source": "[^ddat-sd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This role level is most often performed at the Civil Service job grade of: HEO (Higher Executive Officer) SEO (Senior Executive Officer)",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "User researcher levels: level 3 embedded, independent, HEO/SEO, Inclusive research at Working; senior SEO/G7; lead aligns across teams; head G7/G6",
+      "source": "[^ddat-ur]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A user researcher is usually embedded in a multidisciplinary team and responsible for planning and carrying out user research activities.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Article dated 24 April 1994, reviewed 30 January 2024; developed with Molich 1990, refined 1994 from factor analysis of 249 problems; 2020 update; unchanged since 1994",
+      "source": "[^heur]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the 10 heuristics themselves have remained relevant and unchanged since 1994.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The ten heuristics, broad rules of thumb, with each one's meaning (table)",
+      "source": "[^heur]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Shortcuts — hidden from novice users — may speed up the interaction for the expert user",
+      "note": "Row 7 drops the hedge: 'Shortcuts hidden from novices speed up experts'. The other nine rows match."
+    },
+    {
+      "id": "C58",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A published prototype must be password protected; the Prototype Kit must not be used to make live services",
+      "source": "[^sm-proto]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You must not use the GOV.UK Prototype Kit to make live services.",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A design system is a living collection ...; distribution channels; component library entry contents",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A design system is a living collection of assets and standards intended to manage design at scale through reusable components and patterns",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "At minimum the design-system team has an interaction designer, a visual designer and a developer ...; adoption measured as usage, adherence, trust; benefits",
+      "source": "[^ds]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "at a minimum, the team should include:",
+      "note": "A SHOULD-level recommendation is written as a plain statement of fact ('has')."
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A desirable product must be usable and useful, solving a relevant and important problem; products relying entirely on visual appeal rarely succeed",
+      "source": "[^triad]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it should allow the user to solve a relevant and important problem. Products that rely entirely on visual appeal to attract and retain users rarely succeed.",
+      "note": "Sample, item 1."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Mismatches cause unnecessary rework and delays and frequently arise when teams hand completed high-fidelity designs to engineers",
+      "source": "[^triad]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These issues frequently arise when teams practice a handoff approach, with completed high-fidelity designs being handed to engineers for implementation.",
+      "note": "Sample, item 3."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Survey of 110 developers in 43 countries: compliance testing late; accessibility debt can lead to rework, higher costs, poor UX, directly affects individuals",
+      "source": "[^arxiv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This deferred attention can lead to rework, increased costs to fix problems, and a poor user experience",
+      "note": "Sample, item 5."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In Scrum, developers should focus on accessibility from the start of the sprint rather than leave it to QA at the sprint's end",
+      "source": "[^arxiv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In agile methodologies, such as Scrum, QA activities typically occur at the end of each sprint. To better integrate accessibility, developers should focus on it from the start of the sprint",
+      "note": "Sample, item 7."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Businesses that banked on people's attitudes toward hypothetical products have failed",
+      "source": "[^listen]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The world is littered with failed businesses that banked on people's attitude toward hypothetical products and services.",
+      "note": "Sample, item 9."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The triad exists to dissolve siloed ownership; designers should embrace collaboration rather than set hard role-based boundaries",
+      "source": "[^triad]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In reality, the purpose of the product triad is to dissolve siloed ownership.",
+      "note": "Sample, item 11."
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A specialist answers that a well laid out, working site is more attractive than autoplaying videos and unreadable text",
+      "source": "[^a11y-blog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "being well laid out and working properly is more attractive than autoplaying videos and unreadable text.",
+      "note": "Sample, item 13."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "When accessibility is approached as a checklist, the human interaction aspect is often lost and accessibility is not achieved",
+      "source": "[^wai]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "As a result, the human interaction aspect is often lost, and accessibility is not achieved.",
+      "note": "Sample, item 15."
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Formula holds only for comparable users; single-user tests risk being misled; follow-up articles say quantitative studies need 20 users, card sorting 15",
+      "source": "[^five]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The formula only holds for comparable users who will be using the site in fairly similar ways.",
+      "note": "Sample, item 17. The follow-ups are listed as 'Quantitative Studies (usability metrics): Test 20 Users' and 'Card Sorting: Test 15 Users'."
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "History page: in 2003 no standard way of describing the design process; looping back etc. incorporated into an expanded Double Diamond with the Framework for Innovation",
+      "source": "[^dd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In 2003, the Design Council ... had no standard way of describing the supporting process.",
+      "note": "Records an apparent disagreement, so it is always checked."
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The framework page says the Double Diamond was launched in 2004",
+      "source": "[^ffi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Launched in 2004, the Double Diamond has become world-renowned",
+      "note": "Records an apparent disagreement, so it is always checked. The doc correctly says the two dates do not conflict."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Double Diamond dates (2003 vs 2004) and linearity",
+      "winner": "[^ffi] rank 1 and [^dd] rank 1 (same publisher; the pages are consistent)",
+      "loser": "none: no real disagreement",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.10 explains it)",
+      "ok": true
+    },
+    {
+      "topic": "Share of UK people with a disability",
+      "winner": "[^gds-a11y] rank 1: '1 in 5 people have a long-term impairment affecting their ability to do everyday activities'",
+      "loser": "[^a11y-blog] rank 4: 'nearly 1 in 4 people has a disability in the UK'",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.6)",
+      "ok": false
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 2. Concept architecture",
+      "rule": "grounding",
+      "evidence": "C6: [^wai] says the ISO definition 'could address accessibility when' the two conditions hold; the doc says it 'covers accessibility only when'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 2. Concept architecture",
+      "rule": "grounding",
+      "evidence": "C8: [^ddat-sd] hedges the cross-channel scope with 'your work may involve'; the doc states it as a fixed part of the role."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 2. Concept architecture",
+      "rule": "grounding",
+      "evidence": "C12: [^triad] says the designer 'will not need to build any part of the product'; the doc says flatly 'they do not build the product'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C27: [^sm-ut] lists the interruption cases after 'For example, you can:'; the doc says 'Interrupt only to ...'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C28: [^sm-ut] hedges with 'likely', 'probably' and 'It's helpful to understand'; the doc writes plain statements and 'should'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C41: WCAG 5.2.2 Note 3 lets each responsive variation 'conform (or ... have a conforming alternate version)'; the doc drops the alternate-version path. The §4.4 worked example inherits the gap."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C57: heuristic 7 says shortcuts 'may speed up the interaction'; the table row says they 'speed up experts'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C60: [^ds] says the team 'should include' the three roles; the doc says it 'has' them."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "structure",
+      "evidence": "§5.4 table, row 2 (Junior) gives '(not read)' for the grade, but the saved [^ddat-id] page lists 'EO (Executive Officer)' and 'HEO (Higher Executive Officer)' (lines 355-361)."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "structure",
+      "evidence": "§5.1 'Claims and policy' lists four required parts of a conformance claim. WCAG 5.3.1 also requires 'A list of the web content technologies relied upon' (lines 2110-2112). A reader who follows the list would write a claim that does not conform."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "§4.2 schedule: session 3 ends 12:30, lunch runs 12:30-13:30 and session 4 starts at 13:30. [^sm-ut] asks for 'at least 15 minutes between sessions, plus additional time for lunch', so the 15-minute gap around lunch is missing."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "KB-17",
+      "evidence": "§6.6 says 'nearly 1 in 4 people in the UK has a disability' ([^a11y-blog], rank 4). The cited [^gds-a11y] (rank 1) says 'In the UK, 1 in 5 people have a long-term impairment affecting their ability to do everyday activities'. The doc never mentions the disagreement."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 2. Concept architecture",
+      "action": "§2.1 Accessibility bullet: replace 'the ISO usability definition covers accessibility only when' with 'the ISO usability definition could address accessibility when' ([^wai]: 'This could address accessibility when')."
+    },
+    {
+      "section": "## 2. Concept architecture",
+      "action": "§2.2 Service designer row: change to 'Designs the end-to-end journey of a service, so a user completes their goal and government delivers a policy intent; the work may involve transactions, products and content across digital and offline channels' ([^ddat-sd])."
+    },
+    {
+      "section": "## 2. Concept architecture",
+      "action": "§2.3 first bullet: replace 'they do not build the product' with 'they need not build any part of the product themselves' ([^triad])."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "§3.3 step 5: replace 'Interrupt only to ask about ...' with 'Occasionally you may interrupt, for example to ask about ...' ([^sm-ut]: 'Occasionally, you may want to interrupt a participant. For example, you can:')."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "§3.3 steps 6-7: restore the hedges, writing 'participants are likely to be more engaged and you will probably learn more', 'are likely to be less engaged' and 'it helps to understand screen readers or magnifiers beforehand' ([^sm-ut])."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "§5.1 'Full pages and complete processes': write 'each variation a responsive page presents for different screen sizes must conform, or have a conforming alternate version' ([^wcag] 5.2.2 Note 3). In §4.4, add 'unless a conforming alternate version is provided' to the address-page conclusion."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "§5.5 table, row 7: change to 'Shortcuts hidden from novices may speed up experts; let users tailor frequent actions' ([^heur])."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "§5.7 second bullet: replace 'At minimum the design-system team has' with 'At minimum the design-system team should include' ([^ds])."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "§5.4 table, Junior row: replace '(not read)' with 'EO, HEO' ([^ddat-id], lines 355-361)."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "§5.1 'Claims and policy': add 'and a list of the web content technologies relied upon' to the required parts of a claim ([^wcag] 5.3.1)."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "§4.2: rework the schedule so each session, the one before and after lunch included, has at least 15 minutes between sessions as well as lunch, for example by starting session 4 at 13:45 ([^sm-ut])."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "§6.6: put the Service Manual figure next to the blog figure, for example 'nearly 1 in 4 people in the UK has a disability, per a GDS accessibility specialist ([^a11y-blog], Rank 4); the GOV.UK Service Manual gives 1 in 5 with a long-term impairment affecting everyday activities ([^gds-a11y], Rank 1)', and say why the figures differ or mark it ⚖️ open conflict."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 71,
+    "claims": 71,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}
