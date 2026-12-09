@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: software-roles/project-manager
 status: verified
-applies-to: ["PMBOK Guide Eighth Edition (November 2025), from PMI's public product page only", "Agile Practice Guide Second Edition (July 2026), from PMI's and Agile Alliance's public pages only", "PMP and CAPM certification pages as read on 2026-12-09", "PMI Code of Ethics and Professional Conduct effective 17 November 2025, from PMI's ethics guidelines page only", "Risk Management in Portfolios, Programs, and Projects: A Practice Guide (September 2024), from its product page only"]
+applies-to: ["PMBOK Guide Eighth Edition (November 2025), from PMI's public product page only", "Agile Practice Guide Second Edition (July 2026), from PMI's and Agile Alliance's public pages only", "PMP and CAPM certification pages as read on 2026-12-09, PMP exam as updated in July 2026", "PMI Code of Ethics and Professional Conduct effective 17 November 2025, from PMI's ethics guidelines page only", "Risk Management in Portfolios, Programs, and Projects: A Practice Guide (September 2024), from its product page only"]
 last-updated: 2026-12-09
 last-verified: 2026-12-09
 synthesized-into: []
@@ -14,13 +14,13 @@ ranked-sources: true
 
 ## Summary
 
-**TL;DR:** The Project Management Institute (PMI) defines project management as applying knowledge, skills, tools and techniques to project activities to meet project requirements (`## 1.`). Its PMBOK Guide (A Guide to the Project Management Body of Knowledge), Eighth Edition, published in November 2025, is built on six core principles and seven performance domains (`## 2.2`). PMI's two entry certifications show two levels: the CAPM (Certified Associate in Project Management) requires no experience. The PMP (Project Management Professional) requires 2 to 5 years of experience managing projects, depending on education (`## 5.2`, `## 5.3`).
+**TL;DR:** The Project Management Institute (PMI) defines project management as applying knowledge, skills, tools and techniques to project activities to meet project requirements (`## 1.`). Its PMBOK Guide (A Guide to the Project Management Body of Knowledge), Eighth Edition, published in November 2025, is built on six core principles and seven performance domains (`## 2.2`). PMI's two project management certifications show two levels: the CAPM (Certified Associate in Project Management) requires no experience. The PMP (Project Management Professional) requires 2 to 5 years of experience managing projects, depending on education (`## 5.2`, `## 5.3`).
 
 **Use this when:** you need PMI's own wording for project management, the project manager's duties and skills, the PMBOK Guide Eighth Edition's structure, the predictive, adaptive and hybrid approaches, the Talent Triangle, the CAPM and PMP requirements, the Agile Practice Guide Second Edition, PMI's view of risk as threat or opportunity, or the Code of Ethics' four values.
 
-**Depth:** PMI's public pages only, read on 2026-12-09: definitions, the publication family and how it fits together, how an approach is chosen and tailored, the certification path and its renewal, risk and ethics, worked eligibility checks, reference tables with each rule's modal verb, and eleven misconceptions or traps with their refutation.
+**Depth:** PMI's public pages only, read on 2026-12-09: definitions, the publication family and how it fits together, how an approach is chosen and tailored, the certification path and its renewal, risk and ethics, worked eligibility checks, reference tables with each rule's modal verb, eleven misconceptions or traps with their refutation, and a table of which PMI page to quote for which question.
 
-**Sources note (what was and was not read):** this doc rests on PMI's public web pages about its publications and certifications. Those pages were saved through a browser, because PMI's site refuses the research fetch tool. The full texts of the PMBOK Guide, the Agile Practice Guide, the risk practice guide and the PMP Exam Content Outline are members-only or separate PDFs (portable document files), and none of them was read. So this doc does not give the six principles' titled names (only the verb phrases PMI's page uses), the names or contents of the focus areas, the PMP domain weights, or PMI's own names for risk responses.
+**Sources note (what was and was not read):** this doc rests on PMI's public web pages about its publications and certifications. Those pages were saved through a browser, because PMI's site refuses the research fetch tool. The full texts of the PMBOK Guide, the Agile Practice Guide, the risk practice guide and the PMP Exam Content Outline are members-only or separate PDFs (portable document files), and none of them was read. So this doc does not give the six principles' titled names (only the verb phrases PMI's page uses), the names or contents of the focus areas, the PMP exam's tasks, or PMI's own names for risk responses. The PMP domain weights come from PMI's PMP pages, not from the Exam Content Outline itself.
 
 ## 1. Mental model
 
@@ -58,7 +58,7 @@ PMI's page lists the edition's contents as follows ✅[^pmbok].
 - seven performance domains "that represent key areas of practice";
 - expanded coverage of AI (artificial intelligence), PMOs (project management offices) and procurement, with process guidance reintroduced "in an evolved, non-prescriptive way".
 
-The page gives the principles only as verb phrases: adopt a holistic view, focus on value, embed quality, lead accountably, integrate sustainability, and build empowered teams ✅[^pmbok]. It names the domains as governance, scope, schedule, finance, stakeholders, resources, and risk ✅[^pmbok]. A third part, focus areas, is linked to the other two: the page speaks of "an evolved structure that connects principles, domains, and focus areas" ✅[^pmbok]. The page does not list the focus areas.
+The page gives the principles only as verb phrases (adopt a holistic view, focus on value, embed quality, lead accountably, integrate sustainability, and build empowered teams) and names the domains as governance, scope, schedule, finance, stakeholders, resources, and risk ✅[^pmbok]. A third part, focus areas, is linked to the other two: the page speaks of "an evolved structure that connects principles, domains, and focus areas" ✅[^pmbok]. The page does not list the focus areas.
 
 Relation to the previous edition: the Eighth Edition "retains the principles and performance domains foundation of the Seventh Edition, but simplifies and clarifies them to be more actionable" ✅[^pmbok].
 
@@ -113,7 +113,7 @@ The skills PMI lists for this work are leadership and adaptability, organization
 
 1. **Entry: CAPM.** It needs no experience. It covers ways of working that include predictive project management, agile principles and business analysis ✅[^capm].
 2. **Experienced: PMP.** Candidates check education and experience first, then training. What counts as experience: time spent managing projects in a professional setting, "taking responsibility for planning, decisions, delivery and outcomes", within the last 10 years. Time on projects that overlapped must not be counted twice, and each project is listed separately on the application ✅[^pmp].
-3. **Renewal.** A certification is renewed by earning PDUs in two ways. Education PDUs come from courses, webinars, events, reading and other learning aligned to the Talent Triangle. Giving Back to the Profession PDUs are optional and come from volunteering, mentoring, creating content or working as a Project Professional ✅[^pdu]. Education PDUs have minimum requirements across the three Talent Triangle areas ✅[^pdu].
+3. **Renewal.** A certification is renewed by earning PDUs in two ways. Education PDUs come from courses, webinars, events, reading and other learning aligned to the Talent Triangle. Giving Back to the Profession PDUs are optional and come from volunteering, mentoring, creating content or working as a Project Professional; Education PDUs have minimum requirements across the three Talent Triangle areas ✅[^pdu]. For the PMP, the amount is 60 PDUs in each three-year cycle (`## 5.2`).
 
 What each Talent Triangle area means, in PMI's words ✅[^pdu].
 - **ways of working:** mastering as many ways of working as possible, to apply the right approach at the right time;
@@ -142,10 +142,10 @@ The candidates below apply in December 2026. The rule: one education path plus t
 | Candidate | Education | Months managing projects | Path's requirement | Result |
 |---|---|---|---|---|
 | A | High school diploma | 48 | 5 years | Short by 12 months |
-| B | Bachelor's degree | 36 | 3 years | Meets the experience requirement; still needs 35 hours of training |
-| C | Bachelor's degree from a PMI Global Accreditation Center (GAC) program | 24 | 2 years | Meets the experience requirement; still needs 35 hours of training |
+| B | Bachelor's degree | 36 | 3 years | Meets the experience requirement; still needs 35 hours of training or an active CAPM |
+| C | Bachelor's degree from a PMI Global Accreditation Center (GAC) program | 24 | 2 years | Meets the experience requirement; still needs 35 hours of training or an active CAPM |
 
-The 35 hours of training apply to every path (`## 5.2`).
+The training requirement applies to every path. Live training completed on or after 1 December 2026 counts only if an ATP, a China REP or an eligible, accredited academic program delivered it; training completed before that date stays eligible under the earlier rules (`## 5.2`, Training and July 2026 update rows). So a candidate applying in December 2026 whose live class from another provider ended in October 2026 can still use it.
 
 **Overlap.** Candidate D led project X from January 2024 to December 2024 and project Y from July 2024 to June 2025. D counts 18 months of calendar time (January 2024 to June 2025), not 12 + 12 = 24, because overlapping time is not counted twice. Experience from before December 2016 is outside the 10-year window. Both follow from the rules in `## 3.3`.
 
@@ -198,10 +198,12 @@ Agile Alliance also offers the Agile Practice Guide Second Edition, but only to 
 
 | Item | Value |
 |---|---|
-| Exam | 180 questions, 240 minutes ✅[^pmp] |
-| Exam domains | people, processes, and business environment, each with the project management tasks the exam covers, as set out in the PMP Exam Content Outline (ECO) ✅[^pmp]. The domain weights are not on the page, and the ECO was not read. |
-| Training | "You will need 35 hours of Project Professional training" ✅[^pmp] |
+| Exam | 180 questions; 4 hours (240 minutes), including two 10-minute breaks; at a Pearson VUE testing center (recommended) or securely online; up to three attempts in one year ✅[^pmp] |
+| Exam domains | people, processes, and business environment, each with the project management tasks the exam covers, as set out in the PMP Exam Content Outline (ECO); weights People 33%, Process 41%, Business Environment 26% ✅[^pmp]. The ECO itself (a PDF) was not read, so the tasks are not listed here. |
+| Training | "You will need 35 hours of Project Professional training", via one of: an online, on-demand class (self-paced courses from any organization); a live, instructor-led class, which from 1 December 2026 counts only if a PMI Authorized Training Partner (ATP), a China Registered Education Provider (REP) or an eligible, accredited higher education program (including PMI GAC programs) delivers it; or an active CAPM certification ✅[^pmp] |
 | Experience window | Within the last 10 years; overlapping time counted once (`## 3.3`) |
+| Renewal | 60 PDUs in each three-year renewal cycle; each PDU is one hour spent learning, teaching others, presenting, reading, volunteering or creating content ✅[^pmp] |
+| July 2026 update | Live since 9 July 2026 for all exams scheduled on or after that date. Domain weights changed from People 42%, Process 50%, Business Environment 8% to 33%, 41% and 26%. Eligibility extended to apprenticeships and training, with a 10-year window for experience. Training completed before 1 December 2026 stays eligible under the earlier rules; PMI says the exam's core principles and approaches remain the same ✅[^pmp-new] |
 
 Education and experience: "You'll need ONE of the following" ✅[^pmp].
 
@@ -216,14 +218,13 @@ Education and experience: "You'll need ONE of the following" ✅[^pmp].
 
 | Item | Value |
 |---|---|
-| Experience | None required ✅[^capm] |
 | Exam | 150 questions, 180 minutes ✅[^capm] |
-| Eligibility | A secondary degree (a high school diploma, GED, which stands for general educational development, or a global equivalent); at least 18 years old; at least 23 hours of project management education completed before the exam ✅[^capm] |
+| Eligibility | No experience required; a secondary degree (a high school diploma, GED, which stands for general educational development, or a global equivalent); at least 18 years old; at least 23 hours of project management education completed before the exam ✅[^capm] |
 | Roles it can lead to, per PMI | Assistant Project Manager, Project Administrator, Project Analyst, Project Coordinator, Project Manager, PMI Technical Project Manager ✅[^capm] |
 
 ### 5.4 Rules, with PMI's verbs
 
-- **Code of Ethics.** The four values are honesty, responsibility, respect and fairness ✅[^ethics]. "All PMI members, volunteers, certification holders, and certification applicants must comply with the Code." The updated Code is effective from 17 November 2025 ✅[^ethics].
+- **Code of Ethics.** The four values are honesty, responsibility, respect and fairness; "All PMI members, volunteers, certification holders, and certification applicants must comply with the Code", whose updated version is effective from 17 November 2025 ✅[^ethics].
 - **Renewal.** "To renew your PMI certification you'll need to complete continuing education in all three areas of The PMI Talent Triangle®" ✅[^pdu].
 - **PMP eligibility and approach choice:** the verbs are in `## 5.2` ("You'll need ONE", "You will need 35 hours") and `## 3.1` (the choice is up to Project Managers and their teams).
 
@@ -252,7 +253,7 @@ Education and experience: "You'll need ONE of the following" ✅[^pmp].
 ### 6.4 Misconception: "the PMP is a waterfall (predictive-only) certificate"
 
 - **What holds instead:** PMI says the PMP proves "project leadership and expertise in any way of working: predictive, hybrid or agile", without being tied to any specific methodology ✅[^pmp].
-- **What sources say about the exam's mix:** neither figure below comes from PMI, and the current domain weights are not sourced here (`## 5.2`).
+- **What sources say about the exam's mix:** neither figure below comes from PMI. PMI's own weights (`## 5.2`) split the exam by People, Process and Business Environment, not by approach, so they can neither confirm nor refute these figures.
   - A University of Maryland article (Rank 4) says that around 2019, PMI revised the PMP exam to roughly half predictive questions and about a quarter agile and hybrid ✅[^umd].
   - The MPUG article (Rank 6) puts agile and hybrid at about 50% of questions, and in some cases 60 to 75% ✅[^mpug].
   - Neither page says which exam version its figure describes. The University of Maryland figure is for around 2019; the MPUG article was first published before December 2023.
@@ -285,8 +286,9 @@ Education and experience: "You'll need ONE of the following" ✅[^pmp].
 ### 6.9 Misconception: "the Talent Triangle is technical, leadership and strategic skills"
 
 - **What holds instead:** PMI's current names are ways of working, power skills and business acumen (`## 2.5`).
-- **The rename, per the PMI Germany Chapter (Rank 6):** from 1 December 2015, the Talent Triangle's three pillars were Technical Project Management, Leadership, and Strategy and Business Management. The three pillars are now Ways of Working, Power Skills and Business Acumen ✅[^pmigc].
-- **Harm:** PDUs already submitted are still recognized. Existing PDUs move to the new names: Technical Project Management to Ways of Working, Strategic and Business Management to Business Acumen, and Leadership to Power Skills ✅[^pmigc]. The cost is using names that PMI's own pages no longer show.
+- **The rename, per PMI's Talent Triangle page:** the previous version had three sides, Technical Project Management, Strategic and Business Management, and Leadership, plus an "overlay" for digital skills. Ways of Working replaces Technical Project Management, Business Acumen replaces Strategic and Business Management, and Power Skills replaces Leadership ✅[^tt]. PMI also says "power skills" were formerly known as "soft skills", a name it says discredits and undermines their importance ✅[^tt].
+- **Harm:** PMI says the change affects only the names of the categories, not the number of PDUs earned or required in each, and that PDUs can still be claimed under the former names ✅[^tt]. The cost is using names that PMI's own pages no longer show.
+- **Classifying PDUs under the current names:** PMI's steps are to take the activity's duration as the PDU total, then ask how much time covered Power Skills, how much covered Business Acumen, and then how much of the remaining time covered Ways of Working, using your best judgment ✅[^tt].
 
 ### 6.10 Misconception: "the Code of Ethics binds PMI members only"
 
@@ -299,6 +301,17 @@ Education and experience: "You'll need ONE of the following" ✅[^pmp].
 - **Adaptive versus agile.** PMI's project management page says adaptive, while the Agile Practice Guide and PMP pages say agile (`## 2.3`). Quote the term the cited page uses. The Agile Practice Guide page itself links the two: it lists "adaptive ways of working" among the PMBOK Guide Eighth Edition concepts it connects to (`## 2.1`).
 - **First versus second edition.** Agile Alliance's initiative page describes the first Agile Practice Guide. That edition was project-focused and was released at the same time as the PMBOK Guide Sixth Edition ✅[^aa-init]. The Second Edition (July 2026) reaches beyond team-level delivery, to products, portfolios and enterprise initiatives ✅[^apg]. Do not cite the initiative page for the Second Edition's content.
 
+### 6.12 Which PMI page to quote for which question
+
+| Question | Quote | Not |
+|---|---|---|
+| What is project management? | PMI's "What Is Project Management" page (`## 1.`) | A definition of "project" from secondary sources, which no saved PMI page states |
+| What does the PMBOK Guide contain now? | The Eighth Edition page (`## 2.2`) | Sixth or Seventh Edition structures (`## 6.2`, `## 6.3`) |
+| Which approach fits? | The fit conditions on the project management page (`## 3.1`) | A fixed rule: PMI leaves the choice to the project manager and team |
+| What does the PMP require? | The PMP page's requirement list and the July 2026 update page (`## 5.2`) | The "3+ years" headline alone (`## 6.5`) |
+| What are the skill areas? | The Talent Triangle page's current names (`## 2.5`, `## 6.9`) | The former names, except to map old PDUs |
+| Which risk publication is current? | The September 2024 practice guide (`## 5.1`) | The June 2019 Standard (`## 6.8`) |
+
 ## References
 
 - [PMBOK® Guide](https://www.pmi.org/standards/pmbok) — Project Management Institute, living (read 2026-12-09). Rank 1. Backs: definition of the standard, Eighth Edition parts, principles, domains, focus areas, tailoring, publication data. [^pmbok]
@@ -308,7 +321,9 @@ Education and experience: "You'll need ONE of the following" ✅[^pmp].
 - [Agile Practice Guide](https://www.pmi.org/standards/agile) — Project Management Institute, living (read 2026-12-09). Rank 1. Backs: Second Edition data, contents, life cycles, links to the PMBOK Guide. [^apg]
 - [The Standard for Risk Management in Portfolios, Programs, and Projects](https://www.pmi.org/standards/risk-management) — Project Management Institute, living (read 2026-12-09). Rank 1. Backs: positive and negative risk impacts, opportunities and threats, replacement by the 2024 practice guide. [^riskstd]
 - [Risk Management in Portfolios, Programs, and Projects: A Practice Guide](https://www.pmi.org/standards/risk-management-in-portfolios) — Project Management Institute, living (read 2026-12-09). Rank 1. Backs: practice guide data and contents, PMI-RMP link. [^riskpg]
-- [Project Management Professional (PMP)®](https://www.pmi.org/certifications/project-management-pmp) — Project Management Institute, living (read 2026-12-09). Rank 1. Backs: PMP scope, exam, domains, eligibility, experience rules, training. [^pmp]
+- [Project Management Professional (PMP)®](https://www.pmi.org/certifications/project-management-pmp) — Project Management Institute, living (read 2026-12-09). Rank 1. Backs: PMP scope, exam, domains and weights, eligibility, experience rules, training options, renewal. [^pmp]
+- [What's new in the updated PMP® exam?](https://www.pmi.org/certifications/project-management-pmp/new-exam) — Project Management Institute, living (read 2026-12-09). Rank 1. Backs: the July 2026 exam update, old and new domain weights, training timing. [^pmp-new]
+- [The PMI Talent Triangle®](https://www.pmi.org/certifications/certification-resources/maintain/talent-triangle) — Project Management Institute, living (read 2026-12-09). Rank 1. Backs: former Talent Triangle names, "power skills" versus "soft skills", PDU classification, unchanged PDU counts. [^tt]
 - [Certified Associate in Project Management (CAPM)®](https://www.pmi.org/certifications/certified-associate-capm) — Project Management Institute, living (read 2026-12-09). Rank 1. Backs: CAPM scope, exam, eligibility, roles. [^capm]
 - [Ethics Guidelines](https://www.pmi.org/about/ethics/guidelines) — Project Management Institute, living (read 2026-12-09). Rank 1. Backs: the Code's four values, effective date, who must comply, the EDMF. [^ethics]
 - [Agile Practice Guide](https://agilealliance.org/agile-practice-guide/) — Agile Alliance, living (read 2026-12-09). Rank 1. Backs: (co-creator of the guide) Second Edition access for Agile Alliance members. [^aa-apg]
@@ -319,11 +334,10 @@ Education and experience: "You'll need ONE of the following" ✅[^pmp].
 - [Preparing for the PMP Exam: The Importance of Agile and Hybrid Concepts](https://mpug.com/preparing-for-the-pmp-exam-the-importance-of-agile-and-hybrid-concepts) — MPUG, first published before December 2023, updated about January 2026 ("over 3 years ago", "Updated 11 months ago" when read). Rank 6. Backs: the waterfall and 49-process beliefs, agile and hybrid share of exam questions. [^mpug]
 - [Threats and opportunities in the risk management of projects](https://www.apm.org.uk/blog/threats-and-opportunities-in-the-risk-management-of-projects/) — Association for Project Management, 2023. Rank 6. Backs: survey on risk as negative only, unidentified opportunities. [^apm]
 - [Reader comments on "Threats and opportunities in the risk management of projects"](https://www.apm.org.uk/blog/threats-and-opportunities-in-the-risk-management-of-projects/#comments) — Association for Project Management blog readers, 2023. Rank 6. Backs: common practice versus good practice (David Hillson). [^apm-c]
-- [Change of the PMI Talent Triangle](https://pmi-gc.de/en/news-eng/703-change-of-the-pmi-talent-triangle) — PMI Germany Chapter, undated (its text implies 2022). Rank 6. Backs: former Talent Triangle names and how PDUs transfer. [^pmigc]
 
 ## Related
 
 - [Project manager deep dive](project-manager-deep-dive.md) — ISO 21502, PRINCE2 7, the UK Government delivery manager, status reporting, and the PMBOK edition history from Wikipedia.
-- [Role and accountabilities](role-and-accountabilities.md), [skills by level](skills-by-level.md), [practices and artifacts](practices-and-artifacts.md) — the project-manager docs this deep dive will add PMI rows to.
+- [Role and accountabilities](role-and-accountabilities.md), [skills by level](skills-by-level.md), [practices and artifacts](practices-and-artifacts.md) — the project-manager docs that carry this deep dive's PMI material.
 - [Project risk and baselines deep dive](project-risk-and-baselines-deep-dive.md) and [build and maintain a risk register](build-and-maintain-a-risk-register.md) — risk registers and threat and opportunity responses from UK sources.
 - [Scrum Master vs project manager](../scrum-master-vs-project-manager.md), [PO vs product manager vs project manager](../po-vs-product-manager-vs-project-manager.md), [role boundaries deep dive](../role-boundaries-deep-dive.md) — how the project manager divides decisions with other roles.

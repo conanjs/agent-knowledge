@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-214 Software roles KB: decide pmi.org rank rules and save more PMI pages
+- status: done
+- next: Proposed by run pmi-project-management-2026-12-09 (report.md): www.pmi.org /standards/, /certifications/, /about/ at Rank 1 (not /learning/library/). Pages to save through the built-in browser for a follow-up: PMP new-exam page and Exam Content Outline (domain weights), rest of the PMP page (training options), Talent Triangle update FAQs, /standards/pmbok/about, Code of Ethics PDF
+- from: 2026-12-09
+- closed: 2026-12-09
+
 ### T-212 Software roles KB: add PMI material to the project-manager docs
 - status: done
 - next: pmi.org refuses the fetch tool and web.archive.org returned HTTP 429 to every request on 2026-12-09 (research/software-roles/project-risk-and-pmi-2026-12-09/report.md). Retry at another time or network: research PMBOK principles and performance domains, Talent Triangle, Agile Practice Guide roles, PMI risk-response names; then add PMI rows to knowledge/software-roles/project-manager/role-and-accountabilities.md and practices-and-artifacts.md

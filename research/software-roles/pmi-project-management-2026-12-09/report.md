@@ -19,3 +19,22 @@ The orchestrator's step 10 report, saved by its caller (a subagent may not write
 - Verdicts: FAIL, PASS. Tokens: orchestrator's own 204,367 (as the task notice gave it); with its agents about 843k.
 - **Edits after the PASS** (judged version kept as `doc.round2-pass.md`), fixing the two warnings left: the Summary's Depth line now says "eleven misconceptions" (§6 has 11); §6.9 no longer calls the harm "small", which the PMI Germany Chapter page never says. Each makes the doc say less or count right. No judge has seen them.
 - The proposed pmi.org rules were not added; they wait for V.
+
+## Extension for T-214 (2026-12-09)
+
+V approved in chat: "I agree to add the proposed pmi.org rank rules and all the pages you found".
+
+- **Rules:** `pmi.org` `/standards/`, `/certifications/`, `/about/` at Rank 1 added to `source-ranks.json`; `/learning/library/` stays unranked. Every pmi.org page in this run is now tier A.
+- **Pages added, through the built-in browser:**
+  - the PMP page, extended from line 72 (lines 1 to 71 unchanged): training options, exam day with domain weights, renewal;
+  - `certifications/project-management-pmp/new-exam`: the July 2026 update, with its FAQ answers expanded;
+  - `certifications/certification-resources/maintain/talent-triangle`, where the update-FAQs URL redirects, with its FAQ answers expanded.
+- **Pages not saved:**
+  - `standards/pmbok/about` redirects to the PMBOK page already saved;
+  - the Exam Content Outline and the Code of Ethics are PDFs, and fetch-source v1 saves no PDFs.
+- **Judge:** the orchestrator patched the doc (`doc.round2-final.md` is the copy from before the patch). Round 3 FAILED, 4.0 (5/3/4/4): §4.1 tied the live-training rule to the application date rather than the training's completion date. Round 4 PASSED, 5.0 (5/5/5/5). Judge tokens: 150,552 and 148,342. Orchestrator's own: 243,233, as the task notice gave it.
+- **Ledgers:** only the tier, rule, rank-basis and fetched fields of the pmi.org sources were updated to match the new rules; no facts changed.
+- **Warnings left:**
+  - The new-exam FAQ says "no changes to training requirements until the end of 2026", against PMI's dated 1 December 2026 notice. The doc follows the notice.
+  - The judge rates the Sydney and APM blog pages Rank 4, where the doc labels them Rank 6. They appear only in §6.
+- **Promotion:** copied to `knowledge/` with its `synthesized-into` links kept.

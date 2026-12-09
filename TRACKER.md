@@ -27,8 +27,3 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
-
-### T-214 Software roles KB: decide pmi.org rank rules and save more PMI pages
-- status: open
-- next: Proposed by run pmi-project-management-2026-12-09 (report.md): www.pmi.org /standards/, /certifications/, /about/ at Rank 1 (not /learning/library/). Pages to save through the built-in browser for a follow-up: PMP new-exam page and Exam Content Outline (domain weights), rest of the PMP page (training options), Talent Triangle update FAQs, /standards/pmbok/about, Code of Ethics PDF
-- from: 2026-12-09
