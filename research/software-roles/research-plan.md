@@ -174,3 +174,7 @@ V asked to complete both in chat ("Complete the T-212 and T-213. Cause I can sti
 
 - **T-213:** the 7 proposed rules added to `source-ranks.json` (Orange Book and functional-standards glossary 1, GAO and NAO reports 4, DSDM framework 1, SAFe framework 1, Black Swan Farming 6). `dora.dev` and `cognitect.com/blog/` stay out, for the reasons in section 11.
 - **T-212:** pmi.org still refuses `fetch-source.mjs`, so 10 pmi.org pages were read in the desktop app's built-in browser and their text saved to the run's cache. Run `pmi-project-management-2026-12-09`: FAIL, PASS 4.5; about 843k tokens. Promoted as `project-manager/pmi-project-management-deep-dive.md` and synthesized into PMI material in `role-and-accountabilities.md`, `skills-by-level.md` and `practices-and-artifacts.md`. The full PMBOK Guide, Agile Practice Guide and risk practice guide were not read (members-only PDFs). Proposed pmi.org rank rules and further pages are tracked as a new item.
+
+## 13. Follow-up T-214 (2026-12-09)
+
+V approved the pmi.org rank rules and the extra pages in chat. The rules (`/standards/`, `/certifications/`, `/about/` at Rank 1) are added. Three more PMI pages were saved through the browser: the PMP page in full, the July 2026 new-exam page and the Talent Triangle page. The PMI deep dive was patched with them and passed judge round 4 (5.0); the project-manager typed docs now give the PMP domain weights, training options, renewal rule and the Talent Triangle's former names. The Exam Content Outline and the Code of Ethics are PDFs and stay unread.
