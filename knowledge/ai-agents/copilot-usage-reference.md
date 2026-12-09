@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: ai-agents
 status: verified
-applies-to: ["GitHub Copilot CLI 1.0.105", "Copilot agent in VS Code 1.143.0 (Copilot SDK runtime 1.0.100)", "docs read 2026-11-02", "GitHub Copilot CLI 1.0.105 (local test 2026-11-09)", "Copilot session logs of 2026-10-26 to 2026-11-09 (read 2026-11-10)", "GitHub Copilot CLI 1.0.107 help text (read 2026-11-10)", "GitHub Copilot CLI 1.0.114 and 1.0.116 (local test 2026-11-27)", "Copilot session logs of 2026-11-27 to 2026-11-30 (read 2026-12-01)", "GitHub Copilot CLI 1.0.116, 1.0.117 and 1.0.121 (local test 2026-12-06)", "@microsoft/copilot-sdk 2.0.8 (local test 2026-12-07)"]
-last-verified: 2026-12-07
-last-updated: 2026-12-07
+applies-to: ["GitHub Copilot CLI 1.0.105", "Copilot agent in VS Code 1.143.0 (Copilot SDK runtime 1.0.100)", "docs read 2026-11-02", "GitHub Copilot CLI 1.0.105 (local test 2026-11-09)", "Copilot session logs of 2026-10-26 to 2026-11-09 (read 2026-11-10)", "GitHub Copilot CLI 1.0.107 help text (read 2026-11-10)", "GitHub Copilot CLI 1.0.114 and 1.0.116 (local test 2026-11-27)", "Copilot session logs of 2026-11-27 to 2026-11-30 (read 2026-12-01)", "GitHub Copilot CLI 1.0.116, 1.0.117 and 1.0.121 (local test 2026-12-06)", "@microsoft/copilot-sdk 2.0.8 (local test 2026-12-07)", "@microsoft/copilot-sdk 2.0.8 (archkit smoke test 2026-12-09)"]
+last-verified: 2026-12-09
+last-updated: 2026-12-09
 tags: [github-copilot, copilot-cli, vscode, tokens, ai-credits, hooks, instructions, harness]
 ---
 
@@ -120,6 +120,9 @@ What a program needs to run Copilot CLI as a worker, one headless session per ta
 | Usage | `assistant.usage` per model call (live events only) with tokens and `copilotUsage.totalNanoAiu`; `session.usage_record` is the copy kept in `events.jsonl`; running totals in `session.usage_checkpoint`, final totals in `session.shutdown.accountingSnapshot`. Six calls summed to 241,817,000 nano-AIU (0.24 AI credits) | ✅[^17] |
 | Resume | A session created with a custom `sessionId`, then `client.stop()`, then `resumeSession(id, …)` from a new client answered the earlier codeword. Tools, permissions and hooks must be passed again on resume | ✅[^17] |
 | Startup | About 2.6 s before the first send; the built-in `github-mcp-server` connects on the first send (about 3.7 s), and `mcp.disabledServers: ["github-mcp-server"]` cut the first message from about 3.8 s to 2.7 s after start | ✅[^17] |
+| Token counts | `assistant.usage`'s `inputTokens` includes the cached tokens: one session summed 24,402 input tokens, of which 19,007 were `cacheReadTokens` and 5,383 `cacheWriteTokens`. Claude's `input_tokens` excludes them, so a script that adds input, cache-read and cache-write counts the cached ones twice for Copilot | ✅[^18] |
+| Missing folders | With `claude-sonnet-5.5` and only `view`, `create`, `edit`, `apply_patch` and a restricted `bash`, a worker asked to write `test/acceptance/001-US1/<file>` in a repository without that folder stopped in 4 of 4 runs, replying that `create` needs the parent folder and that `mkdir` was refused. With the folder made by the script's `onPreToolUse` before allowing the call, all 4 wrote their tests. Calling `create` on a missing folder directly was not tried | ✅[^18] |
+| Effort values | `listModels()` makes no model call and lists each model's efforts: `claude-sonnet-5.5` took `low` to `max`, `gpt-6-luna` also `none` (runtime 1.0.121, 2026-12-09) | ✅[^18] |
 
 ### User instructions in VS Code
 
@@ -150,7 +153,7 @@ What a program needs to run Copilot CLI as a worker, one headless session per ta
 - _Not cited by any rule yet._
 
 ## Verification status
-- Verified: 75 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-07
+- Verified: 78 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-09
 
 ## References
 - [GitHub Copilot hooks reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-hooks-reference) — GitHub, living. Backs: hook locations, format, `agentStop` input and output, progress lines, `preToolUse` deny, the `task` subagent tool and subagent events. [^1]
@@ -177,6 +180,8 @@ What a program needs to run Copilot CLI as a worker, one headless session per ta
 - Role-delivery and completion probe, local test, 2026-12-06: GitHub Copilot CLI 1.0.121 (`COPILOT_AUTO_UPDATE=false`, `COPILOT_HOME` set to an empty folder), `claude-haiku-5.5`, 5 billed `copilot -p --output-format json` runs: a Claude-format agent file through `--plugin-dir` and through `--add-dir`, with and without `tools: Read, Edit`; `COPILOT_CUSTOM_INSTRUCTIONS_DIRS`; a run killed with SIGTERM; plus `copilot help`, `copilot help agents`, `copilot help environment` and the [custom agents configuration reference](https://docs.github.com/en/copilot/reference/custom-agents-configuration). [^16]
 
 - Copilot SDK probe, local test, 2026-12-07: `@microsoft/copilot-sdk` 2.0.8 installed in a throwaway folder with V's approval, Node.js 24.22.1, spawned stdio runtime 1.0.121, 8 billed sessions (7 on `claude-haiku-5.5`, 1 on `gpt-6-luna`, about 1.10 AI credits): sign-in, `mode: "empty"` against `"coding-agent"` with a fake home, `agents.definitions`, `onPreToolUse` with both write-argument shapes, `permissions.onRequest`, `onAgentStop`, `sendAndWait` errors and timeout, `abort()`, usage events, `resumeSession` from a new client; `npm view` for the deprecated package. [^17]
+
+- archkit's Copilot adapter smoke test (lab notebook E51), local test, 2026-12-09: `@microsoft/copilot-sdk` 2.0.8, runtime 1.0.121, `claude-sonnet-5.5`, one guard-and-gate session and two rounds of four builds of one fixture ($0.626 in all), plus one `listModels()` call. [^18]
 
 ## Related
 - `ai-agents/agent-token-accounting.md`

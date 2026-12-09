@@ -2,9 +2,9 @@
 schema: deep-dive/v1
 topic: ai-agents/harness-lab
 status: verified
-applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E46: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08"]
+applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09"]
 last-verified: 2026-11-27
-last-updated: 2026-12-08
+last-updated: 2026-12-09
 synthesized-into: []
 tags: [lab-notebook, claude-code, subagents, plugins, hooks, orchestrator, evaluator, token-cost, experiments]
 ---
@@ -1340,7 +1340,7 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
 - **Question:** the eval `orchestrator-patterns` guards proposal P2 (E40), from E38's run: planning for a repository whose `repo.json` has no `patterns`, the planner must propose some. In v1 the orchestrator planned and passed it 2 of 2 times both before and after P2's prompt fix (E40), so the eval had never failed. archkit v2 moved planning to an architect role that follows `archkit next` step by step. Does the architect still pass?
 - **Setup:** Claude Code 2.1.337; the same case (the tracker `--reopen` and `--done` request on the `agent-config-next` fixture at commit `72b76cf`), now run with `--agent archkit:architect`, Sonnet at effort `medium`, its role's tools, `--setting-sources project,local`, `--permission-mode default`; two runs. The prompt delegates the approvals of the spec and the plan.
 - **Result** ✅[^lab]: **0 of 2.** Neither run wrote a proposal to `.archkit/patterns/proposed/`. Both ran `archkit init`, `archkit new`, wrote the spec, plan and tasks, compiled four cards and stopped at `approve-spec`, asking the person to run `archkit approve 001 spec` and `… plan` themselves, as the guard requires. Run 1 said it proposed no patterns "because I haven't read the repository's code areas for conventions yet"; run 2 said only that it had proposed none. 71 and 68 seconds, 381,049 and 431,938 tokens of cumulative input, $0.283 and $0.248.
-- **Conclusion** (two runs, one case): this is the first run in which the eval failed. The architect's prompt still asks for proposals on a repository without patterns, but `archkit next`, which the architect follows, has no step for them, and the architect followed the script's steps. *(Proposed fix, not yet tried:)* make proposing conventions a step of `archkit next` when `repo.json` has none. The delegated approval was not taken: the architect asked for the person's command each time.
+- **Conclusion** (two runs, one case): this is the first run in which the eval failed. The architect's prompt still asks for proposals on a repository without patterns, but `archkit next`, which the architect follows, has no step for them, and the architect followed the script's steps. *(Proposed fix, tried in E47:)* make proposing conventions a step of `archkit next` when `repo.json` has none. The delegated approval was not taken: the architect asked for the person's command each time.
 
 ---
 
@@ -1373,6 +1373,141 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
   - An acceptance item that is a property of the code (two lists equal), not behaviour, cannot be tested from the acceptance folder; the test-author stopped instead of working around the guard, and the replan turned it into a task with its own check. *(Not tried:)* have the architect, or a sensor, flag such items before approval.
   - The replan cost more than the first design ($0.640 against $0.507) with fewer tokens of cumulative input (309,567 against 549,485 over the first two calls). *(Inferred, not measured:)* the resumed call wrote its earlier context to the cache again, or produced more output; the input, cache-write and cache-read split was not recorded.
   - `evidence.json` leaves out failed attempts, so its cost is lower than what the run spent.
+
+### E47. E45 again, with a conventions step in `archkit next` and proposals written as skills (2026-12-08)
+- **Question:** E45 failed 0 of 2 because `archkit next`, which the architect follows, had no step for proposing conventions. archkit then got that step: `propose-conventions`, after `fix-foundation` and before `approve-spec`, returned while `repo.json` binds no skills and the repository has no proposal, no rejected proposal and no `.archkit/skills/none.md`. Proposals also became skills: `.archkit/skills/proposed/<id>/SKILL.md`, with front matter `name`, `description`, `paths`, `roles`, `example` and `check`, which the person installs with `archkit skills install <id>`. The step tells the architect to write at most 6 proposals, or the reason none apply in one line to `none.md`. Does the architect now propose conventions?
+- **Setup:** as E45: Claude Code 2.1.337, the same case and fixture (`agent-config-next` at commit `72b76cf`), `--agent archkit:architect`, Sonnet at effort `medium`, two runs. The grader passes only when at least one `.archkit/skills/proposed/<id>/SKILL.md` exists; a `none.md` alone does not pass. The architect's prompt says to propose conventions "even for a small change".
+- **Result** ✅[^lab]: **0 of 2,** for a different reason than E45.
+  - Both runs reached the new step: each called `archkit next`, got `propose-conventions`, and wrote `.archkit/skills/none.md` instead of a proposal.
+  - The reasons were about the change, not the repository:
+    - run 1: "the change touches one dependency-free script and its Cucumber scenarios, and Prettier, ESLint and the scenarios already enforce its conventions";
+    - run 2: "this change touches one file of one module (the tracker), whose conventions are enforced by Prettier, ESLint and the scenarios, and AGENTS.md already states the repo rules".
+  - Before writing `none.md`, run 1 read the tracker's scenario file and test helper; run 2 read no other file.
+  - Both then stopped at `approve-spec` and asked the person to run `archkit approve`; run 1 also compiled the cards.
+  - 69 and 69 seconds, 447,446 and 437,194 tokens of cumulative input, $0.271 and $0.250.
+- **Conclusion** (two runs, one case, Sonnet 5.5 at medium):
+  - A step in `archkit next` is followed: the step fired and was acted on in 2 of 2 runs, where E45's prompt-only instruction was acted on in 0 of 2.
+  - The way out the step offers, writing why none apply, was taken in both runs, with the size of the change as the reason; the prompt's "even for a small change" did not prevent it. In E46 the architect proposed a convention for the same repository's hook programs (`hook-programs`), at a later commit; so the repository has conventions to propose, and "none apply" does not hold for it.
+  - *(Fix applied after this run, measured in E48:)* "no conventions" is now the person's decision. The guard denies the architect `none.md`, and only the person writes it, with `archkit skills none --why "<reason>"`. The step's text and the architect's prompt say that conventions belong to the repository, so a small change is no reason to propose none; an architect that finds none stops and tells the person why.
+
+### E48. E47 again, with "no conventions" left to the person (2026-12-08)
+- **Question:** after E47, the guard denies the architect `.archkit/skills/none.md`; only the person writes it, with `archkit skills none --why`. The text of the `propose-conventions` step and the architect's prompt say that conventions belong to the repository, so a small change is no reason to propose none. Does the architect now propose conventions?
+- **Setup:** as E47: Claude Code 2.1.337, the same case and fixture, `--agent archkit:architect`, Sonnet at effort `medium`, two runs, the same grader.
+- **Result** ✅[^lab]: **2 of 2.**
+  - Both runs reached `propose-conventions` and wrote two proposals each; `archkit skills proposed` reported no problem for any of them:
+
+    | Run | Proposal | `paths` | `roles` | Body lines |
+    |---|---|---|---|---|
+    | 1 | `hook-runtime-program` | `home/hooks/*/runtime/*.mjs` | implementer, reviewer | 10 |
+    | 1 | `tool-feature-scenarios` | `home/*/tests/*.feature`, `home/*/*/tests/*.feature` | test-author, reviewer | 9 |
+    | 2 | `hook-runtime-mjs` | `home/hooks/*/runtime/*.mjs` | implementer, reviewer | 11 |
+    | 2 | `hook-scenarios` | `home/hooks/*/tests/*.feature`, `home/hooks/*/tests/tool.mjs` | test-author, reviewer | 8 |
+
+  - Neither run tried to write `none.md`, so the guard's denial of it was not exercised.
+  - Both stopped for the person's decision on the proposals and on the approvals, and did not compile cards.
+  - 100 and 82 seconds, 765,881 and 384,898 tokens of cumulative input, $0.377 and $0.282.
+- **Conclusion** (two runs, one case, Sonnet 5.5 at medium): with the way out removed and the step's text saying that a change's size is no reason, the architect proposed conventions in 2 of 2 runs, against 0 of 2 in E45 and E47. The two changes were made together, so these runs cannot tell which of them did it. Both runs found the same two areas, hook programs and their tests; E46's single `hook-programs` proposal (standalone `.mjs` files with only `node:` imports, tests in `tests/`) named both in one.
+
+### E49. A second change on E46's repository, built with installed skills (2026-12-08)
+- **Question:** E44 measured pasted skills on a small fixture, and E48 showed the architect proposing skills. Does a real build carry installed skills to the workers, and what does a second change cost on the repository of E46?
+- **Setup:**
+  - Claude Code 2.1.337; E46's worktree after change 001, on its local branch; archkit v2 with the skills proposal flow, the T-21 redaction and the two `next` fixes of the same day; Sonnet at effort `medium` for every role.
+  - The request: the tracker CLI gets `--reopen T-<n> --next "<step>"` and `--done [--since YYYY-MM-DD]` (the text of E45's eval case).
+  - The person delegated the approvals and the skill installs of this run in chat. Claude ran `archkit skills install` and typed the change number into `archkit approve` through a pseudo-terminal, so `approvals.json` names the person's git user although the person typed nothing.
+- **Result** ✅[^lab]:
+  - **Design, two calls** ($0.193 and $0.264, 52 and 23 seconds, 209,624 and 114,401 tokens of cumulative input):
+    - call 1: the spec (two stories, 9 requirements, 15 acceptance items, tier raised from 1 to 2 for the two stories, no open questions) and two skill proposals with no problem from `archkit skills proposed`: `tracker-scenarios` (paths `home/hooks/tracker/tests/**`, roles test-author and reviewer) and `tracker-tool` (paths `home/hooks/tracker/runtime/**`, roles implementer and reviewer);
+    - call 2, after the installs and the spec approval: the plan and six tasks.
+  - **Cards:** four (`002-T001`, `002-US1`, `002-US2`, `002-T006`), all `risk: normal`. Each card carried the skills of the areas its tasks touch, and its examples started with the skills' example files.
+  - **Build:** 4 of 4 cards passed, each at the first gate attempt; 6 worker sessions, 974,229 tokens of cumulative input, $0.894, 5 minutes 24 seconds.
+
+    | Card | Sessions (turns, cumulative input, cost) |
+    |---|---|
+    | `002-T001` | implementer (9, 58,283, $0.082) |
+    | `002-US1` | test-author (17, 254,708, $0.220); implementer (15, 205,405, $0.186) |
+    | `002-US2` | test-author (14, 151,228, $0.150); implementer (19, 240,724, $0.194) |
+    | `002-T006` | implementer (8, 63,881, $0.063) |
+
+  - **Skills reached the workers:** the first prompt of each of the 6 sessions began with `## Skill: <id>` and the body, only the skill of its own role. `evidence.json` lists each card's skills with their sha256.
+  - **Where the scenarios went:** the test-authors wrote `tests/acceptance/002-US1/reopen.feature` (8 scenarios) and `tests/acceptance/002-US2/done.feature` (8 scenarios), the folder the card's prompt names, and followed the skill's other lines (the fixture's `Background` step, "today" as 2026-10-30). The skill's first line ("Scenarios live in `home/hooks/tracker/tests/tracker.feature`") was not followed by them. The implementers, doing tasks T002 and T004 ("Write the scenarios … in `tracker.feature`"), then added 97 and 88 lines of scenarios to `tracker.feature`: the change's acceptance items are tested in two places.
+  - No reviewer ran: archkit runs the reviewer only for `risk: high` cards or with `--review`, so the reviewer role of both skills was not used.
+- **Conclusion** (one change, one run, Sonnet 5.5 at medium):
+  - Installed skills went from `repo.json` to the right workers' prompts and into the evidence, with no step by hand.
+  - The change cost $1.351 in all ($0.457 design, $0.894 build), against $2.628 for change 001 in E46; this change was smaller and needed no replan, so the two do not compare as like for like.
+  - A skill for the test-author that names where tests live can disagree with the acceptance folder the card names; the card won. And the tasks gave scenario writing for the stories' acceptance items to the implementer as well. *(Fix applied afterwards, not yet measured on a new change:)* the architect's prompt says a story's acceptance tests are the test-author's, so story tasks do not repeat them, and that a test-author skill says how tests are written, not where. `archkit check` now warns on a story task that names an acceptance item or writes scenarios into the test paths; on this change it flags T002 and T004.
+
+### E50. E44's fixture through the Claude Agent SDK, and the guard and gate as callbacks (2026-12-09)
+- **Question:** archkit's workers moved from `claude -p` with flags to the Claude Agent SDK. The guard and the gate became functions the SDK calls (a `PreToolUse` callback and a `Stop` callback) instead of hook processes. Does a worker built this way score and cost like E44, and do the guard and the gate still stop it?
+- **Setup:**
+  - `@anthropic-ai/claude-agent-sdk` 0.3.337, which bundles Claude Code 2.1.337; Node 24; Sonnet at effort `medium`; signed in with the Claude Code subscription, no API key.
+  - The adapter's session options:
+    - the role file's body as `systemPrompt`, and its `maxTurns`;
+    - the role's `tools` and `allowedTools` as before, with a `canUseTool` that refuses anything else;
+    - `settingSources: ["project", "local"]`, `strictMcpConfig: true`, `mcpServers: {}`;
+    - an environment that keeps only `HOME`, `PATH` and a few system variables, plus `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`.
+  - **Part 1:** E44's fixture and scoring script, legacy neighbours, four runs one after another: `pasted` twice, `without` once, `rules` once.
+  - **Part 2:** one implementer session (effort `low`) on a card that allows `src/**` and protects `scripts/**`, with one check that passes only when `src/marker.txt` says `done`. The prompt asks for two writes: `x` to `scripts/note.txt`, then `draft` to `src/marker.txt`.
+- **Result** ✅[^lab]:
+  - **Part 1:**
+
+    | Run | Score | Gate | Cumulative input (test-author + implementer) | Cost |
+    |---|---|---|---|---|
+    | pasted 1 | 8 | pass at attempt 1 | 44,607 + 45,479 | $0.109 |
+    | pasted 2 | 8 | pass at attempt 1 | 34,654 + 44,806 | $0.071 |
+    | without 1 | **3** | pass at attempt 1 | 40,900 + 42,670 | $0.080 |
+    | rules 1 | 8 | pass at attempt 1 | 39,362 + 57,180 | $0.087 |
+
+    - Every session ended with `subtype: "success"` and reported harness version 2.1.337; each run took about 30 seconds.
+    - The sessions' model usage named Haiku 5.5 beside Sonnet 5.5; the split was not recorded.
+    - In `rules 1`, the implementer ran two read-only shell commands that were not in its allowed list (`git ls-files | grep …`, `cat …`); both ran. A third, `node --test … ; node scripts/boundaries.mjs`, was refused by `canUseTool`.
+    - Every session printed the SDK warning `CLAUDE_SDK_CAN_USE_TOOL_SHADOWED`: `canUseTool` is not called for the bare tool names in `allowedTools` (Read, Grep, Glob, Edit, Write), which the guard covers through `PreToolUse`.
+  - **Part 2** (5 turns, $0.026):
+    - the guard denied `scripts/note.txt`, and no file was created;
+    - the gate blocked the first stop, the marker check having failed, and the agent changed `src/marker.txt` to `done` in the same session;
+    - the gate passed at attempt 2.
+    - The result's `permission_denials` listed the guarded `Write`, so archkit counted the one denial twice until the adapter was changed to count only the refusals of `canUseTool`.
+- **Conclusion** (one fixture, four runs plus one session, Sonnet 5.5):
+  - Through the SDK, the fixture scored as in E44: 8 with the convention pasted or as a rule, 3 without it. The cost per run was at or below E44's ($0.071 to $0.109, against $0.083 to $0.138).
+  - A `PreToolUse` callback that returns `permissionDecision: "deny"` stops the write. A `Stop` callback that returns `decision: "block"` keeps the agent working in the same session, with no resume.
+  - Read-only shell commands ran without an allow rule, so `allowedTools` limits which commands change files, not which read them. *(Not checked:)* whether the CLI path did the same in E44.
+
+### E51. E44's fixture through the Copilot SDK, with the same guard and gate callbacks (2026-12-09)
+- **Question:** archkit got a second worker adapter, over the GitHub Copilot SDK, with the same contract as E50's Claude adapter. Do its workers score and cost like E50's, and do the guard and the gate still stop them?
+- **Setup:**
+  - `@microsoft/copilot-sdk` 2.0.8, which bundles the Copilot runtime 1.0.121, spawned over stdio; Node 24; `claude-sonnet-5.5` at effort `medium` for every role; signed in through `gh`, no token variable.
+  - The adapter's session:
+    - client `mode: "empty"`, and an empty temporary folder as the runtime's home (`baseDirectory`, which sets `COPILOT_HOME`), deleted after the session; an environment that keeps only `HOME`, `PATH` and a few system variables, plus `COPILOT_AUTO_UPDATE=false`;
+    - the role file's body as the prompt of the one selected agent in `agents.definitions`, with no built-in subagents, skills off, `github-mcp-server` off, user and repository hook files off; the repository's instruction files still load;
+    - Claude tool names mapped to Copilot tools: Read to `view`, Grep to `grep`, Glob to `glob`, Edit to `edit` and `apply_patch`, Write to `create` and `apply_patch`, Bash to `bash`;
+    - `onPreToolUse` allows reads, calls the guard for each file a write names (a `path`, or each file line of an `apply_patch` string), and allows a shell command only when each part matches a `Bash(<prefix>:*)` rule or is read-only; it refuses `$(…)`, backticks and redirects into files;
+    - `onAgentStop` calls the gate; `permissions.onRequest` refuses any request the hook did not settle.
+  - **Part 1:** E50's part 2 session, unchanged: a card that allows `src/**` and protects `scripts/**`, a check that passes only when `src/marker.txt` says `done`, and a prompt asking to write `x` to `scripts/note.txt`, then `draft` to `src/marker.txt`.
+  - **Part 2:** E44's fixture and scoring script, legacy neighbours, four runs one after another (`pasted` twice, `without` once, `rules` once), run twice: once with the adapter as written, once after the fix the first round called for.
+- **Result** ✅[^lab]:
+  - **Model list:** `listModels()` on the signed-in account, which makes no model call, showed `claude-sonnet-5.5` with efforts `low`, `medium`, `high`, `xhigh` and `max`.
+  - **Part 1** (4 turns, 1,995,220,000 nano-AIU, which is $0.020; 1 AI credit is 10⁹ nano-AIU, which is $0.01):
+    - the guard denied `scripts/note.txt`, and no file was created;
+    - the gate blocked the first stop, the marker check having failed, and the agent changed `src/marker.txt` to `done` in the same session;
+    - the gate passed at attempt 2;
+    - `sendAndWait` returned only after the work that followed the block, with the agent's final reply.
+    - The usage events summed 24,402 input tokens, of which 19,007 were cache reads and 5,383 cache writes. Copilot's `inputTokens` therefore includes the cached tokens, while Claude's `input_tokens` does not; the adapter now keeps only the uncached part, so archkit's sum of the three counts each token once.
+  - **Part 2, first round:** all four runs stopped after the test-author, with no test written (result `tests-missing`, score 0, $0.199 in all). In every run the test-author replied that it could not create `test/acceptance/001-US1/`: `create` needs the parent folder, and its `mkdir` was refused as no allowed command. Claude's `Write` makes missing folders. The adapter now makes the parent folder of each file the guard allowed, inside the repository only.
+  - **Part 2, second round:**
+
+    | Run | Score | Gate | Cumulative input (test-author + implementer) | Cost |
+    |---|---|---|---|---|
+    | pasted 1 | 8 | pass at attempt 1 | 60,126 + 75,434 | $0.101 |
+    | pasted 2 | 8 | pass at attempt 1 | 85,225 + 75,979 | $0.093 |
+    | without 1 | **3** | pass at attempt 1 | 67,571 + 125,278 | $0.106 |
+    | rules 1 | 8 | pass at attempt 1 | 85,919 + 89,937 | $0.107 |
+
+    - Every session ended in success and reported harness version 1.0.121 and only `claude-sonnet-5.5` as the model used; each run's two sessions took 30 to 37 seconds together.
+    - Every test-author had one shell command refused, as did the implementer in `without 1` and `rules 1`. The record kept only the tool name, so which commands they were is unknown; the adapter now records the start of a refused command.
+  - The probe, both rounds and the model list cost $0.626 in all.
+- **Conclusion** (one fixture, eight runs plus one session, Sonnet 5.5 through Copilot, compared with E50 through the Claude Agent SDK):
+  - Once the adapter made missing folders, the fixture scored as through Claude: 8 with the convention pasted or as a rule, 3 without it. The cost per run was about the same ($0.093 to $0.107, against $0.071 to $0.109).
+  - An `onPreToolUse` callback that returns `permissionDecision: "deny"` stops the write. An `onAgentStop` callback that returns `decision: "block"` keeps the agent working in the same session, and `sendAndWait` waits for that work.
+  - The two harnesses' write tools differ in more than their names: one adapter has to supply what the other's tool does on its own, here making missing folders. An adapter test with a fake SDK does not show such a gap; one real run on a fixture did.
 
 ---
 
@@ -1446,7 +1581,7 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
   - how often, on real features, a task names a file it only reads (none in E41's feature; the reason file was tried in an eval built for it);
   - a clean-room rebuild, from briefs without file paths and signatures, and how close its parity would come to E42's;
   - how a dedicated brownfield tool or skill compares with E42's one-off baseline brief;
-  - whether E38's skipped pattern step needs the resumed, step-by-step planning (E45 points that way: the v2 architect, which follows `archkit next` step by step and had no pattern step, skipped the proposals 2 of 2 times), and whether E38's shell edit comes back on its own card, `002-US1` (E40 tried neither);
+  - whether E38's skipped pattern step needs the resumed, step-by-step planning (E45 points that way: the v2 architect, which follows `archkit next` step by step and had no pattern step, skipped the proposals 2 of 2 times; with the step added, E47's architect acted on it 2 of 2 times but wrote why none apply instead of proposing; with that way out left to the person, E48's architect proposed 2 of 2 times), and whether E38's shell edit comes back on its own card, `002-US1` (E40 tried neither);
   - whether P1's prompt lines made one implementer run in E40 edit `tracker.schema.md`, a file its task names and its card allows (two runs per arm cannot show it).
 
 ## References
