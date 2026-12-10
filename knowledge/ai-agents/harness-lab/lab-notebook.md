@@ -2,9 +2,9 @@
 schema: deep-dive/v1
 topic: ai-agents/harness-lab
 status: verified
-applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09"]
+applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10"]
 last-verified: 2026-11-27
-last-updated: 2026-12-09
+last-updated: 2026-12-10
 synthesized-into: []
 tags: [lab-notebook, claude-code, subagents, plugins, hooks, orchestrator, evaluator, token-cost, experiments]
 ---
@@ -1591,6 +1591,54 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
   - The stop works as designed: one checks run instead of three, and the reason and the retire note reach whoever reads the summary.
   - The architect tagged the item it missed in E53. One run does not show how often it would; E53 and E54 are one run each of the old and new prompt.
   - The check warning named five tests where one needed a tag; the architect sorted them correctly here.
+
+### E55. A quality target checked by a script, from spec to converge (2026-12-09)
+- **Question:** archkit's remaining T-26 fixes let a spec's quality target (SC) name how it is checked: `(check: <name>)` runs a command from `quality_checks` in `.archkit/repo.json`, which exits 0 when the target is met. A task that cites the SC puts it on its card, and that card's gate runs the command as `quality:<SC id>`. After the last card, a new step, converge, checks the whole change again (each FR's tests, each SC, each contract copy, each retired test, the full suite) and writes the result into `evidence.json`. With a model, does a speed target travel from the request to the gate and to converge?
+- **Setup:**
+  - E53's repository after change 003, in a new git worktree on a new local branch; archkit with the T-26 and T-27 fixes; Claude Code 2.1.337; Sonnet 5.5 at effort `medium`; Node 24.22.1.
+  - The request: add `--stats` to the tracker (four lines, `open <n>`, `waiting <n>`, `done <n>`, `dropped <n>`), "at most 50 ms on a TRACKER.md of 500 items and a TRACKER.done.md of 500 items, measured by a script rather than guessed".
+  - Measured before answering the architect, as medians of 20 runs: `node -e 0` 29.2 ms, the tracker's `--done` on the repository 44.3 ms. Claude answered the architect's questions in the person's place: `open` counts `open` and `doing`; the whole process is measured, as the median of 20 runs; the limit stays at 50 ms. With the person's agreement, Claude added the command the architect asked for, `quality_checks.tracker-stats-speed`. The person ran both `archkit approve` commands.
+- **Result** ✅[^lab]:
+  - **Design, 2 calls, $0.569:**
+    - call 1 ($0.204, 20 turns): the spec, with `SC-001 … (check: tracker-stats-speed)` and a request for the command. Two shell commands were refused, both chains;
+    - call 2 ($0.365, 19 turns): the answers, plan D1–D4, contract `CT1` (breaking: no) and four tasks. The speed script is task T003, citing `(FR-001, SC-001)`, in the story card. The plan's `## Rule check` already used the stricter answer form (`C-3: met, …`).
+  - **Build 1, card `004-US1`, `blocked`, $0.299:** the gate's `quality:SC-001` passed (median 35.4 ms), but 2 of 234 scenarios failed on defects in the test-author's own scenarios:
+    - AC-1.1's fixture had a `waiting` item without the `next` line the tracker requires, so the tracker refused the file;
+    - AC-1.3 ("no TRACKER.done.md") started with the step `the file "TRACKER.done.md" is removed`, which fails when the file does not exist, and the base fixture has none.
+    - The red check could not see either defect: before the code existed, all 7 new scenarios failed with "unknown option --stats". The implementer may not edit acceptance tests, so it wrote `blocked.json` and stopped.
+  - **Build 2, `replan`, $0.307:** the new test-author made the AC-1.3 mistake again; `quality:SC-001` passed at about 48 ms.
+  - **Fix:** the person approved two lines in the repository's `tracker-scenarios` skill: the base fixture holds only `TRACKER.md`, the removal step needs an existing file, and every fixture item must pass the tracker's format rules.
+  - **Build 3:** 2 of 2 cards passed ($0.240; the card's gate measured 47.4 ms), but the build ended `converge-gaps`:
+    - converge passed the four FR (each AC has a test), the contract copy and the full suite (exit 0, 8.8 s);
+    - it ran the speed script once more on the final tree: 53.2 ms, so SC-001 was a gap. `evidence.json` holds the result.
+    - Five more runs right after measured 53.4, 50.3, 51.4, 50.7 and 48.0 ms (1 of 5 under the limit), with a load average of 8.4.
+  - The change cost $1.414 in all: design $0.569, failed builds $0.605, the passing build $0.240.
+- **Conclusion** (one change, one person's answers given by Claude, Sonnet 5.5 at medium through Claude Code 2.1.337, a loaded Mac):
+  - The target reached the gate and converge as designed: the architect wrote the tag unprompted, a task wrote the measuring script, and the card's gate ran it.
+  - A target set at the edge of its noise passes or fails by chance. The card's gate passed it, and converge's second measurement on the same code failed it. The decision (a looser limit, a measure inside the process, or plan D1's lighter reader) goes back to the person.
+  - A defect in the test-author's own tests stopped two builds. Neither the red check nor the implementer could fix it, and a fresh test-author repeated it until the repository's skill said how the fixtures work. archkit has no path yet that sends such a defect back to the test-author (tracked as T-28).
+
+### E56. The speed target measured against Node's start-up, with the perf-reviewer in the build (2026-12-10)
+- **Question:** after E55, the person chose to measure SC-001 against a baseline taken in the same run. archkit then changed three things. A measuring script is now the test-author's: written before the code, committed on its own, protected from the implementer. A time, memory or rate target now makes a card performance-sensitive: the plan needs `## Workload`, and after the gate a read-only perf-reviewer checks the diff against that workload with the `perf-patterns` index (135 problem classes). A target that converge finds missed now gets one fix round. Does the relative measure hold steady, and do the new steps run on a real change?
+- **Setup:** E55's repository after its build.
+  - **SC-001 rewritten** (architect, one resumed call, $0.441): `--stats` takes at most 25 ms more than `node -e 0`, comparing the medians of 20 interleaved pairs of runs after one warm-up pair, on 500 + 500 items. New task T005 rewrites the speed script.
+  - **Second architect call** ($0.512): it added `## Workload` (n = 500 + 500 items, one call at a time, the budget above), which `archkit check` now required. It also moved T005 to Polish, because the story card was built and its acceptance tests already passed, so rebuilding it would fail its red check.
+  - **Approvals:** the person authorized Claude to type the change number at both `archkit approve` prompts. `archkit approve` refuses input that is not a terminal, so Claude ran it in a visible tab of the person's terminal through `script` (a pseudo-terminal). The first try lost the input, which arrived before the prompt was open; the second, with a one-second delay, recorded both approvals.
+- **Result** ✅[^lab]: card `004-T005` passed at the first gate attempt; $0.255, 61 seconds.
+
+  | Session | Turns | Cost | What it did |
+  |---|---|---|---|
+  | test-author | 5 | $0.070 | rewrote the script, in its own commit |
+  | implementer | 4 | $0.035 | changed nothing ("the script already does what T005 asks") |
+  | perf-reviewer | 8 | $0.150 | read the diff and the `--stats` path in `tracker.mjs`; verdict `clean`, no finding |
+
+  - The gate's `quality:SC-001` printed `node -e 0 median 25.1 ms, --stats median 47.6 ms, difference 22.5 ms (limit 25 ms …)`. Converge passed all six items (four FR, SC-001, the contract copy) and the full suite.
+  - **Spread:** five more runs right after measured differences of 22.1, 22.0, 22.7, 22.6 and 21.9 ms, all under the limit, at a load average of 3.5. In E55 the absolute measure spread from 48.0 to 53.4 ms, at a load average of 8.4.
+  - The test-author and the implementer each had one shell command refused; the record keeps only the tool name.
+  - Not exercised in this run: the path that sends a test defect back to the test-author, the perf-reviewer's fix round, and the fix round after converge. Unit tests with a stand-in model cover them (archkit, 235 tests).
+- **Conclusion** (one change, one run each; Sonnet 5.5 at medium through Claude Code 2.1.337):
+  - Measured against a baseline from the same run, the target was steady across six runs (spread 0.8 ms) where the absolute one was not (spread 5.4 ms). The two series ran at different loads, so this is no controlled comparison.
+  - The margin is still small: 22–23 ms against 25. The perf-reviewer found no growth problem, since one pass over 1,000 items is linear; the remaining 22 ms is therefore probably fixed start-up cost of the module rather than an algorithm (inferred, not profiled).
 
 ---
 
