@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: subtopic
 topic: software-design/design-principles
-last-updated: 2026-11-14
+last-updated: 2026-12-10
 ---
 
 # Design principles
@@ -24,6 +24,7 @@ SOLID is a set of five class/module design principles named by Robert C. Martin:
 | [separation-of-concerns.md](separation-of-concerns.md) | concept | Separating domain, I/O, presentation, and orchestration concerns by change reason | draft |
 | [least-astonishment.md](least-astonishment.md) | concept | Predictable names, signatures, side effects, flags, and visible failure modes | verified |
 | [cohesion-and-coupling.md](cohesion-and-coupling.md) | concept | Cohesion, coupling, and connascence vocabulary used by SRP, ISP, and SoC | draft |
+| [source-of-truth-placement.md](source-of-truth-placement.md) | concept | A fact lives where the change that makes it true happens; an unreachable source gets one standard copy with provenance in a knowledge base. | verified |
 
 ## References
 - [SOLID Relevance](https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html) — Robert C. Martin, 2020. Backs: SOLID scope.
