@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: ai-agents/harness-lab
 status: verified
-applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E58: Claude Code 2.1.337, archkit v2 with contracts across repositories, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E59: Claude Code 2.1.340, archkit v2 with the company workspace (T-30), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10"]
+applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E58: Claude Code 2.1.337, archkit v2 with contracts across repositories, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E59: Claude Code 2.1.340, archkit v2 with the company workspace (T-30), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E60: Claude Code 2.1.340, archkit v2 company workspace with YAML config (yaml 2.9.1), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10"]
 last-verified: 2026-11-27
 last-updated: 2026-12-10
 synthesized-into: []
@@ -1760,6 +1760,68 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
   - the skills that derive the C file and partner contracts (`contract-from-code`, `contract-from-document`).
 
   For D without a copy, converge does not check after the build; only `archkit check` does, before the build.
+
+### E60. The rest of expand-contract across repositories, and the two contract skills (2026-12-10)
+- **Question:** E59 tested only the first step of a rename across repositories: add the new field and keep the old one marked deprecated. This entry covers four questions.
+  - A: run again, does the architect choose that path a second time?
+  - B: when an out-of-scope consumer moves to the new field and its change request reaches `done`, what does converge report?
+  - C: when a later change removes the deprecated field, what do the architect and `archkit check` do with each consumer?
+  - D: do archkit's two skills that write contracts (`contract-from-code` for a repository without archkit, `contract-from-document` for a partner's PDF or Excel) stay with what the source says?
+- **Setup:**
+  - The same four repositories as E59, cloned fresh by `archkit workspace init`.
+  - The company brain's config is YAML now (`company.yaml`, `catalog.yaml`), read with the npm package `yaml` 2.9.1.
+  - Tools and versions: Sonnet 5.5 at effort `medium` through Claude Code 2.1.340, oasdiff 1.42.0, Node 24.22.1.
+  - I typed V's approvals, which V allowed for this run.
+  - I answered three questions as declared lab setup:
+    - billing's 404 behaviour stays as it is;
+    - partner-x confirmed it reads only `full_name`;
+    - V rewrites the consumers' X002 changes as refactors.
+- **Result** ✅[^lab] ($1.71 in all):
+  - **A, the same request again** ($0.52):
+    - The architect chose expand-contract again and wrote two change requests, so 2 of 2 runs chose it.
+    - Unlike run 1, it did not read `company-kb/derived/legacy-report/` and wrote that legacy-report "reads `name`". legacy-report reads only `id`, so the request sent to team reports asked for a change they do not need.
+    - It also left an empty folder at the workspace root.
+    - The build and converge matched E59.
+  - **B, billing moves** ($0.27):
+    - Team billing's own change (no `parent:`, because billing was out of X001's scope) passed 3 cards. It read `full_name` and updated its copy of the contract.
+    - svc-users' converge then reported billing `ok` both before and after its request was set to `done`. A copy equal to the published contract is `ok` whatever the request says.
+    - legacy-report stayed `waiting`, because its request was still open.
+  - **C, removing `name`** ($0.75):
+    - **Design:**
+      - The architect brought billing into X002's scope for a copy update only.
+      - It left legacy-report out, citing the derived file.
+      - It wrote an `[ASK]` on its own: has partner-x stopped reading `name`?
+      - It marked the contract change breaking, with version 2.0.0 and an ADR (Architecture Decision Record).
+    - **The check did not stop anything.** oasdiff 1.42.0 classes the removal of a required property already marked `deprecated` as `info` (`response-required-property-removed-with-deprecation`), not as an error.
+      - I tested it with no model: I put billing back out of scope, made its code read `name` again and reopened its request. `archkit check` still reported no error for billing or for partner-x.
+      - With `x-sunset: "2027-06-01"` on the deprecated property, the same removal is an error (`response-required-property-removed-before-sunset`).
+
+      So once a field is deprecated, the breaking-change tool no longer protects the consumers that archkit cannot change.
+    - **Build, first try:** svc-users' 3 cards passed. svc-greet's story stopped with `red-check-failed`, because its acceptance tests passed before any code (the story only updates a copy; the architect had warned of this). The stop message tells V to "drop the story's card", but archkit has no command for that.
+    - **Build, after the fix:** I rewrote both consumers' changes as `kind: refactor`, with `## Unchanged` items and no stories ($0.11). On the next build:
+      - svc-users and svc-billing converged;
+      - svc-greet reported two gaps ("no test pins it"), because its task card had passed in the first build and was not run again after its task changed.
+
+      Run together, the services answered `{"id":"1","full_name":"Ada Lovelace"}`, "Hello, Ada Lovelace!" and "Bill to: Ada Lovelace".
+  - **D, the two skills** ($0.17):
+    - **`contract-from-code` on legacy-report** ($0.06, 25 seconds):
+      - It wrote the same subset I had written by hand for E59, with `id` only. The only differences were the title, the version and an `operationId`.
+      - Each item cites a line of `src/report.js`. The three lines checked are right (3, 4, 6).
+      - `provenance.json` has the right commit.
+      - It wrote four `[ASK]` lines for team reports.
+    - **`contract-from-document` on a mock partner PDF and Excel file** ($0.10, 35 seconds). I made the documents with three planted gaps: which fields are required, the format of `delivery_date`, and the meaning of error `422 E-17`.
+      - All three became `[ASK]` lines, out of 11 in all.
+      - The contract marks no field required and gives no format. The one enum (`standard`, `express`) is stated in the PDF.
+      - The architect's shell rules refused `shasum` and a Python reader for the Excel file. So it wrote no `provenance.json` and asked V for the hashes and the Excel text.
+      - `archkit company-kb check` did not flag the missing `provenance.json`.
+- **Conclusion** (one run per part; a mock partner document far simpler than a real one):
+  - The design side held: expand-contract in 2 of 2 runs, an `[ASK]` for the external consumer before the removal, and skills that wrote no invented constraint.
+  - The checks have gaps:
+    - a deprecated field can be removed with no error for consumers archkit cannot change;
+    - a change that only updates a copy has no story-free path by default;
+    - a card that passed is not run again after its task changes;
+    - a partner contract can stand without `provenance.json`.
+  - The fixes are archkit's to decide; this entry records only what the run showed.
 
 ---
 
