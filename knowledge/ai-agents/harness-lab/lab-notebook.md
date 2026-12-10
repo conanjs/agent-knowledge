@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: ai-agents/harness-lab
 status: verified
-applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10"]
+applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10"]
 last-verified: 2026-11-27
 last-updated: 2026-12-10
 synthesized-into: []
@@ -1638,7 +1638,46 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
   - Not exercised in this run: the path that sends a test defect back to the test-author, the perf-reviewer's fix round, and the fix round after converge. Unit tests with a stand-in model cover them (archkit, 235 tests).
 - **Conclusion** (one change, one run each; Sonnet 5.5 at medium through Claude Code 2.1.337):
   - Measured against a baseline from the same run, the target was steady across six runs (spread 0.8 ms) where the absolute one was not (spread 5.4 ms). The two series ran at different loads, so this is no controlled comparison.
-  - The margin is still small: 22–23 ms against 25. The perf-reviewer found no growth problem, since one pass over 1,000 items is linear; the remaining 22 ms is therefore probably fixed start-up cost of the module rather than an algorithm (inferred, not profiled).
+  - The margin is still small: 22–23 ms against 25. The perf-reviewer found no growth problem, since one pass over 1,000 items is linear; the remaining 22 ms is therefore probably fixed start-up cost of the module rather than an algorithm (inferred, not profiled). E57 narrows this: about half of it was the one `git` process that `locate` starts, and removing it brought the difference to 11 ms.
+
+### E57. The three repair paths of E56's design, run with a model by injecting faults (2026-12-10)
+- **Question:** E56 ran the normal path of archkit's quality and performance steps. Three repair paths had run only with a stand-in model:
+  - **Quality fix after converge:** a quality target converge finds missed gets one round on the card that carries it.
+  - **Test defect (T-28):** the implementer reports a defect in the card's own tests; the test-author fixes it once, a reviewer is forced, and the implementer continues. A second report stops the card as `tests-defect`.
+  - **Perf fix round:** a major, high-confidence finding of the perf-reviewer gets one implementer round, then a second review.
+
+  Do they work with a model?
+- **Setup:** E56's repository, on a new local branch. Sonnet 5.5 at effort `medium` through the Claude Agent SDK adapter (Claude Code 2.1.337), Node 24.22.1. The person's answers to the architect came from Claude, as the person had authorized, and so did the change numbers typed at `archkit approve`. Where a path did not occur by itself, a fault was injected on purpose, and the entry says so.
+- **Quality fix after converge** ✅[^lab]: a lab commit added `git` processes to `--stats` (four per call). The speed target of change 004 (at most 25 ms over `node -e 0`) then measured 47–51 ms over. `archkit build 004` had no card left to build, so converge reran the target and found it missed. It took four builds:
+
+  | Build | Result | What it showed | Fix in archkit |
+  |---|---|---|---|
+  | 1 | `no-card` ($0) | the build kept card summaries without their quality targets, so no card seemed to carry SC-001 | read the targets from the written card files |
+  | 2 | `failed` ($0.58) | 004-US1 fixed the code (48.1 → 9.2 ms over), then 004-T005, which may only touch tests, stopped as `replan`; the combined result was `failed`, so converge did not run again. The perf-reviewer saw an empty diff, and no reviewer checked the fix | one card at a time, the first pass ends the round; the perf-reviewer gets the changes since the card last passed; a fix gets one reviewer |
+  | 3 | `review-unreadable` ($0.51) | the reviewer used its 12 turns and replied nothing, so the fix was rolled back | a reviewer that runs out of turns gets one resumed turn for its verdict; the quality-fix review is told what to check |
+  | 4 | pass ($0.28) | perf-reviewer named the four `git` calls (major, high confidence); the implementer removed them; the gate and a reviewer passed; converge reran and passed | none |
+
+  - After build 4, the measure gave 11.1 ms over `node -e 0`, under E56's 22.5 ms. The implementer also replaced the `git` call in `locate`, shared by every mode, with a walk up to a `.git` entry. The perf-reviewer had advised keeping that call. The reviewer passed it with a minor note: it finds the same folder in a normal repository, a worktree and a folder outside git.
+- **Without injected faults, neither of the other two paths occurred** (change 005, `--waiting`):
+  - The repository's test-writing skill no longer had the two lines that fixed E55's fixture defect. Even so, the test-author wrote valid fixtures, and all 10 scenarios failed for the right reason.
+  - The plan's Workload (20,000 items) was in the card. The implementer wrote one linear pass, and the perf-reviewer returned `clean`. Measured: 87.1 ms over `node -e 0` against a budget of 100 ms.
+  - Cost: $0.76 for the architect's two calls, $0.65 for the build.
+- **Test defect and perf fix round, with injected faults** ✅[^lab] (change 006, `--linked T-<n>`):
+  - **Faults:** a lab commit made `parse`'s duplicate-id check quadratic (`findIndex` inside the loop over items), so `--waiting` took 1.1–1.2 s at 20,000 items. A lab adapter wrapped the real one and, after the test-author's first session of each card, deleted one `- from:` line from its fixture. That breaks rule TR-3, the same kind of defect as in E55.
+  - **The architect found the quadratic `parse` while designing** and added a task to fix it. Claude, answering as the person, removed that task, so that the build's perf step had something to find.
+
+  | Card | What happened | Cost |
+  |---|---|---|
+  | 006-US1 | The implementer reported `tests: …: fixture item T-1 … has no from field, so TR-3 … makes parse fail`. The test-author added back exactly that line, committed as "fix tests (the implementer's report)". The implementer finished, and the gate passed. The perf-reviewer then flagged the `findIndex` loop as major; the implementer replaced it with a `Map`; the second review returned `clean`, and the reviewer passed the card. `--linked` went from 1.1 s to 0.10–0.13 s at 20,000 items | $0.75 |
+  | 006-US2 | The first report (the injected line) was fixed. The implementer then reported a second defect, a real one the test-author had written: a step that trims its argument cannot pass `T-1` with a trailing space, which AC-2.2 needs. A second report ends the card as `tests-defect` for the person | $0.30 |
+
+  - The `tests-defect` incident had no detail; archkit now copies the card's reason into it.
+- **Refused commands** ✅[^lab]: archkit now records the text of each refused shell command, not only "Bash". The two refusals in E56 had both been `node …/stats-speed.mjs; echo exit $?`: the appended `; echo exit $?` makes it a command the rule for the script alone does not cover. In E57 the record showed, for example, the implementer trying to write `blocked.json` with `mkdir … && echo … >`, which was refused; it then used its write tool.
+- **Cost:** $4.79 in all: $1.72 for four architect calls, $3.07 for six builds.
+- **Conclusion** (one repository, one run per case; Sonnet 5.5 at medium; three of the five cases needed injected faults):
+  - All three repair paths work with a model, after the fixes in the tables above. The quality-fix path had passed its unit tests with a stand-in model, yet needed three rounds of fixes before it worked with a real one: a unit test called one script directly, where the real build passes cards through another.
+  - Without injected faults, the defects these paths exist for did not occur. The Workload in the plan and the card led the architect and the implementer to linear code, and the architect found an injected quadratic before any code. In this run the repair paths acted as a safety net, not the main defence.
+  - One fix round per card can stop a card that has two separate test defects. That is the designed outcome: the person then decides AC-2.2 (reword it, or add a step that keeps spaces).
 
 ---
 
