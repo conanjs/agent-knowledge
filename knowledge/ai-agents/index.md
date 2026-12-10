@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: ai-agents
-last-updated: 2026-11-25
+last-updated: 2026-12-08
 ---
 
 # Ai Agents
@@ -40,6 +40,9 @@ Agent and workflow coordination: prompt, context and harness engineering, feedba
 | [GitHub Copilot usage, AI credits and hooks](copilot-usage-reference.md) | reference | Session logs with per-call tokens and exact AI-credit cost, the monthly allowance, the shared CLI/VS Code hooks (`agentStop`, progress lines), and VS Code's stale instruction copy | verified |
 | [LangGraph.js: graph runtime facts](langgraph-js-reference.md) | reference | Nodes as functions, conditional edges, `Send` fan-out, reducers and joins, SQLite checkpoints, `interrupt()` gates resumed from another process (tested) | verified |
 | [Tools and techniques that cut agent tokens](token-saving-tools.md) | reference | Third-party tools (ccusage, RTK, Serena, code-review-graph, Context7, Repomix, TOON, claude-mem, routers) and vendor techniques, with activity and evidence | draft |
+| [Agent autonomy levels: in, on and out of the loop](agent-autonomy-levels.md) | concept | Levels of automation (2000) and the in/on/out-of-the-loop trio (2012); how Claude Code, Codex and Copilot approvals, rules, hooks and sandboxes set the level and escalate; vibe coding versus reviewed AI-assisted programming | verified |
+| [Evals and LLM-as-a-judge](evals-and-llm-as-a-judge.md) | concept | Tasks, trials, graders, transcripts and outcomes; model judges' position, verbosity and self-preference biases with Zheng et al.'s figures and mitigations; pass@k versus pass^k; who defined eval-driven development; self-healing tests and false heals | verified |
+| [How coding agents find and change code](code-retrieval-for-agents.md) | concept | Embedding indexes (RAG) versus agentic search: what Claude Code, Codex, Copilot and Cursor document and measured; localisation research; AST codemods and LSP rename against text replace, with a lab; `.cursorrules` now legacy | verified |
 | [Loop Engineering](loop-engineering.md) | legacy | Existing explanation of agent feedback loops | — |
 | [Loop Engineering playbook](loop-engineering-playbook.md) | legacy | Existing implementation-oriented playbook | — |
 
