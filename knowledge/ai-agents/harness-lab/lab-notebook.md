@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: ai-agents/harness-lab
 status: verified
-applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10"]
+applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E58: Claude Code 2.1.337, archkit v2 with contracts across repositories, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10"]
 last-verified: 2026-11-27
 last-updated: 2026-12-10
 synthesized-into: []
@@ -1678,6 +1678,34 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
   - All three repair paths work with a model, after the fixes in the tables above. The quality-fix path had passed its unit tests with a stand-in model, yet needed three rounds of fixes before it worked with a real one: a unit test called one script directly, where the real build passes cards through another.
   - Without injected faults, the defects these paths exist for did not occur. The Workload in the plan and the card led the architect and the implementer to linear code, and the architect found an injected quadratic before any code. In this run the repair paths acted as a safety net, not the main defence.
   - One fix round per card can stop a card that has two separate test defects. That is the designed outcome: the person then decides AC-2.2 (reword it, or add a step that keeps spaces).
+
+### E58. A breaking contract change across two repositories (2026-12-10)
+- **Question:** archkit now checks contracts across repositories (tier 3).
+  - **Declaration:** a `system.json` lists, for each consumer service, the other services' contracts it keeps a copy of (`uses`).
+  - **Design check:** `archkit check` reports a provider change that breaks a copy the consumer does not update in the same change.
+  - **After the build:** converge compares each copy with the published contract.
+
+  Does an architect follow this on a real change, and does the check catch the case it exists for?
+- **Setup:** two small Node services written for this run, each in its own git repository, plus a system folder.
+  - `svc-users` serves `GET /users/{id}` as `{id, name}`, described in `api/users.openapi.yaml`.
+  - `svc-greet` calls it and keeps a copy of that contract at `clients/svc-users.openapi.yaml`.
+  - Breaking changes are checked with oasdiff 1.42.0 (`oasdiff breaking --fail-on ERR`).
+  - Runs used Sonnet 5.5 at effort `medium` through Claude Code 2.1.337, and Node 24.22.1.
+- **Request to the architect**, run from the system folder: svc-users renames `name` to `full_name`, and svc-greet keeps greeting by the full name. The request did not mention the copy.
+- **Result** ✅[^lab]:
+  - **Design** ($0.33, 53 turns): the architect wrote both repositories' documents.
+    - The provider's contract line says `(breaking: yes → ADR 0001)`.
+    - The consumer has its own contract line for the copy, with a file identical to the provider's new contract, and a task that writes the copy after `svc-users:T001`.
+    - Both repositories' `archkit check` reported no errors.
+  - **The check, by removing the consumer's copy line ($0):** `archkit check` in svc-users then reported an error. The message quoted oasdiff ("removed the required property `name`") and named the line to add. With the line restored, the error was gone.
+  - **Build** ($0.19, 63 seconds): four cards in order, the provider's first: contract, then code; then the copy, then code.
+    - Each story card's acceptance tests failed before the code.
+    - Converge passed in both repositories, with the item `USES svc-greet->svc-users:api/users.openapi.yaml ok`.
+    - Run together, the two services answered "Hello, Ada Lovelace!".
+  - **Two gaps, fixed in archkit after the run:**
+    - Each repository computed tier 2, because tier 3 was detected only from a `system.json` in the repository itself. It is now tier 3 when another service of the system has a change with the same number.
+    - The architect also wrote a parent `tasks.md` in the system folder, which the build never runs, and the cards sensor there asked for a test command. A system folder now skips that sensor and warns about a parent `tasks.md`.
+- **Conclusion** (one change, one run, two small repositories, $0.52 in all): the architect followed the copy design from its role text alone, and the check caught the omission it targets with the real breaking-change tool. The run does not show how this scales to many consumers or to formats without a breaking-change tool; those only get a warning.
 
 ---
 
