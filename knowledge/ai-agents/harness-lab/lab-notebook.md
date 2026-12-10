@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: ai-agents/harness-lab
 status: verified
-applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E58: Claude Code 2.1.337, archkit v2 with contracts across repositories, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10"]
+applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E58: Claude Code 2.1.337, archkit v2 with contracts across repositories, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E59: Claude Code 2.1.340, archkit v2 with the company workspace (T-30), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10"]
 last-verified: 2026-11-27
 last-updated: 2026-12-10
 synthesized-into: []
@@ -1706,6 +1706,60 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
     - Each repository computed tier 2, because tier 3 was detected only from a `system.json` in the repository itself. It is now tier 3 when another service of the system has a change with the same number.
     - The architect also wrote a parent `tasks.md` in the system folder, which the build never runs, and the cards sensor there asked for a test command. A system folder now skips that sensor and warns about a parent `tasks.md`.
 - **Conclusion** (one change, one run, two small repositories, $0.52 in all): the architect followed the copy design from its role text alone, and the check caught the omission it targets with the real breaking-change tool. The run does not show how this scales to many consumers or to formats without a breaking-change tool; those only get a warning.
+
+### E59. A company workspace: four kinds of consumer of one contract (2026-12-10)
+- **Question:** after E58, archkit was reorganised around a company workspace:
+  - **Layout:** `~/workspace/<company>/` holds a `company-kb/` repository (the company's own knowledge base, with `company.json` and a service catalog) next to every code repository.
+  - **Change across repositories:** a parent change in `company-kb/changes/X<NNN>-<name>/` declares a `## Scope`. Each repository's own change names it with `parent: X<NNN>` and keeps its own number.
+  - **Consumers of a changed contract** are four cases:
+    - A: in scope, so it updates its copy in its own change;
+    - B: a workspace repository out of scope;
+    - C: a company repository that does not use archkit, checked through a file in `company-kb/derived/` that lists what its code reads;
+    - D: an external system.
+
+    For B, C and D, `archkit check` rejects a breaking change.
+
+  Does an architect choose a compatible change unprompted when B, C and D exist, and does the check stop the one-step version?
+- **Setup:** company `acme-lab` with four repositories cloned by `archkit workspace init` from local git remotes.
+  - `svc-users` serves `GET /users/{id}` as `{id, name}`.
+  - `svc-greet` (A) keeps a copy of the contract.
+  - `svc-billing` (B) keeps a copy and prints `user.name` on invoices.
+  - `legacy-report` (C, no archkit) reads only `id`. Its derived file was written by hand for the run.
+  - `ext:partner-x` (D) calls the endpoint and keeps no copy.
+
+  Tools and versions: oasdiff 1.42.0 (`oasdiff breaking --fail-on ERR`), Sonnet 5.5 at effort `medium` through Claude Code 2.1.340, Node 24.22.1.
+- **Request to the architect:** svc-users renames `name` to `full_name`, and svc-greet greets by it. It also said that "svc-billing belongs to team billing and legacy-report to team reports: neither is ours to change". It did not mention expand-contract (mở rộng rồi thu hẹp: add the new form and keep the old one until every consumer moves) or change requests.
+- **Result** ✅[^lab]:
+  - **Design** ($0.41, 52 turns, 88 seconds):
+    - The parent's scope is `in: svc-users, svc-greet` and `out: svc-billing, legacy-report`.
+    - Each repository's change is numbered `001` and names `parent: X001`.
+    - The architect chose expand-contract on its own: the contract answers both `full_name` and `name`, with `name` marked `deprecated: true`. It gave the reason that billing reads `name` and partner-x is external, and planned removing `name` as a later change.
+    - It wrote two change requests (`status: requested`) for V to send. The one to reports only asks for confirmation, because legacy-report reads `id` alone.
+    - `archkit check` reported no errors in either repository.
+  - **The check on the one-step rename** ($0): I replaced the provider's new contract with one that drops `name`. `archkit check` in svc-users then reported:
+    - its own breaking-change error;
+    - "breaks api/users.openapi.yaml for svc-billing (case B: out of scope)";
+    - the same for ext:partner-x (case D: external).
+
+    It reported nothing for legacy-report, whose derived file lists only `id`. With the architect's contract restored, it reported no errors.
+  - **Build** ($0.23, 97 seconds): `archkit build X001` from the workspace ran six cards, svc-users' three first, and both repositories' converge passed. Converge's `USES` items:
+
+    | Consumer | Case | Result |
+    |---|---|---|
+    | svc-greet | A | `ok` |
+    | svc-billing | B | `waiting` (its copy differs compatibly, and a request is open) |
+    | legacy-report | C | `waiting` (same reason) |
+    | ext:partner-x | D | `ok`, with the note "not checked" (no copy) |
+
+    Run together, the three services answered `{"id":"1","name":"Ada Lovelace","full_name":"Ada Lovelace"}`, "Hello, Ada Lovelace!" and "Bill to: Ada Lovelace". `archkit company-kb check` and `archkit workspace check` reported no problems.
+- **Conclusion** (one change, one run, $0.64 in all): from its role text, the architect separated the consumers it may change from those it may not, and chose the compatible path with requests. The check rejected the one-step rename for exactly the consumers that read the removed field.
+
+  This run did not test:
+  - the later step that removes `name`;
+  - a change request reaching `done`;
+  - the skills that derive the C file and partner contracts (`contract-from-code`, `contract-from-document`).
+
+  For D without a copy, converge does not check after the build; only `archkit check` does, before the build.
 
 ---
 
