@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: ai-agents/harness-lab
 status: verified
-applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E58: Claude Code 2.1.337, archkit v2 with contracts across repositories, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E59: Claude Code 2.1.340, archkit v2 with the company workspace (T-30), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E60: Claude Code 2.1.340, archkit v2 company workspace with YAML config (yaml 2.9.1), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10"]
+applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E58: Claude Code 2.1.337, archkit v2 with contracts across repositories, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E59: Claude Code 2.1.340, archkit v2 with the company workspace (T-30), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E60: Claude Code 2.1.340, archkit v2 company workspace with YAML config (yaml 2.9.1), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E61: Claude Code 2.1.340, archkit v2 after the E60 fixes, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-11"]
 last-verified: 2026-11-27
 last-updated: 2026-12-10
 synthesized-into: []
@@ -1822,6 +1822,70 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
     - a card that passed is not run again after its task changes;
     - a partner contract can stand without `provenance.json`.
   - The fixes are archkit's to decide; this entry records only what the run showed.
+
+### E61. The contract step after the E60 fixes (2026-12-11)
+- **Question:** archkit was changed after E60, with one unit test or more per case of a written case list. Do the changes hold when a model runs the same rename end to end, both steps?
+  - Step 1, X001, the expand step: add `full_name` and keep `name` marked deprecated.
+  - Step 2, X002, the contract step: remove `name`.
+
+  The changes under test:
+  - Removing an item marked `deprecated: true` is checked by archkit itself. It passes only if:
+    - each out-of-scope consumer (B) or repository without archkit (C) that still reads the item has its change request `done`;
+    - each external consumer (D) has a passed `x-sunset` date or a recorded confirmation.
+  - The architect's role says three more things:
+    - set `x-sunset` when deprecating something an external consumer uses;
+    - read `company-kb/derived/` before writing about a C consumer;
+    - write a consumer change that only updates a contract copy as `kind: refactor`.
+  - `archkit check` warns when a change request to a C consumer reads nothing the change affects.
+- **Setup:**
+  - The same company `acme-lab` as E60, cloned fresh.
+  - Tools and versions: Sonnet 5.5 at effort `medium` through Claude Code 2.1.340, oasdiff 1.42.0, Node 24.22.1.
+  - I typed V's approvals, which V allowed for this run.
+  - Three steps were done by hand and declared as lab setup:
+    - team billing's move to `full_name`, which E60 had already run with a model;
+    - its request set to `done`;
+    - the partner's confirmation.
+- **Result** ✅[^lab] ($1.30 in all):
+  - **Step 1, X001** (design $0.30, build $0.21; all 6 cards passed):
+    - The architect set `x-sunset: "2027-06-30"` on the deprecated `name`.
+    - It wrote no change request to legacy-report, citing the derived file ("reads only `id`, at `src/report.js:6`").
+    - It wrote one request, to svc-billing.
+    - Converge reported legacy-report `ok` instead of E60's `waiting`.
+  - **Step 2, X002, with billing not yet moved** ($0.29):
+    - `archkit check` reported two errors, and the architect stopped without working around them.
+    - Both errors came from oasdiff itself, not from archkit's new check:
+      - billing still pinned the contract from before the deprecation, so `name` was an ordinary required field there;
+      - the `x-sunset` date was still ahead (`response-required-property-removed-before-sunset`).
+  - **A gap the run found:**
+    - **Lab setup:** billing moved and its X001 request was set to `done`. The `x-sunset` date was still in the future, so oasdiff still blocked the removal for billing too. I moved the sunset to 2026-12-09, standing in for the provider moving it once everyone agreed.
+    - **What happened:** oasdiff then let the removal through, and archkit's new check stopped it for billing with "no change request". The request was `done`, but under X001, the parent of the expand step, while the check looked only under X002.
+    - **Fix:**
+      - a parent change now names the change it completes in front matter, `follows: X001`, and the requests there count;
+      - `archkit company-kb check` fails on a `follows` that names no parent;
+      - 2 new tests; the full suite passed 279 of 281, with 2 skipped.
+  - **Step 2 again** (design $0.32, build $0.19):
+    - **Design:**
+      - The architect wrote `follows: X001` and left billing out of scope, citing its `done` request.
+      - It wrote svc-greet's change as `kind: refactor` with three `## Unchanged` items.
+      - It asked for the partner's confirmation in `requests/ext-partner-x.md`.
+      - It noticed that the contract's sunset (2026-12-09, my lab setup) disagreed with the date in X001 and the billing request (2027-06-30). It did not rely on it.
+    - **Build:** after the confirmation, all 5 cards passed on the first build.
+      - svc-greet's converge reported its three `## Unchanged` items `ok`; in E60, two of them were gaps.
+      - svc-users' converge reported svc-greet `ok`, svc-billing `stale` (its copy still lists the removed field, and its request is `done`), legacy-report `ok` and ext:partner-x `ok`.
+    - **Run together**, the services answered `{"id":"1","full_name":"Ada Lovelace"}`, "Hello, Ada Lovelace!" and "Bill to: Ada Lovelace".
+- **Conclusion** (one run, $1.30, above the $0.8 estimated, because step 2 was designed twice):
+  - The new rules held when a model ran both steps:
+    - `x-sunset` was set;
+    - there was no needless request;
+    - a refactor for the copy-only consumer;
+    - the removal stopped until each consumer had moved, and passed after.
+  - The run found one more gap, requests kept under the expand step's parent, now fixed with `follows:`.
+  - This run did not exercise three of the fixes:
+    - a card run again after its task changed;
+    - partner documents read through `archkit company-kb extract`;
+    - `provenance` written by code.
+
+    Those have unit tests only.
 
 ---
 
