@@ -1,7 +1,7 @@
 ---
 schema: topic-index/v1
 kind: root
-last-updated: 2026-12-05
+last-updated: 2026-12-07
 ---
 
 # Global knowledge
@@ -42,6 +42,7 @@ New docs follow `../frameworks/knowledge/schemas/_system.md`. Topics marked *leg
 | [web-apis/](web-apis/index.md) | HTTP API design: mapping errors to status codes and problem details; head-of-line blocking in HTTP/2 and HTTP/3 (deep dive) | topic index |
 | [cloudflare/](cloudflare/index.md) | Cloudflare Turnstile from Cloudflare's docs and labs run 2026-12-04: what the widget token means and why only server-side siteverify trusts it (300 s, one validation, fail-open vs fail-closed), error codes, retry/expiry options and test keys, verifying behind an API gateway with a NestJS `mixin()` guard and gRPC fields, a React form that enables Submit only with a token, and testing failure paths with test keys and DevTools overrides | 1 subtopic |
 | [security/](security/index.md) | Application security for tokens: storing and revoking JWTs in browser-based apps, backend-for-frontend, cookie attributes, refresh token rotation, denylists (deep dive) | topic index |
+| [software-engineering/](software-engineering/index.md) | Project-level practices across the life cycle, each mapped to a role in a multi-agent build, the project document it lives in and its automated check: foundation documents (constitution, arc42/C4/42010 architecture docs, ADRs, glossary, repo conventions) and which wins on conflict; domain language and glossaries per bounded context; testable requirements (EARS, Given/When/Then, Spec Kit `specify`/`clarify`, ID tracing); code conventions and review (Google review standard, formatters, linters); test strategy (TDD, pyramid/trophy, contract and mutation tests); security (NIST SSDF, OWASP ASVS 5.0.0, SAMM); delivery and release (trunk-based development, CI gate, DORA's five metrics); operations (SLOs, error budgets, burn-rate alerts) — sources read 2026-12-07, two check scripts run in labs | 8 concepts |
 | [testing/](testing/index.md) | Putting tests around code and tools that have none: characterization tests, Gherkin scenarios, proving coverage by sabotage | topic index |
 | [software-roles/](software-roles/index.md) | Software delivery roles from public standards and guides: architect, QA and QC, software engineer (and developer), product owner, scrum master, project manager, designer; accountabilities, skills by level, practices, anti-patterns, and how the roles divide decisions (RACI, PO vs PM, SM vs PM) | 7 subtopics + 4 root docs |
 | [product-tours/](product-tours/index.md) | In-app onboarding tours with Product Fruits: integration in React/Next.js, per-user state, settings and API catalog | topic index |
