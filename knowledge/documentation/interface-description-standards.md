@@ -3,10 +3,10 @@ schema: knowledge-doc/v1
 type: reference
 topic: documentation
 status: verified
-applies-to: ["OpenAPI 3.2.0", "AsyncAPI 3.1.0", "OpenRPC 1.4.x", "OpenCLI 0.1 (opencli.org, draft)", "OpenCLI 1.0.0-alpha.16 (opencli.dev)", "usage 7.1.5 (jdx)", "JSON Schema 2020-12", "API Extractor", "IEEE Std 1003.1-2024", "Backstage catalog descriptor v1alpha1", "checked 2026-11-03"]
+applies-to: ["OpenAPI 3.2.0", "AsyncAPI 3.1.0", "OpenRPC 1.4.x", "OpenCLI 0.1 (opencli.org, draft)", "OpenCLI 1.0.0-alpha.16 (opencli.dev)", "usage 7.1.5 (jdx)", "JSON Schema 2020-12", "API Extractor", "IEEE Std 1003.1-2024", "Backstage catalog descriptor v1alpha1", "oasdiff 1.42.0 (docs read at v1.43.0, 2026-12-11)", "checked 2026-11-03"]
 derived-from: [documentation/opencli-deep-dive.md, documentation/usage-spec-deep-dive.md, documentation/cli-description-formats-deep-dive.md]
-last-verified: 2026-11-03
-last-updated: 2026-12-09
+last-verified: 2026-12-11
+last-updated: 2026-12-11
 tags: [interfaces, contracts, openapi, asyncapi, openrpc, opencli, cli, json-schema, api-extractor, backstage, documentation]
 ---
 
@@ -52,6 +52,19 @@ Formats that describe an interface so that a person or a program can use it with
 - **No CLI format describes stdin.** A program that reads JSON on stdin (a hook handler) needs a JSON Schema for it beside its CLI description.
 - **usage covers the most** of any CLI format checked: exit codes, outputs with schemas, `effect`, and a breaking-change check (`usage-spec-deep-dive.md`); the full matrix and a decision guide are in `cli-description-formats-deep-dive.md`. Its `usage diff -b <old> <new>` exits 1 on a breaking change and 0 otherwise, so it gates CI with no wrapper (measured with usage 7.1.5 on 2026-12-09; the run is in `usage-spec-deep-dive.md`).
 - **oasdiff gates OpenAPI changes only with `--fail-on`.** Measured 2026-12-09 with oasdiff 1.42.0 (Homebrew core, macOS) on a small OpenAPI 3.1 file: adding a `429` response printed `No breaking changes to report` and exited 0; adding a required request property `captcha` printed `error [new-required-request-property]` and exited 1 with `oasdiff breaking --fail-on ERR <old> <new>`, but exited 0 without `--fail-on`. A CI or tool gate must pass the flag.
+- **oasdiff allows removing a deprecated item; an `x-sunset` date makes it wait.** ✅[^13] In the default mode (no `--deprecation-days-*` flag) of `oasdiff breaking --fail-on ERR`:
+
+  | The removed item had | oasdiff reports | Rule id (response property form) | How known |
+  |---|---|---|---|
+  | no `deprecated` | error | `response-required-property-removed` | measured, 1.42.0 (lab E61) |
+  | `deprecated: true`, no `x-sunset` | info, so the gate passes | `response-required-property-removed-with-deprecation` | measured, 1.42.0 (lab E60) |
+  | `x-sunset` (an RFC 3339 date) still ahead | error | `response-required-property-removed-before-sunset` | measured, 1.42.0 (labs E60, E61) |
+  | `x-sunset` today or past | not reported | — | docs only |
+  | (the date moved earlier, item kept) | error | `*-sunset-date-changed-earlier` | docs, and listed by `oasdiff checks changelog` on 1.42.0; not run |
+
+  - The same holds for endpoints, request parameters and request properties, each with its own id (`api-removed-before-sunset`, …).
+  - `--deprecation-days-stable` or `--deprecation-days-beta` above 0 makes `x-sunset` mandatory on every deprecation and requires the date to be at least that many days away (docs; not run).
+  - oasdiff knows dates, not consumers: a gate that should allow a removal once every consumer has moved has to check the consumers itself.
 - **A description is only useful while it matches the code.** The usual guard is a check in CI: generate the help text or types from the description, or test that the program's commands, flags and exit codes equal the description's (the same idea as API Extractor's committed report).
 - **One catalog per repo, many description files.** Backstage's model: the catalog lists each interface with its kind, owner, lifecycle and a link to its description document.
 
@@ -60,7 +73,7 @@ Formats that describe an interface so that a person or a program can use it with
 - Pick the format by interface kind; where none exists, a table in the catalog plus JSON Schema for the data.
 
 ## Verification status
-- Verified: 14 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-03
+- Verified: 15 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-11
 
 ## References
 - [OpenAPI 3.2](https://redocly.com/blog/openapi-3-2) — Redocly, 2025; [OpenAPI Initiative news](https://openapis.org/tag/openapi). Backs: 3.2.0 release date and compatibility with 3.1. [^1]
@@ -75,6 +88,7 @@ Formats that describe an interface so that a person or a program can use it with
 - [Backstage descriptor format](https://backstage.io/docs/features/software-catalog/descriptor-format/) — Backstage (CNCF), living. Backs: `catalog-info.yaml`, `kind: API`, `providesApis`/`consumesApis`. [^10]
 - [bcdxn/opencli](https://github.com/bcdxn/opencli) and its [spec.schema.json](https://github.com/bcdxn/opencli/blob/main/spec.schema.json) — opencli.dev. Backs: version, fields, exit-code statuses, `ocli`. [^11]
 - [withfig/autocomplete](https://github.com/withfig/autocomplete), [carapace-spec](https://github.com/carapace-sh/carapace-spec), [argc](https://github.com/sigoden/argc), [docopt on PyPI](https://pypi.org/project/docopt/). Backs: purpose and status of the completion and parsing formats. [^12]
+- [oasdiff: Deprecating APIs](https://github.com/oasdiff/oasdiff/blob/main/docs/DEPRECATION.md) — oasdiff, main branch read 2026-12-11 (latest release v1.43.0; the doc names no version). Backs: deprecation and sunset rules, RFC 3339 dates, removal after the date not reported, moving the date earlier, `--deprecation-days-*`. [^13]
 - Local: `opencli-deep-dive.md`, `usage-spec-deep-dive.md`, `cli-description-formats-deep-dive.md` — the deep dives this reference is distilled from.
 
 ## Related

@@ -2,7 +2,7 @@
 schema: deep-dive/v1
 topic: ai-agents/harness-lab
 status: verified
-applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E58: Claude Code 2.1.337, archkit v2 with contracts across repositories, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E59: Claude Code 2.1.340, archkit v2 with the company workspace (T-30), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E60: Claude Code 2.1.340, archkit v2 company workspace with YAML config (yaml 2.9.1), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E61: Claude Code 2.1.340, archkit v2 after the E60 fixes, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-11"]
+applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E58: Claude Code 2.1.337, archkit v2 with contracts across repositories, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E59: Claude Code 2.1.340, archkit v2 with the company workspace (T-30), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E60: Claude Code 2.1.340, archkit v2 company workspace with YAML config (yaml 2.9.1), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E61: Claude Code 2.1.340, archkit v2 after the E60 fixes, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-11", "E62: Claude Code 2.1.340, archkit v2 after E61, oasdiff 1.42.0 (docs at v1.43.0), Sonnet 5.5, Node 24.22.1, 2026-12-11"]
 last-verified: 2026-11-27
 last-updated: 2026-12-10
 synthesized-into: []
@@ -1886,6 +1886,58 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
     - `provenance` written by code.
 
     Those have unit tests only.
+
+### E62. Early removal, a card run again, and a partner's documents (2026-12-11)
+- **Question:** three paths of archkit's company workspace had unit tests only after E61. Do they hold with a model? And what does oasdiff's own documentation say about `x-sunset`, which E60 and E61 had only measured?
+  1. Removing a deprecated item before its `x-sunset` date once every consumer agreed. E61 had to move the date by hand.
+  2. A card whose task changed after it passed runs again, and only that card.
+  3. A partner's PDF and Excel turned into a contract: `archkit company-kb extract` reads the Excel file, and `archkit company-kb provenance` writes the files' sha256.
+- **Setup:**
+  - The company `acme-lab` as E61 left it.
+  - Tools and versions: Sonnet 5.5 at effort `medium` through Claude Code 2.1.340, oasdiff 1.42.0, Node 24.22.1.
+  - I typed V's approvals, which V allowed for this run.
+  - The partner documents are E60's made-up ones, a PDF and an Excel file with three gaps planted.
+- **Result** ✅[^lab] ($0.33 in all):
+  - **oasdiff's documentation** (`docs/DEPRECATION.md` on main, latest release v1.43.0) agrees with what E60 and E61 measured on 1.42.0.
+    - Removing a deprecated item without `x-sunset` is `info`.
+    - Removing it before the date is an error (`*-removed-before-sunset`).
+    - On or after the date the removal "isn't reported at all".
+    - It also adds a rule E61's lab setup broke without noticing: moving the date earlier is itself an error (`*-sunset-date-changed-earlier`, listed by `oasdiff checks changelog` on 1.42.0).
+
+    The result table is in `documentation/interface-description-standards.md`.
+  - **Path 1, no model:**
+    - When the tool's only errors are `*-before-sunset`, archkit now lets the removal through for a consumer that agreed:
+      - B and C with their change request `done`;
+      - D with the partner's confirmation `done`.
+    - It warns to tell consumers the catalog does not list.
+    - Any other error still stops it.
+    - 1 new test with five cases; the role tells the architect not to move the date.
+  - **Path 3** ($0.15): the architect ran `extract` on the Excel file, read the PDF with the Read tool, and ran `provenance`.
+    - The two sha256 values in `provenance.json` equal `shasum -a 256` of the files.
+    - It asked 11 `[ASK]` questions, including the three planted gaps, and invented no field.
+    - `company-kb check` was clean.
+    - Two commands failed on the way:
+      - a chain with `&&`, which the shell rules refuse;
+      - `provenance externals/partner-y/v3` run from the workspace root, which its own usage text suggests.
+
+      Fixed: the path is also tried inside `company-kb/`.
+  - **Path 2** (two builds, $0.17):
+    - I changed the text of svc-greet's ticked task T002 and approved the plan again.
+    - `archkit cards` warned "T002 changed since it passed, so the card runs again", and only that card ran.
+    - **A new gap:**
+      - The first build, from svc-greet alone, stopped before any worker: "no card in svc-users holds T001". A build of one repository could not see the other repository's done task.
+      - Fixed: a dependency on another repository's task is met when that task is done in that repository's change of the same parent; an open one names the build from the workspace root. 1 new test.
+    - **First change, $0.10:** a test that a user without `full_name` is greeted as a stranger. The worker stopped with `replan`: the test needs `src/greet.mjs` to change, outside the card's paths and against the change's "unchanged" items. That is correct; my changed task was a behaviour change inside a refactor.
+    - **Second change, $0.07:** a test that a `500` answer fails, inside the unchanged item UC-003. The card passed, the task's mark was renewed (`9aab62c4348e` to `96730831106e`), converge passed, and the repository's 12 tests pass.
+- **Conclusion** (one run of each path):
+  - All three paths held with a model.
+  - The run found and fixed two more gaps:
+    - a one-repository rebuild could not see the other repository;
+    - a path relative to company-kb was not found.
+  - archkit's suite now has 282 passing tests (2 skipped).
+  - Two cases were not run with a model:
+    - an early removal with the architect choosing it unprompted;
+    - `--deprecation-days-*`, which archkit does not pass to oasdiff.
 
 ---
 
