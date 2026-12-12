@@ -1,0 +1,70 @@
+=== 5c. unexpected_cfgs lint output ===
+rustc : warning: unexpected `cfg` condition value: `asycn`
+At line:3 char:1
++ rustc +1.100.0 --edition=2024 --crate-type=lib --check-cfg 'cfg(featu ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: unexpe... value: `asycn`:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ --> out\bad_cfg.rs:1:7
+  |
+1 | #[cfg(feature = "asycn")]
+  |       ^^^^^^^^^^^^^^^^^
+  |
+  = note: expected values for `feature` are: `async_io`
+  = help: to expect this configuration use `--check-cfg=cfg(feature, values("asycn"))`
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg.html> for more information about checking conditional 
+configuration
+  = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition name: `my_undeclared_flag`
+ --> out\bad_cfg.rs:4:7
+  |
+4 | #[cfg(my_undeclared_flag)]
+  |       ^^^^^^^^^^^^^^^^^^
+  |
+  = help: expected names are: `feature` and 34 more
+  = help: to expect this configuration use `--check-cfg=cfg(my_undeclared_flag)`
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg.html> for more information about checking conditional 
+configuration
+
+warning: 2 warnings emitted
+
+
+=== 2c. Clean build, then touch src/main.rs (build.rs stays Fresh) ===
+
+       Dirty lab_cfg_build v0.1.0 (D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\lab_cfg_build): 
+the file `src\main.rs` has changed (13441479650.130257400s, 1s after last build at 13441479649.341923200s)
+
+
+
+=== 3c. Edit data.txt (build.rs goes Dirty) ===
+
+       Dirty lab_cfg_build v0.1.0 (D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\lab_cfg_build): 
+the file `data.txt` has changed (13441479650.607900500s, 1s after last build at 13441479649.326805700s)
+     Running `set CARGO=<HOME>\.rustup\toolchains\1.100.0-x86_64-pc-windows-msvc\bin\cargo.exe&& set 
+CARGO_CFG_DEBUG_ASSERTIONS=""&& set CARGO_CFG_FEATURE=default&& set CARGO_CFG_PANIC=unwind&& set 
+CARGO_CFG_TARGET_ABI=""&& set CARGO_CFG_TARGET_ARCH=x86_64&& set CARGO_CFG_TARGET_ENDIAN=little&& set 
+CARGO_CFG_TARGET_ENV=msvc&& set CARGO_CFG_TARGET_FAMILY=windows&& set 
+CARGO_CFG_TARGET_FEATURE=cmpxchg16b,fxsr,sse,sse2,sse3&& set CARGO_CFG_TARGET_HAS_ATOMIC=128,16,32,64,8,ptr&& set 
+CARGO_CFG_TARGET_HAS_ATOMIC_PRIMITIVE_ALIGNMENT=128,16,32,64,8,ptr&& set CARGO_CFG_TARGET_OS=windows&& set 
+CARGO_CFG_TARGET_POINTER_WIDTH=64&& set CARGO_CFG_TARGET_VENDOR=pc&& set CARGO_CFG_WINDOWS=""&& set 
+CARGO_ENCODED_RUSTFLAGS=""&& set CARGO_FEATURE_DEFAULT=1&& set 
+CARGO_MANIFEST_DIR=D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\lab_cfg_build&& set 
+CARGO_MANIFEST_PATH=D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\lab_cfg_build\Cargo.toml&& set 
+CARGO_PKG_AUTHORS=""&& set CARGO_PKG_DESCRIPTION=""&& set CARGO_PKG_HOMEPAGE=""&& set CARGO_PKG_LICENSE=""&& set 
+CARGO_PKG_LICENSE_FILE=""&& set CARGO_PKG_NAME=lab_cfg_build&& set CARGO_PKG_README=""&& set CARGO_PKG_REPOSITORY=""&& 
+set CARGO_PKG_RUST_VERSION=""&& set CARGO_PKG_VERSION=0.1.0&& set CARGO_PKG_VERSION_MAJOR=0&& set 
+CARGO_PKG_VERSION_MINOR=1&& set CARGO_PKG_VERSION_PATCH=0&& set CARGO_PKG_VERSION_PRE=""&& set 
+CARGO_TRIM_PATHS_REMAP=""&& set CARGO_TRIM_PATHS_SCOPE=none&& set DEBUG=true&& set HOST=x86_64-pc-windows-msvc&& set 
+NUM_JOBS=12&& set OPT_LEVEL=0&& set OUT_DIR=D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\lab_cfg_
+build\target\debug\build\lab_cfg_build/3c1ea74c1aa07b2d\out&& set PATH="<redacted>"&& set PROFILE=debug&& set 
+RUSTC=<HOME>\.rustup\toolchains\1.100.0-x86_64-pc-windows-msvc\bin\rustc.exe&& set 
+RUSTDOC=<HOME>\.rustup\toolchains\1.100.0-x86_64-pc-windows-msvc\bin\rustdoc.exe&& set 
+TARGET=x86_64-pc-windows-msvc&& D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\lab_cfg_build\target
+\debug\build\lab_cfg_build/6477de1735b71f25\out\build_script_build`
+
+
+
+=== 4c. format_args! with temporary expression (x + 1) ===
+x=42

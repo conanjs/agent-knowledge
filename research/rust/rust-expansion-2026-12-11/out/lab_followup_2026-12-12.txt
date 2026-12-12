@@ -1,0 +1,374 @@
+=== Follow-up runs, 2026-12-12, Windows 11 x64 (x86_64-pc-windows-msvc) ===
+--- rustc --version
+rustc 1.100.1 (20ddd0171 2026-11-25)
+
+=== F1. fmt::Write + io::Write both imported; String and Vec<u8> (out/fmt_io_write_ok.rs) ===
+--- rustc --edition=2024 out/fmt_io_write_ok.rs; then run
+exit=0
+String="fmt:1" Vec<u8>="io:2"
+exit=0
+
+=== F2. A type implementing both fmt::Write and io::Write, both imported (out/fmt_io_write_ambiguous.rs) ===
+--- rustc --edition=2024 --crate-type=lib out/fmt_io_write_ambiguous.rs
+error[E0034]: multiple applicable items in scope
+  --> out/fmt_io_write_ambiguous.rs:25:13
+   |
+25 |     let _ = write!(b, "ambiguous");
+   |             ^^^^^^^^^^^^^^^^^^^^^^ multiple `write_fmt` found
+   |
+note: candidate #1 is defined in an impl of the trait `std::fmt::Write` for the type `Both`
+  --> out/fmt_io_write_ambiguous.rs:7:1
+   |
+ 7 | impl std::fmt::Write for Both {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: candidate #2 is defined in an impl of the trait `std::io::Write` for the type `Both`
+  --> out/fmt_io_write_ambiguous.rs:14:1
+   |
+14 | impl std::io::Write for Both {
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0034`.
+exit=1
+
+=== F3. FromStr returning a view that borrows from the input (out/fromstr_borrow.rs) ===
+--- rustc --edition=2024 --crate-type=lib out/fromstr_borrow.rs
+error: lifetime may not live long enough
+  --> out/fromstr_borrow.rs:11:9
+   |
+ 8 | impl<'a> FromStr for BorrowedPair<'a> {
+   |      -- lifetime `'a` defined here
+ 9 |     type Err = ();
+10 |     fn from_str(s: &str) -> Result<Self, Self::Err> {
+   |                    - let's call the lifetime of this reference `'1`
+11 |         Ok(BorrowedPair { key: s })
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^ associated function was supposed to return data with lifetime `'a` but it is returning data with lifetime `'1`
+
+error: aborting due to 1 previous error
+
+exit=1
+
+=== Toolchain 1.100.0 re-runs (the lab's own toolchain, which carries rustfmt and clippy), 2026-12-12 ===
+--- rustfmt +1.100.0 --version / cargo +1.100.0 clippy --version
+rustfmt 1.11.0-stable (0ef1bc3860 2026-11-09)
+clippy 0.1.100 (0ef1bc3860 2026-11-09)
+
+=== S1. Style edition 2021 vs 2024 sorting and #[rustfmt::skip] (out/fmt_sample_sorting.rs; replaces section 6 of lab_style.txt, which failed) ===
+--- rustfmt +1.100.0 --edition 2024 --style-edition 2021 --emit stdout fmt_sample_sorting.rs
+fmt_sample_sorting.rs:
+
+use crate::{x1, x10, x2};
+use std::fmt;
+use std::io;
+
+#[rustfmt::skip]
+const MATRIX: [i32; 4] = [
+    1,  0,
+    0,  1,
+];
+
+const OTHER: [i32; 4] = [1, 0, 0, 1];
+exit=0
+--- rustfmt +1.100.0 --edition 2024 --style-edition 2024 --emit stdout fmt_sample_sorting.rs
+fmt_sample_sorting.rs:
+
+use crate::{x1, x2, x10};
+use std::fmt;
+use std::io;
+
+#[rustfmt::skip]
+const MATRIX: [i32; 4] = [
+    1,  0,
+    0,  1,
+];
+
+const OTHER: [i32; 4] = [1, 0, 0, 1];
+exit=0
+
+=== S2. --check exit status with the unstable keys (out/test_rustfmt.toml) vs a stable-only config, on the 2024-formatted file ===
+(fmt_sample_sorting_formatted.rs = the style-edition-2024 output above; on nightly, imports_granularity = "Crate" would merge 'use std::fmt; use std::io;')
+--- rustfmt +1.100.0 --edition 2024 --config-path test_rustfmt.toml --check fmt_sample_sorting_formatted.rs
+Warning: can't set `wrap_comments = true`, unstable features are only available in nightly channel.
+Warning: can't set `format_code_in_doc_comments = true`, unstable features are only available in nightly channel.
+Warning: can't set `imports_granularity = Crate`, unstable features are only available in nightly channel.
+Warning: can't set `group_imports = StdExternalCrate`, unstable features are only available in nightly channel.
+exit=0
+--- rustfmt +1.100.0 --edition 2024 --config-path stable-only rustfmt.toml (style_edition = "2024", max_width = 100) --check fmt_sample_sorting_formatted.rs
+exit=0
+
+=== S3. clippy-driver +1.100.0 on out/acronyms.rs with NO clippy.toml (default config) ===
+warning: name `HTTP` contains a capitalized acronym
+ --> acronyms.rs:2:8
+  |
+2 | struct HTTP;
+  |        ^^^^ help: consider making the acronym lowercase, except the initial letter: `Http`
+  |
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#upper_case_acronyms
+  = note: `#[warn(clippy::upper_case_acronyms)]` on by default
+
+warning: variant name starts with the enum's name
+ --> acronyms.rs:6:5
+  |
+6 |     MyErrorIo,
+  |     ^^^^^^^^^
+  |
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#enum_variant_names
+  = note: `#[warn(clippy::enum_variant_names)]` on by default
+
+warning: variant name starts with the enum's name
+ --> acronyms.rs:7:5
+  |
+7 |     MyErrorUtf8,
+  |     ^^^^^^^^^^^
+  |
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#enum_variant_names
+
+warning: variant name starts with the enum's name
+ --> acronyms.rs:8:5
+  |
+8 |     MyErrorEof,
+  |     ^^^^^^^^^^
+  |
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#enum_variant_names
+
+warning: 4 warnings emitted
+
+exit=0
+
+=== S4. cargo +1.100.0 clippy --lib -- -W clippy::pedantic on lab_style (pedantic alone; no -W clippy::module_name_repetitions) ===
+    Checking lab_style v0.1.0 (<scratch copy>/lab_style)
+warning: type `bad_struct` should have an upper camel case name
+ --> src\lib.rs:4:12
+  |
+4 | pub struct bad_struct;
+  |            ^^^^^^^^^^ help: convert the identifier to upper camel case: `BadStruct`
+  |
+  = note: `#[warn(non_camel_case_types)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: long literal lacking separators
+  --> src\lib.rs:73:15
+   |
+73 |     let big = 10000000u64;
+   |               ^^^^^^^^^^^ help: consider: `10_000_000_u64`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unreadable_literal
+   = note: `-W clippy::unreadable-literal` implied by `-W clippy::pedantic`
+   = help: to override `-W clippy::pedantic` add `#[allow(clippy::unreadable_literal)]`
+
+warning: this function could have a `#[must_use]` attribute
+  --> src\lib.rs:25:12
+   |
+25 |     pub fn helper_a() -> u32 { 1 }
+   |            ^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#must_use_candidate
+   = note: `-W clippy::must-use-candidate` implied by `-W clippy::pedantic`
+   = help: to override `-W clippy::pedantic` add `#[allow(clippy::must_use_candidate)]`
+help: add the attribute
+   |
+25 ~     #[must_use]
+26 ~     pub fn helper_a() -> u32 { 1 }
+   |
+
+warning: this function could have a `#[must_use]` attribute
+  --> src\lib.rs:26:12
+   |
+26 |     pub fn helper_b() -> u32 { 2 }
+   |            ^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#must_use_candidate
+help: add the attribute
+   |
+26 ~     #[must_use]
+27 ~     pub fn helper_b() -> u32 { 2 }
+   |
+
+warning: usage of wildcard import
+  --> src\lib.rs:30:9
+   |
+30 |     use super::helpers::*;
+   |         ^^^^^^^^^^^^^^^^^ help: try: `super::helpers::{helper_a, helper_b}`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#wildcard_imports
+   = note: `-W clippy::wildcard-imports` implied by `-W clippy::pedantic`
+   = help: to override `-W clippy::pedantic` add `#[allow(clippy::wildcard_imports)]`
+
+warning: this function could have a `#[must_use]` attribute
+  --> src\lib.rs:31:12
+   |
+31 |     pub fn run() -> u32 { helper_a() + helper_b() }
+   |            ^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#must_use_candidate
+help: add the attribute
+   |
+31 ~     #[must_use]
+32 ~     pub fn run() -> u32 { helper_a() + helper_b() }
+   |
+
+warning: this function could have a `#[must_use]` attribute
+  --> src\lib.rs:38:8
+   |
+38 | pub fn trailing_return(x: i32) -> i32 {
+   |        ^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#must_use_candidate
+help: add the attribute
+   |
+38 + #[must_use]
+39 | pub fn trailing_return(x: i32) -> i32 {
+   |
+
+warning: unneeded `return` statement
+  --> src\lib.rs:39:5
+   |
+39 |     return x + 1;
+   |     ^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_return
+   = note: `#[warn(clippy::needless_return)]` on by default
+help: remove `return`
+   |
+39 -     return x + 1;
+39 +     x + 1
+   |
+
+warning: this function could have a `#[must_use]` attribute
+  --> src\lib.rs:42:8
+   |
+42 | pub fn nested_if(a: bool, b: bool) -> u32 {
+   |        ^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#must_use_candidate
+help: add the attribute
+   |
+42 + #[must_use]
+43 | pub fn nested_if(a: bool, b: bool) -> u32 {
+   |
+
+warning: this `if` statement can be collapsed
+  --> src\lib.rs:43:5
+   |
+43 | /     if a {
+44 | |         if b {
+45 | |             return 1;
+46 | |         }
+47 | |     }
+   | |_____^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#collapsible_if
+   = note: `#[warn(clippy::collapsible_if)]` on by default
+help: collapse nested if block
+   |
+43 ~     if a
+44 ~         && b {
+45 |             return 1;
+46 ~         }
+   |
+
+warning: this function could have a `#[must_use]` attribute
+  --> src\lib.rs:51:8
+   |
+51 | pub fn modern_flow(opt: Option<i32>) -> i32 {
+   |        ^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#must_use_candidate
+help: add the attribute
+   |
+51 + #[must_use]
+52 | pub fn modern_flow(opt: Option<i32>) -> i32 {
+   |
+
+warning: this function could have a `#[must_use]` attribute
+  --> src\lib.rs:63:8
+   |
+63 | pub fn is_digit_byte(b: u8) -> bool {
+   |        ^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#must_use_candidate
+help: add the attribute
+   |
+63 + #[must_use]
+64 | pub fn is_digit_byte(b: u8) -> bool {
+   |
+
+warning: match expression looks like `matches!` macro
+  --> src\lib.rs:64:5
+   |
+64 | /     match b {
+65 | |         b'0'..=b'9' => true,
+66 | |         _ => false,
+67 | |     }
+   | |_____^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#match_like_matches_macro
+   = note: `#[warn(clippy::match_like_matches_macro)]` on by default
+help: use `matches!` directly
+   |
+64 -     match b {
+65 -         b'0'..=b'9' => true,
+66 -         _ => false,
+67 -     }
+64 +     matches!(b, b'0'..=b'9')
+   |
+
+warning: this function could have a `#[must_use]` attribute
+  --> src\lib.rs:71:8
+   |
+71 | pub fn fmt_and_num(user: &str) -> (String, u64) {
+   |        ^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#must_use_candidate
+help: add the attribute
+   |
+71 + #[must_use]
+72 | pub fn fmt_and_num(user: &str) -> (String, u64) {
+   |
+
+warning: variables can be used directly in the `format!` string
+  --> src\lib.rs:72:15
+   |
+72 |     let msg = format!("hello {}", user);
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#uninlined_format_args
+   = note: `-W clippy::uninlined-format-args` implied by `-W clippy::pedantic`
+   = help: to override `-W clippy::pedantic` add `#[allow(clippy::uninlined_format_args)]`
+help: change this to
+   |
+72 -     let msg = format!("hello {}", user);
+72 +     let msg = format!("hello {user}");
+   |
+
+warning: constant `bad_const` should have an upper case name
+ --> src\lib.rs:5:11
+  |
+5 | pub const bad_const: u32 = 1;
+  |           ^^^^^^^^^ help: convert the identifier to upper case: `BAD_CONST`
+  |
+  = note: `#[warn(non_upper_case_globals)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: function `BadFunc` should have a snake case name
+ --> src\lib.rs:6:8
+  |
+6 | pub fn BadFunc() {}
+  |        ^^^^^^^ help: convert the identifier to snake case: `bad_func`
+  |
+  = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: `lab_style` (lib) generated 17 warnings (run `cargo clippy --fix --lib -p lab_style -- -W clippy::pedantic` to apply 12 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+exit=0
+--- grep for module_name_repetitions in the output above:
+0
+
+=== F4. Display impl returning Err: format!, to_string and fmt::write (out/display_err_panics.rs), rustc 1.100.1 ===
+--- rustc --edition=2024 out/display_err_panics.rs; then run
+exit=0
+panic: a formatting trait implementation returned an error when the underlying stream did not: Error
+format! returned Err from catch_unwind: true
+panic: a Display implementation returned an error unexpectedly: Error
+to_string returned Err from catch_unwind: true
+fmt::write returned Err(Error) (no panic)
+exit=0

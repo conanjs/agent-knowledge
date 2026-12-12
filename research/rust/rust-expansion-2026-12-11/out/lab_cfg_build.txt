@@ -1,0 +1,80 @@
+=== 1. Initial build & run (lab_cfg_build) ===
+cargo :    Compiling lab_cfg_build v0.1.0 
+(D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\lab_cfg_build)
+At line:5 char:1
++ cargo +1.100.0 run 2>&1 | Out-String | Add-Content ..\$out3
++ ~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling la...\lab_cfg_build):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: lab_cfg_build@0.1.0: build.rs ran (data=v1-payload, tag=none)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.86s
+     Running `target\debug\lab_cfg_build.exe`
+target summary (from build.rs env) = windows/x86_64/windows/64-bit/debug/O0
+generated data = v1-payload, tag = none
+cfg! platform = windows
+has_fast_path active; FastToken = FastToken(7)
+api_ver = 2
+static_flag inactive (declared via [lints.rust] unexpected_cfgs)
+cfg_select! -> selected: windows
+
+=== 2. Touch src/main.rs (no data.txt change): build.rs should NOT rerun ===
+cargo : warning: lab_cfg_build@0.1.0: build.rs ran (data=v1-payload, tag=none)
+At line:8 char:1
++ cargo +1.100.0 build 2>&1 | Out-String | Add-Content ..\$out3
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: lab_cf...load, tag=none):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   Compiling lab_cfg_build v0.1.0 (D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\lab_cfg_build)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.48s
+
+=== 3. Change data.txt: build.rs MUST rerun ===
+target summary (from build.rs env) = windows/x86_64/windows/64-bit/debug/O0
+generated data = v2-payload, tag = none
+cfg! platform = windows
+has_fast_path active; FastToken = FastToken(7)
+api_ver = 2
+static_flag inactive (declared via [lints.rust] unexpected_cfgs)
+cfg_select! -> selected: windows
+
+=== 4. Set LAB_CUSTOM_TAG env var: rerun-if-env-changed triggers ===
+target summary (from build.rs env) = windows/x86_64/windows/64-bit/debug/O0
+generated data = v1-payload, tag = release-42
+cfg! platform = windows
+has_fast_path active; FastToken = FastToken(7)
+api_ver = 2
+static_flag inactive (declared via [lints.rust] unexpected_cfgs)
+cfg_select! -> selected: windows
+
+=== 5. unexpected_cfgs lint on typo & undeclared cfg ===
+rustc : error: invalid `--check-cfg` argument: `cfg(feature, values(async_io))`
+At line:27 char:1
++ rustc +1.100.0 --edition=2024 --crate-type=lib --check-cfg 'cfg(featu ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: invalid ...ues(async_io))`:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  |
+  = note: `async_io` is invalid
+  = note: `values()` arguments must be string literals, `none()` or `any()`
+  = note: visit <https://doc.rust-lang.org/nightly/rustc/check-cfg.html> for more details
+
+
+=== 6. cfg! type-checks inactive branch (unlike #[cfg]) ===
+rustc : error[E0425]: cannot find function `nonexistent_call` in this scope
+At line:37 char:1
++ rustc +1.100.0 --edition=2024 --crate-type=lib out\cfg_macro_typechec ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error[E0425]: c...` in this scope:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ --> out\cfg_macro_typecheck.rs:3:22
+  |
+3 |         let _: i32 = nonexistent_call();
+  |                      ^^^^^^^^^^^^^^^^ not found in this scope
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0425`.
+

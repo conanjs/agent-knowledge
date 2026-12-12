@@ -1,0 +1,357 @@
+=== 1. cargo +1.100.0 clippy (default) ===
+cargo :     Checking lab_errors v0.1.0 (D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\lab_errors)
+At line:4 char:1
++ cargo +1.100.0 clippy --lib 2>&1 | Out-String | Add-Content $out
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Checking la...-11\lab_errors):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: large size difference between variants
+  --> src\lib.rs:8:1
+   |
+ 8 | /  pub enum BigError {
+ 9 | |      Io(std::io::Error),
+   | |      ------------------ the second-largest variant contains at least 8 bytes
+10 | |/     Detailed {
+11 | ||         code: u32,
+12 | ||         context: [u8; 256],
+13 | ||     },
+   | ||_____- the largest variant contains at least 260 bytes
+14 | |  }
+   | |__^ the entire enum is at least 264 bytes
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#large_enum_variant
+   = note: `#[warn(clippy::large_enum_variant)]` on by default
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the 
+enum
+   |
+12 -         context: [u8; 256],
+12 +         context: Box<[u8; 256]>,
+   |
+
+warning: the `Err`-variant returned from this function is very large
+  --> src\lib.rs:16:34
+   |
+10 | /     Detailed {
+11 | |         code: u32,
+12 | |         context: [u8; 256],
+13 | |     },
+   | |_____- the largest variant contains at least 260 bytes
+...
+16 |   pub fn load_unboxed(ok: bool) -> Result<u64, BigError> {
+   |                                    ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: try reducing the size of `BigError`, for example by boxing large elements or replacing it with 
+`Box<BigError>`
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#result_large_err
+   = note: `#[warn(clippy::result_large_err)]` on by default
+
+warning: `lab_errors` (lib) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.35s
+
+=== 2. cargo +1.100.0 clippy (or_fun_call + unwrap_used + expect_used + indexing_slicing + let_underscore_must_use) ===
+cargo :     Checking lab_errors v0.1.0 (D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\lab_errors)
+At line:6 char:1
++ cargo +1.100.0 clippy --lib -- -W clippy::or_fun_call -W clippy::unwr ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Checking la...-11\lab_errors):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: large size difference between variants
+  --> src\lib.rs:8:1
+   |
+ 8 | /  pub enum BigError {
+ 9 | |      Io(std::io::Error),
+   | |      ------------------ the second-largest variant contains at least 8 bytes
+10 | |/     Detailed {
+11 | ||         code: u32,
+12 | ||         context: [u8; 256],
+13 | ||     },
+   | ||_____- the largest variant contains at least 260 bytes
+14 | |  }
+   | |__^ the entire enum is at least 264 bytes
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#large_enum_variant
+   = note: `#[warn(clippy::large_enum_variant)]` on by default
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the 
+enum
+   |
+12 -         context: [u8; 256],
+12 +         context: Box<[u8; 256]>,
+   |
+
+warning: the `Err`-variant returned from this function is very large
+  --> src\lib.rs:16:34
+   |
+10 | /     Detailed {
+11 | |         code: u32,
+12 | |         context: [u8; 256],
+13 | |     },
+   | |_____- the largest variant contains at least 260 bytes
+...
+16 |   pub fn load_unboxed(ok: bool) -> Result<u64, BigError> {
+   |                                    ^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: try reducing the size of `BigError`, for example by boxing large elements or replacing it with 
+`Box<BigError>`
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#result_large_err
+   = note: `#[warn(clippy::result_large_err)]` on by default
+
+warning: function call inside of `unwrap_or`
+  --> src\lib.rs:41:9
+   |
+41 |     opt.unwrap_or(expensive_default())
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ help: try: `unwrap_or_else(expensive_default)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#or_fun_call
+   = note: requested on the command line with `-W clippy::or-fun-call`
+
+warning: used `unwrap()` on an `Option` value
+  --> src\lib.rs:50:13
+   |
+50 |     let a = opt.unwrap();
+   |             ^^^^^^^^^^^^
+   |
+   = note: if this value is `None`, it will panic
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unwrap_used
+   = note: requested on the command line with `-W clippy::unwrap-used`
+
+warning: used `expect()` on an `Option` value
+  --> src\lib.rs:51:13
+   |
+51 |     let b = opt.expect("must exist");
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: if this value is `None`, it will panic
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#expect_used
+   = note: requested on the command line with `-W clippy::expect-used`
+
+warning: indexing may panic
+  --> src\lib.rs:52:13
+   |
+52 |     let c = xs[0];
+   |             ^^^^^
+   |
+   = help: consider using `.get(n)` or `.get_mut(n)` instead
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#indexing_slicing
+   = note: requested on the command line with `-W clippy::indexing-slicing`
+
+warning: non-binding `let` on an expression with `#[must_use]` type
+  --> src\lib.rs:86:5
+   |
+86 |     let _ = std::fs::remove_file("__nonexistent_lab_errors_file__");
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: consider explicitly using expression value
+note: type is `std::result::Result`
+  --> src\lib.rs:86:13
+   |
+86 |     let _ = std::fs::remove_file("__nonexistent_lab_errors_file__");
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#let_underscore_must_use
+   = note: requested on the command line with `-W clippy::let-underscore-must-use`
+
+warning: `lab_errors` (lib) generated 7 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+
+=== 3. cargo +1.100.0 run (sizes, eager vs lazy, error chain, io::ErrorKind) ===
+size_of::<Result<u64, BigError>>() = 264
+size_of::<Result<u64, Box<BigError>>>() = 16
+eager_fallback calls on Some = 1
+lazy_fallback calls on Some = 0
+stringified error = invalid port: invalid digit found in string
+typed error = invalid port; source = Some("invalid digit found in string"); downcast ParseIntError = true
+io_err kind = NotFound; display = The system cannot find the file specified. (os error 2)
+
+=== 4. double-panic guarded ===
+cargo : 
+At line:10 char:1
++ cargo +1.100.0 run -q -- double-panic-guarded 2>&1 | Out-String | Add ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+thread 'main' (22292) panicked at src\main.rs:44:17:
+first panic
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+drop: thread already panicking, skipping panic
+catch_unwind recovered: is_err=true
+
+exit=0
+=== 5. double-panic abort ===
+cargo : 
+At line:13 char:1
++ cargo +1.100.0 run -q -- double-panic-abort 2>&1 | Out-String | Add-C ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+thread 'main' (7136) panicked at src\main.rs:37:17:
+first panic
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'main' (7136) panicked at src\main.rs:20:9:
+panic inside Drop
+stack backtrace:
+   0:     0x7ff7bb6e26b9 - std::backtrace_rs::backtrace::win64::trace
+                               at 
+/rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\..\..\backtrace\src\backtrace\win64.rs:85
+   1:     0x7ff7bb6e26b9 - std::backtrace_rs::backtrace::trace_unsynchronized
+                               at 
+/rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\..\..\backtrace\src\backtrace\mod.rs:66
+   2:     0x7ff7bb6e26b9 - std::sys::backtrace::_print_fmt
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\sys\backtrace.rs:74
+   3:     0x7ff7bb6e26b9 - std::sys::backtrace::impl$0::print::impl$0::fmt
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\sys\backtrace.rs:44
+   4:     0x7ff7bb6edd4e - core::fmt::write
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core\src\fmt\mod.rs:0
+   5:     0x7ff7bb6e55c4 - core::io::write::default_write_fmt
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core\src\io\write.rs:402
+   6:     0x7ff7bb6e55c4 - core::io::write::Write::write_fmt<std::sys::stdio::windows::Stderr>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core\src\io\write.rs:335
+   7:     0x7ff7bb6da365 - std::sys::backtrace::BacktraceLock::print
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\sys\backtrace.rs:47
+   8:     0x7ff7bb6da365 - std::panicking::default_hook::closure$0
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\panicking.rs:289
+   9:     0x7ff7bb6dd612 - std::panicking::default_hook
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\panicking.rs:316
+  10:     0x7ff7bb6dd823 - std::panicking::panic_with_hook
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\panicking.rs:811
+  11:     0x7ff7bb6da474 - std::panicking::panic_handler::closure$0
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\panicking.rs:678
+  12:     0x7ff7bb6d955f - 
+std::sys::backtrace::__rust_end_short_backtrace<std::panicking::panic_handler::closure_env$0,never$>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\sys\backtrace.rs:182
+  13:     0x7ff7bb6da91e - std::panicking::panic_handler
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\panicking.rs:676
+  14:     0x7ff7bb6f2b6d - core::panicking::panic_fmt
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core\src\panicking.rs:80
+  15:     0x7ff7bb6d57ee - lab_errors::impl$0::drop
+                               at 
+D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\lab_errors\src\main.rs:20
+  16:     0x7ff7bb6d557e - core::ptr::drop_glue<lab_errors::DoublePanicGuard>
+                               at 
+<HOME>\.rustup\toolchains\1.100.0-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\core\src\ptr\mod.rs:848
+  17:     0x7ff7bb6d3af7 - lab_errors::main::closure$0
+                               at 
+D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\lab_errors\src\main.rs:38
+  18:     0x7ffe9f52a4a0 - _CxxFrameHandler3
+  19:     0x7ffe9f513ac0 - is_exception_typeof
+  20:     0x7ffe9f529827 - _C_specific_handler
+  21:     0x7ffe9f512d14 - is_exception_typeof
+  22:     0x7ffe9f52a29f - _CxxFrameHandler3
+  23:     0x7ffebbddabbf - _chkstk
+  24:     0x7ffebbc8dd30 - RtlUnwindEx
+  25:     0x7ffe9f529d76 - _C_specific_handler
+  26:     0x7ffe9f511cfc - is_exception_typeof
+  27:     0x7ffe9f512e0d - is_exception_typeof
+  28:     0x7ffe9f52a29f - _CxxFrameHandler3
+  29:     0x7ffebbddab3f - _chkstk
+  30:     0x7ffebbd36985 - RtlWow64GetCurrentMachine
+  31:     0x7ffebbc89f3d - RtlRaiseException
+  32:     0x7ffeb939569a - RaiseException
+  33:     0x7ffe9f5155f2 - CxxThrowException
+  34:     0x7ff7bb6e595d - panic_unwind::imp::throw_exception
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/panic_unwind\src\seh.rs:279
+  35:     0x7ff7bb6e58b5 - panic_unwind::imp::panic
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/panic_unwind\src\seh.rs:196
+  36:     0x7ff7bb6e58b5 - panic_unwind::__rust_start_panic
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/panic_unwind\src\lib.rs:91
+  37:     0x7ff7bb6da70f - std::panicking::rust_panic
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\panicking.rs:883
+  38:     0x7ff7bb6dd89e - std::panicking::panic_with_hook
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\panicking.rs:836
+  39:     0x7ff7bb6da474 - std::panicking::panic_handler::closure$0
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\panicking.rs:678
+  40:     0x7ff7bb6d955f - 
+std::sys::backtrace::__rust_end_short_backtrace<std::panicking::panic_handler::closure_env$0,never$>
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\sys\backtrace.rs:182
+  41:     0x7ff7bb6da91e - std::panicking::panic_handler
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\panicking.rs:676
+  42:     0x7ff7bb6f2b6d - core::panicking::panic_fmt
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core\src\panicking.rs:80
+  43:     0x7ff7bb6d3ad6 - lab_errors::main::closure$0
+                               at 
+D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\lab_errors\src\main.rs:37
+  44:     0x7ff7bb6d193e - std::panicking::catch_unwind::do_call<lab_errors::main::closure_env$0,never$>
+                               at 
+<HOME>\.rustup\toolchains\1.100.0-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\panicking.rs:573
+  45:     0x7ff7bb6d6263 - std::panic::catch_unwind<lab_errors::main::closure_env$1,never$>
+  46:     0x7ff7bb6d619c - std::panicking::catch_unwind
+                               at 
+<HOME>\.rustup\toolchains\1.100.0-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\panicking.rs:541
+  47:     0x7ff7bb6d619c - std::panic::catch_unwind<lab_errors::main::closure_env$0,never$>
+                               at 
+<HOME>\.rustup\toolchains\1.100.0-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\panic.rs:359
+  48:     0x7ff7bb6d2c63 - lab_errors::main
+                               at 
+D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\lab_errors\src\main.rs:35
+  49:     0x7ff7bb6d5a4b - core::ops::function::FnOnce::call_once<void (*)(),tuple$<> >
+                               at <HOME>\.rustup\toolchains\1.100.0-x86_64-pc-windows-msvc\lib\rustlib\src\rust
+\library\core\src\ops\function.rs:250
+  50:     0x7ff7bb6d476e - std::sys::backtrace::__rust_begin_short_backtrace<void (*)(),tuple$<> >
+                               at <HOME>\.rustup\toolchains\1.100.0-x86_64-pc-windows-msvc\lib\rustlib\src\rust
+\library\std\src\sys\backtrace.rs:166
+  51:     0x7ff7bb6d5fb1 - std::rt::lang_start::closure$0<tuple$<> >
+                               at 
+<HOME>\.rustup\toolchains\1.100.0-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\rt.rs:206
+  52:     0x7ff7bb6dc3f7 - std::rt::lang_start_internal::closure$0
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\rt.rs:175
+  53:     0x7ff7bb6dc3f7 - std::panicking::catch_unwind::do_call
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\panicking.rs:573
+  54:     0x7ff7bb6dc3f7 - std::panicking::catch_unwind
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\panicking.rs:541
+  55:     0x7ff7bb6dc3f7 - std::panic::catch_unwind
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\panic.rs:359
+  56:     0x7ff7bb6dc3f7 - std::rt::lang_start_internal
+                               at /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/std\src\rt.rs:171
+  57:     0x7ff7bb6d5f9a - std::rt::lang_start<tuple$<> >
+                               at 
+<HOME>\.rustup\toolchains\1.100.0-x86_64-pc-windows-msvc\lib\rustlib\src\rust\library\std\src\rt.rs:205
+  58:     0x7ff7bb6d36e9 - main
+  59:     0x7ff7bb6f0ebf - invoke_main
+                               at F:\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:78
+  60:     0x7ff7bb6f0ebf - __scrt_common_main_seh
+                               at F:\1\s\src\vctools\crt\vcstartup\src\startup\exe_common.inl:288
+  61:     0x7ffeb9a5dda7 - BaseThreadInitThunk
+  62:     0x7ffebbd39c5c - RtlUserThreadStart
+
+exit=-1073740791 (hex 0xC0000409)
+=== 6. panic=unwind vs panic=abort ===
+cargo : 
+At line:16 char:1
++ cargo +1.100.0 run -q -- panic-mode 2>&1 | Out-String | Add-Content $ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+thread 'main' (6252) panicked at src\main.rs:51:17:
+boom
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+DropProbe dropped
+catch_unwind returned is_err=true
+
+unwind exit=0
+cargo : 
+At line:19 char:1
++ cargo +1.100.0 run -q --target-dir target_abort -- panic-mode 2>&1 |  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+thread 'main' (4764) panicked at src\main.rs:51:17:
+boom
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+abort exit=-1073740791 (hex 0xC0000409)
+=== 7. debug_assert dev vs release ===
+debug_assert side effect ran=true
+
+debug_assert side effect ran=false
+
