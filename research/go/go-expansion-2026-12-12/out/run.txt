@@ -1,0 +1,112 @@
+=== ENV ===
+go version go1.27.4 linux/amd64
+linux
+amd64
+linux
+amd64
+1
+cross linux/arm64 CGO_ENABLED=0
+dist list count=47
+
+=== MAIN LAB ===
+=== 1. STYLE: NIL VS EMPTY SLICES & DEFENSIVE COPY ===
+nilSlice: len=0 isNil=true json=null
+emptySlice: len=0 isNil=false json=[]
+DeepEqual(nil, empty)=false
+after caller mutates in[0]=99: uncopied=[99 2 3] copied=[1 2 3]
+
+=== 2. OBSERVABILITY: SLOG, RUNTIME/METRICS, FLIGHTRECORDER ===
+LevelVar zero=INFO debugLazyCalls=0
+after lv.Set(Debug): debugLazyCalls=1 line={"time":"2026-12-12T00:25:57.074569404Z","level":"DEBUG","msg":"shown","token":"[REDACTED]","lazy":"computed"}
+MultiHandler Enabled(Info)=true Enabled(Debug)=false
+MultiHandler infoBufLen=57 errBufLen=0
+AllocsPerRun(DiscardHandler): Info=0 LogAttrs=0
+AllocsPerRun(JSONHandler->io.Discard): Info=0 LogAttrs=0
+runtime/metrics /sched/pauses/total/gc:seconds kind=3
+FlightRecorder: enabledAfterStop=false writeBytes=2478 writeErr=<nil> secondStartErr=flight recorder already enabled
+
+=== 3. AST & CODE GENERATION ===
+IsGenerated(valid+ParseComments): err=<nil> isGen=true
+IsGenerated(valid+Mode0): err=<nil> isGen=false
+IsGenerated(missingPeriod): err=<nil> isGen=false
+IsGenerated(afterPackage): err=<nil> isGen=false
+format.Source(broken): len=0 err=2:14: expected ')', found '{'
+
+=== 4. HTTP ROUNDTRIPPER, HTTPTRACE & REVERSEPROXY ===
+ReverseProxy(Rewrite)  hostile req -> status=200 body=host=127.0.0.1:36921 xff="127.0.0.1" auth="trusted" clientAuth=""
+ReverseProxy(Director) hostile req -> status=200 body=host=127.0.0.1:36921 xff="1.2.3.4, 127.0.0.1" auth="" clientAuth=""
+2026/12/12 00:25:57 http: proxy error: ReverseProxy must have exactly one of Director or Rewrite set
+ReverseProxy(both Rewrite+Director): panic=<nil> status=502
+RoundTripper req0 origHeader="" backendSaw=host=127.0.0.1:36921 xff="" auth="" clientAuth="rt-ok"
+httptrace composed order=[child parent child parent] reused=[false true]
+httptrace.WithClientTrace(ctx, nil) panic=nil trace
+
+=== 5. GO:EMBED DEFAULT VS ALL: ===
+embed assets     -> [assets/visible.txt]
+embed all:assets -> [assets/.hidden.txt assets/_under.txt assets/visible.txt]
+
+=== GOFMT DOC COMMENTS ===
+diff doclab/doclab.go.orig doclab/doclab.go
+--- doclab/doclab.go.orig
++++ doclab/doclab.go
+@@ -6,11 +6,12 @@
+ //
+ // Legacy Heading
+ //
+-//   * bullet one
+-//   * bullet two
+-//
+-//   1) numbered one
+-//   2) numbered two
++//   - bullet one
++//
++//   - bullet two
++//
++//     1) numbered one
++//     2) numbered two
+ func Add(a, b int) int { return a + b }
+ 
+ func helperHidden() int { return 7 }
+
+=== GO DOC ===
+func Add(a, b int) int
+func PrintSum(a, b int)
+--- with -u ---
+package doclab // import "example.com/golab/doclab"
+
+func Add(a, b int) int
+func PrintSum(a, b int)
+func helperHidden() int
+
+=== GO TEST DOCLAB ===
+=== RUN   TestExportTestBridge
+--- PASS: TestExportTestBridge (0.00s)
+=== RUN   TestSynctestInstantSleep
+    doclab_test.go:42: 10s fake sleep took real=17.701µs
+--- PASS: TestSynctestInstantSleep (0.00s)
+=== RUN   TestSetenvParallelPanic
+=== PAUSE TestSetenvParallelPanic
+=== RUN   TestChdirParallelPanic
+=== PAUSE TestChdirParallelPanic
+=== CONT  TestSetenvParallelPanic
+    doclab_test.go:52: t.Setenv in parallel test panicked: testing: test using t.Setenv, t.Chdir, or cryptotest.SetGlobalRandom can not use t.Parallel
+--- PASS: TestSetenvParallelPanic (0.00s)
+=== CONT  TestChdirParallelPanic
+    doclab_test.go:65: t.Chdir in parallel test panicked: testing: test using t.Setenv, t.Chdir, or cryptotest.SetGlobalRandom can not use t.Parallel
+--- PASS: TestChdirParallelPanic (0.00s)
+=== RUN   ExampleAdd
+--- PASS: ExampleAdd (0.00s)
+=== RUN   ExampleAdd_unordered
+--- PASS: ExampleAdd_unordered (0.00s)
+PASS
+ok  	example.com/golab/doclab	0.007s
+
+=== GO GENERATE ===
+sh -c echo pkg=genlab file=genlab.go os=linux arch=amd64
+pkg=genlab file=genlab.go os=linux arch=amd64
+echo *.go > out.txt
+*.go > out.txt
+
+=== BUILDMODE PIE ===
+pie exit=0
+-rwxr-xr-x 1 root root 13M Dec 12 00:26 /tmp/golab-pie

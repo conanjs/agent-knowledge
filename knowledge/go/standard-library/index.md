@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: subtopic
 topic: go/standard-library
-last-updated: 2026-12-04
+last-updated: 2026-12-12
 ---
 
 # Go standard library essentials
@@ -15,6 +15,7 @@ The standard-library APIs (application programming interfaces) most Go code touc
 | [iterators.md](iterators.md) | concept | Range over functions (Go 1.23), `iter.Seq`/`Seq2`, the `yield` contract and its panic, cleanup on `break`, single-use iterators, `iter.Pull` and `stop`, standard iterator functions, a paginated source as an iterator | verified |
 | [io-and-encoding-json.md](io-and-encoding-json.md) | concept | The `io.Reader`/`Writer` contracts and `io.EOF`, `Copy`/`ReadAll`/`ReadFull`, limit/tee/multi adapters, `bufio.Writer.Flush` and the 64 KiB `Scanner` limit; `encoding/json` tags, `omitempty` versus `omitzero`, decoding rules, and the stricter `encoding/json/v2` defaults of Go 1.27 | verified |
 | [net-http.md](net-http.md) | concept | Handlers and middleware, Go 1.22 `ServeMux` patterns and precedence, server and client timeouts, closing bodies, request-context cancellation, handler panics, graceful `Shutdown`, testing with `httptest` | verified |
+| [http-roundtripper-and-reverse-proxy.md](http-roundtripper-and-reverse-proxy.md) | concept | Outbound client middleware (`http.RoundTripper` contract: clone before mutating, never convert HTTP status codes to errors, always close `req.Body`), `httptrace.ClientTrace` hooks, and `httputil.ReverseProxy` (`Rewrite` vs deprecated `Director`, header stripping, `SetXForwarded`, SSE `FlushInterval`, WebSocket upgrades) | verified |
 | [fmt-and-printing.md](fmt-and-printing.md) | concept | The Print, Sprint, Fprint and Append families and their spacing, general and per-type verbs, width, precision, flags, `*` and `[n]`, nil values, the order fmt checks `Format`/`GoString`/`Error`/`String`, the `String` recursion trap, the `%!` error notes, Scan in brief, `go vet`'s printf check | verified |
 | [log-and-slog.md](log-and-slog.md) | concept | `log` (Print, Fatal and its `os.Exit(1)`, Panic, flags) and `log/slog`: the Logger-to-Handler pipeline, text and JSON handlers, `!BADKEY`, levels and `HandlerOptions`, the `SetDefault` bridge, `With` and groups, `LogValuer`, Context methods, `LogAttrs`, `DiscardHandler` (Go 1.24), `NewMultiHandler` (Go 1.26), writing a Handler | verified |
 | [random-numbers-and-uuids.md](random-numbers-and-uuids.md) | concept | `math/rand/v2` (automatic seeding, no `Seed`, PCG and ChaCha8, `N`, Go 1.27 `(*Rand).N`), the seeding GODEBUG settings of `math/rand`, `crypto/rand` (`Read` crashes on failure since Go 1.24, `Text`), the Go 1.27 `uuid` package (versions 4 and 7, parsing, ordering, JSON) | verified |
