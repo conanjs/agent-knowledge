@@ -1,0 +1,19 @@
+# command: bash -c scripts/deploy_matrix.sh target/prof round1; scripts/deploy_matrix.sh target/prof round2
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): tokio 1.54.2, tokio-rustls 0.26.6, rustls 0.23.49, rcgen 0.14.12, aws-lc-rs 1.20.0, aws-lc-sys 0.48.0
+
+round1 release    build   86.2 s  exe   3217408 bytes  pdb 2895872  run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+round1 rel-strip  build   78.2 s  exe   3218944 bytes  pdb 2895872  run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+round1 rel-lto    build   89.8 s  exe   3016192 bytes  pdb 1929216  run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+round1 rel-cu1    build   87.3 s  exe   2949120 bytes  pdb 2527232  run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+round1 rel-abort  build   81.1 s  exe   2695680 bytes  pdb 2805760  run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+round1 deploy     build   97.7 s  exe   2401280 bytes  pdb 1896448  run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+round2 release    build   73.3 s  exe   3217408 bytes  pdb 2895872  run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+round2 rel-strip  build   74.9 s  exe   3218944 bytes  pdb 2895872  run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+round2 rel-lto    build   91.7 s  exe   3016192 bytes  pdb 1929216  run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+round2 rel-cu1    build   91.4 s  exe   2949120 bytes  pdb 2527232  run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+round2 rel-abort  build   71.3 s  exe   2695680 bytes  pdb 2805760  run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+round2 deploy     build   91.7 s  exe   2401280 bytes  pdb 1896448  run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+# exit code: 0

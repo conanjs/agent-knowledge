@@ -1,0 +1,36 @@
+# command: bash -c echo '== cargo nextest list'; cargo +stable nextest list -p testing-lab; echo '== cargo test --doc'; cargo +stable test -p testing-lab --doc
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): mockall 0.15.0, insta 1.49.0, serde 1.0.230
+
+== cargo nextest list
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+testing-lab tests::async_trait_mock
+testing-lab tests::rename_in_order
+testing-lab tests::rename_saves_and_audits
+testing-lab::runner flaky_once
+testing-lab::runner global_one
+testing-lab::runner global_two
+testing-lab::runner slow_a
+testing-lab::runner slow_b
+testing-lab::runner slow_c
+testing-lab::runner slow_d
+testing-lab::runner slow_e
+testing-lab::runner slow_f
+testing-lab::runner slow_g
+testing-lab::runner slow_h
+testing-lab::snapshots invoice_json_redacted
+testing-lab::snapshots lines_debug
+testing-lab::snapshots receipt_text
+== cargo test --doc
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.52s
+   Doc-tests testing_lab
+
+running 1 test
+test testing-lab\src\lib.rs - add (line 7) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 1.16s; merged doctests compilation took 0.99s
+# exit code: 0

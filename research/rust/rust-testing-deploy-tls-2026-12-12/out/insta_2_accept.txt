@@ -1,0 +1,60 @@
+# command: bash -c echo '== accept with -p (not supported)'; cargo +stable insta accept -p testing-lab; echo "exit=$?"; echo '== pending, then accept with --manifest-path'; cargo +stable insta pending-snapshots --manifest-path testing-lab/Cargo.toml; cargo +stable insta accept --manifest-path testing-lab/Cargo.toml; echo "exit=$?"; echo '== files'; ls testing-lab/tests/snapshots; echo '== invoice_json_redacted.snap'; cat testing-lab/tests/snapshots/snapshots__invoice_json_redacted.snap
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): mockall 0.15.0, insta 1.49.0, serde 1.0.230
+
+== accept with -p (not supported)
+error: unexpected argument '-p' found
+
+Usage: cargo insta accept [OPTIONS]
+
+For more information, try '--help'.
+exit=2
+== pending, then accept with --manifest-path
+Pending snapshots:
+  testing-lab/tests/snapshots/snapshots__invoice_json_redacted.snap
+  testing-lab/tests/snapshots/snapshots__lines_debug.snap
+  testing-lab/tests/snapshots/snapshots__receipt_text.snap
+
+To review a snapshot: cargo insta review --snapshot 'testing-lab/tests/snapshots/snapshots__invoice_json_redacted.snap'
+To accept a snapshot: cargo insta accept --snapshot 'testing-lab/tests/snapshots/snapshots__invoice_json_redacted.snap'
+To reject a snapshot: cargo insta reject --snapshot 'testing-lab/tests/snapshots/snapshots__invoice_json_redacted.snap'
+
+To review all interactively: cargo insta review
+To accept all: cargo insta accept
+To reject all: cargo insta reject
+insta review finished
+accepted:
+  testing-lab/tests/snapshots.rs (invoice_json_redacted.snap)
+  testing-lab/tests/snapshots.rs (lines_debug.snap)
+  testing-lab/tests/snapshots.rs (receipt_text.snap)
+exit=0
+== files
+snapshots__invoice_json_redacted.snap
+snapshots__lines_debug.snap
+snapshots__receipt_text.snap
+== invoice_json_redacted.snap
+---
+source: testing-lab/tests/snapshots.rs
+expression: "build_invoice(\"ACME\", lines())"
+---
+{
+  "id": "[id]",
+  "created_at": "[timestamp]",
+  "customer": "ACME",
+  "lines": [
+    {
+      "sku": "BOLT-10",
+      "qty": 4,
+      "unit_cents": 125
+    },
+    {
+      "sku": "NUT-10",
+      "qty": 4,
+      "unit_cents": 40
+    }
+  ],
+  "total_cents": 660
+}
+# exit code: 0

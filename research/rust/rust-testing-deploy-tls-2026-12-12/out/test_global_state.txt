@@ -1,0 +1,43 @@
+# command: bash -c echo '== cargo test'; LAB_GLOBAL=1 cargo +stable test -p testing-lab --test runner global; echo "exit=$?"; echo '== cargo nextest run'; LAB_GLOBAL=1 cargo +stable nextest run -p testing-lab --test runner global; echo "exit=$?"
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): mockall 0.15.0, insta 1.49.0, serde 1.0.230
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests\runner.rs (target\debug\build\testing-lab/42e5871447c9b45c\out\runner-42e5871447c9b45c.exe)
+
+running 2 tests
+test global_one ... ok
+test global_two ... FAILED
+
+failures:
+
+---- global_two stdout ----
+
+thread 'global_two' (9308) panicked at testing-lab\tests\runner.rs:42:9:
+assertion `left == right` failed: global_two saw COUNTER=1: another test in this process ran first
+  left: 1
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    global_two
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p testing-lab --test runner`
+exit=101
+== cargo nextest run
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+────────────
+ Nextest run ID ba82fd40-4aeb-4260-81a9-77ae15805079 with nextest profile: default
+    Starting 2 tests across 1 binary (10 tests skipped)
+        PASS [   0.028s] (1/2) testing-lab::runner global_one
+        PASS [   0.037s] (2/2) testing-lab::runner global_two
+────────────
+     Summary [   0.037s] 2 tests run: 2 passed, 10 skipped
+exit=0
+# exit code: 0

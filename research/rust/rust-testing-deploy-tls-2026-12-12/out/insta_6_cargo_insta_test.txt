@@ -1,0 +1,34 @@
+# command: bash -c LAB_RECEIPT_V2=1 cargo +stable insta test -p testing-lab --test snapshots; echo "exit=$?"; echo '== files'; ls testing-lab/tests/snapshots; cargo +stable insta reject --manifest-path testing-lab/Cargo.toml; echo '== files after reject'; ls testing-lab/tests/snapshots
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): mockall 0.15.0, insta 1.49.0, serde 1.0.230
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running tests\snapshots.rs (target\debug\build\testing-lab/574fe46babb07d7e\out\snapshots-574fe46babb07d7e.exe)
+
+running 3 tests
+test invoice_json_redacted ... ok
+test lines_debug ... ok
+stored new snapshot <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\testing-lab\tests\snapshots\snapshots__receipt_text.snap.new
+test receipt_text ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+stored new snapshot <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\testing-lab\tests\snapshots\snapshots__receipt_text.snap.new
+info: 1 snapshot to review
+use `cargo insta review` to review snapshots
+exit=1
+== files
+snapshots__invoice_json_redacted.snap
+snapshots__lines_debug.snap
+snapshots__receipt_text.snap
+snapshots__receipt_text.snap.new
+insta review finished
+rejected:
+  testing-lab/tests/snapshots.rs (receipt_text.snap)
+== files after reject
+snapshots__invoice_json_redacted.snap
+snapshots__lines_debug.snap
+snapshots__receipt_text.snap
+# exit code: 0

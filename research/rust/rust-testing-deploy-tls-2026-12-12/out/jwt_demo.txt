@@ -1,0 +1,27 @@
+# command: cargo +stable run -p tls-lab --bin jwt_demo
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): jsonwebtoken 12.0.0, aws-lc-rs 1.20.0, rcgen 0.14.12, getrandom 0.2.17/0.4.4, base64 0.23.1, serde_json 1.0.157
+
+   Compiling tls-lab v0.1.0 (<REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\tls-lab)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.79s
+     Running `target\debug\jwt_demo.exe`
+Validation::new(HS256): leeway=60 validate_exp=true validate_nbf=false required={"exp"}
+1 valid HS256                                -> OK sub=user-42 alg=HS256
+2 exp 30 s ago (inside 60 s leeway)          -> OK sub=user-42 alg=HS256
+3 exp 120 s ago                              -> Err(ExpiredSignature)
+4 exp 30 s ago, leeway = 0                   -> Err(ExpiredSignature)
+5 aud=billing-api                            -> Err(InvalidAudience)
+6 token has aud, validation sets none        -> Err(InvalidAudience)
+7 iss=https://evil.example                   -> Err(InvalidIssuer)
+8 no exp claim                               -> Err(MissingRequiredClaim("exp"))
+9 signature tampered                         -> Err(InvalidSignature)
+10 alg=none, empty signature                 -> Err(Json(Error("unknown variant `none`, expected one of `HS256`, `HS384`, `HS512`, `ES256`, `ES384`, `RS256`, `RS384`, `RS512`, `PS256`, `PS384`, `PS512`, `EdDSA`", line: 1, column: 13)))
+   decode_header(alg=none)                   -> Err(Json(Error("unknown variant `none`, expected one of `HS256`, `HS384`, `HS512`, `ES256`, `ES384`, `RS256`, `RS384`, `RS512`, `PS256`, `PS384`, `PS512`, `EdDSA`", line: 1, column: 13)))
+ES256 server holds only the public key: -----BEGIN PUBLIC KEY----- (182 bytes PEM)
+11 valid ES256                               -> OK sub=user-42 alg=ES256
+12 forged HS256 vs ES256 key+Validation      -> Err(InvalidAlgorithm)
+13 forged, Validation allows ES256+HS256     -> Err(InvalidKeyFormat)
+14 forged, alg+key chosen from header        -> OK sub=user-42 alg=HS256
+# exit code: 0

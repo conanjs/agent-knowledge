@@ -1,0 +1,201 @@
+# command: bash -c echo '== nextest default (fail-fast), -j 1'; cargo +stable nextest run -p testing-lab --test runner --run-ignored all -j 1; echo "exit=$?"; echo '== nextest --no-fail-fast, -j 1'; cargo +stable nextest run -p testing-lab --test runner --run-ignored all -j 1 --no-fail-fast; echo "exit=$?"; echo '== cargo test, two failing binaries (--lib, --test runner)'; cargo +stable test -p testing-lab --lib --test runner -- --include-ignored; echo "exit=$?"; echo '== cargo test --no-fail-fast, same binaries'; cargo +stable test -p testing-lab --lib --test runner --no-fail-fast -- --include-ignored; echo "exit=$?"
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): mockall 0.15.0, insta 1.49.0, serde 1.0.230
+
+== nextest default (fail-fast), -j 1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+────────────
+ Nextest run ID b5635a24-978c-4cab-9057-6b38d9190bb1 with nextest profile: default
+    Starting 12 tests across 1 binary
+        PASS [   0.022s] ( 1/12) testing-lab::runner flaky_once
+        PASS [   0.021s] ( 2/12) testing-lab::runner global_one
+        PASS [   0.021s] ( 3/12) testing-lab::runner global_two
+        FAIL [   0.022s] ( 4/12) testing-lab::runner planted_failure
+  stdout ───
+
+    running 1 test
+    test planted_failure ... FAILED
+
+    failures:
+
+    failures:
+        planted_failure
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'planted_failure' (27448) panicked at testing-lab\tests\runner.rs:52:5:
+    assertion `left == right` failed: planted failure
+      left: 2
+     right: 3
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure
+────────────
+     Summary [   0.088s] 4/12 tests run: 3 passed, 1 failed, 0 skipped
+        FAIL [   0.022s] ( 4/12) testing-lab::runner planted_failure
+warning: 8/12 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed
+exit=100
+== nextest --no-fail-fast, -j 1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+────────────
+ Nextest run ID 4ecc11b9-1f91-4d27-a838-c34d5630da94 with nextest profile: default
+    Starting 12 tests across 1 binary
+        PASS [   0.024s] ( 1/12) testing-lab::runner flaky_once
+        PASS [   0.022s] ( 2/12) testing-lab::runner global_one
+        PASS [   0.022s] ( 3/12) testing-lab::runner global_two
+        FAIL [   0.025s] ( 4/12) testing-lab::runner planted_failure
+  stdout ───
+
+    running 1 test
+    test planted_failure ... FAILED
+
+    failures:
+
+    failures:
+        planted_failure
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'planted_failure' (22688) panicked at testing-lab\tests\runner.rs:52:5:
+    assertion `left == right` failed: planted failure
+      left: 2
+     right: 3
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+        PASS [   0.323s] ( 5/12) testing-lab::runner slow_a
+        PASS [   0.319s] ( 6/12) testing-lab::runner slow_b
+        PASS [   0.320s] ( 7/12) testing-lab::runner slow_c
+        PASS [   0.322s] ( 8/12) testing-lab::runner slow_d
+        PASS [   0.318s] ( 9/12) testing-lab::runner slow_e
+        PASS [   0.321s] (10/12) testing-lab::runner slow_f
+        PASS [   0.320s] (11/12) testing-lab::runner slow_g
+        PASS [   0.320s] (12/12) testing-lab::runner slow_h
+────────────
+     Summary [   2.658s] 12 tests run: 11 passed, 1 failed, 0 skipped
+        FAIL [   0.025s] ( 4/12) testing-lab::runner planted_failure
+error: test run failed
+exit=100
+== cargo test, two failing binaries (--lib, --test runner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests src\lib.rs (target\debug\build\testing-lab/4aa21eab2bfb7760\out\testing_lab-4aa21eab2bfb7760.exe)
+
+running 6 tests
+test tests::async_trait_mock ... ok
+test tests::rename_saves_and_audits ... ok
+test tests::fail_called_too_few_times ... FAILED
+test tests::rename_in_order ... ok
+test tests::fail_sequence_violation ... FAILED
+test tests::fail_unexpected_argument ... FAILED
+
+failures:
+
+---- tests::fail_called_too_few_times stdout ----
+
+thread 'tests::fail_called_too_few_times' (30672) panicked at testing-lab\src\lib.rs:57:18:
+MockUserRepo::save: Expectation(<anything>) called 0 time(s) which is fewer than expected 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::fail_sequence_violation stdout ----
+
+thread 'tests::fail_sequence_violation' (9656) panicked at <HOME>\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\mockall-0.15.0\src\lib.rs:1856:9:
+MockUserRepo::find(1): Method sequence violation
+
+---- tests::fail_unexpected_argument stdout ----
+
+thread 'tests::fail_unexpected_argument' (15072) panicked at testing-lab\src\lib.rs:57:18:
+MockUserRepo::find(8): No matching expectation found
+
+
+failures:
+    tests::fail_called_too_few_times
+    tests::fail_sequence_violation
+    tests::fail_unexpected_argument
+
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p testing-lab --lib`
+exit=101
+== cargo test --no-fail-fast, same binaries
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests src\lib.rs (target\debug\build\testing-lab/4aa21eab2bfb7760\out\testing_lab-4aa21eab2bfb7760.exe)
+
+running 6 tests
+test tests::async_trait_mock ... ok
+test tests::rename_in_order ... ok
+test tests::fail_called_too_few_times ... FAILED
+test tests::fail_unexpected_argument ... FAILED
+test tests::fail_sequence_violation ... FAILED
+test tests::rename_saves_and_audits ... ok
+
+failures:
+
+---- tests::fail_called_too_few_times stdout ----
+
+thread 'tests::fail_called_too_few_times' (2480) panicked at testing-lab\src\lib.rs:57:18:
+MockUserRepo::save: Expectation(<anything>) called 0 time(s) which is fewer than expected 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::fail_unexpected_argument stdout ----
+
+thread 'tests::fail_unexpected_argument' (31292) panicked at testing-lab\src\lib.rs:57:18:
+MockUserRepo::find(8): No matching expectation found
+
+---- tests::fail_sequence_violation stdout ----
+
+thread 'tests::fail_sequence_violation' (14716) panicked at <HOME>\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\mockall-0.15.0\src\lib.rs:1856:9:
+MockUserRepo::find(1): Method sequence violation
+
+
+failures:
+    tests::fail_called_too_few_times
+    tests::fail_sequence_violation
+    tests::fail_unexpected_argument
+
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p testing-lab --lib`
+     Running tests\runner.rs (target\debug\build\testing-lab/42e5871447c9b45c\out\runner-42e5871447c9b45c.exe)
+
+running 12 tests
+test flaky_once ... ok
+test global_one ... ok
+test global_two ... ok
+test planted_failure ... FAILED
+test slow_g ... ok
+test slow_d ... ok
+test slow_f ... ok
+test slow_c ... ok
+test slow_e ... ok
+test slow_a ... ok
+test slow_h ... ok
+test slow_b ... ok
+
+failures:
+
+---- planted_failure stdout ----
+
+thread 'planted_failure' (30940) panicked at testing-lab\tests\runner.rs:52:5:
+assertion `left == right` failed: planted failure
+  left: 2
+ right: 3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    planted_failure
+
+test result: FAILED. 11 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+error: test failed, to rerun pass `-p testing-lab --test runner`
+error: 2 targets failed:
+    `-p testing-lab --lib`
+    `-p testing-lab --test runner`
+exit=101
+# exit code: 0

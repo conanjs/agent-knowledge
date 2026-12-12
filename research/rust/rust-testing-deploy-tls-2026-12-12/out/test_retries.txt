@@ -1,0 +1,59 @@
+# command: bash -c echo '== cargo test'; LAB_FLAKY_FILE=<REPO>/research/rust/rust-testing-deploy-tls-2026-12-12/target/labtmp/flaky-cargo cargo +stable test -p testing-lab --test runner flaky; echo "exit=$?"; echo '== cargo nextest run --retries 2'; LAB_FLAKY_FILE=<REPO>/research/rust/rust-testing-deploy-tls-2026-12-12/target/labtmp/flaky-nextest cargo +stable nextest run -p testing-lab --test runner --retries 2 flaky; echo "exit=$?"
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): mockall 0.15.0, insta 1.49.0, serde 1.0.230
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests\runner.rs (target\debug\build\testing-lab/42e5871447c9b45c\out\runner-42e5871447c9b45c.exe)
+
+running 1 test
+test flaky_once ... FAILED
+
+failures:
+
+---- flaky_once stdout ----
+
+thread 'flaky_once' (31060) panicked at testing-lab\tests\runner.rs:30:13:
+flaky_once: first attempt fails
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    flaky_once
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p testing-lab --test runner`
+exit=101
+== cargo nextest run --retries 2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+────────────
+ Nextest run ID a348d84e-cd80-4f83-9fd7-ba0ff9ddd865 with nextest profile: default
+    Starting 1 test across 1 binary (11 tests skipped)
+  TRY 1 FAIL [   0.027s] (───) testing-lab::runner flaky_once
+  stdout ───
+
+    running 1 test
+    test flaky_once ... FAILED
+
+    failures:
+
+    failures:
+        flaky_once
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'flaky_once' (27488) panicked at testing-lab\tests\runner.rs:30:13:
+    flaky_once: first attempt fails
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  TRY 2 PASS [   0.019s] (1/1) testing-lab::runner flaky_once
+────────────
+     Summary [   0.055s] 1 test run: 1 passed (1 flaky), 11 skipped
+   FLAKY 2/3 [   0.019s] (1/1) testing-lab::runner flaky_once
+exit=0
+# exit code: 0

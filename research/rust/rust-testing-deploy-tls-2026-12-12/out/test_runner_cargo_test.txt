@@ -1,0 +1,82 @@
+# command: bash -c for i in 1 2 3; do echo "== run $i"; rm -f <REPO>/research/rust/rust-testing-deploy-tls-2026-12-12/target/labtmp/pids-cargo.txt; time LAB_PID_LOG=<REPO>/research/rust/rust-testing-deploy-tls-2026-12-12/target/labtmp/pids-cargo.txt cargo +stable test -p testing-lab --test runner; echo 'distinct PIDs:' $(cut -d= -f2 <REPO>/research/rust/rust-testing-deploy-tls-2026-12-12/target/labtmp/pids-cargo.txt | sort -u | wc -l) 'of' $(wc -l < <REPO>/research/rust/rust-testing-deploy-tls-2026-12-12/target/labtmp/pids-cargo.txt) 'tests'; done
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): mockall 0.15.0, insta 1.49.0, serde 1.0.230
+
+== run 1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running tests\runner.rs (target\debug\build\testing-lab/42e5871447c9b45c\out\runner-42e5871447c9b45c.exe)
+
+running 12 tests
+test planted_failure ... ignored
+test flaky_once ... ok
+test global_two ... ok
+test global_one ... ok
+test slow_a ... ok
+test slow_f ... ok
+test slow_b ... ok
+test slow_h ... ok
+test slow_g ... ok
+test slow_e ... ok
+test slow_d ... ok
+test slow_c ... ok
+
+test result: ok. 11 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+
+real	0m0.629s
+user	0m0.015s
+sys	0m0.015s
+distinct PIDs: 1 of 8 tests
+== run 2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running tests\runner.rs (target\debug\build\testing-lab/42e5871447c9b45c\out\runner-42e5871447c9b45c.exe)
+
+running 12 tests
+test planted_failure ... ignored
+test global_one ... ok
+test global_two ... ok
+test flaky_once ... ok
+test slow_c ... ok
+test slow_a ... ok
+test slow_g ... ok
+test slow_h ... ok
+test slow_d ... ok
+test slow_f ... ok
+test slow_e ... ok
+test slow_b ... ok
+
+test result: ok. 11 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+
+real	0m0.610s
+user	0m0.000s
+sys	0m0.000s
+distinct PIDs: 1 of 8 tests
+== run 3
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running tests\runner.rs (target\debug\build\testing-lab/42e5871447c9b45c\out\runner-42e5871447c9b45c.exe)
+
+running 12 tests
+test planted_failure ... ignored
+test flaky_once ... ok
+test global_one ... ok
+test global_two ... ok
+test slow_c ... ok
+test slow_a ... ok
+test slow_e ... ok
+test slow_d ... ok
+test slow_g ... ok
+test slow_h ... ok
+test slow_f ... ok
+test slow_b ... ok
+
+test result: ok. 11 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+
+real	0m0.603s
+user	0m0.000s
+sys	0m0.031s
+distinct PIDs: 1 of 8 tests
+# exit code: 0
