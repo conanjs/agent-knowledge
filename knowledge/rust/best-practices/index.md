@@ -2,16 +2,18 @@
 schema: topic-index/v1
 kind: subtopic
 topic: rust/best-practices
-last-updated: 2026-12-03
+last-updated: 2026-12-11
 ---
 
 # Rust best practices
 
-77 practices for writing Rust, in eight small catalogs, each practice with the situation it applies to, what to prefer, when it matters, and its evidence: a run in this knowledge base's Rust 1.100.0 lab, a statement of the official docs or the project's source, or both. Two deep dives hold the labs behind them: 56 experiments on memory, I/O, untrusted input, lints, dependencies and tests, and 21 synchronization programs for threads and Tokio tasks. A how-to covers fuzzing with cargo-fuzz and running `unsafe` code under AddressSanitizer, ThreadSanitizer and Miri, on Linux and on Windows. These docs assume the language itself (taught in the other `rust/` subtopics, in the order of `rust/learning-path.md`) and link to those docs instead of repeating them. Not covered: web frameworks, GUI toolkits, embedded hardware access, and unsafe-code guidelines beyond `forbid(unsafe_code)` (see `rust/unsafe/`).
+96 practices for writing Rust, in ten small catalogs, each practice with the situation it applies to, what to prefer, when it matters, and its evidence: a run in this knowledge base's Rust 1.100.0 lab, a statement of the official docs or the project's source, or both. Two deep dives hold the labs behind the first eight catalogs: 56 experiments on memory, I/O, untrusted input, lints, dependencies and tests, and 21 synchronization programs for threads and Tokio tasks; the style-guide (`RB-N`) and error-handling (`RB-E`) catalogs carry their own Rust 1.100.0 lab in `research/rust/rust-expansion-2026-12-11/`. A how-to covers fuzzing with cargo-fuzz and running `unsafe` code under AddressSanitizer, ThreadSanitizer and Miri, on Linux and on Windows. These docs assume the language itself (taught in the other `rust/` subtopics, in the order of `rust/learning-path.md`) and link to those docs instead of repeating them. Not covered: web frameworks, GUI toolkits, embedded hardware access, and unsafe-code guidelines beyond `forbid(unsafe_code)` (see `rust/unsafe/`).
 
 ## Docs
 | Doc | Type | Summary | Status |
 |---|---|---|---|
+| [code-style-and-naming.md](code-style-and-naming.md) | reference | Ten style-guide practices: RFC 430 casing and acronym Clippy config, module/enum stuttering, stable vs unstable `rustfmt.toml` keys and style edition 2024, explicit imports, consistent module file layout, `let … else` and `let` chains, `matches!`, inline format args and literals, the `unreachable_pub` vs `redundant_pub_crate` conflict, `#[rustfmt::skip]` and `let _ =` guard drops (`RB-N`) | verified |
+| [error-handling-and-panics.md](error-handling-and-panics.md) | reference | Nine error and panic practices: boxing large `Result` errors, lazy `*_else` fallbacks and `or_fun_call`, banning `unwrap`/indexing on fallible paths, preserving `Error::source()`, matching `io::ErrorKind` over `Display` text, not leaking dependency errors in public enums, guarding `Drop` with `thread::panicking()`, `panic = "abort"` effects, side-effect-free `debug_assert!` (`RB-E`) | verified |
 | [memory-and-allocation.md](memory-and-allocation.md) | reference | Nine practices on hidden allocations: `clone_from`, `write!` into a `String`, in-place filtering, `collect` size hints, `vec![0; n]`, `Arc<str>`, boxing large variants, `sort_unstable`, and why `to_string` against `to_owned` no longer matters (`RB-M`) | verified |
 | [io-files-and-processes.md](io-files-and-processes.md) | reference | Eleven practices for stdout, files and child processes: `BufWriter` and flushing it, `BufReader`, whole-file reads, `flush` against `sync_all`, atomic replace with `rename`, `create_new`, `io::copy`, exit statuses and zombies (`RB-I`) | verified |
 | [untrusted-input-and-secrets.md](untrusted-input-and-secrets.md) | reference | Ten practices for hostile input and credentials: capped pre-allocation, `try_reserve` under overcommit, `take` limits, nesting depth, path components, commands without a shell, redacted `Debug`, overflow checks, `forbid(unsafe_code)`, hashers (`RB-S`) | verified |

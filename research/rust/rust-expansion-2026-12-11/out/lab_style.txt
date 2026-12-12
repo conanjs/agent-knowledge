@@ -1,0 +1,491 @@
+=== 1. cargo +1.100.0 clippy (default) ===
+cargo :     Checking lab_style v0.1.0 (D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\lab_style)
+At line:4 char:1
++ cargo +1.100.0 clippy --lib 2>&1 | Out-String | Add-Content $out
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Checking la...2-11\lab_style):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: type `bad_struct` should have an upper camel case name
+ --> src\lib.rs:4:12
+  |
+4 | pub struct bad_struct;
+  |            ^^^^^^^^^^ help: convert the identifier to upper camel case: `BadStruct`
+  |
+  = note: `#[warn(non_camel_case_types)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: unneeded `return` statement
+  --> src\lib.rs:39:5
+   |
+39 |     return x + 1;
+   |     ^^^^^^^^^^^^
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_return
+   = note: `#[warn(clippy::needless_return)]` on by default
+help: remove `return`
+   |
+39 -     return x + 1;
+39 +     x + 1
+   |
+
+warning: this `if` statement can be collapsed
+  --> src\lib.rs:43:5
+   |
+43 | /     if a {
+44 | |         if b {
+45 | |             return 1;
+46 | |         }
+47 | |     }
+   | |_____^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#collapsible_if
+   = note: `#[warn(clippy::collapsible_if)]` on by default
+help: collapse nested if block
+   |
+43 ~     if a
+44 ~         && b {
+45 |             return 1;
+46 ~         }
+   |
+
+warning: match expression looks like `matches!` macro
+  --> src\lib.rs:64:5
+   |
+64 | /     match b {
+65 | |         b'0'..=b'9' => true,
+66 | |         _ => false,
+67 | |     }
+   | |_____^
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#match_like_matches_macro
+   = note: `#[warn(clippy::match_like_matches_macro)]` on by default
+help: use `matches!` directly
+   |
+64 -     match b {
+65 -         b'0'..=b'9' => true,
+66 -         _ => false,
+67 -     }
+64 +     matches!(b, b'0'..=b'9')
+   |
+
+warning: constant `bad_const` should have an upper case name
+ --> src\lib.rs:5:11
+  |
+5 | pub const bad_const: u32 = 1;
+  |           ^^^^^^^^^ help: convert the identifier to upper case: `BAD_CONST`
+  |
+  = note: `#[warn(non_upper_case_globals)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: function `BadFunc` should have a snake case name
+ --> src\lib.rs:6:8
+  |
+6 | pub fn BadFunc() {}
+  |        ^^^^^^^ help: convert the identifier to snake case: `bad_func`
+  |
+  = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: `lab_style` (lib) generated 6 warnings (run `cargo clippy --fix --lib -p lab_style -- ` to apply 2 
+suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s
+
+=== 2. cargo +1.100.0 clippy (pedantic + selected restriction + unreachable_pub) ===
+cargo :     Checking lab_style v0.1.0 (D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\lab_style)
+At line:6 char:1
++ cargo +1.100.0 clippy --lib -- -W clippy::pedantic -W clippy::module_ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (    Checking la...2-11\lab_style):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: type `bad_struct` should have an upper camel case name
+ --> src\lib.rs:4:12
+  |
+4 | pub struct bad_struct;
+  |            ^^^^^^^^^^ help: convert the identifier to upper camel case: `BadStruct`
+  |
+  = note: `#[warn(non_camel_case_types)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: `mod.rs` files are not allowed, found `src\layout_mod\mod.rs`
+ --> src\layout_mod\mod.rs:1:1
+  |
+1 | pub fn from_mod_rs() -> u32 { 42 }
+  | ^
+  |
+  = help: move `src\layout_mod\mod.rs` to `src\layout_mod.rs`
+  = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#mod_module_files
+  = note: requested on the command line with `-W clippy::mod-module-files`
+
+warning: long literal lacking separators
+  --> src\lib.rs:73:15
+   |
+73 |     let big = 10000000u64;
+   |               ^^^^^^^^^^^ help: consider: `10_000_000_u64`
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unreadable_literal
+   = note: `-W clippy::unreadable-literal` implied by `-W clippy::pedantic`
+   = help: to override `-W clippy::pedantic` add `#[allow(clippy::unreadable_literal)]`
+
+warning: item name starts with its containing module's name
+  --> src\lib.rs:14:16
+   |
+14 |     pub struct HttpRequest;
+   |                ^^^^^^^^^^^
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#module_name_repetitions
+   = note: requested on the command line with `-W clippy::module-name-repetitions`
+
+warning: this function could have a `#[must_use]` attribute
+  --> src\lib.rs:25:12
+   |
+25 |     pub fn helper_a() -> u32 { 1 }
+   |            ^^^^^^^^
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#must_use_candidate
+   = note: `-W clippy::must-use-candidate` implied by `-W clippy::pedantic`
+   = help: to override `-W clippy::pedantic` add `#[allow(clippy::must_use_candidate)]`
+help: add the attribute
+   |
+25 ~     #[must_use]
+26 ~     pub fn helper_a() -> u32 { 1 }
+   |
+
+warning: this function could have a `#[must_use]` attribute
+  --> src\lib.rs:26:12
+   |
+26 |     pub fn helper_b() -> u32 { 2 }
+   |            ^^^^^^^^
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#must_use_candidate
+help: add the attribute
+   |
+26 ~     #[must_use]
+27 ~     pub fn helper_b() -> u32 { 2 }
+   |
+
+warning: usage of wildcard import
+  --> src\lib.rs:30:9
+   |
+30 |     use super::helpers::*;
+   |         ^^^^^^^^^^^^^^^^^ help: try: `super::helpers::{helper_a, helper_b}`
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#wildcard_imports
+   = note: `-W clippy::wildcard-imports` implied by `-W clippy::pedantic`
+   = help: to override `-W clippy::pedantic` add `#[allow(clippy::wildcard_imports)]`
+
+warning: this function could have a `#[must_use]` attribute
+  --> src\lib.rs:31:12
+   |
+31 |     pub fn run() -> u32 { helper_a() + helper_b() }
+   |            ^^^
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#must_use_candidate
+help: add the attribute
+   |
+31 ~     #[must_use]
+32 ~     pub fn run() -> u32 { helper_a() + helper_b() }
+   |
+
+warning: this function could have a `#[must_use]` attribute
+  --> src\lib.rs:38:8
+   |
+38 | pub fn trailing_return(x: i32) -> i32 {
+   |        ^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#must_use_candidate
+help: add the attribute
+   |
+38 + #[must_use]
+39 | pub fn trailing_return(x: i32) -> i32 {
+   |
+
+warning: unneeded `return` statement
+  --> src\lib.rs:39:5
+   |
+39 |     return x + 1;
+   |     ^^^^^^^^^^^^
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_return
+   = note: `#[warn(clippy::needless_return)]` on by default
+help: remove `return`
+   |
+39 -     return x + 1;
+39 +     x + 1
+   |
+
+warning: this function could have a `#[must_use]` attribute
+  --> src\lib.rs:42:8
+   |
+42 | pub fn nested_if(a: bool, b: bool) -> u32 {
+   |        ^^^^^^^^^
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#must_use_candidate
+help: add the attribute
+   |
+42 + #[must_use]
+43 | pub fn nested_if(a: bool, b: bool) -> u32 {
+   |
+
+warning: this `if` statement can be collapsed
+  --> src\lib.rs:43:5
+   |
+43 | /     if a {
+44 | |         if b {
+45 | |             return 1;
+46 | |         }
+47 | |     }
+   | |_____^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#collapsible_if
+   = note: `#[warn(clippy::collapsible_if)]` on by default
+help: collapse nested if block
+   |
+43 ~     if a
+44 ~         && b {
+45 |             return 1;
+46 ~         }
+   |
+
+warning: this function could have a `#[must_use]` attribute
+  --> src\lib.rs:51:8
+   |
+51 | pub fn modern_flow(opt: Option<i32>) -> i32 {
+   |        ^^^^^^^^^^^
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#must_use_candidate
+help: add the attribute
+   |
+51 + #[must_use]
+52 | pub fn modern_flow(opt: Option<i32>) -> i32 {
+   |
+
+warning: this function could have a `#[must_use]` attribute
+  --> src\lib.rs:63:8
+   |
+63 | pub fn is_digit_byte(b: u8) -> bool {
+   |        ^^^^^^^^^^^^^
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#must_use_candidate
+help: add the attribute
+   |
+63 + #[must_use]
+64 | pub fn is_digit_byte(b: u8) -> bool {
+   |
+
+warning: match expression looks like `matches!` macro
+  --> src\lib.rs:64:5
+   |
+64 | /     match b {
+65 | |         b'0'..=b'9' => true,
+66 | |         _ => false,
+67 | |     }
+   | |_____^
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#match_like_matches_macro
+   = note: `#[warn(clippy::match_like_matches_macro)]` on by default
+help: use `matches!` directly
+   |
+64 -     match b {
+65 -         b'0'..=b'9' => true,
+66 -         _ => false,
+67 -     }
+64 +     matches!(b, b'0'..=b'9')
+   |
+
+warning: this function could have a `#[must_use]` attribute
+  --> src\lib.rs:71:8
+   |
+71 | pub fn fmt_and_num(user: &str) -> (String, u64) {
+   |        ^^^^^^^^^^^
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#must_use_candidate
+help: add the attribute
+   |
+71 + #[must_use]
+72 | pub fn fmt_and_num(user: &str) -> (String, u64) {
+   |
+
+warning: variables can be used directly in the `format!` string
+  --> src\lib.rs:72:15
+   |
+72 |     let msg = format!("hello {}", user);
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#uninlined_format_args
+   = note: `-W clippy::uninlined-format-args` implied by `-W clippy::pedantic`
+   = help: to override `-W clippy::pedantic` add `#[allow(clippy::uninlined_format_args)]`
+help: change this to
+   |
+72 -     let msg = format!("hello {}", user);
+72 +     let msg = format!("hello {user}");
+   |
+
+warning: pub(crate) struct inside private module
+  --> src\lib.rs:80:5
+   |
+80 |     pub(crate) struct RedundantCrate;
+   |     ----------^^^^^^^^^^^^^^^^^^^^^^
+   |     |
+   |     help: consider using: `pub`
+   |
+   = help: for further information visit 
+https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#redundant_pub_crate
+   = note: requested on the command line with `-W clippy::redundant-pub-crate`
+
+warning: constant `bad_const` should have an upper case name
+ --> src\lib.rs:5:11
+  |
+5 | pub const bad_const: u32 = 1;
+  |           ^^^^^^^^^ help: convert the identifier to upper case: `BAD_CONST`
+  |
+  = note: `#[warn(non_upper_case_globals)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: function `BadFunc` should have a snake case name
+ --> src\lib.rs:6:8
+  |
+6 | pub fn BadFunc() {}
+  |        ^^^^^^^ help: convert the identifier to snake case: `bad_func`
+  |
+  = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: unreachable `pub` item
+ --> src\layout_mod\mod.rs:1:1
+  |
+1 | pub fn from_mod_rs() -> u32 { 42 }
+  | ---^^^^^^^^^^^^^^^^^^^^^^^^
+  | |
+  | help: consider restricting its visibility: `pub(crate)`
+  |
+  = help: or consider exporting it for use by other crates
+  = note: requested on the command line with `-W unreachable-pub`
+
+warning: unreachable `pub` item
+  --> src\lib.rs:79:5
+   |
+79 |     pub struct LeakedPub;
+   |     ---^^^^^^^^^^^^^^^^^
+   |     |
+   |     help: consider restricting its visibility: `pub(crate)`
+   |
+   = help: or consider exporting it for use by other crates
+
+warning: `lab_style` (lib) generated 22 warnings (run `cargo clippy --fix --lib -p lab_style -- -W clippy::pedantic -W 
+clippy::module_name_repetitions -W clippy::mod_module_files -W clippy::redundant_pub_crate -W unreachable_pub` to 
+apply 15 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.15s
+
+=== 3. rustc +1.100.0 bad_lock.rs (let_underscore_lock) ===
+rustc : error: non-binding let on a synchronization lock
+At line:8 char:1
++ rustc +1.100.0 --edition=2024 --crate-type=lib bad_lock.rs -o ..\out\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: non-bind...ronization lock:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ --> bad_lock.rs:4:9
+  |
+4 |     let _ = m.lock();
+  |         ^ this lock is not assigned to a binding and is immediately dropped
+  |
+  = note: `#[deny(let_underscore_lock)]` (part of `#[deny(let_underscore)]`) on by default
+help: consider binding to an unused variable to avoid immediately dropping the value
+  |
+4 |     let _unused = m.lock();
+  |          ++++++
+help: consider immediately dropping the value
+  |
+4 -     let _ = m.lock();
+4 +     drop(m.lock());
+  |
+
+error: aborting due to 1 previous error
+
+
+=== 4. cargo +1.100.0 run (Guard drop order + let chains) ===
+cargo : warning: type `bad_struct` should have an upper camel case name
+At line:10 char:1
++ cargo +1.100.0 run -q 2>&1 | Out-String | Add-Content $out
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: type `...camel case name:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ --> src\lib.rs:4:12
+  |
+4 | pub struct bad_struct;
+  |            ^^^^^^^^^^ help: convert the identifier to upper camel case: `BadStruct`
+  |
+  = note: `#[warn(non_camel_case_types)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: constant `bad_const` should have an upper case name
+ --> src\lib.rs:5:11
+  |
+5 | pub const bad_const: u32 = 1;
+  |           ^^^^^^^^^ help: convert the identifier to upper case: `BAD_CONST`
+  |
+  = note: `#[warn(non_upper_case_globals)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: function `BadFunc` should have a snake case name
+ --> src\lib.rs:6:8
+  |
+6 | pub fn BadFunc() {}
+  |        ^^^^^^^ help: convert the identifier to snake case: `bad_func`
+  |
+  = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+--- let _ = Guard vs let _g = Guard ---
+dropped underscore
+body running
+--- modern_flow ---
+None -> 0
+Some(4) -> 4
+Some(8) -> 16
+dropped named
+
+=== 5. rustfmt +1.100.0 unstable options on stable ===
+rustfmt : Warning: can't set `wrap_comments = true`, unstable features are only available in nightly channel.
+At line:20 char:1
++ rustfmt +1.100.0 --config-path ..\out\test_rustfmt.toml --check src\m ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: can't ...ightly channel.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Warning: can't set `format_code_in_doc_comments = true`, unstable features are only available in nightly channel.
+Warning: can't set `imports_granularity = Crate`, unstable features are only available in nightly channel.
+Warning: can't set `group_imports = StdExternalCrate`, unstable features are only available in nightly channel.
+
+=== 6. rustfmt +1.100.0 style_edition 2021 vs 2024 import sorting ===
+--- edition 2021 ---
+rustfmt : Error writing files: failed to resolve mod `x10`: 
+\\?\D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\out\x10.rs does not exist
+At line:34 char:1
++ rustfmt +1.100.0 --style-edition 2021 --emit stdout ..\out\fmt_sample ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error writing f... does not exist:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+--- edition 2024 ---
+rustfmt : Error writing files: failed to resolve mod `x10`: 
+\\?\D:\Company\agent-knowledge\research\rust\rust-expansion-2026-12-11\out\x10.rs does not exist
+At line:36 char:1
++ rustfmt +1.100.0 --style-edition 2024 --emit stdout ..\out\fmt_sample ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error writing f... does not exist:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
