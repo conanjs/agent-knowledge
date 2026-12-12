@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: reference
 topic: go/tooling
 status: verified
-applies-to: ["Go ≥ 1.19 (go/doc/comment syntax and gofmt comment reformatting)", "Go 1.27 (pkg.go.dev, cmd/doc, testing)"]
+applies-to: ["Go ≥ 1.19 (go/doc/comment syntax and gofmt comment reformatting)", "Go 1.27 (pkg.go.dev, go doc in cmd/go, testing)"]
 last-verified: 2026-12-12
 last-updated: 2026-12-12
 tags: [go, golang, doc-comments, godoc, go-doc, pkg-go-dev, examples, deprecated, gofmt, documentation]
@@ -18,7 +18,7 @@ ranked-sources: true
 **Not this doc:** cross-language doc-comment comparison (C#, TSDoc, JSDoc, Python, Go, Rust) → `code-documentation/doc-comments.md`; `Deprecated:` linter behavior with staticcheck `SA1019` → `go/best-practices/package-and-api-design.md` (`GB-A6`); general `go test` mechanics → `go/tooling/testing-benchmarks-and-fuzzing.md`.
 
 ## Scope
-Covers the Go 1.19+ doc-comment grammar (`go.dev/doc/comment`, `go/doc/comment`), `gofmt` comment normalization, testable `Example` naming and output verification (`testing`, Go blog), and `go doc` CLI flags (`cmd/doc`). Verified from official Go documentation and run offline in `golang:1.27.4` (`research/go/go-expansion-2026-12-12/`) on 2026-12-12 ✅[^lab].
+Covers the Go 1.19+ doc-comment grammar (`go.dev/doc/comment`, `go/doc/comment`), `gofmt` comment normalization, testable `Example` naming and output verification (`testing`, Go blog), and `go doc` CLI flags (`go help doc` in `cmd/go`). Verified from official Go documentation and run offline in `golang:1.27.4` (`research/go/go-expansion-2026-12-12/`) on 2026-12-12 ✅[^lab].
 
 | Term | Plain meaning | Everyday comparison |
 |---|---|---|
@@ -42,12 +42,12 @@ Covers the Go 1.19+ doc-comment grammar (`go.dev/doc/comment`, `go/doc/comment`)
 
 | Construct | Syntax | `gofmt` & rendering behavior |
 |---|---|---|
-| Headings | Unindented `# Heading Text` surrounded by blank lines ✅[^doc-comment] | Single heading level only (`comment.Printer.HeadingLevel` defaults to `3` → `<h3>` / `###`) ✅[^doc-comment] ✅[^comment-pkg]; `gofmt` converts legacy pre-1.19 single-line headings without punctuation to `# ` ✅[^doc-comment] |
-| Bulleted lists | Indented span starting with `*`, `+`, `-`, or `•` + space/tab ✅[^doc-comment] | `gofmt` normalizes bullets to `  - ` (2 spaces, hyphen, space) and continuation lines to 4 spaces ✅[^doc-comment] |
+| Headings | Unindented `# Heading Text` surrounded by blank lines ✅[^doc-comment] | Single heading level only (`comment.Printer.HeadingLevel` defaults to `3` → `<h3>` / `###`) ✅[^doc-comment] ✅[^comment-pkg]; `gofmt` converts only lines that pre-1.19 Go treated as implicit headings to `# ` ✅[^doc-comment]: an unindented single-line paragraph that has a paragraph before it and an **unindented** paragraph after it, starts with an upper-case letter, ends in a letter or digit, contains none of `;:!?+*/=[]{}_^°&§~%#@<">\`, uses `'` only in `'s`, and has `.` only when followed by a non-space ✅[^comment-src] |
+| Bulleted lists | Indented span starting with `*`, `+`, `-`, or `•` + space/tab; numbered markers do not start items inside a bullet list, nor bullets inside a numbered list ✅[^doc-comment] | `gofmt` normalizes bullets to `  - ` (2 spaces, hyphen, space) and continuation lines to 4 spaces ✅[^doc-comment] |
 | Numbered lists | Indented span starting with digits + `.` or `)` + space/tab ✅[^doc-comment] | `gofmt` normalizes to ` 1. ` (1 space, digits, period, space) and preserves original numbers without renumbering ✅[^doc-comment] |
 | Code blocks | Indented lines whose first indented line has no list marker ✅[^doc-comment] | Rendered as `<pre>` preformatted blocks; blank lines inside remain part of the block ✅[^doc-comment] |
 | Doc links | `[Name]`, `[Name1.Name2]`, `[*Name]`, `[pkg]`, `[pkg.Name]`, `[pkg.Name1.Name2]`, `[*pkg.Name]` ✅[^doc-comment] | Must be bounded by punctuation, space, tab, or start/end of line (so `map[string]int` is not a link) ✅[^doc-comment] |
-| External links | Raw URLs (auto-linked) or `[Link Text]` paired with unindented `[Link Text]: https://...` definition block ✅[^doc-comment] | Link definitions are placed in a separate unindented paragraph, usually at the end of the comment ✅[^doc-comment] |
+| External links | Raw URLs (auto-linked) or `[Link Text]` paired with unindented `[Link Text]: <URL>` definition block ✅[^doc-comment] | Link definitions are placed in a separate unindented paragraph, usually at the end of the comment ✅[^doc-comment] |
 | Deprecation notice | Paragraph starting with `Deprecated:` (e.g., `// Deprecated: Use [NewFunc] instead.`) ✅[^doc-comment] | Does not have to be the final paragraph; recognized by `pkg.go.dev` and linters (`SA1019` in `GB-A6`) ✅[^doc-comment] |
 | Unsupported syntax | Markdown `**bold**`, `*italic*`, inline `` `code` ``, fenced ` ``` `, raw HTML, `##` headings, nested lists | Deliberately unsupported in `go/doc/comment` to keep comments readable as plain text ✅[^doc-comment] |
 
@@ -71,14 +71,14 @@ Covers the Go 1.19+ doc-comment grammar (`go.dev/doc/comment`, `go/doc/comment`)
 | `-short` | One-line signatures only, no prose ✅[^cmd-doc] | Incompatible with `-all` ✅[^cmd-doc] |
 | `-src` | Print the full Go source code of the matched declaration ✅[^cmd-doc] | Useful for inspecting struct fields or stdlib implementations locally |
 | `-u` | Include unexported symbols, fields, and methods ✅[^cmd-doc] | Off by default |
-| `-c` | Match symbol names case-sensitively ✅[^cmd-doc] | Default matching is case-insensitive ✅[^cmd-doc] |
+| `-c` | Respect case when matching symbols ✅[^cmd-doc] | Without `-c`, lower-case letters in the query match either case and upper-case letters match exactly (`go doc json.decode` finds `Decode`; `go doc json.Decode` does not find `decode`) ✅[^cmd-doc] |
 | `-cmd` | Treat a `package main` command like a library package ✅[^cmd-doc] | Shows exported symbols instead of only the package overview ✅[^cmd-doc] |
 
 ## Lookup notes
-- **Preventing unintended `# ` headings under `gofmt`:** Because Go 1.19's `gofmt` upgrades legacy unindented single-line paragraphs lacking terminal punctuation into `# ` headings, end normal one-line sentences with a period or colon ✅[^doc-comment].
-- **List item limits:** List items may contain multiple paragraphs (blank line followed by indented continuation), but cannot contain nested lists or nested code blocks ✅[^doc-comment].
+- **Preventing unintended `# ` headings under `gofmt`:** `gofmt` rewrites a one-line paragraph as a `# ` heading only when it meets every implicit-heading condition in the syntax table above ✅[^comment-src]; to keep such a line a paragraph, end it with a period or colon, or split it into two lines ✅[^doc-comment]. In the Go 1.27.4 lab, the unpunctuated line `Legacy Heading` stayed a plain paragraph because the block after it was an indented list, not an unindented paragraph ✅[^lab].
+- **List item limits:** List items may contain multiple paragraphs (blank line followed by indented continuation), but cannot contain nested lists or nested code blocks ✅[^doc-comment]. The parser marks a list for blank lines between all items as soon as its span contains any blank line (`List.ForceBlankBetween`) ✅[^comment-pkg] ✅[^comment-src].
 - **Doc link resolution:** `[pkg.Name]` requires `pkg` to be either a standard-library package or a package imported in the current file (or specified by full import path, such as `[encoding/json.Decoder]`) ✅[^doc-comment].
-- **Compile-only vs. executed examples:** An `Example` function without an `// Output:` or `// Unordered output:` comment still compiles during `go test` — catching API drift — but never runs, so side effects or runtime panics go undetected unless an output comment is added ✅[^testing-pkg] ✅[^blog-examples]. In the Go 1.27.4 lab, `go test -v ./doclab` ran and passed `ExampleAdd` (`// Output:`) and `ExampleAdd_unordered` (`// Unordered output:`) while `ExampleAdd_noOutput` (containing `panic(...)` with no output comment) compiled without running; `gofmt -d` normalized `* bullet` lines to `  - bullet`, and `go doc -u ./doclab` revealed unexported `func helperHidden() int` that `go doc -short ./doclab` hid ✅[^lab].
+- **Compile-only vs. executed examples:** An `Example` function without an `// Output:` or `// Unordered output:` comment still compiles during `go test` — catching API drift — but never runs, so side effects or runtime panics go undetected unless an output comment is added ✅[^testing-pkg] ✅[^blog-examples]. In the Go 1.27.4 lab, `go test -v ./doclab` ran and passed `ExampleAdd` (`// Output:`) and `ExampleAdd_unordered` (`// Unordered output:`) while `ExampleAdd_noOutput` (containing `panic(...)` with no output comment) compiled without running; `gofmt -d` normalized `* bullet` lines to `  - bullet` and inserted a blank line between the two bullet items; because a bullet list does not treat `1)` as an item marker, the `1) numbered one` / `2) numbered two` lines (after a blank line) became a second paragraph of the `bullet two` item, re-indented from 2 to 4 spaces, not a numbered list ✅[^lab]; and `go doc -u ./doclab` revealed unexported `func helperHidden() int` that `go doc -short ./doclab` hid ✅[^lab].
 
 ## Takeaways
 - Write Go doc comments in plain prose with Go 1.19+ syntax (`# ` headings, `[Symbol]` doc links, indented lists/code blocks) and avoid Markdown formatting such as backticks or bold markers. [rule-candidate]
@@ -87,14 +87,15 @@ Covers the Go 1.19+ doc-comment grammar (`go.dev/doc/comment`, `go/doc/comment`)
 - Use `go doc -src <pkg>.<Sym>` to inspect exact standard-library signatures and implementations directly from the local toolchain.
 
 ## Verification status
-- Verified: 57 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-12
+- Verified: 63 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-12
 
 ## References
 - `go/lab-setup.md` — offline Go 1.27.4 lab (`golang:1.27.4`, `linux/amd64`, `--network none`, 2026-12-12). Programs and captured output: `research/go/go-expansion-2026-12-12/out/run.txt`. [^lab]
 - [Go Doc Comments](https://go.dev/doc/comment) — Go team, living (Go 1.19+). Rank 1. Backs: Declaration comment conventions, Go 1.19+ syntax & `gofmt` rules, Lookup notes. [^doc-comment]
-- [Package go/doc/comment](https://pkg.go.dev/go/doc/comment) — Go team, Go 1.27. Rank 1. Backs: `comment.Printer.HeadingLevel` default. [^comment-pkg]
+- [Package go/doc/comment](https://pkg.go.dev/go/doc/comment) — Go team, Go 1.27. Rank 1. Backs: `comment.Printer.HeadingLevel` default, `List.ForceBlankBetween`. [^comment-pkg]
+- [go/doc/comment/parse.go at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/go/doc/comment/parse.go) — Go team, 2026. Rank 1. Backs: exact implicit-heading conditions (`isOldHeading`) and blank lines in a list span (`list`). [^comment-src]
 - [Package testing](https://pkg.go.dev/testing) — Go team, Go 1.27. Rank 1. Backs: Testable `Example` naming, `Output:` / `Unordered output:`, whole-file examples. [^testing-pkg]
-- [Command doc (`cmd/doc`)](https://pkg.go.dev/cmd/doc) — Go team, Go 1.27. Rank 1. Backs: `go doc` CLI flags. [^cmd-doc]
+- [Command go: Show documentation for package or symbol](https://pkg.go.dev/cmd/go#hdr-Show_documentation_for_package_or_symbol) — Go team, Go 1.27. Rank 1. Backs: `go doc` CLI flags and symbol case matching (Go 1.27 has no separate `cmd/doc` package; `go help doc` holds this text). [^cmd-doc]
 - [Testable Examples in Go](https://go.dev/blog/examples) — Andrew Gerrand, Go blog, 2015. Rank 4. Backs: `Example` conventions and compile-only vs executed examples. [^blog-examples]
 
 ## Related

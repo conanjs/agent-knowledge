@@ -55,7 +55,7 @@ How to read the **Applies** column: `always` (use by default), `service` (long-r
 The four pool setters interact as a system ✅[^sql-pkg] ✅[^manage-conns]:
 - `SetMaxOpenConns(n)` prevents one Go replica from exhausting the database's `max_connections` (divide the DB budget across replicas, leaving headroom for migrations and admin sessions).
 - Leaving `SetMaxIdleConns` at its default of `2` while `MaxOpenConns` is e.g. `25` causes up to 23 connections to be closed immediately after every traffic burst and reopened on the next burst (visible as rapid `MaxIdleClosed` growth in `db.Stats()`). Setting `MaxIdleConns` equal to or near `MaxOpenConns` eliminates burst churn, while `SetConnMaxIdleTime` shrinks the idle pool smoothly during quiet periods ✅[^sql-pkg].
-- Set `SetConnMaxLifetime` below any intermediate NAT, load-balancer, or database server idle/session limit so connections close cleanly between queries rather than failing mid-query ✅[^manage-conns].
+- Use `SetConnMaxLifetime` so the application never keeps using one connection too long without reconnecting, for example behind load-balanced database servers ✅[^manage-conns]. Choosing a value below any NAT, load-balancer or database idle/session limit, so connections close between queries rather than fail mid-query, is this catalog's recommendation; the Go docs do not state it.
 
 ### `GB-D4`: Panic-safe `WithTx` helper
 ```go

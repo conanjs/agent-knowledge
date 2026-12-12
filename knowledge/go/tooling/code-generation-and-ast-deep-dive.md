@@ -69,9 +69,9 @@ Writing a Go code generator with regular expressions breaks the moment someone a
 
 ### 3.1 Loading packages with `go/packages`
 
-`packages.Load(cfg *packages.Config, patterns ...string) ([]*packages.Package, error)` invokes the `go` command driver under the hood so it respects `go.mod`, `go.work`, `GOOS`/`GOARCH`, build tags, and cgo ✅[^packages-pkg]. A generator asks only for the data it needs through the `LoadMode` bitmask ✅[^packages-pkg]:
+`packages.Load(cfg *packages.Config, patterns ...string) ([]*packages.Package, error)` passes patterns to the underlying build tool — by default the `go` command — so the files it reports follow that tool's view of modules, `GOOS`/`GOARCH` (settable through `Config.Env`), build tags, and cgo preprocessing ✅[^packages-pkg]. A generator asks only for the data it needs through the `LoadMode` bitmask ✅[^packages-pkg]:
 
-- `packages.NeedName` — populates `ID`, `Name`, and `PkgPath`.
+- `packages.NeedName` — populates `Name` and `PkgPath` (`ID` is always filled).
 - `packages.NeedFiles` / `packages.NeedCompiledGoFiles` — source file paths.
 - `packages.NeedSyntax` — parses files into `pkg.Syntax` (`[]*ast.File`).
 - `packages.NeedTypes` — type-checks into `pkg.Types` (`*types.Package`).
@@ -86,7 +86,7 @@ Because `packages.Load` reports compile and type errors inside each `pkg.Errors`
 - **`ast.Inspect` vs. `ast.Walk`:** `ast.Inspect(node, f)` performs a depth-first traversal calling `f(n)` (recursing when `f` returns `true`, followed by `f(nil)`) ✅[^ast-pkg]. `ast.Walk(visitor, node)` serves stateful visitors where `Visit(node)` returns the next `ast.Visitor` (or `nil` to prune a subtree) ✅[^ast-pkg].
 - **Key declaration nodes:** `*ast.GenDecl` represents `import`, `const`, `type`, or `var` blocks (distinguished by `Tok`: `token.TYPE`, `token.CONST`, etc.) holding `Specs []ast.Spec` (`*ast.TypeSpec`, `*ast.ValueSpec`, `*ast.ImportSpec`) ✅[^ast-pkg]. `*ast.TypeSpec` carries `Name`, `TypeParams` (generics), `Assign` (non-zero for type aliases), `Type`, and doc comments ✅[^ast-pkg].
 - **Type resolution (`go/types`):** `types.Info` maps identifiers to `types.Object` (`*Const`, `*TypeName`, `*Var`, `*Func`, `*PkgName`, etc.) through `Defs` (declarations) and `Uses` (references), maps expressions to types and compile-time constant values through `Types`, and tracks generic instantiations through `Instances` ✅[^types-pkg].
-- **Skipping generated files:** `ast.IsGenerated(file)` (added in Go 1.21) reports whether a parsed `*ast.File` carries the standard generated-code header — provided the file was parsed with `parser.ParseComments` (which `packages.Load` enables by default) ✅[^ast-pkg] ✅[^go121].
+- **Skipping generated files:** `ast.IsGenerated(file)` (added in Go 1.21) reports whether a parsed `*ast.File` carries the standard generated-code header — provided the file was parsed with `parser.ParseComments` ✅[^ast-pkg] ✅[^go121]; `packages.Load`'s default parser uses `parser.AllErrors | parser.ParseComments` ✅[^packages-src].
 
 ### 3.3 Formatting and import cleanup
 
@@ -101,7 +101,7 @@ The `go generate` specification defines an exact machine-readable marker for gen
 ^// Code generated .* DO NOT EDIT\.$
 ```
 
-This line **must appear before the first non-comment, non-blank text** in the file (that is, before the `package` clause; only comments and blank lines may precede it) ✅[^cmd-go-gen]. Placing it in this position allows `ast.IsGenerated`, `go fix`, `pkg.go.dev`, and linters to recognize the file as generated ✅[^ast-pkg] ✅[^cmd-go-gen].
+This line **must appear before the first non-comment, non-blank text** in the file (that is, before the `package` clause; only comments and blank lines may precede it) ✅[^cmd-go-gen]. The line exists to tell humans and machine tools that the code is generated ✅[^cmd-go-gen]; `ast.IsGenerated` is the standard library's check for it ✅[^ast-pkg], and linters that skip generated files look for the same line.
 
 Rules for `//go:generate` directives ✅[^cmd-go-gen]:
 1. **Manual invocation only:** `go build`, `go test`, and `go get` never run `go generate`; developers and CI invoke `go generate ./...` explicitly.
@@ -205,14 +205,14 @@ Key design choices shown in the example:
 ### 6.1 Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
-| `go/format.Source` vs. `x/tools/imports.Process` | `format.Source` is standard library, fast, and deterministic ✅[^format-pkg] | Requires emitting exact import statements yourself; `imports.Process` auto-resolves imports but scans the module/GOPATH and runs slower ✅[^imports-pkg] |
+| `go/format.Source` vs. `x/tools/imports.Process` | `format.Source` is standard library, fast, and deterministic ✅[^format-pkg] | Requires emitting exact import statements yourself; `imports.Process` adds or removes imports as needed, and the imports it can choose depend on the directory of the `filename` you pass ✅[^imports-pkg] |
 | `text/template` + `format.Source` vs. building AST nodes + `format.Node` | Templates are readable and easy to maintain for whole-file output | Syntax errors surface only at `format.Source` time; constructing `*ast.File` nodes is verbose for large files |
 | `go/packages` with `NeedTypes\|NeedTypesInfo` vs. `parser.ParseFile` | Correctly handles build tags, modules, aliases, embedded fields, and generics ✅[^packages-pkg] ✅[^types-pkg] | Requires the package to type-check cleanly before generation (watch bootstrap cycles!) |
 
 ### 6.2 Pitfalls & misconceptions
 - **Bootstrap cycle when regenerating:** If your package fails to compile when a generated file is missing or stale (for example, another file already calls a generated method), `packages.Load` with `NeedTypes` will report type errors in `pkg.Errors`. Mitigations: (1) check `pkg.Errors` selectively or allow missing-method errors during generation, (2) generate into a separate file whose name is excluded on re-run, or (3) load with syntax-only mode when type resolution of generated symbols isn't needed.
 - **Non-deterministic generated diffs:** Iterating over `pkg.TypesInfo.Defs` (a Go `map`) or map-keyed collections produces random symbol order on every run, causing flaky CI drift checks (`GB-L6`). Always sort symbols by name or `token.Pos` before writing output.
-- **Placing `// Code generated` after `package` or missing the trailing period:** Even a small typo (omitting the final `.` or putting the comment below `package foo`) fails `^// Code generated .* DO NOT EDIT\.$`, causing `ast.IsGenerated`, `go fix`, and linters to treat the file as hand-written ✅[^cmd-go-gen] ✅[^ast-pkg].
+- **Placing `// Code generated` after `package` or missing the trailing period:** Even a small typo (omitting the final `.` or putting the comment below `package foo`) fails `^// Code generated .* DO NOT EDIT\.$`, causing `ast.IsGenerated` and tools that rely on the marker to treat the file as hand-written ✅[^cmd-go-gen] ✅[^ast-pkg].
 - **Using shell syntax in `//go:generate`:** Writing `//go:generate mygen *.go > out.go` passes literal `"*.go"`, `">"`, and `"out.go"` as arguments to `mygen` because `go generate` does not invoke a shell ✅[^cmd-go-gen]. Accept `-o` / directory flags directly in your generator instead.
 
 ## References
@@ -222,6 +222,7 @@ Key design choices shown in the example:
 - [Package go/types](https://pkg.go.dev/go/types) — Go team, Go 1.27. Rank 1. Backs: §2.1, §3.2, §4, §6.1 (`Info`, `Object`, `Defs`, `Uses`, `Types`, `Instances`). [^types-pkg]
 - [Package go/format](https://pkg.go.dev/go/format) — Go team, Go 1.27. Rank 1. Backs: §3.3, §4, §6.1 (`format.Source`, `format.Node`). [^format-pkg]
 - [Package golang.org/x/tools/go/packages](https://pkg.go.dev/golang.org/x/tools/go/packages) — Go team, living. Rank 1. Backs: §2.1, §3.1, §5, §6.1 (`packages.Load`, `LoadMode`, `PrintErrors`). [^packages-pkg]
+- [go/packages/packages.go](https://github.com/golang/tools/blob/master/go/packages/packages.go) — Go team, living. Rank 1. Backs: §3.2 (`newLoader`'s default `ParseFile` mode includes `parser.ParseComments`). [^packages-src]
 - [Package golang.org/x/tools/imports](https://pkg.go.dev/golang.org/x/tools/imports) — Go team, living. Rank 1. Backs: §3.3, §6.1 (`imports.Process`). [^imports-pkg]
 - [Command go: Generate Go files by processing source](https://pkg.go.dev/cmd/go#hdr-Generate_Go_files_by_processing_source) — Go team, Go 1.27. Rank 1. Backs: §3.4, §5, §6.2 (`Code generated` regex & placement, `//go:generate` rules and variables). [^cmd-go-gen]
 - [Go 1.21 Release Notes](https://go.dev/doc/go1.21) — Go team, 2023. Rank 1. Backs: §3.2 (`ast.IsGenerated`). [^go121]

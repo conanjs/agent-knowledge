@@ -66,7 +66,7 @@ ranked-sources: true
 | Symptom | Cause | Fix |
 |---|---|---|
 | `packages.Load` returns `err == nil` but generated file is empty or missing types | Compile/type errors in the target package are recorded in `pkg.Errors`, not the returned `err` ✅[^packages-pkg] | Check `if packages.PrintErrors(pkgs) > 0` and exit non-zero |
-| `ast.IsGenerated(file)` returns `false` on a generated file | Either the file was parsed without `parser.ParseComments`, the header sits after `package`, or the trailing `.` after `DO NOT EDIT` is missing ✅[^ast-pkg] ✅[^cmd-go-gen] | Parse with `parser.ParseComments` (default in `go/packages`) and place `// Code generated ... DO NOT EDIT.` before `package` |
+| `ast.IsGenerated(file)` returns `false` on a generated file | Either the file was parsed without `parser.ParseComments`, the header sits after `package`, or the trailing `.` after `DO NOT EDIT` is missing ✅[^ast-pkg] ✅[^cmd-go-gen] | Parse with `parser.ParseComments` (the default parse mode of `go/packages` ✅[^packages-src]) and place `// Code generated ... DO NOT EDIT.` before `package` |
 | `go generate` passes literal `*.go` or `>` to the generator | `go generate` does not execute commands in a shell ✅[^cmd-go-gen] | Pass explicit flags (`-type`, `-o`, package pattern `.`) to the generator instead of shell globs or redirection |
 | Generated file changes order on every run and fails CI drift checks | Iterating directly over `pkg.TypesInfo.Defs` or another Go `map` without sorting | Sort all collected declarations by identifier name or `fset.Position(pos)` before rendering |
 | `format.Source` fails with `expected declaration, found ...` | Template emitted invalid Go syntax | Log the unformatted `buf.String()` on `format.Source` error and fix the template |
@@ -81,7 +81,7 @@ Remove the `//go:generate` directives, delete the generated `*_gen.go` files and
 - Never rely on shell globs or redirection in `//go:generate` directives; enforce freshness in CI with `go generate ./...` plus a clean working-tree check.
 
 ## Verification status
-- Verified: 19 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-12
+- Verified: 20 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-12
 
 ## References
 - `go/tooling/code-generation-and-ast-deep-dive.md` — full AST/type-checking deep dive and worked example this how-to distils.
@@ -91,6 +91,7 @@ Remove the `//go:generate` directives, delete the generated `*_gen.go` files and
 - [Package go/types](https://pkg.go.dev/go/types) — Go team, Go 1.27. Rank 1. Backs: Step 2 (`TypesInfo.Defs`). [^types-pkg]
 - [Package go/format](https://pkg.go.dev/go/format) — Go team, Go 1.27. Rank 1. Backs: Step 4 (`format.Source`). [^format-pkg]
 - [Package golang.org/x/tools/go/packages](https://pkg.go.dev/golang.org/x/tools/go/packages) — Go team, living. Rank 1. Backs: Step 1, Troubleshooting (`packages.Load`, `PrintErrors`). [^packages-pkg]
+- [go/packages/packages.go](https://github.com/golang/tools/blob/master/go/packages/packages.go) — Go team, living. Rank 1. Backs: Troubleshooting (default parse mode includes `parser.ParseComments`). [^packages-src]
 - [Package golang.org/x/tools/imports](https://pkg.go.dev/golang.org/x/tools/imports) — Go team, living. Rank 1. Backs: Step 4 (`imports.Process`). [^imports-pkg]
 - [Command go: Generate Go files by processing source](https://pkg.go.dev/cmd/go#hdr-Generate_Go_files_by_processing_source) — Go team, Go 1.27. Rank 1. Backs: Steps 3 and 5, Verify, Troubleshooting (`Code generated` regex & placement, `//go:generate` rules). [^cmd-go-gen]
 - [Go 1.25 Release Notes](https://go.dev/doc/go1.25) — Go team, 2025. Rank 1. Backs: Step 1 (`parser.ParseDir` deprecation). [^go125]

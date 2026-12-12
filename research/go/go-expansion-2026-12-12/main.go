@@ -218,7 +218,9 @@ func main() {
 	fmt.Printf("ReverseProxy(Rewrite)  hostile req -> %s\n", sendHostile(gwRewrite.URL))
 	fmt.Printf("ReverseProxy(Director) hostile req -> %s\n", sendHostile(gwDirector.URL))
 
-	// 4c. Both Director and Rewrite set -> panics on ServeHTTP (recovered by http.Server -> EOF)
+	// 4c. Both Director and Rewrite set -> ServeHTTP does not panic: it logs
+	// "ReverseProxy must have exactly one of Director or Rewrite set" and the
+	// default ErrorHandler answers 502 (observed in out/run.txt).
 	bothProxy := &httputil.ReverseProxy{
 		Rewrite:  func(r *httputil.ProxyRequest) { r.SetURL(backendURL) },
 		Director: func(r *http.Request) {},
