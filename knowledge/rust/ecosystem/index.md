@@ -7,7 +7,7 @@ last-updated: 2026-12-12
 
 # Rust ecosystem: libraries and frameworks
 
-The major Rust libraries and frameworks beyond the standard library: a crate-selection catalog across six domains; `serde` and its 29-type data model; `#![no_std]`, embedded targets and WebAssembly; HTTP web frameworks (`axum`, `actix-web`, `rocket`, `warp`), `reqwest` and gRPC (`tonic` + `prost`); CLIs (`clap`), layered configuration (`figment`, `config`) and terminal UIs (`ratatui`); structured logging and distributed tracing (`tracing`, `tracing-subscriber`, `tracing-opentelemetry`); databases, ORMs and connection pools (`sqlx`, `diesel`/`diesel-async`, `sea-orm`, `rusqlite`, `deadpool`, `bb8`); parsing, text, time, buffers and data (`regex`, `winnow`, `nom`, `jiff`, `chrono`, `time`, `bytes`, `rkyv`, `polars`, `uuid`, `url`, `itertools`); and GUI, WebAssembly and embedded frameworks (`tauri`, `egui`, `bevy`, `wasm-bindgen`, `leptos`, `dioxus`, `embassy`). Not covered: async runtimes themselves (`rust/async/`), error crates (`rust/errors/`), concurrency crates (`rust/best-practices/threads-and-locks.md`), or proc-macro crates (`rust/macros/`).
+The major Rust libraries and frameworks beyond the standard library: a crate-selection catalog across six domains; `serde` and its 29-type data model; `#![no_std]`, embedded targets and WebAssembly; HTTP web frameworks (`axum`, `actix-web`, `rocket`, `warp`), `reqwest` and gRPC (`tonic` + `prost`); CLIs (`clap`), layered configuration (`figment`, `config`) and terminal UIs (`ratatui`); structured logging and distributed tracing (`tracing`, `tracing-subscriber`, `tracing-opentelemetry`); databases, ORMs and connection pools (`sqlx`, `diesel`/`diesel-async`, `sea-orm`, `rusqlite`, `deadpool`, `bb8`); parsing, text, time, buffers and data (`regex`, `winnow`, `nom`, `jiff`, `chrono`, `time`, `bytes`, `rkyv`, `polars`, `uuid`, `url`, `itertools`); GUI, WebAssembly and embedded frameworks (`tauri`, `egui`, `bevy`, `wasm-bindgen`, `leptos`, `dioxus`, `embassy`); and TLS and crypto for services (`rustls` with its crypto providers and root stores, `tokio-rustls`, `argon2`, `subtle`, `getrandom`/`rand`, `jsonwebtoken`, `secrecy`, `zeroize`). Not covered: async runtimes themselves (`rust/async/`), error crates (`rust/errors/`), concurrency crates (`rust/best-practices/threads-and-locks.md`), or proc-macro crates (`rust/macros/`).
 
 ## Docs
 | Doc | Type | Summary | Status |
@@ -20,12 +20,14 @@ The major Rust libraries and frameworks beyond the standard library: a crate-sel
 | [tracing-and-observability.md](tracing-and-observability.md) | concept | `tracing` spans, events, `%`/`?` sigils and `#[instrument(skip(…))]`; `tracing-subscriber` `Registry`, `Layer`, `EnvFilter`/`Targets` and `fmt`; `tracing-opentelemetry` OTLP export and shutdown flush | verified |
 | [databases-orms-and-pools.md](databases-orms-and-pools.md) | concept | `sqlx` (async raw SQL), `diesel` + `diesel-async` (`schema.rs` compile-time DSL), `sea-orm` (ActiveRecord over `sqlx`), `rusqlite` (`bundled`, WAL, `busy_timeout`, `spawn_blocking`), `deadpool` and `bb8` | verified |
 | [parsing-text-time-and-data.md](parsing-text-time-and-data.md) | concept | Linear-time `regex` (`LazyLock`, `RegexSet`), zero-copy `winnow`/`nom`, DST-safe `jiff` vs `chrono`/`time`, `bytes::Bytes`, `rkyv` + `bytecheck`, `polars` `LazyFrame`, `uuid` v4/v7, `url` and `itertools` | verified |
+| [tls-and-crypto-for-services.md](tls-and-crypto-for-services.md) | concept | `rustls` providers (aws-lc-rs vs ring), the two-provider panic, `builder_with_provider`, TLS 1.3/1.2 handshakes with ALPN and failures on unknown CA, name and ALPN; root stores; Argon2id timings; `subtle`; `getrandom`/`SysRng`; `jsonwebtoken` validation failures and algorithm confusion; `secrecy`/`zeroize` | verified |
 | [gui-webassembly-and-embedded.md](gui-webassembly-and-embedded.md) | concept | `tauri` v2 capabilities/IPC, `egui` immediate mode, `bevy` parallel ECS, `wasm-bindgen` ABI bridge, `leptos` signals vs `dioxus` `rsx!`, and `embassy` zero-alloc `no_std` async tasks | verified |
 
 ## References
 - [Overview](https://serde.rs/) — Serde, living. Backs: subtopic scope (serde).
 - [Introduction](https://docs.rust-embedded.org/book/) — The Embedded Rust Book, Rust Embedded Working Group, living. Backs: subtopic scope (`no_std`).
 - [Platform Support](https://doc.rust-lang.org/rustc/platform-support.html) — The rustc book, Rust project, living. Backs: subtopic scope (targets).
+- [rustls](https://docs.rs/rustls/0.23.49/rustls/) — docs.rs, living. Backs: subtopic scope (TLS).
 
 ## Related
 - `rust/index.md` — the Rust topic and its other subtopics.

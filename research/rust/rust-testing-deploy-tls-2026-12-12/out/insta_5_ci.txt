@@ -1,0 +1,53 @@
+# command: bash -c CI=true LAB_RECEIPT_V2=1 cargo +stable test -p testing-lab --test snapshots; echo "exit=$?"; echo '== files'; ls testing-lab/tests/snapshots
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): mockall 0.15.0, insta 1.49.0, serde 1.0.230
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running tests\snapshots.rs (target\debug\build\testing-lab/4441ab797294e4db\out\snapshots-4441ab797294e4db.exe)
+
+running 3 tests
+test lines_debug ... ok
+test invoice_json_redacted ... ok
+test receipt_text ... FAILED
+
+failures:
+
+---- receipt_text stdout ----
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Snapshot Summary ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Snapshot file: testing-lab\tests\snapshots\snapshots__receipt_text.snap
+Snapshot: receipt_text
+Source: <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12:13
+───────────────────────────────────────────────────────────────────────────────
+Expression: render_receipt(&build_invoice("ACME", lines()))
+───────────────────────────────────────────────────────────────────────────────
+-old snapshot
++new results
+────────────┬──────────────────────────────────────────────────────────────────
+    1     1 │ Receipt for ACME
+    2     2 │ BOLT-10  x4       1.25
+    3     3 │ NUT-10   x4       0.40
+    4       │-TOTAL              6.60
+          4 │+TOTAL              6.60
+          5 │+Thank you!
+────────────┴──────────────────────────────────────────────────────────────────
+Stopped on the first failure. Run `cargo insta test` to run all snapshots.
+
+thread 'receipt_text' (23076) panicked at <HOME>\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\insta-1.49.0\src\runtime.rs:734:13:
+snapshot assertion for 'receipt_text' failed in line 13
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    receipt_text
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+
+error: test failed, to rerun pass `-p testing-lab --test snapshots`
+exit=101
+== files
+snapshots__invoice_json_redacted.snap
+snapshots__lines_debug.snap
+snapshots__receipt_text.snap
+# exit code: 0

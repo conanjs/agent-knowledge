@@ -1,0 +1,76 @@
+# command: bash -c for i in 1 2 3; do echo "== run $i"; rm -f <REPO>/research/rust/rust-testing-deploy-tls-2026-12-12/target/labtmp/pids-nextest.txt; time LAB_PID_LOG=<REPO>/research/rust/rust-testing-deploy-tls-2026-12-12/target/labtmp/pids-nextest.txt cargo +stable nextest run -p testing-lab --test runner; echo 'distinct PIDs:' $(cut -d= -f2 <REPO>/research/rust/rust-testing-deploy-tls-2026-12-12/target/labtmp/pids-nextest.txt | sort -u | wc -l) 'of' $(wc -l < <REPO>/research/rust/rust-testing-deploy-tls-2026-12-12/target/labtmp/pids-nextest.txt) 'tests'; done
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): mockall 0.15.0, insta 1.49.0, serde 1.0.230
+
+== run 1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+────────────
+ Nextest run ID 58a7d9a5-a8a6-40e8-902d-7e54c3ec0d78 with nextest profile: default
+    Starting 11 tests across 1 binary (1 test skipped)
+        PASS [   0.052s] ( 1/11) testing-lab::runner flaky_once
+        PASS [   0.096s] ( 2/11) testing-lab::runner global_one
+        PASS [   0.127s] ( 3/11) testing-lab::runner global_two
+        PASS [   0.333s] ( 4/11) testing-lab::runner slow_a
+        PASS [   0.343s] ( 5/11) testing-lab::runner slow_f
+        PASS [   0.365s] ( 6/11) testing-lab::runner slow_b
+        PASS [   0.374s] ( 7/11) testing-lab::runner slow_d
+        PASS [   0.385s] ( 8/11) testing-lab::runner slow_h
+        PASS [   0.407s] ( 9/11) testing-lab::runner slow_e
+        PASS [   0.419s] (10/11) testing-lab::runner slow_g
+        PASS [   0.436s] (11/11) testing-lab::runner slow_c
+────────────
+     Summary [   0.436s] 11 tests run: 11 passed, 1 skipped
+
+real	0m1.176s
+user	0m0.000s
+sys	0m0.000s
+distinct PIDs: 8 of 8 tests
+== run 2
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+────────────
+ Nextest run ID 3ea4b088-3ee4-45d6-ba4f-75741a4188d8 with nextest profile: default
+    Starting 11 tests across 1 binary (1 test skipped)
+        PASS [   0.031s] ( 1/11) testing-lab::runner flaky_once
+        PASS [   0.101s] ( 2/11) testing-lab::runner global_two
+        PASS [   0.112s] ( 3/11) testing-lab::runner global_one
+        PASS [   0.344s] ( 4/11) testing-lab::runner slow_e
+        PASS [   0.356s] ( 5/11) testing-lab::runner slow_f
+        PASS [   0.367s] ( 6/11) testing-lab::runner slow_a
+        PASS [   0.378s] ( 7/11) testing-lab::runner slow_h
+        PASS [   0.386s] ( 8/11) testing-lab::runner slow_c
+        PASS [   0.424s] ( 9/11) testing-lab::runner slow_d
+        PASS [   0.436s] (10/11) testing-lab::runner slow_g
+        PASS [   0.445s] (11/11) testing-lab::runner slow_b
+────────────
+     Summary [   0.445s] 11 tests run: 11 passed, 1 skipped
+
+real	0m1.182s
+user	0m0.015s
+sys	0m0.015s
+distinct PIDs: 8 of 8 tests
+== run 3
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+────────────
+ Nextest run ID 29d3c46e-eeef-491d-9847-6559b58ea590 with nextest profile: default
+    Starting 11 tests across 1 binary (1 test skipped)
+        PASS [   0.040s] ( 1/11) testing-lab::runner global_one
+        PASS [   0.050s] ( 2/11) testing-lab::runner flaky_once
+        PASS [   0.136s] ( 3/11) testing-lab::runner global_two
+        PASS [   0.328s] ( 4/11) testing-lab::runner slow_a
+        PASS [   0.363s] ( 5/11) testing-lab::runner slow_c
+        PASS [   0.373s] ( 6/11) testing-lab::runner slow_f
+        PASS [   0.383s] ( 7/11) testing-lab::runner slow_g
+        PASS [   0.394s] ( 8/11) testing-lab::runner slow_b
+        PASS [   0.406s] ( 9/11) testing-lab::runner slow_e
+        PASS [   0.418s] (10/11) testing-lab::runner slow_h
+        PASS [   0.430s] (11/11) testing-lab::runner slow_d
+────────────
+     Summary [   0.430s] 11 tests run: 11 passed, 1 skipped
+
+real	0m1.162s
+user	0m0.015s
+sys	0m0.000s
+distinct PIDs: 8 of 8 tests
+# exit code: 0

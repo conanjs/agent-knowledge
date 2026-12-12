@@ -1,0 +1,22 @@
+# command: bash -c 
+  for p in release rel-strip; do
+    rm -rf target/flags/$p
+    echo "== $p: rustc flags for deploy-lab"
+    cargo +stable build -v -p deploy-lab --profile $p --target-dir target/flags 2>&1 | grep -- "--crate-name deploy_lab" | grep -oE -- "-C (strip|debuginfo|opt-level|lto|codegen-units|panic)=[a-z0-9]+" | sort -u
+    echo "exe $(stat -c %s target/flags/$p/deploy-lab.exe) bytes, pdb $( [ -f target/flags/$p/deploy_lab.pdb ] && stat -c %s target/flags/$p/deploy_lab.pdb || echo none)"
+  done
+
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): rustls 0.23.49, aws-lc-sys 0.48.0
+
+== release: rustc flags for deploy-lab
+-C opt-level=3
+-C strip=debuginfo
+exe 3217408 bytes, pdb 2895872
+== rel-strip: rustc flags for deploy-lab
+-C opt-level=3
+-C strip=symbols
+exe 3218944 bytes, pdb 2895872
+# exit code: 0

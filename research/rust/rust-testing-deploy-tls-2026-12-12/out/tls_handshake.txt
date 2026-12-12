@@ -1,0 +1,50 @@
+# command: cargo +stable run -p tls-lab --bin tls_handshake
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): rustls 0.23.49, tokio-rustls 0.26.6, rcgen 0.14.12, webpki-roots 1.0.12, rustls-native-certs 0.8.5, aws-lc-rs 1.20.0, ring 0.17.14, tokio 1.54.2
+
+   Compiling tls-lab v0.1.0 (<REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\tls-lab)
+warning: use of deprecated function `rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+  --> tls-lab\src\bin\tls_handshake.rs:74:40
+   |
+74 |     let ring_provider = Arc::new(ring::default_provider());
+   |                                        ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `rustls::ClientConfig::builder`: use `builder_with_provider()` instead
+  --> tls-lab\src\bin\tls_handshake.rs:67:55
+   |
+67 |     let r = std::panic::catch_unwind(|| ClientConfig::builder());
+   |                                                       ^^^^^^^
+
+warning: `tls-lab` (bin "tls_handshake") generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.46s
+     Running `target\debug\tls_handshake.exe`
+process default provider before install: false
+PANIC: Could not automatically determine the process-level CryptoProvider from Rustls crate features.
+Call CryptoProvider::install_default() before this point to select a provider manually, or make sure exactly one of the 'aws-lc-rs' and 'ring' features is enabled.
+See the documentation of the CryptoProvider type for more information.
+ClientConfig::builder() without install_default -> panicked = true
+aws-lc-rs provider: suites=["TLS13_AES_256_GCM_SHA384", "TLS13_AES_128_GCM_SHA256", "TLS13_CHACHA20_POLY1305_SHA256", "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256", "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256"]
+  kx_groups=["X25519MLKEM768", "secp384r1", "X25519", "secp256r1"]
+ring provider: suites=["TLS13_AES_256_GCM_SHA384", "TLS13_AES_128_GCM_SHA256", "TLS13_CHACHA20_POLY1305_SHA256", "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256", "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384", "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256", "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256"]
+  kx_groups=["secp384r1", "X25519", "secp256r1"]
+installed aws-lc-rs as process default: true
+rcgen KeyPair::generate() algorithm: PKCS_ECDSA_P384_SHA384
+[a default+CA] OK reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384 alpn=Some("http/1.1") kx=Some(X25519MLKEM768)
+[a default+CA] server side: ok
+[b tls12-only] OK reply=pong version=TLSv1_2 suite=TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384 alpn=None kx=Some(secp384r1)
+[b tls12-only] server side: ok
+webpki-roots trust anchors: 112
+[c webpki-roots] client error: invalid peer certificate: UnknownIssuer
+[c webpki-roots] server side: server error: received fatal alert: UnknownCA
+[d wrong-name] client error: invalid peer certificate: certificate not valid for name "api.example.com"; certificate is only valid for DnsName("localhost")
+[d wrong-name] server side: server error: received fatal alert: BadCertificate
+[e alpn-mismatch] client error: received fatal alert: NoApplicationProtocol
+[e alpn-mismatch] server side: server error: peer doesn't support any known protocol
+[f ring-client] OK reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384 alpn=None kx=Some(secp384r1)
+[f ring-client] server side: ok
+rustls-native-certs: added=34 ignored=0 load_errors=0
+# exit code: 0

@@ -1,0 +1,28 @@
+# command: cargo +stable run --release -p tls-lab --bin crypto_demo
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): argon2 0.6.0, password-hash 0.6.1, subtle 2.6.1, getrandom 0.2.17/0.4.4, rand 0.10.5, rand_core 0.10.1, secrecy 0.10.3, zeroize 1.9.2
+
+    Finished `release` profile [optimized] target(s) in 0.50s
+     Running `target\release\crypto_demo.exe`
+build profile: release
+Params::DEFAULT m_cost=19456 KiB t_cost=2 p_cost=1 output_len=32
+PHC string: $argon2id$v=19$m=19456,t=2,p=1$mpknrymv6WUBnkWfZJFvDw$2keycwoU7/Da8D7lW1tvksRS0pfEjTk9Qgo3rGPOADc
+verify(correct horse) = Ok(())
+verify(wrong) = Err(PasswordInvalid)
+verify with a different-params instance = Ok(())
+argon2id default / OWASP 1 (19 MiB, t=2, p=1): median 51.8 ms over 7 run(s) (min 42.7, max 60.6)
+argon2id OWASP 2 (46 MiB, t=1, p=1): median 53.0 ms over 7 run(s) (min 49.4, max 56.8)
+argon2id RFC 9106 2nd (64 MiB, t=3, p=4): median 189.3 ms over 7 run(s) (min 184.1, max 245.5)
+ct_eq("tok_3f9a0c") = true
+ct_eq("tok_3f9a0d") = false
+ct_eq("tok") = false
+getrandom::fill 32 bytes, nonzero bytes = 32
+SysRng try_fill_bytes: 16-byte token, hex length = 32
+SecretString Debug: SecretBox<str>([REDACTED])
+expose_secret().len() = 7
+Zeroizing<Vec<u8>> before drop: [1, 170, 170, 170, 170, 170, 170, 170]
+[7;4].zeroize() -> [0, 0, 0, 0]
+vec![9;4].zeroize() -> len=0 capacity=4
+# exit code: 0

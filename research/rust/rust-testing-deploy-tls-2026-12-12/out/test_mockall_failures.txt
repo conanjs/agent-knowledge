@@ -1,0 +1,42 @@
+# command: cargo +stable test -p testing-lab --lib -- --ignored --test-threads=1
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): mockall 0.15.0, insta 1.49.0, serde 1.0.230
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running unittests src\lib.rs (target\debug\build\testing-lab/4aa21eab2bfb7760\out\testing_lab-4aa21eab2bfb7760.exe)
+
+running 3 tests
+test tests::fail_called_too_few_times ... FAILED
+test tests::fail_sequence_violation ... FAILED
+test tests::fail_unexpected_argument ... FAILED
+
+failures:
+
+---- tests::fail_called_too_few_times stdout ----
+
+thread 'tests::fail_called_too_few_times' (14704) panicked at testing-lab\src\lib.rs:57:18:
+MockUserRepo::save: Expectation(<anything>) called 0 time(s) which is fewer than expected 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::fail_sequence_violation stdout ----
+
+thread 'tests::fail_sequence_violation' (27972) panicked at <HOME>\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\mockall-0.15.0\src\lib.rs:1856:9:
+MockUserRepo::find(1): Method sequence violation
+
+---- tests::fail_unexpected_argument stdout ----
+
+thread 'tests::fail_unexpected_argument' (31048) panicked at testing-lab\src\lib.rs:57:18:
+MockUserRepo::find(8): No matching expectation found
+
+
+failures:
+    tests::fail_called_too_few_times
+    tests::fail_sequence_violation
+    tests::fail_unexpected_argument
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p testing-lab --lib`
+# exit code: 101

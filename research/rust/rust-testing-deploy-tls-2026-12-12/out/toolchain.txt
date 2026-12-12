@@ -1,0 +1,61 @@
+# command: bash -c 
+echo "== rustup toolchain list"; rustup toolchain list
+echo "== rustup +stable component list --installed"; rustup +stable component list --installed
+echo "== rustup +stable target list --installed"; rustup +stable target list --installed
+echo "== cmake / nasm on PATH"; for t in cmake nasm; do command -v $t >/dev/null && echo "$t: found" || echo "$t: not found"; done
+echo "== docker images with rust, musl, distroless or chef in the name"; docker images --format "{{.Repository}}:{{.Tag}}" | grep -iE "rust|musl|distroless|chef|cross" || echo "(none)"
+echo "== .tools/bin"; ls .tools/bin
+echo "== cargo nextest --version"; PATH="$PWD/.tools/bin:$PATH" cargo +stable nextest --version
+echo "== cargo insta --version"; PATH="$PWD/.tools/bin:$PATH" cargo +stable insta --version
+echo "== rustls 0.23.49 features (cargo info)"; cargo +stable info rustls@0.23.49 2>/dev/null | sed -n "/^features:/,/^dependencies:/p" | head -20
+
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+
+== rustup toolchain list
+stable-x86_64-pc-windows-msvc (active, default)
+nightly-2026-12-02-x86_64-pc-windows-msvc
+1.99.0-x86_64-pc-windows-msvc
+1.100.0-x86_64-pc-windows-msvc
+== rustup +stable component list --installed
+cargo-x86_64-pc-windows-msvc
+rust-std-x86_64-pc-windows-msvc
+rustc-x86_64-pc-windows-msvc
+== rustup +stable target list --installed
+x86_64-pc-windows-msvc
+== cmake / nasm on PATH
+cmake: not found
+nasm: not found
+== docker images with rust, musl, distroless or chef in the name
+denoland/deno:distroless-2.9.8
+== .tools/bin
+cargo-insta.exe
+cargo-nextest.exe
+== cargo nextest --version
+cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+release: 0.9.152
+commit-hash: 26ebeda79b9ae1d008cf64ddb01984bcaa6e1239
+commit-date: 2026-11-13
+host: x86_64-pc-windows-msvc
+== cargo insta --version
+cargo-insta 1.49.0
+== rustls 0.23.49 features (cargo info)
+features:
+ +default             = [aws_lc_rs, logging, prefer-post-quantum, std, tls12]
+  aws_lc_rs           = [dep:aws-lc-rs, webpki/aws-lc-rs, aws-lc-rs/aws-lc-sys, aws-lc-rs/prebuilt-nasm]
+  log                 = [dep:log]
+  logging             = [log]
+  prefer-post-quantum = [aws_lc_rs]
+  std                 = [webpki/std, pki-types/std, once_cell/std]
+  tls12               = []
+  aws-lc-rs           = [aws_lc_rs]
+  brotli              = [dep:brotli, dep:brotli-decompressor, std]
+  custom-provider     = []
+  fips                = [aws_lc_rs, aws-lc-rs?/fips, webpki/aws-lc-rs-fips]
+  hashbrown           = [dep:hashbrown]
+  read_buf            = [rustversion, std]
+  ring                = [dep:ring, webpki/ring]
+  rustversion         = [dep:rustversion]
+  zlib                = [dep:zlib-rs]
+# exit code: 0

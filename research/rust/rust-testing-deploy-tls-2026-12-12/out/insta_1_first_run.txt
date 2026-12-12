@@ -1,0 +1,120 @@
+# command: bash -c cargo +stable test -p testing-lab --test snapshots; echo "exit=$?"; echo '== files'; ls testing-lab/tests/snapshots
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): mockall 0.15.0, insta 1.49.0, serde 1.0.230
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests\snapshots.rs (target\debug\build\testing-lab/574fe46babb07d7e\out\snapshots-574fe46babb07d7e.exe)
+
+running 3 tests
+stored new snapshot <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\testing-lab\tests\snapshots\snapshots__lines_debug.snap.new
+test lines_debug ... FAILED
+stored new snapshot <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\testing-lab\tests\snapshots\snapshots__receipt_text.snap.new
+test receipt_text ... FAILED
+stored new snapshot <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\testing-lab\tests\snapshots\snapshots__invoice_json_redacted.snap.new
+test invoice_json_redacted ... FAILED
+
+failures:
+
+---- lines_debug stdout ----
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Snapshot Summary ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Snapshot file: testing-lab\tests\snapshots\snapshots__lines_debug.snap
+Snapshot: lines_debug
+Source: <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12:18
+───────────────────────────────────────────────────────────────────────────────
+Expression: lines()
+───────────────────────────────────────────────────────────────────────────────
++new results
+────────────┬──────────────────────────────────────────────────────────────────
+          1 │+[
+          2 │+    Line {
+          3 │+        sku: "BOLT-10",
+          4 │+        qty: 4,
+          5 │+        unit_cents: 125,
+          6 │+    },
+          7 │+    Line {
+          8 │+        sku: "NUT-10",
+          9 │+        qty: 4,
+         10 │+        unit_cents: 40,
+         11 │+    },
+         12 │+]
+────────────┴──────────────────────────────────────────────────────────────────
+To update snapshots run `cargo insta review` or set `INSTA_UPDATE=always`
+Stopped on the first failure. Run `cargo insta test` to run all snapshots.
+
+thread 'lines_debug' (30312) panicked at <HOME>\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\insta-1.49.0\src\runtime.rs:734:13:
+snapshot assertion for 'lines_debug' failed in line 18
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- receipt_text stdout ----
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Snapshot Summary ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Snapshot file: testing-lab\tests\snapshots\snapshots__receipt_text.snap
+Snapshot: receipt_text
+Source: <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12:13
+───────────────────────────────────────────────────────────────────────────────
+Expression: render_receipt(&build_invoice("ACME", lines()))
+───────────────────────────────────────────────────────────────────────────────
++new results
+────────────┬──────────────────────────────────────────────────────────────────
+          1 │+Receipt for ACME
+          2 │+BOLT-10  x4       1.25
+          3 │+NUT-10   x4       0.40
+          4 │+TOTAL              6.60
+────────────┴──────────────────────────────────────────────────────────────────
+To update snapshots run `cargo insta review` or set `INSTA_UPDATE=always`
+Stopped on the first failure. Run `cargo insta test` to run all snapshots.
+
+thread 'receipt_text' (30452) panicked at <HOME>\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\insta-1.49.0\src\runtime.rs:734:13:
+snapshot assertion for 'receipt_text' failed in line 13
+
+---- invoice_json_redacted stdout ----
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ Snapshot Summary ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Snapshot file: testing-lab\tests\snapshots\snapshots__invoice_json_redacted.snap
+Snapshot: invoice_json_redacted
+Source: <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12:23
+───────────────────────────────────────────────────────────────────────────────
+Expression: build_invoice("ACME", lines())
+───────────────────────────────────────────────────────────────────────────────
++new results
+────────────┬──────────────────────────────────────────────────────────────────
+          1 │+{
+          2 │+  "id": "[id]",
+          3 │+  "created_at": "[timestamp]",
+          4 │+  "customer": "ACME",
+          5 │+  "lines": [
+          6 │+    {
+          7 │+      "sku": "BOLT-10",
+          8 │+      "qty": 4,
+          9 │+      "unit_cents": 125
+         10 │+    },
+         11 │+    {
+         12 │+      "sku": "NUT-10",
+         13 │+      "qty": 4,
+         14 │+      "unit_cents": 40
+         15 │+    }
+         16 │+  ],
+         17 │+  "total_cents": 660
+         18 │+}
+────────────┴──────────────────────────────────────────────────────────────────
+To update snapshots run `cargo insta review` or set `INSTA_UPDATE=always`
+Stopped on the first failure. Run `cargo insta test` to run all snapshots.
+
+thread 'invoice_json_redacted' (23724) panicked at <HOME>\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\insta-1.49.0\src\runtime.rs:734:13:
+snapshot assertion for 'invoice_json_redacted' failed in line 23
+
+
+failures:
+    invoice_json_redacted
+    lines_debug
+    receipt_text
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+
+error: test failed, to rerun pass `-p testing-lab --test snapshots`
+exit=101
+== files
+snapshots__invoice_json_redacted.snap.new
+snapshots__lines_debug.snap.new
+snapshots__receipt_text.snap.new
+# exit code: 0

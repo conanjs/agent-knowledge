@@ -1,0 +1,73 @@
+# command: bash -c 
+  DUMPBIN="/c/Program Files (x86)/Microsoft Visual Studio/18/BuildTools/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/dumpbin.exe"
+  export RUSTFLAGS="-C target-feature=+crt-static"
+  echo "RUSTFLAGS=$RUSTFLAGS"
+  for p in release deploy; do
+    rm -rf target/crt/$p
+    t0=$(date +%s.%N); cargo +stable build -q -p deploy-lab --profile $p --target-dir target/crt; t1=$(date +%s.%N)
+    printf "%-10s +crt-static build %6.1f s  exe %9d bytes  run: %s\n" $p "$(awk "BEGIN{print $t1-$t0}")" "$(stat -c %s target/crt/$p/deploy-lab.exe)" "$(target/crt/$p/deploy-lab.exe)"
+  done
+  for f in target/prof/release target/crt/release target/prof/deploy target/crt/deploy; do
+    echo "== dumpbin /dependents $f/deploy-lab.exe"
+    "$DUMPBIN" -nologo -dependents "$(cygpath -w $f/deploy-lab.exe)" | grep -i "\.dll"
+  done
+
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): tokio 1.54.2, tokio-rustls 0.26.6, rustls 0.23.49, rcgen 0.14.12, aws-lc-rs 1.20.0, aws-lc-sys 0.48.0
+
+RUSTFLAGS=-C target-feature=+crt-static
+release    +crt-static build   75.2 s  exe   3411456 bytes  run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+deploy     +crt-static build   93.2 s  exe   2595328 bytes  run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+== dumpbin /dependents target/prof/release/deploy-lab.exe
+    ws2_32.dll
+    kernel32.dll
+    ntdll.dll
+    bcryptprimitives.dll
+    KERNEL32.dll
+    WS2_32.dll
+    api-ms-win-core-synch-l1-2-0.dll
+    VCRUNTIME140.dll
+    api-ms-win-crt-string-l1-1-0.dll
+    api-ms-win-crt-runtime-l1-1-0.dll
+    api-ms-win-crt-convert-l1-1-0.dll
+    api-ms-win-crt-environment-l1-1-0.dll
+    api-ms-win-crt-stdio-l1-1-0.dll
+    api-ms-win-crt-heap-l1-1-0.dll
+    api-ms-win-crt-utility-l1-1-0.dll
+    api-ms-win-crt-math-l1-1-0.dll
+    api-ms-win-crt-locale-l1-1-0.dll
+== dumpbin /dependents target/crt/release/deploy-lab.exe
+    ws2_32.dll
+    kernel32.dll
+    ntdll.dll
+    bcryptprimitives.dll
+    KERNEL32.dll
+    WS2_32.dll
+    api-ms-win-core-synch-l1-2-0.dll
+== dumpbin /dependents target/prof/deploy/deploy-lab.exe
+    ws2_32.dll
+    kernel32.dll
+    api-ms-win-core-synch-l1-2-0.dll
+    ntdll.dll
+    bcryptprimitives.dll
+    KERNEL32.dll
+    VCRUNTIME140.dll
+    api-ms-win-crt-string-l1-1-0.dll
+    api-ms-win-crt-runtime-l1-1-0.dll
+    api-ms-win-crt-convert-l1-1-0.dll
+    api-ms-win-crt-environment-l1-1-0.dll
+    api-ms-win-crt-stdio-l1-1-0.dll
+    api-ms-win-crt-utility-l1-1-0.dll
+    api-ms-win-crt-heap-l1-1-0.dll
+    api-ms-win-crt-math-l1-1-0.dll
+    api-ms-win-crt-locale-l1-1-0.dll
+== dumpbin /dependents target/crt/deploy/deploy-lab.exe
+    ws2_32.dll
+    kernel32.dll
+    api-ms-win-core-synch-l1-2-0.dll
+    ntdll.dll
+    bcryptprimitives.dll
+    KERNEL32.dll
+# exit code: 0

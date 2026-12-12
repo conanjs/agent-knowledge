@@ -1,0 +1,50 @@
+# command: bash -c for p in slice:1/2 slice:2/2 hash:1/2 hash:2/2 count:1/2; do echo "== --partition $p"; cargo +stable nextest run -p testing-lab --test runner --partition $p 2>&1 | grep -E 'PASS|Starting|Summary|warning|deprecat'; done
+# date: 2026-12-12
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): mockall 0.15.0, insta 1.49.0, serde 1.0.230
+
+== --partition slice:1/2
+    Starting 6 tests across 1 binary (6 tests skipped)
+        PASS [   0.048s] (1/6) testing-lab::runner global_two
+        PASS [   0.071s] (2/6) testing-lab::runner flaky_once
+        PASS [   0.334s] (3/6) testing-lab::runner slow_b
+        PASS [   0.360s] (4/6) testing-lab::runner slow_d
+        PASS [   0.383s] (5/6) testing-lab::runner slow_f
+        PASS [   0.392s] (6/6) testing-lab::runner slow_h
+     Summary [   0.392s] 6 tests run: 6 passed, 6 skipped
+== --partition slice:2/2
+    Starting 5 tests across 1 binary (7 tests skipped)
+        PASS [   0.067s] (1/5) testing-lab::runner global_one
+        PASS [   0.326s] (2/5) testing-lab::runner slow_c
+        PASS [   0.335s] (3/5) testing-lab::runner slow_e
+        PASS [   0.342s] (4/5) testing-lab::runner slow_g
+        PASS [   0.361s] (5/5) testing-lab::runner slow_a
+     Summary [   0.361s] 5 tests run: 5 passed, 7 skipped
+== --partition hash:1/2
+    Starting 7 tests across 1 binary (5 tests skipped)
+        PASS [   0.050s] (1/7) testing-lab::runner flaky_once
+        PASS [   0.060s] (2/7) testing-lab::runner global_one
+        PASS [   0.085s] (3/7) testing-lab::runner global_two
+        PASS [   0.327s] (4/7) testing-lab::runner slow_c
+        PASS [   0.338s] (5/7) testing-lab::runner slow_g
+        PASS [   0.373s] (6/7) testing-lab::runner slow_d
+        PASS [   0.394s] (7/7) testing-lab::runner slow_h
+     Summary [   0.394s] 7 tests run: 7 passed, 5 skipped
+== --partition hash:2/2
+    Starting 4 tests across 1 binary (8 tests skipped)
+        PASS [   0.325s] (1/4) testing-lab::runner slow_f
+        PASS [   0.335s] (2/4) testing-lab::runner slow_a
+        PASS [   0.347s] (3/4) testing-lab::runner slow_e
+        PASS [   0.355s] (4/4) testing-lab::runner slow_b
+     Summary [   0.355s] 4 tests run: 4 passed, 8 skipped
+== --partition count:1/2
+    Starting 6 tests across 1 binary (6 tests skipped)
+        PASS [   0.027s] (1/6) testing-lab::runner global_two
+        PASS [   0.051s] (2/6) testing-lab::runner flaky_once
+        PASS [   0.340s] (3/6) testing-lab::runner slow_d
+        PASS [   0.362s] (4/6) testing-lab::runner slow_b
+        PASS [   0.374s] (5/6) testing-lab::runner slow_h
+        PASS [   0.381s] (6/6) testing-lab::runner slow_f
+     Summary [   0.382s] 6 tests run: 6 passed, 6 skipped
+# exit code: 0
