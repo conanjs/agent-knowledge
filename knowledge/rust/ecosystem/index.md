@@ -12,7 +12,7 @@ The major Rust libraries and frameworks beyond the standard library: a crate-sel
 ## Docs
 | Doc | Type | Summary | Status |
 |---|---|---|---|
-| [crate-landscape-reference.md](crate-landscape-reference.md) | reference | Selection catalog of 38 widely used Rust libraries and frameworks across web/gRPC, CLI/TUI/config, observability, databases/pools, parsing/time/data, and GUI/WASM/embedded | verified |
+| [crate-landscape-reference.md](crate-landscape-reference.md) | reference | Selection catalog of 42 widely used Rust libraries and frameworks (24 also run in a lab) across web/gRPC, CLI/TUI/config, observability, databases/pools, parsing/time/data, and GUI/WASM/embedded | verified |
 | [serde-data-model.md](serde-data-model.md) | concept | The 29-type data model between types and formats, what the derive generates, `rename_all`/`default`/`skip`/`flatten`, the four enum representations with real JSON, `deny_unknown_fields`, borrowed `&str` versus `Cow`, `serde_json::Value` | verified |
 | [no-std-embedded-and-webassembly.md](no-std-embedded-and-webassembly.md) | concept | `core`/`alloc`/`std` layers, `#![no_std]` and `#![no_main]`, `#[panic_handler]`, a bump `#[global_allocator]`, a 24-byte Cortex-M vector table, target specs and atomics width, `cdylib` WebAssembly sizes per profile | verified |
 | [web-http-and-grpc.md](web-http-and-grpc.md) | concept | `axum`, `actix-web`, `rocket` and `warp` architectures compared; `reqwest` `Client` pooling (8-byte handle), `error_for_status()` and TLS; `tonic` + `prost` HTTP/2 gRPC with `tonic-build` | verified |

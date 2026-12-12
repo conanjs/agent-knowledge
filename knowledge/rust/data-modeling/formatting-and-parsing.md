@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: rust/data-modeling
 status: verified
-applies-to: ["Rust and Cargo 1.100.0 (edition 2024)", "Windows 11 x64 native lab of 2026-12-11", "The Rust Standard Library (std::fmt, std::str::FromStr, core::convert::TryFrom)"]
-last-verified: 2026-12-11
-last-updated: 2026-12-11
+applies-to: ["Rust and Cargo 1.100.0 (edition 2024)", "Windows 11 x64 native lab of 2026-12-11, plus four rustc 1.100.1 repros of 2026-12-12", "The Rust Standard Library (std::fmt, std::str::FromStr, core::convert::TryFrom)"]
+last-verified: 2026-12-12
+last-updated: 2026-12-12
 tags: [rust, fmt, display, debug, formatter, format-args, fmt-write, io-write, fromstr, parse, tryfrom, to-string]
 ranked-sources: true
 ---
@@ -69,7 +69,7 @@ The `write!` macro calls `.write_fmt(format_args!(…))` on its first argument, 
 
 ### 5. Parsing with `FromStr` versus `TryFrom<&'a str>`
 - `FromStr` defines `type Err;` and `fn from_str(s: &str) -> Result<Self, Self::Err>;` ✅[^from-str]. Callers invoke it ergonomically through `str::parse::<T>()` or type inference (`let hp: HostPort = s.parse()?;`) ✅[^from-str] ✅[^lab].
-- **No borrowing from `s`:** `FromStr::from_str` takes `&str` with an anonymous lifetime unrelated to `Self`, so `Self` must own its parsed data ✅[^from-str]. When zero-copy slicing into the input string is needed, implement `TryFrom<&'a str>` for `MyView<'a>` instead ✅[^lab].
+- **No borrowing from `s`:** `FromStr` has no lifetime parameter, so it can only parse types that do not themselves contain a lifetime tied to the input ✅[^from-str]. Returning a `BorrowedPair<'a>` built from `s` failed with `error: lifetime may not live long enough` (rustc 1.100.1) ✅[^lab]. When zero-copy slicing into the input string is needed, implement `TryFrom<&'a str>` for `MyView<'a>` instead ✅[^lab].
 
 ## Worked example
 A `HostPort` type implementing `Display` (with `#` alternate form) and `FromStr` (with a typed `Error` that preserves `ParseIntError` in `source()`), next to a zero-copy `BorrowedPair<'a>` using `TryFrom<&'a str>` (`lab_fmt_parse/src/main.rs`) ✅[^lab]:
@@ -109,10 +109,10 @@ impl FromStr for HostPort {
 |---|---|---|
 | `{:>12}` on a custom `Display` that uses `write!(f, …)` directly | Outputs unpadded `CODE-7` | `write!` does not apply the `Formatter`'s alignment/width; call `f.pad(…)` ✅[^formatter] ✅[^lab] |
 | Implementing both `Display` and `ToString` on the same type | Compile error `E0119` | `alloc` already provides a blanket `impl<T: Display + ?Sized> ToString for T` ✅[^display] ✅[^lab] |
-| Both `std::fmt::Write` and `std::io::Write` imported in one file | Ambiguous `write_fmt` / `write_str` if a type implements both; fine for `String` (only `fmt::Write`) and `Vec<u8>` (only `io::Write`) | Import traits with anonymous aliases (`use std::fmt::Write as _;`) and match the target type ✅[^lab] |
-| Trying to return `BorrowedPair<'a>` from `FromStr::from_str` | Cannot express that `Self` borrows from `s` | `FromStr` has no lifetime parameter on the trait; use `TryFrom<&'a str>` ✅[^from-str] ✅[^lab] |
+| Both `std::fmt::Write` and `std::io::Write` imported in one file | `write!` on a type that implements both fails with `error[E0034]: multiple applicable items in scope` (`multiple write_fmt found`); `write!` on `String` (only `fmt::Write`) and `Vec<u8>` (only `io::Write`) compiled and ran ✅[^lab] | Both traits provide a `write_fmt` method, and two traits supplying the same method name make the call ambiguous ✅[^e0034]; import with anonymous aliases (`use std::fmt::Write as _;`) and, for a type with both, call `fmt::Write::write_fmt(&mut w, …)` explicitly |
+| Trying to return `BorrowedPair<'a>` from `FromStr::from_str` | `error: lifetime may not live long enough` (rustc 1.100.1) ✅[^lab] | `FromStr` has no lifetime parameter on the trait; use `TryFrom<&'a str>` ✅[^from-str] |
 | Calling `f.debug_struct(…).finish_non_exhaustive()` with `{:?}` vs `{:#?}` | Prints `ApiKey { id: 9, label: "ci", .. }` compactly and indented multi-line with `{:#?}` | `DebugStruct` honors `Formatter::alternate()` automatically ✅[^debug-struct] ✅[^lab] |
-| Returning `Err(fmt::Error)` from a `Display` impl on invalid state | Panics inside `format!` / `to_string()` | `String::write_fmt` cannot fail on its own, so `format!` treats a `fmt::Error` as an unexpected formatting failure ✅[^fmt-mod] |
+| Returning `Err(fmt::Error)` from a `Display` impl on invalid state | `format!` panicked (`a formatting trait implementation returned an error when the underlying stream did not`) and `to_string()` panicked (`a Display implementation returned an error unexpectedly`); `fmt::write` into a `String` returned `Err(Error)` without panicking (rustc 1.100.1) ✅[^lab] | A `Display` impl should return `Err` only when the `Formatter` it writes to returns `Err` ✅[^display]; `to_string` documents that it panics otherwise ✅[^to-string] |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -130,17 +130,19 @@ impl FromStr for HostPort {
 - Implement `FromStr` for owned parsed types (aiming for a clean `Display` ↔ `FromStr` round-trip) and `TryFrom<&'a str>` when the parsed value should borrow from the input ✅[^from-str] ✅[^lab]. [rule-candidate]
 
 ## Verification status
-- Verified: 55 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-11
+- Verified: 59 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-12
 
 ## References
-- Lab: `lab_fmt_parse/` and captured outputs (`out/lab_fmt_parse.txt`, `out/lab_cfg_followup.txt`, `out/lab_cfg_clean.txt`), run on 2026-12-11 natively on Windows 11 x64 (`x86_64-pc-windows-msvc`) with `rustc 1.100.0` and `cargo 1.100.0`. Programs and outputs: [`research/rust/rust-expansion-2026-12-11/`](../../../research/rust/rust-expansion-2026-12-11/README.md). [^lab]
-- [Module `std::fmt`](https://doc.rust-lang.org/std/fmt/index.html) — Rust standard library docs, living. Rank 1. Backs: Summary, How it works §1, Edge cases (formatting syntax, traits, `fmt::Error` contract). [^fmt-mod]
+- Lab: `lab_fmt_parse/` and captured outputs (`out/lab_fmt_parse.txt`; the `format_args!` runs are §4b of `out/lab_cfg_followup.txt` and §4c of `out/lab_cfg_clean.txt`, which print only `x=42`), run on 2026-12-11 natively on Windows 11 x64 (`x86_64-pc-windows-msvc`) with `rustc 1.100.0` and `cargo 1.100.0`. The `fmt::Write`/`io::Write` ambiguity, the `FromStr` borrowing error and the `Display`-error panics were compiled on 2026-12-12 with `rustc 1.100.1` (`out/lab_followup_2026-12-12.txt` §F1–F4, sources `out/fmt_io_write_ok.rs`, `out/fmt_io_write_ambiguous.rs`, `out/fromstr_borrow.rs`, `out/display_err_panics.rs`). Programs and outputs: [`research/rust/rust-expansion-2026-12-11/`](../../../research/rust/rust-expansion-2026-12-11/README.md). [^lab]
+- [Module `std::fmt`](https://doc.rust-lang.org/std/fmt/index.html) — Rust standard library docs, living. Rank 1. Backs: Summary, How it works §1 (formatting syntax, traits). [^fmt-mod]
 - [Struct `std::fmt::Formatter`](https://doc.rust-lang.org/std/fmt/struct.Formatter.html) — Rust standard library docs, living. Rank 1. Backs: Summary, How it works §1, §3, Edge cases, Takeaways (`alternate()`, `pad()`, `debug_struct()`). [^formatter]
 - [Struct `std::fmt::DebugStruct`](https://doc.rust-lang.org/std/fmt/struct.DebugStruct.html) — Rust standard library docs, living. Rank 1. Backs: How it works §3, Edge cases, Takeaways (`field`, `finish_non_exhaustive`). [^debug-struct]
-- [Trait `std::fmt::Display`](https://doc.rust-lang.org/std/fmt/trait.Display.html) — Rust standard library docs, living. Rank 1. Backs: How it works §3, Edge cases (blanket `ToString` implementation). [^display]
+- [Trait `std::fmt::Display`](https://doc.rust-lang.org/std/fmt/trait.Display.html) — Rust standard library docs, living. Rank 1. Backs: How it works §3, Edge cases (blanket `ToString` implementation, when `fmt` may return `Err`). [^display]
 - [Macro `std::format_args`](https://doc.rust-lang.org/std/macro.format_args.html) — Rust standard library docs, living. Rank 1. Backs: Summary, How it works §2, Takeaways (`fmt::Arguments`, zero-allocation formatting, `let` lifetime extension). [^format-args]
 - [Trait `std::fmt::Write`](https://doc.rust-lang.org/std/fmt/trait.Write.html) — Rust standard library docs, living. Rank 1. Backs: How it works §4 (UTF-8 formatting sink and `write_fmt`). [^fmt-write]
 - [Trait `std::io::Write`](https://doc.rust-lang.org/std/io/trait.Write.html) — Rust standard library docs, living. Rank 1. Backs: How it works §4 (byte stream sink and `io::Result`). [^io-write]
+- [Trait `std::string::ToString`](https://doc.rust-lang.org/std/string/trait.ToString.html) — Rust standard library docs, living. Rank 1. Backs: Edge cases (`to_string` panics when `Display` returns an error; implement `Display`, not `ToString`). [^to-string]
+- [E0034](https://doc.rust-lang.org/error_codes/E0034.html) — Rust error codes index, Rust project, living. Rank 1. Backs: Edge cases (ambiguous method from two traits). [^e0034]
 - [Trait `std::str::FromStr`](https://doc.rust-lang.org/std/str/trait.FromStr.html) — Rust standard library docs, living. Rank 1. Backs: Summary, How it works §5, Edge cases, Takeaways (`from_str`, `str::parse`, no borrowing lifetime). [^from-str]
 
 ## Related

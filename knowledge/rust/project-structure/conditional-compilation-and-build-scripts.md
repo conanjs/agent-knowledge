@@ -4,8 +4,8 @@ type: concept
 topic: rust/project-structure
 status: verified
 applies-to: ["Rust and Cargo 1.100.0 (edition 2024)", "Windows 11 x64 native lab of 2026-12-11", "check-cfg / unexpected_cfgs: Rust 1.80 and later", "cfg_select!: Rust 1.95 and later", "cargo:: double-colon build-script syntax: Cargo 1.77 and later"]
-last-verified: 2026-12-11
-last-updated: 2026-12-11
+last-verified: 2026-12-12
+last-updated: 2026-12-12
 tags: [rust, cargo, cfg, cfg-attr, cfg-select, check-cfg, unexpected-cfgs, build-rs, build-scripts, out-dir, rerun-if-changed, conditional-compilation]
 ranked-sources: true
 ---
@@ -62,18 +62,18 @@ Cargo (host)
 - **`cfg_select!`** (in `core`/`std`, stable since Rust 1.95) behaves like a compile-time `match` over predicates, expanding **only** the first matching arm and rejecting unmatched configurations unless a `_ => { … }` fallback arm is present ✅[^ref-cfg] ✅[^cfg-select].
 
 ### 2. Configuration checking (`--check-cfg` and `unexpected_cfgs`)
-- Cargo automatically passes `--check-cfg` for well-known built-in names and for every feature declared in `[features]` ✅[^check-cfg] ✅[^lab].
+- `rustc` itself maintains the list of well-known names and values (`target_os`, `unix`, `windows`, `debug_assertions`, `panic` and others), so no flag is needed for them ✅[^check-cfg]. Cargo adds the rest: it declares every feature in `[features]` as an expected value of `feature` ✅[^cargo-check-cfg], and in the lab it passed exactly `--check-cfg cfg(docsrs,test)` and `--check-cfg "cfg(feature, values(\"async_io\", \"default\"))"` (see the Artifact) ✅[^lab].
 - Any reachable `#[cfg]`, `#[cfg_attr]`, or `cfg!` referencing an unlisted name or value triggers rustc's warn-by-default `unexpected_cfgs` lint ✅[^check-cfg].
 - Custom configurations must be registered in one of two places:
   - Dynamically from `build.rs`: `println!("cargo::rustc-check-cfg=cfg(api_ver, values(\"1\", \"2\"))");` (declare **all** possible values, even those inactive in the current build) ✅[^build-scripts].
-  - Statically in `Cargo.toml` when no build script is involved: `[lints.rust] unexpected_cfgs = { level = "warn", check-cfg = ['cfg(static_flag)'] }` ✅[^check-cfg] ✅[^lab].
+  - Statically in `Cargo.toml` when no build script is involved: `[lints.rust] unexpected_cfgs = { level = "warn", check-cfg = ['cfg(static_flag)'] }` ✅[^cargo-check-cfg] ✅[^lab].
 
 ### 3. Build script (`build.rs`) protocol and caching
 - **Double-colon syntax:** modern Cargo prefers `cargo::key=value` over legacy `cargo:key=value` ✅[^build-scripts].
 - **Common directives:**
   - `cargo::rustc-cfg=KEY[="VALUE"]` and `cargo::rustc-check-cfg=cfg(…)` — pass and register custom cfgs ✅[^build-scripts].
   - `cargo::rustc-env=VAR=VALUE` — expose compile-time variables read via `env!("VAR")` ✅[^build-scripts].
-  - `cargo::warning=MESSAGE` / `cargo::error=MESSAGE` — emit diagnostics (for `build.rs` itself, Cargo replays cached `warning=` output on subsequent builds of the crate even when the build script does not re-execute) ✅[^build-scripts] ✅[^lab].
+  - `cargo::warning=MESSAGE` / `cargo::error=MESSAGE` — emit diagnostics ✅[^build-scripts]; in the lab, a cached `warning=` line was printed again on a later build in which `build_script_build` did not run (the replay is also covered in [cargo-workspaces-features-and-profiles.md](cargo-workspaces-features-and-profiles.md), Edge cases) ✅[^lab].
   - `cargo::rerun-if-changed=PATH` and `cargo::rerun-if-env-changed=VAR` — control Cargo's build-script fingerprint ✅[^build-scripts].
 - **`OUT_DIR` rule:** build scripts must write generated files only inside `OUT_DIR` and never modify the source directory, or packaging (`cargo package`) and caching break ✅[^build-scripts]. Source files pull in generated Rust code with `include!(concat!(env!("OUT_DIR"), "/generated.rs"));` ✅[^lab].
 - **Host vs target rule:** `build.rs` is compiled and executed for the **host** (`HOST`), not the target (`TARGET`). Inside `build.rs`, `#[cfg(target_os = …)]` reflects the host OS; always read `CARGO_CFG_TARGET_OS`, `CARGO_CFG_TARGET_ARCH`, `CARGO_CFG_TARGET_FAMILY` and `CARGO_CFG_TARGET_POINTER_WIDTH` from `std::env::var` instead ✅[^build-scripts] ✅[^lab].
@@ -106,10 +106,10 @@ let family = cfg_select! {
 
 Observed runs in the lab ✅[^lab]:
 1. **Initial `cargo run`:** printed `target summary (from build.rs env) = windows/x86_64/windows/64-bit/debug/O0`, `generated data = v1-payload, tag = none`, `has_fast_path active; FastToken = FastToken(7)`, `api_ver = 2`, `static_flag inactive (declared via [lints.rust] unexpected_cfgs)`, `cfg_select! -> selected: windows`.
-2. **Touch `src/main.rs` (`cargo build -vv`):** Cargo marked only `lab_cfg_build` dirty (`the file src\main.rs has changed`) and did **not** re-run `build_script_build` because `rerun-if-changed=data.txt` narrowed the build-script fingerprint.
-3. **Edit `data.txt` to `v4-payload` (`cargo build -vv`):** Cargo marked the build script dirty (`the file data.txt has changed`), re-ran `build_script_build`, regenerated `generated.rs`, and recompiled `main.rs`.
-4. **Set `LAB_CUSTOM_TAG=release-42`:** `rerun-if-env-changed` triggered a rebuild and printed `generated data = v1-payload, tag = release-42`.
-5. **Typo check (`bad_cfg.rs` with `--check-cfg 'cfg(feature, values("async_io"))'`):**
+2. **Touch `src/main.rs` (`cargo build -vv`, `out/lab_cfg_clean.txt` §2c):** Cargo marked only `lab_cfg_build` dirty (`the file src\main.rs has changed`) and did **not** re-run `build_script_build` because `rerun-if-changed=data.txt` narrowed the build-script fingerprint.
+3. **Edit `data.txt` (`out/lab_cfg_build.txt` §3, then `cargo build -vv` in `out/lab_cfg_followup.txt` §3b and `out/lab_cfg_clean.txt` §3c):** the program printed `generated data = v2-payload, tag = none`; under `-vv` Cargo marked the build script dirty (`the file data.txt has changed`), re-ran `build_script_build`, regenerated `generated.rs`, and recompiled `main.rs`.
+4. **Set `LAB_CUSTOM_TAG=release-42` (`out/lab_cfg_build.txt` §4, and `-vv` in `out/lab_cfg_followup.txt` §2b):** Cargo reported `the env variable LAB_CUSTOM_TAG changed`, re-ran the build script, and the program printed `generated data = v1-payload, tag = release-42`.
+5. **Typo check (`out/lab_cfg_clean.txt` §5c, `bad_cfg.rs` with `--check-cfg 'cfg(feature, values("async_io"))'`):**
    - `#[cfg(feature = "asycn")]` → `warning: unexpected cfg condition value: asycn` (`expected values for feature are: async_io`).
    - `#[cfg(my_undeclared_flag)]` → `warning: unexpected cfg condition name: my_undeclared_flag` (`expected names are: feature and 34 more`).
 
@@ -118,10 +118,10 @@ Observed runs in the lab ✅[^lab]:
 |---|---|---|
 | `#[cfg(target_os = "macos")]` on Windows with an invalid identifier inside | Compiles cleanly | `#[cfg]` strips the item before name resolution and type checking ✅[^ref-cfg] ✅[^lab] |
 | `if cfg!(target_os = "macos") { nonexistent_call(); }` on Windows | Fails with `E0425` | `cfg!` evaluates to `false` but keeps the branch in the AST for type checking ✅[^ref-cfg] ✅[^lab] |
-| Emitting one `cargo::rerun-if-changed=data.txt` | Edits to `src/main.rs` stop rerunning `build.rs` (good), and untracked files are no longer watched | Without any `rerun-if-*` line Cargo watches the whole package; emitting one switches to an explicit watch list ✅[^build-scripts] ✅[^lab] |
+| Emitting one `cargo::rerun-if-changed=data.txt` | Edits to `src/main.rs` stop rerunning `build.rs` (good), and untracked files are no longer watched ✅[^lab] | Emitting any `rerun-if-*` line replaces Cargo's default whole-package scan with an explicit watch list ✅[^build-scripts]; the default itself is in [cargo-workspaces-features-and-profiles.md](cargo-workspaces-features-and-profiles.md), Edge cases |
 | Calling `#[cfg(target_os = "linux")]` inside `build.rs` when cross-compiling from Windows to Linux | Evaluates to `false` | `build.rs` compiles and runs for `HOST`, not `TARGET`; read `CARGO_CFG_TARGET_OS` instead ✅[^build-scripts] |
 | `cargo::rustc-cfg=my_flag` without `cargo::rustc-check-cfg=cfg(my_flag)` | `unexpected_cfgs` warning on every `#[cfg(my_flag)]` | `rustc` checks all reachable cfgs against declared names and values ✅[^check-cfg] ✅[^lab] |
-| Cached `cargo::warning=…` line from `build.rs` | Re-printed on later builds of the crate even when `build.rs` stays fresh | Cargo caches and replays build-script warnings; use `cargo build -vv` to see whether `build_script_build` actually ran ✅[^lab] |
+| Cached `cargo::warning=…` line from `build.rs` | Re-printed on later builds of the crate even when `build.rs` stays fresh ✅[^lab] | Same replay as in [cargo-workspaces-features-and-profiles.md](cargo-workspaces-features-and-profiles.md), Edge cases; use `cargo build -vv` to see whether `build_script_build` actually ran ✅[^lab] |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -138,13 +138,14 @@ Observed runs in the lab ✅[^lab]:
 - Emit explicit `cargo::rerun-if-changed` / `cargo::rerun-if-env-changed` directives and write generated files exclusively to `OUT_DIR` ✅[^build-scripts] ✅[^lab]. [rule-candidate]
 
 ## Verification status
-- Verified: 51 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-11
+- Verified: 53 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-12
 
 ## References
-- Lab: `lab_cfg_build/` and captured outputs (`out/lab_cfg_build.txt`, `out/lab_cfg_followup.txt`, `out/lab_cfg_clean.txt`), run on 2026-12-11 natively on Windows 11 x64 (`x86_64-pc-windows-msvc`) with `rustc 1.100.0` and `cargo 1.100.0`. Programs and outputs: [`research/rust/rust-expansion-2026-12-11/`](../../../research/rust/rust-expansion-2026-12-11/README.md). [^lab]
+- Lab: `lab_cfg_build/` and captured outputs (`out/lab_cfg_build.txt`, `out/lab_cfg_followup.txt`, `out/lab_cfg_clean.txt`; on 2026-12-12 the last two were re-encoded to UTF-8, local paths were redacted and the mislabelled heading of `lab_cfg_followup.txt` §2b was corrected), run on 2026-12-11 natively on Windows 11 x64 (`x86_64-pc-windows-msvc`) with `rustc 1.100.0` and `cargo 1.100.0`. Programs and outputs: [`research/rust/rust-expansion-2026-12-11/`](../../../research/rust/rust-expansion-2026-12-11/README.md). [^lab]
 - [Conditional compilation](https://doc.rust-lang.org/reference/conditional-compilation.html) — The Rust Reference, Rust project, living. Rank 1. Backs: Summary, How it works §1, Edge cases, Takeaways (`#[cfg]`, `#[cfg_attr]`, `cfg!`, `cfg_select!`, predicates). [^ref-cfg]
 - [Macro `std::cfg_select`](https://doc.rust-lang.org/std/macro.cfg_select.html) — Rust standard library docs, living. Rank 1. Backs: Summary, How it works §1 (`cfg_select!` first-match expansion and `_` fallback). [^cfg-select]
-- [Checking conditional configurations](https://doc.rust-lang.org/rustc/check-cfg.html) — The rustc book, Rust project, living. Rank 1. Backs: Summary, How it works §2, Edge cases (`--check-cfg`, `unexpected_cfgs`, `[lints.rust]`). [^check-cfg]
+- [Checking Conditional Configurations](https://doc.rust-lang.org/rustc/check-cfg.html) — The rustc book, Rust project, living. Rank 1. Backs: Summary, How it works §2, Edge cases (`--check-cfg`, `unexpected_cfgs`, well-known names kept by `rustc`). [^check-cfg]
+- [Cargo Specifics](https://doc.rust-lang.org/rustc/check-cfg/cargo-specifics.html) — The rustc book, Rust project, living. Rank 1. Backs: How it works §2 (Cargo declares every feature as expected; `check-cfg` under `[lints.rust.unexpected_cfgs]`). [^cargo-check-cfg]
 - [Build Scripts](https://doc.rust-lang.org/cargo/reference/build-scripts.html) — The Cargo Book, Rust project, living. Rank 1. Backs: Summary, How it works §2–§3, Edge cases, Takeaways (`cargo::` protocol, `OUT_DIR`, `rerun-if-*`, `CARGO_CFG_*`). [^build-scripts]
 
 ## Related

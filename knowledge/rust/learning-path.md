@@ -17,7 +17,7 @@ tags: [rust, learning-path, curriculum, rust-book]
 **Not this doc:** the lab itself → `linux/lab-setup.md`; cross-language concurrency and error design → `concurrency/` and `error-handling/`.
 
 ## Scope
-The v1 docs under `knowledge/rust/` (17 subtopics, 73 docs including deep dives and this path) and the current online Rust Book, which says it assumes Rust 1.98.0 or later with edition 2024 ✅[^2]. Chapter and section numbers are the ones in the Book's table of contents on 2026-11-24 ✅[^3]. Every exercise runs in `rustlab:1` (Rust 1.100.0) as described in `linux/lab-setup.md`, except stage 10, which needs `rustlab-bp:1` (`rustlab:1` plus `strace`, described in `best-practices/best-practices-lab-deep-dive.md` §2).
+The v1 docs under `knowledge/rust/` (17 subtopics, 73 docs including deep dives and this path) and the current online Rust Book, which says it assumes Rust 1.98.0 or later with edition 2024 ✅[^2]. Chapter and section numbers are the ones in the Book's table of contents on 2026-11-24 ✅[^3]. Every exercise runs in `rustlab:1` (Rust 1.100.0) as described in `linux/lab-setup.md`, except stage 10, which needs `rustlab-bp:1` (`rustlab:1` plus `strace`, described in `best-practices/best-practices-lab-deep-dive.md` §2). This covers the exercises, not every doc's evidence: the docs added on 2026-12-11 and 2026-12-12 (code style, error handling and panics, conditional compilation, formatting and parsing, and the ecosystem docs from `crate-landscape-reference.md` to `gui-webassembly-and-embedded.md`) were checked with Rust 1.100.0 running natively on Windows 11 x64, not in `rustlab:1`, as each doc's lab reference says.
 
 ## Catalog
 

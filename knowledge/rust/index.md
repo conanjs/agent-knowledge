@@ -12,7 +12,7 @@ The Rust language from the basics to advanced use, written in our own words. The
 ## Docs
 | Doc | Type | Summary | Status |
 |---|---|---|---|
-| [learning-path.md](learning-path.md) | reference | Nine stages with an exercise and self-check each, a map of every Rust Book chapter and section to its doc, the advanced docs and their sources, and where the online Book lags Rust 1.100 | verified |
+| [learning-path.md](learning-path.md) | reference | Ten stages with an exercise and self-check each, a map of every Rust Book chapter and section to its doc, the advanced docs and their sources, and where the online Book lags Rust 1.100 | verified |
 
 ## Subtopics
 | Subtopic | Summary |
