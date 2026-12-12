@@ -1,0 +1,62 @@
+# go-ecosystem-2026-12-12: gRPC over bufconn
+# date: 2026-12-12; go version go1.27.4 linux/amd64; image golang:1.27.4; docker run --network none
+# command: go run ./cmd/grpclab
+# modules: google.golang.org/grpc@v1.86.0 google.golang.org/protobuf@v1.36.12 google.golang.org/genproto/googleapis/rpc@v0.0.0-20261208174415-ec42e8b014cb go.opentelemetry.io/otel@v1.48.0 go.opentelemetry.io/otel/sdk@v1.48.0 go.opentelemetry.io/otel/exporters/stdout/stdouttrace@v1.48.0 go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.73.0 go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc@v0.73.0 
+
+== protobuf messages ==
+nil message getter: GetName()="" GetDelayMs()=0 (no panic)
+a == b: false; proto.Equal(a, b): true
+protojson: {"name":"ana","delayMs":5}
+protojson.Unmarshal with proto field name delay_ms: err=<nil> delayMs=7
+proto.Marshal: 7 bytes
+
+== NewClient target schemes over bufconn ==
+target "bufnet" (default dns resolver): code=Unavailable
+
+== unary call, interceptor order, metadata ==
+response="hello ana (x-request-id=req-42)" err=<nil>
+header x-server=[lab] trailer x-elapsed=[1ms]
+  1. client interceptor /greet.v1.GreeterService/SayHello
+  2. A before /greet.v1.GreeterService/SayHello
+  3. B before /greet.v1.GreeterService/SayHello
+  4. handler
+  5. B after code=OK
+  6. A after code=OK
+
+== deadline propagation ==
+client: code=DeadlineExceeded after 50ms
+server: stopped early, ctx.Err()=context canceled (deadline left at start: 50ms)
+
+== client cancellation ==
+client: code=Canceled after 30ms
+server: stopped early, ctx.Err()=context canceled (deadline left at start: none)
+
+== errors: status, details, plain and wrapped errors ==
+empty name: code=InvalidArgument message="name is required"
+  detail *errdetails.BadRequest: field=name description="must not be empty"
+errors.New in handler: code=Unknown message="database is down"
+fmt.Errorf(%w) around a status: code=NotFound message="lookup user: rpc error: code = NotFound desc = no such user"
+method not implemented: code=Unimplemented message="method Unused not implemented"
+
+== streaming ==
+server streaming CountDown(3): [3 2 1] then io.EOF
+client streaming Sum(1,2,3): total=6 err=<nil>
+bidi Chat: sent "hi" got "echo: hi"
+bidi Chat: sent "bye" got "echo: bye"
+bidi Chat after CloseSend: err=EOF
+  S before /greet.v1.GreeterService/CountDown client=false server=true
+  S after
+  S before /greet.v1.GreeterService/Sum client=true server=false
+  S after
+  S before /greet.v1.GreeterService/Chat client=true server=true
+  S after
+
+== health checking ==
+initial: ""=SERVING greet.v1.GreeterService=error code=NotFound
+after SetServingStatus: greet.v1.GreeterService=SERVING
+after health.Shutdown(): ""=NOT_SERVING greet.v1.GreeterService=NOT_SERVING
+
+== GracefulStop versus Stop with a 300ms call in flight ==
+GracefulStop: returned after 250ms; in-flight call code=OK after 300ms; new call code=Unavailable
+Stop: returned after 0ms; in-flight call code=Unavailable after 50ms; new call code=Unavailable
+exit=0

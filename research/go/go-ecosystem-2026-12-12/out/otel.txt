@@ -1,0 +1,149 @@
+# go-ecosystem-2026-12-12: OpenTelemetry tracing
+# date: 2026-12-12; go version go1.27.4 linux/amd64; image golang:1.27.4; docker run --network none
+# command: go run ./cmd/otellab
+# modules: google.golang.org/grpc@v1.86.0 google.golang.org/protobuf@v1.36.12 google.golang.org/genproto/googleapis/rpc@v0.0.0-20261208174415-ec42e8b014cb go.opentelemetry.io/otel@v1.48.0 go.opentelemetry.io/otel/sdk@v1.48.0 go.opentelemetry.io/otel/exporters/stdout/stdouttrace@v1.48.0 go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp@v0.73.0 go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc@v0.73.0 
+
+== SDK defaults ==
+global propagator before SetTextMapPropagator: fields=[]
+global tracer before SetTracerProvider: recording=false valid=false
+NewTracerProvider default sampler: root sampled=true
+resource service.name=otellab schemaURL=https://opentelemetry.io/schemas/1.45.0
+Merge with a different schema URL: errors.Is(err, ErrSchemaURLConflict)=true
+
+== otelhttp hop with the default (no-op) global propagator ==
+  server: traceparent header="" r.Pattern="GET /users/{id}"
+{"level":"INFO","msg":"loading user","id":"42","trace_id":"153598d82dfc8bdee11255b0ea1f391f","span_id":"2a419a6345135825"}
+{"level":"INFO","msg":"log call without the request context"}
+  span "checkout"                         kind=internal trace=d8815d69… span=54aff9b6… parent=- status=Unset 
+  span "GET"                              kind=client   trace=d8815d69… span=56dcfa1e… parent=54aff9b6 status=Unset http.request.method=GET http.response.status_code=200
+       attribute keys: http.request.method http.response.status_code network.protocol.version server.address server.port url.full
+  span "GET /users/{id}"                  kind=server   trace=153598d8… span=2a419a63… parent=- status=Unset http.request.method=GET url.path=/users/42 http.response.status_code=200
+       attribute keys: client.address http.request.method http.response.body.size http.response.status_code network.peer.address network.peer.port network.protocol.version server.address server.port url.path url.scheme user_agent.original
+
+global propagator after SetTextMapPropagator: fields=[baggage traceparent tracestate]
+
+== otelhttp hop with TraceContext propagator ==
+  server: traceparent header="00-41d4b544eb9146b06693c7cf28cef96c-87109c693ce84f42-01" r.Pattern="GET /users/{id}"
+{"level":"INFO","msg":"loading user","id":"42","trace_id":"41d4b544eb9146b06693c7cf28cef96c","span_id":"2af17243c90a3c4e"}
+{"level":"INFO","msg":"log call without the request context"}
+  span "checkout"                         kind=internal trace=41d4b544… span=50277960… parent=- status=Unset 
+  span "GET"                              kind=client   trace=41d4b544… span=87109c69… parent=50277960 status=Unset http.request.method=GET http.response.status_code=200
+       attribute keys: http.request.method http.response.status_code network.protocol.version server.address server.port url.full
+  span "GET /users/{id}"                  kind=server   trace=41d4b544… span=2af17243… parent=87109c69(remote) status=Unset http.request.method=GET url.path=/users/42 http.response.status_code=200
+       attribute keys: client.address http.request.method http.response.body.size http.response.status_code network.peer.address network.peer.port network.protocol.version server.address server.port url.path url.scheme user_agent.original
+
+== otelhttp hop with WithSpanNameFormatter using r.Pattern ==
+  server: traceparent header="00-565620bd61efcecbde8086b0761d19a8-ad32a441f0199dc8-01" r.Pattern="GET /users/{id}"
+{"level":"INFO","msg":"loading user","id":"42","trace_id":"565620bd61efcecbde8086b0761d19a8","span_id":"9682554a26f5c847"}
+{"level":"INFO","msg":"log call without the request context"}
+  span "checkout"                         kind=internal trace=565620bd… span=af1ecf0e… parent=- status=Unset 
+  span "GET"                              kind=client   trace=565620bd… span=ad32a441… parent=af1ecf0e status=Unset http.request.method=GET http.response.status_code=200
+       attribute keys: http.request.method http.response.status_code network.protocol.version server.address server.port url.full
+  span "GET GET /users/{id}"              kind=server   trace=565620bd… span=9682554a… parent=ad32a441(remote) status=Unset http.request.method=GET url.path=/users/42 http.response.status_code=200
+       attribute keys: client.address http.request.method http.response.body.size http.response.status_code network.peer.address network.peer.port network.protocol.version server.address server.port url.path url.scheme user_agent.original
+
+== otelhttp hop with span.SetName and http.route set inside the handler ==
+  server: traceparent header="00-ef27bab8a3fdef195eba0a97a52af6f9-6e1fe286cfd5c808-01" r.Pattern="GET /users/{id}"
+{"level":"INFO","msg":"loading user","id":"42","trace_id":"ef27bab8a3fdef195eba0a97a52af6f9","span_id":"0cab3113c18ddaae"}
+{"level":"INFO","msg":"log call without the request context"}
+  span "checkout"                         kind=internal trace=ef27bab8… span=d516aad4… parent=- status=Unset 
+  span "GET"                              kind=client   trace=ef27bab8… span=6e1fe286… parent=d516aad4 status=Unset http.request.method=GET http.response.status_code=200
+       attribute keys: http.request.method http.response.status_code network.protocol.version server.address server.port url.full
+  span "GET /users/{id}"                  kind=server   trace=ef27bab8… span=0cab3113… parent=6e1fe286(remote) status=Unset http.request.method=GET url.path=/users/42 http.route=GET /users/{id} http.response.status_code=200
+       attribute keys: client.address http.request.method http.response.body.size http.response.status_code http.route network.peer.address network.peer.port network.protocol.version server.address server.port url.path url.scheme user_agent.original
+
+== otelgrpc hop (stats handlers) over bufconn ==
+  server: incoming metadata traceparent=[00-a9059b974d6cad73ad68f61a8410ced0-dd81d7768c7d2937-01]
+{"level":"INFO","msg":"greeting","name":"ana","trace_id":"a9059b974d6cad73ad68f61a8410ced0","span_id":"c3c25da5e0f76406"}
+  client: ok call err=<nil>
+  server: incoming metadata traceparent=[00-a9059b974d6cad73ad68f61a8410ced0-9dc9279b17b30e80-01]
+{"level":"INFO","msg":"greeting","name":"missing","trace_id":"a9059b974d6cad73ad68f61a8410ced0","span_id":"c8274b3166d65a98"}
+  client: NotFound call code=NotFound
+  span "checkout"                         kind=internal trace=a9059b97… span=ab269f33… parent=- status=Unset 
+  span "greet.v1.GreeterService/SayHello" kind=client   trace=a9059b97… span=dd81d776… parent=ab269f33 status=Unset rpc.method=greet.v1.GreeterService/SayHello rpc.system.name=grpc rpc.status_code=OK
+       attribute keys: rpc.method rpc.status_code rpc.system.name server.address
+  span "greet.v1.GreeterService/SayHello" kind=server   trace=a9059b97… span=c3c25da5… parent=dd81d776(remote) status=Unset rpc.method=greet.v1.GreeterService/SayHello rpc.system.name=grpc rpc.status_code=OK
+       attribute keys: rpc.method rpc.status_code rpc.system.name server.address
+  span "greet.v1.GreeterService/SayHello" kind=client   trace=a9059b97… span=9dc9279b… parent=ab269f33 status=Error rpc.method=greet.v1.GreeterService/SayHello rpc.system.name=grpc rpc.status_code=NOT_FOUND
+       attribute keys: rpc.method rpc.status_code rpc.system.name server.address
+  span "greet.v1.GreeterService/SayHello" kind=server   trace=a9059b97… span=c8274b31… parent=9dc9279b(remote) status=Unset rpc.method=greet.v1.GreeterService/SayHello rpc.system.name=grpc rpc.status_code=NOT_FOUND
+       attribute keys: rpc.method rpc.status_code rpc.system.name server.address
+
+== span API: status, events, RecordError ==
+  record-error-only            status=Unset "" events=[exception]
+  record-error-and-set-status  status=Error "disk full" events=[exception]
+  ok-then-error                status=Ok "" events=[]
+  event                        status=Unset "" events=[cache miss]
+
+== span limits ==
+  set 200 attributes: kept=128 dropped=72
+
+== sampling with ParentBased(TraceIDRatioBased(0)) ==
+  root span: sampled=false recording=false
+  child of a sampled remote parent: sampled=true trace=0af7651916cd43dd8448eb211c80319c
+  spans recorded: 1
+
+== lost context ==
+  span "parent"                           kind=internal trace=047b49ef… span=27958a4a… parent=- status=Unset 
+  span "child-with-ctx"                   kind=internal trace=047b49ef… span=d3cfb534… parent=27958a4a status=Unset 
+  span "child-with-background"            kind=internal trace=7b70e148… span=83e121ca… parent=- status=Unset 
+
+== BatchSpanProcessor: when spans reach the exporter ==
+  exported right after End (default 5 s batch timeout): 0
+  exported after tp.ForceFlush: 5
+  one more span ended, before Shutdown: 5
+  exported after tp.Shutdown: 6 (exporter shut down: true)
+  span started after Shutdown: recording=false
+
+== stdouttrace exporter output (one span) ==
+{
+	"Name": "stdout-demo",
+	"SpanContext": {
+		"TraceID": "e435b6c3eacb409cbb90dcd6dc49a2e2",
+		"SpanID": "9aacd5c52aa1ddca",
+		"TraceFlags": "01",
+		"TraceState": "",
+		"Remote": false
+	},
+	"Parent": {
+		"TraceID": "00000000000000000000000000000000",
+		"SpanID": "0000000000000000",
+		"TraceFlags": "00",
+		"TraceState": "",
+		"Remote": false
+	},
+	"SpanKind": 1,
+	"StartTime": "0001-01-01T00:00:00Z",
+	"EndTime": "0001-01-01T00:00:00Z",
+	"Status": {
+		"Code": "Unset",
+		"Description": ""
+	},
+	"DroppedAttributes": 0,
+	"DroppedEvents": 0,
+	"DroppedLinks": 0,
+	"ChildSpanCount": 0,
+	"Attributes": [
+		{
+			"order.id": "A-1"
+		}
+	],
+	"Events": null,
+	"Links": null,
+	"Resource": {
+		"service.name": "otellab"
+	},
+	"InstrumentationScope": {
+		"Name": "otellab",
+		"Version": "",
+		"SchemaURL": "",
+		"Attributes": {}
+	},
+	"InstrumentationLibrary": {
+		"Name": "otellab",
+		"Version": "",
+		"SchemaURL": "",
+		"Attributes": {}
+	}
+}
+exit=0
